@@ -4,6 +4,7 @@ import { promises as fs } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 
+import { getMarketingBlock, MARKETING_SHARED_ITEMS } from "@/lib/marketing/catalog";
 import { getRegistryLocations } from "@/lib/registry-locations";
 import { Index } from "@/registry/__index__";
 
@@ -19,6 +20,11 @@ export async function getRegistryItem(name: string) {
   const blockItem = await getBlockItem(name);
   if (blockItem) {
     return blockItem;
+  }
+
+  const marketingItem = await getMarketingItem(name);
+  if (marketingItem) {
+    return marketingItem;
   }
 
   const locations = getRegistryLocations();
@@ -241,6 +247,102 @@ async function getBlockItem(name: string) {
   } as RegistryItem;
 }
 
+const MARKETING_ROOT = path.join(process.cwd(), "registry", "default", "marketing");
+
+/** The site serves the example images, so copied blocks render before edits. */
+const MARKETING_IMAGE_ORIGIN = "https://www.honestui.com";
+
+/** Which shared item owns a file in `foundation/` or `scenes/`. */
+function getMarketingOwner(directory: string, fileName: string) {
+  const items = Object.entries(MARKETING_SHARED_ITEMS).filter(
+    ([, item]) => item.directory === directory,
+  );
+  const owner =
+    items.find(([, item]) => item.files?.includes(fileName)) ??
+    items.find(([, item]) => !item.files);
+
+  return owner?.[0];
+}
+
+/**
+ * Marketing blocks are single files in `registry/default/marketing/blocks`.
+ * Their shared pieces are grouped into a few items, so every block installs
+ * one copy of the foundation to `components/marketing/`.
+ */
+async function getMarketingItem(name: string) {
+  const block = getMarketingBlock(name);
+  const shared = Object.hasOwn(MARKETING_SHARED_ITEMS, name)
+    ? MARKETING_SHARED_ITEMS[name]
+    : undefined;
+  if (!block && !shared) return null;
+
+  const relativePaths = block
+    ? [`blocks/${name}.tsx`]
+    : (await fs.readdir(path.join(MARKETING_ROOT, shared!.directory)))
+        .filter(
+          (fileName) =>
+            /\.(?:css|ts|tsx)$/.test(fileName) &&
+            getMarketingOwner(shared!.directory, fileName) === name,
+        )
+        .sort()
+        .map((fileName) => `${shared!.directory}/${fileName}`);
+
+  const files = await Promise.all(
+    relativePaths.map(async (relativePath) => {
+      const filePath = path.join(MARKETING_ROOT, relativePath);
+      const content = (await getFileContent({ path: filePath }))
+        .replaceAll("@/registry/default/marketing/blocks/", "@/components/marketing/")
+        .replaceAll("@/registry/default/marketing/", "@/components/marketing/")
+        .replaceAll('"/marketing/', `"${MARKETING_IMAGE_ORIGIN}/marketing/`);
+
+      return {
+        path: path.relative(process.cwd(), filePath),
+        type: "registry:component" as const,
+        target: `components/marketing/${relativePath.replace(/^blocks\//, "")}`,
+        content,
+      };
+    }),
+  );
+
+  const registryDependencies = new Set<string>();
+  const source = files
+    .map((file) => {
+      const directory = path.dirname(file.path);
+      // Shared pieces resolve to the item that owns them, not to a file name.
+      return (file.content ?? "").replace(
+        /(["'])(?:@\/components\/marketing\/(foundation|scenes)\/|\.\/)([\w.-]+)\1/g,
+        (_match, _quote, folder: string | undefined, fileName: string) => {
+          const sharedDirectory = folder ?? path.basename(directory);
+          const owner = getMarketingOwner(
+            sharedDirectory,
+            path.extname(fileName) ? fileName : `${fileName}.tsx`,
+          );
+          if (owner && owner !== name) registryDependencies.add(owner);
+          return '"react"';
+        },
+      );
+    })
+    .join("\n");
+
+  const detected = getDependencies(source);
+  for (const dependency of detected.registryDependencies) {
+    registryDependencies.add(dependency);
+  }
+
+  return {
+    name,
+    type: block ? "registry:block" : "registry:component",
+    title: block?.title ?? shared!.title,
+    description: block?.description ?? shared!.description,
+    ...(block && { categories: ["marketing", block.category] }),
+    ...(detected.dependencies.length > 0 && { dependencies: detected.dependencies }),
+    ...(registryDependencies.size > 0 && {
+      registryDependencies: Array.from(registryDependencies).sort(),
+    }),
+    files,
+  } as RegistryItem;
+}
+
 async function getProductItemFiles(registryFilePath: string) {
   const itemName = path.basename(path.dirname(registryFilePath));
   const directory = path.dirname(registryFilePath);
@@ -300,7 +402,7 @@ async function getShaderFiles(registryFilePath: string) {
 function getDependencies(source: string) {
   const dependencies = new Set<string>();
   const registryDependencies = new Set<string>();
-  const imports = source.matchAll(/(?:from\s+|import\s*)["']([^"']+)["']/g);
+  const imports = source.matchAll(/(?:\bfrom\s+|^\s*import\s*)["']([^"']+)["']/gm);
 
   for (const match of imports) {
     const specifier = match[1];

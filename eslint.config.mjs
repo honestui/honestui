@@ -27,7 +27,11 @@ const eslintConfig = defineConfig([
     },
   },
   {
-    files: ["registry/default/examples/**/*.{ts,tsx}"],
+    files: [
+      "registry/default/examples/**/*.{ts,tsx}",
+      // Copied into any React project, so next/image is not available.
+      "registry/default/marketing/**/*.{ts,tsx}",
+    ],
     rules: {
       "@next/next/no-img-element": "off",
     },

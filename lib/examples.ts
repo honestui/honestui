@@ -9,6 +9,15 @@ export interface HonestUiExample {
 
 export const HONEST_UI_EXAMPLES: HonestUiExample[] = [
   {
+    name: "Software Landing Page",
+    description: "Ten marketing blocks, composed into one complete page",
+    previewHref: "/examples/recto",
+    previewImage: "/examples/recto.png",
+    previewImageDark: "/examples/recto-dark.png",
+    previewImageAlt:
+      "Landing page for a document approval product with a centered headline and a wide product preview",
+  },
+  {
     name: "CRM Client Workspace",
     description: "Full-page client management workspace",
     previewHref: "/examples/crm-customer-list",

@@ -9,6 +9,7 @@ import {
   useSidebar,
 } from "@/components/ui/sidebar";
 import { Badge } from "@/components/ui/badge";
+import { MARKETING_CATEGORIES } from "@/lib/marketing/catalog";
 import { cn } from "@/lib/utils";
 import {
   flattenTree,
@@ -85,6 +86,7 @@ export function DocsTreeNavigation({ tree }: { tree: PageTreeRoot }) {
           page.url === "/docs/animated" ||
           page.url === "/docs/ai" ||
           page.url === "/docs/product" ||
+          page.url === "/docs/marketing" ||
           page.url === "/docs/shaders" ||
           page.url === "/docs/examples"
         )
@@ -157,6 +159,30 @@ export function ProductTreeNavigation({ tree }: { tree: PageTreeRoot }) {
   );
 
   return <PageGroup label="Components" pages={componentPages} />;
+}
+
+const MARKETING_STARTED_PAGES = new Set(["/docs/marketing", "/docs/marketing/foundation"]);
+
+/** The group is already labeled Blocks, so the links use the short names. */
+function getMarketingCategoryName(page: PageItem) {
+  const slug = page.url.split("/").pop();
+  return MARKETING_CATEGORIES.find((category) => category.slug === slug)?.name ?? page.name;
+}
+
+export function MarketingTreeNavigation({ tree }: { tree: PageTreeRoot }) {
+  const pages = useMemo(() => flattenTree(tree.children), [tree.children]);
+  const blockPages = useMemo(
+    () =>
+      pages
+        .filter(
+          (page) =>
+            page.url.startsWith("/docs/marketing/") && !MARKETING_STARTED_PAGES.has(page.url),
+        )
+        .map((page) => ({ ...page, name: getMarketingCategoryName(page) })),
+    [pages],
+  );
+
+  return <PageGroup label="Blocks" pages={blockPages} />;
 }
 
 export function ShaderTreeNavigation({ tree }: { tree: PageTreeRoot }) {

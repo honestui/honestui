@@ -1,0 +1,322 @@
+/*
+ * Honest UI Marketing.
+ *
+ * A scoped scale for landing pages. Everything here is prefixed, so product
+ * screens keep the proportions set by the Honest UI theme. Load it after the
+ * theme; every marketing block imports it through the foundation.
+ */
+
+:root {
+  /* Widths. Content, headers, and footers share one edge. */
+  --mkt-width: 75rem;
+  --mkt-width-wide: 90rem;
+  --mkt-gutter: clamp(1.25rem, 0.75rem + 2.2vw, 2.5rem);
+
+  /* Rhythm. --mkt-section is the whole gap between two sections: each side
+     contributes half, so two neighbors never add up to twice the space. */
+  --mkt-section: clamp(4.5rem, 3.1rem + 5.6vw, 8rem);
+  --mkt-head-gap: clamp(2.25rem, 1.75rem + 1.9vw, 3.75rem);
+  --mkt-column-gap: clamp(1.5rem, 0.9rem + 2.2vw, 3rem);
+
+  /* Type. Fluid between a 375px and a 1440px viewport. */
+  --mkt-font-display: var(--hui-font-title);
+  --mkt-weight-display: var(--hui-font-weight-medium);
+  --mkt-size-hero: clamp(2.625rem, 1.65rem + 4.15vw, 5rem);
+  --mkt-size-product: clamp(2.5rem, 1.78rem + 3.05vw, 4.25rem);
+  --mkt-size-section: clamp(1.9375rem, 1.5rem + 1.85vw, 3rem);
+  --mkt-size-quote: clamp(1.5rem, 1.17rem + 1.4vw, 2.375rem);
+  --mkt-size-title: clamp(1.25rem, 1.2rem + 0.2vw, 1.375rem);
+  --mkt-size-lead: clamp(1.0625rem, 1rem + 0.26vw, 1.1875rem);
+  --mkt-size-body: 1rem;
+  --mkt-size-meta: 0.875rem;
+
+  /* Corners. An inner corner is the outer corner minus the inset between. */
+  --mkt-radius-panel: var(--hui-radius-5);
+  --mkt-radius-frame: calc(var(--hui-radius-4) - 2px);
+  --mkt-radius-control: var(--hui-radius-2);
+
+  --mkt-ease: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+:root,
+[data-theme="light"],
+[data-theme="dark"] {
+  --mkt-ink: var(--hui-color-foreground-base-primary);
+  --mkt-ink-soft: var(--hui-color-foreground-base-secondary);
+  /* Marks, rules, and icons. Not for text: it does not reach 4.5:1. */
+  --mkt-ink-faint: var(--hui-color-foreground-base-tertiary);
+  --mkt-paper: var(--hui-color-background-base-primary);
+  --mkt-line: var(--hui-alpha-a2);
+  --mkt-line-strong: var(--hui-alpha-a4);
+  --mkt-accent: var(--hui-color-background-accent-emphasis);
+  --mkt-accent-ink: var(--hui-accent-11);
+  --mkt-accent-wash: var(--hui-accent-3);
+}
+
+:root,
+[data-theme="light"] {
+  --mkt-wash: oklch(0.966 0 0);
+  --mkt-frame: oklch(1 0 0);
+  --mkt-frame-inset: oklch(0.984 0 0);
+  --mkt-frame-shadow:
+    0 0 0 0.5px oklch(0 0 0 / 0.12), 0 1px 2px oklch(0 0 0 / 0.04),
+    0 12px 28px -10px oklch(0 0 0 / 0.12), 0 32px 64px -28px oklch(0 0 0 / 0.18);
+  --mkt-inverse: oklch(0.178 0 0);
+  --mkt-glass-1: var(--hui-accent-3);
+  --mkt-glass-2: var(--hui-accent-5);
+  --mkt-glass-3: var(--hui-accent-8);
+}
+
+[data-theme="dark"] {
+  --mkt-accent-wash: color-mix(in oklch, var(--hui-accent-9) 17%, transparent);
+  --mkt-wash: oklch(0.213 0 0);
+  --mkt-frame: oklch(0.222 0 0);
+  --mkt-frame-inset: oklch(0.2 0 0);
+  --mkt-frame-shadow:
+    0 0 0 0.5px oklch(1 0 0 / 0.14), 0 1px 2px oklch(0 0 0 / 0.3),
+    0 16px 40px -12px oklch(0 0 0 / 0.55);
+  --mkt-glass-1: color-mix(in oklab, var(--hui-accent-3) 55%, black);
+  --mkt-glass-2: var(--hui-accent-4);
+  --mkt-glass-3: color-mix(in oklab, var(--hui-accent-9) 78%, black);
+}
+
+/* An inverse surface on a dark page is raised instead of inverted. */
+[data-theme="dark"] [data-mkt-surface="inverse"] {
+  --mkt-inverse: oklch(0.236 0 0);
+}
+
+/* The order is stated so utilities win no matter which file loads first. */
+@layer theme, base, components, utilities;
+
+@layer components {
+  /* ---- Layout ---------------------------------------------------------- */
+
+  .mkt-section {
+    position: relative;
+    padding-block: calc(var(--mkt-section) / 2);
+    color: var(--mkt-ink);
+    font-family: var(--hui-font-body);
+  }
+
+  /* A section with its own surface pads itself fully and keeps its distance. */
+  .mkt-section[data-mkt-surface="wash"],
+  .mkt-section[data-mkt-surface="inverse"] {
+    margin-block: calc(var(--mkt-section) / 2);
+    padding-block: var(--mkt-section);
+  }
+  .mkt-section[data-mkt-surface="wash"] {
+    background: var(--mkt-wash);
+  }
+  .mkt-section[data-mkt-surface="inverse"] {
+    background: var(--mkt-inverse);
+  }
+  /* A footer closes the page, so nothing separates it from the edge. */
+  footer.mkt-section[data-mkt-surface] {
+    margin-block-end: 0;
+  }
+  .mkt-section[id] {
+    scroll-margin-top: 1.5rem;
+  }
+
+  .mkt-container {
+    width: 100%;
+    max-width: calc(var(--mkt-width) + 2 * var(--mkt-gutter));
+    margin-inline: auto;
+    padding-inline: var(--mkt-gutter);
+  }
+  .mkt-container[data-size="wide"] {
+    max-width: calc(var(--mkt-width-wide) + 2 * var(--mkt-gutter));
+  }
+  .mkt-container[data-size="prose"] {
+    max-width: calc(46rem + 2 * var(--mkt-gutter));
+  }
+
+  /* ---- Type ------------------------------------------------------------ */
+
+  .mkt-hero,
+  .mkt-product-hero,
+  .mkt-heading,
+  .mkt-quote,
+  .mkt-title {
+    margin: 0;
+    font-family: var(--mkt-font-display);
+    font-weight: var(--mkt-weight-display);
+    text-wrap: balance;
+  }
+  .mkt-hero {
+    font-size: var(--mkt-size-hero);
+    line-height: 1.03;
+    letter-spacing: -0.046em;
+  }
+  .mkt-product-hero {
+    font-size: var(--mkt-size-product);
+    line-height: 1.05;
+    letter-spacing: -0.044em;
+  }
+  .mkt-heading {
+    font-size: var(--mkt-size-section);
+    line-height: 1.09;
+    letter-spacing: -0.037em;
+  }
+  .mkt-quote {
+    font-size: var(--mkt-size-quote);
+    line-height: 1.24;
+    letter-spacing: -0.027em;
+    text-wrap: pretty;
+  }
+  .mkt-title {
+    font-size: var(--mkt-size-title);
+    line-height: 1.3;
+    letter-spacing: -0.019em;
+  }
+  .mkt-lead {
+    margin: 0;
+    font-size: var(--mkt-size-lead);
+    line-height: 1.5;
+    letter-spacing: -0.012em;
+    color: var(--mkt-ink-soft);
+    text-wrap: pretty;
+  }
+  .mkt-body {
+    margin: 0;
+    font-size: var(--mkt-size-body);
+    line-height: 1.58;
+    letter-spacing: -0.008em;
+    color: var(--mkt-ink-soft);
+    text-wrap: pretty;
+  }
+  .mkt-meta {
+    margin: 0;
+    font-size: var(--mkt-size-meta);
+    line-height: 1.5;
+    letter-spacing: -0.004em;
+    color: var(--mkt-ink-soft);
+  }
+
+  /* ---- Links ----------------------------------------------------------- */
+
+  .mkt-link {
+    border-radius: 4px;
+    color: inherit;
+    text-decoration: none;
+    outline-offset: 4px;
+    transition: color 180ms var(--mkt-ease);
+  }
+  .mkt-link:focus-visible {
+    outline: var(--hui-focus-ring);
+  }
+  .mkt-link[data-tone="soft"] {
+    color: var(--mkt-ink-soft);
+  }
+  .mkt-link[data-tone="soft"]:hover {
+    color: var(--mkt-ink);
+  }
+  .mkt-link[data-underline] {
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-decoration-color: var(--mkt-line-strong);
+    text-underline-offset: 0.22em;
+    transition:
+      color 180ms var(--mkt-ease),
+      text-decoration-color 180ms var(--mkt-ease);
+  }
+  .mkt-link[data-underline]:hover {
+    text-decoration-color: currentColor;
+  }
+
+  /* Touch: grow the hit area to 44px without moving the layout. */
+  @media (pointer: coarse) {
+    .mkt-link[data-touch] {
+      position: relative;
+    }
+    .mkt-link[data-touch]::after {
+      content: "";
+      position: absolute;
+      inset: 50% -0.5rem auto;
+      height: 2.75rem;
+      transform: translateY(-50%);
+    }
+  }
+
+  /* ---- Frames ---------------------------------------------------------- */
+
+  /* What the ribbed glass shows before it draws, and without WebGL. */
+  .mkt-glass {
+    background: var(--mkt-glass-2);
+  }
+
+  .mkt-frame {
+    overflow: hidden;
+    border-radius: var(--mkt-radius-frame);
+    background: var(--mkt-frame);
+    box-shadow: var(--mkt-frame-shadow);
+    color: var(--mkt-ink);
+  }
+
+  /* Theme-paired images: the hidden one is lazy, so it is never fetched. */
+  [data-theme="dark"] .mkt-image[data-for="light"],
+  .mkt-image[data-for="dark"] {
+    display: none;
+  }
+  [data-theme="dark"] .mkt-image[data-for="dark"] {
+    display: block;
+  }
+
+  /* ---- Forms ----------------------------------------------------------- */
+
+  /* Sixteen-pixel fields, so a phone does not zoom in on focus. */
+  .mkt-form {
+    --hui-font-size-control: 1rem;
+    --hui-line-height-control: 1.5rem;
+    --hui-line-height-regular: 1.5rem;
+    --hui-font-size-small: 0.875rem;
+    --hui-line-height-small: 1.25rem;
+    --hui-field-padding-inline: 0.875rem;
+  }
+
+  /* ---- Motion ---------------------------------------------------------- */
+
+  @media (prefers-reduced-motion: no-preference) {
+    .mkt-enter {
+      animation: mkt-enter 700ms var(--mkt-ease) backwards;
+      animation-delay: calc(var(--mkt-step, 0) * 70ms);
+    }
+    @keyframes mkt-enter {
+      from {
+        opacity: 0;
+        transform: translateY(10px);
+      }
+    }
+
+    /* A frame settles by a few pixels as it scrolls in. It is never hidden, so
+       nothing is lost where scroll timelines are not supported. */
+    @supports (animation-timeline: view()) {
+      .mkt-settle {
+        animation: mkt-settle linear both;
+        animation-timeline: view();
+        animation-range: entry 0% entry 90%;
+      }
+      @keyframes mkt-settle {
+        from {
+          transform: translateY(28px);
+        }
+      }
+    }
+
+    .mkt-swap {
+      animation: mkt-swap 320ms var(--mkt-ease) backwards;
+    }
+    @keyframes mkt-swap {
+      from {
+        opacity: 0;
+        transform: translateY(6px);
+      }
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .mkt-link {
+      transition: none;
+    }
+  }
+}

@@ -25,6 +25,7 @@ import {
   ComponentsAreaIcon,
   ExamplesAreaIcon,
   IconsAreaIcon,
+  MarketingAreaIcon,
   ProductAreaIcon,
   ShadersAreaIcon,
   type ProductAreaIconProps,
@@ -35,6 +36,7 @@ export type ProductArea =
   | "product"
   | "charts"
   | "icons"
+  | "marketing"
   | "animated"
   | "ai"
   | "shaders"
@@ -81,6 +83,13 @@ const PRODUCT_AREA_GROUPS: ProductAreaGroup[] = [
         tagline: "Grids, filters, uploads",
         href: "/docs/product",
         icon: ProductAreaIcon,
+      },
+      {
+        id: "marketing",
+        name: "Marketing Blocks",
+        tagline: "Heroes, pricing, footers",
+        href: "/docs/marketing",
+        icon: MarketingAreaIcon,
       },
       {
         id: "animated",

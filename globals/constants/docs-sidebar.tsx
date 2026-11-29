@@ -155,6 +155,19 @@ export const ProductStartedOptions: SidebarOption[] = [
   },
 ];
 
+export const MarketingStartedOptions: SidebarOption[] = [
+  {
+    name: "All Blocks",
+    url: "/docs/marketing",
+    icon: <HouseIcon />,
+  },
+  {
+    name: "Foundation",
+    url: "/docs/marketing/foundation",
+    icon: <SquareAddonIcon />,
+  },
+];
+
 export const ShaderStartedOptions: SidebarOption[] = [
   {
     name: "Overview",

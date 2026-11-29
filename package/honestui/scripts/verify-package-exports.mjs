@@ -4,6 +4,7 @@ import { readFile } from "node:fs/promises"
 import path from "node:path"
 import { promisify } from "node:util"
 import { fileURLToPath } from "node:url"
+import { build } from "esbuild"
 import { glob } from "tinyglobby"
 
 const execFileAsync = promisify(execFile)
@@ -121,6 +122,28 @@ for (const [catalogName, catalog] of [
       )
     }
   }
+}
+
+// One asset must not bring its whole set into a consumer's bundle.
+for (const [entry, name] of [["icons", "Search"], ["logos", "Vercel"], ["vectors", "Abstract1Shapes"]]) {
+  const { metafile } = await build({
+    stdin: {
+      contents: `import { ${name} } from "honestui/${entry}"\nconsole.log(${name})`,
+      resolveDir: packageRoot,
+    },
+    bundle: true,
+    format: "esm",
+    packages: "bundle",
+    external: ["react", "react/jsx-runtime"],
+    tsconfigRaw: "{}",
+    metafile: true,
+    write: false,
+  })
+  const [{ bytes, inputs }] = Object.values(metafile.outputs)
+  assert.ok(
+    bytes > 0 && bytes < 20_000,
+    `Importing ${name} from honestui/${entry} bundles ${bytes} bytes from ${Object.keys(inputs).length} modules`
+  )
 }
 
 const catalogSources = await glob("src/assets/{icons,logos,vectors}/**/*.tsx", {

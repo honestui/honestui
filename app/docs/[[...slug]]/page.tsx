@@ -5,7 +5,7 @@ import { DocsCopyPage } from "@/components/docs/layout/docs-copy-button";
 import { findNeighbour } from "fumadocs-core/page-tree";
 import { mdxComponents } from "@/components/docs/mdx";
 import { notFound } from "next/navigation";
-import { absoluteUrl, SITE_URL } from "@/lib/utils";
+import { absoluteUrl, cn, SITE_URL } from "@/lib/utils";
 import { Link as LinkIcon } from "honestui/icons";
 import { source } from "@/lib/source";
 import type { Metadata } from "next";
@@ -82,6 +82,8 @@ function buildDocsJsonLd(page: DocsPage) {
     });
   } else if (section === "product" && page.url !== "/docs/product") {
     crumbs.push({ name: "Product", url: absoluteUrl("/docs/product") });
+  } else if (section === "marketing" && page.url !== "/docs/marketing") {
+    crumbs.push({ name: "Marketing Blocks", url: absoluteUrl("/docs/marketing") });
   } else if (section === "icons" && page.url !== "/docs/icons") {
     crumbs.push({ name: "Icons", url: absoluteUrl("/docs/icons") });
   } else if (section === "animated" && page.url !== "/docs/animated") {
@@ -140,6 +142,7 @@ export default async function Page(props: { params: Promise<{ slug: string[] }> 
   const doc = page.data;
   const MDX = doc.body;
   const links = doc.links;
+  const isMarketing = page.slugs[0] === "marketing";
   const neighbours = findNeighbour(source.pageTree, page.url);
 
   return (
@@ -152,7 +155,13 @@ export default async function Page(props: { params: Promise<{ slug: string[] }> 
           __html: JSON.stringify(buildDocsJsonLd(page)).replace(/</g, "\\u003c"),
         }}
       />
-      <div className="docs-container flex flex-col py-12 pb-32">
+      <div
+        className={cn(
+          "docs-container flex flex-col py-12 pb-32",
+          // Section previews are drawn at desktop width, so they get the room.
+          isMarketing && "max-w-5xl sm:px-8",
+        )}
+      >
         <div className="flex flex-row items-start gap-4">
           <div className="flex flex-1 flex-col gap-1">
             <h1 className="scroll-m-20 text-3xl font-semibold tracking-tight xl:text-4xl">
@@ -216,7 +225,12 @@ export default async function Page(props: { params: Promise<{ slug: string[] }> 
           </div>
         </div>
       </div>
-      <div className="sticky top-12 hidden h-fit self-start xl:flex">
+      <div
+        className={cn(
+          "sticky top-12 hidden h-fit self-start",
+          isMarketing ? "min-[1700px]:flex" : "xl:flex",
+        )}
+      >
         {doc.toc?.length ? (
           <div className="no-scrollbar max-h-[calc(100vh-9rem)] w-64 overflow-y-auto pr-8 pl-4">
             <DocsTableOfContents toc={doc.toc} />

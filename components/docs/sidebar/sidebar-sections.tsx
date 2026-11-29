@@ -10,6 +10,7 @@ import {
   IconStartedOptions,
   AiStartedOptions,
   AnimatedStartedOptions,
+  MarketingStartedOptions,
   ProductStartedOptions,
   ShaderStartedOptions,
 } from "@/globals/constants/docs-sidebar";
@@ -18,6 +19,7 @@ import {
   AiTreeNavigation,
   AnimatedTreeNavigation,
   DocsTreeNavigation,
+  MarketingTreeNavigation,
   ProductTreeNavigation,
   ShaderTreeNavigation,
 } from "./docs-tree-navigation";
@@ -49,6 +51,11 @@ export function SidebarSections({ tree }: { tree: PageTreeRoot }) {
         <>
           <RenderDefaultOptions label="Get Started" options={ProductStartedOptions} />
           <ProductTreeNavigation tree={tree} />
+        </>
+      ) : activeArea === "marketing" ? (
+        <>
+          <RenderDefaultOptions label="Get Started" options={MarketingStartedOptions} />
+          <MarketingTreeNavigation tree={tree} />
         </>
       ) : activeArea === "charts" ? (
         <>

@@ -2,6 +2,8 @@ import { promises as fs } from "node:fs";
 import path from "node:path";
 import type { Registry } from "shadcn/schema";
 
+import { MARKETING_SHARED_ITEMS } from "@/lib/marketing/catalog";
+
 const registryCatalogHiddenItems = new Set(["use-prefers-reduced-motion"]);
 
 export function getRegistryLocations() {
@@ -27,6 +29,11 @@ export function getRegistryLocations() {
       type: "registry:block" as const,
       includeInCatalog: true,
       directoriesAsItems: true,
+    },
+    {
+      path: path.join(process.cwd(), "registry/default/marketing/blocks"),
+      type: "registry:block" as const,
+      includeInCatalog: true,
     },
     {
       path: path.join(process.cwd(), "registry/default/examples"),
@@ -134,6 +141,17 @@ async function collectRegistryItems(
       }
 
       addItem(entry.name.replace(/\.(?:css|ts|tsx)$/, ""), location.type);
+    }
+  }
+
+  // Shared marketing pieces are groups of files, so no directory lists them.
+  if (
+    locations.some((location) =>
+      location.path.endsWith(path.join("marketing", "blocks")),
+    )
+  ) {
+    for (const name of Object.keys(MARKETING_SHARED_ITEMS)) {
+      addItem(name, "registry:component");
     }
   }
 

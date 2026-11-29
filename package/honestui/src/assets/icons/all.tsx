@@ -1,0 +1,8293 @@
+/** The whole icons set by category. Kept apart from the index so a single import does not pull in every file. */
+import type { LogoEntry } from './types';
+import { AlignCenterHorizontal, AlignCenterHorizontalMetadata } from './align/align-center-horizontal';
+import { AlignCenterVertical, AlignCenterVerticalMetadata } from './align/align-center-vertical';
+import { AlignEndHorizontal, AlignEndHorizontalMetadata } from './align/align-end-horizontal';
+import { AlignEndVertical, AlignEndVerticalMetadata } from './align/align-end-vertical';
+import { AlignHorizontalDistributeCenter, AlignHorizontalDistributeCenterMetadata } from './align/align-horizontal-distribute-center';
+import { AlignHorizontalDistributeEnd, AlignHorizontalDistributeEndMetadata } from './align/align-horizontal-distribute-end';
+import { AlignHorizontalDistributeStart, AlignHorizontalDistributeStartMetadata } from './align/align-horizontal-distribute-start';
+import { AlignHorizontalJustifyCenter, AlignHorizontalJustifyCenterMetadata } from './align/align-horizontal-justify-center';
+import { AlignHorizontalJustifyEnd, AlignHorizontalJustifyEndMetadata } from './align/align-horizontal-justify-end';
+import { AlignHorizontalJustifyStart, AlignHorizontalJustifyStartMetadata } from './align/align-horizontal-justify-start';
+import { AlignHorizontalSpaceAround, AlignHorizontalSpaceAroundMetadata } from './align/align-horizontal-space-around';
+import { AlignHorizontalSpaceBetween, AlignHorizontalSpaceBetweenMetadata } from './align/align-horizontal-space-between';
+import { AlignStartHorizontal, AlignStartHorizontalMetadata } from './align/align-start-horizontal';
+import { AlignStartVertical, AlignStartVerticalMetadata } from './align/align-start-vertical';
+import { AlignVerticalDistributeCenter, AlignVerticalDistributeCenterMetadata } from './align/align-vertical-distribute-center';
+import { AlignVerticalDistributeEnd, AlignVerticalDistributeEndMetadata } from './align/align-vertical-distribute-end';
+import { AlignVerticalDistributeStart, AlignVerticalDistributeStartMetadata } from './align/align-vertical-distribute-start';
+import { AlignVerticalJustifyCenter, AlignVerticalJustifyCenterMetadata } from './align/align-vertical-justify-center';
+import { AlignVerticalJustifyEnd, AlignVerticalJustifyEndMetadata } from './align/align-vertical-justify-end';
+import { AlignVerticalJustifyStart, AlignVerticalJustifyStartMetadata } from './align/align-vertical-justify-start';
+import { AlignVerticalSpaceAround, AlignVerticalSpaceAroundMetadata } from './align/align-vertical-space-around';
+import { AlignVerticalSpaceBetween, AlignVerticalSpaceBetweenMetadata } from './align/align-vertical-space-between';
+import { Bird, BirdMetadata } from './animal/bird';
+import { Birdhouse, BirdhouseMetadata } from './animal/birdhouse';
+import { Cat, CatMetadata } from './animal/cat';
+import { Dog, DogMetadata } from './animal/dog';
+import { FishOff, FishOffMetadata } from './animal/fish-off';
+import { FishSymbol, FishSymbolMetadata } from './animal/fish-symbol';
+import { Fish, FishMetadata } from './animal/fish';
+import { Panda, PandaMetadata } from './animal/panda';
+import { PawPrint, PawPrintMetadata } from './animal/paw-print';
+import { Rabbit, RabbitMetadata } from './animal/rabbit';
+import { Rat, RatMetadata } from './animal/rat';
+import { Shell, ShellMetadata } from './animal/shell';
+import { Shrimp, ShrimpMetadata } from './animal/shrimp';
+import { Snail, SnailMetadata } from './animal/snail';
+import { Squirrel, SquirrelMetadata } from './animal/squirrel';
+import { Turtle, TurtleMetadata } from './animal/turtle';
+import { Worm, WormMetadata } from './animal/worm';
+import { AddCircleFilled, AddCircleFilledMetadata } from './app/add-circle_filled';
+import { AddSquareFilled, AddSquareFilledMetadata } from './app/add-square_filled';
+import { AddFilled, AddFilledMetadata } from './app/add_filled';
+import { AppWindowMac, AppWindowMacMetadata } from './app/app-window-mac';
+import { AppWindow, AppWindowMetadata } from './app/app-window';
+import { ArchiveAddRounded, ArchiveAddRoundedMetadata } from './app/archive-add_rounded';
+import { ArchiveMinusRounded, ArchiveMinusRoundedMetadata } from './app/archive-minus_rounded';
+import { ArchiveSlashRounded, ArchiveSlashRoundedMetadata } from './app/archive-slash_rounded';
+import { ArchiveTickRounded, ArchiveTickRoundedMetadata } from './app/archive-tick_rounded';
+import { ArchiveFilled, ArchiveFilledMetadata } from './app/archive_filled';
+import { AutobrightnessFilled, AutobrightnessFilledMetadata } from './app/autobrightness_filled';
+import { BatteryCharging, BatteryChargingMetadata } from './app/battery-charging';
+import { BatteryChargingFilled, BatteryChargingFilledMetadata } from './app/battery-charging_filled';
+import { BatteryDisableFilled, BatteryDisableFilledMetadata } from './app/battery-disable_filled';
+import { BatteryEmpty1Filled, BatteryEmpty1FilledMetadata } from './app/battery-empty-1_filled';
+import { BatteryEmptyFilled, BatteryEmptyFilledMetadata } from './app/battery-empty_filled';
+import { BatteryFull, BatteryFullMetadata } from './app/battery-full';
+import { BatteryFullFilled, BatteryFullFilledMetadata } from './app/battery-full_filled';
+import { BatteryLow, BatteryLowMetadata } from './app/battery-low';
+import { BatteryMedium, BatteryMediumMetadata } from './app/battery-medium';
+import { BatteryPlus, BatteryPlusMetadata } from './app/battery-plus';
+import { BatteryWarning, BatteryWarningMetadata } from './app/battery-warning';
+import { Battery, BatteryMetadata } from './app/battery';
+import { BluetoothConnected, BluetoothConnectedMetadata } from './app/bluetooth-connected';
+import { BluetoothOff, BluetoothOffMetadata } from './app/bluetooth-off';
+import { BluetoothSearching, BluetoothSearchingMetadata } from './app/bluetooth-searching';
+import { Bluetooth, BluetoothMetadata } from './app/bluetooth';
+import { BookSavedRounded, BookSavedRoundedMetadata } from './app/book-saved_rounded';
+import { BookSquareRounded, BookSquareRoundedMetadata } from './app/book-square_rounded';
+import { BotMessageSquare, BotMessageSquareMetadata } from './app/bot-message-square';
+import { BotOff, BotOffMetadata } from './app/bot-off';
+import { Bot, BotMetadata } from './app/bot';
+import { Box2Filled, Box2FilledMetadata } from './app/box-2_filled';
+import { BroomFilled, BroomFilledMetadata } from './app/broom_filled';
+import { BubbleFilled, BubbleFilledMetadata } from './app/bubble_filled';
+import { BugOff, BugOffMetadata } from './app/bug-off';
+import { BugPlay, BugPlayMetadata } from './app/bug-play';
+import { Bug, BugMetadata } from './app/bug';
+import { CakeFilled, CakeFilledMetadata } from './app/cake_filled';
+import { Candle2Filled, Candle2FilledMetadata } from './app/candle-2_filled';
+import { Candle2Rounded, Candle2RoundedMetadata } from './app/candle-2_rounded';
+import { CandleFilled, CandleFilledMetadata } from './app/candle_filled';
+import { CandleRounded, CandleRoundedMetadata } from './app/candle_rounded';
+import { Category2Filled, Category2FilledMetadata } from './app/category-2_filled';
+import { Category2Rounded, Category2RoundedMetadata } from './app/category-2_rounded';
+import { CategoryFilled, CategoryFilledMetadata } from './app/category_filled';
+import { CategoryRounded, CategoryRoundedMetadata } from './app/category_rounded';
+import { CdFilled, CdFilledMetadata } from './app/cd_filled';
+import { ChartFilled, ChartFilledMetadata } from './app/chart_filled';
+import { ChromeFilled, ChromeFilledMetadata } from './app/chrome_filled';
+import { CloseCircleFilled, CloseCircleFilledMetadata } from './app/close-circle_filled';
+import { CloseSquareFilled, CloseSquareFilledMetadata } from './app/close-square_filled';
+import { CoffeeFilled, CoffeeFilledMetadata } from './app/coffee_filled';
+import { Cog, CogMetadata } from './app/cog';
+import { ComputingFilled, ComputingFilledMetadata } from './app/computing_filled';
+import { Crown1Filled, Crown1FilledMetadata } from './app/crown-1_filled';
+import { CrownFilled, CrownFilledMetadata } from './app/crown_filled';
+import { CubeFilled, CubeFilledMetadata } from './app/cube_filled';
+import { CupFilled, CupFilledMetadata } from './app/cup_filled';
+import { DangerFilled, DangerFilledMetadata } from './app/danger_filled';
+import { DatabaseBackup, DatabaseBackupMetadata } from './app/database-backup';
+import { DatabaseSearch, DatabaseSearchMetadata } from './app/database-search';
+import { DatabaseZap, DatabaseZapMetadata } from './app/database-zap';
+import { Database, DatabaseMetadata } from './app/database';
+import { DiamondsFilled, DiamondsFilledMetadata } from './app/diamonds_filled';
+import { DiscoverFilled, DiscoverFilledMetadata } from './app/discover_filled';
+import { EmojiHappyFilled, EmojiHappyFilledMetadata } from './app/emoji-happy_filled';
+import { EmojiNormalFilled, EmojiNormalFilledMetadata } from './app/emoji-normal_filled';
+import { EmojiSadFilled, EmojiSadFilledMetadata } from './app/emoji-sad_filled';
+import { FilterAddFilled, FilterAddFilledMetadata } from './app/filter-add_filled';
+import { FilterEditFilled, FilterEditFilledMetadata } from './app/filter-edit_filled';
+import { FilterRemoveFilled, FilterRemoveFilledMetadata } from './app/filter-remove_filled';
+import { FilterSearchFilled, FilterSearchFilledMetadata } from './app/filter-search_filled';
+import { FilterSquareFilled, FilterSquareFilledMetadata } from './app/filter-square_filled';
+import { FilterTickFilled, FilterTickFilledMetadata } from './app/filter-tick_filled';
+import { FilterFilled, FilterFilledMetadata } from './app/filter_filled';
+import { Flag2Filled, Flag2FilledMetadata } from './app/flag-2_filled';
+import { FlagFilled, FlagFilledMetadata } from './app/flag_filled';
+import { FlashCircleFilled, FlashCircleFilledMetadata } from './app/flash-circle_filled';
+import { FlashSlashFilled, FlashSlashFilledMetadata } from './app/flash-slash_filled';
+import { FlashFilled, FlashFilledMetadata } from './app/flash_filled';
+import { Forbidden2Filled, Forbidden2FilledMetadata } from './app/forbidden-2_filled';
+import { ForbiddenFilled, ForbiddenFilledMetadata } from './app/forbidden_filled';
+import { FrameRounded, FrameRoundedMetadata } from './app/frame_rounded';
+import { FullFilled, FullFilledMetadata } from './app/full_filled';
+import { GhostFilled, GhostFilledMetadata } from './app/ghost_filled';
+import { GlassFilled, GlassFilledMetadata } from './app/glass_filled';
+import { GrammerlyFilled, GrammerlyFilledMetadata } from './app/grammerly_filled';
+import { HappyemojiFilled, HappyemojiFilledMetadata } from './app/happyemoji_filled';
+import { Home1Filled, Home1FilledMetadata } from './app/home-1_filled';
+import { Home2Filled, Home2FilledMetadata } from './app/home-2_filled';
+import { HomeWifiFilled, HomeWifiFilledMetadata } from './app/home-wifi_filled';
+import { HomeFilled, HomeFilledMetadata } from './app/home_filled';
+import { InfoCircleFilled, InfoCircleFilledMetadata } from './app/info-circle_filled';
+import { InformationFilled, InformationFilledMetadata } from './app/information_filled';
+import { InstagramFilled, InstagramFilledMetadata } from './app/instagram_filled';
+import { JudgeFilled, JudgeFilledMetadata } from './app/judge_filled';
+import { LampFilled, LampFilledMetadata } from './app/lamp_filled';
+import { LevelFilled, LevelFilledMetadata } from './app/level_filled';
+import { MenuFilled, MenuFilledMetadata } from './app/menu_filled';
+import { MenuRounded, MenuRoundedMetadata } from './app/menu_rounded';
+import { MilkFilled, MilkFilledMetadata } from './app/milk_filled';
+import { MinusCirlceFilled, MinusCirlceFilledMetadata } from './app/minus-cirlce_filled';
+import { MinusSquareFilled, MinusSquareFilledMetadata } from './app/minus-square_filled';
+import { MinusFilled, MinusFilledMetadata } from './app/minus_filled';
+import { MirrorFilled, MirrorFilledMetadata } from './app/mirror_filled';
+import { More2Filled, More2FilledMetadata } from './app/more-2_filled';
+import { More2Rounded, More2RoundedMetadata } from './app/more-2_rounded';
+import { MoreCircleFilled, MoreCircleFilledMetadata } from './app/more-circle_filled';
+import { MoreSquareFilled, MoreSquareFilledMetadata } from './app/more-square_filled';
+import { MoreFilled, MoreFilledMetadata } from './app/more_filled';
+import { MoreRounded, MoreRoundedMetadata } from './app/more_rounded';
+import { MouseCircleFilled, MouseCircleFilledMetadata } from './app/mouse-circle_filled';
+import { MouseSquareFilled, MouseSquareFilledMetadata } from './app/mouse-square_filled';
+import { MouseFilled, MouseFilledMetadata } from './app/mouse_filled';
+import { PetFilled, PetFilledMetadata } from './app/pet_filled';
+import { RankingFilled, RankingFilledMetadata } from './app/ranking_filled';
+import { ReceiptSquareRounded, ReceiptSquareRoundedMetadata } from './app/receipt-square_rounded';
+import { ReserveFilled, ReserveFilledMetadata } from './app/reserve_filled';
+import { SafeHomeFilled, SafeHomeFilledMetadata } from './app/safe-home_filled';
+import { Save2Rounded, Save2RoundedMetadata } from './app/save-2_rounded';
+import { SaveAddRounded, SaveAddRoundedMetadata } from './app/save-add_rounded';
+import { SaveMinusRounded, SaveMinusRoundedMetadata } from './app/save-minus_rounded';
+import { SaveRemoveRounded, SaveRemoveRoundedMetadata } from './app/save-remove_rounded';
+import { SearchFavorite1Filled, SearchFavorite1FilledMetadata } from './app/search-favorite-1_filled';
+import { SearchFavorite1Rounded, SearchFavorite1RoundedMetadata } from './app/search-favorite-1_rounded';
+import { SearchFavoriteFilled, SearchFavoriteFilledMetadata } from './app/search-favorite_filled';
+import { SearchFavoriteRounded, SearchFavoriteRoundedMetadata } from './app/search-favorite_rounded';
+import { SearchNormal1Filled, SearchNormal1FilledMetadata } from './app/search-normal-1_filled';
+import { SearchNormal1Rounded, SearchNormal1RoundedMetadata } from './app/search-normal-1_rounded';
+import { SearchNormalFilled, SearchNormalFilledMetadata } from './app/search-normal_filled';
+import { SearchNormalRounded, SearchNormalRoundedMetadata } from './app/search-normal_rounded';
+import { SearchStatus1Filled, SearchStatus1FilledMetadata } from './app/search-status-1_filled';
+import { SearchStatus1Rounded, SearchStatus1RoundedMetadata } from './app/search-status-1_rounded';
+import { SearchStatusFilled, SearchStatusFilledMetadata } from './app/search-status_filled';
+import { SearchStatusRounded, SearchStatusRoundedMetadata } from './app/search-status_rounded';
+import { SearchZoomIn1Filled, SearchZoomIn1FilledMetadata } from './app/search-zoom-in-1_filled';
+import { SearchZoomIn1Rounded, SearchZoomIn1RoundedMetadata } from './app/search-zoom-in-1_rounded';
+import { SearchZoomInFilled, SearchZoomInFilledMetadata } from './app/search-zoom-in_filled';
+import { SearchZoomInRounded, SearchZoomInRoundedMetadata } from './app/search-zoom-in_rounded';
+import { SearchZoomOut1Filled, SearchZoomOut1FilledMetadata } from './app/search-zoom-out-1_filled';
+import { SearchZoomOut1Rounded, SearchZoomOut1RoundedMetadata } from './app/search-zoom-out-1_rounded';
+import { SearchZoomOutFilled, SearchZoomOutFilledMetadata } from './app/search-zoom-out_filled';
+import { SearchZoomOutRounded, SearchZoomOutRoundedMetadata } from './app/search-zoom-out_rounded';
+import { Send2Filled, Send2FilledMetadata } from './app/send-2_filled';
+import { SendFilled, SendFilledMetadata } from './app/send_filled';
+import { Setting2Filled, Setting2FilledMetadata } from './app/setting-2_filled';
+import { Setting2Rounded, Setting2RoundedMetadata } from './app/setting-2_rounded';
+import { Setting3Filled, Setting3FilledMetadata } from './app/setting-3_filled';
+import { Setting3Rounded, Setting3RoundedMetadata } from './app/setting-3_rounded';
+import { Setting4Filled, Setting4FilledMetadata } from './app/setting-4_filled';
+import { Setting4Rounded, Setting4RoundedMetadata } from './app/setting-4_rounded';
+import { Setting5Filled, Setting5FilledMetadata } from './app/setting-5_filled';
+import { Setting5Rounded, Setting5RoundedMetadata } from './app/setting-5_rounded';
+import { SettingFilled, SettingFilledMetadata } from './app/setting_filled';
+import { SettingRounded, SettingRoundedMetadata } from './app/setting_rounded';
+import { SettingsFilled, SettingsFilledMetadata } from './app/settings_filled';
+import { SettingsRounded, SettingsRoundedMetadata } from './app/settings_rounded';
+import { ShareFilled, ShareFilledMetadata } from './app/share_filled';
+import { SignpostFilled, SignpostFilledMetadata } from './app/signpost_filled';
+import { SlashFilled, SlashFilledMetadata } from './app/slash_filled';
+import { SliderFilled, SliderFilledMetadata } from './app/slider_filled';
+import { SmartHomeFilled, SmartHomeFilledMetadata } from './app/smart-home_filled';
+import { SortFilled, SortFilledMetadata } from './app/sort_filled';
+import { SoundFilled, SoundFilledMetadata } from './app/sound_filled';
+import { SpeedometerFilled, SpeedometerFilledMetadata } from './app/speedometer_filled';
+import { StatusFilled, StatusFilledMetadata } from './app/status_filled';
+import { StickerFilled, StickerFilledMetadata } from './app/sticker_filled';
+import { StoryFilled, StoryFilledMetadata } from './app/story_filled';
+import { TagCrossFilled, TagCrossFilledMetadata } from './app/tag-cross_filled';
+import { TagRightFilled, TagRightFilledMetadata } from './app/tag-right_filled';
+import { TickCircleFilled, TickCircleFilledMetadata } from './app/tick-circle_filled';
+import { TickSquareFilled, TickSquareFilledMetadata } from './app/tick-square_filled';
+import { ToggleOffCircleFilled, ToggleOffCircleFilledMetadata } from './app/toggle-off-circle_filled';
+import { ToggleOffCircleRounded, ToggleOffCircleRoundedMetadata } from './app/toggle-off-circle_rounded';
+import { ToggleOffFilled, ToggleOffFilledMetadata } from './app/toggle-off_filled';
+import { ToggleOffRounded, ToggleOffRoundedMetadata } from './app/toggle-off_rounded';
+import { ToggleOnCircleFilled, ToggleOnCircleFilledMetadata } from './app/toggle-on-circle_filled';
+import { ToggleOnCircleRounded, ToggleOnCircleRoundedMetadata } from './app/toggle-on-circle_rounded';
+import { ToggleOnFilled, ToggleOnFilledMetadata } from './app/toggle-on_filled';
+import { ToggleOnRounded, ToggleOnRoundedMetadata } from './app/toggle-on_rounded';
+import { TrashFilled, TrashFilledMetadata } from './app/trash_filled';
+import { TreeFilled, TreeFilledMetadata } from './app/tree_filled';
+import { TriangleFilled, TriangleFilledMetadata } from './app/triangle_filled';
+import { TrushSquareFilled, TrushSquareFilledMetadata } from './app/trush-square_filled';
+import { VerifyFilled, VerifyFilledMetadata } from './app/verify_filled';
+import { WalletCards, WalletCardsMetadata } from './app/wallet-cards';
+import { WalletMinimal, WalletMinimalMetadata } from './app/wallet-minimal';
+import { Wallet, WalletMetadata } from './app/wallet';
+import { Warning2Filled, Warning2FilledMetadata } from './app/warning-2_filled';
+import { WeightFilled, WeightFilledMetadata } from './app/weight_filled';
+import { WifiSquareFilled, WifiSquareFilledMetadata } from './app/wifi-square_filled';
+import { WifiFilled, WifiFilledMetadata } from './app/wifi_filled';
+import { Ad, AdMetadata } from './arrows/ad';
+import { ArrangeCircle2Filled, ArrangeCircle2FilledMetadata } from './arrows/arrange-circle-2_filled';
+import { ArrangeCircle2Rounded, ArrangeCircle2RoundedMetadata } from './arrows/arrange-circle-2_rounded';
+import { ArrangeCircleFilled, ArrangeCircleFilledMetadata } from './arrows/arrange-circle_filled';
+import { ArrangeCircleRounded, ArrangeCircleRoundedMetadata } from './arrows/arrange-circle_rounded';
+import { ArrangeSquare2Filled, ArrangeSquare2FilledMetadata } from './arrows/arrange-square-2_filled';
+import { ArrangeSquare2Rounded, ArrangeSquare2RoundedMetadata } from './arrows/arrange-square-2_rounded';
+import { ArrangeSquareFilled, ArrangeSquareFilledMetadata } from './arrows/arrange-square_filled';
+import { ArrangeSquareRounded, ArrangeSquareRoundedMetadata } from './arrows/arrange-square_rounded';
+import { Arrow2Filled, Arrow2FilledMetadata } from './arrows/arrow-2_filled';
+import { Arrow2Rounded, Arrow2RoundedMetadata } from './arrows/arrow-2_rounded';
+import { Arrow3Filled, Arrow3FilledMetadata } from './arrows/arrow-3_filled';
+import { Arrow3Rounded, Arrow3RoundedMetadata } from './arrows/arrow-3_rounded';
+import { ArrowBigDownDash, ArrowBigDownDashMetadata } from './arrows/arrow-big-down-dash';
+import { ArrowBigDown, ArrowBigDownMetadata } from './arrows/arrow-big-down';
+import { ArrowBigLeftDash, ArrowBigLeftDashMetadata } from './arrows/arrow-big-left-dash';
+import { ArrowBigLeft, ArrowBigLeftMetadata } from './arrows/arrow-big-left';
+import { ArrowBigRightDash, ArrowBigRightDashMetadata } from './arrows/arrow-big-right-dash';
+import { ArrowBigRight, ArrowBigRightMetadata } from './arrows/arrow-big-right';
+import { ArrowBigUpDash, ArrowBigUpDashMetadata } from './arrows/arrow-big-up-dash';
+import { ArrowBigUp, ArrowBigUpMetadata } from './arrows/arrow-big-up';
+import { ArrowBottomFilled, ArrowBottomFilledMetadata } from './arrows/arrow-bottom_filled';
+import { ArrowBottomRounded, ArrowBottomRoundedMetadata } from './arrows/arrow-bottom_rounded';
+import { ArrowCircleDownDoodle, ArrowCircleDownDoodleMetadata } from './arrows/arrow-circle-down_doodle';
+import { ArrowCircleDownFilled, ArrowCircleDownFilledMetadata } from './arrows/arrow-circle-down_filled';
+import { ArrowCircleDownRounded, ArrowCircleDownRoundedMetadata } from './arrows/arrow-circle-down_rounded';
+import { ArrowCircleLeftDoodle, ArrowCircleLeftDoodleMetadata } from './arrows/arrow-circle-left_doodle';
+import { ArrowCircleLeftFilled, ArrowCircleLeftFilledMetadata } from './arrows/arrow-circle-left_filled';
+import { ArrowCircleLeftRounded, ArrowCircleLeftRoundedMetadata } from './arrows/arrow-circle-left_rounded';
+import { ArrowCircleRightDoodle, ArrowCircleRightDoodleMetadata } from './arrows/arrow-circle-right_doodle';
+import { ArrowCircleRightFilled, ArrowCircleRightFilledMetadata } from './arrows/arrow-circle-right_filled';
+import { ArrowCircleRightRounded, ArrowCircleRightRoundedMetadata } from './arrows/arrow-circle-right_rounded';
+import { ArrowCircleUpDoodle, ArrowCircleUpDoodleMetadata } from './arrows/arrow-circle-up_doodle';
+import { ArrowCircleUpFilled, ArrowCircleUpFilledMetadata } from './arrows/arrow-circle-up_filled';
+import { ArrowDown01, ArrowDown01Metadata } from './arrows/arrow-down-0-1';
+import { ArrowDown10, ArrowDown10Metadata } from './arrows/arrow-down-1-0';
+import { ArrowDown1Filled, ArrowDown1FilledMetadata } from './arrows/arrow-down-1_filled';
+import { ArrowDown1Rounded, ArrowDown1RoundedMetadata } from './arrows/arrow-down-1_rounded';
+import { ArrowDown2Filled, ArrowDown2FilledMetadata } from './arrows/arrow-down-2_filled';
+import { ArrowDown2Rounded, ArrowDown2RoundedMetadata } from './arrows/arrow-down-2_rounded';
+import { ArrowDownAZ, ArrowDownAZMetadata } from './arrows/arrow-down-a-z';
+import { ArrowDownFromLine, ArrowDownFromLineMetadata } from './arrows/arrow-down-from-line';
+import { ArrowDownLeft, ArrowDownLeftMetadata } from './arrows/arrow-down-left';
+import { ArrowDownNarrowWide, ArrowDownNarrowWideMetadata } from './arrows/arrow-down-narrow-wide';
+import { ArrowDownRight, ArrowDownRightMetadata } from './arrows/arrow-down-right';
+import { ArrowDownToDot, ArrowDownToDotMetadata } from './arrows/arrow-down-to-dot';
+import { ArrowDownToLine, ArrowDownToLineMetadata } from './arrows/arrow-down-to-line';
+import { ArrowDownUp, ArrowDownUpMetadata } from './arrows/arrow-down-up';
+import { ArrowDownWideNarrow, ArrowDownWideNarrowMetadata } from './arrows/arrow-down-wide-narrow';
+import { ArrowDownZA, ArrowDownZAMetadata } from './arrows/arrow-down-z-a';
+import { ArrowDown, ArrowDownMetadata } from './arrows/arrow-down';
+import { ArrowDownDoodle, ArrowDownDoodleMetadata } from './arrows/arrow-down_doodle';
+import { ArrowDownFilled, ArrowDownFilledMetadata } from './arrows/arrow-down_filled';
+import { ArrowDownRounded, ArrowDownRoundedMetadata } from './arrows/arrow-down_rounded';
+import { ArrowLeft1Filled, ArrowLeft1FilledMetadata } from './arrows/arrow-left-1_filled';
+import { ArrowLeft1Rounded, ArrowLeft1RoundedMetadata } from './arrows/arrow-left-1_rounded';
+import { ArrowLeft2Filled, ArrowLeft2FilledMetadata } from './arrows/arrow-left-2_filled';
+import { ArrowLeft2Rounded, ArrowLeft2RoundedMetadata } from './arrows/arrow-left-2_rounded';
+import { ArrowLeft3Filled, ArrowLeft3FilledMetadata } from './arrows/arrow-left-3_filled';
+import { ArrowLeft3Rounded, ArrowLeft3RoundedMetadata } from './arrows/arrow-left-3_rounded';
+import { ArrowLeftFromLine, ArrowLeftFromLineMetadata } from './arrows/arrow-left-from-line';
+import { ArrowLeftRight, ArrowLeftRightMetadata } from './arrows/arrow-left-right';
+import { ArrowLeftToLine, ArrowLeftToLineMetadata } from './arrows/arrow-left-to-line';
+import { ArrowLeft, ArrowLeftMetadata } from './arrows/arrow-left';
+import { ArrowLeftDoodle, ArrowLeftDoodleMetadata } from './arrows/arrow-left_doodle';
+import { ArrowLeftFilled, ArrowLeftFilledMetadata } from './arrows/arrow-left_filled';
+import { ArrowLeftRounded, ArrowLeftRoundedMetadata } from './arrows/arrow-left_rounded';
+import { ArrowNeDoodle, ArrowNeDoodleMetadata } from './arrows/arrow-ne_doodle';
+import { ArrowNwDoodle, ArrowNwDoodleMetadata } from './arrows/arrow-nw_doodle';
+import { ArrowRight1Filled, ArrowRight1FilledMetadata } from './arrows/arrow-right-1_filled';
+import { ArrowRight1Rounded, ArrowRight1RoundedMetadata } from './arrows/arrow-right-1_rounded';
+import { ArrowRight2Filled, ArrowRight2FilledMetadata } from './arrows/arrow-right-2_filled';
+import { ArrowRight2Rounded, ArrowRight2RoundedMetadata } from './arrows/arrow-right-2_rounded';
+import { ArrowRight3Filled, ArrowRight3FilledMetadata } from './arrows/arrow-right-3_filled';
+import { ArrowRight3Rounded, ArrowRight3RoundedMetadata } from './arrows/arrow-right-3_rounded';
+import { ArrowRightFromLine, ArrowRightFromLineMetadata } from './arrows/arrow-right-from-line';
+import { ArrowRightLeft, ArrowRightLeftMetadata } from './arrows/arrow-right-left';
+import { ArrowRightToLine, ArrowRightToLineMetadata } from './arrows/arrow-right-to-line';
+import { ArrowRight, ArrowRightMetadata } from './arrows/arrow-right';
+import { ArrowRightDoodle, ArrowRightDoodleMetadata } from './arrows/arrow-right_doodle';
+import { ArrowRightFilled, ArrowRightFilledMetadata } from './arrows/arrow-right_filled';
+import { ArrowRightRounded, ArrowRightRoundedMetadata } from './arrows/arrow-right_rounded';
+import { ArrowSeDoodle, ArrowSeDoodleMetadata } from './arrows/arrow-se_doodle';
+import { ArrowSingleDownDoodle, ArrowSingleDownDoodleMetadata } from './arrows/arrow-single-down_doodle';
+import { ArrowSingleLeftDoodle, ArrowSingleLeftDoodleMetadata } from './arrows/arrow-single-left_doodle';
+import { ArrowSingleRightDoodle, ArrowSingleRightDoodleMetadata } from './arrows/arrow-single-right_doodle';
+import { ArrowSingleUpDoodle, ArrowSingleUpDoodleMetadata } from './arrows/arrow-single-up_doodle';
+import { ArrowSquareDownDoodle, ArrowSquareDownDoodleMetadata } from './arrows/arrow-square-down_doodle';
+import { ArrowSquareDownFilled, ArrowSquareDownFilledMetadata } from './arrows/arrow-square-down_filled';
+import { ArrowSquareDownRounded, ArrowSquareDownRoundedMetadata } from './arrows/arrow-square-down_rounded';
+import { ArrowSquareLeftDoodle, ArrowSquareLeftDoodleMetadata } from './arrows/arrow-square-left_doodle';
+import { ArrowSquareLeftFilled, ArrowSquareLeftFilledMetadata } from './arrows/arrow-square-left_filled';
+import { ArrowSquareLeftRounded, ArrowSquareLeftRoundedMetadata } from './arrows/arrow-square-left_rounded';
+import { ArrowSquareRightDoodle, ArrowSquareRightDoodleMetadata } from './arrows/arrow-square-right_doodle';
+import { ArrowSquareRightFilled, ArrowSquareRightFilledMetadata } from './arrows/arrow-square-right_filled';
+import { ArrowSquareRightRounded, ArrowSquareRightRoundedMetadata } from './arrows/arrow-square-right_rounded';
+import { ArrowSquareUpDoodle, ArrowSquareUpDoodleMetadata } from './arrows/arrow-square-up_doodle';
+import { ArrowSquareUpFilled, ArrowSquareUpFilledMetadata } from './arrows/arrow-square-up_filled';
+import { ArrowSquareUpRounded, ArrowSquareUpRoundedMetadata } from './arrows/arrow-square-up_rounded';
+import { ArrowSwDoodle, ArrowSwDoodleMetadata } from './arrows/arrow-sw_doodle';
+import { ArrowSwapHorizontalFilled, ArrowSwapHorizontalFilledMetadata } from './arrows/arrow-swap-horizontal_filled';
+import { ArrowSwapHorizontalRounded, ArrowSwapHorizontalRoundedMetadata } from './arrows/arrow-swap-horizontal_rounded';
+import { ArrowSwapFilled, ArrowSwapFilledMetadata } from './arrows/arrow-swap_filled';
+import { ArrowUp01, ArrowUp01Metadata } from './arrows/arrow-up-0-1';
+import { ArrowUp10, ArrowUp10Metadata } from './arrows/arrow-up-1-0';
+import { ArrowUp1Filled, ArrowUp1FilledMetadata } from './arrows/arrow-up-1_filled';
+import { ArrowUp1Rounded, ArrowUp1RoundedMetadata } from './arrows/arrow-up-1_rounded';
+import { ArrowUp2Filled, ArrowUp2FilledMetadata } from './arrows/arrow-up-2_filled';
+import { ArrowUp2Rounded, ArrowUp2RoundedMetadata } from './arrows/arrow-up-2_rounded';
+import { ArrowUp3Filled, ArrowUp3FilledMetadata } from './arrows/arrow-up-3_filled';
+import { ArrowUp3Rounded, ArrowUp3RoundedMetadata } from './arrows/arrow-up-3_rounded';
+import { ArrowUpAZ, ArrowUpAZMetadata } from './arrows/arrow-up-a-z';
+import { ArrowUpDown, ArrowUpDownMetadata } from './arrows/arrow-up-down';
+import { ArrowUpFromDot, ArrowUpFromDotMetadata } from './arrows/arrow-up-from-dot';
+import { ArrowUpFromLine, ArrowUpFromLineMetadata } from './arrows/arrow-up-from-line';
+import { ArrowUpLeft, ArrowUpLeftMetadata } from './arrows/arrow-up-left';
+import { ArrowUpNarrowWide, ArrowUpNarrowWideMetadata } from './arrows/arrow-up-narrow-wide';
+import { ArrowUpRight, ArrowUpRightMetadata } from './arrows/arrow-up-right';
+import { ArrowUpToLine, ArrowUpToLineMetadata } from './arrows/arrow-up-to-line';
+import { ArrowUpWideNarrow, ArrowUpWideNarrowMetadata } from './arrows/arrow-up-wide-narrow';
+import { ArrowUpZA, ArrowUpZAMetadata } from './arrows/arrow-up-z-a';
+import { ArrowUp, ArrowUpMetadata } from './arrows/arrow-up';
+import { ArrowUpDoodle, ArrowUpDoodleMetadata } from './arrows/arrow-up_doodle';
+import { ArrowUpFilled, ArrowUpFilledMetadata } from './arrows/arrow-up_filled';
+import { ArrowUpRounded, ArrowUpRoundedMetadata } from './arrows/arrow-up_rounded';
+import { ArrowsUpFromLine, ArrowsUpFromLineMetadata } from './arrows/arrows-up-from-line';
+import { BackSquareFilled, BackSquareFilledMetadata } from './arrows/back-square_filled';
+import { BackSquareRounded, BackSquareRoundedMetadata } from './arrows/back-square_rounded';
+import { ChevronDown, ChevronDownMetadata } from './arrows/chevron-down';
+import { ChevronFirst, ChevronFirstMetadata } from './arrows/chevron-first';
+import { ChevronLast, ChevronLastMetadata } from './arrows/chevron-last';
+import { ChevronLeft, ChevronLeftMetadata } from './arrows/chevron-left';
+import { ChevronRight, ChevronRightMetadata } from './arrows/chevron-right';
+import { ChevronUp, ChevronUpMetadata } from './arrows/chevron-up';
+import { ChevronsDownUp, ChevronsDownUpMetadata } from './arrows/chevrons-down-up';
+import { ChevronsDown, ChevronsDownMetadata } from './arrows/chevrons-down';
+import { ChevronsDownDoodle, ChevronsDownDoodleMetadata } from './arrows/chevrons-down_doodle';
+import { ChevronsLeftRightEllipsis, ChevronsLeftRightEllipsisMetadata } from './arrows/chevrons-left-right-ellipsis';
+import { ChevronsLeftRight, ChevronsLeftRightMetadata } from './arrows/chevrons-left-right';
+import { ChevronsLeft, ChevronsLeftMetadata } from './arrows/chevrons-left';
+import { ChevronsLeftDoodle, ChevronsLeftDoodleMetadata } from './arrows/chevrons-left_doodle';
+import { ChevronsRightLeft, ChevronsRightLeftMetadata } from './arrows/chevrons-right-left';
+import { ChevronsRight, ChevronsRightMetadata } from './arrows/chevrons-right';
+import { ChevronsRightDoodle, ChevronsRightDoodleMetadata } from './arrows/chevrons-right_doodle';
+import { ChevronsUpDown, ChevronsUpDownMetadata } from './arrows/chevrons-up-down';
+import { ChevronsUp, ChevronsUpMetadata } from './arrows/chevrons-up';
+import { ChevronsUpDoodle, ChevronsUpDoodleMetadata } from './arrows/chevrons-up_doodle';
+import { ConvertFilled, ConvertFilledMetadata } from './arrows/convert_filled';
+import { ConvertRounded, ConvertRoundedMetadata } from './arrows/convert_rounded';
+import { CornerDownLeft, CornerDownLeftMetadata } from './arrows/corner-down-left';
+import { CornerDownRight, CornerDownRightMetadata } from './arrows/corner-down-right';
+import { CornerLeftDown, CornerLeftDownMetadata } from './arrows/corner-left-down';
+import { CornerLeftUp, CornerLeftUpMetadata } from './arrows/corner-left-up';
+import { CornerRightDown, CornerRightDownMetadata } from './arrows/corner-right-down';
+import { CornerRightUp, CornerRightUpMetadata } from './arrows/corner-right-up';
+import { CornerUpLeft, CornerUpLeftMetadata } from './arrows/corner-up-left';
+import { CornerUpRight, CornerUpRightMetadata } from './arrows/corner-up-right';
+import { DecimalsArrowLeft, DecimalsArrowLeftMetadata } from './arrows/decimals-arrow-left';
+import { DecimalsArrowRight, DecimalsArrowRightMetadata } from './arrows/decimals-arrow-right';
+import { Export1Filled, Export1FilledMetadata } from './arrows/export-1_filled';
+import { Export1Rounded, Export1RoundedMetadata } from './arrows/export-1_rounded';
+import { Export2Filled, Export2FilledMetadata } from './arrows/export-2_filled';
+import { Export2Rounded, Export2RoundedMetadata } from './arrows/export-2_rounded';
+import { Export3Filled, Export3FilledMetadata } from './arrows/export-3_filled';
+import { Export3Rounded, Export3RoundedMetadata } from './arrows/export-3_rounded';
+import { ExportFilled, ExportFilledMetadata } from './arrows/export_filled';
+import { ExportRounded, ExportRoundedMetadata } from './arrows/export_rounded';
+import { ForwardSquareFilled, ForwardSquareFilledMetadata } from './arrows/forward-square_filled';
+import { ForwardSquareRounded, ForwardSquareRoundedMetadata } from './arrows/forward-square_rounded';
+import { Frame1Rounded, Frame1RoundedMetadata } from './arrows/frame-1_rounded';
+import { Frame2Rounded, Frame2RoundedMetadata } from './arrows/frame-2_rounded';
+import { Import1Filled, Import1FilledMetadata } from './arrows/import-1_filled';
+import { Import1Rounded, Import1RoundedMetadata } from './arrows/import-1_rounded';
+import { Import2Filled, Import2FilledMetadata } from './arrows/import-2_filled';
+import { Import2Rounded, Import2RoundedMetadata } from './arrows/import-2_rounded';
+import { Import3Filled, Import3FilledMetadata } from './arrows/import-3_filled';
+import { ImportFilled, ImportFilledMetadata } from './arrows/import_filled';
+import { ImportRounded, ImportRoundedMetadata } from './arrows/import_rounded';
+import { Login1Filled, Login1FilledMetadata } from './arrows/login-1_filled';
+import { Login1Rounded, Login1RoundedMetadata } from './arrows/login-1_rounded';
+import { LoginFilled, LoginFilledMetadata } from './arrows/login_filled';
+import { LoginRounded, LoginRoundedMetadata } from './arrows/login_rounded';
+import { Logout1Filled, Logout1FilledMetadata } from './arrows/logout-1_filled';
+import { Logout1Rounded, Logout1RoundedMetadata } from './arrows/logout-1_rounded';
+import { LogoutFilled, LogoutFilledMetadata } from './arrows/logout_filled';
+import { LogoutRounded, LogoutRoundedMetadata } from './arrows/logout_rounded';
+import { Move3d, Move3dMetadata } from './arrows/move-3d';
+import { MoveDiagonal2, MoveDiagonal2Metadata } from './arrows/move-diagonal-2';
+import { MoveDiagonal, MoveDiagonalMetadata } from './arrows/move-diagonal';
+import { MoveDownLeft, MoveDownLeftMetadata } from './arrows/move-down-left';
+import { MoveDownRight, MoveDownRightMetadata } from './arrows/move-down-right';
+import { MoveDown, MoveDownMetadata } from './arrows/move-down';
+import { MoveHorizontal, MoveHorizontalMetadata } from './arrows/move-horizontal';
+import { MoveLeft, MoveLeftMetadata } from './arrows/move-left';
+import { MoveRight, MoveRightMetadata } from './arrows/move-right';
+import { MoveUpLeft, MoveUpLeftMetadata } from './arrows/move-up-left';
+import { MoveUpRight, MoveUpRightMetadata } from './arrows/move-up-right';
+import { MoveUp, MoveUpMetadata } from './arrows/move-up';
+import { MoveVertical, MoveVerticalMetadata } from './arrows/move-vertical';
+import { Move, MoveMetadata } from './arrows/move';
+import { ReceiveSquare2Filled, ReceiveSquare2FilledMetadata } from './arrows/receive-square-2_filled';
+import { ReceiveSquare2Rounded, ReceiveSquare2RoundedMetadata } from './arrows/receive-square-2_rounded';
+import { ReceiveSquareFilled, ReceiveSquareFilledMetadata } from './arrows/receive-square_filled';
+import { ReceiveSquareRounded, ReceiveSquareRoundedMetadata } from './arrows/receive-square_rounded';
+import { ReceivedFilled, ReceivedFilledMetadata } from './arrows/received_filled';
+import { ReceivedRounded, ReceivedRoundedMetadata } from './arrows/received_rounded';
+import { Redo2, Redo2Metadata } from './arrows/redo-2';
+import { RedoDot, RedoDotMetadata } from './arrows/redo-dot';
+import { Redo, RedoMetadata } from './arrows/redo';
+import { RedoFilled, RedoFilledMetadata } from './arrows/redo_filled';
+import { RedoRounded, RedoRoundedMetadata } from './arrows/redo_rounded';
+import { Refresh2Filled, Refresh2FilledMetadata } from './arrows/refresh-2_filled';
+import { Refresh2Rounded, Refresh2RoundedMetadata } from './arrows/refresh-2_rounded';
+import { RefreshCircleFilled, RefreshCircleFilledMetadata } from './arrows/refresh-circle_filled';
+import { RefreshCircleRounded, RefreshCircleRoundedMetadata } from './arrows/refresh-circle_rounded';
+import { RefreshLeftSquareFilled, RefreshLeftSquareFilledMetadata } from './arrows/refresh-left-square_filled';
+import { RefreshLeftSquareRounded, RefreshLeftSquareRoundedMetadata } from './arrows/refresh-left-square_rounded';
+import { RefreshRightSquareFilled, RefreshRightSquareFilledMetadata } from './arrows/refresh-right-square_filled';
+import { RefreshRightSquareRounded, RefreshRightSquareRoundedMetadata } from './arrows/refresh-right-square_rounded';
+import { RefreshSquare2Filled, RefreshSquare2FilledMetadata } from './arrows/refresh-square-2_filled';
+import { RefreshSquare2Rounded, RefreshSquare2RoundedMetadata } from './arrows/refresh-square-2_rounded';
+import { RefreshFilled, RefreshFilledMetadata } from './arrows/refresh_filled';
+import { RefreshRounded, RefreshRoundedMetadata } from './arrows/refresh_rounded';
+import { RepeatCircleFilled, RepeatCircleFilledMetadata } from './arrows/repeat-circle_filled';
+import { RepeatCircleRounded, RepeatCircleRoundedMetadata } from './arrows/repeat-circle_rounded';
+import { RepeatFilled, RepeatFilledMetadata } from './arrows/repeat_filled';
+import { RepeatRounded, RepeatRoundedMetadata } from './arrows/repeat_rounded';
+import { RotateLeftFilled, RotateLeftFilledMetadata } from './arrows/rotate-left_filled';
+import { RotateLeftRounded, RotateLeftRoundedMetadata } from './arrows/rotate-left_rounded';
+import { RotateRightFilled, RotateRightFilledMetadata } from './arrows/rotate-right_filled';
+import { RotateRightRounded, RotateRightRoundedMetadata } from './arrows/rotate-right_rounded';
+import { SendSqaure2Filled, SendSqaure2FilledMetadata } from './arrows/send-sqaure-2_filled';
+import { SendSqaure2Rounded, SendSqaure2RoundedMetadata } from './arrows/send-sqaure-2_rounded';
+import { SendSquareFilled, SendSquareFilledMetadata } from './arrows/send-square_filled';
+import { SendSquareRounded, SendSquareRoundedMetadata } from './arrows/send-square_rounded';
+import { SendRounded, SendRoundedMetadata } from './arrows/send_rounded';
+import { TrendingDown, TrendingDownMetadata } from './arrows/trending-down';
+import { TrendingUpDown, TrendingUpDownMetadata } from './arrows/trending-up-down';
+import { TrendingUp, TrendingUpMetadata } from './arrows/trending-up';
+import { Undo2, Undo2Metadata } from './arrows/undo-2';
+import { UndoDot, UndoDotMetadata } from './arrows/undo-dot';
+import { Undo, UndoMetadata } from './arrows/undo';
+import { UndoFilled, UndoFilledMetadata } from './arrows/undo_filled';
+import { UndoRounded, UndoRoundedMetadata } from './arrows/undo_rounded';
+import { BadgeAlert, BadgeAlertMetadata } from './badge/badge-alert';
+import { BadgeCent, BadgeCentMetadata } from './badge/badge-cent';
+import { BadgeCheck, BadgeCheckMetadata } from './badge/badge-check';
+import { BadgeDollarSign, BadgeDollarSignMetadata } from './badge/badge-dollar-sign';
+import { BadgeEuro, BadgeEuroMetadata } from './badge/badge-euro';
+import { BadgeIndianRupee, BadgeIndianRupeeMetadata } from './badge/badge-indian-rupee';
+import { BadgeInfo, BadgeInfoMetadata } from './badge/badge-info';
+import { BadgeJapaneseYen, BadgeJapaneseYenMetadata } from './badge/badge-japanese-yen';
+import { BadgeMinus, BadgeMinusMetadata } from './badge/badge-minus';
+import { BadgePercent, BadgePercentMetadata } from './badge/badge-percent';
+import { BadgePlus, BadgePlusMetadata } from './badge/badge-plus';
+import { BadgePoundSterling, BadgePoundSterlingMetadata } from './badge/badge-pound-sterling';
+import { BadgeQuestionMark, BadgeQuestionMarkMetadata } from './badge/badge-question-mark';
+import { BadgeRussianRuble, BadgeRussianRubleMetadata } from './badge/badge-russian-ruble';
+import { BadgeSwissFranc, BadgeSwissFrancMetadata } from './badge/badge-swiss-franc';
+import { BadgeTurkishLira, BadgeTurkishLiraMetadata } from './badge/badge-turkish-lira';
+import { BadgeX, BadgeXMetadata } from './badge/badge-x';
+import { Badge, BadgeMetadata } from './badge/badge';
+import { ArchiveAddFilled, ArchiveAddFilledMetadata } from './book/archive-add_filled';
+import { ArchiveMinusFilled, ArchiveMinusFilledMetadata } from './book/archive-minus_filled';
+import { ArchiveSlashFilled, ArchiveSlashFilledMetadata } from './book/archive-slash_filled';
+import { ArchiveTickFilled, ArchiveTickFilledMetadata } from './book/archive-tick_filled';
+import { BookA, BookAMetadata } from './book/book-a';
+import { BookAlert, BookAlertMetadata } from './book/book-alert';
+import { BookAudio, BookAudioMetadata } from './book/book-audio';
+import { BookCheck, BookCheckMetadata } from './book/book-check';
+import { BookCopy, BookCopyMetadata } from './book/book-copy';
+import { BookDashed, BookDashedMetadata } from './book/book-dashed';
+import { BookDown, BookDownMetadata } from './book/book-down';
+import { BookHeadphones, BookHeadphonesMetadata } from './book/book-headphones';
+import { BookHeart, BookHeartMetadata } from './book/book-heart';
+import { BookImage, BookImageMetadata } from './book/book-image';
+import { BookKey, BookKeyMetadata } from './book/book-key';
+import { BookLock, BookLockMetadata } from './book/book-lock';
+import { BookMarked, BookMarkedMetadata } from './book/book-marked';
+import { BookMinus, BookMinusMetadata } from './book/book-minus';
+import { BookOpenCheck, BookOpenCheckMetadata } from './book/book-open-check';
+import { BookOpenText, BookOpenTextMetadata } from './book/book-open-text';
+import { BookOpen, BookOpenMetadata } from './book/book-open';
+import { BookPlus, BookPlusMetadata } from './book/book-plus';
+import { BookSavedFilled, BookSavedFilledMetadata } from './book/book-saved_filled';
+import { BookSearch, BookSearchMetadata } from './book/book-search';
+import { BookSquareFilled, BookSquareFilledMetadata } from './book/book-square_filled';
+import { BookText, BookTextMetadata } from './book/book-text';
+import { BookType, BookTypeMetadata } from './book/book-type';
+import { BookUp2, BookUp2Metadata } from './book/book-up-2';
+import { BookUp, BookUpMetadata } from './book/book-up';
+import { BookUser, BookUserMetadata } from './book/book-user';
+import { BookX, BookXMetadata } from './book/book-x';
+import { Book, BookMetadata } from './book/book';
+import { BookmarkCheck, BookmarkCheckMetadata } from './book/bookmark-check';
+import { BookmarkMinus, BookmarkMinusMetadata } from './book/bookmark-minus';
+import { BookmarkPlus, BookmarkPlusMetadata } from './book/bookmark-plus';
+import { BookmarkX, BookmarkXMetadata } from './book/bookmark-x';
+import { Bookmark, BookmarkMetadata } from './book/bookmark';
+import { LibraryBig, LibraryBigMetadata } from './book/library-big';
+import { Library, LibraryMetadata } from './book/library';
+import { NotebookPen, NotebookPenMetadata } from './book/notebook-pen';
+import { NotebookTabs, NotebookTabsMetadata } from './book/notebook-tabs';
+import { NotebookText, NotebookTextMetadata } from './book/notebook-text';
+import { Notebook, NotebookMetadata } from './book/notebook';
+import { NotepadTextDashed, NotepadTextDashedMetadata } from './book/notepad-text-dashed';
+import { NotepadText, NotepadTextMetadata } from './book/notepad-text';
+import { ReceiptSquareFilled, ReceiptSquareFilledMetadata } from './book/receipt-square_filled';
+import { Save2Filled, Save2FilledMetadata } from './book/save-2_filled';
+import { SaveAddFilled, SaveAddFilledMetadata } from './book/save-add_filled';
+import { SaveMinusFilled, SaveMinusFilledMetadata } from './book/save-minus_filled';
+import { SaveRemoveFilled, SaveRemoveFilledMetadata } from './book/save-remove_filled';
+import { AaveAaveFilled, AaveAaveFilledMetadata } from './brand/aave-aave_filled';
+import { AaveAaveRounded, AaveAaveRoundedMetadata } from './brand/aave-aave_rounded';
+import { AndroidFilled, AndroidFilledMetadata } from './brand/android_filled';
+import { AndroidRounded, AndroidRoundedMetadata } from './brand/android_rounded';
+import { AnkrAnkrFilled, AnkrAnkrFilledMetadata } from './brand/ankr-ankr_filled';
+import { AnkrAnkrRounded, AnkrAnkrRoundedMetadata } from './brand/ankr-ankr_rounded';
+import { AppleDoodle, AppleDoodleMetadata } from './brand/apple_doodle';
+import { AppleFilled, AppleFilledMetadata } from './brand/apple_filled';
+import { AppleRounded, AppleRoundedMetadata } from './brand/apple_rounded';
+import { AugurRepFilled, AugurRepFilledMetadata } from './brand/augur-rep_filled';
+import { AugurRepRounded, AugurRepRoundedMetadata } from './brand/augur-rep_rounded';
+import { AutonioNioxFilled, AutonioNioxFilledMetadata } from './brand/autonio-niox_filled';
+import { AutonioNioxRounded, AutonioNioxRoundedMetadata } from './brand/autonio-niox_rounded';
+import { AvalancheAvaxFilled, AvalancheAvaxFilledMetadata } from './brand/avalanche-avax_filled';
+import { AvalancheAvaxRounded, AvalancheAvaxRoundedMetadata } from './brand/avalanche-avax_rounded';
+import { BeFilled, BeFilledMetadata } from './brand/be_filled';
+import { BeRounded, BeRoundedMetadata } from './brand/be_rounded';
+import { BehanceDoodle, BehanceDoodleMetadata } from './brand/behance_doodle';
+import { BinanceCoinBnbFilled, BinanceCoinBnbFilledMetadata } from './brand/binance-coin-bnb_filled';
+import { BinanceCoinBnbRounded, BinanceCoinBnbRoundedMetadata } from './brand/binance-coin-bnb_rounded';
+import { BinanceUsdBusdFilled, BinanceUsdBusdFilledMetadata } from './brand/binance-usd-busd_filled';
+import { BinanceUsdBusdRounded, BinanceUsdBusdRoundedMetadata } from './brand/binance-usd-busd_rounded';
+import { BitcoinBtcFilled, BitcoinBtcFilledMetadata } from './brand/bitcoin-btc_filled';
+import { BitcoinBtcRounded, BitcoinBtcRoundedMetadata } from './brand/bitcoin-btc_rounded';
+import { BloggerFilled, BloggerFilledMetadata } from './brand/blogger_filled';
+import { BloggerRounded, BloggerRoundedMetadata } from './brand/blogger_rounded';
+import { BootsrapFilled, BootsrapFilledMetadata } from './brand/bootsrap_filled';
+import { BootsrapRounded, BootsrapRoundedMetadata } from './brand/bootsrap_rounded';
+import { CardanoAdaFilled, CardanoAdaFilledMetadata } from './brand/cardano-ada_filled';
+import { CardanoAdaRounded, CardanoAdaRoundedMetadata } from './brand/cardano-ada_rounded';
+import { CeloCeloFilled, CeloCeloFilledMetadata } from './brand/celo-celo_filled';
+import { CeloCeloRounded, CeloCeloRoundedMetadata } from './brand/celo-celo_rounded';
+import { CelsiusCelFilled, CelsiusCelFilledMetadata } from './brand/celsius-cel-_filled';
+import { CelsiusCelRounded, CelsiusCelRoundedMetadata } from './brand/celsius-cel-_rounded';
+import { ChainlinkLinkFilled, ChainlinkLinkFilledMetadata } from './brand/chainlink-link_filled';
+import { ChainlinkLinkRounded, ChainlinkLinkRoundedMetadata } from './brand/chainlink-link_rounded';
+import { CivicCvcFilled, CivicCvcFilledMetadata } from './brand/civic-cvc_filled';
+import { CivicCvcRounded, CivicCvcRoundedMetadata } from './brand/civic-cvc_rounded';
+import { CodepenDoodle, CodepenDoodleMetadata } from './brand/codepen_doodle';
+import { DaiDaiFilled, DaiDaiFilledMetadata } from './brand/dai-dai_filled';
+import { DaiDaiRounded, DaiDaiRoundedMetadata } from './brand/dai-dai_rounded';
+import { DashDashFilled, DashDashFilledMetadata } from './brand/dash-dash_filled';
+import { DashDashRounded, DashDashRoundedMetadata } from './brand/dash-dash_rounded';
+import { DecredDcrFilled, DecredDcrFilledMetadata } from './brand/decred-dcr_filled';
+import { DecredDcrRounded, DecredDcrRoundedMetadata } from './brand/decred-dcr_rounded';
+import { DentDentFilled, DentDentFilledMetadata } from './brand/dent-dent_filled';
+import { DentDentRounded, DentDentRoundedMetadata } from './brand/dent-dent_rounded';
+import { DribbbleDoodle, DribbbleDoodleMetadata } from './brand/dribbble_doodle';
+import { DribbbleFilled, DribbbleFilledMetadata } from './brand/dribbble_filled';
+import { DribbbleRounded, DribbbleRoundedMetadata } from './brand/dribbble_rounded';
+import { DropboxDoodle, DropboxDoodleMetadata } from './brand/dropbox_doodle';
+import { DropboxFilled, DropboxFilledMetadata } from './brand/dropbox_filled';
+import { DropboxRounded, DropboxRoundedMetadata } from './brand/dropbox_rounded';
+import { EducareEktFilled, EducareEktFilledMetadata } from './brand/educare-ekt_filled';
+import { EducareEktRounded, EducareEktRoundedMetadata } from './brand/educare-ekt_rounded';
+import { EmercoinEmcFilled, EmercoinEmcFilledMetadata } from './brand/emercoin-emc_filled';
+import { EmercoinEmcRounded, EmercoinEmcRoundedMetadata } from './brand/emercoin-emc_rounded';
+import { EnjinCoinEnjFilled, EnjinCoinEnjFilledMetadata } from './brand/enjin-coin-enj_filled';
+import { EnjinCoinEnjRounded, EnjinCoinEnjRoundedMetadata } from './brand/enjin-coin-enj_rounded';
+import { EosEosFilled, EosEosFilledMetadata } from './brand/eos-eos_filled';
+import { EosEosRounded, EosEosRoundedMetadata } from './brand/eos-eos_rounded';
+import { EthereumClassicEtcFilled, EthereumClassicEtcFilledMetadata } from './brand/ethereum-classic-etc_filled';
+import { EthereumClassicEtcRounded, EthereumClassicEtcRoundedMetadata } from './brand/ethereum-classic-etc_rounded';
+import { EthereumEthFilled, EthereumEthFilledMetadata } from './brand/ethereum-eth_filled';
+import { EthereumEthRounded, EthereumEthRoundedMetadata } from './brand/ethereum-eth_rounded';
+import { Facebook2Doodle, Facebook2DoodleMetadata } from './brand/facebook-2_doodle';
+import { FacebookDoodle, FacebookDoodleMetadata } from './brand/facebook_doodle';
+import { FacebookFilled, FacebookFilledMetadata } from './brand/facebook_filled';
+import { FacebookRounded, FacebookRoundedMetadata } from './brand/facebook_rounded';
+import { FbMessengerDoodle, FbMessengerDoodleMetadata } from './brand/fb-messenger_doodle';
+import { Figma1Filled, Figma1FilledMetadata } from './brand/figma-1_filled';
+import { Figma1Rounded, Figma1RoundedMetadata } from './brand/figma-1_rounded';
+import { FigmaFilled, FigmaFilledMetadata } from './brand/figma_filled';
+import { FigmaRounded, FigmaRoundedMetadata } from './brand/figma_rounded';
+import { FramerFilled, FramerFilledMetadata } from './brand/framer_filled';
+import { FramerRounded, FramerRoundedMetadata } from './brand/framer_rounded';
+import { FtxTokenFttFilled, FtxTokenFttFilledMetadata } from './brand/ftx-token-ftt_filled';
+import { FtxTokenFttRounded, FtxTokenFttRoundedMetadata } from './brand/ftx-token-ftt_rounded';
+import { Google1Filled, Google1FilledMetadata } from './brand/google-1_filled';
+import { Google1Rounded, Google1RoundedMetadata } from './brand/google-1_rounded';
+import { GooglePlayFilled, GooglePlayFilledMetadata } from './brand/google-play_filled';
+import { GooglePlayRounded, GooglePlayRoundedMetadata } from './brand/google-play_rounded';
+import { GoogleDoodle, GoogleDoodleMetadata } from './brand/google_doodle';
+import { GoogleFilled, GoogleFilledMetadata } from './brand/google_filled';
+import { GoogleRounded, GoogleRoundedMetadata } from './brand/google_rounded';
+import { HarmonyOneFilled, HarmonyOneFilledMetadata } from './brand/harmony-one_filled';
+import { HarmonyOneRounded, HarmonyOneRoundedMetadata } from './brand/harmony-one_rounded';
+import { HederaHashgraphHbarFilled, HederaHashgraphHbarFilledMetadata } from './brand/hedera-hashgraph-hbar_filled';
+import { HederaHashgraphHbarRounded, HederaHashgraphHbarRoundedMetadata } from './brand/hedera-hashgraph-hbar_rounded';
+import { HexHexFilled, HexHexFilledMetadata } from './brand/hex-hex_filled';
+import { HexHexRounded, HexHexRoundedMetadata } from './brand/hex-hex_rounded';
+import { Html3Filled, Html3FilledMetadata } from './brand/html-3_filled';
+import { Html3Rounded, Html3RoundedMetadata } from './brand/html-3_rounded';
+import { Html5Filled, Html5FilledMetadata } from './brand/html-5_filled';
+import { Html5Rounded, Html5RoundedMetadata } from './brand/html-5_rounded';
+import { HuobiTokenHtFilled, HuobiTokenHtFilledMetadata } from './brand/huobi-token-ht_filled';
+import { HuobiTokenHtRounded, HuobiTokenHtRoundedMetadata } from './brand/huobi-token-ht_rounded';
+import { Icon1Filled, Icon1FilledMetadata } from './brand/icon-1_filled';
+import { IconIcxFilled, IconIcxFilledMetadata } from './brand/icon-icx_filled';
+import { IconIcxRounded, IconIcxRoundedMetadata } from './brand/icon-icx_rounded';
+import { IconFilled, IconFilledMetadata } from './brand/icon_filled';
+import { IllustratorFilled, IllustratorFilledMetadata } from './brand/illustrator_filled';
+import { IllustratorRounded, IllustratorRoundedMetadata } from './brand/illustrator_rounded';
+import { InstagramDoodle, InstagramDoodleMetadata } from './brand/instagram_doodle';
+import { IostIostFilled, IostIostFilledMetadata } from './brand/iost-iost_filled';
+import { IostIostRounded, IostIostRoundedMetadata } from './brand/iost-iost_rounded';
+import { JavaScriptFilled, JavaScriptFilledMetadata } from './brand/java-script_filled';
+import { JavaScriptRounded, JavaScriptRoundedMetadata } from './brand/java-script_rounded';
+import { JsFilled, JsFilledMetadata } from './brand/js_filled';
+import { JsRounded, JsRoundedMetadata } from './brand/js_rounded';
+import { KyberNetworkKncFilled, KyberNetworkKncFilledMetadata } from './brand/kyber-network-knc_filled';
+import { KyberNetworkKncRounded, KyberNetworkKncRoundedMetadata } from './brand/kyber-network-knc_rounded';
+import { LinkedinDoodle, LinkedinDoodleMetadata } from './brand/linkedin_doodle';
+import { LitecoinltcFilled, LitecoinltcFilledMetadata } from './brand/litecoinltc_filled';
+import { LitecoinltcRounded, LitecoinltcRoundedMetadata } from './brand/litecoinltc_rounded';
+import { MakerMkrFilled, MakerMkrFilledMetadata } from './brand/maker-mkr_filled';
+import { MakerMkrRounded, MakerMkrRoundedMetadata } from './brand/maker-mkr_rounded';
+import { MessengerFilled, MessengerFilledMetadata } from './brand/messenger_filled';
+import { MessengerRounded, MessengerRoundedMetadata } from './brand/messenger_rounded';
+import { MoneroXmrFilled, MoneroXmrFilledMetadata } from './brand/monero-xmr_filled';
+import { MoneroXmrRounded, MoneroXmrRoundedMetadata } from './brand/monero-xmr_rounded';
+import { NebulasNasFilled, NebulasNasFilledMetadata } from './brand/nebulas-nas_filled';
+import { NebulasNasRounded, NebulasNasRoundedMetadata } from './brand/nebulas-nas_rounded';
+import { NemXemFilled, NemXemFilledMetadata } from './brand/nem-xem_filled';
+import { NemXemRounded, NemXemRoundedMetadata } from './brand/nem-xem_rounded';
+import { NexoNexoFilled, NexoNexoFilledMetadata } from './brand/nexo-nexo_filled';
+import { NexoNexoRounded, NexoNexoRoundedMetadata } from './brand/nexo-nexo_rounded';
+import { OceanProtocolOceanFilled, OceanProtocolOceanFilledMetadata } from './brand/ocean-protocol-ocean_filled';
+import { OceanProtocolOceanRounded, OceanProtocolOceanRoundedMetadata } from './brand/ocean-protocol-ocean_rounded';
+import { OkbOkbFilled, OkbOkbFilledMetadata } from './brand/okb-okb_filled';
+import { OkbOkbRounded, OkbOkbRoundedMetadata } from './brand/okb-okb_rounded';
+import { OntologyOntFilled, OntologyOntFilledMetadata } from './brand/ontology-ont_filled';
+import { OntologyOntRounded, OntologyOntRoundedMetadata } from './brand/ontology-ont_rounded';
+import { PaypalDoodle, PaypalDoodleMetadata } from './brand/paypal_doodle';
+import { PaypalFilled, PaypalFilledMetadata } from './brand/paypal_filled';
+import { PaypalRounded, PaypalRoundedMetadata } from './brand/paypal_rounded';
+import { PhotoshopFilled, PhotoshopFilledMetadata } from './brand/photoshop_filled';
+import { PhotoshopRounded, PhotoshopRoundedMetadata } from './brand/photoshop_rounded';
+import { PinterestDoodle, PinterestDoodleMetadata } from './brand/pinterest_doodle';
+import { PolkadotDotFilled, PolkadotDotFilledMetadata } from './brand/polkadot-dot_filled';
+import { PolkadotDotRounded, PolkadotDotRoundedMetadata } from './brand/polkadot-dot_rounded';
+import { PolygonMaticFilled, PolygonMaticFilledMetadata } from './brand/polygon-matic_filled';
+import { PolygonMaticRounded, PolygonMaticRoundedMetadata } from './brand/polygon-matic_rounded';
+import { PolyswarmNctFilled, PolyswarmNctFilledMetadata } from './brand/polyswarm-nct_filled';
+import { PolyswarmNctRounded, PolyswarmNctRoundedMetadata } from './brand/polyswarm-nct_rounded';
+import { ProductHuntDoodle, ProductHuntDoodleMetadata } from './brand/product-hunt_doodle';
+import { PythonFilled, PythonFilledMetadata } from './brand/python_filled';
+import { PythonRounded, PythonRoundedMetadata } from './brand/python_rounded';
+import { QuantQntFilled, QuantQntFilledMetadata } from './brand/quant-qnt_filled';
+import { QuantQntRounded, QuantQntRoundedMetadata } from './brand/quant-qnt_rounded';
+import { SiacoinScFilled, SiacoinScFilledMetadata } from './brand/siacoin-sc_filled';
+import { SiacoinScRounded, SiacoinScRoundedMetadata } from './brand/siacoin-sc_rounded';
+import { SkypeDoodle, SkypeDoodleMetadata } from './brand/skype_doodle';
+import { SlackFilled, SlackFilledMetadata } from './brand/slack_filled';
+import { SlackRounded, SlackRoundedMetadata } from './brand/slack_rounded';
+import { SnapchatDoodle, SnapchatDoodleMetadata } from './brand/snapchat_doodle';
+import { SnapchatFilled, SnapchatFilledMetadata } from './brand/snapchat_filled';
+import { SnapchatRounded, SnapchatRoundedMetadata } from './brand/snapchat_rounded';
+import { SolanaSolFilled, SolanaSolFilledMetadata } from './brand/solana-sol_filled';
+import { SolanaSolRounded, SolanaSolRoundedMetadata } from './brand/solana-sol_rounded';
+import { SpotifyDoodle, SpotifyDoodleMetadata } from './brand/spotify_doodle';
+import { SpotifyFilled, SpotifyFilledMetadata } from './brand/spotify_filled';
+import { SpotifyRounded, SpotifyRoundedMetadata } from './brand/spotify_rounded';
+import { StacksStxFilled, StacksStxFilledMetadata } from './brand/stacks-stx_filled';
+import { StacksStxRounded, StacksStxRoundedMetadata } from './brand/stacks-stx_rounded';
+import { StellarXlmFilled, StellarXlmFilledMetadata } from './brand/stellar-xlm_filled';
+import { StellarXlmRounded, StellarXlmRoundedMetadata } from './brand/stellar-xlm_rounded';
+import { TenxPayFilled, TenxPayFilledMetadata } from './brand/tenx-pay_filled';
+import { TenxPayRounded, TenxPayRoundedMetadata } from './brand/tenx-pay_rounded';
+import { TetherUsdtFilled, TetherUsdtFilledMetadata } from './brand/tether-usdt_filled';
+import { TetherUsdtRounded, TetherUsdtRoundedMetadata } from './brand/tether-usdt_rounded';
+import { TheGraphGrtFilled, TheGraphGrtFilledMetadata } from './brand/the-graph-grt_filled';
+import { TheGraphGrtRounded, TheGraphGrtRoundedMetadata } from './brand/the-graph-grt_rounded';
+import { ThetaThetaFilled, ThetaThetaFilledMetadata } from './brand/theta-theta_filled';
+import { ThetaThetaRounded, ThetaThetaRoundedMetadata } from './brand/theta-theta_rounded';
+import { ThorchainRuneFilled, ThorchainRuneFilledMetadata } from './brand/thorchain-rune_filled';
+import { ThorchainRuneRounded, ThorchainRuneRoundedMetadata } from './brand/thorchain-rune_rounded';
+import { TikTokDoodle, TikTokDoodleMetadata } from './brand/tik-tok_doodle';
+import { TrelloFilled, TrelloFilledMetadata } from './brand/trello_filled';
+import { TrelloRounded, TrelloRoundedMetadata } from './brand/trello_rounded';
+import { TriangleRounded, TriangleRoundedMetadata } from './brand/triangle_rounded';
+import { TrontronTrxFilled, TrontronTrxFilledMetadata } from './brand/trontron-trx_filled';
+import { TrontronTrxRounded, TrontronTrxRoundedMetadata } from './brand/trontron-trx_rounded';
+import { TumblrDoodle, TumblrDoodleMetadata } from './brand/tumblr_doodle';
+import { TwitchDoodle, TwitchDoodleMetadata } from './brand/twitch_doodle';
+import { TwitchFilled, TwitchFilledMetadata } from './brand/twitch_filled';
+import { TwitchRounded, TwitchRoundedMetadata } from './brand/twitch_rounded';
+import { TwitterDoodle, TwitterDoodleMetadata } from './brand/twitter_doodle';
+import { UberDoodle, UberDoodleMetadata } from './brand/uber_doodle';
+import { Ui8Filled, Ui8FilledMetadata } from './brand/ui8_filled';
+import { Ui8Rounded, Ui8RoundedMetadata } from './brand/ui8_rounded';
+import { UsdCoinUsdcFilled, UsdCoinUsdcFilledMetadata } from './brand/usd-coin-usdc_filled';
+import { UsdCoinUsdcRounded, UsdCoinUsdcRoundedMetadata } from './brand/usd-coin-usdc_rounded';
+import { VelasVlxFilled, VelasVlxFilledMetadata } from './brand/velas-vlx_filled';
+import { VelasVlxRounded, VelasVlxRoundedMetadata } from './brand/velas-vlx_rounded';
+import { VibeVibeFilled, VibeVibeFilledMetadata } from './brand/vibe-vibe_filled';
+import { VibeVibeRounded, VibeVibeRoundedMetadata } from './brand/vibe-vibe_rounded';
+import { VuesaxFilled, VuesaxFilledMetadata } from './brand/vuesax_filled';
+import { VuesaxRounded, VuesaxRoundedMetadata } from './brand/vuesax_rounded';
+import { WanchainWan1Filled, WanchainWan1FilledMetadata } from './brand/wanchain-wan-1_filled';
+import { WanchainWan1Rounded, WanchainWan1RoundedMetadata } from './brand/wanchain-wan-1_rounded';
+import { WanchainWanFilled, WanchainWanFilledMetadata } from './brand/wanchain-wan_filled';
+import { WanchainWanRounded, WanchainWanRoundedMetadata } from './brand/wanchain-wan_rounded';
+import { WebflowDoodle, WebflowDoodleMetadata } from './brand/webflow_doodle';
+import { WhatsappDoodle, WhatsappDoodleMetadata } from './brand/whatsapp_doodle';
+import { WhatsappFilled, WhatsappFilledMetadata } from './brand/whatsapp_filled';
+import { WhatsappRounded, WhatsappRoundedMetadata } from './brand/whatsapp_rounded';
+import { WindowsDoodle, WindowsDoodleMetadata } from './brand/windows_doodle';
+import { WindowsFilled, WindowsFilledMetadata } from './brand/windows_filled';
+import { WindowsRounded, WindowsRoundedMetadata } from './brand/windows_rounded';
+import { WingWingFilled, WingWingFilledMetadata } from './brand/wing-wing_filled';
+import { WingWingRounded, WingWingRoundedMetadata } from './brand/wing-wing_rounded';
+import { XdFilled, XdFilledMetadata } from './brand/xd_filled';
+import { XdRounded, XdRoundedMetadata } from './brand/xd_rounded';
+import { XiaomiFilled, XiaomiFilledMetadata } from './brand/xiaomi_filled';
+import { XiaomiRounded, XiaomiRoundedMetadata } from './brand/xiaomi_rounded';
+import { XrpXrpFilled, XrpXrpFilledMetadata } from './brand/xrp-xrp_filled';
+import { XrpXrpRounded, XrpXrpRoundedMetadata } from './brand/xrp-xrp_rounded';
+import { YCombinatorDoodle, YCombinatorDoodleMetadata } from './brand/y-combinator_doodle';
+import { YoutubeDoodle, YoutubeDoodleMetadata } from './brand/youtube_doodle';
+import { YoutubeFilled, YoutubeFilledMetadata } from './brand/youtube_filled';
+import { YoutubeRounded, YoutubeRoundedMetadata } from './brand/youtube_rounded';
+import { ZelZelFilled, ZelZelFilledMetadata } from './brand/zel-zel_filled';
+import { ZelZelRounded, ZelZelRoundedMetadata } from './brand/zel-zel_rounded';
+import { ZoomFilled, ZoomFilledMetadata } from './brand/zoom_filled';
+import { ZoomRounded, ZoomRoundedMetadata } from './brand/zoom_rounded';
+import { BankFilled, BankFilledMetadata } from './building/bank_filled';
+import { BankRounded, BankRoundedMetadata } from './building/bank_rounded';
+import { Building2, Building2Metadata } from './building/building-2';
+import { Building3Filled, Building3FilledMetadata } from './building/building-3_filled';
+import { Building3Rounded, Building3RoundedMetadata } from './building/building-3_rounded';
+import { Building4Filled, Building4FilledMetadata } from './building/building-4_filled';
+import { Building4Rounded, Building4RoundedMetadata } from './building/building-4_rounded';
+import { Building, BuildingMetadata } from './building/building';
+import { BuildingFilled, BuildingFilledMetadata } from './building/building_filled';
+import { BuildingRounded, BuildingRoundedMetadata } from './building/building_rounded';
+import { Buildings2Filled, Buildings2FilledMetadata } from './building/buildings-2_filled';
+import { Buildings2Rounded, Buildings2RoundedMetadata } from './building/buildings-2_rounded';
+import { BuildingsFilled, BuildingsFilledMetadata } from './building/buildings_filled';
+import { BuildingsRounded, BuildingsRoundedMetadata } from './building/buildings_rounded';
+import { BulidingFilled, BulidingFilledMetadata } from './building/buliding_filled';
+import { BulidingRounded, BulidingRoundedMetadata } from './building/buliding_rounded';
+import { Castle, CastleMetadata } from './building/castle';
+import { Church, ChurchMetadata } from './building/church';
+import { CourthouseFilled, CourthouseFilledMetadata } from './building/courthouse_filled';
+import { CourthouseRounded, CourthouseRoundedMetadata } from './building/courthouse_rounded';
+import { Factory, FactoryMetadata } from './building/factory';
+import { Hospital, HospitalMetadata } from './building/hospital';
+import { HospitalFilled, HospitalFilledMetadata } from './building/hospital_filled';
+import { HospitalRounded, HospitalRoundedMetadata } from './building/hospital_rounded';
+import { Hotel, HotelMetadata } from './building/hotel';
+import { House2Filled, House2FilledMetadata } from './building/house-2_filled';
+import { House2Rounded, House2RoundedMetadata } from './building/house-2_rounded';
+import { HouseHeart, HouseHeartMetadata } from './building/house-heart';
+import { HousePlug, HousePlugMetadata } from './building/house-plug';
+import { HousePlus, HousePlusMetadata } from './building/house-plus';
+import { HouseWifi, HouseWifiMetadata } from './building/house-wifi';
+import { House, HouseMetadata } from './building/house';
+import { HouseFilled, HouseFilledMetadata } from './building/house_filled';
+import { HouseRounded, HouseRoundedMetadata } from './building/house_rounded';
+import { Landmark, LandmarkMetadata } from './building/landmark';
+import { School, SchoolMetadata } from './building/school';
+import { Store, StoreMetadata } from './building/store';
+import { TentTree, TentTreeMetadata } from './building/tent-tree';
+import { Tent, TentMetadata } from './building/tent';
+import { University, UniversityMetadata } from './building/university';
+import { ActivityFilled, ActivityFilledMetadata } from './business/activity_filled';
+import { ActivityRounded, ActivityRoundedMetadata } from './business/activity_rounded';
+import { Chart1Filled, Chart1FilledMetadata } from './business/chart-1_filled';
+import { Chart1Rounded, Chart1RoundedMetadata } from './business/chart-1_rounded';
+import { Chart21Filled, Chart21FilledMetadata } from './business/chart-21_filled';
+import { Chart21Rounded, Chart21RoundedMetadata } from './business/chart-21_rounded';
+import { Chart2Filled, Chart2FilledMetadata } from './business/chart-2_filled';
+import { Chart2Rounded, Chart2RoundedMetadata } from './business/chart-2_rounded';
+import { ChartFailFilled, ChartFailFilledMetadata } from './business/chart-fail_filled';
+import { ChartSuccessFilled, ChartSuccessFilledMetadata } from './business/chart-success_filled';
+import { ChartSuccessRounded, ChartSuccessRoundedMetadata } from './business/chart-success_rounded';
+import { ChartRounded, ChartRoundedMetadata } from './business/chart_rounded';
+import { DiagramFilled, DiagramFilledMetadata } from './business/diagram_filled';
+import { DiagramRounded, DiagramRoundedMetadata } from './business/diagram_rounded';
+import { FavoriteChartFilled, FavoriteChartFilledMetadata } from './business/favorite-chart_filled';
+import { FavoriteChartRounded, FavoriteChartRoundedMetadata } from './business/favorite-chart_rounded';
+import { GraphFilled, GraphFilledMetadata } from './business/graph_filled';
+import { GraphRounded, GraphRoundedMetadata } from './business/graph_rounded';
+import { HashtagFilled, HashtagFilledMetadata } from './business/hashtag_filled';
+import { HashtagRounded, HashtagRoundedMetadata } from './business/hashtag_rounded';
+import { HealthFilled, HealthFilledMetadata } from './business/health_filled';
+import { HealthRounded, HealthRoundedMetadata } from './business/health_rounded';
+import { HomeHashtagFilled, HomeHashtagFilledMetadata } from './business/home-hashtag_filled';
+import { HomeHashtagRounded, HomeHashtagRoundedMetadata } from './business/home-hashtag_rounded';
+import { HomeTrendDownFilled, HomeTrendDownFilledMetadata } from './business/home-trend-down_filled';
+import { HomeTrendDownRounded, HomeTrendDownRoundedMetadata } from './business/home-trend-down_rounded';
+import { HomeTrendUpFilled, HomeTrendUpFilledMetadata } from './business/home-trend-up_filled';
+import { HomeTrendUpRounded, HomeTrendUpRoundedMetadata } from './business/home-trend-up_rounded';
+import { PersonalcardFilled, PersonalcardFilledMetadata } from './business/personalcard_filled';
+import { PersonalcardRounded, PersonalcardRoundedMetadata } from './business/personalcard_rounded';
+import { PresentionChartFilled, PresentionChartFilledMetadata } from './business/presention-chart_filled';
+import { PresentionChartRounded, PresentionChartRoundedMetadata } from './business/presention-chart_rounded';
+import { StatusUpFilled, StatusUpFilledMetadata } from './business/status-up_filled';
+import { StatusUpRounded, StatusUpRoundedMetadata } from './business/status-up_rounded';
+import { TrendDownFilled, TrendDownFilledMetadata } from './business/trend-down_filled';
+import { TrendDownRounded, TrendDownRoundedMetadata } from './business/trend-down_rounded';
+import { TrendUpFilled, TrendUpFilledMetadata } from './business/trend-up_filled';
+import { TrendUpRounded, TrendUpRoundedMetadata } from './business/trend-up_rounded';
+import { Calendar1, Calendar1Metadata } from './calendar/calendar-1';
+import { Calendar1Filled, Calendar1FilledMetadata } from './calendar/calendar-1_filled';
+import { Calendar1Rounded, Calendar1RoundedMetadata } from './calendar/calendar-1_rounded';
+import { Calendar2Filled, Calendar2FilledMetadata } from './calendar/calendar-2_filled';
+import { Calendar2Rounded, Calendar2RoundedMetadata } from './calendar/calendar-2_rounded';
+import { CalendarAddFilled, CalendarAddFilledMetadata } from './calendar/calendar-add_filled';
+import { CalendarAddRounded, CalendarAddRoundedMetadata } from './calendar/calendar-add_rounded';
+import { CalendarArrowDown, CalendarArrowDownMetadata } from './calendar/calendar-arrow-down';
+import { CalendarArrowUp, CalendarArrowUpMetadata } from './calendar/calendar-arrow-up';
+import { CalendarCheck2, CalendarCheck2Metadata } from './calendar/calendar-check-2';
+import { CalendarCheck, CalendarCheckMetadata } from './calendar/calendar-check';
+import { CalendarCircleFilled, CalendarCircleFilledMetadata } from './calendar/calendar-circle_filled';
+import { CalendarCircleRounded, CalendarCircleRoundedMetadata } from './calendar/calendar-circle_rounded';
+import { CalendarClock, CalendarClockMetadata } from './calendar/calendar-clock';
+import { CalendarCog, CalendarCogMetadata } from './calendar/calendar-cog';
+import { CalendarDays, CalendarDaysMetadata } from './calendar/calendar-days';
+import { CalendarEditFilled, CalendarEditFilledMetadata } from './calendar/calendar-edit_filled';
+import { CalendarEditRounded, CalendarEditRoundedMetadata } from './calendar/calendar-edit_rounded';
+import { CalendarFold, CalendarFoldMetadata } from './calendar/calendar-fold';
+import { CalendarHeart, CalendarHeartMetadata } from './calendar/calendar-heart';
+import { CalendarMinus2, CalendarMinus2Metadata } from './calendar/calendar-minus-2';
+import { CalendarMinus, CalendarMinusMetadata } from './calendar/calendar-minus';
+import { CalendarOff, CalendarOffMetadata } from './calendar/calendar-off';
+import { CalendarPlus2, CalendarPlus2Metadata } from './calendar/calendar-plus-2';
+import { CalendarPlus, CalendarPlusMetadata } from './calendar/calendar-plus';
+import { CalendarRange, CalendarRangeMetadata } from './calendar/calendar-range';
+import { CalendarRemoveFilled, CalendarRemoveFilledMetadata } from './calendar/calendar-remove_filled';
+import { CalendarRemoveRounded, CalendarRemoveRoundedMetadata } from './calendar/calendar-remove_rounded';
+import { CalendarSearch, CalendarSearchMetadata } from './calendar/calendar-search';
+import { CalendarSearchFilled, CalendarSearchFilledMetadata } from './calendar/calendar-search_filled';
+import { CalendarSearchRounded, CalendarSearchRoundedMetadata } from './calendar/calendar-search_rounded';
+import { CalendarSync, CalendarSyncMetadata } from './calendar/calendar-sync';
+import { CalendarTickFilled, CalendarTickFilledMetadata } from './calendar/calendar-tick_filled';
+import { CalendarTickRounded, CalendarTickRoundedMetadata } from './calendar/calendar-tick_rounded';
+import { CalendarX2, CalendarX2Metadata } from './calendar/calendar-x-2';
+import { CalendarX, CalendarXMetadata } from './calendar/calendar-x';
+import { Calendar, CalendarMetadata } from './calendar/calendar';
+import { CalendarFilled, CalendarFilledMetadata } from './calendar/calendar_filled';
+import { CalendarRounded, CalendarRoundedMetadata } from './calendar/calendar_rounded';
+import { Calendars, CalendarsMetadata } from './calendar/calendars';
+import { ClockFilled, ClockFilledMetadata } from './calendar/clock_filled';
+import { ClockRounded, ClockRoundedMetadata } from './calendar/clock_rounded';
+import { SecurityTimeFilled, SecurityTimeFilledMetadata } from './calendar/security-time_filled';
+import { SecurityTimeRounded, SecurityTimeRoundedMetadata } from './calendar/security-time_rounded';
+import { Timer1Filled, Timer1FilledMetadata } from './calendar/timer-1_filled';
+import { Timer1Rounded, Timer1RoundedMetadata } from './calendar/timer-1_rounded';
+import { TimerPauseFilled, TimerPauseFilledMetadata } from './calendar/timer-pause_filled';
+import { TimerPauseRounded, TimerPauseRoundedMetadata } from './calendar/timer-pause_rounded';
+import { TimerStartFilled, TimerStartFilledMetadata } from './calendar/timer-start_filled';
+import { TimerStartRounded, TimerStartRoundedMetadata } from './calendar/timer-start_rounded';
+import { TimerFilled, TimerFilledMetadata } from './calendar/timer_filled';
+import { TimerRounded, TimerRoundedMetadata } from './calendar/timer_rounded';
+import { ChartArea, ChartAreaMetadata } from './chart/chart-area';
+import { ChartBarBig, ChartBarBigMetadata } from './chart/chart-bar-big';
+import { ChartBarDecreasing, ChartBarDecreasingMetadata } from './chart/chart-bar-decreasing';
+import { ChartBarIncreasing, ChartBarIncreasingMetadata } from './chart/chart-bar-increasing';
+import { ChartBarStacked, ChartBarStackedMetadata } from './chart/chart-bar-stacked';
+import { ChartBar, ChartBarMetadata } from './chart/chart-bar';
+import { ChartCandlestick, ChartCandlestickMetadata } from './chart/chart-candlestick';
+import { ChartColumnBig, ChartColumnBigMetadata } from './chart/chart-column-big';
+import { ChartColumnDecreasing, ChartColumnDecreasingMetadata } from './chart/chart-column-decreasing';
+import { ChartColumnIncreasing, ChartColumnIncreasingMetadata } from './chart/chart-column-increasing';
+import { ChartColumnStacked, ChartColumnStackedMetadata } from './chart/chart-column-stacked';
+import { ChartColumn, ChartColumnMetadata } from './chart/chart-column';
+import { ChartGantt, ChartGanttMetadata } from './chart/chart-gantt';
+import { ChartLine, ChartLineMetadata } from './chart/chart-line';
+import { ChartNetwork, ChartNetworkMetadata } from './chart/chart-network';
+import { ChartNoAxesColumnDecreasing, ChartNoAxesColumnDecreasingMetadata } from './chart/chart-no-axes-column-decreasing';
+import { ChartNoAxesColumnIncreasing, ChartNoAxesColumnIncreasingMetadata } from './chart/chart-no-axes-column-increasing';
+import { ChartNoAxesColumn, ChartNoAxesColumnMetadata } from './chart/chart-no-axes-column';
+import { ChartNoAxesCombined, ChartNoAxesCombinedMetadata } from './chart/chart-no-axes-combined';
+import { ChartNoAxesGantt, ChartNoAxesGanttMetadata } from './chart/chart-no-axes-gantt';
+import { ChartPie, ChartPieMetadata } from './chart/chart-pie';
+import { ChartScatter, ChartScatterMetadata } from './chart/chart-scatter';
+import { ChartSpline, ChartSplineMetadata } from './chart/chart-spline';
+import { CircleAlert, CircleAlertMetadata } from './circle/circle-alert';
+import { CircleArrowDown, CircleArrowDownMetadata } from './circle/circle-arrow-down';
+import { CircleArrowLeft, CircleArrowLeftMetadata } from './circle/circle-arrow-left';
+import { CircleArrowOutDownLeft, CircleArrowOutDownLeftMetadata } from './circle/circle-arrow-out-down-left';
+import { CircleArrowOutDownRight, CircleArrowOutDownRightMetadata } from './circle/circle-arrow-out-down-right';
+import { CircleArrowOutUpLeft, CircleArrowOutUpLeftMetadata } from './circle/circle-arrow-out-up-left';
+import { CircleArrowOutUpRight, CircleArrowOutUpRightMetadata } from './circle/circle-arrow-out-up-right';
+import { CircleArrowRight, CircleArrowRightMetadata } from './circle/circle-arrow-right';
+import { CircleArrowUp, CircleArrowUpMetadata } from './circle/circle-arrow-up';
+import { CircleCheckBig, CircleCheckBigMetadata } from './circle/circle-check-big';
+import { CircleCheck, CircleCheckMetadata } from './circle/circle-check';
+import { CircleChevronDown, CircleChevronDownMetadata } from './circle/circle-chevron-down';
+import { CircleChevronLeft, CircleChevronLeftMetadata } from './circle/circle-chevron-left';
+import { CircleChevronRight, CircleChevronRightMetadata } from './circle/circle-chevron-right';
+import { CircleChevronUp, CircleChevronUpMetadata } from './circle/circle-chevron-up';
+import { CircleDashed, CircleDashedMetadata } from './circle/circle-dashed';
+import { CircleDivide, CircleDivideMetadata } from './circle/circle-divide';
+import { CircleDollarSign, CircleDollarSignMetadata } from './circle/circle-dollar-sign';
+import { CircleDotDashed, CircleDotDashedMetadata } from './circle/circle-dot-dashed';
+import { CircleDot, CircleDotMetadata } from './circle/circle-dot';
+import { CircleEllipsis, CircleEllipsisMetadata } from './circle/circle-ellipsis';
+import { CircleEqual, CircleEqualMetadata } from './circle/circle-equal';
+import { CircleFadingArrowUp, CircleFadingArrowUpMetadata } from './circle/circle-fading-arrow-up';
+import { CircleFadingPlus, CircleFadingPlusMetadata } from './circle/circle-fading-plus';
+import { CircleGauge, CircleGaugeMetadata } from './circle/circle-gauge';
+import { CircleMinus, CircleMinusMetadata } from './circle/circle-minus';
+import { CircleOff, CircleOffMetadata } from './circle/circle-off';
+import { CircleParkingOff, CircleParkingOffMetadata } from './circle/circle-parking-off';
+import { CircleParking, CircleParkingMetadata } from './circle/circle-parking';
+import { CirclePause, CirclePauseMetadata } from './circle/circle-pause';
+import { CirclePercent, CirclePercentMetadata } from './circle/circle-percent';
+import { CirclePile, CirclePileMetadata } from './circle/circle-pile';
+import { CirclePlay, CirclePlayMetadata } from './circle/circle-play';
+import { CirclePlus, CirclePlusMetadata } from './circle/circle-plus';
+import { CirclePoundSterling, CirclePoundSterlingMetadata } from './circle/circle-pound-sterling';
+import { CirclePower, CirclePowerMetadata } from './circle/circle-power';
+import { CircleQuestionMark, CircleQuestionMarkMetadata } from './circle/circle-question-mark';
+import { CircleSlash2, CircleSlash2Metadata } from './circle/circle-slash-2';
+import { CircleSlash, CircleSlashMetadata } from './circle/circle-slash';
+import { CircleSmall, CircleSmallMetadata } from './circle/circle-small';
+import { CircleStar, CircleStarMetadata } from './circle/circle-star';
+import { CircleStop, CircleStopMetadata } from './circle/circle-stop';
+import { CircleUserRound, CircleUserRoundMetadata } from './circle/circle-user-round';
+import { CircleUser, CircleUserMetadata } from './circle/circle-user';
+import { CircleX, CircleXMetadata } from './circle/circle-x';
+import { Circle, CircleMetadata } from './circle/circle';
+import { ClipboardCheck, ClipboardCheckMetadata } from './clipboard/clipboard-check';
+import { ClipboardClock, ClipboardClockMetadata } from './clipboard/clipboard-clock';
+import { ClipboardCopy, ClipboardCopyMetadata } from './clipboard/clipboard-copy';
+import { ClipboardList, ClipboardListMetadata } from './clipboard/clipboard-list';
+import { ClipboardMinus, ClipboardMinusMetadata } from './clipboard/clipboard-minus';
+import { ClipboardPaste, ClipboardPasteMetadata } from './clipboard/clipboard-paste';
+import { ClipboardPenLine, ClipboardPenLineMetadata } from './clipboard/clipboard-pen-line';
+import { ClipboardPen, ClipboardPenMetadata } from './clipboard/clipboard-pen';
+import { ClipboardPlus, ClipboardPlusMetadata } from './clipboard/clipboard-plus';
+import { ClipboardType, ClipboardTypeMetadata } from './clipboard/clipboard-type';
+import { ClipboardX, ClipboardXMetadata } from './clipboard/clipboard-x';
+import { Clipboard, ClipboardMetadata } from './clipboard/clipboard';
+import { CopyCheck, CopyCheckMetadata } from './clipboard/copy-check';
+import { CopyMinus, CopyMinusMetadata } from './clipboard/copy-minus';
+import { CopyPlus, CopyPlusMetadata } from './clipboard/copy-plus';
+import { CopySlash, CopySlashMetadata } from './clipboard/copy-slash';
+import { CopyX, CopyXMetadata } from './clipboard/copy-x';
+import { Copy, CopyMetadata } from './clipboard/copy';
+import { Clock1, Clock1Metadata } from './clock/clock-1';
+import { Clock10, Clock10Metadata } from './clock/clock-10';
+import { Clock11, Clock11Metadata } from './clock/clock-11';
+import { Clock12, Clock12Metadata } from './clock/clock-12';
+import { Clock2, Clock2Metadata } from './clock/clock-2';
+import { Clock3, Clock3Metadata } from './clock/clock-3';
+import { Clock4, Clock4Metadata } from './clock/clock-4';
+import { Clock5, Clock5Metadata } from './clock/clock-5';
+import { Clock6, Clock6Metadata } from './clock/clock-6';
+import { Clock7, Clock7Metadata } from './clock/clock-7';
+import { Clock8, Clock8Metadata } from './clock/clock-8';
+import { Clock9, Clock9Metadata } from './clock/clock-9';
+import { ClockAlert, ClockAlertMetadata } from './clock/clock-alert';
+import { ClockArrowDown, ClockArrowDownMetadata } from './clock/clock-arrow-down';
+import { ClockArrowUp, ClockArrowUpMetadata } from './clock/clock-arrow-up';
+import { ClockCheck, ClockCheckMetadata } from './clock/clock-check';
+import { ClockFading, ClockFadingMetadata } from './clock/clock-fading';
+import { ClockPlus, ClockPlusMetadata } from './clock/clock-plus';
+import { Clock, ClockMetadata } from './clock/clock';
+import { CloudAlert, CloudAlertMetadata } from './cloud/cloud-alert';
+import { CloudBackup, CloudBackupMetadata } from './cloud/cloud-backup';
+import { CloudCheck, CloudCheckMetadata } from './cloud/cloud-check';
+import { CloudCog, CloudCogMetadata } from './cloud/cloud-cog';
+import { CloudDownload, CloudDownloadMetadata } from './cloud/cloud-download';
+import { CloudDrizzle, CloudDrizzleMetadata } from './cloud/cloud-drizzle';
+import { CloudFog, CloudFogMetadata } from './cloud/cloud-fog';
+import { CloudHail, CloudHailMetadata } from './cloud/cloud-hail';
+import { CloudLightning, CloudLightningMetadata } from './cloud/cloud-lightning';
+import { CloudMoonRain, CloudMoonRainMetadata } from './cloud/cloud-moon-rain';
+import { CloudMoon, CloudMoonMetadata } from './cloud/cloud-moon';
+import { CloudOff, CloudOffMetadata } from './cloud/cloud-off';
+import { CloudRainWind, CloudRainWindMetadata } from './cloud/cloud-rain-wind';
+import { CloudRain, CloudRainMetadata } from './cloud/cloud-rain';
+import { CloudSnow, CloudSnowMetadata } from './cloud/cloud-snow';
+import { CloudSunRain, CloudSunRainMetadata } from './cloud/cloud-sun-rain';
+import { CloudSun, CloudSunMetadata } from './cloud/cloud-sun';
+import { CloudSync, CloudSyncMetadata } from './cloud/cloud-sync';
+import { CloudUpload, CloudUploadMetadata } from './cloud/cloud-upload';
+import { Cloud, CloudMetadata } from './cloud/cloud';
+import { Cloudy, CloudyMetadata } from './cloud/cloudy';
+import { Code1Filled, Code1FilledMetadata } from './code/code-1_filled';
+import { Code1Rounded, Code1RoundedMetadata } from './code/code-1_rounded';
+import { CodeCircleFilled, CodeCircleFilledMetadata } from './code/code-circle_filled';
+import { CodeCircleRounded, CodeCircleRoundedMetadata } from './code/code-circle_rounded';
+import { CodeXml, CodeXmlMetadata } from './code/code-xml';
+import { Code, CodeMetadata } from './code/code';
+import { CodeFilled, CodeFilledMetadata } from './code/code_filled';
+import { CodeRounded, CodeRoundedMetadata } from './code/code_rounded';
+import { Codepen, CodepenMetadata } from './code/codepen';
+import { Codesandbox, CodesandboxMetadata } from './code/codesandbox';
+import { CommandSquareFilled, CommandSquareFilledMetadata } from './code/command-square_filled';
+import { CommandSquareRounded, CommandSquareRoundedMetadata } from './code/command-square_rounded';
+import { CommandFilled, CommandFilledMetadata } from './code/command_filled';
+import { CommandRounded, CommandRoundedMetadata } from './code/command_rounded';
+import { Component, ComponentMetadata } from './code/component';
+import { Data2Filled, Data2FilledMetadata } from './code/data-2_filled';
+import { Data2Rounded, Data2RoundedMetadata } from './code/data-2_rounded';
+import { DataFilled, DataFilledMetadata } from './code/data_filled';
+import { DataRounded, DataRoundedMetadata } from './code/data_rounded';
+import { DocumentCode2Filled, DocumentCode2FilledMetadata } from './code/document-code-2_filled';
+import { DocumentCode2Rounded, DocumentCode2RoundedMetadata } from './code/document-code-2_rounded';
+import { DocumentCodeFilled, DocumentCodeFilledMetadata } from './code/document-code_filled';
+import { DocumentCodeRounded, DocumentCodeRoundedMetadata } from './code/document-code_rounded';
+import { GitBranchMinus, GitBranchMinusMetadata } from './code/git-branch-minus';
+import { GitBranchPlus, GitBranchPlusMetadata } from './code/git-branch-plus';
+import { GitBranch, GitBranchMetadata } from './code/git-branch';
+import { GitCommitHorizontal, GitCommitHorizontalMetadata } from './code/git-commit-horizontal';
+import { GitCommitVertical, GitCommitVerticalMetadata } from './code/git-commit-vertical';
+import { GitCompareArrows, GitCompareArrowsMetadata } from './code/git-compare-arrows';
+import { GitCompare, GitCompareMetadata } from './code/git-compare';
+import { GitFork, GitForkMetadata } from './code/git-fork';
+import { GitGraph, GitGraphMetadata } from './code/git-graph';
+import { GitMergeConflict, GitMergeConflictMetadata } from './code/git-merge-conflict';
+import { GitMerge, GitMergeMetadata } from './code/git-merge';
+import { GitPullRequestArrow, GitPullRequestArrowMetadata } from './code/git-pull-request-arrow';
+import { GitPullRequestClosed, GitPullRequestClosedMetadata } from './code/git-pull-request-closed';
+import { GitPullRequestCreateArrow, GitPullRequestCreateArrowMetadata } from './code/git-pull-request-create-arrow';
+import { GitPullRequestCreate, GitPullRequestCreateMetadata } from './code/git-pull-request-create';
+import { GitPullRequestDraft, GitPullRequestDraftMetadata } from './code/git-pull-request-draft';
+import { GitPullRequest, GitPullRequestMetadata } from './code/git-pull-request';
+import { HashtagDownFilled, HashtagDownFilledMetadata } from './code/hashtag-down_filled';
+import { HashtagDownRounded, HashtagDownRoundedMetadata } from './code/hashtag-down_rounded';
+import { HashtagUpFilled, HashtagUpFilledMetadata } from './code/hashtag-up_filled';
+import { HashtagUpRounded, HashtagUpRoundedMetadata } from './code/hashtag-up_rounded';
+import { Hierarchy2Filled, Hierarchy2FilledMetadata } from './code/hierarchy-2_filled';
+import { Hierarchy2Rounded, Hierarchy2RoundedMetadata } from './code/hierarchy-2_rounded';
+import { Hierarchy3Filled, Hierarchy3FilledMetadata } from './code/hierarchy-3_filled';
+import { Hierarchy3Rounded, Hierarchy3RoundedMetadata } from './code/hierarchy-3_rounded';
+import { HierarchySquare2Filled, HierarchySquare2FilledMetadata } from './code/hierarchy-square-2_filled';
+import { HierarchySquare2Rounded, HierarchySquare2RoundedMetadata } from './code/hierarchy-square-2_rounded';
+import { HierarchySquare3Filled, HierarchySquare3FilledMetadata } from './code/hierarchy-square-3_filled';
+import { HierarchySquare3Rounded, HierarchySquare3RoundedMetadata } from './code/hierarchy-square-3_rounded';
+import { HierarchySquareFilled, HierarchySquareFilledMetadata } from './code/hierarchy-square_filled';
+import { HierarchySquareRounded, HierarchySquareRoundedMetadata } from './code/hierarchy-square_rounded';
+import { HierarchyFilled, HierarchyFilledMetadata } from './code/hierarchy_filled';
+import { HierarchyRounded, HierarchyRoundedMetadata } from './code/hierarchy_rounded';
+import { MessageProgrammingFilled, MessageProgrammingFilledMetadata } from './code/message-programming_filled';
+import { MessageProgrammingRounded, MessageProgrammingRoundedMetadata } from './code/message-programming_rounded';
+import { MobileProgrammingFilled, MobileProgrammingFilledMetadata } from './code/mobile-programming_filled';
+import { MobileProgrammingRounded, MobileProgrammingRoundedMetadata } from './code/mobile-programming_rounded';
+import { ProgrammingArrowFilled, ProgrammingArrowFilledMetadata } from './code/programming-arrow_filled';
+import { ProgrammingArrowRounded, ProgrammingArrowRoundedMetadata } from './code/programming-arrow_rounded';
+import { ProgrammingArrowsFilled, ProgrammingArrowsFilledMetadata } from './code/programming-arrows_filled';
+import { ProgrammingArrowsRounded, ProgrammingArrowsRoundedMetadata } from './code/programming-arrows_rounded';
+import { ScrollFilled, ScrollFilledMetadata } from './code/scroll_filled';
+import { ScrollRounded, ScrollRoundedMetadata } from './code/scroll_rounded';
+import { SidebarBottomFilled, SidebarBottomFilledMetadata } from './code/sidebar-bottom_filled';
+import { SidebarBottomRounded, SidebarBottomRoundedMetadata } from './code/sidebar-bottom_rounded';
+import { SidebarLeftFilled, SidebarLeftFilledMetadata } from './code/sidebar-left_filled';
+import { SidebarLeftRounded, SidebarLeftRoundedMetadata } from './code/sidebar-left_rounded';
+import { SidebarRightFilled, SidebarRightFilledMetadata } from './code/sidebar-right_filled';
+import { SidebarRightRounded, SidebarRightRoundedMetadata } from './code/sidebar-right_rounded';
+import { SidebarTopFilled, SidebarTopFilledMetadata } from './code/sidebar-top_filled';
+import { SidebarTopRounded, SidebarTopRoundedMetadata } from './code/sidebar-top_rounded';
+import { Bag2Doodle, Bag2DoodleMetadata } from './commerce/bag-2_doodle';
+import { Bag2Filled, Bag2FilledMetadata } from './commerce/bag-2_filled';
+import { Bag2Rounded, Bag2RoundedMetadata } from './commerce/bag-2_rounded';
+import { BagCross1Filled, BagCross1FilledMetadata } from './commerce/bag-cross-1_filled';
+import { BagCross1Rounded, BagCross1RoundedMetadata } from './commerce/bag-cross-1_rounded';
+import { BagCrossFilled, BagCrossFilledMetadata } from './commerce/bag-cross_filled';
+import { BagCrossRounded, BagCrossRoundedMetadata } from './commerce/bag-cross_rounded';
+import { BagHappyFilled, BagHappyFilledMetadata } from './commerce/bag-happy_filled';
+import { BagHappyRounded, BagHappyRoundedMetadata } from './commerce/bag-happy_rounded';
+import { BagTick2Filled, BagTick2FilledMetadata } from './commerce/bag-tick-2_filled';
+import { BagTick2Rounded, BagTick2RoundedMetadata } from './commerce/bag-tick-2_rounded';
+import { BagTickFilled, BagTickFilledMetadata } from './commerce/bag-tick_filled';
+import { BagTickRounded, BagTickRoundedMetadata } from './commerce/bag-tick_rounded';
+import { BagTimerFilled, BagTimerFilledMetadata } from './commerce/bag-timer_filled';
+import { BagTimerRounded, BagTimerRoundedMetadata } from './commerce/bag-timer_rounded';
+import { BagDoodle, BagDoodleMetadata } from './commerce/bag_doodle';
+import { BagFilled, BagFilledMetadata } from './commerce/bag_filled';
+import { BagRounded, BagRoundedMetadata } from './commerce/bag_rounded';
+import { BarcodeFilled, BarcodeFilledMetadata } from './commerce/barcode_filled';
+import { BarcodeRounded, BarcodeRoundedMetadata } from './commerce/barcode_rounded';
+import { BasketDoodle, BasketDoodleMetadata } from './commerce/basket_doodle';
+import { Box1Filled, Box1FilledMetadata } from './commerce/box-1_filled';
+import { Box1Rounded, Box1RoundedMetadata } from './commerce/box-1_rounded';
+import { Box2Doodle, Box2DoodleMetadata } from './commerce/box-2_doodle';
+import { BoxAddFilled, BoxAddFilledMetadata } from './commerce/box-add_filled';
+import { BoxAddRounded, BoxAddRoundedMetadata } from './commerce/box-add_rounded';
+import { BoxRemoveFilled, BoxRemoveFilledMetadata } from './commerce/box-remove_filled';
+import { BoxRemoveRounded, BoxRemoveRoundedMetadata } from './commerce/box-remove_rounded';
+import { BoxSearchFilled, BoxSearchFilledMetadata } from './commerce/box-search_filled';
+import { BoxSearchRounded, BoxSearchRoundedMetadata } from './commerce/box-search_rounded';
+import { BoxTickFilled, BoxTickFilledMetadata } from './commerce/box-tick_filled';
+import { BoxTickRounded, BoxTickRoundedMetadata } from './commerce/box-tick_rounded';
+import { BoxTimeFilled, BoxTimeFilledMetadata } from './commerce/box-time_filled';
+import { BoxTimeRounded, BoxTimeRoundedMetadata } from './commerce/box-time_rounded';
+import { BoxDoodle, BoxDoodleMetadata } from './commerce/box_doodle';
+import { BoxFilled, BoxFilledMetadata } from './commerce/box_filled';
+import { BoxRounded, BoxRoundedMetadata } from './commerce/box_rounded';
+import { Card2Doodle, Card2DoodleMetadata } from './commerce/card-2_doodle';
+import { Card3Doodle, Card3DoodleMetadata } from './commerce/card-3_doodle';
+import { CardDoodle, CardDoodleMetadata } from './commerce/card_doodle';
+import { CartAddDoodle, CartAddDoodleMetadata } from './commerce/cart-add_doodle';
+import { CartDeleteDoodle, CartDeleteDoodleMetadata } from './commerce/cart-delete_doodle';
+import { CartRemoveDoodle, CartRemoveDoodleMetadata } from './commerce/cart-remove_doodle';
+import { Convert3dCubeFilled, Convert3dCubeFilledMetadata } from './commerce/convert-3d-cube_filled';
+import { Convert3dCubeRounded, Convert3dCubeRoundedMetadata } from './commerce/convert-3d-cube_rounded';
+import { ConveyorBeltDoodle, ConveyorBeltDoodleMetadata } from './commerce/conveyor-belt_doodle';
+import { CubeScanFilled, CubeScanFilledMetadata } from './commerce/cube-scan_filled';
+import { CubeScanRounded, CubeScanRoundedMetadata } from './commerce/cube-scan_rounded';
+import { FactoryDoodle, FactoryDoodleMetadata } from './commerce/factory_doodle';
+import { Group1Rounded, Group1RoundedMetadata } from './commerce/group-1_rounded';
+import { GroupRounded, GroupRoundedMetadata } from './commerce/group_rounded';
+import { HandTruckDoodle, HandTruckDoodleMetadata } from './commerce/hand-truck_doodle';
+import { LocationDoodle, LocationDoodleMetadata } from './commerce/location_doodle';
+import { OfferDoodle, OfferDoodleMetadata } from './commerce/offer_doodle';
+import { QrDoodle, QrDoodleMetadata } from './commerce/qr_doodle';
+import { RotateFilled, RotateFilledMetadata } from './commerce/rotate_filled';
+import { RotateRounded, RotateRoundedMetadata } from './commerce/rotate_rounded';
+import { SaleDoodle, SaleDoodleMetadata } from './commerce/sale_doodle';
+import { ShopAddFilled, ShopAddFilledMetadata } from './commerce/shop-add_filled';
+import { ShopAddRounded, ShopAddRoundedMetadata } from './commerce/shop-add_rounded';
+import { ShopRemoveFilled, ShopRemoveFilledMetadata } from './commerce/shop-remove_filled';
+import { ShopRemoveRounded, ShopRemoveRoundedMetadata } from './commerce/shop-remove_rounded';
+import { ShopDoodle, ShopDoodleMetadata } from './commerce/shop_doodle';
+import { ShopFilled, ShopFilledMetadata } from './commerce/shop_filled';
+import { ShopRounded, ShopRoundedMetadata } from './commerce/shop_rounded';
+import { ShoppingBagFilled, ShoppingBagFilledMetadata } from './commerce/shopping-bag_filled';
+import { ShoppingBagRounded, ShoppingBagRoundedMetadata } from './commerce/shopping-bag_rounded';
+import { ShoppingCart2Doodle, ShoppingCart2DoodleMetadata } from './commerce/shopping-cart-2_doodle';
+import { ShoppingCart3Doodle, ShoppingCart3DoodleMetadata } from './commerce/shopping-cart-3_doodle';
+import { ShoppingCartDoodle, ShoppingCartDoodleMetadata } from './commerce/shopping-cart_doodle';
+import { ShoppingCartFilled, ShoppingCartFilledMetadata } from './commerce/shopping-cart_filled';
+import { ShoppingCartRounded, ShoppingCartRoundedMetadata } from './commerce/shopping-cart_rounded';
+import { SquareFilled, SquareFilledMetadata } from './commerce/square_filled';
+import { SquareRounded, SquareRoundedMetadata } from './commerce/square_rounded';
+import { Tag2Doodle, Tag2DoodleMetadata } from './commerce/tag-2_doodle';
+import { TagDoodle, TagDoodleMetadata } from './commerce/tag_doodle';
+import { TruckFastFilled, TruckFastFilledMetadata } from './commerce/truck-fast_filled';
+import { TruckRemoveFilled, TruckRemoveFilledMetadata } from './commerce/truck-remove_filled';
+import { TruckRemoveRounded, TruckRemoveRoundedMetadata } from './commerce/truck-remove_rounded';
+import { TruckTickFilled, TruckTickFilledMetadata } from './commerce/truck-tick_filled';
+import { TruckTickRounded, TruckTickRoundedMetadata } from './commerce/truck-tick_rounded';
+import { TruckTimeFilled, TruckTimeFilledMetadata } from './commerce/truck-time_filled';
+import { TruckTimeRounded, TruckTimeRoundedMetadata } from './commerce/truck-time_rounded';
+import { TruckDoodle, TruckDoodleMetadata } from './commerce/truck_doodle';
+import { TruckFilled, TruckFilledMetadata } from './commerce/truck_filled';
+import { UnboxDoodle, UnboxDoodleMetadata } from './commerce/unbox_doodle';
+import { WarehouseDoodle, WarehouseDoodleMetadata } from './commerce/warehouse_doodle';
+import { CallAddFilled, CallAddFilledMetadata } from './communiccation/call-add_filled';
+import { CallAddRounded, CallAddRoundedMetadata } from './communiccation/call-add_rounded';
+import { CallCallingFilled, CallCallingFilledMetadata } from './communiccation/call-calling_filled';
+import { CallCallingRounded, CallCallingRoundedMetadata } from './communiccation/call-calling_rounded';
+import { CallIncomingFilled, CallIncomingFilledMetadata } from './communiccation/call-incoming_filled';
+import { CallIncomingRounded, CallIncomingRoundedMetadata } from './communiccation/call-incoming_rounded';
+import { CallMinusFilled, CallMinusFilledMetadata } from './communiccation/call-minus_filled';
+import { CallMinusRounded, CallMinusRoundedMetadata } from './communiccation/call-minus_rounded';
+import { CallOutgoingFilled, CallOutgoingFilledMetadata } from './communiccation/call-outgoing_filled';
+import { CallOutgoingRounded, CallOutgoingRoundedMetadata } from './communiccation/call-outgoing_rounded';
+import { CallReceivedFilled, CallReceivedFilledMetadata } from './communiccation/call-received_filled';
+import { CallReceivedRounded, CallReceivedRoundedMetadata } from './communiccation/call-received_rounded';
+import { CallRemoveFilled, CallRemoveFilledMetadata } from './communiccation/call-remove_filled';
+import { CallRemoveRounded, CallRemoveRoundedMetadata } from './communiccation/call-remove_rounded';
+import { CallSlashFilled, CallSlashFilledMetadata } from './communiccation/call-slash_filled';
+import { CallSlashRounded, CallSlashRoundedMetadata } from './communiccation/call-slash_rounded';
+import { CallFilled, CallFilledMetadata } from './communiccation/call_filled';
+import { CallRounded, CallRoundedMetadata } from './communiccation/call_rounded';
+import { PhoneCall, PhoneCallMetadata } from './communiccation/phone-call';
+import { PhoneForwarded, PhoneForwardedMetadata } from './communiccation/phone-forwarded';
+import { PhoneIncoming, PhoneIncomingMetadata } from './communiccation/phone-incoming';
+import { PhoneMissed, PhoneMissedMetadata } from './communiccation/phone-missed';
+import { PhoneOff, PhoneOffMetadata } from './communiccation/phone-off';
+import { PhoneOutgoing, PhoneOutgoingMetadata } from './communiccation/phone-outgoing';
+import { Phone, PhoneMetadata } from './communiccation/phone';
+import { MouseLeft, MouseLeftMetadata } from './cursor/mouse-left';
+import { MouseOff, MouseOffMetadata } from './cursor/mouse-off';
+import { MousePointer2Off, MousePointer2OffMetadata } from './cursor/mouse-pointer-2-off';
+import { MousePointer2, MousePointer2Metadata } from './cursor/mouse-pointer-2';
+import { MousePointerBan, MousePointerBanMetadata } from './cursor/mouse-pointer-ban';
+import { MousePointerClick, MousePointerClickMetadata } from './cursor/mouse-pointer-click';
+import { MousePointer, MousePointerMetadata } from './cursor/mouse-pointer';
+import { MouseRight, MouseRightMetadata } from './cursor/mouse-right';
+import { Mouse, MouseMetadata } from './cursor/mouse';
+import { PointerOff, PointerOffMetadata } from './cursor/pointer-off';
+import { Pointer, PointerMetadata } from './cursor/pointer';
+import { AdditemFilled, AdditemFilledMetadata } from './design/additem_filled';
+import { AdditemRounded, AdditemRoundedMetadata } from './design/additem_rounded';
+import { ArchiveRestore, ArchiveRestoreMetadata } from './design/archive-restore';
+import { ArchiveX, ArchiveXMetadata } from './design/archive-x';
+import { Archive, ArchiveMetadata } from './design/archive';
+import { BackwardItem1Rounded, BackwardItem1RoundedMetadata } from './design/backward-item-1_rounded';
+import { BackwardItemFilled, BackwardItemFilledMetadata } from './design/backward-item_filled';
+import { BackwardItemRounded, BackwardItemRoundedMetadata } from './design/backward-item_rounded';
+import { Bezier1Rounded, Bezier1RoundedMetadata } from './design/bezier-1_rounded';
+import { BezierFilled, BezierFilledMetadata } from './design/bezier_filled';
+import { BezierRounded, BezierRoundedMetadata } from './design/bezier_rounded';
+import { Blend2Filled, Blend2FilledMetadata } from './design/blend-2_filled';
+import { Blend2Rounded, Blend2RoundedMetadata } from './design/blend-2_rounded';
+import { BlendFilled, BlendFilledMetadata } from './design/blend_filled';
+import { BlendRounded, BlendRoundedMetadata } from './design/blend_rounded';
+import { Blur1Rounded, Blur1RoundedMetadata } from './design/blur-1_rounded';
+import { BlurFilled, BlurFilledMetadata } from './design/blur_filled';
+import { BlurRounded, BlurRoundedMetadata } from './design/blur_rounded';
+import { Brush1Filled, Brush1FilledMetadata } from './design/brush-1_filled';
+import { Brush1Rounded, Brush1RoundedMetadata } from './design/brush-1_rounded';
+import { Brush2Filled, Brush2FilledMetadata } from './design/brush-2_filled';
+import { Brush2Rounded, Brush2RoundedMetadata } from './design/brush-2_rounded';
+import { Brush3Filled, Brush3FilledMetadata } from './design/brush-3_filled';
+import { Brush3Rounded, Brush3RoundedMetadata } from './design/brush-3_rounded';
+import { Brush4Filled, Brush4FilledMetadata } from './design/brush-4_filled';
+import { BrushCleaning, BrushCleaningMetadata } from './design/brush-cleaning';
+import { Brush, BrushMetadata } from './design/brush';
+import { BrushFilled, BrushFilledMetadata } from './design/brush_filled';
+import { BrushRounded, BrushRoundedMetadata } from './design/brush_rounded';
+import { BucketCircle1Rounded, BucketCircle1RoundedMetadata } from './design/bucket-circle-1_rounded';
+import { BucketCircleFilled, BucketCircleFilledMetadata } from './design/bucket-circle_filled';
+import { BucketCircleRounded, BucketCircleRoundedMetadata } from './design/bucket-circle_rounded';
+import { BucketSquare1Rounded, BucketSquare1RoundedMetadata } from './design/bucket-square-1_rounded';
+import { BucketSquareFilled, BucketSquareFilledMetadata } from './design/bucket-square_filled';
+import { BucketSquareRounded, BucketSquareRoundedMetadata } from './design/bucket-square_rounded';
+import { BucketFilled, BucketFilledMetadata } from './design/bucket_filled';
+import { CheckCheck, CheckCheckMetadata } from './design/check-check';
+import { CheckLine, CheckLineMetadata } from './design/check-line';
+import { Check, CheckMetadata } from './design/check';
+import { ColorSwatchFilled, ColorSwatchFilledMetadata } from './design/color-swatch_filled';
+import { ColorSwatchRounded, ColorSwatchRoundedMetadata } from './design/color-swatch_rounded';
+import { ColorfilterFilled, ColorfilterFilledMetadata } from './design/colorfilter_filled';
+import { ColorfilterRounded, ColorfilterRoundedMetadata } from './design/colorfilter_rounded';
+import { ColorsSquare1Rounded, ColorsSquare1RoundedMetadata } from './design/colors-square-1_rounded';
+import { ColorsSquareFilled, ColorsSquareFilledMetadata } from './design/colors-square_filled';
+import { ColorsSquareRounded, ColorsSquareRoundedMetadata } from './design/colors-square_rounded';
+import { Component1Rounded, Component1RoundedMetadata } from './design/component-1_rounded';
+import { ComponentFilled, ComponentFilledMetadata } from './design/component_filled';
+import { ComponentRounded, ComponentRoundedMetadata } from './design/component_rounded';
+import { Contrast, ContrastMetadata } from './design/contrast';
+import { CopySuccessFilled, CopySuccessFilledMetadata } from './design/copy-success_filled';
+import { CopySuccessRounded, CopySuccessRoundedMetadata } from './design/copy-success_rounded';
+import { CopyFilled, CopyFilledMetadata } from './design/copy_filled';
+import { CopyRounded, CopyRoundedMetadata } from './design/copy_rounded';
+import { Crop, CropMetadata } from './design/crop';
+import { DesigntoolsFilled, DesigntoolsFilledMetadata } from './design/designtools_filled';
+import { DesigntoolsRounded, DesigntoolsRoundedMetadata } from './design/designtools_rounded';
+import { DraftingCompass, DraftingCompassMetadata } from './design/drafting-compass';
+import { Eraser1Rounded, Eraser1RoundedMetadata } from './design/eraser-1_rounded';
+import { Eraser, EraserMetadata } from './design/eraser';
+import { EraserFilled, EraserFilledMetadata } from './design/eraser_filled';
+import { EraserRounded, EraserRoundedMetadata } from './design/eraser_rounded';
+import { FlashCircle1Rounded, FlashCircle1RoundedMetadata } from './design/flash-circle-1_rounded';
+import { FlashCircleRounded, FlashCircleRoundedMetadata } from './design/flash-circle_rounded';
+import { ForwardItem1Rounded, ForwardItem1RoundedMetadata } from './design/forward-item-1_rounded';
+import { ForwardItemFilled, ForwardItemFilledMetadata } from './design/forward-item_filled';
+import { ForwardItemRounded, ForwardItemRoundedMetadata } from './design/forward-item_rounded';
+import { Frame, FrameMetadata } from './design/frame';
+import { Fullscreen, FullscreenMetadata } from './design/fullscreen';
+import { GlassRounded, GlassRoundedMetadata } from './design/glass_rounded';
+import { Group2Rounded, Group2RoundedMetadata } from './design/group-2_rounded';
+import { Group3Rounded, Group3RoundedMetadata } from './design/group-3_rounded';
+import { ImageDown, ImageDownMetadata } from './design/image-down';
+import { ImageMinus, ImageMinusMetadata } from './design/image-minus';
+import { ImageOff, ImageOffMetadata } from './design/image-off';
+import { ImagePlay, ImagePlayMetadata } from './design/image-play';
+import { ImagePlus, ImagePlusMetadata } from './design/image-plus';
+import { ImageUp, ImageUpMetadata } from './design/image-up';
+import { ImageUpscale, ImageUpscaleMetadata } from './design/image-upscale';
+import { Image, ImageMetadata } from './design/image';
+import { Images, ImagesMetadata } from './design/images';
+import { LayerFilled, LayerFilledMetadata } from './design/layer_filled';
+import { LayerRounded, LayerRoundedMetadata } from './design/layer_rounded';
+import { LifebuoyFilled, LifebuoyFilledMetadata } from './design/lifebuoy_filled';
+import { LifebuoyRounded, LifebuoyRoundedMetadata } from './design/lifebuoy_rounded';
+import { MagicpenFilled, MagicpenFilledMetadata } from './design/magicpen_filled';
+import { MagicpenRounded, MagicpenRoundedMetadata } from './design/magicpen_rounded';
+import { MainComponent1Rounded, MainComponent1RoundedMetadata } from './design/main-component-1_rounded';
+import { MainComponentFilled, MainComponentFilledMetadata } from './design/main-component_filled';
+import { MainComponentRounded, MainComponentRoundedMetadata } from './design/main-component_rounded';
+import { Mask1Filled, Mask1FilledMetadata } from './design/mask-1_filled';
+import { Mask1Rounded, Mask1RoundedMetadata } from './design/mask-1_rounded';
+import { Mask2Filled, Mask2FilledMetadata } from './design/mask-2_filled';
+import { Mask2Rounded, Mask2RoundedMetadata } from './design/mask-2_rounded';
+import { Mask3Rounded, Mask3RoundedMetadata } from './design/mask-3_rounded';
+import { MaskFilled, MaskFilledMetadata } from './design/mask_filled';
+import { MaskRounded, MaskRoundedMetadata } from './design/mask_rounded';
+import { OmegaCircle1Rounded, OmegaCircle1RoundedMetadata } from './design/omega-circle-1_rounded';
+import { OmegaCircleFilled, OmegaCircleFilledMetadata } from './design/omega-circle_filled';
+import { OmegaCircleRounded, OmegaCircleRoundedMetadata } from './design/omega-circle_rounded';
+import { OmegaSquare1Rounded, OmegaSquare1RoundedMetadata } from './design/omega-square-1_rounded';
+import { OmegaSquareFilled, OmegaSquareFilledMetadata } from './design/omega-square_filled';
+import { OmegaSquareRounded, OmegaSquareRoundedMetadata } from './design/omega-square_rounded';
+import { PaintBucket, PaintBucketMetadata } from './design/paint-bucket';
+import { PaintRoller, PaintRollerMetadata } from './design/paint-roller';
+import { PaintbrushVertical, PaintbrushVerticalMetadata } from './design/paintbrush-vertical';
+import { Paintbrush, PaintbrushMetadata } from './design/paintbrush';
+import { PaintbucketFilled, PaintbucketFilledMetadata } from './design/paintbucket_filled';
+import { PaintbucketRounded, PaintbucketRoundedMetadata } from './design/paintbucket_rounded';
+import { Palette, PaletteMetadata } from './design/palette';
+import { Paperclip, PaperclipMetadata } from './design/paperclip';
+import { Path2Filled, Path2FilledMetadata } from './design/path-2_filled';
+import { Path2Rounded, Path2RoundedMetadata } from './design/path-2_rounded';
+import { PathSquareFilled, PathSquareFilledMetadata } from './design/path-square_filled';
+import { PathSquareRounded, PathSquareRoundedMetadata } from './design/path-square_rounded';
+import { PathFilled, PathFilledMetadata } from './design/path_filled';
+import { PathRounded, PathRoundedMetadata } from './design/path_rounded';
+import { PenAdd1Rounded, PenAdd1RoundedMetadata } from './design/pen-add-1_rounded';
+import { PenAddFilled, PenAddFilledMetadata } from './design/pen-add_filled';
+import { PenAddRounded, PenAddRoundedMetadata } from './design/pen-add_rounded';
+import { PenClose1Rounded, PenClose1RoundedMetadata } from './design/pen-close-1_rounded';
+import { PenCloseFilled, PenCloseFilledMetadata } from './design/pen-close_filled';
+import { PenCloseRounded, PenCloseRoundedMetadata } from './design/pen-close_rounded';
+import { PenLine, PenLineMetadata } from './design/pen-line';
+import { PenOff, PenOffMetadata } from './design/pen-off';
+import { PenRemove1Rounded, PenRemove1RoundedMetadata } from './design/pen-remove-1_rounded';
+import { PenRemoveFilled, PenRemoveFilledMetadata } from './design/pen-remove_filled';
+import { PenRemoveRounded, PenRemoveRoundedMetadata } from './design/pen-remove_rounded';
+import { PenTool1Rounded, PenTool1RoundedMetadata } from './design/pen-tool-1_rounded';
+import { PenTool21Rounded, PenTool21RoundedMetadata } from './design/pen-tool-2-1_rounded';
+import { PenTool2Filled, PenTool2FilledMetadata } from './design/pen-tool-2_filled';
+import { PenTool2Rounded, PenTool2RoundedMetadata } from './design/pen-tool-2_rounded';
+import { PenTool, PenToolMetadata } from './design/pen-tool';
+import { PenToolFilled, PenToolFilledMetadata } from './design/pen-tool_filled';
+import { PenToolRounded, PenToolRoundedMetadata } from './design/pen-tool_rounded';
+import { Pen, PenMetadata } from './design/pen';
+import { PencilLine, PencilLineMetadata } from './design/pencil-line';
+import { PencilOff, PencilOffMetadata } from './design/pencil-off';
+import { PencilRuler, PencilRulerMetadata } from './design/pencil-ruler';
+import { Pencil, PencilMetadata } from './design/pencil';
+import { Pipette, PipetteMetadata } from './design/pipette';
+import { RecoveryConvertFilled, RecoveryConvertFilledMetadata } from './design/recovery-convert_filled';
+import { RecoveryConvertRounded, RecoveryConvertRoundedMetadata } from './design/recovery-convert_rounded';
+import { RulerPenFilled, RulerPenFilledMetadata } from './design/ruler-pen_filled';
+import { RulerPenRounded, RulerPenRoundedMetadata } from './design/ruler-pen_rounded';
+import { RulerFilled, RulerFilledMetadata } from './design/ruler_filled';
+import { RulerRounded, RulerRoundedMetadata } from './design/ruler_rounded';
+import { Scissor1Rounded, Scissor1RoundedMetadata } from './design/scissor-1_rounded';
+import { ScissorFilled, ScissorFilledMetadata } from './design/scissor_filled';
+import { ScissorRounded, ScissorRoundedMetadata } from './design/scissor_rounded';
+import { Shapes1Filled, Shapes1FilledMetadata } from './design/shapes-1_filled';
+import { Shapes1Rounded, Shapes1RoundedMetadata } from './design/shapes-1_rounded';
+import { Shapes2Rounded, Shapes2RoundedMetadata } from './design/shapes-2_rounded';
+import { ShapesFilled, ShapesFilledMetadata } from './design/shapes_filled';
+import { ShapesRounded, ShapesRoundedMetadata } from './design/shapes_rounded';
+import { SizeFilled, SizeFilledMetadata } from './design/size_filled';
+import { SizeRounded, SizeRoundedMetadata } from './design/size_rounded';
+import { AirVent, AirVentMetadata } from './device/air-vent';
+import { AirdropFilled, AirdropFilledMetadata } from './device/airdrop_filled';
+import { AirdropRounded, AirdropRoundedMetadata } from './device/airdrop_rounded';
+import { Airplay, AirplayMetadata } from './device/airplay';
+import { AirpodFilled, AirpodFilledMetadata } from './device/airpod_filled';
+import { AirpodRounded, AirpodRoundedMetadata } from './device/airpod_rounded';
+import { AirpodsFilled, AirpodsFilledMetadata } from './device/airpods_filled';
+import { AirpodsRounded, AirpodsRoundedMetadata } from './device/airpods_rounded';
+import { AlarmSmoke, AlarmSmokeMetadata } from './device/alarm-smoke';
+import { Bluetooth2Filled, Bluetooth2FilledMetadata } from './device/bluetooth-2_filled';
+import { Bluetooth2Rounded, Bluetooth2RoundedMetadata } from './device/bluetooth-2_rounded';
+import { BluetoothCircleFilled, BluetoothCircleFilledMetadata } from './device/bluetooth-circle_filled';
+import { BluetoothCircleRounded, BluetoothCircleRoundedMetadata } from './device/bluetooth-circle_rounded';
+import { BluetoothRectangleFilled, BluetoothRectangleFilledMetadata } from './device/bluetooth-rectangle_filled';
+import { BluetoothRectangleRounded, BluetoothRectangleRoundedMetadata } from './device/bluetooth-rectangle_rounded';
+import { BluetoothFilled, BluetoothFilledMetadata } from './device/bluetooth_filled';
+import { BluetoothRounded, BluetoothRoundedMetadata } from './device/bluetooth_rounded';
+import { CloudAddFilled, CloudAddFilledMetadata } from './device/cloud-add_filled';
+import { CloudAddRounded, CloudAddRoundedMetadata } from './device/cloud-add_rounded';
+import { CloudChangeFilled, CloudChangeFilledMetadata } from './device/cloud-change_filled';
+import { CloudChangeRounded, CloudChangeRoundedMetadata } from './device/cloud-change_rounded';
+import { CloudConnectionFilled, CloudConnectionFilledMetadata } from './device/cloud-connection_filled';
+import { CloudConnectionRounded, CloudConnectionRoundedMetadata } from './device/cloud-connection_rounded';
+import { CloudRemoveFilled, CloudRemoveFilledMetadata } from './device/cloud-remove_filled';
+import { CloudRemoveRounded, CloudRemoveRoundedMetadata } from './device/cloud-remove_rounded';
+import { Computer, ComputerMetadata } from './device/computer';
+import { CpuChargeFilled, CpuChargeFilledMetadata } from './device/cpu-charge_filled';
+import { CpuChargeRounded, CpuChargeRoundedMetadata } from './device/cpu-charge_rounded';
+import { CpuSettingFilled, CpuSettingFilledMetadata } from './device/cpu-setting_filled';
+import { CpuSettingRounded, CpuSettingRoundedMetadata } from './device/cpu-setting_rounded';
+import { CpuFilled, CpuFilledMetadata } from './device/cpu_filled';
+import { CpuRounded, CpuRoundedMetadata } from './device/cpu_rounded';
+import { DevicesFilled, DevicesFilledMetadata } from './device/devices_filled';
+import { DevicesRounded, DevicesRoundedMetadata } from './device/devices_rounded';
+import { Driver2Filled, Driver2FilledMetadata } from './device/driver-2_filled';
+import { Driver2Rounded, Driver2RoundedMetadata } from './device/driver-2_rounded';
+import { DriverRefreshFilled, DriverRefreshFilledMetadata } from './device/driver-refresh_filled';
+import { DriverRefreshRounded, DriverRefreshRoundedMetadata } from './device/driver-refresh_rounded';
+import { DriverFilled, DriverFilledMetadata } from './device/driver_filled';
+import { DriverRounded, DriverRoundedMetadata } from './device/driver_rounded';
+import { ElectricityFilled, ElectricityFilledMetadata } from './device/electricity_filled';
+import { ElectricityRounded, ElectricityRoundedMetadata } from './device/electricity_rounded';
+import { ExternalDriveFilled, ExternalDriveFilledMetadata } from './device/external-drive_filled';
+import { ExternalDriveRounded, ExternalDriveRoundedMetadata } from './device/external-drive_rounded';
+import { FolderConnectionFilled, FolderConnectionFilledMetadata } from './device/folder-connection_filled';
+import { FolderConnectionRounded, FolderConnectionRoundedMetadata } from './device/folder-connection_rounded';
+import { GameFilled, GameFilledMetadata } from './device/game_filled';
+import { GameRounded, GameRoundedMetadata } from './device/game_rounded';
+import { GameboyFilled, GameboyFilledMetadata } from './device/gameboy_filled';
+import { GameboyRounded, GameboyRoundedMetadata } from './device/gameboy_rounded';
+import { HdmiPort, HdmiPortMetadata } from './device/hdmi-port';
+import { HeadphoneFilled, HeadphoneFilledMetadata } from './device/headphone_filled';
+import { HeadphoneRounded, HeadphoneRoundedMetadata } from './device/headphone_rounded';
+import { HeadphonesFilled, HeadphonesFilledMetadata } from './device/headphones_filled';
+import { HeadphonesRounded, HeadphonesRoundedMetadata } from './device/headphones_rounded';
+import { KeyboardMusic, KeyboardMusicMetadata } from './device/keyboard-music';
+import { KeyboardOff, KeyboardOffMetadata } from './device/keyboard-off';
+import { KeyboardOpenFilled, KeyboardOpenFilledMetadata } from './device/keyboard-open_filled';
+import { KeyboardOpenRounded, KeyboardOpenRoundedMetadata } from './device/keyboard-open_rounded';
+import { Keyboard, KeyboardMetadata } from './device/keyboard';
+import { KeyboardFilled, KeyboardFilledMetadata } from './device/keyboard_filled';
+import { KeyboardRounded, KeyboardRoundedMetadata } from './device/keyboard_rounded';
+import { LampRounded, LampRoundedMetadata } from './device/lamp_rounded';
+import { LaptopMinimalCheck, LaptopMinimalCheckMetadata } from './device/laptop-minimal-check';
+import { LaptopMinimal, LaptopMinimalMetadata } from './device/laptop-minimal';
+import { Laptop, LaptopMetadata } from './device/laptop';
+import { MicroscopeFilled, MicroscopeFilledMetadata } from './device/microscope_filled';
+import { MicroscopeRounded, MicroscopeRoundedMetadata } from './device/microscope_rounded';
+import { MirroringScreenFilled, MirroringScreenFilledMetadata } from './device/mirroring-screen_filled';
+import { MirroringScreenRounded, MirroringScreenRoundedMetadata } from './device/mirroring-screen_rounded';
+import { MobileFilled, MobileFilledMetadata } from './device/mobile_filled';
+import { MobileRounded, MobileRoundedMetadata } from './device/mobile_rounded';
+import { MonitorMobbileFilled, MonitorMobbileFilledMetadata } from './device/monitor-mobbile_filled';
+import { MonitorMobbileRounded, MonitorMobbileRoundedMetadata } from './device/monitor-mobbile_rounded';
+import { MonitorRecorderFilled, MonitorRecorderFilledMetadata } from './device/monitor-recorder_filled';
+import { MonitorRecorderRounded, MonitorRecorderRoundedMetadata } from './device/monitor-recorder_rounded';
+import { MonitorFilled, MonitorFilledMetadata } from './device/monitor_filled';
+import { MonitorRounded, MonitorRoundedMetadata } from './device/monitor_rounded';
+import { MouseRounded, MouseRoundedMetadata } from './device/mouse_rounded';
+import { MusicPlayFilled, MusicPlayFilledMetadata } from './device/music-play_filled';
+import { MusicPlayRounded, MusicPlayRoundedMetadata } from './device/music-play_rounded';
+import { PcCase, PcCaseMetadata } from './device/pc-case';
+import { Presentation, PresentationMetadata } from './device/presentation';
+import { PrinterCheck, PrinterCheckMetadata } from './device/printer-check';
+import { PrinterSlashFilled, PrinterSlashFilledMetadata } from './device/printer-slash_filled';
+import { PrinterSlashRounded, PrinterSlashRoundedMetadata } from './device/printer-slash_rounded';
+import { PrinterX, PrinterXMetadata } from './device/printer-x';
+import { Printer, PrinterMetadata } from './device/printer';
+import { PrinterFilled, PrinterFilledMetadata } from './device/printer_filled';
+import { PrinterRounded, PrinterRoundedMetadata } from './device/printer_rounded';
+import { Projector, ProjectorMetadata } from './device/projector';
+import { Ram2Filled, Ram2FilledMetadata } from './device/ram-2_filled';
+import { Ram2Rounded, Ram2RoundedMetadata } from './device/ram-2_rounded';
+import { RamFilled, RamFilledMetadata } from './device/ram_filled';
+import { RamRounded, RamRoundedMetadata } from './device/ram_rounded';
+import { Simcard1Filled, Simcard1FilledMetadata } from './device/simcard-1_filled';
+import { Simcard1Rounded, Simcard1RoundedMetadata } from './device/simcard-1_rounded';
+import { Simcard2Filled, Simcard2FilledMetadata } from './device/simcard-2_filled';
+import { Simcard2Rounded, Simcard2RoundedMetadata } from './device/simcard-2_rounded';
+import { SimcardFilled, SimcardFilledMetadata } from './device/simcard_filled';
+import { SimcardRounded, SimcardRoundedMetadata } from './device/simcard_rounded';
+import { Smartphone, SmartphoneMetadata } from './device/smartphone';
+import { Speaker, SpeakerMetadata } from './device/speaker';
+import { SpeakerFilled, SpeakerFilledMetadata } from './device/speaker_filled';
+import { SpeakerRounded, SpeakerRoundedMetadata } from './device/speaker_rounded';
+import { TabletSmartphone, TabletSmartphoneMetadata } from './device/tablet-smartphone';
+import { Tablet, TabletMetadata } from './device/tablet';
+import { TouchpadOff, TouchpadOffMetadata } from './device/touchpad-off';
+import { Touchpad, TouchpadMetadata } from './device/touchpad';
+import { WashingMachine, WashingMachineMetadata } from './device/washing-machine';
+import { WatchStatusFilled, WatchStatusFilledMetadata } from './device/watch-status_filled';
+import { WatchStatusRounded, WatchStatusRoundedMetadata } from './device/watch-status_rounded';
+import { Watch, WatchMetadata } from './device/watch';
+import { WatchFilled, WatchFilledMetadata } from './device/watch_filled';
+import { WatchRounded, WatchRoundedMetadata } from './device/watch_rounded';
+import { WeightRounded, WeightRoundedMetadata } from './device/weight_rounded';
+import { ArchiveBookFilled, ArchiveBookFilledMetadata } from './document/archive-book_filled';
+import { ArchiveBookRounded, ArchiveBookRoundedMetadata } from './document/archive-book_rounded';
+import { BillFilled, BillFilledMetadata } from './document/bill_filled';
+import { BillRounded, BillRoundedMetadata } from './document/bill_rounded';
+import { ClipboardCloseFilled, ClipboardCloseFilledMetadata } from './document/clipboard-close_filled';
+import { ClipboardCloseRounded, ClipboardCloseRoundedMetadata } from './document/clipboard-close_rounded';
+import { ClipboardExportFilled, ClipboardExportFilledMetadata } from './document/clipboard-export_filled';
+import { ClipboardExportRounded, ClipboardExportRoundedMetadata } from './document/clipboard-export_rounded';
+import { ClipboardImportFilled, ClipboardImportFilledMetadata } from './document/clipboard-import_filled';
+import { ClipboardImportRounded, ClipboardImportRoundedMetadata } from './document/clipboard-import_rounded';
+import { ClipboardTextFilled, ClipboardTextFilledMetadata } from './document/clipboard-text_filled';
+import { ClipboardTextRounded, ClipboardTextRoundedMetadata } from './document/clipboard-text_rounded';
+import { ClipboardTickFilled, ClipboardTickFilledMetadata } from './document/clipboard-tick_filled';
+import { ClipboardTickRounded, ClipboardTickRoundedMetadata } from './document/clipboard-tick_rounded';
+import { CopyrightFilled, CopyrightFilledMetadata } from './document/copyright_filled';
+import { CopyrightRounded, CopyrightRoundedMetadata } from './document/copyright_rounded';
+import { CreativeCommonsFilled, CreativeCommonsFilledMetadata } from './document/creative-commons_filled';
+import { CreativeCommonsRounded, CreativeCommonsRoundedMetadata } from './document/creative-commons_rounded';
+import { DocumentCloudFilled, DocumentCloudFilledMetadata } from './document/document-cloud_filled';
+import { DocumentCloudRounded, DocumentCloudRoundedMetadata } from './document/document-cloud_rounded';
+import { DocumentCopyFilled, DocumentCopyFilledMetadata } from './document/document-copy_filled';
+import { DocumentCopyRounded, DocumentCopyRoundedMetadata } from './document/document-copy_rounded';
+import { DocumentDownloadFilled, DocumentDownloadFilledMetadata } from './document/document-download_filled';
+import { DocumentDownloadRounded, DocumentDownloadRoundedMetadata } from './document/document-download_rounded';
+import { DocumentFavoriteFilled, DocumentFavoriteFilledMetadata } from './document/document-favorite_filled';
+import { DocumentFavoriteRounded, DocumentFavoriteRoundedMetadata } from './document/document-favorite_rounded';
+import { DocumentFilterFilled, DocumentFilterFilledMetadata } from './document/document-filter_filled';
+import { DocumentFilterRounded, DocumentFilterRoundedMetadata } from './document/document-filter_rounded';
+import { DocumentForwardFilled, DocumentForwardFilledMetadata } from './document/document-forward_filled';
+import { DocumentForwardRounded, DocumentForwardRoundedMetadata } from './document/document-forward_rounded';
+import { DocumentLikeFilled, DocumentLikeFilledMetadata } from './document/document-like_filled';
+import { DocumentLikeRounded, DocumentLikeRoundedMetadata } from './document/document-like_rounded';
+import { DocumentNormalFilled, DocumentNormalFilledMetadata } from './document/document-normal_filled';
+import { DocumentNormalRounded, DocumentNormalRoundedMetadata } from './document/document-normal_rounded';
+import { DocumentPreviousFilled, DocumentPreviousFilledMetadata } from './document/document-previous_filled';
+import { DocumentPreviousRounded, DocumentPreviousRoundedMetadata } from './document/document-previous_rounded';
+import { DocumentSketchFilled, DocumentSketchFilledMetadata } from './document/document-sketch_filled';
+import { DocumentSketchRounded, DocumentSketchRoundedMetadata } from './document/document-sketch_rounded';
+import { DocumentText1Filled, DocumentText1FilledMetadata } from './document/document-text-1_filled';
+import { DocumentText1Rounded, DocumentText1RoundedMetadata } from './document/document-text-1_rounded';
+import { DocumentTextFilled, DocumentTextFilledMetadata } from './document/document-text_filled';
+import { DocumentTextRounded, DocumentTextRoundedMetadata } from './document/document-text_rounded';
+import { DocumentUploadFilled, DocumentUploadFilledMetadata } from './document/document-upload_filled';
+import { DocumentUploadRounded, DocumentUploadRoundedMetadata } from './document/document-upload_rounded';
+import { DocumentFilled, DocumentFilledMetadata } from './document/document_filled';
+import { DocumentRounded, DocumentRoundedMetadata } from './document/document_rounded';
+import { Edit2Filled, Edit2FilledMetadata } from './document/edit-2_filled';
+import { Edit2Rounded, Edit2RoundedMetadata } from './document/edit-2_rounded';
+import { EditFilled, EditFilledMetadata } from './document/edit_filled';
+import { EditRounded, EditRoundedMetadata } from './document/edit_rounded';
+import { MenuBoardFilled, MenuBoardFilledMetadata } from './document/menu-board_filled';
+import { MenuBoardRounded, MenuBoardRoundedMetadata } from './document/menu-board_rounded';
+import { Note1Filled, Note1FilledMetadata } from './document/note-1_filled';
+import { Note1Rounded, Note1RoundedMetadata } from './document/note-1_rounded';
+import { NoteAddFilled, NoteAddFilledMetadata } from './document/note-add_filled';
+import { NoteAddRounded, NoteAddRoundedMetadata } from './document/note-add_rounded';
+import { NoteFavoriteFilled, NoteFavoriteFilledMetadata } from './document/note-favorite_filled';
+import { NoteFavoriteRounded, NoteFavoriteRoundedMetadata } from './document/note-favorite_rounded';
+import { NoteRemoveFilled, NoteRemoveFilledMetadata } from './document/note-remove_filled';
+import { NoteRemoveRounded, NoteRemoveRoundedMetadata } from './document/note-remove_rounded';
+import { NoteTextFilled, NoteTextFilledMetadata } from './document/note-text_filled';
+import { NoteTextRounded, NoteTextRoundedMetadata } from './document/note-text_rounded';
+import { NoteFilled, NoteFilledMetadata } from './document/note_filled';
+import { NoteRounded, NoteRoundedMetadata } from './document/note_rounded';
+import { StickynoteFilled, StickynoteFilledMetadata } from './document/stickynote_filled';
+import { StickynoteRounded, StickynoteRoundedMetadata } from './document/stickynote_rounded';
+import { TaskSquareFilled, TaskSquareFilledMetadata } from './document/task-square_filled';
+import { TaskSquareRounded, TaskSquareRoundedMetadata } from './document/task-square_rounded';
+import { TaskFilled, TaskFilledMetadata } from './document/task_filled';
+import { TaskRounded, TaskRoundedMetadata } from './document/task_rounded';
+import { AwardFilled, AwardFilledMetadata } from './education/award_filled';
+import { AwardRounded, AwardRoundedMetadata } from './education/award_rounded';
+import { Book1Filled, Book1FilledMetadata } from './education/book-1_filled';
+import { Book1Rounded, Book1RoundedMetadata } from './education/book-1_rounded';
+import { BookFilled, BookFilledMetadata } from './education/book_filled';
+import { BookRounded, BookRoundedMetadata } from './education/book_rounded';
+import { Bookmark2Filled, Bookmark2FilledMetadata } from './education/bookmark-2_filled';
+import { Bookmark2Rounded, Bookmark2RoundedMetadata } from './education/bookmark-2_rounded';
+import { BookmarkFilled, BookmarkFilledMetadata } from './education/bookmark_filled';
+import { BookmarkRounded, BookmarkRoundedMetadata } from './education/bookmark_rounded';
+import { BriefcaseFilled, BriefcaseFilledMetadata } from './education/briefcase_filled';
+import { BriefcaseRounded, BriefcaseRoundedMetadata } from './education/briefcase_rounded';
+import { BrifecaseCrossFilled, BrifecaseCrossFilledMetadata } from './education/brifecase-cross_filled';
+import { BrifecaseCrossRounded, BrifecaseCrossRoundedMetadata } from './education/brifecase-cross_rounded';
+import { BrifecaseTickFilled, BrifecaseTickFilledMetadata } from './education/brifecase-tick_filled';
+import { BrifecaseTickRounded, BrifecaseTickRoundedMetadata } from './education/brifecase-tick_rounded';
+import { BrifecaseTimerFilled, BrifecaseTimerFilledMetadata } from './education/brifecase-timer_filled';
+import { BrifecaseTimerRounded, BrifecaseTimerRoundedMetadata } from './education/brifecase-timer_rounded';
+import { CalculatorFilled, CalculatorFilledMetadata } from './education/calculator_filled';
+import { CalculatorRounded, CalculatorRoundedMetadata } from './education/calculator_rounded';
+import { ClipboardFilled, ClipboardFilledMetadata } from './education/clipboard_filled';
+import { ClipboardRounded, ClipboardRoundedMetadata } from './education/clipboard_rounded';
+import { GiftFilled, GiftFilledMetadata } from './education/gift_filled';
+import { GiftRounded, GiftRoundedMetadata } from './education/gift_rounded';
+import { Note2Filled, Note2FilledMetadata } from './education/note-2_filled';
+import { Note2Rounded, Note2RoundedMetadata } from './education/note-2_rounded';
+import { TeacherFilled, TeacherFilledMetadata } from './education/teacher_filled';
+import { TeacherRounded, TeacherRoundedMetadata } from './education/teacher_rounded';
+import { Angry, AngryMetadata } from './emoji/angry';
+import { Annoyed, AnnoyedMetadata } from './emoji/annoyed';
+import { ConfusedEmojiDoodle, ConfusedEmojiDoodleMetadata } from './emoji/confused-emoji_doodle';
+import { CoolEmojiDoodle, CoolEmojiDoodleMetadata } from './emoji/cool-emoji_doodle';
+import { CryingEmojiDoodle, CryingEmojiDoodleMetadata } from './emoji/crying-emoji_doodle';
+import { GrinningSquintingEmojiDoodle, GrinningSquintingEmojiDoodleMetadata } from './emoji/grinning-squinting-emoji_doodle';
+import { HappyEmojiDoodle, HappyEmojiDoodleMetadata } from './emoji/happy-emoji_doodle';
+import { HeartEyesEmojiDoodle, HeartEyesEmojiDoodleMetadata } from './emoji/heart-eyes-emoji_doodle';
+import { LaughEmojiDoodle, LaughEmojiDoodleMetadata } from './emoji/laugh-emoji_doodle';
+import { Laugh, LaughMetadata } from './emoji/laugh';
+import { SadEmojiDoodle, SadEmojiDoodleMetadata } from './emoji/sad-emoji_doodle';
+import { ShockedEmojiDoodle, ShockedEmojiDoodleMetadata } from './emoji/shocked-emoji_doodle';
+import { SmilePlus, SmilePlusMetadata } from './emoji/smile-plus';
+import { Smile, SmileMetadata } from './emoji/smile';
+import { SmilingEmojiDoodle, SmilingEmojiDoodleMetadata } from './emoji/smiling-emoji_doodle';
+import { SmilingWithEyesEmojiDoodle, SmilingWithEyesEmojiDoodleMetadata } from './emoji/smiling-with-eyes-emoji_doodle';
+import { SurprisedEmojiDoodle, SurprisedEmojiDoodleMetadata } from './emoji/surprised-emoji_doodle';
+import { WinkEmojiDoodle, WinkEmojiDoodleMetadata } from './emoji/wink-emoji_doodle';
+import { WorriedEmojiDoodle, WorriedEmojiDoodleMetadata } from './emoji/worried-emoji_doodle';
+import { FileArchive, FileArchiveMetadata } from './file/file-archive';
+import { FileAttachmentDoodle, FileAttachmentDoodleMetadata } from './file/file-attachment_doodle';
+import { FileAudioDoodle, FileAudioDoodleMetadata } from './file/file-audio_doodle';
+import { FileAxis3d, FileAxis3dMetadata } from './file/file-axis-3d';
+import { FileBadge, FileBadgeMetadata } from './file/file-badge';
+import { FileBox, FileBoxMetadata } from './file/file-box';
+import { FileBracesCorner, FileBracesCornerMetadata } from './file/file-braces-corner';
+import { FileBraces, FileBracesMetadata } from './file/file-braces';
+import { FileChartColumnIncreasing, FileChartColumnIncreasingMetadata } from './file/file-chart-column-increasing';
+import { FileChartColumn, FileChartColumnMetadata } from './file/file-chart-column';
+import { FileChartLine, FileChartLineMetadata } from './file/file-chart-line';
+import { FileChartPie, FileChartPieMetadata } from './file/file-chart-pie';
+import { FileCheckCorner, FileCheckCornerMetadata } from './file/file-check-corner';
+import { FileCheck, FileCheckMetadata } from './file/file-check';
+import { FileClock, FileClockMetadata } from './file/file-clock';
+import { FileCodeCorner, FileCodeCornerMetadata } from './file/file-code-corner';
+import { FileCode, FileCodeMetadata } from './file/file-code';
+import { FileCodeDoodle, FileCodeDoodleMetadata } from './file/file-code_doodle';
+import { FileCog, FileCogMetadata } from './file/file-cog';
+import { FileContractDoodle, FileContractDoodleMetadata } from './file/file-contract_doodle';
+import { FileCsvDoodle, FileCsvDoodleMetadata } from './file/file-csv_doodle';
+import { FileDiff, FileDiffMetadata } from './file/file-diff';
+import { FileDigit, FileDigitMetadata } from './file/file-digit';
+import { FileDown, FileDownMetadata } from './file/file-down';
+import { FileExclamationPoint, FileExclamationPointMetadata } from './file/file-exclamation-point';
+import { FileFigmaDoodle, FileFigmaDoodleMetadata } from './file/file-figma_doodle';
+import { FileFormDoodle, FileFormDoodleMetadata } from './file/file-form_doodle';
+import { FileHeadphone, FileHeadphoneMetadata } from './file/file-headphone';
+import { FileHeart, FileHeartMetadata } from './file/file-heart';
+import { FileImage2Doodle, FileImage2DoodleMetadata } from './file/file-image-2_doodle';
+import { FileImage, FileImageMetadata } from './file/file-image';
+import { FileImageDoodle, FileImageDoodleMetadata } from './file/file-image_doodle';
+import { FileInput, FileInputMetadata } from './file/file-input';
+import { FileInvoiceDoodle, FileInvoiceDoodleMetadata } from './file/file-invoice_doodle';
+import { FileJpgDoodle, FileJpgDoodleMetadata } from './file/file-jpg_doodle';
+import { FileKey, FileKeyMetadata } from './file/file-key';
+import { FileListDoodle, FileListDoodleMetadata } from './file/file-list_doodle';
+import { FileLock, FileLockMetadata } from './file/file-lock';
+import { FileMinusCorner, FileMinusCornerMetadata } from './file/file-minus-corner';
+import { FileMinus, FileMinusMetadata } from './file/file-minus';
+import { FileMovDoodle, FileMovDoodleMetadata } from './file/file-mov_doodle';
+import { FileMp4Doodle, FileMp4DoodleMetadata } from './file/file-mp4_doodle';
+import { FileMusic, FileMusicMetadata } from './file/file-music';
+import { FileNotesDoodle, FileNotesDoodleMetadata } from './file/file-notes_doodle';
+import { FileOutput, FileOutputMetadata } from './file/file-output';
+import { FilePdfDoodle, FilePdfDoodleMetadata } from './file/file-pdf_doodle';
+import { FilePenLine, FilePenLineMetadata } from './file/file-pen-line';
+import { FilePen, FilePenMetadata } from './file/file-pen';
+import { FilePlay, FilePlayMetadata } from './file/file-play';
+import { FilePlusCorner, FilePlusCornerMetadata } from './file/file-plus-corner';
+import { FilePlus, FilePlusMetadata } from './file/file-plus';
+import { FilePngDoodle, FilePngDoodleMetadata } from './file/file-png_doodle';
+import { FileQuestionMark, FileQuestionMarkMetadata } from './file/file-question-mark';
+import { FileScan, FileScanMetadata } from './file/file-scan';
+import { FileSearchCorner, FileSearchCornerMetadata } from './file/file-search-corner';
+import { FileSearch, FileSearchMetadata } from './file/file-search';
+import { FileSignal, FileSignalMetadata } from './file/file-signal';
+import { FileSliders, FileSlidersMetadata } from './file/file-sliders';
+import { FileSpreadsheet, FileSpreadsheetMetadata } from './file/file-spreadsheet';
+import { FileSpreadsheetDoodle, FileSpreadsheetDoodleMetadata } from './file/file-spreadsheet_doodle';
+import { FileStack, FileStackMetadata } from './file/file-stack';
+import { FileSvgDoodle, FileSvgDoodleMetadata } from './file/file-svg_doodle';
+import { FileSymlink, FileSymlinkMetadata } from './file/file-symlink';
+import { FileTerminal, FileTerminalMetadata } from './file/file-terminal';
+import { FileText, FileTextMetadata } from './file/file-text';
+import { FileTextDoodle, FileTextDoodleMetadata } from './file/file-text_doodle';
+import { FileTypeCorner, FileTypeCornerMetadata } from './file/file-type-corner';
+import { FileType, FileTypeMetadata } from './file/file-type';
+import { FileUp, FileUpMetadata } from './file/file-up';
+import { FileUser, FileUserMetadata } from './file/file-user';
+import { FileVectorDoodle, FileVectorDoodleMetadata } from './file/file-vector_doodle';
+import { FileVideoCamera, FileVideoCameraMetadata } from './file/file-video-camera';
+import { FileVolume, FileVolumeMetadata } from './file/file-volume';
+import { FileXCorner, FileXCornerMetadata } from './file/file-x-corner';
+import { FileX, FileXMetadata } from './file/file-x';
+import { FileZipDoodle, FileZipDoodleMetadata } from './file/file-zip_doodle';
+import { File, FileMetadata } from './file/file';
+import { FileDoodle, FileDoodleMetadata } from './file/file_doodle';
+import { Files, FilesMetadata } from './file/files';
+import { PngDoodle, PngDoodleMetadata } from './file/png_doodle';
+import { ArchiveRounded, ArchiveRoundedMetadata } from './finance/archive_rounded';
+import { BankDoodle, BankDoodleMetadata } from './finance/bank_doodle';
+import { BanknoteArrowDown, BanknoteArrowDownMetadata } from './finance/banknote-arrow-down';
+import { BanknoteArrowUp, BanknoteArrowUpMetadata } from './finance/banknote-arrow-up';
+import { BanknoteX, BanknoteXMetadata } from './finance/banknote-x';
+import { Banknote, BanknoteMetadata } from './finance/banknote';
+import { BillDoodle, BillDoodleMetadata } from './finance/bill_doodle';
+import { BitcoinCardFilled, BitcoinCardFilledMetadata } from './finance/bitcoin-card_filled';
+import { BitcoinConvertFilled, BitcoinConvertFilledMetadata } from './finance/bitcoin-convert_filled';
+import { BitcoinRefreshFilled, BitcoinRefreshFilledMetadata } from './finance/bitcoin-refresh_filled';
+import { Bitcoin, BitcoinMetadata } from './finance/bitcoin';
+import { BuyCryptoFilled, BuyCryptoFilledMetadata } from './finance/buy-crypto_filled';
+import { CardAddFilled, CardAddFilledMetadata } from './finance/card-add_filled';
+import { CardAddRounded, CardAddRoundedMetadata } from './finance/card-add_rounded';
+import { CardCoinFilled, CardCoinFilledMetadata } from './finance/card-coin_filled';
+import { CardEditFilled, CardEditFilledMetadata } from './finance/card-edit_filled';
+import { CardEditRounded, CardEditRoundedMetadata } from './finance/card-edit_rounded';
+import { CardPosFilled, CardPosFilledMetadata } from './finance/card-pos_filled';
+import { CardPosRounded, CardPosRoundedMetadata } from './finance/card-pos_rounded';
+import { CardReceiveFilled, CardReceiveFilledMetadata } from './finance/card-receive_filled';
+import { CardReceiveRounded, CardReceiveRoundedMetadata } from './finance/card-receive_rounded';
+import { CardRemove1Filled, CardRemove1FilledMetadata } from './finance/card-remove-1_filled';
+import { CardRemove1Rounded, CardRemove1RoundedMetadata } from './finance/card-remove-1_rounded';
+import { CardRemoveFilled, CardRemoveFilledMetadata } from './finance/card-remove_filled';
+import { CardRemoveRounded, CardRemoveRoundedMetadata } from './finance/card-remove_rounded';
+import { CardSendFilled, CardSendFilledMetadata } from './finance/card-send_filled';
+import { CardSendRounded, CardSendRoundedMetadata } from './finance/card-send_rounded';
+import { CardSlashFilled, CardSlashFilledMetadata } from './finance/card-slash_filled';
+import { CardSlashRounded, CardSlashRoundedMetadata } from './finance/card-slash_rounded';
+import { CardTick1Filled, CardTick1FilledMetadata } from './finance/card-tick-1_filled';
+import { CardTick1Rounded, CardTick1RoundedMetadata } from './finance/card-tick-1_rounded';
+import { CardTickFilled, CardTickFilledMetadata } from './finance/card-tick_filled';
+import { CardTickRounded, CardTickRoundedMetadata } from './finance/card-tick_rounded';
+import { CardFilled, CardFilledMetadata } from './finance/card_filled';
+import { CardRounded, CardRoundedMetadata } from './finance/card_rounded';
+import { CardsFilled, CardsFilledMetadata } from './finance/cards_filled';
+import { CardsRounded, CardsRoundedMetadata } from './finance/cards_rounded';
+import { CashDoodle, CashDoodleMetadata } from './finance/cash_doodle';
+import { ChartSquareFilled, ChartSquareFilledMetadata } from './finance/chart-square_filled';
+import { ChartSquareRounded, ChartSquareRoundedMetadata } from './finance/chart-square_rounded';
+import { Coin1Filled, Coin1FilledMetadata } from './finance/coin-1_filled';
+import { Coin1Rounded, Coin1RoundedMetadata } from './finance/coin-1_rounded';
+import { Coin2Doodle, Coin2DoodleMetadata } from './finance/coin-2_doodle';
+import { CoinDoodle, CoinDoodleMetadata } from './finance/coin_doodle';
+import { CoinFilled, CoinFilledMetadata } from './finance/coin_filled';
+import { CoinRounded, CoinRoundedMetadata } from './finance/coin_rounded';
+import { Coins, CoinsMetadata } from './finance/coins';
+import { ConvertCardFilled, ConvertCardFilledMetadata } from './finance/convert-card_filled';
+import { CreditCard, CreditCardMetadata } from './finance/credit-card';
+import { DiscountCircleFilled, DiscountCircleFilledMetadata } from './finance/discount-circle_filled';
+import { DiscountCircleRounded, DiscountCircleRoundedMetadata } from './finance/discount-circle_rounded';
+import { DiscountShapeFilled, DiscountShapeFilledMetadata } from './finance/discount-shape_filled';
+import { DiscountShapeRounded, DiscountShapeRoundedMetadata } from './finance/discount-shape_rounded';
+import { DollarCircleFilled, DollarCircleFilledMetadata } from './finance/dollar-circle_filled';
+import { DollarCircleRounded, DollarCircleRoundedMetadata } from './finance/dollar-circle_rounded';
+import { DollarSign, DollarSignMetadata } from './finance/dollar-sign';
+import { DollarSquareFilled, DollarSquareFilledMetadata } from './finance/dollar-square_filled';
+import { DollarSquareRounded, DollarSquareRoundedMetadata } from './finance/dollar-square_rounded';
+import { DollarDoodle, DollarDoodleMetadata } from './finance/dollar_doodle';
+import { EmptyWalletAddFilled, EmptyWalletAddFilledMetadata } from './finance/empty-wallet-add_filled';
+import { EmptyWalletAddRounded, EmptyWalletAddRoundedMetadata } from './finance/empty-wallet-add_rounded';
+import { EmptyWalletChangeFilled, EmptyWalletChangeFilledMetadata } from './finance/empty-wallet-change_filled';
+import { EmptyWalletChangeRounded, EmptyWalletChangeRoundedMetadata } from './finance/empty-wallet-change_rounded';
+import { EmptyWalletRemoveFilled, EmptyWalletRemoveFilledMetadata } from './finance/empty-wallet-remove_filled';
+import { EmptyWalletRemoveRounded, EmptyWalletRemoveRoundedMetadata } from './finance/empty-wallet-remove_rounded';
+import { EmptyWalletTickFilled, EmptyWalletTickFilledMetadata } from './finance/empty-wallet-tick_filled';
+import { EmptyWalletTickRounded, EmptyWalletTickRoundedMetadata } from './finance/empty-wallet-tick_rounded';
+import { EmptyWalletTimeFilled, EmptyWalletTimeFilledMetadata } from './finance/empty-wallet-time_filled';
+import { EmptyWalletTimeRounded, EmptyWalletTimeRoundedMetadata } from './finance/empty-wallet-time_rounded';
+import { EmptyWalletFilled, EmptyWalletFilledMetadata } from './finance/empty-wallet_filled';
+import { EmptyWalletRounded, EmptyWalletRoundedMetadata } from './finance/empty-wallet_rounded';
+import { Euro, EuroMetadata } from './finance/euro';
+import { EuroDoodle, EuroDoodleMetadata } from './finance/euro_doodle';
+import { FrancDoodle, FrancDoodleMetadata } from './finance/franc_doodle';
+import { IndianRupee, IndianRupeeMetadata } from './finance/indian-rupee';
+import { JapaneseYen, JapaneseYenMetadata } from './finance/japanese-yen';
+import { MathFilled, MathFilledMetadata } from './finance/math_filled';
+import { MathRounded, MathRoundedMetadata } from './finance/math_rounded';
+import { Money2Filled, Money2FilledMetadata } from './finance/money-2_filled';
+import { Money2Rounded, Money2RoundedMetadata } from './finance/money-2_rounded';
+import { Money3Filled, Money3FilledMetadata } from './finance/money-3_filled';
+import { Money3Rounded, Money3RoundedMetadata } from './finance/money-3_rounded';
+import { Money4Filled, Money4FilledMetadata } from './finance/money-4_filled';
+import { Money4Rounded, Money4RoundedMetadata } from './finance/money-4_rounded';
+import { MoneyAddFilled, MoneyAddFilledMetadata } from './finance/money-add_filled';
+import { MoneyAddRounded, MoneyAddRoundedMetadata } from './finance/money-add_rounded';
+import { MoneyChangeFilled, MoneyChangeFilledMetadata } from './finance/money-change_filled';
+import { MoneyChangeRounded, MoneyChangeRoundedMetadata } from './finance/money-change_rounded';
+import { MoneyForbiddenFilled, MoneyForbiddenFilledMetadata } from './finance/money-forbidden_filled';
+import { MoneyForbiddenRounded, MoneyForbiddenRoundedMetadata } from './finance/money-forbidden_rounded';
+import { MoneyPlantDoodle, MoneyPlantDoodleMetadata } from './finance/money-plant_doodle';
+import { MoneyReciveFilled, MoneyReciveFilledMetadata } from './finance/money-recive_filled';
+import { MoneyReciveRounded, MoneyReciveRoundedMetadata } from './finance/money-recive_rounded';
+import { MoneyRemoveFilled, MoneyRemoveFilledMetadata } from './finance/money-remove_filled';
+import { MoneyRemoveRounded, MoneyRemoveRoundedMetadata } from './finance/money-remove_rounded';
+import { MoneySendFilled, MoneySendFilledMetadata } from './finance/money-send_filled';
+import { MoneySendRounded, MoneySendRoundedMetadata } from './finance/money-send_rounded';
+import { MoneyTickFilled, MoneyTickFilledMetadata } from './finance/money-tick_filled';
+import { MoneyTickRounded, MoneyTickRoundedMetadata } from './finance/money-tick_rounded';
+import { MoneyTimeFilled, MoneyTimeFilledMetadata } from './finance/money-time_filled';
+import { MoneyTimeRounded, MoneyTimeRoundedMetadata } from './finance/money-time_rounded';
+import { MoneyFilled, MoneyFilledMetadata } from './finance/money_filled';
+import { MoneyRounded, MoneyRoundedMetadata } from './finance/money_rounded';
+import { MoneysFilled, MoneysFilledMetadata } from './finance/moneys_filled';
+import { MoneysRounded, MoneysRoundedMetadata } from './finance/moneys_rounded';
+import { PercentageCircleFilled, PercentageCircleFilledMetadata } from './finance/percentage-circle_filled';
+import { PercentageSquareFilled, PercentageSquareFilledMetadata } from './finance/percentage-square_filled';
+import { PercentageSquareRounded, PercentageSquareRoundedMetadata } from './finance/percentage-square_rounded';
+import { PhilippinePeso, PhilippinePesoMetadata } from './finance/philippine-peso';
+import { PiggyBankDoodle, PiggyBankDoodleMetadata } from './finance/piggy-bank_doodle';
+import { PoundSterling, PoundSterlingMetadata } from './finance/pound-sterling';
+import { PoundDoodle, PoundDoodleMetadata } from './finance/pound_doodle';
+import { Receipt1Filled, Receipt1FilledMetadata } from './finance/receipt-1_filled';
+import { Receipt1Rounded, Receipt1RoundedMetadata } from './finance/receipt-1_rounded';
+import { Receipt21Filled, Receipt21FilledMetadata } from './finance/receipt-2-1_filled';
+import { Receipt21Rounded, Receipt21RoundedMetadata } from './finance/receipt-2-1_rounded';
+import { Receipt2Filled, Receipt2FilledMetadata } from './finance/receipt-2_filled';
+import { Receipt2Rounded, Receipt2RoundedMetadata } from './finance/receipt-2_rounded';
+import { ReceiptAddFilled, ReceiptAddFilledMetadata } from './finance/receipt-add_filled';
+import { ReceiptAddRounded, ReceiptAddRoundedMetadata } from './finance/receipt-add_rounded';
+import { ReceiptDiscountFilled, ReceiptDiscountFilledMetadata } from './finance/receipt-discount_filled';
+import { ReceiptDiscountRounded, ReceiptDiscountRoundedMetadata } from './finance/receipt-discount_rounded';
+import { ReceiptDisscountFilled, ReceiptDisscountFilledMetadata } from './finance/receipt-disscount_filled';
+import { ReceiptDisscountRounded, ReceiptDisscountRoundedMetadata } from './finance/receipt-disscount_rounded';
+import { ReceiptEditFilled, ReceiptEditFilledMetadata } from './finance/receipt-edit_filled';
+import { ReceiptEditRounded, ReceiptEditRoundedMetadata } from './finance/receipt-edit_rounded';
+import { ReceiptItemFilled, ReceiptItemFilledMetadata } from './finance/receipt-item_filled';
+import { ReceiptItemRounded, ReceiptItemRoundedMetadata } from './finance/receipt-item_rounded';
+import { ReceiptMinusFilled, ReceiptMinusFilledMetadata } from './finance/receipt-minus_filled';
+import { ReceiptMinusRounded, ReceiptMinusRoundedMetadata } from './finance/receipt-minus_rounded';
+import { ReceiptSearchFilled, ReceiptSearchFilledMetadata } from './finance/receipt-search_filled';
+import { ReceiptSearchRounded, ReceiptSearchRoundedMetadata } from './finance/receipt-search_rounded';
+import { ReceiptTextFilled, ReceiptTextFilledMetadata } from './finance/receipt-text_filled';
+import { ReceiptTextRounded, ReceiptTextRoundedMetadata } from './finance/receipt-text_rounded';
+import { ReceiptFilled, ReceiptFilledMetadata } from './finance/receipt_filled';
+import { ReceiptRounded, ReceiptRoundedMetadata } from './finance/receipt_rounded';
+import { RubleDoodle, RubleDoodleMetadata } from './finance/ruble_doodle';
+import { RupeeDoodle, RupeeDoodleMetadata } from './finance/rupee_doodle';
+import { SafeDoodle, SafeDoodleMetadata } from './finance/safe_doodle';
+import { SavingDoodle, SavingDoodleMetadata } from './finance/saving_doodle';
+import { SecurityCardFilled, SecurityCardFilledMetadata } from './finance/security-card_filled';
+import { SecurityCardRounded, SecurityCardRoundedMetadata } from './finance/security-card_rounded';
+import { Strongbox2Filled, Strongbox2FilledMetadata } from './finance/strongbox-2_filled';
+import { Strongbox2Rounded, Strongbox2RoundedMetadata } from './finance/strongbox-2_rounded';
+import { StrongboxFilled, StrongboxFilledMetadata } from './finance/strongbox_filled';
+import { StrongboxRounded, StrongboxRoundedMetadata } from './finance/strongbox_rounded';
+import { SwissFranc, SwissFrancMetadata } from './finance/swiss-franc';
+import { Tag2Filled, Tag2FilledMetadata } from './finance/tag-2_filled';
+import { Tag2Rounded, Tag2RoundedMetadata } from './finance/tag-2_rounded';
+import { TagFilled, TagFilledMetadata } from './finance/tag_filled';
+import { TagRounded, TagRoundedMetadata } from './finance/tag_rounded';
+import { Ticket2Filled, Ticket2FilledMetadata } from './finance/ticket-2_filled';
+import { Ticket2Rounded, Ticket2RoundedMetadata } from './finance/ticket-2_rounded';
+import { TicketDiscountFilled, TicketDiscountFilledMetadata } from './finance/ticket-discount_filled';
+import { TicketDiscountRounded, TicketDiscountRoundedMetadata } from './finance/ticket-discount_rounded';
+import { TicketExpiredFilled, TicketExpiredFilledMetadata } from './finance/ticket-expired_filled';
+import { TicketExpiredRounded, TicketExpiredRoundedMetadata } from './finance/ticket-expired_rounded';
+import { TicketStarFilled, TicketStarFilledMetadata } from './finance/ticket-star_filled';
+import { TicketStarRounded, TicketStarRoundedMetadata } from './finance/ticket-star_rounded';
+import { TicketFilled, TicketFilledMetadata } from './finance/ticket_filled';
+import { TicketRounded, TicketRoundedMetadata } from './finance/ticket_rounded';
+import { TradeFilled, TradeFilledMetadata } from './finance/trade_filled';
+import { TransactionMinusFilled, TransactionMinusFilledMetadata } from './finance/transaction-minus_filled';
+import { TransactionMinusRounded, TransactionMinusRoundedMetadata } from './finance/transaction-minus_rounded';
+import { TrendDownSquareDoodle, TrendDownSquareDoodleMetadata } from './finance/trend-down-square_doodle';
+import { TrendDownDoodle, TrendDownDoodleMetadata } from './finance/trend-down_doodle';
+import { TrendUpSquareDoodle, TrendUpSquareDoodleMetadata } from './finance/trend-up-square_doodle';
+import { TrendUpDoodle, TrendUpDoodleMetadata } from './finance/trend-up_doodle';
+import { Wallet1Filled, Wallet1FilledMetadata } from './finance/wallet-1_filled';
+import { Wallet1Rounded, Wallet1RoundedMetadata } from './finance/wallet-1_rounded';
+import { Wallet2Filled, Wallet2FilledMetadata } from './finance/wallet-2_filled';
+import { Wallet2Rounded, Wallet2RoundedMetadata } from './finance/wallet-2_rounded';
+import { Wallet3Filled, Wallet3FilledMetadata } from './finance/wallet-3_filled';
+import { Wallet3Rounded, Wallet3RoundedMetadata } from './finance/wallet-3_rounded';
+import { WalletAdd1Filled, WalletAdd1FilledMetadata } from './finance/wallet-add-1_filled';
+import { WalletAdd1Rounded, WalletAdd1RoundedMetadata } from './finance/wallet-add-1_rounded';
+import { WalletAddFilled, WalletAddFilledMetadata } from './finance/wallet-add_filled';
+import { WalletAddRounded, WalletAddRoundedMetadata } from './finance/wallet-add_rounded';
+import { WalletCheckFilled, WalletCheckFilledMetadata } from './finance/wallet-check_filled';
+import { WalletCheckRounded, WalletCheckRoundedMetadata } from './finance/wallet-check_rounded';
+import { WalletMinusFilled, WalletMinusFilledMetadata } from './finance/wallet-minus_filled';
+import { WalletMinusRounded, WalletMinusRoundedMetadata } from './finance/wallet-minus_rounded';
+import { WalletMoneyFilled, WalletMoneyFilledMetadata } from './finance/wallet-money_filled';
+import { WalletMoneyRounded, WalletMoneyRoundedMetadata } from './finance/wallet-money_rounded';
+import { WalletRemoveFilled, WalletRemoveFilledMetadata } from './finance/wallet-remove_filled';
+import { WalletRemoveRounded, WalletRemoveRoundedMetadata } from './finance/wallet-remove_rounded';
+import { WalletSearchFilled, WalletSearchFilledMetadata } from './finance/wallet-search_filled';
+import { WalletSearchRounded, WalletSearchRoundedMetadata } from './finance/wallet-search_rounded';
+import { WalletDoodle, WalletDoodleMetadata } from './finance/wallet_doodle';
+import { WalletFilled, WalletFilledMetadata } from './finance/wallet_filled';
+import { WalletRounded, WalletRoundedMetadata } from './finance/wallet_rounded';
+import { WonDoodle, WonDoodleMetadata } from './finance/won_doodle';
+import { YenDoodle, YenDoodleMetadata } from './finance/yen_doodle';
+import { Folder2Filled, Folder2FilledMetadata } from './folder/folder-2_filled';
+import { Folder2Rounded, Folder2RoundedMetadata } from './folder/folder-2_rounded';
+import { FolderAddFilled, FolderAddFilledMetadata } from './folder/folder-add_filled';
+import { FolderAddRounded, FolderAddRoundedMetadata } from './folder/folder-add_rounded';
+import { FolderArchive, FolderArchiveMetadata } from './folder/folder-archive';
+import { FolderCheck, FolderCheckMetadata } from './folder/folder-check';
+import { FolderClock, FolderClockMetadata } from './folder/folder-clock';
+import { FolderClosed, FolderClosedMetadata } from './folder/folder-closed';
+import { FolderCloudFilled, FolderCloudFilledMetadata } from './folder/folder-cloud_filled';
+import { FolderCloudRounded, FolderCloudRoundedMetadata } from './folder/folder-cloud_rounded';
+import { FolderCode, FolderCodeMetadata } from './folder/folder-code';
+import { FolderCog, FolderCogMetadata } from './folder/folder-cog';
+import { FolderCrossFilled, FolderCrossFilledMetadata } from './folder/folder-cross_filled';
+import { FolderCrossRounded, FolderCrossRoundedMetadata } from './folder/folder-cross_rounded';
+import { FolderDot, FolderDotMetadata } from './folder/folder-dot';
+import { FolderDown, FolderDownMetadata } from './folder/folder-down';
+import { FolderFavoriteFilled, FolderFavoriteFilledMetadata } from './folder/folder-favorite_filled';
+import { FolderFavoriteRounded, FolderFavoriteRoundedMetadata } from './folder/folder-favorite_rounded';
+import { FolderGit2, FolderGit2Metadata } from './folder/folder-git-2';
+import { FolderGit, FolderGitMetadata } from './folder/folder-git';
+import { FolderHeart, FolderHeartMetadata } from './folder/folder-heart';
+import { FolderInput, FolderInputMetadata } from './folder/folder-input';
+import { FolderKanban, FolderKanbanMetadata } from './folder/folder-kanban';
+import { FolderKey, FolderKeyMetadata } from './folder/folder-key';
+import { FolderLock, FolderLockMetadata } from './folder/folder-lock';
+import { FolderMinus, FolderMinusMetadata } from './folder/folder-minus';
+import { FolderMinusFilled, FolderMinusFilledMetadata } from './folder/folder-minus_filled';
+import { FolderMinusRounded, FolderMinusRoundedMetadata } from './folder/folder-minus_rounded';
+import { FolderOpenDot, FolderOpenDotMetadata } from './folder/folder-open-dot';
+import { FolderOpen, FolderOpenMetadata } from './folder/folder-open';
+import { FolderOpenFilled, FolderOpenFilledMetadata } from './folder/folder-open_filled';
+import { FolderOpenRounded, FolderOpenRoundedMetadata } from './folder/folder-open_rounded';
+import { FolderOutput, FolderOutputMetadata } from './folder/folder-output';
+import { FolderPen, FolderPenMetadata } from './folder/folder-pen';
+import { FolderPlus, FolderPlusMetadata } from './folder/folder-plus';
+import { FolderRoot, FolderRootMetadata } from './folder/folder-root';
+import { FolderSearch2, FolderSearch2Metadata } from './folder/folder-search-2';
+import { FolderSearch, FolderSearchMetadata } from './folder/folder-search';
+import { FolderSymlink, FolderSymlinkMetadata } from './folder/folder-symlink';
+import { FolderSync, FolderSyncMetadata } from './folder/folder-sync';
+import { FolderTree, FolderTreeMetadata } from './folder/folder-tree';
+import { FolderUp, FolderUpMetadata } from './folder/folder-up';
+import { FolderX, FolderXMetadata } from './folder/folder-x';
+import { Folder, FolderMetadata } from './folder/folder';
+import { FolderFilled, FolderFilledMetadata } from './folder/folder_filled';
+import { FolderRounded, FolderRoundedMetadata } from './folder/folder_rounded';
+import { Folders, FoldersMetadata } from './folder/folders';
+import { Apple, AppleMetadata } from './food/apple';
+import { Banana, BananaMetadata } from './food/banana';
+import { BeanOff, BeanOffMetadata } from './food/bean-off';
+import { Bean, BeanMetadata } from './food/bean';
+import { Beef, BeefMetadata } from './food/beef';
+import { BeerOff, BeerOffMetadata } from './food/beer-off';
+import { Beer, BeerMetadata } from './food/beer';
+import { Bone, BoneMetadata } from './food/bone';
+import { BurgerDoodle, BurgerDoodleMetadata } from './food/burger_doodle';
+import { CakeSlice, CakeSliceMetadata } from './food/cake-slice';
+import { Cake, CakeMetadata } from './food/cake';
+import { CakeDoodle, CakeDoodleMetadata } from './food/cake_doodle';
+import { CandyCane, CandyCaneMetadata } from './food/candy-cane';
+import { CandyOff, CandyOffMetadata } from './food/candy-off';
+import { Candy, CandyMetadata } from './food/candy';
+import { CandyDoodle, CandyDoodleMetadata } from './food/candy_doodle';
+import { Carrot, CarrotMetadata } from './food/carrot';
+import { Coffee, CoffeeMetadata } from './food/coffee';
+import { Cookie, CookieMetadata } from './food/cookie';
+import { CookingPot, CookingPotMetadata } from './food/cooking-pot';
+import { CutleryDoodle, CutleryDoodleMetadata } from './food/cutlery_doodle';
+import { DishDoodle, DishDoodleMetadata } from './food/dish_doodle';
+import { Donut, DonutMetadata } from './food/donut';
+import { DrinkDoodle, DrinkDoodleMetadata } from './food/drink_doodle';
+import { EggFried, EggFriedMetadata } from './food/egg-fried';
+import { EggOff, EggOffMetadata } from './food/egg-off';
+import { Egg, EggMetadata } from './food/egg';
+import { EggDoodle, EggDoodleMetadata } from './food/egg_doodle';
+import { ForkDoodle, ForkDoodleMetadata } from './food/fork_doodle';
+import { IceCreamBowl, IceCreamBowlMetadata } from './food/ice-cream-bowl';
+import { IceCreamCone, IceCreamConeMetadata } from './food/ice-cream-cone';
+import { IceCreamDoodle, IceCreamDoodleMetadata } from './food/ice-cream_doodle';
+import { NutOff, NutOffMetadata } from './food/nut-off';
+import { Nut, NutMetadata } from './food/nut';
+import { Pizza2Doodle, Pizza2DoodleMetadata } from './food/pizza-2_doodle';
+import { Pizza, PizzaMetadata } from './food/pizza';
+import { PizzaDoodle, PizzaDoodleMetadata } from './food/pizza_doodle';
+import { PopsicleDoodle, PopsicleDoodleMetadata } from './food/popsicle_doodle';
+import { Salad, SaladMetadata } from './food/salad';
+import { Sandwich, SandwichMetadata } from './food/sandwich';
+import { SpoonDoodle, SpoonDoodleMetadata } from './food/spoon_doodle';
+import { WaterDoodle, WaterDoodleMetadata } from './food/water_doodle';
+import { AquariusFilled, AquariusFilledMetadata } from './gender/aquarius_filled';
+import { AquariusRounded, AquariusRoundedMetadata } from './gender/aquarius_rounded';
+import { BisexualDoodle, BisexualDoodleMetadata } from './gender/bisexual_doodle';
+import { FemaileDoodle, FemaileDoodleMetadata } from './gender/femaile_doodle';
+import { GayDoodle, GayDoodleMetadata } from './gender/gay_doodle';
+import { Gemini2Filled, Gemini2FilledMetadata } from './gender/gemini-2_filled';
+import { Gemini2Rounded, Gemini2RoundedMetadata } from './gender/gemini-2_rounded';
+import { GeminiFilled, GeminiFilledMetadata } from './gender/gemini_filled';
+import { GeminiRounded, GeminiRoundedMetadata } from './gender/gemini_rounded';
+import { GenderlessDoodle, GenderlessDoodleMetadata } from './gender/genderless_doodle';
+import { HetroDoodle, HetroDoodleMetadata } from './gender/hetro_doodle';
+import { IntersexDoodle, IntersexDoodleMetadata } from './gender/intersex_doodle';
+import { LesbianDoodle, LesbianDoodleMetadata } from './gender/lesbian_doodle';
+import { MaleDoodle, MaleDoodleMetadata } from './gender/male_doodle';
+import { ManFilled, ManFilledMetadata } from './gender/man_filled';
+import { ManRounded, ManRoundedMetadata } from './gender/man_rounded';
+import { NonBinaryTransgenderDoodle, NonBinaryTransgenderDoodleMetadata } from './gender/non-binary-transgender_doodle';
+import { OtherGenderDoodle, OtherGenderDoodleMetadata } from './gender/other-gender_doodle';
+import { SagittariusFilled, SagittariusFilledMetadata } from './gender/sagittarius_filled';
+import { SagittariusRounded, SagittariusRoundedMetadata } from './gender/sagittarius_rounded';
+import { Transgender2Doodle, Transgender2DoodleMetadata } from './gender/transgender-2_doodle';
+import { TransgenderDoodle, TransgenderDoodleMetadata } from './gender/transgender_doodle';
+import { WomanFilled, WomanFilledMetadata } from './gender/woman_filled';
+import { WomanRounded, WomanRoundedMetadata } from './gender/woman_rounded';
+import { ClapDoodle, ClapDoodleMetadata } from './hand/clap_doodle';
+import { Double2TapDoodle, Double2TapDoodleMetadata } from './hand/double-2-tap_doodle';
+import { DoubleTapDoodle, DoubleTapDoodleMetadata } from './hand/double-tap_doodle';
+import { FoldedHandsDoodle, FoldedHandsDoodleMetadata } from './hand/folded-hands_doodle';
+import { FreeDragDoodle, FreeDragDoodleMetadata } from './hand/free-drag_doodle';
+import { HandDoodle, HandDoodleMetadata } from './hand/hand_doodle';
+import { HorizontalScrollDoodle, HorizontalScrollDoodleMetadata } from './hand/horizontal-scroll_doodle';
+import { MultiTouchDoodle, MultiTouchDoodleMetadata } from './hand/multi-touch_doodle';
+import { OkDoodle, OkDoodleMetadata } from './hand/ok_doodle';
+import { PageMoveDoodle, PageMoveDoodleMetadata } from './hand/page-move_doodle';
+import { PointDownDoodle, PointDownDoodleMetadata } from './hand/point-down_doodle';
+import { PointLeftDoodle, PointLeftDoodleMetadata } from './hand/point-left_doodle';
+import { PointRightDoodle, PointRightDoodleMetadata } from './hand/point-right_doodle';
+import { PointUpDoodle, PointUpDoodleMetadata } from './hand/point-up_doodle';
+import { RotateDoodle, RotateDoodleMetadata } from './hand/rotate_doodle';
+import { ScanFingerprintDoodle, ScanFingerprintDoodleMetadata } from './hand/scan-fingerprint_doodle';
+import { ScanDoodle, ScanDoodleMetadata } from './hand/scan_doodle';
+import { ScreenRotateDoodle, ScreenRotateDoodleMetadata } from './hand/screen-rotate_doodle';
+import { ScrollDown3Doodle, ScrollDown3DoodleMetadata } from './hand/scroll-down-3_doodle';
+import { ScrollDownDoodle, ScrollDownDoodleMetadata } from './hand/scroll-down_doodle';
+import { ScrollLeft1Doodle, ScrollLeft1DoodleMetadata } from './hand/scroll-left-1_doodle';
+import { ScrollLeft2Doodle, ScrollLeft2DoodleMetadata } from './hand/scroll-left-2_doodle';
+import { ScrollLeft3Doodle, ScrollLeft3DoodleMetadata } from './hand/scroll-left-3_doodle';
+import { ScrollLeftDoodle, ScrollLeftDoodleMetadata } from './hand/scroll-left_doodle';
+import { ScrollRight2Doodle, ScrollRight2DoodleMetadata } from './hand/scroll-right-2_doodle';
+import { ScrollUp12Doodle, ScrollUp12DoodleMetadata } from './hand/scroll-up-12_doodle';
+import { ScrollUp2Doodle, ScrollUp2DoodleMetadata } from './hand/scroll-up-2_doodle';
+import { ScrollUp3Doodle, ScrollUp3DoodleMetadata } from './hand/scroll-up-3_doodle';
+import { ScrollUpDoodle, ScrollUpDoodleMetadata } from './hand/scroll-up_doodle';
+import { SwipeLeftDoodle, SwipeLeftDoodleMetadata } from './hand/swipe-left_doodle';
+import { SwipeRightDoodle, SwipeRightDoodleMetadata } from './hand/swipe-right_doodle';
+import { Tap12Doodle, Tap12DoodleMetadata } from './hand/tap-12_doodle';
+import { Tap1Doodle, Tap1DoodleMetadata } from './hand/tap-1_doodle';
+import { Tap2Doodle, Tap2DoodleMetadata } from './hand/tap-2_doodle';
+import { Tap3Doodle, Tap3DoodleMetadata } from './hand/tap-3_doodle';
+import { TapScroll3Doodle, TapScroll3DoodleMetadata } from './hand/tap-scroll-3_doodle';
+import { TapDoodle, TapDoodleMetadata } from './hand/tap_doodle';
+import { ThumbsDownDoodle, ThumbsDownDoodleMetadata } from './hand/thumbs-down_doodle';
+import { ThumbsUpDoodle, ThumbsUpDoodleMetadata } from './hand/thumbs-up_doodle';
+import { TouchHold2Doodle, TouchHold2DoodleMetadata } from './hand/touch-hold-2_doodle';
+import { TouchHoldDoodle, TouchHoldDoodleMetadata } from './hand/touch-hold_doodle';
+import { VDoodle, VDoodleMetadata } from './hand/v_doodle';
+import { VibrateDoodle, VibrateDoodleMetadata } from './hand/vibrate_doodle';
+import { WaveLeftDoodle, WaveLeftDoodleMetadata } from './hand/wave-left_doodle';
+import { WaveRightDoodle, WaveRightDoodleMetadata } from './hand/wave-right_doodle';
+import { ZoomInDoodle, ZoomInDoodleMetadata } from './hand/zoom-in_doodle';
+import { ZoomOutDoodle, ZoomOutDoodleMetadata } from './hand/zoom-out_doodle';
+import { Biohazard, BiohazardMetadata } from './health/biohazard';
+import { BloodBagDoodle, BloodBagDoodleMetadata } from './health/blood-bag_doodle';
+import { BloodDoodle, BloodDoodleMetadata } from './health/blood_doodle';
+import { BottleDoodle, BottleDoodleMetadata } from './health/bottle_doodle';
+import { DnaOff, DnaOffMetadata } from './health/dna-off';
+import { Dna, DnaMetadata } from './health/dna';
+import { DropperDoodle, DropperDoodleMetadata } from './health/dropper_doodle';
+import { FirstAidDoodle, FirstAidDoodleMetadata } from './health/first-aid_doodle';
+import { Firstaid2Doodle, Firstaid2DoodleMetadata } from './health/firstaid-2_doodle';
+import { FlaskConicalOff, FlaskConicalOffMetadata } from './health/flask-conical-off';
+import { FlaskConical, FlaskConicalMetadata } from './health/flask-conical';
+import { FlaskRound, FlaskRoundMetadata } from './health/flask-round';
+import { FlaskRoundDoodle, FlaskRoundDoodleMetadata } from './health/flask-round_doodle';
+import { FlaskDoodle, FlaskDoodleMetadata } from './health/flask_doodle';
+import { HeartBeatDoodle, HeartBeatDoodleMetadata } from './health/heart-beat_doodle';
+import { InjectionDoodle, InjectionDoodleMetadata } from './health/injection_doodle';
+import { LungsDoodle, LungsDoodleMetadata } from './health/lungs_doodle';
+import { MedicalLogoDoodle, MedicalLogoDoodleMetadata } from './health/medical-logo_doodle';
+import { MicroscopeDoodle, MicroscopeDoodleMetadata } from './health/microscope_doodle';
+import { PillBottle, PillBottleMetadata } from './health/pill-bottle';
+import { Pill, PillMetadata } from './health/pill';
+import { PillsDoodle, PillsDoodleMetadata } from './health/pills_doodle';
+import { Stethoscope, StethoscopeMetadata } from './health/stethoscope';
+import { StethoscopeDoodle, StethoscopeDoodleMetadata } from './health/stethoscope_doodle';
+import { Syringe, SyringeMetadata } from './health/syringe';
+import { TabletDoodle, TabletDoodleMetadata } from './health/tablet_doodle';
+import { Tablets, TabletsMetadata } from './health/tablets';
+import { TestTubeDiagonal, TestTubeDiagonalMetadata } from './health/test-tube-diagonal';
+import { TestTube, TestTubeMetadata } from './health/test-tube';
+import { TestTubeDoodle, TestTubeDoodleMetadata } from './health/test-tube_doodle';
+import { TestTubes, TestTubesMetadata } from './health/test-tubes';
+import { ThermometerSnowflake, ThermometerSnowflakeMetadata } from './health/thermometer-snowflake';
+import { ThermometerSun, ThermometerSunMetadata } from './health/thermometer-sun';
+import { Thermometer, ThermometerMetadata } from './health/thermometer';
+import { ToothDoodle, ToothDoodleMetadata } from './health/tooth_doodle';
+import { WheelchairDoodle, WheelchairDoodleMetadata } from './health/wheelchair_doodle';
+import { AddCircleRounded, AddCircleRoundedMetadata } from './home/add-circle_rounded';
+import { AddSquareRounded, AddSquareRoundedMetadata } from './home/add-square_rounded';
+import { AddRounded, AddRoundedMetadata } from './home/add_rounded';
+import { AnchorDoodle, AnchorDoodleMetadata } from './home/anchor_doodle';
+import { AutobrightnessRounded, AutobrightnessRoundedMetadata } from './home/autobrightness_rounded';
+import { Balloon2Doodle, Balloon2DoodleMetadata } from './home/balloon-2_doodle';
+import { BalloonDoodle, BalloonDoodleMetadata } from './home/balloon_doodle';
+import { BatteryChargingRounded, BatteryChargingRoundedMetadata } from './home/battery-charging_rounded';
+import { BatteryDisableRounded, BatteryDisableRoundedMetadata } from './home/battery-disable_rounded';
+import { BatteryEmpty1Rounded, BatteryEmpty1RoundedMetadata } from './home/battery-empty-1_rounded';
+import { BatteryEmptyRounded, BatteryEmptyRoundedMetadata } from './home/battery-empty_rounded';
+import { BatteryFullRounded, BatteryFullRoundedMetadata } from './home/battery-full_rounded';
+import { Box2Rounded, Box2RoundedMetadata } from './home/box-2_rounded';
+import { BroomRounded, BroomRoundedMetadata } from './home/broom_rounded';
+import { BubbleRounded, BubbleRoundedMetadata } from './home/bubble_rounded';
+import { CakeRounded, CakeRoundedMetadata } from './home/cake_rounded';
+import { CameraDoodle, CameraDoodleMetadata } from './home/camera_doodle';
+import { CdRounded, CdRoundedMetadata } from './home/cd_rounded';
+import { ChromeRounded, ChromeRoundedMetadata } from './home/chrome_rounded';
+import { CloseCircleRounded, CloseCircleRoundedMetadata } from './home/close-circle_rounded';
+import { CloseSquareRounded, CloseSquareRoundedMetadata } from './home/close-square_rounded';
+import { CoffeeRounded, CoffeeRoundedMetadata } from './home/coffee_rounded';
+import { ComputingRounded, ComputingRoundedMetadata } from './home/computing_rounded';
+import { Crown1Rounded, Crown1RoundedMetadata } from './home/crown-1_rounded';
+import { CrownDoodle, CrownDoodleMetadata } from './home/crown_doodle';
+import { CrownRounded, CrownRoundedMetadata } from './home/crown_rounded';
+import { CubeRounded, CubeRoundedMetadata } from './home/cube_rounded';
+import { CupRounded, CupRoundedMetadata } from './home/cup_rounded';
+import { DangerRounded, DangerRoundedMetadata } from './home/danger_rounded';
+import { DiamondsRounded, DiamondsRoundedMetadata } from './home/diamonds_rounded';
+import { DiscoverRounded, DiscoverRoundedMetadata } from './home/discover_rounded';
+import { EmojiHappyRounded, EmojiHappyRoundedMetadata } from './home/emoji-happy_rounded';
+import { EmojiNormalRounded, EmojiNormalRoundedMetadata } from './home/emoji-normal_rounded';
+import { EmojiSadRounded, EmojiSadRoundedMetadata } from './home/emoji-sad_rounded';
+import { FilterAddRounded, FilterAddRoundedMetadata } from './home/filter-add_rounded';
+import { FilterEditRounded, FilterEditRoundedMetadata } from './home/filter-edit_rounded';
+import { FilterRemoveRounded, FilterRemoveRoundedMetadata } from './home/filter-remove_rounded';
+import { FilterSearchRounded, FilterSearchRoundedMetadata } from './home/filter-search_rounded';
+import { FilterSquareRounded, FilterSquareRoundedMetadata } from './home/filter-square_rounded';
+import { FilterTickRounded, FilterTickRoundedMetadata } from './home/filter-tick_rounded';
+import { FilterRounded, FilterRoundedMetadata } from './home/filter_rounded';
+import { Flag2Rounded, Flag2RoundedMetadata } from './home/flag-2_rounded';
+import { FlagRounded, FlagRoundedMetadata } from './home/flag_rounded';
+import { FlashSlashRounded, FlashSlashRoundedMetadata } from './home/flash-slash_rounded';
+import { FlashRounded, FlashRoundedMetadata } from './home/flash_rounded';
+import { FlashlightDoodle, FlashlightDoodleMetadata } from './home/flashlight_doodle';
+import { FrameDoodle, FrameDoodleMetadata } from './home/frame_doodle';
+import { FullRounded, FullRoundedMetadata } from './home/full_rounded';
+import { GhostRounded, GhostRoundedMetadata } from './home/ghost_rounded';
+import { GrammerlyRounded, GrammerlyRoundedMetadata } from './home/grammerly_rounded';
+import { GuitarDoodle, GuitarDoodleMetadata } from './home/guitar_doodle';
+import { HappyemojiRounded, HappyemojiRoundedMetadata } from './home/happyemoji_rounded';
+import { Home2Rounded, Home2RoundedMetadata } from './home/home-2_rounded';
+import { HomeWifiRounded, HomeWifiRoundedMetadata } from './home/home-wifi_rounded';
+import { HomeRounded, HomeRoundedMetadata } from './home/home_rounded';
+import { InfoCircleRounded, InfoCircleRoundedMetadata } from './home/info-circle_rounded';
+import { InformationRounded, InformationRoundedMetadata } from './home/information_rounded';
+import { InstagramRounded, InstagramRoundedMetadata } from './home/instagram_rounded';
+import { JudgeRounded, JudgeRoundedMetadata } from './home/judge_rounded';
+import { LampCeiling, LampCeilingMetadata } from './home/lamp-ceiling';
+import { LampDesk, LampDeskMetadata } from './home/lamp-desk';
+import { LampFloor, LampFloorMetadata } from './home/lamp-floor';
+import { LampWallDown, LampWallDownMetadata } from './home/lamp-wall-down';
+import { LampWallUp, LampWallUpMetadata } from './home/lamp-wall-up';
+import { Lamp, LampMetadata } from './home/lamp';
+import { LevelRounded, LevelRoundedMetadata } from './home/level_rounded';
+import { LightbulbOff, LightbulbOffMetadata } from './home/lightbulb-off';
+import { Lightbulb, LightbulbMetadata } from './home/lightbulb';
+import { MilkRounded, MilkRoundedMetadata } from './home/milk_rounded';
+import { MinusCirlceRounded, MinusCirlceRoundedMetadata } from './home/minus-cirlce_rounded';
+import { MinusSquareRounded, MinusSquareRoundedMetadata } from './home/minus-square_rounded';
+import { MinusRounded, MinusRoundedMetadata } from './home/minus_rounded';
+import { MirrorRounded, MirrorRoundedMetadata } from './home/mirror_rounded';
+import { MoreCircle, MoreCircleMetadata } from './home/more-circle';
+import { MoreSquareRounded, MoreSquareRoundedMetadata } from './home/more-square_rounded';
+import { MouseCircleRounded, MouseCircleRoundedMetadata } from './home/mouse-circle_rounded';
+import { MouseSquareRounded, MouseSquareRoundedMetadata } from './home/mouse-square_rounded';
+import { MovieClapperDoodle, MovieClapperDoodleMetadata } from './home/movie-clapper_doodle';
+import { PaintBrush2Doodle, PaintBrush2DoodleMetadata } from './home/paint-brush-2_doodle';
+import { PaintBrushDoodle, PaintBrushDoodleMetadata } from './home/paint-brush_doodle';
+import { PaintBucketDoodle, PaintBucketDoodleMetadata } from './home/paint-bucket_doodle';
+import { PaintRollerDoodle, PaintRollerDoodleMetadata } from './home/paint-roller_doodle';
+import { PetRounded, PetRoundedMetadata } from './home/pet_rounded';
+import { RankingRounded, RankingRoundedMetadata } from './home/ranking_rounded';
+import { ReserveRounded, ReserveRoundedMetadata } from './home/reserve_rounded';
+import { SafeHomeRounded, SafeHomeRoundedMetadata } from './home/safe-home_rounded';
+import { Send2Rounded, Send2RoundedMetadata } from './home/send-2_rounded';
+import { ShareRounded, ShareRoundedMetadata } from './home/share_rounded';
+import { SignpostRounded, SignpostRoundedMetadata } from './home/signpost_rounded';
+import { SlashRounded, SlashRoundedMetadata } from './home/slash_rounded';
+import { SliderRounded, SliderRoundedMetadata } from './home/slider_rounded';
+import { SmartHomeRounded, SmartHomeRoundedMetadata } from './home/smart-home_rounded';
+import { SofaDoodle, SofaDoodleMetadata } from './home/sofa_doodle';
+import { SortRounded, SortRoundedMetadata } from './home/sort_rounded';
+import { SoundRounded, SoundRoundedMetadata } from './home/sound_rounded';
+import { SpeedometerRounded, SpeedometerRoundedMetadata } from './home/speedometer_rounded';
+import { StatusRounded, StatusRoundedMetadata } from './home/status_rounded';
+import { StickerRounded, StickerRoundedMetadata } from './home/sticker_rounded';
+import { StoryRounded, StoryRoundedMetadata } from './home/story_rounded';
+import { TagCrossRounded, TagCrossRoundedMetadata } from './home/tag-cross_rounded';
+import { TagRightRounded, TagRightRoundedMetadata } from './home/tag-right_rounded';
+import { TickCircleRounded, TickCircleRoundedMetadata } from './home/tick-circle_rounded';
+import { TickSquareRounded, TickSquareRoundedMetadata } from './home/tick-square_rounded';
+import { TrashRounded, TrashRoundedMetadata } from './home/trash_rounded';
+import { TreeRounded, TreeRoundedMetadata } from './home/tree_rounded';
+import { TrushSquareRounded, TrushSquareRoundedMetadata } from './home/trush-square_rounded';
+import { TvDoodle, TvDoodleMetadata } from './home/tv_doodle';
+import { VerifyRounded, VerifyRoundedMetadata } from './home/verify_rounded';
+import { Warning2Rounded, Warning2RoundedMetadata } from './home/warning-2_rounded';
+import { WifiSquareRounded, WifiSquareRoundedMetadata } from './home/wifi-square_rounded';
+import { WifiRounded, WifiRoundedMetadata } from './home/wifi_rounded';
+import { InfoDoodle, InfoDoodleMetadata } from './interface/Info_doodle';
+import { AnalyticsDoodle, AnalyticsDoodleMetadata } from './interface/analytics_doodle';
+import { ArrowDoodle, ArrowDoodleMetadata } from './interface/arrow_doodle';
+import { AtTheRateDoodle, AtTheRateDoodleMetadata } from './interface/at-the-rate_doodle';
+import { BackwardDoodle, BackwardDoodleMetadata } from './interface/backward_doodle';
+import { Bell2Doodle, Bell2DoodleMetadata } from './interface/bell-2_doodle';
+import { BellDoodle, BellDoodleMetadata } from './interface/bell_doodle';
+import { BluetoothDoodle, BluetoothDoodleMetadata } from './interface/bluetooth_doodle';
+import { BookmarkDoodle, BookmarkDoodleMetadata } from './interface/bookmark_doodle';
+import { BulbDoodle, BulbDoodleMetadata } from './interface/bulb_doodle';
+import { CalculatorDoodle, CalculatorDoodleMetadata } from './interface/calculator_doodle';
+import { CalendarDoodle, CalendarDoodleMetadata } from './interface/calendar_doodle';
+import { CallDoodle, CallDoodleMetadata } from './interface/call_doodle';
+import { CautionDoodle, CautionDoodleMetadata } from './interface/caution_doodle';
+import { CenterAlign2Doodle, CenterAlign2DoodleMetadata } from './interface/center-align-2_doodle';
+import { CenterAlignDoodle, CenterAlignDoodleMetadata } from './interface/center-align_doodle';
+import { ChecklistDoodle, ChecklistDoodleMetadata } from './interface/checklist_doodle';
+import { ClockDoodle, ClockDoodleMetadata } from './interface/clock_doodle';
+import { CloudDownDoodle, CloudDownDoodleMetadata } from './interface/cloud-down_doodle';
+import { CloudUpDoodle, CloudUpDoodleMetadata } from './interface/cloud-up_doodle';
+import { CloudDoodle, CloudDoodleMetadata } from './interface/cloud_doodle';
+import { CookieDoodle, CookieDoodleMetadata } from './interface/cookie_doodle';
+import { CopyDoodle, CopyDoodleMetadata } from './interface/copy_doodle';
+import { CropDoodle, CropDoodleMetadata } from './interface/crop_doodle';
+import { CrossDoodle, CrossDoodleMetadata } from './interface/cross_doodle';
+import { CutDoodle, CutDoodleMetadata } from './interface/cut_doodle';
+import { Dashboard2Doodle, Dashboard2DoodleMetadata } from './interface/dashboard-2_doodle';
+import { Dashboard3Doodle, Dashboard3DoodleMetadata } from './interface/dashboard-3_doodle';
+import { Dashboard4Doodle, Dashboard4DoodleMetadata } from './interface/dashboard-4_doodle';
+import { DashboardDoodle, DashboardDoodleMetadata } from './interface/dashboard_doodle';
+import { DeleteDoodle, DeleteDoodleMetadata } from './interface/delete_doodle';
+import { DiamondDoodle, DiamondDoodleMetadata } from './interface/diamond_doodle';
+import { DocAddDoodle, DocAddDoodleMetadata } from './interface/doc-add_doodle';
+import { DocRemoveDoodle, DocRemoveDoodleMetadata } from './interface/doc-remove_doodle';
+import { DocDoodle, DocDoodleMetadata } from './interface/doc_doodle';
+import { DownloadDoodle, DownloadDoodleMetadata } from './interface/download_doodle';
+import { DrawerDoodle, DrawerDoodleMetadata } from './interface/drawer_doodle';
+import { EjectDoodle, EjectDoodleMetadata } from './interface/eject_doodle';
+import { EraserDoodle, EraserDoodleMetadata } from './interface/eraser_doodle';
+import { FastForwardDoodle, FastForwardDoodleMetadata } from './interface/fast-forward_doodle';
+import { FastRewindDoodle, FastRewindDoodleMetadata } from './interface/fast-rewind_doodle';
+import { FilterDoodle, FilterDoodleMetadata } from './interface/filter_doodle';
+import { Flag2Doodle, Flag2DoodleMetadata } from './interface/flag-2_doodle';
+import { FlagDoodle, FlagDoodleMetadata } from './interface/flag_doodle';
+import { FlipDoodle, FlipDoodleMetadata } from './interface/flip_doodle';
+import { FloppyDoodle, FloppyDoodleMetadata } from './interface/floppy_doodle';
+import { FolderAddDoodle, FolderAddDoodleMetadata } from './interface/folder-add_doodle';
+import { FolderDeleteDoodle, FolderDeleteDoodleMetadata } from './interface/folder-delete_doodle';
+import { FolderEmptyDoodle, FolderEmptyDoodleMetadata } from './interface/folder-empty_doodle';
+import { FolderRemoveDoodle, FolderRemoveDoodleMetadata } from './interface/folder-remove_doodle';
+import { FolderDoodle, FolderDoodleMetadata } from './interface/folder_doodle';
+import { ForwardDoodle, ForwardDoodleMetadata } from './interface/forward_doodle';
+import { GiftDoodle, GiftDoodleMetadata } from './interface/gift_doodle';
+import { GlobeDoodle, GlobeDoodleMetadata } from './interface/globe_doodle';
+import { Grid2Doodle, Grid2DoodleMetadata } from './interface/grid-2_doodle';
+import { GridDoodle, GridDoodleMetadata } from './interface/grid_doodle';
+import { HeadphoneDoodle, HeadphoneDoodleMetadata } from './interface/headphone_doodle';
+import { HeartDoodle, HeartDoodleMetadata } from './interface/heart_doodle';
+import { HideDoodle, HideDoodleMetadata } from './interface/hide_doodle';
+import { Home1Doodle, Home1DoodleMetadata } from './interface/home-1_doodle';
+import { HomeDoodle, HomeDoodleMetadata } from './interface/home_doodle';
+import { KeyDoodle, KeyDoodleMetadata } from './interface/key_doodle';
+import { LayerDoodle, LayerDoodleMetadata } from './interface/layer_doodle';
+import { LeftAlign2Doodle, LeftAlign2DoodleMetadata } from './interface/left-align-2_doodle';
+import { LeftAlignDoodle, LeftAlignDoodleMetadata } from './interface/left-align_doodle';
+import { LinkDoodle, LinkDoodleMetadata } from './interface/link_doodle';
+import { ListDoodle, ListDoodleMetadata } from './interface/list_doodle';
+import { LocationPinDoodle, LocationPinDoodleMetadata } from './interface/location-pin_doodle';
+import { LockDoodle, LockDoodleMetadata } from './interface/lock_doodle';
+import { LoginDoodle, LoginDoodleMetadata } from './interface/login_doodle';
+import { LogoutDoodle, LogoutDoodleMetadata } from './interface/logout_doodle';
+import { MagicWandDoodle, MagicWandDoodleMetadata } from './interface/magic-wand_doodle';
+import { MailGiftDoodle, MailGiftDoodleMetadata } from './interface/mail-gift_doodle';
+import { MailOpenDoodle, MailOpenDoodleMetadata } from './interface/mail-open_doodle';
+import { MailSurpriseDoodle, MailSurpriseDoodleMetadata } from './interface/mail-surprise_doodle';
+import { MailDoodle, MailDoodleMetadata } from './interface/mail_doodle';
+import { MapDoodle, MapDoodleMetadata } from './interface/map_doodle';
+import { MaximizeDoodle, MaximizeDoodleMetadata } from './interface/maximize_doodle';
+import { MegaphoneDoodle, MegaphoneDoodleMetadata } from './interface/megaphone_doodle';
+import { Menu2Doodle, Menu2DoodleMetadata } from './interface/menu-2_doodle';
+import { MenuDoodle, MenuDoodleMetadata } from './interface/menu_doodle';
+import { Message2Doodle, Message2DoodleMetadata } from './interface/message-2_doodle';
+import { MessageDoodle, MessageDoodleMetadata } from './interface/message_doodle';
+import { Mic2Doodle, Mic2DoodleMetadata } from './interface/mic-2_doodle';
+import { MicDoodle, MicDoodleMetadata } from './interface/mic_doodle';
+import { MinimizeDoodle, MinimizeDoodleMetadata } from './interface/minimize_doodle';
+import { MoveDoodle, MoveDoodleMetadata } from './interface/move_doodle';
+import { Music2Doodle, Music2DoodleMetadata } from './interface/music-2_doodle';
+import { Music3Doodle, Music3DoodleMetadata } from './interface/music-3_doodle';
+import { MusicDoodle, MusicDoodleMetadata } from './interface/music_doodle';
+import { MuteDoodle, MuteDoodleMetadata } from './interface/mute_doodle';
+import { Navigation2Doodle, Navigation2DoodleMetadata } from './interface/navigation-2_doodle';
+import { NavigationDoodle, NavigationDoodleMetadata } from './interface/navigation_doodle';
+import { NoteDoodle, NoteDoodleMetadata } from './interface/note_doodle';
+import { PaperClip2Doodle, PaperClip2DoodleMetadata } from './interface/paper-clip-2_doodle';
+import { PaperClipDoodle, PaperClipDoodleMetadata } from './interface/paper-clip_doodle';
+import { PasteDoodle, PasteDoodleMetadata } from './interface/paste_doodle';
+import { PauseDoodle, PauseDoodleMetadata } from './interface/pause_doodle';
+import { PenToolDoodle, PenToolDoodleMetadata } from './interface/pen-tool_doodle';
+import { PenDoodle, PenDoodleMetadata } from './interface/pen_doodle';
+import { Pencil2Doodle, Pencil2DoodleMetadata } from './interface/pencil-2_doodle';
+import { Pencil3Doodle, Pencil3DoodleMetadata } from './interface/pencil-3_doodle';
+import { PencilRulerDoodle, PencilRulerDoodleMetadata } from './interface/pencil-ruler_doodle';
+import { PencilDoodle, PencilDoodleMetadata } from './interface/pencil_doodle';
+import { PhoneSettingDoodle, PhoneSettingDoodleMetadata } from './interface/phone-setting_doodle';
+import { PhoneDoodle, PhoneDoodleMetadata } from './interface/phone_doodle';
+import { PhotoDoodle, PhotoDoodleMetadata } from './interface/photo_doodle';
+import { PieDoodle, PieDoodleMetadata } from './interface/pie_doodle';
+import { PinDoodle, PinDoodleMetadata } from './interface/pin_doodle';
+import { PlayDoodle, PlayDoodleMetadata } from './interface/play_doodle';
+import { Puzzle2Doodle, Puzzle2DoodleMetadata } from './interface/puzzle-2_doodle';
+import { PuzzleDoodle, PuzzleDoodleMetadata } from './interface/puzzle_doodle';
+import { Question2Doodle, Question2DoodleMetadata } from './interface/question-2_doodle';
+import { QuestionDoodle, QuestionDoodleMetadata } from './interface/question_doodle';
+import { RecordDoodle, RecordDoodleMetadata } from './interface/record_doodle';
+import { RectangleDoodle, RectangleDoodleMetadata } from './interface/rectangle_doodle';
+import { RightAlign2Doodle, RightAlign2DoodleMetadata } from './interface/right-align-2_doodle';
+import { RightAlignDoodle, RightAlignDoodleMetadata } from './interface/right-align_doodle';
+import { RssDoodle, RssDoodleMetadata } from './interface/rss_doodle';
+import { RulerDoodle, RulerDoodleMetadata } from './interface/ruler_doodle';
+import { SearchDoodle, SearchDoodleMetadata } from './interface/search_doodle';
+import { Send2Doodle, Send2DoodleMetadata } from './interface/send-2_doodle';
+import { Send3Doodle, Send3DoodleMetadata } from './interface/send-3_doodle';
+import { SendDoodle, SendDoodleMetadata } from './interface/send_doodle';
+import { ServerDoodle, ServerDoodleMetadata } from './interface/server_doodle';
+import { Setting2Doodle, Setting2DoodleMetadata } from './interface/setting-2_doodle';
+import { Setting3Doodle, Setting3DoodleMetadata } from './interface/setting-3_doodle';
+import { SettingDoodle, SettingDoodleMetadata } from './interface/setting_doodle';
+import { ShapeDoodle, ShapeDoodleMetadata } from './interface/shape_doodle';
+import { Shield2Doodle, Shield2DoodleMetadata } from './interface/shield-2_doodle';
+import { ShieldDoodle, ShieldDoodleMetadata } from './interface/shield_doodle';
+import { ShuffleDoodle, ShuffleDoodleMetadata } from './interface/shuffle_doodle';
+import { SignalDoodle, SignalDoodleMetadata } from './interface/signal_doodle';
+import { SpeakerDoodle, SpeakerDoodleMetadata } from './interface/speaker_doodle';
+import { SquareDoodle, SquareDoodleMetadata } from './interface/square_doodle';
+import { StarDoodle, StarDoodleMetadata } from './interface/star_doodle';
+import { StopwatchDoodle, StopwatchDoodleMetadata } from './interface/stopwatch_doodle';
+import { SuitcaseDoodle, SuitcaseDoodleMetadata } from './interface/suitcase_doodle';
+import { Sun2Doodle, Sun2DoodleMetadata } from './interface/sun-2_doodle';
+import { Sun3Doodle, Sun3DoodleMetadata } from './interface/sun-3_doodle';
+import { Sun4Doodle, Sun4DoodleMetadata } from './interface/sun-4_doodle';
+import { SunDoodle, SunDoodleMetadata } from './interface/sun_doodle';
+import { Switch1Doodle, Switch1DoodleMetadata } from './interface/switch-1_doodle';
+import { SwitchDoodle, SwitchDoodleMetadata } from './interface/switch_doodle';
+import { SyncDoodle, SyncDoodleMetadata } from './interface/sync_doodle';
+import { Target2Doodle, Target2DoodleMetadata } from './interface/target-2_doodle';
+import { TargetDoodle, TargetDoodleMetadata } from './interface/target_doodle';
+import { Tick2Doodle, Tick2DoodleMetadata } from './interface/tick-2_doodle';
+import { TickDoodle, TickDoodleMetadata } from './interface/tick_doodle';
+import { TransformDoodle, TransformDoodleMetadata } from './interface/transform_doodle';
+import { Tree2Doodle, Tree2DoodleMetadata } from './interface/tree-2_doodle';
+import { TreeDoodle, TreeDoodleMetadata } from './interface/tree_doodle';
+import { TrophyDoodle, TrophyDoodleMetadata } from './interface/trophy_doodle';
+import { UnhideDoodle, UnhideDoodleMetadata } from './interface/unhide_doodle';
+import { UnlinkDoodle, UnlinkDoodleMetadata } from './interface/unlink_doodle';
+import { UploadDoodle, UploadDoodleMetadata } from './interface/upload_doodle';
+import { UserAddDoodle, UserAddDoodleMetadata } from './interface/user-add_doodle';
+import { UserCautionDoodle, UserCautionDoodleMetadata } from './interface/user-caution_doodle';
+import { UserDeleteDoodle, UserDeleteDoodleMetadata } from './interface/user-delete_doodle';
+import { UserFemaleDoodle, UserFemaleDoodleMetadata } from './interface/user-female_doodle';
+import { UserMaleDoodle, UserMaleDoodleMetadata } from './interface/user-male_doodle';
+import { UserRemoveDoodle, UserRemoveDoodleMetadata } from './interface/user-remove_doodle';
+import { UserDoodle, UserDoodleMetadata } from './interface/user_doodle';
+import { VideoCameraDoodle, VideoCameraDoodleMetadata } from './interface/video-camera_doodle';
+import { VolumeDownDoodle, VolumeDownDoodleMetadata } from './interface/volume-down_doodle';
+import { VolumeUpDoodle, VolumeUpDoodleMetadata } from './interface/volume-up_doodle';
+import { ZapDoodle, ZapDoodleMetadata } from './interface/zap_doodle';
+import { ZoomOut1Doodle, ZoomOut1DoodleMetadata } from './interface/zoom-out-1_doodle';
+import { AlignBottomFilled, AlignBottomFilledMetadata } from './layout/align-bottom_filled';
+import { AlignBottomRounded, AlignBottomRoundedMetadata } from './layout/align-bottom_rounded';
+import { AlignHorizontallyFilled, AlignHorizontallyFilledMetadata } from './layout/align-horizontally_filled';
+import { AlignHorizontallyRounded, AlignHorizontallyRoundedMetadata } from './layout/align-horizontally_rounded';
+import { AlignLeftFilled, AlignLeftFilledMetadata } from './layout/align-left_filled';
+import { AlignLeftRounded, AlignLeftRoundedMetadata } from './layout/align-left_rounded';
+import { AlignRightFilled, AlignRightFilledMetadata } from './layout/align-right_filled';
+import { AlignRightRounded, AlignRightRoundedMetadata } from './layout/align-right_rounded';
+import { AlignVerticallyFilled, AlignVerticallyFilledMetadata } from './layout/align-vertically_filled';
+import { AlignVerticallyRounded, AlignVerticallyRoundedMetadata } from './layout/align-vertically_rounded';
+import { BetweenHorizontalEnd, BetweenHorizontalEndMetadata } from './layout/between-horizontal-end';
+import { BetweenHorizontalStart, BetweenHorizontalStartMetadata } from './layout/between-horizontal-start';
+import { BetweenVerticalEnd, BetweenVerticalEndMetadata } from './layout/between-vertical-end';
+import { BetweenVerticalStart, BetweenVerticalStartMetadata } from './layout/between-vertical-start';
+import { Columns2, Columns2Metadata } from './layout/columns-2';
+import { Columns3Cog, Columns3CogMetadata } from './layout/columns-3-cog';
+import { Columns3, Columns3Metadata } from './layout/columns-3';
+import { Columns4, Columns4Metadata } from './layout/columns-4';
+import { Convertshape2Filled, Convertshape2FilledMetadata } from './layout/convertshape-2_filled';
+import { Convertshape2Rounded, Convertshape2RoundedMetadata } from './layout/convertshape-2_rounded';
+import { ConvertshapeFilled, ConvertshapeFilledMetadata } from './layout/convertshape_filled';
+import { ConvertshapeRounded, ConvertshapeRoundedMetadata } from './layout/convertshape_rounded';
+import { CropFilled, CropFilledMetadata } from './layout/crop_filled';
+import { CropRounded, CropRoundedMetadata } from './layout/crop_rounded';
+import { Element1Rounded, Element1RoundedMetadata } from './layout/element-1_rounded';
+import { Element2Filled, Element2FilledMetadata } from './layout/element-2_filled';
+import { Element2Rounded, Element2RoundedMetadata } from './layout/element-2_rounded';
+import { Element3Filled, Element3FilledMetadata } from './layout/element-3_filled';
+import { Element3Rounded, Element3RoundedMetadata } from './layout/element-3_rounded';
+import { Element4Filled, Element4FilledMetadata } from './layout/element-4_filled';
+import { Element4Rounded, Element4RoundedMetadata } from './layout/element-4_rounded';
+import { ElementEqualFilled, ElementEqualFilledMetadata } from './layout/element-equal_filled';
+import { ElementEqualRounded, ElementEqualRoundedMetadata } from './layout/element-equal_rounded';
+import { ElementPlusFilled, ElementPlusFilledMetadata } from './layout/element-plus_filled';
+import { ElementPlusRounded, ElementPlusRoundedMetadata } from './layout/element-plus_rounded';
+import { FatrowsFilled, FatrowsFilledMetadata } from './layout/fatrows_filled';
+import { FatrowsRounded, FatrowsRoundedMetadata } from './layout/fatrows_rounded';
+import { FormatCircleFilled, FormatCircleFilledMetadata } from './layout/format-circle_filled';
+import { FormatCircleRounded, FormatCircleRoundedMetadata } from './layout/format-circle_rounded';
+import { FormatSquareFilled, FormatSquareFilledMetadata } from './layout/format-square_filled';
+import { FormatSquareRounded, FormatSquareRoundedMetadata } from './layout/format-square_rounded';
+import { Frame1Filled, Frame1FilledMetadata } from './layout/frame-1_filled';
+import { FrameFilled, FrameFilledMetadata } from './layout/frame_filled';
+import { GalleryHorizontalEnd, GalleryHorizontalEndMetadata } from './layout/gallery-horizontal-end';
+import { GalleryHorizontal, GalleryHorizontalMetadata } from './layout/gallery-horizontal';
+import { GalleryThumbnails, GalleryThumbnailsMetadata } from './layout/gallery-thumbnails';
+import { GalleryVerticalEnd, GalleryVerticalEndMetadata } from './layout/gallery-vertical-end';
+import { GalleryVertical, GalleryVerticalMetadata } from './layout/gallery-vertical';
+import { Grid1Filled, Grid1FilledMetadata } from './layout/grid-1_filled';
+import { Grid1Rounded, Grid1RoundedMetadata } from './layout/grid-1_rounded';
+import { Grid2Filled, Grid2FilledMetadata } from './layout/grid-2_filled';
+import { Grid2Rounded, Grid2RoundedMetadata } from './layout/grid-2_rounded';
+import { Grid2x2Check, Grid2x2CheckMetadata } from './layout/grid-2x2-check';
+import { Grid2x2Plus, Grid2x2PlusMetadata } from './layout/grid-2x2-plus';
+import { Grid2x2X, Grid2x2XMetadata } from './layout/grid-2x2-x';
+import { Grid2x2, Grid2x2Metadata } from './layout/grid-2x2';
+import { Grid3Filled, Grid3FilledMetadata } from './layout/grid-3_filled';
+import { Grid3Rounded, Grid3RoundedMetadata } from './layout/grid-3_rounded';
+import { Grid3x2, Grid3x2Metadata } from './layout/grid-3x2';
+import { Grid3x3, Grid3x3Metadata } from './layout/grid-3x3';
+import { Grid4Filled, Grid4FilledMetadata } from './layout/grid-4_filled';
+import { Grid4Rounded, Grid4RoundedMetadata } from './layout/grid-4_rounded';
+import { Grid5Filled, Grid5FilledMetadata } from './layout/grid-5_filled';
+import { Grid5Rounded, Grid5RoundedMetadata } from './layout/grid-5_rounded';
+import { Grid6Filled, Grid6FilledMetadata } from './layout/grid-6_filled';
+import { Grid6Rounded, Grid6RoundedMetadata } from './layout/grid-6_rounded';
+import { Grid7Filled, Grid7FilledMetadata } from './layout/grid-7_filled';
+import { Grid7Rounded, Grid7RoundedMetadata } from './layout/grid-7_rounded';
+import { Grid8Filled, Grid8FilledMetadata } from './layout/grid-8_filled';
+import { Grid8Rounded, Grid8RoundedMetadata } from './layout/grid-8_rounded';
+import { Grid9Filled, Grid9FilledMetadata } from './layout/grid-9_filled';
+import { Grid9Rounded, Grid9RoundedMetadata } from './layout/grid-9_rounded';
+import { GridEditFilled, GridEditFilledMetadata } from './layout/grid-edit_filled';
+import { GridEditRounded, GridEditRoundedMetadata } from './layout/grid-edit_rounded';
+import { GridEraserFilled, GridEraserFilledMetadata } from './layout/grid-eraser_filled';
+import { GridEraserRounded, GridEraserRoundedMetadata } from './layout/grid-eraser_rounded';
+import { GridLockFilled, GridLockFilledMetadata } from './layout/grid-lock_filled';
+import { GridLockRounded, GridLockRoundedMetadata } from './layout/grid-lock_rounded';
+import { GripHorizontal, GripHorizontalMetadata } from './layout/grip-horizontal';
+import { GripVertical, GripVerticalMetadata } from './layout/grip-vertical';
+import { Grip, GripMetadata } from './layout/grip';
+import { KanbanFilled, KanbanFilledMetadata } from './layout/kanban_filled';
+import { KanbanRounded, KanbanRoundedMetadata } from './layout/kanban_rounded';
+import { Layers2, Layers2Metadata } from './layout/layers-2';
+import { LayersPlus, LayersPlusMetadata } from './layout/layers-plus';
+import { Layers, LayersMetadata } from './layout/layers';
+import { LayoutDashboard, LayoutDashboardMetadata } from './layout/layout-dashboard';
+import { LayoutGrid, LayoutGridMetadata } from './layout/layout-grid';
+import { LayoutList, LayoutListMetadata } from './layout/layout-list';
+import { LayoutPanelLeft, LayoutPanelLeftMetadata } from './layout/layout-panel-left';
+import { LayoutPanelTop, LayoutPanelTopMetadata } from './layout/layout-panel-top';
+import { LayoutTemplate, LayoutTemplateMetadata } from './layout/layout-template';
+import { Maximize1Filled, Maximize1FilledMetadata } from './layout/maximize-1_filled';
+import { Maximize1Rounded, Maximize1RoundedMetadata } from './layout/maximize-1_rounded';
+import { Maximize2Filled, Maximize2FilledMetadata } from './layout/maximize-2_filled';
+import { Maximize2Rounded, Maximize2RoundedMetadata } from './layout/maximize-2_rounded';
+import { Maximize3Filled, Maximize3FilledMetadata } from './layout/maximize-3_filled';
+import { Maximize3Rounded, Maximize3RoundedMetadata } from './layout/maximize-3_rounded';
+import { Maximize4Filled, Maximize4FilledMetadata } from './layout/maximize-4_filled';
+import { Maximize4Rounded, Maximize4RoundedMetadata } from './layout/maximize-4_rounded';
+import { MaximizeFilled, MaximizeFilledMetadata } from './layout/maximize_filled';
+import { MaximizeRounded, MaximizeRoundedMetadata } from './layout/maximize_rounded';
+import { Proportions, ProportionsMetadata } from './layout/proportions';
+import { RowHorizontalFilled, RowHorizontalFilledMetadata } from './layout/row-horizontal_filled';
+import { RowHorizontalRounded, RowHorizontalRoundedMetadata } from './layout/row-horizontal_rounded';
+import { RowVerticalFilled, RowVerticalFilledMetadata } from './layout/row-vertical_filled';
+import { RowVerticalRounded, RowVerticalRoundedMetadata } from './layout/row-vertical_rounded';
+import { Rows2, Rows2Metadata } from './layout/rows-2';
+import { Rows3, Rows3Metadata } from './layout/rows-3';
+import { Rows4, Rows4Metadata } from './layout/rows-4';
+import { SeparatorHorizontal, SeparatorHorizontalMetadata } from './layout/separator-horizontal';
+import { SeparatorVertical, SeparatorVerticalMetadata } from './layout/separator-vertical';
+import { SliderHorizontal1Filled, SliderHorizontal1FilledMetadata } from './layout/slider-horizontal-1_filled';
+import { SliderHorizontal1Rounded, SliderHorizontal1RoundedMetadata } from './layout/slider-horizontal-1_rounded';
+import { SliderHorizontalFilled, SliderHorizontalFilledMetadata } from './layout/slider-horizontal_filled';
+import { SliderHorizontalRounded, SliderHorizontalRoundedMetadata } from './layout/slider-horizontal_rounded';
+import { SliderVertical1Filled, SliderVertical1FilledMetadata } from './layout/slider-vertical-1_filled';
+import { SliderVertical1Rounded, SliderVertical1RoundedMetadata } from './layout/slider-vertical-1_rounded';
+import { SliderVerticalFilled, SliderVerticalFilledMetadata } from './layout/slider-vertical_filled';
+import { SliderVerticalRounded, SliderVerticalRoundedMetadata } from './layout/slider-vertical_rounded';
+import { StretchHorizontal, StretchHorizontalMetadata } from './layout/stretch-horizontal';
+import { StretchVertical, StretchVerticalMetadata } from './layout/stretch-vertical';
+import { ListCheck, ListCheckMetadata } from './list/list-check';
+import { ListChecks, ListChecksMetadata } from './list/list-checks';
+import { ListChevronsDownUp, ListChevronsDownUpMetadata } from './list/list-chevrons-down-up';
+import { ListChevronsUpDown, ListChevronsUpDownMetadata } from './list/list-chevrons-up-down';
+import { ListCollapse, ListCollapseMetadata } from './list/list-collapse';
+import { ListEnd, ListEndMetadata } from './list/list-end';
+import { ListFilterPlus, ListFilterPlusMetadata } from './list/list-filter-plus';
+import { ListFilter, ListFilterMetadata } from './list/list-filter';
+import { ListIndentDecrease, ListIndentDecreaseMetadata } from './list/list-indent-decrease';
+import { ListIndentIncrease, ListIndentIncreaseMetadata } from './list/list-indent-increase';
+import { ListMinus, ListMinusMetadata } from './list/list-minus';
+import { ListMusic, ListMusicMetadata } from './list/list-music';
+import { ListOrdered, ListOrderedMetadata } from './list/list-ordered';
+import { ListPlus, ListPlusMetadata } from './list/list-plus';
+import { ListRestart, ListRestartMetadata } from './list/list-restart';
+import { ListStart, ListStartMetadata } from './list/list-start';
+import { ListTodo, ListTodoMetadata } from './list/list-todo';
+import { ListTree, ListTreeMetadata } from './list/list-tree';
+import { ListVideo, ListVideoMetadata } from './list/list-video';
+import { ListX, ListXMetadata } from './list/list-x';
+import { List, ListMetadata } from './list/list';
+import { MailCheck, MailCheckMetadata } from './mail/mail-check';
+import { MailMinus, MailMinusMetadata } from './mail/mail-minus';
+import { MailOpen, MailOpenMetadata } from './mail/mail-open';
+import { MailPlus, MailPlusMetadata } from './mail/mail-plus';
+import { MailQuestionMark, MailQuestionMarkMetadata } from './mail/mail-question-mark';
+import { MailSearch, MailSearchMetadata } from './mail/mail-search';
+import { MailWarning, MailWarningMetadata } from './mail/mail-warning';
+import { MailX, MailXMetadata } from './mail/mail-x';
+import { Mail, MailMetadata } from './mail/mail';
+import { Mailbox, MailboxMetadata } from './mail/mailbox';
+import { Mails, MailsMetadata } from './mail/mails';
+import { Asterisk, AsteriskMetadata } from './math/asterisk';
+import { Binary, BinaryMetadata } from './math/binary';
+import { Calculator, CalculatorMetadata } from './math/calculator';
+import { Diff, DiffMetadata } from './math/diff';
+import { Divide, DivideMetadata } from './math/divide';
+import { EqualApproximately, EqualApproximatelyMetadata } from './math/equal-approximately';
+import { EqualNot, EqualNotMetadata } from './math/equal-not';
+import { Equal, EqualMetadata } from './math/equal';
+import { Minus, MinusMetadata } from './math/minus';
+import { Omega, OmegaMetadata } from './math/omega';
+import { Orbit, OrbitMetadata } from './math/orbit';
+import { Parentheses, ParenthesesMetadata } from './math/parentheses';
+import { Percent, PercentMetadata } from './math/percent';
+import { Pi, PiMetadata } from './math/pi';
+import { Plus, PlusMetadata } from './math/plus';
+import { Tally1, Tally1Metadata } from './math/tally-1';
+import { Tally2, Tally2Metadata } from './math/tally-2';
+import { Tally3, Tally3Metadata } from './math/tally-3';
+import { Tally4, Tally4Metadata } from './math/tally-4';
+import { Tally5, Tally5Metadata } from './math/tally-5';
+import { DeviceMessageFilled, DeviceMessageFilledMetadata } from './message/device-message_filled';
+import { DeviceMessageRounded, DeviceMessageRoundedMetadata } from './message/device-message_rounded';
+import { DirectInboxFilled, DirectInboxFilledMetadata } from './message/direct-inbox_filled';
+import { DirectInboxRounded, DirectInboxRoundedMetadata } from './message/direct-inbox_rounded';
+import { DirectNormalFilled, DirectNormalFilledMetadata } from './message/direct-normal_filled';
+import { DirectNormalRounded, DirectNormalRoundedMetadata } from './message/direct-normal_rounded';
+import { DirectNotificationFilled, DirectNotificationFilledMetadata } from './message/direct-notification_filled';
+import { DirectNotificationRounded, DirectNotificationRoundedMetadata } from './message/direct-notification_rounded';
+import { DirectSendFilled, DirectSendFilledMetadata } from './message/direct-send_filled';
+import { DirectSendRounded, DirectSendRoundedMetadata } from './message/direct-send_rounded';
+import { DirectFilled, DirectFilledMetadata } from './message/direct_filled';
+import { DirectRounded, DirectRoundedMetadata } from './message/direct_rounded';
+import { DirectboxDefaultFilled, DirectboxDefaultFilledMetadata } from './message/directbox-default_filled';
+import { DirectboxDefaultRounded, DirectboxDefaultRoundedMetadata } from './message/directbox-default_rounded';
+import { DirectboxNotifFilled, DirectboxNotifFilledMetadata } from './message/directbox-notif_filled';
+import { DirectboxNotifRounded, DirectboxNotifRoundedMetadata } from './message/directbox-notif_rounded';
+import { DirectboxReceiveFilled, DirectboxReceiveFilledMetadata } from './message/directbox-receive_filled';
+import { DirectboxReceiveRounded, DirectboxReceiveRoundedMetadata } from './message/directbox-receive_rounded';
+import { DirectboxSendFilled, DirectboxSendFilledMetadata } from './message/directbox-send_filled';
+import { DirectboxSendRounded, DirectboxSendRoundedMetadata } from './message/directbox-send_rounded';
+import { Message2Filled, Message2FilledMetadata } from './message/message-2_filled';
+import { Message2Rounded, Message2RoundedMetadata } from './message/message-2_rounded';
+import { MessageAdd1Filled, MessageAdd1FilledMetadata } from './message/message-add-1_filled';
+import { MessageAdd1Rounded, MessageAdd1RoundedMetadata } from './message/message-add-1_rounded';
+import { MessageAddFilled, MessageAddFilledMetadata } from './message/message-add_filled';
+import { MessageAddRounded, MessageAddRoundedMetadata } from './message/message-add_rounded';
+import { MessageCircleCheck, MessageCircleCheckMetadata } from './message/message-circle-check';
+import { MessageCircleCode, MessageCircleCodeMetadata } from './message/message-circle-code';
+import { MessageCircleDashed, MessageCircleDashedMetadata } from './message/message-circle-dashed';
+import { MessageCircleHeart, MessageCircleHeartMetadata } from './message/message-circle-heart';
+import { MessageCircleMore, MessageCircleMoreMetadata } from './message/message-circle-more';
+import { MessageCircleOff, MessageCircleOffMetadata } from './message/message-circle-off';
+import { MessageCirclePlus, MessageCirclePlusMetadata } from './message/message-circle-plus';
+import { MessageCircleQuestionMark, MessageCircleQuestionMarkMetadata } from './message/message-circle-question-mark';
+import { MessageCircleReply, MessageCircleReplyMetadata } from './message/message-circle-reply';
+import { MessageCircleWarning, MessageCircleWarningMetadata } from './message/message-circle-warning';
+import { MessageCircleX, MessageCircleXMetadata } from './message/message-circle-x';
+import { MessageCircle, MessageCircleMetadata } from './message/message-circle';
+import { MessageCircleFilled, MessageCircleFilledMetadata } from './message/message-circle_filled';
+import { MessageCircleRounded, MessageCircleRoundedMetadata } from './message/message-circle_rounded';
+import { MessageEditFilled, MessageEditFilledMetadata } from './message/message-edit_filled';
+import { MessageEditRounded, MessageEditRoundedMetadata } from './message/message-edit_rounded';
+import { MessageFavoriteFilled, MessageFavoriteFilledMetadata } from './message/message-favorite_filled';
+import { MessageFavoriteRounded, MessageFavoriteRoundedMetadata } from './message/message-favorite_rounded';
+import { MessageMinusFilled, MessageMinusFilledMetadata } from './message/message-minus_filled';
+import { MessageMinusRounded, MessageMinusRoundedMetadata } from './message/message-minus_rounded';
+import { MessageNotifFilled, MessageNotifFilledMetadata } from './message/message-notif_filled';
+import { MessageNotifRounded, MessageNotifRoundedMetadata } from './message/message-notif_rounded';
+import { MessageRemoveFilled, MessageRemoveFilledMetadata } from './message/message-remove_filled';
+import { MessageRemoveRounded, MessageRemoveRoundedMetadata } from './message/message-remove_rounded';
+import { MessageSearchFilled, MessageSearchFilledMetadata } from './message/message-search_filled';
+import { MessageSearchRounded, MessageSearchRoundedMetadata } from './message/message-search_rounded';
+import { MessageSquareCheck, MessageSquareCheckMetadata } from './message/message-square-check';
+import { MessageSquareCode, MessageSquareCodeMetadata } from './message/message-square-code';
+import { MessageSquareDashed, MessageSquareDashedMetadata } from './message/message-square-dashed';
+import { MessageSquareDiff, MessageSquareDiffMetadata } from './message/message-square-diff';
+import { MessageSquareDot, MessageSquareDotMetadata } from './message/message-square-dot';
+import { MessageSquareHeart, MessageSquareHeartMetadata } from './message/message-square-heart';
+import { MessageSquareLock, MessageSquareLockMetadata } from './message/message-square-lock';
+import { MessageSquareMore, MessageSquareMoreMetadata } from './message/message-square-more';
+import { MessageSquareOff, MessageSquareOffMetadata } from './message/message-square-off';
+import { MessageSquarePlus, MessageSquarePlusMetadata } from './message/message-square-plus';
+import { MessageSquareQuote, MessageSquareQuoteMetadata } from './message/message-square-quote';
+import { MessageSquareReply, MessageSquareReplyMetadata } from './message/message-square-reply';
+import { MessageSquareShare, MessageSquareShareMetadata } from './message/message-square-share';
+import { MessageSquareText, MessageSquareTextMetadata } from './message/message-square-text';
+import { MessageSquareWarning, MessageSquareWarningMetadata } from './message/message-square-warning';
+import { MessageSquareX, MessageSquareXMetadata } from './message/message-square-x';
+import { MessageSquare, MessageSquareMetadata } from './message/message-square';
+import { MessageSquareFilled, MessageSquareFilledMetadata } from './message/message-square_filled';
+import { MessageSquareRounded, MessageSquareRoundedMetadata } from './message/message-square_rounded';
+import { MessageText1Filled, MessageText1FilledMetadata } from './message/message-text-1_filled';
+import { MessageText1Rounded, MessageText1RoundedMetadata } from './message/message-text-1_rounded';
+import { MessageTextFilled, MessageTextFilledMetadata } from './message/message-text_filled';
+import { MessageTextRounded, MessageTextRoundedMetadata } from './message/message-text_rounded';
+import { MessageTickFilled, MessageTickFilledMetadata } from './message/message-tick_filled';
+import { MessageTickRounded, MessageTickRoundedMetadata } from './message/message-tick_rounded';
+import { MessageTimeFilled, MessageTimeFilledMetadata } from './message/message-time_filled';
+import { MessageTimeRounded, MessageTimeRoundedMetadata } from './message/message-time_rounded';
+import { MessageFilled, MessageFilledMetadata } from './message/message_filled';
+import { MessageRounded, MessageRoundedMetadata } from './message/message_rounded';
+import { Messages1Filled, Messages1FilledMetadata } from './message/messages-1_filled';
+import { Messages1Rounded, Messages1RoundedMetadata } from './message/messages-1_rounded';
+import { Messages2Filled, Messages2FilledMetadata } from './message/messages-2_filled';
+import { Messages2Rounded, Messages2RoundedMetadata } from './message/messages-2_rounded';
+import { Messages3Filled, Messages3FilledMetadata } from './message/messages-3_filled';
+import { Messages3Rounded, Messages3RoundedMetadata } from './message/messages-3_rounded';
+import { MessagesSquare, MessagesSquareMetadata } from './message/messages-square';
+import { MessagesFilled, MessagesFilledMetadata } from './message/messages_filled';
+import { MessagesRounded, MessagesRoundedMetadata } from './message/messages_rounded';
+import { SmsEditFilled, SmsEditFilledMetadata } from './message/sms-edit_filled';
+import { SmsEditRounded, SmsEditRoundedMetadata } from './message/sms-edit_rounded';
+import { SmsNotificationFilled, SmsNotificationFilledMetadata } from './message/sms-notification_filled';
+import { SmsNotificationRounded, SmsNotificationRoundedMetadata } from './message/sms-notification_rounded';
+import { SmsSearchFilled, SmsSearchFilledMetadata } from './message/sms-search_filled';
+import { SmsSearchRounded, SmsSearchRoundedMetadata } from './message/sms-search_rounded';
+import { SmsStarFilled, SmsStarFilledMetadata } from './message/sms-star_filled';
+import { SmsStarRounded, SmsStarRoundedMetadata } from './message/sms-star_rounded';
+import { SmsTrackingFilled, SmsTrackingFilledMetadata } from './message/sms-tracking_filled';
+import { SmsTrackingRounded, SmsTrackingRoundedMetadata } from './message/sms-tracking_rounded';
+import { SmsFilled, SmsFilledMetadata } from './message/sms_filled';
+import { SmsRounded, SmsRoundedMetadata } from './message/sms_rounded';
+import { AutomationDoodle, AutomationDoodleMetadata } from './misc/automation_doodle';
+import { BotDoodle, BotDoodleMetadata } from './misc/bot_doodle';
+import { BugDoodle, BugDoodleMetadata } from './misc/bug_doodle';
+import { BusDoodle, BusDoodleMetadata } from './misc/bus_doodle';
+import { CarDoodle, CarDoodleMetadata } from './misc/car_doodle';
+import { ChipDoodle, ChipDoodleMetadata } from './misc/chip_doodle';
+import { CoffeeCup1Doodle, CoffeeCup1DoodleMetadata } from './misc/coffee-cup-1_doodle';
+import { CoffeeCup2Doodle, CoffeeCup2DoodleMetadata } from './misc/coffee-cup-2_doodle';
+import { FireDoodle, FireDoodleMetadata } from './misc/fire_doodle';
+import { HotAirBalloonDoodle, HotAirBalloonDoodleMetadata } from './misc/hot-air-balloon_doodle';
+import { PlaneDoodle, PlaneDoodleMetadata } from './misc/plane_doodle';
+import { RocketDoodle, RocketDoodleMetadata } from './misc/rocket_doodle';
+import { SatelliteDoodle, SatelliteDoodleMetadata } from './misc/satellite_doodle';
+import { ShipDoodle, ShipDoodleMetadata } from './misc/ship_doodle';
+import { MonitorCheck, MonitorCheckMetadata } from './monitor/monitor-check';
+import { MonitorCloud, MonitorCloudMetadata } from './monitor/monitor-cloud';
+import { MonitorCog, MonitorCogMetadata } from './monitor/monitor-cog';
+import { MonitorDot, MonitorDotMetadata } from './monitor/monitor-dot';
+import { MonitorDown, MonitorDownMetadata } from './monitor/monitor-down';
+import { MonitorOff, MonitorOffMetadata } from './monitor/monitor-off';
+import { MonitorPause, MonitorPauseMetadata } from './monitor/monitor-pause';
+import { MonitorPlay, MonitorPlayMetadata } from './monitor/monitor-play';
+import { MonitorSmartphone, MonitorSmartphoneMetadata } from './monitor/monitor-smartphone';
+import { MonitorSpeaker, MonitorSpeakerMetadata } from './monitor/monitor-speaker';
+import { MonitorStop, MonitorStopMetadata } from './monitor/monitor-stop';
+import { MonitorUp, MonitorUpMetadata } from './monitor/monitor-up';
+import { MonitorX, MonitorXMetadata } from './monitor/monitor-x';
+import { Monitor, MonitorMetadata } from './monitor/monitor';
+import { ScreenShareOff, ScreenShareOffMetadata } from './monitor/screen-share-off';
+import { ScreenShare, ScreenShareMetadata } from './monitor/screen-share';
+import { AudioLines, AudioLinesMetadata } from './multimedia/audio-lines';
+import { AudioSquareFilled, AudioSquareFilledMetadata } from './multimedia/audio-square_filled';
+import { AudioSquareRounded, AudioSquareRoundedMetadata } from './multimedia/audio-square_rounded';
+import { AudioWaveform, AudioWaveformMetadata } from './multimedia/audio-waveform';
+import { Backward10SecondsFilled, Backward10SecondsFilledMetadata } from './multimedia/backward-10-seconds_filled';
+import { Backward10SecondsRounded, Backward10SecondsRoundedMetadata } from './multimedia/backward-10-seconds_rounded';
+import { Backward15SecondsFilled, Backward15SecondsFilledMetadata } from './multimedia/backward-15-seconds_filled';
+import { Backward15SecondsRounded, Backward15SecondsRoundedMetadata } from './multimedia/backward-15-seconds_rounded';
+import { Backward5SecondsFilled, Backward5SecondsFilledMetadata } from './multimedia/backward-5-seconds_filled';
+import { Backward5SecondsRounded, Backward5SecondsRoundedMetadata } from './multimedia/backward-5-seconds_rounded';
+import { BackwardFilled, BackwardFilledMetadata } from './multimedia/backward_filled';
+import { BackwardRounded, BackwardRoundedMetadata } from './multimedia/backward_rounded';
+import { CameraOff, CameraOffMetadata } from './multimedia/camera-off';
+import { CameraSlashFilled, CameraSlashFilledMetadata } from './multimedia/camera-slash_filled';
+import { CameraSlashRounded, CameraSlashRoundedMetadata } from './multimedia/camera-slash_rounded';
+import { Camera, CameraMetadata } from './multimedia/camera';
+import { CameraFilled, CameraFilledMetadata } from './multimedia/camera_filled';
+import { CameraRounded, CameraRoundedMetadata } from './multimedia/camera_rounded';
+import { Cctv, CctvMetadata } from './multimedia/cctv';
+import { Clapperboard, ClapperboardMetadata } from './multimedia/clapperboard';
+import { Disc2, Disc2Metadata } from './multimedia/disc-2';
+import { Disc3, Disc3Metadata } from './multimedia/disc-3';
+import { DiscAlbum, DiscAlbumMetadata } from './multimedia/disc-album';
+import { Disc, DiscMetadata } from './multimedia/disc';
+import { Forward10SecondsFilled, Forward10SecondsFilledMetadata } from './multimedia/forward-10-seconds_filled';
+import { Forward10SecondsRounded, Forward10SecondsRoundedMetadata } from './multimedia/forward-10-seconds_rounded';
+import { Forward15SecondsFilled, Forward15SecondsFilledMetadata } from './multimedia/forward-15-seconds_filled';
+import { Forward15SecondsRounded, Forward15SecondsRoundedMetadata } from './multimedia/forward-15-seconds_rounded';
+import { Forward5SecondsFilled, Forward5SecondsFilledMetadata } from './multimedia/forward-5-seconds_filled';
+import { Forward5SecondsRounded, Forward5SecondsRoundedMetadata } from './multimedia/forward-5-seconds_rounded';
+import { ForwardFilled, ForwardFilledMetadata } from './multimedia/forward_filled';
+import { GalleryAddFilled, GalleryAddFilledMetadata } from './multimedia/gallery-add_filled';
+import { GalleryAddRounded, GalleryAddRoundedMetadata } from './multimedia/gallery-add_rounded';
+import { GalleryEditFilled, GalleryEditFilledMetadata } from './multimedia/gallery-edit_filled';
+import { GalleryEditRounded, GalleryEditRoundedMetadata } from './multimedia/gallery-edit_rounded';
+import { GalleryExportFilled, GalleryExportFilledMetadata } from './multimedia/gallery-export_filled';
+import { GalleryFavoriteFilled, GalleryFavoriteFilledMetadata } from './multimedia/gallery-favorite_filled';
+import { GalleryFavoriteRounded, GalleryFavoriteRoundedMetadata } from './multimedia/gallery-favorite_rounded';
+import { GalleryImportFilled, GalleryImportFilledMetadata } from './multimedia/gallery-import_filled';
+import { GalleryImportRounded, GalleryImportRoundedMetadata } from './multimedia/gallery-import_rounded';
+import { GalleryRemoveFilled, GalleryRemoveFilledMetadata } from './multimedia/gallery-remove_filled';
+import { GalleryRemoveRounded, GalleryRemoveRoundedMetadata } from './multimedia/gallery-remove_rounded';
+import { GallerySlashFilled, GallerySlashFilledMetadata } from './multimedia/gallery-slash_filled';
+import { GallerySlashRounded, GallerySlashRoundedMetadata } from './multimedia/gallery-slash_rounded';
+import { GalleryTickFilled, GalleryTickFilledMetadata } from './multimedia/gallery-tick_filled';
+import { GalleryTickRounded, GalleryTickRoundedMetadata } from './multimedia/gallery-tick_rounded';
+import { GalleryFilled, GalleryFilledMetadata } from './multimedia/gallery_filled';
+import { GalleryRounded, GalleryRoundedMetadata } from './multimedia/gallery_rounded';
+import { HeadphoneOff, HeadphoneOffMetadata } from './multimedia/headphone-off';
+import { Headphones, HeadphonesMetadata } from './multimedia/headphones';
+import { Headset, HeadsetMetadata } from './multimedia/headset';
+import { ImageFilled, ImageFilledMetadata } from './multimedia/image_filled';
+import { ImageRounded, ImageRoundedMetadata } from './multimedia/image_rounded';
+import { MaximizeCircleFilled, MaximizeCircleFilledMetadata } from './multimedia/maximize-circle_filled';
+import { MaximizeCircleRounded, MaximizeCircleRoundedMetadata } from './multimedia/maximize-circle_rounded';
+import { MegaphoneOff, MegaphoneOffMetadata } from './multimedia/megaphone-off';
+import { Megaphone, MegaphoneMetadata } from './multimedia/megaphone';
+import { MicOff, MicOffMetadata } from './multimedia/mic-off';
+import { MicVocal, MicVocalMetadata } from './multimedia/mic-vocal';
+import { Mic, MicMetadata } from './multimedia/mic';
+import { Microphone2Filled, Microphone2FilledMetadata } from './multimedia/microphone-2_filled';
+import { Microphone2Rounded, Microphone2RoundedMetadata } from './multimedia/microphone-2_rounded';
+import { MicrophoneSlash1Filled, MicrophoneSlash1FilledMetadata } from './multimedia/microphone-slash-1_filled';
+import { MicrophoneSlash1Rounded, MicrophoneSlash1RoundedMetadata } from './multimedia/microphone-slash-1_rounded';
+import { MicrophoneSlashFilled, MicrophoneSlashFilledMetadata } from './multimedia/microphone-slash_filled';
+import { MicrophoneSlashRounded, MicrophoneSlashRoundedMetadata } from './multimedia/microphone-slash_rounded';
+import { MicrophoneFilled, MicrophoneFilledMetadata } from './multimedia/microphone_filled';
+import { MicrophoneRounded, MicrophoneRoundedMetadata } from './multimedia/microphone_rounded';
+import { MiniMusicSqaureFilled, MiniMusicSqaureFilledMetadata } from './multimedia/mini-music-sqaure_filled';
+import { MiniMusicSqaureRounded, MiniMusicSqaureRoundedMetadata } from './multimedia/mini-music-sqaure_rounded';
+import { Music2, Music2Metadata } from './multimedia/music-2';
+import { Music3, Music3Metadata } from './multimedia/music-3';
+import { Music4, Music4Metadata } from './multimedia/music-4';
+import { MusicCircleFilled, MusicCircleFilledMetadata } from './multimedia/music-circle_filled';
+import { MusicCircleRounded, MusicCircleRoundedMetadata } from './multimedia/music-circle_rounded';
+import { MusicDashboardFilled, MusicDashboardFilledMetadata } from './multimedia/music-dashboard_filled';
+import { MusicDashboardRounded, MusicDashboardRoundedMetadata } from './multimedia/music-dashboard_rounded';
+import { MusicFilterFilled, MusicFilterFilledMetadata } from './multimedia/music-filter_filled';
+import { MusicFilterRounded, MusicFilterRoundedMetadata } from './multimedia/music-filter_rounded';
+import { MusicLibrary2Filled, MusicLibrary2FilledMetadata } from './multimedia/music-library-2_filled';
+import { MusicLibrary2Rounded, MusicLibrary2RoundedMetadata } from './multimedia/music-library-2_rounded';
+import { MusicPlaylistFilled, MusicPlaylistFilledMetadata } from './multimedia/music-playlist_filled';
+import { MusicPlaylistRounded, MusicPlaylistRoundedMetadata } from './multimedia/music-playlist_rounded';
+import { MusicSquareAddFilled, MusicSquareAddFilledMetadata } from './multimedia/music-square-add_filled';
+import { MusicSquareAddRounded, MusicSquareAddRoundedMetadata } from './multimedia/music-square-add_rounded';
+import { MusicSquareRemoveFilled, MusicSquareRemoveFilledMetadata } from './multimedia/music-square-remove_filled';
+import { MusicSquareRemoveRounded, MusicSquareRemoveRoundedMetadata } from './multimedia/music-square-remove_rounded';
+import { MusicSquareSearchFilled, MusicSquareSearchFilledMetadata } from './multimedia/music-square-search_filled';
+import { MusicSquareSearchRounded, MusicSquareSearchRoundedMetadata } from './multimedia/music-square-search_rounded';
+import { MusicSquareFilled, MusicSquareFilledMetadata } from './multimedia/music-square_filled';
+import { MusicSquareRounded, MusicSquareRoundedMetadata } from './multimedia/music-square_rounded';
+import { Music, MusicMetadata } from './multimedia/music';
+import { MusicFilled, MusicFilledMetadata } from './multimedia/music_filled';
+import { MusicRounded, MusicRoundedMetadata } from './multimedia/music_rounded';
+import { MusicnoteFilled, MusicnoteFilledMetadata } from './multimedia/musicnote_filled';
+import { MusicnoteRounded, MusicnoteRoundedMetadata } from './multimedia/musicnote_rounded';
+import { NextFilled, NextFilledMetadata } from './multimedia/next_filled';
+import { NextRounded, NextRoundedMetadata } from './multimedia/next_rounded';
+import { NoteSquareFilled, NoteSquareFilledMetadata } from './multimedia/note-square_filled';
+import { NoteSquareRounded, NoteSquareRoundedMetadata } from './multimedia/note-square_rounded';
+import { PauseCircleFilled, PauseCircleFilledMetadata } from './multimedia/pause-circle_filled';
+import { PauseCircleRounded, PauseCircleRoundedMetadata } from './multimedia/pause-circle_rounded';
+import { Pause, PauseMetadata } from './multimedia/pause';
+import { PauseFilled, PauseFilledMetadata } from './multimedia/pause_filled';
+import { PauseRounded, PauseRoundedMetadata } from './multimedia/pause_rounded';
+import { PlayAddFilled, PlayAddFilledMetadata } from './multimedia/play-add_filled';
+import { PlayAddRounded, PlayAddRoundedMetadata } from './multimedia/play-add_rounded';
+import { PlayCircleFilled, PlayCircleFilledMetadata } from './multimedia/play-circle_filled';
+import { PlayCircleRounded, PlayCircleRoundedMetadata } from './multimedia/play-circle_rounded';
+import { PlayCricleFilled, PlayCricleFilledMetadata } from './multimedia/play-cricle_filled';
+import { PlayCricleRounded, PlayCricleRoundedMetadata } from './multimedia/play-cricle_rounded';
+import { PlayRemoveFilled, PlayRemoveFilledMetadata } from './multimedia/play-remove_filled';
+import { PlayRemoveRounded, PlayRemoveRoundedMetadata } from './multimedia/play-remove_rounded';
+import { Play, PlayMetadata } from './multimedia/play';
+import { PlayFilled, PlayFilledMetadata } from './multimedia/play_filled';
+import { PlayRounded, PlayRoundedMetadata } from './multimedia/play_rounded';
+import { PreviousFilled, PreviousFilledMetadata } from './multimedia/previous_filled';
+import { PreviousRounded, PreviousRoundedMetadata } from './multimedia/previous_rounded';
+import { RadioFilled, RadioFilledMetadata } from './multimedia/radio_filled';
+import { RadioRounded, RadioRoundedMetadata } from './multimedia/radio_rounded';
+import { RecordCircleFilled, RecordCircleFilledMetadata } from './multimedia/record-circle_filled';
+import { RecordCircleRounded, RecordCircleRoundedMetadata } from './multimedia/record-circle_rounded';
+import { RecordFilled, RecordFilledMetadata } from './multimedia/record_filled';
+import { RecordRounded, RecordRoundedMetadata } from './multimedia/record_rounded';
+import { RepeateMusicFilled, RepeateMusicFilledMetadata } from './multimedia/repeate-music_filled';
+import { RepeateMusicRounded, RepeateMusicRoundedMetadata } from './multimedia/repeate-music_rounded';
+import { RepeateOneFilled, RepeateOneFilledMetadata } from './multimedia/repeate-one_filled';
+import { RepeateOneRounded, RepeateOneRoundedMetadata } from './multimedia/repeate-one_rounded';
+import { Rewind, RewindMetadata } from './multimedia/rewind';
+import { ScreenmirroringFilled, ScreenmirroringFilledMetadata } from './multimedia/screenmirroring_filled';
+import { ScreenmirroringRounded, ScreenmirroringRoundedMetadata } from './multimedia/screenmirroring_rounded';
+import { ShuffleFilled, ShuffleFilledMetadata } from './multimedia/shuffle_filled';
+import { SkipBack, SkipBackMetadata } from './multimedia/skip-back';
+import { SkipForward, SkipForwardMetadata } from './multimedia/skip-forward';
+import { StepBack, StepBackMetadata } from './multimedia/step-back';
+import { StepForward, StepForwardMetadata } from './multimedia/step-forward';
+import { StopCircleFilled, StopCircleFilledMetadata } from './multimedia/stop-circle_filled';
+import { StopCircleRounded, StopCircleRoundedMetadata } from './multimedia/stop-circle_rounded';
+import { StopFilled, StopFilledMetadata } from './multimedia/stop_filled';
+import { StopRounded, StopRoundedMetadata } from './multimedia/stop_rounded';
+import { SubtitleFilled, SubtitleFilledMetadata } from './multimedia/subtitle_filled';
+import { SubtitleRounded, SubtitleRoundedMetadata } from './multimedia/subtitle_rounded';
+import { TvMinimalPlay, TvMinimalPlayMetadata } from './multimedia/tv-minimal-play';
+import { TvMinimal, TvMinimalMetadata } from './multimedia/tv-minimal';
+import { Tv, TvMetadata } from './multimedia/tv';
+import { VideoAddFilled, VideoAddFilledMetadata } from './multimedia/video-add_filled';
+import { VideoAddRounded, VideoAddRoundedMetadata } from './multimedia/video-add_rounded';
+import { VideoCircleFilled, VideoCircleFilledMetadata } from './multimedia/video-circle_filled';
+import { VideoCircleRounded, VideoCircleRoundedMetadata } from './multimedia/video-circle_rounded';
+import { VideoHorizontalFilled, VideoHorizontalFilledMetadata } from './multimedia/video-horizontal_filled';
+import { VideoHorizontalRounded, VideoHorizontalRoundedMetadata } from './multimedia/video-horizontal_rounded';
+import { VideoOctagonFilled, VideoOctagonFilledMetadata } from './multimedia/video-octagon_filled';
+import { VideoOctagonRounded, VideoOctagonRoundedMetadata } from './multimedia/video-octagon_rounded';
+import { VideoOff, VideoOffMetadata } from './multimedia/video-off';
+import { VideoPlayFilled, VideoPlayFilledMetadata } from './multimedia/video-play_filled';
+import { VideoPlayRounded, VideoPlayRoundedMetadata } from './multimedia/video-play_rounded';
+import { VideoRemoveFilled, VideoRemoveFilledMetadata } from './multimedia/video-remove_filled';
+import { VideoRemoveRounded, VideoRemoveRoundedMetadata } from './multimedia/video-remove_rounded';
+import { VideoSlashFilled, VideoSlashFilledMetadata } from './multimedia/video-slash_filled';
+import { VideoSlashRounded, VideoSlashRoundedMetadata } from './multimedia/video-slash_rounded';
+import { VideoSquareFilled, VideoSquareFilledMetadata } from './multimedia/video-square_filled';
+import { VideoSquareRounded, VideoSquareRoundedMetadata } from './multimedia/video-square_rounded';
+import { VideoTickFilled, VideoTickFilledMetadata } from './multimedia/video-tick_filled';
+import { VideoTickRounded, VideoTickRoundedMetadata } from './multimedia/video-tick_rounded';
+import { VideoTimeFilled, VideoTimeFilledMetadata } from './multimedia/video-time_filled';
+import { VideoTimeRounded, VideoTimeRoundedMetadata } from './multimedia/video-time_rounded';
+import { VideoVerticalFilled, VideoVerticalFilledMetadata } from './multimedia/video-vertical_filled';
+import { VideoVerticalRounded, VideoVerticalRoundedMetadata } from './multimedia/video-vertical_rounded';
+import { Video, VideoMetadata } from './multimedia/video';
+import { VideoFilled, VideoFilledMetadata } from './multimedia/video_filled';
+import { VideoRounded, VideoRoundedMetadata } from './multimedia/video_rounded';
+import { Videotape, VideotapeMetadata } from './multimedia/videotape';
+import { VoiceCricleFilled, VoiceCricleFilledMetadata } from './multimedia/voice-cricle_filled';
+import { VoiceCricleRounded, VoiceCricleRoundedMetadata } from './multimedia/voice-cricle_rounded';
+import { VoiceSquareFilled, VoiceSquareFilledMetadata } from './multimedia/voice-square_filled';
+import { VoiceSquareRounded, VoiceSquareRoundedMetadata } from './multimedia/voice-square_rounded';
+import { Volume1, Volume1Metadata } from './multimedia/volume-1';
+import { Volume2, Volume2Metadata } from './multimedia/volume-2';
+import { VolumeCrossFilled, VolumeCrossFilledMetadata } from './multimedia/volume-cross_filled';
+import { VolumeCrossRounded, VolumeCrossRoundedMetadata } from './multimedia/volume-cross_rounded';
+import { VolumeHighFilled, VolumeHighFilledMetadata } from './multimedia/volume-high_filled';
+import { VolumeHighRounded, VolumeHighRoundedMetadata } from './multimedia/volume-high_rounded';
+import { VolumeLow1Filled, VolumeLow1FilledMetadata } from './multimedia/volume-low-1_filled';
+import { VolumeLow1Rounded, VolumeLow1RoundedMetadata } from './multimedia/volume-low-1_rounded';
+import { VolumeLowFilled, VolumeLowFilledMetadata } from './multimedia/volume-low_filled';
+import { VolumeLowRounded, VolumeLowRoundedMetadata } from './multimedia/volume-low_rounded';
+import { VolumeMuteFilled, VolumeMuteFilledMetadata } from './multimedia/volume-mute_filled';
+import { VolumeMuteRounded, VolumeMuteRoundedMetadata } from './multimedia/volume-mute_rounded';
+import { VolumeOff, VolumeOffMetadata } from './multimedia/volume-off';
+import { VolumeSlashFilled, VolumeSlashFilledMetadata } from './multimedia/volume-slash_filled';
+import { VolumeSlashRounded, VolumeSlashRoundedMetadata } from './multimedia/volume-slash_rounded';
+import { VolumeUpFilled, VolumeUpFilledMetadata } from './multimedia/volume-up_filled';
+import { VolumeUpRounded, VolumeUpRoundedMetadata } from './multimedia/volume-up_rounded';
+import { VolumeX, VolumeXMetadata } from './multimedia/volume-x';
+import { Volume, VolumeMetadata } from './multimedia/volume';
+import { Clover, CloverMetadata } from './nature/clover';
+import { Club, ClubMetadata } from './nature/club';
+import { Flower2, Flower2Metadata } from './nature/flower-2';
+import { Flower, FlowerMetadata } from './nature/flower';
+import { Leaf, LeafMetadata } from './nature/leaf';
+import { LeafyGreen, LeafyGreenMetadata } from './nature/leafy-green';
+import { Shrub, ShrubMetadata } from './nature/shrub';
+import { Sprout, SproutMetadata } from './nature/sprout';
+import { TreeDeciduous, TreeDeciduousMetadata } from './nature/tree-deciduous';
+import { TreePalm, TreePalmMetadata } from './nature/tree-palm';
+import { TreePine, TreePineMetadata } from './nature/tree-pine';
+import { Trees, TreesMetadata } from './nature/trees';
+import { ArrowSquareFilled, ArrowSquareFilledMetadata } from './navigation/arrow-square_filled';
+import { ArrowSquareRounded, ArrowSquareRoundedMetadata } from './navigation/arrow-square_rounded';
+import { ArrowFilled, ArrowFilledMetadata } from './navigation/arrow_filled';
+import { ArrowRounded, ArrowRoundedMetadata } from './navigation/arrow_rounded';
+import { DirectDownFilled, DirectDownFilledMetadata } from './navigation/direct-down_filled';
+import { DirectDownRounded, DirectDownRoundedMetadata } from './navigation/direct-down_rounded';
+import { DirectLeftFilled, DirectLeftFilledMetadata } from './navigation/direct-left_filled';
+import { DirectLeftRounded, DirectLeftRoundedMetadata } from './navigation/direct-left_rounded';
+import { DirectRightFilled, DirectRightFilledMetadata } from './navigation/direct-right_filled';
+import { DirectRightRounded, DirectRightRoundedMetadata } from './navigation/direct-right_rounded';
+import { DirectUpFilled, DirectUpFilledMetadata } from './navigation/direct-up_filled';
+import { DirectUpRounded, DirectUpRoundedMetadata } from './navigation/direct-up_rounded';
+import { GlobalEditFilled, GlobalEditFilledMetadata } from './navigation/global-edit_filled';
+import { GlobalEditRounded, GlobalEditRoundedMetadata } from './navigation/global-edit_rounded';
+import { GlobalRefreshFilled, GlobalRefreshFilledMetadata } from './navigation/global-refresh_filled';
+import { GlobalRefreshRounded, GlobalRefreshRoundedMetadata } from './navigation/global-refresh_rounded';
+import { GlobalSearchFilled, GlobalSearchFilledMetadata } from './navigation/global-search_filled';
+import { GlobalSearchRounded, GlobalSearchRoundedMetadata } from './navigation/global-search_rounded';
+import { GlobalFilled, GlobalFilledMetadata } from './navigation/global_filled';
+import { GlobalRounded, GlobalRoundedMetadata } from './navigation/global_rounded';
+import { GpsSlashFilled, GpsSlashFilledMetadata } from './navigation/gps-slash_filled';
+import { GpsSlashRounded, GpsSlashRoundedMetadata } from './navigation/gps-slash_rounded';
+import { GpsFilled, GpsFilledMetadata } from './navigation/gps_filled';
+import { GpsRounded, GpsRoundedMetadata } from './navigation/gps_rounded';
+import { LocateFixed, LocateFixedMetadata } from './navigation/locate-fixed';
+import { LocateOff, LocateOffMetadata } from './navigation/locate-off';
+import { Locate, LocateMetadata } from './navigation/locate';
+import { LocationAddFilled, LocationAddFilledMetadata } from './navigation/location-add_filled';
+import { LocationAddRounded, LocationAddRoundedMetadata } from './navigation/location-add_rounded';
+import { LocationCrossFilled, LocationCrossFilledMetadata } from './navigation/location-cross_filled';
+import { LocationCrossRounded, LocationCrossRoundedMetadata } from './navigation/location-cross_rounded';
+import { LocationMinusFilled, LocationMinusFilledMetadata } from './navigation/location-minus_filled';
+import { LocationMinusRounded, LocationMinusRoundedMetadata } from './navigation/location-minus_rounded';
+import { LocationSlashFilled, LocationSlashFilledMetadata } from './navigation/location-slash_filled';
+import { LocationSlashRounded, LocationSlashRoundedMetadata } from './navigation/location-slash_rounded';
+import { LocationTickFilled, LocationTickFilledMetadata } from './navigation/location-tick_filled';
+import { LocationTickRounded, LocationTickRoundedMetadata } from './navigation/location-tick_rounded';
+import { LocationFilled, LocationFilledMetadata } from './navigation/location_filled';
+import { LocationRounded, LocationRoundedMetadata } from './navigation/location_rounded';
+import { Map1Filled, Map1FilledMetadata } from './navigation/map-1_filled';
+import { Map1Rounded, Map1RoundedMetadata } from './navigation/map-1_rounded';
+import { MapMinus, MapMinusMetadata } from './navigation/map-minus';
+import { MapPinCheckInside, MapPinCheckInsideMetadata } from './navigation/map-pin-check-inside';
+import { MapPinCheck, MapPinCheckMetadata } from './navigation/map-pin-check';
+import { MapPinHouse, MapPinHouseMetadata } from './navigation/map-pin-house';
+import { MapPinMinusInside, MapPinMinusInsideMetadata } from './navigation/map-pin-minus-inside';
+import { MapPinMinus, MapPinMinusMetadata } from './navigation/map-pin-minus';
+import { MapPinOff, MapPinOffMetadata } from './navigation/map-pin-off';
+import { MapPinPen, MapPinPenMetadata } from './navigation/map-pin-pen';
+import { MapPinPlusInside, MapPinPlusInsideMetadata } from './navigation/map-pin-plus-inside';
+import { MapPinPlus, MapPinPlusMetadata } from './navigation/map-pin-plus';
+import { MapPinXInside, MapPinXInsideMetadata } from './navigation/map-pin-x-inside';
+import { MapPinX, MapPinXMetadata } from './navigation/map-pin-x';
+import { MapPin, MapPinMetadata } from './navigation/map-pin';
+import { MapPinned, MapPinnedMetadata } from './navigation/map-pinned';
+import { MapPlus, MapPlusMetadata } from './navigation/map-plus';
+import { Map, MapMetadata } from './navigation/map';
+import { MapFilled, MapFilledMetadata } from './navigation/map_filled';
+import { MapRounded, MapRoundedMetadata } from './navigation/map_rounded';
+import { Navigation2Off, Navigation2OffMetadata } from './navigation/navigation-2-off';
+import { Navigation2, Navigation2Metadata } from './navigation/navigation-2';
+import { NavigationOff, NavigationOffMetadata } from './navigation/navigation-off';
+import { Navigation, NavigationMetadata } from './navigation/navigation';
+import { PictureFrameFilled, PictureFrameFilledMetadata } from './navigation/picture-frame_filled';
+import { PictureFrameRounded, PictureFrameRoundedMetadata } from './navigation/picture-frame_rounded';
+import { Radar2Filled, Radar2FilledMetadata } from './navigation/radar-2_filled';
+import { Radar2Rounded, Radar2RoundedMetadata } from './navigation/radar-2_rounded';
+import { RadarFilled, RadarFilledMetadata } from './navigation/radar_filled';
+import { RadarRounded, RadarRoundedMetadata } from './navigation/radar_rounded';
+import { RouteSquareFilled, RouteSquareFilledMetadata } from './navigation/route-square_filled';
+import { RouteSquareRounded, RouteSquareRoundedMetadata } from './navigation/route-square_rounded';
+import { Routing2Filled, Routing2FilledMetadata } from './navigation/routing-2_filled';
+import { Routing2Rounded, Routing2RoundedMetadata } from './navigation/routing-2_rounded';
+import { RoutingFilled, RoutingFilledMetadata } from './navigation/routing_filled';
+import { RoutingRounded, RoutingRoundedMetadata } from './navigation/routing_rounded';
+import { Network, NetworkMetadata } from './network/network';
+import { Nfc, NfcMetadata } from './network/nfc';
+import { Podcast, PodcastMetadata } from './network/podcast';
+import { SignalHigh, SignalHighMetadata } from './network/signal-high';
+import { SignalLow, SignalLowMetadata } from './network/signal-low';
+import { SignalMedium, SignalMediumMetadata } from './network/signal-medium';
+import { SignalZero, SignalZeroMetadata } from './network/signal-zero';
+import { Signal, SignalMetadata } from './network/signal';
+import { SmartphoneNfc, SmartphoneNfcMetadata } from './network/smartphone-nfc';
+import { WifiCog, WifiCogMetadata } from './network/wifi-cog';
+import { WifiHigh, WifiHighMetadata } from './network/wifi-high';
+import { WifiLow, WifiLowMetadata } from './network/wifi-low';
+import { WifiOff, WifiOffMetadata } from './network/wifi-off';
+import { WifiPen, WifiPenMetadata } from './network/wifi-pen';
+import { WifiSync, WifiSyncMetadata } from './network/wifi-sync';
+import { WifiZero, WifiZeroMetadata } from './network/wifi-zero';
+import { Wifi, WifiMetadata } from './network/wifi';
+import { BellDot, BellDotMetadata } from './notification/bell-dot';
+import { BellElectric, BellElectricMetadata } from './notification/bell-electric';
+import { BellMinus, BellMinusMetadata } from './notification/bell-minus';
+import { BellOff, BellOffMetadata } from './notification/bell-off';
+import { BellPlus, BellPlusMetadata } from './notification/bell-plus';
+import { BellRing, BellRingMetadata } from './notification/bell-ring';
+import { Bell, BellMetadata } from './notification/bell';
+import { EthernetPort, EthernetPortMetadata } from './notification/ethernet-port';
+import { LampChargeFilled, LampChargeFilledMetadata } from './notification/lamp-charge_filled';
+import { LampChargeRounded, LampChargeRoundedMetadata } from './notification/lamp-charge_rounded';
+import { LampOnFilled, LampOnFilledMetadata } from './notification/lamp-on_filled';
+import { LampOnRounded, LampOnRoundedMetadata } from './notification/lamp-on_rounded';
+import { LampSlashFilled, LampSlashFilledMetadata } from './notification/lamp-slash_filled';
+import { LampSlashRounded, LampSlashRoundedMetadata } from './notification/lamp-slash_rounded';
+import { Notification1Filled, Notification1FilledMetadata } from './notification/notification-1_filled';
+import { Notification1Rounded, Notification1RoundedMetadata } from './notification/notification-1_rounded';
+import { NotificationBingFilled, NotificationBingFilledMetadata } from './notification/notification-bing_filled';
+import { NotificationBingRounded, NotificationBingRoundedMetadata } from './notification/notification-bing_rounded';
+import { NotificationCircleRounded, NotificationCircleRoundedMetadata } from './notification/notification-circle_rounded';
+import { NotificationFavoriteFilled, NotificationFavoriteFilledMetadata } from './notification/notification-favorite_filled';
+import { NotificationFavoriteRounded, NotificationFavoriteRoundedMetadata } from './notification/notification-favorite_rounded';
+import { NotificationStatusFilled, NotificationStatusFilledMetadata } from './notification/notification-status_filled';
+import { NotificationStatusRounded, NotificationStatusRoundedMetadata } from './notification/notification-status_rounded';
+import { NotificationFilled, NotificationFilledMetadata } from './notification/notification_filled';
+import { NotificationRounded, NotificationRoundedMetadata } from './notification/notification_rounded';
+import { Accessibility, AccessibilityMetadata } from './others/accessibility';
+import { Activity, ActivityMetadata } from './others/activity';
+import { Album, AlbumMetadata } from './others/album';
+import { Amphora, AmphoraMetadata } from './others/amphora';
+import { Anchor, AnchorMetadata } from './others/anchor';
+import { Antenna, AntennaMetadata } from './others/antenna';
+import { Anvil, AnvilMetadata } from './others/anvil';
+import { Aperture, ApertureMetadata } from './others/aperture';
+import { Armchair, ArmchairMetadata } from './others/armchair';
+import { Atom, AtomMetadata } from './others/atom';
+import { Award, AwardMetadata } from './others/award';
+import { Axe, AxeMetadata } from './others/axe';
+import { Axis3d, Axis3dMetadata } from './others/axis-3d';
+import { Baby, BabyMetadata } from './others/baby';
+import { Backpack, BackpackMetadata } from './others/backpack';
+import { BaggageClaim, BaggageClaimMetadata } from './others/baggage-claim';
+import { Balloon, BalloonMetadata } from './others/balloon';
+import { Ban, BanMetadata } from './others/ban';
+import { Bandage, BandageMetadata } from './others/bandage';
+import { Barcode, BarcodeMetadata } from './others/barcode';
+import { Barrel, BarrelMetadata } from './others/barrel';
+import { Baseline, BaselineMetadata } from './others/baseline';
+import { Bath, BathMetadata } from './others/bath';
+import { Beaker, BeakerMetadata } from './others/beaker';
+import { BedDouble, BedDoubleMetadata } from './others/bed-double';
+import { BedSingle, BedSingleMetadata } from './others/bed-single';
+import { Bed, BedMetadata } from './others/bed';
+import { BicepsFlexed, BicepsFlexedMetadata } from './others/biceps-flexed';
+import { Binoculars, BinocularsMetadata } from './others/binoculars';
+import { Blend, BlendMetadata } from './others/blend';
+import { Blinds, BlindsMetadata } from './others/blinds';
+import { Blocks, BlocksMetadata } from './others/blocks';
+import { Bold, BoldMetadata } from './others/bold';
+import { Bolt, BoltMetadata } from './others/bolt';
+import { Bomb, BombMetadata } from './others/bomb';
+import { BoomBox, BoomBoxMetadata } from './others/boom-box';
+import { BottleWine, BottleWineMetadata } from './others/bottle-wine';
+import { BowArrow, BowArrowMetadata } from './others/bow-arrow';
+import { Box, BoxMetadata } from './others/box';
+import { Boxes, BoxesMetadata } from './others/boxes';
+import { BrainCircuit, BrainCircuitMetadata } from './others/brain-circuit';
+import { BrainCog, BrainCogMetadata } from './others/brain-cog';
+import { Brain, BrainMetadata } from './others/brain';
+import { BrickWallFire, BrickWallFireMetadata } from './others/brick-wall-fire';
+import { BrickWallShield, BrickWallShieldMetadata } from './others/brick-wall-shield';
+import { BrickWall, BrickWallMetadata } from './others/brick-wall';
+import { BriefcaseBusiness, BriefcaseBusinessMetadata } from './others/briefcase-business';
+import { BriefcaseConveyorBelt, BriefcaseConveyorBeltMetadata } from './others/briefcase-conveyor-belt';
+import { BriefcaseMedical, BriefcaseMedicalMetadata } from './others/briefcase-medical';
+import { Briefcase, BriefcaseMetadata } from './others/briefcase';
+import { BringToFront, BringToFrontMetadata } from './others/bring-to-front';
+import { Bubbles, BubblesMetadata } from './others/bubbles';
+import { Cable, CableMetadata } from './others/cable';
+import { CannabisOff, CannabisOffMetadata } from './others/cannabis-off';
+import { Cannabis, CannabisMetadata } from './others/cannabis';
+import { CaptionsOff, CaptionsOffMetadata } from './others/captions-off';
+import { Captions, CaptionsMetadata } from './others/captions';
+import { CardSim, CardSimMetadata } from './others/card-sim';
+import { CassetteTape, CassetteTapeMetadata } from './others/cassette-tape';
+import { Cast, CastMetadata } from './others/cast';
+import { ChefHat, ChefHatMetadata } from './others/chef-hat';
+import { Cherry, CherryMetadata } from './others/cherry';
+import { ChessBishop, ChessBishopMetadata } from './others/chess-bishop';
+import { ChessKing, ChessKingMetadata } from './others/chess-king';
+import { ChessKnight, ChessKnightMetadata } from './others/chess-knight';
+import { ChessPawn, ChessPawnMetadata } from './others/chess-pawn';
+import { ChessQueen, ChessQueenMetadata } from './others/chess-queen';
+import { ChessRook, ChessRookMetadata } from './others/chess-rook';
+import { Chromium, ChromiumMetadata } from './others/chromium';
+import { CigaretteOff, CigaretteOffMetadata } from './others/cigarette-off';
+import { Cigarette, CigaretteMetadata } from './others/cigarette';
+import { CircuitBoard, CircuitBoardMetadata } from './others/circuit-board';
+import { Citrus, CitrusMetadata } from './others/citrus';
+import { ClosedCaption, ClosedCaptionMetadata } from './others/closed-caption';
+import { Combine, CombineMetadata } from './others/combine';
+import { Command, CommandMetadata } from './others/command';
+import { Compass, CompassMetadata } from './others/compass';
+import { ConciergeBell, ConciergeBellMetadata } from './others/concierge-bell';
+import { Construction, ConstructionMetadata } from './others/construction';
+import { Container, ContainerMetadata } from './others/container';
+import { Copyleft, CopyleftMetadata } from './others/copyleft';
+import { Copyright, CopyrightMetadata } from './others/copyright';
+import { Cpu, CpuMetadata } from './others/cpu';
+import { CreativeCommons, CreativeCommonsMetadata } from './others/creative-commons';
+import { Croissant, CroissantMetadata } from './others/croissant';
+import { Cross, CrossMetadata } from './others/cross';
+import { Crosshair, CrosshairMetadata } from './others/crosshair';
+import { Crown, CrownMetadata } from './others/crown';
+import { Cuboid, CuboidMetadata } from './others/cuboid';
+import { CupSoda, CupSodaMetadata } from './others/cup-soda';
+import { Currency, CurrencyMetadata } from './others/currency';
+import { Cylinder, CylinderMetadata } from './others/cylinder';
+import { Dam, DamMetadata } from './others/dam';
+import { Delete, DeleteMetadata } from './others/delete';
+import { Dessert, DessertMetadata } from './others/dessert';
+import { Diameter, DiameterMetadata } from './others/diameter';
+import { DiamondMinus, DiamondMinusMetadata } from './others/diamond-minus';
+import { DiamondPercent, DiamondPercentMetadata } from './others/diamond-percent';
+import { DiamondPlus, DiamondPlusMetadata } from './others/diamond-plus';
+import { Diamond, DiamondMetadata } from './others/diamond';
+import { Dice1, Dice1Metadata } from './others/dice-1';
+import { Dice2, Dice2Metadata } from './others/dice-2';
+import { Dice3, Dice3Metadata } from './others/dice-3';
+import { Dice4, Dice4Metadata } from './others/dice-4';
+import { Dice5, Dice5Metadata } from './others/dice-5';
+import { Dice6, Dice6Metadata } from './others/dice-6';
+import { Dices, DicesMetadata } from './others/dices';
+import { Dock, DockMetadata } from './others/dock';
+import { DoorClosedLocked, DoorClosedLockedMetadata } from './others/door-closed-locked';
+import { DoorClosed, DoorClosedMetadata } from './others/door-closed';
+import { DoorOpen, DoorOpenMetadata } from './others/door-open';
+import { Download, DownloadMetadata } from './others/download';
+import { Drama, DramaMetadata } from './others/drama';
+import { Dribbble, DribbbleMetadata } from './others/dribbble';
+import { Drill, DrillMetadata } from './others/drill';
+import { Drone, DroneMetadata } from './others/drone';
+import { DropletOff, DropletOffMetadata } from './others/droplet-off';
+import { Droplet, DropletMetadata } from './others/droplet';
+import { Droplets, DropletsMetadata } from './others/droplets';
+import { Drum, DrumMetadata } from './others/drum';
+import { Drumstick, DrumstickMetadata } from './others/drumstick';
+import { Dumbbell, DumbbellMetadata } from './others/dumbbell';
+import { EarOff, EarOffMetadata } from './others/ear-off';
+import { Ear, EarMetadata } from './others/ear';
+import { EarthLock, EarthLockMetadata } from './others/earth-lock';
+import { Earth, EarthMetadata } from './others/earth';
+import { Eclipse, EclipseMetadata } from './others/eclipse';
+import { EllipsisVertical, EllipsisVerticalMetadata } from './others/ellipsis-vertical';
+import { Ellipsis, EllipsisMetadata } from './others/ellipsis';
+import { Expand, ExpandMetadata } from './others/expand';
+import { ExternalLink, ExternalLinkMetadata } from './others/external-link';
+import { EyeClosed, EyeClosedMetadata } from './others/eye-closed';
+import { EyeOff, EyeOffMetadata } from './others/eye-off';
+import { Eye, EyeMetadata } from './others/eye';
+import { Facebook, FacebookMetadata } from './others/facebook';
+import { Fan, FanMetadata } from './others/fan';
+import { FastForward, FastForwardMetadata } from './others/fast-forward';
+import { Feather, FeatherMetadata } from './others/feather';
+import { Fence, FenceMetadata } from './others/fence';
+import { FerrisWheel, FerrisWheelMetadata } from './others/ferris-wheel';
+import { Figma, FigmaMetadata } from './others/figma';
+import { Film, FilmMetadata } from './others/film';
+import { FingerprintPattern, FingerprintPatternMetadata } from './others/fingerprint-pattern';
+import { FireExtinguisher, FireExtinguisherMetadata } from './others/fire-extinguisher';
+import { FishingHook, FishingHookMetadata } from './others/fishing-hook';
+import { FlagOff, FlagOffMetadata } from './others/flag-off';
+import { FlagTriangleLeft, FlagTriangleLeftMetadata } from './others/flag-triangle-left';
+import { FlagTriangleRight, FlagTriangleRightMetadata } from './others/flag-triangle-right';
+import { Flag, FlagMetadata } from './others/flag';
+import { FlameKindling, FlameKindlingMetadata } from './others/flame-kindling';
+import { Flame, FlameMetadata } from './others/flame';
+import { FlashlightOff, FlashlightOffMetadata } from './others/flashlight-off';
+import { Flashlight, FlashlightMetadata } from './others/flashlight';
+import { FlipHorizontal2, FlipHorizontal2Metadata } from './others/flip-horizontal-2';
+import { FlipVertical2, FlipVertical2Metadata } from './others/flip-vertical-2';
+import { Focus, FocusMetadata } from './others/focus';
+import { FoldHorizontal, FoldHorizontalMetadata } from './others/fold-horizontal';
+import { FoldVertical, FoldVerticalMetadata } from './others/fold-vertical';
+import { Footprints, FootprintsMetadata } from './others/footprints';
+import { Form, FormMetadata } from './others/form';
+import { Forward, ForwardMetadata } from './others/forward';
+import { Framer, FramerMetadata } from './others/framer';
+import { Frown, FrownMetadata } from './others/frown';
+import { Fuel, FuelMetadata } from './others/fuel';
+import { FunnelPlus, FunnelPlusMetadata } from './others/funnel-plus';
+import { FunnelX, FunnelXMetadata } from './others/funnel-x';
+import { Funnel, FunnelMetadata } from './others/funnel';
+import { Gamepad2, Gamepad2Metadata } from './others/gamepad-2';
+import { GamepadDirectional, GamepadDirectionalMetadata } from './others/gamepad-directional';
+import { Gamepad, GamepadMetadata } from './others/gamepad';
+import { Gauge, GaugeMetadata } from './others/gauge';
+import { Gavel, GavelMetadata } from './others/gavel';
+import { Gem, GemMetadata } from './others/gem';
+import { GeorgianLari, GeorgianLariMetadata } from './others/georgian-lari';
+import { Ghost, GhostMetadata } from './others/ghost';
+import { Gift, GiftMetadata } from './others/gift';
+import { Github, GithubMetadata } from './others/github';
+import { Gitlab, GitlabMetadata } from './others/gitlab';
+import { GlassWater, GlassWaterMetadata } from './others/glass-water';
+import { Glasses, GlassesMetadata } from './others/glasses';
+import { GlobeLock, GlobeLockMetadata } from './others/globe-lock';
+import { GlobeOff, GlobeOffMetadata } from './others/globe-off';
+import { GlobeX, GlobeXMetadata } from './others/globe-x';
+import { Globe, GlobeMetadata } from './others/globe';
+import { Goal, GoalMetadata } from './others/goal';
+import { Gpu, GpuMetadata } from './others/gpu';
+import { GraduationCap, GraduationCapMetadata } from './others/graduation-cap';
+import { Grape, GrapeMetadata } from './others/grape';
+import { Group, GroupMetadata } from './others/group';
+import { Guitar, GuitarMetadata } from './others/guitar';
+import { Ham, HamMetadata } from './others/ham';
+import { Hamburger, HamburgerMetadata } from './others/hamburger';
+import { Hammer, HammerMetadata } from './others/hammer';
+import { HandCoins, HandCoinsMetadata } from './others/hand-coins';
+import { HandFist, HandFistMetadata } from './others/hand-fist';
+import { HandGrab, HandGrabMetadata } from './others/hand-grab';
+import { HandHeart, HandHeartMetadata } from './others/hand-heart';
+import { HandHelping, HandHelpingMetadata } from './others/hand-helping';
+import { HandMetal, HandMetalMetadata } from './others/hand-metal';
+import { HandPlatter, HandPlatterMetadata } from './others/hand-platter';
+import { Hand, HandMetadata } from './others/hand';
+import { Handbag, HandbagMetadata } from './others/handbag';
+import { Handshake, HandshakeMetadata } from './others/handshake';
+import { HardDriveDownload, HardDriveDownloadMetadata } from './others/hard-drive-download';
+import { HardDriveUpload, HardDriveUploadMetadata } from './others/hard-drive-upload';
+import { HardDrive, HardDriveMetadata } from './others/hard-drive';
+import { HardHat, HardHatMetadata } from './others/hard-hat';
+import { HatGlasses, HatGlassesMetadata } from './others/hat-glasses';
+import { Haze, HazeMetadata } from './others/haze';
+import { Hd, HdMetadata } from './others/hd';
+import { HeartCrack, HeartCrackMetadata } from './others/heart-crack';
+import { HeartHandshake, HeartHandshakeMetadata } from './others/heart-handshake';
+import { HeartMinus, HeartMinusMetadata } from './others/heart-minus';
+import { HeartOff, HeartOffMetadata } from './others/heart-off';
+import { HeartPlus, HeartPlusMetadata } from './others/heart-plus';
+import { HeartPulse, HeartPulseMetadata } from './others/heart-pulse';
+import { Heart, HeartMetadata } from './others/heart';
+import { Heater, HeaterMetadata } from './others/heater';
+import { Helicopter, HelicopterMetadata } from './others/helicopter';
+import { Hexagon, HexagonMetadata } from './others/hexagon';
+import { Highlighter, HighlighterMetadata } from './others/highlighter';
+import { History, HistoryMetadata } from './others/history';
+import { HopOff, HopOffMetadata } from './others/hop-off';
+import { Hop, HopMetadata } from './others/hop';
+import { Hourglass, HourglassMetadata } from './others/hourglass';
+import { Import, ImportMetadata } from './others/import';
+import { Inbox, InboxMetadata } from './others/inbox';
+import { Infinity, InfinityMetadata } from './others/infinity';
+import { Info, InfoMetadata } from './others/info';
+import { InspectionPanel, InspectionPanelMetadata } from './others/inspection-panel';
+import { Instagram, InstagramMetadata } from './others/instagram';
+import { IterationCcw, IterationCcwMetadata } from './others/iteration-ccw';
+import { IterationCw, IterationCwMetadata } from './others/iteration-cw';
+import { Joystick, JoystickMetadata } from './others/joystick';
+import { Kanban, KanbanMetadata } from './others/kanban';
+import { Kayak, KayakMetadata } from './others/kayak';
+import { LandPlot, LandPlotMetadata } from './others/land-plot';
+import { LassoSelect, LassoSelectMetadata } from './others/lasso-select';
+import { Lasso, LassoMetadata } from './others/lasso';
+import { Lectern, LecternMetadata } from './others/lectern';
+import { LensConcave, LensConcaveMetadata } from './others/lens-concave';
+import { LensConvex, LensConvexMetadata } from './others/lens-convex';
+import { LifeBuoy, LifeBuoyMetadata } from './others/life-buoy';
+import { Ligature, LigatureMetadata } from './others/ligature';
+import { LineDotRightHorizontal, LineDotRightHorizontalMetadata } from './others/line-dot-right-horizontal';
+import { LineSquiggle, LineSquiggleMetadata } from './others/line-squiggle';
+import { Link2Off, Link2OffMetadata } from './others/link-2-off';
+import { Link2, Link2Metadata } from './others/link-2';
+import { Link, LinkMetadata } from './others/link';
+import { Linkedin, LinkedinMetadata } from './others/linkedin';
+import { LoaderCircle, LoaderCircleMetadata } from './others/loader-circle';
+import { LoaderPinwheel, LoaderPinwheelMetadata } from './others/loader-pinwheel';
+import { Loader, LoaderMetadata } from './others/loader';
+import { LogIn, LogInMetadata } from './others/log-in';
+import { LogOut, LogOutMetadata } from './others/log-out';
+import { Logs, LogsMetadata } from './others/logs';
+import { Lollipop, LollipopMetadata } from './others/lollipop';
+import { Luggage, LuggageMetadata } from './others/luggage';
+import { Magnet, MagnetMetadata } from './others/magnet';
+import { MarsStroke, MarsStrokeMetadata } from './others/mars-stroke';
+import { Mars, MarsMetadata } from './others/mars';
+import { Martini, MartiniMetadata } from './others/martini';
+import { Maximize2, Maximize2Metadata } from './others/maximize-2';
+import { Maximize, MaximizeMetadata } from './others/maximize';
+import { Medal, MedalMetadata } from './others/medal';
+import { Meh, MehMetadata } from './others/meh';
+import { MemoryStick, MemoryStickMetadata } from './others/memory-stick';
+import { Menu, MenuMetadata } from './others/menu';
+import { Merge, MergeMetadata } from './others/merge';
+import { Metronome, MetronomeMetadata } from './others/metronome';
+import { Microchip, MicrochipMetadata } from './others/microchip';
+import { Microscope, MicroscopeMetadata } from './others/microscope';
+import { Microwave, MicrowaveMetadata } from './others/microwave';
+import { Milestone, MilestoneMetadata } from './others/milestone';
+import { MilkOff, MilkOffMetadata } from './others/milk-off';
+import { Milk, MilkMetadata } from './others/milk';
+import { Minimize2, Minimize2Metadata } from './others/minimize-2';
+import { Minimize, MinimizeMetadata } from './others/minimize';
+import { MirrorRectangular, MirrorRectangularMetadata } from './others/mirror-rectangular';
+import { MirrorRound, MirrorRoundMetadata } from './others/mirror-round';
+import { MountainSnow, MountainSnowMetadata } from './others/mountain-snow';
+import { Mountain, MountainMetadata } from './others/mountain';
+import { Newspaper, NewspaperMetadata } from './others/newspaper';
+import { NonBinary, NonBinaryMetadata } from './others/non-binary';
+import { OctagonAlert, OctagonAlertMetadata } from './others/octagon-alert';
+import { OctagonMinus, OctagonMinusMetadata } from './others/octagon-minus';
+import { OctagonPause, OctagonPauseMetadata } from './others/octagon-pause';
+import { OctagonX, OctagonXMetadata } from './others/octagon-x';
+import { Octagon, OctagonMetadata } from './others/octagon';
+import { Option, OptionMetadata } from './others/option';
+import { Origami, OrigamiMetadata } from './others/origami';
+import { Package2, Package2Metadata } from './others/package-2';
+import { PackageCheck, PackageCheckMetadata } from './others/package-check';
+import { PackageMinus, PackageMinusMetadata } from './others/package-minus';
+import { PackageOpen, PackageOpenMetadata } from './others/package-open';
+import { PackagePlus, PackagePlusMetadata } from './others/package-plus';
+import { PackageSearch, PackageSearchMetadata } from './others/package-search';
+import { PackageX, PackageXMetadata } from './others/package-x';
+import { Package, PackageMetadata } from './others/package';
+import { ParkingMeter, ParkingMeterMetadata } from './others/parking-meter';
+import { PartyPopper, PartyPopperMetadata } from './others/party-popper';
+import { Pentagon, PentagonMetadata } from './others/pentagon';
+import { PersonStanding, PersonStandingMetadata } from './others/person-standing';
+import { Piano, PianoMetadata } from './others/piano';
+import { Pickaxe, PickaxeMetadata } from './others/pickaxe';
+import { PictureInPicture2, PictureInPicture2Metadata } from './others/picture-in-picture-2';
+import { PictureInPicture, PictureInPictureMetadata } from './others/picture-in-picture';
+import { PiggyBank, PiggyBankMetadata } from './others/piggy-bank';
+import { PilcrowLeft, PilcrowLeftMetadata } from './others/pilcrow-left';
+import { PilcrowRight, PilcrowRightMetadata } from './others/pilcrow-right';
+import { Pilcrow, PilcrowMetadata } from './others/pilcrow';
+import { PinOff, PinOffMetadata } from './others/pin-off';
+import { Pin, PinMetadata } from './others/pin';
+import { Plug2, Plug2Metadata } from './others/plug-2';
+import { PlugZap, PlugZapMetadata } from './others/plug-zap';
+import { Plug, PlugMetadata } from './others/plug';
+import { PocketKnife, PocketKnifeMetadata } from './others/pocket-knife';
+import { Pocket, PocketMetadata } from './others/pocket';
+import { Popcorn, PopcornMetadata } from './others/popcorn';
+import { Popsicle, PopsicleMetadata } from './others/popsicle';
+import { PowerOff, PowerOffMetadata } from './others/power-off';
+import { Power, PowerMetadata } from './others/power';
+import { Puzzle, PuzzleMetadata } from './others/puzzle';
+import { Pyramid, PyramidMetadata } from './others/pyramid';
+import { QrCode, QrCodeMetadata } from './others/qr-code';
+import { Quote, QuoteMetadata } from './others/quote';
+import { Radar, RadarMetadata } from './others/radar';
+import { Radiation, RadiationMetadata } from './others/radiation';
+import { Radical, RadicalMetadata } from './others/radical';
+import { RadioReceiver, RadioReceiverMetadata } from './others/radio-receiver';
+import { RadioTower, RadioTowerMetadata } from './others/radio-tower';
+import { Radio, RadioMetadata } from './others/radio';
+import { Radius, RadiusMetadata } from './others/radius';
+import { RailSymbol, RailSymbolMetadata } from './others/rail-symbol';
+import { Rainbow, RainbowMetadata } from './others/rainbow';
+import { Ratio, RatioMetadata } from './others/ratio';
+import { ReceiptCent, ReceiptCentMetadata } from './others/receipt-cent';
+import { ReceiptEuro, ReceiptEuroMetadata } from './others/receipt-euro';
+import { ReceiptIndianRupee, ReceiptIndianRupeeMetadata } from './others/receipt-indian-rupee';
+import { ReceiptJapaneseYen, ReceiptJapaneseYenMetadata } from './others/receipt-japanese-yen';
+import { ReceiptPoundSterling, ReceiptPoundSterlingMetadata } from './others/receipt-pound-sterling';
+import { ReceiptRussianRuble, ReceiptRussianRubleMetadata } from './others/receipt-russian-ruble';
+import { ReceiptSwissFranc, ReceiptSwissFrancMetadata } from './others/receipt-swiss-franc';
+import { ReceiptText, ReceiptTextMetadata } from './others/receipt-text';
+import { ReceiptTurkishLira, ReceiptTurkishLiraMetadata } from './others/receipt-turkish-lira';
+import { Receipt, ReceiptMetadata } from './others/receipt';
+import { RectangleCircle, RectangleCircleMetadata } from './others/rectangle-circle';
+import { RectangleEllipsis, RectangleEllipsisMetadata } from './others/rectangle-ellipsis';
+import { RectangleGoggles, RectangleGogglesMetadata } from './others/rectangle-goggles';
+import { RectangleHorizontal, RectangleHorizontalMetadata } from './others/rectangle-horizontal';
+import { RectangleVertical, RectangleVerticalMetadata } from './others/rectangle-vertical';
+import { Recycle, RecycleMetadata } from './others/recycle';
+import { RefreshCcwDot, RefreshCcwDotMetadata } from './others/refresh-ccw-dot';
+import { RefreshCcw, RefreshCcwMetadata } from './others/refresh-ccw';
+import { RefreshCwOff, RefreshCwOffMetadata } from './others/refresh-cw-off';
+import { RefreshCw, RefreshCwMetadata } from './others/refresh-cw';
+import { Refrigerator, RefrigeratorMetadata } from './others/refrigerator';
+import { Regex, RegexMetadata } from './others/regex';
+import { Repeat1, Repeat1Metadata } from './others/repeat-1';
+import { Repeat2, Repeat2Metadata } from './others/repeat-2';
+import { Repeat, RepeatMetadata } from './others/repeat';
+import { ReplaceAll, ReplaceAllMetadata } from './others/replace-all';
+import { Replace, ReplaceMetadata } from './others/replace';
+import { ReplyAll, ReplyAllMetadata } from './others/reply-all';
+import { Reply, ReplyMetadata } from './others/reply';
+import { Ribbon, RibbonMetadata } from './others/ribbon';
+import { Rocket, RocketMetadata } from './others/rocket';
+import { RockingChair, RockingChairMetadata } from './others/rocking-chair';
+import { RollerCoaster, RollerCoasterMetadata } from './others/roller-coaster';
+import { Rose, RoseMetadata } from './others/rose';
+import { Rotate3d, Rotate3dMetadata } from './others/rotate-3d';
+import { RotateCcwKey, RotateCcwKeyMetadata } from './others/rotate-ccw-key';
+import { RotateCcwSquare, RotateCcwSquareMetadata } from './others/rotate-ccw-square';
+import { RotateCcw, RotateCcwMetadata } from './others/rotate-ccw';
+import { RotateCwSquare, RotateCwSquareMetadata } from './others/rotate-cw-square';
+import { RotateCw, RotateCwMetadata } from './others/rotate-cw';
+import { RouteOff, RouteOffMetadata } from './others/route-off';
+import { Route, RouteMetadata } from './others/route';
+import { Router, RouterMetadata } from './others/router';
+import { Rss, RssMetadata } from './others/rss';
+import { RulerDimensionLine, RulerDimensionLineMetadata } from './others/ruler-dimension-line';
+import { Ruler, RulerMetadata } from './others/ruler';
+import { RussianRuble, RussianRubleMetadata } from './others/russian-ruble';
+import { Sailboat, SailboatMetadata } from './others/sailboat';
+import { SatelliteDish, SatelliteDishMetadata } from './others/satellite-dish';
+import { Satellite, SatelliteMetadata } from './others/satellite';
+import { SaudiRiyal, SaudiRiyalMetadata } from './others/saudi-riyal';
+import { SaveAll, SaveAllMetadata } from './others/save-all';
+import { SaveOff, SaveOffMetadata } from './others/save-off';
+import { Save, SaveMetadata } from './others/save';
+import { Scale3d, Scale3dMetadata } from './others/scale-3d';
+import { Scale, ScaleMetadata } from './others/scale';
+import { Scaling, ScalingMetadata } from './others/scaling';
+import { ScissorsLineDashed, ScissorsLineDashedMetadata } from './others/scissors-line-dashed';
+import { Scissors, ScissorsMetadata } from './others/scissors';
+import { Scooter, ScooterMetadata } from './others/scooter';
+import { ScrollText, ScrollTextMetadata } from './others/scroll-text';
+import { Scroll, ScrollMetadata } from './others/scroll';
+import { SearchAlert, SearchAlertMetadata } from './others/search-alert';
+import { SearchCheck, SearchCheckMetadata } from './others/search-check';
+import { SearchCode, SearchCodeMetadata } from './others/search-code';
+import { SearchSlash, SearchSlashMetadata } from './others/search-slash';
+import { SearchX, SearchXMetadata } from './others/search-x';
+import { Search, SearchMetadata } from './others/search';
+import { Section, SectionMetadata } from './others/section';
+import { SendHorizontal, SendHorizontalMetadata } from './others/send-horizontal';
+import { SendToBack, SendToBackMetadata } from './others/send-to-back';
+import { Send, SendMetadata } from './others/send';
+import { ServerCog, ServerCogMetadata } from './others/server-cog';
+import { ServerCrash, ServerCrashMetadata } from './others/server-crash';
+import { ServerOff, ServerOffMetadata } from './others/server-off';
+import { Server, ServerMetadata } from './others/server';
+import { Settings2, Settings2Metadata } from './others/settings-2';
+import { Settings, SettingsMetadata } from './others/settings';
+import { Shapes, ShapesMetadata } from './others/shapes';
+import { Share2, Share2Metadata } from './others/share-2';
+import { Share, ShareMetadata } from './others/share';
+import { Sheet, SheetMetadata } from './others/sheet';
+import { ShelvingUnit, ShelvingUnitMetadata } from './others/shelving-unit';
+import { ShipWheel, ShipWheelMetadata } from './others/ship-wheel';
+import { Ship, ShipMetadata } from './others/ship';
+import { Shirt, ShirtMetadata } from './others/shirt';
+import { ShoppingBag, ShoppingBagMetadata } from './others/shopping-bag';
+import { ShoppingBasket, ShoppingBasketMetadata } from './others/shopping-basket';
+import { ShoppingCart, ShoppingCartMetadata } from './others/shopping-cart';
+import { Shovel, ShovelMetadata } from './others/shovel';
+import { ShowerHead, ShowerHeadMetadata } from './others/shower-head';
+import { Shredder, ShredderMetadata } from './others/shredder';
+import { Shrink, ShrinkMetadata } from './others/shrink';
+import { Shuffle, ShuffleMetadata } from './others/shuffle';
+import { Sigma, SigmaMetadata } from './others/sigma';
+import { Signature, SignatureMetadata } from './others/signature';
+import { SignpostBig, SignpostBigMetadata } from './others/signpost-big';
+import { Signpost, SignpostMetadata } from './others/signpost';
+import { Siren, SirenMetadata } from './others/siren';
+import { Skull, SkullMetadata } from './others/skull';
+import { Slack, SlackMetadata } from './others/slack';
+import { Slash, SlashMetadata } from './others/slash';
+import { Slice, SliceMetadata } from './others/slice';
+import { SlidersHorizontal, SlidersHorizontalMetadata } from './others/sliders-horizontal';
+import { SlidersVertical, SlidersVerticalMetadata } from './others/sliders-vertical';
+import { SmartphoneCharging, SmartphoneChargingMetadata } from './others/smartphone-charging';
+import { Snowflake, SnowflakeMetadata } from './others/snowflake';
+import { SoapDispenserDroplet, SoapDispenserDropletMetadata } from './others/soap-dispenser-droplet';
+import { Sofa, SofaMetadata } from './others/sofa';
+import { SolarPanel, SolarPanelMetadata } from './others/solar-panel';
+import { Soup, SoupMetadata } from './others/soup';
+import { Space, SpaceMetadata } from './others/space';
+import { Spade, SpadeMetadata } from './others/spade';
+import { Sparkle, SparkleMetadata } from './others/sparkle';
+import { Sparkles, SparklesMetadata } from './others/sparkles';
+import { Speech, SpeechMetadata } from './others/speech';
+import { SplinePointer, SplinePointerMetadata } from './others/spline-pointer';
+import { Spline, SplineMetadata } from './others/spline';
+import { Split, SplitMetadata } from './others/split';
+import { Spool, SpoolMetadata } from './others/spool';
+import { Spotlight, SpotlightMetadata } from './others/spotlight';
+import { SprayCan, SprayCanMetadata } from './others/spray-can';
+import { Stamp, StampMetadata } from './others/stamp';
+import { StarHalf, StarHalfMetadata } from './others/star-half';
+import { StarOff, StarOffMetadata } from './others/star-off';
+import { Star, StarMetadata } from './others/star';
+import { Sticker, StickerMetadata } from './others/sticker';
+import { StickyNote, StickyNoteMetadata } from './others/sticky-note';
+import { Stone, StoneMetadata } from './others/stone';
+import { Strikethrough, StrikethroughMetadata } from './others/strikethrough';
+import { Subscript, SubscriptMetadata } from './others/subscript';
+import { Superscript, SuperscriptMetadata } from './others/superscript';
+import { SwatchBook, SwatchBookMetadata } from './others/swatch-book';
+import { SwitchCamera, SwitchCameraMetadata } from './others/switch-camera';
+import { Sword, SwordMetadata } from './others/sword';
+import { Swords, SwordsMetadata } from './others/swords';
+import { Tag, TagMetadata } from './others/tag';
+import { Tags, TagsMetadata } from './others/tags';
+import { Tangent, TangentMetadata } from './others/tangent';
+import { Target, TargetMetadata } from './others/target';
+import { Telescope, TelescopeMetadata } from './others/telescope';
+import { Terminal, TerminalMetadata } from './others/terminal';
+import { Theater, TheaterMetadata } from './others/theater';
+import { ThumbsDown, ThumbsDownMetadata } from './others/thumbs-down';
+import { ThumbsUp, ThumbsUpMetadata } from './others/thumbs-up';
+import { TicketCheck, TicketCheckMetadata } from './others/ticket-check';
+import { TicketMinus, TicketMinusMetadata } from './others/ticket-minus';
+import { TicketPercent, TicketPercentMetadata } from './others/ticket-percent';
+import { TicketPlus, TicketPlusMetadata } from './others/ticket-plus';
+import { TicketSlash, TicketSlashMetadata } from './others/ticket-slash';
+import { TicketX, TicketXMetadata } from './others/ticket-x';
+import { Ticket, TicketMetadata } from './others/ticket';
+import { TicketsPlane, TicketsPlaneMetadata } from './others/tickets-plane';
+import { Tickets, TicketsMetadata } from './others/tickets';
+import { TimerOff, TimerOffMetadata } from './others/timer-off';
+import { TimerReset, TimerResetMetadata } from './others/timer-reset';
+import { Timer, TimerMetadata } from './others/timer';
+import { ToggleLeft, ToggleLeftMetadata } from './others/toggle-left';
+import { ToggleRight, ToggleRightMetadata } from './others/toggle-right';
+import { Toilet, ToiletMetadata } from './others/toilet';
+import { ToolCase, ToolCaseMetadata } from './others/tool-case';
+import { Toolbox, ToolboxMetadata } from './others/toolbox';
+import { Tornado, TornadoMetadata } from './others/tornado';
+import { Torus, TorusMetadata } from './others/torus';
+import { TowelRack, TowelRackMetadata } from './others/towel-rack';
+import { TowerControl, TowerControlMetadata } from './others/tower-control';
+import { ToyBrick, ToyBrickMetadata } from './others/toy-brick';
+import { Transgender, TransgenderMetadata } from './others/transgender';
+import { Trash2, Trash2Metadata } from './others/trash-2';
+import { Trash, TrashMetadata } from './others/trash';
+import { Trello, TrelloMetadata } from './others/trello';
+import { TriangleAlert, TriangleAlertMetadata } from './others/triangle-alert';
+import { Trophy, TrophyMetadata } from './others/trophy';
+import { TurkishLira, TurkishLiraMetadata } from './others/turkish-lira';
+import { Turntable, TurntableMetadata } from './others/turntable';
+import { Twitch, TwitchMetadata } from './others/twitch';
+import { Twitter, TwitterMetadata } from './others/twitter';
+import { UmbrellaOff, UmbrellaOffMetadata } from './others/umbrella-off';
+import { Umbrella, UmbrellaMetadata } from './others/umbrella';
+import { Underline, UnderlineMetadata } from './others/underline';
+import { UnfoldHorizontal, UnfoldHorizontalMetadata } from './others/unfold-horizontal';
+import { UnfoldVertical, UnfoldVerticalMetadata } from './others/unfold-vertical';
+import { Ungroup, UngroupMetadata } from './others/ungroup';
+import { Unlink2, Unlink2Metadata } from './others/unlink-2';
+import { Unlink, UnlinkMetadata } from './others/unlink';
+import { Unplug, UnplugMetadata } from './others/unplug';
+import { Upload, UploadMetadata } from './others/upload';
+import { Usb, UsbMetadata } from './others/usb';
+import { UtensilsCrossed, UtensilsCrossedMetadata } from './others/utensils-crossed';
+import { Utensils, UtensilsMetadata } from './others/utensils';
+import { UtilityPole, UtilityPoleMetadata } from './others/utility-pole';
+import { Van, VanMetadata } from './others/van';
+import { Variable, VariableMetadata } from './others/variable';
+import { Vault, VaultMetadata } from './others/vault';
+import { VectorSquare, VectorSquareMetadata } from './others/vector-square';
+import { Vegan, VeganMetadata } from './others/vegan';
+import { VenetianMask, VenetianMaskMetadata } from './others/venetian-mask';
+import { VenusAndMars, VenusAndMarsMetadata } from './others/venus-and-mars';
+import { Venus, VenusMetadata } from './others/venus';
+import { VibrateOff, VibrateOffMetadata } from './others/vibrate-off';
+import { Vibrate, VibrateMetadata } from './others/vibrate';
+import { View, ViewMetadata } from './others/view';
+import { Voicemail, VoicemailMetadata } from './others/voicemail';
+import { Volleyball, VolleyballMetadata } from './others/volleyball';
+import { Vote, VoteMetadata } from './others/vote';
+import { Wallpaper, WallpaperMetadata } from './others/wallpaper';
+import { WandSparkles, WandSparklesMetadata } from './others/wand-sparkles';
+import { Wand, WandMetadata } from './others/wand';
+import { Warehouse, WarehouseMetadata } from './others/warehouse';
+import { WavesArrowDown, WavesArrowDownMetadata } from './others/waves-arrow-down';
+import { WavesArrowUp, WavesArrowUpMetadata } from './others/waves-arrow-up';
+import { WavesLadder, WavesLadderMetadata } from './others/waves-ladder';
+import { Waves, WavesMetadata } from './others/waves';
+import { Waypoints, WaypointsMetadata } from './others/waypoints';
+import { Webcam, WebcamMetadata } from './others/webcam';
+import { WebhookOff, WebhookOffMetadata } from './others/webhook-off';
+import { Webhook, WebhookMetadata } from './others/webhook';
+import { WeightTilde, WeightTildeMetadata } from './others/weight-tilde';
+import { Weight, WeightMetadata } from './others/weight';
+import { WheatOff, WheatOffMetadata } from './others/wheat-off';
+import { Wheat, WheatMetadata } from './others/wheat';
+import { WholeWord, WholeWordMetadata } from './others/whole-word';
+import { WindArrowDown, WindArrowDownMetadata } from './others/wind-arrow-down';
+import { Wind, WindMetadata } from './others/wind';
+import { WineOff, WineOffMetadata } from './others/wine-off';
+import { Wine, WineMetadata } from './others/wine';
+import { Workflow, WorkflowMetadata } from './others/workflow';
+import { Wrench, WrenchMetadata } from './others/wrench';
+import { XLineTop, XLineTopMetadata } from './others/x-line-top';
+import { X, XMetadata } from './others/x';
+import { Youtube, YoutubeMetadata } from './others/youtube';
+import { ZapOff, ZapOffMetadata } from './others/zap-off';
+import { Zap, ZapMetadata } from './others/zap';
+import { ZoomIn, ZoomInMetadata } from './others/zoom-in';
+import { ZoomOut, ZoomOutMetadata } from './others/zoom-out';
+import { PanelBottomClose, PanelBottomCloseMetadata } from './panel/panel-bottom-close';
+import { PanelBottomDashed, PanelBottomDashedMetadata } from './panel/panel-bottom-dashed';
+import { PanelBottomOpen, PanelBottomOpenMetadata } from './panel/panel-bottom-open';
+import { PanelBottom, PanelBottomMetadata } from './panel/panel-bottom';
+import { PanelLeftClose, PanelLeftCloseMetadata } from './panel/panel-left-close';
+import { PanelLeftDashed, PanelLeftDashedMetadata } from './panel/panel-left-dashed';
+import { PanelLeftOpen, PanelLeftOpenMetadata } from './panel/panel-left-open';
+import { PanelLeftRightDashed, PanelLeftRightDashedMetadata } from './panel/panel-left-right-dashed';
+import { PanelLeft, PanelLeftMetadata } from './panel/panel-left';
+import { PanelRightClose, PanelRightCloseMetadata } from './panel/panel-right-close';
+import { PanelRightDashed, PanelRightDashedMetadata } from './panel/panel-right-dashed';
+import { PanelRightOpen, PanelRightOpenMetadata } from './panel/panel-right-open';
+import { PanelRight, PanelRightMetadata } from './panel/panel-right';
+import { PanelTopBottomDashed, PanelTopBottomDashedMetadata } from './panel/panel-top-bottom-dashed';
+import { PanelTopClose, PanelTopCloseMetadata } from './panel/panel-top-close';
+import { PanelTopDashed, PanelTopDashedMetadata } from './panel/panel-top-dashed';
+import { PanelTopOpen, PanelTopOpenMetadata } from './panel/panel-top-open';
+import { PanelTop, PanelTopMetadata } from './panel/panel-top';
+import { PanelsLeftBottom, PanelsLeftBottomMetadata } from './panel/panels-left-bottom';
+import { PanelsRightBottom, PanelsRightBottomMetadata } from './panel/panels-right-bottom';
+import { PanelsTopLeft, PanelsTopLeftMetadata } from './panel/panels-top-left';
+import { ScanBarcode, ScanBarcodeMetadata } from './scan/scan-barcode';
+import { ScanEye, ScanEyeMetadata } from './scan/scan-eye';
+import { ScanFace, ScanFaceMetadata } from './scan/scan-face';
+import { ScanHeart, ScanHeartMetadata } from './scan/scan-heart';
+import { ScanLine, ScanLineMetadata } from './scan/scan-line';
+import { ScanQrCode, ScanQrCodeMetadata } from './scan/scan-qr-code';
+import { ScanSearch, ScanSearchMetadata } from './scan/scan-search';
+import { ScanText, ScanTextMetadata } from './scan/scan-text';
+import { Scan, ScanMetadata } from './scan/scan';
+import { AlarmFilled, AlarmFilledMetadata } from './security/alarm_filled';
+import { AlarmRounded, AlarmRoundedMetadata } from './security/alarm_rounded';
+import { CheckFilled, CheckFilledMetadata } from './security/check_filled';
+import { CheckRounded, CheckRoundedMetadata } from './security/check_rounded';
+import { EyeSlashFilled, EyeSlashFilledMetadata } from './security/eye-slash_filled';
+import { EyeSlashRounded, EyeSlashRoundedMetadata } from './security/eye-slash_rounded';
+import { EyeFilled, EyeFilledMetadata } from './security/eye_filled';
+import { EyeRounded, EyeRoundedMetadata } from './security/eye_rounded';
+import { FingerCricleFilled, FingerCricleFilledMetadata } from './security/finger-cricle_filled';
+import { FingerCricleRounded, FingerCricleRoundedMetadata } from './security/finger-cricle_rounded';
+import { FingerScanFilled, FingerScanFilledMetadata } from './security/finger-scan_filled';
+import { FingerScanRounded, FingerScanRoundedMetadata } from './security/finger-scan_rounded';
+import { KeyRound, KeyRoundMetadata } from './security/key-round';
+import { KeySquare, KeySquareMetadata } from './security/key-square';
+import { KeySquareFilled, KeySquareFilledMetadata } from './security/key-square_filled';
+import { KeySquareRounded, KeySquareRoundedMetadata } from './security/key-square_rounded';
+import { Key, KeyMetadata } from './security/key';
+import { KeyFilled, KeyFilledMetadata } from './security/key_filled';
+import { KeyRounded, KeyRoundedMetadata } from './security/key_rounded';
+import { Lock1Filled, Lock1FilledMetadata } from './security/lock-1_filled';
+import { Lock1Rounded, Lock1RoundedMetadata } from './security/lock-1_rounded';
+import { LockCircleFilled, LockCircleFilledMetadata } from './security/lock-circle_filled';
+import { LockCircleRounded, LockCircleRoundedMetadata } from './security/lock-circle_rounded';
+import { LockKeyholeOpen, LockKeyholeOpenMetadata } from './security/lock-keyhole-open';
+import { LockKeyhole, LockKeyholeMetadata } from './security/lock-keyhole';
+import { LockOpen, LockOpenMetadata } from './security/lock-open';
+import { LockSlashFilled, LockSlashFilledMetadata } from './security/lock-slash_filled';
+import { LockSlashRounded, LockSlashRoundedMetadata } from './security/lock-slash_rounded';
+import { Lock, LockMetadata } from './security/lock';
+import { LockFilled, LockFilledMetadata } from './security/lock_filled';
+import { LockRounded, LockRoundedMetadata } from './security/lock_rounded';
+import { PasswordCheckFilled, PasswordCheckFilledMetadata } from './security/password-check_filled';
+import { PasswordCheckRounded, PasswordCheckRoundedMetadata } from './security/password-check_rounded';
+import { ScanBarcodeFilled, ScanBarcodeFilledMetadata } from './security/scan-barcode_filled';
+import { ScanBarcodeRounded, ScanBarcodeRoundedMetadata } from './security/scan-barcode_rounded';
+import { ScanFilled, ScanFilledMetadata } from './security/scan_filled';
+import { ScanRounded, ScanRoundedMetadata } from './security/scan_rounded';
+import { ScannerFilled, ScannerFilledMetadata } from './security/scanner_filled';
+import { ScannerRounded, ScannerRoundedMetadata } from './security/scanner_rounded';
+import { ScanningFilled, ScanningFilledMetadata } from './security/scanning_filled';
+import { ScanningRounded, ScanningRoundedMetadata } from './security/scanning_rounded';
+import { SecuritySafeFilled, SecuritySafeFilledMetadata } from './security/security-safe_filled';
+import { SecuritySafeRounded, SecuritySafeRoundedMetadata } from './security/security-safe_rounded';
+import { SecurityUserFilled, SecurityUserFilledMetadata } from './security/security-user_filled';
+import { SecurityUserRounded, SecurityUserRoundedMetadata } from './security/security-user_rounded';
+import { SecurityFilled, SecurityFilledMetadata } from './security/security_filled';
+import { SecurityRounded, SecurityRoundedMetadata } from './security/security_rounded';
+import { ShieldCrossFilled, ShieldCrossFilledMetadata } from './security/shield-cross_filled';
+import { ShieldCrossRounded, ShieldCrossRoundedMetadata } from './security/shield-cross_rounded';
+import { ShieldSearchFilled, ShieldSearchFilledMetadata } from './security/shield-search_filled';
+import { ShieldSearchRounded, ShieldSearchRoundedMetadata } from './security/shield-search_rounded';
+import { ShieldSecurityFilled, ShieldSecurityFilledMetadata } from './security/shield-security_filled';
+import { ShieldSecurityRounded, ShieldSecurityRoundedMetadata } from './security/shield-security_rounded';
+import { ShieldSlashFilled, ShieldSlashFilledMetadata } from './security/shield-slash_filled';
+import { ShieldSlashRounded, ShieldSlashRoundedMetadata } from './security/shield-slash_rounded';
+import { ShieldTickFilled, ShieldTickFilledMetadata } from './security/shield-tick_filled';
+import { ShieldTickRounded, ShieldTickRoundedMetadata } from './security/shield-tick_rounded';
+import { ShieldRounded, ShieldRoundedMetadata } from './security/shield_rounded';
+import { UnlockFilled, UnlockFilledMetadata } from './security/unlock_filled';
+import { UnlockRounded, UnlockRoundedMetadata } from './security/unlock_rounded';
+import { Cone, ConeMetadata } from './shapes/cone';
+import { TriangleDashed, TriangleDashedMetadata } from './shapes/triangle-dashed';
+import { TriangleRight, TriangleRightMetadata } from './shapes/triangle-right';
+import { Triangle, TriangleMetadata } from './shapes/triangle';
+import { ShieldAlert, ShieldAlertMetadata } from './shield/shield-alert';
+import { ShieldBan, ShieldBanMetadata } from './shield/shield-ban';
+import { ShieldCheck, ShieldCheckMetadata } from './shield/shield-check';
+import { ShieldEllipsis, ShieldEllipsisMetadata } from './shield/shield-ellipsis';
+import { ShieldHalf, ShieldHalfMetadata } from './shield/shield-half';
+import { ShieldMinus, ShieldMinusMetadata } from './shield/shield-minus';
+import { ShieldOff, ShieldOffMetadata } from './shield/shield-off';
+import { ShieldPlus, ShieldPlusMetadata } from './shield/shield-plus';
+import { ShieldQuestionMark, ShieldQuestionMarkMetadata } from './shield/shield-question-mark';
+import { ShieldUser, ShieldUserMetadata } from './shield/shield-user';
+import { ShieldX, ShieldXMetadata } from './shield/shield-x';
+import { Shield, ShieldMetadata } from './shield/shield';
+import { SquareActivity, SquareActivityMetadata } from './square/square-activity';
+import { SquareArrowDownLeft, SquareArrowDownLeftMetadata } from './square/square-arrow-down-left';
+import { SquareArrowDownRight, SquareArrowDownRightMetadata } from './square/square-arrow-down-right';
+import { SquareArrowDown, SquareArrowDownMetadata } from './square/square-arrow-down';
+import { SquareArrowLeft, SquareArrowLeftMetadata } from './square/square-arrow-left';
+import { SquareArrowOutDownLeft, SquareArrowOutDownLeftMetadata } from './square/square-arrow-out-down-left';
+import { SquareArrowOutDownRight, SquareArrowOutDownRightMetadata } from './square/square-arrow-out-down-right';
+import { SquareArrowOutUpLeft, SquareArrowOutUpLeftMetadata } from './square/square-arrow-out-up-left';
+import { SquareArrowOutUpRight, SquareArrowOutUpRightMetadata } from './square/square-arrow-out-up-right';
+import { SquareArrowRightEnter, SquareArrowRightEnterMetadata } from './square/square-arrow-right-enter';
+import { SquareArrowRightExit, SquareArrowRightExitMetadata } from './square/square-arrow-right-exit';
+import { SquareArrowRight, SquareArrowRightMetadata } from './square/square-arrow-right';
+import { SquareArrowUpLeft, SquareArrowUpLeftMetadata } from './square/square-arrow-up-left';
+import { SquareArrowUpRight, SquareArrowUpRightMetadata } from './square/square-arrow-up-right';
+import { SquareArrowUp, SquareArrowUpMetadata } from './square/square-arrow-up';
+import { SquareAsterisk, SquareAsteriskMetadata } from './square/square-asterisk';
+import { SquareBottomDashedScissors, SquareBottomDashedScissorsMetadata } from './square/square-bottom-dashed-scissors';
+import { SquareCenterlineDashedHorizontal, SquareCenterlineDashedHorizontalMetadata } from './square/square-centerline-dashed-horizontal';
+import { SquareCenterlineDashedVertical, SquareCenterlineDashedVerticalMetadata } from './square/square-centerline-dashed-vertical';
+import { SquareChartGantt, SquareChartGanttMetadata } from './square/square-chart-gantt';
+import { SquareCheckBig, SquareCheckBigMetadata } from './square/square-check-big';
+import { SquareCheck, SquareCheckMetadata } from './square/square-check';
+import { SquareChevronDown, SquareChevronDownMetadata } from './square/square-chevron-down';
+import { SquareChevronLeft, SquareChevronLeftMetadata } from './square/square-chevron-left';
+import { SquareChevronRight, SquareChevronRightMetadata } from './square/square-chevron-right';
+import { SquareChevronUp, SquareChevronUpMetadata } from './square/square-chevron-up';
+import { SquareCode, SquareCodeMetadata } from './square/square-code';
+import { SquareDashedBottomCode, SquareDashedBottomCodeMetadata } from './square/square-dashed-bottom-code';
+import { SquareDashedBottom, SquareDashedBottomMetadata } from './square/square-dashed-bottom';
+import { SquareDashedKanban, SquareDashedKanbanMetadata } from './square/square-dashed-kanban';
+import { SquareDashedMousePointer, SquareDashedMousePointerMetadata } from './square/square-dashed-mouse-pointer';
+import { SquareDashedTopSolid, SquareDashedTopSolidMetadata } from './square/square-dashed-top-solid';
+import { SquareDashed, SquareDashedMetadata } from './square/square-dashed';
+import { SquareDivide, SquareDivideMetadata } from './square/square-divide';
+import { SquareDot, SquareDotMetadata } from './square/square-dot';
+import { SquareEqual, SquareEqualMetadata } from './square/square-equal';
+import { SquareFunction, SquareFunctionMetadata } from './square/square-function';
+import { SquareKanban, SquareKanbanMetadata } from './square/square-kanban';
+import { SquareLibrary, SquareLibraryMetadata } from './square/square-library';
+import { SquareM, SquareMMetadata } from './square/square-m';
+import { SquareMenu, SquareMenuMetadata } from './square/square-menu';
+import { SquareMinus, SquareMinusMetadata } from './square/square-minus';
+import { SquareMousePointer, SquareMousePointerMetadata } from './square/square-mouse-pointer';
+import { SquareParkingOff, SquareParkingOffMetadata } from './square/square-parking-off';
+import { SquareParking, SquareParkingMetadata } from './square/square-parking';
+import { SquarePause, SquarePauseMetadata } from './square/square-pause';
+import { SquarePen, SquarePenMetadata } from './square/square-pen';
+import { SquarePercent, SquarePercentMetadata } from './square/square-percent';
+import { SquarePi, SquarePiMetadata } from './square/square-pi';
+import { SquarePilcrow, SquarePilcrowMetadata } from './square/square-pilcrow';
+import { SquarePlay, SquarePlayMetadata } from './square/square-play';
+import { SquarePlus, SquarePlusMetadata } from './square/square-plus';
+import { SquarePower, SquarePowerMetadata } from './square/square-power';
+import { SquareRadical, SquareRadicalMetadata } from './square/square-radical';
+import { SquareRoundCorner, SquareRoundCornerMetadata } from './square/square-round-corner';
+import { SquareScissors, SquareScissorsMetadata } from './square/square-scissors';
+import { SquareSigma, SquareSigmaMetadata } from './square/square-sigma';
+import { SquareSlash, SquareSlashMetadata } from './square/square-slash';
+import { SquareSplitHorizontal, SquareSplitHorizontalMetadata } from './square/square-split-horizontal';
+import { SquareSplitVertical, SquareSplitVerticalMetadata } from './square/square-split-vertical';
+import { SquareSquare, SquareSquareMetadata } from './square/square-square';
+import { SquareStack, SquareStackMetadata } from './square/square-stack';
+import { SquareStar, SquareStarMetadata } from './square/square-star';
+import { SquareStop, SquareStopMetadata } from './square/square-stop';
+import { SquareTerminal, SquareTerminalMetadata } from './square/square-terminal';
+import { SquareUserRound, SquareUserRoundMetadata } from './square/square-user-round';
+import { SquareUser, SquareUserMetadata } from './square/square-user';
+import { SquareX, SquareXMetadata } from './square/square-x';
+import { Square, SquareMetadata } from './square/square';
+import { SquaresExclude, SquaresExcludeMetadata } from './square/squares-exclude';
+import { SquaresIntersect, SquaresIntersectMetadata } from './square/squares-intersect';
+import { SquaresSubtract, SquaresSubtractMetadata } from './square/squares-subtract';
+import { SquaresUnite, SquaresUniteMetadata } from './square/squares-unite';
+import { SquircleDashed, SquircleDashedMetadata } from './square/squircle-dashed';
+import { Squircle, SquircleMetadata } from './square/squircle';
+import { DislikeFilled, DislikeFilledMetadata } from './support/dislike_filled';
+import { DislikeRounded, DislikeRoundedMetadata } from './support/dislike_rounded';
+import { HeartAddFilled, HeartAddFilledMetadata } from './support/heart-add_filled';
+import { HeartAddRounded, HeartAddRoundedMetadata } from './support/heart-add_rounded';
+import { HeartCircleFilled, HeartCircleFilledMetadata } from './support/heart-circle_filled';
+import { HeartCircleRounded, HeartCircleRoundedMetadata } from './support/heart-circle_rounded';
+import { HeartEditFilled, HeartEditFilledMetadata } from './support/heart-edit_filled';
+import { HeartEditRounded, HeartEditRoundedMetadata } from './support/heart-edit_rounded';
+import { HeartRemoveFilled, HeartRemoveFilledMetadata } from './support/heart-remove_filled';
+import { HeartRemoveRounded, HeartRemoveRoundedMetadata } from './support/heart-remove_rounded';
+import { HeartSearchFilled, HeartSearchFilledMetadata } from './support/heart-search_filled';
+import { HeartSearchRounded, HeartSearchRoundedMetadata } from './support/heart-search_rounded';
+import { HeartSlashFilled, HeartSlashFilledMetadata } from './support/heart-slash_filled';
+import { HeartSlashRounded, HeartSlashRoundedMetadata } from './support/heart-slash_rounded';
+import { HeartTickFilled, HeartTickFilledMetadata } from './support/heart-tick_filled';
+import { HeartTickRounded, HeartTickRoundedMetadata } from './support/heart-tick_rounded';
+import { HeartFilled, HeartFilledMetadata } from './support/heart_filled';
+import { HeartRounded, HeartRoundedMetadata } from './support/heart_rounded';
+import { Like1Filled, Like1FilledMetadata } from './support/like-1_filled';
+import { Like1Rounded, Like1RoundedMetadata } from './support/like-1_rounded';
+import { LikeDislikeFilled, LikeDislikeFilledMetadata } from './support/like-dislike_filled';
+import { LikeDislikeRounded, LikeDislikeRoundedMetadata } from './support/like-dislike_rounded';
+import { LikeShapesFilled, LikeShapesFilledMetadata } from './support/like-shapes_filled';
+import { LikeShapesRounded, LikeShapesRoundedMetadata } from './support/like-shapes_rounded';
+import { LikeTagFilled, LikeTagFilledMetadata } from './support/like-tag_filled';
+import { LikeTagRounded, LikeTagRoundedMetadata } from './support/like-tag_rounded';
+import { LikeFilled, LikeFilledMetadata } from './support/like_filled';
+import { LikeRounded, LikeRoundedMetadata } from './support/like_rounded';
+import { LovelyFilled, LovelyFilledMetadata } from './support/lovely_filled';
+import { LovelyRounded, LovelyRoundedMetadata } from './support/lovely_rounded';
+import { MagicStarFilled, MagicStarFilledMetadata } from './support/magic-star_filled';
+import { MagicStarRounded, MagicStarRoundedMetadata } from './support/magic-star_rounded';
+import { MedalStarFilled, MedalStarFilledMetadata } from './support/medal-star_filled';
+import { MedalStarRounded, MedalStarRoundedMetadata } from './support/medal-star_rounded';
+import { MedalFilled, MedalFilledMetadata } from './support/medal_filled';
+import { MedalRounded, MedalRoundedMetadata } from './support/medal_rounded';
+import { MessageQuestionFilled, MessageQuestionFilledMetadata } from './support/message-question_filled';
+import { MessageQuestionRounded, MessageQuestionRoundedMetadata } from './support/message-question_rounded';
+import { SmileysFilled, SmileysFilledMetadata } from './support/smileys_filled';
+import { SmileysRounded, SmileysRoundedMetadata } from './support/smileys_rounded';
+import { Star1Filled, Star1FilledMetadata } from './support/star-1_filled';
+import { Star1Rounded, Star1RoundedMetadata } from './support/star-1_rounded';
+import { StarSlashFilled, StarSlashFilledMetadata } from './support/star-slash_filled';
+import { StarSlashRounded, StarSlashRoundedMetadata } from './support/star-slash_rounded';
+import { StarFilled, StarFilledMetadata } from './support/star_filled';
+import { StarRounded, StarRoundedMetadata } from './support/star_rounded';
+import { Support24Filled, Support24FilledMetadata } from './support/support-24_filled';
+import { SupportRounded, SupportRoundedMetadata } from './support/support_rounded';
+import { UnlimitedFilled, UnlimitedFilledMetadata } from './support/unlimited_filled';
+import { UnlimitedRounded, UnlimitedRoundedMetadata } from './support/unlimited_rounded';
+import { Table2, Table2Metadata } from './table/table-2';
+import { TableCellsMerge, TableCellsMergeMetadata } from './table/table-cells-merge';
+import { TableCellsSplit, TableCellsSplitMetadata } from './table/table-cells-split';
+import { TableColumnsSplit, TableColumnsSplitMetadata } from './table/table-columns-split';
+import { TableOfContents, TableOfContentsMetadata } from './table/table-of-contents';
+import { TableProperties, TablePropertiesMetadata } from './table/table-properties';
+import { TableRowsSplit, TableRowsSplitMetadata } from './table/table-rows-split';
+import { Table, TableMetadata } from './table/table';
+import { AArrowDown, AArrowDownMetadata } from './text/a-arrow-down';
+import { AArrowUp, AArrowUpMetadata } from './text/a-arrow-up';
+import { ALargeSmall, ALargeSmallMetadata } from './text/a-large-small';
+import { Ampersand, AmpersandMetadata } from './text/ampersand';
+import { Ampersands, AmpersandsMetadata } from './text/ampersands';
+import { AtSign, AtSignMetadata } from './text/at-sign';
+import { AttachCircleFilled, AttachCircleFilledMetadata } from './text/attach-circle_filled';
+import { AttachCircleRounded, AttachCircleRoundedMetadata } from './text/attach-circle_rounded';
+import { AttachSquareFilled, AttachSquareFilledMetadata } from './text/attach-square_filled';
+import { AttachSquareRounded, AttachSquareRoundedMetadata } from './text/attach-square_rounded';
+import { Braces, BracesMetadata } from './text/braces';
+import { Brackets, BracketsMetadata } from './text/brackets';
+import { CaseLower, CaseLowerMetadata } from './text/case-lower';
+import { CaseSensitive, CaseSensitiveMetadata } from './text/case-sensitive';
+import { CaseUpper, CaseUpperMetadata } from './text/case-upper';
+import { Dot, DotMetadata } from './text/dot';
+import { FirstlineFilled, FirstlineFilledMetadata } from './text/firstline_filled';
+import { FirstlineRounded, FirstlineRoundedMetadata } from './text/firstline_rounded';
+import { Hash, HashMetadata } from './text/hash';
+import { Heading1, Heading1Metadata } from './text/heading-1';
+import { Heading2, Heading2Metadata } from './text/heading-2';
+import { Heading3, Heading3Metadata } from './text/heading-3';
+import { Heading4, Heading4Metadata } from './text/heading-4';
+import { Heading5, Heading5Metadata } from './text/heading-5';
+import { Heading6, Heading6Metadata } from './text/heading-6';
+import { Heading, HeadingMetadata } from './text/heading';
+import { Italic, ItalicMetadata } from './text/italic';
+import { LanguageCircleFilled, LanguageCircleFilledMetadata } from './text/language-circle_filled';
+import { LanguageCircleRounded, LanguageCircleRoundedMetadata } from './text/language-circle_rounded';
+import { LanguageSquareFilled, LanguageSquareFilledMetadata } from './text/language-square_filled';
+import { LanguageSquareRounded, LanguageSquareRoundedMetadata } from './text/language-square_rounded';
+import { Languages, LanguagesMetadata } from './text/languages';
+import { Link1Filled, Link1FilledMetadata } from './text/link-1_filled';
+import { Link1Rounded, Link1RoundedMetadata } from './text/link-1_rounded';
+import { Link21Filled, Link21FilledMetadata } from './text/link-21_filled';
+import { Link21Rounded, Link21RoundedMetadata } from './text/link-21_rounded';
+import { Link2Filled, Link2FilledMetadata } from './text/link-2_filled';
+import { Link2Rounded, Link2RoundedMetadata } from './text/link-2_rounded';
+import { LinkCircleFilled, LinkCircleFilledMetadata } from './text/link-circle_filled';
+import { LinkCircleRounded, LinkCircleRoundedMetadata } from './text/link-circle_rounded';
+import { LinkSquareFilled, LinkSquareFilledMetadata } from './text/link-square_filled';
+import { LinkSquareRounded, LinkSquareRoundedMetadata } from './text/link-square_rounded';
+import { LinkFilled, LinkFilledMetadata } from './text/link_filled';
+import { LinkRounded, LinkRoundedMetadata } from './text/link_rounded';
+import { Paperclip2Filled, Paperclip2FilledMetadata } from './text/paperclip-2_filled';
+import { Paperclip2Rounded, Paperclip2RoundedMetadata } from './text/paperclip-2_rounded';
+import { PaperclipFilled, PaperclipFilledMetadata } from './text/paperclip_filled';
+import { PaperclipRounded, PaperclipRoundedMetadata } from './text/paperclip_rounded';
+import { PharagraphspacingFilled, PharagraphspacingFilledMetadata } from './text/pharagraphspacing_filled';
+import { PharagraphspacingRounded, PharagraphspacingRoundedMetadata } from './text/pharagraphspacing_rounded';
+import { QuoteDownCircleFilled, QuoteDownCircleFilledMetadata } from './text/quote-down-circle_filled';
+import { QuoteDownCircleRounded, QuoteDownCircleRoundedMetadata } from './text/quote-down-circle_rounded';
+import { QuoteDownSquareFilled, QuoteDownSquareFilledMetadata } from './text/quote-down-square_filled';
+import { QuoteDownSquareRounded, QuoteDownSquareRoundedMetadata } from './text/quote-down-square_rounded';
+import { QuoteDownFilled, QuoteDownFilledMetadata } from './text/quote-down_filled';
+import { QuoteDownRounded, QuoteDownRoundedMetadata } from './text/quote-down_rounded';
+import { QuoteUpCircleFilled, QuoteUpCircleFilledMetadata } from './text/quote-up-circle_filled';
+import { QuoteUpCircleRounded, QuoteUpCircleRoundedMetadata } from './text/quote-up-circle_rounded';
+import { QuoteUpSquareFilled, QuoteUpSquareFilledMetadata } from './text/quote-up-square_filled';
+import { QuoteUpSquareRounded, QuoteUpSquareRoundedMetadata } from './text/quote-up-square_rounded';
+import { QuoteUpFilled, QuoteUpFilledMetadata } from './text/quote-up_filled';
+import { QuoteUpRounded, QuoteUpRoundedMetadata } from './text/quote-up_rounded';
+import { RemoveFormatting, RemoveFormattingMetadata } from './text/remove-formatting';
+import { SmallcapsFilled, SmallcapsFilledMetadata } from './text/smallcaps_filled';
+import { SmallcapsRounded, SmallcapsRoundedMetadata } from './text/smallcaps_rounded';
+import { SpellCheck2, SpellCheck2Metadata } from './text/spell-check-2';
+import { SpellCheck, SpellCheckMetadata } from './text/spell-check';
+import { TextAlignCenter, TextAlignCenterMetadata } from './text/text-align-center';
+import { TextAlignEnd, TextAlignEndMetadata } from './text/text-align-end';
+import { TextAlignJustify, TextAlignJustifyMetadata } from './text/text-align-justify';
+import { TextAlignStart, TextAlignStartMetadata } from './text/text-align-start';
+import { TextBlockFilled, TextBlockFilledMetadata } from './text/text-block_filled';
+import { TextBlockRounded, TextBlockRoundedMetadata } from './text/text-block_rounded';
+import { TextBoldFilled, TextBoldFilledMetadata } from './text/text-bold_filled';
+import { TextBoldRounded, TextBoldRoundedMetadata } from './text/text-bold_rounded';
+import { TextCursorInput, TextCursorInputMetadata } from './text/text-cursor-input';
+import { TextCursor, TextCursorMetadata } from './text/text-cursor';
+import { TextInitial, TextInitialMetadata } from './text/text-initial';
+import { TextItalicFilled, TextItalicFilledMetadata } from './text/text-italic_filled';
+import { TextItalicRounded, TextItalicRoundedMetadata } from './text/text-italic_rounded';
+import { TextQuote, TextQuoteMetadata } from './text/text-quote';
+import { TextSearch, TextSearchMetadata } from './text/text-search';
+import { TextSelect, TextSelectMetadata } from './text/text-select';
+import { TextUnderlineFilled, TextUnderlineFilledMetadata } from './text/text-underline_filled';
+import { TextUnderlineRounded, TextUnderlineRoundedMetadata } from './text/text-underline_rounded';
+import { TextWrap, TextWrapMetadata } from './text/text-wrap';
+import { TextFilled, TextFilledMetadata } from './text/text_filled';
+import { TextRounded, TextRoundedMetadata } from './text/text_rounded';
+import { TextalignCenterFilled, TextalignCenterFilledMetadata } from './text/textalign-center_filled';
+import { TextalignCenterRounded, TextalignCenterRoundedMetadata } from './text/textalign-center_rounded';
+import { TextalignJustifycenterFilled, TextalignJustifycenterFilledMetadata } from './text/textalign-justifycenter_filled';
+import { TextalignJustifycenterRounded, TextalignJustifycenterRoundedMetadata } from './text/textalign-justifycenter_rounded';
+import { TextalignJustifyleftFilled, TextalignJustifyleftFilledMetadata } from './text/textalign-justifyleft_filled';
+import { TextalignJustifyleftRounded, TextalignJustifyleftRoundedMetadata } from './text/textalign-justifyleft_rounded';
+import { TextalignJustifyrightFilled, TextalignJustifyrightFilledMetadata } from './text/textalign-justifyright_filled';
+import { TextalignJustifyrightRounded, TextalignJustifyrightRoundedMetadata } from './text/textalign-justifyright_rounded';
+import { TextalignLeftFilled, TextalignLeftFilledMetadata } from './text/textalign-left_filled';
+import { TextalignLeftRounded, TextalignLeftRoundedMetadata } from './text/textalign-left_rounded';
+import { TextalignRightFilled, TextalignRightFilledMetadata } from './text/textalign-right_filled';
+import { TextalignRightRounded, TextalignRightRoundedMetadata } from './text/textalign-right_rounded';
+import { TranslateFilled, TranslateFilledMetadata } from './text/translate_filled';
+import { TranslateRounded, TranslateRoundedMetadata } from './text/translate_rounded';
+import { TypeOutline, TypeOutlineMetadata } from './text/type-outline';
+import { Type, TypeMetadata } from './text/type';
+import { AlarmClockCheck, AlarmClockCheckMetadata } from './time/alarm-clock-check';
+import { AlarmClockMinus, AlarmClockMinusMetadata } from './time/alarm-clock-minus';
+import { AlarmClockOff, AlarmClockOffMetadata } from './time/alarm-clock-off';
+import { AlarmClockPlus, AlarmClockPlusMetadata } from './time/alarm-clock-plus';
+import { AlarmClock, AlarmClockMetadata } from './time/alarm-clock';
+import { AirplaneSquareFilled, AirplaneSquareFilledMetadata } from './transport/airplane-square_filled';
+import { AirplaneSquareRounded, AirplaneSquareRoundedMetadata } from './transport/airplane-square_rounded';
+import { AirplaneFilled, AirplaneFilledMetadata } from './transport/airplane_filled';
+import { AirplaneRounded, AirplaneRoundedMetadata } from './transport/airplane_rounded';
+import { Ambulance, AmbulanceMetadata } from './transport/ambulance';
+import { Bike, BikeMetadata } from './transport/bike';
+import { BusFront, BusFrontMetadata } from './transport/bus-front';
+import { Bus, BusMetadata } from './transport/bus';
+import { BusFilled, BusFilledMetadata } from './transport/bus_filled';
+import { BusRounded, BusRoundedMetadata } from './transport/bus_rounded';
+import { CableCar, CableCarMetadata } from './transport/cable-car';
+import { CarFront, CarFrontMetadata } from './transport/car-front';
+import { CarTaxiFront, CarTaxiFrontMetadata } from './transport/car-taxi-front';
+import { Car, CarMetadata } from './transport/car';
+import { CarFilled, CarFilledMetadata } from './transport/car_filled';
+import { CarRounded, CarRoundedMetadata } from './transport/car_rounded';
+import { Caravan, CaravanMetadata } from './transport/caravan';
+import { DrivingFilled, DrivingFilledMetadata } from './transport/driving_filled';
+import { DrivingRounded, DrivingRoundedMetadata } from './transport/driving_rounded';
+import { EvCharger, EvChargerMetadata } from './transport/ev-charger';
+import { Forklift, ForkliftMetadata } from './transport/forklift';
+import { GasStationFilled, GasStationFilledMetadata } from './transport/gas-station_filled';
+import { GasStationRounded, GasStationRoundedMetadata } from './transport/gas-station_rounded';
+import { Motorbike, MotorbikeMetadata } from './transport/motorbike';
+import { PlaneLanding, PlaneLandingMetadata } from './transport/plane-landing';
+import { PlaneTakeoff, PlaneTakeoffMetadata } from './transport/plane-takeoff';
+import { Plane, PlaneMetadata } from './transport/plane';
+import { ShipFilled, ShipFilledMetadata } from './transport/ship_filled';
+import { ShipRounded, ShipRoundedMetadata } from './transport/ship_rounded';
+import { SmartCarFilled, SmartCarFilledMetadata } from './transport/smart-car_filled';
+import { SmartCarRounded, SmartCarRoundedMetadata } from './transport/smart-car_rounded';
+import { Tractor, TractorMetadata } from './transport/tractor';
+import { TrafficCone, TrafficConeMetadata } from './transport/traffic-cone';
+import { TrainFrontTunnel, TrainFrontTunnelMetadata } from './transport/train-front-tunnel';
+import { TrainFront, TrainFrontMetadata } from './transport/train-front';
+import { TrainTrack, TrainTrackMetadata } from './transport/train-track';
+import { TramFront, TramFrontMetadata } from './transport/tram-front';
+import { TruckElectric, TruckElectricMetadata } from './transport/truck-electric';
+import { Truck, TruckMetadata } from './transport/truck';
+import { ContactRound, ContactRoundMetadata } from './user/contact-round';
+import { Contact, ContactMetadata } from './user/contact';
+import { IdCardLanyard, IdCardLanyardMetadata } from './user/id-card-lanyard';
+import { IdCard, IdCardMetadata } from './user/id-card';
+import { PeopleFilled, PeopleFilledMetadata } from './user/people_filled';
+import { PeopleRounded, PeopleRoundedMetadata } from './user/people_rounded';
+import { Profile2userFilled, Profile2userFilledMetadata } from './user/profile-2user_filled';
+import { Profile2userRounded, Profile2userRoundedMetadata } from './user/profile-2user_rounded';
+import { ProfileAddFilled, ProfileAddFilledMetadata } from './user/profile-add_filled';
+import { ProfileAddRounded, ProfileAddRoundedMetadata } from './user/profile-add_rounded';
+import { ProfileCircleFilled, ProfileCircleFilledMetadata } from './user/profile-circle_filled';
+import { ProfileCircleRounded, ProfileCircleRoundedMetadata } from './user/profile-circle_rounded';
+import { ProfileDeleteFilled, ProfileDeleteFilledMetadata } from './user/profile-delete_filled';
+import { ProfileDeleteRounded, ProfileDeleteRoundedMetadata } from './user/profile-delete_rounded';
+import { ProfileRemoveFilled, ProfileRemoveFilledMetadata } from './user/profile-remove_filled';
+import { ProfileRemoveRounded, ProfileRemoveRoundedMetadata } from './user/profile-remove_rounded';
+import { ProfileTickFilled, ProfileTickFilledMetadata } from './user/profile-tick_filled';
+import { ProfileTickRounded, ProfileTickRoundedMetadata } from './user/profile-tick_rounded';
+import { ProfileRounded, ProfileRoundedMetadata } from './user/profile_rounded';
+import { TagUserFilled, TagUserFilledMetadata } from './user/tag-user_filled';
+import { TagUserRounded, TagUserRoundedMetadata } from './user/tag-user_rounded';
+import { UserAddFilled, UserAddFilledMetadata } from './user/user-add_filled';
+import { UserAddRounded, UserAddRoundedMetadata } from './user/user-add_rounded';
+import { UserCheck, UserCheckMetadata } from './user/user-check';
+import { UserCirlceAddFilled, UserCirlceAddFilledMetadata } from './user/user-cirlce-add_filled';
+import { UserCirlceAddRounded, UserCirlceAddRoundedMetadata } from './user/user-cirlce-add_rounded';
+import { UserCog, UserCogMetadata } from './user/user-cog';
+import { UserEditFilled, UserEditFilledMetadata } from './user/user-edit_filled';
+import { UserEditRounded, UserEditRoundedMetadata } from './user/user-edit_rounded';
+import { UserKey, UserKeyMetadata } from './user/user-key';
+import { UserLock, UserLockMetadata } from './user/user-lock';
+import { UserMinus, UserMinusMetadata } from './user/user-minus';
+import { UserMinusFilled, UserMinusFilledMetadata } from './user/user-minus_filled';
+import { UserMinusRounded, UserMinusRoundedMetadata } from './user/user-minus_rounded';
+import { UserOctagonFilled, UserOctagonFilledMetadata } from './user/user-octagon_filled';
+import { UserOctagonRounded, UserOctagonRoundedMetadata } from './user/user-octagon_rounded';
+import { UserPen, UserPenMetadata } from './user/user-pen';
+import { UserPlus, UserPlusMetadata } from './user/user-plus';
+import { UserRemoveFilled, UserRemoveFilledMetadata } from './user/user-remove_filled';
+import { UserRemoveRounded, UserRemoveRoundedMetadata } from './user/user-remove_rounded';
+import { UserRoundCheck, UserRoundCheckMetadata } from './user/user-round-check';
+import { UserRoundCog, UserRoundCogMetadata } from './user/user-round-cog';
+import { UserRoundKey, UserRoundKeyMetadata } from './user/user-round-key';
+import { UserRoundMinus, UserRoundMinusMetadata } from './user/user-round-minus';
+import { UserRoundPen, UserRoundPenMetadata } from './user/user-round-pen';
+import { UserRoundPlus, UserRoundPlusMetadata } from './user/user-round-plus';
+import { UserRoundSearch, UserRoundSearchMetadata } from './user/user-round-search';
+import { UserRoundX, UserRoundXMetadata } from './user/user-round-x';
+import { UserRound, UserRoundMetadata } from './user/user-round';
+import { UserSearch, UserSearchMetadata } from './user/user-search';
+import { UserSearchFilled, UserSearchFilledMetadata } from './user/user-search_filled';
+import { UserSearchRounded, UserSearchRoundedMetadata } from './user/user-search_rounded';
+import { UserSquareFilled, UserSquareFilledMetadata } from './user/user-square_filled';
+import { UserSquareRounded, UserSquareRoundedMetadata } from './user/user-square_rounded';
+import { UserStar, UserStarMetadata } from './user/user-star';
+import { UserTagFilled, UserTagFilledMetadata } from './user/user-tag_filled';
+import { UserTagRounded, UserTagRoundedMetadata } from './user/user-tag_rounded';
+import { UserTickFilled, UserTickFilledMetadata } from './user/user-tick_filled';
+import { UserTickRounded, UserTickRoundedMetadata } from './user/user-tick_rounded';
+import { UserX, UserXMetadata } from './user/user-x';
+import { User, UserMetadata } from './user/user';
+import { UserFilled, UserFilledMetadata } from './user/user_filled';
+import { UserRounded, UserRoundedMetadata } from './user/user_rounded';
+import { UsersRound, UsersRoundMetadata } from './user/users-round';
+import { Users, UsersMetadata } from './user/users';
+import { VectorDoodle, VectorDoodleMetadata } from './weather/Vector_doodle';
+import { CloudCrossFilled, CloudCrossFilledMetadata } from './weather/cloud-cross_filled';
+import { CloudCrossRounded, CloudCrossRoundedMetadata } from './weather/cloud-cross_rounded';
+import { CloudDrizzleFilled, CloudDrizzleFilledMetadata } from './weather/cloud-drizzle_filled';
+import { CloudDrizzleRounded, CloudDrizzleRoundedMetadata } from './weather/cloud-drizzle_rounded';
+import { CloudFogFilled, CloudFogFilledMetadata } from './weather/cloud-fog_filled';
+import { CloudFogRounded, CloudFogRoundedMetadata } from './weather/cloud-fog_rounded';
+import { CloudLightningFilled, CloudLightningFilledMetadata } from './weather/cloud-lightning_filled';
+import { CloudLightningRounded, CloudLightningRoundedMetadata } from './weather/cloud-lightning_rounded';
+import { CloudMinusFilled, CloudMinusFilledMetadata } from './weather/cloud-minus_filled';
+import { CloudMinusRounded, CloudMinusRoundedMetadata } from './weather/cloud-minus_rounded';
+import { CloudNotifFilled, CloudNotifFilledMetadata } from './weather/cloud-notif_filled';
+import { CloudNotifRounded, CloudNotifRoundedMetadata } from './weather/cloud-notif_rounded';
+import { CloudPlusFilled, CloudPlusFilledMetadata } from './weather/cloud-plus_filled';
+import { CloudPlusRounded, CloudPlusRoundedMetadata } from './weather/cloud-plus_rounded';
+import { CloudSnowFilled, CloudSnowFilledMetadata } from './weather/cloud-snow_filled';
+import { CloudSnowRounded, CloudSnowRoundedMetadata } from './weather/cloud-snow_rounded';
+import { CloudSunnyFilled, CloudSunnyFilledMetadata } from './weather/cloud-sunny_filled';
+import { CloudSunnyRounded, CloudSunnyRoundedMetadata } from './weather/cloud-sunny_rounded';
+import { CloudFilled, CloudFilledMetadata } from './weather/cloud_filled';
+import { CloudRounded, CloudRoundedMetadata } from './weather/cloud_rounded';
+import { CloudyDayDoodle, CloudyDayDoodleMetadata } from './weather/cloudy-day_doodle';
+import { CloudyNightDoodle, CloudyNightDoodleMetadata } from './weather/cloudy-night_doodle';
+import { DropFilled, DropFilledMetadata } from './weather/drop_filled';
+import { DropRounded, DropRoundedMetadata } from './weather/drop_rounded';
+import { MoonStar, MoonStarMetadata } from './weather/moon-star';
+import { Moon, MoonMetadata } from './weather/moon';
+import { MoonFilled, MoonFilledMetadata } from './weather/moon_filled';
+import { MoonRounded, MoonRoundedMetadata } from './weather/moon_rounded';
+import { NightDoodle, NightDoodleMetadata } from './weather/night_doodle';
+import { RainHeavyDoodle, RainHeavyDoodleMetadata } from './weather/rain-heavy_doodle';
+import { RainLightDoodle, RainLightDoodleMetadata } from './weather/rain-light_doodle';
+import { SnowDoodle, SnowDoodleMetadata } from './weather/snow_doodle';
+import { SnowflakeDoodle, SnowflakeDoodleMetadata } from './weather/snowflake_doodle';
+import { SnowmanDoodle, SnowmanDoodleMetadata } from './weather/snowman_doodle';
+import { Sun1Filled, Sun1FilledMetadata } from './weather/sun-1_filled';
+import { Sun1Rounded, Sun1RoundedMetadata } from './weather/sun-1_rounded';
+import { SunDim, SunDimMetadata } from './weather/sun-dim';
+import { SunFogFilled, SunFogFilledMetadata } from './weather/sun-fog_filled';
+import { SunFogRounded, SunFogRoundedMetadata } from './weather/sun-fog_rounded';
+import { SunMedium, SunMediumMetadata } from './weather/sun-medium';
+import { SunMoon, SunMoonMetadata } from './weather/sun-moon';
+import { SunSnow, SunSnowMetadata } from './weather/sun-snow';
+import { Sun, SunMetadata } from './weather/sun';
+import { SunFilled, SunFilledMetadata } from './weather/sun_filled';
+import { SunRounded, SunRoundedMetadata } from './weather/sun_rounded';
+import { SunnyDoodle, SunnyDoodleMetadata } from './weather/sunny_doodle';
+import { Sunrise, SunriseMetadata } from './weather/sunrise';
+import { Sunset, SunsetMetadata } from './weather/sunset';
+import { ThunderstormDoodle, ThunderstormDoodleMetadata } from './weather/thunderstorm_doodle';
+import { TornadoDoodle, TornadoDoodleMetadata } from './weather/tornado_doodle';
+import { Wind2Filled, Wind2FilledMetadata } from './weather/wind-2_filled';
+import { Wind2Rounded, Wind2RoundedMetadata } from './weather/wind-2_rounded';
+import { WindDoodle, WindDoodleMetadata } from './weather/wind_doodle';
+import { WindFilled, WindFilledMetadata } from './weather/wind_filled';
+import { WindRounded, WindRoundedMetadata } from './weather/wind_rounded';
+import { ZodiacAquarius, ZodiacAquariusMetadata } from './zodiac/zodiac-aquarius';
+import { ZodiacAries, ZodiacAriesMetadata } from './zodiac/zodiac-aries';
+import { ZodiacCancer, ZodiacCancerMetadata } from './zodiac/zodiac-cancer';
+import { ZodiacCapricorn, ZodiacCapricornMetadata } from './zodiac/zodiac-capricorn';
+import { ZodiacGemini, ZodiacGeminiMetadata } from './zodiac/zodiac-gemini';
+import { ZodiacLeo, ZodiacLeoMetadata } from './zodiac/zodiac-leo';
+import { ZodiacLibra, ZodiacLibraMetadata } from './zodiac/zodiac-libra';
+import { ZodiacOphiuchus, ZodiacOphiuchusMetadata } from './zodiac/zodiac-ophiuchus';
+import { ZodiacPisces, ZodiacPiscesMetadata } from './zodiac/zodiac-pisces';
+import { ZodiacSagittarius, ZodiacSagittariusMetadata } from './zodiac/zodiac-sagittarius';
+import { ZodiacScorpio, ZodiacScorpioMetadata } from './zodiac/zodiac-scorpio';
+import { ZodiacTaurus, ZodiacTaurusMetadata } from './zodiac/zodiac-taurus';
+import { ZodiacVirgo, ZodiacVirgoMetadata } from './zodiac/zodiac-virgo';
+
+export const allIcons: Record<string, Record<string, LogoEntry>> = {
+  align: {
+    AlignCenterHorizontal: { Component: AlignCenterHorizontal, metadata: AlignCenterHorizontalMetadata },
+    AlignCenterVertical: { Component: AlignCenterVertical, metadata: AlignCenterVerticalMetadata },
+    AlignEndHorizontal: { Component: AlignEndHorizontal, metadata: AlignEndHorizontalMetadata },
+    AlignEndVertical: { Component: AlignEndVertical, metadata: AlignEndVerticalMetadata },
+    AlignHorizontalDistributeCenter: { Component: AlignHorizontalDistributeCenter, metadata: AlignHorizontalDistributeCenterMetadata },
+    AlignHorizontalDistributeEnd: { Component: AlignHorizontalDistributeEnd, metadata: AlignHorizontalDistributeEndMetadata },
+    AlignHorizontalDistributeStart: { Component: AlignHorizontalDistributeStart, metadata: AlignHorizontalDistributeStartMetadata },
+    AlignHorizontalJustifyCenter: { Component: AlignHorizontalJustifyCenter, metadata: AlignHorizontalJustifyCenterMetadata },
+    AlignHorizontalJustifyEnd: { Component: AlignHorizontalJustifyEnd, metadata: AlignHorizontalJustifyEndMetadata },
+    AlignHorizontalJustifyStart: { Component: AlignHorizontalJustifyStart, metadata: AlignHorizontalJustifyStartMetadata },
+    AlignHorizontalSpaceAround: { Component: AlignHorizontalSpaceAround, metadata: AlignHorizontalSpaceAroundMetadata },
+    AlignHorizontalSpaceBetween: { Component: AlignHorizontalSpaceBetween, metadata: AlignHorizontalSpaceBetweenMetadata },
+    AlignStartHorizontal: { Component: AlignStartHorizontal, metadata: AlignStartHorizontalMetadata },
+    AlignStartVertical: { Component: AlignStartVertical, metadata: AlignStartVerticalMetadata },
+    AlignVerticalDistributeCenter: { Component: AlignVerticalDistributeCenter, metadata: AlignVerticalDistributeCenterMetadata },
+    AlignVerticalDistributeEnd: { Component: AlignVerticalDistributeEnd, metadata: AlignVerticalDistributeEndMetadata },
+    AlignVerticalDistributeStart: { Component: AlignVerticalDistributeStart, metadata: AlignVerticalDistributeStartMetadata },
+    AlignVerticalJustifyCenter: { Component: AlignVerticalJustifyCenter, metadata: AlignVerticalJustifyCenterMetadata },
+    AlignVerticalJustifyEnd: { Component: AlignVerticalJustifyEnd, metadata: AlignVerticalJustifyEndMetadata },
+    AlignVerticalJustifyStart: { Component: AlignVerticalJustifyStart, metadata: AlignVerticalJustifyStartMetadata },
+    AlignVerticalSpaceAround: { Component: AlignVerticalSpaceAround, metadata: AlignVerticalSpaceAroundMetadata },
+    AlignVerticalSpaceBetween: { Component: AlignVerticalSpaceBetween, metadata: AlignVerticalSpaceBetweenMetadata },
+  },
+  animal: {
+    Bird: { Component: Bird, metadata: BirdMetadata },
+    Birdhouse: { Component: Birdhouse, metadata: BirdhouseMetadata },
+    Cat: { Component: Cat, metadata: CatMetadata },
+    Dog: { Component: Dog, metadata: DogMetadata },
+    FishOff: { Component: FishOff, metadata: FishOffMetadata },
+    FishSymbol: { Component: FishSymbol, metadata: FishSymbolMetadata },
+    Fish: { Component: Fish, metadata: FishMetadata },
+    Panda: { Component: Panda, metadata: PandaMetadata },
+    PawPrint: { Component: PawPrint, metadata: PawPrintMetadata },
+    Rabbit: { Component: Rabbit, metadata: RabbitMetadata },
+    Rat: { Component: Rat, metadata: RatMetadata },
+    Shell: { Component: Shell, metadata: ShellMetadata },
+    Shrimp: { Component: Shrimp, metadata: ShrimpMetadata },
+    Snail: { Component: Snail, metadata: SnailMetadata },
+    Squirrel: { Component: Squirrel, metadata: SquirrelMetadata },
+    Turtle: { Component: Turtle, metadata: TurtleMetadata },
+    Worm: { Component: Worm, metadata: WormMetadata },
+  },
+  app: {
+    AddCircleFilled: { Component: AddCircleFilled, metadata: AddCircleFilledMetadata },
+    AddSquareFilled: { Component: AddSquareFilled, metadata: AddSquareFilledMetadata },
+    AddFilled: { Component: AddFilled, metadata: AddFilledMetadata },
+    AppWindowMac: { Component: AppWindowMac, metadata: AppWindowMacMetadata },
+    AppWindow: { Component: AppWindow, metadata: AppWindowMetadata },
+    ArchiveAddRounded: { Component: ArchiveAddRounded, metadata: ArchiveAddRoundedMetadata },
+    ArchiveMinusRounded: { Component: ArchiveMinusRounded, metadata: ArchiveMinusRoundedMetadata },
+    ArchiveSlashRounded: { Component: ArchiveSlashRounded, metadata: ArchiveSlashRoundedMetadata },
+    ArchiveTickRounded: { Component: ArchiveTickRounded, metadata: ArchiveTickRoundedMetadata },
+    ArchiveFilled: { Component: ArchiveFilled, metadata: ArchiveFilledMetadata },
+    AutobrightnessFilled: { Component: AutobrightnessFilled, metadata: AutobrightnessFilledMetadata },
+    BatteryCharging: { Component: BatteryCharging, metadata: BatteryChargingMetadata },
+    BatteryChargingFilled: { Component: BatteryChargingFilled, metadata: BatteryChargingFilledMetadata },
+    BatteryDisableFilled: { Component: BatteryDisableFilled, metadata: BatteryDisableFilledMetadata },
+    BatteryEmpty1Filled: { Component: BatteryEmpty1Filled, metadata: BatteryEmpty1FilledMetadata },
+    BatteryEmptyFilled: { Component: BatteryEmptyFilled, metadata: BatteryEmptyFilledMetadata },
+    BatteryFull: { Component: BatteryFull, metadata: BatteryFullMetadata },
+    BatteryFullFilled: { Component: BatteryFullFilled, metadata: BatteryFullFilledMetadata },
+    BatteryLow: { Component: BatteryLow, metadata: BatteryLowMetadata },
+    BatteryMedium: { Component: BatteryMedium, metadata: BatteryMediumMetadata },
+    BatteryPlus: { Component: BatteryPlus, metadata: BatteryPlusMetadata },
+    BatteryWarning: { Component: BatteryWarning, metadata: BatteryWarningMetadata },
+    Battery: { Component: Battery, metadata: BatteryMetadata },
+    BluetoothConnected: { Component: BluetoothConnected, metadata: BluetoothConnectedMetadata },
+    BluetoothOff: { Component: BluetoothOff, metadata: BluetoothOffMetadata },
+    BluetoothSearching: { Component: BluetoothSearching, metadata: BluetoothSearchingMetadata },
+    Bluetooth: { Component: Bluetooth, metadata: BluetoothMetadata },
+    BookSavedRounded: { Component: BookSavedRounded, metadata: BookSavedRoundedMetadata },
+    BookSquareRounded: { Component: BookSquareRounded, metadata: BookSquareRoundedMetadata },
+    BotMessageSquare: { Component: BotMessageSquare, metadata: BotMessageSquareMetadata },
+    BotOff: { Component: BotOff, metadata: BotOffMetadata },
+    Bot: { Component: Bot, metadata: BotMetadata },
+    Box2Filled: { Component: Box2Filled, metadata: Box2FilledMetadata },
+    BroomFilled: { Component: BroomFilled, metadata: BroomFilledMetadata },
+    BubbleFilled: { Component: BubbleFilled, metadata: BubbleFilledMetadata },
+    BugOff: { Component: BugOff, metadata: BugOffMetadata },
+    BugPlay: { Component: BugPlay, metadata: BugPlayMetadata },
+    Bug: { Component: Bug, metadata: BugMetadata },
+    CakeFilled: { Component: CakeFilled, metadata: CakeFilledMetadata },
+    Candle2Filled: { Component: Candle2Filled, metadata: Candle2FilledMetadata },
+    Candle2Rounded: { Component: Candle2Rounded, metadata: Candle2RoundedMetadata },
+    CandleFilled: { Component: CandleFilled, metadata: CandleFilledMetadata },
+    CandleRounded: { Component: CandleRounded, metadata: CandleRoundedMetadata },
+    Category2Filled: { Component: Category2Filled, metadata: Category2FilledMetadata },
+    Category2Rounded: { Component: Category2Rounded, metadata: Category2RoundedMetadata },
+    CategoryFilled: { Component: CategoryFilled, metadata: CategoryFilledMetadata },
+    CategoryRounded: { Component: CategoryRounded, metadata: CategoryRoundedMetadata },
+    CdFilled: { Component: CdFilled, metadata: CdFilledMetadata },
+    ChartFilled: { Component: ChartFilled, metadata: ChartFilledMetadata },
+    ChromeFilled: { Component: ChromeFilled, metadata: ChromeFilledMetadata },
+    CloseCircleFilled: { Component: CloseCircleFilled, metadata: CloseCircleFilledMetadata },
+    CloseSquareFilled: { Component: CloseSquareFilled, metadata: CloseSquareFilledMetadata },
+    CoffeeFilled: { Component: CoffeeFilled, metadata: CoffeeFilledMetadata },
+    Cog: { Component: Cog, metadata: CogMetadata },
+    ComputingFilled: { Component: ComputingFilled, metadata: ComputingFilledMetadata },
+    Crown1Filled: { Component: Crown1Filled, metadata: Crown1FilledMetadata },
+    CrownFilled: { Component: CrownFilled, metadata: CrownFilledMetadata },
+    CubeFilled: { Component: CubeFilled, metadata: CubeFilledMetadata },
+    CupFilled: { Component: CupFilled, metadata: CupFilledMetadata },
+    DangerFilled: { Component: DangerFilled, metadata: DangerFilledMetadata },
+    DatabaseBackup: { Component: DatabaseBackup, metadata: DatabaseBackupMetadata },
+    DatabaseSearch: { Component: DatabaseSearch, metadata: DatabaseSearchMetadata },
+    DatabaseZap: { Component: DatabaseZap, metadata: DatabaseZapMetadata },
+    Database: { Component: Database, metadata: DatabaseMetadata },
+    DiamondsFilled: { Component: DiamondsFilled, metadata: DiamondsFilledMetadata },
+    DiscoverFilled: { Component: DiscoverFilled, metadata: DiscoverFilledMetadata },
+    EmojiHappyFilled: { Component: EmojiHappyFilled, metadata: EmojiHappyFilledMetadata },
+    EmojiNormalFilled: { Component: EmojiNormalFilled, metadata: EmojiNormalFilledMetadata },
+    EmojiSadFilled: { Component: EmojiSadFilled, metadata: EmojiSadFilledMetadata },
+    FilterAddFilled: { Component: FilterAddFilled, metadata: FilterAddFilledMetadata },
+    FilterEditFilled: { Component: FilterEditFilled, metadata: FilterEditFilledMetadata },
+    FilterRemoveFilled: { Component: FilterRemoveFilled, metadata: FilterRemoveFilledMetadata },
+    FilterSearchFilled: { Component: FilterSearchFilled, metadata: FilterSearchFilledMetadata },
+    FilterSquareFilled: { Component: FilterSquareFilled, metadata: FilterSquareFilledMetadata },
+    FilterTickFilled: { Component: FilterTickFilled, metadata: FilterTickFilledMetadata },
+    FilterFilled: { Component: FilterFilled, metadata: FilterFilledMetadata },
+    Flag2Filled: { Component: Flag2Filled, metadata: Flag2FilledMetadata },
+    FlagFilled: { Component: FlagFilled, metadata: FlagFilledMetadata },
+    FlashCircleFilled: { Component: FlashCircleFilled, metadata: FlashCircleFilledMetadata },
+    FlashSlashFilled: { Component: FlashSlashFilled, metadata: FlashSlashFilledMetadata },
+    FlashFilled: { Component: FlashFilled, metadata: FlashFilledMetadata },
+    Forbidden2Filled: { Component: Forbidden2Filled, metadata: Forbidden2FilledMetadata },
+    ForbiddenFilled: { Component: ForbiddenFilled, metadata: ForbiddenFilledMetadata },
+    FrameRounded: { Component: FrameRounded, metadata: FrameRoundedMetadata },
+    FullFilled: { Component: FullFilled, metadata: FullFilledMetadata },
+    GhostFilled: { Component: GhostFilled, metadata: GhostFilledMetadata },
+    GlassFilled: { Component: GlassFilled, metadata: GlassFilledMetadata },
+    GrammerlyFilled: { Component: GrammerlyFilled, metadata: GrammerlyFilledMetadata },
+    HappyemojiFilled: { Component: HappyemojiFilled, metadata: HappyemojiFilledMetadata },
+    Home1Filled: { Component: Home1Filled, metadata: Home1FilledMetadata },
+    Home2Filled: { Component: Home2Filled, metadata: Home2FilledMetadata },
+    HomeWifiFilled: { Component: HomeWifiFilled, metadata: HomeWifiFilledMetadata },
+    HomeFilled: { Component: HomeFilled, metadata: HomeFilledMetadata },
+    InfoCircleFilled: { Component: InfoCircleFilled, metadata: InfoCircleFilledMetadata },
+    InformationFilled: { Component: InformationFilled, metadata: InformationFilledMetadata },
+    InstagramFilled: { Component: InstagramFilled, metadata: InstagramFilledMetadata },
+    JudgeFilled: { Component: JudgeFilled, metadata: JudgeFilledMetadata },
+    LampFilled: { Component: LampFilled, metadata: LampFilledMetadata },
+    LevelFilled: { Component: LevelFilled, metadata: LevelFilledMetadata },
+    MenuFilled: { Component: MenuFilled, metadata: MenuFilledMetadata },
+    MenuRounded: { Component: MenuRounded, metadata: MenuRoundedMetadata },
+    MilkFilled: { Component: MilkFilled, metadata: MilkFilledMetadata },
+    MinusCirlceFilled: { Component: MinusCirlceFilled, metadata: MinusCirlceFilledMetadata },
+    MinusSquareFilled: { Component: MinusSquareFilled, metadata: MinusSquareFilledMetadata },
+    MinusFilled: { Component: MinusFilled, metadata: MinusFilledMetadata },
+    MirrorFilled: { Component: MirrorFilled, metadata: MirrorFilledMetadata },
+    More2Filled: { Component: More2Filled, metadata: More2FilledMetadata },
+    More2Rounded: { Component: More2Rounded, metadata: More2RoundedMetadata },
+    MoreCircleFilled: { Component: MoreCircleFilled, metadata: MoreCircleFilledMetadata },
+    MoreSquareFilled: { Component: MoreSquareFilled, metadata: MoreSquareFilledMetadata },
+    MoreFilled: { Component: MoreFilled, metadata: MoreFilledMetadata },
+    MoreRounded: { Component: MoreRounded, metadata: MoreRoundedMetadata },
+    MouseCircleFilled: { Component: MouseCircleFilled, metadata: MouseCircleFilledMetadata },
+    MouseSquareFilled: { Component: MouseSquareFilled, metadata: MouseSquareFilledMetadata },
+    MouseFilled: { Component: MouseFilled, metadata: MouseFilledMetadata },
+    PetFilled: { Component: PetFilled, metadata: PetFilledMetadata },
+    RankingFilled: { Component: RankingFilled, metadata: RankingFilledMetadata },
+    ReceiptSquareRounded: { Component: ReceiptSquareRounded, metadata: ReceiptSquareRoundedMetadata },
+    ReserveFilled: { Component: ReserveFilled, metadata: ReserveFilledMetadata },
+    SafeHomeFilled: { Component: SafeHomeFilled, metadata: SafeHomeFilledMetadata },
+    Save2Rounded: { Component: Save2Rounded, metadata: Save2RoundedMetadata },
+    SaveAddRounded: { Component: SaveAddRounded, metadata: SaveAddRoundedMetadata },
+    SaveMinusRounded: { Component: SaveMinusRounded, metadata: SaveMinusRoundedMetadata },
+    SaveRemoveRounded: { Component: SaveRemoveRounded, metadata: SaveRemoveRoundedMetadata },
+    SearchFavorite1Filled: { Component: SearchFavorite1Filled, metadata: SearchFavorite1FilledMetadata },
+    SearchFavorite1Rounded: { Component: SearchFavorite1Rounded, metadata: SearchFavorite1RoundedMetadata },
+    SearchFavoriteFilled: { Component: SearchFavoriteFilled, metadata: SearchFavoriteFilledMetadata },
+    SearchFavoriteRounded: { Component: SearchFavoriteRounded, metadata: SearchFavoriteRoundedMetadata },
+    SearchNormal1Filled: { Component: SearchNormal1Filled, metadata: SearchNormal1FilledMetadata },
+    SearchNormal1Rounded: { Component: SearchNormal1Rounded, metadata: SearchNormal1RoundedMetadata },
+    SearchNormalFilled: { Component: SearchNormalFilled, metadata: SearchNormalFilledMetadata },
+    SearchNormalRounded: { Component: SearchNormalRounded, metadata: SearchNormalRoundedMetadata },
+    SearchStatus1Filled: { Component: SearchStatus1Filled, metadata: SearchStatus1FilledMetadata },
+    SearchStatus1Rounded: { Component: SearchStatus1Rounded, metadata: SearchStatus1RoundedMetadata },
+    SearchStatusFilled: { Component: SearchStatusFilled, metadata: SearchStatusFilledMetadata },
+    SearchStatusRounded: { Component: SearchStatusRounded, metadata: SearchStatusRoundedMetadata },
+    SearchZoomIn1Filled: { Component: SearchZoomIn1Filled, metadata: SearchZoomIn1FilledMetadata },
+    SearchZoomIn1Rounded: { Component: SearchZoomIn1Rounded, metadata: SearchZoomIn1RoundedMetadata },
+    SearchZoomInFilled: { Component: SearchZoomInFilled, metadata: SearchZoomInFilledMetadata },
+    SearchZoomInRounded: { Component: SearchZoomInRounded, metadata: SearchZoomInRoundedMetadata },
+    SearchZoomOut1Filled: { Component: SearchZoomOut1Filled, metadata: SearchZoomOut1FilledMetadata },
+    SearchZoomOut1Rounded: { Component: SearchZoomOut1Rounded, metadata: SearchZoomOut1RoundedMetadata },
+    SearchZoomOutFilled: { Component: SearchZoomOutFilled, metadata: SearchZoomOutFilledMetadata },
+    SearchZoomOutRounded: { Component: SearchZoomOutRounded, metadata: SearchZoomOutRoundedMetadata },
+    Send2Filled: { Component: Send2Filled, metadata: Send2FilledMetadata },
+    SendFilled: { Component: SendFilled, metadata: SendFilledMetadata },
+    Setting2Filled: { Component: Setting2Filled, metadata: Setting2FilledMetadata },
+    Setting2Rounded: { Component: Setting2Rounded, metadata: Setting2RoundedMetadata },
+    Setting3Filled: { Component: Setting3Filled, metadata: Setting3FilledMetadata },
+    Setting3Rounded: { Component: Setting3Rounded, metadata: Setting3RoundedMetadata },
+    Setting4Filled: { Component: Setting4Filled, metadata: Setting4FilledMetadata },
+    Setting4Rounded: { Component: Setting4Rounded, metadata: Setting4RoundedMetadata },
+    Setting5Filled: { Component: Setting5Filled, metadata: Setting5FilledMetadata },
+    Setting5Rounded: { Component: Setting5Rounded, metadata: Setting5RoundedMetadata },
+    SettingFilled: { Component: SettingFilled, metadata: SettingFilledMetadata },
+    SettingRounded: { Component: SettingRounded, metadata: SettingRoundedMetadata },
+    SettingsFilled: { Component: SettingsFilled, metadata: SettingsFilledMetadata },
+    SettingsRounded: { Component: SettingsRounded, metadata: SettingsRoundedMetadata },
+    ShareFilled: { Component: ShareFilled, metadata: ShareFilledMetadata },
+    SignpostFilled: { Component: SignpostFilled, metadata: SignpostFilledMetadata },
+    SlashFilled: { Component: SlashFilled, metadata: SlashFilledMetadata },
+    SliderFilled: { Component: SliderFilled, metadata: SliderFilledMetadata },
+    SmartHomeFilled: { Component: SmartHomeFilled, metadata: SmartHomeFilledMetadata },
+    SortFilled: { Component: SortFilled, metadata: SortFilledMetadata },
+    SoundFilled: { Component: SoundFilled, metadata: SoundFilledMetadata },
+    SpeedometerFilled: { Component: SpeedometerFilled, metadata: SpeedometerFilledMetadata },
+    StatusFilled: { Component: StatusFilled, metadata: StatusFilledMetadata },
+    StickerFilled: { Component: StickerFilled, metadata: StickerFilledMetadata },
+    StoryFilled: { Component: StoryFilled, metadata: StoryFilledMetadata },
+    TagCrossFilled: { Component: TagCrossFilled, metadata: TagCrossFilledMetadata },
+    TagRightFilled: { Component: TagRightFilled, metadata: TagRightFilledMetadata },
+    TickCircleFilled: { Component: TickCircleFilled, metadata: TickCircleFilledMetadata },
+    TickSquareFilled: { Component: TickSquareFilled, metadata: TickSquareFilledMetadata },
+    ToggleOffCircleFilled: { Component: ToggleOffCircleFilled, metadata: ToggleOffCircleFilledMetadata },
+    ToggleOffCircleRounded: { Component: ToggleOffCircleRounded, metadata: ToggleOffCircleRoundedMetadata },
+    ToggleOffFilled: { Component: ToggleOffFilled, metadata: ToggleOffFilledMetadata },
+    ToggleOffRounded: { Component: ToggleOffRounded, metadata: ToggleOffRoundedMetadata },
+    ToggleOnCircleFilled: { Component: ToggleOnCircleFilled, metadata: ToggleOnCircleFilledMetadata },
+    ToggleOnCircleRounded: { Component: ToggleOnCircleRounded, metadata: ToggleOnCircleRoundedMetadata },
+    ToggleOnFilled: { Component: ToggleOnFilled, metadata: ToggleOnFilledMetadata },
+    ToggleOnRounded: { Component: ToggleOnRounded, metadata: ToggleOnRoundedMetadata },
+    TrashFilled: { Component: TrashFilled, metadata: TrashFilledMetadata },
+    TreeFilled: { Component: TreeFilled, metadata: TreeFilledMetadata },
+    TriangleFilled: { Component: TriangleFilled, metadata: TriangleFilledMetadata },
+    TrushSquareFilled: { Component: TrushSquareFilled, metadata: TrushSquareFilledMetadata },
+    VerifyFilled: { Component: VerifyFilled, metadata: VerifyFilledMetadata },
+    WalletCards: { Component: WalletCards, metadata: WalletCardsMetadata },
+    WalletMinimal: { Component: WalletMinimal, metadata: WalletMinimalMetadata },
+    Wallet: { Component: Wallet, metadata: WalletMetadata },
+    Warning2Filled: { Component: Warning2Filled, metadata: Warning2FilledMetadata },
+    WeightFilled: { Component: WeightFilled, metadata: WeightFilledMetadata },
+    WifiSquareFilled: { Component: WifiSquareFilled, metadata: WifiSquareFilledMetadata },
+    WifiFilled: { Component: WifiFilled, metadata: WifiFilledMetadata },
+  },
+  arrows: {
+    Ad: { Component: Ad, metadata: AdMetadata },
+    ArrangeCircle2Filled: { Component: ArrangeCircle2Filled, metadata: ArrangeCircle2FilledMetadata },
+    ArrangeCircle2Rounded: { Component: ArrangeCircle2Rounded, metadata: ArrangeCircle2RoundedMetadata },
+    ArrangeCircleFilled: { Component: ArrangeCircleFilled, metadata: ArrangeCircleFilledMetadata },
+    ArrangeCircleRounded: { Component: ArrangeCircleRounded, metadata: ArrangeCircleRoundedMetadata },
+    ArrangeSquare2Filled: { Component: ArrangeSquare2Filled, metadata: ArrangeSquare2FilledMetadata },
+    ArrangeSquare2Rounded: { Component: ArrangeSquare2Rounded, metadata: ArrangeSquare2RoundedMetadata },
+    ArrangeSquareFilled: { Component: ArrangeSquareFilled, metadata: ArrangeSquareFilledMetadata },
+    ArrangeSquareRounded: { Component: ArrangeSquareRounded, metadata: ArrangeSquareRoundedMetadata },
+    Arrow2Filled: { Component: Arrow2Filled, metadata: Arrow2FilledMetadata },
+    Arrow2Rounded: { Component: Arrow2Rounded, metadata: Arrow2RoundedMetadata },
+    Arrow3Filled: { Component: Arrow3Filled, metadata: Arrow3FilledMetadata },
+    Arrow3Rounded: { Component: Arrow3Rounded, metadata: Arrow3RoundedMetadata },
+    ArrowBigDownDash: { Component: ArrowBigDownDash, metadata: ArrowBigDownDashMetadata },
+    ArrowBigDown: { Component: ArrowBigDown, metadata: ArrowBigDownMetadata },
+    ArrowBigLeftDash: { Component: ArrowBigLeftDash, metadata: ArrowBigLeftDashMetadata },
+    ArrowBigLeft: { Component: ArrowBigLeft, metadata: ArrowBigLeftMetadata },
+    ArrowBigRightDash: { Component: ArrowBigRightDash, metadata: ArrowBigRightDashMetadata },
+    ArrowBigRight: { Component: ArrowBigRight, metadata: ArrowBigRightMetadata },
+    ArrowBigUpDash: { Component: ArrowBigUpDash, metadata: ArrowBigUpDashMetadata },
+    ArrowBigUp: { Component: ArrowBigUp, metadata: ArrowBigUpMetadata },
+    ArrowBottomFilled: { Component: ArrowBottomFilled, metadata: ArrowBottomFilledMetadata },
+    ArrowBottomRounded: { Component: ArrowBottomRounded, metadata: ArrowBottomRoundedMetadata },
+    ArrowCircleDownDoodle: { Component: ArrowCircleDownDoodle, metadata: ArrowCircleDownDoodleMetadata },
+    ArrowCircleDownFilled: { Component: ArrowCircleDownFilled, metadata: ArrowCircleDownFilledMetadata },
+    ArrowCircleDownRounded: { Component: ArrowCircleDownRounded, metadata: ArrowCircleDownRoundedMetadata },
+    ArrowCircleLeftDoodle: { Component: ArrowCircleLeftDoodle, metadata: ArrowCircleLeftDoodleMetadata },
+    ArrowCircleLeftFilled: { Component: ArrowCircleLeftFilled, metadata: ArrowCircleLeftFilledMetadata },
+    ArrowCircleLeftRounded: { Component: ArrowCircleLeftRounded, metadata: ArrowCircleLeftRoundedMetadata },
+    ArrowCircleRightDoodle: { Component: ArrowCircleRightDoodle, metadata: ArrowCircleRightDoodleMetadata },
+    ArrowCircleRightFilled: { Component: ArrowCircleRightFilled, metadata: ArrowCircleRightFilledMetadata },
+    ArrowCircleRightRounded: { Component: ArrowCircleRightRounded, metadata: ArrowCircleRightRoundedMetadata },
+    ArrowCircleUpDoodle: { Component: ArrowCircleUpDoodle, metadata: ArrowCircleUpDoodleMetadata },
+    ArrowCircleUpFilled: { Component: ArrowCircleUpFilled, metadata: ArrowCircleUpFilledMetadata },
+    ArrowDown01: { Component: ArrowDown01, metadata: ArrowDown01Metadata },
+    ArrowDown10: { Component: ArrowDown10, metadata: ArrowDown10Metadata },
+    ArrowDown1Filled: { Component: ArrowDown1Filled, metadata: ArrowDown1FilledMetadata },
+    ArrowDown1Rounded: { Component: ArrowDown1Rounded, metadata: ArrowDown1RoundedMetadata },
+    ArrowDown2Filled: { Component: ArrowDown2Filled, metadata: ArrowDown2FilledMetadata },
+    ArrowDown2Rounded: { Component: ArrowDown2Rounded, metadata: ArrowDown2RoundedMetadata },
+    ArrowDownAZ: { Component: ArrowDownAZ, metadata: ArrowDownAZMetadata },
+    ArrowDownFromLine: { Component: ArrowDownFromLine, metadata: ArrowDownFromLineMetadata },
+    ArrowDownLeft: { Component: ArrowDownLeft, metadata: ArrowDownLeftMetadata },
+    ArrowDownNarrowWide: { Component: ArrowDownNarrowWide, metadata: ArrowDownNarrowWideMetadata },
+    ArrowDownRight: { Component: ArrowDownRight, metadata: ArrowDownRightMetadata },
+    ArrowDownToDot: { Component: ArrowDownToDot, metadata: ArrowDownToDotMetadata },
+    ArrowDownToLine: { Component: ArrowDownToLine, metadata: ArrowDownToLineMetadata },
+    ArrowDownUp: { Component: ArrowDownUp, metadata: ArrowDownUpMetadata },
+    ArrowDownWideNarrow: { Component: ArrowDownWideNarrow, metadata: ArrowDownWideNarrowMetadata },
+    ArrowDownZA: { Component: ArrowDownZA, metadata: ArrowDownZAMetadata },
+    ArrowDown: { Component: ArrowDown, metadata: ArrowDownMetadata },
+    ArrowDownDoodle: { Component: ArrowDownDoodle, metadata: ArrowDownDoodleMetadata },
+    ArrowDownFilled: { Component: ArrowDownFilled, metadata: ArrowDownFilledMetadata },
+    ArrowDownRounded: { Component: ArrowDownRounded, metadata: ArrowDownRoundedMetadata },
+    ArrowLeft1Filled: { Component: ArrowLeft1Filled, metadata: ArrowLeft1FilledMetadata },
+    ArrowLeft1Rounded: { Component: ArrowLeft1Rounded, metadata: ArrowLeft1RoundedMetadata },
+    ArrowLeft2Filled: { Component: ArrowLeft2Filled, metadata: ArrowLeft2FilledMetadata },
+    ArrowLeft2Rounded: { Component: ArrowLeft2Rounded, metadata: ArrowLeft2RoundedMetadata },
+    ArrowLeft3Filled: { Component: ArrowLeft3Filled, metadata: ArrowLeft3FilledMetadata },
+    ArrowLeft3Rounded: { Component: ArrowLeft3Rounded, metadata: ArrowLeft3RoundedMetadata },
+    ArrowLeftFromLine: { Component: ArrowLeftFromLine, metadata: ArrowLeftFromLineMetadata },
+    ArrowLeftRight: { Component: ArrowLeftRight, metadata: ArrowLeftRightMetadata },
+    ArrowLeftToLine: { Component: ArrowLeftToLine, metadata: ArrowLeftToLineMetadata },
+    ArrowLeft: { Component: ArrowLeft, metadata: ArrowLeftMetadata },
+    ArrowLeftDoodle: { Component: ArrowLeftDoodle, metadata: ArrowLeftDoodleMetadata },
+    ArrowLeftFilled: { Component: ArrowLeftFilled, metadata: ArrowLeftFilledMetadata },
+    ArrowLeftRounded: { Component: ArrowLeftRounded, metadata: ArrowLeftRoundedMetadata },
+    ArrowNeDoodle: { Component: ArrowNeDoodle, metadata: ArrowNeDoodleMetadata },
+    ArrowNwDoodle: { Component: ArrowNwDoodle, metadata: ArrowNwDoodleMetadata },
+    ArrowRight1Filled: { Component: ArrowRight1Filled, metadata: ArrowRight1FilledMetadata },
+    ArrowRight1Rounded: { Component: ArrowRight1Rounded, metadata: ArrowRight1RoundedMetadata },
+    ArrowRight2Filled: { Component: ArrowRight2Filled, metadata: ArrowRight2FilledMetadata },
+    ArrowRight2Rounded: { Component: ArrowRight2Rounded, metadata: ArrowRight2RoundedMetadata },
+    ArrowRight3Filled: { Component: ArrowRight3Filled, metadata: ArrowRight3FilledMetadata },
+    ArrowRight3Rounded: { Component: ArrowRight3Rounded, metadata: ArrowRight3RoundedMetadata },
+    ArrowRightFromLine: { Component: ArrowRightFromLine, metadata: ArrowRightFromLineMetadata },
+    ArrowRightLeft: { Component: ArrowRightLeft, metadata: ArrowRightLeftMetadata },
+    ArrowRightToLine: { Component: ArrowRightToLine, metadata: ArrowRightToLineMetadata },
+    ArrowRight: { Component: ArrowRight, metadata: ArrowRightMetadata },
+    ArrowRightDoodle: { Component: ArrowRightDoodle, metadata: ArrowRightDoodleMetadata },
+    ArrowRightFilled: { Component: ArrowRightFilled, metadata: ArrowRightFilledMetadata },
+    ArrowRightRounded: { Component: ArrowRightRounded, metadata: ArrowRightRoundedMetadata },
+    ArrowSeDoodle: { Component: ArrowSeDoodle, metadata: ArrowSeDoodleMetadata },
+    ArrowSingleDownDoodle: { Component: ArrowSingleDownDoodle, metadata: ArrowSingleDownDoodleMetadata },
+    ArrowSingleLeftDoodle: { Component: ArrowSingleLeftDoodle, metadata: ArrowSingleLeftDoodleMetadata },
+    ArrowSingleRightDoodle: { Component: ArrowSingleRightDoodle, metadata: ArrowSingleRightDoodleMetadata },
+    ArrowSingleUpDoodle: { Component: ArrowSingleUpDoodle, metadata: ArrowSingleUpDoodleMetadata },
+    ArrowSquareDownDoodle: { Component: ArrowSquareDownDoodle, metadata: ArrowSquareDownDoodleMetadata },
+    ArrowSquareDownFilled: { Component: ArrowSquareDownFilled, metadata: ArrowSquareDownFilledMetadata },
+    ArrowSquareDownRounded: { Component: ArrowSquareDownRounded, metadata: ArrowSquareDownRoundedMetadata },
+    ArrowSquareLeftDoodle: { Component: ArrowSquareLeftDoodle, metadata: ArrowSquareLeftDoodleMetadata },
+    ArrowSquareLeftFilled: { Component: ArrowSquareLeftFilled, metadata: ArrowSquareLeftFilledMetadata },
+    ArrowSquareLeftRounded: { Component: ArrowSquareLeftRounded, metadata: ArrowSquareLeftRoundedMetadata },
+    ArrowSquareRightDoodle: { Component: ArrowSquareRightDoodle, metadata: ArrowSquareRightDoodleMetadata },
+    ArrowSquareRightFilled: { Component: ArrowSquareRightFilled, metadata: ArrowSquareRightFilledMetadata },
+    ArrowSquareRightRounded: { Component: ArrowSquareRightRounded, metadata: ArrowSquareRightRoundedMetadata },
+    ArrowSquareUpDoodle: { Component: ArrowSquareUpDoodle, metadata: ArrowSquareUpDoodleMetadata },
+    ArrowSquareUpFilled: { Component: ArrowSquareUpFilled, metadata: ArrowSquareUpFilledMetadata },
+    ArrowSquareUpRounded: { Component: ArrowSquareUpRounded, metadata: ArrowSquareUpRoundedMetadata },
+    ArrowSwDoodle: { Component: ArrowSwDoodle, metadata: ArrowSwDoodleMetadata },
+    ArrowSwapHorizontalFilled: { Component: ArrowSwapHorizontalFilled, metadata: ArrowSwapHorizontalFilledMetadata },
+    ArrowSwapHorizontalRounded: { Component: ArrowSwapHorizontalRounded, metadata: ArrowSwapHorizontalRoundedMetadata },
+    ArrowSwapFilled: { Component: ArrowSwapFilled, metadata: ArrowSwapFilledMetadata },
+    ArrowUp01: { Component: ArrowUp01, metadata: ArrowUp01Metadata },
+    ArrowUp10: { Component: ArrowUp10, metadata: ArrowUp10Metadata },
+    ArrowUp1Filled: { Component: ArrowUp1Filled, metadata: ArrowUp1FilledMetadata },
+    ArrowUp1Rounded: { Component: ArrowUp1Rounded, metadata: ArrowUp1RoundedMetadata },
+    ArrowUp2Filled: { Component: ArrowUp2Filled, metadata: ArrowUp2FilledMetadata },
+    ArrowUp2Rounded: { Component: ArrowUp2Rounded, metadata: ArrowUp2RoundedMetadata },
+    ArrowUp3Filled: { Component: ArrowUp3Filled, metadata: ArrowUp3FilledMetadata },
+    ArrowUp3Rounded: { Component: ArrowUp3Rounded, metadata: ArrowUp3RoundedMetadata },
+    ArrowUpAZ: { Component: ArrowUpAZ, metadata: ArrowUpAZMetadata },
+    ArrowUpDown: { Component: ArrowUpDown, metadata: ArrowUpDownMetadata },
+    ArrowUpFromDot: { Component: ArrowUpFromDot, metadata: ArrowUpFromDotMetadata },
+    ArrowUpFromLine: { Component: ArrowUpFromLine, metadata: ArrowUpFromLineMetadata },
+    ArrowUpLeft: { Component: ArrowUpLeft, metadata: ArrowUpLeftMetadata },
+    ArrowUpNarrowWide: { Component: ArrowUpNarrowWide, metadata: ArrowUpNarrowWideMetadata },
+    ArrowUpRight: { Component: ArrowUpRight, metadata: ArrowUpRightMetadata },
+    ArrowUpToLine: { Component: ArrowUpToLine, metadata: ArrowUpToLineMetadata },
+    ArrowUpWideNarrow: { Component: ArrowUpWideNarrow, metadata: ArrowUpWideNarrowMetadata },
+    ArrowUpZA: { Component: ArrowUpZA, metadata: ArrowUpZAMetadata },
+    ArrowUp: { Component: ArrowUp, metadata: ArrowUpMetadata },
+    ArrowUpDoodle: { Component: ArrowUpDoodle, metadata: ArrowUpDoodleMetadata },
+    ArrowUpFilled: { Component: ArrowUpFilled, metadata: ArrowUpFilledMetadata },
+    ArrowUpRounded: { Component: ArrowUpRounded, metadata: ArrowUpRoundedMetadata },
+    ArrowsUpFromLine: { Component: ArrowsUpFromLine, metadata: ArrowsUpFromLineMetadata },
+    BackSquareFilled: { Component: BackSquareFilled, metadata: BackSquareFilledMetadata },
+    BackSquareRounded: { Component: BackSquareRounded, metadata: BackSquareRoundedMetadata },
+    ChevronDown: { Component: ChevronDown, metadata: ChevronDownMetadata },
+    ChevronFirst: { Component: ChevronFirst, metadata: ChevronFirstMetadata },
+    ChevronLast: { Component: ChevronLast, metadata: ChevronLastMetadata },
+    ChevronLeft: { Component: ChevronLeft, metadata: ChevronLeftMetadata },
+    ChevronRight: { Component: ChevronRight, metadata: ChevronRightMetadata },
+    ChevronUp: { Component: ChevronUp, metadata: ChevronUpMetadata },
+    ChevronsDownUp: { Component: ChevronsDownUp, metadata: ChevronsDownUpMetadata },
+    ChevronsDown: { Component: ChevronsDown, metadata: ChevronsDownMetadata },
+    ChevronsDownDoodle: { Component: ChevronsDownDoodle, metadata: ChevronsDownDoodleMetadata },
+    ChevronsLeftRightEllipsis: { Component: ChevronsLeftRightEllipsis, metadata: ChevronsLeftRightEllipsisMetadata },
+    ChevronsLeftRight: { Component: ChevronsLeftRight, metadata: ChevronsLeftRightMetadata },
+    ChevronsLeft: { Component: ChevronsLeft, metadata: ChevronsLeftMetadata },
+    ChevronsLeftDoodle: { Component: ChevronsLeftDoodle, metadata: ChevronsLeftDoodleMetadata },
+    ChevronsRightLeft: { Component: ChevronsRightLeft, metadata: ChevronsRightLeftMetadata },
+    ChevronsRight: { Component: ChevronsRight, metadata: ChevronsRightMetadata },
+    ChevronsRightDoodle: { Component: ChevronsRightDoodle, metadata: ChevronsRightDoodleMetadata },
+    ChevronsUpDown: { Component: ChevronsUpDown, metadata: ChevronsUpDownMetadata },
+    ChevronsUp: { Component: ChevronsUp, metadata: ChevronsUpMetadata },
+    ChevronsUpDoodle: { Component: ChevronsUpDoodle, metadata: ChevronsUpDoodleMetadata },
+    ConvertFilled: { Component: ConvertFilled, metadata: ConvertFilledMetadata },
+    ConvertRounded: { Component: ConvertRounded, metadata: ConvertRoundedMetadata },
+    CornerDownLeft: { Component: CornerDownLeft, metadata: CornerDownLeftMetadata },
+    CornerDownRight: { Component: CornerDownRight, metadata: CornerDownRightMetadata },
+    CornerLeftDown: { Component: CornerLeftDown, metadata: CornerLeftDownMetadata },
+    CornerLeftUp: { Component: CornerLeftUp, metadata: CornerLeftUpMetadata },
+    CornerRightDown: { Component: CornerRightDown, metadata: CornerRightDownMetadata },
+    CornerRightUp: { Component: CornerRightUp, metadata: CornerRightUpMetadata },
+    CornerUpLeft: { Component: CornerUpLeft, metadata: CornerUpLeftMetadata },
+    CornerUpRight: { Component: CornerUpRight, metadata: CornerUpRightMetadata },
+    DecimalsArrowLeft: { Component: DecimalsArrowLeft, metadata: DecimalsArrowLeftMetadata },
+    DecimalsArrowRight: { Component: DecimalsArrowRight, metadata: DecimalsArrowRightMetadata },
+    Export1Filled: { Component: Export1Filled, metadata: Export1FilledMetadata },
+    Export1Rounded: { Component: Export1Rounded, metadata: Export1RoundedMetadata },
+    Export2Filled: { Component: Export2Filled, metadata: Export2FilledMetadata },
+    Export2Rounded: { Component: Export2Rounded, metadata: Export2RoundedMetadata },
+    Export3Filled: { Component: Export3Filled, metadata: Export3FilledMetadata },
+    Export3Rounded: { Component: Export3Rounded, metadata: Export3RoundedMetadata },
+    ExportFilled: { Component: ExportFilled, metadata: ExportFilledMetadata },
+    ExportRounded: { Component: ExportRounded, metadata: ExportRoundedMetadata },
+    ForwardSquareFilled: { Component: ForwardSquareFilled, metadata: ForwardSquareFilledMetadata },
+    ForwardSquareRounded: { Component: ForwardSquareRounded, metadata: ForwardSquareRoundedMetadata },
+    Frame1Rounded: { Component: Frame1Rounded, metadata: Frame1RoundedMetadata },
+    Frame2Rounded: { Component: Frame2Rounded, metadata: Frame2RoundedMetadata },
+    Import1Filled: { Component: Import1Filled, metadata: Import1FilledMetadata },
+    Import1Rounded: { Component: Import1Rounded, metadata: Import1RoundedMetadata },
+    Import2Filled: { Component: Import2Filled, metadata: Import2FilledMetadata },
+    Import2Rounded: { Component: Import2Rounded, metadata: Import2RoundedMetadata },
+    Import3Filled: { Component: Import3Filled, metadata: Import3FilledMetadata },
+    ImportFilled: { Component: ImportFilled, metadata: ImportFilledMetadata },
+    ImportRounded: { Component: ImportRounded, metadata: ImportRoundedMetadata },
+    Login1Filled: { Component: Login1Filled, metadata: Login1FilledMetadata },
+    Login1Rounded: { Component: Login1Rounded, metadata: Login1RoundedMetadata },
+    LoginFilled: { Component: LoginFilled, metadata: LoginFilledMetadata },
+    LoginRounded: { Component: LoginRounded, metadata: LoginRoundedMetadata },
+    Logout1Filled: { Component: Logout1Filled, metadata: Logout1FilledMetadata },
+    Logout1Rounded: { Component: Logout1Rounded, metadata: Logout1RoundedMetadata },
+    LogoutFilled: { Component: LogoutFilled, metadata: LogoutFilledMetadata },
+    LogoutRounded: { Component: LogoutRounded, metadata: LogoutRoundedMetadata },
+    Move3d: { Component: Move3d, metadata: Move3dMetadata },
+    MoveDiagonal2: { Component: MoveDiagonal2, metadata: MoveDiagonal2Metadata },
+    MoveDiagonal: { Component: MoveDiagonal, metadata: MoveDiagonalMetadata },
+    MoveDownLeft: { Component: MoveDownLeft, metadata: MoveDownLeftMetadata },
+    MoveDownRight: { Component: MoveDownRight, metadata: MoveDownRightMetadata },
+    MoveDown: { Component: MoveDown, metadata: MoveDownMetadata },
+    MoveHorizontal: { Component: MoveHorizontal, metadata: MoveHorizontalMetadata },
+    MoveLeft: { Component: MoveLeft, metadata: MoveLeftMetadata },
+    MoveRight: { Component: MoveRight, metadata: MoveRightMetadata },
+    MoveUpLeft: { Component: MoveUpLeft, metadata: MoveUpLeftMetadata },
+    MoveUpRight: { Component: MoveUpRight, metadata: MoveUpRightMetadata },
+    MoveUp: { Component: MoveUp, metadata: MoveUpMetadata },
+    MoveVertical: { Component: MoveVertical, metadata: MoveVerticalMetadata },
+    Move: { Component: Move, metadata: MoveMetadata },
+    ReceiveSquare2Filled: { Component: ReceiveSquare2Filled, metadata: ReceiveSquare2FilledMetadata },
+    ReceiveSquare2Rounded: { Component: ReceiveSquare2Rounded, metadata: ReceiveSquare2RoundedMetadata },
+    ReceiveSquareFilled: { Component: ReceiveSquareFilled, metadata: ReceiveSquareFilledMetadata },
+    ReceiveSquareRounded: { Component: ReceiveSquareRounded, metadata: ReceiveSquareRoundedMetadata },
+    ReceivedFilled: { Component: ReceivedFilled, metadata: ReceivedFilledMetadata },
+    ReceivedRounded: { Component: ReceivedRounded, metadata: ReceivedRoundedMetadata },
+    Redo2: { Component: Redo2, metadata: Redo2Metadata },
+    RedoDot: { Component: RedoDot, metadata: RedoDotMetadata },
+    Redo: { Component: Redo, metadata: RedoMetadata },
+    RedoFilled: { Component: RedoFilled, metadata: RedoFilledMetadata },
+    RedoRounded: { Component: RedoRounded, metadata: RedoRoundedMetadata },
+    Refresh2Filled: { Component: Refresh2Filled, metadata: Refresh2FilledMetadata },
+    Refresh2Rounded: { Component: Refresh2Rounded, metadata: Refresh2RoundedMetadata },
+    RefreshCircleFilled: { Component: RefreshCircleFilled, metadata: RefreshCircleFilledMetadata },
+    RefreshCircleRounded: { Component: RefreshCircleRounded, metadata: RefreshCircleRoundedMetadata },
+    RefreshLeftSquareFilled: { Component: RefreshLeftSquareFilled, metadata: RefreshLeftSquareFilledMetadata },
+    RefreshLeftSquareRounded: { Component: RefreshLeftSquareRounded, metadata: RefreshLeftSquareRoundedMetadata },
+    RefreshRightSquareFilled: { Component: RefreshRightSquareFilled, metadata: RefreshRightSquareFilledMetadata },
+    RefreshRightSquareRounded: { Component: RefreshRightSquareRounded, metadata: RefreshRightSquareRoundedMetadata },
+    RefreshSquare2Filled: { Component: RefreshSquare2Filled, metadata: RefreshSquare2FilledMetadata },
+    RefreshSquare2Rounded: { Component: RefreshSquare2Rounded, metadata: RefreshSquare2RoundedMetadata },
+    RefreshFilled: { Component: RefreshFilled, metadata: RefreshFilledMetadata },
+    RefreshRounded: { Component: RefreshRounded, metadata: RefreshRoundedMetadata },
+    RepeatCircleFilled: { Component: RepeatCircleFilled, metadata: RepeatCircleFilledMetadata },
+    RepeatCircleRounded: { Component: RepeatCircleRounded, metadata: RepeatCircleRoundedMetadata },
+    RepeatFilled: { Component: RepeatFilled, metadata: RepeatFilledMetadata },
+    RepeatRounded: { Component: RepeatRounded, metadata: RepeatRoundedMetadata },
+    RotateLeftFilled: { Component: RotateLeftFilled, metadata: RotateLeftFilledMetadata },
+    RotateLeftRounded: { Component: RotateLeftRounded, metadata: RotateLeftRoundedMetadata },
+    RotateRightFilled: { Component: RotateRightFilled, metadata: RotateRightFilledMetadata },
+    RotateRightRounded: { Component: RotateRightRounded, metadata: RotateRightRoundedMetadata },
+    SendSqaure2Filled: { Component: SendSqaure2Filled, metadata: SendSqaure2FilledMetadata },
+    SendSqaure2Rounded: { Component: SendSqaure2Rounded, metadata: SendSqaure2RoundedMetadata },
+    SendSquareFilled: { Component: SendSquareFilled, metadata: SendSquareFilledMetadata },
+    SendSquareRounded: { Component: SendSquareRounded, metadata: SendSquareRoundedMetadata },
+    SendRounded: { Component: SendRounded, metadata: SendRoundedMetadata },
+    TrendingDown: { Component: TrendingDown, metadata: TrendingDownMetadata },
+    TrendingUpDown: { Component: TrendingUpDown, metadata: TrendingUpDownMetadata },
+    TrendingUp: { Component: TrendingUp, metadata: TrendingUpMetadata },
+    Undo2: { Component: Undo2, metadata: Undo2Metadata },
+    UndoDot: { Component: UndoDot, metadata: UndoDotMetadata },
+    Undo: { Component: Undo, metadata: UndoMetadata },
+    UndoFilled: { Component: UndoFilled, metadata: UndoFilledMetadata },
+    UndoRounded: { Component: UndoRounded, metadata: UndoRoundedMetadata },
+  },
+  badge: {
+    BadgeAlert: { Component: BadgeAlert, metadata: BadgeAlertMetadata },
+    BadgeCent: { Component: BadgeCent, metadata: BadgeCentMetadata },
+    BadgeCheck: { Component: BadgeCheck, metadata: BadgeCheckMetadata },
+    BadgeDollarSign: { Component: BadgeDollarSign, metadata: BadgeDollarSignMetadata },
+    BadgeEuro: { Component: BadgeEuro, metadata: BadgeEuroMetadata },
+    BadgeIndianRupee: { Component: BadgeIndianRupee, metadata: BadgeIndianRupeeMetadata },
+    BadgeInfo: { Component: BadgeInfo, metadata: BadgeInfoMetadata },
+    BadgeJapaneseYen: { Component: BadgeJapaneseYen, metadata: BadgeJapaneseYenMetadata },
+    BadgeMinus: { Component: BadgeMinus, metadata: BadgeMinusMetadata },
+    BadgePercent: { Component: BadgePercent, metadata: BadgePercentMetadata },
+    BadgePlus: { Component: BadgePlus, metadata: BadgePlusMetadata },
+    BadgePoundSterling: { Component: BadgePoundSterling, metadata: BadgePoundSterlingMetadata },
+    BadgeQuestionMark: { Component: BadgeQuestionMark, metadata: BadgeQuestionMarkMetadata },
+    BadgeRussianRuble: { Component: BadgeRussianRuble, metadata: BadgeRussianRubleMetadata },
+    BadgeSwissFranc: { Component: BadgeSwissFranc, metadata: BadgeSwissFrancMetadata },
+    BadgeTurkishLira: { Component: BadgeTurkishLira, metadata: BadgeTurkishLiraMetadata },
+    BadgeX: { Component: BadgeX, metadata: BadgeXMetadata },
+    Badge: { Component: Badge, metadata: BadgeMetadata },
+  },
+  book: {
+    ArchiveAddFilled: { Component: ArchiveAddFilled, metadata: ArchiveAddFilledMetadata },
+    ArchiveMinusFilled: { Component: ArchiveMinusFilled, metadata: ArchiveMinusFilledMetadata },
+    ArchiveSlashFilled: { Component: ArchiveSlashFilled, metadata: ArchiveSlashFilledMetadata },
+    ArchiveTickFilled: { Component: ArchiveTickFilled, metadata: ArchiveTickFilledMetadata },
+    BookA: { Component: BookA, metadata: BookAMetadata },
+    BookAlert: { Component: BookAlert, metadata: BookAlertMetadata },
+    BookAudio: { Component: BookAudio, metadata: BookAudioMetadata },
+    BookCheck: { Component: BookCheck, metadata: BookCheckMetadata },
+    BookCopy: { Component: BookCopy, metadata: BookCopyMetadata },
+    BookDashed: { Component: BookDashed, metadata: BookDashedMetadata },
+    BookDown: { Component: BookDown, metadata: BookDownMetadata },
+    BookHeadphones: { Component: BookHeadphones, metadata: BookHeadphonesMetadata },
+    BookHeart: { Component: BookHeart, metadata: BookHeartMetadata },
+    BookImage: { Component: BookImage, metadata: BookImageMetadata },
+    BookKey: { Component: BookKey, metadata: BookKeyMetadata },
+    BookLock: { Component: BookLock, metadata: BookLockMetadata },
+    BookMarked: { Component: BookMarked, metadata: BookMarkedMetadata },
+    BookMinus: { Component: BookMinus, metadata: BookMinusMetadata },
+    BookOpenCheck: { Component: BookOpenCheck, metadata: BookOpenCheckMetadata },
+    BookOpenText: { Component: BookOpenText, metadata: BookOpenTextMetadata },
+    BookOpen: { Component: BookOpen, metadata: BookOpenMetadata },
+    BookPlus: { Component: BookPlus, metadata: BookPlusMetadata },
+    BookSavedFilled: { Component: BookSavedFilled, metadata: BookSavedFilledMetadata },
+    BookSearch: { Component: BookSearch, metadata: BookSearchMetadata },
+    BookSquareFilled: { Component: BookSquareFilled, metadata: BookSquareFilledMetadata },
+    BookText: { Component: BookText, metadata: BookTextMetadata },
+    BookType: { Component: BookType, metadata: BookTypeMetadata },
+    BookUp2: { Component: BookUp2, metadata: BookUp2Metadata },
+    BookUp: { Component: BookUp, metadata: BookUpMetadata },
+    BookUser: { Component: BookUser, metadata: BookUserMetadata },
+    BookX: { Component: BookX, metadata: BookXMetadata },
+    Book: { Component: Book, metadata: BookMetadata },
+    BookmarkCheck: { Component: BookmarkCheck, metadata: BookmarkCheckMetadata },
+    BookmarkMinus: { Component: BookmarkMinus, metadata: BookmarkMinusMetadata },
+    BookmarkPlus: { Component: BookmarkPlus, metadata: BookmarkPlusMetadata },
+    BookmarkX: { Component: BookmarkX, metadata: BookmarkXMetadata },
+    Bookmark: { Component: Bookmark, metadata: BookmarkMetadata },
+    LibraryBig: { Component: LibraryBig, metadata: LibraryBigMetadata },
+    Library: { Component: Library, metadata: LibraryMetadata },
+    NotebookPen: { Component: NotebookPen, metadata: NotebookPenMetadata },
+    NotebookTabs: { Component: NotebookTabs, metadata: NotebookTabsMetadata },
+    NotebookText: { Component: NotebookText, metadata: NotebookTextMetadata },
+    Notebook: { Component: Notebook, metadata: NotebookMetadata },
+    NotepadTextDashed: { Component: NotepadTextDashed, metadata: NotepadTextDashedMetadata },
+    NotepadText: { Component: NotepadText, metadata: NotepadTextMetadata },
+    ReceiptSquareFilled: { Component: ReceiptSquareFilled, metadata: ReceiptSquareFilledMetadata },
+    Save2Filled: { Component: Save2Filled, metadata: Save2FilledMetadata },
+    SaveAddFilled: { Component: SaveAddFilled, metadata: SaveAddFilledMetadata },
+    SaveMinusFilled: { Component: SaveMinusFilled, metadata: SaveMinusFilledMetadata },
+    SaveRemoveFilled: { Component: SaveRemoveFilled, metadata: SaveRemoveFilledMetadata },
+  },
+  brand: {
+    AaveAaveFilled: { Component: AaveAaveFilled, metadata: AaveAaveFilledMetadata },
+    AaveAaveRounded: { Component: AaveAaveRounded, metadata: AaveAaveRoundedMetadata },
+    AndroidFilled: { Component: AndroidFilled, metadata: AndroidFilledMetadata },
+    AndroidRounded: { Component: AndroidRounded, metadata: AndroidRoundedMetadata },
+    AnkrAnkrFilled: { Component: AnkrAnkrFilled, metadata: AnkrAnkrFilledMetadata },
+    AnkrAnkrRounded: { Component: AnkrAnkrRounded, metadata: AnkrAnkrRoundedMetadata },
+    AppleDoodle: { Component: AppleDoodle, metadata: AppleDoodleMetadata },
+    AppleFilled: { Component: AppleFilled, metadata: AppleFilledMetadata },
+    AppleRounded: { Component: AppleRounded, metadata: AppleRoundedMetadata },
+    AugurRepFilled: { Component: AugurRepFilled, metadata: AugurRepFilledMetadata },
+    AugurRepRounded: { Component: AugurRepRounded, metadata: AugurRepRoundedMetadata },
+    AutonioNioxFilled: { Component: AutonioNioxFilled, metadata: AutonioNioxFilledMetadata },
+    AutonioNioxRounded: { Component: AutonioNioxRounded, metadata: AutonioNioxRoundedMetadata },
+    AvalancheAvaxFilled: { Component: AvalancheAvaxFilled, metadata: AvalancheAvaxFilledMetadata },
+    AvalancheAvaxRounded: { Component: AvalancheAvaxRounded, metadata: AvalancheAvaxRoundedMetadata },
+    BeFilled: { Component: BeFilled, metadata: BeFilledMetadata },
+    BeRounded: { Component: BeRounded, metadata: BeRoundedMetadata },
+    BehanceDoodle: { Component: BehanceDoodle, metadata: BehanceDoodleMetadata },
+    BinanceCoinBnbFilled: { Component: BinanceCoinBnbFilled, metadata: BinanceCoinBnbFilledMetadata },
+    BinanceCoinBnbRounded: { Component: BinanceCoinBnbRounded, metadata: BinanceCoinBnbRoundedMetadata },
+    BinanceUsdBusdFilled: { Component: BinanceUsdBusdFilled, metadata: BinanceUsdBusdFilledMetadata },
+    BinanceUsdBusdRounded: { Component: BinanceUsdBusdRounded, metadata: BinanceUsdBusdRoundedMetadata },
+    BitcoinBtcFilled: { Component: BitcoinBtcFilled, metadata: BitcoinBtcFilledMetadata },
+    BitcoinBtcRounded: { Component: BitcoinBtcRounded, metadata: BitcoinBtcRoundedMetadata },
+    BloggerFilled: { Component: BloggerFilled, metadata: BloggerFilledMetadata },
+    BloggerRounded: { Component: BloggerRounded, metadata: BloggerRoundedMetadata },
+    BootsrapFilled: { Component: BootsrapFilled, metadata: BootsrapFilledMetadata },
+    BootsrapRounded: { Component: BootsrapRounded, metadata: BootsrapRoundedMetadata },
+    CardanoAdaFilled: { Component: CardanoAdaFilled, metadata: CardanoAdaFilledMetadata },
+    CardanoAdaRounded: { Component: CardanoAdaRounded, metadata: CardanoAdaRoundedMetadata },
+    CeloCeloFilled: { Component: CeloCeloFilled, metadata: CeloCeloFilledMetadata },
+    CeloCeloRounded: { Component: CeloCeloRounded, metadata: CeloCeloRoundedMetadata },
+    CelsiusCelFilled: { Component: CelsiusCelFilled, metadata: CelsiusCelFilledMetadata },
+    CelsiusCelRounded: { Component: CelsiusCelRounded, metadata: CelsiusCelRoundedMetadata },
+    ChainlinkLinkFilled: { Component: ChainlinkLinkFilled, metadata: ChainlinkLinkFilledMetadata },
+    ChainlinkLinkRounded: { Component: ChainlinkLinkRounded, metadata: ChainlinkLinkRoundedMetadata },
+    CivicCvcFilled: { Component: CivicCvcFilled, metadata: CivicCvcFilledMetadata },
+    CivicCvcRounded: { Component: CivicCvcRounded, metadata: CivicCvcRoundedMetadata },
+    CodepenDoodle: { Component: CodepenDoodle, metadata: CodepenDoodleMetadata },
+    DaiDaiFilled: { Component: DaiDaiFilled, metadata: DaiDaiFilledMetadata },
+    DaiDaiRounded: { Component: DaiDaiRounded, metadata: DaiDaiRoundedMetadata },
+    DashDashFilled: { Component: DashDashFilled, metadata: DashDashFilledMetadata },
+    DashDashRounded: { Component: DashDashRounded, metadata: DashDashRoundedMetadata },
+    DecredDcrFilled: { Component: DecredDcrFilled, metadata: DecredDcrFilledMetadata },
+    DecredDcrRounded: { Component: DecredDcrRounded, metadata: DecredDcrRoundedMetadata },
+    DentDentFilled: { Component: DentDentFilled, metadata: DentDentFilledMetadata },
+    DentDentRounded: { Component: DentDentRounded, metadata: DentDentRoundedMetadata },
+    DribbbleDoodle: { Component: DribbbleDoodle, metadata: DribbbleDoodleMetadata },
+    DribbbleFilled: { Component: DribbbleFilled, metadata: DribbbleFilledMetadata },
+    DribbbleRounded: { Component: DribbbleRounded, metadata: DribbbleRoundedMetadata },
+    DropboxDoodle: { Component: DropboxDoodle, metadata: DropboxDoodleMetadata },
+    DropboxFilled: { Component: DropboxFilled, metadata: DropboxFilledMetadata },
+    DropboxRounded: { Component: DropboxRounded, metadata: DropboxRoundedMetadata },
+    EducareEktFilled: { Component: EducareEktFilled, metadata: EducareEktFilledMetadata },
+    EducareEktRounded: { Component: EducareEktRounded, metadata: EducareEktRoundedMetadata },
+    EmercoinEmcFilled: { Component: EmercoinEmcFilled, metadata: EmercoinEmcFilledMetadata },
+    EmercoinEmcRounded: { Component: EmercoinEmcRounded, metadata: EmercoinEmcRoundedMetadata },
+    EnjinCoinEnjFilled: { Component: EnjinCoinEnjFilled, metadata: EnjinCoinEnjFilledMetadata },
+    EnjinCoinEnjRounded: { Component: EnjinCoinEnjRounded, metadata: EnjinCoinEnjRoundedMetadata },
+    EosEosFilled: { Component: EosEosFilled, metadata: EosEosFilledMetadata },
+    EosEosRounded: { Component: EosEosRounded, metadata: EosEosRoundedMetadata },
+    EthereumClassicEtcFilled: { Component: EthereumClassicEtcFilled, metadata: EthereumClassicEtcFilledMetadata },
+    EthereumClassicEtcRounded: { Component: EthereumClassicEtcRounded, metadata: EthereumClassicEtcRoundedMetadata },
+    EthereumEthFilled: { Component: EthereumEthFilled, metadata: EthereumEthFilledMetadata },
+    EthereumEthRounded: { Component: EthereumEthRounded, metadata: EthereumEthRoundedMetadata },
+    Facebook2Doodle: { Component: Facebook2Doodle, metadata: Facebook2DoodleMetadata },
+    FacebookDoodle: { Component: FacebookDoodle, metadata: FacebookDoodleMetadata },
+    FacebookFilled: { Component: FacebookFilled, metadata: FacebookFilledMetadata },
+    FacebookRounded: { Component: FacebookRounded, metadata: FacebookRoundedMetadata },
+    FbMessengerDoodle: { Component: FbMessengerDoodle, metadata: FbMessengerDoodleMetadata },
+    Figma1Filled: { Component: Figma1Filled, metadata: Figma1FilledMetadata },
+    Figma1Rounded: { Component: Figma1Rounded, metadata: Figma1RoundedMetadata },
+    FigmaFilled: { Component: FigmaFilled, metadata: FigmaFilledMetadata },
+    FigmaRounded: { Component: FigmaRounded, metadata: FigmaRoundedMetadata },
+    FramerFilled: { Component: FramerFilled, metadata: FramerFilledMetadata },
+    FramerRounded: { Component: FramerRounded, metadata: FramerRoundedMetadata },
+    FtxTokenFttFilled: { Component: FtxTokenFttFilled, metadata: FtxTokenFttFilledMetadata },
+    FtxTokenFttRounded: { Component: FtxTokenFttRounded, metadata: FtxTokenFttRoundedMetadata },
+    Google1Filled: { Component: Google1Filled, metadata: Google1FilledMetadata },
+    Google1Rounded: { Component: Google1Rounded, metadata: Google1RoundedMetadata },
+    GooglePlayFilled: { Component: GooglePlayFilled, metadata: GooglePlayFilledMetadata },
+    GooglePlayRounded: { Component: GooglePlayRounded, metadata: GooglePlayRoundedMetadata },
+    GoogleDoodle: { Component: GoogleDoodle, metadata: GoogleDoodleMetadata },
+    GoogleFilled: { Component: GoogleFilled, metadata: GoogleFilledMetadata },
+    GoogleRounded: { Component: GoogleRounded, metadata: GoogleRoundedMetadata },
+    HarmonyOneFilled: { Component: HarmonyOneFilled, metadata: HarmonyOneFilledMetadata },
+    HarmonyOneRounded: { Component: HarmonyOneRounded, metadata: HarmonyOneRoundedMetadata },
+    HederaHashgraphHbarFilled: { Component: HederaHashgraphHbarFilled, metadata: HederaHashgraphHbarFilledMetadata },
+    HederaHashgraphHbarRounded: { Component: HederaHashgraphHbarRounded, metadata: HederaHashgraphHbarRoundedMetadata },
+    HexHexFilled: { Component: HexHexFilled, metadata: HexHexFilledMetadata },
+    HexHexRounded: { Component: HexHexRounded, metadata: HexHexRoundedMetadata },
+    Html3Filled: { Component: Html3Filled, metadata: Html3FilledMetadata },
+    Html3Rounded: { Component: Html3Rounded, metadata: Html3RoundedMetadata },
+    Html5Filled: { Component: Html5Filled, metadata: Html5FilledMetadata },
+    Html5Rounded: { Component: Html5Rounded, metadata: Html5RoundedMetadata },
+    HuobiTokenHtFilled: { Component: HuobiTokenHtFilled, metadata: HuobiTokenHtFilledMetadata },
+    HuobiTokenHtRounded: { Component: HuobiTokenHtRounded, metadata: HuobiTokenHtRoundedMetadata },
+    Icon1Filled: { Component: Icon1Filled, metadata: Icon1FilledMetadata },
+    IconIcxFilled: { Component: IconIcxFilled, metadata: IconIcxFilledMetadata },
+    IconIcxRounded: { Component: IconIcxRounded, metadata: IconIcxRoundedMetadata },
+    IconFilled: { Component: IconFilled, metadata: IconFilledMetadata },
+    IllustratorFilled: { Component: IllustratorFilled, metadata: IllustratorFilledMetadata },
+    IllustratorRounded: { Component: IllustratorRounded, metadata: IllustratorRoundedMetadata },
+    InstagramDoodle: { Component: InstagramDoodle, metadata: InstagramDoodleMetadata },
+    IostIostFilled: { Component: IostIostFilled, metadata: IostIostFilledMetadata },
+    IostIostRounded: { Component: IostIostRounded, metadata: IostIostRoundedMetadata },
+    JavaScriptFilled: { Component: JavaScriptFilled, metadata: JavaScriptFilledMetadata },
+    JavaScriptRounded: { Component: JavaScriptRounded, metadata: JavaScriptRoundedMetadata },
+    JsFilled: { Component: JsFilled, metadata: JsFilledMetadata },
+    JsRounded: { Component: JsRounded, metadata: JsRoundedMetadata },
+    KyberNetworkKncFilled: { Component: KyberNetworkKncFilled, metadata: KyberNetworkKncFilledMetadata },
+    KyberNetworkKncRounded: { Component: KyberNetworkKncRounded, metadata: KyberNetworkKncRoundedMetadata },
+    LinkedinDoodle: { Component: LinkedinDoodle, metadata: LinkedinDoodleMetadata },
+    LitecoinltcFilled: { Component: LitecoinltcFilled, metadata: LitecoinltcFilledMetadata },
+    LitecoinltcRounded: { Component: LitecoinltcRounded, metadata: LitecoinltcRoundedMetadata },
+    MakerMkrFilled: { Component: MakerMkrFilled, metadata: MakerMkrFilledMetadata },
+    MakerMkrRounded: { Component: MakerMkrRounded, metadata: MakerMkrRoundedMetadata },
+    MessengerFilled: { Component: MessengerFilled, metadata: MessengerFilledMetadata },
+    MessengerRounded: { Component: MessengerRounded, metadata: MessengerRoundedMetadata },
+    MoneroXmrFilled: { Component: MoneroXmrFilled, metadata: MoneroXmrFilledMetadata },
+    MoneroXmrRounded: { Component: MoneroXmrRounded, metadata: MoneroXmrRoundedMetadata },
+    NebulasNasFilled: { Component: NebulasNasFilled, metadata: NebulasNasFilledMetadata },
+    NebulasNasRounded: { Component: NebulasNasRounded, metadata: NebulasNasRoundedMetadata },
+    NemXemFilled: { Component: NemXemFilled, metadata: NemXemFilledMetadata },
+    NemXemRounded: { Component: NemXemRounded, metadata: NemXemRoundedMetadata },
+    NexoNexoFilled: { Component: NexoNexoFilled, metadata: NexoNexoFilledMetadata },
+    NexoNexoRounded: { Component: NexoNexoRounded, metadata: NexoNexoRoundedMetadata },
+    OceanProtocolOceanFilled: { Component: OceanProtocolOceanFilled, metadata: OceanProtocolOceanFilledMetadata },
+    OceanProtocolOceanRounded: { Component: OceanProtocolOceanRounded, metadata: OceanProtocolOceanRoundedMetadata },
+    OkbOkbFilled: { Component: OkbOkbFilled, metadata: OkbOkbFilledMetadata },
+    OkbOkbRounded: { Component: OkbOkbRounded, metadata: OkbOkbRoundedMetadata },
+    OntologyOntFilled: { Component: OntologyOntFilled, metadata: OntologyOntFilledMetadata },
+    OntologyOntRounded: { Component: OntologyOntRounded, metadata: OntologyOntRoundedMetadata },
+    PaypalDoodle: { Component: PaypalDoodle, metadata: PaypalDoodleMetadata },
+    PaypalFilled: { Component: PaypalFilled, metadata: PaypalFilledMetadata },
+    PaypalRounded: { Component: PaypalRounded, metadata: PaypalRoundedMetadata },
+    PhotoshopFilled: { Component: PhotoshopFilled, metadata: PhotoshopFilledMetadata },
+    PhotoshopRounded: { Component: PhotoshopRounded, metadata: PhotoshopRoundedMetadata },
+    PinterestDoodle: { Component: PinterestDoodle, metadata: PinterestDoodleMetadata },
+    PolkadotDotFilled: { Component: PolkadotDotFilled, metadata: PolkadotDotFilledMetadata },
+    PolkadotDotRounded: { Component: PolkadotDotRounded, metadata: PolkadotDotRoundedMetadata },
+    PolygonMaticFilled: { Component: PolygonMaticFilled, metadata: PolygonMaticFilledMetadata },
+    PolygonMaticRounded: { Component: PolygonMaticRounded, metadata: PolygonMaticRoundedMetadata },
+    PolyswarmNctFilled: { Component: PolyswarmNctFilled, metadata: PolyswarmNctFilledMetadata },
+    PolyswarmNctRounded: { Component: PolyswarmNctRounded, metadata: PolyswarmNctRoundedMetadata },
+    ProductHuntDoodle: { Component: ProductHuntDoodle, metadata: ProductHuntDoodleMetadata },
+    PythonFilled: { Component: PythonFilled, metadata: PythonFilledMetadata },
+    PythonRounded: { Component: PythonRounded, metadata: PythonRoundedMetadata },
+    QuantQntFilled: { Component: QuantQntFilled, metadata: QuantQntFilledMetadata },
+    QuantQntRounded: { Component: QuantQntRounded, metadata: QuantQntRoundedMetadata },
+    SiacoinScFilled: { Component: SiacoinScFilled, metadata: SiacoinScFilledMetadata },
+    SiacoinScRounded: { Component: SiacoinScRounded, metadata: SiacoinScRoundedMetadata },
+    SkypeDoodle: { Component: SkypeDoodle, metadata: SkypeDoodleMetadata },
+    SlackFilled: { Component: SlackFilled, metadata: SlackFilledMetadata },
+    SlackRounded: { Component: SlackRounded, metadata: SlackRoundedMetadata },
+    SnapchatDoodle: { Component: SnapchatDoodle, metadata: SnapchatDoodleMetadata },
+    SnapchatFilled: { Component: SnapchatFilled, metadata: SnapchatFilledMetadata },
+    SnapchatRounded: { Component: SnapchatRounded, metadata: SnapchatRoundedMetadata },
+    SolanaSolFilled: { Component: SolanaSolFilled, metadata: SolanaSolFilledMetadata },
+    SolanaSolRounded: { Component: SolanaSolRounded, metadata: SolanaSolRoundedMetadata },
+    SpotifyDoodle: { Component: SpotifyDoodle, metadata: SpotifyDoodleMetadata },
+    SpotifyFilled: { Component: SpotifyFilled, metadata: SpotifyFilledMetadata },
+    SpotifyRounded: { Component: SpotifyRounded, metadata: SpotifyRoundedMetadata },
+    StacksStxFilled: { Component: StacksStxFilled, metadata: StacksStxFilledMetadata },
+    StacksStxRounded: { Component: StacksStxRounded, metadata: StacksStxRoundedMetadata },
+    StellarXlmFilled: { Component: StellarXlmFilled, metadata: StellarXlmFilledMetadata },
+    StellarXlmRounded: { Component: StellarXlmRounded, metadata: StellarXlmRoundedMetadata },
+    TenxPayFilled: { Component: TenxPayFilled, metadata: TenxPayFilledMetadata },
+    TenxPayRounded: { Component: TenxPayRounded, metadata: TenxPayRoundedMetadata },
+    TetherUsdtFilled: { Component: TetherUsdtFilled, metadata: TetherUsdtFilledMetadata },
+    TetherUsdtRounded: { Component: TetherUsdtRounded, metadata: TetherUsdtRoundedMetadata },
+    TheGraphGrtFilled: { Component: TheGraphGrtFilled, metadata: TheGraphGrtFilledMetadata },
+    TheGraphGrtRounded: { Component: TheGraphGrtRounded, metadata: TheGraphGrtRoundedMetadata },
+    ThetaThetaFilled: { Component: ThetaThetaFilled, metadata: ThetaThetaFilledMetadata },
+    ThetaThetaRounded: { Component: ThetaThetaRounded, metadata: ThetaThetaRoundedMetadata },
+    ThorchainRuneFilled: { Component: ThorchainRuneFilled, metadata: ThorchainRuneFilledMetadata },
+    ThorchainRuneRounded: { Component: ThorchainRuneRounded, metadata: ThorchainRuneRoundedMetadata },
+    TikTokDoodle: { Component: TikTokDoodle, metadata: TikTokDoodleMetadata },
+    TrelloFilled: { Component: TrelloFilled, metadata: TrelloFilledMetadata },
+    TrelloRounded: { Component: TrelloRounded, metadata: TrelloRoundedMetadata },
+    TriangleRounded: { Component: TriangleRounded, metadata: TriangleRoundedMetadata },
+    TrontronTrxFilled: { Component: TrontronTrxFilled, metadata: TrontronTrxFilledMetadata },
+    TrontronTrxRounded: { Component: TrontronTrxRounded, metadata: TrontronTrxRoundedMetadata },
+    TumblrDoodle: { Component: TumblrDoodle, metadata: TumblrDoodleMetadata },
+    TwitchDoodle: { Component: TwitchDoodle, metadata: TwitchDoodleMetadata },
+    TwitchFilled: { Component: TwitchFilled, metadata: TwitchFilledMetadata },
+    TwitchRounded: { Component: TwitchRounded, metadata: TwitchRoundedMetadata },
+    TwitterDoodle: { Component: TwitterDoodle, metadata: TwitterDoodleMetadata },
+    UberDoodle: { Component: UberDoodle, metadata: UberDoodleMetadata },
+    Ui8Filled: { Component: Ui8Filled, metadata: Ui8FilledMetadata },
+    Ui8Rounded: { Component: Ui8Rounded, metadata: Ui8RoundedMetadata },
+    UsdCoinUsdcFilled: { Component: UsdCoinUsdcFilled, metadata: UsdCoinUsdcFilledMetadata },
+    UsdCoinUsdcRounded: { Component: UsdCoinUsdcRounded, metadata: UsdCoinUsdcRoundedMetadata },
+    VelasVlxFilled: { Component: VelasVlxFilled, metadata: VelasVlxFilledMetadata },
+    VelasVlxRounded: { Component: VelasVlxRounded, metadata: VelasVlxRoundedMetadata },
+    VibeVibeFilled: { Component: VibeVibeFilled, metadata: VibeVibeFilledMetadata },
+    VibeVibeRounded: { Component: VibeVibeRounded, metadata: VibeVibeRoundedMetadata },
+    VuesaxFilled: { Component: VuesaxFilled, metadata: VuesaxFilledMetadata },
+    VuesaxRounded: { Component: VuesaxRounded, metadata: VuesaxRoundedMetadata },
+    WanchainWan1Filled: { Component: WanchainWan1Filled, metadata: WanchainWan1FilledMetadata },
+    WanchainWan1Rounded: { Component: WanchainWan1Rounded, metadata: WanchainWan1RoundedMetadata },
+    WanchainWanFilled: { Component: WanchainWanFilled, metadata: WanchainWanFilledMetadata },
+    WanchainWanRounded: { Component: WanchainWanRounded, metadata: WanchainWanRoundedMetadata },
+    WebflowDoodle: { Component: WebflowDoodle, metadata: WebflowDoodleMetadata },
+    WhatsappDoodle: { Component: WhatsappDoodle, metadata: WhatsappDoodleMetadata },
+    WhatsappFilled: { Component: WhatsappFilled, metadata: WhatsappFilledMetadata },
+    WhatsappRounded: { Component: WhatsappRounded, metadata: WhatsappRoundedMetadata },
+    WindowsDoodle: { Component: WindowsDoodle, metadata: WindowsDoodleMetadata },
+    WindowsFilled: { Component: WindowsFilled, metadata: WindowsFilledMetadata },
+    WindowsRounded: { Component: WindowsRounded, metadata: WindowsRoundedMetadata },
+    WingWingFilled: { Component: WingWingFilled, metadata: WingWingFilledMetadata },
+    WingWingRounded: { Component: WingWingRounded, metadata: WingWingRoundedMetadata },
+    XdFilled: { Component: XdFilled, metadata: XdFilledMetadata },
+    XdRounded: { Component: XdRounded, metadata: XdRoundedMetadata },
+    XiaomiFilled: { Component: XiaomiFilled, metadata: XiaomiFilledMetadata },
+    XiaomiRounded: { Component: XiaomiRounded, metadata: XiaomiRoundedMetadata },
+    XrpXrpFilled: { Component: XrpXrpFilled, metadata: XrpXrpFilledMetadata },
+    XrpXrpRounded: { Component: XrpXrpRounded, metadata: XrpXrpRoundedMetadata },
+    YCombinatorDoodle: { Component: YCombinatorDoodle, metadata: YCombinatorDoodleMetadata },
+    YoutubeDoodle: { Component: YoutubeDoodle, metadata: YoutubeDoodleMetadata },
+    YoutubeFilled: { Component: YoutubeFilled, metadata: YoutubeFilledMetadata },
+    YoutubeRounded: { Component: YoutubeRounded, metadata: YoutubeRoundedMetadata },
+    ZelZelFilled: { Component: ZelZelFilled, metadata: ZelZelFilledMetadata },
+    ZelZelRounded: { Component: ZelZelRounded, metadata: ZelZelRoundedMetadata },
+    ZoomFilled: { Component: ZoomFilled, metadata: ZoomFilledMetadata },
+    ZoomRounded: { Component: ZoomRounded, metadata: ZoomRoundedMetadata },
+  },
+  building: {
+    BankFilled: { Component: BankFilled, metadata: BankFilledMetadata },
+    BankRounded: { Component: BankRounded, metadata: BankRoundedMetadata },
+    Building2: { Component: Building2, metadata: Building2Metadata },
+    Building3Filled: { Component: Building3Filled, metadata: Building3FilledMetadata },
+    Building3Rounded: { Component: Building3Rounded, metadata: Building3RoundedMetadata },
+    Building4Filled: { Component: Building4Filled, metadata: Building4FilledMetadata },
+    Building4Rounded: { Component: Building4Rounded, metadata: Building4RoundedMetadata },
+    Building: { Component: Building, metadata: BuildingMetadata },
+    BuildingFilled: { Component: BuildingFilled, metadata: BuildingFilledMetadata },
+    BuildingRounded: { Component: BuildingRounded, metadata: BuildingRoundedMetadata },
+    Buildings2Filled: { Component: Buildings2Filled, metadata: Buildings2FilledMetadata },
+    Buildings2Rounded: { Component: Buildings2Rounded, metadata: Buildings2RoundedMetadata },
+    BuildingsFilled: { Component: BuildingsFilled, metadata: BuildingsFilledMetadata },
+    BuildingsRounded: { Component: BuildingsRounded, metadata: BuildingsRoundedMetadata },
+    BulidingFilled: { Component: BulidingFilled, metadata: BulidingFilledMetadata },
+    BulidingRounded: { Component: BulidingRounded, metadata: BulidingRoundedMetadata },
+    Castle: { Component: Castle, metadata: CastleMetadata },
+    Church: { Component: Church, metadata: ChurchMetadata },
+    CourthouseFilled: { Component: CourthouseFilled, metadata: CourthouseFilledMetadata },
+    CourthouseRounded: { Component: CourthouseRounded, metadata: CourthouseRoundedMetadata },
+    Factory: { Component: Factory, metadata: FactoryMetadata },
+    Hospital: { Component: Hospital, metadata: HospitalMetadata },
+    HospitalFilled: { Component: HospitalFilled, metadata: HospitalFilledMetadata },
+    HospitalRounded: { Component: HospitalRounded, metadata: HospitalRoundedMetadata },
+    Hotel: { Component: Hotel, metadata: HotelMetadata },
+    House2Filled: { Component: House2Filled, metadata: House2FilledMetadata },
+    House2Rounded: { Component: House2Rounded, metadata: House2RoundedMetadata },
+    HouseHeart: { Component: HouseHeart, metadata: HouseHeartMetadata },
+    HousePlug: { Component: HousePlug, metadata: HousePlugMetadata },
+    HousePlus: { Component: HousePlus, metadata: HousePlusMetadata },
+    HouseWifi: { Component: HouseWifi, metadata: HouseWifiMetadata },
+    House: { Component: House, metadata: HouseMetadata },
+    HouseFilled: { Component: HouseFilled, metadata: HouseFilledMetadata },
+    HouseRounded: { Component: HouseRounded, metadata: HouseRoundedMetadata },
+    Landmark: { Component: Landmark, metadata: LandmarkMetadata },
+    School: { Component: School, metadata: SchoolMetadata },
+    Store: { Component: Store, metadata: StoreMetadata },
+    TentTree: { Component: TentTree, metadata: TentTreeMetadata },
+    Tent: { Component: Tent, metadata: TentMetadata },
+    University: { Component: University, metadata: UniversityMetadata },
+  },
+  business: {
+    ActivityFilled: { Component: ActivityFilled, metadata: ActivityFilledMetadata },
+    ActivityRounded: { Component: ActivityRounded, metadata: ActivityRoundedMetadata },
+    Chart1Filled: { Component: Chart1Filled, metadata: Chart1FilledMetadata },
+    Chart1Rounded: { Component: Chart1Rounded, metadata: Chart1RoundedMetadata },
+    Chart21Filled: { Component: Chart21Filled, metadata: Chart21FilledMetadata },
+    Chart21Rounded: { Component: Chart21Rounded, metadata: Chart21RoundedMetadata },
+    Chart2Filled: { Component: Chart2Filled, metadata: Chart2FilledMetadata },
+    Chart2Rounded: { Component: Chart2Rounded, metadata: Chart2RoundedMetadata },
+    ChartFailFilled: { Component: ChartFailFilled, metadata: ChartFailFilledMetadata },
+    ChartSuccessFilled: { Component: ChartSuccessFilled, metadata: ChartSuccessFilledMetadata },
+    ChartSuccessRounded: { Component: ChartSuccessRounded, metadata: ChartSuccessRoundedMetadata },
+    ChartRounded: { Component: ChartRounded, metadata: ChartRoundedMetadata },
+    DiagramFilled: { Component: DiagramFilled, metadata: DiagramFilledMetadata },
+    DiagramRounded: { Component: DiagramRounded, metadata: DiagramRoundedMetadata },
+    FavoriteChartFilled: { Component: FavoriteChartFilled, metadata: FavoriteChartFilledMetadata },
+    FavoriteChartRounded: { Component: FavoriteChartRounded, metadata: FavoriteChartRoundedMetadata },
+    GraphFilled: { Component: GraphFilled, metadata: GraphFilledMetadata },
+    GraphRounded: { Component: GraphRounded, metadata: GraphRoundedMetadata },
+    HashtagFilled: { Component: HashtagFilled, metadata: HashtagFilledMetadata },
+    HashtagRounded: { Component: HashtagRounded, metadata: HashtagRoundedMetadata },
+    HealthFilled: { Component: HealthFilled, metadata: HealthFilledMetadata },
+    HealthRounded: { Component: HealthRounded, metadata: HealthRoundedMetadata },
+    HomeHashtagFilled: { Component: HomeHashtagFilled, metadata: HomeHashtagFilledMetadata },
+    HomeHashtagRounded: { Component: HomeHashtagRounded, metadata: HomeHashtagRoundedMetadata },
+    HomeTrendDownFilled: { Component: HomeTrendDownFilled, metadata: HomeTrendDownFilledMetadata },
+    HomeTrendDownRounded: { Component: HomeTrendDownRounded, metadata: HomeTrendDownRoundedMetadata },
+    HomeTrendUpFilled: { Component: HomeTrendUpFilled, metadata: HomeTrendUpFilledMetadata },
+    HomeTrendUpRounded: { Component: HomeTrendUpRounded, metadata: HomeTrendUpRoundedMetadata },
+    PersonalcardFilled: { Component: PersonalcardFilled, metadata: PersonalcardFilledMetadata },
+    PersonalcardRounded: { Component: PersonalcardRounded, metadata: PersonalcardRoundedMetadata },
+    PresentionChartFilled: { Component: PresentionChartFilled, metadata: PresentionChartFilledMetadata },
+    PresentionChartRounded: { Component: PresentionChartRounded, metadata: PresentionChartRoundedMetadata },
+    StatusUpFilled: { Component: StatusUpFilled, metadata: StatusUpFilledMetadata },
+    StatusUpRounded: { Component: StatusUpRounded, metadata: StatusUpRoundedMetadata },
+    TrendDownFilled: { Component: TrendDownFilled, metadata: TrendDownFilledMetadata },
+    TrendDownRounded: { Component: TrendDownRounded, metadata: TrendDownRoundedMetadata },
+    TrendUpFilled: { Component: TrendUpFilled, metadata: TrendUpFilledMetadata },
+    TrendUpRounded: { Component: TrendUpRounded, metadata: TrendUpRoundedMetadata },
+  },
+  calendar: {
+    Calendar1: { Component: Calendar1, metadata: Calendar1Metadata },
+    Calendar1Filled: { Component: Calendar1Filled, metadata: Calendar1FilledMetadata },
+    Calendar1Rounded: { Component: Calendar1Rounded, metadata: Calendar1RoundedMetadata },
+    Calendar2Filled: { Component: Calendar2Filled, metadata: Calendar2FilledMetadata },
+    Calendar2Rounded: { Component: Calendar2Rounded, metadata: Calendar2RoundedMetadata },
+    CalendarAddFilled: { Component: CalendarAddFilled, metadata: CalendarAddFilledMetadata },
+    CalendarAddRounded: { Component: CalendarAddRounded, metadata: CalendarAddRoundedMetadata },
+    CalendarArrowDown: { Component: CalendarArrowDown, metadata: CalendarArrowDownMetadata },
+    CalendarArrowUp: { Component: CalendarArrowUp, metadata: CalendarArrowUpMetadata },
+    CalendarCheck2: { Component: CalendarCheck2, metadata: CalendarCheck2Metadata },
+    CalendarCheck: { Component: CalendarCheck, metadata: CalendarCheckMetadata },
+    CalendarCircleFilled: { Component: CalendarCircleFilled, metadata: CalendarCircleFilledMetadata },
+    CalendarCircleRounded: { Component: CalendarCircleRounded, metadata: CalendarCircleRoundedMetadata },
+    CalendarClock: { Component: CalendarClock, metadata: CalendarClockMetadata },
+    CalendarCog: { Component: CalendarCog, metadata: CalendarCogMetadata },
+    CalendarDays: { Component: CalendarDays, metadata: CalendarDaysMetadata },
+    CalendarEditFilled: { Component: CalendarEditFilled, metadata: CalendarEditFilledMetadata },
+    CalendarEditRounded: { Component: CalendarEditRounded, metadata: CalendarEditRoundedMetadata },
+    CalendarFold: { Component: CalendarFold, metadata: CalendarFoldMetadata },
+    CalendarHeart: { Component: CalendarHeart, metadata: CalendarHeartMetadata },
+    CalendarMinus2: { Component: CalendarMinus2, metadata: CalendarMinus2Metadata },
+    CalendarMinus: { Component: CalendarMinus, metadata: CalendarMinusMetadata },
+    CalendarOff: { Component: CalendarOff, metadata: CalendarOffMetadata },
+    CalendarPlus2: { Component: CalendarPlus2, metadata: CalendarPlus2Metadata },
+    CalendarPlus: { Component: CalendarPlus, metadata: CalendarPlusMetadata },
+    CalendarRange: { Component: CalendarRange, metadata: CalendarRangeMetadata },
+    CalendarRemoveFilled: { Component: CalendarRemoveFilled, metadata: CalendarRemoveFilledMetadata },
+    CalendarRemoveRounded: { Component: CalendarRemoveRounded, metadata: CalendarRemoveRoundedMetadata },
+    CalendarSearch: { Component: CalendarSearch, metadata: CalendarSearchMetadata },
+    CalendarSearchFilled: { Component: CalendarSearchFilled, metadata: CalendarSearchFilledMetadata },
+    CalendarSearchRounded: { Component: CalendarSearchRounded, metadata: CalendarSearchRoundedMetadata },
+    CalendarSync: { Component: CalendarSync, metadata: CalendarSyncMetadata },
+    CalendarTickFilled: { Component: CalendarTickFilled, metadata: CalendarTickFilledMetadata },
+    CalendarTickRounded: { Component: CalendarTickRounded, metadata: CalendarTickRoundedMetadata },
+    CalendarX2: { Component: CalendarX2, metadata: CalendarX2Metadata },
+    CalendarX: { Component: CalendarX, metadata: CalendarXMetadata },
+    Calendar: { Component: Calendar, metadata: CalendarMetadata },
+    CalendarFilled: { Component: CalendarFilled, metadata: CalendarFilledMetadata },
+    CalendarRounded: { Component: CalendarRounded, metadata: CalendarRoundedMetadata },
+    Calendars: { Component: Calendars, metadata: CalendarsMetadata },
+    ClockFilled: { Component: ClockFilled, metadata: ClockFilledMetadata },
+    ClockRounded: { Component: ClockRounded, metadata: ClockRoundedMetadata },
+    SecurityTimeFilled: { Component: SecurityTimeFilled, metadata: SecurityTimeFilledMetadata },
+    SecurityTimeRounded: { Component: SecurityTimeRounded, metadata: SecurityTimeRoundedMetadata },
+    Timer1Filled: { Component: Timer1Filled, metadata: Timer1FilledMetadata },
+    Timer1Rounded: { Component: Timer1Rounded, metadata: Timer1RoundedMetadata },
+    TimerPauseFilled: { Component: TimerPauseFilled, metadata: TimerPauseFilledMetadata },
+    TimerPauseRounded: { Component: TimerPauseRounded, metadata: TimerPauseRoundedMetadata },
+    TimerStartFilled: { Component: TimerStartFilled, metadata: TimerStartFilledMetadata },
+    TimerStartRounded: { Component: TimerStartRounded, metadata: TimerStartRoundedMetadata },
+    TimerFilled: { Component: TimerFilled, metadata: TimerFilledMetadata },
+    TimerRounded: { Component: TimerRounded, metadata: TimerRoundedMetadata },
+  },
+  chart: {
+    ChartArea: { Component: ChartArea, metadata: ChartAreaMetadata },
+    ChartBarBig: { Component: ChartBarBig, metadata: ChartBarBigMetadata },
+    ChartBarDecreasing: { Component: ChartBarDecreasing, metadata: ChartBarDecreasingMetadata },
+    ChartBarIncreasing: { Component: ChartBarIncreasing, metadata: ChartBarIncreasingMetadata },
+    ChartBarStacked: { Component: ChartBarStacked, metadata: ChartBarStackedMetadata },
+    ChartBar: { Component: ChartBar, metadata: ChartBarMetadata },
+    ChartCandlestick: { Component: ChartCandlestick, metadata: ChartCandlestickMetadata },
+    ChartColumnBig: { Component: ChartColumnBig, metadata: ChartColumnBigMetadata },
+    ChartColumnDecreasing: { Component: ChartColumnDecreasing, metadata: ChartColumnDecreasingMetadata },
+    ChartColumnIncreasing: { Component: ChartColumnIncreasing, metadata: ChartColumnIncreasingMetadata },
+    ChartColumnStacked: { Component: ChartColumnStacked, metadata: ChartColumnStackedMetadata },
+    ChartColumn: { Component: ChartColumn, metadata: ChartColumnMetadata },
+    ChartGantt: { Component: ChartGantt, metadata: ChartGanttMetadata },
+    ChartLine: { Component: ChartLine, metadata: ChartLineMetadata },
+    ChartNetwork: { Component: ChartNetwork, metadata: ChartNetworkMetadata },
+    ChartNoAxesColumnDecreasing: { Component: ChartNoAxesColumnDecreasing, metadata: ChartNoAxesColumnDecreasingMetadata },
+    ChartNoAxesColumnIncreasing: { Component: ChartNoAxesColumnIncreasing, metadata: ChartNoAxesColumnIncreasingMetadata },
+    ChartNoAxesColumn: { Component: ChartNoAxesColumn, metadata: ChartNoAxesColumnMetadata },
+    ChartNoAxesCombined: { Component: ChartNoAxesCombined, metadata: ChartNoAxesCombinedMetadata },
+    ChartNoAxesGantt: { Component: ChartNoAxesGantt, metadata: ChartNoAxesGanttMetadata },
+    ChartPie: { Component: ChartPie, metadata: ChartPieMetadata },
+    ChartScatter: { Component: ChartScatter, metadata: ChartScatterMetadata },
+    ChartSpline: { Component: ChartSpline, metadata: ChartSplineMetadata },
+  },
+  circle: {
+    CircleAlert: { Component: CircleAlert, metadata: CircleAlertMetadata },
+    CircleArrowDown: { Component: CircleArrowDown, metadata: CircleArrowDownMetadata },
+    CircleArrowLeft: { Component: CircleArrowLeft, metadata: CircleArrowLeftMetadata },
+    CircleArrowOutDownLeft: { Component: CircleArrowOutDownLeft, metadata: CircleArrowOutDownLeftMetadata },
+    CircleArrowOutDownRight: { Component: CircleArrowOutDownRight, metadata: CircleArrowOutDownRightMetadata },
+    CircleArrowOutUpLeft: { Component: CircleArrowOutUpLeft, metadata: CircleArrowOutUpLeftMetadata },
+    CircleArrowOutUpRight: { Component: CircleArrowOutUpRight, metadata: CircleArrowOutUpRightMetadata },
+    CircleArrowRight: { Component: CircleArrowRight, metadata: CircleArrowRightMetadata },
+    CircleArrowUp: { Component: CircleArrowUp, metadata: CircleArrowUpMetadata },
+    CircleCheckBig: { Component: CircleCheckBig, metadata: CircleCheckBigMetadata },
+    CircleCheck: { Component: CircleCheck, metadata: CircleCheckMetadata },
+    CircleChevronDown: { Component: CircleChevronDown, metadata: CircleChevronDownMetadata },
+    CircleChevronLeft: { Component: CircleChevronLeft, metadata: CircleChevronLeftMetadata },
+    CircleChevronRight: { Component: CircleChevronRight, metadata: CircleChevronRightMetadata },
+    CircleChevronUp: { Component: CircleChevronUp, metadata: CircleChevronUpMetadata },
+    CircleDashed: { Component: CircleDashed, metadata: CircleDashedMetadata },
+    CircleDivide: { Component: CircleDivide, metadata: CircleDivideMetadata },
+    CircleDollarSign: { Component: CircleDollarSign, metadata: CircleDollarSignMetadata },
+    CircleDotDashed: { Component: CircleDotDashed, metadata: CircleDotDashedMetadata },
+    CircleDot: { Component: CircleDot, metadata: CircleDotMetadata },
+    CircleEllipsis: { Component: CircleEllipsis, metadata: CircleEllipsisMetadata },
+    CircleEqual: { Component: CircleEqual, metadata: CircleEqualMetadata },
+    CircleFadingArrowUp: { Component: CircleFadingArrowUp, metadata: CircleFadingArrowUpMetadata },
+    CircleFadingPlus: { Component: CircleFadingPlus, metadata: CircleFadingPlusMetadata },
+    CircleGauge: { Component: CircleGauge, metadata: CircleGaugeMetadata },
+    CircleMinus: { Component: CircleMinus, metadata: CircleMinusMetadata },
+    CircleOff: { Component: CircleOff, metadata: CircleOffMetadata },
+    CircleParkingOff: { Component: CircleParkingOff, metadata: CircleParkingOffMetadata },
+    CircleParking: { Component: CircleParking, metadata: CircleParkingMetadata },
+    CirclePause: { Component: CirclePause, metadata: CirclePauseMetadata },
+    CirclePercent: { Component: CirclePercent, metadata: CirclePercentMetadata },
+    CirclePile: { Component: CirclePile, metadata: CirclePileMetadata },
+    CirclePlay: { Component: CirclePlay, metadata: CirclePlayMetadata },
+    CirclePlus: { Component: CirclePlus, metadata: CirclePlusMetadata },
+    CirclePoundSterling: { Component: CirclePoundSterling, metadata: CirclePoundSterlingMetadata },
+    CirclePower: { Component: CirclePower, metadata: CirclePowerMetadata },
+    CircleQuestionMark: { Component: CircleQuestionMark, metadata: CircleQuestionMarkMetadata },
+    CircleSlash2: { Component: CircleSlash2, metadata: CircleSlash2Metadata },
+    CircleSlash: { Component: CircleSlash, metadata: CircleSlashMetadata },
+    CircleSmall: { Component: CircleSmall, metadata: CircleSmallMetadata },
+    CircleStar: { Component: CircleStar, metadata: CircleStarMetadata },
+    CircleStop: { Component: CircleStop, metadata: CircleStopMetadata },
+    CircleUserRound: { Component: CircleUserRound, metadata: CircleUserRoundMetadata },
+    CircleUser: { Component: CircleUser, metadata: CircleUserMetadata },
+    CircleX: { Component: CircleX, metadata: CircleXMetadata },
+    Circle: { Component: Circle, metadata: CircleMetadata },
+  },
+  clipboard: {
+    ClipboardCheck: { Component: ClipboardCheck, metadata: ClipboardCheckMetadata },
+    ClipboardClock: { Component: ClipboardClock, metadata: ClipboardClockMetadata },
+    ClipboardCopy: { Component: ClipboardCopy, metadata: ClipboardCopyMetadata },
+    ClipboardList: { Component: ClipboardList, metadata: ClipboardListMetadata },
+    ClipboardMinus: { Component: ClipboardMinus, metadata: ClipboardMinusMetadata },
+    ClipboardPaste: { Component: ClipboardPaste, metadata: ClipboardPasteMetadata },
+    ClipboardPenLine: { Component: ClipboardPenLine, metadata: ClipboardPenLineMetadata },
+    ClipboardPen: { Component: ClipboardPen, metadata: ClipboardPenMetadata },
+    ClipboardPlus: { Component: ClipboardPlus, metadata: ClipboardPlusMetadata },
+    ClipboardType: { Component: ClipboardType, metadata: ClipboardTypeMetadata },
+    ClipboardX: { Component: ClipboardX, metadata: ClipboardXMetadata },
+    Clipboard: { Component: Clipboard, metadata: ClipboardMetadata },
+    CopyCheck: { Component: CopyCheck, metadata: CopyCheckMetadata },
+    CopyMinus: { Component: CopyMinus, metadata: CopyMinusMetadata },
+    CopyPlus: { Component: CopyPlus, metadata: CopyPlusMetadata },
+    CopySlash: { Component: CopySlash, metadata: CopySlashMetadata },
+    CopyX: { Component: CopyX, metadata: CopyXMetadata },
+    Copy: { Component: Copy, metadata: CopyMetadata },
+  },
+  clock: {
+    Clock1: { Component: Clock1, metadata: Clock1Metadata },
+    Clock10: { Component: Clock10, metadata: Clock10Metadata },
+    Clock11: { Component: Clock11, metadata: Clock11Metadata },
+    Clock12: { Component: Clock12, metadata: Clock12Metadata },
+    Clock2: { Component: Clock2, metadata: Clock2Metadata },
+    Clock3: { Component: Clock3, metadata: Clock3Metadata },
+    Clock4: { Component: Clock4, metadata: Clock4Metadata },
+    Clock5: { Component: Clock5, metadata: Clock5Metadata },
+    Clock6: { Component: Clock6, metadata: Clock6Metadata },
+    Clock7: { Component: Clock7, metadata: Clock7Metadata },
+    Clock8: { Component: Clock8, metadata: Clock8Metadata },
+    Clock9: { Component: Clock9, metadata: Clock9Metadata },
+    ClockAlert: { Component: ClockAlert, metadata: ClockAlertMetadata },
+    ClockArrowDown: { Component: ClockArrowDown, metadata: ClockArrowDownMetadata },
+    ClockArrowUp: { Component: ClockArrowUp, metadata: ClockArrowUpMetadata },
+    ClockCheck: { Component: ClockCheck, metadata: ClockCheckMetadata },
+    ClockFading: { Component: ClockFading, metadata: ClockFadingMetadata },
+    ClockPlus: { Component: ClockPlus, metadata: ClockPlusMetadata },
+    Clock: { Component: Clock, metadata: ClockMetadata },
+  },
+  cloud: {
+    CloudAlert: { Component: CloudAlert, metadata: CloudAlertMetadata },
+    CloudBackup: { Component: CloudBackup, metadata: CloudBackupMetadata },
+    CloudCheck: { Component: CloudCheck, metadata: CloudCheckMetadata },
+    CloudCog: { Component: CloudCog, metadata: CloudCogMetadata },
+    CloudDownload: { Component: CloudDownload, metadata: CloudDownloadMetadata },
+    CloudDrizzle: { Component: CloudDrizzle, metadata: CloudDrizzleMetadata },
+    CloudFog: { Component: CloudFog, metadata: CloudFogMetadata },
+    CloudHail: { Component: CloudHail, metadata: CloudHailMetadata },
+    CloudLightning: { Component: CloudLightning, metadata: CloudLightningMetadata },
+    CloudMoonRain: { Component: CloudMoonRain, metadata: CloudMoonRainMetadata },
+    CloudMoon: { Component: CloudMoon, metadata: CloudMoonMetadata },
+    CloudOff: { Component: CloudOff, metadata: CloudOffMetadata },
+    CloudRainWind: { Component: CloudRainWind, metadata: CloudRainWindMetadata },
+    CloudRain: { Component: CloudRain, metadata: CloudRainMetadata },
+    CloudSnow: { Component: CloudSnow, metadata: CloudSnowMetadata },
+    CloudSunRain: { Component: CloudSunRain, metadata: CloudSunRainMetadata },
+    CloudSun: { Component: CloudSun, metadata: CloudSunMetadata },
+    CloudSync: { Component: CloudSync, metadata: CloudSyncMetadata },
+    CloudUpload: { Component: CloudUpload, metadata: CloudUploadMetadata },
+    Cloud: { Component: Cloud, metadata: CloudMetadata },
+    Cloudy: { Component: Cloudy, metadata: CloudyMetadata },
+  },
+  code: {
+    Code1Filled: { Component: Code1Filled, metadata: Code1FilledMetadata },
+    Code1Rounded: { Component: Code1Rounded, metadata: Code1RoundedMetadata },
+    CodeCircleFilled: { Component: CodeCircleFilled, metadata: CodeCircleFilledMetadata },
+    CodeCircleRounded: { Component: CodeCircleRounded, metadata: CodeCircleRoundedMetadata },
+    CodeXml: { Component: CodeXml, metadata: CodeXmlMetadata },
+    Code: { Component: Code, metadata: CodeMetadata },
+    CodeFilled: { Component: CodeFilled, metadata: CodeFilledMetadata },
+    CodeRounded: { Component: CodeRounded, metadata: CodeRoundedMetadata },
+    Codepen: { Component: Codepen, metadata: CodepenMetadata },
+    Codesandbox: { Component: Codesandbox, metadata: CodesandboxMetadata },
+    CommandSquareFilled: { Component: CommandSquareFilled, metadata: CommandSquareFilledMetadata },
+    CommandSquareRounded: { Component: CommandSquareRounded, metadata: CommandSquareRoundedMetadata },
+    CommandFilled: { Component: CommandFilled, metadata: CommandFilledMetadata },
+    CommandRounded: { Component: CommandRounded, metadata: CommandRoundedMetadata },
+    Component: { Component: Component, metadata: ComponentMetadata },
+    Data2Filled: { Component: Data2Filled, metadata: Data2FilledMetadata },
+    Data2Rounded: { Component: Data2Rounded, metadata: Data2RoundedMetadata },
+    DataFilled: { Component: DataFilled, metadata: DataFilledMetadata },
+    DataRounded: { Component: DataRounded, metadata: DataRoundedMetadata },
+    DocumentCode2Filled: { Component: DocumentCode2Filled, metadata: DocumentCode2FilledMetadata },
+    DocumentCode2Rounded: { Component: DocumentCode2Rounded, metadata: DocumentCode2RoundedMetadata },
+    DocumentCodeFilled: { Component: DocumentCodeFilled, metadata: DocumentCodeFilledMetadata },
+    DocumentCodeRounded: { Component: DocumentCodeRounded, metadata: DocumentCodeRoundedMetadata },
+    GitBranchMinus: { Component: GitBranchMinus, metadata: GitBranchMinusMetadata },
+    GitBranchPlus: { Component: GitBranchPlus, metadata: GitBranchPlusMetadata },
+    GitBranch: { Component: GitBranch, metadata: GitBranchMetadata },
+    GitCommitHorizontal: { Component: GitCommitHorizontal, metadata: GitCommitHorizontalMetadata },
+    GitCommitVertical: { Component: GitCommitVertical, metadata: GitCommitVerticalMetadata },
+    GitCompareArrows: { Component: GitCompareArrows, metadata: GitCompareArrowsMetadata },
+    GitCompare: { Component: GitCompare, metadata: GitCompareMetadata },
+    GitFork: { Component: GitFork, metadata: GitForkMetadata },
+    GitGraph: { Component: GitGraph, metadata: GitGraphMetadata },
+    GitMergeConflict: { Component: GitMergeConflict, metadata: GitMergeConflictMetadata },
+    GitMerge: { Component: GitMerge, metadata: GitMergeMetadata },
+    GitPullRequestArrow: { Component: GitPullRequestArrow, metadata: GitPullRequestArrowMetadata },
+    GitPullRequestClosed: { Component: GitPullRequestClosed, metadata: GitPullRequestClosedMetadata },
+    GitPullRequestCreateArrow: { Component: GitPullRequestCreateArrow, metadata: GitPullRequestCreateArrowMetadata },
+    GitPullRequestCreate: { Component: GitPullRequestCreate, metadata: GitPullRequestCreateMetadata },
+    GitPullRequestDraft: { Component: GitPullRequestDraft, metadata: GitPullRequestDraftMetadata },
+    GitPullRequest: { Component: GitPullRequest, metadata: GitPullRequestMetadata },
+    HashtagDownFilled: { Component: HashtagDownFilled, metadata: HashtagDownFilledMetadata },
+    HashtagDownRounded: { Component: HashtagDownRounded, metadata: HashtagDownRoundedMetadata },
+    HashtagUpFilled: { Component: HashtagUpFilled, metadata: HashtagUpFilledMetadata },
+    HashtagUpRounded: { Component: HashtagUpRounded, metadata: HashtagUpRoundedMetadata },
+    Hierarchy2Filled: { Component: Hierarchy2Filled, metadata: Hierarchy2FilledMetadata },
+    Hierarchy2Rounded: { Component: Hierarchy2Rounded, metadata: Hierarchy2RoundedMetadata },
+    Hierarchy3Filled: { Component: Hierarchy3Filled, metadata: Hierarchy3FilledMetadata },
+    Hierarchy3Rounded: { Component: Hierarchy3Rounded, metadata: Hierarchy3RoundedMetadata },
+    HierarchySquare2Filled: { Component: HierarchySquare2Filled, metadata: HierarchySquare2FilledMetadata },
+    HierarchySquare2Rounded: { Component: HierarchySquare2Rounded, metadata: HierarchySquare2RoundedMetadata },
+    HierarchySquare3Filled: { Component: HierarchySquare3Filled, metadata: HierarchySquare3FilledMetadata },
+    HierarchySquare3Rounded: { Component: HierarchySquare3Rounded, metadata: HierarchySquare3RoundedMetadata },
+    HierarchySquareFilled: { Component: HierarchySquareFilled, metadata: HierarchySquareFilledMetadata },
+    HierarchySquareRounded: { Component: HierarchySquareRounded, metadata: HierarchySquareRoundedMetadata },
+    HierarchyFilled: { Component: HierarchyFilled, metadata: HierarchyFilledMetadata },
+    HierarchyRounded: { Component: HierarchyRounded, metadata: HierarchyRoundedMetadata },
+    MessageProgrammingFilled: { Component: MessageProgrammingFilled, metadata: MessageProgrammingFilledMetadata },
+    MessageProgrammingRounded: { Component: MessageProgrammingRounded, metadata: MessageProgrammingRoundedMetadata },
+    MobileProgrammingFilled: { Component: MobileProgrammingFilled, metadata: MobileProgrammingFilledMetadata },
+    MobileProgrammingRounded: { Component: MobileProgrammingRounded, metadata: MobileProgrammingRoundedMetadata },
+    ProgrammingArrowFilled: { Component: ProgrammingArrowFilled, metadata: ProgrammingArrowFilledMetadata },
+    ProgrammingArrowRounded: { Component: ProgrammingArrowRounded, metadata: ProgrammingArrowRoundedMetadata },
+    ProgrammingArrowsFilled: { Component: ProgrammingArrowsFilled, metadata: ProgrammingArrowsFilledMetadata },
+    ProgrammingArrowsRounded: { Component: ProgrammingArrowsRounded, metadata: ProgrammingArrowsRoundedMetadata },
+    ScrollFilled: { Component: ScrollFilled, metadata: ScrollFilledMetadata },
+    ScrollRounded: { Component: ScrollRounded, metadata: ScrollRoundedMetadata },
+    SidebarBottomFilled: { Component: SidebarBottomFilled, metadata: SidebarBottomFilledMetadata },
+    SidebarBottomRounded: { Component: SidebarBottomRounded, metadata: SidebarBottomRoundedMetadata },
+    SidebarLeftFilled: { Component: SidebarLeftFilled, metadata: SidebarLeftFilledMetadata },
+    SidebarLeftRounded: { Component: SidebarLeftRounded, metadata: SidebarLeftRoundedMetadata },
+    SidebarRightFilled: { Component: SidebarRightFilled, metadata: SidebarRightFilledMetadata },
+    SidebarRightRounded: { Component: SidebarRightRounded, metadata: SidebarRightRoundedMetadata },
+    SidebarTopFilled: { Component: SidebarTopFilled, metadata: SidebarTopFilledMetadata },
+    SidebarTopRounded: { Component: SidebarTopRounded, metadata: SidebarTopRoundedMetadata },
+  },
+  commerce: {
+    Bag2Doodle: { Component: Bag2Doodle, metadata: Bag2DoodleMetadata },
+    Bag2Filled: { Component: Bag2Filled, metadata: Bag2FilledMetadata },
+    Bag2Rounded: { Component: Bag2Rounded, metadata: Bag2RoundedMetadata },
+    BagCross1Filled: { Component: BagCross1Filled, metadata: BagCross1FilledMetadata },
+    BagCross1Rounded: { Component: BagCross1Rounded, metadata: BagCross1RoundedMetadata },
+    BagCrossFilled: { Component: BagCrossFilled, metadata: BagCrossFilledMetadata },
+    BagCrossRounded: { Component: BagCrossRounded, metadata: BagCrossRoundedMetadata },
+    BagHappyFilled: { Component: BagHappyFilled, metadata: BagHappyFilledMetadata },
+    BagHappyRounded: { Component: BagHappyRounded, metadata: BagHappyRoundedMetadata },
+    BagTick2Filled: { Component: BagTick2Filled, metadata: BagTick2FilledMetadata },
+    BagTick2Rounded: { Component: BagTick2Rounded, metadata: BagTick2RoundedMetadata },
+    BagTickFilled: { Component: BagTickFilled, metadata: BagTickFilledMetadata },
+    BagTickRounded: { Component: BagTickRounded, metadata: BagTickRoundedMetadata },
+    BagTimerFilled: { Component: BagTimerFilled, metadata: BagTimerFilledMetadata },
+    BagTimerRounded: { Component: BagTimerRounded, metadata: BagTimerRoundedMetadata },
+    BagDoodle: { Component: BagDoodle, metadata: BagDoodleMetadata },
+    BagFilled: { Component: BagFilled, metadata: BagFilledMetadata },
+    BagRounded: { Component: BagRounded, metadata: BagRoundedMetadata },
+    BarcodeFilled: { Component: BarcodeFilled, metadata: BarcodeFilledMetadata },
+    BarcodeRounded: { Component: BarcodeRounded, metadata: BarcodeRoundedMetadata },
+    BasketDoodle: { Component: BasketDoodle, metadata: BasketDoodleMetadata },
+    Box1Filled: { Component: Box1Filled, metadata: Box1FilledMetadata },
+    Box1Rounded: { Component: Box1Rounded, metadata: Box1RoundedMetadata },
+    Box2Doodle: { Component: Box2Doodle, metadata: Box2DoodleMetadata },
+    BoxAddFilled: { Component: BoxAddFilled, metadata: BoxAddFilledMetadata },
+    BoxAddRounded: { Component: BoxAddRounded, metadata: BoxAddRoundedMetadata },
+    BoxRemoveFilled: { Component: BoxRemoveFilled, metadata: BoxRemoveFilledMetadata },
+    BoxRemoveRounded: { Component: BoxRemoveRounded, metadata: BoxRemoveRoundedMetadata },
+    BoxSearchFilled: { Component: BoxSearchFilled, metadata: BoxSearchFilledMetadata },
+    BoxSearchRounded: { Component: BoxSearchRounded, metadata: BoxSearchRoundedMetadata },
+    BoxTickFilled: { Component: BoxTickFilled, metadata: BoxTickFilledMetadata },
+    BoxTickRounded: { Component: BoxTickRounded, metadata: BoxTickRoundedMetadata },
+    BoxTimeFilled: { Component: BoxTimeFilled, metadata: BoxTimeFilledMetadata },
+    BoxTimeRounded: { Component: BoxTimeRounded, metadata: BoxTimeRoundedMetadata },
+    BoxDoodle: { Component: BoxDoodle, metadata: BoxDoodleMetadata },
+    BoxFilled: { Component: BoxFilled, metadata: BoxFilledMetadata },
+    BoxRounded: { Component: BoxRounded, metadata: BoxRoundedMetadata },
+    Card2Doodle: { Component: Card2Doodle, metadata: Card2DoodleMetadata },
+    Card3Doodle: { Component: Card3Doodle, metadata: Card3DoodleMetadata },
+    CardDoodle: { Component: CardDoodle, metadata: CardDoodleMetadata },
+    CartAddDoodle: { Component: CartAddDoodle, metadata: CartAddDoodleMetadata },
+    CartDeleteDoodle: { Component: CartDeleteDoodle, metadata: CartDeleteDoodleMetadata },
+    CartRemoveDoodle: { Component: CartRemoveDoodle, metadata: CartRemoveDoodleMetadata },
+    Convert3dCubeFilled: { Component: Convert3dCubeFilled, metadata: Convert3dCubeFilledMetadata },
+    Convert3dCubeRounded: { Component: Convert3dCubeRounded, metadata: Convert3dCubeRoundedMetadata },
+    ConveyorBeltDoodle: { Component: ConveyorBeltDoodle, metadata: ConveyorBeltDoodleMetadata },
+    CubeScanFilled: { Component: CubeScanFilled, metadata: CubeScanFilledMetadata },
+    CubeScanRounded: { Component: CubeScanRounded, metadata: CubeScanRoundedMetadata },
+    FactoryDoodle: { Component: FactoryDoodle, metadata: FactoryDoodleMetadata },
+    Group1Rounded: { Component: Group1Rounded, metadata: Group1RoundedMetadata },
+    GroupRounded: { Component: GroupRounded, metadata: GroupRoundedMetadata },
+    HandTruckDoodle: { Component: HandTruckDoodle, metadata: HandTruckDoodleMetadata },
+    LocationDoodle: { Component: LocationDoodle, metadata: LocationDoodleMetadata },
+    OfferDoodle: { Component: OfferDoodle, metadata: OfferDoodleMetadata },
+    QrDoodle: { Component: QrDoodle, metadata: QrDoodleMetadata },
+    RotateFilled: { Component: RotateFilled, metadata: RotateFilledMetadata },
+    RotateRounded: { Component: RotateRounded, metadata: RotateRoundedMetadata },
+    SaleDoodle: { Component: SaleDoodle, metadata: SaleDoodleMetadata },
+    ShopAddFilled: { Component: ShopAddFilled, metadata: ShopAddFilledMetadata },
+    ShopAddRounded: { Component: ShopAddRounded, metadata: ShopAddRoundedMetadata },
+    ShopRemoveFilled: { Component: ShopRemoveFilled, metadata: ShopRemoveFilledMetadata },
+    ShopRemoveRounded: { Component: ShopRemoveRounded, metadata: ShopRemoveRoundedMetadata },
+    ShopDoodle: { Component: ShopDoodle, metadata: ShopDoodleMetadata },
+    ShopFilled: { Component: ShopFilled, metadata: ShopFilledMetadata },
+    ShopRounded: { Component: ShopRounded, metadata: ShopRoundedMetadata },
+    ShoppingBagFilled: { Component: ShoppingBagFilled, metadata: ShoppingBagFilledMetadata },
+    ShoppingBagRounded: { Component: ShoppingBagRounded, metadata: ShoppingBagRoundedMetadata },
+    ShoppingCart2Doodle: { Component: ShoppingCart2Doodle, metadata: ShoppingCart2DoodleMetadata },
+    ShoppingCart3Doodle: { Component: ShoppingCart3Doodle, metadata: ShoppingCart3DoodleMetadata },
+    ShoppingCartDoodle: { Component: ShoppingCartDoodle, metadata: ShoppingCartDoodleMetadata },
+    ShoppingCartFilled: { Component: ShoppingCartFilled, metadata: ShoppingCartFilledMetadata },
+    ShoppingCartRounded: { Component: ShoppingCartRounded, metadata: ShoppingCartRoundedMetadata },
+    SquareFilled: { Component: SquareFilled, metadata: SquareFilledMetadata },
+    SquareRounded: { Component: SquareRounded, metadata: SquareRoundedMetadata },
+    Tag2Doodle: { Component: Tag2Doodle, metadata: Tag2DoodleMetadata },
+    TagDoodle: { Component: TagDoodle, metadata: TagDoodleMetadata },
+    TruckFastFilled: { Component: TruckFastFilled, metadata: TruckFastFilledMetadata },
+    TruckRemoveFilled: { Component: TruckRemoveFilled, metadata: TruckRemoveFilledMetadata },
+    TruckRemoveRounded: { Component: TruckRemoveRounded, metadata: TruckRemoveRoundedMetadata },
+    TruckTickFilled: { Component: TruckTickFilled, metadata: TruckTickFilledMetadata },
+    TruckTickRounded: { Component: TruckTickRounded, metadata: TruckTickRoundedMetadata },
+    TruckTimeFilled: { Component: TruckTimeFilled, metadata: TruckTimeFilledMetadata },
+    TruckTimeRounded: { Component: TruckTimeRounded, metadata: TruckTimeRoundedMetadata },
+    TruckDoodle: { Component: TruckDoodle, metadata: TruckDoodleMetadata },
+    TruckFilled: { Component: TruckFilled, metadata: TruckFilledMetadata },
+    UnboxDoodle: { Component: UnboxDoodle, metadata: UnboxDoodleMetadata },
+    WarehouseDoodle: { Component: WarehouseDoodle, metadata: WarehouseDoodleMetadata },
+  },
+  communiccation: {
+    CallAddFilled: { Component: CallAddFilled, metadata: CallAddFilledMetadata },
+    CallAddRounded: { Component: CallAddRounded, metadata: CallAddRoundedMetadata },
+    CallCallingFilled: { Component: CallCallingFilled, metadata: CallCallingFilledMetadata },
+    CallCallingRounded: { Component: CallCallingRounded, metadata: CallCallingRoundedMetadata },
+    CallIncomingFilled: { Component: CallIncomingFilled, metadata: CallIncomingFilledMetadata },
+    CallIncomingRounded: { Component: CallIncomingRounded, metadata: CallIncomingRoundedMetadata },
+    CallMinusFilled: { Component: CallMinusFilled, metadata: CallMinusFilledMetadata },
+    CallMinusRounded: { Component: CallMinusRounded, metadata: CallMinusRoundedMetadata },
+    CallOutgoingFilled: { Component: CallOutgoingFilled, metadata: CallOutgoingFilledMetadata },
+    CallOutgoingRounded: { Component: CallOutgoingRounded, metadata: CallOutgoingRoundedMetadata },
+    CallReceivedFilled: { Component: CallReceivedFilled, metadata: CallReceivedFilledMetadata },
+    CallReceivedRounded: { Component: CallReceivedRounded, metadata: CallReceivedRoundedMetadata },
+    CallRemoveFilled: { Component: CallRemoveFilled, metadata: CallRemoveFilledMetadata },
+    CallRemoveRounded: { Component: CallRemoveRounded, metadata: CallRemoveRoundedMetadata },
+    CallSlashFilled: { Component: CallSlashFilled, metadata: CallSlashFilledMetadata },
+    CallSlashRounded: { Component: CallSlashRounded, metadata: CallSlashRoundedMetadata },
+    CallFilled: { Component: CallFilled, metadata: CallFilledMetadata },
+    CallRounded: { Component: CallRounded, metadata: CallRoundedMetadata },
+    PhoneCall: { Component: PhoneCall, metadata: PhoneCallMetadata },
+    PhoneForwarded: { Component: PhoneForwarded, metadata: PhoneForwardedMetadata },
+    PhoneIncoming: { Component: PhoneIncoming, metadata: PhoneIncomingMetadata },
+    PhoneMissed: { Component: PhoneMissed, metadata: PhoneMissedMetadata },
+    PhoneOff: { Component: PhoneOff, metadata: PhoneOffMetadata },
+    PhoneOutgoing: { Component: PhoneOutgoing, metadata: PhoneOutgoingMetadata },
+    Phone: { Component: Phone, metadata: PhoneMetadata },
+  },
+  cursor: {
+    MouseLeft: { Component: MouseLeft, metadata: MouseLeftMetadata },
+    MouseOff: { Component: MouseOff, metadata: MouseOffMetadata },
+    MousePointer2Off: { Component: MousePointer2Off, metadata: MousePointer2OffMetadata },
+    MousePointer2: { Component: MousePointer2, metadata: MousePointer2Metadata },
+    MousePointerBan: { Component: MousePointerBan, metadata: MousePointerBanMetadata },
+    MousePointerClick: { Component: MousePointerClick, metadata: MousePointerClickMetadata },
+    MousePointer: { Component: MousePointer, metadata: MousePointerMetadata },
+    MouseRight: { Component: MouseRight, metadata: MouseRightMetadata },
+    Mouse: { Component: Mouse, metadata: MouseMetadata },
+    PointerOff: { Component: PointerOff, metadata: PointerOffMetadata },
+    Pointer: { Component: Pointer, metadata: PointerMetadata },
+  },
+  design: {
+    AdditemFilled: { Component: AdditemFilled, metadata: AdditemFilledMetadata },
+    AdditemRounded: { Component: AdditemRounded, metadata: AdditemRoundedMetadata },
+    ArchiveRestore: { Component: ArchiveRestore, metadata: ArchiveRestoreMetadata },
+    ArchiveX: { Component: ArchiveX, metadata: ArchiveXMetadata },
+    Archive: { Component: Archive, metadata: ArchiveMetadata },
+    BackwardItem1Rounded: { Component: BackwardItem1Rounded, metadata: BackwardItem1RoundedMetadata },
+    BackwardItemFilled: { Component: BackwardItemFilled, metadata: BackwardItemFilledMetadata },
+    BackwardItemRounded: { Component: BackwardItemRounded, metadata: BackwardItemRoundedMetadata },
+    Bezier1Rounded: { Component: Bezier1Rounded, metadata: Bezier1RoundedMetadata },
+    BezierFilled: { Component: BezierFilled, metadata: BezierFilledMetadata },
+    BezierRounded: { Component: BezierRounded, metadata: BezierRoundedMetadata },
+    Blend2Filled: { Component: Blend2Filled, metadata: Blend2FilledMetadata },
+    Blend2Rounded: { Component: Blend2Rounded, metadata: Blend2RoundedMetadata },
+    BlendFilled: { Component: BlendFilled, metadata: BlendFilledMetadata },
+    BlendRounded: { Component: BlendRounded, metadata: BlendRoundedMetadata },
+    Blur1Rounded: { Component: Blur1Rounded, metadata: Blur1RoundedMetadata },
+    BlurFilled: { Component: BlurFilled, metadata: BlurFilledMetadata },
+    BlurRounded: { Component: BlurRounded, metadata: BlurRoundedMetadata },
+    Brush1Filled: { Component: Brush1Filled, metadata: Brush1FilledMetadata },
+    Brush1Rounded: { Component: Brush1Rounded, metadata: Brush1RoundedMetadata },
+    Brush2Filled: { Component: Brush2Filled, metadata: Brush2FilledMetadata },
+    Brush2Rounded: { Component: Brush2Rounded, metadata: Brush2RoundedMetadata },
+    Brush3Filled: { Component: Brush3Filled, metadata: Brush3FilledMetadata },
+    Brush3Rounded: { Component: Brush3Rounded, metadata: Brush3RoundedMetadata },
+    Brush4Filled: { Component: Brush4Filled, metadata: Brush4FilledMetadata },
+    BrushCleaning: { Component: BrushCleaning, metadata: BrushCleaningMetadata },
+    Brush: { Component: Brush, metadata: BrushMetadata },
+    BrushFilled: { Component: BrushFilled, metadata: BrushFilledMetadata },
+    BrushRounded: { Component: BrushRounded, metadata: BrushRoundedMetadata },
+    BucketCircle1Rounded: { Component: BucketCircle1Rounded, metadata: BucketCircle1RoundedMetadata },
+    BucketCircleFilled: { Component: BucketCircleFilled, metadata: BucketCircleFilledMetadata },
+    BucketCircleRounded: { Component: BucketCircleRounded, metadata: BucketCircleRoundedMetadata },
+    BucketSquare1Rounded: { Component: BucketSquare1Rounded, metadata: BucketSquare1RoundedMetadata },
+    BucketSquareFilled: { Component: BucketSquareFilled, metadata: BucketSquareFilledMetadata },
+    BucketSquareRounded: { Component: BucketSquareRounded, metadata: BucketSquareRoundedMetadata },
+    BucketFilled: { Component: BucketFilled, metadata: BucketFilledMetadata },
+    CheckCheck: { Component: CheckCheck, metadata: CheckCheckMetadata },
+    CheckLine: { Component: CheckLine, metadata: CheckLineMetadata },
+    Check: { Component: Check, metadata: CheckMetadata },
+    ColorSwatchFilled: { Component: ColorSwatchFilled, metadata: ColorSwatchFilledMetadata },
+    ColorSwatchRounded: { Component: ColorSwatchRounded, metadata: ColorSwatchRoundedMetadata },
+    ColorfilterFilled: { Component: ColorfilterFilled, metadata: ColorfilterFilledMetadata },
+    ColorfilterRounded: { Component: ColorfilterRounded, metadata: ColorfilterRoundedMetadata },
+    ColorsSquare1Rounded: { Component: ColorsSquare1Rounded, metadata: ColorsSquare1RoundedMetadata },
+    ColorsSquareFilled: { Component: ColorsSquareFilled, metadata: ColorsSquareFilledMetadata },
+    ColorsSquareRounded: { Component: ColorsSquareRounded, metadata: ColorsSquareRoundedMetadata },
+    Component1Rounded: { Component: Component1Rounded, metadata: Component1RoundedMetadata },
+    ComponentFilled: { Component: ComponentFilled, metadata: ComponentFilledMetadata },
+    ComponentRounded: { Component: ComponentRounded, metadata: ComponentRoundedMetadata },
+    Contrast: { Component: Contrast, metadata: ContrastMetadata },
+    CopySuccessFilled: { Component: CopySuccessFilled, metadata: CopySuccessFilledMetadata },
+    CopySuccessRounded: { Component: CopySuccessRounded, metadata: CopySuccessRoundedMetadata },
+    CopyFilled: { Component: CopyFilled, metadata: CopyFilledMetadata },
+    CopyRounded: { Component: CopyRounded, metadata: CopyRoundedMetadata },
+    Crop: { Component: Crop, metadata: CropMetadata },
+    DesigntoolsFilled: { Component: DesigntoolsFilled, metadata: DesigntoolsFilledMetadata },
+    DesigntoolsRounded: { Component: DesigntoolsRounded, metadata: DesigntoolsRoundedMetadata },
+    DraftingCompass: { Component: DraftingCompass, metadata: DraftingCompassMetadata },
+    Eraser1Rounded: { Component: Eraser1Rounded, metadata: Eraser1RoundedMetadata },
+    Eraser: { Component: Eraser, metadata: EraserMetadata },
+    EraserFilled: { Component: EraserFilled, metadata: EraserFilledMetadata },
+    EraserRounded: { Component: EraserRounded, metadata: EraserRoundedMetadata },
+    FlashCircle1Rounded: { Component: FlashCircle1Rounded, metadata: FlashCircle1RoundedMetadata },
+    FlashCircleRounded: { Component: FlashCircleRounded, metadata: FlashCircleRoundedMetadata },
+    ForwardItem1Rounded: { Component: ForwardItem1Rounded, metadata: ForwardItem1RoundedMetadata },
+    ForwardItemFilled: { Component: ForwardItemFilled, metadata: ForwardItemFilledMetadata },
+    ForwardItemRounded: { Component: ForwardItemRounded, metadata: ForwardItemRoundedMetadata },
+    Frame: { Component: Frame, metadata: FrameMetadata },
+    Fullscreen: { Component: Fullscreen, metadata: FullscreenMetadata },
+    GlassRounded: { Component: GlassRounded, metadata: GlassRoundedMetadata },
+    Group2Rounded: { Component: Group2Rounded, metadata: Group2RoundedMetadata },
+    Group3Rounded: { Component: Group3Rounded, metadata: Group3RoundedMetadata },
+    ImageDown: { Component: ImageDown, metadata: ImageDownMetadata },
+    ImageMinus: { Component: ImageMinus, metadata: ImageMinusMetadata },
+    ImageOff: { Component: ImageOff, metadata: ImageOffMetadata },
+    ImagePlay: { Component: ImagePlay, metadata: ImagePlayMetadata },
+    ImagePlus: { Component: ImagePlus, metadata: ImagePlusMetadata },
+    ImageUp: { Component: ImageUp, metadata: ImageUpMetadata },
+    ImageUpscale: { Component: ImageUpscale, metadata: ImageUpscaleMetadata },
+    Image: { Component: Image, metadata: ImageMetadata },
+    Images: { Component: Images, metadata: ImagesMetadata },
+    LayerFilled: { Component: LayerFilled, metadata: LayerFilledMetadata },
+    LayerRounded: { Component: LayerRounded, metadata: LayerRoundedMetadata },
+    LifebuoyFilled: { Component: LifebuoyFilled, metadata: LifebuoyFilledMetadata },
+    LifebuoyRounded: { Component: LifebuoyRounded, metadata: LifebuoyRoundedMetadata },
+    MagicpenFilled: { Component: MagicpenFilled, metadata: MagicpenFilledMetadata },
+    MagicpenRounded: { Component: MagicpenRounded, metadata: MagicpenRoundedMetadata },
+    MainComponent1Rounded: { Component: MainComponent1Rounded, metadata: MainComponent1RoundedMetadata },
+    MainComponentFilled: { Component: MainComponentFilled, metadata: MainComponentFilledMetadata },
+    MainComponentRounded: { Component: MainComponentRounded, metadata: MainComponentRoundedMetadata },
+    Mask1Filled: { Component: Mask1Filled, metadata: Mask1FilledMetadata },
+    Mask1Rounded: { Component: Mask1Rounded, metadata: Mask1RoundedMetadata },
+    Mask2Filled: { Component: Mask2Filled, metadata: Mask2FilledMetadata },
+    Mask2Rounded: { Component: Mask2Rounded, metadata: Mask2RoundedMetadata },
+    Mask3Rounded: { Component: Mask3Rounded, metadata: Mask3RoundedMetadata },
+    MaskFilled: { Component: MaskFilled, metadata: MaskFilledMetadata },
+    MaskRounded: { Component: MaskRounded, metadata: MaskRoundedMetadata },
+    OmegaCircle1Rounded: { Component: OmegaCircle1Rounded, metadata: OmegaCircle1RoundedMetadata },
+    OmegaCircleFilled: { Component: OmegaCircleFilled, metadata: OmegaCircleFilledMetadata },
+    OmegaCircleRounded: { Component: OmegaCircleRounded, metadata: OmegaCircleRoundedMetadata },
+    OmegaSquare1Rounded: { Component: OmegaSquare1Rounded, metadata: OmegaSquare1RoundedMetadata },
+    OmegaSquareFilled: { Component: OmegaSquareFilled, metadata: OmegaSquareFilledMetadata },
+    OmegaSquareRounded: { Component: OmegaSquareRounded, metadata: OmegaSquareRoundedMetadata },
+    PaintBucket: { Component: PaintBucket, metadata: PaintBucketMetadata },
+    PaintRoller: { Component: PaintRoller, metadata: PaintRollerMetadata },
+    PaintbrushVertical: { Component: PaintbrushVertical, metadata: PaintbrushVerticalMetadata },
+    Paintbrush: { Component: Paintbrush, metadata: PaintbrushMetadata },
+    PaintbucketFilled: { Component: PaintbucketFilled, metadata: PaintbucketFilledMetadata },
+    PaintbucketRounded: { Component: PaintbucketRounded, metadata: PaintbucketRoundedMetadata },
+    Palette: { Component: Palette, metadata: PaletteMetadata },
+    Paperclip: { Component: Paperclip, metadata: PaperclipMetadata },
+    Path2Filled: { Component: Path2Filled, metadata: Path2FilledMetadata },
+    Path2Rounded: { Component: Path2Rounded, metadata: Path2RoundedMetadata },
+    PathSquareFilled: { Component: PathSquareFilled, metadata: PathSquareFilledMetadata },
+    PathSquareRounded: { Component: PathSquareRounded, metadata: PathSquareRoundedMetadata },
+    PathFilled: { Component: PathFilled, metadata: PathFilledMetadata },
+    PathRounded: { Component: PathRounded, metadata: PathRoundedMetadata },
+    PenAdd1Rounded: { Component: PenAdd1Rounded, metadata: PenAdd1RoundedMetadata },
+    PenAddFilled: { Component: PenAddFilled, metadata: PenAddFilledMetadata },
+    PenAddRounded: { Component: PenAddRounded, metadata: PenAddRoundedMetadata },
+    PenClose1Rounded: { Component: PenClose1Rounded, metadata: PenClose1RoundedMetadata },
+    PenCloseFilled: { Component: PenCloseFilled, metadata: PenCloseFilledMetadata },
+    PenCloseRounded: { Component: PenCloseRounded, metadata: PenCloseRoundedMetadata },
+    PenLine: { Component: PenLine, metadata: PenLineMetadata },
+    PenOff: { Component: PenOff, metadata: PenOffMetadata },
+    PenRemove1Rounded: { Component: PenRemove1Rounded, metadata: PenRemove1RoundedMetadata },
+    PenRemoveFilled: { Component: PenRemoveFilled, metadata: PenRemoveFilledMetadata },
+    PenRemoveRounded: { Component: PenRemoveRounded, metadata: PenRemoveRoundedMetadata },
+    PenTool1Rounded: { Component: PenTool1Rounded, metadata: PenTool1RoundedMetadata },
+    PenTool21Rounded: { Component: PenTool21Rounded, metadata: PenTool21RoundedMetadata },
+    PenTool2Filled: { Component: PenTool2Filled, metadata: PenTool2FilledMetadata },
+    PenTool2Rounded: { Component: PenTool2Rounded, metadata: PenTool2RoundedMetadata },
+    PenTool: { Component: PenTool, metadata: PenToolMetadata },
+    PenToolFilled: { Component: PenToolFilled, metadata: PenToolFilledMetadata },
+    PenToolRounded: { Component: PenToolRounded, metadata: PenToolRoundedMetadata },
+    Pen: { Component: Pen, metadata: PenMetadata },
+    PencilLine: { Component: PencilLine, metadata: PencilLineMetadata },
+    PencilOff: { Component: PencilOff, metadata: PencilOffMetadata },
+    PencilRuler: { Component: PencilRuler, metadata: PencilRulerMetadata },
+    Pencil: { Component: Pencil, metadata: PencilMetadata },
+    Pipette: { Component: Pipette, metadata: PipetteMetadata },
+    RecoveryConvertFilled: { Component: RecoveryConvertFilled, metadata: RecoveryConvertFilledMetadata },
+    RecoveryConvertRounded: { Component: RecoveryConvertRounded, metadata: RecoveryConvertRoundedMetadata },
+    RulerPenFilled: { Component: RulerPenFilled, metadata: RulerPenFilledMetadata },
+    RulerPenRounded: { Component: RulerPenRounded, metadata: RulerPenRoundedMetadata },
+    RulerFilled: { Component: RulerFilled, metadata: RulerFilledMetadata },
+    RulerRounded: { Component: RulerRounded, metadata: RulerRoundedMetadata },
+    Scissor1Rounded: { Component: Scissor1Rounded, metadata: Scissor1RoundedMetadata },
+    ScissorFilled: { Component: ScissorFilled, metadata: ScissorFilledMetadata },
+    ScissorRounded: { Component: ScissorRounded, metadata: ScissorRoundedMetadata },
+    Shapes1Filled: { Component: Shapes1Filled, metadata: Shapes1FilledMetadata },
+    Shapes1Rounded: { Component: Shapes1Rounded, metadata: Shapes1RoundedMetadata },
+    Shapes2Rounded: { Component: Shapes2Rounded, metadata: Shapes2RoundedMetadata },
+    ShapesFilled: { Component: ShapesFilled, metadata: ShapesFilledMetadata },
+    ShapesRounded: { Component: ShapesRounded, metadata: ShapesRoundedMetadata },
+    SizeFilled: { Component: SizeFilled, metadata: SizeFilledMetadata },
+    SizeRounded: { Component: SizeRounded, metadata: SizeRoundedMetadata },
+  },
+  device: {
+    AirVent: { Component: AirVent, metadata: AirVentMetadata },
+    AirdropFilled: { Component: AirdropFilled, metadata: AirdropFilledMetadata },
+    AirdropRounded: { Component: AirdropRounded, metadata: AirdropRoundedMetadata },
+    Airplay: { Component: Airplay, metadata: AirplayMetadata },
+    AirpodFilled: { Component: AirpodFilled, metadata: AirpodFilledMetadata },
+    AirpodRounded: { Component: AirpodRounded, metadata: AirpodRoundedMetadata },
+    AirpodsFilled: { Component: AirpodsFilled, metadata: AirpodsFilledMetadata },
+    AirpodsRounded: { Component: AirpodsRounded, metadata: AirpodsRoundedMetadata },
+    AlarmSmoke: { Component: AlarmSmoke, metadata: AlarmSmokeMetadata },
+    Bluetooth2Filled: { Component: Bluetooth2Filled, metadata: Bluetooth2FilledMetadata },
+    Bluetooth2Rounded: { Component: Bluetooth2Rounded, metadata: Bluetooth2RoundedMetadata },
+    BluetoothCircleFilled: { Component: BluetoothCircleFilled, metadata: BluetoothCircleFilledMetadata },
+    BluetoothCircleRounded: { Component: BluetoothCircleRounded, metadata: BluetoothCircleRoundedMetadata },
+    BluetoothRectangleFilled: { Component: BluetoothRectangleFilled, metadata: BluetoothRectangleFilledMetadata },
+    BluetoothRectangleRounded: { Component: BluetoothRectangleRounded, metadata: BluetoothRectangleRoundedMetadata },
+    BluetoothFilled: { Component: BluetoothFilled, metadata: BluetoothFilledMetadata },
+    BluetoothRounded: { Component: BluetoothRounded, metadata: BluetoothRoundedMetadata },
+    CloudAddFilled: { Component: CloudAddFilled, metadata: CloudAddFilledMetadata },
+    CloudAddRounded: { Component: CloudAddRounded, metadata: CloudAddRoundedMetadata },
+    CloudChangeFilled: { Component: CloudChangeFilled, metadata: CloudChangeFilledMetadata },
+    CloudChangeRounded: { Component: CloudChangeRounded, metadata: CloudChangeRoundedMetadata },
+    CloudConnectionFilled: { Component: CloudConnectionFilled, metadata: CloudConnectionFilledMetadata },
+    CloudConnectionRounded: { Component: CloudConnectionRounded, metadata: CloudConnectionRoundedMetadata },
+    CloudRemoveFilled: { Component: CloudRemoveFilled, metadata: CloudRemoveFilledMetadata },
+    CloudRemoveRounded: { Component: CloudRemoveRounded, metadata: CloudRemoveRoundedMetadata },
+    Computer: { Component: Computer, metadata: ComputerMetadata },
+    CpuChargeFilled: { Component: CpuChargeFilled, metadata: CpuChargeFilledMetadata },
+    CpuChargeRounded: { Component: CpuChargeRounded, metadata: CpuChargeRoundedMetadata },
+    CpuSettingFilled: { Component: CpuSettingFilled, metadata: CpuSettingFilledMetadata },
+    CpuSettingRounded: { Component: CpuSettingRounded, metadata: CpuSettingRoundedMetadata },
+    CpuFilled: { Component: CpuFilled, metadata: CpuFilledMetadata },
+    CpuRounded: { Component: CpuRounded, metadata: CpuRoundedMetadata },
+    DevicesFilled: { Component: DevicesFilled, metadata: DevicesFilledMetadata },
+    DevicesRounded: { Component: DevicesRounded, metadata: DevicesRoundedMetadata },
+    Driver2Filled: { Component: Driver2Filled, metadata: Driver2FilledMetadata },
+    Driver2Rounded: { Component: Driver2Rounded, metadata: Driver2RoundedMetadata },
+    DriverRefreshFilled: { Component: DriverRefreshFilled, metadata: DriverRefreshFilledMetadata },
+    DriverRefreshRounded: { Component: DriverRefreshRounded, metadata: DriverRefreshRoundedMetadata },
+    DriverFilled: { Component: DriverFilled, metadata: DriverFilledMetadata },
+    DriverRounded: { Component: DriverRounded, metadata: DriverRoundedMetadata },
+    ElectricityFilled: { Component: ElectricityFilled, metadata: ElectricityFilledMetadata },
+    ElectricityRounded: { Component: ElectricityRounded, metadata: ElectricityRoundedMetadata },
+    ExternalDriveFilled: { Component: ExternalDriveFilled, metadata: ExternalDriveFilledMetadata },
+    ExternalDriveRounded: { Component: ExternalDriveRounded, metadata: ExternalDriveRoundedMetadata },
+    FolderConnectionFilled: { Component: FolderConnectionFilled, metadata: FolderConnectionFilledMetadata },
+    FolderConnectionRounded: { Component: FolderConnectionRounded, metadata: FolderConnectionRoundedMetadata },
+    GameFilled: { Component: GameFilled, metadata: GameFilledMetadata },
+    GameRounded: { Component: GameRounded, metadata: GameRoundedMetadata },
+    GameboyFilled: { Component: GameboyFilled, metadata: GameboyFilledMetadata },
+    GameboyRounded: { Component: GameboyRounded, metadata: GameboyRoundedMetadata },
+    HdmiPort: { Component: HdmiPort, metadata: HdmiPortMetadata },
+    HeadphoneFilled: { Component: HeadphoneFilled, metadata: HeadphoneFilledMetadata },
+    HeadphoneRounded: { Component: HeadphoneRounded, metadata: HeadphoneRoundedMetadata },
+    HeadphonesFilled: { Component: HeadphonesFilled, metadata: HeadphonesFilledMetadata },
+    HeadphonesRounded: { Component: HeadphonesRounded, metadata: HeadphonesRoundedMetadata },
+    KeyboardMusic: { Component: KeyboardMusic, metadata: KeyboardMusicMetadata },
+    KeyboardOff: { Component: KeyboardOff, metadata: KeyboardOffMetadata },
+    KeyboardOpenFilled: { Component: KeyboardOpenFilled, metadata: KeyboardOpenFilledMetadata },
+    KeyboardOpenRounded: { Component: KeyboardOpenRounded, metadata: KeyboardOpenRoundedMetadata },
+    Keyboard: { Component: Keyboard, metadata: KeyboardMetadata },
+    KeyboardFilled: { Component: KeyboardFilled, metadata: KeyboardFilledMetadata },
+    KeyboardRounded: { Component: KeyboardRounded, metadata: KeyboardRoundedMetadata },
+    LampRounded: { Component: LampRounded, metadata: LampRoundedMetadata },
+    LaptopMinimalCheck: { Component: LaptopMinimalCheck, metadata: LaptopMinimalCheckMetadata },
+    LaptopMinimal: { Component: LaptopMinimal, metadata: LaptopMinimalMetadata },
+    Laptop: { Component: Laptop, metadata: LaptopMetadata },
+    MicroscopeFilled: { Component: MicroscopeFilled, metadata: MicroscopeFilledMetadata },
+    MicroscopeRounded: { Component: MicroscopeRounded, metadata: MicroscopeRoundedMetadata },
+    MirroringScreenFilled: { Component: MirroringScreenFilled, metadata: MirroringScreenFilledMetadata },
+    MirroringScreenRounded: { Component: MirroringScreenRounded, metadata: MirroringScreenRoundedMetadata },
+    MobileFilled: { Component: MobileFilled, metadata: MobileFilledMetadata },
+    MobileRounded: { Component: MobileRounded, metadata: MobileRoundedMetadata },
+    MonitorMobbileFilled: { Component: MonitorMobbileFilled, metadata: MonitorMobbileFilledMetadata },
+    MonitorMobbileRounded: { Component: MonitorMobbileRounded, metadata: MonitorMobbileRoundedMetadata },
+    MonitorRecorderFilled: { Component: MonitorRecorderFilled, metadata: MonitorRecorderFilledMetadata },
+    MonitorRecorderRounded: { Component: MonitorRecorderRounded, metadata: MonitorRecorderRoundedMetadata },
+    MonitorFilled: { Component: MonitorFilled, metadata: MonitorFilledMetadata },
+    MonitorRounded: { Component: MonitorRounded, metadata: MonitorRoundedMetadata },
+    MouseRounded: { Component: MouseRounded, metadata: MouseRoundedMetadata },
+    MusicPlayFilled: { Component: MusicPlayFilled, metadata: MusicPlayFilledMetadata },
+    MusicPlayRounded: { Component: MusicPlayRounded, metadata: MusicPlayRoundedMetadata },
+    PcCase: { Component: PcCase, metadata: PcCaseMetadata },
+    Presentation: { Component: Presentation, metadata: PresentationMetadata },
+    PrinterCheck: { Component: PrinterCheck, metadata: PrinterCheckMetadata },
+    PrinterSlashFilled: { Component: PrinterSlashFilled, metadata: PrinterSlashFilledMetadata },
+    PrinterSlashRounded: { Component: PrinterSlashRounded, metadata: PrinterSlashRoundedMetadata },
+    PrinterX: { Component: PrinterX, metadata: PrinterXMetadata },
+    Printer: { Component: Printer, metadata: PrinterMetadata },
+    PrinterFilled: { Component: PrinterFilled, metadata: PrinterFilledMetadata },
+    PrinterRounded: { Component: PrinterRounded, metadata: PrinterRoundedMetadata },
+    Projector: { Component: Projector, metadata: ProjectorMetadata },
+    Ram2Filled: { Component: Ram2Filled, metadata: Ram2FilledMetadata },
+    Ram2Rounded: { Component: Ram2Rounded, metadata: Ram2RoundedMetadata },
+    RamFilled: { Component: RamFilled, metadata: RamFilledMetadata },
+    RamRounded: { Component: RamRounded, metadata: RamRoundedMetadata },
+    Simcard1Filled: { Component: Simcard1Filled, metadata: Simcard1FilledMetadata },
+    Simcard1Rounded: { Component: Simcard1Rounded, metadata: Simcard1RoundedMetadata },
+    Simcard2Filled: { Component: Simcard2Filled, metadata: Simcard2FilledMetadata },
+    Simcard2Rounded: { Component: Simcard2Rounded, metadata: Simcard2RoundedMetadata },
+    SimcardFilled: { Component: SimcardFilled, metadata: SimcardFilledMetadata },
+    SimcardRounded: { Component: SimcardRounded, metadata: SimcardRoundedMetadata },
+    Smartphone: { Component: Smartphone, metadata: SmartphoneMetadata },
+    Speaker: { Component: Speaker, metadata: SpeakerMetadata },
+    SpeakerFilled: { Component: SpeakerFilled, metadata: SpeakerFilledMetadata },
+    SpeakerRounded: { Component: SpeakerRounded, metadata: SpeakerRoundedMetadata },
+    TabletSmartphone: { Component: TabletSmartphone, metadata: TabletSmartphoneMetadata },
+    Tablet: { Component: Tablet, metadata: TabletMetadata },
+    TouchpadOff: { Component: TouchpadOff, metadata: TouchpadOffMetadata },
+    Touchpad: { Component: Touchpad, metadata: TouchpadMetadata },
+    WashingMachine: { Component: WashingMachine, metadata: WashingMachineMetadata },
+    WatchStatusFilled: { Component: WatchStatusFilled, metadata: WatchStatusFilledMetadata },
+    WatchStatusRounded: { Component: WatchStatusRounded, metadata: WatchStatusRoundedMetadata },
+    Watch: { Component: Watch, metadata: WatchMetadata },
+    WatchFilled: { Component: WatchFilled, metadata: WatchFilledMetadata },
+    WatchRounded: { Component: WatchRounded, metadata: WatchRoundedMetadata },
+    WeightRounded: { Component: WeightRounded, metadata: WeightRoundedMetadata },
+  },
+  document: {
+    ArchiveBookFilled: { Component: ArchiveBookFilled, metadata: ArchiveBookFilledMetadata },
+    ArchiveBookRounded: { Component: ArchiveBookRounded, metadata: ArchiveBookRoundedMetadata },
+    BillFilled: { Component: BillFilled, metadata: BillFilledMetadata },
+    BillRounded: { Component: BillRounded, metadata: BillRoundedMetadata },
+    ClipboardCloseFilled: { Component: ClipboardCloseFilled, metadata: ClipboardCloseFilledMetadata },
+    ClipboardCloseRounded: { Component: ClipboardCloseRounded, metadata: ClipboardCloseRoundedMetadata },
+    ClipboardExportFilled: { Component: ClipboardExportFilled, metadata: ClipboardExportFilledMetadata },
+    ClipboardExportRounded: { Component: ClipboardExportRounded, metadata: ClipboardExportRoundedMetadata },
+    ClipboardImportFilled: { Component: ClipboardImportFilled, metadata: ClipboardImportFilledMetadata },
+    ClipboardImportRounded: { Component: ClipboardImportRounded, metadata: ClipboardImportRoundedMetadata },
+    ClipboardTextFilled: { Component: ClipboardTextFilled, metadata: ClipboardTextFilledMetadata },
+    ClipboardTextRounded: { Component: ClipboardTextRounded, metadata: ClipboardTextRoundedMetadata },
+    ClipboardTickFilled: { Component: ClipboardTickFilled, metadata: ClipboardTickFilledMetadata },
+    ClipboardTickRounded: { Component: ClipboardTickRounded, metadata: ClipboardTickRoundedMetadata },
+    CopyrightFilled: { Component: CopyrightFilled, metadata: CopyrightFilledMetadata },
+    CopyrightRounded: { Component: CopyrightRounded, metadata: CopyrightRoundedMetadata },
+    CreativeCommonsFilled: { Component: CreativeCommonsFilled, metadata: CreativeCommonsFilledMetadata },
+    CreativeCommonsRounded: { Component: CreativeCommonsRounded, metadata: CreativeCommonsRoundedMetadata },
+    DocumentCloudFilled: { Component: DocumentCloudFilled, metadata: DocumentCloudFilledMetadata },
+    DocumentCloudRounded: { Component: DocumentCloudRounded, metadata: DocumentCloudRoundedMetadata },
+    DocumentCopyFilled: { Component: DocumentCopyFilled, metadata: DocumentCopyFilledMetadata },
+    DocumentCopyRounded: { Component: DocumentCopyRounded, metadata: DocumentCopyRoundedMetadata },
+    DocumentDownloadFilled: { Component: DocumentDownloadFilled, metadata: DocumentDownloadFilledMetadata },
+    DocumentDownloadRounded: { Component: DocumentDownloadRounded, metadata: DocumentDownloadRoundedMetadata },
+    DocumentFavoriteFilled: { Component: DocumentFavoriteFilled, metadata: DocumentFavoriteFilledMetadata },
+    DocumentFavoriteRounded: { Component: DocumentFavoriteRounded, metadata: DocumentFavoriteRoundedMetadata },
+    DocumentFilterFilled: { Component: DocumentFilterFilled, metadata: DocumentFilterFilledMetadata },
+    DocumentFilterRounded: { Component: DocumentFilterRounded, metadata: DocumentFilterRoundedMetadata },
+    DocumentForwardFilled: { Component: DocumentForwardFilled, metadata: DocumentForwardFilledMetadata },
+    DocumentForwardRounded: { Component: DocumentForwardRounded, metadata: DocumentForwardRoundedMetadata },
+    DocumentLikeFilled: { Component: DocumentLikeFilled, metadata: DocumentLikeFilledMetadata },
+    DocumentLikeRounded: { Component: DocumentLikeRounded, metadata: DocumentLikeRoundedMetadata },
+    DocumentNormalFilled: { Component: DocumentNormalFilled, metadata: DocumentNormalFilledMetadata },
+    DocumentNormalRounded: { Component: DocumentNormalRounded, metadata: DocumentNormalRoundedMetadata },
+    DocumentPreviousFilled: { Component: DocumentPreviousFilled, metadata: DocumentPreviousFilledMetadata },
+    DocumentPreviousRounded: { Component: DocumentPreviousRounded, metadata: DocumentPreviousRoundedMetadata },
+    DocumentSketchFilled: { Component: DocumentSketchFilled, metadata: DocumentSketchFilledMetadata },
+    DocumentSketchRounded: { Component: DocumentSketchRounded, metadata: DocumentSketchRoundedMetadata },
+    DocumentText1Filled: { Component: DocumentText1Filled, metadata: DocumentText1FilledMetadata },
+    DocumentText1Rounded: { Component: DocumentText1Rounded, metadata: DocumentText1RoundedMetadata },
+    DocumentTextFilled: { Component: DocumentTextFilled, metadata: DocumentTextFilledMetadata },
+    DocumentTextRounded: { Component: DocumentTextRounded, metadata: DocumentTextRoundedMetadata },
+    DocumentUploadFilled: { Component: DocumentUploadFilled, metadata: DocumentUploadFilledMetadata },
+    DocumentUploadRounded: { Component: DocumentUploadRounded, metadata: DocumentUploadRoundedMetadata },
+    DocumentFilled: { Component: DocumentFilled, metadata: DocumentFilledMetadata },
+    DocumentRounded: { Component: DocumentRounded, metadata: DocumentRoundedMetadata },
+    Edit2Filled: { Component: Edit2Filled, metadata: Edit2FilledMetadata },
+    Edit2Rounded: { Component: Edit2Rounded, metadata: Edit2RoundedMetadata },
+    EditFilled: { Component: EditFilled, metadata: EditFilledMetadata },
+    EditRounded: { Component: EditRounded, metadata: EditRoundedMetadata },
+    MenuBoardFilled: { Component: MenuBoardFilled, metadata: MenuBoardFilledMetadata },
+    MenuBoardRounded: { Component: MenuBoardRounded, metadata: MenuBoardRoundedMetadata },
+    Note1Filled: { Component: Note1Filled, metadata: Note1FilledMetadata },
+    Note1Rounded: { Component: Note1Rounded, metadata: Note1RoundedMetadata },
+    NoteAddFilled: { Component: NoteAddFilled, metadata: NoteAddFilledMetadata },
+    NoteAddRounded: { Component: NoteAddRounded, metadata: NoteAddRoundedMetadata },
+    NoteFavoriteFilled: { Component: NoteFavoriteFilled, metadata: NoteFavoriteFilledMetadata },
+    NoteFavoriteRounded: { Component: NoteFavoriteRounded, metadata: NoteFavoriteRoundedMetadata },
+    NoteRemoveFilled: { Component: NoteRemoveFilled, metadata: NoteRemoveFilledMetadata },
+    NoteRemoveRounded: { Component: NoteRemoveRounded, metadata: NoteRemoveRoundedMetadata },
+    NoteTextFilled: { Component: NoteTextFilled, metadata: NoteTextFilledMetadata },
+    NoteTextRounded: { Component: NoteTextRounded, metadata: NoteTextRoundedMetadata },
+    NoteFilled: { Component: NoteFilled, metadata: NoteFilledMetadata },
+    NoteRounded: { Component: NoteRounded, metadata: NoteRoundedMetadata },
+    StickynoteFilled: { Component: StickynoteFilled, metadata: StickynoteFilledMetadata },
+    StickynoteRounded: { Component: StickynoteRounded, metadata: StickynoteRoundedMetadata },
+    TaskSquareFilled: { Component: TaskSquareFilled, metadata: TaskSquareFilledMetadata },
+    TaskSquareRounded: { Component: TaskSquareRounded, metadata: TaskSquareRoundedMetadata },
+    TaskFilled: { Component: TaskFilled, metadata: TaskFilledMetadata },
+    TaskRounded: { Component: TaskRounded, metadata: TaskRoundedMetadata },
+  },
+  education: {
+    AwardFilled: { Component: AwardFilled, metadata: AwardFilledMetadata },
+    AwardRounded: { Component: AwardRounded, metadata: AwardRoundedMetadata },
+    Book1Filled: { Component: Book1Filled, metadata: Book1FilledMetadata },
+    Book1Rounded: { Component: Book1Rounded, metadata: Book1RoundedMetadata },
+    BookFilled: { Component: BookFilled, metadata: BookFilledMetadata },
+    BookRounded: { Component: BookRounded, metadata: BookRoundedMetadata },
+    Bookmark2Filled: { Component: Bookmark2Filled, metadata: Bookmark2FilledMetadata },
+    Bookmark2Rounded: { Component: Bookmark2Rounded, metadata: Bookmark2RoundedMetadata },
+    BookmarkFilled: { Component: BookmarkFilled, metadata: BookmarkFilledMetadata },
+    BookmarkRounded: { Component: BookmarkRounded, metadata: BookmarkRoundedMetadata },
+    BriefcaseFilled: { Component: BriefcaseFilled, metadata: BriefcaseFilledMetadata },
+    BriefcaseRounded: { Component: BriefcaseRounded, metadata: BriefcaseRoundedMetadata },
+    BrifecaseCrossFilled: { Component: BrifecaseCrossFilled, metadata: BrifecaseCrossFilledMetadata },
+    BrifecaseCrossRounded: { Component: BrifecaseCrossRounded, metadata: BrifecaseCrossRoundedMetadata },
+    BrifecaseTickFilled: { Component: BrifecaseTickFilled, metadata: BrifecaseTickFilledMetadata },
+    BrifecaseTickRounded: { Component: BrifecaseTickRounded, metadata: BrifecaseTickRoundedMetadata },
+    BrifecaseTimerFilled: { Component: BrifecaseTimerFilled, metadata: BrifecaseTimerFilledMetadata },
+    BrifecaseTimerRounded: { Component: BrifecaseTimerRounded, metadata: BrifecaseTimerRoundedMetadata },
+    CalculatorFilled: { Component: CalculatorFilled, metadata: CalculatorFilledMetadata },
+    CalculatorRounded: { Component: CalculatorRounded, metadata: CalculatorRoundedMetadata },
+    ClipboardFilled: { Component: ClipboardFilled, metadata: ClipboardFilledMetadata },
+    ClipboardRounded: { Component: ClipboardRounded, metadata: ClipboardRoundedMetadata },
+    GiftFilled: { Component: GiftFilled, metadata: GiftFilledMetadata },
+    GiftRounded: { Component: GiftRounded, metadata: GiftRoundedMetadata },
+    Note2Filled: { Component: Note2Filled, metadata: Note2FilledMetadata },
+    Note2Rounded: { Component: Note2Rounded, metadata: Note2RoundedMetadata },
+    TeacherFilled: { Component: TeacherFilled, metadata: TeacherFilledMetadata },
+    TeacherRounded: { Component: TeacherRounded, metadata: TeacherRoundedMetadata },
+  },
+  emoji: {
+    Angry: { Component: Angry, metadata: AngryMetadata },
+    Annoyed: { Component: Annoyed, metadata: AnnoyedMetadata },
+    ConfusedEmojiDoodle: { Component: ConfusedEmojiDoodle, metadata: ConfusedEmojiDoodleMetadata },
+    CoolEmojiDoodle: { Component: CoolEmojiDoodle, metadata: CoolEmojiDoodleMetadata },
+    CryingEmojiDoodle: { Component: CryingEmojiDoodle, metadata: CryingEmojiDoodleMetadata },
+    GrinningSquintingEmojiDoodle: { Component: GrinningSquintingEmojiDoodle, metadata: GrinningSquintingEmojiDoodleMetadata },
+    HappyEmojiDoodle: { Component: HappyEmojiDoodle, metadata: HappyEmojiDoodleMetadata },
+    HeartEyesEmojiDoodle: { Component: HeartEyesEmojiDoodle, metadata: HeartEyesEmojiDoodleMetadata },
+    LaughEmojiDoodle: { Component: LaughEmojiDoodle, metadata: LaughEmojiDoodleMetadata },
+    Laugh: { Component: Laugh, metadata: LaughMetadata },
+    SadEmojiDoodle: { Component: SadEmojiDoodle, metadata: SadEmojiDoodleMetadata },
+    ShockedEmojiDoodle: { Component: ShockedEmojiDoodle, metadata: ShockedEmojiDoodleMetadata },
+    SmilePlus: { Component: SmilePlus, metadata: SmilePlusMetadata },
+    Smile: { Component: Smile, metadata: SmileMetadata },
+    SmilingEmojiDoodle: { Component: SmilingEmojiDoodle, metadata: SmilingEmojiDoodleMetadata },
+    SmilingWithEyesEmojiDoodle: { Component: SmilingWithEyesEmojiDoodle, metadata: SmilingWithEyesEmojiDoodleMetadata },
+    SurprisedEmojiDoodle: { Component: SurprisedEmojiDoodle, metadata: SurprisedEmojiDoodleMetadata },
+    WinkEmojiDoodle: { Component: WinkEmojiDoodle, metadata: WinkEmojiDoodleMetadata },
+    WorriedEmojiDoodle: { Component: WorriedEmojiDoodle, metadata: WorriedEmojiDoodleMetadata },
+  },
+  file: {
+    FileArchive: { Component: FileArchive, metadata: FileArchiveMetadata },
+    FileAttachmentDoodle: { Component: FileAttachmentDoodle, metadata: FileAttachmentDoodleMetadata },
+    FileAudioDoodle: { Component: FileAudioDoodle, metadata: FileAudioDoodleMetadata },
+    FileAxis3d: { Component: FileAxis3d, metadata: FileAxis3dMetadata },
+    FileBadge: { Component: FileBadge, metadata: FileBadgeMetadata },
+    FileBox: { Component: FileBox, metadata: FileBoxMetadata },
+    FileBracesCorner: { Component: FileBracesCorner, metadata: FileBracesCornerMetadata },
+    FileBraces: { Component: FileBraces, metadata: FileBracesMetadata },
+    FileChartColumnIncreasing: { Component: FileChartColumnIncreasing, metadata: FileChartColumnIncreasingMetadata },
+    FileChartColumn: { Component: FileChartColumn, metadata: FileChartColumnMetadata },
+    FileChartLine: { Component: FileChartLine, metadata: FileChartLineMetadata },
+    FileChartPie: { Component: FileChartPie, metadata: FileChartPieMetadata },
+    FileCheckCorner: { Component: FileCheckCorner, metadata: FileCheckCornerMetadata },
+    FileCheck: { Component: FileCheck, metadata: FileCheckMetadata },
+    FileClock: { Component: FileClock, metadata: FileClockMetadata },
+    FileCodeCorner: { Component: FileCodeCorner, metadata: FileCodeCornerMetadata },
+    FileCode: { Component: FileCode, metadata: FileCodeMetadata },
+    FileCodeDoodle: { Component: FileCodeDoodle, metadata: FileCodeDoodleMetadata },
+    FileCog: { Component: FileCog, metadata: FileCogMetadata },
+    FileContractDoodle: { Component: FileContractDoodle, metadata: FileContractDoodleMetadata },
+    FileCsvDoodle: { Component: FileCsvDoodle, metadata: FileCsvDoodleMetadata },
+    FileDiff: { Component: FileDiff, metadata: FileDiffMetadata },
+    FileDigit: { Component: FileDigit, metadata: FileDigitMetadata },
+    FileDown: { Component: FileDown, metadata: FileDownMetadata },
+    FileExclamationPoint: { Component: FileExclamationPoint, metadata: FileExclamationPointMetadata },
+    FileFigmaDoodle: { Component: FileFigmaDoodle, metadata: FileFigmaDoodleMetadata },
+    FileFormDoodle: { Component: FileFormDoodle, metadata: FileFormDoodleMetadata },
+    FileHeadphone: { Component: FileHeadphone, metadata: FileHeadphoneMetadata },
+    FileHeart: { Component: FileHeart, metadata: FileHeartMetadata },
+    FileImage2Doodle: { Component: FileImage2Doodle, metadata: FileImage2DoodleMetadata },
+    FileImage: { Component: FileImage, metadata: FileImageMetadata },
+    FileImageDoodle: { Component: FileImageDoodle, metadata: FileImageDoodleMetadata },
+    FileInput: { Component: FileInput, metadata: FileInputMetadata },
+    FileInvoiceDoodle: { Component: FileInvoiceDoodle, metadata: FileInvoiceDoodleMetadata },
+    FileJpgDoodle: { Component: FileJpgDoodle, metadata: FileJpgDoodleMetadata },
+    FileKey: { Component: FileKey, metadata: FileKeyMetadata },
+    FileListDoodle: { Component: FileListDoodle, metadata: FileListDoodleMetadata },
+    FileLock: { Component: FileLock, metadata: FileLockMetadata },
+    FileMinusCorner: { Component: FileMinusCorner, metadata: FileMinusCornerMetadata },
+    FileMinus: { Component: FileMinus, metadata: FileMinusMetadata },
+    FileMovDoodle: { Component: FileMovDoodle, metadata: FileMovDoodleMetadata },
+    FileMp4Doodle: { Component: FileMp4Doodle, metadata: FileMp4DoodleMetadata },
+    FileMusic: { Component: FileMusic, metadata: FileMusicMetadata },
+    FileNotesDoodle: { Component: FileNotesDoodle, metadata: FileNotesDoodleMetadata },
+    FileOutput: { Component: FileOutput, metadata: FileOutputMetadata },
+    FilePdfDoodle: { Component: FilePdfDoodle, metadata: FilePdfDoodleMetadata },
+    FilePenLine: { Component: FilePenLine, metadata: FilePenLineMetadata },
+    FilePen: { Component: FilePen, metadata: FilePenMetadata },
+    FilePlay: { Component: FilePlay, metadata: FilePlayMetadata },
+    FilePlusCorner: { Component: FilePlusCorner, metadata: FilePlusCornerMetadata },
+    FilePlus: { Component: FilePlus, metadata: FilePlusMetadata },
+    FilePngDoodle: { Component: FilePngDoodle, metadata: FilePngDoodleMetadata },
+    FileQuestionMark: { Component: FileQuestionMark, metadata: FileQuestionMarkMetadata },
+    FileScan: { Component: FileScan, metadata: FileScanMetadata },
+    FileSearchCorner: { Component: FileSearchCorner, metadata: FileSearchCornerMetadata },
+    FileSearch: { Component: FileSearch, metadata: FileSearchMetadata },
+    FileSignal: { Component: FileSignal, metadata: FileSignalMetadata },
+    FileSliders: { Component: FileSliders, metadata: FileSlidersMetadata },
+    FileSpreadsheet: { Component: FileSpreadsheet, metadata: FileSpreadsheetMetadata },
+    FileSpreadsheetDoodle: { Component: FileSpreadsheetDoodle, metadata: FileSpreadsheetDoodleMetadata },
+    FileStack: { Component: FileStack, metadata: FileStackMetadata },
+    FileSvgDoodle: { Component: FileSvgDoodle, metadata: FileSvgDoodleMetadata },
+    FileSymlink: { Component: FileSymlink, metadata: FileSymlinkMetadata },
+    FileTerminal: { Component: FileTerminal, metadata: FileTerminalMetadata },
+    FileText: { Component: FileText, metadata: FileTextMetadata },
+    FileTextDoodle: { Component: FileTextDoodle, metadata: FileTextDoodleMetadata },
+    FileTypeCorner: { Component: FileTypeCorner, metadata: FileTypeCornerMetadata },
+    FileType: { Component: FileType, metadata: FileTypeMetadata },
+    FileUp: { Component: FileUp, metadata: FileUpMetadata },
+    FileUser: { Component: FileUser, metadata: FileUserMetadata },
+    FileVectorDoodle: { Component: FileVectorDoodle, metadata: FileVectorDoodleMetadata },
+    FileVideoCamera: { Component: FileVideoCamera, metadata: FileVideoCameraMetadata },
+    FileVolume: { Component: FileVolume, metadata: FileVolumeMetadata },
+    FileXCorner: { Component: FileXCorner, metadata: FileXCornerMetadata },
+    FileX: { Component: FileX, metadata: FileXMetadata },
+    FileZipDoodle: { Component: FileZipDoodle, metadata: FileZipDoodleMetadata },
+    File: { Component: File, metadata: FileMetadata },
+    FileDoodle: { Component: FileDoodle, metadata: FileDoodleMetadata },
+    Files: { Component: Files, metadata: FilesMetadata },
+    PngDoodle: { Component: PngDoodle, metadata: PngDoodleMetadata },
+  },
+  finance: {
+    ArchiveRounded: { Component: ArchiveRounded, metadata: ArchiveRoundedMetadata },
+    BankDoodle: { Component: BankDoodle, metadata: BankDoodleMetadata },
+    BanknoteArrowDown: { Component: BanknoteArrowDown, metadata: BanknoteArrowDownMetadata },
+    BanknoteArrowUp: { Component: BanknoteArrowUp, metadata: BanknoteArrowUpMetadata },
+    BanknoteX: { Component: BanknoteX, metadata: BanknoteXMetadata },
+    Banknote: { Component: Banknote, metadata: BanknoteMetadata },
+    BillDoodle: { Component: BillDoodle, metadata: BillDoodleMetadata },
+    BitcoinCardFilled: { Component: BitcoinCardFilled, metadata: BitcoinCardFilledMetadata },
+    BitcoinConvertFilled: { Component: BitcoinConvertFilled, metadata: BitcoinConvertFilledMetadata },
+    BitcoinRefreshFilled: { Component: BitcoinRefreshFilled, metadata: BitcoinRefreshFilledMetadata },
+    Bitcoin: { Component: Bitcoin, metadata: BitcoinMetadata },
+    BuyCryptoFilled: { Component: BuyCryptoFilled, metadata: BuyCryptoFilledMetadata },
+    CardAddFilled: { Component: CardAddFilled, metadata: CardAddFilledMetadata },
+    CardAddRounded: { Component: CardAddRounded, metadata: CardAddRoundedMetadata },
+    CardCoinFilled: { Component: CardCoinFilled, metadata: CardCoinFilledMetadata },
+    CardEditFilled: { Component: CardEditFilled, metadata: CardEditFilledMetadata },
+    CardEditRounded: { Component: CardEditRounded, metadata: CardEditRoundedMetadata },
+    CardPosFilled: { Component: CardPosFilled, metadata: CardPosFilledMetadata },
+    CardPosRounded: { Component: CardPosRounded, metadata: CardPosRoundedMetadata },
+    CardReceiveFilled: { Component: CardReceiveFilled, metadata: CardReceiveFilledMetadata },
+    CardReceiveRounded: { Component: CardReceiveRounded, metadata: CardReceiveRoundedMetadata },
+    CardRemove1Filled: { Component: CardRemove1Filled, metadata: CardRemove1FilledMetadata },
+    CardRemove1Rounded: { Component: CardRemove1Rounded, metadata: CardRemove1RoundedMetadata },
+    CardRemoveFilled: { Component: CardRemoveFilled, metadata: CardRemoveFilledMetadata },
+    CardRemoveRounded: { Component: CardRemoveRounded, metadata: CardRemoveRoundedMetadata },
+    CardSendFilled: { Component: CardSendFilled, metadata: CardSendFilledMetadata },
+    CardSendRounded: { Component: CardSendRounded, metadata: CardSendRoundedMetadata },
+    CardSlashFilled: { Component: CardSlashFilled, metadata: CardSlashFilledMetadata },
+    CardSlashRounded: { Component: CardSlashRounded, metadata: CardSlashRoundedMetadata },
+    CardTick1Filled: { Component: CardTick1Filled, metadata: CardTick1FilledMetadata },
+    CardTick1Rounded: { Component: CardTick1Rounded, metadata: CardTick1RoundedMetadata },
+    CardTickFilled: { Component: CardTickFilled, metadata: CardTickFilledMetadata },
+    CardTickRounded: { Component: CardTickRounded, metadata: CardTickRoundedMetadata },
+    CardFilled: { Component: CardFilled, metadata: CardFilledMetadata },
+    CardRounded: { Component: CardRounded, metadata: CardRoundedMetadata },
+    CardsFilled: { Component: CardsFilled, metadata: CardsFilledMetadata },
+    CardsRounded: { Component: CardsRounded, metadata: CardsRoundedMetadata },
+    CashDoodle: { Component: CashDoodle, metadata: CashDoodleMetadata },
+    ChartSquareFilled: { Component: ChartSquareFilled, metadata: ChartSquareFilledMetadata },
+    ChartSquareRounded: { Component: ChartSquareRounded, metadata: ChartSquareRoundedMetadata },
+    Coin1Filled: { Component: Coin1Filled, metadata: Coin1FilledMetadata },
+    Coin1Rounded: { Component: Coin1Rounded, metadata: Coin1RoundedMetadata },
+    Coin2Doodle: { Component: Coin2Doodle, metadata: Coin2DoodleMetadata },
+    CoinDoodle: { Component: CoinDoodle, metadata: CoinDoodleMetadata },
+    CoinFilled: { Component: CoinFilled, metadata: CoinFilledMetadata },
+    CoinRounded: { Component: CoinRounded, metadata: CoinRoundedMetadata },
+    Coins: { Component: Coins, metadata: CoinsMetadata },
+    ConvertCardFilled: { Component: ConvertCardFilled, metadata: ConvertCardFilledMetadata },
+    CreditCard: { Component: CreditCard, metadata: CreditCardMetadata },
+    DiscountCircleFilled: { Component: DiscountCircleFilled, metadata: DiscountCircleFilledMetadata },
+    DiscountCircleRounded: { Component: DiscountCircleRounded, metadata: DiscountCircleRoundedMetadata },
+    DiscountShapeFilled: { Component: DiscountShapeFilled, metadata: DiscountShapeFilledMetadata },
+    DiscountShapeRounded: { Component: DiscountShapeRounded, metadata: DiscountShapeRoundedMetadata },
+    DollarCircleFilled: { Component: DollarCircleFilled, metadata: DollarCircleFilledMetadata },
+    DollarCircleRounded: { Component: DollarCircleRounded, metadata: DollarCircleRoundedMetadata },
+    DollarSign: { Component: DollarSign, metadata: DollarSignMetadata },
+    DollarSquareFilled: { Component: DollarSquareFilled, metadata: DollarSquareFilledMetadata },
+    DollarSquareRounded: { Component: DollarSquareRounded, metadata: DollarSquareRoundedMetadata },
+    DollarDoodle: { Component: DollarDoodle, metadata: DollarDoodleMetadata },
+    EmptyWalletAddFilled: { Component: EmptyWalletAddFilled, metadata: EmptyWalletAddFilledMetadata },
+    EmptyWalletAddRounded: { Component: EmptyWalletAddRounded, metadata: EmptyWalletAddRoundedMetadata },
+    EmptyWalletChangeFilled: { Component: EmptyWalletChangeFilled, metadata: EmptyWalletChangeFilledMetadata },
+    EmptyWalletChangeRounded: { Component: EmptyWalletChangeRounded, metadata: EmptyWalletChangeRoundedMetadata },
+    EmptyWalletRemoveFilled: { Component: EmptyWalletRemoveFilled, metadata: EmptyWalletRemoveFilledMetadata },
+    EmptyWalletRemoveRounded: { Component: EmptyWalletRemoveRounded, metadata: EmptyWalletRemoveRoundedMetadata },
+    EmptyWalletTickFilled: { Component: EmptyWalletTickFilled, metadata: EmptyWalletTickFilledMetadata },
+    EmptyWalletTickRounded: { Component: EmptyWalletTickRounded, metadata: EmptyWalletTickRoundedMetadata },
+    EmptyWalletTimeFilled: { Component: EmptyWalletTimeFilled, metadata: EmptyWalletTimeFilledMetadata },
+    EmptyWalletTimeRounded: { Component: EmptyWalletTimeRounded, metadata: EmptyWalletTimeRoundedMetadata },
+    EmptyWalletFilled: { Component: EmptyWalletFilled, metadata: EmptyWalletFilledMetadata },
+    EmptyWalletRounded: { Component: EmptyWalletRounded, metadata: EmptyWalletRoundedMetadata },
+    Euro: { Component: Euro, metadata: EuroMetadata },
+    EuroDoodle: { Component: EuroDoodle, metadata: EuroDoodleMetadata },
+    FrancDoodle: { Component: FrancDoodle, metadata: FrancDoodleMetadata },
+    IndianRupee: { Component: IndianRupee, metadata: IndianRupeeMetadata },
+    JapaneseYen: { Component: JapaneseYen, metadata: JapaneseYenMetadata },
+    MathFilled: { Component: MathFilled, metadata: MathFilledMetadata },
+    MathRounded: { Component: MathRounded, metadata: MathRoundedMetadata },
+    Money2Filled: { Component: Money2Filled, metadata: Money2FilledMetadata },
+    Money2Rounded: { Component: Money2Rounded, metadata: Money2RoundedMetadata },
+    Money3Filled: { Component: Money3Filled, metadata: Money3FilledMetadata },
+    Money3Rounded: { Component: Money3Rounded, metadata: Money3RoundedMetadata },
+    Money4Filled: { Component: Money4Filled, metadata: Money4FilledMetadata },
+    Money4Rounded: { Component: Money4Rounded, metadata: Money4RoundedMetadata },
+    MoneyAddFilled: { Component: MoneyAddFilled, metadata: MoneyAddFilledMetadata },
+    MoneyAddRounded: { Component: MoneyAddRounded, metadata: MoneyAddRoundedMetadata },
+    MoneyChangeFilled: { Component: MoneyChangeFilled, metadata: MoneyChangeFilledMetadata },
+    MoneyChangeRounded: { Component: MoneyChangeRounded, metadata: MoneyChangeRoundedMetadata },
+    MoneyForbiddenFilled: { Component: MoneyForbiddenFilled, metadata: MoneyForbiddenFilledMetadata },
+    MoneyForbiddenRounded: { Component: MoneyForbiddenRounded, metadata: MoneyForbiddenRoundedMetadata },
+    MoneyPlantDoodle: { Component: MoneyPlantDoodle, metadata: MoneyPlantDoodleMetadata },
+    MoneyReciveFilled: { Component: MoneyReciveFilled, metadata: MoneyReciveFilledMetadata },
+    MoneyReciveRounded: { Component: MoneyReciveRounded, metadata: MoneyReciveRoundedMetadata },
+    MoneyRemoveFilled: { Component: MoneyRemoveFilled, metadata: MoneyRemoveFilledMetadata },
+    MoneyRemoveRounded: { Component: MoneyRemoveRounded, metadata: MoneyRemoveRoundedMetadata },
+    MoneySendFilled: { Component: MoneySendFilled, metadata: MoneySendFilledMetadata },
+    MoneySendRounded: { Component: MoneySendRounded, metadata: MoneySendRoundedMetadata },
+    MoneyTickFilled: { Component: MoneyTickFilled, metadata: MoneyTickFilledMetadata },
+    MoneyTickRounded: { Component: MoneyTickRounded, metadata: MoneyTickRoundedMetadata },
+    MoneyTimeFilled: { Component: MoneyTimeFilled, metadata: MoneyTimeFilledMetadata },
+    MoneyTimeRounded: { Component: MoneyTimeRounded, metadata: MoneyTimeRoundedMetadata },
+    MoneyFilled: { Component: MoneyFilled, metadata: MoneyFilledMetadata },
+    MoneyRounded: { Component: MoneyRounded, metadata: MoneyRoundedMetadata },
+    MoneysFilled: { Component: MoneysFilled, metadata: MoneysFilledMetadata },
+    MoneysRounded: { Component: MoneysRounded, metadata: MoneysRoundedMetadata },
+    PercentageCircleFilled: { Component: PercentageCircleFilled, metadata: PercentageCircleFilledMetadata },
+    PercentageSquareFilled: { Component: PercentageSquareFilled, metadata: PercentageSquareFilledMetadata },
+    PercentageSquareRounded: { Component: PercentageSquareRounded, metadata: PercentageSquareRoundedMetadata },
+    PhilippinePeso: { Component: PhilippinePeso, metadata: PhilippinePesoMetadata },
+    PiggyBankDoodle: { Component: PiggyBankDoodle, metadata: PiggyBankDoodleMetadata },
+    PoundSterling: { Component: PoundSterling, metadata: PoundSterlingMetadata },
+    PoundDoodle: { Component: PoundDoodle, metadata: PoundDoodleMetadata },
+    Receipt1Filled: { Component: Receipt1Filled, metadata: Receipt1FilledMetadata },
+    Receipt1Rounded: { Component: Receipt1Rounded, metadata: Receipt1RoundedMetadata },
+    Receipt21Filled: { Component: Receipt21Filled, metadata: Receipt21FilledMetadata },
+    Receipt21Rounded: { Component: Receipt21Rounded, metadata: Receipt21RoundedMetadata },
+    Receipt2Filled: { Component: Receipt2Filled, metadata: Receipt2FilledMetadata },
+    Receipt2Rounded: { Component: Receipt2Rounded, metadata: Receipt2RoundedMetadata },
+    ReceiptAddFilled: { Component: ReceiptAddFilled, metadata: ReceiptAddFilledMetadata },
+    ReceiptAddRounded: { Component: ReceiptAddRounded, metadata: ReceiptAddRoundedMetadata },
+    ReceiptDiscountFilled: { Component: ReceiptDiscountFilled, metadata: ReceiptDiscountFilledMetadata },
+    ReceiptDiscountRounded: { Component: ReceiptDiscountRounded, metadata: ReceiptDiscountRoundedMetadata },
+    ReceiptDisscountFilled: { Component: ReceiptDisscountFilled, metadata: ReceiptDisscountFilledMetadata },
+    ReceiptDisscountRounded: { Component: ReceiptDisscountRounded, metadata: ReceiptDisscountRoundedMetadata },
+    ReceiptEditFilled: { Component: ReceiptEditFilled, metadata: ReceiptEditFilledMetadata },
+    ReceiptEditRounded: { Component: ReceiptEditRounded, metadata: ReceiptEditRoundedMetadata },
+    ReceiptItemFilled: { Component: ReceiptItemFilled, metadata: ReceiptItemFilledMetadata },
+    ReceiptItemRounded: { Component: ReceiptItemRounded, metadata: ReceiptItemRoundedMetadata },
+    ReceiptMinusFilled: { Component: ReceiptMinusFilled, metadata: ReceiptMinusFilledMetadata },
+    ReceiptMinusRounded: { Component: ReceiptMinusRounded, metadata: ReceiptMinusRoundedMetadata },
+    ReceiptSearchFilled: { Component: ReceiptSearchFilled, metadata: ReceiptSearchFilledMetadata },
+    ReceiptSearchRounded: { Component: ReceiptSearchRounded, metadata: ReceiptSearchRoundedMetadata },
+    ReceiptTextFilled: { Component: ReceiptTextFilled, metadata: ReceiptTextFilledMetadata },
+    ReceiptTextRounded: { Component: ReceiptTextRounded, metadata: ReceiptTextRoundedMetadata },
+    ReceiptFilled: { Component: ReceiptFilled, metadata: ReceiptFilledMetadata },
+    ReceiptRounded: { Component: ReceiptRounded, metadata: ReceiptRoundedMetadata },
+    RubleDoodle: { Component: RubleDoodle, metadata: RubleDoodleMetadata },
+    RupeeDoodle: { Component: RupeeDoodle, metadata: RupeeDoodleMetadata },
+    SafeDoodle: { Component: SafeDoodle, metadata: SafeDoodleMetadata },
+    SavingDoodle: { Component: SavingDoodle, metadata: SavingDoodleMetadata },
+    SecurityCardFilled: { Component: SecurityCardFilled, metadata: SecurityCardFilledMetadata },
+    SecurityCardRounded: { Component: SecurityCardRounded, metadata: SecurityCardRoundedMetadata },
+    Strongbox2Filled: { Component: Strongbox2Filled, metadata: Strongbox2FilledMetadata },
+    Strongbox2Rounded: { Component: Strongbox2Rounded, metadata: Strongbox2RoundedMetadata },
+    StrongboxFilled: { Component: StrongboxFilled, metadata: StrongboxFilledMetadata },
+    StrongboxRounded: { Component: StrongboxRounded, metadata: StrongboxRoundedMetadata },
+    SwissFranc: { Component: SwissFranc, metadata: SwissFrancMetadata },
+    Tag2Filled: { Component: Tag2Filled, metadata: Tag2FilledMetadata },
+    Tag2Rounded: { Component: Tag2Rounded, metadata: Tag2RoundedMetadata },
+    TagFilled: { Component: TagFilled, metadata: TagFilledMetadata },
+    TagRounded: { Component: TagRounded, metadata: TagRoundedMetadata },
+    Ticket2Filled: { Component: Ticket2Filled, metadata: Ticket2FilledMetadata },
+    Ticket2Rounded: { Component: Ticket2Rounded, metadata: Ticket2RoundedMetadata },
+    TicketDiscountFilled: { Component: TicketDiscountFilled, metadata: TicketDiscountFilledMetadata },
+    TicketDiscountRounded: { Component: TicketDiscountRounded, metadata: TicketDiscountRoundedMetadata },
+    TicketExpiredFilled: { Component: TicketExpiredFilled, metadata: TicketExpiredFilledMetadata },
+    TicketExpiredRounded: { Component: TicketExpiredRounded, metadata: TicketExpiredRoundedMetadata },
+    TicketStarFilled: { Component: TicketStarFilled, metadata: TicketStarFilledMetadata },
+    TicketStarRounded: { Component: TicketStarRounded, metadata: TicketStarRoundedMetadata },
+    TicketFilled: { Component: TicketFilled, metadata: TicketFilledMetadata },
+    TicketRounded: { Component: TicketRounded, metadata: TicketRoundedMetadata },
+    TradeFilled: { Component: TradeFilled, metadata: TradeFilledMetadata },
+    TransactionMinusFilled: { Component: TransactionMinusFilled, metadata: TransactionMinusFilledMetadata },
+    TransactionMinusRounded: { Component: TransactionMinusRounded, metadata: TransactionMinusRoundedMetadata },
+    TrendDownSquareDoodle: { Component: TrendDownSquareDoodle, metadata: TrendDownSquareDoodleMetadata },
+    TrendDownDoodle: { Component: TrendDownDoodle, metadata: TrendDownDoodleMetadata },
+    TrendUpSquareDoodle: { Component: TrendUpSquareDoodle, metadata: TrendUpSquareDoodleMetadata },
+    TrendUpDoodle: { Component: TrendUpDoodle, metadata: TrendUpDoodleMetadata },
+    Wallet1Filled: { Component: Wallet1Filled, metadata: Wallet1FilledMetadata },
+    Wallet1Rounded: { Component: Wallet1Rounded, metadata: Wallet1RoundedMetadata },
+    Wallet2Filled: { Component: Wallet2Filled, metadata: Wallet2FilledMetadata },
+    Wallet2Rounded: { Component: Wallet2Rounded, metadata: Wallet2RoundedMetadata },
+    Wallet3Filled: { Component: Wallet3Filled, metadata: Wallet3FilledMetadata },
+    Wallet3Rounded: { Component: Wallet3Rounded, metadata: Wallet3RoundedMetadata },
+    WalletAdd1Filled: { Component: WalletAdd1Filled, metadata: WalletAdd1FilledMetadata },
+    WalletAdd1Rounded: { Component: WalletAdd1Rounded, metadata: WalletAdd1RoundedMetadata },
+    WalletAddFilled: { Component: WalletAddFilled, metadata: WalletAddFilledMetadata },
+    WalletAddRounded: { Component: WalletAddRounded, metadata: WalletAddRoundedMetadata },
+    WalletCheckFilled: { Component: WalletCheckFilled, metadata: WalletCheckFilledMetadata },
+    WalletCheckRounded: { Component: WalletCheckRounded, metadata: WalletCheckRoundedMetadata },
+    WalletMinusFilled: { Component: WalletMinusFilled, metadata: WalletMinusFilledMetadata },
+    WalletMinusRounded: { Component: WalletMinusRounded, metadata: WalletMinusRoundedMetadata },
+    WalletMoneyFilled: { Component: WalletMoneyFilled, metadata: WalletMoneyFilledMetadata },
+    WalletMoneyRounded: { Component: WalletMoneyRounded, metadata: WalletMoneyRoundedMetadata },
+    WalletRemoveFilled: { Component: WalletRemoveFilled, metadata: WalletRemoveFilledMetadata },
+    WalletRemoveRounded: { Component: WalletRemoveRounded, metadata: WalletRemoveRoundedMetadata },
+    WalletSearchFilled: { Component: WalletSearchFilled, metadata: WalletSearchFilledMetadata },
+    WalletSearchRounded: { Component: WalletSearchRounded, metadata: WalletSearchRoundedMetadata },
+    WalletDoodle: { Component: WalletDoodle, metadata: WalletDoodleMetadata },
+    WalletFilled: { Component: WalletFilled, metadata: WalletFilledMetadata },
+    WalletRounded: { Component: WalletRounded, metadata: WalletRoundedMetadata },
+    WonDoodle: { Component: WonDoodle, metadata: WonDoodleMetadata },
+    YenDoodle: { Component: YenDoodle, metadata: YenDoodleMetadata },
+  },
+  folder: {
+    Folder2Filled: { Component: Folder2Filled, metadata: Folder2FilledMetadata },
+    Folder2Rounded: { Component: Folder2Rounded, metadata: Folder2RoundedMetadata },
+    FolderAddFilled: { Component: FolderAddFilled, metadata: FolderAddFilledMetadata },
+    FolderAddRounded: { Component: FolderAddRounded, metadata: FolderAddRoundedMetadata },
+    FolderArchive: { Component: FolderArchive, metadata: FolderArchiveMetadata },
+    FolderCheck: { Component: FolderCheck, metadata: FolderCheckMetadata },
+    FolderClock: { Component: FolderClock, metadata: FolderClockMetadata },
+    FolderClosed: { Component: FolderClosed, metadata: FolderClosedMetadata },
+    FolderCloudFilled: { Component: FolderCloudFilled, metadata: FolderCloudFilledMetadata },
+    FolderCloudRounded: { Component: FolderCloudRounded, metadata: FolderCloudRoundedMetadata },
+    FolderCode: { Component: FolderCode, metadata: FolderCodeMetadata },
+    FolderCog: { Component: FolderCog, metadata: FolderCogMetadata },
+    FolderCrossFilled: { Component: FolderCrossFilled, metadata: FolderCrossFilledMetadata },
+    FolderCrossRounded: { Component: FolderCrossRounded, metadata: FolderCrossRoundedMetadata },
+    FolderDot: { Component: FolderDot, metadata: FolderDotMetadata },
+    FolderDown: { Component: FolderDown, metadata: FolderDownMetadata },
+    FolderFavoriteFilled: { Component: FolderFavoriteFilled, metadata: FolderFavoriteFilledMetadata },
+    FolderFavoriteRounded: { Component: FolderFavoriteRounded, metadata: FolderFavoriteRoundedMetadata },
+    FolderGit2: { Component: FolderGit2, metadata: FolderGit2Metadata },
+    FolderGit: { Component: FolderGit, metadata: FolderGitMetadata },
+    FolderHeart: { Component: FolderHeart, metadata: FolderHeartMetadata },
+    FolderInput: { Component: FolderInput, metadata: FolderInputMetadata },
+    FolderKanban: { Component: FolderKanban, metadata: FolderKanbanMetadata },
+    FolderKey: { Component: FolderKey, metadata: FolderKeyMetadata },
+    FolderLock: { Component: FolderLock, metadata: FolderLockMetadata },
+    FolderMinus: { Component: FolderMinus, metadata: FolderMinusMetadata },
+    FolderMinusFilled: { Component: FolderMinusFilled, metadata: FolderMinusFilledMetadata },
+    FolderMinusRounded: { Component: FolderMinusRounded, metadata: FolderMinusRoundedMetadata },
+    FolderOpenDot: { Component: FolderOpenDot, metadata: FolderOpenDotMetadata },
+    FolderOpen: { Component: FolderOpen, metadata: FolderOpenMetadata },
+    FolderOpenFilled: { Component: FolderOpenFilled, metadata: FolderOpenFilledMetadata },
+    FolderOpenRounded: { Component: FolderOpenRounded, metadata: FolderOpenRoundedMetadata },
+    FolderOutput: { Component: FolderOutput, metadata: FolderOutputMetadata },
+    FolderPen: { Component: FolderPen, metadata: FolderPenMetadata },
+    FolderPlus: { Component: FolderPlus, metadata: FolderPlusMetadata },
+    FolderRoot: { Component: FolderRoot, metadata: FolderRootMetadata },
+    FolderSearch2: { Component: FolderSearch2, metadata: FolderSearch2Metadata },
+    FolderSearch: { Component: FolderSearch, metadata: FolderSearchMetadata },
+    FolderSymlink: { Component: FolderSymlink, metadata: FolderSymlinkMetadata },
+    FolderSync: { Component: FolderSync, metadata: FolderSyncMetadata },
+    FolderTree: { Component: FolderTree, metadata: FolderTreeMetadata },
+    FolderUp: { Component: FolderUp, metadata: FolderUpMetadata },
+    FolderX: { Component: FolderX, metadata: FolderXMetadata },
+    Folder: { Component: Folder, metadata: FolderMetadata },
+    FolderFilled: { Component: FolderFilled, metadata: FolderFilledMetadata },
+    FolderRounded: { Component: FolderRounded, metadata: FolderRoundedMetadata },
+    Folders: { Component: Folders, metadata: FoldersMetadata },
+  },
+  food: {
+    Apple: { Component: Apple, metadata: AppleMetadata },
+    Banana: { Component: Banana, metadata: BananaMetadata },
+    BeanOff: { Component: BeanOff, metadata: BeanOffMetadata },
+    Bean: { Component: Bean, metadata: BeanMetadata },
+    Beef: { Component: Beef, metadata: BeefMetadata },
+    BeerOff: { Component: BeerOff, metadata: BeerOffMetadata },
+    Beer: { Component: Beer, metadata: BeerMetadata },
+    Bone: { Component: Bone, metadata: BoneMetadata },
+    BurgerDoodle: { Component: BurgerDoodle, metadata: BurgerDoodleMetadata },
+    CakeSlice: { Component: CakeSlice, metadata: CakeSliceMetadata },
+    Cake: { Component: Cake, metadata: CakeMetadata },
+    CakeDoodle: { Component: CakeDoodle, metadata: CakeDoodleMetadata },
+    CandyCane: { Component: CandyCane, metadata: CandyCaneMetadata },
+    CandyOff: { Component: CandyOff, metadata: CandyOffMetadata },
+    Candy: { Component: Candy, metadata: CandyMetadata },
+    CandyDoodle: { Component: CandyDoodle, metadata: CandyDoodleMetadata },
+    Carrot: { Component: Carrot, metadata: CarrotMetadata },
+    Coffee: { Component: Coffee, metadata: CoffeeMetadata },
+    Cookie: { Component: Cookie, metadata: CookieMetadata },
+    CookingPot: { Component: CookingPot, metadata: CookingPotMetadata },
+    CutleryDoodle: { Component: CutleryDoodle, metadata: CutleryDoodleMetadata },
+    DishDoodle: { Component: DishDoodle, metadata: DishDoodleMetadata },
+    Donut: { Component: Donut, metadata: DonutMetadata },
+    DrinkDoodle: { Component: DrinkDoodle, metadata: DrinkDoodleMetadata },
+    EggFried: { Component: EggFried, metadata: EggFriedMetadata },
+    EggOff: { Component: EggOff, metadata: EggOffMetadata },
+    Egg: { Component: Egg, metadata: EggMetadata },
+    EggDoodle: { Component: EggDoodle, metadata: EggDoodleMetadata },
+    ForkDoodle: { Component: ForkDoodle, metadata: ForkDoodleMetadata },
+    IceCreamBowl: { Component: IceCreamBowl, metadata: IceCreamBowlMetadata },
+    IceCreamCone: { Component: IceCreamCone, metadata: IceCreamConeMetadata },
+    IceCreamDoodle: { Component: IceCreamDoodle, metadata: IceCreamDoodleMetadata },
+    NutOff: { Component: NutOff, metadata: NutOffMetadata },
+    Nut: { Component: Nut, metadata: NutMetadata },
+    Pizza2Doodle: { Component: Pizza2Doodle, metadata: Pizza2DoodleMetadata },
+    Pizza: { Component: Pizza, metadata: PizzaMetadata },
+    PizzaDoodle: { Component: PizzaDoodle, metadata: PizzaDoodleMetadata },
+    PopsicleDoodle: { Component: PopsicleDoodle, metadata: PopsicleDoodleMetadata },
+    Salad: { Component: Salad, metadata: SaladMetadata },
+    Sandwich: { Component: Sandwich, metadata: SandwichMetadata },
+    SpoonDoodle: { Component: SpoonDoodle, metadata: SpoonDoodleMetadata },
+    WaterDoodle: { Component: WaterDoodle, metadata: WaterDoodleMetadata },
+  },
+  gender: {
+    AquariusFilled: { Component: AquariusFilled, metadata: AquariusFilledMetadata },
+    AquariusRounded: { Component: AquariusRounded, metadata: AquariusRoundedMetadata },
+    BisexualDoodle: { Component: BisexualDoodle, metadata: BisexualDoodleMetadata },
+    FemaileDoodle: { Component: FemaileDoodle, metadata: FemaileDoodleMetadata },
+    GayDoodle: { Component: GayDoodle, metadata: GayDoodleMetadata },
+    Gemini2Filled: { Component: Gemini2Filled, metadata: Gemini2FilledMetadata },
+    Gemini2Rounded: { Component: Gemini2Rounded, metadata: Gemini2RoundedMetadata },
+    GeminiFilled: { Component: GeminiFilled, metadata: GeminiFilledMetadata },
+    GeminiRounded: { Component: GeminiRounded, metadata: GeminiRoundedMetadata },
+    GenderlessDoodle: { Component: GenderlessDoodle, metadata: GenderlessDoodleMetadata },
+    HetroDoodle: { Component: HetroDoodle, metadata: HetroDoodleMetadata },
+    IntersexDoodle: { Component: IntersexDoodle, metadata: IntersexDoodleMetadata },
+    LesbianDoodle: { Component: LesbianDoodle, metadata: LesbianDoodleMetadata },
+    MaleDoodle: { Component: MaleDoodle, metadata: MaleDoodleMetadata },
+    ManFilled: { Component: ManFilled, metadata: ManFilledMetadata },
+    ManRounded: { Component: ManRounded, metadata: ManRoundedMetadata },
+    NonBinaryTransgenderDoodle: { Component: NonBinaryTransgenderDoodle, metadata: NonBinaryTransgenderDoodleMetadata },
+    OtherGenderDoodle: { Component: OtherGenderDoodle, metadata: OtherGenderDoodleMetadata },
+    SagittariusFilled: { Component: SagittariusFilled, metadata: SagittariusFilledMetadata },
+    SagittariusRounded: { Component: SagittariusRounded, metadata: SagittariusRoundedMetadata },
+    Transgender2Doodle: { Component: Transgender2Doodle, metadata: Transgender2DoodleMetadata },
+    TransgenderDoodle: { Component: TransgenderDoodle, metadata: TransgenderDoodleMetadata },
+    WomanFilled: { Component: WomanFilled, metadata: WomanFilledMetadata },
+    WomanRounded: { Component: WomanRounded, metadata: WomanRoundedMetadata },
+  },
+  hand: {
+    ClapDoodle: { Component: ClapDoodle, metadata: ClapDoodleMetadata },
+    Double2TapDoodle: { Component: Double2TapDoodle, metadata: Double2TapDoodleMetadata },
+    DoubleTapDoodle: { Component: DoubleTapDoodle, metadata: DoubleTapDoodleMetadata },
+    FoldedHandsDoodle: { Component: FoldedHandsDoodle, metadata: FoldedHandsDoodleMetadata },
+    FreeDragDoodle: { Component: FreeDragDoodle, metadata: FreeDragDoodleMetadata },
+    HandDoodle: { Component: HandDoodle, metadata: HandDoodleMetadata },
+    HorizontalScrollDoodle: { Component: HorizontalScrollDoodle, metadata: HorizontalScrollDoodleMetadata },
+    MultiTouchDoodle: { Component: MultiTouchDoodle, metadata: MultiTouchDoodleMetadata },
+    OkDoodle: { Component: OkDoodle, metadata: OkDoodleMetadata },
+    PageMoveDoodle: { Component: PageMoveDoodle, metadata: PageMoveDoodleMetadata },
+    PointDownDoodle: { Component: PointDownDoodle, metadata: PointDownDoodleMetadata },
+    PointLeftDoodle: { Component: PointLeftDoodle, metadata: PointLeftDoodleMetadata },
+    PointRightDoodle: { Component: PointRightDoodle, metadata: PointRightDoodleMetadata },
+    PointUpDoodle: { Component: PointUpDoodle, metadata: PointUpDoodleMetadata },
+    RotateDoodle: { Component: RotateDoodle, metadata: RotateDoodleMetadata },
+    ScanFingerprintDoodle: { Component: ScanFingerprintDoodle, metadata: ScanFingerprintDoodleMetadata },
+    ScanDoodle: { Component: ScanDoodle, metadata: ScanDoodleMetadata },
+    ScreenRotateDoodle: { Component: ScreenRotateDoodle, metadata: ScreenRotateDoodleMetadata },
+    ScrollDown3Doodle: { Component: ScrollDown3Doodle, metadata: ScrollDown3DoodleMetadata },
+    ScrollDownDoodle: { Component: ScrollDownDoodle, metadata: ScrollDownDoodleMetadata },
+    ScrollLeft1Doodle: { Component: ScrollLeft1Doodle, metadata: ScrollLeft1DoodleMetadata },
+    ScrollLeft2Doodle: { Component: ScrollLeft2Doodle, metadata: ScrollLeft2DoodleMetadata },
+    ScrollLeft3Doodle: { Component: ScrollLeft3Doodle, metadata: ScrollLeft3DoodleMetadata },
+    ScrollLeftDoodle: { Component: ScrollLeftDoodle, metadata: ScrollLeftDoodleMetadata },
+    ScrollRight2Doodle: { Component: ScrollRight2Doodle, metadata: ScrollRight2DoodleMetadata },
+    ScrollUp12Doodle: { Component: ScrollUp12Doodle, metadata: ScrollUp12DoodleMetadata },
+    ScrollUp2Doodle: { Component: ScrollUp2Doodle, metadata: ScrollUp2DoodleMetadata },
+    ScrollUp3Doodle: { Component: ScrollUp3Doodle, metadata: ScrollUp3DoodleMetadata },
+    ScrollUpDoodle: { Component: ScrollUpDoodle, metadata: ScrollUpDoodleMetadata },
+    SwipeLeftDoodle: { Component: SwipeLeftDoodle, metadata: SwipeLeftDoodleMetadata },
+    SwipeRightDoodle: { Component: SwipeRightDoodle, metadata: SwipeRightDoodleMetadata },
+    Tap12Doodle: { Component: Tap12Doodle, metadata: Tap12DoodleMetadata },
+    Tap1Doodle: { Component: Tap1Doodle, metadata: Tap1DoodleMetadata },
+    Tap2Doodle: { Component: Tap2Doodle, metadata: Tap2DoodleMetadata },
+    Tap3Doodle: { Component: Tap3Doodle, metadata: Tap3DoodleMetadata },
+    TapScroll3Doodle: { Component: TapScroll3Doodle, metadata: TapScroll3DoodleMetadata },
+    TapDoodle: { Component: TapDoodle, metadata: TapDoodleMetadata },
+    ThumbsDownDoodle: { Component: ThumbsDownDoodle, metadata: ThumbsDownDoodleMetadata },
+    ThumbsUpDoodle: { Component: ThumbsUpDoodle, metadata: ThumbsUpDoodleMetadata },
+    TouchHold2Doodle: { Component: TouchHold2Doodle, metadata: TouchHold2DoodleMetadata },
+    TouchHoldDoodle: { Component: TouchHoldDoodle, metadata: TouchHoldDoodleMetadata },
+    VDoodle: { Component: VDoodle, metadata: VDoodleMetadata },
+    VibrateDoodle: { Component: VibrateDoodle, metadata: VibrateDoodleMetadata },
+    WaveLeftDoodle: { Component: WaveLeftDoodle, metadata: WaveLeftDoodleMetadata },
+    WaveRightDoodle: { Component: WaveRightDoodle, metadata: WaveRightDoodleMetadata },
+    ZoomInDoodle: { Component: ZoomInDoodle, metadata: ZoomInDoodleMetadata },
+    ZoomOutDoodle: { Component: ZoomOutDoodle, metadata: ZoomOutDoodleMetadata },
+  },
+  health: {
+    Biohazard: { Component: Biohazard, metadata: BiohazardMetadata },
+    BloodBagDoodle: { Component: BloodBagDoodle, metadata: BloodBagDoodleMetadata },
+    BloodDoodle: { Component: BloodDoodle, metadata: BloodDoodleMetadata },
+    BottleDoodle: { Component: BottleDoodle, metadata: BottleDoodleMetadata },
+    DnaOff: { Component: DnaOff, metadata: DnaOffMetadata },
+    Dna: { Component: Dna, metadata: DnaMetadata },
+    DropperDoodle: { Component: DropperDoodle, metadata: DropperDoodleMetadata },
+    FirstAidDoodle: { Component: FirstAidDoodle, metadata: FirstAidDoodleMetadata },
+    Firstaid2Doodle: { Component: Firstaid2Doodle, metadata: Firstaid2DoodleMetadata },
+    FlaskConicalOff: { Component: FlaskConicalOff, metadata: FlaskConicalOffMetadata },
+    FlaskConical: { Component: FlaskConical, metadata: FlaskConicalMetadata },
+    FlaskRound: { Component: FlaskRound, metadata: FlaskRoundMetadata },
+    FlaskRoundDoodle: { Component: FlaskRoundDoodle, metadata: FlaskRoundDoodleMetadata },
+    FlaskDoodle: { Component: FlaskDoodle, metadata: FlaskDoodleMetadata },
+    HeartBeatDoodle: { Component: HeartBeatDoodle, metadata: HeartBeatDoodleMetadata },
+    InjectionDoodle: { Component: InjectionDoodle, metadata: InjectionDoodleMetadata },
+    LungsDoodle: { Component: LungsDoodle, metadata: LungsDoodleMetadata },
+    MedicalLogoDoodle: { Component: MedicalLogoDoodle, metadata: MedicalLogoDoodleMetadata },
+    MicroscopeDoodle: { Component: MicroscopeDoodle, metadata: MicroscopeDoodleMetadata },
+    PillBottle: { Component: PillBottle, metadata: PillBottleMetadata },
+    Pill: { Component: Pill, metadata: PillMetadata },
+    PillsDoodle: { Component: PillsDoodle, metadata: PillsDoodleMetadata },
+    Stethoscope: { Component: Stethoscope, metadata: StethoscopeMetadata },
+    StethoscopeDoodle: { Component: StethoscopeDoodle, metadata: StethoscopeDoodleMetadata },
+    Syringe: { Component: Syringe, metadata: SyringeMetadata },
+    TabletDoodle: { Component: TabletDoodle, metadata: TabletDoodleMetadata },
+    Tablets: { Component: Tablets, metadata: TabletsMetadata },
+    TestTubeDiagonal: { Component: TestTubeDiagonal, metadata: TestTubeDiagonalMetadata },
+    TestTube: { Component: TestTube, metadata: TestTubeMetadata },
+    TestTubeDoodle: { Component: TestTubeDoodle, metadata: TestTubeDoodleMetadata },
+    TestTubes: { Component: TestTubes, metadata: TestTubesMetadata },
+    ThermometerSnowflake: { Component: ThermometerSnowflake, metadata: ThermometerSnowflakeMetadata },
+    ThermometerSun: { Component: ThermometerSun, metadata: ThermometerSunMetadata },
+    Thermometer: { Component: Thermometer, metadata: ThermometerMetadata },
+    ToothDoodle: { Component: ToothDoodle, metadata: ToothDoodleMetadata },
+    WheelchairDoodle: { Component: WheelchairDoodle, metadata: WheelchairDoodleMetadata },
+  },
+  home: {
+    AddCircleRounded: { Component: AddCircleRounded, metadata: AddCircleRoundedMetadata },
+    AddSquareRounded: { Component: AddSquareRounded, metadata: AddSquareRoundedMetadata },
+    AddRounded: { Component: AddRounded, metadata: AddRoundedMetadata },
+    AnchorDoodle: { Component: AnchorDoodle, metadata: AnchorDoodleMetadata },
+    AutobrightnessRounded: { Component: AutobrightnessRounded, metadata: AutobrightnessRoundedMetadata },
+    Balloon2Doodle: { Component: Balloon2Doodle, metadata: Balloon2DoodleMetadata },
+    BalloonDoodle: { Component: BalloonDoodle, metadata: BalloonDoodleMetadata },
+    BatteryChargingRounded: { Component: BatteryChargingRounded, metadata: BatteryChargingRoundedMetadata },
+    BatteryDisableRounded: { Component: BatteryDisableRounded, metadata: BatteryDisableRoundedMetadata },
+    BatteryEmpty1Rounded: { Component: BatteryEmpty1Rounded, metadata: BatteryEmpty1RoundedMetadata },
+    BatteryEmptyRounded: { Component: BatteryEmptyRounded, metadata: BatteryEmptyRoundedMetadata },
+    BatteryFullRounded: { Component: BatteryFullRounded, metadata: BatteryFullRoundedMetadata },
+    Box2Rounded: { Component: Box2Rounded, metadata: Box2RoundedMetadata },
+    BroomRounded: { Component: BroomRounded, metadata: BroomRoundedMetadata },
+    BubbleRounded: { Component: BubbleRounded, metadata: BubbleRoundedMetadata },
+    CakeRounded: { Component: CakeRounded, metadata: CakeRoundedMetadata },
+    CameraDoodle: { Component: CameraDoodle, metadata: CameraDoodleMetadata },
+    CdRounded: { Component: CdRounded, metadata: CdRoundedMetadata },
+    ChromeRounded: { Component: ChromeRounded, metadata: ChromeRoundedMetadata },
+    CloseCircleRounded: { Component: CloseCircleRounded, metadata: CloseCircleRoundedMetadata },
+    CloseSquareRounded: { Component: CloseSquareRounded, metadata: CloseSquareRoundedMetadata },
+    CoffeeRounded: { Component: CoffeeRounded, metadata: CoffeeRoundedMetadata },
+    ComputingRounded: { Component: ComputingRounded, metadata: ComputingRoundedMetadata },
+    Crown1Rounded: { Component: Crown1Rounded, metadata: Crown1RoundedMetadata },
+    CrownDoodle: { Component: CrownDoodle, metadata: CrownDoodleMetadata },
+    CrownRounded: { Component: CrownRounded, metadata: CrownRoundedMetadata },
+    CubeRounded: { Component: CubeRounded, metadata: CubeRoundedMetadata },
+    CupRounded: { Component: CupRounded, metadata: CupRoundedMetadata },
+    DangerRounded: { Component: DangerRounded, metadata: DangerRoundedMetadata },
+    DiamondsRounded: { Component: DiamondsRounded, metadata: DiamondsRoundedMetadata },
+    DiscoverRounded: { Component: DiscoverRounded, metadata: DiscoverRoundedMetadata },
+    EmojiHappyRounded: { Component: EmojiHappyRounded, metadata: EmojiHappyRoundedMetadata },
+    EmojiNormalRounded: { Component: EmojiNormalRounded, metadata: EmojiNormalRoundedMetadata },
+    EmojiSadRounded: { Component: EmojiSadRounded, metadata: EmojiSadRoundedMetadata },
+    FilterAddRounded: { Component: FilterAddRounded, metadata: FilterAddRoundedMetadata },
+    FilterEditRounded: { Component: FilterEditRounded, metadata: FilterEditRoundedMetadata },
+    FilterRemoveRounded: { Component: FilterRemoveRounded, metadata: FilterRemoveRoundedMetadata },
+    FilterSearchRounded: { Component: FilterSearchRounded, metadata: FilterSearchRoundedMetadata },
+    FilterSquareRounded: { Component: FilterSquareRounded, metadata: FilterSquareRoundedMetadata },
+    FilterTickRounded: { Component: FilterTickRounded, metadata: FilterTickRoundedMetadata },
+    FilterRounded: { Component: FilterRounded, metadata: FilterRoundedMetadata },
+    Flag2Rounded: { Component: Flag2Rounded, metadata: Flag2RoundedMetadata },
+    FlagRounded: { Component: FlagRounded, metadata: FlagRoundedMetadata },
+    FlashSlashRounded: { Component: FlashSlashRounded, metadata: FlashSlashRoundedMetadata },
+    FlashRounded: { Component: FlashRounded, metadata: FlashRoundedMetadata },
+    FlashlightDoodle: { Component: FlashlightDoodle, metadata: FlashlightDoodleMetadata },
+    FrameDoodle: { Component: FrameDoodle, metadata: FrameDoodleMetadata },
+    FullRounded: { Component: FullRounded, metadata: FullRoundedMetadata },
+    GhostRounded: { Component: GhostRounded, metadata: GhostRoundedMetadata },
+    GrammerlyRounded: { Component: GrammerlyRounded, metadata: GrammerlyRoundedMetadata },
+    GuitarDoodle: { Component: GuitarDoodle, metadata: GuitarDoodleMetadata },
+    HappyemojiRounded: { Component: HappyemojiRounded, metadata: HappyemojiRoundedMetadata },
+    Home2Rounded: { Component: Home2Rounded, metadata: Home2RoundedMetadata },
+    HomeWifiRounded: { Component: HomeWifiRounded, metadata: HomeWifiRoundedMetadata },
+    HomeRounded: { Component: HomeRounded, metadata: HomeRoundedMetadata },
+    InfoCircleRounded: { Component: InfoCircleRounded, metadata: InfoCircleRoundedMetadata },
+    InformationRounded: { Component: InformationRounded, metadata: InformationRoundedMetadata },
+    InstagramRounded: { Component: InstagramRounded, metadata: InstagramRoundedMetadata },
+    JudgeRounded: { Component: JudgeRounded, metadata: JudgeRoundedMetadata },
+    LampCeiling: { Component: LampCeiling, metadata: LampCeilingMetadata },
+    LampDesk: { Component: LampDesk, metadata: LampDeskMetadata },
+    LampFloor: { Component: LampFloor, metadata: LampFloorMetadata },
+    LampWallDown: { Component: LampWallDown, metadata: LampWallDownMetadata },
+    LampWallUp: { Component: LampWallUp, metadata: LampWallUpMetadata },
+    Lamp: { Component: Lamp, metadata: LampMetadata },
+    LevelRounded: { Component: LevelRounded, metadata: LevelRoundedMetadata },
+    LightbulbOff: { Component: LightbulbOff, metadata: LightbulbOffMetadata },
+    Lightbulb: { Component: Lightbulb, metadata: LightbulbMetadata },
+    MilkRounded: { Component: MilkRounded, metadata: MilkRoundedMetadata },
+    MinusCirlceRounded: { Component: MinusCirlceRounded, metadata: MinusCirlceRoundedMetadata },
+    MinusSquareRounded: { Component: MinusSquareRounded, metadata: MinusSquareRoundedMetadata },
+    MinusRounded: { Component: MinusRounded, metadata: MinusRoundedMetadata },
+    MirrorRounded: { Component: MirrorRounded, metadata: MirrorRoundedMetadata },
+    MoreCircle: { Component: MoreCircle, metadata: MoreCircleMetadata },
+    MoreSquareRounded: { Component: MoreSquareRounded, metadata: MoreSquareRoundedMetadata },
+    MouseCircleRounded: { Component: MouseCircleRounded, metadata: MouseCircleRoundedMetadata },
+    MouseSquareRounded: { Component: MouseSquareRounded, metadata: MouseSquareRoundedMetadata },
+    MovieClapperDoodle: { Component: MovieClapperDoodle, metadata: MovieClapperDoodleMetadata },
+    PaintBrush2Doodle: { Component: PaintBrush2Doodle, metadata: PaintBrush2DoodleMetadata },
+    PaintBrushDoodle: { Component: PaintBrushDoodle, metadata: PaintBrushDoodleMetadata },
+    PaintBucketDoodle: { Component: PaintBucketDoodle, metadata: PaintBucketDoodleMetadata },
+    PaintRollerDoodle: { Component: PaintRollerDoodle, metadata: PaintRollerDoodleMetadata },
+    PetRounded: { Component: PetRounded, metadata: PetRoundedMetadata },
+    RankingRounded: { Component: RankingRounded, metadata: RankingRoundedMetadata },
+    ReserveRounded: { Component: ReserveRounded, metadata: ReserveRoundedMetadata },
+    SafeHomeRounded: { Component: SafeHomeRounded, metadata: SafeHomeRoundedMetadata },
+    Send2Rounded: { Component: Send2Rounded, metadata: Send2RoundedMetadata },
+    ShareRounded: { Component: ShareRounded, metadata: ShareRoundedMetadata },
+    SignpostRounded: { Component: SignpostRounded, metadata: SignpostRoundedMetadata },
+    SlashRounded: { Component: SlashRounded, metadata: SlashRoundedMetadata },
+    SliderRounded: { Component: SliderRounded, metadata: SliderRoundedMetadata },
+    SmartHomeRounded: { Component: SmartHomeRounded, metadata: SmartHomeRoundedMetadata },
+    SofaDoodle: { Component: SofaDoodle, metadata: SofaDoodleMetadata },
+    SortRounded: { Component: SortRounded, metadata: SortRoundedMetadata },
+    SoundRounded: { Component: SoundRounded, metadata: SoundRoundedMetadata },
+    SpeedometerRounded: { Component: SpeedometerRounded, metadata: SpeedometerRoundedMetadata },
+    StatusRounded: { Component: StatusRounded, metadata: StatusRoundedMetadata },
+    StickerRounded: { Component: StickerRounded, metadata: StickerRoundedMetadata },
+    StoryRounded: { Component: StoryRounded, metadata: StoryRoundedMetadata },
+    TagCrossRounded: { Component: TagCrossRounded, metadata: TagCrossRoundedMetadata },
+    TagRightRounded: { Component: TagRightRounded, metadata: TagRightRoundedMetadata },
+    TickCircleRounded: { Component: TickCircleRounded, metadata: TickCircleRoundedMetadata },
+    TickSquareRounded: { Component: TickSquareRounded, metadata: TickSquareRoundedMetadata },
+    TrashRounded: { Component: TrashRounded, metadata: TrashRoundedMetadata },
+    TreeRounded: { Component: TreeRounded, metadata: TreeRoundedMetadata },
+    TrushSquareRounded: { Component: TrushSquareRounded, metadata: TrushSquareRoundedMetadata },
+    TvDoodle: { Component: TvDoodle, metadata: TvDoodleMetadata },
+    VerifyRounded: { Component: VerifyRounded, metadata: VerifyRoundedMetadata },
+    Warning2Rounded: { Component: Warning2Rounded, metadata: Warning2RoundedMetadata },
+    WifiSquareRounded: { Component: WifiSquareRounded, metadata: WifiSquareRoundedMetadata },
+    WifiRounded: { Component: WifiRounded, metadata: WifiRoundedMetadata },
+  },
+  interface: {
+    InfoDoodle: { Component: InfoDoodle, metadata: InfoDoodleMetadata },
+    AnalyticsDoodle: { Component: AnalyticsDoodle, metadata: AnalyticsDoodleMetadata },
+    ArrowDoodle: { Component: ArrowDoodle, metadata: ArrowDoodleMetadata },
+    AtTheRateDoodle: { Component: AtTheRateDoodle, metadata: AtTheRateDoodleMetadata },
+    BackwardDoodle: { Component: BackwardDoodle, metadata: BackwardDoodleMetadata },
+    Bell2Doodle: { Component: Bell2Doodle, metadata: Bell2DoodleMetadata },
+    BellDoodle: { Component: BellDoodle, metadata: BellDoodleMetadata },
+    BluetoothDoodle: { Component: BluetoothDoodle, metadata: BluetoothDoodleMetadata },
+    BookmarkDoodle: { Component: BookmarkDoodle, metadata: BookmarkDoodleMetadata },
+    BulbDoodle: { Component: BulbDoodle, metadata: BulbDoodleMetadata },
+    CalculatorDoodle: { Component: CalculatorDoodle, metadata: CalculatorDoodleMetadata },
+    CalendarDoodle: { Component: CalendarDoodle, metadata: CalendarDoodleMetadata },
+    CallDoodle: { Component: CallDoodle, metadata: CallDoodleMetadata },
+    CautionDoodle: { Component: CautionDoodle, metadata: CautionDoodleMetadata },
+    CenterAlign2Doodle: { Component: CenterAlign2Doodle, metadata: CenterAlign2DoodleMetadata },
+    CenterAlignDoodle: { Component: CenterAlignDoodle, metadata: CenterAlignDoodleMetadata },
+    ChecklistDoodle: { Component: ChecklistDoodle, metadata: ChecklistDoodleMetadata },
+    ClockDoodle: { Component: ClockDoodle, metadata: ClockDoodleMetadata },
+    CloudDownDoodle: { Component: CloudDownDoodle, metadata: CloudDownDoodleMetadata },
+    CloudUpDoodle: { Component: CloudUpDoodle, metadata: CloudUpDoodleMetadata },
+    CloudDoodle: { Component: CloudDoodle, metadata: CloudDoodleMetadata },
+    CookieDoodle: { Component: CookieDoodle, metadata: CookieDoodleMetadata },
+    CopyDoodle: { Component: CopyDoodle, metadata: CopyDoodleMetadata },
+    CropDoodle: { Component: CropDoodle, metadata: CropDoodleMetadata },
+    CrossDoodle: { Component: CrossDoodle, metadata: CrossDoodleMetadata },
+    CutDoodle: { Component: CutDoodle, metadata: CutDoodleMetadata },
+    Dashboard2Doodle: { Component: Dashboard2Doodle, metadata: Dashboard2DoodleMetadata },
+    Dashboard3Doodle: { Component: Dashboard3Doodle, metadata: Dashboard3DoodleMetadata },
+    Dashboard4Doodle: { Component: Dashboard4Doodle, metadata: Dashboard4DoodleMetadata },
+    DashboardDoodle: { Component: DashboardDoodle, metadata: DashboardDoodleMetadata },
+    DeleteDoodle: { Component: DeleteDoodle, metadata: DeleteDoodleMetadata },
+    DiamondDoodle: { Component: DiamondDoodle, metadata: DiamondDoodleMetadata },
+    DocAddDoodle: { Component: DocAddDoodle, metadata: DocAddDoodleMetadata },
+    DocRemoveDoodle: { Component: DocRemoveDoodle, metadata: DocRemoveDoodleMetadata },
+    DocDoodle: { Component: DocDoodle, metadata: DocDoodleMetadata },
+    DownloadDoodle: { Component: DownloadDoodle, metadata: DownloadDoodleMetadata },
+    DrawerDoodle: { Component: DrawerDoodle, metadata: DrawerDoodleMetadata },
+    EjectDoodle: { Component: EjectDoodle, metadata: EjectDoodleMetadata },
+    EraserDoodle: { Component: EraserDoodle, metadata: EraserDoodleMetadata },
+    FastForwardDoodle: { Component: FastForwardDoodle, metadata: FastForwardDoodleMetadata },
+    FastRewindDoodle: { Component: FastRewindDoodle, metadata: FastRewindDoodleMetadata },
+    FilterDoodle: { Component: FilterDoodle, metadata: FilterDoodleMetadata },
+    Flag2Doodle: { Component: Flag2Doodle, metadata: Flag2DoodleMetadata },
+    FlagDoodle: { Component: FlagDoodle, metadata: FlagDoodleMetadata },
+    FlipDoodle: { Component: FlipDoodle, metadata: FlipDoodleMetadata },
+    FloppyDoodle: { Component: FloppyDoodle, metadata: FloppyDoodleMetadata },
+    FolderAddDoodle: { Component: FolderAddDoodle, metadata: FolderAddDoodleMetadata },
+    FolderDeleteDoodle: { Component: FolderDeleteDoodle, metadata: FolderDeleteDoodleMetadata },
+    FolderEmptyDoodle: { Component: FolderEmptyDoodle, metadata: FolderEmptyDoodleMetadata },
+    FolderRemoveDoodle: { Component: FolderRemoveDoodle, metadata: FolderRemoveDoodleMetadata },
+    FolderDoodle: { Component: FolderDoodle, metadata: FolderDoodleMetadata },
+    ForwardDoodle: { Component: ForwardDoodle, metadata: ForwardDoodleMetadata },
+    GiftDoodle: { Component: GiftDoodle, metadata: GiftDoodleMetadata },
+    GlobeDoodle: { Component: GlobeDoodle, metadata: GlobeDoodleMetadata },
+    Grid2Doodle: { Component: Grid2Doodle, metadata: Grid2DoodleMetadata },
+    GridDoodle: { Component: GridDoodle, metadata: GridDoodleMetadata },
+    HeadphoneDoodle: { Component: HeadphoneDoodle, metadata: HeadphoneDoodleMetadata },
+    HeartDoodle: { Component: HeartDoodle, metadata: HeartDoodleMetadata },
+    HideDoodle: { Component: HideDoodle, metadata: HideDoodleMetadata },
+    Home1Doodle: { Component: Home1Doodle, metadata: Home1DoodleMetadata },
+    HomeDoodle: { Component: HomeDoodle, metadata: HomeDoodleMetadata },
+    KeyDoodle: { Component: KeyDoodle, metadata: KeyDoodleMetadata },
+    LayerDoodle: { Component: LayerDoodle, metadata: LayerDoodleMetadata },
+    LeftAlign2Doodle: { Component: LeftAlign2Doodle, metadata: LeftAlign2DoodleMetadata },
+    LeftAlignDoodle: { Component: LeftAlignDoodle, metadata: LeftAlignDoodleMetadata },
+    LinkDoodle: { Component: LinkDoodle, metadata: LinkDoodleMetadata },
+    ListDoodle: { Component: ListDoodle, metadata: ListDoodleMetadata },
+    LocationPinDoodle: { Component: LocationPinDoodle, metadata: LocationPinDoodleMetadata },
+    LockDoodle: { Component: LockDoodle, metadata: LockDoodleMetadata },
+    LoginDoodle: { Component: LoginDoodle, metadata: LoginDoodleMetadata },
+    LogoutDoodle: { Component: LogoutDoodle, metadata: LogoutDoodleMetadata },
+    MagicWandDoodle: { Component: MagicWandDoodle, metadata: MagicWandDoodleMetadata },
+    MailGiftDoodle: { Component: MailGiftDoodle, metadata: MailGiftDoodleMetadata },
+    MailOpenDoodle: { Component: MailOpenDoodle, metadata: MailOpenDoodleMetadata },
+    MailSurpriseDoodle: { Component: MailSurpriseDoodle, metadata: MailSurpriseDoodleMetadata },
+    MailDoodle: { Component: MailDoodle, metadata: MailDoodleMetadata },
+    MapDoodle: { Component: MapDoodle, metadata: MapDoodleMetadata },
+    MaximizeDoodle: { Component: MaximizeDoodle, metadata: MaximizeDoodleMetadata },
+    MegaphoneDoodle: { Component: MegaphoneDoodle, metadata: MegaphoneDoodleMetadata },
+    Menu2Doodle: { Component: Menu2Doodle, metadata: Menu2DoodleMetadata },
+    MenuDoodle: { Component: MenuDoodle, metadata: MenuDoodleMetadata },
+    Message2Doodle: { Component: Message2Doodle, metadata: Message2DoodleMetadata },
+    MessageDoodle: { Component: MessageDoodle, metadata: MessageDoodleMetadata },
+    Mic2Doodle: { Component: Mic2Doodle, metadata: Mic2DoodleMetadata },
+    MicDoodle: { Component: MicDoodle, metadata: MicDoodleMetadata },
+    MinimizeDoodle: { Component: MinimizeDoodle, metadata: MinimizeDoodleMetadata },
+    MoveDoodle: { Component: MoveDoodle, metadata: MoveDoodleMetadata },
+    Music2Doodle: { Component: Music2Doodle, metadata: Music2DoodleMetadata },
+    Music3Doodle: { Component: Music3Doodle, metadata: Music3DoodleMetadata },
+    MusicDoodle: { Component: MusicDoodle, metadata: MusicDoodleMetadata },
+    MuteDoodle: { Component: MuteDoodle, metadata: MuteDoodleMetadata },
+    Navigation2Doodle: { Component: Navigation2Doodle, metadata: Navigation2DoodleMetadata },
+    NavigationDoodle: { Component: NavigationDoodle, metadata: NavigationDoodleMetadata },
+    NoteDoodle: { Component: NoteDoodle, metadata: NoteDoodleMetadata },
+    PaperClip2Doodle: { Component: PaperClip2Doodle, metadata: PaperClip2DoodleMetadata },
+    PaperClipDoodle: { Component: PaperClipDoodle, metadata: PaperClipDoodleMetadata },
+    PasteDoodle: { Component: PasteDoodle, metadata: PasteDoodleMetadata },
+    PauseDoodle: { Component: PauseDoodle, metadata: PauseDoodleMetadata },
+    PenToolDoodle: { Component: PenToolDoodle, metadata: PenToolDoodleMetadata },
+    PenDoodle: { Component: PenDoodle, metadata: PenDoodleMetadata },
+    Pencil2Doodle: { Component: Pencil2Doodle, metadata: Pencil2DoodleMetadata },
+    Pencil3Doodle: { Component: Pencil3Doodle, metadata: Pencil3DoodleMetadata },
+    PencilRulerDoodle: { Component: PencilRulerDoodle, metadata: PencilRulerDoodleMetadata },
+    PencilDoodle: { Component: PencilDoodle, metadata: PencilDoodleMetadata },
+    PhoneSettingDoodle: { Component: PhoneSettingDoodle, metadata: PhoneSettingDoodleMetadata },
+    PhoneDoodle: { Component: PhoneDoodle, metadata: PhoneDoodleMetadata },
+    PhotoDoodle: { Component: PhotoDoodle, metadata: PhotoDoodleMetadata },
+    PieDoodle: { Component: PieDoodle, metadata: PieDoodleMetadata },
+    PinDoodle: { Component: PinDoodle, metadata: PinDoodleMetadata },
+    PlayDoodle: { Component: PlayDoodle, metadata: PlayDoodleMetadata },
+    Puzzle2Doodle: { Component: Puzzle2Doodle, metadata: Puzzle2DoodleMetadata },
+    PuzzleDoodle: { Component: PuzzleDoodle, metadata: PuzzleDoodleMetadata },
+    Question2Doodle: { Component: Question2Doodle, metadata: Question2DoodleMetadata },
+    QuestionDoodle: { Component: QuestionDoodle, metadata: QuestionDoodleMetadata },
+    RecordDoodle: { Component: RecordDoodle, metadata: RecordDoodleMetadata },
+    RectangleDoodle: { Component: RectangleDoodle, metadata: RectangleDoodleMetadata },
+    RightAlign2Doodle: { Component: RightAlign2Doodle, metadata: RightAlign2DoodleMetadata },
+    RightAlignDoodle: { Component: RightAlignDoodle, metadata: RightAlignDoodleMetadata },
+    RssDoodle: { Component: RssDoodle, metadata: RssDoodleMetadata },
+    RulerDoodle: { Component: RulerDoodle, metadata: RulerDoodleMetadata },
+    SearchDoodle: { Component: SearchDoodle, metadata: SearchDoodleMetadata },
+    Send2Doodle: { Component: Send2Doodle, metadata: Send2DoodleMetadata },
+    Send3Doodle: { Component: Send3Doodle, metadata: Send3DoodleMetadata },
+    SendDoodle: { Component: SendDoodle, metadata: SendDoodleMetadata },
+    ServerDoodle: { Component: ServerDoodle, metadata: ServerDoodleMetadata },
+    Setting2Doodle: { Component: Setting2Doodle, metadata: Setting2DoodleMetadata },
+    Setting3Doodle: { Component: Setting3Doodle, metadata: Setting3DoodleMetadata },
+    SettingDoodle: { Component: SettingDoodle, metadata: SettingDoodleMetadata },
+    ShapeDoodle: { Component: ShapeDoodle, metadata: ShapeDoodleMetadata },
+    Shield2Doodle: { Component: Shield2Doodle, metadata: Shield2DoodleMetadata },
+    ShieldDoodle: { Component: ShieldDoodle, metadata: ShieldDoodleMetadata },
+    ShuffleDoodle: { Component: ShuffleDoodle, metadata: ShuffleDoodleMetadata },
+    SignalDoodle: { Component: SignalDoodle, metadata: SignalDoodleMetadata },
+    SpeakerDoodle: { Component: SpeakerDoodle, metadata: SpeakerDoodleMetadata },
+    SquareDoodle: { Component: SquareDoodle, metadata: SquareDoodleMetadata },
+    StarDoodle: { Component: StarDoodle, metadata: StarDoodleMetadata },
+    StopwatchDoodle: { Component: StopwatchDoodle, metadata: StopwatchDoodleMetadata },
+    SuitcaseDoodle: { Component: SuitcaseDoodle, metadata: SuitcaseDoodleMetadata },
+    Sun2Doodle: { Component: Sun2Doodle, metadata: Sun2DoodleMetadata },
+    Sun3Doodle: { Component: Sun3Doodle, metadata: Sun3DoodleMetadata },
+    Sun4Doodle: { Component: Sun4Doodle, metadata: Sun4DoodleMetadata },
+    SunDoodle: { Component: SunDoodle, metadata: SunDoodleMetadata },
+    Switch1Doodle: { Component: Switch1Doodle, metadata: Switch1DoodleMetadata },
+    SwitchDoodle: { Component: SwitchDoodle, metadata: SwitchDoodleMetadata },
+    SyncDoodle: { Component: SyncDoodle, metadata: SyncDoodleMetadata },
+    Target2Doodle: { Component: Target2Doodle, metadata: Target2DoodleMetadata },
+    TargetDoodle: { Component: TargetDoodle, metadata: TargetDoodleMetadata },
+    Tick2Doodle: { Component: Tick2Doodle, metadata: Tick2DoodleMetadata },
+    TickDoodle: { Component: TickDoodle, metadata: TickDoodleMetadata },
+    TransformDoodle: { Component: TransformDoodle, metadata: TransformDoodleMetadata },
+    Tree2Doodle: { Component: Tree2Doodle, metadata: Tree2DoodleMetadata },
+    TreeDoodle: { Component: TreeDoodle, metadata: TreeDoodleMetadata },
+    TrophyDoodle: { Component: TrophyDoodle, metadata: TrophyDoodleMetadata },
+    UnhideDoodle: { Component: UnhideDoodle, metadata: UnhideDoodleMetadata },
+    UnlinkDoodle: { Component: UnlinkDoodle, metadata: UnlinkDoodleMetadata },
+    UploadDoodle: { Component: UploadDoodle, metadata: UploadDoodleMetadata },
+    UserAddDoodle: { Component: UserAddDoodle, metadata: UserAddDoodleMetadata },
+    UserCautionDoodle: { Component: UserCautionDoodle, metadata: UserCautionDoodleMetadata },
+    UserDeleteDoodle: { Component: UserDeleteDoodle, metadata: UserDeleteDoodleMetadata },
+    UserFemaleDoodle: { Component: UserFemaleDoodle, metadata: UserFemaleDoodleMetadata },
+    UserMaleDoodle: { Component: UserMaleDoodle, metadata: UserMaleDoodleMetadata },
+    UserRemoveDoodle: { Component: UserRemoveDoodle, metadata: UserRemoveDoodleMetadata },
+    UserDoodle: { Component: UserDoodle, metadata: UserDoodleMetadata },
+    VideoCameraDoodle: { Component: VideoCameraDoodle, metadata: VideoCameraDoodleMetadata },
+    VolumeDownDoodle: { Component: VolumeDownDoodle, metadata: VolumeDownDoodleMetadata },
+    VolumeUpDoodle: { Component: VolumeUpDoodle, metadata: VolumeUpDoodleMetadata },
+    ZapDoodle: { Component: ZapDoodle, metadata: ZapDoodleMetadata },
+    ZoomOut1Doodle: { Component: ZoomOut1Doodle, metadata: ZoomOut1DoodleMetadata },
+  },
+  layout: {
+    AlignBottomFilled: { Component: AlignBottomFilled, metadata: AlignBottomFilledMetadata },
+    AlignBottomRounded: { Component: AlignBottomRounded, metadata: AlignBottomRoundedMetadata },
+    AlignHorizontallyFilled: { Component: AlignHorizontallyFilled, metadata: AlignHorizontallyFilledMetadata },
+    AlignHorizontallyRounded: { Component: AlignHorizontallyRounded, metadata: AlignHorizontallyRoundedMetadata },
+    AlignLeftFilled: { Component: AlignLeftFilled, metadata: AlignLeftFilledMetadata },
+    AlignLeftRounded: { Component: AlignLeftRounded, metadata: AlignLeftRoundedMetadata },
+    AlignRightFilled: { Component: AlignRightFilled, metadata: AlignRightFilledMetadata },
+    AlignRightRounded: { Component: AlignRightRounded, metadata: AlignRightRoundedMetadata },
+    AlignVerticallyFilled: { Component: AlignVerticallyFilled, metadata: AlignVerticallyFilledMetadata },
+    AlignVerticallyRounded: { Component: AlignVerticallyRounded, metadata: AlignVerticallyRoundedMetadata },
+    BetweenHorizontalEnd: { Component: BetweenHorizontalEnd, metadata: BetweenHorizontalEndMetadata },
+    BetweenHorizontalStart: { Component: BetweenHorizontalStart, metadata: BetweenHorizontalStartMetadata },
+    BetweenVerticalEnd: { Component: BetweenVerticalEnd, metadata: BetweenVerticalEndMetadata },
+    BetweenVerticalStart: { Component: BetweenVerticalStart, metadata: BetweenVerticalStartMetadata },
+    Columns2: { Component: Columns2, metadata: Columns2Metadata },
+    Columns3Cog: { Component: Columns3Cog, metadata: Columns3CogMetadata },
+    Columns3: { Component: Columns3, metadata: Columns3Metadata },
+    Columns4: { Component: Columns4, metadata: Columns4Metadata },
+    Convertshape2Filled: { Component: Convertshape2Filled, metadata: Convertshape2FilledMetadata },
+    Convertshape2Rounded: { Component: Convertshape2Rounded, metadata: Convertshape2RoundedMetadata },
+    ConvertshapeFilled: { Component: ConvertshapeFilled, metadata: ConvertshapeFilledMetadata },
+    ConvertshapeRounded: { Component: ConvertshapeRounded, metadata: ConvertshapeRoundedMetadata },
+    CropFilled: { Component: CropFilled, metadata: CropFilledMetadata },
+    CropRounded: { Component: CropRounded, metadata: CropRoundedMetadata },
+    Element1Rounded: { Component: Element1Rounded, metadata: Element1RoundedMetadata },
+    Element2Filled: { Component: Element2Filled, metadata: Element2FilledMetadata },
+    Element2Rounded: { Component: Element2Rounded, metadata: Element2RoundedMetadata },
+    Element3Filled: { Component: Element3Filled, metadata: Element3FilledMetadata },
+    Element3Rounded: { Component: Element3Rounded, metadata: Element3RoundedMetadata },
+    Element4Filled: { Component: Element4Filled, metadata: Element4FilledMetadata },
+    Element4Rounded: { Component: Element4Rounded, metadata: Element4RoundedMetadata },
+    ElementEqualFilled: { Component: ElementEqualFilled, metadata: ElementEqualFilledMetadata },
+    ElementEqualRounded: { Component: ElementEqualRounded, metadata: ElementEqualRoundedMetadata },
+    ElementPlusFilled: { Component: ElementPlusFilled, metadata: ElementPlusFilledMetadata },
+    ElementPlusRounded: { Component: ElementPlusRounded, metadata: ElementPlusRoundedMetadata },
+    FatrowsFilled: { Component: FatrowsFilled, metadata: FatrowsFilledMetadata },
+    FatrowsRounded: { Component: FatrowsRounded, metadata: FatrowsRoundedMetadata },
+    FormatCircleFilled: { Component: FormatCircleFilled, metadata: FormatCircleFilledMetadata },
+    FormatCircleRounded: { Component: FormatCircleRounded, metadata: FormatCircleRoundedMetadata },
+    FormatSquareFilled: { Component: FormatSquareFilled, metadata: FormatSquareFilledMetadata },
+    FormatSquareRounded: { Component: FormatSquareRounded, metadata: FormatSquareRoundedMetadata },
+    Frame1Filled: { Component: Frame1Filled, metadata: Frame1FilledMetadata },
+    FrameFilled: { Component: FrameFilled, metadata: FrameFilledMetadata },
+    GalleryHorizontalEnd: { Component: GalleryHorizontalEnd, metadata: GalleryHorizontalEndMetadata },
+    GalleryHorizontal: { Component: GalleryHorizontal, metadata: GalleryHorizontalMetadata },
+    GalleryThumbnails: { Component: GalleryThumbnails, metadata: GalleryThumbnailsMetadata },
+    GalleryVerticalEnd: { Component: GalleryVerticalEnd, metadata: GalleryVerticalEndMetadata },
+    GalleryVertical: { Component: GalleryVertical, metadata: GalleryVerticalMetadata },
+    Grid1Filled: { Component: Grid1Filled, metadata: Grid1FilledMetadata },
+    Grid1Rounded: { Component: Grid1Rounded, metadata: Grid1RoundedMetadata },
+    Grid2Filled: { Component: Grid2Filled, metadata: Grid2FilledMetadata },
+    Grid2Rounded: { Component: Grid2Rounded, metadata: Grid2RoundedMetadata },
+    Grid2x2Check: { Component: Grid2x2Check, metadata: Grid2x2CheckMetadata },
+    Grid2x2Plus: { Component: Grid2x2Plus, metadata: Grid2x2PlusMetadata },
+    Grid2x2X: { Component: Grid2x2X, metadata: Grid2x2XMetadata },
+    Grid2x2: { Component: Grid2x2, metadata: Grid2x2Metadata },
+    Grid3Filled: { Component: Grid3Filled, metadata: Grid3FilledMetadata },
+    Grid3Rounded: { Component: Grid3Rounded, metadata: Grid3RoundedMetadata },
+    Grid3x2: { Component: Grid3x2, metadata: Grid3x2Metadata },
+    Grid3x3: { Component: Grid3x3, metadata: Grid3x3Metadata },
+    Grid4Filled: { Component: Grid4Filled, metadata: Grid4FilledMetadata },
+    Grid4Rounded: { Component: Grid4Rounded, metadata: Grid4RoundedMetadata },
+    Grid5Filled: { Component: Grid5Filled, metadata: Grid5FilledMetadata },
+    Grid5Rounded: { Component: Grid5Rounded, metadata: Grid5RoundedMetadata },
+    Grid6Filled: { Component: Grid6Filled, metadata: Grid6FilledMetadata },
+    Grid6Rounded: { Component: Grid6Rounded, metadata: Grid6RoundedMetadata },
+    Grid7Filled: { Component: Grid7Filled, metadata: Grid7FilledMetadata },
+    Grid7Rounded: { Component: Grid7Rounded, metadata: Grid7RoundedMetadata },
+    Grid8Filled: { Component: Grid8Filled, metadata: Grid8FilledMetadata },
+    Grid8Rounded: { Component: Grid8Rounded, metadata: Grid8RoundedMetadata },
+    Grid9Filled: { Component: Grid9Filled, metadata: Grid9FilledMetadata },
+    Grid9Rounded: { Component: Grid9Rounded, metadata: Grid9RoundedMetadata },
+    GridEditFilled: { Component: GridEditFilled, metadata: GridEditFilledMetadata },
+    GridEditRounded: { Component: GridEditRounded, metadata: GridEditRoundedMetadata },
+    GridEraserFilled: { Component: GridEraserFilled, metadata: GridEraserFilledMetadata },
+    GridEraserRounded: { Component: GridEraserRounded, metadata: GridEraserRoundedMetadata },
+    GridLockFilled: { Component: GridLockFilled, metadata: GridLockFilledMetadata },
+    GridLockRounded: { Component: GridLockRounded, metadata: GridLockRoundedMetadata },
+    GripHorizontal: { Component: GripHorizontal, metadata: GripHorizontalMetadata },
+    GripVertical: { Component: GripVertical, metadata: GripVerticalMetadata },
+    Grip: { Component: Grip, metadata: GripMetadata },
+    KanbanFilled: { Component: KanbanFilled, metadata: KanbanFilledMetadata },
+    KanbanRounded: { Component: KanbanRounded, metadata: KanbanRoundedMetadata },
+    Layers2: { Component: Layers2, metadata: Layers2Metadata },
+    LayersPlus: { Component: LayersPlus, metadata: LayersPlusMetadata },
+    Layers: { Component: Layers, metadata: LayersMetadata },
+    LayoutDashboard: { Component: LayoutDashboard, metadata: LayoutDashboardMetadata },
+    LayoutGrid: { Component: LayoutGrid, metadata: LayoutGridMetadata },
+    LayoutList: { Component: LayoutList, metadata: LayoutListMetadata },
+    LayoutPanelLeft: { Component: LayoutPanelLeft, metadata: LayoutPanelLeftMetadata },
+    LayoutPanelTop: { Component: LayoutPanelTop, metadata: LayoutPanelTopMetadata },
+    LayoutTemplate: { Component: LayoutTemplate, metadata: LayoutTemplateMetadata },
+    Maximize1Filled: { Component: Maximize1Filled, metadata: Maximize1FilledMetadata },
+    Maximize1Rounded: { Component: Maximize1Rounded, metadata: Maximize1RoundedMetadata },
+    Maximize2Filled: { Component: Maximize2Filled, metadata: Maximize2FilledMetadata },
+    Maximize2Rounded: { Component: Maximize2Rounded, metadata: Maximize2RoundedMetadata },
+    Maximize3Filled: { Component: Maximize3Filled, metadata: Maximize3FilledMetadata },
+    Maximize3Rounded: { Component: Maximize3Rounded, metadata: Maximize3RoundedMetadata },
+    Maximize4Filled: { Component: Maximize4Filled, metadata: Maximize4FilledMetadata },
+    Maximize4Rounded: { Component: Maximize4Rounded, metadata: Maximize4RoundedMetadata },
+    MaximizeFilled: { Component: MaximizeFilled, metadata: MaximizeFilledMetadata },
+    MaximizeRounded: { Component: MaximizeRounded, metadata: MaximizeRoundedMetadata },
+    Proportions: { Component: Proportions, metadata: ProportionsMetadata },
+    RowHorizontalFilled: { Component: RowHorizontalFilled, metadata: RowHorizontalFilledMetadata },
+    RowHorizontalRounded: { Component: RowHorizontalRounded, metadata: RowHorizontalRoundedMetadata },
+    RowVerticalFilled: { Component: RowVerticalFilled, metadata: RowVerticalFilledMetadata },
+    RowVerticalRounded: { Component: RowVerticalRounded, metadata: RowVerticalRoundedMetadata },
+    Rows2: { Component: Rows2, metadata: Rows2Metadata },
+    Rows3: { Component: Rows3, metadata: Rows3Metadata },
+    Rows4: { Component: Rows4, metadata: Rows4Metadata },
+    SeparatorHorizontal: { Component: SeparatorHorizontal, metadata: SeparatorHorizontalMetadata },
+    SeparatorVertical: { Component: SeparatorVertical, metadata: SeparatorVerticalMetadata },
+    SliderHorizontal1Filled: { Component: SliderHorizontal1Filled, metadata: SliderHorizontal1FilledMetadata },
+    SliderHorizontal1Rounded: { Component: SliderHorizontal1Rounded, metadata: SliderHorizontal1RoundedMetadata },
+    SliderHorizontalFilled: { Component: SliderHorizontalFilled, metadata: SliderHorizontalFilledMetadata },
+    SliderHorizontalRounded: { Component: SliderHorizontalRounded, metadata: SliderHorizontalRoundedMetadata },
+    SliderVertical1Filled: { Component: SliderVertical1Filled, metadata: SliderVertical1FilledMetadata },
+    SliderVertical1Rounded: { Component: SliderVertical1Rounded, metadata: SliderVertical1RoundedMetadata },
+    SliderVerticalFilled: { Component: SliderVerticalFilled, metadata: SliderVerticalFilledMetadata },
+    SliderVerticalRounded: { Component: SliderVerticalRounded, metadata: SliderVerticalRoundedMetadata },
+    StretchHorizontal: { Component: StretchHorizontal, metadata: StretchHorizontalMetadata },
+    StretchVertical: { Component: StretchVertical, metadata: StretchVerticalMetadata },
+  },
+  list: {
+    ListCheck: { Component: ListCheck, metadata: ListCheckMetadata },
+    ListChecks: { Component: ListChecks, metadata: ListChecksMetadata },
+    ListChevronsDownUp: { Component: ListChevronsDownUp, metadata: ListChevronsDownUpMetadata },
+    ListChevronsUpDown: { Component: ListChevronsUpDown, metadata: ListChevronsUpDownMetadata },
+    ListCollapse: { Component: ListCollapse, metadata: ListCollapseMetadata },
+    ListEnd: { Component: ListEnd, metadata: ListEndMetadata },
+    ListFilterPlus: { Component: ListFilterPlus, metadata: ListFilterPlusMetadata },
+    ListFilter: { Component: ListFilter, metadata: ListFilterMetadata },
+    ListIndentDecrease: { Component: ListIndentDecrease, metadata: ListIndentDecreaseMetadata },
+    ListIndentIncrease: { Component: ListIndentIncrease, metadata: ListIndentIncreaseMetadata },
+    ListMinus: { Component: ListMinus, metadata: ListMinusMetadata },
+    ListMusic: { Component: ListMusic, metadata: ListMusicMetadata },
+    ListOrdered: { Component: ListOrdered, metadata: ListOrderedMetadata },
+    ListPlus: { Component: ListPlus, metadata: ListPlusMetadata },
+    ListRestart: { Component: ListRestart, metadata: ListRestartMetadata },
+    ListStart: { Component: ListStart, metadata: ListStartMetadata },
+    ListTodo: { Component: ListTodo, metadata: ListTodoMetadata },
+    ListTree: { Component: ListTree, metadata: ListTreeMetadata },
+    ListVideo: { Component: ListVideo, metadata: ListVideoMetadata },
+    ListX: { Component: ListX, metadata: ListXMetadata },
+    List: { Component: List, metadata: ListMetadata },
+  },
+  mail: {
+    MailCheck: { Component: MailCheck, metadata: MailCheckMetadata },
+    MailMinus: { Component: MailMinus, metadata: MailMinusMetadata },
+    MailOpen: { Component: MailOpen, metadata: MailOpenMetadata },
+    MailPlus: { Component: MailPlus, metadata: MailPlusMetadata },
+    MailQuestionMark: { Component: MailQuestionMark, metadata: MailQuestionMarkMetadata },
+    MailSearch: { Component: MailSearch, metadata: MailSearchMetadata },
+    MailWarning: { Component: MailWarning, metadata: MailWarningMetadata },
+    MailX: { Component: MailX, metadata: MailXMetadata },
+    Mail: { Component: Mail, metadata: MailMetadata },
+    Mailbox: { Component: Mailbox, metadata: MailboxMetadata },
+    Mails: { Component: Mails, metadata: MailsMetadata },
+  },
+  math: {
+    Asterisk: { Component: Asterisk, metadata: AsteriskMetadata },
+    Binary: { Component: Binary, metadata: BinaryMetadata },
+    Calculator: { Component: Calculator, metadata: CalculatorMetadata },
+    Diff: { Component: Diff, metadata: DiffMetadata },
+    Divide: { Component: Divide, metadata: DivideMetadata },
+    EqualApproximately: { Component: EqualApproximately, metadata: EqualApproximatelyMetadata },
+    EqualNot: { Component: EqualNot, metadata: EqualNotMetadata },
+    Equal: { Component: Equal, metadata: EqualMetadata },
+    Minus: { Component: Minus, metadata: MinusMetadata },
+    Omega: { Component: Omega, metadata: OmegaMetadata },
+    Orbit: { Component: Orbit, metadata: OrbitMetadata },
+    Parentheses: { Component: Parentheses, metadata: ParenthesesMetadata },
+    Percent: { Component: Percent, metadata: PercentMetadata },
+    Pi: { Component: Pi, metadata: PiMetadata },
+    Plus: { Component: Plus, metadata: PlusMetadata },
+    Tally1: { Component: Tally1, metadata: Tally1Metadata },
+    Tally2: { Component: Tally2, metadata: Tally2Metadata },
+    Tally3: { Component: Tally3, metadata: Tally3Metadata },
+    Tally4: { Component: Tally4, metadata: Tally4Metadata },
+    Tally5: { Component: Tally5, metadata: Tally5Metadata },
+  },
+  message: {
+    DeviceMessageFilled: { Component: DeviceMessageFilled, metadata: DeviceMessageFilledMetadata },
+    DeviceMessageRounded: { Component: DeviceMessageRounded, metadata: DeviceMessageRoundedMetadata },
+    DirectInboxFilled: { Component: DirectInboxFilled, metadata: DirectInboxFilledMetadata },
+    DirectInboxRounded: { Component: DirectInboxRounded, metadata: DirectInboxRoundedMetadata },
+    DirectNormalFilled: { Component: DirectNormalFilled, metadata: DirectNormalFilledMetadata },
+    DirectNormalRounded: { Component: DirectNormalRounded, metadata: DirectNormalRoundedMetadata },
+    DirectNotificationFilled: { Component: DirectNotificationFilled, metadata: DirectNotificationFilledMetadata },
+    DirectNotificationRounded: { Component: DirectNotificationRounded, metadata: DirectNotificationRoundedMetadata },
+    DirectSendFilled: { Component: DirectSendFilled, metadata: DirectSendFilledMetadata },
+    DirectSendRounded: { Component: DirectSendRounded, metadata: DirectSendRoundedMetadata },
+    DirectFilled: { Component: DirectFilled, metadata: DirectFilledMetadata },
+    DirectRounded: { Component: DirectRounded, metadata: DirectRoundedMetadata },
+    DirectboxDefaultFilled: { Component: DirectboxDefaultFilled, metadata: DirectboxDefaultFilledMetadata },
+    DirectboxDefaultRounded: { Component: DirectboxDefaultRounded, metadata: DirectboxDefaultRoundedMetadata },
+    DirectboxNotifFilled: { Component: DirectboxNotifFilled, metadata: DirectboxNotifFilledMetadata },
+    DirectboxNotifRounded: { Component: DirectboxNotifRounded, metadata: DirectboxNotifRoundedMetadata },
+    DirectboxReceiveFilled: { Component: DirectboxReceiveFilled, metadata: DirectboxReceiveFilledMetadata },
+    DirectboxReceiveRounded: { Component: DirectboxReceiveRounded, metadata: DirectboxReceiveRoundedMetadata },
+    DirectboxSendFilled: { Component: DirectboxSendFilled, metadata: DirectboxSendFilledMetadata },
+    DirectboxSendRounded: { Component: DirectboxSendRounded, metadata: DirectboxSendRoundedMetadata },
+    Message2Filled: { Component: Message2Filled, metadata: Message2FilledMetadata },
+    Message2Rounded: { Component: Message2Rounded, metadata: Message2RoundedMetadata },
+    MessageAdd1Filled: { Component: MessageAdd1Filled, metadata: MessageAdd1FilledMetadata },
+    MessageAdd1Rounded: { Component: MessageAdd1Rounded, metadata: MessageAdd1RoundedMetadata },
+    MessageAddFilled: { Component: MessageAddFilled, metadata: MessageAddFilledMetadata },
+    MessageAddRounded: { Component: MessageAddRounded, metadata: MessageAddRoundedMetadata },
+    MessageCircleCheck: { Component: MessageCircleCheck, metadata: MessageCircleCheckMetadata },
+    MessageCircleCode: { Component: MessageCircleCode, metadata: MessageCircleCodeMetadata },
+    MessageCircleDashed: { Component: MessageCircleDashed, metadata: MessageCircleDashedMetadata },
+    MessageCircleHeart: { Component: MessageCircleHeart, metadata: MessageCircleHeartMetadata },
+    MessageCircleMore: { Component: MessageCircleMore, metadata: MessageCircleMoreMetadata },
+    MessageCircleOff: { Component: MessageCircleOff, metadata: MessageCircleOffMetadata },
+    MessageCirclePlus: { Component: MessageCirclePlus, metadata: MessageCirclePlusMetadata },
+    MessageCircleQuestionMark: { Component: MessageCircleQuestionMark, metadata: MessageCircleQuestionMarkMetadata },
+    MessageCircleReply: { Component: MessageCircleReply, metadata: MessageCircleReplyMetadata },
+    MessageCircleWarning: { Component: MessageCircleWarning, metadata: MessageCircleWarningMetadata },
+    MessageCircleX: { Component: MessageCircleX, metadata: MessageCircleXMetadata },
+    MessageCircle: { Component: MessageCircle, metadata: MessageCircleMetadata },
+    MessageCircleFilled: { Component: MessageCircleFilled, metadata: MessageCircleFilledMetadata },
+    MessageCircleRounded: { Component: MessageCircleRounded, metadata: MessageCircleRoundedMetadata },
+    MessageEditFilled: { Component: MessageEditFilled, metadata: MessageEditFilledMetadata },
+    MessageEditRounded: { Component: MessageEditRounded, metadata: MessageEditRoundedMetadata },
+    MessageFavoriteFilled: { Component: MessageFavoriteFilled, metadata: MessageFavoriteFilledMetadata },
+    MessageFavoriteRounded: { Component: MessageFavoriteRounded, metadata: MessageFavoriteRoundedMetadata },
+    MessageMinusFilled: { Component: MessageMinusFilled, metadata: MessageMinusFilledMetadata },
+    MessageMinusRounded: { Component: MessageMinusRounded, metadata: MessageMinusRoundedMetadata },
+    MessageNotifFilled: { Component: MessageNotifFilled, metadata: MessageNotifFilledMetadata },
+    MessageNotifRounded: { Component: MessageNotifRounded, metadata: MessageNotifRoundedMetadata },
+    MessageRemoveFilled: { Component: MessageRemoveFilled, metadata: MessageRemoveFilledMetadata },
+    MessageRemoveRounded: { Component: MessageRemoveRounded, metadata: MessageRemoveRoundedMetadata },
+    MessageSearchFilled: { Component: MessageSearchFilled, metadata: MessageSearchFilledMetadata },
+    MessageSearchRounded: { Component: MessageSearchRounded, metadata: MessageSearchRoundedMetadata },
+    MessageSquareCheck: { Component: MessageSquareCheck, metadata: MessageSquareCheckMetadata },
+    MessageSquareCode: { Component: MessageSquareCode, metadata: MessageSquareCodeMetadata },
+    MessageSquareDashed: { Component: MessageSquareDashed, metadata: MessageSquareDashedMetadata },
+    MessageSquareDiff: { Component: MessageSquareDiff, metadata: MessageSquareDiffMetadata },
+    MessageSquareDot: { Component: MessageSquareDot, metadata: MessageSquareDotMetadata },
+    MessageSquareHeart: { Component: MessageSquareHeart, metadata: MessageSquareHeartMetadata },
+    MessageSquareLock: { Component: MessageSquareLock, metadata: MessageSquareLockMetadata },
+    MessageSquareMore: { Component: MessageSquareMore, metadata: MessageSquareMoreMetadata },
+    MessageSquareOff: { Component: MessageSquareOff, metadata: MessageSquareOffMetadata },
+    MessageSquarePlus: { Component: MessageSquarePlus, metadata: MessageSquarePlusMetadata },
+    MessageSquareQuote: { Component: MessageSquareQuote, metadata: MessageSquareQuoteMetadata },
+    MessageSquareReply: { Component: MessageSquareReply, metadata: MessageSquareReplyMetadata },
+    MessageSquareShare: { Component: MessageSquareShare, metadata: MessageSquareShareMetadata },
+    MessageSquareText: { Component: MessageSquareText, metadata: MessageSquareTextMetadata },
+    MessageSquareWarning: { Component: MessageSquareWarning, metadata: MessageSquareWarningMetadata },
+    MessageSquareX: { Component: MessageSquareX, metadata: MessageSquareXMetadata },
+    MessageSquare: { Component: MessageSquare, metadata: MessageSquareMetadata },
+    MessageSquareFilled: { Component: MessageSquareFilled, metadata: MessageSquareFilledMetadata },
+    MessageSquareRounded: { Component: MessageSquareRounded, metadata: MessageSquareRoundedMetadata },
+    MessageText1Filled: { Component: MessageText1Filled, metadata: MessageText1FilledMetadata },
+    MessageText1Rounded: { Component: MessageText1Rounded, metadata: MessageText1RoundedMetadata },
+    MessageTextFilled: { Component: MessageTextFilled, metadata: MessageTextFilledMetadata },
+    MessageTextRounded: { Component: MessageTextRounded, metadata: MessageTextRoundedMetadata },
+    MessageTickFilled: { Component: MessageTickFilled, metadata: MessageTickFilledMetadata },
+    MessageTickRounded: { Component: MessageTickRounded, metadata: MessageTickRoundedMetadata },
+    MessageTimeFilled: { Component: MessageTimeFilled, metadata: MessageTimeFilledMetadata },
+    MessageTimeRounded: { Component: MessageTimeRounded, metadata: MessageTimeRoundedMetadata },
+    MessageFilled: { Component: MessageFilled, metadata: MessageFilledMetadata },
+    MessageRounded: { Component: MessageRounded, metadata: MessageRoundedMetadata },
+    Messages1Filled: { Component: Messages1Filled, metadata: Messages1FilledMetadata },
+    Messages1Rounded: { Component: Messages1Rounded, metadata: Messages1RoundedMetadata },
+    Messages2Filled: { Component: Messages2Filled, metadata: Messages2FilledMetadata },
+    Messages2Rounded: { Component: Messages2Rounded, metadata: Messages2RoundedMetadata },
+    Messages3Filled: { Component: Messages3Filled, metadata: Messages3FilledMetadata },
+    Messages3Rounded: { Component: Messages3Rounded, metadata: Messages3RoundedMetadata },
+    MessagesSquare: { Component: MessagesSquare, metadata: MessagesSquareMetadata },
+    MessagesFilled: { Component: MessagesFilled, metadata: MessagesFilledMetadata },
+    MessagesRounded: { Component: MessagesRounded, metadata: MessagesRoundedMetadata },
+    SmsEditFilled: { Component: SmsEditFilled, metadata: SmsEditFilledMetadata },
+    SmsEditRounded: { Component: SmsEditRounded, metadata: SmsEditRoundedMetadata },
+    SmsNotificationFilled: { Component: SmsNotificationFilled, metadata: SmsNotificationFilledMetadata },
+    SmsNotificationRounded: { Component: SmsNotificationRounded, metadata: SmsNotificationRoundedMetadata },
+    SmsSearchFilled: { Component: SmsSearchFilled, metadata: SmsSearchFilledMetadata },
+    SmsSearchRounded: { Component: SmsSearchRounded, metadata: SmsSearchRoundedMetadata },
+    SmsStarFilled: { Component: SmsStarFilled, metadata: SmsStarFilledMetadata },
+    SmsStarRounded: { Component: SmsStarRounded, metadata: SmsStarRoundedMetadata },
+    SmsTrackingFilled: { Component: SmsTrackingFilled, metadata: SmsTrackingFilledMetadata },
+    SmsTrackingRounded: { Component: SmsTrackingRounded, metadata: SmsTrackingRoundedMetadata },
+    SmsFilled: { Component: SmsFilled, metadata: SmsFilledMetadata },
+    SmsRounded: { Component: SmsRounded, metadata: SmsRoundedMetadata },
+  },
+  misc: {
+    AutomationDoodle: { Component: AutomationDoodle, metadata: AutomationDoodleMetadata },
+    BotDoodle: { Component: BotDoodle, metadata: BotDoodleMetadata },
+    BugDoodle: { Component: BugDoodle, metadata: BugDoodleMetadata },
+    BusDoodle: { Component: BusDoodle, metadata: BusDoodleMetadata },
+    CarDoodle: { Component: CarDoodle, metadata: CarDoodleMetadata },
+    ChipDoodle: { Component: ChipDoodle, metadata: ChipDoodleMetadata },
+    CoffeeCup1Doodle: { Component: CoffeeCup1Doodle, metadata: CoffeeCup1DoodleMetadata },
+    CoffeeCup2Doodle: { Component: CoffeeCup2Doodle, metadata: CoffeeCup2DoodleMetadata },
+    FireDoodle: { Component: FireDoodle, metadata: FireDoodleMetadata },
+    HotAirBalloonDoodle: { Component: HotAirBalloonDoodle, metadata: HotAirBalloonDoodleMetadata },
+    PlaneDoodle: { Component: PlaneDoodle, metadata: PlaneDoodleMetadata },
+    RocketDoodle: { Component: RocketDoodle, metadata: RocketDoodleMetadata },
+    SatelliteDoodle: { Component: SatelliteDoodle, metadata: SatelliteDoodleMetadata },
+    ShipDoodle: { Component: ShipDoodle, metadata: ShipDoodleMetadata },
+  },
+  monitor: {
+    MonitorCheck: { Component: MonitorCheck, metadata: MonitorCheckMetadata },
+    MonitorCloud: { Component: MonitorCloud, metadata: MonitorCloudMetadata },
+    MonitorCog: { Component: MonitorCog, metadata: MonitorCogMetadata },
+    MonitorDot: { Component: MonitorDot, metadata: MonitorDotMetadata },
+    MonitorDown: { Component: MonitorDown, metadata: MonitorDownMetadata },
+    MonitorOff: { Component: MonitorOff, metadata: MonitorOffMetadata },
+    MonitorPause: { Component: MonitorPause, metadata: MonitorPauseMetadata },
+    MonitorPlay: { Component: MonitorPlay, metadata: MonitorPlayMetadata },
+    MonitorSmartphone: { Component: MonitorSmartphone, metadata: MonitorSmartphoneMetadata },
+    MonitorSpeaker: { Component: MonitorSpeaker, metadata: MonitorSpeakerMetadata },
+    MonitorStop: { Component: MonitorStop, metadata: MonitorStopMetadata },
+    MonitorUp: { Component: MonitorUp, metadata: MonitorUpMetadata },
+    MonitorX: { Component: MonitorX, metadata: MonitorXMetadata },
+    Monitor: { Component: Monitor, metadata: MonitorMetadata },
+    ScreenShareOff: { Component: ScreenShareOff, metadata: ScreenShareOffMetadata },
+    ScreenShare: { Component: ScreenShare, metadata: ScreenShareMetadata },
+  },
+  multimedia: {
+    AudioLines: { Component: AudioLines, metadata: AudioLinesMetadata },
+    AudioSquareFilled: { Component: AudioSquareFilled, metadata: AudioSquareFilledMetadata },
+    AudioSquareRounded: { Component: AudioSquareRounded, metadata: AudioSquareRoundedMetadata },
+    AudioWaveform: { Component: AudioWaveform, metadata: AudioWaveformMetadata },
+    Backward10SecondsFilled: { Component: Backward10SecondsFilled, metadata: Backward10SecondsFilledMetadata },
+    Backward10SecondsRounded: { Component: Backward10SecondsRounded, metadata: Backward10SecondsRoundedMetadata },
+    Backward15SecondsFilled: { Component: Backward15SecondsFilled, metadata: Backward15SecondsFilledMetadata },
+    Backward15SecondsRounded: { Component: Backward15SecondsRounded, metadata: Backward15SecondsRoundedMetadata },
+    Backward5SecondsFilled: { Component: Backward5SecondsFilled, metadata: Backward5SecondsFilledMetadata },
+    Backward5SecondsRounded: { Component: Backward5SecondsRounded, metadata: Backward5SecondsRoundedMetadata },
+    BackwardFilled: { Component: BackwardFilled, metadata: BackwardFilledMetadata },
+    BackwardRounded: { Component: BackwardRounded, metadata: BackwardRoundedMetadata },
+    CameraOff: { Component: CameraOff, metadata: CameraOffMetadata },
+    CameraSlashFilled: { Component: CameraSlashFilled, metadata: CameraSlashFilledMetadata },
+    CameraSlashRounded: { Component: CameraSlashRounded, metadata: CameraSlashRoundedMetadata },
+    Camera: { Component: Camera, metadata: CameraMetadata },
+    CameraFilled: { Component: CameraFilled, metadata: CameraFilledMetadata },
+    CameraRounded: { Component: CameraRounded, metadata: CameraRoundedMetadata },
+    Cctv: { Component: Cctv, metadata: CctvMetadata },
+    Clapperboard: { Component: Clapperboard, metadata: ClapperboardMetadata },
+    Disc2: { Component: Disc2, metadata: Disc2Metadata },
+    Disc3: { Component: Disc3, metadata: Disc3Metadata },
+    DiscAlbum: { Component: DiscAlbum, metadata: DiscAlbumMetadata },
+    Disc: { Component: Disc, metadata: DiscMetadata },
+    Forward10SecondsFilled: { Component: Forward10SecondsFilled, metadata: Forward10SecondsFilledMetadata },
+    Forward10SecondsRounded: { Component: Forward10SecondsRounded, metadata: Forward10SecondsRoundedMetadata },
+    Forward15SecondsFilled: { Component: Forward15SecondsFilled, metadata: Forward15SecondsFilledMetadata },
+    Forward15SecondsRounded: { Component: Forward15SecondsRounded, metadata: Forward15SecondsRoundedMetadata },
+    Forward5SecondsFilled: { Component: Forward5SecondsFilled, metadata: Forward5SecondsFilledMetadata },
+    Forward5SecondsRounded: { Component: Forward5SecondsRounded, metadata: Forward5SecondsRoundedMetadata },
+    ForwardFilled: { Component: ForwardFilled, metadata: ForwardFilledMetadata },
+    GalleryAddFilled: { Component: GalleryAddFilled, metadata: GalleryAddFilledMetadata },
+    GalleryAddRounded: { Component: GalleryAddRounded, metadata: GalleryAddRoundedMetadata },
+    GalleryEditFilled: { Component: GalleryEditFilled, metadata: GalleryEditFilledMetadata },
+    GalleryEditRounded: { Component: GalleryEditRounded, metadata: GalleryEditRoundedMetadata },
+    GalleryExportFilled: { Component: GalleryExportFilled, metadata: GalleryExportFilledMetadata },
+    GalleryFavoriteFilled: { Component: GalleryFavoriteFilled, metadata: GalleryFavoriteFilledMetadata },
+    GalleryFavoriteRounded: { Component: GalleryFavoriteRounded, metadata: GalleryFavoriteRoundedMetadata },
+    GalleryImportFilled: { Component: GalleryImportFilled, metadata: GalleryImportFilledMetadata },
+    GalleryImportRounded: { Component: GalleryImportRounded, metadata: GalleryImportRoundedMetadata },
+    GalleryRemoveFilled: { Component: GalleryRemoveFilled, metadata: GalleryRemoveFilledMetadata },
+    GalleryRemoveRounded: { Component: GalleryRemoveRounded, metadata: GalleryRemoveRoundedMetadata },
+    GallerySlashFilled: { Component: GallerySlashFilled, metadata: GallerySlashFilledMetadata },
+    GallerySlashRounded: { Component: GallerySlashRounded, metadata: GallerySlashRoundedMetadata },
+    GalleryTickFilled: { Component: GalleryTickFilled, metadata: GalleryTickFilledMetadata },
+    GalleryTickRounded: { Component: GalleryTickRounded, metadata: GalleryTickRoundedMetadata },
+    GalleryFilled: { Component: GalleryFilled, metadata: GalleryFilledMetadata },
+    GalleryRounded: { Component: GalleryRounded, metadata: GalleryRoundedMetadata },
+    HeadphoneOff: { Component: HeadphoneOff, metadata: HeadphoneOffMetadata },
+    Headphones: { Component: Headphones, metadata: HeadphonesMetadata },
+    Headset: { Component: Headset, metadata: HeadsetMetadata },
+    ImageFilled: { Component: ImageFilled, metadata: ImageFilledMetadata },
+    ImageRounded: { Component: ImageRounded, metadata: ImageRoundedMetadata },
+    MaximizeCircleFilled: { Component: MaximizeCircleFilled, metadata: MaximizeCircleFilledMetadata },
+    MaximizeCircleRounded: { Component: MaximizeCircleRounded, metadata: MaximizeCircleRoundedMetadata },
+    MegaphoneOff: { Component: MegaphoneOff, metadata: MegaphoneOffMetadata },
+    Megaphone: { Component: Megaphone, metadata: MegaphoneMetadata },
+    MicOff: { Component: MicOff, metadata: MicOffMetadata },
+    MicVocal: { Component: MicVocal, metadata: MicVocalMetadata },
+    Mic: { Component: Mic, metadata: MicMetadata },
+    Microphone2Filled: { Component: Microphone2Filled, metadata: Microphone2FilledMetadata },
+    Microphone2Rounded: { Component: Microphone2Rounded, metadata: Microphone2RoundedMetadata },
+    MicrophoneSlash1Filled: { Component: MicrophoneSlash1Filled, metadata: MicrophoneSlash1FilledMetadata },
+    MicrophoneSlash1Rounded: { Component: MicrophoneSlash1Rounded, metadata: MicrophoneSlash1RoundedMetadata },
+    MicrophoneSlashFilled: { Component: MicrophoneSlashFilled, metadata: MicrophoneSlashFilledMetadata },
+    MicrophoneSlashRounded: { Component: MicrophoneSlashRounded, metadata: MicrophoneSlashRoundedMetadata },
+    MicrophoneFilled: { Component: MicrophoneFilled, metadata: MicrophoneFilledMetadata },
+    MicrophoneRounded: { Component: MicrophoneRounded, metadata: MicrophoneRoundedMetadata },
+    MiniMusicSqaureFilled: { Component: MiniMusicSqaureFilled, metadata: MiniMusicSqaureFilledMetadata },
+    MiniMusicSqaureRounded: { Component: MiniMusicSqaureRounded, metadata: MiniMusicSqaureRoundedMetadata },
+    Music2: { Component: Music2, metadata: Music2Metadata },
+    Music3: { Component: Music3, metadata: Music3Metadata },
+    Music4: { Component: Music4, metadata: Music4Metadata },
+    MusicCircleFilled: { Component: MusicCircleFilled, metadata: MusicCircleFilledMetadata },
+    MusicCircleRounded: { Component: MusicCircleRounded, metadata: MusicCircleRoundedMetadata },
+    MusicDashboardFilled: { Component: MusicDashboardFilled, metadata: MusicDashboardFilledMetadata },
+    MusicDashboardRounded: { Component: MusicDashboardRounded, metadata: MusicDashboardRoundedMetadata },
+    MusicFilterFilled: { Component: MusicFilterFilled, metadata: MusicFilterFilledMetadata },
+    MusicFilterRounded: { Component: MusicFilterRounded, metadata: MusicFilterRoundedMetadata },
+    MusicLibrary2Filled: { Component: MusicLibrary2Filled, metadata: MusicLibrary2FilledMetadata },
+    MusicLibrary2Rounded: { Component: MusicLibrary2Rounded, metadata: MusicLibrary2RoundedMetadata },
+    MusicPlaylistFilled: { Component: MusicPlaylistFilled, metadata: MusicPlaylistFilledMetadata },
+    MusicPlaylistRounded: { Component: MusicPlaylistRounded, metadata: MusicPlaylistRoundedMetadata },
+    MusicSquareAddFilled: { Component: MusicSquareAddFilled, metadata: MusicSquareAddFilledMetadata },
+    MusicSquareAddRounded: { Component: MusicSquareAddRounded, metadata: MusicSquareAddRoundedMetadata },
+    MusicSquareRemoveFilled: { Component: MusicSquareRemoveFilled, metadata: MusicSquareRemoveFilledMetadata },
+    MusicSquareRemoveRounded: { Component: MusicSquareRemoveRounded, metadata: MusicSquareRemoveRoundedMetadata },
+    MusicSquareSearchFilled: { Component: MusicSquareSearchFilled, metadata: MusicSquareSearchFilledMetadata },
+    MusicSquareSearchRounded: { Component: MusicSquareSearchRounded, metadata: MusicSquareSearchRoundedMetadata },
+    MusicSquareFilled: { Component: MusicSquareFilled, metadata: MusicSquareFilledMetadata },
+    MusicSquareRounded: { Component: MusicSquareRounded, metadata: MusicSquareRoundedMetadata },
+    Music: { Component: Music, metadata: MusicMetadata },
+    MusicFilled: { Component: MusicFilled, metadata: MusicFilledMetadata },
+    MusicRounded: { Component: MusicRounded, metadata: MusicRoundedMetadata },
+    MusicnoteFilled: { Component: MusicnoteFilled, metadata: MusicnoteFilledMetadata },
+    MusicnoteRounded: { Component: MusicnoteRounded, metadata: MusicnoteRoundedMetadata },
+    NextFilled: { Component: NextFilled, metadata: NextFilledMetadata },
+    NextRounded: { Component: NextRounded, metadata: NextRoundedMetadata },
+    NoteSquareFilled: { Component: NoteSquareFilled, metadata: NoteSquareFilledMetadata },
+    NoteSquareRounded: { Component: NoteSquareRounded, metadata: NoteSquareRoundedMetadata },
+    PauseCircleFilled: { Component: PauseCircleFilled, metadata: PauseCircleFilledMetadata },
+    PauseCircleRounded: { Component: PauseCircleRounded, metadata: PauseCircleRoundedMetadata },
+    Pause: { Component: Pause, metadata: PauseMetadata },
+    PauseFilled: { Component: PauseFilled, metadata: PauseFilledMetadata },
+    PauseRounded: { Component: PauseRounded, metadata: PauseRoundedMetadata },
+    PlayAddFilled: { Component: PlayAddFilled, metadata: PlayAddFilledMetadata },
+    PlayAddRounded: { Component: PlayAddRounded, metadata: PlayAddRoundedMetadata },
+    PlayCircleFilled: { Component: PlayCircleFilled, metadata: PlayCircleFilledMetadata },
+    PlayCircleRounded: { Component: PlayCircleRounded, metadata: PlayCircleRoundedMetadata },
+    PlayCricleFilled: { Component: PlayCricleFilled, metadata: PlayCricleFilledMetadata },
+    PlayCricleRounded: { Component: PlayCricleRounded, metadata: PlayCricleRoundedMetadata },
+    PlayRemoveFilled: { Component: PlayRemoveFilled, metadata: PlayRemoveFilledMetadata },
+    PlayRemoveRounded: { Component: PlayRemoveRounded, metadata: PlayRemoveRoundedMetadata },
+    Play: { Component: Play, metadata: PlayMetadata },
+    PlayFilled: { Component: PlayFilled, metadata: PlayFilledMetadata },
+    PlayRounded: { Component: PlayRounded, metadata: PlayRoundedMetadata },
+    PreviousFilled: { Component: PreviousFilled, metadata: PreviousFilledMetadata },
+    PreviousRounded: { Component: PreviousRounded, metadata: PreviousRoundedMetadata },
+    RadioFilled: { Component: RadioFilled, metadata: RadioFilledMetadata },
+    RadioRounded: { Component: RadioRounded, metadata: RadioRoundedMetadata },
+    RecordCircleFilled: { Component: RecordCircleFilled, metadata: RecordCircleFilledMetadata },
+    RecordCircleRounded: { Component: RecordCircleRounded, metadata: RecordCircleRoundedMetadata },
+    RecordFilled: { Component: RecordFilled, metadata: RecordFilledMetadata },
+    RecordRounded: { Component: RecordRounded, metadata: RecordRoundedMetadata },
+    RepeateMusicFilled: { Component: RepeateMusicFilled, metadata: RepeateMusicFilledMetadata },
+    RepeateMusicRounded: { Component: RepeateMusicRounded, metadata: RepeateMusicRoundedMetadata },
+    RepeateOneFilled: { Component: RepeateOneFilled, metadata: RepeateOneFilledMetadata },
+    RepeateOneRounded: { Component: RepeateOneRounded, metadata: RepeateOneRoundedMetadata },
+    Rewind: { Component: Rewind, metadata: RewindMetadata },
+    ScreenmirroringFilled: { Component: ScreenmirroringFilled, metadata: ScreenmirroringFilledMetadata },
+    ScreenmirroringRounded: { Component: ScreenmirroringRounded, metadata: ScreenmirroringRoundedMetadata },
+    ShuffleFilled: { Component: ShuffleFilled, metadata: ShuffleFilledMetadata },
+    SkipBack: { Component: SkipBack, metadata: SkipBackMetadata },
+    SkipForward: { Component: SkipForward, metadata: SkipForwardMetadata },
+    StepBack: { Component: StepBack, metadata: StepBackMetadata },
+    StepForward: { Component: StepForward, metadata: StepForwardMetadata },
+    StopCircleFilled: { Component: StopCircleFilled, metadata: StopCircleFilledMetadata },
+    StopCircleRounded: { Component: StopCircleRounded, metadata: StopCircleRoundedMetadata },
+    StopFilled: { Component: StopFilled, metadata: StopFilledMetadata },
+    StopRounded: { Component: StopRounded, metadata: StopRoundedMetadata },
+    SubtitleFilled: { Component: SubtitleFilled, metadata: SubtitleFilledMetadata },
+    SubtitleRounded: { Component: SubtitleRounded, metadata: SubtitleRoundedMetadata },
+    TvMinimalPlay: { Component: TvMinimalPlay, metadata: TvMinimalPlayMetadata },
+    TvMinimal: { Component: TvMinimal, metadata: TvMinimalMetadata },
+    Tv: { Component: Tv, metadata: TvMetadata },
+    VideoAddFilled: { Component: VideoAddFilled, metadata: VideoAddFilledMetadata },
+    VideoAddRounded: { Component: VideoAddRounded, metadata: VideoAddRoundedMetadata },
+    VideoCircleFilled: { Component: VideoCircleFilled, metadata: VideoCircleFilledMetadata },
+    VideoCircleRounded: { Component: VideoCircleRounded, metadata: VideoCircleRoundedMetadata },
+    VideoHorizontalFilled: { Component: VideoHorizontalFilled, metadata: VideoHorizontalFilledMetadata },
+    VideoHorizontalRounded: { Component: VideoHorizontalRounded, metadata: VideoHorizontalRoundedMetadata },
+    VideoOctagonFilled: { Component: VideoOctagonFilled, metadata: VideoOctagonFilledMetadata },
+    VideoOctagonRounded: { Component: VideoOctagonRounded, metadata: VideoOctagonRoundedMetadata },
+    VideoOff: { Component: VideoOff, metadata: VideoOffMetadata },
+    VideoPlayFilled: { Component: VideoPlayFilled, metadata: VideoPlayFilledMetadata },
+    VideoPlayRounded: { Component: VideoPlayRounded, metadata: VideoPlayRoundedMetadata },
+    VideoRemoveFilled: { Component: VideoRemoveFilled, metadata: VideoRemoveFilledMetadata },
+    VideoRemoveRounded: { Component: VideoRemoveRounded, metadata: VideoRemoveRoundedMetadata },
+    VideoSlashFilled: { Component: VideoSlashFilled, metadata: VideoSlashFilledMetadata },
+    VideoSlashRounded: { Component: VideoSlashRounded, metadata: VideoSlashRoundedMetadata },
+    VideoSquareFilled: { Component: VideoSquareFilled, metadata: VideoSquareFilledMetadata },
+    VideoSquareRounded: { Component: VideoSquareRounded, metadata: VideoSquareRoundedMetadata },
+    VideoTickFilled: { Component: VideoTickFilled, metadata: VideoTickFilledMetadata },
+    VideoTickRounded: { Component: VideoTickRounded, metadata: VideoTickRoundedMetadata },
+    VideoTimeFilled: { Component: VideoTimeFilled, metadata: VideoTimeFilledMetadata },
+    VideoTimeRounded: { Component: VideoTimeRounded, metadata: VideoTimeRoundedMetadata },
+    VideoVerticalFilled: { Component: VideoVerticalFilled, metadata: VideoVerticalFilledMetadata },
+    VideoVerticalRounded: { Component: VideoVerticalRounded, metadata: VideoVerticalRoundedMetadata },
+    Video: { Component: Video, metadata: VideoMetadata },
+    VideoFilled: { Component: VideoFilled, metadata: VideoFilledMetadata },
+    VideoRounded: { Component: VideoRounded, metadata: VideoRoundedMetadata },
+    Videotape: { Component: Videotape, metadata: VideotapeMetadata },
+    VoiceCricleFilled: { Component: VoiceCricleFilled, metadata: VoiceCricleFilledMetadata },
+    VoiceCricleRounded: { Component: VoiceCricleRounded, metadata: VoiceCricleRoundedMetadata },
+    VoiceSquareFilled: { Component: VoiceSquareFilled, metadata: VoiceSquareFilledMetadata },
+    VoiceSquareRounded: { Component: VoiceSquareRounded, metadata: VoiceSquareRoundedMetadata },
+    Volume1: { Component: Volume1, metadata: Volume1Metadata },
+    Volume2: { Component: Volume2, metadata: Volume2Metadata },
+    VolumeCrossFilled: { Component: VolumeCrossFilled, metadata: VolumeCrossFilledMetadata },
+    VolumeCrossRounded: { Component: VolumeCrossRounded, metadata: VolumeCrossRoundedMetadata },
+    VolumeHighFilled: { Component: VolumeHighFilled, metadata: VolumeHighFilledMetadata },
+    VolumeHighRounded: { Component: VolumeHighRounded, metadata: VolumeHighRoundedMetadata },
+    VolumeLow1Filled: { Component: VolumeLow1Filled, metadata: VolumeLow1FilledMetadata },
+    VolumeLow1Rounded: { Component: VolumeLow1Rounded, metadata: VolumeLow1RoundedMetadata },
+    VolumeLowFilled: { Component: VolumeLowFilled, metadata: VolumeLowFilledMetadata },
+    VolumeLowRounded: { Component: VolumeLowRounded, metadata: VolumeLowRoundedMetadata },
+    VolumeMuteFilled: { Component: VolumeMuteFilled, metadata: VolumeMuteFilledMetadata },
+    VolumeMuteRounded: { Component: VolumeMuteRounded, metadata: VolumeMuteRoundedMetadata },
+    VolumeOff: { Component: VolumeOff, metadata: VolumeOffMetadata },
+    VolumeSlashFilled: { Component: VolumeSlashFilled, metadata: VolumeSlashFilledMetadata },
+    VolumeSlashRounded: { Component: VolumeSlashRounded, metadata: VolumeSlashRoundedMetadata },
+    VolumeUpFilled: { Component: VolumeUpFilled, metadata: VolumeUpFilledMetadata },
+    VolumeUpRounded: { Component: VolumeUpRounded, metadata: VolumeUpRoundedMetadata },
+    VolumeX: { Component: VolumeX, metadata: VolumeXMetadata },
+    Volume: { Component: Volume, metadata: VolumeMetadata },
+  },
+  nature: {
+    Clover: { Component: Clover, metadata: CloverMetadata },
+    Club: { Component: Club, metadata: ClubMetadata },
+    Flower2: { Component: Flower2, metadata: Flower2Metadata },
+    Flower: { Component: Flower, metadata: FlowerMetadata },
+    Leaf: { Component: Leaf, metadata: LeafMetadata },
+    LeafyGreen: { Component: LeafyGreen, metadata: LeafyGreenMetadata },
+    Shrub: { Component: Shrub, metadata: ShrubMetadata },
+    Sprout: { Component: Sprout, metadata: SproutMetadata },
+    TreeDeciduous: { Component: TreeDeciduous, metadata: TreeDeciduousMetadata },
+    TreePalm: { Component: TreePalm, metadata: TreePalmMetadata },
+    TreePine: { Component: TreePine, metadata: TreePineMetadata },
+    Trees: { Component: Trees, metadata: TreesMetadata },
+  },
+  navigation: {
+    ArrowSquareFilled: { Component: ArrowSquareFilled, metadata: ArrowSquareFilledMetadata },
+    ArrowSquareRounded: { Component: ArrowSquareRounded, metadata: ArrowSquareRoundedMetadata },
+    ArrowFilled: { Component: ArrowFilled, metadata: ArrowFilledMetadata },
+    ArrowRounded: { Component: ArrowRounded, metadata: ArrowRoundedMetadata },
+    DirectDownFilled: { Component: DirectDownFilled, metadata: DirectDownFilledMetadata },
+    DirectDownRounded: { Component: DirectDownRounded, metadata: DirectDownRoundedMetadata },
+    DirectLeftFilled: { Component: DirectLeftFilled, metadata: DirectLeftFilledMetadata },
+    DirectLeftRounded: { Component: DirectLeftRounded, metadata: DirectLeftRoundedMetadata },
+    DirectRightFilled: { Component: DirectRightFilled, metadata: DirectRightFilledMetadata },
+    DirectRightRounded: { Component: DirectRightRounded, metadata: DirectRightRoundedMetadata },
+    DirectUpFilled: { Component: DirectUpFilled, metadata: DirectUpFilledMetadata },
+    DirectUpRounded: { Component: DirectUpRounded, metadata: DirectUpRoundedMetadata },
+    GlobalEditFilled: { Component: GlobalEditFilled, metadata: GlobalEditFilledMetadata },
+    GlobalEditRounded: { Component: GlobalEditRounded, metadata: GlobalEditRoundedMetadata },
+    GlobalRefreshFilled: { Component: GlobalRefreshFilled, metadata: GlobalRefreshFilledMetadata },
+    GlobalRefreshRounded: { Component: GlobalRefreshRounded, metadata: GlobalRefreshRoundedMetadata },
+    GlobalSearchFilled: { Component: GlobalSearchFilled, metadata: GlobalSearchFilledMetadata },
+    GlobalSearchRounded: { Component: GlobalSearchRounded, metadata: GlobalSearchRoundedMetadata },
+    GlobalFilled: { Component: GlobalFilled, metadata: GlobalFilledMetadata },
+    GlobalRounded: { Component: GlobalRounded, metadata: GlobalRoundedMetadata },
+    GpsSlashFilled: { Component: GpsSlashFilled, metadata: GpsSlashFilledMetadata },
+    GpsSlashRounded: { Component: GpsSlashRounded, metadata: GpsSlashRoundedMetadata },
+    GpsFilled: { Component: GpsFilled, metadata: GpsFilledMetadata },
+    GpsRounded: { Component: GpsRounded, metadata: GpsRoundedMetadata },
+    LocateFixed: { Component: LocateFixed, metadata: LocateFixedMetadata },
+    LocateOff: { Component: LocateOff, metadata: LocateOffMetadata },
+    Locate: { Component: Locate, metadata: LocateMetadata },
+    LocationAddFilled: { Component: LocationAddFilled, metadata: LocationAddFilledMetadata },
+    LocationAddRounded: { Component: LocationAddRounded, metadata: LocationAddRoundedMetadata },
+    LocationCrossFilled: { Component: LocationCrossFilled, metadata: LocationCrossFilledMetadata },
+    LocationCrossRounded: { Component: LocationCrossRounded, metadata: LocationCrossRoundedMetadata },
+    LocationMinusFilled: { Component: LocationMinusFilled, metadata: LocationMinusFilledMetadata },
+    LocationMinusRounded: { Component: LocationMinusRounded, metadata: LocationMinusRoundedMetadata },
+    LocationSlashFilled: { Component: LocationSlashFilled, metadata: LocationSlashFilledMetadata },
+    LocationSlashRounded: { Component: LocationSlashRounded, metadata: LocationSlashRoundedMetadata },
+    LocationTickFilled: { Component: LocationTickFilled, metadata: LocationTickFilledMetadata },
+    LocationTickRounded: { Component: LocationTickRounded, metadata: LocationTickRoundedMetadata },
+    LocationFilled: { Component: LocationFilled, metadata: LocationFilledMetadata },
+    LocationRounded: { Component: LocationRounded, metadata: LocationRoundedMetadata },
+    Map1Filled: { Component: Map1Filled, metadata: Map1FilledMetadata },
+    Map1Rounded: { Component: Map1Rounded, metadata: Map1RoundedMetadata },
+    MapMinus: { Component: MapMinus, metadata: MapMinusMetadata },
+    MapPinCheckInside: { Component: MapPinCheckInside, metadata: MapPinCheckInsideMetadata },
+    MapPinCheck: { Component: MapPinCheck, metadata: MapPinCheckMetadata },
+    MapPinHouse: { Component: MapPinHouse, metadata: MapPinHouseMetadata },
+    MapPinMinusInside: { Component: MapPinMinusInside, metadata: MapPinMinusInsideMetadata },
+    MapPinMinus: { Component: MapPinMinus, metadata: MapPinMinusMetadata },
+    MapPinOff: { Component: MapPinOff, metadata: MapPinOffMetadata },
+    MapPinPen: { Component: MapPinPen, metadata: MapPinPenMetadata },
+    MapPinPlusInside: { Component: MapPinPlusInside, metadata: MapPinPlusInsideMetadata },
+    MapPinPlus: { Component: MapPinPlus, metadata: MapPinPlusMetadata },
+    MapPinXInside: { Component: MapPinXInside, metadata: MapPinXInsideMetadata },
+    MapPinX: { Component: MapPinX, metadata: MapPinXMetadata },
+    MapPin: { Component: MapPin, metadata: MapPinMetadata },
+    MapPinned: { Component: MapPinned, metadata: MapPinnedMetadata },
+    MapPlus: { Component: MapPlus, metadata: MapPlusMetadata },
+    Map: { Component: Map, metadata: MapMetadata },
+    MapFilled: { Component: MapFilled, metadata: MapFilledMetadata },
+    MapRounded: { Component: MapRounded, metadata: MapRoundedMetadata },
+    Navigation2Off: { Component: Navigation2Off, metadata: Navigation2OffMetadata },
+    Navigation2: { Component: Navigation2, metadata: Navigation2Metadata },
+    NavigationOff: { Component: NavigationOff, metadata: NavigationOffMetadata },
+    Navigation: { Component: Navigation, metadata: NavigationMetadata },
+    PictureFrameFilled: { Component: PictureFrameFilled, metadata: PictureFrameFilledMetadata },
+    PictureFrameRounded: { Component: PictureFrameRounded, metadata: PictureFrameRoundedMetadata },
+    Radar2Filled: { Component: Radar2Filled, metadata: Radar2FilledMetadata },
+    Radar2Rounded: { Component: Radar2Rounded, metadata: Radar2RoundedMetadata },
+    RadarFilled: { Component: RadarFilled, metadata: RadarFilledMetadata },
+    RadarRounded: { Component: RadarRounded, metadata: RadarRoundedMetadata },
+    RouteSquareFilled: { Component: RouteSquareFilled, metadata: RouteSquareFilledMetadata },
+    RouteSquareRounded: { Component: RouteSquareRounded, metadata: RouteSquareRoundedMetadata },
+    Routing2Filled: { Component: Routing2Filled, metadata: Routing2FilledMetadata },
+    Routing2Rounded: { Component: Routing2Rounded, metadata: Routing2RoundedMetadata },
+    RoutingFilled: { Component: RoutingFilled, metadata: RoutingFilledMetadata },
+    RoutingRounded: { Component: RoutingRounded, metadata: RoutingRoundedMetadata },
+  },
+  network: {
+    Network: { Component: Network, metadata: NetworkMetadata },
+    Nfc: { Component: Nfc, metadata: NfcMetadata },
+    Podcast: { Component: Podcast, metadata: PodcastMetadata },
+    SignalHigh: { Component: SignalHigh, metadata: SignalHighMetadata },
+    SignalLow: { Component: SignalLow, metadata: SignalLowMetadata },
+    SignalMedium: { Component: SignalMedium, metadata: SignalMediumMetadata },
+    SignalZero: { Component: SignalZero, metadata: SignalZeroMetadata },
+    Signal: { Component: Signal, metadata: SignalMetadata },
+    SmartphoneNfc: { Component: SmartphoneNfc, metadata: SmartphoneNfcMetadata },
+    WifiCog: { Component: WifiCog, metadata: WifiCogMetadata },
+    WifiHigh: { Component: WifiHigh, metadata: WifiHighMetadata },
+    WifiLow: { Component: WifiLow, metadata: WifiLowMetadata },
+    WifiOff: { Component: WifiOff, metadata: WifiOffMetadata },
+    WifiPen: { Component: WifiPen, metadata: WifiPenMetadata },
+    WifiSync: { Component: WifiSync, metadata: WifiSyncMetadata },
+    WifiZero: { Component: WifiZero, metadata: WifiZeroMetadata },
+    Wifi: { Component: Wifi, metadata: WifiMetadata },
+  },
+  notification: {
+    BellDot: { Component: BellDot, metadata: BellDotMetadata },
+    BellElectric: { Component: BellElectric, metadata: BellElectricMetadata },
+    BellMinus: { Component: BellMinus, metadata: BellMinusMetadata },
+    BellOff: { Component: BellOff, metadata: BellOffMetadata },
+    BellPlus: { Component: BellPlus, metadata: BellPlusMetadata },
+    BellRing: { Component: BellRing, metadata: BellRingMetadata },
+    Bell: { Component: Bell, metadata: BellMetadata },
+    EthernetPort: { Component: EthernetPort, metadata: EthernetPortMetadata },
+    LampChargeFilled: { Component: LampChargeFilled, metadata: LampChargeFilledMetadata },
+    LampChargeRounded: { Component: LampChargeRounded, metadata: LampChargeRoundedMetadata },
+    LampOnFilled: { Component: LampOnFilled, metadata: LampOnFilledMetadata },
+    LampOnRounded: { Component: LampOnRounded, metadata: LampOnRoundedMetadata },
+    LampSlashFilled: { Component: LampSlashFilled, metadata: LampSlashFilledMetadata },
+    LampSlashRounded: { Component: LampSlashRounded, metadata: LampSlashRoundedMetadata },
+    Notification1Filled: { Component: Notification1Filled, metadata: Notification1FilledMetadata },
+    Notification1Rounded: { Component: Notification1Rounded, metadata: Notification1RoundedMetadata },
+    NotificationBingFilled: { Component: NotificationBingFilled, metadata: NotificationBingFilledMetadata },
+    NotificationBingRounded: { Component: NotificationBingRounded, metadata: NotificationBingRoundedMetadata },
+    NotificationCircleRounded: { Component: NotificationCircleRounded, metadata: NotificationCircleRoundedMetadata },
+    NotificationFavoriteFilled: { Component: NotificationFavoriteFilled, metadata: NotificationFavoriteFilledMetadata },
+    NotificationFavoriteRounded: { Component: NotificationFavoriteRounded, metadata: NotificationFavoriteRoundedMetadata },
+    NotificationStatusFilled: { Component: NotificationStatusFilled, metadata: NotificationStatusFilledMetadata },
+    NotificationStatusRounded: { Component: NotificationStatusRounded, metadata: NotificationStatusRoundedMetadata },
+    NotificationFilled: { Component: NotificationFilled, metadata: NotificationFilledMetadata },
+    NotificationRounded: { Component: NotificationRounded, metadata: NotificationRoundedMetadata },
+  },
+  others: {
+    Accessibility: { Component: Accessibility, metadata: AccessibilityMetadata },
+    Activity: { Component: Activity, metadata: ActivityMetadata },
+    Album: { Component: Album, metadata: AlbumMetadata },
+    Amphora: { Component: Amphora, metadata: AmphoraMetadata },
+    Anchor: { Component: Anchor, metadata: AnchorMetadata },
+    Antenna: { Component: Antenna, metadata: AntennaMetadata },
+    Anvil: { Component: Anvil, metadata: AnvilMetadata },
+    Aperture: { Component: Aperture, metadata: ApertureMetadata },
+    Armchair: { Component: Armchair, metadata: ArmchairMetadata },
+    Atom: { Component: Atom, metadata: AtomMetadata },
+    Award: { Component: Award, metadata: AwardMetadata },
+    Axe: { Component: Axe, metadata: AxeMetadata },
+    Axis3d: { Component: Axis3d, metadata: Axis3dMetadata },
+    Baby: { Component: Baby, metadata: BabyMetadata },
+    Backpack: { Component: Backpack, metadata: BackpackMetadata },
+    BaggageClaim: { Component: BaggageClaim, metadata: BaggageClaimMetadata },
+    Balloon: { Component: Balloon, metadata: BalloonMetadata },
+    Ban: { Component: Ban, metadata: BanMetadata },
+    Bandage: { Component: Bandage, metadata: BandageMetadata },
+    Barcode: { Component: Barcode, metadata: BarcodeMetadata },
+    Barrel: { Component: Barrel, metadata: BarrelMetadata },
+    Baseline: { Component: Baseline, metadata: BaselineMetadata },
+    Bath: { Component: Bath, metadata: BathMetadata },
+    Beaker: { Component: Beaker, metadata: BeakerMetadata },
+    BedDouble: { Component: BedDouble, metadata: BedDoubleMetadata },
+    BedSingle: { Component: BedSingle, metadata: BedSingleMetadata },
+    Bed: { Component: Bed, metadata: BedMetadata },
+    BicepsFlexed: { Component: BicepsFlexed, metadata: BicepsFlexedMetadata },
+    Binoculars: { Component: Binoculars, metadata: BinocularsMetadata },
+    Blend: { Component: Blend, metadata: BlendMetadata },
+    Blinds: { Component: Blinds, metadata: BlindsMetadata },
+    Blocks: { Component: Blocks, metadata: BlocksMetadata },
+    Bold: { Component: Bold, metadata: BoldMetadata },
+    Bolt: { Component: Bolt, metadata: BoltMetadata },
+    Bomb: { Component: Bomb, metadata: BombMetadata },
+    BoomBox: { Component: BoomBox, metadata: BoomBoxMetadata },
+    BottleWine: { Component: BottleWine, metadata: BottleWineMetadata },
+    BowArrow: { Component: BowArrow, metadata: BowArrowMetadata },
+    Box: { Component: Box, metadata: BoxMetadata },
+    Boxes: { Component: Boxes, metadata: BoxesMetadata },
+    BrainCircuit: { Component: BrainCircuit, metadata: BrainCircuitMetadata },
+    BrainCog: { Component: BrainCog, metadata: BrainCogMetadata },
+    Brain: { Component: Brain, metadata: BrainMetadata },
+    BrickWallFire: { Component: BrickWallFire, metadata: BrickWallFireMetadata },
+    BrickWallShield: { Component: BrickWallShield, metadata: BrickWallShieldMetadata },
+    BrickWall: { Component: BrickWall, metadata: BrickWallMetadata },
+    BriefcaseBusiness: { Component: BriefcaseBusiness, metadata: BriefcaseBusinessMetadata },
+    BriefcaseConveyorBelt: { Component: BriefcaseConveyorBelt, metadata: BriefcaseConveyorBeltMetadata },
+    BriefcaseMedical: { Component: BriefcaseMedical, metadata: BriefcaseMedicalMetadata },
+    Briefcase: { Component: Briefcase, metadata: BriefcaseMetadata },
+    BringToFront: { Component: BringToFront, metadata: BringToFrontMetadata },
+    Bubbles: { Component: Bubbles, metadata: BubblesMetadata },
+    Cable: { Component: Cable, metadata: CableMetadata },
+    CannabisOff: { Component: CannabisOff, metadata: CannabisOffMetadata },
+    Cannabis: { Component: Cannabis, metadata: CannabisMetadata },
+    CaptionsOff: { Component: CaptionsOff, metadata: CaptionsOffMetadata },
+    Captions: { Component: Captions, metadata: CaptionsMetadata },
+    CardSim: { Component: CardSim, metadata: CardSimMetadata },
+    CassetteTape: { Component: CassetteTape, metadata: CassetteTapeMetadata },
+    Cast: { Component: Cast, metadata: CastMetadata },
+    ChefHat: { Component: ChefHat, metadata: ChefHatMetadata },
+    Cherry: { Component: Cherry, metadata: CherryMetadata },
+    ChessBishop: { Component: ChessBishop, metadata: ChessBishopMetadata },
+    ChessKing: { Component: ChessKing, metadata: ChessKingMetadata },
+    ChessKnight: { Component: ChessKnight, metadata: ChessKnightMetadata },
+    ChessPawn: { Component: ChessPawn, metadata: ChessPawnMetadata },
+    ChessQueen: { Component: ChessQueen, metadata: ChessQueenMetadata },
+    ChessRook: { Component: ChessRook, metadata: ChessRookMetadata },
+    Chromium: { Component: Chromium, metadata: ChromiumMetadata },
+    CigaretteOff: { Component: CigaretteOff, metadata: CigaretteOffMetadata },
+    Cigarette: { Component: Cigarette, metadata: CigaretteMetadata },
+    CircuitBoard: { Component: CircuitBoard, metadata: CircuitBoardMetadata },
+    Citrus: { Component: Citrus, metadata: CitrusMetadata },
+    ClosedCaption: { Component: ClosedCaption, metadata: ClosedCaptionMetadata },
+    Combine: { Component: Combine, metadata: CombineMetadata },
+    Command: { Component: Command, metadata: CommandMetadata },
+    Compass: { Component: Compass, metadata: CompassMetadata },
+    ConciergeBell: { Component: ConciergeBell, metadata: ConciergeBellMetadata },
+    Construction: { Component: Construction, metadata: ConstructionMetadata },
+    Container: { Component: Container, metadata: ContainerMetadata },
+    Copyleft: { Component: Copyleft, metadata: CopyleftMetadata },
+    Copyright: { Component: Copyright, metadata: CopyrightMetadata },
+    Cpu: { Component: Cpu, metadata: CpuMetadata },
+    CreativeCommons: { Component: CreativeCommons, metadata: CreativeCommonsMetadata },
+    Croissant: { Component: Croissant, metadata: CroissantMetadata },
+    Cross: { Component: Cross, metadata: CrossMetadata },
+    Crosshair: { Component: Crosshair, metadata: CrosshairMetadata },
+    Crown: { Component: Crown, metadata: CrownMetadata },
+    Cuboid: { Component: Cuboid, metadata: CuboidMetadata },
+    CupSoda: { Component: CupSoda, metadata: CupSodaMetadata },
+    Currency: { Component: Currency, metadata: CurrencyMetadata },
+    Cylinder: { Component: Cylinder, metadata: CylinderMetadata },
+    Dam: { Component: Dam, metadata: DamMetadata },
+    Delete: { Component: Delete, metadata: DeleteMetadata },
+    Dessert: { Component: Dessert, metadata: DessertMetadata },
+    Diameter: { Component: Diameter, metadata: DiameterMetadata },
+    DiamondMinus: { Component: DiamondMinus, metadata: DiamondMinusMetadata },
+    DiamondPercent: { Component: DiamondPercent, metadata: DiamondPercentMetadata },
+    DiamondPlus: { Component: DiamondPlus, metadata: DiamondPlusMetadata },
+    Diamond: { Component: Diamond, metadata: DiamondMetadata },
+    Dice1: { Component: Dice1, metadata: Dice1Metadata },
+    Dice2: { Component: Dice2, metadata: Dice2Metadata },
+    Dice3: { Component: Dice3, metadata: Dice3Metadata },
+    Dice4: { Component: Dice4, metadata: Dice4Metadata },
+    Dice5: { Component: Dice5, metadata: Dice5Metadata },
+    Dice6: { Component: Dice6, metadata: Dice6Metadata },
+    Dices: { Component: Dices, metadata: DicesMetadata },
+    Dock: { Component: Dock, metadata: DockMetadata },
+    DoorClosedLocked: { Component: DoorClosedLocked, metadata: DoorClosedLockedMetadata },
+    DoorClosed: { Component: DoorClosed, metadata: DoorClosedMetadata },
+    DoorOpen: { Component: DoorOpen, metadata: DoorOpenMetadata },
+    Download: { Component: Download, metadata: DownloadMetadata },
+    Drama: { Component: Drama, metadata: DramaMetadata },
+    Dribbble: { Component: Dribbble, metadata: DribbbleMetadata },
+    Drill: { Component: Drill, metadata: DrillMetadata },
+    Drone: { Component: Drone, metadata: DroneMetadata },
+    DropletOff: { Component: DropletOff, metadata: DropletOffMetadata },
+    Droplet: { Component: Droplet, metadata: DropletMetadata },
+    Droplets: { Component: Droplets, metadata: DropletsMetadata },
+    Drum: { Component: Drum, metadata: DrumMetadata },
+    Drumstick: { Component: Drumstick, metadata: DrumstickMetadata },
+    Dumbbell: { Component: Dumbbell, metadata: DumbbellMetadata },
+    EarOff: { Component: EarOff, metadata: EarOffMetadata },
+    Ear: { Component: Ear, metadata: EarMetadata },
+    EarthLock: { Component: EarthLock, metadata: EarthLockMetadata },
+    Earth: { Component: Earth, metadata: EarthMetadata },
+    Eclipse: { Component: Eclipse, metadata: EclipseMetadata },
+    EllipsisVertical: { Component: EllipsisVertical, metadata: EllipsisVerticalMetadata },
+    Ellipsis: { Component: Ellipsis, metadata: EllipsisMetadata },
+    Expand: { Component: Expand, metadata: ExpandMetadata },
+    ExternalLink: { Component: ExternalLink, metadata: ExternalLinkMetadata },
+    EyeClosed: { Component: EyeClosed, metadata: EyeClosedMetadata },
+    EyeOff: { Component: EyeOff, metadata: EyeOffMetadata },
+    Eye: { Component: Eye, metadata: EyeMetadata },
+    Facebook: { Component: Facebook, metadata: FacebookMetadata },
+    Fan: { Component: Fan, metadata: FanMetadata },
+    FastForward: { Component: FastForward, metadata: FastForwardMetadata },
+    Feather: { Component: Feather, metadata: FeatherMetadata },
+    Fence: { Component: Fence, metadata: FenceMetadata },
+    FerrisWheel: { Component: FerrisWheel, metadata: FerrisWheelMetadata },
+    Figma: { Component: Figma, metadata: FigmaMetadata },
+    Film: { Component: Film, metadata: FilmMetadata },
+    FingerprintPattern: { Component: FingerprintPattern, metadata: FingerprintPatternMetadata },
+    FireExtinguisher: { Component: FireExtinguisher, metadata: FireExtinguisherMetadata },
+    FishingHook: { Component: FishingHook, metadata: FishingHookMetadata },
+    FlagOff: { Component: FlagOff, metadata: FlagOffMetadata },
+    FlagTriangleLeft: { Component: FlagTriangleLeft, metadata: FlagTriangleLeftMetadata },
+    FlagTriangleRight: { Component: FlagTriangleRight, metadata: FlagTriangleRightMetadata },
+    Flag: { Component: Flag, metadata: FlagMetadata },
+    FlameKindling: { Component: FlameKindling, metadata: FlameKindlingMetadata },
+    Flame: { Component: Flame, metadata: FlameMetadata },
+    FlashlightOff: { Component: FlashlightOff, metadata: FlashlightOffMetadata },
+    Flashlight: { Component: Flashlight, metadata: FlashlightMetadata },
+    FlipHorizontal2: { Component: FlipHorizontal2, metadata: FlipHorizontal2Metadata },
+    FlipVertical2: { Component: FlipVertical2, metadata: FlipVertical2Metadata },
+    Focus: { Component: Focus, metadata: FocusMetadata },
+    FoldHorizontal: { Component: FoldHorizontal, metadata: FoldHorizontalMetadata },
+    FoldVertical: { Component: FoldVertical, metadata: FoldVerticalMetadata },
+    Footprints: { Component: Footprints, metadata: FootprintsMetadata },
+    Form: { Component: Form, metadata: FormMetadata },
+    Forward: { Component: Forward, metadata: ForwardMetadata },
+    Framer: { Component: Framer, metadata: FramerMetadata },
+    Frown: { Component: Frown, metadata: FrownMetadata },
+    Fuel: { Component: Fuel, metadata: FuelMetadata },
+    FunnelPlus: { Component: FunnelPlus, metadata: FunnelPlusMetadata },
+    FunnelX: { Component: FunnelX, metadata: FunnelXMetadata },
+    Funnel: { Component: Funnel, metadata: FunnelMetadata },
+    Gamepad2: { Component: Gamepad2, metadata: Gamepad2Metadata },
+    GamepadDirectional: { Component: GamepadDirectional, metadata: GamepadDirectionalMetadata },
+    Gamepad: { Component: Gamepad, metadata: GamepadMetadata },
+    Gauge: { Component: Gauge, metadata: GaugeMetadata },
+    Gavel: { Component: Gavel, metadata: GavelMetadata },
+    Gem: { Component: Gem, metadata: GemMetadata },
+    GeorgianLari: { Component: GeorgianLari, metadata: GeorgianLariMetadata },
+    Ghost: { Component: Ghost, metadata: GhostMetadata },
+    Gift: { Component: Gift, metadata: GiftMetadata },
+    Github: { Component: Github, metadata: GithubMetadata },
+    Gitlab: { Component: Gitlab, metadata: GitlabMetadata },
+    GlassWater: { Component: GlassWater, metadata: GlassWaterMetadata },
+    Glasses: { Component: Glasses, metadata: GlassesMetadata },
+    GlobeLock: { Component: GlobeLock, metadata: GlobeLockMetadata },
+    GlobeOff: { Component: GlobeOff, metadata: GlobeOffMetadata },
+    GlobeX: { Component: GlobeX, metadata: GlobeXMetadata },
+    Globe: { Component: Globe, metadata: GlobeMetadata },
+    Goal: { Component: Goal, metadata: GoalMetadata },
+    Gpu: { Component: Gpu, metadata: GpuMetadata },
+    GraduationCap: { Component: GraduationCap, metadata: GraduationCapMetadata },
+    Grape: { Component: Grape, metadata: GrapeMetadata },
+    Group: { Component: Group, metadata: GroupMetadata },
+    Guitar: { Component: Guitar, metadata: GuitarMetadata },
+    Ham: { Component: Ham, metadata: HamMetadata },
+    Hamburger: { Component: Hamburger, metadata: HamburgerMetadata },
+    Hammer: { Component: Hammer, metadata: HammerMetadata },
+    HandCoins: { Component: HandCoins, metadata: HandCoinsMetadata },
+    HandFist: { Component: HandFist, metadata: HandFistMetadata },
+    HandGrab: { Component: HandGrab, metadata: HandGrabMetadata },
+    HandHeart: { Component: HandHeart, metadata: HandHeartMetadata },
+    HandHelping: { Component: HandHelping, metadata: HandHelpingMetadata },
+    HandMetal: { Component: HandMetal, metadata: HandMetalMetadata },
+    HandPlatter: { Component: HandPlatter, metadata: HandPlatterMetadata },
+    Hand: { Component: Hand, metadata: HandMetadata },
+    Handbag: { Component: Handbag, metadata: HandbagMetadata },
+    Handshake: { Component: Handshake, metadata: HandshakeMetadata },
+    HardDriveDownload: { Component: HardDriveDownload, metadata: HardDriveDownloadMetadata },
+    HardDriveUpload: { Component: HardDriveUpload, metadata: HardDriveUploadMetadata },
+    HardDrive: { Component: HardDrive, metadata: HardDriveMetadata },
+    HardHat: { Component: HardHat, metadata: HardHatMetadata },
+    HatGlasses: { Component: HatGlasses, metadata: HatGlassesMetadata },
+    Haze: { Component: Haze, metadata: HazeMetadata },
+    Hd: { Component: Hd, metadata: HdMetadata },
+    HeartCrack: { Component: HeartCrack, metadata: HeartCrackMetadata },
+    HeartHandshake: { Component: HeartHandshake, metadata: HeartHandshakeMetadata },
+    HeartMinus: { Component: HeartMinus, metadata: HeartMinusMetadata },
+    HeartOff: { Component: HeartOff, metadata: HeartOffMetadata },
+    HeartPlus: { Component: HeartPlus, metadata: HeartPlusMetadata },
+    HeartPulse: { Component: HeartPulse, metadata: HeartPulseMetadata },
+    Heart: { Component: Heart, metadata: HeartMetadata },
+    Heater: { Component: Heater, metadata: HeaterMetadata },
+    Helicopter: { Component: Helicopter, metadata: HelicopterMetadata },
+    Hexagon: { Component: Hexagon, metadata: HexagonMetadata },
+    Highlighter: { Component: Highlighter, metadata: HighlighterMetadata },
+    History: { Component: History, metadata: HistoryMetadata },
+    HopOff: { Component: HopOff, metadata: HopOffMetadata },
+    Hop: { Component: Hop, metadata: HopMetadata },
+    Hourglass: { Component: Hourglass, metadata: HourglassMetadata },
+    Import: { Component: Import, metadata: ImportMetadata },
+    Inbox: { Component: Inbox, metadata: InboxMetadata },
+    Infinity: { Component: Infinity, metadata: InfinityMetadata },
+    Info: { Component: Info, metadata: InfoMetadata },
+    InspectionPanel: { Component: InspectionPanel, metadata: InspectionPanelMetadata },
+    Instagram: { Component: Instagram, metadata: InstagramMetadata },
+    IterationCcw: { Component: IterationCcw, metadata: IterationCcwMetadata },
+    IterationCw: { Component: IterationCw, metadata: IterationCwMetadata },
+    Joystick: { Component: Joystick, metadata: JoystickMetadata },
+    Kanban: { Component: Kanban, metadata: KanbanMetadata },
+    Kayak: { Component: Kayak, metadata: KayakMetadata },
+    LandPlot: { Component: LandPlot, metadata: LandPlotMetadata },
+    LassoSelect: { Component: LassoSelect, metadata: LassoSelectMetadata },
+    Lasso: { Component: Lasso, metadata: LassoMetadata },
+    Lectern: { Component: Lectern, metadata: LecternMetadata },
+    LensConcave: { Component: LensConcave, metadata: LensConcaveMetadata },
+    LensConvex: { Component: LensConvex, metadata: LensConvexMetadata },
+    LifeBuoy: { Component: LifeBuoy, metadata: LifeBuoyMetadata },
+    Ligature: { Component: Ligature, metadata: LigatureMetadata },
+    LineDotRightHorizontal: { Component: LineDotRightHorizontal, metadata: LineDotRightHorizontalMetadata },
+    LineSquiggle: { Component: LineSquiggle, metadata: LineSquiggleMetadata },
+    Link2Off: { Component: Link2Off, metadata: Link2OffMetadata },
+    Link2: { Component: Link2, metadata: Link2Metadata },
+    Link: { Component: Link, metadata: LinkMetadata },
+    Linkedin: { Component: Linkedin, metadata: LinkedinMetadata },
+    LoaderCircle: { Component: LoaderCircle, metadata: LoaderCircleMetadata },
+    LoaderPinwheel: { Component: LoaderPinwheel, metadata: LoaderPinwheelMetadata },
+    Loader: { Component: Loader, metadata: LoaderMetadata },
+    LogIn: { Component: LogIn, metadata: LogInMetadata },
+    LogOut: { Component: LogOut, metadata: LogOutMetadata },
+    Logs: { Component: Logs, metadata: LogsMetadata },
+    Lollipop: { Component: Lollipop, metadata: LollipopMetadata },
+    Luggage: { Component: Luggage, metadata: LuggageMetadata },
+    Magnet: { Component: Magnet, metadata: MagnetMetadata },
+    MarsStroke: { Component: MarsStroke, metadata: MarsStrokeMetadata },
+    Mars: { Component: Mars, metadata: MarsMetadata },
+    Martini: { Component: Martini, metadata: MartiniMetadata },
+    Maximize2: { Component: Maximize2, metadata: Maximize2Metadata },
+    Maximize: { Component: Maximize, metadata: MaximizeMetadata },
+    Medal: { Component: Medal, metadata: MedalMetadata },
+    Meh: { Component: Meh, metadata: MehMetadata },
+    MemoryStick: { Component: MemoryStick, metadata: MemoryStickMetadata },
+    Menu: { Component: Menu, metadata: MenuMetadata },
+    Merge: { Component: Merge, metadata: MergeMetadata },
+    Metronome: { Component: Metronome, metadata: MetronomeMetadata },
+    Microchip: { Component: Microchip, metadata: MicrochipMetadata },
+    Microscope: { Component: Microscope, metadata: MicroscopeMetadata },
+    Microwave: { Component: Microwave, metadata: MicrowaveMetadata },
+    Milestone: { Component: Milestone, metadata: MilestoneMetadata },
+    MilkOff: { Component: MilkOff, metadata: MilkOffMetadata },
+    Milk: { Component: Milk, metadata: MilkMetadata },
+    Minimize2: { Component: Minimize2, metadata: Minimize2Metadata },
+    Minimize: { Component: Minimize, metadata: MinimizeMetadata },
+    MirrorRectangular: { Component: MirrorRectangular, metadata: MirrorRectangularMetadata },
+    MirrorRound: { Component: MirrorRound, metadata: MirrorRoundMetadata },
+    MountainSnow: { Component: MountainSnow, metadata: MountainSnowMetadata },
+    Mountain: { Component: Mountain, metadata: MountainMetadata },
+    Newspaper: { Component: Newspaper, metadata: NewspaperMetadata },
+    NonBinary: { Component: NonBinary, metadata: NonBinaryMetadata },
+    OctagonAlert: { Component: OctagonAlert, metadata: OctagonAlertMetadata },
+    OctagonMinus: { Component: OctagonMinus, metadata: OctagonMinusMetadata },
+    OctagonPause: { Component: OctagonPause, metadata: OctagonPauseMetadata },
+    OctagonX: { Component: OctagonX, metadata: OctagonXMetadata },
+    Octagon: { Component: Octagon, metadata: OctagonMetadata },
+    Option: { Component: Option, metadata: OptionMetadata },
+    Origami: { Component: Origami, metadata: OrigamiMetadata },
+    Package2: { Component: Package2, metadata: Package2Metadata },
+    PackageCheck: { Component: PackageCheck, metadata: PackageCheckMetadata },
+    PackageMinus: { Component: PackageMinus, metadata: PackageMinusMetadata },
+    PackageOpen: { Component: PackageOpen, metadata: PackageOpenMetadata },
+    PackagePlus: { Component: PackagePlus, metadata: PackagePlusMetadata },
+    PackageSearch: { Component: PackageSearch, metadata: PackageSearchMetadata },
+    PackageX: { Component: PackageX, metadata: PackageXMetadata },
+    Package: { Component: Package, metadata: PackageMetadata },
+    ParkingMeter: { Component: ParkingMeter, metadata: ParkingMeterMetadata },
+    PartyPopper: { Component: PartyPopper, metadata: PartyPopperMetadata },
+    Pentagon: { Component: Pentagon, metadata: PentagonMetadata },
+    PersonStanding: { Component: PersonStanding, metadata: PersonStandingMetadata },
+    Piano: { Component: Piano, metadata: PianoMetadata },
+    Pickaxe: { Component: Pickaxe, metadata: PickaxeMetadata },
+    PictureInPicture2: { Component: PictureInPicture2, metadata: PictureInPicture2Metadata },
+    PictureInPicture: { Component: PictureInPicture, metadata: PictureInPictureMetadata },
+    PiggyBank: { Component: PiggyBank, metadata: PiggyBankMetadata },
+    PilcrowLeft: { Component: PilcrowLeft, metadata: PilcrowLeftMetadata },
+    PilcrowRight: { Component: PilcrowRight, metadata: PilcrowRightMetadata },
+    Pilcrow: { Component: Pilcrow, metadata: PilcrowMetadata },
+    PinOff: { Component: PinOff, metadata: PinOffMetadata },
+    Pin: { Component: Pin, metadata: PinMetadata },
+    Plug2: { Component: Plug2, metadata: Plug2Metadata },
+    PlugZap: { Component: PlugZap, metadata: PlugZapMetadata },
+    Plug: { Component: Plug, metadata: PlugMetadata },
+    PocketKnife: { Component: PocketKnife, metadata: PocketKnifeMetadata },
+    Pocket: { Component: Pocket, metadata: PocketMetadata },
+    Popcorn: { Component: Popcorn, metadata: PopcornMetadata },
+    Popsicle: { Component: Popsicle, metadata: PopsicleMetadata },
+    PowerOff: { Component: PowerOff, metadata: PowerOffMetadata },
+    Power: { Component: Power, metadata: PowerMetadata },
+    Puzzle: { Component: Puzzle, metadata: PuzzleMetadata },
+    Pyramid: { Component: Pyramid, metadata: PyramidMetadata },
+    QrCode: { Component: QrCode, metadata: QrCodeMetadata },
+    Quote: { Component: Quote, metadata: QuoteMetadata },
+    Radar: { Component: Radar, metadata: RadarMetadata },
+    Radiation: { Component: Radiation, metadata: RadiationMetadata },
+    Radical: { Component: Radical, metadata: RadicalMetadata },
+    RadioReceiver: { Component: RadioReceiver, metadata: RadioReceiverMetadata },
+    RadioTower: { Component: RadioTower, metadata: RadioTowerMetadata },
+    Radio: { Component: Radio, metadata: RadioMetadata },
+    Radius: { Component: Radius, metadata: RadiusMetadata },
+    RailSymbol: { Component: RailSymbol, metadata: RailSymbolMetadata },
+    Rainbow: { Component: Rainbow, metadata: RainbowMetadata },
+    Ratio: { Component: Ratio, metadata: RatioMetadata },
+    ReceiptCent: { Component: ReceiptCent, metadata: ReceiptCentMetadata },
+    ReceiptEuro: { Component: ReceiptEuro, metadata: ReceiptEuroMetadata },
+    ReceiptIndianRupee: { Component: ReceiptIndianRupee, metadata: ReceiptIndianRupeeMetadata },
+    ReceiptJapaneseYen: { Component: ReceiptJapaneseYen, metadata: ReceiptJapaneseYenMetadata },
+    ReceiptPoundSterling: { Component: ReceiptPoundSterling, metadata: ReceiptPoundSterlingMetadata },
+    ReceiptRussianRuble: { Component: ReceiptRussianRuble, metadata: ReceiptRussianRubleMetadata },
+    ReceiptSwissFranc: { Component: ReceiptSwissFranc, metadata: ReceiptSwissFrancMetadata },
+    ReceiptText: { Component: ReceiptText, metadata: ReceiptTextMetadata },
+    ReceiptTurkishLira: { Component: ReceiptTurkishLira, metadata: ReceiptTurkishLiraMetadata },
+    Receipt: { Component: Receipt, metadata: ReceiptMetadata },
+    RectangleCircle: { Component: RectangleCircle, metadata: RectangleCircleMetadata },
+    RectangleEllipsis: { Component: RectangleEllipsis, metadata: RectangleEllipsisMetadata },
+    RectangleGoggles: { Component: RectangleGoggles, metadata: RectangleGogglesMetadata },
+    RectangleHorizontal: { Component: RectangleHorizontal, metadata: RectangleHorizontalMetadata },
+    RectangleVertical: { Component: RectangleVertical, metadata: RectangleVerticalMetadata },
+    Recycle: { Component: Recycle, metadata: RecycleMetadata },
+    RefreshCcwDot: { Component: RefreshCcwDot, metadata: RefreshCcwDotMetadata },
+    RefreshCcw: { Component: RefreshCcw, metadata: RefreshCcwMetadata },
+    RefreshCwOff: { Component: RefreshCwOff, metadata: RefreshCwOffMetadata },
+    RefreshCw: { Component: RefreshCw, metadata: RefreshCwMetadata },
+    Refrigerator: { Component: Refrigerator, metadata: RefrigeratorMetadata },
+    Regex: { Component: Regex, metadata: RegexMetadata },
+    Repeat1: { Component: Repeat1, metadata: Repeat1Metadata },
+    Repeat2: { Component: Repeat2, metadata: Repeat2Metadata },
+    Repeat: { Component: Repeat, metadata: RepeatMetadata },
+    ReplaceAll: { Component: ReplaceAll, metadata: ReplaceAllMetadata },
+    Replace: { Component: Replace, metadata: ReplaceMetadata },
+    ReplyAll: { Component: ReplyAll, metadata: ReplyAllMetadata },
+    Reply: { Component: Reply, metadata: ReplyMetadata },
+    Ribbon: { Component: Ribbon, metadata: RibbonMetadata },
+    Rocket: { Component: Rocket, metadata: RocketMetadata },
+    RockingChair: { Component: RockingChair, metadata: RockingChairMetadata },
+    RollerCoaster: { Component: RollerCoaster, metadata: RollerCoasterMetadata },
+    Rose: { Component: Rose, metadata: RoseMetadata },
+    Rotate3d: { Component: Rotate3d, metadata: Rotate3dMetadata },
+    RotateCcwKey: { Component: RotateCcwKey, metadata: RotateCcwKeyMetadata },
+    RotateCcwSquare: { Component: RotateCcwSquare, metadata: RotateCcwSquareMetadata },
+    RotateCcw: { Component: RotateCcw, metadata: RotateCcwMetadata },
+    RotateCwSquare: { Component: RotateCwSquare, metadata: RotateCwSquareMetadata },
+    RotateCw: { Component: RotateCw, metadata: RotateCwMetadata },
+    RouteOff: { Component: RouteOff, metadata: RouteOffMetadata },
+    Route: { Component: Route, metadata: RouteMetadata },
+    Router: { Component: Router, metadata: RouterMetadata },
+    Rss: { Component: Rss, metadata: RssMetadata },
+    RulerDimensionLine: { Component: RulerDimensionLine, metadata: RulerDimensionLineMetadata },
+    Ruler: { Component: Ruler, metadata: RulerMetadata },
+    RussianRuble: { Component: RussianRuble, metadata: RussianRubleMetadata },
+    Sailboat: { Component: Sailboat, metadata: SailboatMetadata },
+    SatelliteDish: { Component: SatelliteDish, metadata: SatelliteDishMetadata },
+    Satellite: { Component: Satellite, metadata: SatelliteMetadata },
+    SaudiRiyal: { Component: SaudiRiyal, metadata: SaudiRiyalMetadata },
+    SaveAll: { Component: SaveAll, metadata: SaveAllMetadata },
+    SaveOff: { Component: SaveOff, metadata: SaveOffMetadata },
+    Save: { Component: Save, metadata: SaveMetadata },
+    Scale3d: { Component: Scale3d, metadata: Scale3dMetadata },
+    Scale: { Component: Scale, metadata: ScaleMetadata },
+    Scaling: { Component: Scaling, metadata: ScalingMetadata },
+    ScissorsLineDashed: { Component: ScissorsLineDashed, metadata: ScissorsLineDashedMetadata },
+    Scissors: { Component: Scissors, metadata: ScissorsMetadata },
+    Scooter: { Component: Scooter, metadata: ScooterMetadata },
+    ScrollText: { Component: ScrollText, metadata: ScrollTextMetadata },
+    Scroll: { Component: Scroll, metadata: ScrollMetadata },
+    SearchAlert: { Component: SearchAlert, metadata: SearchAlertMetadata },
+    SearchCheck: { Component: SearchCheck, metadata: SearchCheckMetadata },
+    SearchCode: { Component: SearchCode, metadata: SearchCodeMetadata },
+    SearchSlash: { Component: SearchSlash, metadata: SearchSlashMetadata },
+    SearchX: { Component: SearchX, metadata: SearchXMetadata },
+    Search: { Component: Search, metadata: SearchMetadata },
+    Section: { Component: Section, metadata: SectionMetadata },
+    SendHorizontal: { Component: SendHorizontal, metadata: SendHorizontalMetadata },
+    SendToBack: { Component: SendToBack, metadata: SendToBackMetadata },
+    Send: { Component: Send, metadata: SendMetadata },
+    ServerCog: { Component: ServerCog, metadata: ServerCogMetadata },
+    ServerCrash: { Component: ServerCrash, metadata: ServerCrashMetadata },
+    ServerOff: { Component: ServerOff, metadata: ServerOffMetadata },
+    Server: { Component: Server, metadata: ServerMetadata },
+    Settings2: { Component: Settings2, metadata: Settings2Metadata },
+    Settings: { Component: Settings, metadata: SettingsMetadata },
+    Shapes: { Component: Shapes, metadata: ShapesMetadata },
+    Share2: { Component: Share2, metadata: Share2Metadata },
+    Share: { Component: Share, metadata: ShareMetadata },
+    Sheet: { Component: Sheet, metadata: SheetMetadata },
+    ShelvingUnit: { Component: ShelvingUnit, metadata: ShelvingUnitMetadata },
+    ShipWheel: { Component: ShipWheel, metadata: ShipWheelMetadata },
+    Ship: { Component: Ship, metadata: ShipMetadata },
+    Shirt: { Component: Shirt, metadata: ShirtMetadata },
+    ShoppingBag: { Component: ShoppingBag, metadata: ShoppingBagMetadata },
+    ShoppingBasket: { Component: ShoppingBasket, metadata: ShoppingBasketMetadata },
+    ShoppingCart: { Component: ShoppingCart, metadata: ShoppingCartMetadata },
+    Shovel: { Component: Shovel, metadata: ShovelMetadata },
+    ShowerHead: { Component: ShowerHead, metadata: ShowerHeadMetadata },
+    Shredder: { Component: Shredder, metadata: ShredderMetadata },
+    Shrink: { Component: Shrink, metadata: ShrinkMetadata },
+    Shuffle: { Component: Shuffle, metadata: ShuffleMetadata },
+    Sigma: { Component: Sigma, metadata: SigmaMetadata },
+    Signature: { Component: Signature, metadata: SignatureMetadata },
+    SignpostBig: { Component: SignpostBig, metadata: SignpostBigMetadata },
+    Signpost: { Component: Signpost, metadata: SignpostMetadata },
+    Siren: { Component: Siren, metadata: SirenMetadata },
+    Skull: { Component: Skull, metadata: SkullMetadata },
+    Slack: { Component: Slack, metadata: SlackMetadata },
+    Slash: { Component: Slash, metadata: SlashMetadata },
+    Slice: { Component: Slice, metadata: SliceMetadata },
+    SlidersHorizontal: { Component: SlidersHorizontal, metadata: SlidersHorizontalMetadata },
+    SlidersVertical: { Component: SlidersVertical, metadata: SlidersVerticalMetadata },
+    SmartphoneCharging: { Component: SmartphoneCharging, metadata: SmartphoneChargingMetadata },
+    Snowflake: { Component: Snowflake, metadata: SnowflakeMetadata },
+    SoapDispenserDroplet: { Component: SoapDispenserDroplet, metadata: SoapDispenserDropletMetadata },
+    Sofa: { Component: Sofa, metadata: SofaMetadata },
+    SolarPanel: { Component: SolarPanel, metadata: SolarPanelMetadata },
+    Soup: { Component: Soup, metadata: SoupMetadata },
+    Space: { Component: Space, metadata: SpaceMetadata },
+    Spade: { Component: Spade, metadata: SpadeMetadata },
+    Sparkle: { Component: Sparkle, metadata: SparkleMetadata },
+    Sparkles: { Component: Sparkles, metadata: SparklesMetadata },
+    Speech: { Component: Speech, metadata: SpeechMetadata },
+    SplinePointer: { Component: SplinePointer, metadata: SplinePointerMetadata },
+    Spline: { Component: Spline, metadata: SplineMetadata },
+    Split: { Component: Split, metadata: SplitMetadata },
+    Spool: { Component: Spool, metadata: SpoolMetadata },
+    Spotlight: { Component: Spotlight, metadata: SpotlightMetadata },
+    SprayCan: { Component: SprayCan, metadata: SprayCanMetadata },
+    Stamp: { Component: Stamp, metadata: StampMetadata },
+    StarHalf: { Component: StarHalf, metadata: StarHalfMetadata },
+    StarOff: { Component: StarOff, metadata: StarOffMetadata },
+    Star: { Component: Star, metadata: StarMetadata },
+    Sticker: { Component: Sticker, metadata: StickerMetadata },
+    StickyNote: { Component: StickyNote, metadata: StickyNoteMetadata },
+    Stone: { Component: Stone, metadata: StoneMetadata },
+    Strikethrough: { Component: Strikethrough, metadata: StrikethroughMetadata },
+    Subscript: { Component: Subscript, metadata: SubscriptMetadata },
+    Superscript: { Component: Superscript, metadata: SuperscriptMetadata },
+    SwatchBook: { Component: SwatchBook, metadata: SwatchBookMetadata },
+    SwitchCamera: { Component: SwitchCamera, metadata: SwitchCameraMetadata },
+    Sword: { Component: Sword, metadata: SwordMetadata },
+    Swords: { Component: Swords, metadata: SwordsMetadata },
+    Tag: { Component: Tag, metadata: TagMetadata },
+    Tags: { Component: Tags, metadata: TagsMetadata },
+    Tangent: { Component: Tangent, metadata: TangentMetadata },
+    Target: { Component: Target, metadata: TargetMetadata },
+    Telescope: { Component: Telescope, metadata: TelescopeMetadata },
+    Terminal: { Component: Terminal, metadata: TerminalMetadata },
+    Theater: { Component: Theater, metadata: TheaterMetadata },
+    ThumbsDown: { Component: ThumbsDown, metadata: ThumbsDownMetadata },
+    ThumbsUp: { Component: ThumbsUp, metadata: ThumbsUpMetadata },
+    TicketCheck: { Component: TicketCheck, metadata: TicketCheckMetadata },
+    TicketMinus: { Component: TicketMinus, metadata: TicketMinusMetadata },
+    TicketPercent: { Component: TicketPercent, metadata: TicketPercentMetadata },
+    TicketPlus: { Component: TicketPlus, metadata: TicketPlusMetadata },
+    TicketSlash: { Component: TicketSlash, metadata: TicketSlashMetadata },
+    TicketX: { Component: TicketX, metadata: TicketXMetadata },
+    Ticket: { Component: Ticket, metadata: TicketMetadata },
+    TicketsPlane: { Component: TicketsPlane, metadata: TicketsPlaneMetadata },
+    Tickets: { Component: Tickets, metadata: TicketsMetadata },
+    TimerOff: { Component: TimerOff, metadata: TimerOffMetadata },
+    TimerReset: { Component: TimerReset, metadata: TimerResetMetadata },
+    Timer: { Component: Timer, metadata: TimerMetadata },
+    ToggleLeft: { Component: ToggleLeft, metadata: ToggleLeftMetadata },
+    ToggleRight: { Component: ToggleRight, metadata: ToggleRightMetadata },
+    Toilet: { Component: Toilet, metadata: ToiletMetadata },
+    ToolCase: { Component: ToolCase, metadata: ToolCaseMetadata },
+    Toolbox: { Component: Toolbox, metadata: ToolboxMetadata },
+    Tornado: { Component: Tornado, metadata: TornadoMetadata },
+    Torus: { Component: Torus, metadata: TorusMetadata },
+    TowelRack: { Component: TowelRack, metadata: TowelRackMetadata },
+    TowerControl: { Component: TowerControl, metadata: TowerControlMetadata },
+    ToyBrick: { Component: ToyBrick, metadata: ToyBrickMetadata },
+    Transgender: { Component: Transgender, metadata: TransgenderMetadata },
+    Trash2: { Component: Trash2, metadata: Trash2Metadata },
+    Trash: { Component: Trash, metadata: TrashMetadata },
+    Trello: { Component: Trello, metadata: TrelloMetadata },
+    TriangleAlert: { Component: TriangleAlert, metadata: TriangleAlertMetadata },
+    Trophy: { Component: Trophy, metadata: TrophyMetadata },
+    TurkishLira: { Component: TurkishLira, metadata: TurkishLiraMetadata },
+    Turntable: { Component: Turntable, metadata: TurntableMetadata },
+    Twitch: { Component: Twitch, metadata: TwitchMetadata },
+    Twitter: { Component: Twitter, metadata: TwitterMetadata },
+    UmbrellaOff: { Component: UmbrellaOff, metadata: UmbrellaOffMetadata },
+    Umbrella: { Component: Umbrella, metadata: UmbrellaMetadata },
+    Underline: { Component: Underline, metadata: UnderlineMetadata },
+    UnfoldHorizontal: { Component: UnfoldHorizontal, metadata: UnfoldHorizontalMetadata },
+    UnfoldVertical: { Component: UnfoldVertical, metadata: UnfoldVerticalMetadata },
+    Ungroup: { Component: Ungroup, metadata: UngroupMetadata },
+    Unlink2: { Component: Unlink2, metadata: Unlink2Metadata },
+    Unlink: { Component: Unlink, metadata: UnlinkMetadata },
+    Unplug: { Component: Unplug, metadata: UnplugMetadata },
+    Upload: { Component: Upload, metadata: UploadMetadata },
+    Usb: { Component: Usb, metadata: UsbMetadata },
+    UtensilsCrossed: { Component: UtensilsCrossed, metadata: UtensilsCrossedMetadata },
+    Utensils: { Component: Utensils, metadata: UtensilsMetadata },
+    UtilityPole: { Component: UtilityPole, metadata: UtilityPoleMetadata },
+    Van: { Component: Van, metadata: VanMetadata },
+    Variable: { Component: Variable, metadata: VariableMetadata },
+    Vault: { Component: Vault, metadata: VaultMetadata },
+    VectorSquare: { Component: VectorSquare, metadata: VectorSquareMetadata },
+    Vegan: { Component: Vegan, metadata: VeganMetadata },
+    VenetianMask: { Component: VenetianMask, metadata: VenetianMaskMetadata },
+    VenusAndMars: { Component: VenusAndMars, metadata: VenusAndMarsMetadata },
+    Venus: { Component: Venus, metadata: VenusMetadata },
+    VibrateOff: { Component: VibrateOff, metadata: VibrateOffMetadata },
+    Vibrate: { Component: Vibrate, metadata: VibrateMetadata },
+    View: { Component: View, metadata: ViewMetadata },
+    Voicemail: { Component: Voicemail, metadata: VoicemailMetadata },
+    Volleyball: { Component: Volleyball, metadata: VolleyballMetadata },
+    Vote: { Component: Vote, metadata: VoteMetadata },
+    Wallpaper: { Component: Wallpaper, metadata: WallpaperMetadata },
+    WandSparkles: { Component: WandSparkles, metadata: WandSparklesMetadata },
+    Wand: { Component: Wand, metadata: WandMetadata },
+    Warehouse: { Component: Warehouse, metadata: WarehouseMetadata },
+    WavesArrowDown: { Component: WavesArrowDown, metadata: WavesArrowDownMetadata },
+    WavesArrowUp: { Component: WavesArrowUp, metadata: WavesArrowUpMetadata },
+    WavesLadder: { Component: WavesLadder, metadata: WavesLadderMetadata },
+    Waves: { Component: Waves, metadata: WavesMetadata },
+    Waypoints: { Component: Waypoints, metadata: WaypointsMetadata },
+    Webcam: { Component: Webcam, metadata: WebcamMetadata },
+    WebhookOff: { Component: WebhookOff, metadata: WebhookOffMetadata },
+    Webhook: { Component: Webhook, metadata: WebhookMetadata },
+    WeightTilde: { Component: WeightTilde, metadata: WeightTildeMetadata },
+    Weight: { Component: Weight, metadata: WeightMetadata },
+    WheatOff: { Component: WheatOff, metadata: WheatOffMetadata },
+    Wheat: { Component: Wheat, metadata: WheatMetadata },
+    WholeWord: { Component: WholeWord, metadata: WholeWordMetadata },
+    WindArrowDown: { Component: WindArrowDown, metadata: WindArrowDownMetadata },
+    Wind: { Component: Wind, metadata: WindMetadata },
+    WineOff: { Component: WineOff, metadata: WineOffMetadata },
+    Wine: { Component: Wine, metadata: WineMetadata },
+    Workflow: { Component: Workflow, metadata: WorkflowMetadata },
+    Wrench: { Component: Wrench, metadata: WrenchMetadata },
+    XLineTop: { Component: XLineTop, metadata: XLineTopMetadata },
+    X: { Component: X, metadata: XMetadata },
+    Youtube: { Component: Youtube, metadata: YoutubeMetadata },
+    ZapOff: { Component: ZapOff, metadata: ZapOffMetadata },
+    Zap: { Component: Zap, metadata: ZapMetadata },
+    ZoomIn: { Component: ZoomIn, metadata: ZoomInMetadata },
+    ZoomOut: { Component: ZoomOut, metadata: ZoomOutMetadata },
+  },
+  panel: {
+    PanelBottomClose: { Component: PanelBottomClose, metadata: PanelBottomCloseMetadata },
+    PanelBottomDashed: { Component: PanelBottomDashed, metadata: PanelBottomDashedMetadata },
+    PanelBottomOpen: { Component: PanelBottomOpen, metadata: PanelBottomOpenMetadata },
+    PanelBottom: { Component: PanelBottom, metadata: PanelBottomMetadata },
+    PanelLeftClose: { Component: PanelLeftClose, metadata: PanelLeftCloseMetadata },
+    PanelLeftDashed: { Component: PanelLeftDashed, metadata: PanelLeftDashedMetadata },
+    PanelLeftOpen: { Component: PanelLeftOpen, metadata: PanelLeftOpenMetadata },
+    PanelLeftRightDashed: { Component: PanelLeftRightDashed, metadata: PanelLeftRightDashedMetadata },
+    PanelLeft: { Component: PanelLeft, metadata: PanelLeftMetadata },
+    PanelRightClose: { Component: PanelRightClose, metadata: PanelRightCloseMetadata },
+    PanelRightDashed: { Component: PanelRightDashed, metadata: PanelRightDashedMetadata },
+    PanelRightOpen: { Component: PanelRightOpen, metadata: PanelRightOpenMetadata },
+    PanelRight: { Component: PanelRight, metadata: PanelRightMetadata },
+    PanelTopBottomDashed: { Component: PanelTopBottomDashed, metadata: PanelTopBottomDashedMetadata },
+    PanelTopClose: { Component: PanelTopClose, metadata: PanelTopCloseMetadata },
+    PanelTopDashed: { Component: PanelTopDashed, metadata: PanelTopDashedMetadata },
+    PanelTopOpen: { Component: PanelTopOpen, metadata: PanelTopOpenMetadata },
+    PanelTop: { Component: PanelTop, metadata: PanelTopMetadata },
+    PanelsLeftBottom: { Component: PanelsLeftBottom, metadata: PanelsLeftBottomMetadata },
+    PanelsRightBottom: { Component: PanelsRightBottom, metadata: PanelsRightBottomMetadata },
+    PanelsTopLeft: { Component: PanelsTopLeft, metadata: PanelsTopLeftMetadata },
+  },
+  scan: {
+    ScanBarcode: { Component: ScanBarcode, metadata: ScanBarcodeMetadata },
+    ScanEye: { Component: ScanEye, metadata: ScanEyeMetadata },
+    ScanFace: { Component: ScanFace, metadata: ScanFaceMetadata },
+    ScanHeart: { Component: ScanHeart, metadata: ScanHeartMetadata },
+    ScanLine: { Component: ScanLine, metadata: ScanLineMetadata },
+    ScanQrCode: { Component: ScanQrCode, metadata: ScanQrCodeMetadata },
+    ScanSearch: { Component: ScanSearch, metadata: ScanSearchMetadata },
+    ScanText: { Component: ScanText, metadata: ScanTextMetadata },
+    Scan: { Component: Scan, metadata: ScanMetadata },
+  },
+  security: {
+    AlarmFilled: { Component: AlarmFilled, metadata: AlarmFilledMetadata },
+    AlarmRounded: { Component: AlarmRounded, metadata: AlarmRoundedMetadata },
+    CheckFilled: { Component: CheckFilled, metadata: CheckFilledMetadata },
+    CheckRounded: { Component: CheckRounded, metadata: CheckRoundedMetadata },
+    EyeSlashFilled: { Component: EyeSlashFilled, metadata: EyeSlashFilledMetadata },
+    EyeSlashRounded: { Component: EyeSlashRounded, metadata: EyeSlashRoundedMetadata },
+    EyeFilled: { Component: EyeFilled, metadata: EyeFilledMetadata },
+    EyeRounded: { Component: EyeRounded, metadata: EyeRoundedMetadata },
+    FingerCricleFilled: { Component: FingerCricleFilled, metadata: FingerCricleFilledMetadata },
+    FingerCricleRounded: { Component: FingerCricleRounded, metadata: FingerCricleRoundedMetadata },
+    FingerScanFilled: { Component: FingerScanFilled, metadata: FingerScanFilledMetadata },
+    FingerScanRounded: { Component: FingerScanRounded, metadata: FingerScanRoundedMetadata },
+    KeyRound: { Component: KeyRound, metadata: KeyRoundMetadata },
+    KeySquare: { Component: KeySquare, metadata: KeySquareMetadata },
+    KeySquareFilled: { Component: KeySquareFilled, metadata: KeySquareFilledMetadata },
+    KeySquareRounded: { Component: KeySquareRounded, metadata: KeySquareRoundedMetadata },
+    Key: { Component: Key, metadata: KeyMetadata },
+    KeyFilled: { Component: KeyFilled, metadata: KeyFilledMetadata },
+    KeyRounded: { Component: KeyRounded, metadata: KeyRoundedMetadata },
+    Lock1Filled: { Component: Lock1Filled, metadata: Lock1FilledMetadata },
+    Lock1Rounded: { Component: Lock1Rounded, metadata: Lock1RoundedMetadata },
+    LockCircleFilled: { Component: LockCircleFilled, metadata: LockCircleFilledMetadata },
+    LockCircleRounded: { Component: LockCircleRounded, metadata: LockCircleRoundedMetadata },
+    LockKeyholeOpen: { Component: LockKeyholeOpen, metadata: LockKeyholeOpenMetadata },
+    LockKeyhole: { Component: LockKeyhole, metadata: LockKeyholeMetadata },
+    LockOpen: { Component: LockOpen, metadata: LockOpenMetadata },
+    LockSlashFilled: { Component: LockSlashFilled, metadata: LockSlashFilledMetadata },
+    LockSlashRounded: { Component: LockSlashRounded, metadata: LockSlashRoundedMetadata },
+    Lock: { Component: Lock, metadata: LockMetadata },
+    LockFilled: { Component: LockFilled, metadata: LockFilledMetadata },
+    LockRounded: { Component: LockRounded, metadata: LockRoundedMetadata },
+    PasswordCheckFilled: { Component: PasswordCheckFilled, metadata: PasswordCheckFilledMetadata },
+    PasswordCheckRounded: { Component: PasswordCheckRounded, metadata: PasswordCheckRoundedMetadata },
+    ScanBarcodeFilled: { Component: ScanBarcodeFilled, metadata: ScanBarcodeFilledMetadata },
+    ScanBarcodeRounded: { Component: ScanBarcodeRounded, metadata: ScanBarcodeRoundedMetadata },
+    ScanFilled: { Component: ScanFilled, metadata: ScanFilledMetadata },
+    ScanRounded: { Component: ScanRounded, metadata: ScanRoundedMetadata },
+    ScannerFilled: { Component: ScannerFilled, metadata: ScannerFilledMetadata },
+    ScannerRounded: { Component: ScannerRounded, metadata: ScannerRoundedMetadata },
+    ScanningFilled: { Component: ScanningFilled, metadata: ScanningFilledMetadata },
+    ScanningRounded: { Component: ScanningRounded, metadata: ScanningRoundedMetadata },
+    SecuritySafeFilled: { Component: SecuritySafeFilled, metadata: SecuritySafeFilledMetadata },
+    SecuritySafeRounded: { Component: SecuritySafeRounded, metadata: SecuritySafeRoundedMetadata },
+    SecurityUserFilled: { Component: SecurityUserFilled, metadata: SecurityUserFilledMetadata },
+    SecurityUserRounded: { Component: SecurityUserRounded, metadata: SecurityUserRoundedMetadata },
+    SecurityFilled: { Component: SecurityFilled, metadata: SecurityFilledMetadata },
+    SecurityRounded: { Component: SecurityRounded, metadata: SecurityRoundedMetadata },
+    ShieldCrossFilled: { Component: ShieldCrossFilled, metadata: ShieldCrossFilledMetadata },
+    ShieldCrossRounded: { Component: ShieldCrossRounded, metadata: ShieldCrossRoundedMetadata },
+    ShieldSearchFilled: { Component: ShieldSearchFilled, metadata: ShieldSearchFilledMetadata },
+    ShieldSearchRounded: { Component: ShieldSearchRounded, metadata: ShieldSearchRoundedMetadata },
+    ShieldSecurityFilled: { Component: ShieldSecurityFilled, metadata: ShieldSecurityFilledMetadata },
+    ShieldSecurityRounded: { Component: ShieldSecurityRounded, metadata: ShieldSecurityRoundedMetadata },
+    ShieldSlashFilled: { Component: ShieldSlashFilled, metadata: ShieldSlashFilledMetadata },
+    ShieldSlashRounded: { Component: ShieldSlashRounded, metadata: ShieldSlashRoundedMetadata },
+    ShieldTickFilled: { Component: ShieldTickFilled, metadata: ShieldTickFilledMetadata },
+    ShieldTickRounded: { Component: ShieldTickRounded, metadata: ShieldTickRoundedMetadata },
+    ShieldRounded: { Component: ShieldRounded, metadata: ShieldRoundedMetadata },
+    UnlockFilled: { Component: UnlockFilled, metadata: UnlockFilledMetadata },
+    UnlockRounded: { Component: UnlockRounded, metadata: UnlockRoundedMetadata },
+  },
+  shapes: {
+    Cone: { Component: Cone, metadata: ConeMetadata },
+    TriangleDashed: { Component: TriangleDashed, metadata: TriangleDashedMetadata },
+    TriangleRight: { Component: TriangleRight, metadata: TriangleRightMetadata },
+    Triangle: { Component: Triangle, metadata: TriangleMetadata },
+  },
+  shield: {
+    ShieldAlert: { Component: ShieldAlert, metadata: ShieldAlertMetadata },
+    ShieldBan: { Component: ShieldBan, metadata: ShieldBanMetadata },
+    ShieldCheck: { Component: ShieldCheck, metadata: ShieldCheckMetadata },
+    ShieldEllipsis: { Component: ShieldEllipsis, metadata: ShieldEllipsisMetadata },
+    ShieldHalf: { Component: ShieldHalf, metadata: ShieldHalfMetadata },
+    ShieldMinus: { Component: ShieldMinus, metadata: ShieldMinusMetadata },
+    ShieldOff: { Component: ShieldOff, metadata: ShieldOffMetadata },
+    ShieldPlus: { Component: ShieldPlus, metadata: ShieldPlusMetadata },
+    ShieldQuestionMark: { Component: ShieldQuestionMark, metadata: ShieldQuestionMarkMetadata },
+    ShieldUser: { Component: ShieldUser, metadata: ShieldUserMetadata },
+    ShieldX: { Component: ShieldX, metadata: ShieldXMetadata },
+    Shield: { Component: Shield, metadata: ShieldMetadata },
+  },
+  square: {
+    SquareActivity: { Component: SquareActivity, metadata: SquareActivityMetadata },
+    SquareArrowDownLeft: { Component: SquareArrowDownLeft, metadata: SquareArrowDownLeftMetadata },
+    SquareArrowDownRight: { Component: SquareArrowDownRight, metadata: SquareArrowDownRightMetadata },
+    SquareArrowDown: { Component: SquareArrowDown, metadata: SquareArrowDownMetadata },
+    SquareArrowLeft: { Component: SquareArrowLeft, metadata: SquareArrowLeftMetadata },
+    SquareArrowOutDownLeft: { Component: SquareArrowOutDownLeft, metadata: SquareArrowOutDownLeftMetadata },
+    SquareArrowOutDownRight: { Component: SquareArrowOutDownRight, metadata: SquareArrowOutDownRightMetadata },
+    SquareArrowOutUpLeft: { Component: SquareArrowOutUpLeft, metadata: SquareArrowOutUpLeftMetadata },
+    SquareArrowOutUpRight: { Component: SquareArrowOutUpRight, metadata: SquareArrowOutUpRightMetadata },
+    SquareArrowRightEnter: { Component: SquareArrowRightEnter, metadata: SquareArrowRightEnterMetadata },
+    SquareArrowRightExit: { Component: SquareArrowRightExit, metadata: SquareArrowRightExitMetadata },
+    SquareArrowRight: { Component: SquareArrowRight, metadata: SquareArrowRightMetadata },
+    SquareArrowUpLeft: { Component: SquareArrowUpLeft, metadata: SquareArrowUpLeftMetadata },
+    SquareArrowUpRight: { Component: SquareArrowUpRight, metadata: SquareArrowUpRightMetadata },
+    SquareArrowUp: { Component: SquareArrowUp, metadata: SquareArrowUpMetadata },
+    SquareAsterisk: { Component: SquareAsterisk, metadata: SquareAsteriskMetadata },
+    SquareBottomDashedScissors: { Component: SquareBottomDashedScissors, metadata: SquareBottomDashedScissorsMetadata },
+    SquareCenterlineDashedHorizontal: { Component: SquareCenterlineDashedHorizontal, metadata: SquareCenterlineDashedHorizontalMetadata },
+    SquareCenterlineDashedVertical: { Component: SquareCenterlineDashedVertical, metadata: SquareCenterlineDashedVerticalMetadata },
+    SquareChartGantt: { Component: SquareChartGantt, metadata: SquareChartGanttMetadata },
+    SquareCheckBig: { Component: SquareCheckBig, metadata: SquareCheckBigMetadata },
+    SquareCheck: { Component: SquareCheck, metadata: SquareCheckMetadata },
+    SquareChevronDown: { Component: SquareChevronDown, metadata: SquareChevronDownMetadata },
+    SquareChevronLeft: { Component: SquareChevronLeft, metadata: SquareChevronLeftMetadata },
+    SquareChevronRight: { Component: SquareChevronRight, metadata: SquareChevronRightMetadata },
+    SquareChevronUp: { Component: SquareChevronUp, metadata: SquareChevronUpMetadata },
+    SquareCode: { Component: SquareCode, metadata: SquareCodeMetadata },
+    SquareDashedBottomCode: { Component: SquareDashedBottomCode, metadata: SquareDashedBottomCodeMetadata },
+    SquareDashedBottom: { Component: SquareDashedBottom, metadata: SquareDashedBottomMetadata },
+    SquareDashedKanban: { Component: SquareDashedKanban, metadata: SquareDashedKanbanMetadata },
+    SquareDashedMousePointer: { Component: SquareDashedMousePointer, metadata: SquareDashedMousePointerMetadata },
+    SquareDashedTopSolid: { Component: SquareDashedTopSolid, metadata: SquareDashedTopSolidMetadata },
+    SquareDashed: { Component: SquareDashed, metadata: SquareDashedMetadata },
+    SquareDivide: { Component: SquareDivide, metadata: SquareDivideMetadata },
+    SquareDot: { Component: SquareDot, metadata: SquareDotMetadata },
+    SquareEqual: { Component: SquareEqual, metadata: SquareEqualMetadata },
+    SquareFunction: { Component: SquareFunction, metadata: SquareFunctionMetadata },
+    SquareKanban: { Component: SquareKanban, metadata: SquareKanbanMetadata },
+    SquareLibrary: { Component: SquareLibrary, metadata: SquareLibraryMetadata },
+    SquareM: { Component: SquareM, metadata: SquareMMetadata },
+    SquareMenu: { Component: SquareMenu, metadata: SquareMenuMetadata },
+    SquareMinus: { Component: SquareMinus, metadata: SquareMinusMetadata },
+    SquareMousePointer: { Component: SquareMousePointer, metadata: SquareMousePointerMetadata },
+    SquareParkingOff: { Component: SquareParkingOff, metadata: SquareParkingOffMetadata },
+    SquareParking: { Component: SquareParking, metadata: SquareParkingMetadata },
+    SquarePause: { Component: SquarePause, metadata: SquarePauseMetadata },
+    SquarePen: { Component: SquarePen, metadata: SquarePenMetadata },
+    SquarePercent: { Component: SquarePercent, metadata: SquarePercentMetadata },
+    SquarePi: { Component: SquarePi, metadata: SquarePiMetadata },
+    SquarePilcrow: { Component: SquarePilcrow, metadata: SquarePilcrowMetadata },
+    SquarePlay: { Component: SquarePlay, metadata: SquarePlayMetadata },
+    SquarePlus: { Component: SquarePlus, metadata: SquarePlusMetadata },
+    SquarePower: { Component: SquarePower, metadata: SquarePowerMetadata },
+    SquareRadical: { Component: SquareRadical, metadata: SquareRadicalMetadata },
+    SquareRoundCorner: { Component: SquareRoundCorner, metadata: SquareRoundCornerMetadata },
+    SquareScissors: { Component: SquareScissors, metadata: SquareScissorsMetadata },
+    SquareSigma: { Component: SquareSigma, metadata: SquareSigmaMetadata },
+    SquareSlash: { Component: SquareSlash, metadata: SquareSlashMetadata },
+    SquareSplitHorizontal: { Component: SquareSplitHorizontal, metadata: SquareSplitHorizontalMetadata },
+    SquareSplitVertical: { Component: SquareSplitVertical, metadata: SquareSplitVerticalMetadata },
+    SquareSquare: { Component: SquareSquare, metadata: SquareSquareMetadata },
+    SquareStack: { Component: SquareStack, metadata: SquareStackMetadata },
+    SquareStar: { Component: SquareStar, metadata: SquareStarMetadata },
+    SquareStop: { Component: SquareStop, metadata: SquareStopMetadata },
+    SquareTerminal: { Component: SquareTerminal, metadata: SquareTerminalMetadata },
+    SquareUserRound: { Component: SquareUserRound, metadata: SquareUserRoundMetadata },
+    SquareUser: { Component: SquareUser, metadata: SquareUserMetadata },
+    SquareX: { Component: SquareX, metadata: SquareXMetadata },
+    Square: { Component: Square, metadata: SquareMetadata },
+    SquaresExclude: { Component: SquaresExclude, metadata: SquaresExcludeMetadata },
+    SquaresIntersect: { Component: SquaresIntersect, metadata: SquaresIntersectMetadata },
+    SquaresSubtract: { Component: SquaresSubtract, metadata: SquaresSubtractMetadata },
+    SquaresUnite: { Component: SquaresUnite, metadata: SquaresUniteMetadata },
+    SquircleDashed: { Component: SquircleDashed, metadata: SquircleDashedMetadata },
+    Squircle: { Component: Squircle, metadata: SquircleMetadata },
+  },
+  support: {
+    DislikeFilled: { Component: DislikeFilled, metadata: DislikeFilledMetadata },
+    DislikeRounded: { Component: DislikeRounded, metadata: DislikeRoundedMetadata },
+    HeartAddFilled: { Component: HeartAddFilled, metadata: HeartAddFilledMetadata },
+    HeartAddRounded: { Component: HeartAddRounded, metadata: HeartAddRoundedMetadata },
+    HeartCircleFilled: { Component: HeartCircleFilled, metadata: HeartCircleFilledMetadata },
+    HeartCircleRounded: { Component: HeartCircleRounded, metadata: HeartCircleRoundedMetadata },
+    HeartEditFilled: { Component: HeartEditFilled, metadata: HeartEditFilledMetadata },
+    HeartEditRounded: { Component: HeartEditRounded, metadata: HeartEditRoundedMetadata },
+    HeartRemoveFilled: { Component: HeartRemoveFilled, metadata: HeartRemoveFilledMetadata },
+    HeartRemoveRounded: { Component: HeartRemoveRounded, metadata: HeartRemoveRoundedMetadata },
+    HeartSearchFilled: { Component: HeartSearchFilled, metadata: HeartSearchFilledMetadata },
+    HeartSearchRounded: { Component: HeartSearchRounded, metadata: HeartSearchRoundedMetadata },
+    HeartSlashFilled: { Component: HeartSlashFilled, metadata: HeartSlashFilledMetadata },
+    HeartSlashRounded: { Component: HeartSlashRounded, metadata: HeartSlashRoundedMetadata },
+    HeartTickFilled: { Component: HeartTickFilled, metadata: HeartTickFilledMetadata },
+    HeartTickRounded: { Component: HeartTickRounded, metadata: HeartTickRoundedMetadata },
+    HeartFilled: { Component: HeartFilled, metadata: HeartFilledMetadata },
+    HeartRounded: { Component: HeartRounded, metadata: HeartRoundedMetadata },
+    Like1Filled: { Component: Like1Filled, metadata: Like1FilledMetadata },
+    Like1Rounded: { Component: Like1Rounded, metadata: Like1RoundedMetadata },
+    LikeDislikeFilled: { Component: LikeDislikeFilled, metadata: LikeDislikeFilledMetadata },
+    LikeDislikeRounded: { Component: LikeDislikeRounded, metadata: LikeDislikeRoundedMetadata },
+    LikeShapesFilled: { Component: LikeShapesFilled, metadata: LikeShapesFilledMetadata },
+    LikeShapesRounded: { Component: LikeShapesRounded, metadata: LikeShapesRoundedMetadata },
+    LikeTagFilled: { Component: LikeTagFilled, metadata: LikeTagFilledMetadata },
+    LikeTagRounded: { Component: LikeTagRounded, metadata: LikeTagRoundedMetadata },
+    LikeFilled: { Component: LikeFilled, metadata: LikeFilledMetadata },
+    LikeRounded: { Component: LikeRounded, metadata: LikeRoundedMetadata },
+    LovelyFilled: { Component: LovelyFilled, metadata: LovelyFilledMetadata },
+    LovelyRounded: { Component: LovelyRounded, metadata: LovelyRoundedMetadata },
+    MagicStarFilled: { Component: MagicStarFilled, metadata: MagicStarFilledMetadata },
+    MagicStarRounded: { Component: MagicStarRounded, metadata: MagicStarRoundedMetadata },
+    MedalStarFilled: { Component: MedalStarFilled, metadata: MedalStarFilledMetadata },
+    MedalStarRounded: { Component: MedalStarRounded, metadata: MedalStarRoundedMetadata },
+    MedalFilled: { Component: MedalFilled, metadata: MedalFilledMetadata },
+    MedalRounded: { Component: MedalRounded, metadata: MedalRoundedMetadata },
+    MessageQuestionFilled: { Component: MessageQuestionFilled, metadata: MessageQuestionFilledMetadata },
+    MessageQuestionRounded: { Component: MessageQuestionRounded, metadata: MessageQuestionRoundedMetadata },
+    SmileysFilled: { Component: SmileysFilled, metadata: SmileysFilledMetadata },
+    SmileysRounded: { Component: SmileysRounded, metadata: SmileysRoundedMetadata },
+    Star1Filled: { Component: Star1Filled, metadata: Star1FilledMetadata },
+    Star1Rounded: { Component: Star1Rounded, metadata: Star1RoundedMetadata },
+    StarSlashFilled: { Component: StarSlashFilled, metadata: StarSlashFilledMetadata },
+    StarSlashRounded: { Component: StarSlashRounded, metadata: StarSlashRoundedMetadata },
+    StarFilled: { Component: StarFilled, metadata: StarFilledMetadata },
+    StarRounded: { Component: StarRounded, metadata: StarRoundedMetadata },
+    Support24Filled: { Component: Support24Filled, metadata: Support24FilledMetadata },
+    SupportRounded: { Component: SupportRounded, metadata: SupportRoundedMetadata },
+    UnlimitedFilled: { Component: UnlimitedFilled, metadata: UnlimitedFilledMetadata },
+    UnlimitedRounded: { Component: UnlimitedRounded, metadata: UnlimitedRoundedMetadata },
+  },
+  table: {
+    Table2: { Component: Table2, metadata: Table2Metadata },
+    TableCellsMerge: { Component: TableCellsMerge, metadata: TableCellsMergeMetadata },
+    TableCellsSplit: { Component: TableCellsSplit, metadata: TableCellsSplitMetadata },
+    TableColumnsSplit: { Component: TableColumnsSplit, metadata: TableColumnsSplitMetadata },
+    TableOfContents: { Component: TableOfContents, metadata: TableOfContentsMetadata },
+    TableProperties: { Component: TableProperties, metadata: TablePropertiesMetadata },
+    TableRowsSplit: { Component: TableRowsSplit, metadata: TableRowsSplitMetadata },
+    Table: { Component: Table, metadata: TableMetadata },
+  },
+  text: {
+    AArrowDown: { Component: AArrowDown, metadata: AArrowDownMetadata },
+    AArrowUp: { Component: AArrowUp, metadata: AArrowUpMetadata },
+    ALargeSmall: { Component: ALargeSmall, metadata: ALargeSmallMetadata },
+    Ampersand: { Component: Ampersand, metadata: AmpersandMetadata },
+    Ampersands: { Component: Ampersands, metadata: AmpersandsMetadata },
+    AtSign: { Component: AtSign, metadata: AtSignMetadata },
+    AttachCircleFilled: { Component: AttachCircleFilled, metadata: AttachCircleFilledMetadata },
+    AttachCircleRounded: { Component: AttachCircleRounded, metadata: AttachCircleRoundedMetadata },
+    AttachSquareFilled: { Component: AttachSquareFilled, metadata: AttachSquareFilledMetadata },
+    AttachSquareRounded: { Component: AttachSquareRounded, metadata: AttachSquareRoundedMetadata },
+    Braces: { Component: Braces, metadata: BracesMetadata },
+    Brackets: { Component: Brackets, metadata: BracketsMetadata },
+    CaseLower: { Component: CaseLower, metadata: CaseLowerMetadata },
+    CaseSensitive: { Component: CaseSensitive, metadata: CaseSensitiveMetadata },
+    CaseUpper: { Component: CaseUpper, metadata: CaseUpperMetadata },
+    Dot: { Component: Dot, metadata: DotMetadata },
+    FirstlineFilled: { Component: FirstlineFilled, metadata: FirstlineFilledMetadata },
+    FirstlineRounded: { Component: FirstlineRounded, metadata: FirstlineRoundedMetadata },
+    Hash: { Component: Hash, metadata: HashMetadata },
+    Heading1: { Component: Heading1, metadata: Heading1Metadata },
+    Heading2: { Component: Heading2, metadata: Heading2Metadata },
+    Heading3: { Component: Heading3, metadata: Heading3Metadata },
+    Heading4: { Component: Heading4, metadata: Heading4Metadata },
+    Heading5: { Component: Heading5, metadata: Heading5Metadata },
+    Heading6: { Component: Heading6, metadata: Heading6Metadata },
+    Heading: { Component: Heading, metadata: HeadingMetadata },
+    Italic: { Component: Italic, metadata: ItalicMetadata },
+    LanguageCircleFilled: { Component: LanguageCircleFilled, metadata: LanguageCircleFilledMetadata },
+    LanguageCircleRounded: { Component: LanguageCircleRounded, metadata: LanguageCircleRoundedMetadata },
+    LanguageSquareFilled: { Component: LanguageSquareFilled, metadata: LanguageSquareFilledMetadata },
+    LanguageSquareRounded: { Component: LanguageSquareRounded, metadata: LanguageSquareRoundedMetadata },
+    Languages: { Component: Languages, metadata: LanguagesMetadata },
+    Link1Filled: { Component: Link1Filled, metadata: Link1FilledMetadata },
+    Link1Rounded: { Component: Link1Rounded, metadata: Link1RoundedMetadata },
+    Link21Filled: { Component: Link21Filled, metadata: Link21FilledMetadata },
+    Link21Rounded: { Component: Link21Rounded, metadata: Link21RoundedMetadata },
+    Link2Filled: { Component: Link2Filled, metadata: Link2FilledMetadata },
+    Link2Rounded: { Component: Link2Rounded, metadata: Link2RoundedMetadata },
+    LinkCircleFilled: { Component: LinkCircleFilled, metadata: LinkCircleFilledMetadata },
+    LinkCircleRounded: { Component: LinkCircleRounded, metadata: LinkCircleRoundedMetadata },
+    LinkSquareFilled: { Component: LinkSquareFilled, metadata: LinkSquareFilledMetadata },
+    LinkSquareRounded: { Component: LinkSquareRounded, metadata: LinkSquareRoundedMetadata },
+    LinkFilled: { Component: LinkFilled, metadata: LinkFilledMetadata },
+    LinkRounded: { Component: LinkRounded, metadata: LinkRoundedMetadata },
+    Paperclip2Filled: { Component: Paperclip2Filled, metadata: Paperclip2FilledMetadata },
+    Paperclip2Rounded: { Component: Paperclip2Rounded, metadata: Paperclip2RoundedMetadata },
+    PaperclipFilled: { Component: PaperclipFilled, metadata: PaperclipFilledMetadata },
+    PaperclipRounded: { Component: PaperclipRounded, metadata: PaperclipRoundedMetadata },
+    PharagraphspacingFilled: { Component: PharagraphspacingFilled, metadata: PharagraphspacingFilledMetadata },
+    PharagraphspacingRounded: { Component: PharagraphspacingRounded, metadata: PharagraphspacingRoundedMetadata },
+    QuoteDownCircleFilled: { Component: QuoteDownCircleFilled, metadata: QuoteDownCircleFilledMetadata },
+    QuoteDownCircleRounded: { Component: QuoteDownCircleRounded, metadata: QuoteDownCircleRoundedMetadata },
+    QuoteDownSquareFilled: { Component: QuoteDownSquareFilled, metadata: QuoteDownSquareFilledMetadata },
+    QuoteDownSquareRounded: { Component: QuoteDownSquareRounded, metadata: QuoteDownSquareRoundedMetadata },
+    QuoteDownFilled: { Component: QuoteDownFilled, metadata: QuoteDownFilledMetadata },
+    QuoteDownRounded: { Component: QuoteDownRounded, metadata: QuoteDownRoundedMetadata },
+    QuoteUpCircleFilled: { Component: QuoteUpCircleFilled, metadata: QuoteUpCircleFilledMetadata },
+    QuoteUpCircleRounded: { Component: QuoteUpCircleRounded, metadata: QuoteUpCircleRoundedMetadata },
+    QuoteUpSquareFilled: { Component: QuoteUpSquareFilled, metadata: QuoteUpSquareFilledMetadata },
+    QuoteUpSquareRounded: { Component: QuoteUpSquareRounded, metadata: QuoteUpSquareRoundedMetadata },
+    QuoteUpFilled: { Component: QuoteUpFilled, metadata: QuoteUpFilledMetadata },
+    QuoteUpRounded: { Component: QuoteUpRounded, metadata: QuoteUpRoundedMetadata },
+    RemoveFormatting: { Component: RemoveFormatting, metadata: RemoveFormattingMetadata },
+    SmallcapsFilled: { Component: SmallcapsFilled, metadata: SmallcapsFilledMetadata },
+    SmallcapsRounded: { Component: SmallcapsRounded, metadata: SmallcapsRoundedMetadata },
+    SpellCheck2: { Component: SpellCheck2, metadata: SpellCheck2Metadata },
+    SpellCheck: { Component: SpellCheck, metadata: SpellCheckMetadata },
+    TextAlignCenter: { Component: TextAlignCenter, metadata: TextAlignCenterMetadata },
+    TextAlignEnd: { Component: TextAlignEnd, metadata: TextAlignEndMetadata },
+    TextAlignJustify: { Component: TextAlignJustify, metadata: TextAlignJustifyMetadata },
+    TextAlignStart: { Component: TextAlignStart, metadata: TextAlignStartMetadata },
+    TextBlockFilled: { Component: TextBlockFilled, metadata: TextBlockFilledMetadata },
+    TextBlockRounded: { Component: TextBlockRounded, metadata: TextBlockRoundedMetadata },
+    TextBoldFilled: { Component: TextBoldFilled, metadata: TextBoldFilledMetadata },
+    TextBoldRounded: { Component: TextBoldRounded, metadata: TextBoldRoundedMetadata },
+    TextCursorInput: { Component: TextCursorInput, metadata: TextCursorInputMetadata },
+    TextCursor: { Component: TextCursor, metadata: TextCursorMetadata },
+    TextInitial: { Component: TextInitial, metadata: TextInitialMetadata },
+    TextItalicFilled: { Component: TextItalicFilled, metadata: TextItalicFilledMetadata },
+    TextItalicRounded: { Component: TextItalicRounded, metadata: TextItalicRoundedMetadata },
+    TextQuote: { Component: TextQuote, metadata: TextQuoteMetadata },
+    TextSearch: { Component: TextSearch, metadata: TextSearchMetadata },
+    TextSelect: { Component: TextSelect, metadata: TextSelectMetadata },
+    TextUnderlineFilled: { Component: TextUnderlineFilled, metadata: TextUnderlineFilledMetadata },
+    TextUnderlineRounded: { Component: TextUnderlineRounded, metadata: TextUnderlineRoundedMetadata },
+    TextWrap: { Component: TextWrap, metadata: TextWrapMetadata },
+    TextFilled: { Component: TextFilled, metadata: TextFilledMetadata },
+    TextRounded: { Component: TextRounded, metadata: TextRoundedMetadata },
+    TextalignCenterFilled: { Component: TextalignCenterFilled, metadata: TextalignCenterFilledMetadata },
+    TextalignCenterRounded: { Component: TextalignCenterRounded, metadata: TextalignCenterRoundedMetadata },
+    TextalignJustifycenterFilled: { Component: TextalignJustifycenterFilled, metadata: TextalignJustifycenterFilledMetadata },
+    TextalignJustifycenterRounded: { Component: TextalignJustifycenterRounded, metadata: TextalignJustifycenterRoundedMetadata },
+    TextalignJustifyleftFilled: { Component: TextalignJustifyleftFilled, metadata: TextalignJustifyleftFilledMetadata },
+    TextalignJustifyleftRounded: { Component: TextalignJustifyleftRounded, metadata: TextalignJustifyleftRoundedMetadata },
+    TextalignJustifyrightFilled: { Component: TextalignJustifyrightFilled, metadata: TextalignJustifyrightFilledMetadata },
+    TextalignJustifyrightRounded: { Component: TextalignJustifyrightRounded, metadata: TextalignJustifyrightRoundedMetadata },
+    TextalignLeftFilled: { Component: TextalignLeftFilled, metadata: TextalignLeftFilledMetadata },
+    TextalignLeftRounded: { Component: TextalignLeftRounded, metadata: TextalignLeftRoundedMetadata },
+    TextalignRightFilled: { Component: TextalignRightFilled, metadata: TextalignRightFilledMetadata },
+    TextalignRightRounded: { Component: TextalignRightRounded, metadata: TextalignRightRoundedMetadata },
+    TranslateFilled: { Component: TranslateFilled, metadata: TranslateFilledMetadata },
+    TranslateRounded: { Component: TranslateRounded, metadata: TranslateRoundedMetadata },
+    TypeOutline: { Component: TypeOutline, metadata: TypeOutlineMetadata },
+    Type: { Component: Type, metadata: TypeMetadata },
+  },
+  time: {
+    AlarmClockCheck: { Component: AlarmClockCheck, metadata: AlarmClockCheckMetadata },
+    AlarmClockMinus: { Component: AlarmClockMinus, metadata: AlarmClockMinusMetadata },
+    AlarmClockOff: { Component: AlarmClockOff, metadata: AlarmClockOffMetadata },
+    AlarmClockPlus: { Component: AlarmClockPlus, metadata: AlarmClockPlusMetadata },
+    AlarmClock: { Component: AlarmClock, metadata: AlarmClockMetadata },
+  },
+  transport: {
+    AirplaneSquareFilled: { Component: AirplaneSquareFilled, metadata: AirplaneSquareFilledMetadata },
+    AirplaneSquareRounded: { Component: AirplaneSquareRounded, metadata: AirplaneSquareRoundedMetadata },
+    AirplaneFilled: { Component: AirplaneFilled, metadata: AirplaneFilledMetadata },
+    AirplaneRounded: { Component: AirplaneRounded, metadata: AirplaneRoundedMetadata },
+    Ambulance: { Component: Ambulance, metadata: AmbulanceMetadata },
+    Bike: { Component: Bike, metadata: BikeMetadata },
+    BusFront: { Component: BusFront, metadata: BusFrontMetadata },
+    Bus: { Component: Bus, metadata: BusMetadata },
+    BusFilled: { Component: BusFilled, metadata: BusFilledMetadata },
+    BusRounded: { Component: BusRounded, metadata: BusRoundedMetadata },
+    CableCar: { Component: CableCar, metadata: CableCarMetadata },
+    CarFront: { Component: CarFront, metadata: CarFrontMetadata },
+    CarTaxiFront: { Component: CarTaxiFront, metadata: CarTaxiFrontMetadata },
+    Car: { Component: Car, metadata: CarMetadata },
+    CarFilled: { Component: CarFilled, metadata: CarFilledMetadata },
+    CarRounded: { Component: CarRounded, metadata: CarRoundedMetadata },
+    Caravan: { Component: Caravan, metadata: CaravanMetadata },
+    DrivingFilled: { Component: DrivingFilled, metadata: DrivingFilledMetadata },
+    DrivingRounded: { Component: DrivingRounded, metadata: DrivingRoundedMetadata },
+    EvCharger: { Component: EvCharger, metadata: EvChargerMetadata },
+    Forklift: { Component: Forklift, metadata: ForkliftMetadata },
+    GasStationFilled: { Component: GasStationFilled, metadata: GasStationFilledMetadata },
+    GasStationRounded: { Component: GasStationRounded, metadata: GasStationRoundedMetadata },
+    Motorbike: { Component: Motorbike, metadata: MotorbikeMetadata },
+    PlaneLanding: { Component: PlaneLanding, metadata: PlaneLandingMetadata },
+    PlaneTakeoff: { Component: PlaneTakeoff, metadata: PlaneTakeoffMetadata },
+    Plane: { Component: Plane, metadata: PlaneMetadata },
+    ShipFilled: { Component: ShipFilled, metadata: ShipFilledMetadata },
+    ShipRounded: { Component: ShipRounded, metadata: ShipRoundedMetadata },
+    SmartCarFilled: { Component: SmartCarFilled, metadata: SmartCarFilledMetadata },
+    SmartCarRounded: { Component: SmartCarRounded, metadata: SmartCarRoundedMetadata },
+    Tractor: { Component: Tractor, metadata: TractorMetadata },
+    TrafficCone: { Component: TrafficCone, metadata: TrafficConeMetadata },
+    TrainFrontTunnel: { Component: TrainFrontTunnel, metadata: TrainFrontTunnelMetadata },
+    TrainFront: { Component: TrainFront, metadata: TrainFrontMetadata },
+    TrainTrack: { Component: TrainTrack, metadata: TrainTrackMetadata },
+    TramFront: { Component: TramFront, metadata: TramFrontMetadata },
+    TruckElectric: { Component: TruckElectric, metadata: TruckElectricMetadata },
+    Truck: { Component: Truck, metadata: TruckMetadata },
+  },
+  user: {
+    ContactRound: { Component: ContactRound, metadata: ContactRoundMetadata },
+    Contact: { Component: Contact, metadata: ContactMetadata },
+    IdCardLanyard: { Component: IdCardLanyard, metadata: IdCardLanyardMetadata },
+    IdCard: { Component: IdCard, metadata: IdCardMetadata },
+    PeopleFilled: { Component: PeopleFilled, metadata: PeopleFilledMetadata },
+    PeopleRounded: { Component: PeopleRounded, metadata: PeopleRoundedMetadata },
+    Profile2userFilled: { Component: Profile2userFilled, metadata: Profile2userFilledMetadata },
+    Profile2userRounded: { Component: Profile2userRounded, metadata: Profile2userRoundedMetadata },
+    ProfileAddFilled: { Component: ProfileAddFilled, metadata: ProfileAddFilledMetadata },
+    ProfileAddRounded: { Component: ProfileAddRounded, metadata: ProfileAddRoundedMetadata },
+    ProfileCircleFilled: { Component: ProfileCircleFilled, metadata: ProfileCircleFilledMetadata },
+    ProfileCircleRounded: { Component: ProfileCircleRounded, metadata: ProfileCircleRoundedMetadata },
+    ProfileDeleteFilled: { Component: ProfileDeleteFilled, metadata: ProfileDeleteFilledMetadata },
+    ProfileDeleteRounded: { Component: ProfileDeleteRounded, metadata: ProfileDeleteRoundedMetadata },
+    ProfileRemoveFilled: { Component: ProfileRemoveFilled, metadata: ProfileRemoveFilledMetadata },
+    ProfileRemoveRounded: { Component: ProfileRemoveRounded, metadata: ProfileRemoveRoundedMetadata },
+    ProfileTickFilled: { Component: ProfileTickFilled, metadata: ProfileTickFilledMetadata },
+    ProfileTickRounded: { Component: ProfileTickRounded, metadata: ProfileTickRoundedMetadata },
+    ProfileRounded: { Component: ProfileRounded, metadata: ProfileRoundedMetadata },
+    TagUserFilled: { Component: TagUserFilled, metadata: TagUserFilledMetadata },
+    TagUserRounded: { Component: TagUserRounded, metadata: TagUserRoundedMetadata },
+    UserAddFilled: { Component: UserAddFilled, metadata: UserAddFilledMetadata },
+    UserAddRounded: { Component: UserAddRounded, metadata: UserAddRoundedMetadata },
+    UserCheck: { Component: UserCheck, metadata: UserCheckMetadata },
+    UserCirlceAddFilled: { Component: UserCirlceAddFilled, metadata: UserCirlceAddFilledMetadata },
+    UserCirlceAddRounded: { Component: UserCirlceAddRounded, metadata: UserCirlceAddRoundedMetadata },
+    UserCog: { Component: UserCog, metadata: UserCogMetadata },
+    UserEditFilled: { Component: UserEditFilled, metadata: UserEditFilledMetadata },
+    UserEditRounded: { Component: UserEditRounded, metadata: UserEditRoundedMetadata },
+    UserKey: { Component: UserKey, metadata: UserKeyMetadata },
+    UserLock: { Component: UserLock, metadata: UserLockMetadata },
+    UserMinus: { Component: UserMinus, metadata: UserMinusMetadata },
+    UserMinusFilled: { Component: UserMinusFilled, metadata: UserMinusFilledMetadata },
+    UserMinusRounded: { Component: UserMinusRounded, metadata: UserMinusRoundedMetadata },
+    UserOctagonFilled: { Component: UserOctagonFilled, metadata: UserOctagonFilledMetadata },
+    UserOctagonRounded: { Component: UserOctagonRounded, metadata: UserOctagonRoundedMetadata },
+    UserPen: { Component: UserPen, metadata: UserPenMetadata },
+    UserPlus: { Component: UserPlus, metadata: UserPlusMetadata },
+    UserRemoveFilled: { Component: UserRemoveFilled, metadata: UserRemoveFilledMetadata },
+    UserRemoveRounded: { Component: UserRemoveRounded, metadata: UserRemoveRoundedMetadata },
+    UserRoundCheck: { Component: UserRoundCheck, metadata: UserRoundCheckMetadata },
+    UserRoundCog: { Component: UserRoundCog, metadata: UserRoundCogMetadata },
+    UserRoundKey: { Component: UserRoundKey, metadata: UserRoundKeyMetadata },
+    UserRoundMinus: { Component: UserRoundMinus, metadata: UserRoundMinusMetadata },
+    UserRoundPen: { Component: UserRoundPen, metadata: UserRoundPenMetadata },
+    UserRoundPlus: { Component: UserRoundPlus, metadata: UserRoundPlusMetadata },
+    UserRoundSearch: { Component: UserRoundSearch, metadata: UserRoundSearchMetadata },
+    UserRoundX: { Component: UserRoundX, metadata: UserRoundXMetadata },
+    UserRound: { Component: UserRound, metadata: UserRoundMetadata },
+    UserSearch: { Component: UserSearch, metadata: UserSearchMetadata },
+    UserSearchFilled: { Component: UserSearchFilled, metadata: UserSearchFilledMetadata },
+    UserSearchRounded: { Component: UserSearchRounded, metadata: UserSearchRoundedMetadata },
+    UserSquareFilled: { Component: UserSquareFilled, metadata: UserSquareFilledMetadata },
+    UserSquareRounded: { Component: UserSquareRounded, metadata: UserSquareRoundedMetadata },
+    UserStar: { Component: UserStar, metadata: UserStarMetadata },
+    UserTagFilled: { Component: UserTagFilled, metadata: UserTagFilledMetadata },
+    UserTagRounded: { Component: UserTagRounded, metadata: UserTagRoundedMetadata },
+    UserTickFilled: { Component: UserTickFilled, metadata: UserTickFilledMetadata },
+    UserTickRounded: { Component: UserTickRounded, metadata: UserTickRoundedMetadata },
+    UserX: { Component: UserX, metadata: UserXMetadata },
+    User: { Component: User, metadata: UserMetadata },
+    UserFilled: { Component: UserFilled, metadata: UserFilledMetadata },
+    UserRounded: { Component: UserRounded, metadata: UserRoundedMetadata },
+    UsersRound: { Component: UsersRound, metadata: UsersRoundMetadata },
+    Users: { Component: Users, metadata: UsersMetadata },
+  },
+  weather: {
+    VectorDoodle: { Component: VectorDoodle, metadata: VectorDoodleMetadata },
+    CloudCrossFilled: { Component: CloudCrossFilled, metadata: CloudCrossFilledMetadata },
+    CloudCrossRounded: { Component: CloudCrossRounded, metadata: CloudCrossRoundedMetadata },
+    CloudDrizzleFilled: { Component: CloudDrizzleFilled, metadata: CloudDrizzleFilledMetadata },
+    CloudDrizzleRounded: { Component: CloudDrizzleRounded, metadata: CloudDrizzleRoundedMetadata },
+    CloudFogFilled: { Component: CloudFogFilled, metadata: CloudFogFilledMetadata },
+    CloudFogRounded: { Component: CloudFogRounded, metadata: CloudFogRoundedMetadata },
+    CloudLightningFilled: { Component: CloudLightningFilled, metadata: CloudLightningFilledMetadata },
+    CloudLightningRounded: { Component: CloudLightningRounded, metadata: CloudLightningRoundedMetadata },
+    CloudMinusFilled: { Component: CloudMinusFilled, metadata: CloudMinusFilledMetadata },
+    CloudMinusRounded: { Component: CloudMinusRounded, metadata: CloudMinusRoundedMetadata },
+    CloudNotifFilled: { Component: CloudNotifFilled, metadata: CloudNotifFilledMetadata },
+    CloudNotifRounded: { Component: CloudNotifRounded, metadata: CloudNotifRoundedMetadata },
+    CloudPlusFilled: { Component: CloudPlusFilled, metadata: CloudPlusFilledMetadata },
+    CloudPlusRounded: { Component: CloudPlusRounded, metadata: CloudPlusRoundedMetadata },
+    CloudSnowFilled: { Component: CloudSnowFilled, metadata: CloudSnowFilledMetadata },
+    CloudSnowRounded: { Component: CloudSnowRounded, metadata: CloudSnowRoundedMetadata },
+    CloudSunnyFilled: { Component: CloudSunnyFilled, metadata: CloudSunnyFilledMetadata },
+    CloudSunnyRounded: { Component: CloudSunnyRounded, metadata: CloudSunnyRoundedMetadata },
+    CloudFilled: { Component: CloudFilled, metadata: CloudFilledMetadata },
+    CloudRounded: { Component: CloudRounded, metadata: CloudRoundedMetadata },
+    CloudyDayDoodle: { Component: CloudyDayDoodle, metadata: CloudyDayDoodleMetadata },
+    CloudyNightDoodle: { Component: CloudyNightDoodle, metadata: CloudyNightDoodleMetadata },
+    DropFilled: { Component: DropFilled, metadata: DropFilledMetadata },
+    DropRounded: { Component: DropRounded, metadata: DropRoundedMetadata },
+    MoonStar: { Component: MoonStar, metadata: MoonStarMetadata },
+    Moon: { Component: Moon, metadata: MoonMetadata },
+    MoonFilled: { Component: MoonFilled, metadata: MoonFilledMetadata },
+    MoonRounded: { Component: MoonRounded, metadata: MoonRoundedMetadata },
+    NightDoodle: { Component: NightDoodle, metadata: NightDoodleMetadata },
+    RainHeavyDoodle: { Component: RainHeavyDoodle, metadata: RainHeavyDoodleMetadata },
+    RainLightDoodle: { Component: RainLightDoodle, metadata: RainLightDoodleMetadata },
+    SnowDoodle: { Component: SnowDoodle, metadata: SnowDoodleMetadata },
+    SnowflakeDoodle: { Component: SnowflakeDoodle, metadata: SnowflakeDoodleMetadata },
+    SnowmanDoodle: { Component: SnowmanDoodle, metadata: SnowmanDoodleMetadata },
+    Sun1Filled: { Component: Sun1Filled, metadata: Sun1FilledMetadata },
+    Sun1Rounded: { Component: Sun1Rounded, metadata: Sun1RoundedMetadata },
+    SunDim: { Component: SunDim, metadata: SunDimMetadata },
+    SunFogFilled: { Component: SunFogFilled, metadata: SunFogFilledMetadata },
+    SunFogRounded: { Component: SunFogRounded, metadata: SunFogRoundedMetadata },
+    SunMedium: { Component: SunMedium, metadata: SunMediumMetadata },
+    SunMoon: { Component: SunMoon, metadata: SunMoonMetadata },
+    SunSnow: { Component: SunSnow, metadata: SunSnowMetadata },
+    Sun: { Component: Sun, metadata: SunMetadata },
+    SunFilled: { Component: SunFilled, metadata: SunFilledMetadata },
+    SunRounded: { Component: SunRounded, metadata: SunRoundedMetadata },
+    SunnyDoodle: { Component: SunnyDoodle, metadata: SunnyDoodleMetadata },
+    Sunrise: { Component: Sunrise, metadata: SunriseMetadata },
+    Sunset: { Component: Sunset, metadata: SunsetMetadata },
+    ThunderstormDoodle: { Component: ThunderstormDoodle, metadata: ThunderstormDoodleMetadata },
+    TornadoDoodle: { Component: TornadoDoodle, metadata: TornadoDoodleMetadata },
+    Wind2Filled: { Component: Wind2Filled, metadata: Wind2FilledMetadata },
+    Wind2Rounded: { Component: Wind2Rounded, metadata: Wind2RoundedMetadata },
+    WindDoodle: { Component: WindDoodle, metadata: WindDoodleMetadata },
+    WindFilled: { Component: WindFilled, metadata: WindFilledMetadata },
+    WindRounded: { Component: WindRounded, metadata: WindRoundedMetadata },
+  },
+  zodiac: {
+    ZodiacAquarius: { Component: ZodiacAquarius, metadata: ZodiacAquariusMetadata },
+    ZodiacAries: { Component: ZodiacAries, metadata: ZodiacAriesMetadata },
+    ZodiacCancer: { Component: ZodiacCancer, metadata: ZodiacCancerMetadata },
+    ZodiacCapricorn: { Component: ZodiacCapricorn, metadata: ZodiacCapricornMetadata },
+    ZodiacGemini: { Component: ZodiacGemini, metadata: ZodiacGeminiMetadata },
+    ZodiacLeo: { Component: ZodiacLeo, metadata: ZodiacLeoMetadata },
+    ZodiacLibra: { Component: ZodiacLibra, metadata: ZodiacLibraMetadata },
+    ZodiacOphiuchus: { Component: ZodiacOphiuchus, metadata: ZodiacOphiuchusMetadata },
+    ZodiacPisces: { Component: ZodiacPisces, metadata: ZodiacPiscesMetadata },
+    ZodiacSagittarius: { Component: ZodiacSagittarius, metadata: ZodiacSagittariusMetadata },
+    ZodiacScorpio: { Component: ZodiacScorpio, metadata: ZodiacScorpioMetadata },
+    ZodiacTaurus: { Component: ZodiacTaurus, metadata: ZodiacTaurusMetadata },
+    ZodiacVirgo: { Component: ZodiacVirgo, metadata: ZodiacVirgoMetadata },
+  },
+};

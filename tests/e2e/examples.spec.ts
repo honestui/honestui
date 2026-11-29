@@ -5,7 +5,7 @@ test("examples gallery links to the CRM preview", async ({ page }) => {
   await page.goto("/docs/examples");
 
   await expect(page.getByRole("heading", { name: "Examples", level: 1 })).toBeVisible();
-  await expect(page.locator('[data-slot="card"]')).toHaveCount(2);
+  await expect(page.locator('[data-slot="card"]')).toHaveCount(3);
   await expect(page.locator('img[alt^="CRM client workspace"]:visible')).toBeVisible();
   await expect(page.getByText("CRM Client Workspace", { exact: true })).toBeVisible();
   await expect(page.getByText("AI Assistant Workspace", { exact: true })).toBeVisible();

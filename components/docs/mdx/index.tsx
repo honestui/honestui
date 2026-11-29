@@ -18,6 +18,8 @@ import { stripCodeAnnotations } from "@/lib/highlight-code";
 import { Description, P, Strong } from "./components/text";
 import { ShowcaseGrid } from "./components/showcase-grid";
 import { GenerativeSample } from "../ai/generative-gallery/generative-sample";
+import { BlockGallery } from "../marketing/block-gallery";
+import { BlockPreview } from "../marketing/block-preview";
 import { ExamplesGrid } from "../examples/examples-grid";
 import { CommandBlock } from "./components/command-block";
 import { Alert, AlertContent } from "./components/alert";
@@ -171,5 +173,7 @@ export const mdxComponents: MDXComponents = {
   ShowcaseGrid,
   GenerativeSample,
   ExamplesGrid,
+  BlockGallery,
+  BlockPreview,
   TokenTable,
 };

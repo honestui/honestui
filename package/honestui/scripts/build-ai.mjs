@@ -35,7 +35,20 @@ const result = await build({
   splitting: true, format: "esm", platform: "browser", target: "es2022", packages: "external",
   external: Object.keys({ ...pkg.dependencies, ...pkg.peerDependencies }),
   metafile: true, sourcemap: true, treeShaking: true,
+  plugins: [{
+    // Generated icons load the full set on demand. Point that at the published
+    // icon modules instead of bundling a second copy.
+    name: "lazy-icons",
+    setup(context) {
+      context.onResolve({ filter: /^honestui\/icons$/ }, ({ kind }) =>
+        kind === "dynamic-import" ? { path: "./icons.js", external: true } : undefined)
+    },
+  }],
 })
+for (const [file, output] of Object.entries(result.metafile.outputs)) {
+  if (output.imports.some(dependency => dependency.path === "./icons.js") && path.dirname(file) !== "dist") throw new Error(`${file} cannot reach dist/icons.js`)
+  if (Object.keys(output.inputs).some(input => /src\/assets\/[^/]+\/all\.tsx$/.test(input))) throw new Error(`${file} bundles a full asset set`)
+}
 for (const entry of clientEntries) {
   const destination = path.join(packageRoot, "dist", `${entry}.js`)
   const source = await readFile(destination, "utf8")

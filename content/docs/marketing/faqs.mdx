@@ -1,0 +1,74 @@
+---
+title: FAQ blocks
+metaTitle: React FAQ Sections
+description: Accordion and open question sections with readable answers and generous targets.
+---
+
+Write the question the way a person would ask it, then answer in the first sentence.
+
+## Centered questions
+
+A narrow list under a short heading. The whole row opens the answer.
+
+<BlockPreview name="faq-centered" />
+
+| Detail | Guidance |
+| --- | --- |
+| Use it for | Short landing pages. |
+| Content | Five to eight questions. Answers of one to three sentences. |
+| Optional | The description and `defaultOpen`. |
+| States | Enter and Space open a row. Several can be open at once. |
+| Requires | [Foundation](/docs/marketing/foundation), [Accordion](/docs/components/accordion), [Button](/docs/components/button) |
+| Goes well with | [Usage-based pricing](/docs/marketing/pricing#usage-based-pricing), [Editorial closing statement](/docs/marketing/ctas#editorial-closing-statement) |
+
+## Split questions with contact
+
+The heading stays beside the questions as they scroll, with people to ask underneath. On a phone the contact moves below the list.
+
+<BlockPreview name="faq-split" />
+
+| Detail | Guidance |
+| --- | --- |
+| Use it for | Long pages and pricing pages. |
+| Content | Five to eight questions and one to three names. |
+| Optional | The contact panel and `defaultOpen`. |
+| States | Enter and Space open a row. The left column is sticky on desktop. |
+| Requires | [Foundation](/docs/marketing/foundation), [Accordion](/docs/components/accordion), [Button](/docs/components/button) |
+| Goes well with | [Three plans with annual billing](/docs/marketing/pricing#three-plans-with-annual-billing), [Closing message with product crop](/docs/marketing/ctas#closing-message-with-product-crop) |
+
+## Open question grid
+
+Every answer in view. For a few questions that all deserve reading.
+
+<BlockPreview name="faq-open-grid" />
+
+| Detail | Guidance |
+| --- | --- |
+| Use it for | Four to six short answers. |
+| Content | Four to six. Answers under 40 words. |
+| Optional | The description. |
+| States | None. |
+| Requires | [Foundation](/docs/marketing/foundation), [Accordion](/docs/components/accordion), [Button](/docs/components/button) |
+| Goes well with | [Single offer](/docs/marketing/pricing#single-offer), [Studio inquiry](/docs/marketing/contact#studio-inquiry) |
+
+## Usage
+
+Every prop has a default, so a block renders as soon as it is installed. Pass your own content to replace it.
+
+```tsx
+import { FaqSplit } from "@/components/marketing/faq-split"
+
+<FaqSplit
+  questions={[
+    { question: "Do reviewers need an account?", answer: <p>No. They approve from a link.</p> },
+  ]}
+/>
+```
+
+### FaqSplit
+
+<ApiTable>
+  <ApiRow name="questions" type='MarketingQuestion[]'>A question and an answer. Answers can hold paragraphs and links.</ApiRow>
+  <ApiRow name="defaultOpen" type='number' default='0'>The question to open at first.</ApiRow>
+  <ApiRow name="contact" type='object'>People, a title, a description, and a link.</ApiRow>
+</ApiTable>

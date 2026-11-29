@@ -31,7 +31,6 @@ import { chatMarkdownComponents } from "../task-list";
 import { SyntaxLine, useSyntax } from "@/registry/honest-ai/lib/prose-syntax-react";
 import { languageDisplayName } from "@/registry/honest-ai/lib/prose-syntax-shared";
 import { ContextCards } from "@/registry/honest-ai/ai/context-cards";
-import * as Icons from "honestui/icons";
 import {
   ArrowDownRight as ArrowDownRightIcon,
   ArrowUpRight as ArrowUpRightIcon,
@@ -183,6 +182,25 @@ const itemCard = "rounded-[var(--hui-radius-4)] shadow-none gap-[var(--hui-space
 // Content fills the card, so in a row of cards each value sits at the
 // bottom even when one label wraps onto a second line.
 const itemCardContent = "flex-1 px-[var(--hui-space-5)]";
+
+// A model can name any icon, so the full set loads the first time one is drawn
+// instead of shipping with every generated view.
+const NamedIcon = React.lazy(async () => {
+  const icons = (await import("honestui/icons")) as unknown as Record<
+    string,
+    React.ComponentType<{ className?: string; "aria-hidden"?: boolean }> | undefined
+  >;
+  return {
+    default: function NamedIcon({ name }: { name: string }) {
+      const key = name
+        .split("-")
+        .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
+        .join("");
+      const Icon = icons[key];
+      return Icon ? <Icon className="size-4 shrink-0" aria-hidden /> : null;
+    },
+  };
+});
 
 const calloutIcons: Record<Tone, React.ComponentType<{ className?: string; "aria-hidden"?: boolean }>> = {
   neutral: InfoIcon,
@@ -763,19 +781,12 @@ export function GeneratedComponent(
           })}
         </div>
       );
-    case "Icon": {
-      const key = text(p.name)
-        .split("-")
-        .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
-        .join("");
-      const Icon = (
-        Icons as unknown as Record<
-          string,
-          React.ComponentType<{ className?: string; "aria-hidden"?: boolean }>
-        >
-      )[key];
-      return Icon ? <Icon className="size-4 shrink-0" aria-hidden /> : null;
-    }
+    case "Icon":
+      return (
+        <React.Suspense fallback={<span className="block size-4 shrink-0" aria-hidden />}>
+          <NamedIcon name={text(p.name)} />
+        </React.Suspense>
+      );
     case "ImageTextLarge": {
       // A banner: the image fills the width at a fixed ratio, the text sits below.
       const url = safeUrl(p.src);

@@ -1,0 +1,158 @@
+"use client";
+
+import * as React from "react";
+import { ArrowUpRight, Monitor, Smartphone } from "honestui/icons";
+
+import { Button } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
+
+type Device = "desktop" | "mobile";
+
+const WIDTH: Record<Device, number> = { desktop: 1280, mobile: 390 };
+const MAX_HEIGHT: Record<Device, number> = { desktop: 1100, mobile: 800 };
+
+interface BlockPreviewFrameProps {
+  title: string;
+  /** The plain preview first, then one for each state. */
+  views: { label: string; href: string }[];
+  fixedHeight?: Record<Device, number>;
+}
+
+/**
+ * Shows a block in a real viewport, so its breakpoints are the ones a visitor
+ * gets. Desktop is drawn at 1280 pixels and scaled to the column.
+ */
+export function BlockPreviewFrame({ title, views, fixedHeight }: BlockPreviewFrameProps) {
+  const [device, setDevice] = React.useState<Device>("desktop");
+  const [view, setView] = React.useState(0);
+  const [column, setColumn] = React.useState(0);
+  const [measured, setMeasured] = React.useState<Partial<Record<string, number>>>({});
+  const columnRef = React.useRef<HTMLDivElement>(null);
+  const frameRef = React.useRef<HTMLIFrameElement>(null);
+  const key = `${device}-${view}`;
+
+  React.useEffect(() => {
+    const element = columnRef.current;
+    if (!element) return;
+    const observer = new ResizeObserver(([entry]) => setColumn(entry.contentRect.width));
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, []);
+
+  const measure = React.useCallback(() => {
+    const root = frameRef.current?.contentDocument?.getElementById("top");
+    if (!root) return;
+    // The preview fills its own viewport, so read the blocks inside it.
+    const children = Array.from(root.children) as HTMLElement[];
+    const bottom = children.reduce(
+      (edge, child) => Math.max(edge, child.offsetTop + child.offsetHeight),
+      0,
+    );
+    // Footers sit at the end of the viewport, so leave out the empty space
+    // above them but keep their own margin.
+    const first = children[0];
+    const above =
+      first && root.dataset.align === "end"
+        ? first.offsetTop - parseFloat(getComputedStyle(first).marginTop)
+        : 0;
+    const height = bottom - Math.max(0, above);
+    if (height > 0) setMeasured((current) => ({ ...current, [key]: Math.ceil(height) }));
+  }, [key]);
+
+  React.useEffect(() => {
+    // The frame keeps its document when only its width changes.
+    const timer = setTimeout(measure, 350);
+    return () => clearTimeout(timer);
+  }, [measure]);
+
+  const width = WIDTH[device];
+  const scale = column ? Math.min(1, column / width) : 1;
+  const natural = fixedHeight?.[device] ?? measured[key] ?? (device === "desktop" ? 720 : 700);
+  const height = Math.min(natural, MAX_HEIGHT[device]);
+
+  return (
+    <div className="mt-5 mb-4">
+      <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2">
+        <div className="flex flex-wrap items-center gap-2">
+          <div
+            role="group"
+            aria-label={`${title} preview size`}
+            className="inline-flex gap-0.5 rounded-[var(--hui-radius-2)] bg-[var(--hui-color-background-neutral-primary)] p-0.5"
+          >
+            {(["desktop", "mobile"] as const).map((option) => {
+              const Icon = option === "desktop" ? Monitor : Smartphone;
+              return (
+                <button
+                  key={option}
+                  type="button"
+                  aria-pressed={device === option}
+                  onClick={() => setDevice(option)}
+                  className="relative inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-[calc(var(--hui-radius-2)-2px)] border-0 bg-transparent px-3 text-[0.8125rem] font-medium text-[var(--hui-color-foreground-base-secondary)] outline-none hover:text-[var(--hui-color-foreground-base-primary)] focus-visible:[outline:var(--hui-focus-ring)] aria-pressed:bg-[var(--hui-color-background-raised,var(--hui-color-background-overlay))] aria-pressed:text-[var(--hui-color-foreground-base-primary)] aria-pressed:shadow-[var(--hui-shadow-key,var(--hui-shadow-feather))] pointer-coarse:h-11"
+                >
+                  <Icon aria-hidden="true" className="size-3.5" />
+                  {option === "desktop" ? "Desktop" : "Mobile"}
+                </button>
+              );
+            })}
+          </div>
+          {views.length > 1 && (
+            <div
+              role="group"
+              aria-label={`${title} state`}
+              className="inline-flex gap-0.5 rounded-[var(--hui-radius-2)] bg-[var(--hui-color-background-neutral-primary)] p-0.5"
+            >
+              {views.map((option, index) => (
+                <button
+                  key={option.href}
+                  type="button"
+                  aria-pressed={view === index}
+                  onClick={() => setView(index)}
+                  className="inline-flex h-8 cursor-pointer items-center rounded-[calc(var(--hui-radius-2)-2px)] border-0 bg-transparent px-3 text-[0.8125rem] font-medium text-[var(--hui-color-foreground-base-secondary)] outline-none hover:text-[var(--hui-color-foreground-base-primary)] focus-visible:[outline:var(--hui-focus-ring)] aria-pressed:bg-[var(--hui-color-background-raised,var(--hui-color-background-overlay))] aria-pressed:text-[var(--hui-color-foreground-base-primary)] aria-pressed:shadow-[var(--hui-shadow-key,var(--hui-shadow-feather))] pointer-coarse:h-11"
+                >
+                  {option.label}
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
+        <Button
+          variant="ghost"
+          size="sm"
+          render={
+            <a href={views[view].href} target="_blank" rel="noreferrer">
+              Open
+              <span className="sr-only">
+                {" "}
+                {title} in a new tab
+              </span>
+              <ArrowUpRight aria-hidden="true" className="size-3.5" />
+            </a>
+          }
+        />
+      </div>
+
+      <div
+        ref={columnRef}
+        className="relative overflow-hidden rounded-[var(--hui-radius-4)] bg-[var(--hui-color-background-neutral-primary)] shadow-[0_0_0_0.5px_var(--hui-color-border-base-secondary)] motion-safe:[transition:height_var(--hui-duration-slow,300ms)_var(--hui-ease-out)]"
+        style={{ height: Math.round(height * scale) }}
+      >
+        <iframe
+          ref={frameRef}
+          key={views[view].href}
+          src={views[view].href}
+          title={`${title}, ${device} preview`}
+          loading="lazy"
+          onLoad={measure}
+          className={cn("absolute top-0 border-0 bg-transparent", device === "desktop" && "start-0")}
+          style={{
+            width,
+            height,
+            transformOrigin: "0 0",
+            transform: scale < 1 ? `scale(${scale})` : undefined,
+            left: device === "mobile" ? Math.max(0, (column - width * scale) / 2) : undefined,
+          }}
+        />
+      </div>
+    </div>
+  );
+}

@@ -2,6 +2,12 @@
 
 Changes to the `honestui` npm package. Entries marked unreleased describe work prepared for the next publication.
 
+## 0.7.1 - 2026-11-28
+
+- Fixed: importing one icon, logo, or vector no longer bundles the whole set. `honestui/icons`, `honestui/logos`, and `honestui/vectors` now ship one module per asset. In a production Next.js app, a page with only Accordion drops from 6.0 MB of JavaScript to 0.63 MB, uncompressed, including React and Next.js. Imports do not change.
+- Fixed: `honestui/ai` and its components no longer include the icon set. In `honestui/genui`, the `Icon` component loads the set the first time a response draws an icon, and holds its space until then.
+- The unpacked package is about half its previous size.
+
 ## 0.7.0 - 2026-11-27
 
 - Shaders: `Silk`, `ContourLines`, `LineWaves`, `PerspectiveGrid`, and `ReactionDiffusion` for backgrounds; `DottedGlobe`, `IridescentFoil`, and `Ripple` for surfaces that respond to the pointer; `Dissolve` for a noise reveal between two images; and `ShimmerText`, a band of light across real, selectable text, drawn with CSS.

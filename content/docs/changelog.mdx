@@ -7,6 +7,11 @@ This page summarizes user-facing changes to Honest UI in reverse chronological o
 
 Entries are maintained by hand alongside each change. Until the first stable release, dates refer to commits on the main branch rather than numbered versions.
 
+## November 28, 2026
+
+- [Marketing blocks](/docs/marketing): thirty page sections across navigation, heroes, logos, features, testimonials, pricing, FAQs, calls to action, footers, and contact. Each installs as editable source with the [foundation](/docs/marketing/foundation) it shares with the others. See them together on the [software landing page](/examples/recto).
+- `honestui` 0.7.1: importing one icon, logo, or vector no longer adds the whole set to your bundle. A Next.js page with only Accordion drops from 6.0 MB of JavaScript to 0.63 MB, uncompressed. The generated UI `Icon` component loads the set when a response first draws an icon.
+
 ## November 12, 2026
 
 - **Breaking:** Button's `default` variant is now neutral ink (near-black in light mode, near-white in dark) instead of the accent color. Use the new `accent` variant where a button should keep the theme accent. Buttons stay flat; there is no `appearance` prop.

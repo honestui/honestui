@@ -104,6 +104,17 @@ export function IconsAreaIcon(props: ProductAreaIconProps) {
   );
 }
 
+/** A landing page: a headline over a wide preview. */
+export function MarketingAreaIcon(props: ProductAreaIconProps) {
+  return (
+    <Mark {...props}>
+      <rect x="2.5" y="10.5" width="15" height="7" rx="2" fill="currentColor" fillOpacity={SOFT} />
+      <rect x="2.5" y="2.5" width="11" height="3" rx="1.5" fill="currentColor" />
+      <rect x="2.5" y="7" width="7" height="1.75" rx="0.875" fill="currentColor" />
+    </Mark>
+  );
+}
+
 /** A play head leaving a motion trail. */
 export function AnimatedAreaIcon(props: ProductAreaIconProps) {
   return (

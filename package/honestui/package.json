@@ -1,6 +1,6 @@
 {
   "name": "honestui",
-  "version": "0.7.0",
+  "version": "0.7.1",
   "description": "Build and manage Honest UI component libraries.",
   "license": "MIT",
   "homepage": "https://honestui.com",
@@ -141,7 +141,7 @@
     "access": "public"
   },
   "scripts": {
-    "build": "tsup && npm run build:types && node scripts/mark-client-entries.mjs && node scripts/build-chart-styles.mjs && node scripts/copy-density-styles.mjs && node scripts/build-ai.mjs",
+    "build": "tsup && node scripts/build-assets.mjs && npm run build:types && node scripts/mark-client-entries.mjs && node scripts/build-chart-styles.mjs && node scripts/copy-density-styles.mjs && node scripts/build-ai.mjs",
     "build:types": "tsc --project tsconfig.build.json",
     "sync:registry": "node scripts/copy-registry.mjs",
     "verify:registry": "node scripts/verify-registry.mjs",

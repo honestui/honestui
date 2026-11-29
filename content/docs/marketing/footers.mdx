@@ -1,0 +1,74 @@
+---
+title: Footer blocks
+metaTitle: React Footer Sections
+description: Minimal, directory, and studio footers that keep their structure on small screens.
+---
+
+Footers are often the most visited part of a page. Links have their own label, targets grow to 44 pixels on touch screens, and long names wrap.
+
+## Minimal footer
+
+The brand with a line of links, then the legal line. Two rows and one rule.
+
+<BlockPreview name="footer-minimal" />
+
+| Detail | Guidance |
+| --- | --- |
+| Use it for | Small products, developer tools, and personal sites. |
+| Content | Up to six links and two or three legal links. |
+| Optional | The description. |
+| States | Links show a focus ring. |
+| Requires | [Foundation](/docs/marketing/foundation), [Button](/docs/components/button) |
+| Goes well with | [Editorial closing statement](/docs/marketing/ctas#editorial-closing-statement), [Usage-based pricing](/docs/marketing/pricing#usage-based-pricing) |
+
+## Product directory footer
+
+A brand column of four and four link groups of two on a twelve-column grid. Groups become two columns on a phone.
+
+<BlockPreview name="footer-directory" />
+
+| Detail | Guidance |
+| --- | --- |
+| Use it for | Software with product, resource, company, and support pages. |
+| Content | Four groups of three to six links. |
+| Optional | The description, the utility links, and the surface. |
+| States | Links show a focus ring. |
+| Requires | [Foundation](/docs/marketing/foundation), [Button](/docs/components/button) |
+| Goes well with | [Closing message with product crop](/docs/marketing/ctas#closing-message-with-product-crop), [Editorial closing statement](/docs/marketing/ctas#editorial-closing-statement) |
+
+## Studio footer
+
+The invitation is the footer. A wordmark runs from one edge of the content to the other, with the same space below it as beside it. Set `wordmarkWidth` so yours meets both edges.
+
+<BlockPreview name="footer-studio" />
+
+| Detail | Guidance |
+| --- | --- |
+| Use it for | Studios, portfolios, and strongly branded products. |
+| Content | A headline of three to six words, one address, and two short link groups. |
+| Optional | The email, the details, and the wordmark. Pass `null` to leave it out. |
+| States | Long emails and names wrap anywhere they need to. |
+| Requires | [Foundation](/docs/marketing/foundation), [Button](/docs/components/button) |
+| Goes well with | [Editorial statement hero](/docs/marketing/heroes#editorial-statement-hero), [Studio inquiry](/docs/marketing/contact#studio-inquiry) |
+
+## Usage
+
+Every prop has a default, so a block renders as soon as it is installed. Pass your own content to replace it.
+
+```tsx
+import { FooterDirectory } from "@/components/marketing/footer-directory"
+
+<FooterDirectory
+  logo={<Logo />}
+  groups={[{ label: "Product", links: [{ label: "Pricing", href: "/pricing" }] }]}
+/>
+```
+
+### FooterStudio
+
+<ApiTable>
+  <ApiRow name="email" type='string'>Set large under the headline.</ApiRow>
+  <ApiRow name="wordmark" type='string | null' default='"Ferrow"'>Drawn across the bottom of the footer, hidden from assistive technology.</ApiRow>
+  <ApiRow name="wordmarkWidth" type='number' default='2.803'>The width of the word in ems. Lower it until the word meets both edges.</ApiRow>
+  <ApiRow name="surface" type='"plain" | "wash" | "inverse"' default='"inverse"'>The ground the footer sits on.</ApiRow>
+</ApiTable>

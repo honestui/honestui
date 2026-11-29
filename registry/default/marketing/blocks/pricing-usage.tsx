@@ -1,0 +1,255 @@
+"use client"
+
+import * as React from "react"
+
+import { ActionGroup } from "@/registry/default/marketing/foundation/action-group"
+import {
+  MarketingContainer,
+  MarketingSection,
+} from "@/registry/default/marketing/foundation/section"
+import { SectionHeading } from "@/registry/default/marketing/foundation/section-heading"
+import type { MarketingAction } from "@/registry/default/marketing/foundation/types"
+import { Field, FieldDescription, FieldLabel } from "@/registry/default/ui/field"
+import { Input } from "@/registry/default/ui/input"
+import { Slider } from "@/registry/default/ui/slider"
+
+interface UsageTier {
+  /** The last unit this rate applies to. */
+  upTo: number
+  /** Price for each thousand units in this tier. Zero means included. */
+  perThousand: number
+}
+
+interface PricingUsageProps {
+  title?: React.ReactNode
+  description?: React.ReactNode
+  /** What you count, in the plural. */
+  unit?: string
+  /** A sentence that says exactly what counts as one. */
+  unitDefinition?: string
+  /** What is counted, what is not, and when it is charged. */
+  assumptions?: { label: string; text: string }[]
+  base?: { label: string; price: number }
+  tiers?: UsageTier[]
+  min?: number
+  /** Above this, the estimate gives way to a conversation. */
+  max?: number
+  defaultValue?: number
+  currency?: string
+  locale?: string
+  action?: MarketingAction
+  contact?: MarketingAction
+  /** An anchor for links within the page. */
+  id?: string
+  className?: string
+}
+
+const DEFAULT_TIERS: UsageTier[] = [
+  { upTo: 100_000, perThousand: 0 },
+  { upTo: 1_000_000, perThousand: 0.4 },
+  { upTo: 5_000_000, perThousand: 0.25 },
+  { upTo: 20_000_000, perThousand: 0.15 },
+]
+
+const DEFAULT_ASSUMPTIONS = [
+  { label: "Counted", text: "Deliveries your endpoint accepts" },
+  { label: "Free", text: "Retries, replays and test traffic" },
+  { label: "Billed", text: "On the first of the month, for the month before" },
+]
+
+/** Two significant digits, so the slider lands on numbers people say out loud. */
+const tidy = (value: number) => {
+  const power = 10 ** Math.max(0, Math.floor(Math.log10(value)) - 1)
+  return Math.round(value / power) * power
+}
+
+function price(value: number, tiers: UsageTier[]) {
+  let from = 0
+  return tiers.map((tier) => {
+    const units = Math.max(0, Math.min(value, tier.upTo) - from)
+    const row = { ...tier, from, units, cost: (units / 1000) * tier.perThousand }
+    from = tier.upTo
+    return row
+  })
+}
+
+/**
+ * A slider for a feel, a field for the exact number, and the arithmetic in
+ * view. Larger volumes get a person instead of a made-up total.
+ */
+export function PricingUsage({
+  title = "Pay for what you deliver.",
+  description = "Spool charges for delivered events. The rate falls as you send more.",
+  unit = "events",
+  unitDefinition = "One event is one webhook your endpoint accepts, up to 64 KB.",
+  assumptions = DEFAULT_ASSUMPTIONS,
+  base = { label: "Base plan", price: 20 },
+  tiers = DEFAULT_TIERS,
+  min = 10_000,
+  max = 20_000_000,
+  defaultValue = 2_500_000,
+  currency = "USD",
+  locale = "en-US",
+  action = { label: "Start with 100,000 free", href: "#start" },
+  contact = { label: "Talk to us about volume", href: "#sales" },
+  id,
+  className,
+}: PricingUsageProps) {
+  const titleId = React.useId()
+  const [value, setValue] = React.useState(defaultValue)
+  const [draft, setDraft] = React.useState<string | null>(null)
+
+  const count = React.useMemo(() => new Intl.NumberFormat(locale), [locale])
+  const short = React.useMemo(
+    () => new Intl.NumberFormat(locale, { notation: "compact", maximumFractionDigits: 1 }),
+    [locale]
+  )
+  const money = React.useMemo(
+    () => new Intl.NumberFormat(locale, { style: "currency", currency }),
+    [currency, locale]
+  )
+
+  const overMax = value > max
+  const rows = price(Math.min(value, max), tiers)
+  const total = base.price + rows.reduce((sum, row) => sum + row.cost, 0)
+
+  // The slider moves through orders of magnitude, so small amounts get room.
+  const span = Math.log(max / min)
+  const position = (Math.log(Math.min(Math.max(value, min), max) / min) / span) * 1000
+
+  const commit = (text: string) => {
+    const next = Number(text.replace(/[^\d]/g, ""))
+    if (next > 0) setValue(next)
+  }
+
+  return (
+    <MarketingSection aria-labelledby={titleId} id={id} className={className}>
+      <MarketingContainer>
+        <SectionHeading align="split" titleId={titleId} title={title} description={description} />
+
+        <div className="mt-(--mkt-head-gap) grid gap-2 rounded-(--mkt-radius-panel) bg-(--mkt-wash) p-2 lg:grid-cols-12">
+          <div className="mkt-form flex flex-col p-5 sm:p-9 lg:col-span-6 lg:p-11">
+            <Field className="gap-2">
+              <FieldLabel className="[font-size:1rem] [line-height:1.5rem]">
+                <span className="first-letter:uppercase">{unit} each month</span>
+              </FieldLabel>
+              <Input
+                inputMode="numeric"
+                autoComplete="off"
+                size="lg"
+                className="max-w-[16rem]"
+                value={draft ?? count.format(value)}
+                onChange={(event) => {
+                  setDraft(event.currentTarget.value)
+                  commit(event.currentTarget.value)
+                }}
+                onBlur={() => setDraft(null)}
+              />
+              <FieldDescription>{unitDefinition}</FieldDescription>
+            </Field>
+
+            <div className="mt-8">
+              <Slider
+                className="pointer-coarse:[&_[data-slot=slider-control]]:h-11!"
+                min={0}
+                max={1000}
+                step={1}
+                value={position}
+                onValueChange={(next) => {
+                  const at = Array.isArray(next) ? next[0] : next
+                  setDraft(null)
+                  setValue(
+                    Math.min(max, Math.max(min, tidy(min * Math.exp((at / 1000) * span))))
+                  )
+                }}
+                getAriaLabel={() => `${unit} each month`}
+                getAriaValueText={() => `${count.format(value)} ${unit}`}
+              />
+              <div className="mkt-meta mt-1 flex justify-between tabular-nums">
+                <span>{short.format(min)}</span>
+                <span>{short.format(max)}</span>
+              </div>
+            </div>
+
+            {assumptions.length > 0 && (
+              <dl className="m-0 mt-10 lg:mt-auto lg:pt-12">
+                {assumptions.map((item) => (
+                  <div
+                    key={item.label}
+                    className="grid grid-cols-[5.5rem_1fr] items-baseline border-t-[0.5px] border-(--mkt-line-strong) py-3 last:pb-0"
+                  >
+                    <dt className="mkt-meta">{item.label}</dt>
+                    <dd className="m-0 text-[0.9375rem] leading-6 tracking-[-0.008em]">
+                      {item.text}
+                    </dd>
+                  </div>
+                ))}
+              </dl>
+            )}
+          </div>
+
+          <div className="flex min-h-[29rem] flex-col rounded-[calc(var(--mkt-radius-panel)-0.5rem)] bg-(--mkt-frame) p-5 shadow-[0_0_0_0.5px_var(--mkt-line-strong)] sm:p-9 lg:col-span-6 lg:p-11">
+            <p className="mkt-meta">Estimated monthly total</p>
+            <output
+              aria-live="polite"
+              className="mt-1 block text-[clamp(2.500rem,2rem+2.200vw,3.500rem)] leading-[1.1] tracking-[-0.05em] text-(--mkt-ink) tabular-nums [font-weight:500]"
+            >
+              {overMax ? "Let’s talk" : money.format(total)}
+            </output>
+            <p className="mkt-meta mt-1 tabular-nums">
+              {overMax
+                ? `Above ${short.format(max)} ${unit}, rates are agreed together`
+                : `For ${count.format(value)} ${unit}, before tax`}
+            </p>
+
+            <table className="mt-8 w-full border-collapse text-[0.9375rem] leading-6 tracking-[-0.008em]">
+              <caption className="sr-only">How the estimate is calculated</caption>
+              <tbody>
+                <tr className="border-t-[0.5px] border-(--mkt-line-strong)">
+                  <th scope="row" className="py-2.5 text-start font-normal text-(--mkt-ink)">
+                    {base.label}
+                  </th>
+                  <td className="py-2.5 text-end text-(--mkt-ink-soft)">Every month</td>
+                  <td className="w-[6.5rem] py-2.5 text-end text-(--mkt-ink) tabular-nums">
+                    {money.format(base.price)}
+                  </td>
+                </tr>
+                {rows.map((row) => (
+                  <tr
+                    key={row.upTo}
+                    className={
+                      row.units === 0 && !overMax
+                        ? "border-t-[0.5px] border-(--mkt-line-strong) text-(--mkt-ink-soft)"
+                        : "border-t-[0.5px] border-(--mkt-line-strong) text-(--mkt-ink)"
+                    }
+                  >
+                    <th scope="row" className="py-2.5 text-start font-normal tabular-nums">
+                      {row.from === 0
+                        ? `First ${short.format(row.upTo)}`
+                        : `${short.format(row.from)} to ${short.format(row.upTo)}`}
+                    </th>
+                    <td className="py-2.5 text-end text-(--mkt-ink-soft) tabular-nums">
+                      {row.perThousand === 0 ? "Included" : `${money.format(row.perThousand)} per 1K`}
+                    </td>
+                    <td className="w-[6.5rem] py-2.5 text-end tabular-nums">
+                      {overMax ? "" : money.format(row.cost)}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+
+            <div className="mt-auto pt-8">
+              <ActionGroup
+                actions={overMax ? [contact] : [action]}
+                className="*:w-full"
+              />
+            </div>
+          </div>
+        </div>
+      </MarketingContainer>
+    </MarketingSection>
+  )
+}
+
+export type { PricingUsageProps, UsageTier }

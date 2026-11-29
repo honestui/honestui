@@ -1,13 +1,11 @@
 import { defineConfig } from "tsup"
 
 export default defineConfig({
+  // Icons, logos, and vectors are built one module per asset by scripts/build-assets.mjs.
   entry: {
     index: "src/index.ts",
     charts: "src/charts.ts",
-    icons: "src/icons.ts",
-    logos: "src/logos.ts",
     shaders: "src/shaders.ts",
-    vectors: "src/vectors.ts",
   },
   format: ["esm"],
   dts: false,

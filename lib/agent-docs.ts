@@ -59,6 +59,7 @@ Honest UI is a React component library. Copy components into your project, chang
 - [Charts](${absoluteUrl("/docs/charts.md")}) — composable data visualizations for product interfaces.
 - [Icons](${absoluteUrl("/docs/icons.md")}) — a consistent, themeable icon set.
 - [Animated components](${absoluteUrl("/docs/animated.md")}) — motion components with reduced-motion and fallback guidance.
+- [Marketing blocks](${absoluteUrl("/docs/marketing.md")}) — copied landing page sections and the foundation they share.
 - [Shaders](${absoluteUrl("/docs/shaders.md")}) — visual effects with WebGL fallbacks.
 
 ## Machine-readable resources
@@ -88,6 +89,7 @@ export function generateLlmsTxt() {
   );
   const icons = pages.filter((page) => page.url.startsWith("/docs/icons"));
   const animated = pages.filter((page) => page.url.startsWith("/docs/animated"));
+  const marketing = pages.filter((page) => page.url.startsWith("/docs/marketing"));
   const shaders = pages.filter((page) => page.url.startsWith("/docs/shaders"));
 
   return `# Honest UI Documentation
@@ -133,6 +135,9 @@ ${renderLinks(icons)}
 
 ## Animated Components
 ${renderLinks(animated)}
+
+## Marketing Blocks
+${renderLinks(marketing)}
 
 ## Shaders
 ${renderLinks(shaders)}

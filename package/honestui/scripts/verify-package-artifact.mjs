@@ -40,6 +40,8 @@ try {
     "dist/density.css",
     "dist/soft.css",
     "dist/icons.js",
+    "dist/assets/icons/index.js",
+    "dist/assets/icons/all.js",
     "dist/src/icons.d.ts",
     "dist/logos.js",
     "dist/src/logos.d.ts",

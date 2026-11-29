@@ -173,6 +173,18 @@ const NEW_PAGES: readonly { url: string; releasedOn: string }[] = [
   { url: "/docs/shaders/ripple", releasedOn: "2026-11-27" },
   { url: "/docs/shaders/dissolve", releasedOn: "2026-11-27" },
   { url: "/docs/shaders/shimmer-text", releasedOn: "2026-11-27" },
+  { url: "/docs/marketing", releasedOn: "2026-11-28" },
+  { url: "/docs/marketing/foundation", releasedOn: "2026-11-28" },
+  { url: "/docs/marketing/navigation", releasedOn: "2026-11-28" },
+  { url: "/docs/marketing/heroes", releasedOn: "2026-11-28" },
+  { url: "/docs/marketing/logos", releasedOn: "2026-11-28" },
+  { url: "/docs/marketing/features", releasedOn: "2026-11-28" },
+  { url: "/docs/marketing/testimonials", releasedOn: "2026-11-28" },
+  { url: "/docs/marketing/pricing", releasedOn: "2026-11-28" },
+  { url: "/docs/marketing/faqs", releasedOn: "2026-11-28" },
+  { url: "/docs/marketing/ctas", releasedOn: "2026-11-28" },
+  { url: "/docs/marketing/footers", releasedOn: "2026-11-28" },
+  { url: "/docs/marketing/contact", releasedOn: "2026-11-28" },
 ];
 
 const NEW_WINDOW_MS = 14 * 24 * 60 * 60 * 1000;

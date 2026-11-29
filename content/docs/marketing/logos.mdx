@@ -1,0 +1,72 @@
+---
+title: Logo blocks
+metaTitle: React Logo Cloud Sections
+description: Customer logo sections at equal visual weight, from a quiet row to logos with context.
+---
+
+A long wordmark and a compact symbol should look equally important. Each logo sets its own height, so you can balance them by eye. Keep them in one color that follows the theme.
+
+## Quiet logo row
+
+One line of text and one row of logos. Below 1024 pixels it becomes a tidy grid of three columns, then two.
+
+<BlockPreview name="logos-quiet-row" />
+
+| Detail | Guidance |
+| --- | --- |
+| Use it for | Directly under a hero. |
+| Content | Five or six logos. A label that says what the list means. |
+| Optional | The link on each logo. |
+| States | Linked logos show a focus ring. |
+| Requires | [Foundation](/docs/marketing/foundation), [Button](/docs/components/button) |
+| Goes well with | [Centered hero with wide product preview](/docs/marketing/heroes#centered-hero-with-wide-product-preview), [Split feature spotlight](/docs/marketing/features#split-feature-spotlight) |
+
+## Divided customer grid
+
+Two rows in one ruled frame, for a page whose customer list is part of the argument.
+
+<BlockPreview name="logos-divided-grid" />
+
+| Detail | Guidance |
+| --- | --- |
+| Use it for | Pages with eight or more customers to show. |
+| Content | Eight logos fill the grid. Use a multiple of four. |
+| Optional | The description and the link on each logo. |
+| States | None. |
+| Requires | [Foundation](/docs/marketing/foundation), [Button](/docs/components/button) |
+| Goes well with | [Customer story with results](/docs/marketing/testimonials#customer-story-with-results), [Contained action panel](/docs/marketing/ctas#contained-action-panel) |
+
+## Logos with customer context
+
+A logo says who. A few words underneath say what for, which helps most when your customers are in different industries.
+
+<BlockPreview name="logos-customer-context" />
+
+| Detail | Guidance |
+| --- | --- |
+| Use it for | Products used for several jobs. |
+| Content | Six customers. Notes under ten words, starting with the thing and not the verb. |
+| Optional | The description. |
+| States | None. |
+| Requires | [Foundation](/docs/marketing/foundation), [Button](/docs/components/button) |
+| Goes well with | [Asymmetric feature grid](/docs/marketing/features#asymmetric-feature-grid), [Editorial quote grid](/docs/marketing/testimonials#editorial-quote-grid) |
+
+## Usage
+
+Every prop has a default, so a block renders as soon as it is installed. Pass your own content to replace it.
+
+```tsx
+import { LogosQuietRow } from "@/components/marketing/logos-quiet-row"
+
+<LogosQuietRow
+  label="Used by operations teams at"
+  logos={[{ name: "Harrow", mark: <HarrowLogo />, href: "/customers/harrow" }]}
+/>
+```
+
+### LogosQuietRow
+
+<ApiTable>
+  <ApiRow name="label" type='string'>Says what the logos have in common.</ApiRow>
+  <ApiRow name="logos" type='MarketingLogo[]'>A name, a mark, and an optional link.</ApiRow>
+</ApiTable>
