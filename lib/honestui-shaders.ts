@@ -76,3 +76,5 @@ export { default as Dissolve } from "@/registry/default/shaders/dissolve";
 export type { DissolveDirection, DissolveProps, DissolveSide } from "@/registry/default/shaders/dissolve";
 export { default as ShimmerText } from "@/registry/default/shaders/shimmer-text";
 export type { ShimmerTextProps } from "@/registry/default/shaders/shimmer-text";
+export { default as DitherWave } from "@/registry/default/shaders/dither-wave";
+export type { DitherWaveProps } from "@/registry/default/shaders/dither-wave";

@@ -140,7 +140,7 @@ const PRODUCT_AREA_GROUPS: ProductAreaGroup[] = [
       {
         id: "examples",
         name: "Examples",
-        tagline: "AI workspace, CRM list",
+        tagline: "Landing page, dashboard",
         href: "/docs/examples",
         icon: ExamplesAreaIcon,
       },

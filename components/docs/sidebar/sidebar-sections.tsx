@@ -6,7 +6,6 @@ import {
   ChartHonestyOptions,
   ChartStartedOptions,
   DocumentationOptions,
-  ExampleOptions,
   IconStartedOptions,
   AiStartedOptions,
   AnimatedStartedOptions,
@@ -23,6 +22,7 @@ import {
   ProductTreeNavigation,
   ShaderTreeNavigation,
 } from "./docs-tree-navigation";
+import { ExamplesNavigation } from "./examples-navigation";
 import { areaFromPathname, ProviderSwitcher } from "./provider-switcher";
 import { usePathname } from "next/navigation";
 import { NavMain } from "./nav-main";
@@ -85,7 +85,7 @@ export function SidebarSections({ tree }: { tree: PageTreeRoot }) {
           <AiTreeNavigation tree={tree} />
         </>
       ) : activeArea === "examples" ? (
-        <RenderDefaultOptions label="Examples" options={ExampleOptions} />
+        <ExamplesNavigation />
       ) : (
         <>
           <RenderDefaultOptions label="Get Started" options={AnimatedStartedOptions} />

@@ -7,6 +7,8 @@ const nextConfig: NextConfig = {
     return [
       { source: "/docs/shaders/dithering", destination: "/docs/shaders/dither", permanent: true },
       { source: "/docs/animated/animated-button", destination: "/docs/animated", permanent: true },
+      { source: "/examples/crm-customer-list", destination: "/docs/examples", permanent: true },
+      { source: "/examples/ai-assistant-workspace", destination: "/docs/examples", permanent: true },
       { source: "/docs/index", destination: "/docs", permanent: true },
       { source: "/docs/charts/box-plot", destination: "/docs/charts", permanent: true },
       {

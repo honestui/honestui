@@ -173,6 +173,7 @@ const NEW_PAGES: readonly { url: string; releasedOn: string }[] = [
   { url: "/docs/shaders/ripple", releasedOn: "2026-11-27" },
   { url: "/docs/shaders/dissolve", releasedOn: "2026-11-27" },
   { url: "/docs/shaders/shimmer-text", releasedOn: "2026-11-27" },
+  { url: "/docs/shaders/dither-wave", releasedOn: "2026-11-29" },
   { url: "/docs/marketing", releasedOn: "2026-11-28" },
   { url: "/docs/marketing/foundation", releasedOn: "2026-11-28" },
   { url: "/docs/marketing/navigation", releasedOn: "2026-11-28" },

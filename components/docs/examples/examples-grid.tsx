@@ -11,7 +11,7 @@ import {
   CardPanel,
   CardTitle,
 } from "@/components/ui/card";
-import { HONEST_UI_EXAMPLES } from "@/lib/examples";
+import { exampleId, HONEST_UI_EXAMPLES } from "@/lib/examples";
 
 export function ExamplesGrid() {
   return (
@@ -19,7 +19,8 @@ export function ExamplesGrid() {
       {HONEST_UI_EXAMPLES.map((example, index) => (
         <Card
           key={example.previewHref}
-          className="gap-0 overflow-hidden py-0"
+          id={exampleId(example)}
+          className="scroll-mt-12 gap-0 overflow-hidden py-0 sm:scroll-mt-6"
           variant="outline"
         >
           <CardPanel className="p-0">

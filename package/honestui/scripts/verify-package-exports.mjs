@@ -41,6 +41,7 @@ assert.deepEqual(Object.keys(shaders).sort(), [
   "ContourLines",
   "Dissolve",
   "DitherShader",
+  "DitherWave",
   "DotGrid",
   "DottedGlobe",
   "Fluid",

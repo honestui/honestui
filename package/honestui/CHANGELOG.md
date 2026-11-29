@@ -2,6 +2,10 @@
 
 Changes to the `honestui` npm package. Entries marked unreleased describe work prepared for the next publication.
 
+## Unreleased
+
+- Shaders: `DitherWave`, a hero background whose edge breaks into dots on a slow tide, drawn with SVG.
+
 ## 0.7.1 - 2026-11-28
 
 - Fixed: importing one icon, logo, or vector no longer bundles the whole set. `honestui/icons`, `honestui/logos`, and `honestui/vectors` now ship one module per asset. In a production Next.js app, a page with only Accordion drops from 6.0 MB of JavaScript to 0.63 MB, uncompressed, including React and Next.js. Imports do not change.
