@@ -1,3 +1,6 @@
+// Next preloads this boundary's styles on every page, so it shares the small sheet.
+import "./landing.css";
+
 import type { Metadata } from "next";
 import Link from "next/link";
 

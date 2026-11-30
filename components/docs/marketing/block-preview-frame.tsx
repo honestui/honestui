@@ -13,6 +13,7 @@ const MAX_HEIGHT: Record<Device, number> = { desktop: 1100, mobile: 800 };
 
 interface BlockPreviewFrameProps {
   title: string;
+  actions?: React.ReactNode;
   /** The plain preview first, then one for each state. */
   views: { label: string; href: string }[];
   fixedHeight?: Record<Device, number>;
@@ -22,7 +23,7 @@ interface BlockPreviewFrameProps {
  * Shows a block in a real viewport, so its breakpoints are the ones a visitor
  * gets. Desktop is drawn at 1280 pixels and scaled to the column.
  */
-export function BlockPreviewFrame({ title, views, fixedHeight }: BlockPreviewFrameProps) {
+export function BlockPreviewFrame({ title, views, fixedHeight, actions }: BlockPreviewFrameProps) {
   const [device, setDevice] = React.useState<Device>("desktop");
   const [view, setView] = React.useState(0);
   const [column, setColumn] = React.useState(0);
@@ -115,20 +116,23 @@ export function BlockPreviewFrame({ title, views, fixedHeight }: BlockPreviewFra
             </div>
           )}
         </div>
-        <Button
-          variant="ghost"
-          size="sm"
-          render={
-            <a href={views[view].href} target="_blank" rel="noreferrer">
-              Open
-              <span className="sr-only">
-                {" "}
-                {title} in a new tab
-              </span>
-              <ArrowUpRight aria-hidden="true" className="size-3.5" />
-            </a>
-          }
-        />
+        <div className="flex items-center gap-2">
+          {actions}
+          <Button
+            variant="ghost"
+            size="sm"
+            render={
+              <a href={views[view].href} target="_blank" rel="noreferrer">
+                Open
+                <span className="sr-only">
+                  {" "}
+                  {title} in a new tab
+                </span>
+                <ArrowUpRight aria-hidden="true" className="size-3.5" />
+              </a>
+            }
+          />
+        </div>
       </div>
 
       <div

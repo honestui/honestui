@@ -1,10 +1,12 @@
 import type { Metadata } from "next";
-import Link from "next/link";
-import { ArrowRight, ChevronRight } from "honestui/icons";
 import { notFound } from "next/navigation";
 
 import { mdxComponents } from "@/components/docs/mdx";
-import { Button } from "@/components/ui/button";
+import { IntentLink } from "@/components/landing/intent-link";
+import landing from "@/components/landing/landing.module.css";
+import { Masthead } from "@/components/site/masthead";
+import { Outline } from "@/components/site/outline";
+import styles from "@/components/site/site.module.css";
 import {
   getPublishedComparison,
   getPublishedComparisons,
@@ -125,6 +127,10 @@ export default async function ComparisonArticlePage({
   if (!page) notFound();
 
   const Article = page.data.body;
+  const outline = page.data.toc
+    .filter((entry) => entry.depth === 2)
+    .map((entry) => ({ id: entry.url.slice(1), title: entry.title }));
+  const others = getPublishedComparisons().filter((other) => other.url !== page.url);
   const hasDistinctUpdate = page.data.updatedAt !== page.data.publishedAt;
 
   return (
@@ -135,101 +141,82 @@ export default async function ComparisonArticlePage({
           __html: JSON.stringify(buildComparisonJsonLd(page)).replace(/</g, "\\u003c"),
         }}
       />
-      <article className="mx-auto w-full max-w-[64rem] px-5 py-12 sm:px-8 sm:py-16">
-        <nav aria-label="Breadcrumb" className="mb-10">
-          <ol className="flex flex-wrap items-center gap-1 text-sm text-[var(--hui-color-foreground-base-secondary)]">
-            <li>
-              <Link className="rounded-sm underline-offset-4 outline-none hover:underline focus-visible:[outline:var(--hui-focus-ring)]" href="/compare">
-                Comparisons
-              </Link>
-            </li>
-            <li aria-hidden="true">
-              <ChevronRight className="size-4" />
-            </li>
-            <li aria-current="page">{page.data.competitor}</li>
-          </ol>
-        </nav>
-
-        <header className="max-w-[48rem]">
-          <h1 className="text-[clamp(2.25rem,6vw,3.5rem)] leading-[1.02] font-medium tracking-[var(--hui-letter-spacing-t4)] text-balance">
-            {page.data.title}
-          </h1>
-          <p className="mt-6 max-w-[46rem] text-lg leading-7 text-[var(--hui-color-foreground-base-secondary)]">
-            {page.data.description}
-          </p>
-          <dl
-            aria-label="Article information"
-            className="mt-9 flex flex-wrap gap-x-10 gap-y-5"
-          >
+      <article>
+        <Masthead
+          before={
+            <nav aria-label="Breadcrumb" className={styles.breadcrumb}>
+              <ol>
+                <li>
+                  <IntentLink href="/compare">Comparisons</IntentLink>
+                </li>
+                <li aria-current="page">{page.data.competitor}</li>
+              </ol>
+            </nav>
+          }
+          lead={page.data.description}
+          title={page.data.title}
+        >
+          <dl aria-label="Article information" className={styles.byline}>
             <div>
-              <dt className="text-xs leading-4 font-medium tracking-wide text-[var(--hui-color-foreground-base-secondary)] uppercase">
-                Written by
-              </dt>
-              <dd className="mt-1 text-sm leading-5 font-medium">
+              <dt>Written by</dt>
+              <dd>
                 {page.data.authorUrl ? (
-                  <Link
-                    className="rounded-sm underline-offset-4 outline-none hover:underline focus-visible:[outline:var(--hui-focus-ring)]"
-                    href={page.data.authorUrl}
-                  >
-                    {page.data.author}
-                  </Link>
+                  <a href={page.data.authorUrl}>{page.data.author}</a>
                 ) : (
                   page.data.author
                 )}
               </dd>
             </div>
             <div>
-              <dt className="text-xs leading-4 font-medium tracking-wide text-[var(--hui-color-foreground-base-secondary)] uppercase">
-                Published
-              </dt>
-              <dd className="mt-1 text-sm leading-5 font-medium tabular-nums">
-                <time dateTime={page.data.publishedAt}>
-                  {formatDate(page.data.publishedAt)}
-                </time>
+              <dt>Published</dt>
+              <dd>
+                <time dateTime={page.data.publishedAt}>{formatDate(page.data.publishedAt)}</time>
               </dd>
             </div>
             {hasDistinctUpdate ? (
               <div>
-                <dt className="text-xs leading-4 font-medium tracking-wide text-[var(--hui-color-foreground-base-secondary)] uppercase">
-                  Updated
-                </dt>
-                <dd className="mt-1 text-sm leading-5 font-medium tabular-nums">
-                  <time dateTime={page.data.updatedAt}>
-                    {formatDate(page.data.updatedAt)}
-                  </time>
+                <dt>Updated</dt>
+                <dd>
+                  <time dateTime={page.data.updatedAt}>{formatDate(page.data.updatedAt)}</time>
                 </dd>
               </div>
             ) : null}
             {page.data.reviewedBy ? (
               <div>
-                <dt className="text-xs leading-4 font-medium tracking-wide text-[var(--hui-color-foreground-base-secondary)] uppercase">
-                  Reviewed by
-                </dt>
-                <dd className="mt-1 text-sm leading-5 font-medium">
-                  {page.data.reviewedBy}
-                </dd>
+                <dt>Reviewed by</dt>
+                <dd>{page.data.reviewedBy}</dd>
               </div>
             ) : null}
           </dl>
-        </header>
+        </Masthead>
 
-        <div className="mt-12 max-w-full text-base leading-7 text-[var(--hui-color-foreground-base-primary)] [&>:not([role=region])]:max-w-[48rem] [&_[role=region]_table]:min-w-[56rem] [&_[role=region]_td]:align-top [&_[role=region]_td]:whitespace-normal [&_[role=region]_th]:align-top">
-          <Article components={mdxComponents} />
+        <div className={styles.article}>
+          <Outline items={outline} />
+          <div className={styles.articleBody}>
+            <Article components={mdxComponents} />
+          </div>
         </div>
 
-        <footer className="mt-16 max-w-[48rem] border-t-[0.5px] border-[var(--hui-color-border-base-primary)] pt-8">
-          <h2 className="text-xl font-medium">Review HonestUI before you decide</h2>
-          <p className="mt-3 max-w-[38rem] leading-7 text-[var(--hui-color-foreground-base-secondary)]">
-            Check the component source, installation model, and current collections in the documentation.
-          </p>
-          <Button
-            className="mt-6"
-            render={<Link href="/docs/component-guide" />}
-            size="lg"
-          >
+        <footer className={styles.closing}>
+          <div className={styles.intro}>
+            <h2>Review HonestUI before you decide.</h2>{" "}
+            <p>The source, the installation model, and every collection are in the documentation.</p>
+          </div>
+          <IntentLink className={landing.inkButton} href="/docs/component-guide">
             Explore HonestUI components
-            <ArrowRight aria-hidden="true" className="size-4" />
-          </Button>
+          </IntentLink>
+          {others.length > 0 ? (
+            <nav aria-label="Other comparisons" className={styles.others}>
+              <p>Other comparisons</p>
+              <ul>
+                {others.map((other) => (
+                  <li key={other.url}>
+                    <IntentLink href={other.url}>{other.data.competitor}</IntentLink>
+                  </li>
+                ))}
+              </ul>
+            </nav>
+          ) : null}
         </footer>
       </article>
     </main>

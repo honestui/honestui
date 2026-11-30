@@ -9,7 +9,6 @@ import {
   SITE_NAME,
   SITE_TITLE,
 } from "@/globals/constants/site";
-import "./globals.css";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",

@@ -143,7 +143,8 @@ export function AnimatedTreeNavigation({ tree }: { tree: PageTreeRoot }) {
       pages.filter(
         (page) =>
           page.url.startsWith("/docs/animated/") &&
-          page.url !== "/docs/animated/installation",
+          page.url !== "/docs/animated/installation" &&
+          page.url !== "/docs/animated/figma",
       ),
     [pages],
   );
@@ -154,14 +155,14 @@ export function AnimatedTreeNavigation({ tree }: { tree: PageTreeRoot }) {
 export function ProductTreeNavigation({ tree }: { tree: PageTreeRoot }) {
   const pages = useMemo(() => flattenTree(tree.children), [tree.children]);
   const componentPages = useMemo(
-    () => pages.filter((page) => page.url.startsWith("/docs/product/")),
+    () => pages.filter((page) => page.url.startsWith("/docs/product/") && page.url !== "/docs/product/figma"),
     [pages],
   );
 
   return <PageGroup label="Components" pages={componentPages} />;
 }
 
-const MARKETING_STARTED_PAGES = new Set(["/docs/marketing", "/docs/marketing/foundation"]);
+const MARKETING_STARTED_PAGES = new Set(["/docs/marketing", "/docs/marketing/foundation", "/docs/marketing/figma"]);
 
 /** The group is already labeled Blocks, so the links use the short names. */
 function getMarketingCategoryName(page: PageItem) {
@@ -192,7 +193,8 @@ export function ShaderTreeNavigation({ tree }: { tree: PageTreeRoot }) {
       pages.filter(
         (page) =>
           page.url.startsWith("/docs/shaders/") &&
-          page.url !== "/docs/shaders/installation",
+          page.url !== "/docs/shaders/installation" &&
+          page.url !== "/docs/shaders/figma",
       ),
     [pages],
   );
@@ -200,7 +202,7 @@ export function ShaderTreeNavigation({ tree }: { tree: PageTreeRoot }) {
   return <PageGroup label="Shaders" pages={componentPages} />;
 }
 
-const AI_STARTED_PAGES = new Set(["/docs/ai", "/docs/ai/installation"]);
+const AI_STARTED_PAGES = new Set(["/docs/ai", "/docs/ai/installation", "/docs/ai/figma"]);
 
 /** Sidebar groups for AI pages, matching the tables on /docs/ai. Pages sort A–Z within each. */
 const AI_PAGE_GROUPS: readonly { label: string; pages: readonly string[] }[] = [

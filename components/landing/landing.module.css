@@ -1,1703 +1,2503 @@
-/* Landing page. Every value reads a public --hui-* token so the retheme
-   console can restyle the whole page from one wrapper. */
+/* Landing page. Color, radius, type and spacing come from --hui-* tokens.
+   --sea is the one page-owned color: the accent, darkened where needed so
+   white text on the wave keeps at least 4.5:1. */
 
-/* ------------------------------------------------------------------ */
-/* Split text                                                          */
-/* ------------------------------------------------------------------ */
+@property --sea {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #2563ff;
+}
 
-@media (prefers-reduced-motion: no-preference) {
-  /* Hidden until GSAP has split it; the fallback reveals it if scripts fail. */
-  .splitPending {
-    visibility: hidden;
-    animation: split-fallback 0s 1.6s forwards;
+.page {
+  --sea: #2563ff;
+  --gutter: 20px;
+  --measure: 1200px;
+  overflow-x: clip;
+  transition: --sea 600ms var(--hui-ease-out);
+}
+
+:global([data-accent-color="orange"]) .page {
+  --sea: #c2410c;
+}
+
+:global([data-accent-color="mint"]) .page {
+  --sea: #0b7a68;
+}
+
+.page h2,
+.page h3 {
+  margin: 0;
+}
+
+@media (min-width: 768px) {
+  .page {
+    --gutter: 40px;
   }
 }
 
-/* Line masks clip at the line box; give descenders room without shifting
-   the layout. */
-.splitPending :global(.split-line-mask) {
-  padding-bottom: 0.14em;
-  margin-bottom: -0.14em;
+/* ---------------------------------------------------------------- */
+/* Sea                                                               */
+/* ---------------------------------------------------------------- */
+
+.tide {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
 }
 
-@keyframes split-fallback {
-  to {
-    visibility: visible;
-  }
+.tide[data-flipped] {
+  rotate: 180deg;
 }
-
-/* ------------------------------------------------------------------ */
-/* Hero                                                                */
-/* ------------------------------------------------------------------ */
 
 .hero {
   position: relative;
-  container-type: inline-size;
+  height: clamp(800px, 92svh, 900px);
+  color: #fff;
 }
 
-.heroCopy {
-  display: flex;
-  align-items: center;
-  padding: var(--hui-space-13) var(--hui-space-6) var(--hui-space-12);
+/* The wave runs on behind the window, so its crest stays clear of the text. */
+.hero .tide {
+  bottom: auto;
+  height: 1020px;
 }
 
-.heroInner {
-  width: 100%;
-  max-width: 40rem;
+/* Lenis eases the wheel itself, so the native smooth scroll steps aside. */
+:global(html.lenis):has(.page) {
+  scroll-behavior: auto;
 }
 
-/* Inline text, so on narrow screens it wraps like a sentence instead of
-   breaking into columns. */
-.newsLink {
-  display: inline-block;
-  margin-bottom: var(--hui-space-9);
-  border-radius: var(--hui-radius-1);
-  color: var(--hui-color-foreground-base-secondary);
-  font-size: var(--hui-font-size-regular);
-  line-height: 20px;
-  transition: color var(--hui-duration-fast) var(--hui-ease-out);
+/* The wave and the window slide in with transforms. Without this, scroll
+   anchoring follows them on reload and leaves the page a screen too low. */
+.hero,
+.showcase {
+  overflow-anchor: none;
 }
 
-.newsLink svg {
-  display: inline;
-  width: 14px;
-  height: 14px;
-  margin-left: var(--hui-space-2);
-  vertical-align: -2px;
-  transition: transform var(--hui-duration-fast) var(--hui-ease-out);
+/* ---------------------------------------------------------------- */
+/* Scrollbar                                                         */
+/* ---------------------------------------------------------------- */
+
+.rail {
+  display: none;
 }
 
-.newsLink:hover {
-  color: var(--hui-color-foreground-base-primary);
-}
+/* Touch, forced colors, and no script keep the browser's own scrollbar. */
+@media (hover: hover) and (pointer: fine) and (forced-colors: none) and (scripting: enabled) {
+  :global(html):has(.page) {
+    scrollbar-width: none;
+  }
 
-.newsLink:hover svg {
-  transform: translateX(2px);
-}
+  :global(html):has(.page)::-webkit-scrollbar {
+    display: none;
+  }
 
-.newsLink:focus-visible {
-  outline: var(--hui-focus-ring);
-  outline-offset: 4px;
-}
+  .rail {
+    position: fixed;
+    z-index: 41;
+    top: 6px;
+    right: 0;
+    bottom: 6px;
+    display: block;
+    width: 16px;
+    opacity: 0;
+    touch-action: none;
+    transition: opacity 500ms var(--hui-ease-out);
+  }
 
-.newsLabel {
-  margin-right: var(--hui-space-3);
-  color: var(--hui-color-foreground-base-primary);
-  white-space: nowrap;
-  font-weight: var(--hui-font-weight-medium);
-}
+  .rail[hidden] {
+    display: none;
+  }
 
-/* Matches the specificity of the global h1:not([data-slot]) rule it overrides. */
-h1.heroTitle:not([data-slot]) {
-  font-size: clamp(2.5rem, 4.4vw, 4rem);
-  line-height: 1;
-  font-weight: var(--hui-font-weight-medium);
-  letter-spacing: -0.035em;
-}
+  .rail[data-active],
+  .rail[data-dragging],
+  .rail:hover {
+    opacity: 1;
+    transition-duration: var(--hui-duration-fast);
+  }
 
-.heroLede {
-  max-width: 34rem;
-  margin-top: var(--hui-space-7);
-  color: var(--hui-color-foreground-base-secondary);
-  font-size: 18px;
-  line-height: 28px;
-}
+  /* The thumb is as wide as the rail so it is easy to grab; only the thin
+     bar inside it is drawn. */
+  .thumb {
+    --cut: -100px;
 
-.heroButtons {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--hui-space-4);
-}
+    position: absolute;
+    inset: 0 0 auto;
+  }
 
-/* When the pair wraps on a narrow screen, both stretch to the same width
-   as the install command below them. */
-.heroButtons > * {
-  flex: 1 1 auto;
-}
+  .thumb::before {
+    --ink: var(--hui-color-overlay-base-a6);
+    --foam: rgb(255 255 255 / 0.72);
 
-.heroActions {
-  display: flex;
-  width: fit-content;
-  max-width: 100%;
-  flex-direction: column;
-  gap: var(--hui-space-4);
-  margin-top: var(--hui-space-10);
-}
+    position: absolute;
+    inset: 0 4px 0 auto;
+    width: 4px;
+    border-radius: 999px;
+    background: linear-gradient(var(--foam) calc(var(--cut) - 24px), var(--ink) calc(var(--cut) + 24px));
+    content: "";
+    transition: width var(--hui-duration-normal) var(--hui-ease-out);
+  }
 
-.heroWall {
-  position: relative;
-  height: 38rem;
-  overflow: hidden;
-}
+  .thumb[data-sea="below"]::before {
+    background: linear-gradient(var(--ink) calc(var(--cut) - 24px), var(--foam) calc(var(--cut) + 24px));
+  }
 
-@media (min-width: 640px) {
-  .heroCopy {
-    padding-inline: var(--hui-space-9);
+  .rail:hover .thumb::before,
+  .rail[data-dragging] .thumb::before {
+    width: 8px;
+  }
+
+  .rail:hover .thumb::before {
+    --ink: var(--hui-color-overlay-base-a7);
+    --foam: rgb(255 255 255 / 0.86);
+  }
+
+  .rail[data-dragging] .thumb::before {
+    --ink: var(--hui-color-overlay-base-a9);
+    --foam: #fff;
   }
 }
 
-@media (min-width: 1024px) {
-  .hero {
-    display: grid;
-    height: calc(100svh - 4rem);
-    min-height: 42rem;
-    grid-template-columns: minmax(32rem, 5fr) 6fr;
-    overflow: hidden;
-  }
-
-  /* Starts on the same edge as the header and every section below:
-     the 80rem container plus its 32px gutter. */
-  .heroCopy {
-    padding-block: var(--hui-space-9) var(--hui-space-15);
-    padding-inline: max(var(--hui-space-9), calc((100cqi - 80rem) / 2 + var(--hui-space-9)))
-      var(--hui-space-12);
-  }
-
-  .heroWall {
-    height: auto;
-  }
+/* Focused and linked content stays clear of the fixed bar. */
+:global(html):has(.page) {
+  scroll-padding-top: 96px;
 }
 
-/* The tilted wall of live components. Both x-ray layers render it the same
-   way so the blueprint lines up with the real UI to the pixel. */
-.wall {
-  width: 74.5rem;
-  padding-bottom: var(--hui-space-10);
-  transform-origin: top left;
-  transform: translate(var(--hui-space-6), var(--hui-space-6)) scale(0.72);
-}
+.header {
+  --bar-ink: #fff;
+  --bar-hover: rgb(255 255 255 / 0.14);
 
-@media (min-width: 1024px) {
-  .wall {
-    transform: translate(5rem, 2.5rem) rotate(4deg);
-  }
-}
-
-@media (min-width: 1280px) {
-  .wall {
-    transform: translate(7rem, 2.5rem) rotate(4deg);
-  }
-}
-
-/* ------------------------------------------------------------------ */
-/* X-ray lens                                                          */
-/* ------------------------------------------------------------------ */
-
-.xrayStage {
-  --xr: var(--hui-color-foreground-accent-primary);
-  position: absolute;
-  inset: 0;
-  overflow: hidden;
-}
-
-.xrayViewport,
-.xrayLayer {
-  position: absolute;
-  inset: 0;
-  overflow: hidden;
-}
-
-.xrayLayer {
+  position: fixed;
+  z-index: 40;
+  inset: 0 0 auto;
   pointer-events: none;
-  /* The page's own background, so the blueprint has no edge of its own. */
-  background-color: var(--hui-color-background-base-primary);
-  -webkit-mask-image: radial-gradient(
-    circle var(--lr, 0px) at var(--lx, 50%) var(--ly, 50%),
-    #000 calc(100% - 1px),
-    transparent 100%
-  );
-  mask-image: radial-gradient(
-    circle var(--lr, 0px) at var(--lx, 50%) var(--ly, 50%),
-    #000 calc(100% - 1px),
-    transparent 100%
-  );
 }
 
-/* The drafting grid fades out toward the copy and the hero's edges
-   instead of ending on a hard rectangle. */
-.xrayLayer::before {
+.header[data-lifted] {
+  --bar-ink: var(--hui-color-foreground-base-primary);
+  --bar-hover: var(--hui-color-overlay-base-a3);
+}
+
+/* The surface is 20px wider than the grid on each side, so the logo and the
+   last control stay on the page's own edges at every scroll position. */
+.headerBar {
+  position: relative;
+  max-width: calc(var(--measure) + 40px);
+  margin: 12px auto 0;
+  color: var(--bar-ink);
+  pointer-events: auto;
+  transition: color var(--hui-duration-moderate) var(--hui-ease-out);
+}
+
+.headerBar::before {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  border-radius: 18px;
+  background: color-mix(in srgb, var(--hui-color-background-base-primary) 93%, transparent);
+  box-shadow:
+    0 0 0 1px rgb(0 0 0 / 0.06),
+    0 1px 2px rgb(0 0 0 / 0.04),
+    0 8px 28px -6px rgb(0 0 0 / 0.14);
   content: "";
-  position: absolute;
-  inset: 0;
-  background-image:
-    linear-gradient(color-mix(in oklch, var(--xr) 10%, transparent) 1px, transparent 1px),
-    linear-gradient(90deg, color-mix(in oklch, var(--xr) 10%, transparent) 1px, transparent 1px);
-  background-size: 24px 24px;
-  -webkit-mask-image:
-    linear-gradient(90deg, transparent, #000 32%),
-    linear-gradient(transparent, #000 18%, #000 78%, transparent);
-  -webkit-mask-composite: source-in;
-  mask-image:
-    linear-gradient(90deg, transparent, #000 32%),
-    linear-gradient(transparent, #000 18%, #000 78%, transparent);
-  mask-composite: intersect;
-}
-
-.xrayLayer * {
-  background: transparent !important;
-  box-shadow: none !important;
-  color: var(--xr) !important;
-  border-color: color-mix(in oklch, var(--xr) 55%, transparent) !important;
-  border-style: dashed !important;
-  text-shadow: none !important;
-}
-
-.xrayLayer :is([data-slot], button, input, select, textarea, label, h3, p, li, fieldset, [data-xray-field]) {
-  outline: 0.5px dashed color-mix(in oklch, var(--xr) 40%, transparent);
-  outline-offset: 1px;
-}
-
-.xrayLayer input::placeholder,
-.xrayLayer textarea::placeholder {
-  color: color-mix(in oklch, var(--xr) 60%, transparent) !important;
-}
-
-.xrayLayer [data-slot="card"] {
-  border: 1px solid var(--xr) !important;
-  border-style: solid !important;
-}
-
-.xrayLayer [data-xray] {
-  position: relative;
-}
-
-.xrayLayer [data-xray]::before {
-  content: attr(data-xray);
-  position: absolute;
-  bottom: 100%;
-  left: -1px;
-  padding: 3px 8px;
-  border-radius: 6px 6px 0 0;
-  background: var(--xr);
-  color: var(--hui-color-foreground-accent-emphasis);
-  font-family: var(--hui-font-mono);
-  font-size: 11px;
-  line-height: 14px;
-  white-space: nowrap;
-}
-
-.xrayLayer [data-xray-fill] {
-  background: repeating-linear-gradient(
-    -45deg,
-    color-mix(in oklch, var(--xr) 18%, transparent) 0 1px,
-    transparent 1px 8px
-  ) !important;
-  outline: 1px dashed var(--xr);
-  border-radius: var(--hui-radius-3);
-}
-
-.lensRing {
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 300px;
-  height: 300px;
-  margin: -150px 0 0 -150px;
-  border: 1px solid var(--xr);
-  border-radius: 50%;
   opacity: 0;
-  pointer-events: none;
+  -webkit-backdrop-filter: blur(20px) saturate(1.6);
+  backdrop-filter: blur(20px) saturate(1.6);
+  transition: opacity var(--hui-duration-moderate) var(--hui-ease-out);
 }
 
-.lensTag {
-  position: absolute;
-  top: calc(100% + var(--hui-space-3));
-  left: 50%;
-  display: inline-flex;
-  gap: var(--hui-space-4);
-  padding: var(--hui-space-2) var(--hui-space-4);
-  border-radius: var(--hui-radius-1);
-  background: var(--hui-color-background-accent-emphasis);
-  color: var(--hui-color-foreground-accent-emphasis);
-  font-family: var(--hui-font-mono);
-  font-size: 11px;
-  line-height: 16px;
-  white-space: nowrap;
-  transform: translateX(-50%);
+:global(.dark) .headerBar::before {
+  box-shadow:
+    0 0 0 1px rgb(255 255 255 / 0.1),
+    0 8px 28px -6px rgb(0 0 0 / 0.6);
 }
 
-.lensTag span {
-  opacity: 0.75;
+.header[data-lifted] .headerBar::before {
+  opacity: 1;
 }
 
-.lensTag strong {
-  font-weight: var(--hui-font-weight-medium);
-}
-
-/* Sits in the hero copy, under the actions, so it never covers the wall. */
-.xrayControls {
-  display: flex;
-  flex-wrap: wrap;
+.headerRow {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
   align-items: center;
-  gap: var(--hui-space-2) var(--hui-space-3);
-  margin-top: var(--hui-space-9);
+  height: 60px;
+  padding-inline: 20px;
 }
 
-.xrayHint {
-  color: var(--hui-color-foreground-base-secondary);
-  font-size: var(--hui-font-size-regular);
-  line-height: 20px;
-  transition: opacity var(--hui-duration-normal) var(--hui-ease-out);
+@media (max-width: 1279px) {
+  .themeInner {
+    margin-inline: 24px;
+  }
+
+  .headerBar {
+    margin-inline: 20px;
+  }
 }
 
-.xrayHint[data-hidden] {
+.brand {
+  display: inline-flex;
+  justify-self: start;
+  border-radius: var(--hui-radius-1);
+  outline: none;
+}
+
+/* The shared wordmark, in white on the sea. */
+.brand img,
+.footerBrand img {
+  filter: invert(1);
+}
+
+.header[data-lifted] .brand img {
+  filter: none;
+}
+
+:global(.dark) .header[data-lifted] .brand img {
+  filter: invert(1);
+}
+
+.brand span {
+  color: inherit;
+}
+
+.footerBrand span {
+  color: #fff;
+}
+
+.headerNav {
+  display: flex;
+  gap: 2px;
+}
+
+.headerLink {
+  display: inline-flex;
+  height: 36px;
+  align-items: center;
+  border-radius: 10px;
+  padding-inline: 14px;
+  outline: none;
+  transition: background-color var(--hui-duration-fast) var(--hui-ease-out);
+}
+
+.headerTools {
+  display: flex;
+  grid-column: 3;
+  align-items: center;
+  justify-self: end;
+  /* Icons carry their own inset; pull it out so the glyph meets the edge. */
+  margin-right: -10px;
+}
+
+.headerIcon,
+.menuToggle,
+.headerTools :global([data-slot="button"]) {
+  display: inline-flex;
+  width: 36px;
+  height: 36px;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  border-radius: 10px;
+  color: inherit;
+  outline: none;
+  transition: background-color var(--hui-duration-fast) var(--hui-ease-out);
+}
+
+.headerIcon svg {
+  width: 17px;
+  height: 17px;
+}
+
+.headerTools :global([data-slot="button"]) svg {
+  width: 16px;
+  height: 16px;
+}
+
+.headerCta {
+  display: grid;
+  grid-template-columns: 0fr;
   opacity: 0;
+  transition:
+    grid-template-columns var(--hui-duration-slow) var(--hui-ease-out),
+    opacity var(--hui-duration-normal) var(--hui-ease-out),
+    visibility var(--hui-duration-slow);
+  visibility: hidden;
 }
 
-@media (hover: none) {
-  .xrayHint {
+.headerCta > div {
+  overflow: hidden;
+  min-width: 0;
+}
+
+.headerCta[data-shown] {
+  grid-template-columns: 1fr;
+  opacity: 1;
+  visibility: visible;
+}
+
+.headerCta a {
+  display: inline-flex;
+  height: 36px;
+  align-items: center;
+  border-radius: 10px;
+  background: var(--hui-color-background-neutral-emphasis);
+  margin: 4px 0 4px 10px;
+  padding-inline: 14px;
+  color: var(--hui-color-foreground-base-emphasis);
+  outline: none;
+  white-space: nowrap;
+}
+
+/* The filled button sits 12px from the surface edge, like the row's padding. */
+.headerTools:has(.headerCta[data-shown]) {
+  margin-right: -8px;
+}
+
+.menuToggle {
+  position: relative;
+  display: none;
+}
+
+.menuToggle span {
+  position: absolute;
+  width: 17px;
+  height: 1.5px;
+  border-radius: 1px;
+  background: currentColor;
+  transition:
+    translate var(--hui-duration-moderate) var(--hui-ease-out),
+    rotate var(--hui-duration-moderate) var(--hui-ease-out);
+}
+
+.menuToggle span:first-child {
+  translate: 0 -3.5px;
+}
+
+.menuToggle span:last-child {
+  translate: 0 3.5px;
+}
+
+.menuToggle[aria-expanded="true"] span:first-child {
+  rotate: 45deg;
+  translate: 0 0;
+}
+
+.menuToggle[aria-expanded="true"] span:last-child {
+  rotate: -45deg;
+  translate: 0 0;
+}
+
+.menu {
+  display: none;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition:
+    grid-template-rows var(--hui-duration-slow) var(--hui-ease-out),
+    opacity var(--hui-duration-normal) var(--hui-ease-out),
+    visibility var(--hui-duration-slow);
+  visibility: hidden;
+}
+
+.menu[data-open] {
+  grid-template-rows: 1fr;
+  opacity: 1;
+  visibility: visible;
+}
+
+.menu nav {
+  overflow: hidden;
+  min-height: 0;
+}
+
+.menu a {
+  display: flex;
+  height: 48px;
+  align-items: center;
+  border-radius: 10px;
+  margin-inline: 8px;
+  padding-inline: 12px;
+  color: var(--hui-color-foreground-base-primary);
+  outline: none;
+}
+
+.menu a:first-child {
+  margin-top: 4px;
+}
+
+.menu .menuCta {
+  justify-content: center;
+  background: var(--hui-color-background-neutral-emphasis);
+  margin: 12px 12px 12px;
+  color: var(--hui-color-foreground-base-emphasis);
+}
+
+@media (hover: hover) {
+  .headerLink:hover,
+  .headerIcon:hover,
+  .menuToggle:hover,
+  .headerTools :global([data-slot="button"]):hover {
+    background: var(--bar-hover);
+    color: inherit;
+  }
+
+  .headerCta a:hover {
+    background: color-mix(in oklch, var(--hui-color-background-neutral-emphasis) 86%, var(--hui-color-background-base-primary));
+  }
+}
+
+.header :is(a, button):focus-visible {
+  outline: 2px solid var(--bar-ink);
+  outline-offset: -2px;
+}
+
+.headerCta a:focus-visible,
+.menu .menuCta:focus-visible {
+  outline: 2px solid var(--hui-color-background-base-primary);
+  outline-offset: -4px;
+}
+
+.footer a:focus-visible,
+.seaButton:focus-visible,
+.command[data-sea] button:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+}
+
+@media (max-width: 899px) {
+  .headerRow {
+    grid-template-columns: 1fr auto;
+  }
+
+  .headerNav {
+    display: none;
+  }
+
+  .headerTools {
+    grid-column: 2;
+  }
+
+  .menuToggle {
+    display: inline-flex;
+  }
+
+  .headerTools:has(.headerCta[data-shown]) {
+    margin-right: -10px;
+  }
+
+  .headerCta a {
+    margin-right: 6px;
+  }
+
+  .menu {
+    display: grid;
+  }
+}
+
+@media (max-width: 479px) {
+  .headerBar {
+    margin: 8px 8px 0;
+  }
+
+  .headerRow {
+    padding-inline: 12px;
+  }
+
+  .headerIcon,
+  .menuToggle,
+  .headerTools :global([data-slot="button"]) {
+    width: 40px;
+    height: 40px;
+  }
+
+  /* The menu carries the button here; the bar keeps to its controls. */
+  .headerCta {
     display: none;
   }
 }
 
-/* An inline control, like the news link above the headline: no pill, just
-   the label and a dashed redline square that fills while the view is on. */
-.xrayToggle {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--hui-space-3);
-  padding: 0;
-  border: 0;
-  border-radius: var(--hui-radius-1);
-  background: none;
-  color: var(--hui-color-foreground-base-primary);
-  font-size: var(--hui-font-size-regular);
-  font-weight: var(--hui-font-weight-medium);
-  line-height: 20px;
-  cursor: pointer;
-  transition: color var(--hui-duration-fast) var(--hui-ease-out);
+@media (pointer: coarse) {
+  .headerIcon,
+  .menuToggle,
+  .headerTools :global([data-slot="button"]) {
+    width: 44px;
+    height: 44px;
+  }
 }
 
-.xrayToggle:focus-visible {
+.heroCopy {
+  position: relative;
+  z-index: 1;
+  max-width: calc(var(--measure) + 2 * var(--gutter));
+  margin-inline: auto;
+  padding: 132px var(--gutter) 0;
+}
+
+.heroCopy h1 {
+  margin: 0;
+}
+
+.heroCopy h1 > span:not(:global(.sr-only)) {
+  display: block;
+  white-space: nowrap;
+}
+
+.heroCopy p {
+  max-width: 600px;
+  margin: 32px 0 0;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 36px;
+}
+
+.seaButton,
+.inkButton {
+  display: inline-flex;
+  height: 48px;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--hui-radius-3);
+  padding-inline: 24px;
+  outline: none;
+  transition: var(--hui-transition-interactive);
+}
+
+.seaButton {
+  background: #fff;
+  color: color-mix(in oklch, var(--sea) 45%, #000);
+}
+
+.inkButton {
+  background: var(--hui-color-background-neutral-emphasis);
+  color: var(--hui-color-foreground-base-emphasis);
+}
+
+.inkButton:focus-visible {
+  outline: var(--hui-focus-ring);
+  outline-offset: 2px;
+}
+
+.seaButton:active,
+.inkButton:active {
+  scale: var(--hui-scale-pressed);
+}
+
+@media (hover: hover) {
+  .seaButton:hover {
+    background: rgb(255 255 255 / 0.9);
+  }
+
+  .inkButton:hover {
+    background: color-mix(in oklch, var(--hui-color-background-neutral-emphasis) 86%, var(--hui-color-background-base-primary));
+  }
+}
+
+.command {
+  display: inline-flex;
+  min-width: 0;
+  max-width: 100%;
+  height: 48px;
+  align-items: center;
+  gap: 12px;
+  border-radius: var(--hui-radius-3);
+  background: var(--hui-color-background-neutral-secondary);
+  padding: 0 6px 0 18px;
+  color: var(--hui-color-foreground-base-primary);
+}
+
+.command code {
+  overflow: hidden;
+  font-family: var(--hui-font-mono);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.command button {
+  display: inline-flex;
+  width: 36px;
+  height: 36px;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--hui-radius-2);
+  color: inherit;
+  outline: none;
+}
+
+.command button:focus-visible {
+  outline: var(--hui-focus-ring);
+}
+
+.command button svg {
+  width: 15px;
+  height: 15px;
+}
+
+.command[data-sea] {
+  background: color-mix(in srgb, var(--sea) 55%, #000);
+  color: #fff;
+}
+
+@media (hover: hover) {
+  .command button:hover {
+    background: var(--hui-color-overlay-base-a3);
+  }
+
+  .command[data-sea] button:hover {
+    background: rgb(255 255 255 / 0.14);
+  }
+}
+
+/* ---------------------------------------------------------------- */
+/* Showcase                                                          */
+/* ---------------------------------------------------------------- */
+
+.showcase {
+  position: relative;
+  z-index: 1;
+  max-width: calc(var(--measure) + 2 * var(--gutter));
+  margin: -230px auto 0;
+  padding-inline: var(--gutter);
+}
+
+/* Full width, so the neighbors run off both edges of the screen. */
+.stage {
+  --slide: min(var(--measure), 100vw - 2 * var(--gutter));
+  --gap: clamp(12px, 2vw, 32px);
+
+  position: relative;
+  display: grid;
+  width: 100vw;
+  justify-content: center;
+  margin-inline: calc(50% - 50vw);
+  touch-action: pan-y pinch-zoom;
+  user-select: none;
+}
+
+.stage[data-dragging] {
+  cursor: grabbing;
+}
+
+.stage[data-dragging] .window {
+  pointer-events: none;
+}
+
+.slide {
+  position: relative;
+  z-index: calc(3 - var(--away) * 2);
+  width: var(--slide);
+  grid-area: 1 / 1;
+  outline: none;
+  scale: calc(1 - 0.1 * var(--away));
+  /* Neighbors shrink toward the window, so the gap stays the gap. */
+  transform-origin: calc(50% - 50% * var(--near)) 50%;
+  translate: calc(var(--d) * (100% + var(--gap))) 0;
+  will-change: translate, scale;
+}
+
+/* Neighbors sit back under the page color; opacity would show the wave through. */
+.slide::after {
+  position: absolute;
+  inset: -1px;
+  border-radius: 21px;
+  background: var(--hui-color-background-base-primary);
+  content: "";
+  opacity: calc(var(--away) * 0.5);
+  pointer-events: none;
+}
+
+.window {
+  display: block;
+  overflow: hidden;
+  border-radius: 20px;
+  background: var(--hui-color-background-base-secondary);
+  box-shadow:
+    0 0 0 1px rgb(0 0 0 / 0.07),
+    0 2px 6px rgb(0 0 0 / 0.04),
+    0 24px 64px -12px rgb(0 0 0 / 0.22);
+  outline: none;
+}
+
+:global(.dark) .window {
+  box-shadow:
+    0 0 0 1px rgb(255 255 255 / 0.15),
+    0 24px 64px -12px rgb(0 0 0 / 0.7);
+}
+
+.window img {
+  width: 100%;
+  height: auto;
+}
+
+.textLink {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 6px;
+  border-radius: var(--hui-radius-1);
+  color: var(--hui-color-foreground-base-primary);
+  outline: none;
+}
+
+.textLink svg {
+  width: 15px;
+  height: 15px;
+  transition: translate var(--hui-duration-normal) var(--hui-ease-out);
+}
+
+.textLink:focus-visible {
   outline: var(--hui-focus-ring);
   outline-offset: 4px;
 }
 
-.xrayToggleDot {
-  width: 12px;
-  height: 12px;
-  border: 1px dashed var(--hui-color-foreground-accent-primary);
-  border-radius: 2px;
-  transition:
-    background var(--hui-duration-normal) var(--hui-ease-out),
-    border-style var(--hui-duration-normal);
+@media (hover: hover) {
+  .textLink:hover svg {
+    translate: 3px 0;
+  }
 }
 
-.xrayToggle:hover .xrayToggleDot {
-  background: color-mix(in oklch, var(--hui-color-foreground-accent-primary) 20%, transparent);
+.showcaseTabs {
+  overflow-x: auto;
+  margin-top: 36px;
+  scrollbar-width: none;
 }
 
-.xrayToggle[aria-pressed="true"] .xrayToggleDot {
-  border-style: solid;
-  background: var(--hui-color-foreground-accent-primary);
+/* The ink line follows the carousel's own position, so it moves with a drag.
+   A second copy enters as the first leaves, the way the slides loop. */
+.showcaseList {
+  --at: 0;
+
+  position: relative;
+  display: grid;
+  min-width: 100%;
+  width: max-content;
+  grid-template-columns: repeat(6, minmax(132px, 1fr));
+  overflow: hidden;
+  box-shadow: inset 0 1px var(--hui-color-border-base-primary);
 }
 
-/* Highlighted inline code: per-token colors from code-tokens.tsx. */
-.hl span {
-  color: var(--l);
+.showcaseList::before,
+.showcaseList::after {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: calc(100% / 6);
+  height: 2px;
+  background: var(--hui-color-foreground-base-primary);
+  content: "";
+  translate: calc(var(--at) * 100%) 0;
 }
 
-:global(.dark) .hl span {
-  color: var(--d);
+.showcaseList::after {
+  translate: calc((var(--at) - 6) * 100%) 0;
 }
 
-/* On the shader the syntax hues fight the gradient, so the snippet keeps
-   its structure in white at two strengths instead. */
-.hl[data-on-media] {
-  color: rgb(255 255 255 / 0.95);
+.showcaseTab {
+  height: 52px;
+  cursor: pointer;
+  color: var(--hui-color-foreground-base-secondary);
+  outline: none;
+  text-align: start;
+  transition: color var(--hui-duration-normal) var(--hui-ease-out);
+  white-space: nowrap;
 }
 
-.hl[data-on-media] span {
-  color: rgb(255 255 255 / 0.62);
+.showcaseTab[data-active] {
+  color: var(--hui-color-foreground-base-primary);
 }
 
-/* Shiki output from lib/highlight-code carries its colors as variables but
-   no .shiki class, so the global theme rule never reaches it here. */
-.editorCode [style*="--shiki-light"],
-.codeStack [style*="--shiki-light"] {
-  color: var(--shiki-light);
+.showcaseTab:focus-visible {
+  border-radius: var(--hui-radius-2);
+  outline: var(--hui-focus-ring);
+  outline-offset: -4px;
 }
 
-:global(.dark) .editorCode [style*="--shiki-dark"],
-:global(.dark) .codeStack [style*="--shiki-dark"] {
-  color: var(--shiki-dark);
+.showcaseBar {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 24px 40px;
+  margin-top: 28px;
 }
 
-/* ------------------------------------------------------------------ */
-/* Shared section rhythm                                               */
-/* ------------------------------------------------------------------ */
-
-.section,
-.sectionInner {
-  width: 100%;
-  max-width: 80rem;
-  margin-inline: auto;
-  padding-inline: var(--hui-space-6);
+.page .showcaseCaption :is(h2, p) {
+  margin: 0;
 }
+
+.showcaseCaption p {
+  animation: specimen var(--hui-duration-slow) var(--hui-ease-out);
+  color: var(--hui-color-foreground-base-secondary);
+}
+
+.showcaseActions {
+  display: flex;
+  flex-shrink: 0;
+  gap: 8px;
+}
+
+.showcaseActions > * {
+  display: inline-flex;
+  height: 44px;
+  cursor: pointer;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--hui-radius-3);
+  background: var(--hui-color-background-neutral-secondary);
+  color: var(--hui-color-foreground-base-primary);
+  outline: none;
+  transition: var(--hui-transition-interactive);
+}
+
+.showcaseActions button {
+  width: 44px;
+}
+
+.showcaseActions svg {
+  width: 18px;
+  height: 18px;
+}
+
+.showcaseActions .showcaseOpen {
+  background: var(--hui-color-background-neutral-emphasis);
+  padding-inline: 18px;
+  color: var(--hui-color-foreground-base-emphasis);
+}
+
+.showcaseActions > :focus-visible {
+  outline: var(--hui-focus-ring);
+  outline-offset: 2px;
+}
+
+.showcaseActions > :active {
+  scale: var(--hui-scale-pressed);
+}
+
+@media (hover: hover) {
+  .showcaseTab:hover {
+    color: var(--hui-color-foreground-base-primary);
+  }
+
+  .showcaseActions button:hover {
+    background: var(--hui-color-background-neutral-secondary-hover);
+  }
+
+  .showcaseActions .showcaseOpen:hover {
+    background: color-mix(in oklch, var(--hui-color-background-neutral-emphasis) 86%, var(--hui-color-background-base-primary));
+  }
+}
+
+.sourceList {
+  width: auto;
+  justify-content: flex-start;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.sourceList :global([data-slot="tabs-trigger"]) {
+  height: 40px;
+  padding-inline: 0;
+}
+
+/* ---------------------------------------------------------------- */
+/* Sections                                                          */
+/* ---------------------------------------------------------------- */
 
 .section {
-  padding-block: var(--hui-space-17);
-}
-
-.sectionWide {
-  padding-block: var(--hui-space-17);
-  overflow: hidden;
-}
-
-@media (min-width: 640px) {
-  .section,
-  .sectionInner {
-    padding-inline: var(--hui-space-9);
-  }
-}
-
-.intro {
-  max-width: 46rem;
-  margin-bottom: var(--hui-space-13);
-}
-
-/* The signature: a redline annotation, the same dashed ink and mono
-   measurement the x-ray lens and the assembly drawing use. */
-.redline {
-  display: inline-flex;
-  margin-bottom: var(--hui-space-6);
-  padding: var(--hui-space-1) var(--hui-space-3);
-  border: 1px dashed color-mix(in oklch, var(--hui-color-foreground-accent-primary) 50%, transparent);
-  border-radius: var(--hui-radius-1);
-  color: var(--hui-color-foreground-accent-primary);
-  font-family: var(--hui-font-mono);
-  font-size: 12px;
-  line-height: 16px;
-}
-
-/* Matches the specificity of the global h2 rule it overrides. */
-h2.sectionTitle:not([data-slot]) {
-  max-width: 20em;
-  font-size: clamp(2rem, 3.4vw, 3rem);
-  line-height: 1.06;
-  font-weight: var(--hui-font-weight-medium);
-  letter-spacing: -0.03em;
-  text-wrap: balance;
-}
-
-.lede {
-  max-width: 38rem;
-  margin-top: var(--hui-space-6);
-  color: var(--hui-color-foreground-base-secondary);
-  font-size: var(--hui-font-size-large);
-  line-height: 1.6;
-}
-
-/* ------------------------------------------------------------------ */
-/* Assembly                                                            */
-/* ------------------------------------------------------------------ */
-
-.assembly {
   position: relative;
-}
-
-.assemblyPin {
-  display: flex;
-  align-items: center;
-  padding-block: var(--hui-space-16);
-}
-
-.assembly[data-pinned] .assemblyPin {
-  height: 100svh;
-  padding-block: var(--hui-space-9);
-}
-
-.assemblyGrid {
-  display: grid;
-  width: 100%;
-  max-width: 80rem;
+  z-index: 1;
+  max-width: calc(var(--measure) + 2 * var(--gutter));
   margin-inline: auto;
-  gap: var(--hui-space-11);
-  padding-inline: var(--hui-space-6);
+  padding: 200px var(--gutter) 0;
 }
 
-@media (min-width: 640px) {
-  .assemblyGrid {
-    padding-inline: var(--hui-space-9);
-  }
+/* One sentence in two tones: what it is, then what that means for you. */
+.intro {
+  max-width: 1200px;
+  margin-bottom: 64px;
 }
 
-@media (min-width: 1024px) {
-  .assemblyGrid {
-    grid-template-columns: 5fr 7fr;
-    align-items: center;
-    gap: var(--hui-space-15);
-  }
+.page .intro h2,
+.page .intro p {
+  margin: 0;
 }
 
-.assemblyCopy {
+.intro p {
+  color: var(--hui-color-foreground-base-tertiary);
+}
+
+.start p {
+  margin: 0;
+}
+
+/* Source viewer */
+
+.source {
+  overflow: hidden;
+  border-radius: 20px;
+  background: var(--hui-color-background-base-secondary);
+}
+
+.sourceList {
+  padding: 12px 28px 0;
+}
+
+.sourcePanel {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  height: 620px;
+  border-radius: 0;
+}
+
+.sourcePreview {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  padding: 28px;
+}
+
+.sourceStage {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+}
+
+.sourceStage > :global(:is(button, label)) {
+  zoom: 1.5;
+}
+
+.sourceStage :global(:is([data-slot^="switch"], [data-slot="button"], [data-slot="slider-thumb-visual"], [data-slot="slider-track"], [data-slot="table-cell"])) {
+  transition:
+    all 420ms cubic-bezier(0.16, 1, 0.3, 1),
+    background-color var(--hui-duration-normal) var(--hui-ease-out);
+}
+
+.edits {
   display: flex;
   flex-direction: column;
-  gap: var(--hui-space-9);
 }
 
-.assemblyCopy .intro {
-  margin-bottom: 0;
-}
-
-/* The pinned column shares the viewport with the steps and the code, so its
-   title steps down one size. */
-.assemblyCopy h2.sectionTitle:not([data-slot]) {
-  font-size: clamp(1.75rem, 2.6vw, 2.25rem);
-}
-
-.steps {
-  display: grid;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.steps li {
-  display: grid;
-  grid-template-columns: 7rem 1fr;
-  gap: var(--hui-space-5);
-  padding-block: var(--hui-space-4);
+.edits label {
+  display: flex;
+  min-height: 52px;
+  cursor: pointer;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
   border-top: 1px solid var(--hui-color-border-base-primary);
-  opacity: 0.38;
-  transition: opacity var(--hui-duration-slow) var(--hui-ease-out);
 }
 
-.steps li[data-active] {
-  opacity: 1;
+.edits label:last-child {
+  margin-bottom: -10px;
 }
 
-.stepTitle {
-  font-size: var(--hui-font-size-regular);
-  font-weight: var(--hui-font-weight-medium);
-}
+/* Code */
 
-.stepBody {
-  color: var(--hui-color-foreground-base-secondary);
-  font-size: var(--hui-font-size-regular);
-  line-height: 1.5;
-}
-
-.codePanel {
+.code {
+  display: flex;
+  min-width: 0;
+  min-height: 0;
+  flex-direction: column;
   overflow: hidden;
-  border: 1px solid var(--hui-color-border-base-primary);
-  border-radius: var(--hui-radius-4);
-  background: var(--hui-color-background-base-secondary);
+  border-radius: 14px;
+  background: var(--hui-color-background-base-primary);
+  box-shadow:
+    0 0 0 1px var(--hui-color-border-base-primary),
+    var(--hui-shadow-feather);
+}
+
+.source .code {
+  margin: 12px 12px 12px 0;
 }
 
 .codeBar {
   display: flex;
+  min-height: 48px;
   align-items: center;
-  height: var(--hui-space-10);
-  padding-inline: var(--hui-space-5);
+  justify-content: space-between;
+  gap: 16px;
+  padding-inline: 20px;
   border-bottom: 1px solid var(--hui-color-border-base-primary);
-}
-
-.codeFile {
   color: var(--hui-color-foreground-base-secondary);
+  white-space: nowrap;
+}
+
+.codeBar code {
+  overflow: hidden;
+  color: var(--hui-color-foreground-base-primary);
   font-family: var(--hui-font-mono);
-  font-size: var(--hui-font-size-mono-small);
+  text-overflow: ellipsis;
 }
 
-/* Every snippet shares one grid cell, so the panel is exactly as tall as the
-   longest one and never leaves a dead band. */
-.codeStack {
-  display: grid;
-}
-
-.codeLayer {
-  grid-area: 1 / 1;
-  padding-inline: var(--hui-space-5);
-  opacity: 0;
-  transform: translateY(8px);
-  transition:
-    opacity var(--hui-duration-slow) var(--hui-ease-out),
-    transform var(--hui-duration-slow) var(--hui-ease-out);
-}
-
-.codeLayer[data-active] {
-  opacity: 1;
-  transform: none;
-}
-
-.codeLayer pre {
-  font-size: 12.5px !important;
-  line-height: 1.65;
-}
-
-.assemblyStage {
-  --xr: var(--hui-color-foreground-accent-primary);
-  position: relative;
-  width: 100%;
-  aspect-ratio: 640 / 396;
-  overflow: hidden;
-  border: 1px solid var(--hui-color-border-base-primary);
-  border-radius: var(--hui-radius-5);
-  background-color: color-mix(in oklch, var(--hui-color-background-base-primary) 95%, var(--xr));
-  background-image:
-    linear-gradient(color-mix(in oklch, var(--xr) 8%, transparent) 1px, transparent 1px),
-    linear-gradient(90deg, color-mix(in oklch, var(--xr) 8%, transparent) 1px, transparent 1px);
-  background-size: 24px 24px;
-}
-
-@media (min-width: 1024px) {
-  .assembly[data-pinned] .assemblyStage {
-    aspect-ratio: auto;
-    height: min(74svh, 40rem);
-  }
-}
-
-.camera {
-  position: absolute;
-  top: 0;
-  left: 0;
-  transform-origin: 0 0;
-}
-
-.solidLayer {
-  position: absolute;
-  inset: 0;
-}
-
-.compWire,
-.compSolid {
-  position: absolute;
-  inset: 0;
-  font-size: var(--hui-font-size-regular);
-}
-
-.compSolid {
-  overflow: hidden;
-  border-radius: 10px;
-  background: var(--hui-color-background-base-primary);
-}
-
-.compWire > div,
-.compSolid > div {
-  position: absolute;
+.codeArea {
   display: flex;
+  min-height: 0;
+  flex: 1;
   flex-direction: column;
 }
 
-.compPanel {
-  gap: var(--hui-space-1);
+.codeScroll {
+  min-height: 0;
+  flex: 1;
+  font-family: var(--hui-font-mono);
+  outline: none;
 }
 
-.compSolid .compPanel {
-  border-right: 1px solid var(--hui-color-border-base-primary);
-  background: var(--hui-color-background-base-secondary);
+.codeScroll:focus-visible {
+  outline: var(--hui-focus-ring);
+  outline-offset: -2px;
 }
 
-.compLogo {
-  width: 18px;
-  height: 18px;
-  border-radius: 5px;
-  background: var(--hui-color-background-accent-emphasis);
+.codeScroll pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
 }
 
-.compNav {
-  display: flex;
-  align-items: center;
-  gap: var(--hui-space-3);
-  height: 30px;
-  margin-inline: var(--hui-space-3);
-  padding-inline: var(--hui-space-4);
-  border-radius: var(--hui-radius-1);
+.codeScroll pre > code {
+  display: block;
+  counter-reset: line var(--first-line, 0);
+}
+
+/* Long lines wrap like an editor's, hanging clear of their numbers. */
+.codeArea .codeScroll [data-line] {
+  display: inline-block;
+  position: relative;
+  width: 100%;
+  min-height: 1.75em;
+  padding: 0 20px 0 60px;
+  vertical-align: top;
+}
+
+.codeArea .codeScroll [data-line]::before {
+  position: absolute;
+  left: 0;
+  width: 40px;
+  color: var(--hui-color-foreground-base-tertiary);
+  content: counter(line);
+  counter-increment: line;
+  text-align: right;
+}
+
+.codeScroll [data-edit] ins {
+  display: none;
+  text-decoration: none;
+}
+
+.codeScroll [data-edit] :is(ins, del) {
+  border-radius: 4px;
+  margin-inline: -2px;
+  padding: 2px;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
+
+.codeScroll [data-edit] del {
+  text-decoration: none;
+}
+
+.codeScroll[data-edits~="0"] [data-edit="0"] ins,
+.codeScroll[data-edits~="1"] [data-edit="1"] ins,
+.codeScroll[data-edits~="2"] [data-edit="2"] ins {
+  display: inline;
+  background: var(--hui-color-background-success-primary);
+  margin-left: 4px;
+  color: color-mix(in oklch, var(--hui-color-foreground-success-primary) 52%, var(--hui-color-foreground-base-primary));
+}
+
+.codeScroll[data-edits~="0"] [data-edit="0"] del,
+.codeScroll[data-edits~="1"] [data-edit="1"] del,
+.codeScroll[data-edits~="2"] [data-edit="2"] del {
+  background: var(--hui-color-background-danger-primary);
+  color: color-mix(in oklch, var(--hui-color-foreground-danger-primary) 78%, var(--hui-color-foreground-base-primary));
+  text-decoration: line-through;
+}
+
+.source .command {
+  width: auto;
+  max-width: none;
+  justify-content: space-between;
+  border-top: 1px solid var(--hui-color-border-base-primary);
+  border-radius: 0;
+  background: none;
+  padding: 0 8px 0 20px;
+}
+
+.codeScroll :global(.k0) {
+  color: #a0111f;
+}
+
+:global(.dark) .codeScroll :global(.k0) {
+  color: #ff9492;
+}
+
+.codeScroll :global(.k1) {
+  color: #032563;
+}
+
+:global(.dark) .codeScroll :global(.k1) {
+  color: #addcff;
+}
+
+.codeScroll :global(.k2) {
+  color: #702c00;
+}
+
+:global(.dark) .codeScroll :global(.k2) {
+  color: #ffb757;
+}
+
+.codeScroll :global(.k3) {
+  color: #023b95;
+}
+
+:global(.dark) .codeScroll :global(.k3) {
+  color: #91cbff;
+}
+
+.codeScroll :global(.k4) {
+  color: #66707b;
+}
+
+:global(.dark) .codeScroll :global(.k4) {
+  color: #bdc4cc;
+}
+
+.codeScroll :global(.k5) {
+  color: #024c1a;
+}
+
+:global(.dark) .codeScroll :global(.k5) {
+  color: #72f088;
+}
+
+.codeScroll :global(.k6) {
+  color: #622cbc;
+}
+
+:global(.dark) .codeScroll :global(.k6) {
+  color: #dbb7ff;
+}
+
+/* What the shared highlighter sets with utility classes, once. */
+.codeScroll pre {
+  overflow-x: auto;
+  min-width: 0;
+  padding-block: 14px;
+  font-size: 13px;
+  outline: none;
+}
+
+/* A folded run of classes. The text stays in the page at no size, so copying
+   or searching the file still finds it. */
+.codeScroll u {
+  text-decoration: none;
+}
+
+.codeScroll:not([data-full]) u {
+  font-size: 0;
+}
+
+.codeScroll:not([data-full]) u::before {
+  border-radius: 4px;
+  background: var(--hui-color-background-neutral-secondary);
+  padding: 0 5px;
   color: var(--hui-color-foreground-base-secondary);
+  content: "…";
   font-size: 13px;
 }
 
-.compSolid .compNav[data-active] {
+.codeBar button {
+  border-radius: 8px;
+  margin-right: -10px;
+  color: var(--hui-color-foreground-base-secondary);
+  outline: none;
+  padding: 4px 10px;
+  transition: background-color var(--hui-duration-fast) var(--hui-ease-out);
+}
+
+.codeBar button[aria-pressed="true"] {
   background: var(--hui-color-background-neutral-secondary);
   color: var(--hui-color-foreground-base-primary);
 }
 
-.compNavDot {
-  width: 6px;
-  height: 6px;
-  border-radius: 2px;
-  background: currentColor;
-  opacity: 0.6;
-}
-
-.compSolid > .compBar,
-.compWire > .compBar {
-  flex-direction: row;
-  align-items: center;
-  gap: var(--hui-space-5);
-  padding-inline: var(--hui-space-5);
-}
-
-.compSolid .compBar {
-  border-bottom: 1px solid var(--hui-color-border-base-primary);
-}
-
-.compSearch {
-  display: flex;
-  align-items: center;
-  width: 180px;
-  height: 30px;
-  margin-left: auto;
-  padding-inline: var(--hui-space-4);
-  border: 0.5px solid var(--hui-color-border-base-tertiary);
-  border-radius: var(--hui-radius-2);
-  color: var(--hui-color-foreground-base-tertiary);
-  font-size: 12px;
-}
-
-.compAvatar {
-  display: grid;
-  place-items: center;
-  width: 28px;
-  height: 28px;
-  border-radius: 50%;
-  background: var(--hui-color-background-neutral-secondary);
-  font-size: 11px;
-  font-weight: var(--hui-font-weight-medium);
-}
-
-.compTile,
-.compCard {
-  gap: var(--hui-space-2);
-  padding: var(--hui-space-4) var(--hui-space-5);
-  border-radius: var(--hui-radius-3);
-}
-
-.compCard {
-  gap: var(--hui-space-3);
-  padding: var(--hui-space-5);
-}
-
-.compSolid .compTile,
-.compSolid .compCard {
-  border: 1px solid var(--hui-color-border-base-primary);
-  background: var(--hui-color-background-base-primary);
-}
-
-.compSolid .compCard {
-  box-shadow: var(--hui-shadow-soft);
-}
-
-.compMuted {
-  color: var(--hui-color-foreground-base-secondary);
-  font-size: 12px;
-  line-height: 1.4;
-}
-
-.compBars {
-  display: flex;
-  flex: 1;
-  align-items: flex-end;
-  gap: 8px;
-  margin-top: var(--hui-space-5);
-}
-
-.compBars span {
-  flex: 1;
-  border-radius: 4px 4px 0 0;
-}
-
-/* Neutral history, one accent for the current week. */
-.compSolid .compBars span {
-  background: var(--hui-color-background-neutral-tertiary);
-}
-
-.compSolid .compBars span:last-child {
-  background: var(--hui-color-background-accent-emphasis);
-}
-
-/* Blueprint drawing */
-.compWire {
-  color: var(--xr);
-}
-
-.compWire > div {
-  border: 1px dashed color-mix(in oklch, var(--xr) 65%, transparent);
-  border-radius: 8px;
-}
-
-.compWire .compSearch,
-.compWire .compAvatar,
-.compWire .compLogo,
-.compWire .compBars span {
-  border: 1px dashed color-mix(in oklch, var(--xr) 65%, transparent);
-  background: transparent;
-  color: inherit;
-}
-
-.compWire .compMuted,
-.compWire .compNav {
-  color: color-mix(in oklch, var(--xr) 75%, transparent);
-}
-
-.compWire > .compButton {
-  border: 0;
-}
-
-.wireTag {
-  position: absolute;
-  top: -8px;
-  left: 8px;
-  padding-inline: 4px;
-  background: color-mix(in oklch, var(--hui-color-background-base-primary) 95%, var(--xr));
-  font-family: var(--hui-font-mono);
-  font-size: 9px;
-  line-height: 14px;
-}
-
-.wireBlock {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 100%;
-  border: 1px dashed color-mix(in oklch, var(--xr) 65%, transparent);
-  border-radius: 6px;
-  font-family: var(--hui-font-mono);
-  font-size: 10px;
-}
-
-/* Floating design tokens */
-.tokenSlot {
-  position: absolute;
-  z-index: 2;
-}
-
-.assembly:not([data-pinned]) .tokenSlot {
-  display: none;
-}
-
-.token {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--hui-space-3);
-  padding: 5px var(--hui-space-4) 5px 5px;
-  border: 0.5px solid var(--hui-color-border-base-secondary);
-  border-radius: var(--hui-radius-full);
-  background: var(--hui-color-background-base-primary);
-  box-shadow: var(--hui-shadow-lifted);
-  white-space: nowrap;
-}
-
-.token code {
-  font-family: var(--hui-font-mono);
-  font-size: 11px;
-  color: var(--hui-color-foreground-base-secondary);
-}
-
-.tokenSpecimen {
-  display: grid;
-  place-items: center;
-  width: 24px;
-  height: 24px;
-  border-radius: 50%;
-  font-size: 11px;
-  font-weight: var(--hui-font-weight-semibold);
-}
-
-.tokenSpecimen[data-kind="accent"] {
-  background: var(--hui-color-background-accent-emphasis);
-}
-
-.tokenSpecimen[data-kind="ink"] {
-  background: var(--hui-color-background-neutral-emphasis);
-}
-
-.tokenSpecimen[data-kind="radius"] {
-  border-radius: 50% 6px 6px 6px;
-  border-top: 2px solid var(--hui-color-foreground-accent-primary);
-  border-left: 2px solid var(--hui-color-foreground-accent-primary);
-  border-radius: 10px 2px 2px 2px;
-}
-
-.tokenSpecimen[data-kind="space"] {
-  background:
-    linear-gradient(var(--hui-color-foreground-accent-primary), var(--hui-color-foreground-accent-primary)) center / 16px 1.5px no-repeat,
-    linear-gradient(var(--hui-color-foreground-accent-primary), var(--hui-color-foreground-accent-primary)) 4px center / 1.5px 8px no-repeat,
-    linear-gradient(var(--hui-color-foreground-accent-primary), var(--hui-color-foreground-accent-primary)) 18.5px center / 1.5px 8px no-repeat;
-}
-
-.tokenSpecimen[data-kind="type"] {
-  background: var(--hui-color-background-neutral-secondary);
-}
-
-.tokenSpecimen[data-kind="shadow"] {
-  width: 16px;
-  height: 16px;
-  margin: 4px;
-  border-radius: 4px;
-  background: var(--hui-color-background-neutral-tertiary);
-  box-shadow:
-    0 0 0 0.5px var(--hui-color-border-base-secondary),
-    3px 4px 0 -1px color-mix(in oklch, var(--hui-color-foreground-base-primary) 22%, transparent);
-}
-
-.tokenSpecimen[data-kind="focus"] {
-  width: 18px;
-  height: 18px;
-  margin: 3px;
-  border-radius: 6px;
-  background: var(--hui-color-background-base-primary);
+.codeBar button:focus-visible {
   outline: var(--hui-focus-ring);
 }
 
-/* ------------------------------------------------------------------ */
-/* Install playground                                                  */
-/* ------------------------------------------------------------------ */
-
-.installGrid {
-  display: grid;
-  gap: var(--hui-space-9);
-}
-
-@media (min-width: 1024px) {
-  .installGrid {
-    grid-template-columns: 4fr 8fr;
-    align-items: start;
-    gap: var(--hui-space-12);
+@media (hover: hover) {
+  .codeBar button:hover {
+    background: var(--hui-color-background-neutral-secondary);
   }
 }
 
-.trayHint {
-  margin-bottom: var(--hui-space-5);
-  color: var(--hui-color-foreground-base-secondary);
-  font-size: var(--hui-font-size-regular);
+/* Shiki output from lib/highlight-code carries its colors as variables but
+   no .shiki class, so the global theme rule never reaches it here. */
+.codeScroll [style*="--shiki-light"] {
+  color: var(--shiki-light);
 }
 
-.chips {
+:global(.dark) .codeScroll [style*="--shiki-dark"] {
+  color: var(--shiki-dark);
+}
+
+.notes {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 40px;
+  margin-top: 48px;
+}
+
+.notes p {
+  margin: 6px 0 0;
+  color: var(--hui-color-foreground-base-secondary);
+}
+
+/* Theme: the second sea. Color pours in with the controls and dissolves behind
+   the components, so a new accent lands on everything in view. */
+
+.theme {
+  position: relative;
+  z-index: 1;
+  width: calc(100% - 2 * clamp(8px, 1.7vw, 24px));
+  max-width: 1600px;
+  overflow: hidden;
+  border-radius: 32px 32px 0 0;
+  margin: 200px auto 0;
+}
+
+.themeInner {
+  position: relative;
+  max-width: var(--measure);
+  margin-inline: auto;
+  padding: 104px 0 0;
+}
+
+.theme .intro h2 {
+  color: #fff;
+}
+
+.theme .intro p {
+  color: rgb(255 255 255 / 0.8);
+}
+
+.themeBar {
+  border-radius: 20px;
+  background: var(--hui-color-background-base-primary);
+  box-shadow:
+    0 0 0 1px rgb(0 0 0 / 0.06),
+    0 20px 56px -12px rgb(0 0 0 / 0.3);
+}
+
+.themeControls {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--hui-space-4);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-@media (min-width: 1024px) {
-  .chips {
-    flex-direction: column;
-    max-width: 18rem;
-  }
-
-  .chip {
-    width: 100%;
-  }
-}
-
-.chip {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  gap: var(--hui-space-4);
-  height: var(--hui-space-11);
-  padding: 0 var(--hui-space-5) 0 var(--hui-space-4);
-  border: 0.5px solid var(--hui-color-border-base-secondary);
-  border-radius: var(--hui-radius-3);
-  background: var(--hui-color-background-base-primary);
-  box-shadow: var(--hui-shadow-feather);
-  color: var(--hui-color-foreground-base-primary);
-  font-size: var(--hui-font-size-large);
-  font-weight: var(--hui-font-weight-medium);
-  cursor: grab;
-  touch-action: none;
-  user-select: none;
-  transition:
-    border-color var(--hui-duration-fast),
-    box-shadow var(--hui-duration-fast);
-}
-
-.chip:hover {
-  border-color: var(--hui-color-border-base-focus);
-  box-shadow: var(--hui-shadow-lifted);
-}
-
-.chip:active {
-  cursor: grabbing;
-}
-
-.chip:focus-visible {
-  outline: var(--hui-focus-ring);
-}
-
-/* Added: the chip now stands for a file in the repo. A quiet accent wash,
-   a filled check where the grip was, and the path instead of a count. */
-.chip[data-installed] {
-  border-color: color-mix(in oklch, var(--hui-color-foreground-accent-primary) 32%, transparent);
-  background: color-mix(in oklch, var(--hui-color-foreground-accent-primary) 7%, var(--hui-color-background-base-primary));
-  box-shadow: none;
-}
-
-.chip[data-installed]:hover {
-  border-color: color-mix(in oklch, var(--hui-color-foreground-accent-primary) 55%, transparent);
-  box-shadow: none;
-}
-
-.chip[data-installed] .chipMeta {
-  color: var(--hui-color-foreground-accent-primary);
-}
-
-.chipCheck {
-  display: grid;
-  place-items: center;
-  width: 16px;
-  height: 16px;
-  margin-inline: -4px;
-  border-radius: 50%;
-  background: var(--hui-color-background-accent-emphasis);
-  color: var(--hui-color-foreground-accent-emphasis);
-  animation: chipCheckIn 360ms var(--hui-ease-out) both;
-}
-
-.chipCheck svg {
-  width: 10px;
-  height: 10px;
-  stroke-width: 2.5;
-}
-
-@keyframes chipCheckIn {
-  from {
-    opacity: 0;
-    transform: scale(0.4);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .chipCheck {
-    animation: none;
-  }
-}
-
-.chipGrip {
-  width: 8px;
-  height: 14px;
-  background: radial-gradient(circle, var(--hui-color-foreground-base-tertiary) 1.1px, transparent 1.4px) 0 0 / 4px 4.6px;
-  opacity: 0.8;
-}
-
-.chipMeta {
-  margin-left: auto;
-  color: var(--hui-color-foreground-base-tertiary);
-  font-family: var(--hui-font-mono);
-  font-size: 11px;
-  font-weight: var(--hui-font-weight-regular);
-}
-
-.ide {
-  overflow: hidden;
-  border: 1px solid var(--hui-color-border-base-primary);
-  border-radius: var(--hui-radius-5);
-  background: var(--hui-color-background-base-primary);
-  box-shadow: var(--hui-shadow-lifted);
-  outline: 2px dashed transparent;
-  outline-offset: 6px;
-  transition:
-    outline-color var(--hui-duration-normal),
-    transform var(--hui-duration-moderate) var(--hui-ease-out);
-}
-
-.ide[data-hover] {
-  outline-color: var(--hui-color-border-accent-emphasis);
-  transform: scale(0.992);
-}
-
-.ideBar {
-  display: flex;
-  align-items: center;
-  gap: var(--hui-space-5);
-  height: var(--hui-space-10);
-  padding-inline: var(--hui-space-5);
-  border-bottom: 1px solid var(--hui-color-border-base-primary);
-  color: var(--hui-color-foreground-base-secondary);
-  font-family: var(--hui-font-mono);
-  font-size: 12px;
-}
-
-.ideDots {
-  display: flex;
-  gap: 6px;
-}
-
-.ideDots i {
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
-  background: var(--hui-color-background-neutral-tertiary);
-}
-
-.ideBody {
-  display: grid;
-  grid-template-columns: 1fr;
-  height: 20rem;
-}
-
-@media (min-width: 640px) {
-  .ideBody {
-    grid-template-columns: 11rem 1fr;
-  }
-}
-
-.ideTree {
-  display: none;
-  flex-direction: column;
-  gap: 1px;
-  padding: var(--hui-space-4) var(--hui-space-3);
-  border-right: 1px solid var(--hui-color-border-base-primary);
-  font-family: var(--hui-font-mono);
-  font-size: 12px;
-}
-
-@media (min-width: 640px) {
-  .ideTree {
-    display: flex;
-  }
-}
-
-.treeDir {
-  padding: 3px var(--hui-space-3);
-  color: var(--hui-color-foreground-base-secondary);
-}
-
-.treeDir[data-depth="2"] {
-  padding-left: var(--hui-space-7);
-}
-
-.treeFile {
-  padding: 3px var(--hui-space-3) 3px var(--hui-space-11);
-  border: 0;
-  border-radius: var(--hui-radius-1);
-  background: transparent;
-  color: var(--hui-color-foreground-base-tertiary);
-  font: inherit;
-  text-align: left;
-  cursor: pointer;
-}
-
-.treeFile:disabled {
-  cursor: default;
-}
-
-.treeFile[data-added] {
-  color: var(--hui-color-foreground-accent-primary);
-  animation: tree-flash 1.2s var(--hui-ease-out);
-}
-
-.treeFile[data-active] {
-  background: var(--hui-color-background-neutral-secondary);
-  color: var(--hui-color-foreground-base-primary);
-}
-
-.treeFile:focus-visible {
-  outline: var(--hui-focus-ring);
-}
-
-@keyframes tree-flash {
-  from {
-    background: var(--hui-color-background-accent-primary);
-  }
-}
-
-.ideEditor {
-  display: flex;
-  min-width: 0;
-  flex-direction: column;
-  overflow: hidden;
-}
-
-.editorHead {
-  display: flex;
-  align-items: center;
+  align-items: flex-start;
   justify-content: space-between;
-  gap: var(--hui-space-4);
-  height: var(--hui-space-10);
-  padding-inline: var(--hui-space-5);
-  border-bottom: 1px solid var(--hui-color-border-base-primary);
-  font-size: 12px;
+  gap: 20px 28px;
+  padding: 20px 24px;
 }
 
-.editorHead code {
-  font-family: var(--hui-font-mono);
-}
-
-.editorHead span {
-  color: var(--hui-color-foreground-base-tertiary);
-  white-space: nowrap;
-}
-
-.editorCode {
-  flex: 1;
-  overflow: auto;
-  padding-inline: var(--hui-space-5);
-}
-
-.editorCode pre {
-  font-size: 12.5px !important;
-  line-height: 1.6;
-}
-
-.editorEmpty {
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-  gap: var(--hui-space-1);
-  padding: var(--hui-space-5);
-  color: var(--hui-color-foreground-base-tertiary);
-  font-family: var(--hui-font-mono);
-  font-size: 12.5px;
-  line-height: 1.6;
-}
-
-.terminal {
-  display: flex;
-  height: 8rem;
-  flex-direction: column;
-  justify-content: flex-end;
-  overflow: hidden;
-  padding: var(--hui-space-4) var(--hui-space-5);
-  border-top: 1px solid var(--hui-color-border-base-primary);
-  background: var(--hui-color-background-base-secondary);
-  font-family: var(--hui-font-mono);
-  font-size: 12.5px;
-  line-height: 1.7;
-}
-
-.terminal [data-kind="cmd"] {
-  color: var(--hui-color-foreground-base-primary);
-}
-
-.terminal [data-kind="ok"] {
-  color: var(--hui-color-foreground-success-primary);
-}
-
-.terminal [data-kind="file"] {
-  color: var(--hui-color-foreground-accent-primary);
-  white-space: pre;
-}
-
-.terminal [data-kind="muted"] {
-  color: var(--hui-color-foreground-base-tertiary);
-}
-
-/* ------------------------------------------------------------------ */
-/* Retheme console                                                     */
-/* ------------------------------------------------------------------ */
-
-.retheme {
-  display: grid;
-  gap: var(--hui-space-9);
-}
-
-@media (min-width: 1024px) {
-  .retheme {
-    grid-template-columns: 22rem 1fr;
-    align-items: start;
-  }
-
-  .console {
-    position: sticky;
-    top: var(--hui-space-9);
-  }
-}
-
-.console {
-  display: flex;
-  flex-direction: column;
-  gap: var(--hui-space-7);
-  padding: var(--hui-space-7);
-  border: 0.5px solid var(--hui-color-border-base-secondary);
-  border-radius: var(--hui-radius-5);
-  background: var(--hui-color-background-base-primary);
-  box-shadow: var(--hui-shadow-lifted);
-}
-
-.consoleHead {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  font-weight: var(--hui-font-weight-medium);
-}
-
-.consoleReset {
-  border: 0;
-  background: none;
-  color: var(--hui-color-foreground-accent-primary);
-  font-size: var(--hui-font-size-regular);
-  cursor: pointer;
-}
-
-.consoleReset:disabled {
-  color: var(--hui-color-foreground-base-tertiary);
-  cursor: default;
-}
-
-.consoleReset:focus-visible {
-  outline: var(--hui-focus-ring);
-  border-radius: var(--hui-radius-1);
-}
-
-.consoleRow {
-  display: flex;
-  flex-direction: column;
-  gap: var(--hui-space-4);
-  margin: 0;
+.choice legend,
+.themeSlider > span:first-child,
+.themeSwitch > span:first-child {
+  display: block;
+  margin-bottom: 8px;
   padding: 0;
-  border: 0;
-  min-width: 0;
-}
-
-.consoleRow legend,
-.consoleLabel {
-  padding: 0;
-  margin-bottom: var(--hui-space-4);
-  color: var(--hui-color-foreground-base-secondary);
-  font-size: var(--hui-font-size-small);
-  font-weight: var(--hui-font-weight-medium);
-}
-
-.consoleLabel {
-  margin: 0;
-}
-
-.consoleValue {
-  font-family: var(--hui-font-mono);
-  font-size: 12px;
   color: var(--hui-color-foreground-base-secondary);
 }
 
-.segmented {
+.choice > div {
   display: flex;
   gap: 2px;
-  padding: 3px;
-  border-radius: var(--hui-radius-2);
+  border-radius: 10px;
   background: var(--hui-color-background-neutral-secondary);
+  padding: 2px;
 }
 
-.segmented label {
+.choice label {
+  position: relative;
   display: inline-flex;
-  flex: 1;
-  align-items: center;
-  justify-content: center;
-  gap: var(--hui-space-3);
-  height: 30px;
-  min-width: 0;
-  padding-inline: var(--hui-space-3);
-  border-radius: calc(var(--hui-radius-2) - 3px);
-  color: var(--hui-color-foreground-base-secondary);
-  font-size: 13px;
+  height: 32px;
   cursor: pointer;
-  transition:
-    background var(--hui-duration-fast),
-    color var(--hui-duration-fast);
+  align-items: center;
+  gap: 7px;
+  border-radius: 8px;
+  padding-inline: 11px;
+  color: var(--hui-color-foreground-base-secondary);
 }
 
-.segmented label:hover {
-  color: var(--hui-color-foreground-base-primary);
-}
-
-.segmented label[data-checked] {
-  background: var(--hui-color-background-base-primary);
+.choice label[data-checked] {
+  background: var(--hui-color-background-raised, var(--hui-color-background-base-primary));
   color: var(--hui-color-foreground-base-primary);
   box-shadow: var(--hui-shadow-feather);
 }
 
-.segmented label:has(:focus-visible) {
+.choice label:has(:focus-visible) {
   outline: var(--hui-focus-ring);
 }
 
 .swatch {
   width: 10px;
   height: 10px;
-  flex-shrink: 0;
   border-radius: 50%;
 }
 
-.consoleSwitch {
+.themeSlider {
+  width: 132px;
+}
+
+/* The slider pads its track for the thumb. Line the track up with its label. */
+.themeSlider > :last-child {
+  margin: 12px -10px 0;
+}
+
+.themeSwitch > span:first-child {
+  margin-bottom: 17px;
+}
+
+@media (max-width: 767px) {
+  .page .themeCode > span:first-child {
+    display: none;
+  }
+}
+
+.themeCode {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  cursor: pointer;
+  gap: 4px;
+  border-top: 1px solid var(--hui-color-border-base-primary);
+  padding: 8px 12px 8px 24px;
 }
 
-.consoleCode {
-  position: relative;
-  padding: var(--hui-space-4) var(--hui-space-11) var(--hui-space-4) var(--hui-space-4);
-  border-radius: var(--hui-radius-2);
-  background: var(--hui-color-background-base-secondary);
-}
-
-.consoleCode pre {
-  margin: 0;
+.themeCode p {
+  flex: 1;
   color: var(--hui-color-foreground-base-secondary);
-  font-family: var(--hui-font-mono);
-  font-size: 11.5px;
-  line-height: 1.6;
-  white-space: pre-wrap;
-  word-break: break-word;
 }
 
-.consoleCopy {
-  position: absolute;
-  top: var(--hui-space-3);
-  right: var(--hui-space-3);
-  display: grid;
-  place-items: center;
-  width: 28px;
-  height: 28px;
-  border: 0;
-  border-radius: var(--hui-radius-1);
-  background: transparent;
+.themeCode > span:first-child {
+  flex: none;
+  margin-right: 12px;
   color: var(--hui-color-foreground-base-secondary);
-  cursor: pointer;
 }
 
-.consoleCopy:hover {
-  background: var(--hui-color-background-base-primary-hover);
+.themeCode code {
+  min-width: 0;
+  flex: 1;
+  overflow-x: auto;
+  padding-right: 24px;
   color: var(--hui-color-foreground-base-primary);
+  font-family: var(--hui-font-mono);
+  mask-image: linear-gradient(to left, transparent, #000 24px);
+  outline: none;
+  scrollbar-width: none;
+  white-space: nowrap;
 }
 
-.consoleCopy:focus-visible {
+.themeCode code:focus-visible {
+  border-radius: 8px;
+  mask-image: none;
+  outline: var(--hui-focus-ring);
+  outline-offset: -1px;
+}
+
+.themeCode button:focus-visible {
+  border-radius: 8px;
   outline: var(--hui-focus-ring);
 }
 
-.consoleCopy svg {
+.themeCode button {
+  display: inline-flex;
+  min-width: 32px;
+  height: 32px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 8px;
+  color: var(--hui-color-foreground-base-primary);
+  outline: none;
+}
+
+.themeCode button svg {
   width: 14px;
   height: 14px;
 }
 
+.themeCode .themeReset {
+  padding-inline: 10px;
+}
+
+.themeCode button:disabled {
+  color: var(--hui-color-foreground-base-tertiary);
+}
+
 .specimens {
   display: grid;
-  gap: var(--hui-space-5);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px;
+  margin-top: 20px;
+  padding-bottom: 8px;
 }
 
-@media (min-width: 640px) {
-  .specimens {
-    grid-template-columns: 1fr 1fr;
-  }
-
-  .specimen[data-span="2"] {
-    grid-column: span 2;
-  }
-}
-
-.specimen {
+.specimens > div {
   display: flex;
+  min-width: 0;
   flex-direction: column;
-  gap: var(--hui-space-5);
-  padding: var(--hui-space-7);
-  border: 1px solid var(--hui-color-border-base-primary);
-  border-radius: var(--hui-radius-5);
-  background: var(--hui-color-background-base-primary);
+  gap: 20px;
 }
 
-.specimenLabel {
-  color: var(--hui-color-foreground-base-tertiary);
-  font-family: var(--hui-font-mono);
-  font-size: 11px;
+/* Both columns reach the same baseline whatever the density. */
+.specimens > div > :last-child {
+  flex: 1;
 }
 
-/* ------------------------------------------------------------------ */
-/* Collections                                                         */
-/* ------------------------------------------------------------------ */
+/* Collections */
 
-.marquee {
+/* A wall of working pieces, wider than the text around it. */
+.wall {
+  --wall: min(1480px, 100vw - 2 * var(--gutter));
+
+  display: grid;
+  width: var(--wall);
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: 16px;
+  margin: 0 0 0 calc((100% - var(--wall)) / 2);
+  padding: 0;
+  list-style: none;
+}
+
+.wall > li {
+  position: relative;
   display: flex;
-  flex-direction: column;
-  gap: var(--hui-space-2);
-  margin-block: 0 var(--hui-space-13);
-  padding-block: var(--hui-space-6);
-}
-
-.marqueeRow {
+  min-width: 0;
   overflow: hidden;
+  height: 440px;
+  flex-direction: column;
+  border-radius: 20px;
+  background: var(--hui-color-background-base-secondary);
+}
+
+.wall > [data-tile="components"],
+.wall > [data-tile="marketing"] {
+  grid-column: span 7;
+}
+
+.wall > [data-tile="product"],
+.wall > [data-tile="ai"] {
+  grid-column: span 5;
+}
+
+.wall > [data-tile="charts"] {
+  grid-column: span 8;
+}
+
+.wall > [data-tile="animated"] {
+  grid-column: span 4;
+}
+
+.wall > [data-tile="shaders"] {
+  grid-column: span 5;
+}
+
+.wall > [data-tile="icons"] {
+  grid-column: span 7;
+}
+
+.tileStage {
+  position: relative;
+  display: flex;
+  overflow: hidden;
+  min-height: 0;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  padding: 36px 36px 12px;
+}
+
+.late {
+  width: 100%;
+  height: 100%;
+}
+
+.tileLink {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: baseline;
+  border-radius: 20px;
+  outline: none;
+  padding: 16px 28px 24px;
+}
+
+.page .tileLink :is(h3, p) {
+  margin: 0;
+}
+
+.tileLink p,
+.tileCount {
+  color: var(--hui-color-foreground-base-secondary);
+  font-variant-numeric: tabular-nums;
+}
+
+.tileLink p {
+  grid-column: 1 / -1;
+}
+
+.tileLink:focus-visible {
+  outline: var(--hui-focus-ring);
+  outline-offset: -4px;
+}
+
+/* Taller than its tile: keep the top and let the rest fade out. */
+.wall > [data-tile="ai"] .tileStage {
+  align-items: flex-start;
+  mask-image: linear-gradient(#000 calc(100% - 72px), transparent);
+}
+
+/* The shader fills its tile, label and all. */
+.wall > [data-tile="shaders"] .tileStage {
+  position: absolute;
+  inset: 0;
+  padding: 0;
+  background: color-mix(in srgb, var(--sea) 45%, #000);
+}
+
+.wall > [data-tile="shaders"] .tileLink {
+  position: relative;
+  margin-top: auto;
+  background: linear-gradient(transparent, rgb(0 0 0 / 0.5));
+  color: #fff;
+  padding-top: 64px;
+}
+
+.wall > [data-tile="shaders"] :is(.tileLink p, .tileCount) {
+  color: rgb(255 255 255 / 0.9);
+}
+
+/* The shot is wider than its tile, so it reads as a crop of a real page. */
+.shot {
+  position: absolute;
+  top: 36px;
+  left: 36px;
+  width: max(720px, 100%);
+  overflow: hidden;
+  border-radius: 14px;
+  box-shadow:
+    0 0 0 1px var(--hui-color-border-base-primary),
+    var(--hui-shadow-floating);
+}
+
+.shot img {
+  width: 100%;
+  height: auto;
+}
+
+.tileStage:has(.shot) {
+  border-bottom: 1px solid var(--hui-color-border-base-primary);
+}
+
+.iconGrid {
+  display: grid;
+  height: 100%;
+  align-content: center;
+  justify-content: center;
+  grid-template-columns: repeat(12, 26px);
+  gap: 32px 30px;
+  color: var(--hui-color-foreground-base-primary);
+}
+
+.iconGrid svg {
+  width: 26px;
+  height: 26px;
+}
+
+/* Developers */
+
+.agentList {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  box-shadow: inset 0 1px var(--hui-color-border-base-primary);
+}
+
+.agentTab {
+  height: 56px;
+  cursor: pointer;
+  color: var(--hui-color-foreground-base-secondary);
+  outline: none;
+  text-align: start;
+  transition: color var(--hui-duration-normal) var(--hui-ease-out);
   white-space: nowrap;
 }
 
-.marqueeTrack {
-  display: flex;
-  width: max-content;
+.agentTab[data-active] {
+  color: var(--hui-color-foreground-base-primary);
 }
 
-.marqueeChunk {
-  display: flex;
+.agentTab:focus-visible {
+  border-radius: var(--hui-radius-2);
+  outline: var(--hui-focus-ring);
+  outline-offset: -4px;
 }
 
-.marqueeChunk > span {
-  display: inline-flex;
-  align-items: center;
-  font-size: clamp(2.25rem, 6vw, 4.75rem);
-  line-height: 1.1;
-  font-weight: var(--hui-font-weight-medium);
-  letter-spacing: -0.045em;
+.agentLine {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: var(--active-tab-width);
+  height: 2px;
+  background: var(--hui-color-foreground-base-primary);
+  transition: translate 480ms cubic-bezier(0.16, 1, 0.3, 1);
+  translate: var(--active-tab-left) 0;
 }
 
-.marqueeRow:nth-child(2) .marqueeChunk > span {
-  color: var(--hui-color-foreground-base-tertiary);
-}
-
-.marqueeChunk i {
-  width: 1px;
-  height: 0.6em;
-  margin-inline: 0.5em;
-  background: var(--hui-color-border-base-secondary);
-  transform: rotate(18deg);
-}
-
-.bento {
+/* Every panel shares one cell, so the surface is as tall as its tallest. */
+.agent {
   display: grid;
-  gap: var(--hui-space-5);
-}
-
-@media (min-width: 1024px) {
-  .bento {
-    grid-template-columns: 7fr 5fr;
-    grid-template-areas:
-      "icons chart"
-      "icons shader";
-  }
-
-  .tile[data-area="icons"] {
-    grid-area: icons;
-  }
-
-  .tile[data-area="chart"] {
-    grid-area: chart;
-  }
-
-  .tile[data-area="shader"] {
-    grid-area: shader;
-  }
-}
-
-.tile {
-  position: relative;
-  display: flex;
-  flex-direction: column;
   overflow: hidden;
-  border: 1px solid var(--hui-color-border-base-primary);
-  border-radius: var(--hui-radius-5);
-  background: var(--hui-color-background-base-primary);
+  border-radius: 20px;
+  margin-top: 12px;
+  background: var(--hui-color-background-base-secondary);
 }
 
-.tile[data-area="shader"] {
-  min-height: 16rem;
-  justify-content: flex-end;
-}
-
-.tileHead {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  gap: var(--hui-space-3);
-  padding: var(--hui-space-7) var(--hui-space-7) var(--hui-space-5);
-}
-
-.tileHead h3:not([data-slot]) {
-  font-size: var(--hui-font-size-t1);
-  font-weight: var(--hui-font-weight-medium);
-  letter-spacing: -0.02em;
-}
-
-.tileHead code {
-  color: var(--hui-color-foreground-base-secondary);
-  font-family: var(--hui-font-mono);
-  font-size: 12px;
-}
-
-.tileHead[data-on-media] {
-  isolation: isolate;
-  color: #fff;
-}
-
-/* A soft wash under the title so it reads on any part of the gradient. */
-.tileHead[data-on-media]::before {
-  content: "";
-  position: absolute;
-  inset: -40% 0 0;
-  z-index: -1;
-  background: linear-gradient(transparent, rgb(8 10 20 / 0.42));
-  pointer-events: none;
-}
-
-.tileHead[data-on-media] code {
-  color: rgb(255 255 255 / 0.82);
-}
-
-.tileNote {
-  padding-inline: var(--hui-space-7);
-  color: var(--hui-color-foreground-base-tertiary);
-  font-size: var(--hui-font-size-small);
-}
-
-.chartFill {
-  height: 13rem;
-  padding: var(--hui-space-3) var(--hui-space-5) var(--hui-space-5);
-}
-
-.shaderFill {
-  position: absolute;
-  inset: 0;
-}
-
-.iconField {
+.agentPanel {
   display: grid;
-  flex: 1;
-  grid-template-columns: repeat(9, minmax(0, 1fr));
-  grid-auto-rows: minmax(var(--hui-space-12), 1fr);
-  padding: 0 var(--hui-space-5) var(--hui-space-5);
+  min-width: 0;
+  grid-area: 1 / 1;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  outline: none;
 }
 
-@media (min-width: 640px) {
-  .iconField {
-    grid-template-columns: repeat(12, minmax(0, 1fr));
+.agentPanel[inert] {
+  visibility: hidden;
+}
+
+.agentPanel:not([inert]) > * {
+  animation: agent-in 320ms var(--hui-ease-out);
+}
+
+@keyframes agent-in {
+  from {
+    opacity: 0;
   }
 }
 
-.iconField span {
-  --p: 0;
-  display: grid;
-  place-items: center;
-  color: color-mix(
-    in oklch,
-    var(--hui-color-foreground-accent-primary) calc(var(--p) * 100%),
-    var(--hui-color-foreground-base-tertiary)
-  );
-  opacity: calc(0.75 + var(--p) * 0.25);
-  transform: scale(calc(1 + var(--p) * 0.85));
+.agentPanel:focus-visible {
+  border-radius: 20px;
+  outline: var(--hui-focus-ring);
+  outline-offset: -2px;
 }
 
-.iconField svg {
-  width: 20px;
-  height: 20px;
-}
-
-/* ------------------------------------------------------------------ */
-/* Finale                                                              */
-/* ------------------------------------------------------------------ */
-
-.finale {
+.agentAbout {
   display: flex;
+  min-width: 0;
+  flex-direction: column;
+  padding: 36px;
+}
+
+.agentAbout :is(h3, p) {
+  margin: 0;
+}
+
+.agentAbout p {
+  margin-top: 8px;
+  color: var(--hui-color-foreground-base-secondary);
+}
+
+.agentUse {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 16px;
+  margin-top: auto;
+  padding-top: 40px;
+}
+
+.agentUse .command {
+  justify-content: space-between;
+}
+
+.agentUse ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 24px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.agentUse li a {
+  display: inline-block;
+  border-radius: 8px;
+  margin-inline: -10px;
+  color: var(--hui-color-foreground-base-primary);
+  outline: none;
+  padding: 4px 10px;
+  transition: background-color var(--hui-duration-fast) var(--hui-ease-out);
+}
+
+.agentUse li a:focus-visible {
+  outline: var(--hui-focus-ring);
+  outline-offset: 3px;
+}
+
+.agent .code {
+  margin: 12px 12px 12px 0;
+}
+
+.agent .codeScroll {
+  overflow-x: auto;
+  padding: 10px 24px;
+  scrollbar-width: none;
+}
+
+.agent .codeScroll pre {
+  overflow: visible;
+  width: max-content;
+  min-width: 100%;
+  padding-inline: 0;
+  white-space: pre;
+  overflow-wrap: normal;
+}
+
+.agent .codeScroll [data-line] {
+  padding-inline: 0;
+}
+
+.agentLinks {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 28px;
+}
+
+@media (hover: hover) {
+  .agentTab:hover {
+    color: var(--hui-color-foreground-base-primary);
+  }
+
+  .agentUse li a:hover {
+    background: var(--hui-color-background-neutral-secondary);
+  }
+}
+
+/* Close */
+
+/* The page ends where it began: white type on the sea. The closing section
+   floats over the footer's wave, which starts behind it. */
+.start {
+  --close-height: 880px;
+
+  position: relative;
+  z-index: 1;
+  display: flex;
+  height: var(--close-height);
   flex-direction: column;
   align-items: center;
-  gap: var(--hui-space-9);
-  padding: var(--hui-space-17) var(--hui-space-6) var(--hui-space-9);
+  justify-content: flex-end;
+  padding: 0 var(--gutter) 56px;
+  color: #fff;
   text-align: center;
 }
 
-.finaleWord {
-  display: block;
-  font-size: clamp(4.5rem, 17vw, 15rem);
-  line-height: 0.9;
-  letter-spacing: -0.055em;
-  white-space: nowrap;
-  user-select: none;
+.start p {
+  margin-top: 24px;
 }
 
-.finaleLede {
-  max-width: 32rem;
-  color: var(--hui-color-foreground-base-secondary);
-  font-size: var(--hui-font-size-large);
-  line-height: 1.6;
-}
-
-.finaleFooter {
+.start .actions {
   justify-content: center;
-  margin-top: var(--hui-space-15);
+}
+
+.record {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 4px 28px;
+  margin: 28px 0 0;
+  padding: 0;
+  color: rgb(255 255 255 / 0.85);
+  list-style: none;
+}
+
+.footer {
+  position: relative;
+  display: flex;
+  height: 1200px;
+  align-items: flex-end;
+  background: linear-gradient(transparent 700px, color-mix(in srgb, var(--sea) 82%, #000) 700px);
+  margin-top: -880px;
+  color: #fff;
+}
+
+.footer .tide {
+  bottom: auto;
+  height: 820px;
+}
+
+/* On its own, below a page's last section. */
+.footer[data-short] {
+  height: 740px;
+  background: linear-gradient(transparent 500px, color-mix(in srgb, var(--sea) 82%, #000) 500px);
+  margin-top: 0;
+}
+
+.footer[data-short] .tide {
+  height: 540px;
+}
+
+.footerInner {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  width: 100%;
+  max-width: calc(var(--measure) + 2 * var(--gutter));
+  grid-template-columns: 2fr repeat(3, 1fr);
+  gap: 40px;
+  margin-inline: auto;
+  padding: 0 var(--gutter) 56px;
+}
+
+.footer p {
+  margin: 0;
+}
+
+.footer ul {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 10px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* The header's links, on the sea: a soft fill under the pointer. Negative
+   margins keep the words on the column, not the fill. */
+.footer nav a,
+.footerBrand p a {
+  display: inline-block;
+  border-radius: 8px;
+  color: #fff;
+  outline: none;
+  padding: 4px 10px;
+  transition: background-color var(--hui-duration-fast) var(--hui-ease-out);
+}
+
+.footer nav a,
+.footerBrand p a {
+  margin-inline: -10px;
+}
+
+.footer nav p,
+.footerBrand p a {
+  color: rgb(255 255 255 / 0.8);
+}
+
+.footerBrand p a span {
+  color: #fff;
+}
+
+.footerBrand {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+@media (hover: hover) {
+  .footer nav a:hover,
+  .footerBrand p a:hover {
+    background: rgb(255 255 255 / 0.14);
+  }
+}
+
+/* ---------------------------------------------------------------- */
+/* Type                                                              */
+/* ---------------------------------------------------------------- */
+
+/* Every size on the page is set here. Three roles belong to this page
+   (display, headline, title); the rest are the library's own text tokens.
+   White or dark-theme type looks heavier than ink on paper, so large type
+   drops a little weight there to match. */
+
+.page {
+  --heavy: 500;
+
+  font-kerning: normal;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
+}
+
+:global(.dark) .page,
+.hero,
+.theme .intro,
+.start {
+  --heavy: 470;
+}
+
+.page .heroCopy h1,
+.page .start h2 {
+  font-size: clamp(46px, 8vw, 112px);
+  font-weight: var(--heavy);
+  letter-spacing: -0.052em;
+  line-height: 0.96;
+  text-rendering: optimizeLegibility;
+  text-wrap: balance;
+}
+
+.page .start h2 {
+  font-size: clamp(40px, 7vw, 96px);
+}
+
+.page .intro :is(h2, p) {
+  font-size: clamp(28px, 3.9vw, 54px);
+  font-weight: var(--heavy);
+  letter-spacing: -0.04em;
+  line-height: 1.1;
+  text-rendering: optimizeLegibility;
+  text-wrap: balance;
+}
+
+.page .agentAbout h3 {
+  font-size: clamp(22px, 2.3vw, 32px);
+  font-weight: var(--heavy);
+  letter-spacing: -0.032em;
+  line-height: 1.2;
+}
+
+/* Break between sentences before breaking inside one. */
+.heroCopy p > span,
+.intro p > span {
+  display: block;
+  text-wrap: balance;
+}
+
+/* Lead */
+.heroCopy p,
+.start p,
+.page .showcaseCaption :is(h2, p) {
+  font-size: clamp(17px, 1.4vw, 20px);
+  font-weight: var(--hui-font-weight-regular);
+  letter-spacing: -0.016em;
+  line-height: 1.45;
+  text-wrap: balance;
+}
+
+.page .showcaseCaption h2 {
+  font-weight: var(--hui-font-weight-medium);
+}
+
+/* Body */
+.page .notes h3,
+.notes p,
+.tileLink p,
+.agentAbout p,
+.seaButton,
+.inkButton,
+.menu a {
+  font-size: var(--hui-font-size-large);
+  letter-spacing: var(--hui-letter-spacing-large);
+  line-height: var(--hui-line-height-large);
+  text-wrap: pretty;
+}
+
+.page .notes h3,
+.seaButton,
+.inkButton,
+.menu a {
+  font-weight: var(--hui-font-weight-medium);
+}
+
+.page .tileLink h3,
+.tileCount {
+  font-size: clamp(19px, 1.5vw, 22px);
+  font-weight: var(--hui-font-weight-medium);
+  letter-spacing: -0.022em;
+  line-height: 1.35;
+}
+
+.record {
+  font-size: var(--hui-font-size-regular);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: var(--hui-letter-spacing-regular);
+  line-height: var(--hui-line-height-regular);
+}
+
+/* Controls and links */
+.headerLink,
+.headerCta a,
+.textLink,
+.edits label,
+.choice label,
+.footerInner,
+.showcaseTab,
+.agentTab,
+.agentUse li a,
+.showcaseOpen,
+.sourceList :global([data-slot="tabs-trigger"]),
+.themeCode button {
+  font-size: var(--hui-font-size-regular);
+  letter-spacing: var(--hui-letter-spacing-regular);
+  line-height: var(--hui-line-height-regular);
+}
+
+.showcaseTab,
+.agentTab,
+.agentUse li a,
+.showcaseOpen,
+.headerLink,
+.headerCta a,
+.textLink,
+.edits label,
+.choice label,
+.footerBrand p a span,
+.footer nav a,
+.themeCode button {
+  font-weight: var(--hui-font-weight-medium);
+}
+
+/* Labels */
+.choice legend,
+.themeSlider > span:first-child,
+.themeSwitch > span:first-child,
+.themeCode > span:first-child,
+.themeCode p,
+.codeBar button {
+  font-size: var(--hui-font-size-small);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: var(--hui-letter-spacing-small);
+  line-height: var(--hui-line-height-small);
+}
+
+/* Code. Ligatures are off: "--" and "===" must read as what you would type. */
+.page :is(code, pre) {
+  font-variant-ligatures: none;
+}
+
+.command code {
+  font-size: 13px;
+  line-height: 20px;
+}
+
+.codeBar code,
+.themeCode code {
+  font-size: var(--hui-font-size-mono-small);
+  line-height: var(--hui-line-height-mono-small);
+}
+
+.codeScroll {
+  line-height: 22px;
+}
+
+.codeArea .codeScroll [data-line] {
+  min-height: 22px;
+}
+
+/* Large letters carry more side bearing than the text below them. Pull them
+   out so the strokes, not the boxes, share the left edge. */
+.heroCopy h1 > span:nth-of-type(2) {
+  margin-left: -0.036em;
+}
+
+.heroCopy h1 > span:nth-of-type(3) {
+  margin-left: -0.078em;
+}
+
+.page .intro :is(h2, p),
+.page .agentAbout h3 {
+  margin-left: -0.05em;
+}
+
+@media (max-width: 767px) {
+  .page .heroCopy h1 {
+    font-size: clamp(34px, 11.8vw, 72px);
+  }
+}
+
+/* ---------------------------------------------------------------- */
+/* Narrow                                                            */
+/* ---------------------------------------------------------------- */
+
+@media (max-width: 1023px) {
+  .hero {
+    height: 820px;
+  }
+
+  .showcase {
+    margin-top: -220px;
+  }
+
+  .intro {
+    margin-bottom: 40px;
+  }
+
+  .section {
+    padding-top: 128px;
+  }
+
+  .sourcePanel {
+    height: auto;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .sourceStage {
+    min-height: 260px;
+  }
+
+  .source .code {
+    height: 480px;
+    margin: 0 12px 12px;
+  }
+
+  .theme {
+    margin-top: 128px;
+  }
+
+  .themeInner {
+    padding: 72px var(--gutter) 0;
+  }
+
+  .specimens {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .specimens > div:first-child {
+    grid-column: 1 / -1;
+  }
+
+  .agentPanel {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto 1fr;
+  }
+
+  .agent .code {
+    margin: 0 8px 8px;
+  }
+
+  .agentUse {
+    padding-top: 28px;
+  }
+
+  .wall > li[data-tile] {
+    grid-column: span 6;
+    height: 400px;
+  }
+}
+
+@media (max-width: 767px) {
+  .hero {
+    height: 800px;
+  }
+
+  /* Wider than the screen, so a phone sees one long swell and the text stays
+     over its solid, deep side. */
+  .tide {
+    right: auto;
+    left: -30%;
+    width: 200%;
+  }
+
+  .tide[data-flipped] {
+    left: -70%;
+  }
+
+  .heroCopy {
+    padding-top: 128px;
+  }
+
+  .heroCopy p {
+    margin-top: 24px;
+  }
+
+  .actions {
+    margin-top: 28px;
+  }
+
+  .heroCopy .actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .heroCopy .command {
+    justify-content: space-between;
+  }
+
+  .showcase {
+    margin-top: -200px;
+  }
+
+  .window {
+    border-radius: 12px;
+  }
+
+  .showcaseTabs {
+    margin: 24px calc(-1 * var(--gutter)) 0;
+    padding-inline: var(--gutter);
+  }
+
+  .showcaseList {
+    grid-template-columns: repeat(6, 124px);
+  }
+
+  .showcaseBar {
+    flex-direction: column;
+    align-items: stretch;
+    margin-top: 16px;
+  }
+
+  /* Two lines, always, so a shorter description never moves the page. */
+  .showcaseCaption p {
+    min-height: 2.9em;
+  }
+
+  .showcaseActions .showcaseOpen {
+    flex: 1;
+  }
+
+  .slide::after {
+    border-radius: 13px;
+  }
+
+  .section {
+    padding-top: 112px;
+  }
+
+  .notes,
+  .specimens {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .notes {
+    gap: 28px;
+  }
+
+  .choice > div {
+    flex-wrap: wrap;
+  }
+
+  .sourceList {
+    padding-inline: 20px;
+  }
+
+  .sourcePreview {
+    padding: 20px;
+  }
+
+  .wall > li[data-tile] {
+    grid-column: 1 / -1;
+    height: 380px;
+  }
+
+  .tileStage {
+    padding: 24px 24px 8px;
+  }
+
+  .tileLink {
+    padding: 14px 20px 20px;
+  }
+
+  .wall > [data-tile="marketing"] .shot {
+    left: 50%;
+    width: 640px;
+    translate: -50%;
+  }
+
+  .iconGrid {
+    grid-template-columns: repeat(8, 26px);
+    gap: 22px;
+  }
+
+  .theme {
+    border-radius: 24px 24px 0 0;
+    margin-top: 112px;
+  }
+
+  .themeInner {
+    padding: 56px 16px 0;
+  }
+
+  .agentAbout {
+    padding: 24px;
+  }
+
+  .agentList {
+    grid-template-columns: repeat(4, auto);
+  }
+
+  .agentLinks {
+    justify-content: flex-start;
+  }
+
+  .agent .codeScroll {
+    padding-inline: 16px;
+  }
+
+  .footer {
+    height: 1320px;
+  }
+
+  .footer[data-short] {
+    height: 860px;
+  }
+
+  .footerInner {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 32px 24px;
+    padding-bottom: 32px;
+  }
+
+  .footerBrand {
+    gap: 16px;
+  }
+}
+
+/* ---------------------------------------------------------------- */
+/* Arrival                                                           */
+/* ---------------------------------------------------------------- */
+
+/* The page opens under water: the headline surfaces, the tide goes out, and
+   the product window is left at the waterline. CSS only, so it starts with the
+   first paint, never waits for hydration, and ends with nothing applied. */
+
+.word {
+  display: inline-block;
+  /* Clip the line above and below; leave room at the sides and descenders. */
+  clip-path: inset(-0.06em -0.2em -0.12em);
+}
+
+.word > span {
+  display: inline-block;
+}
+
+@keyframes rise-word {
+  from {
+    translate: 0 112%;
+  }
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    translate: 0 20px;
+  }
+}
+
+@keyframes settle {
+  from {
+    opacity: 0;
+    translate: 0 -10px;
+  }
+}
+
+@keyframes tide-out {
+  from {
+    translate: 0 100vh;
+  }
+}
+
+@keyframes surface {
+  from {
+    opacity: 0;
+    scale: 0.965;
+    translate: 0 140px;
+  }
+
+  /* Solid early, so the wave never shows through the rising window. */
+  30% {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .hero .tide {
+    animation: tide-out 1100ms cubic-bezier(0.5, 0, 0.1, 1) backwards;
+  }
+
+  /* Deep water above the wave, matched to the darkest tone it starts from. */
+  .hero .tide::before {
+    position: absolute;
+    right: 0;
+    bottom: calc(100% - 1px);
+    left: 0;
+    height: calc(100vh + 40px);
+    background: color-mix(in srgb, var(--sea) 82%, #000);
+    content: "";
+  }
+
+  .word > span {
+    animation: rise-word 700ms cubic-bezier(0.16, 1, 0.3, 1) backwards;
+  }
+
+  .heroCopy h1 > span:nth-of-type(2) .word:nth-child(1) > span {
+    animation-delay: 0ms;
+  }
+
+  .heroCopy h1 > span:nth-of-type(2) .word:nth-child(2) > span {
+    animation-delay: 50ms;
+  }
+
+  .heroCopy h1 > span:nth-of-type(3) .word:nth-child(1) > span {
+    animation-delay: 100ms;
+  }
+
+  .heroCopy h1 > span:nth-of-type(3) .word:nth-child(2) > span {
+    animation-delay: 150ms;
+  }
+
+  .heroCopy p {
+    animation: rise 600ms cubic-bezier(0.16, 1, 0.3, 1) 120ms backwards;
+  }
+
+  .heroCopy .actions {
+    animation: rise 600ms cubic-bezier(0.16, 1, 0.3, 1) 180ms backwards;
+  }
+
+  .headerRow {
+    animation: settle 600ms cubic-bezier(0.16, 1, 0.3, 1) 100ms backwards;
+  }
+
+  .showcase {
+    animation: surface 900ms cubic-bezier(0.16, 1, 0.3, 1) 250ms backwards;
+  }
+}
+
+/* Large panels ease the last few pixels into place as they scroll into view. */
+@keyframes float-up {
+  from {
+    translate: 0 72px;
+  }
+}
+
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .source,
+    .themeInner,
+    .agent {
+      animation: float-up linear both;
+      animation-range: entry 0% entry 70%;
+      animation-timeline: view();
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sourceStage :global([data-slot]),
+  .showcaseCaption p,
+  .agentTab,
+  .agentLine,
+  .page .agentPanel > *,
+  .page,
+  .textLink svg,
+  .page .footer a,
+  .page .agentUse li a,
+  .headerBar,
+  .headerBar::before,
+  .headerCta,
+  .menu,
+  .menuToggle span,
+  .rail,
+  .thumb::before,
+  .tileLink {
+    animation: none;
+    transition: none;
+  }
 }

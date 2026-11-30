@@ -1,8 +1,9 @@
+import "./landing.css";
+
 import type { Metadata } from "next"
 
-import { LandingShowcase } from "@/components/landing-showcase"
+import { LandingPage } from "@/components/landing/landing-page"
 import { ThemeScope } from "@/components/landing/theme-scope"
-import { SiteHeader } from "@/components/site-header"
 
 export const metadata: Metadata = {
   title: {
@@ -29,9 +30,7 @@ export default function Home() {
       </a>
 
       <ThemeScope className="min-h-screen bg-[var(--hui-color-background-base-primary)] text-[var(--hui-color-foreground-base-primary)]">
-        <SiteHeader />
-
-        <LandingShowcase />
+        <LandingPage />
       </ThemeScope>
     </div>
   )

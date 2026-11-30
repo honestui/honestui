@@ -1,3 +1,5 @@
+import "../globals.css";
+
 import { DocsThemeCustomizationProvider } from "@/components/docs/layout/docs-theme-customizer";
 import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar";
 import { ToastProvider } from "@/registry/default/ui/toast";

@@ -3,6 +3,7 @@ title: "HonestUI vs shadcn/ui"
 metaTitle: "HonestUI vs shadcn/ui: React UI Libraries Compared"
 description: "Compare HonestUI and shadcn/ui on source ownership, installation, charts, animation, styling, accessibility, ecosystem, and license."
 competitor: "shadcn/ui"
+summary: "The larger ecosystem, or more first-party collections from one project."
 author: "Connor Love"
 authorUrl: "https://x.com/cando145"
 draft: false

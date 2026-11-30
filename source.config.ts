@@ -31,6 +31,7 @@ export const comparisons = defineDocs({
       metaTitle: z.string().min(1),
       publishedAt: z.iso.date().optional(),
       reviewedBy: z.string().min(1).optional(),
+      summary: z.string().min(1).optional(),
       sources: z.array(z.url()).min(1).optional(),
       updatedAt: z.iso.date().optional(),
     }),

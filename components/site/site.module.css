@@ -1,0 +1,859 @@
+/* The pages around the landing page: about, contact, privacy, developers, and
+   comparisons. They sit inside the landing page's .page, so --sea, --gutter,
+   --measure and --heavy come from there. */
+
+/* ---------------------------------------------------------------- */
+/* Masthead                                                          */
+/* ---------------------------------------------------------------- */
+
+.masthead {
+  --heavy: 470;
+
+  position: relative;
+  min-height: 730px;
+  color: #fff;
+  overflow-anchor: none;
+}
+
+/* Pulled left so the deepest water, not the break, sits behind the text. */
+.masthead > [data-tide] {
+  bottom: auto;
+  left: -32%;
+  width: 132%;
+  height: 850px;
+}
+
+.mastheadCopy {
+  position: relative;
+  z-index: 1;
+  max-width: calc(var(--measure) + 2 * var(--gutter));
+  margin-inline: auto;
+  padding: 148px var(--gutter) 0;
+}
+
+.masthead .mastheadCopy h1 {
+  max-width: 11em;
+  margin: 0 0 0 -0.055em;
+  font-size: clamp(44px, 7vw, 96px);
+  font-weight: var(--heavy);
+  letter-spacing: -0.05em;
+  line-height: 0.98;
+  text-rendering: optimizeLegibility;
+  text-wrap: balance;
+}
+
+.mastheadCopy > p {
+  max-width: 600px;
+  margin: 28px 0 0;
+  font-size: clamp(17px, 1.4vw, 20px);
+  letter-spacing: -0.016em;
+  line-height: 1.45;
+  text-wrap: pretty;
+}
+
+.mastheadCopy > .mastheadNote {
+  margin-top: 20px;
+  color: rgb(255 255 255 / 0.86);
+  font-size: var(--hui-font-size-regular);
+  letter-spacing: var(--hui-letter-spacing-regular);
+  line-height: var(--hui-line-height-regular);
+}
+
+.breadcrumb {
+  margin: -24px 0 20px;
+}
+
+.breadcrumb ol {
+  display: flex;
+  flex-wrap: wrap;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.breadcrumb li + li::before {
+  padding-inline: 8px;
+  content: "/" / "";
+  opacity: 0.7;
+}
+
+.breadcrumb,
+.byline {
+  font-size: var(--hui-font-size-regular);
+  letter-spacing: var(--hui-letter-spacing-regular);
+  line-height: var(--hui-line-height-regular);
+}
+
+.breadcrumb a,
+.byline a {
+  border-radius: 8px;
+  margin: -4px -10px;
+  padding: 4px 10px;
+  outline: none;
+  font-weight: var(--hui-font-weight-medium);
+  transition: background-color var(--hui-duration-fast) var(--hui-ease-out);
+}
+
+.breadcrumb li:first-child {
+  margin-right: 2px;
+}
+
+.byline {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 32px;
+  margin: 28px 0 0;
+}
+
+.byline div {
+  display: flex;
+  gap: 8px;
+}
+
+.byline dt {
+  color: rgb(255 255 255 / 0.86);
+}
+
+.byline dd {
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+  font-weight: var(--hui-font-weight-medium);
+}
+
+.masthead a:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: -2px;
+}
+
+/* ---------------------------------------------------------------- */
+/* Page body                                                         */
+/* ---------------------------------------------------------------- */
+
+.body,
+.article,
+.closing {
+  position: relative;
+  z-index: 1;
+  max-width: calc(var(--measure) + 2 * var(--gutter));
+  margin-inline: auto;
+  padding: 24px var(--gutter) 0;
+}
+
+.feature:not(:first-child),
+.rows {
+  margin-top: 176px;
+}
+
+.intro {
+  margin-bottom: 56px;
+}
+
+.body .intro :is(h2, p),
+.closing .intro :is(h2, p) {
+  margin: 0 0 0 -0.05em;
+  font-size: clamp(28px, 3.9vw, 54px);
+  font-weight: var(--heavy);
+  letter-spacing: -0.04em;
+  line-height: 1.1;
+  text-rendering: optimizeLegibility;
+  text-wrap: balance;
+}
+
+.intro p {
+  color: var(--hui-color-foreground-base-tertiary);
+}
+
+.columns,
+.lists {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 40px;
+}
+
+.columns p,
+.lists li,
+.surface p,
+.prose,
+.facts dd + dd,
+.footnote {
+  font-size: var(--hui-font-size-large);
+  letter-spacing: var(--hui-letter-spacing-large);
+  line-height: var(--hui-line-height-large);
+  text-wrap: pretty;
+}
+
+.body .columns h3,
+.body .lists h3 {
+  font-size: var(--hui-font-size-large);
+  font-weight: var(--hui-font-weight-medium);
+  letter-spacing: var(--hui-letter-spacing-large);
+  line-height: var(--hui-line-height-large);
+}
+
+.columns p {
+  margin: 6px 0 0;
+  color: var(--hui-color-foreground-base-secondary);
+}
+
+.lists ul {
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.lists li {
+  border-top: 1px solid var(--hui-color-border-base-primary);
+  padding-block: 14px;
+  color: var(--hui-color-foreground-base-secondary);
+}
+
+/* A heading in the margin, its text beside it. */
+.row {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  gap: 24px 64px;
+  border-top: 1px solid var(--hui-color-border-base-primary);
+  padding-block: 40px 72px;
+}
+
+.body > .row:first-child {
+  border-top: 0;
+}
+
+.row:last-child {
+  padding-bottom: 0;
+}
+
+.body .row h2,
+.body .surface :is(h2, h3) {
+  font-size: clamp(22px, 2.3vw, 32px);
+  font-weight: var(--heavy);
+  letter-spacing: -0.032em;
+  line-height: 1.2;
+  text-wrap: balance;
+}
+
+.prose {
+  max-width: 640px;
+  color: var(--hui-color-foreground-base-secondary);
+}
+
+.prose p {
+  margin: 4px 0 0;
+}
+
+.prose p + p {
+  margin-top: 20px;
+}
+
+.prose a {
+  border-radius: 2px;
+  color: var(--hui-color-foreground-base-primary);
+  outline: none;
+  text-decoration: underline;
+  text-decoration-color: var(--hui-color-foreground-base-tertiary);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
+  transition: text-decoration-color var(--hui-duration-fast) var(--hui-ease-out);
+}
+
+.prose code {
+  border-radius: 6px;
+  background: var(--hui-color-background-neutral-secondary);
+  padding: 0.15em 0.35em;
+  color: var(--hui-color-foreground-base-primary);
+  font-family: var(--hui-font-mono);
+  font-size: 0.85em;
+  overflow-wrap: anywhere;
+}
+
+/* ---------------------------------------------------------------- */
+/* Surfaces                                                          */
+/* ---------------------------------------------------------------- */
+
+.pair,
+.routes {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.routes {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.surface {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  align-items: flex-start;
+  border-radius: 20px;
+  background: var(--hui-color-background-base-secondary);
+  padding: 40px;
+}
+
+.routes .surface {
+  min-height: 400px;
+  padding: 32px;
+}
+
+.surface p {
+  max-width: 420px;
+  margin: 12px 0 0;
+  color: var(--hui-color-foreground-base-secondary);
+}
+
+.surface > a {
+  margin-top: auto;
+}
+
+.surface ul {
+  width: 100%;
+  margin: 40px 0;
+  padding: 0;
+  list-style: none;
+}
+
+.surface li {
+  border-top: 1px solid var(--hui-color-border-base-primary);
+}
+
+.surface li:last-child {
+  border-bottom: 1px solid var(--hui-color-border-base-primary);
+}
+
+.surface li a {
+  display: block;
+  border-radius: 10px;
+  margin-inline: -12px;
+  padding: 14px 12px;
+  outline: none;
+  font-size: clamp(17px, 1.4vw, 20px);
+  font-weight: var(--hui-font-weight-medium);
+  letter-spacing: -0.02em;
+  line-height: 1.4;
+  transition: background-color var(--hui-duration-fast) var(--hui-ease-out);
+}
+
+.surface > :last-child:not(a, p) {
+  margin-top: auto;
+}
+
+.quietButton {
+  display: inline-flex;
+  height: 48px;
+  align-items: center;
+  border-radius: var(--hui-radius-3);
+  background: var(--hui-color-background-neutral-secondary);
+  padding-inline: 24px;
+  outline: none;
+  font-size: var(--hui-font-size-large);
+  font-weight: var(--hui-font-weight-medium);
+  letter-spacing: var(--hui-letter-spacing-large);
+  transition: var(--hui-transition-interactive);
+}
+
+.quietButton:active {
+  scale: var(--hui-scale-pressed);
+}
+
+/* ---------------------------------------------------------------- */
+/* Facts                                                             */
+/* ---------------------------------------------------------------- */
+
+.facts {
+  margin: 0;
+}
+
+.facts > div {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 4fr) minmax(0, 6fr);
+  gap: 4px 32px;
+  align-items: baseline;
+  border-top: 1px solid var(--hui-color-border-base-primary);
+  padding-block: 28px;
+}
+
+.facts dt {
+  color: var(--hui-color-foreground-base-secondary);
+  font-size: var(--hui-font-size-large);
+  letter-spacing: var(--hui-letter-spacing-large);
+}
+
+.facts dd {
+  margin: 0;
+}
+
+.facts dt + dd,
+.nots {
+  font-size: clamp(22px, 2.3vw, 32px);
+  font-weight: var(--heavy);
+  letter-spacing: -0.032em;
+  line-height: 1.2;
+}
+
+.facts dd + dd {
+  color: var(--hui-color-foreground-base-secondary);
+}
+
+.facts a {
+  border-radius: 10px;
+  margin: -6px -12px;
+  padding: 6px 12px;
+  outline: none;
+  transition: background-color var(--hui-duration-fast) var(--hui-ease-out);
+}
+
+.footnote {
+  max-width: 640px;
+  margin: 40px 0 0;
+  color: var(--hui-color-foreground-base-secondary);
+}
+
+.nots {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.nots li {
+  border-top: 1px solid var(--hui-color-border-base-primary);
+  padding-block: 28px;
+}
+
+.nots li:last-child {
+  border-bottom: 1px solid var(--hui-color-border-base-primary);
+}
+
+/* ---------------------------------------------------------------- */
+/* Comparison guides                                                 */
+/* ---------------------------------------------------------------- */
+
+.guides {
+  margin: 0 -28px;
+  padding: 0;
+  list-style: none;
+}
+
+.guides li {
+  position: relative;
+}
+
+.guides li::before {
+  position: absolute;
+  inset: 0 28px auto;
+  height: 1px;
+  background: var(--hui-color-border-base-primary);
+  content: "";
+}
+
+.guides a {
+  display: grid;
+  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  gap: 8px 40px;
+  align-items: center;
+  border-radius: 20px;
+  padding: 36px 28px;
+  outline: none;
+  transition: background-color var(--hui-duration-fast) var(--hui-ease-out);
+}
+
+.guides a > span:first-child {
+  margin-left: -0.04em;
+  font-size: clamp(34px, 5vw, 68px);
+  font-weight: var(--heavy);
+  letter-spacing: -0.045em;
+  line-height: 1.05;
+}
+
+.guides a > span:last-child {
+  color: var(--hui-color-foreground-base-secondary);
+  font-size: clamp(17px, 1.4vw, 20px);
+  letter-spacing: -0.016em;
+  line-height: 1.45;
+  text-wrap: balance;
+}
+
+/* ---------------------------------------------------------------- */
+/* Article                                                           */
+/* ---------------------------------------------------------------- */
+
+.article {
+  display: grid;
+  grid-template-columns: 220px minmax(0, 1fr);
+  gap: 88px;
+}
+
+.outline {
+  position: sticky;
+  top: 112px;
+  align-self: start;
+}
+
+.outline ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.outline a {
+  display: block;
+  border-radius: 8px;
+  margin-inline: -10px;
+  padding: 5px 10px;
+  color: var(--hui-color-foreground-base-tertiary);
+  outline: none;
+  font-size: var(--hui-font-size-regular);
+  letter-spacing: var(--hui-letter-spacing-regular);
+  line-height: var(--hui-line-height-regular);
+  transition:
+    color var(--hui-duration-fast) var(--hui-ease-out),
+    background-color var(--hui-duration-fast) var(--hui-ease-out);
+}
+
+.outline a[aria-current] {
+  color: var(--hui-color-foreground-base-primary);
+  font-weight: var(--hui-font-weight-medium);
+}
+
+.articleBody {
+  min-width: 0;
+  color: var(--hui-color-foreground-base-secondary);
+  font-size: 17px;
+  letter-spacing: -0.011em;
+  line-height: 1.65;
+}
+
+.articleBody > :not([role="region"]) {
+  max-width: 680px;
+}
+
+.article .articleBody h2 {
+  margin: 104px 0 0;
+  font-size: clamp(27px, 2.9vw, 40px);
+  font-weight: var(--heavy);
+  letter-spacing: -0.036em;
+  line-height: 1.12;
+  /* The library's own rule fixes the margin below. */
+  padding-bottom: 10px;
+  scroll-margin-top: 16px;
+  text-wrap: balance;
+}
+
+.article .articleBody h2:first-child {
+  margin-top: 0;
+}
+
+.article .articleBody h3 {
+  margin: 44px 0 0;
+  font-size: 20px;
+  font-weight: var(--hui-font-weight-medium);
+  letter-spacing: -0.02em;
+  line-height: 1.35;
+}
+
+/* The verdict: who should use which. */
+.articleBody > h2:first-child + p,
+.articleBody > h2:first-child + p + p {
+  color: var(--hui-color-foreground-base-primary);
+  font-size: clamp(20px, 1.9vw, 26px);
+  letter-spacing: -0.024em;
+  line-height: 1.38;
+}
+
+.articleBody > h2:first-child + p {
+  margin-top: 28px;
+}
+
+.articleBody > h2:first-child + p + p {
+  margin-top: 20px;
+}
+
+.articleBody > h2:first-child + p + p + p {
+  margin-top: 40px;
+}
+
+.articleBody [role="region"] {
+  margin: 36px 0 0;
+}
+
+.articleBody table {
+  min-width: 720px;
+  table-layout: fixed;
+  font-size: var(--hui-font-size-regular);
+  letter-spacing: var(--hui-letter-spacing-regular);
+}
+
+.articleBody :is(th, td) {
+  padding: 18px 32px 18px 0;
+  line-height: 1.55;
+  vertical-align: top;
+  white-space: normal;
+}
+
+.articleBody :is(th, td):first-child {
+  width: 21%;
+}
+
+.articleBody th {
+  padding-block: 0 14px;
+  color: var(--hui-color-foreground-base-primary);
+  font-size: var(--hui-font-size-large);
+}
+
+.articleBody th:first-child {
+  color: var(--hui-color-foreground-base-secondary);
+}
+
+.articleBody :is(th, td):last-child {
+  padding-right: 0;
+}
+
+.articleBody td code {
+  white-space: normal;
+}
+
+.articleBody :is(thead tr, tbody tr) {
+  border-bottom: 1px solid var(--hui-color-border-base-primary);
+}
+
+/* Code sits on one surface, like the landing page's. */
+.articleBody div:has(> pre) {
+  border-radius: 16px;
+  background: var(--hui-color-background-base-secondary);
+  margin-top: 24px;
+  padding: 6px 4px;
+}
+
+.articleBody div > pre {
+  border: 0;
+  background: none;
+}
+
+/* ---------------------------------------------------------------- */
+/* Closing                                                           */
+/* ---------------------------------------------------------------- */
+
+.closing {
+  padding-top: 176px;
+}
+
+.closing .intro {
+  margin-bottom: 40px;
+}
+
+.others {
+  display: grid;
+  grid-template-columns: 220px minmax(0, 1fr);
+  gap: 8px 88px;
+  align-items: baseline;
+  border-top: 1px solid var(--hui-color-border-base-primary);
+  margin-top: 88px;
+  padding-top: 28px;
+}
+
+.others p {
+  margin: 0;
+  color: var(--hui-color-foreground-base-secondary);
+  font-size: var(--hui-font-size-large);
+  letter-spacing: var(--hui-letter-spacing-large);
+}
+
+.others ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 32px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.others a {
+  display: inline-block;
+  border-radius: 10px;
+  margin: -6px -12px;
+  padding: 6px 12px;
+  outline: none;
+  font-size: clamp(19px, 1.5vw, 22px);
+  font-weight: var(--hui-font-weight-medium);
+  letter-spacing: -0.022em;
+  transition: background-color var(--hui-duration-fast) var(--hui-ease-out);
+}
+
+/* ---------------------------------------------------------------- */
+/* States                                                            */
+/* ---------------------------------------------------------------- */
+
+.body a:focus-visible,
+.outline a:focus-visible,
+.closing a:focus-visible {
+  outline: var(--hui-focus-ring);
+  outline-offset: 0;
+}
+
+@media (hover: hover) {
+  .masthead a:hover {
+    background: rgb(255 255 255 / 0.14);
+  }
+
+  .surface li a:hover,
+  .quietButton:hover {
+    background: var(--hui-color-background-neutral-secondary-hover, var(--hui-color-overlay-base-a3));
+  }
+
+  .facts a:hover,
+  .guides a:hover,
+  .outline a:hover,
+  .others a:hover {
+    background: var(--hui-color-background-base-secondary);
+  }
+
+  .outline a:hover {
+    color: var(--hui-color-foreground-base-primary);
+  }
+
+  .prose a:hover {
+    text-decoration-color: currentcolor;
+  }
+}
+
+/* ---------------------------------------------------------------- */
+/* Narrow                                                            */
+/* ---------------------------------------------------------------- */
+
+@media (max-width: 1023px) {
+  .routes {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .routes .surface {
+    min-height: 0;
+  }
+
+  .routes .surface > a {
+    margin-top: 28px;
+  }
+
+  .article {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .outline {
+    display: none;
+  }
+
+  .feature:not(:first-child),
+  .rows {
+    margin-top: 128px;
+  }
+
+  .closing {
+    padding-top: 128px;
+  }
+}
+
+@media (max-width: 767px) {
+  .masthead {
+    min-height: 660px;
+  }
+
+  .masthead > [data-tide] {
+    left: -50%;
+    width: 200%;
+    height: 780px;
+  }
+
+  .mastheadCopy {
+    padding-top: 128px;
+  }
+
+  .intro {
+    margin-bottom: 36px;
+  }
+
+  .columns,
+  .lists,
+  .pair,
+  .row,
+  .others {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .surface,
+  .routes .surface {
+    padding: 24px;
+  }
+
+  .row {
+    gap: 12px;
+    padding-block: 28px 48px;
+  }
+
+  .facts > div {
+    grid-template-columns: minmax(0, 1fr);
+    padding-block: 22px;
+  }
+
+  .guides a {
+    grid-template-columns: minmax(0, 1fr);
+    padding-block: 26px;
+  }
+
+  .article .articleBody h2 {
+    margin-top: 72px;
+  }
+
+  .feature:not(:first-child),
+  .rows {
+    margin-top: 104px;
+  }
+
+  .closing {
+    padding-top: 104px;
+  }
+}
+
+/* ---------------------------------------------------------------- */
+/* Arrival                                                           */
+/* ---------------------------------------------------------------- */
+
+@keyframes arrive {
+  from {
+    opacity: 0;
+    translate: 0 20px;
+  }
+}
+
+@keyframes wave-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .masthead > [data-tide] {
+    animation: wave-in 500ms var(--hui-ease-out) backwards;
+  }
+
+  .mastheadCopy > * {
+    animation: arrive 700ms cubic-bezier(0.16, 1, 0.3, 1) backwards;
+  }
+
+  .mastheadCopy > h1 ~ * {
+    animation-delay: 80ms;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .breadcrumb a,
+  .byline a,
+  .surface li a,
+  .facts a,
+  .guides a,
+  .outline a,
+  .others a,
+  .quietButton,
+  .prose a {
+    transition: none;
+  }
+}

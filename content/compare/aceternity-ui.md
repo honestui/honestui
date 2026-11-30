@@ -3,6 +3,7 @@ title: "HonestUI vs Aceternity UI"
 metaTitle: "HonestUI vs Aceternity UI: React UI Libraries Compared"
 description: "Compare HonestUI and Aceternity UI on source ownership, installation, animation, charts, styling, accessibility, paid content, and licensing."
 competitor: "Aceternity UI"
+summary: "Highly visual effects with a paid library, or a broader free set."
 author: "Connor Love"
 authorUrl: "https://x.com/cando145"
 draft: false

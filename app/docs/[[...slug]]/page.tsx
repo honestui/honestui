@@ -2,6 +2,8 @@ import { DocsTableOfContents } from "@/components/docs/mdx/components/table-of-c
 import { MDXNavigation } from "@/components/docs/mdx/components/navigation";
 import { DocsThemeCustomizer } from "@/components/docs/layout/docs-theme-customizer";
 import { DocsCopyPage } from "@/components/docs/layout/docs-copy-button";
+import { DocsFigmaButton } from "@/components/docs/layout/docs-figma-button";
+import { getFigmaPageHref } from "@/lib/figma-docs";
 import { findNeighbour } from "fumadocs-core/page-tree";
 import { mdxComponents } from "@/components/docs/mdx";
 import { notFound } from "next/navigation";
@@ -142,6 +144,7 @@ export default async function Page(props: { params: Promise<{ slug: string[] }> 
   const doc = page.data;
   const MDX = doc.body;
   const links = doc.links;
+  const figmaHref = getFigmaPageHref(page.url);
   const isMarketing = page.slugs[0] === "marketing";
   const neighbours = findNeighbour(source.pageTree, page.url);
 
@@ -162,8 +165,8 @@ export default async function Page(props: { params: Promise<{ slug: string[] }> 
           isMarketing && "max-w-5xl sm:px-8",
         )}
       >
-        <div className="flex flex-row items-start gap-4">
-          <div className="flex flex-1 flex-col gap-1">
+        <div className={cn("flex flex-row items-start gap-4", figmaHref && "flex-wrap sm:flex-nowrap")}>
+          <div className={cn("flex flex-1 flex-col gap-1", figmaHref && "min-w-0 basis-full sm:basis-auto")}>
             <h1 className="scroll-m-20 text-3xl font-semibold tracking-tight xl:text-4xl">
               {doc.title}
             </h1>
@@ -186,8 +189,9 @@ export default async function Page(props: { params: Promise<{ slug: string[] }> 
               </div>
             )}
           </div>
-          <div className="flex items-center gap-2">
+          <div className={cn("flex items-center gap-2", figmaHref && "ml-auto max-w-full shrink-0 flex-wrap justify-end")}>
             <DocsCopyPage url={absoluteUrl(page.url)} path={page.url} />
+            {figmaHref && <DocsFigmaButton href={figmaHref} title={doc.title} />}
             {page.slugs[0] === "components" && <DocsThemeCustomizer />}
           </div>
         </div>

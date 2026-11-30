@@ -3,6 +3,7 @@ title: "HonestUI vs Magic UI"
 metaTitle: "HonestUI vs Magic UI: React UI Libraries Compared"
 description: "Compare HonestUI and Magic UI on source ownership, installation, animation, charts, styling, accessibility, ecosystem, and license."
 competitor: "Magic UI"
+summary: "A focus on animation and effects, or a broader set of interface components."
 author: "Connor Love"
 authorUrl: "https://x.com/cando145"
 draft: false

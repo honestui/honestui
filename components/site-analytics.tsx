@@ -129,27 +129,35 @@ export function AnalyticsPreferences() {
   return (
     <section
       aria-labelledby="analytics-preferences-title"
-      className="rounded-[var(--hui-radius-4)] border border-[var(--hui-color-border-base-primary)] bg-[var(--hui-color-background-base-secondary)] p-5"
+      className="flex flex-wrap items-center justify-between gap-x-10 gap-y-6 rounded-[20px] bg-[var(--hui-color-background-base-secondary)] p-6 sm:p-10"
     >
-      <h2 id="analytics-preferences-title" className="text-xl font-medium">
-        Analytics preference
-      </h2>
-      <p
-        className="mt-2 text-sm text-[var(--hui-color-foreground-base-secondary)]"
-        role="status"
-      >
-        {status}
-      </p>
-      {state ? (
-        <Button
-          className="mt-5"
-          disabled={state.browserPrivacySignal}
-          onClick={() => writeAnalyticsPreference(!state.enabled)}
-          variant={state.enabled ? "outline" : "default"}
+      <div>
+        <h2
+          className="text-[clamp(22px,2.3vw,32px)] leading-[1.2] font-medium tracking-[-0.032em]"
+          id="analytics-preferences-title"
         >
-          {state.enabled ? "Disable analytics" : "Enable analytics"}
-        </Button>
-      ) : null}
+          Analytics preference
+        </h2>
+        <p
+          className="mt-2 text-base text-[var(--hui-color-foreground-base-secondary)]"
+          role="status"
+        >
+          {status}
+        </p>
+      </div>
+      {/* Holds its place while the preference loads. */}
+      <div className="min-h-12">
+        {state ? (
+          <Button
+            className="h-12 px-6 text-base"
+            disabled={state.browserPrivacySignal}
+            onClick={() => writeAnalyticsPreference(!state.enabled)}
+            variant={state.enabled ? "outline" : "default"}
+          >
+            {state.enabled ? "Disable analytics" : "Enable analytics"}
+          </Button>
+        ) : null}
+      </div>
     </section>
   );
 }

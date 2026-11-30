@@ -2,6 +2,7 @@
   "title": "Shaders",
   "pages": [
     "index",
+    "figma",
     "installation",
     "ai-glow-border",
     "ascii",

@@ -1,0 +1,49 @@
+/* The stylesheet of the landing, not-found, about, contact, developers and privacy pages. The full one carries every utility the
+   docs and examples use, about 110 KB compressed, and blocks the first paint.
+   A component added to one of them needs its file listed here. */
+@layer theme, reset, base, components, landing, utilities;
+
+@import "tailwindcss/theme" layer(theme);
+@import "tailwindcss/preflight" layer(reset);
+@import "tailwindcss/utilities" layer(landing) source(none);
+@import "tw-animate-css";
+@import "../styles/site.css";
+
+@source "./page.tsx";
+@source "./not-found.tsx";
+@source "../components/site-header.tsx";
+@source "../components/landing";
+@source "../components/site";
+@source "./about";
+@source "./contact";
+@source "./developers";
+@source "./privacy";
+@source "../components/landing-area-chart.tsx";
+@source "../components/brand-wordmark.tsx";
+@source "../components/site-analytics.tsx";
+@source "../components/docs/sidebar/theme-switcher.tsx";
+@source "../components/ui/avatar.tsx";
+@source "../components/ui/badge.tsx";
+@source "../components/ui/button.tsx";
+@source "../components/ui/card.tsx";
+@source "../components/ui/checkbox.tsx";
+@source "../components/ui/dialog.tsx";
+@source "../components/ui/input.tsx";
+@source "../components/ui/label.tsx";
+@source "../components/ui/progress.tsx";
+@source "../components/ui/scroll-area.tsx";
+@source "../components/ui/slider.tsx";
+@source "../components/ui/switch.tsx";
+@source "../components/ui/table.tsx";
+@source "../components/ui/tabs.tsx";
+@source "../assets/icons";
+@source "../registry/default/animated/number-ticker.tsx";
+@source "../registry/default/charts/area-chart.tsx";
+@source "../registry/default/ui/charts";
+@source "../registry/default/ui/button.tsx";
+@source "../registry/default/shaders/silk.tsx";
+@source "../registry/default/shaders/dither-wave.tsx";
+@source "../registry/honest-ai/examples/plan-demo.tsx";
+@source "../registry/honest-ai/ai/plan.tsx";
+@source "../registry/default/animated/text-shimmer.tsx";
+@source "../registry/default/ui/collapsible.tsx";

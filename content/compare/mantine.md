@@ -3,6 +3,7 @@ title: "HonestUI vs Mantine"
 metaTitle: "HonestUI vs Mantine: React UI Libraries Compared"
 description: "Compare HonestUI and Mantine on component ownership, installation, charts, animation, styling, accessibility, ecosystem, and license."
 competitor: "Mantine"
+summary: "A mature library you import, or components you copy into your project."
 author: "Connor Love"
 authorUrl: "https://x.com/cando145"
 draft: false

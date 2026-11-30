@@ -1,5 +1,8 @@
 "use client"
 
+import { useMemo } from "react"
+
+import { useThemeScope } from "@/components/landing/theme-scope"
 import { AreaChart, type ChartConfig } from "@/registry/default/charts/area-chart"
 
 // Sample data. The card that renders this chart labels it as such.
@@ -13,24 +16,33 @@ const chartData = [
   { month: "Jul", rentals: 5062 },
 ]
 
-const chartConfig = {
-  rentals: {
-    label: "Bike rentals",
-    colors: {
-      // One hue: the line is a single series, so it gets a single color.
-      light: ["#3b5bdb", "#3b5bdb", "#3b5bdb"],
-      dark: ["#748ffc", "#748ffc", "#748ffc"],
+// One hue per accent: the line is a single series, so it gets a single color.
+const LINE = {
+  indigo: { light: "#2563ff", dark: "#748ffc" },
+  orange: { light: "#d9480f", dark: "#ff922b" },
+  mint: { light: "#0b7a68", dark: "#63e6be" },
+} as const
+
+function chartConfig(accent: keyof typeof LINE) {
+  const { light, dark } = LINE[accent]
+  return {
+    rentals: {
+      label: "Bike rentals",
+      colors: { light: [light, light, light], dark: [dark, dark, dark] },
     },
-  },
-} satisfies ChartConfig
+  } satisfies ChartConfig
+}
 
 export default function LandingAreaChart() {
+  const { accent } = useThemeScope().state
+  const config = useMemo(() => chartConfig(accent), [accent])
+
   return (
     <div className="flex size-full flex-col">
       <div className="min-h-0 flex-1">
         <AreaChart
           data={chartData}
-          config={chartConfig}
+          config={config}
           xDataKey="month"
           className="size-full"
           curveType="monotone"

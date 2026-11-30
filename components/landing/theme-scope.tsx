@@ -36,6 +36,13 @@ export const DENSITIES = ["compact", "default", "comfortable"] as const
 
 const RADII = [6, 10, 12, 16, 20, 28]
 
+/** The radius scale multiplied by `scale`, as token declarations. */
+export function radiusVariables(scale: number) {
+  return Object.fromEntries(
+    RADII.map((radius, index) => [`--hui-radius-${index + 1}`, `${Math.round(radius * scale * 10) / 10}px`]),
+  )
+}
+
 export type ThemeState = {
   accent: (typeof ACCENTS)[number]["value"]
   gray: (typeof GRAYS)[number]["value"]
@@ -90,13 +97,7 @@ export function ThemeScope({ children, className }: { children: ReactNode; class
     [state],
   )
 
-  const style = useMemo(() => {
-    const vars: Record<string, string> = {}
-    RADII.forEach((r, i) => {
-      vars[`--hui-radius-${i + 1}`] = `${Math.round(r * state.radius * 10) / 10}px`
-    })
-    return vars as React.CSSProperties
-  }, [state.radius])
+  const style = useMemo(() => radiusVariables(state.radius) as React.CSSProperties, [state.radius])
 
   return (
     <Context.Provider value={value}>

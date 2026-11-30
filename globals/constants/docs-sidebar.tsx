@@ -1,3 +1,4 @@
+import { FigmaRounded } from "honestui/icons";
 import {
   AddMagicIcon,
   BrushIcon,
@@ -16,6 +17,10 @@ interface SidebarOption {
   icon: React.ReactNode;
 }
 
+function figmaGuide(area: string): SidebarOption {
+  return { name: "Figma", url: `/docs/${area}/figma`, icon: <FigmaRounded /> };
+}
+
 export const ChartStartedOptions: SidebarOption[] = [
   {
     name: "Get Started",
@@ -27,6 +32,7 @@ export const ChartStartedOptions: SidebarOption[] = [
     url: "/docs/charts/installation",
     icon: <SquareAddonIcon />,
   },
+  figmaGuide("charts"),
 ];
 
 export const ChartComponentOptions: SidebarOption[] = [
@@ -114,6 +120,7 @@ export const IconStartedOptions: SidebarOption[] = [
     url: "/docs/icons/accessibility",
     icon: <CheckIcon />,
   },
+  figmaGuide("icons"),
 ];
 
 export const AnimatedStartedOptions: SidebarOption[] = [
@@ -127,6 +134,7 @@ export const AnimatedStartedOptions: SidebarOption[] = [
     url: "/docs/animated/installation",
     icon: <SquareAddonIcon />,
   },
+  figmaGuide("animated"),
 ];
 
 export const AiStartedOptions: SidebarOption[] = [
@@ -145,6 +153,7 @@ export const AiStartedOptions: SidebarOption[] = [
     url: "/docs/ai/generative/playground",
     icon: <ShapesIcon />,
   },
+  figmaGuide("ai"),
 ];
 
 export const ProductStartedOptions: SidebarOption[] = [
@@ -153,6 +162,7 @@ export const ProductStartedOptions: SidebarOption[] = [
     url: "/docs/product",
     icon: <HouseIcon />,
   },
+  figmaGuide("product"),
 ];
 
 export const MarketingStartedOptions: SidebarOption[] = [
@@ -166,6 +176,7 @@ export const MarketingStartedOptions: SidebarOption[] = [
     url: "/docs/marketing/foundation",
     icon: <SquareAddonIcon />,
   },
+  figmaGuide("marketing"),
 ];
 
 export const ShaderStartedOptions: SidebarOption[] = [
@@ -179,6 +190,7 @@ export const ShaderStartedOptions: SidebarOption[] = [
     url: "/docs/shaders/installation",
     icon: <SquareAddonIcon />,
   },
+  figmaGuide("shaders"),
 ];
 
 // Pages reachable from the grouped links above; NavMain skips them so they do

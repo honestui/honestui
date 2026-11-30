@@ -1,12 +1,8 @@
 import type { Metadata } from "next"
 
-import {
-  ContentSection,
-  PublicContentLayout,
-} from "@/components/public-content-layout"
-
-const linkClass =
-  "rounded-[var(--hui-radius-1)] underline underline-offset-4 outline-none focus-visible:[outline:var(--hui-focus-ring)]"
+import landing from "@/components/landing/landing.module.css"
+import { FeatureSection, PublicContentLayout } from "@/components/public-content-layout"
+import styles from "@/components/site/site.module.css"
 
 export const metadata: Metadata = {
   title: "Contact Honest UI",
@@ -15,32 +11,84 @@ export const metadata: Metadata = {
   alternates: { canonical: "/contact" },
 }
 
+const routes = [
+  {
+    id: "contact-public",
+    title: "Bugs, documentation, and questions",
+    text: "Search the existing GitHub issues first. If yours is new, open one.",
+    action: "Open an issue",
+    href: "https://github.com/honestui/honestui/issues/new",
+  },
+  {
+    id: "contact-security",
+    title: "Report a security vulnerability privately",
+    text: "Use GitHub’s private reporting. Do not use a public issue, discussion, or pull request. The security policy explains supported versions and disclosure.",
+    action: "Report privately",
+    href: "https://github.com/honestui/honestui/security/advisories/new",
+  },
+  {
+    id: "contact-contributions",
+    title: "Propose a contribution",
+    text: "Small fixes can go straight to a pull request. For a large change or a new component, open an issue first. The guide lists local setup, required checks, and accessibility expectations.",
+    action: "Read the guide",
+    href: "https://github.com/honestui/honestui/blob/main/CONTRIBUTING.md",
+  },
+]
+
 export default function ContactPage() {
   return (
     <PublicContentLayout
-      description="Use the public repository for product, package, and documentation questions. Security vulnerabilities have a separate private reporting path."
-      title="Contact Honest UI"
+      description="Product, package, and documentation questions are answered in public on GitHub. Security reports have a private path."
+      title="Get in touch."
+      topic="Contact Honest UI"
     >
-      <ContentSection id="contact-public" title="Bugs, documentation, and questions">
-        <p>
-          Search the existing GitHub issues before opening a new report. If the problem has not been reported, <a className={linkClass} href="https://github.com/honestui/honestui/issues/new">open a GitHub issue</a> with the affected Honest UI version, your React and Node.js versions, the command or component involved, reproduction steps, and the result you expected. A small repository or code example is useful when the failure depends on project configuration.
-        </p>
-        <p>
-          GitHub issues are public. Do not include access tokens, private repository content, personal data, customer information, unpublished source, or security-sensitive details. Remove secrets from logs and screenshots before attaching them.
-        </p>
-      </ContentSection>
+      <div className={styles.routes}>
+        {routes.map((route, index) => (
+          <section aria-labelledby={route.id} className={styles.surface} key={route.id}>
+            <h2 id={route.id}>{route.title}</h2>
+            <p>{route.text}</p>
+            <a className={index === 0 ? landing.inkButton : styles.quietButton} href={route.href}>
+              {route.action}
+            </a>
+          </section>
+        ))}
+      </div>
 
-      <ContentSection id="contact-security" title="Report a security vulnerability privately">
-        <p>
-          Do not report a suspected vulnerability in a public issue, discussion, or pull request. Use <a className={linkClass} href="https://github.com/honestui/honestui/security/advisories/new">GitHub private vulnerability reporting</a>. Include a clear description, affected versions, reproduction steps or a proof of concept, and the impact you believe the vulnerability has. The project security policy explains the supported version and disclosure process.
-        </p>
-      </ContentSection>
-
-      <ContentSection id="contact-contributions" title="Propose a contribution">
-        <p>
-          Small bug fixes and documentation improvements can go directly to a pull request. Open an issue before beginning a large change or new component so the approach can be discussed first. The <a className={linkClass} href="https://github.com/honestui/honestui/blob/main/CONTRIBUTING.md">contribution guide</a> lists the local setup, required checks, accessibility expectations, and the information to include with a pull request.
-        </p>
-      </ContentSection>
+      <FeatureSection
+        id="contact-report"
+        lead="It should be easy to reproduce and safe to share."
+        title="Write a useful report."
+      >
+        <div className={styles.lists}>
+          <div>
+            <h3>Include in an issue</h3>
+            <ul>
+              <li>Your Honest UI, React, and Node.js versions</li>
+              <li>The command or component involved</li>
+              <li>Steps to reproduce it, and the result you expected</li>
+              <li>A small repository or code example, if it depends on your setup</li>
+            </ul>
+          </div>
+          <div>
+            <h3>Leave out of anything public</h3>
+            <ul>
+              <li>Access tokens, and secrets in logs or screenshots</li>
+              <li>Private repository content and unpublished source</li>
+              <li>Personal data and customer information</li>
+              <li>Security-sensitive details</li>
+            </ul>
+          </div>
+          <div>
+            <h3>Include in a security report</h3>
+            <ul>
+              <li>A clear description</li>
+              <li>The affected versions</li>
+              <li>Steps to reproduce it, or a proof of concept</li>
+              <li>The impact you believe it has</li>
+            </ul>
+          </div>
+        </div>
+      </FeatureSection>
     </PublicContentLayout>
   )
 }

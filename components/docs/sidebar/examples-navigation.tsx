@@ -1,6 +1,7 @@
 "use client";
 
 import { HouseIcon } from "@/assets/icons";
+import { FigmaRounded } from "honestui/icons";
 import {
   SidebarGroup,
   SidebarGroupLabel,
@@ -12,9 +13,11 @@ import {
 import { exampleId, HONEST_UI_EXAMPLES } from "@/lib/examples";
 import { cn } from "@/lib/utils";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 
 const PAGE = "/docs/examples";
+const FIGMA_PAGE = `${PAGE}/figma`;
 const IDS = HONEST_UI_EXAMPLES.map(exampleId);
 
 /** The example being looked at, or null above the first one. */
@@ -80,8 +83,11 @@ function useExampleInView(isMobile: boolean) {
 }
 
 export function ExamplesNavigation() {
+  const pathname = usePathname();
   const { isMobile, setOpenMobile } = useSidebar();
   const [active, choose] = useExampleInView(isMobile);
+  const onOverview = pathname === PAGE;
+  const onFigma = pathname === FIGMA_PAGE;
 
   const close = () => {
     if (isMobile) setOpenMobile(false);
@@ -97,7 +103,7 @@ export function ExamplesNavigation() {
               render={
                 <Link
                   href={PAGE}
-                  aria-current={active === null ? "page" : undefined}
+                  aria-current={onOverview && active === null ? "page" : undefined}
                   onClick={() => {
                     choose(null);
                     document.getElementById(IDS[0])?.closest(".docs-container")?.scrollIntoView();
@@ -106,13 +112,32 @@ export function ExamplesNavigation() {
                 />
               }
               className={cn(
-                active !== null &&
+                (!onOverview || active !== null) &&
                   "dark:text-muted-foreground/80 text-muted-foreground/90 hover:text-primary dark:hover:text-primary",
               )}
-              isActive={active === null}
+              isActive={onOverview && active === null}
             >
               <HouseIcon />
               <span>Overview</span>
+            </SidebarMenuButton>
+          </SidebarMenuItem>
+          <SidebarMenuItem>
+            <SidebarMenuButton
+              render={
+                <Link
+                  href={FIGMA_PAGE}
+                  aria-current={onFigma ? "page" : undefined}
+                  onClick={close}
+                />
+              }
+              className={cn(
+                !onFigma &&
+                  "dark:text-muted-foreground/80 text-muted-foreground/90 hover:text-primary dark:hover:text-primary",
+              )}
+              isActive={onFigma}
+            >
+              <FigmaRounded aria-hidden="true" />
+              <span>Figma</span>
             </SidebarMenuButton>
           </SidebarMenuItem>
         </SidebarMenu>
@@ -125,7 +150,7 @@ export function ExamplesNavigation() {
         <SidebarMenu className="gap-px">
           {HONEST_UI_EXAMPLES.map((example) => {
             const id = exampleId(example);
-            const isActive = active === id;
+            const isActive = onOverview && active === id;
 
             return (
               <SidebarMenuItem key={id}>
