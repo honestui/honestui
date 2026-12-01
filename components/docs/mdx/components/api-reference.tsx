@@ -1,3 +1,5 @@
+import styles from "@/components/docs/mdx/docs-page.module.css";
+import { textOf } from "@/components/docs/mdx/nodes";
 import { cn } from "@/lib/utils";
 import React from "react";
 
@@ -10,124 +12,95 @@ interface ApiTableProps {
 }
 
 /**
- * Table wrapper for a component's API reference. Renders the column header
- * (Prop / Type / Default / Description) and frames the <ApiRow> rows.
+ * A component's options. It is a table to a screen reader, and one entry per
+ * option to everyone else, so the roles are written out: the layout would
+ * otherwise take them away.
  */
 export function ApiTable({ children, className, label = "Prop", typeLabel = "Type", hideDefault }: ApiTableProps) {
   return (
-    <div className="no-scrollbar my-7 w-full overflow-x-auto">
-      <table className={cn("w-full border-collapse text-sm", className)}>
-        <thead>
-          <tr className="border-b">
-            <th className="text-muted-foreground py-2.5 pe-6 text-left text-[13px] font-medium last:pe-0">
-              {label}
-            </th>
-            <th className="text-muted-foreground py-2.5 pe-6 text-left text-[13px] font-medium last:pe-0">
-              {typeLabel}
-            </th>
-            {!hideDefault && (
-              <th className="text-muted-foreground py-2.5 pe-6 text-left text-[13px] font-medium last:pe-0">
-                Default
-              </th>
-            )}
-            <th className="text-muted-foreground py-2.5 pe-6 text-left text-[13px] font-medium last:pe-0">
-              Description
-            </th>
-          </tr>
-        </thead>
-        <tbody>{children}</tbody>
-      </table>
-    </div>
+    <table className={cn(styles.props, className)} role="table">
+      <thead role="rowgroup">
+        <tr role="row">
+          <th role="columnheader" scope="col">{label}</th>
+          <th role="columnheader" scope="col">Description</th>
+          <th role="columnheader" scope="col">{hideDefault ? typeLabel : `${typeLabel} and default`}</th>
+        </tr>
+      </thead>
+      <tbody role="rowgroup">{children}</tbody>
+    </table>
   );
 }
 
 interface ApiRowProps {
-  name: string; // the prop name
-  type?: string; // the prop's TypeScript type, written as plain text
-  default?: string; // the default value, omit when the prop has none
+  name: React.ReactNode; // the prop name
+  owner?: React.ReactNode; // the part it belongs to, when the table covers several
+  type?: React.ReactNode; // the prop's TypeScript type
+  default?: React.ReactNode; // the default value, omit when the prop has none
   required?: boolean; // marks the prop as required
-  hideDefault?: boolean; // leaves out the default column
+  hideDefault?: boolean; // leaves out the default
   children: React.ReactNode; // the prop description
 }
 
-/**
- * Renders a prop's type. String-literal members of a union (e.g.
- * `"solid" | "dotted"`) are shown as badges separated by `|`; anything
- * else falls back to plain mono text.
- */
-function renderType(type: string) {
-  const parts = type.split("|").map((part) => part.trim());
-  const isLiteralUnion = parts.length > 1 && parts.every((part) => /^"[^"]*"$/.test(part));
+const EMPTY = /^[\s–—-]*$/;
 
-  if (!isLiteralUnion) {
-    return <span className="text-muted-foreground font-mono text-[12px]">{type}</span>;
-  }
-
-  return (
-    <span className="flex flex-wrap items-center gap-1.5">
-      {parts.map((part, index) => (
-        <React.Fragment key={part}>
-          {index > 0 && <span className="text-muted-foreground/40 font-mono text-[12px]">|</span>}
-          <span className="inline-flex items-center rounded-[var(--hui-radius-1)] bg-[var(--hui-color-background-neutral-primary)] px-1.5 py-0.5 font-mono text-[11px] text-[var(--hui-color-foreground-base-primary)]">
-            {part.slice(1, -1)}
-          </span>
-        </React.Fragment>
-      ))}
-    </span>
-  );
+/** The members of a union of literals, such as `"solid" | "dotted"`. */
+function literals(type: React.ReactNode) {
+  const parts = textOf(type).split("|").map((part) => part.trim());
+  return parts.length > 1 && parts.every((part) => /^"[^"]*"$/.test(part)) ? parts.map((part) => part.slice(1, -1)) : undefined;
 }
 
-interface ApiHeadingProps {
-  children: React.ReactNode;
-  className?: string;
-}
+/** What an option accepts. The value it has by default is marked among them. */
+function Facts({ type, initial }: { type: React.ReactNode; initial: React.ReactNode }) {
+  const values = literals(type);
+  const initialText = textOf(initial).trim().replace(/^"|"$/g, "");
+  const inValues = values?.includes(initialText);
+  const hasDefault = !EMPTY.test(textOf(initial)) && !inValues;
 
-/**
- * Section header for a single component's API reference (e.g. `<Area />`).
- * Renders like an h3 but is intentionally NOT a markdown heading, so these
- * per-component entries stay out of the page's table of contents.
- */
-export function ApiHeading({ children, className }: ApiHeadingProps) {
   return (
-    <div
-      className={cn(
-        "font-heading text-primary mt-8 scroll-m-10 text-[15px] leading-6 font-semibold select-none [&+*]:mt-2!",
-        className,
+    <>
+      {values
+        ? values.map((value, index) => (
+            <React.Fragment key={value}>
+              {index > 0 && <span className="sr-only"> | </span>}
+              <span className={styles.value} data-default={(inValues && value === initialText) || undefined}>
+                {value || '""'}
+                {inValues && value === initialText && (
+                  <small className={value === "default" ? "sr-only" : undefined}>default</small>
+                )}
+              </span>
+            </React.Fragment>
+          ))
+        : !EMPTY.test(textOf(type)) && <span>{type}</span>}
+      {hasDefault && (
+        <>
+          <small>{values || !EMPTY.test(textOf(type)) ? "· default" : "Default"}</small>
+          <span className={styles.value}>{initial}</span>
+        </>
       )}
-    >
-      {children}
-    </div>
+    </>
   );
 }
 
-/** A single prop row inside an <ApiTable>. */
-export function ApiRow({ name, type, default: defaultValue, required, hideDefault, children }: ApiRowProps) {
+/**
+ * The heading of one component's options, such as `<Area />`. It looks like a
+ * heading but is not one, so it stays out of the page's table of contents.
+ */
+export function ApiHeading({ children, className }: { children: React.ReactNode; className?: string }) {
+  return <div className={cn(styles.apiHeading, className)}>{children}</div>;
+}
+
+/** A single option inside an <ApiTable>. */
+export function ApiRow({ name, owner, type, default: initial, required, hideDefault, children }: ApiRowProps) {
   return (
-    <tr className="border-b-[0.5px]">
-      <td className="py-3 pe-6 align-top">
-        <span className="text-primary font-mono text-[13px] whitespace-nowrap">
-          {name}
-          {required && (
-            <span className="text-rose-500" title="Required">
-              *
-            </span>
-          )}
-        </span>
+    <tr className={styles.prop} role="row">
+      <td className={styles.propName} role="cell">
+        {owner && <span className={styles.propOwner}>{owner}</span>}
+        <span>{name}</span>
+        {required && <span className={styles.required}>Required</span>}
       </td>
-      <td className="py-3 pe-6 align-top">
-        {type ? renderType(type) : <span className="text-muted-foreground/40">–</span>}
-      </td>
-      {!hideDefault && <td className="py-3 pe-6 align-top">
-        {defaultValue ? (
-          <span className="text-muted-foreground font-mono text-[12px] whitespace-nowrap">
-            {defaultValue}
-          </span>
-        ) : (
-          <span className="text-muted-foreground/40">–</span>
-        )}
-      </td>}
-      <td className="text-muted-foreground min-w-[220px] py-3 align-top text-[13px] [&>p]:my-0">
-        {children}
+      <td className={styles.propText} role="cell">{children}</td>
+      <td className={styles.propFacts} role="cell">
+        <Facts initial={hideDefault ? undefined : initial} type={type} />
       </td>
     </tr>
   );

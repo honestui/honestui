@@ -6,7 +6,7 @@ import * as React from "react";
 import { ComponentPreviewSourceProvider } from "@/components/docs/component/component-preview-source-context";
 import { HighlightedDemoCode } from "@/components/docs/component/highlighted-demo-code";
 import { Tabs, TabsList, TabsPanel, TabsTab } from "@/components/ui/tabs";
-import { getIconForLanguageExtension } from "@/assets/language/icons";
+import styles from "@/components/docs/mdx/docs-page.module.css";
 import { LazyMount } from "@/components/docs/component/lazy-mount";
 import { useBreakpoint } from "@/hooks/use-breakpoint";
 import { cn } from "@/lib/utils";
@@ -47,46 +47,36 @@ export function ComponentPreviewTabs({
       onSourceChange={setDynamicSource}
       playgroundPortal={playgroundPortal}
     >
-      <div className={cn("group relative mt-4 mb-12", className)} {...props}>
-        <Tabs defaultValue="preview" className="relative w-full">
-          <div
-            className={cn(
-              "flex flex-col rounded-[var(--hui-radius-code-block,8px)] bg-[var(--hui-color-background-neutral-primary)] p-1",
-              containerClassName,
-            )}
-          >
-            <div className="flex flex-row items-center justify-between px-2">
-              <div className="text-muted-foreground dark:text-muted-foreground/80 flex min-w-0 items-center gap-1.5 font-mono text-xs [&_svg]:size-3.5">
-                {getIconForLanguageExtension("component")}{" "}
+      <div className={cn(styles.demo, className)} {...props}>
+        <Tabs defaultValue="preview" className="relative w-full" size="small">
+          <div className={cn(styles.demoFrame, containerClassName)}>
+            <div className={styles.demoBar}>
+              <div className={styles.demoName}>
                 <span className="line-clamp-1">{displayTitle}</span>
                 {titleAction}
               </div>
-              <div className="flex items-center gap-1.5">
+              <div className={styles.demoTools}>
                 <button
                   type="button"
                   onClick={() => setReloadKey((key) => key + 1)}
                   aria-label="Reload preview"
-                  className="text-muted-foreground hover:text-foreground flex size-3 shrink-0 translate-x-1 cursor-pointer items-center justify-center opacity-0 transition-all duration-200 ease-out group-hover:translate-x-0 group-hover:opacity-100"
+                  className={styles.demoReload}
                 >
                   <RotateCw
-                    className="size-4! transition-transform duration-500 ease-out"
+                    className="transition-transform duration-500 ease-out motion-reduce:transition-none"
                     style={{ transform: `rotate(${reloadKey * 360}deg)` }}
                   />
                 </button>
                 {!hideCode && (
-                  <TabsList variant="underline">
-                    <TabsTab className="h-5! px-1.5 hover:bg-transparent!" value="code">
-                      Code
-                    </TabsTab>
-                    <TabsTab className="h-5! px-1.5 hover:bg-transparent!" value="preview">
-                      Preview
-                    </TabsTab>
+                  <TabsList className={styles.demoToggle}>
+                    <TabsTab value="preview">Preview</TabsTab>
+                    <TabsTab value="code">Code</TabsTab>
                   </TabsList>
                 )}
               </div>
             </div>
 
-            <div className="bg-background overflow-hidden rounded-[var(--hui-radius-code-block-inner,5px)] border-[0.5px] border-[var(--hui-color-border-base-primary)]">
+            <div className={styles.demoStage}>
               <TabsPanel keepMounted={playground} value="preview">
                 <div
                   className={cn(
@@ -94,7 +84,10 @@ export function ComponentPreviewTabs({
                       ? "w-full"
                       : // The frame grows with the demo up to a cap, then scrolls,
                         // so a slightly tall demo is not cut at the bottom edge.
-                        "no-scrollbar grid max-h-[35rem] min-h-80 w-full overflow-auto sm:min-h-90",
+                        cn(
+                          "no-scrollbar grid max-h-[35rem] w-full overflow-auto",
+                          !previewClassName?.includes("min-h-") && "min-h-80",
+                        ),
                     previewClassName,
                   )}
                   data-align={align}

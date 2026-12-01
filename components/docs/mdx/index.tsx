@@ -15,7 +15,6 @@ import { Tabs, TabsList, TabsPanel, TabsTab } from "@/components/ui/tabs";
 import { ComponentPreview } from "../component/component-preview";
 import { H1, H2, H3, H4, H5, H6 } from "./components/headings";
 import { ComponentSource } from "../component/component-source";
-import { stripCodeAnnotations } from "@/lib/highlight-code";
 import { Description, P, Strong } from "./components/text";
 import { ShowcaseGrid } from "./components/showcase-grid";
 import { GenerativeSample } from "../ai/generative-gallery/generative-sample";
@@ -28,13 +27,14 @@ import { Table, Tr, Th, Td } from "./components/table";
 import { LinkedCard } from "./components/linked-card";
 import { Blockquote } from "./components/blockquote";
 import { Img, MDXImage } from "./components/image";
-import CopyButton from "./components/copy-button";
 import { CliBlock } from "./components/cli-block";
 import { Ul, Ol, Li } from "./components/lists";
 import { CodeTabs } from "../component/code-tabs";
 import { A, MDXLink } from "./components/link";
 import type { MDXComponents } from "mdx/types";
 import { CodeBlock } from "./components/code";
+import { Pre } from "./components/pre";
+import styles from "./docs-page.module.css";
 import { Kbd } from "./components/kbd";
 import { Hr } from "./components/hr";
 import { TokenTable } from "./components/token-table";
@@ -43,7 +43,7 @@ import { cn } from "@/lib/utils";
 // A flat, borderless chip. No horizontal margin: it sits in the
 // sentence like a word, so punctuation after it stays attached.
 export const inlineCodeClass =
-  "relative rounded-[var(--hui-radius-1)] bg-[var(--hui-color-background-neutral-primary)] px-[0.35em] py-[0.15em] font-mono text-[0.85em] font-normal text-[var(--hui-color-foreground-base-primary)] outline-none [box-decoration-break:clone] sm:whitespace-nowrap";
+  "relative rounded-[6px] bg-[var(--hui-color-background-neutral-primary)] px-[0.38em] py-[0.16em] font-mono text-[0.84em] font-normal text-[var(--hui-color-foreground-base-primary)] outline-none [box-decoration-break:clone] sm:whitespace-nowrap";
 
 export const mdxComponents: MDXComponents = {
   ForHtml,
@@ -60,12 +60,12 @@ export const mdxComponents: MDXComponents = {
     return <Tabs className={cn(className)} {...props} />;
   },
   TabsList: ({ className, ...props }: React.ComponentProps<typeof TabsList>) => (
-    <TabsList className={className} {...props} />
+    <TabsList className={cn(styles.words, className)} {...props} />
   ),
   TabsPanel: ({ className, ...props }: React.ComponentProps<typeof TabsPanel>) => (
     <TabsPanel
       className={cn(
-        "relative [&_h3]:text-base [&_h3]:font-medium *:[figure]:first:mt-0 [&>.steps]:mt-6",
+        "relative",
         className,
       )}
       {...props}
@@ -74,24 +74,9 @@ export const mdxComponents: MDXComponents = {
   TabsTab: ({ className, ...props }: React.ComponentProps<typeof TabsTab>) => (
     <TabsTab className={className} {...props} />
   ),
-  pre: ({ className, children, ...props }: React.ComponentProps<"pre">) => {
-    return (
-      <div className="group relative mt-6 rounded-[var(--hui-radius-code-block,14px)] bg-[var(--hui-color-background-neutral-primary)] p-1">
-        <pre
-          className={cn(
-            "no-scrollbar bg-background min-w-0 overflow-x-auto rounded-[var(--hui-radius-code-block-inner,10px)] border-[0.5px] border-[var(--hui-color-border-base-primary)] py-3.5 text-[.8125rem] outline-none has-data-highlighted-line:px-0 has-data-line-numbers:px-0 has-data-[slot=tabs]:p-0 [&>code]:px-0!",
-            className,
-          )}
-          {...props}
-        >
-          {children}
-        </pre>
-      </div>
-    );
-  },
+  pre: Pre,
   code: ({
     className,
-    __raw__,
     ...props
   }: React.ComponentProps<"code"> & {
     __raw__?: string;
@@ -114,25 +99,7 @@ export const mdxComponents: MDXComponents = {
       );
     }
 
-    // Default codeblock.
-    const cleanedCode = __raw__ ? stripCodeAnnotations(__raw__) : "";
-    const isSingleLine = cleanedCode ? cleanedCode.split("\n").length === 1 : false;
-
-    return (
-      <>
-        {cleanedCode && (
-          <CopyButton
-            withBlurBg
-            className={cn(
-              "absolute top-2 right-2 z-10 opacity-0 transition-opacity group-hover:opacity-100",
-              isSingleLine && "top-4",
-            )}
-            code={cleanedCode}
-          />
-        )}
-        <code {...props} />
-      </>
-    );
+    return <code {...props} />;
   },
   h1: H1,
   h2: H2,

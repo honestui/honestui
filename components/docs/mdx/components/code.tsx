@@ -1,6 +1,7 @@
 import { highlightCode, stripCodeAnnotations } from "@/lib/highlight-code";
 import { getIconForLanguageExtension } from "@/assets/language/icons";
 import CopyButton from "./copy-button";
+import styles from "@/components/docs/mdx/docs-page.module.css";
 import { cn } from "@/lib/utils";
 
 export async function CodeBlock({
@@ -29,33 +30,18 @@ export async function CodeBlock({
 
   if (withWrapper) {
     return (
-      <div
-        className={cn(
-          "rounded-[10px] bg-[var(--hui-color-background-neutral-primary)] p-1",
-          wrapperClassName,
+      <figure className={cn(styles.code, wrapperClassName)} data-rehype-pretty-code-figure="">
+        <figcaption className={styles.codeHead} data-language={language} data-rehype-pretty-code-title="">
+          {getIconForLanguageExtension(language)}
+          <span>{title}</span>
+        </figcaption>
+        {copyButton && (
+          <span className={styles.copy}>
+            <CopyButton code={cleanedCode} />
+          </span>
         )}
-      >
-        <div className="flex h-7 justify-between px-1">
-          <figcaption
-            className="text-muted-foreground dark:text-muted-foreground/80 -mt-1 flex items-center gap-1.5 text-xs [&_svg]:size-3.5"
-            data-language={language}
-            data-rehype-pretty-code-title=""
-          >
-            {getIconForLanguageExtension(language)}
-            <span className="font-mono">{title}</span>
-          </figcaption>
-          {copyButton && <CopyButton code={cleanedCode} />}
-        </div>
-        <figure data-rehype-pretty-code-figure="">
-          <div
-            className={cn(
-              "bg-background rounded-md border-[0.5px] border-[var(--hui-color-border-base-primary)]",
-              className,
-            )}
-            dangerouslySetInnerHTML={{ __html: highlightedCode }}
-          />
-        </figure>
-      </div>
+        <div className={className} dangerouslySetInnerHTML={{ __html: highlightedCode }} />
+      </figure>
     );
   }
 

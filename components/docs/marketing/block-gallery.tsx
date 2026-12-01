@@ -17,7 +17,7 @@ export function BlockGallery() {
             <h2
               id={`category-${category.slug}`}
               data-slot="gallery-title"
-              className="m-0 text-[1.125rem] leading-7 tracking-[-0.016em] font-medium text-[var(--hui-color-foreground-base-primary)]"
+              className="m-0 text-[1.3125rem] leading-7 tracking-[-0.024em] font-medium text-[var(--hui-color-foreground-base-primary)]"
             >
               <Link
                 href={`/docs/marketing/${category.slug}`}
@@ -37,7 +37,7 @@ export function BlockGallery() {
                   href={getMarketingDocsHref(block)}
                   className="group block rounded-[var(--hui-radius-3)] outline-offset-4 focus-visible:[outline:var(--hui-focus-ring)]"
                 >
-                  <span className="relative block aspect-[4/3] overflow-hidden rounded-[var(--hui-radius-3)] bg-[var(--hui-color-background-neutral-primary)] shadow-[0_0_0_0.5px_var(--hui-color-border-base-secondary)] motion-safe:[transition:box-shadow_var(--hui-duration-fast)_var(--hui-ease-out)] group-hover:shadow-[0_0_0_0.5px_var(--hui-color-border-base-tertiary),0_8px_20px_-12px_rgb(0_0_0/0.2)]">
+                  <span className="relative block aspect-[4/3] overflow-hidden rounded-[16px] bg-[var(--hui-color-background-neutral-primary)] shadow-[0_0_0_0.5px_var(--hui-color-border-base-secondary)] motion-safe:[transition:box-shadow_var(--hui-duration-fast)_var(--hui-ease-out)] group-hover:shadow-[0_0_0_0.5px_var(--hui-color-border-base-tertiary),0_8px_20px_-12px_rgb(0_0_0/0.2)]">
                     {(["light", "dark"] as const).map((theme) => (
                       <Image
                         key={theme}

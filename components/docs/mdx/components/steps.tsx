@@ -1,5 +1,6 @@
 "use client";
 
+import styles from "@/components/docs/mdx/docs-page.module.css";
 import { cn } from "@/lib/utils";
 import * as React from "react";
 
@@ -52,7 +53,7 @@ function Steps({ className, children, ...props }: StepsProps) {
   });
 
   return (
-    <div className={cn("relative mt-4", className)} {...props}>
+    <div className={cn("mt-8", className)} {...props}>
       {leadingContent}
       {sections.map(({ step, content, key }, sectionIndex) => {
         const stepNumber = sectionIndex + 1;
@@ -60,13 +61,7 @@ function Steps({ className, children, ...props }: StepsProps) {
 
         return (
           <div key={key} className="relative">
-            <div
-              className={cn(
-                "bg-border absolute top-[26px] left-[12px] h-full w-px",
-                isLastStep && "from-border via-border/50 bg-gradient-to-b to-transparent",
-              )}
-              aria-hidden="true"
-            />
+            {!isLastStep && <div className={styles.stepLine} aria-hidden="true" />}
             {React.cloneElement(step, {
               ...step.props,
               stepNumber,
@@ -87,7 +82,7 @@ function Steps({ className, children, ...props }: StepsProps) {
 
 const StepTitle = ({ className, children }: { className?: string; children: string }) => {
   return (
-    <h3 className={cn(className, "text-primary pt-0.5 text-[15px]! font-medium not-first:mt-2")}>
+    <h3 data-slot="docs-heading" className={cn(className, styles.h4, "mt-0! pt-1")}>
       {children}
     </h3>
   );
@@ -110,9 +105,9 @@ function Step({ stepNumber, className, children, ...props }: StepProps & { stepN
   const isNumbered = stepNumber !== undefined;
 
   return (
-    <div className={cn("relative mt-6", isNumbered && "pl-9", className)} {...props}>
+    <div className={cn(isNumbered ? styles.step : "relative mt-6", className)} {...props}>
       {isNumbered && (
-        <div className="bg-border text-primary jetbrains absolute top-0.5 left-0 flex size-6 items-center justify-center rounded-md text-xs">
+        <div className={styles.stepNumber}>
           {stepNumber}
         </div>
       )}

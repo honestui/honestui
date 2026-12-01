@@ -1,0 +1,1730 @@
+/* A docs page, written in Markdown and drawn in the landing page's language:
+   large tight type, the sea, and its edge of dots. Every class is put on by the
+   element it styles, so nothing here reaches into a demo. */
+
+.page {
+  --sea: #2563ff;
+  --sea-text: #1f55e6;
+  --heavy: 470;
+  --line: var(--hui-color-border-base-primary);
+  --quiet: var(--hui-color-foreground-base-secondary);
+  --ink: var(--hui-color-foreground-base-primary);
+  --panel: var(--hui-color-background-base-secondary);
+  --card: var(--hui-color-background-base-primary);
+  --raised:
+    0 0 0 1px rgb(0 0 0 / 0.07),
+    0 1px 2px rgb(0 0 0 / 0.04),
+    0 12px 28px -18px rgb(0 0 0 / 0.16);
+  /* Two rows tall, one dot each: a rule in the wave's dots. */
+  --dotted: radial-gradient(circle at 2.5px 2.5px, var(--sea) 1.6px, transparent 2px) 0 0 / 5px 5px repeat-x;
+  --dots-1: url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAPAAAADwAgMAAABDOwEBAAAADFBMVEUAAAAAAAAAAAAAAAA16TeWAAAAAnRSTlMA/1uRIrUAAAEzSURBVHja7dpBCsMwDARAX/qvPiL+/1dKQ1sTWZLTgxe0rA+hYOagIKeSktbaoz/7MV/MRnuvfpyX724TxuKSK4zKi/7z6xe4MBKXzTATZBaz3RBG4vLPsDPcZMOcL2E05sgw7/DE1YIwEtfOsEtNeesWCKNx+QybCsvl+RKGYoJ/SXOW1o9xYSQuu7KovOjH6RMGY4Y6zK8zx1TjGr0wEnPMw/z+JRoJCiMxSx32TzstjMSVM2z0Kl5UYbMjDMV8vaQpCuLmWxiCWd4amajC8Z8zohbeigm+rci7m/lmCEMxR4ZN346EVagwGhNNXP1w3cpUGImJphX5hltWCO/GpPOwxQBRGIcJ6rAg4cKphjAUl5+45i1O/MmmMAizZNjy7YU7ohbej9nmYTdelwlDcc31Al2ZDbrkZ6jJAAAAAElFTkSuQmCC");
+  --dots-2: url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAPAAAADwAgMAAABDOwEBAAAADFBMVEUAAAAAAAAAAAAAAAA16TeWAAAAAnRSTlMA/1uRIrUAAAFaSURBVHja7ZpBDsMgDARz6b/6iOT/X2kTNQXsdW9daa3lgAhhDo6wsZdsx76d7XE8j/3dXQ+f0d1dS9K6szPMhEXbZUHZDcPnj3Fbb5gKK7fgUMPc9CIsMcyGFTfXEo/H4xyyq2htmAnLtsXcFLzDkmizYSbcIYYhXwphfJozzISVdxhOAMbHWEaTuxlmwg2S/F9lcihsbpc0zIPlY1hyGaTarKWzYSasvcOC8lc4T0xKDTPhRuk+UplRTW2YDzdQKwrVBpU4hsmwvCi2HPv4RgMGdMNMuMMBiYRAmEEYZsLK4St5C8oM8rlqmAy3uflGWWgdxg0zYW09LIt+Ic+sJWrD/4fl8zD0iGvqr/cZZsLyiiu2OcxVAqLh/8PamX7xUwlyrcVcw0y4gxSG1cAN/21tmAzrlpE4u8xXGDmtMMyDG9wahZ+VllFRMBtmwi31sDAHrDfMhOXaCwo37VvFasoKAAAAAElFTkSuQmCC");
+  --dots-3: url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAPAAAADwAgMAAABDOwEBAAAADFBMVEUAAAAAAAAAAAAAAAA16TeWAAAAAnRSTlMA/1uRIrUAAAFbSURBVHja7ZtRDoIwEET74708hNz/KgqC7dLZ6g9jppn9ICi8xG3Y6WyppayxPG7LvbwDndV4fbff/LlqmAkrx5YLzr7ekg2GYSas/Zglj96e6bCgDDNhUQ3D4n0cthGBpWWYCYuKVk2oPYR02+zXM8NMeAILhi6hnOOZYSasGMePr2WEhqCV7AYzzITlLVgQ5arMXbqgJA2T4AlMfqJryLQZ5sPKDxcqnk7Bs4bI8PWwdi+J1vvQakxsog0z4TlWwU4K3gn1cFHH8KWwdoQKGnTS0BkYZsLy8+X4YzYshpmwsg87tTPIKOS2wvCl8BxTZR0C/FY273MMM2E9CzbKZVRQhpmwci+Z9sr9a1jDf4Ln8PffhDp6T8NMWFnDfnqPEYrs2IximAdPMEsWvDEud6GGmfBU0fvMrrTyqjLMhIV6yW7TbrptqcnZMBNWniVHK2PpP60MU2HNeAIbMXr8e2XSMwAAAABJRU5ErkJggg==");
+
+  min-width: 0;
+  color: var(--quiet);
+  font-size: 16px;
+  letter-spacing: -0.008em;
+}
+
+:global(.dark) .page {
+  --sea: #3d74ff;
+  --sea-text: #9db9ff;
+  --raised:
+    inset 0 0 0 1px rgb(255 255 255 / 0.07),
+    0 12px 28px -18px rgb(0 0 0 / 0.7);
+}
+
+/* ---------------------------------------------------------------- */
+/* Title                                                             */
+/* ---------------------------------------------------------------- */
+
+.masthead {
+  --heavy: 470;
+
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  gap: 20px 32px;
+}
+
+.title {
+  grid-column: 1 / -1;
+  margin: 0 0 0 -0.045em;
+  color: var(--hui-color-foreground-base-primary);
+  font-size: clamp(42px, 6vw, 76px);
+  font-weight: var(--heavy);
+  letter-spacing: -0.052em;
+  line-height: 1;
+  overflow-wrap: break-word;
+  text-rendering: optimizeLegibility;
+  text-wrap: balance;
+}
+
+.lead {
+  min-width: 0;
+  max-width: 34rem;
+  color: var(--hui-color-foreground-base-secondary);
+  font-size: clamp(17px, 1.4vw, 19px);
+  letter-spacing: -0.016em;
+  line-height: 1.45;
+  text-wrap: pretty;
+}
+
+.lead p {
+  margin: 0;
+}
+
+.leadActions {
+  grid-column: 2;
+  max-width: 100%;
+}
+
+@media (max-width: 859px) {
+  .masthead > .leadActions {
+    grid-column: 1 / -1;
+  }
+
+  .masthead > .lead {
+    grid-column: 1 / -1;
+  }
+}
+
+/* ---------------------------------------------------------------- */
+/* Headings                                                          */
+/* ---------------------------------------------------------------- */
+
+.h2,
+.h3,
+.h4 {
+  color: var(--ink);
+  font-family: var(--hui-font-title);
+  scroll-margin-top: 32px;
+  text-wrap: balance;
+}
+
+/* A section opens with a rule of dots that thins out across the page. */
+.h2 {
+  position: relative;
+  margin: 88px 0 0;
+  padding-top: 36px;
+  font-size: clamp(27px, 2.9vw, 36px);
+  font-weight: var(--heavy);
+  letter-spacing: -0.038em;
+  line-height: 1.12;
+}
+
+.h2::before {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 5px;
+  background: var(--dotted);
+  content: "";
+  mask-image: linear-gradient(90deg, #000, rgb(0 0 0 / 0.3) 45%, transparent);
+}
+
+.h2:first-child {
+  margin-top: 0;
+}
+
+.h2 + * {
+  margin-top: 20px !important;
+}
+
+.h3 {
+  margin: 56px 0 0;
+  font-size: 21px;
+  font-weight: 500;
+  letter-spacing: -0.024em;
+  line-height: 1.3;
+}
+
+.h2 + .h3 {
+  margin-top: 28px !important;
+}
+
+.h3 + * {
+  margin-top: 10px !important;
+}
+
+.h4 {
+  margin: 36px 0 0;
+  font-size: 17px;
+  font-weight: 500;
+  letter-spacing: -0.014em;
+  line-height: 1.4;
+}
+
+.h4 + * {
+  margin-top: 8px !important;
+}
+
+.anchor {
+  position: relative;
+  border-radius: 4px;
+  color: inherit;
+  outline: none;
+  text-decoration: none;
+}
+
+.anchor:focus-visible {
+  outline: var(--hui-focus-ring);
+  outline-offset: 4px;
+}
+
+/* A mark in the margin: two by three dots, for "#". */
+.anchor::before {
+  position: absolute;
+  top: 0.3em;
+  right: calc(100% + 12px);
+  width: 10px;
+  height: 15px;
+  background: radial-gradient(circle at 2.5px 2.5px, var(--sea) 1.6px, transparent 2px) 0 0 / 5px 5px;
+  content: "";
+  opacity: 0;
+  transition: opacity 150ms var(--hui-ease-out);
+}
+
+.anchor:focus-visible::before {
+  opacity: 1;
+}
+
+@media (hover: hover) {
+  .anchor:hover::before {
+    opacity: 1;
+  }
+}
+
+@media (max-width: 1023px) {
+  .anchor::before {
+    display: none;
+  }
+}
+
+/* ---------------------------------------------------------------- */
+/* Text                                                              */
+/* ---------------------------------------------------------------- */
+
+.p {
+  max-width: 42rem;
+  line-height: 1.65;
+  text-wrap: pretty;
+}
+
+.p:not(:first-child) {
+  margin-top: 18px;
+}
+
+/* The opening of a page, and of each section, is a step larger. */
+.page > .p:first-child:not(.statement),
+.page > article > .p:first-child:not(.statement) {
+  font-size: 18px;
+  letter-spacing: -0.014em;
+  line-height: 1.55;
+}
+
+/* A paragraph that is only emphasis is a statement. */
+.page .p.statement {
+  max-width: none;
+  margin: 0 0 28px -0.03em;
+  color: var(--ink);
+  font-size: clamp(30px, 4.4vw, 48px);
+  font-weight: var(--heavy);
+  letter-spacing: -0.044em;
+  line-height: 1.08;
+  text-wrap: balance;
+}
+
+.statement strong {
+  font-weight: inherit;
+}
+
+.strong {
+  color: var(--ink);
+  font-weight: 550;
+}
+
+.quote {
+  border-inline-start: 5px solid transparent;
+  border-image: none;
+  background: radial-gradient(circle at 2.5px 2.5px, var(--sea) 1.6px, transparent 2px) 0 0 / 5px 5px repeat-y;
+  margin: 32px 0;
+  padding-inline-start: 22px;
+  color: var(--ink);
+  font-size: 19px;
+  letter-spacing: -0.018em;
+  line-height: 1.5;
+}
+
+.rule {
+  height: 5px;
+  border: 0;
+  background: var(--dotted);
+  margin: 64px 0;
+  mask-image: linear-gradient(90deg, #000, transparent);
+}
+
+/* ---------------------------------------------------------------- */
+/* Lists                                                             */
+/* ---------------------------------------------------------------- */
+
+.list {
+  display: grid;
+  max-width: 42rem;
+  gap: 10px;
+  margin: 18px 0;
+  padding: 0;
+  list-style: none;
+}
+
+.list .list {
+  margin: 10px 0 0;
+}
+
+.list > li {
+  position: relative;
+  padding-inline-start: 24px;
+  line-height: 1.6;
+  text-wrap: pretty;
+}
+
+/* A dot out of the sea. */
+.list > li::before {
+  position: absolute;
+  top: calc(0.8em - 3px);
+  left: 4px;
+  width: 6px;
+  height: 6px;
+  border-radius: 2px;
+  background: var(--sea);
+  content: "";
+}
+
+/* Numbered: each step on its own line, joined by dots. */
+.ordered {
+  display: grid;
+  max-width: 42rem;
+  counter-reset: step;
+  margin: 24px 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ordered > li {
+  position: relative;
+  min-height: 66px;
+  padding: 3px 0 26px 50px;
+  counter-increment: step;
+  line-height: 1.6;
+  text-wrap: pretty;
+}
+
+.ordered > li:last-child {
+  min-height: 32px;
+  padding-bottom: 0;
+}
+
+.ordered > li::before,
+.stepNumber {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: grid;
+  width: 32px;
+  height: 32px;
+  border-radius: 10px;
+  background: var(--card);
+  box-shadow: var(--raised);
+  color: var(--ink);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  font-weight: 550;
+  place-items: center;
+}
+
+.ordered > li::before {
+  content: counter(step);
+  counter-increment: none;
+}
+
+.ordered > li:not(:last-child)::after,
+.stepLine {
+  position: absolute;
+  top: 38px;
+  bottom: 4px;
+  left: 14px;
+  width: 5px;
+  background: radial-gradient(circle at 2.5px 2.5px, var(--sea) 1.4px, transparent 1.8px) 0 0 / 5px 7px repeat-y;
+  content: "";
+  opacity: 0.55;
+}
+
+.step {
+  position: relative;
+  padding: 0 0 32px 50px;
+}
+
+.step:last-child {
+  padding-bottom: 0;
+}
+
+.step > div:last-child > :first-child {
+  padding-top: 4px;
+}
+
+/* Points: a name on one line, what it means below. */
+.points {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+  gap: 0 40px;
+  margin: 28px 0;
+  padding: 0;
+  list-style: none;
+}
+
+.points > li {
+  border-top: 1px solid var(--line);
+  padding-block: 20px 28px;
+  font-size: 15px;
+  line-height: 1.55;
+  text-wrap: pretty;
+}
+
+.points > li > :first-child {
+  display: block;
+  margin-bottom: 4px;
+  color: var(--ink);
+  font-size: 17px;
+  font-weight: 500;
+  letter-spacing: -0.018em;
+  line-height: 1.4;
+}
+
+/* A name, and everything that belongs to it. */
+.groups {
+  margin: 28px 0;
+  padding: 0;
+  list-style: none;
+}
+
+.groups > li + li {
+  margin-top: 44px;
+}
+
+.groupName {
+  margin: 0 0 16px;
+  color: var(--ink);
+  font-size: 17px;
+  font-weight: 500;
+  letter-spacing: -0.018em;
+}
+
+/* ---------------------------------------------------------------- */
+/* Directories                                                       */
+/* ---------------------------------------------------------------- */
+
+.gallery {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 216px), 1fr));
+  gap: 28px 16px;
+  margin: 28px 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tile {
+  position: relative;
+  min-width: 0;
+}
+
+.tileLink {
+  border-radius: 4px;
+  color: var(--ink);
+  font-size: 15px;
+  font-weight: 500;
+  letter-spacing: -0.014em;
+  outline: none;
+  text-decoration: none;
+}
+
+/* The link is the whole tile. */
+.tileLink::after {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border-radius: 16px;
+  content: "";
+}
+
+.tileLink:focus-visible::after {
+  outline: var(--hui-focus-ring);
+  outline-offset: 3px;
+}
+
+.tileText {
+  margin: 2px 0 0;
+  font-size: 13.5px;
+  line-height: 1.45;
+  text-wrap: pretty;
+}
+
+.tileText code {
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+
+.tileMeta {
+  font-size: 13px;
+}
+
+.thumb {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  aspect-ratio: 8 / 5;
+  border-radius: 16px;
+  background: var(--panel);
+  margin-bottom: 12px;
+  isolation: isolate;
+}
+
+.thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top;
+  transition: scale 500ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Dots come in from a corner under the pointer. */
+.thumb::before {
+  --in: 0;
+
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: var(--sea);
+  content: "";
+  mask:
+    radial-gradient(circle at 104% 108%, #000 calc(var(--in) * 12%), transparent 0),
+    var(--dots-1) 0 0 / 96px 96px,
+    radial-gradient(circle at 104% 108%, #000 calc(var(--in) * 22%), transparent 0),
+    var(--dots-2) 0 0 / 96px 96px,
+    radial-gradient(circle at 104% 108%, #000 calc(var(--in) * 34%), transparent 0),
+    var(--dots-3) 0 0 / 96px 96px,
+    radial-gradient(circle at 104% 108%, #000 calc(var(--in) * 46%), transparent 0);
+  mask-composite: add, intersect, add, intersect, add, intersect;
+  opacity: 0;
+  transition: opacity 180ms var(--hui-ease-out);
+}
+
+.thumb::after {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.08);
+  content: "";
+  transition: box-shadow 200ms var(--hui-ease-out);
+}
+
+:global(.dark) .thumb::after {
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.1);
+}
+
+@media (hover: hover) {
+  .tile:hover > .thumb::before {
+    --in: 1;
+
+    opacity: 1;
+  }
+
+  .tile:hover > .thumb::after {
+    box-shadow: inset 0 0 0 1.5px var(--sea);
+  }
+
+  .tile:hover > .thumb img {
+    scale: 1.03;
+  }
+}
+
+/* A directory without pictures: names at the size of a headline. */
+.index {
+  margin: 24px -20px;
+  padding: 0;
+  list-style: none;
+}
+
+.indexRow {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 6fr) minmax(0, 7fr);
+  align-items: baseline;
+  gap: 4px 32px;
+  border-radius: 18px;
+  padding: 20px;
+  transition: background-color 150ms var(--hui-ease-out);
+}
+
+.indexRow::before {
+  position: absolute;
+  inset: 0 20px auto;
+  height: 1px;
+  background: var(--line);
+  content: "";
+}
+
+.indexRow:first-child::before {
+  display: none;
+}
+
+.indexName {
+  color: var(--ink);
+  font-size: clamp(21px, 2.3vw, 27px);
+  font-weight: var(--heavy);
+  letter-spacing: -0.034em;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+
+.indexName a {
+  color: inherit;
+  outline: none;
+  text-decoration: none;
+}
+
+.indexRow[data-single] .indexName a::after {
+  position: absolute;
+  inset: 0;
+  border-radius: 18px;
+  content: "";
+}
+
+.indexRow[data-single] .indexName a:focus-visible::after,
+.indexRow:not([data-single]) .indexName a:focus-visible {
+  border-radius: 18px;
+  outline: var(--hui-focus-ring);
+  outline-offset: -2px;
+}
+
+.indexText {
+  min-width: 0;
+  font-size: 15px;
+  line-height: 1.5;
+  text-wrap: pretty;
+}
+
+.indexLabel {
+  color: var(--ink);
+}
+
+.indexText :is(a, code) {
+  position: relative;
+}
+
+/* How you get it, or anything else after what it is for. */
+.indexText > * + * {
+  margin-top: 2px;
+  font-size: 13px;
+  line-height: 22px;
+}
+
+@media (hover: hover) {
+  .indexRow[data-single]:hover {
+    background: var(--panel);
+  }
+
+  .indexRow[data-single]:hover::before,
+  .indexRow[data-single]:hover + .indexRow::before {
+    opacity: 0;
+  }
+
+  .indexRow:not([data-single]) .indexName a:hover {
+    color: var(--sea-text);
+  }
+}
+
+@media (max-width: 599px) {
+  .indexRow {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* ---------------------------------------------------------------- */
+/* Tables                                                            */
+/* ---------------------------------------------------------------- */
+
+.tableRegion {
+  overflow-x: auto;
+  margin: 28px 0;
+  outline: none;
+  scrollbar-width: thin;
+}
+
+.tableRegion:focus-visible {
+  border-radius: 6px;
+  outline: var(--hui-focus-ring);
+  outline-offset: 4px;
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 15px;
+}
+
+.table th {
+  border-bottom: 1px solid var(--line);
+  padding: 0 24px 12px 0;
+  color: var(--quiet);
+  font-family: var(--hui-font-mono);
+  font-size: 11.5px;
+  font-weight: 400;
+  letter-spacing: 0;
+  text-align: start;
+  white-space: nowrap;
+}
+
+.table td {
+  min-width: 120px;
+  border-bottom: 1px solid var(--line);
+  padding: 16px 24px 16px 0;
+  line-height: 1.5;
+  text-align: start;
+  vertical-align: top;
+}
+
+.table tr:last-child td {
+  border-bottom: 0;
+}
+
+.table :is(th, td):last-child {
+  padding-inline-end: 0;
+}
+
+.table td:first-child {
+  color: var(--ink);
+  font-weight: 500;
+  letter-spacing: -0.012em;
+}
+
+.table[data-columns="2"] td:first-child {
+  width: 36%;
+}
+
+/* Two sides of one thing, or one instead of the other. */
+.table[data-kind="sides"] td {
+  color: var(--ink);
+  font-weight: 400;
+}
+
+.table[data-kind="instead"] td:first-child {
+  color: var(--quiet);
+  font-weight: 400;
+  text-decoration: line-through;
+  text-decoration-color: #d0362e;
+  text-decoration-thickness: 1.5px;
+}
+
+.table[data-kind="instead"] td:last-child {
+  color: var(--ink);
+  font-weight: 500;
+}
+
+.table[data-kind="sides"] td:first-child {
+  width: 50%;
+}
+
+/* Keys, as keys. */
+.keys {
+  display: grid;
+  gap: 8px;
+  margin: 24px 0;
+  padding: 0;
+  list-style: none;
+}
+
+.keys > li {
+  display: grid;
+  grid-template-columns: minmax(150px, 2fr) minmax(0, 5fr);
+  align-items: center;
+  gap: 6px 24px;
+  border-radius: 16px;
+  background: var(--panel);
+  padding: 12px 20px 12px 14px;
+  font-size: 15px;
+  line-height: 1.45;
+}
+
+.keyCombo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  color: var(--quiet);
+  font-size: 13px;
+}
+
+.keyWhere {
+  color: var(--quiet);
+  font-size: 13px;
+}
+
+.keyCombo > :is(kbd, code) {
+  display: inline-grid;
+  min-width: 36px;
+  height: 36px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--card);
+  box-shadow:
+    inset 0 -2px 0 rgb(0 0 0 / 0.07),
+    0 0 0 1px rgb(0 0 0 / 0.09),
+    0 2px 3px rgb(0 0 0 / 0.06);
+  color: var(--ink);
+  font-family: var(--hui-font-sans, inherit);
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1;
+  padding: 0 11px 1px;
+  place-items: center;
+  white-space: nowrap;
+}
+
+:global(.dark) .keyCombo > :is(kbd, code) {
+  background: #303030;
+  box-shadow:
+    inset 0 -2px 0 rgb(0 0 0 / 0.35),
+    inset 0 1px 0 rgb(255 255 255 / 0.08),
+    0 0 0 1px rgb(0 0 0 / 0.5);
+}
+
+@media (max-width: 559px) {
+  .keys > li {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* Props: the name in the margin, its meaning, then what it accepts. */
+.props {
+  display: block;
+  width: 100%;
+  margin: 24px 0;
+}
+
+.props :is(thead, tbody) {
+  display: block;
+}
+
+.props thead {
+  position: absolute;
+  overflow: hidden;
+  width: 1px;
+  height: 1px;
+  clip-path: inset(50%);
+}
+
+.prop {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 11fr);
+  gap: 8px 28px;
+  border-top: 1px solid var(--line);
+  padding-block: 20px;
+}
+
+.prop > td {
+  display: block;
+  min-width: 0;
+  padding: 0;
+}
+
+.propName {
+  grid-row: 1 / span 3;
+  color: var(--ink);
+  font-family: var(--hui-font-mono);
+  font-size: 14px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  line-height: 24px;
+  overflow-wrap: anywhere;
+}
+
+.propName code {
+  background: none;
+  padding: 0;
+  font-size: inherit;
+  font-weight: inherit;
+  white-space: normal;
+}
+
+.propOwner {
+  display: block;
+  color: var(--quiet);
+  font-size: 12px;
+  font-weight: 400;
+}
+
+.required {
+  display: inline-block;
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--sea) 11%, transparent);
+  margin-inline-start: 8px;
+  padding-inline: 6px;
+  color: var(--sea-text);
+  font-family: var(--hui-font-sans, inherit);
+  font-size: 11px;
+  line-height: 19px;
+}
+
+.propText {
+  grid-column: 2;
+  color: var(--ink);
+  font-size: 15px;
+  line-height: 24px;
+  text-wrap: pretty;
+}
+
+.propText p {
+  margin: 0;
+}
+
+.prop > .propFacts {
+  display: flex;
+  grid-column: 2;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px;
+  color: var(--quiet);
+  font-family: var(--hui-font-mono);
+  font-size: 12.5px;
+  line-height: 20px;
+}
+
+.propFacts code {
+  background: none;
+  padding: 0;
+  color: inherit;
+  font-size: inherit;
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+
+.propFacts > small {
+  color: var(--quiet);
+  font-family: var(--hui-font-sans, inherit);
+  font-size: 12.5px;
+}
+
+.value {
+  border-radius: 7px;
+  background: var(--hui-color-background-neutral-primary);
+  padding: 1px 8px;
+  color: var(--ink);
+  font-size: 12px;
+  line-height: 20px;
+  white-space: nowrap;
+}
+
+.value:has(code) {
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+
+/* The value it has unless you say otherwise. */
+.value[data-default] {
+  background: linear-gradient(#2f6bff, #1f55e6);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.24);
+  color: #fff;
+}
+
+.value > small {
+  margin-inline-start: 6px;
+  font-family: var(--hui-font-sans, inherit);
+  font-size: 11.5px;
+  opacity: 0.86;
+}
+
+@media (max-width: 639px) {
+  .prop {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .propName {
+    grid-row: auto;
+  }
+
+  .prop > .propText,
+  .prop > .propFacts {
+    grid-column: 1;
+  }
+}
+
+.apiHeading {
+  margin-top: 44px;
+  color: var(--ink);
+  font-family: var(--hui-font-mono);
+  font-size: 17px;
+  font-weight: 500;
+  letter-spacing: -0.03em;
+  line-height: 28px;
+  scroll-margin-top: 32px;
+}
+
+.apiHeading + * {
+  margin-top: 12px !important;
+}
+
+/* ---------------------------------------------------------------- */
+/* Code                                                              */
+/* ---------------------------------------------------------------- */
+
+.code {
+  position: relative;
+  overflow: clip;
+  min-width: 0;
+  border-radius: 18px;
+  background: var(--panel);
+  margin-top: 20px;
+}
+
+.code + .code {
+  margin-top: 10px;
+}
+
+.codeHead {
+  display: flex;
+  min-height: 46px;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 56px 0 22px;
+  color: var(--quiet);
+  font-family: var(--hui-font-mono);
+  font-size: 12px;
+}
+
+.codeHead svg {
+  width: 14px;
+  height: 14px;
+}
+
+.pre {
+  overflow-x: auto;
+  min-width: 0;
+  background: none !important;
+  margin: 0;
+  padding: 20px 64px 20px 22px;
+  font-size: 13.5px;
+  line-height: 1.7;
+  outline: none;
+  scrollbar-width: none;
+}
+
+.pre:focus-visible {
+  border-radius: 18px;
+  outline: var(--hui-focus-ring);
+  outline-offset: -2px;
+}
+
+.pre > code {
+  padding: 0 !important;
+}
+
+/* Highlighted lines bring their own margin, so their marks reach the edges. */
+.pre:has(:global(.line), [data-line]) {
+  padding-inline-start: 6px;
+}
+
+.codeHead + .pre {
+  padding-top: 8px;
+}
+
+.copy {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  z-index: 2;
+}
+
+/* The round thumb the landing page's commands have. */
+.copy button {
+  width: 36px !important;
+  height: 36px !important;
+  border-radius: 999px !important;
+  background: var(--card) !important;
+  box-shadow: 0 0 0 1px rgb(0 0 0 / 0.06), 0 1px 2px rgb(0 0 0 / 0.06);
+}
+
+:global(.dark) .copy button {
+  background: #303030 !important;
+}
+
+/* Long lines fade out before they reach it. */
+.code > .copy::before {
+  position: absolute;
+  inset: -10px -10px -10px -32px;
+  z-index: -1;
+  background: linear-gradient(90deg, transparent, var(--code, var(--panel)) 40px);
+  content: "";
+  pointer-events: none;
+}
+
+/* What not to write, and what to write. */
+.code[data-verdict] {
+  --verdict: #c8362f;
+}
+
+.code[data-verdict="good"] {
+  --verdict: #177245;
+}
+
+:global(.dark) .code[data-verdict] {
+  --verdict: #ff8f86;
+}
+
+:global(.dark) .code[data-verdict="good"] {
+  --verdict: #63d69a;
+}
+
+.code[data-verdict] {
+  --code: color-mix(in srgb, var(--verdict) 5%, var(--panel));
+
+  background: var(--code);
+}
+
+.verdict {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--verdict);
+  font-family: var(--hui-font-sans, inherit);
+  font-size: 14px;
+  font-weight: 550;
+  letter-spacing: -0.01em;
+}
+
+.verdict::before {
+  width: 14px;
+  height: 14px;
+  background: radial-gradient(circle at 2.5px 2.5px, var(--verdict) 2px, transparent 2.4px) 0 0 / 5px 5px;
+  content: "";
+  /* A check or a cross, on a grid of three dots. */
+  clip-path: none;
+  mask: conic-gradient(#000 0 0) 0 0 / 5px 5px no-repeat, conic-gradient(#000 0 0) 10px 0 / 5px 5px no-repeat,
+    conic-gradient(#000 0 0) 5px 5px / 5px 5px no-repeat, conic-gradient(#000 0 0) 0 10px / 5px 5px no-repeat,
+    conic-gradient(#000 0 0) 10px 10px / 5px 5px no-repeat;
+}
+
+.code[data-verdict="good"] .verdict::before {
+  width: 20px;
+  mask: conic-gradient(#000 0 0) 0 5px / 5px 5px no-repeat, conic-gradient(#000 0 0) 5px 10px / 5px 5px no-repeat,
+    conic-gradient(#000 0 0) 10px 5px / 5px 5px no-repeat, conic-gradient(#000 0 0) 15px 0 / 5px 5px no-repeat;
+}
+
+/* ---------------------------------------------------------------- */
+/* Install                                                           */
+/* ---------------------------------------------------------------- */
+
+.install {
+  position: relative;
+  overflow: clip;
+  border-radius: 24px;
+  background: linear-gradient(160deg, color-mix(in srgb, #2563ff 84%, #000), #2563ff 75%);
+  margin-top: 16px;
+  padding: 18px 18px 22px 24px;
+  color: #fff;
+  isolation: isolate;
+}
+
+/* Deeper dots gather at its far end. */
+.install::before {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: radial-gradient(circle at 2.5px 2.5px, color-mix(in srgb, #2563ff 62%, #000) 1.9px, transparent 2.3px) 0 0 / 5px 5px;
+  content: "";
+  mask-image: radial-gradient(90% 190% at 106% 120%, #000 10%, transparent 72%);
+}
+
+.install .managers {
+  justify-content: flex-start;
+  gap: 18px;
+  overflow-x: auto;
+  padding-right: 64px;
+  scrollbar-width: none;
+}
+
+.install .managers > [data-slot="tabs-trigger"] {
+  height: 28px;
+  border: 0;
+  padding: 0;
+  color: rgb(255 255 255 / 0.82);
+  font-size: 13px;
+}
+
+.install .managers > [data-slot="tabs-trigger"]:is([data-active], :hover) {
+  color: #fff;
+}
+
+.install .managers > [data-slot="tabs-trigger"][data-active] {
+  background: radial-gradient(circle at 2.5px 2.5px, #fff 1.5px, transparent 1.9px) 0 100% / 5px 5px repeat-x;
+}
+
+.install .managers > [data-slot="tabs-trigger"]:focus-visible {
+  border-radius: 6px;
+  outline: 2px solid #fff;
+  outline-offset: -2px;
+}
+
+.install .managers > [data-slot="tab-indicator"] {
+  display: none;
+}
+
+.install .managers svg {
+  width: 12px;
+  height: 12px;
+}
+
+.installLine {
+  overflow-x: auto;
+  margin-top: 14px;
+  padding-right: 64px;
+  font-family: var(--hui-font-mono);
+  font-size: clamp(15px, 1.7vw, 18px);
+  letter-spacing: -0.02em;
+  line-height: 28px;
+  scrollbar-width: none;
+  white-space: nowrap;
+}
+
+.install .copy {
+  top: 50%;
+  right: 20px;
+  translate: 0 -50%;
+}
+
+.install .copy button,
+:global(.dark) .install .copy button {
+  width: 48px !important;
+  height: 48px !important;
+  background: #fff !important;
+  box-shadow: none;
+  color: #1746c8 !important;
+}
+
+.install .copy button:focus-visible {
+  outline: 2px solid #fff !important;
+  outline-offset: 3px;
+}
+
+/* One line for the terminal, as the landing page's switch. */
+.command {
+  position: relative;
+  border-radius: 999px;
+  background: var(--hui-color-background-neutral-secondary);
+  margin-top: 20px;
+}
+
+.command > pre {
+  padding: 0 68px 0 24px;
+  line-height: 54px;
+}
+
+.command > pre:focus-visible {
+  border-radius: 999px;
+}
+
+.command .copy {
+  top: 6px;
+  right: 6px;
+}
+
+.command .copy button {
+  width: 42px !important;
+  height: 42px !important;
+}
+
+/* Choices, in dots until chosen. */
+.words {
+  justify-content: flex-start !important;
+  gap: 4px 26px !important;
+  overflow: auto clip;
+  border-radius: 0 !important;
+  background: none !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+  scrollbar-width: none;
+}
+
+.words > [data-slot="tab-indicator"] {
+  display: none;
+}
+
+.words > [data-slot="tabs-trigger"] {
+  --grow: 0;
+
+  overflow: visible;
+  height: auto;
+  flex: none;
+  color: var(--ink);
+  font-size: 30px;
+  font-weight: var(--heavy);
+  letter-spacing: -0.045em;
+  line-height: 1.1;
+  mask: radial-gradient(
+      circle at 50% 50%,
+      #000 calc(1.3px + 1.5px * var(--grow)),
+      transparent calc(1.6px + 1.5px * var(--grow))
+    )
+    0 0 / 3.4px 3.4px;
+  padding: 2px 1px 6px;
+}
+
+.words > [data-slot="tabs-trigger"][data-active] {
+  --grow: 1;
+}
+
+.words > [data-slot="tabs-trigger"]:focus-visible {
+  outline: none;
+  text-decoration: underline;
+  text-decoration-color: var(--sea);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 6px;
+}
+
+@media (hover: hover) {
+  .words > [data-slot="tabs-trigger"]:hover {
+    --grow: 0.35;
+  }
+
+  .words > [data-slot="tabs-trigger"][data-active]:hover {
+    --grow: 1;
+  }
+}
+
+/* ---------------------------------------------------------------- */
+/* Demos                                                             */
+/* ---------------------------------------------------------------- */
+
+.demo {
+  position: relative;
+  margin: 24px 0 64px;
+}
+
+.demoFrame {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  isolation: isolate;
+}
+
+.demoBar {
+  display: flex;
+  min-height: 46px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding-inline: 2px;
+}
+
+.demoName {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 8px;
+  color: var(--quiet, var(--hui-color-foreground-base-secondary));
+  font-family: var(--hui-font-mono);
+  font-size: 12px;
+}
+
+.demoTools {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 8px;
+}
+
+.demoReload {
+  display: grid;
+  width: 32px;
+  height: 32px;
+  flex: none;
+  border-radius: 999px;
+  color: var(--hui-color-foreground-base-secondary);
+  cursor: pointer;
+  outline: none;
+  place-items: center;
+}
+
+.demoReload svg {
+  width: 15px;
+  height: 15px;
+}
+
+.demoReload:focus-visible {
+  outline: var(--hui-focus-ring);
+}
+
+.demoTools > .demoToggle {
+  width: auto;
+  gap: 0;
+  border-radius: 999px;
+  background: var(--hui-color-background-neutral-secondary);
+  box-shadow: none;
+  padding: 3px;
+}
+
+.demoToggle > [data-slot="tab-indicator"] {
+  border-radius: 999px;
+}
+
+.demoToggle > [data-slot="tabs-trigger"] {
+  height: 26px;
+  border-radius: 999px;
+  padding-inline: 12px;
+  font-size: 12.5px;
+}
+
+.demoStage {
+  overflow: hidden;
+  border-radius: 20px;
+  background: var(--background);
+  box-shadow: var(--raised, 0 0 0 1px rgb(0 0 0 / 0.07));
+}
+
+@media (hover: hover) {
+  .demoReload:hover {
+    background: var(--hui-color-background-neutral-primary);
+    color: var(--hui-color-foreground-base-primary);
+  }
+}
+
+/* A page's first demo floats on the sea, as the landing page's apps do. */
+:is(.page:not([data-hero]), .page:not([data-hero]) > article) > :is(.demo:first-child, .p:first-child + .demo) {
+  margin: 0 0 72px;
+}
+
+.page:not([data-hero]) > .p:first-child + .demo,
+.page:not([data-hero]) > article > .p:first-child + .demo {
+  margin-top: 32px;
+}
+
+:is(.page:not([data-hero]), .page:not([data-hero]) > article) > :is(.demo:first-child, .p:first-child + .demo) .demoFrame {
+  padding: 6px 28px 0;
+}
+
+:is(.page:not([data-hero]), .page:not([data-hero]) > article) > :is(.demo:first-child, .p:first-child + .demo) .demoFrame::before {
+  position: absolute;
+  inset: 0 0 -28px;
+  z-index: -1;
+  border-radius: 28px;
+  background: linear-gradient(color-mix(in srgb, #2563ff 84%, #000), #2563ff 40%);
+  content: "";
+  mask:
+    radial-gradient(130% 62% at 28% -6%, #000 82%, transparent 82.2%),
+    var(--dots-1) 0 0 / 120px 120px,
+    radial-gradient(130% 78% at 28% -6%, #000 86%, transparent 86.2%),
+    var(--dots-2) 0 0 / 120px 120px,
+    radial-gradient(130% 92% at 28% -6%, #000 88%, transparent 88.2%),
+    var(--dots-3) 0 0 / 120px 120px,
+    radial-gradient(130% 100% at 28% -6%, #000 94%, transparent 94.2%);
+  mask-composite: add, intersect, add, intersect, add, intersect;
+}
+
+:is(.page:not([data-hero]), .page:not([data-hero]) > article) > :is(.demo:first-child, .p:first-child + .demo) .demoBar {
+  min-height: 58px;
+}
+
+.page:not([data-hero]) > .demo:first-child :is(.demoName, .demoReload),
+.page:not([data-hero]) > article > .demo:first-child :is(.demoName, .demoReload),
+.page:not([data-hero]) > .p:first-child + .demo :is(.demoName, .demoReload),
+.page:not([data-hero]) > article > .p:first-child + .demo :is(.demoName, .demoReload) {
+  color: #fff;
+}
+
+:is(.page:not([data-hero]), .page:not([data-hero]) > article) > :is(.demo:first-child, .p:first-child + .demo) .demoToggle {
+  background: rgb(0 20 110 / 0.34);
+}
+
+:is(.page:not([data-hero]), .page:not([data-hero]) > article) > :is(.demo:first-child, .p:first-child + .demo) .demoToggle > [data-slot="tabs-trigger"] {
+  color: #fff !important;
+}
+
+:is(.page:not([data-hero]), .page:not([data-hero]) > article) > :is(.demo:first-child, .p:first-child + .demo) .demoToggle > [data-slot="tabs-trigger"][data-active] {
+  color: #1746c8 !important;
+}
+
+:is(.page:not([data-hero]), .page:not([data-hero]) > article) > :is(.demo:first-child, .p:first-child + .demo) .demoToggle > [data-slot="tab-indicator"] {
+  background: #fff;
+}
+
+:is(.page:not([data-hero]), .page:not([data-hero]) > article) > :is(.demo:first-child, .p:first-child + .demo) .demoReload:hover {
+  background: rgb(0 20 110 / 0.34);
+}
+
+@media (max-width: 639px) {
+  :is(.page:not([data-hero]), .page:not([data-hero]) > article) > :is(.demo:first-child, .p:first-child + .demo) .demoFrame {
+    padding: 4px 10px 0;
+  }
+}
+
+/* ---------------------------------------------------------------- */
+/* Complete screens                                                  */
+/* ---------------------------------------------------------------- */
+
+.screens {
+  display: grid;
+  gap: 72px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.screen {
+  position: relative;
+  scroll-margin-top: 40px;
+}
+
+.screen > .thumb {
+  aspect-ratio: 16 / 10;
+  border-radius: 24px;
+  margin-bottom: 20px;
+}
+
+.screenName {
+  margin: 0;
+  color: var(--ink);
+  font-size: clamp(26px, 3.4vw, 38px);
+  font-weight: var(--heavy);
+  letter-spacing: -0.042em;
+  line-height: 1.12;
+}
+
+.screenName .tileLink {
+  font: inherit;
+  letter-spacing: inherit;
+}
+
+.screenName .tileLink::after {
+  border-radius: 24px;
+}
+
+.screen > p {
+  margin: 6px 0 0;
+  font-size: 16px;
+}
+
+/* ---------------------------------------------------------------- */
+/* Callouts and anatomy                                              */
+/* ---------------------------------------------------------------- */
+
+.callout {
+  --tone: var(--sea);
+
+  position: relative;
+  overflow: clip;
+  border-radius: 20px;
+  background: color-mix(in srgb, var(--tone) 7%, var(--background));
+  margin: 28px 0;
+  padding: 20px 24px 22px;
+  color: var(--ink);
+  font-size: 15px;
+  isolation: isolate;
+  line-height: 1.6;
+}
+
+.callout::before {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: radial-gradient(circle at 2.5px 2.5px, color-mix(in srgb, var(--tone) 45%, transparent) 1.5px, transparent 1.9px) 0 0 / 5px 5px;
+  content: "";
+  mask-image: radial-gradient(260px 130px at 100% 0, #000, transparent);
+}
+
+.callout[data-variant="warning"] {
+  --tone: #d98200;
+}
+
+.callout[data-variant="error"] {
+  --tone: #d0362e;
+}
+
+.callout[data-variant="success"] {
+  --tone: #178a52;
+}
+
+.calloutTitle {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 4px;
+  font-size: 16px;
+  font-weight: 500;
+  letter-spacing: -0.016em;
+}
+
+.calloutTitle svg {
+  width: 16px;
+  height: 16px;
+  color: var(--tone);
+}
+
+/* Parts drawn inside the parts that hold them. */
+.anatomy {
+  border-radius: 24px;
+  background: var(--panel);
+  margin: 28px 0;
+  padding: 20px;
+}
+
+.anatomy > figcaption {
+  padding: 2px 6px 16px;
+  color: var(--quiet);
+  font-family: var(--hui-font-mono);
+  font-size: 12px;
+}
+
+.anatomy ul {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.part {
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--sea) 5%, var(--card));
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--sea) 20%, transparent);
+  padding: 13px 16px;
+}
+
+.part > ul {
+  margin-top: 12px;
+}
+
+.partText {
+  display: grid;
+  grid-template-columns: minmax(120px, auto) minmax(0, 1fr);
+  align-items: baseline;
+  gap: 2px 20px;
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+.partText > span:first-child {
+  color: var(--ink);
+  font-family: var(--hui-font-mono);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+@media (max-width: 559px) {
+  .partText {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* ---------------------------------------------------------------- */
+/* Where to go next                                                  */
+/* ---------------------------------------------------------------- */
+
+.onward {
+  --sea: #2563ff;
+
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 32px;
+  background: radial-gradient(circle at 2.5px 2.5px, var(--sea) 1.6px, transparent 2px) 0 0 / 5px 5px repeat-x;
+  margin-top: 128px;
+  padding-top: 40px;
+}
+
+.onwardLink {
+  --grow: 0;
+
+  display: block;
+  border-radius: 12px;
+  color: var(--hui-color-foreground-base-primary);
+  outline: none;
+  text-decoration: none;
+}
+
+.onwardLink[data-to="next"] {
+  grid-column: 2;
+  text-align: end;
+}
+
+.onwardLink:focus-visible {
+  outline: var(--hui-focus-ring);
+  outline-offset: 10px;
+}
+
+.onwardLabel {
+  color: var(--hui-color-foreground-base-secondary);
+  font-size: 14px;
+}
+
+.onwardTitle {
+  display: block;
+  margin-block: 6px 8px;
+  padding-bottom: 0.14em;
+  font-size: clamp(26px, 4vw, 44px);
+  font-weight: 470;
+  letter-spacing: -0.05em;
+  line-height: 1.05;
+  mask: radial-gradient(
+      circle at 50% 50%,
+      #000 calc(1.62px + 1.6px * var(--grow)),
+      transparent calc(1.9px + 1.7px * var(--grow))
+    )
+    0 0 / 3.6px 3.6px;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+
+.onwardText {
+  display: block;
+  color: var(--hui-color-foreground-base-secondary);
+  font-size: 14px;
+  line-height: 1.45;
+  text-wrap: pretty;
+}
+
+@property --grow {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+
+@media (hover: hover) {
+  .onwardLink:hover {
+    --grow: 1;
+  }
+}
+
+.onwardLink:focus-visible {
+  --grow: 1;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .onwardLink,
+  .words > [data-slot="tabs-trigger"] {
+    transition: --grow 300ms var(--hui-ease-out);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .thumb img {
+    scale: none !important;
+    transition: none;
+  }
+}
+
+/* Dots are type here; without masks or with forced colors they are plain type. */
+@media (forced-colors: active), (prefers-contrast: more) {
+  .words > [data-slot="tabs-trigger"],
+  .onwardTitle {
+    mask: none;
+  }
+}

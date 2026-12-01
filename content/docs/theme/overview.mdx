@@ -4,9 +4,7 @@ metaTitle: Honest UI theme system
 description: Set the colors, type, spacing, corners, and effects that every Honest UI component shares.
 ---
 
-<ComponentPreview name="theme-scopes" previewClassName="h-auto min-h-[420px]" />
-
-Every component takes its look from one shared set of named values, called tokens. Change a token and every component that uses it changes too. The four panels above are the same code in four themes.
+Every component takes its look from one shared set of named values, called tokens. Change a token and every component that uses it changes too.
 
 Tokens are plain CSS variables that start with `--hui-`, such as `--hui-color-background-base-primary`. <ForReact>You own the stylesheet, and there</ForReact><ForHtml>They come with the Honest UI stylesheet. There</ForHtml> is no theme provider to install.
 
@@ -196,6 +194,10 @@ You can also set them on part of a page. Everything inside takes that theme:
   <!-- Dark, with a mint accent -->
 </section>
 ```
+
+These four panels are the same code in four themes:
+
+<ComponentPreview name="theme-scopes" previewClassName="h-auto min-h-[420px]" />
 
 For tighter or roomier controls, use a [density scope](/docs/components/density).
 

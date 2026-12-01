@@ -13,6 +13,7 @@ import { aliases } from "@/scripts/docs-examples/aliases.mjs";
 import { ApiHeading, ApiRow, ApiTable } from "@/components/docs/mdx/components/api-reference";
 import { ComponentPreviewTabs } from "@/components/docs/component/component-preview-tabs";
 import { HighlightedDemoCode } from "@/components/docs/component/highlighted-demo-code";
+import styles from "@/components/docs/mdx/docs-page.module.css";
 import CopyButton from "@/components/docs/mdx/components/copy-button";
 
 export function ReactDocsOnly({ children }: { children: ReactNode }) {
@@ -66,16 +67,18 @@ function InlineCode({ text }: { text: string }) {
 
 function FrameworkCodeBlock({ file, code, language, highlight }: FrameworkCode & { highlight?: boolean }) {
   return (
-    <figure className="group relative min-w-0 rounded-[var(--hui-radius-code-block,14px)] bg-muted p-1">
-      <figcaption className="flex min-h-8 items-center justify-between gap-2 px-2 font-mono text-xs text-muted-foreground">
+    <figure className={styles.code}>
+      <figcaption className={styles.codeHead}>
         <span>{file ?? language}</span>
-        <CopyButton code={code} />
       </figcaption>
+      <span className={styles.copy}>
+        <CopyButton code={code} />
+      </span>
       {highlight ? (
-        <HighlightedDemoCode code={code} language={language} className="rounded-[var(--hui-radius-code-block-inner,10px)] border bg-background" />
+        <HighlightedDemoCode code={code} language={language} />
       ) : (
-        <pre className="no-scrollbar overflow-auto rounded-[var(--hui-radius-code-block-inner,10px)] border bg-background p-4 text-[13px] leading-relaxed" tabIndex={0}>
-          <code data-language={language}>{code}</code>
+        <pre className={styles.pre} tabIndex={0}>
+          <code>{code}</code>
         </pre>
       )}
     </figure>
@@ -106,7 +109,7 @@ export function EmbedApiHeading({ children, ...props }: ComponentProps<typeof Ap
   return <ApiHeading {...props}>{embed && typeof children === "string" ? embedHeading(children, embed) : children}</ApiHeading>;
 }
 
-export function EmbedApiRow({ children, ...props }: ComponentProps<typeof ApiRow>) {
+export function EmbedApiRow({ children, ...props }: Omit<ComponentProps<typeof ApiRow>, "name" | "type"> & { name: string; type?: string }) {
   const embed = useEmbedPage();
   if (!embed) return <ApiRow {...props}>{children}</ApiRow>;
   const row = embedRow(props.name, props.type, embed);
@@ -208,7 +211,7 @@ function FrameworkInstall() {
     <div className="space-y-4">
       <p><InlineCode text={setup.instructions} /></p>
       {setup.files.map((file) => <FrameworkCodeBlock key={file.file} {...file} highlight />)}
-      <ul className="list-disc space-y-1 ps-5">
+      <ul className={styles.list}>
         {setup.notes.map((note) => <li key={note}><InlineCode text={note} /></li>)}
       </ul>
     </div>
@@ -359,7 +362,7 @@ const startPlace: Record<HtmlFramework, string> = {
   webflow: "Paste this into a Code Embed, then publish the site.",
 };
 
-const startTabs = `<hui-tabs class="hui-tabs" value="account">
+export const startTabs = `<hui-tabs class="hui-tabs" value="account">
   <div class="hui-tabs-list" aria-label="Settings">
     <button class="hui-tabs-trigger" type="button" data-value="account">Account</button>
     <button class="hui-tabs-trigger" type="button" data-value="security">Security</button>
@@ -509,7 +512,7 @@ export function FrameworkDemo({
     return (
       <div>
         {children}
-        <p className="-mt-10 mb-12 text-xs text-muted-foreground">React reference demo</p>
+        <p className="-mt-12 mb-16 text-xs text-muted-foreground">React reference demo</p>
       </div>
     );
   }
@@ -534,14 +537,14 @@ function ReactAvailability({ path, title }: { path: string; title: string }) {
   const alternative = `Components, charts, icons, and shaders all work in ${framework.name}.`;
   return (
     <section
-      className="space-y-4 rounded-xl border bg-background p-5"
+      className={styles.callout}
       data-docs-framework-path={path}
       data-docs-framework-markdown={`# ${title}\n\n${text} ${alternative}\n\n[Browse components](/docs/component-guide)\n`}
     >
-      <p>{text} {alternative}</p>
-      <div className="flex flex-wrap items-center gap-4">
+      <p className="max-w-[40rem] text-[17px]">{text} {alternative}</p>
+      <div className="mt-5 flex flex-wrap items-center gap-5">
         <button
-          className="rounded-md bg-foreground px-3 py-2 text-sm font-medium text-background focus-visible:ring-2 focus-visible:ring-ring"
+          className="rounded-full bg-foreground px-4 py-2 text-sm font-medium text-background focus-visible:ring-2 focus-visible:ring-ring"
           onClick={() => setConfig({ docsFramework: "react" })}
           type="button"
         >View React guide</button>
@@ -650,20 +653,20 @@ export function FrameworkDocs({ path, title: reactTitle, htmlTitle, doc, prepare
       <p><InlineCode text={description} /></p>
       {doc.preview && doc.markup && <FrameworkPreview markup={doc.markup} interactive={Boolean(doc.module)} embed={doc.embed} framework={framework.id} />}
       <section className="space-y-3">
-        <h2 className="scroll-mt-20" id="installation">Installation</h2>
+        <h2 className={styles.h2} data-slot="docs-heading" id="installation">Installation</h2>
         <p><InlineCode text={setup.instructions} /></p>
         {setup.files.map((file, index) => <FrameworkCodeBlock key={index} {...file} />)}
       </section>
       {(usage || doc.notes) && (
         <section className="space-y-3">
-          <h2 className="scroll-mt-20" id="usage">Usage</h2>
+          <h2 className={styles.h2} data-slot="docs-heading" id="usage">Usage</h2>
           {usage && <FrameworkCodeBlock {...usage} />}
           {doc.notes && <p><InlineCode text={doc.notes} /></p>}
         </section>
       )}
       {Boolean(doc.attributes?.length || doc.parts?.length) && (
         <section className="space-y-3">
-          <h2 className="scroll-mt-20" id="reference">Reference</h2>
+          <h2 className={styles.h2} data-slot="docs-heading" id="reference">Reference</h2>
           {doc.attributes?.length ? <p><strong>Attributes</strong> <InlineCode text={doc.attributes.map((item) => `\`${item}\``).join(", ")} /></p> : null}
           {doc.parts?.length ? <p><strong>Part classes</strong> <InlineCode text={doc.parts.map((item) => `\`hui-${item}\``).join(", ")} /></p> : null}
         </section>

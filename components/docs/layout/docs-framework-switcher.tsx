@@ -26,7 +26,7 @@ const logos = {
   webflow: Webflow,
 };
 
-function FrameworkLogo({ framework }: { framework: DocsFramework }) {
+export function FrameworkLogo({ framework }: { framework: DocsFramework }) {
   const Logo = framework === "angular" || framework === "rails" ? undefined : logos[framework];
   return (
     <span aria-hidden="true" className={styles.frameworkLogo} data-slot="framework-logo">

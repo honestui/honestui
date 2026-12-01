@@ -2,8 +2,7 @@ import { Children, cloneElement, Fragment, isValidElement, type ComponentProps, 
 
 import type { MDXComponents } from "mdx/types"
 
-import { mdxComponents } from "@/components/docs/mdx"
-import { Table, Td, Th, Tr } from "@/components/docs/mdx/components/table"
+import { comparisonElements, Table, Td, Th, Tr } from "@/components/compare/elements"
 import { CommonQuestions, SideSwitch, Sides } from "@/components/compare/sides"
 import styles from "@/components/compare/compare.module.css"
 import { InstallCommand } from "@/components/landing/install-command"
@@ -41,16 +40,16 @@ function Pre(props: ComponentProps<"pre">) {
       </div>
     )
   }
-  const Block = mdxComponents.pre as (props: ComponentProps<"pre">) => ReactNode
+  const Block = comparisonElements.pre as (props: ComponentProps<"pre">) => ReactNode
   return <Block {...props} />
 }
 
 // The table's first heading holds the switch. Rows become grids on phones,
 // which drops the table's own roles.
-const P = mdxComponents.p as (props: ComponentProps<"p">) => ReactNode
+const P = comparisonElements.p as (props: ComponentProps<"p">) => ReactNode
 
 const components = {
-  ...mdxComponents,
+  ...comparisonElements,
   p: P,
   h2: H2,
   h3: H3,

@@ -109,9 +109,9 @@ export function ShaderPlayground({
   const controls = (
     <section
       aria-label={`${title} controls`}
-      className="not-prose overflow-hidden rounded-[12px] border border-border bg-card"
+      className="not-prose overflow-hidden rounded-[20px] border border-border bg-card"
     >
-      <div className="flex items-center justify-between gap-3 border-b border-border bg-muted/40 px-4 py-2.5">
+      <div className="flex items-center justify-between gap-3 px-5 pt-4 pb-2">
         <div className="min-w-0">
           <p data-slot="shader-playground-title" className="text-sm font-medium text-foreground">Customize</p>
           <p className="text-muted-foreground text-xs">

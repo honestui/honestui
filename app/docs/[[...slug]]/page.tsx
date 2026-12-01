@@ -6,6 +6,10 @@ import { DocsTableOfContents } from "@/components/docs/mdx/components/table-of-c
 import { MDXNavigation } from "@/components/docs/mdx/components/navigation";
 import actions from "@/components/docs/layout/docs-actions.module.css";
 import { DocsThemeCustomizer } from "@/components/docs/layout/docs-theme-customizer";
+import { DocsMasthead } from "@/components/docs/layout/docs-masthead";
+import { ReleaseDots } from "@/components/docs/start/release-dots";
+import { docsHero } from "@/components/docs/start/start-hero";
+import prose from "@/components/docs/mdx/docs-page.module.css";
 import { DocsCopyPage } from "@/components/docs/layout/docs-copy-button";
 import { DocsFigmaButton } from "@/components/docs/layout/docs-figma-button";
 import { getFigmaPageHref } from "@/lib/figma-docs";
@@ -139,6 +143,16 @@ function buildDocsJsonLd(page: DocsPage) {
   };
 }
 
+/** Each date in the changelog, where it is on the page, and how many changes it has. */
+async function getReleases(doc: DocsPage["data"]) {
+  const sections = (await doc.getText("raw")).split(/^## /m).slice(1);
+  return sections.map((section, index) => ({
+    date: section.slice(0, section.indexOf("\n")).trim(),
+    href: doc.toc[index].url,
+    changes: section.match(/^- /gm)?.length ?? 0,
+  }));
+}
+
 export default async function Page(props: { params: Promise<{ slug: string[] }> }) {
   const params = await props.params;
   const page = source.getPage(params.slug);
@@ -152,6 +166,7 @@ export default async function Page(props: { params: Promise<{ slug: string[] }> 
   const links = doc.links;
   const figmaHref = getFigmaPageHref(page.url);
   const isMarketing = page.slugs[0] === "marketing";
+  const hero = docsHero(page.slugs);
   const isChangelog = page.url === "/docs/changelog";
   const neighbours = findNeighbour(source.pageTree, page.url);
   const neighbourText = (url: string, key: "htmlTitle" | "htmlDescription", text: React.ReactNode) => {
@@ -203,48 +218,45 @@ export default async function Page(props: { params: Promise<{ slug: string[] }> 
       />
       <div
         className={cn(
-          "docs-container flex flex-col py-12 pb-32",
+          "docs-container flex min-w-0 max-w-3xl flex-col py-12 pb-32 sm:px-8",
           // Section previews are drawn at desktop width, so they get the room.
-          isMarketing && "max-w-5xl sm:px-8",
-          isChangelog && "max-w-4xl sm:px-8",
+          isMarketing && "max-w-5xl",
+          isChangelog && "max-w-4xl",
         )}
       >
-        {/* Title and actions share a row; the description below spans the full column. */}
-        <div
-          className="grid grid-cols-1 items-start gap-x-4 sm:grid-cols-[minmax(0,1fr)_auto]"
-        >
-          <h1 className="scroll-m-20 text-3xl font-semibold tracking-tight xl:text-4xl">
-            <FrameworkText react={doc.title} html={doc.htmlTitle} />
-          </h1>
-          <div className="row-start-2 mt-2 max-w-2xl sm:col-span-2">
-            {doc.description && (
-              <p className="text-muted-foreground text-base leading-relaxed text-pretty"><FrameworkText react={doc.description} html={doc.htmlDescription} /></p>
-            )}
-            {links && (
-              <div className="mt-3 flex flex-row gap-3 select-none">
-                {Object.entries(links).map(([key, value]) => (
-                  <a
-                    className="text-muted-foreground bg-muted/50 hover:text-primary flex flex-row items-center gap-2 rounded-md px-2 py-0.5 text-[11px] capitalize"
-                    href={value}
-                    target="_blank"
-                    key={key}
-                  >
-                    <LinkIcon className="size-2.5" />
-                    {key}
-                  </a>
-                ))}
-              </div>
-            )}
-          </div>
-          <div className="row-start-3 mt-4 flex max-w-full items-center justify-end sm:col-start-2 sm:row-start-1 sm:mt-0">
+        <DocsMasthead
+          actions={
             <div className={actions.bar}>
               {figmaHref && <DocsFigmaButton href={figmaHref} title={doc.title} />}
               {page.slugs[0] === "components" && (frameworkDoc?.guide ? <DocsThemeCustomizer /> : <ReactDocsOnly><DocsThemeCustomizer /></ReactDocsOnly>)}
               <DocsCopyPage url={absoluteUrl(page.url)} path={page.url} />
             </div>
-          </div>
-        </div>
-        <div className="mt-8 w-full flex-1 text-[15px] text-[var(--hui-color-foreground-base-secondary)] dark:text-[color-mix(in_oklab,var(--hui-color-foreground-base-primary)_90%,transparent)] *:data-[slot=alert]:first:mt-0">
+          }
+          lead={
+            <>
+              {doc.description && <p><FrameworkText react={doc.description} html={doc.htmlDescription} /></p>}
+              {links && (
+                <div className="mt-3 flex flex-row gap-3 select-none">
+                  {Object.entries(links).map(([key, value]) => (
+                    <a
+                      className="text-muted-foreground bg-muted/50 hover:text-primary flex flex-row items-center gap-2 rounded-md px-2 py-0.5 text-[11px] capitalize"
+                      href={value}
+                      target="_blank"
+                      key={key}
+                    >
+                      <LinkIcon className="size-2.5" />
+                      {key}
+                    </a>
+                  ))}
+                </div>
+              )}
+            </>
+          }
+          title={<FrameworkText react={doc.title} html={doc.htmlTitle} />}
+        />
+        <div className={cn(prose.page, "mt-14 w-full flex-1", isChangelog && "text-[15px]!")} data-hero={hero ? true : undefined}>
+          {hero}
+          {isChangelog && <ReleaseDots releases={await getReleases(doc)} />}
           <FrameworkDocs path={page.url} title={doc.htmlTitle ?? doc.title} htmlTitle={doc.htmlTitle} doc={frameworkDoc} prepared={prepared} demos={demos}>
             {isChangelog ? (
               <Changelog>
@@ -255,36 +267,18 @@ export default async function Page(props: { params: Promise<{ slug: string[] }> 
             )}
           </FrameworkDocs>
         </div>
-        <div className="mt-24 flex flex-col gap-8">
-          <div className="grid grid-cols-2 gap-4 sm:gap-8">
-            <div>
-              {neighbours.previous ? (
-                <MDXNavigation
-                  $id={neighbours.previous.$id}
-                  type="previous"
-                  title={neighbourText(neighbours.previous.url, "htmlTitle", neighbours.previous.name)}
-                  url={neighbours.previous.url}
-                  description={neighbourText(neighbours.previous.url, "htmlDescription", neighbours.previous.description)}
-                />
-              ) : (
-                <div className="h-full rounded-md border border-dashed" />
-              )}
-            </div>
-            <div>
-              {neighbours.next ? (
-                <MDXNavigation
-                  $id={neighbours.next.$id}
-                  type="next"
-                  title={neighbourText(neighbours.next.url, "htmlTitle", neighbours.next.name)}
-                  url={neighbours.next.url}
-                  description={neighbourText(neighbours.next.url, "htmlDescription", neighbours.next.description)}
-                />
-              ) : (
-                <div className="h-full rounded-md border border-dashed" />
-              )}
-            </div>
-          </div>
-        </div>
+        <MDXNavigation
+          next={neighbours.next && {
+            title: neighbourText(neighbours.next.url, "htmlTitle", neighbours.next.name),
+            description: neighbourText(neighbours.next.url, "htmlDescription", neighbours.next.description),
+            url: neighbours.next.url,
+          }}
+          previous={neighbours.previous && {
+            title: neighbourText(neighbours.previous.url, "htmlTitle", neighbours.previous.name),
+            description: neighbourText(neighbours.previous.url, "htmlDescription", neighbours.previous.description),
+            url: neighbours.previous.url,
+          }}
+        />
       </div>
       <div
         className={cn(

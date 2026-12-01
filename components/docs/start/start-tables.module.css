@@ -1,0 +1,483 @@
+/* Tables of the Get Started pages, drawn as what they say. */
+
+.rows {
+  display: grid;
+  gap: 8px;
+  margin: 24px 0;
+  padding: 0;
+  list-style: none;
+}
+
+.rows > li {
+  border-radius: 16px;
+  background: var(--panel);
+  font-size: 15px;
+  line-height: 1.5;
+  padding: 15px 20px;
+}
+
+.rows p {
+  margin: 0;
+  text-wrap: pretty;
+}
+
+.endpoint {
+  display: grid;
+  grid-template-columns: auto minmax(0, 5fr) minmax(0, 6fr);
+  align-items: baseline;
+  gap: 4px 14px;
+}
+
+.endpoint b {
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--sea) 13%, transparent);
+  color: var(--sea-text);
+  font-family: var(--hui-font-mono);
+  font-size: 11.5px;
+  font-weight: 500;
+  line-height: 24px;
+  padding-inline: 10px;
+}
+
+.endpoint > code {
+  background: none;
+  color: var(--ink);
+  font-family: var(--hui-font-mono);
+  font-size: 13px;
+  letter-spacing: -0.02em;
+  overflow-wrap: anywhere;
+  padding: 0;
+}
+
+.name {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  align-items: baseline;
+  gap: 4px 24px;
+}
+
+.name > span,
+.name > span code {
+  background: none;
+  color: var(--ink);
+  font-family: var(--hui-font-mono);
+  font-size: 13.5px;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  overflow-wrap: anywhere;
+  padding: 0;
+  white-space: normal;
+}
+
+.name small {
+  font-size: 13px;
+  color: var(--ink);
+}
+
+.name p + p {
+  font-size: 14px;
+  margin-top: 4px;
+}
+
+.framework {
+  display: grid;
+  grid-template-columns: 32px minmax(0, 1fr) minmax(0, 4fr);
+  align-items: baseline;
+  gap: 4px 10px;
+}
+
+.framework > :first-child {
+  align-self: start;
+  scale: 1.4;
+  translate: 3px 3px;
+  justify-self: start;
+}
+
+.framework > span:nth-child(2) {
+  color: var(--ink);
+  font-weight: 500;
+  letter-spacing: -0.014em;
+}
+
+@media (max-width: 599px) {
+  .endpoint {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+
+  .endpoint p {
+    grid-column: 1 / -1;
+  }
+
+  .name {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .framework {
+    grid-template-columns: 32px minmax(0, 1fr);
+  }
+
+  .framework p {
+    grid-column: 2;
+  }
+}
+
+/* Two sides: what is done, and what is yours. */
+.sides {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin: 32px 0;
+}
+
+.sides > section {
+  border-radius: 22px;
+  background: var(--panel);
+  padding: 26px 24px 16px;
+}
+
+.sides > section:last-child {
+  background: #2563ff;
+  color: #fff;
+}
+
+.sides p {
+  color: var(--ink);
+  font-size: 22px;
+  font-weight: 470;
+  letter-spacing: -0.034em;
+  line-height: 1.2;
+  margin: 0 0 14px;
+}
+
+.sides > section:last-child p {
+  color: #fff;
+}
+
+.sides ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.sides li {
+  display: flex;
+  min-height: 60px;
+  align-items: center;
+  border-top: 1px solid var(--line);
+  color: var(--ink);
+  font-size: 15px;
+  gap: 12px;
+  line-height: 1.4;
+  padding-block: 8px;
+  text-wrap: pretty;
+}
+
+.sides > section:last-child li {
+  border-color: rgb(255 255 255 / 0.25);
+  color: #fff;
+}
+
+.sides li svg {
+  flex: none;
+  color: var(--sea-text);
+}
+
+.sides > section:last-child li svg {
+  color: #fff;
+}
+
+@media (max-width: 599px) {
+  .sides {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* Reach, from the whole app to one place. */
+.levels {
+  display: grid;
+  margin: 28px 0;
+  padding: 0;
+  list-style: none;
+}
+
+.levels > li {
+  display: grid;
+  grid-template-columns: 56px minmax(0, 1fr) minmax(0, 12rem);
+  align-items: center;
+  gap: 4px 20px;
+  border-top: 1px solid var(--line);
+  padding-block: 20px;
+}
+
+.levels > li:first-child {
+  border-top: 0;
+}
+
+.levels svg {
+  width: 56px;
+  height: 56px;
+}
+
+.levels circle {
+  fill: none;
+  stroke: var(--line);
+  stroke-width: 1.5;
+}
+
+.levels circle[data-on] {
+  stroke: var(--sea);
+  stroke-dasharray: 0.1 4;
+  stroke-linecap: round;
+  stroke-width: 3;
+}
+
+.levels circle:last-child {
+  fill: var(--sea);
+  stroke: none;
+}
+
+.levels p {
+  margin: 0;
+}
+
+.levels p:first-child {
+  color: var(--ink);
+  font-size: 18px;
+  font-weight: 500;
+  letter-spacing: -0.022em;
+  line-height: 1.35;
+  text-wrap: pretty;
+}
+
+.levels p + p {
+  font-size: 15px;
+  margin-top: 3px;
+}
+
+.levels small {
+  font-size: 14px;
+}
+
+@media (max-width: 599px) {
+  .levels > li {
+    grid-template-columns: 56px minmax(0, 1fr);
+  }
+
+  .levels small {
+    grid-column: 2;
+  }
+}
+
+/* A need, the part for it, and its picture. */
+.needs {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin: 28px 0;
+  padding: 0;
+  list-style: none;
+}
+
+.needs > li {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 116px;
+  align-items: center;
+  border-radius: 18px;
+  background: var(--panel);
+  gap: 12px;
+  padding: 10px 10px 10px 18px;
+}
+
+.needs p {
+  margin: 0;
+}
+
+.needs p:first-child {
+  color: var(--ink);
+  font-size: 15px;
+  font-weight: 500;
+  letter-spacing: -0.016em;
+  line-height: 1.35;
+  text-wrap: balance;
+}
+
+.needs p + p {
+  font-size: 13.5px;
+  line-height: 1.4;
+  margin-top: 4px;
+}
+
+.needs > li > span {
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 8 / 5;
+  border-radius: 10px;
+  background: var(--card);
+}
+
+.needs > li > span::after {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ink) 9%, transparent);
+  content: "";
+}
+
+.needs img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: scale 500ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.needs > li:hover img {
+  scale: 1.05;
+}
+
+.collections > li {
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  padding: 10px 10px 18px;
+}
+
+.collections > li > span {
+  order: -1;
+}
+
+.collections > li > div {
+  padding-inline: 10px;
+}
+
+.collections p:first-child {
+  font-size: 21px;
+  font-weight: 470;
+  letter-spacing: -0.034em;
+}
+
+.collections p:first-child a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.collections p:first-child a:hover {
+  color: var(--sea-text);
+}
+
+.collections > li[data-single] p:first-child a::after {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border-radius: 18px;
+  content: "";
+}
+
+.collections > li[data-single] p:first-child a:focus-visible {
+  outline: none;
+}
+
+.collections > li[data-single] p:first-child a:focus-visible::after {
+  outline: var(--hui-focus-ring);
+  outline-offset: 2px;
+}
+
+.collections p + p {
+  font-size: 15px;
+}
+
+.collections small {
+  display: block;
+  font-size: 13px;
+  margin-top: 8px;
+}
+
+/* Icons have no one picture: the sea, in dots. */
+.marks {
+  background: #2563ff !important;
+}
+
+.marks::before {
+  position: absolute;
+  inset: 0;
+  background: #fff;
+  content: "";
+  mask:
+    radial-gradient(circle at 50% 118%, #000 34%, transparent 34.2%),
+    var(--dots-1) 0 0 / 96px 96px,
+    radial-gradient(circle at 50% 118%, #000 48%, transparent 48.2%),
+    var(--dots-2) 0 0 / 96px 96px,
+    radial-gradient(circle at 50% 118%, #000 62%, transparent 62.2%),
+    var(--dots-3) 0 0 / 96px 96px,
+    radial-gradient(circle at 50% 118%, #000 76%, transparent 76.2%);
+  mask-composite: add, intersect, add, intersect, add, intersect;
+}
+
+@media (max-width: 599px) {
+  .needs {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* Places to go. */
+.places {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+  gap: 0 32px;
+  margin: 24px 0;
+  padding: 0;
+  list-style: none;
+}
+
+.places > li {
+  position: relative;
+  display: flex;
+  min-height: 56px;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid var(--line);
+  gap: 16px;
+}
+
+.places a {
+  color: var(--ink);
+  font-size: 15.5px;
+  font-weight: 500;
+  letter-spacing: -0.014em;
+  line-height: 1.35;
+  text-decoration: none;
+}
+
+.places a::after {
+  position: absolute;
+  inset: 0;
+  content: "";
+}
+
+.places a:focus-visible {
+  outline: none;
+}
+
+.places a:focus-visible::after {
+  border-radius: 8px;
+  outline: var(--hui-focus-ring);
+  outline-offset: -2px;
+}
+
+.places svg {
+  flex: none;
+  transition: translate 200ms var(--hui-ease-out);
+}
+
+.places > li:hover :is(a, svg) {
+  color: var(--sea-text);
+}
+
+.places > li:hover svg {
+  translate: 2px -2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :is(.needs img, .places svg) {
+    transition: none;
+  }
+}

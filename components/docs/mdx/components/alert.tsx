@@ -1,88 +1,41 @@
-import { cva, type VariantProps } from "class-variance-authority";
 import * as React from "react";
 
 import { AlertIcon, CheckboxCheckedIcon, InfoIcon, WarningIcon } from "@/assets/icons";
+import styles from "@/components/docs/mdx/docs-page.module.css";
 import { cn } from "@/lib/utils";
 
-// Callouts are one flat panel: a hairline border, a quiet fill, and the variant
-// carried only by the icon and title colour. The body reads as normal prose.
-const alertVariants = cva(
-  "relative my-6 flex w-full flex-col gap-1.5 rounded-[var(--hui-radius-3)] border-[0.5px] border-[var(--hui-color-border-base-secondary)] bg-[var(--hui-color-background-base-secondary)] px-4 py-3.5 text-sm [&_svg]:size-4",
-  {
-    variants: {
-      variant: {
-        default: "[--alert-tone:var(--hui-color-foreground-base-primary)]",
-        warning: "[--alert-tone:var(--color-amber-600)] dark:[--alert-tone:var(--color-amber-400)]",
-        info: "[--alert-tone:var(--color-blue-600)] dark:[--alert-tone:var(--color-blue-400)]",
-        error: "[--alert-tone:var(--hui-color-foreground-danger-primary)]",
-        success: "[--alert-tone:var(--hui-color-foreground-success-primary)]",
-      },
-    },
-    defaultVariants: {
-      variant: "default",
-    },
-  },
-);
+type Variant = "default" | "warning" | "info" | "error" | "success";
 
-const descriptionVariants = cva(
-  "flex w-full flex-col gap-2 text-sm leading-6 text-[var(--hui-color-foreground-base-secondary)] [&_p]:mt-0 [&_p]:leading-6 [&_ul]:my-0 [&_ul]:ps-4",
-  {
-    variants: {
-      variant: {
-        default: "",
-        warning: "",
-        info: "",
-        error: "",
-        success: "",
-      },
-    },
-    defaultVariants: {
-      variant: "default",
-    },
-  },
-);
-
+/** A callout: a wash of its color, with dots gathering in the corner. */
 function Alert({
   className,
-  variant,
+  variant = "default",
   children,
   title,
   ...props
-}: React.ComponentProps<"div"> &
-  VariantProps<typeof alertVariants> & {
-    title?: string;
-  }) {
+}: React.ComponentProps<"div"> & { title?: string; variant?: Variant }) {
   return (
-    <div
-      data-slot="alert"
-      role="alert"
-      className={cn(alertVariants({ variant }), className)}
-      {...props}
-    >
-      <div className="flex items-center gap-2 text-[var(--alert-tone)] select-none">
+    <div data-slot="alert" role="alert" className={cn(styles.callout, className)} data-variant={variant} {...props}>
+      <div className={styles.calloutTitle}>
         <span aria-hidden="true">{getAlertIcon(variant)}</span>
-        <span className="text-[13px] font-semibold">{title ? title : getAlertTitle(variant)}</span>
+        <span>{title ? title : getAlertTitle(variant)}</span>
       </div>
       {children}
     </div>
   );
 }
 
-function AlertContent({
-  className,
-  variant,
-  ...props
-}: React.ComponentProps<"div"> & VariantProps<typeof descriptionVariants>) {
+function AlertContent({ className, ...props }: React.ComponentProps<"div"> & { variant?: Variant }) {
   return (
     <div
       data-slot="alert-description"
-      className={cn(descriptionVariants({ variant }), className)}
+      className={cn("flex w-full flex-col gap-2 [&_p]:mt-0 [&_ul]:my-0", className)}
       {...props}
     />
   );
 }
 
-function getAlertIcon(variant: VariantProps<typeof alertVariants>["variant"]) {
+function getAlertIcon(variant: Variant) {
   switch (variant) {
     case "default":
       return <AlertIcon />;
@@ -99,7 +52,7 @@ function getAlertIcon(variant: VariantProps<typeof alertVariants>["variant"]) {
   }
 }
 
-function getAlertTitle(variant: VariantProps<typeof alertVariants>["variant"]) {
+function getAlertTitle(variant: Variant) {
   switch (variant) {
     case "default":
       return "Note";

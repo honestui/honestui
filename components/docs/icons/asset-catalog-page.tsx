@@ -1,4 +1,5 @@
 import { AssetUsageSummary } from "@/components/docs/icons/asset-usage-summary";
+import { DocsMasthead } from "@/components/docs/layout/docs-masthead";
 import { AssetBrowser } from "@/components/docs/icons/asset-browser";
 import type { AssetCollection } from "@/globals/constants/icon-categories";
 import { ASSET_COLLECTION_LABELS, getAssetCollectionHref } from "@/lib/asset-catalog";
@@ -33,39 +34,41 @@ export function AssetCatalogPage({
 
   return (
     <div className="mx-auto w-full max-w-7xl px-4 py-12 pb-32">
-      <div className="max-w-2xl">
-        {category ? (
-          <p className="mb-2 text-sm font-medium">
-            <Link href={getAssetCollectionHref(collection)} className={linkClassName}>
-              All {labels.plural}
-            </Link>
-          </p>
-        ) : null}
-        <h1 className="text-3xl font-semibold tracking-tight xl:text-4xl">
-          {category ? `${category.name} ${labels.title}` : labels.title}
-        </h1>
-        <p className="text-muted-foreground mt-1 text-[15px]">
-          {category
-            ? `${category.assets.length.toLocaleString()} ${labels.plural} in the ${category.name} category.`
-            : collectionSummaries[collection]}{" "}
-          <AssetUsageSummary importPath={importPath} />
+      {category ? (
+        <p className="mb-4 text-sm font-medium">
+          <Link href={getAssetCollectionHref(collection)} className={linkClassName}>
+            All {labels.plural}
+          </Link>
         </p>
-        <p className="text-muted-foreground mt-2 text-sm">
-          New to these assets? Read{" "}
-          <Link href="/docs/icons/installation" className={linkClassName}>
-            Installation
-          </Link>
-          ,{" "}
-          <Link href="/docs/icons/usage" className={linkClassName}>
-            Usage
-          </Link>
-          , and{" "}
-          <Link href="/docs/icons/accessibility" className={linkClassName}>
-            Accessibility
-          </Link>
-          .
-        </p>
-      </div>
+      ) : null}
+      <DocsMasthead
+        lead={
+          <>
+            <p>
+              {category
+                ? `${category.assets.length.toLocaleString()} ${labels.plural} in the ${category.name} category.`
+                : collectionSummaries[collection]}{" "}
+              <AssetUsageSummary importPath={importPath} />
+            </p>
+            <p className="mt-3! text-[15px] leading-relaxed tracking-normal">
+              New to these assets? Read{" "}
+              <Link href="/docs/icons/installation" className={linkClassName}>
+                Installation
+              </Link>
+              ,{" "}
+              <Link href="/docs/icons/usage" className={linkClassName}>
+                Usage
+              </Link>
+              , and{" "}
+              <Link href="/docs/icons/accessibility" className={linkClassName}>
+                Accessibility
+              </Link>
+              .
+            </p>
+          </>
+        }
+        title={category ? `${category.name} ${labels.title}` : labels.title}
+      />
 
       {/* The browser reads its search from the URL, which only exists in the browser. */}
       <Suspense

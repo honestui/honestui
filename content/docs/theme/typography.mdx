@@ -3,9 +3,9 @@ title: Typography
 description: The fonts, sizes, weights, and line heights that components share, and how to use your own font.
 ---
 
-<ComponentPreview name="theme-type-scale" previewClassName="h-auto min-h-[260px]" />
-
 Each text size comes with a matching line height and letter spacing. Use the three together.
+
+<ComponentPreview name="theme-type-scale" previewClassName="h-auto min-h-[260px]" />
 
 The default font is [Geist](https://vercel.com/font), which you load in your app. Without it, text falls back to Arial.
 
@@ -70,7 +70,7 @@ Load every weight you use. `font-synthesis: none` stops the browser from faking 
 For text and labels. `base` is the same as `regular`.
 
 <TokenTable
-  caption="Honest UI body font-size tokens"
+  caption="Honest UI body typography tokens"
   type="typography"
   tokens={[
     { name: "--hui-font-size-micro", value: "10px", description: "Dense metadata and short supporting labels" },
@@ -80,13 +80,6 @@ For text and labels. `base` is the same as `regular`.
     { name: "--hui-font-size-regular", value: "14px", description: "Default component and body text" },
     { name: "--hui-font-size-large", value: "16px", description: "Prominent body copy and large controls" },
     { name: "--hui-font-size-base", value: "var(--hui-font-size-regular)", description: "Alias for the default body size" },
-  ]}
-/>
-
-<TokenTable
-  caption="Honest UI body line-height tokens"
-  type="typography"
-  tokens={[
     { name: "--hui-line-height-micro", value: "12px", description: "Line height paired with micro text" },
     { name: "--hui-line-height-mini", value: "14px", description: "Line height paired with mini text" },
     { name: "--hui-line-height-small", value: "16px", description: "Line height paired with small text" },
@@ -94,13 +87,6 @@ For text and labels. `base` is the same as `regular`.
     { name: "--hui-line-height-regular", value: "20px", description: "Line height paired with regular text" },
     { name: "--hui-line-height-large", value: "24px", description: "Line height paired with large text" },
     { name: "--hui-line-height-base", value: "var(--hui-line-height-regular)", description: "Alias for the default body line height" },
-  ]}
-/>
-
-<TokenTable
-  caption="Honest UI body letter-spacing tokens"
-  type="typography"
-  tokens={[
     { name: "--hui-letter-spacing-micro", value: "0.01em", description: "Tracking paired with micro text" },
     { name: "--hui-letter-spacing-mini", value: "0.005em", description: "Tracking paired with mini text" },
     { name: "--hui-letter-spacing-small", value: "0em", description: "Tracking paired with small text" },
