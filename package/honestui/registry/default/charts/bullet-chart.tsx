@@ -1,6 +1,7 @@
 "use client";
 
 import {
+  ChartIcons,
   escapeHtml,
   tooltipIndicatorHtml,
   tooltipRow,
@@ -377,7 +378,7 @@ function buildOption(ctx: BuildContext): EChartsOption {
   const format = tooltipSlot.valueFormatter ?? ((v: number) => v.toLocaleString());
   const indicator = (key: string | undefined) => {
     const item = key ? config[key] : undefined;
-    return key ? tooltipIndicatorHtml(key, item ? getColorsCount(item) : 1) : '<div class="h-2.5 w-2.5 shrink-0"></div>';
+    return key ? tooltipIndicatorHtml(key, item ? getColorsCount(item) : 1, item?.icon) : '<div class="h-2.5 w-2.5 shrink-0"></div>';
   };
   const labelOf = (key: string | undefined, fallback: string) => {
     const label = key ? config[key]?.label : undefined;
@@ -482,7 +483,7 @@ type LiveState = { resolved: ResolvedColors | null; hasRevealed: boolean; repush
 
 export function BulletChart<TData extends Record<string, unknown>>({
   data,
-  config,
+  config: configProp,
   labelDataKey,
   descriptionDataKey,
   valueDataKey,
@@ -543,11 +544,25 @@ export function BulletChart<TData extends Record<string, unknown>>({
     });
   }, [data, isLoading, labelDataKey, descriptionDataKey, valueDataKey, targetDataKey, rangesDataKey, maxDataKey]);
 
+  // A target without colors takes the foreground.
+  const config = useMemo<ChartConfig>(
+    () =>
+      targetDataKey && !configProp[targetDataKey]?.colors
+        ? {
+            ...configProp,
+            [targetDataKey]: {
+              ...configProp[targetDataKey],
+              colors: { light: ["var(--color-foreground)"], dark: ["var(--color-foreground)"] },
+            },
+          }
+        : configProp,
+    [configProp, targetDataKey],
+  );
   const keys = useMemo(
     () => [valueDataKey as string, ...(targetDataKey ? [targetDataKey as string] : [])],
     [valueDataKey, targetDataKey],
   );
-  const legendKeys = useMemo(() => keys.filter((key) => config[key]), [keys, config]);
+  const legendKeys = useMemo(() => keys.filter((key) => configProp[key]), [keys, configProp]);
   const css = useMemo(() => buildChartCss(chartId, config), [chartId, config]);
 
   useEffect(() => {
@@ -641,6 +656,7 @@ export function BulletChart<TData extends Record<string, unknown>>({
       aria-busy={isLoading}
     >
       <style dangerouslySetInnerHTML={{ __html: css }} />
+      <ChartIcons config={config} />
       <div className="relative min-h-0 w-full flex-1" role="img" aria-label={ariaLabel ?? defaultAriaLabel}>
         <div ref={mountRef} className="h-full min-h-0 w-full" />
       </div>

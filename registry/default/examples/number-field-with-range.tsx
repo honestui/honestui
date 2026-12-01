@@ -1,3 +1,6 @@
+"use client"
+
+import { Field, FieldDescription, FieldLabel } from "@/registry/default/ui/field"
 import {
   NumberField,
   NumberFieldDecrement,
@@ -8,12 +11,16 @@ import {
 
 export default function NumberFieldWithRange() {
   return (
-    <NumberField className="w-full max-w-64" defaultValue={5} min={0} max={10}>
-      <NumberFieldGroup>
-        <NumberFieldDecrement />
-        <NumberFieldInput />
-        <NumberFieldIncrement />
-      </NumberFieldGroup>
-    </NumberField>
+    <Field name="rooms" className="w-fit">
+      <FieldLabel>Rooms</FieldLabel>
+      <NumberField defaultValue={4} min={1} max={5}>
+        <NumberFieldGroup>
+          <NumberFieldDecrement />
+          <NumberFieldInput />
+          <NumberFieldIncrement />
+        </NumberFieldGroup>
+      </NumberField>
+      <FieldDescription>Book between 1 and 5 rooms.</FieldDescription>
+    </Field>
   )
 }

@@ -1,13 +1,11 @@
 ---
 title: Spacing
-description: Use Honest UI's 17-step spacing scale for consistent component sizing, padding, gaps, and page layout.
+description: The 17-step scale for padding, gaps, and layout, and how to choose a step.
 ---
 
-Honest UI uses one spacing scale for component details and larger layouts. The 17 steps run from 2px to 120px, which keeps common values easy to recognize while leaving enough range for page-level composition.
+One scale covers everything from the gap beside an icon to the space between page sections. It has 17 steps, from 2px to 120px, and is the same in every theme.
 
-Spacing tokens are theme-independent. They do not change between light and dark themes.
-
-To make a whole section tighter or roomier without choosing new steps by hand, use a [density scope](/docs/components/density).
+To make a whole area tighter or roomier at once, use a [density scope](/docs/components/density).
 
 ## Scale
 
@@ -37,7 +35,7 @@ To make a whole section tighter or roomier without choosing new steps by hand, u
 
 ## Choose a step
 
-Start with the relationship between elements, not the number itself:
+Choose by how closely two things belong together:
 
 | Range | Relationship | Typical use |
 | --- | --- | --- |
@@ -46,13 +44,13 @@ Start with the relationship between elements, not the number itself:
 | `8–11` | Grouped | Component groups, panels, compact sections |
 | `12–17` | Separate | Page sections and major layout divisions |
 
-Repeated relationships should use repeated tokens. For example, if every field pairs a label and description with `--hui-space-2`, keep that relationship stable even when the field appears in a larger layout.
+Use the same step for the same relationship everywhere, such as `--hui-space-2` between every label and its description.
 
 ## Tailwind usage
 
-Use a spacing variable anywhere Tailwind accepts an arbitrary length:
-
 ```tsx
+import { Button } from "@/components/ui/button"
+
 <form className="grid gap-[var(--hui-space-7)]">
   <div className="grid gap-[var(--hui-space-2)]">
     <label htmlFor="name">Project name</label>
@@ -68,10 +66,8 @@ Use a spacing variable anywhere Tailwind accepts an arbitrary length:
 
 Tailwind v4 shorthand such as `gap-(--hui-space-7)` is equivalent. Use the explicit `gap-[var(--hui-space-7)]` form when matching the copied Honest UI source.
 
-## Practical guidance
+## Tips
 
-- Use logical properties such as `margin-inline` and `padding-block` when direction or writing mode may change.
-- Do not use spacing alone to communicate grouping. Headings, landmarks, borders, and labels should make the structure clear too.
-- A token can size a control, but interactive targets still need to meet the product's target-size requirements. Add invisible target padding where a compact visual control must remain easy to operate.
-- At narrow widths and high zoom, allow groups to wrap or stack instead of shrinking gaps and text until they become difficult to use.
-- Use an explicit pixel value only when it represents a real exception, such as a one-pixel border—not as a second spacing scale.
+- Use logical properties such as `margin-inline` if your product supports right-to-left languages.
+- Let groups wrap or stack on narrow screens before you shrink the gaps.
+- Keep controls large enough to tap, even in tight layouts.

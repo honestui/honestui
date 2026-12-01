@@ -1,20 +1,18 @@
 ---
 title: Get Started
-description: Set up Honest UI, add a component, and verify the files in your project.
+description: Set up Honest UI in a React project and add your first component.
 ---
 
-Set up Honest UI, add a Button, and confirm that its source is part of your project. The CLI creates the shared configuration, copies component files, and installs the dependencies they need.
+Two commands set up Honest UI and put a working button in your project. You need an existing React app and a terminal.
 
 ## Before you start
 
-Run this guide from the root of an existing project with:
+Open a terminal in the root of a project that has:
 
 - Node.js 20.18.1 or later.
 - React 19.
 - Tailwind CSS v4.
 - A global stylesheet, such as `app/globals.css`.
-
-The CLI detects supported project structures and asks where shared styles and copied files should go. You can use aliases such as `@/components` and `@/lib`, but the exact aliases are your choice.
 
 ## 1. Initialize Honest UI
 
@@ -24,25 +22,24 @@ Run:
 npx honestui@latest init
 ```
 
-The CLI creates `components.json`, records your aliases and stylesheet path, and installs the base styles and dependencies used by copied components. Review the prompts before accepting them because they determine where later components are written.
+The CLI asks where your styles and components should go, installs the shared styles, and saves your answers in `components.json`. Later components use the same answers.
 
-If `components.json` already exists, the CLI asks before replacing it. Review the current file and commit or save your work before choosing to overwrite it.
+If `components.json` already exists, the CLI asks before replacing it.
 
 ## 2. Add your first component
 
-Add Button after initialization:
 
 <CliBlock commands={["button"]} />
 
-The CLI shows the files and packages it plans to add. To inspect the change without writing files, run:
+This copies the source into your project, usually to `components/ui/button.tsx`, and installs the packages it needs. To see the changes first without making any, run:
 
 ```bash
 npx honestui@latest add button --dry-run
 ```
 
-With the common `@/components/ui` alias, the copied source is available from `@/components/ui/button`. Your configured path may differ.
+## 3. Use the component
 
-## 3. Render the component
+Import it from the path you chose:
 
 ```tsx
 import { Button } from "@/components/ui/button"
@@ -52,39 +49,27 @@ export function SaveProfileButton() {
 }
 ```
 
-Start your application and confirm that:
+<ComponentPreview name="button-default" previewClassName="h-auto min-h-[160px]" />
 
-- The button renders with the base styles.
-- The focus indicator is visible when you reach it with `Tab`.
-- The copied component file is present at the path configured in `components.json`.
+Start your app. The button should look like this one, and pressing `Tab` should show a focus outline around it. If it has no styling, check that the stylesheet `init` changed is the one your app loads.
 
-You can now edit the component source and its variants as normal project code.
+## Add more components
 
-## Add more UI components
-
-Every component page includes its CLI name. For example:
+Every component page has its own command, and you can add several at once:
 
 <CliBlock commands={["dialog", "select", "tabs"]} />
 
-Start with [Field](/docs/components/field) and the specific controls you need for forms. Use [Dialog](/docs/components/dialog) for focused work, [Table](/docs/components/table) for tabular data, and [Toast](/docs/components/toast) for brief, noncritical feedback.
+The [component guide](/docs/component-guide) helps you choose.
 
-## Install manually
+## Make it yours
 
-Use manual installation when you want to review and place every file yourself:
+- Change colors, type, and corners for every component in [Theme](/docs/theme/overview).
+- Edit one component by opening its file. [Styling](/docs/styling) shows how.
+- Read [Accessibility](/docs/accessibility) before changing how a component behaves.
 
-1. Open the component page.
-2. Select the manual installation tab.
-3. Copy the component source and any supporting files.
-4. Install the listed dependencies.
-5. Confirm that the shared Honest UI styles are available.
-6. Update imports to match your aliases.
-7. Test the rendered component and its keyboard behavior.
+## Charts, icons, and shaders
 
-Copy the complete component structure. Removing labels, descriptions, focus handling, or primitive parts can change its behavior and accessibility.
-
-## Package-based collections
-
-The component CLI is not the installation path for every Honest UI collection. Charts, icons, logos, vectors, and shaders are installed from the `honestui` package and imported through dedicated entry points.
+These come from the `honestui` package and are imported, not copied:
 
 | Collection | Next step |
 | --- | --- |
@@ -92,4 +77,11 @@ The component CLI is not the installation path for every Honest UI collection. C
 | Icons, logos, and vectors | [Install visual assets](/docs/icons/installation) |
 | Shaders | [Install shaders](/docs/shaders/installation) |
 
-Read [Theme](/docs/theme/overview) before changing shared tokens, [Styling](/docs/styling) before changing copied component classes, and [Accessibility](/docs/accessibility) before changing component semantics or interaction behavior.
+## Install without the CLI
+
+1. Open a component page and choose the Manual tab.
+2. Install the packages it lists.
+3. Copy every file it shows.
+4. Update the imports to match your project.
+
+The shared Honest UI styles still need to be in your stylesheet.

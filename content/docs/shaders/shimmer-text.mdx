@@ -1,17 +1,15 @@
 ---
 title: Shimmer Text
-description: A band of light that sweeps across real, selectable text.
+description: Sweep a band of light across text, for a status line or a heading.
 ---
 
 <ComponentPreview name="shimmer-text-demo" playground />
 
 ## Overview
 
-Shimmer Text sweeps a band of light across its text. While it sweeps, the text dims slightly so the band reads clearly, then the band leaves and pauses before the next pass.
+Shimmer Text passes a band of light over its words, then pauses. Use it on a status line while something is working, or on a launch heading. The words stay real text that people can select, translate, and hear.
 
-The text stays real HTML text drawn with CSS, not a canvas: it is selectable, crisp at any size, translated by the browser, and read by assistive technology. Colors default to `currentColor`, so it follows the surrounding text color in light and dark themes.
-
-Use it on a launch heading, or on a status line while an assistant is thinking. Set `active` to `false` when the work is done and the text returns to full color.
+It adds a package import for one effect. If you copy components into your project, [Text Shimmer](/docs/animated/text-shimmer) does a similar job.
 
 ## Installation
 
@@ -22,42 +20,46 @@ Use it on a launch heading, or on a status line while an assistant is thinking. 
 ```tsx
 import { ShimmerText } from "honestui/shaders"
 
-<h1 className="text-5xl font-semibold tracking-tight">
-  <ShimmerText>Ideas, made real.</ShimmerText>
-</h1>
+export function LaunchHeading() {
+  return (
+    <h1 className="text-5xl font-semibold tracking-tight">
+      <ShimmerText>Ideas, made real.</ShimmerText>
+    </h1>
+  )
+}
 ```
 
-### Signaling work in progress
+Wrap the text inside a heading. The band crosses the element's whole box, so with `as="h1"` a wide heading spends most of each pass on empty space.
+
+`color` is the text and `shimmerColor` the band. Both accept any CSS color.
 
 ```tsx
-<p role="status" className="text-sm text-muted-foreground">
-  <ShimmerText active={isThinking}>
-    {isThinking ? "Thinking…" : "Done"}
-  </ShimmerText>
-</p>
+import { ShimmerText } from "honestui/shaders"
+
+export function MutedStatus() {
+  return (
+    <ShimmerText color="var(--muted-foreground)" shimmerColor="var(--foreground)" dim={0}>
+      Generating summary
+    </ShimmerText>
+  )
+}
 ```
 
-The sweep is a visual cue only. Put the state in the words themselves, as above, and use a live region such as `role="status"` when the change should be announced.
+## Examples
 
-### Colors
+### Work in progress
 
-`color` is the text color and `shimmerColor` the band. Both accept any CSS color, including custom properties.
+Turn `active` off when the work is done, and change the words too.
 
-```tsx
-<ShimmerText color="var(--muted-foreground)" shimmerColor="var(--foreground)" dim={0}>
-  Generating summary
-</ShimmerText>
-```
-
-Wrap the text inside a heading rather than rendering the heading itself with `as` when the heading is wider than its text, such as a centered heading. The band crosses the element's whole box, so a wide box spends more of each pass on empty space.
+<ComponentPreview name="shimmer-text-status" previewClassName="h-auto min-h-[200px]" />
 
 ## Accessibility
 
-The text is ordinary text in the document, so its accessible name, language, and selection behave normally. While sweeping, the text is drawn at reduced strength set by `dim`; check its contrast at that strength against the background, and lower `dim` for body-size text.
+Screen readers get ordinary text. With reduced motion the band does not move and the text shows at full color.
 
-When the user prefers reduced motion, the band does not move and the text is shown at full color.
+Put the state in the words, and use `role="status"` when the change should be announced. The text is fainter during a sweep, so check its contrast at that strength and lower `dim` for small text.
 
-## API Reference
+## API reference
 
 <ApiTable>
   <ApiRow name="children" type="ReactNode">The text.</ApiRow>

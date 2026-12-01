@@ -1,13 +1,15 @@
 ---
 title: Text Shimmer
-description: Sweep a theme-aware highlight through a short text label.
+description: A short label with a band of light sweeping across it, to show that work is in progress.
 ---
 
 <ComponentPreview name="text-shimmer-demo" />
 
 ## Overview
 
-Text Shimmer is a lightweight CSS effect for short, temporary states such as generation or loading labels. It inherits theme colors and does not require Motion.
+Text Shimmer sweeps a soft highlight across a short label, such as "Writing the summary…". Use it while something is loading or being generated, and replace it with plain text when the work is done.
+
+It uses CSS only, so it needs no animation library. For a shimmer drawn with WebGL on large text, use [Shimmer Text](/docs/shaders/shimmer-text).
 
 ## Installation
 
@@ -18,14 +20,24 @@ Text Shimmer is a lightweight CSS effect for short, temporary states such as gen
 ```tsx
 import { TextShimmer } from "@/components/animated/text-shimmer"
 
-<TextShimmer>Preparing your workspace…</TextShimmer>
+export function LoadingLabel() {
+  return <TextShimmer>Preparing your workspace…</TextShimmer>
+}
 ```
+
+## Examples
+
+### Current step
+
+Only the step in progress shimmers. Finished steps are plain text.
+
+<ComponentPreview name="text-shimmer-steps" previewClassName="h-auto min-h-[240px]" />
 
 ## Accessibility
 
-Use direct status text and pair ongoing work with `aria-busy` on the affected region when appropriate. The shimmer stops for reduced-motion preferences.
+The label is ordinary text. Set `aria-busy` on the region that is loading. With reduced motion, the label is plain muted text.
 
-## API Reference
+## API reference
 
 <ApiTable>
   <ApiRow name="children" type="ReactNode" required>Text content.</ApiRow>

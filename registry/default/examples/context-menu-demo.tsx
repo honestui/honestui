@@ -23,7 +23,7 @@ import {
 } from "@/registry/default/ui/context-menu"
 
 export default function ContextMenuDemo() {
-  const [lastAction, setLastAction] = React.useState("No action selected")
+  const [lastAction, setLastAction] = React.useState("Choose an action to see its result.")
 
   return (
     <div className="w-full max-w-md space-y-3">

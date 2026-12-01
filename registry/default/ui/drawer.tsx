@@ -17,6 +17,7 @@ const SWIPE_DIRECTION = {
 } as const satisfies Record<DrawerSide, DrawerPrimitive.Root.Props["swipeDirection"]>
 
 const DrawerSideContext = React.createContext<DrawerSide>("bottom")
+const DrawerModalContext = React.createContext(true)
 
 function Drawer({
   side = "bottom",
@@ -26,11 +27,13 @@ function Drawer({
 }) {
   return (
     <DrawerSideContext.Provider value={side}>
-      <DrawerPrimitive.Root
-        data-slot="drawer"
-        swipeDirection={SWIPE_DIRECTION[side]}
-        {...props}
-      />
+      <DrawerModalContext.Provider value={(props.modal ?? true) === true}>
+        <DrawerPrimitive.Root
+          data-slot="drawer"
+          swipeDirection={SWIPE_DIRECTION[side]}
+          {...props}
+        />
+      </DrawerModalContext.Provider>
     </DrawerSideContext.Provider>
   )
 }
@@ -127,6 +130,7 @@ function DrawerPopup({
   showCloseButton?: boolean
 }) {
   const side = React.useContext(DrawerSideContext)
+  const modal = React.useContext(DrawerModalContext)
   const vertical = side === "top" || side === "bottom"
   const handle = showHandle ?? vertical
   const closeButton = showCloseButton ?? !vertical
@@ -138,6 +142,8 @@ function DrawerPopup({
         data-slot="drawer-viewport"
         className={cn(
           "fixed inset-0 z-[var(--hui-z-index-portal)] flex",
+          // Without modality the page behind stays usable around the drawer.
+          !modal && "pointer-events-none",
           viewportClasses[side]
         )}
       >
@@ -153,6 +159,7 @@ function DrawerPopup({
             // Reduced motion: no slide on open or close, only a short fade.
             "motion-reduce:[transition-duration:var(--hui-duration-fast)] motion-reduce:data-starting-style:opacity-0 motion-reduce:data-ending-style:opacity-0",
             "forced-colors:border-[CanvasText]",
+            !modal && "pointer-events-auto",
             popupClasses[side],
             className
           )}

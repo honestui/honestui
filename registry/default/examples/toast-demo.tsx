@@ -9,12 +9,12 @@ export default function ToastDemo() {
       variant="secondary"
       onClick={() => {
         toastManager.add({
-          title: "Event has been created",
-          description: "Monday, January 3rd at 6:00pm",
+          title: "Meeting scheduled",
+          description: "Monday, January 3 at 6:00 PM",
         })
       }}
     >
-      Default Toast
+      Schedule meeting
     </Button>
   )
 }

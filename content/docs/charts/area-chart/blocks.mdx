@@ -4,28 +4,28 @@ description: Complete area chart layouts with realistic structure and sample dat
 image: /og/area-chart.png
 ---
 
-These examples combine chart parts with headings, summaries, legends, and controls. The values are sample data. Open the Code tab to replace the data keys, labels, units, and written summary together.
+Area charts shown with the headings, totals, and legends around them. The numbers are sample data. Open the Code tab to copy an example, then replace the rows, labels, units, and headline figures together so they agree.
 
-## Marathon finish percentiles
+## Response time percentiles
 
-Use this structure to compare several percentile bands across an ordered sequence. Replace `time`, `p99`, `p95`, `p75`, and `p50`, then update the visible unit and series labels. Provide a table when readers need individual percentile values without pointer hover.
+Four bands show how long most requests take (`p50`) and how long the slowest take (`p99`). The current figure for each band sits above the plot, so nobody needs to hover to read it.
 
-<ComponentPreview className="mb-4" title="Marathon finish percentiles" name="b-latency-echarts-area-chart"/>
+<ComponentPreview title="Response time percentiles" name="b-latency-echarts-area-chart" />
 
 ## Endowment fund comparison
 
-Use this two-series layout when direction and change over the same date range matter. Replace the date and both fund fields, then update the summary values above the plot. Keep gains and losses understandable without color alone.
+Two funds over the same dates, with each fund's change written as a signed percentage and amount. The plus and minus signs carry the direction, so it does not depend on color.
 
-<ComponentPreview className="mb-4" title="Endowment fund comparison" name="b-portfolio-echarts-area-chart"/>
+<ComponentPreview title="Endowment fund comparison" name="b-portfolio-echarts-area-chart" />
 
 ## Tree planting goal
 
-Use this layout to compare an observed value with a target. Replace `date`, `actual`, and `target`, and state the latest difference in text. The solid and dashed strokes reinforce the series distinction without relying only on color.
+An actual value as a filled area against a target drawn as a dashed line (`variant="none"` removes the fill). The gap to the target is stated in text.
 
-<ComponentPreview className="mb-4" title="Tree planting goal" name="b-benchmark-echarts-area-chart"/>
+<ComponentPreview title="Tree planting goal" name="b-benchmark-echarts-area-chart" />
 
 ## Bike rental demand
 
-Use this single-series layout for a compact trend with a visible total. Replace `month` and `rentals`, then update the heading, unit, and aggregation. Add a summary of the direction or highest period when that conclusion matters.
+One series with a total, for a compact card on a dashboard.
 
-<ComponentPreview className="mb-4" title="Bike rental demand" name="b-audience-echarts-area-chart"/>
+<ComponentPreview title="Bike rental demand" name="b-audience-echarts-area-chart" />

@@ -133,7 +133,7 @@ Treat this section as the design authority for these artifacts. Use Honest UI id
 
 #### Establish Honest UI authorship
 
-Every completed page must have the same Honest UI authorship outcome. Reuse `BrandWordmark` and the existing `/logo.svg` or `/logo-wordmark.svg` assets. Do not redraw, approximate, typeset, or export a different Honest UI mark. If the artifact is not actually Honest UI-authored, use the real author's identity and do not imply Honest UI endorsement.
+Use `BrandMark` or `/logo.svg` for Honest UI authorship. Use the symbol, an H whose upper half is a U, at 16 pixels or larger. Use `BrandWordmark` or `/logo-wordmark.svg` for the full name; the symbol is already its first letter, so do not place another beside it. Use cobalt on light neutral surfaces, light cobalt on dark neutral surfaces, and the surrounding ink color on saturated surfaces. Use the actual author’s identity on other work.
 
 Put the identity on the left of the header. The right side may contain at most two sourced fields such as the customer, period, purpose, or confidentiality. Use sentence case. Do not invent metadata. Align the identity and metadata to the same baseline. Keep the footer quiet: identity or ownership left, at most one sourced ownership or confidentiality line right. Separate both shell regions with spacing, not routine borders.
 
@@ -145,7 +145,7 @@ Use the established component inside semantic structure:
 <body>
   <a href="#main">Skip to content</a>
   <header>
-    <div><!-- BrandWordmark --></div>
+    <div><!-- BrandMark --></div>
     <dl>...</dl>
   </header>
   <main id="main">...</main>
@@ -153,7 +153,7 @@ Use the established component inside semantic structure:
 </body>
 ```
 
-In React, omit the document-level elements when the route or layout already owns them. Reuse the existing site header, `BrandWordmark`, and footer patterns rather than creating report-only duplicates.
+In React, omit the document-level elements when the route or layout already owns them. Reuse the existing site header, `BrandMark`, and footer patterns rather than creating report-only duplicates.
 
 #### Build on the layout grid
 

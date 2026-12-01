@@ -1,25 +1,19 @@
 ---
 title: Radial Chart
-description: Draw values as concentric rings, for progress toward a goal or a short ranked list.
+description: Draw values as rings, for progress toward a goal or a short ranked list.
 links:
   github: https://github.com/honestui/honestui/blob/main/registry/default/charts/radial-chart.tsx
   doc: https://echarts.apache.org/en/index.html
   api: https://echarts.apache.org/en/option.html#polar
 ---
 
-<ComponentPreview title="Basic Chart" name="ex-echarts-radial-chart" />
+<ComponentPreview title="Visitors by browser" name="ex-echarts-radial-chart" />
 
 ## Overview
 
-A radial chart draws each row as a ring whose length is its value. It works best for progress toward a known maximum, such as activity goals or storage used, and for short ranked lists where a compact, round shape suits a dashboard tile. Outer rings are longer than inner rings at the same value, so use a bar chart when readers must compare values precisely, and a [Gauge Chart](/docs/charts/gauge-chart/static) for a single value with ranges.
+A radial chart draws each value as the length of a ring. Use it for progress toward a known maximum, such as activity goals or storage, or for a short ranked list in a compact space.
 
-## Anatomy
-
-`RadialChart` owns the data, scale, ring geometry, selection, and loading state. Each row is one ring, named by `nameKey`; the first row is the outermost. `Bar` draws a series, with a muted track behind it. Add several `Bar` parts with one `stackId` to split a ring into segments. `Center` puts an HTML readout in the hole, `Label` names each ring, and `Legend` and `Tooltip` add context.
-
-## Accessibility
-
-The plot has an accessible name listing the series and rings; pass `ariaLabel` to describe the finding instead. Text in `Center` is real text drawn over the canvas, so it stays crisp at any zoom, but it is decorative to assistive technology, so keep the same information in the accessible name or nearby text. The tooltip and ring selection are pointer-operated.
+An outer ring is physically longer than an inner ring of the same value, so use a [Bar Chart](/docs/charts/bar-chart/static) for precise comparison. For one value with good and bad ranges, use a [Gauge Chart](/docs/charts/gauge-chart/static).
 
 ## Installation
 
@@ -29,47 +23,78 @@ The plot has an accessible name listing the series and rings; pass `ariaLabel` t
 
 ```tsx
 import { RadialChart, type ChartConfig } from "honestui/charts";
+
+const data = [
+  { browser: "chrome", visitors: 4280 },
+  { browser: "safari", visitors: 2960 },
+  { browser: "firefox", visitors: 1540 },
+];
+
+const chartConfig = {
+  visitors: { label: "Visitors" },
+  chrome: { label: "Chrome", colors: { light: ["#3b82f6"], dark: ["#60a5fa"] } },
+  safari: { label: "Safari", colors: { light: ["#10b981"], dark: ["#34d399"] } },
+  firefox: { label: "Firefox", colors: { light: ["#f59e0b"], dark: ["#fbbf24"] } },
+} satisfies ChartConfig;
+
+export function Browsers() {
+  return (
+    <RadialChart data={data} dataKey="visitors" nameKey="browser" config={chartConfig} className="h-80 w-full">
+      <RadialChart.Bar />
+      <RadialChart.Center label="Visitors" />
+      <RadialChart.Legend />
+      <RadialChart.Tooltip />
+    </RadialChart>
+  );
+}
 ```
 
-```tsx
-<RadialChart data={data} dataKey="visitors" nameKey="browser" config={chartConfig}>
-  <RadialChart.Bar isClickable />
-  <RadialChart.Center label="Visitors" />
-  <RadialChart.Legend isClickable />
-  <RadialChart.Tooltip />
-</RadialChart>
-```
-
-With one series, each ring takes the color of its row's `config` entry, like a pie sector. With several series, colors come from each `Bar`'s `dataKey`. Set `max` when values are a share of a known total; without it the longest ring closes the circle. `startAngle` and `endAngle` follow ECharts: degrees, 0 at 3 o'clock, counterclockwise positive. A partial sweep is fitted to its own bounds, so a half circle fills the width it is given.
+- The first row is the outermost ring.
+- With one `Bar`, each ring takes the color of the `config` entry named after its row. With several `Bar` parts, color comes from each `dataKey`.
+- Without `max`, the longest ring closes the circle. Set `max` for progress.
+- With an empty `data` array there are no rings and no message, so show your own.
 
 ## Examples
 
+### One value
+
+A single ring shows one percentage, with the number in the middle. `max={100}` makes a full circle mean 100%.
+
+<ComponentPreview title="Course progress" name="ex-single-echarts-radial-chart" />
+
 ### Progress rings
 
-<ComponentPreview className="mb-0" title="max={100}" name="ex-progress-echarts-radial-chart" />
-<Alert>
-  <AlertContent>
-    Set `max` to the goal so each ring shows progress toward it. The `Center` shows its own `value` at rest and the hovered ring's value on hover.
-  </AlertContent>
-</Alert>
+Each ring shows progress toward its own goal. Point at a ring to read its value in the center.
 
-### Stacked half circle
+<ComponentPreview title="Daily activity goals" name="ex-progress-echarts-radial-chart" />
 
-<ComponentPreview className="mb-0" title="startAngle={180} endAngle={0} stackId" name="ex-stacked-echarts-radial-chart" />
-<Alert>
-  <AlertContent>
-    Give several `Bar` parts one `stackId` to split a single ring. Segments are parted by a background-colored edge.
-  </AlertContent>
-</Alert>
+### Split half circle
 
-### Ring labels
+One ring is divided into colored parts, and the gray track is the space left. Give the `Bar` parts the same `stackId`. Angles are in degrees: 0 is 3 o'clock, 90 is the top, and 180 is 9 o'clock.
 
-<ComponentPreview className="mb-0" title="<Label />" name="ex-labels-echarts-radial-chart" />
-<Alert>
-  <AlertContent>
-    `Label` writes each ring's name just before its start. Pair it with a partial sweep, such as `endAngle={-180}`, so the names have an open quarter to sit in.
-  </AlertContent>
-</Alert>
+<ComponentPreview title="Storage used" name="ex-stacked-echarts-radial-chart" />
+
+### Names beside rings
+
+Names at the start of each ring replace the legend. Stop the rings early with `endAngle={-180}` so the names have an open quarter to sit in.
+
+<ComponentPreview title="Tickets closed by team" name="ex-labels-echarts-radial-chart" />
+
+### In a goals card
+
+Small rings show the pattern and a list gives each exact result.
+
+<ComponentPreview title="Quarterly goals" name="ex-card-echarts-radial-chart" />
+
+### Loading
+
+Gray rings hold the space while data arrives.
+
+<ComponentPreview title="Loading" name="ex-loading-state-echarts-radial-chart" />
+
+## Accessibility
+
+By default a screen reader hears the series and ring names but no values, and the center text is hidden from it. Pass an `ariaLabel` with the values, or write them nearby. Clickable legend entries work from the keyboard. Tooltips and clicking a ring need a pointer.
 
 ## API reference
 
@@ -85,10 +110,11 @@ With one series, each ring takes the color of its row's `config` entry, like a p
   <ApiRow name="outerRadius" type="number | string" default='"100%"'>Outer size, in pixels or a percentage of the fitted radius.</ApiRow>
   <ApiRow name="startAngle" type="number" default="90">Where rings start, in degrees.</ApiRow>
   <ApiRow name="endAngle" type="number" default="-270">Where a full ring ends, in degrees.</ApiRow>
-  <ApiRow name="selectedKey" type="string | null">Controlled selection: a row name with one series, a series key with several.</ApiRow>
+  <ApiRow name="selectedKey" type="string | null">The selection when you control it yourself: a row name with one series, a series key with several.</ApiRow>
   <ApiRow name="defaultSelectedKey" type="string | null" default="null">Selection on first render.</ApiRow>
   <ApiRow name="onSelectionChange" type="(key: string | null) => void">Fires when a ring or legend entry is selected or cleared.</ApiRow>
   <ApiRow name="isLoading" type="boolean" default="false">Shows the loading skeleton.</ApiRow>
+  <ApiRow name="className" type="string">Classes for the container. Set a height here.</ApiRow>
   <ApiRow name="animation" type="boolean" default="true">Plays the entrance. Reduced motion turns it off.</ApiRow>
   <ApiRow name="ariaLabel" type="string">Accessible name for the plot.</ApiRow>
   <ApiRow name="chartOptions" type="Record<string, unknown>">Escape hatch merged over the ECharts option.</ApiRow>

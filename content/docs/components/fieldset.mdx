@@ -1,6 +1,6 @@
 ---
 title: Fieldset
-description: Group related form controls under one visible question or label.
+description: Group related form fields under one heading, such as an address or a set of choices.
 
 links:
   doc: https://base-ui.com/react/components/fieldset#api-reference
@@ -10,29 +10,9 @@ links:
 
 ## Overview
 
-Use Fieldset to group related form controls under one legend. A fieldset is useful for radio groups, checkbox groups, address sections, permission groups, and any form area where several inputs answer one larger question.
+A fieldset groups fields that answer one larger question, with a legend that names the question. Use it for an address, billing details, a radio group, or a list of checkboxes.
 
-The root renders a real `<fieldset>` element with the browser's default border, padding, and margins removed, so you get the native grouping semantics without fighting the default chrome. Setting `disabled` on the root disables every field inside it in one place.
-
-## Anatomy
-
-A fieldset has a container, legend, optional description, and controls. The legend names the group. The controls inside should all relate to that group.
-
-`FieldsetLegend` renders a styled `div` rather than a native `<legend>` element. Its generated id is applied as `aria-labelledby` on the fieldset, which is what gives the group its accessible name — and because it is a normal block element inside a flex column, it participates in layout predictably instead of obeying `<legend>`'s unusual rendering rules.
-
-## Grouping decisions
-
-Use Field for one control. Use Fieldset for a set of related controls that answer one question. Combine both when each control in the group also needs its own label, description, or error — the fieldset names the question, each field names its part.
-
-If fields only need visual spacing and do not form one semantic question, use `FieldGroup` from [Field](/docs/components/field) instead. Adding a legend to purely visual structure makes screen readers announce a group boundary that does not mean anything.
-
-## Accessibility
-
-Screen readers announce the fieldset as a named group: the legend's id is wired to the fieldset through `aria-labelledby`, so controls inside are heard in context ("Notifications, checkbox, Product updates…"). Keep the legend visible and specific — an invisible or generic name helps no one.
-
-Fields inside keep their own labels, descriptions, and errors; the legend supplements them, it does not replace them. `disabled` on the root propagates to every field, so assistive technology and the visual dimming agree about what is interactive.
-
-Grouping is semantic, not focusable: keyboard users tab straight to the controls, so a fieldset adds context without adding keystrokes. Colors come from theme tokens, long legends wrap rather than overflow, and the flex-column layout mirrors cleanly in right-to-left locales.
+For one control, use [Field](/docs/components/field). If fields only need even spacing and no shared name, use `FieldGroup` from Field. Screen readers announce every fieldset, so a group that means nothing adds noise.
 
 ## Installation
 
@@ -73,101 +53,105 @@ npm install @base-ui/react
 ## Usage
 
 ```tsx
-import { Fieldset, FieldsetLegend } from "@/components/ui/fieldset";
+import { Field, FieldControl, FieldLabel } from "@/components/ui/field"
+import { Fieldset, FieldsetLegend } from "@/components/ui/fieldset"
+
+export function BillingAddress() {
+  return (
+    <Fieldset>
+      <FieldsetLegend>Billing address</FieldsetLegend>
+      <Field name="street">
+        <FieldLabel>Street</FieldLabel>
+        <FieldControl autoComplete="billing street-address" />
+      </Field>
+      <Field name="city">
+        <FieldLabel>City</FieldLabel>
+        <FieldControl autoComplete="billing address-level2" />
+      </Field>
+    </Fieldset>
+  )
+}
 ```
 
-```tsx
-<Fieldset>
-  <FieldsetLegend>Notification channels</FieldsetLegend>
-  {/* Related Fields go here */}
-</Fieldset>
-```
-
-## Don't do this
-
-### Vague legends
-
-```tsx
-// Bad
-<Fieldset>
-  <FieldsetLegend>Details</FieldsetLegend>
-  <Field>{/* Phone */}</Field>
-  <Field>{/* Address */}</Field>
-</Fieldset>
-```
-
-```tsx
-// Good
-<Fieldset>
-  <FieldsetLegend>Contact information</FieldsetLegend>
-  <Field>{/* Phone */}</Field>
-  <Field>{/* Address */}</Field>
-</Fieldset>
-```
-
-The legend is announced before every control inside the group — "Details, textbox, Phone" tells someone nothing about what question they are answering. Name the shared question, like "Contact information" or "Billing address", so context survives even when someone jumps directly to the third control.
-
-### One legend doing the labels' job
-
-```tsx
-// Bad
-<Fieldset>
-  <FieldsetLegend>Enter your shipping address, then your billing address if different</FieldsetLegend>
-  <FieldControl name="shipping" />
-  <FieldControl name="billing" />
-</Fieldset>
-```
-
-```tsx
-// Good
-<Fieldset>
-  <FieldsetLegend>Shipping details</FieldsetLegend>
-  <Field>
-    <FieldLabel>Street address</FieldLabel>
-    <FieldControl name="shipping" />
-  </Field>
-  <Field>
-    <FieldLabel>Billing street address</FieldLabel>
-    <FieldControl name="billing" />
-  </Field>
-</Fieldset>
-```
-
-Instructions crammed into a legend do not become each control's accessible name. Screen reader users landing on the second input hear only "Billing details, edit text" with no hint about what belongs there. Every control gets its own label; the legend stays short enough to serve as context, not instructions.
+Each field keeps its own label. The legend adds to it and does not replace it.
 
 ## Examples
 
-### Notification settings
+### Address
 
-One legend provides context for several related preferences, each with its own label.
-
-<ComponentPreview name="fieldset-notification-settings" />
-
-### Billing address
-
-Group address fields that together form one larger answer.
+Two short fields share a row. The border is a class on the fieldset, which has no border of its own.
 
 <ComponentPreview name="fieldset-billing-address" />
 
-### Danger zone
+### Checkboxes
 
-Clear structure and consequences around high-impact settings.
+Several yes-or-no choices under one legend.
 
-<ComponentPreview name="fieldset-danger-zone" />
+<ComponentPreview name="fieldset-notification-settings" />
 
-### Disabling a whole group
+### One question with several answers
 
-`disabled` on the root reaches every field inside, useful when an entire section depends on another setting.
+For a radio group, render the `Field` as a `Fieldset`. The legend is the question, and each option keeps its own label.
 
-<ComponentSource name="fieldset-disabled" title="examples/fieldset-disabled.tsx" />
+<ComponentPreview name="fieldset-radio-group" />
+
+### Turn off a whole group
+
+`disabled` on the fieldset reaches every field inside. Turn on the switch to use the fields.
+
+<ComponentPreview name="fieldset-disabled" />
+
+## Anatomy
+
+<Anatomy title="Fieldset">
+  <AnatomyItem name="Fieldset" description="The group. Renders a fieldset with the browser's border and spacing removed">
+    <AnatomyItem name="FieldsetLegend" description="The name of the group. Renders a div" />
+    <AnatomyItem name="Field" description="One labeled control. Add as many as the group needs" />
+  </AnatomyItem>
+</Anatomy>
+
+## Accessibility
+
+The legend names the group, so a screen reader hears "Billing address" when someone enters it and "Street" for the field. The group itself is not a Tab stop.
+
+You need to:
+
+- Name the shared question. "Billing address" helps; "Details" does not.
+- Keep the legend short, because it is read before the fields. Put instructions in a `FieldDescription`.
+- Give every control inside its own label.
+
+## Don't do this
+
+### Use the legend as the label
+
+```tsx
+// Bad
+<Fieldset>
+  <FieldsetLegend>Street and city</FieldsetLegend>
+  <FieldControl name="street" />
+  <FieldControl name="city" />
+</Fieldset>
+```
+
+```tsx
+// Good
+<Fieldset>
+  <FieldsetLegend>Billing address</FieldsetLegend>
+  <Field name="street">
+    <FieldLabel>Street</FieldLabel>
+    <FieldControl />
+  </Field>
+</Fieldset>
+```
+
+A legend does not name the controls inside it. Without labels, both inputs are announced as unnamed text fields.
 
 ## API reference
 
-| Part | Renders | Props |
-| --- | --- | --- |
-| `Fieldset` | `<fieldset>` | Native fieldset props plus `disabled` (boolean, default `false`), which disables all fields inside |
-| `FieldsetLegend` | `<div>` | Native div props; its generated id is applied as the fieldset's `aria-labelledby` |
+Both parts also accept the props of the matching [Base UI Fieldset](https://base-ui.com/react/components/fieldset#api-reference) part, including `render`.
 
-Both parts forward Base UI's `render` composition prop. The root strips the browser's default fieldset border, padding, and margins and lays its children out as a column.
-
-See the [Base UI Fieldset API](https://base-ui.com/react/components/fieldset#api-reference).
+| Part | Prop | Type | Default | Description |
+| --- | --- | --- | --- | --- |
+| `Fieldset` | `disabled` | `boolean` | `false` | Turn off every field inside. |
+| `Fieldset` | `className` | `string` | – | Classes for the group, such as a border. |
+| `FieldsetLegend` | `className` | `string` | – | Classes for the legend. |

@@ -3,55 +3,50 @@ import {
   AvatarBadge,
   AvatarFallback,
   AvatarImage,
-} from "@/registry/default/ui/avatar";
+} from "@/registry/default/ui/avatar"
 
 const people = [
   {
-    src: "https://images.unsplash.com/photo-1485206412256-701ccc5b93ca?w=96&h=96&dpr=2&q=80",
-    alt: "Nick Johnson",
-    fallback: "NJ",
-    badgeClassName: "bg-primary",
-    status: "Available",
-  },
-  {
     src: "https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=96&h=96&dpr=2&q=80",
-    alt: "Alex Johnson",
-    fallback: "AJ",
-    badgeClassName: "bg-green-500",
+    name: "Alex Johnson",
+    initials: "AJ",
+    badgeClassName: "bg-[var(--hui-color-background-success-emphasis)]",
     status: "Available",
   },
   {
     src: "https://images.unsplash.com/photo-1519699047748-de8e457a634e?w=96&h=96&dpr=2&q=80",
-    alt: "Sarah Chen",
-    fallback: "SC",
-    badgeClassName: "bg-yellow-500",
-    status: "Away",
+    name: "Sarah Chen",
+    initials: "SC",
+    badgeClassName: "bg-[var(--hui-color-background-attention-emphasis)]",
+    status: "Away until 2 PM",
   },
   {
     src: "https://images.unsplash.com/photo-1584308972272-9e4e7685e80f?w=96&h=96&dpr=2&q=80",
-    alt: "Michael Rodriguez",
-    fallback: "MR",
-    badgeClassName: "bg-destructive",
+    name: "Mia Rodriguez",
+    initials: "MR",
+    badgeClassName: "bg-[var(--hui-color-background-danger-emphasis)]",
     status: "Do not disturb",
   },
-];
+]
 
 export default function AvatarStatus() {
   return (
-    <ul className="grid gap-3">
+    <ul className="grid gap-4">
       {people.map((person) => (
-        <li key={person.alt} className="flex items-center gap-3">
-          <Avatar className="relative">
+        <li key={person.name} className="flex items-center gap-3">
+          <Avatar size="6">
             <AvatarImage src={person.src} alt="" />
-            <AvatarFallback>{person.fallback}</AvatarFallback>
-            <AvatarBadge className={person.badgeClassName} aria-hidden="true" />
+            <AvatarFallback aria-hidden="true">
+              {person.initials}
+            </AvatarFallback>
+            <AvatarBadge aria-hidden="true" className={person.badgeClassName} />
           </Avatar>
           <span className="text-sm">
-            <span className="block font-medium">{person.alt}</span>
+            <span className="block font-medium">{person.name}</span>
             <span className="text-muted-foreground">{person.status}</span>
           </span>
         </li>
       ))}
     </ul>
-  );
+  )
 }

@@ -1,35 +1,89 @@
 import type { Metadata } from "next"
 
+import styles from "@/components/contact/contact.module.css"
+import { CopyAddress } from "@/components/contact/copy-address"
+import { DotArt, type Art } from "@/components/contact/dot-art"
+import { Postmark } from "@/components/contact/postmark"
 import landing from "@/components/landing/landing.module.css"
-import { FeatureSection, PublicContentLayout } from "@/components/public-content-layout"
-import styles from "@/components/site/site.module.css"
+import { Tide } from "@/components/landing/tide"
+import { SiteShell } from "@/components/site/site-shell"
 
 export const metadata: Metadata = {
   title: "Contact Honest UI",
   description:
-    "Contact Honest UI about bugs, documentation, contributions, package questions, or security vulnerabilities.",
+    "Contact Honest UI about bugs, documentation, contributions, package questions, or security vulnerabilities, or email Connor Love.",
   alternates: { canonical: "/contact" },
 }
 
-const routes = [
+const EMAIL = "connor@connorlove.com"
+
+const cards: {
+  id: string
+  art: Art
+  title: string
+  text: string
+  lists: { title: string; items: string[] }[]
+  action: string
+  href: string
+}[] = [
   {
     id: "contact-public",
-    title: "Bugs, documentation, and questions",
+    art: "bug",
+    title: "Bugs, documentation, and questions.",
     text: "Search the existing GitHub issues first. If yours is new, open one.",
+    lists: [
+      {
+        title: "Include",
+        items: [
+          "Your Honest UI, React, and Node.js versions",
+          "The command or component involved",
+          "Steps to reproduce it, and the result you expected",
+          "A small repository or code example, if it depends on your setup",
+        ],
+      },
+      {
+        title: "Leave out of anything public",
+        items: [
+          "Access tokens, and secrets in logs or screenshots",
+          "Private repository content and unpublished source",
+          "Personal data and customer information",
+          "Security-sensitive details",
+        ],
+      },
+    ],
     action: "Open an issue",
     href: "https://github.com/honestui/honestui/issues/new",
   },
   {
     id: "contact-security",
-    title: "Report a security vulnerability privately",
+    art: "lock",
+    title: "Security, in private.",
     text: "Use GitHub’s private reporting. Do not use a public issue, discussion, or pull request. The security policy explains supported versions and disclosure.",
+    lists: [
+      {
+        title: "Include",
+        items: [
+          "A clear description",
+          "The affected versions",
+          "Steps to reproduce it, or a proof of concept",
+          "The impact you believe it has",
+        ],
+      },
+    ],
     action: "Report privately",
     href: "https://github.com/honestui/honestui/security/advisories/new",
   },
   {
     id: "contact-contributions",
-    title: "Propose a contribution",
-    text: "Small fixes can go straight to a pull request. For a large change or a new component, open an issue first. The guide lists local setup, required checks, and accessibility expectations.",
+    art: "branch",
+    title: "Something you made.",
+    text: "Small fixes can go straight to a pull request. For a large change or a new component, open an issue first.",
+    lists: [
+      {
+        title: "In the guide",
+        items: ["Local setup", "Required checks", "Accessibility expectations"],
+      },
+    ],
     action: "Read the guide",
     href: "https://github.com/honestui/honestui/blob/main/CONTRIBUTING.md",
   },
@@ -37,58 +91,76 @@ const routes = [
 
 export default function ContactPage() {
   return (
-    <PublicContentLayout
-      description="Product, package, and documentation questions are answered in public on GitHub. Security reports have a private path."
-      title="Get in touch."
-      topic="Contact Honest UI"
-    >
-      <div className={styles.routes}>
-        {routes.map((route, index) => (
-          <section aria-labelledby={route.id} className={styles.surface} key={route.id}>
-            <h2 id={route.id}>{route.title}</h2>
-            <p>{route.text}</p>
-            <a className={index === 0 ? landing.inkButton : styles.quietButton} href={route.href}>
-              {route.action}
-            </a>
-          </section>
-        ))}
-      </div>
+    <SiteShell>
+      <main className={styles.contact} id="main-content">
+        <header className={styles.hero}>
+          <Tide />
+          <div className={styles.heroCopy}>
+            <h1>
+              <span className="sr-only">Contact Honest UI: </span>Get in touch.
+            </h1>
+            <p>Product, package, and documentation questions go in public GitHub issues. Security reports have a private path. And there is always email.</p>
+          </div>
+          <div className={styles.post}>
+            <div className={styles.stamp}>
+              <img alt="Connor Love on a postage stamp." fetchPriority="high" height={900} src="/about/connor-head.webp" width={720} />
+            </div>
+            <Postmark />
+          </div>
+        </header>
 
-      <FeatureSection
-        id="contact-report"
-        lead="It should be easy to reproduce and safe to share."
-        title="Write a useful report."
-      >
-        <div className={styles.lists}>
-          <div>
-            <h3>Include in an issue</h3>
-            <ul>
-              <li>Your Honest UI, React, and Node.js versions</li>
-              <li>The command or component involved</li>
-              <li>Steps to reproduce it, and the result you expected</li>
-              <li>A small repository or code example, if it depends on your setup</li>
-            </ul>
-          </div>
-          <div>
-            <h3>Leave out of anything public</h3>
-            <ul>
-              <li>Access tokens, and secrets in logs or screenshots</li>
-              <li>Private repository content and unpublished source</li>
-              <li>Personal data and customer information</li>
-              <li>Security-sensitive details</li>
-            </ul>
-          </div>
-          <div>
-            <h3>Include in a security report</h3>
-            <ul>
-              <li>A clear description</li>
-              <li>The affected versions</li>
-              <li>Steps to reproduce it, or a proof of concept</li>
-              <li>The impact you believe it has</li>
-            </ul>
-          </div>
+        <div className={styles.cards}>
+          {cards.map((card) => (
+            <section aria-labelledby={card.id} className={styles.card} data-card={card.art} key={card.id}>
+              <div className={styles.message}>
+                <h2 id={card.id}>{card.title}</h2>
+                <p>{card.text}</p>
+                <a className={styles.action} href={card.href}>
+                  {card.action}
+                </a>
+              </div>
+              <div className={styles.side}>
+                <div className={styles.smallStamp}>
+                  <DotArt name={card.art} />
+                </div>
+                <div className={styles.lists}>
+                  {card.lists.map((list) => (
+                    <div key={list.title}>
+                      <h3>{list.title}</h3>
+                      <ul>
+                        {list.items.map((item) => (
+                          <li key={item}>{item}</li>
+                        ))}
+                      </ul>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </section>
+          ))}
         </div>
-      </FeatureSection>
-    </PublicContentLayout>
+
+        <section aria-labelledby="contact-email" className={styles.mail}>
+          <div className={styles.envelope}>
+            <span aria-hidden="true" className={styles.flap} />
+            <span aria-hidden="true" className={styles.inside} />
+            <div className={styles.letter}>
+              <h2 id="contact-email">Or just email me.</h2>
+              <p>If you would rather not open an issue, report privately, or read a guide, write to me. I’m Connor, and I make Honest UI.</p>
+              <a className={styles.address} href={`mailto:${EMAIL}`}>
+                {EMAIL}
+              </a>
+              <div className={styles.letterActions}>
+                <a className={landing.inkButton} data-label="Write an email" href={`mailto:${EMAIL}`}>
+                  Write an email
+                </a>
+                <CopyAddress address={EMAIL} />
+              </div>
+            </div>
+            <span aria-hidden="true" className={styles.pocket} />
+          </div>
+        </section>
+      </main>
+    </SiteShell>
   )
 }

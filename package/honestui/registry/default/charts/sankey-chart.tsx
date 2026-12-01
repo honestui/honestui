@@ -1,6 +1,7 @@
 "use client";
 
 import {
+  ChartIcons,
   escapeHtml,
   resolveTooltipPosition,
   tooltipIndicatorHtml,
@@ -73,7 +74,7 @@ export interface SankeyChartProps<TData extends Record<string, unknown>> {
   sourceKey: keyof TData & string;
   targetKey: keyof TData & string;
   valueKey: keyof TData & string;
-  /** Optional node order. Nodes not listed follow in order of appearance. */
+  /** Node order within each column. Nodes not listed follow in order of appearance. */
   nodes?: string[];
   orient?: SankeyOrient;
   className?: string;
@@ -247,6 +248,7 @@ function buildGraph<TData extends Record<string, unknown>>(
 
 type BuildContext = {
   graph: Graph<Record<string, unknown>>;
+  keepOrder: boolean;
   config: ChartConfig;
   orient: SankeyOrient;
   nodesSlot: NodesSlot;
@@ -267,7 +269,7 @@ function createTooltipFormatter(ctx: BuildContext) {
   const spacer = '<div class="h-2.5 w-2.5 shrink-0"></div>';
   const indicator = (name: string) => {
     const key = graph.colorKey.get(name);
-    return key ? tooltipIndicatorHtml(key, getColorsCount(config[key] ?? {})) : spacer;
+    return key ? tooltipIndicatorHtml(key, getColorsCount(config[key] ?? {}), config[key]?.icon) : spacer;
   };
   return (raw: unknown) => {
     const p = raw as { dataType?: "node" | "edge"; dataIndex?: number };
@@ -339,7 +341,7 @@ function seriesOption(ctx: BuildContext): SankeySeriesOption {
     nodeWidth: nodesSlot.width,
     nodeGap: nodesSlot.gap,
     nodeAlign: nodesSlot.align,
-    layoutIterations: 32,
+    layoutIterations: ctx.keepOrder ? 0 : 32,
     draggable: nodesSlot.draggable,
     cursor: nodesSlot.isClickable || linksSlot.isClickable ? "pointer" : "default",
     silent: !ctx.tooltip.present && !nodesSlot.isClickable && !linksSlot.isClickable,
@@ -388,6 +390,30 @@ function seriesOption(ctx: BuildContext): SankeySeriesOption {
       value: link.value,
     })),
   } as SankeySeriesOption;
+}
+
+type SankeyLayout = { x: number; y: number };
+
+/** Whether the nodes of every column were laid out in data order. */
+function followsOrder(chart: EChartsInstance, orient: SankeyOrient) {
+  // The computed layout has no public getter.
+  const { getModel } = chart as unknown as {
+    getModel: () => {
+      getSeriesByIndex: (index: number) => { getGraph: () => { nodes: { getLayout: () => SankeyLayout }[] } };
+    };
+  };
+  const last = new Map<number, number>();
+  return getModel
+    .call(chart)
+    .getSeriesByIndex(0)
+    .getGraph()
+    .nodes.every((node) => {
+      const { x, y } = node.getLayout();
+      const [column, position] = orient === "vertical" ? [y, x] : [x, y];
+      const previous = last.get(column);
+      last.set(column, position);
+      return previous === undefined || position >= previous;
+    });
 }
 
 function loadingOption(tokens: ResolvedColors["tokens"]): EChartsOption {
@@ -483,12 +509,14 @@ export function SankeyChart<TData extends Record<string, unknown>>({
     click: { graph: graph as Graph<Record<string, unknown>>, nodesEnabled: false, linksEnabled: false },
   });
 
-  const buildOption = useCallback((): EChartsOption => {
+  const hasOrder = Boolean(nodes?.length);
+  const buildOption = useCallback((keepOrder = false): EChartsOption => {
     const resolved = liveRef.current.resolved;
     if (!resolved) return {};
     if (isLoading) return loadingOption(resolved.tokens);
     const ctx: BuildContext = {
       graph: graph as Graph<Record<string, unknown>>,
+      keepOrder,
       config,
       orient,
       nodesSlot,
@@ -570,16 +598,22 @@ export function SankeyChart<TData extends Record<string, unknown>>({
     if (!chart || !container) return;
     liveRef.current.resolved = resolveColors(container, config, colorKeys);
     const push = () => {
-      const option = buildOption();
-      const merged = withChartFont(chartOptions ? { ...option, ...chartOptions } : option, container);
-      chart.setOption(merged as EChartsOption, { notMerge: true });
+      const apply = (keepOrder: boolean) => {
+        const option = buildOption(keepOrder);
+        const merged = withChartFont(chartOptions ? { ...option, ...chartOptions } : option, container);
+        chart.setOption(merged as EChartsOption, { notMerge: true });
+      };
+      apply(false);
+      // The layout moves nodes to reduce crossings. When that breaks an order
+      // the app asked for, nodes are stacked in that order instead.
+      if (hasOrder && !isLoading && !followsOrder(chart, orient)) apply(true);
     };
     push();
     liveRef.current.repush = () => {
       liveRef.current.resolved = resolveColors(container, config, colorKeys);
       push();
     };
-  }, [buildOption, chartOptions, config, colorKeys]);
+  }, [buildOption, chartOptions, config, colorKeys, hasOrder, isLoading, orient]);
 
   return (
     <div
@@ -589,6 +623,7 @@ export function SankeyChart<TData extends Record<string, unknown>>({
       aria-busy={isLoading}
     >
       <style dangerouslySetInnerHTML={{ __html: css }} />
+      <ChartIcons config={config} />
       <div className="relative min-h-0 w-full flex-1" role="img" aria-label={ariaLabel ?? defaultAriaLabel}>
         <div ref={mountRef} className="h-full min-h-0 w-full" />
       </div>

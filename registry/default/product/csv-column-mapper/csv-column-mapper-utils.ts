@@ -335,4 +335,5 @@ export const defaultCsvColumnMapperLabels: CsvColumnMapperLabels = {
   confirm: (rows) => (rows === 1 ? "Continue with 1 row" : `Continue with ${rows.toLocaleString()} rows`),
   confirming: "Continuing…",
   confirmBlocked: "Map every required field before continuing.",
+  confirmFailed: "The import could not be started. Try again.",
 }

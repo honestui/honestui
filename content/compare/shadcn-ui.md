@@ -5,7 +5,7 @@ description: "Compare HonestUI and shadcn/ui on source ownership, installation, 
 competitor: "shadcn/ui"
 summary: "The larger ecosystem, or more first-party collections from one project."
 author: "Connor Love"
-authorUrl: "https://x.com/cando145"
+authorUrl: "https://x.com/connorlove_dev"
 draft: false
 image: "/og/compare/shadcn-ui.png"
 publishedAt: "2026-08-18"

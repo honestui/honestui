@@ -3,6 +3,21 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   reactStrictMode: true,
+  async headers() {
+    return [
+      {
+        // The home page also has a Markdown version, and says so to agents.
+        source: "/",
+        headers: [
+          {
+            key: "Link",
+            value:
+              '</index.md>; rel="alternate"; type="text/markdown", </llms.txt>; rel="describedby"; type="text/plain", </sitemap.xml>; rel="sitemap"; type="application/xml"',
+          },
+        ],
+      },
+    ];
+  },
   async redirects() {
     return [
       { source: "/docs/shaders/dithering", destination: "/docs/shaders/dither", permanent: true },

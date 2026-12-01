@@ -11,8 +11,8 @@ export default function GooeyToastWithButton() {
         const id = toastManager.add({
           variant: "gooey",
           type: "action",
-          title: "File deleted",
-          description: "Your file has been moved to trash.",
+          title: "Photo deleted",
+          description: "Moved to the trash for 30 days.",
           button: {
             title: "Undo",
             onClick: () => {
@@ -20,15 +20,15 @@ export default function GooeyToastWithButton() {
               toastManager.add({
                 variant: "gooey",
                 type: "success",
-                title: "Restored",
-                description: "Your file has been restored.",
+                title: "Photo restored",
+                description: "It is back in your album.",
               })
             },
           },
         })
       }}
     >
-      Delete File
+      Delete photo
     </Button>
   )
 }

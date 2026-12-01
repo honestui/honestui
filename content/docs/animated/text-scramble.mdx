@@ -1,15 +1,15 @@
 ---
 title: Text Scramble
-description: Scramble text through random characters and resolve it left to right, on mount, on view, on hover, or on demand.
+description: Short text that scrambles through random characters and settles from left to right.
 ---
 
 <ComponentPreview name="text-scramble-demo" />
 
 ## Overview
 
-Text Scramble cycles each character through random glyphs and settles them in reading order, the "decoding" effect used for status changes, build labels, and terminal-style navigation. Use it for short labels whose change is worth noticing. Avoid it on body text, where a reader would have to wait to read.
+Text Scramble runs each letter through random characters before it settles, like a message being decoded. Use it for short labels whose change is worth noticing: a status, a build number, or a navigation link. Avoid it on body text, where people would have to wait to read.
 
-Every scrambling glyph is drawn over an invisible copy of its final character, so a random wide glyph such as `W` never pushes the line wider. The only change during a scramble is a pixel or two of lost kerning between characters, and settled text keeps its normal kerning. For a perfectly fixed width, use a monospaced font, which has no kerning. Spaces stay in place by default, so words keep their shape and long text still wraps between them.
+The text keeps its place while it scrambles. In a proportional font the width can shift by a pixel or two; a monospaced font doesn't shift at all.
 
 ## Installation
 
@@ -20,34 +20,32 @@ Every scrambling glyph is drawn over an invisible copy of its final character, s
 ```tsx
 import { TextScramble } from "@/components/animated/text-scramble"
 
-<TextScramble>Deployment complete</TextScramble>
+export function BuildStatus({ status }: { status: string }) {
+  return <TextScramble>{status}</TextScramble>
+}
 ```
 
-Play it on hover or keyboard focus, for navigation links:
+It plays when it first renders and whenever the text changes. Change `replayKey` to play it again with the same text. With `trigger="hover"`, it plays only when the pointer enters the text, or when a link or button around the text gets keyboard focus.
 
-```tsx
-<a href="/settings">
-  <TextScramble trigger="hover" characters="01#/<>_=">
-    Settings
-  </TextScramble>
-</a>
-```
+## Examples
 
-Change `children` or `replayKey` to play it again, for example after a status update or a button press.
+### Changing status
+
+Each new status scrambles in, with unsettled characters in a muted color.
+
+<ComponentPreview name="text-scramble-status" previewClassName="h-auto min-h-[240px]" />
 
 ## Accessibility
 
-Assistive technology reads the final text from a visually hidden copy, and the scrambling characters are hidden from it. Screen readers never hear the random characters. The server and the first client render both show the final text, so the content is readable before JavaScript runs.
+Screen readers get only the final text. With reduced motion, the text changes at once.
 
-With reduced motion enabled, the text changes to its final value at once without scrambling.
-
-## API Reference
+## API reference
 
 <ApiTable>
-  <ApiRow name="children" type="string" required>Final text. Changing it scrambles into the new value.</ApiRow>
+  <ApiRow name="children" type="string" required>Final text, as a plain string. Changing it scrambles into the new value.</ApiRow>
   <ApiRow name="as" type="ElementType" default='"span"'>Element to render.</ApiRow>
-  <ApiRow name="trigger" type='"mount" | "view" | "hover"' default='"mount"'>When the scramble plays. `hover` also plays on keyboard focus.</ApiRow>
-  <ApiRow name="replayKey" type="unknown">Plays the scramble again whenever this value changes.</ApiRow>
+  <ApiRow name="trigger" type='"mount" | "view" | "hover"' default='"mount"'>When the scramble plays: at first render, when scrolled into view, or on hover and keyboard focus.</ApiRow>
+  <ApiRow name="replayKey" type="unknown">Plays the scramble again whenever this value changes. Not used with `trigger="hover"`.</ApiRow>
   <ApiRow name="duration" type="number" default="0.8">Seconds until the last character resolves.</ApiRow>
   <ApiRow name="speed" type="number" default="40">Milliseconds between random-character swaps.</ApiRow>
   <ApiRow name="characters" type="string" default="A–Z, a–z, 0–9">Characters drawn while scrambling.</ApiRow>

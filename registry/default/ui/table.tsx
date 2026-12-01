@@ -3,11 +3,21 @@ import type { ComponentPropsWithoutRef } from "react"
 
 import { cn } from "@/lib/utils"
 
-function Table({ className, ...props }: ComponentPropsWithoutRef<"table">) {
+function Table({
+  className,
+  containerClassName,
+  ...props
+}: ComponentPropsWithoutRef<"table"> & {
+  /**
+   * Classes for the scrolling wrapper. The header sticks to it, so limit its
+   * height, or pass `overflow-visible` to stick to the page instead.
+   */
+  containerClassName?: string
+}) {
   return (
     <div
       data-slot="table-container"
-      className="relative w-full overflow-x-auto"
+      className={cn("relative w-full overflow-x-auto", containerClassName)}
     >
       {/* No table-wide tabular-nums: in some fonts it also widens spaces and
           punctuation to figure width. Apply it to numeric cells only. */}

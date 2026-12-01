@@ -12,12 +12,17 @@ export default function MenuLinkDemo() {
   return (
     <Menu>
       <MenuTrigger render={<Button variant="secondary" />}>
-        Open menu
+        Help
       </MenuTrigger>
       <MenuPopup>
-        <MenuItem render={<Link href="/docs" />}>Docs</MenuItem>
-        <MenuItem render={<Link href="/particles" />}>
-          Particles
+        <MenuItem render={<Link href="/docs/get-started" />}>
+          Get started
+        </MenuItem>
+        <MenuItem render={<Link href="/docs/accessibility" />}>
+          Accessibility
+        </MenuItem>
+        <MenuItem render={<Link href="/docs/changelog" />}>
+          Changelog
         </MenuItem>
       </MenuPopup>
     </Menu>

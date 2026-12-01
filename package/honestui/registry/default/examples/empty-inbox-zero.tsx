@@ -10,11 +10,11 @@ import {
 
 export default function EmptyInboxZero() {
   return (
-    <Empty className="border">
+    <Empty>
       <EmptyHeader>
         <EmptyMedia variant="icon"><InboxIcon /></EmptyMedia>
-        <EmptyTitle>Inbox zero</EmptyTitle>
-        <EmptyDescription>No unread notifications are waiting for you.</EmptyDescription>
+        <EmptyTitle>All caught up</EmptyTitle>
+        <EmptyDescription>You have read every notification.</EmptyDescription>
       </EmptyHeader>
     </Empty>
   )

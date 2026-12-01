@@ -9,24 +9,26 @@ import {
   InputGroupButton,
   InputGroupInput,
 } from "@/registry/default/ui/input-group";
+import { Label } from "@/registry/default/ui/label";
 
 export default function InputGroupSearch() {
+  const id = React.useId();
   const [query, setQuery] = React.useState("");
 
   return (
-    <div className="w-full max-w-sm space-y-2">
-      <label className="text-sm font-medium" htmlFor="component-search">
-        Search components
-      </label>
+    <div className="grid w-full max-w-sm gap-2">
+      <Label htmlFor={id}>
+        Search products
+      </Label>
       <InputGroup>
         <InputGroupAddon>
           <SearchIcon aria-hidden="true" />
         </InputGroupAddon>
         <InputGroupInput
-          id="component-search"
+          id={id}
           value={query}
           onChange={(event) => setQuery(event.target.value)}
-          placeholder="Try “dialog”"
+          placeholder="Try “lamp”"
           type="search"
         />
         {query && (
@@ -42,7 +44,7 @@ export default function InputGroupSearch() {
         )}
       </InputGroup>
       <p className="text-sm text-muted-foreground" aria-live="polite">
-        {query ? `Current query: ${query}` : "Enter a component name."}
+        {query ? `Searching for ${query}` : "Enter a product name."}
       </p>
     </div>
   );

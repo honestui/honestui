@@ -341,7 +341,8 @@ function PermissionMatrixGrid({ maxHeight = "28rem", className, style, ...rest }
       const role = roles[col - 1]
       const resourceId = rows[row - 1].resource.id
       const current = getCellValue(grants, role.id, resourceId)
-      const key = event.key.toLowerCase()
+      // With a modifier the letter belongs to the browser, such as select all.
+      const key = event.ctrlKey || event.metaKey || event.altKey ? "" : event.key.toLowerCase()
       handled = true
       if (event.key === " " || event.key === "Enter") changeCell(role, resourceId, cycleCellValue(current))
       else if (key === "a") changeCell(role, resourceId, "allow")

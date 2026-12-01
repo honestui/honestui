@@ -1,75 +1,15 @@
 ---
 title: Undoable Action
-description: Apply a change on screen at once, hold the request behind a visible countdown with Undo, and send it only when the time runs out.
+description: Make a change on screen at once, offer Undo during a countdown, and send the request only when it ends.
 ---
 
 <ComponentPreview name="undoable-action-demo" previewClassName="h-auto min-h-[460px]" />
 
 ## Overview
 
-Undoable Action is the "Archived 3 conversations · Undo" bar. The change happens on screen the moment someone asks for it, but the request waits behind a short countdown. Undo during the countdown takes the change back and nothing is ever sent. When the countdown ends, the request goes out.
+Undoable Action is the "Archived 3 conversations · Undo" bar. The change shows at once, but the request waits behind a short countdown. Undo takes the change back, and nothing is ever sent.
 
-This suits actions that are easy to trigger and annoying to reverse on the server: archiving, deleting, moving, or bulk edits. Nobody is asked "Are you sure?", and a slip costs one click.
-
-It differs from [Async Action](/docs/product/async-action), which sends the request at once and offers Undo afterwards only when the server can reverse the action. Use Async Action when the server has a real reversal. Use Undoable Action when it does not, or when you would rather not call it.
-
-Undoable Action does not send requests or store anything. You pass the change to make on screen and the request to send. It decides when to send it and when to take the change back.
-
-## Anatomy
-
-<Anatomy title="UndoableAction">
-  <AnatomyItem name="useUndoableAction" description="The queue: applies changes, runs countdowns, and sends requests" />
-  <AnatomyItem name="UndoBar" description="One region listing what is waiting or failed">
-    <AnatomyItem name="Entry" description="One action">
-      <AnatomyItem name="Countdown" description="A ring that empties, and the seconds left" />
-      <AnatomyItem name="Message" description="What happened, in the past tense" />
-      <AnatomyItem name="Undo" description="While the countdown runs" />
-      <AnatomyItem name="Retry and Dismiss" description="After the request fails" />
-    </AnatomyItem>
-    <AnatomyItem name="Announcement" description="A polite status region, one sentence per event" />
-  </AnatomyItem>
-</Anatomy>
-
-Installing `undoable-action` brings `Button` along as a registry dependency.
-
-## Behavior
-
-### The countdown
-
-`run` calls your `apply` at once, adds an entry to the bar, and starts its countdown, six seconds unless you pass `duration`. While it runs, the entry offers Undo. When it ends, `commit` is called and the entry shows a spinner until the request settles.
-
-The countdown holds while a mouse pointer is over the bar, while focus is inside it, and while the browser tab is hidden. Reading the message, reaching for Undo with the keyboard, or switching tabs never lets an action slip through.
-
-### Undo
-
-Undo runs the rollback that `apply` returned and removes the entry. `commit` is never called, so the server never hears of the action. `onUndo` runs afterwards.
-
-### Failure
-
-When `commit` rejects, the rollback runs, so the change is taken back on screen, and the entry stays with the error, Retry, and Dismiss. Retry applies the change again and sends it straight away, without another countdown: the person has already decided. `onError` runs with the error.
-
-### Several actions
-
-Each action has its own entry and countdown, listed oldest first. At most three wait at once unless you pass `max`; a fourth sends the oldest straight away.
-
-### Leaving the page
-
-When the component that called the hook unmounts, every waiting action is sent: nobody undid it, so it stands. A browser tab that closes during the countdown cannot run JavaScript reliably, so keep countdowns short and call `flush` from your own navigation if it matters.
-
-## Accessibility
-
-`UndoBar` is a labelled region with a polite status inside it. Each new action is announced once with how long Undo stays available, such as "Archived 3 conversations. Undo is available for 6 seconds." Undo and failure are announced too. The ticking seconds are hidden from screen readers, so nothing chatters.
-
-Because focus inside the bar holds every countdown, a keyboard or screen reader user has as long as they need to reach Undo. Each Undo button is named after its action, such as "Undo: Archived 3 conversations".
-
-Undo removes the button that was pressed. Focus then moves to the next button in the bar, or to the bar itself when it is empty, so the next <kbd>Tab</kbd> continues from there.
-
-The countdown ring follows reduced motion by stepping in tenths instead of sweeping. Failures carry an icon and a sentence, not color alone.
-
-| Key | Action |
-| --- | --- |
-| <kbd>Tab</kbd> | Move into the bar, which holds every countdown, then across Undo, Retry, and Dismiss |
-| <kbd>Enter</kbd> or <kbd>Space</kbd> | Activate the focused button |
+Use it for actions that are easy to trigger and hard to reverse, such as archiving, deleting, or bulk edits. It replaces an "Are you sure?" dialog. If the server can reverse the action, use [Async Action](/docs/product/async-action), which sends the request at once and offers Undo afterwards. For something that must never happen by accident, keep an [Alert Dialog](/docs/components/alert-dialog).
 
 ## Installation
 
@@ -114,97 +54,157 @@ The countdown ring follows reduced motion by stepping in tenths instead of sweep
 Call the hook where the list's state lives, run an action from any control, and render one bar:
 
 ```tsx
+import * as React from "react"
+
 import { UndoBar, useUndoableAction } from "@/components/ui/undoable-action/undoable-action"
 
-const undoable = useUndoableAction()
+type Conversation = { id: string; subject: string }
 
-const archive = (ids: string[]) =>
-  undoable.run({
-    message: `Archived ${ids.length} conversations`,
-    apply: () => {
-      setInbox((current) => current.filter((item) => !ids.includes(item.id)))
-      return () => setInbox((current) => restoreOrder(current, ids))
-    },
-    commit: ({ signal }) => api.archive(ids, { signal }),
-  })
+export function Inbox({ conversations }: { conversations: Conversation[] }) {
+  const [archivedIds, setArchivedIds] = React.useState<string[]>([])
+  const undoable = useUndoableAction()
 
-<UndoBar action={undoable} className="fixed inset-x-4 bottom-4 mx-auto max-w-md" />
+  const archive = (conversation: Conversation) =>
+    undoable.run({
+      message: `Archived “${conversation.subject}”`,
+      apply: () => {
+        setArchivedIds((ids) => [...ids, conversation.id])
+        return () => setArchivedIds((ids) => ids.filter((id) => id !== conversation.id))
+      },
+      // `api` is your own client.
+      commit: () => api.archive(conversation.id),
+    })
+
+  return (
+    <>
+      {conversations
+        .filter((conversation) => !archivedIds.includes(conversation.id))
+        .map((conversation) => (
+          <button key={conversation.id} onClick={() => archive(conversation)}>
+            Archive {conversation.subject}
+          </button>
+        ))}
+      <UndoBar action={undoable} />
+    </>
+  )
+}
 ```
 
-Place the bar where it belongs in your layout: under a list, or fixed to the bottom of the screen. It takes no space while the queue is empty.
+- `apply` makes the change on screen and returns a function that takes it back. Write `message` in the past tense.
+- Call the hook above anything the action removes. When the component that called it unmounts, every waiting action is sent.
+- Keep `UndoBar` mounted. It takes no space while empty. Place it under the list, or fix it to the bottom of the screen with `className`.
 
-### Wording
+## Examples
 
-Write `message` in the past tense, because on screen the action has already happened. The other sentences come from `labels`, which also translates the bar:
+### Every state
 
-```tsx
-<UndoBar
-  action={undoable}
-  labels={{
-    failed: (message, error) => `${message} did not go through: ${describe(error)}`,
-  }}
-/>
-```
+Counting down, sending, and failed. This is a still picture, so its buttons do nothing.
+
+<ComponentPreview name="undoable-action-states" previewClassName="h-auto min-h-[220px]" />
+
+### Failure and retry
+
+The first delete fails. The file comes back with Retry, which sends it again without another countdown. `labels.failed` writes the sentence.
+
+<ComponentPreview name="undoable-action-failure" previewClassName="h-auto min-h-[300px]" />
+
+### Several at once, and send now
+
+`max` is 2 here, so a third invite sends the oldest straight away. "Send now" calls `flush`, which you can also call from your own navigation.
+
+<ComponentPreview name="undoable-action-flush" previewClassName="h-auto min-h-[260px]" />
+
+## Behavior
+
+**The countdown.** It lasts six seconds unless you pass `duration`. It holds while a mouse is over the bar, while focus is inside it, and while the tab is hidden.
+
+**Failure.** When `commit` rejects, the change is taken back on screen and the entry stays with Retry and Dismiss.
+
+**Closing the tab.** A tab that closes during the countdown may never send the request. Keep countdowns short, and do not use this where losing the action would matter.
+
+## Accessibility
+
+Each action is announced once with how long Undo stays available. Undo and failure are announced too, but the ticking seconds are not. Focus inside the bar holds every countdown, so keyboard and screen reader users have as long as they need.
+
+Each Undo button is named after its action. When it removes itself, focus moves to the next button in the bar, or to the bar. With reduced motion, the ring steps instead of sweeping.
+
+| Key | Action |
+| --- | --- |
+| <kbd>Tab</kbd> | Move into the bar, which holds every countdown, then across Undo, Retry, and Dismiss |
+| <kbd>Enter</kbd> or <kbd>Space</kbd> | Activate the focused button |
 
 ## Don't do this
 
 ### Sending the request first
 
 ```tsx
-// Bad. The archive is already on the server, so Undo here only hides the truth.
+// Bad. The archive is already on the server, so Undo only changes the screen.
+apply: () => {
+  api.archive(ids)
+  removeRows(ids)
+},
 commit: () => Promise.resolve(),
-apply: () => { api.archive(ids); removeRows(ids) },
 ```
 
-Send the request from `commit`. If it must go out at once, use [Async Action](/docs/product/async-action) with a real `undo`.
+```tsx
+// Good. The request goes out only when nobody undid the change.
+apply: () => removeRows(ids),
+commit: () => api.archive(ids),
+```
+
+Here `removeRows` returns the function that puts the rows back.
 
 ### Calling the hook inside the row
 
-The row disappears when `apply` runs, and a hook inside it would unmount with it, sending the request at once. Call the hook in the list, as in Usage.
+```tsx
+// Bad. The row disappears, the hook unmounts with it, and the request is sent at once.
+function ConversationRow() {
+  const undoable = useUndoableAction()
+}
+```
 
-## Examples
-
-### Failure and retry
-
-The first delete to reach the server is rejected. The file comes back, and the bar offers Retry, which sends the delete again without another countdown.
-
-<ComponentPreview name="undoable-action-failure" previewClassName="h-auto min-h-[300px]" />
+```tsx
+// Good. Call the hook in the list, and pass `archive` to each row.
+function Inbox() {
+  const undoable = useUndoableAction()
+}
+```
 
 ## API reference
 
 ### useUndoableAction
 
-`useUndoableAction(options?)` returns the queue.
+`useUndoableAction(options?)` returns the queue. Options are read once, when the component mounts.
 
 | Option | Type | Default | Description |
 | --- | --- | --- | --- |
-| `duration` | number | `6000` | The countdown, in milliseconds. |
-| `max` | number | `3` | How many actions may wait at once before the oldest is sent. |
+| `duration` | `number` | `6000` | The countdown, in milliseconds. |
+| `max` | `number` | `3` | How many actions may wait at once before the oldest is sent. |
+
+### run options
+
+| Option | Type | Default | Description |
+| --- | --- | --- | --- |
+| `message` | `string` | Required | What happened, in the past tense. |
+| `commit` | `({ signal }) => Promise<TResult>` | Required | The request, sent when the countdown ends. |
+| `apply` | `() => (() => void) \| void` | None | Makes the change on screen and returns its rollback. |
+| `duration` | `number` | The queue's | This action's countdown. |
+| `onCommit` | `(result) => void` | None | Runs after the request resolves. |
+| `onUndo` | `() => void` | None | Runs after Undo. |
+| `onError` | `(error) => void` | None | Runs after the request rejects and the rollback has run. |
 
 ### The queue
 
 | Property | Type | Description |
 | --- | --- | --- |
 | `entries` | `UndoableEntry[]` | Waiting, committing, and failed actions, oldest first. |
-| `paused` | boolean | Something is holding the countdowns. |
+| `paused` | `boolean` | Something is holding the countdowns. |
 | `run` | `(options) => string` | Applies a change, starts its countdown, and returns its id. |
 | `undo` | `(id) => void` | Takes back a waiting action. |
 | `retry` | `(id) => void` | Re-applies a failed action and sends it now. |
 | `dismiss` | `(id) => void` | Removes a failed entry, or sends a waiting one now. |
 | `setPaused` | `(reason, paused) => void` | Holds or releases the countdowns, for your own reasons such as an open dialog. |
 | `flush` | `() => void` | Sends every waiting action now. |
-
-### run options
-
-| Option | Type | Default | Description |
-| --- | --- | --- | --- |
-| `message` | string | Required | What happened, in the past tense. |
-| `commit` | `({ signal }) => Promise<TResult>` | Required | The request, sent when the countdown ends. |
-| `apply` | `() => (() => void) \| void` | None | Makes the change on screen and returns its rollback. |
-| `duration` | number | The queue's | This action's countdown. |
-| `onCommit` | `(result) => void` | None | Runs after the request resolves. |
-| `onUndo` | `() => void` | None | Runs after Undo. |
-| `onError` | `(error) => void` | None | Runs after the request rejects and the rollback has run. |
 
 ### UndoBar
 

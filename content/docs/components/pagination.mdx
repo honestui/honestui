@@ -1,35 +1,15 @@
 ---
 title: Pagination
-description: Move through a collection that is split into numbered pages.
+description: Links for moving through a long list that is split into numbered pages.
 ---
 
-<ComponentPreview name="pagination-demo" />
+<ComponentPreview name="pagination-demo" previewClassName="h-auto min-h-[200px] sm:min-h-[200px]" />
 
 ## Overview
 
-Use Pagination when a long collection is split into discrete, addressable pages: search results, tables, audit logs, directories. Numbered pages give people a mental map of the whole set ("128 results, I'm on page 3") and direct access to specific positions — two things infinite scroll cannot provide.
+Use Pagination for search results, tables, and archives where people want to jump to a page, share its address, or come back to it. It gives you the links and their styling. You work out which pages to show.
 
-Build every page link from the real result count and keep the current page both visibly and programmatically marked. See [Don't do this](#dont-do-this) for the mistakes that break that contract.
-
-## Anatomy
-
-Pagination includes previous and next controls, numbered page links wrapped in list items, an ellipsis for skipped ranges, and the marked current page. It renders a `<nav>` landmark labeled "pagination", so screen-reader users can jump to it directly. `PaginationLink` styles itself as a ghost button and switches to the outline treatment when active; Previous and Next collapse to icon-only buttons on small screens.
-
-## Usage guidance
-
-Prefer links over click handlers: real `href` values mean every page is openable, copyable, shareable, and works before hydration. Show enough neighboring numbers for people to step locally (typically one or two each side) and use `PaginationEllipsis` to compress distant ranges rather than rendering fifty links.
-
-Disable or omit Previous and Next only at the true boundaries of the collection. On the first page there is no previous page; pretending otherwise sends people to a broken state. The component has no built-in disabled styling for these controls — mark boundaries with `aria-disabled` and drop the click handler, as the demo does.
-
-## Accessibility
-
-The wrapper emits `<nav aria-label="pagination">`, and `PaginationLink` sets `aria-current="page"` whenever you pass `isActive`, so assistive technology announces "current page" instead of just reading another number. That attribute is the entire mechanism for communicating position — never fake it with styling alone.
-
-Previous and Next carry built-in accessible names ("Go to previous page", "Go to next page"), which matter most when they collapse to icons on small screens. `PaginationEllipsis` hides its dots from assistive technology and announces "More pages" so skipped ranges are not read as silence.
-
-Links show visible focus rings through their button styling. Colors come from theme tokens, so active, hover, and default states adapt to dark mode automatically. Page-number targets are button-sized; leave extra spacing if pagination is a primary touch control on mobile.
-
-There is no loading state: render your own progress feedback near the collection while new pages fetch.
+For a short list, show everything. For the steps of a task, use [Progress](/docs/components/progress).
 
 ## Installation
 
@@ -49,6 +29,14 @@ There is no loading state: render your own progress feedback near the collection
 
 <Steps>
 
+<Step>Install the following dependencies:</Step>
+
+```bash
+npm install @base-ui/react
+```
+
+<Step>Add the [Button](/docs/components/button) component, which supplies the link styles.</Step>
+
 <Step>Copy and paste the following code into your project.</Step>
 
 <ComponentSource name="pagination" title="components/ui/pagination.tsx" />
@@ -67,40 +55,105 @@ There is no loading state: render your own progress feedback near the collection
 import {
   Pagination,
   PaginationContent,
-  PaginationEllipsis,
   PaginationItem,
   PaginationLink,
   PaginationNext,
   PaginationPrevious,
 } from "@/components/ui/pagination";
+
+export function ResultPages({
+  page,
+  pageCount,
+}: {
+  page: number;
+  pageCount: number;
+}) {
+  const pages = Array.from({ length: pageCount }, (_, index) => index + 1);
+
+  return (
+    <Pagination>
+      <PaginationContent>
+        {page > 1 && (
+          <PaginationItem>
+            <PaginationPrevious href={`?page=${page - 1}`} />
+          </PaginationItem>
+        )}
+        {pages.map((number) => (
+          <PaginationItem key={number}>
+            <PaginationLink href={`?page=${number}`} isActive={number === page}>
+              {number}
+            </PaginationLink>
+          </PaginationItem>
+        ))}
+        {page < pageCount && (
+          <PaginationItem>
+            <PaginationNext href={`?page=${page + 1}`} />
+          </PaginationItem>
+        )}
+      </PaginationContent>
+    </Pagination>
+  );
+}
 ```
+
+For client-side routing, pass your framework's link through `render`:
 
 ```tsx
-<Pagination>
-  <PaginationContent>
-    <PaginationItem>
-      <PaginationPrevious href="?page=1" />
-    </PaginationItem>
-    <PaginationItem>
-      <PaginationLink href="?page=1" isActive>
-        1
-      </PaginationLink>
-    </PaginationItem>
-    <PaginationItem>
-      <PaginationEllipsis />
-    </PaginationItem>
-    <PaginationItem>
-      <PaginationNext href="?page=2" />
-    </PaginationItem>
-  </PaginationContent>
-</Pagination>
+import Link from "next/link";
+
+<PaginationLink render={<Link href="?page=2" />}>2</PaginationLink>
 ```
 
-Pass `render={<Link href="..." />}` to compose with your router while keeping pagination styling. Override the landmark label per instance with `aria-label` when several paginated collections share a view.
+With many pages, show the first, the last, and those around the current one, with `PaginationEllipsis` in the gaps. The code of the demo at the top does this.
+
+## Examples
+
+### With a list and result count
+
+Say which rows are showing. On the first and last page, the Previous or Next link is off.
+
+<ComponentPreview name="pagination-results" />
+
+### Numbers only
+
+For a handful of pages.
+
+<ComponentPreview name="pagination-compact" previewClassName="h-auto min-h-[200px] sm:min-h-[200px]" />
+
+### Previous and next only
+
+For reading in order, such as a changelog. Each end leaves out the link that leads nowhere.
+
+<ComponentPreview name="pagination-mini" previewClassName="h-auto min-h-[220px] sm:min-h-[220px]" />
+
+## Anatomy
+
+<Anatomy title="Pagination">
+  <AnatomyItem name="Pagination" description="The nav landmark">
+    <AnatomyItem name="PaginationContent" description="The list">
+      <AnatomyItem name="PaginationItem" description="One list item, around each part below">
+        <AnatomyItem name="PaginationPrevious" description="Link to the page before. Icon only on small screens" />
+        <AnatomyItem name="PaginationLink" description="Link to one page" />
+        <AnatomyItem name="PaginationEllipsis" description="Dots for skipped pages" />
+        <AnatomyItem name="PaginationNext" description="Link to the page after. Icon only on small screens" />
+      </AnatomyItem>
+    </AnatomyItem>
+  </AnatomyItem>
+</Anatomy>
+
+## Accessibility
+
+The wrapper is a navigation landmark named "Pagination". `isActive` sets `aria-current="page"`. Previous and Next are named "Go to previous page" and "Go to next page", and the dots are read as "More pages". Their arrows flip in right-to-left layouts.
+
+You must:
+
+- Name each one with `aria-label`, such as "Invoices", when a page has more than one.
+- Turn a link off by leaving out its `href` and setting `aria-disabled="true"`. The component has no disabled style, so add one.
+- Announce the new range, or move focus to the list, when pages change without a page load.
 
 ## Don't do this
 
-### Paging with onClick buttons
+### Page numbers without an address
 
 ```tsx
 // Bad
@@ -109,74 +162,35 @@ Pass `render={<Link href="..." />}` to compose with your router while keeping pa
 
 ```tsx
 // Good
-<PaginationLink href="?page=2" onClick={softNavigate}>2</PaginationLink>
+<PaginationLink href="?page=2">2</PaginationLink>
 ```
 
-Without an `href`, a page number is not a link: it cannot be opened in a new tab, copied, or revisited after refresh, and the URL no longer describes what is on screen. Keep the `href` as the source of truth and intercept the click only to avoid a full reload.
+Without an `href`, the link can't be reached with Tab, opened in a new tab, or shared.
 
-### Omitting the current-page marker
+### Showing the current page with color only
 
 ```tsx
 // Bad
-{pages.map((p) => (
-  <PaginationLink key={p} href={`?page=${p}`}>{p}</PaginationLink>
-))}
+<PaginationLink href="?page=3" className="bg-muted">3</PaginationLink>
 ```
 
 ```tsx
 // Good
-<PaginationLink href={`?page=${page}`} isActive>{page}</PaginationLink>
+<PaginationLink href="?page=3" isActive>3</PaginationLink>
 ```
 
-Styling alone does not travel: without `isActive`, no `aria-current="page"` is emitted and screen-reader users hear an unordered list of identical numbers with no way to know where they are. Mark exactly one link per pagination control.
-
-### Hard-coding the page count
-
-```tsx
-// Bad
-{[1, 2, 3].map((p) => (
-  <PaginationLink key={p} href={`?page=${p}`} isActive={p === page}>
-    {p}
-  </PaginationLink>
-))}
-```
-
-```tsx
-// Good
-{lastPage > 3 && <PaginationEllipsis />}
-{/* Render pages from total count / pageSize */}
-```
-
-A fixed `[1, 2, 3]` breaks silently the day the collection grows past three pages: pages four and beyond become unreachable even though Next keeps promising them. Derive the range from the actual item count, and use the ellipsis once the honest range no longer fits.
-
-## Examples
-
-### Results with page position
-
-State which slice is visible above the controls so people can orient before choosing a page.
-
-<ComponentPreview name="pagination-results" />
-
-### Compact controls
-
-Numbered links only, for short collections where Previous and Next add noise.
-
-<ComponentPreview name="pagination-compact" />
-
-### Previous and next only
-
-For linear browsing where jumping to arbitrary pages has no value.
-
-<ComponentPreview name="pagination-mini" />
+Screen readers hear a row of numbers and not which one is current.
 
 ## API reference
 
-All parts forward their matching native element props. `Pagination` renders a `<nav aria-label="pagination">`; `PaginationContent` renders a `<ul>`; `PaginationItem` renders an `<li>`; `PaginationEllipsis` renders an `aria-hidden` span with a visually hidden "More pages" label.
+`Pagination`, `PaginationContent`, `PaginationItem`, and `PaginationEllipsis` accept the props of the `nav`, `ul`, `li`, and `span` they render.
 
-| Prop | Component | Values | Default |
+`PaginationLink`, `PaginationPrevious`, and `PaginationNext` accept link props plus:
+
+| Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `isActive` | `PaginationLink` | boolean | `false` |
-| `size` | `PaginationLink` | Button sizes (`icon`, `default`, …) | `"icon"` |
-| `render` | `PaginationLink`, Previous, Next | Base UI `render` element | — |
+| `isActive` | boolean | `false` | Marks the current page. Shown as a secondary button; the others are ghost buttons. |
+| `size` | [Button](/docs/components/button) sizes | `"icon"` | Size. Previous and Next use `"default"`. |
+| `render` | element or function | `<a>` | Swap in a router link. |
 
-`PaginationLink` emits `aria-current="page"` and `data-active` when `isActive` is true, and styles itself via Button variants: `ghost` normally, `outline` when active. `PaginationPrevious` and `PaginationNext` are preset links with "Go to previous page" and "Go to next page" labels plus chevron icons; they hide their text below the `sm` breakpoint.
+Previous and Next have fixed text and icons. For other wording, use `PaginationLink` with `size="default"`.

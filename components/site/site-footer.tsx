@@ -1,7 +1,8 @@
-import { BrandWordmark } from "@/components/brand-wordmark"
+import { BrandMark } from "@/components/brand-mark"
 import { IntentLink } from "@/components/landing/intent-link"
 import styles from "@/components/landing/landing.module.css"
 import { Tide } from "@/components/landing/tide"
+import { FooterMark } from "@/components/site/footer-mark"
 
 const groups = [
   {
@@ -40,7 +41,7 @@ export function SiteFooter({ short = false }: { short?: boolean }) {
       <Tide flipped />
       <div className={styles.footerInner}>
         <div className={styles.footerBrand}>
-          <BrandWordmark className="text-[17px]" markClassName="size-7" />
+          <BrandMark className="size-11" />
           <p>
             <a href="https://connorlove.com" rel="noreferrer" target="_blank">
               Made by <span>Connor</span>
@@ -61,6 +62,7 @@ export function SiteFooter({ short = false }: { short?: boolean }) {
           </nav>
         ))}
       </div>
+      <FooterMark />
     </footer>
   )
 }

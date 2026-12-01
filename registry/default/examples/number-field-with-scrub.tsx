@@ -9,9 +9,9 @@ import {
 
 export default function NumberFieldDemoWithScrub() {
   return (
-    <NumberField className="w-full max-w-64" defaultValue={0}>
-      <NumberFieldScrubArea label="Quantity" />
-      <NumberFieldGroup>
+    <NumberField className="w-44" defaultValue={120} min={0}>
+      <NumberFieldScrubArea label="Nightly rate" />
+      <NumberFieldGroup className="w-full">
         <NumberFieldDecrement />
         <NumberFieldInput />
         <NumberFieldIncrement />

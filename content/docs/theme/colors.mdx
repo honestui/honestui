@@ -1,15 +1,31 @@
 ---
 title: Colors
-description: Use Honest UI's semantic foreground, background, border, overlay, and visualization color tokens across light and dark themes.
+description: Every color token for text, backgrounds, borders, overlays, and charts, in light and dark.
 ---
 
-Honest UI names colors by purpose. Components ask for a primary foreground, an accent background, or a danger border; the theme then resolves that role to an appropriate value. This keeps the code understandable and lets light, dark, accent, and neutral palettes change without renaming component classes.
+Colors are named for what they do: primary text, an accent background, a danger border. The theme supplies the right value for light, dark, and your accent color.
 
-Use the `--hui-color-*` tokens on this page in application and component code. The lower-level `--hui-neutral-*`, `--hui-accent-*`, `--hui-danger-*`, `--hui-attention-*`, and `--hui-success-*` scales feed these roles and are intended for building the theme itself.
+Use the `--hui-color-*` tokens on this page. The raw scales behind them (`--hui-neutral-*`, `--hui-accent-*`, `--hui-danger-*`, `--hui-attention-*`, and `--hui-success-*`) are for building a palette.
+
+## Change the palette
+
+Blue and gray are the defaults. Set these attributes on the same element as `data-theme` to change them:
+
+```html
+<html
+  data-theme="dark"
+  data-accent-color="orange"
+  data-gray-color="slate"
+>
+```
+
+Accents: `indigo`, `orange`, and `mint`. Grays: `gray`, `mauve`, `slate`, and `sage`. For any other color, define the complete scale yourself.
+
+<ComponentPreview name="theme-scopes" previewClassName="h-auto min-h-[420px]" />
 
 ## Foreground colors
 
-Foreground tokens are for text, icons, and other content placed over a background.
+For text and icons.
 
 <TokenTable
   caption="Honest UI foreground color tokens"
@@ -36,7 +52,7 @@ Foreground tokens are for text, icons, and other content placed over a backgroun
 
 ## Background colors
 
-Background tokens define page surfaces, containers, selection states, and semantic emphasis.
+For pages, panels, selected items, and status fills. Put `emphasis` foregrounds on the matching `emphasis` backgrounds.
 
 <TokenTable
   caption="Honest UI background color tokens"
@@ -68,7 +84,7 @@ Background tokens define page surfaces, containers, selection states, and semant
 
 ## Border colors
 
-Border tokens define separators, control boundaries, focus treatment, and semantic states.
+For dividers, control outlines, focus, and status.
 
 <TokenTable
   caption="Honest UI border color tokens"
@@ -97,7 +113,7 @@ Border tokens define separators, control boundaries, focus treatment, and semant
 
 ## Overlay colors
 
-Overlay scales provide 12 opacity steps. `base` follows the active theme—black in light mode and white in dark mode. The `black` and `white` scales keep their hue fixed, which is useful for media scrims and effects whose direction must not change with the theme.
+Transparent layers in 12 steps. `base` is black in light mode and white in dark mode. `black` and `white` stay the same in both, for use over photos and video.
 
 <TokenTable
   caption="Honest UI overlay color tokens"
@@ -113,11 +129,9 @@ Overlay scales provide 12 opacity steps. `base` follows the active theme—black
   ]}
 />
 
-Choose the lightest step that still communicates the layer and preserves contrast for content above and below it. An overlay does not replace dialog semantics, focus management, or an accessible name.
-
 ## Visualization colors
 
-Four steps are available in each of 14 visualization families. Step `6` is the lightest supplied value, `8` provides more separation, `9` is the main solid color, and `11` is suited to stronger foreground use. Their exact appearance changes between light and dark themes.
+For charts. Each of the 14 color families has four steps, from `6` (lightest) to `9` (the main solid color) and `11` (strong enough for text).
 
 <TokenTable
   caption="Honest UI visualization color tokens"
@@ -132,25 +146,11 @@ Four steps are available in each of 14 visualization families. Step `6` is the l
   ]}
 />
 
-Visualization colors are not a promise that every pair has sufficient contrast or is distinguishable for every form of color vision. Label series directly where possible, keep a stable series-to-color mapping, and add shapes, line styles, patterns, or text when color would otherwise carry the meaning alone. See [Chart configuration](/docs/charts/chart-config) for chart-specific color setup.
-
-## Change the palette
-
-Blue and gray are the defaults provided by `data-theme`. Set optional palette attributes on the same element to switch the accent or neutral source values:
-
-```html
-<html
-  data-theme="dark"
-  data-accent-color="orange"
-  data-gray-color="slate"
->
-```
-
-Supported accent overrides are `indigo`, `orange`, and `mint`. Supported neutral choices are `gray`, `mauve`, `slate`, and `sage`. An unsupported value does not create a fallback palette; use one of the documented values or define the complete source scale yourself.
+Not every pair is easy to tell apart, especially for people with color blindness. Label series directly, or add shapes and patterns. See [Chart configuration](/docs/charts/chart-config) to set chart colors.
 
 ## Tailwind usage
 
-Map each product state to complete, static class strings so Tailwind can detect them at build time:
+Write each class out in full so Tailwind can find it:
 
 ```tsx
 const statusClass = {
@@ -162,7 +162,13 @@ const statusClass = {
     "border-[var(--hui-color-border-danger-primary)] bg-[var(--hui-color-background-danger-primary)] text-[var(--hui-color-foreground-danger-primary)]",
 } as const
 
-export function Status({ status, children }) {
+export function Status({
+  status,
+  children,
+}: {
+  status: keyof typeof statusClass
+  children: React.ReactNode
+}) {
   return (
     <span
       className={`rounded-[var(--hui-radius-full)] border px-[var(--hui-space-3)] py-[var(--hui-space-1)] ${statusClass[status]}`}
@@ -173,13 +179,10 @@ export function Status({ status, children }) {
 }
 ```
 
-Do not interpolate a token fragment into a class name. Tailwind must see the complete class string in source. Read [Tailwind CSS](/docs/theme/tailwind) for typed shorthand and optional aliases.
+See [Tailwind CSS](/docs/theme/tailwind) for shorter forms.
 
-## Color checks before release
+## Check your colors
 
-- Pair emphasis backgrounds with the matching emphasis foreground token. Mint intentionally resolves to dark accent-contrast text, while indigo and orange resolve to light text.
-- Keep default, hover, active, focus, disabled, invalid, warning, success, and destructive states distinct in both themes.
-- Check WCAG contrast with the rendered color pair. A semantic name describes intent; it does not prove contrast in every custom combination.
-- Never rely on color alone for status, validation, selection, or chart meaning. Add text, icons, patterns, or another persistent cue.
-- Verify forced-colors mode and avoid overriding system colors when doing so would hide native accessibility behavior.
-- Prefer semantic tokens over raw OKLCH values in component code. Override the palette or semantic role in one owned location when the whole product needs to change.
+- Check contrast on the colors people see. A token's name does not guarantee it once you change values.
+- Never use color alone for status, selection, or chart meaning. Add text, an icon, or a pattern.
+- Look at hover, focus, disabled, and invalid states in both themes.

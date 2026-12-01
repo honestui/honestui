@@ -1,35 +1,15 @@
 ---
 title: Skeleton
-description: Reserve layout space while content is loading.
+description: Gray placeholder shapes that hold space while content loads.
 ---
 
 <ComponentPreview name="skeleton-demo" />
 
 ## Overview
 
-Use Skeleton to reserve space while content is loading, so the page around the data keeps its shape instead of collapsing and jumping when values arrive. Skeletons are useful for cards, tables, lists, avatars, charts, and any region whose layout is known before its contents are.
+Skeleton stands in for content that has not arrived, so the page keeps its shape and nothing jumps. Use it for cards, lists, tables, and images when you know roughly what the result looks like.
 
-## Anatomy
-
-A skeleton is a single placeholder shape: a muted surface with a lighter band that suggests motion. It takes whatever size and radius you give it. That is the whole component — which means every decision about what it communicates lives in how you compose it.
-
-## When to use skeletons
-
-Skeletons buy you something specific: stable layout during short, predictable loads. They work best when the final shape is known and the wait is brief. For long operations, pair the placeholders with plain language ("Loading your invoices…"); for fast ones, delay showing skeletons briefly so they don't flash for 100 ms and vanish.
-
-Match each placeholder to the geometry of what replaces it — circle for avatar, full-width bar for a line of text, block for an image — without reproducing every element. A rough rhythm is the goal; a wireframe of the entire page is noise. Keep the total number of animated shapes low; a page of shimmering rectangles reads as broken rather than busy.
-
-## Accessibility
-
-Skeletons have no semantic meaning by default — a screen reader encounters empty `div`s and announces nothing. That silence is mostly right (the shapes carry no information), but it must not leave people without status:
-
-- Mark placeholder shapes `aria-hidden="true"` to make their decoration explicit.
-- Set `aria-busy="true"` on the containing region whose contents are still loading, and clear it when data arrives.
-- Provide one status message for the whole region — visually hidden text or a polite live region such as "Loading conversation" — rather than announcing each shape.
-
-Replace skeletons with real content rather than nesting content inside them; assistive technology should encounter either the placeholder state or the finished one, not both at once. Colors come from theme tokens, including a dimmer highlight in dark mode, so placeholders stay subtle against either theme.
-
-Skeleton is the loading state — it has no error, disabled, or empty variant of its own. If the request fails while placeholders are up, swap them for an [Empty](/docs/components/empty) state with a retry action instead of leaving the shimmer running.
+Use [Spinner](/docs/components/spinner) when you do not know the shape, and [Progress](/docs/components/progress) when you know how far along the work is. If loading fails, replace the skeleton with an [Empty](/docs/components/empty) state and a retry button.
 
 ## Installation
 
@@ -68,52 +48,76 @@ import { Skeleton } from "@/components/ui/skeleton";
 ```
 
 ```tsx
-<Skeleton className="size-10 rounded-full" />
+<div aria-busy="true">
+  <span className="sr-only" role="status">
+    Loading profile
+  </span>
+  <div aria-hidden="true" className="flex items-center gap-3">
+    <Skeleton className="size-10 rounded-full" />
+    <Skeleton className="h-4 w-40" />
+  </div>
+</div>
 ```
 
-Compose shapes into the layout they stand in for, and render the whole region conditionally: skeletons while loading, content after.
+A skeleton has no size of its own. Set its height, width, and corner radius with classes, and match what replaces it.
+
+## Examples
+
+### Shapes
+
+A circle for an avatar, bars for text, a short block for a button, and a large block for an image.
+
+<ComponentPreview name="skeleton-only" />
+
+### Swapping in the content
+
+Each shape has the same size as the content that replaces it. Press the button and watch the card keep its height.
+
+<ComponentPreview name="skeleton-dashboard-card" />
+
+### List
+
+Repeat one row a few times. Different line lengths look more like real text.
+
+<ComponentPreview name="skeleton-chat-list" />
+
+### Table
+
+Keep the real headers, which are already known, and use skeletons for the cells.
+
+<ComponentPreview name="skeleton-table" />
+
+## Anatomy
+
+A skeleton is one `div`: a gray surface with a light band that moves across it. The band stands still when people ask for reduced motion.
+
+## Accessibility
+
+Screen readers find nothing in a skeleton, so you need to report the loading state yourself:
+
+- Hide the shapes with `aria-hidden="true"`.
+- Set `aria-busy` on the region while it loads, and remove it when the content arrives.
+- Add one `role="status"` message for the region, such as "Loading invoices". Do not add one per shape.
+
+When a wait lasts more than a few seconds, show visible text that says what is loading. After about ten, offer a way to cancel or retry.
 
 ## Don't do this
 
-### Endless skeletons with no explanation
+### Shapes that do not match the content
 
 ```tsx
 // Bad
-{isLoading && (
-  <div className="space-y-3">{rows.map((i) => <Skeleton key={i} className="h-12" />)}</div>
-)}
-// isLoading stays true for 30 seconds with nothing else on screen
+{user ? <ProfileCard user={user} /> : <Skeleton className="h-4 w-full" />}
 ```
 
 ```tsx
 // Good
-{isLoading && (
-  <div aria-busy="true">
-    {rows.map((i) => (
-      <Skeleton key={i} className="h-12" aria-hidden="true" />
-    ))}
-    <p className="sr-only" role="status">Loading your invoices…</p>
-  </div>
-)}
+{user ? <ProfileCard user={user} /> : <Skeleton className="h-24 w-full rounded-lg" />}
 ```
 
-Shimmering placeholders communicate "soon", not "how long". Past a couple of seconds, people can't tell progress from a hang, and screen-reader users hear nothing at all. After roughly two seconds, add a status message; past ten, offer a way out — cancel, retry, or support.
+A thin bar that becomes a tall card pushes everything below it down.
 
-### Shapes that don't match the content
-
-```tsx
-// Bad
-{isLoading ? <Skeleton className="h-4 w-full" /> : <Avatar … />}
-```
-
-```tsx
-// Good
-{isLoading ? <Skeleton className="size-10 rounded-full" /> : <Avatar … />}
-```
-
-A thin line swapping for a round avatar moves everything below it twice — once on load, once if the image later fails. Measure the placeholder against what replaces it: same height, same width tendency, same radius. The whole point of the component is zero layout shift.
-
-### Content inside the skeleton
+### Content inside a skeleton
 
 ```tsx
 // Bad
@@ -124,37 +128,15 @@ A thin line swapping for a round avatar moves everything below it twice — once
 
 ```tsx
 // Good
-{invoice ? <InvoiceCard invoice={invoice} /> : <Skeleton className="h-24 rounded-xl" />}
+{invoice ? <InvoiceCard invoice={invoice} /> : <Skeleton className="h-24 rounded-lg" />}
 ```
 
-Nesting real content under a shimmer shows both states at once and announces both to assistive technology. The skeleton is a stand-in, not a wrapper — render one *or* the other.
-
-## Examples
-
-### Dashboard card
-
-Headline, figure, and grid placeholders matching the card they replace.
-
-<ComponentPreview name="skeleton-dashboard-card" />
-
-### Chat list
-
-Repeated row rhythm with circular and line placeholders.
-
-<ComponentPreview name="skeleton-chat-list" />
-
-### Skeleton Only
-
-The bare primitive at arbitrary sizes.
-
-<ComponentPreview name="skeleton-only" />
+A skeleton is a stand-in, not a wrapper. Show one or the other.
 
 ## API reference
 
-`Skeleton` accepts native `div` props:
+`Skeleton` renders a `div` and accepts native `div` props. It has no variants.
 
-| Prop | Values | Default |
-| --- | --- | --- |
-| `className` | string | — |
-
-There are no variants or states. Size and shape come entirely from your classes (`h-*`, `w-*`, `rounded-*`). The component renders a `div` with no accessible role; mark decorative shapes `aria-hidden="true"`, put `aria-busy="true"` on the loading region, and provide a status message when loading is not otherwise clear.
+| Prop | Values | Default | Description |
+| --- | --- | --- | --- |
+| `className` | string | none | Size and shape, for example `h-4 w-40 rounded-full` |

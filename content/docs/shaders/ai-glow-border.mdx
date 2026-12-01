@@ -1,24 +1,15 @@
 ---
 title: AI Glow Border
-description: Light the edge of a prompt bar while an assistant thinks and streams, and fade it out when the reply is done.
+description: Light the edge of a prompt bar while an assistant thinks and replies, and fade it out when the reply is done.
 ---
 
 <ComponentPreview name="ai-glow-border-demo" playground />
 
 ## Overview
 
-AI Glow Border draws light along the edge of a rounded element to show what an assistant is doing. It has one prop that matters most, `state`, and each state looks different:
+AI Glow Border draws moving light around a rounded element to show what an assistant is doing. Put it around a prompt bar or a task card that stays on screen while the assistant works.
 
-| State | What it shows |
-| --- | --- |
-| `idle` | Nothing. The light fades out and the render loop stops. |
-| `thinking` | A slow comet circles the edge while the model works toward its first token. |
-| `streaming` | The palette flows around the whole edge while text arrives. `intensity` sets how lively it is. |
-| `error` | One flash in the danger color, which fades on its own. |
-
-Moving between states cross-fades, so a reply that goes from thinking to streaming to idle reads as one continuous motion. The light is drawn on a canvas that sits over the element and reaches past its edges by the bloom distance. That canvas ignores pointer events and is positioned absolutely, so the wrapped element keeps its own layout, focus ring, and click targets.
-
-It is made for [Prompt Bar](/docs/ai/prompt-bar), and the [Prompt Bar docs](/docs/ai/prompt-bar#glow-while-a-reply-streams) show it driven by a reply. Use [Pulsing Border](/docs/shaders/pulsing-border) instead when you need one ambient glow without states.
+Use [Pulsing Border](/docs/shaders/pulsing-border) for a single glow without states, and [Border Beam](/docs/animated/border-beam) for a decorative light that signals nothing.
 
 ## Installation
 
@@ -27,27 +18,81 @@ It is made for [Prompt Bar](/docs/ai/prompt-bar), and the [Prompt Bar docs](/doc
 ## Usage
 
 ```tsx
-import { AiGlowBorder } from "honestui/shaders"
+"use client"
+
+import { useState } from "react"
+import { AiGlowBorder, type AiGlowBorderState } from "honestui/shaders"
 import { PromptBar } from "@/components/ai/prompt-bar"
 
-<AiGlowBorder state={status} intensity={tokenRate}>
-  <PromptBar onSubmit={send} onStop={isBusy ? stop : undefined} />
-</AiGlowBorder>
+export function Composer() {
+  const [state, setState] = useState<AiGlowBorderState>("idle")
+
+  const [reply, setReply] = useState("")
+
+  async function send(text: string) {
+    setReply("")
+    setState("thinking")
+
+    const response = await fetch("/api/chat", { method: "POST", body: text })
+    if (!response.ok || !response.body) {
+      setState("error")
+      return
+    }
+
+    const reader = response.body.pipeThrough(new TextDecoderStream()).getReader()
+    for (let part = await reader.read(); !part.done; part = await reader.read()) {
+      setState("streaming")
+      setReply((current) => current + part.value)
+    }
+    setState("idle")
+  }
+
+  return (
+    <div className="grid gap-4">
+      <p>{reply}</p>
+      <AiGlowBorder state={state}>
+        <PromptBar onSubmit={({ text }) => send(text)} />
+      </AiGlowBorder>
+    </div>
+  )
+}
 ```
 
-Map your chat status onto `state`: `thinking` from the moment a prompt is sent until the first token, `streaming` while tokens arrive, and `idle` when the reply finishes. Set `state="error"` when a request fails or is stopped; the flash plays once, and you can return to `idle` whenever you like.
+Set `thinking` when a prompt is sent, `streaming` from the first word of the reply, and `idle` when the reply ends. The [Prompt Bar page](/docs/ai/prompt-bar) shows it driven by a reply.
 
-`radius` defaults to `"auto"`, which reads the border radius of the first rounded element that fills the child. That covers Prompt Bar, whose form wraps a rounded field. Pass a number when the child is not rounded in CSS, for example when it is clipped by a parent.
+`radius="auto"` reads the border radius of the first rounded element that fills the child. Pass a number when the child is not rounded in CSS, for example when a parent clips it. A parent with `overflow: hidden` clips the glow, so leave room around the element or lower `bloom`.
 
-To make streaming feel connected to the reply, pass a token rate scaled to 0–1 as `intensity`. Ancestors with `overflow: hidden` clip the bloom, so leave room around the element or reduce `bloom`.
+### States
+
+| State | What it shows |
+| --- | --- |
+| `idle` | Nothing. The light fades out and stops drawing. |
+| `thinking` | A slow light circles the edge. |
+| `streaming` | The colors flow around the whole edge. `intensity` sets how lively they are. |
+| `error` | One flash in the danger color that fades on its own. |
+
+Moving between states cross-fades. To tie streaming to the reply, pass its speed as `intensity`, from 0 to 1.
+
+## Examples
+
+### Colors
+
+Use one quiet color that follows the theme, or pass up to six of your own.
+
+<ComponentPreview name="ai-glow-border-palettes" previewClassName="h-auto min-h-[200px]" />
 
 ## Accessibility
 
-The light is decorative and hidden from assistive technology. It shows the same status your interface already has, so announce that status in text as well, for example in a live region or in the name of the Stop button. Never rely on the light alone, and never show it for work that is not happening.
+The light is hidden from screen readers. It does not take clicks or change the wrapped element's layout or focus ring. With reduced motion, each state is one still frame: an even ring for thinking and streaming, and a brief red ring for an error. Browsers without WebGL2 show a still ring.
 
-When the user prefers reduced motion, each state is drawn as one still frame: an even ring for thinking and streaming, and a brief red ring for an error. Browsers without WebGL2 get a still CSS ring that fades between states. The light sits outside the element and inside it only by a few pixels, so it does not reduce the contrast of the element's text, border, or focus ring.
+Say the same status in text, for example in a live region or the name of the Stop button.
 
-## API Reference
+## Don't do this
+
+- Don't rely on the light alone to show status.
+- Don't show it when nothing is happening.
+
+## API reference
 
 <ApiTable>
   <ApiRow name="state" type={'"idle" | "thinking" | "streaming" | "error"'} default='"idle"'>What the assistant is doing. Changing it cross-fades the light.</ApiRow>
@@ -58,5 +103,6 @@ When the user prefers reduced motion, each state is drawn as one still frame: an
   <ApiRow name="thickness" type="number" default="1.25">Width of the edge line in pixels.</ApiRow>
   <ApiRow name="speed" type="number" default="1">Animation speed multiplier.</ApiRow>
   <ApiRow name="glowClassName" type="string">Classes for the light layer, for example to change its stacking order.</ApiRow>
+  <ApiRow name="children" type="ReactNode">The element to light.</ApiRow>
   <ApiRow name="className" type="string">Classes for the wrapper. Other div props and a ref are passed through.</ApiRow>
 </ApiTable>

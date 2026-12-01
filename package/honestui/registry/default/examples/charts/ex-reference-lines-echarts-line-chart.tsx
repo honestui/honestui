@@ -38,7 +38,7 @@ export function ExampleReferenceLinesLineChart() {
       <LineChart.Tooltip />
       <LineChart.ReferenceArea x1="Jun 5" x2="Jun 6" label="Incident" /> {/* [!code highlight] */}
       <LineChart.ReferenceLine y={200} label="SLO 200ms" /> {/* [!code highlight] */}
-      <LineChart.ReferenceDot x="Jun 5" y={248} label="Peak" labelPosition="right" color="p95" /> {/* [!code highlight] */}
+      <LineChart.ReferenceDot x="Jun 5" y={248} label="Peak" labelPosition="left" color="p95" /> {/* [!code highlight] */}
       <LineChart.Line dataKey="p95" />
     </LineChart>
   );

@@ -1,90 +1,81 @@
 ---
 title: Accessibility
 metaTitle: Accessibility foundations
-description: Understand Honest UI's accessibility foundation and the checks your application still needs.
+description: What Honest UI components handle for people using keyboards and screen readers, and what is up to you.
 ---
 
-Accessibility starts with the component structure and continues through your content, composition, styling, and testing. Honest UI provides a foundation; it does not make an assembled application conformant by itself.
+Honest UI components work with keyboards and screen readers out of the box. Your app decides the rest: the labels, the wording, the colors, and how the parts fit together. This page lists both sides.
 
-## What Honest UI provides
+| Handled by the components | Up to you |
+| --- | --- |
+| Roles and states that screen readers announce | Labels that make sense |
+| Keyboard behavior in menus, dialogs, tabs, and lists | A sensible focus order on the page |
+| Moving focus into a dialog and back out | Keeping focus visible after you restyle |
+| Connecting a field with its label, help, and error | Errors that say how to fix the problem |
+| Reduced motion in animated components | Text contrast in your own colors |
 
-Honest UI prefers native HTML for familiar controls. Complex interactions such as dialogs, menus, popovers, comboboxes, and tabs use primitives that provide roles, state, focus management, and documented keyboard behavior.
+Each component page has an Accessibility section with the details.
 
-Depending on the component, that foundation can include:
+## Label every control
 
-- Native roles and states.
-- Keyboard operation and focus management.
-- Visible focus styles.
-- Connections among form controls, labels, descriptions, and errors.
-- Disabled and invalid states.
-- Reduced-motion handling for documented animated components.
+Give every field a label people can see. [Field](/docs/components/field) connects the label, help text, and error for you. Say what the control is for:
 
-Read the component's Accessibility section because responsibilities differ. An Input needs a useful label, an icon-only Button needs an accessible name, and a chart needs an equivalent way to understand important values.
+- "Project visibility", not "Visibility", when several settings could match.
+- "Receive product updates", not "Updates".
 
-## Give controls useful names
+An icon on its own needs a name too:
 
-Every form control needs an accessible name. Use a persistent visible label for fields that people must identify, understand, or revisit. [Field](/docs/components/field) connects a label, description, validation message, and control with consistent spacing.
+```tsx
+<Button size="icon" aria-label="Delete invoice">
+  <Trash aria-hidden="true" />
+</Button>
+```
 
-Write labels for the information or decision:
+## Write errors people can act on
 
-- `Email address`, not `Email` when the expected value could be unclear.
-- `Project visibility`, not `Visibility` when several settings use that word.
-- `Receive product updates`, not `Updates` for a preference switch.
+Put the error next to its field, and keep what people typed.
 
-Descriptions should explain a constraint or consequence rather than repeat the label. Place essential requirements before submission instead of teaching them only through an error.
+| Instead of | Write |
+| --- | --- |
+| Invalid | Enter an email address, such as name@example.com. |
+| Required | Choose at least one role. |
+| Something went wrong | Enter 12 or more characters. |
 
-## Preserve documented keyboard behavior
+<ComponentPreview name="field-validate" previewClassName="h-auto min-h-[260px]" />
 
-Test each interaction without a mouse. Do not apply one keyboard pattern to every control: native buttons, checkboxes, tabs, menus, sliders, and comboboxes have different expected keys.
+## Support the keyboard
 
-Check that:
+Put the mouse away and try the whole task:
 
-- `Tab` and `Shift+Tab` move through interactive elements in a logical order.
-- Buttons and links respond to their native activation keys.
-- Composite controls support the arrow-key behavior documented by their primitive.
-- `Escape` closes dismissible dialogs and popups when supported.
-- Focus moves into modal content when it opens and returns to a logical place when it closes.
-- Every pointer-only action has an equivalent keyboard path.
+- `Tab` and `Shift+Tab` move through controls in a logical order.
+- `Enter` follows links, and `Enter` or `Space` presses buttons.
+- Arrow keys move inside menus, tabs, radio groups, and lists.
+- `Escape` closes dialogs and popups.
+- Anything you can drag or hover can also be done with keys.
 
-## Keep focus visible
+Never remove the focus outline. Check that sticky headers do not cover the focused control.
 
-Do not remove focus styles. Focus must remain visible against the component and adjacent colors, including in dark themes and forced-colors modes.
+## Explain what is unavailable or loading
 
-Check that sticky headers, dialogs, and other overlays do not hide the focused element. Avoid moving focus unless the interaction requires it and the destination is predictable.
+A disabled button cannot be focused and shows no tooltip. Say nearby why it is unavailable.
 
-## Explain unavailable and loading actions
+While work runs, keep the label, show that it is busy, and block repeat presses. Announce success only when the work is done.
 
-Use a disabled state only when the control cannot be used. If the reason is not obvious, explain it nearby. A disabled control cannot normally reveal its own tooltip or receive keyboard focus, so required instructions must remain available elsewhere.
+## Use more than one cue
 
-For an action in progress, preserve the layout, communicate the busy state, and prevent accidental duplicate work when necessary. Do not announce success until the requested work has completed.
+Do not rely on color, sound, motion, or position alone. Pair a status color with text or an icon.
 
-## Write errors that support recovery
+Make touch targets at least 24 by 24 pixels, and 44 by 44 for important controls.
 
-Connect validation messages to their controls and identify the specific correction:
+## Before you release
 
-- `Enter an email address in the format name@example.com.`
-- `Choose at least one role.`
-- `Enter 12 or more characters.`
+Automated checks find only some problems. Also test:
 
-Avoid `Invalid`, `Required`, and `Something went wrong` when the cause or recovery step is known. Preserve entered values after an error whenever it is safe to do so.
+1. The whole task with a keyboard.
+2. The whole task with a screen reader.
+3. The page at 200% and 400% zoom.
+4. Light, dark, and forced-colors modes.
+5. Reduced motion.
+6. Empty, loading, error, and success states.
 
-## Do not rely on one sensory cue
-
-Do not communicate meaning through color, position, shape, sound, motion, hover, or drag alone. Pair important states with visible text and expose the same meaning to assistive technology.
-
-Pointer targets should be at least 24 by 24 CSS pixels unless a WCAG 2.2 spacing or other defined exception applies. Prefer larger targets, including 44 by 44 CSS pixels, for important controls and touch-heavy interfaces.
-
-## Test the complete task
-
-Automated checks catch only some problems. For each changed task, verify:
-
-1. Semantic structure and accessible names.
-2. Complete keyboard operation and visible focus.
-3. The task with a supported screen-reader and browser combination.
-4. Text enlargement and reflow at 200% and 400% zoom where applicable.
-5. Light, dark, and forced-colors presentations.
-6. Reduced-motion behavior.
-7. Labels, errors, loading, empty, disabled, and success states.
-8. Touch target size and operation without precise pointer movement.
-
-Document which environments you tested. Do not claim WCAG conformance from a component primitive or automated scan alone.
+Using these components does not make an app WCAG conformant on its own.

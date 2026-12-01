@@ -8,14 +8,14 @@ export default function AspectRatioDemo() {
         className="rounded-[var(--hui-radius-3)] bg-[var(--hui-color-background-base-secondary)]"
       >
         <img
-          src="https://picsum.photos/1280/720?grayscale&random=31"
-          alt="Grayscale landscape with hills under an overcast sky"
+          src="https://picsum.photos/id/29/1280/720?grayscale"
+          alt="Snowy mountains behind a wooded valley"
           width={1280}
           height={720}
         />
       </AspectRatio>
       <figcaption className="mt-[var(--hui-space-2)] text-[var(--hui-color-foreground-base-secondary)] [font-size:var(--hui-font-size-small)]">
-        The 16:9 box reserves its height before the image loads.
+        The valley above the north trailhead, in a 16:9 frame.
       </figcaption>
     </figure>
   )

@@ -1,18 +1,47 @@
-import { Button } from "@/registry/default/ui/button"
-import { Popover, PopoverPopup, PopoverTitle, PopoverTrigger } from "@/registry/default/ui/popover"
+"use client"
 
-const colors = ["bg-blue-500", "bg-emerald-500", "bg-amber-500", "bg-rose-500"]
+import * as React from "react"
+import { Check as CheckIcon } from "honestui/icons"
+
+import { Button } from "@/registry/default/ui/button"
+import {
+  Popover,
+  PopoverPopup,
+  PopoverTitle,
+  PopoverTrigger,
+} from "@/registry/default/ui/popover"
+
+const colors = [
+  { name: "Blue", className: "bg-blue-600" },
+  { name: "Green", className: "bg-emerald-700" },
+  { name: "Orange", className: "bg-orange-700" },
+  { name: "Pink", className: "bg-rose-600" },
+] as const
 
 export default function PopoverColorSwatch() {
+  const [selected, setSelected] = React.useState<(typeof colors)[number]>(colors[0])
+
   return (
     <Popover>
-      <PopoverTrigger render={<Button variant="secondary" />}>Pick color</PopoverTrigger>
-      <PopoverPopup className="w-56">
-        <PopoverTitle className="mb-3 text-base">Label color</PopoverTitle>
+      <PopoverTrigger render={<Button variant="secondary" />}>
+        <span aria-hidden="true" className={`size-3 rounded-full ${selected.className}`} />
+        Label color: {selected.name}
+      </PopoverTrigger>
+      <PopoverPopup>
+        <PopoverTitle className="mb-3">Label color</PopoverTitle>
         <div className="flex gap-2">
-          {colors.map((color) => <button key={color} className={
-            "size-8 rounded-full border " + color
-          } aria-label={color} />)}
+          {colors.map((color) => (
+            <button
+              key={color.name}
+              type="button"
+              aria-label={color.name}
+              aria-pressed={color.name === selected.name}
+              onClick={() => setSelected(color)}
+              className={`flex size-8 cursor-pointer items-center justify-center rounded-full border-0 text-white outline-none focus-visible:[outline:var(--hui-focus-ring)] focus-visible:outline-offset-2 ${color.className}`}
+            >
+              {color.name === selected.name ? <CheckIcon className="size-4" /> : null}
+            </button>
+          ))}
         </div>
       </PopoverPopup>
     </Popover>

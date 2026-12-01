@@ -3,6 +3,7 @@
 import React, { useEffect, useRef } from "react";
 import { Mesh, Program, Renderer, Texture, Triangle } from "ogl";
 import { usePrefersReducedMotion } from "./use-prefers-reduced-motion";
+import { ShaderContainerStyle, shaderClass } from "./shader-container";
 
 export interface WaterProps {
   /** Color of the deeper water, at the bottom of the container. */
@@ -429,12 +430,15 @@ const Water: React.FC<WaterProps> = ({
   }, [deepColor, shallowColor, highlightColor, intensity, scale, distortion, dispersion, ripples, speed]);
 
   return (
-    <div
-      aria-hidden="true"
-      ref={containerRef}
-      className={`relative size-full overflow-hidden ${className}`.trim()}
-      style={{ position: "relative", width: "100%", height: "100%", overflow: "hidden" }}
-    />
+    <>
+      <ShaderContainerStyle />
+      <div
+        aria-hidden="true"
+        ref={containerRef}
+        className={shaderClass(className)}
+        style={{ overflow: "hidden" }}
+      />
+    </>
   );
 };
 

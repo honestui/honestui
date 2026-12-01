@@ -10,11 +10,12 @@ export default function MenuHoverDemo() {
   return (
     <Menu>
       <MenuTrigger openOnHover render={<Button variant="secondary" />}>
-        Hover me
+        Insert
       </MenuTrigger>
       <MenuPopup>
-        <MenuItem>Item one</MenuItem>
-        <MenuItem>Item two</MenuItem>
+        <MenuItem>Image</MenuItem>
+        <MenuItem>Table</MenuItem>
+        <MenuItem>Code block</MenuItem>
       </MenuPopup>
     </Menu>
   )

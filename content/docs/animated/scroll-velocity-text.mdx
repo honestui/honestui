@@ -1,15 +1,15 @@
 ---
 title: Scroll Velocity Text
-description: A marquee line that speeds up and leans with how fast the page scrolls.
+description: Rows of large text that drift sideways, then speed up and lean as the page scrolls.
 ---
 
 <ComponentPreview name="scroll-velocity-text-demo" />
 
 ## Overview
 
-Scroll Velocity Text drifts one or more rows of large text sideways, alternating direction from row to row. When the page scrolls the rows speed up and lean into the scroll, then ease back to their resting pace. Use it as a section divider or a closing line on a marketing page, where the words are a flourish rather than information.
+Scroll Velocity Text drifts rows of large text sideways, each row the opposite way to the last. When people scroll, the rows speed up and lean, then ease back. Use it as a divider or a closing line on a marketing page.
 
-Each row repeats as many times as it needs to fill its width, so the loop never shows a gap at any size.
+For logos, cards, or a steady pace, use [Marquee](/docs/animated/marquee).
 
 ## Installation
 
@@ -20,27 +20,26 @@ Each row repeats as many times as it needs to fill its width, so the loop never 
 ```tsx
 import { ScrollVelocityText } from "@/components/animated/scroll-velocity-text"
 
-<ScrollVelocityText rows={["Design with intent", "Ship with care"]} />
+export function ClosingLine() {
+  return <ScrollVelocityText rows={["Design with intent", "Ship with care"]} />
+}
 ```
 
-The rows follow the nearest scrolling ancestor, or the page when there is none. Pass `scrollContainer` to choose the element yourself:
+Each row repeats until it fills the width. The rows react to the nearest element that scrolls, or to the page. Pass `scrollContainer` to choose the element yourself.
 
-```tsx
-const panelRef = useRef<HTMLDivElement>(null)
+## Examples
 
-<div ref={panelRef} className="h-96 overflow-y-auto">
-  <ScrollVelocityText scrollContainer={panelRef} rows={["Now showing"]} />
-  …
-</div>
-```
+### Inside a scrolling panel
+
+Smaller text with a slash between repeats, a slow resting speed, and a strong reaction. Scroll the list to see it. Hovering pauses the row.
+
+<ComponentPreview name="scroll-velocity-text-panel" />
 
 ## Accessibility
 
-Screen readers get each row once, in order, from a visually hidden copy. The moving copies are hidden from them, so the repeats are never read out.
+Screen readers get each row once, in order. The rows stop while they are off screen. With reduced motion, each row shows once, still and upright.
 
-The rows stop while they are offscreen. With reduced motion enabled they stay still and upright, one copy per row; scrolling has no effect. Set `pauseOnHover` to hold the rows while the pointer is over them.
-
-## API Reference
+## API reference
 
 <ApiTable>
   <ApiRow name="rows" type="ReactNode[]">Rows of text. Children are used, one row each, when omitted.</ApiRow>

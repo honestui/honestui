@@ -10,7 +10,7 @@ import { cn } from "@/lib/utils"
 // Top-level triggers and plain links share one quiet, link-button look so a
 // row that mixes menus and direct links reads as one set of peers.
 const navigationMenuTriggerStyle = cva(
-  "relative inline-flex min-h-[var(--hui-density-control-height,36px)] w-max shrink-0 cursor-pointer items-center justify-center gap-[var(--hui-space-2)] rounded-[var(--hui-radius-2)] border-0 bg-transparent px-[var(--hui-space-4)] text-[var(--hui-color-foreground-base-primary)] no-underline outline-none select-none [font-size:var(--hui-font-size-control,13px)] [font-weight:var(--hui-font-weight-medium)] [letter-spacing:var(--hui-letter-spacing-control,-0.003em)] [line-height:var(--hui-line-height-control,16px)] motion-safe:[transition:var(--hui-transition-interactive)] hover:bg-[var(--hui-color-background-base-primary-hover)] data-popup-open:bg-[var(--hui-color-background-base-primary-hover)] data-active:bg-[var(--hui-color-background-neutral-secondary)] focus-visible:[outline:var(--hui-focus-ring)] focus-visible:outline-offset-[var(--hui-focus-ring-offset-accent)] data-disabled:cursor-not-allowed data-disabled:text-[var(--hui-color-foreground-base-tertiary)] forced-colors:data-popup-open:outline forced-colors:data-popup-open:outline-1 forced-colors:data-popup-open:outline-[Highlight] pointer-coarse:after:pointer-events-none pointer-coarse:after:absolute pointer-coarse:after:inset-x-0 pointer-coarse:after:top-1/2 pointer-coarse:after:min-h-11 pointer-coarse:after:-translate-y-1/2 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4"
+  "relative inline-flex min-h-[var(--hui-density-control-height,36px)] w-max shrink-0 cursor-pointer items-center justify-center gap-[var(--hui-space-2)] rounded-[var(--hui-radius-2)] border-0 bg-transparent px-[var(--hui-space-4)] text-[var(--hui-color-foreground-base-primary)] no-underline outline-none select-none [font-size:var(--hui-font-size-control,13px)] [font-weight:var(--hui-font-weight-medium)] [letter-spacing:var(--hui-letter-spacing-control,-0.003em)] [line-height:var(--hui-line-height-control,16px)] motion-safe:[transition:var(--hui-transition-interactive)] hover:bg-[var(--hui-color-background-base-primary-hover)] data-popup-open:bg-[var(--hui-color-background-base-primary-hover)] data-active:bg-[var(--hui-color-background-neutral-secondary)] focus-visible:[outline:var(--hui-focus-ring)] focus-visible:outline-offset-[var(--hui-focus-ring-offset-accent)] data-disabled:cursor-not-allowed data-disabled:text-[var(--hui-color-foreground-base-tertiary)] forced-colors:data-popup-open:outline forced-colors:data-popup-open:outline-1 forced-colors:data-popup-open:outline-[Highlight] pointer-coarse:after:absolute pointer-coarse:after:inset-x-0 pointer-coarse:after:top-1/2 pointer-coarse:after:min-h-11 pointer-coarse:after:-translate-y-1/2 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4"
 )
 
 function NavigationMenu({
@@ -28,7 +28,8 @@ function NavigationMenu({
   return (
     <NavigationMenuPrimitive.Root
       data-slot="navigation-menu"
-      className={cn("relative w-max max-w-full text-[var(--hui-color-foreground-base-primary)]", className)}
+      data-orientation={props.orientation ?? "horizontal"}
+      className={cn("group/navigation-menu relative w-max max-w-full text-[var(--hui-color-foreground-base-primary)]", className)}
       {...props}
     >
       {children}
@@ -42,7 +43,7 @@ function NavigationMenuList({ className, ...props }: NavigationMenuPrimitive.Lis
     <NavigationMenuPrimitive.List
       data-slot="navigation-menu-list"
       className={cn(
-        "relative m-0 flex list-none items-center gap-[var(--hui-space-1)] p-0 in-data-[orientation=vertical]:flex-col in-data-[orientation=vertical]:items-stretch",
+        "relative m-0 flex list-none items-center gap-[var(--hui-space-1)] p-0 group-data-[orientation=vertical]/navigation-menu:flex-col group-data-[orientation=vertical]/navigation-menu:items-stretch",
         className
       )}
       {...props}

@@ -146,7 +146,7 @@ function SecretRow({
   const [message, setMessage] = React.useState<{ text: string; tone: "neutral" | "danger" } | null>(
     null
   )
-  const [rotatedParts, setRotatedParts] = React.useState<Omit<SecretRotation, "value"> | null>(null)
+  const [rotation, setRotation] = React.useState<SecretRotation | null>(null)
   const [isRevoked, setIsRevoked] = React.useState(false)
 
   const rotateTrigger = React.useRef<HTMLButtonElement>(null)
@@ -161,11 +161,13 @@ function SecretRow({
   if (seenKey !== valueKey) {
     setSeenKey(valueKey)
     setLoadedValue(null)
+    setRotation(null)
     setIsRevealed(false)
   }
 
-  const visible = { ...secret, ...rotatedParts }
-  const fullValue = secret.value ?? loadedValue
+  const visible = { ...secret, ...rotation }
+  // `secret` can still hold the replaced value until the page updates it.
+  const fullValue = rotation?.value ?? secret.value ?? loadedValue
   const canReadValue = fullValue != null || onReveal !== undefined
   // Read once on mount: relative times do not tick, and render stays pure.
   const [mountedAt] = React.useState(() => Date.now())
@@ -234,14 +236,14 @@ function SecretRow({
     if (!onRotate) return
     setPhase({ kind: "rotating" })
     try {
-      const rotation = await onRotate(secret)
-      setLoadedValue(rotation.value)
-      setRotatedParts({
-        prefix: rotation.prefix ?? secret.prefix,
-        last4: rotation.last4 ?? rotation.value.slice(-4),
+      const next = await onRotate(secret)
+      setRotation({
+        value: next.value,
+        prefix: next.prefix ?? secret.prefix,
+        last4: next.last4 ?? next.value.slice(-4),
       })
       setIsRevealed(false)
-      setPhase({ kind: "rotated", value: rotation.value })
+      setPhase({ kind: "rotated", value: next.value })
       setMessage({ text: labels.rotated, tone: "neutral" })
     } catch {
       setPhase({ kind: "confirmRotate" })

@@ -19,7 +19,7 @@ export function ExampleGaugeChart() {
   const [index, setIndex] = useState(0);
 
   return (
-    <div className="flex h-full w-full flex-col p-4">
+    <div className="flex h-full w-full flex-col gap-4 p-4">
       <GaugeChart className="min-h-0 flex-1" value={readings[index]} dataKey="load" config={chartConfig}>
         <GaugeChart.Arc type="semi" thickness={10} />
         <GaugeChart.Bands

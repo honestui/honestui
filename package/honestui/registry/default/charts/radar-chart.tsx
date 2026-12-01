@@ -1,6 +1,7 @@
 "use client";
 
 import {
+  ChartIcons,
   escapeHtml,
   tooltipIndicatorHtml,
   tooltipRow,
@@ -23,6 +24,7 @@ import {
 } from "react";
 import {
   buildChartCss,
+  colorVar,
   getColorsCount,
   resolveColors,
   seriesPaint,
@@ -558,7 +560,7 @@ export function RadarChart<TData extends Record<string, unknown>>({
           ? (tooltip.valueFormatter?.(raw) ?? raw.toLocaleString())
           : "—";
         return tooltipRow({
-          indicatorHtml: tooltipIndicatorHtml(slot.dataKey, item ? getColorsCount(item) : 1),
+          indicatorHtml: tooltipIndicatorHtml(slot.dataKey, item ? getColorsCount(item) : 1, item?.icon),
           labelText: escapeHtml(labelOf(config, slot.dataKey)),
           valueText: escapeHtml(value),
           dimmed: selected != null && selected !== slot.dataKey ? " opacity-30" : "",
@@ -605,6 +607,7 @@ export function RadarChart<TData extends Record<string, unknown>>({
       aria-busy={isLoading}
     >
       <style dangerouslySetInnerHTML={{ __html: css }} />
+      <ChartIcons config={config} />
       <div
         className="relative min-h-0 w-full flex-1"
         role="img"
@@ -659,7 +662,7 @@ export function RadarChart<TData extends Record<string, unknown>>({
                   className="stroke-background"
                   strokeWidth={2}
                   style={{
-                    fill: `var(--color-${slot.dataKey}-0)`,
+                    fill: `var(${colorVar(slot.dataKey)})`,
                     opacity: selected != null && selected !== slot.dataKey ? 0.3 : 1,
                   }}
                 />

@@ -9,8 +9,6 @@ import {
   SelectValue,
 } from "@/registry/default/ui/select"
 
-const placeholder = [{ label: "Select framework", value: null }]
-
 const frontend = [
   { label: "Next.js", value: "next" },
   { label: "Vite", value: "vite" },
@@ -29,9 +27,9 @@ const backend = [
 export default function SelectWithGroups() {
   return (
     <div className="w-full max-w-64">
-      <Select items={[...placeholder, ...frontend, ...backend]}>
-        <SelectTrigger className="w-full">
-          <SelectValue />
+      <Select items={[...frontend, ...backend]}>
+        <SelectTrigger className="w-full" aria-label="Framework">
+          <SelectValue placeholder="Select a framework" />
         </SelectTrigger>
         <SelectPopup>
           <SelectGroup>

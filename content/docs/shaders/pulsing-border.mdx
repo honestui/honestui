@@ -1,15 +1,15 @@
 ---
 title: Pulsing Border
-description: Wrap an element in an animated glow ring that signals activity, such as an AI model generating a reply.
+description: Surround an element with a glowing ring while something is working.
 ---
 
 <ComponentPreview name="pulsing-border-demo" playground />
 
 ## Overview
 
-Pulsing Border draws a soft ring of light around any rounded element. Colored spots drift around the outline at their own pace, the glow breathes, and optional smoke breaks the bloom into wisps. Use it to show that something is working on the user's behalf: a prompt field while a model generates a reply, a card while an agent runs, or a call to action that needs attention.
+Pulsing Border draws a soft ring of moving color around a rounded element. Use it to show work in progress: a prompt field while a reply is written, or a card while an agent runs. Turn `active` on and off to fade it in and out.
 
-The ring is drawn on a canvas that sits over the element and extends past its edges by the bloom distance. That canvas ignores pointer events and is positioned absolutely, so the wrapped element keeps its own layout, focus ring, and click targets. Toggle `active` to fade the glow in and out; the render loop stops while the glow is hidden.
+For separate thinking, streaming, and error looks, use [AI Glow Border](/docs/shaders/ai-glow-border). For decoration that signals nothing, use [Shine Border](/docs/animated/shine-border).
 
 ## Installation
 
@@ -18,32 +18,48 @@ The ring is drawn on a canvas that sits over the element and extends past its ed
 ## Usage
 
 ```tsx
+"use client"
+
+import { useState } from "react"
 import { PulsingBorder } from "honestui/shaders"
 
-<PulsingBorder active={isGenerating} radius={14}>
-  <form className="rounded-[14px] border bg-background p-2">
-    <textarea aria-label="Prompt" />
-  </form>
-</PulsingBorder>
+export function ReportCard() {
+  const [running, setRunning] = useState(false)
+
+  async function run() {
+    setRunning(true)
+    await fetch("/api/report", { method: "POST" })
+    setRunning(false)
+  }
+
+  return (
+    <PulsingBorder active={running} radius={14}>
+      <div className="rounded-[14px] border bg-background p-4">
+        <p role="status">{running ? "Building the report" : "Report ready to build"}</p>
+        <button type="button" disabled={running} onClick={run}>Build report</button>
+      </div>
+    </PulsingBorder>
+  )
+}
 ```
 
-Set `radius` to the wrapped element's border radius so the ring hugs its corners. Ancestors with `overflow: hidden` clip the bloom, so leave room around the element or reduce `bloom`.
+Set `radius` to the wrapped element's border radius. A parent with `overflow: hidden` clips the glow, so leave room around it or lower `bloom`.
 
 ## Examples
 
 ### AI prompt field
 
-The glow stays off while the field waits for input and fades in only while a reply is being generated, so it carries state. The status text below the field announces the same state to screen readers.
+The glow is off while the field waits and fades in while a reply is written. Text below the field says the same.
 
-<ComponentPreview name="pulsing-border-ai-input" />
+<ComponentPreview name="pulsing-border-ai-input" previewClassName="h-auto min-h-[200px]" />
 
 ## Accessibility
 
-The glow is decorative and hidden from assistive technology. When it signals a state such as "generating", announce that state in text as well, for example with a live region or the button's accessible name, and never rely on the glow alone.
+The ring is hidden from screen readers. It does not take clicks or change the wrapped element's layout or focus ring. With reduced motion it shows one still frame and fades. Browsers without WebGL2 show a still ring in the same colors.
 
-When the user prefers reduced motion, the ring renders one still frame and fades instead of animating. Browsers without WebGL2 get a still CSS ring in the same colors. Keep `intensity` moderate so the ring never reduces the contrast of the element's own border or focus indicator.
+Say the state in text too, for example in a live region or a button's name. Keep `intensity` moderate so the element's own border and focus ring stay visible.
 
-## API Reference
+## API reference
 
 <ApiTable>
   <ApiRow name="active" type="boolean" default="true">Shows the glow. Changing it fades the ring in or out.</ApiRow>
@@ -62,5 +78,6 @@ When the user prefers reduced motion, the ring renders one still frame and fades
   <ApiRow name="smokeScale" type="number" default="1">Size of the smoke wisps.</ApiRow>
   <ApiRow name="paused" type="boolean" default="false">Freezes the animation on its current frame.</ApiRow>
   <ApiRow name="glowClassName" type="string">Classes for the glow layer, for example to change its stacking order.</ApiRow>
+  <ApiRow name="children" type="ReactNode">The element to surround.</ApiRow>
   <ApiRow name="className" type="string">Classes for the wrapper. Other div props and a ref are passed through.</ApiRow>
 </ApiTable>

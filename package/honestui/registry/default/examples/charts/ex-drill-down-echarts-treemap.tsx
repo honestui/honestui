@@ -24,8 +24,8 @@ const data: TreemapNode[] = [
   {
     name: "assets",
     children: [
-      { name: "fonts", value: 86 },
-      { name: "icons", value: 34 },
+      { name: "fonts", value: 186 },
+      { name: "icons", value: 124 },
     ],
   },
 ];

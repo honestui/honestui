@@ -22,17 +22,17 @@ export default function DialogNestedDemo() {
         <DialogHeader>
           <DialogTitle>Manage team member</DialogTitle>
           <DialogDescription>
-            View and manage a user in your team.
+            Sam joined the workspace in March.
           </DialogDescription>
         </DialogHeader>
         <DialogBody className="grid gap-4">
           <div className="grid gap-1">
             <p className="text-sm text-muted-foreground">Name</p>
-            <p className="text-sm font-medium">Connor Love</p>
+            <p className="text-sm font-medium">Sam Rivera</p>
           </div>
           <div className="grid gap-1">
             <p className="text-sm text-muted-foreground">Email</p>
-            <p className="text-sm font-medium">loveconnor2005@gmail.com</p>
+            <p className="text-sm font-medium">sam@example.com</p>
           </div>
         </DialogBody>
         <DialogFooter>
@@ -44,24 +44,24 @@ export default function DialogNestedDemo() {
               <DialogHeader>
                 <DialogTitle>Edit details</DialogTitle>
                 <DialogDescription>
-                  Make changes to the member&apos;s information.
+                  Sam gets an email about any change.
                 </DialogDescription>
               </DialogHeader>
               <DialogBody className="flex flex-col gap-4">
                 <Field>
                   <FieldLabel>Name</FieldLabel>
-                  <FieldControl type="text" defaultValue="Connor Love" />
+                  <FieldControl defaultValue="Sam Rivera" />
                 </Field>
                 <Field>
                   <FieldLabel>Email</FieldLabel>
-                  <FieldControl type="text" defaultValue="loveconnor2005@gmail.com" />
+                  <FieldControl type="email" defaultValue="sam@example.com" />
                 </Field>
               </DialogBody>
               <DialogFooter>
                 <DialogClose render={<Button variant="ghost" />}>
                   Cancel
                 </DialogClose>
-                <Button type="submit">Save changes</Button>
+                <DialogClose render={<Button />}>Save changes</DialogClose>
               </DialogFooter>
             </DialogPopup>
           </Dialog>

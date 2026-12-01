@@ -1,6 +1,6 @@
 ---
 title: Sparkline
-description: A word-sized trend chart for metric cards, tables, and dense dashboards.
+description: A tiny trend chart for metric cards, tables, and dense dashboards.
 image: /og/og-image.png
 links:
   github: https://github.com/honestui/honestui/blob/main/registry/default/charts/sparkline.tsx
@@ -8,19 +8,11 @@ links:
   api: https://echarts.apache.org/en/option.html#series-line
 ---
 
-<ComponentPreview title="Basic Sparkline" name="ex-echarts-sparkline" />
+<ComponentPreview title="Revenue card" name="ex-echarts-sparkline" previewClassName="min-h-60 sm:min-h-60" />
 
 ## Overview
 
-A sparkline shows the shape of a series without axes, gridlines, or labels, so it fits beside the number it explains: a metric card, a table row, or a list of services. Use it to answer "which way is this going and how bumpy was it?" at a glance. When readers need exact values, dates, or comparisons between series, use a [Line Chart](/docs/charts/line-chart/static) instead.
-
-## Anatomy
-
-`Sparkline` owns the data, the plotted `dataKey`, its colors, and the value scale. Choose a `variant` of `line`, `area`, or `bar`. Optional parts add context without adding chrome: `Dot` marks the latest point or the extremes, `ReferenceLine` draws a dashed baseline at a value or a statistic such as the average, and `Tooltip` reveals one point at a time on hover.
-
-## Accessibility
-
-The canvas carries a generated accessible name that states the trend direction, the first and last values, and the range, for example "Revenue sparkline, up from $31.2k to $48.2k". Pass `ariaLabel` when the surrounding text already says this, or when the sparkline needs more specific wording. Keep the headline number in real text next to the chart; the tooltip is pointer-operated and must not be the only way to read a value.
+A sparkline shows the shape of a trend without axes or labels, beside the number it explains. Use it in a metric card, a table row, or a list. When people need exact values, dates, or a comparison between series, use a [Line Chart](/docs/charts/line-chart/static).
 
 ## Installation
 
@@ -30,51 +22,82 @@ The canvas carries a generated accessible name that states the trend direction, 
 
 ```tsx
 import { Sparkline, type ChartConfig } from "honestui/charts";
+
+const data = [
+  { week: "Week 1", revenue: 31.2 },
+  { week: "Week 2", revenue: 33.8 },
+  { week: "Week 3", revenue: 32.1 },
+  { week: "Week 4", revenue: 35.6 },
+];
+
+const chartConfig = {
+  revenue: { label: "Revenue", colors: { light: ["#2563eb"], dark: ["#60a5fa"] } },
+} satisfies ChartConfig;
+
+export function RevenueTrend() {
+  return (
+    <Sparkline
+      data={data}
+      config={chartConfig}
+      dataKey="revenue"
+      xDataKey="week"
+      variant="area"
+      className="h-12 w-28"
+    >
+      <Sparkline.Dot points="last" />
+      <Sparkline.Tooltip valueFormatter={(value) => `$${value}k`} />
+    </Sparkline>
+  );
+}
 ```
 
-```tsx
-<Sparkline
-  data={data}
-  config={chartConfig}
-  dataKey="revenue"
-  xDataKey="week"
-  variant="area"
-  className="h-12 w-28"
->
-  <Sparkline.Dot points="last" />
-  <Sparkline.Tooltip valueFormatter={(value) => `$${value}k`} />
-</Sparkline>
-```
+Set a width and a height. Lines and areas fit the range of the data, so small movements look large; set `min` and `max` to give several sparklines the same scale. Bars start at zero unless a value is negative.
 
-Give the sparkline an explicit size. Its plot is inset only as far as the stroke and dots need, so the line reaches the edges of its box. The tooltip is attached to the page rather than the chart, so it can rise above a chart only a few pixels tall.
+With an empty `data` array nothing is drawn, so show your own message.
 
 ## Examples
 
-### Variants
+### Line, area, and bar
 
-<ComponentPreview title="variant='line' | 'area' | 'bar'" name="ex-variants-echarts-sparkline" />
+Use a line for a continuous measure, an area for more weight, and bars for separate counts such as daily signups.
 
-Lines suit continuous measures, areas add weight to a volume, and bars suit discrete counts such as daily signups. Bars start from zero unless the data has negative values; lines scale to the data range so small movements stay visible.
+<ComponentPreview title="Three styles" name="ex-variants-echarts-sparkline" previewClassName="min-h-60 sm:min-h-60" />
 
-### Dots and reference lines
+### Line shapes
 
-<ComponentPreview title="ReferenceLine and Dot" name="ex-reference-echarts-sparkline" />
+Straight lines show the recorded points plainly, smooth lines soften them, and steps suit values that hold until they change.
 
-`ReferenceLine` accepts a number or one of `average`, `first`, `min`, or `max`. `Dot` marks the `last` point, the `extremes`, both, or `all` points, using the same dot variants as the Line Chart.
+<ComponentPreview title="Straight, smooth, and stepped" name="ex-curves-echarts-sparkline" previewClassName="min-h-60 sm:min-h-60" />
+
+### Average line and key points
+
+A dashed line marks the average, and dots mark the lowest, highest, and latest points. The line can also mark the first value, the minimum, the maximum, or a fixed number.
+
+<ComponentPreview title="Response time today" name="ex-reference-echarts-sparkline" previewClassName="min-h-60 sm:min-h-60" />
+
+### Missing values
+
+Leave a gap when readings are missing so the break is visible. Join it with `connectNulls` only when a straight line between the points is a fair guess.
+
+<ComponentPreview title="Sensor outage" name="ex-gaps-echarts-sparkline" previewClassName="min-h-60 sm:min-h-60" />
 
 ### In a table
 
-<ComponentPreview title="Sparklines in table rows" name="ex-table-echarts-sparkline" />
+Each row shows 30 days with a dashed line at the starting price. Rising rows are green and falling rows are red, and the change is also written out.
 
-Each row passes its own `config`, so one data key can take a rising or falling color. A reference line at the `first` value shows where the period started.
+<ComponentPreview title="Watchlist" name="ex-table-echarts-sparkline" />
 
-### Loading State
+### Loading
 
-<ComponentPreview title="isLoading='true'" name="ex-loading-state-echarts-sparkline" />
+A gray shape holds the space. There is no visible label at this size, but screen readers hear "Loading".
 
-A loading sparkline draws a neutral placeholder shape. A loading pill would not fit a chart this small, so the state is announced to assistive technology only.
+<ComponentPreview title="Loading" name="ex-loading-state-echarts-sparkline" previewClassName="min-h-60 sm:min-h-60" />
 
-## API Reference
+## Accessibility
+
+By default a screen reader hears the direction, the first and last values, and the lowest and highest, for example "Revenue sparkline, up from $31.2k to $48.2k, low $31.2k, high $48.2k". Keep the main number in text beside the chart, because the tooltip needs a pointer.
+
+## API reference
 
 <ApiHeading>Sparkline</ApiHeading>
 
@@ -141,7 +164,7 @@ A loading sparkline draws a neutral placeholder shape. A loading pill would not 
 
 <ApiTable>
   <ApiRow name="y" type='number | "average" | "first" | "min" | "max"' default='"average"'>
-    A fixed value, or a statistic computed from the data. Add several to draw several lines.
+    A fixed value, or a statistic computed from the data. Add several to draw several lines. A value outside the scale is not drawn; widen it with `min` or `max`.
   </ApiRow>
 </ApiTable>
 

@@ -1,34 +1,49 @@
+import { useId } from "react"
+
 import {
   InputGroup,
   InputGroupAddon,
   InputGroupInput,
   InputGroupText,
-} from "@/registry/default/ui/input-group";
+} from "@/registry/default/ui/input-group"
+import { Label } from "@/registry/default/ui/label"
 
 export default function InputGroupUrl() {
+  const id = useId()
+
   return (
-    <div className="w-full max-w-sm space-y-2">
-      <label className="text-sm font-medium" htmlFor="project-slug">
-        Project URL
-      </label>
-      <InputGroup>
-        <InputGroupAddon>
-          <InputGroupText>honestui.com/</InputGroupText>
-        </InputGroupAddon>
-        <InputGroupInput
-          id="project-slug"
-          name="slug"
-          placeholder="my-project"
-          spellCheck={false}
-        />
-        <InputGroupAddon align="inline-end">
-          <InputGroupText>.tsx</InputGroupText>
-        </InputGroupAddon>
-      </InputGroup>
-      <p className="text-sm text-muted-foreground">
-        Prefixes and suffixes add context; the input value remains only the
-        slug.
-      </p>
+    <div className="grid w-full max-w-sm gap-4">
+      <div className="grid gap-2">
+        <Label htmlFor={`${id}-address`}>Store address</Label>
+        <InputGroup>
+          <InputGroupAddon>
+            <InputGroupText>shop.example/</InputGroupText>
+          </InputGroupAddon>
+          <InputGroupInput
+            id={`${id}-address`}
+            name="slug"
+            placeholder="my-store"
+            spellCheck={false}
+          />
+        </InputGroup>
+      </div>
+      <div className="grid gap-2">
+        <Label htmlFor={`${id}-price`}>Price</Label>
+        <InputGroup>
+          <InputGroupAddon>
+            <InputGroupText>$</InputGroupText>
+          </InputGroupAddon>
+          <InputGroupInput
+            id={`${id}-price`}
+            name="price"
+            inputMode="decimal"
+            defaultValue="24.00"
+          />
+          <InputGroupAddon align="inline-end">
+            <InputGroupText>per item</InputGroupText>
+          </InputGroupAddon>
+        </InputGroup>
+      </div>
     </div>
-  );
+  )
 }

@@ -12,7 +12,6 @@ export default function InputWithLabel() {
         id={id}
         type="email"
         placeholder="you@example.com"
-        aria-label="Email"
       />
     </div>
   )

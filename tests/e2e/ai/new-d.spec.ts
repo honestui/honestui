@@ -5,13 +5,13 @@ type Page = import("@playwright/test").Page
 
 async function mountPreview(page: Page, name: string, slot: string) {
   const preview = page.locator(`[data-component-preview="${name}"]`)
-  await page.mouse.move(700, 400)
   for (let i = 0; i < 120; i += 1) {
     if ((await preview.locator(`[data-slot="${slot}"]`).count()) > 0) {
       await preview.scrollIntoViewIfNeeded()
       return preview
     }
-    await page.mouse.wheel(0, 500)
+    // Not the wheel: a transcript under the pointer would take it.
+    await preview.scrollIntoViewIfNeeded()
     await page.waitForTimeout(120)
   }
   throw new Error(`the ${name} preview did not mount`)

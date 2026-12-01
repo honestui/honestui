@@ -1,35 +1,20 @@
 ---
 title: Group
-description: Join related controls into one visually connected set.
+description: Join buttons and fields that work together into one connected control.
 ---
 
-<ComponentPreview name="group-demo" />
+<ComponentPreview name="group-demo" previewClassName="min-h-56 sm:min-h-56" />
 
 ## Overview
 
-Use Group to visually connect controls that work together on a single object or decision: an input with its copy button, a set of view actions, segmented filter choices. The container draws one shared border, background, and shadow so the children read as one instrument rather than scattered buttons.
+Group removes the gaps between related controls so they read as one: a link and its Copy button, a button and its menu, Previous and Next. Screen readers announce them as a group too.
 
-The connection is semantic as well as visual. The container renders `role="group"`, so assistive technology announces the children as one related unit — which is exactly why unrelated controls should never be grouped to save space (see [Don't do this](#dont-do-this)).
+Group only joins controls. Use something else for:
 
-## Anatomy
-
-A group has three parts:
-
-- **Group** is the container: an inline-flex box with a hairline border, shared background, and `overflow-hidden` that clips its children into one rounded shape. When an input inside receives focus, the whole group's border switches to the accent color.
-- **GroupItem** wraps each child. It uses Base UI's `useRender` with a `render` prop, so you render a real control (`<Button />`, `<Input />`) through it. It strips the child's own radius, border, and shadow so edges meet seamlessly.
-- **GroupSeparator** is a vertical separator that stretches the full height of the group, dividing children that should stay visually distinct.
-
-Because the container clips overflow, a child's focus ring would be cut off at the edge; GroupItem raises focused children above their neighbors (`z-index: 10`) so the ring stays fully visible.
-
-## Group versus other components
-
-Group only joins visuals. It provides no selection model, no labels, and no keyboard behavior beyond normal tab order — use it when the children already have all of that. Use **Toolbar** for a command set with roving focus, **Fieldset** for grouping one form question with its legend, **InputGroup** when context like a prefix or suffix belongs inside a control's own border, and **ToggleGroup** for pressed-state choices. As a layout primitive, Group itself has no loading, disabled, or destructive states; those belong to the controls inside.
-
-## Accessibility
-
-Each control inside keeps its own name and semantics — Group adds nothing except the `role="group"` wrapper. Give icon-only children an accessible name on the rendered element, not on the wrapper (see [Don't do this](#dont-do-this)). DOM order is visual order, so tab order follows what people see.
-
-On touch devices, Buttons normally expand their hit area invisibly; inside a Group that expansion is neutralized so adjacent items stay flush. Leave extra spacing around groups that are primary touch targets. Colors come from theme tokens, so groups adapt to dark mode automatically, and flexbox spacing mirrors in right-to-left locales.
+- **Choosing one of several views**: [Toggle Group](/docs/components/toggle), which shows what is selected.
+- **A bar of many commands with arrow-key movement**: [Toolbar](/docs/components/toolbar).
+- **An icon or text inside a field**: [Input Group](/docs/components/input-group).
+- **Form fields that answer one question**: [Fieldset](/docs/components/fieldset).
 
 ## Installation
 
@@ -70,27 +55,77 @@ npm install @base-ui/react
 ## Usage
 
 ```tsx
-import { Button } from "@/components/ui/button";
-import { Group, GroupItem, GroupSeparator } from "@/components/ui/group";
+import { Button } from "@/components/ui/button"
+import { Group, GroupItem, GroupSeparator } from "@/components/ui/group"
+
+export function PhotoNavigation() {
+  return (
+    <Group aria-label="Photos">
+      <GroupItem render={<Button variant="ghost" />}>Previous</GroupItem>
+      <GroupSeparator />
+      <GroupItem render={<Button variant="ghost" />}>Next</GroupItem>
+    </Group>
+  )
+}
 ```
 
-```tsx
-<Group>
-  <GroupItem render={<Button variant="secondary" />}>Button</GroupItem>
-  <GroupSeparator />
-  <GroupItem render={<Button variant="secondary" />}>Button</GroupItem>
-</Group>
-```
+Pass the real control to `GroupItem` through `render`. Put its content between the `GroupItem` tags. Use ghost buttons: the group draws the border, and the separator shows clearly between them.
+
+## Examples
+
+### Field with a button
+
+The button acts on the value beside it. `flex-1` lets the field fill the width.
+
+<ComponentPreview name="group-with-input" previewClassName="min-h-56 sm:min-h-56" />
+
+### Field with a select
+
+An amount and its currency, joined as one value.
+
+<ComponentPreview name="group-with-select" />
+
+### Split button
+
+The main action is one press, and the menu holds the alternatives.
+
+<ComponentPreview name="group-split-button" previewClassName="min-h-64 sm:min-h-64" />
+
+### Icons only
+
+Each button has its own `aria-label`. One item can be disabled without affecting the others.
+
+<ComponentPreview name="group-toolbar-actions" previewClassName="min-h-56 sm:min-h-56" />
+
+### Sizes
+
+The group takes the height of its controls. Give them all the same size.
+
+<ComponentPreview name="group-sizes" previewClassName="min-h-56 sm:min-h-56" />
+
+## Anatomy
+
+<Anatomy title="Group">
+  <AnatomyItem name="Group" description="The shared border. Announced as a group">
+    <AnatomyItem name="GroupItem" description="One control, passed through render" />
+    <AnatomyItem name="GroupSeparator" description="A line between two items" />
+  </AnatomyItem>
+</Anatomy>
+
+## Accessibility
+
+Each control keeps its own name, focus, and keyboard behavior. Tab moves through them in order.
+
+Name the group with `aria-label`, and put a name on every icon-only control. On touch screens, buttons in a group do not get the wider touch area they have on their own, so leave space around small groups.
 
 ## Don't do this
 
-### Grouping unrelated actions
+### Join unrelated actions
 
 ```tsx
 // Bad
 <Group>
   <GroupItem render={<Button variant="secondary" />}>Delete workspace</GroupItem>
-  <GroupItem render={<Button variant="secondary" />}>View docs</GroupItem>
   <GroupItem render={<Button variant="secondary" />}>Sign out</GroupItem>
 </Group>
 ```
@@ -98,21 +133,20 @@ import { Group, GroupItem, GroupSeparator } from "@/components/ui/group";
 ```tsx
 // Good
 <div className="flex gap-2">
+  <Button variant="secondary">Sign out</Button>
   <Button variant="destructive">Delete workspace</Button>
-  <Button variant="ghost" render={<Link href="/docs" />}>View docs</Link>
 </div>
 ```
 
-Visually attached controls imply they operate on the same object in the same way, and `role="group"` makes screen readers announce them as one unit. A destructive action sitting flush against navigation teaches people to stop reading group contents carefully. Group only controls that genuinely act together.
+Joined controls look like they act on the same thing.
 
-### Exclusive filters without a selected state
+### Use it to show a selection
 
 ```tsx
 // Bad
 <Group>
   <GroupItem render={<Button variant="secondary" />}>Day</GroupItem>
   <GroupItem render={<Button variant="secondary" />}>Week</GroupItem>
-  <GroupItem render={<Button variant="secondary" />}>Month</GroupItem>
 </Group>
 ```
 
@@ -121,68 +155,15 @@ Visually attached controls imply they operate on the same object in the same way
 <ToggleGroup defaultValue={["week"]} aria-label="Range">
   <Toggle value="day">Day</Toggle>
   <Toggle value="week">Week</Toggle>
-  <Toggle value="month">Month</Toggle>
 </ToggleGroup>
 ```
 
-Plain buttons cannot express "this one is active", so sighted users see no state change and screen-reader users hear nothing announced at all. An exclusive choice among options is exactly what ToggleGroup's single-selection mode emits `aria-pressed` for. Use Group for actions, not selections.
-
-### Naming the wrapper instead of the control
-
-```tsx
-// Bad
-<Group>
-  <GroupItem aria-label="Copy URL">
-    <Button size="icon">
-      <CopyIcon />
-    </Button>
-  </GroupItem>
-</Group>
-```
-
-```tsx
-// Good
-<Group>
-  <GroupItem render={<Button size="icon" aria-label="Copy URL" />}>
-    <CopyIcon />
-  </GroupItem>
-</Group>
-```
-
-An accessible name belongs to the focusable control, because that is what screen readers and voice-control users interact with. Passing `aria-label` to the wrong layer leaves the button unnamed while adding a stray labelled `<div>`. Render the real control through `render` and label it there.
-
-## Examples
-
-### With Input
-
-An input joined to the action that consumes its value; focusing the input highlights the whole group's border.
-
-<ComponentPreview name="group-with-input" />
-
-### Segmented filters
-
-Three related views share one surface. Pair this pattern with ToggleGroup when selection must be announced — see [Don't do this](#exclusive-filters-without-a-selected-state).
-
-<ComponentPreview name="group-segmented-filters" />
-
-### Filter actions
-
-Status filters that trigger the same action with different arguments.
-
-<ComponentPreview name="group-filter-actions" />
-
-### Toolbar actions
-
-Icon-only items stay compact; every one carries an explicit accessible name.
-
-<ComponentPreview name="group-toolbar-actions" />
+Plain buttons cannot show or announce which one is active.
 
 ## API reference
 
-| Part | Renders | Props |
-| --- | --- | --- |
-| `Group` | `<div role="group">` | Native `div` props plus `className`; children stretch to equal height |
-| `GroupItem` | configurable via `render`, defaults to `<div>` | Base UI `useRender` props including `render`; native element props pass through |
-| `GroupSeparator` | vertical `<div>` (via Separator) | `className` only |
-
-Group applies no behavior to its children beyond layout: interactive children keep their own semantics, focus behavior, and disabled handling.
+| Part | Prop | Type | Default | Description |
+| --- | --- | --- | --- | --- |
+| `Group` | `aria-label` | `string` | – | Name read by screen readers. Also accepts `div` props. |
+| `GroupItem` | `render` | `ReactElement` or function | A `div` | The control to show. |
+| `GroupSeparator` | `className` | `string` | – | Classes for the line. |

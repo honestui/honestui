@@ -41,6 +41,18 @@ export function distributeColors(colors: string[], maxCount: number): string[] {
   return result;
 }
 
+/**
+ * The CSS variable that holds one of a series' colors. Characters that cannot
+ * appear in a variable name, such as spaces, are escaped, so any key works.
+ */
+export function colorVar(key: string, index = 0): string {
+  const name = key.replace(
+    /[^\w\-\u0080-\uffff]/g,
+    (char) => `_${char.charCodeAt(0).toString(16)}_`,
+  );
+  return `--color-${name}-${index}`;
+}
+
 export function buildChartCss(id: string, config: ChartConfig): string {
   const colorConfig = Object.entries(config).filter(([, item]) => item.colors);
   if (!colorConfig.length) return "";
@@ -51,7 +63,7 @@ export function buildChartCss(id: string, config: ChartConfig): string {
         const authored = item.colors?.[theme];
         if (!authored || authored.length === 0) return [];
         return distributeColors(authored, getColorsCount(item)).map(
-          (color, index) => `  --color-${key}-${index}: ${color};`,
+          (color, index) => `  ${colorVar(key, index)}: ${color};`,
         );
       })
       .join("\n");
@@ -59,6 +71,17 @@ export function buildChartCss(id: string, config: ChartConfig): string {
   return Object.entries(THEMES)
     .map(([theme, prefix]) => `${prefix} [data-chart=${id}] {\n${varsFor(theme as ThemeKey)}\n}`)
     .join("\n");
+}
+
+/** A repeatable source of numbers from 0 to 1, for placeholder shapes. */
+export function seededRandom(seed: number): () => number {
+  let state = seed;
+  return () => {
+    state = (state + 0x6d2b79f5) | 0;
+    let t = Math.imul(state ^ (state >>> 15), state | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
 }
 
 let normalizerCtx: CanvasRenderingContext2D | null = null;
@@ -112,7 +135,7 @@ export function resolveColors(
     const count = getColorsCount(config[key] ?? {});
     const slots: string[] = [];
     for (let n = 0; n < count; n++) {
-      const raw = computed.getPropertyValue(`--color-${key}-${n}`).trim();
+      const raw = computed.getPropertyValue(colorVar(key, n)).trim();
       slots.push(raw ? normalizeColor(raw) : "rgba(120, 120, 120, 1)");
     }
     series[key] = slots;
@@ -143,10 +166,10 @@ export function seriesPaint(slots: string[]): string | echarts.graphic.LinearGra
 }
 
 export function indicatorBackground(key: string, colorsCount: number): string {
-  if (colorsCount <= 1) return `var(--color-${key}-0)`;
+  if (colorsCount <= 1) return `var(${colorVar(key)})`;
   const stops = Array.from({ length: colorsCount }, (_, i) => {
     const offset = (i / (colorsCount - 1)) * 100;
-    return `var(--color-${key}-${i}) ${offset}%`;
+    return `var(${colorVar(key, i)}) ${offset}%`;
   }).join(", ");
   return `linear-gradient(to right, ${stops})`;
 }

@@ -1,6 +1,7 @@
 "use client";
 
 import {
+  ChartIcons,
   tooltipBaseOption,
   tooltipIndicatorHtml,
   tooltipRow,
@@ -44,6 +45,7 @@ import {
   flattenColor,
   getColorsCount,
   resolveColors,
+  seededRandom,
   withAlpha,
   type ChartConfig,
   type ResolvedColors,
@@ -993,7 +995,7 @@ function createTooltipFormatter(ctx: OptionBuildContext) {
 
         return (
           tooltipRow({
-            indicatorHtml: tooltipIndicatorHtml(key, colorsCount),
+            indicatorHtml: tooltipIndicatorHtml(key, colorsCount, item?.icon),
             labelText,
             valueText: value,
             dimmed,
@@ -2820,11 +2822,12 @@ export function BarChart<TData extends Record<string, unknown>>({
 
     let raf = 0;
     let lastPhase = 0;
+    let pass = 0;
     const start = performance.now();
     const tick = (now: number) => {
       const phase = ((((now - start) / LOADING_ANIMATION_DURATION) % 1) + 1) % 1;
 
-      if (phase < lastPhase) liveRef.current.loadingRows = getLoadingBarData(loadingBars);
+      if (phase < lastPhase) liveRef.current.loadingRows = getLoadingBarData(loadingBars, ++pass);
       lastPhase = phase;
 
       const foreground = liveRef.current.resolved?.tokens.foreground ?? GRAY;
@@ -2886,6 +2889,7 @@ export function BarChart<TData extends Record<string, unknown>>({
       aria-busy={isLoading}
     >
       <style dangerouslySetInnerHTML={{ __html: css }} />
+      <ChartIcons config={config} />
 
       {statusKeyOnTop && statusKey}
 
@@ -2947,11 +2951,12 @@ export function BarChart<TData extends Record<string, unknown>>({
   );
 }
 
-function getLoadingBarData(bars: number): number[] {
+function getLoadingBarData(bars: number, pass = 0): number[] {
+  const random = seededRandom(pass);
   const rows: number[] = [];
-  let value = 40 + Math.random() * 25;
+  let value = 40 + random() * 25;
   for (let i = 0; i < bars; i++) {
-    value = Math.min(85, Math.max(20, value + (Math.random() - 0.5) * 30));
+    value = Math.min(85, Math.max(20, value + (random() - 0.5) * 30));
     rows.push(Math.round(value));
   }
   return rows;

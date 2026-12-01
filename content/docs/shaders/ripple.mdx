@@ -1,17 +1,15 @@
 ---
 title: Ripple
-description: Soft ripples that spread from the pointer across a surface or an image.
+description: Spread soft rings from the pointer across a surface or a photo.
 ---
 
 <ComponentPreview name="ripple-demo" playground />
 
 ## Overview
 
-Ripple drops rings of waves where the pointer moves or taps. Each ripple spreads outward, bends whatever is under it, and fades as it travels.
+Ripple drops rings where the pointer moves or taps. Over a photo, the rings bend the picture like water. Without one, they show as soft light and shade on your page color.
 
-With an image, the waves refract the photo like water over it, with a faint sheen on the crests. Without one, the waves are drawn as light and shade in `color` on a transparent background, so they sit on any page color. With the default `currentColor` they follow the text color and theme.
-
-The effect only animates while a ripple is still moving. When the surface is calm, nothing is drawn again until the next ripple.
+Use it for a photo people will want to touch, or a subtle response on a plain section. For water that moves on its own, use [Water](/docs/shaders/water).
 
 ## Installation
 
@@ -22,37 +20,42 @@ The effect only animates while a ripple is still moving. When the surface is cal
 ```tsx
 import { Ripple } from "honestui/shaders"
 
-<div className="relative h-96 text-foreground">
-  <Ripple className="absolute inset-0" />
-</div>
+export function RippleSurface() {
+  return (
+    <div className="relative h-96 text-foreground">
+      <Ripple className="absolute inset-0" />
+    </div>
+  )
+}
 ```
 
-Ripple an image with `src`. The image fills the container like `object-fit: cover`.
+Pass `src` and `alt` to ripple an image. It fills the container and is cropped to fit.
 
 ```tsx
-<Ripple
-  className="h-96"
-  src="/images/lake.jpg"
-  alt="A mountain lake at sunset."
-  trigger="click"
-/>
+import { Ripple } from "honestui/shaders"
+
+export function RipplePhoto() {
+  return <Ripple className="h-96" src="/images/lake.jpg" alt="A mountain lake at sunset." trigger="click" />
+}
 ```
 
-### Triggers
+With `trigger="pointer"`, movement drops small rings and a click drops a larger one. With `trigger="click"`, only clicks and taps count. Set `autoplay` to a number of milliseconds to drop rings on their own. Nothing is drawn while the surface is calm.
 
-With `trigger="pointer"`, moving the pointer drops small ripples spaced along its path, and a click or tap drops a larger one. With `trigger="click"`, only clicks and taps start ripples.
+## Examples
 
-Set `autoplay` to drop a ripple in a random spot every few milliseconds, so the surface shows some motion before anyone points at it. It is off by default.
+### Photo that answers a tap
+
+Rings start on click or tap, with one on its own every few seconds as a hint.
+
+<ComponentPreview name="ripple-photo" previewClassName="h-auto min-h-[200px]" />
 
 ## Accessibility
 
-Ripple is decorative. Its canvas is hidden from assistive technology, and keyboard users get the same content without the effect. Ripples start only from pointer input, so do not use them as the only feedback for an action.
+The canvas is hidden from screen readers. With `src`, a normal image stays in the page and shows when WebGL2 is unavailable. With reduced motion or `paused`, no new rings start. The effect also stops off screen and in a hidden tab.
 
-With `src`, a normal `<img>` stays in the page as the accessible content and shows until the image is on the GPU, or permanently if WebGL2 is unavailable. Give it `alt` text, or leave `alt` empty when the image is decorative.
+Write `alt` text for the image, or leave it empty when it is decorative. Rings come only from a pointer, so don't use them as the only feedback for an action.
 
-When the user prefers reduced motion, or `paused` is set, no new ripples start and `autoplay` stops; the image or surface is shown still. The effect also stops while it is offscreen or the tab is hidden.
-
-## API Reference
+## API reference
 
 <ApiTable>
   <ApiRow name="src" type="string">Image to ripple, fitted like object-fit: cover.</ApiRow>

@@ -1,129 +1,111 @@
 ---
 title: Brush and Zoom
-description: Filter a Cartesian chart to a selected data range, or zoom and pan inside the plot.
+description: Let people choose which range of a chart to see, or zoom and pan inside it.
 image: /og/og-image.png
 ---
 
+<ComponentPreview title="Brush under an area chart" name="ex-brush-echarts-area-chart" />
+
+## Overview
+
+A brush is a small copy of the whole chart with a window people can drag and resize. Use it for long series where the overall shape matters while looking at a part. Use [Zoom](#zoom) for a closer look inside the plot without taking extra space.
+
+Both work on line, area, bar, combo, and candlestick charts. Zoom also works on scatter charts.
+
 ## Usage
 
-Add `<AreaChart.Brush />` as a child of the chart root. It renders a miniature of the full dataset with a draggable selection window. Narrowing the window filters the main chart while the miniature keeps the full range visible.
-
-The built-in canvas brush is pointer-operated. If choosing a data range is required, provide equivalent range inputs, date controls, or another keyboard-operable filter outside the chart.
-
-Set `xDataKey` on the root (or `dataKey` on `<XAxis />`) so the handles can label themselves with the category under each edge.
-
 ```tsx
-import { AreaChart } from "honestui/charts";
+import { AreaChart, type ChartConfig } from "honestui/charts";
 
-<AreaChart data={data} config={chartConfig} xDataKey="date">
-  <AreaChart.XAxis dataKey="date" />
-  <AreaChart.Brush formatLabel={(value) => String(value)} />
-  <AreaChart.Area dataKey="members" variant="gradient" />
-</AreaChart>;
+const data = [
+  { date: "Jun 1", members: 296 },
+  { date: "Jun 2", members: 346 },
+  { date: "Jun 3", members: 381 },
+  { date: "Jun 4", members: 374 },
+];
+
+const chartConfig = {
+  members: { label: "Members", colors: { light: ["#2563eb"], dark: ["#60a5fa"] } },
+} satisfies ChartConfig;
+
+export function AttendanceChart() {
+  return (
+    <AreaChart data={data} config={chartConfig} xDataKey="date" className="h-80 w-full">
+      <AreaChart.XAxis dataKey="date" />
+      <AreaChart.Tooltip />
+      <AreaChart.Brush />
+      <AreaChart.Area dataKey="members" />
+    </AreaChart>
+  );
+}
 ```
 
-## Example
+- Set `xDataKey` on the chart or `dataKey` on the `XAxis`, so the handles show the right labels.
+- On a combo chart the brush shows the first bar series. On a candlestick chart it shows the closing price.
+- Scrolling over the plot zooms while a brush is shown. Add `Zoom` to require Ctrl, so the page still scrolls.
 
-<ComponentPreview className="mb-0" title="<AreaChart.Brush />" name="ex-brush-echarts-area-chart" />
+## Examples
 
-<Alert>
-  <AlertContent>
-    Drag either handle to resize the range, or drag the selected region to pan without changing
-    its width. The main plot can also move the visible window because the brush uses ECharts
-    `dataZoom`. These pointer interactions need an equivalent external control when range changes
-    are part of the core task.
-  </AlertContent>
-</Alert>
+### Show the chosen range
 
-## Supported Charts
+`onChange` reports the first and last visible rows. Use it to update a heading or total as the window moves.
 
-The brush is available on the cartesian charts, `AreaChart`, `LineChart`, `BarChart`, `ComboChart`, and `CandlestickChart`. Attach it exactly the same way on each:
+<ComponentPreview title="onChange" name="ex-brush-range-echarts-area-chart" />
 
-```tsx
-<LineChart.Brush />
-<BarChart.Brush />
-<ComboChart.Brush />
-<CandlestickChart.Brush />
-```
+### Range buttons
 
-The combo chart's miniature shows its first bar series, and the candlestick chart's shows the closing price. `Zoom` is available on the same charts.
+The brush needs a pointer. Buttons that filter the rows give everyone, including keyboard users, the same choice.
 
-The miniature mirrors the chart it belongs to. Area charts draw filled areas, line charts draw strokes only, and bar charts draw rounded bars. It inherits the parent chart's stacking and series colors, dimming alongside the main plot when a series is selected.
+<ComponentPreview title="Filtering the rows" name="ex-range-presets-echarts-area-chart" />
 
-The brush is hidden while the chart is in its loading state, and it never renders for the non-cartesian pie chart, which has no continuous axis to zoom.
+### Zoom
 
-## Reacting to the Range
+Pinch, or scroll with Ctrl held, to zoom around the pointer. Drag to pan. A plain scroll still moves the page. The Reset zoom button or a double-click returns to the full range.
 
-Filtering the chart is automatic. Pass `onChange` when something *outside* the chart needs to follow along, such as a heading that reports the visible window:
+<ComponentPreview title="<LineChart.Zoom />" name="ex-zoom-echarts-line-chart" />
 
-```tsx
-const [range, setRange] = useState({ startIndex: 0, endIndex: data.length - 1 });
+### Zoom a scatter chart
 
-<AreaChart data={data} config={chartConfig} xDataKey="date">
-  <AreaChart.Brush onChange={setRange} />
-  <AreaChart.Area dataKey="members" variant="gradient" />
-</AreaChart>;
+Zoom works on both axes at once, which helps in dense clusters.
 
-// data[range.startIndex].date → data[range.endIndex].date
-```
+<ComponentPreview title="<ScatterChart.Zoom />" name="ex-zoom-echarts-scatter-chart" />
 
-`onChange` fires with data **indices**, not values, so look the labels up on your own rows.
+### Zoom a candlestick chart
 
-## Zoom
+The price axis refits to the candles in view.
 
-`<Zoom />` zooms inside the plot itself, with no footer. Pinch on a trackpad or touch screen, or scroll with Ctrl held, to zoom around the pointer; drag to pan once zoomed. A plain scroll keeps scrolling the page, so a chart in a long document never traps the wheel. A Reset zoom button appears at the top left while zoomed, and double-clicking the plot does the same.
+<ComponentPreview title="<CandlestickChart.Zoom />" name="ex-zoom-echarts-candlestick-chart" />
 
-```tsx
-<LineChart data={data} config={chartConfig} xDataKey="day">
-  <LineChart.Zoom />
-  <LineChart.Line dataKey="users" />
-</LineChart>
-```
+## Behavior
 
-<ComponentPreview className="mb-0" title="<LineChart.Zoom />" name="ex-zoom-echarts-line-chart" />
+- A brush and a zoom on the same chart share one window. Moving either one moves both.
+- Both are hidden while the chart is loading.
 
-On a scatter chart, Zoom works on both axes at once, which helps in dense clusters. Points outside the window are clipped rather than dropped.
+## Accessibility
 
-<ComponentPreview className="mb-0" title="<ScatterChart.Zoom />" name="ex-zoom-echarts-scatter-chart" />
+Dragging, pinching, and scrolling need a pointer or touch. When choosing a range is part of the task, add buttons, date fields, or another control that works with the keyboard. The Reset zoom button does.
 
-On a candlestick chart the price axis refits to the candles in the window as you zoom.
-
-<ComponentPreview className="mb-0" title="<CandlestickChart.Zoom />" name="ex-zoom-echarts-candlestick-chart" />
-
-Brush and Zoom can be combined. They share one window: zooming in the plot moves the brush selection, and dragging the brush changes the zoom. Without `<Zoom />` the brush's plot zoom keeps its original behavior, where every scroll over the plot zooms.
-
-Zoom is pointer and touch operated. As with the brush, offer an equivalent range control outside the chart when narrowing the range is part of the task.
-
-## Rendering
-
-The brush uses a second ECharts grid with mirrored copies of the visible series. A transparent native `dataZoom` slider supplies dragging and panning, while the selection frame, dimmed regions, handles, and range labels are drawn as synchronized canvas elements.
-
-## API Reference
+## API reference
 
 <ApiHeading>Brush</ApiHeading>
 
-Composed as a child of the chart root. It renders nothing itself, its presence turns the brush footer on, and its props configure it.
-
 <ApiTable>
   <ApiRow name="height" type="number" default="56">
-    Height of the brush preview strip in pixels.
+    Height of the strip in pixels.
   </ApiRow>
   <ApiRow name="formatLabel" type="(value: string, index: number) => string">
-    Formats the range-handle labels from the category under each edge. Defaults to the raw value.
+    Formats the labels on the handles. Defaults to the category.
   </ApiRow>
   <ApiRow name="onChange" type="(range: { startIndex: number; endIndex: number }) => void">
-    Fires as the selection moves, with the inclusive data indices of the visible range.
+    Fires as the window moves, with the indexes of the first and last visible rows.
   </ApiRow>
 </ApiTable>
 
 <ApiHeading>Zoom</ApiHeading>
 
-Available on `AreaChart`, `BarChart`, `LineChart`, and `ScatterChart`.
-
 <ApiTable>
   <ApiRow name="wheel" type='"modifier" | "always" | false' default='"modifier"'>
-    What a scroll wheel does. `modifier` zooms on pinch and on scroll with Ctrl held, `always`
-    zooms on every scroll, and `false` turns wheel zoom off.
+    What a scroll does. `"modifier"` zooms on pinch and on scroll with Ctrl held, `"always"` zooms on every scroll, and `false` turns it off.
   </ApiRow>
   <ApiRow name="pan" type="boolean" default="true">
     Drag to pan while zoomed.
@@ -132,19 +114,9 @@ Available on `AreaChart`, `BarChart`, `LineChart`, and `ScatterChart`.
     The narrowest window, as a percentage of the full range.
   </ApiRow>
   <ApiRow name="showReset" type="boolean" default="true">
-    Show the Reset zoom button while zoomed. Double-click resets either way.
+    Shows the Reset zoom button while zoomed. Double-click resets either way.
   </ApiRow>
   <ApiRow name="onChange" type="(range: { startIndex: number; endIndex: number }) => void">
-    Fires as the window changes, with the inclusive data indices in view. Not called on the
-    scatter chart, whose axes are continuous.
-  </ApiRow>
-</ApiTable>
-
-<ApiHeading>Root</ApiHeading>
-
-<ApiTable>
-  <ApiRow name="xDataKey" type="string">
-    The data key the handle labels read from. Falls back to the `<XAxis />` `dataKey`, then to the
-    first data column no series has claimed.
+    Fires as the window changes, with the indexes of the first and last visible rows. Not called on scatter charts.
   </ApiRow>
 </ApiTable>

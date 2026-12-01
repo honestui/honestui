@@ -1,13 +1,13 @@
 ---
 title: Meteors
-description: Rain thin diagonal streaks of light across a card or section background.
+description: Thin diagonal streaks of light that fall behind a card or section.
 ---
 
 <ComponentPreview name="meteors-demo" />
 
 ## Overview
 
-Meteors draws thin streaks that fall diagonally across their parent at staggered times and speeds. Use it sparingly behind a hero, a changelog entry, or a launch card. Positions come from a seeded generator, so the server and client render the same layout and there is no hydration mismatch; change `seed` for a different arrangement.
+Meteors sends thin streaks of light falling diagonally across a card or section, at different times and speeds. Use it once on a page, behind a hero, a changelog entry, or a launch card.
 
 ## Installation
 
@@ -18,23 +18,35 @@ Meteors draws thin streaks that fall diagonally across their parent at staggered
 ```tsx
 import { Meteors } from "@/components/animated/meteors"
 
-<div className="relative overflow-hidden rounded-xl border p-6">
-  <Meteors number={16} />
-  <h3 className="relative">Faster cold starts</h3>
-</div>
+export function LaunchCard() {
+  return (
+    <div className="relative overflow-hidden rounded-xl border p-6">
+      <Meteors number={16} />
+      <h3 className="relative">Faster cold starts</h3>
+    </div>
+  )
+}
 ```
 
-Meteors fills and clips to its nearest positioned ancestor. Give foreground content `relative` so it stacks above the streaks.
+The parent needs `relative`, and so does the content, to sit above the streaks. The layout is the same on every render. Change `seed` for a different arrangement.
+
+## Examples
+
+### Busy and quiet
+
+More streaks, longer tails, and shorter falls on the left. The quiet version on the right suits a card with more text.
+
+<ComponentPreview name="meteors-styles" previewClassName="h-auto min-h-[280px]" />
 
 ## Accessibility
 
-The streaks are decorative and hidden from assistive technology. Keep text contrast high where streaks cross it. When reduced motion is requested, the streaks are not shown at all.
+The streaks are hidden from screen readers and are not shown with reduced motion. Keep text contrast high where they cross it.
 
-## API Reference
+## API reference
 
 <ApiTable>
   <ApiRow name="number" type="number" default="14">Number of streaks.</ApiRow>
-  <ApiRow name="angle" type="number" default="215">Direction of travel in degrees.</ApiRow>
+  <ApiRow name="angle" type="number" default="215">Rotation of every streak in degrees. At 215 they fall down and to the right.</ApiRow>
   <ApiRow name="minDelay" type="number" default="0.2">Shortest delay before a streak first appears, in seconds.</ApiRow>
   <ApiRow name="maxDelay" type="number" default="6">Longest delay before a streak first appears, in seconds.</ApiRow>
   <ApiRow name="minDuration" type="number" default="3">Shortest fall, in seconds.</ApiRow>

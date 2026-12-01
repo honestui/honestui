@@ -1,13 +1,15 @@
 ---
 title: Grainient
-description: Blend three colors into a warped, animated gradient with controllable film grain.
+description: Blend three colors into a warped, moving gradient with film grain.
 ---
 
 <ComponentPreview name="grainient-demo" playground />
 
 ## Overview
 
-Grainient creates a soft three-color field with independent controls for warping, rotation, tone, and grain. Use it when a product moment needs an organic background that still feels designed and controllable.
+Grainient fills an area with three flowing colors and a fine grain, like a risograph print in motion. Use it for a hero, a cover, or the colored part of a card.
+
+For up to six colors and a smoother look, use [Mesh Gradient](/docs/shaders/mesh-gradient).
 
 ## Installation
 
@@ -18,30 +20,38 @@ Grainient creates a soft three-color field with independent controls for warping
 ```tsx
 import { Grainient } from "honestui/shaders"
 
-<div className="h-80">
-  <Grainient
-    className="size-full"
-    color1="#ffb257"
-    color2="#d8d3c5"
-    color3="#335c67"
-    grainAmount={0.08}
-  />
-</div>
+export function GrainBackground() {
+  return (
+    <div className="h-80">
+      <Grainient
+        className="size-full"
+        color1="#ffb257"
+        color2="#d8d3c5"
+        color3="#335c67"
+        grainAmount={0.08}
+      />
+    </div>
+  )
+}
 ```
 
-## Under an area chart
+[Area charts](/docs/charts/area-chart/static#grainient-fill) can use the same look as a fill, with no extra canvas.
 
-Area charts can use the same field as a fill. Set `variant="grainient"` on an `<AreaChart.Area />` and the chart draws the texture from the series color, faded toward the baseline, with no extra canvas on the page. See <Link href="/docs/charts/area-chart/static#grainient-fill">Grainient Fill</Link> on the Area Chart page.
+## Examples
 
-```tsx
-<AreaChart.Area dataKey="revenue" variant="grainient" grainient={{ animate: true }} />
-```
+### Card header
+
+A short band of slow color, with the text on the plain surface below.
+
+<ComponentPreview name="grainient-pricing" previewClassName="h-auto min-h-[200px]" />
 
 ## Accessibility
 
-Use Grainient as decoration and keep readable content in a separate foreground layer. The component pauses while it is offscreen, while the document is hidden, and when the user enables reduced motion. Use `paused` for application-specific control, and provide a static background when WebGL is unavailable.
+Motion stops off screen, in a hidden tab, and when the reader prefers reduced motion. Set `paused` to stop it yourself.
 
-## API Reference
+Keep text on its own layer, check its contrast, and give the container a background for browsers without WebGL.
+
+## API reference
 
 <ApiTable>
   <ApiRow name="color1" type="string" default='"#FF9FFC"'>First gradient color.</ApiRow>
@@ -53,7 +63,10 @@ Use Grainient as decoration and keep readable content in a separate foreground l
   <ApiRow name="warpFrequency" type="number" default="5">Frequency of the deformation.</ApiRow>
   <ApiRow name="warpSpeed" type="number" default="2">Movement speed of the deformation.</ApiRow>
   <ApiRow name="warpAmplitude" type="number" default="50">Scale of the deformation.</ApiRow>
-  <ApiRow name="blendAngle" type="number" default="0">Direction of the color blend.</ApiRow>
+  <ApiRow name="colorBalance" type="number" default="0">Shifts the balance between the colors.</ApiRow>
+  <ApiRow name="rotationAmount" type="number" default="500">How far the field rotates as it moves, in degrees.</ApiRow>
+  <ApiRow name="noiseScale" type="number" default="2">Scale of the noise that drives the rotation.</ApiRow>
+  <ApiRow name="blendAngle" type="number" default="0">Direction of the color blend, in degrees.</ApiRow>
   <ApiRow name="blendSoftness" type="number" default="0.05">Softness between color regions.</ApiRow>
   <ApiRow name="grainAmount" type="number" default="0.1">Strength of the grain overlay.</ApiRow>
   <ApiRow name="grainScale" type="number" default="2">Size of the grain texture.</ApiRow>
@@ -61,6 +74,8 @@ Use Grainient as decoration and keep readable content in a separate foreground l
   <ApiRow name="contrast" type="number" default="1.5">Output contrast.</ApiRow>
   <ApiRow name="gamma" type="number" default="1">Output gamma.</ApiRow>
   <ApiRow name="saturation" type="number" default="1">Output saturation.</ApiRow>
+  <ApiRow name="centerX" type="number" default="0">Horizontal offset of the field. 1 is the full width.</ApiRow>
+  <ApiRow name="centerY" type="number" default="0">Vertical offset of the field. 1 is the full height.</ApiRow>
   <ApiRow name="zoom" type="number" default="0.9">Scale of the rendered field.</ApiRow>
   <ApiRow name="className" type="string">Class for sizing and positioning the container.</ApiRow>
 </ApiTable>

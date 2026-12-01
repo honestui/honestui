@@ -15,7 +15,7 @@ export default function SwitchFormDemo() {
     const formData = new FormData(e.currentTarget);
     const enabled = formData.has("marketing");
     setStatus(
-      `Submitted preference: marketing emails ${enabled ? "enabled" : "disabled"}.`,
+      `Saved. Marketing emails are ${enabled ? "on" : "off"}.`,
     );
   };
 
@@ -24,7 +24,7 @@ export default function SwitchFormDemo() {
       <Field name="marketing">
         <FieldLabel>
           <Switch name="marketing" defaultChecked />
-          Enable marketing emails
+          Marketing emails
         </FieldLabel>
       </Field>
       <Button type="submit">Save preference</Button>

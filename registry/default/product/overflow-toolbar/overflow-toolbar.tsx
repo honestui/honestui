@@ -234,6 +234,8 @@ function OverflowToolbar({ className, children, ...props }: OverflowToolbarProps
 
   const setMenuOpen = React.useCallback(
     (isOpen: boolean) => {
+      // The menu also reports when it unmounts, whether or not it was open.
+      if (isOpen === isMenuOpen.current) return
       isMenuOpen.current = isOpen
       if (isOpen) return
 

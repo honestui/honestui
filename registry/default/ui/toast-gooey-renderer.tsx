@@ -489,7 +489,7 @@ export const Gooey = memo(function Gooey({
 		(e: React.PointerEvent<HTMLDivElement>) => {
 			if (exiting || !onDismiss) return;
 			const target = e.target as HTMLElement;
-			if (target.closest("[data-gooey-button]")) return;
+			if (target.closest("[data-gooey-button], [data-gooey-close]")) return;
 			pointerStartRef.current = e.clientY;
 			e.currentTarget.setPointerCapture(e.pointerId);
 		},
@@ -516,6 +516,12 @@ export const Gooey = memo(function Gooey({
 			onMouseLeave={handleLeave}
 			onTransitionEnd={handleTransitionEnd}
 			onPointerDown={handlePointerDown}
+			onKeyDown={(e) => {
+				if (e.key !== "Escape" || !onDismiss) return;
+				e.preventDefault();
+				e.stopPropagation();
+				onDismiss();
+			}}
 			onFocus={() => {
 				if (hasDesc) setIsExpanded(true);
 			}}
@@ -611,6 +617,18 @@ export const Gooey = memo(function Gooey({
 					)}
 				</div>
 			</div>
+
+			{onDismiss && (
+				<button
+					type="button"
+					data-gooey-close
+					data-edge={expand}
+					aria-label="Dismiss notification"
+					onClick={onDismiss}
+				>
+					<X />
+				</button>
+			)}
 
 			{hasDesc && (
 				<div data-gooey-content data-edge={expand} data-visible={open}>

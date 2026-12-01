@@ -1,7 +1,7 @@
 import { readdir, readFile } from "node:fs/promises"
 import path from "node:path"
 
-import type { AgentSample } from "@/components/landing/agent-samples"
+import type { Address } from "@/components/landing/agent-addresses"
 import type { Collection } from "@/components/landing/collection-wall"
 import { EDITS } from "@/components/landing/edits"
 import { FOLD_END, FOLD_START, pack } from "@/components/landing/packed-code"
@@ -10,6 +10,7 @@ import { highlightCode } from "@/lib/highlight-code"
 import { MARKETING_BLOCKS } from "@/lib/marketing/catalog"
 
 const UI_DIR = path.join(process.cwd(), "components", "ui")
+const EXAMPLES_DIR = path.join(process.cwd(), "components", "examples")
 const DOCS_DIR = path.join(process.cwd(), "content", "docs")
 
 const SOURCES = [
@@ -23,8 +24,10 @@ const SOURCES = [
 const escape = (text: string) => text.replaceAll("&", "&#x26;").replaceAll("<", "&#x3C;")
 
 // Around an edit, and at the start of a long string, classes stay readable.
-const FOLD_FROM = 56
+const FOLD_FROM = 88
 const FOLD_MIN = 18
+/** How much of a long string shows before it folds. */
+const FOLD_LEAD = 64
 
 /**
  * Marks the long runs inside class strings so the viewer can fold them, the way
@@ -35,8 +38,10 @@ function fold(source: string, kept: readonly string[]) {
   return source.replace(/"([^"\n]+)"/g, (literal, text: string) => {
     if (text.length < FOLD_FROM || !/[\s[(]/.test(text)) return literal
     const keep = Array<boolean>(text.length).fill(false)
-    const first = text.match(/^\S+/)?.[0] ?? ""
-    if (first.length <= 24) keep.fill(true, 0, first.length)
+    // Whole classes only, and always at least the first: "…" alone says nothing.
+    const fits = text.lastIndexOf(" ", FOLD_LEAD)
+    const lead = fits > 0 ? fits : text.indexOf(" ")
+    if (lead > 0) keep.fill(true, 0, lead)
     for (const part of kept) {
       for (let at = text.indexOf(part); at >= 0; at = text.indexOf(part, at + 1)) {
         const start = text.lastIndexOf(" ", at) + 1
@@ -74,6 +79,8 @@ function compact(html: string) {
     })
     .replaceAll('class="line" data-line=""', 'data-line=""')
     .replace(/<pre class="[^"]*"/, '<pre class="no-scrollbar"')
+    // The region around it already scrolls with the keyboard.
+    .replace(/(<pre[^>]*?) tabindex="0"/, "$1")
   return pack(compacted)
 }
 
@@ -116,118 +123,63 @@ export async function getSourceItems(): Promise<SourceItem[]> {
   )
 }
 
-// Each sample is what the live endpoint or CLI returns. An ellipsis marks a cut.
-const AGENT_SAMPLES = [
+// The real file behind each app on the page, from the line that draws it.
+const APP_SOURCES: Record<string, { file: string; from: string }> = {
+  "creative-studio": { file: "home.tsx", from: "export function Hero" },
+  "inventory-orders": { file: "orders.tsx", from: "export function OrderList" },
+  "agent-observability": { file: "index.tsx", from: "export function AgentObservability" },
+  "coding-agent-session": { file: "index.tsx", from: "export function CodingAgentSession" },
+  "project-board": { file: "card.tsx", from: "export function CardFace" },
+  "analytics-dashboard": { file: "index.tsx", from: "export function AnalyticsDashboard" },
+}
+const APP_LINES = 36
+
+export type AppSource = { path: string; first: number; html: string }
+
+export async function getAppSources(): Promise<Record<string, AppSource>> {
+  const entries = await Promise.all(
+    Object.entries(APP_SOURCES).map(async ([id, { file, from }]) => {
+      const source = await readFile(path.join(EXAMPLES_DIR, id, file), "utf8")
+      const lines = source.split("\n")
+      const first = Math.max(lines.findIndex((line) => line.startsWith(from)), 0)
+      const shown = lines.slice(first, first + APP_LINES).join("\n")
+      const html = compact(await highlightCode(fold(shown, []), "tsx", { showLineNumbers: false }))
+      return [id, { path: `${id}/${file}`, first: first + 1, html }] as const
+    }),
+  )
+  return Object.fromEntries(entries)
+}
+
+export const ADDRESSES: Address[] = [
   {
     id: "mcp",
     title: "MCP server",
-    lead: "Give your agent one address.",
-    body: "It can search for components and read their source.",
+    body: "One address your agent can search and read from.",
     command: "https://www.honestui.com/mcp",
-    links: [
-      { label: "Endpoint", href: "/mcp" },
-      { label: "Server card", href: "/mcp/server-card" },
-    ],
-    lang: "ts",
-    code: `// Find it
-list_registry_items({ query: "switch" })
-
-{
-  "items": [
-    { "name": "switch", "type": "registry:ui" },
-    { "name": "switch-card", "type": "registry:example" },
-    { "name": "switch-form", "type": "registry:example" },
-    …
-  ]
-}
-
-// Read the source
-get_registry_item({ name: "switch" })`,
+    link: { label: "Server card", href: "/mcp/server-card" },
   },
   {
     id: "api",
     title: "REST API",
-    lead: "Get any component as JSON.",
-    body: "Its source, its packages, and where the file goes.",
+    body: "Any component as JSON, with its source and packages.",
     command: "curl https://www.honestui.com/api/v1/registry/switch",
-    links: [
-      { label: "API index", href: "/api/v1" },
-      { label: "OpenAPI", href: "/openapi.json" },
-    ],
-    lang: "json",
-    code: `{
-  "name": "switch",
-  "type": "registry:ui",
-  "files": [
-    {
-      "path": "switch.tsx",
-      "type": "registry:ui",
-      "content": "\\"use client\\"…",
-      "target": "components/ui/switch.tsx"
-    }
-  ],
-  "dependencies": [
-    "@base-ui/react"
-  ]
-}`,
+    link: { label: "OpenAPI", href: "/openapi.json" },
   },
   {
     id: "cli",
     title: "CLI",
-    lead: "See every change before it’s made.",
-    body: "Remove --dry-run when it looks right.",
+    body: "Every change shown before it’s made.",
     command: "npx honestui@latest add switch --dry-run",
-    links: [{ label: "npm package", href: "https://www.npmjs.com/package/honestui" }],
-    lang: "text",
-    code: `┌ honestui add switch (dry run)
-│
-├ Files (1) +1 new
-│ + components/ui/switch.tsx  create
-│
-├ Dependencies (1)
-│ + @base-ui/react
-│
-│ 1 file, 1 dep
-│
-│ Run with --diff to view changes.
-│ Run with --view to view file contents.
-└ Run without --dry-run to apply.`,
+    link: { label: "npm package", href: "https://www.npmjs.com/package/honestui" },
   },
   {
     id: "markdown",
     title: "Markdown",
-    lead: "Read any guide as Markdown.",
-    body: "Add .md to its address to get just the text.",
+    body: "Any guide as text. Add .md to its address.",
     command: "curl https://www.honestui.com/docs/components/switch.md",
-    links: [
-      { label: "llms.txt", href: "/llms.txt" },
-      { label: "Agent skill", href: "/skill.md" },
-    ],
-    lang: "md",
-    code: `# Switch
-
-> Turn a setting on or off and show its current state.
-
-Source: https://www.honestui.com/docs/components/switch
-
-…
-
-## Overview [#overview]
-
-Use Switch for a single on/off setting whose state
-is worth showing at a glance: feature flags,
-notification preferences, privacy modes. …`,
+    link: { label: "llms.txt", href: "/llms.txt" },
   },
-] as const
-
-export async function getAgentSamples(): Promise<AgentSample[]> {
-  return Promise.all(
-    AGENT_SAMPLES.map(async ({ lang, code, ...sample }) => ({
-      ...sample,
-      html: compact(await highlightCode(code, lang, { showLineNumbers: false })),
-    })),
-  )
-}
+]
 
 // Guides and setup pages that are not an item in their collection.
 const NOT_ITEMS =
@@ -249,40 +201,41 @@ export async function getCollections(): Promise<Collection[]> {
 
   return [
     { id: "components", name: "Components", count: String(components), href: "/docs/component-guide", description: "Buttons, forms, menus, dialogs, and the rest of the basics." },
-    { id: "product", name: "Product blocks", count: String(product), href: "/docs/product", description: "Data tables, filters, file uploads, and permission settings." },
+    { id: "shaders", name: "Shaders", count: String(shaders), href: "/docs/shaders", description: "Animated backgrounds, like this page’s wave." },
     { id: "ai", name: "AI components", count: String(ai), href: "/docs/ai", description: "Chat threads, plans, approvals, and tool calls." },
-    { id: "marketing", name: "Marketing sections", count: String(MARKETING_BLOCKS.length), href: "/docs/marketing", description: "Heroes, pricing, FAQs, and other sections for your site." },
     { id: "charts", name: "Charts", count: String(charts), href: "/docs/charts", description: "Line, bar, pie, and more, with marks for forecasts and missing data." },
-    { id: "animated", name: "Animations", count: String(animated), href: "/docs/animated", description: "Number tickers, text reveals, docks, and other small moments." },
-    { id: "shaders", name: "Shaders", count: String(shaders), href: "/docs/shaders", description: "Animated backgrounds and effects, like the wave on this page." },
+    { id: "animated", name: "Animations", count: String(animated), href: "/docs/animated", description: "Number tickers, text reveals, and docks." },
+    { id: "product", name: "Product blocks", count: String(product), href: "/docs/product", description: "Data tables, filters, schedules, and permission settings." },
+    { id: "marketing", name: "Marketing sections", count: String(MARKETING_BLOCKS.length), href: "/docs/marketing", description: "Heroes, pricing, FAQs, and other sections for your site." },
     { id: "icons", name: "Icons", count: ICON_COUNT, href: "/docs/icons", description: "Icons for actions, status, and everyday objects, counting every style." },
   ]
 }
 
+/** Counted from the files, so the number is the one in the repository. */
+export async function countTests() {
+  const dir = path.join(process.cwd(), "tests", "e2e")
+  const names = (await readdir(dir, { recursive: true })).filter((name) => name.endsWith(".spec.ts"))
+  const files = await Promise.all(names.map((name) => readFile(path.join(dir, name), "utf8")))
+  return files.reduce((sum, file) => sum + (file.match(/^\s*test\(/gm)?.length ?? 0), 0)
+}
+
 /** What npm publishes about the package. Left off the page when npm is unreachable. */
 export async function getRecord() {
-  const get = async (url: string) => {
-    const response = await fetch(url, { next: { revalidate: 86_400 }, signal: AbortSignal.timeout(5_000) })
-    if (!response.ok) throw new Error(`${url} returned ${response.status}`)
-    return response.json()
-  }
-
   try {
-    const [month, meta] = await Promise.all([
-      get("https://api.npmjs.org/downloads/point/last-month/honestui") as Promise<{ downloads: number }>,
-      get("https://registry.npmjs.org/honestui") as Promise<{
-        versions: Record<string, unknown>
-        time: { created: string }
-      }>,
-    ])
+    const response = await fetch("https://registry.npmjs.org/honestui", {
+      next: { revalidate: 86_400 },
+      signal: AbortSignal.timeout(5_000),
+    })
+    if (!response.ok) throw new Error(`npm returned ${response.status}`)
+    const meta = (await response.json()) as { versions: Record<string, unknown>; time: Record<string, string>; "dist-tags": { latest: string } }
+    const { latest } = meta["dist-tags"]
+    const date = (time: string, parts: Intl.DateTimeFormatOptions) =>
+      new Date(time).toLocaleDateString("en-US", { ...parts, timeZone: "UTC" })
     return {
-      downloads: month.downloads.toLocaleString("en-US"),
       releases: Object.keys(meta.versions).length,
-      since: new Date(meta.time.created).toLocaleDateString("en-US", {
-        month: "long",
-        year: "numeric",
-        timeZone: "UTC",
-      }),
+      since: date(meta.time.created, { month: "long", year: "numeric" }),
+      latest,
+      updated: date(meta.time[latest], { month: "long", day: "numeric" }),
     }
   } catch {
     return null

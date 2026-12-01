@@ -6,65 +6,79 @@ description: Add optional WebGL backgrounds and media effects through a dedicate
 image: /og/og-image.png
 ---
 
-Honest UI shaders render animated or pointer-responsive effects with WebGL. Import them from `honestui/shaders` and treat them as progressive enhancement around normal HTML content.
+Shaders are moving backgrounds and surfaces, such as drifting light, glass, or water. Import them from `honestui/shaders` and place them behind or around normal content. Use one to support a specific moment; a plain color or image is often enough.
 
-## Choose an effect
+## Choose by purpose
 
-**Backgrounds**
+### Color and light backgrounds
 
-- **Aurora** draws curtains of light on a transparent background.
-- **Contour Lines** draws topographic lines drifting over a slowly changing field.
-- **Dither Wave** breaks the edge of a solid color into dots on a slow tide, drawn with SVG.
-- **Dot Grid** lays a quiet grid of dots behind a section, with optional wave, twinkle, and pointer highlight.
-- **Gradient Blinds** divides a multicolor gradient into directional bands with optional pointer lighting and distortion.
-- **Grainient** blends three colors into an organic field with controllable warp, tone, and grain. It can also fill the area under an [area chart](/docs/charts/area-chart/static#grainient-fill).
-- **Light Rays** creates a directional wash that can originate from an edge or corner.
-- **Line Waves** ripples thin parallel lines like a stacked ridgeline.
-- **Mesh Gradient** blends two to six colors as soft drifting points.
-- **Metaballs** drifts soft blobs that merge and separate, optionally following the pointer.
-- **Perspective Grid** lays a grid floor that recedes to a horizon, with an optional slow scroll.
-- **Reaction Diffusion** grows organic patterns from a live reaction-diffusion simulation.
-- **Silk** folds soft satin with a gentle sheen.
-- **Smoke Ring** draws a glowing ring of noisy smoke.
-- **Voronoi** animates a field of organic cells with crisp or glowing edges.
-- **Warp** maps domain-warped noise to a palette as clouds, ridges, or marble.
+| Shader | What it looks like |
+| --- | --- |
+| [Aurora](/docs/shaders/aurora) | Curtains of light, like the northern lights |
+| [Gradient Blinds](/docs/shaders/blinds) | A gradient split into bands |
+| [Grainient](/docs/shaders/grainient) | Three warped colors with film grain |
+| [Light Rays](/docs/shaders/light-rays) | Beams from an edge or corner |
+| [Mesh Gradient](/docs/shaders/mesh-gradient) | Two to six colors that drift together |
+| [Metaballs](/docs/shaders/metaballs) | Blobs that merge and separate |
+| [Silk](/docs/shaders/silk) | Slow folds of satin |
+| [Smoke Ring](/docs/shaders/smoke-ring) | A glowing ring of smoke |
+| [Warp](/docs/shaders/warp) | Clouds, ridges, or marble |
 
-**Materials and interaction**
+### Line and pattern backgrounds
 
-- **AI Glow Border** lights the edge of a prompt bar while an assistant thinks and streams, and fades out when the reply is done.
-- **Audio Orb** draws a glassy orb for voice agents that breathes at rest, follows the person's voice, and pulses with the reply.
-- **Dotted Globe** rotates a sphere of dots, with optional markers for real places.
-- **Fluid** stirs colored dye through a real-time fluid simulation with the pointer.
-- **Iridescent Foil** adds a holographic sheen to a card that shifts as the pointer moves.
-- **Liquid Glass** turns a panel into curved glass that bends the page behind it, with frost, prism fringes, and a rim that catches the light.
-- **Liquid Metal** pours a flowing chrome surface into the container or a shape.
-- **Pulsing Border** wraps an element in an animated glow ring that signals activity, such as an AI reply being generated.
-- **Ripple** spreads soft ripples from the pointer across a surface or an image.
-- **Shimmer Text** sweeps a band of light across real, selectable text.
-- **Water** ripples caustic light across a color or an image.
+| Shader | What it looks like |
+| --- | --- |
+| [Contour Lines](/docs/shaders/contour-lines) | Lines on a hiking map |
+| [Dither Wave](/docs/shaders/dither-wave) | A sea of color with a dotted edge |
+| [Dot Grid](/docs/shaders/dot-grid) | Evenly spaced dots |
+| [Line Waves](/docs/shaders/line-waves) | Thin lines that rise into ridges |
+| [Perspective Grid](/docs/shaders/perspective-grid) | A grid floor that runs to the horizon |
+| [Reaction Diffusion](/docs/shaders/reaction-diffusion) | Coral, spots, or a maze that grows |
+| [Voronoi](/docs/shaders/voronoi) | Shifting cells, like stained glass |
 
-**Image effects**
+### Show what an assistant is doing
 
-- **ASCII** renders an image or a procedural field as text glyphs.
-- **Chromatic Image** warps an image toward the pointer with RGB separation.
-- **Dissolve** reveals one image from another through noise, with a thin glowing edge.
-- **Dither** dithers an image or animated waves with configurable patterns.
-- **Fluted Glass** shows an image or gradient through ribbed glass.
-- **Halftone** screens an image into printed dots, lines, or CMYK separations.
-- **Pixelate** pixelates an image with optional glitch bursts and a sharp lens under the pointer.
+| Shader | Use it for |
+| --- | --- |
+| [AI Glow Border](/docs/shaders/ai-glow-border) | A prompt bar that thinks, streams, and fails |
+| [Audio Orb](/docs/shaders/audio-orb) | The main picture of a voice agent |
+| [Pulsing Border](/docs/shaders/pulsing-border) | One glow around something that is working |
+| [Shimmer Text](/docs/shaders/shimmer-text) | A status line while work is in progress |
 
-Use one effect to support a specific product or brand moment. A CSS color, gradient, image, or no effect at all should remain an acceptable fallback.
+### Surfaces and objects
 
-## Keep essential content outside WebGL
+| Shader | Use it for |
+| --- | --- |
+| [Dotted Globe](/docs/shaders/dotted-globe) | Regions, offices, and networks |
+| [Fluid](/docs/shaders/fluid) | Color that people stir with the pointer |
+| [Iridescent Foil](/docs/shaders/iridescent-foil) | A special card or badge |
+| [Liquid Glass](/docs/shaders/liquid-glass) | A glass toolbar or panel over a picture |
+| [Liquid Metal](/docs/shaders/liquid-metal) | A chrome, gold, or copper mark |
 
-Render headings, instructions, controls, and status in normal HTML above or beside the shader. The effect must not be the only source of text, state, contrast, or an action.
+### Change a photo
 
-Test foreground contrast across the full animation rather than at one frame. Provide a static presentation for reduced motion and when WebGL is unavailable.
+| Shader | What it does |
+| --- | --- |
+| [ASCII](/docs/shaders/ascii) | Draws it with text characters |
+| [Chromatic Image](/docs/shaders/chromatic-image) | Bends it toward the pointer with color fringes |
+| [Dissolve](/docs/shaders/dissolve) | Turns it into a second photo |
+| [Dither](/docs/shaders/dither) | Reduces it to a pattern in a few colors |
+| [Fluted Glass](/docs/shaders/fluted-glass) | Shows it through ribbed glass |
+| [Halftone](/docs/shaders/halftone) | Prints it in dots or lines |
+| [Pixelate](/docs/shaders/pixelate) | Turns it into large pixels |
+| [Ripple](/docs/shaders/ripple) | Spreads rings where people point |
+| [Water](/docs/shaders/water) | Puts it under moving pool light |
 
-## Account for rendering cost
+ASCII, Dither, Fluted Glass, Halftone, Pixelate, Ripple, and Water also work without a photo.
 
-Each shader creates a canvas and a render loop while animation is active. Avoid mounting several large shaders on one view, pause effects that are not visible, and measure representative devices before using a full-viewport effect.
+## Keep content outside the shader
+
+Put headings, controls, and status in normal HTML, so they work when the effect does not. Check text contrast over the whole animation, not one frame. Give the container a background for browsers without WebGL.
+
+## Watch the cost
+
+Most shaders draw on their own canvas while they move. Avoid several large ones in one view, and test full-screen effects on the slowest devices you support.
 
 ## Get started
 
-Follow [Installation](/docs/shaders/installation), then choose an effect and review its motion-control props before using it with content.
+Follow [Installation](/docs/shaders/installation), then open a shader to try its settings and copy its code.

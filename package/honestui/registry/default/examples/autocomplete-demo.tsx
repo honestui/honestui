@@ -9,33 +9,35 @@ import {
   AutocompletePopup,
 } from "@/registry/default/ui/autocomplete"
 
-const items = [
-  { label: "Apple", value: "apple" },
-  { label: "Banana", value: "banana" },
-  { label: "Orange", value: "orange" },
-  { label: "Grape", value: "grape" },
-  { label: "Strawberry", value: "strawberry" },
-  { label: "Mango", value: "mango" },
-  { label: "Pineapple", value: "pineapple" },
-  { label: "Kiwi", value: "kiwi" },
-  { label: "Peach", value: "peach" },
-  { label: "Pear", value: "pear" },
+const cities = [
+  { label: "Amsterdam, Netherlands", value: "ams" },
+  { label: "Barcelona, Spain", value: "bcn" },
+  { label: "Berlin, Germany", value: "ber" },
+  { label: "Cape Town, South Africa", value: "cpt" },
+  { label: "Lisbon, Portugal", value: "lis" },
+  { label: "Melbourne, Australia", value: "mel" },
+  { label: "Mexico City, Mexico", value: "mex" },
+  { label: "Montreal, Canada", value: "yul" },
+  { label: "Osaka, Japan", value: "osa" },
+  { label: "Seoul, South Korea", value: "sel" },
 ]
 
 export default function AutocompleteDemo() {
   return (
     <div className="w-full max-w-64">
-      <Autocomplete items={items}>
+      <Autocomplete items={cities}>
         <AutocompleteInput
-          placeholder="Search items…"
-          aria-label="Search items"
+          placeholder="Enter a city"
+          aria-label="Destination city"
         />
         <AutocompletePopup>
-          <AutocompleteEmpty>No items found.</AutocompleteEmpty>
+          <AutocompleteEmpty>
+            No suggestions. You can still use this city.
+          </AutocompleteEmpty>
           <AutocompleteList>
-            {(item) => (
-              <AutocompleteItem key={item.value} value={item}>
-                {item.label}
+            {(city) => (
+              <AutocompleteItem key={city.value} value={city}>
+                {city.label}
               </AutocompleteItem>
             )}
           </AutocompleteList>

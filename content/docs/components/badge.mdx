@@ -1,41 +1,15 @@
 ---
 title: Badge
-description: Show a compact status, count, category, or piece of metadata.
+description: A small label for a status, a count, or a category.
 ---
 
-<ComponentPreview name="badge-demo" />
+<ComponentPreview name="badge-demo" previewClassName="h-auto min-h-[200px]" />
 
 ## Overview
 
-Use a badge to display a short status, count, category, or piece of metadata where people scan rather than read: table rows, list items, card headers, filter chips. Badges annotate other content. They are not containers for sentences, and they are not actions — when something needs to be clicked, render the badge as a real link or button so it behaves like one. See [Links and interactivity](#links-and-interactivity).
+A badge is a small label that adds one fact to something else: a release is live, an invoice has failed, a folder has 12 unread messages. Use it in lists, tables, and headings, where people scan instead of read.
 
-## Anatomy
-
-A badge is a small inline container with text and an optional leading icon. It renders a `span` by default, so it participates in a sentence or row without breaking line flow. Labels stay on one line by design; the component never wraps them.
-
-## Variants
-
-Choose the variant by meaning, then by emphasis. `outline` and `secondary` are neutral; `success`, `warning`, `info`, `error`, and `destructive` map to states people already know from elsewhere in the product. Use one status vocabulary across your app: if `Failed` is `error` in one table, it should not be `destructive` in another.
-
-`info` shares its look with `default`, and `error` with `destructive`; they stay separate because they mean different things. Use `info` and `error` for status, `default` for brand emphasis and `destructive` for dangerous actions, so intent survives future restyling.
-
-## Sizes
-
-Sizes are `sm` (18 px tall, micro type), `default` (22 px), and `lg` (32 px). Use `sm` inside dense table cells and meta lines, `default` almost everywhere, and `lg` sparingly for hero-level labels. Icon size scales with the badge automatically.
-
-## Links and interactivity
-
-By default a badge is static decoration with no keyboard presence — nothing to focus, nothing to announce beyond its text. That is correct for statuses. To make one navigable, pass Base UI's `render` prop with a real `Link`; the badge keeps its look while gaining link semantics, a visible `focus-visible` ring, and an expanded touch target of at least 44 × 44 px on coarse pointers.
-
-## Accessibility
-
-A badge is announced as part of the surrounding text — there is no "badge" role. Write labels that make sense spoken aloud in context: `Failed` reads naturally after a row's other content; a bare colored dot reads as nothing at all. Never encode meaning in the variant color alone; pair color with text, and add an icon (`aria-hidden`) when you want a second non-color cue.
-
-Mark decorative icons `aria-hidden="true"` so screen readers don't announce "check" before "Ready". The component disables pointer events on child SVGs but does not hide them from assistive technology for you.
-
-Labels use theme tokens and adapt to dark mode automatically. Because labels never wrap, very long text will overflow its container rather than break the layout; shorten the label or truncate deliberately.
-
-Badges have no loading, disabled, or validation states — they are static metadata. If a value is still loading, show a skeleton or spinner in its place instead of a placeholder badge.
+Keep it to one to three words. Use an [Alert](/docs/components/alert) for a full message, and a [Button](/docs/components/button) for something people click to act.
 
 ## Installation
 
@@ -58,41 +32,7 @@ Badges have no loading, disabled, or validation states — they are static metad
 <Step>Install the following dependencies:</Step>
 
 ```bash
-npm install @base-ui/react
-```
-
-<Step>Import the following variables into your CSS file</Step>
-
-```css
-@theme inline {
-  --color-destructive-foreground: var(--destructive-foreground);
-  --color-info: var(--info);
-  --color-info-foreground: var(--info-foreground);
-  --color-success: var(--success);
-  --color-success-foreground: var(--success-foreground);
-  --color-warning: var(--warning);
-  --color-warning-foreground: var(--warning-foreground);
-}
-
-:root {
-  --destructive-foreground: oklch(0.505 0.213 27.518);
-  --info: oklch(0.623 0.214 259.815);
-  --info-foreground: oklch(0.488 0.243 264.376);
-  --success: oklch(0.696 0.17 162.48);
-  --success-foreground: oklch(0.508 0.118 165.612);
-  --warning: oklch(0.769 0.188 70.08);
-  --warning-foreground: oklch(0.555 0.163 48.998);
-}
-
-.dark {
-  --destructive-foreground: oklch(0.704 0.191 22.216);
-  --info: oklch(0.623 0.214 259.815);
-  --info-foreground: oklch(0.707 0.165 254.624);
-  --success: oklch(0.696 0.17 162.48);
-  --success-foreground: oklch(0.765 0.177 163.223);
-  --warning: oklch(0.769 0.188 70.08);
-  --warning-foreground: oklch(0.828 0.189 84.429);
-}
+npm install @base-ui/react class-variance-authority
 ```
 
 <Step>Copy and paste the following code into your project.</Step>
@@ -114,54 +54,84 @@ import { Badge } from "@/components/ui/badge";
 ```
 
 ```tsx
-<Badge>Badge</Badge>
+<Badge variant="success">Live</Badge>
 ```
 
-Pick the label first, then the least emphatic variant that still communicates the state. A quiet `outline` badge keeps attention on the content it annotates.
+Use the same variant for the same status everywhere in your product.
+
+## Examples
+
+### Variants
+
+Choose by meaning. `info` looks like `default`, and `error` looks like `destructive`, so you can restyle each meaning separately later.
+
+<ComponentPreview name="badge-variants" previewClassName="h-auto" />
+
+### Sizes
+
+Use small in dense tables and beside other text, and large as a label above a heading.
+
+<ComponentPreview name="badge-sizes" previewClassName="h-auto min-h-[200px]" />
+
+### With an icon
+
+An icon helps people tell statuses apart without relying on color. It resizes to fit the badge.
+
+<ComponentPreview
+  name="badge-with-icon"
+  previewClassName="h-auto min-h-[200px]"
+/>
+
+### Counts
+
+Add hidden text so a screen reader hears "12 unread" instead of "12".
+
+<ComponentPreview name="badge-count" previewClassName="h-auto min-h-[200px]" />
+
+### In a list
+
+Quiet badges hold details, and colored badges hold the status people are looking for.
+
+<ComponentPreview name="badge-release-status" previewClassName="h-auto" />
+
+### As a link
+
+Pass a link to `render` to make the badge clickable.
+
+<ComponentPreview
+  name="badge-with-link"
+  previewClassName="h-auto min-h-[200px]"
+/>
+
+## Anatomy
+
+A badge is one inline `span`. Its text stays on a single line and is never cut off, so a long label can overflow its container.
+
+## Accessibility
+
+A badge has no role of its own, so its text is read as part of the content around it. Make sure the text makes sense alone: "Failed" works and a colored dot does not.
+
+Mark icons `aria-hidden="true"`. If a badge changes while people watch, announce the change with a `role="status"` region.
+
+A badge rendered as a link or button gets a focus ring and a larger touch area.
 
 ## Don't do this
 
-### Status conveyed by color alone
+### Status by color alone
 
 ```tsx
 // Bad
-<Badge variant="error" aria-label="Failed">
-  ●
-</Badge>
+<Badge variant="error" aria-label="Failed">●</Badge>
 ```
 
 ```tsx
 // Good
-<Badge variant="error">
-  <CircleXIcon aria-hidden="true" />
-  Failed
-</Badge>
+<Badge variant="error">Failed</Badge>
 ```
 
-A colored dot fails colorblind users, forced-colors themes, grayscale printing, and screen readers all at once — `aria-label` on a span helps only the last group. The word plus an icon gives every channel the same signal.
+People who cannot tell the colors apart see identical dots, and screen readers often ignore `aria-label` on plain text.
 
-### Sentences inside badges
-
-```tsx
-// Bad
-<Badge variant="warning">
-  This invoice is overdue by more than 30 days and may incur late fees
-</Badge>
-```
-
-```tsx
-// Good
-<div>
-  <Badge variant="warning">Overdue 30 days</Badge>
-  <p className="text-muted-foreground">
-    Late fees apply after day 30.
-  </p>
-</div>
-```
-
-Labels never wrap, so long badges either overflow their container or force the surrounding layout wide enough to scroll sideways. Keep one to three words in the badge and put explanation in adjacent body text.
-
-### Fake links
+### A click handler on a badge
 
 ```tsx
 // Bad
@@ -170,46 +140,17 @@ Labels never wrap, so long badges either overflow their container or force the s
 
 ```tsx
 // Good
-<Badge render={<Link href="/releases" />} variant="outline">
-  v2.4.0
-</Badge>
+<Badge variant="outline" render={<Link href="/releases" />}>v2.4.0</Badge>
 ```
 
-An `onClick` on a span produces something that looks clickable but cannot be focused by keyboard, opened in a new tab, or recognized as a link by assistive technology. The `render` prop outputs a real anchor with badge styling, plus the focus ring and enlarged touch target described above.
-
-## Examples
-
-### Release status
-
-Icon, text, and variant working together; each state is distinguishable without color.
-
-<ComponentPreview name="badge-release-status" />
-
-### Icon plus text
-
-<ComponentPreview name="badge-with-icon" />
-
-### Small
-
-<ComponentPreview name="badge-sm" />
-
-### Large
-
-<ComponentPreview name="badge-lg" />
-
-### Link composition
-
-<ComponentPreview name="badge-with-link" />
+A plain badge cannot be reached with the keyboard. A real link can, and it opens in a new tab.
 
 ## API reference
 
-`Badge` accepts native `span` props and Base UI's `render` composition prop. Honest UI adds:
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `variant` | `"default" \| "secondary" \| "outline" \| "info" \| "success" \| "warning" \| "error" \| "destructive"` | `"default"` | Look and meaning. See [Variants](#variants). |
+| `size` | `"sm" \| "default" \| "lg"` | `"default"` | 18px, 22px, or 28px tall. |
+| `render` | `ReactElement` or function | `span` | The element to render instead, such as a link. |
 
-| Prop | Values | Default |
-| --- | --- | --- |
-| `variant` | `default`, `secondary`, `outline`, `info`, `success`, `warning`, `error`, `destructive` | `default` |
-| `size` | `sm`, `default`, `lg` | `default` |
-
-`info` matches `default` and `error` matches `destructive` in appearance; pick by meaning.
-
-When composing a badge into a link or button through `render`, supply a clear accessible name from the visible text; the built-in focus ring and coarse-pointer hit-area expansion apply automatically once the rendered element is an anchor or button.
+`Badge` also accepts native `span` props. `badgeVariants` returns the classes for use on another element.

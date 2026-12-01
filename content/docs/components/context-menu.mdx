@@ -1,6 +1,6 @@
 ---
 title: Context Menu
-description: Show actions at a pointer location with keyboard and touch access.
+description: A menu that opens where someone right-clicks or long-presses, with actions for that item.
 
 links:
   doc: https://base-ui.com/react/components/context-menu#api-reference
@@ -10,33 +10,9 @@ links:
 
 ## Overview
 
-Use Context Menu for secondary actions that relate to a specific surface, document, or selected object. It opens where a person right-clicks or long-presses, keeping the available actions close to the object they affect.
+A context menu puts secondary actions next to the thing they affect: a file, a table row, a canvas. People open it with a right-click, a long-press on touch, or a keyboard shortcut.
 
-Do not make a context menu the only way to reach an essential action. Many people will not discover it, some input methods do not provide a familiar context-menu gesture, and actions buried behind an undocumented right-click are invisible during task flows and screen-reader linear navigation. Keep primary and high-frequency actions visible elsewhere; treat the context menu as an accelerant, not a doorway.
-
-## Anatomy
-
-Context Menu includes a root, trigger region, popup, items, optional groups and labels, separators, an empty state for filtered results, and nested submenus. Items accept leading and trailing icons through props, and every part is defined in `context-menu.tsx` and exported as a named PascalCase component, matching the rest of Honest UI.
-
-## Behavior
-
-**Opening.** The trigger region opens the menu on right-click or long-press. Unlike a click-opened Menu, arrow keys do not open it — the gesture is inherently pointer- or platform-driven, which is why the keyboard path below matters.
-
-**Navigating and activating.** Once open, behavior matches Menu: arrow keys move the highlight without wrapping (`loopFocus` is fixed off), <kbd>Home</kbd> and <kbd>End</kbd> jump to the ends of the list, typeahead jumps to matching labels, and <kbd>Enter</kbd> or <kbd>Space</kbd> activates the highlighted item. Items close the menu after activation unless `closeOnClick` is false. The opening right-click itself never activates an item underneath the cursor.
-
-**Closing.** <kbd>Escape</kbd> closes the menu, and clicks outside close it too; the right-click that opened the menu cannot immediately dismiss it.
-
-**Submenus.** Pressing <kbd>Arrow Right</kbd> on a highlighted submenu trigger opens the child menu; <kbd>Escape</kbd> closes only that child before it reaches the parent.
-
-**Searchable mode.** Set `autocomplete` on the root when a genuinely long command list benefits from filtering. In automatic mode, item `value` strings — or visible text when no value is set — are matched against the query, and labels, separators, and groups hide while filtering so results stay one navigable list. The popup switches to `role="dialog"` with the search input focused on open; <kbd>Enter</kbd> or <kbd>Arrow Right</kbd> opens the highlighted submenu, and <kbd>Escape</kbd> backs out of the submenu first. Use `autocompleteMode="manual"` when your application owns filtering; `inputValue` and `onInputValueChange` support both controlled and uncontrolled queries.
-
-## Accessibility
-
-The trigger renders a `<div>`, not a button, so give a non-interactive region `tabIndex={0}` and a name describing what it acts on. Keyboard users can then focus it and open the menu with <kbd>Shift</kbd>+<kbd>F10</kbd>, the <kbd>Menu</kbd> key, or their platform's equivalent — the same command the browser already uses on focused elements. Because there is no visual affordance, announce the capability in nearby text or a tooltip, as the examples do.
-
-Long-press covers touch, but its discoverability is worse than right-click's; anything reachable only here will be missed. Mark unavailable items as disabled instead of removing them when their absence would confuse, keep action labels concise and verb-first, and give the searchable variant a specific `searchLabel` when "Search menu items" does not describe the scope.
-
-Base UI supplies the menu roles, focus management, arrow-key movement, typeahead, Escape behavior, and long-press handling. Colors come from theme tokens, so highlights and the destructive variant adapt to dark mode automatically. Item padding uses logical properties and the popup mirrors its offsets in right-to-left locales; long labels wrap inside items rather than widening the popup past the viewport.
+Nothing on screen shows that the menu exists, so treat it as a faster route to actions that are also available somewhere visible. For a menu that opens from a button, use [Menu](/docs/components/menu).
 
 ## Installation
 
@@ -80,85 +56,117 @@ npm install @base-ui/react
 import {
   ContextMenu,
   ContextMenuContent,
-  ContextMenuGroup,
   ContextMenuItem,
-  ContextMenuLabel,
   ContextMenuSeparator,
-  ContextMenuSub,
-  ContextMenuSubContent,
-  ContextMenuSubTrigger,
   ContextMenuTrigger,
-} from "@/components/ui/context-menu";
+} from "@/components/ui/context-menu"
+
+export function DocumentSurface({
+  onRename,
+  onDuplicate,
+  onDelete,
+}: {
+  onRename: () => void
+  onDuplicate: () => void
+  onDelete: () => void
+}) {
+  return (
+    <ContextMenu>
+      <ContextMenuTrigger tabIndex={0} className="rounded-md border p-8">
+        Launch plan. Right-click or press Shift+F10 for actions.
+      </ContextMenuTrigger>
+      <ContextMenuContent>
+        <ContextMenuItem onClick={onRename}>Rename</ContextMenuItem>
+        <ContextMenuItem onClick={onDuplicate}>Duplicate</ContextMenuItem>
+        <ContextMenuSeparator />
+        <ContextMenuItem variant="destructive" onClick={onDelete}>
+          Delete…
+        </ContextMenuItem>
+      </ContextMenuContent>
+    </ContextMenu>
+  )
+}
 ```
 
-```tsx
-<ContextMenu>
-  <ContextMenuTrigger tabIndex={0}>
-    Right-click this document
-  </ContextMenuTrigger>
-  <ContextMenuContent>
-    <ContextMenuGroup>
-      <ContextMenuLabel>Document</ContextMenuLabel>
-      <ContextMenuItem>Rename</ContextMenuItem>
-      <ContextMenuItem>Duplicate</ContextMenuItem>
-    </ContextMenuGroup>
-    <ContextMenuSeparator />
-    <ContextMenuSub>
-      <ContextMenuSubTrigger>Move to</ContextMenuSubTrigger>
-      <ContextMenuSubContent>
-        <ContextMenuItem>Projects</ContextMenuItem>
-        <ContextMenuItem>Archive</ContextMenuItem>
-      </ContextMenuSubContent>
-    </ContextMenuSub>
-  </ContextMenuContent>
-</ContextMenu>
-```
+`ContextMenuTrigger` is the area people right-click. It renders a `div`, so add `tabIndex={0}` unless something inside it can already take focus.
+
+## Examples
+
+### Rows in a list
+
+Each row has its own context menu, and the **More** button opens the same actions. Rename is disabled on the locked file.
+
+<ComponentPreview name="context-menu-file-rows" />
+
+### Searchable
+
+Set `autocomplete` when the list is long enough to search. The menu opens with a search field, and the empty message appears when nothing matches.
+
+<ComponentPreview name="context-menu-search" />
+
+## Anatomy
+
+<Anatomy title="ContextMenu">
+  <AnatomyItem name="ContextMenu" description="Holds the open state and the search text">
+    <AnatomyItem name="ContextMenuTrigger" description="The area people right-click" />
+    <AnatomyItem name="ContextMenuContent" description="The floating menu">
+      <AnatomyItem name="ContextMenuGroup" description="Related items, with a ContextMenuLabel" />
+      <AnatomyItem name="ContextMenuItem" description="One action" />
+      <AnatomyItem name="ContextMenuSeparator" description="A line between groups" />
+      <AnatomyItem name="ContextMenuSub" description="A nested menu: ContextMenuSubTrigger opens ContextMenuSubContent" />
+      <AnatomyItem name="ContextMenuEmptyState" description="Searchable menus only: shown when nothing matches" />
+    </AnatomyItem>
+  </AnatomyItem>
+</Anatomy>
+
+## Behavior
+
+Items close the menu when chosen. Set `closeOnClick={false}` on an item to keep it open.
+
+In a searchable menu, items match on their visible text, or on `value` if you set one. Labels and separators disappear while someone is searching. To do your own matching, set `autocompleteMode="manual"` and filter the items from `onInputValueChange`.
+
+## Accessibility
+
+The menu handles focus, typeahead, and long-press. A searchable menu is announced as a dialog with a search field.
+
+You need to:
+
+- Make sure the trigger, or something in it, can take focus. Without that, the menu cannot be opened from the keyboard.
+- Mention the menu in visible text, or offer the same actions from a button.
+- Set `searchLabel` on a searchable menu. The default is "Search menu items".
+
+| Key | Result |
+| --- | --- |
+| <kbd>Shift</kbd>+<kbd>F10</kbd>, the <kbd>Menu</kbd> key, or your system's shortcut | Open the menu for the focused element |
+| <kbd>ArrowDown</kbd> / <kbd>ArrowUp</kbd> | Move through the items. Stops at the ends |
+| <kbd>Home</kbd> / <kbd>End</kbd> | Go to the first or last item |
+| Letters | Jump to a matching item, or search in a searchable menu |
+| <kbd>Enter</kbd> or <kbd>Space</kbd> | Choose the highlighted item |
+| <kbd>ArrowRight</kbd> / <kbd>ArrowLeft</kbd> | Open or close a nested menu |
+| <kbd>Escape</kbd> | Close the menu |
 
 ## Don't do this
 
-### An unfocusable trigger region
+### The only way to do something
 
 ```tsx
-// Bad
-<ContextMenuTrigger className="...">
-  {/* canvas surface */}
-</ContextMenuTrigger>
+// Bad: Delete exists only in the context menu
+<Button>Rename</Button>
 ```
 
 ```tsx
 // Good
-<ContextMenuTrigger className="..." tabIndex={0}>
-  Right-click or press Shift+F10 for actions
-</ContextMenuTrigger>
+<Button>Rename</Button>
+<Button variant="destructive-outline">Delete</Button>
 ```
 
-The trigger renders a `<div>`, which sits outside the tab order by default. Without `tabIndex`, keyboard users can never open the menu — no amount of arrow-key support downstream helps if the entry point is unreachable. Focusable regions get a visible ring automatically.
+Many people never right-click. Keep every action reachable from something they can see.
 
-### Actions reachable only by right-click
+### Delete without asking
 
 ```tsx
 // Bad
-<div className="toolbar">
-  <Button>Rename</Button>
-  {/* Delete exists only in the context menu */}
-</div>
-```
-
-```tsx
-// Good
-<div className="toolbar">
-  <Button>Rename</Button>
-  <Button variant="destructive-outline">Delete</Button>
-</div>
-```
-
-A hidden right-click path hides the action from everyone who has not been told about it — touch users, screen-reader users working linearly, and anyone who simply never tries. Duplicate essential actions in a visible control and let the context menu shortcut them.
-
-### Destroying data on a single click
-
-```tsx
-// Bad
-<ContextMenuItem variant="destructive" onClick={destroyProject}>
+<ContextMenuItem variant="destructive" onClick={deleteProject}>
   Delete project
 </ContextMenuItem>
 ```
@@ -168,39 +176,51 @@ A hidden right-click path hides the action from everyone who has not been told a
 <ContextMenuItem variant="destructive" onClick={() => setConfirmOpen(true)}>
   Delete project…
 </ContextMenuItem>
-
-<AlertDialog open={confirmOpen} onOpenChange={setConfirmOpen}>
-  {/* States what is lost; Cancel starts focused */}
-</AlertDialog>
 ```
 
-The destructive variant colors the item red; it does not add safety. A slip from Rename to Delete one row away should not end a project irreversibly. Route irreversible actions through a confirmation Dialog that names the consequence and starts on the safe choice.
-
-## Examples
-
-The first example shows grouped actions, a nested destination menu, destructive styling, and visible feedback after selection. The second adds inline search for a longer command list.
-
-### Nested actions
-
-<ComponentPreview name="context-menu-demo" />
-
-### Searchable commands
-
-Filtering collapses a long command list to matching items; the empty state appears only when nothing matches.
-
-<ComponentPreview name="context-menu-search" />
+The destructive variant only colors the item red. Open an [Alert Dialog](/docs/components/alert-dialog) when the action cannot be undone.
 
 ## API reference
 
-`ContextMenu` accepts the matching Base UI Context Menu root props plus optional search props:
+Every part also accepts the props of the matching [Base UI Context Menu](https://base-ui.com/react/components/context-menu#api-reference) part.
 
-| Prop | Values | Default |
-| --- | --- | --- |
-| `autocomplete` | boolean | `false` |
-| `autocompleteMode` | `auto`, `manual` | `auto` |
-| `inputValue` / `defaultInputValue` | string | — / `""` |
-| `onInputValueChange` | function | — |
+### ContextMenu and ContextMenuSub
 
-`ContextMenuContent` accepts popup props, positioning shortcuts (`sideOffset`, `align`, `alignOffset`), plus `searchLabel` and `searchPlaceholder` for the filter input's accessible label and placeholder.
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `open` | `boolean` | – | Whether the menu is open, when you control it. |
+| `defaultOpen` | `boolean` | `false` | Start open. |
+| `onOpenChange` | `(open, details) => void` | – | Called when the menu opens or closes. |
+| `loopFocus` | `boolean` | `false` | Wrap from the last item to the first. |
+| `autocomplete` | `boolean` | `false` | Add a search field. |
+| `autocompleteMode` | `"auto" \| "manual"` | `"auto"` | Filter the items for you, or leave it to you. |
+| `inputValue` | `string` | – | The search text, when you control it. |
+| `defaultInputValue` | `string` | `""` | The starting search text. |
+| `onInputValueChange` | `(text) => void` | – | Called when the search text changes. Closing the menu clears it. |
 
-Items accept Base UI item props plus `value`, `leadingIcon`, `trailingIcon`, `inset`, and `variant`. The `value` supplies searchable text when it should differ from the visible item label. In automatic filtering mode, non-matching items are removed rather than hidden, so group wrappers and separators disappear with them. See the [Base UI Context Menu API](https://base-ui.com/react/components/context-menu#api-reference) for the underlying open-state, event, positioning, and interaction details.
+The last four need `autocomplete`.
+
+### ContextMenuContent and ContextMenuSubContent
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `align` | `"start" \| "center" \| "end"` | `"start"` | How the menu lines up with the pointer. |
+| `alignOffset` | `number` | `0` (`-4` nested) | Shift along that edge, in pixels. |
+| `sideOffset` | `number` | `4` (`2` nested) | Gap from the pointer or parent item, in pixels. |
+| `searchLabel` | `string` | `"Search menu items"` | Name of the search field for screen readers. |
+| `searchPlaceholder` | `string` | `"Search..."` | Hint text in the search field. |
+
+### ContextMenuItem and ContextMenuSubTrigger
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `onClick` | `(event) => void` | – | Runs the action. |
+| `value` | `string` | The visible text | What the search matches. |
+| `leadingIcon` | `ReactNode` | – | Icon before the label. |
+| `trailingIcon` | `ReactNode` | A chevron on `ContextMenuSubTrigger` | Icon after the label. |
+| `inset` | `boolean` | `false` | Indent the label to line up with items that have icons. |
+| `variant` | `"default" \| "destructive"` | `"default"` | Red text for destructive actions. `ContextMenuItem` only. |
+| `disabled` | `boolean` | `false` | Make the item unavailable. |
+| `closeOnClick` | `boolean` | `true` | Close the menu when chosen. `ContextMenuItem` only. |
+
+`ContextMenuTrigger`, `ContextMenuGroup`, `ContextMenuLabel`, `ContextMenuSeparator`, and `ContextMenuEmptyState` add no props of their own.

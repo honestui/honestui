@@ -1,6 +1,7 @@
 "use client";
 
 import {
+  ChartIcons,
   escapeHtml,
   resolveTooltipPosition,
   tooltipIndicatorHtml,
@@ -331,7 +332,7 @@ function createTooltipFormatter(ctx: BuildContext) {
     const spacer = '<div class="h-2.5 w-2.5 shrink-0"></div>';
     const body =
       tooltipRow({
-        indicatorHtml: tooltipIndicatorHtml(entry.category, item ? getColorsCount(item) : 1),
+        indicatorHtml: tooltipIndicatorHtml(entry.category, item ? getColorsCount(item) : 1, item?.icon),
         labelText: escapeHtml(entry.node.name),
         valueText: format(value),
         dimmed: "",
@@ -372,7 +373,8 @@ function loadingOption(tokens: ResolvedColors["tokens"]): EChartsOption {
         top: 0,
         bottom: 0,
         label: { show: false },
-        itemStyle: { gapWidth: 2, borderWidth: 0 },
+        // The root fills with its border color, white unless set.
+        itemStyle: { gapWidth: 2, borderWidth: 0, borderColor: "transparent" },
         data: values.map((value, index) => ({
           name: String(index),
           value,
@@ -606,6 +608,7 @@ export function Treemap({
       aria-busy={isLoading}
     >
       <style dangerouslySetInnerHTML={{ __html: css }} />
+      <ChartIcons config={config} />
       <div className="relative min-h-0 w-full flex-1" role="img" aria-label={ariaLabel ?? defaultAriaLabel}>
         <div ref={mountRef} className="h-full min-h-0 w-full" />
         {legend.present && !isLoading && (

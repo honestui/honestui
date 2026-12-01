@@ -2,87 +2,181 @@
 import type { ComponentType } from "react";
 
 import animatedExample0 from "./default/examples/animated/action-swap-demo";
-import animatedExample1 from "./default/examples/animated/animated-beam-demo";
-import animatedExample2 from "./default/examples/animated/animated-list-demo";
-import animatedExample3 from "./default/examples/animated/animated-tabs-demo";
-import animatedExample4 from "./default/examples/animated/border-beam-demo";
-import animatedExample5 from "./default/examples/animated/bouncy-accordion-demo";
-import animatedExample6 from "./default/examples/animated/card-stack-demo";
-import animatedExample7 from "./default/examples/animated/chromatic-text-reveal-demo";
-import animatedExample8 from "./default/examples/animated/circular-text-demo";
-import animatedExample9 from "./default/examples/animated/compare-slider-demo";
-import animatedExample10 from "./default/examples/animated/compare-slider-interface";
-import animatedExample11 from "./default/examples/animated/confetti-demo";
-import animatedExample12 from "./default/examples/animated/dock-demo";
-import animatedExample13 from "./default/examples/animated/grid-pattern-demo";
-import animatedExample14 from "./default/examples/animated/hold-to-confirm-demo";
-import animatedExample15 from "./default/examples/animated/image-trail-demo";
-import animatedExample16 from "./default/examples/animated/in-view-demo";
-import animatedExample17 from "./default/examples/animated/magnetic-demo";
-import animatedExample18 from "./default/examples/animated/marquee-demo";
-import animatedExample19 from "./default/examples/animated/meteors-demo";
-import animatedExample20 from "./default/examples/animated/morphing-dialog-demo";
-import animatedExample21 from "./default/examples/animated/number-ticker-demo";
-import animatedExample22 from "./default/examples/animated/number-ticker-sliding-demo";
-import animatedExample23 from "./default/examples/animated/orbiting-circles-demo";
-import animatedExample24 from "./default/examples/animated/progressive-blur-demo";
-import animatedExample25 from "./default/examples/animated/reorder-list-demo";
-import animatedExample26 from "./default/examples/animated/scroll-progress-demo";
-import animatedExample27 from "./default/examples/animated/scroll-velocity-text-demo";
-import animatedExample28 from "./default/examples/animated/shared-layout-bg-demo";
-import animatedExample29 from "./default/examples/animated/shine-border-demo";
-import animatedExample30 from "./default/examples/animated/spotlight-demo";
-import animatedExample31 from "./default/examples/animated/status-pill-demo";
-import animatedExample32 from "./default/examples/animated/sticky-scroll-reveal-demo";
-import animatedExample33 from "./default/examples/animated/success-check-demo";
-import animatedExample34 from "./default/examples/animated/text-reveal-demo";
-import animatedExample35 from "./default/examples/animated/text-scramble-demo";
-import animatedExample36 from "./default/examples/animated/text-shimmer-demo";
-import animatedExample37 from "./default/examples/animated/tilt-card-demo";
-import animatedExample38 from "./default/examples/animated/transition-panel-demo";
-import animatedExample39 from "./default/examples/animated/typewriter-demo";
-import animatedExample40 from "./default/examples/animated/word-rotate-demo";
+import animatedExample1 from "./default/examples/animated/action-swap-save";
+import animatedExample2 from "./default/examples/animated/action-swap-styles";
+import animatedExample3 from "./default/examples/animated/animated-beam-demo";
+import animatedExample4 from "./default/examples/animated/animated-beam-two-way";
+import animatedExample5 from "./default/examples/animated/animated-list-demo";
+import animatedExample6 from "./default/examples/animated/animated-list-live";
+import animatedExample7 from "./default/examples/animated/animated-tabs-billing";
+import animatedExample8 from "./default/examples/animated/animated-tabs-demo";
+import animatedExample9 from "./default/examples/animated/animated-tabs-settings";
+import animatedExample10 from "./default/examples/animated/border-beam-demo";
+import animatedExample11 from "./default/examples/animated/border-beam-styles";
+import animatedExample12 from "./default/examples/animated/bouncy-accordion-demo";
+import animatedExample13 from "./default/examples/animated/bouncy-accordion-order";
+import animatedExample14 from "./default/examples/animated/card-stack-demo";
+import animatedExample15 from "./default/examples/animated/card-stack-steps";
+import animatedExample16 from "./default/examples/animated/chromatic-text-reveal-colors";
+import animatedExample17 from "./default/examples/animated/chromatic-text-reveal-demo";
+import animatedExample18 from "./default/examples/animated/circular-text-demo";
+import animatedExample19 from "./default/examples/animated/circular-text-hover";
+import animatedExample20 from "./default/examples/animated/compare-slider-demo";
+import animatedExample21 from "./default/examples/animated/compare-slider-interface";
+import animatedExample22 from "./default/examples/animated/compare-slider-vertical";
+import animatedExample23 from "./default/examples/animated/confetti-checklist";
+import animatedExample24 from "./default/examples/animated/confetti-demo";
+import animatedExample25 from "./default/examples/animated/confetti-options";
+import animatedExample26 from "./default/examples/animated/dock-demo";
+import animatedExample27 from "./default/examples/animated/dock-links";
+import animatedExample28 from "./default/examples/animated/grid-pattern-demo";
+import animatedExample29 from "./default/examples/animated/grid-pattern-hero";
+import animatedExample30 from "./default/examples/animated/grid-pattern-styles";
+import animatedExample31 from "./default/examples/animated/hold-to-confirm-demo";
+import animatedExample32 from "./default/examples/animated/hold-to-confirm-publish";
+import animatedExample33 from "./default/examples/animated/hold-to-confirm-sizes";
+import animatedExample34 from "./default/examples/animated/image-trail-demo";
+import animatedExample35 from "./default/examples/animated/image-trail-variants";
+import animatedExample36 from "./default/examples/animated/in-view-demo";
+import animatedExample37 from "./default/examples/animated/in-view-presets";
+import animatedExample38 from "./default/examples/animated/magnetic-demo";
+import animatedExample39 from "./default/examples/animated/magnetic-icons";
+import animatedExample40 from "./default/examples/animated/marquee-demo";
+import animatedExample41 from "./default/examples/animated/marquee-rows";
+import animatedExample42 from "./default/examples/animated/marquee-vertical";
+import animatedExample43 from "./default/examples/animated/meteors-demo";
+import animatedExample44 from "./default/examples/animated/meteors-styles";
+import animatedExample45 from "./default/examples/animated/morphing-dialog-demo";
+import animatedExample46 from "./default/examples/animated/morphing-dialog-list";
+import animatedExample47 from "./default/examples/animated/number-ticker-demo";
+import animatedExample48 from "./default/examples/animated/number-ticker-pricing";
+import animatedExample49 from "./default/examples/animated/number-ticker-sliding-demo";
+import animatedExample50 from "./default/examples/animated/orbiting-circles-demo";
+import animatedExample51 from "./default/examples/animated/orbiting-circles-team";
+import animatedExample52 from "./default/examples/animated/progressive-blur-caption";
+import animatedExample53 from "./default/examples/animated/progressive-blur-demo";
+import animatedExample54 from "./default/examples/animated/reorder-list-demo";
+import animatedExample55 from "./default/examples/animated/reorder-list-whole-row";
+import animatedExample56 from "./default/examples/animated/scroll-progress-demo";
+import animatedExample57 from "./default/examples/animated/scroll-progress-terms";
+import animatedExample58 from "./default/examples/animated/scroll-velocity-text-demo";
+import animatedExample59 from "./default/examples/animated/scroll-velocity-text-panel";
+import animatedExample60 from "./default/examples/animated/shared-layout-bg-demo";
+import animatedExample61 from "./default/examples/animated/shared-layout-bg-nav";
+import animatedExample62 from "./default/examples/animated/shine-border-colors";
+import animatedExample63 from "./default/examples/animated/shine-border-demo";
+import animatedExample64 from "./default/examples/animated/spotlight-demo";
+import animatedExample65 from "./default/examples/animated/spotlight-pricing";
+import animatedExample66 from "./default/examples/animated/status-pill-demo";
+import animatedExample67 from "./default/examples/animated/status-pill-tones";
+import animatedExample68 from "./default/examples/animated/status-pill-upload";
+import animatedExample69 from "./default/examples/animated/sticky-scroll-reveal-demo";
+import animatedExample70 from "./default/examples/animated/sticky-scroll-reveal-left";
+import animatedExample71 from "./default/examples/animated/success-check-demo";
+import animatedExample72 from "./default/examples/animated/success-check-form";
+import animatedExample73 from "./default/examples/animated/success-check-styles";
+import animatedExample74 from "./default/examples/animated/text-reveal-demo";
+import animatedExample75 from "./default/examples/animated/text-reveal-modes";
+import animatedExample76 from "./default/examples/animated/text-scramble-demo";
+import animatedExample77 from "./default/examples/animated/text-scramble-status";
+import animatedExample78 from "./default/examples/animated/text-shimmer-demo";
+import animatedExample79 from "./default/examples/animated/text-shimmer-steps";
+import animatedExample80 from "./default/examples/animated/tilt-card-demo";
+import animatedExample81 from "./default/examples/animated/tilt-card-photo";
+import animatedExample82 from "./default/examples/animated/transition-panel-demo";
+import animatedExample83 from "./default/examples/animated/transition-panel-steps";
+import animatedExample84 from "./default/examples/animated/typewriter-answer";
+import animatedExample85 from "./default/examples/animated/typewriter-demo";
+import animatedExample86 from "./default/examples/animated/word-rotate-demo";
+import animatedExample87 from "./default/examples/animated/word-rotate-status";
 
 export const AnimatedIndex: Record<string, { component: ComponentType }> = {
   "action-swap-demo": { component: animatedExample0 },
-  "animated-beam-demo": { component: animatedExample1 },
-  "animated-list-demo": { component: animatedExample2 },
-  "animated-tabs-demo": { component: animatedExample3 },
-  "border-beam-demo": { component: animatedExample4 },
-  "bouncy-accordion-demo": { component: animatedExample5 },
-  "card-stack-demo": { component: animatedExample6 },
-  "chromatic-text-reveal-demo": { component: animatedExample7 },
-  "circular-text-demo": { component: animatedExample8 },
-  "compare-slider-demo": { component: animatedExample9 },
-  "compare-slider-interface": { component: animatedExample10 },
-  "confetti-demo": { component: animatedExample11 },
-  "dock-demo": { component: animatedExample12 },
-  "grid-pattern-demo": { component: animatedExample13 },
-  "hold-to-confirm-demo": { component: animatedExample14 },
-  "image-trail-demo": { component: animatedExample15 },
-  "in-view-demo": { component: animatedExample16 },
-  "magnetic-demo": { component: animatedExample17 },
-  "marquee-demo": { component: animatedExample18 },
-  "meteors-demo": { component: animatedExample19 },
-  "morphing-dialog-demo": { component: animatedExample20 },
-  "number-ticker-demo": { component: animatedExample21 },
-  "number-ticker-sliding-demo": { component: animatedExample22 },
-  "orbiting-circles-demo": { component: animatedExample23 },
-  "progressive-blur-demo": { component: animatedExample24 },
-  "reorder-list-demo": { component: animatedExample25 },
-  "scroll-progress-demo": { component: animatedExample26 },
-  "scroll-velocity-text-demo": { component: animatedExample27 },
-  "shared-layout-bg-demo": { component: animatedExample28 },
-  "shine-border-demo": { component: animatedExample29 },
-  "spotlight-demo": { component: animatedExample30 },
-  "status-pill-demo": { component: animatedExample31 },
-  "sticky-scroll-reveal-demo": { component: animatedExample32 },
-  "success-check-demo": { component: animatedExample33 },
-  "text-reveal-demo": { component: animatedExample34 },
-  "text-scramble-demo": { component: animatedExample35 },
-  "text-shimmer-demo": { component: animatedExample36 },
-  "tilt-card-demo": { component: animatedExample37 },
-  "transition-panel-demo": { component: animatedExample38 },
-  "typewriter-demo": { component: animatedExample39 },
-  "word-rotate-demo": { component: animatedExample40 },
+  "action-swap-save": { component: animatedExample1 },
+  "action-swap-styles": { component: animatedExample2 },
+  "animated-beam-demo": { component: animatedExample3 },
+  "animated-beam-two-way": { component: animatedExample4 },
+  "animated-list-demo": { component: animatedExample5 },
+  "animated-list-live": { component: animatedExample6 },
+  "animated-tabs-billing": { component: animatedExample7 },
+  "animated-tabs-demo": { component: animatedExample8 },
+  "animated-tabs-settings": { component: animatedExample9 },
+  "border-beam-demo": { component: animatedExample10 },
+  "border-beam-styles": { component: animatedExample11 },
+  "bouncy-accordion-demo": { component: animatedExample12 },
+  "bouncy-accordion-order": { component: animatedExample13 },
+  "card-stack-demo": { component: animatedExample14 },
+  "card-stack-steps": { component: animatedExample15 },
+  "chromatic-text-reveal-colors": { component: animatedExample16 },
+  "chromatic-text-reveal-demo": { component: animatedExample17 },
+  "circular-text-demo": { component: animatedExample18 },
+  "circular-text-hover": { component: animatedExample19 },
+  "compare-slider-demo": { component: animatedExample20 },
+  "compare-slider-interface": { component: animatedExample21 },
+  "compare-slider-vertical": { component: animatedExample22 },
+  "confetti-checklist": { component: animatedExample23 },
+  "confetti-demo": { component: animatedExample24 },
+  "confetti-options": { component: animatedExample25 },
+  "dock-demo": { component: animatedExample26 },
+  "dock-links": { component: animatedExample27 },
+  "grid-pattern-demo": { component: animatedExample28 },
+  "grid-pattern-hero": { component: animatedExample29 },
+  "grid-pattern-styles": { component: animatedExample30 },
+  "hold-to-confirm-demo": { component: animatedExample31 },
+  "hold-to-confirm-publish": { component: animatedExample32 },
+  "hold-to-confirm-sizes": { component: animatedExample33 },
+  "image-trail-demo": { component: animatedExample34 },
+  "image-trail-variants": { component: animatedExample35 },
+  "in-view-demo": { component: animatedExample36 },
+  "in-view-presets": { component: animatedExample37 },
+  "magnetic-demo": { component: animatedExample38 },
+  "magnetic-icons": { component: animatedExample39 },
+  "marquee-demo": { component: animatedExample40 },
+  "marquee-rows": { component: animatedExample41 },
+  "marquee-vertical": { component: animatedExample42 },
+  "meteors-demo": { component: animatedExample43 },
+  "meteors-styles": { component: animatedExample44 },
+  "morphing-dialog-demo": { component: animatedExample45 },
+  "morphing-dialog-list": { component: animatedExample46 },
+  "number-ticker-demo": { component: animatedExample47 },
+  "number-ticker-pricing": { component: animatedExample48 },
+  "number-ticker-sliding-demo": { component: animatedExample49 },
+  "orbiting-circles-demo": { component: animatedExample50 },
+  "orbiting-circles-team": { component: animatedExample51 },
+  "progressive-blur-caption": { component: animatedExample52 },
+  "progressive-blur-demo": { component: animatedExample53 },
+  "reorder-list-demo": { component: animatedExample54 },
+  "reorder-list-whole-row": { component: animatedExample55 },
+  "scroll-progress-demo": { component: animatedExample56 },
+  "scroll-progress-terms": { component: animatedExample57 },
+  "scroll-velocity-text-demo": { component: animatedExample58 },
+  "scroll-velocity-text-panel": { component: animatedExample59 },
+  "shared-layout-bg-demo": { component: animatedExample60 },
+  "shared-layout-bg-nav": { component: animatedExample61 },
+  "shine-border-colors": { component: animatedExample62 },
+  "shine-border-demo": { component: animatedExample63 },
+  "spotlight-demo": { component: animatedExample64 },
+  "spotlight-pricing": { component: animatedExample65 },
+  "status-pill-demo": { component: animatedExample66 },
+  "status-pill-tones": { component: animatedExample67 },
+  "status-pill-upload": { component: animatedExample68 },
+  "sticky-scroll-reveal-demo": { component: animatedExample69 },
+  "sticky-scroll-reveal-left": { component: animatedExample70 },
+  "success-check-demo": { component: animatedExample71 },
+  "success-check-form": { component: animatedExample72 },
+  "success-check-styles": { component: animatedExample73 },
+  "text-reveal-demo": { component: animatedExample74 },
+  "text-reveal-modes": { component: animatedExample75 },
+  "text-scramble-demo": { component: animatedExample76 },
+  "text-scramble-status": { component: animatedExample77 },
+  "text-shimmer-demo": { component: animatedExample78 },
+  "text-shimmer-steps": { component: animatedExample79 },
+  "tilt-card-demo": { component: animatedExample80 },
+  "tilt-card-photo": { component: animatedExample81 },
+  "transition-panel-demo": { component: animatedExample82 },
+  "transition-panel-steps": { component: animatedExample83 },
+  "typewriter-answer": { component: animatedExample84 },
+  "typewriter-demo": { component: animatedExample85 },
+  "word-rotate-demo": { component: animatedExample86 },
+  "word-rotate-status": { component: animatedExample87 },
 };

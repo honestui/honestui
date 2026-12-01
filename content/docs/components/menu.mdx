@@ -1,6 +1,6 @@
 ---
 title: Menu
-description: Present a compact list of actions with keyboard navigation.
+description: A list of actions or settings that opens from a button.
 
 links:
   doc: https://base-ui.com/react/components/menu#api-reference
@@ -10,37 +10,9 @@ links:
 
 ## Overview
 
-Use Menu for a compact list of actions or choices opened from a trigger: overflow actions behind an icon button, account menus, row actions, editor commands, and grouped command lists. Opening the menu is a deliberate act, so its contents can be dense — but the actions themselves should still be reachable elsewhere if they are frequent or essential.
+Use Menu to tuck a short list of actions behind a button: row actions, account menus, view settings. It can hold plain actions, on/off settings, a choice of one, links, and submenus.
 
-Do not use a menu for primary navigation when links should stay visible and crawlable, and do not use one when people must compare options side by side; menus hide everything except the highlighted item. For text entry or filtering over long lists, use Autocomplete or Combobox instead.
-
-## Anatomy
-
-A menu has a trigger, popup, items, optional groups with labels, separators, checkbox items, radio groups, shortcut hints, and nested submenus. `MenuPopup` renders its own portal and positioner, so alignment props like `align` and `sideOffset` sit directly on it. Each part is defined in `menu.tsx` and exported as a named PascalCase component; `dropdown-menu.tsx` re-exports the same parts under `DropdownMenu*` names.
-
-## Behavior
-
-**Opening.** Clicking, pressing <kbd>Enter</kbd> or <kbd>Space</kbd>, or pressing <kbd>Arrow Down</kbd> on the trigger opens the menu and moves focus to the first item. By default the menu is modal while open: page scroll locks and pointer interaction outside is disabled. Set `openOnHover` on the trigger to also open after a short hover delay.
-
-**Navigating.** <kbd>Arrow Up</kbd> and <kbd>Arrow Down</kbd> move the highlight, wrapping around by default (`loopFocus`); <kbd>Home</kbd> and <kbd>End</kbd> jump to the first and last item. Typing letters jumps straight to matching item labels — the typeahead resets shortly after you stop typing. Pass `label` to an item whose visible text differs from what should match.
-
-**Activating.** <kbd>Enter</kbd> and <kbd>Space</kbd> activate the highlighted item, and items close the menu after activating by default (`closeOnClick`). Checkbox and radio items keep their checked state visible through the leading indicator column. Set `closeOnClick={false}` on items that toggle something without dismissing their context.
-
-**Closing.** <kbd>Escape</kbd> closes the menu and returns focus to the trigger. Outside clicks close it as well. Pass `finalFocus` on the popup to send focus elsewhere on close.
-
-**Submenus.** Highlighting a submenu trigger and pressing <kbd>Arrow Right</kbd> opens it (<kbd>Arrow Left</kbd> mirrors in right-to-left layouts); <kbd>Escape</kbd> closes only the child menu, leaving the parent open.
-
-**Scrolling.** `MenuPopup` limits itself to Base UI's available viewport height and scrolls vertically when its content is taller, with `overscroll-contain` so wheel and touch scrolling never chains to the page. To add a smaller product-specific limit, pass a `max-height` class that keeps `--available-height` as the upper bound, such as `max-h-[min(18rem,var(--available-height))]`.
-
-## Accessibility
-
-The trigger announces itself with `aria-haspopup="menu"` and `aria-expanded`; the popup carries `role="menu"` and is labelled by the trigger. All navigation works with arrows, typeahead, Home/End, Enter, and Space, including items outside the initially visible scroll area — scrolling to reach them happens inside the popup, not the page.
-
-Checkbox and radio items expose their checked state to assistive technology; use them only when the checked state genuinely matters inside the menu. Disabled items stay focusable but inert and are dimmed through tokens rather than removed, so people can find them and hear that they exist.
-
-Colors come from theme tokens, so highlights, disabled states, and the destructive variant adapt to dark mode automatically. Item padding uses logical properties, so indentation and shortcut alignment mirror in right-to-left locales; the submenu chevron does not flip automatically, so verify direction under `dir="rtl"`. Long labels wrap within the item rather than widening the popup past the viewport, since horizontal overflow is hidden.
-
-If a list becomes difficult to scan even with scrolling and typeahead, use Autocomplete or Combobox instead — search beats forcing people through a very long action menu.
+Keep actions people use often visible as [Buttons](/docs/components/button). For site navigation use [Navigation Menu](/docs/components/navigation-menu), for choosing a form value use [Select](/docs/components/select), and for a list people search use [Combobox](/docs/components/combobox). For a right-click menu use [Context Menu](/docs/components/context-menu).
 
 ## Installation
 
@@ -97,66 +69,136 @@ npm install @base-ui/react
 ## Usage
 
 ```tsx
+import { Button } from "@/components/ui/button";
 import {
   Menu,
-  MenuCheckboxItem,
-  MenuGroup,
-  MenuGroupLabel,
   MenuItem,
   MenuPopup,
-  MenuRadioGroup,
-  MenuRadioItem,
   MenuSeparator,
-  MenuSub,
-  MenuSubPopup,
-  MenuSubTrigger,
   MenuTrigger,
 } from "@/components/ui/menu";
+
+export function ProjectMenu() {
+  return (
+    <Menu>
+      <MenuTrigger render={<Button variant="secondary" />}>
+        Project
+      </MenuTrigger>
+      <MenuPopup align="start">
+        <MenuItem>Rename</MenuItem>
+        <MenuItem>Duplicate</MenuItem>
+        <MenuSeparator />
+        <MenuItem variant="destructive">Delete</MenuItem>
+      </MenuPopup>
+    </Menu>
+  );
+}
 ```
 
-```tsx
-<Menu>
-  <MenuTrigger>Open</MenuTrigger>
-  <MenuPopup align="start" sideOffset={4}>
-    <MenuItem>Profile</MenuItem>
-    <MenuSeparator />
+Run an action with `onClick` on the item. A plain item closes the menu when chosen; checkbox and radio items keep it open.
 
-    <MenuGroup>
-      <MenuGroupLabel>Playback</MenuGroupLabel>
-      <MenuItem>Play</MenuItem>
-      <MenuItem>Pause</MenuItem>
-    </MenuGroup>
+`MenuShortcut` only prints a hint such as ⌘P. Register the real shortcut yourself.
 
-    <MenuSeparator />
+## Examples
 
-    <MenuCheckboxItem>Shuffle</MenuCheckboxItem>
-    <MenuCheckboxItem>Repeat</MenuCheckboxItem>
+### Icon button
 
-    <MenuSeparator />
+The usual "more actions" button. It has no visible text, so it needs an `aria-label`. Deleting uses `variant="destructive"` and sits apart.
 
-    <MenuGroup>
-      <MenuGroupLabel>Sort by</MenuGroupLabel>
-      <MenuRadioGroup>
-        <MenuRadioItem>Artist</MenuRadioItem>
-        <MenuRadioItem>Album</MenuRadioItem>
-        <MenuRadioItem>Title</MenuRadioItem>
-      </MenuRadioGroup>
-    </MenuGroup>
+<ComponentPreview name="menu-project-actions" previewClassName="h-auto min-h-[200px] sm:min-h-[200px]" />
 
-    <MenuSeparator />
+### On and off settings
 
-    <MenuSub>
-      <MenuSubTrigger>Add to playlist</MenuSubTrigger>
-      <MenuSubPopup>
-        <MenuItem>Jazz</MenuItem>
-        <MenuItem>Rock</MenuItem>
-      </MenuSubPopup>
-    </MenuSub>
-  </MenuPopup>
-</Menu>
-```
+`MenuCheckboxItem` shows a check when a setting is on. The menu stays open so people can change several.
 
-`MenuShortcut` renders a decorative hint span aligned to the end edge; it does not register a keyboard shortcut by itself.
+<ComponentPreview name="menu-checkbox" previewClassName="h-auto min-h-[200px] sm:min-h-[200px]" />
+
+### Choose one
+
+`MenuRadioGroup` allows one choice at a time. Give each `MenuRadioItem` a `value`.
+
+<ComponentPreview name="menu-radio-group" previewClassName="h-auto min-h-[200px] sm:min-h-[200px]" />
+
+### Keep the menu open
+
+Set `closeOnClick={false}` on an action people repeat, such as zooming. Reset still closes the menu.
+
+<ComponentPreview name="menu-close-on-click" previewClassName="h-auto min-h-[200px] sm:min-h-[200px]" />
+
+### Links
+
+Render an item as a link so people can open it in a new tab or copy its address.
+
+<ComponentPreview name="menu-link" previewClassName="h-auto min-h-[200px] sm:min-h-[200px]" />
+
+### Submenu
+
+Group related choices one level down. More than one level is hard to reach with a pointer.
+
+<ComponentPreview name="menu-nested" previewClassName="h-auto min-h-[200px] sm:min-h-[200px]" />
+
+### Long list
+
+The menu never grows past the screen and scrolls when it needs to. This one also caps its height at 18rem.
+
+<ComponentPreview name="menu-scrollable" previewClassName="h-auto min-h-[200px] sm:min-h-[200px]" />
+
+### Open on hover
+
+`openOnHover` on the trigger also opens the menu when the pointer rests on it. Clicking still works, which touch screens need.
+
+<ComponentPreview name="menu-hover" previewClassName="h-auto min-h-[200px] sm:min-h-[200px]" />
+
+### Open a dialog
+
+Choose an item to open a [Dialog](/docs/components/dialog). Keep the dialog outside the menu and control it with state.
+
+<ComponentPreview name="dialog-from-menu" previewClassName="h-auto min-h-[200px] sm:min-h-[200px]" />
+
+## Anatomy
+
+<Anatomy title="Menu">
+  <AnatomyItem name="Menu" description="Holds the open state. Renders no element">
+    <AnatomyItem name="MenuTrigger" description="The button that opens the menu" />
+    <AnatomyItem name="MenuPopup" description="The floating list. Includes its own portal and positioning">
+      <AnatomyItem name="MenuItem" description="One action">
+        <AnatomyItem name="MenuShortcut" description="A printed keyboard hint" />
+      </AnatomyItem>
+      <AnatomyItem name="MenuGroup" description="Related items under one label">
+        <AnatomyItem name="MenuGroupLabel" description="The group's name" />
+      </AnatomyItem>
+      <AnatomyItem name="MenuCheckboxItem" description="A setting that is on or off" />
+      <AnatomyItem name="MenuRadioGroup" description="A set where one option is chosen">
+        <AnatomyItem name="MenuRadioItem" description="One option" />
+      </AnatomyItem>
+      <AnatomyItem name="MenuSeparator" description="A line between groups" />
+      <AnatomyItem name="MenuSub" description="A submenu">
+        <AnatomyItem name="MenuSubTrigger" description="The item that opens it" />
+        <AnatomyItem name="MenuSubPopup" description="The submenu's list" />
+      </AnatomyItem>
+    </AnatomyItem>
+  </AnatomyItem>
+</Anatomy>
+
+## Behavior
+
+While a menu is open, the page behind does not scroll or respond to the pointer. Pass `modal={false}` to `Menu` to allow both. Clicking outside closes the menu, and focus returns to the trigger unless you pass `finalFocus` to the popup.
+
+## Accessibility
+
+The trigger, popup, and items get their menu roles, and checked and expanded states are announced. Disabled items can still be reached with the arrow keys, so people can find out they exist. Submenu arrows and item spacing flip in right-to-left layouts.
+
+| Key | What it does |
+| --- | --- |
+| <kbd>Enter</kbd> <kbd>Space</kbd> <kbd>↓</kbd> | Opens the menu from its trigger |
+| <kbd>↑</kbd> <kbd>↓</kbd> | Moves between items and wraps at the ends |
+| <kbd>Home</kbd> <kbd>End</kbd> | Jumps to the first or last item |
+| Letters | Jumps to the item that starts with them |
+| <kbd>Enter</kbd> <kbd>Space</kbd> | Chooses the highlighted item |
+| <kbd>→</kbd> <kbd>←</kbd> | Opens or closes a submenu, reversed in right-to-left layouts |
+| <kbd>Esc</kbd> | Closes the menu, or only the submenu you are in |
+
+Give icon-only triggers an `aria-label`. Pass `label` to an item when its visible text is not what people would type to find it.
 
 ## Don't do this
 
@@ -172,31 +214,9 @@ import {
 <MenuItem render={<Link href="/docs" />}>Docs</MenuItem>
 ```
 
-The bad version is a div pretending to be a link: it cannot be opened in a new tab with middle-click or <kbd>Cmd</kbd> click, shows no URL on hover, and assistive technology announces a command rather than a destination. Rendering through `Link` keeps real anchor semantics while inheriting the item's styling and keyboard behavior.
+Without a real link, people cannot open the page in a new tab or see where it goes.
 
-### Fake keyboard shortcuts
-
-```tsx
-// Bad
-<MenuItem onClick={() => setTheme("dark")}>
-  Dark theme
-  <MenuShortcut>⌘D</MenuShortcut>
-</MenuItem>
-```
-
-```tsx
-// Good
-useHotkey("mod+d", () => setTheme("dark"))
-
-<MenuItem onClick={() => setTheme("dark")}>
-  Dark theme
-  <MenuShortcut>⌘D</MenuShortcut>
-</MenuItem>
-```
-
-`MenuShortcut` is purely visual. Advertising a shortcut that does nothing breaks trust twice: once when it fails inside the app, and once when someone tries it from muscle memory outside the menu. Register the binding globally before printing it.
-
-### Text fields inside the popup
+### Putting a text field in the menu
 
 ```tsx
 // Bad
@@ -208,79 +228,39 @@ useHotkey("mod+d", () => setTheme("dark"))
 
 ```tsx
 // Good
-<Combobox items={actions}>
-  {/* Filterable list */}
-</Combobox>
+<Combobox items={actions}>{/* Searchable list */}</Combobox>
 ```
 
-Menus intercept keystrokes for typeahead and arrow-key navigation, so a text input inside the popup fights the component for every keypress and the highlight jumps as people type. When a list needs filtering, use a component built around text entry.
-
-## Examples
-
-### Open on Hover
-
-Hover opening suits toolbar-style triggers; keep click working by default elsewhere because hover menus misfire on touch screens.
-
-<ComponentPreview name="menu-hover" />
-
-### With Checkbox
-
-Toggleable settings keep the menu open context while showing state.
-
-<ComponentPreview name="menu-checkbox" />
-
-### With Radio Group
-
-One selected value per group, indicated in the leading column.
-
-<ComponentPreview name="menu-radio-group" />
-
-### With Link
-
-Items rendered as real links keep middle-click and new-tab behavior.
-
-<ComponentPreview name="menu-link" />
-
-### With Group Label
-
-Labels give screen readers group names and sighted users scan lines.
-
-<ComponentPreview name="menu-group-labels" />
-
-### Icon-only trigger
-
-An icon-only trigger needs an explicit `aria-label` — the menu's accessible name comes from it.
-
-<ComponentPreview name="menu-project-actions" />
-
-### Scrollable Menu
-
-A product-specific cap keeps long lists manageable while `--available-height` remains the ceiling.
-
-<ComponentPreview name="menu-scrollable" />
-
-### Nested Menu
-
-Submenus preserve arrow-key navigation and close independently on Escape. Keep nesting shallow: each level costs precision and memory.
-
-<ComponentPreview name="menu-nested" />
-
-### Open a Dialog
-
-Actions that need more space or confirmation hand off to a Dialog on selection.
-
-<ComponentPreview name="dialog-from-menu" />
+Menus use letter keys to jump between items, so typing in the field also moves the highlight.
 
 ## API reference
 
-All parts forward their matching Base UI Menu props from `@base-ui/react`. Honest UI adds:
+Every part accepts its Base UI Menu props. These are the props Honest UI adds:
 
-| Part | Props | Default |
-| --- | --- | --- |
-| `MenuPopup` / `MenuSubPopup` | `sideOffset`, `align`, `alignOffset` | `4`, `center`, `0` |
-| `MenuItem` | `inset`, `variant` | `false`, `"default"` |
-| `MenuGroupLabel`, `MenuSubTrigger` | `inset` | `false` |
+| Part | Prop | Type | Default | Description |
+| --- | --- | --- | --- | --- |
+| `MenuPopup` | `align` | `"start" \| "center" \| "end"` | `"center"` | Alignment with the trigger. |
+| | `sideOffset` | number or function | `4` | Gap from the trigger, in px. |
+| | `alignOffset` | number or function | `0` | Shift along the trigger's edge, in px. |
+| `MenuSubPopup` | `align` | `"start" \| "center" \| "end"` | `"start"` | Alignment with the submenu trigger. |
+| | `sideOffset` | number or function | `0` | Gap from the parent menu, in px. |
+| | `alignOffset` | number or function | `-4` | Shift along the trigger's edge, in px. |
+| `MenuItem` | `variant` | `"default" \| "destructive"` | `"default"` | Danger color for actions that delete. |
+| `MenuItem`, `MenuSubTrigger`, `MenuGroupLabel` | `inset` | boolean | `false` | Indents the text to line up with checkbox and radio items. |
 
-The root accepts controlled `open` / `onOpenChange`, `loopFocus` (wraps arrow navigation, `true` by default), `modal` (scroll lock and outside-pointer blocking, `true` by default), and `orientation`. Items accept `disabled`, `closeOnClick` (`true` by default), and a `label` override for typeahead matching. The popup accepts `finalFocus` for post-close focus placement. `MenuSubPopup` tightens the offsets so submenus hug their trigger. Every `Menu*` export is also aliased as `DropdownMenu*` from the same file.
+Base UI props you are likely to need:
 
-See the [Base UI Menu API](https://base-ui.com/react/components/menu#api-reference) for focus, submenu, checkbox, and radio behavior.
+| Part | Prop | Default | Description |
+| --- | --- | --- | --- |
+| `Menu` | `open`, `onOpenChange` | none | Control the open state. |
+| `Menu` | `modal` | `true` | Blocks the page while open. |
+| `Menu` | `loopFocus` | `true` | Wraps arrow keys at the ends. |
+| `MenuTrigger` | `openOnHover` | `false` | Also opens on hover. |
+| `MenuTrigger` | `delay`, `closeDelay` | `100`, `0` | Hover timing, in ms. |
+| `MenuItem` | `closeOnClick` | `true` | Closes the menu when chosen. Defaults to `false` on checkbox and radio items. |
+| All items | `disabled`, `label` | `false`, none | Turns the item off, or sets the text matched by typing. |
+| `MenuPopup` | `finalFocus` | trigger | Where focus goes on close. |
+
+Every part is also exported under `DropdownMenu` names: `DropdownMenuContent` is `MenuPopup`, `DropdownMenuLabel` is `MenuGroupLabel`, and `DropdownMenuSubContent` is `MenuSubPopup`. `MenuPortal` is exported too; `MenuPopup` already includes it.
+
+See the [Base UI Menu API](https://base-ui.com/react/components/menu#api-reference) for the full list.

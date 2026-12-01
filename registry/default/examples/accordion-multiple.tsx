@@ -7,27 +7,23 @@ import {
 
 export default function AccordionMultipleDemo() {
   return (
-    <Accordion className="w-full max-w-lg" multiple={true}>
-      <AccordionItem value="item-1">
-        <AccordionTrigger>What is Base UI?</AccordionTrigger>
-        <AccordionPanel>
-          Honest UI gives you thoughtful components with visible, editable
-          code that stays in your project.
-        </AccordionPanel>
+    <Accordion
+      className="w-full max-w-lg"
+      type="multiple"
+      defaultValue={["seats", "storage"]}
+    >
+      <AccordionItem value="seats">
+        <AccordionTrigger>Seats</AccordionTrigger>
+        <AccordionPanel>18 of 25 seats are in use.</AccordionPanel>
       </AccordionItem>
-      <AccordionItem value="item-2">
-        <AccordionTrigger>How do I get started?</AccordionTrigger>
-        <AccordionPanel>
-          Head to the “Get started” guide in the docs. If you’ve used
-          component libraries before, you’ll feel at home.
-        </AccordionPanel>
+      <AccordionItem value="storage">
+        <AccordionTrigger>Storage</AccordionTrigger>
+        <AccordionPanel>8.4 GB of 20 GB is in use.</AccordionPanel>
       </AccordionItem>
-      <AccordionItem value="item-3">
-        <AccordionTrigger>
-          Can I use it for my project?
-        </AccordionTrigger>
+      <AccordionItem value="exports">
+        <AccordionTrigger>Exports</AccordionTrigger>
         <AccordionPanel>
-          Yes. Honest UI is free and open source.
+          12 of 50 exports have run this month. The count resets on the 1st.
         </AccordionPanel>
       </AccordionItem>
     </Accordion>

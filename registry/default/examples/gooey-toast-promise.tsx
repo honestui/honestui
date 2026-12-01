@@ -5,27 +5,27 @@ import { toastManager } from "@/registry/default/ui/toast"
 
 export default function GooeyToastPromise() {
   const handlePromise = () => {
-    const promise = new Promise<{ name: string }>((resolve) => {
-      setTimeout(() => resolve({ name: "User" }), 2000)
+    const upload = new Promise<{ files: number }>((resolve) => {
+      setTimeout(() => resolve({ files: 12 }), 2000)
     })
 
-    toastManager.promise(promise, {
+    toastManager.promise(upload, {
       variant: "gooey",
-      loading: { title: "Loading..." },
+      loading: { title: "Uploading photos" },
       success: (data) => ({
-        title: "Success!",
-        description: `Welcome back, ${data.name}!`,
+        title: "Album published",
+        description: `${data.files} photos are live in your album.`,
       }),
       error: {
-        title: "Error",
-        description: "Failed to load data.",
+        title: "Upload failed",
+        description: "Check your connection, then try again.",
       },
     })
   }
 
   return (
     <Button variant="secondary" onClick={handlePromise}>
-      Load Data
+      Publish album
     </Button>
   )
 }

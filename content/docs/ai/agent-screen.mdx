@@ -1,7 +1,7 @@
 ---
 title: Agent Screen
 metaTitle: React Agent Screen Capture Viewer
-description: Show what an agent sees in a framed capture that opens in a larger viewer.
+description: Show what an agent sees on its screen, in a frame that opens in a larger viewer.
 lastModified: "2026-10-13"
 ---
 
@@ -11,43 +11,7 @@ lastModified: "2026-10-13"
 
 Agent Screen frames a capture of an agent's screen, for agents that drive a browser or a desktop. The frame opens a larger viewer, where you can add your own controls, such as a button to take over.
 
-It shows the image or video you pass. Connecting to the agent and keeping the capture current are your application's work, reported through `status`.
-
-## Anatomy
-
-<Anatomy title="AgentScreen">
-  <AnatomyItem name="Frame" description="The capture, as a button that opens the viewer" />
-  <AnatomyItem name="Open" description="A label on the frame, always visible" />
-  <AnatomyItem name="Title" description="Names the screen" />
-  <AnatomyItem name="Viewer" description="A dialog with the capture, the title, and your actions" />
-</Anatomy>
-
-Installing `agent-screen` brings [Dialog](/docs/components/dialog) along as a registry dependency.
-
-## Behavior
-
-### Status
-
-`live` shows the capture and the word "Live" beside the title. `connecting` shows a spinner and a message. `offline` shows a message and no capture. The frame can be opened only while live.
-
-### Media
-
-Pass an image by default, or set `mediaType` to `video`. A video does not start by itself: the viewer gives it controls, and the frame shows a still.
-
-### Actions
-
-`actions` are placed in the viewer's header. What they do is yours.
-
-## Accessibility
-
-The frame is a button named "Open: " followed by the title, and the Open label is always visible, so opening does not depend on hover. The viewer is the Honest UI [Dialog](/docs/components/dialog): it traps focus, closes on <kbd>Escape</kbd>, and returns focus to the frame.
-
-`alt` is required. Describe what is on the screen, and update it as the screen changes if people rely on it. The connecting and offline messages are statuses.
-
-| Key | Action |
-| --- | --- |
-| <kbd>Enter</kbd> or <kbd>Space</kbd> | Open the viewer |
-| <kbd>Escape</kbd> | Close the viewer |
+It shows the image or video you pass. Your application connects to the agent, keeps the capture current, and reports progress through `status`. For a web page people can use themselves, see [Web Preview](/docs/ai/web-preview).
 
 ## Installation
 
@@ -83,10 +47,13 @@ The frame is a button named "Open: " followed by the title, and the Open label i
 
 </CodeTabs>
 
+Installing `agent-screen` also installs [Dialog](/docs/components/dialog).
+
 ## Usage
 
 ```tsx
 import { AgentScreen } from "@/components/ai/agent-screen"
+import { Button } from "@/components/ui/button"
 
 <AgentScreen
   title="Research agent's screen"
@@ -97,13 +64,34 @@ import { AgentScreen } from "@/components/ai/agent-screen"
 />
 ```
 
+`alt` is required. Describe what is on the screen, and update it as the screen changes.
+
+`actions` appear in the larger viewer, beside the title. What they do is up to you.
+
+For a recording, set `mediaType="video"`. The frame shows a still and the viewer adds playback controls. It never starts playing by itself.
+
 ## Examples
+
+### Several agents
+
+Two screens side by side, to watch more than one agent. Long titles wrap to two lines.
+
+<ComponentPreview name="agent-screen-grid" previewClassName="h-auto min-h-[280px]" />
 
 ### Connecting and offline
 
-The two states with no capture.
+What people see when there is no capture. These frames cannot be opened. A `live` screen with no `src` shows the offline message too.
 
 <ComponentPreview name="agent-screen-status" previewClassName="h-auto min-h-[260px]" />
+
+## Accessibility
+
+The frame is a button named "Open: " followed by the title. Its Open label is always visible, so it does not depend on hover. The viewer is a [Dialog](/docs/components/dialog): it traps focus, closes on <kbd>Escape</kbd>, and returns focus to the frame. The connecting and offline messages are announced.
+
+| Key | Action |
+| --- | --- |
+| <kbd>Enter</kbd> or <kbd>Space</kbd> | Open the viewer |
+| <kbd>Escape</kbd> | Close the viewer |
 
 ## API reference
 
@@ -115,7 +103,7 @@ Accepts native div props beyond those listed.
 | --- | --- | --- | --- |
 | `title` | string | Required | Names the screen. |
 | `alt` | string | Required | Describes what is on the screen. |
-| `status` | `"connecting" \| "live" \| "offline"` | `"live"` | Whether the capture can be shown. |
+| `status` | `"connecting" \| "live" \| "offline"` | `"live"` | Whether the capture is shown, or a message in its place. |
 | `src` | string | None | The capture or stream URL. |
 | `mediaType` | `"image" \| "video"` | `"image"` | How to render `src`. |
 | `actions` | ReactNode | None | Controls in the viewer's header. |

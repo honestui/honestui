@@ -1,0 +1,597 @@
+/* Contact is mail: a stamp, three postcards that pile up, and a letter. --sea,
+   --on-sea, --gutter, --measure and the dots come from the landing page's .page. */
+
+.contact {
+  --heavy: 470;
+  --quiet: var(--hui-color-foreground-base-secondary);
+  --wide: min(100vw - 2 * var(--gutter), max(var(--measure), min(400px + 52vw, 1800px)));
+  --grow: clamp(1, calc(0.6 + 0.4 * tan(atan2(var(--wide), 1200px))), 1.25);
+  --full: clamp(1, tan(atan2(var(--wide), 1200px)), 1.5);
+
+  color: var(--hui-color-foreground-base-primary);
+}
+
+.contact :is(h1, h2, h3, p, ul) {
+  margin: 0;
+}
+
+.contact ul {
+  padding: 0;
+  list-style: none;
+}
+
+.contact a {
+  outline: none;
+}
+
+main.contact :is(h1, h2) {
+  font-weight: var(--heavy);
+  letter-spacing: -0.05em;
+  line-height: 0.98;
+  text-wrap: balance;
+}
+
+/* ---------------------------------------------------------------- */
+/* Hero                                                              */
+/* ---------------------------------------------------------------- */
+
+.hero {
+  position: relative;
+  display: grid;
+  box-sizing: border-box;
+  min-height: calc(820px * var(--full));
+  align-items: start;
+  padding: 148px calc((100% - var(--wide)) / 2) calc(260px * var(--full));
+  color: var(--on-sea);
+  gap: 48px;
+  grid-template-columns: 1fr auto;
+}
+
+/* Wider than the page, so the text is over deep water. */
+.hero > [data-tide] {
+  bottom: auto;
+  left: -20%;
+  width: 160%;
+  height: 150%;
+}
+
+.heroCopy,
+.post {
+  position: relative;
+  z-index: 1;
+}
+
+.contact .heroCopy h1 {
+  margin-left: -0.06em;
+  font-size: clamp(76px, 13.6vw, calc(196px * var(--full)));
+  letter-spacing: -0.06em;
+  line-height: 0.9;
+}
+
+.heroCopy p {
+  max-width: 30em;
+  margin-top: 40px;
+  font-size: clamp(17px, 1.5vw, calc(21px * var(--grow)));
+  letter-spacing: -0.016em;
+  line-height: 1.42;
+  text-wrap: pretty;
+}
+
+/* A stamp's sides are whole numbers of perforations, so none is cut short. */
+.stamp,
+.smallStamp {
+  --hole: 8px;
+
+  box-sizing: border-box;
+  background: #fff;
+  mask:
+    radial-gradient(circle, transparent 5.5px, #000 6px) calc(-1 * var(--hole)) calc(-1 * var(--hole)) / calc(2 * var(--hole)) calc(2 * var(--hole)),
+    linear-gradient(#000 0 0) 50% / calc(100% - 14px) calc(100% - 14px) no-repeat;
+}
+
+.post {
+  margin: 8px 24px 0 0;
+  rotate: 5deg;
+  zoom: var(--grow);
+}
+
+.stamp {
+  width: 336px;
+  height: 416px;
+  padding: 28px;
+}
+
+.stamp img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  box-sizing: border-box;
+  background: color-mix(in oklch, var(--sea) 24%, #fff);
+  object-fit: cover;
+  object-position: 50% 0;
+  padding-top: 26px;
+}
+
+.postmark {
+  position: absolute;
+  bottom: -62px;
+  left: -190px;
+  overflow: visible;
+  width: 420px;
+  rotate: -16deg;
+  color: color-mix(in oklch, var(--sea) 34%, #000);
+}
+
+.postmarkText {
+  font-size: 22px;
+  font-weight: 500;
+}
+
+/* ---------------------------------------------------------------- */
+/* Postcards                                                         */
+/* ---------------------------------------------------------------- */
+
+.cards {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  width: var(--wide);
+  margin: clamp(80px, 8vw, 130px) auto 0;
+  gap: 24px;
+}
+
+.card {
+  --card-ink: var(--on-sea);
+  --card-quiet: var(--on-sea);
+  --button: var(--sea-button);
+  --button-ink: var(--sea-button-ink);
+
+  display: grid;
+  box-sizing: border-box;
+  min-height: calc(540px * var(--grow));
+  border-radius: 40px;
+  background: var(--sea);
+  color: var(--card-ink);
+  grid-template-columns: 1fr 1fr;
+}
+
+.card[data-card="lock"] {
+  --card-ink: var(--hui-color-foreground-base-emphasis);
+  --card-quiet: var(--card-ink);
+  --button: var(--card-ink);
+  --button-ink: var(--hui-color-background-neutral-emphasis);
+
+  background: var(--hui-color-background-neutral-emphasis);
+}
+
+.card[data-card="branch"] {
+  --card-ink: var(--hui-color-foreground-base-primary);
+  --card-quiet: var(--card-ink);
+  --button: var(--hui-color-background-neutral-emphasis);
+  --button-ink: var(--hui-color-foreground-base-emphasis);
+
+  background: color-mix(in oklch, var(--sea) 15%, var(--hui-color-background-base-primary));
+}
+
+.message,
+.side {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  padding: clamp(28px, 3.6vw, 52px);
+}
+
+/* The line down the middle of a postcard, in the same dots as the wave. */
+.side {
+  background: repeating-linear-gradient(var(--card-ink) 0 4px, transparent 4px 10px) 0 50% / 4px calc(100% - 100px) no-repeat;
+  gap: 40px;
+  justify-content: space-between;
+}
+
+main .message h2 {
+  max-width: 9em;
+  font-size: clamp(min(38px, 10.2vw), 4.8vw, calc(68px * var(--grow)));
+}
+
+.message p {
+  max-width: 27em;
+  margin: 24px 0 36px;
+  color: var(--card-quiet);
+  font-size: calc(17px * var(--grow));
+  letter-spacing: -0.014em;
+  line-height: 1.45;
+  text-wrap: pretty;
+}
+
+.action {
+  display: inline-flex;
+  width: fit-content;
+  height: 52px;
+  align-items: center;
+  border-radius: 999px;
+  background: var(--button);
+  color: var(--button-ink);
+  font-weight: 500;
+  letter-spacing: -0.011em;
+  margin-top: auto;
+  padding-inline: 28px;
+}
+
+.contact .action:focus-visible {
+  outline: 2px solid var(--card-ink);
+  outline-offset: 3px;
+}
+
+.smallStamp {
+  display: grid;
+  width: 160px;
+  height: 192px;
+  flex: none;
+  align-self: end;
+  background: var(--card-ink);
+  color: var(--sea);
+  place-items: center;
+  rotate: 3deg;
+}
+
+.card[data-card="lock"] .smallStamp {
+  rotate: -2deg;
+}
+
+.card[data-card="bug"] .smallStamp {
+  color: var(--sea-button-ink);
+}
+
+.card[data-card="lock"] .smallStamp {
+  color: var(--hui-color-background-neutral-emphasis);
+}
+
+.card[data-card="branch"] .smallStamp {
+  background: var(--sea);
+  color: var(--on-sea);
+}
+
+.smallStamp svg {
+  width: 96px;
+}
+
+.lists {
+  display: grid;
+  gap: 32px;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr));
+}
+
+.contact .lists h3 {
+  margin-bottom: 12px;
+  font-size: calc(17px * var(--grow));
+  font-weight: 550;
+  line-height: 1.25;
+  letter-spacing: -0.014em;
+}
+
+.lists li {
+  color: var(--card-quiet);
+  font-size: calc(15px * var(--grow));
+  letter-spacing: -0.009em;
+  line-height: 1.4;
+  text-wrap: pretty;
+}
+
+.lists li + li {
+  margin-top: 8px;
+}
+
+/* They pile up like mail when a whole one fits on the screen. */
+@media (min-width: 1000px) and (min-height: 740px) {
+  .card {
+    position: sticky;
+    top: 92px;
+    /* Keeps the tilted edges smooth. */
+    outline: 1px solid transparent;
+  }
+
+  /* A pile must not hide the link the keyboard is on. */
+  .card:has(:focus-visible) {
+    z-index: 1;
+  }
+
+  .card:nth-child(1) {
+    rotate: -1.1deg;
+  }
+
+  .card:nth-child(2) {
+    top: 112px;
+    rotate: 0.9deg;
+  }
+
+  .card:nth-child(3) {
+    top: 132px;
+    rotate: -0.5deg;
+  }
+
+  .cards {
+    gap: 22svh;
+  }
+}
+
+/* ---------------------------------------------------------------- */
+/* Letter                                                            */
+/* ---------------------------------------------------------------- */
+
+.mail {
+  position: relative;
+  z-index: 1;
+  width: var(--wide);
+  margin-inline: auto;
+  padding-top: clamp(128px, 15vw, 220px);
+}
+
+.envelope {
+  position: relative;
+  display: grid;
+  overflow: clip;
+  padding: 0 5%;
+  container-type: inline-size;
+}
+
+.flap,
+.inside,
+.pocket {
+  position: absolute;
+  right: 0;
+  left: 0;
+}
+
+.flap {
+  top: 0;
+  height: 22cqw;
+  background: var(--sea-deep);
+  clip-path: polygon(50% 0, 100% 100%, 0 100%);
+}
+
+.inside {
+  top: 21.9cqw;
+  bottom: 0;
+  border-radius: 0 0 40px 40px;
+  background: var(--sea-well);
+}
+
+.letter {
+  position: relative;
+  box-sizing: border-box;
+  border-radius: 28px 28px 0 0;
+  background: #fff;
+  color: #171614;
+  box-shadow: 0 0 0 1px rgb(23 22 20 / 0.08), 0 18px 60px rgb(23 22 20 / 0.12);
+  margin-top: 11cqw;
+  margin-bottom: 3cqw;
+  /* The pocket stands in front of the last of it. */
+  padding: clamp(28px, 5.2cqw, 84px) clamp(22px, 5.2cqw, 84px) 21cqw;
+}
+
+main .letter h2 {
+  font-size: clamp(38px, 6.2cqw, 120px);
+}
+
+.letter p {
+  max-width: 32em;
+  margin: 24px 0 clamp(32px, 4.6cqw, 72px);
+  color: #57534e;
+  font-size: clamp(16px, 1.5cqw, 24px);
+  letter-spacing: -0.014em;
+  line-height: 1.45;
+  text-wrap: pretty;
+}
+
+.address {
+  display: block;
+  width: fit-content;
+  background: linear-gradient(currentcolor, currentcolor) 0 96% / 100% 0.045em no-repeat;
+  font-size: min(6.9cqw, 120px);
+  font-weight: var(--heavy);
+  letter-spacing: -0.05em;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.contact .letter a:focus-visible,
+.copy:focus-visible {
+  outline: 2px solid #171614;
+  outline-offset: 3px;
+}
+
+.letterActions {
+  display: flex;
+  flex-wrap: wrap;
+  margin-top: clamp(28px, 3.4cqw, 52px);
+  gap: 12px;
+}
+
+.letterActions :is(a, button) {
+  height: 52px;
+  border-radius: 999px;
+  padding-inline: 28px;
+}
+
+/* The paper is white in both themes, so its buttons do not follow the theme. */
+.letter .letterActions a {
+  background: #171614;
+  color: #fff;
+}
+
+.copy {
+  border: 0;
+  background: #efedea;
+  color: #171614;
+  cursor: pointer;
+  font: inherit;
+  letter-spacing: inherit;
+}
+
+.copy:hover {
+  background: #e4e1dd;
+}
+
+.pocket {
+  bottom: 0;
+  height: 22cqw;
+  border-radius: 0 0 40px 40px;
+  background: linear-gradient(var(--sea), var(--sea-deep));
+  clip-path: polygon(0 0, 50% 70%, 100% 0, 100% 100%, 0 100%);
+  pointer-events: none;
+}
+
+/* ---------------------------------------------------------------- */
+/* Narrow screens                                                    */
+/* ---------------------------------------------------------------- */
+
+@media (max-width: 999px) {
+  .card {
+    min-height: 0;
+    border-radius: 28px;
+    grid-template-columns: 1fr;
+  }
+
+  .message {
+    padding-bottom: 8px;
+  }
+
+  .side {
+    background: none;
+    flex-direction: row-reverse;
+    gap: 16px;
+  }
+
+  .lists {
+    flex: 1;
+  }
+
+  .smallStamp {
+    align-self: start;
+    zoom: 0.6;
+  }
+
+  .card {
+    position: relative;
+  }
+}
+
+@media (max-width: 1099px) {
+  .post {
+    margin-right: 8px;
+    zoom: 0.72;
+  }
+
+  .postmark {
+    left: -96px;
+  }
+
+  .heroCopy p {
+    max-width: 19em;
+  }
+}
+
+@media (max-width: 767px) {
+  .hero {
+    min-height: 0;
+    padding-top: 116px;
+    padding-bottom: 240px;
+    gap: 56px;
+    grid-template-columns: 1fr;
+  }
+
+  .hero > [data-tide] {
+    height: 138%;
+  }
+
+  .contact .heroCopy h1 {
+    font-size: 25vw;
+  }
+
+  .heroCopy p {
+    margin-top: 28px;
+  }
+
+  .post {
+    margin-right: 24px;
+    justify-self: end;
+    zoom: 0.62;
+  }
+
+  .postmark {
+    left: -190px;
+  }
+
+  .side {
+    flex-direction: column-reverse;
+  }
+
+  .smallStamp {
+    align-self: end;
+  }
+}
+
+@media (max-width: 767px) {
+  .envelope {
+    padding-inline: 3%;
+  }
+
+  .letter {
+    padding-bottom: 31cqw;
+  }
+}
+
+/* ---------------------------------------------------------------- */
+/* Motion                                                            */
+/* ---------------------------------------------------------------- */
+
+@media (prefers-reduced-motion: no-preference) {
+  .action,
+  .copy {
+    transition:
+      background-color var(--hui-duration-fast) var(--hui-ease-out),
+      scale var(--hui-duration-fast) var(--hui-ease-out);
+  }
+
+  .stamp {
+    animation: stick 700ms cubic-bezier(0.2, 0.9, 0.3, 1) both;
+  }
+
+  .postmark {
+    animation: cancel 320ms cubic-bezier(0.3, 0, 0.2, 1) 620ms both;
+  }
+
+  @supports (animation-timeline: view()) {
+    .letter {
+      animation: slide linear both;
+      animation-range: entry 10% entry 100%;
+      animation-timeline: view();
+    }
+  }
+}
+
+.action:active,
+.copy:active {
+  scale: var(--hui-scale-pressed);
+}
+
+@keyframes stick {
+  from {
+    opacity: 0;
+    rotate: 8deg;
+    scale: 1.14;
+  }
+}
+
+@keyframes cancel {
+  from {
+    opacity: 0;
+    scale: 1.3;
+  }
+}
+
+@keyframes slide {
+  from {
+    translate: 0 34%;
+  }
+}

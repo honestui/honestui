@@ -1,39 +1,19 @@
 ---
 title: Tooltip
 metaTitle: Tooltip component
-description: Show a brief, nonessential hint when a control receives hover or keyboard focus.
+description: A short hint that appears when people point at a control or focus it.
 
 links:
   doc: https://base-ui.com/react/components/tooltip#api-reference
 ---
 
-<ComponentPreview name="tooltip-demo" />
+<ComponentPreview name="tooltip-demo" previewClassName="min-h-48 sm:min-h-48" />
 
 ## Overview
 
-Use a Tooltip to provide a short hint for an element: what an icon-only button does, the full text behind a truncated label, a keyboard shortcut for a familiar action. The word "nonessential" matters — anything required to complete a task must be visible without hovering or focusing, because touch users cannot hover at all and many people never dwell long enough to trigger the tooltip.
+Use Tooltip for a few helpful words that people can do without: the name of an icon button, a keyboard shortcut, the full text of a cut-off label.
 
-Tooltips are display-only. They close when focus moves on, so they cannot hold buttons, links, or form fields; use a Popover for interactive content opened deliberately.
-
-## Anatomy
-
-A tooltip has a trigger and popup content, plus an optional arrow rendered by default. Wrap several tooltips in `TooltipProvider` to share delay behavior across them. Content should be short — one phrase or sentence — because it appears in small type next to the cursor and disappears as soon as attention moves.
-
-## Behavior
-
-**Showing.** Tooltips appear on hover after a rest delay (600 ms by default) and on keyboard focus with no delay, so keyboard users get hints immediately upon tabbing. Moving between grouped tooltips inside one `TooltipProvider` skips the wait: once one is visible, adjacent tooltips open instantly, and a closed tooltip reopens instantly if another opens within 400 ms.
-
-**Dismissing.** Hovering away or blurring the trigger closes the tooltip. Pressing <kbd>Escape</kbd> dismisses it too, which matters when a tooltip covers something the person needs to see or click. A tooltip never takes focus itself — it stays purely visual.
-
-**Placement.** `side` (`top` by default), `align`, and `sideOffset` sit on `TooltipPopup`. Set `showArrow={false}` to remove the arrow. The popup flips and shifts to stay in the viewport.
-
-## Accessibility
-
-The trigger keeps its own accessible name and state; the popup gets no ARIA role and no automatic description link. That is intentional — Base UI treats tooltip text as supplementary, because screen readers do not reliably announce hover content. The practical consequence: every trigger must make sense without its tooltip. Icon-only controls need an explicit `aria-label`, and the tooltip becomes redundant reinforcement rather than the only source of the name.
-
-Keyboard parity is built in: focusing the trigger shows the same tooltip a mouse user sees, and <kbd>Escape</kbd> dismisses without moving focus. Because the tooltip does not receive focus, nothing about it appears in the tab order.
-
-Text wraps inside a capped width instead of forming a single long line, so hints remain readable near screen edges. Colors come from theme tokens for dark mode, entrance motion respects reduced-motion preferences through the component's transition classes, and placement uses logical sides that respect document direction.
+Tooltips do not appear on touch screens, so never put needed information in one. Use visible text or [Field](/docs/components/field) descriptions for that. Use [Popover](/docs/components/popover) for links, buttons, or longer content, and [Preview Card](/docs/components/preview-card) to preview a link.
 
 ## Installation
 
@@ -74,10 +54,10 @@ npm install @base-ui/react
 ## Usage
 
 ```tsx
+import { Button } from "@/components/ui/button";
 import {
   Tooltip,
   TooltipPopup,
-  TooltipProvider,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
 ```
@@ -85,61 +65,83 @@ import {
 ```tsx
 <Tooltip>
   <TooltipTrigger render={<Button variant="secondary" />}>
-    Hover me
+    Publish
   </TooltipTrigger>
-  <TooltipPopup>Helpful hint</TooltipPopup>
+  <TooltipPopup>Makes this page public</TooltipPopup>
 </Tooltip>
 ```
 
-**Grouping Tooltips**
+- `TooltipTrigger` is a button. Use `render` to show your own control instead of nesting one inside it.
+- An icon button still needs an `aria-label`. The tooltip is not read as its name.
+- Wrap nearby tooltips in `TooltipProvider` so the next one opens without a wait.
 
-To group multiple tooltips so they appear instantly after the first one is opened, wrap them in `TooltipProvider`. The grouping logic ensures that once a tooltip becomes visible, the adjacent tooltips will be shown instantly.
+## Examples
 
-```tsx
-<TooltipProvider>
-  <Tooltip>
-    <TooltipTrigger render={<Button variant="secondary" />}>
-      Tooltip 1
-    </TooltipTrigger>
-    <TooltipPopup>Content 1</TooltipPopup>
-  </Tooltip>
-  <Tooltip>
-    <TooltipTrigger render={<Button variant="secondary" />}>
-      Tooltip 2
-    </TooltipTrigger>
-    <TooltipPopup>Content 2</TooltipPopup>
-  </Tooltip>
-</TooltipProvider>
-```
+### Row of icon buttons
+
+Move across the buttons. After the first tooltip opens, the others open at once because they share a `TooltipProvider`.
+
+<ComponentPreview name="tooltip-icon-row" previewClassName="min-h-48 sm:min-h-48" />
+
+### Keyboard shortcut
+
+The button already says what it does. The tooltip adds the shortcut.
+
+<ComponentPreview name="tooltip-keyboard-hints" previewClassName="min-h-48 sm:min-h-48" />
+
+### Full text of a cut-off label
+
+The trigger is a link, so keyboard users can read the full name too.
+
+<ComponentPreview name="tooltip-truncated" previewClassName="min-h-48 sm:min-h-48" />
+
+### Placement
+
+Open on any side, with or without the arrow. The tooltip moves to the other side when there is no room.
+
+<ComponentPreview name="tooltip-placement" previewClassName="min-h-56 sm:min-h-56" />
+
+### Delay
+
+Set `delay` on the trigger, or on a `TooltipProvider` for a whole group. Keyboard focus always opens the tooltip at once.
+
+<ComponentPreview name="tooltip-delay" previewClassName="min-h-48 sm:min-h-48" />
+
+### In a toggle group
+
+Each tooltip wraps one toggle, and the group keeps its arrow keys.
+
+<ComponentPreview name="tooltip-grouped" previewClassName="min-h-48 sm:min-h-48" />
+
+## Anatomy
+
+<Anatomy title="TooltipProvider (optional)">
+  <AnatomyItem name="Tooltip" description="Connects one trigger and one popup">
+    <AnatomyItem name="TooltipTrigger" description="The control people point at" />
+    <AnatomyItem name="TooltipPopup" description="The hint, with its arrow" />
+  </AnatomyItem>
+</Anatomy>
+
+## Behavior
+
+A tooltip opens after 600 ms of hover, or at once on keyboard focus. It closes when the pointer leaves, focus moves on, or the trigger is clicked. The pointer can move onto the tooltip without closing it, so people can read it when zoomed in.
+
+Long text wraps at 400 px.
+
+## Accessibility
+
+<kbd>Tab</kbd> to the trigger opens the tooltip. <kbd>Escape</kbd> closes it without moving focus.
+
+- The tooltip has no role and is not linked to its trigger. Write the trigger so it makes sense without it.
+- The trigger must be able to take keyboard focus. Use a button or a link, not plain text.
+- A disabled button gets no focus, so keyboard users cannot open its tooltip. Put the reason in visible text.
 
 ## Don't do this
 
-### Nesting the trigger inside a button
+### Needed information in a tooltip
 
 ```tsx
 // Bad
-<Button>
-  <TooltipTrigger>Save</TooltipTrigger>
-</Button>
-```
-
-```tsx
-// Good
-<Tooltip>
-  <TooltipTrigger render={<Button variant="secondary" />}>
-    Save
-  </TooltipTrigger>
-  <TooltipPopup>Save changes to this draft</TooltipPopup>
-</Tooltip>
-```
-
-`TooltipTrigger` renders a real `<button>` element, so wrapping one button inside another produces invalid HTML that browsers repair unpredictably — splitting event handling and breaking the accessibility tree. Use the `render` prop to merge the trigger onto the Button itself.
-
-### Hiding essential information behind the tooltip
-
-```tsx
-// Bad
-<Input aria-label="API key" />
 <Tooltip>
   <TooltipTrigger aria-label="Help"><InfoIcon /></TooltipTrigger>
   <TooltipPopup>Your API key is shown only once.</TooltipPopup>
@@ -148,70 +150,75 @@ To group multiple tooltips so they appear instantly after the first one is opene
 
 ```tsx
 // Good
-<Input aria-label="API key" />
-<p className="text-muted-foreground text-xs">
+<p className="text-sm text-muted-foreground">
   Your API key is shown only once.
 </p>
 ```
 
-Touch users can never hover, keyboard users lose the message the moment focus moves on, and screen readers may not announce it at all. If acting incorrectly causes data loss or confusion, the warning belongs in permanent, visible text.
+People on phones never see it.
 
-### Putting controls inside a tooltip
+### Buttons in a tooltip
 
 ```tsx
 // Bad
 <TooltipPopup>
-  <p>Draft saved</p>
-  <Button size="sm">Undo</Button>
+  Draft saved <Button size="sm">Undo</Button>
 </TooltipPopup>
 ```
 
 ```tsx
 // Good
 <Popover>
-  <PopoverTrigger render={<Button variant="ghost" />}>
-    Draft saved
-  </PopoverTrigger>
+  <PopoverTrigger render={<Button variant="ghost" />}>Draft saved</PopoverTrigger>
   <PopoverPopup>
     <PopoverClose render={<Button variant="secondary" />}>Undo</PopoverClose>
   </PopoverPopup>
 </Popover>
 ```
 
-A tooltip closes when focus leaves the trigger, so a control inside it cannot be reached: tabbing toward it dismisses the surface that contains it. Interactive follow-up actions belong in a Popover, which holds focus predictably until dismissed.
-
-## Examples
-
-### Icon-only button
-
-The `aria-label` names the control; the tooltip repeats it visually for sighted users.
-
-<ComponentPreview name="tooltip-icon-row" />
-
-### Keyboard shortcut hint
-
-Shortcuts are the classic tooltip use: visible context for people who already know the action.
-
-<ComponentPreview name="tooltip-keyboard-hints" />
-
-### Grouped toolbar
-
-Inside one `TooltipProvider`, moving across the toolbar swaps tooltips instantly instead of waiting out the delay each time.
-
-<ComponentPreview name="tooltip-grouped" />
+Focus never moves into a tooltip, so keyboard users cannot reach the button.
 
 ## API reference
 
-All parts forward their matching Base UI Tooltip props. Honest UI adds presentation shortcuts on `TooltipPopup`:
+All parts accept the props of the matching Base UI part.
 
-| Prop | Values | Default |
-| --- | --- | --- |
-| `side` | `top`, `right`, `bottom`, `left` | `top` |
-| `align` | `start`, `center`, `end` | `center` |
-| `sideOffset` | number | `10` with the arrow, `4` without |
-| `showArrow` | boolean | `true` |
-| `arrowClassName` | string | — |
+### `TooltipPopup`
 
-`TooltipProvider` accepts shared `delay`, `closeDelay`, and `timeout` (400 ms by default) that govern grouping behavior for every tooltip beneath it. The root supports controlled `open` / `onOpenChange` and a `disabled` prop. `TooltipContent` aliases `TooltipPopup`.
+| Prop | Values | Default | Description |
+| --- | --- | --- | --- |
+| `side` | `"top"`, `"right"`, `"bottom"`, `"left"`, `"inline-start"`, `"inline-end"` | `"top"` | Side of the trigger. The inline values follow the text direction |
+| `align` | `"start"`, `"center"`, `"end"` | `"center"` | Alignment with the trigger |
+| `sideOffset` | number | `14`, or `4` without the arrow | Pixels from the trigger |
+| `showArrow` | boolean | `true` | Shows the arrow |
+| `arrowClassName` | string | none | Classes for the arrow |
+
+### `TooltipTrigger`
+
+| Prop | Values | Default | Description |
+| --- | --- | --- | --- |
+| `delay` | milliseconds | `600` | Wait before opening on hover |
+| `closeDelay` | milliseconds | `0` | Wait before closing |
+| `closeOnClick` | boolean | `true` | Closes the tooltip on click |
+| `disabled` | boolean | `false` | Keeps the tooltip closed. Does not disable the control |
+
+### `Tooltip`
+
+| Prop | Values | Default | Description |
+| --- | --- | --- | --- |
+| `open` / `defaultOpen` | boolean | `false` | Whether it is open |
+| `onOpenChange` | `(open, eventDetails) => void` | none | Called when it opens or closes |
+| `disabled` | boolean | `false` | Turns the tooltip off |
+| `disableHoverablePopup` | boolean | `false` | Closes the tooltip when the pointer leaves the trigger |
+| `trackCursorAxis` | `"none"`, `"x"`, `"y"`, `"both"` | `"none"` | Follows the pointer |
+
+### `TooltipProvider`
+
+| Prop | Values | Default | Description |
+| --- | --- | --- | --- |
+| `delay` | milliseconds | `600` | Wait before opening, for every tooltip inside |
+| `closeDelay` | milliseconds | `0` | Wait before closing |
+| `timeout` | milliseconds | `400` | The next tooltip opens at once if the last one closed within this time |
+
+`TooltipContent` is another name for `TooltipPopup`. `TooltipArrow` is exported for custom popups.
 
 See the [Base UI Tooltip API](https://base-ui.com/react/components/tooltip#api-reference).

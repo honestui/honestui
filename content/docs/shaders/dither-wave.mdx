@@ -1,17 +1,15 @@
 ---
 title: Dither Wave
-description: A sea of color whose edge breaks into dots on a slow tide.
+description: Fill the top of a section with color that breaks into dots along a slow tide.
 ---
 
 <ComponentPreview name="dither-wave-demo" playground />
 
 ## Overview
 
-Dither Wave fills the top of a section with color and lets its lower edge break into a grid of dots. The edge rises and falls like a slow tide, with a paler line of foam moving a little behind it.
+Dither Wave fills the top of a section with solid color and lets the lower edge break into dots. The edge rises and falls slowly, with a paler line of foam behind it. Below the wave is your page background, so it blends into the next section.
 
-It is drawn with SVG filters instead of a canvas, so it needs no WebGL and appears with the first paint of a server-rendered page. The wave stretches to its container while the dots keep their size. The area below the wave uses your page background, so it blends into the section that follows in light and dark themes.
-
-Use it as a hero with the heading over the solid part of the wave, or as the top of a launch page.
+Use it for a hero or a launch page with the heading over the solid part. It is drawn with SVG, so it needs no WebGL and shows with the first paint.
 
 ## Installation
 
@@ -22,33 +20,35 @@ Use it as a hero with the heading over the solid part of the wave, or as the top
 ```tsx
 import { DitherWave } from "honestui/shaders"
 
-<DitherWave className="min-h-[600px]">
-  <div className="px-8 pt-26 text-center text-white">
-    <h1 className="text-4xl leading-[1.06] font-medium tracking-[-0.04em] sm:text-[52px]">
-      Ship on calm water.
-    </h1>
-    <p className="mx-auto mt-4 max-w-95 text-[15px] leading-normal">
-      Plan, review, and release from one place.
-    </p>
-  </div>
-</DitherWave>
+export function Hero() {
+  return (
+    <DitherWave className="min-h-[600px]">
+      <div className="px-8 pt-26 text-center text-white">
+        <h1 className="text-4xl font-medium tracking-tight sm:text-5xl">Ship on calm water.</h1>
+        <p className="mx-auto mt-4 max-w-95 text-[15px]">Plan, review, and release from one place.</p>
+      </div>
+    </DitherWave>
+  )
+}
 ```
 
-### Colors
+`color` is the sea; its darker and paler tones are mixed from it. `backgroundColor` is the area below. Both accept any CSS color, including variables such as `var(--primary)`.
 
-`color` is the sea; its darker and paler tones are mixed from it. `backgroundColor` is the area below. Both accept any CSS color, including custom properties.
+## Examples
 
-```tsx
-<DitherWave color="var(--primary)" backgroundColor="var(--card)" className="h-96" />
-```
+### Card
+
+In a small space, use smaller dots and a tighter edge.
+
+<ComponentPreview name="dither-wave-card" previewClassName="h-auto min-h-[200px]" />
 
 ## Accessibility
 
-Dither Wave is decorative and its drawing is hidden from assistive technology. Keep text and actions in normal HTML, in roughly the upper third where the color is solid, and check their contrast against your `color`.
+The drawing is hidden from screen readers, and the tide stops when the reader prefers reduced motion.
 
-The tide stops when the user prefers reduced motion, and the wave stays in place.
+Keep text in roughly the top third, where the color is solid, and check its contrast against your `color`.
 
-## API Reference
+## API reference
 
 <ApiTable>
   <ApiRow name="color" type="string" default='"#2563ff"'>Color of the sea. Any CSS color.</ApiRow>

@@ -29,7 +29,7 @@ export function ExampleReferenceLinesAreaChart() {
       <AreaChart.XAxis />
       <AreaChart.YAxis tickFormatter={(value) => `${value}%`} />
       <AreaChart.Tooltip />
-      <AreaChart.ReferenceArea y1={55} y2={70} label="Healthy range" labelPosition="end" color="humidity" /> {/* [!code highlight] */}
+      <AreaChart.ReferenceArea y1={55} y2={70} label="Healthy range" labelPosition="start" color="humidity" /> {/* [!code highlight] */}
       <AreaChart.ReferenceLine x="2 PM" label="Vents open" /> {/* [!code highlight] */}
       <AreaChart.Area dataKey="humidity" variant="gradient" />
     </AreaChart>

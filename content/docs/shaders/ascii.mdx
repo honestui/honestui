@@ -1,17 +1,15 @@
 ---
 title: ASCII
-description: Render an image or a procedural field as a grid of text glyphs drawn from a configurable character ramp.
+description: Turn an image or a slow moving pattern into a picture made of text characters.
 ---
 
 <ComponentPreview name="ascii-demo" playground />
 
 ## Overview
 
-ASCII redraws its source as characters. The canvas is divided into monospace cells; each cell samples the source once and picks a glyph from the `characters` ramp by brightness, so dense glyphs carry the ink and sparse ones let the background through. The glyphs come from a small atlas drawn at runtime with your font, so any characters work: classic ramps, block elements, Braille, or a word repeated.
+ASCII draws its picture with letters and symbols, like art in a terminal. Dense characters fill one end of the tone range and sparse ones let the background through. Use it for a developer product's hero, a retro poster, or a texture behind a panel.
 
-Glyphs ink the bright areas when the text is lighter than the background (the terminal look) and the shadows when the text is darker (the printed look). `colorMode="source"` tints each glyph with the color it replaces.
-
-Without `src`, ASCII renders a slow procedural field, useful as a terminal-style background.
+Light text on a dark background gives the terminal look. Dark text on a light background looks printed. For dots instead of letters, use [Halftone](/docs/shaders/halftone) or [Dither](/docs/shaders/dither).
 
 The playground uses free Unsplash photographs by [Marc Wieland](https://unsplash.com/photos/sunset-over-a-serene-mountain-lake-1Kcgpq1ap9E) and [Martin Péchy](https://unsplash.com/photos/blue-and-orange-building-faPvxns9O70).
 
@@ -21,35 +19,51 @@ The playground uses free Unsplash photographs by [Marc Wieland](https://unsplash
 
 ## Usage
 
-### Procedural background
+Without `src`, ASCII draws a slow moving pattern.
 
 ```tsx
 import { Ascii } from "honestui/shaders"
 
-<Ascii className="h-80 rounded-xl" cellSize={14} color="#9ae6b4" backgroundColor="#06120b" />
+export function TerminalBackground() {
+  return <Ascii className="h-80 rounded-xl" cellSize={14} color="#9ae6b4" backgroundColor="#06120b" />
+}
 ```
 
-### Image
+Pass `src` and `alt` to draw an image. The image host must allow cross-origin use.
 
 ```tsx
-<Ascii
-  alt="An alpine lake reflecting an orange sunset between dark mountain ridges."
-  className="h-80 rounded-xl"
-  colorMode="source"
-  characters=" .,:;i1tfLCG08@"
-  src="https://images.unsplash.com/photo-1776348568867-24146d18b736?auto=format&fit=crop&w=1600&q=85"
-/>
+import { Ascii } from "honestui/shaders"
+
+export function AsciiPhoto() {
+  return (
+    <Ascii
+      alt="A mountain lake at sunset."
+      className="h-80 rounded-xl"
+      colorMode="source"
+      characters=" .,:;i1tfLCG08@"
+      src="/images/lake.jpg"
+    />
+  )
+}
 ```
 
-Order `characters` from the lightest to the densest glyph; the first is usually a space. Remote image hosts must allow cross-origin use so WebGL can read the pixels. Smaller cells show more of the picture but read less as text; around 10 to 16 pixels keeps both.
+Order `characters` from the lightest to the densest; the first is usually a space. Cells of 10 to 16 pixels keep both the picture and the letters readable.
+
+## Examples
+
+### Behind a panel
+
+Keep the pattern dim and put the words on a solid panel.
+
+<ComponentPreview name="ascii-terminal" />
 
 ## Accessibility
 
-The glyphs are pixels on a canvas, not text: screen readers, search, and copy and paste do not see them. Never use ASCII to show words a reader needs; put real text in a separate layer. In image mode, write `alt` text for the image's purpose, or an empty string when it is decorative. The original image shows until the canvas is ready and remains in the accessibility tree afterwards.
+With `src`, the original image stays available to screen readers and shows until the effect is ready. The moving pattern stops when the reader prefers reduced motion, while it is off screen, and while the tab is hidden.
 
-The procedural field moves slowly and stops when the user prefers reduced motion, while the element is offscreen, and while the page is hidden.
+Write `alt` text for the image's purpose, or an empty string when it is decorative. The characters are pixels, so nobody can select, search, or hear them. Put real words in HTML.
 
-## API Reference
+## API reference
 
 <ApiTable>
   <ApiRow name="src" type="string">Image to render as text. Omit it to render the procedural field.</ApiRow>
@@ -65,7 +79,7 @@ The procedural field moves slowly and stops when the user prefers reduced motion
   <ApiRow name="brightness" type="number" default="0">Brightness offset from -1 to 1 applied before choosing glyphs.</ApiRow>
   <ApiRow name="animated" type="boolean" default="true">Animates the procedural field. Images are always still.</ApiRow>
   <ApiRow name="speed" type="number" default="0.6">Speed of the procedural field.</ApiRow>
-  <ApiRow name="sourceColors" type="[string, string, string]">Three colors of the procedural field.</ApiRow>
+  <ApiRow name="sourceColors" type="[string, string, string]" default='["#05070b", "#34405e", "#f4ead8"]'>Three colors of the procedural field.</ApiRow>
   <ApiRow name="paused" type="boolean" default="false">Renders one still frame.</ApiRow>
   <ApiRow name="className" type="string">Class for sizing and positioning the container.</ApiRow>
   <ApiRow name="children" type="ReactNode">Content layered above the effect.</ApiRow>

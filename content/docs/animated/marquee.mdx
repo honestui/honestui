@@ -1,13 +1,15 @@
 ---
 title: Marquee
-description: Loop a row or column of content with optional fade and hover pause.
+description: A row or column of content that scrolls by in an endless loop.
 ---
 
 <ComponentPreview name="marquee-demo" />
 
 ## Overview
 
-Use Marquee for non-essential collections such as partner marks, short tags, or ambient highlights. It duplicates a static set to create a seamless CSS loop.
+Marquee scrolls a set of items past in an endless loop, with soft edges and a pause on hover. Use it for things people glance at: customer names, short tags, or quotes on a marketing page.
+
+Don't put the only copy of a link or a message in one. For large text that reacts to scrolling, use [Scroll Velocity Text](/docs/animated/scroll-velocity-text).
 
 ## Installation
 
@@ -18,19 +20,49 @@ Use Marquee for non-essential collections such as partner marks, short tags, or 
 ```tsx
 import { Marquee } from "@/components/animated/marquee"
 
-<Marquee speed={24}>{items.map((item) => <Tag key={item}>{item}</Tag>)}</Marquee>
+const customers = ["Northwind", "Lumen Studio", "Parcel", "Ledgerline", "Harbor", "Juniper"]
+
+export function Customers() {
+  return (
+    <Marquee speed={24}>
+      {customers.map((name) => (
+        <span key={name} className="rounded-full border px-4 py-2">{name}</span>
+      ))}
+    </Marquee>
+  )
+}
 ```
+
+A short set is repeated until it fills the width. `speed` is the time for one loop, so more items need a higher number to move at the same pace.
+
+## Examples
+
+### Two rows in opposite directions
+
+The same speed on both rows, with the second set to `direction="right"`.
+
+<ComponentPreview name="marquee-rows" previewClassName="h-auto min-h-[220px]" />
+
+### A column of quotes
+
+`direction="up"` and `"down"` scroll vertically. Give the marquee a height.
+
+<ComponentPreview name="marquee-vertical" previewClassName="max-h-none" />
 
 ## Accessibility
 
-The duplicate track is hidden from assistive technology, hover can pause the loop, and reduced-motion preferences stop the animation. Never place time-sensitive or uniquely actionable content only inside a marquee.
+Screen readers get the items once. With reduced motion, the loop stops, and items past the edge stay out of sight unless they can be focused.
 
-## API Reference
+Hovering pauses the loop. So does keyboard focus on a link or button inside, which is brought into view. Focus skips the repeated copies. If the loop runs longer than five seconds next to text people read, give them a way to stop it.
+
+## API reference
 
 <ApiTable>
-  <ApiRow name="direction" type='"left" | "right" | "up" | "down"' default='"left"'>Movement direction.</ApiRow>
-  <ApiRow name="speed" type="number" default="30">Loop duration in seconds.</ApiRow>
-  <ApiRow name="pauseOnHover" type="boolean" default="true">Pauses while the pointer is over the marquee.</ApiRow>
-  <ApiRow name="gap" type="string" default='"1rem"'>Space between items and tracks.</ApiRow>
-  <ApiRow name="fade" type="boolean" default="true">Fades the leading and trailing edges.</ApiRow>
+  <ApiRow name="children" type="ReactNode" required>Items to loop, in order.</ApiRow>
+  <ApiRow name="direction" type='"left" | "right" | "up" | "down"' default='"left"'>Which way the items move.</ApiRow>
+  <ApiRow name="speed" type="number" default="30">Seconds for one loop. Higher is slower.</ApiRow>
+  <ApiRow name="pauseOnHover" type="boolean" default="true">Pauses while the pointer is over the marquee. Keyboard focus always pauses it.</ApiRow>
+  <ApiRow name="gap" type="string" default='"1rem"'>Space between items. Any CSS length.</ApiRow>
+  <ApiRow name="fade" type="boolean" default="true">Fades the items out at both ends.</ApiRow>
+  <ApiRow name="className" type="string">Class for the root. Set a height here when it is vertical.</ApiRow>
 </ApiTable>

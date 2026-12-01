@@ -1,17 +1,34 @@
-import { Avatar, AvatarFallback, AvatarImage } from "@/registry/default/ui/avatar"
-import { Button } from "@/registry/default/ui/button"
-import { PreviewCard, PreviewCardPopup, PreviewCardTrigger } from "@/registry/default/ui/preview-card"
+import { Avatar, AvatarFallback } from "@/registry/default/ui/avatar"
+import {
+  PreviewCard,
+  PreviewCardPopup,
+  PreviewCardTrigger,
+} from "@/registry/default/ui/preview-card"
 
 export default function PreviewCardProfile() {
   return (
-    <PreviewCard>
-      <PreviewCardTrigger render={<Button variant="ghost" />}>Connor Love</PreviewCardTrigger>
-      <PreviewCardPopup>
-        <div className="flex gap-3">
-          <Avatar><AvatarImage src="https://github.com/loveconnor" alt="Connor" /><AvatarFallback>CL</AvatarFallback></Avatar>
-          <div><div className="font-medium">Connor Love</div><p className="text-sm text-muted-foreground">Designer & Developer</p></div>
-        </div>
-      </PreviewCardPopup>
-    </PreviewCard>
+    <p className="m-0 text-sm text-muted-foreground">
+      Reviewed by{" "}
+      <PreviewCard>
+        <PreviewCardTrigger
+          href="/docs/components/avatar"
+          className="rounded-sm font-medium text-[var(--hui-color-foreground-base-primary)] underline underline-offset-4 outline-none focus-visible:[outline:var(--hui-focus-ring)] focus-visible:outline-offset-2"
+        >
+          Maya Patel
+        </PreviewCardTrigger>
+        <PreviewCardPopup className="w-64">
+          <div className="flex items-center gap-3 text-sm">
+            <Avatar>
+              <AvatarFallback>MP</AvatarFallback>
+            </Avatar>
+            <div>
+              <p className="m-0 font-medium text-foreground">Maya Patel</p>
+              <p className="m-0 text-muted-foreground">Product designer, London</p>
+            </div>
+          </div>
+        </PreviewCardPopup>
+      </PreviewCard>{" "}
+      on Tuesday
+    </p>
   )
 }

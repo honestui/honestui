@@ -25,7 +25,27 @@ type CarouselApi = {
   scrollNext: () => void
 }
 
+type CarouselLabels = {
+  /** The announcement after each move. */
+  status?: (position: number, count: number) => string
+  /** The name of a slide without its own `aria-label`. */
+  slide?: (position: number, count: number) => string
+  /** The name of a dot. */
+  dot?: (position: number, count: number) => string
+  previous?: string
+  next?: string
+}
+
+const defaultLabels: Required<CarouselLabels> = {
+  status: (position, count) => `Slide ${position} of ${count}`,
+  slide: (position, count) => `${position} of ${count}`,
+  dot: (position) => `Go to slide ${position}`,
+  previous: "Previous slide",
+  next: "Next slide",
+}
+
 type CarouselContextValue = CarouselApi & {
+  labels: Required<CarouselLabels>
   orientation: CarouselOrientation
   viewportRef: React.RefCallback<HTMLDivElement>
   registerItem: (node: HTMLElement) => () => void
@@ -55,6 +75,8 @@ type CarouselProps = Omit<React.ComponentProps<"div">, "aria-label"> & {
   orientation?: CarouselOrientation
   /** Wrap from the last slide to the first, and back, with the buttons and keys. */
   loop?: boolean
+  /** Translates the built-in announcements and names. */
+  labels?: CarouselLabels
   /** Receives the carousel API whenever its state changes. */
   setApi?: (api: CarouselApi) => void
   onIndexChange?: (index: number) => void
@@ -63,6 +85,7 @@ type CarouselProps = Omit<React.ComponentProps<"div">, "aria-label"> & {
 function Carousel({
   orientation = "horizontal",
   loop = false,
+  labels: labelsProp,
   setApi,
   onIndexChange,
   className,
@@ -75,6 +98,7 @@ function Carousel({
   const [index, setIndex] = React.useState(0)
   const [edges, setEdges] = React.useState({ atStart: true, atEnd: true })
   const vertical = orientation === "vertical"
+  const labels = { ...defaultLabels, ...labelsProp }
 
   // Items register in document order so labels and dots stay correct when
   // slides are added or removed.
@@ -210,7 +234,7 @@ function Carousel({
 
   return (
     <CarouselContext.Provider
-      value={{ ...api, orientation, viewportRef: setViewport, registerItem, items }}
+      value={{ ...api, labels, orientation, viewportRef: setViewport, registerItem, items }}
     >
       <div
         role="region"
@@ -225,7 +249,7 @@ function Carousel({
         {/* Announces the new position after a button, key, or swipe moves
             the carousel. It is polite, so it waits for the user to pause. */}
         <span data-slot="carousel-status" aria-live="polite" aria-atomic="true" className="sr-only">
-          {count > 0 ? `Slide ${index + 1} of ${count}` : ""}
+          {count > 0 ? labels.status(index + 1, count) : ""}
         </span>
       </div>
     </CarouselContext.Provider>
@@ -268,7 +292,7 @@ function CarouselItem({
   "aria-label": ariaLabel,
   ...props
 }: React.ComponentProps<"div">) {
-  const { registerItem, items, count } = useCarousel()
+  const { registerItem, items, count, labels } = useCarousel()
   const [node, setNode] = React.useState<HTMLDivElement | null>(null)
 
   React.useEffect(() => {
@@ -283,7 +307,7 @@ function CarouselItem({
       ref={setNode}
       role="group"
       aria-roledescription="slide"
-      aria-label={ariaLabel ?? (position > 0 ? `${position} of ${count}` : undefined)}
+      aria-label={ariaLabel ?? (position > 0 ? labels.slide(position, count) : undefined)}
       data-slot="carousel-item"
       className={cn("min-w-0 shrink-0 grow-0 basis-full snap-start", className)}
       {...props}
@@ -300,7 +324,7 @@ function CarouselPrevious({
   onClick,
   ...props
 }: CarouselButtonProps) {
-  const { orientation, canScrollPrev, scrollPrev } = useCarousel()
+  const { orientation, canScrollPrev, scrollPrev, labels } = useCarousel()
 
   return (
     <Button
@@ -308,7 +332,7 @@ function CarouselPrevious({
       variant={variant}
       size={size}
       disabled={!canScrollPrev}
-      aria-label="Previous slide"
+      aria-label={labels.previous}
       className={cn("rounded-full", className)}
       onClick={(event) => {
         onClick?.(event)
@@ -332,7 +356,7 @@ function CarouselNext({
   onClick,
   ...props
 }: CarouselButtonProps) {
-  const { orientation, canScrollNext, scrollNext } = useCarousel()
+  const { orientation, canScrollNext, scrollNext, labels } = useCarousel()
 
   return (
     <Button
@@ -340,7 +364,7 @@ function CarouselNext({
       variant={variant}
       size={size}
       disabled={!canScrollNext}
-      aria-label="Next slide"
+      aria-label={labels.next}
       className={cn("rounded-full", className)}
       onClick={(event) => {
         onClick?.(event)
@@ -358,7 +382,7 @@ function CarouselNext({
 }
 
 function CarouselDots({ className, ...props }: React.ComponentProps<"div">) {
-  const { count, index, scrollTo, orientation } = useCarousel()
+  const { count, index, scrollTo, orientation, labels } = useCarousel()
 
   return (
     <div
@@ -378,7 +402,7 @@ function CarouselDots({ className, ...props }: React.ComponentProps<"div">) {
             type="button"
             data-slot="carousel-dot"
             data-active={active ? "" : undefined}
-            aria-label={`Go to slide ${dotIndex + 1}`}
+            aria-label={labels.dot(dotIndex + 1, count)}
             aria-current={active ? "true" : undefined}
             onClick={() => scrollTo(dotIndex)}
             className="group relative inline-flex size-[var(--hui-space-5)] cursor-pointer items-center justify-center rounded-full border-0 bg-transparent p-0 outline-none focus-visible:[outline:var(--hui-focus-ring)] focus-visible:outline-offset-[-2px] pointer-coarse:after:absolute pointer-coarse:after:size-full pointer-coarse:after:min-h-11 pointer-coarse:after:min-w-6"
@@ -403,5 +427,6 @@ export {
   CarouselDots,
   useCarousel,
   type CarouselApi,
+  type CarouselLabels,
   type CarouselProps,
 }

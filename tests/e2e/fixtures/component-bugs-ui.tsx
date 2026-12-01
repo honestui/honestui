@@ -1,0 +1,368 @@
+import * as React from "react"
+import { createRoot } from "react-dom/client"
+
+import { Accordion, AccordionItem, AccordionTrigger } from "@/registry/default/ui/accordion"
+import { Avatar, AvatarBadge, AvatarFallback } from "@/registry/default/ui/avatar"
+import { BreadcrumbEllipsis } from "@/registry/default/ui/breadcrumb"
+import { Button } from "@/registry/default/ui/button"
+import { Carousel, CarouselContent, CarouselDots, CarouselItem, CarouselNext } from "@/registry/default/ui/carousel"
+import { Checkbox } from "@/registry/default/ui/checkbox"
+import { ColorPicker } from "@/registry/default/ui/color-picker"
+import {
+  Combobox,
+  ComboboxInput,
+  ComboboxItem,
+  ComboboxList,
+  ComboboxPopup,
+  ComboboxTrigger,
+} from "@/registry/default/ui/combobox"
+import {
+  ContextMenu,
+  ContextMenuContent,
+  ContextMenuItem,
+  ContextMenuTrigger,
+} from "@/registry/default/ui/context-menu"
+import { Dialog, DialogBody, DialogFooter, DialogHeader, DialogPopup, DialogTitle, DialogTrigger } from "@/registry/default/ui/dialog"
+import { Drawer, DrawerPopup, DrawerTitle, DrawerTrigger } from "@/registry/default/ui/drawer"
+import { Field, FieldControl, FieldError, FieldItem, FieldLabel } from "@/registry/default/ui/field"
+import { Form } from "@/registry/default/ui/form"
+import { Group, GroupSeparator } from "@/registry/default/ui/group"
+import { KanbanList } from "@/registry/default/ui/kanban-list"
+import { Meter, MeterValue } from "@/registry/default/ui/meter"
+import { NavigationMenu, NavigationMenuItem, NavigationMenuLink, NavigationMenuList } from "@/registry/default/ui/navigation-menu"
+import { NumberField, NumberFieldDecrement, NumberFieldGroup, NumberFieldIncrement, NumberFieldInput } from "@/registry/default/ui/number-field"
+import { Progress, ProgressValue } from "@/registry/default/ui/progress"
+import { Radio, RadioGroup } from "@/registry/default/ui/radio-group"
+import { Separator } from "@/registry/default/ui/separator"
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/registry/default/ui/table"
+import { Textarea } from "@/registry/default/ui/textarea"
+import { ToastProvider, toastManager } from "@/registry/default/ui/toast"
+import { Toggle, ToggleGroup, ToggleGroupSeparator } from "@/registry/default/ui/toggle"
+import { Toolbar, ToolbarButton } from "@/registry/default/ui/toolbar"
+
+const fruit = ["Apple", "Banana", "Cherry"]
+
+function Options() {
+  return (
+    <ComboboxList>
+      {(item: string) => (
+        <ComboboxItem key={item} value={item}>
+          {item}
+        </ComboboxItem>
+      )}
+    </ComboboxList>
+  )
+}
+
+const cases: Record<string, () => React.ReactNode> = {
+  radios: () => (
+    <Field name="cycle">
+      <RadioGroup defaultValue="a">
+        {["a", "b", "c"].map((value) => (
+          <FieldItem key={value}>
+            <FieldLabel>
+              <Radio value={value} /> Option {value}
+            </FieldLabel>
+          </FieldItem>
+        ))}
+      </RadioGroup>
+    </Field>
+  ),
+  comboboxForm: () => {
+    function Case() {
+      const [entries, setEntries] = React.useState("")
+      return (
+        <Form
+          onSubmit={(event) => {
+            event.preventDefault()
+            setEntries(JSON.stringify([...new FormData(event.currentTarget)]))
+          }}
+        >
+          <Field name="fruit">
+            <FieldLabel>Fruit</FieldLabel>
+            <Combobox items={fruit} required>
+              <ComboboxInput />
+              <ComboboxPopup>
+                <Options />
+              </ComboboxPopup>
+            </Combobox>
+            <FieldError>Choose a fruit.</FieldError>
+          </Field>
+          <button type="submit">Save</button>
+          <output>{entries}</output>
+        </Form>
+      )
+    }
+    return <Case />
+  },
+  comboboxPopupInput: () => (
+    <div style={{ paddingTop: 200, paddingInlineStart: 200 }}>
+      <Combobox items={fruit}>
+        <ComboboxTrigger render={<Button variant="outline" />}>Pick</ComboboxTrigger>
+        <ComboboxPopup>
+          <ComboboxInput placeholder="Search" />
+          <Options />
+        </ComboboxPopup>
+      </Combobox>
+    </div>
+  ),
+  form: () => (
+    <Form onSubmit={(event) => event.preventDefault()}>
+      <Field name="email">
+        <FieldLabel>Email</FieldLabel>
+        <FieldControl type="email" required />
+        <FieldError>Enter your email.</FieldError>
+      </Field>
+      <button type="submit">Save</button>
+      <Field invalid>
+        <FieldLabel>Team</FieldLabel>
+        <FieldControl />
+        <FieldError>That team is taken.</FieldError>
+      </Field>
+    </Form>
+  ),
+  progress: () => (
+    <>
+      <Progress value={318} max={512} aria-label="Upload">
+        <ProgressValue />
+      </Progress>
+      <Progress value={15} min={10} max={20} aria-label="Level">
+        <ProgressValue>{(formatted, value) => `${formatted} (${value})`}</ProgressValue>
+      </Progress>
+      <Progress value={3} max={4} format={{ style: "decimal" }} aria-label="Steps">
+        <ProgressValue />
+      </Progress>
+      <Progress value={null} aria-label="Wait">
+        <ProgressValue />
+      </Progress>
+      <Meter value={318} max={512} aria-label="Disk">
+        <MeterValue />
+      </Meter>
+    </>
+  ),
+  nav: () => (
+    <NavigationMenu orientation="vertical" viewport={false}>
+      <NavigationMenuList>
+        {["One", "Two"].map((label) => (
+          <NavigationMenuItem key={label}>
+            <NavigationMenuLink variant="trigger" href="#">
+              {label}
+            </NavigationMenuLink>
+          </NavigationMenuItem>
+        ))}
+      </NavigationMenuList>
+    </NavigationMenu>
+  ),
+  kanban: () => {
+    const log = (items: { id: string; stage: string }[]) => {
+      const moves = ((window as never as { moves: string[] }).moves ??= [])
+      moves.push(items.find((item) => item.id === "ava")!.stage)
+    }
+    return (
+      <>
+        <div dir="rtl">
+          <KanbanList onItemsChange={log} ariaLabel="First" />
+        </div>
+        <KanbanList onItemsChange={log} ariaLabel="Second" />
+      </>
+    )
+  },
+  disabled: () => (
+    <>
+      <Toolbar aria-label="Edit">
+        <ToolbarButton disabled render={<Button variant="ghost" />}>
+          Undo
+        </ToolbarButton>
+        <ToolbarButton disabled render={<Button variant="secondary" />}>
+          Redo
+        </ToolbarButton>
+      </Toolbar>
+      <Button disabled>Native</Button>
+      <Toggle disabled defaultPressed>
+        Bold
+      </Toggle>
+      <ToggleGroup defaultValue={["x"]}>
+        <Toggle value="x" disabled>
+          Item
+        </Toggle>
+        <ToggleGroupSeparator />
+        <Toggle value="y">Other</Toggle>
+      </ToggleGroup>
+      <Accordion>
+        <AccordionItem value="a" disabled>
+          <AccordionTrigger>Locked</AccordionTrigger>
+        </AccordionItem>
+      </Accordion>
+    </>
+  ),
+  avatar: () => (
+    <Avatar size="6">
+      <AvatarFallback>AJ</AvatarFallback>
+      <AvatarBadge />
+    </Avatar>
+  ),
+  separators: () => (
+    <>
+      <div id="auto" style={{ display: "flex", alignItems: "center" }}>
+        <span style={{ height: 40 }}>a</span>
+        <Separator orientation="vertical" />
+      </div>
+      <div id="fixed" style={{ display: "flex", alignItems: "center", height: 20 }}>
+        <span>a</span>
+        <Separator orientation="vertical" />
+      </div>
+      <div id="block" style={{ height: 30 }}>
+        <Separator orientation="vertical" />
+      </div>
+      <div id="sized" style={{ display: "flex", alignItems: "center", height: 40 }}>
+        <Separator orientation="vertical" className="h-4" />
+      </div>
+      <Group>
+        <Button variant="secondary">A</Button>
+        <GroupSeparator />
+        <Button variant="secondary">B</Button>
+      </Group>
+    </>
+  ),
+  table: () => (
+    <Table containerClassName="overflow-visible">
+      <TableHeader>
+        <TableRow>
+          <TableHead>Name</TableHead>
+        </TableRow>
+      </TableHeader>
+      <TableBody>
+        {Array.from({ length: 60 }, (_, row) => (
+          <TableRow key={row}>
+            <TableCell>Row {row}</TableCell>
+          </TableRow>
+        ))}
+      </TableBody>
+    </Table>
+  ),
+  button: () => {
+    function Case() {
+      const [count, setCount] = React.useState(0)
+      return (
+        <div style={{ padding: 40 }}>
+          <Button size="xs" onClick={() => setCount(count + 1)}>
+            Tap
+          </Button>
+          <output>{count}</output>
+        </div>
+      )
+    }
+    return <Case />
+  },
+  contextMenu: () => (
+    <ContextMenu>
+      <ContextMenuTrigger>Area</ContextMenuTrigger>
+      <ContextMenuContent>
+        <ContextMenuItem variant="destructive">Delete</ContextMenuItem>
+        <ContextMenuItem variant="destructive" disabled>
+          Purge
+        </ContextMenuItem>
+        <ContextMenuItem disabled>Rename</ContextMenuItem>
+      </ContextMenuContent>
+    </ContextMenu>
+  ),
+  dialog: () => (
+    <Dialog>
+      <DialogTrigger render={<Button />}>Open</DialogTrigger>
+      <DialogPopup>
+        <DialogHeader>
+          <DialogTitle>Policy</DialogTitle>
+        </DialogHeader>
+        <DialogBody>
+          <div style={{ height: 2000 }}>Long</div>
+        </DialogBody>
+        <DialogFooter>
+          <Button>Accept</Button>
+        </DialogFooter>
+      </DialogPopup>
+    </Dialog>
+  ),
+  drawer: () => {
+    function Case() {
+      const [count, setCount] = React.useState(0)
+      return (
+        <>
+          <button onClick={() => setCount(count + 1)}>Page {count}</button>
+          <Drawer modal={false} disablePointerDismissal side="right">
+            <DrawerTrigger>Open</DrawerTrigger>
+            <DrawerPopup showBackdrop={false}>
+              <DrawerTitle>Side</DrawerTitle>
+              <button>Inside</button>
+            </DrawerPopup>
+          </Drawer>
+        </>
+      )
+    }
+    return <Case />
+  },
+  sizes: () => (
+    <>
+      <NumberField style={{ width: 120 }} defaultValue={1}>
+        <NumberFieldGroup>
+          <NumberFieldDecrement />
+          <NumberFieldInput />
+          <NumberFieldIncrement />
+        </NumberFieldGroup>
+      </NumberField>
+      <Textarea size={4} aria-label="numeric" />
+      <Textarea aria-label="default" />
+    </>
+  ),
+  checkbox: () => (
+    <>
+      <Checkbox readOnly defaultChecked aria-label="Read-only" />
+      <Checkbox defaultChecked aria-label="Normal" />
+    </>
+  ),
+  toast: () => (
+    <ToastProvider>
+      <button onClick={() => toastManager.add({ title: "Corner", position: "top-left", timeout: 0 })}>Corner</button>
+      <button onClick={() => toastManager.add({ title: "Plain", timeout: 0 })}>Plain</button>
+      <button onClick={() => toastManager.add({ title: "Goo", variant: "gooey", timeout: 0 })}>Goo</button>
+      <button
+        onClick={() => {
+          const id = toastManager.add({ title: "First", position: "top-center", timeout: 0 })
+          toastManager.update(id, { title: "Second" })
+        }}
+      >
+        Update
+      </button>
+    </ToastProvider>
+  ),
+  labels: () => (
+    <>
+      <BreadcrumbEllipsis label="Mehr" />
+      <Carousel
+        aria-label="Bilder"
+        labels={{
+          status: (position, count) => `Bild ${position} von ${count}`,
+          slide: (position, count) => `${position} von ${count}`,
+          dot: (position) => `Zu Bild ${position}`,
+          next: "Weiter",
+        }}
+      >
+        <CarouselContent>
+          <CarouselItem>1</CarouselItem>
+          <CarouselItem>2</CarouselItem>
+        </CarouselContent>
+        <CarouselNext />
+        <CarouselDots />
+      </Carousel>
+      <ColorPicker defaultValue="#ff0000">
+        <ColorPicker.Area aria-label="Farbfeld" getAriaValueText={(x, y) => `${x} mal ${y}`} />
+        <ColorPicker.Hue aria-label="Farbton" />
+        <ColorPicker.Alpha aria-label="Deckkraft" />
+        <ColorPicker.Input copyable copyLabel="Kopieren" />
+      </ColorPicker>
+    </>
+  ),
+}
+
+Object.assign(window, {
+  mountCase: (name: string) => createRoot(document.getElementById("root")!).render(cases[name]()),
+})

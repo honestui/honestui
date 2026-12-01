@@ -1,13 +1,15 @@
 ---
 title: Border Beam
-description: Send a short segment of light around an element's border to mark it as active or in progress.
+description: A short segment of light that travels around a border to mark something as active or in progress.
 ---
 
 <ComponentPreview name="border-beam-demo" />
 
 ## Overview
 
-Border Beam draws a small light segment that travels around its parent's border. Use it on one element at a time to mark something as live or in progress, such as a running build, a highlighted plan, or the card a tour is pointing at. The beam follows the parent's corner radius, paints only inside the border width, and leaves the content untouched.
+Border Beam sends a short segment of light around the border of a card or panel. Use it on one element at a time to mark something as live or in progress, such as a running build or the card a tour is pointing at.
+
+For quiet emphasis without a moving point, use [Shine Border](/docs/animated/shine-border). For a glow around a prompt box while AI works, use [AI Glow Border](/docs/shaders/ai-glow-border).
 
 ## Installation
 
@@ -18,19 +20,31 @@ Border Beam draws a small light segment that travels around its parent's border.
 ```tsx
 import { BorderBeam } from "@/components/animated/border-beam"
 
-<div className="relative overflow-hidden rounded-xl border p-5">
-  Deploying…
-  <BorderBeam duration={6} />
-</div>
+export function DeployCard() {
+  return (
+    <div className="relative overflow-hidden rounded-xl border p-5">
+      Deploying…
+      <BorderBeam duration={6} />
+    </div>
+  )
+}
 ```
 
-Place it as the last child of a `relative` element. The radius is read from the parent; pass `radius` when the parent's radius changes after mount. Two beams with opposite `reverse` values and half-lap `delay` give a symmetrical effect.
+Place it as the last child of a `relative` element. The corner radius is read from that element once, when the beam mounts. Pass `radius` if it changes later.
+
+## Examples
+
+### Color, width, and two beams
+
+Set the color and width to match your brand. For two beams, render it twice and give the second a negative `delay` of half the `duration`.
+
+<ComponentPreview name="border-beam-styles" previewClassName="h-auto min-h-[220px]" />
 
 ## Accessibility
 
-The beam is decorative and hidden from assistive technology. Pair it with a text status such as "Building" so the state is never conveyed by motion alone. When reduced motion is requested, the beam stops and rests as a short static highlight.
+The beam is hidden from screen readers. Pair it with a text status such as "Building" so people don't have to infer it from the motion. With reduced motion, the beam stops and rests as a short highlight.
 
-## API Reference
+## API reference
 
 <ApiTable>
   <ApiRow name="size" type="number" default="72">Length of the light segment in px.</ApiRow>

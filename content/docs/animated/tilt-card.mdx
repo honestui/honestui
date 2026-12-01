@@ -1,13 +1,15 @@
 ---
 title: Tilt Card
-description: Add pointer-responsive perspective and optional glare to a card.
+description: A card that tilts toward the pointer, with an optional soft glare.
 ---
 
 <ComponentPreview name="tilt-card-demo" />
 
 ## Overview
 
-Tilt Card provides a restrained depth cue for visual or featured content. Its children remain normal document content while the wrapper handles perspective and glare.
+Tilt Card tilts in 3D as the mouse moves over it, with a faint patch of light under the pointer. Use it for one or a few featured cards, such as a product photo or an article. Avoid it on cards full of text or controls, which are harder to read and click while they move.
+
+To light up a whole grid without moving it, use [Spotlight](/docs/animated/spotlight).
 
 ## Installation
 
@@ -18,18 +20,35 @@ Tilt Card provides a restrained depth cue for visual or featured content. Its ch
 ```tsx
 import { TiltCard } from "@/components/animated/tilt-card"
 
-<TiltCard max={10} glare><ArticleCard /></TiltCard>
+export function GuideCard() {
+  return (
+    <TiltCard max={10} className="w-72 border bg-card p-5">
+      <h3 className="font-semibold">Motion systems</h3>
+      <p className="text-muted-foreground">How to choose durations and easing.</p>
+    </TiltCard>
+  )
+}
 ```
+
+The card has rounded corners and clips its content. Add a border, background, and padding with `className`.
+
+## Examples
+
+### Strong and slight tilt
+
+`max` sets the range of the tilt. Both cards are links; the link wraps the card and carries the focus style.
+
+<ComponentPreview name="tilt-card-photo" />
 
 ## Accessibility
 
-Pointer tilt and glare disable themselves for touch and reduced motion. The card's content must remain understandable and operable without the effect.
+The tilt and glare are off on touch screens and with reduced motion. The card adds no role or focus of its own.
 
-## API Reference
+## API reference
 
 <ApiTable>
   <ApiRow name="children" type="ReactNode" required>Card content.</ApiRow>
-  <ApiRow name="max" type="number" default="12">Maximum rotation in degrees.</ApiRow>
+  <ApiRow name="max" type="number" default="12">Range of the tilt in degrees. At the edge of the card it tilts half this much.</ApiRow>
   <ApiRow name="glare" type="boolean" default="true">Shows a pointer-positioned highlight.</ApiRow>
   <ApiRow name="className" type="string">Card surface and layout classes.</ApiRow>
 </ApiTable>

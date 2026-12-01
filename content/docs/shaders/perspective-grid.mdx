@@ -1,15 +1,15 @@
 ---
 title: Perspective Grid
-description: A grid floor that recedes to a horizon, with lines that thin and fade with distance and an optional slow scroll.
+description: Draw a grid floor that runs to the horizon and can scroll slowly toward the viewer.
 ---
 
 <ComponentPreview name="perspective-grid-demo" playground />
 
 ## Overview
 
-Perspective Grid draws a flat floor of square cells seen from above, receding toward a horizon. Lines are crisp at the front and thin with distance, and each direction fades out before its cells get too small to draw cleanly, so the far floor never shimmers. Nothing is drawn above the horizon.
+Perspective Grid draws a floor of square cells that shrinks toward a horizon, like an old arcade game. The lines use your text color on a transparent background, so they follow light and dark themes. Use it under a launch headline, an event page, or an empty state.
 
-The background is transparent and the lines use `currentColor` by default, so the grid follows the text color in light and dark themes. An optional glow lights the horizon. Use it under a launch headline, an event page, or an empty state.
+For a flat grid, use [Grid Pattern](/docs/animated/grid-pattern) or [Dot Grid](/docs/shaders/dot-grid).
 
 ## Installation
 
@@ -20,21 +20,33 @@ The background is transparent and the lines use `currentColor` by default, so th
 ```tsx
 import { PerspectiveGrid } from "honestui/shaders"
 
-<div className="relative h-96 bg-background text-foreground">
-  <PerspectiveGrid className="absolute inset-0" glow={0.3} glowColor="#3b82f6" />
-  <h1 className="relative pt-16 text-center text-3xl font-medium">Launch week</h1>
-</div>
+export function LaunchHero() {
+  return (
+    <div className="relative h-96 bg-background text-foreground">
+      <PerspectiveGrid className="absolute inset-0" glow={0.3} glowColor="#3b82f6" />
+      <h1 className="relative pt-16 text-center text-3xl font-medium">Launch week</h1>
+    </div>
+  )
+}
 ```
 
-Put headings above the horizon, where the canvas is empty, so the lines never cross the text.
+Put headings above the horizon, where nothing is drawn. Set `speed` to 0 to hold the floor still.
+
+## Examples
+
+### Neon horizon
+
+Give the lines and the horizon their own colors on a dark section.
+
+<ComponentPreview name="perspective-grid-launch" />
 
 ## Accessibility
 
-Perspective Grid is decorative and its canvas is hidden from assistive technology. Keep text and actions in normal HTML.
+The canvas is hidden from screen readers. A still frame shows when the reader prefers reduced motion, and scrolling stops while the grid is off screen or the tab is hidden. Without WebGL2 only the container's background shows.
 
-The floor scrolls only while `speed` is not 0. Scrolling stops while the grid is offscreen or the tab is hidden, and a still frame shows when the user prefers reduced motion. Without WebGL2 the container shows only its own background.
+Put text and actions in HTML.
 
-## API Reference
+## API reference
 
 <ApiTable>
   <ApiRow name="color" type="string" default='"currentColor"'>Line color. Any CSS color.</ApiRow>

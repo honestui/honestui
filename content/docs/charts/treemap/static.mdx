@@ -1,6 +1,6 @@
 ---
 title: Treemap
-description: A composable treemap for showing how a total divides into categories and their parts.
+description: Show how a total divides into categories and parts, using tiles sized by value.
 image: /og/og-image.png
 links:
   github: https://github.com/honestui/honestui/blob/main/registry/default/charts/treemap.tsx
@@ -8,19 +8,11 @@ links:
   api: https://echarts.apache.org/en/option.html#series-treemap
 ---
 
-<ComponentPreview title="Basic Treemap" name="ex-echarts-treemap" />
+<ComponentPreview title="Cloud spending by service" name="ex-echarts-treemap" />
 
 ## Overview
 
-Use a treemap to show which parts of a large total matter most: spend by service, bundle size by package, or tickets by topic. Each tile's area is proportional to its value, and nested tiles show how a category breaks down. A treemap holds far more items than a pie chart, but area is harder to compare precisely than length, so reach for a bar chart when exact ranking is the question.
-
-## Anatomy
-
-`Treemap` owns the hierarchical data, colors, and loading state. Each top-level node is a category with its own `config` entry; its children take lighter steps of the same color, ordered by size, so a family of tiles reads as one group. Add `Tiles` to control radius, gaps, value labels, and drill-down, `Legend` to name the categories, and `Tooltip` for each tile's value and its share of its parent.
-
-## Accessibility
-
-When `ariaLabel` is omitted, the generated name gives the total and the largest categories with their values. Labels pick near-black or near-white text from each tile's fill, so they stay readable on light and dark tints. Small tiles hide their labels instead of overflowing; pair the chart with a table when every value must be readable. Drill-down and the tooltip are pointer-operated.
+A treemap shows which parts of a large total matter most: spending by service, file size by package, or tickets by topic. A larger tile is a larger value, and tiles inside a group show how it breaks down. It holds more items than a [Pie Chart](/docs/charts/pie-chart/static). Areas are hard to compare closely, so use a [Bar Chart](/docs/charts/bar-chart/static) for exact ranking.
 
 ## Installation
 
@@ -28,41 +20,79 @@ When `ariaLabel` is omitted, the generated name gives the total and the largest 
 
 ## Usage
 
-The data is an array of nodes. A leaf carries a `value`; a parent's value is the sum of its `children`.
+Give each item a `value`, or `children` whose values are added together.
 
 ```tsx
 import { Treemap, type ChartConfig, type TreemapNode } from "honestui/charts";
+
+const data: TreemapNode[] = [
+  {
+    name: "compute",
+    children: [
+      { name: "Web servers", value: 18400 },
+      { name: "Background jobs", value: 9200 },
+    ],
+  },
+  { name: "storage", value: 19900 },
+];
+
+const chartConfig = {
+  compute: { label: "Compute", colors: { light: ["#2563eb"], dark: ["#3b82f6"] } },
+  storage: { label: "Storage", colors: { light: ["#059669"], dark: ["#10b981"] } },
+} satisfies ChartConfig;
+
+export function CloudSpending() {
+  return (
+    <Treemap data={data} config={chartConfig} className="h-80 w-full">
+      <Treemap.Legend />
+      <Treemap.Tooltip />
+      <Treemap.Tiles />
+    </Treemap>
+  );
+}
 ```
 
-```tsx
-<Treemap data={data} config={chartConfig}>
-  <Treemap.Legend />
-  <Treemap.Tooltip />
-  <Treemap.Tiles />
-</Treemap>
-```
+Each top-level name needs a `config` entry. Items inside a group take lighter steps of its color, largest first.
 
-Parent tiles get a tinted frame with a header strip naming the group. Turn it off with `showParentLabels={false}` to draw only the leaves.
+Long labels are shortened and very small tiles are left out. With an empty `data` array nothing is drawn, so show your own message.
 
-### Drill Down
+## Examples
 
-<ComponentPreview title="isDrillable" name="ex-drill-down-echarts-treemap" />
+### One level
 
-With `isDrillable`, the treemap shows one level at a time. Selecting a tile zooms into it, and a breadcrumb under the chart leads back out. Use it for deep trees, where showing every level at once leaves tiles too small to label.
+Items without groups make one tile each. These use shades of a single color, rounder corners, and wider gaps.
 
-### Flat Data
+<ComponentPreview title="Support tickets by topic" name="ex-flat-echarts-treemap" />
 
-<ComponentPreview title="Flat categories" name="ex-flat-echarts-treemap" />
+### Fewer labels
 
-Nodes without children make a flat treemap: one tile per category. This example uses a single-hue ramp in the config, a larger radius, and wider gaps.
+A legend names the groups, so the header strips and values are hidden and more room goes to the tiles.
 
-### Loading State
+<ComponentPreview title="School timetable" name="ex-labels-echarts-treemap" />
 
-<ComponentPreview title="isLoading='true'" name="ex-loading-state-echarts-treemap" />
+### Open a group
 
-Pass `isLoading` to reserve the layout with neutral tiles and the same loading treatment as the other Honest UI charts.
+Select a tile to look inside it, and use the trail below the chart to go back. This suits deep data whose smallest tiles would be unreadable all at once.
 
-## API Reference
+<ComponentPreview title="Bundle size" name="ex-drill-down-echarts-treemap" />
+
+### With exact amounts
+
+The tiles show proportions and a ranked list gives the numbers.
+
+<ComponentPreview title="Software budget" name="ex-table-echarts-treemap" />
+
+### Loading
+
+Gray tiles hold the space while data arrives.
+
+<ComponentPreview title="Loading" name="ex-loading-state-echarts-treemap" />
+
+## Accessibility
+
+By default a screen reader hears the total and up to six of the largest categories. Tooltips, opening a group, and `onTileClick` need a pointer, so provide a table when people need every value.
+
+## API reference
 
 <ApiHeading>Treemap</ApiHeading>
 
@@ -86,7 +116,7 @@ Pass `isLoading` to reserve the layout with neutral tiles and the same loading t
     Accessible name for the canvas chart. A summary of the largest categories is generated when omitted.
   </ApiRow>
   <ApiRow name="onTileClick" type="(tile: TreemapTile) => void">
-    Fires when a tile is selected and `Tiles` has `isClickable`. The tile carries its value, path, and category.
+    Fires when a tile is clicked and `Tiles` has `isClickable`. The tile carries its value, path, and category.
   </ApiRow>
   <ApiRow name="chartOptions" type="Record<string, unknown>">
     Escape hatch merged over the generated ECharts option object.
@@ -112,7 +142,7 @@ Pass `isLoading` to reserve the layout with neutral tiles and the same loading t
     Shows one level at a time and zooms into a tile when it is selected, with a breadcrumb back out.
   </ApiRow>
   <ApiRow name="showParentLabels" type="boolean" default="true">
-    Frames parent tiles with a header strip naming the group.
+    Frames groups with a header strip naming each one. Not used with `isDrillable`.
   </ApiRow>
   <ApiRow name="rootLabel" type="string" default='"All"'>
     The breadcrumb's first item, which returns to the top level.

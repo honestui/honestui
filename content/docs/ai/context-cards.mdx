@@ -1,7 +1,7 @@
 ---
 title: Context Cards
 metaTitle: React Context Cards for Retrieved Sources
-description: Show the passages an agent retrieved, each with its title, text, and source.
+description: Show the passages an agent found before it answered, each with its title, text, and source.
 lastModified: "2026-10-13"
 ---
 
@@ -9,35 +9,9 @@ lastModified: "2026-10-13"
 
 ## Overview
 
-Context Cards lists what an agent retrieved before it answered. Each card has a title, the passage itself, and where it came from. The heading carries a count, computed from the passages you pass.
+Context Cards lists what an agent looked up before it answered, so people can check the answer against its evidence. Each card has a title, the passage itself, and where it came from. The heading counts the passages.
 
-Showing the retrieved text lets a person check an answer against its evidence. Pass the passages your retrieval step returned, unedited.
-
-## Anatomy
-
-<Anatomy title="ContextCards">
-  <AnatomyItem name="Heading" description="The title and a count of passages" />
-  <AnatomyItem name="Card" description="One passage: title, an optional rank, score, or size, and the text" />
-  <AnatomyItem name="Source" description="Where the passage came from, as a link with its domain when you pass an address" />
-</Anatomy>
-
-`context-cards` has no registry dependencies.
-
-## Behavior
-
-### Sources
-
-A source with `href` is a link, followed by its domain and an external-link icon. A source without one is plain secondary text after a file icon, with no chip, for files a person cannot open from the page, so it does not look pressable. Long source names wrap rather than truncate.
-
-### Empty
-
-With no passages, the count reads 0 and `emptyMessage` is shown in place of the list. Say what that means for the answer.
-
-## Accessibility
-
-The component is a section named by its heading, and the cards are a list. Source links sit in a filled chip with an external-link icon, so they are not marked by color alone. Icons are decorative.
-
-Context Cards has no motion and no keyboard interaction beyond its links.
+Pass the passages your search returned, unedited.
 
 ## Installation
 
@@ -76,23 +50,35 @@ import { ContextCards } from "@/components/ai/context-cards"
 
 <ContextCards
   title="Retrieved context"
-  chunks={retrieval.chunks.map((chunk) => ({
-    id: chunk.id,
-    title: chunk.heading,
-    body: chunk.text,
-    meta: `${chunk.text.length} characters`,
-    source: { label: chunk.document.name, href: chunk.document.url },
-  }))}
+  chunks={[
+    {
+      id: "returns",
+      title: "Return window",
+      body: "Orders can be returned within 30 days of delivery.",
+      meta: "Rank 1",
+      source: { label: "Returns policy", href: "/help/returns" },
+    },
+  ]}
 />
 ```
 
 ## Examples
 
+### Scores and sources
+
+A link to a web page, a file that cannot be opened, and a passage with no source. A link shows its domain. Long titles and source names wrap.
+
+<ComponentPreview name="context-cards-sources" previewClassName="h-auto max-h-none" />
+
 ### Nothing retrieved
 
-The empty state, with a message written for this case.
+With no passages, the count reads 0 and `emptyMessage` replaces the list. Say what that means for the answer.
 
 <ComponentPreview name="context-cards-empty" previewClassName="h-auto min-h-[140px]" />
+
+## Accessibility
+
+The component is a section named by its heading, and the cards are a list. Source links carry an arrow icon, so they are not marked by color alone. Links open in the same tab.
 
 ## API reference
 
@@ -104,7 +90,7 @@ Accepts native section props beyond those listed.
 | --- | --- | --- | --- |
 | `title` | string | Required | The heading. |
 | `chunks` | `ContextChunk[]` | Required | The retrieved passages. |
-| `emptyMessage` | string | English | Shown when `chunks` is empty. |
+| `emptyMessage` | string | `"Nothing was retrieved."` | Shown when `chunks` is empty. |
 
 ### Types
 

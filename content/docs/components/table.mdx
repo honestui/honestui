@@ -1,29 +1,15 @@
 ---
 title: Table
-description: Present data whose rows and columns have meaningful relationships.
+description: Rows and columns of data that people scan and compare.
 ---
 
-<ComponentPreview name="table-demo" previewClassName="h-[28rem] sm:h-[28rem]" />
+<ComponentPreview name="table-demo" previewClassName="h-auto sm:h-auto max-h-none" />
 
 ## Overview
 
-Use Table for structured data where people compare values across rows: invoices, users, orders, logs, permissions, metrics. A table's promise is alignment — each column means the same thing on every row, so scanning down beats reading across. When each item has varied content and nobody needs to align values, use cards or lists instead.
+Use Table when people compare the same facts across many items: invoices, members, files, logs. Each row is one item and each column is one fact.
 
-## Anatomy
-
-A table has an optional caption, a header row, body rows, cells, an optional footer, and optional section headers. `Table` renders the native `<table>` element inside a horizontally scrollable container, so wide tables scroll rather than compressing their columns into illegibility.
-
-## Formatting
-
-Keep numeric columns right-aligned so digits line up for comparison; add `tabular-nums` to those cells, which keeps columns of numbers from wobbling as values change. Leave it off text cells, because in some fonts it also widens spaces and punctuation. Format consistently within a column — same currency, same precision, same date format on every row. Cells wrap long content by default. Use `whitespace-nowrap` for short values such as dates or amounts. Apply `truncate` only when the full value is available through a visible, keyboard-accessible action.
-
-## Accessibility
-
-Give the table a `TableCaption` or connect it to a visible heading so its purpose is announced before people enter the cell maze. Set `scope="col"` on every column header and `scope="row"` on row headers (`TableHead` used inside `TableBody`); use `scope="colgroup"` with a matching `colSpan` for `TableSectionHeader`. The components pass these attributes through but do not add them for you.
-
-Keep full cell values readable at narrow widths and enlarged text. If you opt into truncation, offer a link or button that reveals the complete value; a `title` tooltip alone does not reliably serve keyboard or touch users.
-
-Expose row actions through real controls inside the cells: a link on the primary value, a menu button per row, or a checkbox for selection paired with the built-in selected state. Colors come from theme tokens, so tables adapt to dark mode automatically, and the sticky header stays legible over scrolling body rows.
+Use [Card](/docs/components/card) or a list when items have little in common. Use [Data Table](/docs/product/data-table) when you need sorting, filters, or pages built in.
 
 ## Installation
 
@@ -63,67 +49,108 @@ import {
   TableBody,
   TableCaption,
   TableCell,
-  TableFooter,
   TableHead,
   TableHeader,
   TableRow,
-  TableSectionHeader,
 } from "@/components/ui/table";
 ```
 
 ```tsx
 <Table>
-  <TableCaption>Caption</TableCaption>
+  <TableCaption>Invoices due this month</TableCaption>
   <TableHeader>
     <TableRow>
-      <TableHead scope="col">Header</TableHead>
-      <TableHead scope="col">Header</TableHead>
+      <TableHead scope="col">Invoice</TableHead>
+      <TableHead scope="col" className="text-end">Amount</TableHead>
     </TableRow>
   </TableHeader>
   <TableBody>
     <TableRow>
-      <TableCell>Cell</TableCell>
-      <TableCell>Cell</TableCell>
+      <TableCell>INV-1042</TableCell>
+      <TableCell className="text-end tabular-nums">$240.00</TableCell>
     </TableRow>
   </TableBody>
 </Table>
 ```
 
-The header sticks while the page scrolls vertically; the container scrolls horizontally when columns exceed the available width.
+- A table that is too wide scrolls sideways inside its container.
+- Align numbers to the end and add `tabular-nums` so digits line up.
+- Long text wraps. Add `whitespace-nowrap` to short values such as dates.
+- Row height follows the nearest [Density](/docs/components/density) setting.
+
+## Examples
+
+### Linked rows
+
+The invoice number is the link. Amounts line up at the end of the row, and the status is a [Badge](/docs/components/badge).
+
+<ComponentPreview name="table-invoice-list" />
+
+### Row actions
+
+A menu at the end of each row holds its actions. Each button names its row for screen readers.
+
+<ComponentPreview name="table-user-roles" />
+
+### Selecting rows
+
+Set `data-state="selected"` on a row to highlight it. The table does not track the selection for you.
+
+<ComponentPreview name="table-selection" />
+
+### Fixed header
+
+Limit the height of the table's container with `containerClassName` to keep the header in view while the rows scroll. To keep it at the top of the page instead, pass `containerClassName="overflow-visible"`. The table then no longer scrolls sideways inside its container.
+
+<ComponentPreview name="table-sticky-header" />
+
+### In a frame
+
+A [Frame](/docs/components/frame) sets the table apart from the page. The footer holds the total.
+
+<ComponentPreview name="table-framed" />
+
+### No results
+
+Keep the headers and put the message in one cell that spans every column. For loading, see the [skeleton table](/docs/components/skeleton#table).
+
+<ComponentPreview name="table-empty" />
+
+## Anatomy
+
+<Anatomy title="Table">
+  <AnatomyItem name="TableCaption" description="The table's name, shown below it" />
+  <AnatomyItem name="TableHeader" description="Holds the row of column headers">
+    <AnatomyItem name="TableRow" description="One row">
+      <AnatomyItem name="TableHead" description="One header cell" />
+    </AnatomyItem>
+  </AnatomyItem>
+  <AnatomyItem name="TableBody" description="Holds the data rows">
+    <AnatomyItem name="TableSectionHeader" description="A row that names the rows below it" />
+    <AnatomyItem name="TableCell" description="One data cell" />
+  </AnatomyItem>
+  <AnatomyItem name="TableFooter" description="Totals" />
+</Anatomy>
+
+The first cell of each body row uses the main text color so people can scan by name. When the first cell holds a checkbox, the second one does.
+
+## Accessibility
+
+The parts render native table elements. You need to:
+
+- Name the table with `TableCaption` or `aria-label`.
+- Set `scope="col"` on column headers and `scope="row"` on a `TableHead` that names a row.
+- In a `TableSectionHeader`, use one `TableHead` with `scope="colgroup"` and a `colSpan` for the full width.
+- Put links and buttons inside cells. Give icon buttons a name that includes the row.
 
 ## Don't do this
 
-### Headers without scope
+### Making the whole row a click target
 
 ```tsx
 // Bad
-<TableHeader>
-  <TableRow>
-    <TableHead>User</TableHead>
-    <TableHead>Role</TableHead>
-  </TableRow>
-</TableHeader>
-```
-
-```tsx
-// Good
-<TableHeader>
-  <TableRow>
-    <TableHead scope="col">User</TableHead>
-    <TableHead scope="col">Role</TableHead>
-  </TableRow>
-</TableHeader>
-```
-
-Without explicit scopes, screen readers guess which headers describe which cells. Guessing works on tiny two-column tables and fails exactly when tables get big enough to need help — many columns, section headers, or split header rows. One attribute per header removes the guesswork.
-
-### Rows that navigate by click alone
-
-```tsx
-// Bad
-<TableRow onClick={() => router.push(`/invoices/${id}`)}>
-  <TableCell>INV-1042</TableCell>
-  <TableCell>$240</TableCell>
+<TableRow onClick={() => router.push(`/invoices/${invoice.id}`)}>
+  <TableCell>{invoice.id}</TableCell>
 </TableRow>
 ```
 
@@ -131,66 +158,39 @@ Without explicit scopes, screen readers guess which headers describe which cells
 // Good
 <TableRow>
   <TableCell>
-    <Link className="underline-offset-4 hover:underline" href={`/invoices/${id}`}>
-      INV-1042
-    </Link>
+    <Link href={`/invoices/${invoice.id}`}>{invoice.id}</Link>
   </TableCell>
-  <TableCell>$240</TableCell>
 </TableRow>
 ```
 
-The click-only version cannot be focused or triggered by keyboard, cannot be opened in a new tab, and gives no hint of what clicking does. Put the destination on a real link — the invoice number is the natural place.
+A clickable row cannot be reached by keyboard or opened in a new tab.
 
-### Numbers aligned left
+### Headers without a scope
 
 ```tsx
 // Bad
 <TableHead>Amount</TableHead>
-...
-<TableCell>$12,500</TableCell>
 ```
 
 ```tsx
 // Good
-<TableHead className="text-right">Amount</TableHead>
-...
-<TableCell className="text-right">$12,500</TableCell>
+<TableHead scope="col">Amount</TableHead>
 ```
 
-Left-aligned amounts destroy the comparison a money column exists for: varying digit counts put commas and cents at different horizontal positions on every row. Align both the header and the cells right so magnitude reads at a glance.
-
-## Examples
-
-### Framed Table
-
-The same semantic structure presented inside a bordered surface.
-
-<ComponentPreview
-  name="table-framed"
-  previewClassName="h-[28rem] sm:h-[28rem]"
-/>
-
-### Invoice list
-
-Badged status, right-aligned amounts, scoped headers.
-
-<ComponentPreview name="table-invoice-list" />
-
-### User roles
-
-A minimal two-column readout.
-
-<ComponentPreview name="table-user-roles" />
+Screen readers have to guess which cells a header describes. The guess fails in tables with section headers.
 
 ## API reference
 
-All Table parts accept props for their matching native HTML elements: `<table>`, `<thead>`, `<tbody>`, `<tfoot>`, `<tr>`, `<th>`, `<td>`, and `<caption>`.
+Each part accepts the props of the element it renders. `Table` also takes `containerClassName`.
 
-The former `TableRow interactive` prop has been removed. Replace it with a real link or button inside a cell. Row selection still uses `data-state="selected"`.
-
-Notes:
-
-- `Table` wraps the native table in a horizontally scrollable container; the table itself uses `caption-bottom`.
-- `TableHeader` renders a sticky header (`top-0`) against vertical page scroll.
-- `TableSectionHeader` renders a `tr`; place one or more `TableHead` cells inside it with a `colSpan` covering the table's width and `scope="colgroup"` for correct announcement.
-- `data-state="selected"` on a `TableRow` applies the selected background, ready for controlled row selection.
+| Part | Renders | Notes |
+| --- | --- | --- |
+| `Table` | `table` | Wrapped in a `div` that scrolls sideways. `className` goes to the `table`, `containerClassName` to the `div` |
+| `TableHeader` | `thead` | Sticks to the top of the wrapper, or of the page when the wrapper does not scroll |
+| `TableBody` | `tbody` | Rows highlight on hover |
+| `TableFooter` | `tfoot` | Medium weight, with a line above |
+| `TableRow` | `tr` | `data-state="selected"` adds the selected background |
+| `TableHead` | `th` | Set `scope` yourself |
+| `TableCell` | `td` | Text wraps by default |
+| `TableSectionHeader` | `tr` | Tinted row for a group name |
+| `TableCaption` | `caption` | Below the table |

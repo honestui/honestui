@@ -7,6 +7,19 @@ This page summarizes user-facing changes to Honest UI in reverse chronological o
 
 Entries are maintained by hand alongside each change. Until the first stable release, dates refer to commits on the main branch rather than numbered versions.
 
+## November 30, 2026
+
+- Every docs page was rewritten to be shorter and clearer, with one section order and about 280 more demos.
+- [Field](/docs/components/field): several radios or checkboxes in one Field can each have their own label with `FieldItem`. Error messages show when the browser stops a submit, or with `invalid` alone.
+- [Combobox](/docs/components/combobox): a named combobox inside a Field submits its value once, and an input inside the popup opens in the right place.
+- [Secret Row](/docs/product/secret-row): after a rotation, Show and Copy use the new key right away.
+- [Date Range Picker](/docs/product/date-range-picker): Clear then Apply clears the range, the clear button works by keyboard, and presets outside the limits are disabled.
+- [Table](/docs/components/table): headers can stick, with `containerClassName`.
+- Charts: `config.icon` appears in legends and tooltips, each `curveType` draws its own shape (`monotone` and `bump` lines look slightly different), and Sankey keeps your `nodes` order.
+- Shaders: size and position classes you pass, such as `h-80` or `absolute`, now apply.
+- [Marquee](/docs/animated/marquee): fills wide containers, and pauses on hover and on keyboard focus.
+- Also fixed: about 50 smaller problems, including the touch area of buttons, disabled toolbar buttons and toggles, vertical separators, Progress with a custom `max`, Permission Matrix shortcuts, Data Grid filters on empty cells, and closed Bouncy Accordion panels that took focus.
+
 ## November 29, 2026
 
 - [Analytics dashboard](/examples/analytics-dashboard) example: a store overview with linked charts, date and market filters, and year-over-year comparison. Unfinished days and missing data are marked on the charts.

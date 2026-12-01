@@ -1,7 +1,7 @@
 ---
 title: Task Rows
 metaTitle: React Agent Task List with Status and Retry
-description: List the tasks in an agent run with the status of each, and offer a retry on the ones that failed.
+description: List the tasks in an agent run with the status of each, and offer another try on the ones that failed.
 lastModified: "2026-10-13"
 ---
 
@@ -11,48 +11,7 @@ lastModified: "2026-10-13"
 
 Task Rows shows where each task in a run stands: queued, running, completed, or failed. A task with details opens to show what it is made of, and a failed task can offer Try again.
 
-It shows the status you pass for each task. Update the array as your agent reports progress.
-
-Use [Tool Chips](/docs/ai/tool-chips) for individual tool calls and their output, and Task Rows for the larger units of work a person would recognize.
-
-## Anatomy
-
-<Anatomy title="TaskRows">
-  <AnatomyItem name="Row" description="One task: its status icon, label, summary, and status in words" />
-  <AnatomyItem name="Details" description="Lines under a task, behind a disclosure" />
-  <AnatomyItem name="Try again" description="A button on a failed task, when you handle it" />
-</Anatomy>
-
-Installing `task-rows` brings [Button](/docs/components/button) and [Collapsible](/docs/components/collapsible) along as registry dependencies.
-
-## Behavior
-
-### Status
-
-Each status has an icon and a word. The word is always shown, so the icon's color is never the only cue.
-
-### Details
-
-A task with `details` is a button that opens them. A task without details is plain text.
-
-### Retry
-
-Pass `onRetry` to show a Try again button on every failed task. It calls your handler with the task `id`. Changing the task's status is your application's work.
-
-### Variants
-
-`cards` gives each task its own bordered card. `list` joins the tasks in one block with dividers, which suits a longer run.
-
-## Accessibility
-
-The tasks are a list. A task with details is a button that reports whether it is expanded. Try again is named with its task, such as "Try again: Draft supplier emails". Icons are decorative, and with reduced motion the running icon does not rotate.
-
-Task Rows does not announce status changes. If the person needs to hear that a task failed, announce it from your own status region.
-
-| Key | Action |
-| --- | --- |
-| <kbd>Tab</kbd> | Move across tasks with details and Try again buttons |
-| <kbd>Enter</kbd> or <kbd>Space</kbd> | Open or close the focused task, or retry it |
+Use it for units of work a person would recognize. Use [Tool Chips](/docs/ai/tool-chips) for individual tool calls, and [Plan](/docs/ai/plan) for steps the agent has not started.
 
 ## Installation
 
@@ -88,29 +47,51 @@ Task Rows does not announce status changes. If the person needs to hear that a t
 
 </CodeTabs>
 
+Installing `task-rows` also installs [Button](/docs/components/button) and [Collapsible](/docs/components/collapsible).
+
 ## Usage
 
 ```tsx
-import { TaskRows } from "@/components/ai/task-rows"
+import { TaskRows, type Task } from "@/components/ai/task-rows"
 
-<TaskRows
-  tasks={run.tasks.map((task) => ({
-    id: task.id,
-    label: task.title,
-    status: task.state,
-    summary: task.summary,
-  }))}
-  onRetry={(taskId) => agent.retryTask(run.id, taskId)}
-/>
+const tasks: Task[] = [
+  { id: "read", label: "Read supplier orders", status: "done", summary: "42 orders" },
+  {
+    id: "draft",
+    label: "Draft supplier emails",
+    status: "error",
+    details: [{ label: "Harbor Paper Co.", value: "No email address" }],
+  },
+  { id: "schedule", label: "Schedule the follow-up", status: "queued" },
+]
+
+export function RunTasks({ onRetry }: { onRetry: (taskId: string) => void }) {
+  return <TaskRows tasks={tasks} variant="list" onRetry={onRetry} />
+}
 ```
+
+Update `tasks` as your agent reports progress. A task with `details` opens to show them. Pass `onRetry` to show Try again on every failed task.
+
+The `summary` is hidden in narrow rows, so keep what matters in the label.
 
 ## Examples
 
-### List variant
+### Separate cards
 
-The same tasks joined in one block.
+`cards`, the default variant, gives each task its own border, which suits a few tasks. `list`, in the first preview, joins them in one block for a longer run.
 
-<ComponentPreview name="task-rows-list" previewClassName="h-auto min-h-[220px]" />
+<ComponentPreview name="task-rows-cards" previewClassName="h-auto min-h-[220px]" />
+
+## Accessibility
+
+The tasks are a list. A task with details is a button that reports whether it is expanded. Try again is named with its task, such as "Try again: Draft supplier emails". Icons are decorative, and with reduced motion the running icon does not rotate.
+
+Task Rows does not announce status changes. If the person needs to hear that a task failed, announce it from your own status region.
+
+| Key | Action |
+| --- | --- |
+| <kbd>Tab</kbd> | Move across tasks with details and Try again buttons |
+| <kbd>Enter</kbd> or <kbd>Space</kbd> | Open or close the focused task, or retry it |
 
 ## API reference
 
@@ -122,8 +103,8 @@ Accepts native ul props beyond those listed.
 | --- | --- | --- | --- |
 | `tasks` | `Task[]` | Required | The tasks, in order. |
 | `variant` | `"cards" \| "list"` | `"cards"` | Separate cards, or one joined block. |
-| `onRetry` | `(taskId: string) => void` | None | Passing it shows Retry on failed tasks. |
-| `labels` | `Partial<TaskRowsLabels>` | English | The four status words and the Try again name. |
+| `onRetry` | `(taskId: string) => void` | None | Passing it shows Try again on failed tasks. |
+| `labels` | `Partial<TaskRowsLabels>` | English | The four status words and Try again. |
 
 ### Types
 

@@ -9,12 +9,15 @@ import {
 export default function CollapsibleReleaseNotes() {
   return (
     <Collapsible className="w-full max-w-md rounded-sm border-[0.5px] p-4" defaultOpen>
-      <CollapsibleTrigger className="flex w-full items-center justify-between font-medium">
-        Release notes
-        <ChevronDownIcon className="size-4" />
+      <CollapsibleTrigger className="flex w-full items-center justify-between text-sm font-medium motion-safe:[&_svg]:transition-transform data-panel-open:[&_svg]:rotate-180">
+        What changed in version 2.4
+        <ChevronDownIcon aria-hidden="true" className="size-4" />
       </CollapsibleTrigger>
-      <CollapsiblePanel className="pt-3 text-sm text-muted-foreground">
-        Version 2.4 adds command shortcuts, denser tables, and improved focus rings.
+      <CollapsiblePanel className="text-sm text-muted-foreground">
+        <p className="pt-3">
+        Keyboard shortcuts in the command menu, a compact table view, and clearer
+        focus rings.
+        </p>
       </CollapsiblePanel>
     </Collapsible>
   )

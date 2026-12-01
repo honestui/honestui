@@ -3,39 +3,28 @@ title: Contributing Guide
 description: How to make focused, useful contributions to Honest UI.
 ---
 
-The best contributions are focused, easy to review, and clear about the user problem they solve.
-
-## What you can contribute
-
-You can help by:
-
-- Fixing bugs.
-- Improving docs.
-- Adding new UI components.
-- Adding examples.
-- Improving accessibility.
+Fixes, clearer docs, new examples, and new components are all welcome. Keep each change small enough to review in one sitting.
 
 ## Before you start
 
-Open an issue before starting a large change so maintainers can confirm the problem and scope. Small fixes, documentation edits, and example improvements can usually go straight to a pull request.
+Send small fixes and documentation edits straight to a pull request. For a new component or a large change, [open an issue](https://github.com/honestui/honestui/issues) first so we can agree on it. Report security problems privately, as [SECURITY.md](https://github.com/honestui/honestui/blob/main/SECURITY.md) describes.
 
-Good first changes include:
+Good first changes:
 
-- Fixing unclear docs.
-- Adding a missing example state.
-- Improving labels or keyboard behavior.
-- Cleaning up a component prop or class name.
-- Fixing a bug with a small reproduction.
+- Clarify a page that confused you.
+- Add an example for a missing state.
+- Improve a label or keyboard behavior.
+- Fix a bug you can reproduce in a few lines.
 
-## Quick steps
+## Make a change
 
-1. Fork the repo and clone it.
-2. Create a new branch.
-3. Make a small, focused change.
-4. Run the checks that apply to the changed files.
-5. Open a pull request with a clear description.
+1. Fork the repo, clone it, and create a branch.
+2. Run `npm install`, then `npm run dev`. The site opens at `http://localhost:3000`.
+3. Make your change.
+4. Run the checks below.
+5. Open a pull request.
 
-## Commands to run before you open a PR
+## Run the checks
 
 ```bash
 npm run lint -- path/to/changed-file.tsx
@@ -44,11 +33,11 @@ npm run build:package
 npm --prefix package/honestui run typecheck
 ```
 
-If you changed docs, check that the docs site still builds and the changed pages render correctly.
+Run the ones that apply. For docs, run `npm run verify:docs` and look at the page in a browser.
 
-## Write clear pull requests
+## Describe your pull request
 
-Please include:
+Include:
 
 - What changed.
 - Why you changed it.
@@ -56,27 +45,22 @@ Please include:
 - Any breaking changes.
 - The checks you ran.
 
-Keep unrelated changes in separate pull requests so each change can be reviewed and verified on its own.
+## Component checklist
 
-## Component contribution checklist
+- The first example is the one most people need.
+- Every variant and important state has an example.
+- It works with a keyboard, and labels and errors are connected.
+- The Manual tab lists every dependency and file.
 
-When adding or changing a component, check:
+## Docs checklist
 
-- The default example is useful.
-- Important states are documented.
-- The component works with keyboard navigation.
-- Labels, descriptions, and errors are connected where needed.
-- The manual installation block lists required dependencies and CSS variables.
-- The component source and examples use the same import style as the rest of the registry.
+Write for two readers: someone deciding whether to use a component, and someone building with it.
 
-## Docs contribution checklist
+- Sections run in this order: Overview, Installation, Usage, Examples, then details, Accessibility, and API reference.
+- The Overview says what it is, when to use it, and what to use instead, in plain words.
+- Each example has a heading that names the use and a sentence that says when you would want it.
+- Usage snippets work when copied.
+- Every prop is listed, with its type, default, and meaning.
+- Say each thing once. Remove anything the reader can see in the demo.
 
-When changing docs, use simple language.
-
-Prefer short paragraphs and specific examples. Explain when to use a component, when not to use it, and what each example demonstrates.
-
-## Need more details?
-
-For the full technical process, file conventions, and registry details, see:
-
-[Full CONTRIBUTING.md](https://github.com/honestui/honestui/blob/main/CONTRIBUTING.md)
+The repository has more detail in [CONTRIBUTING.md](https://github.com/honestui/honestui/blob/main/CONTRIBUTING.md).

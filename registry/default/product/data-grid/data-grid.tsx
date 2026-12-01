@@ -709,12 +709,31 @@ function DataGridEditableCell<TData>({
 }) {
   const { onCellEdit } = useDataGridContext<TData>()
   const meta = getDataGridColumnMeta(cell.column)
+  const rootRef = React.useRef<HTMLElement | null>(null)
+
+  const focusedRef = React.useRef<HTMLElement | null>(null)
+
+  // Disabling the editor while it saves drops its focus, so a failed save returns it.
+  React.useEffect(() => {
+    if (!editing.saving && document.activeElement === document.body) focusedRef.current?.focus()
+  }, [editing.saving])
+
+  /** Leaves the editor and puts focus back on the cell, unless it has moved elsewhere. */
+  const close = () => {
+    const tableCell = rootRef.current?.closest<HTMLElement>("[data-grid-row-index]")
+    setEditing(null)
+    window.requestAnimationFrame(() => {
+      const active = document.activeElement
+      if (!active || active === document.body || tableCell?.contains(active)) tableCell?.focus()
+    })
+  }
 
   const commit = async (
     moveDirection?: -1 | 1,
     valueOverride?: { value: unknown },
   ) => {
     if (!onCellEdit || editing.saving) return
+    focusedRef.current = document.activeElement as HTMLElement | null
     setEditing((current) => (current ? { ...current, saving: true, error: null } : current))
     try {
       await onCellEdit({
@@ -723,8 +742,12 @@ function DataGridEditableCell<TData>({
         value: valueOverride ? valueOverride.value : editing.value,
         previousValue: editing.previousValue,
       })
-      setEditing(null)
-      if (moveDirection) onMove(moveDirection)
+      if (moveDirection) {
+        setEditing(null)
+        onMove(moveDirection)
+      } else {
+        close()
+      }
     } catch (error) {
       setEditing((current) =>
         current
@@ -741,6 +764,9 @@ function DataGridEditableCell<TData>({
   if (meta.edit) {
     return (
       <div
+        ref={(node) => {
+          rootRef.current = node
+        }}
         onKeyDownCapture={(event) => {
           if (event.key === "Tab") {
             event.preventDefault()
@@ -748,7 +774,7 @@ function DataGridEditableCell<TData>({
           }
           if (event.key === "Escape") {
             event.preventDefault()
-            setEditing(null)
+            close()
           }
         }}
       >
@@ -764,7 +790,7 @@ function DataGridEditableCell<TData>({
               undefined,
               args.length > 0 ? { value: args[0] } : undefined,
             ),
-          onCancel: () => setEditing(null),
+          onCancel: close,
           saving: editing.saving,
           error: editing.error,
         })}
@@ -773,7 +799,12 @@ function DataGridEditableCell<TData>({
   }
 
   return (
-    <span className="grid min-w-36 gap-[var(--hui-space-1)]">
+    <span
+      ref={(node) => {
+        rootRef.current = node
+      }}
+      className="grid min-w-36 gap-[var(--hui-space-1)]"
+    >
       <Input
         autoFocus
         size="sm"
@@ -793,7 +824,7 @@ function DataGridEditableCell<TData>({
           }
           if (event.key === "Escape") {
             event.preventDefault()
-            setEditing(null)
+            close()
           }
           if (event.key === "Tab") {
             event.preventDefault()

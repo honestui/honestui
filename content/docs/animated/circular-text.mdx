@@ -7,9 +7,9 @@ description: Text set around a circle that turns slowly, for badges and stamps.
 
 ## Overview
 
-Circular Text sets a short phrase around a circle and turns it slowly. The spacing stretches so the text closes into an even ring with no gap, and anything you pass as children sits in the middle, such as an arrow, a logo, or a version number.
+Circular Text sets a short phrase around a circle and turns it slowly, with room in the middle for an arrow, a logo, or a version number. Use it for one badge on a marketing page: "Now hiring", "Scroll to explore", or a release stamp.
 
-Use it for one expressive badge on a marketing page: "Now hiring", "Scroll to explore", or a release stamp. Keep the phrase short. The text is hard to read while it turns, so never put information people need only in the ring.
+The text is hard to read while it turns, so don't put information people need only in the ring.
 
 ## Installation
 
@@ -19,28 +19,39 @@ Use it for one expressive badge on a marketing page: "Now hiring", "Scroll to ex
 
 ```tsx
 import { CircularText } from "@/components/animated/circular-text"
+import { ArrowUpRight } from "honestui/icons"
 
-<a href="/careers">
-  <CircularText text="Now hiring" repeat={3}>
-    <ArrowUpRight className="size-5" />
-  </CircularText>
-</a>
+export function CareersBadge() {
+  return (
+    <a href="/careers" className="inline-block rounded-full">
+      <CircularText text="Now hiring" repeat={3}>
+        <ArrowUpRight className="size-5" />
+      </CircularText>
+    </a>
+  )
+}
 ```
 
-`repeat` sets how many times the phrase goes around, and `separator` is placed after each repeat. Use `textClassName` for weight, case, or color, and `className` on the root for the text color through `currentColor`.
+Spacing stretches to close the ring, so raise `repeat` when letters look too far apart and lower it when they crowd. Text is uppercase by default; change that, or the weight, with `textClassName`. Set the color with a text color class in `className`.
 
-Hovering speeds the ring up by default. Set `onHover` to `"slowDown"`, `"pause"`, or `"none"` to change that.
+## Examples
+
+### What hovering does
+
+Hover each badge. The ring speeds up by default.
+
+<ComponentPreview name="circular-text-hover" previewClassName="h-auto min-h-[240px]" />
 
 ## Accessibility
 
-Screen readers hear the phrase once, from visually hidden text; the rotating SVG is hidden from them. Inside a link or button, that text becomes its accessible name, so the phrase should describe where the link goes.
+Screen readers hear the phrase once. Inside a link or button it becomes the accessible name, so the phrase should say where the link goes.
 
 The ring only turns while it is on screen. With reduced motion it stays still, and `paused` stops it for everyone.
 
-## API Reference
+## API reference
 
 <ApiTable>
-  <ApiRow name="text" type="string">The phrase to set around the circle. Screen readers hear it once.</ApiRow>
+  <ApiRow name="text" type="string" required>The phrase to set around the circle. Screen readers hear it once.</ApiRow>
   <ApiRow name="separator" type="string" default='" • "'>Placed after each repeat so the end of the phrase meets the start.</ApiRow>
   <ApiRow name="repeat" type="number" default="1">How many times the phrase goes around the circle.</ApiRow>
   <ApiRow name="size" type="number" default="160">Diameter in pixels.</ApiRow>

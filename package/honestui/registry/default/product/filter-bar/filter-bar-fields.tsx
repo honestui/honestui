@@ -748,6 +748,18 @@ function AmountInput({
   )
 }
 
+/** Keeps an amount when the rule moves between one value and a range. */
+function convertNumberValue(value: unknown, operator: string): unknown {
+  if (operator === "between") {
+    return typeof value === "number" ? { min: value } : value
+  }
+  if (typeof value !== "object" || value == null) return value
+
+  const { min, max } = value as { min?: number; max?: number }
+
+  return operator.startsWith("less-than") ? (max ?? min) : (min ?? max)
+}
+
 function FilterNumber({
   definition,
   entry,
@@ -781,7 +793,7 @@ function FilterNumber({
         definition={definition}
         current={entry?.operator}
         onSelect={(next) =>
-          setEntry(definition.key, entry?.value ?? undefined, next)
+          setEntry(definition.key, convertNumberValue(entry?.value, next), next)
         }
       >
         {between ? (

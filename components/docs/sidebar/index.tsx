@@ -1,11 +1,7 @@
-import {
-  Sidebar,
-  SidebarContent,
-  SidebarFooter,
-  SidebarHeader,
-} from "@/components/ui/sidebar";
+import { Sidebar, SidebarContent } from "@/components/ui/sidebar";
+import styles from "@/components/docs/layout/docs-shell.module.css";
+import { ProviderSwitcher } from "./provider-switcher";
 import { SidebarSections } from "./sidebar-sections";
-import { BrandWordmark } from "@/components/brand-wordmark";
 import { source } from "@/lib/source";
 import { cn } from "@/lib/utils";
 import Link from "next/link";
@@ -20,48 +16,33 @@ export function DocsSidebar({
 }: React.ComponentProps<typeof Sidebar>) {
   return (
     <Sidebar
-      collapsible="icon"
-      className={cn("group-data-[side=left]:border-r-0!", className)}
+      className={cn(
+        // In the page's flow rather than fixed, so it starts below the header.
+        styles.sidebar,
+        "border-r-0! transition-none group-data-[state=collapsed]:hidden! [[data-slot=sidebar-gap]+&]:z-0",
+        className,
+      )}
       {...props}
     >
       <nav aria-label="Documentation" className="flex h-full min-h-0 flex-col">
-        <SidebarHeader className="px-4 pt-6 pb-3 group-data-[collapsible=icon]:items-center group-data-[collapsible=icon]:px-0">
-          <Link
-            href="/docs"
-            aria-label="Honest UI docs home"
-            className="w-fit rounded-sm outline-none transition-opacity hover:opacity-80 focus-visible:ring-[3px] focus-visible:ring-ring/50"
-          >
-            <BrandWordmark
-              className="text-xl group-data-[collapsible=icon]:hidden"
-              markClassName="size-5"
-            />
-            <BrandWordmark
-              className="hidden group-data-[collapsible=icon]:inline-flex"
-              markClassName="size-6"
-              showWordmark={false}
-            />
-          </Link>
-        </SidebarHeader>
-        <SidebarContent className={cn("scroll-fade select-none", "pt-2 pb-14")}>
+        <div className="pt-5 pr-6 pb-2 pl-[var(--docs-gutter,1.25rem)]">
+          <ProviderSwitcher />
+        </div>
+        <SidebarContent className="scroll-fade overscroll-contain pr-6 pb-20 pl-[var(--docs-gutter,1.25rem)] select-none">
           <SidebarSections tree={source.pageTree} />
-        </SidebarContent>
-        <SidebarFooter className="gap-3 px-3 pt-2 pb-4 group-data-[collapsible=icon]:hidden">
-          <div className="flex items-center gap-2 px-1 text-[12px] text-[var(--hui-color-foreground-base-tertiary)]">
-            <Link
-              className="rounded-sm outline-none transition-colors hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50"
-              href="/compare"
+          <div className={styles.sidebarLinks}>
+            <Link href="/compare">Comparisons</Link>
+            <Link href="/privacy">Privacy</Link>
+            <a
+              aria-label="Connor Love’s website (opens in a new tab)"
+              href="https://connorlove.com"
+              rel="noreferrer"
+              target="_blank"
             >
-              Comparisons
-            </Link>
-            <span aria-hidden="true">·</span>
-            <Link
-              className="rounded-sm outline-none transition-colors hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50"
-              href="/privacy"
-            >
-              Privacy
-            </Link>
+              Built by Connor Love
+            </a>
           </div>
-        </SidebarFooter>
+        </SidebarContent>
       </nav>
     </Sidebar>
   );

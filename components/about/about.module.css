@@ -1,0 +1,856 @@
+/* About. Connor stands in his own name, waist-deep in the sea. --sea, --on-sea,
+   --gutter, --measure and the dots come from the landing page's .page. */
+
+.about {
+  --heavy: 470;
+  --ink: var(--hui-color-foreground-base-primary);
+  --quiet: var(--hui-color-foreground-base-secondary);
+  --line: var(--hui-color-border-base-primary);
+  /* 1200px wide on a laptop, and more on a large monitor. */
+  --wide: min(100vw - 2 * var(--gutter), max(var(--measure), min(400px + 52vw, 1800px)));
+  /* Small type takes part of that growth. */
+  --grow: clamp(1, calc(0.6 + 0.4 * tan(atan2(var(--wide), 1200px))), 1.25);
+
+  --full: clamp(1, tan(atan2(var(--wide), 1200px)), 1.5);
+
+  color: var(--ink);
+}
+
+.part,
+.story {
+  position: relative;
+  z-index: 1;
+  width: var(--wide);
+  margin-inline: auto;
+}
+
+.part {
+  padding-top: clamp(128px, 15vw, 220px);
+}
+
+.about :is(h2, h3, p, ul, ol, dl, dd, blockquote) {
+  margin: 0;
+}
+
+.about :is(ul, ol) {
+  padding: 0;
+  list-style: none;
+}
+
+.about a {
+  outline: none;
+}
+
+.about a:focus-visible {
+  border-radius: 6px;
+  outline: var(--hui-focus-ring);
+  outline-offset: 4px;
+}
+
+.about :is(.reasons, .deliveries, .facts, .path) p,
+.about .facts dd:last-child {
+  color: var(--quiet);
+  font-size: calc(16px * var(--grow));
+  letter-spacing: -0.011em;
+  line-height: 1.5;
+  text-wrap: pretty;
+}
+
+.about .heading {
+  display: grid;
+  margin-bottom: clamp(48px, 6vw, 88px);
+  gap: 24px;
+}
+
+.about .heading h2 {
+  max-width: 13em;
+  margin-left: -0.05em;
+  font-size: clamp(44px, 6.2vw, calc(88px * var(--grow)));
+  font-weight: var(--heavy);
+  letter-spacing: -0.05em;
+  line-height: 0.98;
+  text-wrap: balance;
+}
+
+.about .heading p {
+  max-width: 34em;
+  color: var(--quiet);
+  font-size: clamp(17px, 1.5vw, calc(20px * var(--grow)));
+  letter-spacing: -0.016em;
+  line-height: 1.45;
+  text-wrap: pretty;
+}
+
+/* ---------------------------------------------------------------- */
+/* Hero                                                              */
+/* ---------------------------------------------------------------- */
+
+.hero {
+  --letter: calc(var(--wide) / 6.28);
+
+  position: relative;
+  display: grid;
+  width: 100%;
+  min-height: max(720px, 3.9 * var(--letter) + 340px);
+  box-sizing: border-box;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  padding: calc(72px + 0.86 * var(--letter)) calc((100% - var(--wide)) / 2) 300px;
+  align-content: start;
+  color: var(--on-sea);
+}
+
+/* Wider than the page, so the break is off to the right and the text is over deep water. */
+.hero > [data-tide] {
+  bottom: auto;
+  left: -20%;
+  width: 160%;
+  height: 122%;
+}
+
+.name {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  font-size: var(--letter);
+  grid-column: 1 / -1;
+  grid-template-columns: auto 1fr auto;
+}
+
+/* Ahead of the site-wide heading size, whichever stylesheet loads last. */
+main .name h1 {
+  display: grid;
+  margin: 0 -0.03em 0 -0.06em;
+  font-size: inherit;
+  font-weight: var(--heavy);
+  grid-area: 1 / 1 / auto / -1;
+  grid-template-columns: subgrid;
+  letter-spacing: -0.06em;
+  line-height: 1;
+}
+
+main .name h1 > span:last-child {
+  grid-column: 3;
+}
+
+/* Dots wear him away below the elbows, so the water is in front of him. */
+.portrait {
+  position: relative;
+  z-index: 1;
+  overflow: clip;
+  width: 2.75em;
+  height: 4.1em;
+  box-sizing: border-box;
+  margin: -0.86em 0 -3em;
+  grid-area: 1 / 2;
+  justify-self: center;
+  margin-inline: -2em;
+  mask:
+    linear-gradient(#000 60%, transparent 76%),
+    var(--dots-1) 0 0 / 120px 120px,
+    linear-gradient(#000 68%, transparent 84%),
+    var(--dots-2) 0 0 / 120px 120px,
+    linear-gradient(#000 76%, transparent 92%),
+    var(--dots-3) 0 0 / 120px 120px,
+    linear-gradient(#000 84%, transparent 99%);
+  mask-composite: add, intersect, add, intersect, add, intersect;
+  pointer-events: none;
+}
+
+.portrait img {
+  width: 100%;
+  max-width: none;
+  height: auto;
+}
+
+.heroLead,
+.heroNote {
+  position: relative;
+  z-index: 1;
+  max-width: 15em;
+  font-size: clamp(17px, 1.75vw, calc(23px * var(--grow)));
+  letter-spacing: -0.02em;
+  line-height: 1.35;
+  text-wrap: balance;
+}
+
+.about .heroLead,
+.about .heroNote {
+  margin-top: 1.6em;
+}
+
+.whole {
+  white-space: nowrap;
+}
+
+.heroNote {
+  max-width: 9.6em;
+  justify-self: end;
+}
+
+/* ---------------------------------------------------------------- */
+/* Story                                                             */
+/* ---------------------------------------------------------------- */
+
+@property --inked {
+  syntax: "<percentage>";
+  inherits: true;
+  initial-value: 100%;
+}
+
+.story {
+  padding-top: clamp(120px, 13vw, 200px);
+}
+
+.story p {
+  max-width: 17em;
+  font-size: clamp(34px, 5.4vw, calc(78px * var(--grow)));
+  font-weight: var(--heavy);
+  letter-spacing: -0.045em;
+  line-height: 1.06;
+  text-wrap: pretty;
+}
+
+/* ---------------------------------------------------------------- */
+/* Reasons, deliveries, record                                       */
+/* ---------------------------------------------------------------- */
+
+.reasons,
+.path {
+  display: grid;
+  gap: 48px clamp(32px, 5vw, 72px);
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+}
+
+.about :is(.reasons, .path, .works) h3 {
+  font-size: calc(24px * var(--grow));
+  font-weight: 500;
+  letter-spacing: -0.03em;
+  line-height: 1.2;
+}
+
+.about :is(.reasons, .path) p {
+  max-width: 24em;
+  margin-top: 12px;
+}
+
+.deliveries {
+  display: grid;
+  gap: 88px clamp(32px, 5vw, 72px);
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr));
+}
+
+.about .deliveries h3 {
+  color: var(--quiet);
+  font-size: calc(16px * var(--grow));
+  font-weight: 450;
+  letter-spacing: -0.011em;
+}
+
+.deliveries ul {
+  padding-block: 20px 32px !important;
+}
+
+.deliveries li a {
+  display: inline-block;
+  padding-block: 4px;
+  font-size: clamp(32px, 3.9vw, calc(52px * var(--grow)));
+  font-weight: var(--heavy);
+  letter-spacing: -0.045em;
+  line-height: 1.1;
+}
+
+.about .deliveries p {
+  max-width: 26em;
+}
+
+.deliveries code {
+  display: block;
+  margin-top: 16px;
+  font-size: calc(14px * var(--grow));
+}
+
+.facts > div {
+  display: grid;
+  border-top: 1px solid var(--line);
+  padding-block: 28px;
+  gap: 8px 32px;
+}
+
+.facts dt {
+  color: var(--quiet);
+  font-size: calc(16px * var(--grow));
+  line-height: 1.5;
+}
+
+.facts dd a {
+  font-size: calc(28px * var(--grow));
+  font-weight: 500;
+  letter-spacing: -0.035em;
+  line-height: 1.15;
+}
+
+.about .footnote {
+  border-top: 1px solid var(--line);
+  padding-top: 28px;
+  color: var(--quiet);
+  font-size: calc(14px * var(--grow));
+  line-height: 1.5;
+}
+
+@media (min-width: 900px) {
+  .facts > div {
+    grid-template-columns: 1fr 1.4fr 2fr;
+  }
+}
+
+/* ---------------------------------------------------------------- */
+/* The room                                                          */
+/* ---------------------------------------------------------------- */
+
+.visit {
+  padding-top: clamp(128px, 15vw, 220px);
+}
+
+.visit .heading {
+  width: var(--wide);
+  margin-inline: auto;
+}
+
+.doorway {
+  position: relative;
+  overflow: clip;
+  height: calc(100svh - 32px);
+  margin-inline: 16px;
+  border-radius: 40px;
+  background: #26322d;
+  container-type: size;
+}
+
+/* Sixteen by nine, as large as it takes to cover the panel. */
+.scene {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: max(100cqw, 100cqh * 16 / 9);
+  aspect-ratio: 16 / 9;
+  perspective: 900px;
+  translate: -50% -50%;
+}
+
+.scene img {
+  position: absolute;
+  width: 100%;
+  max-width: none;
+  height: 100%;
+}
+
+.hall {
+  position: absolute;
+  inset: 0;
+  /* The middle of the doorway. */
+  transform-origin: 50% 49%;
+  transform-style: preserve-3d;
+}
+
+.scene .leaf {
+  top: calc(292% / 13.5);
+  left: calc(1000% / 24);
+  width: calc(404% / 24);
+  height: calc(742% / 13.5);
+  transform-origin: 2% 50%;
+}
+
+.enter {
+  position: absolute;
+  bottom: 28px;
+  left: 50%;
+  border-radius: 999px;
+  background: #fff;
+  color: #111;
+  font-size: 16px;
+  letter-spacing: -0.011em;
+  line-height: 52px;
+  padding-inline: 28px;
+  translate: -50% 0;
+  white-space: nowrap;
+}
+
+.about .enter:focus-visible {
+  border-radius: 999px;
+  outline: 2px solid #fff;
+  outline-offset: 3px;
+}
+
+/* ---------------------------------------------------------------- */
+/* Shelf                                                             */
+/* ---------------------------------------------------------------- */
+
+.shelf {
+  --row: calc(388px * var(--grow));
+  --board: 6px;
+
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  background: repeating-linear-gradient(
+    transparent 0 calc(var(--row) - var(--board)),
+    var(--ink) calc(var(--row) - var(--board)) var(--row)
+  );
+  column-gap: 2px;
+}
+
+.shelf li {
+  position: relative;
+  display: flex;
+  overflow: clip;
+  height: calc((var(--row) - 48px) * var(--tall));
+  max-width: calc(var(--thick) * 1.4px * var(--full));
+  box-sizing: border-box;
+  flex: 1 1 calc(var(--thick) * 0.8px * var(--full));
+  align-items: center;
+  justify-content: center;
+  border-radius: 4px 4px 0 0;
+  margin-top: calc(var(--row) - var(--board) - (var(--row) - 48px) * var(--tall));
+  margin-bottom: var(--board);
+  padding: 16px 4px;
+}
+
+.shelf li > span {
+  position: relative;
+  max-height: 100%;
+  font-size: calc(14.5px * var(--grow));
+  font-weight: 500;
+  letter-spacing: -0.016em;
+  line-height: 1.2;
+  text-align: center;
+  text-wrap: balance;
+  text-orientation: sideways;
+  writing-mode: vertical-rl;
+}
+
+.shelf [data-tone="sea"] {
+  background: var(--sea);
+  color: var(--on-sea);
+}
+
+.shelf [data-tone="deep"] {
+  background: var(--sea-well);
+  color: var(--sea-well-ink);
+}
+
+.shelf [data-tone="ink"] {
+  background: var(--hui-color-background-neutral-emphasis);
+  color: var(--hui-color-foreground-base-emphasis);
+}
+
+.shelf [data-tone="paper"] {
+  background: var(--hui-color-background-base-secondary);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+
+.shelf [data-tone="stone"] {
+  background: color-mix(in oklch, var(--sea) 16%, var(--hui-color-background-base-primary));
+}
+
+/* Dots, on the cloth of every fourth one. */
+.shelf [data-band]::before {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 60px;
+  background: currentcolor;
+  content: "";
+  mask: var(--dots-2) 0 0 / 120px 120px intersect, linear-gradient(#000, transparent);
+  opacity: 0.5;
+}
+
+.shelf [data-band] {
+  padding-top: 64px;
+}
+
+/* ---------------------------------------------------------------- */
+/* Work                                                              */
+/* ---------------------------------------------------------------- */
+
+.works {
+  display: grid;
+  gap: 64px clamp(20px, 2.4vw, 40px);
+}
+
+.works a {
+  display: block;
+}
+
+.shot {
+  display: block;
+  overflow: clip;
+  border-radius: 28px;
+  background: var(--hui-color-background-base-secondary);
+  box-shadow: 0 0 0 1px var(--line);
+}
+
+.shot img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.works h3 {
+  padding-top: 24px;
+}
+
+.about .works p {
+  max-width: 26em;
+  margin-top: 8px;
+  color: var(--quiet);
+  font-size: calc(16px * var(--grow));
+  letter-spacing: -0.011em;
+  line-height: 1.5;
+  text-wrap: pretty;
+}
+
+.shot {
+  aspect-ratio: 16 / 9;
+}
+
+@media (min-width: 768px) {
+  .works {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* ---------------------------------------------------------------- */
+/* Path and writing                                                  */
+/* ---------------------------------------------------------------- */
+
+/* Eight steps, so never three columns. */
+.about .path {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 48px clamp(28px, 3.4vw, 72px);
+}
+
+@media (min-width: 640px) {
+  .about .path {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    row-gap: 64px;
+  }
+}
+
+@media (min-width: 1100px) {
+  .about .path {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+.when {
+  display: block;
+  color: var(--quiet);
+  font-size: calc(16px * var(--grow));
+  font-variant-numeric: tabular-nums;
+  line-height: 1.5;
+}
+
+.path h3 {
+  padding-top: 4px;
+}
+
+.writing a {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  border-top: 1px solid var(--line);
+  gap: 8px 40px;
+  padding-block: 28px;
+}
+
+.about .writing h3 {
+  max-width: 22em;
+  font-size: clamp(24px, 2.9vw, calc(38px * var(--grow)));
+  font-weight: var(--heavy);
+  letter-spacing: -0.04em;
+  line-height: 1.15;
+  text-wrap: balance;
+}
+
+.about .writing p {
+  max-width: 34em;
+  margin-top: 10px;
+  color: var(--quiet);
+  font-size: calc(16px * var(--grow));
+  letter-spacing: -0.011em;
+  line-height: 1.5;
+  text-wrap: pretty;
+}
+
+.writing h3 {
+  width: fit-content;
+}
+
+.writing time {
+  color: var(--quiet);
+  font-size: calc(16px * var(--grow));
+}
+
+/* ---------------------------------------------------------------- */
+/* Hello                                                             */
+/* ---------------------------------------------------------------- */
+
+/* He sits where the footer's wave comes in. */
+.hello {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  width: var(--wide);
+  margin-inline: auto;
+  padding-top: clamp(128px, 15vw, 220px);
+}
+
+.about .hello h2 {
+  margin-left: -0.05em;
+  font-size: clamp(56px, 8.4vw, calc(120px * var(--grow)));
+  font-weight: var(--heavy);
+  letter-spacing: -0.055em;
+  line-height: 0.95;
+}
+
+.hello ul {
+  margin-top: 40px !important;
+}
+
+.hello li a {
+  display: inline-block;
+  padding-block: 5px;
+  font-size: clamp(24px, 2.4vw, calc(32px * var(--grow)));
+  font-weight: 500;
+  letter-spacing: -0.035em;
+  line-height: 1.2;
+}
+
+.back {
+  overflow: clip;
+  margin: 24px calc(-1 * var(--gutter)) -270px;
+  mask:
+    linear-gradient(#000 64%, transparent 78%),
+    var(--dots-1) 0 0 / 120px 120px,
+    linear-gradient(#000 72%, transparent 86%),
+    var(--dots-2) 0 0 / 120px 120px,
+    linear-gradient(#000 80%, transparent 93%),
+    var(--dots-3) 0 0 / 120px 120px,
+    linear-gradient(#000 87%, transparent 99%);
+  mask-composite: add, intersect, add, intersect, add, intersect;
+  pointer-events: none;
+}
+
+.back img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+@media (min-width: 900px) {
+  .hello {
+    grid-template-columns: 1fr minmax(0, 54%);
+  }
+
+  .back {
+    margin: 0 0 -300px;
+    align-self: end;
+  }
+}
+
+/* ---------------------------------------------------------------- */
+/* Links                                                             */
+/* ---------------------------------------------------------------- */
+
+/* An underline that runs in under the words. */
+.deliveries li a,
+.facts dd a,
+.hello li a,
+.works h3,
+.writing h3 {
+  background: linear-gradient(currentcolor, currentcolor) 0 100% / 0 0.055em no-repeat;
+}
+
+.works h3 {
+  width: fit-content;
+}
+
+:is(.deliveries li a, .facts dd a, .hello li a):hover,
+.works a:hover h3,
+.writing a:hover h3 {
+  background-size: 100% 0.055em;
+}
+
+/* ---------------------------------------------------------------- */
+/* Phones                                                            */
+/* ---------------------------------------------------------------- */
+
+@media (max-width: 1099px) {
+  .heroNote {
+    max-width: 7.6em;
+  }
+}
+
+@media (max-width: 767px) {
+  .hero {
+    --letter: calc(var(--wide) / 3.22);
+
+    min-height: 0;
+    padding-top: 112px;
+    padding-bottom: 300px;
+    grid-template-columns: 1fr;
+  }
+
+  .name {
+    grid-template-columns: auto 1fr;
+    grid-template-rows: auto auto;
+  }
+
+  main .name h1 {
+    grid-row: 1 / 3;
+    grid-template-rows: subgrid;
+    line-height: 0.9;
+  }
+
+  main .name h1 > span {
+    grid-column: 1 / -1;
+  }
+
+  main .name h1 > span:last-child {
+    grid-column: 1;
+  }
+
+  .portrait {
+    width: 2.5em;
+    height: 2.9em;
+    margin: -0.42em -1em -0.3em -0.75em;
+    grid-area: 2 / 2;
+    justify-self: end;
+  }
+
+  .hero > [data-tide] {
+    height: 136%;
+  }
+
+  .heroLead,
+  .heroNote {
+    max-width: 20em;
+    justify-self: start;
+  }
+
+  .about .heroNote {
+    margin-top: 0.6em;
+  }
+
+  .doorway {
+    margin-inline: 8px;
+    border-radius: 28px;
+  }
+
+  .shelf {
+    --row: 340px;
+  }
+
+  .shelf li {
+    max-width: calc(var(--thick) * 1.3px);
+    flex-basis: calc(var(--thick) * 0.8px);
+  }
+}
+
+/* ---------------------------------------------------------------- */
+/* Motion                                                            */
+/* ---------------------------------------------------------------- */
+
+@media (prefers-reduced-motion: no-preference) {
+  .portrait img {
+    animation: rise 1300ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+
+  .deliveries li a,
+  .facts dd a,
+  .hello li a,
+  .works h3,
+  .writing h3 {
+    transition: background-size 420ms cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+
+  @supports (animation-timeline: view()) {
+    /* The words are dots until they are read. */
+    .story p {
+      animation: ink linear both;
+      animation-range: cover 18% cover 62%;
+      animation-timeline: view();
+      mask:
+        linear-gradient(#000 calc(var(--inked) - 12%), transparent calc(var(--inked) + 2%)),
+        var(--dots-2) 0 0 / 90px 90px;
+    }
+
+    .walk {
+      height: 300svh;
+      view-timeline: --walk block;
+    }
+
+    .doorway {
+      position: sticky;
+      top: 16px;
+    }
+
+    /* It swings open, then the page walks through it. */
+    .leaf {
+      animation: swing linear both;
+      animation-range: contain 0% contain 46%;
+      animation-timeline: --walk;
+    }
+
+    .hall {
+      animation: walk linear both;
+      animation-range: contain 28% contain 92%;
+      animation-timeline: --walk;
+    }
+
+    .room {
+      animation: arrive linear both;
+      animation-range: contain 0% contain 100%;
+      animation-timeline: --walk;
+    }
+  }
+}
+
+@keyframes rise {
+  from {
+    translate: 0 34%;
+  }
+}
+
+@keyframes ink {
+  from {
+    --inked: -2%;
+  }
+
+  to {
+    --inked: 112%;
+  }
+}
+
+@keyframes swing {
+  to {
+    transform: rotateY(96deg);
+  }
+}
+
+@keyframes walk {
+  from {
+    scale: 1;
+  }
+
+  to {
+    scale: 7.4;
+    visibility: hidden;
+  }
+}
+
+@keyframes arrive {
+  from {
+    scale: 1.14;
+  }
+}

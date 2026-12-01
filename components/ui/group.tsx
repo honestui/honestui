@@ -48,7 +48,7 @@ function GroupSeparator({ className, ...props }: { className?: string }) {
     <Separator
       orientation="vertical"
       className={cn(
-        "relative z-20 self-stretch bg-[var(--hui-color-border-base-primary)] data-[orientation=vertical]:h-auto!",
+        "relative z-20 self-stretch bg-[var(--hui-color-border-base-tertiary)] data-[orientation=vertical]:h-auto!",
         className
       )}
       {...props}

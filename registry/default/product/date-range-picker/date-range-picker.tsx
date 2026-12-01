@@ -49,6 +49,14 @@ export interface DateRangePickerLabels extends DateRangeCalendarLabels {
   rangeSelected?: ((formattedFrom: string, formattedTo: string) => string) | undefined
   /** Announced when the value clears. */
   cleared?: string | undefined
+  /** Commits the draft in `confirmMode`. */
+  apply?: string | undefined
+  /** Discards the draft in `confirmMode`. */
+  cancel?: string | undefined
+  /** Empties the draft in `confirmMode`. */
+  clear?: string | undefined
+  /** The length of a complete draft, shown in `confirmMode`. */
+  rangeLength?: ((days: number) => string) | undefined
 }
 
 const DEFAULT_LABELS: DateRangePickerLabels = {
@@ -62,6 +70,10 @@ const DEFAULT_LABELS: DateRangePickerLabels = {
     `Start date selected, ${formatted}. Choose an end date.`,
   rangeSelected: (from, to) => `Date range selected, ${from} through ${to}.`,
   cleared: "Date range cleared.",
+  apply: "Apply",
+  cancel: "Cancel",
+  clear: "Clear",
+  rangeLength: (days) => (days === 1 ? "1 day" : `${days} days`),
 }
 
 export interface DateRangePickerProps
@@ -182,6 +194,7 @@ function DateRangePicker({
   )
 
   const [announcement, setAnnouncement] = React.useState("")
+  const triggerRef = React.useRef<HTMLButtonElement>(null)
 
   const displayed: DateRange | undefined = draftActive ? draftValue : committed
 
@@ -203,7 +216,9 @@ function DateRangePicker({
 
   const commit = React.useCallback(
     (range: DateRange | undefined) => {
-      if (!isControlledValue) {
+      // A parent that clears passes `undefined` back, which reads the internal
+      // value again, so clearing empties both.
+      if (!isControlledValue || range === undefined) {
         setInternalValue(range)
       }
       onValueChange?.(range)
@@ -331,6 +346,9 @@ function DateRangePicker({
   }, [announce, labels])
 
   const canClear = clearable && !required
+  const pending = draftActive ? draftValue : committed
+  const canApply =
+    isRangeComplete(pending) || (canClear && draftActive && !pending && Boolean(committed?.from))
 
   const triggerText = formatTriggerText(displayed, {
     locale,
@@ -347,7 +365,7 @@ function DateRangePicker({
         data-slot="date-range-trigger"
         data-readonly
         aria-disabled={true}
-        className={cn(triggerClassNames({ invalid }), "cursor-default hover:bg-inherit", className)}
+        className={cn(triggerClassNames({ invalid }), "cursor-default px-[var(--hui-field-padding-inline,var(--hui-space-3))] hover:bg-inherit", className)}
       >
         <CalendarIcon aria-hidden className="size-4 shrink-0 text-[var(--hui-color-foreground-base-secondary)]" />
         <span className="truncate">{triggerText}</span>
@@ -359,6 +377,7 @@ function DateRangePicker({
     <div data-slot="date-range-picker-root" className="relative inline-flex w-full">
       <Popover open={isOpen} onOpenChange={setOpen}>
         <PopoverTrigger
+          ref={triggerRef}
           render={
             <Button
               data-slot="date-range-trigger"
@@ -399,14 +418,14 @@ function DateRangePicker({
             variant="link"
             aria-label={labels.clearAction}
             disabled={disabled}
-            tabIndex={-1}
             onClick={(event) => {
               event.stopPropagation()
               setDraftActive(false)
               setDraftValue(undefined)
-              setInternalValue(undefined)
-              onValueChange?.(undefined)
+              commit(undefined)
               announce(labels.cleared)
+              // The button goes away with the value, so focus moves to the trigger.
+              triggerRef.current?.focus()
             }}
             className="absolute end-[var(--hui-space-2)] top-1/2 z-10 -translate-y-1/2 rounded-full opacity-72 transition-opacity hover:opacity-100"
           >
@@ -425,6 +444,7 @@ function DateRangePicker({
                 presets={presets}
                 value={displayed}
                 onSelect={handlePresetSelect}
+                isRangeDisabled={spansUnavailableDay}
                 ariaLabel={labels.presetsGroup}
                 disabled={disabled}
                 className="flex-row gap-x-(--hui-space-1) overflow-x-auto border-b-[0.5px] border-[var(--hui-color-border-base-primary)] p-(--hui-space-3) min-[52rem]:w-40 min-[52rem]:shrink-0 min-[52rem]:flex-col min-[52rem]:overflow-visible min-[52rem]:border-e-[0.5px] min-[52rem]:border-b-0"
@@ -456,31 +476,30 @@ function DateRangePicker({
               <div className="flex min-w-0 items-center gap-(--hui-space-3)">
                 {canClear ? (
                   <Button type="button" variant="link" size="sm" className="text-[var(--hui-color-foreground-base-secondary)] hover:text-[var(--hui-color-foreground-base-primary)]" onClick={handleClear}>
-                    Clear
+                    {labels.clear}
                   </Button>
                 ) : null}
                 <span className="truncate text-[var(--hui-color-foreground-base-secondary)] tabular-nums [font-size:var(--hui-font-size-small)]">
-                  {describeRangeLength(draftActive ? draftValue : committed)}
+                  {describeRangeLength(pending, labels)}
                 </span>
               </div>
               <div className="flex shrink-0 items-center gap-(--hui-space-2)">
                 <Button type="button" variant="outline" size="sm" className="shadow-none" onClick={() => setOpen(false)}>
-                  Cancel
+                  {labels.cancel}
                 </Button>
                 <Button
                   type="button"
                   size="sm"
-                  disabled={!isRangeComplete(draftActive ? draftValue : committed)}
+                  disabled={!canApply}
                   onClick={() => {
-                    const pending = draftActive ? draftValue : committed
-                    if (!isRangeComplete(pending)) {
+                    if (!canApply) {
                       return
                     }
                     commit(pending)
                     setOpen(false)
                   }}
                 >
-                  Apply
+                  {labels.apply}
                 </Button>
               </div>
             </div>
@@ -496,14 +515,14 @@ function DateRangePicker({
 }
 
 /** "11 days" for a complete range, nothing otherwise. Counts both endpoints. */
-function describeRangeLength(range: DateRange | undefined): string {
+function describeRangeLength(range: DateRange | undefined, labels: DateRangePickerLabels): string {
   if (!range?.from || !range.to) {
     return ""
   }
   const from = new Date(range.from.getFullYear(), range.from.getMonth(), range.from.getDate())
   const to = new Date(range.to.getFullYear(), range.to.getMonth(), range.to.getDate())
   const days = Math.round((to.getTime() - from.getTime()) / 86_400_000) + 1
-  return days === 1 ? "1 day" : `${days} days`
+  return labels.rangeLength?.(days) ?? ""
 }
 
 interface TriggerStyleInput {

@@ -50,10 +50,25 @@ function usePinnedScrollPadding() {
       clearTimeout(pointerTimer)
       pointerTimer = setTimeout(() => { pointerFocus = false })
     }
+    // Focusing a control in a pinned bar makes the browser scroll to where the
+    // bar would sit unpinned, such as the end of a long sheet on open. The bar
+    // is already in view, so keep the scroll position.
+    let scrollTop = viewport.scrollTop
+    let keepFrame = 0
+    const onScroll = () => { if (!keepFrame) scrollTop = viewport.scrollTop }
+    const keepScroll = () => {
+      viewport.scrollTop = scrollTop
+      cancelAnimationFrame(keepFrame)
+      keepFrame = requestAnimationFrame(() => {
+        viewport.scrollTop = scrollTop
+        keepFrame = 0
+      })
+    }
     const revealFocused = (event: FocusEvent) => {
-      if (pointerFocus) return
       const target = event.target
-      if (!(target instanceof HTMLElement) || header?.contains(target) || footer?.contains(target)) return
+      if (!(target instanceof HTMLElement)) return
+      if (header?.contains(target) || footer?.contains(target)) return keepScroll()
+      if (pointerFocus) return
       const box = target.getBoundingClientRect()
       const top = (header?.getBoundingClientRect().bottom ?? -Infinity) + ringClearance
       const bottom = (footer?.getBoundingClientRect().top ?? Infinity) - ringClearance
@@ -61,8 +76,11 @@ function usePinnedScrollPadding() {
     }
     viewport.addEventListener("pointerdown", onPointerDown, true)
     viewport.addEventListener("focusin", revealFocused)
+    viewport.addEventListener("scroll", onScroll, { passive: true })
 
     return () => {
+      cancelAnimationFrame(keepFrame)
+      viewport.removeEventListener("scroll", onScroll)
       clearTimeout(pointerTimer)
       viewport.removeEventListener("pointerdown", onPointerDown, true)
       viewport.removeEventListener("focusin", revealFocused)

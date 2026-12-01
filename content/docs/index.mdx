@@ -2,59 +2,42 @@
 title: Introduction
 metaTitle: React UI Component Library Documentation
 metaDescription: Explore Honest UI documentation for open-source React UI components, charts, icons, animated components, themes, and WebGL effects.
-description: Understand what Honest UI provides, how the code is distributed, and where to begin.
+description: What Honest UI includes, how you get it, and where to start.
 ---
 
 **Good interfaces. Honest code.**
 
-Honest UI gives you thoughtful React components, charts, icons, and visual effects that you can adapt to your product. UI components are copied into your project, while charts, icons, logos, vectors, and shaders remain package dependencies with explicit entry points. You can edit copied component source directly and choose which parts to keep.
+Honest UI is a free, open-source collection of parts for building websites and apps with React: buttons and forms, charts, icons, AI chat, page sections, and visual effects. You choose the parts you need and make them yours.
 
-## Choose what you need
+## What's included
 
-Honest UI uses two distribution models. Check a feature's installation page before you begin so you know whether its source will be copied or imported from the package.
-
-| Collection | How you add it | Where it lives |
+| Collection | Use it for | How you get it |
 | --- | --- | --- |
-| UI components | Honest UI CLI | Copied into your project |
-| Product components | Honest UI CLI | Copied into your project |
-| Animated components | Honest UI CLI | Copied into your project |
-| Charts | `honestui/charts` | Installed package dependency |
-| Icons | `honestui/icons` | Installed package dependency |
-| Logos | `honestui/logos` | Installed package dependency |
-| Vectors | `honestui/vectors` | Installed package dependency |
-| Shaders | `honestui/shaders` | Installed package dependency |
+| [Components](/docs/component-guide) | Buttons, forms, menus, dialogs | Copied into your project |
+| [Product components](/docs/product) | Data tables, file uploads, filters, and other whole features | Copied into your project |
+| [AI components](/docs/ai) | Chat, agent activity, approvals, and voice | Copied into your project |
+| [Marketing blocks](/docs/marketing) | Website sections such as headers, pricing, and footers | Copied into your project |
+| [Animated components](/docs/animated) | Motion that shows what changed | Copied into your project |
+| [Charts](/docs/charts) | Charts that show data clearly, including what is missing | Imported from `honestui/charts` |
+| [Shaders](/docs/shaders) | Moving backgrounds and visual effects | Imported from `honestui/shaders` |
+| [Icons](/docs/icons), [logos](/docs/icons/logos), and [vectors](/docs/icons/vectors) | Interface symbols, brand marks, and illustrations | Imported from `honestui` |
 
-Copied components can be edited, renamed, or removed like any other project file. Package entry points keep larger collections available through named imports without copying every source file into your application.
-
-## What we live by
-
-- **Good defaults, without giving up control.** Start with a considered implementation, then change it to fit your product.
-- **Clear code over clever abstractions.** The code should explain its structure and behavior to the people maintaining it.
-- **Useful design over unnecessary decoration.** Components and effects should support a task or communicate meaning.
-- **Accessibility from the start.** Native HTML and accessible primitives provide a foundation; your content and composition still matter.
-- **No lock-in. You own the code.** Copied component source stays in your project, and package features use explicit entry points.
-- **Quality over hype.** The docs state what the code does, where its limits are, and what you still need to verify.
+**Copied** means the source becomes a file in your project, and you can edit anything. **Imported** means it stays in the `honestui` package, and you set it up with props.
 
 ## Start here
 
-Use [Get Started](/docs/get-started) to initialize an existing React project and add your first UI component. Then use the collection that matches your task:
+- **Building an app?** [Get Started](/docs/get-started) sets up a project and adds your first component.
+- **Designing?** Use the [Figma kit](/docs/figma), and choose colors and type in [Theme](/docs/theme/overview).
+- **Looking around?** Open the complete screens in [Examples](/docs/examples).
+- **Working with an AI agent or the API?** See [Developer Resources](/docs/developers).
 
-- [Components](/docs/component-guide) explains how to choose, install, and adapt interface components.
-- [Product components](/docs/product) combines primitives into complete application patterns such as data tables.
-- [Theme](/docs/theme/overview) explains the color, typography, spacing, radius, and effects shared by UI components.
-- [Animated components](/docs/animated) adds motion where it clarifies state, direction, or spatial relationships.
-- [Charts](/docs/charts) provides composable ECharts-based visualizations.
-- [Icons, logos, and vectors](/docs/icons) provides React SVG assets through dedicated package entry points.
-- [Shaders](/docs/shaders) provides progressive-enhancement effects for expressive surfaces.
+## What we live by
 
-Each component page includes the smallest useful example, installation instructions, component anatomy, accessibility responsibilities, and examples for important states when they apply.
+- **Good defaults, without giving up control.** Start with something considered, then change it.
+- **Clear code over clever abstractions.** You can read it and see how it works.
+- **Useful design over decoration.** Everything supports a task or a meaning.
+- **Accessibility from the start.** Components handle keyboards and screen readers where they can. [Accessibility](/docs/accessibility) lists what is still up to you.
+- **No lock-in.** Copied code is yours.
+- **Quality over hype.** The docs say what the code does and where it stops.
 
-## Accessibility is shared work
-
-Honest UI provides native elements and interaction primitives where they fit. A component cannot make an entire application accessible by itself. You are still responsible for meaningful labels, logical focus order, useful validation, sufficient contrast, equivalent access to information, and testing the assembled task.
-
-Read [Accessibility](/docs/accessibility) before changing semantics, keyboard behavior, focus management, validation, or motion.
-
-## Open source
-
-Honest UI is available under the MIT license. Read the [Contributing Guide](/docs/contributing) to report a problem, improve the documentation, or propose a focused change.
+Honest UI is MIT licensed. To report a problem or suggest a change, read the [Contributing Guide](/docs/contributing).

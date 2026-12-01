@@ -21,14 +21,15 @@ import {
 } from "@/registry/default/ui/command"
 
 export default function CommandDemo() {
-  const [lastAction, setLastAction] = React.useState("No command selected")
+  const [lastAction, setLastAction] = React.useState("Choose a command to see its result.")
 
   return (
     <div className="w-full max-w-lg space-y-3">
       <Command className="rounded-sm border-[0.5px] border-border shadow-sm">
         <CommandInput
           leadingIcon={<SearchIcon />}
-          placeholder="Search commands..."
+          placeholder="Search commands…"
+          autoFocus={false}
         />
         <CommandContent>
           <CommandEmpty>No matching commands.</CommandEmpty>

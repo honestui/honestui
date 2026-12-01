@@ -1,75 +1,29 @@
 "use client";
 
-import {
-  SidebarGroup,
-  SidebarGroupLabel,
-  SidebarMenu,
-  SidebarMenuButton,
-  SidebarMenuItem,
-  useSidebar,
-} from "@/components/ui/sidebar";
-import { Badge } from "@/components/ui/badge";
 import { MARKETING_CATEGORIES } from "@/lib/marketing/catalog";
-import { cn } from "@/lib/utils";
 import {
   flattenTree,
   type Root as PageTreeRoot,
 } from "fumadocs-core/page-tree";
 import { usePathname } from "next/navigation";
 import { useMemo } from "react";
-import Link from "next/link";
-import { isRecentlyReleased } from "./new-pages";
+import { NavGroup, NavLink } from "./nav-parts";
 
 type PageItem = ReturnType<typeof flattenTree>[number];
 
-
 function PageGroup({ label, pages }: { label: string; pages: PageItem[] }) {
   const pathname = usePathname();
-  const { isMobile, setOpenMobile } = useSidebar();
 
   if (pages.length === 0) return null;
 
   return (
-    <SidebarGroup className="py-1 group-data-[collapsible=icon]:hidden">
-      <SidebarGroupLabel className="text-muted-foreground/70 h-7 text-[11px]">
-        {label}
-      </SidebarGroupLabel>
-      <SidebarMenu className="gap-px">
-        {pages.map((page) => {
-          const isActive = pathname === page.url;
-          const isNew = isRecentlyReleased(page.url);
-
-          return (
-            <SidebarMenuItem key={page.url}>
-              <SidebarMenuButton
-                render={
-                  <Link
-                    href={page.url}
-                    aria-current={isActive ? "page" : undefined}
-                    onClick={() => {
-                      if (isMobile) setOpenMobile(false);
-                    }}
-                  />
-                }
-                className={cn(
-                  "h-7 text-[13px]",
-                  !isActive &&
-                    "text-muted-foreground dark:text-foreground/80 hover:text-foreground dark:hover:text-foreground hover:bg-sidebar-accent/60 active:bg-sidebar-accent",
-                )}
-                isActive={isActive}
-              >
-                <span className="min-w-0 truncate">{page.name}</span>
-                {isNew && (
-                  <Badge className="ms-auto" size="sm" variant="secondary">
-                    New
-                  </Badge>
-                )}
-              </SidebarMenuButton>
-            </SidebarMenuItem>
-          );
-        })}
-      </SidebarMenu>
-    </SidebarGroup>
+    <NavGroup label={label}>
+      {pages.map((page) => (
+        <NavLink key={page.url} active={pathname === page.url} href={page.url}>
+          {page.name}
+        </NavLink>
+      ))}
+    </NavGroup>
   );
 }
 

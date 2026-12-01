@@ -1,5 +1,3 @@
-"use client"
-
 import { Button } from "@/registry/default/ui/button"
 import {
   Sheet,
@@ -10,73 +8,49 @@ import {
   SheetTrigger,
 } from "@/registry/default/ui/sheet"
 
-export default function DialogDemo() {
+const sheets = [
+  {
+    side: "right",
+    trigger: "Right",
+    title: "Details",
+    description: "Details, editing, and carts. This is the default.",
+  },
+  {
+    side: "left",
+    trigger: "Left",
+    title: "Navigation",
+    description: "Navigation drawers on small screens.",
+  },
+  {
+    side: "top",
+    trigger: "Top",
+    title: "Search",
+    description: "Site-wide search or an announcement.",
+  },
+  {
+    side: "bottom",
+    trigger: "Bottom",
+    title: "Sort by",
+    description: "Short pickers on phones.",
+  },
+] as const
+
+export default function SheetPosition() {
   return (
     <div className="flex flex-wrap gap-2">
-      <Sheet>
-        <SheetTrigger
-          render={(props) => (
-            <Button {...props} variant="secondary">
-              Open Right
-            </Button>
-          )}
-        />
-        <SheetPopup showCloseButton={false}>
-          <SheetHeader>
-            <SheetTitle>Right</SheetTitle>
-            <SheetDescription>
-              Right side of the screen.
-            </SheetDescription>
-          </SheetHeader>
-        </SheetPopup>
-      </Sheet>
-      <Sheet>
-        <SheetTrigger
-          render={(props) => (
-            <Button {...props} variant="secondary">
-              Open Left
-            </Button>
-          )}
-        />
-        <SheetPopup side="left" showCloseButton={false}>
-          <SheetHeader>
-            <SheetTitle>Left</SheetTitle>
-            <SheetDescription>
-              Left side of the screen.
-            </SheetDescription>
-          </SheetHeader>
-        </SheetPopup>
-      </Sheet>
-      <Sheet>
-        <SheetTrigger
-          render={(props) => (
-            <Button {...props} variant="secondary">
-              Open Top
-            </Button>
-          )}
-        />
-        <SheetPopup side="top" showCloseButton={false}>
-          <SheetHeader>
-            <SheetTitle>Top</SheetTitle>
-            <SheetDescription>Top of the screen.</SheetDescription>
-          </SheetHeader>
-        </SheetPopup>
-      </Sheet>
-      <Sheet>
-        <SheetTrigger
-          render={(props) => (
-            <Button {...props} variant="secondary">
-              Open Bottom
-            </Button>
-          )}
-        />
-        <SheetPopup side="bottom" showCloseButton={false}>
-          <SheetHeader>
-            <SheetTitle>Bottom</SheetTitle>
-            <SheetDescription>Bottom of the screen.</SheetDescription>
-          </SheetHeader>
-        </SheetPopup>
-      </Sheet>
+      {sheets.map((sheet) => (
+        <Sheet key={sheet.side}>
+          <SheetTrigger render={<Button variant="secondary" />}>
+            {sheet.trigger}
+          </SheetTrigger>
+          <SheetPopup side={sheet.side}>
+            <SheetHeader>
+              <SheetTitle>{sheet.title}</SheetTitle>
+              <SheetDescription>{sheet.description}</SheetDescription>
+            </SheetHeader>
+          </SheetPopup>
+        </Sheet>
+      ))}
     </div>
   )
 }

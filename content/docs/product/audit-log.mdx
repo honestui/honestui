@@ -1,81 +1,15 @@
 ---
 title: Audit Log
-description: Show who did what and when as a feed grouped by day, with each field change written out and the event's details one click away.
+description: Show who did what and when, grouped by day, with each change written out and the details one click away.
 ---
 
 <ComponentPreview name="audit-log-demo" previewClassName="h-auto max-h-none min-h-[640px]" />
 
 ## Overview
 
-AuditLog lists events newest first, grouped under Today, Yesterday, and dated headings. Each event reads as a sentence, "Ana Ruiz changed the plan of Northwind Labs", with the time beside it. When an event changed fields, the change is written out under the sentence: "Plan: Team → Business". Facts about the event, such as the IP address or request id, sit behind a Details button.
+Audit Log lists events newest first, under Today, Yesterday, and dated headings. Each event reads as a sentence, "Ana Ruiz changed the plan of Northwind Labs", with any changed fields written out below it. Facts such as an IP address sit behind a Details button.
 
-Use it for a workspace's security log, a record's history beside its form, or a team's activity feed. People and activity-type filters narrow the list, and "Load older activity" fetches the next page.
-
-AuditLog shows the entries you pass. It does not fetch or record anything, and it never decides what is worth logging.
-
-## Anatomy
-
-<Anatomy title="AuditLog">
-  <AnatomyItem name="Header" description="Title and event count, with the filters when they are on">
-    <AnatomyItem name="People filter" description="Everyone, or one actor" />
-    <AnatomyItem name="Activity filter" description="All activity, or one category" />
-  </AnatomyItem>
-  <AnatomyItem name="Day" description="A heading, then that day's events">
-    <AnatomyItem name="Event" description="Avatar, sentence, and time">
-      <AnatomyItem name="Changes" description="Each field's old and new value, or the items added and removed" />
-      <AnatomyItem name="Details" description="A disclosure with the exact time and any facts you pass" />
-    </AnatomyItem>
-  </AnatomyItem>
-  <AnatomyItem name="Load more" description="Fetches older events; shown while hasMore is true" />
-</Anatomy>
-
-Installing `audit-log` brings `Avatar`, `Button`, `Menu`, and `Tooltip` along as registry dependencies.
-
-## Behavior
-
-### Entries
-
-Each entry has an `actor`, an `action`, an optional `target`, and a `timestamp`. The sentence is the actor's name, the action, and the target, so write the action as the words between them: "changed the plan of", "invited", "rotated the signing key for". A target with an `href` is a link.
-
-Actors show their initials, or an image from `avatarUrl`. An actor with `kind: "system"` or `kind: "api"` shows an icon instead, so automated events are told apart from people at a glance.
-
-### Days and times
-
-Entries are sorted newest first and grouped by calendar day. Today's events show relative time, such as "12 min ago", which refreshes each minute. Older events show the clock time, since the heading already names the day. Hovering a time shows the full date and time, and screen readers hear it in full.
-
-Pass `timeZone` to group days in a fixed zone, such as `"UTC"` for a log that a whole company reads. Pass `now` when the times must not move, as in tests and screenshots. Without `now`, times appear once the log mounts in the browser, because a server does not know the reader's clock.
-
-### Changes
-
-`changes` lists what an event changed. A value change has a `label`, `before`, and `after`, and reads "Plan: Team → Business". An empty old value reads "Not set". A list change has `kind: "list"` with `added` and `removed` items, each with a plus or minus.
-
-The first three changes are shown. When there are more, a button shows the rest. Change the number with `maxInlineChanges`. A change's `render`, or `renderValue` on the log, formats values such as money.
-
-### Details
-
-`details` is a list of `{ label, value, mono? }`. They sit behind a Details button with the exact time, out of the way until someone investigates an event. Set `mono` for ids, addresses, and keys.
-
-### Filters
-
-`filterable` shows two menus in the header. The people menu lists each actor once. The activity menu lists each entry's `category`, and is hidden when no entry has one. Filtering is done for you on the entries you passed; to filter on a server, control `filter` and fetch new entries in `onFilterChange`.
-
-### Paging
-
-Pass `hasMore` and `onLoadMore` to show "Load older activity" at the bottom. When `onLoadMore` returns a promise, the button reads "Loading…" until it settles. Append the new entries to `entries`.
-
-## Accessibility
-
-The log is a region named by its title. Each day is a group named by its heading, and its events are an ordered list. The avatars are decorative, since each sentence starts with the actor's name.
-
-A change is read as "Plan, was Team, now Business": the words are in the markup, and the strikethrough and arrow are decorative. Added and removed list items are read as "Added" and "Removed" before the item. The Details and more-changes buttons report whether they are expanded.
-
-The event count in the header is a polite status region, so filtering announces how many events remain. Filter menus are named for what they filter and what is chosen, such as "People: Dee Park".
-
-| Key | Action |
-| --- | --- |
-| <kbd>Tab</kbd> | Move through filters, target links, and each event's buttons |
-| <kbd>Enter</kbd> / <kbd>Space</kbd> | Open a filter menu, show more changes, or toggle details |
-| <kbd>↓</kbd> / <kbd>↑</kbd> | Move through a filter menu's choices |
+Use it for a security log, one record's history, or a team's activity feed. To compare two versions of one object, use [Change Review](/docs/product/change-review). Audit Log shows the entries you pass. It does not fetch or record anything.
 
 ## Installation
 
@@ -115,41 +49,90 @@ The event count in the header is a polite status region, so filtering announces 
 
 ## Usage
 
-Map your stored events to entries, and append each page as it loads:
+Map your stored events to entries:
 
 ```tsx
 import { AuditLog, type AuditLogEntry } from "@/components/ui/audit-log/audit-log"
 
-const entries: AuditLogEntry[] = events.map((event) => ({
-  id: event.id,
-  actor: { id: event.userId, name: event.userName },
-  action: event.summary,
-  target: { label: event.objectName, href: `/accounts/${event.objectId}` },
-  timestamp: event.createdAt,
-  category: event.area,
-  changes: event.fields.map((field) => ({
-    label: field.label,
-    before: field.from,
-    after: field.to,
-  })),
-  details: [{ label: "IP address", value: event.ip, mono: true }],
-}))
+const entries: AuditLogEntry[] = [
+  {
+    id: "evt_1",
+    actor: { id: "u1", name: "Ana Ruiz" },
+    action: "changed the plan of",
+    target: { label: "Northwind Labs", href: "/accounts/northwind" },
+    timestamp: "2026-11-26T15:18:00Z",
+    category: "Billing",
+    changes: [{ label: "Plan", before: "Team", after: "Business" }],
+    details: [{ label: "IP address", value: "203.0.113.24", mono: true }],
+  },
+]
 
-<AuditLog
-  entries={entries}
-  filterable
-  hasMore={page.hasMore}
-  onLoadMore={() => fetchNextPage()}
-/>
+export function WorkspaceLog() {
+  return <AuditLog entries={entries} filterable />
+}
 ```
 
-For one record's history, set the title and leave the filters off:
+The sentence is the actor's name, the action, and the target, so write `action` as the words between them: "changed the plan of", "invited", "rotated the signing key for".
+
+### Paging
+
+Pass `hasMore` and `onLoadMore` to show "Load older activity". Append the new entries to `entries`. While a returned promise is pending, the button reads "Loading…". If the promise rejects, an error appears and the button tries again. Change its wording with `labels.loadFailed`.
 
 ```tsx
-<AuditLog entries={history} labels={{ title: "Invoice INV-2041 history" }} />
+<AuditLog entries={entries} hasMore={page.hasMore} onLoadMore={loadOlderEntries} />
 ```
 
-Pass `header={null}` to remove the header, or your own element to replace it.
+### Filters
+
+`filterable` adds a people menu and an activity menu. Both are built from the entries you passed, so people and categories on pages not yet loaded are missing from them. The activity menu appears when an entry has a `category`.
+
+To filter on a server, control `filter` and fetch matching entries in `onFilterChange`. The log still applies the filter to what you pass.
+
+## Examples
+
+### One record's history
+
+A log beside a record, with the filters off and its own title. A change's `render` formats the money, and older days are shown by date.
+
+<ComponentPreview name="audit-log-record" previewClassName="h-auto max-h-none min-h-[420px]" />
+
+### People, APIs, and the system
+
+People show initials, or an image from `avatarUrl`. Set `kind` to `"api"` or `"system"` to show an icon instead. `tone: "danger"` turns that icon red.
+
+<ComponentPreview name="audit-log-actors" previewClassName="h-auto max-h-none min-h-[360px]" />
+
+### Empty and no matches
+
+A log with no events, and a log whose filters match nothing, which offers Clear filters.
+
+<ComponentPreview name="audit-log-empty" previewClassName="h-auto max-h-none min-h-[420px]" />
+
+### Another language
+
+`locale` and `timeZone` format dates and times. `labels` replaces the words the log writes. The entries carry your own translated sentences.
+
+<ComponentPreview name="audit-log-language" previewClassName="h-auto max-h-none min-h-[360px]" />
+
+## Behavior
+
+**Times.** Today's events show relative time, such as "12 min ago". Older events show the clock time. Hovering or focusing a time shows the full date. Pass `timeZone` to group days in one zone for everyone. Pass `now` in tests and screenshots so times do not move. Without `now`, events appear once the log mounts in the browser, because a server does not know the reader's clock.
+
+**Changes.** An empty value reads "Not set" and a boolean reads "On" or "Off". A change with `kind: "list"` shows `added` and `removed` items. Three changes are shown before the rest fold behind a button, unless only one would be hidden. Change the number with `maxInlineChanges`.
+
+**Header.** Pass your own element as `header` to replace it, or `null` to remove it. The event count and the filters go with it.
+
+## Accessibility
+
+The log is a region named by its title. Each day is a labelled group, and its events are an ordered list. A change is read as "Was Team, now Business", and list items are read as "Added" or "Removed". The event count is announced when a filter changes it.
+
+Write actions as phrases that make sense aloud, and give `labels.title` a name that says whose log it is when a page has more than one.
+
+| Key | Action |
+| --- | --- |
+| <kbd>Tab</kbd> | Move through filters, target links, times, and each event's buttons |
+| <kbd>Enter</kbd> / <kbd>Space</kbd> | Open a filter menu, show more changes, or toggle details |
+| <kbd>↓</kbd> / <kbd>↑</kbd> | Move through a filter menu's choices |
 
 ## Don't do this
 
@@ -172,15 +155,10 @@ Pass `header={null}` to remove the header, or your own element to replace it.
 action: event.type
 ```
 
-Map event types to phrases people read, such as "changed the plan of", and put the raw type in `details` for people who need it.
-
-## Examples
-
-### One record's history
-
-A narrower log beside a record, with an API actor, formatted money, and older days shown by date.
-
-<ComponentPreview name="audit-log-record" previewClassName="h-auto max-h-none min-h-[420px]" />
+```tsx
+// Good. Keep the raw type in details for people who need it.
+action: "changed the plan of"
+```
 
 ## API reference
 
@@ -191,16 +169,16 @@ Accepts native section props beyond those listed.
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
 | `entries` | `AuditLogEntry[]` | Required | Events in any order; they are sorted newest first. |
-| `now` | `Date \| number` | Mount time, each minute | The time relative times count from. |
-| `locale` | string | The browser's | Formats dates and times. |
-| `timeZone` | string | The viewer's | Groups days and formats times in this zone. |
-| `filterable` | boolean | `false` | Shows the people and activity filters. |
-| `filter` | `AuditLogFilter` | None | Controlled filter, `{ actor?, category? }`. |
+| `now` | `Date \| number` | Current minute | The time relative times count from. |
+| `locale` | `string` | The browser's | Formats dates and times. |
+| `timeZone` | `string` | The viewer's | Groups days and formats times in this zone. |
+| `filterable` | `boolean` | `false` | Shows the people and activity filters. |
+| `filter` | `AuditLogFilter` | None | Controlled filter, `{ actor?, category? }`. `actor` is an actor id, or the name when there is no id. |
 | `defaultFilter` | `AuditLogFilter` | `{}` | Initial filter when uncontrolled. |
 | `onFilterChange` | `(filter) => void` | None | Runs when a filter changes. |
-| `hasMore` | boolean | `false` | Shows Load older activity. |
+| `hasMore` | `boolean` | `false` | Shows Load older activity. Needs `onLoadMore`. |
 | `onLoadMore` | `() => void \| Promise<void>` | None | Fetches the next page. |
-| `maxInlineChanges` | number | `3` | Changes shown before the rest fold. |
+| `maxInlineChanges` | `number` | `3` | Changes shown before the rest fold. |
 | `header` | `ReactNode` | Built-in header | Replaces the header; `null` removes it. |
 | `renderValue` | `(value, change) => ReactNode` | None | Display for change values without their own `render`. |
 | `labels` | `Partial<AuditLogLabels>` | English | Replacement text, including the relative-time phrases. |
@@ -209,14 +187,14 @@ Accepts native section props beyond those listed.
 
 | Property | Type | Description |
 | --- | --- | --- |
-| `id` | string | Stable key. |
-| `actor` | `{ id?; name; avatarUrl?; kind? }` | Who did it. `kind` is `"person"`, `"system"`, or `"api"`. |
-| `action` | string | The words between the actor and the target. |
-| `target` | `{ label; href? }` | What it was done to. |
+| `id` | `string` | Stable key. |
+| `actor` | `{ id?; name; avatarUrl?; kind? }` | Who did it. `kind` is `"person"`, `"system"`, or `"api"`. Without an `id`, actors are told apart by name. |
+| `action` | `string` | The words between the actor and the target. |
+| `target` | `{ label; href? }` | What it was done to. A link when it has an `href`. |
 | `timestamp` | `Date \| string \| number` | When it happened. |
-| `category` | string | Groups entries for the activity filter. |
+| `category` | `string` | Groups entries for the activity filter. |
 | `changes` | `AuditLogChange[]` | `{ label; before?; after?; render? }` or `{ kind: "list"; label; added?; removed?; itemLabel? }` |
-| `details` | `AuditLogDetail[]` | `{ label; value; mono? }` behind the Details button. |
+| `details` | `AuditLogDetail[]` | `{ label; value; mono? }` behind the Details button, with the exact time. `mono` suits ids and addresses. |
 | `tone` | `"default" \| "danger"` | Tints a system or API actor's icon for destructive events. |
 
 ### Functions

@@ -1,7 +1,7 @@
 ---
 title: Prompt Suggestions
 metaTitle: React Prompt Suggestion Chips for Chat
-description: Offer prompt starters a person can send with one click, as chips, a scrolling row, or a list.
+description: Offer a few prompts people can send with one click, as chips, a scrolling row, or a list.
 lastModified: "2026-11-26"
 ---
 
@@ -9,42 +9,9 @@ lastModified: "2026-11-26"
 
 ## Overview
 
-Prompt Suggestions shows a few things a person could ask next. Choosing one calls `onSelect` with its prompt. Sending it, or putting it in the composer first, is your application's work.
+Prompt Suggestions shows a few things people could ask next. Use it above a composer, or inside [Chat Welcome](/docs/ai/chat-welcome) on a new conversation. Choosing one can send it at once, or put it in the composer first.
 
-It renders the suggestions you pass. Use it under a reply, above a composer, or inside [Chat Welcome](/docs/ai/chat-welcome) on a new conversation.
-
-Use [Streaming Text](/docs/ai/streaming-text)'s follow-ups for prompts that continue one reply, and Prompt Suggestions for starters that stand on their own.
-
-## Anatomy
-
-<Anatomy title="PromptSuggestions">
-  <AnatomyItem name="Suggestion" description="A button with an optional icon and a short label" />
-</Anatomy>
-
-## Behavior
-
-### Prompt and label
-
-The chip shows `label`. When the prompt to send is longer, pass it as `prompt`; `onSelect` receives the suggestion with `prompt` filled in from the label when you leave it out.
-
-### Layouts
-
-`wrap` flows the chips onto more lines. `scroll` keeps them on one line that scrolls sideways, for a narrow composer. `list` stacks them as full-width rows in one block, for longer prompts.
-
-### Disabled
-
-`disabled` turns every suggestion off, such as while a reply is streaming.
-
-## Accessibility
-
-The suggestions are a list of buttons named by their labels, and the list is named "Suggested prompts". They take one stop in the Tab order; the arrow keys move between them. Icons are decorative.
-
-| Key | Action |
-| --- | --- |
-| <kbd>Tab</kbd> | Move into or out of the suggestions |
-| <kbd>→</kbd> <kbd>←</kbd> | Move to the next or previous suggestion (<kbd>↓</kbd> <kbd>↑</kbd> in the list layout) |
-| <kbd>Home</kbd> <kbd>End</kbd> | Move to the first or last suggestion |
-| <kbd>Enter</kbd> or <kbd>Space</kbd> | Choose the focused suggestion |
+For prompts that continue one reply, use the follow-ups in [Streaming Text](/docs/ai/streaming-text).
 
 ## Installation
 
@@ -87,23 +54,41 @@ import { PromptSuggestions } from "@/components/ai/prompt-suggestions"
     { id: "trend", label: "Chart this month's revenue" },
   ]}
   onSelect={(suggestion) => chat.send(suggestion.prompt)}
-  disabled={chat.status === "streaming"}
 />
 ```
+
+`chat` is your own chat state. The chip shows `label`. When the prompt to send is longer, pass it as `prompt`. If you leave it out, `onSelect` receives the label as the prompt.
 
 ## Examples
 
 ### Scrolling row
 
-One line that scrolls sideways.
+`scroll` keeps the chips on one line that scrolls sideways, for a narrow space.
 
-<ComponentPreview name="prompt-suggestions-scroll" previewClassName="h-auto min-h-[140px]" />
+<ComponentPreview name="prompt-suggestions-scroll" previewClassName="h-auto min-h-[160px]" />
 
 ### List
 
-Full-width rows in one block.
+`list` stacks full-width rows, for longer prompts.
 
-<ComponentPreview name="prompt-suggestions-list" previewClassName="h-auto min-h-[220px]" />
+<ComponentPreview name="prompt-suggestions-list" previewClassName="h-auto min-h-[240px]" />
+
+### Above a composer
+
+Choosing a suggestion puts it in the [Prompt Bar](/docs/ai/prompt-bar), so people can change it first. Send it, and the suggestions are disabled until the reply ends.
+
+<ComponentPreview name="prompt-suggestions-composer" previewClassName="h-auto min-h-[240px]" />
+
+## Accessibility
+
+The suggestions are a list of buttons named by their labels, and the list is named "Suggested prompts". They take one stop in the Tab order; the arrow keys move between them. Icons are decorative.
+
+| Key | Action |
+| --- | --- |
+| <kbd>Tab</kbd> | Move into or out of the suggestions |
+| <kbd>→</kbd> <kbd>←</kbd> | Move to the next or previous suggestion (<kbd>↓</kbd> <kbd>↑</kbd> in the list layout) |
+| <kbd>Home</kbd> <kbd>End</kbd> | Move to the first or last suggestion |
+| <kbd>Enter</kbd> or <kbd>Space</kbd> | Choose the focused suggestion |
 
 ## API reference
 
@@ -117,7 +102,7 @@ Accepts native ul props beyond those listed.
 | `onSelect` | `(suggestion: PromptSuggestion & { prompt: string }) => void` | Required | Called with the chosen suggestion. |
 | `layout` | `"wrap" \| "scroll" \| "list"` | `"wrap"` | Wrapping chips, one scrolling row, or stacked rows. |
 | `disabled` | `boolean` | `false` | Turns every suggestion off. |
-| `labels` | `Partial<PromptSuggestionsLabels>` | English | The list's accessible name. |
+| `labels` | `Partial<PromptSuggestionsLabels>` | English | `group` is the list's accessible name. |
 
 ### Types
 

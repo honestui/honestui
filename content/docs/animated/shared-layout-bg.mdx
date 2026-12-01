@@ -1,13 +1,15 @@
 ---
 title: Shared Layout Background
-description: Move one hover background between related rows.
+description: A hover highlight that slides from one link or row to the next.
 ---
 
 <ComponentPreview name="shared-layout-bg-demo" />
 
 ## Overview
 
-Shared Layout Background adds a single animated pill behind hovered children. Use it to connect a small list of related navigation or action rows without changing their semantics.
+Shared Layout Background gives a list of links or rows one hover highlight that slides between them, instead of a separate highlight on each. Use it for a short menu, a list of articles, or a row of navigation links.
+
+It only marks what is hovered or has keyboard focus. To mark what is selected, use [Animated Tabs](/docs/animated/animated-tabs) or [Dock](/docs/animated/dock).
 
 ## Installation
 
@@ -18,17 +20,46 @@ Shared Layout Background adds a single animated pill behind hovered children. Us
 ```tsx
 import { SharedLayoutBg } from "@/components/animated/shared-layout-bg"
 
-<SharedLayoutBg>{links.map((link) => <a key={link.href} {...link} />)}</SharedLayoutBg>
+const links = [
+  { href: "/guides", label: "Guides" },
+  { href: "/templates", label: "Templates" },
+  { href: "/changelog", label: "Changelog" },
+]
+
+export function HelpLinks() {
+  return (
+    <SharedLayoutBg className="max-w-sm">
+      {links.map((link) => (
+        <a key={link.href} href={link.href} className="block py-3">
+          {link.label}
+        </a>
+      ))}
+    </SharedLayoutBg>
+  )
+}
 ```
+
+Each direct child is a row. It must be an element, or a component that passes `className`, `onMouseEnter`, `onFocus`, and `children` to one. A row's own handlers still run.
+
+The highlight reaches 20 px past each side of a row. Change that with `inset`, and make sure the parent doesn't clip it.
+
+## Examples
+
+### Row of links
+
+`flex-row` lays the links out side by side, `inset={0}` keeps the highlight inside each link, and `pillClassName` sets its color and shape.
+
+<ComponentPreview name="shared-layout-bg-nav" previewClassName="h-auto min-h-[200px]" />
 
 ## Accessibility
 
-The moving background is decorative. Children must provide their own focus indicators, labels, roles, and activation behavior. Reduced motion swaps the background without traveling between rows.
+The highlight follows the mouse and keyboard focus. It is subtle, so give every row its own visible focus style too. With reduced motion, the highlight changes rows without sliding.
 
-## API Reference
+## API reference
 
 <ApiTable>
-  <ApiRow name="children" type="ReactNode" required>Rows that receive hover tracking.</ApiRow>
-  <ApiRow name="pillClassName" type="string">Class applied to the moving pill.</ApiRow>
-  <ApiRow name="inset" type="number" default="20">Horizontal pill inset relative to each row, in pixels.</ApiRow>
+  <ApiRow name="children" type="ReactNode" required>Rows that share the highlight.</ApiRow>
+  <ApiRow name="className" type="string">Class for the list. It is a full-width column by default.</ApiRow>
+  <ApiRow name="pillClassName" type="string">Class for the highlight.</ApiRow>
+  <ApiRow name="inset" type="number" default="20">Pixels the highlight extends past the left and right of each row.</ApiRow>
 </ApiTable>

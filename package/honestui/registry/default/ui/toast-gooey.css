@@ -411,6 +411,59 @@
 	--_c: var(--gooey-state-action);
 }
 
+/* ---------------------------------- Close --------------------------------- */
+
+/* Sits on the corner of the pill, and shows on hover or keyboard focus. */
+[data-gooey-close] {
+	position: absolute;
+	z-index: 30;
+	left: calc(var(--_px, 0px) + var(--_pw) - 14px);
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	width: 20px;
+	height: 20px;
+	padding: 0;
+	border: 0;
+	border-radius: 9999px;
+	cursor: pointer;
+	color: var(--gooey-bg);
+	background-color: var(--gooey-description);
+	opacity: 0;
+	pointer-events: none;
+	transition: opacity 150ms ease;
+}
+
+[data-gooey-close] svg {
+	width: 12px;
+	height: 12px;
+	pointer-events: none;
+}
+
+[data-gooey-close]::after {
+	position: absolute;
+	inset: -2px;
+	content: "";
+}
+
+[data-gooey-close][data-edge="bottom"] {
+	top: -6px;
+}
+
+[data-gooey-close][data-edge="top"] {
+	bottom: -6px;
+}
+
+[data-gooey-toast]:is(:hover, :focus-within) [data-gooey-close] {
+	opacity: 1;
+	pointer-events: auto;
+}
+
+[data-gooey-close]:focus-visible {
+	outline: 2px solid var(--gooey-description);
+	outline-offset: 2px;
+}
+
 /* -------------------------------- Animations ------------------------------ */
 
 [data-gooey-icon="spin"] {

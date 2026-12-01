@@ -352,7 +352,10 @@ function ColorPickerRoot({
 
 ColorPickerRoot.displayName = "ColorPicker"
 
-type ColorPickerAreaProps = React.ComponentProps<"div">
+type ColorPickerAreaProps = React.ComponentProps<"div"> & {
+  /** Writes the announced value from the two percentages, across and up. */
+  getAriaValueText?: (x: number, y: number) => string
+}
 
 function ColorPickerArea(props: ColorPickerAreaProps) {
   const { mode } = useColorPicker()
@@ -384,6 +387,8 @@ function OklchColorArea({
   onPointerCancel,
   onKeyDown,
   "aria-label": ariaLabel = "Color area, chroma and lightness",
+  getAriaValueText = (chromaPercent, lightnessPercent) =>
+    `chroma ${chromaPercent}%, lightness ${lightnessPercent}%`,
   ...props
 }: ColorPickerAreaProps) {
   const canvasRef = React.useRef<HTMLCanvasElement>(null)
@@ -510,9 +515,10 @@ function OklchColorArea({
 
   const x = clamp01(chroma / CHROMA_MAX)
   const y = clamp01(1 - lightness)
-  const valueText = `chroma ${Math.round(x * 100)}%, lightness ${Math.round(
-    lightness * 100
-  )}%`
+  const valueText = getAriaValueText(
+    Math.round(x * 100),
+    Math.round(lightness * 100)
+  )
 
   return (
     <div
@@ -576,6 +582,8 @@ function HslColorArea({
   onPointerCancel,
   onKeyDown,
   "aria-label": ariaLabel = "Color area, saturation and brightness",
+  getAriaValueText = (saturation, brightness) =>
+    `saturation ${saturation}%, brightness ${brightness}%`,
   ...props
 }: ColorPickerAreaProps) {
   const draggingRef = React.useRef(false)
@@ -672,9 +680,10 @@ function HslColorArea({
   const x = clamp01(hsl.s / 100)
   const topLightness = x < 0.01 ? 100 : 50 + 50 * (1 - x)
   const y = clamp01(1 - hsl.l / topLightness)
-  const valueText = `saturation ${Math.round(
-    hsl.s
-  )}%, brightness ${Math.round((hsl.l / topLightness) * 100)}%`
+  const valueText = getAriaValueText(
+    Math.round(hsl.s),
+    Math.round((hsl.l / topLightness) * 100)
+  )
 
   return (
     <div
@@ -739,7 +748,11 @@ type ColorPickerHueProps = Omit<
   "defaultValue" | "max" | "min" | "onValueChange" | "step" | "value"
 >
 
-function ColorPickerHue({ className, ...props }: ColorPickerHueProps) {
+function ColorPickerHue({
+  className,
+  "aria-label": ariaLabel,
+  ...props
+}: ColorPickerHueProps) {
   const { l: lightness, c: chroma, h: hue, mode, setColor } =
     useColorPicker()
   const isOklch = mode === "oklch"
@@ -792,7 +805,7 @@ function ColorPickerHue({ className, ...props }: ColorPickerHueProps) {
           />
           <SliderPrimitive.Thumb
             className={sliderThumbClassName}
-            aria-label={isOklch ? "OKLCH hue" : "HSL hue"}
+            aria-label={ariaLabel ?? (isOklch ? "OKLCH hue" : "HSL hue")}
             style={{
               // Match the track the thumb sits on.
               backgroundColor: isOklch
@@ -814,7 +827,11 @@ type ColorPickerAlphaProps = Omit<
   "defaultValue" | "max" | "min" | "onValueChange" | "step" | "value"
 >
 
-function ColorPickerAlpha({ className, ...props }: ColorPickerAlphaProps) {
+function ColorPickerAlpha({
+  className,
+  "aria-label": ariaLabel = "Alpha",
+  ...props
+}: ColorPickerAlphaProps) {
   const { l: lightness, c: chroma, h: hue, alpha, setColor } =
     useColorPicker()
 
@@ -868,7 +885,7 @@ function ColorPickerAlpha({ className, ...props }: ColorPickerAlphaProps) {
           />
           <SliderPrimitive.Thumb
             className={sliderThumbClassName}
-            aria-label="Alpha"
+            aria-label={ariaLabel}
             style={{
               backgroundColor: formatOklch({
                 l: lightness,
@@ -892,10 +909,16 @@ type ColorPickerInputProps = Omit<
   "defaultValue" | "value"
 > & {
   copyable?: boolean
+  /** Name of the copy button. */
+  copyLabel?: string
+  /** Name of the copy button just after copying. */
+  copiedLabel?: string
 }
 
 function ColorPickerInput({
   copyable = false,
+  copyLabel = "Copy color",
+  copiedLabel = "Color copied",
   className,
   onChange,
   onBlur,
@@ -988,8 +1011,8 @@ function ColorPickerInput({
       {copyable && (
         <button
           type="button"
-          aria-label={copied ? "Color copied" : "Copy color"}
-          title={copied ? "Copied" : "Copy color"}
+          aria-label={copied ? copiedLabel : copyLabel}
+          title={copied ? copiedLabel : copyLabel}
           onClick={copyValue}
           disabled={invalid}
           className="absolute top-1/2 end-[var(--hui-space-2)] inline-flex size-7 -translate-y-1/2 cursor-pointer pointer-coarse:after:absolute pointer-coarse:after:min-h-11 pointer-coarse:after:min-w-11 items-center justify-center rounded-[var(--hui-radius-1)] border-0 bg-transparent text-[var(--hui-color-foreground-base-secondary)] outline-none motion-safe:[transition:var(--hui-transition-interactive)] hover:bg-[var(--hui-color-background-base-primary-hover)] hover:text-[var(--hui-color-foreground-base-primary)] focus-visible:[outline:var(--hui-focus-ring)] disabled:pointer-events-none disabled:opacity-50"

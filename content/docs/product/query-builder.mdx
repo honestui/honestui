@@ -1,72 +1,17 @@
 ---
 title: Query Builder
-description: Build nested AND and OR conditions over your fields, as the advanced mode of Filter Bar.
+description: Build nested "and" and "or" conditions over your fields, as the advanced mode of Filter Bar.
 ---
 
 <ComponentPreview name="query-builder-demo" previewClassName="h-auto min-h-[360px]" />
 
 ## Overview
 
-QueryBuilder edits a tree of conditions. Each condition picks a field, an operator, and a value, and each group joins its conditions with "and" or "or". Groups can hold groups, so people can say "active or pending, and either over $1,000 or design work", which a row of filter chips cannot.
+Query Builder lets people write conditions such as "active or pending, and either over $1,000 or design work". Each condition picks a field, a comparison, and a value. Each group joins its conditions with "and" or "or", and groups can hold groups.
 
-It is the advanced mode of [Filter Bar](/docs/product/filter-bar), not a replacement for it. Most filtering is a few fields joined by "and", and Filter Bar handles that with less effort. Offer QueryBuilder behind an "Advanced" control for the cases that need "or" or nesting. Both read the same field definitions, and `filtersToQuery` and `queryToFilters` move between them without losing conditions.
+It is the advanced mode of [Filter Bar](/docs/product/filter-bar), which is easier for a few fields joined by "and". Both use the same field definitions, and people can move between them without losing conditions.
 
-The builder owns no data. It reports a JSON-serializable tree through `onValueChange`. Send the tree to your server, or filter rows in the browser with `matchesQuery`.
-
-## Anatomy
-
-<Anatomy title="QueryBuilder">
-  <AnatomyItem name="Root group" description="Labelled group holding the top-level conditions">
-    <AnatomyItem name="Joiner" description="Where, then the and/or select, then the chosen word repeated" />
-    <AnatomyItem name="Condition" description="One rule in a labelled group">
-      <AnatomyItem name="Field select" description="The field the condition tests" />
-      <AnatomyItem name="Operator select" description="The comparison, chosen from the field's operators" />
-      <AnatomyItem name="Value editor" description="Text, number, range, date, choice, or yes/no input" />
-      <AnatomyItem name="Remove" description="Icon button that removes the condition" />
-    </AnatomyItem>
-    <AnatomyItem name="Nested group" description="Inset panel with its own joiner, conditions, and Remove group" />
-    <AnatomyItem name="Add buttons" description="Add condition, and Add group while nesting is allowed" />
-  </AnatomyItem>
-</Anatomy>
-
-Installing `query-builder` brings `Button`, `Input`, `Select`, and the `filter-bar` types and utilities along as registry dependencies.
-
-## Behavior
-
-### Conditions and operators
-
-Fields are Filter Bar's `FilterDefinition` objects. A field's `type` chooses the value editor and its default operators, and `operators` narrows them the same way it does in Filter Bar. Text takes a text input, number a number input or a from–to pair for "Between", select and multi-select their options, date a date input, date-range a pair of dates, and boolean a yes/no select. "Is empty" and "Is not empty" hide the value editor.
-
-Changing the field resets the operator and value, because the old value may not fit the new field. Changing the operator keeps the value unless it switches between one value and a range.
-
-### Groups
-
-The second row of every group holds the select that switches the group between "and" and "or". Later rows repeat the word, so the whole group reads as a sentence. A new group starts with the opposite word from its parent, which is almost always the reason for adding it.
-
-`maxDepth`, which defaults to 2, is how many levels of groups may sit inside the root. Add group is hidden at the deepest level, and `0` turns grouping off.
-
-### Values in the tree
-
-Values follow Filter Bar's shapes, except that dates are `YYYY-MM-DD` strings, so the tree survives `JSON.stringify` and a round trip through a URL. `filtersToQuery` converts Filter Bar's `Date` values on the way in, and `queryToFilters` converts them back.
-
-`queryToFilters` returns `null` when the query uses "or", nesting, or two conditions on one field, since Filter Bar cannot show those. Keep the advanced view open in that case rather than dropping conditions.
-
-### Incomplete conditions
-
-A condition without a value is kept in the tree while people edit, but `matchesQuery`, `formatQuery`, and `pruneQuery` skip it, so a half-written condition never empties a table. Call `pruneQuery` before sending a tree to a server.
-
-## Accessibility
-
-Every group is a labelled group that states how it joins, such as "Group 2, match any", and every condition is a group named by its position, such as "Condition 2.1". Each control is named for the condition it belongs to, so "Operator for condition 2.1" makes sense without seeing the layout.
-
-Adding a condition or group moves focus to the new field select. Removing one moves focus to its neighbor, or to the group's Add condition button when it was the last. A visually hidden status line announces how many conditions and groups remain.
-
-| Key | Action |
-| --- | --- |
-| <kbd>Tab</kbd> | Move through joiners, fields, operators, values, and buttons in reading order |
-| <kbd>Enter</kbd>, <kbd>Space</kbd>, or <kbd>↓</kbd> | Open the focused select |
-| <kbd>↑</kbd> <kbd>↓</kbd> | Move between options in an open select |
-| <kbd>Escape</kbd> | Close the select without changing it |
+Query Builder holds no data. It gives you a tree you can save as JSON, send to a server, or use to filter rows in the browser.
 
 ## Installation
 
@@ -107,53 +52,90 @@ Adding a condition or group moves focus to the new field select. Removing one mo
 ## Usage
 
 ```tsx
+import * as React from "react"
+
 import {
-  QueryBuilder,
+  createQueryGroup,
   matchesQuery,
+  QueryBuilder,
   type QueryField,
-  type QueryGroup,
 } from "@/components/ui/query-builder/query-builder"
 
 const fields: QueryField[] = [
-  { key: "status", label: "Status", type: "multi-select", options: statusOptions },
+  {
+    key: "status",
+    label: "Status",
+    type: "multi-select",
+    options: [
+      { label: "Active", value: "active" },
+      { label: "Pending", value: "pending" },
+    ],
+  },
   { key: "amount", label: "Amount", type: "number", meta: { prefix: "$" } },
   { key: "createdAt", label: "Created", type: "date" },
 ]
 
-const [query, setQuery] = React.useState<QueryGroup>()
+type Order = { id: string; customer: string; status: string; amount: number; createdAt: string }
 
-<QueryBuilder fields={fields} value={query} onValueChange={setQuery} />
+export function OrderList({ orders }: { orders: Order[] }) {
+  const [query, setQuery] = React.useState(() => createQueryGroup("and", [], "root"))
+  const visible = orders.filter((order) => matchesQuery(order, query, fields))
 
-const visible = rows.filter((row) => matchesQuery(row, query, fields))
-```
-
-### As Filter Bar's advanced mode
-
-```tsx
-function openAdvanced() {
-  setQuery(filtersToQuery(filters, fields))
-}
-
-function closeAdvanced() {
-  const simple = queryToFilters(query, fields)
-  if (simple) {
-    setFilters(simple)
-    setQuery(null)
-  }
+  return (
+    <>
+      <QueryBuilder aria-label="Order conditions" fields={fields} value={query} onValueChange={setQuery} />
+      <ul>
+        {visible.map((order) => (
+          <li key={order.id}>{order.customer}</li>
+        ))}
+      </ul>
+    </>
+  )
 }
 ```
 
-### Reading the query aloud
-
-`formatQuery(query, fields)` returns one line, such as `Status is any of Active, Pending and (Amount greater than $1000 or Category is any of Design)`. Use it for a summary, a saved view's description, or a confirmation.
+- Fields are Filter Bar definitions. `custom` fields and `loadOptions` are not supported here.
+- A condition without a value stays in the tree while people edit. `matchesQuery` and `formatQuery` skip it. Call `pruneQuery` before you send the tree to a server, and validate it there.
+- `formatQuery(query, fields)` returns one line for a summary, such as `Status is any of Active, Pending and (Amount greater than $1000 or Category is any of Design)`.
 
 ## Examples
 
-### Advanced mode for Filter Bar
+### As Filter Bar's advanced mode
 
-The same fields drive both views. Turning on Advanced carries the filters into the builder. Turning it off is offered only while the query still fits Filter Bar.
+Turn on Advanced to carry the filters into the builder. Turning it off is offered only while the query still fits Filter Bar: `queryToFilters` returns `null` when it uses "or", a group, or one field twice.
 
 <ComponentPreview name="query-builder-filter-bar" previewClassName="h-auto min-h-[320px]" />
+
+### Every field type
+
+Text, one choice, several choices, a number range, a date, a date range, and yes or no. "Is empty" and "Is not empty" need no value. `maxDepth={0}` turns grouping off.
+
+<ComponentPreview name="query-builder-field-types" previewClassName="h-auto min-h-[460px]" />
+
+### Empty and disabled
+
+With no conditions, every row matches. `disabled` keeps a saved query readable.
+
+<ComponentPreview name="query-builder-states" previewClassName="h-auto min-h-[420px]" />
+
+## Behavior
+
+Changing a condition's field resets its comparison and value. Changing the comparison keeps the value, unless it moves between one value and a range.
+
+A new group starts with the opposite word from its parent. Add group is hidden at `maxDepth`.
+
+Dates in the tree are `YYYY-MM-DD` strings, so the tree survives JSON and URLs. `filtersToQuery` and `queryToFilters` convert Filter Bar's `Date` values for you.
+
+## Accessibility
+
+Every group states how it joins, such as "Group 2, match any", and every control names its condition, such as "Operator for condition 2.1". Adding moves focus to the new field select. Removing moves focus to a neighbor, or to Add condition. The number of conditions left is announced.
+
+| Key | Action |
+| --- | --- |
+| <kbd>Tab</kbd> | Move through joiners, fields, operators, values, and buttons in reading order |
+| <kbd>Enter</kbd>, <kbd>Space</kbd>, or <kbd>↓</kbd> | Open the focused select |
+| <kbd>↑</kbd> <kbd>↓</kbd> | Move between options in an open select |
+| <kbd>Escape</kbd> | Close the select without changing it |
 
 ## API reference
 
@@ -164,11 +146,11 @@ Accepts native div props beyond those listed.
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
 | `fields` | `QueryField[]` | Required | Filter Bar definitions the conditions can test. |
-| `value` | `QueryGroup` | — | Controlled query tree. |
+| `value` | `QueryGroup` | None | Controlled query tree. |
 | `defaultValue` | `QueryGroup` | Empty "and" group | Initial tree when uncontrolled. |
-| `onValueChange` | `(value) => void` | — | Called with the whole tree after each change. |
-| `maxDepth` | number | `2` | Levels of groups allowed inside the root. |
-| `disabled` | boolean | `false` | Keeps every control visible but inactive. |
+| `onValueChange` | `(value) => void` | None | Called with the whole tree after each change. |
+| `maxDepth` | `number` | `2` | Levels of groups allowed inside the root. `0` allows none. |
+| `disabled` | `boolean` | `false` | Keeps every control visible but inactive. |
 | `labels` | `Partial<QueryBuilderLabels>` | English | Replacement text, including operator names. |
 
 ### Functions
@@ -179,10 +161,12 @@ Accepts native div props beyond those listed.
 | `formatQuery` | `(query, fields, labels?) => string` | A one-line reading of the query. |
 | `filtersToQuery` | `(values, fields) => QueryGroup` | Filter Bar values as one "and" group. |
 | `queryToFilters` | `(query, fields) => FilterValue[] \| null` | Filter Bar values, or `null` when the query cannot be written that way. |
-| `pruneQuery` | `(query, fields) => QueryGroup` | Drops incomplete conditions and empty groups. |
-| `createQueryGroup` | `(combinator?, children?, id?) => QueryGroup` | A new group. |
+| `pruneQuery` | `(query, fields) => QueryGroup` | Drops incomplete conditions and empty groups, and unwraps groups of one. |
+| `createQueryGroup` | `(combinator?, children?, id?) => QueryGroup` | A new group. Pass an `id` for a group rendered on the server. |
 | `createQueryCondition` | `(field, id?) => QueryCondition` | A new condition with the field's default operator. |
-| `updateQueryNode`, `insertQueryNode`, `removeQueryNode` | Tree, id, … | Immutable edits by node id. |
+| `updateQueryNode` | `(root, id, update) => QueryGroup` | A new tree with one node replaced. |
+| `insertQueryNode` | `(root, groupId, node, index?) => QueryGroup` | A new tree with a node added to a group. |
+| `removeQueryNode` | `(root, id) => QueryGroup` | A new tree without a node. |
 | `countQuery` | `(query) => { conditions; groups }` | Totals below the root. |
 
 ### Types
@@ -194,3 +178,5 @@ Accepts native div props beyond those listed.
 | `QueryNode` | `QueryGroup \| QueryCondition` |
 | `QueryField` | Filter Bar's `FilterDefinition` |
 | `QueryBuilderLabels` | Every string the component writes |
+
+Condition values by field type: `string` for text and date, one option value for select, an array for multi-select, a number or `{ min?, max? }` for number, `{ from?, to? }` for date-range, and a boolean for boolean.

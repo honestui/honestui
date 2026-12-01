@@ -50,6 +50,9 @@ type TextScrambleRootProps = {
 
 const DEFAULT_CHARACTERS = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
 
+const CONTROL_SELECTOR =
+  'a[href], button, summary, [role="button"], [role="link"], [role="tab"], [role^="menuitem"], [role="option"], [tabindex]:not([tabindex="-1"])';
+
 type Frame = { resolved: number; glyphs: string[] } | null;
 
 function randomGlyph(characters: string) {
@@ -149,9 +152,22 @@ export function TextScramble({
     }
   });
 
-  const replay = () => {
+  const replay = useCallback(() => {
     if (!rafRef.current) play();
-  };
+  }, [play]);
+
+  // The text itself is rarely focusable, so a hover scramble also plays when
+  // the link or button around it gets keyboard focus.
+  useEffect(() => {
+    if (trigger !== "hover") return;
+    const control = rootRef.current?.parentElement?.closest<HTMLElement>(CONTROL_SELECTOR);
+    if (!control) return;
+    const onFocus = () => {
+      if (control.matches(":focus-visible")) replay();
+    };
+    control.addEventListener("focus", onFocus);
+    return () => control.removeEventListener("focus", onFocus);
+  }, [trigger, replay]);
 
   return (
     <Root

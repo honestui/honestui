@@ -1,15 +1,15 @@
 ---
 title: Silk
-description: Slow folds of satin with a soft sheen, in one or two colors.
+description: Fill a section with slow folds of satin in one or two colors.
 ---
 
 <ComponentPreview name="silk-demo" playground />
 
 ## Overview
 
-Silk draws a sheet of satin that folds and gathers slowly. Long folds run across the surface on `angle`, a soft sheen catches their crests, and the hollows fall into shade. With `secondaryColor`, the cloth shifts from one color to the other across the folds.
+Silk covers a surface with cloth that folds and gathers slowly. Contrast stays low, so a heading or a short line of copy reads well on top. Use it for a hero, a pricing card, or a sign-in panel.
 
-The shading stays low in contrast, so a heading or a short line of copy reads well on top. Use it as the background of a hero, a pricing card, or a sign-in panel. Unlike the line and dot backgrounds, Silk paints the whole surface.
+For a harder, reflective surface, use [Liquid Metal](/docs/shaders/liquid-metal).
 
 ## Installation
 
@@ -20,22 +20,34 @@ The shading stays low in contrast, so a heading or a short line of copy reads we
 ```tsx
 import { Silk } from "honestui/shaders"
 
-<Silk className="h-96" color="#2b3350" secondaryColor="#3b2f4d">
-  <div className="grid size-full place-items-center">
-    <h2 className="text-3xl font-medium text-white">Made to be touched.</h2>
-  </div>
-</Silk>
+export function SilkHero() {
+  return (
+    <Silk className="h-96 bg-[#2b3350]" color="#2b3350" secondaryColor="#3b2f4d">
+      <div className="grid size-full place-items-center">
+        <h2 className="text-3xl font-medium text-white">Made to be touched.</h2>
+      </div>
+    </Silk>
+  )
+}
 ```
 
-Children render above the cloth. Deep colors with a white sheen give the classic satin look; for a light page, use pale colors and a lower `sheen` so the highlight does not wash out.
+Give the container a background close to `color`. It shows when WebGL is unavailable.
+
+## Examples
+
+### Pale card
+
+For a light surface, use pale colors with a lower `sheen` and `depth`.
+
+<ComponentPreview name="silk-card" previewClassName="h-auto min-h-[200px]" />
 
 ## Accessibility
 
-Silk is decorative and its canvas is hidden from assistive technology. Put text and actions in normal HTML, and check text contrast against both the shaded folds and the brightest sheen.
+The canvas is hidden from screen readers. A still frame shows when the reader prefers reduced motion, and drawing stops while the effect is off screen or the tab is hidden.
 
-The effect pauses while it is offscreen or the tab is hidden, and shows a still frame when the user prefers reduced motion. Without WebGL the container shows only its own background, so give it a CSS background color close to `color`.
+Put text and actions in HTML, and check contrast against both the shaded folds and the brightest sheen.
 
-## API Reference
+## API reference
 
 <ApiTable>
   <ApiRow name="color" type="string" default='"#2b3350"'>Main color of the cloth. Any CSS color.</ApiRow>

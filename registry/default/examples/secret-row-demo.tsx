@@ -55,12 +55,16 @@ function wait(milliseconds: number) {
   return new Promise((resolve) => window.setTimeout(resolve, milliseconds))
 }
 
-function randomTail(length: number) {
-  const alphabet = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz0123456789"
-  return Array.from({ length }, () => alphabet[Math.floor(Math.random() * alphabet.length)]).join("")
-}
+// New values for this preview. A server would generate them.
+const replacements = [
+  "Qm7Tz2LpX9cV4nB8wR1yK6hD3sF0",
+  "aT5gYw8Jc2Nd6RkE9uHq4ZxM7pV1",
+  "Lb3Sv6Wf1Kj9PzC4mXe8QyU2tGh5",
+]
 
 export default function SecretRowDemo() {
+  const rotations = React.useRef(0)
+
   return (
     <SecretList aria-label="API keys" className="max-w-xl">
       {sampleKeys.map((key) => (
@@ -74,7 +78,9 @@ export default function SecretRowDemo() {
           }}
           onRotate={async (secret) => {
             await wait(900)
-            const value = `${secret.prefix ?? ""}${randomTail(28)}`
+            const tail = replacements[rotations.current % replacements.length]
+            rotations.current += 1
+            const value = `${secret.prefix ?? ""}${tail}`
             values[secret.id] = value
             return { value }
           }}

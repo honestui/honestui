@@ -2,8 +2,8 @@
 
 import * as React from "react"
 
-import { LoaderCircle as LoaderCircleIcon } from "honestui/icons"
 import { Label } from "@/registry/default/ui/label"
+import { Spinner } from "@/registry/default/ui/spinner"
 import { Switch } from "@/registry/default/ui/switch"
 
 async function savePreference(enabled: boolean): Promise<void> {
@@ -19,12 +19,13 @@ export default function SwitchPendingDemo() {
   const [failed, setFailed] = React.useState(false)
 
   const onCheckedChange = async (next: boolean) => {
+    setChecked(next)
     setPending(true)
     setFailed(false)
     try {
       await savePreference(next)
-      setChecked(next)
     } catch {
+      setChecked(!next)
       setFailed(true)
     } finally {
       setPending(false)
@@ -36,16 +37,11 @@ export default function SwitchPendingDemo() {
       <Label className="gap-2">
         <Switch
           checked={checked}
-          disabled={pending}
+          readOnly={pending}
           onCheckedChange={onCheckedChange}
         />
-        {pending && (
-          <LoaderCircleIcon
-            className="size-4 animate-spin text-muted-foreground"
-            aria-hidden="true"
-          />
-        )}
         Marketing emails
+        {pending && <Spinner decorative size="sm" />}
       </Label>
       <p className="text-sm text-muted-foreground" role="status">
         {pending

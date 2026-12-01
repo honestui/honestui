@@ -1,6 +1,7 @@
 "use client";
 
 import {
+  ChartIcons,
   escapeHtml,
   tooltipBaseOption,
   tooltipIndicatorHtml,
@@ -520,7 +521,7 @@ function buildOption(ctx: BuildContext): EChartsOption {
         row(
           typeof item?.label === "string" ? item.label : kind === "up" ? "Up" : "Down",
           `${sign}${format(Math.abs(change))} (${sign}${Math.abs(pct).toFixed(2)}%)`,
-          tooltipIndicatorHtml(kind, item ? getColorsCount(item) : 1),
+          tooltipIndicatorHtml(kind, item ? getColorsCount(item) : 1, item?.icon),
         ),
         row("Open", format(candle.open)),
         row("High", format(candle.high)),
@@ -879,6 +880,7 @@ export function CandlestickChart<TData extends Record<string, unknown>>({
       aria-busy={isLoading}
     >
       <style dangerouslySetInnerHTML={{ __html: css }} />
+      <ChartIcons config={config} />
       <div className="relative min-h-0 w-full flex-1" role="img" aria-label={ariaLabel ?? defaultAriaLabel}>
         <div ref={mountRef} className="h-full min-h-0 w-full" />
       </div>

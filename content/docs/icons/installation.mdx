@@ -4,36 +4,11 @@ metaTitle: Install icons and assets
 description: Add Honest UI icons, logos, and vectors to your React project.
 ---
 
-Icons, logos, and vectors are distributed with `honestui`. They require no stylesheet or provider.
+Icons, logos, and vectors all come with the `honestui` package. They need React, and no stylesheet or setup.
 
-## Steps
+<CommandBlock commands={["honestui"]} />
 
-<Steps>
-  <Step>
-    <StepTitle>Install the package</StepTitle>
-    <StepContent>
-      <StepDescription>
-        Install `honestui` once from your project root. All three collections are included.
-      </StepDescription>
-      <CommandBlock commands={["honestui"]} />
-    </StepContent>
-  </Step>
-
-  <Step>
-    <StepTitle>Choose a collection</StepTitle>
-    <StepContent>
-      <StepDescription>
-        Use Icons for interface symbols, Logos for identities, or Vectors for decorative artwork. Open a collection to search it by name, or pick a category from the sidebar.
-      </StepDescription>
-    </StepContent>
-  </Step>
-
-  <Step>
-    <StepTitle>Import from its entry point</StepTitle>
-    <StepContent>
-      <StepDescription>
-        Each collection has a dedicated entry point so named imports remain clear and tree-shakeable.
-      </StepDescription>
+Then import what you need by name:
 
 ```tsx
 import { Search } from "honestui/icons";
@@ -44,25 +19,19 @@ export function AssetRow() {
   return (
     <div className="flex items-center gap-4">
       <Search size={20} aria-hidden="true" />
-      <Vercel size={24} aria-label="Vercel" />
+      <Vercel size={24} role="img" aria-label="Vercel" />
       <Abstract1Shapes className="size-12" aria-hidden="true" />
     </div>
   );
 }
 ```
 
-    </StepContent>
-  </Step>
-</Steps>
+| Import from | For |
+| --- | --- |
+| `honestui/icons` | Symbols for actions, navigation, and status |
+| `honestui/logos` | Brand marks and wordmarks |
+| `honestui/vectors` | Shapes, patterns, and illustrations |
 
-## Entry points
+Use these paths, not the package root.
 
-- `honestui/icons` exports interface icons, icon metadata, and `allIcons`.
-- `honestui/logos` exports logos and wordmarks, logo metadata, and `allLogos`.
-- `honestui/vectors` exports decorative vectors, vector metadata, and `allVectors`.
-
-Import directly from an entry point rather than the package root. No CSS import, asset loader, SVG configuration, or runtime initialization is needed.
-
-## React requirements
-
-The assets are React SVG components and use the React JSX runtime. Your application must provide the compatible `react` and `react-dom` peer dependencies listed by `honestui`.
+Find names in the [icon](/docs/icons), [logo](/docs/icons/logos), and [vector](/docs/icons/vectors) browsers, then read [Usage](/docs/icons/usage).

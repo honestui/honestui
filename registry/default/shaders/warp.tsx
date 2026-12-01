@@ -3,6 +3,7 @@
 import React, { useMemo } from "react";
 import { usePrefersReducedMotion } from "./use-prefers-reduced-motion";
 import { GLSL_NOISE, prepareColorList, useFullscreenShader } from "./use-fullscreen-shader";
+import { ShaderContainerStyle, shaderClass } from "./shader-container";
 
 export type WarpPattern = "fbm" | "ridged" | "marble";
 
@@ -165,12 +166,15 @@ const Warp: React.FC<WarpProps> = ({
   });
 
   return (
-    <div
-      aria-hidden="true"
-      ref={containerRef}
-      className={`relative size-full overflow-hidden ${className}`.trim()}
-      style={{ position: "relative", width: "100%", height: "100%", overflow: "hidden" }}
-    />
+    <>
+      <ShaderContainerStyle />
+      <div
+        aria-hidden="true"
+        ref={containerRef}
+        className={shaderClass(className)}
+        style={{ overflow: "hidden" }}
+      />
+    </>
   );
 };
 

@@ -3,6 +3,7 @@
 import React, { useCallback, useEffect, useId, useMemo, useRef, useState, useSyncExternalStore } from "react";
 
 import { usePrefersReducedMotion } from "./use-prefers-reduced-motion";
+import { ShaderContainerStyle, shaderClass } from "./shader-container";
 
 export type LiquidGlassMode = "refract" | "blur";
 
@@ -287,122 +288,125 @@ export function LiquidGlass({
   const fullHeight = size ? size.height + margin * 2 : 0;
 
   return (
-    <div
-      {...props}
-      ref={setRefs}
-      data-slot="liquid-glass"
-      data-mode={refracting ? "refract" : "blur"}
-      className={["relative overflow-hidden", className].filter(Boolean).join(" ")}
-      onPointerMove={handlePointerMove}
-      onPointerLeave={handlePointerLeave}
-      style={
-        {
-          borderRadius: radius,
-          "--liquid-glass-light": `${light}deg`,
-          transition: reducedMotion ? undefined : "--liquid-glass-light 420ms cubic-bezier(0.2, 0.8, 0.2, 1)",
-          boxShadow: shadow
-            ? "0 0 0 0.5px rgba(0,0,0,0.08), 0 18px 40px -18px rgba(0,0,0,0.35), 0 4px 12px -4px rgba(0,0,0,0.14)"
-            : undefined,
-          ...style,
-        } as React.CSSProperties
-      }
-    >
-      {refracting ? (
-        <svg aria-hidden="true" focusable="false" width="0" height="0" className="pointer-events-none absolute">
-          <filter
-            id={filterId}
-            x={-margin}
-            y={-margin}
-            width={fullWidth}
-            height={fullHeight}
-            filterUnits="userSpaceOnUse"
-            primitiveUnits="userSpaceOnUse"
-            colorInterpolationFilters="sRGB"
-          >
-            <feImage
-              href={map}
+    <>
+      <ShaderContainerStyle />
+      <div
+        {...props}
+        ref={setRefs}
+        data-slot="liquid-glass"
+        data-mode={refracting ? "refract" : "blur"}
+        className={shaderClass(`overflow-hidden ${className ?? ""}`.trim(), false)}
+        onPointerMove={handlePointerMove}
+        onPointerLeave={handlePointerLeave}
+        style={
+          {
+            borderRadius: radius,
+            "--liquid-glass-light": `${light}deg`,
+            transition: reducedMotion ? undefined : "--liquid-glass-light 420ms cubic-bezier(0.2, 0.8, 0.2, 1)",
+            boxShadow: shadow
+              ? "0 0 0 0.5px rgba(0,0,0,0.08), 0 18px 40px -18px rgba(0,0,0,0.35), 0 4px 12px -4px rgba(0,0,0,0.14)"
+              : undefined,
+            ...style,
+          } as React.CSSProperties
+        }
+      >
+        {refracting ? (
+          <svg aria-hidden="true" focusable="false" width="0" height="0" className="pointer-events-none absolute">
+            <filter
+              id={filterId}
               x={-margin}
               y={-margin}
               width={fullWidth}
               height={fullHeight}
-              preserveAspectRatio="none"
-              result="map"
+              filterUnits="userSpaceOnUse"
+              primitiveUnits="userSpaceOnUse"
+              colorInterpolationFilters="sRGB"
+            >
+              <feImage
+                href={map}
+                x={-margin}
+                y={-margin}
+                width={fullWidth}
+                height={fullHeight}
+                preserveAspectRatio="none"
+                result="map"
+              />
+              <feGaussianBlur in="SourceGraphic" stdDeviation={blur / 2} edgeMode="duplicate" result="frosted" />
+              <feColorMatrix in="frosted" type="saturate" values={String(saturation)} result="source" />
+              {spread > 0 ? (
+                <>
+                  <feDisplacementMap in="source" in2="map" scale={displacement * (1 + spread * 0.12)} xChannelSelector="R" yChannelSelector="G" result="shiftRed" />
+                  <feColorMatrix in="shiftRed" type="matrix" values="1 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0" result="red" />
+                  <feDisplacementMap in="source" in2="map" scale={displacement} xChannelSelector="R" yChannelSelector="G" result="shiftGreen" />
+                  <feColorMatrix in="shiftGreen" type="matrix" values="0 0 0 0 0  0 1 0 0 0  0 0 0 0 0  0 0 0 1 0" result="green" />
+                  <feDisplacementMap in="source" in2="map" scale={displacement * (1 - spread * 0.12)} xChannelSelector="R" yChannelSelector="G" result="shiftBlue" />
+                  <feColorMatrix in="shiftBlue" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 1 0 0  0 0 0 1 0" result="blue" />
+                  <feBlend in="red" in2="green" mode="screen" result="redGreen" />
+                  <feBlend in="redGreen" in2="blue" mode="screen" />
+                </>
+              ) : (
+                <feDisplacementMap in="source" in2="map" scale={displacement} xChannelSelector="R" yChannelSelector="G" />
+              )}
+            </filter>
+          </svg>
+        ) : null}
+        <div
+          aria-hidden="true"
+          data-slot="liquid-glass-backdrop"
+          className="pointer-events-none absolute"
+          style={{
+            inset: 0,
+            borderRadius: "inherit",
+            backdropFilter: backdrop,
+            WebkitBackdropFilter: backdrop,
+          }}
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0"
+          style={{ borderRadius: "inherit", background: tintColor }}
+        />
+        {rimStrength > 0 ? (
+          <>
+            <div
+              aria-hidden="true"
+              data-slot="liquid-glass-sheen"
+              className="pointer-events-none absolute inset-0"
+              style={{
+                borderRadius: "inherit",
+                padding: Math.max(6, bezelWidth * 0.55),
+                background: rimBackground(rimStrength * 0.32),
+                filter: "blur(6px)",
+                ...ringMask,
+              }}
             />
-            <feGaussianBlur in="SourceGraphic" stdDeviation={blur / 2} edgeMode="duplicate" result="frosted" />
-            <feColorMatrix in="frosted" type="saturate" values={String(saturation)} result="source" />
-            {spread > 0 ? (
-              <>
-                <feDisplacementMap in="source" in2="map" scale={displacement * (1 + spread * 0.12)} xChannelSelector="R" yChannelSelector="G" result="shiftRed" />
-                <feColorMatrix in="shiftRed" type="matrix" values="1 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0" result="red" />
-                <feDisplacementMap in="source" in2="map" scale={displacement} xChannelSelector="R" yChannelSelector="G" result="shiftGreen" />
-                <feColorMatrix in="shiftGreen" type="matrix" values="0 0 0 0 0  0 1 0 0 0  0 0 0 0 0  0 0 0 1 0" result="green" />
-                <feDisplacementMap in="source" in2="map" scale={displacement * (1 - spread * 0.12)} xChannelSelector="R" yChannelSelector="G" result="shiftBlue" />
-                <feColorMatrix in="shiftBlue" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 1 0 0  0 0 0 1 0" result="blue" />
-                <feBlend in="red" in2="green" mode="screen" result="redGreen" />
-                <feBlend in="redGreen" in2="blue" mode="screen" />
-              </>
-            ) : (
-              <feDisplacementMap in="source" in2="map" scale={displacement} xChannelSelector="R" yChannelSelector="G" />
-            )}
-          </filter>
-        </svg>
-      ) : null}
-      <div
-        aria-hidden="true"
-        data-slot="liquid-glass-backdrop"
-        className="pointer-events-none absolute"
-        style={{
-          inset: 0,
-          borderRadius: "inherit",
-          backdropFilter: backdrop,
-          WebkitBackdropFilter: backdrop,
-        }}
-      />
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0"
-        style={{ borderRadius: "inherit", background: tintColor }}
-      />
-      {rimStrength > 0 ? (
-        <>
-          <div
-            aria-hidden="true"
-            data-slot="liquid-glass-sheen"
-            className="pointer-events-none absolute inset-0"
-            style={{
-              borderRadius: "inherit",
-              padding: Math.max(6, bezelWidth * 0.55),
-              background: rimBackground(rimStrength * 0.32),
-              filter: "blur(6px)",
-              ...ringMask,
-            }}
-          />
-          <div
-            aria-hidden="true"
-            data-slot="liquid-glass-rim"
-            className="pointer-events-none absolute inset-0"
-            style={{
-              borderRadius: "inherit",
-              padding: 1.25,
-              background: rimBackground(rimStrength),
-              ...ringMask,
-            }}
-          />
-        </>
-      ) : null}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0"
-        style={{
-          borderRadius: "inherit",
-          boxShadow:
-            "inset 0 0 0 0.5px rgba(255,255,255,0.28), inset 0 1px 0 rgba(255,255,255,0.22), inset 0 -12px 24px -18px rgba(0,0,0,0.22)",
-        }}
-      />
-      <div data-slot="liquid-glass-content" className="relative">
-        {children}
+            <div
+              aria-hidden="true"
+              data-slot="liquid-glass-rim"
+              className="pointer-events-none absolute inset-0"
+              style={{
+                borderRadius: "inherit",
+                padding: 1.25,
+                background: rimBackground(rimStrength),
+                ...ringMask,
+              }}
+            />
+          </>
+        ) : null}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0"
+          style={{
+            borderRadius: "inherit",
+            boxShadow:
+              "inset 0 0 0 0.5px rgba(255,255,255,0.28), inset 0 1px 0 rgba(255,255,255,0.22), inset 0 -12px 24px -18px rgba(0,0,0,0.22)",
+          }}
+        />
+        <div data-slot="liquid-glass-content" className="relative">
+          {children}
+        </div>
       </div>
-    </div>
+    </>
   );
 }
 

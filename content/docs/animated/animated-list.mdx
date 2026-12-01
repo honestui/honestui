@@ -1,13 +1,15 @@
 ---
 title: Animated List
-description: Reveal items one at a time with the newest on top, as a column or a stack of notifications.
+description: A feed that reveals items one at a time, newest on top, as a column or a stack of notifications.
 ---
 
 <ComponentPreview name="animated-list-demo" />
 
 ## Overview
 
-Animated List shows a feed arriving. Items appear one at a time at a steady pace, the newest springs in at the top, and older items move down or leave once the list reaches its maximum. The `stack` layout piles items like notifications, with older ones tucked behind the newest. Items added to the list later join the queue, so it also works for live feeds.
+Animated List shows a feed arriving. The newest item springs in at the top, and older items move down or leave once the list is full. The stack layout tucks older items behind the newest one, like notifications on a phone.
+
+Use it for activity, notifications, or a product demo of either. For brief messages that appear over the page and go away, use a [toast](/docs/components/toast).
 
 ## Installation
 
@@ -18,20 +20,40 @@ Animated List shows a feed arriving. Items appear one at a time at a steady pace
 ```tsx
 import { AnimatedList } from "@/components/animated/animated-list"
 
-<AnimatedList delay={1000} maxVisible={4} layout="stack" live>
-  {notifications.map((item) => (
-    <NotificationCard key={item.id} {...item} />
-  ))}
-</AnimatedList>
+const notifications = [
+  { id: "signup", text: "maria@lumen.studio joined Pro" },
+  { id: "payment", text: "Northwind paid $1,240.00" },
+  { id: "deploy", text: "Deploy succeeded on main" },
+]
+
+export function Notifications() {
+  return (
+    <AnimatedList delay={1000} maxVisible={4}>
+      {notifications.map((item) => (
+        <p key={item.id} className="rounded-xl border bg-card p-3">{item.text}</p>
+      ))}
+    </AnimatedList>
+  )
+}
 ```
 
-Pass items oldest first, each with a stable `key`. Set `delay` to `0` to show every item at once and animate only new arrivals.
+Pass items oldest first, each with a stable `key`. Items are revealed one at a time, and items you add later join the queue.
+
+Give the wrapper a fixed height so the page below doesn't move as the list grows.
+
+## Examples
+
+### Live feed
+
+Set `delay={0}` when the list is already full and only new arrivals should animate. `live` announces each one.
+
+<ComponentPreview name="animated-list-live" />
 
 ## Accessibility
 
-Set `live` when new items matter to the reader, such as notifications: the list becomes a polite live region that announces additions without interrupting. In the stack layout, items tucked behind the newest one are hidden from assistive technology because they are not readable on screen. With reduced motion enabled, items fade in without scaling or sliding.
+Set `live` when new items matter, such as notifications. Screen readers then announce each addition without interrupting. In the stack layout, items tucked behind the newest one are hidden from screen readers. With reduced motion, items fade in without scaling or sliding.
 
-## API Reference
+## API reference
 
 <ApiTable>
   <ApiRow name="children" type="ReactNode" required>Items in arrival order, oldest first, each with a stable key.</ApiRow>

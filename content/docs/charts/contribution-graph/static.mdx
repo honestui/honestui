@@ -1,6 +1,6 @@
 ---
 title: Contribution Graph
-description: A composable calendar heatmap for showing daily activity across weeks and months.
+description: A calendar of small squares that shows daily activity across weeks and months.
 image: /og/og-image.png
 links:
   github: https://github.com/honestui/honestui/blob/main/registry/default/charts/contribution-graph.tsx
@@ -8,21 +8,11 @@ links:
   api: https://echarts.apache.org/en/option.html#calendar
 ---
 
-<ComponentPreview title="Basic Contribution Graph" name="ex-echarts-contribution-graph" />
+<ComponentPreview title="A year of commits" name="ex-echarts-contribution-graph" />
 
 ## Overview
 
-Use a contribution graph to show daily activity over a long period: commits, workouts, orders, or support load. Each day is a cell in a week column, so streaks, weekly rhythms, quiet seasons, and holidays stand out at a glance. It answers "how consistent was this?" better than a line chart, which hides the day-of-week pattern.
-
-## Anatomy
-
-`ContributionGraph` owns the daily data, the date range, the first day of the week, and the loading state. Every day in the range is drawn; days without data are empty. Add `Cells` for size, gaps, and levels, `Months` and `Weekdays` for labels, `Legend` for the "Less … More" scale, and `Tooltip` for the date and value of a day. Rows on the same day add up.
-
-Cells take discrete levels from the value's `config` color: a single color steps from 30% to full opacity, and a multi-stop color uses one stop per level. The empty level is a faint wash of the foreground.
-
-## Accessibility
-
-When `ariaLabel` is omitted, the generated name gives the date range, the total, and the number of active days. Levels differ in lightness as well as hue, and the legend shows every level in order. The tooltip is pointer-operated, so summarize streaks, totals, or busy days in nearby text when people need them.
+Use a contribution graph to show daily activity over months: commits, workouts, orders, or support requests. Each square is a day, each column is a week, and stronger colors mean more activity. Streaks, quiet seasons, and weekly habits stand out. For the trend of a total, use a [Line Chart](/docs/charts/line-chart/static).
 
 ## Installation
 
@@ -30,43 +20,76 @@ When `ariaLabel` is omitted, the generated name gives the date range, the total,
 
 ## Usage
 
-The data has one row per day, or several rows per day that add up. `dateKey` holds a `YYYY-MM-DD` string, a timestamp, or a Date.
-
 ```tsx
 import { ContributionGraph, type ChartConfig } from "honestui/charts";
+
+const data = [
+  { date: "2025-03-03", commits: 4 },
+  { date: "2025-03-04", commits: 7 },
+  { date: "2025-03-06", commits: 2 },
+];
+
+const chartConfig = {
+  commits: { label: "Commits", colors: { light: ["#16a34a"], dark: ["#22c55e"] } },
+} satisfies ChartConfig;
+
+export function Commits() {
+  return (
+    <ContributionGraph
+      data={data}
+      config={chartConfig}
+      dateKey="date"
+      valueKey="commits"
+      range={2025}
+      className="h-48 w-full"
+    >
+      <ContributionGraph.Months />
+      <ContributionGraph.Weekdays />
+      <ContributionGraph.Legend />
+      <ContributionGraph.Tooltip />
+      <ContributionGraph.Cells />
+    </ContributionGraph>
+  );
+}
 ```
 
-```tsx
-<ContributionGraph
-  data={data}
-  config={chartConfig}
-  dateKey="date"
-  valueKey="commits"
-  range={2025}
->
-  <ContributionGraph.Months />
-  <ContributionGraph.Weekdays />
-  <ContributionGraph.Legend />
-  <ContributionGraph.Tooltip />
-  <ContributionGraph.Cells />
-</ContributionGraph>
-```
+- Dates can be `YYYY-MM-DD` strings, timestamps, or Date objects. A `YYYY-MM-DD` string stays on its day in every time zone.
+- Rows on the same day are added together. Days without a row count as zero.
+- Without `range`, the graph shows the 365 days ending on the latest day in `data`.
+- Squares fit the width and height, from 4px up to `maxSize`.
+- With one color, levels step from 30% to full strength. With several colors, the levels are spread across them.
 
-Without `range`, the graph shows the 52 weeks ending on the latest day in `data`. Cells grow to fill the container's width, up to `maxSize`, and the whole block is centered.
+## Examples
 
-### Thresholds and Week Start
+### Custom levels and a Monday start
 
-<ComponentPreview title="thresholds and weekStart={1}" name="ex-thresholds-echarts-contribution-graph" />
+By default the busiest day sets the scale. `thresholds` fixes where each level starts instead, so a run of 8 km always gets the same color. Weeks start on Monday and four colors mark the levels.
 
-By default, levels split the range from zero to the busiest day evenly. Pass `thresholds` to set the lower bound of each level yourself, which keeps levels stable as data changes. This example starts weeks on Monday, labels every weekday, uses a four-stop color, and renames the legend ends.
+<ComponentPreview title="Daily running distance" name="ex-thresholds-echarts-contribution-graph" />
 
-### Loading State
+### Short range in another language
 
-<ComponentPreview title="isLoading='true'" name="ex-loading-state-echarts-contribution-graph" />
+Larger squares suit a shorter period. Month names, day names, dates, and the legend can all be translated.
 
-Pass `isLoading` to reserve the layout with a neutral cell pattern and the same loading treatment as the other Honest UI charts.
+<ComponentPreview title="Three months in French" name="ex-localized-echarts-contribution-graph" />
 
-## API Reference
+### Choose a day
+
+Select a square to see that day's detail, or step with the buttons. The squares respond to a pointer only, so the buttons let people reach every day from the keyboard.
+
+<ComponentPreview title="Orders by day" name="ex-select-echarts-contribution-graph" />
+
+### Loading
+
+A gray pattern holds the space while data arrives.
+
+<ComponentPreview title="Loading" name="ex-loading-state-echarts-contribution-graph" />
+
+## Accessibility
+
+By default a screen reader hears the date range, the total, and the number of active days. Tooltips and clicks need a pointer, so summarize streaks or busy days in nearby text and provide another control for `onDayClick`. In a multi-color scale, choose colors that also get steadily lighter or darker.
+
+## API reference
 
 <ApiHeading>ContributionGraph</ApiHeading>
 
@@ -84,7 +107,7 @@ Pass `isLoading` to reserve the layout with a neutral cell pattern and the same 
     The numeric field counted on each day.
   </ApiRow>
   <ApiRow name="range" type="number | [start, end]">
-    A year, or a pair of days. Defaults to the 52 weeks ending on the latest day in `data`.
+    A year, or a pair of days. Defaults to the 365 days ending on the latest day in `data`.
   </ApiRow>
   <ApiRow name="weekStart" type="0 | 1 | 2 | 3 | 4 | 5 | 6" default="0">
     First day of each week column, where 0 is Sunday and 1 is Monday.
@@ -102,7 +125,7 @@ Pass `isLoading` to reserve the layout with a neutral cell pattern and the same 
     Accessible name for the canvas chart. A summary of the range and total is generated when omitted.
   </ApiRow>
   <ApiRow name="onDayClick" type="(day: ContributionDay&lt;TData&gt;) => void">
-    Fires when a day is selected and `Cells` has `isClickable`.
+    Fires when a day is clicked and `Cells` has `isClickable`.
   </ApiRow>
   <ApiRow name="chartOptions" type="Record<string, unknown>">
     Escape hatch merged over the generated ECharts option object.
@@ -119,13 +142,13 @@ Pass `isLoading` to reserve the layout with a neutral cell pattern and the same 
     Space between cells in pixels.
   </ApiRow>
   <ApiRow name="levels" type="number" default="4">
-    Number of colored levels above the empty level.
+    Number of colored levels above zero.
   </ApiRow>
   <ApiRow name="thresholds" type="number[]">
     Lower bound of each colored level, ascending. Overrides `levels`.
   </ApiRow>
   <ApiRow name="maxSize" type="number" default="14">
-    Largest cell size in pixels. Cells shrink to fit the container.
+    Largest cell size in pixels. Cells shrink to fit the container, to no less than 4px.
   </ApiRow>
   <ApiRow name="isClickable" type="boolean" default="false">
     Enables the pointer cursor and `onDayClick`.

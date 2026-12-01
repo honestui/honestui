@@ -43,6 +43,8 @@ export type OnboardingChecklistLabels = {
   markDone: (title: string) => string
   autoDone: string
   autoPending: string
+  /** An open step the person cannot tick, without `onCompletedChange`. */
+  notDone: string
   skip: string
   restoreStep: string
   skipped: (count: number) => string

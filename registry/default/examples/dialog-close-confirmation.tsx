@@ -51,20 +51,21 @@ export default function DialogCloseConfirmationDemo() {
         <DialogHeader>
           <DialogTitle>New message</DialogTitle>
           <DialogDescription>
-            Type something and try closing.
+            Write something, then try to close it.
           </DialogDescription>
         </DialogHeader>
         <Form
           className="grid"
           onSubmit={(event) => {
             event.preventDefault()
-            // Close the dialog when submitting
+            setValue("")
             setDialogOpen(false)
           }}
         >
           <DialogBody>
             <Field>
               <Textarea
+                aria-label="Message"
                 value={value}
                 onChange={(e) => setValue(e.target.value)}
               />
@@ -74,14 +75,7 @@ export default function DialogCloseConfirmationDemo() {
             <DialogClose render={<Button variant="ghost" />}>
               Cancel
             </DialogClose>
-            <Button
-              onClick={() => {
-                setValue("")
-                setDialogOpen(false)
-              }}
-            >
-              Send
-            </Button>
+            <Button type="submit">Send</Button>
           </DialogFooter>
         </Form>
       </DialogPopup>
@@ -90,16 +84,16 @@ export default function DialogCloseConfirmationDemo() {
       <AlertDialog open={confirmOpen} onOpenChange={setConfirmOpen}>
         <AlertDialogPopup>
           <AlertDialogHeader>
-            <AlertDialogTitle>Discard changes?</AlertDialogTitle>
+            <AlertDialogTitle>Discard this message?</AlertDialogTitle>
           </AlertDialogHeader>
           <AlertDialogBody>
             <AlertDialogDescription>
-              Your message will be lost.
+              What you wrote will be lost.
             </AlertDialogDescription>
           </AlertDialogBody>
           <AlertDialogFooter>
             <AlertDialogClose render={<Button variant="ghost" />}>
-              Go back
+              Keep writing
             </AlertDialogClose>
             <Button
               onClick={() => {

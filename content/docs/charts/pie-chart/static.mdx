@@ -1,6 +1,6 @@
 ---
 title: Pie Chart
-description: Show a simple part-to-whole relationship with a small number of categories.
+description: Show how a few categories make up one whole, as a pie, donut, or half donut.
 image: /og/pie-chart.png
 links:
   github: https://github.com/honestui/honestui/blob/main/registry/default/charts/pie-chart.tsx
@@ -8,173 +8,132 @@ links:
   api: https://echarts.apache.org/en/option.html
 ---
 
-<ComponentPreview title="Basic Chart" name="ex-echarts-pie-chart"  />
+<ComponentPreview title="Trail visits by activity" name="ex-echarts-pie-chart" />
 
 ## Overview
 
-Use a pie or donut chart to show a simple part-to-whole relationship with a small number of categories. Use a bar chart when values are close, there are many categories, or precise comparison matters.
+A pie or donut chart shows how a few categories make up one whole. It works best with two to five categories of clearly different sizes.
 
-## Anatomy
-
-`PieChart` owns the data, configuration, selection, and loading state. `Pie` controls the sectors and their geometry, while optional `Label`, `Legend`, `Tooltip`, `Center`, and `Background` parts add context.
-
-## Accessibility
-
-Canvas charts need a nearby text summary or data table when exact values or proportions are important. Label sectors directly when space allows and pair every color with a category name and value. Tooltip and direct sector selection are pointer-operated; provide equivalent controls when those interactions are required.
+Use a [bar chart](/docs/charts/bar-chart/static) when values are close, there are many categories, or exact comparison matters. Use a [category bar](/docs/charts/category-bar/static) for a split in a small space.
 
 ## Installation
 
 <CommandBlock commands={["honestui"]} />
 
-## Usage
+Load `honestui/charts.css` once in your app. See <Link href="/docs/charts/installation">Installation</Link>.
 
-`<PieChart>` owns the data, theme configuration, and shared state. Add a legend, tooltip, background, and one `<PieChart.Pie>` part as needed. The Pie sets its radius, spacing, corners, labels, and selection behavior.
+## Usage
 
 ```tsx
 import { PieChart, type ChartConfig } from "honestui/charts";
-```
 
-```tsx
 const data = [
-  { category: "hiking", visits: 320 },
-  { category: "cycling", visits: 245 },
-  { category: "running", visits: 190 },
+  { activity: "hiking", visits: 320 },
+  { activity: "cycling", visits: 245 },
+  { activity: "running", visits: 190 },
 ];
 
 const chartConfig = {
-  hiking: {
-    label: "Hiking",
-    colors: { light: ["#3b82f6"], dark: ["#60a5fa"] },
-  },
-  cycling: {
-    label: "Cycling",
-    colors: { light: ["#10b981"], dark: ["#34d399"] },
-  },
-  running: {
-    label: "Running",
-    colors: { light: ["#f59e0b"], dark: ["#fbbf24"] },
-  },
+  hiking: { label: "Hiking", colors: { light: ["#3b82f6"], dark: ["#60a5fa"] } },
+  cycling: { label: "Cycling", colors: { light: ["#10b981"], dark: ["#34d399"] } },
+  running: { label: "Running", colors: { light: ["#f59e0b"], dark: ["#fbbf24"] } },
 } satisfies ChartConfig;
+
+export function TrailUsageChart() {
+  return (
+    <PieChart
+      data={data}
+      dataKey="visits"
+      nameKey="activity"
+      config={chartConfig}
+      className="h-72 w-full"
+    >
+      <PieChart.Legend />
+      <PieChart.Tooltip />
+      <PieChart.Pie />
+    </PieChart>
+  );
+}
 ```
 
-```tsx
-<PieChart data={data} dataKey="visits" nameKey="category" config={chartConfig}>
-  <PieChart.Legend isClickable />
-  <PieChart.Tooltip />
-  <PieChart.Pie isClickable innerRadius={60} paddingAngle={4} cornerRadius={8}>
-    <PieChart.Label />
-  </PieChart.Pie>
-</PieChart>
-```
-
-The root compiles its children into an ECharts option and renders the plot on a canvas. The `config` prop maps each sector key to its label and theme colors. See <Link href="/docs/charts/chart-config">Chart Config</Link> for the complete shape.
-
-<Alert>
-  <AlertContent>
-    Canvas rendering has a few implementation details to keep in mind: per-sector gradients paint across each sector's own bounding box, sector gaps are constant-width background borders (parallel-edged from rim to center, not a wedge-shaped angular pad), and the `<Background>` pattern is an SVG layer behind the transparent canvas.
-  </AlertContent>
-</Alert>
-
-### Interactive Selection
-
-Add `isClickable` to the `<Pie>` (and `<Legend>`) to make sectors selectable. Selecting one pops it radially outward, the offset-slice look, while the others dim; select again to reset. Handle selection events with the `onSelectionChange` callback on `<PieChart>`:
-
-```tsx
-<PieChart
-  data={data}
-  dataKey="visits"
-  nameKey="category"
-  config={chartConfig}
-  onSelectionChange={(selection) => {
-    if (selection) {
-      console.log("Selected:", selection.dataKey, "Value:", selection.value);
-    } else {
-      console.log("Deselected");
-    }
-  }}
->
-  <PieChart.Legend isClickable />
-  <PieChart.Tooltip />
-  <PieChart.Pie isClickable />
-</PieChart>
-```
-
-### Loading State
-
-<ComponentPreview className="mb-0" title="isLoading='true'" name="ex-loading-state-echarts-pie-chart"  />
-<Alert>
-  <AlertContent>
-    Pass the `isLoading` prop to show an animated skeleton ring, a shimmer sweeps around the sectors while your data loads.
-  </AlertContent>
-</Alert>
+- Set a height with `className`. The chart fills its container and has no height of its own.
+- `config` has one entry per sector. Each key must match a value in the `nameKey` field. See <Link href="/docs/charts/chart-config">Chart Config</Link>.
 
 ## Examples
 
-Examples of the pie chart in different configurations. Customize `innerRadius`, `paddingAngle`, `cornerRadius`, and more.
+### Shapes
 
-### Gradient Colors
+`innerRadius` turns a pie into a donut. `paddingAngle` separates the sectors, `cornerRadius` rounds them, and `startAngle` with `endAngle` draws part of a circle.
 
-<ComponentPreview title="gradient colors" name="ex-gradient-colors-echarts-pie-chart"  />
+<ComponentPreview title="innerRadius, paddingAngle, startAngle" name="ex-shapes-echarts-pie-chart" previewClassName="max-h-none" />
 
-### Donut Chart
+### Total in the center
 
-<ComponentPreview className="mb-0" title="innerRadius={60}" name="ex-donut-echarts-pie-chart"  />
-<Alert>
-  <AlertContent>
-    Set `innerRadius` above 0 to create a donut chart, the inner radius carves the hole in the center.
-  </AlertContent>
-</Alert>
+`Center` prints the total in the hole of a donut. Hovering or selecting a sector shows that sector instead.
 
-### Center Label
+<ComponentPreview title="<PieChart.Center />" name="ex-center-label-echarts-pie-chart" />
 
-<ComponentPreview className="mb-0" title='<Center label="Tickets" />' name="ex-center-label-echarts-pie-chart"  />
-<Alert>
-  <AlertContent>
-    Add `<Center />` to a donut to print the total in the hole. Hovering a sector, or selecting one, swaps in that sector's value and name. The readout is HTML over the canvas, so it stays crisp and uses your page font.
-  </AlertContent>
-</Alert>
+### Values on the sectors
 
-### Padded Sectors
+Add a `Label` inside the `Pie` to print each value on its sector. Set its `dataKey` to print another field, such as a percentage.
 
-<ComponentPreview className="mb-0" title="paddingAngle={4} cornerRadius={8}" name="ex-padded-echarts-pie-chart"  />
-<Alert>
-  <AlertContent>
-    Use `paddingAngle` to space sectors apart and `cornerRadius` to round their corners. Combine with `innerRadius` for a modern donut look.
-  </AlertContent>
-</Alert>
+<ComponentPreview title="<PieChart.Label />" name="ex-labels-echarts-pie-chart" />
 
-<ComponentPreview className="mb-0" title="innerRadius={60} paddingAngle={-25} cornerRadius={99}" name="ex-overlapping-padded-echarts-pie-chart"  />
-<Alert>
-  <AlertContent>
-    Pair a negative `paddingAngle` with a high `cornerRadius` for overlapping, petal-like sectors. A background-colored border separates the petals into a flower-shaped donut.
-  </AlertContent>
-</Alert>
+### Names outside the pie
 
-### Labels
+`position="outside"` writes each name beside the pie with a leader line, so no legend is needed. Set a smaller `outerRadius` to leave room.
 
-<ComponentPreview className="mb-0" title="<Label />" name="ex-labels-echarts-pie-chart"  />
-<Alert>
-  <AlertContent>
-    Compose a `<Label />` inside the `<Pie />` to draw labels on each sector. It shows the sector's value by default; set the `<Label />`'s `dataKey` for a different field.
-  </AlertContent>
-</Alert>
+<ComponentPreview title='<PieChart.Label position="outside" />' name="ex-outside-labels-echarts-pie-chart" />
 
-### Outside Labels
+### Select a sector
 
-<ComponentPreview className="mb-0" title='<Label position="outside" />' name="ex-outside-labels-echarts-pie-chart"  />
-<Alert>
-  <AlertContent>
-    Set the `<Label />`'s `position` to `"outside"` to move each sector's name past the rim with a leader line, the classic ECharts pie layout ([pie-simple](https://echarts.apache.org/examples/en/editor.html?c=pie-simple)). Outside labels show the sector's name (from `config`) by default; inside labels show its value. Give the `<Pie />` a smaller `outerRadius` so the labels have room.
-  </AlertContent>
-</Alert>
+Set `isClickable` so a click pops a sector out and fades the others. Here a list of buttons shares the selection through `selectedSector`, which gives keyboard users the same control.
 
-## API Reference
+<ComponentPreview title="selectedSector" name="ex-selection-echarts-pie-chart" previewClassName="max-h-none" />
 
-The chart has several parts; the props below are grouped by part. On canvas each part is declarative config the root compiles.
+### Gradient colors
+
+Give a sector several colors in `config` to fill it with a gradient.
+
+<ComponentPreview title="Several colors per sector" name="ex-gradient-colors-echarts-pie-chart" />
+
+### Background patterns
+
+`Background` draws a pattern behind the pie. It is decoration, so keep it away from labels people need to read.
+
+<ComponentPreview title="<PieChart.Background />" name="ex-backgrounds-echarts-pie-chart" previewClassName="max-h-none" />
+
+### Estimated and missing values
+
+`statusKey` marks sectors that are estimated, provisional, or forecast, and names missing ones. See <Link href="/docs/charts/data-status">Data Status</Link>.
+
+<ComponentPreview title="statusKey" name="ex-data-status-echarts-pie-chart" />
+
+### Loading
+
+Pass `isLoading` while data is on its way to show a placeholder.
+
+<ComponentPreview title="isLoading" name="ex-loading-state-echarts-pie-chart" />
+
+## Accessibility
+
+The chart handles these for you:
+
+- The plot has an accessible name. Set `ariaLabel` to write your own, such as the main finding.
+- Clickable legend entries are buttons that work with the keyboard and report their pressed state.
+- The entrance animation is skipped for people who prefer reduced motion, and the loading state is announced.
+
+You need to:
+
+- Add a short text summary or a data table when exact values matter. The plot is one image to a screen reader.
+- Give people another way to do anything that needs a pointer: the tooltip and clicks on sectors.
+- Pair every color with a visible name.
+
+## API reference
 
 <ApiHeading>PieChart</ApiHeading>
 
-The root container. It owns the data, shared selection state, loading skeleton, and intro reveal. Everything visual is composed as its children and compiled into the ECharts option.
+The chart itself. Add its parts as children.
 
 <ApiTable>
   <ApiRow name="data" type="TData[]" required>
@@ -187,28 +146,31 @@ The root container. It owns the data, shared selection state, loading skeleton, 
     The data key for sector names, used in labels and legend. Each name must match a key in `config`.
   </ApiRow>
   <ApiRow name="config" type="ChartConfig" required>
-    Defines the chart's sectors. Each key matches a value from your `nameKey` field, with a `label` and a per-theme `colors` array. Same contract as every Honest UI chart, see <Link href="/docs/charts/chart-config">Chart Config</Link>.
+    Labels and theme colors, one entry per category. See <Link href="/docs/charts/chart-config">Chart Config</Link>.
   </ApiRow>
-  <ApiRow name="children" type="ReactNode" required>
+  <ApiRow name="children" type="ReactNode">
     The composed chart parts, `<Legend />`, `<Tooltip />`, `<Background />`, `<Center />`, and one `<Pie />`.
   </ApiRow>
   <ApiRow name="className" type="string">
-    Extra CSS classes for the chart container.
+    Classes for the chart container. Set a height here, such as `h-72 w-full`.
   </ApiRow>
   <ApiRow name="animation" type="boolean" default="true">
-    Master switch for the intro draw-in. Pass `false` to render instantly. Use this as the canvas animation off-switch. The OS reduce-motion preference disables the entrance automatically.
+    Master switch for the intro draw-in. Pass `false` to render instantly.
   </ApiRow>
   <ApiRow name="defaultSelectedSector" type="string | null" default="null">
     The sector selected on first render.
   </ApiRow>
   <ApiRow name="selectedSector" type="string | null">
-    Controlled selection. When provided it overrides the internal state, so a parent can drive which sector is selected, pair it with `onSelectionChange` to keep your own UI (a custom legend, stat cards) and the chart in sync.
+    Controls the selected sector. Pair it with `onSelectionChange`.
   </ApiRow>
   <ApiRow name="onSelectionChange" type="(selection: { dataKey: string; value: number } | null) => void">
     Fires when a sector is selected or deselected via a clickable `<Pie />` sector or `<Legend />` entry. Receives an object with `dataKey` (sector name) and `value` (sector value), or `null` when deselected.
   </ApiRow>
   <ApiRow name="isLoading" type="boolean" default="false">
     Shows the animated loading skeleton while data loads.
+  </ApiRow>
+  <ApiRow name="ariaLabel" type="string">
+    Accessible name for the plot. When omitted, the chart builds one from its series and honesty marks.
   </ApiRow>
   <ApiRow name="statusKey" type="string">
     The row field that holds each value's status. See <Link href="/docs/charts/data-status">Data Status</Link>.
@@ -223,17 +185,17 @@ The root container. It owns the data, shared selection state, loading skeleton, 
     Replacement text for data status labels and explanations. See <Link href="/docs/charts/data-status">Data Status</Link>.
   </ApiRow>
   <ApiRow name="chartOptions" type="Record<string, unknown>">
-    Escape hatch merged over the underlying ECharts option object. See the <Link href="https://echarts.apache.org/en/option.html" _blank>ECharts option documentation</Link>.
+    Advanced settings merged over the generated <Link href="https://echarts.apache.org/en/option.html" _blank>ECharts option</Link>, for anything the props do not cover.
   </ApiRow>
 </ApiTable>
 
 <ApiHeading>Pie</ApiHeading>
 
-The pie series. Carries its own shape and clickability. When clickable, the selected sector pops radially outward. Compose a `<Label />` inside it to draw labels on each sector.
+The sectors. Place a `<Label />` inside it to label them.
 
 <ApiTable>
   <ApiRow name="variant" type='"gradient"' default='"gradient"'>
-    The fill style for the sectors. Each paints a diagonal gradient from its `config` colors, solid for a single color, or a multi-stop gradient across the sector.
+    The fill. A sector with one color is solid; several colors make a diagonal gradient.
   </ApiRow>
   <ApiRow name="innerRadius" type="number | string" default="0">
     The pie's inner radius. Set above 0 for a donut. Accepts a number (pixels) or percentage string.
@@ -245,7 +207,7 @@ The pie series. Carries its own shape and clickability. When clickable, the sele
     The border radius for the corners of each sector in pixels.
   </ApiRow>
   <ApiRow name="paddingAngle" type="number" default="0">
-    The space between sectors. Positive values draw a constant-width, background-colored gap (parallel-edged from rim to center, not a wedge-shaped angular pad). Negative values overlap sectors into petals, kept distinct by a background-colored border.
+    The space between sectors. A positive value draws a gap that many pixels wide. A negative value overlaps the sectors, which makes their sizes harder to compare.
   </ApiRow>
   <ApiRow name="startAngle" type="number" default="0">
     The starting angle of the pie in degrees (0 is 3 o'clock, 90 is 12 o'clock). Sectors sweep counterclockwise from here.
@@ -254,7 +216,7 @@ The pie series. Carries its own shape and clickability. When clickable, the sele
     The ending angle of the pie in degrees. Set to less than 360 for a partial pie.
   </ApiRow>
   <ApiRow name="isClickable" type="boolean" default="false">
-    Enables clicking a sector to select/deselect it. The selected sector pops radially outward from the center while the others dim.
+    Enables clicking a sector to select/deselect it. The selected sector moves outward while the others dim.
   </ApiRow>
   <ApiRow name="children" type="ReactNode">
     Optional `<Label />` composition that draws labels on each sector.
@@ -263,11 +225,11 @@ The pie series. Carries its own shape and clickability. When clickable, the sele
 
 <ApiHeading>Label</ApiHeading>
 
-Per-sector labels composed inside a `<Pie />`. It renders nothing on its own, the parent `<Pie />` reads its props and draws the labels, either on each sector or outside the rim with a leader line.
+Labels for each sector, placed inside a `<Pie />`.
 
 <ApiTable>
   <ApiRow name="position" type='"inside" | "outside"' default='"inside"'>
-    Where the labels sit. `"inside"` draws the value on each sector; `"outside"` moves the sector's name past the rim with a leader line (the classic ECharts pie layout). When `"outside"` and no `dataKey` is set, the label shows the sector's name from `config` instead of its value.
+    Where the labels sit. `"inside"` draws the value on each sector; `"outside"` moves the sector's name past the rim with a leader line. When `"outside"` and no `dataKey` is set, the label shows the sector's name from `config` instead of its value.
   </ApiRow>
   <ApiRow name="dataKey" type="string">
     The data key for label text. When omitted, inside labels fall back to the chart's `dataKey` (the sector value), outside labels to the sector's name.
@@ -276,45 +238,15 @@ Per-sector labels composed inside a `<Pie />`. It renders nothing on its own, th
 
 <ApiHeading>Tooltip</ApiHeading>
 
-The hover tooltip. Its presence enables the tooltip; omit it and none shows. Hidden automatically while the chart is loading.
-
-<ApiTable>
-  <ApiRow name="variant" type='"default" | "frosted-glass"' default='"default"'>
-    The visual style of the tooltip surface.
-  </ApiRow>
-  <ApiRow name="roundness" type='"sm" | "md" | "lg" | "xl"' default='"lg"'>
-    Controls the border-radius of the tooltip.
-  </ApiRow>
-  <ApiRow name="defaultIndex" type="number">
-    When set, the tooltip is visible by default at the specified sector index.
-  </ApiRow>
-  <ApiRow name="position" type='"fixed" | "variable"' default='"variable"'>
-    How the tooltip is anchored. `"variable"` follows the pointer (the default); `"fixed"` pins the tooltip near the top and only tracks the pointer's X.
-  </ApiRow>
-</ApiTable>
+Shows values on hover. Omit it for no tooltip. PieChart's tooltip takes `variant`, `roundness`, `position`, and `defaultIndex`. See <Link href="/docs/charts/ui/tooltip">Tooltip</Link> for each one.
 
 <ApiHeading>Legend</ApiHeading>
 
-The sector legend, rendered as HTML over the canvas. Its presence enables the legend; omit it and none shows. When `isClickable` is set, each entry toggles selection of its sector.
-
-<ApiTable>
-  <ApiRow name="variant" type='"square" | "circle" | "circle-outline" | "rounded-square" | "rounded-square-outline" | "vertical-bar" | "horizontal-bar"'>
-    The visual style of the legend indicators.
-  </ApiRow>
-  <ApiRow name="align" type='"left" | "center" | "right"' default='"center"'>
-    Horizontal placement of the legend.
-  </ApiRow>
-  <ApiRow name="verticalAlign" type='"top" | "middle" | "bottom"' default='"bottom"'>
-    Vertical placement of the legend.
-  </ApiRow>
-  <ApiRow name="isClickable" type="boolean" default="false">
-    Lets each legend entry toggle selection of its sector.
-  </ApiRow>
-</ApiTable>
+Names the series. Omit it for no legend. Takes `variant`, `align`, `verticalAlign`, and `isClickable`; it sits at the bottom center by default. See <Link href="/docs/charts/ui/legend">Legend</Link> for each one.
 
 <ApiHeading>Center</ApiHeading>
 
-A readout in the donut hole, rendered as HTML over the canvas. It shows the total at rest and the hovered or selected sector otherwise. Give the `<Pie />` an `innerRadius` so it has room.
+A readout in the donut hole. It shows the total at rest and the hovered or selected sector otherwise. Give the `<Pie />` an `innerRadius` so it has room.
 
 <ApiTable>
   <ApiRow name="value" type="ReactNode">
@@ -336,7 +268,7 @@ A readout in the donut hole, rendered as HTML over the canvas. It shows the tota
 
 <ApiHeading>Background</ApiHeading>
 
-An optional decorative SVG pattern drawn behind the pie. Its presence renders the pattern; omit it and none shows.
+A decorative pattern behind the pie.
 
 <ApiTable>
   <ApiRow name="variant" type="BackgroundVariant" default='"dots"'>

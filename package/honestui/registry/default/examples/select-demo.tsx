@@ -7,8 +7,7 @@ import {
   SelectValue,
 } from "@/registry/default/ui/select"
 
-const items = [
-  { label: "Select framework", value: null },
+const frameworks = [
   { label: "Next.js", value: "next" },
   { label: "Vite", value: "vite" },
   { label: "Astro", value: "astro" },
@@ -18,12 +17,12 @@ export default function SelectDemo() {
   return (
     <Field className="w-full max-w-64">
       <FieldLabel>Framework</FieldLabel>
-      <Select items={items} defaultValue="next">
+      <Select items={frameworks} defaultValue="next">
         <SelectTrigger className="w-full">
-          <SelectValue />
+          <SelectValue placeholder="Select a framework" />
         </SelectTrigger>
         <SelectPopup>
-          {items.map(({ label, value }) => (
+          {frameworks.map(({ label, value }) => (
             <SelectItem key={value} value={value}>
               {label}
             </SelectItem>

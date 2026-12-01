@@ -3,232 +3,352 @@ import type { ComponentType } from "react";
 
 import example0 from "./examples/agent-handoff-demo";
 import example1 from "./examples/agent-handoff-inline";
-import example2 from "./examples/agent-handoff-pending";
-import example3 from "./examples/agent-screen-demo";
-import example4 from "./examples/agent-screen-status";
-import example5 from "./examples/approval-card-demo";
-import example6 from "./examples/approval-card-failure";
-import example7 from "./examples/artifact-panel-demo";
-import example8 from "./examples/artifact-panel-error";
-import example9 from "./examples/audio-player-demo";
-import example10 from "./examples/audio-player-plain";
-import example11 from "./examples/chat-thread-demo";
-import example12 from "./examples/chat-thread-edit-failure";
-import example13 from "./examples/chat-thread-editing";
-import example14 from "./examples/chat-thread-empty";
-import example15 from "./examples/chat-welcome-demo";
-import example16 from "./examples/chat-welcome-thread";
-import example17 from "./examples/checkpoint-demo";
-import example18 from "./examples/checkpoint-list";
-import example19 from "./examples/code-view-demo";
-import example20 from "./examples/code-view-diff";
-import example21 from "./examples/context-cards-demo";
-import example22 from "./examples/context-cards-empty";
-import example23 from "./examples/context-meter-demo";
-import example24 from "./examples/context-meter-prompt-bar";
-import example25 from "./examples/context-meter-ring";
-import example26 from "./examples/diff-table-demo";
-import example27 from "./examples/diff-table-failure";
-import example28 from "./examples/eval-compare-demo";
-import example29 from "./examples/eval-compare-diff";
-import example30 from "./examples/file-tree-demo";
-import example31 from "./examples/filter-table-controlled";
-import example32 from "./examples/filter-table-demo";
-import example33 from "./examples/fine-tune-card-demo";
-import example34 from "./examples/fine-tune-card-numbers";
-import example35 from "./examples/flowchart-controls";
-import example36 from "./examples/flowchart-demo";
-import example37 from "./examples/generative-chat-demo";
-import example38 from "./examples/generative-custom-demo";
-import example39 from "./examples/generative-diagnostics-demo";
-import example40 from "./examples/generative-query-demo";
-import example41 from "./examples/generative-reply-demo";
-import example42 from "./examples/generative-state-demo";
-import example43 from "./examples/generative-ui-demo";
-import example44 from "./examples/guardrail-notice-blocked";
-import example45 from "./examples/guardrail-notice-demo";
-import example46 from "./examples/input-request-demo";
-import example47 from "./examples/input-request-states";
-import example48 from "./examples/insight-cards-demo";
-import example49 from "./examples/insight-cards-single";
-import example50 from "./examples/live-waveform-demo";
-import example51 from "./examples/live-waveform-microphone";
-import example52 from "./examples/loading-state-demo";
-import example53 from "./examples/loading-state-patterns";
-import example54 from "./examples/markdown-add-ons";
-import example55 from "./examples/markdown-blocks";
-import example56 from "./examples/markdown-demo";
-import example57 from "./examples/markdown-static";
-import example58 from "./examples/memory-viewer-confirm";
-import example59 from "./examples/memory-viewer-demo";
-import example60 from "./examples/message-scroller-demo";
-import example61 from "./examples/message-usage-demo";
-import example62 from "./examples/message-usage-thread";
-import example63 from "./examples/plan-demo";
-import example64 from "./examples/plan-streaming";
-import example65 from "./examples/prompt-bar-demo";
-import example66 from "./examples/prompt-bar-disabled";
-import example67 from "./examples/prompt-bar-glow";
-import example68 from "./examples/prompt-bar-stop";
-import example69 from "./examples/prompt-suggestions-demo";
-import example70 from "./examples/prompt-suggestions-list";
-import example71 from "./examples/prompt-suggestions-scroll";
-import example72 from "./examples/prose-code-block-demo";
-import example73 from "./examples/prose-demo";
-import example74 from "./examples/prose-syntax-demo";
-import example75 from "./examples/prose-syntax-editor-demo";
-import example76 from "./examples/queue-demo";
-import example77 from "./examples/queue-prompt-bar";
-import example78 from "./examples/recommendation-card-demo";
-import example79 from "./examples/recommendation-card-failure";
-import example80 from "./examples/records-table-demo";
-import example81 from "./examples/records-table-static";
-import example82 from "./examples/search-list-demo";
-import example83 from "./examples/search-list-threads";
-import example84 from "./examples/selection-actions-demo";
-import example85 from "./examples/selection-actions-error";
-import example86 from "./examples/sidebar-nav-collapsed";
-import example87 from "./examples/sidebar-nav-demo";
-import example88 from "./examples/stack-trace-demo";
-import example89 from "./examples/streaming-text-demo";
-import example90 from "./examples/streaming-text-error";
-import example91 from "./examples/streaming-text-static";
-import example92 from "./examples/task-rows-demo";
-import example93 from "./examples/task-rows-list";
-import example94 from "./examples/terminal-output-demo";
-import example95 from "./examples/terminal-output-failure";
-import example96 from "./examples/test-results-demo";
-import example97 from "./examples/test-results-live";
-import example98 from "./examples/thinking-state-demo";
-import example99 from "./examples/thinking-state-error";
-import example100 from "./examples/thinking-state-search";
-import example101 from "./examples/tool-chips-demo";
-import example102 from "./examples/tool-chips-running";
-import example103 from "./examples/trace-waterfall-demo";
-import example104 from "./examples/trace-waterfall-live";
-import example105 from "./examples/transcript-viewer-demo";
-import example106 from "./examples/transcript-viewer-search";
-import example107 from "./examples/voice-input-composer";
-import example108 from "./examples/voice-input-demo";
-import example109 from "./examples/voice-orb-accent";
-import example110 from "./examples/voice-orb-demo";
-import example111 from "./examples/voice-orb-shader";
-import example112 from "./examples/web-preview-demo";
-import example113 from "./examples/web-preview-error";
+import example2 from "./examples/agent-handoff-outcomes";
+import example3 from "./examples/agent-handoff-pending";
+import example4 from "./examples/agent-screen-demo";
+import example5 from "./examples/agent-screen-grid";
+import example6 from "./examples/agent-screen-status";
+import example7 from "./examples/approval-card-demo";
+import example8 from "./examples/approval-card-failure";
+import example9 from "./examples/approval-card-multiple";
+import example10 from "./examples/approval-card-thread";
+import example11 from "./examples/artifact-panel-cards";
+import example12 from "./examples/artifact-panel-demo";
+import example13 from "./examples/artifact-panel-document";
+import example14 from "./examples/artifact-panel-error";
+import example15 from "./examples/audio-player-demo";
+import example16 from "./examples/audio-player-plain";
+import example17 from "./examples/audio-player-states";
+import example18 from "./examples/chat-thread-demo";
+import example19 from "./examples/chat-thread-edit-failure";
+import example20 from "./examples/chat-thread-editing";
+import example21 from "./examples/chat-thread-empty";
+import example22 from "./examples/chat-thread-reply";
+import example23 from "./examples/chat-welcome-demo";
+import example24 from "./examples/chat-welcome-start";
+import example25 from "./examples/chat-welcome-thread";
+import example26 from "./examples/checkpoint-demo";
+import example27 from "./examples/checkpoint-list";
+import example28 from "./examples/checkpoint-states";
+import example29 from "./examples/code-view-actions";
+import example30 from "./examples/code-view-demo";
+import example31 from "./examples/code-view-diff";
+import example32 from "./examples/code-view-languages";
+import example33 from "./examples/context-cards-demo";
+import example34 from "./examples/context-cards-empty";
+import example35 from "./examples/context-cards-sources";
+import example36 from "./examples/context-meter-demo";
+import example37 from "./examples/context-meter-prompt-bar";
+import example38 from "./examples/context-meter-ring";
+import example39 from "./examples/context-meter-status";
+import example40 from "./examples/diff-table-demo";
+import example41 from "./examples/diff-table-edits";
+import example42 from "./examples/diff-table-failure";
+import example43 from "./examples/eval-compare-demo";
+import example44 from "./examples/eval-compare-diff";
+import example45 from "./examples/eval-compare-markdown";
+import example46 from "./examples/file-tree-closed";
+import example47 from "./examples/file-tree-code-view";
+import example48 from "./examples/file-tree-demo";
+import example49 from "./examples/filter-table-controlled";
+import example50 from "./examples/filter-table-demo";
+import example51 from "./examples/filter-table-empty";
+import example52 from "./examples/fine-tune-card-demo";
+import example53 from "./examples/fine-tune-card-numbers";
+import example54 from "./examples/fine-tune-card-preview";
+import example55 from "./examples/flowchart-controls";
+import example56 from "./examples/flowchart-demo";
+import example57 from "./examples/flowchart-run";
+import example58 from "./examples/generative-chat-demo";
+import example59 from "./examples/generative-custom-demo";
+import example60 from "./examples/generative-diagnostics-demo";
+import example61 from "./examples/generative-query-demo";
+import example62 from "./examples/generative-reply-demo";
+import example63 from "./examples/generative-state-demo";
+import example64 from "./examples/generative-ui-demo";
+import example65 from "./examples/guardrail-notice-blocked";
+import example66 from "./examples/guardrail-notice-demo";
+import example67 from "./examples/guardrail-notice-reveal";
+import example68 from "./examples/input-request-demo";
+import example69 from "./examples/input-request-states";
+import example70 from "./examples/input-request-validation";
+import example71 from "./examples/insight-cards-demo";
+import example72 from "./examples/insight-cards-figures";
+import example73 from "./examples/insight-cards-single";
+import example74 from "./examples/live-waveform-demo";
+import example75 from "./examples/live-waveform-microphone";
+import example76 from "./examples/live-waveform-styles";
+import example77 from "./examples/loading-state-demo";
+import example78 from "./examples/loading-state-patterns";
+import example79 from "./examples/loading-state-steps";
+import example80 from "./examples/markdown-add-ons";
+import example81 from "./examples/markdown-blocks";
+import example82 from "./examples/markdown-demo";
+import example83 from "./examples/markdown-static";
+import example84 from "./examples/memory-viewer-confirm";
+import example85 from "./examples/memory-viewer-demo";
+import example86 from "./examples/memory-viewer-empty";
+import example87 from "./examples/memory-viewer-read-only";
+import example88 from "./examples/message-scroller-demo";
+import example89 from "./examples/message-scroller-sections";
+import example90 from "./examples/message-scroller-streaming";
+import example91 from "./examples/message-usage-demo";
+import example92 from "./examples/message-usage-thread";
+import example93 from "./examples/message-usage-variants";
+import example94 from "./examples/plan-demo";
+import example95 from "./examples/plan-states";
+import example96 from "./examples/plan-streaming";
+import example97 from "./examples/prompt-bar-actions";
+import example98 from "./examples/prompt-bar-attachments";
+import example99 from "./examples/prompt-bar-demo";
+import example100 from "./examples/prompt-bar-disabled";
+import example101 from "./examples/prompt-bar-glow";
+import example102 from "./examples/prompt-bar-stop";
+import example103 from "./examples/prompt-suggestions-composer";
+import example104 from "./examples/prompt-suggestions-demo";
+import example105 from "./examples/prompt-suggestions-list";
+import example106 from "./examples/prompt-suggestions-scroll";
+import example107 from "./examples/prose-code-block-actions";
+import example108 from "./examples/prose-code-block-demo";
+import example109 from "./examples/prose-code-block-plain";
+import example110 from "./examples/prose-demo";
+import example111 from "./examples/prose-elements";
+import example112 from "./examples/prose-sizes";
+import example113 from "./examples/prose-syntax-colors";
+import example114 from "./examples/prose-syntax-demo";
+import example115 from "./examples/prose-syntax-editor-demo";
+import example116 from "./examples/queue-demo";
+import example117 from "./examples/queue-prompt-bar";
+import example118 from "./examples/queue-states";
+import example119 from "./examples/recommendation-card-demo";
+import example120 from "./examples/recommendation-card-details";
+import example121 from "./examples/recommendation-card-failure";
+import example122 from "./examples/records-table-demo";
+import example123 from "./examples/records-table-sort";
+import example124 from "./examples/search-list-demo";
+import example125 from "./examples/search-list-icons";
+import example126 from "./examples/search-list-threads";
+import example127 from "./examples/selection-actions-demo";
+import example128 from "./examples/selection-actions-states";
+import example129 from "./examples/selection-actions-textarea";
+import example130 from "./examples/sidebar-nav-collapsed";
+import example131 from "./examples/sidebar-nav-demo";
+import example132 from "./examples/sidebar-nav-footer";
+import example133 from "./examples/stack-trace-demo";
+import example134 from "./examples/stack-trace-library";
+import example135 from "./examples/stack-trace-python";
+import example136 from "./examples/streaming-text-demo";
+import example137 from "./examples/streaming-text-error";
+import example138 from "./examples/streaming-text-static";
+import example139 from "./examples/task-rows-cards";
+import example140 from "./examples/task-rows-demo";
+import example141 from "./examples/terminal-output-actions";
+import example142 from "./examples/terminal-output-demo";
+import example143 from "./examples/terminal-output-failure";
+import example144 from "./examples/terminal-output-quiet";
+import example145 from "./examples/test-results-demo";
+import example146 from "./examples/test-results-live";
+import example147 from "./examples/test-results-passed";
+import example148 from "./examples/thinking-state-demo";
+import example149 from "./examples/thinking-state-error";
+import example150 from "./examples/thinking-state-headers";
+import example151 from "./examples/thinking-state-search";
+import example152 from "./examples/tool-chips-collapsed";
+import example153 from "./examples/tool-chips-demo";
+import example154 from "./examples/tool-chips-running";
+import example155 from "./examples/trace-waterfall-closed";
+import example156 from "./examples/trace-waterfall-demo";
+import example157 from "./examples/trace-waterfall-detail";
+import example158 from "./examples/trace-waterfall-live";
+import example159 from "./examples/transcript-viewer-demo";
+import example160 from "./examples/transcript-viewer-lines";
+import example161 from "./examples/transcript-viewer-search";
+import example162 from "./examples/voice-input-composer";
+import example163 from "./examples/voice-input-demo";
+import example164 from "./examples/voice-input-states";
+import example165 from "./examples/voice-orb-accent";
+import example166 from "./examples/voice-orb-demo";
+import example167 from "./examples/voice-orb-shader";
+import example168 from "./examples/voice-orb-states";
+import example169 from "./examples/web-preview-demo";
+import example170 from "./examples/web-preview-device";
+import example171 from "./examples/web-preview-error";
+import example172 from "./examples/web-preview-history";
+import example173 from "./examples/web-preview-loading";
 
 export const AiIndex: Record<string, { component: ComponentType }> = {
   "agent-handoff-demo": { component: example0 },
   "agent-handoff-inline": { component: example1 },
-  "agent-handoff-pending": { component: example2 },
-  "agent-screen-demo": { component: example3 },
-  "agent-screen-status": { component: example4 },
-  "approval-card-demo": { component: example5 },
-  "approval-card-failure": { component: example6 },
-  "artifact-panel-demo": { component: example7 },
-  "artifact-panel-error": { component: example8 },
-  "audio-player-demo": { component: example9 },
-  "audio-player-plain": { component: example10 },
-  "chat-thread-demo": { component: example11 },
-  "chat-thread-edit-failure": { component: example12 },
-  "chat-thread-editing": { component: example13 },
-  "chat-thread-empty": { component: example14 },
-  "chat-welcome-demo": { component: example15 },
-  "chat-welcome-thread": { component: example16 },
-  "checkpoint-demo": { component: example17 },
-  "checkpoint-list": { component: example18 },
-  "code-view-demo": { component: example19 },
-  "code-view-diff": { component: example20 },
-  "context-cards-demo": { component: example21 },
-  "context-cards-empty": { component: example22 },
-  "context-meter-demo": { component: example23 },
-  "context-meter-prompt-bar": { component: example24 },
-  "context-meter-ring": { component: example25 },
-  "diff-table-demo": { component: example26 },
-  "diff-table-failure": { component: example27 },
-  "eval-compare-demo": { component: example28 },
-  "eval-compare-diff": { component: example29 },
-  "file-tree-demo": { component: example30 },
-  "filter-table-controlled": { component: example31 },
-  "filter-table-demo": { component: example32 },
-  "fine-tune-card-demo": { component: example33 },
-  "fine-tune-card-numbers": { component: example34 },
-  "flowchart-controls": { component: example35 },
-  "flowchart-demo": { component: example36 },
-  "generative-chat-demo": { component: example37 },
-  "generative-custom-demo": { component: example38 },
-  "generative-diagnostics-demo": { component: example39 },
-  "generative-query-demo": { component: example40 },
-  "generative-reply-demo": { component: example41 },
-  "generative-state-demo": { component: example42 },
-  "generative-ui-demo": { component: example43 },
-  "guardrail-notice-blocked": { component: example44 },
-  "guardrail-notice-demo": { component: example45 },
-  "input-request-demo": { component: example46 },
-  "input-request-states": { component: example47 },
-  "insight-cards-demo": { component: example48 },
-  "insight-cards-single": { component: example49 },
-  "live-waveform-demo": { component: example50 },
-  "live-waveform-microphone": { component: example51 },
-  "loading-state-demo": { component: example52 },
-  "loading-state-patterns": { component: example53 },
-  "markdown-add-ons": { component: example54 },
-  "markdown-blocks": { component: example55 },
-  "markdown-demo": { component: example56 },
-  "markdown-static": { component: example57 },
-  "memory-viewer-confirm": { component: example58 },
-  "memory-viewer-demo": { component: example59 },
-  "message-scroller-demo": { component: example60 },
-  "message-usage-demo": { component: example61 },
-  "message-usage-thread": { component: example62 },
-  "plan-demo": { component: example63 },
-  "plan-streaming": { component: example64 },
-  "prompt-bar-demo": { component: example65 },
-  "prompt-bar-disabled": { component: example66 },
-  "prompt-bar-glow": { component: example67 },
-  "prompt-bar-stop": { component: example68 },
-  "prompt-suggestions-demo": { component: example69 },
-  "prompt-suggestions-list": { component: example70 },
-  "prompt-suggestions-scroll": { component: example71 },
-  "prose-code-block-demo": { component: example72 },
-  "prose-demo": { component: example73 },
-  "prose-syntax-demo": { component: example74 },
-  "prose-syntax-editor-demo": { component: example75 },
-  "queue-demo": { component: example76 },
-  "queue-prompt-bar": { component: example77 },
-  "recommendation-card-demo": { component: example78 },
-  "recommendation-card-failure": { component: example79 },
-  "records-table-demo": { component: example80 },
-  "records-table-static": { component: example81 },
-  "search-list-demo": { component: example82 },
-  "search-list-threads": { component: example83 },
-  "selection-actions-demo": { component: example84 },
-  "selection-actions-error": { component: example85 },
-  "sidebar-nav-collapsed": { component: example86 },
-  "sidebar-nav-demo": { component: example87 },
-  "stack-trace-demo": { component: example88 },
-  "streaming-text-demo": { component: example89 },
-  "streaming-text-error": { component: example90 },
-  "streaming-text-static": { component: example91 },
-  "task-rows-demo": { component: example92 },
-  "task-rows-list": { component: example93 },
-  "terminal-output-demo": { component: example94 },
-  "terminal-output-failure": { component: example95 },
-  "test-results-demo": { component: example96 },
-  "test-results-live": { component: example97 },
-  "thinking-state-demo": { component: example98 },
-  "thinking-state-error": { component: example99 },
-  "thinking-state-search": { component: example100 },
-  "tool-chips-demo": { component: example101 },
-  "tool-chips-running": { component: example102 },
-  "trace-waterfall-demo": { component: example103 },
-  "trace-waterfall-live": { component: example104 },
-  "transcript-viewer-demo": { component: example105 },
-  "transcript-viewer-search": { component: example106 },
-  "voice-input-composer": { component: example107 },
-  "voice-input-demo": { component: example108 },
-  "voice-orb-accent": { component: example109 },
-  "voice-orb-demo": { component: example110 },
-  "voice-orb-shader": { component: example111 },
-  "web-preview-demo": { component: example112 },
-  "web-preview-error": { component: example113 },
+  "agent-handoff-outcomes": { component: example2 },
+  "agent-handoff-pending": { component: example3 },
+  "agent-screen-demo": { component: example4 },
+  "agent-screen-grid": { component: example5 },
+  "agent-screen-status": { component: example6 },
+  "approval-card-demo": { component: example7 },
+  "approval-card-failure": { component: example8 },
+  "approval-card-multiple": { component: example9 },
+  "approval-card-thread": { component: example10 },
+  "artifact-panel-cards": { component: example11 },
+  "artifact-panel-demo": { component: example12 },
+  "artifact-panel-document": { component: example13 },
+  "artifact-panel-error": { component: example14 },
+  "audio-player-demo": { component: example15 },
+  "audio-player-plain": { component: example16 },
+  "audio-player-states": { component: example17 },
+  "chat-thread-demo": { component: example18 },
+  "chat-thread-edit-failure": { component: example19 },
+  "chat-thread-editing": { component: example20 },
+  "chat-thread-empty": { component: example21 },
+  "chat-thread-reply": { component: example22 },
+  "chat-welcome-demo": { component: example23 },
+  "chat-welcome-start": { component: example24 },
+  "chat-welcome-thread": { component: example25 },
+  "checkpoint-demo": { component: example26 },
+  "checkpoint-list": { component: example27 },
+  "checkpoint-states": { component: example28 },
+  "code-view-actions": { component: example29 },
+  "code-view-demo": { component: example30 },
+  "code-view-diff": { component: example31 },
+  "code-view-languages": { component: example32 },
+  "context-cards-demo": { component: example33 },
+  "context-cards-empty": { component: example34 },
+  "context-cards-sources": { component: example35 },
+  "context-meter-demo": { component: example36 },
+  "context-meter-prompt-bar": { component: example37 },
+  "context-meter-ring": { component: example38 },
+  "context-meter-status": { component: example39 },
+  "diff-table-demo": { component: example40 },
+  "diff-table-edits": { component: example41 },
+  "diff-table-failure": { component: example42 },
+  "eval-compare-demo": { component: example43 },
+  "eval-compare-diff": { component: example44 },
+  "eval-compare-markdown": { component: example45 },
+  "file-tree-closed": { component: example46 },
+  "file-tree-code-view": { component: example47 },
+  "file-tree-demo": { component: example48 },
+  "filter-table-controlled": { component: example49 },
+  "filter-table-demo": { component: example50 },
+  "filter-table-empty": { component: example51 },
+  "fine-tune-card-demo": { component: example52 },
+  "fine-tune-card-numbers": { component: example53 },
+  "fine-tune-card-preview": { component: example54 },
+  "flowchart-controls": { component: example55 },
+  "flowchart-demo": { component: example56 },
+  "flowchart-run": { component: example57 },
+  "generative-chat-demo": { component: example58 },
+  "generative-custom-demo": { component: example59 },
+  "generative-diagnostics-demo": { component: example60 },
+  "generative-query-demo": { component: example61 },
+  "generative-reply-demo": { component: example62 },
+  "generative-state-demo": { component: example63 },
+  "generative-ui-demo": { component: example64 },
+  "guardrail-notice-blocked": { component: example65 },
+  "guardrail-notice-demo": { component: example66 },
+  "guardrail-notice-reveal": { component: example67 },
+  "input-request-demo": { component: example68 },
+  "input-request-states": { component: example69 },
+  "input-request-validation": { component: example70 },
+  "insight-cards-demo": { component: example71 },
+  "insight-cards-figures": { component: example72 },
+  "insight-cards-single": { component: example73 },
+  "live-waveform-demo": { component: example74 },
+  "live-waveform-microphone": { component: example75 },
+  "live-waveform-styles": { component: example76 },
+  "loading-state-demo": { component: example77 },
+  "loading-state-patterns": { component: example78 },
+  "loading-state-steps": { component: example79 },
+  "markdown-add-ons": { component: example80 },
+  "markdown-blocks": { component: example81 },
+  "markdown-demo": { component: example82 },
+  "markdown-static": { component: example83 },
+  "memory-viewer-confirm": { component: example84 },
+  "memory-viewer-demo": { component: example85 },
+  "memory-viewer-empty": { component: example86 },
+  "memory-viewer-read-only": { component: example87 },
+  "message-scroller-demo": { component: example88 },
+  "message-scroller-sections": { component: example89 },
+  "message-scroller-streaming": { component: example90 },
+  "message-usage-demo": { component: example91 },
+  "message-usage-thread": { component: example92 },
+  "message-usage-variants": { component: example93 },
+  "plan-demo": { component: example94 },
+  "plan-states": { component: example95 },
+  "plan-streaming": { component: example96 },
+  "prompt-bar-actions": { component: example97 },
+  "prompt-bar-attachments": { component: example98 },
+  "prompt-bar-demo": { component: example99 },
+  "prompt-bar-disabled": { component: example100 },
+  "prompt-bar-glow": { component: example101 },
+  "prompt-bar-stop": { component: example102 },
+  "prompt-suggestions-composer": { component: example103 },
+  "prompt-suggestions-demo": { component: example104 },
+  "prompt-suggestions-list": { component: example105 },
+  "prompt-suggestions-scroll": { component: example106 },
+  "prose-code-block-actions": { component: example107 },
+  "prose-code-block-demo": { component: example108 },
+  "prose-code-block-plain": { component: example109 },
+  "prose-demo": { component: example110 },
+  "prose-elements": { component: example111 },
+  "prose-sizes": { component: example112 },
+  "prose-syntax-colors": { component: example113 },
+  "prose-syntax-demo": { component: example114 },
+  "prose-syntax-editor-demo": { component: example115 },
+  "queue-demo": { component: example116 },
+  "queue-prompt-bar": { component: example117 },
+  "queue-states": { component: example118 },
+  "recommendation-card-demo": { component: example119 },
+  "recommendation-card-details": { component: example120 },
+  "recommendation-card-failure": { component: example121 },
+  "records-table-demo": { component: example122 },
+  "records-table-sort": { component: example123 },
+  "search-list-demo": { component: example124 },
+  "search-list-icons": { component: example125 },
+  "search-list-threads": { component: example126 },
+  "selection-actions-demo": { component: example127 },
+  "selection-actions-states": { component: example128 },
+  "selection-actions-textarea": { component: example129 },
+  "sidebar-nav-collapsed": { component: example130 },
+  "sidebar-nav-demo": { component: example131 },
+  "sidebar-nav-footer": { component: example132 },
+  "stack-trace-demo": { component: example133 },
+  "stack-trace-library": { component: example134 },
+  "stack-trace-python": { component: example135 },
+  "streaming-text-demo": { component: example136 },
+  "streaming-text-error": { component: example137 },
+  "streaming-text-static": { component: example138 },
+  "task-rows-cards": { component: example139 },
+  "task-rows-demo": { component: example140 },
+  "terminal-output-actions": { component: example141 },
+  "terminal-output-demo": { component: example142 },
+  "terminal-output-failure": { component: example143 },
+  "terminal-output-quiet": { component: example144 },
+  "test-results-demo": { component: example145 },
+  "test-results-live": { component: example146 },
+  "test-results-passed": { component: example147 },
+  "thinking-state-demo": { component: example148 },
+  "thinking-state-error": { component: example149 },
+  "thinking-state-headers": { component: example150 },
+  "thinking-state-search": { component: example151 },
+  "tool-chips-collapsed": { component: example152 },
+  "tool-chips-demo": { component: example153 },
+  "tool-chips-running": { component: example154 },
+  "trace-waterfall-closed": { component: example155 },
+  "trace-waterfall-demo": { component: example156 },
+  "trace-waterfall-detail": { component: example157 },
+  "trace-waterfall-live": { component: example158 },
+  "transcript-viewer-demo": { component: example159 },
+  "transcript-viewer-lines": { component: example160 },
+  "transcript-viewer-search": { component: example161 },
+  "voice-input-composer": { component: example162 },
+  "voice-input-demo": { component: example163 },
+  "voice-input-states": { component: example164 },
+  "voice-orb-accent": { component: example165 },
+  "voice-orb-demo": { component: example166 },
+  "voice-orb-shader": { component: example167 },
+  "voice-orb-states": { component: example168 },
+  "web-preview-demo": { component: example169 },
+  "web-preview-device": { component: example170 },
+  "web-preview-error": { component: example171 },
+  "web-preview-history": { component: example172 },
+  "web-preview-loading": { component: example173 },
 };

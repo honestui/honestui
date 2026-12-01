@@ -1,20 +1,10 @@
 "use client";
 
-import { HouseIcon } from "@/assets/icons";
-import { FigmaRounded } from "honestui/icons";
-import {
-  SidebarGroup,
-  SidebarGroupLabel,
-  SidebarMenu,
-  SidebarMenuButton,
-  SidebarMenuItem,
-  useSidebar,
-} from "@/components/ui/sidebar";
+import { useSidebar } from "@/components/ui/sidebar";
 import { exampleId, HONEST_UI_EXAMPLES } from "@/lib/examples";
-import { cn } from "@/lib/utils";
-import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
+import { NavGroup, NavLink } from "./nav-parts";
 
 const PAGE = "/docs/examples";
 const FIGMA_PAGE = `${PAGE}/figma`;
@@ -56,8 +46,7 @@ function useExampleInView(isMobile: boolean) {
       // A reload does not bring back where the panel was scrolled to.
       if (held.current) document.getElementById(window.location.hash.slice(1))?.scrollIntoView();
     });
-    // The page scrolls inside a panel, so this listens on the way down.
-    window.addEventListener("scroll", measure, { capture: true, passive: true });
+      window.addEventListener("scroll", measure, { capture: true, passive: true });
     window.addEventListener("resize", measure);
     window.addEventListener("hashchange", fromHash);
     window.addEventListener("wheel", release, { passive: true });
@@ -84,101 +73,45 @@ function useExampleInView(isMobile: boolean) {
 
 export function ExamplesNavigation() {
   const pathname = usePathname();
-  const { isMobile, setOpenMobile } = useSidebar();
+  const { isMobile } = useSidebar();
   const [active, choose] = useExampleInView(isMobile);
   const onOverview = pathname === PAGE;
-  const onFigma = pathname === FIGMA_PAGE;
-
-  const close = () => {
-    if (isMobile) setOpenMobile(false);
-  };
 
   return (
     <>
-      <SidebarGroup className="group-data-[collapsible=icon]:hidden">
-        <SidebarGroupLabel>Get Started</SidebarGroupLabel>
-        <SidebarMenu>
-          <SidebarMenuItem>
-            <SidebarMenuButton
-              render={
-                <Link
-                  href={PAGE}
-                  aria-current={onOverview && active === null ? "page" : undefined}
-                  onClick={() => {
-                    choose(null);
-                    document.getElementById(IDS[0])?.closest(".docs-container")?.scrollIntoView();
-                    close();
-                  }}
-                />
-              }
-              className={cn(
-                (!onOverview || active !== null) &&
-                  "dark:text-muted-foreground/80 text-muted-foreground/90 hover:text-primary dark:hover:text-primary",
-              )}
-              isActive={onOverview && active === null}
-            >
-              <HouseIcon />
-              <span>Overview</span>
-            </SidebarMenuButton>
-          </SidebarMenuItem>
-          <SidebarMenuItem>
-            <SidebarMenuButton
-              render={
-                <Link
-                  href={FIGMA_PAGE}
-                  aria-current={onFigma ? "page" : undefined}
-                  onClick={close}
-                />
-              }
-              className={cn(
-                !onFigma &&
-                  "dark:text-muted-foreground/80 text-muted-foreground/90 hover:text-primary dark:hover:text-primary",
-              )}
-              isActive={onFigma}
-            >
-              <FigmaRounded aria-hidden="true" />
-              <span>Figma</span>
-            </SidebarMenuButton>
-          </SidebarMenuItem>
-        </SidebarMenu>
-      </SidebarGroup>
+      <NavGroup label="Get Started">
+        <NavLink
+          active={onOverview && active === null}
+          href={PAGE}
+          onClick={() => {
+            choose(null);
+            document.getElementById(IDS[0])?.closest(".docs-container")?.scrollIntoView();
+          }}
+        >
+          Overview
+        </NavLink>
+        <NavLink active={pathname === FIGMA_PAGE} href={FIGMA_PAGE}>
+          Figma
+        </NavLink>
+      </NavGroup>
 
-      <SidebarGroup className="py-1 group-data-[collapsible=icon]:hidden">
-        <SidebarGroupLabel>
-          Examples
-        </SidebarGroupLabel>
-        <SidebarMenu className="gap-px">
-          {HONEST_UI_EXAMPLES.map((example) => {
-            const id = exampleId(example);
-            const isActive = onOverview && active === id;
+      <NavGroup label="Examples">
+        {HONEST_UI_EXAMPLES.map((example) => {
+          const id = exampleId(example);
 
-            return (
-              <SidebarMenuItem key={id}>
-                <SidebarMenuButton
-                  render={
-                    <Link
-                      href={`${PAGE}#${id}`}
-                      aria-current={isActive ? "location" : undefined}
-                      onClick={() => {
-                        choose(id);
-                        close();
-                      }}
-                    />
-                  }
-                  className={cn(
-                    "h-7 text-[13px]",
-                    !isActive &&
-                      "text-muted-foreground dark:text-foreground/80 hover:text-foreground dark:hover:text-foreground hover:bg-sidebar-accent/60 active:bg-sidebar-accent",
-                  )}
-                  isActive={isActive}
-                >
-                  <span className="min-w-0 truncate">{example.name}</span>
-                </SidebarMenuButton>
-              </SidebarMenuItem>
-            );
-          })}
-        </SidebarMenu>
-      </SidebarGroup>
+          return (
+            <NavLink
+              key={id}
+              active={onOverview && active === id}
+              current="location"
+              href={`${PAGE}#${id}`}
+              onClick={() => choose(id)}
+            >
+              {example.name}
+            </NavLink>
+          );
+        })}
+      </NavGroup>
     </>
   );
 }

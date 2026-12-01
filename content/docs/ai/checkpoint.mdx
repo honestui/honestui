@@ -1,7 +1,7 @@
 ---
 title: Checkpoint
 metaTitle: React Checkpoint Divider with Restore and Confirm
-description: Mark a point in a conversation the work can return to, and restore it after a confirm step.
+description: Mark a point in a conversation that people can return to, and confirm before restoring it.
 lastModified: "2026-11-26"
 ---
 
@@ -9,51 +9,11 @@ lastModified: "2026-11-26"
 
 ## Overview
 
-Checkpoint marks a point in an agent's work that can be put back: the files, the plan, or whatever your app saves. It sits between messages as a hairline with a label and a time. Restore asks first, then shows Restoring and Restored.
+Checkpoint marks a point in an agent's work that can be put back: the files, the plan, or whatever your app saves. It sits between messages as a thin line with a label and a time. Restore asks for confirmation first.
 
 `CheckpointList` shows several checkpoints in one panel, with the one the work is at now marked Current.
 
-Saving and restoring are your app's work. The component shows the state and calls your handler.
-
-## Anatomy
-
-<Anatomy title="Checkpoint">
-  <AnatomyItem name="Label" description="What the checkpoint marks, and when it was made" />
-  <AnatomyItem name="Divider" description="A hairline that sets it apart from the messages around it" />
-  <AnatomyItem name="Restore" description="A quiet button, when you handle restoring" />
-  <AnatomyItem name="Confirm" description="The question, Cancel, and Restore, shown in place of the button" />
-</Anatomy>
-
-<Anatomy title="CheckpointList">
-  <AnatomyItem name="Title" description="A heading for the panel" />
-  <AnatomyItem name="Item" description="A dot on a rail, the label, the time and a note, and Restore or Current" />
-</Anatomy>
-
-Installing `checkpoint` brings [Button](/docs/components/button) along as a registry dependency.
-
-## Behavior
-
-### Confirm step
-
-Restore replaces itself with "Discard the changes made after this?", Cancel, and Restore. Focus moves to the confirming Restore, and back to the first one on Cancel or <kbd>Escape</kbd>. Nothing is called until the person confirms.
-
-### Restoring and restored
-
-If `onRestore` returns a promise, the checkpoint shows Restoring until it settles. To control the state yourself, pass `status`: `"available"`, `"restoring"`, or `"restored"`. A status you pass wins over the promise.
-
-### List
-
-`CheckpointList` calls `onRestore` with the checkpoint's `id`. The checkpoint matching `currentId` shows Current instead of Restore.
-
-## Accessibility
-
-Each checkpoint is a group named by its label. Restore is named with its checkpoint, such as "Restore: Before the rounding refactor", and the confirm step is a group with the same name. Times use the time element; pass `dateTime` for a machine-readable value. The icon and divider are decorative.
-
-| Key | Action |
-| --- | --- |
-| <kbd>Tab</kbd> | Move to Restore, or across Cancel and Restore while confirming |
-| <kbd>Enter</kbd> or <kbd>Space</kbd> | Start or confirm a restore |
-| <kbd>Escape</kbd> | Cancel the confirm step |
+Your app saves and restores the work. The component shows the state and calls your handler.
 
 ## Installation
 
@@ -89,26 +49,50 @@ Each checkpoint is a group named by its label. Restore is named with its checkpo
 
 </CodeTabs>
 
+Installing `checkpoint` also installs [Button](/docs/components/button).
+
 ## Usage
 
 ```tsx
 import { Checkpoint } from "@/components/ai/checkpoint"
 
 <Checkpoint
-  label={checkpoint.title}
-  time={formatTime(checkpoint.createdAt)}
-  dateTime={checkpoint.createdAt}
-  onRestore={() => workspace.restore(checkpoint.id)}
+  label="Before the rounding refactor"
+  time="2:14 PM"
+  dateTime="2026-11-26T14:14"
+  onRestore={() => workspace.restore("checkpoint-1")}
 />
 ```
+
+`onRestore` runs only after the person confirms. If it returns a promise, the checkpoint shows Restoring until the promise settles, then offers Restore again. If it rejects, the checkpoint also says it could not restore.
+
+To show Restored, set `status` yourself. A `status` you pass always wins over the promise. Then catch errors in your handler and set `"failed"` yourself.
 
 ## Examples
 
 ### List
 
-Several checkpoints in a panel. Restoring one makes it Current.
+Several checkpoints in a panel. Restoring one makes it Current. `onRestore` receives the checkpoint's `id`.
 
 <ComponentPreview name="checkpoint-list" previewClassName="h-auto min-h-[320px]" />
+
+### States
+
+A marker with no Restore button, one being restored, and one that was restored.
+
+<ComponentPreview name="checkpoint-states" previewClassName="h-auto min-h-[200px]" />
+
+## Accessibility
+
+Each checkpoint is a group named by its label. Restore is named with its checkpoint, such as "Restore: Before the rounding refactor", and the confirm step is a group with the same name. Pass `dateTime` so the time can be read by software, such as `2026-11-26T14:14`.
+
+After Restore is pressed, focus moves to the confirming Restore. It returns to the first button on Cancel or <kbd>Escape</kbd>.
+
+| Key | Action |
+| --- | --- |
+| <kbd>Tab</kbd> | Move to Restore, or across Cancel and Restore while confirming |
+| <kbd>Enter</kbd> or <kbd>Space</kbd> | Start or confirm a restore |
+| <kbd>Escape</kbd> | Cancel the confirm step |
 
 ## API reference
 
@@ -122,7 +106,7 @@ Accepts native div props beyond those listed.
 | `time` | `string` | None | When it was made, already formatted. |
 | `dateTime` | `string` | None | A machine-readable time for the time element. |
 | `onRestore` | `() => void \| Promise<unknown>` | None | Passing it shows Restore. A promise shows Restoring until it settles. |
-| `status` | `"available" \| "restoring" \| "restored"` | From the promise | The state to show. |
+| `status` | `CheckpointStatus` | From the promise | The state to show. |
 | `labels` | `Partial<CheckpointLabels>` | English | Button text, the confirm question, and state words. |
 
 ### CheckpointList
@@ -142,4 +126,5 @@ Accepts native section props beyond those listed.
 | Export | Shape |
 | --- | --- |
 | `CheckpointItem` | `id`, `label`, and optional `time`, `dateTime`, `description`, `status` |
-| `CheckpointStatus` | `"available"`, `"restoring"`, or `"restored"` |
+| `CheckpointStatus` | `"available"`, `"restoring"`, `"restored"`, or `"failed"` |
+| `CheckpointLabels` | `restore`, `confirmRestore`, `cancel`, `confirm`, `restoring`, `restored`, `failed`, `current`, `listTitle` |

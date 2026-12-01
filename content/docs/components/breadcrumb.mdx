@@ -1,41 +1,18 @@
 ---
 title: Breadcrumb
-description: Show the current page's position and provide links to its parent levels.
+description: Show where the current page sits and link back to the pages above it.
 ---
 
-<ComponentPreview name="breadcrumb-demo" />
+<ComponentPreview
+  name="breadcrumb-demo"
+  previewClassName="h-auto min-h-[200px]"
+/>
 
 ## Overview
 
-Use breadcrumbs to show where the current page sits in a hierarchy and to let people jump up one or more levels: documentation, settings, nested admin sections, folders, product categories. They answer "where am I?" — they do not replace main navigation, which should already expose the top levels of the site.
+A breadcrumb is a short trail of links at the top of a page. It tells people where they are and lets them go up one or more levels. Use it when pages are nested at least two levels deep, such as docs, settings, folders, and product categories.
 
-Keep them honest: every level shown should reflect the real structure people navigated through, not a flattened marketing path. See [Don't do this](#dont-do-this) for the two ways this component most often breaks.
-
-## Anatomy
-
-A breadcrumb has a navigation landmark, an ordered list, items, links for ancestor levels, separators, and the current page. Earlier items are links rendered as anchors; the current item is plain text marked with `aria-current="page"` so assistive technology can tell location from destinations. `BreadcrumbIcon` aligns an icon with a label, and the dropdown parts (`BreadcrumbDropdownTrigger`, `BreadcrumbDropdownItem`) let a Menu hold levels that do not fit.
-
-`BreadcrumbSeparator` defaults to a chevron and accepts any child, such as a bullet or slash. It renders as a list item hidden from assistive technology, so custom separators stay purely visual.
-
-## Usage guidance
-
-Start at the highest useful parent, not automatically the site root; in deep apps the workspace or section name beats "Home". On narrow screens collapse middle levels into the ellipsis menu instead of truncating the current page — the current page is the only level that cannot be clicked elsewhere, so it must never be sacrificed first.
-
-Labels are short nouns because they sit between separators on one line: `Docs / Components / Breadcrumb`, not full page titles. The root offers `size="small"` for dense surfaces like headers and cards.
-
-## Accessibility
-
-`Breadcrumb` renders a `<nav>` landmark labeled "breadcrumb", so screen-reader users can jump straight to it and hear the trail announced as a list. Key behaviors:
-
-- `BreadcrumbPage` carries `aria-current="page"`, which is what makes the current position distinguishable from the clickable ancestors.
-- Separators are `aria-hidden` and `role="presentation"`; they are decoration, not content.
-- `BreadcrumbEllipsis` includes a visually hidden "More" label so the collapsed levels are announced rather than read as nothing.
-- Give an icon-only dropdown trigger an `aria-label` (for example, "Show hidden breadcrumb levels") — it has no text of its own.
-- Every hidden level inside the dropdown menu stays keyboard reachable through normal menu navigation.
-
-Links show a visible focus ring via `focus-visible`. Colors come from theme tokens, so link, hover, and current-page colors adapt to dark mode automatically.
-
-Two things need manual care. Labels use `white-space: nowrap`, so very long localized names overflow instead of wrapping — shorten labels or collapse levels before they collide. The default chevron separator points right and does not flip automatically under `dir="rtl"`; either flip it with a utility like `rtl:rotate-180` on the separator's child or choose a direction-neutral separator.
+It adds to your main navigation and does not replace it.
 
 ## Installation
 
@@ -55,6 +32,12 @@ Two things need manual care. Labels use `white-space: nowrap`, so very long loca
 
 <Steps>
 
+<Step>Install the following dependencies:</Step>
+
+```bash
+npm install @base-ui/react class-variance-authority
+```
+
 <Step>Copy and paste the following code into your project.</Step>
 
 <ComponentSource name="breadcrumb" title="components/ui/breadcrumb.tsx" />
@@ -70,9 +53,10 @@ Two things need manual care. Labels use `white-space: nowrap`, so very long loca
 ## Usage
 
 ```tsx
+import Link from "next/link";
+
 import {
   Breadcrumb,
-  BreadcrumbEllipsis,
   BreadcrumbItem,
   BreadcrumbLink,
   BreadcrumbList,
@@ -85,118 +69,157 @@ import {
 <Breadcrumb>
   <BreadcrumbList>
     <BreadcrumbItem>
-      <BreadcrumbLink href="/">Home</BreadcrumbLink>
+      <BreadcrumbLink render={<Link href="/handbook" />}>Handbook</BreadcrumbLink>
     </BreadcrumbItem>
     <BreadcrumbSeparator />
     <BreadcrumbItem>
-      <BreadcrumbEllipsis />
-    </BreadcrumbItem>
-    <BreadcrumbItem>
-      <BreadcrumbLink href="/components">Components</BreadcrumbLink>
+      <BreadcrumbLink render={<Link href="/handbook/guides" />}>Guides</BreadcrumbLink>
     </BreadcrumbItem>
     <BreadcrumbSeparator />
     <BreadcrumbItem>
-      <BreadcrumbPage>Breadcrumb</BreadcrumbPage>
+      <BreadcrumbPage>Installation</BreadcrumbPage>
     </BreadcrumbItem>
   </BreadcrumbList>
 </Breadcrumb>
 ```
 
-Pass `render={<Link href="..." />}` to `BreadcrumbLink` to compose with your router while keeping breadcrumb styling. `BreadcrumbPage` is not a link; render it once, at the end, for the page the person is on.
-
-## Don't do this
-
-### Navigating with onClick buttons
-
-```tsx
-// Bad
-<BreadcrumbItem>
-  <Button onClick={() => router.push("/docs")}>Home</Button>
-</BreadcrumbItem>
-```
-
-```tsx
-// Good
-<BreadcrumbItem>
-  <BreadcrumbLink href="/docs">Home</BreadcrumbLink>
-</BreadcrumbItem>
-```
-
-A button cannot be opened in a new tab with middle-click or <kbd>Cmd</kbd> click, shows no URL on hover, and is announced as a button, so screen-reader users navigating the landmarks expect an action instead of a destination. Breadcrumbs are navigation; render real anchors, composing with your router through the `render` prop when needed.
-
-### Marking the wrong item as current
-
-```tsx
-// Bad
-<BreadcrumbItem>
-  <BreadcrumbLink href="/docs/settings">Settings</BreadcrumbLink>
-</BreadcrumbItem>
-<BreadcrumbSeparator />
-
-<BreadcrumbItem>
-  <BreadcrumbLink href="/docs/settings/members" aria-current="page">
-    Members
-  </BreadcrumbLink>
-</BreadcrumbItem>
-```
-
-```tsx
-// Good
-<BreadcrumbItem>
-  <BreadcrumbPage>Members</BreadcrumbPage>
-</BreadcrumbItem>
-```
-
-The current-page marker tells assistive technology where the person *is*. Leaving it off — or putting `aria-current` on another link, or styling the current page as a clickable link — makes the whole trail ambiguous about which level is active. Exactly one item exists, it uses `BreadcrumbPage`, and it sits last.
+End with one `BreadcrumbPage` for the page people are on. Without a router, pass `href` to `BreadcrumbLink` instead of `render`.
 
 ## Examples
 
-### With custom separator
+### Sizes
 
-Any small element works as a separator as long as it still reads as "between": slashes, bullets, dashes. Structure and accessibility are unchanged.
+Use small in headers, cards, and toolbars.
 
-<ComponentPreview name="breadcrumb-custom-separator" />
+<ComponentPreview
+  name="breadcrumb-sizes"
+  previewClassName="h-auto min-h-[200px]"
+/>
 
-### With collapsed levels
+### Custom separators
 
-When the hierarchy is deep, hide middle levels behind the ellipsis and keep both ends of the trail visible.
+Put text or an icon inside `BreadcrumbSeparator` to replace the default arrow.
 
-<ComponentPreview name="breadcrumb-with-ellipsis" />
+<ComponentPreview
+  name="breadcrumb-custom-separator"
+  previewClassName="h-auto min-h-[200px]"
+/>
 
-### Workspace path
+### Icon for the first level
 
-Small size and compact spacing suit app chrome, above content or inside a header row.
+Give an icon-only link an `aria-label`.
 
-<ComponentPreview name="breadcrumb-workspace-path" />
+<ComponentPreview
+  name="breadcrumb-workspace-path"
+  previewClassName="h-auto min-h-[200px]"
+/>
 
-### Compact size
+### Switch between sections
 
-`text-xs` plus short labels for tight layouts where even `small` would crowd.
+A menu on one level lets people jump to a section beside it.
 
-<ComponentPreview name="breadcrumb-compact-path" />
+<ComponentPreview
+  name="breadcrumb-sibling-menu"
+  previewClassName="h-auto min-h-[200px]"
+/>
 
-### Bullet separator
+### In a page header
 
-A quieter dot reads well when chevrons feel heavy at small sizes.
+Place the trail above the page title. Start at the highest level that helps, which is not always the home page.
 
-<ComponentPreview name="breadcrumb-bullet-separator" />
+<ComponentPreview
+  name="breadcrumb-page-header"
+  previewClassName="h-auto min-h-[200px]"
+/>
 
-### Inside a Card
+## Anatomy
 
-Framing a breadcrumb in card chrome keeps context visible without adding a full header.
+```tsx
+<Breadcrumb>
+  <BreadcrumbList>
+    <BreadcrumbItem>
+      <BreadcrumbLink>
+        <BreadcrumbIcon />
+      </BreadcrumbLink>
+    </BreadcrumbItem>
+    <BreadcrumbSeparator />
+    <BreadcrumbItem>
+      <BreadcrumbDropdownTrigger>
+        <BreadcrumbEllipsis />
+      </BreadcrumbDropdownTrigger>
+    </BreadcrumbItem>
+    <BreadcrumbSeparator />
+    <BreadcrumbItem>
+      <BreadcrumbPage />
+    </BreadcrumbItem>
+  </BreadcrumbList>
+</Breadcrumb>
+```
 
-<ComponentPreview name="breadcrumb-card" />
+`BreadcrumbDropdownTrigger` and `BreadcrumbDropdownItem` are for a [Menu](/docs/components/menu) of levels that do not fit, as in the demo at the top.
+
+## Accessibility
+
+The trail is a navigation landmark named "breadcrumb" that contains an ordered list. The current page is marked with `aria-current="page"`, and separators are hidden from screen readers.
+
+- Translate the name by passing `aria-label` to `Breadcrumb`, and `label` to `BreadcrumbEllipsis`.
+- Give a menu trigger that shows only an ellipsis an `aria-label`, such as "Show hidden levels".
+- Each label stays on one line. The trail wraps between levels when it runs out of room, so keep labels short.
+
+An icon separator flips in right-to-left layouts. A text separator does not.
+
+## Don't do this
+
+### Hiding levels no one can open
+
+```tsx
+// Bad
+<BreadcrumbItem>
+  <BreadcrumbEllipsis />
+</BreadcrumbItem>
+```
+
+```tsx
+// Good
+<BreadcrumbItem>
+  <Menu>
+    <MenuTrigger render={<BreadcrumbDropdownTrigger aria-label="Show hidden levels" />}>
+      <BreadcrumbEllipsis />
+    </MenuTrigger>
+    <MenuPopup>{/* hidden levels */}</MenuPopup>
+  </Menu>
+</BreadcrumbItem>
+```
+
+An ellipsis on its own removes the levels from the trail. Put them in a menu.
+
+### A link for the current page
+
+```tsx
+// Bad
+<BreadcrumbLink href="/handbook/guides/installation">Installation</BreadcrumbLink>
+```
+
+```tsx
+// Good
+<BreadcrumbPage>Installation</BreadcrumbPage>
+```
+
+A link that reloads the same page makes it unclear where people are.
 
 ## API reference
 
-`Breadcrumb` accepts native `<nav>` props and adds:
-
-| Prop | Values | Default |
+| Part | Renders | Description |
 | --- | --- | --- |
-| `size` | `"small"`, `"medium"` | `"medium"` |
+| `Breadcrumb` | `nav` | The landmark. Takes `size`: `"small"` or `"medium"` (default `"medium"`). |
+| `BreadcrumbList` | `ol` | The trail. |
+| `BreadcrumbItem` | `li` | One level. |
+| `BreadcrumbLink` | `a` | A link to a level above. Takes `render`. |
+| `BreadcrumbPage` | `span` | The current page. |
+| `BreadcrumbSeparator` | `li` | The mark between levels. A right arrow by default. |
+| `BreadcrumbIcon` | `span` | Aligns an icon with its label. |
+| `BreadcrumbEllipsis` | `span` | Three dots. Takes `label`, the text read in their place (default `"More"`). |
+| `BreadcrumbDropdownTrigger` | `button` | Opens a menu of levels. Takes `render`. |
+| `BreadcrumbDropdownItem` | `a` | A link inside that menu. Takes `render`. |
 
-The list renders an `<ol>`, items render `<li>` elements, and each part forwards its matching native element props. `BreadcrumbPage` renders a `<span>` with `role="link"`, `aria-current="page"`, and `aria-disabled="true"`, expressing "this is where you are, not somewhere you can go." `BreadcrumbSeparator` renders a `role="presentation"`, `aria-hidden` list item containing a chevron by default. `BreadcrumbEllipsis` hides its icon and announces "More".
-
-`BreadcrumbLink`, `BreadcrumbDropdownTrigger`, and `BreadcrumbDropdownItem` accept Base UI `render` props so they can compose with your router and menu components.
-
-There is no loading or error state; a breadcrumb is static structure derived from the current route.
+Each part accepts the native props of the element it renders. `breadcrumbVariants` returns the size classes.

@@ -9,38 +9,9 @@ lastModified: "2026-10-13"
 
 ## Overview
 
-Search List is a search field over one flat list. Typing filters the list, the arrow keys move through it, and choosing an item calls `onSelect`.
+Search List is a search field over one short list. Typing filters the list, and choosing an item hands it to your application. Use it for saved prompts, recent conversations, or sources.
 
-It is the Honest UI [Command](/docs/components/command), arranged for this one case. Use Command directly when you need groups, shortcuts, or a dialog.
-
-## Anatomy
-
-<Anatomy title="SearchList">
-  <AnatomyItem name="Field" description="The search input" />
-  <AnatomyItem name="Items" description="The matching items, each with an optional icon and description" />
-  <AnatomyItem name="Empty" description="A message when nothing matches" />
-</Anatomy>
-
-Installing `search-list` brings [Command](/docs/components/command) along as a registry dependency.
-
-## Behavior
-
-### Filtering
-
-Items are matched against their `label`, ignoring case. The description is shown but not searched.
-
-### Empty
-
-When nothing matches, `emptyMessage` replaces the list. Say how to recover, such as clearing the search.
-
-## Accessibility
-
-Search List takes its keyboard and screen reader behavior from Command: the field is a combobox, focus stays in it, and the highlighted item is exposed to assistive technology. Pass `label` to name the field. A placeholder is not a name.
-
-| Key | Action |
-| --- | --- |
-| <kbd>↓</kbd> and <kbd>↑</kbd> | Move through the items |
-| <kbd>Enter</kbd> | Choose the highlighted item |
+It is built on [Command](/docs/components/command). Use Command directly when you need groups, shortcuts, or a dialog.
 
 ## Installation
 
@@ -60,7 +31,7 @@ Search List takes its keyboard and screen reader behavior from Command: the fiel
 
 <Steps>
 
-<Step>Add the components it is built from.</Step>
+<Step>Add the component it is built from.</Step>
 
 <CliBlock commands={["command"]} />
 
@@ -84,18 +55,38 @@ import { SearchList } from "@/components/ai/search-list"
 <SearchList
   label="Search saved prompts"
   placeholder="Search saved prompts…"
-  items={prompts.map((prompt) => ({ id: prompt.id, label: prompt.title }))}
-  onSelect={(item) => composer.insert(item.id)}
+  items={[
+    { id: "summarize", label: "Summarize this thread" },
+    { id: "review", label: "Review the last change", description: "Shared" },
+  ]}
+  onSelect={(item) => insertPrompt(item.id)}
 />
 ```
 
+`insertPrompt` is your own handler. Items are matched against their `label`, ignoring case. The description is shown but not searched.
+
 ## Examples
 
-### With icons
+### Icons
 
-Recent threads, with an icon on each item and an empty message that says how to recover.
+Use icons when the items are of different kinds. Leave them out when every item would have the same one.
+
+<ComponentPreview name="search-list-icons" previewClassName="h-auto min-h-[320px]" />
+
+### Your own empty message
+
+Type something that does not match. `emptyMessage` replaces the list, so use it to say how to recover.
 
 <ComponentPreview name="search-list-threads" previewClassName="h-auto min-h-[300px]" />
+
+## Accessibility
+
+The field is a combobox. Focus stays in it, and screen readers are told the highlighted item. Pass `label` to name the field. A placeholder is not a name.
+
+| Key | Action |
+| --- | --- |
+| <kbd>↓</kbd> and <kbd>↑</kbd> | Move through the items |
+| <kbd>Enter</kbd> | Choose the highlighted item |
 
 ## API reference
 
@@ -107,5 +98,5 @@ Recent threads, with an icon on each item and an empty message that says how to 
 | `onSelect` | `(item: SearchListItem) => void` | Required | Runs when an item is chosen. |
 | `label` | string | Required | Names the search field. |
 | `placeholder` | string | None | Shown while the field is empty. |
-| `emptyMessage` | string | English | Shown when nothing matches. |
+| `emptyMessage` | string | `"No results. Try a different search."` | Shown when nothing matches. |
 | `className` | string | None | Added to the root. |

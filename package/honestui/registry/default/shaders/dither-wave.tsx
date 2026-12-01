@@ -39,6 +39,13 @@ const CSS = `@keyframes hui-dither-wave-tide{from{transform:translate3d(0,-6px,0
 /** Covers the box plus room for the tide to move without showing an edge. */
 const COVER = { x: 0, y: -40, width: "100%", height: "120%" } as const;
 
+/**
+ * Room past the edges for the blur, and no more. Safari drops a filter whose
+ * pixels outgrow its buffer, which a larger box does on 3x phones and Retina
+ * desktops.
+ */
+const FILTER = { x: "-8%", y: "-5%", width: "116%", height: "112%" } as const;
+
 /** Stretches a path to the container while filters outside it stay in CSS pixels. */
 function Stretch({ d, fill }: { d: string; fill: string }) {
   return (
@@ -117,10 +124,7 @@ export function DitherWave({
           {/* Blurs the shape, then keeps only the pixels that outweigh the noise. */}
           <filter
             id={`${id}-dither`}
-            x="-15%"
-            y="-30%"
-            width="130%"
-            height="170%"
+            {...FILTER}
             filterUnits="userSpaceOnUse"
             colorInterpolationFilters="sRGB"
           >
@@ -139,10 +143,7 @@ export function DitherWave({
           </filter>
           <filter
             id={`${id}-soft`}
-            x="-15%"
-            y="-30%"
-            width="130%"
-            height="170%"
+            {...FILTER}
             filterUnits="userSpaceOnUse"
           >
             <feGaussianBlur stdDeviation="22" />
@@ -163,6 +164,8 @@ export function DitherWave({
             </mask>
           ))}
         </defs>
+        {/* Open sea that never moves, so a falling tide cannot bare the top edge. */}
+        <rect width="100%" height="24%" fill={`url(#${id}-sea)`} />
         {foam ? (
           <rect
             {...COVER}

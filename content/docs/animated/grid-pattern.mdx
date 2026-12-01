@@ -1,13 +1,15 @@
 ---
 title: Grid Pattern
-description: Fill a background with a grid of lines or dots, with optional cells that glow on and off.
+description: A background grid of lines or dots, with optional cells that glow on and off.
 ---
 
 <ComponentPreview name="grid-pattern-demo" />
 
 ## Overview
 
-Grid Pattern draws an SVG grid of lines or dots that fills its parent. Set `numSquares` to make that many random cells glow on and fade out in turn, or pass `squares` for cells that stay filled. A `fade` mask softens the grid toward its edges so it sits behind content without a hard frame. The pattern uses `currentColor`, so a text color class such as `text-foreground/15` sets its tint in both themes.
+Grid Pattern fills a section with a faint grid of lines or dots. Cells can glow on and off at random or stay filled, and the grid can fade toward an edge so it sits behind content without a hard frame.
+
+Use it behind a heading or a card. For dots that react to the pointer, use the [Dot Grid](/docs/shaders/dot-grid) shader.
 
 ## Installation
 
@@ -18,19 +20,37 @@ Grid Pattern draws an SVG grid of lines or dots that fills its parent. Set `numS
 ```tsx
 import { GridPattern } from "@/components/animated/grid-pattern"
 
-<div className="relative overflow-hidden rounded-xl border">
-  <GridPattern numSquares={18} fade="radial" />
-  <div className="relative p-8">Content</div>
-</div>
+export function Announcement() {
+  return (
+    <div className="relative overflow-hidden rounded-xl border">
+      <GridPattern numSquares={18} fade="radial" />
+      <p className="relative p-8">Scheduled exports are here.</p>
+    </div>
+  )
+}
 ```
 
-Use `variant="dots"` with a smaller `width` and `height` for a quieter dot field, and `strokeDasharray` for dashed lines.
+The parent needs `relative`, and so does the content, to sit above the grid. Set the grid's color with a text color class, such as `className="text-foreground/15"`.
+
+## Examples
+
+### Lines, dots, and fades
+
+Dashed lines, cells that stay filled, and two directions of fade.
+
+<ComponentPreview name="grid-pattern-styles" previewClassName="max-h-none" />
+
+### Behind a hero
+
+A grid that is strongest at the top and clears toward the button.
+
+<ComponentPreview name="grid-pattern-hero" />
 
 ## Accessibility
 
-The grid is decorative and hidden from assistive technology. Glowing cells are chosen on the client after mount, so server and client markup match. When reduced motion is requested, cells do not animate and only the static grid and any fixed `squares` are drawn.
+The grid is hidden from screen readers and ignores the pointer. With reduced motion, no cells glow; the grid and any fixed `squares` stay.
 
-## API Reference
+## API reference
 
 <ApiTable>
   <ApiRow name="width" type="number" default="40">Cell width in px.</ApiRow>

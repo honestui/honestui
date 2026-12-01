@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 
+import { Rivals } from "@/components/compare/rivals";
 import { IntentLink } from "@/components/landing/intent-link";
 import landing from "@/components/landing/landing.module.css";
 import { FeatureSection } from "@/components/public-content-layout";
@@ -63,24 +64,12 @@ export default function CompareDirectoryPage() {
           title="Published guides."
         >
           {comparisons.length > 0 ? (
-            <ul className={styles.guides}>
-              {comparisons.map((comparison) => (
-                <li key={comparison.url}>
-                  <IntentLink href={comparison.url}>
-                    <span>
-                      <span className="sr-only">HonestUI vs </span>
-                      {comparison.data.competitor}
-                    </span>
-                    <span>{comparison.data.summary ?? comparison.data.description}</span>
-                  </IntentLink>
-                </li>
-              ))}
-            </ul>
+            <Rivals items={comparisons} />
           ) : (
             <div className={styles.surface}>
               <h3>No guides are published yet</h3>
               <p>Drafts stay private until their claims, sources, and recommendations have been reviewed.</p>
-              <IntentLink className={landing.inkButton} href="/docs/component-guide">
+              <IntentLink className={landing.inkButton} data-label="Browse components" href="/docs/component-guide">
                 Browse components
               </IntentLink>
             </div>

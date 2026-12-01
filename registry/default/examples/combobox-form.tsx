@@ -1,8 +1,8 @@
-"use client";
+"use client"
 
-import * as React from "react";
+import * as React from "react"
 
-import { Button } from "@/registry/default/ui/button";
+import { Button } from "@/registry/default/ui/button"
 import {
   Combobox,
   ComboboxEmpty,
@@ -10,57 +10,63 @@ import {
   ComboboxItem,
   ComboboxList,
   ComboboxPopup,
-} from "@/registry/default/ui/combobox";
-import { Field, FieldError, FieldLabel } from "@/registry/default/ui/field";
-import { Form } from "@/registry/default/ui/form";
+} from "@/registry/default/ui/combobox"
+import { Field, FieldError, FieldLabel } from "@/registry/default/ui/field"
+import { Form } from "@/registry/default/ui/form"
 
-const items = [
-  { value: "apple", label: "Apple" },
-  { value: "banana", label: "Banana" },
-  { value: "orange", label: "Orange" },
-  { value: "grape", label: "Grape" },
-  { value: "strawberry", label: "Strawberry" },
-  { value: "mango", label: "Mango" },
-  { value: "pineapple", label: "Pineapple" },
-  { value: "kiwi", label: "Kiwi" },
-  { value: "peach", label: "Peach" },
-  { value: "pear", label: "Pear" },
-];
+type Teammate = { value: string; label: string }
+
+const teammates: Teammate[] = [
+  { value: "amara-okafor", label: "Amara Okafor" },
+  { value: "ben-castillo", label: "Ben Castillo" },
+  { value: "chloe-martin", label: "Chloe Martin" },
+  { value: "daniel-kim", label: "Daniel Kim" },
+  { value: "elena-rossi", label: "Elena Rossi" },
+  { value: "riya-patel", label: "Riya Patel" },
+]
 
 export default function ComboboxForm() {
-  const [status, setStatus] = React.useState("");
-  const onSubmit = (e: React.FormEvent<HTMLFormElement>) => {
-    e.preventDefault();
-    const formData = new FormData(e.currentTarget);
-    const selectedItem = formData.get("item");
-    const itemValue =
-      items.find((item) => item.label === selectedItem)?.value || selectedItem;
-    setStatus(`Submitted favorite: ${itemValue || "the selected item"}.`);
-  };
+  const [assignee, setAssignee] = React.useState<Teammate | null>(null)
+  const [missing, setMissing] = React.useState(false)
+  const [status, setStatus] = React.useState("")
+
+  function onSubmit(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    setMissing(assignee === null)
+    setStatus(assignee ? `Issue assigned to ${assignee.label}.` : "")
+  }
 
   return (
-    <Form onSubmit={onSubmit} className="grid w-full max-w-64 gap-4">
-      <Field>
-        <FieldLabel>Favorite item</FieldLabel>
-        <Combobox items={items} name="item" required>
-          <ComboboxInput placeholder="Select an item..." />
+    <Form noValidate onSubmit={onSubmit} className="grid w-full max-w-64 gap-4">
+      <Field invalid={missing}>
+        <FieldLabel>Assignee</FieldLabel>
+        <Combobox
+          items={teammates}
+          value={assignee}
+          onValueChange={(teammate) => {
+            setAssignee(teammate)
+            if (teammate) setMissing(false)
+          }}
+          required
+        >
+          <ComboboxInput placeholder="Search teammates…" />
           <ComboboxPopup>
-            <ComboboxEmpty>No results found.</ComboboxEmpty>
+            <ComboboxEmpty>No teammates match.</ComboboxEmpty>
             <ComboboxList>
-              {(item) => (
-                <ComboboxItem key={item.value} value={item}>
-                  {item.label}
+              {(teammate) => (
+                <ComboboxItem key={teammate.value} value={teammate}>
+                  {teammate.label}
                 </ComboboxItem>
               )}
             </ComboboxList>
           </ComboboxPopup>
         </Combobox>
-        <FieldError>Select an item.</FieldError>
+        <FieldError match={missing}>Choose an assignee.</FieldError>
       </Field>
-      <Button type="submit">Save favorite</Button>
-      <p className="text-sm text-muted-foreground" role="status">
+      <Button type="submit">Assign issue</Button>
+      <p className="min-h-5 text-sm text-muted-foreground" role="status">
         {status}
       </p>
     </Form>
-  );
+  )
 }

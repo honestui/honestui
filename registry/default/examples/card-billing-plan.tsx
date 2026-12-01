@@ -13,13 +13,19 @@ export default function CardBillingPlan() {
     <Card className="w-full max-w-xs" variant="outline">
       <CardHeader>
         <CardTitle>Team plan</CardTitle>
-        <CardDescription>For growing product teams.</CardDescription>
+        <CardDescription>25 seats, 20 GB of storage, and priority support.</CardDescription>
       </CardHeader>
       <CardPanel>
-        <div className="text-3xl font-semibold">$29<span className="text-sm font-normal text-muted-foreground">/seat</span></div>
+        <div className="text-3xl font-medium">
+          $29
+          <span className="text-sm font-normal text-muted-foreground">
+            {" "}
+            per seat each month
+          </span>
+        </div>
       </CardPanel>
       <CardFooter>
-        <Button className="w-full">Upgrade</Button>
+        <Button className="w-full">Upgrade to Team</Button>
       </CardFooter>
     </Card>
   )

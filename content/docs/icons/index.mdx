@@ -5,19 +5,13 @@ metaDescription: Browse React icons, brand logos, and SVG vectors from Honest UI
 description: Choose and use React icons, logos, and vectors from dedicated package entry points.
 ---
 
-Honest UI includes three visual asset collections with a shared React SVG API. Use icons for interface meaning, logos for identities, and vectors for decorative compositions. Import only the named assets your interface uses.
+Three collections of images, ready to use as React components. Find one by name, then copy its import or its JSX.
 
-## Collections
-
-- **Icons** contains interface symbols for actions, navigation, status, content types, and product concepts. Import them from `honestui/icons`.
-- [**Logos**](/docs/icons/logos) contains brand marks, wordmarks, flags, payment symbols, and technology identities. Import them from `honestui/logos`.
-- [**Vectors**](/docs/icons/vectors) contains abstract shapes, hand-drawn accents, people, patterns, and decorative illustrations. Import them from `honestui/vectors`.
-
-Each collection page is a searchable browser. Search by name, filter by style, then select an asset to copy its export name, import statement, or JSX. Use Collections in the sidebar to switch catalogs; the category list updates to show the item counts for the selected collection.
-
-## Shared component API
-
-Assets accept standard SVG props such as `className`, `aria-label`, `role`, `width`, and `height`. They also accept a convenient `size` prop and forward their ref to the underlying SVG element.
+| Collection | What's in it | Import from |
+| --- | --- | --- |
+| **Icons** | Symbols for actions, navigation, and status | `honestui/icons` |
+| [**Logos**](/docs/icons/logos) | Brand marks, wordmarks, flags, and payment symbols | `honestui/logos` |
+| [**Vectors**](/docs/icons/vectors) | Shapes, patterns, people, and hand-drawn accents | `honestui/vectors` |
 
 ```tsx
 import { Search } from "honestui/icons";
@@ -27,20 +21,14 @@ import { Abstract1Shapes } from "honestui/vectors";
 export function AssetExamples() {
   return (
     <div className="flex items-center gap-4">
-      <Search size={20} aria-label="Search" />
-      <Vercel size={24} aria-label="Vercel" />
+      <Search size={20} aria-hidden="true" />
+      <Vercel size={24} role="img" aria-label="Vercel" />
       <Abstract1Shapes className="size-12" aria-hidden="true" />
     </div>
   );
 }
 ```
 
-## Variants and metadata
+Some assets come in several styles, named in the export: `HeartFilled`, `VercelWordmark`, `Scribble1Sketch`.
 
-An export name includes its visual variant when applicable. Icons can have filled, rounded, or doodle versions; logos can have symbols and wordmarks; vectors can have shape, sketch, pattern, texture, or character versions.
-
-Every component has a matching metadata export describing its ID, name, category, variant, tags, and view box. Each package entry point also exposes its complete catalog as `allIcons`, `allLogos`, or `allVectors` for internal browsers and asset pickers.
-
-## Get started
-
-Follow [Installation](/docs/icons/installation) to add the package, read [Usage](/docs/icons/usage) for collection-specific examples, and review [Accessibility](/docs/icons/accessibility) before shipping visual assets in an interface.
+[Installation](/docs/icons/installation) adds the package. [Usage](/docs/icons/usage) covers size, color, and style, and [Accessibility](/docs/icons/accessibility) covers naming and hiding.

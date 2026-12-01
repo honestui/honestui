@@ -1,6 +1,6 @@
 ---
 title: Combobox
-description: Search and select one or more values from a predefined list.
+description: A select people can search. Pick one value, or several, from a long list.
 
 links:
   doc: https://base-ui.com/react/components/combobox#api-reference
@@ -10,50 +10,13 @@ links:
 
 ## Overview
 
-Combobox is a select whose list you can search. Type to filter, pick one value — or several, rendered as removable chips — from a list that can run into the hundreds.
+Combobox is a text field with a list under it. Typing narrows the list, and choosing an option sets the value. In multiple mode, each chosen value becomes a removable chip.
 
-Where it sits among the value controls:
+Use it when the list is too long to scan, such as teammates, countries, or projects. Use something else for:
 
-- **Short closed list** — Select or Radio Group; opening a filterable popup for six options adds steps, not clarity.
-- **Long or growing list** — Combobox. This component.
-- **Input that may not exist on any list** — Autocomplete (free text with suggestions) or Tags Input (collect many free values).
-- **Running commands** — Command. A combobox commits values; it never performs actions.
-
-## Anatomy
-
-The field combines an input (which both filters and displays the selection), a popup of filtered options, and in multiple mode a chip per selected value with its own remove control. Optional parts cover everything real lists need: `ComboboxGroup`/`ComboboxGroupLabel` for structure, `ComboboxEmpty` for zero matches, `ComboboxStatus` for result counts, `ComboboxClear` for one-click reset, and `ComboboxTrigger` when the field should open like a select rather than type-first.
-
-## Behavior
-
-**Keyboard.**
-
-| Key | Result |
-| --- | --- |
-| Character keys | Type to filter the options |
-| <kbd>ArrowDown</kbd> / <kbd>ArrowUp</kbd> | Move through matching options |
-| <kbd>Enter</kbd> | Choose the highlighted option |
-| <kbd>Escape</kbd> | Close the popup (and clear the filter text first) |
-| <kbd>Backspace</kbd> | In multiple mode, removes the last chip |
-
-Filtering matches against option labels as you type. When nothing matches, `ComboboxEmpty` states that plainly — an empty popup with no message reads as breakage.
-
-**Multiple mode.** Set `multiple` and every choice becomes a chip instead of replacing the input's text. Chips are individually removable without reopening the popup, and the input keeps filtering for the next pick. Selections survive further searching because they are held by reference, not by what the input currently shows.
-
-**Result status.** With async data, `ComboboxStatus` reports how many options matched — the difference between "3 results" and a silently shorter list.
-
-## States
-
-**Disabled** fields skip focus and submission. **Invalid** state follows `aria-invalid` with a danger border, announced to assistive technology; pair it with a FieldError explaining what to do. While options load asynchronously, keep the previous list visible and show loading via `ComboboxStatus` rather than blanking the popup — a flash of "no matches" during fetch teaches people their data is gone.
-
-Long labels wrap inside the popup; chips truncate with ellipsis and expose their full label through `aria-label`. Colors come from tokens; layout mirrors in RTL because the popup anchors logically.
-
-## Accessibility
-
-The input carries its accessible name from your visible label. The filtered list is a proper listbox: screen readers announce option count as you type, which option is highlighted, and each chip's name for removal ("Remove Riya Patel"). Nothing depends on color or position — selected options are marked by state, not styling alone.
-
-`ComboboxTrigger` and `ComboboxClear` get a default name ("Show options", "Clear") only when they have no content of their own; if you pass icon-only content, give it an `aria-label`.
-
-Typeahead plus count announcements make large lists workable non-visually, but option copy still matters: put distinguishing words first ("Invoice INV-2042", not "INV-2042 — an invoice").
+- **A short list**: [Select](/docs/components/select) or [Radio Group](/docs/components/radio-group). Nobody needs to search six options.
+- **Text that may not be on any list**: [Autocomplete](/docs/components/autocomplete), which suggests values but accepts anything.
+- **Running actions**: [Command](/docs/components/command).
 
 ## Installation
 
@@ -101,89 +64,194 @@ import {
   ComboboxItem,
   ComboboxList,
   ComboboxPopup,
-} from "@/components/ui/combobox";
+} from "@/components/ui/combobox"
+import { Field, FieldLabel } from "@/components/ui/field"
+
+const teammates = [
+  { value: "amara-okafor", label: "Amara Okafor" },
+  { value: "ben-castillo", label: "Ben Castillo" },
+  { value: "riya-patel", label: "Riya Patel" },
+]
+
+export function AssigneeField() {
+  return (
+    <Field>
+      <FieldLabel>Assignee</FieldLabel>
+      <Combobox items={teammates}>
+        <ComboboxInput placeholder="Search teammates…" />
+        <ComboboxPopup>
+          <ComboboxEmpty>No teammates match.</ComboboxEmpty>
+          <ComboboxList>
+            {(teammate) => (
+              <ComboboxItem key={teammate.value} value={teammate}>
+                {teammate.label}
+              </ComboboxItem>
+            )}
+          </ComboboxList>
+        </ComboboxPopup>
+      </Combobox>
+    </Field>
+  )
+}
 ```
 
-```tsx
-<Combobox items={teammates}>
-  <ComboboxPopup>
-    <ComboboxInput placeholder="Search teammates…" />
-    <ComboboxList>
-      {(item) => (
-        <ComboboxItem key={item.value} value={item}>
-          {item.label}
-        </ComboboxItem>
-      )}
-    </ComboboxList>
-    <ComboboxEmpty>No teammates match.</ComboboxEmpty>
-  </ComboboxPopup>
-</Combobox>
-```
-
-## Don't do this
-
-### A closed set behind an open-texture control
-
-```tsx
-// Bad
-<Combobox items={[{ label: "Small" }, { label: "Medium" }, { label: "Large" }]} />
-```
-
-```tsx
-// Good
-<Select items={sizes} />
-```
-
-When the whole list fits under a thumb, search is ceremony: people must type to see what they could have scanned instantly. Filtering pays off only when scanning costs more than typing — dozens of options, or ones people already know by name.
-
-### Silently empty while loading
-
-```tsx
-// Bad
-<ComboboxPopup>
-  {loading ? null : <ComboboxList>…</ComboboxList>}
-  {/* shows an empty popup mid-fetch */}
-</ComboboxPopup>
-```
-
-```tsx
-// Good
-<ComboboxPopup>
-  <ComboboxStatus>{loading ? "Loading…" : `${matches.length} results`}</ComboboxStatus>
-  <ComboboxList>…</ComboboxList>
-</ComboboxPopup>
-```
-
-An unexplained blank list mid-fetch announces "no such person exists", and users conclude the feature is broken before the network answers. Say what is happening where the results would appear.
+- Items shaped `{ value, label }` need no setup: the label is shown and searched, and the value is submitted. For other shapes, pass `itemToStringLabel` and `itemToStringValue`.
+- The selected value is the whole item, so `value` and `defaultValue` take an item too. If your items are rebuilt on each render, pass `isItemEqualToValue` so the selection still matches.
 
 ## Examples
 
-### Multiple selection with chips
+### Several values
+
+Set `multiple` and wrap the input in `ComboboxChips`. Each choice becomes a chip that people can remove without opening the list.
 
 <ComponentPreview name="combobox-multiple" />
 
 ### Grouped options
 
+Headings split a long list into sections. Searching hides the groups that have no match.
+
 <ComponentPreview name="combobox-grouped" />
 
-### Clearable
+### Clear button
 
-<ComponentPreview name="combobox-with-clear" />
+Use `showClear` when the field is optional. Once a value is set, the clear button takes the place of the open button.
 
-### In a form
+<ComponentPreview name="combobox-with-clear" previewClassName="min-h-56 sm:min-h-56" />
+
+### Loading results
+
+When results come from a server, set `filter={null}` and update `items` as the person types. `ComboboxStatus` says what is happening: searching, how many were found, or that nothing matched.
+
+<ComponentPreview name="combobox-async" />
+
+### Sizes
+
+Match the size of the other controls in the same row.
+
+<ComponentPreview name="combobox-sizes" previewClassName="min-h-56 sm:min-h-56" />
+
+### Unavailable, error, and disabled
+
+A single option can be unavailable, the field can show an error, or the whole field can be off.
+
+<ComponentPreview name="combobox-states" previewClassName="min-h-56 sm:min-h-56" />
+
+### Inside a form
+
+Keep the chosen item in state and check it on submit. The error clears as soon as someone is chosen.
 
 <ComponentPreview name="combobox-form" />
 
+You can also set `name` on `Combobox` and read `FormData`. A single-value combobox inside a `Field` submits that name twice, the label first and the value second, so read `formData.getAll(name).at(-1)`.
+
+## Anatomy
+
+<Anatomy title="Combobox">
+  <AnatomyItem name="Combobox" description="Holds the items, the value, and the search text">
+    <AnatomyItem name="ComboboxInput" description="The text field, with built-in open and clear buttons" />
+    <AnatomyItem name="ComboboxChips" description="Multiple mode only: the box around the chips and the input">
+      <AnatomyItem name="ComboboxValue" description="Gives you the selected values so you can render chips" />
+      <AnatomyItem name="ComboboxChip" description="One selected value and its remove button" />
+    </AnatomyItem>
+    <AnatomyItem name="ComboboxClear" description="Your own clear button" />
+    <AnatomyItem name="ComboboxTrigger" description="Your own open button, when the built-in one does not fit" />
+    <AnatomyItem name="ComboboxPopup" description="The floating panel">
+      <AnatomyItem name="ComboboxStatus" description="A message announced to screen readers, such as a result count" />
+      <AnatomyItem name="ComboboxEmpty" description="Shown when nothing matches" />
+      <AnatomyItem name="ComboboxList" description="The scrolling list">
+        <AnatomyItem name="ComboboxGroup" description="A section, with ComboboxGroupLabel and ComboboxCollection inside" />
+        <AnatomyItem name="ComboboxItem" description="One option" />
+        <AnatomyItem name="ComboboxSeparator" description="A line between groups" />
+      </AnatomyItem>
+    </AnatomyItem>
+  </AnatomyItem>
+</Anatomy>
+
+## Accessibility
+
+The input and list are announced as a combobox and listbox, and focus stays in the input while people move through options. Each chip's remove button is read with its label, such as "Remove Riya Patel".
+
+You need to:
+
+- Label the field with `FieldLabel`, a `Label`, or `aria-label`.
+- Name any icon-only content you pass to `ComboboxTrigger` or `ComboboxClear`. Left empty, they use "Show options" and "Clear".
+- Translate the built-in names through `triggerProps`, `clearProps`, and `removeLabel`.
+- Put the distinguishing words first in each label, because people hear options one at a time.
+
+| Key | Result |
+| --- | --- |
+| Letters and numbers | Filter the options |
+| <kbd>ArrowDown</kbd> / <kbd>ArrowUp</kbd> | Open the list, then move through it |
+| <kbd>Enter</kbd> | Choose the highlighted option |
+| <kbd>Escape</kbd> | Close the list. Pressed again, clears a single value; chips stay |
+| <kbd>Backspace</kbd> | With an empty input, removes the last chip |
+| <kbd>ArrowLeft</kbd> / <kbd>ArrowRight</kbd> | Move between chips and the input |
+
+## Don't do this
+
+### An empty popup while loading
+
+```tsx
+// Bad
+<ComboboxPopup>
+  {loading ? null : <ComboboxList>{renderTeammate}</ComboboxList>}
+</ComboboxPopup>
+```
+
+```tsx
+// Good
+<ComboboxPopup>
+  <ComboboxStatus>{loading ? "Searching…" : `${results.length} found`}</ComboboxStatus>
+  <ComboboxList>{renderTeammate}</ComboboxList>
+</ComboboxPopup>
+```
+
+A blank panel reads as "no results". Say that the search is still running.
+
 ## API reference
 
-| Prop | Values | Default |
-| --- | --- | --- |
-| `items` | `{ label: string; value: unknown }[]` | — |
-| `multiple` | boolean | `false` |
-| `value` / `defaultValue` | item or item[] | — |
+Every part also accepts the props of the matching [Base UI Combobox](https://base-ui.com/react/components/combobox#api-reference) part.
 
-Parts: `ComboboxInput`, `ComboboxTrigger`, `ComboboxPopup`, `ComboboxList`, `ComboboxItem`, `ComboboxChip(s)`, `ComboboxGroup(Label)`, `ComboboxEmpty`, `ComboboxStatus`, `ComboboxClear`, `ComboboxValue`.
+### Combobox
 
-`ComboboxInput` adds `showTrigger` (default `true`), `showClear` (default `false`), and `triggerProps` / `clearProps`, which pass through to the built-in buttons. Use them to translate the default names, for example `triggerProps={{ "aria-label": "Afficher les options" }}`. `ComboboxChip` adds `removeLabel` (default `"Remove"`), the verb read before the chip's label.
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `items` | `Item[]` or `{ items: Item[] }[]` | – | The options, flat or grouped. |
+| `multiple` | `boolean` | `false` | Allow more than one value. |
+| `value` | `Item`, `Item[]`, or `null` | – | The selection, when you control it. |
+| `defaultValue` | `Item`, `Item[]`, or `null` | – | The starting selection. |
+| `onValueChange` | `(value, details) => void` | – | Called when the selection changes. |
+| `onInputValueChange` | `(text, details) => void` | – | Called when the search text changes. |
+| `filter` | `(item, query) => boolean` or `null` | Label contains the text | How options are matched. `null` turns filtering off. |
+| `autoHighlight` | `boolean` | `false` | Highlight the first match while typing, so Enter chooses it. |
+| `limit` | `number` | `-1` | Most options to show. `-1` means no limit. |
+| `itemToStringLabel` | `(item) => string` | `item.label` | The text to show and search. |
+| `itemToStringValue` | `(item) => string` | `item.value` | The text to submit with a form. |
+| `isItemEqualToValue` | `(item, value) => boolean` | `Object.is` | Whether an item is the selected one. |
+| `name` | `string` | – | Form field name. |
+| `required` | `boolean` | `false` | Require a value before the form submits. |
+| `disabled` | `boolean` | `false` | Turn off the whole field. |
+| `readOnly` | `boolean` | `false` | Show the value without letting people change it. |
 
-See the [Base UI Combobox API](https://base-ui.com/react/components/combobox#api-reference).
+### ComboboxInput
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `size` | `"sm" \| "default" \| "lg" \| number` | `"default"` | Field height. A number sets the native `size` attribute instead. |
+| `showTrigger` | `boolean` | `true` | Show the open button. Ignored in multiple mode. |
+| `showClear` | `boolean` | `false` | Show the clear button when there is a value. Ignored in multiple mode. |
+| `triggerProps` | `ComboboxTrigger` props | – | Props for the open button, such as a translated `aria-label`. |
+| `clearProps` | `ComboboxClear` props | – | Props for the clear button. |
+
+### Other parts
+
+| Part | Prop | Type | Default | Description |
+| --- | --- | --- | --- | --- |
+| `ComboboxPopup` | `sideOffset` | `number` | `4` | Gap between the field and the popup, in pixels. |
+| `ComboboxItem` | `value` | `Item` | – | The item this option selects. |
+| `ComboboxItem` | `disabled` | `boolean` | `false` | Make the option unavailable. |
+| `ComboboxChip` | `removeLabel` | `string` | `"Remove"` | The word read before the chip's label. |
+| `ComboboxValue` | `placeholder` | `ReactNode` | – | Text shown when nothing is selected. |
+| `ComboboxGroup` | `items` | `Item[]` | – | The options in this group. |
+
+`ComboboxTrigger`, `ComboboxClear`, `ComboboxChips`, `ComboboxList`, `ComboboxCollection`, `ComboboxRow`, `ComboboxGroupLabel`, `ComboboxSeparator`, `ComboboxEmpty`, and `ComboboxStatus` add no props of their own.

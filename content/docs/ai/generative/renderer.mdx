@@ -1,15 +1,15 @@
 ---
 title: Renderer
 metaTitle: Render and Stream Honest AI Lang in React
-description: Render a fixed program, understand the language, stream accumulated output, and handle actions and diagnostics.
+description: Draw a model's program in your app, even while it is still arriving.
 lastModified: "2026-10-12"
 ---
 
-`Renderer` takes a text program and the library allowed to render it. Start with fixed source to verify your components and styles, then replace that source with model output.
+`Renderer` takes the text a model wrote and the [library](/docs/ai/generative/library) it may use, and draws the interface. Use it to put one generated form, chart, or layout in your app. For a whole conversation, use [Chat](/docs/ai/generative/chat).
 
 ## Render a fixed program
 
-After [installing `generative-ui`](/docs/ai/generative/installation), copy this into a client component:
+Start without a model, to check your setup. After [installing `generative-ui`](/docs/ai/generative/installation), copy this into a client component:
 
 ```tsx
 "use client"
@@ -27,55 +27,66 @@ export function GeneratedChecklist() {
 }
 ```
 
-You should see a heading followed by a card. This example makes no model or network request.
-
-## Read the language
-
-Honest AI Lang describes a component tree with named statements. `root` is the entry point. Each component call uses the positional arguments in its library signature. Statements can refer to other statements, including ones declared later.
-
-In the example above, `Stack` contains `heading` and `card`. `Card` contains a `TextContent` component. Changing the text changes the content; changing the children array changes the layout.
-
-Use arrays for lists, double quotes for strings, and objects for options such as `{ required: true, email: true }`. Component names and argument order must match the [library contracts](/docs/ai/generative/library#read-a-component-signature). Both libraries expect `Stack` at the root. The chat library's `Stack` takes only children.
-
-A form can emit an action after validation:
-
-```text
-root = Stack([form])
-form = Form("contact", buttons, [emailField])
-emailField = FormControl("Email", Input("email", "you@example.com", "email", { required: true, email: true }), "Use a valid email address.")
-buttons = Buttons([Button("Send", @ToAssistant("Send contact form"), "primary")])
-```
-
-`@ToAssistant` requests a conversation continuation. In a standalone renderer, handle it through `onAction`. In the chat shell, the default handler continues the conversation. Neither path saves a contact record for you.
+You should see a heading followed by a card. [Language](/docs/ai/generative/language) explains the program.
 
 ## Stream a response
 
-Pass **all text received so far** as `response`. Do not pass only the latest token. The parser reads incomplete statements while the stream is arriving. Set `isStreaming` to disable generated form controls and actions until generation ends.
+Pass **all the text received so far** as `response`, not only the latest piece. Set `isStreaming` until the request ends, so fields and buttons stay off while they are still arriving.
+
+This component reads a plain-text stream from `/api/ui`, an endpoint you write that calls your model with [the generated prompt](/docs/ai/generative/server#generate-the-model-prompt).
 
 ```tsx
 "use client"
 
+import { useState } from "react"
 import { Renderer, honestLibrary } from "@/lib/generative"
 
-export function GeneratedResponse({ response, isStreaming }: {
-  response: string
-  isStreaming: boolean
-}) {
+export function GeneratedResponse() {
+  const [response, setResponse] = useState("")
+  const [status, setStatus] = useState<"idle" | "streaming" | "error">("idle")
+
+  async function ask(prompt: string) {
+    setResponse("")
+    setStatus("streaming")
+    try {
+      const reply = await fetch("/api/ui", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ prompt }),
+      })
+      if (!reply.ok || !reply.body) throw new Error("The request failed.")
+      const reader = reply.body.getReader()
+      const decoder = new TextDecoder()
+      let text = ""
+      while (true) {
+        const { done, value } = await reader.read()
+        if (done) break
+        text += decoder.decode(value, { stream: true })
+        setResponse(text)
+      }
+      setStatus("idle")
+    } catch {
+      setStatus("error")
+    }
+  }
+
   return (
-    <Renderer
-      response={response}
-      library={honestLibrary}
-      isStreaming={isStreaming}
-    />
+    <div>
+      <button disabled={status === "streaming"} onClick={() => ask("Plan a weekend trip")}>
+        Plan a trip
+      </button>
+      <Renderer response={response} library={honestLibrary} isStreaming={status === "streaming"} />
+      {status === "error" && <p role="alert">The reply stopped. Try again.</p>}
+    </div>
   )
 }
 ```
 
-Your transport owns accumulation, completion, and cancellation. If the request fails, show that failure beside the rendered content. A partial interface is not proof that generation finished successfully.
+A partial interface can look finished. When the request fails, say so beside it.
 
 ## Handle actions and errors
 
-Use `onAction` to receive form, button, follow-up, and URL actions. The example below displays the event locally so you can inspect its shape before adding a server operation:
+`onAction` receives what people do: a form submit, a button, a follow-up, or a link. `onError` receives problems with the program or its data, and an empty array when they clear.
 
 ```tsx
 "use client"
@@ -106,32 +117,56 @@ export function InspectGeneratedResponse({ response }: { response: string }) {
 }
 ```
 
-`onError` receives an empty array when errors clear. It can also include warnings for content that still renders. Distinguish a malformed program from a failed data query: one needs corrected output, while the other may need a retry of its data source.
-
-For a real action, validate its arguments and authorize the operation on your server before writing data. Keep submitted values out of production logs.
+An action saves nothing. Check its values and the person's access on your server before you write data. `onError` can include warnings for a program that still renders.
 
 ## Restore state and connect data
 
-`onStateUpdate` receives the current state map when fields change. Save that map with the response and pass it back as `initialState` when restoring the interface. Form entries use `{ formName: { fieldName: { value, componentType } } }`; reactive entries use `$`-prefixed keys. Persist the emitted map rather than reconstructing it from visible controls.
+Save what `onStateUpdate` gives you and pass it back as `initialState` to reopen a reply as it was. See [State and forms](/docs/ai/generative/state).
 
-`toolProvider` supplies the functions allowed in `Query()` and `Mutation()` calls. It accepts async functions keyed by tool name, or an MCP client with `callTool`. Describe those same tools in the [model prompt](/docs/ai/generative/server#generate-the-model-prompt). Only expose data and operations the current user is allowed to access.
+`toolProvider` holds the functions a program may call to read or write data. See [Data and tools](/docs/ai/generative/tools).
 
 ## Inspect parser diagnostics
 
-Break the component name, then restore the valid source. This example validates locally and renders only when the program passes. Open the Code tab to see how it uses the parser result.
+Break the component name, then restore it. This example checks the program and renders it only when it passes.
 
 <ComponentPreview name="generative-diagnostics-demo" playground />
-
-For the underlying syntax and common errors, see [Language](/docs/ai/generative/language).
 
 ## Troubleshooting
 
 | Symptom | Check |
 | --- | --- |
-| The result disappears with each new token | Accumulate the stream before passing `response` |
-| A component is unknown or its props are rejected | Match its name and positional arguments to the active library spec |
-| Fields stay disabled after generation | Set `isStreaming` to `false` when the request settles |
-| Content renders but a button does nothing | Handle the action in `onAction`; rendering does not implement persistence |
-| Fields reset when reopening a response | Store `onStateUpdate` output and restore it through `initialState` |
+| The result disappears with each new token | Pass all the text so far as `response` |
+| A component is unknown or its props are rejected | Match its name and arguments to the library |
+| Fields stay disabled after the reply ends | Set `isStreaming` to `false` |
+| A button does nothing | Handle the action in `onAction` |
+| Fields reset when a reply is reopened | Save `onStateUpdate` and pass it as `initialState` |
 
-<ComponentSource name="generative-ui" file="runtime/react/Renderer.tsx" title="Renderer.tsx" />
+## API reference
+
+### Renderer
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `response` | `string \| null` | Required | The program so far, or a stored message. |
+| `library` | `Library` | Required | The components it may use. |
+| `isStreaming` | boolean | `false` | Turns fields and actions off while text is arriving. |
+| `onAction` | `(event) => void` | None | Receives actions. Typed by the library's own actions. |
+| `onError` | `(errors: HonestAIError[]) => void` | None | Receives program and data errors, or `[]` when they clear. |
+| `onStateUpdate` | `(state) => void` | None | Receives every value when one changes. |
+| `initialState` | `Record<string, any>` | None | Values to start from. |
+| `toolProvider` | Functions by name, or an MCP client | None | Runs `Query()` and `Mutation()` calls. |
+| `queryLoader` | ReactNode | A spinner | Shown while data loads. |
+| `onParseResult` | `(result: ParseResult \| null) => void` | None | Receives the parsed program when it changes. |
+| `children` | ReactNode | None | Your own arrangement of the slots below. |
+
+### Slots and useRendererQuery
+
+Use these inside `Renderer` to place your own loading and error content.
+
+| Export | Description |
+| --- | --- |
+| `Renderer.Content` | The interface. Hidden while a data request has failed. |
+| `Renderer.QueryLoading` | Shown while data loads. |
+| `Renderer.QueryError` | Shown when a data request fails. |
+| `Renderer.Retry` | Retries failed data requests. |
+| `useRendererQuery()` | Returns `isLoading`, `errors`, `retry`, and `isRetrying`. |

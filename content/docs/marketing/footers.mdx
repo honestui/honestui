@@ -4,7 +4,7 @@ metaTitle: React Footer Sections
 description: Minimal, directory, and studio footers that keep their structure on small screens.
 ---
 
-Footers are often the most visited part of a page. Links have their own label, targets grow to 44 pixels on touch screens, and long names wrap.
+The end of every page: your main links, legal lines, and contact details. Each keeps its structure on a phone, and links are large enough to tap.
 
 ## Minimal footer
 
@@ -14,11 +14,9 @@ The brand with a line of links, then the legal line. Two rows and one rule.
 
 | Detail | Guidance |
 | --- | --- |
-| Use it for | Small products, developer tools, and personal sites. |
+| Best for | Small products, developer tools, and personal sites. |
 | Content | Up to six links and two or three legal links. |
 | Optional | The description. |
-| States | Links show a focus ring. |
-| Requires | [Foundation](/docs/marketing/foundation), [Button](/docs/components/button) |
 | Goes well with | [Editorial closing statement](/docs/marketing/ctas#editorial-closing-statement), [Usage-based pricing](/docs/marketing/pricing#usage-based-pricing) |
 
 ## Product directory footer
@@ -29,11 +27,9 @@ A brand column of four and four link groups of two on a twelve-column grid. Grou
 
 | Detail | Guidance |
 | --- | --- |
-| Use it for | Software with product, resource, company, and support pages. |
+| Best for | Software with product, resource, company, and support pages. |
 | Content | Four groups of three to six links. |
 | Optional | The description, the utility links, and the surface. |
-| States | Links show a focus ring. |
-| Requires | [Foundation](/docs/marketing/foundation), [Button](/docs/components/button) |
 | Goes well with | [Closing message with product crop](/docs/marketing/ctas#closing-message-with-product-crop), [Editorial closing statement](/docs/marketing/ctas#editorial-closing-statement) |
 
 ## Studio footer
@@ -44,31 +40,67 @@ The invitation is the footer. A wordmark runs from one edge of the content to th
 
 | Detail | Guidance |
 | --- | --- |
-| Use it for | Studios, portfolios, and strongly branded products. |
+| Best for | Studios, portfolios, and strongly branded products. |
 | Content | A headline of three to six words, one address, and two short link groups. |
 | Optional | The email, the details, and the wordmark. Pass `null` to leave it out. |
 | States | Long emails and names wrap anywhere they need to. |
-| Requires | [Foundation](/docs/marketing/foundation), [Button](/docs/components/button) |
 | Goes well with | [Editorial statement hero](/docs/marketing/heroes#editorial-statement-hero), [Studio inquiry](/docs/marketing/contact#studio-inquiry) |
 
 ## Usage
 
-Every prop has a default, so a block renders as soon as it is installed. Pass your own content to replace it.
+A block works as soon as it is installed, with the example content you see above. Pass your own content to replace it.
 
 ```tsx
 import { FooterDirectory } from "@/components/marketing/footer-directory"
 
 <FooterDirectory
-  logo={<Logo />}
-  groups={[{ label: "Product", links: [{ label: "Pricing", href: "/pricing" }] }]}
+  logo={<span className="text-lg font-medium">Harbor</span>}
+  description="Invoicing for small studios."
+  groups={[
+    { label: "Product", links: [{ label: "Pricing", href: "/pricing" }] },
+    { label: "Resources", links: [{ label: "Guides", href: "/guides" }] },
+    { label: "Company", links: [{ label: "About", href: "/about" }] },
+    { label: "Support", links: [{ label: "Contact", href: "/contact" }] },
+  ]}
+  utilityLinks={[{ label: "Privacy", href: "/privacy" }]}
+  copyright="© 2026 Harbor"
 />
 ```
+
+## API reference
+
+Props you leave out keep the example content. `FooterMinimal` and `FooterDirectory` also take `description`, and `FooterStudio` takes `title`. Every block takes `id` and `className`. Link, image, and person shapes are listed under [Content types](/docs/marketing/foundation#content-types).
+
+### FooterMinimal
+
+<ApiTable>
+  <ApiRow name="logo" type='ReactNode'>Your logo. It links to `homeHref`.</ApiRow>
+  <ApiRow name="homeHref" type='string' default='"/"'>Where the logo links.</ApiRow>
+  <ApiRow name="links" type='MarketingLink[]'>The main links.</ApiRow>
+  <ApiRow name="copyright" type='ReactNode'>The copyright line.</ApiRow>
+  <ApiRow name="legalLinks" type='MarketingLink[]'>Privacy, terms, and similar.</ApiRow>
+  <ApiRow name="surface" type='"plain" | "wash" | "inverse"' default='"plain"'>The background: the page color, a light tint, or the opposite of the theme.</ApiRow>
+</ApiTable>
+
+### FooterDirectory
+
+<ApiTable>
+  <ApiRow name="logo" type='ReactNode'>Your logo. It links to `homeHref`.</ApiRow>
+  <ApiRow name="homeHref" type='string' default='"/"'>Where the logo links.</ApiRow>
+  <ApiRow name="groups" type='MarketingLinkGroup[]'>Four groups, each with a `label` and `links`.</ApiRow>
+  <ApiRow name="copyright" type='ReactNode'>The copyright line.</ApiRow>
+  <ApiRow name="utilityLinks" type='MarketingLink[]'>Legal pages, a status page, or a language.</ApiRow>
+  <ApiRow name="surface" type='"plain" | "wash" | "inverse"' default='"wash"'>The background: the page color, a light tint, or the opposite of the theme.</ApiRow>
+</ApiTable>
 
 ### FooterStudio
 
 <ApiTable>
   <ApiRow name="email" type='string'>Set large under the headline.</ApiRow>
-  <ApiRow name="wordmark" type='string | null' default='"Ferrow"'>Drawn across the bottom of the footer, hidden from assistive technology.</ApiRow>
+  <ApiRow name="details" type='{ label: string; lines: string[] }[]'>An address, hours, or a phone number.</ApiRow>
+  <ApiRow name="linkGroups" type='MarketingLinkGroup[]'>Two short groups of links.</ApiRow>
+  <ApiRow name="wordmark" type='string | null' default='"Ferrow"'>Drawn across the bottom and hidden from screen readers. Pass `null` to leave it out.</ApiRow>
   <ApiRow name="wordmarkWidth" type='number' default='2.803'>The width of the word in ems. Lower it until the word meets both edges.</ApiRow>
-  <ApiRow name="surface" type='"plain" | "wash" | "inverse"' default='"inverse"'>The ground the footer sits on.</ApiRow>
+  <ApiRow name="legal" type='ReactNode'>The copyright or legal line.</ApiRow>
+  <ApiRow name="surface" type='"plain" | "wash" | "inverse"' default='"inverse"'>The background: the page color, a light tint, or the opposite of the theme.</ApiRow>
 </ApiTable>

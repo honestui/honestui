@@ -1,6 +1,6 @@
 ---
 title: Meter
-description: Show a known measurement within a fixed range, such as storage or a score.
+description: Show how much of a known range is used, such as storage, seats, or a score.
 
 links:
   doc: https://base-ui.com/react/components/meter#api-reference
@@ -10,27 +10,9 @@ links:
 
 ## Overview
 
-Use Meter to display a known numeric value within a known range: storage used against quota, budget spent against budget, signal strength, password strength, capacity, a score. The value is a measurement of the current state, not a task advancing toward an end. For work in motion — uploads, imports, installs — use [Progress](/docs/components/progress) instead.
+Use Meter for a measurement that sits somewhere between a minimum and a maximum: storage used, seats taken, signal strength, a rating. The value can go up or down and never finishes.
 
-## Anatomy
-
-A meter has a root carrying the value semantics, an optional label naming what is measured, an optional formatted value, and a visual bar or ring. With no children, `Meter` renders the matching track for its variant plus a centered value automatically.
-
-## Progress vs Meter
-
-The two components look alike and differ in meaning, and that difference is exposed to assistive technology through their roles: `Meter` emits `role="meter"` while `Progress` emits `role="progressbar"`. A screen-reader user hearing "progressbar" expects a value that grows and a moment when it finishes; "meter" promises a reading that can go either way and never completes.
-
-Ask one question: does this number end? An import at 72% will hit 100% — Progress. Storage sitting at 72% of quota is just storage — Meter. Quota consumption does creep upward over weeks, but it is not a *task*, there is no completion event, and nobody benefits from a component that implies one.
-
-## Usage guidance
-
-Always give the meter a visible label and, when precision matters, render `MeterValue` or format the announced text yourself — "14.2 GB of 20 GB used" carries more meaning than a bar and "72". When different portions of the range have different meanings (low, normal, high), change the indicator color per band but pair it with wording such as "Weak signal" or "Strong signal"; color alone excludes too many people.
-
-## Accessibility
-
-The root emits `role="meter"` with `aria-valuemin`, `aria-valuemax`, and `aria-valuenow`. Screen readers announce the accessible name plus the current value against the range. Connect `MeterLabel` for the name, and use `format`, `locale`, or `getAriaValueText(formattedValue, value)` when the default percentage is less informative than real units. Render the value as text for sighted users too — bar length is a poor instrument for comparing 68% against 74%.
-
-Meters have no indeterminate or loading state by design: a measurement is either known or it isn't. While the underlying value is being fetched, show a [Skeleton](/docs/components/skeleton) rather than a zeroed meter, which would falsely read as empty. Value changes animate with a short transition that is skipped under reduced-motion preferences. Colors come from theme tokens and adapt to dark mode automatically.
+For work that ends, such as an upload or an import, use [Progress](/docs/components/progress). Screen readers announce the two differently. While the value is still loading, show a [Skeleton](/docs/components/skeleton), because an empty meter reads as zero.
 
 ## Installation
 
@@ -73,139 +55,147 @@ npm install @base-ui/react
 ```tsx
 import {
   Meter,
-  MeterCircularTrack,
   MeterIndicator,
   MeterLabel,
   MeterTrack,
   MeterValue,
 } from "@/components/ui/meter";
+
+export function SeatUsage() {
+  return (
+    <Meter value={80}>
+      <div className="flex items-center justify-between">
+        <MeterLabel>Seats used</MeterLabel>
+        <MeterValue />
+      </div>
+      <MeterTrack>
+        <MeterIndicator />
+      </MeterTrack>
+    </Meter>
+  );
+}
+```
+
+With children, include `MeterTrack` and `MeterIndicator` yourself or no bar appears. Without children, `Meter` draws a bar, or a ring with its percentage for `variant="circular"`:
+
+```tsx
+<Meter aria-label="Seats used" value={80} variant="circular" />
+```
+
+## Examples
+
+### Real units
+
+Show amounts people understand instead of a bare percentage. `getAriaValueText` gives screen readers the same words.
+
+<ComponentPreview name="meter-storage-quota" previewClassName="h-auto min-h-[200px] sm:min-h-[200px]" />
+
+### Custom range
+
+The range doesn't have to be 0 to 100. Set `min` and `max`, and pass number formatting options to `format`.
+
+<ComponentPreview name="meter-with-range" previewClassName="h-auto min-h-[200px] sm:min-h-[200px]" />
+
+### Status colors
+
+Change the indicator color when parts of the range mean different things. Always say the status in words too.
+
+<ComponentPreview name="meter-statuses" previewClassName="h-auto min-h-[260px] sm:min-h-[260px]" />
+
+### Bars in a list
+
+Without children you get only the bar. Use it when nearby text names the value, and repeat that name in `aria-label`.
+
+<ComponentPreview name="meter-simple" previewClassName="h-auto min-h-[200px] sm:min-h-[200px]" />
+
+### Ring sizes
+
+Set `--hui-meter-size` and `--hui-meter-track-size` on `MeterCircularTrack`. The default ring is 72 px.
+
+<ComponentPreview name="meter-circular-sizes" previewClassName="h-auto min-h-[260px] sm:min-h-[260px]" />
+
+### Ring status colors
+
+Color the ring through its indicator circle, with the status in the label.
+
+<ComponentPreview name="meter-circular-statuses" previewClassName="h-auto min-h-[220px] sm:min-h-[220px]" />
+
+### Plan usage
+
+Several meters on a billing card, each with its own maximum.
+
+<ComponentPreview name="meter-plan-usage" />
+
+## Anatomy
+
+<Anatomy title="Meter">
+  <AnatomyItem name="Meter" description="Holds the value and range">
+    <AnatomyItem name="MeterLabel" description="Names what is measured" />
+    <AnatomyItem name="MeterValue" description="The value as text" />
+    <AnatomyItem name="MeterTrack" description="The bar's background">
+      <AnatomyItem name="MeterIndicator" description="The filled part" />
+    </AnatomyItem>
+    <AnatomyItem name="MeterCircularTrack" description="The ring, instead of MeterTrack, for the circular variant" />
+  </AnatomyItem>
+</Anatomy>
+
+## Accessibility
+
+The root has the `meter` role with its value, minimum, and maximum. `MeterLabel` names it. The fill animates only when motion is allowed and grows from the right in right-to-left layouts.
+
+You must name every meter with `MeterLabel` or `aria-label`. If you replace the text with your own, set `getAriaValueText` or `aria-valuetext` so screen readers hear it as well.
+
+## Don't do this
+
+### Using it for work in progress
+
+```tsx
+// Bad
+<Meter aria-label="Uploading photos" value={60} />
 ```
 
 ```tsx
-<Meter value={40}>
-  <div className="flex items-center justify-between">
-    <MeterLabel>Progress</MeterLabel>
-    <MeterValue />
-  </div>
+// Good
+<Progress aria-label="Uploading photos" value={60} />
+```
+
+A meter tells screen readers this is a reading that won't finish. Use [Progress](/docs/components/progress) when it ends.
+
+### Color as the only warning
+
+```tsx
+// Bad
+<Meter aria-label="Disk" value={96} className="[&_[data-slot=meter-indicator]]:bg-red-600" />
+```
+
+```tsx
+// Good
+<Meter value={96}>
+  <MeterLabel>Disk, critical</MeterLabel>
   <MeterTrack>
-    <MeterIndicator />
+    <MeterIndicator className="bg-red-600" />
   </MeterTrack>
 </Meter>
 ```
 
-```tsx
-<Meter value={40} variant="circular">
-  <MeterCircularTrack />
-  <MeterValue />
-</Meter>
-```
-
-Non-zero minimums work: `<Meter min={20} max={80} value={65} />` maps 65 into the correct fraction of the bar.
-
-## Don't do this
-
-### A task pretending to be a measurement
-
-```tsx
-// Bad
-<Meter value={uploadedBytes / totalBytes * 100}>
-  <MeterLabel>Uploading photos</MeterLabel>
-</Meter>
-```
-
-```tsx
-// Good
-<Progress value={uploadedBytes / totalBytes * 100}>
-  <ProgressLabel>Uploading photos</ProgressLabel>
-</Progress>
-```
-
-`role="meter"` tells assistive technology this is a static reading, so users will not wait for completion feedback that never arrives — and the UI has no natural way to say "done". Anything with an endpoint belongs to Progress.
-
-### Thresholds conveyed by color only
-
-```tsx
-// Bad
-<Meter value={95} className="[&_[data-slot=meter-indicator]]:bg-red-500">
-  <MeterLabel>CPU</MeterLabel>
-</Meter>
-```
-
-```tsx
-// Good
-<div>
-  <p className="text-sm font-medium">CPU — critical load</p>
-  <Meter value={95}>...</Meter>
-</div>
-```
-
-Red at 95% is invisible to colorblind users, washed out in forced-colors mode, and silent to screen readers. Keep the color if you like it, but state the verdict in words where everyone can get it.
-
-### A bare number without units
-
-```tsx
-// Bad
-<Meter value={72} />
-```
-
-```tsx
-// Good
-<Meter value={72} format={{ style: "unit", unit: "percent" }}>
-  <MeterLabel>Storage used</MeterLabel>
-  <MeterValue />
-</Meter>
-```
-
-An unlabeled bar with no value text answers no question: 72 of what, out of how much, measured when? Name the measurement and show its units; use `format` or `getAriaValueText` so the announcement matches what sighted users see.
-
-## Examples
-
-### Storage quota
-
-Real units on both sides of the comparison.
-
-<ComponentPreview name="meter-storage-quota" />
-
-### Without Label and Value
-
-The automatic layout with only the root's children generated.
-
-<ComponentPreview name="meter-simple" />
-
-### With Formatted Value
-
-<ComponentPreview name="meter-with-formatted-value" />
-
-### With Range
-
-A non-zero minimum and maximum mapping values into a partial band.
-
-<ComponentPreview name="meter-with-range" />
-
-### Circular Sizes
-
-Set `--hui-meter-size` and `--hui-meter-track-size` on `MeterCircularTrack` to change the rendered diameter and stroke without editing its SVG geometry. Keep the centered value readable as the ring gets smaller.
-
-<ComponentPreview name="meter-circular-sizes" />
-
-### Circular Semantic States
-
-You can change the circular indicator stroke with a semantic color token. Pair that color with a visible label such as “Weak signal” or “Strong signal” so the state does not depend on color alone.
-
-<ComponentPreview name="meter-circular-statuses" />
+People who can't see the color, or can't see the bar, miss the warning.
 
 ## API reference
 
-`Meter` accepts all Base UI Meter root props plus Honest UI's `variant`:
+`Meter` accepts all Base UI Meter root props:
 
-| Prop | Values | Default |
-| --- | --- | --- |
-| `variant` | `linear`, `circular` | `linear` |
-| `value` | number (required) | — |
-| `min` / `max` | number | `0` / `100` |
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `value` | number | required | The measurement. The bar stops at 0% and 100%. |
+| `min` | number | `0` | Start of the range. |
+| `max` | number | `100` | End of the range. |
+| `variant` | `"linear" \| "circular"` | `"linear"` | Bar or ring. Added by Honest UI. |
+| `format` | `Intl.NumberFormatOptions` | percent of range | How the value is written. |
+| `locale` | `Intl.LocalesArgument` | runtime locale | Language for `format`. |
+| `getAriaValueText` | `(formatted, value) => string` | formatted value | Text for screen readers. |
 
-Unlike Progress, `value` must be a number — there is no indeterminate state. The root carries `role="meter"` with `aria-valuemin`, `aria-valuemax`, `aria-valuenow`, and `aria-valuetext`; `format` (Intl options), `locale`, and `getAriaValueText(formattedValue, value)` control the announced text. Computed percentages are clamped to 0–100.
+Pass a function to `MeterValue` to write your own text: `{(formatted, value) => ...}`. `MeterLabel`, `MeterTrack`, and `MeterIndicator` accept their Base UI props.
 
-Parts: `MeterLabel`, `MeterTrack`, `MeterIndicator`, and `MeterValue` forward their Base UI props; `MeterCircularTrack` accepts native SVG props plus the `--hui-meter-size` and `--hui-meter-track-size` CSS variables.
+`MeterCircularTrack` accepts `svg` props and two CSS variables: `--hui-meter-size` (72 px) and `--hui-meter-track-size`, the stroke (4 units of the 72-unit drawing, so it scales with the ring).
 
-See the [Base UI Meter API](https://base-ui.com/react/components/meter#api-reference) for value formatting and state details.
+See the [Base UI Meter API](https://base-ui.com/react/components/meter#api-reference) for the full list.

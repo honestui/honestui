@@ -1,15 +1,15 @@
 ---
 title: Scroll Progress
-description: A thin bar that fills as the page or a scroll container is read, smoothed with a spring.
+description: A thin bar that fills as people scroll through a page or panel.
 ---
 
 <ComponentPreview name="scroll-progress-demo" />
 
 ## Overview
 
-Scroll Progress shows how far through a long page or panel the reader is. It tracks the page by default and sits fixed at the top of the viewport. Pass a `container` ref to track a scrolling element instead; the bar then sticks to the top or bottom of that element.
+Scroll Progress shows how far through a long page or panel the reader is. It tracks the page and sits at the top of the window, or tracks one scrolling panel and sticks to its edge. Use it on articles, guides, and terms.
 
-The bar scales from the left edge, which animates on the compositor and stays smooth during fast scrolling. A spring adds a little weight to the motion; it is turned off under reduced motion so the bar tracks scrolling exactly.
+For the progress of a task, use [Progress](/docs/components/progress).
 
 ## Installation
 
@@ -20,25 +20,51 @@ The bar scales from the left edge, which animates on the compositor and stays sm
 ```tsx
 import { ScrollProgress } from "@/components/animated/scroll-progress"
 
-// Track the page
-<ScrollProgress />
-
-// Track a scroll container: render the bar as its first child
-const ref = useRef<HTMLDivElement>(null)
-
-<div ref={ref} className="h-96 overflow-y-auto">
-  <ScrollProgress container={ref} />
-  {/* content */}
-</div>
+export function Article({ children }: { children: React.ReactNode }) {
+  return (
+    <>
+      <ScrollProgress />
+      <article>{children}</article>
+    </>
+  )
+}
 ```
 
-Set the color and thickness with `className`, for example `h-1 bg-primary`. Inside a container, the bar cancels its own default height with a negative margin so content does not shift; if you change the height, adjust the margin to match.
+To track a panel, pass its ref and render the bar as the panel's first child:
+
+```tsx
+"use client"
+
+import { useRef } from "react"
+import { ScrollProgress } from "@/components/animated/scroll-progress"
+
+export function ReadingPanel({ children }: { children: React.ReactNode }) {
+  const panelRef = useRef<HTMLDivElement>(null)
+
+  return (
+    <div ref={panelRef} className="relative h-96 overflow-y-auto">
+      <ScrollProgress container={panelRef} />
+      {children}
+    </div>
+  )
+}
+```
+
+Set the color and thickness with `className`. In a panel, match the negative margin to the new height, such as `-mb-1 h-1`, so the content doesn't shift.
+
+## Examples
+
+### At the bottom of a panel
+
+For `position="bottom"`, render the bar as the last child. This one is thicker and blue, with `-mt-1` to match its height.
+
+<ComponentPreview name="scroll-progress-terms" />
 
 ## Accessibility
 
-The bar is decorative and hidden from assistive technology, because the scroll position is already available to people using a screen reader or keyboard. If reading progress matters to the task, such as a required agreement, state it in text as well.
+The bar is hidden from screen readers. If reading to the end is required, say so in text. With reduced motion, the bar follows scrolling exactly, without the spring.
 
-## API Reference
+## API reference
 
 <ApiTable>
   <ApiRow name="container" type="RefObject<HTMLElement | null>">Scroll container to track. Omit to track the page.</ApiRow>

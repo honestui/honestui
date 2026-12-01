@@ -71,6 +71,16 @@ function SegmentDivider() {
   return <span aria-hidden="true" className="h-4 w-[0.5px] shrink-0 bg-[var(--hui-color-border-base-primary)]" />
 }
 
+/**
+ * Marks a control as a focus target after it mounts. Generated ids differ
+ * between server and client, so they stay out of the rendered HTML.
+ */
+function focusMark(target: string) {
+  return (element: HTMLElement | null) => {
+    if (element) element.dataset.focus = target
+  }
+}
+
 export type QueryBuilderProps = Omit<React.ComponentProps<"div">, "defaultValue" | "onChange"> & {
   /** The fields a condition can test. Filter Bar definitions work unchanged. */
   fields: QueryField[]
@@ -248,7 +258,7 @@ function GroupBody({
         <Button
           variant="ghost"
           size="sm"
-          data-focus={`add-${group.id}`}
+          ref={focusMark(`add-${group.id}`)}
           className={cn("-ms-[var(--hui-space-2)] text-[var(--hui-color-foreground-base-secondary)] hover:text-[var(--hui-color-foreground-base-primary)]", smallText)}
           disabled={disabled || fields.length === 0}
           onClick={addCondition}
@@ -443,7 +453,7 @@ function ConditionRow({
           variant="text"
           aria-label={labels.field(path)}
           className={cn(segment, "w-auto max-w-[11rem] shrink-0 gap-[var(--hui-space-2)] font-medium")}
-          data-focus={condition.id}
+          ref={focusMark(condition.id)}
         >
           <SelectValue />
         </SelectTrigger>

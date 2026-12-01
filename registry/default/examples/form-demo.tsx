@@ -1,46 +1,49 @@
-"use client";
+"use client"
 
-import * as React from "react";
+import * as React from "react"
 
-import { Button } from "@/registry/default/ui/button";
+import { Button } from "@/registry/default/ui/button"
 import {
   Field,
   FieldControl,
   FieldError,
   FieldLabel,
-} from "@/registry/default/ui/field";
-import { Form } from "@/registry/default/ui/form";
+} from "@/registry/default/ui/field"
+import { Form } from "@/registry/default/ui/form"
+import { Textarea } from "@/registry/default/ui/textarea"
 
 export default function FormDemo() {
-  const [savedEmail, setSavedEmail] = React.useState("");
+  const [status, setStatus] = React.useState("")
 
-  const onSubmit = (event: React.FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    const formData = new FormData(event.currentTarget);
-    setSavedEmail(String(formData.get("email") ?? ""));
-  };
+  function onSubmit(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    const formData = new FormData(event.currentTarget)
+    setStatus(`Thanks. We will reply to ${formData.get("email")}.`)
+  }
 
   return (
-    <Form onSubmit={onSubmit} className="grid w-full max-w-64 gap-4">
-      <Field>
+    <Form onSubmit={onSubmit} className="grid w-full max-w-sm gap-4">
+      <Field name="email" validationMode="onBlur">
         <FieldLabel>Email address</FieldLabel>
         <FieldControl
-          name="email"
           type="email"
-          placeholder="you@example.com"
+          autoComplete="email"
+          placeholder="ada@example.com"
           required
         />
-        <FieldError>
-          Enter an email address in the format name@example.com.
+        <FieldError match="typeMismatch">
+          Use the format name@example.com.
         </FieldError>
+        <FieldError match="valueMissing">Enter your email address.</FieldError>
       </Field>
-      <Button type="submit">Save email address</Button>
-      <p
-        aria-live="polite"
-        className="min-h-[var(--hui-space-5)] text-[length:var(--hui-font-size-mini)] text-[var(--hui-color-foreground-success-primary)]"
-      >
-        {savedEmail ? `Submitted email: ${savedEmail}.` : null}
+      <Field name="message">
+        <FieldLabel>How can we help?</FieldLabel>
+        <FieldControl render={<Textarea rows={3} required />} />
+      </Field>
+      <Button type="submit">Send message</Button>
+      <p className="min-h-5 text-sm text-muted-foreground" role="status">
+        {status}
       </p>
     </Form>
-  );
+  )
 }

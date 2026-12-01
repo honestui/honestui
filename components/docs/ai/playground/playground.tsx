@@ -469,9 +469,8 @@ function Conversation({
   return (
     <div
       data-slot="playground"
-      // From `sm` up the docs header is a transparent 35px strip, so the
-      // playground runs underneath it and messages scroll to the top edge.
-      className="@container relative mt-14 flex h-[calc(100dvh-3.5rem)] min-h-0 flex-col sm:-mt-[35px] sm:h-[calc(100dvh-1rem)]"
+      // Fills what the docs header leaves of the window.
+      className="@container relative flex h-[calc(100dvh-var(--docs-header))] min-h-0 flex-col"
     >
       <h1 className="sr-only">Playground</h1>
       {/*
@@ -483,7 +482,7 @@ function Conversation({
           in, so they take a row of their own above the conversation and panel. */}
       <div
         data-slot="thread-controls"
-        className="flex min-h-8 items-center justify-end gap-2 px-4 pt-3 sm:px-6 sm:pt-[47px] @5xl:absolute @5xl:top-[55px] @5xl:right-6 @5xl:z-10 @5xl:p-0 @5xl:[[data-slot=playground]:has([data-slot=artifact-target]>:not([hidden]))_&]:static @5xl:[[data-slot=playground]:has([data-slot=artifact-target]>:not([hidden]))_&]:px-6 @5xl:[[data-slot=playground]:has([data-slot=artifact-target]>:not([hidden]))_&]:pt-[47px]"
+        className="flex min-h-8 items-center justify-end gap-2 px-4 pt-3 sm:px-6 @5xl:absolute @5xl:top-5 @5xl:right-6 @5xl:z-10 @5xl:p-0 @5xl:[[data-slot=playground]:has([data-slot=artifact-target]>:not([hidden]))_&]:static @5xl:[[data-slot=playground]:has([data-slot=artifact-target]>:not([hidden]))_&]:px-6 @5xl:[[data-slot=playground]:has([data-slot=artifact-target]>:not([hidden]))_&]:pt-3"
       >
         {threads.threads.length > 0 && (
           <Menu>
@@ -632,7 +631,7 @@ function Conversation({
           */}
           <div
             ref={composerRef}
-            className="pointer-events-none absolute inset-x-0 bottom-0 z-10 p-[var(--hui-space-3)] pt-0"
+            className="pointer-events-none absolute inset-x-0 bottom-0 z-10 p-[var(--hui-space-3)] pt-0 pb-[calc(var(--docs-notch)+var(--hui-space-3))]"
           >
             <div className={cn(column, "pointer-events-auto grid gap-2")}>
               {composer}

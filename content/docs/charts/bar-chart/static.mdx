@@ -8,192 +8,175 @@ links:
   api: https://echarts.apache.org/en/option.html
 ---
 
-<ComponentPreview title="Basic Chart" name="ex-echarts-bar-chart"  />
+<ComponentPreview title="Votes by month" name="ex-echarts-bar-chart" />
 
 ## Overview
 
-Use a bar chart to compare values across categories. Choose a horizontal layout for long category labels, stacking for composition, and percentage stacking when the relative share matters more than the total.
+A bar chart compares amounts across categories. The length of each bar is its value, so the axis starts at zero.
 
-## Anatomy
-
-`BarChart` owns the data, configuration, layout, selection, and loading state. Add axes and a grid for context, one or more `Bar` parts for the series, and optional `Legend`, `Tooltip`, and `Brush` parts for exploration.
-
-## Accessibility
-
-Canvas charts need a nearby text summary or data table when exact values or comparisons are important. Give every series a clear label and use patterns or visible labels when color alone would be ambiguous. Tooltip, brush, and direct bar selection are pointer-operated; provide equivalent controls when those interactions are required.
+Use horizontal bars for long labels, stacked bars for what makes up a total, and percent bars when the mix matters more than the total. Use a [line chart](/docs/charts/line-chart/static) for a trend over many dates, and a [bar list](/docs/charts/bar-list/static) to rank items in a small space.
 
 ## Installation
 
 <CommandBlock commands={["honestui"]} />
 
-## Usage
+Load `honestui/charts.css` once in your app. See <Link href="/docs/charts/installation">Installation</Link>.
 
-`<BarChart>` owns the data, theme configuration, layout, and shared state. Add axes, a grid, legend, tooltip, brush, and one or more `<BarChart.Bar>` parts as needed. Each Bar sets its own fill, radius, buffer treatment, and selection behavior.
+## Usage
 
 ```tsx
 import { BarChart, type ChartConfig } from "honestui/charts";
+
+const data = [
+  { month: "Jan", earlyVotes: 186, dayOfVotes: 80 },
+  { month: "Feb", earlyVotes: 305, dayOfVotes: 200 },
+  { month: "Mar", earlyVotes: 237, dayOfVotes: 120 },
+];
+
+const chartConfig = {
+  earlyVotes: { label: "Early votes", colors: { light: ["#2563eb"], dark: ["#3b82f6"] } },
+  dayOfVotes: { label: "Election-day votes", colors: { light: ["#ea580c"], dark: ["#fb923c"] } },
+} satisfies ChartConfig;
+
+export function TurnoutChart() {
+  return (
+    <BarChart data={data} config={chartConfig} className="h-72 w-full">
+      <BarChart.Grid />
+      <BarChart.XAxis dataKey="month" />
+      <BarChart.YAxis />
+      <BarChart.Legend />
+      <BarChart.Tooltip />
+      <BarChart.Bar dataKey="earlyVotes" />
+      <BarChart.Bar dataKey="dayOfVotes" />
+    </BarChart>
+  );
+}
 ```
 
-```tsx
-<BarChart data={data} config={chartConfig} stackType="default">
-  <BarChart.Grid />
-  <BarChart.XAxis dataKey="month" />
-  <BarChart.Legend isClickable />
-  <BarChart.Tooltip />
-  <BarChart.Bar dataKey="earlyVotes" variant="default" isClickable />
-  <BarChart.Bar dataKey="dayOfVotes" variant="hatched" isClickable />
-</BarChart>
-```
-
-The root compiles its children into an ECharts option and renders the plot on a canvas. The `config` prop maps each series data key to its label and theme colors. See <Link href="/docs/charts/chart-config">Chart Config</Link> for the complete shape.
-
-<Alert>
-  <AlertContent>
-    Canvas rendering has a few implementation details to keep in mind: the `duotone` split is baked as a single ECharts gradient (visually equivalent for single-color series), the `stripped` cap is a fixed-height band derived from the measured axis scale, the `hatched` fill is a tiling canvas texture, and the zoom brush is a themed mini chart driven by ECharts' native `dataZoom` rather than the custom `HonestBrush`.
-  </AlertContent>
-</Alert>
-
-### Interactive Selection
-
-Add `isClickable` to any `<Bar>` (and to `<Legend>`) to make those series selectable. Use the `onSelectionChange` callback on `<BarChart>` to handle selection events:
-
-```tsx
-<BarChart
-  data={data}
-  config={chartConfig}
-  onSelectionChange={(selectedDataKey) => {
-    if (selectedDataKey) {
-      console.log("Selected:", selectedDataKey);
-    } else {
-      console.log("Deselected");
-    }
-  }}
->
-  <BarChart.XAxis dataKey="month" />
-  <BarChart.Legend isClickable />
-  <BarChart.Tooltip />
-  <BarChart.Bar dataKey="earlyVotes" variant="default" isClickable />
-  <BarChart.Bar dataKey="dayOfVotes" variant="default" isClickable />
-</BarChart>
-```
-
-### Loading State
-
-<ComponentPreview className="mb-0" title="isLoading='true'" name="ex-loading-state-echarts-bar-chart"  />
-<Alert>
-  <AlertContent>
-    Pass `isLoading` to show an animated skeleton of gray bars with a shimmer while data loads, and `loadingBars` to set how many bars the skeleton draws.
-  </AlertContent>
-</Alert>
-
-### Buffer Bar
-
-<ComponentPreview className="mb-0" title="<Bar bufferBar />" name="ex-buffer-echarts-bar-chart"  />
-<Alert>
-  <AlertContent>
-    With `bufferBar` set, a `<Bar>`'s last data point renders with a hatched (diagonal lines) pattern and a series-colored outline while the rest stay solid, handy for flagging projected, estimated, or incomplete data at the end of a series.
-  </AlertContent>
-</Alert>
+- Set a height with `className`. The chart fills its container and has no height of its own.
+- Each series `dataKey` must be a field in your rows and a key in `config`. See <Link href="/docs/charts/chart-config">Chart Config</Link>.
+- Leave a part out to hide it: no `<Legend />`, no legend.
 
 ## Examples
 
-Examples of the bar chart with different `variants`. Each `<Bar>` sets its own `variant`; the chart-wide `stackType` and `layout` shape the rest.
+### Side by side, stacked, or as percentages
 
-### Hover Highlight
+`default` puts series next to each other for direct comparison. `stacked` adds them up. `percent` makes every bar the same height and shows each series as a share.
 
-<ComponentPreview className="mb-0" title="<Bar enableHoverHighlight />" name="ex-hover-highlight-echarts-bar-chart"  />
-<Alert>
-  <AlertContent>
-    Set `enableHoverHighlight` on a `<Bar>` to dim every other bar on hover, keeping focus on one series. It uses ECharts' native emphasis/blur, so nothing re-renders mid-hover.
-  </AlertContent>
-</Alert>
+<ComponentPreview title="stackType" name="ex-stacking-echarts-bar-chart" previewClassName="max-h-none" />
 
-### Max Value Highlight
+### Horizontal bars
 
-<ComponentPreview className="mb-0" title="<BarChart enableMaxValueHighlight />" name="ex-max-highlight-echarts-bar-chart"  />
-<Alert>
-  <AlertContent>
-    Set `enableMaxValueHighlight` on the chart to color only its tallest column and mute the rest. With several series the comparison is per column, the totals across every series at that category, so a whole stack or group lights up together rather than one bar inside it.
-  </AlertContent>
-</Alert>
+Set `layout="horizontal"` when category names are long. The `YAxis` then shows the categories and the `XAxis` shows the values.
 
-### Gradient Colors
+<ComponentPreview title='layout="horizontal"' name="ex-horizontal-layout-echarts-bar-chart" />
 
-<ComponentPreview title="gradient colors" name="ex-gradient-colors-echarts-bar-chart"  />
+### Bar styles
 
-### Bar Variants
+Set `variant` on each bar. `blocks` builds a bar from segments over a muted track, and `expandable` is a thin line that widens on hover and shows its value.
 
-<ComponentPreview className="mb-0" title="variant='default'" name="ex-default-variant-echarts-bar-chart"  />
-<ComponentPreview className="mb-0" title="variant='hatched'" name="ex-hatched-variant-echarts-bar-chart"  />
-<ComponentPreview className="mb-0" title="variant='duotone'" name="ex-duotone-variant-echarts-bar-chart"  />
-<ComponentPreview className="mb-0" title="variant='duotone-reverse'" name="ex-duotone-reverse-variant-echarts-bar-chart"  />
-<ComponentPreview className="mb-0" title="variant='gradient'" name="ex-gradient-variant-echarts-bar-chart"  />
-<ComponentPreview className="mb-0" title="variant='stripped'" name="ex-stripped-variant-echarts-bar-chart"  />
-<ComponentPreview className="mb-0" title="variant='blocks'" name="ex-blocks-variant-echarts-bar-chart"  />
-<ComponentPreview title="variant='expandable'" name="ex-expandable-variant-echarts-bar-chart"  />
-<Alert>
-  <AlertContent>
-    `variant="blocks"` renders each bar as a stack of segments rather than a solid column, and fills the rest of the column with the same segments in a muted tone, so every bar reads against a dim grid of its own blocks. `variant="expandable"` rests as a thin line and grows out from its own middle to the full bar width on hover, naming its value above itself.
-  </AlertContent>
-</Alert>
+<ComponentPreview title="variant" name="ex-fills-echarts-bar-chart" previewClassName="max-h-none" />
 
-### Stack Types
+### Gradient colors
 
-<ComponentPreview className="mb-0" title="stackType='stacked'" name="ex-stacked-type-echarts-bar-chart"  />
-<ComponentPreview title="stackType='percent'" name="ex-percent-type-echarts-bar-chart"  />
+Give a series several colors in `config` to fade from one to the next along each bar.
 
-### Horizontal Layout
+<ComponentPreview title="Several colors per series" name="ex-gradient-colors-echarts-bar-chart" />
 
-<ComponentPreview className="mb-0" title="layout='horizontal'" name="ex-horizontal-layout-echarts-bar-chart"  />
-<Alert>
-  <AlertContent>
-    Set `layout="horizontal"` on `<BarChart>` to render bars horizontally. The `<YAxis>` then shows categories and the `<XAxis>` shows values, pass a `tickFormatter` to `<YAxis>` for category formatting.
-  </AlertContent>
-</Alert>
+### Glow
 
-### Glowing Bars
+`glowing` puts a soft glow around one series to draw attention to it.
 
-<ComponentPreview className="mb-0" title="Classroom outcomes" name="ex-glowing-desktop-echarts-bar-chart"  />
-<ComponentPreview title="Clinical intake" name="ex-glowing-mobile-echarts-bar-chart"  />
+<ComponentPreview title="glowing" name="ex-glowing-desktop-echarts-bar-chart" />
 
-### Reference Lines
+### Highlight the highest value
 
-A quota or target across every bar with `ReferenceLine`. In the horizontal layout a target is `x={value}`, a vertical line. See <Link href="/docs/charts/ui/reference-lines">Reference Lines</Link>.
+`enableMaxValueHighlight` colors the tallest column and mutes the rest. With several series, it compares the total of each category.
 
-<ComponentPreview title="<BarChart.ReferenceLine />" name="ex-reference-lines-echarts-bar-chart" />
+<ComponentPreview title="enableMaxValueHighlight" name="ex-max-highlight-echarts-bar-chart" />
 
-### Period Comparison
+### Highlight on hover
 
-`compareDataKey` marks each bar with a tick at the earlier period's value. See <Link href="/docs/charts/ui/comparison">Period Comparison</Link>.
+`enableHoverHighlight` on a bar dims the other bars while one is hovered.
+
+<ComponentPreview title="<BarChart.Bar enableHoverHighlight />" name="ex-hover-highlight-echarts-bar-chart" />
+
+### Select a series
+
+Set `isClickable` so a click on a bar or legend entry selects that series and fades the others. `onSelectionChange` tells the rest of your page what is selected. The legend entries also work with the keyboard.
+
+<ComponentPreview title="onSelectionChange" name="ex-selection-echarts-bar-chart" />
+
+### Compare with an earlier period
+
+`compareDataKey` marks each bar with a tick at the earlier value. See <Link href="/docs/charts/ui/comparison">Period Comparison</Link>.
 
 <ComponentPreview title='compareDataKey="lastQuarter"' name="ex-period-comparison-echarts-bar-chart" />
 
-### Synced Crosshair
+### Targets
 
-A bar chart and a line chart with the same `syncId` share the tooltip position. See <Link href="/docs/charts/ui/sync">Synced Crosshair</Link>.
+Draw a quota or goal across the bars. With horizontal bars, a target is `x={value}`. See <Link href="/docs/charts/ui/reference-lines">Reference Lines</Link>.
+
+<ComponentPreview title="<BarChart.ReferenceLine />" name="ex-reference-lines-echarts-bar-chart" />
+
+### Charts that move together
+
+A bar chart and a line chart with the same `syncId` show their tooltips at the same category. See <Link href="/docs/charts/ui/sync">Synced Crosshair</Link>.
 
 <ComponentPreview title='syncId="store-week"' name="ex-synced-crosshair-echarts-bar-chart" />
 
-## API Reference
+### Unfinished data
 
-The props below are grouped by the part they belong to. On canvas each part is declarative config the root compiles.
+`PartialPeriod` marks a month that is still open, so a low running total does not read as a drop. Its bars are hatched and the key says why.
+
+<ComponentPreview title="<BarChart.PartialPeriod />" name="ex-partial-period-echarts-bar-chart" />
+
+Other marks cover <Link href="/docs/charts/honesty/data-gaps">gaps in the data</Link>, <Link href="/docs/charts/honesty/truncated-axis">an axis that does not start at zero</Link>, <Link href="/docs/charts/honesty/sample-size">small samples</Link>, and <Link href="/docs/charts/data-status">estimated or forecast values</Link>.
+
+### Hatched last bar
+
+`bufferBar` hatches the last bar of a series. It adds no label, so use `PartialPeriod` when the chart needs to say why the end is different.
+
+<ComponentPreview title="bufferBar" name="ex-buffer-echarts-bar-chart" />
+
+### Loading
+
+Pass `isLoading` while data is on its way to show a placeholder. `loadingBars` sets how many bars it draws.
+
+<ComponentPreview title="isLoading" name="ex-loading-state-echarts-bar-chart" />
+
+## Accessibility
+
+The chart handles these for you:
+
+- The plot has an accessible name. Set `ariaLabel` to write your own, such as the main finding.
+- Clickable legend entries are buttons that work with the keyboard and report their pressed state.
+- The entrance animation is skipped for people who prefer reduced motion, and the loading state is announced.
+
+You need to:
+
+- Add a short text summary or a data table when exact values matter. The plot is one image to a screen reader.
+- Give people another way to do anything that needs a pointer: the tooltip, the brush, and clicks on bars.
+- Use labels, strokes, or patterns as well as color to tell series apart.
+
+## API reference
 
 <ApiHeading>BarChart</ApiHeading>
 
-The root container. It owns the data, shared selection state, loading skeleton, and optional native `dataZoom` brush. Everything visual composes as children and compiles into the ECharts option.
+The chart itself. Add its parts as children.
 
 <ApiTable>
   <ApiRow name="data" type="TData[]" required>
     The chart data, an array of objects, one per data point (`TData extends Record<string, unknown>`).
   </ApiRow>
   <ApiRow name="config" type="ChartConfig" required>
-    Defines the chart's series. Each key matches a data key, with a `label` and a per-theme `colors` array. Same contract as every Honest UI chart, see <Link href="/docs/charts/chart-config">Chart Config</Link>.
+    Labels and theme colors, one entry per series. See <Link href="/docs/charts/chart-config">Chart Config</Link>.
   </ApiRow>
-  <ApiRow name="children" type="ReactNode" required>
+  <ApiRow name="children" type="ReactNode">
     The composed chart parts, `<Grid />`, `<XAxis />`, `<YAxis />`, `<Legend />`, `<Tooltip />`, and one or more `<Bar />`.
   </ApiRow>
   <ApiRow name="className" type="string">
-    Additional CSS classes for the chart container.
+    Classes for the chart container. Set a height here, such as `h-72 w-full`.
   </ApiRow>
   <ApiRow name="stackType" type='"default" | "stacked" | "percent"' default='"default"'>
     How multiple bars combine. `"default"` renders them side by side, `"stacked"` stacks them, and `"percent"` normalizes them to a percentage distribution.
@@ -205,10 +188,10 @@ The root container. It owns the data, shared selection state, loading skeleton, 
     Default corner radius for every `<Bar />`, in pixels. Each `<Bar />` can override it with its own `radius` prop.
   </ApiRow>
   <ApiRow name="animation" type="boolean" default="true">
-    Master switch for the intro grow-in. Pass `false` to render the bars instantly, regardless of `animationType`.
+    Master switch for the intro grow-in. Pass `false` to render instantly.
   </ApiRow>
   <ApiRow name="animationType" type='"none" | "left-to-right" | "right-to-left" | "center-out" | "edges-in"' default='"left-to-right"'>
-    Order in which bars grow into view, inherited by every `<Bar />`. Bars rise from their baseline with a per-datum stagger. `"none"` disables it, devices set to OS reduce-motion fall back to `"none"` automatically.
+    Order in which bars grow into view. `"none"` turns the entrance off.
   </ApiRow>
   <ApiRow name="barGap" type="number">
     Gap between bars in the same category (with multiple series), in pixels.
@@ -232,7 +215,10 @@ The root container. It owns the data, shared selection state, loading skeleton, 
     Number of bars in the loading skeleton.
   </ApiRow>
   <ApiRow name="xDataKey" type="keyof TData & string">
-    The data key used for the category axis. Falls back to the axis `dataKey`; also read by the brush footer.
+    The field with the categories. The category axis `dataKey` wins when both are set; without either, the first field no series uses is taken.
+  </ApiRow>
+  <ApiRow name="ariaLabel" type="string">
+    Accessible name for the plot. When omitted, the chart builds one from its series and honesty marks.
   </ApiRow>
   <ApiRow name="dataStatusText" type="DataStatusText">
     Replacement text for data status labels and explanations. See <Link href="/docs/charts/data-status">Data Status</Link>.
@@ -247,20 +233,20 @@ The root container. It owns the data, shared selection state, loading skeleton, 
     Charts with the same id show their crosshair and tooltip at the same category together. See <Link href="/docs/charts/ui/sync">Synced Crosshair</Link>.
   </ApiRow>
   <ApiRow name="chartOptions" type="Record<string, unknown>">
-    Escape hatch merged over the underlying ECharts option object. See the <Link href="https://echarts.apache.org/en/option.html" _blank>ECharts option documentation</Link>.
+    Advanced settings merged over the generated <Link href="https://echarts.apache.org/en/option.html" _blank>ECharts option</Link>, for anything the props do not cover.
   </ApiRow>
 </ApiTable>
 
 <ApiHeading>Bar</ApiHeading>
 
-A single bar series. Each `<Bar />` carries its own fill variant, radius, glow, buffer, and clickability, so a chart can hold any number of bars with mixed styles.
+One series. Add as many as you need.
 
 <ApiTable>
   <ApiRow name="dataKey" type="string" required>
     The series key. Must exist on both the data rows and the chart `config`.
   </ApiRow>
   <ApiRow name="variant" type='"default" | "hatched" | "duotone" | "duotone-reverse" | "gradient" | "stripped" | "blocks" | "expandable"' default='"default"'>
-    The bar's fill style, applied to this bar only. The `default` variant renders the full vertical color gradient for multi-color configs; `blocks` renders the bar as a stack of segments over a muted grid of the same segments.
+    The fill of this series.
   </ApiRow>
   <ApiRow name="radius" type="number">
     The corner radius of this bar, in pixels. Falls back to the chart's `barRadius` when omitted.
@@ -278,7 +264,7 @@ A single bar series. Each `<Bar />` carries its own fill variant, radius, glow, 
     Applies a soft outer glow to this bar series.
   </ApiRow>
   <ApiRow name="bufferBar" type="boolean" default="false">
-    Renders this series' last data point with a hatched (diagonal lines) pattern and a series-colored outline while the rest stay solid. Useful for flagging projected or incomplete data at the end of a series.
+    Renders this series' last data point hatched with an outline. Ignored when the series reads a status.
   </ApiRow>
   <ApiRow name="statusKey" type="string">
     The row field that holds each value's status. See <Link href="/docs/charts/data-status">Data Status</Link>.
@@ -305,26 +291,26 @@ A single bar series. Each `<Bar />` carries its own fill variant, radius, glow, 
 
 <ApiHeading>XAxis and YAxis</ApiHeading>
 
-The two axes. In the default (vertical) layout `<XAxis />` is the category axis and `<YAxis />` the value axis; `layout="horizontal"` swaps the roles. Include an axis to show its tick labels, omit it to hide them. Both hide automatically while loading, and the value axis formats ticks as percentages when `stackType="percent"`.
+Include an axis to show its labels; omit it to hide them. The `XAxis` shows categories and the `YAxis` values; `layout="horizontal"` swaps them. Both are hidden while loading. With `stackType="percent"`, the value axis shows percentages.
 
 <ApiTable>
   <ApiRow name="dataKey" type="string">
-    The category key for the axis. Overrides the root `xDataKey`.
+    Category axis only. The field with the categories.
   </ApiRow>
   <ApiRow name="tickFormatter" type="(value: string, index: number) => string">
-    Formats the axis tick labels. Category values arrive as strings.
+    Formats the tick labels.
   </ApiRow>
   <ApiRow name="label" type="string">
-    An axis title centered outside the tick labels, below the `<XAxis />`, alongside the `<YAxis />`. Hidden while loading.
+    A title for the axis.
   </ApiRow>
   <ApiRow name="hideDots" type="boolean" default="false">
     Hides the small tick dots that sit beside this axis's labels.
   </ApiRow>
-  <ApiRow name="min" type="number">
-    The start of the value axis, read from whichever axis carries the values. Bars are lengths, so the axis starts at zero by default. A start above zero is kept, but the chart draws a break on the baseline, names the start in the key, and warns in development. `"auto"` is ignored on bars. See <Link href="/docs/charts/honesty/truncated-axis">Truncated Axis</Link>.
+  <ApiRow name="min" type='number | "auto"'>
+    Value axis only. Where it starts. Bars are lengths, so the axis starts at zero by default. A start above zero is kept, but the chart draws a break on the baseline, names the start in the key, and warns in development. `"auto"` is ignored on bars. See <Link href="/docs/charts/honesty/truncated-axis">Truncated Axis</Link>.
   </ApiRow>
   <ApiRow name="max" type="number">
-    The end of the value axis. Ignored when `stackType="percent"`.
+    Value axis only. Where it ends. Ignored when `stackType="percent"`.
   </ApiRow>
   <ApiRow name="truncationNotice" type='"auto" | "off"' default='"auto"'>
     Set `off` to hide the break mark and key entry for an axis that does not reach zero. The development warning stays.
@@ -333,91 +319,24 @@ The two axes. In the default (vertical) layout `<XAxis />` is the category axis 
 
 <ApiHeading>PartialPeriod</ApiHeading>
 
-Marks the period that is still open. Its bars take the provisional hatched fill and outline, its slots are shaded, and the tooltip explains it. A pace projection appears only when you supply it, as forecast rows through `statusKey`. See <Link href="/docs/charts/honesty/partial-period">Partial Period</Link>.
-
-<ApiTable>
-  <ApiRow name="x" type="string | number">
-    The first category that is still open, as it appears in the data. It and every later category are marked.
-  </ApiRow>
-  <ApiRow name="period" type='"hour" | "day" | "week" | "month" | "quarter" | "year"'>
-    Finds the open period instead of naming it: the category whose period contains `now`. Needs ISO date strings, timestamps, or Date values.
-  </ApiRow>
-  <ApiRow name="now" type="Date | number">
-    The current time for `period`. Defaults to the time of render.
-  </ApiRow>
-  <ApiRow name="progress" type="number">
-    How much of the period has passed, from 0 to 1. Computed when `period` is set.
-  </ApiRow>
-  <ApiRow name="label" type="string" default='"In progress"'>
-    Shown above the shaded slots and in the key, such as "Month to date".
-  </ApiRow>
-  <ApiRow name="note" type="string">
-    Replaces the tooltip note.
-  </ApiRow>
-</ApiTable>
+Marks the period that is still open, such as `<BarChart.PartialPeriod x="Nov" label="Month to date" />`. Takes `x`, `period`, `now`, `progress`, `label`, and `note`. See <Link href="/docs/charts/honesty/partial-period">Partial Period</Link> for each one.
 
 <ApiHeading>Grid</ApiHeading>
 
-The background grid lines. Include it to draw the dashed split lines on the value axis; omit it and they don't render. Takes no props.
+Dashed lines behind the plot at each value tick. Takes no props.
 
 <ApiHeading>Tooltip</ApiHeading>
 
-The hover tooltip. Include it to enable the tooltip; omit it and none shows. It reads selection state, so its content dims unselected series.
-
-<ApiTable>
-  <ApiRow name="variant" type='"default" | "frosted-glass"' default='"default"'>
-    The visual style of the tooltip surface.
-  </ApiRow>
-  <ApiRow name="roundness" type='"sm" | "md" | "lg" | "xl"' default='"lg"'>
-    Controls the border-radius of the tooltip.
-  </ApiRow>
-  <ApiRow name="defaultIndex" type="number">
-    Shows the tooltip by default at the given data point index, with no hover.
-  </ApiRow>
-  <ApiRow name="position" type='"fixed" | "variable"' default='"variable"'>
-    How the tooltip is anchored. `"variable"` lets it follow the pointer, and `"fixed"` pins it near the top of the chart while only tracking the pointer's X.
-  </ApiRow>
-</ApiTable>
+Shows values on hover. Omit it for no tooltip. BarChart's tooltip takes `variant`, `roundness`, `position`, and `defaultIndex`. See <Link href="/docs/charts/ui/tooltip">Tooltip</Link> for each one.
 
 <ApiHeading>Legend</ApiHeading>
 
-The series legend, rendered as HTML above the canvas. Include it to show the legend; omit it and none shows. With `isClickable`, each entry toggles selection of its series.
-
-<ApiTable>
-  <ApiRow name="variant" type='"square" | "circle" | "circle-outline" | "rounded-square" | "rounded-square-outline" | "vertical-bar" | "horizontal-bar"'>
-    The visual style of the legend indicators.
-  </ApiRow>
-  <ApiRow name="align" type='"left" | "center" | "right"' default='"right"'>
-    Horizontal placement of the legend.
-  </ApiRow>
-  <ApiRow name="verticalAlign" type='"top" | "middle" | "bottom"' default='"top"'>
-    Vertical placement of the legend.
-  </ApiRow>
-  <ApiRow name="isClickable" type="boolean" default="false">
-    Lets each legend entry toggle selection of its series.
-  </ApiRow>
-</ApiTable>
+Names the series. Omit it for no legend. Takes `variant`, `align`, `verticalAlign`, and `isClickable`; it sits at the top right by default. See <Link href="/docs/charts/ui/legend">Legend</Link> for each one.
 
 <ApiHeading>ReferenceLine, ReferenceArea, and ReferenceDot</ApiHeading>
 
-Targets, bands, and annotated points drawn on the plot, such as `<BarChart.ReferenceLine y={200} label="Goal" />`. See <Link href="/docs/charts/ui/reference-lines">Reference Lines</Link> for every prop.
+Targets, bands, and annotated points, such as `<BarChart.ReferenceLine y={200} label="Goal" />`. See <Link href="/docs/charts/ui/reference-lines">Reference Lines</Link> for every prop.
 
-<ApiHeading>Zoom</ApiHeading>
+<ApiHeading>Brush and Zoom</ApiHeading>
 
-Pinch or Ctrl-scroll zoom and drag panning inside the plot, with a Reset zoom button. See <Link href="/docs/charts/ui/brush#zoom">Brush and Zoom</Link>.
-
-<ApiHeading>Brush</ApiHeading>
-
-An optional zoom brush below the chart, a themed mini chart driven by ECharts' native `dataZoom`. Include `<BarChart.Brush />` to render it; dragging the range filters the main chart.
-
-<ApiTable>
-  <ApiRow name="height" type="number" default="56">
-    Height of the brush preview strip in pixels.
-  </ApiRow>
-  <ApiRow name="formatLabel" type="(value: string | number, index: number) => string">
-    Formats the range-handle labels below the brush.
-  </ApiRow>
-  <ApiRow name="onChange" type="(range: { startIndex: number; endIndex: number }) => void">
-    Fires when the brush selection range changes.
-  </ApiRow>
-</ApiTable>
+`<BarChart.Brush />` adds a strip under the chart for choosing a range. `<BarChart.Zoom />` zooms and pans inside the plot. See <Link href="/docs/charts/ui/brush">Brush and Zoom</Link> for every prop.

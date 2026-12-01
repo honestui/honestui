@@ -32,7 +32,11 @@ export default function PromptBarGlowExample() {
     }
     if (state === "streaming") {
       // Token rate varies while a reply streams; the edge quickens with it.
-      const pulse = window.setInterval(() => setIntensity(0.35 + Math.random() * 0.6), 450)
+      let step = 0
+      const pulse = window.setInterval(() => {
+        step += 1
+        setIntensity(0.65 + 0.3 * Math.sin(step * 1.7))
+      }, 450)
       const done = window.setTimeout(() => setState("idle"), STREAMING_MILLISECONDS)
       return () => {
         window.clearInterval(pulse)

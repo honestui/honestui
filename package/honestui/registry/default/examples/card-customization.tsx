@@ -5,14 +5,14 @@ export default function CardCustomization() {
     <div className="grid w-full max-w-2xl gap-4 sm:grid-cols-2">
       <Card className="rounded-none border-0 shadow-none">
         <CardHeader>
-          <CardTitle>Custom surface</CardTitle>
-          <CardDescription>Radius, border, and shadow utilities take priority over the style defaults.</CardDescription>
+          <CardTitle>Square and flat</CardTitle>
+          <CardDescription>No corners, border, or shadow.</CardDescription>
         </CardHeader>
       </Card>
       <Card variant="soft">
         <CardHeader>
-          <CardTitle>Soft surface</CardTitle>
-          <CardDescription>A tinted background groups content without an outline.</CardDescription>
+          <CardTitle>Soft</CardTitle>
+          <CardDescription>The standard soft variant, for comparison.</CardDescription>
         </CardHeader>
       </Card>
     </div>

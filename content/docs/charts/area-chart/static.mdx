@@ -1,6 +1,6 @@
 ---
 title: Area Chart
-description: Show trends where magnitude or contribution to a total matters.
+description: Show how much of something there is over time, and how parts add up to a total.
 image: /og/area-chart.png
 links:
   github: https://github.com/honestui/honestui/blob/main/registry/default/charts/area-chart.tsx
@@ -8,187 +8,207 @@ links:
   api: https://echarts.apache.org/en/option.html
 ---
 
-<ComponentPreview title="Basic Chart" name="ex-echarts-area-chart"  />
+<ComponentPreview title="Factory output by month" name="ex-echarts-area-chart" />
 
 ## Overview
 
-Use an area chart to show how a value changes over time when its magnitude matters as much as the trend. Stack related series to show how each one contributes to a total. Use a line chart instead when the filled area would make close comparisons harder.
+An area chart shows how a value changes over time when its size matters as much as its direction. Stack several series to show how each one contributes to a total.
 
-## Anatomy
-
-`AreaChart` owns the data, configuration, selection, and loading state. Add axes and a grid for context, one or more `Area` parts for the series, and optional `Legend`, `Tooltip`, and `Brush` parts for exploration.
-
-## Accessibility
-
-Canvas charts need a nearby text summary or data table when exact values or trends are important. Use clear series labels and more than color to distinguish overlapping areas. Tooltip, brush, and direct series selection are pointer-operated; provide equivalent controls when those interactions are required.
+Use a [line chart](/docs/charts/line-chart/static) when people need to compare series closely, because overlapping fills hide each other. Use a [bar chart](/docs/charts/bar-chart/static) to compare separate categories.
 
 ## Installation
 
 <CommandBlock commands={["honestui"]} />
 
-## Usage
+Load `honestui/charts.css` once in your app. See <Link href="/docs/charts/installation">Installation</Link>.
 
-`<AreaChart>` owns the data, theme configuration, and shared state. Add axes, a grid, legend, tooltip, brush, and one or more `<AreaChart.Area>` parts as needed. Each Area sets its own fill, stroke, and selection behavior.
+## Usage
 
 ```tsx
 import { AreaChart, type ChartConfig } from "honestui/charts";
+
+const data = [
+  { month: "Jan", finished: 449, scrap: 132 },
+  { month: "Feb", finished: 1127, scrap: 335 },
+  { month: "Mar", finished: 683, scrap: 214 },
+  { month: "Apr", finished: 840, scrap: 285 },
+];
+
+const chartConfig = {
+  finished: { label: "Finished units", colors: { light: ["#2563eb"], dark: ["#3b82f6"] } },
+  scrap: { label: "Scrap units", colors: { light: ["#ea580c"], dark: ["#fb923c"] } },
+} satisfies ChartConfig;
+
+export function FactoryOutputChart() {
+  return (
+    <AreaChart data={data} config={chartConfig} stackType="stacked" className="h-72 w-full">
+      <AreaChart.Grid />
+      <AreaChart.XAxis dataKey="month" />
+      <AreaChart.YAxis />
+      <AreaChart.Legend />
+      <AreaChart.Tooltip />
+      <AreaChart.Area dataKey="finished" />
+      <AreaChart.Area dataKey="scrap" />
+    </AreaChart>
+  );
+}
 ```
 
-```tsx
-<AreaChart data={data} config={chartConfig} stackType="stacked">
-  <AreaChart.Grid />
-  <AreaChart.XAxis dataKey="month" />
-  <AreaChart.Brush />
-  <AreaChart.Legend isClickable />
-  <AreaChart.Tooltip />
-  <AreaChart.Area dataKey="finished" variant="gradient" strokeVariant="dashed" isClickable />
-  <AreaChart.Area dataKey="scrap" variant="hatched" strokeVariant="solid" isClickable />
-</AreaChart>
-```
-
-The root compiles its children into an ECharts option and renders the plot on a canvas. The `config` prop maps each series data key to its label and theme colors. See <Link href="/docs/charts/chart-config">Chart Config</Link> for the complete shape.
-
-<Alert>
-  <AlertContent>
-    Canvas rendering has two implementation details to keep in mind: multi-color gradients bake into a texture at render size (visually equivalent, rebuilt on resize), and the zoom brush is a themed mini chart driven by ECharts' native `dataZoom` instead of the custom `HonestBrush`.
-  </AlertContent>
-</Alert>
-
-### Loading State
-
-<ComponentPreview className="mb-0" title="isLoading='true'" name="ex-loading-state-echarts-area-chart"  />
-<Alert>
-  <AlertContent>
-    Pass `isLoading` to show an animated skeleton; use `loadingPoints` to set how many points it draws.
-  </AlertContent>
-</Alert>
+- Set a height with `className`. The chart fills its container and has no height of its own.
+- Each series `dataKey` must be a field in your rows and a key in `config`. See <Link href="/docs/charts/chart-config">Chart Config</Link>.
+- Leave a part out to hide it: no `<Legend />`, no legend.
 
 ## Examples
 
-Change `variant` and `strokeVariant` on an `<Area>`, or `curveType` and `stackType` on the chart, to restyle it.
+### Overlapping, stacked, or as percentages
 
-### Hover Highlight
+`default` overlays the series. `stacked` adds them up, so the top edge is the total. `expanded` shows each series as a share of 100%, for when the mix matters more than the amount.
 
-<ComponentPreview title="enableHoverHighlight='true'" name="ex-hover-highlight-echarts-area-chart" />
+<ComponentPreview title="stackType" name="ex-stacking-echarts-area-chart" previewClassName="max-h-none" />
 
-### Buffer Line
+### Fill styles
 
-<ComponentPreview className="mb-0" title="enableBufferLine='true'" name="ex-buffer-echarts-area-chart"  />
-<Alert>
-  <AlertContent>
-    With `enableBufferLine`, each area's last segment renders as a dashed tail while the rest stays solid, useful for marking projected, estimated, or incomplete data at the end of a series, as in financial charts and forecasting dashboards.
-  </AlertContent>
-</Alert>
+Set `variant` on each area. Patterns such as `dotted` and `hatched` also help tell series apart without color.
 
-### Hover Reveal
+<ComponentPreview title="variant" name="ex-fills-echarts-area-chart" previewClassName="max-h-none" />
 
-<ComponentPreview title="enableHoverReveal='true'" name="ex-hover-reveal-echarts-area-chart" />
-<Alert>
-  <AlertContent>
-    With `enableHoverReveal`, hovering colors each area's line and fill only up to the pointer's position and mutes everything past it to a neutral gray, with the active dot riding the cursor, a scrubbing effect for reading a series left-to-right. When not hovering, the chart looks completely normal.
-  </AlertContent>
-</Alert>
+### Line styles
 
-### Gradient Colors
+The line along the top of an area is dashed by default. Set `strokeVariant` to change it.
 
-<ComponentPreview className="mb-0" title="gradient colors" name="ex-gradient-colors-echarts-area-chart"  />
-<ComponentPreview title="gradient colors - bump" name="ex-gradient-colors-bump-echarts-area-chart"  />
+<ComponentPreview title="strokeVariant" name="ex-strokes-echarts-area-chart" previewClassName="max-h-none" />
 
-### Curve Types
+### Curves
 
-<ComponentPreview className="mb-0" title="curveType='bump'" name="ex-bump-curve-type-echarts-area-chart"  />
-<ComponentPreview className="mb-0" title="curveType='step'" name="ex-step-curve-type-echarts-area-chart"  />
-<ComponentPreview title="curveType='monotoneY'" name="ex-monotoney-curve-type-echarts-area-chart"  />
+Use straight lines for measured points, a smooth curve for a general trend, and steps for a value that holds until it changes, such as a price. Every curve passes through the points and stays between each pair; only the path between them differs.
 
-### Stack Types
+<ComponentPreview title="curveType" name="ex-curves-echarts-area-chart" previewClassName="max-h-none" />
 
-<ComponentPreview className="mb-0" title="stackType='default'" name="ex-default-type-echarts-area-chart"  />
-<ComponentPreview className="mb-0" title="stackType='stacked'" name="ex-stacked-type-echarts-area-chart"  />
-<ComponentPreview title="stackType='expanded'" name="ex-expanded-type-echarts-area-chart"  />
+### Gradient colors
 
-### Stroke Variants
+Give a series several colors in `config` to run a gradient along it.
 
-<ComponentPreview className="mb-0" title="strokeVariant='solid'" name="ex-solid-stroke-echarts-area-chart"  />
-<ComponentPreview className="mb-0" title="strokeVariant='dashed'" name="ex-dashed-stroke-echarts-area-chart"  />
-<ComponentPreview title="strokeVariant='animated-dashed'" name="ex-animated-dashed-stroke-echarts-area-chart"  />
+<ComponentPreview title="Several colors per series" name="ex-gradient-colors-echarts-area-chart" />
 
-### Area Variants
+### Grainient fill
 
-<ComponentPreview className="mb-0" title="variant='gradient'" name="ex-gradient-area-variant-echarts-area-chart"  />
-<ComponentPreview className="mb-0" title="variant='gradient-reverse'" name="ex-gradient-reverse-area-variant-echarts-area-chart"  />
-<ComponentPreview className="mb-0" title="variant='solid'" name="ex-solid-area-variant-echarts-area-chart"  />
-<ComponentPreview className="mb-0" title="variant='dotted'" name="ex-dotted-area-variant-echarts-area-chart"  />
-<ComponentPreview className="mb-0" title="variant='lines'" name="ex-lines-area-variant-echarts-area-chart"  />
-<ComponentPreview title="variant='hatched'" name="ex-hatched-area-variant-echarts-area-chart"  />
+`variant="grainient"` fills the area with the warped, grainy color of the <Link href="/docs/shaders/grainient">Grainient</Link> shader, built from the series color and faded toward the baseline. Where WebGL2 is not available, it falls back to the gradient.
 
-### Grainient Fill
+<ComponentPreview title='variant="grainient"' name="ex-grainient-echarts-area-chart" />
 
-`variant="grainient"` fills the area with the warped, grainy color field from the <Link href="/docs/shaders/grainient">Grainient</Link> shader, built from the series color and faded toward the baseline. It is drawn once into a texture, so the chart stays as fast as a gradient fill, and it falls back to the gradient where WebGL2 is not available.
-
-<ComponentPreview className="mb-0" title="variant='grainient'" name="ex-grainient-echarts-area-chart" />
-
-Each area takes its own `grainient` options. With `animate`, the colors drift slowly; they hold still when the reader prefers reduced motion or the chart is off screen.
+Each area takes its own `grainient` options. With `animate`, the colors drift slowly. They hold still for people who prefer reduced motion and while the chart is off screen.
 
 <ComponentPreview title="grainient={{ animate: true }} on a stacked chart" name="ex-grainient-stacked-echarts-area-chart" />
 
-The fill is decoration, so keep it behind the data: the stroke, the axis, and the tooltip still carry the values. Honesty marks draw over it as usual, so an open period's fill is lighter and a gap leaves a hole.
+### Highlight on hover
 
-### Reference Lines
+`enableHoverHighlight` dims the other series while one is hovered.
 
-A healthy range as a band and an event as a vertical line. See <Link href="/docs/charts/ui/reference-lines">Reference Lines</Link>.
+<ComponentPreview title="enableHoverHighlight" name="ex-hover-highlight-echarts-area-chart" />
 
-<ComponentPreview title="<AreaChart.ReferenceArea />" name="ex-reference-lines-echarts-area-chart" />
+### Reveal up to the pointer
 
-### Period Comparison
+`enableHoverReveal` colors each area up to the pointer and grays out the rest, for reading a series from left to right.
 
-`compareDataKey` draws the earlier period as a line only, so it never adds to the filled total. See <Link href="/docs/charts/ui/comparison">Period Comparison</Link>.
+<ComponentPreview title="enableHoverReveal" name="ex-hover-reveal-echarts-area-chart" />
+
+### Select a series
+
+Set `isClickable` so a click on an area or legend entry selects it and fades the others. Pass `selectedDataKey` and `onSelectionChange` to control the selection from your own buttons, which also work with the keyboard.
+
+<ComponentPreview title="selectedDataKey" name="ex-selection-echarts-area-chart" />
+
+### Compare with an earlier period
+
+`compareDataKey` draws the earlier period as a faint line. It has no fill, so it never adds to the total. See <Link href="/docs/charts/ui/comparison">Period Comparison</Link>.
 
 <ComponentPreview title='compareDataKey="lastMonth"' name="ex-period-comparison-echarts-area-chart" />
 
-## API Reference
+### Targets and events
 
-Props are grouped by the part they belong to. On canvas each part is declarative config the root compiles.
+Shade a healthy range or mark an event with a line. See <Link href="/docs/charts/ui/reference-lines">Reference Lines</Link>.
+
+<ComponentPreview title="<AreaChart.ReferenceArea />" name="ex-reference-lines-echarts-area-chart" />
+
+### Unfinished and uncertain data
+
+`PartialPeriod` marks a month that is still open, so a low running total does not read as a drop.
+
+<ComponentPreview title="<AreaChart.PartialPeriod />" name="ex-partial-period-echarts-area-chart" />
+
+Other marks cover <Link href="/docs/charts/honesty/confidence-bands">confidence bands</Link>, <Link href="/docs/charts/honesty/data-gaps">gaps in the data</Link>, <Link href="/docs/charts/honesty/truncated-axis">an axis that does not start at zero</Link>, <Link href="/docs/charts/honesty/sample-size">small samples</Link>, and <Link href="/docs/charts/data-status">estimated or forecast values</Link>.
+
+### Dashed last segment
+
+`enableBufferLine` dashes the last segment of a series. It adds no label, so use `PartialPeriod` when the chart needs to say why the end is different.
+
+<ComponentPreview title="enableBufferLine" name="ex-buffer-echarts-area-chart" />
+
+### Loading
+
+Pass `isLoading` while data is on its way to show a placeholder. `loadingPoints` sets how many points it draws.
+
+<ComponentPreview title="isLoading" name="ex-loading-state-echarts-area-chart" />
+
+## Accessibility
+
+The chart handles these for you:
+
+- The plot has an accessible name. Set `ariaLabel` to write your own, such as the main finding.
+- Clickable legend entries are buttons that work with the keyboard and report their pressed state.
+- The entrance animation is skipped for people who prefer reduced motion, and the loading state is announced.
+
+You need to:
+
+- Add a short text summary or a data table when exact values matter. The plot is one image to a screen reader.
+- Give people another way to do anything that needs a pointer: the tooltip, the brush, and clicks on areas.
+- Use labels, strokes, or patterns as well as color to tell series apart.
+
+## API reference
 
 <ApiHeading>AreaChart</ApiHeading>
 
-The root container. It owns the data, shared selection state, loading skeleton, and optional native `dataZoom` brush. Everything visual is composed as its children and compiled into the ECharts option.
+The chart itself. Add its parts as children.
 
 <ApiTable>
   <ApiRow name="data" type="TData[]" required>
     Chart data, an array of objects, one per data point (`TData extends Record<string, unknown>`).
   </ApiRow>
   <ApiRow name="config" type="ChartConfig" required>
-    Defines the chart's series. Each key matches a data key, with a `label` and a per-theme `colors` array. Same contract as every Honest UI chart, see <Link href="/docs/charts/chart-config">Chart Config</Link>.
+    Labels and theme colors, one entry per series. See <Link href="/docs/charts/chart-config">Chart Config</Link>.
   </ApiRow>
-  <ApiRow name="children" type="ReactNode" required>
+  <ApiRow name="children" type="ReactNode">
     The composed chart parts, `<Grid />`, `<XAxis />`, `<YAxis />`, `<Legend />`, `<Tooltip />`, and one or more `<Area />`.
   </ApiRow>
   <ApiRow name="className" type="string">
-    Additional CSS classes for the chart container.
+    Classes for the chart container. Set a height here, such as `h-72 w-full`.
   </ApiRow>
   <ApiRow name="xDataKey" type="keyof TData & string">
-    Data key for the x-axis categories.
+    The field with the x-axis categories. `<XAxis dataKey>` wins when both are set; without either, the first field no series uses is taken.
   </ApiRow>
   <ApiRow name="curveType" type='"linear" | "smooth" | "bump" | "monotone" | "monotoneX" | "monotoneY" | "natural" | "step"' default='"linear"'>
-    Default curve interpolation inherited by every `<Area />`.
+    Default curve for every area. `"linear"` and `"step"` are straight, `"monotone"` is gently curved, `"smooth"` is rounder, `"natural"` is rounder still, and `"bump"` is flat at each point. `"monotoneX"` and `"monotoneY"` are the same as `"monotone"`.
   </ApiRow>
   <ApiRow name="animation" type="boolean" default="true">
-    Master switch for the intro draw-in. Pass `false` to render instantly, regardless of `animationType`.
+    Master switch for the intro draw-in. Pass `false` to render instantly.
   </ApiRow>
   <ApiRow name="animationType" type='"none" | "left-to-right" | "right-to-left" | "center-out" | "edges-in"' default='"left-to-right"'>
-    The intro animation inherited by every `<Area />`. Any value but `"none"` plays ECharts' native progressive draw-in, the line traces in and dots pop as its front passes(use a direction value to control the reveal origin). `"none"` disables it; OS reduce-motion falls back to `"none"` automatically.
+    Where the entrance draws in from. `"none"` turns it off. The first `<Area />` with its own value drives the chart.
   </ApiRow>
   <ApiRow name="enableHoverHighlight" type="boolean" default="false">
-    Highlights the hovered series by dimming the others, the hover twin of click selection, using the same dim levels.
+    Highlights the hovered series by dimming the others.
   </ApiRow>
   <ApiRow name="enableHoverReveal" type="boolean" default="false">
-    On hover, colors each area up to the pointer's x-position and mutes the rest to a neutral gray, with the active dot at the cursor. A standalone hover mode that takes visual precedence over `enableHoverHighlight`; idle, the chart renders normally.
+    On hover, colors each area up to the pointer's x-position and mutes the rest to a neutral gray, with the active dot at the cursor. Wins over `enableHoverHighlight`.
   </ApiRow>
   <ApiRow name="stackType" type='"default" | "stacked" | "expanded"' default='"default"'>
     How multiple areas combine, independent, stacked, or normalized to 100%.
   </ApiRow>
   <ApiRow name="defaultSelectedDataKey" type="string | null" default="null">
     The series selected on first render.
+  </ApiRow>
+  <ApiRow name="selectedDataKey" type="string | null">
+    Controls the selected series. Pair it with `onSelectionChange`.
   </ApiRow>
   <ApiRow name="onSelectionChange" type="(key: string | null) => void">
     Fires when a series is selected or deselected via a clickable `<Area />` or `<Legend />`.
@@ -198,6 +218,9 @@ The root container. It owns the data, shared selection state, loading skeleton, 
   </ApiRow>
   <ApiRow name="loadingPoints" type="number" default="14">
     Number of points in the loading skeleton.
+  </ApiRow>
+  <ApiRow name="ariaLabel" type="string">
+    Accessible name for the plot. When omitted, the chart builds one from its series and honesty marks.
   </ApiRow>
   <ApiRow name="dataStatusText" type="DataStatusText">
     Replacement text for data status labels and explanations. See <Link href="/docs/charts/data-status">Data Status</Link>.
@@ -212,20 +235,20 @@ The root container. It owns the data, shared selection state, loading skeleton, 
     Charts with the same id show their crosshair and tooltip at the same category together. See <Link href="/docs/charts/ui/sync">Synced Crosshair</Link>.
   </ApiRow>
   <ApiRow name="chartOptions" type="Record<string, unknown>">
-    Escape hatch deep-merged into the underlying ECharts option object. See the <Link href="https://echarts.apache.org/en/option.html" _blank>ECharts option documentation</Link>.
+    Advanced settings merged over the generated <Link href="https://echarts.apache.org/en/option.html" _blank>ECharts option</Link>, for anything the props do not cover.
   </ApiRow>
 </ApiTable>
 
 <ApiHeading>Area</ApiHeading>
 
-A single area series. Each `<Area />` carries its own fill and stroke config, so a chart can hold any number, each with its own variant, stroke, and clickability.
+One series. Add as many as you need.
 
 <ApiTable>
   <ApiRow name="dataKey" type="string" required>
     The series key. Must exist on both the data rows and the chart `config`.
   </ApiRow>
-  <ApiRow name="variant" type='"gradient" | "gradient-reverse" | "solid" | "dotted" | "lines" | "hatched" | "grainient"' default='"gradient"'>
-    Visual style of the area fill, for this area only. Multi-color configs render the full horizontal gradient faded vertically. `"grainient"` draws a shader texture from the series color; see `grainient`.
+  <ApiRow name="variant" type='"gradient" | "gradient-reverse" | "solid" | "dotted" | "lines" | "hatched" | "grainient" | "none"' default='"gradient"'>
+    The fill of this area. `"grainient"` is set up with the `grainient` prop, and `"none"` draws only the line.
   </ApiRow>
   <ApiRow name="grainient" type="GrainientFillOptions">
     Options for `variant="grainient"`: `colors` (up to three CSS colors; defaults to a ramp from the series color), `grain` (0–0.4, default `0.14`), `warp` (0–2, default `1`), `intensity` (opacity at the top, 0–1, default `0.55`), `fade` (default `true`), `seed`, `animate` (default `false`), and `speed` (default `1`).
@@ -237,10 +260,10 @@ A single area series. Each `<Area />` carries its own fill and stroke config, so
     Stroke thickness for this area, in pixels.
   </ApiRow>
   <ApiRow name="curveType" type='"linear" | "smooth" | "bump" | "monotone" | "monotoneX" | "monotoneY" | "natural" | "step"'>
-    The curve interpolation for this area. Falls back to the chart's `curveType` when omitted.
+    The curve for this area. Falls back to the chart's `curveType` when omitted.
   </ApiRow>
   <ApiRow name="animationType" type='"none" | "left-to-right" | "right-to-left" | "center-out" | "edges-in"'>
-    The intro draw-in for this area (the first `<Area />`'s value drives the chart). Falls back to the chart's `animationType` when omitted.
+    The entrance for the chart, read from the first `<Area />`. Falls back to the chart's `animationType` when omitted.
   </ApiRow>
   <ApiRow name="connectNulls" type="boolean" default="false">
     Draws the area across empty values. Without it, an empty value is a gap, never a zero, and a stack never builds across it. Ignored when the series reads a status, or when the chart sets `gaps` or a partial period.
@@ -249,7 +272,7 @@ A single area series. Each `<Area />` carries its own fill and stroke config, so
     Makes this area selectable on click. When any area is selected, the rest turn semi-transparent.
   </ApiRow>
   <ApiRow name="enableBufferLine" type="boolean" default="false">
-    Renders this area's last segment as a dashed buffer tail while the rest stays solid, useful for projected or incomplete data at the end of a series.
+    Renders this area's last segment dashed. Ignored when the series reads a status.
   </ApiRow>
   <ApiRow name="statusKey" type="string">
     The row field that holds each value's status. See <Link href="/docs/charts/data-status">Data Status</Link>.
@@ -279,24 +302,21 @@ A single area series. Each `<Area />` carries its own fill and stroke config, so
 
 <ApiHeading>Dot and ActiveDot</ApiHeading>
 
-Point markers composed inside an `<Area />`. `<Dot />` is the resting marker; `<ActiveDot />` is the hovered marker. They render nothing on their own, the parent `<Area />` reads their `variant`.
-
-<ApiTable>
-  <ApiRow name="variant" type='"default" | "border" | "colored-border"' default='"default"'>
-    The visual style of the point marker.
-  </ApiRow>
-</ApiTable>
+Point markers placed inside an `<Area />`: `<Dot />` at rest, `<ActiveDot />` on hover. Both take `variant`. See <Link href="/docs/charts/ui/dots">Dots</Link>.
 
 <ApiHeading>XAxis and YAxis</ApiHeading>
 
-The category and value axes. Include `<XAxis />` or `<YAxis />` to show each; omit either to hide it. Both hide automatically while loading, and `<YAxis />` formats ticks as percentages when `stackType="expanded"`.
+Include an axis to show its labels; omit it to hide them. Both are hidden while loading. With `stackType="expanded"`, the YAxis shows percentages.
 
 <ApiTable>
   <ApiRow name="dataKey" type="string">
-    The data key for the axis values.
+    On the XAxis, the field with the categories. On the YAxis, a field the axis range also covers, such as a limit that no series draws.
   </ApiRow>
-  <ApiRow name="tickFormatter" type="(value: string | number, index: number) => string">
-    Formats the axis tick labels.
+  <ApiRow name="tickFormatter" type="(value, index: number) => string">
+    Formats the tick labels. The value is a string on the XAxis and a number on the YAxis.
+  </ApiRow>
+  <ApiRow name="label" type="string">
+    A title for the axis.
   </ApiRow>
   <ApiRow name="hideDots" type="boolean" default="false">
     Hides the small tick dots that sit beside this axis's labels.
@@ -314,67 +334,24 @@ The category and value axes. Include `<XAxis />` or `<YAxis />` to show each; om
 
 <ApiHeading>Grid</ApiHeading>
 
-The background grid lines. Include it to draw the dashed horizontal split lines; omit it and they don't. Takes no props.
+Dashed horizontal lines behind the plot. Takes no props.
 
 <ApiHeading>Tooltip</ApiHeading>
 
-The hover tooltip. Include it to enable the tooltip; omit it and none shows. It reads selection state, dimming unselected series in its content.
-
-<ApiTable>
-  <ApiRow name="variant" type='"default" | "frosted-glass"' default='"default"'>
-    The visual style of the tooltip surface.
-  </ApiRow>
-  <ApiRow name="roundness" type='"sm" | "md" | "lg" | "xl"' default='"lg"'>
-    Controls the border-radius of the tooltip.
-  </ApiRow>
-  <ApiRow name="cursor" type="boolean" default="true">
-    Whether the vertical cursor line follows the pointer on hover.
-  </ApiRow>
-</ApiTable>
+Shows values on hover. Omit it for no tooltip. AreaChart's tooltip takes `variant`, `roundness`, `position`, and `cursor`. See <Link href="/docs/charts/ui/tooltip">Tooltip</Link> for each one.
 
 <ApiHeading>Legend</ApiHeading>
 
-The series legend, rendered as HTML above the canvas. Include it to show the legend; omit it and none shows. When `isClickable` is set, each entry toggles selection of its series.
-
-<ApiTable>
-  <ApiRow name="variant" type='"square" | "circle" | "circle-outline" | "rounded-square" | "rounded-square-outline" | "vertical-bar" | "horizontal-bar"'>
-    The visual style of the legend indicators.
-  </ApiRow>
-  <ApiRow name="align" type='"left" | "center" | "right"' default='"right"'>
-    Horizontal placement of the legend.
-  </ApiRow>
-  <ApiRow name="verticalAlign" type='"top" | "middle" | "bottom"' default='"top"'>
-    Vertical placement of the legend.
-  </ApiRow>
-  <ApiRow name="isClickable" type="boolean" default="false">
-    Lets each legend entry toggle selection of its series.
-  </ApiRow>
-</ApiTable>
+Names the series. Omit it for no legend. Takes `variant`, `align`, `verticalAlign`, and `isClickable`; it sits at the top right by default. See <Link href="/docs/charts/ui/legend">Legend</Link> for each one.
 
 <ApiHeading>ReferenceLine, ReferenceArea, and ReferenceDot</ApiHeading>
 
-Targets, bands, and annotated points drawn on the plot, such as `<AreaChart.ReferenceLine y={200} label="Goal" />`. See <Link href="/docs/charts/ui/reference-lines">Reference Lines</Link> for every prop.
+Targets, bands, and annotated points, such as `<AreaChart.ReferenceLine y={200} label="Goal" />`. See <Link href="/docs/charts/ui/reference-lines">Reference Lines</Link> for every prop.
 
 <ApiHeading>PartialPeriod and Band</ApiHeading>
 
 An open period drawn as in progress, such as `<AreaChart.PartialPeriod x="Nov" label="Month to date" />`, and a shaded interval around a series, such as `<AreaChart.Band dataKey="users" lowerKey="low" upperKey="high" />`. In the open period the stroke is dashed and the fill is lighter. A band tied to a stacked series moves up with it, and an expanded chart draws no bands. See <Link href="/docs/charts/honesty/partial-period">Partial Period</Link> and <Link href="/docs/charts/honesty/confidence-bands">Confidence Bands</Link>.
 
-<ApiHeading>Zoom</ApiHeading>
+<ApiHeading>Brush and Zoom</ApiHeading>
 
-Pinch or Ctrl-scroll zoom and drag panning inside the plot, with a Reset zoom button. See <Link href="/docs/charts/ui/brush#zoom">Brush and Zoom</Link>.
-
-<ApiHeading>Brush</ApiHeading>
-
-An optional zoom brush below the chart, a themed mini chart driven by ECharts' native `dataZoom`. Include `<AreaChart.Brush />` to render it; dragging the range filters the main chart.
-
-<ApiTable>
-  <ApiRow name="height" type="number" default="56">
-    Height of the brush preview strip in pixels.
-  </ApiRow>
-  <ApiRow name="formatLabel" type="(value: string | number, index: number) => string">
-    Formats the range-handle labels below the brush.
-  </ApiRow>
-  <ApiRow name="onChange" type="(range: { startIndex: number; endIndex: number }) => void">
-    Fires when the brush selection range changes.
-  </ApiRow>
-</ApiTable>
+`<AreaChart.Brush />` adds a strip under the chart for choosing a range. `<AreaChart.Zoom />` zooms and pans inside the plot. See <Link href="/docs/charts/ui/brush">Brush and Zoom</Link> for every prop.

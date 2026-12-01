@@ -13,18 +13,19 @@ export default function MenuNestedDemo() {
   return (
     <Menu>
       <MenuTrigger render={<Button variant="secondary" />}>
-        Open menu
+        File actions
       </MenuTrigger>
       <MenuPopup>
-        <MenuItem>Item one</MenuItem>
+        <MenuItem>Rename</MenuItem>
         <MenuSub>
-          <MenuSubTrigger>More</MenuSubTrigger>
+          <MenuSubTrigger>Move to</MenuSubTrigger>
           <MenuSubPopup>
-            <MenuItem>Sub item A</MenuItem>
-            <MenuItem>Sub item B</MenuItem>
+            <MenuItem>Design</MenuItem>
+            <MenuItem>Engineering</MenuItem>
+            <MenuItem>Marketing</MenuItem>
           </MenuSubPopup>
         </MenuSub>
-        <MenuItem>Item two</MenuItem>
+        <MenuItem>Download</MenuItem>
       </MenuPopup>
     </Menu>
   )

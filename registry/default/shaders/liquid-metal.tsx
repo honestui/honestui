@@ -3,6 +3,7 @@
 import React, { useEffect, useRef } from "react";
 import { Mesh, Program, Renderer, Triangle } from "ogl";
 import { usePrefersReducedMotion } from "./use-prefers-reduced-motion";
+import { ShaderContainerStyle, shaderClass } from "./shader-container";
 
 export type LiquidMetalShape = "none" | "circle" | "rounded-rect";
 
@@ -323,12 +324,15 @@ const LiquidMetal: React.FC<LiquidMetalProps> = ({
   }, [colorTint, repetition, softness, distortion, dispersion, angle, speed, shape, shapeScale]);
 
   return (
-    <div
-      aria-hidden="true"
-      ref={containerRef}
-      className={`relative size-full overflow-hidden ${className}`.trim()}
-      style={{ position: "relative", width: "100%", height: "100%", overflow: "hidden" }}
-    />
+    <>
+      <ShaderContainerStyle />
+      <div
+        aria-hidden="true"
+        ref={containerRef}
+        className={shaderClass(className)}
+        style={{ overflow: "hidden" }}
+      />
+    </>
   );
 };
 

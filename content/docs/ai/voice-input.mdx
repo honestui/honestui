@@ -1,7 +1,7 @@
 ---
 title: Voice Input
 metaTitle: React Voice Input with Level Meter and Recorder Hook
-description: A microphone control with a live level meter and timer, plus a hook that records with getUserMedia and MediaRecorder.
+description: A microphone button with a live level meter and timer, and a hook that records the audio.
 lastModified: "2026-11-26"
 ---
 
@@ -9,61 +9,11 @@ lastModified: "2026-11-26"
 
 ## Overview
 
-Voice Input is a microphone control. It moves through idle, waiting for microphone access, listening with a level meter and timer, transcribing, and done or failed. Stop sends the recording on; cancel throws it away.
+Voice Input is a microphone button for dictating a message. It shows when it is waiting for access, listening, transcribing, done, or failed. Stop sends the recording on, and Cancel throws it away.
 
-The component shows the state you pass. Recording and transcription are your app's work. For the first, `useVoiceRecorder` records from the microphone and hands you the audio as a Blob. Send it to your transcription service and put the text in your composer.
+Your application turns the recording into text. For a spoken conversation with an assistant, use [Voice Orb](/docs/ai/voice-orb). For a meter without controls, use [Live Waveform](/docs/ai/live-waveform).
 
-The previews on this page don't use your microphone unless you press "Try with your microphone".
-
-## Anatomy
-
-<Anatomy title="VoiceInput">
-  <AnatomyItem name="Microphone" description="Starts recording, and shows a spinner while waiting or transcribing" />
-  <AnatomyItem name="Level meter" description="Bars that scroll with the loudness while listening" />
-  <AnatomyItem name="Timer" description="Time recorded, as m:ss" />
-  <AnatomyItem name="Cancel and Stop" description="Discard the recording, or finish it" />
-  <AnatomyItem name="Status" description="A line in words for each state" />
-</Anatomy>
-
-Installing `voice-input` brings [Button](/docs/components/button) along as a registry dependency.
-
-## Behavior
-
-### States
-
-| State | Shows |
-| --- | --- |
-| `idle` | The microphone button |
-| `requesting` | A spinner while the browser asks for access |
-| `recording` | Cancel, the level meter, the timer, and Stop |
-| `transcribing` | A spinner until your service replies |
-| `done` | A check and "Added to your message" |
-| `error` | The reason, and the microphone button to try again |
-
-Pass `message` to replace the status line, such as the reason access was refused.
-
-### Level
-
-Pass `level`, from 0 to 1, from wherever you measure it. Or pass a `stream` and the component measures it with Web Audio. The meter samples the level at a steady pace, so it scrolls at the same speed however often the level changes.
-
-When you leave `elapsed` out, the timer counts from the moment recording starts.
-
-### Sizes
-
-`default` stands on its own in a panel. `compact` fits a composer's toolbar: a small microphone that grows into a pill while listening.
-
-### useVoiceRecorder
-
-The hook does nothing until you call `start`, so the browser asks for the microphone only when the person presses it. `stop` finishes the recording and calls `onRecorded` with the Blob; `cancel` discards it. The microphone is released when recording ends or the component unmounts.
-
-## Accessibility
-
-Each button is named: "Start voice input", "Stop recording", and "Cancel recording". The status is a polite live region, so each change of state is announced. The timer has the timer role. The meter is decorative. Focus moves to the control that replaces the one pressed, and <kbd>Escape</kbd> cancels while focus is inside. With reduced motion, the spinner and the halo do not animate.
-
-| Key | Action |
-| --- | --- |
-| <kbd>Enter</kbd> or <kbd>Space</kbd> | Start, stop, or cancel |
-| <kbd>Escape</kbd> | Cancel while recording |
+The previews use your microphone only if you press "Try with your microphone".
 
 ## Installation
 
@@ -99,35 +49,78 @@ Each button is named: "Start voice input", "Stop recording", and "Cancel recordi
 
 </CodeTabs>
 
+Installing `voice-input` also installs [Button](/docs/components/button).
+
 ## Usage
 
 ```tsx
+import * as React from "react"
+
 import { useVoiceRecorder, VoiceInput } from "@/components/ai/voice-input"
 
-const transcribe = useTranscription()
-const recorder = useVoiceRecorder({
-  onRecorded: (blob) => transcribe.mutate(blob, { onSuccess: (text) => appendToComposer(text) }),
-})
+type Props = {
+  /** Your transcription service. */
+  transcribe: (audio: Blob) => Promise<string>
+  onText: (text: string) => void
+}
 
-<VoiceInput
-  size="compact"
-  state={transcribe.isPending ? "transcribing" : recorder.state}
-  level={recorder.level}
-  elapsed={recorder.elapsed}
-  message={recorder.error?.message}
-  onStart={recorder.start}
-  onStop={recorder.stop}
-  onCancel={recorder.cancel}
-/>
+export function Dictation({ transcribe, onText }: Props) {
+  const [outcome, setOutcome] = React.useState<"transcribing" | "error" | null>(null)
+  const recorder = useVoiceRecorder({
+    onRecorded: async (audio) => {
+      setOutcome("transcribing")
+      try {
+        onText(await transcribe(audio))
+        setOutcome(null)
+      } catch {
+        setOutcome("error")
+      }
+    },
+  })
+
+  return (
+    <VoiceInput
+      state={recorder.state === "idle" ? (outcome ?? "idle") : recorder.state}
+      level={recorder.level}
+      elapsed={recorder.elapsed}
+      message={outcome === "error" ? "The recording could not be transcribed" : recorder.error?.message}
+      onStart={() => {
+        setOutcome(null)
+        void recorder.start()
+      }}
+      onStop={recorder.stop}
+      onCancel={recorder.cancel}
+    />
+  )
+}
 ```
+
+`VoiceInput` shows the state you pass. `useVoiceRecorder` records and hands you the audio, and asks for the microphone only when `start` is called. It releases the microphone when recording ends.
+
+To record another way, pass your own `level` from 0 to 1, or a `stream` to measure. When `elapsed` is missing, the timer counts from the moment recording starts.
 
 ## Examples
 
+### States
+
+Each state has its own words. Pass `message` to replace them, such as with the reason access was refused. The first preview shows the resting state.
+
+<ComponentPreview name="voice-input-states" previewClassName="h-auto max-h-none" />
+
 ### In a composer
 
-The compact size beside a send button. It is simulated until you choose "Try with your microphone"; then it records for real and plays the recording back, since transcription is your app's step.
+`size="compact"` fits a toolbar and grows into a pill while listening. This preview is simulated until you press "Try with your microphone", which records and plays the recording back.
 
 <ComponentPreview name="voice-input-composer" previewClassName="h-auto min-h-[240px]" />
+
+## Accessibility
+
+Each button is named: "Start voice input", "Stop recording", and "Cancel recording". The status is a polite live region, so each change of state is announced. Focus moves to the control that replaces the one pressed, and <kbd>Escape</kbd> cancels while focus is inside. With reduced motion, the spinner and the halo do not animate.
+
+| Key | Action |
+| --- | --- |
+| <kbd>Enter</kbd> or <kbd>Space</kbd> | Start, stop, or cancel |
+| <kbd>Escape</kbd> | Cancel while recording |
 
 ## API reference
 
@@ -139,7 +132,7 @@ Accepts native div props beyond those listed.
 | --- | --- | --- | --- |
 | `state` | `VoiceInputState` | Required | The state to show. |
 | `level` | `number` | None | Loudness from 0 to 1 while recording. |
-| `stream` | `MediaStream \| null` | None | A stream to measure when you don't pass `level`. |
+| `stream` | `MediaStream \| null` | None | A stream to measure. `level` is used when both are passed. |
 | `elapsed` | `number` | Counted | Milliseconds recorded. |
 | `message` | `string` | The state's words | Replaces the status line. |
 | `size` | `"default" \| "compact"` | `"default"` | A standalone panel, or a toolbar control. |

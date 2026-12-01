@@ -1,23 +1,21 @@
 ---
 title: State and forms
 metaTitle: Generative UI State, Forms, and Restoration
-description: Update reactive values, validate generated forms, inspect action payloads, and save and restore renderer state.
+description: Keep counts, fields, and filters working after a reply ends, and restore them later.
 lastModified: "2026-10-12"
 ---
 
-Generated interfaces can stay interactive after generation finishes. The runtime owns their reactive values and form fields; your application owns persistence and any action that changes external data.
+A generated interface stays interactive after the model has finished. Counts, filters, and form fields change in the browser, with no new reply. Your app decides what to save.
 
 ## Save and restore a value
 
-Add to the count, save a snapshot, change the count again, then restore the snapshot. The example remounts the renderer with the saved state to demonstrate reopening a response.
+Add to the count, save a snapshot, change the count again, then restore it. The text under the buttons is the state your app receives.
 
 <ComponentPreview name="generative-state-demo" playground />
 
-Everything here is local. The snapshot lasts only while this preview is mounted. The state shown below the controls is the map emitted by `onStateUpdate`.
-
 ## Declare defaults and updates
 
-This is the program used by the example:
+This is the program in the example:
 
 ```text
 $quantity = 1
@@ -25,24 +23,32 @@ root = Stack([TextContent("Example packing count: " + $quantity), buttons])
 buttons = Buttons([Button("Add one", @Set($quantity, $quantity + 1), "primary"), Button("Reset count", @Reset($quantity), "secondary")])
 ```
 
-The declaration establishes the initial value. `@Set` updates it and `@Reset` returns it to that default. These updates happen in the renderer; they do not generate a new answer or call a model.
+`$quantity = 1` sets the starting value, `@Set` changes it, and `@Reset` goes back to the start.
+
+The chat prompt already teaches the model this. For the app library, turn it on when you [generate the prompt](/docs/ai/generative/server#generate-the-model-prompt):
+
+```ts
+generateSystemPrompt({ library: spec, promptOptions: { bindings: true } })
+```
 
 ## Capture the state map
 
-Pass `onStateUpdate` to receive state changes. Store that emitted map with the response, then pass it back as `initialState` when mounting a restored renderer.
+Save what `onStateUpdate` gives you with the reply, and pass it back as `initialState`. `saveState` is your own function.
 
 ```tsx
 "use client"
 
 import { Renderer, honestLibrary } from "@/lib/generative"
 
-export function RestoredResponse({ response, state, saveState }: {
+export function RestoredResponse({ id, response, state, saveState }: {
+  id: string
   response: string
   state: Record<string, unknown>
   saveState: (state: Record<string, unknown>) => void
 }) {
   return (
     <Renderer
+      key={id}
       response={response}
       library={honestLibrary}
       initialState={state}
@@ -52,13 +58,20 @@ export function RestoredResponse({ response, state, saveState }: {
 }
 ```
 
-`saveState` is supplied by your application. The example does not choose a database or make a save request for you. When switching to another saved response, mount a renderer for that response so its initialization uses the correct snapshot.
+The `key` mounts a new renderer for each saved reply, so each starts from its own state.
 
-Reactive entries use `$`-prefixed keys. Form entries are grouped by form name and field name, with a `value` and `componentType`. Preserve the emitted structure instead of flattening it into a list of visible input values.
+Keep the map as it is. Variables use `$` names. Form fields are grouped by form, then field:
+
+```json
+{
+  "$quantity": 3,
+  "contact": { "email": { "value": "ana@example.com", "componentType": "Input" } }
+}
+```
 
 ## Build a validated form
 
-Use `Form` to group fields, `FormControl` to associate each field with a label and hint, and `Buttons` for its actions. This example requires a valid email:
+`Form` groups the fields, `FormControl` gives each a label and a hint, and `Buttons` holds the actions. This one requires a valid email:
 
 ```text
 root = Stack([form])
@@ -67,14 +80,14 @@ emailField = FormControl("Email", Input("email", "you@example.com", "email", { r
 buttons = Buttons([Button("Send", @ToAssistant("Send contact form"), "primary")])
 ```
 
-Select **Form** in the [renderer playground](/docs/ai/generative#try-it-locally). Submit an empty value, then a valid email. Invalid input stays in place with a field error; valid input emits an action that the playground displays locally.
+Submit the fields below empty, then filled in. Invalid values stay in place with an error. A valid submit shows what would be sent.
 
-The form name is `contact` and its field name is `email`. Those names identify entries in the state map. The action carries form context; inspect the event before connecting it to your server's input format.
+<GenerativeSample id="form" title="A generated form" />
 
 ## Submit through your application
 
-`onAction` receives the generated action. A continuation action asks for another assistant turn; it is not a database write. To save the submitted values, implement that operation in your handler and show its pending, success, and failure states.
+A submit reaches `onAction` with the form's values. It is not saved until your handler saves it.
 
-Client validation helps the user correct input. Validate it again and check authorization on the server. Keep the form state when a save fails so a retry does not require re-entering every field.
-
-During generation, set `isStreaming` so fields and generated actions remain disabled. Enable them when generation settles. If the stream failed, show that failure even if a partial form is visible.
+- Check the values and the person's access again on your server.
+- Show when the save is pending, done, or failed.
+- Keep the form in place when a save fails, so a retry does not start over.

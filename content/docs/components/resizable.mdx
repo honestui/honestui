@@ -1,29 +1,15 @@
 ---
 title: Resizable
-description: Split a layout into panels that people resize by dragging or with the keyboard.
+description: Split an area into panels that people resize by dragging or with the keyboard.
 ---
 
 <ComponentPreview name="resizable-demo" />
 
 ## Overview
 
-Use Resizable when people work across adjacent areas at once and need to decide how much room each gets: a file list beside an editor, a request beside its logs, an original beside a revision. Each divider resizes the two panels on either side of it, and every panel can set a minimum, a maximum, and whether it collapses.
+Use Resizable when people work in areas side by side and need to choose how much room each gets: a file list and an editor, a request and its log. Panels can have a minimum and maximum size, and can collapse.
 
-Resizable has no dependency. Sizes are percentages of the group, applied as flex ratios, so the layout follows its container without measuring on every frame.
-
-## Anatomy
-
-`ResizablePanelGroup` lays panels out in a row or a column and owns their sizes. Each `ResizablePanel` is one area. A `ResizableHandle` goes between two panels and resizes that pair; `withHandle` adds a visible grip.
-
-## Behavior
-
-Sizes are percentages that always add up to 100. Give every panel a `defaultSize` so the server renders the final layout and nothing shifts when the page hydrates; panels without one share whatever is left. A collapsible panel dragged below its `minSize` snaps to `collapsedSize` or back to `minSize`, whichever is closer, so it never rests at an awkward width. With `autoSaveId`, the group remembers its layout in local storage and restores it after the page loads.
-
-## Accessibility
-
-Each handle follows the WAI-ARIA window splitter pattern. It is a focusable `separator` whose `aria-valuenow`, `aria-valuemin`, and `aria-valuemax` describe the panel before it, and `aria-controls` points to that panel. The orientation is perpendicular to the group: a row of panels has vertical dividers.
-
-With a handle focused, the Arrow keys along the group's direction resize by 5% (10% with Shift), Home and End move to the panel's minimum and maximum, and Enter collapses or restores a collapsible panel. Directions flip in right-to-left layouts. The visible divider is a hairline, but the pointer target is 12px wide, and 24px on touch screens. Name each handle with `aria-label` when there is more than one, such as "Resize file list".
+For columns that don't need resizing, use CSS grid. To hide and show one section of content, use [Collapsible](/docs/components/collapsible).
 
 ## Installation
 
@@ -62,92 +48,145 @@ import {
   ResizableHandle,
   ResizablePanel,
   ResizablePanelGroup,
-} from "@/components/ui/resizable"
+} from "@/components/ui/resizable";
+
+export function Workspace() {
+  return (
+    <ResizablePanelGroup className="h-80">
+      <ResizablePanel defaultSize={30} minSize={20}>
+        Files
+      </ResizablePanel>
+      <ResizableHandle aria-label="Resize file list" />
+      <ResizablePanel defaultSize={70} minSize={40}>
+        Editor
+      </ResizablePanel>
+    </ResizablePanelGroup>
+  );
+}
 ```
 
-```tsx
-<ResizablePanelGroup orientation="horizontal" className="h-80">
-  <ResizablePanel defaultSize={30} minSize={20}>
-    Files
-  </ResizablePanel>
-  <ResizableHandle aria-label="Resize file list" />
-  <ResizablePanel defaultSize={70}>Editor</ResizablePanel>
-</ResizablePanelGroup>
-```
+Sizes are percentages of the group. Give every panel a `defaultSize`, adding up to 100, so nothing shifts when the page loads. The group fills its container, so set a height on it or on its parent.
 
-Control a panel from elsewhere with `panelRef`:
-
-```tsx
-const sidebar = React.useRef<ResizablePanelHandle>(null)
-
-<ResizablePanel panelRef={sidebar} collapsible defaultSize={25} minSize={15}>
-  ...
-</ResizablePanel>
-
-<Button onClick={() => sidebar.current?.collapse()}>Hide sidebar</Button>
-```
-
-## Don't do this
-
-### Panels without a size floor
-
-```tsx
-// Bad
-<ResizablePanel defaultSize={30}>Settings form</ResizablePanel>
-```
-
-```tsx
-// Good
-<ResizablePanel defaultSize={30} minSize={20} collapsible>
-  Settings form
-</ResizablePanel>
-```
-
-With no minimum, a panel can be dragged to a sliver where its content is clipped but still focusable. Set `minSize`, and make the panel `collapsible` if hiding it completely is a real option.
-
-### Resizing as the only way to reach content
-
-A panel collapsed to zero is out of view. Give people a visible way back, such as a toggle button, instead of expecting them to find and drag a hairline divider.
+Panels cut off content that doesn't fit. Put a scrolling element inside a panel with long content.
 
 ## Examples
 
 ### Vertical
 
+Set `orientation="vertical"` to stack the panels. The log scrolls inside its own panel.
+
 <ComponentPreview name="resizable-vertical" />
 
-### With handle
+### Visible grip
 
-<ComponentPreview name="resizable-with-handle" />
+`withHandle` adds a grip, so people notice that the divider moves.
 
-### Collapsible sidebar
+<ComponentPreview name="resizable-with-handle" previewClassName="h-auto min-h-[300px] sm:min-h-[300px]" />
 
-A collapsible panel with a toggle button, `onCollapse`/`onExpand` callbacks, and a layout saved with `autoSaveId`.
+### Nested
+
+Put a group inside a panel to split it the other way.
+
+<ComponentPreview name="resizable-nested" />
+
+### Collapsible sidebar with a saved layout
+
+Drag past the minimum, press <kbd>Enter</kbd> on the divider, or use the button. The button controls the panel through `panelRef`, and `autoSaveId` remembers the layout in this browser.
 
 <ComponentPreview name="resizable-collapsible" />
 
+## Anatomy
+
+<Anatomy title="ResizablePanelGroup">
+  <AnatomyItem name="ResizablePanelGroup" description="The row or column. Owns the sizes">
+    <AnatomyItem name="ResizablePanel" description="One area" />
+    <AnatomyItem name="ResizableHandle" description="The divider between two panels" />
+    <AnatomyItem name="ResizablePanel" description="The next area" />
+  </AnatomyItem>
+</Anatomy>
+
+## Behavior
+
+- A handle resizes only the panels on either side of it.
+- A collapsible panel dragged below `minSize` snaps to `collapsedSize` or back to `minSize`, whichever is closer.
+- `expand()` returns to the last open size. <kbd>Enter</kbd> returns to `defaultSize`.
+- A saved layout is applied after the page loads, so panels can move once if it differs from `defaultSize`.
+
+## Accessibility
+
+Each handle is a focusable `separator` that reports the size, minimum, and maximum of the panel before it. The line is one pixel, but the area you can grab is 12 px wide, and 24 px on touch screens. Left and right flip in right-to-left layouts.
+
+| Key | What it does |
+| --- | --- |
+| Arrow keys along the group | Resizes by 5% |
+| <kbd>Shift</kbd> + arrow keys | Resizes by 10% |
+| <kbd>Home</kbd> <kbd>End</kbd> | Shrinks or grows the panel before as far as it can go |
+| <kbd>Enter</kbd> | Collapses or restores a collapsible panel |
+
+Name each handle with `aria-label`. The default is "Resize panels". Give collapsible panels a button that brings them back.
+
+## Don't do this
+
+### No minimum size
+
+```tsx
+// Bad
+<ResizablePanel defaultSize={30}>Settings</ResizablePanel>
+```
+
+```tsx
+// Good
+<ResizablePanel defaultSize={30} minSize={20}>Settings</ResizablePanel>
+```
+
+A panel dragged to a sliver hides its content, but Tab still reaches the controls inside.
+
+### A collapsed panel with no way back
+
+```tsx
+// Bad
+<ResizablePanel defaultSize={25} minSize={15} collapsible>Sidebar</ResizablePanel>
+```
+
+```tsx
+// Good
+<Button onClick={() => sidebar.current?.expand()}>Show sidebar</Button>
+<ResizablePanel panelRef={sidebar} defaultSize={25} minSize={15} collapsible>
+  Sidebar
+</ResizablePanel>
+```
+
+People may not notice a thin line at the edge. Add a visible button.
+
 ## API reference
 
-`ResizablePanelGroup` accepts native `div` props plus:
+`ResizablePanelGroup` accepts `div` props plus:
 
-| Prop | Values | Default |
-| --- | --- | --- |
-| `orientation` | `horizontal`, `vertical` | `horizontal` |
-| `direction` | alias of `orientation` | — |
-| `onLayout` | `(sizes: number[]) => void` | — |
-| `autoSaveId` | string | — |
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `orientation` | `"horizontal" \| "vertical"` | `"horizontal"` | Direction of the panels. |
+| `direction` | same | none | Another name for `orientation`. |
+| `onLayout` | `(sizes: number[]) => void` | none | Runs with every panel's size on load and after each change. |
+| `autoSaveId` | string | none | Saves the layout in local storage under this key. |
 
-`ResizablePanel` accepts native `div` props plus:
+`ResizablePanel` accepts `div` props plus:
 
-| Prop | Values | Default |
-| --- | --- | --- |
-| `defaultSize` | percent | shared remainder |
-| `minSize` / `maxSize` | percent | `0` / `100` |
-| `collapsible` | boolean | `false` |
-| `collapsedSize` | percent | `0` |
-| `onResize` | `(size: number) => void` | — |
-| `onCollapse` / `onExpand` | `() => void` | — |
-| `panelRef` | `Ref<ResizablePanelHandle>` | — |
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `defaultSize` | number | share of what is left | Starting size, in percent. |
+| `minSize`, `maxSize` | number | `0`, `100` | Limits, in percent. |
+| `collapsible` | boolean | `false` | Lets the panel collapse. |
+| `collapsedSize` | number | `0` | Size when collapsed, in percent. |
+| `onResize` | `(size: number) => void` | none | Runs when the size changes. |
+| `onCollapse`, `onExpand` | `() => void` | none | Run when it collapses or opens. |
+| `panelRef` | `Ref<ResizablePanelHandle>` | none | Controls the panel from code. |
 
-`ResizablePanelHandle` provides `getSize()`, `resize(size)`, `collapse()`, `expand()`, and `isCollapsed()`. A collapsed panel has a `data-collapsed` attribute.
+`ResizableHandle` accepts `div` props plus:
 
-`ResizableHandle` accepts native `div` props plus `withHandle` (boolean), `keyboardStep` (percent, default `5`), and `disabled`. It carries `data-orientation` with the group's orientation and `data-dragging` while dragged.
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `withHandle` | boolean | `false` | Shows a grip. |
+| `keyboardStep` | number | `5` | Percent per arrow key press. Shift doubles it. |
+| `disabled` | boolean | `false` | Stops resizing with this handle. |
+
+`ResizablePanelHandle` has `getSize()`, `resize(size)`, `collapse()`, `expand()`, and `isCollapsed()`. For styling, a collapsed panel has `data-collapsed`, and a handle has `data-dragging` while it is dragged.

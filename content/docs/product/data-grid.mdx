@@ -7,66 +7,9 @@ description: Work with large datasets using filters, selection, column controls,
 
 ## Overview
 
-Use Data Grid when the dataset is a main part of the application. It handles advanced filters, page-scoped selection, resizable and reorderable columns, pinned columns, editable cells, server-managed state, and virtualized rows.
+Use Data Grid when the dataset is a main part of the application, and people customize its columns, edit cells, or work through thousands of rows. It looks like a plain table until you turn features on.
 
-Data Grid does not try to copy a spreadsheet. It keeps the native table structure and HonestUI's quiet row styling, then adds controls when someone asks for them. The default view is still a toolbar, column names, rows, and a footer.
-
-Use [Table](/docs/components/table) for static rows and columns. Use [Data Table](/docs/product/data-table) for search, simple filters, sorting, selection, and pagination on a smaller record set. Choose Data Grid when people need to customize the columns or work through thousands of records.
-
-## Anatomy
-
-<Anatomy title="DataGrid">
-  <AnatomyItem
-    name="Toolbar"
-    description="Search, active filters, column controls, and application actions"
-  />
-  <AnatomyItem name="Frame" description="One boundary for rows and footer controls">
-    <AnatomyItem
-      name="Viewport"
-      description="Horizontal and vertical scrolling with an optional sticky header"
-    />
-    <AnatomyItem
-      name="Table"
-      description="Column headers, optional inline filters, data rows, and states"
-    />
-    <AnatomyItem
-      name="Footer"
-      description="Selection actions, page range, and pagination"
-    />
-  </AnatomyItem>
-  <AnatomyItem
-    name="Overlays"
-    description="Filter builder, column menu, and row action menus"
-  />
-</Anatomy>
-
-The default `DataGrid` composes those parts from feature props. It also exports each part and attaches them to `DataGrid`, so `DataGrid.Toolbar`, `DataGrid.Viewport`, and `DataGrid.Pagination` can be rearranged without replacing the state model.
-
-Columns use TanStack Table definitions plus Data Grid options such as `filter`, `type`, `align`, `editable`, and `hideBelow`. Cell renderers can use any React content. Avatar, Badge, Menu, and Progress remain application choices rather than grid-specific APIs.
-
-## Behavior
-
-Sorting cycles through ascending, descending, and unsorted. Hold Shift while choosing another header to build a multi-column sort. The small number beside a sorted header reports its priority.
-
-The filter builder chooses its input from the column's filter type. Applied filters stay visible in the toolbar and return pagination to the first page. Inline header filters are optional because they add weight to every column.
-
-The header checkbox selects eligible rows on the current page. It never claims to select records that the browser has not loaded. Pass a row predicate to `selection` when only some rows can be selected.
-
-Column headers support pointer reordering. The same menu includes Move left and Move right, so dragging is not the only path. Resize handles accept a pointer, double-click to reset, and Left or Right Arrow in 8px steps. Pinned columns stay inside the scrolling frame.
-
-## Accessibility
-
-Pass `caption` to name the table. Data Grid renders a native `<table>` with column headers and body rows. Sort direction uses `aria-sort`. Selection checkboxes expose checked and indeterminate state through HonestUI Checkbox.
-
-When virtualization is enabled, the table exposes the complete row count and each rendered row's position with `aria-rowcount` and `aria-rowindex`. These values include header rows. Pass `rowCount` when the server knows about rows that are not loaded in the browser.
-
-Use `getRowLabel` to name each row checkbox with the record itself, such as "Select Sarah Chen." The built-in fallback uses a row number, which is less useful when rows move after sorting.
-
-When a row cannot be selected, return a short explanation from `getRowSelectionDisabledReason`. The grid adds it to the disabled checkbox name, so the reason is available without relying on a tooltip.
-
-Set `keyboardNavigation` when people need cell movement. Arrow keys move between cells. Home and End move across a row. Ctrl+Home and Ctrl+End move to the first or last grid cell. Enter starts editing or moves into an interactive control. Tab saves an edit and moves to the next cell. Shift+Tab saves and moves to the previous cell. Space toggles row selection. Inputs, selects, menus, and other controls keep their own keyboard behavior.
-
-Wide grids scroll inside `DataGridViewport`. This is a valid two-dimensional data region, but the toolbar and surrounding page must still reflow at zoom. Test the finished grid with keyboard input, 200% and 400% zoom, a supported screen reader, forced colors, and long translated values.
+Use [Data Table](/docs/product/data-table) for search, simple filters, sorting, and selection on a smaller set of records. Use [Table](/docs/components/table) for static rows and columns.
 
 ## Installation
 
@@ -117,85 +60,140 @@ npm install @tanstack/react-table @tanstack/react-virtual
 
 ## Usage
 
-Start with columns and rows, then enable the controls the task needs.
+Start with columns and rows, then turn on what the task needs:
 
 ```tsx
-import {
-  DataGrid,
-  type DataGridColumn,
-} from "@/components/ui/data-grid/data-grid"
+import { DataGrid, type DataGridColumn } from "@/components/ui/data-grid/data-grid"
+
+type User = { id: string; name: string; status: string; revenue: number }
 
 const columns: DataGridColumn<User>[] = [
-  {
-    accessorKey: "name",
-    header: "Name",
-    size: 220,
-    minSize: 160,
-    filter: { type: "text" },
-  },
+  { accessorKey: "name", header: "Name", size: 220, filter: { type: "text" } },
   {
     accessorKey: "status",
     header: "Status",
-    filter: {
-      type: "enum",
-      options: ["Active", "Pending", "Inactive"],
-    },
+    filter: { type: "enum", options: ["Active", "Pending", "Inactive"] },
   },
-  {
-    accessorKey: "revenue",
-    header: "Revenue",
-    type: "currency",
-    align: "right",
-  },
+  { accessorKey: "revenue", header: "Revenue", type: "currency" },
 ]
 
-<DataGrid
-  data={users}
-  columns={columns}
-  caption="Users"
-  search={{ placeholder: "Search users..." }}
-  filters
-  sorting
-  selection
-  columnVisibility
-  pagination
-/>
+export function Users({ users }: { users: User[] }) {
+  return (
+    <DataGrid
+      data={users}
+      columns={columns}
+      caption="Users"
+      getRowId={(user) => user.id}
+      search={{ placeholder: "Search users..." }}
+      filters
+      columnVisibility
+      pagination
+    />
+  )
+}
 ```
 
-### Compose the shell
+Columns are TanStack Table definitions plus the [column options](#column-options) below. A `cell` renderer can return any React content. Define `columns` outside the component, or memoize them.
 
-Pass children when the default order does not fit the page. The same table instance is available to every part through context.
+## Examples
 
-```tsx
-<DataGrid data={users} columns={columns} selection pagination>
-  <DataGrid.Toolbar>
-    <DataGrid.Search placeholder="Search users..." />
-    <DataGrid.ToolbarSpacer />
-    <DataGrid.ColumnVisibility />
-  </DataGrid.Toolbar>
+### Filters
 
-  <DataGrid.Frame>
-    <DataGrid.Viewport>
-      <DataGrid.Table />
-    </DataGrid.Viewport>
-    <DataGrid.Footer>
-      <DataGrid.SelectionStatus>{bulkActions}</DataGrid.SelectionStatus>
-      <DataGrid.Pagination />
-    </DataGrid.Footer>
-  </DataGrid.Frame>
-</DataGrid>
-```
+`filters` adds the filter builder. `inlineFilters` adds a row under the headers, which suits columns people filter often. Each column's `filter.type` chooses its input and conditions.
 
-### Control server state
+<ComponentPreview name="data-grid-filters" previewClassName="h-auto" />
 
-For server data, pass the rows from the current response, the total row count, controlled state, and matching callbacks. Set each `manual*` prop for work the server owns.
+### Selection and bulk actions
+
+Put bulk actions inside `DataGrid.SelectionStatus`. The header checkbox selects rows on the current page only.
+
+<ComponentPreview name="data-grid-selection" previewClassName="h-auto" />
+
+### Column controls
+
+Drag a right edge to resize and a header to reorder. The column menu has Move, Pin, and Hide for people who do not drag.
+
+<ComponentPreview name="data-grid-columns" previewClassName="h-auto" />
+
+### Cell editing
+
+Double-click a project, status, or budget. With `keyboardNavigation`, Enter on a focused cell does the same. Status uses its own editor through `edit`.
+
+<ComponentPreview name="data-grid-editing" previewClassName="h-auto" />
+
+### An edit that fails
+
+Set Seats to 500. Throwing from `onCellEdit` keeps the editor open with the error's message.
+
+<ComponentPreview name="data-grid-edit-error" previewClassName="h-auto" />
+
+### Loading, empty, and error states
+
+The header stays in place in every state. Pass `onRetry` to add the button to the error state.
+
+<ComponentPreview name="data-grid-states" previewClassName="h-auto" />
+
+### Refresh and export
+
+`loading` replaces the rows; `refreshing` keeps them while newer ones load. Export writes the visible columns of every filtered row the browser has.
+
+<ComponentPreview name="data-grid-refresh" previewClassName="h-auto" />
+
+### Your own search, sorting, and pages
+
+The grid reports what people ask for, and your code returns the rows. Here a local function stands in for the server.
+
+<ComponentPreview name="data-grid-controlled" previewClassName="h-auto" />
+
+### Ten thousand rows
+
+`virtualize` renders only the rows in view. Set `maxHeight`, and set `estimateSize` to the real row height.
+
+<ComponentPreview name="data-grid-virtualized" previewClassName="h-[34rem] sm:h-[34rem]" />
+
+### Density
+
+Rows are at least 36px, 44px, or 52px tall.
+
+<ComponentPreview name="data-grid-density" previewClassName="h-auto" />
+
+## Anatomy
+
+<Anatomy title="DataGrid">
+  <AnatomyItem
+    name="Toolbar"
+    description="Search, active filters, column controls, and application actions"
+  />
+  <AnatomyItem name="Frame" description="One boundary for rows and footer controls">
+    <AnatomyItem
+      name="Viewport"
+      description="Horizontal and vertical scrolling with an optional sticky header"
+    />
+    <AnatomyItem
+      name="Table"
+      description="Column headers, optional inline filters, data rows, and states"
+    />
+    <AnatomyItem
+      name="Footer"
+      description="Selection actions, page range, and pagination"
+    />
+  </AnatomyItem>
+  <AnatomyItem
+    name="Overlays"
+    description="Filter builder, column menu, and row action menus"
+  />
+</Anatomy>
+
+## Server data
+
+Pass the current page of rows, the totals, the state you control, and a `manual*` prop for each task the server does:
 
 ```tsx
 <DataGrid
-  data={query.data.rows}
+  data={page.rows}
   columns={columns}
-  rowCount={query.data.total}
-  pageCount={query.data.pageCount}
+  rowCount={page.total}
+  pageCount={Math.ceil(page.total / pagination.pageSize)}
   search={{ placeholder: "Search orders...", debounceMs: 250 }}
   globalSearch={globalSearch}
   onGlobalSearchChange={setGlobalSearch}
@@ -209,65 +207,92 @@ For server data, pass the rows from the current response, the total row count, c
 />
 ```
 
-The grid reports intent. Your application owns the request, cancellation, stale response handling, and error message. Data Grid does not require a fetching library.
+Your code owns the request, cancelling it, ignoring stale responses, and the error text. State setters from `useState` work as callbacks: each receives a value or an updater function.
 
-## Do not do this
+## Changing the layout
 
-Do not sort only the loaded server page. Ten rows may appear sorted while the other 9,990 records stay in the wrong order.
+Pass children to arrange the parts yourself. Every part reads the same grid.
 
-Do not place a visible control in the toolbar unless it works. Pass `toolbar.refresh` only when there is a refresh callback. The built-in CSV action exports the filtered rows available to the table and treats formula-prefixed string values as text. For a complete server export, pass `toolbar.export.onExport`, let the server build the file, and apply equivalent spreadsheet-injection protection there.
+```tsx
+<DataGrid data={users} columns={columns} selection pagination>
+  <DataGrid.Toolbar>
+    <DataGrid.Search placeholder="Search users..." />
+    <DataGrid.ToolbarSpacer />
+    <DataGrid.ColumnVisibility />
+  </DataGrid.Toolbar>
+  <DataGrid.Frame>
+    <DataGrid.Viewport>
+      <DataGrid.Table />
+    </DataGrid.Viewport>
+    <DataGrid.Footer>
+      <DataGrid.SelectionStatus>{bulkActions}</DataGrid.SelectionStatus>
+      <DataGrid.Pagination />
+    </DataGrid.Footer>
+  </DataGrid.Frame>
+</DataGrid>
+```
 
-Do not replace wide rows with cards on a narrow screen. Keep the column relationships and contain horizontal scrolling inside the viewport. Hide a lower-priority column with `hideBelow` only when the application can remove that information safely.
+## Behavior
 
-## Examples
+Sorting cycles through ascending, descending, and unsorted. Shift-click another header to sort by several columns; a small number shows the order.
 
-### Filters
+Selection keeps rows that are on other pages. To limit which rows can be selected, pass a function to `selection`. Reset view in the Columns menu restores order, widths, pins, visibility, and sorting, and leaves filters alone.
 
-The filter builder and inline header filters use text, enum, number, currency, date, and boolean column types. Active filters remain above the rows.
+A custom editor receives `row`, `value`, `onChange`, `onCommit`, `onCancel`, `saving`, and `error`. Show `error` yourself. Built-in editors return text, so convert numbers in `onCellEdit`.
 
-<ComponentPreview name="data-grid-filters" previewClassName="h-auto" />
+## Accessibility
 
-### Selection and bulk actions
+The grid is a native table with `aria-sort` on sorted headers. Resize handles take arrow keys, and every drag has a menu command. Virtualized rows report their position and the full row count.
 
-Select eligible rows on the current page. The footer keeps the count and actions in a stable position.
+You need to:
 
-<ComponentPreview name="data-grid-selection" previewClassName="h-auto" />
+- Pass `caption` to name the table.
+- Pass `getRowLabel`, such as "Select Sarah Chen". The fallback is a row number.
+- Return a reason from `getRowSelectionDisabledReason` for rows that cannot be selected. It becomes part of the checkbox's name.
+- Set `keyboardNavigation` on editable grids. Without it, cells cannot be focused.
 
-### Column controls
+Wide grids scroll inside their own frame. Make sure the toolbar and the page around it still fit at 400% zoom.
 
-Resize a column from its right edge. Drag a header to reorder it, use the menu as a keyboard alternative, or pin a column while the viewport scrolls.
+| Key | Action |
+| --- | --- |
+| <kbd>Arrow keys</kbd> | Move between cells |
+| <kbd>Home</kbd> / <kbd>End</kbd> | First or last cell in the row |
+| <kbd>Ctrl</kbd> + <kbd>Home</kbd> / <kbd>End</kbd> | First or last cell in the grid |
+| <kbd>Enter</kbd> | Edit the cell, or focus the control inside it |
+| <kbd>Space</kbd> | Select or clear the row |
+| <kbd>Tab</kbd> / <kbd>Shift</kbd> + <kbd>Tab</kbd> | While editing, save and move to the next or previous cell |
+| <kbd>Enter</kbd> / <kbd>Escape</kbd> | While editing, save or cancel |
+| <kbd>Left</kbd> / <kbd>Right</kbd> on a resize handle | Change the width by 8px |
 
-<ComponentPreview name="data-grid-columns" previewClassName="h-auto" />
+The cell keys need `keyboardNavigation`.
 
-### Cell editing
+## Don't do this
 
-Double-click an editable cell or focus it and press Enter. The application receives the row, column, previous value, and new value. A custom editor can use Select or another HonestUI control.
+### Sorting only the loaded page
 
-<ComponentPreview name="data-grid-editing" previewClassName="h-auto" />
+```tsx
+// Bad. Ten rows look sorted, and the other 9,990 are in the wrong order.
+<DataGrid data={page.rows} rowCount={10000} manualPagination />
+```
 
-### Loading, empty, and error states
+```tsx
+// Good. Whoever pages the rows also sorts and filters them.
+<DataGrid data={page.rows} rowCount={10000} manualPagination manualSorting manualFiltering />
+```
 
-Switch between the states to inspect the stable header, row skeletons, empty message, and retry action.
+### Exporting one page as if it were everything
 
-<ComponentPreview name="data-grid-states" previewClassName="h-auto" />
+```tsx
+// Bad. With server pages, the file holds only the rows on screen.
+toolbar={{ export: true }}
+```
 
-### Externally controlled data
+```tsx
+// Good. The server builds the complete file.
+toolbar={{ export: { onExport: downloadAllUsers } }}
+```
 
-This example keeps search, sorting, and pagination outside the grid. It applies those values to a local dataset so the state contract is visible without pretending to make a network request.
-
-<ComponentPreview name="data-grid-controlled" previewClassName="h-auto" />
-
-### Virtualized rows
-
-The log grid contains 10,000 rows. TanStack Virtual renders the visible range and a small overscan buffer inside a fixed-height viewport.
-
-<ComponentPreview name="data-grid-virtualized" previewClassName="h-[34rem] sm:h-[34rem]" />
-
-### Density
-
-Compact uses 44px rows. Default uses 56px. Comfortable uses 64px for cells with more content.
-
-<ComponentPreview name="data-grid-density" previewClassName="h-auto" />
+The built-in export stops text that starts with `=`, `+`, `-`, or `@` from running as a spreadsheet formula. Your server's file needs the same protection.
 
 ## API reference
 
@@ -275,51 +300,71 @@ Compact uses 44px rows. Default uses 56px. Comfortable uses 64px for cells with 
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `columns` | `DataGridColumn<TData>[]` | required | TanStack column definitions plus Data Grid options. |
-| `data` | `TData[]` | required | Full client dataset or rows from the current server response. |
+| `columns` | `DataGridColumn<TData>[]` | Required | TanStack column definitions plus the column options. |
+| `data` | `TData[]` | Required | The full client dataset, or the rows in the current response. |
 | `caption` | `string` | None | Accessible table name. |
-| `getRowLabel` | `(row) => string` | Row number | Names a row selection checkbox with record-specific text. |
-| `getRowSelectionDisabledReason` | `(row) => string \| undefined` | None | Explains why an ineligible row cannot be selected. |
+| `getRowId` | `(row, index) => string` | Row index | Stable row identity. Use it with selection and editing. |
+| `getRowLabel` | `(row) => string` | Row number | Names a row's selection checkbox. |
+| `getRowSelectionDisabledReason` | `(row) => string \| undefined` | None | Why a row cannot be selected. |
 | `search` | `boolean \| { placeholder?, debounceMs?, ariaLabel? }` | `false` | Adds global search. |
-| `sorting` | `boolean \| SortingState` | `true` | Enables sorting or supplies controlled sort state. |
-| `filters` | `boolean \| ColumnFiltersState` | `false` | Adds the filter builder or supplies controlled filter state. |
+| `sorting` | `boolean \| SortingState` | `true` | Turns sorting on, or controls it. |
+| `filters` | `boolean \| ColumnFiltersState` | `false` | Adds the filter builder, or controls the filters. |
 | `inlineFilters` | `boolean` | `false` | Adds a filter row under the headers. |
-| `pagination` | `boolean \| PaginationState \| { defaultPageSize?, pageSizeOptions? }` | `false` | Adds client or controlled pagination. |
-| `selection` | `boolean \| RowSelectionState \| (row) => boolean` | `false` | Adds page-scoped row selection. |
-| `columnVisibility` | `boolean \| VisibilityState` | `false` | Adds the Columns menu or supplies controlled visibility. |
-| `columnResize` | `boolean` | `false` | Adds pointer and keyboard resize handles. |
-| `columnReorder` | `boolean` | `false` | Adds drag reorder plus menu commands. |
-| `columnPinning` | `boolean \| ColumnPinningState` | `false` | Enables sticky left and right columns. |
-| `stickyHeader` | `boolean` | `false` | Keeps headers visible in the grid viewport. |
-| `keyboardNavigation` | `boolean` | `false` | Adds roving cell focus and arrow-key movement. |
-| `virtualize` | `boolean \| { estimateSize?, overscan? }` | `false` | Virtualizes rows with TanStack Virtual. |
-| `density` | `"compact" \| "default" \| "comfortable"` | Inherited, or `"default"` | Sets 44px, 56px, or 64px rows. When unset, the grid inherits from the nearest [`DensityScope`](/docs/components/density). |
-| `maxHeight` | `number \| string` | None | Constrains the scrolling viewport. |
-| `toolbar` | `{ export?, refresh?, actions? }` | None | Adds working toolbar actions. |
-| `loading` / `refreshing` | `boolean` | `false` | Distinguishes initial row loading from background refresh. |
-| `error` | `string \| null` | `null` | Replaces the body with a recoverable error state. |
-| `onRetry` | `() => void` | None | Handles the error state's Try again action. |
-| `rowCount` / `pageCount` | `number` | computed | Supplies server-known totals. |
-| `manualSorting` / `manualFiltering` / `manualPagination` | `boolean` | `false` | Makes the application responsible for the matching operation. |
-| `onCellEdit` | `(event) => void \| Promise<void>` | None | Saves an editable cell. A rejected promise keeps the editor open and shows the message. |
+| `pagination` | `boolean \| PaginationState \| { defaultPageSize?, pageSizeOptions? }` | `false` | Adds pages, or controls them. The first page size is 25. |
+| `selection` | `boolean \| RowSelectionState \| ((row) => boolean)` | `false` | Adds row selection, controls it, or limits which rows qualify. |
+| `columnVisibility` | `boolean \| VisibilityState` | `false` | Adds the Columns menu, or controls visibility. |
+| `columnResize` | `boolean` | `false` | Adds resize handles. |
+| `columnReorder` | `boolean` | `false` | Adds drag to reorder and the Move commands. |
+| `columnPinning` | `boolean \| ColumnPinningState` | `false` | Allows columns pinned to the left or right. |
+| `stickyHeader` | `boolean` | `false` | Keeps headers visible while the grid scrolls. |
+| `keyboardNavigation` | `boolean` | `false` | Adds cell focus and arrow keys. |
+| `virtualize` | `boolean \| { estimateSize?, overscan? }` | `false` | Renders only the rows in view. |
+| `density` | `"compact" \| "default" \| "comfortable"` | Inherited, or `"default"` | Row height. Inherits from the nearest [`DensityScope`](/docs/components/density). |
+| `maxHeight` | `number \| string` | None | Makes the rows scroll past this height. |
+| `toolbar` | `{ export?, refresh?, actions? }` | None | Adds Export CSV, Refresh, and your own actions. |
+| `loading` | `boolean` | `false` | Replaces the rows with skeletons. |
+| `refreshing` | `boolean` | `false` | Keeps the rows and disables the Refresh button. |
+| `error` | `string \| null` | `null` | Replaces the rows with an error. |
+| `onRetry` | `() => void` | None | Adds Try again to the error. |
+| `emptyState` | `ReactNode` | A built-in message | Shown when there are no rows. |
+| `noResultsState` | `ReactNode` | A message with Clear filters | Shown when search or filters exclude every row. |
+| `rowCount` / `pageCount` | `number` | Computed | Totals known by the server. |
+| `manualSorting` / `manualFiltering` / `manualPagination` | `boolean` | `false` | Your code does this task instead of the grid. |
+| `onCellEdit` | `({ row, columnId, value, previousValue }) => void \| Promise<void>` | None | Saves a cell. Throw or reject to keep the editor open. |
+| `children` | `ReactNode` | The standard layout | Your own arrangement of the parts. |
+| `className` | `string` | None | Added to the root element. |
 
-Controlled state pairs use one convention. Pass `globalSearch` with `onGlobalSearchChange`, `sorting` with `onSortingChange`, `filters` with `onFiltersChange`, `pagination` with `onPaginationChange`, and `selection` with `onSelectionChange`. Column state uses `columnVisibility`, `columnOrder`, `columnSizing`, and `columnPinning` with their matching callbacks. Every state also has a `default*` prop for uncontrolled setup.
+### Controlled state
+
+| Value | Callback | Starting value |
+| --- | --- | --- |
+| `globalSearch` | `onGlobalSearchChange` | `defaultGlobalSearch` |
+| `sorting` | `onSortingChange` | `defaultSorting` |
+| `filters` | `onFiltersChange` | `defaultFilters` |
+| `pagination` | `onPaginationChange` | `defaultPagination` |
+| `selection` | `onSelectionChange` | `defaultSelection` |
+| `columnVisibility` | `onColumnVisibilityChange` | `defaultColumnVisibility` |
+| `columnOrder` | `onColumnOrderChange` | `defaultColumnOrder` |
+| `columnSizing` | `onColumnSizingChange` | `defaultColumnSizing` |
+| `columnPinning` | `onColumnPinningChange` | `defaultColumnPinning` |
+
+Pass a value and its callback together.
 
 ### Column options
 
 | Option | Type | Default | Description |
 | --- | --- | --- | --- |
-| `type` | `"text" \| "number" \| "currency" \| "date" \| "enum" \| "boolean"` | `"text"` | Sets alignment and default editor or filter behavior. |
-| `filter` | `{ type, options? }` | None | Adds the column to filter controls. |
-| `align` | `"left" \| "center" \| "right"` | type-based | Aligns the header and cells. |
-| `size` / `minSize` / `maxSize` | `number` | TanStack defaults | Sets resize boundaries in pixels. |
-| `sortable` / `filterable` / `hideable` | `boolean` | sensible per feature | Controls available commands. |
-| `resizable` / `reorderable` / `pinnable` | `boolean` | `true` | Controls column customization. |
-| `editable` | `boolean` | `false` | Allows Enter or double-click to open an editor. |
-| `edit` | `(editorProps) => ReactNode` | Input | Supplies a custom editor. |
-| `hideBelow` | `"sm" \| "md" \| "lg"` | None | Hides a lower-priority column below a breakpoint. |
-| `cell` | TanStack cell renderer | value | Renders custom React content in the cell. |
+| `type` | `"text" \| "number" \| "currency" \| "date" \| "enum" \| "boolean"` | `"text"` | Numbers and currency align right. |
+| `filter` | `{ type, options? }` | None | Adds the column to the filters. `options` lists enum values. |
+| `align` | `"left" \| "center" \| "right"` | From `type` | Aligns the header and cells. |
+| `size` / `minSize` / `maxSize` | `number` | TanStack defaults | Width and resize limits in pixels. |
+| `sortable` / `hideable` | `boolean` | `true` | Allows sorting or hiding. |
+| `resizable` / `reorderable` / `pinnable` | `boolean` | `true` | Allows each change when the grid turns it on. |
+| `editable` | `boolean` | `false` | Opens an editor on double-click or Enter. Needs `onCellEdit`. |
+| `edit` | `(editorProps) => ReactNode` | Text input | Your own editor. |
+| `hideBelow` | `"sm" \| "md" \| "lg"` | None | Hides the column on smaller screens. |
+| `cell` | TanStack cell renderer | The value | Custom cell content. |
 
-### Exported parts
+### Parts
 
-`DataGridRoot`, `DataGridToolbar`, `DataGridToolbarSpacer`, `DataGridSearch`, `DataGridActiveFilters`, `DataGridFilterTrigger`, `DataGridColumnVisibility`, `DataGridExport`, `DataGridRefresh`, `DataGridFrame`, `DataGridViewport`, `DataGridTable`, `DataGridFooter`, `DataGridSelectionStatus`, `DataGridPagination`, and `DataGridRowActions` are available as named exports. The same parts are attached to `DataGrid` for the compound form.
+Each part is a named export, such as `DataGridToolbar`, and a property of `DataGrid`: `Toolbar`, `ToolbarSpacer`, `Search`, `Filters` (exported as `DataGridActiveFilters`), `FilterTrigger`, `ColumnVisibility`, `Export`, `Refresh`, `Frame`, `Viewport`, `Table`, `Footer`, `SelectionStatus`, `Pagination`, and `RowActions`.

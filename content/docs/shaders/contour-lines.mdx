@@ -1,15 +1,15 @@
 ---
 title: Contour Lines
-description: Topographic contour lines drifting over a slowly changing field.
+description: Draw slowly shifting map lines behind a section.
 ---
 
 <ComponentPreview name="contour-lines-demo" playground />
 
 ## Overview
 
-Contour Lines draws the level lines of a slowly shifting terrain, like a topographic map. Every `majorEvery`th line is an index contour, drawn thicker and brighter. The hills reshape gently over time rather than sliding across the surface.
+Contour Lines draws the height lines of a landscape, like a hiking map. The hills change shape slowly. The lines use your text color on a transparent background, so they follow light and dark themes.
 
-The background is transparent and the lines use `currentColor` at low opacity by default, so the effect follows the text color in light and dark themes. Use it behind a section heading, an empty state, or a data product's landing page.
+Use it behind a section heading, an empty state, or a data product's landing page. For a more regular texture, use [Dot Grid](/docs/shaders/dot-grid).
 
 ## Installation
 
@@ -20,23 +20,35 @@ The background is transparent and the lines use `currentColor` at low opacity by
 ```tsx
 import { ContourLines } from "honestui/shaders"
 
-<div className="relative h-96 bg-background text-foreground">
-  <ContourLines className="absolute inset-0" fade="radial" />
-  <div className="relative grid h-full place-items-center">
-    <h2 className="text-3xl font-medium">Know the terrain.</h2>
-  </div>
-</div>
+export function TerrainHero() {
+  return (
+    <div className="relative h-96 bg-background text-foreground">
+      <ContourLines className="absolute inset-0" fade="radial" />
+      <div className="relative grid h-full place-items-center">
+        <h2 className="text-3xl font-medium">Know the terrain.</h2>
+      </div>
+    </div>
+  )
+}
 ```
 
-Lines are antialiased at their CSS width on any screen density. Lower `levels` or raise `scale` for a calmer map, and use `fade` to keep the lines away from the edges.
+Lower `levels` for fewer lines or `scale` for larger hills. Use `fade` to keep the lines away from the edges.
+
+## Examples
+
+### Empty state
+
+With fewer lines and no thick ones, the pattern stays quiet behind a message and a button.
+
+<ComponentPreview name="contour-lines-empty" previewClassName="h-auto min-h-[200px]" />
 
 ## Accessibility
 
-Contour Lines is decorative and its canvas is hidden from assistive technology. Keep text and actions in normal HTML; at the default opacity the lines stay well below body text in contrast.
+The canvas is hidden from screen readers. A still frame shows when the reader prefers reduced motion, and drawing stops while the effect is off screen or the tab is hidden. Without WebGL only the container's background shows.
 
-The effect pauses while it is offscreen or the tab is hidden, and shows a still frame when the user prefers reduced motion. Without WebGL the container shows only its own background.
+Put text and actions in HTML, and check text contrast if you raise `opacity`.
 
-## API Reference
+## API reference
 
 <ApiTable>
   <ApiRow name="color" type="string" default='"currentColor"'>Line color. Any CSS color; `currentColor` follows the text color and theme.</ApiRow>

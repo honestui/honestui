@@ -2,24 +2,17 @@
 
 import { BarChart, type ChartConfig } from "@/registry/default/charts/bar-chart";
 
-// Scenario: Farmers market
+// Scenario: Farmers market sales by stall (sample data)
 const data = [
-  { month: "January", produce: 241 },
-  { month: "February", produce: 379 },
-  { month: "March", produce: 318 },
-  { month: "April", produce: 260 },
-  { month: "May", produce: 266 },
-  { month: "June", produce: 282 },
+  { stall: "Bread and pastries", sales: 1840 },
+  { stall: "Seasonal vegetables", sales: 1620 },
+  { stall: "Cheese and dairy", sales: 1310 },
+  { stall: "Cut flowers", sales: 940 },
+  { stall: "Honey and preserves", sales: 680 },
 ];
 
 const chartConfig = {
-  produce: {
-    label: "Produce sales",
-    colors: {
-      light: ["#2563eb"],
-      dark: ["#3b82f6"],
-    },
-  },
+  sales: { label: "Sales", colors: { light: ["#2563eb"], dark: ["#60a5fa"] } },
 } satisfies ChartConfig;
 
 export function ExampleBarChart() {
@@ -31,13 +24,10 @@ export function ExampleBarChart() {
       layout="horizontal" // [!code highlight]
     >
       <BarChart.Grid />
-      <BarChart.YAxis
-        dataKey="month"
-        tickFormatter={(value) => value.substring(0, 3)} // [!code highlight]
-      />
-      <BarChart.Legend />
+      <BarChart.YAxis dataKey="stall" /> {/* [!code highlight] */}
+      <BarChart.XAxis tickFormatter={(value) => `$${value}`} />
       <BarChart.Tooltip />
-      <BarChart.Bar dataKey="produce" variant="default" />
+      <BarChart.Bar dataKey="sales" />
     </BarChart>
   );
 }

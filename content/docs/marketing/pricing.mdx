@@ -4,7 +4,7 @@ metaTitle: React Pricing Sections
 description: Subscription plans, a single offer, and a usage estimator that shows its arithmetic.
 ---
 
-Prices say what they cover and when you are charged. Figures are formatted for the locale and currency you pass.
+What your product costs, what the price covers, and when people are charged. Prices are formatted for the currency and locale you set.
 
 ## Three plans with annual billing
 
@@ -14,11 +14,10 @@ Names, prices, actions, and lists share rows across all three plans. The yearly 
 
 | Detail | Guidance |
 | --- | --- |
-| Use it for | Subscriptions with a few clear tiers. |
+| Best for | Subscriptions with a few clear tiers. |
 | Content | Three plans. Three to five features each, with the difference first. |
 | Optional | The yearly note, the closing note, and the recommended line. |
 | States | Monthly and yearly are native radios, so arrow keys work. The new total is announced. |
-| Requires | [Foundation](/docs/marketing/foundation), [Button](/docs/components/button) |
 | Goes well with | [Signature quote](/docs/marketing/testimonials#signature-quote), [Split questions with contact](/docs/marketing/faqs#split-questions-with-contact) |
 
 ## Single offer
@@ -29,11 +28,9 @@ One price with room around it, beside everything it includes.
 
 | Detail | Guidance |
 | --- | --- |
-| Use it for | Courses, downloads, memberships, and fixed-price services. |
+| Best for | Courses, downloads, memberships, and fixed-price services. |
 | Content | One offer and four to six inclusions. |
 | Optional | The note and the description of each inclusion. |
-| States | None. |
-| Requires | [Foundation](/docs/marketing/foundation), [Button](/docs/components/button) |
 | Goes well with | [Editorial quote grid](/docs/marketing/testimonials#editorial-quote-grid), [Open question grid](/docs/marketing/faqs#open-question-grid) |
 
 ## Usage-based pricing
@@ -44,16 +41,16 @@ A slider for a feel and a field for the exact number. The breakdown shows each t
 
 | Detail | Guidance |
 | --- | --- |
-| Use it for | Products billed by volume. |
+| Best for | Products billed by volume. |
 | Content | Three to five tiers and one sentence that defines the unit. |
 | Optional | The assumptions list. |
 | States | Typing and dragging update one estimate. The slider moves through orders of magnitude and speaks whole numbers. The total is announced politely. |
-| Requires | [Foundation](/docs/marketing/foundation), [Button](/docs/components/button), [Field](/docs/components/field), [Input](/docs/components/input), [Slider](/docs/components/slider) |
+| Also installs | [Field](/docs/components/field), [Input](/docs/components/input), [Slider](/docs/components/slider) |
 | Goes well with | [Open benefit columns](/docs/marketing/features#open-benefit-columns), [Centered questions](/docs/marketing/faqs#centered-questions) |
 
 ## Usage
 
-Every prop has a default, so a block renders as soon as it is installed. Pass your own content to replace it.
+A block works as soon as it is installed, with the example content you see above. Pass your own content to replace it.
 
 ```tsx
 import { PricingThreePlans } from "@/components/marketing/pricing-three-plans"
@@ -62,25 +59,93 @@ import { PricingThreePlans } from "@/components/marketing/pricing-three-plans"
   currency="EUR"
   locale="de-DE"
   defaultBilling="monthly"
-  plans={plans}
+  yearlyNote="Two months free"
+  plans={[
+    {
+      name: "Solo",
+      description: "For one person.",
+      monthly: 12,
+      yearly: 10,
+      action: { label: "Start with Solo", href: "/sign-up?plan=solo" },
+      features: ["20 projects", "Email support"],
+    },
+    {
+      name: "Team",
+      description: "For up to 20 people.",
+      monthly: 24,
+      yearly: 20,
+      unit: "person",
+      includes: "Everything in Solo, and",
+      recommended: "Best for growing teams",
+      action: { label: "Start with Team", href: "/sign-up?plan=team" },
+      features: ["Unlimited projects", "Shared templates"],
+    },
+    {
+      name: "Company",
+      description: "For larger organizations.",
+      monthly: 48,
+      yearly: 40,
+      unit: "person",
+      includes: "Everything in Team, and",
+      action: { label: "Talk to us", href: "/contact" },
+      features: ["Single sign-on", "Audit log"],
+    },
+  ]}
 />
 ```
+
+## API reference
+
+Props you leave out keep the example content. Every block also takes `title`, `description`, `id`, and `className`. Link, image, and person shapes are listed under [Content types](/docs/marketing/foundation#content-types).
 
 ### PricingThreePlans
 
 <ApiTable>
-  <ApiRow name="plans" type='PricingPlan[]'>Name, description, monthly and yearly price, unit, action, and features.</ApiRow>
-  <ApiRow name="currency" type='string' default='"USD"'>An ISO 4217 code.</ApiRow>
-  <ApiRow name="locale" type='string' default='"en-US"'>Formats every figure.</ApiRow>
+  <ApiRow name="plans" type='PricingPlan[]'>The three plans. See [Plan](#plan).</ApiRow>
   <ApiRow name="defaultBilling" type='"monthly" | "yearly"' default='"yearly"'>The billing period shown first.</ApiRow>
-  <ApiRow name="yearlyNote" type='string'>A short saving beside Yearly. Check it against your prices.</ApiRow>
+  <ApiRow name="yearlyNote" type='string' default='"Save 20%"'>A short saving beside Yearly. Check it against your prices.</ApiRow>
+  <ApiRow name="note" type='ReactNode'>A line under the plans, such as tax and cancellation terms.</ApiRow>
+  <ApiRow name="currency" type='string' default='"USD"'>An ISO 4217 currency code.</ApiRow>
+  <ApiRow name="locale" type='string' default='"en-US"'>Formats every price.</ApiRow>
+</ApiTable>
+
+### PricingSingleOffer
+
+<ApiTable>
+  <ApiRow name="name" type='string'>What is being sold.</ApiRow>
+  <ApiRow name="price" type='string'>The price, already formatted, such as `€6,500`.</ApiRow>
+  <ApiRow name="basis" type='string'>What the price covers and how it is paid.</ApiRow>
+  <ApiRow name="actions" type='MarketingAction[]'>The buttons. The first is the main one.</ApiRow>
+  <ApiRow name="note" type='ReactNode'>A line under the buttons.</ApiRow>
+  <ApiRow name="includesLabel" type='string' default='"What you get"'>The heading above the list.</ApiRow>
+  <ApiRow name="includes" type='{ title: string; description?: string }[]'>What the price includes.</ApiRow>
 </ApiTable>
 
 ### PricingUsage
 
 <ApiTable>
-  <ApiRow name="tiers" type='UsageTier[]'>The last unit of each tier and its price for a thousand units.</ApiRow>
+  <ApiRow name="tiers" type='UsageTier[]'>Each tier’s last unit (`upTo`) and its price per thousand units (`perThousand`). A price of 0 reads as included.</ApiRow>
+  <ApiRow name="base" type='{ label: string; price: number }'>The fixed fee.</ApiRow>
   <ApiRow name="unit" type='string' default='"events"'>What you count, in the plural.</ApiRow>
   <ApiRow name="unitDefinition" type='string'>Says exactly what counts as one.</ApiRow>
-  <ApiRow name="max" type='number' default='20000000'>Above this, the contact action replaces the estimate.</ApiRow>
+  <ApiRow name="assumptions" type='{ label: string; text: string }[]'>What is counted, what is not, and when it is charged.</ApiRow>
+  <ApiRow name="min" type='number' default='10000'>The lowest amount on the slider.</ApiRow>
+  <ApiRow name="max" type='number' default='20000000'>Above this, `contact` replaces the estimate.</ApiRow>
+  <ApiRow name="defaultValue" type='number' default='2500000'>The amount shown first.</ApiRow>
+  <ApiRow name="action" type='MarketingAction'>The button beside an estimate.</ApiRow>
+  <ApiRow name="contact" type='MarketingAction'>The button above `max`.</ApiRow>
+  <ApiRow name="currency" type='string' default='"USD"'>An ISO 4217 currency code.</ApiRow>
+  <ApiRow name="locale" type='string' default='"en-US"'>Formats every price.</ApiRow>
 </ApiTable>
+
+### Plan
+
+| Field | Type | What it is |
+| --- | --- | --- |
+| `name`, `description` | string | The plan and who it is for. |
+| `monthly`, `yearly` | number | The price per month under each billing period. |
+| `unit` | string | What one price covers, such as `person`. Leave it out for a flat price. |
+| `action` | `MarketingAction` | The plan's button. |
+| `includes` | string | A line above the list, such as "Everything in Solo, and". |
+| `features` | string[] | What the plan adds. |
+| `recommended` | string | A short reason. Setting it marks the plan you recommend. |

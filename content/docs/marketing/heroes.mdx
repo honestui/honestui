@@ -4,7 +4,7 @@ metaTitle: React Hero Sections
 description: Centered, split, and editorial hero sections with product previews and full-width images.
 ---
 
-Each hero puts something different in charge: the product, the pairing of a sentence and a picture, or the type itself. Headlines run from 40 pixels on a phone to 80 on a desktop, and balance their own line breaks.
+The first thing people see on a page: a headline, a sentence of support, and an action. Choose by what should lead: the product, a sentence beside a picture, or the headline alone.
 
 ## Centered hero with wide product preview
 
@@ -14,11 +14,11 @@ The broadly useful one. The text keeps to a narrow measure and the product runs 
 
 | Detail | Guidance |
 | --- | --- |
-| Use it for | A software home page. |
+| Best for | A software home page. |
 | Content | A headline of five to nine words on two lines. One sentence of support. One or two actions. |
 | Optional | The eyebrow, the second action, and the backdrop. |
 | States | A short entrance on load. With reduced motion, everything is in place from the start. |
-| Requires | [Foundation](/docs/marketing/foundation), [product scenes](/docs/marketing/foundation#product-scenes), [Button](/docs/components/button) |
+| Also installs | [product scenes](/docs/marketing/foundation#product-scenes) |
 | Goes well with | [Product navigation](/docs/marketing/navigation#product-navigation), [Floating navigation](/docs/marketing/navigation#floating-navigation), [Quiet logo row](/docs/marketing/logos#quiet-logo-row) |
 
 ## Split hero with product preview
@@ -29,11 +29,11 @@ Five columns of message beside seven of product. The headline starts on the same
 
 | Detail | Guidance |
 | --- | --- |
-| Use it for | A product with one screen that explains it. |
+| Best for | A product with one screen that explains it. |
 | Content | A headline of four to six words. One or two sentences. Show a single panel, not a whole app. |
 | Optional | The facts under the actions, and the second action. |
 | States | The panel settles by a few pixels as it scrolls in, where scroll timelines are supported. |
-| Requires | [Foundation](/docs/marketing/foundation), [product scenes](/docs/marketing/foundation#product-scenes), [Button](/docs/components/button) |
+| Also installs | [product scenes](/docs/marketing/foundation#product-scenes) |
 | Goes well with | [Product navigation](/docs/marketing/navigation#product-navigation), [Open benefit columns](/docs/marketing/features#open-benefit-columns), [Logos with customer context](/docs/marketing/logos#logos-with-customer-context) |
 
 ## Editorial statement hero
@@ -44,35 +44,59 @@ The headline carries the page. The paragraph sits in the last four columns, on t
 
 | Detail | Guidance |
 | --- | --- |
-| Use it for | Studios, hotels, museums, and premium services. |
+| Best for | Studios, hotels, museums, and premium services. |
 | Content | A headline of six to ten words. Two short sentences. One strong image at least 2400 pixels wide. |
 | Optional | Links, the caption, and the image. |
 | States | A short entrance on load. |
-| Requires | [Foundation](/docs/marketing/foundation), [Button](/docs/components/button) |
 | Goes well with | [Editorial navigation](/docs/marketing/navigation#editorial-navigation), [Signature quote](/docs/marketing/testimonials#signature-quote), [Studio footer](/docs/marketing/footers#studio-footer) |
 
 ## Usage
 
-Every prop has a default, so a block renders as soon as it is installed. Pass your own content to replace it.
+A block works as soon as it is installed, with the example content you see above. Pass your own content to replace it.
 
 ```tsx
 import { HeroCenteredProduct } from "@/components/marketing/hero-centered-product"
 
 <HeroCenteredProduct
-  title="Get to the version everyone signed off."
-  actions={[{ label: "Start free", href: "/sign-up" }]}
+  eyebrow="Invoicing for small studios"
+  title="Send the invoice before the meeting ends."
+  description="Pick the client, confirm the hours, and send."
+  actions={[
+    { label: "Start free", href: "/sign-up" },
+    { label: "See pricing", href: "/pricing" },
+  ]}
   preview={<img src="/product.png" alt="" />}
-  previewLabel="A returns policy with two approvals."
+  previewLabel="An invoice with three lines, ready to send."
 />
 ```
+
+## API reference
+
+Props you leave out keep the example content. Every block also takes `title`, `description`, `id`, and `className`. Link, image, and person shapes are listed under [Content types](/docs/marketing/foundation#content-types).
 
 ### HeroCenteredProduct
 
 <ApiTable>
   <ApiRow name="eyebrow" type='ReactNode'>A short line above the headline.</ApiRow>
-  <ApiRow name="title" type='ReactNode'>The page heading.</ApiRow>
-  <ApiRow name="actions" type='MarketingAction[]'>The first is primary.</ApiRow>
-  <ApiRow name="preview" type='ReactNode'>Your interface or an image of it, inside the frame.</ApiRow>
-  <ApiRow name="previewLabel" type='string'>Describes the preview for people who cannot see it.</ApiRow>
-  <ApiRow name="backdrop" type='MarketingImage | ReactElement | null'>What the frame stands on. Pass `null` for a flat tint.</ApiRow>
+  <ApiRow name="actions" type='MarketingAction[]'>The buttons. The first is the main one.</ApiRow>
+  <ApiRow name="preview" type='ReactNode'>Your interface, or an image of it.</ApiRow>
+  <ApiRow name="previewLabel" type='string'>Describes the preview for people who cannot see it. Set it whenever you replace `preview`.</ApiRow>
+  <ApiRow name="backdrop" type='MarketingImage | ReactElement | null'>What the picture stands on. Pass `null` for a flat tint. See [Stage backdrop](/docs/marketing/foundation#stage-backdrop).</ApiRow>
+</ApiTable>
+
+### HeroSplitProduct
+
+<ApiTable>
+  <ApiRow name="actions" type='MarketingAction[]'>The buttons. The first is the main one.</ApiRow>
+  <ApiRow name="facts" type='string[]'>One or two short facts under the buttons.</ApiRow>
+  <ApiRow name="visual" type='ReactNode'>Replaces the default product scene.</ApiRow>
+  <ApiRow name="backdrop" type='MarketingImage | ReactElement | null'>What the picture stands on. Pass `null` for a flat tint. See [Stage backdrop](/docs/marketing/foundation#stage-backdrop).</ApiRow>
+</ApiTable>
+
+### HeroEditorialStatement
+
+<ApiTable>
+  <ApiRow name="links" type='MarketingLink[]'>Text links under the paragraph.</ApiRow>
+  <ApiRow name="image" type='MarketingImage'>The wide image, with an optional mobile crop.</ApiRow>
+  <ApiRow name="caption" type='[ReactNode, ReactNode?]'>One or two short facts under the image.</ApiRow>
 </ApiTable>

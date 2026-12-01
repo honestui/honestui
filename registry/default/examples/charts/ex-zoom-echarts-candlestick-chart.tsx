@@ -47,7 +47,7 @@ export function ExampleZoomCandlestickChart() {
       <CandlestickChart.YAxis tickFormatter={(value) => `$${value.toFixed(0)}`} />
       <CandlestickChart.Tooltip valueFormatter={(value) => `$${value.toFixed(2)}`} />
       <CandlestickChart.Zoom /> {/* [!code highlight] */}
-      <CandlestickChart.ReferenceLine y={70} label="Resistance $70" /> {/* [!code highlight] */}
+      <CandlestickChart.ReferenceLine y={70} label="Bought at $70" labelPosition="start" /> {/* [!code highlight] */}
       <CandlestickChart.Candles />
     </CandlestickChart>
   );

@@ -1,31 +1,17 @@
 ---
 title: Label
-description: Give a form control a visible name and a larger activation target.
+description: Give a form control a visible name that people can also click.
 ---
 
-<ComponentPreview name="input-with-label" />
+<ComponentPreview name="input-with-label" previewClassName="min-h-56 sm:min-h-56" />
 
 ## Overview
 
-Use Label to name a form control. Labels help every user understand what a control does, and they are required for good screen-reader and click-target behavior: the label becomes the control's accessible name, and clicking it focuses or toggles the control.
+A label names a form control. Screen readers read it aloud, and clicking it moves focus to an input or toggles a checkbox.
 
-Label is a styled native `<label>` element — nothing more. Use Field when you need a label plus description or validation wired together; use Label directly when you only need the name.
+Use it when a control needs only a name. If the control also needs help text or an error, use `FieldLabel` inside [Field](/docs/components/field). To name a group of controls, use [Fieldset](/docs/components/fieldset).
 
-## Anatomy
-
-A label is connected to a control. The visible text should be short, specific, and stable. Styling matches `FieldLabel` — small text with room for an inline icon or required marker — so a bare Label sits comfortably next to Field-based controls in the same form.
-
-## Association
-
-Connect a label to its control one of two ways: match `htmlFor` to the control's `id`, or nest the control inside the label. Nesting works well for compact controls like checkboxes and radios; `htmlFor` suits inputs where you want the label on its own line.
-
-Association must be one-to-one. Two controls sharing one label leaves both ambiguously named, and a control with no label has no accessible name at all. Clicking an associated label activates the control, which effectively enlarges checkboxes and radios far beyond their visual footprint.
-
-## Accessibility
-
-Do not replace labels with placeholders. A placeholder disappears when the user types and is not enough context for many users; screen readers do not reliably treat placeholder text as the field's name.
-
-Keep label text visible and permanent, put required or optional guidance next to it consistently across the form, and mark decorative icons inside labels with `aria-hidden="true"` so only the words are announced. Colors come from theme tokens, so labels adapt to dark mode automatically, and text wraps normally when localized strings run long.
+## Installation
 
 ## Installation
 
@@ -60,100 +46,103 @@ Keep label text visible and permanent, put required or optional guidance next to
 ## Usage
 
 ```tsx
-import { Label } from "@/components/ui/label";
+import { useId } from "react"
+
+import { Input } from "@/components/ui/input"
+import { Label } from "@/components/ui/label"
+
+export function EmailInput() {
+  const id = useId()
+
+  return (
+    <div className="grid gap-2">
+      <Label htmlFor={id}>Email</Label>
+      <Input id={id} name="email" type="email" />
+    </div>
+  )
+}
 ```
 
-```tsx
-<Label htmlFor={id}>Email</Label>
-<Input id={id} type="email" />
-```
+`htmlFor` must match the `id` of the control. You can also place the control inside the label.
 
-For labels, descriptions, and validation that belong together, use `FieldLabel` inside `Field`. See the [Field examples](/docs/components/field).
+## Examples
+
+### Around a checkbox or switch
+
+Place a small control inside its label. The text becomes part of the click target, and no `id` is needed.
+
+<ComponentPreview name="label-wrapping" previewClassName="min-h-56 sm:min-h-56" />
+
+### Required, optional, and icons
+
+Mark the fields that differ from the rest, and use the same marker across the form. Set `required` on the control too, since the star is only visual.
+
+<ComponentPreview name="label-hints" previewClassName="min-h-56 sm:min-h-56" />
+
+### Disabled
+
+A label around a disabled control dims by itself. Dim a separate label with a class.
+
+<ComponentPreview name="label-disabled" previewClassName="min-h-56 sm:min-h-56" />
+
+## Anatomy
+
+`Label` is one component that renders a native `<label>`. It lays out its text, icons, and any nested control in a row.
+
+## Accessibility
+
+- Connect each label to one control, and give every control a label.
+- Keep the label visible. A placeholder disappears when someone types.
+- Write what the control asks for in a few words, such as "Email" or "Company".
+- Voice control users say the label to reach the control, so keep it easy to say.
+- Mark decorative icons and the required star with `aria-hidden="true"`.
+- Do not put links or buttons inside a label. Clicking them competes with the control.
 
 ## Don't do this
 
-### An unassociated label
+### Leave the label unconnected
+
+Without a matching `id`, the label is only nearby text. The input has no name, and clicking the label does nothing.
 
 ```tsx
 // Bad
-<Label>Email address</Label>
+<Label>Email</Label>
 <Input name="email" type="email" />
-```
 
-```tsx
 // Good
-const id = useId();
-
-<Label htmlFor={id}>Email address</Label>
+<Label htmlFor={id}>Email</Label>
 <Input id={id} name="email" type="email" />
 ```
 
-Without `htmlFor` matching an `id` (or nesting), the label is just text sitting near a field. Screen readers announce an unnamed input, clicking the label does nothing, and voice-control users cannot target the field by name. Generate the id with `useId` rather than hand-writing one that might collide.
+### Share one label between two controls
 
-### One label for two controls
+A label can name only one control. Give each its own label, and name the group with a legend.
 
 ```tsx
 // Bad
 <Label>Phone number</Label>
-<Input name="countryCode" inputMode="numeric" className="w-16" />
-{" "}
-<Input name="phone" inputMode="tel" className="flex-1" />
-```
+<Input name="countryCode" />
+<Input name="phone" />
 
-```tsx
 // Good
 <Fieldset>
   <FieldsetLegend>Phone number</FieldsetLegend>
   <Field>
     <FieldLabel>Country code</FieldLabel>
-    <FieldControl name="countryCode" inputMode="numeric" />
+    <FieldControl name="countryCode" />
   </Field>
   <Field>
     <FieldLabel>Number</FieldLabel>
-    <FieldControl name="phone" inputMode="tel" />
+    <FieldControl name="phone" type="tel" />
   </Field>
 </Fieldset>
 ```
 
-Two inputs under one visible caption each end up named "Phone number" — or, if only the first is associated, the second ends up named nothing at all. When several inputs answer one question, group them with a legend and label each control individually.
-
-### Naming a control with its placeholder
-
-```tsx
-// Bad
-<Input name="search" placeholder="Search components" aria-label="Search components" />
-
-// Good
-<Label htmlFor={id}>Search components</Label>
-<Input id={id} name="search" placeholder="Try “dialog”" />
-```
-
-A placeholder vanishes on first keystroke, usually fails contrast requirements, and is not reliably announced as the control's name. Keep the label permanent; let the placeholder show format or an example instead of carrying the name alone.
-
-## Examples
-
-### Explicit association
-
-`htmlFor` matched to the input's `id`; the label sits above the field.
-
-<ComponentPreview name="label-password-field" />
-
-### Nested association
-
-Nesting makes the whole line clickable for checkbox-style controls.
-
-<ComponentPreview name="checkbox-demo" />
-
-## Decision guidance
-
-Use Label for a native control when you are not using Field. A visible label should name the value people need to enter, not repeat its type or placeholder. Put optional or required guidance next to the label only when it is consistent across the form. If you later need descriptions or errors, migrate to `Field` — `FieldLabel` renders identically.
-
 ## API reference
 
-`Label` accepts standard React label props (`React.ComponentProps<"label">`) and forwards them to the native element. It is plain HTML styling — there is no Base UI behavior, context wiring, or `render` prop here; association happens entirely through `htmlFor`/`id` or nesting, exactly as with a raw `<label>`.
+`Label` accepts all native label props and adds none of its own.
 
-| Prop | Values | Default |
-| --- | --- | --- |
-| `htmlFor` | The `id` of the labeled control | — |
-
-Everything else (`className`, event handlers, children) passes through unchanged.
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `htmlFor` | `string` | None | The `id` of the control it names. Leave it out when the control is inside the label. |
+| `className` | `string` | None | Classes for the label. |

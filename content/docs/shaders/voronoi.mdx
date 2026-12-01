@@ -1,15 +1,15 @@
 ---
 title: Voronoi
-description: Animate a field of organic cells with crisp edges, an optional edge glow, and gentle shading.
+description: Fill a section with slowly shifting cells, like cracked glaze or stained glass.
 ---
 
 <ComponentPreview name="voronoi-demo" playground />
 
 ## Overview
 
-Voronoi divides the surface into cells, one around each of many slowly wandering points, so the pattern reads like cracked glaze, cell tissue, or a stained-glass network. Edges keep an even width at any scale, can glow softly into the cells, and cells can darken toward their borders so they look slightly raised. With `jitter` at 0 the cells form a square grid; at 1 they are fully organic.
+Voronoi divides a surface into cells that drift and change shape. Close, dark colors with one bright edge make a quiet technical background. Distinct colors with dark edges look like stained glass.
 
-Close, low-contrast cell colors with a single bright edge color work well as a quiet technical background. A palette of distinct colors with thin dark edges reads as stained glass. Raise `scale` for a fine mesh behind dense content, or lower it for a few large cells in a hero.
+For a flowing texture without edges, use [Warp](/docs/shaders/warp).
 
 ## Installation
 
@@ -20,21 +20,32 @@ Close, low-contrast cell colors with a single bright edge color work well as a q
 ```tsx
 import { Voronoi } from "honestui/shaders"
 
-<div className="h-80">
-  <Voronoi
-    className="size-full"
-    colors={["#16181d", "#21252e"]}
-    edgeColor="#5eead4"
-    scale={6}
-  />
-</div>
+export function CellBackground() {
+  return (
+    <div className="h-80 bg-[#16181d]">
+      <Voronoi className="size-full" colors={["#16181d", "#21252e"]} edgeColor="#5eead4" scale={6} />
+    </div>
+  )
+}
 ```
+
+Raise `scale` for a fine mesh or lower it for a few large cells. With `jitter` at 0 the cells form a square grid.
+
+## Examples
+
+### Stained glass
+
+Several distinct colors, thick dark edges, and no glow.
+
+<ComponentPreview name="voronoi-glass" previewClassName="h-auto min-h-[200px]" />
 
 ## Accessibility
 
-Voronoi is decorative: the canvas is hidden from assistive technology, and text or actions belong in normal HTML above it. Bright, glowing edges compete with overlaid text, so test contrast across the moving pattern, or lower `glow` and `edgeWidth` behind content. Animation pauses while the effect is offscreen, while the document is hidden, and when the user prefers reduced motion; a still frame is rendered instead. Use `paused` for your own control, and give the container a background for when WebGL is unavailable.
+The canvas is hidden from screen readers. A still frame shows when the reader prefers reduced motion, and drawing stops while the effect is off screen or the tab is hidden. Set `paused` to stop it yourself.
 
-## API Reference
+Put text and actions in HTML. Lower `glow` and `edgeWidth` behind content, and give the container a background for browsers without WebGL.
+
+## API reference
 
 <ApiTable>
   <ApiRow name="colors" type="string[]" default='["#16181d", "#1c1f26", "#21252e", "#262a35"]'>Cell colors, up to 8. Each cell picks one at random.</ApiRow>

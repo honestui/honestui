@@ -42,6 +42,18 @@ export function ExampleTrackerServices() {
           />
         </div>
       ))}
+      <ul className="text-muted-foreground flex flex-wrap gap-4">
+        {Object.values(chartConfig).map((status) => (
+          <li key={status.label} className="flex items-center gap-1.5">
+            <span aria-hidden className="size-2 rounded-[2px]" style={{ background: status.colors.light[0] }} />
+            {status.label}
+          </li>
+        ))}
+        <li className="flex items-center gap-1.5">
+          <span aria-hidden className="bg-foreground/10 size-2 rounded-[2px]" />
+          Not launched
+        </li>
+      </ul>
     </div>
   );
 }

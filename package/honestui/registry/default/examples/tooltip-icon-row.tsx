@@ -1,13 +1,39 @@
-import { Info as InfoIcon } from "honestui/icons"
+import {
+  Archive as ArchiveIcon,
+  Download as DownloadIcon,
+  Trash2 as Trash2Icon,
+} from "honestui/icons"
 
 import { Button } from "@/registry/default/ui/button"
-import { Tooltip, TooltipPopup, TooltipTrigger } from "@/registry/default/ui/tooltip"
+import {
+  Tooltip,
+  TooltipPopup,
+  TooltipProvider,
+  TooltipTrigger,
+} from "@/registry/default/ui/tooltip"
+
+const actions = [
+  { label: "Download", icon: DownloadIcon },
+  { label: "Archive", icon: ArchiveIcon },
+  { label: "Delete", icon: Trash2Icon },
+]
 
 export default function TooltipIconRow() {
   return (
-    <Tooltip>
-      <TooltipTrigger render={<Button variant="secondary" size="icon" />} aria-label="Info"><InfoIcon /></TooltipTrigger>
-      <TooltipPopup>Includes keyboard and screen reader support.</TooltipPopup>
-    </Tooltip>
+    <TooltipProvider>
+      <div className="flex gap-1">
+        {actions.map(({ label, icon: Icon }) => (
+          <Tooltip key={label}>
+            <TooltipTrigger
+              render={<Button variant="ghost" size="icon" />}
+              aria-label={label}
+            >
+              <Icon aria-hidden="true" />
+            </TooltipTrigger>
+            <TooltipPopup>{label}</TooltipPopup>
+          </Tooltip>
+        ))}
+      </div>
+    </TooltipProvider>
   )
 }

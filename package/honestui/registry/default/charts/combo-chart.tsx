@@ -1,6 +1,7 @@
 "use client";
 
 import {
+  ChartIcons,
   escapeHtml,
   tooltipBaseOption,
   tooltipIndicatorHtml,
@@ -42,6 +43,7 @@ import {
 } from "react";
 import {
   buildChartCss,
+  colorVar,
   flattenColor,
   getColorsCount,
   resolveColors,
@@ -1287,7 +1289,7 @@ function buildTooltip(ctx: BuildContext): TooltipComponentOption {
             .join(" · ");
           return (
             tooltipRow({
-              indicatorHtml: tooltipIndicatorHtml(key, item ? getColorsCount(item) : 1),
+              indicatorHtml: tooltipIndicatorHtml(key, item ? getColorsCount(item) : 1, item?.icon),
               labelText: seriesLabel(config, key),
               valueText: value,
               dimmed,
@@ -1603,10 +1605,10 @@ function honestyKeyEntries(
       description: text.intervalDescription,
       color: band.color
         ? config[band.color]
-          ? `var(--color-${band.color}-0)`
+          ? `var(${colorVar(band.color)})`
           : band.color
         : band.dataKey
-          ? `var(--color-${band.dataKey}-0)`
+          ? `var(${colorVar(band.dataKey)})`
           : undefined,
     });
   }
@@ -2048,6 +2050,7 @@ export function ComboChart<TData extends Record<string, unknown>>({
       aria-busy={isLoading}
     >
       <style dangerouslySetInnerHTML={{ __html: css }} />
+      <ChartIcons config={config} />
       {keyOnTop && honestyKey}
       <div className="relative min-h-0 w-full flex-1" role="img" aria-label={ariaLabel ?? defaultAriaLabel}>
         <div ref={mountRef} className="h-full min-h-0 w-full" />

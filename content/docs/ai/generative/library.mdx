@@ -1,99 +1,163 @@
 ---
 title: Component library
 metaTitle: Honest AI Generative UI Component Library
-description: Use Honest AI component contracts backed by existing Honest AI and Honest UI implementations.
+description: See which components a model may use, what each is for, and how to add your own.
 lastModified: "2026-11-05"
 ---
 
-`honestLibrary` renders application layouts with a `Stack` root. `honestChatLibrary` renders the generated blocks inside a Markdown chat reply. Its `Stack` root is a plain vertical list, `Card` is an optional frame, and it adds follow-ups and sections.
+A library is the list of components a model may use. Nothing outside it is drawn. Two come ready to use, built from Honest UI and Honest AI components so they follow your theme, and you can [add your own](#extend-the-library).
+
+This page is a reference. To see every component, open the [gallery](/docs/ai/generative/gallery).
 
 ## Choose a library
 
-| Library | Root | Server spec | Use |
-| --- | --- | --- | --- |
-| `honestLibrary` | `Stack` | `spec.json` | Application layouts with flex containers |
-| `honestChatLibrary` | `Stack` | `chat-spec.json` | Blocks in a Markdown chat reply, with follow-ups and sections |
+| Library | Server spec | Use it for |
+| --- | --- | --- |
+| `honestLibrary` | `spec.json` | Generated interfaces in your app |
+| `honestChatLibrary` | `chat-spec.json` | Replies in a [chat](/docs/ai/generative/chat). Adds artifacts, visuals, follow-ups, and sections |
 
-A component must be registered in the selected library, and its parent must allow it as a child. The catalogs share many names but are not interchangeable. Use the matching JSON spec to inspect the exact accepted arguments.
+Both start with a `Stack`. The app `Stack` has layout options. The chat `Stack` is a plain vertical list. The libraries share most names, but always use the spec that matches.
 
 ## Read a component signature
 
-A signature lists positional arguments in the order the model must write them. For example, `TextContent(text: string, size?: …)` accepts text first and an optional size second:
+A signature lists the arguments in the order the model writes them. `TextContent(text: string, size?: …)` takes text, then an optional size:
 
 ```text
 root = Stack([TextContent("Example note", "small")])
 ```
 
-`?` means optional. Arrays describe repeated children; unions list allowed component types or values. When skipping an optional argument before a later one, use `null` to keep its position. The generated spec includes the complete signatures and JSON schemas.
+`?` means optional. To skip an argument before a later one, write `null`. A list such as `(Text | Image)[]` names the components allowed inside. The spec file has every signature.
 
-## Reused components
+## Components by task
 
-| Generated capability | Implementation |
+| To | Use |
 | --- | --- |
-| Markdown and text content | Honest AI Markdown |
-| Code blocks | Honest AI Code View |
-| Read-only tables | Honest AI Records Table |
-| Context cards | Honest AI Context Cards |
-| Conversation, composer, tool activity, loading | Honest AI Chat Thread, Prompt Bar, Tool Chips, Loading State |
-| Buttons, inputs, selections, sliders, switches, tabs, accordions, dialogs, badges, cards | Honest UI components |
-| Editable tables | Honest UI Data Grid |
-| Single dates and date ranges | Honest UI calendar popover and Date Range Picker |
-| Bar, line, area, pie, scatter, and stacked bars | Honest UI Charts |
-| Radar and polar bars | Additional ECharts renderers with a text data table |
-| Relationship diagrams | Honest AI diagram renderer on Honest UI theme tokens |
-| Calculators | Honest UI fields with an Honest AI result panel |
-| Quizzes | Honest UI radio groups with local marking and scoring |
-| Parts diagrams | Honest AI parts renderer on Honest UI theme tokens |
-| Maps | MapLibre GL JS with a place list on Honest UI theme tokens |
-| Artifacts (chat) | Honest AI Artifact Panel and Artifact Card |
-| HTML visuals (chat) | Nested sandboxed frames on Honest UI theme tokens |
+| Arrange things | [Layout](#layout) |
+| Show text, images, or code | [Content](#content) |
+| Show or edit rows | [Tables](#tables) |
+| Show numbers as a picture | [Charts](#charts) |
+| Ask for input | [Forms](#forms) |
+| Offer actions and lists | [Buttons and lists](#buttons-and-lists) |
+| Summarize several items | [Cards](#cards) |
+| Work out a number | [Calculators](#calculators) |
+| Try chance or repeat a trial | [Simulations](#simulations) |
+| Test knowledge | [Quizzes](#quizzes) |
+| Explain how things relate | [Diagrams](#diagrams) |
+| Explain what something is made of | [Parts diagrams](#parts-diagrams) |
+| Show places | [Maps](#maps) |
+| Make a document, or draw something new | [Chat only](#chat-only) |
 
-Card layouts, entity lists, follow-up actions, and form bindings compose the existing components. They share the existing primitive components and theme tokens.
+## Layout
 
-## Registered contracts
+| Component | Use it for |
+| --- | --- |
+| `Stack` | The root, and groups in a row or column |
+| `Tabs`, `TabItem` | Switching between views |
+| `Accordion`, `AccordionItem` | Sections that open and close |
+| `Steps`, `StepsItem` | An ordered procedure |
+| `Carousel` | Cards that scroll sideways |
+| `Modal` | A secondary task, opened from a button |
+| `Separator` | A dividing line |
 
-These names are the Honest AI Lang wire format. The generated output stays compatible with those contracts while the visual implementation uses Honest components.
+<GenerativeSample id="tabs-accordion" title="Tabs and accordion" />
 
-### Layout
+## Content
 
-`Stack`, `Tabs`, `TabItem`, `Accordion`, `AccordionItem`, `Steps`, `StepsItem`, `Carousel`, `Separator`, `Modal`.
+| Component | Use it for |
+| --- | --- |
+| `Card`, `CardHeader` | A group that stands apart |
+| `InlineHeader` | A heading with an optional description |
+| `TextContent` | A line or paragraph, with a size and color |
+| `MarkDownRenderer` | Formatted text |
+| `Callout`, `TextCallout` | Information, a warning, an error, or success |
+| `Image`, `ImageBlock`, `ImageGallery` | Images from an HTTP or HTTPS address |
+| `CodeBlock` | Highlighted code |
 
-### Content
+## Tables
 
-`Card`, `CardHeader`, `TextContent`, `MarkDownRenderer`, `Callout`, `TextCallout`, `Image`, `ImageBlock`, `ImageGallery`, `CodeBlock`, `InlineHeader`.
+| Component | Use it for |
+| --- | --- |
+| `Table`, `Col` | Reading: sort, filter, export, and in chat, ask about rows |
+| `EditableTable` | Changing values and saving them |
 
-### Tables
+[Reply features](/docs/ai/generative/replies#tables) describes every table control. An edited table gives your `onAction` handler each row's `values`, in column order.
 
-`Table`, `Col`, `EditableTable`.
+<GenerativeSample id="editable-table" title="Editable table" />
 
-`Table(columns, title?)` is for reading: people can sort, filter, export and, in chat, select rows to ask about. `EditableTable` is for changing values and saving them. [Reply features](/docs/ai/generative/replies#tables) describes every table control.
+## Charts
 
-### Chat only
+| Component | Use it for |
+| --- | --- |
+| `BarChart`, `HorizontalBarChart` | Comparing amounts |
+| `LineChart`, `AreaChart` | Change over time |
+| `PieChart`, `RadialChart`, `SingleStackedBarChart` | Parts of a whole |
+| `ScatterChart` | How two measures relate |
+| `RadarChart` | Several measures of a few things |
+| `Series`, `Slice`, `ScatterSeries`, `Point` | The data inside a chart |
 
-`Artifact`, `HtmlVisual`, `FollowUpBlock`, `FollowUpItem`, `SectionBlock`, `SectionItem`.
+<GenerativeSample id="bar-line" title="Bar and line charts" />
 
-`Artifact` opens a document, code file or report in a panel beside the conversation, where people can edit it and move between versions. `HtmlVisual` runs model-written HTML and SVG in a sandboxed frame. See [Reply features](/docs/ai/generative/replies) for both.
+## Forms
 
-### Diagrams
+Every input goes in a `FormControl`, which gives it a label and a hint, inside a `Form`. Values are checked before a submit. Fields are off while a reply is arriving.
 
-`Diagram`, `DiagramNode`.
+| Component | Use it for |
+| --- | --- |
+| `Input`, `TextArea` | Text, numbers, and email |
+| `Select`, `SelectItem` | One choice from a long list |
+| `RadioGroup`, `RadioItem` | One choice from a short list |
+| `CheckBoxGroup`, `CheckBoxItem` | Any number of choices |
+| `Chips`, `ChipItem`, `OptionCards`, `OptionCard` | Choices shown as chips or cards |
+| `SwitchGroup`, `SwitchItem` | On or off settings |
+| `Slider` | A number within limits |
+| `DatePicker` | One date, or a range |
+| `Label` | A label on its own |
 
-A `Diagram` is a chain of two to four boxes joined by arrows. Use it when an explanation depends on how one thing refers to, becomes, or flows into the next: a pointer and its variable, or a request passing between services. `arrows[i]` labels the arrow from `nodes[i]` to `nodes[i + 1]`. Each `DiagramNode` takes a title, an optional value shown in monospace, and an optional one-line detail. Titles, details, arrow labels, and the caption render Markdown code spans, bold and italics. Emphasis follows Markdown's rule that a marker cannot touch a space on its inside, so C syntax such as `int **pp` or `*p = 20; *q` stays intact; other Markdown shows as typed.
+`DatePicker("targetDate", "single")` stores a date as `YYYY-MM-DD`. `DatePicker("travelDates", "range")` stores `{ from, to }` once both are chosen.
 
 ```text
-root = Stack([diagram])
-diagram = Diagram([pointer, target], ["points to"], "Example addresses for illustration")
-pointer = DiagramNode("Pointer `p`", "0x100", "Holds the address of `x`")
-target = DiagramNode("Variable `x`", "10", "Stored at address 0x100")
+root = Stack([form])
+form = Form("plan", buttons, [deadline, period])
+buttons = Buttons([Button("Save dates", @ToAssistant("Save dates"))])
+deadline = FormControl("Target date", DatePicker("targetDate", "single"))
+period = FormControl("Travel dates", DatePicker("travelDates", "range"))
 ```
 
-The boxes are an ordered list, and each box tells screen readers where its arrow leads, so the drawn arrows stay hidden from assistive technology. Two boxes sit side by side once the reply is wide enough and three need more room; longer chains, and any chain in a narrow column, stack vertically with the arrows pointing down. When values are invented to illustrate, such as memory addresses, say so in the caption.
+A submit reaches your `onAction` handler, which decides what to save. See [State and forms](/docs/ai/generative/state#submit-through-your-application).
 
-### Calculators
+<GenerativeSample id="form" title="A form with every kind of input" />
 
-`Calculator`, `Result`, and the functions `@Pow`, `@Format`, and `@Range`.
+## Buttons and lists
 
-A `Calculator` puts inputs beside results that recompute as the reader changes them, with no submit step. Each input is a `FormControl` whose control binds a `$variable`; each `Result` computes from those variables. The runtime does the arithmetic, so the same inputs always give the same result.
+| Component | Use it for |
+| --- | --- |
+| `Button`, `Buttons`, `IconButton` | Actions |
+| `ListBlock`, `ListItem` | A list of items, each with an optional action |
+| `EntityList` | People or things with details |
+| `TagBlock` | Short labels |
+| `Icon` | An icon on its own |
+
+## Cards
+
+Card blocks hold two or more items of the same shape.
+
+| Component | Use it for |
+| --- | --- |
+| `OverviewCardBlock`, `OverviewCardItem` | Figures and trends |
+| `ContextCardBlock`, `ContextCardItem` | Sources and passages |
+| `SnippetCardBlock`, `SnippetCardItem` | Short facts |
+| `CompositeCardBlock`, `CompositeCardItem` | Products or options with several details |
+| `VisualCardBlock`, `VisualCardItem` | Items led by an image |
+| `Text`, `BoldText`, `IconText`, `ImageText`, `ImageTextLarge`, `Tag` | Text and labels inside a card |
+| `MetricIndicatorInline`, `MetricIndicatorWithStrikethrough` | A change or a reduced price inside a card |
+
+<GenerativeSample id="metric-cards" title="Metric cards" />
+
+## Calculators
+
+A `Calculator` puts inputs beside `Result` values that update as people type or drag. The browser does the arithmetic.
+
+<GenerativeSample id="calculator" title="Calculator" />
 
 ```text
 root = Stack([split])
@@ -105,23 +169,58 @@ fcPeople = FormControl("People", Input("people", "4", "number", { required: true
 each = Result("Each person pays", $total / $people, "currency")
 ```
 
-The `formula` argument is required. It appears under the calculator as "How it's calculated" and should name every assumption, such as an interest rate or what the estimate ignores. Make each assumed rate or price an input rather than a constant in the formula.
+- The third argument is required. It appears as "How it's calculated" and should name every assumption.
+- While an input is missing or out of range, every `Result` shows "—". Use `min: 1` on a number you divide by.
+- `Result` formats are `"number"`, `"currency"` (US dollars unless you pass a code), and `"percent"` (`5` shows 5%). Currency shows cents below 1,000. Pass `decimals` to change that.
+- The first `Result` is the largest. Screen readers hear a result once it settles.
+- A chart or `Table` after the calculator can use the same variables. `@Range(1, $years)` with `@Each` gives one value per year.
 
-Inputs keep their validation rules. While any input fails a rule, every `Result` shows "—" and the main one explains that the inputs are incomplete, so the calculator never shows a number computed from a blank or impossible input. Use `{ required: true, min: 1 }` on a count you divide by.
+## Simulations
 
-`Result` formats its value in the reader's locale: `"number"`, `"currency"` (an ISO code, default `"USD"`), or `"percent"` (pass the percentage, so `5` shows 5%). Currency shows cents below 1,000 and drops them above, where they are false precision in an estimate; pass `decimals` to choose. The first `Result` is the largest. Screen readers hear a result once it settles, not on every step of a slider drag.
+`@Random(seed, min, max)` draws a whole number, or a fraction from 0 up to 1 without `min` and `max`. The same seed always gives the same number, so a button that changes the seed draws again.
 
-A chart or `Table` placed after the calculator can use the same variables and updates with it. `@Range(1, $years)` with `@Each` gives one label or value per year, and `@Format(number, "currency")` formats numbers in text and table cells. A single-thumb `Slider` holds `[n]`, and arithmetic reads it as `n`.
+<GenerativeSample id="simulation" title="Simulation" />
 
-### Parts of one thing
+For many draws, use a list as the seed, such as `[$run, t, "die"]`. `@Range` returns at most 10,000 numbers, so limit any input that sets its end. Draws are not suitable for security.
 
-`PartsDiagram`, `DiagramPart`.
+## Quizzes
 
-A `PartsDiagram` labels what one thing is made of. Use `Diagram` instead when one thing points to or flows into another.
+A `Quiz` shows multiple-choice questions one at a time. Nothing is marked until the last answer is submitted. Then it shows the score and a review, with Try again and Explain what I missed.
 
-- `"row"` shows parts side by side in order, such as the pieces of a URL or the fields of a header. A part's `size` sets its relative width, such as its length in bytes. Rows of up to eight parts are drawn as one bar with each label under its segment; narrow columns and longer rows show one part per line.
-- `"stack"` shows layers, top first, such as network layers.
-- `"nested"` shows each part inside the one before, outermost first, such as the CSS box model. It renders as nested lists, so screen readers hear the containment.
+<GenerativeSample id="quiz" title="Quiz" />
+
+```text
+root = Stack([quiz])
+quiz = Quiz([q1])
+q1 = QuizQuestion("What is 2 + 2?", ["3", "4", "5"], "4", "Two pairs make four.")
+```
+
+The answer must match one option exactly, or the question is shown but not scored. For surveys, or answers that need judgment, the model uses a `Form` and sends the answers to the assistant.
+
+## Diagrams
+
+A `Diagram` is two to four boxes joined by arrows, for how one thing points to or becomes the next. Each `DiagramNode` has a title, and an optional value and detail.
+
+<GenerativeSample id="diagrams" title="Diagrams" />
+
+```text
+root = Stack([diagram])
+diagram = Diagram([pointer, target], ["points to"], "Example addresses for illustration")
+pointer = DiagramNode("Pointer `p`", "0x100", "Holds the address of `x`")
+target = DiagramNode("Variable `x`", "10", "Stored at address 0x100")
+```
+
+Each arrow label belongs to the arrow after the box in the same position. In a narrow space the boxes stack. Screen readers hear where each arrow leads. When values are invented, say so in the caption.
+
+## Parts diagrams
+
+A `PartsDiagram` labels what one thing is made of.
+
+| Layout | Use it for |
+| --- | --- |
+| `"row"` | Parts in order, such as a URL. A part's `size` sets its width. Long rows become a list. |
+| `"stack"` | Layers, top first |
+| `"nested"` | Each part inside the one before |
 
 ```text
 root = Stack([urlParts])
@@ -131,64 +230,26 @@ host = DiagramPart("Host", "example.com", "Which server", 2)
 path = DiagramPart("Path", "/docs/page", "Which resource", 2)
 ```
 
-Every part is shown; none is dropped to fit.
+## Maps
 
-### Quizzes
+A `Map` shows real places by name. The model never supplies coordinates: your app looks each place up. `"route"` numbers the stops without drawing roads, and `"points"` marks places in no order. Every place is also listed, so a wrong or missing match is visible.
 
-`Quiz`, `QuizQuestion`.
+<GenerativeSample id="map" title="Route map" />
 
-A `Quiz` holds multiple-choice questions with one known right answer each, shown one at a time with Back and Next. The reader can change answers until they submit on the last question; nothing is marked before then. After submitting, the browser shows the score and reviews every question with the reader's answer, the right answer and its explanation, with Try again and, when something was missed, Explain what I missed, which sends the missed questions to the assistant as context. `answer` must be the exact text of one option; a question whose answer is not among its options is shown but not scored.
-
-```text
-root = Stack([quiz])
-quiz = Quiz([q1])
-q1 = QuizQuestion("What is 2 + 2?", ["3", "4", "5"], "4", "Two pairs make four.")
-```
-
-Focus moves to each new question and to the score after submitting, so screen readers follow the steps. In the review, answers are locked but stay focusable and readable, and right and wrong answers are marked with icons and words, not color alone. For questionnaires, surveys, select-all-that-apply questions or answers that need judgment, use a `Form` whose submit sends the answers to the assistant.
-
-### Simulations
-
-`@Random(seed, min, max)` draws a whole number from `min` to `max`, or a fraction from 0 up to 1 without them. The same seed always gives the same number, so results never change on re-render. To draw again, change the seed: declare `$run = 1` and add a button with `@Set($run, $run + 1)`. For many draws, use a list seed that includes the run and the trial, such as `[$run, t, "die"]`. Draws are not suitable for security.
-
-```text
-root = Stack([dice])
-$run = 1
-$rolls = "600"
-dice = Calculator([fcRolls], [sixes], "Each roll is a fair six-sided die; a run counts the sixes.", again)
-fcRolls = FormControl("Rolls", Input("rolls", "600", "number", { required: true, min: 1, max: 10000 }, $rolls))
-sixes = Result("Sixes rolled", @Sum(@Each(@Range(1, $rolls), "t", @Random([$run, t, "die"], 1, 6) == 6 ? 1 : 0)))
-again = Buttons([Button("Roll again", @Set($run, $run + 1), "secondary")])
-```
-
-`@Range` returns at most 10,000 numbers, so bound any input that sets its end. Rerunning happens in the browser; nothing is sent to the model.
-
-### Maps
-
-`Map`, `MapPlace`.
-
-A `Map` shows real places by name. The model never supplies coordinates: your app looks each place up and the renderer places what it finds. `"route"` numbers the stops in order without drawing roads; `"points"` marks places in no particular order. Every place is also listed under the map with the name the lookup matched, so a wrong match is visible, and a place that is not found is listed as not on the map.
-
-```text
-root = Stack([trip])
-trip = Map([denver, moab], "route", "Stops in order. No roads are drawn.")
-denver = MapPlace("Denver", "Denver, Colorado, USA", "Start")
-moab = MapPlace("Moab", "Moab, Utah, USA", "Overnight")
-```
-
-Maps need services from your app, provided with `MapServicesContext`. Without them, a `Map` shows its places as a list and says why.
+Your app supplies the lookup and the map tiles. Without them, a map is a list of its places.
 
 ```tsx
 import { MapServicesContext, type MapServices } from "@/lib/generative"
+import { GenerativeChat } from "@/lib/generative/chat"
 
 const mapServices: MapServices = {
   // Resolve to { lat, lon, label }, or null when nothing matches.
   geocode: (query, signal) => findPlace(query, signal),
   // MapLibre's worker, served by your app.
-  workerUrl: "/vendor/maplibre-gl/6.11.2/maplibre-gl-worker.mjs",
+  workerUrl: "/vendor/maplibre-gl/maplibre-gl-worker.mjs",
   styles: { light: "https://tiles.example/light.json", dark: "https://tiles.example/dark.json" },
   placeAttribution: "Place data © OpenStreetMap contributors",
-  // Optional aerial or satellite tiles; maps open on them where they cover every place.
+  // Optional aerial or satellite tiles.
   imagery: {
     tiles: ["https://imagery.example/{z}/{x}/{y}.jpg"],
     maxzoom: 16,
@@ -202,79 +263,32 @@ const mapServices: MapServices = {
 </MapServicesContext.Provider>
 ```
 
-The map renderer uses MapLibre GL JS, which needs WebGL2 and is loaded only when a reply contains a map. MapLibre creates its worker from a URL at runtime, so serve `maplibre-gl-worker.mjs` and `maplibre-gl-shared.mjs` from `node_modules/maplibre-gl/dist` together in one folder. Scrolling the conversation scrolls it; zooming the map takes a modifier key or two fingers, or the zoom buttons. If the map cannot draw, the list remains.
+`findPlace` is your own lookup, and `llm` is your [chat connection](/docs/ai/generative/chat#connect-your-endpoint).
 
-With `imagery`, a map first requests one imagery tile at each place. When every place has one, the map opens on the imagery, showing only the imagery and the style's labels, with a Satellite and Map switch. Otherwise it opens on the drawn map with no switch, so the reader never gets a blank photo. Imagery often stops at a border no simple box describes, which is why the map asks rather than guesses.
+- Maps use MapLibre GL JS, loaded only when a reply has one. It needs WebGL2. If a map cannot draw, its list remains.
+- Serve `maplibre-gl-worker.mjs` and `maplibre-gl-shared.mjs` from `node_modules/maplibre-gl/dist`, together in one folder.
+- With `imagery`, a map opens on it only when there is a tile at every place. Otherwise it opens on the drawn map.
+- Zooming takes a modifier key, two fingers, or the buttons, so the conversation still scrolls.
+- Your lookup and tiles are third-party services with their own terms. Do not send personal data, such as a home address, to a public one. [Nominatim](https://operations.osmfoundation.org/policies/nominatim/) forbids heavy use and autocomplete, and requires attribution.
 
-Your geocoder and tile provider are third-party services with their own terms. Do not send personal data, such as a home address, to a public geocoder. On this site, the playground's tiles come from OpenFreeMap, its aerial imagery from the US Geological Survey's The National Map (public domain, United States only), and place lookups go through its server to OpenStreetMap's Nominatim, at most one per second, cached, and switchable off with `PLAYGROUND_GEOCODER=off`. Follow the [Nominatim usage policy](https://operations.osmfoundation.org/policies/nominatim/) if you use it: it forbids heavy use and autocomplete and requires attribution.
+## Chat only
 
-### Charts (2D)
+| Component | Use it for |
+| --- | --- |
+| `Artifact` | A document, code file, or report that opens beside the conversation |
+| `HtmlVisual` | A drawing or animation the model writes, run in a sandbox |
+| `FollowUpBlock`, `FollowUpItem` | Questions to ask next |
+| `SectionBlock`, `SectionItem` | A long answer in sections |
 
-`BarChart`, `LineChart`, `AreaChart`, `RadarChart`, `HorizontalBarChart`, `Series`.
-
-### Charts (1D)
-
-`PieChart`, `RadialChart`, `SingleStackedBarChart`, `Slice`.
-
-### Charts (Scatter)
-
-`ScatterChart`, `ScatterSeries`, `Point`.
-
-### Forms
-
-`Form`, `FormControl`, `Label`, `Input`, `TextArea`, `Select`, `SelectItem`, `DatePicker`, `Slider`, `CheckBoxGroup`, `CheckBoxItem`, `RadioGroup`, `RadioItem`, `SwitchGroup`, `SwitchItem`, `Chips`, `ChipItem`, `OptionCards`, `OptionCard`.
-
-### Choose an input
-
-The model can use any registered component that fits the task. Prompt examples do not limit the catalog; the matching server spec lists every accepted signature and parent/child relationship.
-
-Use `RadioGroup` for one answer from a short visible list, such as a multiple-choice quiz. Use `CheckBoxGroup` for select-all-that-apply questions, `Select` for a longer list, `SwitchGroup` for on/off preferences, and `Slider` for a bounded number. Each input belongs in a labeled `FormControl` inside a `Form`.
-
-Leave quiz answers unselected. The submit action sends the selected values to the consuming application or, with `@ToAssistant`, to the assistant for feedback. The components do not grade answers or save them themselves.
-
-```text
-root = Stack([quiz])
-quiz = Form("quiz", buttons, [question])
-question = FormControl("What is 2 + 2?", RadioGroup("answer", options))
-options = [RadioItem("3", "", "3"), RadioItem("4", "", "4"), RadioItem("5", "", "5")]
-buttons = Buttons([Button("Check my answer", @ToAssistant("Check my submitted answer"))])
-```
-
-`Modal` is available in both libraries. In chat, keep it closed initially and open it from an explicit button action for a secondary task; keep the main answer in the reply.
-
-### Date fields
-
-Use `DatePicker("targetDate", "single")` for a deadline or target date. It opens an Honest UI calendar popover and stores one date as `YYYY-MM-DD`. Picking a day closes the calendar; optional fields can be cleared.
-
-Use `DatePicker("travelDates", "range")` for a period. It opens the Honest UI Date Range Picker and stores a `from` and `to` value once both endpoints are selected. Wrap either picker in `FormControl` inside a `Form`. Date fields use these pickers rather than a browser-native date input.
-
-```text
-root = Stack([form])
-form = Form("plan", buttons, [deadline, period])
-buttons = Buttons([Button("Save dates", @ToAssistant("Save dates"))])
-deadline = FormControl("Target date", DatePicker("targetDate", "single"))
-period = FormControl("Travel dates", DatePicker("travelDates", "range"))
-```
-
-### Buttons
-
-`Button`, `Buttons`, `IconButton`.
-
-### Data Display
-
-`TagBlock`, `Tag`, `Icon`, `EntityList`, `ListBlock`, `ListItem`.
-
-### Cards
-
-`SnippetCardBlock`, `SnippetCardItem`, `OverviewCardBlock`, `OverviewCardItem`, `ContextCardBlock`, `ContextCardItem`, `CompositeCardBlock`, `CompositeCardItem`, `VisualCardBlock`, `VisualCardItem`, `Text`, `BoldText`, `IconText`, `ImageText`, `ImageTextLarge`, `MetricIndicatorInline`, `MetricIndicatorWithStrikethrough`.
+See [Reply features](/docs/ai/generative/replies) for artifacts and visuals.
 
 ## Extend the library
 
-This example adds a delivery summary using Honest UI Card and Badge. The status is sample content, not a live shipment.
+This delivery card is a custom component. The status is sample content.
 
 <ComponentPreview name="generative-custom-demo" playground />
 
-Register components at module scope. Schemas define the props the model may generate; the React function defines how those props render.
+Describe the component, list the values the model may set, and draw it with React. Do this outside your components.
 
 ```tsx
 "use client"
@@ -289,34 +303,53 @@ const Notice = defineComponent({
   component: ({ props }) => <p>{props.text}</p>,
 })
 
-export const library = honestLibrary.extend({ components: { add: [Notice] } })
+export const library = honestLibrary.extend({
+  components: { add: [{ component: Notice, slots: ["Card.children"] }] },
+})
 ```
 
-The `Stack` root accepts the new component, so `root = Stack([Notice("Example notice")])` can render it. If you add it inside a constrained container such as Card, extend that container's child schema as well. Regenerate the server spec after changing the library.
+`slots` names where the component may go, here inside a `Card`. The app library's `Stack` accepts any component, so it needs no slot. The chat `Stack` does not, so for the chat library use `slots: ["Stack.children"]`. In the same call you can `override` a component or `remove` one:
+
+```tsx
+export const library = honestChatLibrary.extend({
+  components: { remove: ["HtmlVisual"] },
+})
+```
+
+Pass the new library to `Renderer`, or to the chat as `rendererProps={{ library }}`, and update the server spec.
+
+Treat addresses and actions from the model as untrusted input in your own components.
 
 ## Keep the server spec in sync
 
-After adding or changing a component, export a spec from that same library:
+After any change, export a new spec with a Node script and replace the JSON file your server reads:
 
 ```ts
-import { honestLibrary } from "@/lib/generative"
+import { library } from "./library"
 
-export const spec = {
-  ...honestLibrary.toSpec(),
-  schema: honestLibrary.toJSONSchema(),
-}
-
-export const serializedSpec = JSON.stringify(spec, null, 2)
+export const serializedSpec = JSON.stringify(
+  { ...library.toSpec(), schema: library.toJSONSchema() },
+  null,
+  2,
+)
 ```
 
-Use your extended library in place of `honestLibrary` when exporting custom contracts. Write the serialized result to the JSON file used by your server. Run this export in a Node build script that can load your library source; do not call the client library from a Next.js server route. Server routes import the generated JSON instead.
+For the chat library, also spread `honestChatPromptOptions` into the object, so the prompt still asks for the chat's reply format.
 
-Regenerate after changing names, argument order, validation rules, or allowed children. Then test a program containing the changed component against both the client renderer and server parser.
+Do not import the library in a server route. It is client code. An outdated spec makes the model write components your app rejects.
 
-## Forms and actions
+## What each one is built from
 
-`FormControl` associates a label and hint with the field. Field values flow into the runtime's form or reactive state. Validation runs before primary form actions; invalid input stays in place and shows an error. Fields and generated actions are disabled while output is streaming.
-
-Date range values use ISO strings in `{ from, to }`. Editable tables use positional row `values` matching the column order. Save changes emits the edited form state through `onAction`; your handler owns persistence.
-
-Image and source URLs accept HTTP or HTTPS. URL actions and custom actions are delivered to your application handler. Handle these explicitly instead of treating generated URLs or actions as trusted instructions.
+| Generated | Built from |
+| --- | --- |
+| Text | [Markdown](/docs/ai/markdown) |
+| Code | [Prose Code Block](/docs/ai/prose-code-block) |
+| Read-only tables | [Records Table](/docs/ai/records-table) |
+| Editable tables | Data Grid |
+| Context cards | [Context Cards](/docs/ai/context-cards) |
+| Chat | [Chat Thread](/docs/ai/chat-thread), [Prompt Bar](/docs/ai/prompt-bar), [Tool Chips](/docs/ai/tool-chips), [Loading State](/docs/ai/loading-state) |
+| Artifacts | [Artifact Panel](/docs/ai/artifact-panel) |
+| Inputs, buttons, tabs, dialogs, cards | Honest UI components |
+| Bar, line, area, pie, and scatter charts | Honest UI charts |
+| Radar and radial charts | ECharts, with a data table |
+| Maps | MapLibre GL JS |

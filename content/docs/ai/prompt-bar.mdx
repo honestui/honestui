@@ -1,7 +1,7 @@
 ---
 title: Prompt Bar
 metaTitle: React Prompt Input with Attachments and Model Selection
-description: Collect a prompt, with optional sources, commands, attachments, and a model menu, and hand it to your application.
+description: The box people type a prompt into, with optional sources, commands, files, and a model menu.
 lastModified: "2026-10-13"
 ---
 
@@ -9,77 +9,9 @@ lastModified: "2026-10-13"
 
 ## Overview
 
-Prompt Bar is the field a person types into. On its own it is a text area that grows with its content and a Send button. Each extra is added by passing a prop: `mentions` for an `@` list, `commands` for a `/` list, `models` for a model menu, and `allowAttachments` for files.
+Prompt Bar is the box people type into. On its own it is a field that grows with its text, and a Send button. You can add an `@` list of sources, a `/` list of commands, a model menu, and files. While a reply is in progress, Stop takes the place of Send.
 
-When the person sends, `onSubmit` receives the text, the files, and the selected model, and the bar clears. While a reply is in progress, pass `onStop` and Stop takes the place of Send. Prompt Bar does not call a model, upload a file, or cancel a request. What happens to the prompt, and what stopping means, are your application's decisions.
-
-## Anatomy
-
-<Anatomy title="PromptBar">
-  <AnatomyItem name="Suggestions" description="The list that opens above the field after @ or /" />
-  <AnatomyItem name="Attachments" description="One chip for each chosen file, with a remove button" />
-  <AnatomyItem name="Input" description="A text area that grows to a limit, then scrolls" />
-  <AnatomyItem name="Controls" description="The row under the input">
-    <AnatomyItem name="Attach" description="Opens the file picker, when attachments are allowed" />
-    <AnatomyItem name="Model" description="A menu of models, when models are passed" />
-    <AnatomyItem name="Actions" description="Your own controls, before Send" />
-    <AnatomyItem name="Send" description="Submits the prompt, or stops the reply while one is in progress" />
-  </AnatomyItem>
-</Anatomy>
-
-`PromptBar` is one component. Installing `prompt-bar` brings [Button](/docs/components/button) and [Menu](/docs/components/menu) along as registry dependencies.
-
-## Behavior
-
-### Sending
-
-<kbd>Enter</kbd> sends. <kbd>Shift</kbd> + <kbd>Enter</kbd> adds a line. Send is disabled while there is no text and no file. While a person is composing text with an input method editor, <kbd>Enter</kbd> confirms the composition and does not send.
-
-### Suggestions
-
-Typing `@` or `/` at the start of a word opens the matching list. Typing more filters it: sources match anywhere in the label, commands match from the start. Choosing an item replaces what was typed with `@label` or `/label` and a space, and calls `onItemSelect` so your application can record what the text refers to.
-
-<kbd>Escape</kbd> closes the list and leaves the text as typed. The list stays closed until the text changes.
-
-Prompt Bar inserts text. It does not turn a mention into a token or run a command. Read the selection from `onItemSelect`, or parse the text you receive.
-
-### Attachments
-
-With `allowAttachments`, the attach button opens the system file picker, and each chosen file appears as a chip that can be removed. Pass `accept` to limit the file types the picker offers. Prompt Bar does not check file size or type itself, and does not read or upload the files. `onSubmit` receives them as `File` objects.
-
-### Model
-
-Passing `models` adds a menu. The first model is selected unless you pass `defaultModel` or control it with `model` and `onModelChange`. Each model has an `id` and a `label`, and can have a `description` shown beside it and an `icon` shown before it.
-
-### Stopping
-
-Pass `onStop` while a reply is in progress, and leave it out the rest of the time. While it is passed, the Send button becomes Stop and calls your handler. Cancelling the request is your application's work, and so is leaving `onStop` out once the reply has ended.
-
-Typing stays possible while Stop is shown, so the next prompt can be written during a reply. <kbd>Enter</kbd> does not send it until the reply has ended or been stopped. The draft is kept either way.
-
-Stop and Send are one button, so focus does not move when a reply starts. After Stop is pressed, focus moves to the text area.
-
-### Disabled
-
-`disabled` blocks typing, attaching, and sending, and dims the bar. Use it while the bar cannot be used at all, such as before a conversation has loaded, or during a reply that cannot be stopped. The typed text is kept. Stop still works while the bar is disabled.
-
-## Accessibility
-
-The bar is a form, the input is a native text area named "Prompt", and Send is a submit button. Attach, Send, and each remove button have names. While `onStop` is passed, the same button is named "Stop". The model button is read as "Model: " followed by the selection.
-
-When `mentions` or `commands` are passed, the text area stays a text box and points at the list with `aria-controls`. Focus stays in the text area while the list is open. The active option is exposed through `aria-activedescendant`, and a polite status region says how many suggestions there are, or that nothing matches.
-
-Every string comes from `labels`.
-
-This behavior has been checked with a keyboard. It has not been checked with a screen reader yet, and suggestions on a multi-line field are read differently across them. Test it with the screen readers your product supports before you rely on it.
-
-| Key | Action |
-| --- | --- |
-| <kbd>Enter</kbd> | Send, or choose the active suggestion when the list is open |
-| <kbd>Shift</kbd> + <kbd>Enter</kbd> | Add a line |
-| <kbd>↓</kbd> and <kbd>↑</kbd> | Move through an open list |
-| <kbd>Tab</kbd> | Choose the active suggestion when the list is open |
-| <kbd>Escape</kbd> | Close the list |
+It hands you the prompt and clears. It does not call a model, upload a file, or cancel a request. For a whole conversation, put it in the footer of a [Chat Thread](/docs/ai/chat-thread).
 
 ## Installation
 
@@ -117,7 +49,7 @@ This behavior has been checked with a keyboard. It has not been checked with a s
 
 ## Usage
 
-The smallest bar takes one handler:
+The smallest bar takes one handler. `chat` in these snippets is your own chat state.
 
 ```tsx
 import { PromptBar } from "@/components/ai/prompt-bar"
@@ -125,7 +57,7 @@ import { PromptBar } from "@/components/ai/prompt-bar"
 <PromptBar placeholder="Write a message…" onSubmit={({ text }) => chat.send(text)} />
 ```
 
-Add `onStop` while a reply is in progress:
+Add `onStop` while a reply is in progress, and leave it out the rest of the time:
 
 ```tsx
 <PromptBar
@@ -144,47 +76,83 @@ Add the extras your product has:
   models={[{ id: "large", label: "Large" }, { id: "small", label: "Small" }]}
   allowAttachments
   accept="image/*,.pdf"
-  onItemSelect={(item, kind) => context.add(kind, item.id)}
   onSubmit={({ text, attachments, model }) => chat.send({ text, attachments, model })}
 />
 ```
 
 Labels are matched against one typed word, so give each source and command a label without spaces.
 
+## Examples
+
+### Files
+
+Each chosen file is a chip that can be removed. Here the page holds the files, with `attachments` and `onAttachmentsChange`.
+
+<ComponentPreview name="prompt-bar-attachments" previewClassName="h-auto min-h-[220px]" />
+
 ### Your own controls
 
-`actions` places controls before Send. Use it for a dictation button that your application wires up, or for a [Context Meter](/docs/ai/context-meter):
+`actions` places controls before Send, such as a web search switch or a [Context Meter](/docs/ai/context-meter).
 
-```tsx
-<PromptBar
-  onSubmit={send}
-  actions={
-    <Button variant="link" size="icon" aria-label="Start dictation" onClick={startDictation}>
-      <MicIcon aria-hidden="true" />
-    </Button>
-  }
-/>
-```
-
-## Examples
+<ComponentPreview name="prompt-bar-actions" previewClassName="h-auto min-h-[200px]" />
 
 ### Stop a reply
 
-This preview has no model. A six-second timer stands in for a reply. Send a prompt, and Stop takes the place of Send until the timer ends or you press it.
+Send a prompt, and Stop takes the place of Send until the reply ends or you press it. A six-second timer stands in for the reply.
 
 <ComponentPreview name="prompt-bar-stop" previewClassName="h-auto min-h-[200px]" />
 
 ### Disabled while a reply is pending
 
-This preview has no model. A two-second timer stands in for a reply, and the bar is disabled until it ends.
+Use `disabled` when a reply cannot be stopped. The bar is off for two seconds after you send.
 
 <ComponentPreview name="prompt-bar-disabled" previewClassName="h-auto min-h-[200px]" />
 
 ### Glow while a reply streams
 
-Wrap the bar in [AI Glow Border](/docs/shaders/ai-glow-border) from `honestui/shaders` to light its edge from the same status that drives Stop: a slow comet while the model thinks, a flowing shimmer while the reply streams, and nothing once it is done. This preview has no model; timers stand in for the first token and the stream, and pressing Stop flashes the edge once.
+Wrap the bar in [AI Glow Border](/docs/shaders/ai-glow-border) to light its edge: a slow comet while the model thinks, a shimmer while the reply streams, and nothing once it is done. Pressing Stop flashes the edge once.
 
 <ComponentPreview name="prompt-bar-glow" previewClassName="h-auto min-h-[240px]" />
+
+## Behavior
+
+### Sending
+
+Send is disabled while there is no text and no file. While someone composes text with an input method editor, <kbd>Enter</kbd> confirms the composition and does not send.
+
+### Suggestions
+
+Typing `@` or `/` at the start of a word opens the list, and typing more filters it. Sources match anywhere in the label, commands match from the start. Choosing an item inserts `@label` or `/label` and calls `onItemSelect`.
+
+Prompt Bar only inserts text. It does not run a command or attach a source. Read the selection from `onItemSelect`, or parse the text you receive.
+
+### Files
+
+`accept` limits the file types the picker offers. Prompt Bar does not check a file's size or type, and does not read or upload it. `onSubmit` receives `File` objects.
+
+### Stopping
+
+Pass `onStop` only while a reply is in progress. Cancelling the request is your application's work. People can write the next prompt during a reply, but <kbd>Enter</kbd> does not send it until `onStop` is gone.
+
+### Disabled
+
+`disabled` blocks typing, attaching, and sending, and keeps the typed text. Stop still works while the bar is disabled.
+
+## Accessibility
+
+The bar is a form with a text area named "Prompt". Every button has a name, and the model button is read as "Model: " followed by the selection. Stop and Send are one button, so focus does not move when a reply starts. After Stop, focus moves to the text area.
+
+Focus stays in the text area while a suggestion list is open. Screen readers are told the active suggestion and how many there are. Pass `labels` to translate any string.
+
+This behavior has been checked with a keyboard. It has not been checked with a screen reader yet, and suggestions on a multi-line field are read differently across them. Test it with the screen readers your product supports before you rely on it.
+
+| Key | Action |
+| --- | --- |
+| <kbd>Enter</kbd> | Send, or choose the active suggestion when the list is open |
+| <kbd>Shift</kbd> + <kbd>Enter</kbd> | Add a line |
+| <kbd>↓</kbd> and <kbd>↑</kbd> | Move through an open list |
+| <kbd>Tab</kbd> | Choose the active suggestion when the list is open |
+| <kbd>Escape</kbd> | Close the list |
 
 ## API reference
 

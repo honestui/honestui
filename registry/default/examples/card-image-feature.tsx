@@ -1,44 +1,43 @@
-import { ArrowRight as ArrowRightIcon, Bell as BellIcon, Sparkles as SparklesIcon } from "honestui/icons"
+import Link from "next/link"
 
+import { AspectRatio } from "@/registry/default/ui/aspect-ratio"
 import { Badge } from "@/registry/default/ui/badge"
 import { Button } from "@/registry/default/ui/button"
-import { Card, CardContent } from "@/registry/default/ui/card"
+import {
+  Card,
+  CardDescription,
+  CardFooter,
+  CardHeader,
+  CardTitle,
+} from "@/registry/default/ui/card"
 
 export default function CardImageFeature() {
   return (
-    <Card className="w-full max-w-xs">
-      <CardContent className="flex flex-col gap-4">
-        <div className="relative h-48 w-full overflow-hidden rounded-lg">
-          <img
-            src="https://picsum.photos/1000/800?grayscale&random=18"
-            alt="Abstract grayscale workspace"
-            className="absolute inset-0 size-full object-cover"
-          />
-        </div>
-
-        <div className="flex items-center justify-between gap-5">
-          <Badge variant="outline">
-            <BellIcon aria-hidden="true" />
-            Trending
-          </Badge>
-          <div className="flex items-center gap-1">
-            <SparklesIcon aria-hidden="true" />
-            <span className="text-xs font-medium text-secondary-foreground">
-              Featured
-            </span>
-          </div>
-        </div>
-
-        <p className="text-sm text-foreground">
-          Simplifying your workflow from day one. Manage your tasks, projects,
-          and team in one place.
-        </p>
-
-        <Button>
-          Get Started
-          <ArrowRightIcon aria-hidden="true" />
+    <Card className="w-full max-w-xs gap-5 overflow-hidden pt-0">
+      <AspectRatio ratio={16 / 9} className="bg-muted">
+        <img
+          src="https://picsum.photos/id/20/800/450?grayscale"
+          alt="Desk with an open magazine and a laptop"
+        />
+      </AspectRatio>
+      <CardHeader>
+        <Badge variant="secondary" className="w-fit">
+          Guide
+        </Badge>
+        <CardTitle>Set up your workspace</CardTitle>
+        <CardDescription>
+          Invite your team, choose a plan, and create the first project.
+        </CardDescription>
+      </CardHeader>
+      <CardFooter>
+        <Button
+          variant="outline"
+          className="w-full"
+          render={<Link href="/docs/get-started" />}
+        >
+          Read the guide
         </Button>
-      </CardContent>
+      </CardFooter>
     </Card>
   )
 }

@@ -1,3 +1,4 @@
+import { Field, FieldLabel } from "@/registry/default/ui/field"
 import {
   NumberField,
   NumberFieldDecrement,
@@ -8,12 +9,15 @@ import {
 
 export default function NumberFieldDemo() {
   return (
-    <NumberField className="w-full max-w-64" defaultValue={0}>
-      <NumberFieldGroup>
-        <NumberFieldDecrement />
-        <NumberFieldInput />
-        <NumberFieldIncrement />
-      </NumberFieldGroup>
-    </NumberField>
+    <Field name="guests" className="w-fit">
+      <FieldLabel>Guests</FieldLabel>
+      <NumberField defaultValue={2} min={1} max={12}>
+        <NumberFieldGroup>
+          <NumberFieldDecrement />
+          <NumberFieldInput />
+          <NumberFieldIncrement />
+        </NumberFieldGroup>
+      </NumberField>
+    </Field>
   )
 }

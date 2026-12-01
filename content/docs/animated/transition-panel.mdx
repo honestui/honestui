@@ -1,13 +1,15 @@
 ---
 title: Transition Panel
-description: Swap between panels with a directional slide while the container springs to each panel's height.
+description: A panel that slides to the next view and resizes smoothly to fit it.
 ---
 
 <ComponentPreview name="transition-panel-demo" />
 
 ## Overview
 
-Transition Panel shows one of several panels at a time. When the active index changes, the outgoing panel slides and blurs away in the direction of travel, the incoming one slides in from the other side, and the container springs to the new panel's height so content below moves smoothly. Use it for steppers, segmented views, and settings sections whose panels differ in length.
+Transition Panel shows one of several panels at a time. Moving forward slides the old panel out one side and the new one in from the other; moving back reverses it. The container resizes to fit, so content below moves smoothly. Use it for step-by-step flows and views of different lengths.
+
+It draws only the panel. For tabs with the control built in, use [Animated Tabs](/docs/animated/animated-tabs).
 
 ## Installation
 
@@ -16,30 +18,50 @@ Transition Panel shows one of several panels at a time. When the active index ch
 ## Usage
 
 ```tsx
+"use client"
+
+import { useState } from "react"
 import { TransitionPanel } from "@/components/animated/transition-panel"
 
-const [active, setActive] = useState(0)
+export function Setup() {
+  const [step, setStep] = useState(0)
 
-<TransitionPanel activeIndex={active}>
-  <div>Account</div>
-  <div>Invite</div>
-  <div>Connect</div>
-</TransitionPanel>
+  return (
+    <div>
+      <TransitionPanel activeIndex={step}>
+        <p>Name your workspace.</p>
+        <p>Invite your team.</p>
+        <p>Connect a repository.</p>
+      </TransitionPanel>
+      <button type="button" disabled={step === 2} onClick={() => setStep(step + 1)}>
+        Next
+      </button>
+    </div>
+  )
+}
 ```
 
-Pass your own `variants` with `enter`, `center`, and `exit` keys to change the motion. Each variant can be a function of the direction, which is `1` when moving to a later panel and `-1` when moving back.
+Only the active panel is on the page. State inside a panel, such as a half-filled field, is lost when people leave it, so keep that state in the parent.
+
+## Examples
+
+### Step by step, moving up and down
+
+Back and Next change the step. Custom `variants` move the panels vertically: each one receives the direction, `1` forward and `-1` back.
+
+<ComponentPreview name="transition-panel-steps" />
 
 ## Accessibility
 
-Transition Panel only animates; it does not add roles. When the panels belong to a tab-like control, give the control `role="tablist"` semantics or use [Animated Tabs](/docs/animated/animated-tabs). With reduced motion enabled, panels cross-fade and the height changes immediately.
+The panel adds no roles and doesn't move focus. Say which step is showing, as in the example, and use buttons with clear names. With reduced motion, panels crossfade and the height changes at once.
 
-## API Reference
+## API reference
 
 <ApiTable>
   <ApiRow name="activeIndex" type="number" required>Index of the visible panel.</ApiRow>
   <ApiRow name="children" type="ReactNode" required>One child per panel.</ApiRow>
   <ApiRow name="variants" type="Variants">Variants with `enter`, `center`, and `exit` keys. Defaults to a directional slide with a blur.</ApiRow>
-  <ApiRow name="transition" type="Transition">Transition for panel enter and exit.</ApiRow>
+  <ApiRow name="transition" type="Transition">Motion transition for panel enter and exit.</ApiRow>
   <ApiRow name="animateHeight" type="boolean" default="true">Springs the container between panel heights.</ApiRow>
   <ApiRow name="className" type="string">Classes for the container.</ApiRow>
   <ApiRow name="panelClassName" type="string">Classes for the wrapper around each panel.</ApiRow>

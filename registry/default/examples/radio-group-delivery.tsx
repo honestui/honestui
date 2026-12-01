@@ -1,16 +1,29 @@
+import { Fieldset, FieldsetLegend } from "@/registry/default/ui/fieldset"
+import { Label } from "@/registry/default/ui/label"
 import { Radio, RadioGroup } from "@/registry/default/ui/radio-group"
 
-const options = ["Standard", "Express", "Overnight"]
+const options = [
+  { value: "standard", label: "Standard" },
+  { value: "express", label: "Express" },
+  { value: "overnight", label: "Overnight" },
+] as const
 
 export default function RadioGroupDelivery() {
   return (
-    <RadioGroup defaultValue="Express" className="rounded-sm border-[0.5px] p-4">
-      {options.map((option) => (
-        <label key={option} className="flex items-center gap-2 text-sm font-medium">
-          <Radio value={option} />
-          {option}
-        </label>
-      ))}
-    </RadioGroup>
+    <Fieldset>
+      <FieldsetLegend>Delivery speed</FieldsetLegend>
+      <RadioGroup
+        name="delivery"
+        defaultValue="express"
+        className="flex-row flex-wrap gap-x-6"
+      >
+        {options.map(({ value, label }) => (
+          <Label key={value}>
+            <Radio value={value} />
+            {label}
+          </Label>
+        ))}
+      </RadioGroup>
+    </Fieldset>
   )
 }

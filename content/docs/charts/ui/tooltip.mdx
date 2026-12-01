@@ -1,54 +1,95 @@
 ---
 title: Tooltip
 metaTitle: Chart tooltip
-description: Show values for the chart point or category under the pointer.
+description: Show the exact values at the point or category under the pointer.
 image: /og/tooltip.png
 ---
 
-Chart tooltips provide supporting detail during pointer exploration. They are not a replacement for a visible summary, labels, or data table when exact values are required to understand the chart.
+<ComponentPreview title="Two surfaces" name="ex-tooltip-surfaces-echarts-bar-chart" previewClassName="max-h-none" />
+
+## Overview
+
+A tooltip shows exact values while someone explores a chart with a pointer. It supports the chart; it does not replace axis labels, a summary, or a table.
 
 ## Usage
 
-Add `<AreaChart.Tooltip />` as a child of the chart root. It reads the chart's data and config from the root, so the default tooltip needs no props.
+Add a `Tooltip` to the chart. It reads the data and labels on its own.
 
 ```tsx
-import { AreaChart } from "honestui/charts"
+import { BarChart, type ChartConfig } from "honestui/charts";
 
-<AreaChart data={data} config={chartConfig}>
-  <AreaChart.Tooltip variant="frosted-glass" roundness="md" position="fixed" />
-</AreaChart>
+const data = [
+  { day: "Mon", online: 182, store: 124 },
+  { day: "Tue", online: 214, store: 131 },
+  { day: "Wed", online: 198, store: 152 },
+];
+
+const chartConfig = {
+  online: { label: "Online orders", colors: { light: ["#2563eb"], dark: ["#60a5fa"] } },
+  store: { label: "Store orders", colors: { light: ["#ea580c"], dark: ["#fb923c"] } },
+} satisfies ChartConfig;
+
+export function OrdersChart() {
+  return (
+    <BarChart data={data} config={chartConfig} className="h-72 w-full">
+      <BarChart.XAxis dataKey="day" />
+      <BarChart.Tooltip />
+      <BarChart.Bar dataKey="online" />
+      <BarChart.Bar dataKey="store" />
+    </BarChart>
+  );
+}
 ```
 
-The canvas tooltip opens from pointer interaction. If the values are required for comprehension or an action, expose them in persistent HTML as well.
+## Examples
 
-## Variants
+### Corner radius
 
-Use `variant` to change the tooltip surface without changing its content.
+Match the roundness of the tooltip to the rest of your interface.
 
-### Default
+<ComponentPreview title="roundness" name="ex-tooltip-corners-echarts-bar-chart" previewClassName="max-h-none" />
 
-<ComponentPreview title="Default tooltip" name="ex-tooltip-default-echarts-bar-chart" />
+### Follow the pointer or stay at the top
 
-### Frosted glass
+`variable` follows the pointer. `fixed` stays near the top and moves only sideways, so it covers less of the plot. Hover each chart to compare.
 
-<ComponentPreview title="Frosted-glass tooltip" name="ex-tooltip-frosted-glass-echarts-bar-chart" />
+<ComponentPreview title="position" name="ex-tooltip-position-echarts-bar-chart" previewClassName="max-h-none" />
 
-## API Reference
+### Values with units
+
+A combo chart's tooltip takes `valueFormatter`, so each series can show its own unit. Hover to see dollars and percentages together.
+
+<ComponentPreview title="valueFormatter" name="ex-echarts-combo-chart" />
+
+## Accessibility
+
+Tooltips need a pointer and are not read by screen readers. Put values people need in visible text or a table.
+
+## API reference
+
+Not every chart takes every prop. Charts not listed here describe their tooltip on their own page.
+
+| Prop | Line and area | Bar and pie | Combo | Scatter |
+| --- | --- | --- | --- | --- |
+| `variant`, `roundness`, `position` | Yes | Yes | Yes | Yes |
+| `cursor` | Yes | No | Yes | No |
+| `defaultIndex` | No | Yes | Yes | Yes |
+| Formatters | No | No | [Combo Chart](/docs/charts/combo-chart/static) | [Scatter Chart](/docs/charts/scatter-chart/static) |
 
 <ApiTable>
   <ApiRow name="variant" type='"default" | "frosted-glass"' default='"default"'>
-    Visual style of the tooltip surface.
+    The tooltip surface.
   </ApiRow>
   <ApiRow name="roundness" type='"sm" | "md" | "lg" | "xl"' default='"lg"'>
-    Corner radius of the tooltip container.
+    The corner radius.
   </ApiRow>
   <ApiRow name="position" type='"variable" | "fixed"' default='"variable"'>
-    `variable` follows the pointer on both axes. `fixed` stays near the top and follows the active horizontal category.
+    `variable` follows the pointer. `fixed` stays near the top and follows the pointer sideways.
   </ApiRow>
   <ApiRow name="cursor" type="boolean" default="true">
-    Shows the axis-pointer line for the active category.
+    Draws a dashed line at the hovered category.
   </ApiRow>
   <ApiRow name="defaultIndex" type="number">
-    Data index shown when the chart first renders, before pointer interaction.
+    The index of the row whose tooltip is open before anyone hovers.
   </ApiRow>
 </ApiTable>

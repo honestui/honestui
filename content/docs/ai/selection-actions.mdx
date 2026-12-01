@@ -11,46 +11,7 @@ lastModified: "2026-10-13"
 
 Selection Actions is a small bar of edits for selected text: Improve, Shorten, or an instruction the person types. While the edit runs it shows progress. When the edit returns, it asks the person to keep or discard it.
 
-The bar is the controls only. Tracking the selection, placing the bar near it, making the edit, and showing the rewritten text are your application's work. You tell the bar where things stand through `status`.
-
-## Anatomy
-
-<Anatomy title="SelectionActions">
-  <AnatomyItem name="Actions" description="One button for each edit you offer" />
-  <AnatomyItem name="Prompt" description="A field for a typed instruction, when you handle it" />
-  <AnatomyItem name="Status" description="Working, or an error" />
-  <AnatomyItem name="Decision" description="Keep, Discard, and Try again" />
-</Anatomy>
-
-Installing `selection-actions` brings [Button](/docs/components/button) and [Text Shimmer](/docs/animated/text-shimmer) along as registry dependencies.
-
-## Behavior
-
-### Status
-
-- `idle` shows the actions and the prompt field.
-- `working` shows a shimmering label and no controls.
-- `result` shows Keep and Discard.
-- `error` shows a message and Discard.
-
-Pass `onRetry` to add Try again to a result or an error. After an error, Try again comes first, because it is the recovery. While working or after an error, the bar keeps the width it had with its actions, so it does not jump.
-
-### Prompt
-
-Pass `onPrompt` to add the field. Send is disabled while it is empty, and the field clears after sending.
-
-## Accessibility
-
-The bar is a toolbar with a name. Working and the error are announced through a status that stays mounted. The prompt field has a name, and Send is a submit button.
-
-When the status changes, the buttons under focus are replaced. If focus was in the bar, the bar moves it for you: to the bar itself while working, to Keep on a result, and to Try again (or Discard) after an error. Focus elsewhere on the page is never moved.
-
-With reduced motion, the working label does not shimmer.
-
-| Key | Action |
-| --- | --- |
-| <kbd>Tab</kbd> | Move across the actions, the prompt field, and the decision buttons |
-| <kbd>Enter</kbd> | Send the typed instruction, or activate the focused button |
+The bar is the controls only. Your application tracks the selection, places the bar near it, makes the edit, and shows the new text. To review proposed changes to records, use [Diff Table](/docs/ai/diff-table).
 
 ## Installation
 
@@ -86,32 +47,86 @@ With reduced motion, the working label does not shimmer.
 
 </CodeTabs>
 
+Installing `selection-actions` also installs [Button](/docs/components/button), [Input](/docs/components/input), and [Text Shimmer](/docs/animated/text-shimmer).
+
 ## Usage
 
 ```tsx
-import { SelectionActions } from "@/components/ai/selection-actions"
+import * as React from "react"
 
-<SelectionActions
-  status={edit.status}
-  actions={[
-    { id: "improve", label: "Improve" },
-    { id: "shorten", label: "Shorten" },
-  ]}
-  onAction={(actionId) => edit.run(actionId, selection.text)}
-  onPrompt={(instruction) => edit.runCustom(instruction, selection.text)}
-  onKeep={edit.accept}
-  onDiscard={edit.reject}
-  onRetry={edit.retry}
-/>
+import { SelectionActions, type SelectionActionsStatus } from "@/components/ai/selection-actions"
+
+type Props = {
+  text: string
+  /** Your model call. Returns the edited text. */
+  rewrite: (text: string, instruction: string) => Promise<string>
+  onChange: (text: string) => void
+}
+
+export function EditBar({ text, rewrite, onChange }: Props) {
+  const [status, setStatus] = React.useState<SelectionActionsStatus>("idle")
+  const [result, setResult] = React.useState("")
+
+  const run = async (instruction: string) => {
+    setStatus("working")
+    try {
+      setResult(await rewrite(text, instruction))
+      setStatus("result")
+    } catch {
+      setStatus("error")
+    }
+  }
+
+  return (
+    <div>
+      <p>{status === "result" ? result : text}</p>
+      <SelectionActions
+        status={status}
+        actions={[
+          { id: "improve", label: "Improve" },
+          { id: "shorten", label: "Shorten" },
+        ]}
+        onAction={run}
+        onPrompt={run}
+        onKeep={() => {
+          onChange(result)
+          setStatus("idle")
+        }}
+        onDiscard={() => setStatus("idle")}
+      />
+    </div>
+  )
+}
 ```
+
+Set `status` from your edit. Pass `onPrompt` to add the field for a typed instruction, and `onRetry` to add Try again to a result or an error.
 
 ## Examples
 
-### A failed edit
+### States
 
-The error state, with Try again.
+Ready shows the actions. Working shows progress and no controls. A result asks for a decision, and an error puts Try again first. Without `onRetry`, an error shows only Discard.
 
-<ComponentPreview name="selection-actions-error" previewClassName="h-auto min-h-[140px]" />
+<ComponentPreview name="selection-actions-states" previewClassName="h-auto min-h-[300px]" />
+
+### On selected text
+
+The bar appears when someone selects part of the draft, and replaces only that part. The edits here are fixed rules in place of a model.
+
+<ComponentPreview name="selection-actions-textarea" previewClassName="h-auto min-h-[260px]" />
+
+## Accessibility
+
+The bar is a toolbar with a name. Working and the error are announced through a status that stays mounted. The prompt field has a name, and Send is a submit button.
+
+When the status changes, the buttons under focus are replaced. If focus was in the bar, the bar moves it for you: to the bar itself while working, to Keep on a result, and to Try again (or Discard) after an error. Focus elsewhere on the page is never moved.
+
+With reduced motion, the working label does not shimmer.
+
+| Key | Action |
+| --- | --- |
+| <kbd>Tab</kbd> | Move across the actions, the prompt field, and the decision buttons |
+| <kbd>Enter</kbd> | Send the typed instruction, or activate the focused button |
 
 ## API reference
 
@@ -121,11 +136,19 @@ Accepts native div props beyond those listed.
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `actions` | `SelectionAction[]` | Required | Each has `id`, `label`, and an optional `icon`. |
-| `status` | `"idle" \| "working" \| "result" \| "error"` | `"idle"` | Where the edit stands. |
+| `actions` | `SelectionAction[]` | Required | The edits offered, in order. |
+| `status` | `SelectionActionsStatus` | `"idle"` | Where the edit stands. |
 | `onAction` | `(actionId: string) => void` | Required | Runs when an action is pressed. |
 | `onPrompt` | `(instruction: string) => void` | None | Passing it adds the prompt field. |
 | `onKeep` | `() => void` | Required | Accepts the result. |
 | `onDiscard` | `() => void` | Required | Rejects the result, or dismisses an error. |
 | `onRetry` | `() => void` | None | Passing it adds Try again. |
 | `labels` | `Partial<SelectionActionsLabels>` | English | The toolbar name, field names, status messages, and button names. |
+
+### Types
+
+| Export | Shape |
+| --- | --- |
+| `SelectionAction` | `id`, `label`, and an optional `icon` |
+| `SelectionActionsStatus` | `"idle"`, `"working"`, `"result"`, or `"error"` |
+| `SelectionActionsLabels` | `toolbar`, `prompt`, `promptPlaceholder`, `send`, `working`, `keep`, `discard`, `retry`, `error` |

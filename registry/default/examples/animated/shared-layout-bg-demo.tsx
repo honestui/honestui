@@ -15,7 +15,7 @@ export default function SharedLayoutBgDemo() {
         <a
           key={label}
           href={`#${label.toLowerCase()}`}
-          className="group block w-full px-1 py-2.5 outline-none"
+          className="group block w-full rounded-[10px] px-1 py-2.5 outline-none focus-visible:ring-2 focus-visible:ring-ring"
         >
           <span className="flex w-full items-center justify-between gap-4">
             <span className="min-w-0">

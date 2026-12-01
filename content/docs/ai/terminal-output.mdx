@@ -1,7 +1,7 @@
 ---
 title: Terminal Output
 metaTitle: React Terminal Output with Streaming and Exit Status
-description: Show a command an agent ran and its output as it streams, with the exit status and a copy button.
+description: Show a command an agent ran and its output as it arrives, with the exit status and a copy button.
 lastModified: "2026-11-26"
 ---
 
@@ -9,48 +9,9 @@ lastModified: "2026-11-26"
 
 ## Overview
 
-Terminal Output shows a command an agent ran and what it printed. Append to `lines` as output arrives; the block follows the newest line, shows how long the command has been running, and reports the exit code when you pass it.
+Terminal Output shows a command an agent ran and what it printed. It follows the newest line as output arrives, shows how long the command has been running, and says how it ended.
 
-Output is shown as plain text, with its spacing kept. Strip ANSI color codes before passing lines in. Error output is passed with `stream: "stderr"` and shows in the danger color.
-
-## Anatomy
-
-<Anatomy title="TerminalOutput">
-  <AnatomyItem name="Header" description="The working directory, the prompt sign, the command, the status, and Copy" />
-  <AnatomyItem name="Output" description="The lines, in a scrolling block that follows the newest one" />
-  <AnatomyItem name="Jump to latest" description="A button that appears when the reader scrolls up while output arrives" />
-</Anatomy>
-
-## Behavior
-
-### Running
-
-While `exitCode` is missing, the command counts as running. The header shows a spinner and a clock that counts whole seconds from `startedAt`, or from when the block first showed. Pass `running` for a command that finished without an exit code.
-
-### Exit status
-
-When the command finishes, the header shows "Exit 0" and the `duration`, in the secondary color. A nonzero exit turns the status the danger color. A finished command is announced once, as "Command finished" or with its exit code.
-
-### Following output
-
-The output scrolls itself to the newest line while the reader is at the end. Scrolling up stops it, and a Jump to latest button appears at the bottom; it scrolls back down and resumes following.
-
-### Long output
-
-Once the command finishes, output longer than `collapsedLines` shows only its last lines, under a row that says how many earlier lines are hidden. That row shows them all, and Show less folds them away again. While the command runs, every line stays.
-
-### Copy
-
-Copy puts the output on the clipboard, without the command, and the icon becomes a check for a moment. If the browser refuses clipboard access, the block says "Copy failed".
-
-## Accessibility
-
-The block is a figure captioned by the command. The output is a group named "Output"; when it scrolls, it takes focus so it can be scrolled from the keyboard. The prompt sign is hidden from assistive technology. Status changes are announced through a polite status, and error lines are marked by color and by their own text.
-
-| Key | Action |
-| --- | --- |
-| <kbd>Tab</kbd> | Move to Copy, Show earlier lines, the output, and Jump to latest |
-| Arrow keys | Scroll the focused output |
+Use it for the full output of one command. Use [Tool Chips](/docs/ai/tool-chips) for a short list of everything the agent did, [Test Results](/docs/ai/test-results) for a test run, and [Stack Trace](/docs/ai/stack-trace) for one error.
 
 ## Installation
 
@@ -86,29 +47,63 @@ The block is a figure captioned by the command. The output is a group named "Out
 
 </CodeTabs>
 
+Installing `terminal-output` also installs [Button](/docs/components/button).
+
 ## Usage
 
 ```tsx
 import { TerminalOutput } from "@/components/ai/terminal-output"
 
-<TerminalOutput command={run.command} lines={run.lines} startedAt={run.startedAt} />
-
 <TerminalOutput
   command="npm test"
   cwd="~/app"
-  lines={run.lines}
-  exitCode={run.exitCode}
-  duration={run.duration}
+  lines={[
+    { text: "✓ rounds to two decimals" },
+    { text: "✗ keeps the currency", stream: "stderr" },
+  ]}
+  exitCode={1}
+  duration={2400}
 />
 ```
+
+While `exitCode` is missing, the command counts as running. Append to `lines` as output arrives, and pass `exitCode` when it ends. Pass `startedAt` so the clock counts from the real start.
+
+Output is plain text with its spacing kept. Remove terminal color codes before passing lines. Lines with `stream: "stderr"` show in the danger color.
 
 ## Examples
 
 ### Failure
 
-A test run that exited with 1. Its passing lines fold away, and the failure stays in view.
+An exit code other than 0 turns the status the danger color. Once a command ends, long output shows only its last lines, so the failure stays in view. A row opens the rest.
 
 <ComponentPreview name="terminal-output-failure" previewClassName="h-auto min-h-[340px]" />
+
+### No output, or no exit code
+
+A command can end without printing anything. If you never learn its exit code, pass `running={false}`. Copy is disabled when there is nothing to copy.
+
+<ComponentPreview name="terminal-output-quiet" previewClassName="h-auto min-h-[240px]" />
+
+### With an action
+
+`actions` adds your own controls to the header, here a button that stops a running server.
+
+<ComponentPreview name="terminal-output-actions" previewClassName="h-auto min-h-[240px]" />
+
+## Behavior
+
+Scrolling up stops the output from following the newest line. Jump to latest scrolls back down and starts it again.
+
+Copy copies the output without the command. If the browser refuses, the block says "Copy failed".
+
+## Accessibility
+
+The block is a figure captioned by the command. The output is a group named "Output"; when it scrolls, it takes focus so it can be scrolled from the keyboard. The prompt sign is hidden from assistive technology. The end of the command is announced once, as "Command finished" or with its exit code. Error lines are marked only by color, so keep words such as "error" in the text.
+
+| Key | Action |
+| --- | --- |
+| <kbd>Tab</kbd> | Move to Copy, Show earlier lines, the output, and Jump to latest |
+| Arrow keys | Scroll the focused output |
 
 ## API reference
 
@@ -118,15 +113,15 @@ Accepts native figure props beyond those listed.
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `command` | string | Required | The command that ran. |
+| `command` | `string` | Required | The command that ran. |
 | `lines` | `TerminalLine[]` | Required | The output, in order. |
-| `cwd` | string | None | The working directory, shown before the command. |
-| `exitCode` | number | None | The exit code. Missing means running. |
-| `running` | boolean | `exitCode === undefined` | Overrides the running state. |
-| `startedAt` | number | When it first showed | When the command started, in epoch milliseconds. |
-| `duration` | number | None | How long it took, in milliseconds. |
-| `collapsedLines` | number | `20` | How many last lines a finished command shows before it is expanded. |
-| `actions` | ReactNode | None | Controls for the header, placed before Copy. |
+| `cwd` | `string` | None | The working directory, shown before the command. |
+| `exitCode` | `number` | None | The exit code. Missing means running. |
+| `running` | `boolean` | `exitCode === undefined` | Overrides the running state. |
+| `startedAt` | `number` | When it first showed | When the command started, in epoch milliseconds. |
+| `duration` | `number` | None | How long it took, in milliseconds. |
+| `collapsedLines` | `number` | `20` | How many last lines a finished command shows before it is expanded. |
+| `actions` | `ReactNode` | None | Controls for the header, placed before Copy. |
 | `onCopy` | `(text: string) => void` | None | Runs after the output reaches the clipboard. |
 | `labels` | `Partial<TerminalOutputLabels>` | English | States, counts, and the duration format. |
 
@@ -135,3 +130,4 @@ Accepts native figure props beyond those listed.
 | Export | Shape |
 | --- | --- |
 | `TerminalLine` | `text`, and optional `stream` of `"stdout"` or `"stderr"` |
+| `TerminalOutputLabels` | `output`, `copy`, `copied`, `copyFailed`, `running`, `jumpToLatest`, `exitCode`, `showEarlier`, `showLess`, `finished`, `formatDuration` |

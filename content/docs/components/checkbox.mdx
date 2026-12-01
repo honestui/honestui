@@ -1,52 +1,21 @@
 ---
 title: Checkbox
-description: Let people turn independent options on or off or select several related choices.
+description: Let people turn an option on or off, or choose several options from a list.
 
 links:
   doc: https://base-ui.com/react/components/checkbox#api-reference
 ---
 
-<ComponentPreview name="checkbox-demo" />
+<ComponentPreview
+  name="checkbox-demo"
+  previewClassName="h-auto min-h-[200px]"
+/>
 
 ## Overview
 
-Use a checkbox when each option stands on its own and any combination of states is valid: preferences, permissions, filters, notification channels, optional add-ons. Because every checkbox toggles independently, people can select none, some, or all of a set without breaking anything.
+A checkbox turns one option on or off. In a list, people can check any number of options, including none. Use it for preferences, permissions, filters, and agreeing to terms.
 
-Use a radio group when exactly one option must be chosen from a visible set — see [Don't do this](#dont-do-this) for what happens when the two get mixed up. Use Switch for a single setting that takes effect immediately rather than as part of a form submission.
-
-`CheckboxGroup` shares one value across several checkboxes and ships in the same file. It is covered under [Examples](#examples) below.
-
-## Anatomy
-
-A checkbox has an input, a visual indicator, a label, an optional description, and a state. The indicator draws a checkmark when checked and a dash when indeterminate; both are inline SVGs so they inherit text color and scale with the control. The label should make sense read on its own, because screen readers announce checkboxes by their label text alone.
-
-A group holds several checkboxes that answer one question and submits one shared array value. A group needs its own visible label — through `aria-labelledby`, a `Fieldset` legend, or surrounding heading — so people know what the choices are about before reading the first option.
-
-## States
-
-**Checked / unchecked.** Checked boxes fill with the accent background and drop their border. Unchecked boxes show a bordered surface with a subtle hover state.
-
-**Indeterminate.** Set `indeterminate` to show the dash. The hidden input receives `aria-checked="mixed"`, so screen readers announce it as partially checked rather than silently disagreeing with the visual. Indeterminate is a display state: clicking an indeterminate checkbox checks or unchecks it like any other toggle, so your code decides what happens to the children.
-
-**Disabled.** Disabled items keep their current visual state but dim to half opacity, show a not-allowed cursor, are skipped by keyboard focus, and submit no value. Use them for options that are visible but unavailable in the current context.
-
-**Read-only.** `readOnly` keeps the checkbox in the tab order and submits its value but ignores clicks, with a default cursor and reduced opacity. Prefer disabled for unavailable options; prefer read-only when the value exists and must be submitted but must not change here.
-
-**Invalid.** Setting `aria-invalid="true"` switches the border and checked fill to the danger colors, so validation reaches assistive technology as well as the eye. Pair it with error text that says what to fix.
-
-## Accessibility
-
-The checkbox renders a span with `role="checkbox"` plus a visually hidden native input, wrapped in a `Label`. Press <kbd>Space</kbd> to toggle; <kbd>Enter</kbd> also activates it because Base UI gives the element button-style key handling. Focus moves with <kbd>Tab</kbd> and shows a visible ring only for keyboard focus (`focus-visible`).
-
-Always wrap the checkbox in a `Label` (or connect one with `htmlFor`). Text sitting next to a checkbox without label association is invisible to screen readers and does not extend the click target. Wrapping in a `Label` makes the whole phrase clickable, which matters more than the control's own size.
-
-The rendered box is 16 px (`size="large"`) or 12 px (`size="small") — well under the 44 px comfortable touch target. The component adds no coarse-pointer expansion layer itself, so rely on the wrapping label for tap area, and give adjacent labels vertical breathing room in dense lists.
-
-Group checkboxes under a visible question. Each item needs its own label; a parent or select-all checkbox needs text that explains what it covers, because the indeterminate mark alone carries no meaning out of context.
-
-Colors come from `--hui-*` theme tokens, so hover, checked, danger, and disabled surfaces adapt to dark mode automatically. Layout uses logical properties, so nothing needs mirroring for right-to-left locales; keep custom indentation symmetric with logical utilities such as `ms-4`.
-
-Long labels wrap inside the `Label`; they never truncate or push the indicator out of line. For multi-line content, use the card layout shown in [Card style](#card-style) instead of cramming prose into a single label line.
+Use a [Radio Group](/docs/components/radio-group) when people must choose exactly one option. Use a [Switch](/docs/components/switch) for a setting that takes effect right away.
 
 ## Installation
 
@@ -69,7 +38,7 @@ Long labels wrap inside the `Label`; they never truncate or push the indicator o
 <Step>Install the following dependencies:</Step>
 
 ```bash
-npm install @base-ui/react
+npm install @base-ui/react class-variance-authority
 ```
 
 <Step>Copy and paste the following code into your project.</Step>
@@ -87,14 +56,9 @@ npm install @base-ui/react
 ## Usage
 
 ```tsx
-import { Checkbox, CheckboxGroup } from "@/components/ui/checkbox";
+import { Checkbox } from "@/components/ui/checkbox";
+import { Label } from "@/components/ui/label";
 ```
-
-```tsx
-<Checkbox />
-```
-
-A bare `<Checkbox />` has no accessible name. Wrap it in a `Label`, or pass `aria-label` when no visible label fits:
 
 ```tsx
 <Label>
@@ -103,38 +67,123 @@ A bare `<Checkbox />` has no accessible name. Wrap it in a `Label`, or pass `ari
 </Label>
 ```
 
-Use controlled state (`checked` + `onCheckedChange`) only when the application owns the value; `defaultChecked` covers most forms.
+Put the checkbox inside a `Label` so its name is read and the whole line can be clicked. With no visible label, pass `aria-label`.
+
+`defaultChecked` sets the starting state. To keep the state yourself, pass `checked` and `onCheckedChange` together:
+
+```tsx
+const [subscribed, setSubscribed] = React.useState(false);
+
+<Label>
+  <Checkbox checked={subscribed} onCheckedChange={setSubscribed} />
+  Email me about new comments
+</Label>
+```
+
+## Examples
+
+### States
+
+A disabled checkbox cannot be changed and is not submitted. A read-only one has a gray fill; it cannot be changed but is submitted. A partly checked one stands for a list with only some options checked.
+
+<ComponentPreview
+  name="checkbox-states"
+  previewClassName="h-auto min-h-[200px]"
+/>
+
+### Sizes
+
+Use small (12px) in dense tables and large (16px) elsewhere.
+
+<ComponentPreview
+  name="checkbox-sizes"
+  previewClassName="h-auto min-h-[200px]"
+/>
+
+### With a description
+
+Use a short label and explain the rest below it.
+
+<ComponentPreview
+  name="checkbox-with-description"
+  previewClassName="h-auto min-h-[200px]"
+/>
+
+### Card
+
+The whole card is the label, so people can click anywhere on it.
+
+<ComponentPreview name="checkbox-card" previewClassName="h-auto" />
+
+### Required in a form
+
+Submit without checking the box to see the error. [Field](/docs/components/field) connects the label and the message.
+
+<ComponentPreview name="checkbox-form" />
+
+### Group
+
+`CheckboxGroup` keeps the checked options as one list. Options stack by default and can also sit in a row.
+
+<ComponentPreview
+  name="checkbox-group-demo"
+  previewClassName="h-auto min-h-[200px]"
+/>
+
+### Select all
+
+Mark one checkbox as the `parent` and list every option in `allValues`. The parent checks or clears them all, and shows a dash when only some are checked.
+
+<ComponentPreview
+  name="checkbox-group-parent"
+  previewClassName="h-auto min-h-[200px]"
+/>
+
+### Select all with levels
+
+Put one group inside another for permissions that have their own options.
+
+<ComponentPreview name="checkbox-group-nested-parent" />
+
+### Group in a form
+
+Each checked option is submitted under the field's name. Read them with `formData.getAll("emails")`.
+
+<ComponentPreview name="checkbox-group-form" />
+
+## Anatomy
+
+```tsx
+<CheckboxGroup>
+  <Label>
+    <Checkbox />
+  </Label>
+</CheckboxGroup>
+```
+
+`CheckboxGroup` comes from the same file as `Checkbox` and is only needed for a list that shares one value.
+
+## Accessibility
+
+| Key | Result |
+| --- | --- |
+| <kbd>Tab</kbd> | Move to the next checkbox |
+| <kbd>Space</kbd> | Check or clear it |
+| <kbd>Enter</kbd> | Submit the form the checkbox is in |
+
+- Name a group with `aria-labelledby`, `aria-label`, or a [Fieldset](/docs/components/fieldset) legend.
+- Write labels that make sense alone. A parent needs text that says what it covers, such as "All emails".
+- The box is smaller than a finger. On touch screens, the label provides the space to tap.
+- `aria-invalid` adds the red border. Write what is wrong next to it.
 
 ## Don't do this
 
-### Choosing one option from many
+### Text that is not connected
 
 ```tsx
 // Bad
-<Label><Checkbox value="sm" /> Small</Label>
-<Label><Checkbox value="md" /> Medium</Label>
-<Label><Checkbox value="lg" /> Large</Label>
-```
-
-```tsx
-// Good
-<RadioGroup defaultValue="md">
-  <Label><Radio value="sm" /> Small</Label>
-  <Label><Radio value="md" /> Medium</Label>
-  <Label><Radio value="lg" /> Large</Label>
-</RadioGroup>
-```
-
-Checkboxes promise independence: people expect to tick two sizes or none at all. When options are mutually exclusive, checkboxes invite invalid combinations and hide the constraint until validation fails. A radio group makes "exactly one" part of the interface instead of an error message.
-
-### Label text that isn't connected
-
-```tsx
-// Bad
-<div className="flex items-center gap-2">
-  <Checkbox />
-  <span>Email me about new comments</span>
-</div>
+<Checkbox />
+<span>Email me about new comments</span>
 ```
 
 ```tsx
@@ -145,93 +194,53 @@ Checkboxes promise independence: people expect to tick two sizes or none at all.
 </Label>
 ```
 
-Unassociated text is decoration as far as assistive technology is concerned: the checkbox is announced as an unnamed "checkbox", and tapping the words does nothing. Wrapping both in a `Label` names the control and turns the entire phrase into the click and touch target.
+In the first version, the checkbox has no name and clicking the text does nothing.
 
-### Controlled state without a handler
+### Choosing exactly one
 
 ```tsx
 // Bad
-<Checkbox checked={subscribed} />
-
-// Good
-<Checkbox
-  checked={subscribed}
-  onCheckedChange={(next) => setSubscribed(next)}
-/>
-
-// Good, if you don't need app state
-<Checkbox defaultChecked={subscribed} />
+<Label><Checkbox value="daily" /> Daily</Label>
+<Label><Checkbox value="weekly" /> Weekly</Label>
 ```
 
-Passing `checked` without `onCheckedChange` creates a control that ignores every click while looking broken to the person using it. If React state is not required, let the checkbox own its state with `defaultChecked` and read the result from form data.
+```tsx
+// Good
+<RadioGroup defaultValue="daily">
+  <Label><Radio value="daily" /> Daily</Label>
+  <Label><Radio value="weekly" /> Weekly</Label>
+</RadioGroup>
+```
 
-## Examples
-
-Examples cover disabled, described, card-style, and form-connected checkboxes, followed by group patterns including parent and nested-parent selection.
-
-For accessible labeling and validation, use `Field` to connect a checkbox with its label, description, and error. See the [Field examples](/docs/components/field#examples).
-
-### Disabled
-
-Both unchecked and pre-checked items stay readable but reject interaction.
-
-<ComponentPreview name="checkbox-disabled" />
-
-### With Description
-
-<ComponentPreview name="checkbox-with-description" />
-
-### Card Style
-
-The whole card is one `Label`, so the description extends the tap target too.
-
-<ComponentPreview name="checkbox-card" />
-
-### Form Integration
-
-Field provides accessible labeling and validation structure for form controls. Use it with `Form` to submit values.
-
-<ComponentPreview name="checkbox-form" />
-
-## Checkbox Group
-
-Checkbox Group is included in the same component file. It manages a single `string[]` value across its items and lays them out vertically by default; `orientation="horizontal"` wraps items in a row. Pass `allValues` to enable a `parent` checkbox that selects and clears every item, with the indeterminate mark appearing automatically while only some children are selected.
-
-### Basic Group
-
-<ComponentPreview name="checkbox-group-demo" />
-
-### With Disabled Item
-
-<ComponentPreview name="checkbox-group-disabled" />
-
-### Parent Checkbox
-
-The parent selects all children and reports partial selection with the indeterminate dash.
-
-<ComponentPreview name="checkbox-group-parent" />
-
-### Nested Parent Checkbox
-
-Parent groups can contain child groups for hierarchical permissions.
-
-<ComponentPreview name="checkbox-group-nested-parent" />
-
-### Group Form Integration
-
-<ComponentPreview name="checkbox-group-form" />
+People expect to be able to check both.
 
 ## API reference
 
-`Checkbox` and `CheckboxGroup` forward their matching Base UI props and add Honest UI styling:
+### Checkbox
 
-| Component | Prop | Values | Default |
+| Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `Checkbox` | `size` | `large`, `small` | `large` |
-| `CheckboxGroup` | `orientation` | `vertical`, `horizontal` | `vertical` |
+| `size` | `"large" \| "small"` | `"large"` | 16px or 12px. |
+| `checked` | `boolean` | None | Whether it is checked, when you control it. |
+| `defaultChecked` | `boolean` | `false` | Whether it starts checked. |
+| `onCheckedChange` | `(checked: boolean, eventDetails) => void` | None | Runs when it is checked or cleared. |
+| `indeterminate` | `boolean` | `false` | Shows a dash. It stays until you change the prop. |
+| `parent` | `boolean` | `false` | Controls every option in a group that has `allValues`. |
+| `disabled` | `boolean` | `false` | Cannot be focused, changed, or submitted. |
+| `readOnly` | `boolean` | `false` | Can be focused and submitted, but not changed. |
+| `required` | `boolean` | `false` | Must be checked to submit the form. |
+| `name` / `value` | `string` | None | What is submitted. In a group, `value` identifies the option. |
+| `uncheckedValue` | `string` | None | Submitted when it is not checked. Without it, nothing is. |
 
-On `Checkbox`: use `checked`/`onCheckedChange` or `defaultChecked` for state, `indeterminate` for the mixed visual, `parent` for select-all behavior inside a group, and `name`/`value`/`uncheckedValue` for form submission. An unchecked checkbox submits nothing unless you set `uncheckedValue`. `disabled` removes the item from interaction entirely; `readOnly` blocks changes while keeping the value submittable.
+### CheckboxGroup
 
-On `CheckboxGroup`: `value`/`onValueChange` hold the selected id array, `defaultValue` seeds it uncontrolled, and `allValues` defines the full set used by parent checkboxes.
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `orientation` | `"vertical" \| "horizontal"` | `"vertical"` | Stacks the options or places them in a row. |
+| `value` | `string[]` | None | Checked options, when you control them. |
+| `defaultValue` | `string[]` | None | Options that start checked. |
+| `onValueChange` | `(value: string[], eventDetails) => void` | None | Runs when the checked options change. |
+| `allValues` | `string[]` | None | Every option. Needed for a `parent` checkbox. |
+| `disabled` | `boolean` | `false` | Disables every option. |
 
-See the [Base UI Checkbox API](https://base-ui.com/react/components/checkbox#api-reference) and [Checkbox Group API](https://base-ui.com/react/components/checkbox-group#api-reference).
+Both accept the matching [Base UI Checkbox](https://base-ui.com/react/components/checkbox#api-reference) and [Checkbox Group](https://base-ui.com/react/components/checkbox-group#api-reference) props.

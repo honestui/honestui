@@ -1,26 +1,33 @@
-import {
-  Field,
-  FieldControl,
-  FieldDescription,
-  FieldLabel,
-} from "@/registry/default/ui/field"
+"use client"
+
+import * as React from "react"
+
+import { Field, FieldControl, FieldLabel } from "@/registry/default/ui/field"
 import { Fieldset, FieldsetLegend } from "@/registry/default/ui/fieldset"
+import { Switch } from "@/registry/default/ui/switch"
 
 export default function FieldsetDisabled() {
+  const [isCompany, setIsCompany] = React.useState(false)
+
   return (
-    <Fieldset disabled className="max-w-sm rounded-sm border-[0.5px] p-4">
-      <FieldsetLegend>Billing details</FieldsetLegend>
+    <div className="grid w-full max-w-sm gap-6">
       <Field>
-        <FieldLabel>Company</FieldLabel>
-        <FieldControl defaultValue="Acme Inc." />
-        <FieldDescription>
-          Locked while the workspace plan is paused.
-        </FieldDescription>
+        <FieldLabel>
+          <Switch checked={isCompany} onCheckedChange={setIsCompany} />
+          I am buying for a company
+        </FieldLabel>
       </Field>
-      <Field>
-        <FieldLabel>Tax ID</FieldLabel>
-        <FieldControl defaultValue="US-123456789" />
-      </Field>
-    </Fieldset>
+      <Fieldset disabled={!isCompany}>
+        <FieldsetLegend>Company details</FieldsetLegend>
+        <Field>
+          <FieldLabel>Company</FieldLabel>
+          <FieldControl defaultValue="Aurora Labs" />
+        </Field>
+        <Field>
+          <FieldLabel>Tax ID</FieldLabel>
+          <FieldControl placeholder="US-123456789" />
+        </Field>
+      </Fieldset>
+    </div>
   )
 }

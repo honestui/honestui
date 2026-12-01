@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { BookOpen as BookOpenIcon, Link as LinkIcon } from "honestui/icons";
 
 import { Card, CardContent } from "@/registry/default/ui/card";
@@ -38,4 +39,3 @@ export default function CardResourceLink() {
     </Card>
   );
 }
-import Link from "next/link";

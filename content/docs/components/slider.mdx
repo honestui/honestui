@@ -1,46 +1,18 @@
 ---
 title: Slider
-description: Choose one value or a range along a bounded scale.
+description: A track with a handle that people drag to choose a value or a range.
 
 links:
   doc: https://base-ui.com/react/components/slider#api-reference
 ---
 
-<ComponentPreview name="slider-demo" />
+<ComponentPreview name="slider-demo" previewClassName="min-h-56 sm:min-h-56" />
 
 ## Overview
 
-Use a Slider when people adjust a value on a bounded scale and seeing the range helps: volume, opacity, price bounds, thresholds, percentages. Dragging to an approximate position is faster than typing when precision matters less than direction — "a bit louder", "somewhere between $20 and $40".
+Use Slider when people pick a rough position on a scale and the exact number matters less: volume, opacity, a price range. It works best with a small number of steps and a visible value.
 
-When the exact number is the point, use Number Field instead, or pair it with a slider so each input style covers the other's weakness. A slider with no visible value hides the one thing keyboard users cannot verify, so show the number whenever it would be read.
-
-## Anatomy
-
-A slider has a track, a filled indicator, thumbs, an optional value display, and the scale defined by `min`, `max`, and `step`. The thumb is a white disc (20 px in the default `size="large"`) that scales up and lifts while dragged or pressed; `size="small"` renders a slimmer pill for dense layouts.
-
-The component renders the track, indicator, and one thumb per value automatically — pass two values for a range slider and it renders two thumbs without extra markup. The root also sets `data-variant="range"` or `"single"`, which styling can target.
-
-## Behavior
-
-**Values and steps.** `min` defaults to 0 and `max` to 100; `step` defaults to 1 and supports decimals. Keyboard movement snaps to multiples of `step` measured from `min`, and <kbd>Page Up</kbd>/<kbd>Page Down</kbd> or <kbd>Shift</kbd>+arrows jump by `largeStep` (10 by default). Keep `(max − min)` divisible by `step` so the ends of the track are reachable exactly.
-
-**Range sliders.** Two thumbs bound a range. `minStepsBetweenValues` keeps them apart by a minimum distance, and `thumbCollisionBehavior` decides what happens when they meet: `push` (default) shoves the neighbor, `swap` exchanges their places, `none` blocks the move.
-
-**Commit timing.** `onValueChange` fires continuously while dragging; `onValueCommitted` fires on release. Do expensive work — network requests, filtering large lists — on commit, not on every intermediate value.
-
-**Disabled.** `disabled` dims the whole control to half opacity and ignores pointer events. Disabled sliders keep their last value visible, so they suit locked settings better than hidden ones.
-
-## Accessibility
-
-Each thumb renders a hidden native range input, so assistive technology announces it as a slider with its current value, minimum, maximum, and step. Focus lands directly on the active thumb, and the focus ring draws around the thumb visual only for keyboard focus.
-
-Full keyboard support per thumb: <kbd>Arrow</kbd> keys step by `step` (<kbd>Shift</kbd>+<kbd>Arrow</kbd> steps by `largeStep`), <kbd>Page Up</kbd>/<kbd>Page Down</kbd> step by `largeStep`, and <kbd>Home</kbd>/<kbd>End</kbd> jump to the extremes (respecting the neighboring thumb's position in ranges). In vertical orientation <kbd>Arrow Up</kbd> increases; horizontal arrows also work in both orientations.
-
-Name the slider through a connected `Label` and pair it with `SliderValue`, which renders the formatted numbers inside a semantic `<output>` element. Without a visible value, sighted users squint at thumb positions and screen-reader users must trust the announced number alone.
-
-The interactive area is forgiving: the control region is 28 px tall around the track and stretches the full width, so imprecise pointer presses still land on the control even though the visual thumb is smaller. Vertical sliders need an explicit height (`h-full` inside a sized container); give them at least 80 px of travel.
-
-Colors come from `--hui-*` tokens, so the track, indicator, thumb, and value bubble adapt to dark mode automatically. The layout uses logical properties and Base UI handles right-to-left dragging, mirroring the mapping between arrow keys and direction. Long labels sit above the track and wrap normally; the floating value bubble stays on one line and never clips mid-drag.
+When the exact number matters, use [Number Field](/docs/components/number-field) or pair the two. For a fixed set of choices, use [Radio Group](/docs/components/radio-group). To show a value people cannot change, use [Meter](/docs/components/meter).
 
 ## Installation
 
@@ -81,113 +53,173 @@ npm install @base-ui/react
 ## Usage
 
 ```tsx
+import { Field, FieldLabel } from "@/components/ui/field";
 import { Slider, SliderValue } from "@/components/ui/slider";
 ```
 
 ```tsx
-<Slider defaultValue={50} />
+<Field name="volume">
+  <Slider defaultValue={40}>
+    <div className="mb-2 flex items-center justify-between">
+      <FieldLabel>Volume</FieldLabel>
+      <SliderValue />
+    </div>
+  </Slider>
+</Field>
 ```
 
-With no children, the slider renders just the track and thumbs. Pass children to add a label row above:
+- Children appear above the track. `SliderValue` shows the current value there.
+- Name the handle. `FieldLabel` inside a `Field` does this. Without a visible label, pass `getAriaLabel`. A plain `Label` or an `aria-label` on `Slider` does not name the handle.
+- The scale runs from 0 to 100 in steps of 1 unless you set `min`, `max`, and `step`.
 
-```tsx
-<Slider defaultValue={50}>
-  <div className="mb-2 flex items-center justify-between gap-1">
-    <Label className="text-sm font-medium">Opacity</Label>
-    <SliderValue />
-  </div>
-</Slider>
-```
+## Examples
 
-Set `showValue` on the root instead to float a formatted value bubble above each thumb, visible whenever the slider renders.
+### Range
+
+Pass two values to get two handles. `getAriaLabel` gives each its own name, and `minStepsBetweenValues` keeps them apart.
+
+<ComponentPreview name="slider-range" previewClassName="min-h-56 sm:min-h-56" />
+
+### Sizes
+
+Large is the default. Small has a slim handle for dense panels.
+
+<ComponentPreview name="slider-sizes" previewClassName="min-h-64 sm:min-h-64" />
+
+### Value above the handle
+
+`showValue` shows the formatted value in a bubble that follows the handle. Leave room above the track for it.
+
+<ComponentPreview name="slider-show-value" previewClassName="min-h-56 sm:min-h-56" />
+
+### Saving when people let go
+
+The number updates during the drag, but `onValueCommitted` runs once at the end. Use it for requests and other slow work.
+
+<ComponentPreview name="slider-commit" previewClassName="min-h-56 sm:min-h-56" />
+
+### With an exact value
+
+A number field next to the slider lets people drag to get close and type to be exact.
+
+<ComponentPreview name="slider-with-number-field" previewClassName="min-h-56 sm:min-h-56" />
+
+### Vertical
+
+Give the parent a height. The track needs at least 80 px.
+
+<ComponentPreview name="slider-vertical" previewClassName="min-h-80 sm:min-h-80" />
+
+### Disabled
+
+The value stays readable. Say why it cannot change.
+
+<ComponentPreview name="slider-disabled" previewClassName="min-h-56 sm:min-h-56" />
+
+### Inside a form
+
+The value submits under the field's `name`. A range submits two values with the same name.
+
+<ComponentPreview name="slider-form" />
+
+## Anatomy
+
+<Anatomy title="Slider">
+  <AnatomyItem name="Children" description="Your label row, above the track" />
+  <AnatomyItem name="Track" description="The full scale, with the chosen part filled" />
+  <AnatomyItem name="Thumb" description="One handle per value" />
+  <AnatomyItem name="SliderValue" description="The formatted value, placed wherever you put it" />
+</Anatomy>
+
+## Behavior
+
+By default, dragging one handle of a range into the other pushes it along. Set `thumbCollisionBehavior` to `"swap"` to let them trade places, or `"none"` to stop at the other handle.
+
+Pick a `step` that divides evenly into `max` minus `min`.
+
+## Accessibility
+
+Each handle contains a native range input, so screen readers announce its name, value, and limits.
+
+| Key | Result |
+| --- | --- |
+| Arrow keys | Move by `step` |
+| <kbd>Shift</kbd> + arrow keys | Move by `largeStep` (10) |
+| <kbd>Page Up</kbd> / <kbd>Page Down</kbd> | Move by `largeStep` |
+| <kbd>Home</kbd> / <kbd>End</kbd> | Jump to the lowest or highest value |
+
+In a range, a handle stops at its neighbor. Arrow direction follows right-to-left layouts.
+
+Use `getAriaValueText` when the number alone is unclear, for example "30 minutes" instead of "30".
 
 ## Don't do this
 
-### Choosing a precise quantity by drag
+### A slider for a precise number
 
 ```tsx
 // Bad
 <Slider min={0} max={9999} defaultValue={100} />
-
-// Good
-<NumberField min={0} max={9999} defaultValue={100} />
 ```
 
-Four significant digits cannot be hit reliably by dragging, and every keyboard adjustment crawls through thousands of steps. When the exact number matters more than the gesture — quantities, ports, prices — a typeable field with steppers does the job the slider cannot.
+```tsx
+// Good
+<NumberField min={0} max={9999} defaultValue={100}>
+  {controls}
+</NumberField>
+```
 
-### A slider that never shows its value
+Thousands of steps on a short track means each pixel skips many values.
+
+### No visible value
 
 ```tsx
 // Bad
-<Label htmlFor={id}>Opacity</Label>
-<Slider id={id} defaultValue={0.4} />
+<Slider defaultValue={40} getAriaLabel={() => "Opacity"} />
+```
 
+```tsx
 // Good
-<Slider defaultValue={0.4} format={{ style: "percent" }}>
-  <div className="mb-2 flex items-center justify-between gap-1">
-    <Label className="text-sm font-medium">Opacity</Label>
-    <SliderValue />
-  </div>
+<Slider defaultValue={40} getAriaLabel={() => "Opacity"}>
+  <SliderValue />
 </Slider>
 ```
 
-Thumb position communicates relative magnitude only: nobody can tell 38% from 42% by eye. The missing value also breaks review workflows — someone returning to the form later cannot read back what was chosen. Show `SliderValue` whenever the number could be recorded, compared, or reproduced, and connect the label through `Field` when the slider needs a programmatic name.
-
-### Doing heavy work on every pixel of drag
-
-```tsx
-// Bad
-<Slider
-  defaultValue={[0, 100]}
-  onValueChange={(range) => refetchResults(range)}
-/>
-
-// Good
-<Slider
-  defaultValue={[0, 100]}
-  onValueCommitted={(range) => refetchResults(range)}
-/>
-```
-
-`onValueChange` fires for every intermediate value during a drag, so network calls pile up and results flash uselessly. Filter optimistically if it is cheap; otherwise wait for `onValueCommitted`, which fires once when the pointer or key interaction ends.
-
-## Examples
-
-Examples cover labeled values, range selection, disabled state, vertical orientation, and form integration.
-
-For accessible labeling and validation, use `Field` to connect the slider with its label, value, description, and error. See the [Field examples](/docs/components/field#examples).
-
-### With Label and Value
-
-<ComponentPreview name="slider-with-label-value" />
-
-### Range Slider
-
-<ComponentPreview name="slider-range" />
-
-### Disabled
-
-A disabled slider freezes at its current value but stays readable — useful for locked settings that should remain visible.
-
-<ComponentPreview name="slider-disabled" />
-
-### Vertical
-
-<ComponentPreview name="slider-vertical" />
-
-### Form Integration
-
-<ComponentPreview name="slider-form" />
+Nobody can tell 38 from 42 by the position of the handle.
 
 ## API reference
 
-`Slider` accepts Base UI Slider root props plus Honest UI additions:
+### `Slider`
 
-| Prop | Values | Default |
-| --- | --- | --- |
-| `size` | `large`, `small` | `large` |
-| `showValue` | boolean | `false` |
+Accepts Base UI Slider root props. The main ones, and the additions:
 
-Root props such as `min` (0), `max` (100), `step` (1), `largeStep` (10), `orientation`, `disabled`, `format`, `locale`, `value`/`onValueChange`, and `onValueCommitted` go on the root; `thumbAlignment` is preset to `center`. One thumb renders per value, so an array value produces a range slider automatically. `SliderValue` forwards Base UI value props and renders formatted output inside a `<output>` element.
+| Prop | Values | Default | Description |
+| --- | --- | --- | --- |
+| `value` / `defaultValue` | number or number array | `min` | The value. An array adds a handle per value |
+| `onValueChange` | `(value, eventDetails) => void` | none | Called on every change, including during a drag |
+| `onValueCommitted` | `(value, eventDetails) => void` | none | Called once when a drag or key press ends |
+| `min` / `max` | number | `0` / `100` | Ends of the scale |
+| `step` | number | `1` | Smallest change |
+| `largeStep` | number | `10` | Change for Page Up, Page Down, and Shift with arrows |
+| `minStepsBetweenValues` | number | `0` | Smallest gap between handles, in steps |
+| `thumbCollisionBehavior` | `"push"`, `"swap"`, `"none"` | `"push"` | What happens when handles meet |
+| `format` | `Intl.NumberFormatOptions` | none | Formats the shown value, such as currency or percent |
+| `locale` | locale or locale array | the browser's | Locale for `format` |
+| `orientation` | `"horizontal"`, `"vertical"` | `"horizontal"` | Direction of the track |
+| `name` | string | none | Name in form data. A parent `Field` name takes priority |
+| `disabled` | boolean | `false` | Blocks changes |
+| `size` | `"large"`, `"small"` | `"large"` | Size of the handle |
+| `showValue` | boolean | `false` | Shows the value in a bubble above each handle |
+| `getAriaLabel` | `(index) => string` | none | Names each handle |
+| `getAriaValueText` | `(formattedValue, value, index) => string` | none | Spoken value of each handle |
+
+Only `size`, `showValue`, `getAriaLabel`, and `getAriaValueText` are added by Honest UI.
+
+### `SliderValue`
+
+Renders an `output` element. A range shows both values, such as "25 – 75".
+
+| Prop | Values | Default | Description |
+| --- | --- | --- | --- |
+| `children` | `(formattedValues, values) => ReactNode` | none | Replaces the shown text |
 
 See the [Base UI Slider API](https://base-ui.com/react/components/slider#api-reference).

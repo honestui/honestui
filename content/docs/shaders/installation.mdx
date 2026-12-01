@@ -4,43 +4,41 @@ metaTitle: Install Honest UI shaders
 description: Install Honest UI shaders and provide sizing, motion, and WebGL fallbacks.
 ---
 
-Honest UI shaders are available from the `honestui/shaders` package entry point. They remain part of the `honestui` package dependency rather than being copied by the component CLI.
+Shaders come with the `honestui` package. Unlike the other components, they are not copied into your project.
 
 ## Requirements
 
 - Node.js 20.18.1 or later.
 - React 19.
-- Browser rendering with WebGL for the effect.
-- A parent with an explicit height or aspect ratio.
+- A container with a height or aspect ratio.
 
 ## Install
 
 <CommandBlock commands={["honestui"]} />
 
-## Import a shader
+Shaders are laid out with Tailwind classes, so there is no shader stylesheet to import.
 
-Import shader components from the dedicated entry point. Shader layout is expressed with Tailwind utilities, so there is no separate shader stylesheet to import.
+## Add a shader
+
+Most shaders fill their container. Give it a size, and a background that shows while the effect loads and in browsers without WebGL. Put text in a separate layer above.
 
 ```tsx
 import { LightRays } from "honestui/shaders"
+
+export function Hero() {
+  return (
+    <div className="relative h-80 overflow-hidden rounded-xl bg-slate-950">
+      <LightRays className="absolute inset-0" />
+      <h1 className="relative p-12 text-3xl font-medium text-white">Opening night</h1>
+    </div>
+  )
+}
 ```
 
-## Size the container and add a fallback
-
-Shader canvases fill their parent. Give the parent a size and a static background that remains acceptable while the effect loads or when WebGL is unavailable.
-
-```tsx
-<div className="relative h-80 overflow-hidden rounded-xl bg-slate-950">
-  <LightRays className="size-full" />
-</div>
-```
-
-Keep meaningful content in a separate HTML layer so it remains available without the canvas.
-
-## Client rendering
-
-Shader components include the `"use client"` directive and run in the browser. In server-rendered frameworks, keep data fetching, headings, controls, and essential status outside the shader component.
+Every shader includes the `"use client"` directive, so you can use it inside a server-rendered page. Fetch data and render your text outside it.
 
 ## Motion and performance
 
-Every shader automatically renders a static frame when the user enables reduced motion. You can also set `paused` to stop animation for an application-specific reason. Avoid mounting several full-viewport shaders at once, test the intended device range, and confirm that the static background still supports the content.
+Every shader holds still or calms down when the reader prefers reduced motion; its page says what happens. Most also take `paused`, which stops the animation for your own reasons.
+
+Avoid several full-screen shaders at once, and test on the slowest devices you support.

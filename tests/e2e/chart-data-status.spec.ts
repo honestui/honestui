@@ -45,10 +45,10 @@ test("pie and scatter keys say which missing values could not be drawn", async (
   const keys = page.getByRole("list", { name: "Data status" });
 
   // Previews mount when they scroll into view.
-  await page.getByRole("heading", { name: "Pie", exact: true }).scrollIntoViewIfNeeded();
+  await page.getByRole("heading", { name: "Pie chart", exact: true }).scrollIntoViewIfNeeded();
   await expect(keys.getByRole("listitem").filter({ hasText: "Missing: Social" })).toBeVisible();
 
-  await page.getByRole("heading", { name: "Scatter", exact: true }).scrollIntoViewIfNeeded();
+  await page.getByRole("heading", { name: "Scatter chart", exact: true }).scrollIntoViewIfNeeded();
   await expect(keys.getByRole("listitem").filter({ hasText: "Missing: 1 not shown" })).toBeVisible();
 });
 

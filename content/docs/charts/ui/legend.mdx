@@ -1,73 +1,78 @@
 ---
 title: Legend
-description: Identify each chart series and optionally control pointer selection.
+description: Name each series beside a chart, and let people select one.
 image: /og/legend.png
 ---
 
+<ComponentPreview title="Seven marker styles" name="ex-legend-variants-echarts-line-chart" previewClassName="max-h-none" />
+
+## Overview
+
+A legend says which color or pattern belongs to which series. Use it when a chart has two or more series. With one series, a clear heading is enough. Names come from the labels in [Chart Config](/docs/charts/chart-config).
+
 ## Usage
 
-Compose the legend as a child of the chart root. Pass `variant` to control the
-indicator style, and `isClickable` to let each entry toggle selection of its
-series. Canvas legend selection is pointer-operated, so use an external keyboard-operable control if changing the selected series is required.
-
 ```tsx
-import { LineChart } from "honestui/charts";
+import { LineChart, type ChartConfig } from "honestui/charts";
 
-<LineChart data={data} config={chartConfig} xDataKey="month">
-  <LineChart.Legend variant="circle" isClickable />
-  <LineChart.Line dataKey="highTemp" />
-  <LineChart.Line dataKey="lowTemp" />
-</LineChart>
+const data = [
+  { day: "Mon", online: 182, store: 124 },
+  { day: "Tue", online: 214, store: 131 },
+  { day: "Wed", online: 198, store: 152 },
+];
+
+const chartConfig = {
+  online: { label: "Online orders", colors: { light: ["#2563eb"], dark: ["#60a5fa"] } },
+  store: { label: "Store orders", colors: { light: ["#ea580c"], dark: ["#fb923c"] } },
+} satisfies ChartConfig;
+
+export function OrdersChart() {
+  return (
+    <LineChart data={data} config={chartConfig} className="h-72 w-full">
+      <LineChart.XAxis dataKey="day" />
+      <LineChart.Legend />
+      <LineChart.Line dataKey="online" />
+      <LineChart.Line dataKey="store" />
+    </LineChart>
+  );
+}
 ```
 
-## Variants
+## Examples
 
-Control the legend indicator style with the `variant` prop on
-`<LineChart.Legend />`.
+### Select a series
 
-### Square
+With `isClickable`, choosing an entry highlights its series and fades the others. Choose it again to clear the selection.
 
-<ComponentPreview title="variant='square'" name="ex-legend-square-echarts-line-chart" />
+<ComponentPreview title="isClickable" name="ex-selection-echarts-line-chart" />
 
-### Circle
+### Position
 
-<ComponentPreview title="variant='circle'" name="ex-legend-circle-echarts-line-chart" />
+Place the legend above or below the plot, at the left, center, or right. `middle` lays it over the plot, so use it only where the plot is empty.
 
-### Circle Outline
+<ComponentPreview title="align and verticalAlign" name="ex-legend-position-echarts-line-chart" previewClassName="max-h-none" />
 
-<ComponentPreview title="variant='circle-outline'" name="ex-legend-circle-outline-echarts-line-chart" />
+## Accessibility
 
-### Rounded Square (Default)
+Clickable entries are buttons. They work with Tab, Enter, and Space, show a focus ring, and report whether they are pressed. Legends that are not clickable are plain text.
 
-<ComponentPreview title="variant='rounded-square'" name="ex-legend-rounded-square-echarts-line-chart" />
+Use different strokes or patterns as well as color, so people can match an entry to its series.
 
-### Rounded Square Outline
+## API reference
 
-<ComponentPreview title="variant='rounded-square-outline'" name="ex-legend-rounded-square-outline-echarts-line-chart" />
-
-### Vertical Bar
-
-<ComponentPreview title="variant='vertical-bar'" name="ex-legend-vertical-bar-echarts-line-chart" />
-
-### Horizontal Bar
-
-<ComponentPreview title="variant='horizontal-bar'" name="ex-legend-horizontal-bar-echarts-line-chart" />
-
-## API Reference
-
-Props for the `<LineChart.Legend />` part.
+These props apply to line, area, bar, combo, pie, and scatter charts. The legends of other charts are described on their pages.
 
 <ApiTable>
   <ApiRow name="variant" type='"square" | "circle" | "circle-outline" | "rounded-square" | "rounded-square-outline" | "vertical-bar" | "horizontal-bar"' default='"rounded-square"'>
-    Style of the legend indicator icon.
+    Shape of the color marker. Scatter charts default to `"circle"`. A series with an `icon` in its config shows the icon instead.
   </ApiRow>
   <ApiRow name="align" type='"left" | "center" | "right"' default='"right"'>
-    Horizontal placement of the legend items.
+    Horizontal placement. Pie and scatter charts default to `"center"`.
   </ApiRow>
   <ApiRow name="verticalAlign" type='"top" | "middle" | "bottom"' default='"top"'>
-    Vertical placement of the legend items.
+    Vertical placement. Pie and scatter charts default to `"bottom"`.
   </ApiRow>
   <ApiRow name="isClickable" type="boolean" default="false">
-    When enabled, clicking an entry toggles selection of its series.
+    Lets people select a series from its entry.
   </ApiRow>
 </ApiTable>

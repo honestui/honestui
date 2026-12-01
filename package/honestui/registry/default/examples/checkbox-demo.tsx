@@ -5,7 +5,7 @@ export default function CheckboxDemo() {
   return (
     <Label>
       <Checkbox />
-      Accept terms and conditions
+      Email me about new comments
     </Label>
   )
 }

@@ -1,19 +1,33 @@
-import { Star as StarIcon } from "honestui/icons"
-
-import { Button } from "@/registry/default/ui/button"
-import { PreviewCard, PreviewCardPopup, PreviewCardTrigger } from "@/registry/default/ui/preview-card"
+import { Badge } from "@/registry/default/ui/badge"
+import {
+  PreviewCard,
+  PreviewCardPopup,
+  PreviewCardTrigger,
+} from "@/registry/default/ui/preview-card"
 
 export default function PreviewCardRepository() {
   return (
-    <PreviewCard>
-      <PreviewCardTrigger render={<Button variant="link" />}>openai/codex</PreviewCardTrigger>
-      <PreviewCardPopup>
-        <div className="grid gap-2">
-          <div className="font-medium">openai/codex</div>
-          <p className="text-sm text-muted-foreground">A coding agent that works in your terminal.</p>
-          <div className="flex items-center gap-1 text-xs text-muted-foreground"><StarIcon className="size-3" /> 42k stars</div>
-        </div>
-      </PreviewCardPopup>
-    </PreviewCard>
+    <p className="m-0 text-sm text-muted-foreground">
+      Blocked by{" "}
+      <PreviewCard>
+        <PreviewCardTrigger
+          href="/docs/components/badge"
+          className="rounded-sm font-medium text-[var(--hui-color-foreground-base-primary)] underline underline-offset-4 outline-none focus-visible:[outline:var(--hui-focus-ring)] focus-visible:outline-offset-2"
+        >
+          BILL-204
+        </PreviewCardTrigger>
+        <PreviewCardPopup className="w-72" align="start">
+          <div className="grid gap-2 text-sm">
+            <Badge variant="secondary" className="w-fit">
+              In review
+            </Badge>
+            <p className="m-0 font-medium text-foreground">Show tax on yearly invoices</p>
+            <p className="m-0 text-muted-foreground">
+              Assigned to Liam Chen, due Friday
+            </p>
+          </div>
+        </PreviewCardPopup>
+      </PreviewCard>
+    </p>
   )
 }

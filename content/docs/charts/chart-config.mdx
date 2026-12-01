@@ -1,174 +1,90 @@
 ---
 title: Chart Config
-description: Define labels, theme colors, and icons for each chart series.
+description: Set the name, colors, and icon of each series, for light and dark themes.
 image: /og/chart-config.png
 ---
 
-Every Honest UI chart accepts a `config` prop. Pass it a `ChartConfig` object that maps data keys to visible labels, theme colors, and optional icons used by tooltips and legends.
+<ComponentPreview title="Two series with labels and colors" name="ex-chart-config-default-echarts-bar-chart" />
 
-## Structure
+## Overview
+
+`config` tells a chart what to call each series and how to color it. Labels appear in the legend and tooltip. Colors are set separately for light and dark themes. Every chart takes the same object, so you can share one across a page.
+
+## Usage
+
+Use one entry per series. Each key matches the series `dataKey`, or a value of `nameKey` on a pie chart.
 
 ```tsx
-import { type ChartConfig } from "honestui/charts";
+import { BarChart, type ChartConfig } from "honestui/charts";
+
+const data = [
+  { month: "Jan", harvested: 320, packed: 240 },
+  { month: "Feb", harvested: 410, packed: 305 },
+  { month: "Mar", harvested: 380, packed: 342 },
+];
 
 const chartConfig = {
   harvested: {
     label: "Harvested",
-    icon: WheatIcon,
-    colors: {
-      light: ["#2563eb"],
-      dark: ["#3b82f6"],
-    },
+    colors: { light: ["#2563eb"], dark: ["#60a5fa"] },
   },
   packed: {
     label: "Packed",
-    icon: PackageCheckIcon,
-    colors: {
-      light: ["#ea580c"],
-      dark: ["#ea580c"],
-    },
+    colors: { light: ["#ea580c"], dark: ["#fb923c"] },
   },
 } satisfies ChartConfig;
-```
 
-Each key, such as `harvested` or `packed`, must match a data key used by the corresponding series. The object has this type:
-
-```tsx
-type ChartConfig = Record<
-  string,
-  {
-    label?: React.ReactNode;
-    icon?: React.ComponentType;
-    colors?: {
-      light?: string[];
-      dark?: string[];
-    };
-  }
->;
-```
-
-## Properties
-
-### label
-
-The name shown in tooltips and legends. Use a concise label that makes sense outside the chart.
-
-```tsx
-const chartConfig = {
-  harvested: {
-    label: "Harvested", // [!code highlight]
-    // ...
-  },
-} satisfies ChartConfig;
-```
-
-### colors
-
-Theme-aware color arrays. Provide at least one theme key (`light` or `dark`); each holds an array of CSS color strings.
-
-Use one color per theme for a solid fill:
-
-```tsx
-colors: {
-  light: ["#2563eb"],
-  dark: ["#3b82f6"],
+export function HarvestChart() {
+  return (
+    <BarChart data={data} config={chartConfig} className="h-72 w-full">
+      <BarChart.XAxis dataKey="month" />
+      <BarChart.Legend />
+      <BarChart.Tooltip />
+      <BarChart.Bar dataKey="harvested" />
+      <BarChart.Bar dataKey="packed" />
+    </BarChart>
+  );
 }
 ```
 
-Use multiple colors to create a gradient. The chart distributes the stops across the rendered series:
-
-```tsx
-colors: {
-  light: ["#a855f7", "#6366f1", "#3b82f6"],
-  dark: ["#f43f5e", "#ec4899", "#a855f7", "#6366f1", "#3b82f6"],
-}
-```
-
-Light and dark themes may define different numbers of color stops. The chart uses the larger count when distributing them.
-
-### icon
-
-An optional React component that replaces the default color indicator in the tooltip and legend. Icons can reinforce a distinction, but visible labels must still identify each series.
-
-```tsx
-import { PackageCheck, Wheat } from "honestui/icons";
-
-const chartConfig = {
-  harvested: {
-    label: "Harvested",
-    icon: Wheat, // [!code highlight] [!code word:Wheat]
-    colors: { light: ["#2563eb"], dark: ["#3b82f6"] },
-  },
-  packed: {
-    label: "Packed",
-    icon: PackageCheck, // [!code highlight] [!code word:PackageCheck]
-    colors: { light: ["#ea580c"], dark: ["#ea580c"] },
-  },
-} satisfies ChartConfig;
-```
-
-The icon replaces the color indicator in tooltips and legends. Tooltips render it at `h-2.5 w-2.5`; legends render it at `h-3 w-3`.
-
-## How Colors Work
-
-The chart config generates CSS custom properties scoped to each chart instance. A key `harvested` with colors `["#a855f7", "#6366f1"]` produces:
-
-```css
---color-harvested-0: #a855f7;
---color-harvested-1: #6366f1;
-```
-
-Chart components, tooltips, and legends read these variables. When the application changes between the supported light and dark themes, the chart reads the corresponding values.
-
-### Color Distribution
-
-When you provide fewer colors than segments need, they're **evenly distributed** across slots:
-
-- 2 colors for 4 slots: `[red, red, pink, pink]`
-- 3 colors for 4 slots: `[red, pink, blue, blue]`
-
-Use enough stops to communicate the intended progression, then verify the result with representative data in both themes.
-
-## Runtime Validation
-
-The config is validated at runtime. An empty `colors` object, or one without a valid theme key, throws a clear error:
-
-```plaintext
-[Honest UI] Invalid chart config for "harvested": colors object must
-have at least one theme key (light, dark). Received empty object or
-invalid keys.
-```
+- Set colors for both themes. A series with no colors for the current theme is drawn gray.
+- Define the object outside your component, so the chart does not rebuild on every render.
+- A field that only appears in a tooltip, such as an earlier period, needs a `label` and no colors.
 
 ## Examples
 
-### Default (Labels + Colors)
+### Gradient colors
 
-Labels and theme-aware colors. The label shows in the tooltip and legend; the colors control the fill.
+List several colors to make a gradient. Check both themes, because a gradient can lose contrast in one of them.
 
-<ComponentPreview title="Basic chart config" name="ex-chart-config-default-echarts-bar-chart" />
+<ComponentPreview title="Several colors per series" name="ex-gradient-colors-echarts-bar-chart" />
 
-### With Icons
+### Icons
 
-Pass an `icon` component per entry to replace the default color indicator in the tooltip and legend.
+Add an `icon` to replace the color marker in the legend and tooltip. It takes the color of its series.
 
-<ComponentPreview title="Chart config with icons" name="ex-chart-config-icons-echarts-bar-chart" />
+<ComponentPreview title="Icons in the legend and tooltip" name="ex-chart-config-icons-echarts-bar-chart" />
 
-### Gradient Colors
+## How colors are resolved
 
-Pass multiple colors per theme for gradient fills. Each array value is a stop distributed across the chart elements.
+Each color becomes a CSS variable on the chart, such as `--color-harvested-0`, and follows the theme. Characters that a variable name cannot hold, such as spaces, are escaped, so any key works.
 
-<ComponentPreview title="Gradient colors" name="ex-gradient-colors-echarts-bar-chart" />
+When the two themes list different numbers of colors, the shorter list is spread across the longer one. Two colors over four stops become `[a, a, b, b]`, and three become `[a, b, c, c]`.
 
-## API Reference
+## Accessibility
+
+Write labels that make sense on their own. Choose colors that stand out from the background in both themes, and use stroke styles or patterns so series differ by more than color.
+
+## API reference
 
 <ApiTable>
   <ApiRow name="label" type="React.ReactNode">
-    Name for the data series, shown in tooltips and legends.
+    The name of the series in legends and tooltips. Use a string: tooltips and generated accessible names fall back to the key for anything else.
   </ApiRow>
   <ApiRow name="colors" type="{ light?: string[]; dark?: string[] }">
-    Theme-aware colors. Include at least one theme key (`light` or `dark`), each mapping to an array of CSS color strings. One color is a solid fill; multiple create a gradient.
+    CSS colors for each theme, with at least one theme set. One color is solid, and several make a gradient.
   </ApiRow>
   <ApiRow name="icon" type="React.ComponentType">
-    Optional React component rendered in place of the default color indicator in tooltips and legends.
+    An icon for the series. Replaces the color marker in legends and tooltips. [Bar List](/docs/charts/bar-list/static) draws it beside the row name.
   </ApiRow>
 </ApiTable>

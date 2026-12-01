@@ -5,10 +5,10 @@ import { FunnelChart, type ChartConfig } from "@/registry/default/charts/funnel-
 // Scenario: Hiring pipeline
 const data = [
   { stage: "Applied", candidates: 640 },
-  { stage: "Screened", candidates: 212 },
-  { stage: "Interviewed", candidates: 84 },
-  { stage: "Offered", candidates: 19 },
-  { stage: "Hired", candidates: 14 },
+  { stage: "Screened", candidates: 436 },
+  { stage: "Interviewed", candidates: 268 },
+  { stage: "Offered", candidates: 112 },
+  { stage: "Hired", candidates: 74 },
 ];
 
 const chartConfig = {

@@ -20,13 +20,16 @@ function comparisonLastModified(updatedAt: string) {
 }
 
 function contentLastmod(file: string | undefined): Date | undefined {
-  if (!file) return undefined;
-  const filePath = path.join(process.cwd(), "content", "docs", file);
+  return file ? lastModified(path.join("content", "docs", file)) : undefined;
+}
+
+function lastModified(file: string): Date | undefined {
+  const filePath = path.join(process.cwd(), file);
   if (!existsSync(filePath)) return undefined;
   try {
     const committedAt = execFileSync(
       "git",
-      ["log", "-1", "--format=%aI", "--", path.join("content", "docs", file)],
+      ["log", "-1", "--format=%aI", "--", file],
       { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] },
     ).trim();
     if (committedAt) return new Date(committedAt);
@@ -42,6 +45,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const staticEntries: MetadataRoute.Sitemap = [
     {
       url: absoluteUrl(""),
+      lastModified: lastModified(path.join("components", "landing")),
       changeFrequency: "weekly",
       priority: 1,
     },

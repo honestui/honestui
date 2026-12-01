@@ -1,20 +1,15 @@
 ---
 title: Fluted Glass
-description: Look at an image or a procedural gradient through ribbed glass, with frost, groove shading, highlights, and prism fringes.
+description: Show an image or a soft gradient through a panel of ribbed glass.
 ---
 
 <ComponentPreview name="fluted-glass-demo" playground />
 
 ## Overview
 
-Fluted Glass imitates reeded glass panels. Each flute acts as a small cylindrical lens: it squeezes a wider strip of the scene behind it and, at high distortion, mirrors it, which is what makes the real material read as glass rather than stripes. On top of the refraction:
+Fluted Glass looks like a ribbed glass door. Each rib bends and blurs what is behind it, with a shadow in the groove and a sheen on the curve. Use it for a hero, a cover, or the picture side of a card.
 
-- **Frost** blurs along the flutes like sandblasted glass.
-- **Shading** darkens the grooves between flutes.
-- **Highlight** runs a soft sheen down each flute and catches a thin bright rim.
-- **Dispersion** bends red and blue slightly differently, leaving faint prism fringes at strong edges.
-
-With `animated`, the glass drifts slowly sideways over a still scene. Without `src`, it sits over a slow three-color field, a ready-made backdrop for hero sections and cards.
+It draws its own image. To put glass over your existing page, use [Liquid Glass](/docs/shaders/liquid-glass).
 
 The playground uses free Unsplash photographs by [Marc Wieland](https://unsplash.com/photos/sunset-over-a-serene-mountain-lake-1Kcgpq1ap9E) and [Martin Péchy](https://unsplash.com/photos/blue-and-orange-building-faPvxns9O70).
 
@@ -24,40 +19,62 @@ The playground uses free Unsplash photographs by [Marc Wieland](https://unsplash
 
 ## Usage
 
-### Procedural backdrop
+Without `src`, the glass sits over a slow three-color gradient.
 
 ```tsx
 import { FlutedGlass } from "honestui/shaders"
 
-<FlutedGlass
-  className="h-80 rounded-xl"
-  sourceColors={["#0e1226", "#ff7448", "#8d7bff"]}
-  fluteSize={40}
-/>
+export function GlassBackground() {
+  return (
+    <FlutedGlass
+      className="h-80 rounded-xl"
+      sourceColors={["#0e1226", "#ff7448", "#8d7bff"]}
+      fluteSize={40}
+    />
+  )
+}
 ```
 
-### Image
+Pass `src` and `alt` to use an image. The image host must allow cross-origin use.
 
 ```tsx
-<FlutedGlass
-  alt="An alpine lake reflecting an orange sunset between dark mountain ridges."
-  className="h-80 rounded-xl"
-  angle={12}
-  distortion={0.7}
-  frost={0.35}
-  src="https://images.unsplash.com/photo-1776348568867-24146d18b736?auto=format&fit=crop&w=1600&q=85"
-/>
+import { FlutedGlass } from "honestui/shaders"
+
+export function GlassPhoto() {
+  return (
+    <FlutedGlass
+      alt="A mountain lake at sunset."
+      className="h-80 rounded-xl"
+      angle={12}
+      distortion={0.7}
+      frost={0.35}
+      src="/images/lake.jpg"
+    />
+  )
+}
 ```
 
-Remote image hosts must allow cross-origin use so WebGL can read the pixels. Wider flutes read as architecture; narrow ones read as texture. Distortion past about 0.5 mirrors each strip, which looks most like real glass on photographs with strong shapes.
+Wide ribs look like architecture and narrow ones like texture. `distortion` above about 0.5 mirrors each strip, which suits photos with strong shapes.
+
+## Examples
+
+### Beside content
+
+Narrow ribs and muted colors make a calm picture side for a booking card.
+
+<ComponentPreview name="fluted-glass-cover" previewClassName="h-auto min-h-[200px]" />
 
 ## Accessibility
 
-Fluted Glass deliberately obscures what is behind it, so never put information a reader needs inside the source image. In image mode, write `alt` text describing what the image contributes, or an empty string when it is decorative; the original image shows until the canvas is ready and remains in the accessibility tree afterwards.
+With `src`, the original image stays available to screen readers and shows until the effect is ready. Motion stops when the reader prefers reduced motion, off screen, and in a hidden tab.
 
-The drift stops when the user prefers reduced motion, while the element is offscreen, and while the page is hidden. Keep text on a separate layer and check contrast against the brightest part of the scene.
+Write `alt` text for what the image adds, or an empty string when it is decorative. Keep text on a separate layer and check its contrast against the brightest part.
 
-## API Reference
+## Don't do this
+
+- Don't put information people need inside the image. The glass hides it.
+
+## API reference
 
 <ApiTable>
   <ApiRow name="src" type="string">Image behind the glass. Omit it to use the procedural field.</ApiRow>
@@ -71,7 +88,7 @@ The drift stops when the user prefers reduced motion, while the element is offsc
   <ApiRow name="dispersion" type="number" default="0.3">Prism fringes at strong edges, from 0 to 1.</ApiRow>
   <ApiRow name="animated" type="boolean" default="true">Drifts the glass slowly and animates the procedural field.</ApiRow>
   <ApiRow name="speed" type="number" default="0.6">Speed of the drift and the procedural field.</ApiRow>
-  <ApiRow name="sourceColors" type="[string, string, string]">Three colors of the procedural field.</ApiRow>
+  <ApiRow name="sourceColors" type="[string, string, string]" default='["#0e1226", "#ff7448", "#8d7bff"]'>Three colors of the procedural field.</ApiRow>
   <ApiRow name="paused" type="boolean" default="false">Renders one still frame.</ApiRow>
   <ApiRow name="className" type="string">Class for sizing and positioning the container.</ApiRow>
   <ApiRow name="children" type="ReactNode">Content layered above the effect.</ApiRow>

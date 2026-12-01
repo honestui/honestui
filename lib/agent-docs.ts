@@ -1,3 +1,7 @@
+import { getCollections } from "@/components/landing/sources";
+import { SITE_DESCRIPTION } from "@/globals/constants/site";
+import { HONEST_UI_EXAMPLES } from "@/lib/examples";
+import { HOME_FAQ } from "@/lib/home-faq";
 import { processMdxForLLMs } from "@/lib/llm";
 import { absoluteUrl } from "@/lib/utils";
 import { source } from "@/lib/source";
@@ -41,26 +45,40 @@ export function getAgentDocPages() {
   return source.getPages();
 }
 
-export function generateHomeMarkdown() {
-  return `# Honest UI — Source-First React Components
+export async function generateHomeMarkdown() {
+  const collections = await getCollections();
 
-> Thoughtful React components, charts, icons, and visual effects with good defaults, visible source, and no lock-in.
+  return `# Honest UI: Open-source React component library
 
-Honest UI is a React component library. Copy components into your project, change the source, and import charts, icons, and visual effects only when you need them. The project is MIT licensed and source-first by design.
+> ${SITE_DESCRIPTION}
+
+Good interfaces. Honest code. One command copies a component's source into your project, so you can change anything. Charts, icons, logos, vectors, and shaders are imported from one npm package, \`honestui\`. Honest UI is free and open source under the MIT license.
+
+## Install
+
+\`\`\`bash
+npx honestui@latest init
+npx honestui@latest add button
+\`\`\`
+
+Requires React 19, Tailwind CSS v4, and Node.js 20.18.1 or later.
 
 ## Start here
 
-- [Get started](${absoluteUrl("/docs/get-started.md")}) — choose the installation path that matches the feature you need.
-- [Component guide](${absoluteUrl("/docs/component-guide.md")}) — browse copied React components you can adapt.
-- [Full documentation index](${absoluteUrl("/llms.txt")}) — find every agent-readable documentation page.
+- [Get started](${absoluteUrl("/docs/get-started.md")}): choose the installation path that matches the feature you need.
+- [Component guide](${absoluteUrl("/docs/component-guide.md")}): browse copied React components you can adapt.
+- [Full documentation index](${absoluteUrl("/llms.txt")}): find every agent-readable documentation page.
 
-## Libraries and assets
+## Collections
 
-- [Charts](${absoluteUrl("/docs/charts.md")}) — composable data visualizations for product interfaces.
-- [Icons](${absoluteUrl("/docs/icons.md")}) — a consistent, themeable icon set.
-- [Animated components](${absoluteUrl("/docs/animated.md")}) — motion components with reduced-motion and fallback guidance.
-- [Marketing blocks](${absoluteUrl("/docs/marketing.md")}) — copied landing page sections and the foundation they share.
-- [Shaders](${absoluteUrl("/docs/shaders.md")}) — visual effects with WebGL fallbacks.
+${collections
+  .map(({ name, count, description, href }) => `- [${name}](${absoluteUrl(`${href}.md`)}) (${count}): ${description}`)
+  .join("\n")}
+- [Examples](${absoluteUrl("/docs/examples.md")}): ${HONEST_UI_EXAMPLES.length} complete apps built with Honest UI.
+
+## Questions
+
+${HOME_FAQ.map(({ question, answer }) => `### ${question}\n\n${answer}`).join("\n\n")}
 
 ## Machine-readable resources
 

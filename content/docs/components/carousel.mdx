@@ -1,29 +1,15 @@
 ---
 title: Carousel
-description: Page through a row of related slides with buttons, keys, or a swipe.
+description: A row of slides people move through with buttons, arrow keys, or a swipe.
 ---
 
 <ComponentPreview name="carousel-demo" />
 
 ## Overview
 
-Use Carousel when a set of peers shares one slot and people browse it in order: release notes, template thumbnails, onboarding steps, product photos. Each slide should make sense on its own, because most people will only see the first one or two. If everything in the set is equally important, a grid or a list shows it all at once and is usually the better choice.
+A carousel shows a set of similar items in one space, one or a few at a time. Use it for photos, templates, or release notes that people browse for interest.
 
-Carousel has no dependency. Paging comes from native CSS scroll snapping, so touch swipes, trackpad gestures, and the mouse wheel behave the way the platform already does, and the component only adds buttons, keys, position tracking, and labels on top.
-
-## Anatomy
-
-`Carousel` is the labelled region that holds state. `CarouselContent` is the scroll-snapping viewport, and each `CarouselItem` is one slide. `CarouselPrevious` and `CarouselNext` page one slide at a time, and `CarouselDots` jumps straight to a slide. The controls can sit anywhere inside `Carousel`, above, below, or beside the viewport.
-
-## Sizing slides
-
-A slide fills the viewport by default (`basis-full`). Set a basis on `CarouselItem` to show several at once, such as `basis-1/2 md:basis-1/3`, and set `--hui-carousel-gap` on `CarouselContent` to change the space between slides. A vertical carousel needs an explicit height on `CarouselContent`, because the viewport scrolls inside it.
-
-## Accessibility
-
-The root is a `region` with `aria-roledescription="carousel"`, and its `aria-label` is required so the landmark has a name. Each slide is a `group` with `aria-roledescription="slide"` and an automatic label such as "3 of 8"; pass your own `aria-label` when a title says more.
-
-When focus is inside the carousel, Left and Right Arrow move one slide (Up and Down in a vertical carousel), and the directions flip in right-to-left layouts. Arrow keys inside text fields, selects, and sliders are left alone. A polite live region announces the new position after each move. The buttons are disabled at the ends unless `loop` is set, and smooth scrolling is turned off when people prefer reduced motion. Carousel never advances on its own: auto-rotation moves content away from people who are still reading it.
+Most people see only the first slide or two. If every item matters, show them all in a grid or list. Carousel never moves on its own, so people have time to read.
 
 ## Installation
 
@@ -63,35 +49,89 @@ When focus is inside the carousel, Left and Right Arrow move one slide (Up and D
 import {
   Carousel,
   CarouselContent,
-  CarouselDots,
   CarouselItem,
   CarouselNext,
   CarouselPrevious,
-} from "@/components/ui/carousel"
+} from "@/components/ui/carousel";
 ```
 
 ```tsx
-<Carousel aria-label="Recent releases">
+<Carousel aria-label="Trip photos">
   <CarouselContent>
-    <CarouselItem>...</CarouselItem>
-    <CarouselItem>...</CarouselItem>
-    <CarouselItem>...</CarouselItem>
+    <CarouselItem>
+      <img src="/photos/valley.jpg" alt="Snowy mountains above a valley" />
+    </CarouselItem>
+    <CarouselItem>
+      <img src="/photos/beach.jpg" alt="Rocks on a wide beach" />
+    </CarouselItem>
   </CarouselContent>
   <CarouselPrevious />
   <CarouselNext />
 </Carousel>
 ```
 
-Read the position with `setApi` or `onIndexChange` to render a counter or sync another view:
+`aria-label` is required. Place the buttons anywhere inside `Carousel`. They have no position of their own.
+
+## Examples
+
+### Several slides at once
+
+Set a width on each slide, such as `basis-1/2 md:basis-1/3`. Change the space between slides by setting `--hui-carousel-gap` on `CarouselContent`.
+
+<ComponentPreview name="carousel-multiple" />
+
+### Dots and a counter
+
+Dots jump straight to a slide, and the counter shows how many there are. Read the numbers with `setApi`.
+
+<ComponentPreview name="carousel-dots" />
+
+### Back to the start
+
+With `loop`, the next button on the last slide returns to the first.
+
+<ComponentPreview name="carousel-loop" />
+
+### Thumbnails
+
+Build your own controls with `useCarousel`. Call it in a component placed inside `Carousel`.
+
+<ComponentPreview name="carousel-thumbnails" />
+
+### Vertical
+
+Give `CarouselContent` a height, because it scrolls inside itself.
+
+<ComponentPreview
+  name="carousel-vertical"
+  previewClassName="h-auto min-h-[200px]"
+/>
+
+## Anatomy
 
 ```tsx
-const [api, setApi] = React.useState<CarouselApi | null>(null)
-
-<Carousel aria-label="Steps" setApi={setApi}>
-  ...
-  <p>{api ? `${api.index + 1} / ${api.count}` : null}</p>
+<Carousel>
+  <CarouselContent>
+    <CarouselItem />
+  </CarouselContent>
+  <CarouselPrevious />
+  <CarouselNext />
+  <CarouselDots />
 </Carousel>
 ```
+
+Slides move with the browser's own scrolling, so swipes and trackpads work without extra code.
+
+## Accessibility
+
+The carousel is a named region, and each slide is announced by its position, such as "3 of 8". Pass `aria-label` to `CarouselItem` when a name says more. The new position is announced after each move.
+
+| Key | Result |
+| --- | --- |
+| <kbd>ArrowLeft</kbd> / <kbd>ArrowRight</kbd> | Previous or next slide. Reversed in right-to-left layouts |
+| <kbd>ArrowUp</kbd> / <kbd>ArrowDown</kbd> | Previous or next slide in a vertical carousel |
+
+Arrow keys work while focus is inside the carousel, and fields inside a slide keep theirs. The announcement and the names of slides, buttons, and dots are in English. Translate them with `labels` on `Carousel`.
 
 ## Don't do this
 
@@ -107,50 +147,41 @@ const [api, setApi] = React.useState<CarouselApi | null>(null)
 </Carousel>
 ```
 
-Few people page past the first slide. Anything someone must read before deciding, such as terms, limits, or prices, belongs on the page where it is always visible.
-
-### An unnamed carousel
-
-```tsx
-// Bad
-<Carousel aria-label="">...</Carousel>
-```
-
 ```tsx
 // Good
-<Carousel aria-label="Customer stories">...</Carousel>
+<section>
+  <h2>Price</h2>
+  <p>$29 per seat each month</p>
+  <h2>Cancellation terms</h2>
+  <p>Cancel any time before your renewal date.</p>
+</section>
 ```
 
-A screen reader announces the region by its name. Without one, people hear "carousel" with no hint of what it holds.
-
-## Examples
-
-### Several slides per view
-
-<ComponentPreview name="carousel-multiple" />
-
-### Dots and counter
-
-`CarouselDots` gives each slide a button, and `setApi` provides the numbers for a visible counter.
-
-<ComponentPreview name="carousel-dots" />
-
-### Vertical
-
-<ComponentPreview name="carousel-vertical" />
+Put anything people need before they decide on the page itself.
 
 ## API reference
 
-`Carousel` accepts native `div` props plus:
+### Carousel
 
-| Prop | Values | Default |
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `aria-label` | `string` | Required | Names the carousel for screen readers. |
+| `orientation` | `"horizontal" \| "vertical"` | `"horizontal"` | Direction the slides move. |
+| `loop` | `boolean` | `false` | Lets the buttons and keys wrap around the ends. |
+| `labels` | `{ status, slide, dot, previous, next }` | English | Translates built-in text. `status`, `slide`, and `dot` are functions of the position and the number of slides. |
+| `setApi` | `(api: CarouselApi) => void` | None | Gives you the carousel state each time it changes. |
+| `onIndexChange` | `(index: number) => void` | None | Runs when the current slide changes. |
+
+### CarouselApi
+
+`setApi` and `useCarousel()` provide these values.
+
+| Value | Type | Description |
 | --- | --- | --- |
-| `aria-label` | string (required) | — |
-| `orientation` | `horizontal`, `vertical` | `horizontal` |
-| `loop` | boolean | `false` |
-| `setApi` | `(api: CarouselApi) => void` | — |
-| `onIndexChange` | `(index: number) => void` | — |
+| `index` | `number` | Current slide, starting at 0. |
+| `count` | `number` | Number of slides. |
+| `canScrollPrev` / `canScrollNext` | `boolean` | Whether there is a slide in that direction. |
+| `scrollPrev()` / `scrollNext()` | function | Moves one slide. |
+| `scrollTo(index)` | function | Moves to a slide. |
 
-`CarouselApi` contains `index`, `count`, `canScrollPrev`, `canScrollNext`, `scrollTo(index)`, `scrollPrev()`, and `scrollNext()`. The same values are available to custom controls through the `useCarousel()` hook.
-
-`CarouselContent`, `CarouselItem`, and `CarouselDots` accept native `div` props. `CarouselPrevious` and `CarouselNext` accept [Button](/docs/components/button) props and default to `variant="outline"` and `size="icon-sm"`.
+`CarouselContent`, `CarouselItem`, and `CarouselDots` accept `div` props. `CarouselPrevious` and `CarouselNext` accept [Button](/docs/components/button) props, with `variant="outline"` and `size="icon-sm"` as defaults.

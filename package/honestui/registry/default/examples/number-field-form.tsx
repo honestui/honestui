@@ -16,10 +16,10 @@ import {
 } from "@/registry/default/ui/number-field";
 
 const schema = z.object({
-  quantity: z.coerce
-    .number({ message: "Please enter a quantity." })
-    .min(1, { message: "Quantity must be at least 1." })
-    .max(100, { message: "Maximum quantity is 100." }),
+  nights: z.coerce
+    .number({ message: "Enter how many nights." })
+    .min(1, { message: "Stay at least 1 night." })
+    .max(28, { message: "Stays are limited to 28 nights." }),
 });
 
 type Errors = Record<string, string | string[]>;
@@ -47,17 +47,17 @@ export default function NumberFieldFormDemo() {
   const onSubmit = (event: React.FormEvent<HTMLFormElement>) => {
     const response = validateForm(event);
     if (Object.keys(response.errors).length === 0) {
-      setStatus(`Validated quantity: ${response.data?.quantity}.`);
+      setStatus(`Saved ${response.data?.nights} nights.`);
     } else {
-      setStatus(String(response.errors.quantity || "Check the quantity."));
+      setStatus(String(response.errors.nights || "Check the number of nights."));
     }
   };
 
   return (
-    <Form onSubmit={onSubmit} className="grid w-full max-w-64 gap-4">
-      <Field name="quantity">
-        <NumberField defaultValue={1} min={1} max={100}>
-          <NumberFieldScrubArea label="Quantity" />
+    <Form onSubmit={onSubmit} className="grid w-fit gap-4">
+      <Field name="nights">
+        <NumberField defaultValue={3} min={1} max={28}>
+          <NumberFieldScrubArea label="Nights" />
           <NumberFieldGroup>
             <NumberFieldDecrement />
             <NumberFieldInput />
@@ -66,7 +66,7 @@ export default function NumberFieldFormDemo() {
         </NumberField>
       </Field>
 
-      <Button type="submit">Save quantity</Button>
+      <Button type="submit">Save stay</Button>
       <p className="text-sm text-muted-foreground" role="status">
         {status}
       </p>

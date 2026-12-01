@@ -1,67 +1,79 @@
-"use client";
+"use client"
 
-import * as React from "react";
+import * as React from "react"
 
 import {
   Autocomplete,
-  AutocompleteEmpty,
   AutocompleteInput,
   AutocompleteItem,
   AutocompleteList,
   AutocompletePopup,
-} from "@/registry/default/ui/autocomplete";
-import { Button } from "@/registry/default/ui/button";
-import { Field, FieldError, FieldLabel } from "@/registry/default/ui/field";
-import { Form } from "@/registry/default/ui/form";
+} from "@/registry/default/ui/autocomplete"
+import { Button } from "@/registry/default/ui/button"
+import {
+  Field,
+  FieldDescription,
+  FieldError,
+  FieldLabel,
+} from "@/registry/default/ui/field"
+import { Form } from "@/registry/default/ui/form"
 
-const items = [
-  { label: "Apple", value: "apple" },
-  { label: "Banana", value: "banana" },
-  { label: "Orange", value: "orange" },
-  { label: "Grape", value: "grape" },
-  { label: "Strawberry", value: "strawberry" },
-  { label: "Mango", value: "mango" },
-  { label: "Pineapple", value: "pineapple" },
-  { label: "Kiwi", value: "kiwi" },
-  { label: "Peach", value: "peach" },
-  { label: "Pear", value: "pear" },
-];
+const cities = [
+  { label: "Amsterdam, Netherlands", value: "ams" },
+  { label: "Barcelona, Spain", value: "bcn" },
+  { label: "Berlin, Germany", value: "ber" },
+  { label: "Lisbon, Portugal", value: "lis" },
+  { label: "Osaka, Japan", value: "osa" },
+]
 
 export default function AutocompleteForm() {
-  const [status, setStatus] = React.useState("");
-  const onSubmit = (e: React.FormEvent<HTMLFormElement>) => {
-    e.preventDefault();
-    const formData = new FormData(e.currentTarget);
-    const selectedItem = formData.get("item");
-    // Base UI extracts the 'label' property from objects, so we need to find the corresponding value
-    const itemValue =
-      items.find((item) => item.label === selectedItem)?.value || selectedItem;
-    setStatus(`Submitted favorite: ${itemValue || "the selected item"}.`);
-  };
+  const [city, setCity] = React.useState("")
+  const [error, setError] = React.useState(false)
+  const [status, setStatus] = React.useState("")
+  const inputRef = React.useRef<HTMLInputElement>(null)
 
   return (
-    <Form onSubmit={onSubmit} className="grid w-full max-w-64 gap-4">
-      <Field>
-        <FieldLabel>Favorite item</FieldLabel>
-        <Autocomplete items={items} name="item" required>
-          <AutocompleteInput placeholder="Search items…" />
+    <Form
+      noValidate
+      className="grid w-full max-w-72 gap-4"
+      onSubmit={(event: React.FormEvent<HTMLFormElement>) => {
+        event.preventDefault()
+        const missing = city.trim() === ""
+        setError(missing)
+        setStatus(missing ? "" : `Trip to ${city} saved.`)
+        if (missing) inputRef.current?.focus()
+      }}
+    >
+      <Field name="city" invalid={error}>
+        <FieldLabel>Destination city</FieldLabel>
+        <Autocomplete
+          items={cities}
+          required
+          value={city}
+          onValueChange={(value) => {
+            setCity(value)
+            setError(false)
+            setStatus("")
+          }}
+        >
+          <AutocompleteInput ref={inputRef} placeholder="Enter a city" />
           <AutocompletePopup>
-            <AutocompleteEmpty>No items found.</AutocompleteEmpty>
             <AutocompleteList>
-              {(item) => (
-                <AutocompleteItem key={item.value} value={item}>
-                  {item.label}
+              {(city) => (
+                <AutocompleteItem key={city.value} value={city}>
+                  {city.label}
                 </AutocompleteItem>
               )}
             </AutocompleteList>
           </AutocompletePopup>
         </Autocomplete>
-        <FieldError>Select an item.</FieldError>
+        <FieldDescription>Pick a suggestion or type any city.</FieldDescription>
+        <FieldError match={error}>Enter a destination city.</FieldError>
       </Field>
-      <Button type="submit">Save favorite</Button>
-      <p className="text-sm text-muted-foreground" role="status">
+      <Button type="submit">Save trip</Button>
+      <p className="min-h-5 text-sm text-muted-foreground" role="status">
         {status}
       </p>
     </Form>
-  );
+  )
 }

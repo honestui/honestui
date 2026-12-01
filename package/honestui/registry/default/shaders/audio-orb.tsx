@@ -4,6 +4,7 @@ import React, { useEffect, useLayoutEffect, useMemo, useRef } from "react";
 import { Mesh, Program, Renderer, Triangle } from "ogl";
 import { usePrefersReducedMotion } from "./use-prefers-reduced-motion";
 import { FULLSCREEN_VERTEX, GLSL_NOISE, prepareColorList } from "./use-fullscreen-shader";
+import { ShaderContainerStyle, shaderClass } from "./shader-container";
 
 export type AudioOrbState = "idle" | "listening" | "thinking" | "speaking";
 
@@ -449,20 +450,23 @@ const AudioOrb: React.FC<AudioOrbProps> = ({
   }, [still, state, colorList, grain, inputLevel, outputLevel]);
 
   return (
-    <div
-      data-slot="audio-orb"
-      data-state={state}
-      className={`relative ${size == null ? "size-full" : "inline-block shrink-0"} ${className}`.trim()}
-      style={{ position: "relative", ...(size == null ? { width: "100%", height: "100%" } : { width: size, height: size }), ...style }}
-    >
-      <div ref={containerRef} aria-hidden="true" style={{ position: "absolute", inset: 0 }} />
-      {shouldReduceMotion ? <StateGlyph state={state} /> : null}
-      {announce ? (
-        <span role="status" className="sr-only">
-          {labels[state]}
-        </span>
-      ) : null}
-    </div>
+    <>
+      <ShaderContainerStyle />
+      <div
+        data-slot="audio-orb"
+        data-state={state}
+        className={shaderClass(`${size == null ? "" : "inline-block shrink-0"} ${className}`.trim(), size == null)}
+        style={{ ...(size == null ? undefined : { width: size, height: size }), ...style }}
+      >
+        <div ref={containerRef} aria-hidden="true" style={{ position: "absolute", inset: 0 }} />
+        {shouldReduceMotion ? <StateGlyph state={state} /> : null}
+        {announce ? (
+          <span role="status" className="sr-only">
+            {labels[state]}
+          </span>
+        ) : null}
+      </div>
+    </>
   );
 };
 

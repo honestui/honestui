@@ -1,19 +1,17 @@
 import { ScrollArea } from "@/registry/default/ui/scroll-area"
 
-const tags = Array.from({ length: 50 }, (_, i) => `v1.0.0-alpha.${i}`)
+const releases = Array.from({ length: 24 }, (_, i) => `v2.${23 - i}.0`)
 
 export default function ScrollAreaDemo() {
   return (
-    <ScrollArea className="w-full max-w-64 h-64 rounded-md border">
-      <div className="px-4 py-2">
-        <h4 className="mb-2 text-sm font-medium">Tags</h4>
-        <div className="flex flex-col gap-1">
-          {tags.map((tag) => (
-            <div key={tag} className="text-sm">
-              {tag}
-            </div>
+    <ScrollArea className="h-64 w-64 rounded-md border">
+      <div className="p-4">
+        <h4 className="mb-3 text-sm font-medium">Releases</h4>
+        <ul className="grid gap-2 text-sm text-muted-foreground tabular-nums">
+          {releases.map((release) => (
+            <li key={release}>{release}</li>
           ))}
-        </div>
+        </ul>
       </div>
     </ScrollArea>
   )

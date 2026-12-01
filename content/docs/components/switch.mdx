@@ -1,46 +1,18 @@
 ---
 title: Switch
-description: Turn a setting on or off and show its current state.
+description: A control that turns one setting on or off right away.
 
 links:
   doc: https://base-ui.com/react/components/switch#api-reference
 ---
 
-<ComponentPreview name="switch-demo" />
+<ComponentPreview name="switch-demo" previewClassName="min-h-48 sm:min-h-48" />
 
 ## Overview
 
-Use Switch for a single on/off setting whose state is worth showing at a glance: feature flags, notification preferences, privacy modes. The control communicates current state first and invites change second, which makes it the right choice when the setting is already configured and people just adjust it.
+Use Switch for a setting that is either on or off and takes effect as soon as it changes: notifications, dark mode, a feature.
 
-Use Checkbox instead when the option is one of several independent choices gathered for a form submission, and use Button when the action runs once rather than flipping a persistent state. If you cannot say what the switch's "on" means in a short label, the setting probably needs its own page, not a toggle.
-
-## Anatomy
-
-A switch has a track, a thumb, a label, an optional description, and a checked state. The track is 30 × 18 px; the thumb slides to the right end when checked and stretches slightly while pressed so the interaction feels physical even before the state changes.
-
-The label names the setting, not the action: `Marketing emails` works because it reads as a thing that can be on or off. Labels like `Enable` or `On` fail because they describe the click, and the sentence "On: enabled" tells nobody anything.
-
-## Behavior
-
-**Immediate effect.** A switch should apply its change as soon as it flips — that is the mental model people bring to toggles. If the change only takes effect after pressing Save, the switch shows a state that is not real; use a checkbox in a form for that case.
-
-**Pending changes.** When the flip triggers server work, keep the requested position visible, block further clicks while the request runs, and report the outcome nearby. See [async save](#async-save) for the pattern. If the request fails, return the switch to its previous position and say so in text.
-
-**Form submission.** Like a native checkbox, the switch submits its `name`/`value` only while checked. Set `uncheckedValue` when the server needs to distinguish "absent from the form" from "explicitly off".
-
-**Disabled and read-only.** `disabled` dims the switch, blocks pointer input, and removes it from keyboard focus. `readOnly` keeps the switch focusable and submittable but ignores clicks — useful when the value is managed elsewhere but must stay visible.
-
-## Accessibility
-
-The switch renders a span with `role="switch"` plus a visually hidden native input, wrapped in a `Label`. <kbd>Space</kbd> toggles it; <kbd>Enter</kbd> also activates it through Base UI's button-style key handling. Focus moves with <kbd>Tab</kbd>, and the ring appears only for keyboard focus (`focus-visible`) with an offset against the page background.
-
-The visible label association matters more than usual here because the control itself has no text: screen readers announce "switch, on" or "switch, off" followed by the label, so an unlabeled switch announces nothing usable. Wrapping in a `Label` also makes the words clickable, which compensates for the small target.
-
-The rendered track is 18 px tall — far under the 44 px comfortable touch target, and this component adds no coarse-pointer expansion layer. Rely on the wrapping label for tap area, or add padding around the whole label row in settings lists.
-
-Colors come from theme tokens: the checked track uses the primary token and the unchecked track uses the input token, both of which adapt to dark mode along with the thumb and inset shadow. The thumb position uses a fixed physical translation rather than logical properties, so it travels the same visual direction in right-to-left locales; the label row around it mirrors normally through flexbox.
-
-There is no error or invalid styling on this component; validation feedback belongs in surrounding text via Field if a switch participates in a validated form.
+Use [Checkbox](/docs/components/checkbox) when the choice applies only after people submit a form, or when they pick several items from a list. Use [Toggle](/docs/components/toggle) for a button in a toolbar, such as bold.
 
 ## Installation
 
@@ -81,6 +53,7 @@ npm install @base-ui/react
 ## Usage
 
 ```tsx
+import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 ```
 
@@ -91,107 +64,113 @@ import { Switch } from "@/components/ui/switch";
 </Label>
 ```
 
-A bare `<Switch />` has no accessible name. Wrap it in a `Label`, or pass `aria-label` when no visible label fits. Use controlled state (`checked` + `onCheckedChange`) only when the application owns the value.
-
-## Don't do this
-
-### Labeling the action instead of the setting
-
-```tsx
-// Bad
-<Label>
-  <Switch />
-  Enable notifications
-</Label>
-```
-
-```tsx
-// Good
-<Label>
-  <Switch />
-  Notifications
-</Label>
-```
-
-A switch displays whether something is on, so `Enable notifications` reads backwards when off: is enabling disabled? Settings written as nouns survive screen-reader announcements ("Notifications, switch, off") and translation better than verb phrases, which assume a state the reader cannot see yet.
-
-### Assuming an unchecked switch submits a value
-
-```tsx
-// Bad
-const enabled = formData.get("marketing") === "on";
-// An unchecked switch never sends "marketing", so this branch never sees false.
-
-// Good
-<Switch name="marketing" uncheckedValue="off" />
-const enabled = formData.get("marketing") !== "off";
-```
-
-Like a native checkbox, an unchecked switch contributes nothing to the form data, so absence must mean "off". That inference breaks the moment another field could be missing or a proxy drops values. `uncheckedValue` makes both states explicit in the submission.
-
-### Flipping silently while the work happens
-
-```tsx
-// Bad
-<Switch
-  checked={checked}
-  onCheckedChange={async (next) => {
-    await saveSetting(next);
-    setChecked(next);
-  }}
-/>
-
-// Good
-<Switch
-  checked={checked}
-  disabled={pending}
-  onCheckedChange={(next) => void update(next)}
-/>
-<p role="status">{pending ? "Saving…" : error ? "Couldn't save. Try again." : ""}</p>
-```
-
-The bad version leaves the switch interactive during the request, so double-clicks fire two saves, and if the request fails there is no signal that reality diverges from the picture. Disable while pending, revert on failure, and narrate the outcome in text next to the control — the full pattern is in [Async save](#async-save).
+- Every switch needs a name. Put it inside a `Label`, or pass `aria-label`.
+- Name the setting, not the action: "Marketing emails", not "Enable marketing emails".
+- To control it, pass `checked` and `onCheckedChange`.
 
 ## Examples
 
-Examples cover disabled, described, card-style, async saving, and form-connected switches.
+### With a description
 
-For accessible labeling and validation, use `Field` to connect the switch with its label, description, and error. See the [Field examples](/docs/components/field#examples).
+A line of text explains what the setting does. `aria-describedby` connects it to the switch.
 
-### Disabled
+<ComponentPreview name="switch-with-description" previewClassName="min-h-48 sm:min-h-48" />
 
-<ComponentPreview name="switch-disabled" />
+### List of settings
 
-### With Description
+Each row is one label, so people can press anywhere in it.
 
-<ComponentPreview name="switch-with-description" />
+<ComponentPreview name="switch-settings-list" />
 
-### Card Style
+### As a card
 
-<ComponentPreview name="switch-card" />
+The card changes color when the setting is on. Use it for one setting that stands alone.
 
-### Async Save
+<ComponentPreview name="switch-card" previewClassName="min-h-48 sm:min-h-48" />
 
-While the preference saves, the switch disables and a spinner plus status text report progress. Turning it off simulates a failed request: the switch returns to its previous position and the failure is announced.
+### States
 
-<ComponentPreview name="switch-pending" />
+A disabled switch cannot be focused. A read-only switch can, and it still submits with a form.
 
-### Form Integration
+<ComponentPreview name="switch-disabled" previewClassName="min-h-64 sm:min-h-64" />
 
-<ComponentPreview name="switch-form" />
+### Saving to a server
+
+The switch moves at once and locks while the request runs. In this demo, turning it off fails, so the switch goes back and says why.
+
+<ComponentPreview name="switch-pending" previewClassName="min-h-48 sm:min-h-48" />
+
+### Inside a form
+
+[Field](/docs/components/field) connects the label and any error. A switch that is off submits nothing unless you set `uncheckedValue`.
+
+<ComponentPreview name="switch-form" previewClassName="min-h-64 sm:min-h-64" />
+
+## Anatomy
+
+A switch is a track with a thumb inside it, plus a hidden checkbox that takes part in forms. The label and description are yours to add.
+
+## Accessibility
+
+| Key | Result |
+| --- | --- |
+| <kbd>Tab</kbd> | Move focus to the switch |
+| <kbd>Space</kbd> or <kbd>Enter</kbd> | Turn it on or off |
+
+- The track is 30 by 18 px. Wrap the switch in a label so people can also press the text.
+- While a change saves, use `readOnly` instead of `disabled` so keyboard focus stays on the switch.
+- An invalid switch shows it only in the color of its focus ring, so put the error in text.
+- The thumb moves the other way in right-to-left layouts.
+
+## Don't do this
+
+### Reading a missing value as an error
+
+```tsx
+// Bad
+const enabled = formData.get("marketing") === "on" ? true : askAgain();
+```
+
+```tsx
+// Good
+<Switch name="marketing" uncheckedValue="off" />;
+const enabled = formData.get("marketing") === "on";
+```
+
+A switch that is off sends nothing by default, like a checkbox. Set `uncheckedValue` when the server must tell "off" from "missing".
+
+### Waiting for a Save button
+
+```tsx
+// Bad
+<Label><Switch name="darkMode" /> Dark mode</Label>
+<Button type="submit">Save</Button>
+```
+
+```tsx
+// Good
+<Label>
+  <Switch checked={dark} onCheckedChange={setDark} />
+  Dark mode
+</Label>
+```
+
+People expect a switch to work at once. If a form needs a Save button, use a checkbox.
 
 ## API reference
 
-`Switch` forwards Base UI Switch root props:
+`Switch` accepts Base UI Switch root props. The main ones:
 
-| Prop | Type | Default |
-| --- | --- | --- |
-| `checked` / `defaultChecked` + `onCheckedChange` | boolean, callback | uncontrolled |
-| `name` / `value` / `uncheckedValue` | string | — |
-| `disabled` | boolean | `false` |
-| `readOnly` | boolean | `false` |
-| `required` | boolean | `false` |
-
-Controlled state uses `checked` with `onCheckedChange`; uncontrolled uses `defaultChecked`. The hidden native input submits `name` and `value` only while checked unless `uncheckedValue` provides the off-state value. `inputRef` reaches the hidden input when a form library needs direct access.
+| Prop | Values | Default | Description |
+| --- | --- | --- | --- |
+| `checked` / `defaultChecked` | boolean | `false` | Whether the switch is on |
+| `onCheckedChange` | `(checked, eventDetails) => void` | none | Called when it changes |
+| `disabled` | boolean | `false` | Blocks changes and focus |
+| `readOnly` | boolean | `false` | Blocks changes but keeps focus and form data |
+| `required` | boolean | `false` | Must be on to submit the form |
+| `name` | string | none | Name in form data |
+| `value` | string | `"on"` | Submitted when on |
+| `uncheckedValue` | string | none | Submitted when off |
+| `inputRef` | ref | none | Ref to the hidden input |
 
 See the [Base UI Switch API](https://base-ui.com/react/components/switch#api-reference).

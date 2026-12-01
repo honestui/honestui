@@ -168,11 +168,15 @@ function AuditLog({
   const filtered = filter.actor != null || filter.category != null
 
   const [loadingMore, setLoadingMore] = React.useState(false)
+  const [loadFailed, setLoadFailed] = React.useState(false)
   const loadMore = async () => {
     if (!onLoadMore || loadingMore) return
     setLoadingMore(true)
+    setLoadFailed(false)
     try {
       await onLoadMore()
+    } catch {
+      setLoadFailed(true)
     } finally {
       setLoadingMore(false)
     }
@@ -289,7 +293,16 @@ function AuditLog({
       )}
 
       {hasMore && onLoadMore && (
-        <div className="flex justify-center px-[var(--hui-space-5)] py-[var(--hui-space-3)]">
+        <div className="flex flex-wrap items-center justify-center gap-x-[var(--hui-space-3)] px-[var(--hui-space-5)] py-[var(--hui-space-3)]">
+          {loadFailed && (
+            <p
+              role="alert"
+              data-slot="audit-log-load-failed"
+              className={cn("m-0 text-[var(--hui-color-foreground-danger-primary)]", metaText)}
+            >
+              {labels.loadFailed}
+            </p>
+          )}
           <Button
             variant="link"
             size="sm"

@@ -1,26 +1,26 @@
+import { Label } from "@/registry/default/ui/label"
 import {
   NumberField,
   NumberFieldDecrement,
   NumberFieldGroup,
   NumberFieldIncrement,
   NumberFieldInput,
-  NumberFieldScrubArea,
 } from "@/registry/default/ui/number-field"
 
 export default function NumberFieldWithStep() {
   return (
-    <div className="w-full max-w-64 flex flex-col gap-6">
-      <NumberField defaultValue={0} step={10}>
-        <NumberFieldScrubArea label="Step 10" />
-        <NumberFieldGroup>
+    <div className="flex flex-wrap justify-center gap-6">
+      <NumberField id="deposit-step" className="w-44" defaultValue={50} min={0} step={10}>
+        <Label htmlFor="deposit-step">Deposit, steps of 10</Label>
+        <NumberFieldGroup className="w-full">
           <NumberFieldDecrement />
           <NumberFieldInput />
           <NumberFieldIncrement />
         </NumberFieldGroup>
       </NumberField>
-      <NumberField defaultValue={0} step={0.1}>
-        <NumberFieldScrubArea label="Step 0.1" />
-        <NumberFieldGroup>
+      <NumberField id="hours-step" className="w-44" defaultValue={1.5} min={0} step={0.5}>
+        <Label htmlFor="hours-step">Hours, steps of 0.5</Label>
+        <NumberFieldGroup className="w-full">
           <NumberFieldDecrement />
           <NumberFieldInput />
           <NumberFieldIncrement />

@@ -5,33 +5,34 @@ import {
   AccordionTrigger,
 } from "@/registry/default/ui/accordion"
 
-const items = [
+const questions = [
   {
-    id: "1",
-    title: "What is Base UI?",
-    content:
-      "Base UI is a library of high-quality unstyled React components for design systems and web apps.",
+    value: "change-plan",
+    question: "Can I change my plan later?",
+    answer:
+      "Yes. Upgrades start right away and we charge the difference for the rest of the billing period. Downgrades start on your next renewal date.",
   },
   {
-    id: "2",
-    title: "How do I get started?",
-    content:
-      "Head to the \"Quick start\" guide in the docs. If you've used unstyled libraries before, you'll feel at home.",
+    value: "add-seats",
+    question: "How do I add seats for my team?",
+    answer:
+      "Open Settings, then Billing, and choose Add seats. New seats are available immediately.",
   },
   {
-    id: "3",
-    title: "Can I use it for my project?",
-    content: "Of course! Base UI is free and open source.",
+    value: "cancel",
+    question: "What happens to my data if I cancel?",
+    answer:
+      "Your workspace becomes read-only for 30 days so you can export your projects. After that, the data is deleted.",
   },
 ]
 
 export default function AccordionDemo() {
   return (
-    <Accordion className="w-full max-w-lg" defaultValue={["3"]}>
-      {items.map((item) => (
-        <AccordionItem value={item.id} key={item.id}>
-          <AccordionTrigger>{item.title}</AccordionTrigger>
-          <AccordionPanel>{item.content}</AccordionPanel>
+    <Accordion className="w-full max-w-lg" defaultValue={["change-plan"]}>
+      {questions.map((item) => (
+        <AccordionItem value={item.value} key={item.value}>
+          <AccordionTrigger>{item.question}</AccordionTrigger>
+          <AccordionPanel>{item.answer}</AccordionPanel>
         </AccordionItem>
       ))}
     </Accordion>

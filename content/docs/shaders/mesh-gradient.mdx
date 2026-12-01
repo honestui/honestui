@@ -1,15 +1,15 @@
 ---
 title: Mesh Gradient
-description: Blend two to six colors as soft drifting points, with optional distortion, swirl, and grain.
+description: Blend two to six colors that drift slowly into each other.
 ---
 
 <ComponentPreview name="mesh-gradient-demo" playground />
 
 ## Overview
 
-Mesh Gradient treats each color as a soft point that drifts slowly across the surface on its own path. Every pixel blends the points by distance, in linear light, so neighboring colors mix cleanly instead of turning muddy. Noise distortion bends the boundaries into organic shapes, and swirl twists the field around the center.
+Mesh Gradient fills an area with soft points of color that wander and mix. Two or three related colors look like a calm wash; four to six are richer. Use it for a hero, an empty state, or a card.
 
-Use it for hero backgrounds, empty states, and cards that need a calm sense of motion. Two or three related colors read as a refined wash; four to six give a richer, more editorial field.
+For three colors with strong grain, use [Grainient](/docs/shaders/grainient).
 
 ## Installation
 
@@ -20,25 +20,37 @@ Use it for hero backgrounds, empty states, and cards that need a calm sense of m
 ```tsx
 import { MeshGradient } from "honestui/shaders"
 
-<div className="h-80 bg-[#9aa9cf]">
-  <MeshGradient
-    className="size-full"
-    colors={["#f3ebe2", "#e5b9a4", "#9aa9cf", "#3e4a70"]}
-    distortion={0.6}
-    swirl={0.25}
-  />
-</div>
+export function GradientBackground() {
+  return (
+    <div className="h-80 bg-[#9aa9cf]">
+      <MeshGradient
+        className="size-full"
+        colors={["#f3ebe2", "#e5b9a4", "#9aa9cf", "#3e4a70"]}
+        distortion={0.6}
+        swirl={0.25}
+      />
+    </div>
+  )
+}
 ```
 
-Give the parent a background color close to the gradient's average. It shows while WebGL starts and stays as the fallback where WebGL2 is unavailable.
+Give the parent a background close to the average color. It shows while the effect starts and when WebGL2 is unavailable.
+
+## Examples
+
+### Light hero
+
+Three pale colors with low `sharpness` stay bright enough for dark text anywhere on the surface.
+
+<ComponentPreview name="mesh-gradient-hero" previewClassName="h-auto min-h-[200px]" />
 
 ## Accessibility
 
-Mesh Gradient is decorative: its canvas is hidden from assistive technology, so keep headings, text, and actions in normal HTML above it. Check text contrast against the lightest and darkest colors, since every color passes behind the foreground over time.
+The canvas is hidden from screen readers. A still frame shows when the reader prefers reduced motion, and drawing stops while the effect is off screen or the tab is hidden. Set `paused` to stop it yourself.
 
-The effect pauses while it is offscreen or the tab is hidden, and shows a still frame when the user prefers reduced motion. Use `paused` to stop it for application reasons; prop changes still redraw the still frame.
+Put text and actions in HTML. Every color passes behind the text in time, so check contrast against the lightest and the darkest.
 
-## API Reference
+## API reference
 
 <ApiTable>
   <ApiRow name="colors" type="string[]" default='["#f3ebe2", "#e5b9a4", "#9aa9cf", "#3e4a70"]'>Two to six hex colors. Each one is a drifting point of color.</ApiRow>

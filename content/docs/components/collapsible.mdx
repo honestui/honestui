@@ -1,49 +1,21 @@
 ---
 title: Collapsible
-description: Let people show or hide one optional section of content.
+description: Show or hide one section of content with a button.
 
 links:
   doc: https://base-ui.com/react/components/collapsible#api-reference
 ---
 
-<ComponentPreview name="collapsible-demo" />
+<ComponentPreview
+  name="collapsible-demo"
+  previewClassName="h-auto min-h-[240px]"
+/>
 
 ## Overview
 
-Collapsible hides content that is real but secondary: advanced settings, a long explanation, details most visits do not need. One trigger, one panel, one decision.
+A collapsible hides one section until someone opens it. Use it for content that most people do not need: advanced settings, a long explanation, or the rest of a list.
 
-Choose deliberately between hiding and shortening:
-
-- **Content most people never need** — Collapsible. This component.
-- **Several related sections where opening one closes others** — Accordion. It coordinates what Collapsible leaves independent.
-- **Content people must not miss** — nothing hidden. Collapsing required information does not make it optional; it makes it invisible.
-
-## Anatomy
-
-A collapsible has a trigger (a real button) and a panel whose visibility it controls. The panel mounts expanded or collapsed per the root's state, with height animation handled by the primitive.
-
-## Behavior
-
-**Keyboard.**
-
-| Key | Result |
-| --- | --- |
-| <kbd>Enter</kbd> / <kbd>Space</kbd> | Toggle the panel |
-| <kbd>Tab</kbd> | Move to the next control — inside the panel when open, past both when closed |
-
-The trigger is a native button, so it arrives in the natural tab order and announces its expanded state. Screen readers hear "collapsed"/"expanded" without extra ARIA on your part.
-
-**Independence.** Each Collapsible stands alone. Toggling one never touches another — that coordination is exactly what you are choosing when you pick Accordion instead.
-
-**State.** Controlled (`open` / `onOpenChange`) or uncontrolled. Controlled state is how you implement "expand all" or reopen a section after validation fails — see [Don't do this](#dont-do-this).
-
-## Accessibility
-
-The trigger exposes `aria-expanded` and controls the panel through the primitive's wiring; the panel's content is simply present or absent to assistive technology, matching what sighted users get. Trigger copy should preview what is inside ("Shipping options") rather than narrate the mechanism ("Click to expand").
-
-Hidden panels keep out of the tab order while closed — focus skips genuinely unavailable controls instead of landing on ghosts.
-
-Tokens handle dark mode and RTL mirroring automatically; the chevron rotates rather than swapping icons so reduced-motion users still get a state cue from geometry.
+For several sections together, use an [Accordion](/docs/components/accordion). To switch between views, use [Tabs](/docs/components/tabs). For content that floats over the page, use a [Popover](/docs/components/popover).
 
 ## Installation
 
@@ -94,57 +66,107 @@ import {
 ```tsx
 <Collapsible>
   <CollapsibleTrigger>Shipping options</CollapsibleTrigger>
-  <CollapsiblePanel>{/* rates, delivery estimates */}</CollapsiblePanel>
+  <CollapsiblePanel>
+    <p className="pt-3">Standard delivery takes 3 to 5 days.</p>
+  </CollapsiblePanel>
 </Collapsible>
 ```
+
+The trigger has no arrow of its own. Add an icon and rotate it with `data-panel-open:[&_svg]:rotate-180`.
+
+Put padding on an element inside the panel. Padding on the panel itself makes it jump as it opens and closes.
+
+## Examples
+
+### Open at first
+
+Use `defaultOpen` when people usually want the content but may want it out of the way later.
+
+<ComponentPreview
+  name="collapsible-release-notes"
+  previewClassName="h-auto min-h-[200px]"
+/>
+
+### Show more
+
+Show the first few rows and hide the rest. The button says how many are hidden.
+
+<ComponentPreview
+  name="collapsible-show-more"
+  previewClassName="h-auto min-h-[340px]"
+/>
+
+### Advanced settings
+
+Save the form while the section is closed. It opens by itself and focuses the field with the error.
+
+<ComponentPreview
+  name="collapsible-advanced-settings"
+  previewClassName="h-auto min-h-[360px]"
+/>
+
+## Anatomy
+
+```tsx
+<Collapsible>
+  <CollapsibleTrigger />
+  <CollapsiblePanel />
+</Collapsible>
+```
+
+Closed content is removed from the page unless you set `keepMounted` or `hiddenUntilFound` on the panel. Fields inside are not submitted while it is removed. `CollapsibleContent` is another name for `CollapsiblePanel`.
+
+## Accessibility
+
+The trigger is a button that tells screen readers whether the section is open. Closed content cannot be reached with the keyboard.
+
+| Key | Result |
+| --- | --- |
+| <kbd>Enter</kbd> / <kbd>Space</kbd> | Open or close the section |
+| <kbd>Tab</kbd> | Move into the open content, or past it when closed |
+
+Write a trigger that says what is inside, such as "Shipping options". "Details" and "More" do not help people decide whether to open it.
 
 ## Don't do this
 
-### Hiding errors and required fields
+### Hiding required fields
 
 ```tsx
 // Bad
-<Collapsible defaultClosed>
+<Collapsible>
   <CollapsibleTrigger>Billing address</CollapsibleTrigger>
-  <CollapsiblePanel>{/* required fields */}</CollapsiblePanel>
+  <CollapsiblePanel>
+    <Input required name="postal-code" />
+  </CollapsiblePanel>
 </Collapsible>
-```
-
-Required input behind a closed panel fails invisibly: submit produces an error pointing at a field the person can see nowhere. If validation can fail inside a panel, open that panel programmatically when the error lands — controlled state exists precisely for this — or accept that this content does not belong in a collapsible at all.
-
-### Burying the summary in the panel
-
-```tsx
-// Bad
-<CollapsibleTrigger>Details</CollapsibleTrigger>
 ```
 
 ```tsx
 // Good
-<CollapsibleTrigger>Refund policy · 30 days, no questions</CollapsibleTrigger>
+<Fieldset>
+  <FieldsetLegend>Billing address</FieldsetLegend>
+  <Input required name="postal-code" />
+</Fieldset>
 ```
 
-"Details", "More", and "Advanced" make every collapsed section identical and cost a click just to tell apart. Put the one fact that helps someone decide whether to open — the policy's headline, the count of advanced options — into the trigger itself.
-
-## Examples
-
-### Advanced settings pattern
-
-<ComponentPreview name="collapsible-release-notes" />
-
-### Command help pattern
-
-<ComponentPreview name="collapsible-command-help" />
+People may never see the field, and a closed panel leaves it out of the form. If a hidden field can fail, open the section when it does.
 
 ## API reference
 
-`Collapsible` accepts Base UI Collapsible props:
+### Collapsible
 
-| Prop | Values | Default |
-| --- | --- | --- |
-| `open` / `onOpenChange` | boolean, callback | uncontrolled |
-| `defaultOpen` | boolean | `false` |
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `open` | `boolean` | None | Whether it is open, when you control it. |
+| `defaultOpen` | `boolean` | `false` | Whether it starts open. |
+| `onOpenChange` | `(open: boolean, eventDetails) => void` | None | Runs when it opens or closes. |
+| `disabled` | `boolean` | `false` | Prevents people from opening or closing it. |
 
-Parts: `CollapsibleTrigger`, `CollapsiblePanel`.
+### CollapsiblePanel
 
-See the [Base UI Collapsible API](https://base-ui.com/react/components/collapsible#api-reference).
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `keepMounted` | `boolean` | `false` | Keeps closed content in the page. |
+| `hiddenUntilFound` | `boolean` | `false` | Lets the browser's find-in-page search the closed content and open it. |
+
+Every part accepts the matching [Base UI Collapsible](https://base-ui.com/react/components/collapsible#api-reference) props.

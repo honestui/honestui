@@ -1,6 +1,7 @@
 "use client";
 
 import {
+  ChartIcons,
   tooltipBaseOption,
   tooltipIndicatorHtml,
   tooltipRow,
@@ -28,10 +29,12 @@ import {
 } from "echarts/components";
 import {
   buildChartCss,
+  colorVar,
   flattenColor,
   normalizeColor,
   getColorsCount,
   resolveColors,
+  seededRandom,
   seriesPaint,
   withAlpha,
   type ChartConfig,
@@ -301,6 +304,7 @@ export interface XAxisProps {
 const XAxis: FC<XAxisProps> = () => null;
 
 export interface YAxisProps {
+  /** A field the axis range also covers, such as a limit that no series draws. */
   dataKey?: string; 
   tickFormatter?: (value: number, index: number) => string; 
   label?: string; 
@@ -755,11 +759,46 @@ function fillPaint(
   }
 }
 
-function curveConfig(curveType: CurveType): { smooth: boolean; step: "middle" | false } {
+// An unseen series that makes the value axis cover another field.
+function axisRangeSeries(data: Record<string, unknown>[], dataKey: string): LineSeriesOption {
+  return {
+    id: "__axis-range",
+    type: "line",
+    data: data.map((row) => readValue(row[dataKey])),
+    silent: true,
+    showSymbol: false,
+    symbol: "none",
+    tooltip: { show: false },
+    lineStyle: { opacity: 0 },
+    emphasis: { disabled: true },
+  };
+}
 
-  if (curveType === "step") return { smooth: false, step: "middle" };
-  if (curveType === "linear") return { smooth: false, step: false };
-  return { smooth: true, step: false };
+type CurveConfig = {
+  /** How far each curve reaches towards the next point. */
+  smooth: number | false;
+  /** "x" levels the line at every point. */
+  smoothMonotone: "x" | "none";
+  step: "middle" | false;
+};
+
+function curveConfig(curveType: CurveType): CurveConfig {
+  switch (curveType) {
+    case "linear":
+      return { smooth: false, smoothMonotone: "none", step: false };
+    case "step":
+      return { smooth: false, smoothMonotone: "none", step: "middle" };
+    case "bump":
+      return { smooth: 0.5, smoothMonotone: "x", step: false };
+    case "natural":
+      return { smooth: 0.65, smoothMonotone: "none", step: false };
+    case "monotone":
+    case "monotoneX":
+    case "monotoneY":
+      return { smooth: 1 / 3, smoothMonotone: "none", step: false };
+    default:
+      return { smooth: 0.5, smoothMonotone: "none", step: false };
+  }
 }
 
 function getOpacity(selected: string | null, key: string) {
@@ -767,11 +806,12 @@ function getOpacity(selected: string | null, key: string) {
   return { fill: 0.1, stroke: 0.3, dot: 0.3 };
 }
 
-function getLoadingData(points: number): number[] {
+function getLoadingData(points: number, pass = 0): number[] {
+  const random = seededRandom(pass);
   const rows: number[] = [];
-  let value = 30 + Math.random() * 20;
+  let value = 30 + random() * 20;
   for (let i = 0; i < points; i++) {
-    value = Math.min(58, Math.max(16, value + (Math.random() - 0.5) * 16));
+    value = Math.min(58, Math.max(16, value + (random() - 0.5) * 16));
     rows.push(Math.round(value));
   }
   return rows;
@@ -1068,7 +1108,7 @@ function createTooltipFormatter(ctx: OptionBuildContext) {
 
         return (
           tooltipRow({
-            indicatorHtml: tooltipIndicatorHtml(key, colorsCount),
+            indicatorHtml: tooltipIndicatorHtml(key, colorsCount, item?.icon),
             labelText,
             valueText: value,
             dimmed,
@@ -1217,8 +1257,7 @@ function buildBrushOption(
       yAxisIndex: 1,
       data: ctx.quality[key]?.map((point) => point.value) ?? data.map((row) => Number(row[key]) || 0),
       stack: isStacked ? "__mini-total" : undefined,
-      smooth: curve.smooth,
-      step: curve.step,
+      ...curve,
       connectNulls: area.connectNulls && !ctx.quality[key],
       silent: true,
       showSymbol: false,
@@ -1263,8 +1302,7 @@ function buildLoadingOption(
         id: "__loading",
         type: "line",
         data: ctx.loadingData(),
-        smooth: curve.smooth,
-        step: curve.step,
+        ...curve,
         showSymbol: false,
         silent: true,
 
@@ -1412,8 +1450,7 @@ function buildAreaSeries(ctx: OptionBuildContext): (LineSeriesOption | CustomSer
       type: "line",
       data: toPoints(mainValues),
       stack: isStacked ? "total" : undefined,
-      smooth: curve.smooth,
-      step: curve.step,
+      ...curve,
       connectNulls: area.connectNulls && !tracked,
       cursor: area.isClickable ? "pointer" : "default",
 
@@ -1467,8 +1504,7 @@ function buildAreaSeries(ctx: OptionBuildContext): (LineSeriesOption | CustomSer
         type: "line",
         data: fillValues,
         stack: isStacked ? stack : undefined,
-        smooth: curve.smooth,
-        step: curve.step,
+        ...curve,
         connectNulls: false,
         silent: true,
         showSymbol: false,
@@ -1505,8 +1541,7 @@ function buildAreaSeries(ctx: OptionBuildContext): (LineSeriesOption | CustomSer
         id: compareSeriesId(key),
         type: "line",
         data: compareValues(data, area.compareDataKey),
-        smooth: curve.smooth,
-        step: curve.step,
+        ...curve,
         connectNulls: area.connectNulls,
         silent: true,
         showSymbol: false,
@@ -1547,8 +1582,7 @@ function buildAreaSeries(ctx: OptionBuildContext): (LineSeriesOption | CustomSer
           id,
           type: "line",
           data: revealActive ? sliceToNull(runData, revealIndex as number) : runData,
-          smooth: curve.smooth,
-          step: curve.step,
+          ...curve,
           connectNulls: false,
           silent: true,
           showSymbol: false,
@@ -1628,8 +1662,7 @@ function buildAreaSeries(ctx: OptionBuildContext): (LineSeriesOption | CustomSer
         data: revealActive ? sliceFrom(values, revealIndex as number) : values,
 
         stack: isStacked ? "__reveal-total" : undefined,
-        smooth: curve.smooth,
-        step: curve.step,
+        ...curve,
         connectNulls: false,
         silent: true,
         showSymbol: false,
@@ -1658,8 +1691,7 @@ function buildAreaSeries(ctx: OptionBuildContext): (LineSeriesOption | CustomSer
       data: toPoints(bufferValues),
 
       stack: isStacked ? "__buffer-total" : undefined,
-      smooth: curve.smooth,
-      step: curve.step,
+      ...curve,
       connectNulls: true,
       silent: true,
       showSymbol: restingVisible,
@@ -1693,8 +1725,7 @@ function buildAreaSeries(ctx: OptionBuildContext): (LineSeriesOption | CustomSer
       type: "line",
       data: toPoints(bufferValues),
       stack: isStacked ? "__bufferfill-total" : undefined,
-      smooth: curve.smooth,
-      step: curve.step,
+      ...curve,
       connectNulls: true,
       silent: true,
       showSymbol: false,
@@ -1787,7 +1818,7 @@ function buildHonestySeries(ctx: OptionBuildContext): CustomSeriesOption[] {
       fill: withAlpha(color, BAND_FILL_OPACITY * dim),
       edge: withAlpha(color, BAND_EDGE_OPACITY * dim),
       step: curve.step !== false,
-      smooth: curve.smooth,
+      smooth: curve.smooth !== false,
       // Above every fill (z up to 3) and under the strokes of the series in front.
       z: 2.5,
     });
@@ -2101,12 +2132,12 @@ export function AreaChart<TData extends Record<string, unknown>>({
     if (xDataKey) return xDataKey as string;
     const firstRow = inputData[0];
     if (firstRow) {
-      const claimed = new Set(seriesKeys);
+      const claimed = new Set([...seriesKeys, yAxisSlot.dataKey]);
       const found = Object.keys(firstRow).find((key) => !claimed.has(key));
       if (found) return found;
     }
     return "";
-  }, [xAxisSlot.dataKey, xDataKey, inputData, seriesKeys]);
+  }, [xAxisSlot.dataKey, yAxisSlot.dataKey, xDataKey, inputData, seriesKeys]);
 
   // With a gap interval, rows absent from the time series are put back as
   // empty rows, so the axis keeps time even and the hole shows.
@@ -2245,6 +2276,12 @@ export function AreaChart<TData extends Record<string, unknown>>({
           if (lift !== null) values.push(range.lower + lift, range.upper + lift);
         });
       }
+      if (yAxisSlot.dataKey) {
+        for (const row of data) {
+          const value = readValue(row[yAxisSlot.dataKey]);
+          if (value !== null) values.push(value);
+        }
+      }
       const domain = fitDomain(values);
       if (domain) {
         min = domain.min;
@@ -2304,10 +2341,10 @@ export function AreaChart<TData extends Record<string, unknown>>({
         description: text.intervalDescription,
         color: band.color
           ? config[band.color]
-            ? `var(--color-${band.color}-0)`
+            ? `var(${colorVar(band.color)})`
             : band.color
           : band.dataKey
-            ? `var(--color-${band.dataKey}-0)`
+            ? `var(${colorVar(band.dataKey)})`
             : undefined,
       });
     }
@@ -2504,6 +2541,7 @@ export function AreaChart<TData extends Record<string, unknown>>({
       ...buildAreaSeries(ctx),
       ...buildHonestySeries(ctx),
       ...(reference ? [reference] : []),
+      ...(yAxisSlot.dataKey && !isExpanded ? [axisRangeSeries(data, yAxisSlot.dataKey)] : []),
       ...(brush?.miniSeries ?? []),
     ];
 
@@ -2992,11 +3030,12 @@ export function AreaChart<TData extends Record<string, unknown>>({
 
     let raf = 0;
     let lastPhase = 0;
+    let pass = 0;
     const start = performance.now();
     const tick = (now: number) => {
       const phase = ((((now - start) / LOADING_ANIMATION_DURATION) % 1) + 1) % 1;
 
-      if (phase < lastPhase) liveRef.current.loadingRows = getLoadingData(loadingPoints);
+      if (phase < lastPhase) liveRef.current.loadingRows = getLoadingData(loadingPoints, ++pass);
       lastPhase = phase;
 
       const foreground = liveRef.current.resolved?.tokens.foreground ?? "rgba(120, 120, 120, 1)";
@@ -3069,6 +3108,7 @@ export function AreaChart<TData extends Record<string, unknown>>({
       aria-busy={isLoading}
     >
       <style dangerouslySetInnerHTML={{ __html: css }} />
+      <ChartIcons config={config} />
 
       {statusKeyOnTop && statusKey}
 

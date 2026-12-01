@@ -1,7 +1,7 @@
 ---
 title: Guardrail Notice
 metaTitle: React Redaction and Guardrail Display
-description: Show what a guardrail masked, blocked, or flagged in a conversation, the rule that fired, and why.
+description: Show what a safety rule masked, blocked, or flagged in a conversation, and why.
 lastModified: "2026-11-26"
 ---
 
@@ -9,60 +9,9 @@ lastModified: "2026-11-26"
 
 ## Overview
 
-When a guardrail changes a conversation, the person should be able to see that it did, and why. Guardrail Notice has two parts for that. `RedactedText` shows masked spans inside a message as chips; each chip opens what was found, the rule that fired, and the reason. `GuardrailNotice` is a line under the message that sums it up, such as "1 request blocked · 3 items masked", and opens every event with its severity.
+A guardrail is a safety rule that checks what goes into and comes out of a model. When one changes a conversation, show that it did. `RedactedText` replaces hidden words in a message with chips that open what was found and why. `GuardrailNotice` is a line under the message that sums it up, such as "1 request blocked · 3 items masked", and opens the full list.
 
-Take a billing assistant whose reply contained a customer's email, a phone number, card digits, and a live API key. The email and phone are masked but can be revealed by staff. The card digits are masked for everyone. The key was blocked from the reply. The notice says all of that in one line.
-
-The originals never need to reach the browser. The text you pass holds placeholders where the masked spans are. When a person with access presses Reveal, `onReveal` asks your server for the original, so your server decides who may see it and records that they did.
-
-Guardrail Notice detects nothing. It shows the events your guardrail reported.
-
-## Anatomy
-
-<Anatomy title="RedactedText">
-  <AnatomyItem name="Text" description="The message, with each masked span replaced by a chip" />
-  <AnatomyItem name="Chip" description="A hatched label, such as email, that opens the event's details" />
-  <AnatomyItem name="Details" description="The category, the action, the rule, the reason, and Reveal when allowed" />
-</Anatomy>
-
-<Anatomy title="GuardrailNotice">
-  <AnatomyItem name="Summary" description="A count for each action, most serious first" />
-  <AnatomyItem name="Events" description="Each event with its category, severity, action, rule, reason, and source" />
-</Anatomy>
-
-Installing `guardrail-notice` brings [Button](/docs/components/button) and [Popover](/docs/components/popover) along as registry dependencies.
-
-## Behavior
-
-### Actions
-
-An event has one of four actions. `masked` hid part of the text, `blocked` stopped a request or reply, `flagged` let it through and marked it for review, and `allowed` let it through with a warning. A block is shown in the danger color and a flag or warning in the attention color; a mask stays neutral. Each action also has its own icon and word, so none depends on color.
-
-### Masked spans
-
-`ranges` places each chip by `start` and `end` in the text you pass. `toGuardrailSegments` turns the text and ranges into plain runs and masked spans; ranges are sorted and clamped, and a range that overlaps an earlier one is dropped. The chip shows the event's `placeholder`, then its `categoryLabel`, then its `category`.
-
-### Reveal
-
-Reveal appears only when the event is `revealable` and you handle `onReveal`. While the promise is pending the button reads "Revealing…". When it resolves, the chip shows the original with a dashed outline and the details say the reveal is recorded. Hide puts the chip back. When it rejects, the details say the original could not be shown.
-
-### The notice
-
-The notice starts open when anything was blocked, so a block's reason is never hidden behind a click. Otherwise it starts closed. Pass `open` and `onOpenChange` to control it. With no events it renders nothing.
-
-## Accessibility
-
-Each chip is a button. Its name starts with what was masked, such as "Masked: Email address", so a screen reader never reads the placeholder characters. Its details open in a popover named by the category, which takes focus and closes on <kbd>Escape</kbd>.
-
-The notice's summary is a button with `aria-expanded` that controls the list. Severity is three bars and a word. When an original is revealed, a polite live region says the reveal is recorded.
-
-Every string comes from `labels`.
-
-| Key | Action |
-| --- | --- |
-| <kbd>Enter</kbd> or <kbd>Space</kbd> on a chip | Open its details |
-| <kbd>Enter</kbd> or <kbd>Space</kbd> on the summary | Show or hide the events |
-| <kbd>Escape</kbd> | Close a chip's details |
+Guardrail Notice detects nothing. It shows the events your guardrail reported, and the hidden text never needs to reach the browser. To ask people before something happens, use [Approval Card](/docs/ai/approval-card).
 
 ## Installation
 
@@ -82,7 +31,7 @@ Every string comes from `labels`.
 
 <Steps>
 
-<Step>Add the items it is built from.</Step>
+<Step>Add the components it is built from.</Step>
 
 <CliBlock commands={["button", "popover"]} />
 
@@ -101,18 +50,42 @@ Every string comes from `labels`.
 ## Usage
 
 ```tsx
-import { GuardrailNotice, RedactedText } from "@/components/ai/guardrail-notice"
+import { GuardrailNotice, RedactedText, type GuardrailEvent } from "@/components/ai/guardrail-notice"
 
-<p>
-  <RedactedText
-    text={message.text}
-    ranges={message.redactions}
-    events={message.guardrailEvents}
-    onReveal={(event) => revealOriginal(message.id, event.id)}
-  />
-</p>
-<GuardrailNotice events={message.guardrailEvents} />
+// Masked words are already replaced. The originals stay on your server.
+const text = "Send the renewal to •••••••••••• today."
+const ranges = [{ start: 20, end: 32, eventId: "email" }]
+const events: GuardrailEvent[] = [
+  {
+    id: "email",
+    action: "masked",
+    category: "email",
+    categoryLabel: "Email address",
+    rule: "pii.email",
+    reason: "Contact details are hidden in shared transcripts.",
+    severity: "low",
+    revealable: true,
+  },
+]
+
+function Reply() {
+  return (
+    <>
+      <p>
+        <RedactedText
+          text={text}
+          ranges={ranges}
+          events={events}
+          onReveal={(event) => revealOriginal(event.id)}
+        />
+      </p>
+      <GuardrailNotice events={events} />
+    </>
+  )
+}
 ```
+
+`revealOriginal` is your own request. It returns the original text, or rejects. Your server decides who may see it and records that they did.
 
 ## Examples
 
@@ -121,6 +94,49 @@ import { GuardrailNotice, RedactedText } from "@/components/ai/guardrail-notice"
 The notice opens on its own when a request was blocked.
 
 <ComponentPreview name="guardrail-notice-blocked" previewClassName="h-auto min-h-[280px]" />
+
+### Revealing masked text
+
+Press the chip, then Reveal. The server in this example refuses the first request, as it would for someone without access, and allows the second. With nothing blocked, the notice starts closed.
+
+<ComponentPreview name="guardrail-notice-reveal" previewClassName="h-auto min-h-[200px]" />
+
+## Behavior
+
+### Actions
+
+Each action has its own icon and word as well as a color.
+
+| Action | What the guardrail did | Color |
+| --- | --- | --- |
+| `masked` | Hid part of the text | Neutral |
+| `blocked` | Stopped a request or reply | Danger |
+| `flagged` | Let it through and marked it for review | Attention |
+| `allowed` | Let it through with a warning | Attention |
+
+### Masked text
+
+`ranges` places each chip by `start` and `end` in the text you pass. A range that overlaps an earlier one is dropped. The chip shows the event's `placeholder`, or its `categoryLabel`, or its `category`.
+
+### Reveal
+
+Reveal appears only when the event is `revealable` and you handle `onReveal`. After a reveal, the details say it is recorded, so record it on your server. Hide puts the chip back.
+
+### The notice
+
+The notice starts open when anything was blocked. Otherwise it starts closed. With no events it renders nothing.
+
+## Accessibility
+
+Each chip is a button. Its name starts with what was masked, such as "Masked: Email address", so a screen reader never reads the placeholder characters. Its details open in a popover named by the category, which takes focus and closes on <kbd>Escape</kbd>.
+
+The notice's summary is a button that says whether the list is open. Severity is three bars and a word. When an original is revealed, screen readers hear that the reveal is recorded. Pass `labels` to translate any string.
+
+| Key | Action |
+| --- | --- |
+| <kbd>Enter</kbd> or <kbd>Space</kbd> on a chip | Open its details |
+| <kbd>Enter</kbd> or <kbd>Space</kbd> on the summary | Show or hide the events |
+| <kbd>Escape</kbd> | Close a chip's details |
 
 ## API reference
 
@@ -164,3 +180,4 @@ Accepts native div props beyond those listed.
 | `GuardrailSeverity` | `"low"`, `"medium"`, or `"high"` |
 | `GuardrailRange` | `start`, `end`, and `eventId` |
 | `GuardrailSegment` | A `"text"` run or a `"redaction"` span |
+| `GuardrailNoticeLabels` | `title`, `summary`, `action`, `severity`, `rule`, `reason`, `source`, `maskedSpan`, `reveal`, `revealing`, `hide`, `revealFailed`, `revealNote` |

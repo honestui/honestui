@@ -7,11 +7,9 @@ description: A deck of cards that fans on hover and moves through one card at a 
 
 ## Overview
 
-Card Stack shows one card on top of a short deck, with the next cards peeking out behind it. Moving forward lifts the top card off to the side and tucks it in at the back, and moving back brings the last card forward the same way. Hovering the deck fans the cards apart a little, which hints that there is more to see.
+Card Stack shows one card on top of a short deck, with the next cards peeking out behind it. People move through it by swiping the top card, with the previous and next buttons, or with the arrow keys. Hovering fans the cards apart a little to hint that there are more.
 
-Use it for a handful of testimonials, feature highlights, or steps that people read one at a time. For a long list, or content people need to compare side by side, use a list or a grid instead.
-
-People move through the cards by swiping or dragging the top card sideways, with the previous and next buttons, or with the left and right arrow keys while the deck has focus.
+Use it for a handful of testimonials, highlights, or steps that people read one at a time. For slides that sit side by side, use [Carousel](/docs/components/carousel). For content people compare, use a list or a grid.
 
 ## Installation
 
@@ -22,42 +20,50 @@ People move through the cards by swiping or dragging the top card sideways, with
 ```tsx
 import { CardStack } from "@/components/animated/card-stack"
 
-<CardStack
-  label="Customer stories"
-  items={stories}
-  className="max-w-sm"
-  renderItem={(story) => (
-    <figure>
-      <blockquote>{story.quote}</blockquote>
-      <figcaption>{story.name}</figcaption>
-    </figure>
-  )}
-/>
+const stories = [
+  { name: "Maya Okafor", quote: "We replaced three dashboards in a week." },
+  { name: "Daniel Reyes", quote: "Accessibility ships with every component now." },
+  { name: "Priya Shah", quote: "Support questions about filters dropped to zero." },
+]
+
+export function CustomerStories() {
+  return (
+    <CardStack
+      label="Customer stories"
+      className="max-w-sm"
+      items={stories}
+      renderItem={(story) => (
+        <figure>
+          <blockquote>{story.quote}</blockquote>
+          <figcaption>{story.name}</figcaption>
+        </figure>
+      )}
+    />
+  )
+}
 ```
 
-Children work as well, one per card:
+You can also pass one child per card instead of `items` and `renderItem`. Set `autoplay` to a number of milliseconds to move on its own.
 
-```tsx
-<CardStack label="Release highlights" loop={false}>
-  <div>Faster search</div>
-  <div>Saved views</div>
-  <div>Audit log</div>
-</CardStack>
-```
+## Examples
 
-Control the top card with `index` and `onIndexChange`, for example to keep it in sync with a URL. Set `autoplay` to a number of milliseconds to move on its own.
+### Steps with a start and an end
+
+`loop={false}` stops at the first and last card. `index` and `onIndexChange` keep the current card in your own state, which drives the line above the deck.
+
+<ComponentPreview name="card-stack-steps" />
 
 ## Accessibility
 
-The deck is a region with the role description "carousel" and the name from `label`. Each card is a group named by its position, such as "2 of 4". Only the top card is exposed to assistive technology and can receive focus; the cards behind it are inert.
+The stack is announced as a carousel named by `label`, and each card by its position, such as "2 of 4". Only the top card can be reached. Screen readers hear the new position after a move someone makes; automatic moves stay silent.
 
-The deck itself takes focus and explains that the arrow keys move through the cards. The previous and next buttons have names and are disabled at the ends when `loop` is off. A polite live region announces the new position after a move someone makes; automatic moves stay silent.
+| Key | Action |
+| --- | --- |
+| Left Arrow, Right Arrow | Move to the previous or next card while the stack has focus. |
 
-Autoplay pauses while the pointer is over the stack, while anything in it has focus, while the tab is hidden, and when the user prefers reduced motion. If the cards carry important content, leave `autoplay` off.
+Autoplay pauses while the pointer or focus is in the stack, while the tab is hidden, and with reduced motion. Leave it off when the cards carry important content. With reduced motion, cards crossfade in place and can't be dragged.
 
-With reduced motion, cards crossfade in place: there is no fan, tilt, slide, or drag.
-
-## API Reference
+## API reference
 
 <ApiTable>
   <ApiRow name="items" type="T[]">Data for each card, rendered with `renderItem`. Children are used when omitted.</ApiRow>

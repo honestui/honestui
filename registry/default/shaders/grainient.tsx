@@ -3,6 +3,7 @@
 import React, { useEffect, useRef } from 'react';
 import { Renderer, Program, Mesh, Triangle } from 'ogl';
 import { usePrefersReducedMotion } from './use-prefers-reduced-motion';
+import { ShaderContainerStyle, shaderClass } from "./shader-container";
 
 export interface GrainientProps {
   paused?: boolean;
@@ -325,12 +326,15 @@ const Grainient: React.FC<GrainientProps> = ({
 
 
   return (
-    <div
-      aria-hidden="true"
-      ref={containerRef}
-      className={`relative size-full overflow-hidden ${className}`.trim()}
-      style={{ position: 'relative', width: '100%', height: '100%', overflow: 'hidden' }}
-    />
+    <>
+      <ShaderContainerStyle />
+      <div
+        aria-hidden="true"
+        ref={containerRef}
+        className={shaderClass(className)}
+        style={{ overflow: "hidden" }}
+      />
+    </>
   );
 };
 

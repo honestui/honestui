@@ -15,6 +15,7 @@ export const defaultOnboardingChecklistLabels: OnboardingChecklistLabels = {
   markDone: (title) => `Mark “${title}” as done`,
   autoDone: "Done",
   autoPending: "Completes on its own when we see it happen",
+  notDone: "Not done",
   skip: "Skip",
   restoreStep: "Restore",
   skipped: (count) => `${count} skipped`,

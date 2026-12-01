@@ -1,39 +1,17 @@
 ---
 title: Input Group
-description: Add visible context or actions around an input without separating them from the control.
+description: Add icons, text, or buttons inside the border of an input or textarea.
 ---
 
-<ComponentPreview name="input-group-search" />
+<ComponentPreview name="input-group-search" previewClassName="min-h-56 sm:min-h-56" />
 
 ## Overview
 
-Input Group places an input or textarea inside one shared border with supporting text, icons, or buttons. It is useful when the surrounding content changes how people interpret or operate the value, such as a fixed URL prefix, a search icon, or a clear button.
+An input group puts extra content inside the border of an input or textarea. Use it for a currency, a fixed start to a web address, a search icon, or a button that acts on the value.
 
-The group is visual structure, not a replacement for a field. Give the control a visible label and use [Field](/docs/components/field) when you also need a description, validation message, required indicator, or shared disabled state.
+For a plain input, use [Input](/docs/components/input). To join separate controls side by side, use [Group](/docs/components/group). An input group does not add a label or an error, so pair it with [Label](/docs/components/label) and a message.
 
-## Anatomy
-
-`InputGroup` is the outer container, rendered as a `div` with `role="group"`. Add one `InputGroupInput` or `InputGroupTextarea`, then place `InputGroupAddon` before or after it. An addon can contain `InputGroupText` for non-interactive context or `InputGroupButton` for an action.
-
-Inline addons sit at the start or end of a single-line input. Block addons sit above or below the control and let a textarea or input grow to its natural height — the container switches from a single line at the control height to an auto-height column whenever it detects a textarea or a block-aligned addon.
-
-## Behavior
-
-Clicking anywhere in a non-interactive addon focuses the group's input, so the prefix area behaves as part of the field rather than dead space. Clicking an `InputGroupButton` keeps its own action instead. Note this focus hand-off targets `<input>` elements only; clicking a textarea's addon does not move focus into it.
-
-The shared border reflects the control's state: focus shows a ring, `aria-invalid="true"` turns the border and ring to the danger color, and disabling the control dims the whole group. Put these attributes on the input or textarea itself, not on the container.
-
-Prefix and suffix text is not submitted with the input value. If the server needs the complete value, combine the visible context with the submitted value in your application logic.
-
-## Accessibility
-
-Keep a visible label outside the group, connected through `htmlFor`/`id`. The container's `role="group"` carries no name of its own, and addons are never announced as part of the field's name or description — a `https://` prefix visible on screen does nothing for someone navigating by screen reader unless the accessible name covers it.
-
-Decorative icons need `aria-hidden="true"`; icon-only buttons need an `aria-label` that names the action. Do not put required instructions or error messages only inside an addon, because they will not be associated with the control — pair the group with Field below it for descriptions and errors.
-
-Keyboard users reach the input with <kbd>Tab</kbd> and type normally; the clear button and any other addon buttons are ordinary tab stops. The single-line group matches the control height (36 px by default, and it follows density scopes), clearing the WCAG 2.2 minimum target size of 24 px, though addon buttons are smaller and should stay easy to hit with surrounding spacing. Colors come from theme tokens, so focus rings, danger states, and dimmed disabled groups adapt to dark mode automatically.
-
-Addon placement relies on flex ordering rather than fixed margins, so start and end addons swap sides correctly in right-to-left layouts; check the spacing next to each addon visually after localizing. Avoid stacking so many inline actions that the text entry area becomes too narrow — long values already scroll horizontally inside the control.
+## Installation
 
 ## Installation
 
@@ -71,99 +49,165 @@ Addon placement relies on flex ordering rather than fixed margins, so start and 
 ## Usage
 
 ```tsx
+import { useId } from "react"
+
 import {
   InputGroup,
   InputGroupAddon,
   InputGroupInput,
   InputGroupText,
-} from "@/components/ui/input-group";
+} from "@/components/ui/input-group"
+import { Label } from "@/components/ui/label"
+
+export function StoreAddress() {
+  const id = useId()
+
+  return (
+    <div className="grid gap-2">
+      <Label htmlFor={id}>Store address</Label>
+      <InputGroup>
+        <InputGroupAddon>
+          <InputGroupText>shop.example/</InputGroupText>
+        </InputGroupAddon>
+        <InputGroupInput id={id} name="slug" />
+      </InputGroup>
+    </div>
+  )
+}
 ```
 
-```tsx
-<InputGroup>
-  <InputGroupAddon>
-    <InputGroupText>https://</InputGroupText>
-  </InputGroupAddon>
-  <InputGroupInput aria-label="Website address" name="website" />
-</InputGroup>
-```
+Only the input's own value is submitted. Add `shop.example/` in your code if you need the full address.
+
+## Examples
+
+### Text before and after
+
+Use `InputGroupText` for a fixed prefix, a currency, or a unit. Set `align="inline-end"` to place it after the value.
+
+<ComponentPreview name="input-group-url" />
+
+### Buttons
+
+Use `InputGroupButton` for an action on the value. Use `size="icon-xs"` for an icon alone and give it an `aria-label`.
+
+<ComponentPreview name="input-group-buttons" />
+
+### Error and disabled
+
+Set `aria-invalid` or `disabled` on the input. The whole group changes to match.
+
+<ComponentPreview name="input-group-states" previewClassName="min-h-56 sm:min-h-56" />
+
+### Textarea
+
+Use `InputGroupTextarea` for longer text. `block-start` and `block-end` place content above and below it.
+
+<ComponentPreview name="input-group-textarea" />
+
+### Keyboard shortcut
+
+Show a shortcut that moves focus to the input. The group only displays it, so your code must listen for the key.
+
+<ComponentPreview name="input-group-kbd" previewClassName="min-h-56 sm:min-h-56" />
+
+## Anatomy
+
+<Anatomy title="Input Group">
+  <AnatomyItem name="InputGroup" description="Draws the shared border">
+    <AnatomyItem name="InputGroupAddon" description="Holds content beside, above, or below the control">
+      <AnatomyItem name="InputGroupText" description="Text or an icon" />
+      <AnatomyItem name="InputGroupButton" description="An action" />
+    </AnatomyItem>
+    <AnatomyItem name="InputGroupInput" description="The control, or use InputGroupTextarea" />
+  </AnatomyItem>
+</Anatomy>
+
+Use one `InputGroupInput` or `InputGroupTextarea` in each group.
+
+## Behavior
+
+Clicking text or an icon in an addon moves focus to the input or textarea. Clicking a button does not.
+
+A group with one line follows the nearest [density](/docs/components/density) setting. It grows in height when it holds a textarea or content above or below the control.
+
+## Accessibility
+
+- Keep a label outside the group. Prefix text such as `shop.example/` is not part of the input's name.
+- Put help and errors outside the group, and connect them with `aria-describedby`.
+- Give icon buttons an `aria-label`, and mark decorative icons with `aria-hidden="true"`.
+- Each button is its own <kbd>Tab</kbd> stop. Keep to one or two.
+- `xs` buttons are 24px tall, the minimum in WCAG 2.2. Use them on touch screens only when there is another way to do the action.
+- Addons swap sides in right-to-left layouts.
 
 ## Don't do this
 
-### Letting the addon act as the label
+### Use the prefix as the label
+
+A screen reader does not announce the prefix as the name of the input. Add a label.
 
 ```tsx
 // Bad
 <InputGroup>
   <InputGroupAddon>
-    <InputGroupText>honestui.com/</InputGroupText>
+    <InputGroupText>shop.example/</InputGroupText>
   </InputGroupAddon>
   <InputGroupInput name="slug" />
 </InputGroup>
-```
 
-```tsx
 // Good
-<Label htmlFor={id}>Project URL</Label>
+<Label htmlFor={id}>Store address</Label>
 <InputGroup>
   <InputGroupAddon>
-    <InputGroupText>honestui.com/</InputGroupText>
+    <InputGroupText>shop.example/</InputGroupText>
   </InputGroupAddon>
   <InputGroupInput id={id} name="slug" />
 </InputGroup>
 ```
 
-The prefix explains the value's shape but never becomes its name: the field is announced as "edit text" (or by placeholder alone), leaving screen reader users to guess what belongs there. Keep a real label outside the group; the addon adds context on top of it.
+### Leave an icon button unnamed
 
-### Unnamed icon buttons in an addon
+Without a name, a screen reader says only "button".
 
 ```tsx
 // Bad
 <InputGroupButton size="icon-xs" onClick={clear}>
   <XIcon />
 </InputGroupButton>
-```
 
-```tsx
 // Good
 <InputGroupButton size="icon-xs" aria-label="Clear search" onClick={clear}>
   <XIcon aria-hidden="true" />
 </InputGroupButton>
 ```
 
-An icon-only button has no accessible name, so assistive technology announces just "button" and voice-control users have nothing to say to trigger it. Name every icon-only addon action, and mark its icon decorative.
-
-## Examples
-
-These examples focus on the relationships that are unique to Input Group: an action beside a control, contextual text that is not part of the value, and a block addon below a textarea.
-
-### Prefix and suffix
-
-Both sides add context; only the slug itself is submitted.
-
-<ComponentPreview name="input-group-url" />
-
-### Textarea with a block addon
-
-A block-end addon holds guidance that would not fit beside the control.
-
-<ComponentPreview name="input-group-textarea" />
-
-### Keyboard shortcut hint
-
-A `kbd` element in an end addon advertises the shortcut; wiring the hint to real behavior keeps it honest.
-
-<ComponentSource name="input-group-kbd" title="examples/input-group-kbd.tsx" />
-
 ## API reference
 
-| Part | Renders | Notable props |
-| --- | --- | --- |
-| `InputGroup` | `div` with `role="group"` | Native div props |
-| `InputGroupAddon` | `div` with `role="group"` | `align`: `inline-start` (default), `inline-end`, `block-start`, `block-end`; clicking it focuses the group's input unless a button was clicked |
-| `InputGroupButton` | `Button` | `type` defaults to `button`; `variant` defaults to `ghost`; `size`: `xs` (default), `sm`, `icon-xs`, `icon-sm` |
-| `InputGroupText` | `span` | Native span props; muted styling |
-| `InputGroupInput` | `input` | Native input props; borderless and stretched inside the group |
-| `InputGroupTextarea` | `textarea` | Native textarea props; resizing is disabled so the group controls height |
+### InputGroup
 
-State attributes (`aria-invalid`, `disabled`) belong on the input or textarea; the container reacts to them through selectors.
+A `div` with `role="group"`. Accepts native div props. Set `aria-invalid` and `disabled` on the control, not here.
+
+### InputGroupAddon
+
+Also accepts native div props.
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `align` | `"inline-start" \| "inline-end" \| "block-start" \| "block-end"` | `"inline-start"` | Places the content before, after, above, or below the control. |
+
+### InputGroupButton
+
+Also accepts the other [Button](/docs/components/button) props.
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `size` | `"xs" \| "sm" \| "icon-xs" \| "icon-sm"` | `"xs"` | Height: 24px for `xs`, 32px for `sm`. The `icon` sizes are square. |
+| `variant` | Button variants | `"ghost"` | The button style. |
+| `type` | `"button" \| "submit" \| "reset"` | `"button"` | Set `"submit"` to submit the form. |
+
+### Other parts
+
+| Part | Description |
+| --- | --- |
+| `InputGroupText` | Muted text or an icon. Accepts native span props. |
+| `InputGroupInput` | The input. Accepts native input props. |
+| `InputGroupTextarea` | The textarea. Accepts native textarea props. People cannot drag it to resize. |

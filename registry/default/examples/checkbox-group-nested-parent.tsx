@@ -7,16 +7,16 @@ import { CheckboxGroup } from "@/registry/default/ui/checkbox"
 import { Label } from "@/registry/default/ui/label"
 
 const mainPermissions = [
-  { id: "view-dashboard", name: "View Dashboard" },
-  { id: "manage-users", name: "Manage Users" },
-  { id: "access-reports", name: "Access Reports" },
+  { id: "view-dashboard", name: "View dashboard" },
+  { id: "manage-users", name: "Manage people" },
+  { id: "access-reports", name: "View reports" },
 ]
 
 const userManagementPermissions = [
-  { id: "create-user", name: "Create User" },
-  { id: "edit-user", name: "Edit User" },
-  { id: "delete-user", name: "Delete User" },
-  { id: "assign-roles", name: "Assign Roles" },
+  { id: "create-user", name: "Invite people" },
+  { id: "edit-user", name: "Edit profiles" },
+  { id: "delete-user", name: "Remove people" },
+  { id: "assign-roles", name: "Assign roles" },
 ]
 
 export default function CheckboxGroupNestedParentDemo() {
@@ -45,7 +45,7 @@ export default function CheckboxGroupNestedParentDemo() {
     >
       <Label id="user-permissions-caption">
         <Checkbox parent indeterminate={managementIsPartial} />
-        User Permissions
+        All permissions
       </Label>
 
       {mainPermissions
@@ -75,7 +75,7 @@ export default function CheckboxGroupNestedParentDemo() {
       >
         <Label id="manage-users-caption">
           <Checkbox parent />
-          Manage Users
+          Manage people
         </Label>
 
         {userManagementPermissions.map((p) => (

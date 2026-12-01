@@ -8,39 +8,40 @@ import {
   ComboboxList,
   ComboboxPopup,
 } from "@/registry/default/ui/combobox"
+import { Field, FieldLabel } from "@/registry/default/ui/field"
 
-const items = [
-  { label: "Apple", value: "apple" },
-  { label: "Banana", value: "banana" },
-  { label: "Orange", value: "orange" },
-  { label: "Grape", value: "grape" },
-  { label: "Strawberry", value: "strawberry" },
-  { label: "Mango", value: "mango" },
-  { label: "Pineapple", value: "pineapple" },
-  { label: "Kiwi", value: "kiwi" },
-  { label: "Peach", value: "peach" },
-  { label: "Pear", value: "pear" },
+const teammates = [
+  { value: "amara-okafor", label: "Amara Okafor" },
+  { value: "ben-castillo", label: "Ben Castillo" },
+  { value: "chloe-martin", label: "Chloe Martin" },
+  { value: "daniel-kim", label: "Daniel Kim" },
+  { value: "elena-rossi", label: "Elena Rossi" },
+  { value: "farah-haddad", label: "Farah Haddad" },
+  { value: "gabriel-silva", label: "Gabriel Silva" },
+  { value: "hana-suzuki", label: "Hana Suzuki" },
+  { value: "isaac-mensah", label: "Isaac Mensah" },
+  { value: "julia-novak", label: "Julia Novak" },
+  { value: "liam-murphy", label: "Liam Murphy" },
+  { value: "riya-patel", label: "Riya Patel" },
 ]
 
 export default function ComboboxDemo() {
   return (
-    <div className="w-full max-w-64">
-      <Combobox items={items}>
-        <ComboboxInput
-          placeholder="Select an item…"
-          aria-label="Select an item"
-        />
+    <Field className="w-full max-w-64">
+      <FieldLabel>Assignee</FieldLabel>
+      <Combobox items={teammates}>
+        <ComboboxInput placeholder="Search teammates…" />
         <ComboboxPopup>
-          <ComboboxEmpty>No items found.</ComboboxEmpty>
+          <ComboboxEmpty>No teammates match.</ComboboxEmpty>
           <ComboboxList>
-            {(item) => (
-              <ComboboxItem key={item.value} value={item}>
-                {item.label}
+            {(teammate) => (
+              <ComboboxItem key={teammate.value} value={teammate}>
+                {teammate.label}
               </ComboboxItem>
             )}
           </ComboboxList>
         </ComboboxPopup>
       </Combobox>
-    </div>
+    </Field>
   )
 }

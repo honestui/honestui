@@ -1,0 +1,57 @@
+"use client"
+
+import * as React from "react"
+import { Pencil as PencilIcon } from "honestui/icons"
+
+import { Button } from "@/registry/default/ui/button"
+import { Field, FieldError, FieldLabel } from "@/registry/default/ui/field"
+import { Form } from "@/registry/default/ui/form"
+import { Input } from "@/registry/default/ui/input"
+import {
+  Popover,
+  PopoverClose,
+  PopoverPopup,
+  PopoverTitle,
+  PopoverTrigger,
+} from "@/registry/default/ui/popover"
+
+export default function PopoverEditName() {
+  const [open, setOpen] = React.useState(false)
+  const [name, setName] = React.useState("Northstar")
+
+  return (
+    <div className="flex items-center gap-2 text-sm font-medium text-foreground">
+      {name}
+      <Popover open={open} onOpenChange={setOpen}>
+        <PopoverTrigger
+          aria-label="Rename workspace"
+          render={<Button variant="ghost" size="icon-sm" />}
+        >
+          <PencilIcon />
+        </PopoverTrigger>
+        <PopoverPopup align="start" className="w-72">
+          <PopoverTitle className="mb-4">Rename workspace</PopoverTitle>
+          <Form
+            className="grid gap-4"
+            onSubmit={(event) => {
+              event.preventDefault()
+              const next = new FormData(event.currentTarget).get("workspaceName")
+              setName(String(next).trim())
+              setOpen(false)
+            }}
+          >
+            <Field name="workspaceName">
+              <FieldLabel>Name</FieldLabel>
+              <Input key={name} required pattern=".*\S.*" defaultValue={name} />
+              <FieldError>Enter a name.</FieldError>
+            </Field>
+            <div className="flex justify-end gap-2">
+              <PopoverClose render={<Button variant="ghost" />}>Cancel</PopoverClose>
+              <Button type="submit">Save</Button>
+            </div>
+          </Form>
+        </PopoverPopup>
+      </Popover>
+    </div>
+  )
+}

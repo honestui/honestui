@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
-import { mdxComponents } from "@/components/docs/mdx";
+import { ComparisonArticle } from "@/components/compare/article";
+import compare from "@/components/compare/compare.module.css";
+import { Rivals } from "@/components/compare/rivals";
 import { IntentLink } from "@/components/landing/intent-link";
 import landing from "@/components/landing/landing.module.css";
-import { Masthead } from "@/components/site/masthead";
-import { Outline } from "@/components/site/outline";
 import styles from "@/components/site/site.module.css";
 import {
   getPublishedComparison,
@@ -126,10 +126,6 @@ export default async function ComparisonArticlePage({
 
   if (!page) notFound();
 
-  const Article = page.data.body;
-  const outline = page.data.toc
-    .filter((entry) => entry.depth === 2)
-    .map((entry) => ({ id: entry.url.slice(1), title: entry.title }));
   const others = getPublishedComparisons().filter((other) => other.url !== page.url);
   const hasDistinctUpdate = page.data.updatedAt !== page.data.publishedAt;
 
@@ -142,21 +138,17 @@ export default async function ComparisonArticlePage({
         }}
       />
       <article>
-        <Masthead
-          before={
-            <nav aria-label="Breadcrumb" className={styles.breadcrumb}>
+        <ComparisonArticle
+          before={<nav aria-label="Breadcrumb" className={compare.breadcrumb}>
               <ol>
                 <li>
                   <IntentLink href="/compare">Comparisons</IntentLink>
                 </li>
                 <li aria-current="page">{page.data.competitor}</li>
               </ol>
-            </nav>
-          }
-          lead={page.data.description}
-          title={page.data.title}
-        >
-          <dl aria-label="Article information" className={styles.byline}>
+            </nav>}
+          body={page.data.body}
+          byline={<dl aria-label="Article information" className={compare.byline}>
             <div>
               <dt>Written by</dt>
               <dd>
@@ -187,34 +179,23 @@ export default async function ComparisonArticlePage({
                 <dd>{page.data.reviewedBy}</dd>
               </div>
             ) : null}
-          </dl>
-        </Masthead>
-
-        <div className={styles.article}>
-          <Outline items={outline} />
-          <div className={styles.articleBody}>
-            <Article components={mdxComponents} />
-          </div>
-        </div>
+          </dl>}
+          name={page.data.competitor}
+          summary={page.data.summary ?? page.data.description}
+          title={page.data.title}
+        />
 
         <footer className={styles.closing}>
           <div className={styles.intro}>
             <h2>Review HonestUI before you decide.</h2>{" "}
             <p>The source, the installation model, and every collection are in the documentation.</p>
           </div>
-          <IntentLink className={landing.inkButton} href="/docs/component-guide">
+          <IntentLink className={landing.inkButton} data-label="Explore HonestUI components" href="/docs/component-guide">
             Explore HonestUI components
           </IntentLink>
           {others.length > 0 ? (
-            <nav aria-label="Other comparisons" className={styles.others}>
-              <p>Other comparisons</p>
-              <ul>
-                {others.map((other) => (
-                  <li key={other.url}>
-                    <IntentLink href={other.url}>{other.data.competitor}</IntentLink>
-                  </li>
-                ))}
-              </ul>
+            <nav aria-label="Other comparisons" className={compare.others}>
+              <Rivals items={others} />
             </nav>
           ) : null}
         </footer>

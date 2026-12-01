@@ -96,7 +96,7 @@ export function Tracker<TData extends Record<string, unknown>>({
   const rawId = useId();
   const chartId = `chart-${rawId.replace(/:/g, "")}`;
   const containerRef = useRef<HTMLDivElement>(null);
-  const blockRefs = useRef<(HTMLDivElement | null)[]>([]);
+  const blockRefs = useRef<(HTMLElement | null)[]>([]);
   const shouldReduceMotion = useReducedMotion();
   const animate = animation && !shouldReduceMotion && data.length <= 400;
   const css = useMemo(() => buildChartCss(chartId, config), [chartId, config]);
@@ -133,7 +133,7 @@ export function Tracker<TData extends Record<string, unknown>>({
     });
   };
 
-  const onKeyDown = (event: KeyboardEvent<HTMLDivElement>, index: number) => {
+  const onKeyDown = (event: KeyboardEvent<HTMLElement>, index: number) => {
     const last = blocks.length - 1;
     const next =
       event.key === "ArrowRight" || event.key === "ArrowDown"
@@ -145,13 +145,7 @@ export function Tracker<TData extends Record<string, unknown>>({
             : event.key === "End"
               ? last
               : null;
-    if (next === null) {
-      if ((event.key === "Enter" || event.key === " ") && onBlockClick) {
-        event.preventDefault();
-        onBlockClick(blocks[index]);
-      }
-      return;
-    }
+    if (next === null) return;
     event.preventDefault();
     setFocusIndex(next);
     blockRefs.current[next]?.focus();
@@ -212,24 +206,34 @@ export function Tracker<TData extends Record<string, unknown>>({
             const name = `${block.label}: ${statusLabel(block.status)}${
               Number.isFinite(value) ? `, ${format(value)}` : ""
             }`;
+            const blockProps = {
+              ref: (node: HTMLElement | null) => {
+                blockRefs.current[block.index] = node;
+              },
+              "aria-label": name,
+              tabIndex: block.index === rovingIndex ? 0 : -1,
+              style: {
+                borderRadius: radius,
+                background: block.status
+                  ? indicatorBackground(block.status, colorsCount)
+                  : "color-mix(in oklab, var(--color-foreground) 10%, transparent)",
+              },
+              onPointerEnter: () => show(block.index),
+              onFocus: () => {
+                setFocusIndex(block.index);
+                show(block.index);
+              },
+              onBlur: () => setActive(null),
+              onKeyDown: (event: KeyboardEvent<HTMLElement>) => onKeyDown(event, block.index),
+            };
+            const focusClass =
+              "outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current";
             return (
               <motion.div
                 key={block.index}
-                ref={(node) => {
-                  blockRefs.current[block.index] = node;
-                }}
                 role="listitem"
-                aria-label={name}
-                tabIndex={block.index === rovingIndex ? 0 : -1}
-                className={`min-w-0 flex-1 origin-bottom outline-none transition-opacity hover:opacity-70 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current ${
-                  onBlockClick ? "cursor-pointer" : ""
-                }`}
-                style={{
-                  borderRadius: radius,
-                  background: block.status
-                    ? indicatorBackground(block.status, colorsCount)
-                    : "color-mix(in oklab, var(--color-foreground) 10%, transparent)",
-                }}
+                className={`min-w-0 flex-1 origin-bottom transition-opacity hover:opacity-70 ${onBlockClick ? "" : focusClass}`}
+                {...(onBlockClick ? {} : blockProps)}
                 initial={animate ? { opacity: 0, scaleY: 0.4 } : false}
                 animate={{ opacity: 1, scaleY: 1 }}
                 transition={{
@@ -237,15 +241,16 @@ export function Tracker<TData extends Record<string, unknown>>({
                   ease: [0.22, 1, 0.36, 1],
                   delay: animate ? Math.min(block.index * 0.006, 0.36) : 0,
                 }}
-                onPointerEnter={() => show(block.index)}
-                onFocus={() => {
-                  setFocusIndex(block.index);
-                  show(block.index);
-                }}
-                onBlur={() => setActive(null)}
-                onKeyDown={(event) => onKeyDown(event, block.index)}
-                onClick={onBlockClick ? () => onBlockClick(block) : undefined}
-              />
+              >
+                {onBlockClick && (
+                  <button
+                    type="button"
+                    className={`block size-full cursor-pointer border-0 p-0 ${focusClass}`}
+                    onClick={() => onBlockClick(block)}
+                    {...blockProps}
+                  />
+                )}
+              </motion.div>
             );
           })}
         </div>
@@ -289,6 +294,7 @@ export function Tracker<TData extends Record<string, unknown>>({
               <ChartTooltipItem
                 dataKey={activeBlock.status}
                 colorsCount={getColorsCount(config[activeBlock.status] ?? {})}
+                icon={config[activeBlock.status]?.icon}
                 label={statusLabel(activeBlock.status)}
                 value={Number.isFinite(activeValue) ? format(activeValue) : undefined}
                 detail={detailFormatter?.(activeBlock.datum) ?? undefined}

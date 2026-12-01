@@ -6,10 +6,10 @@ import { Checkbox } from "@/registry/default/ui/checkbox"
 import { CheckboxGroup } from "@/registry/default/ui/checkbox"
 import { Label } from "@/registry/default/ui/label"
 
-const frameworks = [
-  { id: "next", name: "Next.js" },
-  { id: "vite", name: "Vite" },
-  { id: "astro", name: "Astro" },
+const emails = [
+  { id: "comments", name: "Comments" },
+  { id: "mentions", name: "Mentions" },
+  { id: "summary", name: "Weekly summary" },
 ]
 
 export default function CheckboxGroupParentDemo() {
@@ -17,20 +17,20 @@ export default function CheckboxGroupParentDemo() {
 
   return (
     <CheckboxGroup
-      aria-labelledby="frameworks-caption"
+      aria-labelledby="email-caption"
       value={value}
       onValueChange={setValue}
-      allValues={frameworks.map((framework) => framework.id)}
+      allValues={emails.map((email) => email.id)}
     >
-      <Label id="frameworks-caption">
-        <Checkbox name="frameworks" parent />
-        Frameworks
+      <Label id="email-caption">
+        <Checkbox name="emails" parent />
+        All emails
       </Label>
 
-      {frameworks.map((framework) => (
-        <Label key={framework.id} className="ms-4">
-          <Checkbox value={framework.id} />
-          {framework.name}
+      {emails.map((email) => (
+        <Label key={email.id} className="ms-4">
+          <Checkbox value={email.id} />
+          {email.name}
         </Label>
       ))}
     </CheckboxGroup>

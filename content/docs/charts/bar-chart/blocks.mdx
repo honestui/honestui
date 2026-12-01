@@ -4,22 +4,22 @@ description: Complete bar chart layouts for category comparison and ranked value
 image: /og/bar-chart-blocks.png
 ---
 
-These examples include the context around the plot, not only the chart component. The values are sample data. Open the Code tab and update data keys, labels, units, summaries, and accessible alternatives together.
+Bar charts shown with the headings and totals around them. The numbers are sample data. Open the Code tab to copy an example, then replace the rows, labels, units, and headline figures together so they agree.
 
 ## Clinic appointments
 
-Use stacked bars when the total and each category's contribution both matter. Replace `week`, `booked`, and `walkIns`, then recalculate the busiest-period summary. Provide a table if readers need each weekly count.
+Stacked bars with the busiest week highlighted and named above the plot. `enableMaxValueHighlight` colors the tallest column.
 
-<ComponentPreview className="mb-4" title="Clinic appointments" name="b-peak-echarts-bar-chart"/>
+<ComponentPreview title="Clinic appointments" name="b-peak-echarts-bar-chart" />
 
 ## Metro departures
 
-Use this dense single-series layout for evenly spaced categories such as hours. Replace `hour` and `departures`, then update the total, peak, and unit labels. Test narrow screens because dense axis labels can become hard to read.
+One value for each hour of a day, drawn as blocks. The total and the peak hour are written out. Check dense labels on a narrow screen.
 
-<ComponentPreview className="mb-4" title="Metro departures" name="b-grid-echarts-bar-chart"/>
+<ComponentPreview title="Metro departures" name="b-grid-echarts-bar-chart" />
 
 ## Archive digitization
 
-Use this layout for one measured value across a short ordered sequence. Replace `month` and `scans`, then update the operational summary and unit. Make the highest or selected value available in text when it drives a decision.
+Two years of monthly counts as thin bars that widen on hover. The total and the busiest month are written out.
 
-<ComponentPreview className="mb-4" title="Archive digitization" name="b-monospace-echarts-bar-chart"/>
+<ComponentPreview title="Archive digitization" name="b-monospace-echarts-bar-chart" />

@@ -7,110 +7,9 @@ description: Select, validate, and review files while your application keeps con
 
 ## Overview
 
-FileUpload lets people choose, drop, or paste files. It checks count, type, and size rules in the browser, then shows the selected files and any rejection reasons. Your application supplies upload progress, success, and failure states.
+File Upload lets people choose, drop, or paste files. It checks number, type, and size in the browser, lists the files, and explains each rejection.
 
-FileUpload does not send requests. Your application receives the selection through `onValueChange`, uploads each `File`, and updates `status`, `progress`, and `error`. There is no endpoint prop or storage adapter.
-
-The default dropzone uses a dashed border, an upload icon, and short instructions. Drag, rejection, and success states pair color with text or an icon. Progress and errors stay in the row for the file they describe.
-
-## Anatomy
-
-<Anatomy title="FileUpload">
-  <AnatomyItem name="Dropzone" description="Clickable dashed area that also accepts drops, Enter, and Space">
-    <AnatomyItem name="Icon" description="Small upload arrow tinted by drag state" />
-    <AnatomyItem name="Title" description="Primary instruction, such as 'Drop files here or click to browse'" />
-    <AnatomyItem name="Description" description="Muted requirements line, such as 'PNG, JPG, PDF up to 10 MB'" />
-  </AnatomyItem>
-  <AnatomyItem name="Trigger" description="Any button that opens the picker; Choose file, Replace, Add more files">
-    <AnatomyItem name="Summary" description="Optional chosen-file text for button-only layouts" />
-  </AnatomyItem>
-  <AnatomyItem name="List" description="Bordered row container, including rejected rows until dismissed">
-    <AnatomyItem name="Item" description="Preview, content column, and actions">
-    <AnatomyItem name="Preview" description="Image thumbnail or file-type tile" />
-      <AnatomyItem name="Content" description="Name, metadata, status, progress, reason" />
-      <AnatomyItem name="Actions" description="Remove plus Retry when status is error" />
-    </AnatomyItem>
-  </AnatomyItem>
-  <AnatomyItem name="Clear all" description="Quiet text action shown above one selected file" />
-</Anatomy>
-
-`<FileUploadList />` renders complete rows, including Retry on failed uploads. Each row part is also exported for custom layouts.
-
-Installing `file-upload` brings `Button` and `Progress` along as registry dependencies, because rows render both internally.
-
-## Behavior
-
-### Ownership of the request
-
-FileUpload reports selections. The application uploads them:
-
-```tsx
-<FileUpload value={files} onValueChange={setFiles} />
-```
-
-Items carry whatever state your uploader produces:
-
-```ts
-type FileUploadStatus = "pending" | "uploading" | "success" | "error"
-
-type FileUploadItemData = {
-  id: string
-  file: File
-  status?: FileUploadStatus
-  progress?: number | null // null means indeterminate
-  error?: string           // your sentence, shown verbatim
-}
-```
-
-A fresh pick starts as `pending`. When a transfer begins, set `uploading` and update `progress` from your transport's progress events. If the length cannot be computed, use `progress: null`. The row then shows an indeterminate bar and the text `Uploading...`.
-
-On failure, set `status: "error"` and add a specific `error` sentence. The original `File` stays in the item, so Retry calls your handler with it again:
-
-```tsx
-onRetry={(item) => startUpload(item)}
-```
-
-Retry renders only when a failed row has an `onRetry` handler. It performs no request itself.
-
-### Validation order
-
-Count rules run first because they answer a different question than size rules. A batch either fits the remaining capacity or it does not, and partial acceptance hides that fact. Dropping three files into two open slots rejects the entire gesture with You can upload up to N files. Remove a file before adding another, printed under the dropzone and announced politely.
-
-Then per-file rules run: empty files, `minSize`, `maxSize`, the `accept` mapping, and your `validateFile` callback. Each rejected file gets a row with its reason. `onReject` receives all rejections from that selection.
-
-These checks are picker feedback, not a security boundary. Filenames and browser-reported MIME types are untrusted. Recheck type and size on the server, inspect file signatures when the format allows it, generate safe storage names, and scan files when your threat model calls for it. The [OWASP File Upload Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/File_Upload_Cheat_Sheet.html) covers the server controls that this client component cannot provide.
-
-Single-file mode replaces its selection wholesale, whether the new file comes from Replace, a re-pick, or a drop. Extra files in a single-file drop land as rejected rows saying only one file belongs there, because silently discarding someone's second photo teaches nothing.
-
-### Drag feedback
-
-During a hover, browsers expose the number of files being carried, but not their names or sizes. The dropzone can check capacity at that point. A drag that fits uses the accent state. A drag that cannot fit uses the danger state, sets `dropEffect` to `none`, and announces the limit. Type and size checks run after the drop, when the browser exposes each file.
-
-Non-file drags, a text selection for instance, leave the zone untouched.
-
-### Capacity and removal
-
-Add more files disables itself at the cap instead of letting someone fill a queue the rules will reject. Clear all appears above one file, stays a ghost-weight text button, and skips destructive styling since nothing has been uploaded by FileUpload itself. Removing a row is instant with no confirm dialog, appropriate for local picks that nobody's server has seen.
-
-### Focus after changes
-
-After removing a selected or rejected row, focus moves to the next remove action, then the previous one. When no row remains, focus moves to the first available picker trigger or dropzone. Clear all follows the same fallback. Closing the native picker returns focus to the control that opened it.
-
-## Accessibility
-
-Everything reachable by pointer works by keyboard. The dropzone is a real button, so Enter and Space open the picker without drag assistance, removed files report their removal target, and every icon-only action carries a generated accessible label such as Remove invoice-march.pdf, overridable per instance.
-
-<kbd>Tab</kbd> walks trigger, rows, and actions in DOM order. Each row exposes filename, size and type, current status, and any error as visible text, which screen readers announce through normal reading rather than noisy per-row live regions.
-
-One polite status region announces additions, completed uploads, failed uploads, and rejections. Percentage updates stay silent. Row-level Progress elements use labels such as `Uploading report.pdf`, so each progress bar is identifiable on its own.
-
-The instruction inside the dropzone contributes to its accessible name. `FieldLabel` can name the button through its `id`, and `aria-describedby` connects outside help text. Invalid drags change the text and icon as well as the color. Reduced motion removes the indeterminate animation, while the `Uploading...` text remains.
-
-| Key | Action |
-| --- | --- |
-| <kbd>Tab</kbd> | Move across dropzone, triggers, rows, remove and retry controls |
-| <kbd>Enter</kbd> / <kbd>Space</kbd> | Open the picker from the focused dropzone or trigger |
-| <kbd>Space</kbd> | Activate remove when a row action holds focus |
+It does not send anything. You upload each file and tell the component how that is going. For one plain file field in a native form, an [Input](/docs/components/input) with `type="file"` may be enough.
 
 ## Installation
 
@@ -152,271 +51,252 @@ The instruction inside the dropzone contributes to its accessible name. `FieldLa
 
 ## Usage
 
-Import the parts your layout needs. Composition mirrors the anatomy tree:
-
 ```tsx
+import * as React from "react"
+
 import {
   FileUpload,
-  FileUploadDropzone,
+  FileUploadBrowse,
   FileUploadDescription,
+  FileUploadDropzone,
   FileUploadIcon,
+  FileUploadList,
   FileUploadTitle,
+  type FileUploadItemData,
 } from "@/components/ui/file-upload/file-upload"
 
-<FileUpload accept={{ "image/png": [".png"] }} maxSize={10 * 1024 * 1024} multiple>
-  <FileUploadDropzone>
-    <FileUploadIcon />
-    <FileUploadTitle>Drop files here or click to browse</FileUploadTitle>
-    <FileUploadDescription>PNG up to 10 MB</FileUploadDescription>
-  </FileUploadDropzone>
-</FileUpload>
-```
+export function Attachments() {
+  const [files, setFiles] = React.useState<FileUploadItemData[]>([])
 
-Inside an existing [Field](/docs/components/field), point the label at the dropzone button. Use `aria-describedby` for instructions outside the dropzone:
-
-```tsx
-<Field>
-  <FieldLabel htmlFor="attachments">Attachments</FieldLabel>
-  <FileUpload>
-    <FileUploadDropzone
-      id="attachments"
-      aria-describedby="attachments-help"
+  return (
+    <FileUpload
+      value={files}
+      onValueChange={setFiles}
+      accept={{ "image/png": [".png"], "application/pdf": [".pdf"] }}
+      maxSize={10 * 1024 * 1024}
+      maxFiles={5}
+      multiple
     >
-      <FileUploadIcon />
-      <FileUploadTitle>Drop attachments or browse</FileUploadTitle>
-    </FileUploadDropzone>
-  </FileUpload>
-  <FieldDescription id="attachments-help">
-    PDF or image up to 5 MB.
-  </FieldDescription>
-</Field>
-```
-
-Connecting an uploader takes one callback; wire statuses wherever your requests resolve:
-
-```tsx
-const [items, setItems] = useState<FileUploadItemData[]>([])
-
-<FileUpload value={items} onValueChange={setItems} />
-
-async function upload(item: FileUploadItemData) {
-  patch(item.id, { status: "uploading", progress: null })
-
-  await xhrSend(item.file, (percent) =>
-    patch(item.id, { status: "uploading", progress: percent })
-  )
-
-  patch(item.id, { status: "success", progress: 100 })
-}
-```
-
-FileUpload does not participate in native form submission. If the uploader sits in a form, submit the selected files in your form handler or build a `FormData` object yourself:
-
-```tsx
-async function submitFiles(items: FileUploadItemData[]) {
-  const body = new FormData()
-
-  for (const item of items) {
-    body.append("attachments", item.file, item.file.name)
-  }
-
-  await fetch("/api/attachments", { method: "POST", body })
-}
-```
-
-Paste support opts in per instance with `allowPaste`; directory browsing and camera capture are plain props (`directory`, `capture`) documented under [Less common inputs](#examples).
-
-### Single-file flows
-
-Compact tasks read better with the row replacing the zone entirely. Both buttons below ride the same hidden input, so Replace never spawns a second picker circuit:
-
-```tsx
-<FileUpload value={value} onValueChange={setValue} accept={avatarTypes}>
-  {value.length > 0 ? (
-    <>
+      <FileUploadDropzone>
+        <FileUploadIcon />
+        <FileUploadTitle>Drop files here or click to browse</FileUploadTitle>
+        <FileUploadDescription>PNG or PDF up to 10 MB</FileUploadDescription>
+        <FileUploadBrowse />
+      </FileUploadDropzone>
       <FileUploadList />
-      <FileUploadTrigger render={<Button variant="outline" />}>
-        Replace
-      </FileUploadTrigger>
-    </>
-  ) : (
-    <FileUploadDropzone>...</FileUploadDropzone>
-  )}
-</FileUpload>
+    </FileUpload>
+  )
+}
 ```
-
-Button-only layouts work the same way. The summary uses the familiar text `No file chosen` when the selection is empty:
-
-```tsx
-<FileUploadTrigger render={<Button variant="outline" />}>Choose file</FileUploadTrigger>
-<FileUploadSummary />
-```
-
-### Locale and long names
-
-Long filenames truncate in the row, with the full name available through the native `title` tooltip. The default metadata uses English number formatting and binary KB, MB, and GB units. Compose a custom row if your product needs locale-specific file sizes.
-
-## Don't do this
-
-### Sending requests from inside the component
-
-```tsx
-// Bad. Storage credentials leak into every bundle that touches this form.
-<FileUpload bucket="prod-assets" supabaseKey={publicAnonKey} />
-```
-
-```tsx
-// Good. The server signs, the client uploads, the component stays dumb.
-onAccept={(items) => enqueue(items.map((item) => signAndUpload(item.file)))}
-```
-
-Provider adapters hide authentication and retry decisions inside a presentation component. Keep transport in the application layer.
-
-### Faking progress
-
-```tsx
-// Bad. Nine seconds of lies followed by sudden truth.
-setInterval(() => bumpProgress(+4), 300)
-await doRealUpload()
-patch(item.id, { status: "success" })
-```
-
-Use `progress: null` when the transport cannot report bytes sent. Do not invent percentages.
 
 ## Examples
 
-The examples below cover selected files, upload states, rejection, alternate inputs, and controlled ownership.
+### Several files and a limit
+
+Add more files stops working at `maxFiles`. Clear all appears from the second file.
 
 <ComponentPreview name="file-upload-selected" previewClassName="h-auto min-h-[280px]" />
 
-### Multiple files and capacity
+### Uploading, uploaded, and failed
 
-This example shows the selected count, a disabled Add more action at the cap, and Clear all.
-
-### Upload lifecycle
-
-One determinate climb, one indeterminate ride, one finished row, and one scripted connection loss with a working Retry. Retry replays succeed because this demo, like your app, still holds the original File.
+Set each file's `status`, `progress`, and `error`. Retry appears on a failed file when you pass `onRetry`.
 
 <ComponentPreview name="file-upload-states" previewClassName="h-auto min-h-[340px]" />
 
 ### Rejections
 
-Deliberately tight limits, so ordinary browsing trips the rules. Rows explain themselves and wait for dismissal.
+Rejected files stay listed with the reason until someone removes them. They never enter `value`.
 
 <ComponentPreview name="file-upload-rejected" previewClassName="h-auto min-h-[320px]" />
 
-### Drag states
-
-The examples show valid and over-capacity drag states. Count rules run during the drag. Type and size rules wait for the drop.
-
-<ComponentPreview name="file-upload-drag-over" previewClassName="h-auto min-h-[320px]" />
-
-### Single file
-
-Replace and the empty state take over from the dropzone, sized for avatars, certificates, and imports that take exactly one document.
-
-<ComponentPreview name="file-upload-single" previewClassName="h-auto min-h-[220px]" />
-
-### Button only
-
-Use this layout for filters and other compact controls. It shows `No file chosen` while empty.
-
-<ComponentPreview name="file-upload-button-only" previewClassName="h-auto min-h-[120px]" />
-
-### Disabled, inside Field
-
-The enabled example makes the disabled border, text, and cursor changes easy to compare.
-
-<ComponentPreview name="file-upload-disabled" previewClassName="h-auto min-h-[360px]" />
-
-### Controlled ownership
-
-Reset writes through the same callback everything else uses, and the commit counter makes round-trips visible.
-
-<ComponentPreview name="file-upload-controlled" previewClassName="h-auto min-h-[380px]" />
-
-### Custom validation
+### Your own rule
 
 Return a sentence from `validateFile` to reject a file with that reason.
 
 <ComponentPreview name="file-upload-validation" previewClassName="h-auto min-h-[260px]" />
 
-### Image previews
+### Dragging
 
-This example creates blob thumbnails from an SVG and a JPG, then updates their progress and status.
+Drag two files over both areas. A drag with too many files turns red and cannot be dropped.
+
+<ComponentPreview name="file-upload-drag-over" previewClassName="h-auto min-h-[320px]" />
+
+### One file
+
+Without `multiple`, a new file replaces the old one. Show the dropzone only while there is no file.
+
+<ComponentPreview name="file-upload-single" previewClassName="h-auto min-h-[220px]" />
+
+### A button instead of a dropzone
+
+`FileUploadTrigger` opens the picker from any button, and `FileUploadSummary` names the chosen files.
+
+<ComponentPreview name="file-upload-button-only" previewClassName="h-auto min-h-[120px]" />
+
+### Image thumbnails
+
+Images up to 50 MB get a thumbnail. Pass `showImagePreviews={false}` to the list for file-type tiles.
 
 <ComponentPreview name="file-upload-images" previewClassName="h-auto min-h-[320px]" />
 
-### Paste support
+### Paste
 
-Focus the zone, press paste, and clipboard screenshots travel the identical validation path.
+Focus the area and paste a screenshot. `allowPaste` works only while focus is inside this uploader.
 
 <ComponentPreview name="file-upload-paste" previewClassName="h-auto min-h-[300px]" />
 
-### Less common inputs
+### Folders and the camera
 
-Directory picking and camera capture together, both opt-in props with their caveats stated next to the controls that enable them.
+`directory` picks whole folders, and `capture` asks a phone for its camera. Both depend on the browser.
 
 <ComponentPreview name="file-upload-sources" previewClassName="h-auto min-h-[560px]" />
+
+### In a field, and disabled
+
+Point the label's `htmlFor` at the dropzone's `id`, and link help text with `aria-describedby`.
+
+<ComponentPreview name="file-upload-disabled" previewClassName="h-auto min-h-[360px]" />
+
+### Change the files from outside
+
+Clear writes to the same state. `onValueChange` runs for what people do in the component, not for changes you make.
+
+<ComponentPreview name="file-upload-controlled" previewClassName="h-auto min-h-[380px]" />
+
+## Uploading
+
+Start each request in `onAccept`, and patch the item as it moves. Use the updater form of your setter, since several files can change at once:
+
+```tsx
+function patch(id: string, change: Partial<FileUploadItemData>) {
+  setFiles((files) => files.map((file) => (file.id === id ? { ...file, ...change } : file)))
+}
+
+async function upload(item: FileUploadItemData) {
+  patch(item.id, { status: "uploading", progress: null, error: undefined })
+  try {
+    // `sendFile` is your own request.
+    await sendFile(item.file, (percent) => patch(item.id, { progress: percent }))
+    patch(item.id, { status: "success", progress: 100 })
+  } catch {
+    patch(item.id, { status: "error", error: "Upload failed. The connection was lost." })
+  }
+}
+```
+
+Pass `onAccept={(items) => items.forEach(upload)}` and `onRetry={upload}`. Removing a file does not cancel its request, so abort it in `onRemove`.
+
+The files are not part of native form submission. Add each `item.file` to a `FormData` in your submit handler.
+
+### Check files on the server
+
+The checks here are feedback, not security. File names and types reported by a browser can be wrong. On the server, check size and type again, inspect file signatures, create your own storage names, and scan files when your risks call for it. See the [OWASP File Upload Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/File_Upload_Cheat_Sheet.html).
+
+## Behavior
+
+**Too many files.** With `multiple`, a selection that does not fit under `maxFiles` is rejected whole. Without it, the first file is used and the others are listed as rejected.
+
+**Order of checks.** Empty, `minSize`, `maxSize`, `accept`, then `validateFile`. A file passes `accept` when either its extension or its type matches.
+
+**While dragging.** A browser reveals only how many files are dragged, so type and size are checked after the drop.
+
+## Accessibility
+
+The dropzone is a button, so nothing requires dragging. Added, uploaded, failed, and rejected files are announced, but percentages are not. Each progress bar and Remove button is named after its file. After a removal, focus moves to the next Remove button, or back to the picker.
+
+You need to:
+
+- Write the limits in `FileUploadDescription`, which is part of the dropzone's name.
+- Keep the same wording for a failure in `error` that you would show on screen. It is read out as written.
+
+Sizes and built-in sentences are in English.
+
+| Key | Action |
+| --- | --- |
+| <kbd>Tab</kbd> | Move across the dropzone, triggers, Retry, and Remove |
+| <kbd>Enter</kbd> or <kbd>Space</kbd> | Open the picker, or activate the focused button |
+
+## Don't do this
+
+### Making up progress
+
+```tsx
+// Bad. The bar moves whether or not any bytes do.
+setInterval(() => patch(id, { progress: (shown += 4) }), 300)
+```
+
+```tsx
+// Good. Show an indeterminate bar until you know.
+patch(id, { status: "uploading", progress: null })
+```
+
+### Putting storage credentials in the page
+
+```tsx
+// Bad. Everyone who opens the page can read this key.
+await uploadToBucket(item.file, { secretKey: "..." })
+```
+
+```tsx
+// Good. Your server signs one upload for this person.
+const { url } = await requestSignedUpload(item.file.name)
+await fetch(url, { method: "PUT", body: item.file })
+```
 
 ## API reference
 
 ### FileUpload
 
-Root provider and layout wrapper. Accepts native div props beyond those listed.
+Accepts native div props beyond those listed.
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `value` | `FileUploadItemData[]` | None | Controlled selection owned by your application. |
-| `defaultValue` | `FileUploadItemData[]` | `[]` | Initial items when uncontrolled. |
-| `onValueChange` | `(items) => void` | None | Every accepted mutation, including clears. |
-| `accept` | `Record<string, string[]> \| string` | None | MIME-to-extension map filtering the picker and rules. |
-| `multiple` | boolean | `false` | Allows stacking selections instead of replacing. |
-| `maxFiles` | number | None | Capacity ceiling driving batch rejection and trigger disabling. |
-| `maxSize` / `minSize` | number | None | Per-file byte bounds quoted back in reasons. |
-| `disabled` | boolean | `false` | Blocks clicks, drops, pastes, and focus entry. |
-| `onAccept` | `(items) => void` | None | Fires after validation passes. |
-| `onReject` | `(rejections) => void` | None | One call per selection carrying every rejection. |
-| `onRemove` | `(item) => void` | None | User-initiated removals only. |
-| `onRetry` | `(item) => void` | None | Reports retry intent; you restart the request. |
-| `validateFile` | `(file) => string \| null` | None | Custom rule returning a display-ready reason or null. |
-| `allowPaste` | boolean | `false` | Reads clipboard files while focus sits inside this uploader. |
-| `directory` | boolean | `false` | Switches the picker to folder selection where supported. |
-| `capture` | `"user" \| "environment"` | None | Requests a phone camera facing direction. |
+| `value` | `FileUploadItemData[]` | None | Controlled files. |
+| `defaultValue` | `FileUploadItemData[]` | `[]` | Starting files when uncontrolled. |
+| `onValueChange` | `(items) => void` | None | Called when files are added, removed, or cleared. |
+| `accept` | `Record<string, string[]> \| string` | Any type | Types mapped to extensions, or an HTML accept string. |
+| `multiple` | `boolean` | `false` | Allows more than one file. |
+| `maxFiles` | `number` | None | Most files allowed with `multiple`. |
+| `maxSize` / `minSize` | `number` | None | Size limits per file, in bytes. |
+| `validateFile` | `(file) => string \| null` | None | Your own rule. Return the reason, or null to accept. |
+| `disabled` | `boolean` | `false` | Blocks picking, dropping, pasting, and removing. |
+| `onAccept` | `(items) => void` | None | Called with the files just added. |
+| `onReject` | `(rejections) => void` | None | Called once per selection with the files that failed. |
+| `onRemove` | `(item) => void` | None | Called for each file someone removes or clears. |
+| `onRetry` | `(item) => void` | None | Adds Retry to failed files. Start the request again here. |
+| `allowPaste` | `boolean` | `false` | Accepts pasted files while focus is inside. |
+| `directory` | `boolean` | `false` | Picks folders, where supported. |
+| `capture` | `"user" \| "environment"` | None | Asks a phone for the front or back camera. |
 
 ### Parts
 
-| Part | Renders | Notes |
-| --- | --- | --- |
-| `FileUploadDropzone` | button | Accepts native button props, handles picker and drop actions, and prints selection errors beneath itself. Use `wrapperClassName` to style its outer layout wrapper. |
-| `FileUploadIcon` | svg, 24px | Tint tracks idle, valid, and invalid drag states. |
-| `FileUploadTitle` | span | Reads primary instructions; swap wording during drags for non-color feedback. |
-| `FileUploadDescription` | span | Muted requirements line that joins the accessible name. |
-| `FileUploadTrigger` | configurable button | Merges with `render={<Button />}` and disables at the file limit. |
-| `FileUploadAddMore` | outline Button | Plus-marked convenience wrapper around the trigger. |
-| `FileUploadClear` | link Button | Renders nothing at zero or one file. |
-| `FileUploadList` | ul | Contains item rows plus rejection rows; `showImagePreviews={false}` uses file-type tiles. |
-| `FileUploadItem` | li | Requires an `item` prop; sets row context for its children. |
-| `FileUploadItemPreview` | img or tile | Uses image bytes or `src`; `showImagePreview={false}` forces a file-type tile. |
-| `FileUploadItemContent` | div | Flex row holding name, metadata, status; wraps progress and reason below. |
-| `FileUploadItemActions` | div | Holds Retry and Remove in the row's action column. |
-| `FileUploadItemName` | span | Truncates with title fallback; strongest weight in the row. |
-| `FileUploadItemMetadata` | span | Human size joined with uppercase extension by a middle dot. |
-| `FileUploadItemStatus` | span | Waiting, uploading, uploaded, or failed text with a status icon. |
-| `FileUploadItemProgress` | Progress track | Thin determinate or indeterminate bar labeled `Uploading {name}`. |
-| `FileUploadItemReason` | span | Shows `item.error` verbatim under the name. |
-| `FileUploadItemRetry` | link Button | Renders for error rows when `onRetry` is set. Your handler owns the request. |
-| `FileUploadItemRemove` | ghost icon Button | Becomes plain-text Remove on failed rows; focus target follows removals. |
-| `FileUploadSummary` | span | Chosen-file echo for trigger-only layouts. |
+`FileUploadList` builds complete rows. Use the item parts only for your own row layout.
+
+| Part | Description |
+| --- | --- |
+| `FileUploadDropzone` | The button that takes clicks and drops, with any selection error below. `wrapperClassName` styles the wrapper. |
+| `FileUploadIcon`, `FileUploadTitle`, `FileUploadDescription` | Content of the dropzone. |
+| `FileUploadBrowse` | A button-shaped hint inside the dropzone. Hidden from screen readers, because the dropzone is the button. |
+| `FileUploadTrigger` | Opens the picker. Pass `render={<Button />}`. Disabled at the limit. |
+| `FileUploadAddMore` | A trigger that reads "Add more files". |
+| `FileUploadClear` | Clear all. Hidden below two files. |
+| `FileUploadSummary` | Names and sizes of the chosen files, or "No file chosen". |
+| `FileUploadList` | Selected and rejected rows. `showImagePreviews` defaults to true. |
+| `FileUploadItem` | One row. Requires `item`. |
+| `FileUploadItemPreview` | Thumbnail or type tile. Accepts `src` and `showImagePreview`. |
+| `FileUploadItemContent`, `FileUploadItemActions` | Layout inside a row. |
+| `FileUploadItemName`, `FileUploadItemMetadata` | Name, and size with extension. |
+| `FileUploadItemStatus` | Status text. Shows `error` on a failed file. |
+| `FileUploadItemProgress` | The progress bar, while uploading. |
+| `FileUploadItemReason` | `error` on its own line, for custom rows. |
+| `FileUploadItemRetry`, `FileUploadItemRemove` | Row actions. |
 
 ### Types
 
 | Export | Shape |
 | --- | --- |
-| `FileUploadItemData` | `{ id: string; file: File; status?: FileUploadStatus; progress?: number \| null; error?: string }` |
+| `FileUploadItemData` | `{ id: string; file: File; status?: FileUploadStatus; progress?: number \| null; error?: string }`. A null `progress` is indeterminate. |
 | `FileUploadStatus` | `"pending" \| "uploading" \| "success" \| "error"` |
 | `FileUploadRejection` | `{ id: string; file: File; reason: string }` |
 | `FileUploadAccept` | `Record<string, string[]> \| string` |
 | `FileUploadDragState` | `"idle" \| "valid" \| "invalid"` |
-
-Rows use HonestUI spacing, color, radius, and focus tokens. Test custom token values in every theme your application supports.

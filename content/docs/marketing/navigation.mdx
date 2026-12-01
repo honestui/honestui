@@ -4,7 +4,7 @@ metaTitle: React Navigation Sections
 description: Website headers with a desktop menu, a full-screen mobile menu, and one clear action.
 ---
 
-Three headers for three kinds of site. Each one turns into a full-screen menu on a phone. The close button lands where the menu button was, focus moves into the menu and returns when it closes, and every row is at least 44 pixels tall.
+The header at the top of a site: your logo, your main links, and one button. There is one for software, one for pages that open with a large image, and one for studios. On a phone, each turns into a full-screen menu that works with touch and keyboard.
 
 ## Product navigation
 
@@ -14,11 +14,11 @@ The header most software needs. The menu has two columns with aligned links and 
 
 | Detail | Guidance |
 | --- | --- |
-| Use it for | Software with several product areas and a sign-in. |
+| Best for | Software with several product areas and a sign-in. |
 | Content | Three or four links on the bar. Two groups of two to four links in the menu, with descriptions under six words. |
 | Optional | The menu note, the log in link, and `sticky`. |
 | States | Menu opens on hover, click, Enter and Down Arrow. Escape closes it and returns focus. The mobile menu traps focus. |
-| Requires | [Foundation](/docs/marketing/foundation), [Button](/docs/components/button), [Navigation Menu](/docs/components/navigation-menu), [Sheet](/docs/components/sheet) |
+| Also installs | [Navigation Menu](/docs/components/navigation-menu), [Sheet](/docs/components/sheet) |
 | Goes well with | [Centered hero with wide product preview](/docs/marketing/heroes#centered-hero-with-wide-product-preview), [Split hero with product preview](/docs/marketing/heroes#split-hero-with-product-preview), [Quiet logo row](/docs/marketing/logos#quiet-logo-row) |
 
 ## Floating navigation
@@ -29,11 +29,11 @@ A bar that keeps clear of the page edge. At rest it has a hairline and almost no
 
 | Detail | Guidance |
 | --- | --- |
-| Use it for | A centered hero or a page that opens with a large image. |
+| Best for | A centered hero or a page that opens with a large image. |
 | Content | Up to four links and one action. |
 | Optional | The log in link. |
 | States | Rest and scrolled surfaces. The bar is sticky and lets clicks through on either side. |
-| Requires | [Foundation](/docs/marketing/foundation), [Button](/docs/components/button), [Sheet](/docs/components/sheet) |
+| Also installs | [Sheet](/docs/components/sheet) |
 | Goes well with | [Centered hero with wide product preview](/docs/marketing/heroes#centered-hero-with-wide-product-preview), [Editorial statement hero](/docs/marketing/heroes#editorial-statement-hero) |
 
 ## Editorial navigation
@@ -44,34 +44,66 @@ A large wordmark, two links, and a menu set at headline size. The bar shares its
 
 | Detail | Guidance |
 | --- | --- |
-| Use it for | Studios, portfolios and brands with few pages. |
+| Best for | Studios, portfolios and brands with few pages. |
 | Content | Two links on the bar and up to six in the menu. |
 | Optional | The email address and street address in the menu. |
 | States | The full-screen menu works the same way at every width. Escape and the close button both return focus to Menu. |
-| Requires | [Foundation](/docs/marketing/foundation), [Button](/docs/components/button), [Sheet](/docs/components/sheet) |
+| Also installs | [Sheet](/docs/components/sheet) |
 | Goes well with | [Editorial statement hero](/docs/marketing/heroes#editorial-statement-hero), [Studio footer](/docs/marketing/footers#studio-footer) |
 
 ## Usage
 
-Every prop has a default, so a block renders as soon as it is installed. Pass your own content to replace it.
+A block works as soon as it is installed, with the example content you see above. Pass your own content to replace it.
 
 ```tsx
 import { NavigationProduct } from "@/components/marketing/navigation-product"
 
 <NavigationProduct
-  logo={<Logo />}
-  links={[{ label: "Pricing", href: "/pricing" }]}
+  logo={<span className="text-lg font-medium">Harbor</span>}
+  links={[
+    { label: "Pricing", href: "/pricing" },
+    { label: "Docs", href: "/docs" },
+  ]}
+  logIn={{ label: "Log in", href: "/log-in" }}
   action={{ label: "Start free", href: "/sign-up" }}
   sticky
 />
 ```
 
+## API reference
+
+Props you leave out keep the example content. Every block also takes `id` and `className`. Link, image, and person shapes are listed under [Content types](/docs/marketing/foundation#content-types).
+
 ### NavigationProduct
 
 <ApiTable>
-  <ApiRow name="logo" type='ReactNode'>The wordmark. It is also the link home.</ApiRow>
-  <ApiRow name="menu" type='NavigationProductMenu'>The label, link groups, and optional note of the dropdown.</ApiRow>
+  <ApiRow name="logo" type='ReactNode'>Your logo. It links to `homeHref`.</ApiRow>
+  <ApiRow name="homeHref" type='string' default='"/"'>Where the logo links.</ApiRow>
+  <ApiRow name="menu" type='NavigationProductMenu'>The dropdown: a `label`, `groups` of links with descriptions, and an optional `note`.</ApiRow>
   <ApiRow name="links" type='MarketingLink[]'>Plain links beside the menu.</ApiRow>
-  <ApiRow name="action" type='MarketingAction'>The one primary action.</ApiRow>
+  <ApiRow name="logIn" type='MarketingLink'>The log in link.</ApiRow>
+  <ApiRow name="action" type='MarketingAction'>The main button.</ApiRow>
   <ApiRow name="sticky" type='boolean' default='false'>Keeps the bar at the top while the page scrolls.</ApiRow>
+</ApiTable>
+
+### NavigationFloating
+
+<ApiTable>
+  <ApiRow name="logo" type='ReactNode'>Your logo. It links to `homeHref`.</ApiRow>
+  <ApiRow name="homeHref" type='string' default='"/"'>Where the logo links.</ApiRow>
+  <ApiRow name="links" type='MarketingLink[]'>Links on the bar.</ApiRow>
+  <ApiRow name="logIn" type='MarketingLink'>The log in link.</ApiRow>
+  <ApiRow name="action" type='MarketingAction'>The main button.</ApiRow>
+</ApiTable>
+
+### NavigationEditorial
+
+<ApiTable>
+  <ApiRow name="logo" type='ReactNode'>Your logo. It links to `homeHref`.</ApiRow>
+  <ApiRow name="homeHref" type='string' default='"/"'>Where the logo links.</ApiRow>
+  <ApiRow name="links" type='MarketingLink[]'>Two or three links that stay on the bar.</ApiRow>
+  <ApiRow name="contact" type='MarketingLink'>The contact link on the bar.</ApiRow>
+  <ApiRow name="menuLinks" type='MarketingLink[]'>Every page, set large in the full-screen menu.</ApiRow>
+  <ApiRow name="email" type='string'>Shown in the menu.</ApiRow>
+  <ApiRow name="address" type='string'>Shown in the menu.</ApiRow>
 </ApiTable>

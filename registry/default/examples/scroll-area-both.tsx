@@ -1,24 +1,62 @@
 import { ScrollArea } from "@/registry/default/ui/scroll-area"
 
+const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug"]
+
+const regions = [
+  "Toronto",
+  "Montreal",
+  "New York",
+  "Chicago",
+  "London",
+  "Paris",
+  "Berlin",
+  "Madrid",
+  "Tokyo",
+  "Sydney",
+]
+
 export default function ScrollAreaBoth() {
   return (
-    <ScrollArea orientation="both" className="h-80 max-w-80 rounded-md border">
-      <p className="min-w-100 p-4">
-        Just as suddenly as it had begun, the sensation stopped, leaving
-        Alice feeling slightly disoriented. She looked around and realized that
-        the room hadn’t changed at all—it was she who had grown smaller,
-        shrinking down to a fraction of her previous size. Alice felt herself
-        growing larger and larger, filling up the entire room until she feared
-        she might burst. The sensation was both thrilling and terrifying, as if
-        she were expanding beyond the confines of her own body. She wondered if
-        this was what it felt like to be a balloon, swelling with air until it
-        could hold no more. Alice peered into the mirror, her reflection staring
-        back at her with an air of mischief. She wondered what it would be like
-        to step through the glass and into the world beyond, where everything
-        seemed to be topsy-turvy and nothing was quite as it seemed. It’s no use
-        going back to yesterday, because I was a different person then,
-        reflected Alice.
-      </p>
+    <ScrollArea
+      orientation="both"
+      className="h-64 max-w-md rounded-md border"
+    >
+      <table className="w-max text-sm">
+        <caption className="sr-only">Orders by city and month</caption>
+        <thead>
+          <tr className="border-b text-muted-foreground">
+            <th scope="col" className="px-4 py-2 text-start font-medium">
+              City
+            </th>
+            {months.map((month) => (
+              <th
+                key={month}
+                scope="col"
+                className="px-4 py-2 text-end font-medium"
+              >
+                {month}
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {regions.map((region, row) => (
+            <tr key={region} className="border-b last:border-0">
+              <th scope="row" className="px-4 py-2 text-start font-medium">
+                {region}
+              </th>
+              {months.map((month, column) => (
+                <td
+                  key={month}
+                  className="px-4 py-2 text-end text-muted-foreground tabular-nums"
+                >
+                  {320 + ((row * 47 + column * 83) % 460)}
+                </td>
+              ))}
+            </tr>
+          ))}
+        </tbody>
+      </table>
     </ScrollArea>
   )
 }

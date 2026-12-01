@@ -1,6 +1,6 @@
 ---
 title: Scatter Chart
-description: A composable scatter chart for relationships, clusters, bubbles, and quadrant analysis.
+description: Show how two numbers relate, and find clusters and outliers, with points or bubbles.
 image: /og/scatter-chart.png
 links:
   github: https://github.com/honestui/honestui/blob/main/registry/default/charts/scatter-chart.tsx
@@ -8,94 +8,143 @@ links:
   api: https://echarts.apache.org/en/option.html#series-scatter
 ---
 
-<ComponentPreview title="Standard Scatter" name="ex-echarts-scatter-chart" />
+<ComponentPreview title="Floor area and energy use" name="ex-echarts-scatter-chart" />
 
 ## Overview
 
-Use a scatter chart to inspect relationships between two numeric measures, reveal clusters, and spot outliers. Add bubble sizing when a third measure matters, or divide the plot into labeled quadrants for prioritization and portfolio analysis.
+A scatter chart places one point for each item by two numbers, so you can see whether they move together, where items cluster, and which ones stand out. Use bubbles to add a third number.
 
-## Anatomy
-
-`ScatterChart` owns the rows, numeric x/y fields, optional grouping, loading state, and selection. Add one `Scatter` per series, then compose optional `Grid`, `XAxis`, `YAxis`, `Legend`, `Tooltip`, and `Quadrants` parts.
-
-## Accessibility
-
-Provide a meaningful `ariaLabel` and pair the canvas with a table or written summary when point-level data is essential. Tooltips and direct point selection are pointer-operated, so they cannot be the only source of exact values or the only path to an action. Bubble area and quadrant color should supplement labels and values rather than carry meaning alone.
+A pattern in the points does not show that one measure causes the other. Use a [bar chart](/docs/charts/bar-chart/static) when one of the two measures is a category.
 
 ## Installation
 
 <CommandBlock commands={["honestui"]} />
 
+Load `honestui/charts.css` once in your app. See <Link href="/docs/charts/installation">Installation</Link>.
+
 ## Usage
 
 ```tsx
 import { ScatterChart, type ChartConfig } from "honestui/charts";
+
+const data = [
+  { building: "Harbor Tower", type: "office", floorArea: 96, energyUse: 103 },
+  { building: "Maple Center", type: "office", floorArea: 80, energyUse: 87 },
+  { building: "Lincoln School", type: "school", floorArea: 55, energyUse: 101 },
+  { building: "Adams School", type: "school", floorArea: 26, energyUse: 92 },
+];
+
+const chartConfig = {
+  floorArea: { label: "Floor area" },
+  energyUse: { label: "Energy use" },
+  office: { label: "Office", colors: { light: ["#2563eb"], dark: ["#60a5fa"] } },
+  school: { label: "School", colors: { light: ["#059669"], dark: ["#34d399"] } },
+} satisfies ChartConfig;
+
+export function EnergyChart() {
+  return (
+    <ScatterChart
+      data={data}
+      config={chartConfig}
+      xDataKey="floorArea"
+      yDataKey="energyUse"
+      groupDataKey="type"
+      pointNameDataKey="building"
+      className="h-72 w-full"
+    >
+      <ScatterChart.Grid />
+      <ScatterChart.XAxis label="Floor area (thousand m²)" />
+      <ScatterChart.YAxis tickFormatter={(value) => `${value} kWh`} />
+      <ScatterChart.Legend align="right" verticalAlign="top" />
+      <ScatterChart.Tooltip />
+      <ScatterChart.Scatter dataKey="office" />
+      <ScatterChart.Scatter dataKey="school" />
+    </ScatterChart>
+  );
+}
 ```
 
-```tsx
-<ScatterChart
-  data={data}
-  config={chartConfig}
-  xDataKey="seats"
-  yDataKey="adoption"
-  groupDataKey="segment"
-  pointNameDataKey="account"
->
-  <ScatterChart.Grid />
-  <ScatterChart.XAxis label="Floor area" />
-  <ScatterChart.YAxis label="Energy use" />
-  <ScatterChart.Legend />
-  <ScatterChart.Tooltip />
-  <ScatterChart.Scatter dataKey="enterprise" />
-  <ScatterChart.Scatter dataKey="startup" />
-</ScatterChart>
-```
+- Set a height with `className`. The chart fills its container and has no height of its own.
+- With `groupDataKey`, each `Scatter` draws the rows whose group equals its `dataKey`. Without it, one `Scatter` draws every row.
+- Config labels for `xDataKey` and `yDataKey` name the values in the tooltip.
 
-When `groupDataKey` is supplied, each `Scatter` renders rows whose group value matches its `dataKey`. Without grouping, a single series renders every row.
+## Examples
 
-### Bubble Chart
+### Bubbles
 
-<ComponentPreview title="Bubble Chart" name="ex-bubble-echarts-scatter-chart" />
+`variant="bubble"` with `sizeDataKey` makes each point's area show a third number. `minSize` and `maxSize` set the smallest and largest bubbles.
 
-Set `variant="bubble"` and provide `sizeDataKey` to encode a third numeric measure by area. `minSize` and `maxSize` keep small values visible and large values from overwhelming the plot.
+<ComponentPreview title='variant="bubble"' name="ex-bubble-echarts-scatter-chart" />
 
-### Quadrant Chart
+### Shapes
 
-<ComponentPreview title="Quadrant Chart" name="ex-quadrant-echarts-scatter-chart" />
+Give each group its own `symbol`, so people can tell them apart without color. Choose from `circle`, `rect`, `roundRect`, `triangle`, `diamond`, `pin`, and `arrow`.
 
-Add `Quadrants` with numeric split points and optional labels. Honest UI renders quiet analytical regions behind the points while retaining exact x/y positioning.
+<ComponentPreview title="symbol" name="ex-symbols-echarts-scatter-chart" />
 
-### Reference Lines
+### Quadrants
 
-Lines at the averages of both measures, and an annotated standout. Positions are numbers on both axes. See <Link href="/docs/charts/ui/reference-lines">Reference Lines</Link>.
+`Quadrants` splits the plot into four labeled regions, for sorting items by two scores. Choose split points that match a real decision.
+
+<ComponentPreview title="<ScatterChart.Quadrants />" name="ex-quadrant-echarts-scatter-chart" />
+
+### Averages and outliers
+
+Draw a line at an average and label a point that stands out. See <Link href="/docs/charts/ui/reference-lines">Reference Lines</Link>.
 
 <ComponentPreview title="<ScatterChart.ReferenceLine />" name="ex-reference-lines-echarts-scatter-chart" />
 
-### Zoom
+### Pick a point
 
-`<ScatterChart.Zoom />` zooms both axes around the pointer on pinch or Ctrl-scroll, which separates dense clusters. See <Link href="/docs/charts/ui/brush#zoom">Brush and Zoom</Link>.
+`onPointClick` hands you the clicked row. Add `isClickable` to the series. The menu here gives keyboard users the same choice.
+
+<ComponentPreview title="onPointClick" name="ex-point-click-echarts-scatter-chart" />
+
+### Zoom into a cluster
+
+`Zoom` enlarges both axes around the pointer on pinch or Ctrl-scroll. See <Link href="/docs/charts/ui/brush#zoom">Brush and Zoom</Link>.
 
 <ComponentPreview title="<ScatterChart.Zoom />" name="ex-zoom-echarts-scatter-chart" />
 
-### Sample Size
+### Small samples
 
-`sampleSizeKey` names the field with the number of observations behind each point. It shows in the tooltip, and points below `minSampleSize` get a dashed ring and a key entry, so a shaky average does not look as solid as the rest.
+Points with fewer than `minSampleSize` observations get a dashed ring, so a shaky average does not look as solid as the rest. See <Link href="/docs/charts/honesty/sample-size">Sample Size</Link>.
 
 <ComponentPreview title="sampleSizeKey and minSampleSize" name="ex-sample-size-echarts-scatter-chart" />
 
-### Axis That Does Not Start at Zero
+### Axes that do not start at zero
 
-`min="auto"` fits an axis to the data on round numbers. When an axis you set stops short of zero, the chart marks it with a break and names it in the key, one entry per axis. A default axis fits the points and is not reported, because a scatter plot compares positions, not lengths.
+`min="auto"` fits an axis to the data. When an axis you set stops short of zero, the chart marks the break and names it in the key. See <Link href="/docs/charts/honesty/truncated-axis">Truncated Axis</Link>.
 
-<ComponentPreview title='XAxis and YAxis min="auto"' name="ex-truncated-axis-echarts-scatter-chart" />
+<ComponentPreview title='min="auto"' name="ex-truncated-axis-echarts-scatter-chart" />
 
-### Loading State
+### Estimated and forecast points
 
-<ComponentPreview title="isLoading='true'" name="ex-loading-state-echarts-scatter-chart" />
+`statusKey` draws points by how certain they are, and whiskers show the bounds you supply. See <Link href="/docs/charts/data-status">Data Status</Link>.
 
-The loading state preserves the plot dimensions with neutral placeholder points and the shared chart loading treatment.
+<ComponentPreview title="statusKey" name="ex-data-status-echarts-scatter-chart" />
 
-## API Reference
+### Loading
+
+Pass `isLoading` while data is on its way to show a placeholder. `loadingPoints` sets how many points it draws.
+
+<ComponentPreview title="isLoading" name="ex-loading-state-echarts-scatter-chart" />
+
+## Accessibility
+
+The chart handles these for you:
+
+- The plot has an accessible name. Set `ariaLabel` to write your own, such as the main finding.
+- Clickable legend entries are buttons that work with the keyboard and report their pressed state.
+- The entrance animation is skipped for people who prefer reduced motion, and the loading state is announced.
+
+You need to:
+
+- Add a short text summary or a data table when exact values matter. The plot is one image to a screen reader.
+- Give people another way to do anything that needs a pointer: the tooltip, zoom, and clicks on points.
+- Use `symbol` or labels as well as color to tell groups apart, and state bubble sizes in text.
+
+## API reference
 
 <ApiHeading>ScatterChart</ApiHeading>
 
@@ -106,10 +155,12 @@ The loading state preserves the plot dimensions with neutral placeholder points 
   <ApiRow name="yDataKey" type="keyof TData & string" required>Numeric field plotted vertically.</ApiRow>
   <ApiRow name="groupDataKey" type="keyof TData & string">Field used to divide rows between composed series.</ApiRow>
   <ApiRow name="pointNameDataKey" type="keyof TData & string">Field used as the tooltip heading for each point.</ApiRow>
-  <ApiRow name="animation" type="boolean" default="true">Enables intro animation unless reduced motion is preferred.</ApiRow>
+  <ApiRow name="className" type="string">Classes for the chart container. Set a height here, such as `h-72 w-full`.</ApiRow>
+  <ApiRow name="children" type="ReactNode">Chart parts, such as `<XAxis />`, `<YAxis />`, and one or more `<Scatter />`.</ApiRow>
+  <ApiRow name="animation" type="boolean" default="true">Plays the entrance animation. Reduced-motion preferences turn it off.</ApiRow>
   <ApiRow name="defaultSelectedDataKey" type="string | null" default="null">Series selected on first render.</ApiRow>
   <ApiRow name="onSelectionChange" type="(key: string | null) => void">Fires when a clickable point or legend item changes selection.</ApiRow>
-  <ApiRow name="onPointClick" type="(point: ScatterPoint&lt;TData&gt;) => void">Returns the source row and encoded point values.</ApiRow>
+  <ApiRow name="onPointClick" type="(point: ScatterPoint&lt;TData&gt;) => void">Fires when a point of a clickable `<Scatter />` is clicked, with its row as `datum` and its `x`, `y`, `size`, `seriesKey`, and `index`.</ApiRow>
   <ApiRow name="isLoading" type="boolean" default="false">Shows neutral placeholder points and a loading label.</ApiRow>
   <ApiRow name="loadingPoints" type="number" default="14">Number of loading placeholders.</ApiRow>
   <ApiRow name="ariaLabel" type="string">Accessible name for the canvas chart.</ApiRow>
@@ -141,9 +192,9 @@ The loading state preserves the plot dimensions with neutral placeholder points 
     `"label"` also writes n above each point. Rings for small samples show either way.
   </ApiRow>
   <ApiRow name="honestyText" type="ScatterHonestyText">
-    Rewords the axis and sample-size text, including `xAxisStartsAt` and `yAxisStartsAt` for each axis's notice.
+    Rewords the axis and sample-size text, including `xAxisStartsAt`, `xAxisEndsAt`, `xAxisDescription`, and the same three `yAxis` fields. See <Link href="/docs/charts/honesty">Honest Charts</Link>.
   </ApiRow>
-  <ApiRow name="chartOptions" type="Record&lt;string, unknown&gt;">Escape hatch merged over generated ECharts options.</ApiRow>
+  <ApiRow name="chartOptions" type="Record&lt;string, unknown&gt;">Advanced settings merged over the generated <Link href="https://echarts.apache.org/en/option.html" _blank>ECharts option</Link>.</ApiRow>
 </ApiTable>
 
 <ApiHeading>Scatter</ApiHeading>
@@ -152,14 +203,14 @@ The loading state preserves the plot dimensions with neutral placeholder points 
   <ApiRow name="dataKey" type="string" required>Series identifier and matching `ChartConfig` key.</ApiRow>
   <ApiRow name="variant" type='"standard" | "bubble"' default='"standard"'>Uses a fixed point size or size encoding.</ApiRow>
   <ApiRow name="sizeDataKey" type="string">Numeric field used by the bubble variant.</ApiRow>
-  <ApiRow name="symbol" type="ScatterSymbol" default='"circle"'>Point shape.</ApiRow>
+  <ApiRow name="symbol" type='"circle" | "rect" | "roundRect" | "triangle" | "diamond" | "pin" | "arrow"' default='"circle"'>Point shape.</ApiRow>
   <ApiRow name="symbolSize" type="number" default="10">Fixed size for standard points.</ApiRow>
   <ApiRow name="minSize" type="number" default="8">Smallest bubble diameter.</ApiRow>
   <ApiRow name="maxSize" type="number" default="44">Largest bubble diameter.</ApiRow>
   <ApiRow name="fillOpacity" type="number" default="0.78">Point fill opacity.</ApiRow>
   <ApiRow name="isClickable" type="boolean" default="false">Enables selection and point click callbacks.</ApiRow>
-  <ApiRow name="large" type="boolean" default="false">Enables ECharts large-data rendering.</ApiRow>
-  <ApiRow name="largeThreshold" type="number" default="2000">Point count that activates large rendering.</ApiRow>
+  <ApiRow name="large" type="boolean" default="false">Draws faster when there are thousands of points.</ApiRow>
+  <ApiRow name="largeThreshold" type="number" default="2000">How many points turn on `large` drawing.</ApiRow>
 </ApiTable>
 
 <ApiHeading>Quadrants</ApiHeading>
@@ -167,11 +218,11 @@ The loading state preserves the plot dimensions with neutral placeholder points 
 <ApiTable>
   <ApiRow name="xSplit" type="number" required>Vertical dividing value.</ApiRow>
   <ApiRow name="ySplit" type="number" required>Horizontal dividing value.</ApiRow>
-  <ApiRow name="labels" type="QuadrantLabels">Labels for the four analytical regions.</ApiRow>
+  <ApiRow name="labels" type="{ topLeft?: string; topRight?: string; bottomLeft?: string; bottomRight?: string }">Names for the four regions.</ApiRow>
   <ApiRow name="showLabels" type="boolean" default="true">Shows quadrant labels.</ApiRow>
 </ApiTable>
 
-<ApiHeading>XAxis / YAxis</ApiHeading>
+<ApiHeading>XAxis and YAxis</ApiHeading>
 
 <ApiTable>
   <ApiRow name="tickFormatter" type="(value: number, index: number) => string">Formats numeric ticks.</ApiRow>
@@ -182,31 +233,28 @@ The loading state preserves the plot dimensions with neutral placeholder points 
   <ApiRow name="truncationNotice" type='"auto" | "off"' default='"auto"'>`"off"` hides the break mark and key entry for an axis that does not reach zero.</ApiRow>
 </ApiTable>
 
+<ApiHeading>Grid</ApiHeading>
+
+Dashed lines behind the plot. Takes no props.
+
 <ApiHeading>Tooltip</ApiHeading>
 
+Takes `variant`, `roundness`, `position`, and `defaultIndex`, described in <Link href="/docs/charts/ui/tooltip">Tooltip</Link>, plus:
+
 <ApiTable>
-  <ApiRow name="variant" type='"default" | "frosted-glass"' default='"default"'>Tooltip surface treatment.</ApiRow>
-  <ApiRow name="roundness" type='"sm" | "md" | "lg" | "xl"' default='"lg"'>Tooltip corner radius.</ApiRow>
-  <ApiRow name="position" type='"fixed" | "variable"' default='"variable"'>Pins or follows the active point.</ApiRow>
   <ApiRow name="xValueFormatter" type="(value: number) => string">Formats the horizontal value.</ApiRow>
   <ApiRow name="yValueFormatter" type="(value: number) => string">Formats the vertical value.</ApiRow>
   <ApiRow name="sizeValueFormatter" type="(value: number) => string">Formats the bubble-size value.</ApiRow>
-  <ApiRow name="defaultIndex" type="number">Opens a tooltip after mount.</ApiRow>
 </ApiTable>
 
 <ApiHeading>ReferenceLine, ReferenceArea, and ReferenceDot</ApiHeading>
 
-Lines, bands, and annotated points at numeric positions, such as `<ScatterChart.ReferenceLine x={130} label="Avg" />`. See <Link href="/docs/charts/ui/reference-lines">Reference Lines</Link> for every prop.
+Targets, bands, and annotated points, such as `<ScatterChart.ReferenceLine x={130} label="Average" />`. Positions are numbers on both axes. See <Link href="/docs/charts/ui/reference-lines">Reference Lines</Link> for every prop.
 
 <ApiHeading>Zoom</ApiHeading>
 
-Zooms both value axes on pinch or Ctrl-scroll and pans on drag. Points outside the window are clipped. See <Link href="/docs/charts/ui/brush#zoom">Brush and Zoom</Link>.
+Zooms both axes and pans on drag. See <Link href="/docs/charts/ui/brush#zoom">Brush and Zoom</Link> for every prop.
 
 <ApiHeading>Legend</ApiHeading>
 
-<ApiTable>
-  <ApiRow name="variant" type="LegendVariant" default='"circle"'>Shared Honest UI legend indicator style.</ApiRow>
-  <ApiRow name="align" type='"left" | "center" | "right"' default='"center"'>Horizontal alignment.</ApiRow>
-  <ApiRow name="verticalAlign" type='"top" | "middle" | "bottom"' default='"bottom"'>Placement around the plot.</ApiRow>
-  <ApiRow name="isClickable" type="boolean" default="false">Lets legend items isolate a series.</ApiRow>
-</ApiTable>
+Names the series. Omit it for no legend. Takes `variant`, `align`, `verticalAlign`, and `isClickable`; it uses circles at the bottom center by default. See <Link href="/docs/charts/ui/legend">Legend</Link> for each one.

@@ -1,7 +1,7 @@
 ---
 title: Records Table
 metaTitle: React Records Table for Agent Results
-description: Show records in a table where some columns are filled in by an agent, one cell at a time.
+description: Show records in a table where an agent fills in some of the columns, one cell at a time.
 lastModified: "2026-10-13"
 ---
 
@@ -9,46 +9,9 @@ lastModified: "2026-10-13"
 
 ## Overview
 
-Records Table is a table in which some columns are generated: an agent reads each record and fills in a summary, a category, a score. Each generated cell shows where it stands, and a line above the table counts how many are done.
+In a Records Table, an agent reads each record and fills in some of its columns, such as a summary or a category. Each of those cells shows where it stands, and a line above the table counts how many are done.
 
-It shows the state you pass for every cell. Running the agent, and deciding the order, are your application's work.
-
-Use [Data Grid](/docs/product/data-grid) when people need to sort, resize, or edit columns. The Beautiful UI original also had column settings and resizing, which Data Grid already covers.
-
-## Anatomy
-
-<Anatomy title="RecordsTable">
-  <AnatomyItem name="Columns" description="Ordinary columns, and generated columns marked Generated in the header" />
-  <AnatomyItem name="Generated cell" description="Queued, working, a value, or an error with Try again" />
-  <AnatomyItem name="Progress" description="A count of generated cells that are done" />
-</Anatomy>
-
-Installing `records-table` brings [Button](/docs/components/button) and [Table](/docs/components/table) along as registry dependencies.
-
-## Behavior
-
-### Generated cells
-
-A generated cell is `queued`, `running`, `done` with a value, or `error` with an optional message. A cell with no state reads as queued.
-
-### Trying again
-
-Pass `onRetry` to show Try again in every failed cell. It calls your handler with the row and column ids. The button sits inside the line, so a failed cell does not make its row taller.
-
-### Progress
-
-The line above the table counts done cells across every generated column. It is left out when the table has no generated columns.
-
-## Accessibility
-
-The table uses native markup with column headers and is named by `label`. A generated column's header reads its name, then "Generated", set apart by a dot and a lighter weight. Queued, working, and failed are words in the cell, so no state depends on an icon or a color.
-
-Try again is named with its column and row, such as "Try again: Payment summary for Harbor Paper Co.". The progress line is a polite status, so each completed cell is announced as a count, not as a re-reading of the table. With reduced motion, the working icon does not rotate.
-
-| Key | Action |
-| --- | --- |
-| <kbd>Tab</kbd> | Move across the Try again buttons |
-| <kbd>Enter</kbd> or <kbd>Space</kbd> | Try the focused cell again |
+Your application runs the agent and passes each cell's state. Use [Data Grid](/docs/product/data-grid) when people need to resize or edit columns, and [Diff Table](/docs/ai/diff-table) to review changes to records.
 
 ## Installation
 
@@ -84,34 +47,64 @@ Try again is named with its column and row, such as "Try again: Payment summary 
 
 </CodeTabs>
 
+Installing `records-table` also installs [Button](/docs/components/button) and [Table](/docs/components/table).
+
 ## Usage
 
 ```tsx
 import { RecordsTable } from "@/components/ai/records-table"
 
-<RecordsTable
-  label="Suppliers"
-  columns={[
-    { id: "name", header: "Supplier" },
-    { id: "summary", header: "Payment summary", isGenerated: true },
-  ]}
-  rows={suppliers.map((supplier) => ({
-    id: supplier.id,
-    name: supplier.name,
-    cells: { name: supplier.name },
-    generated: { summary: enrichment.cellFor(supplier.id) },
-  }))}
-  onRetry={(rowId, columnId) => enrichment.retry(rowId, columnId)}
-/>
+export function Suppliers({ onRetry }: { onRetry: (rowId: string, columnId: string) => void }) {
+  return (
+    <RecordsTable
+      label="Suppliers"
+      columns={[
+        { id: "name", header: "Supplier" },
+        { id: "summary", header: "Payment summary", isGenerated: true },
+      ]}
+      rows={[
+        {
+          id: "northwind",
+          name: "Northwind Dairy",
+          cells: { name: "Northwind Dairy" },
+          generated: { summary: { status: "done", value: "Pays within 30 days" } },
+        },
+        {
+          id: "harbor",
+          name: "Harbor Paper Co.",
+          cells: { name: "Harbor Paper Co." },
+          generated: { summary: { status: "error", message: "No invoices found" } },
+        },
+        { id: "ridge", name: "Ridge Tooling", cells: { name: "Ridge Tooling" } },
+      ]}
+      onRetry={onRetry}
+    />
+  )
+}
 ```
+
+A generated cell is `queued`, `running`, `done`, or `error`. A cell with no state reads as queued. Pass `onRetry` to show Try again in failed cells.
+
+The progress line is left out when no column is generated.
 
 ## Examples
 
-### All cells done
+### Sorting and a toolbar
 
-A settled table. The progress line reads 2 of 2.
+Pass `sort` and `onSortChange` to make the headers sort, and `toolbar` for controls above the columns. Your application puts the rows in order. A column with `sortable: false` keeps a plain header.
 
-<ComponentPreview name="records-table-static" previewClassName="h-auto min-h-[220px]" />
+<ComponentPreview name="records-table-sort" previewClassName="h-auto min-h-[260px]" />
+
+## Accessibility
+
+The table uses native markup with column headers and is named by `label`. A generated column's header reads its name, then "Generated". In a sortable column, that word follows the sort button. Queued, working, and failed are words in the cell, so no state depends on an icon or a color.
+
+Try again is named with its column and row, such as "Try again: Payment summary for Harbor Paper Co.". The progress line is a polite status. With reduced motion, the working icon does not rotate.
+
+| Key | Action |
+| --- | --- |
+| <kbd>Tab</kbd> | Move across sortable headers and Try again buttons |
+| <kbd>Enter</kbd> or <kbd>Space</kbd> | Sort by the focused header, or try the focused cell again |
 
 ## API reference
 
@@ -119,16 +112,21 @@ A settled table. The progress line reads 2 of 2.
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `label` | string | Required | Names the table. |
-| `columns` | `RecordsTableColumn[]` | Required | Each has `id`, `header`, and an optional `isGenerated`. |
+| `label` | `string` | Required | Names the table. |
+| `columns` | `RecordsTableColumn[]` | Required | The columns, in order. |
 | `rows` | `RecordsTableRow[]` | Required | The records. |
 | `onRetry` | `(rowId: string, columnId: string) => void` | None | Passing it shows Try again in failed cells. |
 | `labels` | `Partial<RecordsTableLabels>` | English | State words, button names, and the progress text. |
-| `className` | string | None | Added to the root. |
+| `sort` | `RecordsTableSort \| null` | None | The sorted column and direction, marked in its header. |
+| `onSortChange` | `(columnId: string) => void` | None | Passing it makes headers buttons. Sort the rows and pass the new `sort`. |
+| `toolbar` | `ReactNode` | None | Controls above the columns. |
+| `className` | `string` | None | Added to the root. Other native props are not accepted. |
 
 ### Types
 
 | Export | Shape |
 | --- | --- |
+| `RecordsTableColumn` | `id`, `header`, and optional `isGenerated`, `align` of `"start"` or `"end"`, `sortable` (true by default), and `headerContent`, shown in place of `header` in a column that does not sort |
+| `RecordsTableSort` | `columnId`, and `direction` of `"ascending"` or `"descending"` |
 | `RecordsTableRow` | `id`, `name`, `cells` keyed by column `id`, and optional `generated` keyed by column `id` |
 | `GeneratedCell` | `status` of `"queued"`, `"running"`, `"done"` (with `value`), or `"error"` (with optional `message`) |

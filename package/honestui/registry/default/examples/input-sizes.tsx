@@ -1,27 +1,25 @@
-import { useId } from "react";
+import { useId } from "react"
 
-import { Input } from "@/registry/default/ui/input";
-import { Label } from "@/registry/default/ui/label";
+import { Input } from "@/registry/default/ui/input"
+import { Label } from "@/registry/default/ui/label"
+
+const sizes = [
+  { size: "sm", label: "Small" },
+  { size: "default", label: "Default" },
+  { size: "lg", label: "Large" },
+] as const
 
 export default function InputSizes() {
-  const smId = useId();
-  const defaultId = useId();
-  const lgId = useId();
+  const id = useId()
 
   return (
-    <div className="grid w-full max-w-64 gap-4">
-      <div className="flex flex-col items-start gap-2">
-        <Label htmlFor={smId}>Small</Label>
-        <Input id={smId} size="sm" placeholder="Enter text" />
-      </div>
-      <div className="flex flex-col items-start gap-2">
-        <Label htmlFor={defaultId}>Default</Label>
-        <Input id={defaultId} placeholder="Enter text" />
-      </div>
-      <div className="flex flex-col items-start gap-2">
-        <Label htmlFor={lgId}>Large</Label>
-        <Input id={lgId} size="lg" placeholder="Enter text" />
-      </div>
+    <div className="grid w-full max-w-2xl items-end gap-4 sm:grid-cols-3">
+      {sizes.map(({ size, label }) => (
+        <div key={size} className="grid gap-2">
+          <Label htmlFor={`${id}-${size}`}>{label}</Label>
+          <Input id={`${id}-${size}`} size={size} placeholder="Ada Lovelace" />
+        </div>
+      ))}
     </div>
-  );
+  )
 }

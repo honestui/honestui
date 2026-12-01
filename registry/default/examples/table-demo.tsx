@@ -15,13 +15,13 @@ export default function TableDemo() {
   return (
     <div className="w-full min-w-0 max-w-4xl">
       <Table>
-        <TableCaption>A list of current projects.</TableCaption>
+        <TableCaption>Project budgets this quarter</TableCaption>
         <TableHeader>
           <TableRow>
             <TableHead scope="col">Project</TableHead>
-            <TableHead scope="col">Status</TableHead>
+            <TableHead scope="col">Payment</TableHead>
             <TableHead scope="col">Team</TableHead>
-            <TableHead className="text-right" scope="col">
+            <TableHead className="text-end" scope="col">
               Budget
             </TableHead>
           </TableRow>
@@ -34,7 +34,7 @@ export default function TableDemo() {
           </TableSectionHeader>
           <TableRow>
             <TableHead className="font-medium text-foreground" scope="row">
-              Website Redesign
+              Website redesign
             </TableHead>
             <TableCell>
               <Badge variant="outline">
@@ -45,12 +45,12 @@ export default function TableDemo() {
                 Paid
               </Badge>
             </TableCell>
-            <TableCell>Frontend Team</TableCell>
-            <TableCell className="text-right tabular-nums">$12,500</TableCell>
+            <TableCell>Frontend</TableCell>
+            <TableCell className="text-end tabular-nums">$12,500</TableCell>
           </TableRow>
           <TableRow>
             <TableHead className="font-medium text-foreground" scope="row">
-              Mobile App
+              Mobile app
             </TableHead>
             <TableCell>
               <Badge variant="outline">
@@ -61,12 +61,12 @@ export default function TableDemo() {
                 Unpaid
               </Badge>
             </TableCell>
-            <TableCell>Mobile Team</TableCell>
-            <TableCell className="text-right tabular-nums">$8,750</TableCell>
+            <TableCell>Mobile</TableCell>
+            <TableCell className="text-end tabular-nums">$8,750</TableCell>
           </TableRow>
           <TableRow>
             <TableHead className="font-medium text-foreground" scope="row">
-              API Integration
+              API integration
             </TableHead>
             <TableCell>
               <Badge variant="outline">
@@ -77,8 +77,8 @@ export default function TableDemo() {
                 Pending
               </Badge>
             </TableCell>
-            <TableCell>Backend Team</TableCell>
-            <TableCell className="text-right tabular-nums">$5,200</TableCell>
+            <TableCell>Backend</TableCell>
+            <TableCell className="text-end tabular-nums">$5,200</TableCell>
           </TableRow>
           <TableSectionHeader>
             <TableHead colSpan={4} scope="colgroup">
@@ -87,7 +87,7 @@ export default function TableDemo() {
           </TableSectionHeader>
           <TableRow>
             <TableHead className="font-medium text-foreground" scope="row">
-              Database Migration
+              Database migration
             </TableHead>
             <TableCell>
               <Badge variant="outline">
@@ -98,12 +98,12 @@ export default function TableDemo() {
                 Paid
               </Badge>
             </TableCell>
-            <TableCell>DevOps Team</TableCell>
-            <TableCell className="text-right tabular-nums">$3,800</TableCell>
+            <TableCell>DevOps</TableCell>
+            <TableCell className="text-end tabular-nums">$3,800</TableCell>
           </TableRow>
           <TableRow>
             <TableHead className="font-medium text-foreground" scope="row">
-              User Dashboard
+              User dashboard
             </TableHead>
             <TableCell>
               <Badge variant="outline">
@@ -114,12 +114,12 @@ export default function TableDemo() {
                 Paid
               </Badge>
             </TableCell>
-            <TableCell>UX Team</TableCell>
-            <TableCell className="text-right tabular-nums">$7,200</TableCell>
+            <TableCell>UX</TableCell>
+            <TableCell className="text-end tabular-nums">$7,200</TableCell>
           </TableRow>
           <TableRow>
             <TableHead className="font-medium text-foreground" scope="row">
-              Security Audit
+              Security audit
             </TableHead>
             <TableCell>
               <Badge variant="outline">
@@ -130,14 +130,14 @@ export default function TableDemo() {
                 Failed
               </Badge>
             </TableCell>
-            <TableCell>Security Team</TableCell>
-            <TableCell className="text-right tabular-nums">$2,100</TableCell>
+            <TableCell>Security</TableCell>
+            <TableCell className="text-end tabular-nums">$2,100</TableCell>
           </TableRow>
         </TableBody>
         <TableFooter>
           <TableRow>
-            <TableCell colSpan={3}>Total Budget</TableCell>
-            <TableCell className="text-right tabular-nums font-medium">$39,550</TableCell>
+            <TableCell colSpan={3}>Total budget</TableCell>
+            <TableCell className="text-end tabular-nums font-medium">$39,550</TableCell>
           </TableRow>
         </TableFooter>
       </Table>

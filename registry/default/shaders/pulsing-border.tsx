@@ -3,6 +3,7 @@
 import React, { useEffect, useRef, useSyncExternalStore } from "react";
 import { Mesh, Program, Renderer, Triangle } from "ogl";
 import { usePrefersReducedMotion } from "./use-prefers-reduced-motion";
+import { ShaderContainerStyle, shaderClass } from "./shader-container";
 
 export interface PulsingBorderProps extends Omit<React.HTMLAttributes<HTMLDivElement>, "color"> {
   /** Content the glow wraps. The glow never changes its layout. */
@@ -473,60 +474,63 @@ const PulsingBorder = React.forwardRef<HTMLDivElement, PulsingBorderProps>(funct
   const conic = `conic-gradient(from 0deg, ${[...fallbackColors, fallbackColors[0]].join(", ")})`;
 
   return (
-    <div
-      ref={forwardedRef}
-      data-slot="pulsing-border"
-      data-active={active ? "" : undefined}
-      className={`relative ${className}`.trim()}
-      style={{ position: "relative", borderRadius: radius, ...style }}
-      {...rest}
-    >
-      {children}
+    <>
+      <ShaderContainerStyle />
       <div
-        ref={glowRef}
-        aria-hidden="true"
-        data-slot="pulsing-border-glow"
-        className={glowClassName}
-        style={{
-          position: "absolute",
-          inset: -margin,
-          pointerEvents: "none",
-          zIndex: 1,
-          opacity: active ? 1 : 0,
-          transition: "opacity 480ms cubic-bezier(0.22, 1, 0.36, 1)",
-        }}
+        ref={forwardedRef}
+        data-slot="pulsing-border"
+        data-active={active ? "" : undefined}
+        className={shaderClass(className, false)}
+        style={{ borderRadius: radius, ...style }}
+        {...rest}
       >
-        {fallback ? (
-          // Without WebGL: a still conic ring with a blurred copy for bloom.
-          <>
-            <div
-              style={{
-                position: "absolute",
-                inset: margin - bloom * 0.35,
-                borderRadius: radius + bloom * 0.35,
-                background: conic,
-                filter: `blur(${Math.max(2, bloom * 0.45)}px)`,
-                opacity: 0.45 * clamp(intensity, 0, 2),
-                WebkitMask: `linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0)`,
-                mask: `linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0)`,
-                padding: Math.max(thickness, bloom * 0.35),
-              }}
-            />
-            <div
-              style={{
-                position: "absolute",
-                inset: margin,
-                borderRadius: radius,
-                padding: Math.max(1, thickness),
-                background: conic,
-                WebkitMask: `linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0)`,
-                mask: `linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0)`,
-              }}
-            />
-          </>
-        ) : null}
+        {children}
+        <div
+          ref={glowRef}
+          aria-hidden="true"
+          data-slot="pulsing-border-glow"
+          className={glowClassName}
+          style={{
+            position: "absolute",
+            inset: -margin,
+            pointerEvents: "none",
+            zIndex: 1,
+            opacity: active ? 1 : 0,
+            transition: "opacity 480ms cubic-bezier(0.22, 1, 0.36, 1)",
+          }}
+        >
+          {fallback ? (
+            // Without WebGL: a still conic ring with a blurred copy for bloom.
+            <>
+              <div
+                style={{
+                  position: "absolute",
+                  inset: margin - bloom * 0.35,
+                  borderRadius: radius + bloom * 0.35,
+                  background: conic,
+                  filter: `blur(${Math.max(2, bloom * 0.45)}px)`,
+                  opacity: 0.45 * clamp(intensity, 0, 2),
+                  WebkitMask: `linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0)`,
+                  mask: `linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0)`,
+                  padding: Math.max(thickness, bloom * 0.35),
+                }}
+              />
+              <div
+                style={{
+                  position: "absolute",
+                  inset: margin,
+                  borderRadius: radius,
+                  padding: Math.max(1, thickness),
+                  background: conic,
+                  WebkitMask: `linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0)`,
+                  mask: `linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0)`,
+                }}
+              />
+            </>
+          ) : null}
+        </div>
       </div>
-    </div>
+    </>
   );
 });
 

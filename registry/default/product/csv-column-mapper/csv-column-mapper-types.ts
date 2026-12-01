@@ -91,4 +91,6 @@ export type CsvColumnMapperLabels = {
   confirm: (rows: number) => string
   confirming: string
   confirmBlocked: string
+  /** Shown when `onConfirm` rejects. */
+  confirmFailed: string
 }

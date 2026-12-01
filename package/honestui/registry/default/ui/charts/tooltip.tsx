@@ -1,5 +1,6 @@
-import { indicatorBackground, type ResolvedColors } from "@/registry/default/ui/charts/chart";
+import { colorVar, indicatorBackground, type ChartConfig, type ResolvedColors } from "@/registry/default/ui/charts/chart";
 import type { TooltipComponentOption } from "echarts/components";
+import { useEffect, useRef, type ComponentType } from "react";
 
 export type TooltipVariant = "default" | "frosted-glass";
 export type TooltipRoundness = "sm" | "md" | "lg" | "xl";
@@ -30,7 +31,38 @@ export function escapeHtml(text: string): string {
   return text.replace(/[&<>"']/g, (char) => HTML_ESCAPES[char]);
 }
 
-export function tooltipIndicatorHtml(key: string, colorsCount: number): string {
+// The markup of each `config` icon, for tooltips built as HTML strings.
+const iconMarkup = new WeakMap<ComponentType, string>();
+
+/** Renders a chart's `config` icons out of sight and keeps their markup for its tooltip. */
+export function ChartIcons({ config }: { config: ChartConfig }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const icons = Object.values(config).flatMap((item) => (item.icon ? [item.icon] : []));
+
+  useEffect(() => {
+    icons.forEach((icon, index) => {
+      const markup = ref.current?.children[index]?.innerHTML;
+      if (markup) iconMarkup.set(icon, markup);
+    });
+  });
+
+  if (!icons.length) return null;
+  return (
+    <div ref={ref} hidden aria-hidden>
+      {icons.map((Icon, index) => (
+        <span key={index}>
+          <Icon />
+        </span>
+      ))}
+    </div>
+  );
+}
+
+export function tooltipIndicatorHtml(key: string, colorsCount: number, icon?: ComponentType): string {
+  const markup = icon && iconMarkup.get(icon);
+  if (markup) {
+    return `<div aria-hidden="true" class="flex size-3 shrink-0 [&_svg]:size-full" style="color:var(${colorVar(key)})">${markup}</div>`;
+  }
   return `<div class="h-2.5 w-2.5 shrink-0 rounded-[2px]" style="background:${indicatorBackground(key, colorsCount)}"></div>`;
 }
 

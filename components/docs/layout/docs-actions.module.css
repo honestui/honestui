@@ -1,0 +1,224 @@
+/* A docs page's actions: one raised bar, with copying as the main action. */
+
+.bar {
+  display: flex;
+  width: max-content;
+  max-width: 100%;
+  align-items: center;
+  gap: 2px;
+  border-radius: 13px;
+  background: var(--hui-color-background-base-primary);
+  box-shadow:
+    0 0 0 1px rgb(0 0 0 / 0.07),
+    0 1px 2px rgb(0 0 0 / 0.05),
+    0 6px 16px -8px rgb(0 0 0 / 0.14);
+  padding: 4px;
+  user-select: none;
+}
+
+:global(.dark) .bar {
+  background: linear-gradient(#232323, #1c1c1c);
+  box-shadow:
+    inset 0 0 0 1px rgb(255 255 255 / 0.05),
+    inset 0 1px 0 rgb(255 255 255 / 0.06),
+    0 0 0 1px rgb(0 0 0 / 0.5),
+    0 6px 16px -8px rgb(0 0 0 / 0.6);
+}
+
+/* On its own, the copy button needs no bar around it. */
+.bar:has(> .split:only-child) {
+  background: none;
+  box-shadow: none;
+  padding: 0;
+}
+
+.quiet,
+.copy,
+.more {
+  display: inline-flex;
+  height: 32px;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--hui-color-foreground-base-primary);
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  line-height: 18px;
+  outline: none;
+  text-decoration: none;
+  white-space: nowrap;
+  transition:
+    background-color 150ms var(--hui-ease-out),
+    scale 150ms var(--hui-ease-out);
+}
+
+.quiet {
+  padding-inline: 10px;
+}
+
+.quiet > svg {
+  width: 15px;
+  height: 15px;
+  flex: none;
+}
+
+.quiet:active,
+.split:has(> :is(.copy, .more):active) {
+  scale: 0.97;
+}
+
+.quiet:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: -2px;
+}
+
+/* The chosen accent in front of two of its tints. */
+.swatches {
+  display: flex;
+  flex: none;
+}
+
+.swatches > span {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: color-mix(in oklab, var(--swatch) var(--tint), #fff);
+  box-shadow: 0 0 0 1.5px var(--hui-color-background-base-primary);
+}
+
+:global(.dark) .swatches > span {
+  box-shadow: 0 0 0 1.5px #202020;
+}
+
+.swatches > span + span {
+  margin-left: -5px;
+}
+
+/* The same glossy blue as the sidebar's current page. */
+.split {
+  display: flex;
+  border-radius: 9px;
+  background: linear-gradient(#2f6bff, #1f55e6);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.28),
+    inset 0 0 0 1px rgb(0 20 110 / 0.35),
+    0 2px 6px -1px rgb(37 99 255 / 0.4);
+  transition: scale 150ms var(--hui-ease-out);
+}
+
+.bar > .split:not(:first-child) {
+  margin-left: 4px;
+}
+
+.copy,
+.more {
+  color: #fff;
+}
+
+.copy {
+  border-radius: 9px 0 0 9px;
+  padding-inline: 10px;
+}
+
+.copy > svg {
+  width: 14px;
+  height: 14px;
+  flex: none;
+}
+
+.more {
+  position: relative;
+  width: 30px;
+  border-radius: 0 9px 9px 0;
+}
+
+.more::before {
+  position: absolute;
+  inset: 7px auto 7px 0;
+  width: 1px;
+  background: rgb(255 255 255 / 0.28);
+  content: "";
+}
+
+.more > svg {
+  stroke-width: 2;
+  width: 14px;
+  height: 14px;
+  transition: rotate 200ms var(--hui-ease-out);
+}
+
+.more[data-popup-open] > svg {
+  rotate: 180deg;
+}
+
+.copy:focus-visible,
+.more:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: -4px;
+}
+
+.menuItem {
+  gap: 10px;
+  border-radius: 9px;
+  padding: 7px 10px;
+  color: var(--hui-color-foreground-base-primary);
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 450;
+}
+
+.menuItem svg {
+  width: 16px !important;
+  height: 16px;
+  color: var(--hui-color-foreground-base-secondary);
+}
+
+@media (hover: hover) {
+  .quiet:hover {
+    background: var(--hui-color-overlay-base-a2);
+  }
+
+  .copy:hover,
+  .more:hover {
+    background: rgb(255 255 255 / 0.1);
+  }
+}
+
+@media (pointer: coarse) {
+  .quiet,
+  .copy,
+  .more {
+    height: 40px;
+  }
+
+  .quiet,
+  .more {
+    min-width: 40px;
+  }
+}
+
+/* Too narrow for every label, so the two quieter actions keep their marks. */
+@media (max-width: 479px) {
+  .quietLabel {
+    position: absolute;
+    overflow: hidden;
+    width: 1px;
+    height: 1px;
+    clip-path: inset(50%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .quiet,
+  .copy,
+  .more,
+  .more > svg,
+  .split {
+    transition: none;
+  }
+}

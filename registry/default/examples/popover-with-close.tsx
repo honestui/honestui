@@ -14,24 +14,22 @@ export default function PopoverWithCloseDemo() {
   return (
     <Popover>
       <PopoverTrigger render={<Button variant="secondary" />}>
-        Open Popover
+        What’s new
       </PopoverTrigger>
       <PopoverPopup className="w-80">
-        <PopoverClose className="absolute end-2 top-2 inline-flex size-7 shrink-0 cursor-pointer items-center justify-center rounded-sm border border-transparent opacity-72 transition-[color,background-color,box-shadow,opacity] outline-none hover:opacity-100 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1 focus-visible:ring-offset-background pointer-coarse:after:absolute pointer-coarse:after:-inset-1 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4">
-          <XIcon />
-          <span className="sr-only">Close</span>
-        </PopoverClose>
-        <div className="mb-2">
-          <PopoverTitle className="text-base">
-            Notifications
-          </PopoverTitle>
-          <PopoverDescription>
-            You are all caught up. Good job!
-          </PopoverDescription>
+        <div className="flex items-start justify-between gap-3">
+          <PopoverTitle>Shared folders</PopoverTitle>
+          <PopoverClose
+            aria-label="Close"
+            render={<Button variant="ghost" size="icon-sm" />}
+          >
+            <XIcon />
+          </PopoverClose>
         </div>
-        <PopoverClose render={<Button variant="secondary" />}>
-          Close
-        </PopoverClose>
+        <PopoverDescription className="mt-2 mb-4">
+          Move a project into a folder to share it with everyone on your team.
+        </PopoverDescription>
+        <PopoverClose render={<Button variant="secondary" />}>Got it</PopoverClose>
       </PopoverPopup>
     </Popover>
   )

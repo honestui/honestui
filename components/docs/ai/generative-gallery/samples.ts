@@ -56,7 +56,7 @@ code = CodeBlock("typescript", "export function debounce<T extends unknown[]>(fn
 ${block(`
 root = Stack([single, gallery])
 single = ImageBlock("${IMAGE}", "CRM client workspace")
-gallery = ImageGallery([{ src: "${IMAGE}", alt: "CRM workspace", details: "Client workspace" }, { src: "{origin}/logo-wordmark.svg", alt: "Honest AI wordmark", details: "Wordmark" }])
+gallery = ImageGallery([{ src: "${IMAGE}", alt: "CRM workspace", details: "Client workspace" }, { src: "{origin}/logo.svg", alt: "Honest UI logo", details: "Logo" }])
 `)}`,
   },
   {
@@ -258,7 +258,7 @@ p1 = CompositeCardItem("pro", IconText(Icon("package", "shopping"), "neutral", "
 p2 = CompositeCardItem("mini", IconText(Icon("box", "shopping"), "neutral", "m", "Widget Mini", "New", true), [MetricIndicatorInline("980 units", "Sold this month", { direction: "up", value: 4 })], { price: BoldText("text", "$14"), button: Button("Choose Mini", @ToAssistant("I'd like Widget Mini"), "secondary") })
 people = CompositeCardBlock([t1, t2], "grid", true)
 t1 = CompositeCardItem("tpl", ImageTextLarge("${IMAGE}", "CRM workspace", "Client workspace", "Template · 12 views"), [Text("text", "Accounts, deals and notes in one place.")])
-t2 = CompositeCardItem("owner", ImageText("{origin}/logo-wordmark.svg", "Honest AI wordmark", "Honest AI", "Workspace owner", true), [EntityList([{ left: "Members", right: "8", rightVariant: "number" }, { left: "Projects", right: "14", rightVariant: "number" }], "small")])
+t2 = CompositeCardItem("owner", ImageText("{origin}/logo.svg", "Honest UI logo", "Honest UI", "Workspace owner", true), [EntityList([{ left: "Members", right: "8", rightVariant: "number" }, { left: "Projects", right: "14", rightVariant: "number" }], "small")])
 visual = VisualCardBlock([VisualCardItem(BoldText("text", "Client workspace"), "v1", "${IMAGE}", Tag("Template", null, "sm", "info"), "A CRM workspace"), VisualCardItem(BoldText("text", "Sales pipeline"), "v2", "${IMAGE}", Tag("New", null, "sm", "success"), "A CRM workspace")], "grid", true)
 `)}`,
   },

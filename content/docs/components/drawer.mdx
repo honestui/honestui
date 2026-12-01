@@ -1,38 +1,18 @@
 ---
 title: Drawer
-description: Slide a panel in from an edge that people can drag, snap, and swipe away.
+description: A panel that slides in from an edge and that people can drag, resize, and swipe away.
 
 links:
   doc: https://base-ui.com/react/components/drawer#api-reference
 ---
 
-<ComponentPreview name="drawer-demo" />
+<ComponentPreview name="drawer-demo" previewClassName="min-h-56 sm:min-h-56" />
 
 ## Overview
 
-Use Drawer for a panel that people handle with their fingers: a bottom sheet on a phone, a route summary that peeks above a map, an action sheet of choices for one item. A drawer follows the pointer while it is dragged, settles at preset heights called snap points, and closes when it is swiped back toward its edge.
+A drawer is a panel people handle with their fingers. It follows the finger while dragged, can rest at preset heights, and closes when swiped back to its edge. Use it on touch screens for a set of choices, a short form, or a summary that expands.
 
-Drawer and [Sheet](/docs/components/sheet) look the same. They share the overlay surface, backdrop, header, footer, title, and close button. The difference is gestures. A Sheet is a dialog placed at an edge, and it opens and closes only through buttons, the backdrop, and <kbd>Escape</kbd>. A Drawer adds swipe-to-dismiss, snap points, and drag tracking on top of the same dialog behavior. If nobody will drag the panel, use Sheet: it is simpler and has nothing to swipe by accident.
-
-## Anatomy
-
-A drawer has a root, a trigger, a backdrop, a viewport that positions the panel, the popup panel, a scrollable content region, and optional header, footer, title, description, and close parts. Top and bottom drawers draw a grab handle, which tells people the panel can be dragged. Left and right drawers show the close button instead, because a horizontal swipe is harder to discover.
-
-`DrawerPopup` wraps its children in the Base UI content part. Text inside that region can be selected with a mouse without starting a drag. Add `data-base-ui-swipe-ignore` to any descendant that should never start a swipe, such as a horizontal slider.
-
-## Sides and snap points
-
-Set `side` on `Drawer` to `"bottom"` (the default), `"top"`, `"left"`, or `"right"`. The side also sets the dismiss gesture, so a bottom drawer closes with a downward swipe and a right drawer with a swipe to the right.
-
-Pass `snapPoints` to stop a bottom drawer at preset heights. Numbers from 0 to 1 are fractions of the viewport height, larger numbers are pixels, and strings accept `px` or `rem`. The panel moves by `--drawer-snap-point-offset` and pads its bottom by the same amount, so the end of a long list stays reachable when the drawer is half open.
-
-## Accessibility
-
-A drawer is a modal dialog. Focus moves into the panel when it opens and stays there, <kbd>Escape</kbd> closes it, and focus returns to the trigger afterwards. Always render a `DrawerTitle`, because it names the dialog for screen readers.
-
-Swiping is never the only way to close a drawer. Keyboard and switch users can press <kbd>Escape</kbd> or use a `DrawerClose` button, and pointer users can tap the backdrop. Put a visible close or cancel action in drawers that hold a form, because people who use a mouse often don't think to swipe. The grab handle is decorative and hidden from assistive technology.
-
-With reduced motion, the drawer fades in and out instead of sliding, and dragging still follows the pointer directly. The backdrop lightens as the drawer is dragged away, and the release animation runs faster after a quick flick. The panel honors safe-area insets, so content stays clear of the home indicator on phones.
+If people will use a mouse, use [Sheet](/docs/components/sheet). It looks the same but opens and closes only with buttons, the backdrop, and <kbd>Escape</kbd>, so nobody drags it shut by accident.
 
 ## Installation
 
@@ -73,6 +53,7 @@ npm install @base-ui/react
 ## Usage
 
 ```tsx
+import { Button } from "@/components/ui/button"
 import {
   Drawer,
   DrawerClose,
@@ -83,52 +64,85 @@ import {
   DrawerTitle,
   DrawerTrigger,
 } from "@/components/ui/drawer"
+
+export function MoveFileDrawer({ onMove }: { onMove: () => void }) {
+  return (
+    <Drawer>
+      <DrawerTrigger render={<Button variant="outline" />}>
+        Move file
+      </DrawerTrigger>
+      <DrawerPopup>
+        <DrawerHeader>
+          <DrawerTitle>Move to Archive?</DrawerTitle>
+          <DrawerDescription>You can move it back later.</DrawerDescription>
+        </DrawerHeader>
+        <DrawerFooter>
+          <DrawerClose render={<Button />} onClick={onMove}>
+            Move
+          </DrawerClose>
+          <DrawerClose render={<Button variant="ghost" />}>Cancel</DrawerClose>
+        </DrawerFooter>
+      </DrawerPopup>
+    </Drawer>
+  )
+}
 ```
 
-```tsx
-<Drawer>
-  <DrawerTrigger render={<Button variant="outline" />}>Open</DrawerTrigger>
-  <DrawerPopup>
-    <DrawerHeader>
-      <DrawerTitle>Move to folder</DrawerTitle>
-      <DrawerDescription>Choose where this file should live.</DrawerDescription>
-    </DrawerHeader>
-    {/* Body */}
-    <DrawerFooter>
-      <Button>Move</Button>
-      <DrawerClose render={<Button variant="ghost" />}>Cancel</DrawerClose>
-    </DrawerFooter>
-  </DrawerPopup>
-</Drawer>
-```
+Content scrolls inside the panel, and the footer stays at the bottom. Add `data-base-ui-swipe-ignore` to anything that should not start a swipe, such as a horizontal slider.
 
-```tsx
-<Drawer snapPoints={["220px", 1]}>{/* ... */}</Drawer>
-```
+## Examples
+
+### Action sheet
+
+Choices for one item. The destructive action sits apart from the list so a sloppy tap cannot reach it.
+
+<ComponentPreview name="drawer-action-sheet" previewClassName="min-h-56 sm:min-h-56" />
+
+### Rest at preset heights
+
+The drawer opens as a short summary. Dragging it up shows every stop. Pass the resting heights to `snapPoints`: a number from 0 to 1 is a fraction of the screen, a larger number is pixels, and a string takes `px` or `rem`. They work on bottom drawers.
+
+<ComponentPreview name="drawer-snap-points" previewClassName="min-h-56 sm:min-h-56" />
+
+### Sides
+
+A drawer can come from any edge, and it closes with a swipe back toward that edge. Top and bottom drawers show a handle. Left and right drawers show a close button.
+
+<ComponentPreview name="drawer-side" previewClassName="min-h-56 sm:min-h-56" />
+
+## Anatomy
+
+<Anatomy title="Drawer">
+  <AnatomyItem name="Drawer" description="Holds the open state, the side, and the snap points">
+    <AnatomyItem name="DrawerTrigger" description="The button that opens it" />
+    <AnatomyItem name="DrawerPopup" description="The panel, with its backdrop, handle, and close button">
+      <AnatomyItem name="DrawerHeader" description="Holds DrawerTitle and DrawerDescription" />
+      <AnatomyItem name="DrawerFooter" description="Actions that stay at the bottom" />
+      <AnatomyItem name="DrawerClose" description="A button that closes the drawer" />
+    </AnatomyItem>
+  </AnatomyItem>
+</Anatomy>
+
+`DrawerOverlay` and `DrawerContent` are other names for `DrawerBackdrop` and `DrawerPopup`.
+
+## Accessibility
+
+Focus moves into the drawer and stays there until it closes, then returns to the trigger. <kbd>Escape</kbd> and a tap on the backdrop also close it. With reduced motion, it fades instead of sliding.
+
+You need to:
+
+- Include a `DrawerTitle`. It is the name screen readers announce.
+- Add a visible close or cancel button to any drawer with a form. The handle is hidden from screen readers.
 
 ## Don't do this
-
-### A desktop side panel that nobody will swipe
-
-```tsx
-// Bad
-<Drawer side="right">{/* settings form on a desktop layout */}</Drawer>
-```
-
-```tsx
-// Good
-<Sheet>
-  <SheetPopup side="right">{/* settings form */}</SheetPopup>
-</Sheet>
-```
-
-On a desktop layout that people use with a mouse, gestures add nothing. They only add a way to drag a form shut by accident. Sheet gives the same surface with plain dialog behavior.
 
 ### Swiping as the only way out
 
 ```tsx
 // Bad
-<DrawerPopup showHandle>{/* a form with no cancel button */}</DrawerPopup>
+<DrawerFooter>
+  <Button type="submit">Save</Button>
+</DrawerFooter>
 ```
 
 ```tsx
@@ -139,60 +153,33 @@ On a desktop layout that people use with a mouse, gestures add nothing. They onl
 </DrawerFooter>
 ```
 
-A handle shows that the panel can be dragged, but it doesn't say how to leave. Give every drawer that collects input a visible way to cancel.
-
-## Examples
-
-### Snap points
-
-A compact summary that people can drag up to see every stop.
-
-<ComponentPreview name="drawer-snap-points" />
-
-### Sides
-
-Each side swipes toward its own edge to dismiss.
-
-<ComponentPreview name="drawer-side" />
-
-### Action sheet
-
-Choices for one item, with the destructive action set apart from the list.
-
-<ComponentPreview name="drawer-action-sheet" />
+People with a mouse or a keyboard may not know they can swipe. Give them a button.
 
 ## API reference
 
-All parts forward their matching Base UI Drawer props. `DrawerOverlay` aliases `DrawerBackdrop` and `DrawerContent` aliases `DrawerPopup`.
+Every part also accepts the props of the matching [Base UI Drawer](https://base-ui.com/react/components/drawer#api-reference) part.
 
-| Part | Renders | Notes |
-| --- | --- | --- |
-| `Drawer` | Root | Open state, snap points, and `side` |
-| `DrawerTrigger` | Button | Opens the drawer |
-| `DrawerPortal` | Portal | Mounts the drawer outside the layout tree |
-| `DrawerBackdrop` | Div | Dims the page and fades with swipe progress |
-| `DrawerPopup` | Div | The panel, with its viewport and scrollable content |
-| `DrawerHandle` | Div | Decorative grab handle, rendered automatically on top and bottom drawers |
-| `DrawerHeader` | Div | Title and description block |
-| `DrawerFooter` | Div | Actions pinned to the bottom of the panel |
-| `DrawerTitle` | Heading | Names the drawer for assistive technology |
-| `DrawerDescription` | Paragraph | Gives context for the task |
-| `DrawerClose` | Button | Closes the drawer |
+### Drawer
 
-`Drawer` adds:
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `side` | `"top" \| "right" \| "bottom" \| "left"` | `"bottom"` | The edge it comes from. Also sets the swipe that closes it. |
+| `open` | `boolean` | – | Whether the drawer is open, when you control it. |
+| `defaultOpen` | `boolean` | `false` | Start open. |
+| `onOpenChange` | `(open, details) => void` | – | Called when the drawer opens or closes. |
+| `snapPoints` | `(number \| string)[]` | – | Heights where a bottom drawer can rest. |
+| `snapPoint` | `number \| string \| null` | – | The current resting height, when you control it. |
+| `onSnapPointChange` | `(snapPoint, details) => void` | – | Called when the resting height changes. |
+| `snapToSequentialPoints` | `boolean` | `false` | Stop at each snap point instead of skipping past on a fast swipe. |
+| `modal` | `boolean \| "trap-focus"` | `true` | With `false`, the page stays usable. Turn off `showBackdrop` as well. |
+| `disablePointerDismissal` | `boolean` | `false` | Ignore taps outside. |
 
-| Prop | Values | Default |
-| --- | --- | --- |
-| `side` | `top`, `right`, `bottom`, `left` | `bottom` |
-| `snapPoints` | `(number \| string)[]` | — |
-| `snapPoint` / `onSnapPointChange` | Controlled snap point | — |
+### DrawerPopup
 
-`side` sets the Base UI `swipeDirection` for you. `DrawerPopup` adds:
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `showBackdrop` | `boolean` | `true` | Dim the page behind. |
+| `showHandle` | `boolean` | `true` for top and bottom | Show the drag handle. Has no effect on left and right drawers. |
+| `showCloseButton` | `boolean` | `true` for left and right | Show the close button in the corner. |
 
-| Prop | Values | Default |
-| --- | --- | --- |
-| `showBackdrop` | boolean | `true` |
-| `showHandle` | boolean | `true` for top and bottom |
-| `showCloseButton` | boolean | `true` for left and right |
-
-See the [Base UI Drawer API](https://base-ui.com/react/components/drawer#api-reference) for nested drawers, indent effects, and the swipe CSS variables.
+`DrawerTrigger`, `DrawerClose`, `DrawerTitle`, `DrawerDescription`, `DrawerBackdrop`, and `DrawerPortal` add no props of their own. `DrawerHeader`, `DrawerFooter`, and `DrawerHandle` accept `div` props.

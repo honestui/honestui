@@ -1,7 +1,7 @@
 import Link from "next/link";
 
 import { GithubIcon } from "@/assets/icons";
-import { BrandWordmark } from "@/components/brand-wordmark";
+import { BrandWordmark } from "@/components/brand-mark";
 import ThemeSwitcher from "@/components/docs/sidebar/theme-switcher";
 import { Button } from "@/components/ui/button";
 
@@ -14,7 +14,7 @@ export function SiteHeader() {
           aria-label="Honest UI home"
           className="rounded-[var(--hui-radius-2)] outline-none focus-visible:[outline:var(--hui-focus-ring)] focus-visible:outline-offset-4"
         >
-          <BrandWordmark className="text-[17px]" markClassName="size-7" />
+          <BrandWordmark />
         </Link>
 
         <nav aria-label="Site links" className="flex items-center gap-2">

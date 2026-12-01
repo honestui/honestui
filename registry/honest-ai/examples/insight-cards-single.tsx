@@ -6,7 +6,7 @@ export default function InsightCardsSingleExample() {
       <InsightCards title="Latest insight">
         <InsightCard title="Export totals now match the ledger on all 1,204 invoices.">
           <p className="m-0 text-[var(--hui-color-foreground-base-secondary)]">
-            With one card, the position and the buttons are left out.
+            The last mismatch, invoice #1042, was corrected on Tuesday.
           </p>
         </InsightCard>
       </InsightCards>

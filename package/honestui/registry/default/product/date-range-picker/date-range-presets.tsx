@@ -75,6 +75,8 @@ export interface DateRangePresetsProps {
   /** Accessible name for the preset group. */
   ariaLabel?: string | undefined
   disabled?: boolean | undefined
+  /** Disables the presets whose range it rejects. */
+  isRangeDisabled?: ((range: DateRange) => boolean) | undefined
   className?: string | undefined
 }
 
@@ -88,6 +90,7 @@ export function DateRangePresets({
   onSelect,
   ariaLabel,
   disabled,
+  isRangeDisabled,
   className,
 }: DateRangePresetsProps) {
   return (
@@ -105,7 +108,7 @@ export function DateRangePresets({
             type="button"
             variant="link"
             size="sm"
-            disabled={disabled}
+            disabled={disabled || isRangeDisabled?.(preset.getValue())}
             aria-pressed={isSelected}
             data-selected={isSelected || undefined}
             className={cn(

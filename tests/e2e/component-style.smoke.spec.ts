@@ -73,7 +73,7 @@ test.describe("Component style components", () => {
     test(`unchecked choice boundaries meet contrast in ${theme}`, async ({ page }) => {
       await page.addInitScript((value) => localStorage.setItem("theme", value), theme)
       for (const [component, role, label] of [
-        ["checkbox", "checkbox", "Accept terms and conditions"],
+        ["checkbox", "checkbox", "Email me about new comments"],
         ["radio-group", "radio", "Vite"],
       ] as const) {
         await page.goto(`/docs/components/${component}`)
@@ -189,7 +189,7 @@ test.describe("Component style components", () => {
 
   for (const [component, trigger, slot] of [
     ["dialog", "Open Dialog", "dialog"],
-    ["sheet", "Open Sheet", "sheet"],
+    ["sheet", "Edit profile", "sheet"],
   ]) {
     test(`${component} keeps its close button, title and footer visible while content scrolls`, async ({ page }) => {
       await page.goto(`/docs/components/${component}`)

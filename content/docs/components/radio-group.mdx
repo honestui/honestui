@@ -1,46 +1,18 @@
 ---
 title: Radio Group
-description: Let people choose one option from a visible set of mutually exclusive choices.
+description: A short list where people choose exactly one option.
 
 links:
   doc: https://base-ui.com/react/components/radio#api-reference
 ---
 
-<ComponentPreview name="radio-group-demo" />
+<ComponentPreview name="radio-group-demo" previewClassName="h-auto min-h-[200px] sm:min-h-[200px]" />
 
 ## Overview
 
-Use a radio group when the person must pick exactly one option from a small set and every option deserves to be seen before choosing: plans, visibility levels, shipping speeds, sort order. Showing all options at once lets people compare them, which is why radios beat a Select for short lists — reserve Select for long lists or when space is genuinely tight.
+Use Radio Group when people choose one of two to six options and should see them all first: a plan, a delivery speed, a visibility level.
 
-Unlike a checkbox, a selection cannot be removed by clicking again. If "none" is a valid answer, it needs its own option; see [Don't do this](#dont-do-this).
-
-## Anatomy
-
-A group has a container (`role="radiogroup"`), radio items, item labels, optional descriptions, and one shared selection state. The group label names the question ("Shipping speed"); each radio's label names one answer. The labels carry the meaning, because screen readers announce the checked item by its label, not by position.
-
-`RadioGroupItem` is an alias of `Radio`, so both names appear in older code.
-
-## Behavior
-
-**Selection.** Clicking a radio checks it and unchecks its siblings. One radio in a group can also start preselected with `defaultValue`; leave everything unselected when the choice must be deliberate, such as legal or destructive decisions.
-
-**Keyboard.** <kbd>Tab</kbd> moves focus into the checked (or first) radio in the group. Once inside, <kbd>Arrow</kbd> keys move selection through the options, and <kbd>Home</kbd>/<kbd>End</kbd> jump to the first or last item. Arrow keys select as they move, matching native radio behavior.
-
-**Disabled.** `disabled` on the group disables every item; `disabled` on an individual `Radio` removes just that option from interaction while leaving it visible. Disabled items are skipped by keyboard focus and submit no value.
-
-**Invalid.** Setting `aria-invalid="true"` on a `Radio` turns its border toward the danger color, with stronger treatment on keyboard focus so the invalid control remains findable. See the [error state](#error-state) example for the full wiring.
-
-## Accessibility
-
-Each radio renders a span with `role="radio"` plus a visually hidden native input; the group renders a container with `role="radiogroup"`. The keyboard model above follows the WAI-ARIA radiogroup pattern: one tab stop per group rather than one per option, so long forms stay quick to navigate.
-
-Give the group an accessible name. Wrap it in a `Fieldset` with a `FieldsetLegend`, connect an external heading with `aria-labelledby`, or pass `aria-label` when no visible title exists. Without a group name, screen-reader users hear a list of unrelated choices with no question attached.
-
-Every radio needs a `Label` wrapping it (or linked via `htmlFor`). The rendered circle is 16 px — under comfortable touch-target size — but the wrapping label makes the entire phrase tappable, which is what actually saves touch accuracy.
-
-Colors come from theme tokens, including the dark-mode-specific unchecked fill and shadow adjustments already built into the component. Spacing uses logical flexbox layout, so groups mirror correctly in right-to-left locales.
-
-Long labels wrap within their `Label` instead of pushing siblings out of alignment. Keep each option scannable; move consequences into a description below the group rather than into the label itself.
+A choice can't be cleared by clicking it again. For a long list use [Select](/docs/components/select), for several choices use [Checkbox](/docs/components/checkbox), and for one setting that is on or off use [Switch](/docs/components/switch).
 
 ## Installation
 
@@ -81,123 +53,155 @@ npm install @base-ui/react
 ## Usage
 
 ```tsx
+import { Fieldset, FieldsetLegend } from "@/components/ui/fieldset";
 import { Label } from "@/components/ui/label";
 import { Radio, RadioGroup } from "@/components/ui/radio-group";
+
+export function FrameworkField() {
+  return (
+    <Fieldset>
+      <FieldsetLegend>Framework</FieldsetLegend>
+      <RadioGroup name="framework" defaultValue="next">
+        <Label>
+          <Radio value="next" /> Next.js
+        </Label>
+        <Label>
+          <Radio value="vite" /> Vite
+        </Label>
+        <Label>
+          <Radio value="astro" /> Astro
+        </Label>
+      </RadioGroup>
+    </Fieldset>
+  );
+}
 ```
 
-```tsx
-<RadioGroup defaultValue="next">
-  <Label>
-    <Radio value="next" /> Next.js
-  </Label>
-  <Label>
-    <Radio value="vite" /> Vite
-  </Label>
-  <Label>
-    <Radio value="astro" /> Astro
-  </Label>
-</RadioGroup>
-```
+Leave out `defaultValue` when the choice should be deliberate. To control it, pass `value` and `onValueChange` to the group.
 
-For group labeling and validation, wrap the whole question in `Field` rendered as a `Fieldset` so the legend, error, and description are connected. See the [Field examples](/docs/components/field#examples).
+## Examples
+
+### In a row
+
+Options stack by default. Add `flex-row` to the group for short labels.
+
+<ComponentPreview name="radio-group-delivery" previewClassName="h-auto min-h-[200px] sm:min-h-[200px]" />
+
+### With descriptions
+
+Explain each option below its label, linked with `aria-describedby`.
+
+<ComponentPreview name="radio-group-with-description" previewClassName="h-auto min-h-[260px] sm:min-h-[260px]" />
+
+### Cards
+
+Put each option in a bordered label, so the whole card can be clicked.
+
+<ComponentPreview name="radio-group-card" previewClassName="h-auto min-h-[240px] sm:min-h-[240px]" />
+
+### Disabled
+
+Disable one `Radio`, or the whole group.
+
+<ComponentPreview name="radio-group-disabled" previewClassName="h-auto min-h-[240px] sm:min-h-[240px]" />
+
+### Error
+
+Press Continue without choosing. Each radio gets `aria-invalid`, and the message is announced.
+
+<ComponentPreview name="radio-group-error" previewClassName="h-auto min-h-[260px] sm:min-h-[260px]" />
+
+### In a form
+
+[Field](/docs/components/field) rendered as a `Fieldset` supplies the name and the question. The chosen value submits with the form. Wrap each option in a `FieldItem`, so its `FieldLabel` belongs to that radio.
+
+<ComponentPreview name="radio-group-form" />
+
+## Anatomy
+
+<Anatomy title="RadioGroup">
+  <AnatomyItem name="RadioGroup" description="Holds the chosen value">
+    <AnatomyItem name="Radio" description="One option. Wrap it in a Label" />
+  </AnatomyItem>
+</Anatomy>
+
+## Accessibility
+
+The group has the `radiogroup` role and one Tab stop, and works with Field for labels and errors.
+
+| Key | What it does |
+| --- | --- |
+| <kbd>Tab</kbd> | Goes to the chosen option, or the first one |
+| Arrow keys | Moves to another option and chooses it |
+| <kbd>Space</kbd> | Chooses the focused option |
+
+You must:
+
+- Name the group with `FieldsetLegend`, `aria-labelledby`, or `aria-label`.
+- Wrap each radio in a `Label`, or link one with `htmlFor`. The circle is 16 px, so the label also makes it big enough to tap.
 
 ## Don't do this
 
-### Expecting people to deselect
+### No way to say "none"
 
 ```tsx
 // Bad
-<RadioGroup value={size} onValueChange={setSize}>
-  <Label><Radio value="sm" /> Small</Label>
-  <Label><Radio value="lg" /> Large</Label>
+<RadioGroup aria-label="Gift wrap">
+  <Label><Radio value="paper" /> Paper</Label>
+  <Label><Radio value="box" /> Box</Label>
 </RadioGroup>
-// ...and elsewhere: onClick={() => setSize(null)} to "clear" the choice
 ```
 
 ```tsx
 // Good
-<RadioGroup value={size} onValueChange={setSize}>
-  <Label><Radio value="sm" /> Small</Label>
-  <Label><Radio value="lg" /> Large</Label>
-  <Label><Radio value="any" /> No preference</Label>
+<RadioGroup aria-label="Gift wrap" defaultValue="none">
+  <Label><Radio value="none" /> No gift wrap</Label>
+  <Label><Radio value="paper" /> Paper</Label>
+  <Label><Radio value="box" /> Box</Label>
 </RadioGroup>
 ```
 
-Once a radio is checked, clicking again does nothing — that is how the control communicates "exactly one". Trying to clear a selection from code fights the semantics and leaves keyboard users stranded, because there is no key that deselects either. Make "none of these" an explicit, labeled option instead.
+People can't undo a choice. If none is a valid answer, make it an option.
 
 ### A group without a question
 
 ```tsx
 // Bad
-<RadioGroup defaultValue="next">
+<RadioGroup>
   <Label><Radio value="next" /> Next.js</Label>
-  ...
 </RadioGroup>
-
-// Good
-<Fieldset>
-  <FieldsetLegend>Preferred framework</FieldsetLegend>
-  <RadioGroup defaultValue="next">
-    <Label><Radio value="next" /> Next.js</Label>
-    ...
-  </RadioGroup>
-</Fieldset>
 ```
-
-Without a group name, assistive technology announces each radio out of context: "Next.js, radio checked" answers no question the user ever heard. Sighted users infer the question from page layout; screen-reader users need it spoken, which is exactly what a legend provides.
-
-### Independent toggles inside a radio group
 
 ```tsx
-// Bad
-<RadioGroup defaultValue="standard">
-  <Label><Radio value="standard" /> Standard shipping</Label>
-  <Label><Radio value="express" /> Express shipping</Label>
-  <Label><Checkbox /> Add gift wrapping</Label>
-</RadioGroup>
-
 // Good
-<RadioGroup defaultValue="standard">
-  <Label><Radio value="standard" /> Standard shipping</Label>
-  <Label><Radio value="express" /> Express shipping</Label>
+<RadioGroup aria-label="Framework">
+  <Label><Radio value="next" /> Next.js</Label>
 </RadioGroup>
-<Label className="mt-3">
-  <Checkbox /> Add gift wrapping
-</Label>
 ```
 
-Mixing controls breaks both contracts at once: arrow keys land on the checkbox as if it were an option, and the checkbox appears to participate in a mutual exclusion it ignores. Selection sets and independent toggles belong in separate structures, visually and semantically.
-
-## Examples
-
-Examples cover disabled items, descriptions, card-style layouts, required-choice errors, and form-connected groups.
-
-### Disabled
-
-<ComponentPreview name="radio-group-disabled" />
-
-### With Description
-
-<ComponentPreview name="radio-group-with-description" />
-
-### Card Style
-
-<ComponentPreview name="radio-group-card" />
-
-### Error State
-
-Submitting without a choice flags every radio with `aria-invalid`, announces the message via `role="alert"`, and clears the error as soon as an option is picked.
-
-<ComponentPreview name="radio-group-error" />
-
-### Form Integration
-
-<ComponentPreview name="radio-group-form" />
+Screen readers hear the options without knowing what they answer.
 
 ## API reference
 
-`RadioGroup` and `Radio` forward their matching Base UI props. There is no `orientation` prop: put the shared `name`, controlled `value` + `onValueChange` (or `defaultValue`), and `disabled` on the group; put `value`, `disabled`, and validation attributes such as `aria-invalid` on each `Radio`. Give the group a legend or accessible label, and wrap every radio in a `Label`. `RadioGroupItem` is exported as an alias of `Radio`.
+`RadioGroup` accepts all Base UI Radio Group props:
 
-The group lays items out vertically with a fixed gap; apply your own layout classes for horizontal rows.
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `value` | any | none | Controlled choice. |
+| `defaultValue` | any | none | Starting choice. |
+| `onValueChange` | `(value, details) => void` | none | Runs when the choice changes. |
+| `name` | string | none | Form field name. |
+| `form` | string | none | Id of a form elsewhere on the page. |
+| `required`, `disabled`, `readOnly` | boolean | `false` | Form states for the group. |
 
-See the [Base UI Radio API](https://base-ui.com/react/components/radio#api-reference).
+`Radio` accepts all Base UI Radio props:
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `value` | any | required | The value this option stands for. |
+| `required`, `disabled`, `readOnly` | boolean | none | Form states for one option. |
+| `aria-invalid` | boolean | none | Shows the error style. |
+
+`RadioGroupItem` is another name for `Radio`.
+
+See the [Base UI Radio API](https://base-ui.com/react/components/radio#api-reference) for the full list.

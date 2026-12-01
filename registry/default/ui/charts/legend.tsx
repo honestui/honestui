@@ -1,6 +1,6 @@
 "use client";
 
-import { getColorsCount, indicatorBackground, type ChartConfig } from "@/registry/default/ui/charts/chart";
+import { colorVar, getColorsCount, indicatorBackground, type ChartConfig } from "@/registry/default/ui/charts/chart";
 import type { CSSProperties } from "react";
 
 export type LegendVariant =
@@ -13,7 +13,7 @@ export type LegendVariant =
   | "horizontal-bar";
 
 export function legendFillStyle(key: string, colorsCount: number): CSSProperties {
-  if (colorsCount <= 1) return { backgroundColor: `var(--color-${key}-0)` };
+  if (colorsCount <= 1) return { backgroundColor: `var(${colorVar(key)})` };
   return { background: indicatorBackground(key, colorsCount) };
 }
 
@@ -94,13 +94,24 @@ export function LegendOverlay({
     >
       {seriesKeys.map((key) => {
         const item = config[key];
+        const Icon = item?.icon;
         const colorsCount = item ? getColorsCount(item) : 1;
         const isSelected =
           (selectedKey === null || selectedKey === key) &&
           (hoveredKey === null || hoveredKey === key);
         const content = (
           <>
-            <LegendIndicator variant={variant} dataKey={key} colorsCount={colorsCount} />
+            {Icon ? (
+              <span
+                aria-hidden
+                className="flex size-3.5 shrink-0 [&_svg]:size-full"
+                style={{ color: `var(${colorVar(key)})` }}
+              >
+                <Icon />
+              </span>
+            ) : (
+              <LegendIndicator variant={variant} dataKey={key} colorsCount={colorsCount} />
+            )}
             {item?.label}
           </>
         );

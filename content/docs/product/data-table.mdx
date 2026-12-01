@@ -7,46 +7,9 @@ description: Search, filter, sort, select, and act on rows of application data.
 
 ## Overview
 
-Use Data Table for records that people need to find and act on. Invoice queues and customer directories often need search, status filters, row selection, and pagination. Data Table adds those controls to [Table](/docs/components/table).
+Use Data Table for records people need to find and act on, such as invoices or customers. It adds search, filters, sorting, selection, and pages to [Table](/docs/components/table).
 
-Use Table when you only need to present rows and columns. Add Data Table when users need to narrow the records, change which columns they see, or select rows for an action.
-
-## Anatomy
-
-<Anatomy title="DataTable">
-  <AnatomyItem
-    name="Toolbar"
-    description="Search, filters, column controls, and application actions"
-  />
-  <AnatomyItem
-    name="Content"
-    description="Column headers, data rows, loading, empty, and error states"
-  />
-  <AnatomyItem
-    name="Footer"
-    description="Selection summary, page range, and pagination"
-  />
-</Anatomy>
-
-`DataTable` renders all three regions. Data Table also exports each part separately: `DataTableToolbar`, `DataTableSearch`, `DataTableFilter`, `DataTableViewOptions`, `DataTableContent`, `DataTableFooter`, `DataTableSelectionSummary`, and `DataTablePagination`. Use the separate parts to change their order or add controls.
-
-The rows render in a native HTML table with `<thead>`, `<th scope="col">`, and `<tbody>` elements. Column headers stay visible during vertical scrolling. Wide tables scroll horizontally instead of turning each row into a card.
-
-## Behavior
-
-Data Table handles sorting, filters, column visibility, selection, and pagination in the browser by default. To handle one of these on your server, pass its controlled state and callback. Set `manualSorting`, `manualFiltering`, or `manualPagination` for the matching task.
-
-Keep each task in one place. If the server paginates 10,000 records, it must also sort them. Sorting the ten rows in the browser only sorts the current page and gives the wrong result.
-
-Search updates on every change unless you set `debounceMs`. A filter can include several values from the same column. The Columns menu lists columns that TanStack Table allows users to hide. When users select rows, the footer reports the count and provides a Clear action.
-
-## Accessibility
-
-Use `caption` to name the table. Screen readers announce this name before the cells. Sortable headers render as buttons with names such as "Sort by Customer." The `<th>` element reports the current direction through `aria-sort`.
-
-Use `getRowLabel` to name each selection checkbox. Return a phrase such as "Select Olivia Rhye" instead of a row number. The pagination range uses `aria-live`. Page controls report their state through `aria-current` and `aria-disabled`.
-
-Do not use color as the only status cue. A green status badge should also say "Paid."
+Use Table when you only need to show rows. Use [Data Grid](/docs/product/data-grid) when people resize, reorder, or pin columns, edit cells, or work through thousands of rows.
 
 ## Installation
 
@@ -98,45 +61,112 @@ npm install @tanstack/react-table
 
 ## Usage
 
-Pass the columns and rows. Then turn on search, selection, or pagination as needed:
+Pass columns and rows, then turn on what you need:
 
 ```tsx
-import { DataTable } from "@/components/ui/data-table/data-table"
+import { DataTable, type DataTableProps } from "@/components/ui/data-table/data-table"
 
-const columns = [
+type Customer = { id: string; name: string; email: string; spent: number }
+
+const columns: DataTableProps<Customer>["columns"] = [
   { accessorKey: "name", header: "Customer" },
   { accessorKey: "email", header: "Email" },
-  {
-    accessorKey: "spent",
-    header: "Spent",
-    meta: { align: "right" },
-  },
+  { accessorKey: "spent", header: "Spent", meta: { align: "right" } },
 ]
 
-<DataTable
-  columns={columns}
-  data={customers}
-  caption="Customers"
-  search={{ placeholder: "Search customers..." }}
-  selectable
-  pagination={{ pageSizeOptions: [10, 20, 50] }}
-/>
+export function Customers({ customers }: { customers: Customer[] }) {
+  return (
+    <DataTable
+      columns={columns}
+      data={customers}
+      caption="Customers"
+      getRowId={(customer) => customer.id}
+      search={{ placeholder: "Search customers..." }}
+      pagination
+    />
+  )
+}
 ```
 
-Columns use TanStack Table's `ColumnDef` format. A cell can contain any React content, including a link, badge, menu, or formatted number. Set `meta.align: "right"` on numeric columns so the digits line up.
+Columns use TanStack Table's `ColumnDef` format. Define them outside the component, or memoize them.
 
-### Server-side mode
+## Examples
 
-When rows come from an API, keep search, sorting, filters, and pagination state in your application. Pass that state to Data Table and use each callback to request new rows. Set the matching `manual*` flags and pass `rowCount`. Pass `pageCount` too if the server already calculates it.
+### Search and filters
 
-This example handles search, sorting, and pagination on the server:
+Filter options in one column combine, so you can show Open and Overdue together. Exclude every row to see the no-results state.
+
+<ComponentPreview name="data-table-search-filters" previewClassName="h-auto" />
+
+### Selection and bulk actions
+
+Pass `actions` to `DataTableSelectionSummary` to act on the selected rows. A row's own menu is a column with a `cell`.
+
+<ComponentPreview name="data-table-selection" previewClassName="h-auto" />
+
+### Custom cells
+
+A cell can hold any React content, such as avatars, badges, and formatted dates.
+
+<ComponentPreview name="data-table-custom-cells" previewClassName="h-auto" />
+
+### Density
+
+Compact suits logs and admin screens.
+
+<ComponentPreview name="data-table-density" previewClassName="h-auto" />
+
+### Loading
+
+Skeleton rows replace the body while the header and footer stay in place. Reload the preview to see it again.
+
+<ComponentPreview name="data-table-loading" previewClassName="h-auto" />
+
+### Error
+
+Pass `error` for the message and `onRetry` for the button.
+
+<ComponentPreview name="data-table-error" previewClassName="h-auto" />
+
+### Empty data
+
+Use `emptyState` when there are no records at all, and say how to add the first one.
+
+<ComponentPreview name="data-table-empty" previewClassName="h-auto" />
+
+### Server data
+
+Search, sorting, filters, and pages each start a new request. A timer stands in for the server here.
+
+<ComponentPreview name="data-table-server" previewClassName="h-[40rem] sm:h-[40rem]" />
+
+## Anatomy
+
+<Anatomy title="DataTable">
+  <AnatomyItem
+    name="Toolbar"
+    description="Search, filters, column controls, and application actions"
+  />
+  <AnatomyItem
+    name="Content"
+    description="Column headers, data rows, loading, empty, and error states"
+  />
+  <AnatomyItem
+    name="Footer"
+    description="Selection summary, page range, and pagination"
+  />
+</Anatomy>
+
+## Server mode
+
+By default the browser does all the work. To move it to the server, control the state, set the matching `manual*` props, and pass `rowCount`:
 
 ```tsx
 <DataTable
   columns={columns}
-  data={query.data.rows}
-  rowCount={query.data.total}
-  loading={query.isFetching}
+  data={page.rows}
+  rowCount={page.total}
+  loading={isFetching}
   search={{ placeholder: "Search orders...", debounceMs: 250 }}
   manualSorting
   manualFiltering
@@ -150,70 +180,42 @@ This example handles search, sorting, and pagination on the server:
 />
 ```
 
+Keep sorting, filtering, and pages in the same place. If the server sends ten rows at a time, sorting in the browser sorts only those ten. Return to the first page yourself when the search, filters, or sorting change.
+
+## Changing the layout
+
+Pass children to arrange the parts yourself: `DataTableToolbar`, `DataTableSearch`, `DataTableFilter`, `DataTableViewOptions`, `DataTableContent`, `DataTableFooter`, `DataTableSelectionSummary`, and `DataTablePagination`. The standard toolbar appears, with the Columns menu, when you set `search`, `filters`, or `toolbarActions`.
+
+## Accessibility
+
+The table is a native HTML table. Sort buttons have names such as "Sort by Customer", and the header reports the direction through `aria-sort`. Changes to the page range are announced. Wide tables scroll sideways.
+
+You need to:
+
+- Pass `caption` to name the table.
+- Pass `getRowLabel`, such as "Select Olivia Rhye". The fallback is a row number.
+- Give every column a header or `meta.label`, including one that holds only a menu.
+- Use text as well as color for status. A green badge should also say "Paid".
+
+| Key | Action |
+| --- | --- |
+| <kbd>Tab</kbd> | Move through the toolbar, sort buttons, checkboxes, and page controls |
+| <kbd>Enter</kbd> or <kbd>Space</kbd> | Sort, open a menu, or choose a page |
+| <kbd>Space</kbd> | Select or clear a row |
+
 ## Don't do this
 
 ### Treating no results as no data
 
 ```tsx
-// Bad. This hides the recovery path.
-{rows.length === 0 ? <p>Nothing here yet</p> : null}
+// Bad. Someone with a filter on thinks the records are gone.
+{rows.length === 0 ? <p>Nothing here yet</p> : <DataTable columns={columns} data={rows} />}
 ```
 
 ```tsx
-// Good. Each state has its own message.
-<DataTable
-  columns={columns}
-  data={rows}
-  emptyState={<EmptyAddCustomer />}
-  // No-results state offers Clear filters automatically
-/>
+// Good. An empty dataset has its own message, and no results offers Clear filters.
+<DataTable columns={columns} data={rows} emptyState={<AddFirstCustomer />} />
 ```
-
-An empty dataset has no records. A no-results state still has records, but the current search or filters exclude them. Use separate messages so users know whether to add a record or clear the current view.
-
-## Examples
-
-### Search and filters
-
-Search across the table or filter by status. The Filters button reports how many filters are active and includes a Clear all action. Choose filters that exclude every row to see the no-results state.
-
-<ComponentPreview name="data-table-search-filters" previewClassName="h-auto" />
-
-### Selection and bulk actions
-
-Select one row or all rows on the page. The footer reports the selection count and clears it. The example connects selected rows to bulk actions and gives each row an actions menu.
-
-<ComponentPreview name="data-table-selection" previewClassName="h-auto" />
-
-### Custom cells
-
-Render React content inside cells. This example uses avatars, status badges, right-aligned currency, and formatted dates.
-
-<ComponentPreview name="data-table-custom-cells" previewClassName="h-auto" />
-
-### Loading
-
-Skeleton rows replace the table body while data loads. The toolbar, header, and footer stay in place.
-
-<ComponentPreview name="data-table-loading" previewClassName="h-auto" />
-
-### Error
-
-When a request fails, the table shows the error and a Try again action instead of a no-results message.
-
-<ComponentPreview name="data-table-error" previewClassName="h-auto" />
-
-### Empty data
-
-Use `emptyState` when the dataset has no records. Its message should explain how to add the first one.
-
-<ComponentPreview name="data-table-empty" previewClassName="h-auto" />
-
-### Controlled server table
-
-This example sends search, sorting, filters, and pagination changes to the server. It debounces search input and shows a loading state during each request.
-
-<ComponentPreview name="data-table-server" previewClassName="h-[40rem] sm:h-[40rem]" />
 
 ## API reference
 
@@ -221,33 +223,45 @@ This example sends search, sorting, filters, and pagination changes to the serve
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `columns` | `ColumnDef<TData>[]` | required | TanStack Table column definitions. |
-| `data` | `TData[]` | required | Row data for the current request or full dataset. |
-| `table` | `Table<TData>` | None | Uses this TanStack Table instance instead of creating one. |
-| `caption` | string | None | Names the table for screen readers. |
-| `search` | boolean \| `{ placeholder?, debounceMs?, ariaLabel? }` | `false` | Global search in the toolbar. |
-| `filters` | `DataTableFilterConfig[]` | None | Adds filters to the Filters menu. |
-| `selectable` | boolean | `false` | Adds the selection checkbox column and summary. |
-| `pagination` | boolean \| `{ pageSizeOptions? }` \| `PaginationState` | `false` | Footer pagination. Pass a `{ pageIndex, pageSize }` object to control it. |
-| `pageSizeOptions` | number[] | `[10, 20, 50, 100]` | Page-size choices for the footer select. |
-| `toolbarActions` | ReactNode | None | Right-aligned slot for actions such as Export. |
-| `density` | `"compact"` \| `"default"` \| `"comfortable"` | Inherited, or `"default"` | Compact reduces row padding for logs and admin screens; comfortable adds it. When unset, the table inherits from the nearest [`DensityScope`](/docs/components/density). |
-| `framed` | boolean | `true` | Draws the outer border. Disable when the layout already frames the table. |
-| `getRowId` | `(row, index) => string` | None | Stable row identity. Use it with selection. |
-| `getRowLabel` | `(row) => string` | None | Returns the accessible label for each row checkbox. |
-| `loading` | boolean | `false` | Replaces the table body with skeleton rows. |
-| `error` | string \| null | `null` | Shows an error row with a Try again action. |
-| `onRetry` | () => void | None | Runs when the user chooses Try again. |
-| `rowCount` | number | filtered count | Server-known total used in the result range. |
-| `pageCount` | number | computed | Server-known page count for manual pagination. |
-| `emptyState` / `noResultsState` | ReactNode | built-in | Replace either empty variant. |
-| `manualSorting` / `manualFiltering` / `manualPagination` | boolean | `false` | Makes the server responsible for the matching task. |
+| `columns` | `ColumnDef<TData>[]` | Required | TanStack Table column definitions. |
+| `data` | `TData[]` | Required | The full dataset, or the rows in the current response. |
+| `table` | `Table<TData>` | None | Uses your TanStack Table instance instead of creating one. |
+| `caption` | `string` | None | Names the table for screen readers. |
+| `search` | `boolean \| { placeholder?, debounceMs?, ariaLabel? }` | `false` | Adds search to the toolbar. |
+| `filters` | `{ columnId, title, options: { label, value }[] }[]` | None | Adds the Filters menu. |
+| `selectable` | `boolean` | `false` | Adds row checkboxes and the selection summary. |
+| `pagination` | `boolean \| { pageSizeOptions? } \| PaginationState` | `false` | Adds pages of 10 rows. Pass `{ pageIndex, pageSize }` to control them. |
+| `pageSizeOptions` | `number[]` | `[10, 20, 50, 100]` | Choices for rows per page. |
+| `toolbarActions` | `ReactNode` | None | Right-aligned actions such as Export. |
+| `density` | `"compact" \| "default" \| "comfortable"` | Inherited, or `"default"` | Row padding. Inherits from the nearest [`DensityScope`](/docs/components/density). |
+| `framed` | `boolean` | `true` | Draws the outer border. |
+| `getRowId` | `(row, index) => string` | Row index | Stable row identity. Use it with selection. |
+| `getRowLabel` | `(row) => string` | Row number | Names a row's checkbox. |
+| `loading` | `boolean` | `false` | Replaces the rows with skeletons. |
+| `error` | `string \| null` | `null` | Replaces the rows with this message. |
+| `onRetry` | `() => void` | None | Adds Try again to the error. |
+| `rowCount` | `number` | Filtered count | Total known by the server. |
+| `pageCount` | `number` | Computed | Page count known by the server. |
+| `emptyState` / `noResultsState` | `ReactNode` | Built-in messages | Replaces either empty message. |
+| `manualSorting` / `manualFiltering` / `manualPagination` | `boolean` | `false` | Your code does this task instead of the table. |
+| `children` | `ReactNode` | The standard layout | Your own arrangement of the parts. |
 
-Controlled state follows TanStack Table's value and callback convention. The pairs are `sorting` and `onSortingChange`, `globalFilter` and `onGlobalFilterChange`, `columnFilters` and `onColumnFiltersChange`, `columnVisibility` and `onColumnVisibilityChange`, and `rowSelection` and `onRowSelectionChange`. Pagination uses `pagination` with `onPaginationChange`. If you omit a controlled value, Data Table manages that state.
+### Controlled state
+
+Leave a value out and Data Table keeps it. Each callback receives the next value.
+
+| Value | Callback |
+| --- | --- |
+| `sorting` | `onSortingChange` |
+| `globalFilter` | `onGlobalFilterChange` |
+| `columnFilters` | `onColumnFiltersChange` |
+| `columnVisibility` | `onColumnVisibilityChange` |
+| `rowSelection` | `onRowSelectionChange` |
+| `pagination` | `onPaginationChange` |
 
 ### Column metadata
 
-| Meta key | Values | Description |
+| Key | Type | Description |
 | --- | --- | --- |
-| `align` | `"left"` \| `"right"` \| `"center"` | Cell and header alignment; use `"right"` for numbers. |
-| `label` | string | Header text used by sort buttons and the Columns menu when the header is not a string. |
+| `meta.align` | `"left" \| "right" \| "center"` | Aligns the header and cells. Use `"right"` for numbers. |
+| `meta.label` | `string` | The name for sort buttons and the Columns menu when the header is not a string. |

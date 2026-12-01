@@ -1,7 +1,7 @@
 ---
 title: Sidebar Nav
 metaTitle: React Chat Sidebar with Conversation Search
-description: Navigate a chat product with primary destinations, a searchable list of past conversations, and a collapse to an icon rail.
+description: Side navigation for a chat product, with pages, past conversations, and a search field.
 lastModified: "2026-10-13"
 ---
 
@@ -9,41 +9,9 @@ lastModified: "2026-10-13"
 
 ## Overview
 
-Sidebar Nav is the side navigation of a chat product. It has a short list of destinations, a New chat button, and the person's past conversations with a search field over them. It collapses to a rail of icons.
+Sidebar Nav is the side navigation of a chat product. It has a short list of pages, a New chat button, and past conversations with a search field over them. It collapses to a narrow strip of icons.
 
-It renders the items and threads you pass and reports what was pressed. Routing and loading conversations are your application's work.
-
-## Anatomy
-
-<Anatomy title="SidebarNav">
-  <AnatomyItem name="Header" description="Your workspace name or switcher, and the collapse button" />
-  <AnatomyItem name="Destinations" description="New chat, then one row for each item" />
-  <AnatomyItem name="Chats" description="A search field and the list of past conversations" />
-  <AnatomyItem name="Footer" description="Your own content, such as an account menu" />
-</Anatomy>
-
-Installing `sidebar-nav` brings [Button](/docs/components/button) along as a registry dependency.
-
-## Behavior
-
-### Collapsing
-
-Collapsed, the nav keeps the collapse button and the destination icons. The header, the chat list, and the footer are left out, because the rail has no room for their text. Control it with `collapsed` and `onCollapsedChange`, or let it manage itself.
-
-### Searching chats
-
-Typing filters the chats by title. When nothing matches, the list is replaced by a message that names the search. With no chats at all, the search field is left out and the list says so.
-
-## Accessibility
-
-The component is a navigation landmark with a name. Every row is a button. The current destination is marked with `aria-current="page"`, and the open conversation with `aria-current`.
-
-The collapse button reports whether the nav is expanded. Collapsed, each destination keeps its label as its accessible name, and shows it in a tooltip on hover or focus. The current destination is filled and the open conversation is raised, so the two never look alike. The empty and no-match messages are statuses. With reduced motion, the width changes at once.
-
-| Key | Action |
-| --- | --- |
-| <kbd>Tab</kbd> | Move across the rows and the search field |
-| <kbd>Enter</kbd> or <kbd>Space</kbd> | Open the focused destination or chat, or collapse the nav |
+It shows the pages and conversations you pass and reports what was pressed. For navigation across a website, use [Navigation Menu](/docs/components/navigation-menu).
 
 ## Installation
 
@@ -65,7 +33,7 @@ The collapse button reports whether the nav is expanded. Collapsed, each destina
 
 <Step>Add the components it is built from.</Step>
 
-<CliBlock commands={["button"]} />
+<CliBlock commands={["button", "tooltip"]} />
 
 <Step>Copy and paste this file into your project.</Step>
 
@@ -82,32 +50,61 @@ The collapse button reports whether the nav is expanded. Collapsed, each destina
 ## Usage
 
 ```tsx
+import { FileText, Globe } from "honestui/icons"
+
 import { SidebarNav } from "@/components/ai/sidebar-nav"
 
 <SidebarNav
-  header={<WorkspaceName />}
+  header={<strong>Northwind</strong>}
   items={[
-    { id: "home", label: "Home", icon: <HomeIcon /> },
-    { id: "files", label: "Files", icon: <FileIcon /> },
+    { id: "home", label: "Home", icon: <Globe /> },
+    { id: "files", label: "Files", icon: <FileText />, badge: "12" },
   ]}
   activeItemId={route.section}
   onNavigate={(itemId) => router.push(`/${itemId}`)}
-  threads={chats}
+  threads={[{ id: "t1", title: "Billing export rounding" }]}
   activeThreadId={route.chatId}
   onThreadSelect={(threadId) => router.push(`/chat/${threadId}`)}
   onNewChat={() => router.push("/chat/new")}
 />
 ```
 
-The nav fills its parent's height, so place it in a full-height layout.
+`route` and `router` are your own routing. The nav fills its parent's height, so place it in a full-height layout.
 
 ## Examples
 
+### A footer and a long list
+
+`footer` holds your own content, such as an account menu. The chats scroll between the pages and the footer. Without `onNewChat`, the New chat button is left out.
+
+<ComponentPreview name="sidebar-nav-footer" previewClassName="h-auto min-h-[420px]" />
+
 ### Collapsed, with no chats
 
-The icon rail. Expand it to see the empty chat list.
+Set `defaultCollapsed` to start as icons only. Expand it to see the empty chat list. The header, the chats, and the footer are left out while collapsed.
 
 <ComponentPreview name="sidebar-nav-collapsed" previewClassName="h-auto min-h-[300px]" />
+
+## Behavior
+
+### Collapsing
+
+Control it with `collapsed` and `onCollapsedChange`, or let it manage itself.
+
+### Searching chats
+
+Typing filters the chats by title. When nothing matches, a message names the search. With no chats at all, the search field is left out.
+
+## Accessibility
+
+The component is a named navigation landmark, and every row is a button. The current page and the open conversation are marked for screen readers, and look different from each other.
+
+The collapse button reports whether the nav is expanded. Collapsed, each page keeps its label as its accessible name, and shows it in a tooltip on hover or focus. With reduced motion, the width changes at once.
+
+| Key | Action |
+| --- | --- |
+| <kbd>Tab</kbd> | Move across the rows and the search field |
+| <kbd>Enter</kbd> or <kbd>Space</kbd> | Open the focused destination or chat, or collapse the nav |
 
 ## API reference
 
@@ -129,4 +126,4 @@ Accepts native nav props beyond those listed.
 | `collapsed` | boolean | None | The collapsed state, when you control it. |
 | `defaultCollapsed` | boolean | `false` | The initial collapsed state. |
 | `onCollapsedChange` | `(collapsed: boolean) => void` | None | Runs when the collapse button is pressed. |
-| `labels` | `Partial<SidebarNavLabels>` | English | Landmark, button, and field names, and the empty messages. |
+| `labels` | `Partial<SidebarNavLabels>` | English | Landmark, button, and field names, and the empty messages: `navigation`, `collapse`, `expand`, `newChat`, `threads`, `searchThreads`, `searchPlaceholder`, `noThreads`, `noMatches`. |

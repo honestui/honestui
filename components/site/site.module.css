@@ -20,7 +20,7 @@
   bottom: auto;
   left: -32%;
   width: 132%;
-  height: 850px;
+  height: calc(100% + 120px);
 }
 
 .mastheadCopy {
@@ -28,7 +28,8 @@
   z-index: 1;
   max-width: calc(var(--measure) + 2 * var(--gutter));
   margin-inline: auto;
-  padding: 148px var(--gutter) 0;
+  /* Room for the wave to break below the last line, however long the text. */
+  padding: 148px var(--gutter) 290px;
 }
 
 .masthead .mastheadCopy h1 {
@@ -136,7 +137,7 @@
   z-index: 1;
   max-width: calc(var(--measure) + 2 * var(--gutter));
   margin-inline: auto;
-  padding: 24px var(--gutter) 0;
+  padding: 40px var(--gutter) 0;
 }
 
 .feature:not(:first-child),
@@ -264,6 +265,8 @@
   color: var(--hui-color-foreground-base-primary);
   font-family: var(--hui-font-mono);
   font-size: 0.85em;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
   overflow-wrap: anywhere;
 }
 
@@ -501,8 +504,10 @@
   border-radius: 8px;
   margin-inline: -10px;
   padding: 5px 10px;
-  color: var(--hui-color-foreground-base-tertiary);
+  color: var(--hui-color-foreground-base-secondary);
   outline: none;
+  font-weight: var(--hui-font-weight-medium);
+  text-wrap: balance;
   font-size: var(--hui-font-size-regular);
   letter-spacing: var(--hui-letter-spacing-regular);
   line-height: var(--hui-line-height-regular);
@@ -513,7 +518,6 @@
 
 .outline a[aria-current] {
   color: var(--hui-color-foreground-base-primary);
-  font-weight: var(--hui-font-weight-medium);
 }
 
 .articleBody {
@@ -758,13 +762,12 @@
   }
 
   .masthead > [data-tide] {
-    left: -50%;
-    width: 200%;
-    height: 780px;
+    left: -80%;
+    width: 260%;
   }
 
   .mastheadCopy {
-    padding-top: 128px;
+    padding-block: 128px 310px;
   }
 
   .intro {
@@ -784,6 +787,12 @@
     padding: 24px;
   }
 
+  /* The longest command, whole. */
+  .surface > div {
+    gap: 4px;
+    padding-left: 14px;
+  }
+
   .row {
     gap: 12px;
     padding-block: 28px 48px;
@@ -801,6 +810,48 @@
 
   .article .articleBody h2 {
     margin-top: 72px;
+  }
+
+  /* Both libraries stay on screen, with the criterion above them. The markup
+     names its roles, since a grid row is no longer a table row by itself. */
+  .articleBody table {
+    display: block;
+    min-width: 0;
+  }
+
+  .articleBody :is(thead, tbody) {
+    display: block;
+  }
+
+  .articleBody tr {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px 20px;
+    padding-block: 18px;
+  }
+
+  .articleBody thead tr {
+    padding-block: 0 12px;
+  }
+
+  .articleBody :is(th, td),
+  .articleBody :is(th, td):first-child {
+    width: auto;
+    padding: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .articleBody td:first-child {
+    grid-column: 1 / -1;
+  }
+
+  /* Read out, but there is no column left to head. */
+  .articleBody th:first-child {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
   }
 
   .feature:not(:first-child),

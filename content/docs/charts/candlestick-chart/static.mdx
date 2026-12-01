@@ -1,6 +1,6 @@
 ---
 title: Candlestick Chart
-description: Plot open, high, low, and close prices per period, with optional volume and a zoom brush.
+description: Show the open, high, low, and close of a price in each period, with optional volume and zoom.
 image: /og/og-image.png
 links:
   github: https://github.com/honestui/honestui/blob/main/registry/default/charts/candlestick-chart.tsx
@@ -12,19 +12,9 @@ links:
 
 ## Overview
 
-Use a candlestick chart to show how a price moved within each period: where it opened and closed, shown by the body, and how far it ranged, shown by the wick. Rising periods take the `up` color and falling periods the `down` color. It suits prices, exchange rates, and any measure with a meaningful open, high, low, and close.
+A candlestick chart shows how a price moved within each period. The thick body runs from the opening price to the closing price, and the thin lines, called wicks, reach the highest and lowest prices. One color marks periods that rose and another marks periods that fell.
 
-When only the closing value matters, a [line chart](/docs/charts/line-chart/static) is easier to read.
-
-## Anatomy
-
-`CandlestickChart` reads four fields per row (`open`, `high`, `low`, and `close` by default) and owns the category axis, zoom, and loading. `Candles` draws the bodies and wicks. `Volume` adds translucent volume bars along the bottom of the same plot, so they line up exactly with their candles; the price scale is lifted so the tallest volume bar never reaches the lowest wick. Add `XAxis`, `YAxis`, `Grid`, `Tooltip`, and `Brush` as needed.
-
-The price axis sits on the right by default, as is usual for financial charts, and follows the zoomed window so the visible candles always fill the plot.
-
-## Accessibility
-
-Up and down are encoded by color, which some readers cannot tell apart. The `hollow` variant adds a second cue: rising bodies are open and falling bodies are filled. The default `ariaLabel` reports the range, the first open, the last close, and the high and low, but readers who need individual periods need a nearby table. The crosshair, tooltip, and brush are pointer-operated.
+Use it for prices and exchange rates read by people who know the format. When only the closing value matters, a [Line Chart](/docs/charts/line-chart/static) is easier to read.
 
 ## Installation
 
@@ -34,48 +24,74 @@ Up and down are encoded by color, which some readers cannot tell apart. The `hol
 
 ```tsx
 import { CandlestickChart, type ChartConfig } from "honestui/charts";
-```
 
-```tsx
+const data = [
+  { date: "Sep 1", open: 182.4, high: 185.1, low: 180.2, close: 184.3 },
+  { date: "Sep 2", open: 184.3, high: 187.0, low: 183.6, close: 186.2 },
+  { date: "Sep 3", open: 186.2, high: 186.9, low: 183.1, close: 183.8 },
+];
+
 const chartConfig = {
   up: { label: "Up", colors: { light: ["#16a34a"], dark: ["#22c55e"] } },
   down: { label: "Down", colors: { light: ["#dc2626"], dark: ["#ef4444"] } },
 } satisfies ChartConfig;
 
-<CandlestickChart data={data} config={chartConfig} xDataKey="date">
-  <CandlestickChart.Grid />
-  <CandlestickChart.XAxis />
-  <CandlestickChart.YAxis />
-  <CandlestickChart.Tooltip />
-  <CandlestickChart.Candles />
-</CandlestickChart>
+export function SharePrice() {
+  return (
+    <CandlestickChart data={data} config={chartConfig} xDataKey="date" className="h-80 w-full">
+      <CandlestickChart.Grid />
+      <CandlestickChart.XAxis />
+      <CandlestickChart.YAxis />
+      <CandlestickChart.Tooltip />
+      <CandlestickChart.Candles />
+    </CandlestickChart>
+  );
+}
 ```
 
-Rename the price fields with `openDataKey`, `highDataKey`, `lowDataKey`, and `closeDataKey` when your data uses other names. The tooltip lists the change with its percentage, then open, high, low, close, and volume. The crosshair labels both axes with the formatted date and price.
+- The color keys must be named `up` and `down`.
+- If your price fields have other names, set `openDataKey`, `highDataKey`, `lowDataKey`, and `closeDataKey`.
+- The price scale fits the visible candles and does not start at zero.
+- Give several charts the same `syncId` to move their crosshairs together, such as a [Combo Chart](/docs/charts/combo-chart/static) of trading activity below the price.
+- With an empty `data` array there are no candles and no message, so show your own.
 
 ## Examples
 
-### Volume and Brush
+### Hollow candles
 
-<ComponentPreview title="Volume and Brush" name="ex-volume-echarts-candlestick-chart" />
+Rising periods are open and falling periods are filled, so direction does not depend on color alone. The price scale sits on the left here.
 
-Pass `volumeDataKey` and add `CandlestickChart.Volume` to draw volume bars in the period's direction color. `CandlestickChart.Brush` adds a closing-price preview strip; dragging it zooms the candles and volume together. This example also uses the `hollow` variant.
+<ComponentPreview title='variant="hollow"' name="ex-hollow-echarts-candlestick-chart" />
 
-### Zoom and Reference Line
+### Volume and a range strip
 
-<ComponentPreview title="<CandlestickChart.Zoom />" name="ex-zoom-echarts-candlestick-chart" />
+Bars along the bottom show how much was traded. Drag the handles on the strip below to choose a range; the candles and volume follow. Add `volumeDataKey`, `Volume`, and `Brush`.
 
-`CandlestickChart.Zoom` zooms inside the plot: pinch, or scroll with Ctrl held, and drag to pan. The price axis refits to the visible candles, and a Reset zoom button appears while zoomed. It shares its window with the brush. A `ReferenceLine` marks a support or resistance level; see <Link href="/docs/charts/ui/brush">Brush and Zoom</Link> and <Link href="/docs/charts/ui/reference-lines">Reference Lines</Link>.
+<ComponentPreview title="Six months with volume" name="ex-volume-echarts-candlestick-chart" />
 
-Give the chart a `syncId` to move its crosshair with other charts over the same dates, such as a [combo chart](/docs/charts/combo-chart/static) of trading activity below it.
+### Zoom and a price line
 
-### Loading State
+Pinch, or scroll with Ctrl held, to zoom in. Drag to move, and double-click or choose **Reset zoom** to return. The dashed line marks the price paid. See <Link href="/docs/charts/ui/brush">Brush and Zoom</Link> and <Link href="/docs/charts/ui/reference-lines">Reference Lines</Link>.
 
-<ComponentPreview title="isLoading='true'" name="ex-loading-state-echarts-candlestick-chart" />
+<ComponentPreview title="Zoom with a purchase price" name="ex-zoom-echarts-candlestick-chart" />
 
-`isLoading` reserves the layout with neutral candles and the shared loading label.
+### In a price card
 
-## API Reference
+The latest price and the day's change are written above a small chart, with a line at the previous close.
+
+<ComponentPreview title="One trading day" name="ex-card-echarts-candlestick-chart" />
+
+### Loading
+
+Gray candles hold the space while data arrives.
+
+<ComponentPreview title="Loading" name="ex-loading-state-echarts-candlestick-chart" />
+
+## Accessibility
+
+The default accessible name gives the number of periods, the first open, the last close, and the highest and lowest price. The candles, crosshair, tooltip, and range strip need a pointer, so provide a table when people need individual periods. Use hollow candles, or colors that differ in lightness, because some people cannot tell red from green.
+
+## API reference
 
 <ApiHeading>CandlestickChart</ApiHeading>
 
@@ -104,6 +120,9 @@ Give the chart a `syncId` to move its crosshair with other charts over the same 
   <ApiRow name="volumeDataKey" type="keyof TData & string">
     Volume field, drawn when `Volume` is present.
   </ApiRow>
+  <ApiRow name="className" type="string">
+    Classes for the container. Set a height here.
+  </ApiRow>
   <ApiRow name="animation" type="boolean" default="true">
     Plays the intro animation. Series over 400 periods and reduced-motion preferences skip it.
   </ApiRow>
@@ -131,7 +150,7 @@ Give the chart a `syncId` to move its crosshair with other charts over the same 
     Body width as a share of each period.
   </ApiRow>
   <ApiRow name="maxWidth" type="number" default="14">
-    Widest a body may grow, in pixels.
+    Widest a body can be, in pixels.
   </ApiRow>
 </ApiTable>
 
@@ -139,7 +158,7 @@ Give the chart a `syncId` to move its crosshair with other charts over the same 
 
 <ApiTable>
   <ApiRow name="height" type="number" default="0.2">
-    Share of the plot height the tallest volume bar may reach.
+    Share of the plot height the tallest volume bar reaches, from 0.05 to 0.6.
   </ApiRow>
 </ApiTable>
 

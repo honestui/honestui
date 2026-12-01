@@ -11,7 +11,7 @@ export default function InputLongText() {
 
   return (
     <div className="flex w-full max-w-sm flex-col items-start gap-2">
-      <Label htmlFor={id}>Canonical URL</Label>
+      <Label htmlFor={id}>Website</Label>
       <Input id={id} type="url" defaultValue={LONG_URL} />
     </div>
   );

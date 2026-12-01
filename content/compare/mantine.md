@@ -5,7 +5,7 @@ description: "Compare HonestUI and Mantine on component ownership, installation,
 competitor: "Mantine"
 summary: "A mature library you import, or components you copy into your project."
 author: "Connor Love"
-authorUrl: "https://x.com/cando145"
+authorUrl: "https://x.com/connorlove_dev"
 draft: false
 image: "/og/compare/mantine.png"
 publishedAt: "2026-08-18"

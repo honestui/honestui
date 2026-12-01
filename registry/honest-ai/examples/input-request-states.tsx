@@ -19,7 +19,7 @@ const fields: InputRequestField[] = [
 
 const noop = () => undefined
 
-/** The finished states: what was sent, as shown after a reload, and a request that expired. */
+/** The finished states: what was sent, as shown after a reload, then expired, skipped, and cancelled requests. */
 export default function InputRequestStates() {
   return (
     <div className="flex w-full max-w-lg min-w-0 flex-col gap-[var(--hui-space-5)]">
@@ -37,6 +37,20 @@ export default function InputRequestStates() {
         fields={[{ id: "audience", type: "text", label: "Audience" }]}
         onSubmit={noop}
         status="expired"
+      />
+      <InputRequest
+        agent="Campaign agent"
+        title="Which landing page should the ads link to?"
+        fields={[{ id: "page", type: "text", label: "Landing page" }]}
+        onSubmit={noop}
+        status="skipped"
+      />
+      <InputRequest
+        agent="Campaign agent"
+        title="Should I pause the holiday ads?"
+        fields={[{ id: "pause", type: "boolean", label: "Pause the ads" }]}
+        onSubmit={noop}
+        status="cancelled"
       />
     </div>
   )

@@ -7,27 +7,23 @@ import {
 
 export default function AccordionSingleDemo() {
   return (
-    <Accordion className="w-full max-w-lg" multiple={false}>
-      <AccordionItem value="item-1">
-        <AccordionTrigger>What is Base UI?</AccordionTrigger>
+    <Accordion className="w-full max-w-lg" type="single" defaultValue="monthly">
+      <AccordionItem value="monthly">
+        <AccordionTrigger>Monthly billing</AccordionTrigger>
         <AccordionPanel>
-          Honest UI gives you thoughtful components with visible, editable
-          code that stays in your project.
+          You pay on the same day each month and can cancel at any time.
         </AccordionPanel>
       </AccordionItem>
-      <AccordionItem value="item-2">
-        <AccordionTrigger>How do I get started?</AccordionTrigger>
+      <AccordionItem value="annual">
+        <AccordionTrigger>Annual billing</AccordionTrigger>
         <AccordionPanel>
-          Head to the “Get started” guide in the docs. If you’ve used
-          component libraries before, you’ll feel at home.
+          You pay once a year and save two months compared with paying monthly.
         </AccordionPanel>
       </AccordionItem>
-      <AccordionItem value="item-3">
-        <AccordionTrigger>
-          Can I use it for my project?
-        </AccordionTrigger>
+      <AccordionItem value="invoice">
+        <AccordionTrigger>Billing by invoice</AccordionTrigger>
         <AccordionPanel>
-          Yes. Honest UI is free and open source.
+          Teams of 25 or more can pay by bank transfer within 30 days.
         </AccordionPanel>
       </AccordionItem>
     </Accordion>

@@ -1,24 +1,15 @@
 ---
 title: Audio Orb
-description: A glassy orb for voice agents that breathes at rest, follows the person's voice, swirls while thinking, and pulses with the reply.
+description: Show a glassy orb that follows the person's voice, swirls while thinking, and pulses with the reply.
 ---
 
 <ComponentPreview name="audio-orb-demo" playground />
 
 ## Overview
 
-Audio Orb gives a voice conversation something to look at while nobody is reading. It is a shaded sphere drawn with WebGL, with a slow flow inside it and a soft halo around it. Each state moves it differently:
+Audio Orb gives a voice conversation something to look at. It breathes at rest, ripples as the person speaks, swirls while the agent thinks, and pulses as the agent talks. Use it as the main picture on a voice agent's screen.
 
-| State | What the orb does |
-| --- | --- |
-| `idle` | Breathes slowly. |
-| `listening` | Its surface swells and ripples with `inputLevel`, the person's loudness. |
-| `thinking` | The flow inside it curls and turns, and a glint travels around the rim. |
-| `speaking` | Its core brightens and its outline pulses with `outputLevel`, the agent's loudness. |
-
-The orb shows state; it does not decide it. `state` comes from your voice pipeline, and the levels come from audio you already have. It never asks for the microphone itself.
-
-Audio Orb takes the same `state`, `inputLevel`, and `outputLevel` as the [Voice Orb](/docs/ai/voice-orb) component in Honest AI, so you can swap one for the other. Voice Orb is a monochrome canvas mark that fits small spaces; Audio Orb is the richer, colored version for a voice agent's main screen.
+For a small, single-color mark, use [Voice Orb](/docs/ai/voice-orb), which takes the same `state` and level props.
 
 ## Installation
 
@@ -26,21 +17,56 @@ Audio Orb takes the same `state`, `inputLevel`, and `outputLevel` as the [Voice 
 
 ## Usage
 
+Set `state` from your voice pipeline. The orb never asks for the microphone itself.
+
 ```tsx
+"use client"
+
+import { useState } from "react"
 import { AudioOrb } from "honestui/shaders"
 
-<div className="size-64">
-  <AudioOrb state={state} inputLevel={micLevel} outputLevel={() => player.level()} />
-</div>
+export function VoiceScreen() {
+  const [stream, setStream] = useState<MediaStream | null>(null)
+
+  async function start() {
+    setStream(await navigator.mediaDevices.getUserMedia({ audio: true }))
+  }
+
+  return (
+    <div className="grid justify-items-center gap-4">
+      <div className="size-64">
+        <AudioOrb state={stream ? "listening" : "idle"} stream={stream} />
+      </div>
+      <button type="button" onClick={start}>Start talking</button>
+    </div>
+  )
+}
 ```
 
-A level is a number from 0 to 1, or a function the orb calls once per frame. A function avoids a React render per audio frame, so prefer it for live audio.
+Stop the stream's tracks yourself when the conversation ends.
 
-### Analysing a stream
+### States
 
-Pass a `MediaStream` and the orb opens its own analyser, reads the loudness and three frequency bands, and closes the analyser when the stream changes or the orb unmounts. Low frequencies swell the orb in broad lobes, the middle adds folds, and highs add a fine ripple. Pass an `AnalyserNode` you own instead, for example one connected to the agent's audio output, and the orb reads it without closing it.
+| State | What the orb does |
+| --- | --- |
+| `idle` | Breathes slowly. |
+| `listening` | Swells and ripples with the person's loudness. |
+| `thinking` | Curls inside while a glint travels around the rim. |
+| `speaking` | Brightens, and its outline pulses with the agent's loudness. |
 
-The stream or analyser drives whichever level you leave out. Set `inputLevel` or `outputLevel` yourself to override it.
+### Loudness
+
+| You have | Pass |
+| --- | --- |
+| A live audio stream | `stream`. The orb reads its loudness and low, middle, and high sounds, and closes its own analyser when done. |
+| An `AnalyserNode`, such as one on the agent's output | `analyser`. The orb reads it and never closes it. |
+| A loudness value from 0 to 1 | `inputLevel` for the person, `outputLevel` for the agent. |
+
+A level can also be a function that the orb calls once per frame. Use one for live audio, so React does not render on every frame. Levels you set override the stream or analyser.
+
+### Size and color
+
+Without `size`, the orb fills its container. The background is transparent. `colors` takes the highlight, the body, and the deep shade; keep the last two different enough for the sphere to look round.
 
 ## Examples
 
@@ -48,21 +74,15 @@ The stream or analyser drives whichever level you leave out. Set `inputLevel` or
 
 The microphone opens only when the button is pressed, and the orb follows it while listening.
 
-<ComponentPreview name="audio-orb-microphone" />
-
-## Sizing and color
-
-Leave `size` unset and the orb fills its container, centered, with room around the body for the halo. Set `size` for a fixed square in pixels. The background is transparent, so the orb sits on your own surface in light and dark themes.
-
-`colors` takes three hex colors: the highlight, the body, and the deep shade. Keep enough difference between the body and the deep shade for the sphere to read as round.
+<ComponentPreview name="audio-orb-microphone" previewClassName="h-auto min-h-[200px]" />
 
 ## Accessibility
 
-The canvas is hidden from assistive technology. By default the orb also renders its state, such as "Listening", in a polite status region, so a screen reader hears the change. Set `announce={false}` when your own text already says it, and change the words with `labels`.
+The canvas is hidden from screen readers. The orb announces its state, such as "Listening", when it changes. With reduced motion it shows one still frame with a mark for each state. It stops drawing off screen and in a hidden tab. Without WebGL2 the status text still updates.
 
-When the user prefers reduced motion, the orb renders one still frame and adds a small mark for each state: a dot at rest, a microphone while listening, three dots while thinking, and bars while speaking, so the state is not shown by motion alone. The orb also stops drawing while it is offscreen or the tab is hidden. Without WebGL2 the container shows only its background, and the status text still updates.
+Set `announce={false}` when your own text already says the state, and change or translate the words with `labels`.
 
-## API Reference
+## API reference
 
 <ApiTable>
   <ApiRow name="state" type='"idle" | "listening" | "thinking" | "speaking"' default='"idle"'>What the voice agent is doing.</ApiRow>

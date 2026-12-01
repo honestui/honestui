@@ -9,7 +9,7 @@ import { cn } from "@/lib/utils"
 import { Separator } from "@/components/ui/separator"
 
 const toggleVariants = cva(
-  "box-border inline-flex w-auto shrink-0 cursor-pointer items-center justify-center gap-[var(--hui-space-2)] rounded-[var(--hui-radius-2)] border-0 bg-transparent px-[var(--toggle-padding,var(--hui-space-3))] text-[var(--hui-color-foreground-base-secondary)] outline-none h-[var(--toggle-size)] min-w-[var(--toggle-size)] [font-size:var(--hui-font-size-control,13px)] [font-weight:var(--hui-font-weight-medium)] [letter-spacing:var(--hui-letter-spacing-control,-0.003em)] [line-height:var(--hui-line-height-control,16px)] motion-safe:[transition:var(--hui-transition-interactive)] motion-safe:not-data-disabled:active:scale-[var(--hui-scale-pressed)] motion-safe:active:[transition:var(--hui-transition-pressed)] hover:bg-[var(--hui-color-background-base-primary-hover)] hover:text-[var(--hui-color-foreground-base-primary)] data-pressed:bg-[var(--hui-color-background-neutral-secondary)] data-pressed:text-[var(--hui-color-foreground-base-primary)] data-pressed:hover:bg-[var(--hui-color-background-neutral-secondary-hover)] data-disabled:pointer-events-auto data-disabled:cursor-not-allowed data-disabled:text-[var(--hui-color-foreground-base-tertiary)] data-disabled:not-data-pressed:hover:bg-transparent focus-visible:[outline:var(--hui-focus-ring)] focus-visible:outline-offset-[var(--hui-focus-ring-offset-accent)] [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+  "box-border inline-flex w-auto shrink-0 cursor-pointer items-center justify-center gap-[var(--hui-space-2)] rounded-[var(--hui-radius-2)] border-0 bg-transparent px-[var(--toggle-padding,var(--hui-space-3))] text-[var(--hui-color-foreground-base-secondary)] outline-none h-[var(--toggle-size)] min-w-[var(--toggle-size)] [font-size:var(--hui-font-size-control,13px)] [font-weight:var(--hui-font-weight-medium)] [letter-spacing:var(--hui-letter-spacing-control,-0.003em)] [line-height:var(--hui-line-height-control,16px)] motion-safe:[transition:var(--hui-transition-interactive)] motion-safe:not-data-disabled:active:scale-[var(--hui-scale-pressed)] motion-safe:active:[transition:var(--hui-transition-pressed)] hover:bg-[var(--hui-color-background-base-primary-hover)] hover:text-[var(--hui-color-foreground-base-primary)] data-pressed:bg-[var(--hui-color-background-neutral-secondary)] data-pressed:text-[var(--hui-color-foreground-base-primary)] data-pressed:hover:bg-[var(--hui-color-background-neutral-secondary-hover)] data-disabled:pointer-events-auto data-disabled:cursor-not-allowed data-disabled:text-[var(--hui-color-foreground-base-tertiary)] data-disabled:data-pressed:text-[var(--hui-color-foreground-base-tertiary)] data-disabled:data-pressed:hover:bg-[var(--hui-color-background-neutral-secondary)] data-disabled:not-data-pressed:hover:bg-transparent focus-visible:[outline:var(--hui-focus-ring)] focus-visible:outline-offset-[var(--hui-focus-ring-offset-accent)] [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
   {
     variants: {
       variant: {
@@ -59,7 +59,7 @@ function Toggle({
         // height of a standalone control. Pressed items are raised like the
         // active tab rather than inset.
         context &&
-          "h-[max(var(--hui-space-4),calc(var(--toggle-size)-2*var(--hui-space-1)))] min-w-[max(var(--hui-space-4),calc(var(--toggle-size)-2*var(--hui-space-1)))] rounded-[calc(var(--hui-radius-2)-var(--hui-space-1))] focus-visible:outline-offset-[var(--hui-focus-ring-offset-inset-border)] hover:bg-transparent data-pressed:bg-[var(--hui-color-background-raised,var(--hui-color-background-overlay))] data-pressed:shadow-[var(--hui-shadow-key,var(--hui-shadow-feather))] data-pressed:hover:bg-[var(--hui-color-background-raised,var(--hui-color-background-overlay))]",
+          "h-[max(var(--hui-space-4),calc(var(--toggle-size)-2*var(--hui-space-1)))] min-w-[max(var(--hui-space-4),calc(var(--toggle-size)-2*var(--hui-space-1)))] rounded-[calc(var(--hui-radius-2)-var(--hui-space-1))] focus-visible:outline-offset-[var(--hui-focus-ring-offset-inset-border)] hover:bg-transparent data-pressed:bg-[var(--hui-color-background-raised,var(--hui-color-background-overlay))] data-pressed:shadow-[var(--hui-shadow-key,var(--hui-shadow-feather))] data-pressed:hover:bg-[var(--hui-color-background-raised,var(--hui-color-background-overlay))] data-disabled:data-pressed:hover:bg-[var(--hui-color-background-raised,var(--hui-color-background-overlay))]",
         className
       )}
       {...props}
@@ -110,6 +110,8 @@ function ToggleGroupSeparator({
   return (
     <Separator
       orientation={orientation}
+      // The fainter borders match the group's fill.
+      variant="tertiary"
       className={cn(
         orientation === "vertical"
           ? "my-[var(--hui-space-2)] h-auto! self-stretch"

@@ -59,6 +59,17 @@ function comparableDate(value: unknown) {
   return Number.isNaN(time) ? null : time
 }
 
+const COMPARISON_OPERATORS = new Set<string>([
+  "equals",
+  "greater-than",
+  "greater-than-or-equal",
+  "less-than",
+  "less-than-or-equal",
+  "between",
+  "before",
+  "after",
+])
+
 export function dataGridFilterFn<TData>(
   row: Row<TData>,
   columnId: string,
@@ -72,6 +83,12 @@ export function dataGridFilterFn<TData>(
 
   if (operator === "is-empty") return isEmpty(rowValue)
   if (operator === "is-not-empty") return !isEmpty(rowValue)
+
+  // An empty cell is not zero: it never matches a comparison, only its negation.
+  if (isEmpty(rowValue) && !isEmpty(filter.value)) {
+    if (operator === "not-equal") return true
+    if (COMPARISON_OPERATORS.has(operator)) return false
+  }
 
   if (operator === "is-any-of") {
     const values = Array.isArray(filter.value) ? filter.value : [filter.value]

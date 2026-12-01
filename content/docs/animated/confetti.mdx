@@ -1,15 +1,13 @@
 ---
 title: Confetti
-description: Fire a burst of confetti from a button, an element, or any point, drawn on a temporary canvas overlay.
+description: A burst of confetti from a button, an element, or any point on the screen.
 ---
 
 <ComponentPreview name="confetti-demo" />
 
 ## Overview
 
-Confetti marks a real accomplishment: a project shipped, a first payment received, a long task finished. Call `confetti()` from any event handler, use the `useConfetti` hook to burst from an element you hold a ref to, or drop in `ConfettiButton`, which bursts from its own center when clicked.
-
-Pieces are drawn on one shared canvas that covers the viewport. The canvas is created on the first burst and removed as soon as the last piece has fallen, so nothing stays on the page between celebrations. The motion is measured in 60fps frames, so it looks the same on high refresh rate screens. `confetti()` returns a promise that resolves when the pieces are gone.
+Confetti marks a real accomplishment: a project shipped, a first payment, a long checklist finished. Use it rarely, because a burst on every save turns into noise. To confirm a routine action, use [Success Check](/docs/animated/success-check) or a [toast](/docs/components/toast).
 
 ## Installation
 
@@ -18,29 +16,46 @@ Pieces are drawn on one shared canvas that covers the viewport. The canvas is cr
 ## Usage
 
 ```tsx
-import { confetti, ConfettiButton, useConfetti } from "@/components/animated/confetti"
+import { ConfettiButton } from "@/components/animated/confetti"
 
-// A button that bursts from itself
-<ConfettiButton>Celebrate</ConfettiButton>
-
-// Any element
-const [ref, fire] = useConfetti<HTMLDivElement>({ particleCount: 60 })
-<div ref={ref} onClick={() => fire()}>Done</div>
-
-// Any point, for example both sides of the screen
-confetti({ origin: { x: 0, y: window.innerHeight * 0.7 }, angle: 60 })
-confetti({ origin: { x: window.innerWidth, y: window.innerHeight * 0.7 }, angle: 120 })
+export function ShipButton() {
+  return <ConfettiButton>Mark as shipped</ConfettiButton>
+}
 ```
 
-Colors accept any canvas color string. A CSS variable such as `var(--primary)` is resolved against the document when the burst fires.
+`ConfettiButton` bursts from itself. To burst from any point, call `confetti()` in an event handler. This one fires from both sides of the screen:
+
+```tsx
+import { confetti } from "@/components/animated/confetti"
+
+export function celebrate() {
+  const y = window.innerHeight * 0.7
+  confetti({ origin: { x: 0, y }, angle: 60 })
+  confetti({ origin: { x: window.innerWidth, y }, angle: 120 })
+}
+```
+
+`confetti()` returns a promise that resolves when the pieces are gone.
+
+## Examples
+
+### Colors, shapes, and amount
+
+Four bursts from the same button with different options.
+
+<ComponentPreview name="confetti-options" previewClassName="h-auto min-h-[200px]" />
+
+### When a checklist is finished
+
+`useConfetti` returns a ref and a function. The burst starts from the element that holds the ref, here the card, when the last box is checked.
+
+<ComponentPreview name="confetti-checklist" previewClassName="h-auto min-h-[300px]" />
 
 ## Accessibility
 
-The canvas is hidden from assistive technology and never receives pointer events, so it cannot block the interface. Pair a burst with a visible message, because the confetti itself says nothing. When the user prefers reduced motion, bursts are skipped by default; set `disableForReducedMotion` to `false` only when the celebration carries meaning that is not shown elsewhere.
+The confetti is hidden from screen readers and never blocks clicks. Pair it with a visible message that says what happened. With reduced motion, bursts are skipped unless you set `disableForReducedMotion` to `false`.
 
-Use confetti rarely. A burst on every save turns into noise and slows the page.
-
-## API Reference
+## API reference
 
 `confetti(options)` and the function returned by `useConfetti` accept:
 
@@ -50,16 +65,16 @@ Use confetti rarely. A burst on every save turns into noise and slows the page.
   <ApiRow name="particleCount" type="number" default="80">Number of pieces.</ApiRow>
   <ApiRow name="angle" type="number" default="90">Launch direction in degrees: 90 is straight up.</ApiRow>
   <ApiRow name="spread" type="number" default="70">Width of the launch cone in degrees.</ApiRow>
-  <ApiRow name="startVelocity" type="number" default="11">Launch speed.</ApiRow>
-  <ApiRow name="gravity" type="number" default="0.32">Downward pull.</ApiRow>
+  <ApiRow name="startVelocity" type="number" default="11">Launch speed in px per frame at 60fps.</ApiRow>
+  <ApiRow name="gravity" type="number" default="0.32">Downward pull per frame.</ApiRow>
   <ApiRow name="decay" type="number" default="0.93">Share of velocity kept each frame. Lower values stop pieces sooner.</ApiRow>
   <ApiRow name="drift" type="number" default="0">Sideways wind.</ApiRow>
   <ApiRow name="ticks" type="number" default="170">Lifetime of each piece in 60fps frames.</ApiRow>
-  <ApiRow name="colors" type="string[]">Piece colors.</ApiRow>
-  <ApiRow name="shapes" type='("square" | "circle" | "strip")[]'>Piece shapes, picked at random.</ApiRow>
+  <ApiRow name="colors" type="string[]" default="six colors">Piece colors. A CSS variable such as `var(--primary)` works too.</ApiRow>
+  <ApiRow name="shapes" type='("square" | "circle" | "strip")[]' default="all three">Piece shapes, picked at random.</ApiRow>
   <ApiRow name="scalar" type="number" default="1">Size multiplier.</ApiRow>
   <ApiRow name="disableForReducedMotion" type="boolean" default="true">Skip the burst under reduced motion.</ApiRow>
   <ApiRow name="zIndex" type="number" default="100">z-index of the overlay canvas.</ApiRow>
 </ApiTable>
 
-`useConfetti(defaults)` returns `[ref, fire]`. `ConfettiButton` accepts every `button` prop plus `options`.
+`useConfetti(defaults)` returns `[ref, fire]`. Options passed to `fire` override the defaults. `ConfettiButton` accepts `options` and every `button` prop.

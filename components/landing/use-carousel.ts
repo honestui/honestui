@@ -24,10 +24,13 @@ export const distance = (index: number, position: number, count: number) =>
 export function useCarousel({
   count,
   stageRef,
+  reelRef,
   draw,
 }: {
   count: number
   stageRef: RefObject<HTMLElement | null>
+  /** A second surface that drags the same position. Its pieces say how wide they are. */
+  reelRef: RefObject<HTMLElement | null>
   draw: (position: number) => void
 }) {
   const [active, setActive] = useState(0)
@@ -85,106 +88,121 @@ export function useCarousel({
     const stage = stageRef.current
     if (!stage) return
     const state = motion.current
-    let drag: { id: number; x: number; from: number; moved: boolean; lastX: number; lastT: number } | null = null
-    let suppressClick = false
-    let wheel = 0
-    let wheelIdle = 0
-    let wheelSpent = false
 
-    const slideWidth = () => stage.querySelector<HTMLElement>("[data-slide]")?.offsetWidth || stage.clientWidth
+    /** Drag, flick, and swipe on one surface. `unit` is how many pixels one step is. */
+    const attach = (surface: HTMLElement, unit: () => number) => {
+      let drag: { id: number; x: number; from: number; moved: boolean; lastX: number; lastT: number } | null = null
+      let suppressClick = false
+      let wheel = 0
+      let wheelIdle = 0
+      let wheelSpent = false
 
-    const onPointerDown = (event: PointerEvent) => {
-      suppressClick = false
-      if (event.button !== 0) return
-      drag = { id: event.pointerId, x: event.clientX, from: state.position, moved: false, lastX: event.clientX, lastT: event.timeStamp }
-    }
-
-    const onPointerMove = (event: PointerEvent) => {
-      if (!drag || event.pointerId !== drag.id) return
-      if (!drag.moved) {
-        if (Math.abs(event.clientX - drag.x) < DRAG_AT) return
-        drag.moved = true
-        drag.x = event.clientX
-        drag.from = state.position
-        cancelAnimationFrame(state.frame)
-        state.frame = 0
-        stage.setPointerCapture(event.pointerId)
-        stage.dataset.dragging = ""
-      }
-      const width = slideWidth()
-      const dt = Math.max((event.timeStamp - drag.lastT) / 1000, 0.004)
-      state.velocity = 0.7 * (-(event.clientX - drag.lastX) / width / dt) + 0.3 * state.velocity
-      state.position = drag.from - (event.clientX - drag.x) / width
-      drag.lastX = event.clientX
-      drag.lastT = event.timeStamp
-      drawRef.current(state.position)
-    }
-
-    const onPointerEnd = (event: PointerEvent) => {
-      if (!drag || event.pointerId !== drag.id) return
-      const { moved, from, lastT } = drag
-      drag = null
-      delete stage.dataset.dragging
-      if (!moved) return
-      suppressClick = true
-      // A pause before letting go means the flick is over.
-      if (event.timeStamp - lastT > 80) state.velocity = 0
-      const start = Math.round(from)
-      const pull = state.position + state.velocity * FLICK - start
-      moveTo(start + (Math.abs(pull) > COMMIT ? Math.sign(pull) : 0))
-    }
-
-    // Beside the window, a click brings that neighbor in.
-    const onClick = (event: MouseEvent) => {
-      if (suppressClick) {
+      const onPointerDown = (event: PointerEvent) => {
         suppressClick = false
-        event.preventDefault()
-        event.stopPropagation()
-        return
+        if (event.button !== 0) return
+        if (event.target instanceof Element && event.target.closest("[data-no-drag]")) return
+        drag = { id: event.pointerId, x: event.clientX, from: state.position, moved: false, lastX: event.clientX, lastT: event.timeStamp }
       }
-      const box = stage.getBoundingClientRect()
-      const offset = event.clientX - (box.left + box.width / 2)
-      if (Math.abs(offset) > slideWidth() / 2) {
+
+      const onPointerMove = (event: PointerEvent) => {
+        if (!drag || event.pointerId !== drag.id) return
+        if (!drag.moved) {
+          if (Math.abs(event.clientX - drag.x) < DRAG_AT) return
+          drag.moved = true
+          drag.x = event.clientX
+          drag.from = state.position
+          cancelAnimationFrame(state.frame)
+          state.frame = 0
+          surface.setPointerCapture(event.pointerId)
+          stage.dataset.dragging = ""
+        }
+        const width = unit()
+        const dt = Math.max((event.timeStamp - drag.lastT) / 1000, 0.004)
+        state.velocity = 0.7 * (-(event.clientX - drag.lastX) / width / dt) + 0.3 * state.velocity
+        state.position = drag.from - (event.clientX - drag.x) / width
+        drag.lastX = event.clientX
+        drag.lastT = event.timeStamp
+        drawRef.current(state.position)
+      }
+
+      const onPointerEnd = (event: PointerEvent) => {
+        if (!drag || event.pointerId !== drag.id) return
+        const { moved, from, lastT } = drag
+        drag = null
+        delete stage.dataset.dragging
+        if (!moved) return
+        suppressClick = true
+        // A pause before letting go means the flick is over.
+        if (event.timeStamp - lastT > 80) state.velocity = 0
+        const start = Math.round(from)
+        const pull = state.position + state.velocity * FLICK - start
+        moveTo(start + (Math.abs(pull) > COMMIT ? Math.sign(pull) : 0))
+      }
+
+      // Beside the window, a click brings that neighbor in.
+      const onClick = (event: MouseEvent) => {
+        if (suppressClick) {
+          suppressClick = false
+          event.preventDefault()
+          event.stopPropagation()
+          return
+        }
+        if (surface !== stage) return
+        const box = stage.getBoundingClientRect()
+        const offset = event.clientX - (box.left + box.width / 2)
+        if (Math.abs(offset) > unit() / 2) {
+          event.preventDefault()
+          by(Math.sign(offset))
+        }
+      }
+
+      // One step per sideways swipe, however long its momentum runs.
+      const onWheel = (event: WheelEvent) => {
+        if (Math.abs(event.deltaX) <= Math.abs(event.deltaY)) return
         event.preventDefault()
-        by(Math.sign(offset))
+        window.clearTimeout(wheelIdle)
+        wheelIdle = window.setTimeout(() => {
+          wheel = 0
+          wheelSpent = false
+        }, 140)
+        if (wheelSpent) return
+        wheel += event.deltaX
+        if (Math.abs(wheel) > 40) {
+          wheelSpent = true
+          by(Math.sign(wheel))
+        }
+      }
+
+      surface.addEventListener("pointerdown", onPointerDown)
+      surface.addEventListener("pointermove", onPointerMove)
+      surface.addEventListener("pointerup", onPointerEnd)
+      surface.addEventListener("pointercancel", onPointerEnd)
+      surface.addEventListener("click", onClick, true)
+      surface.addEventListener("wheel", onWheel, { passive: false })
+      return () => {
+        window.clearTimeout(wheelIdle)
+        surface.removeEventListener("pointerdown", onPointerDown)
+        surface.removeEventListener("pointermove", onPointerMove)
+        surface.removeEventListener("pointerup", onPointerEnd)
+        surface.removeEventListener("pointercancel", onPointerEnd)
+        surface.removeEventListener("click", onClick, true)
+        surface.removeEventListener("wheel", onWheel)
       }
     }
 
-    // One step per sideways swipe, however long its momentum runs.
-    const onWheel = (event: WheelEvent) => {
-      if (Math.abs(event.deltaX) <= Math.abs(event.deltaY)) return
-      event.preventDefault()
-      window.clearTimeout(wheelIdle)
-      wheelIdle = window.setTimeout(() => {
-        wheel = 0
-        wheelSpent = false
-      }, 140)
-      if (wheelSpent) return
-      wheel += event.deltaX
-      if (Math.abs(wheel) > 40) {
-        wheelSpent = true
-        by(Math.sign(wheel))
-      }
-    }
-
-    stage.addEventListener("pointerdown", onPointerDown)
-    stage.addEventListener("pointermove", onPointerMove)
-    stage.addEventListener("pointerup", onPointerEnd)
-    stage.addEventListener("pointercancel", onPointerEnd)
-    stage.addEventListener("click", onClick, true)
-    stage.addEventListener("wheel", onWheel, { passive: false })
+    const reel = reelRef.current
+    const detach = [
+      attach(stage, () => stage.querySelector<HTMLElement>("[data-slide]")?.offsetWidth || stage.clientWidth),
+      ...(reel ? [attach(reel, () => Number(reel.dataset.unit) || reel.clientWidth)] : []),
+    ]
     return () => {
       cancelAnimationFrame(state.frame)
       state.frame = 0
-      window.clearTimeout(wheelIdle)
-      stage.removeEventListener("pointerdown", onPointerDown)
-      stage.removeEventListener("pointermove", onPointerMove)
-      stage.removeEventListener("pointerup", onPointerEnd)
-      stage.removeEventListener("pointercancel", onPointerEnd)
-      stage.removeEventListener("click", onClick, true)
-      stage.removeEventListener("wheel", onWheel)
+      detach.forEach((off) => off())
     }
-  }, [by, moveTo, stageRef])
+  }, [by, moveTo, reelRef, stageRef])
 
-  return { active, by, select }
+  const redraw = useCallback(() => drawRef.current(motion.current.position), [])
+
+  return { active, by, redraw, select }
 }

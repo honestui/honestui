@@ -33,8 +33,8 @@ const chartConfig = {
   orders: {
     label: "Orders",
     colors: {
-      light: ["#ecfdf5", "#a7f3d0", "#34d399", "#047857"],
-      dark: ["#052e2b", "#065f52", "#10b981", "#6ee7b7"],
+      light: ["#ecfdf5", "#d1fae5", "#a7f3d0", "#6ee7b7"],
+      dark: ["#052e2b", "#064e3b", "#065f46", "#047857"],
     },
   },
 } satisfies ChartConfig;

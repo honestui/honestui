@@ -1,7 +1,7 @@
 ---
 title: Tool Chips
 metaTitle: React Tool Call Status and Results
-description: List the tool calls in an agent run, what each one returned, and the files the run changed.
+description: List the tools an agent used, what each one returned, and the files the run changed.
 lastModified: "2026-11-04"
 ---
 
@@ -9,55 +9,9 @@ lastModified: "2026-11-04"
 
 ## Overview
 
-Tool Chips is a compact record of a run. A summary line opens a list of calls. Each call shows what the tool did and what it acted on, and a call with output opens to show it. Under the calls, one chip for each changed file shows how many lines were added and removed, with the diff a hover or a press away.
+Tool Chips is a compact record of what an agent did. A summary line opens a list of tool calls, such as reading a file or running a command, and each one can open to show its result. Below, a chip for each changed file shows the lines added and removed, with the changes a hover or a press away.
 
-Tool Chips shows whatever is in `calls` and `changes`. Append a call when your agent starts one, and update its `status` when it settles. Nothing is revealed on a timer.
-
-Use [Thinking State](/docs/ai/thinking-state) instead when the run is reasoning or search with little tool output.
-
-## Anatomy
-
-<Anatomy title="ToolChips">
-  <AnatomyItem name="Summary" description="A button that opens and closes the run" />
-  <AnatomyItem name="Calls" description="A list with one row for each tool call">
-    <AnatomyItem name="Label" description="What the tool did" />
-    <AnatomyItem name="Detail" description="The file, command, or note it acted on" />
-    <AnatomyItem name="Output" description="What the call returned, behind a disclosure" />
-  </AnatomyItem>
-  <AnatomyItem name="Changes" description="One chip for each changed file, with its diff in a popover" />
-</Anatomy>
-
-`ToolChips` is one component that takes data. Installing `tool-chips` brings [Button](/docs/components/button), [Collapsible](/docs/components/collapsible), and [Popover](/docs/components/popover) along as registry dependencies.
-
-## Behavior
-
-### Calls
-
-A call's `status` is `running`, `done`, or `error`, and defaults to done. A running call shows a spinner in place of its icon. A failed call shows an alert icon in the danger color. A finished call without its own `icon` shows a check in the success color. A call with `output` becomes a button that opens the output. A call without output is plain text.
-
-### Output and diff lines
-
-Each line has a `kind`: `context`, `added`, or `removed`. When any line in a block is added or removed, every line in the block starts with a sign in the change's color, and changed lines sit on a light tint. A file's diff opens under a header with its path and counts. A change is marked by a character as well as by color.
-
-### File changes
-
-`maxVisibleChanges` chips are shown, three by default. The rest wait behind a "Show 2 more" button, which reveals them all. A change with `lines` is a button that opens its diff in a popover, on hover or on a press. A change without lines is a plain chip.
-
-## Accessibility
-
-The summary and every call with output are buttons that report whether they are expanded. The calls are a list. The file chips are a group named "Files changed".
-
-A running or failed call has its status in words after its label, read only by screen readers. A file chip reads its counts as "6 added" and "4 removed" in place of the bare signs, and leaves out a count that is zero. All of these strings come from `labels`.
-
-The diff popover can be opened and closed from the keyboard, and it takes its name from the file. Icons are decorative. With reduced motion, the spinner does not rotate and new rows appear without fading.
-
-Tool Chips does not announce new calls as they arrive. If the person needs to hear progress, announce it from your own status region, at a pace that is not one message per call.
-
-| Key | Action |
-| --- | --- |
-| <kbd>Tab</kbd> | Move across the summary, the calls with output, and the file chips |
-| <kbd>Enter</kbd> or <kbd>Space</kbd> | Open or close the focused summary, call, or diff |
-| <kbd>Escape</kbd> | Close an open diff |
+Use [Thinking State](/docs/ai/thinking-state) for reasoning or search with little output, [Task Rows](/docs/ai/task-rows) for larger units of work, and [Terminal Output](/docs/ai/terminal-output) for the full output of a command.
 
 ## Installation
 
@@ -93,34 +47,78 @@ Tool Chips does not announce new calls as they arrive. If the person needs to he
 
 </CodeTabs>
 
+Installing `tool-chips` also installs [Button](/docs/components/button), [Collapsible](/docs/components/collapsible), and [Popover](/docs/components/popover).
+
 ## Usage
 
-Map your agent's tool events onto `calls`, and its edits onto `changes`:
-
 ```tsx
-import { ToolChips, type ToolCall } from "@/components/ai/tool-chips"
+import { ToolChips, type FileChange, type ToolCall } from "@/components/ai/tool-chips"
 
-const calls: ToolCall[] = run.toolCalls.map((call) => ({
-  id: call.id,
-  label: call.title,
-  detail: call.target,
-  detailIsCode: true,
-  status: call.state,
-  output: call.result?.lines,
-}))
+const calls: ToolCall[] = [
+  { id: "read", label: "Read", detail: "lib/export.ts", detailIsCode: true },
+  {
+    id: "test",
+    label: "Run tests",
+    detail: "npm test",
+    detailIsCode: true,
+    status: "error",
+    output: [{ text: "1 failed, 9 passed" }],
+    outputIsCode: true,
+  },
+]
 
-<ToolChips summary={`${calls.length} tool calls`} calls={calls} changes={run.fileChanges} />
+const changes: FileChange[] = [
+  {
+    path: "lib/export.ts",
+    added: 1,
+    removed: 1,
+    lines: [
+      { kind: "removed", text: "return rows.map(round)" },
+      { kind: "added", text: "return round(sum(rows))" },
+    ],
+  },
+]
+
+export function RunSummary() {
+  return <ToolChips summary="2 tool calls, 1 failed" calls={calls} changes={changes} />
+}
 ```
 
-Write the summary yourself, so it can say what matters in your product: "3 tool calls, 1 failed" is more useful than a count.
+Add a call when your agent starts one, and update its `status` when it ends. A call without `status` counts as done, and a finished call without an `icon` shows a check. A call with `output` opens to show it.
+
+Say what matters in `summary`: "3 tool calls, 1 failed" is more useful than a count.
+
+The first three file chips show, and the rest wait behind a button. Change that with `maxVisibleChanges`. A change without `lines` is a plain chip.
 
 ## Examples
+
+### Closed, under an answer
+
+`defaultOpen={false}` starts with only the summary showing. Calls read as plain language when they do not involve code.
+
+<ComponentPreview name="tool-chips-collapsed" previewClassName="h-auto min-h-[180px]" />
 
 ### A run in progress
 
 This preview adds one call each second and marks the last one failed. The failed call opens to show the error it returned.
 
 <ComponentPreview name="tool-chips-running" previewClassName="h-auto min-h-[260px]" />
+
+## Accessibility
+
+The summary and every call with output are buttons that report whether they are expanded. The file chips are a group named "Files changed".
+
+A running or failed call has its status in words after its label, read only by screen readers. A file chip reads its counts as "6 added" and "4 removed" in place of the bare signs, and leaves out a count that is zero. All of these strings come from `labels`.
+
+The diff popover can be opened and closed from the keyboard, and it takes its name from the file. Changed lines are marked by a sign as well as by color. With reduced motion, the spinner does not rotate and new rows appear without fading.
+
+Tool Chips does not announce new calls as they arrive. If the person needs to hear progress, announce it from your own status region, at a pace that is not one message per call.
+
+| Key | Action |
+| --- | --- |
+| <kbd>Tab</kbd> | Move across the summary, the calls with output, and the file chips |
+| <kbd>Enter</kbd> or <kbd>Space</kbd> | Open or close the focused summary, call, or diff |
+| <kbd>Escape</kbd> | Close an open diff |
 
 ## API reference
 

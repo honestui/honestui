@@ -5,64 +5,65 @@ metaDescription: Browse React product components for data tables, data grids, fi
 description: Install Honest UI components with the controls and states needed for one application task.
 ---
 
-Product components package related controls and state handling in one copied component. Data Table adds common record controls to a native HTML table. Data Grid adds column customization, typed filters, editing, server-managed state, and row virtualization for larger datasets. Date Range Picker wraps quick ranges, month grids, confirm flow, and range state in one trigger. File Upload covers file picking, validation, previews, and upload state while your application owns the request itself.
+Product components handle one complete task, such as importing a spreadsheet, filtering a list, or rotating a key. Each one includes the loading, error, and empty states the task needs. The CLI copies the source into your project, so you can change it.
 
-The CLI copies each product component into your project, so you can change its source directly.
-
-## Page structure
-
-Product component pages include:
-
-- What the component does and when a smaller UI component is enough.
-- How its parts and states work.
-- Which accessibility behavior the component supplies and what your application must supply.
-- How to install it with the CLI or by copying its source files.
-- A small usage example followed by examples for important states.
+They hold the interface and its state. Your application still owns requests, permissions, and stored data.
 
 ## Available components
 
 | Component | Use it for |
 | --- | --- |
-| [Async Action](/docs/product/async-action) | Running a request from a button with the result shown at once, and with retry, cancel, and undo kept available afterwards |
-| [Audit Log](/docs/product/audit-log) | Showing who did what, grouped by day, with inline field diffs, filters, and paging |
-| [Change Review](/docs/product/change-review) | Showing what changed between two versions of an object, and collecting a decision on each change |
-| [Conflict Resolver](/docs/product/conflict-resolver) | Resolving two edits to one record field by field: keep yours, take theirs, or write a new value |
-| [CSV Column Mapper](/docs/product/csv-column-mapper) | Matching a CSV's columns to your fields, with detected types, sample values, and warnings, before handing the rows to Paste Table |
-| [Data Grid](/docs/product/data-grid) | Working with large datasets, advanced filters, bulk actions, and customizable columns |
+| [Async Action](/docs/product/async-action) | Running a request from a button, with success, retry, cancel, and undo |
+| [Audit Log](/docs/product/audit-log) | Showing who did what and when, with changes and filters |
+| [Change Review](/docs/product/change-review) | Reviewing changes between two versions and deciding on each |
+| [Conflict Resolver](/docs/product/conflict-resolver) | Resolving two edits to one record, field by field |
+| [CSV Column Mapper](/docs/product/csv-column-mapper) | Matching a CSV file's columns to your fields before an import |
+| [Data Grid](/docs/product/data-grid) | Working through large datasets, with custom columns and editing |
 | [Data Table](/docs/product/data-table) | Searching, filtering, sorting, selecting, and paginating application data |
 | [Date Range Picker](/docs/product/date-range-picker) | Choosing start and end dates for filters, bookings, and reporting windows |
 | [File Upload](/docs/product/file-upload) | Picking, validating, and reviewing files while your application uploads them |
 | [Filter Bar](/docs/product/filter-bar) | Adding, viewing, editing, and clearing filters of many types above any collection |
 | [Hotkey Recorder](/docs/product/hotkey-recorder) | Recording a keyboard shortcut and catching conflicts with other shortcuts and browser keys |
 | [Onboarding Checklist](/docs/product/onboarding-checklist) | Guiding a new account through setup steps with progress, skippable steps, and dismissal |
-| [Overflow Toolbar](/docs/product/overflow-toolbar) | Keeping a toolbar usable in a container that changes width, by moving lower-priority actions into a More menu |
-| [Paste Table](/docs/product/paste-table) | Pasting spreadsheet cells, mapping columns to fields, and fixing invalid cells before an import |
-| [Permission Matrix](/docs/product/permission-matrix) | Setting what each role can do with each resource, with inherited decisions and unsaved changes counted |
-| [Quantity Field](/docs/product/quantity-field) | Entering a duration or a data size in whichever unit is convenient, while your application stores one number in one unit |
-| [Query Builder](/docs/product/query-builder) | Building nested AND/OR condition groups over Filter Bar's fields, for filters a row of chips can't express |
-| [Saved Views](/docs/product/saved-views) | Switching between named table views of filters, sort, and columns, and saving or discarding unsaved changes |
-| [Schedule Builder](/docs/product/schedule-builder) | Building a recurring schedule with friendly controls or cron, read back as a sentence with the next runs |
+| [Overflow Toolbar](/docs/product/overflow-toolbar) | Moving actions that do not fit into a More menu |
+| [Paste Table](/docs/product/paste-table) | Pasting spreadsheet cells and fixing them before an import |
+| [Permission Matrix](/docs/product/permission-matrix) | Setting what each role can do with each resource |
+| [Quantity Field](/docs/product/quantity-field) | Entering a duration or data size in any unit, stored as one number |
+| [Query Builder](/docs/product/query-builder) | Building nested and/or conditions that a row of filters cannot express |
+| [Saved Views](/docs/product/saved-views) | Switching between named views of filters, sorting, and columns |
+| [Schedule Builder](/docs/product/schedule-builder) | Building a recurring schedule, read back with its next runs |
 | [Secret Row](/docs/product/secret-row) | Showing an API key masked, and revealing, copying, rotating, or revoking it |
-| [Undoable Action](/docs/product/undoable-action) | Applying a change at once and holding the request behind a countdown with Undo |
+| [Undoable Action](/docs/product/undoable-action) | Holding a request behind a countdown with Undo |
 
 ## Choosing a table or grid
 
-Use [Table](/docs/components/table) to present rows and columns without search, filters, selection, or pagination. Use [Data Table](/docs/product/data-table) when people need those common controls to find records and act on them. Use [Data Grid](/docs/product/data-grid) when people also need to resize, reorder, pin, hide, edit, or virtualize columns and rows.
+| Use | When people need to |
+| --- | --- |
+| [Table](/docs/components/table) | Read rows and columns |
+| [Data Table](/docs/product/data-table) | Search, filter, sort, select, and page through records |
+| [Data Grid](/docs/product/data-grid) | Also resize, reorder, or pin columns, edit cells, or scroll thousands of rows |
 
-A read-only pricing comparison may only need Table. An invoice queue that spans hundreds of records often fits Data Table. An operations workspace with many columns, bulk changes, server sorting, and tens of thousands of records fits Data Grid.
+## Choosing an undo
+
+| Use | When |
+| --- | --- |
+| [Async Action](/docs/product/async-action) | The server can reverse the action after it runs |
+| [Undoable Action](/docs/product/undoable-action) | The server cannot, so the request waits for a countdown |
+
+## Choosing an import
+
+Use [File Upload](/docs/product/file-upload) when the file itself is what you store. Use [CSV Column Mapper](/docs/product/csv-column-mapper) when its rows are, and [Paste Table](/docs/product/paste-table) to paste rows or fix mapped ones.
 
 ## Copying examples
 
-Examples include the behavior needed for the task. When you copy one:
+Examples use local data and timers in place of a server. When you copy one:
 
-1. Replace the sample columns and rows with your application's data.
-2. Rewrite accessible names, row labels, and state messages for the records in your table.
-3. Keep every loading, empty, no-results, or error state that users can reach.
-4. Decide whether the browser or server handles sorting, filtering, and pagination.
-5. Test the result with a keyboard and the assistive technologies your product supports.
+1. Replace the sample data and timers with your own data and requests.
+2. Rewrite labels, row names, and messages for your records.
+3. Keep every loading, empty, no-results, and error state people can reach.
+4. Decide whether the browser or the server sorts, filters, and pages.
+5. Test with a keyboard and the assistive technologies your product supports.
 
 ## Customizing product components
 
-Product components use the same theme tokens as other Honest UI components. You can rearrange their exported parts, change the styles, add cells and actions for your application, or wrap the component in your own API.
-
-Keep the states and labels attached to each control. Search needs a no-results state. Selection checkboxes need names that identify their rows. Server pagination needs the total row count to report the right page range.
+Product components use the same theme tokens as the other components. You can rearrange their exported parts, change the styles, or wrap them in your own API. Keep the names and states attached to each control, such as a checkbox that names its row.

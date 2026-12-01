@@ -37,7 +37,7 @@ export function ExampleContributionGraph() {
       <ContributionGraph.Weekdays show="all" />
       <ContributionGraph.Legend lessLabel="Rest" moreLabel="Long run" />
       <ContributionGraph.Tooltip valueFormatter={(value) => `${value} km`} />
-      <ContributionGraph.Cells thresholds={[1, 6, 9, 14]} maxSize={18} radius={3} />
+      <ContributionGraph.Cells thresholds={[1, 8, 10, 14]} maxSize={18} radius={3} />
     </ContributionGraph>
   );
 }

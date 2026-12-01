@@ -23,8 +23,9 @@ import {
   ShaderTreeNavigation,
 } from "./docs-tree-navigation";
 import { ExamplesNavigation } from "./examples-navigation";
-import { areaFromPathname, ProviderSwitcher } from "./provider-switcher";
+import { areaFromPathname } from "./provider-switcher";
 import { usePathname } from "next/navigation";
+import { useEffect, useRef } from "react";
 import { NavMain } from "./nav-main";
 import {
   assetCollectionFromPathname,
@@ -38,13 +39,22 @@ export function SidebarSections({ tree }: { tree: PageTreeRoot }) {
   const activeArea = areaFromPathname(pathname);
   const assetCollection = assetCollectionFromPathname(pathname);
   const displayedAssetCollection = assetCollection ?? "icons";
+  const rootRef = useRef<HTMLDivElement>(null);
+
+  // Previous, next, and search can land on a page whose link is scrolled away.
+  useEffect(() => {
+    const scroller = rootRef.current?.closest<HTMLElement>('[data-slot="sidebar-content"]');
+    const link = scroller?.querySelector('[aria-current="page"]');
+    if (!scroller || !link) return;
+    const view = scroller.getBoundingClientRect();
+    const { top, bottom } = link.getBoundingClientRect();
+    if (top < view.top || bottom > view.bottom - 80) {
+      scroller.scrollTop += top - view.top - view.height / 2;
+    }
+  }, [pathname]);
 
   return (
-    <>
-      <div className="px-2 group-data-[collapsible=icon]:hidden">
-        <ProviderSwitcher />
-      </div>
-
+    <div className="contents" ref={rootRef}>
       {activeArea === "components" ? (
         <DocsTreeNavigation tree={tree} />
       ) : activeArea === "product" ? (
@@ -92,6 +102,6 @@ export function SidebarSections({ tree }: { tree: PageTreeRoot }) {
           <AnimatedTreeNavigation tree={tree} />
         </>
       )}
-    </>
+    </div>
   );
 }

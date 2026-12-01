@@ -28,7 +28,7 @@ export default function MenuDemo() {
   return (
     <Menu>
       <MenuTrigger render={<Button variant="secondary" />}>
-        Open menu
+        Playback
       </MenuTrigger>
       <MenuPopup>
         <MenuGroup>
@@ -55,13 +55,13 @@ export default function MenuDemo() {
           </MenuItem>
         </MenuGroup>
         <MenuSeparator />
-        <MenuCheckboxItem>Shuffle</MenuCheckboxItem>
+        <MenuCheckboxItem defaultChecked>Shuffle</MenuCheckboxItem>
         <MenuCheckboxItem>Repeat</MenuCheckboxItem>
-        <MenuCheckboxItem disabled>Enhanced Audio</MenuCheckboxItem>
+        <MenuCheckboxItem disabled>Enhanced audio</MenuCheckboxItem>
         <MenuSeparator />
         <MenuGroup>
           <MenuGroupLabel>Sort by</MenuGroupLabel>
-          <MenuRadioGroup>
+          <MenuRadioGroup defaultValue="artist">
             <MenuRadioItem value="artist">Artist</MenuRadioItem>
             <MenuRadioItem value="album">Album</MenuRadioItem>
             <MenuRadioItem value="title">Title</MenuRadioItem>
@@ -69,15 +69,15 @@ export default function MenuDemo() {
         </MenuGroup>
         <MenuSeparator />
         <MenuSub>
-          <MenuSubTrigger>Add to Playlist</MenuSubTrigger>
+          <MenuSubTrigger>Add to playlist</MenuSubTrigger>
           <MenuSubPopup>
             <MenuItem>Jazz</MenuItem>
             <MenuSub>
               <MenuSubTrigger>Rock</MenuSubTrigger>
               <MenuSubPopup>
-                <MenuItem>Hard Rock</MenuItem>
-                <MenuItem>Soft Rock</MenuItem>
-                <MenuItem>Classic Rock</MenuItem>
+                <MenuItem>Hard rock</MenuItem>
+                <MenuItem>Soft rock</MenuItem>
+                <MenuItem>Classic rock</MenuItem>
                 <MenuSeparator />
                 <MenuItem>Metal</MenuItem>
                 <MenuItem>Punk</MenuItem>

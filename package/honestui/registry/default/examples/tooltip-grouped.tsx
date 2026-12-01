@@ -8,35 +8,35 @@ import {
   TooltipTrigger,
 } from "@/registry/default/ui/tooltip"
 
-export default function TooltipDemo() {
+export default function TooltipGrouped() {
   return (
     <TooltipProvider>
-      <ToggleGroup defaultValue={["bold"]} multiple>
+      <ToggleGroup defaultValue={["bold"]} multiple aria-label="Text style">
         <Tooltip>
           <TooltipTrigger
-            render={<Toggle value="bold" aria-label="Toggle bold" />}
+            render={<Toggle value="bold" aria-label="Bold" />}
           >
-            <BoldIcon />
+            <BoldIcon aria-hidden="true" />
           </TooltipTrigger>
           <TooltipPopup>Bold</TooltipPopup>
         </Tooltip>
         <Tooltip>
           <TooltipTrigger
             render={
-              <Toggle value="italic" aria-label="Toggle italic" />
+              <Toggle value="italic" aria-label="Italic" />
             }
           >
-            <ItalicIcon />
+            <ItalicIcon aria-hidden="true" />
           </TooltipTrigger>
           <TooltipPopup>Italic</TooltipPopup>
         </Tooltip>
         <Tooltip>
           <TooltipTrigger
             render={
-              <Toggle value="underline" aria-label="Toggle underline" />
+              <Toggle value="underline" aria-label="Underline" />
             }
           >
-            <UnderlineIcon />
+            <UnderlineIcon aria-hidden="true" />
           </TooltipTrigger>
           <TooltipPopup>Underline</TooltipPopup>
         </Tooltip>

@@ -64,7 +64,7 @@ export const EDITS: Record<string, readonly Edit[]> = {
       label: "Square it off",
       changes: [
         ["rounded-[var(--hui-radius-full)] bg-[var(--hui-neutral-6)]", "rounded-md bg-[var(--hui-neutral-6)]"],
-        ["rounded-[var(--hui-radius-full)] bg-[var(--hui-color-foreground-accent-emphasis)]", "rounded-[5px] bg-[var(--hui-color-foreground-accent-emphasis)]"],
+        ["rounded-[var(--hui-radius-full)] bg-white", "rounded-[5px] bg-white"],
       ],
       preview: "[&_[data-slot=switch]]:rounded-md [&_[data-slot=switch-thumb]]:rounded-[5px]",
     },

@@ -139,7 +139,7 @@ function CsvColumnMapper({
     () => defaultMapping ?? suggested.mapping
   )
   const mapping = mappingProp ?? uncontrolled
-  const [status, setStatus] = React.useState<"idle" | "blocked" | "confirming">("idle")
+  const [status, setStatus] = React.useState<"idle" | "blocked" | "confirming" | "failed">("idle")
 
   const missing = React.useMemo(() => getMissingRequiredFields(mapping, fields), [mapping, fields])
   const mappedCount = mapping.filter((key) => key !== null).length
@@ -162,12 +162,15 @@ function CsvColumnMapper({
     setStatus("confirming")
     try {
       await onConfirm(createMappingResult(rows, mapping, fields))
-    } finally {
       setStatus("idle")
+    } catch {
+      setStatus("failed")
     }
   }
 
-  const showProblems = missing.length > 0 && (status === "blocked" || mappedCount > 0)
+  const failed = status === "failed"
+  const showProblems =
+    failed || (missing.length > 0 && (status === "blocked" || mappedCount > 0))
 
   return (
     <section
@@ -219,6 +222,7 @@ function CsvColumnMapper({
               className="mt-0.5 size-3.5 shrink-0 text-[var(--hui-color-foreground-danger-primary)]"
             />
             <ul className="m-0 flex min-w-0 list-none flex-col gap-[var(--hui-space-1)] p-0">
+              {failed && <li>{labels.confirmFailed}</li>}
               {missing.map((field) => (
                 <li key={field.key}>{labels.missingRequired(field.label)}</li>
               ))}

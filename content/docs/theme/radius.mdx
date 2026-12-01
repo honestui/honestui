@@ -1,11 +1,16 @@
 ---
 title: Radius
-description: Use Honest UI's radius scale for consistent corners, pills, and circular shapes.
+description: The corner sizes that components share, from slightly rounded to a full pill.
 ---
 
-Radius tokens keep corner decisions consistent across components and let a product change its overall character without rewriting component classes. Honest UI provides seven roles, from subtle rounding to a full pill or circle.
+Seven sizes set how round corners are. Change them in one place to make the whole product sharper or softer:
 
-The scale applies wherever the theme is loaded. There is no attribute to set: controls are clearly rounded, and cards are large and calm.
+```css
+:root {
+  --hui-radius-2: 6px;
+  --hui-radius-3: 8px;
+}
+```
 
 <TokenTable
   caption="Honest UI radius tokens"
@@ -23,12 +28,6 @@ The scale applies wherever the theme is loaded. There is no attribute to set: co
   ]}
 />
 
-## Earlier styles
-
-Honest UI used to offer `modern`, `traditional`, and `soft` values for `data-style`. They are merged into the one style above. Existing `data-style` attributes are ignored, so you can remove them when convenient. `honestui/theme.css` now includes the style, and `honestui/soft.css` remains as a copy so existing imports keep building.
-
-For denser screens, use a `compact` [density scope](/docs/components/density) instead of a smaller radius scale.
-
 ## Tailwind usage
 
 ```tsx
@@ -42,12 +41,8 @@ For denser screens, use a `compact` [density scope](/docs/components/density) in
 </article>
 ```
 
-To round a product differently, override the radius tokens on `:root` after the theme. Component classes do not need to change.
+## Tips
 
-## Practical guidance
-
-- Pick a token by the element's role and reuse it. Similar controls should not have slightly different corners.
-- Keep nested radii visually related. An inner element normally uses the same or a smaller token than its container.
-- Use `--hui-radius-full` for pills and circles rather than choosing an arbitrarily large number.
-- Radius does not make an element interactive. Preserve visible boundaries, affordances, labels, and focus indicators.
-- Test clipped focus rings and content near rounded corners. Use the focus-ring offset tokens documented in [Effects](/docs/theme/effects) when a container would otherwise cut the indicator off.
+- Give similar controls the same token.
+- Round an inner element the same as its container, or less.
+- Use `--hui-radius-full` for pills and circles.

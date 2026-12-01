@@ -1,43 +1,19 @@
 ---
 title: Kanban List
-description: Reorder items within and between keyboard- and pointer-operable lists.
+description: A sales pipeline board where people move cards between stages by dragging or with the arrow keys.
 ---
 
 <ComponentPreview
-  name="kanban-list-kanban-demo"
+  name="kanban-list-board"
   title="kanban-list"
   containerClassName="-mx-2 sm:-mx-20"
 />
 
 ## Overview
 
-Use Kanban List to organize items into stages and reorder them with drag and drop — or entirely with the keyboard. Moving items never depends on a pointer, so no one is locked out of the board.
+Kanban List shows cards grouped by stage. People drag a card to another stage, or focus it and move it with the arrow keys.
 
-Kanban lists work well for project tasks, editorial workflows, support queues, hiring pipelines, and other processes where items move through a sequence. The component ships with a fixed five-stage sales pipeline (To call → Called → Trial booked → Signed → Dropped); see [Stages and data](#stages-and-data) before adopting it outside that domain.
-
-## Anatomy
-
-A kanban list has stage panels, stage headers with icons and rolling item counts, item cards, a floating drag overlay, edge fades over scrollable regions, and hidden instructions plus a live region. Kanban view places stages side by side in a horizontally scrolling board; list view stacks the same stages vertically as compact rows.
-
-## Stages and data
-
-The stage set is built in: `to-call`, `called`, `trial`, `signed`, and `dropped`, each with a fixed name, color, and icon. Use `columns` to show a subset — useful in compact surfaces like the two-column demo above — but you cannot rename stages or add your own through props.
-
-An item is `{ id, name, stage, action, note, age, booked? }`. The component is uncontrolled: `defaultItems` seeds state once when it mounts, and later changes to the prop are ignored. Persist the array you receive in `onItemsChange` if moves must survive a reload.
-
-## Behavior
-
-**Dragging.** Pointer movement past a small threshold picks up a card into an overlay that tilts with throw velocity. A gap opens at the drop position while dragging; hovering near a board edge auto-scrolls. Dropping onto Signed plays a check-mark flourish; dropping onto Dropped lands slightly slower to make disposal feel deliberate.
-
-**Keyboard.** Focus a card and use <kbd>←</kbd>/<kbd>→</kbd> to move it between adjacent stages and <kbd>↑</kbd>/<kbd>↓</kbd> to reorder within its stage. Cross-stage moves append to the end of the target stage — keyboard cannot insert at an arbitrary cross-stage position, only pointer drags can. Focus follows the card after each move.
-
-**Reduced motion.** With reduced motion requested, transitions collapse to instant placement and the tilt effect is disabled entirely.
-
-## Accessibility
-
-Each item is a focusable button whose accessible name includes its current stage, e.g. "Ava Rodriguez, To call. Use arrow keys to move." Hidden instructions attached via `aria-describedby` explain the arrow-key model on first focus. Pickup and every completed move are announced through a polite live region ("… moved to Called, position 2."). Stage headers label their columns, and counts carry their own labels.
-
-Colors, type, radii and shadows come from Honest UI tokens, so boards follow the theme and dark mode like every other component. Note two honest limits: cards are `<button>`s whose activation does nothing besides participate in moving — they are drag handles, not detail triggers, so put any "open item" affordance elsewhere. And the board keeps fixed column and card sizes, so narrow containers scroll sideways instead of shrinking text; prefer list view with `columns` there. Arrow keys map physically rather than logically, so verify left/right feel in right-to-left locales before shipping one.
+The five stages are fixed: To call, Called, Trial booked, Signed, and Dropped. Use it for a sales or lead pipeline. If your process has other stages, edit the copied source, because stages cannot be renamed or added through props. For records with many fields, use a [Table](/docs/components/table).
 
 ## Installation
 
@@ -78,95 +54,61 @@ npm install motion
 ## Usage
 
 ```tsx
-import { KanbanList } from "@/components/ui/kanban-list";
+import {
+  KanbanList,
+  type KanbanListItem,
+} from "@/components/ui/kanban-list";
+
+const leads: KanbanListItem[] = [
+  {
+    id: "priya",
+    name: "Priya Shah",
+    stage: "to-call",
+    action: "+1 415 555 0117",
+    note: "Asked for a team quote",
+    age: "8m",
+  },
+  {
+    id: "isla",
+    name: "Isla Campbell",
+    stage: "trial",
+    action: "Tue, 10:30 AM",
+    note: "Invite product and operations",
+    age: "3h",
+    booked: true,
+  },
+];
+
+export function Pipeline() {
+  return (
+    <KanbanList
+      ariaLabel="Sales pipeline"
+      defaultItems={leads}
+      onItemsChange={(items) => {
+        // Save the new order.
+      }}
+    />
+  );
+}
 ```
 
-```tsx
-<KanbanList
-  defaultItems={items}
-  onItemsChange={(nextItems) => saveItems(nextItems)}
-/>
-```
-
-`onItemsChange` fires after every committed move — by pointer or keyboard — with the full reordered array.
-
-## Don't do this
-
-### Shipping drag without a keyboard route
-
-```tsx
-// Bad
-<div
-  className="board-card"
-  onPointerDown={startCustomDrag}
-  role="listitem"
->
-  {item.name}
-</div>
-```
-
-```tsx
-// Good
-<KanbanList defaultItems={items} onItemsChange={setItems} />
-```
-
-Pointer-only reordering makes the entire workflow unusable for keyboard and screen-reader users — they can neither reach nor move items. KanbanList already pairs every drag with focusable cards and arrow-key moves announced through a live region; don't strip that out or rebuild a board from raw pointer handlers. If you need custom drag behavior, keep the keyboard path first-class.
-
-### Treating defaultItems as controlled
-
-```tsx
-// Bad
-const { data } = useLeads();
-return <KanbanList defaultItems={data} />;
-```
-
-```tsx
-// Good
-const { data, refetch } = useLeads();
-return (
-  <KanbanList
-    key={data.version}
-    defaultItems={data.items}
-    onItemsChange={(items) => save(items).then(refetch)}
-  />
-);
-```
-
-`defaultItems` is read exactly once when the component mounts. Refetching leads and passing a fresh array will silently do nothing — the board keeps showing stale positions. Remount with a changed `key` when server state replaces local state, or treat the board as the owner of order and persist `onItemsChange`.
-
-### Using the kanban view in narrow surfaces
-
-```tsx
-// Bad
-<div className="w-64">
-  <KanbanList defaultItems={items} />
-</div>
-```
-
-```tsx
-// Good
-<div className="h-[480px]">
-  <KanbanList view="list" defaultItems={items} />
-</div>
-```
-
-Board columns keep their full width, so in a 264-pixel region people must scroll sideways to see a second stage. In sidebars, mobile sheets, and split panes, switch to `view="list"` and give the region a height so its internal scrolling works.
+Without `defaultItems`, the board shows built-in sample leads, as in the demo above.
 
 ## Examples
 
-### Kanban view
+### Show only some stages
 
-Two of the five stages, shown side by side in a compact surface via `columns`.
+Pass `columns` to show a subset. Columns are 300 px wide by default and the board scrolls sideways. Here the `kanban-list--preview-two-columns` class makes two columns share the width instead.
 
 <ComponentPreview
   name="kanban-list-kanban-demo"
-  title="kanban-list"
+  title="kanban-list columns"
   containerClassName="-mx-2 sm:-mx-20"
 />
 
 ### List view
 
-Set `view="list"` to stack the stages vertically. The preview keeps a fixed height and scrolls when its content is taller than the available space.
+Set `view="list"` to stack the stages as rows. Use it in narrow places such as sidebars and phones. The list scrolls inside itself past 840 px; change that with the `--kanban-list-list-max-height` CSS variable. Here the `kanban-list--preview-scroll` class fills the parent's height.
 
 <ComponentPreview
   name="kanban-list-list-demo"
@@ -174,15 +116,91 @@ Set `view="list"` to stack the stages vertically. The preview keeps a fixed heig
   containerClassName="-mx-2 sm:-mx-20"
 />
 
+### Save each move
+
+`onItemsChange` gives you the whole reordered array after every move. Move a lead and the saved order below the list updates. The Signed stage starts empty.
+
+<ComponentPreview
+  name="kanban-list-save-moves"
+  title="kanban-list onItemsChange"
+  containerClassName="-mx-2 sm:-mx-20"
+/>
+
+## Anatomy
+
+`KanbanList` is one component with no parts to assemble. It renders a section per stage, with a heading, a count, and one button per item. Each card shows these fields:
+
+| Field | Shown as |
+| --- | --- |
+| `name` | The card title |
+| `action` | The second line, beside a phone icon, or a calendar icon when `booked` is true |
+| `note` | The third line, cut to one line |
+| `age` | Small text in the corner |
+
+## Behavior
+
+- The component keeps its own order. `defaultItems` is read once, when it mounts, and later changes are ignored.
+- Stages always appear in pipeline order, whatever order you list them in `columns`.
+- Items in stages hidden by `columns` stay in the array you receive.
+- Dragging near an edge scrolls the board. Dropping outside it returns the card to where it started. So does a drag the system interrupts.
+- Clicking a card does nothing, and there is no click prop. Put an "open lead" action elsewhere.
+- With reduced motion on, cards move into place at once and do not tilt.
+- In right-to-left layouts, the left and right arrow keys follow the direction on screen.
+
+## Accessibility
+
+Each card is a button named with its title and stage, such as "Ava Rodriguez, To call. Use arrow keys to move." Pickups and finished moves are announced, such as "Ava Rodriguez moved to Called, position 4." Focus stays with the card.
+
+| Key | What it does |
+| --- | --- |
+| <kbd>←</kbd> <kbd>→</kbd> | Moves the card to the end of the previous or next visible stage |
+| <kbd>↑</kbd> <kbd>↓</kbd> | Moves the card up or down within its stage |
+
+Left and right do not flip in right-to-left layouts. Set `ariaLabel` to name the board.
+
+## Don't do this
+
+### Updating defaultItems after loading
+
+```tsx
+// Bad
+<KanbanList defaultItems={leads} />
+```
+
+```tsx
+// Good
+<KanbanList key={leadsVersion} defaultItems={leads} onItemsChange={saveLeads} />
+```
+
+New items passed to a mounted board are ignored. Change the `key` when fresh data from the server should replace what is on screen.
+
+### Using columns in a narrow space
+
+```tsx
+// Bad
+<div className="w-64">
+  <KanbanList defaultItems={leads} />
+</div>
+```
+
+```tsx
+// Good
+<div className="w-full">
+  <KanbanList view="list" defaultItems={leads} />
+</div>
+```
+
+Columns keep their width, so people have to scroll sideways to see a second stage. Use the list view.
+
 ## API reference
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `view` | `"kanban" \| "list"` | `"kanban"` | Sets the collection layout. |
-| `defaultItems` | `KanbanListItem[]` | built-in sample pipeline | Seeds initial state once at mount; later prop changes are ignored. |
-| `onItemsChange` | `(items: KanbanListItem[]) => void` | — | Runs after an item is moved, by pointer or keyboard. |
-| `columns` | `KanbanListStage[]` | all five stages | Limits the stages shown. |
-| `ariaLabel` | `string` | `"Kanban list"` | Accessible name for the whole collection. |
-| `className` | `string` | — | Adds classes to the root element. |
+| `defaultItems` | `KanbanListItem[]` | sample leads | Starting items, read once on mount. |
+| `onItemsChange` | `(items: KanbanListItem[]) => void` | none | Runs after each move with every item in its new order. |
+| `columns` | `KanbanListStage[]` | all five | Stages to show. |
+| `view` | `"kanban" \| "list"` | `"kanban"` | Columns side by side, or rows stacked by stage. |
+| `ariaLabel` | `string` | `"Kanban list"` | Accessible name for the board. |
+| `className` | `string` | none | Classes for the outer element. |
 
-`KanbanListItem` is `{ id, name, stage, action, note, age, booked? }`, where `stage` is one of `"to-call" | "called" | "trial" | "signed" | "dropped"`. Both types are exported from the module.
+`KanbanListItem` is `{ id, name, stage, action, note, age, booked? }`. Every field is a string except `booked`, a boolean. `KanbanListStage` is `"to-call" | "called" | "trial" | "signed" | "dropped"`. Both types are exported, along with `KanbanListProps` and `KanbanListView`.

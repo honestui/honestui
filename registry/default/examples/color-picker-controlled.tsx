@@ -8,7 +8,7 @@ export default function ColorPickerControlled() {
   const [color, setColor] = React.useState("#DD3E8B")
 
   return (
-    <div className="flex w-full max-w-[12rem] flex-col gap-[var(--hui-space-4)]">
+    <div className="flex w-full max-w-60 flex-col gap-[var(--hui-space-4)]">
       <div className="flex items-center gap-[var(--hui-space-3)]">
         <span
           aria-hidden="true"

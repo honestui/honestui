@@ -1,61 +1,68 @@
 ---
 title: Installation
 metaTitle: Install Honest UI charts
-description: Install Honest UI charts and render a verified first chart.
+description: Add Honest UI charts to a React app and draw your first chart.
 image: /og/og-image.png
 ---
 
-Honest UI charts are available from the `honestui/charts` package entry point. Unlike CLI-installed UI components, charts remain an `honestui` package dependency.
+Charts come in the `honestui` package. You import them, rather than copying their files into your project as you do with UI components.
 
 ## Requirements
 
 - Node.js 20.18.1 or later.
 - React 19.
-- A container with an explicit height or aspect ratio.
 
 ## Install
 
 <CommandBlock commands={["honestui"]} />
 
-## Import
+## Load the styles
 
-Import chart roots, shared types, and chart-specific data types from the same entry point.
+Import the stylesheet once, in your root layout. Charts need it for layout, loading states, tooltips, and legends, and it works whatever your Tailwind setup scans.
 
 ```tsx
-import { BarChart, type ChartConfig } from "honestui/charts"
-import "honestui/charts.css"
+import "honestui/charts.css";
 ```
 
-Load `honestui/charts.css` once in your application root. It contains only the utilities used by the chart package, so chart layout, loading states, tooltips, and keyboard-operable legends do not depend on your Tailwind content paths.
-
-## Render a chart
+## Draw a chart
 
 ```tsx
+import { BarChart, type ChartConfig } from "honestui/charts";
+
 const data = [
   { month: "Jan", completed: 18 },
   { month: "Feb", completed: 24 },
-]
+  { month: "Mar", completed: 21 },
+  { month: "Apr", completed: 32 },
+];
 
 const chartConfig = {
   completed: {
     label: "Completed tasks",
     colors: { light: ["#2563eb"], dark: ["#60a5fa"] },
   },
-} satisfies ChartConfig
+} satisfies ChartConfig;
 
 export function CompletedTasksChart() {
   return (
-    <BarChart data={data} config={chartConfig} className="h-72">
+    <BarChart data={data} config={chartConfig} className="h-72 w-full">
+      <BarChart.Grid />
       <BarChart.XAxis dataKey="month" />
       <BarChart.Tooltip />
       <BarChart.Bar dataKey="completed" />
     </BarChart>
-  )
+  );
 }
 ```
 
-Confirm that the chart has a visible height and that each `dataKey` exists in both the data rows and `chartConfig`. Add a visible summary or table if readers need the plotted values without pointer interaction.
+<ComponentPreview title="Your first chart" name="ex-first-chart-echarts-bar-chart" />
+
+## If nothing appears
+
+- **No height.** A chart fills its container. Give it a height, such as `className="h-72 w-full"`.
+- **A key that does not match.** Each series `dataKey` must be a field in your rows.
+- **Gray marks.** The series has no `colors` in `config`.
 
 ## Next steps
 
-Choose a chart based on the comparison you need to show, then use [Chart Config](/docs/charts/chart-config) to define shared labels, colors, and icons.
+Pick a chart by [what you want to show](/docs/charts#choose-a-chart), and set labels and colors in [Chart Config](/docs/charts/chart-config).

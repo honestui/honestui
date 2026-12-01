@@ -15,12 +15,17 @@ import { useDensity } from "@/registry/default/ui/density"
 
 const ComboboxContext = React.createContext<{
   // The field or chips container the popup positions against.
-  anchorRef: React.RefObject<HTMLDivElement | null> | null
+  anchor: HTMLDivElement | null
+  setAnchor: ((element: HTMLDivElement | null) => void) | null
   multiple: boolean
 }>({
-  anchorRef: null,
+  anchor: null,
+  setAnchor: null,
   multiple: false,
 })
+
+// An input inside the popup can't anchor it, so the popup uses the trigger.
+const ComboboxPopupContext = React.createContext(false)
 
 // A part with no content of its own (no children, and no render element that
 // brings children) gets our default label and, for Clear, the X icon. Custom
@@ -42,9 +47,11 @@ function Combobox<
   ItemValue,
   Multiple extends boolean | undefined = false,
 >(props: ComboboxPrimitive.Root.Props<ItemValue, Multiple>) {
-  const anchorRef = React.useRef<HTMLDivElement | null>(null)
+  const [anchor, setAnchor] = React.useState<HTMLDivElement | null>(null)
   return (
-    <ComboboxContext.Provider value={{ anchorRef, multiple: !!props.multiple }}>
+    <ComboboxContext.Provider
+      value={{ anchor, setAnchor, multiple: !!props.multiple }}
+    >
       <ComboboxPrimitive.Root {...props} />
     </ComboboxContext.Provider>
   )
@@ -52,7 +59,7 @@ function Combobox<
 
 function ComboboxInput({
   className,
-  showTrigger = true,
+  showTrigger,
   showClear = false,
   triggerProps,
   clearProps,
@@ -67,7 +74,8 @@ function ComboboxInput({
   clearProps?: ComboboxPrimitive.Clear.Props
   size?: "sm" | "default" | "lg" | number
 }) {
-  const { anchorRef, multiple } = React.useContext(ComboboxContext)
+  const { setAnchor, multiple } = React.useContext(ComboboxContext)
+  const insidePopup = React.useContext(ComboboxPopupContext)
   const sizeValue = (size ?? "default") as "sm" | "default" | "lg" | number
 
   // multiple mode
@@ -102,7 +110,7 @@ function ComboboxInput({
     // The popup anchors to this wrapper, so it lines up with the visible field
     // edge rather than the inner input.
     <div
-      ref={anchorRef}
+      ref={insidePopup ? undefined : setAnchor}
       className="group/combobox-field relative w-full has-disabled:text-[var(--hui-color-foreground-base-tertiary)]"
     >
       <ComboboxPrimitive.Input
@@ -119,11 +127,14 @@ function ComboboxInput({
             // The trigger and clear buttons sit over the field, so hovering
             // them still counts as hovering the field.
             className="has-disabled:opacity-100 not-focus-within:not-has-[input:is([data-invalid],[aria-invalid=true],[data-disabled],:read-only)]:not-data-disabled:group-hover/combobox-field:border-[var(--hui-color-border-field-hover,var(--hui-color-border-field,var(--hui-color-border-base-tertiary)))]"
+            // The combobox submits its value through its own hidden input, so
+            // the search text must not take the Field's name as well.
+            render={(inputProps) => <input {...inputProps} name={props.name} />}
           />
         }
         {...props}
       />
-      {showTrigger && (
+      {(showTrigger ?? !insidePopup) && (
         <ComboboxTrigger
           aria-label="Show options"
           {...triggerProps}
@@ -177,7 +188,7 @@ function ComboboxPopup({
 }: ComboboxPrimitive.Popup.Props & {
   sideOffset?: number
 }) {
-  const { anchorRef } = React.useContext(ComboboxContext)
+  const { anchor } = React.useContext(ComboboxContext)
   const density = useDensity()
 
   return (
@@ -186,7 +197,7 @@ function ComboboxPopup({
         data-slot="combobox-positioner"
         className="z-[var(--hui-z-index-portal)] select-none"
         sideOffset={sideOffset}
-        anchor={anchorRef}
+        anchor={anchor ?? undefined}
       >
         <span className="relative flex max-h-full">
           <ComboboxPrimitive.Popup
@@ -198,7 +209,9 @@ function ComboboxPopup({
             )}
             {...props}
           >
-            {children}
+            <ComboboxPopupContext.Provider value={true}>
+              {children}
+            </ComboboxPopupContext.Provider>
           </ComboboxPrimitive.Popup>
         </span>
       </ComboboxPrimitive.Positioner>
@@ -355,11 +368,11 @@ function ComboboxCollection(props: ComboboxPrimitive.Collection.Props) {
 }
 
 function ComboboxChips({ className, ...props }: ComboboxPrimitive.Chips.Props) {
-  const { anchorRef } = React.useContext(ComboboxContext)
+  const { setAnchor } = React.useContext(ComboboxContext)
 
   return (
     <ComboboxPrimitive.Chips
-      ref={anchorRef}
+      ref={setAnchor}
       data-hui=""
       data-slot="combobox-chips"
       className={cn(

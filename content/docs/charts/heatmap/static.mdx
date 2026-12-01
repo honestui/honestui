@@ -1,6 +1,6 @@
 ---
 title: Heatmap
-description: A composable heatmap for finding patterns across two categorical dimensions.
+description: A grid of colored cells for finding patterns across two sets of categories.
 image: /og/heatmap.png
 links:
   github: https://github.com/honestui/honestui/blob/main/registry/default/charts/heatmap.tsx
@@ -8,19 +8,11 @@ links:
   api: https://echarts.apache.org/en/option.html#series-heatmap
 ---
 
-<ComponentPreview title="Basic Heatmap" name="ex-echarts-heatmap" />
+<ComponentPreview title="Café orders by day and hour" name="ex-echarts-heatmap" />
 
 ## Overview
 
-Use a heatmap to reveal clusters, quiet periods, and outliers across two categorical dimensions. The default variant uses a continuous color scale; choose the blocks variant when discrete intensity bands are easier to scan.
-
-## Anatomy
-
-`Heatmap` owns the flat cell data, category axes, value range, loading state, and color scale. Add `XAxis` and `YAxis` for context, `Cells` for the rendered matrix, and optional `Grid`, `Legend`, and `Tooltip` parts.
-
-## Accessibility
-
-Color is not enough when exact values matter. Provide a clear `ariaLabel` and pair the canvas with a data table or text summary in reporting workflows. The tooltip and calculable legend are pointer-operated, so they cannot be the only path to required values or filtering. Use labels or a sufficiently distinct multi-stop palette for discrete levels.
+Use a heatmap to find busy spots, quiet periods, and outliers across two sets of categories, such as days and hours. A stronger color means a larger value. For daily activity over many months, use a [Contribution Graph](/docs/charts/contribution-graph/static). When people must compare exact values, use a table or a [Bar Chart](/docs/charts/bar-chart/static).
 
 ## Installation
 
@@ -28,50 +20,90 @@ Color is not enough when exact values matter. Provide a clear `ariaLabel` and pa
 
 ## Usage
 
-The data is a flat array with one row per cell. `xDataKey` and `yDataKey` define the categories, while `valueDataKey` selects the numeric intensity and matching chart config entry.
+Pass one row per cell.
 
 ```tsx
 import { Heatmap, type ChartConfig } from "honestui/charts";
+
+const data = [
+  { day: "Mon", hour: "8 AM", orders: 38 },
+  { day: "Mon", hour: "12 PM", orders: 64 },
+  { day: "Tue", hour: "8 AM", orders: 42 },
+  { day: "Tue", hour: "12 PM", orders: 71 },
+];
+
+const chartConfig = {
+  orders: { label: "Orders", colors: { light: ["#ecfdf5", "#047857"], dark: ["#052e2b", "#6ee7b7"] } },
+} satisfies ChartConfig;
+
+export function OrdersByHour() {
+  return (
+    <Heatmap
+      data={data}
+      config={chartConfig}
+      xDataKey="day"
+      yDataKey="hour"
+      valueDataKey="orders"
+      className="h-80 w-full"
+    >
+      <Heatmap.XAxis />
+      <Heatmap.YAxis />
+      <Heatmap.Legend minLabel="Slow" maxLabel="Rush" />
+      <Heatmap.Tooltip />
+      <Heatmap.Cells />
+    </Heatmap>
+  );
+}
 ```
 
-```tsx
-<Heatmap
-  data={data}
-  config={chartConfig}
-  xDataKey="day"
-  yDataKey="hour"
-  valueDataKey="requests"
->
-  <Heatmap.Grid />
-  <Heatmap.XAxis />
-  <Heatmap.YAxis />
-  <Heatmap.Legend minLabel="Quiet" maxLabel="Busy" />
-  <Heatmap.Tooltip />
-  <Heatmap.Cells variant="default" />
-</Heatmap>
-```
+- Rows and columns appear in the order their categories first occur in `data`.
+- One color fades from light to full. Several colors run from the lowest value to the highest.
+- A combination with no row is left blank. A row with a `null` value counts as zero, unless you set `statusKey`.
+- With an empty `data` array there are no cells and no message, so show your own.
 
-ECharts renders to a `<canvas>`, so the compound children are declarative configuration rather than live DOM nodes. Colors come from the same theme-aware `ChartConfig` used by every Honest UI chart.
+## Examples
 
-### Blocks Variant
+### Grouped colors
 
-<ComponentPreview title="variant='blocks'" name="ex-blocks-variant-echarts-heatmap" />
+Values fall into a few distinct color groups, which are easier to match to the legend. Use `variant="blocks"` and set the number of groups with `levels`.
 
-The blocks variant divides the value range into discrete buckets and gives each cell more separation. Use `levels` to control how many intensity steps are shown.
+<ComponentPreview title='variant="blocks"' name="ex-blocks-variant-echarts-heatmap" />
 
-### Dense Field
+### Values in cells
 
-<ComponentPreview title="Dense continuous field" name="ex-dense-field-echarts-heatmap" />
+Print the number in each cell when people need to read it. Text is light or dark to suit each cell. Later months have not happened yet, so their cells are blank.
 
-Dense matrices can read like a continuous field by removing cell gaps, using a multi-stop diverging palette, disabling intro animation, and enabling progressive rendering. The vertical calculable legend keeps the full value range visible without competing with the x-axis. This example leaves out per-cell hover interaction so the canvas remains responsive while rendering thousands of cells.
+<ComponentPreview title="Customers still active" name="ex-values-echarts-heatmap" />
 
-### Loading State
+### Adjustable legend
 
-<ComponentPreview title="isLoading='true'" name="ex-loading-state-echarts-heatmap" />
+Drag the handles on the legend to fade cells outside a range. Blue, gray, and orange separate cool rooms from warm ones.
 
-Pass `isLoading` to reserve the chart layout with a neutral cell matrix and the same loading treatment as the other Honest UI charts.
+<ComponentPreview title="Room temperatures" name="ex-legend-echarts-heatmap" />
 
-## API Reference
+### Missing and estimated values
+
+Mark cells that were not measured: a gap, an estimate, an open period, or a forecast. The key and tooltips explain each mark. See <Link href="/docs/charts/data-status">Data Status</Link>.
+
+<ComponentPreview title="Cell status" name="ex-data-status-echarts-heatmap" />
+
+### Thousands of cells
+
+With no gaps, small cells read as a continuous surface. From 3,000 cells up, the chart draws in steps and skips the entrance and hover effects to stay responsive. This example also leaves out the tooltip.
+
+<ComponentPreview title="Elevation scan" name="ex-dense-field-echarts-heatmap" />
+
+### Loading
+
+A gray grid holds the space while data arrives. Match its shape to your data with `loadingColumns` and `loadingRows`.
+
+<ComponentPreview title="Loading" name="ex-loading-state-echarts-heatmap" />
+
+## Accessibility
+
+Screen readers hear one name for the whole chart, so pass an `ariaLabel` that states the main finding and provide a table for individual values. The tooltip, the adjustable legend, and `onCellClick` need a pointer. Choose colors that get steadily lighter or darker.
+
+## API reference
 
 <ApiHeading>Heatmap</ApiHeading>
 
@@ -91,9 +123,6 @@ Pass `isLoading` to reserve the chart layout with a neutral cell matrix and the 
   <ApiRow name="valueDataKey" type="keyof TData & string" required>
     The numeric cell value. The same key should exist in `config`.
   </ApiRow>
-  <ApiRow name="children" type="ReactNode">
-    The composed `Grid`, `XAxis`, `YAxis`, `Legend`, `Tooltip`, and `Cells` parts.
-  </ApiRow>
   <ApiRow name="className" type="string">
     Additional CSS classes for the chart container. Give the chart an explicit height.
   </ApiRow>
@@ -104,7 +133,7 @@ Pass `isLoading` to reserve the chart layout with a neutral cell matrix and the 
     Upper bound of the color scale. Defaults to the largest value in `data`.
   </ApiRow>
   <ApiRow name="animation" type="boolean" default="true">
-    Enables the intro animation. Reduced-motion preferences disable it automatically.
+    Enables the intro animation. Reduced-motion preferences and 3,000 or more cells disable it.
   </ApiRow>
   <ApiRow name="isLoading" type="boolean" default="false">
     Replaces the data with a neutral loading matrix and progress label.
@@ -116,10 +145,10 @@ Pass `isLoading` to reserve the chart layout with a neutral cell matrix and the 
     Number of placeholder rows in the loading matrix.
   </ApiRow>
   <ApiRow name="ariaLabel" type="string">
-    Accessible name for the canvas chart. A descriptive label is generated when omitted.
+    Accessible name for the canvas chart. When omitted, it names the value and the two category fields.
   </ApiRow>
   <ApiRow name="onCellClick" type="(cell: HeatmapCell&lt;TData&gt;) => void">
-    Fires when a cell with `isClickable` enabled is selected.
+    Fires when a cell is clicked and `Cells` has `isClickable`.
   </ApiRow>
   <ApiRow name="statusKey" type="string">
     The row field that holds each value's status. See <Link href="/docs/charts/data-status">Data Status</Link>.
@@ -163,10 +192,10 @@ Pass `isLoading` to reserve the chart layout with a neutral cell matrix and the 
     Formats labels rendered inside cells.
   </ApiRow>
   <ApiRow name="progressive" type="number">
-    Number of cells rendered per progressive chunk. Useful for dense matrices.
+    Number of cells drawn per step. Defaults to 1000 from 3,000 cells up.
   </ApiRow>
   <ApiRow name="progressiveThreshold" type="number">
-    Cell count above which progressive rendering begins.
+    Cell count above which cells are drawn in steps. Defaults to 3000 from 3,000 cells up.
   </ApiRow>
 </ApiTable>
 
@@ -211,7 +240,7 @@ Pass `isLoading` to reserve the chart layout with a neutral cell matrix and the 
 
 <ApiTable>
   <ApiRow name="align" type='"left" | "center" | "right"' default='"center"'>
-    Horizontal alignment of the value scale.
+    Horizontal alignment. A vertical legend set to `center` sits on the right.
   </ApiRow>
   <ApiRow name="orient" type='"horizontal" | "vertical"' default='"horizontal"'>
     Lays the value scale below the chart or beside the matrix.
@@ -220,16 +249,16 @@ Pass `isLoading` to reserve the chart layout with a neutral cell matrix and the 
     Vertical placement of a vertical legend.
   </ApiRow>
   <ApiRow name="calculable" type="boolean" default="false">
-    Adds draggable range handles to a continuous legend.
+    Adds draggable range handles. Default variant only.
   </ApiRow>
   <ApiRow name="realtime" type="boolean" default="false">
     Updates the matrix while a calculable handle moves. Keep this disabled for dense fields to apply the range after dragging.
   </ApiRow>
   <ApiRow name="minLabel" type="string">
-    Custom low-end label for the continuous legend.
+    Low-end label. Default variant only.
   </ApiRow>
   <ApiRow name="maxLabel" type="string">
-    Custom high-end label for the continuous legend.
+    High-end label. Default variant only.
   </ApiRow>
   <ApiRow name="valueFormatter" type="(value: number) => string">
     Formats numeric legend labels.

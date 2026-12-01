@@ -1,13 +1,15 @@
 ---
 title: Magnetic
-description: Add subtle pointer attraction to a child element.
+description: A wrapper that pulls a button or icon gently toward the pointer.
 ---
 
 <ComponentPreview name="magnetic-demo" />
 
 ## Overview
 
-Magnetic is a decorative wrapper that moves toward a fine pointer while hovered. Use it sparingly for prominent actions where the attraction supports focus without changing layout.
+Magnetic makes the element inside it lean toward the mouse while it is hovered, then spring back. Use it for one or two important actions on a page, such as the main button of a hero. The elements around it don't move.
+
+To tilt a whole card instead, use [Tilt Card](/docs/animated/tilt-card).
 
 ## Installation
 
@@ -18,17 +20,33 @@ Magnetic is a decorative wrapper that moves toward a fine pointer while hovered.
 ```tsx
 import { Magnetic } from "@/components/animated/magnetic"
 
-<Magnetic strength={0.3}><button>Open story</button></Magnetic>
+export function OpenStory() {
+  return (
+    <Magnetic>
+      <a href="/story" className="inline-block rounded-full bg-foreground px-5 py-3 text-background">
+        Open story
+      </a>
+    </Magnetic>
+  )
+}
 ```
+
+## Examples
+
+### Strength
+
+`strength` is how far the element follows the pointer. At 0.35, a pointer 20 px from the center pulls it 7 px. Leave space around strong ones so they don't overlap their neighbors.
+
+<ComponentPreview name="magnetic-icons" previewClassName="h-auto min-h-[240px]" />
 
 ## Accessibility
 
-The effect disables itself for touch input and reduced motion. The child remains responsible for semantics, focus styling, accessible naming, and keyboard behavior.
+The effect is off on touch screens and with reduced motion. The wrapper adds no role or focus, so the button or link inside keeps its own.
 
-## API Reference
+## API reference
 
 <ApiTable>
   <ApiRow name="children" type="ReactNode" required>Element that follows the pointer.</ApiRow>
-  <ApiRow name="strength" type="number" default="0.35">Fraction of the pointer offset applied to the child.</ApiRow>
+  <ApiRow name="strength" type="number" default="0.35">Share of the pointer's distance from the center that the child moves. 0 doesn't move.</ApiRow>
   <ApiRow name="className" type="string">Class for the motion wrapper.</ApiRow>
 </ApiTable>

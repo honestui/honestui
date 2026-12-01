@@ -1,7 +1,7 @@
 ---
 title: Test Results
 metaTitle: React Test Results Panel with Suites, Failures, and Rerun
-description: Show a test run with pass, fail, and skip counts, suites that open to their tests, and the error for each failure.
+description: Show what a test run found, with the counts, each group of tests, and the error behind every failure.
 lastModified: "2026-11-26"
 ---
 
@@ -9,52 +9,9 @@ lastModified: "2026-11-26"
 
 ## Overview
 
-Test Results shows what a test run found: how many tests passed, failed, and were skipped, how long it took, and each suite with its tests. A failed test shows its assertion message, the expected and received values, and a few lines of stack.
+Test Results shows what a test run found: how many tests passed, failed, and were skipped, and how long it took. Each group of tests, called a suite, opens to its tests. A failed test shows its message, the expected and received values, and where it failed.
 
-It shows the results you pass. Map your runner's report into suites and tests, and update them as the run progresses.
-
-Use it when an agent runs your test suite and the person needs to see what broke. For a single command's raw output, use [Tool Chips](/docs/ai/tool-chips).
-
-## Anatomy
-
-<Anatomy title="TestResults">
-  <AnatomyItem name="Summary" description="The run's title, its counts in words, the duration, and a slim bar of the proportions" />
-  <AnatomyItem name="Rerun failed" description="A button in the summary, when you handle it and a test has failed" />
-  <AnatomyItem name="Suite" description="A row with the suite's name, file, and counts, which opens to its tests" />
-  <AnatomyItem name="Test" description="A line with its status icon, name, and duration" />
-  <AnatomyItem name="Error" description="Under a failed test: the message, expected and received values, and stack" />
-</Anatomy>
-
-Installing `test-results` brings [Button](/docs/components/button) and [Collapsible](/docs/components/collapsible) along as registry dependencies.
-
-## Behavior
-
-### Counts and bar
-
-The counts are written out, such as "1 failed · 9 passed · 1 skipped · 1.24 s", and the bar beneath them shows the same proportions. Passing tests are drawn in a quiet neutral, so only failures carry color.
-
-Pass `duration` for the run's wall time. Without it, the component adds up the durations of the tests.
-
-### Suites
-
-A suite with a failure opens on its own, including when a test fails after the first render. Other suites stay closed until the person opens them. Set `defaultExpanded` to `"all"` to start with every suite open, or `"none"` to keep them all closed.
-
-### Rerun failed
-
-Pass `onRerunFailed` to show Rerun failed whenever a test has failed. It is called with the ids of the failed tests. Set `running` while your runner works: the button shows Rerunning and is disabled. Updating the tests' statuses is your application's work.
-
-### Statuses
-
-A test is `passed`, `failed`, `skipped`, `running`, or `queued`, so the same component shows a run in progress.
-
-## Accessibility
-
-The results are a labelled region. Each suite is a button that reports whether it is open. Every test's status is in words for screen readers as well as an icon, and the counts line is a polite live region, so a finished rerun is announced. The proportion bar is decorative, since the counts carry the numbers. With reduced motion, running icons do not rotate.
-
-| Key | Action |
-| --- | --- |
-| <kbd>Tab</kbd> | Move to Rerun failed and across suites |
-| <kbd>Enter</kbd> or <kbd>Space</kbd> | Open or close the focused suite, or rerun |
+Use it when an agent runs your tests and the person needs to see what broke. For a command's raw output, use [Terminal Output](/docs/ai/terminal-output). To compare answers from models, use [Eval Compare](/docs/ai/eval-compare).
 
 ## Installation
 
@@ -90,38 +47,67 @@ The results are a labelled region. Each suite is a button that reports whether i
 
 </CodeTabs>
 
+Installing `test-results` also installs [Button](/docs/components/button) and [Collapsible](/docs/components/collapsible).
+
 ## Usage
 
 ```tsx
 import { TestResults } from "@/components/ai/test-results"
 
-<TestResults
-  title="vitest run"
-  duration={report.duration}
-  running={rerun.isPending}
-  suites={report.files.map((file) => ({
-    id: file.path,
-    name: file.name,
-    file: file.path,
-    tests: file.tests.map((test) => ({
-      id: test.id,
-      name: test.name,
-      status: test.state,
-      duration: test.duration,
-      error: test.error && { message: test.error.message, expected: test.error.expected, received: test.error.actual },
-    })),
-  }))}
-  onRerunFailed={(ids) => rerun.mutate(ids)}
-/>
+export function BillingTests({ onRerun }: { onRerun: (ids: string[]) => void }) {
+  return (
+    <TestResults
+      title="vitest run src/billing"
+      duration={1240}
+      suites={[
+        {
+          id: "currency",
+          name: "Currency formatting",
+          file: "src/billing/currency.test.ts",
+          tests: [
+            { id: "usd", name: "formats USD with two decimals", status: "passed", duration: 2 },
+            {
+              id: "jpy",
+              name: "formats JPY without decimals",
+              status: "failed",
+              duration: 3,
+              error: { message: "Expected no decimals.", expected: "¥120", received: "¥120.00" },
+            },
+          ],
+        },
+      ]}
+      onRerunFailed={onRerun}
+    />
+  )
+}
 ```
+
+Suites with a failure start open, and open when a test fails later. `defaultExpanded` changes that. Without `duration`, the component adds up the tests.
+
+`onRerunFailed` receives the ids of the failed tests. Set `running` while your runner works, and update each test's `status` yourself.
 
 ## Examples
 
 ### Run in progress
 
-Tests move from queued to running to their result. The counts and bar follow.
+Tests move from queued to running to their result, and the counts and bar follow.
 
 <ComponentPreview name="test-results-live" previewClassName="h-auto min-h-[300px]" />
+
+### All passed, and nothing found
+
+With no failures, every suite stays closed. A run with no tests says so.
+
+<ComponentPreview name="test-results-passed" previewClassName="h-auto min-h-[260px]" />
+
+## Accessibility
+
+The results are a labelled region. Each suite is a button that reports whether it is open. Every test's status is in words for screen readers as well as an icon, and the counts line is a polite live region, so a finished rerun is announced. With reduced motion, running icons do not rotate.
+
+| Key | Action |
+| --- | --- |
+| <kbd>Tab</kbd> | Move to Rerun failed and across suites |
+| <kbd>Enter</kbd> or <kbd>Space</kbd> | Open or close the focused suite, or rerun |
 
 ## API reference
 
@@ -147,3 +133,4 @@ Accepts native section props beyond those listed.
 | `TestCase` | `id`, `name`, `status`, and optional `duration` (ms) and `error` |
 | `TestError` | `message`, and optional `expected`, `received`, `stack` |
 | `TestStatus` | `"passed"`, `"failed"`, `"skipped"`, `"running"`, or `"queued"` |
+| `TestResultsLabels` | Status words, button text, the words for expected and received, `noTests`, and `formatDuration` |

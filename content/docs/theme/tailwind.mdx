@@ -1,11 +1,11 @@
 ---
 title: Tailwind CSS
-description: Use Honest UI tokens directly in Tailwind CSS v4 utilities, variants, and optional theme aliases.
+description: Use Honest UI's theme tokens in Tailwind CSS v4 classes.
 ---
 
-Honest UI tokens work directly in Tailwind CSS. The copied components already use this approach: they pass each CSS variable through an arbitrary-value utility, so the value still updates at runtime when `data-theme` or a palette attribute changes.
+Put a token inside a Tailwind class and it follows the theme, including light and dark. There is no plugin or config to add.
 
-You do not need a Tailwind plugin or JavaScript config to use an Honest UI token.
+<ComponentPreview name="theme-token-card" previewClassName="h-auto min-h-[220px]" />
 
 ## Use a token directly
 
@@ -30,16 +30,14 @@ export function ProjectCard() {
 }
 ```
 
-This is the default Honest UI convention because it is explicit, works without extra aliases, and keeps the token name visible beside the property it controls.
-
-Tailwind v4 also supports custom-property shorthand. These two classes are equivalent:
+The copied components are written this way. Tailwind v4 has a shorter form that does the same thing:
 
 ```tsx
 <div className="bg-[var(--hui-color-background-base-primary)]" />
 <div className="bg-(--hui-color-background-base-primary)" />
 ```
 
-When the utility namespace is ambiguous, add a CSS data-type hint. For example, `text-*` can mean either color or font size:
+`text-*` can mean a color or a font size, so say which with the short form:
 
 ```tsx
 <p className="text-(color:--hui-color-foreground-base-secondary)">
@@ -51,7 +49,7 @@ When the utility namespace is ambiguous, add a CSS data-type hint. For example, 
 </p>
 ```
 
-The bracket form used in Honest UI source remains valid and is sometimes clearer for arbitrary CSS properties:
+For a CSS property without its own utility, use square brackets around the whole declaration:
 
 ```tsx
 <code
@@ -63,11 +61,11 @@ The bracket form used in Honest UI source remains valid and is sometimes clearer
 />
 ```
 
-See Tailwind's [arbitrary-value documentation](https://tailwindcss.com/docs/adding-custom-styles#using-arbitrary-values) for the framework's complete syntax.
+Tailwind's [arbitrary-value documentation](https://tailwindcss.com/docs/adding-custom-styles#using-arbitrary-values) covers the full syntax.
 
-## Use variants normally
+## Hover, focus, and other states
 
-Token-backed utilities work with responsive, state, group, data, and motion variants like any other Tailwind utility:
+Variants such as `hover:` and `focus-visible:` work as usual:
 
 ```tsx
 <button
@@ -88,7 +86,7 @@ Token-backed utilities work with responsive, state, group, data, and motion vari
 </button>
 ```
 
-Keep complete class names in source. Do not construct classes such as `` `bg-[var(--hui-color-${role})]` `` at runtime because Tailwind cannot detect a class assembled from fragments. Map product states to complete class strings instead:
+Write class names out in full. Tailwind cannot find a class built from pieces, such as `` `bg-[var(--hui-color-${role})]` ``. Keep a map of complete classes instead:
 
 ```tsx
 const statusClass = {
@@ -101,15 +99,11 @@ const statusClass = {
 } as const
 ```
 
-## Add shorter Tailwind aliases
+## Add shorter names
 
-If a small group of roles appears throughout your product code, expose those roles to Tailwind v4 with `@theme inline`. The `inline` option is important because these aliases reference Honest UI variables whose values change by scope.
-
-Add the aliases after your Tailwind import and the Honest UI shared styles in the global stylesheet:
+If you use a few tokens often, give them shorter class names with `@theme inline`. Add this to your global stylesheet, after the Tailwind import and the Honest UI styles. Keep `inline`, or the names will not follow the theme.
 
 ```css
-@import "tailwindcss";
-
 @theme inline {
   --color-hui-surface: var(--hui-color-background-base-primary);
   --color-hui-surface-subtle: var(--hui-color-background-base-secondary);
@@ -130,7 +124,7 @@ Add the aliases after your Tailwind import and the Honest UI shared styles in th
 }
 ```
 
-The aliases create familiar utilities while leaving Honest UI as the source of truth:
+You can now write:
 
 ```tsx
 <article className="rounded-hui-surface border-hui-border bg-hui-surface p-hui-5 text-hui-text shadow-hui-surface">
@@ -138,25 +132,15 @@ The aliases create familiar utilities while leaving Honest UI as the source of t
 </article>
 ```
 
-Do not alias all 247 tokens automatically. A second complete naming system makes theme changes harder to review and can hide whether a class represents a foreground, background, border, or raw palette value. Add aliases for stable product roles; use the direct variable syntax for less common or component-specific values.
+Add names only for tokens you use often. A second name for every token makes theme changes hard to follow.
 
-## Which form to use
+## Dark mode
 
-| Situation | Recommended form | Example |
-| --- | --- | --- |
-| Honest UI component source | Direct variable utility | `bg-[var(--hui-color-background-base-primary)]` |
-| State or responsive variant | Direct variable with a variant | `hover:bg-[var(--hui-color-background-base-primary-hover)]` |
-| Ambiguous Tailwind namespace | Typed custom-property shorthand | `text-(color:--hui-color-foreground-base-primary)` |
-| Frequently repeated product role | `@theme inline` alias | `bg-hui-surface` |
-| CSS property without a suitable utility | Arbitrary property | `[outline:var(--hui-focus-ring)]` |
-
-## Theme switching still happens in CSS
-
-Tailwind generates the utility, but the browser resolves the token. You do not need `dark:` variants when the token already changes with `data-theme`:
+Color tokens change with `data-theme`, so they need no `dark:` variant:
 
 ```tsx
 // The same class resolves correctly in both themes.
 <main className="bg-[var(--hui-color-background-base-primary)] text-[var(--hui-color-foreground-base-primary)]" />
 ```
 
-Use `dark:` only when the layout or property choice itself changes, not when the semantic token already provides the dark value.
+Use `dark:` only for things a token does not cover, such as swapping an image.

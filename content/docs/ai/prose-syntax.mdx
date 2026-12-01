@@ -1,19 +1,38 @@
 ---
 title: Honest Prose Syntax
-description: Restrained syntax colors for Markdown, HTML, React, and server-rendered code.
+description: Color code in Markdown, HTML, React, and server-rendered pages with calm, readable palettes.
 ---
-
-Honest Prose Syntax uses Shiki to recognize code and Honest token roles to style it. Keywords, strings, and functions carry restrained color; comments stay readable. Switching themes changes CSS without tokenizing again.
 
 <ComponentPreview name="prose-syntax-demo" previewClassName="h-auto" />
 
-## Honest Markdown
+## Overview
 
-Highlighting is automatic for fenced code. Import `styles/prose-syntax-theme.css` alongside your existing Prose stylesheet. Set `syntaxHighlighting={false}` to disable it. A custom `renderCodeLine` takes precedence.
+Honest Prose Syntax colors code that people read: replies, docs, previews, and diffs. Keywords, strings, and functions carry restrained color, and comments stay readable. It follows light and dark themes.
 
-## Registry installation
+[Markdown](/docs/ai/markdown) uses it automatically, so you need this page only to change the colors or to color code outside Markdown. For the frame with a Copy button, use [Prose Code Block](/docs/ai/prose-code-block). It also gives a [code editor](#editors) the same colors.
+
+## Installation
+
+Choose the parts you need. Each brings the others it depends on.
+
+| For | Install | Imports from |
+| --- | --- | --- |
+| React | `@honestai/prose-syntax-react` | `@/lib/prose-syntax-react` |
+| Server rendering | `@honestai/prose-syntax`, `@honestai/prose-syntax-theme` | `@/lib/prose-syntax` |
+| Existing HTML in the browser | `@honestai/prose-syntax-browser`, `@honestai/prose-syntax-theme` | `@/lib/prose-syntax-browser` |
+| CodeMirror | `@honestai/prose-syntax-codemirror` | `@/lib/prose-syntax-codemirror` |
+| Monaco and VS Code | `@honestai/prose-syntax-themes` | `@/lib/prose-syntax-themes` |
+| Tailwind v4 without a stylesheet | `@honestai/prose-syntax-tailwind` | `@/lib/prose-syntax-tailwind` |
+
+For React:
 
 <CliBlock commands={["@honestai/prose-syntax-react"]} />
+
+The React and browser parts include a worker file. Keep it beside the other installed files so your bundler can find it.
+
+## Usage
+
+### React
 
 ```tsx
 import { SyntaxCode } from "@/lib/prose-syntax-react"
@@ -22,81 +41,72 @@ import "@/styles/prose-syntax-theme.css"
 <SyntaxCode code={'const name = "Ada"'} language="js" />
 ```
 
-For server-only use, install `@honestai/prose-syntax` and `@honestai/prose-syntax-theme`. For DOM enhancement, install `@honestai/prose-syntax-browser` and the theme. The browser and React integrations include a worker file; keep it beside the installed library files so your bundler can resolve it.
+To lay out the lines yourself, use `useSyntax(code, language)` with `SyntaxLine`, and put the `honest-syntax` class on the code's container. [Prose Code Block](/docs/ai/prose-code-block#usage) shows how.
 
-## npm package
+### Markdown
 
-The package is prepared locally as `@honestui/prose-syntax`; it has not been published. Build it with `npm run syntax:build`, then run `npm pack ./packages/prose-syntax`. Install the resulting tarball in a consuming project. After publication, the same exports will be available under the package name.
+[Markdown](/docs/ai/markdown) needs only the stylesheet. Set `syntaxHighlighting={false}` to turn highlighting off. Your own `renderCodeLine` takes its place.
+
+### Server rendering
+
+`toHtml` returns escaped HTML with no JavaScript for the browser.
 
 ```tsx
-import { SyntaxCode } from "@honestui/prose-syntax/react"
-import "@honestui/prose-syntax/style.css"
-
-<SyntaxCode code={source} language="tsx" />
-```
-
-The core and browser entries do not import React. React is an optional peer dependency for the React entry.
-
-## Server rendering and Markdown pipelines
-
-```ts
-import { createHighlighter } from "@honestui/prose-syntax"
+import { createHighlighter } from "@/lib/prose-syntax"
+import "@/styles/prose-syntax-theme.css"
 
 const highlighter = createHighlighter()
-const html = await highlighter.toHtml(source, { language: "typescript" })
-// Insert this escaped, generated HTML in the server-rendered document.
-// Dispose when the owning build or server lifecycle ends.
-highlighter.dispose()
+
+export async function Code({ source }: { source: string }) {
+  const html = await highlighter.toHtml(source, { language: "typescript" })
+  return <div dangerouslySetInnerHTML={{ __html: html }} />
+}
 ```
 
-In a Next.js server component, render the generated HTML with `dangerouslySetInnerHTML` and import the stylesheet in the layout. Only pass HTML produced by `toHtml`; never interpolate source into markup yourself. The resulting code needs no client highlighting JavaScript.
+Only insert HTML that `toHtml` produced. In a build script, call `highlighter.dispose()` when you are done. To build your own elements, use `highlight`, which returns lines of tokens.
 
-For a Markdown build pipeline, await `toHtml` in the renderer's fenced-code handler. For AST-based pipelines, use `highlight` and create text/span nodes from its token lines instead of reparsing HTML. Preserve the source fence's language label; missing and unknown labels remain plain text.
+### Existing HTML
 
-## Plain HTML
-
-Copy the package's entire `dist` folder to your site's assets. Keep its worker and grammar chunks together. Serve it over HTTP with JavaScript MIME types.
+Mark each code block, then call `highlightAll` in the browser. Encode `<` and `&` in the source.
 
 ```html
-<link rel="stylesheet" href="/assets/prose-syntax/style.css">
 <pre data-honest-syntax><code class="language-js">const name = "Ada"</code></pre>
-<script type="module">
-  import { highlightAll } from '/assets/prose-syntax/prose-syntax-browser.js'
-  await highlightAll(document)
-</script>
 ```
-
-Encode `<` and `&` when writing source directly into HTML. The DOM integration reads `textContent`, never executes source, and can be called again after content changes. It skips applying colors during an active selection; call it again after selection ends if needed. It does not observe or rewrite the entire document automatically.
-
-## Languages and extensions
-
-The default loaders include JavaScript, TypeScript, JSX, TSX, HTML, CSS, JSON, Markdown, Bash, Python, SQL, YAML, Java, C, C++, C#, Go, Rust, PHP, Ruby, Kotlin, Swift, Diff, TOML, and Dockerfile. Each grammar loads only when a block uses it. Aliases include `js`, `ts`, `sh`, `shell`, `zsh`, `py`, `yml`, `md`, `c++`, `cs`, `c#`, `golang`, `rs`, `rb`, `kt`, `patch`, and `docker`. There is no automatic language detection.
-
-Add trusted grammars to a core instance:
 
 ```ts
-const highlighter = createHighlighter({
-  languages: { ruby: () => import('shiki/langs/ruby.mjs') },
-})
+import { highlightAll } from "@/lib/prose-syntax-browser"
+import "@/styles/prose-syntax-theme.css"
+
+await highlightAll(document)
 ```
 
-Custom browser grammar sets use a custom worker supplied through `createSyntaxClient({ workerFactory })` or `createBrowserHighlighter({ workerFactory })`. Never construct grammar imports from code-block text or user-provided URLs.
+It does not watch the page. Call it again after content changes. It skips a block while text in it is selected.
 
-## Themes and Tailwind
+## Examples
 
-The default theme follows `.light`, `.dark`, or the system color scheme. Set `data-syntax-theme="light"` or `"dark"` on a code surface to override it. Use `.honest-syntax` on custom token renderers.
+### Palettes and your own colors
 
-Choose a token palette with `data-syntax-palette="violet"` or `"graphite"` on the code surface. Violet is the default. Graphite stays close to monochrome, with keywords in muted slate. For brand colors, override the `--prose-syntax-*` variables below instead. Each adapts to light and dark mode without changing the frame or retokenizing code.
+Violet is the default. Graphite is close to monochrome. Set `data-syntax-palette` to choose one, or set variables to use your own colors.
 
-```tsx
-<SyntaxCode code={source} language="tsx" data-syntax-palette="graphite" />
-```
+<ComponentPreview name="prose-syntax-colors" previewClassName="h-auto min-h-[560px]" />
 
-In Honest Markdown, use `<Markdown syntaxPalette="graphite">{source}</Markdown>`.
+## Colors
 
-For plain HTML or server-generated markup, set the same attribute on `<pre class="honest-syntax">`. The palettes also work with the generated `syntaxTailwind` utilities. Explicit `--prose-syntax-*` overrides still take precedence.
+| To | Do this |
+| --- | --- |
+| Choose a palette | Set `data-syntax-palette="violet"` or `"graphite"` on the code. In Markdown, pass `syntaxPalette="graphite"`. |
+| Pin light or dark | Set `data-syntax-theme="light"` or `"dark"` on the code. Otherwise it follows `.light`, `.dark`, or the system. |
+| Change one color | Set a variable below on the code or anything around it. |
 
-Override `--prose-syntax-plain`, `comment`, `keyword`, `string`, `constant`, `function`, `type`, `property`, `tag`, and `punctuation` with the same prefix, plus `variable`, `parameter`, `operator`, and `invalid` in editors. Surface variables are `--prose-syntax-background`, `--prose-syntax-highlight`, `--prose-syntax-frame` (the outer shell), `--prose-syntax-rule` (the hairline around the panel), `--prose-syntax-padding`, `--prose-syntax-size`, and `--prose-syntax-leading`. The code font follows `--prose-font-mono`.
+| Variables, each after `--prose-syntax-` | Set |
+| --- | --- |
+| `plain`, `comment`, `keyword`, `string`, `constant`, `function`, `type`, `property`, `tag`, `punctuation` | Text colors |
+| `variable`, `parameter`, `operator`, `invalid` | Text colors that only code editors use |
+| `background`, `highlight` | The code surface, and a highlighted line |
+| `frame`, `rule` | The outer frame, and the hairline inside it |
+| `padding`, `size`, `leading` | Spacing, text size, and line height |
+
+The code font follows `--prose-font-mono`.
 
 ```css
 article {
@@ -105,17 +115,31 @@ article {
 }
 ```
 
-These example overrides are for light surfaces. Check every foreground against the actual background in each theme after customizing.
+Check the contrast of your own colors in light and dark. The colors above suit light surfaces only.
 
-For Tailwind v4 without a stylesheet, install `@honestai/prose-syntax-tailwind`, keep it in Tailwind's source scan, and apply `syntaxTailwind` to each code surface. It is generated from the same CSS, including theme and forced-color rules. This is separate from `proseTailwind` because Code View opts out of ordinary prose styles. The npm equivalent is `import { syntaxTailwind } from "@honestui/prose-syntax/tailwind"`; add the installed package's `dist/prose-syntax-tailwind.js` to Tailwind's `@source` paths because dependencies are normally excluded from scanning.
+With Tailwind v4 and no stylesheet, add the `syntaxTailwind` classes to each code surface and keep the installed file in Tailwind's source scan.
+
+## Languages
+
+JavaScript, TypeScript, JSX, TSX, HTML, CSS, JSON, Markdown, Bash, Python, SQL, YAML, Java, C, C++, C#, Go, Rust, PHP, Ruby, Kotlin, Swift, Diff, TOML, and Dockerfile. Common short names work too, such as `ts`, `py`, `sh`, `yml`, and `c++`. Each grammar loads only when it is used. The language is never guessed, and an unknown one stays plain text.
+
+On the server, add a Shiki grammar:
+
+```ts
+import { createHighlighter } from "@/lib/prose-syntax"
+
+const highlighter = createHighlighter({
+  languages: { lua: () => import("shiki/langs/lua.mjs") },
+})
+```
+
+In the browser, grammars load in a worker, so pass your own with `createBrowserHighlighter({ workerFactory })`. Never build a grammar import from code text or a URL that a user supplied.
 
 ## Editors
 
-Prose Syntax highlights code people read: replies, docs, previews, and diffs. It retokenizes from the top when text changes anywhere but the end, and it has no cursor, folding, or diagnostics. For code people edit, use CodeMirror 6 or Monaco and keep the same colors.
+Use CodeMirror 6 or Monaco for code people edit, and keep the same colors.
 
 <ComponentPreview name="prose-syntax-editor-demo" previewClassName="h-auto" />
-
-In the demo, parameters come from a small scope pass that stands in for a language server, and the only lint rule flags `==`. Each language loads its CodeMirror package when its tab opens.
 
 ### CodeMirror
 
@@ -128,18 +152,22 @@ import { honestCodeMirror } from "@/lib/prose-syntax-codemirror"
 import "@/styles/prose-syntax-theme.css"
 
 new EditorView({
-  parent: element,
+  parent: document.querySelector("#editor")!,
   extensions: [basicSetup, javascript({ typescript: true }), honestCodeMirror({ palette: "graphite" })],
 })
 ```
 
-The extension maps CodeMirror's highlight tags onto the `prose-syntax-*` classes, so palettes, light and dark themes, and `--prose-syntax-*` overrides work as they do in Prose. It styles the gutter, cursor, selection, active line, matching brackets, search matches, panels, and lint underlines from the same variables. Pass `theme: "light"` or `"dark"` to pin a theme. Load another language by adding its `@codemirror/lang-*` package.
+The same palettes, themes, and variables apply. Add a language with its `@codemirror/lang-*` package.
 
-Code the grammar cannot parse is marked invalid: red, with a wavy underline. Pass `parseErrors: false` to leave that to a linter. Diagnostics from `@codemirror/lint` use the invalid color for errors, the constant color for warnings, and the function color for information.
+| Option | Default | Description |
+| --- | --- | --- |
+| `palette` | Violet | `"violet"` or `"graphite"`. |
+| `theme` | Follows the page | Pins `"light"` or `"dark"`. |
+| `parseErrors` | `true` | Marks code the grammar cannot parse in red, with a wavy underline. |
 
-### Parameters and language servers
+### Language servers
 
-Grammars cannot tell a parameter from another variable, so parameters, and any type a language server knows better, come from semantic tokens. Decode a `textDocument/semanticTokens` result and send it to the editor:
+A grammar cannot tell a parameter from another variable. If you have a language server, decode its `textDocument/semanticTokens` result and send it to the editor:
 
 ```ts
 import { decodeSemanticTokens, setSemanticTokens } from "@/lib/prose-syntax-codemirror"
@@ -148,34 +176,71 @@ const tokens = decodeSemanticTokens(result.data, serverCapabilities.semanticToke
 view.dispatch({ effects: setSemanticTokens.of(tokens) })
 ```
 
-Tokens move with edits until the next result arrives. Parameters are italic as well as colored. The `deprecated` modifier strikes text through. Types without a role, such as `label`, keep the grammar's color.
+`result`, `serverCapabilities`, and `view` come from your language client and editor. Parameters are italic as well as colored, and the `deprecated` modifier strikes text through. Tokens move with edits until the next result arrives.
 
 ### Monaco and VS Code
 
-The same palettes ship as literal colors for editors that cannot read CSS variables.
-
 ```ts
 import * as monaco from "monaco-editor"
-import { monacoTheme } from "@honestui/prose-syntax/themes"
+import { monacoTheme } from "@/lib/prose-syntax-themes"
 
 monaco.editor.defineTheme("honest-dark", monacoTheme("violet", "dark"))
-monaco.editor.create(element, { language: "typescript", theme: "honest-dark", "semanticHighlighting.enabled": true })
+monaco.editor.create(document.querySelector("#editor")!, {
+  language: "typescript",
+  theme: "honest-dark",
+  "semanticHighlighting.enabled": true,
+})
 ```
 
-For a VS Code extension, point `contributes.themes` at a file in the package's `dist/themes` folder, such as `honest-violet-dark.json`, or generate one with `vscodeTheme(palette, mode)`. Both themes color parameters when the language service sends semantic tokens. With the registry, install `@honestai/prose-syntax-themes`.
+For a VS Code extension, write the result of `vscodeTheme("violet", "dark")` to a JSON file and point `contributes.themes` at it.
 
-Editors add four roles: `--prose-syntax-variable` (matches plain text by default), `--prose-syntax-parameter`, `--prose-syntax-operator` (matches keywords), and `--prose-syntax-invalid`. With npm, CodeMirror is an optional peer dependency of `@honestui/prose-syntax/codemirror`.
+## Behavior
 
-## Streaming and failure behavior
+Code is always visible as plain text while a grammar loads, or when highlighting fails. While text streams in, completed lines keep their color.
 
-Browser integrations load grammars in a worker, keep completed lines colored, and process only the changed suffix when possible. Pending updates coalesce per session; obsolete results never replace newer text. Source remains visible during loading or failure.
+Input over 200,000 bytes stays plain text. In the browser, a job that takes longer than one second, including startup, is stopped and stays plain.
 
-The default input limit is 200,000 UTF-8 bytes. Worker jobs time out after one second, including cold startup, and the worker is terminated. `createSyntaxClient` and `createBrowserHighlighter` accept `maxBytes`, `timeoutMs`, `workerFactory`, and `onDiagnostic`. Core instances accept `maxBytes`, `languages`, and `onDiagnostic`. Diagnostics contain a reason and language, never the code.
+## Accessibility
 
-Use `dispose()` when an instance is no longer needed. Core streaming callers can pass a stable `session` to `highlight` and call `release(session)` when the block is removed. At most 32 completed-prefix sessions are retained per core instance.
+`SyntaxCode` can take focus, so long lines can be scrolled with the keyboard. It is named "Code" unless you pass `aria-label`. With several blocks on a page, give each its own name.
 
-## Visual review
+The built-in palettes are tested for 4.5:1 text contrast. Your own colors and surfaces are not.
 
-The [syntax comparison](/syntax-review) renders the same JavaScript sample with Honest, Prism, highlight.js, and Shiki in light and dark themes. It is a review aid, not a claim that one library is universally more readable.
+## API reference
 
-The default palette pairs are tested for 4.5:1 text contrast. Keyboard, browser, and assistive-technology checks are separate from palette tests; custom colors and arbitrary host surfaces are not covered by those results.
+### SyntaxCode
+
+Accepts native pre props beyond those listed.
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `code` | string | Required | The source. |
+| `language` | string | None | The language. Without it, the code is plain text. |
+
+### React functions
+
+| Export | Description |
+| --- | --- |
+| `useSyntax(code, language?, enabled?, options?)` | Returns `{ lines, highlighted }`, or undefined until it is ready. Keep `options` the same object between renders. |
+| `SyntaxLine` | Renders one line of `tokens`. |
+
+### Server and browser functions
+
+| Export | Description |
+| --- | --- |
+| `createHighlighter(options?)` | Returns `highlight`, `toHtml`, `release`, and `dispose`. |
+| `highlightAll(root?)` | Colors each `pre[data-honest-syntax] > code` under `root`. |
+| `highlightElement(element)` | Colors one block. |
+| `createBrowserHighlighter(options?)` | Returns `highlightAll`, `highlightElement`, and `dispose` with your options. |
+
+### Options
+
+| Option | For | Default | Description |
+| --- | --- | --- | --- |
+| `maxBytes` | Server, browser | `200000` | Larger input stays plain. |
+| `onDiagnostic` | Server, browser | None | Receives a `reason` and `language`, never the code. |
+| `languages` | Server | Built in | Adds Shiki grammars by name. |
+| `timeoutMs` | Browser | `1000` | How long one job may take. |
+| `workerFactory` | Browser | Included worker | Creates your own worker. |
+
+When you stream with `highlight` on the server, pass the same `session` each time and call `release(session)` when the block is gone. At most 32 sessions are kept.

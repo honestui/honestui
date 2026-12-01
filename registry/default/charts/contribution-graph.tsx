@@ -1,6 +1,7 @@
 "use client";
 
 import {
+  ChartIcons,
   resolveTooltipPosition,
   tooltipIndicatorHtml,
   tooltipRow,
@@ -11,6 +12,7 @@ import {
 } from "@/registry/default/ui/charts/tooltip";
 import {
   buildChartCss,
+  colorVar,
   getColorsCount,
   resolveColors,
   withAlpha,
@@ -477,7 +479,7 @@ export function ContributionGraph<TData extends Record<string, unknown>>({
           return tooltipShell({
             label,
             body: tooltipRow({
-              indicatorHtml: tooltipIndicatorHtml(valueKey, item ? getColorsCount(item) : 1),
+              indicatorHtml: tooltipIndicatorHtml(valueKey, item ? getColorsCount(item) : 1, item?.icon),
               labelText: seriesLabel,
               valueText: tooltip.valueFormatter?.(amount) ?? amount.toLocaleString(),
               dimmed: "",
@@ -579,10 +581,10 @@ export function ContributionGraph<TData extends Record<string, unknown>>({
     if (level === 0) return { background: `color-mix(in srgb, currentColor ${EMPTY_ALPHA * 100}%, transparent)` };
     if (colorsCount > 1) {
       const slot = Math.round(((level - 1) / Math.max(cells.levels - 1, 1)) * (colorsCount - 1));
-      return { background: `var(--color-${valueKey}-${slot})` };
+      return { background: `var(${colorVar(valueKey, slot)})` };
     }
     const alpha = Math.round(levelAlpha(level - 1, cells.levels) * 1000) / 10;
-    return { background: `color-mix(in srgb, var(--color-${valueKey}-0) ${alpha}%, transparent)` };
+    return { background: `color-mix(in srgb, var(${colorVar(valueKey)}) ${alpha}%, transparent)` };
   };
 
   return (
@@ -593,6 +595,7 @@ export function ContributionGraph<TData extends Record<string, unknown>>({
       aria-busy={isLoading}
     >
       <style dangerouslySetInnerHTML={{ __html: css }} />
+      <ChartIcons config={config} />
       <div className="relative min-h-0 w-full flex-1" role="img" aria-label={ariaLabel ?? defaultAriaLabel}>
         <div ref={mountRef} className="h-full min-h-0 w-full" />
         {legend.present && !isLoading && (

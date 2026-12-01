@@ -38,7 +38,7 @@ export default function AlertSuccess() {
       </Field>
       {saved && (
         <Alert variant="success">
-          <CircleCheckIcon />
+          <CircleCheckIcon aria-hidden="true" />
           <AlertTitle>Profile saved</AlertTitle>
           <AlertDescription>
             Your updated name is now visible across the workspace.

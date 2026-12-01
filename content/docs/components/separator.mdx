@@ -1,38 +1,16 @@
 ---
 title: Separator
-description: Divide related sections visually or semantically.
+description: A thin line that divides related content.
 
 links:
   doc: https://base-ui.com/react/components/separator#api-reference
 ---
 
-<ComponentPreview name="separator-demo" />
+<ComponentPreview name="separator-demo" previewClassName="min-h-56 sm:min-h-56" />
 
 ## Overview
 
-Use Separator to mark a boundary between related regions: sections of a settings page, groups inside a toolbar or menu, stats in a row, entries in a timeline. The line says "these things belong together, but they are not the same thing" — it reinforces structure that spacing and headings have already established.
-
-Separators work best sparingly. If a page needs a line between every pair of elements, the real problem is usually missing hierarchy, and no amount of rules will fix it. See [Don't do this](#dont-do-this).
-
-## Anatomy
-
-A separator is a single 1 px line, horizontal by default. The Honest UI wrapper adds two props on top of Base UI: `size` controls how far the line extends (`small` for a fixed stub, `half` for half the container, `full` to span it), and `variant` picks an emphasis from the border tokens (`primary`, `secondary`, `tertiary`), so separators recede or advance with the surrounding content instead of fighting it.
-
-## Usage guidance
-
-Reach for whitespace and headings first; add a separator only when the boundary genuinely improves scanning. Use a container border instead when the division belongs to an edge, such as a card's bottom edge. A vertical separator needs a flex row or another container with height to render against, because a bare vertical line has no intrinsic height.
-
-Because emphasis is a choice, prefer `secondary` or `tertiary` variants for quiet divisions inside dense surfaces and reserve `primary` for major section breaks.
-
-## Accessibility
-
-The component renders `<div role="separator">`, which assistive technology announces as a divider — it is semantic, not decorative. That makes it useful for marking real section boundaries in long forms and menus, where hearing "separator" helps people orient.
-
-It renders as a plain `<div>` rather than `<hr>`, so it inherits theme colors and works anywhere without user-agent style resets. It never receives keyboard focus and has no interactive states.
-
-If a separator is purely decorative — one visual device among several in a layout whose structure is already conveyed by headings — you can silence an individual instance with `role="presentation"` to reduce screen-reader noise. Make that call per instance; the default keeps the semantics.
-
-There is no loading, disabled, or error state — a separator has none by nature, and the component honestly offers nothing more. Colors come from border theme tokens, so every variant adapts to dark mode automatically, and orientation uses logical properties, so lines mirror correctly in right-to-left layouts.
+Separator marks a boundary between groups that belong together: sections of a settings page, stats in a row, items in a toolbar. Try spacing and headings first, and add a line when the boundary still needs to be clearer. Use a container's own border when the line belongs to its edge.
 
 ## Installation
 
@@ -77,14 +55,60 @@ import { Separator } from "@/components/ui/separator";
 ```
 
 ```tsx
-<Separator />
+<div>
+  <p>Profile</p>
+  <Separator className="my-4" />
+  <p>Security</p>
+</div>
 ```
 
-Set `orientation="vertical"` inside a flex row, and reach for `size` when a full-width rule feels heavier than the division deserves.
+For a vertical line, set `orientation="vertical"` in a flex row. It fills the height of the row, or takes an `h-*` class:
+
+```tsx
+<div className="flex items-center gap-4">
+  <span>12 files</span>
+  <Separator orientation="vertical" />
+  <span>4.8 MB</span>
+</div>
+```
+
+## Examples
+
+### Between sections
+
+Lines between blocks of settings, with equal space above and below.
+
+<ComponentPreview name="separator-section-label" previewClassName="min-h-72 sm:min-h-72" />
+
+### Between stats in a row
+
+Vertical lines fill the height of the row.
+
+<ComponentPreview name="separator-vertical-stack" previewClassName="min-h-48 sm:min-h-48" />
+
+### With text in the middle
+
+Two separators around a word, for example between ways to sign in. They are decorative here, so `role="presentation"` hides them from screen readers.
+
+<ComponentPreview name="separator-with-text" previewClassName="min-h-56 sm:min-h-56" />
+
+### Emphasis and length
+
+`variant` sets how strong the line is, from primary (faintest) to tertiary. `size` sets how far it extends: a short stub, half, or the full container.
+
+<ComponentPreview name="separator-variants" previewClassName="min-h-64 sm:min-h-64" />
+
+## Anatomy
+
+A separator is one element: a `div` with `role="separator"`, a hairline (0.5 px) thick.
+
+## Accessibility
+
+Screen readers can announce a separator as a boundary, and report its orientation. It never takes keyboard focus. Pass `role="presentation"` when the line is decoration and the headings already show the structure.
 
 ## Don't do this
 
-### Separator as spacing
+### A line between every item
 
 ```tsx
 // Bad
@@ -92,7 +116,6 @@ Set `orientation="vertical"` inside a flex row, and reach for `size` when a full
   <p>First paragraph</p>
   <Separator className="my-4" />
   <p>Second paragraph</p>
-  <Separator className="my-4" />
 </div>
 ```
 
@@ -104,60 +127,16 @@ Set `orientation="vertical"` inside a flex row, and reach for `size` when a full
 </div>
 ```
 
-Rules between everything add visual noise without adding meaning: screen readers now hear "separator" between paragraphs that were never separate sections, and sighted users scan lines instead of content. Margin and padding group through emptiness; save separators for boundaries that carry structure.
-
-### Vertical separator without height
-
-```tsx
-// Bad
-<div>
-  <span>12 files</span>
-  <Separator orientation="vertical" />
-  <span>4.8 MB</span>
-</div>
-```
-
-```tsx
-// Good
-<div className="flex items-center gap-4">
-  <span>12 files</span>
-  <Separator orientation="vertical" />
-  <span>4.8 MB</span>
-</div>
-```
-
-A vertical line is 1 px wide and zero pixels tall until something stretches it, so outside a flex container it silently disappears — the division vanishes exactly where people expected it. Give the parent a flex context (and items-center alignment) so the line spans the row.
-
-## Examples
-
-### Section label
-
-A heading, a rule, then supporting text: the quiet way to open a settings block.
-
-<ComponentPreview name="separator-section-label" />
-
-### Vertical stack
-
-Stats in a row separated by vertical rules, each with its own breathing room.
-
-<ComponentPreview name="separator-vertical-stack" />
-
-### Timeline
-
-Stages of a process where vertical rules mark progression without implying navigation.
-
-<ComponentPreview name="separator-timeline" />
+Paragraphs are not separate sections. Space groups them without extra lines or announcements.
 
 ## API reference
 
-`Separator` forwards Base UI Separator props (`orientation`, plus native `<div>` props) and adds:
+Accepts Base UI Separator props and native `div` props, plus:
 
-| Prop | Values | Default |
-| --- | --- | --- |
-| `orientation` | `"horizontal"`, `"vertical"` | `"horizontal"` |
-| `size` | `"small"`, `"half"`, `"full"` | `"full"` |
-| `variant` | `"primary"`, `"secondary"`, `"tertiary"` | `"primary"` |
-
-The component renders a `<div role="separator">` with `data-size` and `data-variant` attributes for targeted styling. Decorative instances can opt out of the accessibility tree individually by overriding `role`. Use a heading or landmark instead when the division itself needs a semantic name.
+| Prop | Values | Default | Description |
+| --- | --- | --- | --- |
+| `orientation` | `"horizontal"`, `"vertical"` | `"horizontal"` | Direction of the line |
+| `size` | `"small"`, `"half"`, `"full"` | `"full"` | Length: 20 px, half, or all of the container |
+| `variant` | `"primary"`, `"secondary"`, `"tertiary"` | `"primary"` | Border color, from faint to strong |
 
 See the [Base UI Separator API](https://base-ui.com/react/components/separator#api-reference).

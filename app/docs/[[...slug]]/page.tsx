@@ -1,10 +1,12 @@
 import { DocsTableOfContents } from "@/components/docs/mdx/components/table-of-content";
 import { MDXNavigation } from "@/components/docs/mdx/components/navigation";
+import actions from "@/components/docs/layout/docs-actions.module.css";
 import { DocsThemeCustomizer } from "@/components/docs/layout/docs-theme-customizer";
 import { DocsCopyPage } from "@/components/docs/layout/docs-copy-button";
 import { DocsFigmaButton } from "@/components/docs/layout/docs-figma-button";
 import { getFigmaPageHref } from "@/lib/figma-docs";
 import { findNeighbour } from "fumadocs-core/page-tree";
+import { Changelog, changelogComponents } from "@/components/docs/changelog/changelog";
 import { mdxComponents } from "@/components/docs/mdx";
 import { notFound } from "next/navigation";
 import { absoluteUrl, cn, SITE_URL } from "@/lib/utils";
@@ -115,7 +117,7 @@ function buildDocsJsonLd(page: DocsPage) {
         author: {
           "@type": "Person",
           name: "Connor Love",
-          url: "https://x.com/cando145",
+          url: "https://x.com/connorlove_dev",
         },
         publisher: { "@id": `${SITE_URL}/#organization` },
         isPartOf: { "@id": `${SITE_URL}/#website` },
@@ -146,10 +148,11 @@ export default async function Page(props: { params: Promise<{ slug: string[] }> 
   const links = doc.links;
   const figmaHref = getFigmaPageHref(page.url);
   const isMarketing = page.slugs[0] === "marketing";
+  const isChangelog = page.url === "/docs/changelog";
   const neighbours = findNeighbour(source.pageTree, page.url);
 
   return (
-    <div className="relative mt-10 flex sm:mt-0">
+    <div className="relative flex">
       <Script
         id="docs-jsonld"
         type="application/ld+json"
@@ -163,15 +166,19 @@ export default async function Page(props: { params: Promise<{ slug: string[] }> 
           "docs-container flex flex-col py-12 pb-32",
           // Section previews are drawn at desktop width, so they get the room.
           isMarketing && "max-w-5xl sm:px-8",
+          isChangelog && "max-w-4xl sm:px-8",
         )}
       >
-        <div className={cn("flex flex-row items-start gap-4", figmaHref && "flex-wrap sm:flex-nowrap")}>
-          <div className={cn("flex flex-1 flex-col gap-1", figmaHref && "min-w-0 basis-full sm:basis-auto")}>
-            <h1 className="scroll-m-20 text-3xl font-semibold tracking-tight xl:text-4xl">
-              {doc.title}
-            </h1>
+        {/* Title and actions share a row; the description below spans the full column. */}
+        <div
+          className="grid grid-cols-1 items-start gap-x-4 sm:grid-cols-[minmax(0,1fr)_auto]"
+        >
+          <h1 className="scroll-m-20 text-3xl font-semibold tracking-tight xl:text-4xl">
+            {doc.title}
+          </h1>
+          <div className="row-start-2 mt-2 max-w-2xl sm:col-span-2">
             {doc.description && (
-              <p className="text-muted-foreground mt-1 text-base leading-relaxed text-pretty">{doc.description}</p>
+              <p className="text-muted-foreground text-base leading-relaxed text-pretty">{doc.description}</p>
             )}
             {links && (
               <div className="mt-3 flex flex-row gap-3 select-none">
@@ -189,14 +196,22 @@ export default async function Page(props: { params: Promise<{ slug: string[] }> 
               </div>
             )}
           </div>
-          <div className={cn("flex items-center gap-2", figmaHref && "ml-auto max-w-full shrink-0 flex-wrap justify-end")}>
-            <DocsCopyPage url={absoluteUrl(page.url)} path={page.url} />
-            {figmaHref && <DocsFigmaButton href={figmaHref} title={doc.title} />}
-            {page.slugs[0] === "components" && <DocsThemeCustomizer />}
+          <div className="row-start-3 mt-4 flex max-w-full items-center justify-end sm:col-start-2 sm:row-start-1 sm:mt-0">
+            <div className={actions.bar}>
+              {figmaHref && <DocsFigmaButton href={figmaHref} title={doc.title} />}
+              {page.slugs[0] === "components" && <DocsThemeCustomizer />}
+              <DocsCopyPage url={absoluteUrl(page.url)} path={page.url} />
+            </div>
           </div>
         </div>
         <div className="mt-8 w-full flex-1 text-[15px] text-[var(--hui-color-foreground-base-secondary)] dark:text-[color-mix(in_oklab,var(--hui-color-foreground-base-primary)_90%,transparent)] *:data-[slot=alert]:first:mt-0">
-          <MDX components={mdxComponents} />
+          {isChangelog ? (
+            <Changelog>
+              <MDX components={{ ...mdxComponents, ...changelogComponents }} />
+            </Changelog>
+          ) : (
+            <MDX components={mdxComponents} />
+          )}
         </div>
         <div className="mt-24 flex flex-col gap-8">
           <div className="grid grid-cols-2 gap-4 sm:gap-8">
@@ -236,7 +251,7 @@ export default async function Page(props: { params: Promise<{ slug: string[] }> 
         )}
       >
         {doc.toc?.length ? (
-          <div className="no-scrollbar max-h-[calc(100vh-9rem)] w-64 overflow-y-auto pr-8 pl-4">
+          <div className="no-scrollbar relative max-h-[calc(100vh-9rem)] w-64 overflow-y-auto pr-8 pl-4">
             <DocsTableOfContents toc={doc.toc} />
           </div>
         ) : null}

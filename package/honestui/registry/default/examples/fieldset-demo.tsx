@@ -8,13 +8,13 @@ import { Fieldset, FieldsetLegend } from "@/registry/default/ui/fieldset"
 
 export default function FieldsetDemo() {
   return (
-    <Fieldset>
-      <FieldsetLegend>Billing Details</FieldsetLegend>
+    <Fieldset className="w-full max-w-sm">
+      <FieldsetLegend>Billing details</FieldsetLegend>
       <Field>
         <FieldLabel>Company</FieldLabel>
-        <FieldControl type="text" placeholder="Enter company name" />
+        <FieldControl type="text" placeholder="Aurora Labs" />
         <FieldDescription>
-          The name that will appear on invoices.
+          Appears on every invoice.
         </FieldDescription>
       </Field>
 
@@ -22,10 +22,10 @@ export default function FieldsetDemo() {
         <FieldLabel>Tax ID</FieldLabel>
         <FieldControl
           type="text"
-          placeholder="Enter tax identification number"
+          placeholder="US-123456789"
         />
         <FieldDescription>
-          Your business tax identification number.
+          Needed for tax-exempt purchases.
         </FieldDescription>
       </Field>
     </Fieldset>

@@ -8,10 +8,10 @@ import {
 
 export default function CollapsibleDemo() {
   return (
-    <Collapsible>
-      <CollapsibleTrigger className="inline-flex items-center gap-2 text-sm font-medium data-panel-open:[&_svg]:rotate-180">
+    <Collapsible className="w-full max-w-56">
+      <CollapsibleTrigger className="inline-flex items-center gap-2 text-sm font-medium motion-safe:[&_svg]:transition-transform data-panel-open:[&_svg]:rotate-180">
         Show recovery keys
-        <ChevronDownIcon className="size-4" />
+        <ChevronDownIcon aria-hidden="true" className="size-4" />
       </CollapsibleTrigger>
       <CollapsiblePanel>
         <ul className="flex flex-col gap-1 py-2 text-sm text-muted-foreground">

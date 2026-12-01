@@ -12,6 +12,12 @@ function Separator({
   size?: "small" | "half" | "full"
   variant?: "primary" | "secondary" | "tertiary"
 }) {
+  // A vertical line fills its row even when the row has no set height, where
+  // `h-full` is zero, unless the caller sizes it.
+  const sized =
+    typeof className === "string" &&
+    /(?:^|[\s:])(?:h|min-h|size)-/.test(className)
+
   return (
     <SeparatorPrimitive
       data-slot="separator"
@@ -31,7 +37,10 @@ function Separator({
         size === "half" &&
           "data-[orientation=horizontal]:h-[0.5px] data-[orientation=horizontal]:w-1/2 data-[orientation=vertical]:h-1/2 data-[orientation=vertical]:w-[0.5px]",
         size === "full" &&
-          "data-[orientation=horizontal]:h-[0.5px] data-[orientation=horizontal]:w-full data-[orientation=vertical]:h-full data-[orientation=vertical]:w-[0.5px]",
+          "data-[orientation=horizontal]:h-[0.5px] data-[orientation=horizontal]:w-full data-[orientation=vertical]:w-[0.5px]",
+        size === "full" &&
+          orientation === "vertical" &&
+          (sized ? "h-full" : "min-h-full self-stretch"),
         className
       )}
       {...props}

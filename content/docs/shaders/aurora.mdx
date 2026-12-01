@@ -1,15 +1,15 @@
 ---
 title: Aurora
-description: Layered curtains of light with a bright lower edge, drawn on a transparent background.
+description: Drift curtains of colored light across a section, like the northern lights.
 ---
 
 <ComponentPreview name="aurora-demo" playground />
 
 ## Overview
 
-Aurora draws three overlapping curtains of light. Each one has a bright, slightly soft lower edge that sways with noise, fine vertical rays drifting along it, and a long fade upward. The colors spread left to right across `colorStops`.
+Aurora draws three soft curtains of light with a bright lower edge. The background is transparent, so the light sits over your page color or an image. Use it in a dark hero, a sign-in page, or an announcement.
 
-The background is transparent, so the light sits over whatever is behind the canvas: a dark page color, an image, or another surface. Use it at the top of a dark hero, a sign-in page, or an announcement banner.
+For light that fills the whole surface, use [Mesh Gradient](/docs/shaders/mesh-gradient). For beams from one point, use [Light Rays](/docs/shaders/light-rays).
 
 ## Installation
 
@@ -20,24 +20,36 @@ The background is transparent, so the light sits over whatever is behind the can
 ```tsx
 import { Aurora } from "honestui/shaders"
 
-<div className="h-96 bg-[#0b0f1a]">
-  <Aurora
-    className="size-full"
-    colorStops={["#7ee0c3", "#6aa8f0", "#a58cf0"]}
-    intensity={0.85}
-  />
-</div>
+export function AuroraBackground() {
+  return (
+    <div className="h-96 bg-[#0b0f1a]">
+      <Aurora className="size-full" colorStops={["#7ee0c3", "#6aa8f0", "#a58cf0"]} intensity={0.85} />
+    </div>
+  )
+}
 ```
 
-Aurora reads best on a dark background. On a light page, lower `intensity` and use deeper color stops so the light stays visible.
+## Examples
+
+### Hero
+
+Place the heading below the curtains, where the light has faded.
+
+<ComponentPreview name="aurora-hero" previewClassName="h-auto min-h-[200px]" />
+
+### Light page
+
+On a light background, use deeper colors and a lower `intensity`.
+
+<ComponentPreview name="aurora-light" previewClassName="h-auto min-h-[200px]" />
 
 ## Accessibility
 
-Aurora is decorative and its canvas is hidden from assistive technology. Place text and actions in normal HTML; if text overlaps the light, check its contrast at the brightest point of the curtains.
+The canvas is hidden from screen readers. A still frame shows when the reader prefers reduced motion, and drawing stops while the effect is off screen or the tab is hidden. Without WebGL2 only the container's background shows.
 
-The effect pauses while it is offscreen or the tab is hidden, and shows a still frame when the user prefers reduced motion. Without WebGL2 the container shows only its own background.
+Put text and actions in HTML, and check text that overlaps the light at its brightest point.
 
-## API Reference
+## API reference
 
 <ApiTable>
   <ApiRow name="colorStops" type="string[]" default='["#7ee0c3", "#6aa8f0", "#a58cf0"]'>Two to five hex colors spread from left to right.</ApiRow>

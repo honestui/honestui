@@ -1,15 +1,15 @@
 ---
 title: Hold to Confirm
-description: A button that fills while held, for actions that deserve a moment's thought.
+description: A button people hold down to confirm, for actions that deserve a moment's thought.
 ---
 
 <ComponentPreview name="hold-to-confirm-demo" />
 
 ## Overview
 
-Hold to Confirm replaces a confirmation dialog for destructive or costly actions. People press and hold the button, a fill sweeps across it at a steady pace, and the action runs only when the fill reaches the end. Letting go early rewinds the fill, so nothing happens by accident and there is no extra dialog to dismiss.
+Hold to Confirm replaces a confirmation dialog for serious but routine actions. People press and hold the button while a fill sweeps across it, and the action runs only when the fill reaches the end. Letting go early cancels it.
 
-The fill is a second copy of the label on a solid surface, revealed from the left, so the text changes color exactly where the fill passes it. The fill is linear on purpose: it is a timer, and an eased fill would misreport how much time is left. All labels share one grid cell, so the button keeps the width of the longest label and never resizes under the pointer.
+For actions that can't be undone and affect other people, use an [alert dialog](/docs/components/alert-dialog) that names what will be lost.
 
 ## Installation
 
@@ -20,38 +20,51 @@ The fill is a second copy of the label on a solid surface, revealed from the lef
 ```tsx
 import { HoldToConfirm } from "@/components/animated/hold-to-confirm"
 
-<HoldToConfirm
-  variant="destructive"
-  holdLabel="Keep holding…"
-  confirmedLabel="Deleted"
-  onConfirm={deleteProject}
->
-  Delete project
-</HoldToConfirm>
+export function DeleteProject({ onDelete }: { onDelete: () => void }) {
+  return (
+    <HoldToConfirm
+      variant="destructive"
+      holdLabel="Keep holding…"
+      confirmedLabel="Deleted"
+      onConfirm={onDelete}
+    >
+      Delete project
+    </HoldToConfirm>
+  )
+}
 ```
 
-Set `resetAfter={false}` to keep the confirmed state, for example while the request is in flight and the button is about to unmount:
+The button goes back to its first label 1.6 seconds after confirming. It keeps the width of its longest label, so it never resizes while held. Use `onConfirm` instead of `onClick`: a quick press does nothing.
 
-```tsx
-<HoldToConfirm resetAfter={false} confirmedLabel="Publishing" onConfirm={publish}>
-  Publish to production
-</HoldToConfirm>
-```
+## Examples
+
+### Sizes and disabled
+
+Three sizes in the destructive style, and a disabled button in the default style.
+
+<ComponentPreview name="hold-to-confirm-sizes" previewClassName="h-auto min-h-[200px]" />
+
+### Stay confirmed while work runs
+
+`resetAfter={false}` keeps the confirmed label until you replace the button. A longer `duration` asks for a more deliberate hold.
+
+<ComponentPreview name="hold-to-confirm-publish" previewClassName="h-auto min-h-[260px]" />
 
 ## Accessibility
 
-The control is a native `button`. A visually hidden hint, "Press and hold to confirm" by default, is attached with `aria-describedby`, so screen readers explain the interaction when the button is focused. Change it with `hint` when your label needs a different instruction.
+Screen readers read "Press and hold to confirm" with the button. Change it with `hint`. The confirmed label is announced when the hold completes; pass `confirmedMessage` when the label is not plain text or needs more detail.
 
-Holding Space or Enter works the same as holding the pointer. A quick click or key press does nothing, and keyboard auto-repeat does not restart the hold. Moving the pointer off the button, losing focus, or disabling the button mid-hold lets go. When the hold completes, the confirmed label is announced through a polite live region; pass `confirmedMessage` when the label is not plain text or needs more detail.
+| Key | Action |
+| --- | --- |
+| Hold Space or Enter | Fill the button, and confirm at the end. |
+| Release | Cancel. |
 
-With reduced motion enabled, the fill still runs for the full duration, since it shows how long is left, but it snaps back instead of rewinding and labels change with a short fade instead of a blur. Devices that support vibration give a light tap on confirm.
+Moving the pointer off the button or moving focus away also cancels. With reduced motion, the fill still runs, because it shows how long is left, and it snaps back instead of rewinding.
 
-Use the button for actions that are serious but routine. For actions that cannot be undone and affect other people, a dialog that names what will be lost is still the clearer choice.
-
-## API Reference
+## API reference
 
 <ApiTable>
-  <ApiRow name="children" type="ReactNode">The action label, such as "Delete project".</ApiRow>
+  <ApiRow name="children" type="ReactNode" required>The action label, such as "Delete project".</ApiRow>
   <ApiRow name="holdLabel" type="ReactNode">Label shown while the button is held. Defaults to the action label.</ApiRow>
   <ApiRow name="confirmedLabel" type="ReactNode" default='"Done"'>Label shown, with a check, once the hold completes.</ApiRow>
   <ApiRow name="duration" type="number" default="1200">Milliseconds the button must be held.</ApiRow>

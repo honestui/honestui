@@ -1,13 +1,15 @@
 ---
 title: Light Rays
-description: Cast soft animated rays from any edge or corner.
+description: Cast soft moving rays of light from an edge or corner.
 ---
 
 <ComponentPreview name="light-rays-demo" playground />
 
 ## Overview
 
-Light Rays creates a directional atmospheric wash with controllable spread, length, color, noise, and distortion. It can originate from any edge or corner of its container.
+Light Rays shines soft beams across a section, like a stage light or sun through a window. The rays can start from eight edges and corners, and can turn slightly toward the pointer. Use it on a dark hero, an event page, or a product reveal.
+
+For curtains of color, use [Aurora](/docs/shaders/aurora).
 
 ## Installation
 
@@ -18,22 +20,38 @@ Light Rays creates a directional atmospheric wash with controllable spread, leng
 ```tsx
 import { LightRays } from "honestui/shaders"
 
-<div className="h-80 bg-black">
-  <LightRays
-    className="size-full"
-    raysColor="#b8d6ff"
-    raysOrigin="top-right"
-    lightSpread={0.72}
-    followMouse={false}
-  />
-</div>
+export function RaysBackground() {
+  return (
+    <div className="h-80 bg-black">
+      <LightRays
+        className="size-full"
+        raysColor="#b8d6ff"
+        raysOrigin="top-right"
+        lightSpread={0.72}
+        followMouse={false}
+      />
+    </div>
+  )
+}
 ```
+
+To place content above the rays, give the rays `absolute inset-0` and the content `relative`.
+
+## Examples
+
+### Event hero
+
+Warm rays from above, with the title in the darker lower half.
+
+<ComponentPreview name="light-rays-hero" previewClassName="h-auto min-h-[200px]" />
 
 ## Accessibility
 
-Light Rays ignores pointer events and should stay decorative. Keep the foreground readable without the rays. The component renders a static frame when the user enables reduced motion; use `paused` for application-specific control. Provide a static background when WebGL is unavailable.
+The rays never block clicks, and a still frame shows when the reader prefers reduced motion. Set `paused` to stop them yourself.
 
-## API Reference
+Keep text readable without the rays, and give the parent a background for browsers without WebGL.
+
+## API reference
 
 <ApiTable>
   <ApiRow name="raysOrigin" type='"top-center" | "top-left" | "top-right" | "right" | "left" | "bottom-center" | "bottom-right" | "bottom-left"' default='"top-center"'>Edge or corner that emits the rays.</ApiRow>

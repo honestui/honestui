@@ -4,21 +4,19 @@ metaTitle: React Testimonial Sections
 description: Quotes with attribution, from one signature quote to customer stories with outcomes.
 ---
 
-The examples never use stock portraits. Without a photo, a person gets a quiet tile with their initials, and the picture comes from the customer instead: their product, their building, their bench.
+Customer quotes, with the person's name, role, and company. If you have no photo of the person, the block shows their initials.
 
 ## Signature quote
 
-One quote that deserves the room. The opening mark hangs outside the text, so the lines share one edge.
+One quote at full size. The opening quotation mark sits outside the text, so every line starts at the same edge.
 
 <BlockPreview name="testimonials-signature-quote" />
 
 | Detail | Guidance |
 | --- | --- |
-| Use it for | The point where a page needs a pause. |
+| Best for | The point where a page needs a pause. |
 | Content | A quote of 20 to 35 words. |
 | Optional | The image and the logo. Without an image the quote takes the full width. |
-| States | None. |
-| Requires | [Foundation](/docs/marketing/foundation), [Button](/docs/components/button) |
 | Goes well with | [Asymmetric feature grid](/docs/marketing/features#asymmetric-feature-grid), [Three plans with annual billing](/docs/marketing/pricing#three-plans-with-annual-billing) |
 
 ## Editorial quote grid
@@ -29,11 +27,9 @@ Three quotes that keep their natural lengths. Logos share the top line and names
 
 | Detail | Guidance |
 | --- | --- |
-| Use it for | Three customers with different things to say. |
+| Best for | Three customers with different things to say. |
 | Content | Three quotes of 15 to 35 words. Let one be short. |
 | Optional | The description and the logos. |
-| States | None. |
-| Requires | [Foundation](/docs/marketing/foundation), [Button](/docs/components/button) |
 | Goes well with | [Divided customer grid](/docs/marketing/logos#divided-customer-grid), [Centered questions](/docs/marketing/faqs#centered-questions) |
 
 ## Customer story with results
@@ -44,16 +40,16 @@ Logos work as tabs. Each story has a quote, a person, a picture, and one measure
 
 | Detail | Guidance |
 | --- | --- |
-| Use it for | Three to five customers with results you can state. |
+| Best for | Three to five customers with results you can state. |
 | Content | A quote under 30 words and one outcome each. |
 | Optional | The outcome and the story link. |
 | States | Arrow keys move between stories, Home and End jump. The change is a short fade, and instant with reduced motion. |
-| Requires | [Foundation](/docs/marketing/foundation), [Button](/docs/components/button), [Tabs](/docs/components/tabs) |
+| Also installs | [Tabs](/docs/components/tabs) |
 | Goes well with | [Quiet logo row](/docs/marketing/logos#quiet-logo-row), [Contained action panel](/docs/marketing/ctas#contained-action-panel) |
 
 ## Usage
 
-Every prop has a default, so a block renders as soon as it is installed. Pass your own content to replace it.
+A block works as soon as it is installed, with the example content you see above. Pass your own content to replace it.
 
 ```tsx
 import { TestimonialsSignatureQuote } from "@/components/marketing/testimonials-signature-quote"
@@ -65,16 +61,27 @@ import { TestimonialsSignatureQuote } from "@/components/marketing/testimonials-
 />
 ```
 
-### TestimonialsCustomerStories
+## API reference
 
-<ApiTable>
-  <ApiRow name="stories" type='CustomerStory[]'>A logo, quote, person, image, and optional outcome and link.</ApiRow>
-</ApiTable>
+Props you leave out keep the example content. The grid and the stories also take `title` and `description`. Every block takes `id` and `className`. Link, image, and person shapes are listed under [Content types](/docs/marketing/foundation#content-types).
 
 ### TestimonialsSignatureQuote
 
 <ApiTable>
   <ApiRow name="quote" type='ReactNode'>The words, without quotation marks.</ApiRow>
-  <ApiRow name="person" type='MarketingPerson'>Name, role, company, and optional portrait.</ApiRow>
-  <ApiRow name="image" type='MarketingImage | null'>Pass `null` for a type-only section.</ApiRow>
+  <ApiRow name="person" type='MarketingPerson'>Who said it.</ApiRow>
+  <ApiRow name="logo" type='MarketingLogo'>The customer’s logo.</ApiRow>
+  <ApiRow name="image" type='MarketingImage | null'>The customer’s place or product. Pass `null` to leave it out.</ApiRow>
+</ApiTable>
+
+### TestimonialsEditorialGrid
+
+<ApiTable>
+  <ApiRow name="testimonials" type='GridTestimonial[]'>Three, each with a `quote`, `person`, and optional `logo`.</ApiRow>
+</ApiTable>
+
+### TestimonialsCustomerStories
+
+<ApiTable>
+  <ApiRow name="stories" type='CustomerStory[]'>Three to five, each with an `id`, `logo`, `quote`, `person`, `image`, and optional `outcome` and `link`.</ApiRow>
 </ApiTable>

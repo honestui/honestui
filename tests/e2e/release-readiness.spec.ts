@@ -6,7 +6,8 @@ const analyticsPreferenceStorageKey = "honestui.analytics-enabled.v1";
 function isAnalyticsRequest(url: string) {
   return (
     url.includes("/_vercel/insights/") ||
-    url.includes("va.vercel-scripts.com")
+    url.includes("va.vercel-scripts.com") ||
+    url.includes("collect.connorlove.com/api/")
   );
 }
 
@@ -17,6 +18,9 @@ async function stubAnalyticsEndpoints(page: Page) {
       contentType: "application/javascript",
       status: 200,
     });
+  });
+  await page.route("https://collect.connorlove.com/api/**", async (route) => {
+    await route.fulfill({ body: "", status: 200 });
   });
   await page.route("https://va.vercel-scripts.com/**", async (route) => {
     await route.fulfill({
@@ -32,10 +36,18 @@ async function chooseCustomizerOption(
   label: string,
   option: string,
 ) {
+  const name = new RegExp(`^${option}(?:\\s|$)`);
+  const group = page.getByRole("radiogroup", { name: label });
   const trigger = page.getByRole("combobox", { name: label });
+  await expect(group.or(trigger)).toBeVisible();
+  if (await group.isVisible()) {
+    await group.getByRole("radio", { name }).click();
+    await expect(group.getByRole("radio", { name })).toBeChecked();
+    return;
+  }
   await trigger.click();
   await page
-    .getByRole("option", { name: new RegExp(`^${option}(?:\\s|$)`) })
+    .getByRole("option", { name })
     .click();
   await expect(trigger).toContainText(option);
 }
@@ -186,7 +198,7 @@ test("docs header external links are single interactive elements", async ({
   ).toHaveCount(1);
 });
 
-test("alert dialog has a recognizable docs navigation icon", async ({
+test("the docs sidebar marks the current component", async ({
   page,
 }) => {
   await page.goto("/docs/components/alert-dialog");
@@ -197,7 +209,11 @@ test("alert dialog has a recognizable docs navigation icon", async ({
   });
 
   await expect(alertDialogLink).toBeVisible();
-  await expect(alertDialogLink.locator("svg")).toHaveCount(1);
+  await expect(alertDialogLink).toBeInViewport();
+  await expect(alertDialogLink).toHaveAttribute("aria-current", "page");
+  await expect(
+    page.locator('[data-slot="sidebar-content"] [aria-current="page"]'),
+  ).toHaveCount(1);
 });
 
 test("copy page loads Markdown on demand and recovers from failure", async ({
@@ -302,8 +318,7 @@ test("landing sign-up preview buttons fill their layout columns", async ({
   await page.goto("/");
 
   for (const [name, parentFraction] of [
-    ["Google", 0.47],
-    ["GitHub", 0.47],
+    ["Continue with GitHub", 0.99],
     ["Create account", 1],
   ] as const) {
     const button = page.getByRole("button", { name, exact: true }).first();
@@ -327,7 +342,7 @@ test("landing sign-up preview buttons fill their layout columns", async ({
   }
 });
 
-test("developer resources have a recognizable docs navigation icon", async ({
+test("the docs sidebar opens developer resources", async ({
   page,
 }) => {
   await page.goto("/docs/contributing");
@@ -337,9 +352,12 @@ test("developer resources have a recognizable docs navigation icon", async ({
     exact: true,
   });
   await expect(developerResources).toBeVisible();
+  await expect(developerResources).not.toHaveAttribute("aria-current", "page");
+  await developerResources.click();
   await expect(
-    developerResources.locator('svg[data-icon="book"]'),
-  ).toHaveCount(1);
+    page.getByRole("heading", { level: 1, name: "Developer Resources" }),
+  ).toBeVisible();
+  await expect(developerResources).toHaveAttribute("aria-current", "page");
 });
 
 test("landing example tabs follow native keyboard behavior", async ({
@@ -348,17 +366,17 @@ test("landing example tabs follow native keyboard behavior", async ({
   await page.goto("/");
 
   const tabs = page.getByRole("tablist", { name: "Example app" });
-  const analytics = tabs.getByRole("tab", { name: "Analytics" });
-  const projects = tabs.getByRole("tab", { name: "Projects" });
-  await expect(analytics).toHaveAttribute("aria-selected", "true");
-  await analytics.focus();
-  await analytics.press("ArrowRight");
-  await expect(projects).toBeFocused();
-  await projects.press("Enter");
-  await expect(projects).toHaveAttribute("aria-selected", "true");
+  const studio = tabs.getByRole("tab", { name: "Studio" });
+  const orders = tabs.getByRole("tab", { name: "Orders" });
+  await expect(studio).toHaveAttribute("aria-selected", "true");
+  await studio.focus();
+  await studio.press("ArrowRight");
+  await expect(orders).toBeFocused();
+  await orders.press("Enter");
+  await expect(orders).toHaveAttribute("aria-selected", "true");
   await expect(
-    page.getByRole("link", { name: "Open live app: Project Board" }),
-  ).toHaveAttribute("href", "/examples/project-board");
+    page.getByRole("link", { name: "Open live app: Inventory and Orders" }),
+  ).toHaveAttribute("href", "/examples/inventory-orders");
 });
 
 test("landing header lifts on scroll and offers the hero action", async ({
@@ -372,6 +390,27 @@ test("landing header lifts on scroll and offers the hero action", async ({
   await page.mouse.wheel(0, 1200);
   await expect(header).toHaveAttribute("data-lifted");
   await expect(header.getByRole("link", { name: "Get started" })).toBeVisible();
+});
+
+test("landing header thumb follows the pointer and the keyboard", async ({
+  page,
+}) => {
+  await page.goto("/");
+
+  const nav = page.getByRole("navigation", { name: "Main" });
+  const charts = nav.getByRole("link", { name: "Charts" });
+  const docs = nav.getByRole("link", { name: "Docs" });
+  const at = () => nav.evaluate((node) => node.style.getPropertyValue("--at"));
+  const left = (link: typeof charts) =>
+    link.evaluate((node) => `${(node as HTMLElement).offsetLeft}px`);
+
+  await expect(nav).not.toHaveAttribute("data-reached");
+  await charts.hover();
+  expect(await at()).toBe(await left(charts));
+  await docs.focus();
+  expect(await at()).toBe(await left(docs));
+  await docs.blur();
+  await expect(nav).not.toHaveAttribute("data-reached");
 });
 
 test("landing menu opens, closes with Escape, and returns focus", async ({
@@ -399,9 +438,10 @@ test("landing eases the wheel, and stays native under reduced motion", async ({
 
   await page.emulateMedia({ reducedMotion: "reduce" });
   await expect(html).not.toHaveClass(/\blenis\b/);
-  expect(
-    await page.evaluate(() => document.getAnimations().length),
-  ).toBe(0);
+  // A fade already under way may finish; nothing may start or keep going.
+  await expect
+    .poll(() => page.evaluate(() => document.getAnimations().length), { timeout: 1500 })
+    .toBe(0);
 });
 
 test("landing stays where it was after a reload", async ({ page }) => {
@@ -466,24 +506,59 @@ test("landing carousel drags, loops, and never opens an app by accident", async 
 
   const tabs = page.getByRole("tablist", { name: "Example app" });
   const selected = tabs.getByRole("tab", { selected: true });
-  await page.mouse.move(1000, 450);
+  await page.mouse.move(700, 450);
   await page.mouse.down();
-  await page.mouse.move(600, 450, { steps: 10 });
+  await page.mouse.move(300, 450, { steps: 10 });
   await page.mouse.up();
-  await expect(selected).toHaveText("Projects");
+  await expect(selected).toHaveText("Orders");
   expect(new URL(page.url()).pathname).toBe("/");
 
   await page.getByRole("button", { name: "Previous app" }).click();
   await page.getByRole("button", { name: "Previous app" }).click();
-  await expect(selected).toHaveText("Studio");
-  await page.getByRole("button", { name: "Next app" }).click();
   await expect(selected).toHaveText("Analytics");
+  await page.getByRole("button", { name: "Next app" }).click();
+  await expect(selected).toHaveText("Studio");
   await page.waitForTimeout(1200);
   await page.evaluate(() => window.scrollTo({ top: 760, behavior: "instant" }));
   const stage = (await page.locator("[data-slide]").first().locator("..").boundingBox())!;
   await page.mouse.click(stage.x + stage.width - 20, stage.y + stage.height / 2);
-  await expect(selected).toHaveText("Projects");
+  await expect(selected).toHaveText("Orders");
   expect(new URL(page.url()).pathname).toBe("/");
+});
+
+test("landing app names drag, loop, and bring their app to the front", async ({ page }) => {
+  test.slow();
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/");
+  const tabs = page.getByRole("tablist", { name: "Example app" });
+  const selected = tabs.getByRole("tab", { selected: true });
+  await page.getByRole("link", { name: /^Open live app/ }).scrollIntoViewIfNeeded();
+  await page.waitForTimeout(3200);
+
+  await tabs.getByRole("tab", { name: "Orders" }).click();
+  await expect(selected).toHaveText("Orders");
+  // A busy machine draws fewer frames, so wait for the name itself rather than the clock.
+  const settled = async () => {
+    await expect.poll(async () => Math.abs(((await selected.boundingBox())?.x ?? Infinity) - 115), { timeout: 15_000 }).toBeLessThan(3);
+  };
+  await settled();
+
+  // A drag that starts on another name moves one step; it is not a press on that name.
+  const box = (await tabs.getByRole("tab", { name: "Observability" }).boundingBox())!;
+  await page.mouse.move(box.x + 100, box.y + box.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(box.x + 420, box.y + box.height / 2, { steps: 10 });
+  await page.mouse.up();
+  await expect(selected).toHaveText("Studio");
+
+  // Every selected name ends up on the page's left edge, however it was reached.
+  for (const key of ["ArrowLeft", "ArrowLeft", "ArrowRight", "ArrowRight", "ArrowRight"]) {
+    await selected.press(key);
+    await settled();
+    await expect(selected).toBeFocused();
+  }
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0);
 });
 
 test("landing edit switches change the component and its source", async ({
@@ -501,6 +576,23 @@ test("landing edit switches change the component and its source", async ({
   await expect
     .poll(async () => (await button.boundingBox())!.height)
     .toBeGreaterThan(before);
+});
+
+test("landing edits are wired to the lines they change", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/");
+  const edits = page.getByRole("group", { name: "Edits to Button" });
+  await edits.scrollIntoViewIfNeeded();
+  const wires = page.locator("[data-code] + svg > g");
+  const shown = () => wires.evaluateAll((groups) => groups.map((group) => (group as SVGElement).style.opacity).join());
+  await expect.poll(shown).toBe("1,0,0");
+  await edits.getByText("Round the corners").click();
+  await expect.poll(shown).toBe("0,0,0");
+  await edits.getByText("Make it taller").click();
+  await expect.poll(shown).toBe("0,1,0");
+  // Scrolled out of the file's window, the wire has nothing to reach.
+  await page.getByRole("region", { name: "Source of Button" }).evaluate((element) => element.scrollTo({ top: 0, behavior: "instant" }));
+  await expect.poll(shown).toBe("0,0,0");
 });
 
 test("landing source folds long class strings without removing them", async ({
@@ -532,24 +624,93 @@ test("landing loads no docs code until a link is pointed at", async ({
   expect(docs).toEqual([]);
 });
 
-test("landing agent tabs switch what you copy without moving the page", async ({
-  page,
-}) => {
+test("landing lists every way for an agent to connect", async ({ page }) => {
   await page.goto("/");
-  const tabs = page.getByRole("tablist", { name: "Ways to connect" });
-  await expect(page.getByRole("button", { name: "Copy https://www.honestui.com/mcp" })).toBeVisible();
-  const height = () => page.evaluate(() => document.documentElement.scrollHeight);
-  const before = await height();
+  for (const command of [
+    "https://www.honestui.com/mcp",
+    "curl https://www.honestui.com/api/v1/registry/switch",
+    "npx honestui@latest add switch --dry-run",
+  ]) {
+    await expect(page.getByRole("button", { name: `Copy ${command}`, exact: true })).toBeVisible();
+  }
+  await expect(page.getByRole("link", { name: "OpenAPI" })).toHaveAttribute("href", "/openapi.json");
+});
 
-  await tabs.getByRole("tab", { name: "MCP server" }).press("ArrowRight");
-  await expect(tabs.getByRole("tab", { name: "REST API" })).toHaveAttribute("aria-selected", "true");
-  await expect(page.getByRole("link", { name: "OpenAPI" })).toBeVisible();
-  await expect(page.getByRole("link", { name: "Server card" })).toBeHidden();
-  expect(await height()).toBe(before);
+test("landing agent section asks the site for real", async ({ page }) => {
+  await page.goto("/");
+  const response = page.getByRole("region", { name: "Response" });
+  await page.getByRole("button", { name: "Run MCP server" }).click();
+  await expect(response.getByRole("status")).toContainText(/^200 in \d+ ms/);
+  await expect(response).toContainText("list_registry_items");
+  await page.getByRole("button", { name: "Run Markdown" }).click();
+  await expect(response).toContainText("# Switch");
+});
 
-  await tabs.getByRole("tab", { name: "CLI" }).click();
-  await expect(page.getByRole("region", { name: "CLI result" })).toContainText("components/ui/switch.tsx");
-  expect(await height()).toBe(before);
+test("landing product builds itself, then takes an invite", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/");
+  const title = page.getByRole("heading", { name: "From one button to a whole product." });
+  await title.scrollIntoViewIfNeeded();
+  const product = page.getByLabel("Sample product");
+  await expect(product).toHaveAttribute("inert", "", { timeout: 15_000 });
+  await page.evaluate(() => {
+    const stage = document.querySelector("[data-scene-start]")!.closest<HTMLElement>("[style*='--p']")!;
+    const track = stage.parentElement!;
+    const top = track.getBoundingClientRect().top + window.scrollY;
+    window.scrollTo({ top: top + track.offsetHeight - stage.offsetHeight - 90, behavior: "instant" });
+  });
+  await expect(product).not.toHaveAttribute("inert");
+  await product.getByRole("button", { name: "Send invite" }).click();
+  await expect(product.getByRole("cell", { name: "mae@osier.example" })).toBeVisible();
+  await expect(product.getByText("14 of 15")).toBeVisible();
+});
+
+test("landing product is complete and usable under reduced motion", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/");
+  await page.getByRole("heading", { name: "From one button to a whole product." }).scrollIntoViewIfNeeded();
+  await expect(page.getByRole("group", { name: "Sample product" }).getByRole("button", { name: "Send invite" })).toBeVisible({ timeout: 15_000 });
+});
+
+test("landing questions open one at a time and show their evidence", async ({ page }) => {
+  await page.goto("/");
+  const section = page.getByRole("region", { name: "Good questions. Honest answers." });
+  const first = section.getByRole("button", { name: "What is Honest UI?" });
+  await expect(first).toHaveAttribute("aria-expanded", "true");
+  const accessible = section.getByRole("button", { name: "Are Honest UI components accessible?" });
+  await accessible.focus();
+  await accessible.press("Enter");
+  await expect(accessible).toHaveAttribute("aria-expanded", "true");
+  await expect(first).toHaveAttribute("aria-expanded", "false");
+  await expect(section.getByText("npx honestui@latest add switch")).toBeHidden();
+  await section.getByRole("switch", { name: "Email alerts" }).click();
+  await expect(section.getByText("off", { exact: true })).toBeVisible();
+});
+
+test("landing divider trades the interface for its source", async ({ page }) => {
+  await page.goto("/");
+  const divider = page.getByRole("slider", { name: "Interface or source of Creative Studio" });
+  const before = Number(await divider.getAttribute("aria-valuenow"));
+  await divider.focus();
+  await divider.press("ArrowLeft");
+  expect(Number(await divider.getAttribute("aria-valuenow"))).toBeLessThan(before);
+  await divider.press("End");
+  await expect(divider).toHaveAttribute("aria-valuenow", "100");
+});
+
+test("landing runs the example under the pointer and still scrolls", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/");
+  await page.waitForTimeout(3200);
+  await expect(page.locator("iframe")).toHaveCount(0);
+  await page.mouse.move(400, 750);
+  const app = page.frameLocator('iframe[name="honest-ui-live"]');
+  await expect(app.getByRole("heading", { level: 1 })).toBeVisible({ timeout: 15_000 });
+  await page.waitForTimeout(1200);
+  await page.mouse.wheel(0, 300);
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(200);
 });
 
 test("landing accent control recolors the wave", async ({ page }) => {
@@ -571,6 +732,71 @@ test("landing accent control recolors the wave", async ({ page }) => {
   await bar.getByRole("button", { name: "Reset" }).click();
   await expect(code).toBeHidden();
   await expect(bar.getByRole("button", { name: "Copy attributes" })).toBeDisabled();
+});
+
+test("landing closing names a component and installs the one it names", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/");
+
+  const closing = page.getByRole("region", { name: "Start with one component." });
+  const command = closing.locator("code");
+  await closing.scrollIntoViewIfNeeded();
+  await expect(command).toHaveText("npx honestui@latest add button");
+
+  await closing.getByRole("button", { name: "button. Show another component" }).click();
+  await expect(command).toHaveText("npx honestui@latest add dialog");
+  await closing.getByRole("button", { name: "dialog. Show another component" }).focus();
+  await page.keyboard.press("Enter");
+  await expect(command).toHaveText("npx honestui@latest add slider");
+  await expect(closing.getByRole("button", { name: "Copy npx honestui@latest add slider" })).toBeVisible();
+});
+
+test("landing command copies from its button and from its text", async ({
+  context,
+  page,
+}) => {
+  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  await page.goto("/");
+
+  const command = "npx honestui@latest init";
+  const button = page.getByRole("button", { name: `Copy ${command}`, exact: true }).first();
+  const row = button.locator("xpath=ancestor::div[1]");
+  const clipboard = () => page.evaluate(() => navigator.clipboard.readText());
+
+  await button.focus();
+  await page.keyboard.press("Enter");
+  await expect(row.getByRole("status")).toHaveText("Copied");
+  expect(await clipboard()).toBe(command);
+
+  await expect(row).not.toHaveAttribute("data-copied");
+  await page.evaluate(() => navigator.clipboard.writeText(""));
+  await row.locator("code").click();
+  await expect(row).toHaveAttribute("data-copied");
+  expect(await clipboard()).toBe(command);
+});
+
+test("landing headline is a switch that lets the sea in and out", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/");
+
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Honest UI: Good interfaces. Honest code.");
+  const sea = page.getByRole("switch", { name: "Sea" });
+  const code = page.locator("code").filter({ hasText: "checked={" }).first();
+  const tide = page.locator("[data-tide]").first();
+  await expect(sea).toBeChecked();
+  await expect(code).toContainText("checked={true}");
+  const bottom = () => tide.evaluate((el) => el.getBoundingClientRect().bottom);
+  expect(await bottom()).toBeGreaterThan(600);
+
+  await sea.click();
+  await expect(code).toContainText("checked={false}");
+  await expect.poll(bottom).toBeLessThanOrEqual(0);
+
+  await sea.focus();
+  await page.keyboard.press("Space");
+  await expect(sea).toBeChecked();
+  await expect.poll(bottom).toBeGreaterThan(600);
 });
 
 test("published comparisons are discoverable while drafts stay private", async ({
@@ -635,6 +861,30 @@ test("published comparisons are discoverable while drafts stay private", async (
   await expect(page.locator("body")).not.toContainText("example-library");
 });
 
+test("comparison switch moves the highlight to the other library", async ({
+  page,
+}) => {
+  await page.goto("/compare/mantine");
+
+  const switches = page.getByRole("switch", { name: "Highlight Mantine instead of HonestUI" });
+  const sides = page.locator("[data-side]").first();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("HonestUI vs Mantine");
+  await expect(switches).toHaveCount(2);
+  await expect(sides).toHaveAttribute("data-side", "honest");
+
+  await switches.first().focus();
+  await page.keyboard.press("Space");
+  await expect(sides).toHaveAttribute("data-side", "other");
+  await expect(switches.last()).toBeChecked();
+
+  // Every section of the guide is still there, whatever it is laid out as.
+  for (const name of ["The short answer", "Quick comparison", "When HonestUI fits better", "When Mantine fits better", "Common questions"]) {
+    await expect(page.getByRole("heading", { name, exact: true })).toBeVisible();
+  }
+  await page.getByRole("button", { name: "Which library is better for charts?" }).click();
+  await expect(page.getByText("Mantine's chart package mostly uses Recharts.")).toBeVisible();
+});
+
 test("blur token previews compare sharp and blurred halves", async ({
   page,
 }) => {
@@ -669,7 +919,7 @@ test("every theme customizer dimension updates previews and persists", async ({
   await page.goto("/docs/components/button");
   await page.getByRole("button", { name: "Customize" }).click();
 
-  await chooseCustomizerOption(page, "Colors", "Orange");
+  await chooseCustomizerOption(page, "Accent color", "Orange");
   await chooseCustomizerOption(page, "Typography", "Classic Serif");
   await chooseCustomizerOption(page, "Spacing", "Relaxed");
   await chooseCustomizerOption(page, "Radius", "Large");
@@ -709,7 +959,7 @@ test("theme customization reaches dialog and select portal content", async ({
 }) => {
   await page.goto("/docs/components/dialog");
   await page.getByRole("button", { name: "Customize" }).click();
-  await chooseCustomizerOption(page, "Style", "Editorial");
+  await chooseCustomizerOption(page, "Style preset", "Editorial");
   await page.getByRole("button", { name: "Done" }).click();
 
   await page.getByRole("button", { name: "Open Dialog" }).first().click();

@@ -8,13 +8,17 @@ import {
   InputGroupAddon,
   InputGroupInput,
 } from "@/registry/default/ui/input-group";
+import { Label } from "@/registry/default/ui/label";
 
 export default function InputGroupKbd() {
+  const id = React.useId();
   const inputRef = React.useRef<HTMLInputElement>(null);
 
   React.useEffect(() => {
     function onKeyDown(event: KeyboardEvent) {
-      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
+      const target = event.target as HTMLElement;
+      const typing = target.closest("input, textarea, [contenteditable]");
+      if (event.key === "/" && !typing) {
         event.preventDefault();
         inputRef.current?.focus();
       }
@@ -24,23 +28,23 @@ export default function InputGroupKbd() {
   }, []);
 
   return (
-    <div className="w-full max-w-sm space-y-2">
-      <label className="text-sm font-medium" htmlFor="command-query">
-        Search commands
-      </label>
+    <div className="grid w-full max-w-sm gap-2">
+      <Label htmlFor={id}>
+        Search orders
+      </Label>
       <InputGroup>
         <InputGroupAddon>
           <SearchIcon aria-hidden="true" />
         </InputGroupAddon>
         <InputGroupInput
           ref={inputRef}
-          id="command-query"
+          id={id}
           type="search"
-          placeholder="Jump to a component"
+          placeholder="Order number or customer"
         />
         <InputGroupAddon align="inline-end">
           <kbd className="bg-muted text-muted-foreground pointer-events-none inline-flex h-5 select-none items-center gap-1 rounded border px-1.5 font-mono text-[10px] font-medium">
-            ⌘K
+            /
           </kbd>
         </InputGroupAddon>
       </InputGroup>

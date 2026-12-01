@@ -1,5 +1,15 @@
+import { useId } from "react"
+
 import { Input } from "@/registry/default/ui/input"
+import { Label } from "@/registry/default/ui/label"
 
 export default function InputFile() {
-  return <Input className="w-full max-w-64" type="file" aria-label="File" />
+  const id = useId()
+
+  return (
+    <div className="grid w-full max-w-64 gap-2">
+      <Label htmlFor={id}>Profile photo</Label>
+      <Input id={id} type="file" accept="image/*" />
+    </div>
+  )
 }

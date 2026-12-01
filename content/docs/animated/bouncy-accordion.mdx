@@ -1,13 +1,15 @@
 ---
 title: Bouncy Accordion
-description: A connected accordion whose rows separate and settle around expanded content.
+description: A list of rows that open one at a time, pulling apart with a soft bounce.
 ---
 
 <ComponentPreview name="bouncy-accordion-demo" />
 
 ## Overview
 
-Use Bouncy Accordion for a short list of mutually exclusive details. Opening a row separates it from its neighbors and reveals its content with coordinated layout motion.
+Bouncy Accordion is a short list of rows that expand in place. The rows sit together as one card. Opening a row pulls it away from its neighbors and reveals its details, and only one row is open at a time.
+
+Use it for three to six short sections, such as settings or order details. For several rows open at once, use [Accordion](/docs/components/accordion).
 
 ## Installation
 
@@ -17,21 +19,52 @@ Use Bouncy Accordion for a short list of mutually exclusive details. Opening a r
 
 ```tsx
 import { BouncyAccordion } from "@/components/animated/bouncy-accordion"
+import { CreditCard, ShieldCheck } from "honestui/icons"
 
-<BouncyAccordion items={items} defaultValue="payment" />
+const items = [
+  {
+    id: "payment",
+    title: "Payment method",
+    description: "Change the card used for your team plan.",
+    icon: <CreditCard className="size-4" />,
+  },
+  {
+    id: "security",
+    title: "Security checks",
+    description: "Review sign-in devices and backup codes.",
+    icon: <ShieldCheck className="size-4" />,
+  },
+]
+
+export function AccountDetails() {
+  return <BouncyAccordion items={items} defaultValue="payment" />
+}
 ```
+
+Give every row an icon: the details are indented to line up under a title that has one. Titles stay on one line and are cut off when they don't fit.
+
+## Examples
+
+### Always one row open
+
+`collapsible={false}` stops the open row from closing on its own. A description can hold any content, such as a link, and the last row is disabled.
+
+<ComponentPreview name="bouncy-accordion-order" />
 
 ## Accessibility
 
-Each row uses a button with `aria-expanded` and `aria-controls`; the panel is a labeled region. Disabled rows stay out of the interaction path, and reduced motion removes spring movement.
+Each row is a button that reports whether it is open, and its panel is a region named by the row's title. Disabled rows can't be focused. With reduced motion, rows open without movement.
 
-## API Reference
+Links and fields inside a closed panel can't be focused until it opens.
+
+## API reference
 
 <ApiTable>
-  <ApiRow name="items" type="BouncyAccordionItem[]" required>Rows with `id`, `title`, optional `description`, `icon`, and `disabled`.</ApiRow>
-  <ApiRow name="value" type="string | null">Controlled open row.</ApiRow>
-  <ApiRow name="defaultValue" type="string | null" default="null">Initially open row.</ApiRow>
+  <ApiRow name="items" type="BouncyAccordionItem[]" required>Rows with `id`, `title`, and optional `description`, `icon`, and `disabled`.</ApiRow>
+  <ApiRow name="value" type="string | null">The open row's id, when you control it.</ApiRow>
+  <ApiRow name="defaultValue" type="string | null" default="null">The row open at first.</ApiRow>
   <ApiRow name="onValueChange" type="(value: string | null) => void">Runs when the open row changes.</ApiRow>
   <ApiRow name="collapsible" type="boolean" default="true">Lets the open row close without opening another.</ApiRow>
+  <ApiRow name="className" type="string">Class for the root element.</ApiRow>
   <ApiRow name="classNames" type="BouncyAccordionClassNames">Classes for the root, item, trigger, icon, title, chevron, content, and description slots.</ApiRow>
 </ApiTable>

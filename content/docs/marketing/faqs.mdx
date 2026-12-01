@@ -4,7 +4,7 @@ metaTitle: React FAQ Sections
 description: Accordion and open question sections with readable answers and generous targets.
 ---
 
-Write the question the way a person would ask it, then answer in the first sentence.
+Questions people ask before they buy, with short answers. Write each question the way a person would ask it, then answer in the first sentence.
 
 ## Centered questions
 
@@ -14,11 +14,11 @@ A narrow list under a short heading. The whole row opens the answer.
 
 | Detail | Guidance |
 | --- | --- |
-| Use it for | Short landing pages. |
+| Best for | Short landing pages. |
 | Content | Five to eight questions. Answers of one to three sentences. |
 | Optional | The description and `defaultOpen`. |
 | States | Enter and Space open a row. Several can be open at once. |
-| Requires | [Foundation](/docs/marketing/foundation), [Accordion](/docs/components/accordion), [Button](/docs/components/button) |
+| Also installs | [Accordion](/docs/components/accordion) |
 | Goes well with | [Usage-based pricing](/docs/marketing/pricing#usage-based-pricing), [Editorial closing statement](/docs/marketing/ctas#editorial-closing-statement) |
 
 ## Split questions with contact
@@ -29,11 +29,11 @@ The heading stays beside the questions as they scroll, with people to ask undern
 
 | Detail | Guidance |
 | --- | --- |
-| Use it for | Long pages and pricing pages. |
+| Best for | Long pages and pricing pages. |
 | Content | Five to eight questions and one to three names. |
 | Optional | The contact panel and `defaultOpen`. |
 | States | Enter and Space open a row. The left column is sticky on desktop. |
-| Requires | [Foundation](/docs/marketing/foundation), [Accordion](/docs/components/accordion), [Button](/docs/components/button) |
+| Also installs | [Accordion](/docs/components/accordion) |
 | Goes well with | [Three plans with annual billing](/docs/marketing/pricing#three-plans-with-annual-billing), [Closing message with product crop](/docs/marketing/ctas#closing-message-with-product-crop) |
 
 ## Open question grid
@@ -44,16 +44,15 @@ Every answer in view. For a few questions that all deserve reading.
 
 | Detail | Guidance |
 | --- | --- |
-| Use it for | Four to six short answers. |
+| Best for | Four to six short answers. |
 | Content | Four to six. Answers under 40 words. |
 | Optional | The description. |
-| States | None. |
-| Requires | [Foundation](/docs/marketing/foundation), [Accordion](/docs/components/accordion), [Button](/docs/components/button) |
+| Also installs | [Accordion](/docs/components/accordion) |
 | Goes well with | [Single offer](/docs/marketing/pricing#single-offer), [Studio inquiry](/docs/marketing/contact#studio-inquiry) |
 
 ## Usage
 
-Every prop has a default, so a block renders as soon as it is installed. Pass your own content to replace it.
+A block works as soon as it is installed, with the example content you see above. Pass your own content to replace it.
 
 ```tsx
 import { FaqSplit } from "@/components/marketing/faq-split"
@@ -65,10 +64,27 @@ import { FaqSplit } from "@/components/marketing/faq-split"
 />
 ```
 
+## API reference
+
+Props you leave out keep the example content. Every block also takes `title`, `description`, `id`, and `className`. Link, image, and person shapes are listed under [Content types](/docs/marketing/foundation#content-types).
+
+### FaqCentered
+
+<ApiTable>
+  <ApiRow name="questions" type='MarketingQuestion[]'>Five to eight questions.</ApiRow>
+  <ApiRow name="defaultOpen" type='number'>The position of the question to open first, starting at 0. All start closed without it.</ApiRow>
+</ApiTable>
+
 ### FaqSplit
 
 <ApiTable>
-  <ApiRow name="questions" type='MarketingQuestion[]'>A question and an answer. Answers can hold paragraphs and links.</ApiRow>
-  <ApiRow name="defaultOpen" type='number' default='0'>The question to open at first.</ApiRow>
-  <ApiRow name="contact" type='object'>People, a title, a description, and a link.</ApiRow>
+  <ApiRow name="questions" type='MarketingQuestion[]'>Five to eight questions.</ApiRow>
+  <ApiRow name="defaultOpen" type='number' default='0'>The position of the question to open first, starting at 0.</ApiRow>
+  <ApiRow name="contact" type='{ people, title, description, link }'>Who to ask when the list does not answer.</ApiRow>
+</ApiTable>
+
+### FaqOpenGrid
+
+<ApiTable>
+  <ApiRow name="questions" type='MarketingQuestion[]'>Four to six questions with short answers.</ApiRow>
 </ApiTable>

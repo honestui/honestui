@@ -1,22 +1,24 @@
 ---
 title: Theme
 metaTitle: Honest UI theme system
-description: Set up Honest UI's CSS-first theme system and understand how its semantic tokens, palettes, and scopes work.
+description: Set the colors, type, spacing, corners, and effects that every Honest UI component shares.
 ---
 
-Honest UI components get their color, typography, spacing, radius, and effects from CSS custom properties. The component code stays readable because each property describes a role—such as a primary background or regular body text—instead of repeating a raw value.
+<ComponentPreview name="theme-scopes" previewClassName="h-auto min-h-[420px]" />
 
-There is no required Honest UI theme provider. You own the stylesheet and choose how your application writes the theme attributes.
+Every component takes its look from one shared set of named values, called tokens. Change a token and every component that uses it changes too. The four panels above are the same code in four themes.
 
-## Start with the shared styles
+Tokens are plain CSS variables that start with `--hui-`, such as `--hui-color-background-base-primary`. You own the stylesheet, and there is no theme provider to install.
 
-Running `init` installs the shared style setup into the global stylesheet recorded in `components.json`:
+## Set up the theme
+
+Running `init` installs the shared styles into the global stylesheet recorded in `components.json`:
 
 ```bash
 npx honestui@latest init
 ```
 
-Set a color theme on a shared ancestor. The document element is the simplest place for an application-wide theme:
+Then choose a theme on the root element:
 
 ```html
 <html data-theme="light">
@@ -24,45 +26,35 @@ Set a color theme on a shared ancestor. The document element is the simplest pla
 </html>
 ```
 
-Use `data-theme="dark"` for the dark color theme. Honest UI has one component style, so there is no style attribute to choose: controls are 36px with 14px labels, corners are rounded, hairlines are pale, and fields carry a faint shadow. For denser screens, use a `compact` [density scope](/docs/components/density).
+Use `data-theme="dark"` for dark mode. If you use a theme library, configure it to write `light` or `dark` to `data-theme`. Honest UI does not save the choice, follow the system setting, or handle hydration for you.
 
-If a theme library controls your application, configure it to write `light` or `dark` to `data-theme`. Honest UI does not manage persistence, system-theme detection, or hydration for you.
+## Theme attributes
 
-## Use tokens with Tailwind CSS
+Three attributes change the palette. Put all three on the same element.
 
-Honest UI components use Tailwind CSS v4 utilities with the CSS variables passed as arbitrary values. No plugin or Tailwind JavaScript config is required:
+| Attribute | Values | Without it |
+| --- | --- | --- |
+| `data-theme` | `light`, `dark` | Required. Colors do not resolve without it. |
+| `data-accent-color` | `indigo`, `orange`, `mint` | Blue accent |
+| `data-gray-color` | `gray`, `mauve`, `slate`, `sage` | Gray |
 
-```tsx
-<div
-  className="
-    rounded-[var(--hui-radius-3)]
-    border border-[var(--hui-color-border-base-primary)]
-    bg-[var(--hui-color-background-base-secondary)]
-    p-[var(--hui-space-5)]
-    text-[var(--hui-color-foreground-base-primary)]
-    shadow-[var(--hui-shadow-feather)]
-  "
-/>
+You can also set them on part of a page. Everything inside takes that theme:
+
+```html
+<section
+  data-theme="dark"
+  data-accent-color="mint"
+  data-gray-color="sage"
+>
+  <!-- Dark, with a mint accent -->
+</section>
 ```
 
-The utility is generated at build time; the browser resolves the variable at runtime. That means the same class responds to light, dark, and nested theme scopes without a `dark:` duplicate. Read [Tailwind CSS](/docs/theme/tailwind) for custom-property shorthand, variants, type hints, and optional `@theme inline` aliases.
+For tighter or roomier controls, use a [density scope](/docs/components/density).
 
-## How the token system works
+## Use a token
 
-Every public token begins with `--hui-`; `hui` stands for Honest UI. The prefix makes ownership clear when Honest UI variables sit beside product tokens or variables from another library.
-
-Tokens move from shared scales to roles used by components:
-
-| Layer | Examples | What it controls |
-| --- | --- | --- |
-| Palette values | `--hui-neutral-9`, `--hui-accent-10` | Theme-specific source colors |
-| Semantic colors | `--hui-color-background-base-primary`, `--hui-color-foreground-danger-primary` | Meaningful surface, content, border, and status roles |
-| Spacing | `--hui-space-3`, `--hui-space-7` | Gaps, padding, control sizes, and layout rhythm |
-| Radius | `--hui-radius-2`, `--hui-radius-full` | Corners, pills, and circular shapes |
-| Typography | `--hui-font-body`, `--hui-font-size-regular` | Type families, sizes, weights, line heights, and tracking |
-| Effects | `--hui-shadow-floating`, `--hui-focus-ring` | Elevation, focus, motion, pressed feedback, and blur |
-
-Use semantic tokens in component code. Palette values are implementation details for building or replacing a color system; they should not decide what a component means.
+Name the token wherever you would write a color or a size:
 
 ```css
 .account-card {
@@ -75,42 +67,24 @@ Use semantic tokens in component code. Palette values are implementation details
 }
 ```
 
-## Theme attributes
+The class adapts to light and dark on its own, so it needs no separate dark rule. To use tokens in utility classes, see [Tailwind CSS](/docs/theme/tailwind).
 
-The shared styles respond to three attributes. Put attributes that belong to one scope on the same element.
+## Kinds of tokens
 
-| Attribute | Supported values | Default behavior |
+Color tokens are named for their job, such as a danger border or primary text, so the name still makes sense when the palette changes.
+
+| Kind | Example | Where to read more |
 | --- | --- | --- |
-| `data-theme` | `light`, `dark` | Required to resolve theme colors; also sets `color-scheme` for native controls |
-| `data-accent-color` | `indigo`, `orange`, `mint` | Without an override, the theme uses the built-in blue accent |
-| `data-gray-color` | `gray`, `mauve`, `slate`, `sage` | Without an override, the theme uses gray |
+| Colors | `--hui-color-foreground-danger-primary` | [Colors](/docs/theme/colors) |
+| Typography | `--hui-font-size-regular` | [Typography](/docs/theme/typography) |
+| Spacing | `--hui-space-5` | [Spacing](/docs/theme/spacing) |
+| Radius | `--hui-radius-3` | [Radius](/docs/theme/radius) |
+| Effects | `--hui-shadow-floating` | [Effects](/docs/theme/effects) |
+| Raw palette | `--hui-accent-10` | Only for building a palette. Use color tokens in components. |
 
-For example, this scope uses the dark theme with a mint accent and sage neutrals:
+## Change a token
 
-```html
-<section
-  data-theme="dark"
-  data-accent-color="mint"
-  data-gray-color="sage"
->
-  <!-- Every Honest UI token in this subtree resolves from this scope. -->
-</section>
-```
-
-Nested scopes work through normal CSS inheritance. A child scope can preview a different theme without changing the rest of the page. Keep all three attributes together when a scope changes more than one dimension so its behavior is obvious in the markup.
-
-## Choose the right theme page
-
-- [Colors](/docs/theme/colors) explains semantic roles, palettes, overlays, and visualization colors.
-- [Tailwind CSS](/docs/theme/tailwind) shows how to use tokens in utilities and register shorter aliases.
-- [Typography](/docs/theme/typography) covers the Geist family, body and title scales, weights, line heights, and tracking.
-- [Spacing](/docs/theme/spacing) documents the 17-step spacing scale and how to choose a step.
-- [Radius](/docs/theme/radius) documents the radius scale and what replaced the earlier `data-style` values.
-- [Effects](/docs/theme/effects) covers shadows, focus rings, pressed feedback, motion, and blur.
-
-## Customize without losing meaning
-
-Override a semantic token at the narrowest scope that owns the decision:
+Override a token for the whole product, or for one area:
 
 ```css
 .billing-area {
@@ -119,6 +93,6 @@ Override a semantic token at the narrowest scope that owns the decision:
 }
 ```
 
-Keep the token name when the meaning stays the same. Change component classes when the decision belongs to one component. Add a product token when the value represents a new reusable concept that Honest UI does not already name.
+Keep the name when the meaning stays the same. If only one component should change, edit that component instead. [Styling](/docs/styling) helps you choose.
 
-After any theme change, test default, hover, active, focus, disabled, and invalid states in both color themes. Check text and non-text contrast, visible keyboard focus, forced colors, reduced motion, and zoomed layouts before shipping.
+After a change, check text contrast, keyboard focus, and the hover, disabled, and invalid states in both themes.

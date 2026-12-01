@@ -1,7 +1,7 @@
 ---
 title: Prose Code Block
 metaTitle: React Code Block for Markdown and Chat Replies
-description: Code in a document, framed like the docs' code blocks, with its language and a copy button.
+description: A block of code in a document or chat reply, with its language and a copy button.
 lastModified: "2026-11-04"
 ---
 
@@ -9,42 +9,9 @@ lastModified: "2026-11-04"
 
 ## Overview
 
-Prose Code Block shows code that belongs in a document: a fenced block in [Markdown](/docs/ai/markdown), or a code block a model generated in a chat reply. A shell holds the language and Copy; the code sits in a panel inside it.
+Prose Code Block shows a piece of code inside text, with its language or file name and a Copy button. [Markdown](/docs/ai/markdown) already uses it for code in a reply, so you need it only when you lay out the text yourself.
 
-It does not highlight syntax itself. Pass `renderLine` and `codeClassName="honest-syntax"` to color it with [Honest Prose Syntax](/docs/ai/prose-syntax), as Markdown does. For a file an agent wrote or changed, with line numbers or a diff, use [Code View](/docs/ai/code-view).
-
-## Anatomy
-
-<Anatomy title="ProseCodeBlock">
-  <AnatomyItem name="Shell" description="The frame, with the language or file name, your actions, and Copy" />
-  <AnatomyItem name="Panel" description="The code, in a scrolling block with a hairline edge" />
-</Anatomy>
-
-Installing `prose-code-block` brings [Button](/docs/components/button) along as a registry dependency.
-
-## Behavior
-
-### Copy
-
-Copy puts the code on the clipboard, and its label reads "Copied" with a check for a moment. If the browser refuses clipboard access, the block says "Copy failed" instead of pretending it worked. Copy is always visible, so it works with touch and keyboard as well as a pointer.
-
-### Actions
-
-`actions` puts your own controls in the shell, before Copy. Pass a button for each action your application handles, such as downloading the file.
-
-### Long lines
-
-Lines do not wrap. The panel scrolls sideways, with a thin scrollbar and a fade at the end edge while more is out of view.
-
-## Accessibility
-
-The block is a figure with the language or file name as its caption. When its lines are wider than the panel, the panel can take focus, so a keyboard user can scroll them, and it is named by the same label. A block that fits adds no tab stop. Copy is a button with a visible "Copy" label, and it announces "Copied" or "Copy failed" through a polite status.
-
-| Key | Action |
-| --- | --- |
-| <kbd>Tab</kbd> | Move to your actions, then Copy, then the code when it scrolls |
-| Arrow keys | Scroll the focused code |
-| <kbd>Enter</kbd> or <kbd>Space</kbd> | Copy |
+It does not color the code itself. For a file an agent wrote or changed, with line numbers or a diff, use [Code View](/docs/ai/code-view).
 
 ## Installation
 
@@ -64,7 +31,7 @@ The block is a figure with the language or file name as its caption. When its li
 
 <Steps>
 
-<Step>Add the components it is built from.</Step>
+<Step>Add the component it is built from.</Step>
 
 <CliBlock commands={["button"]} />
 
@@ -84,17 +51,60 @@ The block is a figure with the language or file name as its caption. When its li
 
 ```tsx
 import { ProseCodeBlock } from "@/components/ai/prose-code-block"
-import { SyntaxLine, useSyntax } from "@/lib/prose-syntax-react"
 
-const syntax = useSyntax(code, "ts")
-
-<ProseCodeBlock
-  label="export.ts"
-  code={code}
-  codeClassName="honest-syntax"
-  renderLine={(line, index) => (syntax?.lines[index] ? <SyntaxLine tokens={syntax.lines[index]} /> : line)}
-/>
+<ProseCodeBlock label="export.ts" code={'const total = rows.reduce(sum, 0)'} />
 ```
+
+To color the code, install [Honest Prose Syntax](/docs/ai/prose-syntax) with `@honestai/prose-syntax-react`, import its stylesheet, and pass `renderLine`:
+
+```tsx
+import { ProseCodeBlock } from "@/components/ai/prose-code-block"
+import { SyntaxLine, useSyntax } from "@/lib/prose-syntax-react"
+import "@/styles/prose-syntax-theme.css"
+
+function HighlightedCode({ code }: { code: string }) {
+  const syntax = useSyntax(code, "ts")
+
+  return (
+    <ProseCodeBlock
+      label="export.ts"
+      code={code}
+      codeClassName="honest-syntax"
+      renderLine={(line, index) =>
+        syntax?.lines[index] ? <SyntaxLine tokens={syntax.lines[index]} /> : line
+      }
+    />
+  )
+}
+```
+
+## Examples
+
+### Plain text and long lines
+
+Without `renderLine`, the code stays one color. Lines do not wrap. The block scrolls sideways, with a fade at the edge while more is out of view.
+
+<ComponentPreview name="prose-code-block-plain" previewClassName="h-auto min-h-[200px]" />
+
+### Your own actions
+
+`actions` puts your own controls before Copy.
+
+<ComponentPreview name="prose-code-block-actions" previewClassName="h-auto min-h-[220px]" />
+
+## Behavior
+
+After a copy, the icon is a check for a moment. If the browser refuses clipboard access, "Copy failed" appears under the code.
+
+## Accessibility
+
+The block is a figure with the language or file name as its caption. When its lines are wider than the block, the code can take focus and be scrolled with the keyboard. Copy is an icon button named "Copy", and "Copied" or "Copy failed" is announced.
+
+| Key | Action |
+| --- | --- |
+| <kbd>Tab</kbd> | Move to your actions, then Copy, then the code when it scrolls |
+| Arrow keys | Scroll the focused code |
+| <kbd>Enter</kbd> or <kbd>Space</kbd> | Copy |
 
 ## API reference
 

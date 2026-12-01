@@ -17,7 +17,7 @@ const data = Array.from({ length: columns + 1 }, (_, x) =>
     return {
       x,
       y,
-      elevation: Math.max(1, Math.min(1, 0.6 + wave)),
+      elevation: Math.max(0, Math.min(1, 0.5 + wave)),
     };
   }),
 ).flat();

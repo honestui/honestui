@@ -1,6 +1,6 @@
 ---
 title: Action Swap
-description: Cycle an action's label and icon with blur, roll, or letter-cascade transitions.
+description: A button whose label and icon change with a blur, a roll, or a letter-by-letter cascade.
 links:
   github: https://github.com/honestui/honestui/blob/main/registry/default/animated/action-swap.tsx
 ---
@@ -9,7 +9,9 @@ links:
 
 ## Overview
 
-Use Action Swap when one compact control moves through a small, predictable set of related modes. The button can animate its label, icon, or both while preserving a stable hit target.
+Action Swap is one button that moves through a few named states, such as Follow and Following, or Copy and Copied. Each click animates the old label and icon out and the next ones in, and the button glides to its new width.
+
+Use it for two to four closely related states. To show a status people can't click, use [Status Pill](/docs/animated/status-pill). To let people choose between views, use [Animated Tabs](/docs/animated/animated-tabs).
 
 ## Installation
 
@@ -25,24 +27,47 @@ const items = [
   { id: "paused", label: "Digest paused" },
 ]
 
-<ActionSwapButton items={items} animation="cascade" />
+export function DigestButton() {
+  return <ActionSwapButton items={items} animation="cascade" />
+}
 ```
 
-Use `ActionSwapText` and `ActionSwapIcon` directly when another control owns the interaction. The `action-swap-blur`, `action-swap-roll`, and `action-swap-cascade` entry points provide fixed-animation wrappers.
+The button starts on the first item and moves to the next one on every click. `cascade` needs a plain-text label; other content rolls instead.
+
+To animate text or an icon inside a control of your own, use `ActionSwapText` and `ActionSwapIcon`. The `action-swap-blur`, `action-swap-roll`, and `action-swap-cascade` files export the same three parts with the animation already set.
+
+## Examples
+
+### Styles and sizes
+
+Four styles, three text sizes, icon-only buttons, and a disabled button.
+
+<ComponentPreview name="action-swap-styles" previewClassName="h-auto min-h-[220px]" />
+
+### Save button
+
+Set `value` to choose the state yourself and `cycle={false}` so a click doesn't advance it. Here the button shows that work is in progress, then that it finished.
+
+<ComponentPreview name="action-swap-save" previewClassName="h-auto min-h-[220px]" />
 
 ## Accessibility
 
-Keep every state label specific. Icon-only items need an `ariaLabel`. Reduced-motion users receive an immediate, legible state change without the full transition.
+The visible label is the button's name. An icon-only button uses the item's `ariaLabel`, or its label when that is plain text. With reduced motion, the new state appears at once.
 
-## API Reference
+A label change is not announced on its own. When it reports a result, such as Saved, repeat it in an element with `role="status"`.
+
+## API reference
 
 <ApiTable>
   <ApiRow name="items" type="ActionSwapItem[]" required>Ordered states with an `id`, visible `label`, optional `icon`, and optional `ariaLabel`.</ApiRow>
-  <ApiRow name="value" type="string">Controlled active item id.</ApiRow>
-  <ApiRow name="defaultValue" type="string">Initial item id for uncontrolled use.</ApiRow>
-  <ApiRow name="onValueChange" type="(value, item) => void">Runs after the active item changes.</ApiRow>
+  <ApiRow name="value" type="string">The active item's id, when you control it.</ApiRow>
+  <ApiRow name="defaultValue" type="string" default="first item">The item shown at first.</ApiRow>
+  <ApiRow name="onValueChange" type="(value, item) => void">Called when a click moves to another item.</ApiRow>
   <ApiRow name="animation" type='"blur" | "roll" | "cascade"' default='"blur"'>Transition used for the label and icon.</ApiRow>
   <ApiRow name="variant" type='"primary" | "secondary" | "outline" | "ghost"' default='"secondary"'>Visual emphasis of the button.</ApiRow>
-  <ApiRow name="size" type='"sm" | "md" | "lg" | "icon"' default='"md"'>Button size.</ApiRow>
+  <ApiRow name="size" type='"sm" | "md" | "lg" | "icon"' default='"md"'>Button size. `icon` is square.</ApiRow>
+  <ApiRow name="iconOnly" type="boolean" default='size === "icon"'>Hides the label.</ApiRow>
   <ApiRow name="cycle" type="boolean" default="true">Advances to the next item when clicked.</ApiRow>
 </ApiTable>
+
+Other `button` attributes are passed through. `ActionSwapText` and `ActionSwapIcon` take `value` (changing it plays the swap), `children`, `animation`, and `className`.

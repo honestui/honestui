@@ -3,6 +3,7 @@
 import React, { useEffect, useRef } from 'react';
 import { Renderer, Program, Mesh, Triangle } from 'ogl';
 import { usePrefersReducedMotion } from './use-prefers-reduced-motion';
+import { ShaderContainerStyle, shaderClass } from "./shader-container";
 
 export interface GradientBlindsProps {
   className?: string;
@@ -466,20 +467,20 @@ void main() {
   ]);
 
   return (
-    <div
-      aria-hidden="true"
-      ref={containerRef}
-      className={`relative size-full overflow-hidden ${className ?? ''}`.trim()}
-      style={{
-        position: 'relative',
-        width: '100%',
-        height: '100%',
-        overflow: 'hidden',
-        ...(mixBlendMode && {
-          mixBlendMode: mixBlendMode as React.CSSProperties['mixBlendMode']
-        })
-      }}
-    />
+    <>
+      <ShaderContainerStyle />
+      <div
+        aria-hidden="true"
+        ref={containerRef}
+        className={shaderClass(className)}
+        style={{
+          overflow: 'hidden',
+          ...(mixBlendMode && {
+            mixBlendMode: mixBlendMode as React.CSSProperties['mixBlendMode']
+          })
+        }}
+      />
+    </>
   );
 };
 

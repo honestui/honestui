@@ -40,7 +40,7 @@ export default function FormServerError() {
     setPending(false);
     setStatus(
       serverErrors.username
-        ? "The name was rejected. Pick another and resubmit."
+        ? ""
         : `Reserved ${username}.`,
     );
   };
@@ -51,7 +51,8 @@ export default function FormServerError() {
         <FieldLabel>Username</FieldLabel>
         <FieldControl
           name="username"
-          placeholder="ada"
+          placeholder="Try “admin”"
+          required
           autoComplete="off"
           onChange={() => {
             setErrors((current) =>
@@ -59,7 +60,7 @@ export default function FormServerError() {
             );
           }}
         />
-        <FieldError>{errors.username}</FieldError>
+        <FieldError match={Boolean(errors.username)}>{errors.username}</FieldError>
       </Field>
       <Button type="submit" disabled={pending}>
         {pending && (

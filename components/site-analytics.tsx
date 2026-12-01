@@ -3,10 +3,8 @@
 import { Analytics as VercelAnalytics } from "@vercel/analytics/next";
 import { useEffect, useState } from "react";
 
-import { Button } from "@/components/ui/button";
+import { ANALYTICS_PREFERENCE_STORAGE_KEY } from "@/lib/analytics-preference";
 
-const ANALYTICS_PREFERENCE_STORAGE_KEY =
-  "honestui.analytics-enabled.v1";
 const ANALYTICS_PREFERENCE_EVENT =
   "honestui:analytics-preference-changed";
 
@@ -46,7 +44,7 @@ function readAnalyticsState(): Exclude<AnalyticsState, undefined> {
   }
 }
 
-function writeAnalyticsPreference(enabled: boolean) {
+export function writeAnalyticsPreference(enabled: boolean) {
   try {
     if (enabled) {
       window.localStorage.removeItem(ANALYTICS_PREFERENCE_STORAGE_KEY);
@@ -62,7 +60,7 @@ function writeAnalyticsPreference(enabled: boolean) {
   );
 }
 
-function useAnalyticsState() {
+export function useAnalyticsState() {
   const [state, setState] = useState<AnalyticsState>(undefined);
 
   useEffect(() => {
@@ -97,6 +95,8 @@ function filterAnalyticsEvent<Event extends { url: string }>(
   event: Event,
 ): Event | null {
   if (!readAnalyticsState().enabled) return null;
+  // An example running inside the landing page is not a visit.
+  if (window.name === "honest-ui-live") return null;
 
   try {
     const url = new URL(event.url);
@@ -110,54 +110,19 @@ function filterAnalyticsEvent<Event extends { url: string }>(
 
 export function SiteAnalytics() {
   const state = useAnalyticsState();
+  const enabled = state?.enabled;
 
-  return state?.enabled ? (
+  // ScopeKit's own script is already running, or was kept from starting in the head.
+  useEffect(() => {
+    if (enabled === undefined || window.name === "honest-ui-live") return;
+    const { scopekit } = window as Window & {
+      scopekit?: { enable?: () => void; disable?: () => void };
+    };
+    if (enabled) scopekit?.enable?.();
+    else scopekit?.disable?.();
+  }, [enabled]);
+
+  return enabled ? (
     <VercelAnalytics beforeSend={filterAnalyticsEvent} />
   ) : null;
-}
-
-export function AnalyticsPreferences() {
-  const state = useAnalyticsState();
-  const status = !state
-    ? "Loading your preference."
-    : state.browserPrivacySignal
-      ? "Analytics are disabled because your browser sends a privacy signal."
-      : state.enabled
-        ? "Aggregate traffic analytics are enabled."
-        : "Aggregate traffic analytics are disabled.";
-
-  return (
-    <section
-      aria-labelledby="analytics-preferences-title"
-      className="flex flex-wrap items-center justify-between gap-x-10 gap-y-6 rounded-[20px] bg-[var(--hui-color-background-base-secondary)] p-6 sm:p-10"
-    >
-      <div>
-        <h2
-          className="text-[clamp(22px,2.3vw,32px)] leading-[1.2] font-medium tracking-[-0.032em]"
-          id="analytics-preferences-title"
-        >
-          Analytics preference
-        </h2>
-        <p
-          className="mt-2 text-base text-[var(--hui-color-foreground-base-secondary)]"
-          role="status"
-        >
-          {status}
-        </p>
-      </div>
-      {/* Holds its place while the preference loads. */}
-      <div className="min-h-12">
-        {state ? (
-          <Button
-            className="h-12 px-6 text-base"
-            disabled={state.browserPrivacySignal}
-            onClick={() => writeAnalyticsPreference(!state.enabled)}
-            variant={state.enabled ? "outline" : "default"}
-          >
-            {state.enabled ? "Disable analytics" : "Enable analytics"}
-          </Button>
-        ) : null}
-      </div>
-    </section>
-  );
 }

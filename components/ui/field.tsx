@@ -1,17 +1,49 @@
 "use client"
 
+import * as React from "react"
 import { Field as FieldPrimitive } from "@base-ui/react/field"
 
 import { cn } from "@/lib/utils"
 
-function Field({ className, ...props }: FieldPrimitive.Root.Props) {
+// Set while the Field's own `invalid` prop is on, so FieldError can show.
+const FieldInvalidContext = React.createContext(false)
+
+function Field({
+  className,
+  actionsRef,
+  onInvalidCapture,
+  ...props
+}: FieldPrimitive.Root.Props) {
+  const ownActionsRef = React.useRef<FieldPrimitive.Root.Actions | null>(null)
+  const actions = actionsRef ?? ownActionsRef
+
   return (
-    <FieldPrimitive.Root
-      data-slot="field"
-      className={cn(
-        "flex w-full flex-col gap-[var(--hui-space-2)]",
-        className
-      )}
+    <FieldInvalidContext.Provider value={!!props.invalid && !props.disabled}>
+      <FieldPrimitive.Root
+        data-slot="field"
+        actionsRef={actions}
+        // The browser fires `invalid` on the control when it stops a submit.
+        // Checking the field then shows FieldError in a plain form too.
+        onInvalidCapture={(event) => {
+          onInvalidCapture?.(event)
+          actions.current?.validate()
+        }}
+        className={cn(
+          "flex w-full flex-col gap-[var(--hui-space-2)]",
+          className
+        )}
+        {...props}
+      />
+    </FieldInvalidContext.Provider>
+  )
+}
+
+/** Pairs one Radio or Checkbox with its own FieldLabel inside a Field. */
+function FieldItem({ className, ...props }: FieldPrimitive.Item.Props) {
+  return (
+    <FieldPrimitive.Item
+      data-slot="field-item"
+      className={cn("flex flex-col gap-[var(--hui-space-2)]", className)}
       {...props}
     />
   )
@@ -89,10 +121,13 @@ function FieldDescription({
   )
 }
 
-function FieldError({ className, ...props }: FieldPrimitive.Error.Props) {
+function FieldError({ className, match, ...props }: FieldPrimitive.Error.Props) {
+  const invalid = React.useContext(FieldInvalidContext)
+
   return (
     <FieldPrimitive.Error
       data-slot="field-error"
+      match={match ?? (invalid && props.children != null ? true : undefined)}
       className={cn(
         "m-0 text-[var(--hui-color-foreground-danger-primary)] [font-size:var(--hui-font-size-small)] [font-weight:var(--hui-font-weight-regular)] [letter-spacing:var(--hui-letter-spacing-small)] [line-height:var(--hui-line-height-small)] starting:opacity-0",
         className
@@ -152,6 +187,7 @@ function FieldSeparator({
 
 export {
   Field,
+  FieldItem,
   FieldLabel,
   FieldControl,
   FieldDescription,

@@ -840,16 +840,17 @@ export function GeneratedComponent(
       );
     }
     case "Tag": {
+      // Fits its text: a Stack or Card stretches its children.
       const tone = tones[text(p.variant)] ?? "neutral";
       return p.fill === "solid" ? (
-        <Badge variant="secondary" className={solidTags[tone]}>
+        <Badge variant="secondary" className={cn("w-fit", solidTags[tone])}>
           {render(p.icon)}
           {text(p.text)}
         </Badge>
       ) : p.fill === "outline" ? (
         <Badge
           variant="outline"
-          className={tone === "neutral" ? undefined : "border-current"}
+          className={cn("w-fit", tone !== "neutral" && "border-current")}
           style={
             tone === "neutral" ? undefined : { color: toneTextColor(tone) }
           }
@@ -858,7 +859,7 @@ export function GeneratedComponent(
           {text(p.text)}
         </Badge>
       ) : (
-        <Badge variant={badgeTones[tone]}>
+        <Badge variant={badgeTones[tone]} className="w-fit">
           {render(p.icon)}
           {text(p.text)}
         </Badge>

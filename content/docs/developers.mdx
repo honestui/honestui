@@ -3,7 +3,7 @@ title: Developer Resources
 description: Choose the Honest UI CLI, REST API, MCP server, and agent documentation for your development task.
 ---
 
-Use this page to find the right Honest UI resource for your task. The detailed sections below document the public, read-only REST API and Model Context Protocol (MCP) server for people and tools that integrate with Honest UI.
+How to reach Honest UI from code, a command line, or an AI agent. Everything here is free, public, and read-only, and needs no account.
 
 ## Choose the right starting point
 
@@ -11,8 +11,6 @@ Use this page to find the right Honest UI resource for your task. The detailed s
 - **Call Honest UI from code:** start with the [REST API v1 index](/api/v1), then use the [OpenAPI 3.1 specification](/openapi.json) as the complete machine-readable contract.
 - **Connect an AI agent:** give it [llms.txt](/llms.txt) to discover the documentation, or connect an MCP client to the [Honest UI MCP server](#honest-ui-mcp-server) for typed registry tools.
 - **Contribute to Honest UI:** read the [contributing guide](/docs/contributing) for the review process, project checks, and contribution guidelines.
-
-The REST API and MCP server are public and read-only. You do not need an Honest UI account or credential to use them.
 
 ## Honest UI REST API v1
 
@@ -33,30 +31,44 @@ https://www.honestui.com/api/v1
 
 The existing `/r/*` and `/init` URLs remain available for CLI and registry compatibility. New HTTP integrations should use `/api/v1` so their major API version is explicit.
 
+### Try it
+
+List every item, then fetch one:
+
+```bash
+curl https://www.honestui.com/api/v1/registry/index
+curl https://www.honestui.com/api/v1/registry/button
+```
+
 ## Authentication and access
 
-The documented API is public and read-only. Requests do not require an account and do not carry a key, token, session cookie, or other credential. Use the [Honest UI developer resource index](/developers), [agent skill](/skill.md), and [llms.txt](/llms.txt) for discovery.
+None needed. Requests carry no key, token, or cookie.
 
 ## Honest UI MCP server
 
-Honest UI also publishes a public, read-only Model Context Protocol server at:
+The Model Context Protocol (MCP) server lets an AI agent look up components. Connect a client to:
 
 ```text
 https://www.honestui.com/mcp
 ```
 
-Use the Streamable HTTP transport. The server implements MCP protocol version `2026-07-28` and supports the standard `server/discover`, `tools/list`, and `tools/call` methods. It does not require a credential.
+Use the Streamable HTTP transport. The server implements MCP protocol version `2026-07-28` and supports the standard `server/discover`, `tools/list`, and `tools/call` methods.
 
-Use `list_registry_items` when an agent needs valid Honest UI component names. Its optional `query` argument filters names by a case-insensitive substring. Then call `get_registry_item` with an exact returned name to retrieve the shadcn-compatible source files and dependencies. Both tools are read-only and idempotent. If `get_registry_item` reports that a name is missing, call `list_registry_items` instead of guessing another name.
+| Tool | What it does |
+| --- | --- |
+| `list_registry_items` | Lists component names. The optional `query` filters them by text, ignoring case. |
+| `get_registry_item` | Returns one item's source files and dependencies, by exact name. |
+
+If a name is not found, list the items again instead of guessing.
 
 MCP clients can also discover the connection without manual configuration:
 
-- [AI Catalog](/.well-known/ai-catalog.json) — the domain-level discovery document that lists Honest UI MCP servers.
-- [MCP Server Card](/mcp/server-card) — the SEP-2127 card describing identity, transport, and supported protocol versions, served as `application/mcp-server-card+json`.
+- [AI Catalog](/.well-known/ai-catalog.json): the domain-level discovery document that lists Honest UI MCP servers.
+- [MCP Server Card](/mcp/server-card): the SEP-2127 card describing identity, transport, and supported protocol versions, served as `application/mcp-server-card+json`.
 
 ## Fair use and rate limits
 
-The REST API is free and read-only, and clients are expected to keep request rates reasonable. Responses from `/api/v1` carry rate-limit headers describing the documented fair-use window:
+Responses from `/api/v1` carry rate-limit headers describing the documented fair-use window:
 
 | Header | Meaning |
 | --- | --- |
@@ -67,7 +79,7 @@ The REST API is free and read-only, and clients are expected to keep request rat
 
 The window is one minute per client address. When a client exceeds it, the API responds with `429` using the standard problem-details body, code `RATE_LIMIT_EXCEEDED`, and a `Retry-After` header giving the number of seconds to wait.
 
-Enforcement is best-effort and applied per serving instance on horizontally scaled hosts, so a busy client may see `RateLimit-Remaining` reset early or never reach zero before receiving a `429`. Treat the headers as advisory pacing guidance rather than a hard guarantee, and back off whenever `Retry-After` is present.
+Limits are counted separately on each server, so `RateLimit-Remaining` may not reach zero before a `429`. Treat the headers as a guide, and wait whenever `Retry-After` is present.
 
 ## JSON error responses
 
@@ -146,5 +158,3 @@ Until those headers and dates are published, clients should not infer a retireme
 - [Honest UI installation guide](/docs/get-started)
 - [Official `honestui` package on npm](https://www.npmjs.com/package/honestui)
 - [Honest UI source repository](https://github.com/honestui/honestui)
-
-Use the [GitHub repository](https://github.com/honestui/honestui) to report a contract or documentation problem.

@@ -1,39 +1,15 @@
 ---
 title: Frame
-description: Place related content inside a bounded media or interface frame.
+description: A soft tray that holds one or more bordered panels, with an optional title and footer.
 ---
 
 <ComponentPreview name="frame-demo" />
 
 ## Overview
 
-Use Frame when you need a simple bordered surface around related content: previews, examples, media, code-adjacent output, and small grouped regions that do not need full card structure.
+Frame puts content in a bordered panel that sits on a tinted tray. The title and footer sit on the tray, outside the panel. Use it for previews, output, small tables, and groups of figures.
 
-Frame is lighter than Card. It draws one boundary around its children and gets out of the way; it has no selection model, no loading state, and no actions of its own. If the content needs header actions or footer buttons, Card is usually the better fit — see [Frame versus Card](#frame-versus-card).
-
-## Anatomy
-
-A Frame is a rounded muted tray that stacks its parts vertically. Inside it:
-
-- **FrameHeader** renders a real `<header>` element and holds the title row.
-- **FrameTitle** is a semibold label naming what the frame contains.
-- **FrameDescription** is a muted line under the title.
-- **FramePanel** is the inner card surface where the actual content sits.
-- **FrameFooter** renders a real `<footer>` element for timestamps, sources, or captions.
-
-FramePanel is table-aware: when it contains a Table, it removes its own padding, border, background, and shadow so the table's edges align with the panel. See [Framed table](#framed-table).
-
-## Frame versus Card
-
-Reach for Frame when the boundary itself is the point: showing output next to code, isolating a device mockup, boxing an embedded tool. Reach for Card when people need to act on the content — Card gives you a title, description, content area, action slots, and interaction conventions that Frame deliberately lacks. A frame around something with three action buttons usually means you wanted a Card.
-
-Because Frame is purely presentational, it has no states to manage: no loading, disabled, destructive, or error variants exist, and none should be faked with styling. Any state belongs to the components you place inside it.
-
-## Accessibility
-
-Frame adds no meaning by itself. It renders `<div>`s (plus semantic `<header>` and `<footer>` elements), so screen readers announce nothing about the grouping unless you provide structure. Put a real heading element inside FrameHeader when the framed content needs one — see [Don't do this](#dont-do-this) — and use `figure`/`figcaption` or a labelled `role="region"` when assistive technology users need to navigate to it.
-
-Nothing in a Frame receives focus by default; keyboard behavior comes entirely from the interactive elements you place inside. Colors come from theme tokens (`bg-muted`, `bg-card`, border tokens), so frames adapt to dark mode automatically, and padding uses logical properties so layouts mirror in right-to-left locales. Long content wraps normally; the frame grows rather than clipping.
+Use [Card](/docs/components/card) for a single surface with its own header actions and footer buttons. Leave ordinary text unframed.
 
 ## Installation
 
@@ -75,123 +51,107 @@ import {
   FrameHeader,
   FramePanel,
   FrameTitle,
-} from "@/components/ui/frame";
+} from "@/components/ui/frame"
+
+export function SharedFiles() {
+  return (
+    <Frame>
+      <FrameHeader>
+        <FrameTitle>Shared files</FrameTitle>
+        <FrameDescription>Anyone with the link can view these.</FrameDescription>
+      </FrameHeader>
+      <FramePanel>Brand guidelines.pdf</FramePanel>
+      <FrameFooter>Updated March 4, 2026</FrameFooter>
+    </Frame>
+  )
+}
 ```
 
-```tsx
-<Frame>
-  <FrameHeader>
-    <FrameTitle>Preview</FrameTitle>
-    <FrameDescription>Desktop layout at 1440 pixels</FrameDescription>
-  </FrameHeader>
-  <FramePanel>Preview content</FramePanel>
-  <FrameFooter>Last updated 2 minutes ago</FrameFooter>
-</Frame>
-```
+Only `Frame` and `FramePanel` are needed. A frame fills its container, so set a width on it or on its parent.
+
+## Examples
+
+### Several panels
+
+Stack panels to split one topic into parts. `gap-1` on the frame spaces them.
+
+<ComponentPreview name="frame-panels" />
+
+### Figures side by side
+
+Put the panels in a grid so each figure is its own tile.
+
+<ComponentPreview name="frame-stat-tiles" />
+
+### Table
+
+A panel that contains a [Table](/docs/components/table) drops its own border and padding, so the table lines up with the tray.
+
+<ComponentPreview name="table-framed" previewClassName="max-h-none" />
+
+### Output
+
+The footer says when the result was made.
+
+<ComponentPreview name="frame-code-output" />
+
+### Preview
+
+The tray separates a mock-up from the page around it.
+
+<ComponentPreview name="frame-device-preview" previewClassName="max-h-none" />
+
+## Anatomy
+
+<Anatomy title="Frame">
+  <AnatomyItem name="Frame" description="The tinted tray">
+    <AnatomyItem name="FrameHeader" description="Space above the panel. Renders a header element">
+      <AnatomyItem name="FrameTitle" description="What the frame holds" />
+      <AnatomyItem name="FrameDescription" description="A quieter line under the title" />
+    </AnatomyItem>
+    <AnatomyItem name="FramePanel" description="The bordered surface. Add as many as you need" />
+    <AnatomyItem name="FrameFooter" description="Space below the panel. Renders a footer element" />
+  </AnatomyItem>
+</Anatomy>
+
+## Accessibility
+
+Frame is visual only. Screen readers do not announce it as a group.
+
+`FrameTitle` is a plain `div`. When the frame is a section of the page, put a heading inside it, such as `<FrameTitle><h3>Shared files</h3></FrameTitle>`, so people can find it when they move by headings.
 
 ## Don't do this
 
-### Making the whole frame clickable
+### Make the whole frame clickable
 
 ```tsx
 // Bad
-<div onClick={() => router.push("/reports/traffic")}>
-  <Frame>…report contents…</Frame>
-</div>
+<Frame onClick={openReport}>
+  <FramePanel>Traffic report</FramePanel>
+</Frame>
 ```
 
 ```tsx
 // Good
 <Frame>
-  <FrameHeader>
-    <FrameTitle>Traffic report</FrameTitle>
-  </FrameHeader>
-  <FramePanel>…report contents…</FramePanel>
+  <FramePanel>Traffic report</FramePanel>
   <FrameFooter>
-    <Button render={<Link href="/reports/traffic" />}>Open report</Button>
+    <a href="/reports/traffic">Open report</a>
   </FrameFooter>
 </Frame>
 ```
 
-A click handler on a wrapper div produces a huge cursor-target that no keyboard user can reach, no assistive technology will announce, and no browser treats as a link — middle-click, <kbd>Cmd</kbd>-click, and copy-link all break. Decide which single element is the action, make it a real link or button, and let the rest of the frame stay inert.
-
-### Treating FrameTitle as a heading
-
-```tsx
-// Bad
-<FrameHeader>
-  <FrameTitle>Billing summary</FrameTitle>
-</FrameHeader>
-```
-
-```tsx
-// Good
-<FrameHeader>
-  <h3 className="text-sm font-semibold">Billing summary</h3>
-</FrameHeader>
-```
-
-FrameTitle renders a styled `<div>`, so screen-reader users navigating by headings will never find the section even though it looks like one visually. When the framed region belongs in the page outline, render a real `h2`–`h6` with the same styles instead.
-
-### Framing by decoration instead of meaning
-
-```tsx
-// Bad
-<Frame><p>Welcome to the dashboard.</p></Frame>
-<Frame><p>Your storage is 62% full.</p></Frame>
-```
-
-```tsx
-// Good
-<p>Welcome to the dashboard.</p>
-<Card title="Storage">Your storage is 62% full.</Card>
-```
-
-Frames read as bounded objects: previews, outputs, embeddable regions. Wrapping ordinary prose in them teaches people that boxes mean artifacts, and soon every box competes with every other box. Keep running text unframed and reserve Frame for content that genuinely sits outside the document flow.
-
-## Examples
-
-### Device preview
-
-A narrow frame isolates a mobile mockup from the surrounding page.
-
-<ComponentPreview name="frame-device-preview" />
-
-### Code output
-
-Build logs and command output read as artifacts when they sit in a frame with a timestamped footer.
-
-<ComponentPreview name="frame-code-output" />
-
-### Analytics panel
-
-Metrics keep their own boundary without inheriting card actions.
-
-<ComponentPreview name="frame-analytics-panel" />
-
-### Stat tiles
-
-Put several panels in a grid when each metric should read as its own tile on the tray. The tray's corners and padding are set so its radius stays concentric with the tiles.
-
-<ComponentPreview name="frame-stat-tiles" />
-
-### Framed table
-
-When FramePanel contains only a Table, it drops its own chrome so the table's borders do the work.
-
-<ComponentPreview name="table-framed" />
+A click handler on a `div` cannot be reached from the keyboard, and opening it in a new tab does not work. Use a link or a button.
 
 ## API reference
 
-All parts accept the native props of their underlying element plus `className`. No part adds custom props.
+No part adds props of its own. Each accepts the props of the element it renders.
 
-| Part | Renders | Purpose |
+| Part | Renders | Description |
 | --- | --- | --- |
-| `Frame` | `<div>` | Root tray; rounded muted surface, vertical flex stack |
-| `FrameHeader` | `<header>` | Title row above the panel |
-| `FrameTitle` | `<div>` | Semibold label for the frame's contents |
-| `FrameDescription` | `<div>` | Muted supporting line under the title |
-| `FramePanel` | `<div>` | Inner card surface; adapts automatically when it contains a table |
-| `FrameFooter` | `<footer>` | Caption, timestamp, or source line below the panel |
-
-Frame introduces no Base UI primitive, no state, and no data attributes. Choose the semantic elements inside each slot based on the content.
+| `Frame` | `div` | The tray. Stacks its children. |
+| `FrameHeader` | `header` | Holds the title and description. |
+| `FrameTitle` | `div` | Title text. |
+| `FrameDescription` | `div` | Secondary text. |
+| `FramePanel` | `div` | The panel. Adapts to a table inside. |
+| `FrameFooter` | `footer` | A caption, source, or time. |

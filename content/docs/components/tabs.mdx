@@ -1,45 +1,18 @@
 ---
 title: Tabs
-description: Switch between related panels while keeping the same page context.
+description: A row of labels that switches between views of the same thing.
 
 links:
   doc: https://base-ui.com/react/components/tabs#api-reference
 ---
 
-<ComponentPreview name="tabs-demo" />
+<ComponentPreview name="tabs-demo" previewClassName="min-h-56 sm:min-h-56" />
 
 ## Overview
 
-Use Tabs to switch between peer panels without leaving the current page: settings sections, profile views, code examples in different languages, billing periods. Tabs tell people "these are alternative views of the same object" — only one is visible at a time, and switching costs nothing.
+Use Tabs to split one page into views that people look at one at a time: sections of settings, or the overview, activity, and files of a project.
 
-Tabs are the wrong tool when panels are steps in a sequence (use a wizard with Back and Next), when people need to compare panels side by side, or when each panel deserves its own URL that can be linked and revisited. If tabs must deep-link, mirror the active tab into the route. See [Don't do this](#dont-do-this).
-
-## Anatomy
-
-Tabs include a root, a list with an animated indicator, one trigger per tab, and one panel per tab. The trigger labels name their panels; every `value` on a `TabsTab` must match exactly one `TabsPanel` value or the panel will never appear. The indicator slides between triggers to show which panel is active, and it works in both orientations and all variants.
-
-## Behavior
-
-**Orientation.** Horizontal is the default. Use vertical tabs when labels are long or numerous enough that a horizontal row would wrap or truncate — a vertical list keeps every label fully visible.
-
-**Activation mode.** By default activation is manual: arrow keys move focus between triggers, and <kbd>Enter</kbd>, <kbd>Space</kbd>, or a click activates the focused tab. Set `activateOnFocus` on the `TabsList` for automatic activation, where focusing a trigger immediately switches the panel. Reserve automatic mode for panels that render instantly; manual mode prevents slow panels from flashing past while someone arrows across the list.
-
-**Controlled state.** Pass `value` and `onValueChange` to sync the active tab with routing or other page state. Passing `null` as the value renders no active tab at all.
-
-## Accessibility
-
-The list has `role="tablist"` and each trigger has `role="tab"` with `aria-selected` and `aria-controls` pointing at its panel, so screen readers announce position within the set.
-
-Focus follows a roving model: the whole list is a single <kbd>Tab</kbd> stop, and <kbd>Tab</kbd> again moves into the active panel. Within the list:
-
-- <kbd>ArrowLeft</kbd> and <kbd>ArrowRight</kbd> move between tabs in horizontal orientation; <kbd>ArrowUp</kbd> and <kbd>ArrowDown</kbd> in vertical. Directions mirror automatically in right-to-left layouts.
-- <kbd>Home</kbd> and <kbd>End</kbd> jump to the first and last tab.
-- Movement wraps from end to end by default; set `loopFocus={false}` on the list to stop at the edges.
-- <kbd>Enter</kbd> or <kbd>Space</kbd> activates the focused tab under manual activation.
-
-Disabled triggers remain focusable and announced but cannot be activated. Colors come from theme tokens, so active, hover, and disabled states adapt to dark mode automatically.
-
-Trigger labels use `white-space: nowrap` with ellipsis overflow: long labels are silently cut off rather than wrapped. Keep labels to one or two words, or switch to vertical orientation where there is room to grow.
+Use links when each view is its own page, [Accordion](/docs/components/accordion) when people may want several sections open, and [Toggle Group](/docs/components/toggle) when the choice changes how one view looks. Do not use tabs for steps that must happen in order.
 
 ## Installation
 
@@ -58,6 +31,12 @@ Trigger labels use `white-space: nowrap` with ellipsis overflow: long labels are
 <TabsPanel value="manual">
 
 <Steps>
+
+<Step>Install the following dependencies:</Step>
+
+```bash
+npm install @base-ui/react
+```
 
 <Step>Copy and paste the following code into your project.</Step>
 
@@ -78,23 +57,90 @@ import { Tabs, TabsList, TabsPanel, TabsTab } from "@/components/ui/tabs";
 ```
 
 ```tsx
-<Tabs defaultValue="tab-1">
-  <TabsList>
-    <TabsTab value="tab-1">Tab 1</TabsTab>
-    <TabsTab value="tab-2">Tab 2</TabsTab>
-    <TabsTab value="tab-3">Tab 3</TabsTab>
+<Tabs defaultValue="profile">
+  <TabsList aria-label="Settings">
+    <TabsTab value="profile">Profile</TabsTab>
+    <TabsTab value="billing">Billing</TabsTab>
   </TabsList>
-  <TabsPanel value="tab-1">Tab 1 content</TabsPanel>
-  <TabsPanel value="tab-2">Tab 2 content</TabsPanel>
-  <TabsPanel value="tab-3">Tab 3 content</TabsPanel>
+  <TabsPanel value="profile">Your name and photo.</TabsPanel>
+  <TabsPanel value="billing">Your plan and invoices.</TabsPanel>
 </Tabs>
 ```
 
-`TabsTrigger` and `TabsContent` are aliases of `TabsTab` and `TabsPanel`. Style panels independently — the component imposes no panel layout of its own.
+- Each `TabsTab` value needs a `TabsPanel` with the same value.
+- Set `defaultValue`. Without it, no tab with a text value starts out selected.
+- Tabs share the width of the list evenly. Labels stay on one line and are cut off when they do not fit, so keep them to one or two words.
+
+## Examples
+
+### Variants
+
+Default is a filled track. Standalone gives each tab its own border. Underline is the quietest and suits the top of a page.
+
+<ComponentPreview name="tabs-variants" />
+
+### Sizes
+
+Small and medium fit dense panels. Large is the default.
+
+<ComponentPreview name="tabs-sizes" />
+
+### Icons, counts, and a disabled tab
+
+Put an icon or a badge next to the label. A disabled tab can be reached with the arrow keys but not opened.
+
+<ComponentPreview name="tabs-with-icons" previewClassName="min-h-56 sm:min-h-56" />
+
+### Vertical
+
+Use a column when there are many tabs or the labels are long. Works with the default and underline variants.
+
+<ComponentPreview name="tabs-vertical" previewClassName="min-h-64 sm:min-h-64" />
+
+### Settings
+
+Panels can hold anything. A minimum height keeps the page from jumping between short and tall panels.
+
+<ComponentPreview name="tabs-settings" />
+
+### Changing tabs from elsewhere
+
+Control the selected tab with `value` and `onValueChange`. The same two props can keep the tab in the URL.
+
+<ComponentPreview name="tabs-controlled" previewClassName="min-h-64 sm:min-h-64" />
+
+## Anatomy
+
+<Anatomy title="Tabs">
+  <AnatomyItem name="TabsList" description="The row or column of tabs, with a sliding marker">
+    <AnatomyItem name="TabsTab" description="One tab" />
+  </AnatomyItem>
+  <AnatomyItem name="TabsPanel" description="The content for one tab" />
+</Anatomy>
+
+## Behavior
+
+Arrow keys move focus between tabs without opening them. Set `activateOnFocus` on `TabsList` to open a tab as soon as it gets focus. Use it only when every panel appears instantly.
+
+A panel that is not selected is removed from the page, and state inside it is lost. Set `keepMounted` on `TabsPanel` to keep it.
+
+## Accessibility
+
+The whole list is one <kbd>Tab</kbd> stop.
+
+| Key | Result |
+| --- | --- |
+| <kbd>←</kbd> / <kbd>→</kbd> | Move between tabs in a row |
+| <kbd>↑</kbd> / <kbd>↓</kbd> | Move between tabs in a column |
+| <kbd>Home</kbd> / <kbd>End</kbd> | Move to the first or last tab |
+| <kbd>Enter</kbd> or <kbd>Space</kbd> | Open the focused tab |
+| <kbd>Tab</kbd> | Move into the panel |
+
+Arrow keys follow right-to-left layouts. Name the list with `aria-label` when there is no heading above it.
 
 ## Don't do this
 
-### Using tabs for page navigation
+### Tabs as site navigation
 
 ```tsx
 // Bad
@@ -103,7 +149,6 @@ import { Tabs, TabsList, TabsPanel, TabsTab } from "@/components/ui/tabs";
     <TabsTab value="docs">Docs</TabsTab>
     <TabsTab value="pricing">Pricing</TabsTab>
   </TabsList>
-  ...
 </Tabs>
 ```
 
@@ -115,81 +160,62 @@ import { Tabs, TabsList, TabsPanel, TabsTab } from "@/components/ui/tabs";
 </nav>
 ```
 
-Tabs switch in-view content; they do not navigate. A tabbed site header breaks browser Back, cannot be opened in a new tab, hides every page from direct linking, and announces itself as a tab set rather than navigation. Top-level destinations belong in links and nav landmarks. If sections genuinely share a URL-able route, sync the active tab to the router instead of relying on local state alone.
+Tabs have no URL of their own, so people cannot share the page, open it in a new tab, or go back.
 
-### Sequencing steps as tabs
+### Tabs as steps
 
 ```tsx
 // Bad
-<Tabs>
-  <TabsList>
-    <TabsTab value="shipping">Shipping</TabsTab>
-    <TabsTab value="payment">Payment</TabsTab>
-  </TabsList>
-</Tabs>
+<TabsList>
+  <TabsTab value="shipping">Shipping</TabsTab>
+  <TabsTab value="payment">Payment</TabsTab>
+</TabsList>
 ```
 
 ```tsx
 // Good
-<ol>{/* Step 1, then step 2 with Next/Back */}</ol>
+<h2>Step 1 of 2: Shipping</h2>
+<Button onClick={goToPayment}>Continue to payment</Button>
 ```
 
-Tabs imply equal peers that can be visited in any order. Checkout steps have order, dependencies, and validation: jumping straight to Payment skips required Shipping data. Sequential flows need explicit progression with validation between steps.
-
-### Overloading the tab bar
-
-```tsx
-// Bad
-<TabsTab value="notifications-and-email-preferences">
-  Notifications and email preferences
-</TabsTab>
-```
-
-```tsx
-// Good
-<TabsTab value="notifications">Notifications</TabsTab>
-```
-
-Trigger text does not wrap; it truncates with an ellipsis once it outgrows the bar, so both sighted and screen-reader users lose the tail of the label. Keep each label short and unique, and split genuinely distinct concerns into more tabs rather than longer names.
-
-## Examples
-
-### Settings sections
-
-Two peer panels with independent, short labels — the canonical settings shape.
-
-<ComponentPreview name="tabs-settings" />
-
-### Underline Variant
-
-A quieter treatment for content pages: no filled background, just an animated underline marking the active tab.
-
-<ComponentPreview name="tabs-underline" />
-
-### Vertical Orientation
-
-Longer label lists read better down the side; arrow keys switch to Up and Down automatically.
-
-<ComponentPreview name="tabs-vertical" />
-
-### Underline with Vertical Orientation
-
-The underline variant composed with a vertical list.
-
-<ComponentPreview name="tabs-underline-vertical" />
+Tabs let people open any panel at any time, so they can skip a required step.
 
 ## API reference
 
-`Tabs`, `TabsList`, `TabsTab`, and `TabsPanel` forward their matching Base UI props. Root props include `value`, `defaultValue`, `onValueChange`, and `orientation` (`"horizontal"` default, `"vertical"`); passing `value={null}` leaves no tab active.
+### `Tabs`
 
-Honest UI additions:
+Accepts Base UI Tabs root props, plus `size`.
 
-| Prop | Component | Values | Default |
+| Prop | Values | Default | Description |
 | --- | --- | --- | --- |
-| `size` | `Tabs` | `"small"`, `"medium"`, `"large"`, `"regular"` | `"large"` |
-| `variant` | `TabsList` | `"default"`, `"underline"`, `"standalone"`, `"plain"` | `"default"` |
-| `indicatorClassName` | `TabsList` | string | — |
+| `value` / `defaultValue` | any value, or `null` for none | `0` | The selected tab |
+| `onValueChange` | `(value, eventDetails) => void` | none | Called when the selected tab changes |
+| `orientation` | `"horizontal"`, `"vertical"` | `"horizontal"` | Row or column |
+| `size` | `"small"`, `"medium"`, `"large"` | `"large"` | Height and text size. `regular` is the same as `large` |
 
-`small` and `medium` reduce trigger height, font size, and letter spacing for dense surfaces; `large` and `regular` currently share the same base metrics. `variant="underline"` renders a borderless list with a sliding bottom indicator, `standalone` draws individual bordered chips with a raised active card, and `plain` is the underline style used internally. Set `activateOnFocus` and `loopFocus` on `TabsList` to change keyboard behavior.
+### `TabsList`
+
+| Prop | Values | Default | Description |
+| --- | --- | --- | --- |
+| `variant` | `"default"`, `"standalone"`, `"underline"` | `"default"` | Style of the list. `plain` is the same as `underline` |
+| `activateOnFocus` | boolean | `false` | Opens a tab when it gets focus |
+| `loopFocus` | boolean | `true` | Arrow keys wrap from the last tab to the first |
+| `indicatorClassName` | string | none | Classes for the sliding marker |
+
+### `TabsTab`
+
+| Prop | Values | Default | Description |
+| --- | --- | --- | --- |
+| `value` | any value | none | Matches a panel. Required |
+| `disabled` | boolean | `false` | Prevents opening this tab |
+
+### `TabsPanel`
+
+| Prop | Values | Default | Description |
+| --- | --- | --- | --- |
+| `value` | any value | none | Matches a tab. Required |
+| `keepMounted` | boolean | `false` | Keeps the panel in the page while hidden |
+
+`TabsTrigger` and `TabsContent` are other names for `TabsTab` and `TabsPanel`.
 
 See the [Base UI Tabs API](https://base-ui.com/react/components/tabs#api-reference).

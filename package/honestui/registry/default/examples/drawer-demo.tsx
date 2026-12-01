@@ -1,5 +1,7 @@
 "use client"
 
+import * as React from "react"
+
 import { Button } from "@/registry/default/ui/button"
 import {
   Drawer,
@@ -15,8 +17,10 @@ import { Field, FieldControl, FieldLabel } from "@/registry/default/ui/field"
 import { Form } from "@/registry/default/ui/form"
 
 export default function DrawerDemo() {
+  const [open, setOpen] = React.useState(false)
+
   return (
-    <Drawer>
+    <Drawer open={open} onOpenChange={setOpen}>
       <DrawerTrigger
         render={(props) => (
           <Button {...props} variant="outline">
@@ -27,12 +31,15 @@ export default function DrawerDemo() {
       <DrawerPopup>
         <Form
           className="mx-auto flex w-full max-w-md flex-col"
-          onSubmit={(event) => event.preventDefault()}
+          onSubmit={(event) => {
+            event.preventDefault()
+            setOpen(false)
+          }}
         >
           <DrawerHeader>
             <DrawerTitle>Add a card</DrawerTitle>
             <DrawerDescription>
-              Swipe down or press Escape to dismiss without saving.
+              You can swipe down to close this without saving.
             </DrawerDescription>
           </DrawerHeader>
           <div className="flex flex-col gap-4 px-4">

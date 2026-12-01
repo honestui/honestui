@@ -3,6 +3,7 @@
 import React, { useCallback, useEffect, useImperativeHandle, useRef, useState, useSyncExternalStore } from "react";
 import { Mesh, Program, Renderer, Triangle } from "ogl";
 import { usePrefersReducedMotion } from "./use-prefers-reduced-motion";
+import { ShaderContainerStyle, shaderClass } from "./shader-container";
 
 export type AiGlowBorderState = "idle" | "thinking" | "streaming" | "error";
 
@@ -581,40 +582,43 @@ const AiGlowBorder = React.forwardRef<HTMLDivElement, AiGlowBorderProps>(functio
   const ringMask = "linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0)";
 
   return (
-    <div
-      ref={rootRef}
-      data-slot="ai-glow-border"
-      data-state={state}
-      className={`relative ${className}`.trim()}
-      style={{ position: "relative", borderRadius: resolvedRadius, ...style }}
-      {...rest}
-    >
-      {children}
+    <>
+      <ShaderContainerStyle />
       <div
-        ref={glowRef}
-        aria-hidden="true"
-        data-slot="ai-glow-border-glow"
-        className={glowClassName}
-        style={{ position: "absolute", inset: -margin, pointerEvents: "none", zIndex: 1 }}
+        ref={rootRef}
+        data-slot="ai-glow-border"
+        data-state={state}
+        className={shaderClass(className, false)}
+        style={{ borderRadius: resolvedRadius, ...style }}
+        {...rest}
       >
-        {fallback ? (
-          <div
-            style={{
-              position: "absolute",
-              inset: margin,
-              borderRadius: resolvedRadius,
-              padding: Math.max(1, thickness),
-              background: fallbackError ? "var(--hui-color-foreground-danger-primary, #e5484d)" : ringBackground,
-              WebkitMask: ringMask,
-              mask: ringMask,
-              boxShadow: `0 0 ${bloom * 0.6}px color-mix(in oklch, currentColor 18%, transparent)`,
-              opacity: fallbackVisible ? 0.8 : 0,
-              transition: reducedMotion ? "none" : `opacity ${FADE_SECONDS * 1000}ms ease`,
-            }}
-          />
-        ) : null}
+        {children}
+        <div
+          ref={glowRef}
+          aria-hidden="true"
+          data-slot="ai-glow-border-glow"
+          className={glowClassName}
+          style={{ position: "absolute", inset: -margin, pointerEvents: "none", zIndex: 1 }}
+        >
+          {fallback ? (
+            <div
+              style={{
+                position: "absolute",
+                inset: margin,
+                borderRadius: resolvedRadius,
+                padding: Math.max(1, thickness),
+                background: fallbackError ? "var(--hui-color-foreground-danger-primary, #e5484d)" : ringBackground,
+                WebkitMask: ringMask,
+                mask: ringMask,
+                boxShadow: `0 0 ${bloom * 0.6}px color-mix(in oklch, currentColor 18%, transparent)`,
+                opacity: fallbackVisible ? 0.8 : 0,
+                transition: reducedMotion ? "none" : `opacity ${FADE_SECONDS * 1000}ms ease`,
+              }}
+            />
+          ) : null}
+        </div>
       </div>
-    </div>
+    </>
   );
 });
 

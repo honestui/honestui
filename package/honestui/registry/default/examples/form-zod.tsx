@@ -13,10 +13,10 @@ import {
 import { Form } from "@/registry/default/ui/form";
 
 const schema = z.object({
-  name: z.string().min(1, { message: "Please enter a name." }),
+  name: z.string().min(1, { message: "Enter your name." }),
   age: z.coerce
-    .number({ message: "Please enter a number." })
-    .positive({ message: "Number must be positive." }),
+    .number({ message: "Enter your age as a number." })
+    .positive({ message: "Enter an age above zero." }),
 });
 
 type Errors = Record<string, string | string[]>;
@@ -53,37 +53,39 @@ export default function FormZodDemo() {
     const response = validateForm(event);
     setErrors(response.errors);
     if (Object.keys(response.errors).length === 0) {
-      setStatus("Details are valid and ready to submit.");
+      setStatus("Details saved.");
     } else {
       setStatus("Check the highlighted fields.");
     }
   };
 
   return (
-    <Form className="grid max-w-64 gap-4" onSubmit={onSubmit}>
+    <Form noValidate className="grid w-full max-w-64 gap-4" onSubmit={onSubmit}>
       <Field name="name" invalid={Boolean(errors.name)}>
         <FieldLabel>Name</FieldLabel>
         <FieldControl
-          placeholder="Enter name"
+          autoComplete="name"
+          placeholder="Ada Lovelace"
           onChange={() => {
             clearError("name");
             setStatus("");
           }}
         />
-        <FieldError>{errors.name?.[0]}</FieldError>
+        <FieldError match={Boolean(errors.name)}>{errors.name?.[0]}</FieldError>
       </Field>
       <Field name="age" invalid={Boolean(errors.age)}>
         <FieldLabel>Age</FieldLabel>
         <FieldControl
-          placeholder="Enter age"
+          inputMode="numeric"
+          placeholder="36"
           onChange={() => {
             clearError("age");
             setStatus("");
           }}
         />
-        <FieldError>{errors.age?.[0]}</FieldError>
+        <FieldError match={Boolean(errors.age)}>{errors.age?.[0]}</FieldError>
       </Field>
-      <Button type="submit">Validate details</Button>
+      <Button type="submit">Save details</Button>
       <p
         aria-live="polite"
         className="min-h-[var(--hui-space-5)] text-[length:var(--hui-font-size-mini)] text-[var(--hui-color-foreground-base-secondary)]"

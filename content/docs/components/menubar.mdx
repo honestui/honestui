@@ -1,6 +1,6 @@
 ---
 title: Menubar
-description: Group an application's commands into a persistent row of menus, like File, Edit, and View.
+description: A row of menus for an app's commands, like File, Edit, and View.
 
 links:
   doc: https://base-ui.com/react/components/menubar#api-reference
@@ -10,23 +10,9 @@ links:
 
 ## Overview
 
-Use Menubar for document and canvas tools where people expect desktop-style commands: editors, design tools, spreadsheets, admin consoles with many actions. Each top-level trigger opens a [Menu](/docs/components/menu), and once one menu is open, moving the pointer or pressing the arrow keys switches straight to its neighbor without another click.
+Use Menubar in tools where people expect desktop-style commands: editors, design tools, spreadsheets. Each name opens a [Menu](/docs/components/menu). Once one is open, moving the pointer or pressing the arrow keys switches to the next.
 
-A menubar is for commands, not navigation. If the triggers lead to pages on a website, use [Navigation Menu](/docs/components/navigation-menu) so links stay links. If you only have one or two menus, a [Menu](/docs/components/menu) behind a button or a [Toolbar](/docs/components/toolbar) is lighter and easier to discover.
-
-## Anatomy
-
-`Menubar` is the framed row. Inside it, each `MenubarMenu` pairs one `MenubarTrigger` with one `MenubarContent`. The content reuses the Menu component's popup, items, checkbox items, radio groups, labels, separators, shortcuts, and submenus, re-exported with `Menubar` names so a single import covers the whole bar. Because the parts are shared, a menubar always matches the dropdown menus elsewhere in your product.
-
-## Behavior
-
-Menus open below their trigger, aligned to its start edge, the way desktop apps place them. With `orientation="vertical"` the bar stacks and menus open to the inline end instead. The bar is modal by default: while a menu is open, page scrolling is locked and outside pointer events are blocked, except on the bar itself so people can hop between menus.
-
-## Accessibility
-
-The root renders `role="menubar"` with the matching `aria-orientation`. Triggers are reachable with one Tab stop; Left and Right Arrow move between them (Up and Down in a vertical bar), and focus wraps at the ends unless `loopFocus` is false. Enter, Space, or Down Arrow opens a menu and focuses its first item. Inside a menu, Left and Right Arrow close the menu and open the adjacent one, so people can scan every menu without returning to the bar. Escape closes the menu and returns focus to its trigger.
-
-Shortcuts rendered with `MenubarShortcut` are visual hints only; register the real key handlers yourself and keep both in sync. Disabled items stay readable but are skipped by pointer, and a disabled `MenubarMenu` keeps its trigger in place so the layout does not shift.
+It is for commands, not pages. For site navigation use [Navigation Menu](/docs/components/navigation-menu). For one or two menus, use a [Menu](/docs/components/menu) behind a button, and for commands that should stay visible use a [Toolbar](/docs/components/toolbar).
 
 ## Installation
 
@@ -77,23 +63,83 @@ import {
   MenubarSeparator,
   MenubarShortcut,
   MenubarTrigger,
-} from "@/components/ui/menubar"
+} from "@/components/ui/menubar";
+
+export function DocumentMenubar() {
+  return (
+    <Menubar>
+      <MenubarMenu>
+        <MenubarTrigger>File</MenubarTrigger>
+        <MenubarContent>
+          <MenubarItem>
+            New document <MenubarShortcut>⌘N</MenubarShortcut>
+          </MenubarItem>
+          <MenubarSeparator />
+          <MenubarItem>Print…</MenubarItem>
+        </MenubarContent>
+      </MenubarMenu>
+      <MenubarMenu>
+        <MenubarTrigger>Help</MenubarTrigger>
+        <MenubarContent>
+          <MenubarItem>Keyboard shortcuts</MenubarItem>
+        </MenubarContent>
+      </MenubarMenu>
+    </Menubar>
+  );
+}
 ```
 
-```tsx
-<Menubar>
-  <MenubarMenu>
-    <MenubarTrigger>File</MenubarTrigger>
-    <MenubarContent>
-      <MenubarItem>
-        New document <MenubarShortcut>⌘N</MenubarShortcut>
-      </MenubarItem>
-      <MenubarSeparator />
-      <MenubarItem>Print…</MenubarItem>
-    </MenubarContent>
-  </MenubarMenu>
-</Menubar>
-```
+`MenubarShortcut` only prints the hint. Register the real shortcut yourself.
+
+## Examples
+
+### In a document editor
+
+The bar controls the page below it. Checkbox items turn parts on and off, radio items pick a page width, and the destructive item uses `variant="destructive"`.
+
+<ComponentPreview name="menubar-editor" />
+
+### Vertical
+
+Set `orientation="vertical"` to stack the names. Menus open to the side. Billing is disabled but keeps its place.
+
+<ComponentPreview name="menubar-vertical" previewClassName="h-auto min-h-[260px] sm:min-h-[260px]" />
+
+### Disabled
+
+Disable one menu with `disabled` on `MenubarMenu`, one command with `disabled` on its item, or everything with `disabled` on `Menubar`.
+
+<ComponentPreview name="menubar-disabled" previewClassName="h-auto min-h-[200px] sm:min-h-[200px]" />
+
+## Anatomy
+
+<Anatomy title="Menubar">
+  <AnatomyItem name="Menubar" description="The framed row">
+    <AnatomyItem name="MenubarMenu" description="One menu. Renders no element">
+      <AnatomyItem name="MenubarTrigger" description="The name in the bar" />
+      <AnatomyItem name="MenubarContent" description="The list that opens">
+        <AnatomyItem name="MenubarItem" description="One command. All the other Menu parts work here too" />
+      </AnatomyItem>
+    </AnatomyItem>
+  </AnatomyItem>
+</Anatomy>
+
+## Behavior
+
+While a menu is open, the page does not scroll or respond to the pointer, but the bar does. Pass `modal={false}` to `Menubar` to allow both.
+
+## Accessibility
+
+The bar has the `menubar` role and one Tab stop.
+
+| Key | What it does |
+| --- | --- |
+| <kbd>←</kbd> <kbd>→</kbd> | Moves along the bar, or to the next menu while one is open |
+| <kbd>↑</kbd> <kbd>↓</kbd> | The same in a vertical bar |
+| <kbd>Enter</kbd> <kbd>Space</kbd> <kbd>↓</kbd> | Opens the focused menu on its first item |
+| <kbd>Esc</kbd> | Closes the menu and returns to its name |
+
+Keys inside a menu are listed on the [Menu](/docs/components/menu#accessibility) page. Give the bar an `aria-label` when a page has more than one.
 
 ## Don't do this
 
@@ -104,7 +150,6 @@ import {
 <Menubar>
   <MenubarMenu>
     <MenubarTrigger>Pricing</MenubarTrigger>
-    ...
   </MenubarMenu>
 </Menubar>
 ```
@@ -114,45 +159,35 @@ import {
 <NavigationMenu>
   <NavigationMenuList>
     <NavigationMenuItem>
-      <NavigationMenuLink variant="trigger" href="/pricing">Pricing</NavigationMenuLink>
+      <NavigationMenuLink variant="trigger" href="/pricing">
+        Pricing
+      </NavigationMenuLink>
     </NavigationMenuItem>
   </NavigationMenuList>
 </NavigationMenu>
 ```
 
-Screen readers announce a menubar as an application menu and switch to menu keyboard rules, so pages hidden inside it lose link semantics, middle-click, and "open in new tab".
-
-### A menubar with one menu
-
-A single trigger in a framed bar looks like a broken toolbar. Use a [Menu](/docs/components/menu) behind a button instead.
-
-## Examples
-
-### Application menus
-
-Shortcuts, a submenu, checkbox items, and a radio group for zoom.
-
-<ComponentPreview name="menubar-demo" />
-
-### Vertical with a disabled menu
-
-A stacked bar opens menus to the side. The disabled menu keeps its place so the layout stays stable.
-
-<ComponentPreview name="menubar-vertical" />
+Screen readers treat a menubar as an app's commands. Pages inside it are not announced as links and cannot be opened in a new tab.
 
 ## API reference
 
 `Menubar` accepts all Base UI Menubar props:
 
-| Prop | Values | Default |
-| --- | --- | --- |
-| `orientation` | `horizontal`, `vertical` | `horizontal` |
-| `loopFocus` | boolean | `true` |
-| `modal` | boolean | `true` |
-| `disabled` | boolean | `false` |
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `orientation` | `"horizontal" \| "vertical"` | `"horizontal"` | Direction of the bar. |
+| `loopFocus` | boolean | `true` | Wraps arrow keys at the ends. |
+| `modal` | boolean | `true` | Blocks the page while a menu is open. |
+| `disabled` | boolean | `false` | Turns off the whole bar. |
 
-`MenubarMenu` is Base UI `Menu.Root` and accepts `open`, `onOpenChange`, `disabled`, and the other root props. `MenubarTrigger` forwards Menu trigger props. `MenubarContent` accepts Menu popup props plus `align` (default `start`), `sideOffset` (default `6`), and `alignOffset` (default `-4`).
+`MenubarMenu` accepts Base UI `Menu.Root` props such as `open`, `onOpenChange`, and `disabled`. `MenubarTrigger` accepts Menu trigger props. `MenubarContent` accepts Menu popup props plus:
 
-Item parts are the [Menu](/docs/components/menu) parts under new names: `MenubarItem`, `MenubarCheckboxItem`, `MenubarRadioGroup`, `MenubarRadioItem`, `MenubarGroup`, `MenubarLabel`, `MenubarSeparator`, `MenubarShortcut`, `MenubarSub`, `MenubarSubTrigger`, `MenubarSubContent`, and `MenubarPortal`.
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `align` | `"start" \| "center" \| "end"` | `"start"` | Alignment with the trigger. |
+| `sideOffset` | number or function | `6` | Gap from the trigger, in px. |
+| `alignOffset` | number or function | `-4` | Shift along the trigger's edge, in px. |
+
+These are the [Menu](/docs/components/menu#api-reference) parts under new names: `MenubarItem`, `MenubarCheckboxItem`, `MenubarRadioGroup`, `MenubarRadioItem`, `MenubarGroup`, `MenubarLabel`, `MenubarSeparator`, `MenubarShortcut`, `MenubarSub`, `MenubarSubTrigger`, `MenubarSubContent`, and `MenubarPortal`.
 
 See the [Base UI Menubar API](https://base-ui.com/react/components/menubar#api-reference) for the full list.

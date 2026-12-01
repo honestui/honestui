@@ -11,44 +11,7 @@ lastModified: "2026-11-26"
 
 Queue holds what a person sends while the agent is still working, in the order it will go. They can send the first item now, reorder the list, edit an item, or remove one.
 
-It shows the items you pass and calls back on every change. Sending the next item when the agent is free is your application's work. It renders nothing when the queue is empty.
-
-## Anatomy
-
-<Anatomy title="Queue">
-  <AnatomyItem name="Header" description="The count and the disclosure" />
-  <AnatomyItem name="Item" description="Its position, text, and an optional note" />
-  <AnatomyItem name="Actions" description="Move up, Move down, Edit, and Remove, when you handle them" />
-  <AnatomyItem name="Send now" description="On the first item, when you handle it" />
-</Anatomy>
-
-Installing `queue` brings [Button](/docs/components/button), [Collapsible](/docs/components/collapsible), and [Textarea](/docs/components/textarea) along as registry dependencies.
-
-## Behavior
-
-### Actions
-
-Each action appears only when you pass its handler. `onMove` receives the item's new index, `onEdit` the new text, and `onRemove` and `onSendNow` the item's `id`. Update `items` in response.
-
-With a fine pointer the row actions stay quiet until the row is hovered or one of them has focus. On touch they are always shown.
-
-### Editing
-
-Edit turns the item into a field. <kbd>Enter</kbd> or Save keeps the change, <kbd>Shift</kbd>+<kbd>Enter</kbd> adds a line, and <kbd>Escape</kbd> or Cancel leaves it as it was. Saving unchanged or empty text calls nothing.
-
-### Focus
-
-Focus stays on Move up or Move down as the item moves, falling to the other one at either end. After Remove it moves to the next item's Remove, and after editing it returns to Edit.
-
-## Accessibility
-
-The queue is a region named by its count, and the items are an ordered list. Every action is named with its item, such as "Remove: Skip anything under $50". Move up on the first item and Move down on the last are marked disabled but keep focus.
-
-| Key | Action |
-| --- | --- |
-| <kbd>Tab</kbd> | Move across the header and the actions |
-| <kbd>Enter</kbd> or <kbd>Space</kbd> | Open or close the queue, or press the focused action |
-| <kbd>Escape</kbd> | Cancel an edit |
+Use it above a composer, such as [Prompt Bar](/docs/ai/prompt-bar), when messages can be sent during a run. Your application sends the next item when the agent is free. An empty queue shows nothing.
 
 ## Installation
 
@@ -84,27 +47,73 @@ The queue is a region named by its count, and the items are an ordered list. Eve
 
 </CodeTabs>
 
+Installing `queue` also installs [Button](/docs/components/button), [Collapsible](/docs/components/collapsible), and [Textarea](/docs/components/textarea).
+
 ## Usage
 
 ```tsx
-import { Queue } from "@/components/ai/queue"
+import * as React from "react"
 
-<Queue
-  items={queue}
-  onSendNow={(id) => agent.interruptWith(take(id))}
-  onRemove={(id) => setQueue((items) => items.filter((item) => item.id !== id))}
-  onEdit={(id, text) => setQueue((items) => items.map((item) => (item.id === id ? { ...item, text } : item)))}
-  onMove={(id, toIndex) => setQueue((items) => move(items, id, toIndex))}
-/>
+import { Queue, type QueueItem } from "@/components/ai/queue"
+
+export function MessageQueue() {
+  const [items, setItems] = React.useState<QueueItem[]>([
+    { id: "1", text: "Also check the EU invoices" },
+    { id: "2", text: "Then draft a summary", meta: "2 files" },
+  ])
+
+  return (
+    <Queue
+      items={items}
+      onSendNow={(id) => {
+        // Send this message to your agent here.
+        setItems((all) => all.filter((item) => item.id !== id))
+      }}
+      onRemove={(id) => setItems((all) => all.filter((item) => item.id !== id))}
+      onEdit={(id, text) => setItems((all) => all.map((item) => (item.id === id ? { ...item, text } : item)))}
+      onMove={(id, toIndex) =>
+        setItems((all) => {
+          const next = all.filter((item) => item.id !== id)
+          next.splice(toIndex, 0, all.find((item) => item.id === id)!)
+          return next
+        })
+      }
+    />
+  )
+}
 ```
+
+Each action appears only when you pass its handler, and Send now appears only on the first item. Update `items` in response.
+
+Saving an edit that is empty or unchanged does not call `onEdit`.
+
+On devices with a mouse, the row actions stay faint until the row is hovered or focused.
 
 ## Examples
 
 ### Above a Prompt Bar
 
-What the person sends waits above the composer.
+Messages sent during a run wait above the composer.
 
 <ComponentPreview name="queue-prompt-bar" previewClassName="h-auto min-h-[240px]" />
+
+### Read only and closed
+
+Without handlers the list is read only. `labels.title` changes the header, and `defaultOpen={false}` starts with only the header showing.
+
+<ComponentPreview name="queue-states" previewClassName="h-auto min-h-[260px]" />
+
+## Accessibility
+
+The queue is a region named by its count, and the items are an ordered list. Every action is named with its item, such as "Remove: Skip anything under $50". Move up on the first item and Move down on the last are marked disabled but keep focus. Focus follows an item as it moves, goes to the next item's Remove after a removal, and returns to Edit after editing.
+
+| Key | Action |
+| --- | --- |
+| <kbd>Tab</kbd> | Move across the header and the actions |
+| <kbd>Enter</kbd> or <kbd>Space</kbd> | Open or close the queue, or press the focused action |
+| <kbd>Enter</kbd> | Save an edit |
+| <kbd>Shift</kbd>+<kbd>Enter</kbd> | Add a line to an edit |
+| <kbd>Escape</kbd> | Cancel an edit |
 
 ## API reference
 
@@ -117,8 +126,8 @@ Accepts native section props beyond those listed.
 | `items` | `QueueItem[]` | Required | What waits, first to last. |
 | `onSendNow` | `(id: string) => void` | None | Passing it shows Send now on the first item. |
 | `onRemove` | `(id: string) => void` | None | Passing it shows Remove. |
-| `onEdit` | `(id: string, text: string) => void` | None | Passing it shows Edit. |
-| `onMove` | `(id: string, toIndex: number) => void` | None | Passing it shows Move up and Move down. |
+| `onEdit` | `(id: string, text: string) => void` | None | Receives the new text. Passing it shows Edit. |
+| `onMove` | `(id: string, toIndex: number) => void` | None | Receives the item's new index. Passing it shows Move up and Move down. |
 | `defaultOpen` | `boolean` | `true` | Whether the list starts open. |
 | `open` | `boolean` | None | Controls whether the list is open. |
 | `onOpenChange` | `(open: boolean) => void` | None | Called when the header is pressed. |
@@ -128,4 +137,5 @@ Accepts native section props beyond those listed.
 
 | Export | Shape |
 | --- | --- |
-| `QueueItem` | `id`, `text`, and an optional `meta` |
+| `QueueItem` | `id`, `text`, and an optional `meta`, a short note such as "2 files" |
+| `QueueLabels` | `title`, `sendNow`, `edit`, `remove`, `moveUp`, `moveDown`, `save`, `cancel`, `editField` |

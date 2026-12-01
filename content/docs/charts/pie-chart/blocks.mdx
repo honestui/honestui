@@ -4,28 +4,28 @@ description: Complete pie and donut layouts for simple part-to-whole relationshi
 image: /og/pie-chart.png
 ---
 
-Use these layouts only when the categories form a meaningful whole and there are few enough sectors to compare. The values are sample data. Open the Code tab and update sector keys, values, labels, totals, and text alternatives together.
+Pie and donut charts shown with the totals and lists around them. Use them when the categories make up one whole and there are only a few. The numbers are sample data. Open the Code tab to copy an example, then replace the rows, labels, units, and headline figures together so they agree.
 
 ## Coffee export destinations
 
-Use this donut layout for a small set of regional shares. Replace the sector name and value fields, then update the total in the center. Keep the visible category list because sector color alone is not enough.
+A donut with a list of regions below it. Clicking a region in the list or the donut highlights it, so keyboard users have the same control.
 
-<ComponentPreview className="mb-4" title="Coffee export destinations" name="b-market-share-echarts-pie-chart"/>
+<ComponentPreview title="Coffee export destinations" name="b-market-share-echarts-pie-chart" />
 
 ## Habitat recovery survey
 
-Use these rings for a small set of independently labeled percentages, not for sectors that must sum to one whole. Replace each value and caption together. The visible percentage and sentence carry the meaning; the ring is supporting emphasis.
+Two progress rings, each a separate percentage. The number and caption carry the meaning. For a standard ring, use a [radial chart](/docs/charts/radial-chart/static).
 
-<ComponentPreview className="mb-4" title="Habitat recovery survey" name="b-progress-rings-echarts-pie-chart"/>
+<ComponentPreview title="Habitat recovery survey" name="b-progress-rings-echarts-pie-chart" />
 
 ## Museum funding mix
 
-Use this layout when four or fewer funding categories make up a total. Replace `channel`, `value`, labels, and the center summary. If precise comparison matters, use a bar chart or include a table.
+Four funding sources with the total in the center and each amount in a list.
 
-<ComponentPreview className="mb-4" title="Museum funding mix" name="b-revenue-mix-echarts-pie-chart"/>
+<ComponentPreview title="Museum funding mix" name="b-revenue-mix-echarts-pie-chart" />
 
 ## Soil health score
 
-Use this gauge-like layout when a score maps to named, ordered bands. Replace the band thresholds, score, sample date, and interpretation together. Keep the score and band name visible so color is not the only signal.
+A score on a scale with named bands. Keep the score and its meaning in text, so color is not the only signal. For a standard gauge, use a [gauge chart](/docs/charts/gauge-chart/static).
 
-<ComponentPreview className="mb-4" title="Soil health score" name="b-reliability-score-echarts-pie-chart"/>
+<ComponentPreview title="Soil health score" name="b-reliability-score-echarts-pie-chart" />

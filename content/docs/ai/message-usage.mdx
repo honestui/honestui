@@ -1,7 +1,7 @@
 ---
 title: Message Usage
 metaTitle: React Token and Cost Meter per Message
-description: Show the tokens, cost, and latency of one reply or a whole thread, and open the breakdown on demand.
+description: Show the tokens, cost, and response time of one reply or a whole conversation.
 lastModified: "2026-11-26"
 ---
 
@@ -9,57 +9,9 @@ lastModified: "2026-11-26"
 
 ## Overview
 
-Message Usage puts what a reply cost under the reply: how many tokens it used, what they cost, how long it took, and which model answered. It is a quiet row of figures that opens the full breakdown: input, the part of it read from the cache, output, the part of it spent reasoning, and the total.
+Message Usage is a quiet row of figures under a reply: how many tokens it used, what they cost, how long it took, and which model answered. Pressing it opens the full breakdown. It shows the figures your provider reported, and marks any cost it works out as an estimate.
 
-Take a support assistant that answers from a long policy document. Most of each prompt is the cached document, so a reply that reads "19,604 tokens" costs a fraction of a cent. The breakdown shows why: 12,288 of its 18,420 input tokens were cached.
-
-It is the per-message companion to [Context Meter](/docs/ai/context-meter). Context Meter answers "how full is the window now"; Message Usage answers "what did this reply use". They share the same token formatting.
-
-Message Usage counts nothing. Pass the figures your provider reported. It prices nothing either, unless you pass `pricing`, and then it marks the cost as an estimate.
-
-## Anatomy
-
-<Anatomy title="MessageUsage">
-  <AnatomyItem name="Summary" description="The figures chosen with show: tokens, cost, latency, and model" />
-  <AnatomyItem name="Breakdown" description="A popover with input, cached, output, reasoning, and total tokens" />
-  <AnatomyItem name="Cost and latency" description="Rows under the counts, when you pass them" />
-  <AnatomyItem name="Rates" description="The list prices an estimated cost was worked out from" />
-</Anatomy>
-
-`MessageUsage` is one component that takes data. Installing `message-usage` brings [Popover](/docs/components/popover) and [Context Meter](/docs/ai/context-meter) along as registry dependencies.
-
-## Behavior
-
-### Counts
-
-`usage.cachedInput` is part of `usage.input`, and `usage.reasoning` is part of `usage.output`, as most providers report them. The breakdown indents them under their parent rows, and the total is input plus output. Rows for cached and reasoning tokens appear only when they are above zero.
-
-### Cost
-
-Pass `cost` when your provider bills you a figure; it is shown as it is. Pass `pricing` instead to estimate it from list prices with `estimateCost`. An estimate is marked with a tilde, such as "~$0.0042", and the breakdown names the rates it used and says the bill may differ. When you pass both, `cost` wins.
-
-Costs under a cent keep two significant digits, so a cheap reply reads "$0.0042" instead of "$0.00".
-
-### Thread totals
-
-`variant="thread"` totals a conversation. Add the counts with `sumUsage` and the costs yourself, and pass `messageCount`. The thread variant leaves out latency, because the latencies of separate replies do not add up to anything meaningful.
-
-### What the row shows
-
-`show` picks the figures in the collapsed row and their order. The default is tokens, cost, and latency. The breakdown always shows everything you passed.
-
-## Accessibility
-
-The row is a button. Its name starts with "Usage details" and then reads the visible figures with a pause between each, such as "Usage details: 19,604 tokens, ~$0.0042, 2.4 s". The dots between the figures are hidden from assistive technology. The details open in a popover named by its title, which takes focus and closes on <kbd>Escape</kbd>, returning focus to the row.
-
-The counts are a description list, so each figure is read with its name. Every digit uses tabular figures, so columns of numbers line up.
-
-Every string comes from `labels`, including the number, currency, and duration formats.
-
-| Key | Action |
-| --- | --- |
-| <kbd>Enter</kbd> or <kbd>Space</kbd> | Open or close the breakdown |
-| <kbd>Escape</kbd> | Close the breakdown |
+To show how full the model's context window is, use [Context Meter](/docs/ai/context-meter).
 
 ## Installation
 
@@ -79,7 +31,7 @@ Every string comes from `labels`, including the number, currency, and duration f
 
 <Steps>
 
-<Step>Add the items it is built from.</Step>
+<Step>Add the components it is built from.</Step>
 
 <CliBlock commands={["popover", "@honestai/context-meter"]} />
 
@@ -101,25 +53,53 @@ Every string comes from `labels`, including the number, currency, and duration f
 import { MessageUsage } from "@/components/ai/message-usage"
 
 <MessageUsage
-  model={message.model}
-  usage={{
-    input: message.usage.inputTokens,
-    cachedInput: message.usage.cachedInputTokens,
-    output: message.usage.outputTokens,
-    reasoning: message.usage.reasoningTokens,
-  }}
+  model="gpt-5-mini"
+  usage={{ input: 18420, cachedInput: 12288, output: 1184, reasoning: 640 }}
   pricing={{ input: 0.25, cachedInput: 0.025, output: 2 }}
-  latency={message.latencyMs}
+  latency={2380}
 />
 ```
 
+`latency` is in milliseconds. Prices are per million tokens unless you set `per`. If your provider reports the bill, pass `cost` instead of `pricing`.
+
 ## Examples
 
-### Per turn and thread total
+### Choosing the figures
 
-Billed costs on each turn, with a thread total at the foot.
+`show` picks the figures in the row and their order. The breakdown always shows everything you passed. An estimated cost starts with a tilde.
+
+<ComponentPreview name="message-usage-variants" previewClassName="h-auto min-h-[240px]" />
+
+### A conversation's total
+
+Each turn shows its billed cost. The last row uses `variant="thread"` to total them, and leaves out latency.
 
 <ComponentPreview name="message-usage-thread" previewClassName="h-auto min-h-[260px]" />
+
+## Behavior
+
+### Counts
+
+`usage.cachedInput` is part of `usage.input`, and `usage.reasoning` is part of `usage.output`, as most providers report them. The breakdown indents them under their parent rows, and the total is input plus output. Rows for cached and reasoning tokens appear only when they are above zero.
+
+### Cost
+
+`cost` is shown as it is. `pricing` estimates the cost from list prices, and the breakdown names the rates and says the bill may differ. When you pass both, `cost` wins. Costs under a cent keep two significant digits, so a cheap reply reads "$0.0042" instead of "$0.00".
+
+### Conversation totals
+
+Add the counts with `sumUsage` and the costs yourself, and pass `messageCount`.
+
+## Accessibility
+
+The row is a button. Its name starts with "Usage details" and then reads the visible figures with a pause between each, such as "Usage details: 19,604 tokens, ~$0.0042, 2.4 s". The dots between the figures are hidden from assistive technology. The details open in a popover named by its title, which takes focus and closes on <kbd>Escape</kbd>, returning focus to the row.
+
+Each figure in the breakdown is read with its name. Pass `labels` to translate any string and to change the number, currency, and duration formats.
+
+| Key | Action |
+| --- | --- |
+| <kbd>Enter</kbd> or <kbd>Space</kbd> | Open or close the breakdown |
+| <kbd>Escape</kbd> | Close the breakdown |
 
 ## API reference
 

@@ -1,35 +1,15 @@
 ---
 title: Card
-description: Group related information and actions in a distinct surface.
+description: A box that groups related information and actions, such as a plan, a person, or a number.
 ---
 
 <ComponentPreview name="card-demo" />
 
 ## Overview
 
-Use a card to group related content and actions inside a clear surface: a metric with its trend, a billing plan, a team member, a settings group. Cards earn their borders by containing one coherent thing. If a card has three unrelated jobs, split it; if every section of the page becomes a card, the page loses its hierarchy and nothing stands out anymore.
+A card groups the content and actions for one thing: a project, a billing plan, a person, a number. Use cards when a page shows several separate things side by side.
 
-## Anatomy
-
-A card is a container with an optional header, title, description, action, panel, and footer. `CardHeader` is a CSS grid: title and description stack in the first column, and `CardAction` occupies a second column spanning both rows, so a header button aligns with the title without absolute positioning. Not every card needs every part — omit empty regions instead of preserving a template shape.
-
-## Visual variants
-
-Variants change emphasis, not meaning. `default` carries a shadow and ring for primary surfaces; `soft` uses a muted fill for passive grouping; `mixed` adds a border to the muted fill; `outline` is a quiet ring-only surface for secondary content. Pick one hierarchy per view — one `default`-weight card group, softer cards around it — rather than mixing all four at random.
-
-## Composition
-
-Keep one idea per card and let the parts carry structure: title names the object, description qualifies it, panel holds the body, footer holds actions. Cards are layout, not behavior. The component renders no interactivity of its own, so any affordance comes from the controls you place inside — see [Accessibility](#accessibility) before making a card itself look clickable.
-
-## Accessibility
-
-`CardTitle` renders a `div`, not a heading. Screen-reader users navigating by headings will skip right past your cards unless you supply the semantics yourself — put the appropriate heading level inside it, as shown in [Don't do this](#dont-do-this). The same applies to `CardDescription`; it is styled text, not a formal description mechanism.
-
-Avoid nesting interactive targets. A card whose entire area is clickable *and* contains buttons produces mis-taps and ambiguous focus orders. If the card leads somewhere, place one real link with a clear label; if rows of cards are selectable, expose that through a checkbox or radio with its own label instead of a click handler on the container.
-
-Cards have no built-in loading, error, or empty behavior — compose them from other components when needed: a [Skeleton](/docs/components/skeleton) inside `CardPanel` while data loads, an [Empty](/docs/components/empty) state when there is nothing to show yet.
-
-Surfaces, shadows, and text colors come from theme tokens, so cards adapt to dark mode automatically. Content reflows normally at high zoom because the card is plain flexbox with logical padding; very long titles and descriptions wrap rather than truncate.
+Skip the card when a heading and some space are enough. For a list of similar rows, use a [Table](/docs/components/table). For one shared frame around several panels, use a [Frame](/docs/components/frame).
 
 ## Installation
 
@@ -49,6 +29,12 @@ Surfaces, shadows, and text colors come from theme tokens, so cards adapt to dar
 
 <Steps>
 
+<Step>Install the following dependencies:</Step>
+
+```bash
+npm install class-variance-authority
+```
+
 <Step>Copy and paste the following code into your project.</Step>
 
 <ComponentSource name="card" title="components/ui/card.tsx" />
@@ -64,6 +50,7 @@ Surfaces, shadows, and text colors come from theme tokens, so cards adapt to dar
 ## Usage
 
 ```tsx
+import { Button } from "@/components/ui/button";
 import {
   Card,
   CardAction,
@@ -78,25 +65,122 @@ import {
 ```tsx
 <Card>
   <CardHeader>
-    <CardTitle>Storage</CardTitle>
+    <CardTitle>
+      <h2>Storage</h2>
+    </CardTitle>
     <CardDescription>8.4 GB of 20 GB used</CardDescription>
+    <CardAction>
+      <Button size="sm" variant="outline">Manage</Button>
+    </CardAction>
   </CardHeader>
-  <CardPanel>Review the files using the most space.</CardPanel>
-  <CardFooter>Manage storage</CardFooter>
+  <CardPanel>Videos take up the most space.</CardPanel>
+  <CardFooter>
+    <Button>Add storage</Button>
+  </CardFooter>
 </Card>
 ```
 
-`CardContent` remains available as an alias of `CardPanel` for compatibility with existing code.
+Every part is optional. Put a real heading inside `CardTitle`, because `CardTitle` itself is not one.
+
+## Examples
+
+### Variants
+
+The variants differ in how much they stand out. Use one for the main cards on a page and a quieter one for the rest.
+
+<ComponentPreview name="card-variants" previewClassName="h-auto" />
+
+### Pricing plan
+
+A title, a price, and one clear action.
+
+<ComponentPreview name="card-billing-plan" />
+
+### Number
+
+A number, the period it covers, and how it changed.
+
+<ComponentPreview
+  name="card-metric-summary"
+  previewClassName="h-auto min-h-[200px]"
+/>
+
+### Divided sections
+
+Add `border-b` to the header or `border-t` to the footer to separate it from the content. `CardAction` places a button in the top corner.
+
+<ComponentPreview name="card-with-borders" previewClassName="h-auto" />
+
+### With an image
+
+Put an [Aspect Ratio](/docs/components/aspect-ratio) first and remove the top padding so the image reaches the edges.
+
+<ComponentPreview name="card-image-feature" previewClassName="h-auto" />
+
+### Person
+
+An avatar, a short description, and two actions.
+
+<ComponentPreview name="card-team-member" />
+
+### Link to a page
+
+Give the card one real link with a clear label.
+
+<ComponentPreview
+  name="card-resource-link"
+  previewClassName="h-auto min-h-[200px]"
+/>
+
+### Loading
+
+Keep the header in place and show a [Skeleton](/docs/components/skeleton) where the content will go. Keep the height the same so nothing jumps.
+
+<ComponentPreview
+  name="card-loading"
+  previewClassName="h-auto min-h-[200px]"
+/>
+
+### Custom styling
+
+Classes you pass override the card's corners, border, shadow, and spacing.
+
+<ComponentPreview
+  name="card-customization"
+  previewClassName="h-auto min-h-[200px]"
+/>
+
+## Anatomy
+
+```tsx
+<Card>
+  <CardHeader>
+    <CardTitle />
+    <CardDescription />
+    <CardAction />
+  </CardHeader>
+  <CardPanel />
+  <CardFooter />
+</Card>
+```
+
+## Accessibility
+
+A card is a plain `div`. It adds no heading, role, or keyboard behavior.
+
+- Put an `h2`, `h3`, or other heading inside `CardTitle` so people can jump between cards.
+- If people can choose a card, use a labeled [Checkbox](/docs/components/checkbox) or [Radio Group](/docs/components/radio-group) inside it.
+- When a card's content loads later, set `aria-busy` while it does.
 
 ## Don't do this
 
-### Titles without heading semantics
+### Making the whole card clickable
 
 ```tsx
 // Bad
-<Card>
+<Card onClick={() => router.push("/projects/atlas")}>
   <CardHeader>
-    <CardTitle>Team plan</CardTitle>
+    <CardTitle>Atlas</CardTitle>
   </CardHeader>
 </Card>
 ```
@@ -106,52 +190,22 @@ import {
 <Card>
   <CardHeader>
     <CardTitle>
-      <h2>Team plan</h2>
+      <h2><Link href="/projects/atlas">Atlas</Link></h2>
     </CardTitle>
   </CardHeader>
 </Card>
 ```
 
-The bad version looks like a heading but is a `div`, so people navigating a page by headings hear nothing about the card. Nesting a real `h1`–`h6` inside keeps the visual design and puts the title on the page's heading map. Pick the level that fits the surrounding document, not the font size.
-
-### Whole-card click handlers
-
-```tsx
-// Bad
-<Card onClick={() => router.push(`/projects/${id}`)}>
-  <CardHeader>
-    <CardTitle>{name}</CardTitle>
-  </CardHeader>
-  <CardFooter>
-    <Button>Open</Button>
-  </CardFooter>
-</Card>
-```
-
-```tsx
-// Good
-<Card>
-  <CardHeader>
-    <CardAction>
-      <Button render={<Link href={`/projects/${id}`} />}>Open</Button>
-    </CardAction>
-  </CardHeader>
-</Card>
-```
-
-A clickable container is invisible to keyboard users (nothing to focus except the inner button, which now does something different from the rest of the card), breaks middle-click and touch scrolling habits, and fails WCAG's target-size expectations once cards sit close together. One explicit link or button says what happens and where.
+A clickable `div` cannot be reached with the keyboard or opened in a new tab, and it conflicts with buttons inside it.
 
 ### Cards inside cards
 
 ```tsx
 // Bad
 <Card>
-  <CardHeader>
-    <CardTitle>Billing</CardTitle>
-  </CardHeader>
   <CardPanel>
     <Card variant="outline">
-      <CardPanel>$29 / seat</CardPanel>
+      <CardPanel>$29 per seat</CardPanel>
     </Card>
   </CardPanel>
 </Card>
@@ -161,57 +215,18 @@ A clickable container is invisible to keyboard users (nothing to focus except th
 // Good
 <Card>
   <CardHeader>
-    <CardTitle>Billing</CardTitle>
-    <CardDescription>Team plan · $29 / seat</CardDescription>
+    <CardTitle>Team plan</CardTitle>
+    <CardDescription>$29 per seat</CardDescription>
   </CardHeader>
-  <CardPanel>{/* billing details */}</CardPanel>
 </Card>
 ```
 
-Nesting adds a second border, shadow, and padding scale that compete instead of reinforcing each other, and the reading order gets harder to follow. Flatten the content into the parent card's own regions.
-
-## Customization
-
-Card uses Honest UI theme tokens in standalone apps. Consumer classes can override its radius, border, spacing, and elevation. The `soft` variant groups content with a tinted surface and no border.
-
-<ComponentPreview name="card-customization" />
-
-## Examples
-
-### Billing plan
-
-Variant, pricing panel, and a full-width footer action.
-
-<ComponentPreview name="card-billing-plan" />
-
-### Metric summary
-
-A number, a period, and a delta — the smallest useful dashboard card.
-
-<ComponentPreview name="card-metric-summary" />
-
-### Team member
-
-Avatar, role badges, and two footer actions composed in one surface.
-
-<ComponentPreview name="card-team-member" />
-
-### Resource link
-
-One clear destination exposed as a real labeled link.
-
-<ComponentPreview name="card-resource-link" />
-
-### Help link
-
-<ComponentPreview name="card-help-link" />
+Two borders and two sets of padding make the content harder to read. Use the card's own parts.
 
 ## API reference
 
-`Card` accepts native `div` props plus:
+| Part | Prop | Type | Default | Description |
+| --- | --- | --- | --- | --- |
+| `Card` | `variant` | `"default" \| "outline" \| "mixed" \| "soft"` | `"default"` | How much the card stands out. |
 
-| Prop | Values | Default |
-| --- | --- | --- |
-| `variant` | `default`, `soft`, `mixed`, `outline` | `default` |
-
-All parts accept native `div` props: `CardHeader`, `CardTitle`, `CardDescription`, `CardAction`, `CardPanel`, and `CardFooter`. `CardContent` is an alias of `CardPanel`. None of the parts add semantics beyond their markup — supply headings, labels, and landmarks where the content needs them.
+`Card`, `CardHeader`, `CardTitle`, `CardDescription`, `CardAction`, `CardPanel`, and `CardFooter` render a `div` and accept native `div` props. `CardContent` is another name for `CardPanel`.

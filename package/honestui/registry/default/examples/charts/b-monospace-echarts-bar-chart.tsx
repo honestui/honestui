@@ -51,8 +51,8 @@ export function MonospaceBarChart() {
           <div className="flex flex-col gap-2">
             <span className="text-muted-foreground font-mono text-xs">{"[↗] Total Scans"}</span>
             <span className="text-primary font-mono text-3xl">
+              <span className="tracking-tighter">{TOTAL.toLocaleString("en-US")}</span>{" "}
               <span className="text-muted-foreground text-sm font-normal">pages</span>
-              <span className="tracking-tighter">{TOTAL.toLocaleString()}</span>
             </span>
           </div>
           <hr className="mx-4 h-full border-l border-dashed" />
@@ -68,7 +68,7 @@ export function MonospaceBarChart() {
           </span>
           <span className="text-muted-foreground font-mono text-[10px]">
             {"// Y-AXIS: "}
-            <span className="text-primary">CHECKOUTS</span>
+            <span className="text-primary">SCANS</span>
           </span>
         </div>
       </div>

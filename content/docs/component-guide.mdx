@@ -5,85 +5,57 @@ metaDescription: Browse open-source React UI components for forms, navigation, o
 description: Browse open-source React UI components for forms, navigation, overlays, feedback, and data display. Copy the source into your project and adapt it.
 ---
 
-Honest UI provides open-source React UI components for common product-interface tasks. Use the CLI to copy each component into your project, then edit the source, variants, and styling without depending on a closed component API.
+Components are the building blocks of an interface: buttons, form fields, menus, dialogs, tables. The CLI copies the ones you choose into your project, where you can edit them like any other file.
 
-Component pages follow a shared structure so you can decide whether a component fits, install it, and adapt it without guessing which behavior must remain intact.
+New here? [Get Started](/docs/get-started) takes you through the first one.
 
-Each page explains what the component is for, how to install it, how to import it, and which examples show the important states.
+## Choose a component
 
-## Browse UI components
+Start from what people need to do:
+
+| To let people | Use |
+| --- | --- |
+| Do something | [Button](/docs/components/button) |
+| Go somewhere | A link, styled with [Button](/docs/components/button#link-that-looks-like-a-button) if you like |
+| Type text | [Input](/docs/components/input) or [Textarea](/docs/components/textarea), inside a [Field](/docs/components/field) |
+| Turn a setting on or off at once | [Switch](/docs/components/switch) |
+| Choose any number of options | [Checkbox](/docs/components/checkbox) |
+| Choose one of a few options | [Radio Group](/docs/components/radio-group) |
+| Choose from a longer list | [Select](/docs/components/select) |
+| Search a list to choose | [Combobox](/docs/components/combobox) |
+| Type freely, with suggestions | [Autocomplete](/docs/components/autocomplete) |
+| Pick an action from a short list | [Menu](/docs/components/menu) |
+| Finish a task without leaving the page | [Dialog](/docs/components/dialog) |
+| See details or filters at the side | [Sheet](/docs/components/sheet) |
+| Confirm something that is hard to undo | [Alert Dialog](/docs/components/alert-dialog) |
+| Know that something happened | [Toast](/docs/components/toast) |
+| Read a message that stays on the page | [Alert](/docs/components/alert) |
+| Move between related views | [Tabs](/docs/components/tabs) |
+| Understand an empty screen | [Empty](/docs/components/empty) |
+
+For larger, ready-made pieces such as data tables and file uploads, see [Product components](/docs/product).
+
+## All components
 
 - **Actions and feedback:** [Alert](/docs/components/alert), [Alert Dialog](/docs/components/alert-dialog), [Button](/docs/components/button), [Empty](/docs/components/empty), [Progress](/docs/components/progress), [Skeleton](/docs/components/skeleton), [Spinner](/docs/components/spinner), [Toast](/docs/components/toast), and [Toggle](/docs/components/toggle).
 - **Forms and input:** [Autocomplete](/docs/components/autocomplete), [Calendar](/docs/components/calendar), [Checkbox](/docs/components/checkbox), [Color Picker](/docs/components/color-picker), [Combobox](/docs/components/combobox), [Field](/docs/components/field), [Fieldset](/docs/components/fieldset), [Form](/docs/components/form), [Input](/docs/components/input), [Input Group](/docs/components/input-group), [Label](/docs/components/label), [Native Select](/docs/components/native-select), [Number Field](/docs/components/number-field), [OTP Field](/docs/components/otp-field), [Radio Group](/docs/components/radio-group), [Select](/docs/components/select), [Slider](/docs/components/slider), [Switch](/docs/components/switch), and [Textarea](/docs/components/textarea).
 - **Navigation and overlays:** [Breadcrumb](/docs/components/breadcrumb), [Command](/docs/components/command), [Context Menu](/docs/components/context-menu), [Dialog](/docs/components/dialog), [Drawer](/docs/components/drawer), [Menu](/docs/components/menu), [Menubar](/docs/components/menubar), [Navigation Menu](/docs/components/navigation-menu), [Pagination](/docs/components/pagination), [Popover](/docs/components/popover), [Preview Card](/docs/components/preview-card), [Scroll Area](/docs/components/scroll-area), [Sheet](/docs/components/sheet), [Tabs](/docs/components/tabs), [Toolbar](/docs/components/toolbar), and [Tooltip](/docs/components/tooltip).
 - **Content, data, and layout:** [Accordion](/docs/components/accordion), [Aspect Ratio](/docs/components/aspect-ratio), [Avatar](/docs/components/avatar), [Badge](/docs/components/badge), [Card](/docs/components/card), [Carousel](/docs/components/carousel), [Collapsible](/docs/components/collapsible), [Frame](/docs/components/frame), [Group](/docs/components/group), [Kanban List](/docs/components/kanban-list), [Meter](/docs/components/meter), [Resizable](/docs/components/resizable), [Separator](/docs/components/separator), and [Table](/docs/components/table).
 
-## Page structure
+Control sizes across all of them follow [Density](/docs/components/density).
 
-Component pages include:
+## How to read a component page
 
-- **What it does:** the task the component supports.
-- **When to use it:** where it fits and which component to use instead when it does not.
-- **Anatomy:** the parts and how they work together.
-- **Behavior and states:** controlled values, loading, errors, disabled states, and forms when they apply.
-- **Accessibility:** behavior supplied by the component and responsibilities that remain in your application.
-- **Installation:** the CLI command and manual source.
-- **Usage:** the smallest useful example.
-- **Examples:** variants, sizes, states, form usage, and composition patterns.
+The demo and Overview say what a component is and when to use it. Examples show its looks and states, and every example has a Code tab you can copy. The rest is for building: Installation, Usage, Accessibility, and the API reference.
 
-If a component is built on Base UI, the page may link to the Base UI API reference for lower-level behavior and props.
+## Copy an example
 
-## Choosing a component
+1. Open the Code tab and copy it.
+2. Update the imports to match your project.
+3. Replace the sample text, and keep the labels. Screen readers depend on them.
+4. Keep the loading, error, and disabled states that can happen in your app.
+5. Try it with the keyboard alone.
 
-Use the component that matches the user's task:
+## Edit a component
 
-- Use **Button** for actions.
-- Use a **link** for navigation. Use Button's link rendering only when you need Button styling on a real link destination.
-- Use **Checkbox** for independent yes/no choices.
-- Use **Radio Group** when only one option can be selected.
-- Use **Select** when the user chooses from a known list.
-- Use **Combobox** or **Autocomplete** when search helps the user find an option.
-- Use **Dialog** for focused work that interrupts the page.
-- Use **Sheet** for side panels, details, and secondary workflows.
-- Use **Toast** for short feedback that does not need a response.
-- Use a **Dialog with an explicit confirmation action** when the user must make a consequential decision before continuing.
-
-## Copying examples
-
-Examples are not only visual demos. They show recommended structure.
-
-When you copy an example:
-
-1. Keep the accessibility parts, such as labels, descriptions, and triggers.
-2. Replace sample text with copy that names the real task and outcome.
-3. Keep disabled, loading, and error states if the workflow can reach those states.
-4. Update imports to match your project.
-5. Test the complete example with keyboard navigation and the assistive technologies your product supports.
-
-## Building larger screens
-
-Combine components by responsibility:
-
-- Use **Field** around form controls so labels and errors stay consistent.
-- Use **Card** or **Frame** to group related content.
-- Use **Tabs** when related views share the same page context.
-- Use **Menu** for compact command lists.
-- Use **Toolbar** when controls act on the same surface.
-- Use **Empty** when a section has no data yet.
-
-Start with the smallest component that solves the interaction. Add more structure only when the user needs it.
-
-## Customizing components
-
-Copied Honest UI components are meant to be edited.
-
-Common customizations include:
-
-- Changing class names.
-- Adjusting color variables.
-- Adding variants.
-- Replacing icons.
-- Renaming files or import paths.
-- Wrapping a component in your app-specific API.
-
-Keep behavior and accessibility intact when customizing. Style changes are usually safe. Changes to focus management, keyboard navigation, roles, labels, and portals need more care.
+Class names, colors, variants, and icons are safe to change. Be careful with focus handling, keyboard behavior, roles, and labels. [Styling](/docs/styling) explains where each kind of change belongs.

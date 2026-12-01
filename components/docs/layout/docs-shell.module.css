@@ -1,0 +1,870 @@
+/* Documentation shell: the wave header, the sidebar, and the notch toolbar. */
+
+.shell {
+  --docs-header: 144px;
+  --docs-gutter: 20px;
+  /* Room the notch toolbar takes at the bottom of the window. */
+  --docs-notch: calc(40px + env(safe-area-inset-bottom));
+
+  position: relative;
+  background: var(--background);
+}
+
+@media (min-width: 940px) {
+  .shell {
+    --docs-gutter: 32px;
+  }
+}
+
+@media (pointer: coarse) {
+  .shell {
+    --docs-notch: calc(52px + env(safe-area-inset-bottom));
+  }
+}
+
+/* ---------------------------------------------------------------- */
+/* Header                                                            */
+/* ---------------------------------------------------------------- */
+
+.header {
+  position: relative;
+  z-index: 20;
+  height: var(--docs-header);
+  flex-shrink: 0;
+  color: #fff;
+}
+
+/* The wave breaks below the header's own box, behind the top of the page. */
+.shell {
+  overflow-x: clip;
+}
+
+.wave {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 0;
+  height: 168px;
+  pointer-events: none;
+}
+
+/* Keeps the water deep behind the header's text, wherever the wave breaks. */
+.wave::after {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 88px;
+  background: linear-gradient(
+    color-mix(in srgb, #2563ff 82%, #000),
+    color-mix(in srgb, #2563ff 88%, #000) 58px,
+    transparent
+  );
+  content: "";
+}
+
+/* Wider than a narrow screen, as on the landing page, so the crest stays gentle. */
+@media (max-width: 767px) {
+  .wave {
+    right: auto;
+    left: -30%;
+    width: 200%;
+  }
+}
+
+.headerRow {
+  display: flex;
+  height: 76px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding-inline: var(--docs-gutter);
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 4px;
+  outline: none;
+}
+
+.brand [data-brand-wordmark] {
+  color: inherit;
+}
+
+.brand span {
+  color: inherit;
+}
+
+.headerTools,
+.headerNav {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.headerNav {
+  margin-right: 4px;
+}
+
+@media (max-width: 1023px) {
+  .headerNav {
+    display: none;
+  }
+}
+
+.headerLink {
+  display: inline-flex;
+  height: 36px;
+  align-items: center;
+  gap: 8px;
+  border-radius: 10px;
+  padding-inline: 12px;
+  color: rgb(255 255 255 / 0.86);
+  font-size: 14px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  outline: none;
+  white-space: nowrap;
+  transition: color 150ms var(--hui-ease-out);
+}
+
+.headerLink[data-active] {
+  color: #fff;
+}
+
+.headerChip {
+  border-radius: 6px;
+  background: rgb(255 255 255 / 0.2);
+  color: #fff;
+  font-size: 11px;
+  line-height: 18px;
+  padding-inline: 6px;
+}
+
+.headerTools :is(.headerIcon, [data-slot="button"]) {
+  display: inline-flex;
+  min-width: 36px;
+  height: 36px;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  border-radius: 10px;
+  padding-inline: 8px;
+  color: rgb(255 255 255 / 0.86);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  outline: none;
+}
+
+.headerIcon svg {
+  width: 16px;
+  height: 16px;
+}
+
+.headerCta {
+  display: inline-flex;
+  height: 36px;
+  align-items: center;
+  border-radius: 10px;
+  background: #1c1c1c;
+  box-shadow:
+    inset 0 0 0 1px rgb(255 255 255 / 0.08),
+    0 1px 2px rgb(0 0 0 / 0.3);
+  margin-left: 6px;
+  padding-inline: 14px;
+  color: #fff;
+  font-size: 14px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  outline: none;
+  white-space: nowrap;
+  transition: background-color 150ms var(--hui-ease-out);
+}
+
+@media (max-width: 379px) {
+  .headerCta {
+    display: none;
+  }
+}
+
+.header :is(a, button):focus-visible {
+  outline: 2px solid #fff !important;
+  outline-offset: 2px;
+}
+
+@media (hover: hover) {
+  .headerLink:hover,
+  .headerTools :is(.headerIcon, [data-slot="button"]):hover {
+    background: none;
+    color: #fff;
+  }
+
+  .headerCta:hover {
+    background: #2a2a2a;
+  }
+}
+
+/* ---------------------------------------------------------------- */
+/* Sidebar                                                           */
+/* ---------------------------------------------------------------- */
+
+/* Fills what the header leaves of the window, then the whole window once the
+   header has scrolled away. */
+.sidebar {
+  --sidebar: transparent;
+
+  position: sticky;
+  inset: 0 auto auto;
+  height: calc(100svh - var(--docs-header));
+}
+
+@supports (animation-timeline: scroll()) {
+  .sidebar {
+    animation: fill-window linear both;
+    animation-range: 0 144px;
+    animation-timeline: scroll(root block);
+  }
+}
+
+@keyframes fill-window {
+  to {
+    height: 100svh;
+  }
+}
+
+.navGroup {
+  padding: 8px 0;
+}
+
+.navLabel {
+  display: flex;
+  height: 30px;
+  align-items: center;
+  padding-inline: 10px;
+  color: var(--hui-color-foreground-base-secondary);
+  font-family: var(--hui-font-mono);
+  font-size: 11px;
+}
+
+.navList {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.navItem {
+  --docs-sea: #2563ff;
+
+  display: flex;
+  width: 100%;
+  min-height: 30px;
+  align-items: center;
+  gap: 8px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  padding-inline: 10px;
+  color: var(--hui-color-foreground-base-secondary);
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 450;
+  letter-spacing: -0.005em;
+  line-height: 18px;
+  outline: none;
+  text-align: left;
+  transition: color 120ms var(--hui-ease-out);
+}
+
+.navItem > span:first-child {
+  overflow: hidden;
+  min-width: 0;
+  flex: 1;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.navItem[data-open-path] {
+  color: var(--hui-color-foreground-base-primary);
+}
+
+.navItem[data-active] {
+  background: linear-gradient(
+    color-mix(in srgb, var(--docs-sea) 96%, #fff),
+    color-mix(in srgb, var(--docs-sea) 92%, #000)
+  );
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.28),
+    inset 0 0 0 1px color-mix(in srgb, var(--docs-sea) 78%, #000),
+    0 2px 6px -1px color-mix(in srgb, var(--docs-sea) 40%, transparent);
+  color: #fff;
+}
+
+.navItem:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: -2px;
+}
+
+.navItem[data-active]:focus-visible {
+  outline-offset: 2px;
+}
+
+.navItem svg {
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
+  opacity: 0.7;
+}
+
+.navSub .navItem {
+  padding-left: 24px;
+}
+
+.navCount {
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+
+.navChip {
+  border-radius: 5px;
+  background: color-mix(in srgb, #2563ff 12%, transparent);
+  color: color-mix(in srgb, #2563ff 82%, #000);
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 18px;
+  padding-inline: 6px;
+}
+
+:global(.dark) .navChip {
+  background: color-mix(in srgb, #2563ff 28%, transparent);
+  color: #b3c8ff;
+}
+
+.navItem[data-active] .navChip {
+  background: rgb(0 0 0 / 0.22);
+  color: #fff;
+}
+
+.navItem[data-active] .navCount {
+  color: #fff;
+}
+
+/* The current library: its mark on a tile of the header's water. */
+.switcher {
+  display: grid;
+  width: 100%;
+  height: 52px;
+  grid-template-columns: 38px minmax(0, 1fr) 14px;
+  align-items: center;
+  gap: 10px;
+  border: 0;
+  border-radius: 14px;
+  background: var(--hui-color-background-base-primary);
+  box-shadow:
+    0 0 0 1px rgb(0 0 0 / 0.07),
+    0 1px 2px rgb(0 0 0 / 0.05),
+    0 6px 16px -8px rgb(0 0 0 / 0.14);
+  padding: 7px 10px 7px 7px;
+  color: var(--hui-color-foreground-base-primary);
+  cursor: pointer;
+  outline: none;
+  text-align: left;
+  transition:
+    background-color 150ms var(--hui-ease-out),
+    box-shadow 150ms var(--hui-ease-out),
+    scale 150ms var(--hui-ease-out);
+}
+
+:global(.dark) .switcher {
+  background: linear-gradient(#232323, #1c1c1c);
+  box-shadow:
+    inset 0 0 0 1px rgb(255 255 255 / 0.05),
+    inset 0 1px 0 rgb(255 255 255 / 0.06),
+    0 0 0 1px rgb(0 0 0 / 0.5),
+    0 6px 16px -8px rgb(0 0 0 / 0.6);
+}
+
+.switcher:active {
+  scale: 0.985;
+}
+
+.switcher:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+
+.switcherText,
+.areaText {
+  display: grid;
+  min-width: 0;
+  gap: 1px;
+}
+
+.switcherText > span,
+.areaText > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.switcherText > span:first-child,
+.areaText > span:first-child {
+  font-size: 13px;
+  font-weight: 550;
+  letter-spacing: -0.012em;
+  line-height: 18px;
+}
+
+.areaText > span:first-child {
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.switcherText > span:last-child,
+.areaText > span:last-child {
+  color: var(--hui-color-foreground-base-secondary);
+  font-size: 11.5px;
+  line-height: 15px;
+}
+
+.switcher > svg {
+  width: 14px;
+  height: 14px;
+  color: var(--hui-color-foreground-base-secondary);
+  transition: color 150ms var(--hui-ease-out);
+}
+
+.areaTile {
+  display: grid;
+  width: 32px;
+  height: 32px;
+  flex: none;
+  place-items: center;
+  border-radius: 8px;
+  background: var(--hui-color-overlay-base-a2);
+  color: var(--hui-color-foreground-base-primary);
+}
+
+.areaTile svg {
+  width: 18px;
+  height: 18px;
+}
+
+/* The same glossy blue as the current page's row. */
+.areaTile[data-current] {
+  background: linear-gradient(#3f76ff, #1f55e6);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.32),
+    inset 0 0 0 1px rgb(0 20 110 / 0.35),
+    0 2px 6px -1px rgb(37 99 255 / 0.45);
+  color: #fff;
+}
+
+.switcher .areaTile {
+  width: 38px;
+  height: 38px;
+  border-radius: 8px;
+}
+
+.switcher .areaTile svg {
+  width: 20px;
+  height: 20px;
+}
+
+.areaRow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  border-radius: 10px;
+  padding: 6px 8px 6px 6px;
+  color: var(--hui-color-foreground-base-primary);
+  cursor: pointer;
+  outline: none;
+  user-select: none;
+}
+
+.areaRow[data-highlighted] {
+  background: var(--hui-color-background-overlay-hover);
+}
+
+.areaRow .areaText {
+  flex: 1;
+}
+
+@media (hover: hover) {
+  .switcher:hover > svg {
+    color: var(--hui-color-foreground-base-primary);
+  }
+
+  .switcher:hover {
+    background: var(--hui-color-background-base-primary-hover);
+  }
+
+  :global(.dark) .switcher:hover {
+    background: linear-gradient(#2a2a2a, #222);
+  }
+}
+
+.switcher[data-popup-open] > svg {
+  color: var(--hui-color-foreground-base-primary);
+}
+
+.sidebarLinks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  padding: 16px 10px 0;
+  color: var(--hui-color-foreground-base-secondary);
+  font-size: 12px;
+}
+
+.sidebarLinks a {
+  border-radius: 4px;
+  outline: none;
+}
+
+.sidebarLinks a:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+
+@media (hover: hover) {
+  .navItem:not([data-active]):hover,
+  .sidebarLinks a:hover {
+    color: var(--hui-color-foreground-base-primary);
+  }
+}
+
+@media (pointer: coarse) {
+  .navItem {
+    min-height: 40px;
+  }
+}
+
+/* ---------------------------------------------------------------- */
+/* Notch toolbar                                                     */
+/* ---------------------------------------------------------------- */
+
+/* Text blurs as it nears the bottom edge, so the notch reads on top of it. */
+.bottomBlur {
+  position: fixed;
+  z-index: 30;
+  inset: auto 0 0;
+  height: 72px;
+  -webkit-backdrop-filter: blur(3px);
+  backdrop-filter: blur(3px);
+  mask-image: linear-gradient(transparent, #000 70%);
+  pointer-events: none;
+}
+
+/* The playground keeps its composer down there. */
+.shell:has([data-slot="playground"]) .bottomBlur {
+  display: none;
+}
+
+.notchLayer {
+  --fill: #1c1c1c;
+  --flare: 12px;
+  --notch-gap: 12px;
+
+  position: fixed;
+  z-index: 40;
+  inset: auto 0 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--notch-gap);
+  color: #fff;
+  font-size: 12px;
+  line-height: 18px;
+  pointer-events: none;
+}
+
+:global(.dark) .notchLayer {
+  --fill: #2a2a2a;
+}
+
+.notch,
+.results {
+  pointer-events: auto;
+}
+
+.notch {
+  position: relative;
+  box-sizing: border-box;
+  width: auto;
+  max-width: calc(100vw - 2 * var(--flare) - 8px);
+  height: var(--docs-notch);
+  border-radius: 14px 14px 0 0;
+  background: var(--fill);
+  padding: 0 8px env(safe-area-inset-bottom);
+  interpolate-size: allow-keywords;
+  transition: width 440ms cubic-bezier(0.32, 0.72, 0, 1);
+  white-space: nowrap;
+}
+
+.notch[data-open],
+.results {
+  width: min(380px, calc(100vw - 2 * 12px - 8px));
+}
+
+.notch::before,
+.notch::after {
+  position: absolute;
+  bottom: 0;
+  width: var(--flare);
+  height: var(--flare);
+  content: "";
+}
+
+.notch::before {
+  right: 100%;
+  background: radial-gradient(circle at 0 0, transparent calc(var(--flare) - 0.5px), var(--fill) var(--flare));
+}
+
+.notch::after {
+  left: 100%;
+  background: radial-gradient(circle at 100% 0, transparent calc(var(--flare) - 0.5px), var(--fill) var(--flare));
+}
+
+.row,
+.field {
+  display: flex;
+  height: 100%;
+  align-items: center;
+  gap: 2px;
+  animation: notch-in 260ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+.field {
+  gap: 8px;
+  padding-left: 6px;
+}
+
+@keyframes notch-in {
+  from {
+    filter: blur(6px);
+    opacity: 0;
+    scale: 0.97;
+  }
+}
+
+.notch svg {
+  width: 16px;
+  height: 16px;
+  flex: none;
+}
+
+.field > svg {
+  width: 14px;
+  height: 14px;
+  opacity: 0.6;
+}
+
+.field input {
+  min-width: 0;
+  height: 28px;
+  flex: 1;
+  border: 0;
+  background: none;
+  padding: 0;
+  color: inherit;
+  font: inherit;
+  outline: none;
+}
+
+.field input::placeholder {
+  color: rgb(255 255 255 / 0.6);
+}
+
+.action {
+  display: flex;
+  min-width: 28px;
+  height: 28px;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  padding: 0 4px 0 8px;
+  color: inherit;
+  cursor: pointer;
+  font: inherit;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  outline: none;
+  transition:
+    background-color 150ms cubic-bezier(0.23, 1, 0.32, 1),
+    transform 150ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+.action:has(> svg:only-child) {
+  padding: 0;
+}
+
+.field .action {
+  padding: 0 4px;
+}
+
+.action[aria-disabled="true"] {
+  cursor: default;
+  opacity: 0.35;
+}
+
+.action:not([aria-disabled="true"]):active {
+  transform: scale(0.92);
+}
+
+.action:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 0;
+}
+
+.notch kbd {
+  display: grid;
+  min-width: 20px;
+  height: 20px;
+  box-sizing: border-box;
+  place-items: center;
+  border-radius: 6px;
+  background: rgb(255 255 255 / 0.16);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.22);
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 1;
+  padding: 0 5px;
+}
+
+.divider {
+  width: 1px;
+  height: 16px;
+  flex: none;
+  background: rgb(255 255 255 / 0.18);
+  margin: 0 6px;
+}
+
+/* Every label shares one cell, so the notch keeps its width. */
+.copyLabel {
+  display: grid;
+}
+
+.copyLabel > span {
+  grid-area: 1 / 1;
+}
+
+.copyLabel > span[aria-hidden="true"] {
+  visibility: hidden;
+}
+
+.results {
+  display: grid;
+  max-height: min(280px, 50svh);
+  box-sizing: border-box;
+  gap: 2px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border-radius: 12px;
+  background: var(--fill);
+  box-shadow:
+    0 0 0 1px rgb(255 255 255 / 0.1),
+    0 16px 32px -12px rgb(0 0 0 / 0.6);
+  padding: 6px;
+  scroll-padding: 6px;
+  scrollbar-width: none;
+  animation: notch-rise 260ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+@keyframes notch-rise {
+  from {
+    opacity: 0;
+    translate: 0 8px;
+  }
+}
+
+.results a {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  border-radius: 7px;
+  padding: 6px 10px;
+  color: inherit;
+  outline: none;
+  text-decoration: none;
+}
+
+.results a[aria-selected="true"] {
+  background: rgb(255 255 255 / 0.1);
+}
+
+.results a > span:first-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.results a > span:last-child {
+  flex: none;
+  color: rgb(255 255 255 / 0.65);
+}
+
+.empty {
+  padding: 12px 10px;
+  color: rgb(255 255 255 / 0.7);
+  text-align: center;
+}
+
+@media (hover: hover) {
+  .action:not([aria-disabled="true"]):hover {
+    background: rgb(255 255 255 / 0.1);
+  }
+}
+
+@media (pointer: coarse) {
+  .action {
+    min-width: 44px;
+    height: 44px;
+    padding: 0 8px;
+  }
+
+  .row kbd {
+    display: none;
+  }
+
+  .field input {
+    height: 44px;
+    font-size: 16px;
+  }
+
+  .results a {
+    padding: 12px 10px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .notch,
+  .row,
+  .field,
+  .results,
+  .action,
+  .navItem,
+  .switcher,
+  .headerLink {
+    animation: none;
+    transition: none;
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .bottomBlur {
+    display: none;
+  }
+}
+
+@media print {
+  .bottomBlur,
+  .notchLayer {
+    display: none;
+  }
+}

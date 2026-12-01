@@ -2,7 +2,6 @@
 
 import * as React from "react"
 
-
 import {
   DateRangePicker,
   getDateRangePresets,
@@ -15,6 +14,8 @@ import {
   FieldLabel,
 } from "@/registry/default/ui/field"
 
+const may = { from: new Date(2026, 4, 1), to: new Date(2026, 4, 31) }
+
 export default function DateRangePickerForm() {
   const id = React.useId()
   const invalidId = React.useId()
@@ -25,7 +26,7 @@ export default function DateRangePickerForm() {
         <FieldLabel htmlFor={id}>Report period</FieldLabel>
         <DateRangePicker
           id={id}
-          defaultValue={{ from: new Date(), to: new Date() }}
+          defaultValue={may}
           required
           presets={getDateRangePresets()}
           aria-describedby="report-period-description"
@@ -37,7 +38,7 @@ export default function DateRangePickerForm() {
         </FieldHelperSlot>
       </Field>
 
-      <Field data-invalid>
+      <Field invalid>
         <FieldLabel htmlFor={invalidId}>Renewal window</FieldLabel>
         <DateRangePicker
           id={invalidId}
@@ -46,13 +47,13 @@ export default function DateRangePickerForm() {
           aria-label="Renewal window"
         />
         <FieldHelperSlot>
-          <FieldError>Choose an end date on or after the start date.</FieldError>
+          <FieldError match>Choose the renewal dates.</FieldError>
         </FieldHelperSlot>
       </Field>
 
       <Field>
         <FieldLabel>Audit period (read only)</FieldLabel>
-        <DateRangePicker readOnly defaultValue={{ from: new Date(), to: new Date() }} />
+        <DateRangePicker readOnly defaultValue={may} />
         <FieldHelperSlot>
           <FieldDescription>Closed periods can be inspected but not edited.</FieldDescription>
         </FieldHelperSlot>

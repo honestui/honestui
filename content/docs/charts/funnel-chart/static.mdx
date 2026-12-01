@@ -1,6 +1,6 @@
 ---
 title: Funnel Chart
-description: A composable funnel chart for showing how many people or items move through an ordered sequence of stages.
+description: Show how many people or items continue through each step of a process, and where they drop out.
 image: /og/og-image.png
 links:
   github: https://github.com/honestui/honestui/blob/main/registry/default/charts/funnel-chart.tsx
@@ -8,21 +8,13 @@ links:
   api: https://echarts.apache.org/en/option.html#series-funnel
 ---
 
-<ComponentPreview title="Basic Funnel Chart" name="ex-echarts-funnel-chart" />
+<ComponentPreview title="Trial signup funnel" name="ex-echarts-funnel-chart" />
 
 ## Overview
 
-Use a funnel chart when the question is where people drop out of an ordered process: a signup flow, a checkout, a sales pipeline, or a hiring loop. Each stage is counted once, and every stage after the first is a subset of the one before it.
+A funnel chart shows where people drop out of an ordered process: a signup, a checkout, a sales pipeline, or hiring. Solid bars are the people who reached a step, and the lighter area above is how many were lost since the step before.
 
-The default `stepped` variant draws each stage as a bar on a shared scale, with the volume lost since the previous stage shown as a lighter ghost above it. Bars on one baseline are easier to compare than the slanted edges of a classic funnel, and the conversion rate for every stage sits above its bar. The `tapered` variant draws the familiar narrowing shape for presentations where the silhouette matters more than precise comparison.
-
-## Anatomy
-
-`FunnelChart` owns the stage data, colors, layout, and loading state. Stages render in data order. Add `Funnel` for the bars, `Labels` for the conversion rate and count above each stage, `Axis` for the stage names, `Grid` for dashed value guides, and `Tooltip` for the full breakdown of a stage: its count, its share of the first and previous stage, and how many dropped off.
-
-## Accessibility
-
-A descriptive accessible name listing every stage, its count, and its conversion rate is generated when `ariaLabel` is omitted. The conversion labels are drawn in the foreground color and the drop-off ghost is a tint of the stage color, so the chart does not rely on hue alone. The tooltip is pointer-operated, so place any number people must act on in the labels or in nearby text.
+Every step should contain only people from the step before it. When people can skip steps or take different paths, use a [Sankey Chart](/docs/charts/sankey-chart/static).
 
 ## Installation
 
@@ -30,43 +22,73 @@ A descriptive accessible name listing every stage, its count, and its conversion
 
 ## Usage
 
-The data is an ordered array with one row per stage. `nameKey` names the stage and `dataKey` selects the count and its chart config entry.
-
 ```tsx
 import { FunnelChart, type ChartConfig } from "honestui/charts";
+
+const data = [
+  { stage: "Visited pricing", people: 12480 },
+  { stage: "Started trial", people: 4620 },
+  { stage: "Upgraded", people: 742 },
+];
+
+const chartConfig = {
+  people: { label: "People", colors: { light: ["#2563eb"], dark: ["#3b82f6"] } },
+} satisfies ChartConfig;
+
+export function SignupFunnel() {
+  return (
+    <FunnelChart data={data} config={chartConfig} nameKey="stage" dataKey="people" className="h-80 w-full">
+      <FunnelChart.Grid />
+      <FunnelChart.Axis />
+      <FunnelChart.Labels />
+      <FunnelChart.Tooltip />
+      <FunnelChart.Funnel />
+    </FunnelChart>
+  );
+}
 ```
 
-```tsx
-<FunnelChart data={data} config={chartConfig} nameKey="stage" dataKey="people">
-  <FunnelChart.Grid />
-  <FunnelChart.Axis />
-  <FunnelChart.Labels />
-  <FunnelChart.Tooltip />
-  <FunnelChart.Funnel />
-</FunnelChart>
-```
+Steps appear in data order. Percentages compare with the first step unless you set `calculateFrom="previous"`. The tooltip always shows both, plus how many dropped off.
 
-A stage that has its own entry in `config`, keyed by its name, takes that color instead of the series color. Use this sparingly, for example to mark the outcome stage.
+With an empty `data` array there are no bars and no message, so show your own.
 
-### Horizontal Layout
+## Examples
 
-<ComponentPreview title="layout='horizontal'" name="ex-horizontal-layout-echarts-funnel-chart" />
+### Horizontal
 
-Horizontal bars leave room for long stage names. This example sets `calculateFrom="previous"`, so each label shows the step-to-step rate instead of the share of the first stage, which makes the weakest step easy to spot.
+Rows leave room for long step names. Percentages here compare with the step before (`calculateFrom="previous"`), which makes the weakest step easy to find.
 
-### Tapered Variant
+<ComponentPreview title="Checkout steps" name="ex-horizontal-layout-echarts-funnel-chart" />
 
-<ComponentPreview title="variant='tapered'" name="ex-tapered-variant-echarts-funnel-chart" />
+### Classic funnel shape
 
-The tapered variant uses the classic funnel shape. Later stages fade so the shape reads as one narrowing flow. Its width encodes each count on the same scale as the first stage, but comparing slanted widths is harder than comparing bars, so prefer `stepped` when people need to compare stages closely.
+Use the tapered shape in a presentation where the outline matters more than close comparison. Its slanted edges are harder to compare than bars. This shape writes step names in `Labels` and ignores `Axis` and `Grid`.
 
-### Loading State
+<ComponentPreview title='variant="tapered"' name="ex-tapered-variant-echarts-funnel-chart" />
 
-<ComponentPreview title="isLoading='true'" name="ex-loading-state-echarts-funnel-chart" />
+### Highlight one step
 
-Pass `isLoading` to reserve the chart layout with neutral, descending bars and the same loading treatment as the other Honest UI charts.
+Gray bars keep attention on the outcome. Add a `config` entry named after a step to color it. Drop-off areas and counts are hidden here.
 
-## API Reference
+<ComponentPreview title="Won deals" name="ex-highlight-echarts-funnel-chart" />
+
+### Explain a step
+
+Select a bar or its button to read what happened there. The bars respond to a pointer only, so the buttons provide keyboard access.
+
+<ComponentPreview title="Onboarding report" name="ex-select-echarts-funnel-chart" />
+
+### Loading
+
+Gray bars hold the space while data arrives.
+
+<ComponentPreview title="Loading" name="ex-loading-state-echarts-funnel-chart" />
+
+## Accessibility
+
+By default a screen reader hears every step with its count and share of the first step. The tooltip and bar clicks need a pointer, so keep important numbers in `Labels` or nearby text and provide another control for `onStageClick`.
+
+## API reference
 
 <ApiHeading>FunnelChart</ApiHeading>
 
@@ -87,7 +109,7 @@ Pass `isLoading` to reserve the chart layout with neutral, descending bars and t
     Draws stages as columns or as rows.
   </ApiRow>
   <ApiRow name="calculateFrom" type='"first" | "previous"' default='"first"'>
-    Measures each label's conversion rate against the first stage or the stage before it.
+    What each label's percentage is compared with.
   </ApiRow>
   <ApiRow name="className" type="string">
     Additional CSS classes for the chart container. Give the chart an explicit height.
@@ -102,7 +124,7 @@ Pass `isLoading` to reserve the chart layout with neutral, descending bars and t
     Accessible name for the canvas chart. A label listing every stage is generated when omitted.
   </ApiRow>
   <ApiRow name="onStageClick" type="(stage: FunnelStage&lt;TData&gt;) => void">
-    Fires when a stage is selected and `Funnel` has `isClickable`. The stage carries its value, conversion rates, and drop-off.
+    Fires when a stage is clicked and `Funnel` has `isClickable`. The stage carries its value, conversion rates, and drop-off.
   </ApiRow>
   <ApiRow name="chartOptions" type="Record<string, unknown>">
     Escape hatch merged over the generated ECharts option object.
@@ -119,10 +141,10 @@ Pass `isLoading` to reserve the chart layout with neutral, descending bars and t
     Bar corner radius in pixels. Applies to the stepped variant.
   </ApiRow>
   <ApiRow name="showDropOff" type="boolean" default="true">
-    Draws the volume lost since the previous stage as a tinted ghost bar.
+    Shows what was lost since the previous stage as a lighter bar. Stepped variant only.
   </ApiRow>
   <ApiRow name="dropOffLabels" type="boolean" default="true">
-    Labels each ghost with its drop-off percentage when the ghost is tall enough to hold it.
+    Prints the percentage lost where the lighter bar has room. Stepped variant only.
   </ApiRow>
   <ApiRow name="isClickable" type="boolean" default="false">
     Enables the pointer cursor and `onStageClick`.

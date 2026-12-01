@@ -1,6 +1,6 @@
 ---
 title: Waterfall Chart
-description: Show how a starting value becomes an ending value through a sequence of increases and decreases.
+description: Show how a starting amount becomes an ending amount through increases and decreases.
 image: /og/og-image.png
 links:
   github: https://github.com/honestui/honestui/blob/main/registry/default/charts/waterfall-chart.tsx
@@ -8,23 +8,11 @@ links:
   api: https://echarts.apache.org/en/option.html#series-custom
 ---
 
-<ComponentPreview title="Operating income bridge" name="ex-echarts-waterfall-chart" />
+<ComponentPreview title="Revenue to operating income" name="ex-echarts-waterfall-chart" />
 
 ## Overview
 
-Use a waterfall chart, also called a bridge chart, to explain a change between two totals: how revenue became operating income, how last month's users became this month's, or how a budget was spent. Each step floats from where the previous one ended, so the size of every contribution and the running total are both visible.
-
-Rows are ordered steps. Most rows carry a change. Rows marked as totals span from zero to the running total, for subtotals and the final result. A total row with a value resets the running total to it, which is how an opening balance is set.
-
-## Anatomy
-
-`WaterfallChart` computes the running total from `data` and owns the axes and loading state. `Bars` draws the floating bars, dashed connectors that carry the running total from one bar to the next, and optional value labels. Add `XAxis`, `YAxis`, `Grid`, `Legend`, and `Tooltip` for context.
-
-Colors come from three config keys: `increase`, `decrease`, and `total`. Bars that cross zero are drawn correctly, because every bar is a range from its start to its end, not a stack on a hidden base.
-
-## Accessibility
-
-Do not rely on green and red alone: label the steps clearly, consider `showValues` so each change is printed with its sign, and choose colors that differ in lightness. The canvas exposes only its accessible name, which by default reports the number of steps and the final total. `computeWaterfall` returns exactly what the chart draws, so the same steps can fill a nearby table.
+A waterfall chart, also called a bridge chart, explains the change between two totals: revenue to income, last month's users to this month's, or a budget to what is left. Each bar starts where the last one ended, so people see every change and the running total. To compare separate totals, use a [Bar Chart](/docs/charts/bar-chart/static).
 
 ## Installation
 
@@ -34,9 +22,7 @@ Do not rely on green and red alone: label the steps clearly, consider `showValue
 
 ```tsx
 import { WaterfallChart, type ChartConfig } from "honestui/charts";
-```
 
-```tsx
 const data = [
   { step: "Revenue", amount: 1840, isTotal: true },
   { step: "Cost of goods", amount: -612 },
@@ -46,49 +32,74 @@ const data = [
 ];
 
 const chartConfig = {
-  increase: { label: "Increase", colors: { light: ["#16a34a"] } },
-  decrease: { label: "Decrease", colors: { light: ["#dc2626"] } },
-  total: { label: "Total", colors: { light: ["#2563eb"] } },
+  increase: { label: "Increase", colors: { light: ["#16a34a"], dark: ["#22c55e"] } },
+  decrease: { label: "Decrease", colors: { light: ["#dc2626"], dark: ["#f87171"] } },
+  total: { label: "Total", colors: { light: ["#2563eb"], dark: ["#3b82f6"] } },
 } satisfies ChartConfig;
 
-<WaterfallChart
-  data={data}
-  config={chartConfig}
-  xDataKey="step"
-  valueDataKey="amount"
-  totalDataKey="isTotal"
->
-  <WaterfallChart.Grid />
-  <WaterfallChart.XAxis />
-  <WaterfallChart.YAxis />
-  <WaterfallChart.Tooltip />
-  <WaterfallChart.Bars />
-</WaterfallChart>
+export function IncomeBridge() {
+  return (
+    <WaterfallChart
+      data={data}
+      config={chartConfig}
+      xDataKey="step"
+      valueDataKey="amount"
+      totalDataKey="isTotal"
+      className="h-80 w-full"
+    >
+      <WaterfallChart.Grid />
+      <WaterfallChart.XAxis />
+      <WaterfallChart.YAxis />
+      <WaterfallChart.Tooltip />
+      <WaterfallChart.Bars />
+    </WaterfallChart>
+  );
+}
 ```
 
-The tooltip shows each step's change with its sign and the running total after it.
+- A normal row holds a change. A missing change counts as zero.
+- A total row draws a bar from zero to the running total. Give it a value to set the running total, such as an opening balance.
+- The color keys must be named `increase`, `decrease`, and `total`.
+- Charts with the same `syncId` move their tooltips together, matched by step name.
+- With an empty `data` array there are no bars and no message, so show your own.
 
 ## Examples
 
-### Value Labels
+### Printed values
 
-<ComponentPreview title="showValues" name="ex-values-echarts-waterfall-chart" />
+Each change is written by its bar, with a plus or minus sign. Use `valueFormatter` to shorten large numbers.
 
-`showValues` prints each change above rising bars and below falling ones. Use `valueFormatter` to shorten large numbers; it receives the bar's kind so totals can be written without a sign.
+<ComponentPreview title="Monthly active users" name="ex-values-echarts-waterfall-chart" />
 
-### Reference Line
+### Compare with a plan
 
-<ComponentPreview title="<WaterfallChart.ReferenceLine />" name="ex-reference-lines-echarts-waterfall-chart" />
+A dashed line shows where the final total lands against the plan. See <Link href="/docs/charts/ui/reference-lines">Reference Lines</Link>.
 
-A `ReferenceLine` at the plan or budget shows where the result lands against it. `ReferenceArea` and `ReferenceDot` work the same way; see <Link href="/docs/charts/ui/reference-lines">Reference Lines</Link>. Give several waterfalls, or a waterfall and a bar chart over the same steps, one `syncId` to move their tooltips together.
+<ComponentPreview title="Income against plan" name="ex-reference-lines-echarts-waterfall-chart" />
 
-### Loading State
+### Below zero
 
-<ComponentPreview title="isLoading='true'" name="ex-loading-state-echarts-waterfall-chart" />
+Bars can cross zero, here marked with a solid line. The dotted connectors are off, and blue and orange avoid relying on green and red.
 
-`isLoading` reserves the plot with a neutral bridge silhouette and the shared loading label.
+<ComponentPreview title="A shop's first year" name="ex-negative-echarts-waterfall-chart" />
 
-## API Reference
+### With a table
+
+`computeWaterfall` returns the same steps the chart draws, ready for a table beside it.
+
+<ComponentPreview title="Recurring revenue" name="ex-table-echarts-waterfall-chart" />
+
+### Loading
+
+Gray bars hold the space while data arrives.
+
+<ComponentPreview title="Loading" name="ex-loading-state-echarts-waterfall-chart" />
+
+## Accessibility
+
+By default a screen reader hears the number of steps, the first and last step names, and the final total. The tooltip needs a pointer, so print values or add a table. Choose colors that differ in lightness, because some people cannot tell red from green.
+
+## API reference
 
 <ApiHeading>WaterfallChart</ApiHeading>
 
@@ -107,6 +118,9 @@ A `ReferenceLine` at the plan or budget shows where the result lands against it.
   </ApiRow>
   <ApiRow name="totalDataKey" type="keyof TData & string">
     A boolean field that marks total and subtotal rows.
+  </ApiRow>
+  <ApiRow name="className" type="string">
+    Classes for the container. Set a height here.
   </ApiRow>
   <ApiRow name="animation" type="boolean" default="true">
     Fades the bars in from left to right. Reduced-motion preferences turn it off.
@@ -132,7 +146,7 @@ A `ReferenceLine` at the plan or budget shows where the result lands against it.
     Corner radius in pixels.
   </ApiRow>
   <ApiRow name="width" type="number" default="0.6">
-    Bar width as a share of each category.
+    Bar width as a share of each category, from 0.05 to 1.
   </ApiRow>
   <ApiRow name="connectors" type="boolean" default="true">
     Draws dashed connectors at the running total between bars.
@@ -172,7 +186,7 @@ A `ReferenceLine` at the plan or budget shows where the result lands against it.
     Pins the tooltip to the top or lets it follow the pointer.
   </ApiRow>
   <ApiRow name="cursor" type="boolean" default="false">
-    Draws the dashed line at the hovered step.
+    Draws a dashed line at the hovered step.
   </ApiRow>
   <ApiRow name="valueFormatter" type="(value: number) => string">
     Formats the change and the running total.

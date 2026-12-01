@@ -1,7 +1,10 @@
 "use client"
 
 import * as React from "react"
-import { CircleAlert as CircleAlertIcon } from "honestui/icons"
+import {
+  CircleAlert as CircleAlertIcon,
+  CircleCheck as CircleCheckIcon,
+} from "honestui/icons"
 
 import {
   Alert,
@@ -44,7 +47,11 @@ export default function AlertError() {
         />
       </Field>
       <Alert variant={connected ? "success" : "error"} id="webhook-status">
-        <CircleAlertIcon />
+        {connected ? (
+          <CircleCheckIcon aria-hidden="true" />
+        ) : (
+          <CircleAlertIcon aria-hidden="true" />
+        )}
         <AlertTitle>
           {connected ? "Webhook connected" : "Connection failed"}
         </AlertTitle>

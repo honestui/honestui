@@ -1,6 +1,7 @@
 "use client";
 
 import {
+  ChartIcons,
   escapeHtml,
   resolveTooltipPosition,
   tooltipIndicatorHtml,
@@ -528,7 +529,7 @@ export function RadialChart<TData extends Record<string, unknown>>({
                   ? (tooltipSlot.valueFormatter?.(raw) ?? raw.toLocaleString())
                   : "—";
                 return tooltipRow({
-                  indicatorHtml: tooltipIndicatorHtml(key, item ? getColorsCount(item) : 1),
+                  indicatorHtml: tooltipIndicatorHtml(key, item ? getColorsCount(item) : 1, item?.icon),
                   labelText: escapeHtml(labelOf(config, bar.dataKey)),
                   valueText: escapeHtml(value),
                   dimmed:
@@ -724,6 +725,7 @@ export function RadialChart<TData extends Record<string, unknown>>({
       aria-busy={isLoading}
     >
       <style dangerouslySetInnerHTML={{ __html: css }} />
+      <ChartIcons config={config} />
       <div
         className="relative min-h-0 w-full flex-1"
         role="img"

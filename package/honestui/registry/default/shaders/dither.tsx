@@ -6,6 +6,7 @@ import React, {
   useRef,
   useState,
 } from "react";
+import { ShaderContainerStyle, shaderClass } from "./shader-container";
 
 export type DitheringMode = "bayer" | "halftone" | "noise" | "crosshatch";
 export type DitherColorMode = "original" | "grayscale" | "duotone" | "custom";
@@ -658,27 +659,30 @@ export const DitherShader: React.FC<DitherShaderProps> = ({
   };
 
   return (
-    <div
-      ref={containerRef}
-      className={`relative h-full w-full overflow-hidden ${className ?? ""}`.trim()}
-      onPointerLeave={handlePointerLeave}
-      onPointerMove={handlePointerMove}
-    >
-      {sourceMode === "image" && src ? (
-        <img
-          alt={alt ?? ""}
-          className={`absolute inset-0 size-full transition-opacity duration-300 ${ready ? "opacity-0" : "opacity-100"}`}
-          src={src}
-          style={{ objectFit }}
+    <>
+      <ShaderContainerStyle />
+      <div
+        ref={containerRef}
+        className={shaderClass(`overflow-hidden ${className ?? ""}`.trim())}
+        onPointerLeave={handlePointerLeave}
+        onPointerMove={handlePointerMove}
+      >
+        {sourceMode === "image" && src ? (
+          <img
+            alt={alt ?? ""}
+            className={`absolute inset-0 size-full transition-opacity duration-300 ${ready ? "opacity-0" : "opacity-100"}`}
+            src={src}
+            style={{ objectFit }}
+          />
+        ) : null}
+        <canvas
+          ref={canvasRef}
+          aria-hidden="true"
+          className={`absolute inset-0 h-full w-full transition-opacity duration-300 ${ready ? "opacity-100" : "opacity-0"}`}
+          style={{ imageRendering: "pixelated" }}
         />
-      ) : null}
-      <canvas
-        ref={canvasRef}
-        aria-hidden="true"
-        className={`absolute inset-0 h-full w-full transition-opacity duration-300 ${ready ? "opacity-100" : "opacity-0"}`}
-        style={{ imageRendering: "pixelated" }}
-      />
-    </div>
+      </div>
+    </>
   );
 };
 

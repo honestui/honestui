@@ -1,51 +1,18 @@
 ---
 title: Toast
-description: Show brief, noncritical feedback after an action or background event.
+description: A short message that appears in a corner of the screen and goes away on its own.
 
 links:
   doc: https://base-ui.com/react/components/toast#api-reference
 ---
 
-<ComponentPreview name="toast-demo" />
+<ComponentPreview name="toast-demo" previewClassName="min-h-48 sm:min-h-48" />
 
 ## Overview
 
-Use Toast for short feedback that appears after an action completes or a background event fires: saves, copies, uploads, syncs, and lightweight errors. A toast confirms something happened. It must not carry information people need later — anything that changes what they should do next belongs on the page, near the content it affects.
+Use Toast to confirm something that just happened: a save, a copy, a finished upload. People may miss it, so it must not be the only place for information they need. Use [Alert](/docs/components/alert) on the page for problems they have to fix, and [Alert Dialog](/docs/components/alert-dialog) when work must stop.
 
-Honest UI includes two toast styles driven by one API:
-
-- **Toast:** a quiet, utilitarian notification built on Base UI. Use it for most product feedback.
-- **Gooey Toast:** an animated notification with morphing transitions (`variant: "gooey"`). Use it sparingly, when the notification is part of an expressive product moment such as a celebratory save or upload completion.
-
-Both styles render from the same `toastManager` and share status types, actions, positions, durations, and promise helpers.
-
-## Anatomy
-
-A toast has a title, optional description, an optional status icon, an optional action button, and a dismiss button. The `ToastProvider` mounts the viewport that renders the stack of active toasts, so it stays installed once near the application root while pages call `toastManager.add` from anywhere.
-
-The stack collapses behind the frontmost toast: older notifications peek out underneath until you hover or move focus to the viewport, which expands the stack so every toast is reachable.
-
-## Behavior
-
-**Statuses.** Pass `type` to match the result: `success`, `error`, `warning`, `info`, or `loading`. The icon and its color follow automatically. Use promise helpers when an async action moves through loading, success, and error — see the [promise example](#promise).
-
-**Timers.** By default a toast auto-dismisses after 5 seconds (gooey after 6). The timer pauses while you point at the stack, while keyboard focus is inside it, and while the browser window is unfocused, then resumes where it left off. Gooey toasts pause on pointer and focus only, and restart their timer when you leave. Set `timeout: 0` (standard) or `duration: null` (gooey) to keep a toast until dismissed.
-
-**Stack limits.** The provider keeps at most 3 toasts (`limit`). When the limit is reached, the oldest toast is removed to make room — one more reason critical information does not belong here.
-
-**Swipe.** Swiping dismisses a toast. The allowed directions follow the position automatically: edge positions swipe toward their nearest edge, centered positions swipe up (top) or down (bottom).
-
-Choose the standard style when the interface should feel calm. Choose gooey when motion carries meaning for the moment; everything else about the API stays the same.
-
-## Accessibility
-
-The viewport is a region with an implicit polite live region: new toasts are announced by screen readers without stealing focus from the current task. For messages that must interrupt — a failed background job, for instance — set `priority: "high"`; the toast is then additionally mirrored into a visually hidden `role="alert"` container, which assistive technology announces urgently.
-
-Keyboard users can reach toasts without hunting: pressing <kbd>F6</kbd> anywhere moves focus into the viewport and pauses all timers, <kbd>Tab</kbd> reaches each toast's action and dismiss buttons, and <kbd>Escape</kbd> closes the focused toast.
-
-Keep titles short and put recovery detail in the description. Because timers pause on hover and focus (standard toasts resume where they left off; gooey toasts restart), reading time extends naturally — but never rely on that for long content.
-
-A toast is supplemental feedback. Errors that affect form content must also appear inline near the field or section they belong to, in dark mode and light, since the toast may expire before anyone acts on it. Messages use theme tokens and wrap rather than truncate; localized descriptions longer than two lines are a signal to shorten them.
+There are two styles with one API. The standard toast is quiet and suits most products. The gooey toast (`variant: "gooey"`) changes shape as it opens and suits a moment worth noticing, such as publishing.
 
 ## Installation
 
@@ -92,12 +59,24 @@ export default function RootLayout({ children }) {
 <Step>Install the following dependencies:</Step>
 
 ```bash
-npm install @base-ui/react
+npm install @base-ui/react honestui
 ```
 
 <Step>Copy and paste the following code into your project.</Step>
 
 <ComponentSource name="toast" title="components/ui/toast.tsx" />
+
+<Step>Add [Button](/docs/components/button) and the files for the gooey style next to it.</Step>
+
+<ComponentSource name="toast-gooey.tsx" title="components/ui/toast-gooey.tsx" />
+
+<ComponentSource name="toast-gooey-renderer.tsx" title="components/ui/toast-gooey-renderer.tsx" />
+
+<ComponentSource name="toast-gooey-icons.tsx" title="components/ui/toast-gooey-icons.tsx" />
+
+<ComponentSource name="toast-gooey-types.ts" title="components/ui/toast-gooey-types.ts" />
+
+<ComponentSource name="toast-gooey.css" title="components/ui/toast-gooey.css" />
 
 <Step>Update the import paths to match your project setup.</Step>
 
@@ -105,7 +84,7 @@ npm install @base-ui/react
 
 <span data-lib="base-ui">
 ```tsx title="app/layout.tsx"
-// [!code word:import { ToastProvider } from "@/rcomponents/ui/toast"]
+// [!code word:import { ToastProvider } from "@/components/ui/toast"]
 // [!code word:<ToastProvider>]
 // [!code word:</ToastProvider>]
 import { ToastProvider } from "@/components/ui/toast"
@@ -134,57 +113,126 @@ export default function RootLayout({ children }) {
 ## Usage
 
 ```tsx
+import { Button } from "@/components/ui/button";
 import { toastManager } from "@/components/ui/toast";
 ```
 
 ```tsx
-toastManager.add({
-  title: "Event has been created",
-  description: "Monday, January 3rd at 6:00pm",
-});
+<Button
+  onClick={() =>
+    toastManager.add({
+      type: "success",
+      title: "Changes saved",
+      description: "Your profile is up to date.",
+    })
+  }
+>
+  Save
+</Button>
 ```
 
-By default, standard toasts appear in the **bottom-right** corner and gooey toasts in the **top-right**. Change either per provider:
+- Call `toastManager` from event handlers and other client code.
+- Standard toasts appear at the bottom right and gooey toasts at the top right. Set `position` and `gooeyPosition` on `ToastProvider` to move them all, or `position` on one call.
+- Add `variant: "gooey"` to any call for the animated style.
 
-```tsx
-<ToastProvider position="top-center">{children}</ToastProvider>
-```
+## Examples
 
-Allowed values for both: `top-left`, `top-center`, `top-right`, `bottom-left`, `bottom-center`, `bottom-right`. A single call can also override the position with its own `position` option.
+### Status
 
-Add a status with `type`:
+Set `type` to add an icon and color.
 
-```tsx
-toastManager.add({
-  type: "success",
-  title: "Saved",
-  description: "Your changes are live.",
-});
-```
+<ComponentPreview name="toast-with-status" previewClassName="min-h-48 sm:min-h-48" />
 
-Use `variant: "gooey"` for the animated style from the same API. It combines with statuses, actions, positions, durations, and promise helpers:
+### Undo
 
-```tsx
-toastManager.add({
-  variant: "gooey",
-  type: "success",
-  title: "Saved",
-  description: "Your changes are live.",
-  position: "top-right",
-});
-```
+Add a button for the one thing people may want to do next. Give them more time with `timeout`.
+
+<ComponentPreview name="toast-with-action" previewClassName="min-h-48 sm:min-h-48" />
+
+### Following a request
+
+`toastManager.promise` shows loading, then success or error, in one toast.
+
+<ComponentPreview name="toast-promise" previewClassName="min-h-48 sm:min-h-48" />
+
+### Reporting progress
+
+Keep the id from `add` and change the toast with `update`. A loading toast stays until its `type` changes or it is closed.
+
+<ComponentPreview name="toast-loading" previewClassName="min-h-48 sm:min-h-48" />
+
+### Staying until dismissed
+
+`timeout: 0` turns off the timer. `priority: "high"` makes screen readers announce the message at once. Keep both for real problems.
+
+<ComponentPreview name="toast-persistent" previewClassName="min-h-48 sm:min-h-48" />
+
+### Several at once
+
+Toasts stack behind the newest one. Point at the stack to spread them out. Press the button a few times to try it.
+
+<ComponentPreview name="toast-heights" previewClassName="min-h-48 sm:min-h-48" />
+
+### Gooey: states and positions
+
+Pick a corner, then show each state. Only one gooey toast shows at a time: a new one takes the place of the last.
+
+<ComponentPreview name="gooey-toast-demo" previewClassName="min-h-64 sm:min-h-64" />
+
+### Gooey: following a request
+
+The toast stays small while it loads and opens with the result.
+
+<ComponentPreview name="gooey-toast-promise" previewClassName="min-h-48 sm:min-h-48" />
+
+### Gooey: with a button
+
+The button sits inside the opened toast.
+
+<ComponentPreview name="gooey-toast-with-button" previewClassName="min-h-48 sm:min-h-48" />
+
+## Anatomy
+
+<Anatomy title="Toast">
+  <AnatomyItem name="Icon" description="Set by type; none without one" />
+  <AnatomyItem name="Title" description="One short line" />
+  <AnatomyItem name="Action" description="Optional button" />
+  <AnatomyItem name="Dismiss" description="Close button. On gooey toasts it shows on hover and focus" />
+  <AnatomyItem name="Description" description="Optional detail, wraps to more lines" />
+</Anatomy>
+
+## Behavior
+
+| | Standard | Gooey |
+| --- | --- | --- |
+| Time on screen | 5 seconds | 6 seconds |
+| Never times out | `timeout: 0` | `timeout: 0` or `duration: null` |
+| Timer pauses on | Hover, focus, and when the window loses focus | Hover and focus |
+| After a pause | Continues | Starts again |
+| How many | 3 show, older ones hide until there is room | 1 |
+| Dismiss by hand | Close button, swipe, or <kbd>Escape</kbd> | Close button, swipe up or down, or <kbd>Escape</kbd> |
+
+## Accessibility
+
+Toasts are announced politely and never move focus. `priority: "high"` announces a standard toast right away.
+
+| Key | Result |
+| --- | --- |
+| <kbd>F6</kbd> | Move focus to the standard toasts and pause their timers |
+| <kbd>Tab</kbd> | Move between buttons |
+| <kbd>Escape</kbd> | Dismiss the focused toast |
+
+- Give people longer to read errors and anything with a button. Eight to ten seconds is a good start.
+- Also show form errors next to the field. The toast may be gone before anyone acts on it.
+- Offer any action in a toast somewhere else too.
 
 ## Don't do this
 
-### Critical errors that require action
+### An error that people have to fix
 
 ```tsx
 // Bad
-toastManager.add({
-  type: "error",
-  title: "Payment failed",
-  description: "Your card was declined.",
-});
+toastManager.add({ type: "error", title: "Payment failed" });
 ```
 
 ```tsx
@@ -198,139 +246,74 @@ toastManager.add({
 </Alert>
 ```
 
-Toasts vanish — after five seconds the decline no longer exists anywhere on screen, yet checkout cannot continue without a response. When the message demands action or blocks progress, put it inline next to the affected content, or use Alert Dialog when work must stop until the person decides.
+After five seconds nothing on the page says why checkout is stuck.
 
-### Auto-dismissing before the message is read
+### Too little time to read
 
 ```tsx
 // Bad
 toastManager.add({ title: error.message, timeout: 1200 });
-toastManager.add({ title: "Syncing…", timeout: 0 });
 ```
 
 ```tsx
 // Good
-toastManager.add({ title: "Invitation not sent", type: "error", timeout: 8000 });
-toastManager.add({ title: "Sync complete", description: "All records backed up." });
-```
-
-A 1.2-second toast is gone before anyone finishes reading it, and errors deserve extra time because people reread them. The inverse mistake is just as real: pinning everything with `timeout: 0` floods the three-slot stack and silently evicts older toasts. Give errors roughly eight seconds, let routine confirmations take the default, and reserve sticky toasts for genuinely ongoing states like uploads.
-
-### Confirming destruction without undo
-
-```tsx
-// Bad
-await deleteFile(id);
-toastManager.add({ title: "File deleted" });
-```
-
-```tsx
-// Good
-await deleteFile(id);
 toastManager.add({
-  title: "File deleted",
-  description: "Moved to trash.",
-  actionProps: {
-    children: "Undo",
-    onClick: () => restoreFile(id),
-  },
+  type: "error",
+  title: "Invitation not sent",
+  description: "Check the email address, then try again.",
+  timeout: 8000,
 });
 ```
 
-A fire-and-forget "Deleted!" tells people the loss is permanent the instant it happens. If the operation can be soft-deleted or reversed within a window, surface that escape hatch directly on the toast so recovery takes one click instead of a search through documentation.
-
-## Examples
-
-### With Status
-
-Success, error, info, warning, and loading icons driven by `type`.
-
-<ComponentPreview name="toast-with-status" />
-
-### Loading
-
-An in-progress toast with the spinner icon.
-
-<ComponentPreview name="toast-loading" />
-
-### With Action
-
-An Undo button on the toast itself; activating it closes the toast and reports the reversal.
-
-<ComponentPreview name="toast-with-action" />
-
-### Promise
-
-One call drives loading, success, and error states from a single promise.
-
-<ComponentPreview name="toast-promise" />
-
-### Varying Heights
-
-Stacking behavior when descriptions differ in length; the collapsed stack expands on hover or focus.
-
-<ComponentPreview name="toast-heights" />
-
-### Gooey States
-
-The animated style across success, error, warning, info, and action states.
-
-<ComponentPreview name="gooey-toast-states" />
-
-### Gooey Promise
-
-Promise-driven state transitions in the animated style.
-
-<ComponentPreview name="gooey-toast-promise" />
-
-### Gooey With Action Button
-
-A restorable delete with the action button rendered inside the morphing pill.
-
-<ComponentPreview name="gooey-toast-with-button" />
-
-### Gooey Position
-
-The animated style placed from any screen edge.
-
-<ComponentPreview name="gooey-toast-position" />
+Slow readers and people who use magnification miss the message.
 
 ## API reference
 
 ### `ToastProvider`
 
-Installs the viewport once near the application root.
+Add it once near the root of your app.
 
-| Prop | Values | Default |
-| --- | --- | --- |
-| `position` | `top-left` … `bottom-right` | `bottom-right` |
-| `gooeyPosition` | `top-left` … `bottom-right` | `top-right` |
-| `gooeyOptions` | Partial `GooeyOptions` | — |
-| `timeout` | ms; `0` disables auto-dismiss | `5000` |
-| `limit` | number | `3` |
+| Prop | Values | Default | Description |
+| --- | --- | --- | --- |
+| `position` | `top-left`, `top-center`, `top-right`, `bottom-left`, `bottom-center`, `bottom-right` | `bottom-right` | Where standard toasts appear |
+| `gooeyPosition` | same values | `top-right` | Where gooey toasts appear |
+| `timeout` | milliseconds | `5000` | Default time for standard toasts. `0` turns the timer off |
+| `limit` | number | `3` | How many standard toasts show at once |
+| `gooeyOptions` | partial gooey options | none | Defaults for every gooey toast |
 
 ### `toastManager`
 
-| Method | Signature |
+| Method | Description |
 | --- | --- |
-| `add` | `(options: ToastOptions) => string` (returns the toast id) |
-| `close` | `(id: string)` |
-| `update` | `(id: string, options: ToastUpdateOptions)` |
-| `promise` | `(promise, { loading, success, error }) => Promise` |
+| `add(options)` | Shows a toast and returns its id |
+| `update(id, options)` | Changes a toast in place |
+| `close(id)` | Closes a toast |
+| `promise(promise, options)` | Shows `loading`, then `success` or `error`. Each is a string, options, or for the last two a function of the result. Also takes `variant` and `position` |
 
 ### Toast options
 
-| Option | Values | Notes |
-| --- | --- | --- |
-| `title` | ReactNode | Required in practice; keep to one line |
-| `description` | ReactNode | Wraps to multiple lines |
-| `type` | `success`, `error`, `warning`, `info`, `loading` | Sets icon and color |
-| `timeout` | ms | `0` keeps the toast until dismissed |
-| `priority` | `"low"`, `"high"` | `high` announces urgently via `role="alert"` |
-| `actionProps` | `{ children, onClick }` | Renders the action button |
-| `variant` | `"default"`, `"standard"`, `"gooey"` | `"gooey"` uses the animated toaster |
-| `position` | six corner/edge values | Overrides the provider position |
+| Option | Values | Default | Description |
+| --- | --- | --- | --- |
+| `title` | ReactNode, or string for gooey | none | The message |
+| `description` | ReactNode | none | Supporting detail |
+| `type` | `success`, `error`, `warning`, `info`, `loading`, and for gooey `action` | none (`success` for gooey) | Icon and color |
+| `timeout` | milliseconds | provider value, or `6000` for gooey | Time on screen. `0` keeps it |
+| `actionProps` | button props, such as `{ children, onClick }` | none | Action button. Gooey needs text for `children` |
+| `priority` | `"low"`, `"high"` | `"low"` | Standard only. `high` announces at once |
+| `position` | same values as the provider | provider value | Where this toast appears. An update does not move it |
+| `variant` | `"default"`, `"gooey"` | `"default"` | Style. `standard` is the same as `default` |
 
-Gooey-only options: `duration` (number or `null`; `null` never auto-dismisses, default `6000`), `icon`, `styles`, `fill`, `roundness`, `autopilot` (`boolean` or `{ expand?, collapse? }` timing in ms), `button` (`{ title, onClick }`), and `state` to force a gooey state directly.
+Options for gooey toasts only:
 
-Keep the provider mounted once near the application root. Toasts are supplemental feedback: persist errors or results people may need after the timeout elsewhere, and never use a toast as the only confirmation of a destructive action.
+| Option | Values | Default | Description |
+| --- | --- | --- | --- |
+| `duration` | milliseconds or `null` | `6000` | Same as `timeout`, and takes priority. `null` keeps it |
+| `button` | `{ title, onClick }` | none | Action button. Takes priority over `actionProps` |
+| `icon` | ReactNode or `null` | set by `type` | Replaces the icon |
+| `state` | same values as `type` | `type` | Takes priority over `type` |
+| `autopilot` | boolean or `{ expand, collapse }` in milliseconds | `true` | When the toast opens and closes on its own |
+| `fill` | color | theme | Background color |
+| `roundness` | number | set by the component | Corner radius |
+| `styles` | `{ title, description, badge, button }` | none | Class names for each part |
+
+See the [Base UI Toast API](https://base-ui.com/react/components/toast#api-reference).

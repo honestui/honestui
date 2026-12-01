@@ -65,14 +65,14 @@ export function MarketSharePieChart() {
         </PieChart>
 
         <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center gap-0.5">
-          <span className="text-primary text-xl font-semibold tracking-tight sm:text-3xl">
+          <span className="text-primary text-sm font-semibold tracking-tight sm:text-lg">
             {TOTAL}M kg
           </span>
           <span className="text-muted-foreground text-[10px] sm:text-xs">Coffee exports</span>
         </div>
       </div>
 
-      <div className="border-border mt-3 grid grid-flow-col grid-cols-2 grid-rows-3 gap-x-6 gap-y-1.5 border-t pt-3">
+      <div className="border-border mt-3 grid gap-x-6 gap-y-1.5 border-t pt-3 sm:grid-flow-col sm:grid-cols-2 sm:grid-rows-3">
         {SERIES.map(({ key, label, value, swatch }) => (
           <button
             key={key}

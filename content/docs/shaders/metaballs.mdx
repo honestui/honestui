@@ -1,15 +1,15 @@
 ---
 title: Metaballs
-description: Drift soft blobs that merge and separate like liquid, with an optional ball that follows the pointer.
+description: Drift soft blobs of color that merge and pull apart like liquid.
 ---
 
 <ComponentPreview name="metaballs-demo" playground />
 
 ## Overview
 
-Metaballs draws a handful of round blobs that wander slowly and melt into one another when they meet, then pull apart again. Each ball takes a color from `colors` in turn, and where two merge their colors blend over a short distance instead of averaging into mud. With `followPointer`, one more ball tracks the pointer and merges with the rest, which makes an empty state, a sign-in panel, or a loading screen feel responsive without demanding attention.
+Metaballs draws round blobs that wander, melt together, and separate. One extra blob can follow the pointer. Use a small cluster behind a logo or loading message, or many blobs as a background.
 
-Use a small `count` and low `spread` for a compact cluster behind a logo, or more balls across the full container for a background. Set `softness` above 0 for a blurred glow instead of crisp edges, and `backgroundColor="transparent"` to place the blobs over your own surface.
+For color that fills the whole surface, use [Mesh Gradient](/docs/shaders/mesh-gradient).
 
 ## Installation
 
@@ -20,20 +20,32 @@ Use a small `count` and low `spread` for a compact cluster behind a logo, or mor
 ```tsx
 import { Metaballs } from "honestui/shaders"
 
-<div className="h-80 bg-neutral-950">
-  <Metaballs
-    className="size-full"
-    colors={["#6366f1", "#ec4899"]}
-    count={8}
-  />
-</div>
+export function BlobBackground() {
+  return (
+    <div className="h-80 bg-neutral-950">
+      <Metaballs className="size-full" colors={["#6366f1", "#ec4899"]} count={8} />
+    </div>
+  )
+}
 ```
+
+The background is transparent unless you set `backgroundColor`. Raise `softness` for a blurred glow.
+
+## Examples
+
+### Compact cluster
+
+A low `spread` keeps a few blobs together, so they work as a loading mark on your own surface.
+
+<ComponentPreview name="metaballs-logo" previewClassName="h-auto min-h-[200px]" />
 
 ## Accessibility
 
-Metaballs is decorative: the canvas is hidden from assistive technology, and text or actions belong in normal HTML above it. The pointer ball is an enhancement only, so nothing should depend on it, and it does nothing for keyboard or touch users. Animation pauses while the effect is offscreen, while the document is hidden, and when the user prefers reduced motion; a still frame is rendered, and the pointer ball still follows the pointer without easing. Use `paused` for your own control, and give the container a background for when WebGL is unavailable.
+The canvas is hidden from screen readers. A still frame shows when the reader prefers reduced motion, and the pointer blob then follows without easing. Drawing stops while the effect is off screen or the tab is hidden.
 
-## API Reference
+Put text and actions in HTML, and give the container a background for browsers without WebGL. Don't make anything depend on the pointer blob: it does nothing for keyboard or touch.
+
+## API reference
 
 <ApiTable>
   <ApiRow name="count" type="number" default="9">Number of drifting balls, from 1 to 20.</ApiRow>

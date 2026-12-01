@@ -7,8 +7,8 @@ import {
 export const dynamic = "force-static";
 export const revalidate = false;
 
-export function GET() {
-  return new Response(generateHomeMarkdown(), {
+export async function GET() {
+  return new Response(await generateHomeMarkdown(), {
     headers: {
       "content-type": "text/markdown; charset=utf-8",
       "vary": NEGOTIATED_VARY_HEADER,

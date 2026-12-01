@@ -106,7 +106,17 @@ export type InputRequestLabels = {
     min: (min: number) => string
     max: (max: number) => string
     date: string
+    /** A date before `min`, as `YYYY-MM-DD`. Falls back to `date`. */
+    minDate?: (min: string) => string
+    /** A date after `max`, as `YYYY-MM-DD`. Falls back to `date`. */
+    maxDate?: (max: string) => string
   }
+}
+
+function formatDay(day: string) {
+  const date = new Date(day)
+  if (Number.isNaN(date.getTime())) return day
+  return new Intl.DateTimeFormat("en-US", { dateStyle: "medium", timeZone: "UTC" }).format(date)
 }
 
 export const defaultInputRequestLabels: InputRequestLabels = {
@@ -139,6 +149,8 @@ export const defaultInputRequestLabels: InputRequestLabels = {
     min: (min) => `Enter ${min} or more.`,
     max: (max) => `Enter ${max} or less.`,
     date: "Enter a valid date.",
+    minDate: (min) => `Enter ${formatDay(min)} or later.`,
+    maxDate: (max) => `Enter ${formatDay(max)} or earlier.`,
   },
 }
 
@@ -193,8 +205,8 @@ export function validateInputRequest(
     } else if (field.type === "date") {
       const text = String(value)
       if (!/^\d{4}-\d{2}-\d{2}$/.test(text) || Number.isNaN(Date.parse(text))) errors[field.id] = messages.date
-      else if (field.min && text < field.min) errors[field.id] = messages.date
-      else if (field.max && text > field.max) errors[field.id] = messages.date
+      else if (field.min && text < field.min) errors[field.id] = messages.minDate?.(field.min) ?? messages.date
+      else if (field.max && text > field.max) errors[field.id] = messages.maxDate?.(field.max) ?? messages.date
     }
   }
   return errors

@@ -4,7 +4,7 @@ import { Menu as MenuPrimitive } from "@base-ui/react/menu";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useRef } from "react";
-import { Check, ChevronsUpDown } from "honestui/icons";
+import { ChevronsUpDown } from "honestui/icons";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -12,12 +12,8 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import {
-  SidebarMenu,
-  SidebarMenuButton,
-  SidebarMenuItem,
-  useSidebar,
-} from "@/components/ui/sidebar";
+import styles from "@/components/docs/layout/docs-shell.module.css";
+import { useSidebar } from "@/components/ui/sidebar";
 import {
   AiAreaIcon,
   AnimatedAreaIcon,
@@ -101,7 +97,7 @@ const PRODUCT_AREA_GROUPS: ProductAreaGroup[] = [
       {
         id: "ai",
         name: "AI Components",
-        tagline: "Chat, agents, generative UI",
+        tagline: "Chat, agents, voice",
         href: "/docs/ai",
         icon: AiAreaIcon,
       },
@@ -167,6 +163,11 @@ export function areaFromPathname(pathname: string): ProductArea {
   return (match ?? FALLBACK_AREA).id;
 }
 
+export function areaNameFromPathname(pathname: string) {
+  const area = areaFromPathname(pathname);
+  return PRODUCT_AREAS.find((item) => item.id === area)!.name;
+}
+
 export function ProviderSwitcher() {
   const pathname = usePathname();
   const { isMobile, setOpenMobile } = useSidebar();
@@ -176,104 +177,76 @@ export function ProviderSwitcher() {
   const activeItemRef = useRef<HTMLAnchorElement>(null);
 
   return (
-    <SidebarMenu>
-      <SidebarMenuItem>
-        <DropdownMenu
-          onOpenChange={(open) => {
-            if (!open) return;
-            // Start on the current area instead of the first row, so the
-            // highlight and the selection are one row when the menu opens.
-            // Two frames: the popup must mount and take its own focus first.
-            requestAnimationFrame(() =>
-              requestAnimationFrame(() =>
-                activeItemRef.current?.focus({ preventScroll: true }),
-              ),
-            );
-          }}
-        >
-          <DropdownMenuTrigger
-            render={
-              <SidebarMenuButton
-                size="lg"
-                aria-label={`Library: ${displayed.name}`}
-                // px-3 puts the tile and chevron on the same columns as the
-                // menu rows' tile and check (popup inset + row padding).
-                className="gap-2.5 px-3 bg-background/40 shadow-[0_0_0_0.5px_var(--hui-color-border-overlay)] hover:bg-[var(--hui-color-overlay-base-a1)] active:bg-[var(--hui-color-overlay-base-a1)] data-popup-open:bg-[var(--hui-color-overlay-base-a1)]"
-              />
-            }
-          >
+    <DropdownMenu
+      onOpenChange={(open) => {
+        if (!open) return;
+        // Start on the current area instead of the first row, so the
+        // highlight and the selection are one row when the menu opens.
+        // Two frames: the popup must mount and take its own focus first.
+        requestAnimationFrame(() =>
+          requestAnimationFrame(() =>
+            activeItemRef.current?.focus({ preventScroll: true }),
+          ),
+        );
+      }}
+    >
+      <DropdownMenuTrigger
+        aria-label={`Library: ${displayed.name}`}
+        className={styles.switcher}
+      >
+          <span className={styles.areaTile} data-current="">
             <DisplayedIcon />
-            <div className="grid min-w-0 flex-1 text-left">
-              <span className="truncate text-[13px] leading-4 font-medium">{displayed.name}</span>
-              <span className="truncate text-xs leading-4 text-[var(--hui-color-foreground-base-secondary)]">
-                {displayed.tagline}
-              </span>
-            </div>
-            <ChevronsUpDown
-              aria-hidden="true"
-              className="size-4! text-[var(--hui-color-foreground-base-tertiary)]"
-            />
-          </DropdownMenuTrigger>
-          <DropdownMenuContent
-            align="start"
-            side="bottom"
-            sideOffset={4}
-            className="w-(--anchor-width) rounded-[var(--hui-radius-3)]"
-          >
-            {PRODUCT_AREA_GROUPS.map((group, index) => (
-              <div key={group.label} className="contents">
-                {index > 0 && <DropdownMenuSeparator />}
-                <DropdownMenuGroup aria-label={group.label}>
-                  {group.areas.map((area) => {
-                    const isActive = activeArea === area.id;
+          </span>
+          <span className={styles.switcherText}>
+            <span>{displayed.name}</span>
+            <span>{displayed.tagline}</span>
+          </span>
+        <ChevronsUpDown aria-hidden="true" />
+      </DropdownMenuTrigger>
+      <DropdownMenuContent
+        align="start"
+        side="bottom"
+        sideOffset={6}
+        className="w-(--anchor-width) rounded-[16px] p-1.5"
+      >
+        {PRODUCT_AREA_GROUPS.map((group, index) => (
+          <div key={group.label} className="contents">
+            {index > 0 && <DropdownMenuSeparator />}
+            <DropdownMenuGroup aria-label={group.label}>
+              {group.areas.map((area) => {
+                const isActive = activeArea === area.id;
 
-                    return (
-                      // No selected fill: the fill is the highlight's alone, so
-                      // two rows never look alike. The check marks selection.
-                      <MenuPrimitive.LinkItem
-                        key={area.id}
-                        ref={isActive ? activeItemRef : undefined}
-                        closeOnClick
-                        // One area is always current, so rows are radios:
-                        // assistive tech announces the current one as checked.
-                        role="menuitemradio"
-                        aria-checked={isActive}
-                        onClick={() => {
-                          if (isMobile) setOpenMobile(false);
-                        }}
-                        render={<Link href={area.href} />}
-                        className="flex cursor-pointer items-center gap-2.5 rounded-[calc(var(--hui-radius-3)-var(--hui-space-2))] px-2 py-1.5 outline-hidden select-none data-highlighted:bg-[var(--hui-color-background-overlay-hover)]"
-                      >
-                        <area.icon />
-                        <div className="grid min-w-0 flex-1">
-                          <span
-                            className={
-                              isActive
-                                ? "truncate text-[13px] leading-4 font-medium text-[var(--hui-color-foreground-base-primary)]"
-                                : "truncate text-[13px] leading-4 text-[var(--hui-color-foreground-base-primary)]"
-                            }
-                          >
-                            {area.name}
-                          </span>
-                          <span className="truncate text-xs leading-4 text-[var(--hui-color-foreground-base-secondary)]">
-                            {area.tagline}
-                          </span>
-                        </div>
-                        {isActive && (
-                          <Check
-                            aria-hidden="true"
-                            className="size-4 shrink-0 text-[var(--hui-color-foreground-base-primary)]"
-                          />
-                        )}
-                      </MenuPrimitive.LinkItem>
-                    );
-                  })}
-                </DropdownMenuGroup>
-              </div>
-            ))}
-          </DropdownMenuContent>
-        </DropdownMenu>
-      </SidebarMenuItem>
-    </SidebarMenu>
+                return (
+                  // No selected fill: the fill is the highlight's alone, so
+                  // two rows never look alike. The blue tile marks selection.
+                  <MenuPrimitive.LinkItem
+                    key={area.id}
+                    ref={isActive ? activeItemRef : undefined}
+                    closeOnClick
+                    // One area is always current, so rows are radios:
+                    // assistive tech announces the current one as checked.
+                    role="menuitemradio"
+                    aria-checked={isActive}
+                    onClick={() => {
+                      if (isMobile) setOpenMobile(false);
+                    }}
+                    render={<Link href={area.href} />}
+                    className={styles.areaRow}
+                  >
+                    <span className={styles.areaTile} data-current={isActive ? "" : undefined}>
+                      <area.icon />
+                    </span>
+                    <span className={styles.areaText}>
+                      <span>{area.name}</span>
+                      <span>{area.tagline}</span>
+                    </span>
+                  </MenuPrimitive.LinkItem>
+                );
+              })}
+            </DropdownMenuGroup>
+          </div>
+        ))}
+      </DropdownMenuContent>
+    </DropdownMenu>
   );
 }

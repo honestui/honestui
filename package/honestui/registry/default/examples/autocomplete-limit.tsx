@@ -13,69 +13,55 @@ import {
   AutocompleteStatus,
 } from "@/registry/default/ui/autocomplete"
 
-// Limit results demo
-const limit = 7
-type SimpleTag = { id: string; value: string }
-const manyTags: SimpleTag[] = [
-  { id: "lang-js", value: "JavaScript" },
-  { id: "lang-ts", value: "TypeScript" },
-  { id: "lang-py", value: "Python" },
-  { id: "lang-java", value: "Java" },
-  { id: "lang-csharp", value: "C#" },
-  { id: "lang-cpp", value: "C++" },
-  { id: "lang-c", value: "C" },
-  { id: "lang-go", value: "Go" },
-  { id: "lang-rust", value: "Rust" },
-  { id: "lang-rb", value: "Ruby" },
-  { id: "lang-php", value: "PHP" },
-  { id: "lang-swift", value: "Swift" },
-  { id: "lang-kotlin", value: "Kotlin" },
-  { id: "lang-scala", value: "Scala" },
-  { id: "lang-elixir", value: "Elixir" },
-  { id: "lang-hs", value: "Haskell" },
-  { id: "lang-dart", value: "Dart" },
-  { id: "lang-objc", value: "Objective-C" },
-  { id: "lang-julia", value: "Julia" },
-  { id: "lang-r", value: "R" },
-  { id: "lang-perl", value: "Perl" },
-  { id: "lang-lua", value: "Lua" },
-  { id: "lang-ocaml", value: "OCaml" },
-  { id: "lang-fsharp", value: "F#" },
-]
+const limit = 5
+
+const countries = [
+  "Argentina", "Australia", "Austria", "Belgium", "Brazil", "Canada", "Chile",
+  "Colombia", "Denmark", "Egypt", "Finland", "France", "Germany", "Ghana",
+  "Greece", "Iceland", "India", "Indonesia", "Ireland", "Italy", "Japan",
+  "Kenya", "Malaysia", "Mexico", "Morocco", "Netherlands", "New Zealand",
+  "Nigeria", "Norway", "Peru", "Philippines", "Poland", "Portugal",
+  "Singapore", "South Africa", "South Korea", "Spain", "Sweden",
+  "Switzerland", "Thailand", "Turkey", "United Kingdom", "United States",
+  "Vietnam",
+].map((label) => ({ label, value: label }))
 
 export default function AutocompleteLimit() {
   const [value, setValue] = React.useState("")
   const { contains } = AutocompletePrimitive.useFilter({ sensitivity: "base" })
 
-  const totalMatches = React.useMemo(() => {
-    const trimmed = value.trim()
-    if (!trimmed) return manyTags.length
-    return manyTags.filter((t) => contains(t.value, trimmed)).length
-  }, [value, contains])
-
-  const moreCount = Math.max(0, totalMatches - limit)
+  const matches = countries.filter((country) =>
+    contains(country.label, value.trim())
+  ).length
+  const hidden = Math.max(0, matches - limit)
 
   return (
     <div className="w-full max-w-64">
       <Autocomplete
-        items={manyTags}
+        items={countries}
         value={value}
         onValueChange={setValue}
         limit={limit}
+        openOnInputClick
       >
-        <AutocompleteInput placeholder="e.g. feature" />
+        <AutocompleteInput
+          placeholder="Enter a country"
+          aria-label="Destination country"
+        />
         <AutocompletePopup>
-          <AutocompleteEmpty>No tags found.</AutocompleteEmpty>
+          <AutocompleteEmpty>
+            No suggestions. You can still use this country.
+          </AutocompleteEmpty>
           <AutocompleteList>
-            {(tag: SimpleTag) => (
-              <AutocompleteItem key={tag.id} value={tag}>
-                {tag.value}
+            {(country) => (
+              <AutocompleteItem key={country.value} value={country}>
+                {country.label}
               </AutocompleteItem>
             )}
           </AutocompleteList>
-          {moreCount > 0 && (
+          {hidden > 0 && (
             <AutocompleteStatus>
-              +{moreCount} more (keep typing to narrow down)
+              {hidden} more. Keep typing to narrow the list.
             </AutocompleteStatus>
           )}
         </AutocompletePopup>

@@ -8,9 +8,9 @@ image: /og/og-image.png
 
 ## Overview
 
-Most misleading charts are not drawn by people trying to mislead. A dashboard shows this month next to last month, and the open month looks like a collapse. A forecast is drawn as one confident line. A broken pipeline leaves three empty days, and the line slides smoothly across them. An axis starts at 98% to fit the data, and a 0.3 point dip fills the plot. Twelve survey responses get the same solid point as twelve hundred.
+A chart can mislead by accident. A month that is not over looks like a collapse next to a finished one. Three days of missing data disappear under a smooth line. Twelve survey answers get the same solid point as twelve hundred.
 
-Honest UI charts have a mark for each of these. You tell the chart what you know about the data, and it draws that knowledge on the plot, names it in the key, and explains it in the tooltip and the accessible label. The charts never guess: every mark comes from values or settings you supply.
+Honest UI charts have a mark for each of these. You tell the chart what you know about the data. It draws that on the plot, names it in the key, and explains it in the tooltip and the accessible label. Every mark comes from values or settings you supply.
 
 | Mark | What it prevents | How you turn it on |
 | --- | --- | --- |
@@ -33,14 +33,10 @@ Use Data Status when you know the status of individual values. Use the marks on 
 | Partial period | Yes | Yes | Yes | Yes | No |
 | Confidence bands | Yes | Yes | No, use Data Status ranges | Line series | No |
 | Data gaps | Yes | Yes | Yes | Yes | No |
-| Truncated axis | Yes | Yes | Warns; bars keep zero | Bars keep zero | Both axes |
+| Truncated axis | Yes | Yes | Flagged; `"auto"` keeps zero | Lines only; axes with bars act like a bar chart | Both axes |
 | Sample size | Yes | Yes | Yes | Yes | Yes |
 
-A bar's length is its value, so a bar chart always includes zero on its value axis. Scatter points have no time order, so the period and gap marks do not apply there.
-
-## Absent values
-
-A value that is `null`, empty, or not a number is never drawn as zero. A line or area breaks at it and resumes at the next value. Set `connectNulls` on a series to bridge the break when the gap does not matter to your readers.
+A bar's length is its value, so bars start at zero unless you set a number above it, which the chart flags. Scatter points have no time order, so the period and gap marks do not apply there.
 
 ## Accessibility
 
@@ -65,4 +61,4 @@ const honestyText: ChartHonestyText = {
 </LineChart>
 ```
 
-Each feature page lists the strings it uses.
+Each page above lists the text it uses. Scatter and combo charts have extra fields for each axis, listed on [Scatter Chart](/docs/charts/scatter-chart/static) and [Combo Chart](/docs/charts/combo-chart/static).

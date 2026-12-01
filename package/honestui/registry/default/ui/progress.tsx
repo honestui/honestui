@@ -5,9 +5,14 @@ import { Progress as ProgressPrimitive } from "@base-ui/react/progress"
 
 import { cn } from "@/lib/utils"
 
+// Base UI writes the value as value/100, whatever the range. Without a
+// `format`, the text is the position between min and max, like Meter's.
+const ProgressTextContext = React.createContext<string | undefined>(undefined)
+
 function Progress({
   className,
   children,
+  getAriaValueText,
   max = 100,
   min = 0,
   style,
@@ -21,6 +26,12 @@ function Progress({
     value !== null && Number.isFinite(value) && max > min
       ? Math.min(100, Math.max(0, ((value - min) / (max - min)) * 100))
       : 0
+  const text =
+    value === null || props.format
+      ? undefined
+      : new Intl.NumberFormat(props.locale, { style: "percent" }).format(
+          percentage / 100
+        )
 
   return (
     <ProgressPrimitive.Root
@@ -40,20 +51,29 @@ function Progress({
         }) as React.CSSProperties & { "--hui-progress-percentage": number }
       }
       value={value}
+      getAriaValueText={(formatted, current) =>
+        getAriaValueText
+          ? getAriaValueText(text ?? formatted, current)
+          : current == null
+            ? "indeterminate progress"
+            : (text ?? formatted ?? "")
+      }
       {...props}
     >
-      {children ? (
-        children
-      ) : variant === "circular" ? (
-        <>
-          <ProgressCircularTrack />
-          <ProgressValue />
-        </>
-      ) : (
-        <ProgressTrack>
-          <ProgressIndicator />
-        </ProgressTrack>
-      )}
+      <ProgressTextContext.Provider value={text}>
+        {children ? (
+          children
+        ) : variant === "circular" ? (
+          <>
+            <ProgressCircularTrack />
+            <ProgressValue />
+          </>
+        ) : (
+          <ProgressTrack>
+            <ProgressIndicator />
+          </ProgressTrack>
+        )}
+      </ProgressTextContext.Provider>
     </ProgressPrimitive.Root>
   )
 }
@@ -105,7 +125,13 @@ function ProgressIndicator({
   )
 }
 
-function ProgressValue({ className, ...props }: ProgressPrimitive.Value.Props) {
+function ProgressValue({
+  className,
+  children,
+  ...props
+}: ProgressPrimitive.Value.Props) {
+  const text = React.useContext(ProgressTextContext)
+
   return (
     <ProgressPrimitive.Value
       data-slot="progress-value"
@@ -114,7 +140,15 @@ function ProgressValue({ className, ...props }: ProgressPrimitive.Value.Props) {
         className
       )}
       {...props}
-    />
+    >
+      {(formatted, value) =>
+        children
+          ? children(text ?? formatted, value)
+          : value == null
+            ? null
+            : (text ?? formatted)
+      }
+    </ProgressPrimitive.Value>
   )
 }
 

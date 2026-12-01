@@ -2,9 +2,12 @@ import { Geist, JetBrains_Mono } from "next/font/google";
 import type { Metadata, Viewport } from "next";
 import { ThemeProvider } from "next-themes";
 import { SiteAnalytics } from "@/components/site-analytics";
+import { ANALYTICS_PREFERENCE_STORAGE_KEY } from "@/lib/analytics-preference";
 import { absoluteUrl, SITE_URL } from "@/lib/utils";
 import {
   SITE_DESCRIPTION,
+  SITE_IMAGE,
+  SITE_IMAGE_ALT,
   SITE_KEYWORDS,
   SITE_NAME,
   SITE_TITLE,
@@ -32,7 +35,7 @@ export const metadata: Metadata = {
   applicationName: SITE_NAME,
   generator: "Next.js",
   keywords: SITE_KEYWORDS,
-  authors: [{ name: "Connor Love", url: "https://x.com/cando145" }],
+  authors: [{ name: "Connor Love", url: "https://x.com/connorlove_dev" }],
   creator: "Connor Love",
   publisher: "Honest UI",
   category: "technology",
@@ -45,10 +48,10 @@ export const metadata: Metadata = {
     description: SITE_DESCRIPTION,
     images: [
       {
-        url: "/og/og-image.png",
+        url: SITE_IMAGE,
         width: 1200,
         height: 630,
-        alt: SITE_TITLE,
+        alt: SITE_IMAGE_ALT,
       },
     ],
   },
@@ -57,7 +60,7 @@ export const metadata: Metadata = {
     title: SITE_TITLE,
     description: SITE_DESCRIPTION,
     creator: "@cando145",
-    images: ["/og/og-image.png"],
+    images: [{ url: SITE_IMAGE, alt: SITE_IMAGE_ALT }],
   },
   robots: {
     index: true,
@@ -98,7 +101,9 @@ const structuredData = {
       url: canonicalHome,
       logo: {
         "@type": "ImageObject",
-        url: absoluteUrl("/logo.svg"),
+        url: absoluteUrl("/icon.png"),
+        width: 512,
+        height: 512,
       },
       contactPoint: {
         "@type": "ContactPoint",
@@ -114,15 +119,18 @@ const structuredData = {
         addressRegion: "OH",
         addressCountry: "US",
       },
-      founder: {
-        "@type": "Person",
-        name: "Connor Love",
-        url: "https://x.com/cando145",
-      },
+      founder: { "@id": `${SITE_URL}/#maintainer` },
       sameAs: [
         "https://github.com/honestui/honestui",
-        "https://x.com/cando145",
+        "https://www.npmjs.com/package/honestui",
       ],
+    },
+    {
+      "@type": "Person",
+      "@id": `${SITE_URL}/#maintainer`,
+      name: "Connor Love",
+      url: "https://connorlove.com",
+      sameAs: ["https://x.com/connorlove_dev"],
     },
     {
       "@type": "SoftwareApplication",
@@ -132,15 +140,17 @@ const structuredData = {
       description: SITE_DESCRIPTION,
       url: canonicalHome,
       applicationCategory: "DeveloperApplication",
+      applicationSubCategory: "React component library",
       operatingSystem: "Any",
+      softwareRequirements: "React 19, Tailwind CSS v4, and Node.js 20.18.1 or later",
+      isAccessibleForFree: true,
+      downloadUrl: "https://www.npmjs.com/package/honestui",
+      releaseNotes: absoluteUrl("/docs/changelog"),
+      image: absoluteUrl(SITE_IMAGE),
       offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
       license: "https://github.com/honestui/honestui/blob/main/LICENSE",
       softwareHelp: { "@type": "CreativeWork", url: absoluteUrl("/docs") },
-      author: {
-        "@type": "Person",
-        name: "Connor Love",
-        url: "https://x.com/cando145",
-      },
+      author: { "@id": `${SITE_URL}/#maintainer` },
       sameAs: [
         "https://github.com/honestui/honestui",
         "https://www.npmjs.com/package/honestui",
@@ -171,6 +181,13 @@ export default function RootLayout({
       suppressHydrationWarning
     >
       <head>
+        {/* Keeps ScopeKit from starting when analytics are off, or inside the
+            landing page, which runs one example in itself. That is not a visit. */}
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `(function(w,n){var off=w.name==="honest-ui-live"||n.globalPrivacyControl===true||n.doNotTrack==="1"||w.doNotTrack==="1";try{off=off||w.localStorage.getItem(${JSON.stringify(ANALYTICS_PREFERENCE_STORAGE_KEY)})==="false"}catch(e){}if(off)w.scopekit={loaded:true}})(window,navigator)`,
+          }}
+        />
         <script
           defer
           src="https://collect.connorlove.com/script.js"

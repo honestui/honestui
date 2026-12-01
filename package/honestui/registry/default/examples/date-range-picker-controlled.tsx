@@ -2,35 +2,42 @@
 
 import * as React from "react"
 
-import type { DateRange } from "@/registry/default/product/date-range-picker/date-range-utils"
-
 import {
   DateRangePicker,
-  getDateRangePresets,
+  type DateRange,
 } from "@/registry/default/product/date-range-picker/date-range-picker"
+import { Button } from "@/registry/default/ui/button"
+
+const quarters = [
+  { label: "Q1 2026", from: new Date(2026, 0, 1), to: new Date(2026, 2, 31) },
+  { label: "Q2 2026", from: new Date(2026, 3, 1), to: new Date(2026, 5, 30) },
+]
 
 export default function DateRangePickerControlled() {
-  const [value, setValue] = React.useState<DateRange | undefined>(undefined)
-  const [lastCommitted, setLastCommitted] = React.useState("none")
+  const [range, setRange] = React.useState<DateRange | undefined>({
+    from: quarters[0].from,
+    to: quarters[0].to,
+  })
 
   return (
-    <div className="w-full max-w-sm min-w-0">
-      <DateRangePicker
-        value={value}
-        onValueChange={(next) => {
-          setValue(next)
-          setLastCommitted(
-            next?.from && next.to
-              ? `${next.from.toLocaleDateString()} – ${next.to.toLocaleDateString()}`
-              : "cleared"
-          )
-        }}
-        presets={getDateRangePresets()}
-      />
-      <div className="mt-2 grid gap-1 text-xs tabular-nums text-[var(--hui-color-foreground-base-secondary)]">
-        <p>Internal state follows the picker because the example passes the value back.</p>
-        <p role="status">Last commit: {lastCommitted}</p>
+    <div className="flex w-full max-w-sm min-w-0 flex-col gap-[var(--hui-space-3)]">
+      <div className="flex flex-wrap gap-[var(--hui-space-2)]">
+        {quarters.map((quarter) => (
+          <Button
+            key={quarter.label}
+            variant="outline"
+            size="sm"
+            onClick={() => setRange({ from: quarter.from, to: quarter.to })}
+          >
+            {quarter.label}
+          </Button>
+        ))}
       </div>
+      <DateRangePicker
+        value={range}
+        onValueChange={setRange}
+        aria-label="Report period"
+      />
     </div>
   )
 }

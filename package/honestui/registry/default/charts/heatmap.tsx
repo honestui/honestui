@@ -1,6 +1,7 @@
 "use client";
 
 import {
+  ChartIcons,
   resolveTooltipPosition,
   tooltipIndicatorHtml,
   tooltipRow,
@@ -11,6 +12,7 @@ import {
 } from "@/registry/default/ui/charts/tooltip";
 import {
   buildChartCss,
+  flattenColor,
   getColorsCount,
   resolveColors,
   withAlpha,
@@ -306,6 +308,24 @@ function heatPalette(resolved: ResolvedColors, key: string) {
   return [withAlpha(base, 0.08), withAlpha(base, 0.25), withAlpha(base, 0.48), withAlpha(base, 0.72), base];
 }
 
+function luminance(color: string) {
+  const [r, g, b] = (color.match(/[\d.]+/g) ?? ["0", "0", "0"]).map((part) => {
+    const s = Number(part) / 255;
+    return s <= 0.03928 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4;
+  });
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+}
+
+// The page color that contrasts more with a cell.
+function readableTone(fill: string, tokens: ResolvedColors["tokens"]) {
+  const cell = luminance(flattenColor(fill, tokens.background));
+  const contrast = (color: string) => {
+    const other = luminance(color);
+    return (Math.max(cell, other) + 0.05) / (Math.min(cell, other) + 0.05);
+  };
+  return contrast(tokens.foreground) >= contrast(tokens.background) ? "foreground" : "background";
+}
+
 function buildAxis(
   data: string[],
   slot: AxisSlot,
@@ -360,7 +380,7 @@ function createTooltipFormatter(params: {
     const point = points?.[index];
     const valueText = point && point.value === null ? noValueHtml(statusText) : format(value);
     const body = tooltipRow({
-      indicatorHtml: tooltipIndicatorHtml(valueDataKey, item ? getColorsCount(item) : 1),
+      indicatorHtml: tooltipIndicatorHtml(valueDataKey, item ? getColorsCount(item) : 1, item?.icon),
       labelText: label,
       valueText,
       dimmed: "",
@@ -572,7 +592,7 @@ export function Heatmap<TData extends Record<string, unknown>>({
     const legendOnLeft = hasVerticalLegend && legend.align === "left";
     const legendOnRight = hasVerticalLegend && legend.align !== "left";
     const chartGrid: GridComponentOption = {
-      left: legendOnLeft ? 96 : xAxis.present && !xAxis.hide ? 52 : 8,
+      left: legendOnLeft ? 96 : yAxis.present && !yAxis.hide ? 52 : 8,
       right: legendOnRight ? 72 : 8,
       top: 8,
       bottom: hasVerticalLegend
@@ -659,10 +679,16 @@ export function Heatmap<TData extends Record<string, unknown>>({
             show: cells.showValues,
             color: resolved.tokens.foreground,
             fontSize: 10,
+            rich: {
+              foreground: { color: resolved.tokens.foreground, fontSize: 10 },
+              background: { color: resolved.tokens.background, fontSize: 10 },
+            },
             formatter: (params: unknown) => {
-              const value = Number((params as { value?: unknown[] }).value?.[2] ?? 0);
+              const { value: cell, color } = params as { value?: unknown[]; color?: unknown };
+              const value = Number(cell?.[2] ?? 0);
               if (!Number.isFinite(value)) return "";
-              return cells.valueFormatter?.(value) ?? value.toLocaleString();
+              const tone = typeof color === "string" ? readableTone(color, resolved.tokens) : "foreground";
+              return `{${tone}|${cells.valueFormatter?.(value) ?? value.toLocaleString()}}`;
             },
           },
           emphasis: isDense
@@ -785,6 +811,7 @@ export function Heatmap<TData extends Record<string, unknown>>({
       aria-busy={isLoading}
     >
       <style dangerouslySetInnerHTML={{ __html: css }} />
+      <ChartIcons config={config} />
       <div
         className="relative min-h-0 w-full flex-1"
         role="img"

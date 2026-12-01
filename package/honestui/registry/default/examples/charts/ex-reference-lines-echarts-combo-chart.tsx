@@ -27,7 +27,7 @@ export function ExampleReferenceLinesComboChart() {
       <ComboChart.Grid />
       <ComboChart.XAxis />
       <ComboChart.YAxis yAxisId="left" tickFormatter={(value) => `$${value / 1000}k`} />
-      <ComboChart.YAxis yAxisId="right" tickFormatter={(value) => `${value}%`} />
+      <ComboChart.YAxis yAxisId="right" max={5} tickFormatter={(value) => `${value}%`} />
       <ComboChart.Legend />
       <ComboChart.Tooltip
         valueFormatter={(value, key) =>
@@ -35,7 +35,7 @@ export function ExampleReferenceLinesComboChart() {
         }
       />
       <ComboChart.ReferenceArea x1="Jul" x2="Aug" label="Summer sale" /> {/* [!code highlight] */}
-      <ComboChart.ReferenceLine y={28000} label="Target $28k" /> {/* [!code highlight] */}
+      <ComboChart.ReferenceLine y={28000} label="Target $28k" labelPosition="start" /> {/* [!code highlight] */}
       <ComboChart.Bar dataKey="revenue" compareDataKey="lastYear" /> {/* [!code highlight] */}
       <ComboChart.Line dataKey="conversion" yAxisId="right" compareDataKey="lastYearConversion"> {/* [!code highlight] */}
         <ComboChart.Dot variant="border" />

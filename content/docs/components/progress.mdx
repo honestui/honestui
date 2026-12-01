@@ -1,34 +1,18 @@
 ---
 title: Progress
-description: Show how much of a task is complete or that work is still in progress.
+description: Show how far along a task is, or that it is still working.
 
 links:
   doc: https://base-ui.com/react/components/progress#api-reference
 ---
 
-<ComponentPreview name="progress-demo" />
+<ComponentPreview name="progress-demo" previewClassName="h-auto min-h-[240px] sm:min-h-[240px]" />
 
 ## Overview
 
-Use Progress to show how far an active task has advanced: uploads, imports, onboarding steps, generation, installation. The defining property of a progress bar is that its endpoint moves — the value climbs while work runs and stops when the task finishes. For quantities that simply *are* a certain amount right now, such as storage used or budget spent, use [Meter](/docs/components/meter) instead.
+Use Progress for work that ends: uploads, imports, setup steps. Give it a number when you know how far along the work is, and `null` when you don't.
 
-## Anatomy
-
-A progress indicator has a root carrying the value semantics, an optional label naming the operation, an optional formatted value, and a visual bar or ring. With no children, `Progress` renders the matching track for its variant automatically; circular layouts also center `ProgressValue` inside the ring for you.
-
-## Behavior
-
-Pass a number as soon as the application can genuinely estimate progress, and pass `value={null}` only when it cannot — an indeterminate bar says "working, duration unknown", which is honest. Switching from indeterminate to determinate mid-task is fine and often ideal: show the spinner-like state during connection, then real percentages once bytes are counted.
-
-Never animate a made-up percentage just so the interface feels alive. A bar that creeps to 90% and sits there teaches people your numbers mean nothing. If the estimate stalls, say so in surrounding text rather than faking motion.
-
-## Accessibility
-
-The root emits `role="progressbar"` with `aria-valuemin`, `aria-valuemax`, and `aria-valuenow`. Screen readers announce the accessible name plus the current value against the range — for example "Importing contacts, 40%". Give the operation its name through `ProgressLabel` (wired to the root automatically) or `aria-label` when space is tight.
-
-When the raw percentage is unclear, use `getAriaValueText` or `format` to control what gets announced — "2.1 of 4 GB transferred" beats "40" for uploads. Render `ProgressValue` when sighted users also need the number; do not make anyone derive meaning from bar length alone.
-
-Indeterminate animation runs only when motion is safe: under reduced-motion preferences the linear bar becomes a static, dimmed partial fill and the ring holds still, so nothing spins uncontrollably. Colors come from theme tokens for both themes. When the task completes, report it in surrounding content — a status line, a toast, new content appearing — because the bar itself disappears and proves nothing.
+For a level that never finishes, such as storage used, use [Meter](/docs/components/meter). For a short wait of unknown length, use [Spinner](/docs/components/spinner). For content that is still loading, use [Skeleton](/docs/components/skeleton).
 
 ## Installation
 
@@ -58,6 +42,28 @@ npm install @base-ui/react
 
 <ComponentSource name="progress" title="components/ui/progress.tsx" />
 
+<Step>If your stylesheet does not have the Honest UI effects styles, add the two indeterminate animations.</Step>
+
+```css
+@keyframes progress-indeterminate-sweep {
+  from {
+    transform: translateX(-45%) scaleX(0.4);
+  }
+  to {
+    transform: translateX(105%) scaleX(0.4);
+  }
+}
+
+@keyframes progress-indeterminate-rotate {
+  from {
+    transform: rotate(-90deg);
+  }
+  to {
+    transform: rotate(270deg);
+  }
+}
+```
+
 <Step>Update the import paths to match your project setup.</Step>
 
 </Steps>
@@ -71,110 +77,128 @@ npm install @base-ui/react
 ```tsx
 import {
   Progress,
+  ProgressIndicator,
   ProgressLabel,
+  ProgressTrack,
   ProgressValue,
 } from "@/components/ui/progress";
+
+export function ImportProgress({ percent }: { percent: number | null }) {
+  return (
+    <Progress value={percent}>
+      <div className="flex items-center justify-between">
+        <ProgressLabel>Importing contacts</ProgressLabel>
+        <ProgressValue />
+      </div>
+      <ProgressTrack>
+        <ProgressIndicator />
+      </ProgressTrack>
+    </Progress>
+  );
+}
 ```
+
+With children, include `ProgressTrack` and `ProgressIndicator` yourself or no bar appears. Without children, `Progress` draws a bar, or a ring with its value for `variant="circular"`:
 
 ```tsx
-<Progress value={40} />
+<Progress aria-label="Importing contacts" value={60} />
 ```
-
-Note: If you render children inside `Progress`, you must also include `ProgressTrack` and `ProgressIndicator` inside it. Without them, the bar will not display. When no children are provided, a default track and indicator are rendered for you.
-
-## Don't do this
-
-### Fake progress
-
-```tsx
-// Bad
-const [value, setValue] = useState(0);
-useEffect(() => {
-  const t = setInterval(() => setValue((v) => Math.min(v + 5, 95)), 500);
-  return () => clearInterval(t);
-}, []);
-return <Progress value={value} />;
-```
-
-```tsx
-// Good
-<Progress value={uploadProgress ?? null} />
-// uploadProgress comes from real transfer events; null while unknown
-```
-
-An invented ticker produces the worst possible outcome: a bar that reaches 90% on a task that then fails, or completes instantly after crawling. People learn to ignore the component entirely. Use `value={null}` while the outcome is genuinely unknown and switch to real numbers when events arrive.
-
-### An unnamed bar
-
-```tsx
-// Bad
-<Progress value={40} />
-```
-
-```tsx
-// Good
-<Progress value={40}>
-  <div className="flex justify-between">
-    <ProgressLabel>Importing contacts</ProgressLabel>
-    <ProgressValue />
-  </div>
-  <ProgressTrack>
-    <ProgressIndicator />
-  </ProgressTrack>
-</Progress>
-```
-
-Without a label, assistive technology announces "40%" with no idea what it belongs to — on a page with two operations running, that announces nothing useful. Name every progress bar, even single ones; screens change.
-
-### Progress where Meter belongs
-
-```tsx
-// Bad
-<Progress value={72}>
-  <ProgressLabel>Storage used</ProgressLabel>
-</Progress>
-```
-
-```tsx
-// Good
-<Meter value={72}>
-  <MeterLabel>Storage used</MeterLabel>
-  <MeterValue />
-</Meter>
-```
-
-Storage does not advance toward completion; it sits at a measured level within a capacity. Announcing `role="progressbar"` invites screen-reader users to wait for a finish that never comes. Reserve Progress for tasks that end.
 
 ## Examples
 
-### Onboarding steps
+### Bar and ring
 
-A labeled determinate bar tracking multi-step setup.
+The same export as a bar and as a ring. The last ring has no value yet.
 
-<ComponentPreview name="progress-onboarding" />
+<ComponentPreview name="progress-with-label-value" previewClassName="h-auto min-h-[240px] sm:min-h-[240px]" />
 
-### With Label and Value
+### Unknown length
 
-<ComponentPreview name="progress-with-label-value" />
+Pass `value={null}` until you have a real number. With reduced motion on, the bar and ring stay still and dimmed.
 
-### With Formatted Value
+<ComponentPreview name="progress-indeterminate" previewClassName="h-auto min-h-[200px] sm:min-h-[200px]" />
 
-Custom units and precision via the formatting props.
+### Real units
 
-<ComponentPreview name="progress-with-formatted-value" />
+Set `max` to the total and write the amounts with a function inside `ProgressValue`.
+
+<ComponentPreview name="progress-with-formatted-value" previewClassName="h-auto min-h-[200px] sm:min-h-[200px]" />
+
+### Ring sizes
+
+Set `--hui-progress-size` and `--hui-progress-track-size` on `ProgressCircularTrack`. The default ring is 72 px.
+
+<ComponentPreview name="progress-circular-sizes" previewClassName="h-auto min-h-[220px] sm:min-h-[220px]" />
+
+### Setup steps
+
+Count finished steps out of a total. Check a step and the bar moves.
+
+<ComponentPreview name="progress-onboarding" previewClassName="h-auto min-h-[260px] sm:min-h-[260px]" />
+
+### Upload list
+
+One bar per file: part way, waiting, and finished. The status is written out beside each.
+
+<ComponentPreview name="progress-upload-list" previewClassName="h-auto min-h-[260px] sm:min-h-[260px]" />
+
+## Anatomy
+
+<Anatomy title="Progress">
+  <AnatomyItem name="Progress" description="Holds the value and range">
+    <AnatomyItem name="ProgressLabel" description="Names the task" />
+    <AnatomyItem name="ProgressValue" description="The value as text" />
+    <AnatomyItem name="ProgressTrack" description="The bar's background">
+      <AnatomyItem name="ProgressIndicator" description="The filled part" />
+    </AnatomyItem>
+    <AnatomyItem name="ProgressCircularTrack" description="The ring, instead of ProgressTrack, for the circular variant" />
+  </AnatomyItem>
+</Anatomy>
+
+## Accessibility
+
+The root has the `progressbar` role with its value and range, and `ProgressLabel` names it. Without a value, it is announced as in progress. The bar fills from the right in right-to-left layouts.
+
+You must:
+
+- Name every bar with `ProgressLabel` or `aria-label`.
+- Set `getAriaValueText` when the amount isn't a percentage.
+- Say when the task finishes or fails, in text or a [Toast](/docs/components/toast). Progress does not announce it.
+
+## Don't do this
+
+### Made-up progress
+
+```tsx
+// Bad
+setInterval(() => setValue((current) => Math.min(current + 5, 95)), 500);
+```
+
+```tsx
+// Good
+<Progress aria-label="Uploading" value={uploadPercent ?? null} />
+```
+
+A bar that stops at 95% teaches people not to trust it. Use `null` until you have a real number.
 
 ## API reference
 
-`Progress` accepts all Base UI Progress root props plus Honest UI's `variant`:
+`Progress` accepts all Base UI Progress root props:
 
-| Prop | Values | Default |
-| --- | --- | --- |
-| `variant` | `linear`, `circular` | `linear` |
-| `value` | number or `null` (indeterminate) | required |
-| `min` / `max` | number | `0` / `100` |
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `value` | `number \| null` | required | Amount done. `null` means unknown. |
+| `min` | number | `0` | Start of the range. |
+| `max` | number | `100` | End of the range. |
+| `variant` | `"linear" \| "circular"` | `"linear"` | Bar or ring. Added by Honest UI. |
+| `format` | `Intl.NumberFormatOptions` | percent of the range | How the value is written. |
+| `locale` | `Intl.LocalesArgument` | runtime locale | Language for `format`. |
+| `getAriaValueText` | `(formatted, value) => string` | formatted value | Text for screen readers. |
 
-The root carries `role="progressbar"` with `aria-valuemin`, `aria-valuemax`, `aria-valuenow`, and `aria-valuetext`; `format` (Intl options), `locale`, and `getAriaValueText(formattedValue, value)` control the announced text. Current status (`indeterminate`, `progressing`, `complete`) is exposed as data attributes for styling. Computed percentages are clamped to 0–100.
+Pass a function to `ProgressValue` to write your own text: `{(formatted, value) => ...}`. `ProgressLabel`, `ProgressTrack`, and `ProgressIndicator` accept their Base UI props.
 
-Parts: `ProgressLabel`, `ProgressTrack`, `ProgressIndicator`, and `ProgressValue` forward their Base UI props; `ProgressCircularTrack` accepts native SVG props.
+`ProgressCircularTrack` accepts `svg` props and two CSS variables: `--hui-progress-size` (72 px) and `--hui-progress-track-size`, the stroke (4 units of the 72-unit drawing, so it scales with the ring).
 
-See the [Base UI Progress API](https://base-ui.com/react/components/progress#api-reference) for value formatting and state details.
+For styling, the parts carry `data-indeterminate`, `data-progressing`, or `data-complete`. Complete means the value equals `max`.
+
+See the [Base UI Progress API](https://base-ui.com/react/components/progress#api-reference) for the full list.

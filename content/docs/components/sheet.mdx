@@ -1,52 +1,18 @@
 ---
 title: Sheet
-description: Open a side panel for details, settings, or a secondary workflow.
+description: A panel that slides in from the edge of the screen for details, filters, or a short form.
 
 links:
   doc: https://base-ui.com/react/components/dialog#api-reference
 ---
 
-<ComponentPreview name="sheet-demo" />
+<ComponentPreview name="sheet-demo" previewClassName="min-h-48 sm:min-h-48" />
 
 ## Overview
 
-Use Sheet for a panel that slides in from the edge of the screen while the current page stays visible behind a dimmed backdrop. Sheets suit details panels, filters, quick edit forms, carts, checkout summaries, and secondary workflows where the person needs context from the page but should not wander off it.
+Sheet opens a panel on top of the current page and keeps the page in view behind it. Use it for details, filters, quick edits, and order summaries.
 
-Choose between Sheet and Dialog by shape of attention: a Dialog centers attention on one short decision, while a Sheet keeps a wider working surface anchored to an edge so people can still see what they were doing. If the content is a single question with two buttons, use Dialog or Alert Dialog instead — see [Don't do this](#dont-do-this). If the content deserves its own URL and back-button behavior, give it a route.
-
-## Anatomy
-
-A sheet has a trigger, popup panel, header, title, description, body content, footer, and a built-in close button. It is built on the Base UI Dialog primitives, so everything about focus, modality, and dismissal behaves like a Dialog — only the position and animation differ.
-
-The header holds the title and description. The body scrolls independently when content exceeds the viewport height. The footer sits at the bottom of the panel regardless of body height, which keeps primary actions reachable without scrolling.
-
-## Sides and sizing
-
-The `side` prop on `SheetPopup` accepts `"top"`, `"right"`, `"bottom"`, or `"left"` and defaults to `"right"`.
-
-Right-side sheets work well for details and editing because they start where the eye finishes reading in left-to-right locales. Left-side sheets suit navigation drawers. Bottom sheets work well for compact pickers on small screens. Top sheets are rare; reserve them for notifications or global search.
-
-On phones, right and left sheets span the full width minus a small gutter. From `sm` upward they cap at a comfortable reading width, so a wide screen never produces a panel stretched across it.
-
-## Behavior
-
-**Opening.** When the sheet opens, focus moves into the panel, the backdrop dims the page, and scrolling behind is locked. The slide-in animation respects motion preferences through transition utilities rather than JavaScript timers.
-
-**While open.** <kbd>Tab</kbd> and <kbd>Shift</kbd>+<kbd>Tab</kbd> cycle inside the panel only. <kbd>Escape</kbd> closes it, and clicking the backdrop closes it too. Use the `showCloseButton={false}` prop on `SheetPopup` to remove the built-in dismiss button when you provide your own `SheetClose` control.
-
-**Closing.** Focus returns to the trigger so keyboard users continue where they left off. Because sheets often contain forms, intercept accidental dismissal with controlled state when discarding input would lose work — the same pattern shown in the [Dialog close confirmation](/docs/components/dialog#close-confirmation) example applies unchanged.
-
-## Accessibility
-
-Always provide a `SheetTitle`; it gives the panel its accessible name, so screen-reader users know what opened. Add `SheetDescription` when the task needs context. Without a title the panel is announced as an unlabeled dialog.
-
-The built-in close button carries a visually hidden "Close" label and grows to at least 44 × 44 px on touch devices, so it stays easy to hit even though it looks small. Keep your own controls inside the panel at least that large when they are primary touch targets.
-
-Place initial focus deliberately with `initialFocus` on `SheetPopup` when the first tabbable element is not the right starting point — for example, focusing the first form field instead of the close button.
-
-Colors come from theme tokens, so the panel and backdrop adapt to dark mode automatically. The close button is positioned with the logical `end` property, so it mirrors correctly in right-to-left locales. The four sides themselves are physical positions, though: `side="right"` stays on the physical right under `dir="rtl"`. Pick the side deliberately for localized layouts rather than assuming mirroring.
-
-Long titles and descriptions wrap inside the panel instead of overflowing it. At 200% zoom the body scrolls while the footer actions stay pinned, so the task remains completable.
+Use [Dialog](/docs/components/dialog) for a short task that should hold all the attention, and [Alert Dialog](/docs/components/alert-dialog) for a yes or no question. Use [Drawer](/docs/components/drawer) for a panel people drag on a phone. Give a task with several steps its own page.
 
 ## Installation
 
@@ -69,7 +35,7 @@ Long titles and descriptions wrap inside the panel instead of overflowing it. At
 <Step>Install the following dependencies:</Step>
 
 ```bash
-npm install @base-ui/react
+npm install @base-ui/react honestui
 ```
 
 <Step>Copy and paste the following code into your project.</Step>
@@ -87,11 +53,14 @@ npm install @base-ui/react
 ## Usage
 
 ```tsx
+import { Button } from "@/components/ui/button";
 import {
   Sheet,
-  SheetContent,
+  SheetClose,
   SheetDescription,
+  SheetFooter,
   SheetHeader,
+  SheetPopup,
   SheetTitle,
   SheetTrigger,
 } from "@/components/ui/sheet";
@@ -99,72 +68,119 @@ import {
 
 ```tsx
 <Sheet>
-  <SheetTrigger>Edit profile</SheetTrigger>
+  <SheetTrigger render={<Button variant="secondary" />}>
+    View order
+  </SheetTrigger>
   <SheetPopup>
     <SheetHeader>
-      <SheetTitle>Edit profile</SheetTitle>
-      <SheetDescription>
-        Changes are visible to other workspace members immediately.
-      </SheetDescription>
+      <SheetTitle>Order summary</SheetTitle>
+      <SheetDescription>Pro plan, billed monthly.</SheetDescription>
     </SheetHeader>
-    {/* Body fields */}
-  </SheetPopup>
-</Sheet>
-```
-
-`SheetContent` is an alias for `SheetPopup`, and `SheetOverlay` aliases `SheetBackdrop`, so either naming style works.
-
-## Don't do this
-
-### A confirmation belongs in a dialog
-
-```tsx
-// Bad
-<Sheet>
-  <SheetTrigger>Delete workspace</SheetTrigger>
-  <SheetPopup>
-    <SheetHeader>
-      <SheetTitle>Delete workspace?</SheetTitle>
-    </SheetHeader>
+    <div className="px-4">3 seats, $87.00</div>
     <SheetFooter>
-      <Button variant="destructive">Delete</Button>
+      <SheetClose render={<Button />}>Done</SheetClose>
     </SheetFooter>
   </SheetPopup>
 </Sheet>
 ```
 
-```tsx
-// Good
-<AlertDialog>
-  <AlertDialogTrigger>Delete workspace</AlertDialogTrigger>
-  <AlertDialogPopup>
-    <AlertDialogHeader>
-      <AlertDialogTitle>Delete workspace?</AlertDialogTitle>
-    </AlertDialogHeader>
-    <AlertDialogBody>
-      <AlertDialogDescription>
-        This permanently deletes the workspace and its data.
-      </AlertDialogDescription>
-    </AlertDialogBody>
-    <AlertDialogFooter>
-      <AlertDialogClose>Cancel</AlertDialogClose>
-      <AlertDialogClose render={<Button variant="destructive" />}>
-        Delete workspace
-      </AlertDialogClose>
-    </AlertDialogFooter>
-  </AlertDialogPopup>
-</AlertDialog>
-```
+- Every sheet needs a `SheetTitle`. It names the panel for screen readers.
+- The header and footer have their own padding. Add padding to the body.
+- To open or close from code, pass `open` and `onOpenChange` to `Sheet`. The demo at the top uses this to close after saving.
 
-A sheet sliding in from the edge signals "working surface," not "stop and decide." Short confirmations land faster in a centered dialog, where the backdrop and compact size make the decision the only thing on screen. Reserve sheets for tasks with real content to read or fill in.
+## Examples
 
-### Panels without a title
+### Long content
+
+The header and footer stay in place while the body scrolls, so the actions are always reachable.
+
+<ComponentPreview name="sheet-profile-editor" previewClassName="min-h-48 sm:min-h-48" />
+
+### Order summary
+
+A short summary with one full-width action.
+
+<ComponentPreview name="sheet-checkout-summary" previewClassName="min-h-48 sm:min-h-48" />
+
+### Filters without blocking the page
+
+`modal={false}`, `disablePointerDismissal`, and `showBackdrop={false}` together keep the page usable while the panel is open. Use this for filters that update a list next to them.
+
+<ComponentPreview name="sheet-filters" previewClassName="min-h-48 sm:min-h-48" />
+
+### Sides
+
+Open from any edge with `side`. Left and right sheets are at most 384 px wide. Top and bottom sheets are as wide as the screen and as tall as their content.
+
+<ComponentPreview name="sheet-position" previewClassName="min-h-48 sm:min-h-48" />
+
+## Anatomy
+
+<Anatomy title="Sheet">
+  <AnatomyItem name="SheetTrigger" description="Opens the panel" />
+  <AnatomyItem name="SheetPopup" description="The panel, with its backdrop and close button">
+    <AnatomyItem name="SheetHeader" description="Stays at the top">
+      <AnatomyItem name="SheetTitle" description="Names the panel" />
+      <AnatomyItem name="SheetDescription" description="Optional context" />
+    </AnatomyItem>
+    <AnatomyItem name="Your content" description="Scrolls when it does not fit" />
+    <AnatomyItem name="SheetFooter" description="Stays at the bottom; buttons stack on small screens">
+      <AnatomyItem name="SheetClose" description="Closes the panel" />
+    </AnatomyItem>
+  </AnatomyItem>
+</Anatomy>
+
+## Behavior
+
+A click on the backdrop closes the sheet. When closing would lose unsaved input, ask first. The [Dialog close confirmation](/docs/components/dialog#close-confirmation) example works the same way here.
+
+With reduced motion, the panel fades instead of sliding.
+
+## Accessibility
+
+A sheet is a modal dialog by default. Focus moves into it, the page behind stops scrolling, and focus returns to the trigger when it closes.
+
+| Key | Result |
+| --- | --- |
+| <kbd>Tab</kbd> / <kbd>Shift</kbd> <kbd>Tab</kbd> | Move between controls inside the panel |
+| <kbd>Escape</kbd> | Close |
+
+- Use `initialFocus` on `SheetPopup` when the first control is not the right place to start.
+- If you set `showCloseButton={false}`, add your own `SheetClose`.
+- `side="left"` and `side="right"` do not flip in right-to-left layouts. Choose the side for each direction.
+
+## Don't do this
+
+### Asking a question in a sheet
 
 ```tsx
 // Bad
-<SheetPopup showCloseButton>
-  {/* filters */}
+<SheetPopup>
+  <SheetTitle>Delete workspace?</SheetTitle>
+  <Button variant="destructive">Delete</Button>
 </SheetPopup>
+```
+
+```tsx
+// Good
+<AlertDialogPopup>
+  <AlertDialogHeader>
+    <AlertDialogTitle>Delete workspace?</AlertDialogTitle>
+  </AlertDialogHeader>
+  <AlertDialogFooter>
+    <AlertDialogClose render={<Button variant="ghost" />}>Cancel</AlertDialogClose>
+    <AlertDialogClose render={<Button variant="destructive" />}>Delete</AlertDialogClose>
+  </AlertDialogFooter>
+</AlertDialogPopup>
+```
+
+A click outside closes a sheet, so people can dismiss the question without answering it.
+
+### A panel without a title
+
+```tsx
+// Bad
+<SheetPopup>{filters}</SheetPopup>
 ```
 
 ```tsx
@@ -173,80 +189,49 @@ A sheet sliding in from the edge signals "working surface," not "stop and decide
   <SheetHeader>
     <SheetTitle>Filters</SheetTitle>
   </SheetHeader>
-  {/* filters */}
+  {filters}
 </SheetPopup>
 ```
 
-The accessible name comes from the title. Without it, assistive technology announces an unlabeled dialog, and people cannot tell what opened or why focus moved. Even a visually minimal panel gets a `SheetTitle` — hide it visually only if the surrounding design truly replaces it.
-
-### Full workflows hidden in a panel
-
-```tsx
-// Bad
-<Sheet>
-  <SheetTrigger>Checkout</SheetTrigger>
-  <SheetPopup>
-    {/* Address, payment, review, confirmation — four steps */}
-  </SheetPopup>
-</Sheet>
-```
-
-```tsx
-// Good — give multi-step flows a route
-<Link href="/checkout">Checkout</Link>
-```
-
-Sheets tempt you to stack several steps into one panel because opening them is cheap. But a multi-step flow in a panel has no URL to resume or share, browser Back closes the whole flow at once, and reload discards progress mid-panel. Once content scrolls past a screen or represents navigation, it deserves a page.
-
-## Examples
-
-### Quick edit form
-
-Fields stay labeled and the footer actions remain visible while the form area scrolls.
-
-<ComponentPreview name="sheet-profile-editor" />
-
-### Order summary
-
-A compact summary panel with a single pinned action — the shape carts and checkout overviews take.
-
-<ComponentPreview name="sheet-checkout-summary" />
-
-### Form with description and close
-
-<ComponentPreview name="sheet-demo" />
-
-### Side placement
-
-The same panel opened from each edge, including a top sheet with its built-in close button removed via `showCloseButton={false}`.
-
-<ComponentPreview name="sheet-position" />
+Screen readers announce only "dialog", with no hint of what opened. Add `className="sr-only"` to `SheetHeader` if the design has no visible title.
 
 ## API reference
 
-All Sheet parts forward their matching Base UI Dialog props. `SheetOverlay` aliases `SheetBackdrop` and `SheetContent` aliases `SheetPopup`.
+### `Sheet`
 
-| Part | Renders | Notes |
-| --- | --- | --- |
-| `Sheet` | Root | Controlled (`open` / `onOpenChange`) or uncontrolled open state |
-| `SheetTrigger` | Button | Opens the panel; accepts Base UI `render` composition |
-| `SheetPortal` | Portal | Mounts the panel outside the layout tree |
-| `SheetBackdrop` | Div | Dimmed, blurred overlay; click dismisses |
-| `SheetPopup` | Div | The panel itself |
-| `SheetHeader` | Div | Title and description block |
-| `SheetFooter` | Div | Pinned to the panel bottom; buttons stack full-width on small screens |
-| `SheetTitle` | Heading | Names the panel for assistive technology |
-| `SheetDescription` | Paragraph | States context or consequence |
-| `SheetClose` | Button | Explicit dismissal control |
+Accepts Base UI Dialog root props. The common ones:
 
-`SheetPopup` adds:
+| Prop | Values | Default | Description |
+| --- | --- | --- | --- |
+| `open` / `defaultOpen` | boolean | `false` | Whether the sheet is open |
+| `onOpenChange` | `(open, eventDetails) => void` | none | Called when it opens or closes |
+| `modal` | `true`, `false`, `"trap-focus"` | `true` | Whether the page behind is blocked |
+| `disablePointerDismissal` | boolean | `false` | Keeps the sheet open on outside clicks |
 
-| Prop | Values | Default |
-| --- | --- | --- |
-| `side` | `top`, `right`, `bottom`, `left` | `right` |
-| `showBackdrop` | boolean | `true` |
-| `showCloseButton` | boolean | `true` |
+### `SheetPopup`
 
-`showBackdrop={false}` hides the visual backdrop; it does not change the root's modal behavior. Keep a visible close action and choose modality on `Sheet` separately.
+Accepts Base UI Dialog popup props, plus:
 
-It also accepts `initialFocus` and `finalFocus` to direct focus when the panel opens and closes. Treat the sheet as a modal dialog: provide a title, restore focus on close, and keep essential actions reachable at zoom. See the [Base UI Dialog API](https://base-ui.com/react/components/dialog#api-reference).
+| Prop | Values | Default | Description |
+| --- | --- | --- | --- |
+| `side` | `"top"`, `"right"`, `"bottom"`, `"left"` | `"right"` | Edge the panel slides in from |
+| `showBackdrop` | boolean | `true` | Shows the dimmed layer. Does not change `modal` |
+| `showCloseButton` | boolean | `true` | Shows the close button in the corner |
+| `initialFocus` | ref, boolean, or function | first control | What receives focus on open |
+| `finalFocus` | ref, boolean, or function | the trigger | What receives focus on close |
+
+### Other parts
+
+| Part | Renders |
+| --- | --- |
+| `SheetTrigger` | `button` that opens the sheet |
+| `SheetClose` | `button` that closes the sheet |
+| `SheetHeader` | `div`, pinned to the top |
+| `SheetFooter` | `div`, pinned to the bottom |
+| `SheetTitle` | `h2` |
+| `SheetDescription` | `p` |
+| `SheetBackdrop`, `SheetPortal` | Rendered by `SheetPopup`. Exported for custom layouts |
+
+Each accepts `className` and, except the header and footer, `render`. `SheetContent` and `SheetOverlay` are other names for `SheetPopup` and `SheetBackdrop`.
+
+See the [Base UI Dialog API](https://base-ui.com/react/components/dialog#api-reference).

@@ -3,6 +3,7 @@
 import React, { useEffect, useRef, useSyncExternalStore } from "react";
 import { Mesh, Program, RenderTarget, Renderer, Triangle } from "ogl";
 import { usePrefersReducedMotion } from "./use-prefers-reduced-motion";
+import { ShaderContainerStyle, shaderClass } from "./shader-container";
 
 export interface FluidProps {
   /** Freeze the simulation on its current frame. */
@@ -829,21 +830,21 @@ const Fluid: React.FC<FluidProps> = ({
   }, [isPaused, listenOnWindow, unsupported]);
 
   return (
-    <div
-      aria-hidden="true"
-      ref={containerRef}
-      className={`relative size-full overflow-hidden ${className}`.trim()}
-      style={{
-        position: "relative",
-        width: "100%",
-        height: "100%",
-        overflow: "hidden",
-        // Static stand-in when WebGL2 or float render targets are missing.
-        background: unsupported
-          ? `radial-gradient(60% 60% at 30% 40%, ${colors[0] ?? "#5b8cff"}55, transparent 70%), radial-gradient(50% 50% at 70% 60%, ${colors[1] ?? "#ff6ad5"}44, transparent 70%)${transparent ? "" : `, ${backgroundColor}`}`
-          : undefined,
-      }}
-    />
+    <>
+      <ShaderContainerStyle />
+      <div
+        aria-hidden="true"
+        ref={containerRef}
+        className={shaderClass(className)}
+        style={{
+          overflow: "hidden",
+          // Static stand-in when WebGL2 or float render targets are missing.
+          background: unsupported
+            ? `radial-gradient(60% 60% at 30% 40%, ${colors[0] ?? "#5b8cff"}55, transparent 70%), radial-gradient(50% 50% at 70% 60%, ${colors[1] ?? "#ff6ad5"}44, transparent 70%)${transparent ? "" : `, ${backgroundColor}`}`
+            : undefined,
+        }}
+      />
+    </>
   );
 };
 

@@ -1,40 +1,15 @@
 ---
 title: Preview Card
-description: Preview a linked destination on hover or focus without changing the link's behavior.
+description: Show a short summary of a page when someone rests on its link.
 ---
 
-<ComponentPreview name="preview-card-demo" />
+<ComponentPreview name="preview-card-demo" previewClassName="h-auto min-h-[240px] sm:min-h-[240px]" />
 
 ## Overview
 
-Use Preview Card to show a small summary when someone hovers or focuses a link: profiles, repositories, documents, issues, plans. The preview helps people decide whether the destination is worth opening — it never replaces the destination itself.
+Use Preview Card on links to people, documents, or issues, so readers can decide whether to open them. Rest the pointer on the link, or focus it with the keyboard, and a card appears.
 
-The component is honest about its role: the trigger is a real link and works exactly as it would without the card. Touch devices have no hover, so their users simply navigate; the preview is a progressive enhancement for pointer and keyboard contexts.
-
-## Anatomy
-
-A preview card has two visible parts plus positioning internals:
-
-- **PreviewCardTrigger** renders an `<a>` element — your link — and manages the hover/focus timing.
-- **PreviewCardPopup** portals a positioned surface next to the trigger. It accepts `side` (`bottom` by default), `align` (`center`), and `sideOffset` (4 px), forwarding them to Base UI's positioner.
-- **PreviewCardArrow** optionally connects the popup visually to its trigger.
-- **PreviewCardViewport** is only needed when several triggers share one popup whose content swaps with an animated transition between them.
-
-Inside the popup, content is yours: title, description, metadata, media. Keep it brief enough to scan in the moment before deciding to click.
-
-## Timing and interaction
-
-The trigger waits 600 ms of continuous hover before opening (`delay`) and 300 ms after the pointer leaves before closing (`closeDelay`). The closeDelay lets people move from the link into the popup to read or copy text without it vanishing. Keyboard focus also waits for `delay`, so if you shorten it, remember you're shortening it for keyboard users too. <kbd>Escape</kbd> dismisses an open card, as does clicking elsewhere.
-
-Both delays are tunable per trigger. Resist tuning the delay to zero: see [Don't do this](#dont-do-this).
-
-## Accessibility
-
-Because the trigger is a genuine anchor, everything about links holds: it is reachable by <kbd>Tab</kbd>, announced by its text, activatable with <kbd>Enter</kbd>, and supports middle-click, context menus, and copy-link. Opening the card changes none of that — treat the popup as supplementary information layered over navigation.
-
-The popup appears on focus too, so keyboard users get the same summary pointer users see (after the shared delay). Content inside the popup should be readable but nonessential: nothing there may be the only place a fact or action exists, because touch users and people who click straight through will never see it.
-
-Colors come from theme tokens, so popups adapt to dark mode automatically. Positioning supports logical sides (`inline-start`, `inline-end`) alongside physical ones, and the arrow mirrors accordingly, so cards work in right-to-left locales. Long titles wrap inside the fixed-width popup rather than overflowing it.
+Touch screens never show the card. Put nothing essential in it. For a hint about a control, use [Tooltip](/docs/components/tooltip). For content people open on purpose, use [Popover](/docs/components/popover).
 
 ## Installation
 
@@ -80,22 +55,74 @@ import {
   PreviewCardPopup,
   PreviewCardTrigger,
 } from "@/components/ui/preview-card";
+
+export function ProjectLink() {
+  return (
+    <PreviewCard>
+      <PreviewCardTrigger href="/projects/atlas" className="underline">
+        Atlas
+      </PreviewCardTrigger>
+      <PreviewCardPopup className="w-64">
+        Owned by Maya Patel. Last updated on Tuesday.
+      </PreviewCardPopup>
+    </PreviewCard>
+  );
+}
 ```
 
-```tsx
-<PreviewCard>
-  <PreviewCardTrigger href="/projects/atlas">Atlas</PreviewCardTrigger>
-  <PreviewCardPopup>
-    Status, owner, and recent activity for Atlas
-  </PreviewCardPopup>
-</PreviewCard>
-```
+The trigger is a plain link with no styling of its own. The popup is as wide as its content, so set a width for longer text.
 
-Give the trigger a real `href`; the preview is decoration on top of working navigation. `HoverCard`, `HoverCardTrigger`, and `HoverCardContent` remain available as aliases during migration.
+## Examples
+
+### Person
+
+A name, a role, and an avatar.
+
+<ComponentPreview name="preview-card-profile" previewClassName="h-auto min-h-[220px] sm:min-h-[220px]" />
+
+### Issue
+
+Status, title, and owner. `align="start"` lines the card up with the start of the link.
+
+<ComponentPreview name="preview-card-repository" previewClassName="h-auto min-h-[260px] sm:min-h-[260px]" />
+
+### One card for several links
+
+Links in one `PreviewCard` share a card. Each passes its data as `payload`, and `PreviewCardViewport` animates the change as the pointer moves between them.
+
+<ComponentPreview name="preview-card-shared" previewClassName="h-auto min-h-[220px] sm:min-h-[220px]" />
+
+### Placement and arrow
+
+Set `side` and `sideOffset`. `PreviewCardArrow` positions an arrow you draw; it has no shape of its own. Draw it pointing down, and it turns to face the link.
+
+<ComponentPreview name="preview-card-placement" previewClassName="h-auto min-h-[240px] sm:min-h-[240px]" />
+
+## Anatomy
+
+<Anatomy title="PreviewCard">
+  <AnatomyItem name="PreviewCard" description="Holds the open state. Renders no element">
+    <AnatomyItem name="PreviewCardTrigger" description="The link" />
+    <AnatomyItem name="PreviewCardPopup" description="The card. Includes its own portal and positioning">
+      <AnatomyItem name="PreviewCardViewport" description="Only when several links share one card" />
+      <AnatomyItem name="PreviewCardArrow" description="Optional. Positions your own svg" />
+    </AnatomyItem>
+  </AnatomyItem>
+</Anatomy>
+
+## Behavior
+
+The card opens after 600 ms of hover or keyboard focus and closes 300 ms after the pointer leaves. That gives people time to move into the card. Change both on the trigger with `delay` and `closeDelay`.
+
+## Accessibility
+
+The trigger is a normal link: Tab reaches it, <kbd>Enter</kbd> follows it, and it can be opened in a new tab. <kbd>Esc</kbd> closes the card.
+
+Screen readers do not announce the card, so repeat anything important on the page or at the destination. Make sure the link text makes sense without it.
 
 ## Don't do this
 
-### Hiding essential actions inside the popup
+### Actions inside the card
 
 ```tsx
 // Bad
@@ -108,80 +135,57 @@ Give the trigger a real `href`; the preview is decoration on top of working navi
 ```tsx
 // Good
 <PreviewCardPopup>
-  <p>Last deployed 2 hours ago · production</p>
+  <p>Aurora website, deployed 2 hours ago</p>
 </PreviewCardPopup>
 ```
 
-Touch users can't hover, hasty users click through before the popup renders, and the card closes while they're mid-task — so a Deploy button that lives only here will be missed, half-seen, or fired accidentally. Put facts and actions where the task lives; the popup carries context only.
+People on touch screens and screen readers never see the button.
 
-### A preview trigger that doesn't navigate
+### A trigger that goes nowhere
 
 ```tsx
 // Bad
-<PreviewCardTrigger onClick={(e) => e.preventDefault()}>
-  Atlas project
-</PreviewCardTrigger>
+<PreviewCardTrigger render={<button />}>Atlas</PreviewCardTrigger>
 ```
 
 ```tsx
 // Good
-<PreviewCardTrigger href="/projects/atlas">
-  Atlas project
-</PreviewCardTrigger>
+<PreviewCardTrigger href="/projects/atlas">Atlas</PreviewCardTrigger>
 ```
 
-Once the trigger stops being a link, the whole contract breaks: keyboard users open a popup and then have nowhere to go, middle-click and copy-link stop working, and screen readers announce a dead end. If there's no destination worth linking, you wanted a Tooltip or Popover, not a Preview Card.
+Without a destination there is nothing to preview. Use a [Popover](/docs/components/popover).
 
-### Removing the hover delay in dense lists
+### No delay in a list
 
 ```tsx
 // Bad
-{rows.map((row) => (
-  <PreviewCardTrigger key={row.id} href={row.href} delay={0}>
-    {row.name}
-  </PreviewCardTrigger>
-))}
+<PreviewCardTrigger href={row.href} delay={0}>{row.name}</PreviewCardTrigger>
 ```
 
 ```tsx
 // Good
-<PreviewCardTrigger href={row.href} delay={600}>
-  {row.name}
-</PreviewCardTrigger>
+<PreviewCardTrigger href={row.href}>{row.name}</PreviewCardTrigger>
 ```
 
-Scanning a list means the pointer passes over many triggers. With no delay, every pass fires a popup and the page flickers through content nobody asked for — visual noise for pointer users and a barrage of announcements for screen-reader users sweeping the list. Keep the default delay wherever multiple previews sit near each other.
-
-## Examples
-
-### Repository preview
-
-Name, one-line description, and star count — enough to decide whether to open the repo.
-
-<ComponentPreview name="preview-card-repository" />
-
-### Profile preview
-
-An avatar and role attached to a person's name anywhere it appears.
-
-<ComponentPreview name="preview-card-profile" />
-
-### Product preview
-
-Plan details surfaced next to the link that leads to billing.
-
-<ComponentPreview name="preview-card-product" />
+Every pass of the pointer opens a card. Keep the default delay.
 
 ## API reference
 
-| Part | Renders | Notes |
-| --- | --- | --- |
-| `PreviewCard` | none (context root) | Base UI Root props: `open`/`defaultOpen`, `onOpenChange`, `actionsRef`, `handle` |
-| `PreviewCardTrigger` | `<a>` | `href` plus native anchor props; `delay` (600 ms) and `closeDelay` (300 ms) |
-| `PreviewCardPopup` | positioned `<div>` via portal | Adds `side` (`"bottom"`), `align` (`"center"`), `sideOffset` (`4`) forwarded to the positioner |
-| `PreviewCardArrow` | SVG arrow | Optional; mirrors for logical sides |
-| `PreviewCardViewport` | `<div>` | Only for multiple triggers sharing one animated popup |
+Every part accepts its Base UI Preview Card props.
 
-The trigger's payload prop and the root's render-function children let one shared popup render different summaries per trigger — pair that with `PreviewCardViewport`. `HoverCard*` names are aliases for compatibility.
+| Part | Prop | Type | Default | Description |
+| --- | --- | --- | --- | --- |
+| `PreviewCard` | `open`, `onOpenChange` | boolean, function | none | Control the open state. |
+| | `defaultOpen` | boolean | `false` | Starts open. |
+| | `children` | node or `({ payload }) => node` | none | Use the function form to share one card. |
+| `PreviewCardTrigger` | `href` | string | none | Where the link goes. |
+| | `delay` | number | `600` | Wait before opening, in ms. |
+| | `closeDelay` | number | `300` | Wait before closing, in ms. |
+| | `payload` | any | none | Data for a shared card. |
+| `PreviewCardPopup` | `side` | `"top" \| "right" \| "bottom" \| "left" \| "inline-start" \| "inline-end"` | `"bottom"` | Side of the link. |
+| | `align` | `"start" \| "center" \| "end"` | `"center"` | Alignment along that side. |
+| | `sideOffset` | number or function | `4` | Gap from the link, in px. |
 
-See the [Base UI Preview Card API](https://base-ui.com/react/components/preview-card#api-reference).
+The parts are also exported as `HoverCard`, `HoverCardTrigger`, `HoverCardContent`, `HoverCardArrow`, and `HoverCardViewport`.
+
+See the [Base UI Preview Card API](https://base-ui.com/react/components/preview-card#api-reference) for the full list.

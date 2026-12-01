@@ -36,7 +36,7 @@ const releases = [
     version: "v2.1",
     title: "Async action",
     description: "Buttons that report pending, success, failure, and undo.",
-    detail: "The label tells people what happened instead of a spinner that never explains.",
+    detail: "The label says what happened, and Undo stays available for a few seconds.",
   },
 ]
 

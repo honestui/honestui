@@ -1,7 +1,7 @@
 ---
 title: Chat Welcome
 metaTitle: React Chat Welcome and Empty State
-description: Open a new conversation with a greeting, what the assistant can do, a composer, and prompts to start from.
+description: Open a new conversation with a greeting, what the assistant can do, and a few prompts to start from.
 lastModified: "2026-11-26"
 ---
 
@@ -9,35 +9,9 @@ lastModified: "2026-11-26"
 
 ## Overview
 
-Chat Welcome is what a new conversation opens on: a greeting, a line on what the assistant can help with, and a few [Prompt Suggestions](/docs/ai/prompt-suggestions) to start from.
+Chat Welcome is what a new conversation opens on: a greeting, a line on what the assistant can help with, a box to type in, and a few prompts to start from. Use it as a whole page, in a side panel, or as the empty state of a [Chat Thread](/docs/ai/chat-thread), where it gives way to the first message.
 
-Give it a `composer` for a full-page start, or drop it into [Chat Thread](/docs/ai/chat-thread)'s `emptyMessage`, where it gives way to the first message.
-
-## Anatomy
-
-<Anatomy title="ChatWelcome">
-  <AnatomyItem name="Icon" description="Your assistant's mark, above the title" />
-  <AnatomyItem name="Title" description="The greeting" />
-  <AnatomyItem name="Description" description="What the assistant can help with" />
-  <AnatomyItem name="Composer" description="An optional slot, such as a Prompt Bar" />
-  <AnatomyItem name="Suggestions" description="Prompt Suggestions, when you pass them" />
-</Anatomy>
-
-Installing `chat-welcome` brings [Prompt Suggestions](/docs/ai/prompt-suggestions) along.
-
-## Behavior
-
-### Suggestions
-
-Pass `suggestions` and `onSelectSuggestion` to show starters. A common choice is to put the prompt in the composer, so the person can change it before sending. `suggestionsLayout` takes the same layouts as Prompt Suggestions.
-
-### Alignment
-
-`center` suits a new chat page. `start` aligns everything to the left, for a narrow side panel.
-
-## Accessibility
-
-The welcome is a region named by its title, which is a level-two heading. The icon is decorative. The suggestions behave as in [Prompt Suggestions](/docs/ai/prompt-suggestions#accessibility).
+For prompts without the greeting, use [Prompt Suggestions](/docs/ai/prompt-suggestions).
 
 ## Installation
 
@@ -57,7 +31,7 @@ The welcome is a region named by its title, which is a level-two heading. The ic
 
 <Steps>
 
-<Step>Add the items it is built from.</Step>
+<Step>Add the component it is built from.</Step>
 
 <CliBlock commands={["@honestai/prompt-suggestions"]} />
 
@@ -76,25 +50,52 @@ The welcome is a region named by its title, which is a level-two heading. The ic
 ## Usage
 
 ```tsx
+import * as React from "react"
+
 import { ChatWelcome } from "@/components/ai/chat-welcome"
 import { PromptBar } from "@/components/ai/prompt-bar"
 
-<ChatWelcome
-  title="What should we look into?"
-  description="Ask about invoices, payouts, or a failed export."
-  composer={<PromptBar value={draft} onValueChange={setDraft} onSubmit={send} />}
-  suggestions={starters}
-  onSelectSuggestion={(suggestion) => setDraft(suggestion.prompt)}
-/>
+const starters = [
+  { id: "late", label: "Find late invoices" },
+  { id: "trend", label: "Chart this month's revenue" },
+]
+
+function NewChat({ onSend }: { onSend: (text: string) => void }) {
+  const [draft, setDraft] = React.useState("")
+
+  return (
+    <ChatWelcome
+      title="What should we look into?"
+      description="Ask about invoices, payouts, or a failed export."
+      composer={
+        <PromptBar value={draft} onValueChange={setDraft} onSubmit={({ text }) => onSend(text)} />
+      }
+      suggestions={starters}
+      onSelectSuggestion={(suggestion) => setDraft(suggestion.prompt)}
+    />
+  )
+}
 ```
+
+Starters appear only when you pass both `suggestions` and `onSelectSuggestion`. Here a chosen one goes in the composer, so people can change it before sending.
 
 ## Examples
 
+### In a side panel
+
+Set `align` to `start` in a narrow space. The starters use the `list` layout, one to a row.
+
+<ComponentPreview name="chat-welcome-start" previewClassName="h-auto min-h-[460px]" />
+
 ### In a Chat Thread
 
-As the thread's empty state.
+Pass it as the thread's `emptyMessage`. The first message replaces it.
 
 <ComponentPreview name="chat-welcome-thread" previewClassName="h-auto min-h-[360px]" />
+
+## Accessibility
+
+The welcome is a region named by its title, which is a level-two heading. The icon is decorative. The starters behave as in [Prompt Suggestions](/docs/ai/prompt-suggestions#accessibility).
 
 ## API reference
 
@@ -113,4 +114,4 @@ Accepts native section props beyond those listed.
 | `composer` | `ReactNode` | None | A composer under the greeting. |
 | `align` | `"center" \| "start"` | `"center"` | Centered, or aligned to the start. |
 | `disabled` | `boolean` | `false` | Turns the starters off. |
-| `labels` | `Partial<ChatWelcomeLabels>` | English | The starters' accessible name. |
+| `labels` | `Partial<ChatWelcomeLabels>` | English | `suggestions` is the starters' accessible name. |

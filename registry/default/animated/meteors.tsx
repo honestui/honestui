@@ -4,7 +4,7 @@ import { cn } from "@/lib/utils";
 export interface MeteorsProps {
   /** Number of streaks. */
   number?: number;
-  /** Direction of travel in degrees. 215 falls down and to the left. */
+  /** Rotation of every streak in degrees. At 215 they fall down and to the right. */
   angle?: number;
   /** Shortest and longest delay before a streak first appears, in seconds. */
   minDelay?: number;
@@ -51,8 +51,8 @@ export function Meteors({
 }: MeteorsProps) {
   const random = createRandom(seed);
   const meteors = Array.from({ length: Math.max(0, Math.floor(number)) }, () => ({
-    // Start along the top edge and a little beyond the right side, so streaks
-    // travelling left still cross the whole box.
+    // Start along the top edge and a little beyond both sides, so streaks
+    // cross the box whichever way they travel.
     left: random() * 130 - 10,
     top: random() * 30 - 20,
     delay: minDelay + random() * Math.max(0, maxDelay - minDelay),

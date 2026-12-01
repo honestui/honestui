@@ -7,9 +7,9 @@ description: A small pill that morphs between live states, such as recording, sa
 
 ## Overview
 
-Status Pill shows one live status in a compact surface. When the status changes, the outgoing content blurs away, the new content blurs in, and the pill glides to its new width, so a sequence like Recording, Saving, and Saved reads as one object changing rather than three badges swapping.
+Status Pill shows one live status. When the status changes, the old text blurs away, the new text blurs in, and the pill glides to its new width, so Recording, Saving, and Saved read as one thing changing. A detail, such as a timer, updates in place.
 
-Each state has a tone that sets its color and default icon. `recording` adds a pulsing red dot, `busy` shows a spinner, and `live` shows a pulsing dot in the tone's color. A `detail`, such as a timer, updates in place without replaying the transition.
+For a label that never changes, use a [badge](/docs/components/badge). For a state people change by clicking, use [Action Swap](/docs/animated/action-swap).
 
 ## Installation
 
@@ -20,37 +20,41 @@ Each state has a tone that sets its color and default icon. `recording` adds a p
 ```tsx
 import { StatusPill } from "@/components/animated/status-pill"
 
-<StatusPill
-  status="recording"
-  tone="recording"
-  appearance="solid"
-  label="Recording"
-  detail={elapsed}
-/>
+export function ClipStatus({ saving }: { saving: boolean }) {
+  return saving ? (
+    <StatusPill status="saving" busy label="Saving clip…" />
+  ) : (
+    <StatusPill status="saved" tone="success" label="Saved to library" />
+  )
+}
 ```
 
-Render a new state by changing `status` and the props that describe it:
+The pill animates when `status` changes. You can leave `status` out when the label is plain text and different for every state. Changing only `detail` doesn't replay the animation.
 
-```tsx
-{saving ? (
-  <StatusPill status="saving" busy label="Saving clip…" />
-) : (
-  <StatusPill status="saved" tone="success" label="Saved to library" />
-)}
-```
+## Examples
 
-`status` identifies the state and defaults to the label when the label is plain text. Changing only `detail` keeps the same state.
+### Tones, styles, and sizes
+
+Every tone in the soft and solid styles, then small pills with a spinner, a pulsing dot, and a custom icon.
+
+<ComponentPreview name="status-pill-tones" previewClassName="h-auto min-h-[260px]" />
+
+### Upload with retry
+
+The same pill goes from failed to uploading, with a percentage as its detail, to uploaded.
+
+<ComponentPreview name="status-pill-upload" previewClassName="h-auto min-h-[240px]" />
 
 ## Accessibility
 
-Each new label is announced once through a polite live region. Timer ticks and other `detail` changes are not announced, so a running clock does not interrupt the reader; the current detail is still read when someone reaches the pill. Pass `announcement` when the label is not plain text, and `announce={false}` for a static pill that never changes.
+Each new label is announced once. Changes to `detail` are not, so a running clock doesn't interrupt; screen readers read the current detail when they reach the pill. Pass `announcement` when the label is not plain text, and `announce={false}` for a pill that never changes.
 
-Color is never the only signal: every tone carries a label, and the success, warning, and danger tones add an icon. With reduced motion enabled, the content changes with a short fade, the width changes instantly, and the pulsing dot and spinner hold still.
+With reduced motion, the content changes with a short fade, the width changes at once, and the dot and spinner hold still.
 
-## API Reference
+## API reference
 
 <ApiTable>
-  <ApiRow name="label" type="ReactNode">What is happening, such as "Recording" or "Saved".</ApiRow>
+  <ApiRow name="label" type="ReactNode" required>What is happening, such as "Recording" or "Saved".</ApiRow>
   <ApiRow name="status" type="string">Identifies the state. A change morphs the content and announces the label. Defaults to the label when it is text.</ApiRow>
   <ApiRow name="detail" type="ReactNode">Secondary text after the label, such as a timer. Updates in place and is not announced.</ApiRow>
   <ApiRow name="tone" type='"neutral" | "info" | "success" | "warning" | "danger" | "recording"' default='"neutral"'>Color and default icon.</ApiRow>

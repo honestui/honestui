@@ -1,9 +1,9 @@
 "use client"
 
-import { useEffect, useRef, useState, useSyncExternalStore } from "react"
+import { useEffect, useRef, useState, useSyncExternalStore, type SyntheticEvent } from "react"
 
 import { GithubIcon } from "@/assets/icons"
-import { BrandWordmark } from "@/components/brand-wordmark"
+import { BrandWordmark } from "@/components/brand-mark"
 import ThemeSwitcher from "@/components/docs/sidebar/theme-switcher"
 import { HERO_ACTIONS_ID } from "@/components/landing/hero-actions"
 import { IntentLink } from "@/components/landing/intent-link"
@@ -25,9 +25,25 @@ function subscribe(onChange: () => void) {
   return () => window.removeEventListener("scroll", onChange)
 }
 
+/** Moves the thumb to the link under the pointer, or under the keyboard. */
+function reach(event: SyntheticEvent<HTMLElement>) {
+  const link = (event.target as HTMLElement).closest("a")
+  if (!link) return
+  const nav = event.currentTarget
+  // Arriving, it starts where it is needed; it only slides from link to link.
+  nav.toggleAttribute("data-sliding", nav.hasAttribute("data-reached"))
+  nav.style.setProperty("--at", `${link.offsetLeft}px`)
+  nav.style.setProperty("--wide", `${link.offsetWidth}px`)
+  nav.setAttribute("data-reached", "")
+}
+
+function leave(event: SyntheticEvent<HTMLElement>) {
+  event.currentTarget.removeAttribute("data-reached")
+}
+
 /**
- * At the top the header is white type on the wave. Once the page scrolls, a
- * surface fades in behind it; the logo and links never move sideways. Pages
+ * At the top the header is type on the wave. Once the page scrolls it closes
+ * into a track, like the headline's switch, with the mark as its thumb. Pages
  * without buttons in the hero offer "Get started" as soon as they scroll.
  */
 export function LandingHeader({ ctaOnScroll = false }: { ctaOnScroll?: boolean }) {
@@ -87,9 +103,19 @@ export function LandingHeader({ ctaOnScroll = false }: { ctaOnScroll?: boolean }
       <div className={styles.headerBar}>
         <div className={styles.headerRow}>
           <IntentLink aria-label="Honest UI home" className={styles.brand} href="/">
-            <BrandWordmark className="text-[17px]" markClassName="size-7" />
+            <BrandWordmark />
+            <svg aria-hidden="true" className={styles.read} viewBox="0 0 42 42">
+              <circle cx="21" cy="21" pathLength={100} r="18" />
+            </svg>
           </IntentLink>
-          <nav aria-label="Main" className={styles.headerNav}>
+          <nav
+            aria-label="Main"
+            className={styles.headerNav}
+            onBlur={leave}
+            onFocus={reach}
+            onPointerLeave={leave}
+            onPointerOver={reach}
+          >
             {links.map((link) => (
               <IntentLink className={styles.headerLink} href={link.href} key={link.href}>
                 {link.label}
@@ -109,7 +135,7 @@ export function LandingHeader({ ctaOnScroll = false }: { ctaOnScroll?: boolean }
             <ThemeSwitcher />
             <div className={styles.headerCta} data-shown={showCta || undefined} inert={!showCta}>
               <div>
-                <IntentLink href="/docs/get-started">Get started</IntentLink>
+                <IntentLink data-label="Get started" href="/docs/get-started">Get started</IntentLink>
               </div>
             </div>
             <button
@@ -133,7 +159,7 @@ export function LandingHeader({ ctaOnScroll = false }: { ctaOnScroll?: boolean }
                 {link.label}
               </IntentLink>
             ))}
-            <IntentLink className={styles.menuCta} href="/docs/get-started" onClick={() => setOpen(false)}>
+            <IntentLink className={styles.menuCta} data-label="Get started" href="/docs/get-started" onClick={() => setOpen(false)}>
               Get started
             </IntentLink>
           </nav>

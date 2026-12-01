@@ -15,7 +15,6 @@ import {
   ComboboxSeparator,
 } from "@/registry/default/ui/combobox"
 
-// Grouped items demo
 type Tag = { id: string; label: string; group: "Status" | "Priority" | "Team" }
 type TagGroup = { value: string; items: Tag[] }
 
@@ -51,20 +50,8 @@ const tagsData: Tag[] = [
   { id: "t-analytics", label: "Analytics", group: "Team" },
   { id: "t-operations", label: "Operations", group: "Team" },
   { id: "t-finance", label: "Finance", group: "Team" },
-  { id: "t-hr", label: "HR", group: "Team" },
   { id: "t-legal", label: "Legal", group: "Team" },
-  { id: "t-growth", label: "Growth", group: "Team" },
-  { id: "t-partner", label: "Partner", group: "Team" },
-  { id: "t-community", label: "Community", group: "Team" },
   { id: "t-docs", label: "Docs", group: "Team" },
-  { id: "t-l10n", label: "Localization", group: "Team" },
-  { id: "t-a11y", label: "Accessibility", group: "Team" },
-  { id: "t-sre", label: "SRE", group: "Team" },
-  { id: "t-release", label: "Release", group: "Team" },
-  { id: "t-architecture", label: "Architecture", group: "Team" },
-  { id: "t-ux", label: "UX", group: "Team" },
-  { id: "t-ui", label: "UI", group: "Team" },
-  { id: "t-management", label: "Management", group: "Team" },
 ]
 
 function groupTags(tags: Tag[]): TagGroup[] {
@@ -82,12 +69,7 @@ export default function ComboboxGrouped() {
   return (
     <div className="w-full max-w-64">
       <Combobox items={groupedTags}>
-        <div className="flex flex-col items-start gap-2">
-          <ComboboxInput
-            placeholder="e.g. feature"
-            aria-label="Search tags"
-          />
-        </div>
+        <ComboboxInput placeholder="Search tags…" aria-label="Tag" />
         <ComboboxPopup>
           <ComboboxEmpty>No tags found.</ComboboxEmpty>
           <ComboboxList>

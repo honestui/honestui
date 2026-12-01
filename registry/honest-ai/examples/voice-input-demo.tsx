@@ -16,7 +16,7 @@ function useSampleLevel(active: boolean) {
       const t = (performance.now() - started) / 1000
       const syllable = Math.max(0, Math.sin(t * 9) * Math.sin(t * 2.3 + 1))
       const breath = 0.55 + 0.45 * Math.sin(t * 0.9)
-      setLevel(Math.min(1, 0.08 + syllable * breath * 0.85 + Math.random() * 0.08))
+      setLevel(Math.min(1, 0.08 + syllable * breath * 0.85 + Math.abs(Math.sin(t * 47)) * 0.08))
     }, 60)
     return () => {
       window.clearInterval(timer)

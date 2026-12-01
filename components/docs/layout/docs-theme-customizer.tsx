@@ -3,7 +3,8 @@
 import * as React from "react";
 import { Dialog } from "@base-ui/react/dialog";
 
-import { BrushIcon, CheckIcon, HistoryIcon } from "@/assets/icons";
+import { CheckIcon, HistoryIcon } from "@/assets/icons";
+import styles from "@/components/docs/layout/docs-actions.module.css";
 import { Button } from "@/components/ui/button";
 import {
   Sheet,
@@ -1031,17 +1032,26 @@ function CustomizerSelectRow({
 }
 
 export function DocsThemeCustomizer() {
+  const { customization } = useThemeCustomization();
+  const swatch = COLOR_OPTIONS.find((option) => option.value === customization.color)?.swatch;
+
   return (
-    <Button
-      render={<SheetTrigger handle={customizerHandle} />}
+    <SheetTrigger
+      className={styles.quiet}
+      handle={customizerHandle}
       id="docs-theme-customizer-trigger"
-      variant="secondary"
-      size="sm"
-      className="text-muted-foreground hover:text-foreground h-8 border-[0.5px] border-[var(--hui-color-border-base-primary)] bg-[var(--hui-color-background-base-primary)] px-2! text-xs duration-0 hover:bg-[var(--hui-color-background-base-primary-hover)]"
     >
-      <BrushIcon />
-      Customize
-    </Button>
+      <span
+        aria-hidden="true"
+        className={styles.swatches}
+        style={{ "--swatch": swatch } as React.CSSProperties}
+      >
+        {["35%", "65%", "100%"].map((tint) => (
+          <span key={tint} style={{ "--tint": tint } as React.CSSProperties} />
+        ))}
+      </span>
+      <span className={styles.quietLabel}>Customize</span>
+    </SheetTrigger>
   );
 }
 

@@ -17,10 +17,11 @@ export default function CardMetricSummary() {
       </CardHeader>
       <CardPanel>
         <div className="flex items-end justify-between gap-6">
-          <div className="text-3xl font-semibold tracking-tight">$48.2k</div>
+          <div className="text-3xl font-medium tracking-tight tabular-nums">$48.2k</div>
           <div className="flex items-center gap-1 text-sm text-[var(--hui-color-foreground-success-primary-hover)]">
-            <TrendingUpIcon className="size-4" />
+            <TrendingUpIcon aria-hidden="true" className="size-4" />
             12.4%
+            <span className="sr-only">more than the previous 30 days</span>
           </div>
         </div>
       </CardPanel>

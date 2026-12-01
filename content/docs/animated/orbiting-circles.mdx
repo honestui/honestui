@@ -1,13 +1,15 @@
 ---
 title: Orbiting Circles
-description: Turn a set of items around a shared center, with optional orbit rings.
+description: A set of icons or avatars that turn slowly around a shared center.
 ---
 
 <ComponentPreview name="orbiting-circles-demo" />
 
 ## Overview
 
-Orbiting Circles spaces its children evenly around a circle and turns them slowly around the center. Use it to show integrations, team members, or supported platforms around a central product. Render several with different radii, durations, and directions inside one box to build concentric rings. Items stay upright as they travel.
+Orbiting Circles spaces items evenly around a circle and turns them slowly. Items stay upright as they travel. Use it to show integrations, people, or platforms around one product.
+
+Moving targets are hard to click, so use a plain list or grid for links. To show how things connect, use [Animated Beam](/docs/animated/animated-beam).
 
 ## Installation
 
@@ -17,26 +19,41 @@ Orbiting Circles spaces its children evenly around a circle and turns them slowl
 
 ```tsx
 import { OrbitingCircles } from "@/components/animated/orbiting-circles"
+import { Cloud, Code, Database, Globe, Terminal } from "honestui/icons"
 
-<div className="relative flex h-80 items-center justify-center">
-  <span>Integrations</span>
-  <OrbitingCircles radius={64} iconSize={30}>
-    <GithubIcon />
-    <SlackIcon />
-  </OrbitingCircles>
-  <OrbitingCircles radius={128} reverse duration={30}>
-    …
-  </OrbitingCircles>
-</div>
+export function Integrations() {
+  return (
+    <div className="relative flex size-80 items-center justify-center">
+      <span>Integrations</span>
+      <OrbitingCircles radius={64}>
+        <Code />
+        <Terminal />
+      </OrbitingCircles>
+      <OrbitingCircles radius={128} reverse duration={30}>
+        <Cloud />
+        <Database />
+        <Globe />
+      </OrbitingCircles>
+    </div>
+  )
+}
 ```
 
-The orbit is centered in its nearest positioned ancestor. Keep that box at least `2 × radius + iconSize` wide and tall, or clip it with `overflow-hidden`.
+The parent needs `relative`; the orbit is centered in it. Make the parent at least twice the `radius` plus `iconSize` wide and tall, or clip it with `overflow-hidden`. Use one `OrbitingCircles` per ring.
+
+## Examples
+
+### People around a number
+
+One slow ring of larger items, with the orbit line hidden.
+
+<ComponentPreview name="orbiting-circles-team" previewClassName="h-auto" />
 
 ## Accessibility
 
-The ring is decorative. Items remain in the document and keep their own accessible names, but moving targets are hard to click, so avoid putting the only path to an action on an orbit. When reduced motion is requested, items stop in their evenly spaced positions.
+Screen readers can reach the items, so give icons a name or hide them. The ring line is hidden. With reduced motion, items rest in their evenly spaced places.
 
-## API Reference
+## API reference
 
 <ApiTable>
   <ApiRow name="children" type="ReactNode" required>Items placed on the orbit.</ApiRow>

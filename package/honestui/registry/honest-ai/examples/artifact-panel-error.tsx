@@ -18,7 +18,7 @@ export default function ArtifactPanelErrorExample() {
   return (
     <div className="h-64 w-full max-w-md min-w-0">
       <ArtifactPanel
-        title="Release note"
+        title="Export fix note"
         description="Draft"
         status={status}
         labels={{ error: "The connection dropped, so this draft is incomplete." }}

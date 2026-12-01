@@ -261,10 +261,12 @@ function FileUpload({
 
   const batchLimitMessage = React.useCallback(
     () =>
-      `You can upload up to ${maxFiles} ${
-        maxFiles === 1 ? "file" : "files"
-      }. Remove a file before adding another.`,
-    [maxFiles]
+      multiple
+        ? `You can upload up to ${maxFiles} ${
+            maxFiles === 1 ? "file" : "files"
+          }. Remove a file before adding another.`
+        : "Only one file can be added here.",
+    [maxFiles, multiple]
   )
 
   /** Rejects a whole batch, keeping whatever was already selected intact. */
@@ -789,8 +791,8 @@ function FileUploadDropzone({
           if (fileCount === 0) return
 
           event.preventDefault()
-          event.dataTransfer.dropEffect =
-            controller.dragState === "invalid" ? "none" : "copy"
+          // Too many files still drop, so each one is listed with its reason.
+          event.dataTransfer.dropEffect = "copy"
           controller.refreshDragValidity(fileCount)
         }}
         onDragLeave={(event) => {

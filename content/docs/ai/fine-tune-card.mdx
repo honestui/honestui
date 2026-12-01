@@ -1,7 +1,7 @@
 ---
 title: Fine-tune Card
 metaTitle: React Controls for Adjusting Agent Output
-description: Adjust something an agent produced with a compact panel of number, choice, and menu controls.
+description: Adjust something an agent made with a small panel of number, choice, and menu controls.
 lastModified: "2026-10-13"
 ---
 
@@ -9,42 +9,9 @@ lastModified: "2026-10-13"
 
 ## Overview
 
-Fine-tune Card is a small panel of controls for adjusting a result without writing another prompt: a chart's size, a reply's length, a tone. You describe the controls as data, and the card reports every value when one changes.
+Fine-tune Card lets people adjust a result without writing another prompt: a chart's size, a reply's length, a tone. Numbers can be typed, stepped with the arrow keys, or changed by dragging the label.
 
-The card holds the values and nothing else. Regenerating or restyling the result is your application's work, in `onValuesChange`.
-
-## Anatomy
-
-<Anatomy title="FineTuneCard">
-  <AnatomyItem name="Header" description="The title, an Edited note, and Reset" />
-  <AnatomyItem name="Number" description="A field that can be typed into, stepped, or scrubbed by its label" />
-  <AnatomyItem name="Segment" description="A small set of choices, one always chosen" />
-  <AnatomyItem name="Select" description="A menu, for longer lists" />
-</Anatomy>
-
-Installing `fine-tune-card` brings [Button](/docs/components/button), [Number Field](/docs/components/number-field), [Select](/docs/components/select), and [Toggle](/docs/components/toggle) along as registry dependencies.
-
-## Behavior
-
-### Numbers
-
-A number field accepts typing, steps with the arrow keys, and scrubs when its label is dragged sideways. `min`, `max`, and `step` are enforced by the field.
-
-### Edited and Reset
-
-When any value differs from `defaultValues`, the header says Edited and Reset becomes available. Reset returns every control to its default and reports the defaults through `onValuesChange`. Reset stays in the header when nothing is edited, marked unavailable with `aria-disabled`, so pressing it never moves focus or changes the header's shape.
-
-## Accessibility
-
-The card is a group named by its title. Its controls are the Honest UI [Number Field](/docs/components/number-field), [Toggle](/docs/components/toggle) group, and [Select](/docs/components/select), each named by its label, and they keep their own keyboard behavior. Scrubbing is an extra for pointer users. Every value can also be typed.
-
-Edited is a polite status, so it is announced when the first change is made.
-
-| Key | Action |
-| --- | --- |
-| <kbd>Tab</kbd> | Move across the controls |
-| <kbd>↑</kbd> and <kbd>↓</kbd> | Step a number field |
-| <kbd>Enter</kbd> or <kbd>Space</kbd> | Choose a segment, or open the menu |
+Your application applies the values, such as by restyling the result or asking for a new one. When an agent needs answers before it can continue, use [Input Request](/docs/ai/input-request).
 
 ## Installation
 
@@ -80,6 +47,8 @@ Edited is a polite status, so it is announced when the first change is made.
 
 </CodeTabs>
 
+Installing `fine-tune-card` also installs [Button](/docs/components/button), [Number Field](/docs/components/number-field), [Select](/docs/components/select), and [Toggle](/docs/components/toggle).
+
 ## Usage
 
 ```tsx
@@ -104,15 +73,35 @@ import { FineTuneCard } from "@/components/ai/fine-tune-card"
 />
 ```
 
-`onValuesChange` runs on every change, including each step of a scrub. Debounce it if your handler starts a request.
+`onValuesChange` receives every value whenever one changes, including each step of a drag. Wait for a pause before starting a request from it.
+
+When a value differs from `defaultValues`, the header says Edited and Reset becomes available. Reset returns every control to its default and calls `onValuesChange`.
 
 ## Examples
 
+### Live preview
+
+The values style a headline as they change.
+
+<ComponentPreview name="fine-tune-card-preview" previewClassName="h-auto min-h-[280px]" />
+
 ### Numbers only
 
-Two number fields. Drag a label to scrub.
+Two number fields. Drag a label sideways to change its value. With both `min` and `max`, the range is shown under the label.
 
 <ComponentPreview name="fine-tune-card-numbers" previewClassName="h-auto min-h-[220px]" />
+
+## Accessibility
+
+The card is a group named by its title, and each control is named by its label. Dragging is an extra for pointer users. Every number can also be typed.
+
+Edited is announced when the first change is made. Reset stays in place and focusable when there is nothing to reset.
+
+| Key | Action |
+| --- | --- |
+| <kbd>Tab</kbd> | Move across the controls |
+| <kbd>↑</kbd> and <kbd>↓</kbd> | Step a number field |
+| <kbd>Enter</kbd> or <kbd>Space</kbd> | Choose a segment, or open the menu |
 
 ## API reference
 
@@ -132,5 +121,5 @@ Accepts native div props beyond those listed.
 
 | Export | Shape |
 | --- | --- |
-| `FineTuneControl` | `type` of `"number"` (with optional `min`, `max`, `step`), `"segment"`, or `"select"` (each with `options`), plus `id` and `label` |
+| `FineTuneControl` | `id`, `label`, and `type`: `"number"` with optional `min`, `max`, and `step`; `"segment"` for two or three `options`; or `"select"` for more `options`. An option has `value` and `label` |
 | `FineTuneValues` | A number or string for each control `id` |

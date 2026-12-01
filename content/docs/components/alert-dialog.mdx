@@ -1,6 +1,6 @@
 ---
 title: Alert Dialog
-description: Interrupt work with a modal decision that must be answered before anything else can continue.
+description: Ask people to confirm or cancel an important action before they can continue.
  
 links:
   doc: https://base-ui.com/react/components/alert-dialog#api-reference
@@ -10,45 +10,9 @@ links:
 
 ## Overview
 
-Use an Alert Dialog when the person must make an explicit decision before the application can continue: deleting data, discarding unsaved changes, acknowledging a blocking error. The popup takes over the screen, and every path back to the task runs through the choice it presents.
+An alert dialog covers the page and waits for a decision. Use it before something that is hard to undo, such as deleting a workspace, removing a person, or throwing away unsaved work.
 
-Alert Dialog is deliberately more restrictive than [Dialog](/docs/components/dialog). A Dialog is a focused workspace — forms, detail views, short tasks. An Alert Dialog is a checkpoint — a question with consequences. If either button can be clicked without real consequence, or if the content needs inputs, scrolling, or several steps, use a Dialog instead.
-
-## Anatomy
-
-An alert dialog has a trigger, popup, header, title, description, footer, body, and close actions. The title states the decision as a question naming the affected object ("Delete Design workspace?"). The description spells out what is lost and whether it can be undone. The footer holds exactly two kinds of action: the safe choice and the risky one, visually distinguished so they cannot be confused at a glance.
-
-The parts live in `alert.tsx` (re-exported by `alert-dialog.tsx`) because inline Alerts and the modal family share their status tokens.
-
-## Differences from Dialog
-
-Under the hood, Alert Dialog is Base UI's Dialog with the escape hatches removed. Three differences follow from that, each verified in Base UI's source:
-
-- **Always modal.** The regular Dialog accepts a `modal` prop; Alert Dialog does not. Focus is always trapped inside the popup and the page behind it is inert.
-- **Outside clicks do not dismiss.** A regular Dialog closes when you click its backdrop. Alert Dialog hard-codes pointer dismissal off, so clicking outside does nothing — the decision cannot be escaped by accident.
-- **Announced as a decision.** The popup renders `role="alertdialog"` rather than `role="dialog"`, so assistive technology introduces it as something requiring a response.
-
-<kbd>Escape</kbd> still works: closing via keyboard remains available even though pointer dismissal is disabled, so the dialog stays operable without a mouse.
-
-## Behavior
-
-**Opening.** Focus moves into the popup, the backdrop dims the page, and scrolling locks. Place initial focus on the safe action rather than the destructive one using `initialFocus` — see the [Dialog guidance](/docs/components/dialog#behavior), which applies unchanged here.
-
-**While open.** <kbd>Tab</kbd> and <kbd>Shift</kbd>+<kbd>Tab</kbd> cycle between the two actions only. There is nothing else to explore; that is the point. <kbd>Escape</kbd> activates the safe outcome of leaving without deciding.
-
-**Deciding.** Both buttons close the dialog through `AlertDialogClose`. Wire the consequence to the risky button's own handler. After a destructive action completes, show the new state on the page — a success Alert where the deleted object used to be — so the result is visible without another announcement channel.
-
-Keep these dialogs rare. A product that interrupts constantly teaches people to confirm without reading, which defeats the protection on the one occasion it matters.
-
-## Accessibility
-
-Always provide `AlertDialogTitle`; it names the popup for assistive technology. Add `AlertDialogDescription` when consequences need spelling out — for destructive actions, always spell them out.
-
-Make the two choices unmistakable in words as well as color: "Delete workspace" beats "Confirm", and "Keep workspace" beats "Cancel" when cancel could be misread. Style the risky action with the destructive variant and start focus on the safe one, so <kbd>Enter</kbd> pressed in haste does the least harm.
-
-Because pointer dismissal is off, people who click outside get no accidental outcomes; the only exits are the labeled buttons and <kbd>Escape</kbd>. Focus returns to the trigger when the popup closes.
-
-Colors come from theme tokens, so the backdrop dim and popup surface adapt to dark mode automatically. Titles wrap within the popup instead of overflowing at 200% zoom, and the footer stacks its buttons full-width on small screens so both remain reachable with a thumb.
+Use it rarely, because people stop reading confirmations they see all the time. Use a [Dialog](/docs/components/dialog) for forms and other focused work, an [Alert](/docs/components/alert) for a message that stays on the page, and a [Toast](/docs/components/toast) to report a result.
 
 ## Installation
 
@@ -71,10 +35,12 @@ Colors come from theme tokens, so the backdrop dim and popup surface adapt to da
 <Step>Install the following dependencies:</Step>
 
 ```bash
-npm install @base-ui/react
+npm install @base-ui/react class-variance-authority
 ```
 
-<Step>Copy and paste the following code into your project.</Step>
+<Step>Copy both files into your project. The parts live in `alert.tsx`.</Step>
+
+<ComponentSource name="alert" title="components/ui/alert.tsx" />
 
 <ComponentSource name="alert-dialog" title="components/ui/alert-dialog.tsx" />
 
@@ -91,7 +57,6 @@ npm install @base-ui/react
 ```tsx
 import {
   AlertDialog,
-  AlertDialogBody,
   AlertDialogClose,
   AlertDialogDescription,
   AlertDialogFooter,
@@ -100,24 +65,28 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
+import { Button } from "@/components/ui/button";
 ```
 
 ```tsx
 <AlertDialog>
-  <AlertDialogTrigger>Delete workspace</AlertDialogTrigger>
+  <AlertDialogTrigger render={<Button variant="destructive-outline" />}>
+    Delete workspace
+  </AlertDialogTrigger>
   <AlertDialogPopup>
     <AlertDialogHeader>
       <AlertDialogTitle>Delete Design workspace?</AlertDialogTitle>
       <AlertDialogDescription>
-        This permanently deletes the workspace and its sample data.
-        This action cannot be undone.
+        This deletes the workspace and its 38 files. You cannot undo it.
       </AlertDialogDescription>
     </AlertDialogHeader>
     <AlertDialogFooter>
       <AlertDialogClose render={<Button variant="ghost" />}>
         Keep workspace
       </AlertDialogClose>
-      <AlertDialogClose render={<Button variant="destructive" />}>
+      <AlertDialogClose
+        render={<Button variant="destructive" onClick={deleteWorkspace} />}
+      >
         Delete workspace
       </AlertDialogClose>
     </AlertDialogFooter>
@@ -125,50 +94,108 @@ import {
 </AlertDialog>
 ```
 
-Both footer buttons use `AlertDialogClose`, which guarantees the popup closes whichever way the decision goes; attach side effects to the rendered button's handler.
+`AlertDialogClose` closes the dialog. Put the action itself in the rendered button's `onClick`. If the action can fail, control the dialog as shown in [Wait for the result](#wait-for-the-result).
+
+Put the safe choice first. The first control in the dialog receives focus when it opens.
+
+## Examples
+
+### Wait for the result
+
+The dialog stays open while the request runs and shows an error if it fails. The first attempt in this example fails on purpose.
+
+<ComponentPreview
+  name="alert-dialog-async"
+  previewClassName="h-auto min-h-[200px]"
+/>
+
+### Type to confirm
+
+For the most damaging actions, ask people to type the name of the thing they are deleting.
+
+<ComponentPreview
+  name="alert-dialog-type-to-confirm"
+  previewClassName="h-auto min-h-[200px]"
+/>
+
+### Discard unsaved work
+
+Open Compose, type a message, then cancel. The alert dialog opens on top of the first dialog and asks before the text is lost.
+
+<ComponentPreview
+  name="dialog-close-confirmation"
+  previewClassName="h-auto min-h-[200px]"
+/>
+
+## Anatomy
+
+```tsx
+<AlertDialog>
+  <AlertDialogTrigger />
+  <AlertDialogPopup>
+    <AlertDialogHeader>
+      <AlertDialogTitle />
+      <AlertDialogDescription />
+    </AlertDialogHeader>
+    <AlertDialogBody />
+    <AlertDialogFooter>
+      <AlertDialogClose />
+    </AlertDialogFooter>
+  </AlertDialogPopup>
+</AlertDialog>
+```
+
+Use `AlertDialogBody` for content between the header and the buttons, such as a field or an error. `AlertDialogPopup` already includes the portal and the backdrop.
+
+## Differences from Dialog
+
+| | Alert Dialog | Dialog |
+| --- | --- | --- |
+| Clicking outside | Does nothing | Closes it |
+| Page behind | Always blocked | Blocked unless you turn it off |
+| Screen reader role | `alertdialog` | `dialog` |
+| Built-in close button | No | Yes |
+
+<kbd>Escape</kbd> closes both. To block it while a request is running, ignore the change in `onOpenChange`.
+
+## Accessibility
+
+Focus moves into the dialog when it opens, stays there, and returns to the trigger when it closes. The page behind cannot be scrolled or reached.
+
+| Key | Result |
+| --- | --- |
+| <kbd>Tab</kbd> / <kbd>Shift</kbd>+<kbd>Tab</kbd> | Move between the controls in the dialog |
+| <kbd>Enter</kbd> / <kbd>Space</kbd> | Activate the focused button |
+| <kbd>Escape</kbd> | Close without taking the action |
+
+Always include `AlertDialogTitle`. Use `AlertDialogDescription` to say what will be lost and whether it can be undone. If the trigger disappears after the action, move focus to the message that replaces it, as the demo at the top does.
 
 ## Don't do this
 
-### Focus landing on the destructive button
+### Vague button labels
 
 ```tsx
 // Bad
-<AlertDialogPopup>
-  {/* ... */}
-  <AlertDialogFooter>
-    <AlertDialogClose>Cancel</AlertDialogClose>
-    <AlertDialogClose render={<Button variant="destructive" />}>
-      Delete everything
-    </AlertDialogClose>
-  </AlertDialogFooter>
-</AlertDialogPopup>
+<AlertDialogClose>No</AlertDialogClose>
+<AlertDialogClose render={<Button variant="destructive" />}>OK</AlertDialogClose>
 ```
 
 ```tsx
 // Good
-<AlertDialogFooter>
-  <AlertDialogClose render={<Button variant="ghost" ref={safeRef} />}>
-    Keep workspace
-  </AlertDialogClose>
-  <AlertDialogClose render={<Button variant="destructive" />}>
-    Delete workspace
-  </AlertDialogClose>
-</AlertDialogPopup>
+<AlertDialogClose render={<Button variant="ghost" />}>Keep workspace</AlertDialogClose>
+<AlertDialogClose render={<Button variant="destructive" />}>Delete workspace</AlertDialogClose>
 ```
 
-Without direction, focus lands on the first tabbable element — often the destructive action itself. One reflexive <kbd>Enter</kbd> confirms an irreversible loss. Start focus on the safe action (`initialFocus={safeRef}` on the popup) so the destructive path requires deliberate movement toward it.
+People often read only the buttons. Each label should say what it does.
 
-### Using Alert Dialog for information
+### Announcing something
 
 ```tsx
 // Bad
 <AlertDialog open>
   <AlertDialogPopup>
     <AlertDialogTitle>Export complete</AlertDialogTitle>
-    <AlertDialogDescription>Your file finished exporting.</AlertDialogDescription>
-    <AlertDialogFooter>
-      <AlertDialogClose>OK</AlertDialogClose>
-    </AlertDialogFooter>
+    <AlertDialogClose>OK</AlertDialogClose>
   </AlertDialogPopup>
 </AlertDialog>
 ```
@@ -178,60 +205,22 @@ Without direction, focus lands on the first tabbable element — often the destr
 toastManager.add({ type: "success", title: "Export complete" });
 ```
 
-A modal that announces good news and offers exactly one button steals attention and gives nothing to decide. Match the component to the interaction shape: completion notices are Toasts, conditions needing visibility are inline Alerts, and only genuine blocking decisions earn an Alert Dialog.
-
-### Vague labels on irreversible actions
-
-```tsx
-// Bad
-<AlertDialogFooter>
-  <AlertDialogClose>No</AlertDialogClose>
-  <AlertDialogClose render={<Button variant="destructive" />}>OK</AlertDialogClose>
-</AlertDialogFooter>
-```
-
-```tsx
-// Good
-<AlertDialogFooter>
-  <AlertDialogClose>Keep workspace</AlertDialogClose>
-  <AlertDialogClose render={<Button variant="destructive" />}>
-    Delete workspace
-  </AlertDialogClose>
-</AlertDialogFooter>
-```
-
-"OK" on a red button answers nothing: OK what? Generic pairs like No/OK force people to reread the description under stress and invite wrong-order clicks. Name both buttons after what they do to the affected object.
-
-## Examples
-
-### Destructive confirmation
-
-The full pattern in context: settings page, confirmation naming the object, then a visible success state replacing what was deleted.
-
-<ComponentPreview name="alert-dialog-demo" previewClassName="h-96 sm:h-96" />
-
-### Close confirmation
-
-When closing would discard work, interrupt a process, or hide important state, ask before continuing.
-
-<ComponentPreview name="dialog-close-confirmation" />
+There is nothing to decide, so there is no reason to block the page.
 
 ## API reference
 
-All parts forward their matching Base UI Alert Dialog props. `AlertDialogOverlay` aliases `AlertDialogBackdrop`, and `AlertDialogContent` aliases `AlertDialogPopup`.
-
-| Part | Renders | Notes |
+| Part | Renders | Description |
 | --- | --- | --- |
-| `AlertDialog` | Root | Controlled (`open` / `onOpenChange`) or uncontrolled |
-| `AlertDialogTrigger` | Button | Opens the popup |
-| `AlertDialogPortal` | Portal | Mounts the popup outside the layout tree |
-| `AlertDialogBackdrop` | Div | Dimmed overlay; ignores clicks |
-| `AlertDialogPopup` | `div role="alertdialog"` | The decision surface |
-| `AlertDialogHeader` | Div | Title and description block |
-| `AlertDialogBody` | Div | Description content |
-| `AlertDialogFooter` | Div | Action row; stacks full-width on small screens |
-| `AlertDialogTitle` | Heading | Names the decision for assistive technology |
-| `AlertDialogDescription` | Paragraph | States the consequence |
-| `AlertDialogClose` | Button | Closes the popup regardless of decision |
+| `AlertDialog` | Nothing | Holds the open state. Takes `open`, `defaultOpen`, and `onOpenChange(open, eventDetails)`. |
+| `AlertDialogTrigger` | `button` | Opens the dialog. |
+| `AlertDialogPopup` | `div` | The dialog itself, with its backdrop. Takes `initialFocus` and `finalFocus`. |
+| `AlertDialogHeader` | `div` | Holds the title and description. |
+| `AlertDialogTitle` | `h2` | Names the dialog. |
+| `AlertDialogDescription` | `p` | Describes the consequence. |
+| `AlertDialogBody` | `div` | Holds content between the header and footer. |
+| `AlertDialogFooter` | `div` | Holds the buttons. They stack at full width on small screens. |
+| `AlertDialogClose` | `button` | Closes the dialog. |
+| `AlertDialogPortal` | `div` | Moves content to the end of the page. Needed only for a custom popup. |
+| `AlertDialogBackdrop` | `div` | Dims the page. Needed only for a custom popup. |
 
-Unlike Dialog, the root accepts no `modal` prop and no pointer-dismissal override — those behaviors are fixed as described above. The popup still accepts `initialFocus` and `finalFocus`. See the [Base UI Alert Dialog API](https://base-ui.com/react/components/alert-dialog#api-reference).
+`AlertDialogContent` is another name for `AlertDialogPopup`, and `AlertDialogOverlay` for `AlertDialogBackdrop`. Every part accepts the matching [Base UI Alert Dialog](https://base-ui.com/react/components/alert-dialog#api-reference) props.

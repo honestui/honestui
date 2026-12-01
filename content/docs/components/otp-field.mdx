@@ -1,34 +1,18 @@
 ---
 title: OTP Field
-description: Collect a one-time code with one slot per character, paste support, and autofill.
+description: Enter a one-time code, with one box per character, paste, and autofill from messages.
 
 links:
   doc: https://base-ui.com/react/components/otp-field#api-reference
 ---
 
-<ComponentPreview name="otp-field-demo" />
+<ComponentPreview name="otp-field-demo" previewClassName="h-auto min-h-[220px] sm:min-h-[220px]" />
 
 ## Overview
 
-Use OTP Field to collect a short code that someone copies from somewhere else: a sign-in code sent by text message, an authenticator app code, a recovery code, an invite code. Each character gets its own slot, so people can check the code against the source one digit at a time and spot a missing or doubled character.
+Use OTP Field for a short code of fixed length: a sign-in code from a text message, an authenticator code, a recovery code. One box per character makes it easy to compare with the source.
 
-The field behaves like one input. Typing moves to the next slot, <kbd>Backspace</kbd> moves back, the arrow keys move between slots, and pasting a whole code fills every slot at once. The first slot sets `autocomplete="one-time-code"`, so iOS and Android can offer a code from an incoming message in one tap. The value is submitted under one `name` through a hidden input.
-
-Use OTP Field only for short codes of fixed length. For passwords, use [Input](/docs/components/input) with `type="password"`. For numbers that people adjust, use [Number Field](/docs/components/number-field).
-
-## Anatomy
-
-An OTP field has a root that owns the value and length, and one input per character. `OTPFieldGroup` joins neighbouring slots into one segmented control, and `OTPFieldSeparator` draws a dash between groups, so a code reads as `123-456`. With no children, `OTPField` renders `length` slots for you.
-
-Every slot uses the [Input](/docs/components/input) styles: the same hairline edge, field fill, accent focus ring, danger edge when invalid, and muted fill when disabled. The slots are square and match the control height, so an OTP field lines up with buttons and inputs in the same row. Use `size="sm"` or `size="lg"` to match smaller or larger controls.
-
-## Accessibility
-
-Label the field with `FieldLabel` inside a [Field](/docs/components/field), or with a native `label` whose `htmlFor` matches the root `id`. The label belongs to the first slot. Give every other slot an `aria-label` such as "Character 2 of 6", so screen readers say which slot has focus. The automatic slots follow this pattern already.
-
-Put the length and format of the code in a `FieldDescription`, such as "Enter the 6-digit code we sent to your phone", and say where the code was sent. Report a wrong code with `FieldError` in words. A red edge on the slots is not enough on its own.
-
-The slots set `inputMode` from `validationType`, so numeric codes open the number keypad on phones. Characters the validation rejects are never entered. Don't auto-advance past a wrong code or clear the slots when verification fails: people need to see what they typed to find the mistake.
+It behaves like one input. Typing moves forward, pasting fills every box, and phones can offer the code from a message. For passwords use [Input](/docs/components/input), and for amounts use [Number Field](/docs/components/number-field).
 
 ## Installation
 
@@ -69,58 +53,123 @@ npm install @base-ui/react
 ## Usage
 
 ```tsx
-import {
-  OTPField,
-  OTPFieldGroup,
-  OTPFieldInput,
-  OTPFieldSeparator,
-} from "@/components/ui/otp-field"
+import { Field, FieldLabel } from "@/components/ui/field";
+import { OTPField } from "@/components/ui/otp-field";
+
+export function CodeField() {
+  return (
+    <Field name="code">
+      <FieldLabel>Verification code</FieldLabel>
+      <OTPField length={6} />
+    </Field>
+  );
+}
 ```
 
-```tsx
-<Field name="code">
-  <FieldLabel>Verification code</FieldLabel>
-  <OTPField length={6} />
-</Field>
-```
+`length` is required. Without children, the field draws that many boxes. The whole code submits as one value under the field's `name`.
 
-```tsx
-<OTPField length={6}>
-  <OTPFieldGroup>
-    <OTPFieldInput />
-    <OTPFieldInput aria-label="Character 2 of 6" />
-    <OTPFieldInput aria-label="Character 3 of 6" />
-  </OTPFieldGroup>
-  <OTPFieldSeparator />
-  <OTPFieldGroup>
-    <OTPFieldInput aria-label="Character 4 of 6" />
-    <OTPFieldInput aria-label="Character 5 of 6" />
-    <OTPFieldInput aria-label="Character 6 of 6" />
-  </OTPFieldGroup>
-</OTPField>
-```
+## Examples
 
-Use `onValueComplete` to verify as soon as the last slot is filled, or `autoSubmit` to submit the surrounding form.
+### Grouped
+
+Two joined groups with a dash between. Every box after the first needs its own `aria-label`.
+
+<ComponentPreview name="otp-field-grouped" previewClassName="h-auto min-h-[200px] sm:min-h-[200px]" />
+
+### Sizes
+
+Set `size` on the root. The heights match inputs and buttons.
+
+<ComponentPreview name="otp-field-sizes" previewClassName="h-auto min-h-[200px] sm:min-h-[200px]" />
+
+### Hidden, read-only, and disabled
+
+`mask` hides the characters, like a password.
+
+<ComponentPreview name="otp-field-states" previewClassName="h-auto min-h-[200px] sm:min-h-[200px]" />
+
+### Letters and numbers
+
+`validationType="alphanumeric"` accepts letters, and `normalizeValue` makes them uppercase.
+
+<ComponentPreview name="otp-field-alphanumeric" previewClassName="h-auto min-h-[220px] sm:min-h-[220px]" />
+
+### Check as soon as it's complete
+
+`onValueComplete` runs when the last box is filled. The field is read-only while the code is checked.
+
+<ComponentPreview name="otp-field-auto-verify" previewClassName="h-auto min-h-[220px] sm:min-h-[220px]" />
+
+### Wrong code
+
+The code stays in place so people can fix it, and the error says what to do. Here the characters are hidden with `mask`.
+
+<ComponentPreview name="otp-field-invalid" />
+
+## Anatomy
+
+<Anatomy title="OTPField">
+  <AnatomyItem name="OTPField" description="Holds the value and length">
+    <AnatomyItem name="OTPFieldGroup" description="Optional. Joins its boxes together">
+      <AnatomyItem name="OTPFieldInput" description="One box for one character" />
+    </AnatomyItem>
+    <AnatomyItem name="OTPFieldSeparator" description="Optional. A dash between groups" />
+  </AnatomyItem>
+</Anatomy>
+
+## Accessibility
+
+The boxes share one Tab stop. The default code type opens the number keypad on phones, and characters that aren't allowed are never entered. Boxes drawn for you are named "Character 2 of 6" and so on.
+
+| Key | What it does |
+| --- | --- |
+| <kbd>←</kbd> <kbd>→</kbd> | Moves between boxes, reversed in right-to-left layouts |
+| <kbd>Home</kbd> <kbd>↑</kbd> | Goes to the first box |
+| <kbd>End</kbd> <kbd>↓</kbd> | Goes to the next empty box, or the last box |
+| <kbd>Backspace</kbd> | Deletes and moves back |
+
+You must:
+
+- Label the field with `FieldLabel`, or a `label` whose `htmlFor` matches the root `id`. The first box takes this label.
+- Say how long the code is and where it was sent, in a `FieldDescription`.
+- Report a wrong code in words with `FieldError`.
 
 ## Don't do this
 
-### Unnamed slots
+### Boxes without names
 
 ```tsx
 // Bad
-<OTPField length={6}>
-  {Array.from({ length: 6 }, (_, index) => <OTPFieldInput key={index} />)}
+<OTPField length={4}>
+  <OTPFieldInput />
+  <OTPFieldInput />
+  <OTPFieldInput />
+  <OTPFieldInput />
 </OTPField>
 ```
 
 ```tsx
 // Good
-<OTPField length={6} />
+<OTPField length={4} />
 ```
 
-Six unnamed inputs are announced as six identical "edit text" fields. Either let the root render its slots, or give every slot after the first an `aria-label` that states its position.
+Screen readers can't tell which box has focus. Let the field draw the boxes, or number each one after the first with `aria-label`.
 
-### Using slots for a password
+### Clearing a wrong code
+
+```tsx
+// Bad
+if (!accepted) setCode("");
+```
+
+```tsx
+// Good
+if (!accepted) setError("That code didn’t match. Check the latest message.");
+```
+
+People need to see what they typed to find the mistake.
+
+### Using it for a password
 
 ```tsx
 // Bad
@@ -132,49 +181,31 @@ Six unnamed inputs are announced as six identical "edit text" fields. Either let
 <Input type="password" autoComplete="current-password" />
 ```
 
-Passwords vary in length and are saved by password managers. A fixed row of slots breaks both. OTP Field is for codes that someone reads from another place and types once.
-
-## Examples
-
-### Grouped
-
-Two groups of three slots, split by a separator.
-
-<ComponentPreview name="otp-field-grouped" />
-
-### Alphanumeric recovery code
-
-`validationType="alphanumeric"` accepts letters, and `normalizeValue` converts them to uppercase.
-
-<ComponentPreview name="otp-field-alphanumeric" />
-
-### Invalid code
-
-A rejected code keeps its characters visible and states the error in words. The slots are masked with `mask`.
-
-<ComponentPreview name="otp-field-invalid" />
+Passwords vary in length, and password managers expect one input.
 
 ## API reference
 
-`OTPField` accepts all Base UI OTP Field root props plus Honest UI's `size`:
+`OTPField` accepts all Base UI OTP Field root props:
 
-| Prop | Values | Default |
-| --- | --- | --- |
-| `length` | number (required) | — |
-| `size` | `sm`, `default`, `lg` | `default` |
-| `validationType` | `numeric`, `alpha`, `alphanumeric`, `none` | `numeric` |
-| `mask` | boolean | `false` |
-| `autoComplete` | string | `one-time-code` |
-| `autoSubmit` | boolean | `false` |
-| `value` / `defaultValue` / `onValueChange` | string | — |
-| `onValueComplete` | `(value) => void` | — |
-| `normalizeValue` | `(value) => string` | — |
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `length` | number | required | Number of characters. |
+| `size` | `"sm" \| "default" \| "lg"` | `"default"` | Box size. Added by Honest UI. |
+| `validationType` | `"numeric" \| "alpha" \| "alphanumeric" \| "none"` | `"numeric"` | Characters allowed. |
+| `normalizeValue` | `(value: string) => string` | none | Changes the value as it is entered. Running it twice must give the same result. |
+| `mask` | boolean | `false` | Hides the characters. |
+| `value`, `defaultValue` | string | none | Controlled or starting value. |
+| `onValueChange` | `(value, details) => void` | none | Runs on every change. |
+| `onValueComplete` | `(value, details) => void` | none | Runs when every box is filled. |
+| `onValueInvalid` | `(value, details) => void` | none | Runs when typed characters are rejected. |
+| `autoSubmit` | boolean | `false` | Submits the form when complete. |
+| `autoComplete` | string | `"one-time-code"` | Autofill hint for the first box. |
+| `inputMode` | string | set by `validationType` | Keyboard shown on phones. |
+| `name` | string | none | Form field name. |
+| `required`, `disabled`, `readOnly` | boolean | `false` | Form states. |
 
-| Part | Renders | Notes |
-| --- | --- | --- |
-| `OTPField` | Div | Owns the value; renders `length` slots when it has no children |
-| `OTPFieldInput` | Input | One character slot |
-| `OTPFieldGroup` | Div | Joins its slots into one segmented control |
-| `OTPFieldSeparator` | Div | Separator between groups, drawn as a dash |
+`OTPFieldInput` accepts Base UI Input props, `OTPFieldGroup` accepts `div` props, and `OTPFieldSeparator` accepts Base UI Separator props, with children replacing the dash.
 
-`InputOTP`, `InputOTPSlot`, `InputOTPGroup`, and `InputOTPSeparator` are exported as aliases for teams migrating from other libraries. The root carries `data-complete`, `data-filled`, and `data-focused`, and each slot carries `data-filled` and `data-invalid`. See the [Base UI OTP Field API](https://base-ui.com/react/components/otp-field#api-reference).
+The parts are also exported as `InputOTP`, `InputOTPSlot`, `InputOTPGroup`, and `InputOTPSeparator`.
+
+See the [Base UI OTP Field API](https://base-ui.com/react/components/otp-field#api-reference) for the full list.

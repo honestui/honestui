@@ -17,7 +17,7 @@ const data = [
 ];
 
 const chartConfig = {
-  floorArea: { label: "Licensed floorArea" },
+  floorArea: { label: "Floor area" },
   energyUse: { label: "Energy use" },
   office: {
     label: "Office",
@@ -41,10 +41,13 @@ export function ExampleScatterChart() {
       className="h-full w-full p-4"
     >
       <ScatterChart.Grid />
-      <ScatterChart.XAxis label="Licensed floorArea" hideDots />
-      <ScatterChart.YAxis label="Adoption" hideDots tickFormatter={(value) => `${value}%`} />
-      <ScatterChart.Legend isClickable />
-      <ScatterChart.Tooltip yValueFormatter={(value) => `${value}%`} />
+      <ScatterChart.XAxis label="Floor area (thousand m²)" hideDots />
+      <ScatterChart.YAxis hideDots tickFormatter={(value) => `${value} kWh`} />
+      <ScatterChart.Legend isClickable align="right" verticalAlign="top" />
+      <ScatterChart.Tooltip
+        xValueFormatter={(value) => `${value}k m²`}
+        yValueFormatter={(value) => `${value} kWh/m²`}
+      />
       <ScatterChart.Scatter dataKey="office" isClickable />
       <ScatterChart.Scatter dataKey="school" isClickable />
     </ScatterChart>

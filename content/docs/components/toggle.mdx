@@ -1,43 +1,15 @@
 ---
 title: Toggle
-description: Turn a pressed state on or off, alone or within a related group.
+description: A button that stays pressed, alone or as one choice in a group.
 ---
 
-<ComponentPreview name="toggle-demo" />
+<ComponentPreview name="toggle-demo" previewClassName="min-h-48 sm:min-h-48" />
 
 ## Overview
 
-Use Toggle for a button whose on/off state is visible in the surrounding content: text formatting, layer visibility, mute controls, view options. The state is the point — pressing changes something the person can see right where they are.
+Use Toggle for a button that is on or off and changes what people see next to it: bold text, a visible grid, a list view. Use a toggle group for a set of them.
 
-Use Switch instead when the control reads as a setting that applies elsewhere, and Button for actions that run once. A toggle is a question of state ("is bold on?"), not an order ("do this now").
-
-## Anatomy
-
-A single toggle is a native `<button>` wrapping a content span that carries the pressed surface treatment. Styling reacts to a `data-pressed` attribute, and the underlying Base UI primitive always emits `aria-pressed`, so assistive technology hears "pressed" or "not pressed" without you writing any ARIA yourself.
-
-A toggle group is a container (`role="group"`) holding several toggles plus optional separators. Inside a group, items inherit the group's `variant` and `size` through context and drop their own borders, and their corners sit concentric with the group's, so they read as one segmented control.
-
-## Pressed state
-
-Standalone toggles accept `pressed` / `defaultPressed` and report `onPressedChange(pressed, eventDetails)`. In a group, each item gets a `value`; the group holds an array of currently pressed values and exposes `value` / `defaultValue` / `onValueChange(groupValue, eventDetails)` for controlled use.
-
-**Single mode** (the default, `multiple={false}`) keeps at most one item pressed — but empty is allowed. Pressing the pressed item clears it, which makes it a filter, not a radio group.
-
-**Multiple mode** (`multiple`) lets any combination stay pressed independently, like formatting buttons.
-
-## Sizes and variants
-
-The named sizes share the control heights used by Button, Input and Select: `sm` is 28 px, `default` is 36 px and `lg` is 44 px. `default` follows the nearest density scope. The numeric sizes map to the space scale for dense toolbars: `"1"` is 12 px tall, `"2"` is 16 px, `"3"` is 20 px and `"4"` is 24 px. The `outline` variant is currently an alias of `default` and renders the same surface.
-
-## Accessibility
-
-Keyboard follows native button behavior: <kbd>Tab</kbd> reaches a standalone toggle and <kbd>Enter</kbd>/<kbd>Space</kbd> press it. Focus rings appear only for keyboard focus.
-
-In a group, Base UI implements roving focus: only one item is in the tab order, and <kbd>←</kbd><kbd>→</kbd> (horizontal groups) or <kbd>↑</kbd><kbd>↓</kbd> (vertical, `orientation="vertical"`) move focus between items, looping by default (`loopFocus`). Pressing still uses <kbd>Enter</kbd>/<kbd>Space</kbd>, and each press updates every item's `aria-pressed`.
-
-Icon-only toggles have no text content, so give each one an `aria-label`. Because pressed state is also conveyed visually through background and inset shadow — not color alone — the state survives color-vision differences. Colors come from theme tokens, so dark mode needs no extra work, and inline-flex layout mirrors automatically in right-to-left locales. Long labels grow the button rather than wrap.
-
-Target sizes are honest about their limits: sizes `"1"`–`"3"` render 12–20 px tall, below the WCAG 2.2 minimum target of 24 × 24 px. Reserve them for dense desktop toolbars paired with tooltips; use `default` or larger on touch surfaces.
+Use [Switch](/docs/components/switch) for a setting, [Button](/docs/components/button) for an action that runs once, and [Radio Group](/docs/components/radio-group) when a form needs exactly one answer. Use [Tabs](/docs/components/tabs) to switch between panels of content.
 
 ## Installation
 
@@ -60,12 +32,14 @@ Target sizes are honest about their limits: sizes `"1"`–`"3"` render 12–20 p
 <Step>Install the following dependencies:</Step>
 
 ```bash
-npm install @base-ui/react
+npm install @base-ui/react class-variance-authority
 ```
 
 <Step>Copy and paste the following code into your project.</Step>
 
 <ComponentSource name="toggle" title="components/ui/toggle.tsx" />
+
+<Step>Add [Separator](/docs/components/separator), which Toggle uses.</Step>
 
 <Step>Update the import paths to match your project setup.</Step>
 
@@ -82,46 +56,118 @@ import { Toggle, ToggleGroup } from "@/components/ui/toggle";
 ```
 
 ```tsx
-<Toggle defaultPressed>Bold</Toggle>
+<Toggle defaultPressed>Show grid</Toggle>
 ```
 
+In a group, give each toggle a `value`. The group's value is always an array:
+
 ```tsx
-<ToggleGroup defaultValue={["bold"]} multiple>
-  <Toggle value="bold" aria-label="Bold">
-    <BoldIcon />
-  </Toggle>
-  <Toggle value="italic" aria-label="Italic">
-    <ItalicIcon />
-  </Toggle>
+<ToggleGroup defaultValue={["week"]} aria-label="Date range">
+  <Toggle value="day">Day</Toggle>
+  <Toggle value="week">Week</Toggle>
+  <Toggle value="month">Month</Toggle>
 </ToggleGroup>
 ```
 
-`ToggleGroupItem` is an alias of `Toggle`, and `toggleVariants` is exported for composing custom toggle-styled elements.
+To control the state, use `pressed` and `onPressedChange` on a single toggle, or `value` and `onValueChange` on a group.
+
+## Examples
+
+### With icons
+
+Icons go before the label. An icon alone needs an `aria-label`.
+
+<ComponentPreview name="toggle-icon-group" previewClassName="min-h-48 sm:min-h-48" />
+
+### Sizes
+
+The three sizes match buttons and inputs. Set the size once on a group.
+
+<ComponentPreview name="toggle-sizes" previewClassName="min-h-56 sm:min-h-56" />
+
+### States
+
+Off, on, and the two disabled states.
+
+<ComponentPreview name="toggle-disabled" previewClassName="min-h-48 sm:min-h-48" />
+
+### One choice
+
+A group allows one pressed item by default, and pressing it again clears the choice. This view switcher ignores the empty value so one view is always on.
+
+<ComponentPreview name="toggle-view-mode" />
+
+### Several choices
+
+With `multiple`, each item turns on and off by itself. Useful for filters and text styles.
+
+<ComponentPreview name="toggle-group-multiple" previewClassName="min-h-48 sm:min-h-48" />
+
+### Unavailable choices
+
+Disable one item, or the whole group.
+
+<ComponentPreview name="toggle-group-with-disabled-item" previewClassName="min-h-48 sm:min-h-48" />
+
+### Vertical
+
+A column of tools beside a canvas. The up and down arrow keys move between items.
+
+<ComponentPreview name="toggle-group-vertical" previewClassName="min-h-56 sm:min-h-56" />
+
+### With tooltips
+
+A [Tooltip](/docs/components/tooltip) shows the name of an icon on hover and focus. The `aria-label` is still needed.
+
+<ComponentPreview name="tooltip-grouped" previewClassName="min-h-48 sm:min-h-48" />
+
+## Anatomy
+
+<Anatomy title="ToggleGroup">
+  <AnatomyItem name="Toggle" description="One button; also works without a group" />
+  <AnatomyItem name="ToggleGroupSeparator" description="A line between items" />
+</Anatomy>
+
+A group's `size` replaces the `size` of the toggles inside it.
+
+## Accessibility
+
+Each toggle is a `button` with `aria-pressed`. A group is one tab stop.
+
+| Key | Result |
+| --- | --- |
+| <kbd>Tab</kbd> | Move to a toggle or into the group |
+| Arrow keys | Move between items in a group |
+| <kbd>Home</kbd> / <kbd>End</kbd> | Move to the first or last item in a group |
+| <kbd>Enter</kbd> or <kbd>Space</kbd> | Press the toggle |
+
+- Give icon toggles an `aria-label` and mark the icon `aria-hidden`.
+- Name each group with `aria-label`.
+- Keep the label the same in both states. "Bold, pressed" is clear. "Turn bold off, pressed" is not.
 
 ## Don't do this
 
-### Hand-rolling a toggle from a plain button
+### A button that pretends to be a toggle
 
 ```tsx
 // Bad
-const [on, setOn] = useState(false);
-<Button variant={on ? "secondary" : "ghost"} onClick={() => setOn(!on)}>
+<Button variant={bold ? "secondary" : "ghost"} onClick={() => setBold(!bold)}>
   Bold
 </Button>
 ```
 
 ```tsx
 // Good
-<Toggle pressed={on} onPressedChange={setOn}>Bold</Toggle>
+<Toggle pressed={bold} onPressedChange={setBold}>Bold</Toggle>
 ```
 
-The hand-rolled version announces nothing: no `aria-pressed`, no state change for screen readers — people activate it and hear silence. It also loses the disabled-cursor handling and keyboard guarantees the primitive provides. Base UI's Toggle already emits `aria-pressed` on every render; let it.
+Screen readers hear the same button before and after, because nothing reports the pressed state.
 
-### Treating a single-selection group as a radio choice
+### A group for a required answer
 
 ```tsx
 // Bad
-<ToggleGroup value={plan} onValueChange={setPlan} aria-label="Plan">
+<ToggleGroup value={[plan]} onValueChange={([next]) => setPlan(next)}>
   <Toggle value="starter">Starter</Toggle>
   <Toggle value="pro">Pro</Toggle>
 </ToggleGroup>
@@ -129,87 +175,50 @@ The hand-rolled version announces nothing: no `aria-pressed`, no state change fo
 
 ```tsx
 // Good
-<RadioGroup value={plan} onValueChange={setPlan} aria-label="Plan">
-  <Radio value="starter">Starter</Radio>
-  <Radio value="pro">Pro</Radio>
+<RadioGroup value={plan} onValueChange={setPlan}>
+  <Label><Radio value="starter" /> Starter</Label>
+  <Label><Radio value="pro" /> Pro</Label>
 </RadioGroup>
 ```
 
-Single mode permits an empty group — clicking the pressed item unpresses it. That is correct for filters ("clear this facet") and wrong for required choices like plan selection, where "no answer" must not be one click away. Use a RadioGroup when exactly one option must always hold.
-
-### Icon-only toggles without names
-
-```tsx
-// Bad
-<Toggle value="bold"><BoldIcon /></Toggle>
-```
-
-```tsx
-// Good
-<Toggle value="bold" aria-label="Bold">
-  <BoldIcon aria-hidden="true" />
-</Toggle>
-```
-
-An unnamed icon-only toggle reads as just "toggle button, not pressed" — which button? Voice-control users have nothing meaningful to say, and screen-reader users guess from position alone. Name every icon-only toggle; mark its icon decorative.
-
-## Examples
-
-### View mode switcher
-
-A single-selection group where exactly one view can be active. Remember the empty-selection caveat: if an unpressed group would break your grid, enforce a value in `onValueChange`.
-
-<ComponentPreview name="toggle-view-mode" />
-
-### Multiple selection
-
-Independent pressed values, like formatting controls.
-
-<ComponentPreview name="toggle-group-multiple" />
-
-### Group with separators
-
-Every group draws one border around all its items; separators divide items that need visual distinction.
-
-<ComponentPreview name="toggle-group-outline-with-separator" />
-
-### One disabled item
-
-A group where one choice is temporarily unavailable; the rest keep working.
-
-<ComponentPreview name="toggle-group-with-disabled-item" />
-
-### Icon labels with tooltips
-
-Tooltips explain icon-only toggles on hover and focus, while `aria-label` remains the accessible name.
-
-<ComponentPreview name="tooltip-grouped" />
+Pressing the chosen item clears it, so the form can end up with no answer. Toggles also do not submit with a form.
 
 ## API reference
 
-`Toggle` accepts Base UI Toggle props plus Honest UI additions:
+### `Toggle`
 
-| Prop | Values | Default |
-| --- | --- | --- |
-| `variant` | `default`, `outline` | `default` |
-| `size` | `1`, `2`, `3`, `4`, `sm`, `default`, `lg` | `default` |
-| `pressed` / `defaultPressed` | boolean | `false` |
-| `onPressedChange` | `(pressed: boolean, eventDetails) => void` | — |
-| `value` | string (identity inside a group) | — |
-| `disabled` | boolean | `false` |
+Accepts Base UI Toggle props, plus `size` and `variant`.
 
-Disabled toggles intentionally keep `pointer-events: auto` so hovering shows a not-allowed cursor even though clicks do nothing. The rendered element is a native `<button>`; `type` cannot be changed, and the component never participates in form validation.
+| Prop | Values | Default | Description |
+| --- | --- | --- | --- |
+| `pressed` / `defaultPressed` | boolean | `false` | Whether it is on |
+| `onPressedChange` | `(pressed, eventDetails) => void` | none | Called when it changes |
+| `value` | string | none | Identifies the toggle in a group |
+| `size` | `"sm"`, `"default"`, `"lg"`, `"1"`, `"2"`, `"3"`, `"4"` | `"default"` | 28, 36, or 44 px tall. The numbers are 12, 16, 20, and 24 px, for dense desktop toolbars |
+| `variant` | `"default"`, `"outline"` | `"default"` | Both look the same today |
+| `disabled` | boolean | `false` | Blocks changes |
 
-`ToggleGroup` accepts Base UI Toggle Group props:
+The default size follows the nearest [Density](/docs/components/density) setting.
 
-| Prop | Values | Default |
-| --- | --- | --- |
-| `variant` / `size` | same values as `Toggle`, shared with children | `default` |
-| `value` / `defaultValue` | array of pressed item values | `[]` |
-| `onValueChange` | `(groupValue: any[], eventDetails) => void` | — |
-| `multiple` | boolean — `false` allows at most one pressed item | `false` |
-| `orientation` | `horizontal`, `vertical` | `horizontal` |
-| `loopFocus` | boolean — wrap arrow-key focus | `true` |
-| `disabled` | boolean — disables every item | `false` |
+### `ToggleGroup`
 
-`ToggleGroupSeparator` renders a vertical separator between items. See the [Base UI Toggle API](https://base-ui.com/react/components/toggle#api-reference) and [Toggle Group API](https://base-ui.com/react/components/toggle-group#api-reference).
+Accepts Base UI Toggle Group props, plus `size` and `variant`, which apply to every item.
+
+| Prop | Values | Default | Description |
+| --- | --- | --- | --- |
+| `value` / `defaultValue` | string array | `[]` | Values of the pressed items |
+| `onValueChange` | `(value, eventDetails) => void` | none | Called with the new array |
+| `multiple` | boolean | `false` | Allows several pressed items |
+| `orientation` | `"horizontal"`, `"vertical"` | `"horizontal"` | Row or column |
+| `loopFocus` | boolean | `true` | Arrow keys wrap at the ends |
+| `disabled` | boolean | `false` | Disables every item |
+
+### `ToggleGroupSeparator`
+
+| Prop | Values | Default | Description |
+| --- | --- | --- | --- |
+| `orientation` | `"vertical"`, `"horizontal"` | `"vertical"` | Use `horizontal` in a vertical group |
+
+`ToggleGroupItem` is another name for `Toggle`. `toggleVariants` returns the classes for your own elements.
+
+See the [Base UI Toggle](https://base-ui.com/react/components/toggle#api-reference) and [Toggle Group](https://base-ui.com/react/components/toggle-group#api-reference) APIs.

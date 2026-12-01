@@ -1,13 +1,15 @@
 ---
 title: Chromatic Image
-description: Warp an image toward the pointer with chromatic RGB separation.
+description: Bend an image toward the pointer and split its red, green, and blue edges.
 ---
 
 <ComponentPreview name="chromatic-image-demo" playground />
 
 ## Overview
 
-Chromatic Image adds pointer-driven displacement, RGB separation, zoom, and perspective tilt to an image. The original image remains available as a fallback while WebGL loads or when WebGL is unavailable.
+Chromatic Image warps a photo as the pointer moves over it. The picture zooms, tilts, and separates into color fringes. Use it for one photo that deserves attention, such as a project cover or a gallery piece.
+
+For a calmer pointer effect, use [Tilt Card](/docs/animated/tilt-card). For water-like waves, use [Ripple](/docs/shaders/ripple).
 
 The playground uses free Unsplash photographs by [Marc Wieland](https://unsplash.com/photos/sunset-over-a-serene-mountain-lake-1Kcgpq1ap9E) and [Martin Péchy](https://unsplash.com/photos/blue-and-orange-building-faPvxns9O70).
 
@@ -20,20 +22,34 @@ The playground uses free Unsplash photographs by [Marc Wieland](https://unsplash
 ```tsx
 import { ChromaticImage } from "honestui/shaders"
 
-<ChromaticImage
-  alt="An alpine lake reflecting an orange sunset between dark mountain ridges."
-  className="h-80 rounded-xl"
-  src="https://images.unsplash.com/photo-1776348568867-24146d18b736?auto=format&fit=crop&w=1600&q=85"
-/>
+export function ProjectCover() {
+  return (
+    <ChromaticImage
+      alt="A mountain lake at sunset."
+      className="h-80 rounded-xl"
+      src="/images/lake.jpg"
+    />
+  )
+}
 ```
 
-Remote image hosts must allow cross-origin image use so WebGL can upload the texture. Use a same-origin image when you control the asset pipeline.
+Remote image hosts must allow cross-origin use. Images on your own domain work without setup.
+
+## Examples
+
+### Photo in a card
+
+Set `tilt` to 0 and lower `zoom` so the photo stays square to the card.
+
+<ComponentPreview name="chromatic-image-card" />
 
 ## Accessibility
 
-Write `alt` text for the image's purpose and context; use an empty string when the image is decorative. The effect does not hide the source image from assistive technology, and pointer movement is not required to access its content. When reduced motion is enabled, Chromatic Image renders the image without displacement or tilt.
+The original image stays available to screen readers, and shows while the effect loads or when WebGL is unavailable. With reduced motion, the image is shown without warping or tilt.
 
-## API Reference
+Write `alt` text for the image's purpose, or an empty string when it is decorative.
+
+## API reference
 
 <ApiTable>
   <ApiRow name="src" type="string">Image URL used by the WebGL texture and fallback image.</ApiRow>

@@ -1,4 +1,4 @@
-import { Book as BookIcon, Route as RouteIcon } from "honestui/icons"
+import { Book as BookIcon, Calendar as CalendarIcon } from "honestui/icons"
 
 import { Button } from "@/registry/default/ui/button"
 import {
@@ -15,19 +15,19 @@ export default function EmptyDemo() {
     <Empty>
       <EmptyHeader>
         <EmptyMedia variant="icon">
-          <RouteIcon />
+          <CalendarIcon />
         </EmptyMedia>
         <EmptyTitle>No upcoming meetings</EmptyTitle>
         <EmptyDescription>
-          Create a meeting to get started.
+          Meetings you schedule or are invited to appear here.
         </EmptyDescription>
       </EmptyHeader>
       <EmptyContent>
         <div className="flex gap-2">
-          <Button size="sm">Create meeting</Button>
+          <Button size="sm">Schedule meeting</Button>
           <Button variant="secondary" size="sm">
             <BookIcon className="opacity-72" />
-            View docs
+            Read the guide
           </Button>
         </div>
       </EmptyContent>

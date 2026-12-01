@@ -10,11 +10,13 @@ export default function MenuCheckboxDemo() {
   return (
     <Menu>
       <MenuTrigger render={<Button variant="secondary" />}>
-        Open menu
+        View options
       </MenuTrigger>
       <MenuPopup>
-        <MenuCheckboxItem defaultChecked>Auto save</MenuCheckboxItem>
-        <MenuCheckboxItem>Notifications</MenuCheckboxItem>
+        <MenuCheckboxItem defaultChecked>Show sidebar</MenuCheckboxItem>
+        <MenuCheckboxItem defaultChecked>Show line numbers</MenuCheckboxItem>
+        <MenuCheckboxItem>Wrap long lines</MenuCheckboxItem>
+        <MenuCheckboxItem disabled>Show minimap</MenuCheckboxItem>
       </MenuPopup>
     </Menu>
   )

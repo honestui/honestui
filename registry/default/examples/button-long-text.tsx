@@ -8,7 +8,7 @@ export default function ButtonLongText() {
           Move all selected conversations to the archive folder
         </span>
       </Button>
-      <Button variant="secondary">Archive selection</Button>
+      <Button variant="secondary">Archive 24 conversations</Button>
     </div>
   );
 }

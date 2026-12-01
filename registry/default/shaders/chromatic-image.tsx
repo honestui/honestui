@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useRef, useState } from "react";
+import { ShaderContainerStyle, shaderClass } from "./shader-container";
 
 export type ChromaticImageProps = {
   src: string;
@@ -306,22 +307,25 @@ export function ChromaticImage({
   }, [backgroundColor, displacement, chromaticShift, src, tilt, zoom]);
 
   return (
-    <div
-      ref={containerRef}
-      className={`relative isolate overflow-hidden bg-neutral-100 dark:bg-neutral-900 ${className ?? ""}`.trim()}
-    >
-      <img
-        src={src}
-        alt={alt}
-        className={`absolute inset-0 size-full object-cover transition-opacity duration-300 ${ready ? "opacity-0" : "opacity-100"}`}
-      />
-      <canvas
-        ref={canvasRef}
-        aria-hidden="true"
-        className={`absolute -inset-[2.5%] size-[105%] will-change-transform transition-opacity duration-300 ${ready ? "opacity-100" : "opacity-0"}`}
-      />
-      {children}
-    </div>
+    <>
+      <ShaderContainerStyle />
+      <div
+        ref={containerRef}
+        className={shaderClass(`isolate overflow-hidden bg-neutral-100 dark:bg-neutral-900 ${className ?? ""}`.trim(), false)}
+      >
+        <img
+          src={src}
+          alt={alt}
+          className={`absolute inset-0 size-full object-cover transition-opacity duration-300 ${ready ? "opacity-0" : "opacity-100"}`}
+        />
+        <canvas
+          ref={canvasRef}
+          aria-hidden="true"
+          className={`absolute -inset-[2.5%] size-[105%] will-change-transform transition-opacity duration-300 ${ready ? "opacity-100" : "opacity-0"}`}
+        />
+        {children}
+      </div>
+    </>
   );
 }
 

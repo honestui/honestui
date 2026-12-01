@@ -1,6 +1,6 @@
 ---
 title: Bullet Chart
-description: Compare a measure with a target against qualitative ranges, one compact row per metric.
+description: Compare each number with its target and quality ranges, in one compact row per metric.
 image: /og/og-image.png
 links:
   github: https://github.com/honestui/honestui/blob/main/registry/default/charts/bullet-chart.tsx
@@ -12,19 +12,9 @@ links:
 
 ## Overview
 
-A bullet chart, designed by Stephen Few, packs a gauge's information into a single row: the measure is a bar, the target is a tick across it, and shaded bands behind it mark qualitative ranges such as poor, satisfactory, and good. Stack several rows to review many metrics in the space of one gauge.
+A bullet chart answers "are we on target?" for several metrics at once. In each row the bar is the result, the line across it is the target, and the shaded areas behind it are ranges such as poor, satisfactory, and good.
 
-Each row has its own scale, so revenue in thousands, profit in percent, and satisfaction out of five can sit side by side. Do not compare bar lengths between rows; compare each bar with its own target and bands.
-
-## Anatomy
-
-`BulletChart` turns each data row into a bullet with a title, an optional description line, and a scale running from zero to the row's maximum. The maximum is the last range threshold, the value, or the target, whichever is largest, unless `maxDataKey` sets it. Compose the parts you need: `Ranges` draws the bands, `Measure` the bar, `Target` the tick, and `Axis` the per-row tick labels. Add `Tooltip` and `Legend` for detail.
-
-The bands run from darkest to lightest using shades of the foreground color, as Few recommends, so they stay readable in grayscale and never compete with the measure's color.
-
-## Accessibility
-
-The default `ariaLabel` reads every row's value and target, so a screen reader hears the whole comparison without the canvas. Name ranges with `rangeLabels` so the tooltip can say which band a value falls in. If being over or under target matters, say it in nearby text too: the tick's position alone is a subtle cue.
+Each row has its own scale, so dollars, percentages, and scores can sit together. Compare each bar with its own target, not with the bars in other rows. For one number on its own, a [Gauge Chart](/docs/charts/gauge-chart/static) is more prominent.
 
 ## Installation
 
@@ -34,49 +24,77 @@ The default `ariaLabel` reads every row's value and target, so a screen reader h
 
 ```tsx
 import { BulletChart, type ChartConfig } from "honestui/charts";
-```
 
-```tsx
 const data = [
   { metric: "Revenue", unit: "USD, thousands", actual: 271, target: 250, ranges: [150, 225, 300] },
   { metric: "Profit", unit: "%", actual: 22.5, target: 26, ranges: [20, 25, 30] },
 ];
 
-<BulletChart
-  data={data}
-  config={chartConfig}
-  labelDataKey="metric"
-  descriptionDataKey="unit"
-  valueDataKey="actual"
-  targetDataKey="target"
-  rangesDataKey="ranges"
-  rangeLabels={["Poor", "Satisfactory", "Good"]}
->
-  <BulletChart.Tooltip />
-  <BulletChart.Axis />
-  <BulletChart.Ranges />
-  <BulletChart.Measure />
-  <BulletChart.Target />
-</BulletChart>
+const chartConfig = {
+  actual: { label: "Actual", colors: { light: ["#2563eb"], dark: ["#3b82f6"] } },
+  target: { label: "Target", colors: { light: ["#0a0a0a"], dark: ["#fafafa"] } },
+} satisfies ChartConfig;
+
+export function SalesReview() {
+  return (
+    <BulletChart
+      data={data}
+      config={chartConfig}
+      labelDataKey="metric"
+      descriptionDataKey="unit"
+      valueDataKey="actual"
+      targetDataKey="target"
+      rangesDataKey="ranges"
+      rangeLabels={["Poor", "Satisfactory", "Good"]}
+      className="h-36 w-full"
+    >
+      <BulletChart.Tooltip />
+      <BulletChart.Axis />
+      <BulletChart.Ranges />
+      <BulletChart.Measure />
+      <BulletChart.Target />
+    </BulletChart>
+  );
+}
 ```
 
-Range thresholds are ascending upper bounds: `[150, 225, 300]` draws bands from 0 to 150, 150 to 225, and 225 to 300. Give the chart roughly 56px per row with an axis, or 36px without one.
+- Each number in `ranges` is where a range ends: `[150, 225, 300]` draws 0 to 150, 150 to 225, and 225 to 300. The first range is the darkest.
+- Every scale starts at zero, and negative values draw no bar.
+- The scale ends at the last range, the value, or the target, whichever is largest. Without ranges it is rounded up to leave some room. Set `maxDataKey` to choose it.
+- Allow about 56px of height per row with an axis, or 36px without one.
+- With an empty `data` array nothing is drawn, so show your own message.
 
 ## Examples
 
 ### Compact
 
-<ComponentPreview title="No axis, thicker measure" name="ex-compact-echarts-bullet-chart" />
+Leave out the axis to fit more rows in a dashboard tile. A thicker bar and a longer target line keep it legible. These rows share one set of ranges, from fast to slow.
 
-Leave out `Axis` for a dense tile, and raise the measure's `thickness` and the target's `length` so the rows stay legible at a small size. Here every row shares the same thresholds, so one set of range labels describes them all.
+<ComponentPreview title="Service response times" name="ex-compact-echarts-bullet-chart" />
 
-### Loading State
+### Different units and fixed scales
 
-<ComponentPreview title="isLoading='true'" name="ex-loading-state-echarts-bullet-chart" />
+Each row prints its own unit, and the scale ends at a number you choose. There are no quality ranges here, so one plain band marks the whole scale. The formatters receive the row number so each row can be written differently.
 
-`isLoading` draws neutral placeholder rows with the shared loading label.
+<ComponentPreview title="Fundraising goals" name="ex-units-echarts-bullet-chart" />
 
-## API Reference
+### In a review card
+
+A sentence states the result and the differences are printed beside the bars, so nobody has to judge small gaps by eye.
+
+<ComponentPreview title="Store sales card" name="ex-card-echarts-bullet-chart" />
+
+### Loading
+
+Three placeholder rows hold the space while data arrives.
+
+<ComponentPreview title="Loading" name="ex-loading-state-echarts-bullet-chart" />
+
+## Accessibility
+
+By default a screen reader hears every row's value and target. The tooltip needs a pointer and is the only place that names the range a value falls in, so when that or being off target matters, say it in nearby text.
+
+## API reference
 
 <ApiHeading>BulletChart</ApiHeading>
 
@@ -85,7 +103,7 @@ Leave out `Axis` for a dense tile, and raise the measure's `thickness` and the t
     One row per bullet.
   </ApiRow>
   <ApiRow name="config" type="ChartConfig" required>
-    Labels and colors for the measure and target keys. Without a target color, the tick uses the foreground color.
+    Labels and colors for the measure and target keys. A measure without colors is drawn gray, and a target without colors takes the text color.
   </ApiRow>
   <ApiRow name="labelDataKey" type="keyof TData & string" required>
     The row title.
@@ -97,19 +115,22 @@ Leave out `Axis` for a dense tile, and raise the measure's `thickness` and the t
     A second line under the title, such as a unit.
   </ApiRow>
   <ApiRow name="targetDataKey" type="keyof TData & string">
-    The comparative measure drawn as the tick.
+    The target drawn as a line across the bar.
   </ApiRow>
   <ApiRow name="rangesDataKey" type="keyof TData & string">
     A field holding ascending range thresholds.
   </ApiRow>
   <ApiRow name="maxDataKey" type="keyof TData & string">
-    A field that sets each row's scale maximum.
+    A field that sets where each row's scale ends.
   </ApiRow>
   <ApiRow name="rangeLabels" type="string[]">
     Names for the ranges, from the first threshold up, shown in the tooltip.
   </ApiRow>
   <ApiRow name="labelWidth" type="number" default="128">
     Width of the label column in pixels.
+  </ApiRow>
+  <ApiRow name="className" type="string">
+    Classes for the container. Set a height here.
   </ApiRow>
   <ApiRow name="animation" type="boolean" default="true">
     Grows each measure in, row by row. Reduced-motion preferences turn it off.
@@ -129,7 +150,7 @@ Leave out `Axis` for a dense tile, and raise the measure's `thickness` and the t
 
 <ApiTable>
   <ApiRow name="thickness" type="number" default="0.36">
-    Bar thickness as a share of the range band.
+    Bar thickness as a share of the range band, from 0.05 to 1.
   </ApiRow>
   <ApiRow name="radius" type="number" default="1">
     Corner radius in pixels.
@@ -140,16 +161,16 @@ Leave out `Axis` for a dense tile, and raise the measure's `thickness` and the t
 
 <ApiTable>
   <ApiRow name="length" type="number" default="0.72">
-    Tick length as a share of the range band.
+    Line length as a share of the range band, from 0.1 to 1.4.
   </ApiRow>
   <ApiRow name="width" type="number" default="2">
-    Tick width in pixels.
+    Line width in pixels.
   </ApiRow>
 </ApiTable>
 
 <ApiHeading>Ranges</ApiHeading>
 
-`BulletChart.Ranges` takes no props. Include it to draw the qualitative bands.
+`BulletChart.Ranges` takes no props. Include it to draw the shaded ranges. A row without ranges gets one band.
 
 <ApiHeading>Axis</ApiHeading>
 

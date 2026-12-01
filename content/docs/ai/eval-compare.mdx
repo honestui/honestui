@@ -1,7 +1,7 @@
 ---
 title: Eval Compare
 metaTitle: React Model and Eval Comparison
-description: Compare the same prompt's outputs from several models or prompt versions side by side, with a word diff, a scorecard, and a preference vote.
+description: Compare answers to the same prompt from several models or prompt versions, side by side.
 lastModified: "2026-11-26"
 ---
 
@@ -9,53 +9,9 @@ lastModified: "2026-11-26"
 
 ## Overview
 
-Eval Compare puts two to four answers to the same prompt next to each other: different models, prompt versions, or settings. It can show what changed word by word against a baseline, score each answer on the metrics you measured, list the checks each one passed, and collect a person's preference.
+Eval Compare puts two to four answers to the same prompt next to each other: different models, prompt versions, or settings. It can mark the words that changed, score each answer, list the checks each one passed, and collect a vote.
 
-It shows the results you pass. Running the models and scoring them is your application's work.
-
-## Anatomy
-
-<Anatomy title="Eval Compare">
-  <AnatomyItem name="Header" description="The prompt, the expected answer, the case switcher, and the Differences toggle" />
-  <AnatomyItem name="Column" description="One per candidate: its label, note, output, checks, and Prefer" />
-  <AnatomyItem name="Scorecard" description="A table with a row per metric and a column per candidate" />
-  <AnatomyItem name="Footer" description="Tie, and the announcement of the vote, when you collect votes" />
-</Anatomy>
-
-Installing `eval-compare` brings [Button](/docs/components/button) and [Toggle](/docs/components/toggle) along as registry dependencies.
-
-## Behavior
-
-### Differences
-
-Differences compares every column with the baseline, word by word. Added words are tinted and removed words are struck through, and each column counts both. The first candidate is the baseline until a person chooses another with its "Compare against" link. `diffWords` is exported if you need the same comparison elsewhere.
-
-Very long outputs fall back to marking the whole text as changed instead of blocking the page.
-
-### Scorecard
-
-Each metric names the direction that wins with `better`. The best value in a row gets a dot and medium weight. A row where every candidate ties, or with fewer than two values, has no best. A missing value shows as a dash. Pass `format` to show units such as seconds or dollars.
-
-### Checks and votes
-
-Passed checks keep a neutral mark and failed ones are red. Passing `onVote` shows Prefer under each column and Tie in the footer. Pressing the current choice again clears it, and `onVote` receives `null`.
-
-### Cases
-
-With `caseIndex`, `caseCount`, and `onCaseChange`, the header shows a switcher such as "Case 2 of 12". Pass the new case's prompt and candidates when it changes.
-
-### Layout
-
-Columns sit side by side when the component is wide enough and stack when it is narrow. Rows line up across columns, so outputs of different lengths still start their checks at the same height.
-
-## Accessibility
-
-The comparison is a group named Comparison, not a landmark, so several on one page stay distinct. Each candidate is an article named by its label. Added and removed words use `ins` and `del`. The scorecard is a table with row and column headers, and the best value is announced as best. Prefer and Differences are toggle buttons that report whether they are pressed, and a vote is announced.
-
-| Key | Action |
-| --- | --- |
-| <kbd>Tab</kbd> | Move across the switcher, Differences, the baseline links, and the votes |
-| <kbd>Enter</kbd> or <kbd>Space</kbd> | Press the focused control |
+Use it to choose a model or prompt. Your application runs the models and scores the answers.
 
 ## Installation
 
@@ -91,6 +47,8 @@ The comparison is a group named Comparison, not a landmark, so several on one pa
 
 </CodeTabs>
 
+Installing `eval-compare` also installs [Button](/docs/components/button) and [Toggle](/docs/components/toggle).
+
 ## Usage
 
 ```tsx
@@ -102,26 +60,61 @@ const metrics: EvalMetric[] = [
 ]
 
 <EvalCompare
-  prompt={run.prompt}
-  candidates={run.outputs.map((output) => ({
-    id: output.model,
-    label: output.model,
-    output: output.text,
-    metrics: output.scores,
-  }))}
+  prompt="How do I invite a teammate?"
   metrics={metrics}
-  vote={vote}
-  onVote={setVote}
+  candidates={[
+    {
+      id: "v1",
+      label: "Prompt v1",
+      output: "Open Settings, then Members, and choose Invite.",
+      metrics: { correctness: 0.9, latency: 1200 },
+    },
+    {
+      id: "v2",
+      label: "Prompt v2",
+      output: "Go to Members and choose Invite.",
+      metrics: { correctness: 0.7, latency: 800 },
+    },
+  ]}
 />
 ```
 
+Each metric says which direction wins with `better`. The best value in a row gets a dot and medium weight, unless every candidate ties or there are fewer than two values. A missing value shows as a dash.
+
+Pass `vote` and `onVote` to collect a preference. `onVote` receives a candidate's `id`, `"tie"`, or `null` when the current choice is pressed again.
+
 ## Examples
 
-### Two prompt versions
+### Marking the differences
 
-Differences starts on, so the change between versions is the first thing a reviewer sees.
+Differences compares each answer with a baseline, word by word. Added words are tinted, removed words are struck through, and both are counted. The first answer is the baseline until someone chooses another.
 
 <ComponentPreview name="eval-compare-diff" previewClassName="h-auto min-h-[320px]" />
+
+### Formatted answers
+
+`renderOutput` draws each answer your way, here as [Markdown](/docs/ai/markdown). One score is missing, so that row has no best value. While Differences is on, answers go back to plain text.
+
+<ComponentPreview name="eval-compare-markdown" previewClassName="h-auto min-h-[420px]" />
+
+## Behavior
+
+### Several cases
+
+With `caseIndex`, `caseCount`, and `onCaseChange`, the header shows a switcher such as "Case 2 of 12", as in the first preview. Pass the new case's prompt and candidates when it changes.
+
+### Layout and limits
+
+Columns stack when the component is narrow. Very long answers are marked as entirely changed, so a large comparison does not freeze the page.
+
+## Accessibility
+
+The comparison is a group named "Comparison". Each candidate is an article named by its label. Added and removed words use `ins` and `del`. The scorecard is a table with row and column headers, and the best value is announced as best. Prefer and Differences are toggle buttons that report whether they are pressed, and a vote is announced.
+
+| Key | Action |
+| --- | --- |
+| <kbd>Tab</kbd> | Move across the switcher, Differences, the baseline links, and the votes |
+| <kbd>Enter</kbd> or <kbd>Space</kbd> | Press the focused control |
 
 ## API reference
 
@@ -139,9 +132,9 @@ Accepts native div props beyond those listed.
 | `defaultDiff` | `boolean` | `false` | Whether Differences starts on. |
 | `onDiffChange` | `(diff: boolean) => void` | None | Called when Differences is toggled. |
 | `baselineId` | `string` | First candidate | Controls the column the others are compared against. |
-| `defaultBaselineId` | `string` | None | The starting baseline. |
+| `defaultBaselineId` | `string` | First candidate | The starting baseline. |
 | `onBaselineChange` | `(id: string) => void` | None | Called when a person picks another baseline. |
-| `vote` | `string \| "tie" \| null` | None | The current preference. |
+| `vote` | `EvalVote` | None | The current preference. |
 | `onVote` | `(vote: EvalVote) => void` | None | Passing it shows Prefer and Tie. |
 | `caseIndex` | `number` | None | The current case, from zero. |
 | `caseCount` | `number` | None | How many cases there are. |
@@ -157,4 +150,5 @@ Accepts native div props beyond those listed.
 | `EvalMetric` | `key`, `label`, and optional `better` (`"higher"` or `"lower"`) and `format` |
 | `EvalAssertion` | `label`, `passed`, and an optional `detail` |
 | `WordDiffPart` | `type` (`"equal"`, `"added"`, or `"removed"`) and `text` |
-| `diffWords` | `(before: string, after: string) => WordDiffPart[]` |
+| `EvalVote` | A candidate's `id`, `"tie"`, or `null` |
+| `diffWords` | `(before: string, after: string) => WordDiffPart[]`, the same comparison for use elsewhere |

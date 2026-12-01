@@ -20,7 +20,6 @@ import {
 } from "@/registry/default/ui/select";
 
 const items = [
-  { label: "Select a framework", value: null },
   { label: "Next.js", value: "next" },
   { label: "Vite", value: "vite" },
   { label: "Astro", value: "astro" },
@@ -28,19 +27,33 @@ const items = [
 
 export default function SelectForm() {
   const [status, setStatus] = React.useState("");
+  const [error, setError] = React.useState("");
+  const triggerRef = React.useRef<HTMLButtonElement>(null);
   const onSubmit = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    const formData = new FormData(e.currentTarget);
-    setStatus(`Submitted framework: ${formData.get("framework")}.`);
+    const framework = new FormData(e.currentTarget).get("framework");
+    if (!framework) {
+      setStatus("");
+      setError("Select a framework.");
+      triggerRef.current?.focus();
+      return;
+    }
+    setError("");
+    setStatus(`Submitted framework: ${framework}.`);
   };
 
   return (
-    <Form onSubmit={onSubmit} className="grid w-full max-w-64 gap-4">
-      <Field>
+    <Form noValidate onSubmit={onSubmit} className="grid w-full max-w-64 gap-4">
+      <Field invalid={Boolean(error)}>
         <FieldLabel>Framework</FieldLabel>
-        <Select name="framework" items={items} required>
-          <SelectTrigger className="w-full">
-            <SelectValue />
+        <Select
+          name="framework"
+          items={items}
+          required
+          onValueChange={() => setError("")}
+        >
+          <SelectTrigger ref={triggerRef} className="w-full">
+            <SelectValue placeholder="Select a framework" />
           </SelectTrigger>
           <SelectPopup>
             {items.map(({ label, value }) => (
@@ -54,7 +67,7 @@ export default function SelectForm() {
           <FieldDescription>
             Choose the framework used by this project.
           </FieldDescription>
-          <FieldError>Select a framework.</FieldError>
+          <FieldError match={Boolean(error)}>{error}</FieldError>
         </FieldHelperSlot>
       </Field>
 

@@ -7,33 +7,13 @@ description: Mark each value as measured, estimated, provisional, forecast, or m
 
 ## Overview
 
-A chart can mix numbers that deserve different amounts of trust: closed months, a month that is still open, a projection, a gap. Data status lets you say which is which. You supply the status of each value, and every Honest UI chart draws it, lists it in a key beside the plot, and explains it in the tooltip.
+A chart can mix numbers that deserve different amounts of trust: closed months, a month that is still open, a projection, a gap. Data status lets you say which is which. You supply the status of each value, and the chart draws it, lists it in a key beside the plot, and explains it in the tooltip.
+
+It works on line, area, bar, pie, scatter, and heatmap charts.
 
 The charts never work a status out for you. A value with no status is drawn as an ordinary value and is not labelled "Measured". A range appears only where you supply both bounds.
 
-Data Status is the foundation of [Honest Charts](/docs/charts/honesty): marks for an open period, confidence bands, gaps, truncated axes, and sample sizes build on the same styles.
-
-## Statuses
-
-| Status | Use it for |
-| --- | --- |
-| `measured` | A value recorded from the source. |
-| `estimated` | A value that was calculated or modelled instead of recorded. |
-| `provisional` | A value that is incomplete or unconfirmed and can still change. |
-| `forecast` | A projection for a period that has not been recorded yet. |
-| `missing` | A point where no value was recorded. |
-
-Each chart draws a status with the mark it has room for. A missing value is a dashed ring wherever the plot has a place for it; a pie chart names it in the key and a scatter chart counts it there.
-
-| Status | Line and area | Bar and pie | Scatter | Heatmap |
-| --- | --- | --- | --- | --- |
-| `measured` | Solid stroke | Solid fill | Filled point | Plain cell |
-| `estimated` | Dotted stroke | Dotted fill with an outline | Ring with a centre dot | Dot in the cell's corner |
-| `provisional` | Short dashes | Hatched fill with an outline | Half-filled point | Slash in the cell's corner |
-| `forecast` | Long dashes | Empty shape with a dashed outline | Empty ring | Dashed outline inside the cell |
-| `missing` | A gap, with a ring on the baseline | No bar, with a ring on the baseline; a sector is named in the key | Not drawn; counted in the key | Empty cell with a ring |
-
-Status is shown with stroke, fill, and shape, and it is named in the key and the tooltip, so it does not depend on color. A heatmap cell keeps its color, because the color is the value.
+To mark a whole open period, a range, a gap, a truncated axis, or a small sample, see [Honest Charts](/docs/charts/honesty).
 
 ## Usage
 
@@ -49,11 +29,19 @@ const data = [
   { month: "December", revenue: null, status: "missing" },
 ];
 
-<LineChart data={data} config={chartConfig} xDataKey="month">
-  <LineChart.XAxis dataKey="month" />
-  <LineChart.Tooltip />
-  <LineChart.Line dataKey="revenue" statusKey="status" lowerKey="low" upperKey="high" />
-</LineChart>
+const chartConfig = {
+  revenue: { label: "Revenue ($k)", colors: { light: ["#2563eb"], dark: ["#60a5fa"] } },
+} satisfies ChartConfig;
+
+export function RevenueChart() {
+  return (
+    <LineChart data={data} config={chartConfig} className="h-72 w-full">
+      <LineChart.XAxis dataKey="month" />
+      <LineChart.Tooltip />
+      <LineChart.Line dataKey="revenue" statusKey="status" lowerKey="low" upperKey="high" />
+    </LineChart>
+  );
+}
 ```
 
 When a chart has several series, give each one its own fields, such as `webStatus` and `mobileStatus`. `AreaChart.Area` and `BarChart.Bar` take the same three props.
@@ -96,34 +84,65 @@ On line, area, bar, and scatter charts, a range is drawn as a whisker from the l
 
 A pie sector and a heatmap cell have no place to draw a whisker, so those charts report the range in the tooltip only.
 
-
 ## Examples
 
-### An estimated value and a missing value
+### Estimated and missing values
+
+One reading is estimated and one was never recorded. The line stops at the missing day instead of crossing it.
 
 <ComponentPreview title="statusKey with a gap" name="ex-data-status-gaps-echarts-line-chart" />
 
-### Area
+### Area chart
+
+Each series has its own status field, so one can be provisional while the other is measured.
 
 <ComponentPreview title="Two series with their own status fields" name="ex-data-status-echarts-area-chart" />
 
-### Bar
+### Bar chart
+
+Every status on one chart: solid, dotted, hatched, outlined, and missing.
 
 <ComponentPreview title="Every status on a grouped bar chart" name="ex-data-status-echarts-bar-chart" />
 
-### Pie
+### Pie chart
 
 A missing sector cannot be drawn, so the key names it. The remaining sectors are then shares of the known total, not of the whole.
 
 <ComponentPreview title="A donut with a missing sector" name="ex-data-status-echarts-pie-chart" />
 
-### Scatter
+### Scatter chart
+
+The shape of each point shows its status, and whiskers show the bounds of its y value.
 
 <ComponentPreview title="Point status with bounds on the y value" name="ex-data-status-echarts-scatter-chart" />
 
 ### Heatmap
 
+A small mark or outline on the cell shows its status, so the color still shows the value.
+
 <ComponentPreview title="Cell status over the value color" name="ex-data-status-echarts-heatmap" />
+
+## Statuses
+
+| Status | Use it for |
+| --- | --- |
+| `measured` | A value recorded from the source. |
+| `estimated` | A value that was calculated or modelled instead of recorded. |
+| `provisional` | A value that is incomplete or unconfirmed and can still change. |
+| `forecast` | A projection for a period that has not been recorded yet. |
+| `missing` | A point where no value was recorded. |
+
+Each chart draws a status with the mark it has room for. A missing value is a dashed ring wherever the plot has a place for it; a pie chart names it in the key and a scatter chart counts it there.
+
+| Status | Line and area | Bar and pie | Scatter | Heatmap |
+| --- | --- | --- | --- | --- |
+| `measured` | Solid stroke | Solid fill | Filled point | Plain cell |
+| `estimated` | Dotted stroke | Dotted fill with an outline | Ring with a centre dot | Dot in the cell's corner |
+| `provisional` | Short dashes | Hatched fill with an outline | Half-filled point | Slash in the cell's corner |
+| `forecast` | Long dashes | Empty shape with a dashed outline | Empty ring | Dashed outline inside the cell |
+| `missing` | A gap, with a ring on the baseline | No bar, with a ring on the baseline; a sector is named in the key | Not drawn; counted in the key | Empty cell with a ring |
+
+Status is shown with stroke, fill, and shape, and it is named in the key and the tooltip, so it does not depend on color. A heatmap cell keeps its color, because the color is the value.
 
 ## Behavior to know about
 
@@ -133,10 +152,6 @@ A missing sector cannot be drawn, so the key names it. The remaining sectors are
 - **Small marks.** Heatmap status marks need room. In a dense heatmap with cells only a few pixels wide, rely on the tooltip and a text summary.
 - **Stacked charts.** In a stacked chart, a range moves up with the series it belongs to. In an expanded area chart or a percent bar chart, ranges are not drawn, because bounds on a value are not bounds on its share. If any value in a category is missing, every share in that category is unknown and the category is left empty.
 - **Invalid input.** In development, the chart logs a console warning and skips the claim it cannot draw: a status that is not one of the five, a row marked `missing` that still has a value, a single bound, bounds that are out of order or exclude the value, or a scatter point whose x or y is not a number.
-
-## Accessibility
-
-The key is a list under the plot, or above it when the chart's legend sits at the bottom. Each entry carries its explanation for screen readers, and the default `ariaLabel` names the statuses in the chart. The plot itself is a canvas, and the tooltip is pointer-operated, so give readers a text summary or a data table that includes each value's status when the difference matters to a decision.
 
 ## Changing the text
 
@@ -162,7 +177,11 @@ const dataStatusText: DataStatusText = {
 </LineChart>
 ```
 
-## API Reference
+## Accessibility
+
+The key is a list under the plot, or above it when the chart's legend sits at the bottom. Each entry carries its explanation for screen readers, and the default `ariaLabel` names the statuses in the chart. The plot itself is a canvas, and the tooltip is pointer-operated, so give readers a text summary or a data table that includes each value's status when the difference matters to a decision.
+
+## API reference
 
 <ApiHeading>Line, Area, and Bar parts; PieChart and Heatmap roots</ApiHeading>
 
@@ -198,10 +217,10 @@ const dataStatusText: DataStatusText = {
   </ApiRow>
 </ApiTable>
 
-<ApiHeading>Every chart root</ApiHeading>
+<ApiHeading>Line, area, bar, pie, scatter, and heatmap roots</ApiHeading>
 
 <ApiTable>
   <ApiRow name="dataStatusText" type="DataStatusText">
-    Replacement text for the status labels and explanations, the key label, the range label, the label shown for a point with no value, and the count of points that are not shown.
+    Replacement text for the labels and explanations: `statuses` (each with `label` and `description`), `keyLabel`, `rangeLabel`, `rangeDescription`, `noValueLabel`, and `notShownLabel(count)`.
   </ApiRow>
 </ApiTable>

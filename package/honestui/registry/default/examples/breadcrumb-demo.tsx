@@ -27,7 +27,7 @@ export default function BreadcrumbDemo() {
         <BreadcrumbItem>
           <BreadcrumbLink render={<Link href="/" />}>
             <BreadcrumbIcon>
-              <HomeIcon aria-hidden="true" />
+              <HomeIcon aria-hidden="true" className="size-4" />
             </BreadcrumbIcon>
             Home
           </BreadcrumbLink>
@@ -48,7 +48,7 @@ export default function BreadcrumbDemo() {
                   <BreadcrumbDropdownItem render={<Link href="/docs" />} />
                 }
               >
-                Docs
+                Documentation
               </MenuItem>
               <MenuItem
                 render={

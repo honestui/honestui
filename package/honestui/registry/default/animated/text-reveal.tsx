@@ -78,6 +78,8 @@ export function TextReveal({
         return (
           <span key={lineKey} className="block">
             {units.map((unit, i) => {
+              // A space inside an inline-block collapses to nothing.
+              if (split === "char" && /^\s$/.test(unit)) return unit;
               const d = delay + (lineOffsets[lineIndex] + i) * stagger;
               const unitKey = `${unit}-${i}`;
               const initial = reduce

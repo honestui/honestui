@@ -97,6 +97,8 @@ export type AuditLogLabels = {
   categories: string
   loadMore: string
   loading: string
+  /** Shown beside the button when `onLoadMore` rejects. */
+  loadFailed: string
   empty: string
   emptyFiltered: string
   clearFilters: string

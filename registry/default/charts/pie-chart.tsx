@@ -1,6 +1,7 @@
 "use client";
 
 import {
+  ChartIcons,
   resolveTooltipPosition,
   roundnessClass,
   tooltipIndicatorHtml,
@@ -562,7 +563,7 @@ function createTooltipFormatter(ctx: OptionBuildContext) {
 
     const point = typeof p.dataIndex === "number" ? points?.[p.dataIndex] : undefined;
     const row = tooltipRow({
-      indicatorHtml: tooltipIndicatorHtml(name, colorsCount),
+      indicatorHtml: tooltipIndicatorHtml(name, colorsCount, item?.icon),
       labelText,
       valueText: value,
       dimmed,
@@ -1135,6 +1136,7 @@ export function PieChart<TData extends Record<string, unknown>>({
       aria-busy={isLoading}
     >
       <style dangerouslySetInnerHTML={{ __html: css }} />
+      <ChartIcons config={config} />
 
       {statusKeyOnTop && statusKeyNode}
 

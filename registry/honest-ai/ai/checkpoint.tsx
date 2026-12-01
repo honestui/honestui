@@ -11,7 +11,7 @@ import {
 import { cn } from "@/lib/utils"
 import { Button } from "@/registry/default/ui/button"
 
-export type CheckpointStatus = "available" | "restoring" | "restored"
+export type CheckpointStatus = "available" | "restoring" | "restored" | "failed"
 
 export type CheckpointLabels = {
   restore: string
@@ -21,6 +21,8 @@ export type CheckpointLabels = {
   confirm: string
   restoring: string
   restored: string
+  /** Shown beside Restore when `onRestore` rejects. */
+  failed: string
   current: string
   listTitle: string
 }
@@ -32,6 +34,7 @@ export const defaultCheckpointLabels: CheckpointLabels = {
   confirm: "Discard the changes made after this?",
   restoring: "Restoring",
   restored: "Restored",
+  failed: "Could not restore.",
   current: "Current",
   listTitle: "Checkpoints",
 }
@@ -45,11 +48,13 @@ type RestoreHandler = () => void | Promise<unknown>
 
 /**
  * Restore with a confirm step. A handler that returns a promise shows
- * Restoring until it settles; a status you pass wins over that.
+ * Restoring until it settles, and says so if it rejects; a status you pass
+ * wins over that.
  */
 function useRestore(onRestore: RestoreHandler | undefined, statusProp: CheckpointStatus | undefined) {
   const [confirming, setConfirming] = React.useState(false)
   const [pending, setPending] = React.useState(false)
+  const [failed, setFailed] = React.useState(false)
   const mounted = React.useRef(true)
   React.useEffect(() => {
     mounted.current = true
@@ -58,20 +63,29 @@ function useRestore(onRestore: RestoreHandler | undefined, statusProp: Checkpoin
     }
   }, [])
 
-  const status: CheckpointStatus = statusProp ?? (pending ? "restoring" : "available")
+  const status: CheckpointStatus = statusProp ?? (pending ? "restoring" : failed ? "failed" : "available")
 
   const restore = React.useCallback(() => {
     setConfirming(false)
+    setFailed(false)
     const result = onRestore?.()
     if (result && typeof (result as Promise<unknown>).then === "function") {
       setPending(true)
-      ;(result as Promise<unknown>).finally(() => {
-        if (mounted.current) setPending(false)
-      })
+      const settle = (didFail: boolean) => {
+        if (!mounted.current) return
+        setPending(false)
+        setFailed(didFail)
+      }
+      ;(result as Promise<unknown>).then(
+        () => settle(false),
+        () => settle(true)
+      )
     }
   }, [onRestore])
 
-  return { status, confirming: confirming && status === "available", setConfirming, restore }
+  const canRestore = status === "available" || status === "failed"
+
+  return { status, confirming: confirming && canRestore, setConfirming, restore }
 }
 
 function RestoreControls({
@@ -93,14 +107,22 @@ function RestoreControls({
 }) {
   const rootRef = React.useRef<HTMLSpanElement>(null)
   const wasConfirming = React.useRef(false)
+  const wasRestoring = React.useRef(false)
 
   React.useEffect(() => {
     // Focus follows the step, so the keyboard never lands on a removed button.
     const focus = (slot: string) =>
       rootRef.current?.querySelector<HTMLElement>(`[data-slot="${slot}"]`)?.focus()
     if (confirming) focus("checkpoint-confirm-restore")
-    else if (wasConfirming.current && status === "available") focus("checkpoint-restore")
+    else if (
+      (wasConfirming.current && (status === "available" || status === "failed")) ||
+      // The confirm step took the focus with it, so a failed restore returns it.
+      (wasRestoring.current && status === "failed" && document.activeElement === document.body)
+    ) {
+      focus("checkpoint-restore")
+    }
     wasConfirming.current = confirming
+    wasRestoring.current = status === "restoring"
   }, [confirming, status])
 
   return (
@@ -176,7 +198,7 @@ function RestoreControls({
     )
   }
 
-  return (
+  const restoreButton = (
     <Button
       variant="ghost"
       size="xs"
@@ -188,6 +210,21 @@ function RestoreControls({
       <RestoreIcon aria-hidden="true" />
       {labels.restore}
     </Button>
+  )
+
+  if (status !== "failed") return restoreButton
+
+  return (
+    <div className="ms-auto flex min-w-0 shrink-0 flex-wrap items-center justify-end gap-[var(--hui-space-2)]">
+      <span
+        role="alert"
+        data-slot="checkpoint-failed"
+        className={cn("text-[var(--hui-color-foreground-danger-primary)]", metaText)}
+      >
+        {labels.failed}
+      </span>
+      {restoreButton}
+    </div>
   )
   }
 }

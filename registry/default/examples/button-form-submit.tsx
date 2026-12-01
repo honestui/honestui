@@ -24,7 +24,15 @@ export default function ButtonFormSubmit() {
       </Field>
       <div className="flex gap-3">
         <Button type="submit">Create profile</Button>
-        <Button variant="ghost">Cancel</Button>
+        <Button
+          variant="ghost"
+          onClick={(event) => {
+            event.currentTarget.form?.reset();
+            setSubmittedName("");
+          }}
+        >
+          Cancel
+        </Button>
       </div>
       <p
         aria-live="polite"

@@ -1,21 +1,3 @@
-<svg
-  xmlns="http://www.w3.org/2000/svg"
-  viewBox="0 0 530 569"
-  fill="none"
-  role="img"
-  aria-labelledby="honest-ui-mark-title"
->
-  <title id="honest-ui-mark-title">Honest UI</title>
-  <path
-    fill="currentColor"
-    d="M0 0h362v115H112v453H0V0Z"
-  />
-  <path
-    fill="currentColor"
-    d="M419 0h111v115H419V0Z"
-  />
-  <path
-    fill="currentColor"
-    d="M419 181h111v388H168V451h251V181Z"
-  />
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" fill="#2457e5" role="img" aria-label="Honest UI">
+  <path id="mark" d="M2 2H10V6A6 6 0 0 0 22 6V2H30V6A14 14 0 0 1 2 6ZM2 13.75A16 16 0 0 0 10 20.83V30H2ZM30 13.75A16 16 0 0 1 22 20.83V30H30Z"/>
 </svg>

@@ -1,15 +1,15 @@
 ---
 title: Number Ticker
-description: Roll changing digits independently while preserving place value, with decimals, signs, and Intl formatting.
+description: A number whose digits roll to their new values, with decimals, signs, and currency.
 ---
 
 <ComponentPreview name="number-ticker-demo" />
 
 ## Overview
 
-Number Ticker animates each numeric place without re-keying the rest of the value, like an odometer. Use it for metrics whose changes matter, such as balances, counts, scores, prices, or progress totals.
+Number Ticker shows a number whose digits roll to new values, like an odometer. Only the digits that change move. Use it for figures whose changes matter, such as balances, scores, prices, or totals.
 
-Decimal places roll independently like whole ones. Negative values show a minus sign that slides open and closed as the value crosses zero, so the digits never shift one place sideways.
+Show a plain number when the value changes many times a second, because rolling digits can't be read.
 
 ## Installation
 
@@ -20,47 +20,49 @@ Decimal places roll independently like whole ones. Negative values show a minus 
 ```tsx
 import { NumberTicker } from "@/components/animated/number-ticker"
 
-<NumberTicker value={8360} prefix="$" locale />
+export function WeeklySales() {
+  return <NumberTicker value={8360} prefix="$" locale />
+}
 ```
 
-Decimals, negative values, and Intl formats:
+The number rolls up from zero when it first scrolls into view, then rolls to each new `value`. Values are rounded to whole numbers unless you set `decimals`.
 
-```tsx
-<NumberTicker value={-3.15} decimals={2} suffix="%" />
-
-<NumberTicker
-  value={1284000}
-  locales="en-US"
-  formatOptions={{ notation: "compact", maximumFractionDigits: 1 }}
-/>
-```
+Set `locales` whenever you use `locale` or `formatOptions` in server-rendered pages. Otherwise the server and the browser may format the number differently.
 
 ## Examples
 
 ### Decimals, signs, and compact notation
 
-Step a percentage across zero and grow a compact count. The sign fades in and out, and the fractional places roll with the whole ones.
+`decimals={2}` keeps two places, and a minus sign slides in below zero. `formatOptions` shortens the visitor count to millions.
 
-<ComponentPreview name="number-ticker-sliding-demo" />
+<ComponentPreview name="number-ticker-sliding-demo" previewClassName="h-auto min-h-[240px]" />
+
+### Monthly and yearly prices
+
+A shorter `duration` keeps the prices in step with the checkbox.
+
+<ComponentPreview name="number-ticker-pricing" previewClassName="h-auto min-h-[280px]" />
 
 ## Accessibility
 
-Assistive technology receives the complete formatted value, including the sign, instead of individual visual digits. Keep updates at a readable pace and avoid using rapid rolls for critical live data.
+Screen readers get the whole formatted value, including the sign, instead of separate digits. Changes are not announced; repeat an important one in an element with `role="status"`. With reduced motion, digits change at once.
 
-## API Reference
+## API reference
 
 <ApiTable>
-  <ApiRow name="value" type="number" required>Value to display, rounded to an integer.</ApiRow>
-  <ApiRow name="pad" type="number">Minimum number of digits.</ApiRow>
+  <ApiRow name="value" type="number" required>Value to display, rounded to `decimals` places.</ApiRow>
+  <ApiRow name="pad" type="number">Minimum length of the whole part. Shorter values get leading zeros.</ApiRow>
   <ApiRow name="duration" type="number" default="0.9">Per-digit roll duration in seconds.</ApiRow>
-  <ApiRow name="stagger" type="number" default="0.04">Delay between digit places.</ApiRow>
+  <ApiRow name="stagger" type="number" default="0.04">Seconds between digits on the first roll.</ApiRow>
   <ApiRow name="prefix" type="string">Text before the value.</ApiRow>
   <ApiRow name="suffix" type="string">Text after the value.</ApiRow>
-  <ApiRow name="locale" type="boolean">Adds locale group separators.</ApiRow>
+  <ApiRow name="locale" type="boolean">Adds group separators, such as the comma in 8,360.</ApiRow>
   <ApiRow name="decimals" type="number" default="0">Fixed decimal places. The value is rounded to this many places, and each place rolls independently.</ApiRow>
   <ApiRow name="formatOptions" type="Intl.NumberFormatOptions">Intl options such as `{ notation: "compact" }`. Applied to the absolute value; the sign is drawn separately.</ApiRow>
   <ApiRow name="locales" type="string | string[]">Locale for `locale` and `formatOptions`. Set it to keep server and client output identical.</ApiRow>
-  <ApiRow name="format" type="(value: number) => string">Custom formatter for the absolute value. Client-only.</ApiRow>
+  <ApiRow name="format" type="(value: number) => string">Custom formatter for the absolute value. Can't be passed from a server component.</ApiRow>
   <ApiRow name="startOnView" type="boolean" default="true">Rolls in once the element scrolls into view.</ApiRow>
   <ApiRow name="blur" type="boolean" default="false">Adds a small blur during rolls.</ApiRow>
+  <ApiRow name="className" type="string">Class for the root element.</ApiRow>
+  <ApiRow name="digitClassName" type="string">Class for every digit.</ApiRow>
 </ApiTable>

@@ -1,6 +1,6 @@
 ---
 title: Select
-description: Choose one value from a known list in a compact popup.
+description: A compact control that opens a list so people can choose from a fixed set of options.
 
 links:
   doc: https://base-ui.com/react/components/select#api-reference
@@ -10,57 +10,16 @@ links:
 
 ## Overview
 
-Select lets people choose exactly one value from a closed list without spending page space showing every option. The trigger shows the current choice; the popup holds the full set.
+Select shows the current choice and opens a list of the others. Use it in forms and settings when the options are known and there is no room to show them all.
 
-Choosing between the value controls is a real decision, so here is the whole map:
-
-- **2–5 options where seeing all of them helps** — use Radio Group. Radio buttons show every choice at once and make the current state visible without interaction.
-- **One value from a short-to-medium closed list** — Select. This component.
-- **A long or searchable list** — Combobox. It filters as people type.
-- **Values that do not exist on any list yet** — Tags Input or Autocomplete. A select only ever accepts what you gave it.
-- **Running commands** (open, delete, navigate) — Menu, not Select. A select chooses values; it does not perform actions.
-- **On/off states** — Switch. "Enabled / Disabled" as two select options forces an extra click to learn what is already knowable.
-
-## Anatomy
-
-A select has a trigger (the closed control showing the current value), a popup listing options, and optionally grouped options with labels. The trigger's label belongs above it as static text; see [Don't do this](#dont-do-this).
-
-The trigger sizes itself to its content, so long values widen it deliberately rather than truncating silently — give it a `className` width when it lives in a fixed layout.
-
-## Behavior
-
-**Keyboard.**
-
-| Key | Result |
+| You need | Use |
 | --- | --- |
-| <kbd>Enter</kbd> / <kbd>Space</kbd> / <kbd>ArrowDown</kbd> | Open the popup |
-| <kbd>ArrowUp</kbd> / <kbd>ArrowDown</kbd> | Move between options |
-| Character keys | Typeahead — jump to options starting with those letters |
-| <kbd>Enter</kbd> | Choose the highlighted option and close |
-| <kbd>Escape</kbd> | Close without changing the value |
-| <kbd>Tab</kbd> | Close the popup and leave the control |
-
-**Opening never commits.** Browsing options with the keyboard changes the highlight, not the value. The value changes only on explicit selection — someone can open the popup to look, press <kbd>Escape</kbd>, and their original setting is intact.
-
-**Grouping.** Use `SelectGroup` with `SelectGroupLabel` past about ten options. Group labels are announced by screen readers, giving structure that a flat list of twenty items lacks.
-
-**Multiple values.** Select handles a multiple mode for compact tag-style choices; for anything user-facing where each selection deserves visibility, prefer MultiSelect from the Product family.
-
-## States
-
-**Disabled** selects are skipped by keyboard focus and excluded from submission. **Read-only data that must submit** has no place in a select at all — render text instead; a control that cannot be changed should not look changeable.
-
-**Invalid.** Setting `aria-invalid="true"` switches the trigger border to the danger color and announces the state to assistive technology. Pair it with an error message tied via `aria-describedby` that says what to choose and why.
-
-**Empty.** An unchosen required select shows its placeholder ("Choose a region…"). That placeholder disappears the moment a value exists — which is correct for a trigger, and exactly why it cannot replace a label.
-
-## Accessibility
-
-The trigger carries its accessible name from your visible label (`Label` + `htmlFor`, or a Field wrapper). Options are announced with their selected/checked state and group labels. The popup implements the standard listbox keyboard model shown above; focus returns to the trigger when it closes.
-
-Typeahead matches from the start of option labels, so option copy matters for keyboard speed: "United States" is findable under U, "US-based customers" is not.
-
-Colors come from tokens and adapt to both themes automatically — trigger, popup, and highlighted-option states included. The popup positions with collision handling and mirrors correctly in RTL, including typeahead matching against the option text as written. Option rows are sized for touch through the same spacing scale as other controls; very long option labels wrap inside the popup rather than overflowing.
+| 2 to 5 options people should see at once | [Radio Group](/docs/components/radio-group) |
+| One choice from a short or medium list | Select |
+| A long list, async results, or a "no results" message | [Combobox](/docs/components/combobox) |
+| Free text with suggestions | [Autocomplete](/docs/components/autocomplete) |
+| Commands such as Duplicate or Delete | [Menu](/docs/components/menu) |
+| On or off | [Switch](/docs/components/switch) |
 
 ## Installation
 
@@ -83,12 +42,14 @@ Colors come from tokens and adapt to both themes automatically — trigger, popu
 <Step>Install the following dependencies:</Step>
 
 ```bash
-npm install @base-ui/react
+npm install @base-ui/react class-variance-authority honestui
 ```
 
 <Step>Copy and paste the following code into your project.</Step>
 
 <ComponentSource name="select" title="components/ui/select.tsx" />
+
+<Step>Add [Checkbox](/docs/components/checkbox) and [Density](/docs/components/density), which Select uses.</Step>
 
 <Step>Update the import paths to match your project setup.</Step>
 
@@ -101,7 +62,7 @@ npm install @base-ui/react
 ## Usage
 
 ```tsx
-import { Label } from "@/components/ui/label";
+import { Field, FieldLabel } from "@/components/ui/field";
 import {
   Select,
   SelectItem,
@@ -112,101 +73,207 @@ import {
 ```
 
 ```tsx
-<Select items={regions} defaultValue={null}>
-  <SelectTrigger className="w-full">
-    <SelectValue />
-  </SelectTrigger>
-  <SelectPopup>
-    {regions.map((region) => (
-      <SelectItem key={region.value} value={region.value}>
-        {region.label}
-      </SelectItem>
-    ))}
-  </SelectPopup>
-</Select>
+const regions = [
+  { label: "US East", value: "us-east" },
+  { label: "EU West", value: "eu-west" },
+  { label: "Asia Pacific", value: "ap-south" },
+];
+
+<Field>
+  <FieldLabel>Region</FieldLabel>
+  <Select items={regions} name="region">
+    <SelectTrigger className="w-full">
+      <SelectValue placeholder="Select a region" />
+    </SelectTrigger>
+    <SelectPopup>
+      {regions.map((region) => (
+        <SelectItem key={region.value} value={region.value}>
+          {region.label}
+        </SelectItem>
+      ))}
+    </SelectPopup>
+  </Select>
+</Field>
 ```
+
+- Pass `items` so the trigger can show the label of the selected value before the list opens.
+- Values are strings. Numbers are converted to strings, and `null` means no choice.
+- The trigger is as wide as its content. Give it a width class in a fixed layout.
+- To control the value, pass `value` and `onValueChange`.
+
+## Examples
+
+### Sizes and variants
+
+Three sizes match the heights of buttons and inputs. The outline variant is the default. Use `variant="text"` inside toolbars and dense rows, where a border would add noise.
+
+<ComponentPreview name="select-sizes" />
+
+### With icons
+
+Pass `leadingIcon` in `items` and on each `SelectItem`. The selected icon also appears in the trigger.
+
+<ComponentPreview name="select-with-icons" />
+
+### Grouped options
+
+Group related options once a list passes about ten. Screen readers announce each group label.
+
+<ComponentPreview name="select-with-groups" />
+
+### Multiple choices
+
+With `multiple`, the trigger shows a chip for each choice and a count for the ones that do not fit. The list stays open while people choose.
+
+<ComponentPreview name="select-multiple" />
+
+### Searchable
+
+`autocomplete` adds a search field to the list. It matches any part of an option's label or value. Leave out `items` here and let the options filter themselves.
+
+<ComponentPreview name="select-searchable" />
+
+### States
+
+An option can be unavailable on its own. A disabled select cannot be focused and does not submit. A read-only select can be focused and does submit.
+
+<ComponentPreview name="select-disabled" />
+
+### Inside a form
+
+[Field](/docs/components/field) connects the label, hint, and error. Submit the form without a choice to see the error.
+
+<ComponentPreview name="select-form" />
+
+## Anatomy
+
+<Anatomy title="Select">
+  <AnatomyItem name="SelectTrigger" description="The closed control">
+    <AnatomyItem name="SelectValue" description="The current choice, or the placeholder" />
+  </AnatomyItem>
+  <AnatomyItem name="SelectPopup" description="The list that opens">
+    <AnatomyItem name="SelectGroup" description="Optional set of related options">
+      <AnatomyItem name="SelectGroupLabel" description="The name of the set" />
+      <AnatomyItem name="SelectItem" description="One option" />
+    </AnatomyItem>
+    <AnatomyItem name="SelectSeparator" description="A line between groups" />
+  </AnatomyItem>
+</Anatomy>
+
+## Accessibility
+
+Moving through the open list changes the highlight, not the value. Focus returns to the trigger when the list closes.
+
+| Key | Result |
+| --- | --- |
+| <kbd>Enter</kbd>, <kbd>Space</kbd>, <kbd>↑</kbd>, <kbd>↓</kbd> on the trigger | Open the list |
+| <kbd>↑</kbd> / <kbd>↓</kbd> in the list | Move between options |
+| Letters in the list | Jump to an option that starts with them |
+| Letters on the closed trigger | Choose a matching option (single select only) |
+| <kbd>Enter</kbd> | Choose the highlighted option |
+| <kbd>Escape</kbd> | Close without changing the value |
+
+- Give every select a visible label with `Field` and `FieldLabel`. Use `aria-label` on `SelectTrigger` when there is no room for one.
+- Start labels with the word people will type. "United States" is found under U.
 
 ## Don't do this
 
-### A binary choice behind a popup
+### Using the placeholder as the label
 
 ```tsx
 // Bad
-<Select items={[{ label: "Enabled", value: "on" }, { label: "Disabled", value: "off" }]} />
+<Select items={sizes}>
+  <SelectTrigger><SelectValue placeholder="Size" /></SelectTrigger>
+  <SelectPopup>{options}</SelectPopup>
+</Select>
 ```
 
 ```tsx
 // Good
-<Switch defaultChecked /> Notifications
+<Field>
+  <FieldLabel>Size</FieldLabel>
+  <Select items={sizes}>
+    <SelectTrigger><SelectValue placeholder="Select a size" /></SelectTrigger>
+    <SelectPopup>{options}</SelectPopup>
+  </Select>
+</Field>
 ```
 
-Two options do not need opening anything. A switch shows its state from across the room; a collapsed select hides the answer until clicked, costs two interactions to change, and reads like there might be more options hiding in there.
+The placeholder disappears after a choice, and then nothing says what the field is for.
 
-### The placeholder doing the label's job
+### Running actions from a select
 
 ```tsx
 // Bad
-<Select items={sizes} defaultValue={null} />
-// trigger shows "Choose size…" — until it doesn't
-```
-
-```tsx
-// Good
-<Label htmlFor={id}>Size</Label>
-<Select id-linked items={sizes} defaultValue={null} />
-```
-
-Once someone chooses, the trigger shows the value and "Choose size…" is gone forever. Anyone returning to the form — or filling in the third similar field in a row — can no longer tell what the control asks for. Screen readers also may not announce a placeholder as the field's name. Keep a permanent label.
-
-### Actions dressed up as values
-
-```tsx
-// Bad
-<Select items={[
-  { label: "Duplicate project", value: "duplicate" },
-  { label: "Delete project…", value: "delete" },
-]} onChange={(value) => runAction(value)} />
+<Select
+  items={[{ label: "Delete project", value: "delete" }]}
+  onValueChange={runAction}
+>
+  {trigger}
+</Select>
 ```
 
 ```tsx
 // Good
 <Menu>
-  <MenuTrigger render={<Button variant="outline" />}>Project actions</MenuTrigger>
-  <MenuPopup>{/* Duplicate, Delete… */}</MenuPopup>
+  <MenuTrigger render={<Button variant="outline" />}>Project</MenuTrigger>
+  <MenuPopup>
+    <MenuItem onClick={deleteProject}>Delete project</MenuItem>
+  </MenuPopup>
 </Menu>
 ```
 
-A select answers "which value does this field hold?" — after choosing Delete, the field would claim to *hold* deletion, which is nonsense. Menus run commands and close; selects commit state. People also expect a select's popup to reopen showing their "choice", and an action breaks that model mid-flow.
-
-## Examples
-
-### Groups, alignment, and sizes
-
-<ComponentPreview name="select-with-groups" />
-
-### Disabled
-
-<ComponentPreview name="select-disabled" />
-
-### In a form
-
-Validation wiring comes from Field — the select reports invalid state automatically.
-
-<ComponentPreview name="select-form" />
-
-### Multiple values
-
-<ComponentPreview name="select-multiple" />
+A select keeps showing the last choice, so the control would read "Delete project" after it ran.
 
 ## API reference
 
-`Select` accepts Base UI Select props plus Honest UI additions:
+### `Select`
 
-| Prop | Values | Default |
-| --- | --- | --- |
-| `items` | `{ label: string; value: unknown }[]` | — |
-| `multiple` | boolean | `false` |
+Accepts Base UI Select root props such as `open`, `name`, `required`, `disabled`, and `readOnly`, plus:
 
-Parts: `SelectTrigger`, `SelectValue`, `SelectPopup`, `SelectItem`, `SelectGroup`, `SelectGroupLabel`. Native attributes such as `disabled`, `required`, and `name` pass through; validation state follows `aria-invalid`.
+| Prop | Values | Default | Description |
+| --- | --- | --- | --- |
+| `items` | `{ label, value, leadingIcon? }[]`, or an object of value to label | none | Labels and icons the trigger shows for the selected value |
+| `value` / `defaultValue` | `string`, `null`, or `string[]` with `multiple` | none | The selected value |
+| `onValueChange` | `(value) => void` | none | Called with the new value |
+| `multiple` | boolean | `false` | Allows several values |
+| `autocomplete` | boolean | `false` | Adds a search field to the list |
+| `autocompleteMode` | `"auto"`, `"manual"` | `"auto"` | `manual` leaves filtering to you. Update the options from `onSearch` |
+| `searchValue` / `defaultSearchValue` | string | `""` | The search text |
+| `onSearch` | `(value: string) => void` | none | Called when the search text changes |
+
+### `SelectTrigger`
+
+| Prop | Values | Default | Description |
+| --- | --- | --- | --- |
+| `size` | `"sm"`, `"default"`, `"lg"` | `"default"` | Height of the control. `small` and `medium` are accepted as aliases |
+| `variant` | `"outline"`, `"text"` | `"outline"` | Bordered or borderless |
+
+### `SelectValue`
+
+| Prop | Values | Default | Description |
+| --- | --- | --- | --- |
+| `placeholder` | string | none | Shown when nothing is selected |
+| `children` | node, or `(item) => ReactNode` | none | Replaces how a selected value is shown. With `multiple`, the function receives an array |
+
+### `SelectPopup`
+
+| Prop | Values | Default | Description |
+| --- | --- | --- | --- |
+| `side` | `"top"`, `"right"`, `"bottom"`, `"left"`, `"inline-start"`, `"inline-end"` | `"bottom"` | Side of the trigger to open on |
+| `align` | `"start"`, `"center"`, `"end"` | `"start"` | Alignment with the trigger |
+| `sideOffset` | number | `4` | Pixels between the trigger and the list |
+| `alignItemWithTrigger` | boolean | `false` | Opens with the selected option on top of the trigger |
+| `searchPlaceholder` | string | `"Search..."` | Placeholder of the search field when `autocomplete` is set |
+
+### `SelectItem`
+
+| Prop | Values | Default | Description |
+| --- | --- | --- | --- |
+| `value` | string or `null` | none | The value this option sets. `null` clears the choice |
+| `leadingIcon` | ReactNode | none | Icon before the label |
+| `disabled` | boolean | `false` | Makes this option unavailable |
+
+`SelectContent` and `SelectLabel` are other names for `SelectPopup` and `SelectGroupLabel`.
 
 See the [Base UI Select API](https://base-ui.com/react/components/select#api-reference).

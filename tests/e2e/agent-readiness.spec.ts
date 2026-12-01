@@ -633,6 +633,7 @@ test("publishes only verified organization contact data", async ({ page }) => {
   await page.goto("/");
   const graph = await page
     .locator('script[type="application/ld+json"]')
+    .first()
     .evaluate((script) => JSON.parse(script.textContent ?? "{}"));
   const organization = graph["@graph"].find(
     (entry: Record<string, unknown>) => entry["@type"] === "Organization",
@@ -687,7 +688,7 @@ test("negotiates Markdown by quality and varies cache entries by Accept", async 
   expect(markdownHome.status()).toBe(200);
   expect(markdownHome.headers()["content-type"]).toContain("text/markdown");
   expectNegotiatedVaryHeader(markdownHome.headers());
-  expect(await markdownHome.text()).toContain("# Honest UI — Source-First React Components");
+  expect(await markdownHome.text()).toContain("# Honest UI: Open-source React component library");
 
   const markdownDocs = await request.get("/docs/get-started", {
     headers: { accept: "text/markdown" },
@@ -724,4 +725,51 @@ test("returns a Markdown 404 for a missing negotiated documentation page", async
   expect(markdown).toContain("# 404: Documentation page not found");
   expect(markdown).toContain("/llms.txt");
   expect(markdown).toContain("/sitemap.xml");
+});
+
+test("describes the homepage to search and answer engines without drift", async ({
+  page,
+  request,
+}) => {
+  await page.goto("/");
+
+  const title = await page.title();
+  expect(title.length).toBeGreaterThanOrEqual(30);
+  expect(title.length).toBeLessThanOrEqual(60);
+  const meta = (selector: string) => page.locator(selector).getAttribute("content");
+  const description = (await meta('meta[name="description"]'))!;
+  expect(description.length).toBeGreaterThanOrEqual(110);
+  expect(description.length).toBeLessThanOrEqual(160);
+  expect(await meta('meta[property="og:title"]')).toBe(title);
+  expect(await meta('meta[name="twitter:description"]')).toBe(description);
+  await expect(page.locator("h1")).toHaveCount(1);
+  await expect(page.locator('link[rel="canonical"]')).toHaveCount(1);
+
+  // The card every shared link depends on has to exist.
+  const image = new URL((await meta('meta[property="og:image"]'))!).pathname;
+  const card = await request.get(image);
+  expect(card.status(), image).toBe(200);
+  expect(card.headers()["content-type"]).toBe("image/png");
+
+  const graphs = await page
+    .locator('script[type="application/ld+json"]')
+    .evaluateAll((scripts) => scripts.map((script) => JSON.parse(script.textContent ?? "{}")));
+  const entities: Record<string, unknown>[] = graphs.flatMap((graph) => graph["@graph"]);
+  const ids = new Set(entities.map((entity) => entity["@id"]));
+  const references = [...JSON.stringify(graphs).matchAll(/\{"@id":"([^"]+)"\}/g)].map(([, id]) => id);
+  for (const id of references) expect(ids, id).toContain(id);
+
+  // Every structured answer is text a reader can find on the page and in index.md.
+  const faq = entities.find((entity) => entity["@type"] === "FAQPage") as {
+    mainEntity: { name: string; acceptedAnswer: { text: string } }[];
+  };
+  const visible = (await page.locator("main").textContent())!;
+  const markdown = await (await request.get("/index.md")).text();
+  expect(faq.mainEntity.length).toBeGreaterThanOrEqual(5);
+  for (const { name, acceptedAnswer } of faq.mainEntity) {
+    for (const text of [name, acceptedAnswer.text]) {
+      expect(visible).toContain(text);
+      expect(markdown).toContain(text);
+    }
+  }
 });

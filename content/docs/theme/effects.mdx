@@ -1,15 +1,13 @@
 ---
 title: Effects
-description: Use Honest UI's shadow, focus, pressed-state, motion, and blur tokens without compromising feedback or accessibility.
+description: The shadows, focus outlines, motion, and blur that components share.
 ---
 
-Effects explain depth, focus, and change. Honest UI gives these decisions named tokens so a popover, button, and dialog can use the same visual language without copying long shadow or transition values.
-
-Use effects to reinforce behavior. They should not be the only way a person can identify a state or understand what changed.
+Effects show what is in front, what has focus, and what just changed. Use them to support a label or state, not to replace one.
 
 ## Shadows
 
-Shadows resolve to different values in light and dark themes. The role stays the same, while the shadow color and intensity adapt to the active surface.
+Shadows adapt to light and dark. Use the smallest one that separates a surface from what is behind it.
 
 <TokenTable
   caption="Honest UI shadow tokens"
@@ -24,11 +22,9 @@ Shadows resolve to different values in light and dark themes. The role stays the
   ]}
 />
 
-Elevation is relational. A floating surface only needs enough separation to remain understandable against the surfaces beneath it.
-
 ## Focus and pressed feedback
 
-Focus tokens keep keyboard indicators consistent. Use the outline form for most controls and the shadow form for a borderless text-entry surface where an outline would not fit the component structure.
+The outline that shows keyboard focus. Use the outline form for most controls, and the shadow form for text fields without a border.
 
 <TokenTable
   caption="Honest UI focus and pressed-state tokens"
@@ -43,11 +39,11 @@ Focus tokens keep keyboard indicators consistent. Use the outline form for most 
   ]}
 />
 
-Never remove the visible focus indicator without replacing it. Confirm that the complete control remains visible at 200% and 400% zoom and that the ring is not hidden by clipping, sticky content, or an overlay.
+Never remove the focus outline without replacing it, and make sure nothing clips or covers it.
 
 ## Motion
 
-The duration and easing tokens cover the interaction speeds used by Honest UI components.
+The speeds and curves that components use.
 
 <TokenTable
   caption="Honest UI duration tokens"
@@ -72,7 +68,7 @@ The duration and easing tokens cover the interaction speeds used by Honest UI co
   ]}
 />
 
-Wrap nonessential motion in a reduced-motion query. The state change must remain understandable when the transition is removed.
+Use `motion-safe:` so people who prefer reduced motion do not get the animation:
 
 ```tsx
 <button
@@ -88,9 +84,9 @@ Wrap nonessential motion in a reduced-motion query. The state change must remain
 
 ## Blur
 
-Blur tokens are filters, not distances. Apply them to `filter` or `backdrop-filter` and provide an opaque-enough surface or fallback so content remains legible when backdrop filtering is unavailable.
+Blur tokens are complete filter values, for `filter` or `backdrop-filter`. Each preview keeps the left half sharp and applies the listed backdrop blur to the right half.
 
-Each preview keeps the left half sharp and applies the listed backdrop blur to the right half.
+Keep a background color behind the content, as below, so it stays readable where blur is not supported.
 
 <TokenTable
   caption="Honest UI blur tokens"
@@ -114,11 +110,3 @@ Each preview keeps the left half sharp and applies the listed backdrop blur to t
   "
 />
 ```
-
-## Practical guidance
-
-- Use the lowest elevation that communicates the layer relationship.
-- Keep focus feedback immediate and visible; do not animate it into view.
-- Do not place moving blur behind text if it reduces readability or increases distraction.
-- Pause or remove looping decorative animation, and honor `prefers-reduced-motion`.
-- Verify dark theme, forced colors, keyboard focus, and fallbacks with blur and animation disabled.

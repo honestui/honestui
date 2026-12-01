@@ -22,9 +22,9 @@ export default function FlowchartControlsExample() {
 
   return (
     <div className="w-full max-w-md min-w-0">
-      <Flowchart label="Condition editor">
+      <Flowchart label="Invoice follow-up workflow, editing">
         <FlowStep kind="Trigger" title="Invoice becomes overdue" />
-        <FlowStep kind="Condition" title="Branch on a field">
+        <FlowStep kind="Condition" title="Check one field">
           <Select
             items={fields}
             value={field}
@@ -32,7 +32,7 @@ export default function FlowchartControlsExample() {
               if (typeof next === "string") setField(next)
             }}
           >
-            <SelectTrigger size="sm" aria-label="Field to branch on" className="w-full">
+            <SelectTrigger size="sm" aria-label="Field to check" className="w-full">
               <SelectValue />
             </SelectTrigger>
             <SelectPopup>

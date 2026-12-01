@@ -5,6 +5,10 @@ Changes to the `honestui` npm package. Entries marked unreleased describe work p
 ## Unreleased
 
 - Shaders: `DitherWave`, a hero background whose edge breaks into dots on a slow tide, drawn with SVG.
+- Fixed, shaders: size and position classes passed in `className`, such as `h-80` or `absolute`, now apply. `LightRays` no longer covers sibling text.
+- Fixed, charts: `config.icon` shows in legends and tooltips, each `curveType` draws its own shape, config keys may contain spaces, Treemap loading is readable in dark mode, and Sankey keeps your `nodes` order.
+- Fixed, Honest AI: Checkpoint has a failed state, Records Table keeps its "Generated" mark on sortable headers, Agent Handoff announces status changes, and Input Request names the allowed dates.
+- Fixed, components: `FieldItem` labels several radios or checkboxes in one Field, Field shows errors on a native submit, a named Combobox submits once, and Table accepts `containerClassName` for sticky headers.
 
 ## 0.7.1 - 2026-11-28
 

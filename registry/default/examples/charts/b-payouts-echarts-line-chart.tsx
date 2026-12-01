@@ -39,25 +39,25 @@ const chartConfig = {
 const STATS = [
   {
     key: "month",
-    label: "This month",
-    value: "12,480 MWh",
-    delta: "+8.4%",
-    sub: "11,960 last month",
+    label: "Generated this year",
+    value: "6,975 MWh",
+    delta: "+29.7%",
+    sub: "against forecast",
     swatch: "bg-[#f97316] dark:bg-[#fb923c]",
   },
   {
     key: "year",
-    label: "This year",
-    value: "164,320 MWh",
-    delta: "+3.1%",
-    sub: "158,740 last year",
-    swatch: "bg-[#ec4899] dark:bg-[#f472b6]",
+    label: "Forecast for the year",
+    value: "5,376 MWh",
+    delta: "1,599 MWh",
+    sub: "less than generated",
+    swatch: "bg-[#0891b2] dark:bg-[#22d3ee]",
   },
 ];
 
 const CITIES = [
-  { city: "Coastal wind", amount: "84,210" },
-  { city: "Desert solar", amount: "61,940" },
+  { city: "Coastal wind", amount: "4,120" },
+  { city: "Desert solar", amount: "2,855" },
 ];
 
 export function PayoutsLineChart() {

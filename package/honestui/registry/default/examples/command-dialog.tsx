@@ -25,7 +25,7 @@ import {
 
 export default function CommandDialogDemo() {
   const [open, setOpen] = React.useState(false)
-  const [lastAction, setLastAction] = React.useState("No command selected")
+  const [lastAction, setLastAction] = React.useState("")
 
   React.useEffect(() => {
     function handleKeyDown(event: KeyboardEvent) {
@@ -56,7 +56,7 @@ export default function CommandDialogDemo() {
           <Command>
             <CommandInput
               leadingIcon={<SearchIcon />}
-              placeholder="Search workspace commands..."
+              placeholder="Search workspace commands…"
             />
             <CommandContent>
               <CommandEmpty>No matching commands.</CommandEmpty>
@@ -85,7 +85,7 @@ export default function CommandDialogDemo() {
           </Command>
         </CommandDialogContent>
       </CommandDialog>
-      <p className="text-xs text-muted-foreground" aria-live="polite">
+      <p className="min-h-4 text-xs text-muted-foreground" aria-live="polite">
         {lastAction}
       </p>
     </div>

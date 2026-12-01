@@ -1,53 +1,88 @@
 ---
 title: Generative UI
 metaTitle: Honest AI Generative UI for React
-description: Turn model output into React interfaces with a local parser, component library, streaming renderer, and chat shell.
+description: Let a model answer with charts, tables, forms, and cards made from your own components.
 lastModified: "2026-10-12"
 ---
 
-Generative UI lets a model choose the content and structure of an interface from components you allow. The model returns a text program in Honest AI Lang. Honest AI parses that program and renders it with Honest AI and Honest UI components.
+Generative UI lets a model answer with an interface instead of a paragraph. Ask for a budget and get a chart. Ask to book a trip and get a form. The model writes a small text program that describes the interface, and your app draws it using only the components you have approved.
 
-For example, a response can contain a chart, a form, or a set of tabs instead of only a paragraph. You control the available components, the data they can request, and what happens when someone acts on the result.
+Use it when you cannot know in advance what the best answer looks like. When you can, build the screen yourself with the [components](/docs/ai). For replies that are only text, use [Markdown](/docs/ai/markdown).
 
 ## Try it locally
 
-Choose **Layout**, **Form**, **Chart**, or **Tabs**. Edit the source to change the rendered result. **Replay stream** sends the example to the renderer a little at a time so you can see how partial output behaves.
+Choose **Layout**, **Form**, **Chart**, or **Tabs**, and edit the program to change the result. **Replay stream** shows how the interface appears while a model is still writing. No model is called, and nothing is sent anywhere.
 
 <ComponentPreview name="generative-ui-demo" hideCode playground />
 
-This playground runs locally. It does not call a model. The Form example validates the email field and displays its action below the preview; it does not submit the email anywhere.
+For a real model, open the [playground](/docs/ai/generative/playground). To see every component, open the [gallery](/docs/ai/generative/gallery).
 
-## Explore more examples
+## How it works
 
-The [gallery](/docs/ai/generative/gallery) renders a live sample of every component a chat reply can use, with the reply the model writes for it.
+1. **You approve the components.** A library lists what a model may use, such as charts, tables, and forms. One comes ready to use, and you can add your own.
+2. **The model writes a program.** Your server describes the library to the model, and the model replies in Honest AI Lang, a short text format.
+3. **Your app draws it.** A renderer checks the program against the library and draws it, even while it is still arriving.
+4. **People use it.** Forms, filters, and calculators work without another reply. Saving anything goes through your code.
 
-The [examples page](/docs/ai/generative/examples) includes saved state, query loading and retry, a custom delivery component, and parser diagnostics. Each demo includes the React source and runs without a model service.
+Here is one reply. Change the numbers, then open **Code** to see the program the model wrote.
 
-Use [Language](/docs/ai/generative/language) to learn the program format, [State and forms](/docs/ai/generative/state) to keep an interface interactive, and [Data and tools](/docs/ai/generative/tools) to connect permitted reads and writes.
+<GenerativeSample id="calculator" title="A reply with a calculator" />
 
-## Build your first integration
+## Build the smallest version
 
-1. [Install the renderer](/docs/ai/generative/installation) and its styles.
-2. [Render a fixed program](/docs/ai/generative/renderer#render-a-fixed-program) to check your setup before connecting a model.
-3. [Generate a model prompt](/docs/ai/generative/server#generate-the-model-prompt) from the same library used by your renderer.
-4. [Stream the response](/docs/ai/generative/renderer#stream-a-response) into that renderer, or [connect the chat shell](/docs/ai/generative/chat) if you need conversation history and a composer.
+Start without a model. Install the renderer:
 
-## Choose what to install
+<CliBlock commands={["@honestai/generative-ui"]} />
 
-| Your task | Use |
+Add its [styles](/docs/ai/generative/installation#add-the-styles), then render a fixed program:
+
+```tsx
+"use client"
+
+import { Renderer, honestLibrary } from "@/lib/generative"
+
+const program = `
+root = Stack([heading, card])
+heading = InlineHeader("Trip checklist", "Before departure")
+card = Card([TextContent("Pack your charger and check your booking.")])
+`
+
+export function Checklist() {
+  return <Renderer response={program} library={honestLibrary} />
+}
+```
+
+When you see the heading and the card, connect a model:
+
+1. [Write the model's instructions](/docs/ai/generative/server#generate-the-model-prompt) on your server, from the same library.
+2. [Stream the reply](/docs/ai/generative/renderer#stream-a-response) into `Renderer`. For a conversation with history and a place to type, [connect the chat](/docs/ai/generative/chat) instead.
+
+## Choose your path
+
+| To | Use |
 | --- | --- |
-| Render a generated form, chart, or layout inside your app | `Renderer` with `honestLibrary` |
-| Display generated interfaces in a conversation | `GenerativeChat`, which uses `honestChatLibrary` by default |
-| Let people open, edit, export and ask about parts of a reply | [Reply features](/docs/ai/generative/replies): artifacts, tables, charts and visuals |
-| Give the model your allowed components and check its output | The JSON library spec and local server helpers |
-| Add your own product component | [Extend the component library](/docs/ai/generative/library#extend-the-library) |
+| Put a generated form, chart, or layout in your app | [Renderer](/docs/ai/generative/renderer) with `honestLibrary` |
+| Show generated interfaces in a conversation | [Chat](/docs/ai/generative/chat), which uses `honestChatLibrary` |
+| Let people open, edit, export, and ask about parts of a reply | [Reply features](/docs/ai/generative/replies) |
+| Keep fields, counts, and filters after a reload | [State and forms](/docs/ai/generative/state) |
+| Show live data or save changes | [Data and tools](/docs/ai/generative/tools) |
+| Use your own components | [Extend the library](/docs/ai/generative/library#extend-the-library) |
+| Check or repair what a model wrote | [Server](/docs/ai/generative/server) |
+| Read and write programs | [Language](/docs/ai/generative/language) |
 
-Both libraries use a `Stack` root. The application `Stack` is a flex container; the chat `Stack` is a plain vertical list inside a Markdown reply. Keep the model prompt, server spec, and client library matched; a program generated for one library may contain components the other does not accept.
+The app library and the chat library are not interchangeable. Use the matching server spec for each.
 
 ## What runs here
 
-The parser, React renderer, form state, chat state, and transport adapters are local source. Generative UI has no upstream package dependency or default vendor service. Its controls share Honest UI's components and theme; Markdown, code, records, and the conversation shell reuse Honest AI.
+Everything is source in your project: the parser, the renderer, and the chat. There is no hosted service and no API key. You supply the model, the credentials, the storage, and the tools.
 
-Your application supplies the model endpoint, credentials, persistent storage, and tool implementations. Rendering a generated button does not save data or grant permission. Its action handler decides what to do, and your server authorizes any operation on protected data.
+A generated button grants no permission. Your handler decides what it does, and your server must authorize any change to protected data.
 
-The renderer interprets the registered language; it does not evaluate generated JavaScript in your page. The one exception is the chat library's `HtmlVisual`, which runs model-written HTML and scripts in nested sandboxed frames with an opaque origin and a policy that blocks the network requests a page policy can govern, and any navigation, so the code cannot reach your page, its cookies or storage, load from or send to the network, or replace itself with another site. Some limits remain. Browsers do not let a page's policy block WebRTC, so a visual could still reach a STUN server, and some have let DNS prefetch past a page's policy. A visual that loops forever can freeze the tab in browsers that run sandboxed frames in the page's process. A visual can post messages to your top window, so any `message` listener you add must check its sender. And a sandboxed `srcdoc` frame inherits your page's Content Security Policy, so a strict nonce-based `script-src` stops visuals from running. Leave `HtmlVisual` out of your library if you don't want generated code to run at all. Optional server repair calls only the callback you supply. The installed source retains its required MIT copyright and license notice.
+Programs are read, not run. Model-written JavaScript never runs in your page, with one exception: the chat library's `HtmlVisual` runs model-written HTML and scripts in nested sandboxed frames. They cannot reach your page, its cookies, or its storage, load from the network, or replace themselves with another site. Some limits remain:
+
+- Browsers do not let a policy block WebRTC, so a visual could reach a STUN server. Some browsers have also let DNS prefetch through.
+- A visual that loops forever can freeze the tab in browsers that run sandboxed frames in the page's process.
+- A visual can post messages to your top window, so any `message` listener you add must check its sender.
+- The frame inherits your page's Content Security Policy. A strict nonce-based `script-src` stops visuals from running.
+
+To rule out generated code, leave `HtmlVisual` out of your library.

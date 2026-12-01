@@ -1,7 +1,7 @@
 ---
 title: Diff Table
 metaTitle: React Diff Table for Reviewing Agent Changes
-description: Review the rows an agent proposes to add or remove, clear the ones you do not want, and apply the rest.
+description: Review the rows an agent wants to add or remove, clear the ones you do not want, and apply the rest.
 lastModified: "2026-11-04"
 ---
 
@@ -14,39 +14,6 @@ Diff Table shows edits an agent proposes to a table, one row for each addition a
 `onApply` receives the ids of the changes that stayed selected. Making the edits is your application's work.
 
 Use [Change Review](/docs/product/change-review) for field-by-field changes to one object.
-
-## Anatomy
-
-<Anatomy title="DiffTable">
-  <AnatomyItem name="Title" description="What the edit is" />
-  <AnatomyItem name="Change column" description="A checkbox and the word Add or Remove on each changed row" />
-  <AnatomyItem name="Rows" description="Changed rows, tinted while selected, and unchanged rows" />
-  <AnatomyItem name="Footer" description="A count of what is selected, and Apply" />
-</Anatomy>
-
-Installing `diff-table` brings [Button](/docs/components/button), [Checkbox](/docs/components/checkbox), and [Table](/docs/components/table) along as registry dependencies.
-
-## Behavior
-
-### Selecting changes
-
-A selected addition has a light green tint and a selected removal a light red one, with the row's name in the first column struck through. The other values stay readable, so you can review what is being removed. Clearing a change removes the tint, and the row is left as it is today. The footer counts what is selected, and Apply is disabled when nothing is.
-
-### Applying
-
-If `onApply` returns a promise, Apply shows progress and the checkboxes lock until it settles. When it resolves, the footer confirms how many changes were applied and Apply goes away; if Apply had focus, the confirmation takes it. Apply stays focusable while it works. When it rejects, the footer shows an error and keeps the selection.
-
-## Accessibility
-
-The table uses native markup with column headers and is named by its title. Each changed row has a real checkbox, named for what it does, such as "Include removing fax_number". The word Add or Remove is in the row, so the tint is never the only cue.
-
-The footer's count is a polite status, so it is announced as the selection changes. The error is an alert.
-
-| Key | Action |
-| --- | --- |
-| <kbd>Tab</kbd> | Move across the checkboxes and Apply |
-| <kbd>Space</kbd> | Select or clear the focused change |
-| <kbd>Enter</kbd> or <kbd>Space</kbd> | Apply |
 
 ## Installation
 
@@ -82,6 +49,8 @@ The footer's count is a polite status, so it is announced as the selection chang
 
 </CodeTabs>
 
+Installing `diff-table` also installs [Button](/docs/components/button), [Checkbox](/docs/components/checkbox), and [Table](/docs/components/table).
+
 ## Usage
 
 ```tsx
@@ -93,18 +62,52 @@ import { DiffTable } from "@/components/ai/diff-table"
     { id: "column", header: "Column" },
     { id: "type", header: "Type" },
   ]}
-  rows={proposal.rows}
-  onApply={(rowIds) => agent.applyEdits(proposal.id, rowIds)}
+  rows={[
+    { id: "fax", change: "removed", name: "fax_number", cells: { column: "fax_number", type: "text" } },
+    { id: "email", change: "unchanged", name: "email", cells: { column: "email", type: "text" } },
+    { id: "region", change: "added", name: "region_id", cells: { column: "region_id", type: "uuid" } },
+  ]}
+  onApply={(rowIds) => agent.applyEdits(rowIds)}
 />
 ```
 
+Return a promise from `onApply` so the table can show progress and a failure. `name` is read in the row's checkbox label, so make it unique and recognizable.
+
 ## Examples
+
+### A changed row
+
+Show a row whose values change as a removal followed by an addition. The two are selected separately, so your `onApply` should handle one without the other. `labels.apply` rewords the button.
+
+<ComponentPreview name="diff-table-edits" previewClassName="h-auto min-h-[380px]" />
 
 ### An apply that fails
 
 This preview rejects the first apply. The selection stays, and the second apply succeeds.
 
 <ComponentPreview name="diff-table-failure" previewClassName="h-auto min-h-[280px]" />
+
+## Behavior
+
+### Selecting changes
+
+A selected change has a colored line at the row's start and a colored sign, green for an addition and red for a removal. A selected removal also has its first column struck through. Clearing a change leaves that row as it is today. Apply is disabled when nothing is selected.
+
+### Applying
+
+While `onApply`'s promise is pending, Apply shows progress and the checkboxes lock. When it resolves, the footer confirms how many changes were applied and Apply goes away. When it rejects, the footer shows an error and keeps the selection.
+
+## Accessibility
+
+The table uses native markup with column headers and is named by its title. Each changed row has a real checkbox, named for what it does, such as "Include removing fax_number". The word Add or Remove is in the row, so color is never the only cue.
+
+The footer's count is a polite status, so it is announced as the selection changes. The error is an alert. If Apply had focus when it goes away, focus moves to the confirmation.
+
+| Key | Action |
+| --- | --- |
+| <kbd>Tab</kbd> | Move across the checkboxes and Apply |
+| <kbd>Space</kbd> | Select or clear the focused change |
+| <kbd>Enter</kbd> or <kbd>Space</kbd> | Apply |
 
 ## API reference
 

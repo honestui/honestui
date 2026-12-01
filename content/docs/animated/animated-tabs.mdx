@@ -1,13 +1,15 @@
 ---
 title: Animated Tabs
-description: Tabs whose active indicator springs between triggers as a raised pill or an underline.
+description: Tabs whose highlight slides from one tab to the next, as a raised pill or an underline.
 ---
 
 <ComponentPreview name="animated-tabs-demo" />
 
 ## Overview
 
-Animated Tabs pairs Base UI Tabs with a shared-layout indicator. The indicator lives inside the active tab and carries one layout id per list, so it springs to the next tab whether the change comes from a click, a tap, or the keyboard. Panel content fades in when its tab becomes active. Use the `pill` variant for compact segmented controls and `underline` for section navigation.
+Animated Tabs switches between views in place. The highlight slides to the selected tab, and the new panel fades in. Use `pill` for a compact switch and `underline` for sections of a page.
+
+For tabs without the sliding highlight, use [Tabs](/docs/components/tabs). For panels that slide and resize, such as steps, use [Transition Panel](/docs/animated/transition-panel).
 
 ## Installation
 
@@ -23,31 +25,56 @@ import {
   AnimatedTabsTab,
 } from "@/components/animated/animated-tabs"
 
-<AnimatedTabs defaultValue="overview">
-  <AnimatedTabsList aria-label="Dashboard sections">
-    <AnimatedTabsTab value="overview">Overview</AnimatedTabsTab>
-    <AnimatedTabsTab value="analytics">Analytics</AnimatedTabsTab>
-  </AnimatedTabsList>
-  <AnimatedTabsPanel value="overview">…</AnimatedTabsPanel>
-  <AnimatedTabsPanel value="analytics">…</AnimatedTabsPanel>
-</AnimatedTabs>
+export function DashboardTabs() {
+  return (
+    <AnimatedTabs defaultValue="overview">
+      <AnimatedTabsList aria-label="Dashboard sections">
+        <AnimatedTabsTab value="overview">Overview</AnimatedTabsTab>
+        <AnimatedTabsTab value="analytics">Analytics</AnimatedTabsTab>
+      </AnimatedTabsList>
+      <AnimatedTabsPanel value="overview">Traffic is up 12% this week.</AnimatedTabsPanel>
+      <AnimatedTabsPanel value="analytics">Most sessions start on the pricing page.</AnimatedTabsPanel>
+    </AnimatedTabs>
+  )
+}
 ```
 
-Give `AnimatedTabs` a `defaultValue` or `value` that matches one of the tab values.
+Set `defaultValue` to the tab that is open at first. Each panel's `value` matches its tab.
+
+## Examples
+
+### Settings sections
+
+The underline style with icons and a disabled tab.
+
+<ComponentPreview name="animated-tabs-settings" previewClassName="h-auto min-h-[220px]" />
+
+### Billing switch
+
+Set `value` and `onValueChange` to keep the choice in your own state. This one has no panels: the choice changes the price below. `indicatorClassName` restyles the highlight.
+
+<ComponentPreview name="animated-tabs-billing" previewClassName="h-auto min-h-[300px]" />
 
 ## Accessibility
 
-Roles, selection state, and keyboard support come from Base UI Tabs: the list is a `tablist`, arrow keys move between tabs, and each panel is labelled by its tab. Name the list with `aria-label` when there is no visible heading. The indicator is decorative and hidden from assistive technology. With reduced motion enabled, the indicator fades to the new tab instead of sliding.
+Tab roles, selection, and panel names are set for you. Name the list with `aria-label`. With reduced motion, the highlight moves in a short tween instead of a spring.
 
-## API Reference
+| Key | Action |
+| --- | --- |
+| Tab | Move into the list, then on to the panel. |
+| Arrow keys | Move between tabs. |
+| Home, End | Move to the first or last tab. |
+| Space, Enter | Select the focused tab. |
+
+## API reference
 
 <ApiTable>
-  <ApiRow name="value / defaultValue" type="string | number">Selected tab on `AnimatedTabs`, controlled or initial.</ApiRow>
-  <ApiRow name="onValueChange" type="(value) => void">Called when the selected tab changes.</ApiRow>
+  <ApiRow name="value / defaultValue" type="string | number">The selected tab, controlled or at first. On `AnimatedTabs`.</ApiRow>
+  <ApiRow name="onValueChange" type="(value) => void">Called when the selected tab changes. On `AnimatedTabs`.</ApiRow>
   <ApiRow name="variant" type='"pill" | "underline"' default='"pill"'>Indicator style, on `AnimatedTabsList`.</ApiRow>
-  <ApiRow name="indicatorClassName" type="string">Classes for the moving indicator.</ApiRow>
-  <ApiRow name="transition" type="Transition" default="SPRING_LAYOUT">Spring or tween for the indicator.</ApiRow>
+  <ApiRow name="indicatorClassName" type="string">Classes for the moving highlight, on `AnimatedTabsList`.</ApiRow>
+  <ApiRow name="transition" type="Transition" default="SPRING_LAYOUT">Motion transition for the highlight, on `AnimatedTabsList`.</ApiRow>
   <ApiRow name="value" type="string | number" required>Value of an `AnimatedTabsTab` and its `AnimatedTabsPanel`.</ApiRow>
 </ApiTable>
 
-`AnimatedTabs`, `AnimatedTabsList`, `AnimatedTabsTab`, and `AnimatedTabsPanel` also accept the props of Base UI's `Tabs.Root`, `Tabs.List`, `Tabs.Tab`, and `Tabs.Panel`.
+`AnimatedTabs`, `AnimatedTabsList`, `AnimatedTabsTab`, and `AnimatedTabsPanel` also accept the props of Base UI's `Tabs.Root`, `Tabs.List`, `Tabs.Tab` (except `render`), and `Tabs.Panel`.

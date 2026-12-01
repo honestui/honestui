@@ -1,15 +1,15 @@
 ---
 title: Water
-description: Ripple caustic light across a pool of color or an image, with ripples where the pointer moves.
+description: Move pool light across a color or a photo, with rings where the pointer passes.
 ---
 
 <ComponentPreview name="water-demo" playground />
 
 ## Overview
 
-Water draws the bright, shifting net of light you see on the floor of a sunny pool: caustics. Two layers of light threads drift at different sizes and speeds, a slow surface wave bends whatever lies beneath, and the brightest threads split slightly into color. Underneath is either a gradient from `deepColor` to `shallowColor`, or an image passed as `src`, which covers the container and wobbles with the surface. With `ripples`, moving the pointer leaves small rings and a tap sends out a larger one.
+Water draws the shifting net of light on the floor of a sunny pool. It covers a two-color gradient or bends a photo beneath it. Moving the pointer leaves small rings, and a tap sends out a larger one.
 
-Use it for a calm hero or a summer campaign, or over a product photo to suggest it is under water. Lower `intensity` and `distortion` behind content so the light network stays in the background.
+Use it for a summer campaign, a calm hero, or a product photo under water. To add rings to a still photo, use [Ripple](/docs/shaders/ripple).
 
 ## Installation
 
@@ -20,24 +20,44 @@ Use it for a calm hero or a summer campaign, or over a product photo to suggest 
 ```tsx
 import { Water } from "honestui/shaders"
 
-<div className="h-80">
-  <Water className="size-full" deepColor="#0b3a4f" shallowColor="#1d7a8c" />
-</div>
+export function PoolBackground() {
+  return (
+    <div className="h-80 bg-[#1d7a8c]">
+      <Water className="size-full" deepColor="#0b3a4f" shallowColor="#1d7a8c" />
+    </div>
+  )
+}
 ```
 
-With an image beneath the water:
+Pass `src` to put an image under the water. The image host must allow cross-origin use. The gradient shows until it loads and if it fails.
 
 ```tsx
-<Water className="size-full" src="/images/pool-floor.jpg" intensity={0.8} />
+import { Water } from "honestui/shaders"
+
+export function PoolFloor() {
+  return (
+    <div className="h-80 bg-[#1d7a8c]">
+      <Water className="size-full" src="/images/pool-floor.jpg" intensity={0.8} />
+    </div>
+  )
+}
 ```
 
-A remote image must be served with CORS headers so WebGL can read it. Until it loads, and if it fails, the gradient shows instead.
+## Examples
+
+### Behind a heading
+
+Lower `intensity` and `distortion` behind content, and fade the area under the words.
+
+<ComponentPreview name="water-hero" previewClassName="h-auto min-h-[200px]" />
 
 ## Accessibility
 
-Water is decorative: the canvas is hidden from assistive technology, and text or actions belong in normal HTML above it. If the image carries meaning, describe it in nearby text, because the canvas has no alternative text. The caustics brighten and darken constantly, so test overlaid text across the full animation. Animation and ripples pause while the effect is offscreen, while the document is hidden, and when the user prefers reduced motion; a still frame is rendered instead. Use `paused` for your own control, and give the container a background for when WebGL is unavailable.
+The canvas is hidden from screen readers and has no alt text. A still frame shows when the reader prefers reduced motion, and movement stops while the effect is off screen or the tab is hidden. Set `paused` to stop it yourself.
 
-## API Reference
+Put text and actions in HTML, and describe the image nearby if it matters. The light keeps changing, so check text contrast over time. Give the container a background for browsers without WebGL.
+
+## API reference
 
 <ApiTable>
   <ApiRow name="deepColor" type="string" default='"#0b3a4f"'>Color of the deeper water, at the bottom of the container.</ApiRow>

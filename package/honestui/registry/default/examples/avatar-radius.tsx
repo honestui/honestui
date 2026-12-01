@@ -6,28 +6,23 @@ import {
 
 export default function AvatarRadiusDemo() {
   return (
-    <div className="flex items-center gap-4">
-      <Avatar className="rounded-md">
-        <AvatarImage
-          src="https://images.unsplash.com/photo-1543610892-0b1f7e6d8ac1?w=128&h=128&dpr=2&q=80"
-          alt="User"
-        />
-        <AvatarFallback>AV</AvatarFallback>
-      </Avatar>
-      <Avatar className="rounded-xl">
-        <AvatarImage
-          src="https://images.unsplash.com/photo-1543610892-0b1f7e6d8ac1?w=128&h=128&dpr=2&q=80"
-          alt="User"
-        />
-        <AvatarFallback>AV</AvatarFallback>
-      </Avatar>
-      <Avatar className="rounded-full">
-        <AvatarImage
-          src="https://images.unsplash.com/photo-1543610892-0b1f7e6d8ac1?w=128&h=128&dpr=2&q=80"
-          alt="User"
-        />
-        <AvatarFallback>AV</AvatarFallback>
-      </Avatar>
+    <div className="flex items-center gap-8">
+      <div className="flex flex-col items-center gap-2">
+        <Avatar size="8" shape="full">
+          <AvatarImage
+            src="https://images.unsplash.com/photo-1519699047748-de8e457a634e?w=144&h=144&dpr=2&q=80"
+            alt="Sarah Chen"
+          />
+          <AvatarFallback>SC</AvatarFallback>
+        </Avatar>
+        <span className="text-xs text-muted-foreground">Person</span>
+      </div>
+      <div className="flex flex-col items-center gap-2">
+        <Avatar size="8" shape="rounded" variant="solid" color="indigo">
+          <AvatarFallback>N</AvatarFallback>
+        </Avatar>
+        <span className="text-xs text-muted-foreground">Team</span>
+      </div>
     </div>
   )
 }

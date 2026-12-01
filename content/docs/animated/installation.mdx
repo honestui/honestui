@@ -1,10 +1,10 @@
 ---
 title: Installation
 metaTitle: Install animated components
-description: Copy an animated component into your project and verify its fallback behavior.
+description: Add an animated component to your project and check how it behaves.
 ---
 
-Animated components use the same CLI as Honest UI components. The CLI copies the selected source and supporting utilities into your project, then installs dependencies such as Motion when required.
+The CLI copies a component's source and helpers into your project and installs the packages it needs, such as Motion.
 
 ## Requirements
 
@@ -21,33 +21,21 @@ npx honestui@latest init
 
 ## Add a component
 
-Pass the component name to the CLI:
+Pass its name to the CLI:
 
 <CliBlock commands={["text-reveal"]} />
 
-The default animated-component alias writes source under `components/animated`. Supporting easing functions or input-capability helpers use the `lib` or `hooks` aliases in `components.json`.
+Source goes in `components/animated` by default. Easing values and hooks go in the `lib` and `hooks` folders set in `components.json`. You own these files and can edit them.
 
-Review the reported files and dependencies before committing. You can edit the installed source directly.
-
-## Dependencies
-
-Most animated components use Motion for React. The CLI installs it when the selected registry item requires it. For manual installation:
+If you copy a component by hand instead, install Motion yourself. Components with icons also need `honestui`.
 
 ```bash
 npm install motion
 ```
 
-Components that render icons may also require the icon dependency listed in their manual installation instructions.
+## Check the result
 
-## Verify the result
-
-After adding a component:
-
-1. Render its smallest usage example.
-2. Confirm the content is understandable before, during, and after the transition.
-3. Test the interaction with a keyboard when it is interactive.
-4. Enable reduced motion in the operating system and confirm the documented fallback.
-5. Test touch behavior for pointer-responsive components.
-6. Confirm that disabling animation does not remove content, status, or an action.
-
-If you change an effect, preserve or improve the fallback described on that component's page.
+1. Render the Usage snippet from the component's page.
+2. Use it with a keyboard, if it is interactive.
+3. Try it on a touch screen.
+4. Turn on reduced motion in your system settings and check that no content, status, or action is lost.

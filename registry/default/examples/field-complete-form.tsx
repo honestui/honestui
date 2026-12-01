@@ -32,37 +32,37 @@ export default function FieldCompleteFormDemo() {
       newsletter: formData.get("newsletter"),
     };
     setStatus(
-      `Submitted ${data.fullName} (${data.email})${
+      `Saved ${data.fullName} (${data.email})${
         data.role ? ` as ${data.role}` : ""
-      }. Newsletter ${data.newsletter ? "enabled" : "disabled"}.`,
+      }. Product news ${data.newsletter ? "on" : "off"}.`,
     );
   };
   return (
-    <Form onSubmit={onSubmit} className="w-full max-w-64 grid gap-4">
-      <Field>
+    <Form onSubmit={onSubmit} className="grid w-full max-w-72 gap-4">
+      <Field validationMode="onBlur">
         <FieldLabel>
-          Full name <span className="text-destructive">*</span>
+          Full name <span aria-hidden="true">*</span>
         </FieldLabel>
         <FieldControl
           name="fullName"
           type="text"
-          placeholder="John Doe"
+          placeholder="Ada Lovelace"
           required
         />
-        <FieldError>Please enter a valid name.</FieldError>
+        <FieldError>Enter your name.</FieldError>
       </Field>
 
-      <Field>
+      <Field validationMode="onBlur">
         <FieldLabel>
-          Email address <span className="text-destructive">*</span>
+          Email address <span aria-hidden="true">*</span>
         </FieldLabel>
         <FieldControl
           name="email"
           type="email"
-          placeholder="john@example.com"
+          placeholder="ada@example.com"
           required
         />
-        <FieldError>Please enter a valid email.</FieldError>
+        <FieldError>Use the format name@example.com.</FieldError>
       </Field>
 
       <Field>
@@ -73,7 +73,7 @@ export default function FieldCompleteFormDemo() {
             { label: "Select your role", value: null },
             { label: "Developer", value: "developer" },
             { label: "Designer", value: "designer" },
-            { label: "Product Manager", value: "manager" },
+            { label: "Product manager", value: "manager" },
             { label: "Other", value: "other" },
           ]}
         >
@@ -83,20 +83,18 @@ export default function FieldCompleteFormDemo() {
           <SelectPopup>
             <SelectItem value="developer">Developer</SelectItem>
             <SelectItem value="designer">Designer</SelectItem>
-            <SelectItem value="manager">Product Manager</SelectItem>
+            <SelectItem value="manager">Product manager</SelectItem>
             <SelectItem value="other">Other</SelectItem>
           </SelectPopup>
         </Select>
-        <FieldDescription>This field is optional.</FieldDescription>
+        <FieldDescription>Optional.</FieldDescription>
       </Field>
 
       <Field>
-        <div className="flex items-center gap-2">
+        <FieldLabel>
           <Checkbox name="newsletter" />
-          <FieldLabel className="cursor-pointer">
-            Subscribe to newsletter
-          </FieldLabel>
-        </div>
+          Send me product news
+        </FieldLabel>
       </Field>
 
       <Button type="submit">Save profile</Button>

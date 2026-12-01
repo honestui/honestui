@@ -1,42 +1,23 @@
 ---
 title: Dialog
-description: Focus attention on a short task or decision without leaving the current page.
+description: A window over the page for one short task, such as a form or a detail view.
 
 links:
   doc: https://base-ui.com/react/components/dialog#api-reference
 ---
 
-<ComponentPreview name="dialog-demo" />
+<ComponentPreview name="dialog-demo" previewClassName="min-h-56 sm:min-h-56" />
 
 ## Overview
 
-Use a dialog when the person needs to focus on one task without leaving the current page: short forms, confirmations, detail views, focused editing. Avoid dialogs for large multi-step experiences that deserve their own URL and back-button behavior.
+A dialog opens over the page, dims everything behind it, and keeps attention on one task until it is closed. Use it for short forms, focused edits, and details.
 
-## Anatomy
+Use something else for:
 
-A dialog has a trigger, popup, header, title, description, content, footer, and close action. The title names the task; the description states its consequence. The footer holds the main action and a way to back out.
-
-## Behavior
-
-**Opening.** When the dialog opens as modal (the default), focus moves into the popup and the page behind it becomes inert. Scrolling behind is locked.
-
-**While open.** <kbd>Tab</kbd> and <kbd>Shift</kbd>+<kbd>Tab</kbd> cycle inside the popup only. <kbd>Escape</kbd> closes it, and clicking the backdrop closes it in non-blocking cases. Use `initialFocus` on the popup to place focus on a specific control instead of the first tabbable one.
-
-**Closing.** Focus returns to the trigger so keyboard users continue where they left off. If the dialog contains unsaved input, intercept close attempts with controlled state and confirm before discarding — see the [close confirmation](#close-confirmation) example.
-
-Nested dialogs are for true interruptions only, such as confirming an exit while a form has unsaved changes.
-
-## Accessibility
-
-Always provide a `DialogTitle`; it gives the dialog its accessible name, so screen-reader users know what opened. Add `DialogDescription` when the task needs context or states consequences.
-
-Keep destructive actions explicit: name the affected object in the title ("Delete Aurora website?"), describe what is lost, and style the confirming button with the destructive variant. Place initial focus on the safe action, not the destructive one.
-
-The title should survive truncation on small screens; keep it short enough to read at 200% zoom without wrapping past two lines.
-
-Colors and overlays come from theme tokens, so dialogs render correctly in dark mode automatically. The backdrop dims whatever is behind using tokens as well; verify legibility if you layer custom content under a non-modal dialog.
-
-Dialogs mirror correctly in right-to-left locales because positioning uses logical properties; long localized titles wrap rather than overflow the popup.
+- **Confirming a risky action**: [Alert Dialog](/docs/components/alert-dialog), which does not close on an outside click.
+- **Content that slides in from an edge**: [Sheet](/docs/components/sheet), or [Drawer](/docs/components/drawer) on mobile.
+- **A small panel attached to a button**: [Popover](/docs/components/popover).
+- **Long or multi-step work**: a page with its own URL.
 
 ## Installation
 
@@ -77,6 +58,7 @@ npm install @base-ui/react
 ## Usage
 
 ```tsx
+import { Button } from "@/components/ui/button"
 import {
   Dialog,
   DialogBody,
@@ -87,108 +69,147 @@ import {
   DialogPopup,
   DialogTitle,
   DialogTrigger,
-} from "@/components/ui/dialog";
+} from "@/components/ui/dialog"
+
+export function ShareDialog() {
+  return (
+    <Dialog>
+      <DialogTrigger render={<Button />}>Share</DialogTrigger>
+      <DialogPopup>
+        <DialogHeader>
+          <DialogTitle>Share report</DialogTitle>
+          <DialogDescription>
+            Anyone in the workspace can open it.
+          </DialogDescription>
+        </DialogHeader>
+        <DialogBody>Q3 revenue report</DialogBody>
+        <DialogFooter>
+          <DialogClose render={<Button variant="ghost" />}>Cancel</DialogClose>
+          <DialogClose render={<Button />}>Share</DialogClose>
+        </DialogFooter>
+      </DialogPopup>
+    </Dialog>
+  )
+}
 ```
 
-```tsx
-<Dialog>
-  <DialogTrigger>Edit profile</DialogTrigger>
-  <DialogPopup>
-    <DialogHeader>
-      <DialogTitle>Edit profile</DialogTitle>
-      <DialogDescription>
-        Update the name shown to other workspace members.
-      </DialogDescription>
-    </DialogHeader>
-    <DialogBody>{/* Profile fields */}</DialogBody>
-    <DialogFooter>
-      <DialogClose>Close</DialogClose>
-    </DialogFooter>
-  </DialogPopup>
-</Dialog>
-```
+`render` makes a part look like another component, here a `Button`. To open or close the dialog from code, pass `open` and `onOpenChange` to `Dialog`.
+
+## Examples
+
+### Form with a saving state
+
+While the invitation sends, the buttons are disabled and the dialog cannot be closed. It closes when the request finishes.
+
+<ComponentPreview name="dialog-form-submit" previewClassName="min-h-56 sm:min-h-56" />
+
+### Long content
+
+The middle scrolls while the title and buttons stay in place. `initialFocus` starts on the title, so people read from the top; otherwise focus goes to the first button.
+
+<ComponentPreview name="dialog-scrolling" previewClassName="min-h-56 sm:min-h-56" />
+
+### Sizes
+
+The dialog is 400px wide. Set another width with a class such as `w-[640px]`. It never exceeds 90% of the window width or 85% of its height.
+
+<ComponentPreview name="dialog-sizes" previewClassName="min-h-56 sm:min-h-56" />
+
+### Open from a menu
+
+Keep the dialog outside the menu and open it with state, so it stays when the menu closes.
+
+<ComponentPreview name="dialog-from-menu" previewClassName="min-h-56 sm:min-h-56" />
+
+### Close confirmation
+
+Closing with unsent text asks first. Empty, it closes right away.
+
+<ComponentPreview name="dialog-close-confirmation" previewClassName="min-h-56 sm:min-h-56" />
+
+### Dialog inside a dialog
+
+A second dialog dims the first. Use this rarely, and never go deeper than two.
+
+<ComponentPreview name="dialog-nested" previewClassName="min-h-56 sm:min-h-56" />
+
+## Anatomy
+
+<Anatomy title="Dialog">
+  <AnatomyItem name="Dialog" description="Holds the open state">
+    <AnatomyItem name="DialogTrigger" description="The button that opens it" />
+    <AnatomyItem name="DialogPopup" description="The window, with its backdrop and close button">
+      <AnatomyItem name="DialogHeader" description="Stays at the top. Holds DialogTitle and DialogDescription" />
+      <AnatomyItem name="DialogBody" description="The content" />
+      <AnatomyItem name="DialogFooter" description="Stays at the bottom. Holds the actions" />
+      <AnatomyItem name="DialogClose" description="A button that closes the dialog" />
+    </AnatomyItem>
+  </AnatomyItem>
+</Anatomy>
+
+`DialogOverlay` and `DialogContent` are other names for `DialogBackdrop` and `DialogPopup`.
+
+## Accessibility
+
+While the dialog is open, focus stays inside it and the page behind cannot be scrolled or clicked. Closing returns focus to the trigger.
+
+You need to:
+
+- Include a `DialogTitle`. It is the name screen readers announce. Add `className="sr-only"` to hide it visually.
+- Set `initialFocus` when focus should not start on the first control.
+- Keep the title short enough to read on a phone.
+
+| Key | Result |
+| --- | --- |
+| <kbd>Tab</kbd> / <kbd>Shift</kbd>+<kbd>Tab</kbd> | Move through the controls in the dialog |
+| <kbd>Escape</kbd> | Close the dialog |
 
 ## Don't do this
 
-### Letting Enter trigger destruction
-
-```tsx
-// Bad
-<DialogFooter>
-  <Button variant="ghost" onClick={close}>Cancel</Button>
-  <Button variant="destructive" onClick={destroy}>Delete project</Button>
-</DialogFooter>
-```
-
-```tsx
-// Good
-<DialogPopup initialFocus={cancelRef}>
-  <DialogFooter>
-    <DialogClose render={<Button variant="ghost" />} ref={cancelRef}>
-      Cancel
-    </DialogClose>
-    <Button variant="destructive" onClick={destroy}>Delete project</Button>
-  </DialogFooter>
-</DialogPopup>
-```
-
-Without `initialFocus`, focus lands on the first tabbable element — often the destructive button itself. A person pressing <kbd>Enter</kbd>, or double-clicking out of habit, confirms an irreversible action by accident. Start focus on the safe action and let the destructive one require deliberate movement toward it.
-
-### Using a dialog where a page belongs
-
-```tsx
-// Bad
-<Dialog>
-  <DialogTrigger>Settings</DialogTrigger>
-  <DialogPopup>
-    {/* Six sections of settings */}
-  </DialogPopup>
-</Dialog>
-```
-
-Large surfaces inside a dialog lose everything a page provides: no URL to share or bookmark, browser Back exits the whole flow instead of a step, and reload discards progress. If content scrolls more than a screen or represents navigation to somewhere, give it a route.
-
-### Opening a dialog without a title
+### Leave out the title
 
 ```tsx
 // Bad
 <DialogPopup>
-  <DialogBody>{/* fields */}</DialogBody>
+  <DialogBody>{fields}</DialogBody>
 </DialogPopup>
 ```
 
-The accessible name comes from the title. Without it, assistive technology announces an unlabeled dialog and people cannot tell what they just opened. Every popup gets a `DialogTitle`, even when it looks minimal.
+```tsx
+// Good
+<DialogPopup>
+  <DialogTitle className="sr-only">Edit profile</DialogTitle>
+  <DialogBody>{fields}</DialogBody>
+</DialogPopup>
+```
 
-## Examples
+Without a title, a screen reader announces a dialog with no name.
 
-### Destructive confirmation
+### Put a whole settings area in a dialog
 
-Focus starts on Cancel via `initialFocus`; the destructive action requires deliberate activation.
-
-<ComponentPreview name="dialog-destructive-confirm" />
-
-### Form submission with save pending
-
-While the invite sends, both buttons disable and closing is blocked so work cannot be silently discarded.
-
-<ComponentPreview name="dialog-form-submit" />
-
-### Open from a Menu
-
-<ComponentPreview name="dialog-from-menu" />
-
-### Nested Dialogs
-
-<ComponentPreview name="dialog-nested" />
-
-### Close Confirmation
-
-With unsaved input, closing asks whether to discard first.
-
-<ComponentPreview name="dialog-close-confirmation" />
+A dialog has no URL to share, the browser's Back button leaves the page behind it, and a reload loses the work. Give anything with several sections its own page.
 
 ## API reference
 
-All Dialog parts forward their matching Base UI props. `DialogOverlay` aliases `DialogBackdrop`, and `DialogContent` aliases `DialogPopup`. Use the root for controlled (`open` / `onOpenChange`) or uncontrolled open state, the trigger to open it, and `DialogClose` for explicit dismissal. The popup accepts `initialFocus` to direct where focus lands when it opens, and `showCloseButton` to toggle the built-in dismiss affordance.
+Every part also accepts the props of the matching [Base UI Dialog](https://base-ui.com/react/components/dialog#api-reference) part.
 
-See the [Base UI Dialog API](https://base-ui.com/react/components/dialog#api-reference).
+### Dialog
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `open` | `boolean` | – | Whether the dialog is open, when you control it. |
+| `defaultOpen` | `boolean` | `false` | Start open. |
+| `onOpenChange` | `(open, details) => void` | – | Called when the dialog opens or closes. |
+| `modal` | `boolean \| "trap-focus"` | `true` | Block the page behind. `"trap-focus"` keeps focus inside but leaves the page usable. |
+| `disablePointerDismissal` | `boolean` | `false` | Ignore clicks outside. |
+
+### DialogPopup
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `showCloseButton` | `boolean` | `true` | Show the close button in the corner. |
+| `showNestedAnimation` | `boolean` | `true` | Move and dim the dialog when another opens inside it. |
+| `initialFocus` | `ref`, `boolean`, or function | First control | What to focus when the dialog opens. |
+| `finalFocus` | `ref`, `boolean`, or function | The trigger | What to focus when it closes. |
+
+`DialogTrigger`, `DialogClose`, `DialogTitle`, `DialogDescription`, `DialogBackdrop`, and `DialogPortal` add no props of their own. `DialogHeader`, `DialogBody`, and `DialogFooter` accept `div` props.

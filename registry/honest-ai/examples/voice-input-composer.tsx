@@ -40,7 +40,7 @@ export default function VoiceInputComposer() {
     const started = performance.now()
     const interval = window.setInterval(() => {
       const t = (performance.now() - started) / 1000
-      setSimLevel(Math.min(1, 0.1 + Math.max(0, Math.sin(t * 8) * Math.sin(t * 1.7)) * 0.8 + Math.random() * 0.1))
+      setSimLevel(Math.min(1, 0.1 + Math.max(0, Math.sin(t * 8) * Math.sin(t * 1.7)) * 0.8 + Math.abs(Math.sin(t * 47)) * 0.1))
     }, 60)
     return () => window.clearInterval(interval)
   }, [simState])

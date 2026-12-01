@@ -1,3 +1,5 @@
+import { Copy as CopyIcon } from "honestui/icons"
+
 import { Button } from "@/registry/default/ui/button"
 import {
   Tooltip,
@@ -8,10 +10,13 @@ import {
 export default function TooltipDemo() {
   return (
     <Tooltip>
-      <TooltipTrigger render={<Button variant="secondary" />}>
-        Hover me
+      <TooltipTrigger
+        render={<Button variant="secondary" size="icon" />}
+        aria-label="Copy link"
+      >
+        <CopyIcon aria-hidden="true" />
       </TooltipTrigger>
-      <TooltipPopup>Helpful hint</TooltipPopup>
+      <TooltipPopup>Copy link</TooltipPopup>
     </Tooltip>
   )
 }

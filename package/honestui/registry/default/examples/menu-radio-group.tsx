@@ -11,7 +11,7 @@ export default function MenuRadioGroupDemo() {
   return (
     <Menu>
       <MenuTrigger render={<Button variant="secondary" />}>
-        Open menu
+        Theme
       </MenuTrigger>
       <MenuPopup>
         <MenuRadioGroup defaultValue="system">

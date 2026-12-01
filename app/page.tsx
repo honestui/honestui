@@ -4,13 +4,11 @@ import type { Metadata } from "next"
 
 import { LandingPage } from "@/components/landing/landing-page"
 import { ThemeScope } from "@/components/landing/theme-scope"
+import { SITE_TITLE } from "@/globals/constants/site"
 
+// The root layout's title, description, and social cards describe this page.
 export const metadata: Metadata = {
-  title: {
-    absolute: "Open Source React UI Components & Charts — Honest UI",
-  },
-  description:
-    "Open-source React UI components you can copy and adapt, plus composable charts, icons, and visual effects from the Honest UI package.",
+  title: { absolute: SITE_TITLE },
   alternates: {
     canonical: "/",
     types: {

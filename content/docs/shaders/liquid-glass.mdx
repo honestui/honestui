@@ -1,38 +1,15 @@
 ---
 title: Liquid Glass
-description: A glass panel whose curved edge bends the page behind it, with frost, prism fringes, and a rim that catches the light.
+description: Turn a panel into curved glass that bends and blurs the page behind it.
 ---
 
 <ComponentPreview name="liquid-glass-demo" playground />
 
 ## Overview
 
-Liquid Glass is a container. Its children sit on top, sharp and readable, while the surface behaves like a slab of thick glass:
+Liquid Glass is a panel that looks like a slab of thick glass. Its edge bends what is behind it, its middle stays clear, and a light catches the rim. The content on top stays sharp.
 
-- **Refraction** happens at the curved edge. The edge pulls in what lies just beyond the panel, strongest at the rim and fading to nothing where the glass turns flat, so the middle shows the page unchanged. `bezel` sets how wide that curve is and `refraction` how hard it bends.
-- **Dispersion** bends red and blue by slightly different amounts, leaving thin prism fringes where the edge crosses strong shapes.
-- **Frost** blurs the backdrop and **saturation** lifts its color, the way real glass makes what is behind it look richer.
-- **Specular** light catches the rim on the side facing `lightAngle` and, more faintly, on the opposite side. With `interactive`, the light turns toward the pointer.
-- **Tint** lays a little of the page background over the glass so text keeps its contrast in light and dark themes.
-
-Unlike the other shaders, Liquid Glass does not draw its own scene. It bends whatever the page paints behind it: photographs, text, video, or another shader.
-
-<ComponentPreview name="liquid-glass-draggable" />
-
-## How it works
-
-WebGL cannot read the pixels of the page, so the refraction is done by the browser's own compositor. On mount and whenever the panel changes size, Liquid Glass draws a displacement map for its rounded shape: each pixel stores how far, and in which direction, the edge bends the backdrop at that point. The map feeds an SVG `feDisplacementMap` filter, which the panel applies through `backdrop-filter`. With dispersion, the filter runs three times with slightly different strengths, one for each color channel.
-
-Nothing runs between frames. The map is rebuilt only on resize, and the backdrop updates as the page scrolls or animates behind the panel, at the browser's normal cost for a backdrop filter.
-
-## Browser support
-
-| Browser | What you see |
-| --- | --- |
-| Chrome, Edge, and other Chromium browsers | Full refraction, dispersion, frost, rim light, and tint. |
-| Safari and Firefox | Frosted glass: blur, saturation, rim light, and a stronger tint. These browsers do not apply SVG filters to a backdrop, so there is no edge refraction. |
-
-`data-mode` on the root reads `refract` or `blur`, so you can style or test each case. Set `mode="blur"` to use the frosted version everywhere.
+Use it for a toolbar, player, or menu over a photo, video, or another shader. To draw a picture through glass instead, use [Fluted Glass](/docs/shaders/fluted-glass).
 
 ## Installation
 
@@ -43,27 +20,46 @@ Nothing runs between frames. The map is rebuilt only on resize, and the backdrop
 ```tsx
 import { LiquidGlass } from "honestui/shaders"
 
-<div className="relative grid h-96 place-items-center overflow-hidden rounded-xl">
-  <img alt="" className="absolute inset-0 size-full object-cover" src="/photo.jpg" />
-  <LiquidGlass className="w-80" radius={32} bezel={24} refraction={0.65}>
-    <div className="px-6 py-5">Glass Houses · Lumen Arc</div>
-  </LiquidGlass>
-</div>
+export function NowPlaying() {
+  return (
+    <div className="relative grid h-96 place-items-center overflow-hidden rounded-xl">
+      <img alt="" className="absolute inset-0 size-full object-cover" src="/images/buildings.jpg" />
+      <LiquidGlass className="w-80" radius={32} bezel={24} refraction={0.65}>
+        <div className="px-6 py-5">Glass Houses by Lumen Arc</div>
+      </LiquidGlass>
+    </div>
+  )
+}
 ```
 
-Give the panel something with edges and detail behind it. Over a smooth gradient there is little for the edge to bend, and the glass reads as a plain blur.
+The glass needs edges and detail behind it. Over a smooth gradient it looks like a plain blur.
 
-Keep these off the panel's ancestors, because each one stops the backdrop at that element and the glass sees only what is inside it: `opacity` below 1, `filter`, `mask`, `clip-path`, `mix-blend-mode`, and another `backdrop-filter`.
+Ancestors of the panel can't use `opacity` below 1, `filter`, `mask`, `clip-path`, `mix-blend-mode`, or another `backdrop-filter`. Each one cuts the glass off from the page behind it.
+
+## Examples
+
+### Movable toolbar
+
+Drag the toolbar by its handle, or focus the handle and use the arrow keys, to see the edge bend the photo.
+
+<ComponentPreview name="liquid-glass-draggable" previewClassName="h-auto min-h-[200px]" />
+
+## Browser support
+
+| Browser | What you see |
+| --- | --- |
+| Chrome, Edge, and other Chromium browsers | The full effect. |
+| Safari and Firefox | Frosted glass with a rim light and a stronger tint, without the bent edge. |
+
+`data-mode` on the root reads `refract` or `blur`, so you can style or test each. Set `mode="blur"` to use the frosted version everywhere. Nothing is drawn between frames; the panel recalculates only when it resizes.
 
 ## Accessibility
 
-The glass layers are decorative and hidden from assistive technology. Only the children are read.
+Only the children are read by screen readers. When the reader prefers reduced transparency, the panel becomes nearly solid. With reduced motion, the rim light stays still.
 
-The backdrop behind the panel changes as the page scrolls, so check text contrast against the brightest and darkest things that can pass behind it. The default `tint` follows the page background; raise it with your own color when the backdrop is busy.
+Check text contrast against the brightest and darkest things that can pass behind the panel. Set a stronger `tint` when the background is busy.
 
-When the user prefers reduced transparency, the panel turns into a nearly solid surface in the page background color. When they prefer reduced motion, the rim light stays at `lightAngle` instead of following the pointer.
-
-## API Reference
+## API reference
 
 <ApiTable>
   <ApiRow name="radius" type="number" default="28">Corner radius in CSS pixels.</ApiRow>

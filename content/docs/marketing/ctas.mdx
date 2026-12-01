@@ -4,7 +4,7 @@ metaTitle: React CTA Sections
 description: Closing sections with one clear action, set in type, in a panel, or beside the product.
 ---
 
-End with one request. If there is a second action, make it the smaller commitment.
+The closing section that asks people to act. Make one request. If there is a second action, make it the smaller commitment.
 
 ## Editorial closing statement
 
@@ -14,11 +14,9 @@ A large closing line and one action, with a rule above and quiet around it.
 
 | Detail | Guidance |
 | --- | --- |
-| Use it for | The end of a detailed page. |
+| Best for | The end of a detailed page. |
 | Content | A headline of six to ten words and one action. |
 | Optional | The description. |
-| States | None. |
-| Requires | [Foundation](/docs/marketing/foundation), [Button](/docs/components/button) |
 | Goes well with | [Centered questions](/docs/marketing/faqs#centered-questions), [Product directory footer](/docs/marketing/footers#product-directory-footer) |
 
 ## Contained action panel
@@ -29,11 +27,9 @@ A contrasting panel, dark in the light theme and raised in the dark one. It foll
 
 | Detail | Guidance |
 | --- | --- |
-| Use it for | The middle of a page or a compact ending. |
+| Best for | The middle of a page or a compact ending. |
 | Content | A headline under nine words and up to two actions. |
 | Optional | The description and the second action. |
-| States | None. |
-| Requires | [Foundation](/docs/marketing/foundation), [Button](/docs/components/button) |
 | Goes well with | [Divided customer grid](/docs/marketing/logos#divided-customer-grid), [Customer story with results](/docs/marketing/testimonials#customer-story-with-results) |
 
 ## Closing message with product crop
@@ -44,30 +40,46 @@ The message beside the part of the product it asks you to use.
 
 | Detail | Guidance |
 | --- | --- |
-| Use it for | The end of a product page. |
+| Best for | The end of a product page. |
 | Content | A headline under eight words, one sentence, up to two actions, and one scene. |
 | Optional | The backdrop and the second action. |
-| States | None. |
-| Requires | [Foundation](/docs/marketing/foundation), [product scenes](/docs/marketing/foundation#product-scenes), [Button](/docs/components/button) |
+| Also installs | [product scenes](/docs/marketing/foundation#product-scenes) |
 | Goes well with | [Split questions with contact](/docs/marketing/faqs#split-questions-with-contact), [Product directory footer](/docs/marketing/footers#product-directory-footer) |
 
 ## Usage
 
-Every prop has a default, so a block renders as soon as it is installed. Pass your own content to replace it.
+A block works as soon as it is installed, with the example content you see above. Pass your own content to replace it.
 
 ```tsx
 import { CtaContainedPanel } from "@/components/marketing/cta-contained-panel"
 
 <CtaContainedPanel
   title="Try it on the document you are waiting on."
+  description="Your first ten documents are free."
   actions={[{ label: "Start free", href: "/sign-up" }]}
 />
 ```
 
+## API reference
+
+Props you leave out keep the example content. Every block also takes `title`, `description`, `id`, and `className`. Link, image, and person shapes are listed under [Content types](/docs/marketing/foundation#content-types).
+
+### CtaEditorialStatement
+
+<ApiTable>
+  <ApiRow name="actions" type='MarketingAction[]'>The buttons. The first is the main one.</ApiRow>
+</ApiTable>
+
+### CtaContainedPanel
+
+<ApiTable>
+  <ApiRow name="actions" type='MarketingAction[]'>The buttons. The first is the main one.</ApiRow>
+</ApiTable>
+
 ### CtaProductSupported
 
 <ApiTable>
-  <ApiRow name="title" type='ReactNode'>The closing line.</ApiRow>
-  <ApiRow name="actions" type='MarketingAction[]'>The first is primary.</ApiRow>
+  <ApiRow name="actions" type='MarketingAction[]'>The buttons. The first is the main one.</ApiRow>
   <ApiRow name="visual" type='ReactNode'>Replaces the default product scene.</ApiRow>
+  <ApiRow name="backdrop" type='MarketingImage | ReactElement | null'>What the picture stands on. Pass `null` for a flat tint. See [Stage backdrop](/docs/marketing/foundation#stage-backdrop).</ApiRow>
 </ApiTable>

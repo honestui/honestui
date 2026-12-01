@@ -4,14 +4,14 @@ import { ScatterChart, type ChartConfig } from "@/registry/default/charts/scatte
 
 // Scenario: Emergency preparedness plan
 const chartData = [
-  { project: "Backup generators", effort: 31, impact: 99, confidence: 102 },
-  { project: "Flood barriers", effort: 80, impact: 95, confidence: 84 },
+  { project: "Backup generators", effort: 31, impact: 90, confidence: 96 },
+  { project: "Flood barriers", effort: 80, impact: 88, confidence: 84 },
   { project: "Radio network", effort: 43, impact: 81, confidence: 93 },
   { project: "Shelter supplies", effort: 71, impact: 75, confidence: 79 },
   { project: "Evacuation signs", effort: 48, impact: 61, confidence: 72 },
   { project: "Volunteer training", effort: 85, impact: 41, confidence: 64 },
   { project: "Water storage", effort: 27, impact: 47, confidence: 98 },
-  { project: "Siren replacement", effort: 92, impact: 24, confidence: 105 },
+  { project: "Siren replacement", effort: 92, impact: 24, confidence: 90 },
 ];
 
 const chartConfig = {
@@ -36,7 +36,7 @@ export function PriorityScatterChart() {
             Emergency readiness
           </p>
           <p className="text-muted-foreground mt-0.5 text-xs">
-            Bubble area represents confidence
+            Bubble area represents feasibility
           </p>
         </div>
         <span className="border-border bg-muted/40 text-primary rounded-md border px-2.5 py-1.5 text-xs font-medium">

@@ -4,21 +4,19 @@ metaTitle: React Feature Sections
 description: Feature sections that show a real part of the product at a size people can read.
 ---
 
-Feature sections explain by showing. The pictures are [product scenes](/docs/marketing/foundation#product-scenes) drawn at a legible scale, and each one makes a single point. Replace them with crops of your own interface.
+What your product does, with a picture of it doing it. The example pictures are [product scenes](/docs/marketing/foundation#product-scenes). Replace them with crops of your own interface, each making one point.
 
 ## Open benefit columns
 
-Three benefits with fine rules between them. No cards, so the words do the work.
+Three benefits with fine rules between them.
 
 <BlockPreview name="features-open-columns" />
 
 | Detail | Guidance |
 | --- | --- |
-| Use it for | The space right after a hero. |
+| Best for | The space right after a hero. |
 | Content | Three features. Titles of two to five words and two or three lines each. |
 | Optional | The description under the heading. |
-| States | None. |
-| Requires | [Foundation](/docs/marketing/foundation), [Button](/docs/components/button) |
 | Goes well with | [Split hero with product preview](/docs/marketing/heroes#split-hero-with-product-preview), [Split feature spotlight](/docs/marketing/features#split-feature-spotlight) |
 
 ## Split feature spotlight
@@ -29,11 +27,11 @@ One feature beside a picture of it. The three details name things a visitor can 
 
 | Detail | Guidance |
 | --- | --- |
-| Use it for | The feature people buy you for. |
+| Best for | The feature people buy you for. |
 | Content | A short paragraph and up to three details of one sentence. |
 | Optional | The link, the details, the backdrop, and `reverse` to put the picture first. |
 | States | The link arrow moves two pixels on hover. |
-| Requires | [Foundation](/docs/marketing/foundation), [product scenes](/docs/marketing/foundation#product-scenes), [Button](/docs/components/button) |
+| Also installs | [product scenes](/docs/marketing/foundation#product-scenes) |
 | Goes well with | [Quiet logo row](/docs/marketing/logos#quiet-logo-row), [Asymmetric feature grid](/docs/marketing/features#asymmetric-feature-grid) |
 
 ## Asymmetric feature grid
@@ -44,32 +42,52 @@ A dominant panel with two or three beside it. The pictures differ on purpose: a 
 
 | Detail | Guidance |
 | --- | --- |
-| Use it for | The middle of a product page. |
+| Best for | The middle of a product page. |
 | Content | One main feature and two or three others. One or two lines each. |
 | Optional | A third supporting panel, which moves the main one to its own row. |
-| States | None. |
-| Requires | [Foundation](/docs/marketing/foundation), [product scenes](/docs/marketing/foundation#product-scenes), [Button](/docs/components/button) |
+| Also installs | [product scenes](/docs/marketing/foundation#product-scenes) |
 | Goes well with | [Split feature spotlight](/docs/marketing/features#split-feature-spotlight), [Signature quote](/docs/marketing/testimonials#signature-quote) |
 
 ## Usage
 
-Every prop has a default, so a block renders as soon as it is installed. Pass your own content to replace it.
+A block works as soon as it is installed, with the example content you see above. Pass your own content to replace it.
 
 ```tsx
 import { FeaturesSplitSpotlight } from "@/components/marketing/features-split-spotlight"
 
 <FeaturesSplitSpotlight
   title="Everyone signs the same page."
-  details={[{ title: "One version, locked", description: "Approvals belong to a version." }]}
-  visual={<ApprovalPreview />}
+  description="The version you send for approval cannot change until people answer."
+  details={[
+    { title: "One version, locked", description: "Approvals belong to a version." },
+    { title: "Reminders included", description: "People hear from us, not from you." },
+  ]}
+  link={{ label: "How approvals work", href: "/approvals" }}
 />
 ```
+
+## API reference
+
+Props you leave out keep the example content. Every block also takes `title`, `description`, `id`, and `className`. Link, image, and person shapes are listed under [Content types](/docs/marketing/foundation#content-types).
+
+### FeaturesOpenColumns
+
+<ApiTable>
+  <ApiRow name="features" type='ColumnFeature[]'>Three items, each with an `icon` component, `title`, and `description`.</ApiRow>
+</ApiTable>
 
 ### FeaturesSplitSpotlight
 
 <ApiTable>
-  <ApiRow name="details" type='SpotlightDetail[]'>Up to three, each with a title and a description.</ApiRow>
+  <ApiRow name="details" type='SpotlightDetail[]'>Up to three, each with a `title` and `description`.</ApiRow>
+  <ApiRow name="link" type='MarketingLink'>The link under the details.</ApiRow>
   <ApiRow name="reverse" type='boolean' default='false'>Puts the picture on the left.</ApiRow>
-  <ApiRow name="visual" type='ReactNode'>Replaces the default scene. Positioned inside the stage.</ApiRow>
-  <ApiRow name="backdrop" type='MarketingImage | ReactElement | null'>What the frames stand on. Pass `null` for a flat tint.</ApiRow>
+  <ApiRow name="visual" type='ReactNode'>Replaces the default product scene.</ApiRow>
+  <ApiRow name="backdrop" type='MarketingImage | ReactElement | null'>What the picture stands on. Pass `null` for a flat tint. See [Stage backdrop](/docs/marketing/foundation#stage-backdrop).</ApiRow>
+</ApiTable>
+
+### FeaturesAsymmetricGrid
+
+<ApiTable>
+  <ApiRow name="features" type='GridFeature[]'>Three or four, each with a `title`, `description`, and `visual`. The first is the largest.</ApiRow>
 </ApiTable>

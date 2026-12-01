@@ -4,6 +4,7 @@ import {
   Plus as PlusIcon,
   Settings as SettingsIcon,
   User as UserIcon,
+  Users as UsersIcon,
 } from "honestui/icons"
 
 import {
@@ -30,16 +31,16 @@ export default function AvatarMenu() {
           <Button
             variant="secondary"
             size="sm"
-            className="h-8 gap-1.5 rounded-full pr-2.5 pl-1"
+            className="gap-1.5 rounded-full ps-1 pe-2.5"
           />
         }
       >
-        <Avatar className="size-6 border border-background">
+        <Avatar size="2">
           <AvatarImage
             src="https://images.unsplash.com/photo-1542595913-85d69b0edbaf?w=96&h=96&dpr=2&q=80"
-            alt="Liam Thompson"
+            alt=""
           />
-          <AvatarFallback>LT</AvatarFallback>
+          <AvatarFallback aria-hidden="true">LT</AvatarFallback>
         </Avatar>
         <span className="text-xs font-medium">Liam Thompson</span>
         <ChevronsUpDownIcon
@@ -49,7 +50,7 @@ export default function AvatarMenu() {
       </DropdownMenuTrigger>
       <DropdownMenuContent className="w-44" align="center" sideOffset={8}>
         <DropdownMenuGroup>
-          <DropdownMenuLabel>Management</DropdownMenuLabel>
+          <DropdownMenuLabel>My account</DropdownMenuLabel>
           <DropdownMenuItem>
             <UserIcon aria-hidden="true" />
             <span>Profile</span>
@@ -62,12 +63,12 @@ export default function AvatarMenu() {
         <DropdownMenuSeparator />
         <DropdownMenuGroup>
           <DropdownMenuItem>
-            <UserIcon aria-hidden="true" />
+            <UsersIcon aria-hidden="true" />
             <span>Teams</span>
           </DropdownMenuItem>
           <DropdownMenuItem>
             <PlusIcon aria-hidden="true" />
-            <span>Invite</span>
+            <span>Invite people</span>
           </DropdownMenuItem>
         </DropdownMenuGroup>
         <DropdownMenuSeparator />

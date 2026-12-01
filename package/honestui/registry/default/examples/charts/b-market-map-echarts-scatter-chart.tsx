@@ -48,12 +48,12 @@ export function MarketMapScatterChart() {
         ariaLabel="Park funding and visitor growth with acreage represented by bubble area"
       >
         <ScatterChart.Grid />
-        <ScatterChart.XAxis hideDots tickFormatter={(value) => `$${value}b`} />
+        <ScatterChart.XAxis hideDots tickFormatter={(value) => `$${value}m`} />
         <ScatterChart.YAxis hideDots tickFormatter={(value) => `${value}%`} />
         <ScatterChart.Tooltip
-          xValueFormatter={(value) => `$${value.toFixed(1)}b`}
+          xValueFormatter={(value) => `$${value.toFixed(1)}m`}
           yValueFormatter={(value) => `${value}%`}
-          sizeValueFormatter={(value) => `$${value}m`}
+          sizeValueFormatter={(value) => `${value}k acres`}
         />
         <ScatterChart.Scatter
           dataKey="market"

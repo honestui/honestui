@@ -1,0 +1,398 @@
+/* Privacy. What is not here is drawn in dots, and so is a visit that was not
+   sent. --sea, --on-sea, --gutter and the dots come from the landing page's .page. */
+
+.privacy {
+  --heavy: 470;
+  --quiet: var(--hui-color-foreground-base-secondary);
+  --line: var(--hui-color-border-base-primary);
+  --wide: min(100vw - 2 * var(--gutter), max(var(--measure), min(400px + 52vw, 1800px)));
+  --grow: clamp(1, calc(0.6 + 0.4 * tan(atan2(var(--wide), 1200px))), 1.25);
+
+  color: var(--hui-color-foreground-base-primary);
+}
+
+.privacy :is(h1, h2, h3, p, ul, dl, dd) {
+  margin: 0;
+}
+
+.privacy ul {
+  padding: 0;
+  list-style: none;
+}
+
+.privacy a {
+  outline: none;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.18em;
+}
+
+.privacy a:focus-visible {
+  border-radius: 4px;
+  outline: var(--hui-focus-ring);
+  outline-offset: 2px;
+}
+
+main.privacy :is(h1, h2) {
+  font-weight: var(--heavy);
+  letter-spacing: -0.05em;
+  line-height: 0.98;
+  text-wrap: balance;
+}
+
+/* ---------------------------------------------------------------- */
+/* Hero                                                              */
+/* ---------------------------------------------------------------- */
+
+.hero {
+  position: relative;
+  display: grid;
+  box-sizing: border-box;
+  align-items: start;
+  padding: 148px calc((100% - var(--wide)) / 2) calc(180px * var(--grow));
+  color: var(--on-sea);
+  gap: 48px clamp(32px, 5vw, 88px);
+  grid-template-columns: 1fr minmax(0, calc(440px * var(--grow)));
+}
+
+/* Wider than the page, so the text is over deep water. */
+.hero > [data-tide] {
+  bottom: auto;
+  left: -20%;
+  width: 160%;
+  height: 122%;
+}
+
+.heroCopy {
+  position: relative;
+  z-index: 1;
+}
+
+
+.privacy .heroCopy h1 {
+  max-width: 6em;
+  margin-left: -0.05em;
+  font-size: clamp(60px, 9.6vw, calc(138px * var(--grow)));
+  letter-spacing: -0.06em;
+  line-height: 0.92;
+}
+
+.heroCopy p {
+  max-width: 25em;
+  font-size: clamp(17px, 1.5vw, calc(21px * var(--grow)));
+  letter-spacing: -0.016em;
+  line-height: 1.42;
+  text-wrap: pretty;
+}
+
+.privacy .heroCopy p {
+  margin-top: 36px;
+}
+
+.privacy .heroCopy .updated {
+  margin-top: 20px;
+  font-size: calc(16px * var(--grow));
+}
+
+/* ---------------------------------------------------------------- */
+/* Receipt                                                           */
+/* ---------------------------------------------------------------- */
+
+/* White paper in both themes, torn along the bottom. */
+.receipt {
+  --tooth: 16px;
+
+  position: relative;
+  z-index: 1;
+  background: #fff;
+  color: #171614;
+  clip-path: inset(0 round 20px 20px 0 0);
+  font-size: calc(16px * var(--grow));
+  letter-spacing: -0.011em;
+  mask:
+    linear-gradient(#000 0 0) 0 0 / 100% calc(100% - var(--tooth) / 2 + 1px) no-repeat,
+    conic-gradient(from -45deg at 50% 100%, #000 90deg, transparent 0) 50% 100% / var(--tooth) calc(var(--tooth) / 2) repeat-x;
+  padding: 32px 32px 48px;
+}
+
+main .receipt h2 {
+  margin-bottom: 28px;
+  font-size: calc(48px * var(--grow));
+}
+
+.receipt dl > div {
+  display: flex;
+  justify-content: space-between;
+  border-top: 1px solid #e4e1dd;
+  gap: 24px;
+  padding-block: 11px;
+}
+
+.receipt dt {
+  color: #5d5853;
+}
+
+.receipt dd {
+  min-height: 1.5em;
+  overflow-wrap: anywhere;
+  text-align: right;
+}
+
+.receiptFoot {
+  display: grid;
+  border-top: 1px solid #e4e1dd;
+  gap: 20px;
+  padding-top: 24px;
+}
+
+.receiptFoot p {
+  min-height: 2.9em;
+  line-height: 1.45;
+  text-wrap: pretty;
+}
+
+.receiptFoot > div {
+  min-height: 52px;
+}
+
+.receipt button {
+  width: 100%;
+  height: 52px;
+  border: 0;
+  border-radius: 999px;
+  background: #171614;
+  color: #fff;
+  cursor: pointer;
+  font: inherit;
+  font-weight: 500;
+  letter-spacing: inherit;
+}
+
+.receipt button:hover:not(:disabled) {
+  background: #35322e;
+}
+
+.receipt button:active:not(:disabled) {
+  scale: var(--hui-scale-pressed);
+}
+
+.receipt button:focus-visible {
+  outline: 2px solid #171614;
+  outline-offset: 3px;
+}
+
+.receipt button:disabled {
+  background: #e9e6e2;
+  color: #5d5853;
+  cursor: not-allowed;
+}
+
+/* What was not sent is left as dots. */
+@property --kept {
+  syntax: "<percentage>";
+  inherits: true;
+  initial-value: 112%;
+}
+
+.receipt dd {
+  mask:
+    linear-gradient(90deg, #000 calc(var(--kept) - 14%), transparent var(--kept)),
+    var(--dots-2) 0 0 / 60px 60px;
+}
+
+.receipt[data-off] dd {
+  --kept: 0%;
+}
+
+/* ---------------------------------------------------------------- */
+/* Sections                                                          */
+/* ---------------------------------------------------------------- */
+
+.part {
+  position: relative;
+  z-index: 1;
+  width: var(--wide);
+  margin-inline: auto;
+  padding-top: clamp(120px, 13vw, 200px);
+}
+
+main .part > h2,
+main .choice h2 {
+  max-width: 13em;
+  margin-left: -0.05em;
+  font-size: clamp(44px, 6.2vw, calc(88px * var(--grow)));
+}
+
+.lead {
+  max-width: 34em;
+  color: var(--quiet);
+  font-size: clamp(17px, 1.5vw, calc(20px * var(--grow)));
+  letter-spacing: -0.016em;
+  line-height: 1.45;
+}
+
+.privacy .lead {
+  margin-top: 24px;
+}
+
+.absent li {
+  font-size: clamp(34px, 7.4vw, calc(104px * var(--grow)));
+  font-weight: var(--heavy);
+  letter-spacing: -0.055em;
+  line-height: 1.12;
+}
+
+/* Dots: the shape of something that is not there. */
+.absent span {
+  padding-right: 0.08em;
+  mask: var(--dots-2) 0 0 / 120px 120px;
+}
+
+.counted,
+.sent {
+  display: grid;
+  margin-top: clamp(48px, 6vw, 88px) !important;
+  gap: 56px clamp(32px, 5vw, 88px);
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, max(380px, 34%)), 1fr));
+}
+
+main.privacy :is(.counted, .sent) h3 {
+  font-size: clamp(26px, 2.9vw, calc(38px * var(--grow)));
+  font-weight: var(--heavy);
+  letter-spacing: -0.04em;
+  line-height: 1.15;
+}
+
+.privacy :is(.counted, .sent, .choice) p {
+  max-width: 34em;
+  margin-top: 16px;
+  color: var(--quiet);
+  font-size: calc(17px * var(--grow));
+  letter-spacing: -0.014em;
+  line-height: 1.5;
+  text-wrap: pretty;
+}
+
+.counted a {
+  color: var(--hui-color-foreground-base-primary);
+}
+
+.privacy .rows {
+  margin-top: clamp(48px, 6vw, 88px);
+}
+
+.rows li {
+  display: grid;
+  align-items: baseline;
+  border-top: 1px solid var(--line);
+  gap: 4px 32px;
+  padding-block: 24px;
+}
+
+main .rows h3 {
+  font-size: calc(24px * var(--grow));
+  font-weight: 500;
+  letter-spacing: -0.03em;
+  line-height: 1.2;
+}
+
+.rows p {
+  color: var(--quiet);
+  font-size: calc(16px * var(--grow));
+  letter-spacing: -0.011em;
+  line-height: 1.5;
+}
+
+.choice {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  box-sizing: border-box;
+  width: var(--wide);
+  border-radius: 40px;
+  background: var(--sea);
+  color: var(--on-sea);
+  gap: 40px clamp(32px, 5vw, 88px);
+  margin: clamp(120px, 13vw, 200px) auto 0;
+  padding: clamp(32px, 5.4vw, 84px);
+}
+
+.privacy .choice p {
+  color: inherit;
+}
+
+.privacy .choice p:first-child {
+  margin-top: 0;
+}
+
+.privacy .choice a:focus-visible {
+  outline: 2px solid var(--on-sea);
+}
+
+@media (min-width: 900px) {
+  .rows li {
+    grid-template-columns: 2fr 1fr 1fr;
+  }
+
+  .choice {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+@media (max-width: 999px) {
+  .hero {
+    padding-bottom: 160px;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .hero > [data-tide] {
+    height: 120%;
+  }
+
+  .absent span {
+    mask: var(--dots-1) 0 0 / 48px 48px;
+  }
+
+  .receipt {
+    max-width: 520px;
+  }
+}
+
+@media (max-width: 767px) {
+  .hero {
+    padding-top: 116px;
+  }
+
+  .privacy .heroCopy h1 {
+    font-size: 18.5vw;
+  }
+
+  .receipt {
+    padding: 28px 24px 44px;
+  }
+
+  .choice {
+    border-radius: 28px;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .receipt dd {
+    transition: --kept 700ms cubic-bezier(0.3, 0.7, 0.2, 1);
+  }
+
+  .receipt div:nth-child(2) > dd { transition-delay: 40ms; }
+  .receipt div:nth-child(3) > dd { transition-delay: 80ms; }
+  .receipt div:nth-child(4) > dd { transition-delay: 120ms; }
+  .receipt div:nth-child(5) > dd { transition-delay: 160ms; }
+  .receipt div:nth-child(6) > dd { transition-delay: 200ms; }
+  .receipt div:nth-child(7) > dd { transition-delay: 240ms; }
+
+  .receipt div:nth-child(8) > dd { transition-delay: 280ms; }
+
+  .receipt button {
+    transition:
+      background-color var(--hui-duration-fast) var(--hui-ease-out),
+      scale var(--hui-duration-fast) var(--hui-ease-out);
+  }
+}

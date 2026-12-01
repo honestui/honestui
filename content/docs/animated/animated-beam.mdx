@@ -1,13 +1,15 @@
 ---
 title: Animated Beam
-description: Connect two elements with a curved line and send a pulse of light along it.
+description: A curved line between two elements with a pulse of light travelling along it.
 ---
 
 <ComponentPreview name="animated-beam-demo" />
 
 ## Overview
 
-Animated Beam draws a curved path between two elements and sends a light pulse along it. Use it to explain how data moves through a system: sources feeding an assistant, services calling an API, or steps in a pipeline. The path is measured from the elements' boxes and recomputed whenever the container or either node resizes, so layouts can be responsive.
+Animated Beam draws a line between two elements and sends a pulse of light along it. Use it to explain how things flow through a system: sources feeding an assistant, an app calling an API, or steps in a pipeline.
+
+The line follows its two ends when the layout resizes, so diagrams can be responsive.
 
 ## Installation
 
@@ -16,26 +18,41 @@ Animated Beam draws a curved path between two elements and sends a light pulse a
 ## Usage
 
 ```tsx
+"use client"
+
+import { useRef } from "react"
 import { AnimatedBeam } from "@/components/animated/animated-beam"
 
-const containerRef = useRef<HTMLDivElement>(null)
-const fromRef = useRef<HTMLDivElement>(null)
-const toRef = useRef<HTMLDivElement>(null)
+export function UploadDiagram() {
+  const containerRef = useRef<HTMLDivElement>(null)
+  const fromRef = useRef<HTMLDivElement>(null)
+  const toRef = useRef<HTMLDivElement>(null)
 
-<div ref={containerRef} className="relative flex justify-between">
-  <div ref={fromRef} className="z-10">Source</div>
-  <div ref={toRef} className="z-10">Destination</div>
-  <AnimatedBeam containerRef={containerRef} fromRef={fromRef} toRef={toRef} />
-</div>
+  return (
+    <div ref={containerRef} className="relative flex justify-between p-8">
+      <div ref={fromRef} className="z-10 rounded-lg border bg-card p-3">Your files</div>
+      <div ref={toRef} className="z-10 rounded-lg border bg-card p-3">Storage</div>
+      <AnimatedBeam containerRef={containerRef} fromRef={fromRef} toRef={toRef} />
+    </div>
+  )
+}
 ```
 
-The container must be positioned. Give the nodes `z-10` or a background so the beam passes behind them. Stagger several beams with `delay` so their pulses don't arrive together.
+The container needs `relative`. Beams run from center to center, so give each end a background and `z-10` to hide the line behind it. With several beams, set a different `delay` on each so the pulses don't arrive together.
+
+## Examples
+
+### Two-way traffic
+
+Two beams join the same pair. `curvature` bends one up and the other down, `reverse` sends the second pulse back, and each has its own color.
+
+<ComponentPreview name="animated-beam-two-way" previewClassName="h-auto min-h-[260px]" />
 
 ## Accessibility
 
-The beam is decorative and hidden from assistive technology, so the diagram's meaning must come from the nodes. Give each node an accessible name, and describe the flow in nearby text when it matters. When reduced motion is requested, the pulse is removed and the resting path stays.
+The beam is hidden from screen readers. Give each end a text label or an accessible name, and describe the flow in nearby text when it matters. With reduced motion, the pulse is removed and the line stays.
 
-## API Reference
+## API reference
 
 <ApiTable>
   <ApiRow name="containerRef" type="RefObject<HTMLElement>" required>Positioned element both nodes sit inside.</ApiRow>

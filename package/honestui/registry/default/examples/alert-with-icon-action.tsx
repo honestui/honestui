@@ -46,7 +46,7 @@ export default function AlertWithIconAction() {
               : "info"
         }
       >
-        <StatusIcon />
+        <StatusIcon aria-hidden="true" />
         <AlertTitle>
           {status === "secured"
             ? "Two-step verification is on"

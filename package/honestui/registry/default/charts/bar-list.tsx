@@ -2,6 +2,7 @@
 
 import {
   buildChartCss,
+  colorVar,
   getColorsCount,
   indicatorBackground,
   type ChartConfig,
@@ -66,7 +67,7 @@ function barFill(key: string, colorsCount: number, variant: BarListVariant): str
   const base = indicatorBackground(key, colorsCount);
   if (variant === "track" || colorsCount > 1) return base;
   // A light wash keeps the row label readable on top of the bar in both themes.
-  return `color-mix(in oklab, var(--color-${key}-0) ${VALUE_FILL_ALPHA}, transparent)`;
+  return `color-mix(in oklab, var(${colorVar(key)}) ${VALUE_FILL_ALPHA}, transparent)`;
 }
 
 export function BarList<TData extends Record<string, unknown>>({

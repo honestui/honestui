@@ -3,17 +3,13 @@ title: Vectors
 description: Browse and use decorative shapes, illustrations, patterns, and hand-drawn accents as React components.
 ---
 
-The vector collection provides decorative React components for compositions that need more than an interface icon. It includes abstract shapes, people, patterns, scribbles, organic forms, and geometric artwork. Browse by category and visual purpose.
+Shapes, patterns, people, and hand-drawn accents as React components, for decorating and illustrating a page.
 
 ## Installation
 
-Install Honest UI with your preferred package manager:
+<CommandBlock commands={["honestui"]} />
 
-```bash
-npm install honestui
-```
-
-Import vectors from the dedicated `honestui/vectors` entry point:
+## Usage
 
 ```tsx
 import { Abstract1Shapes, Scribble1Sketch } from "honestui/vectors";
@@ -28,22 +24,13 @@ export function DecorativeHeader() {
 }
 ```
 
-Use named imports so your bundler can exclude unused vector exports.
+Import by name so your app loads only the vectors it uses.
 
-## Vector styles
+<ComponentPreview name="vector-usage" previewClassName="h-auto min-h-[260px]" />
 
-Export names describe both the artwork and its style. Common suffixes include `Shapes`, `Sketch`, `Pattern`, `Texture`, and `Character`. Filtering by style on a category page makes it easier to keep a composition visually consistent.
+## Styles
 
-Every vector also includes typed metadata:
-
-```tsx
-import { Abstract1Shapes, Abstract1ShapesMetadata } from "honestui/vectors";
-
-console.log(Abstract1ShapesMetadata.category); // "abstract"
-console.log(Abstract1ShapesMetadata.variant); // "shapes"
-```
-
-Use `allVectors` when building an internal asset browser or visual editor. Prefer named imports in product code so you do not include the complete catalog.
+Names end in the style: `Shapes`, `Sketch`, `Pattern`, `Texture`, or `Character`. Filter a category by style to keep a page consistent.
 
 ## Categories
 
@@ -66,10 +53,10 @@ Use `allVectors` when building an internal asset browser or visual editor. Prefe
 - [**Triangles**](/docs/icons/vectors/categories/triangle) contains triangular geometric compositions.
 - [**Wheels**](/docs/icons/vectors/categories/wheel) includes radial and wheel-like shapes.
 
-## Sizing and composition
+## Size and placement
 
-Vector components accept standard SVG props plus `size` and `className`. Use CSS width and height utilities when the artwork is not square. Vectors are intended as compositional elements, so they work well with absolute positioning, transforms, clipping, and responsive sizing.
+Set `size`, or use classes when the artwork is not square. Vectors work well with absolute positioning and clipping.
 
 ## Accessibility
 
-Decorative vectors should normally use `aria-hidden="true"` and should not receive focus. When an illustration communicates information that is not present in nearby text, give it a concise accessible name with `aria-label` or provide an equivalent text description.
+Hide decoration with `aria-hidden="true"`. If a vector carries information, describe it with `role="img"` and `aria-label`, or in the text.

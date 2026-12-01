@@ -7,9 +7,9 @@ description: A checkmark that draws itself with a soft burst to confirm an actio
 
 ## Overview
 
-Success Check marks the end of an action, such as a payment, a submitted form, or a finished upload. A soft circle grows in, its outline draws around, the check strokes from left to right, and a faint ring and particles push outward once it lands. The whole sequence takes under a second.
+Success Check marks the end of an action, such as a payment, a submitted form, or a finished upload. A circle and check draw themselves in about half a second, followed by a faint burst.
 
-It uses the theme's success color by default and accepts any CSS color, so it can match a brand or sit on a colored surface.
+For a bigger moment, use [Confetti](/docs/animated/confetti). For a routine save, a [toast](/docs/components/toast) or [Status Pill](/docs/animated/status-pill) is enough.
 
 ## Installation
 
@@ -20,25 +20,39 @@ It uses the theme's success color by default and accepts any CSS color, so it ca
 ```tsx
 import { SuccessCheck } from "@/components/animated/success-check"
 
-<SuccessCheck label="Payment sent" size={60} />
+export function PaymentSent() {
+  return (
+    <div className="flex flex-col items-center gap-3">
+      <SuccessCheck size={60} />
+      <p>Payment sent</p>
+    </div>
+  )
+}
 ```
 
-The check draws when it mounts or when `show` becomes true. Change `playKey` to draw it again:
+The check draws when it first renders, or when `show` becomes true. Change `playKey` to draw it again.
 
-```tsx
-const [attempt, setAttempt] = useState(0)
+## Examples
 
-<SuccessCheck playKey={attempt} onComplete={() => focusNextStep()} />
-<button onClick={() => setAttempt((n) => n + 1)}>Replay</button>
-```
+### Sizes and colors
+
+Three sizes, a custom color, and one without the burst.
+
+<ComponentPreview name="success-check-styles" previewClassName="h-auto min-h-[260px]" />
+
+### After a form is sent
+
+The form is replaced by the check and a message. `onComplete` shows the follow-up link once the check is drawn.
+
+<ComponentPreview name="success-check-form" previewClassName="h-auto min-h-[300px]" />
 
 ## Accessibility
 
-Without `label`, the check is decorative and hidden from assistive technology. Pair it with visible text that says what happened, and announce that text with a status region when the result arrives. With `label`, the check is exposed as an image with that name; use this only when no nearby text already says the same thing.
+Without `label`, the check is hidden from screen readers. Pair it with text that says what happened, in a `role="status"` element that was on the page before the result arrived. Use `label` only when no nearby text says the same thing.
 
-With reduced motion enabled, the check appears fully drawn with a short fade and no burst, and `onComplete` still fires.
+With reduced motion, the check fades in fully drawn with no burst, and `onComplete` still fires.
 
-## API Reference
+## API reference
 
 <ApiTable>
   <ApiRow name="show" type="boolean" default="true">Draws the check when true and clears it when false.</ApiRow>

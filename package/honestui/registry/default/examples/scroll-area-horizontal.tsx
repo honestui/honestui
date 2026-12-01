@@ -1,15 +1,32 @@
 import { ScrollArea } from "@/registry/default/ui/scroll-area"
 
+const columns = [
+  { title: "Backlog", tasks: ["Audit color contrast", "Draft release notes"] },
+  { title: "In progress", tasks: ["Invoice export", "Mobile navigation"] },
+  { title: "In review", tasks: ["Usage alerts"] },
+  { title: "Done", tasks: ["Team invitations", "Dark mode"] },
+]
+
 export default function ScrollAreaHorizontal() {
   return (
-    <ScrollArea className="max-w-96 rounded-md border" orientation="horizontal">
-      <div className="flex w-max gap-4 p-4">
-        {Array.from({ length: 20 }).map((_, i) => (
-          <div
-            key={i}
-            className="flex h-20 w-32 shrink-0 items-center justify-center rounded-md bg-muted"
-          >
-            <span className="text-sm font-medium">Item {i + 1}</span>
+    <ScrollArea
+      orientation="horizontal"
+      className="max-w-md rounded-md border"
+    >
+      <div className="flex w-max gap-3 p-4">
+        {columns.map((column) => (
+          <div key={column.title} className="w-44 shrink-0">
+            <h4 className="mb-2 text-sm font-medium">{column.title}</h4>
+            <ul className="grid gap-2">
+              {column.tasks.map((task) => (
+                <li
+                  key={task}
+                  className="rounded-md bg-muted px-3 py-2 text-sm"
+                >
+                  {task}
+                </li>
+              ))}
+            </ul>
           </div>
         ))}
       </div>

@@ -1,17 +1,15 @@
 ---
 title: Sticky Scroll Reveal
-description: Sections of text scroll past while a pinned visual changes to match.
+description: Sections of text that scroll past while a pinned picture changes to match.
 ---
 
 <ComponentPreview name="sticky-scroll-reveal-demo" previewClassName="max-h-none" />
 
 ## Overview
 
-Sticky Scroll Reveal pairs a column of short sections with a visual that stays pinned beside them. As each section reaches the middle of the scroll area, the visual crossfades to that section's image or illustration, the section's text comes forward, and a thin rail beside it lights up.
+Sticky Scroll Reveal pairs a column of short sections with a picture that stays pinned beside them. As each section reaches the middle of the screen, its text comes forward and the picture changes to match. Use it on a product page to walk through three to six ideas.
 
-Use it on a feature or product page to walk through three to six ideas, each with one visual. The text carries the content; the pinned visual supports it.
-
-When the component is narrower than about 32rem, it switches to a single column and each section shows its own visual inline under the text, so nothing depends on scrolling past a pinned panel.
+On narrow screens it becomes one column, and each section shows its own picture under the text. For cards people flip through, use [Card Stack](/docs/animated/card-stack).
 
 ## Installation
 
@@ -23,38 +21,43 @@ When the component is narrower than about 32rem, it switches to a single column 
 import { StickyScrollReveal } from "@/components/animated/sticky-scroll-reveal"
 
 const sections = [
-  { title: "Filters people can read", body: "…", visual: <FilterPreview /> },
-  { title: "Charts that admit gaps", body: "…", visual: <ChartPreview /> },
-  { title: "Keyboard first", body: "…", visual: <ShortcutPreview /> },
+  {
+    title: "Plan the week",
+    body: "Drag tasks onto the calendar and see who has room.",
+    visual: <img src="/calendar.png" alt="" className="size-full object-cover" />,
+  },
+  {
+    title: "Find it later",
+    body: "Search covers tasks, threads, and files in one place.",
+    visual: <img src="/search.png" alt="" className="size-full object-cover" />,
+  },
 ]
 
-<StickyScrollReveal sections={sections} />
+export function HowItWorks() {
+  return <StickyScrollReveal sections={sections} />
+}
 ```
 
-By default it follows the page scroll. When it sits inside a box that scrolls on its own, pass that box as `scrollContainer`:
+It follows the page as it scrolls. Inside a box that scrolls on its own, pass that box's ref as `scrollContainer`. Set `stickyTop` to clear a fixed header. A parent with `overflow: hidden` stops the picture from pinning.
 
-```tsx
-const scrollRef = useRef<HTMLDivElement>(null)
+## Examples
 
-<div ref={scrollRef} className="h-[480px] overflow-y-auto">
-  <StickyScrollReveal sections={sections} scrollContainer={scrollRef} />
-</div>
-```
+### Picture on the left
 
-Set `side="left"` to pin the visual on the left, and `stickyTop` to clear a fixed header.
+`side="left"` moves the pinned picture, and `rail={false}` removes the line beside the text.
+
+<ComponentPreview name="sticky-scroll-reveal-left" previewClassName="max-h-none" />
 
 ## Accessibility
 
-Sections stay in reading order, and each section's text is always in the document; only its visual emphasis changes. The active section has `aria-current="step"`.
+Sections stay in reading order, and the active one has `aria-current="step"`. Set `headingAs` to fit the page's outline.
 
-Visuals are decorative by default and hidden from assistive technology. When a visual carries information, give the section a `visualLabel` and it is exposed as an image with that name. Only the visible copy of each visual is exposed: the pinned panel on wide layouts, the inline one on narrow layouts.
+Pictures are hidden from screen readers unless you give the section a `visualLabel`, which names the picture. Don't put links or controls inside one. With reduced motion, the picture changes at once.
 
-With reduced motion, the visual swaps instantly, with no fade, scale, or blur.
-
-## API Reference
+## API reference
 
 <ApiTable>
-  <ApiRow name="sections" type="StickyScrollSection[]">Each section's `title`, `body`, `visual`, and optional `id` and `visualLabel`.</ApiRow>
+  <ApiRow name="sections" type="StickyScrollSection[]" required>Each section's `title`, `body`, `visual`, and optional `id` and `visualLabel`.</ApiRow>
   <ApiRow name="scrollContainer" type="RefObject<HTMLElement | null>">The element that scrolls, when it is not the page.</ApiRow>
   <ApiRow name="side" type='"left" | "right"' default='"right"'>Which side the pinned visual sits on.</ApiRow>
   <ApiRow name="stickyTop" type="number | string" default='"1.5rem"'>Distance from the top of the scroll area where the visual pins.</ApiRow>

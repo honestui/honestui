@@ -1,14 +1,8 @@
 "use client"
 
 import dynamic from "next/dynamic"
-import Image from "next/image"
-import { useState } from "react"
-import {
-  Anchor, Archive, Award, Bell, Bookmark, Box, Calendar, Camera, Cloud, Compass, Cpu, Database,
-  Feather, Flag, Flame, Folder, Gift, Globe, Headphones, Heart, Key, Layers, Leaf, Lightbulb,
-  Lock, Mail, Map, Mic, Moon, Music, Package, Palette, Pen, Plane, Puzzle, Rocket, Scissors,
-  Search, Send, Shield, Smile, Star, Sun, Tag, Ticket, Trophy, Umbrella, Upload,
-} from "honestui/icons"
+import { useEffect, useState } from "react"
+import { ArrowUp, Heart, Search, Sparkles } from "honestui/icons"
 
 import { IntentLink } from "@/components/landing/intent-link"
 import styles from "@/components/landing/landing.module.css"
@@ -20,7 +14,8 @@ import { Input } from "@/components/ui/input"
 import { Slider } from "@/components/ui/slider"
 import { Switch } from "@/components/ui/switch"
 
-const LandingAreaChart = dynamic(() => import("@/components/landing-area-chart"), { ssr: false })
+const LandingBarChart = dynamic(() => import("@/components/landing/landing-bar-chart"), { ssr: false })
+const IconDrift = dynamic(() => import("@/components/landing/icon-drift"), { ssr: false })
 const Plan = dynamic(() => import("@/registry/honest-ai/examples/plan-demo"), { ssr: false })
 const Silk = dynamic(() => import("@/registry/default/shaders/silk"), { ssr: false })
 const NumberTicker = dynamic(
@@ -36,48 +31,68 @@ export type Collection = {
   href: string
 }
 
-const ICONS = [
-  Anchor, Archive, Award, Bell, Bookmark, Box, Calendar, Camera, Cloud, Compass, Cpu, Database,
-  Feather, Flag, Flame, Folder, Gift, Globe, Headphones, Heart, Key, Layers, Leaf, Lightbulb,
-  Lock, Mail, Map, Mic, Moon, Music, Package, Palette, Pen, Plane, Puzzle, Rocket, Scissors,
-  Search, Send, Shield, Smile, Star, Sun, Tag, Ticket, Trophy, Umbrella, Upload,
+const ScheduleBuilder = dynamic(() => import("@/registry/default/examples/schedule-builder-demo"), { ssr: false })
+const Pricing = dynamic(
+  () => import("@/registry/default/marketing/blocks/pricing-usage").then((module) => module.PricingUsage),
+  { ssr: false },
+)
+
+const WORDS = ["roll.", "blur.", "scramble.", "spring."]
+const WordRotate = dynamic(
+  () => import("@/registry/default/animated/word-rotate").then((module) => module.WordRotate),
+  { ssr: false },
+)
+const Dock = dynamic(() => import("@/registry/default/animated/dock").then((module) => module.Dock), { ssr: false })
+const DockItem = dynamic(() => import("@/registry/default/animated/dock").then((module) => module.DockItem), { ssr: false })
+
+const DOCK = [
+  { label: "Search", icon: Search },
+  { label: "Like", icon: Heart },
+  { label: "Send", icon: ArrowUp },
+  { label: "Suggest", icon: Sparkles },
 ]
 
-function Shot({ id }: { id: string }) {
-  return (
-    <div className={styles.shot}>
-      {(["", "-dark"] as const).map((suffix) => (
-        <Image
-          alt=""
-          className={suffix ? "hidden dark:block" : "dark:hidden"}
-          height={850}
-          key={suffix}
-          sizes="900px"
-          src={`/landing/${id}${suffix}.webp`}
-          width={1360}
-        />
-      ))}
-    </div>
-  )
-}
-
-function Ticker() {
+/** Three pieces at once: words that turn over, digits that roll, and a dock. */
+function Motion({ visible }: { visible: boolean }) {
   const [value, setValue] = useState(847)
+  const [active, setActive] = useState("Like")
+
+  useEffect(() => {
+    if (!visible || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return
+    const interval = window.setInterval(() => setValue((current) => current + 128), 3200)
+    return () => window.clearInterval(interval)
+  }, [visible])
+
   return (
-    <div className="flex flex-col items-center gap-6">
-      <div className="flex h-[1.1em] items-center text-[112px] font-medium tracking-[-0.04em]">
+    <div className={styles.motion}>
+      <p>
+        Make it <WordRotate paused={!visible} words={WORDS} />
+      </p>
+      <div>
         <NumberTicker value={value} />
       </div>
-      <Button onClick={() => setValue((current) => current + 128)} variant="outline">
-        Add 128
-      </Button>
+      <Dock>
+        {DOCK.map(({ label, icon: Icon }) => (
+          <DockItem
+            active={active === label}
+            aria-label={label}
+            key={label}
+            onClick={() => {
+              setActive(label)
+              setValue((current) => current + 128)
+            }}
+          >
+            <Icon aria-hidden="true" className="size-4" />
+          </DockItem>
+        ))}
+      </Dock>
     </div>
   )
 }
 
 function Parts() {
   return (
-    <div className="flex w-full max-w-80 flex-col gap-6 xl:[zoom:1.3]">
+    <div className="flex w-full max-w-80 flex-col gap-6 xl:[zoom:1.15]">
       <div className="flex flex-wrap gap-2">
         <Button>Deploy</Button>
         <Button variant="accent">Upgrade</Button>
@@ -90,7 +105,9 @@ function Parts() {
         </label>
         <Switch aria-label="Email alerts" defaultChecked />
       </div>
-      <Slider defaultValue={62} getAriaLabel={() => "Volume"} />
+      <div className="-mx-2.5">
+        <Slider defaultValue={62} getAriaLabel={() => "Volume"} />
+      </div>
       <div className="flex gap-2">
         <Badge>Live</Badge>
         <Badge variant="success">Passing</Badge>
@@ -105,7 +122,11 @@ function Specimen({ id }: { id: Collection["id"] }) {
     case "components":
       return <Parts />
     case "product":
-      return <Shot id="workspace-settings" />
+      return (
+        <div className={styles.schedule}>
+          <Late>{() => <ScheduleBuilder />}</Late>
+        </div>
+      )
     case "ai":
       return (
         <div className="w-full max-w-sm">
@@ -113,19 +134,24 @@ function Specimen({ id }: { id: Collection["id"] }) {
         </div>
       )
     case "marketing":
-      return <Shot id="recto" />
+      return (
+        <div className={styles.pricing}>
+          <Late>{() => <Pricing description={null} title="Pay for what you use." />}</Late>
+        </div>
+      )
     case "charts":
       return (
         <div className="flex size-full flex-col">
-          <p className="text-sm text-[var(--hui-color-foreground-base-secondary)]">Bike rentals in July, sample data</p>
-          <p className="mt-1 text-[44px] leading-none font-medium tracking-[-0.045em] tabular-nums">5,062</p>
-          <div className="mt-6 min-h-0 flex-1">
-            <Late>{() => <LandingAreaChart />}</Late>
+          <p className="text-sm text-[var(--hui-color-foreground-base-secondary)]">
+            Monthly orders, sample data.
+          </p>
+          <div className="mt-4 min-h-0 flex-1">
+            <Late>{() => <LandingBarChart />}</Late>
           </div>
         </div>
       )
     case "animated":
-      return <Ticker />
+      return <Late>{(visible) => <Motion visible={visible} />}</Late>
     case "shaders":
       return (
         <Late>
@@ -140,17 +166,7 @@ function Specimen({ id }: { id: Collection["id"] }) {
         </Late>
       )
     case "icons":
-      return (
-        <Late>
-          {() => (
-            <div aria-hidden="true" className={styles.iconGrid}>
-              {ICONS.map((Icon, index) => (
-                <Icon key={index} />
-              ))}
-            </div>
-          )}
-        </Late>
-      )
+      return <Late>{() => <IconDrift />}</Late>
   }
 }
 
@@ -160,14 +176,14 @@ export function CollectionWall({ collections }: { collections: Collection[] }) {
     <ul className={styles.wall}>
       {collections.map((collection) => (
         <li data-tile={collection.id} key={collection.id}>
-          <div className={styles.tileStage}>
-            <Specimen id={collection.id} />
-          </div>
           <IntentLink className={styles.tileLink} href={collection.href}>
             <h3>{collection.name}</h3>
             <span className={styles.tileCount}>{collection.count}</span>
             <p>{collection.description}</p>
           </IntentLink>
+          <div className={styles.tileStage}>
+            <Specimen id={collection.id} />
+          </div>
         </li>
       ))}
     </ul>

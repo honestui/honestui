@@ -170,6 +170,14 @@ function RecordsTable({
   const labels = { ...defaultRecordsTableLabels, ...labelsProp }
   const generatedColumns = columns.filter((column) => column.isGenerated)
   const total = generatedColumns.length * rows.length
+  // A separator and a lighter weight keep the marker from reading as part of
+  // the column name.
+  const generatedMark = (
+    <span className="inline-flex items-baseline gap-x-[var(--hui-space-2)] text-[var(--hui-color-foreground-base-secondary)] [font-weight:var(--hui-font-weight-regular)]">
+      <span aria-hidden="true">·</span>
+      {labels.generated}
+    </span>
+  )
   const done = rows.reduce(
     (count, row) =>
       count +
@@ -233,21 +241,19 @@ function RecordsTable({
                   className={cellAlign(columns, index)}
                 >
                   {onSortChange && column.sortable !== false ? (
-                    <SortButton
-                      label={column.header}
-                      direction={sort?.columnId === column.id ? sort.direction : undefined}
-                      end={column.align === "end"}
-                      onClick={() => onSortChange(column.id)}
-                    />
+                    <span className={column.isGenerated ? "inline-flex max-w-full flex-wrap items-center gap-x-[var(--hui-space-2)]" : "contents"}>
+                      <SortButton
+                        label={column.header}
+                        direction={sort?.columnId === column.id ? sort.direction : undefined}
+                        end={column.align === "end"}
+                        onClick={() => onSortChange(column.id)}
+                      />
+                      {column.isGenerated && generatedMark}
+                    </span>
                   ) : column.isGenerated ? (
-                    // A separator and a lighter weight keep the marker from
-                    // reading as part of the column name.
                     <span className="inline-flex flex-wrap items-baseline gap-x-[var(--hui-space-2)]">
                       <span>{column.header}</span>
-                      <span className="inline-flex items-baseline gap-x-[var(--hui-space-2)] text-[var(--hui-color-foreground-base-secondary)] [font-weight:var(--hui-font-weight-regular)]">
-                        <span aria-hidden="true">·</span>
-                        {labels.generated}
-                      </span>
+                      {generatedMark}
                     </span>
                   ) : (
                     column.headerContent ?? column.header

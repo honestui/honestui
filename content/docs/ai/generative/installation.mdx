@@ -1,68 +1,69 @@
 ---
 title: Installation
 metaTitle: Install Honest AI Generative UI
-description: Install the React renderer, add its styles, and choose the chat and server bundles you need.
+description: Add the renderer to your project, import its styles, and check that it works.
 lastModified: "2026-10-12"
 ---
 
-The Honest UI CLI copies Generative UI into your project under `lib/generative`. You can edit that source alongside your application.
+The Honest UI CLI copies Generative UI into your project under `lib/generative`, where you can edit it.
 
 ## Prepare your project
 
-Use React 19, Tailwind CSS v4, and a project initialized with Honest UI. If you do not have `components.json`, run:
+You need React 19, Tailwind CSS v4, and a project initialized with Honest UI. If you do not have `components.json`, run:
 
 ```bash
 npx honestui@latest init
 ```
 
-See the [Honest AI installation guide](/docs/ai/installation) for the shared project requirements.
-
 ## Add the renderer
 
 <CliBlock commands={["@honestai/generative-ui"]} />
 
-This installs the parser, React renderer, default component libraries, form and chart adapters, and the JSON specs used on the server. Imported Honest AI and Honest UI components are declared as dependencies of the bundle.
+This includes the parser, the renderer, the component libraries, and the JSON specs for your server. Add the other two only if you need them. Each brings the renderer with it.
 
-For a conversation with a composer and thread history, add:
+| For | Install |
+| --- | --- |
+| A conversation with a composer and history | `@honestai/generative-chat` |
+| Checking and repairing model output, and server tools | `@honestai/generative-server` |
 
-<CliBlock commands={["@honestai/generative-chat"]} />
+<CliBlock commands={["@honestai/generative-chat", "@honestai/generative-server"]} />
 
-For provider stream validation, optional repair, and server tool helpers, add:
-
-<CliBlock commands={["@honestai/generative-server"]} />
-
-The chat and server bundles both depend on `generative-ui`. Review the CLI's files and dependency changes before committing, especially if you have customized an existing component.
+Review the CLI's changes before committing, especially if you have customized a component it depends on.
 
 ## Add the styles
 
-Generative UI uses the existing Honest UI theme tokens. Markdown also needs [Honest Prose](/docs/ai/prose), which is declared through the Markdown dependency. Keep the Prose imports added during installation.
-
-Add the chart stylesheet to your global CSS, with the layer order declared before either import:
+In your global CSS, declare the layer order first, then import Tailwind, the chart styles, [Prose](/docs/ai/prose), and the [syntax colors](/docs/ai/prose-syntax):
 
 ```css
 @layer properties, theme, base, components, utilities;
 
 @import "tailwindcss";
 @import "honestui/charts.css";
+@import "../styles/prose.css";
+@import "../styles/prose-syntax-theme.css";
 ```
 
-The layer declaration keeps Tailwind's reset below component styles and utilities. Without that order, importing compiled chart CSS can change spacing and table styles elsewhere in the application.
+Without the layer order, the chart styles can change spacing and tables elsewhere in your app.
 
 ## Check the installation
 
-Copy the [fixed-program example](/docs/ai/generative/renderer#render-a-fixed-program) into a client component. You should see a heading and a card before configuring any model endpoint.
+Copy the [fixed-program example](/docs/ai/generative/renderer#render-a-fixed-program) into a client component. You should see a heading and a card before you connect a model.
 
-If the components appear without their usual spacing, check the global CSS imports and theme tokens first. If Markdown appears as plain unformatted text, check the Prose setup. If the parser rejects a component name, check that the program and selected library match.
+| If | Check |
+| --- | --- |
+| Components appear without their spacing | The global CSS imports and the theme |
+| Formatted text appears plain | The Prose import |
+| A component name is rejected | That the program and the library match |
 
 ## Files you will use
 
-| File or directory | Purpose |
+| File or folder | Purpose |
 | --- | --- |
-| `lib/generative/index.ts` | Renderer, library definitions, and component-authoring exports |
-| `lib/generative/chat.tsx` | Chat shell and headless chat exports, when installed |
-| `lib/generative/runtime/core` | Server-safe parser, prompt generation, and validation |
-| `lib/generative/runtime/server` | Provider stream and server tool helpers, when installed |
-| `lib/generative/spec.json` | Application library spec, with a `Stack` root |
-| `lib/generative/chat-spec.json` | Chat library spec and prompt options, with a `Stack` root |
+| `lib/generative/index.ts` | The renderer, the libraries, and functions for adding components |
+| `lib/generative/chat.tsx` | The chat, when installed |
+| `lib/generative/runtime/core` | Prompt generation and parsing, safe to import on a server |
+| `lib/generative/runtime/server` | Stream and tool helpers, when installed |
+| `lib/generative/spec.json` | The app library, for your server |
+| `lib/generative/chat-spec.json` | The chat library and its prompt, for your server |
 
-After changing a component contract, [update the matching server spec](/docs/ai/generative/library#keep-the-server-spec-in-sync). A stale spec can cause the model to generate props or components your renderer no longer accepts.
+After changing a component, [update the matching spec](/docs/ai/generative/library#keep-the-server-spec-in-sync).

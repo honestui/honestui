@@ -1,80 +1,17 @@
 ---
 title: Permission Matrix
-description: A grid of roles and resources where each cell is allowed, denied, or inherited. Inherited cells say which role or parent resource decides them, and changes are counted until they are saved.
+description: Set what each role can do in a grid of allowed, denied, and inherited cells, with unsaved changes counted.
 ---
 
 <ComponentPreview name="permission-matrix-demo" previewClassName="h-auto min-h-[540px]" />
 
 ## Overview
 
-Permission Matrix edits who can do what. Roles run across the top and resources run down the side. Resources can be nested, so "Delete projects" sits under "Projects". Each cell holds one of three values:
+Permission Matrix edits who can do what. Roles run across the top, and resources run down the side. Each cell is allowed, denied, or inherited, meaning it has no decision of its own.
 
-- **Allowed**, set on the cell.
-- **Denied**, set on the cell.
-- **Inherited**, meaning the cell has no decision of its own.
+An inherited cell still shows its answer, with an outlined mark. Hover it to see where the answer comes from, such as "inherited from Viewer on Projects".
 
-An inherited cell still has an answer, and the matrix shows it. The mark is outlined instead of filled, and the cell names where the decision comes from, such as "inherited from Viewer on Projects". People can see what a role can really do before they change anything, and they can tell a decision they set from one they would change by editing somewhere else.
-
-The value is only the decisions that were set. Your application stores that object and resolves permissions on the server with the same rules. `resolvePermission` is exported for that.
-
-## Anatomy
-
-<Anatomy title="PermissionMatrix">
-  <AnatomyItem name="PermissionMatrix" description="Holds the decisions, the saved decisions they are compared with, and the roles and resources">
-    <AnatomyItem name="PermissionMatrixGrid" description="The scrolling grid: role headers with bulk menus, resource names, and one cell per role and resource" />
-    <AnatomyItem name="PermissionMatrixFooter" description="A legend, the count of unsaved changes, and Discard and Save" />
-  </AnatomyItem>
-</Anatomy>
-
-Installing `permission-matrix` brings `Button` and `Menu` along as registry dependencies.
-
-## Behavior
-
-### Inheritance
-
-A cell without its own decision is resolved in this order:
-
-1. **The role's decision on the nearest parent resource.** An Admin allowed on "Projects" is allowed on "Create projects".
-2. **The base role, asked the same way.** A role with `inheritsFrom` takes the base role's answer, from the resource up to its root. Base roles can chain, and a loop is stopped.
-3. **`defaultPermission`.** This is `deny` unless you pass `allow`.
-
-A role's own decisions always come before its base role's. An Editor allowed on "Projects" is allowed on "Delete projects", even when the Viewer it inherits from is denied there. Decide whether this order matches your server before you use the component. If it does not, resolve permissions yourself and keep the matrix for editing.
-
-### Editing
-
-Clicking a cell, or pressing Space or Enter on it, moves it from inherited to allowed, then denied, then back to inherited. The keys <kbd>A</kbd>, <kbd>D</kbd>, and <kbd>I</kbd> set a value directly, and <kbd>Backspace</kbd> or <kbd>Delete</kbd> returns a cell to inherited.
-
-Each role header and resource name opens a menu with "Allow all", "Deny all", and "Reset to inherited". A role's menu sets every resource for that role. A resource's menu sets that resource for every editable role.
-
-Roles with `readOnly` show a lock. Their cells cannot be changed, and their headers have no menu. `disabled` makes the whole matrix read-only.
-
-### Unsaved changes
-
-Changes are counted against `savedValue`, or against the value the matrix mounted with. A changed cell has a dot, and the footer counts the changes. Discard returns every cell to the saved value.
-
-With `onSave`, the footer also shows Save. If `onSave` returns a promise, Save stays busy until the promise settles. On success, the saved value becomes the current one; on failure, the changes stay. `onValueChange` receives the list of changed cells with every edit, ready to send.
-
-### Size
-
-The grid scrolls past `maxHeight`, which is 28rem by default, and on narrow screens. Role headers stay at the top and resource names stay at the start while it scrolls.
-
-## Accessibility
-
-The matrix is an ARIA grid named by `label`. Role headers are column headers and resource names are row headers, so a screen reader reads a cell with its role and resource, as in "Admin, Delete projects, Denied, inherited from Viewer on Delete projects".
-
-The grid is one tab stop. Arrow keys move between cells, role headers, and resource names. In right-to-left layouts, Left and Right swap.
-
-| Key | Action |
-| --- | --- |
-| <kbd>←</kbd> <kbd>→</kbd> <kbd>↑</kbd> <kbd>↓</kbd> | Move between cells and headers |
-| <kbd>Home</kbd> / <kbd>End</kbd> | Move to the start or end of the row |
-| <kbd>Ctrl</kbd> + <kbd>Home</kbd> / <kbd>End</kbd> | Move to the first or last cell |
-| <kbd>Page Up</kbd> / <kbd>Page Down</kbd> | Move ten rows |
-| <kbd>Space</kbd> or <kbd>Enter</kbd> on a cell | Cycle inherited, allowed, denied |
-| <kbd>A</kbd> / <kbd>D</kbd> / <kbd>I</kbd> | Allow, deny, or inherit |
-| <kbd>Enter</kbd> on a header | Open the bulk menu |
-
-Read-only cells set `aria-readonly`. Allowed and denied cells differ in shape, a check or a dash, as well as color. Inherited cells are outlined, so the matrix does not depend on color. The footer count is a polite status region.
+Use it for roles with several permissions each. For one setting per person, use a [Select](/docs/components/select) in each row. The matrix only edits decisions. Your server must enforce them.
 
 ## Installation
 
@@ -115,6 +52,8 @@ Read-only cells set `aria-readonly`. Allowed and denied cells differ in shape, a
 ## Usage
 
 ```tsx
+import * as React from "react"
+
 import {
   PermissionMatrix,
   type PermissionGrants,
@@ -131,31 +70,39 @@ const resources = [
   { id: "billing", name: "Billing" },
 ]
 
-const [grants, setGrants] = React.useState<PermissionGrants>(saved)
+export function WorkspacePermissions({ saved }: { saved: PermissionGrants }) {
+  const [grants, setGrants] = React.useState(saved)
 
-<PermissionMatrix
-  label="Workspace permissions"
-  roles={roles}
-  resources={resources}
-  value={grants}
-  onValueChange={setGrants}
-  onSave={(next, changes) => api.updatePermissions(changes)}
-/>
+  return (
+    <PermissionMatrix
+      label="Workspace permissions"
+      roles={roles}
+      resources={resources}
+      value={grants}
+      onValueChange={setGrants}
+      onSave={async (next, changes) => {
+        // `api` is your own client.
+        await api.updatePermissions(changes)
+      }}
+    />
+  )
+}
 ```
 
+`grants` holds only the decisions people set, such as `{ editor: { "projects.delete": "deny" } }`. A missing cell inherits. Store this object as it is.
+
 ### The same rules on the server
+
+Import from the `utils` file, which has no browser code. Pass the same default you gave `defaultPermission`.
 
 ```tsx
 import { getParentIndex, resolvePermission } from "@/components/ui/permission-matrix/permission-matrix-utils"
 
-const parents = getParentIndex(resources)
-const { value } = resolvePermission(grants, "editor", "projects.delete", { roles, parents })
-```
-
-### Allowing by default
-
-```tsx
-<PermissionMatrix defaultPermission="allow" labels={{ byDefault: "not set, so allowed" }} />
+const { value } = resolvePermission(grants, "editor", "projects.delete", {
+  roles,
+  parents: getParentIndex(resources),
+  defaultValue: "deny",
+})
 ```
 
 ### Your own layout
@@ -167,32 +114,71 @@ const { value } = resolvePermission(grants, "editor", "projects.delete", { roles
 </PermissionMatrix>
 ```
 
+## Examples
+
+### Flat scopes
+
+API tokens with nothing to inherit, so an unset scope is not granted. The text below is the change list `onValueChange` provides.
+
+<ComponentPreview name="permission-matrix-scopes" previewClassName="h-auto min-h-[460px]" />
+
+### Allowed by default, and a failed save
+
+`defaultPermission="allow"` allows every cell that is not set. Change one and save. The first save fails, so the changes stay, and the message is your application's.
+
+<ComponentPreview name="permission-matrix-save-error" previewClassName="h-auto min-h-[320px]" />
+
+### Read-only
+
+For people who may see permissions but not change them, set `disabled` and say who can. To lock one role, set `readOnly` on it, as with Owner in the first preview.
+
+<ComponentPreview name="permission-matrix-read-only" previewClassName="h-auto min-h-[340px]" />
+
+## Behavior
+
+A cell with no decision of its own is resolved in this order:
+
+1. **The role's decision on the nearest parent resource.** An Admin allowed on "Projects" is allowed on "Create projects".
+2. **The base role, asked the same way.** A role with `inheritsFrom` takes that role's answer. Base roles can chain.
+3. **`defaultPermission`.** This is `deny` unless you pass `allow`.
+
+A role's own decisions always come before its base role's. An Editor allowed on "Projects" is allowed on "Delete projects", even when the Viewer it inherits from is denied there. Check that your server uses this order too.
+
+Clicking a cell moves it from inherited to allowed, then denied, then back. Role headers and resource names open a menu that sets the whole column or row.
+
+Changes are counted against `savedValue`, or the value at mount. With `onSave`, the footer shows Save. If a returned promise succeeds, the saved value becomes the current one. If it fails, the changes stay.
+
+## Accessibility
+
+The matrix is a grid named by `label`. A cell is read with its role, resource, answer, and source, as in "Denied, inherited from Viewer on Delete projects". Allowed and denied marks differ in shape as well as color. The count of changes is announced.
+
+Keep those differences if you restyle the cells.
+
+| Key | Action |
+| --- | --- |
+| <kbd>Tab</kbd> | Move into or out of the grid |
+| <kbd>←</kbd> <kbd>→</kbd> <kbd>↑</kbd> <kbd>↓</kbd> | Move between cells and headers |
+| <kbd>Home</kbd> / <kbd>End</kbd> | Move to the start or end of the row |
+| <kbd>Ctrl</kbd> + <kbd>Home</kbd> / <kbd>End</kbd> | Move to the first or last cell |
+| <kbd>Page Up</kbd> / <kbd>Page Down</kbd> | Move ten rows |
+| <kbd>Space</kbd> or <kbd>Enter</kbd> on a cell | Cycle inherited, allowed, denied |
+| <kbd>A</kbd> / <kbd>D</kbd> / <kbd>I</kbd> | Allow, deny, or inherit |
+| <kbd>Backspace</kbd> or <kbd>Delete</kbd> | Return the cell to inherited |
+| <kbd>Enter</kbd> on a header | Open the bulk menu |
+
 ## Don't do this
 
 ### Storing resolved permissions
 
 ```tsx
-// Bad. Every inherited cell becomes a decision, so changing a parent or a base role no longer reaches it.
-save(allCells.map((cell) => resolvePermission(grants, cell.role, cell.resource, options)))
+// Bad. Every inherited cell becomes a decision, so changing a parent no longer reaches it.
+save(cells.map((cell) => resolvePermission(grants, cell.role, cell.resource, options)))
 ```
 
-Store `value` as it is. It holds only the decisions people set.
-
-### Hiding inherited cells
-
-An empty cell looks like "no access" even when the role is allowed through its base role. Keep the effective mark visible, as the matrix does.
-
-### Using color alone in custom marks
-
-When you restyle the cells, keep a different shape for allowed and denied, and a different border for inherited.
-
-## Examples
-
-### Flat scopes
-
-API tokens with no nesting and no base roles, so an unset scope is not granted. The text below the matrix is the change list `onValueChange` provides.
-
-<ComponentPreview name="permission-matrix-scopes" previewClassName="h-auto min-h-[460px]" />
+```tsx
+// Good. Store only the decisions people set.
+save(grants)
+```
 
 ## API reference
 
@@ -208,34 +194,33 @@ Accepts native div props beyond those listed.
 | `defaultValue` | `PermissionGrants` | `{}` | The initial decisions when uncontrolled. |
 | `onValueChange` | `(value, changes) => void` | None | Runs on every edit with the cells that differ from the saved value. |
 | `savedValue` | `PermissionGrants` | The value at mount, then each saved value | What changes are counted against. |
-| `onSave` | `(value, changes) => void \| Promise<void>` | None | Shows Save while there are changes. |
+| `onSave` | `(value, changes) => void \| Promise<void>` | None | Shows Save while there are changes. A promise keeps Save inactive until it settles. |
 | `defaultPermission` | `"allow" \| "deny"` | `"deny"` | The decision when nothing up the chain is set. |
-| `label` | string | `"Permissions"` | The grid's accessible name. |
-| `disabled` | boolean | `false` | Makes every cell read-only. |
-| `labels` | `Partial<PermissionMatrixLabels>` | English | Every word the matrix writes. |
+| `label` | `string` | `"Permissions"` | The grid's accessible name. |
+| `disabled` | `boolean` | `false` | Makes every cell read-only. |
+| `labels` | `Partial<PermissionMatrixLabels>` | English | Every word the matrix writes. Change `byDefault` when you change `defaultPermission`. |
 
 ### PermissionMatrixGrid
 
-Accepts native div props.
+Accepts native div props. Cells have `data-value` (`allow`, `deny`, or `inherit`), `data-effective` (`allow` or `deny`), and `data-dirty` when changed.
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `maxHeight` | string | `"28rem"` | The height the grid scrolls past. |
-
-Cells have `data-value` (`allow`, `deny`, or `inherit`), `data-effective` (`allow` or `deny`), and `data-dirty` when changed.
+| `maxHeight` | `string` | `"28rem"` | The height the grid scrolls past, with its headers kept in view. |
 
 ### PermissionMatrixFooter
 
-Accepts native div props.
+A legend, the count of unsaved changes, and Discard and Save. Accepts native div props.
 
 ### Types and helpers
 
-| Export | Shape |
-| --- | --- |
-| `PermissionRole` | `{ id, name, description?, inheritsFrom?, readOnly? }` |
-| `PermissionResource` | `{ id, name, description?, children? }` |
-| `PermissionGrants` | `{ [roleId]: { [resourceId]: "allow" \| "deny" } }` |
-| `PermissionChange` | `{ roleId, resourceId, from, to }`, where each value is `allow`, `deny`, or `inherit` |
-| `resolvePermission` | `(grants, roleId, resourceId, { roles, parents, defaultValue? }) => { value, source }` |
-| `setCell` / `setCells` | Return new grants with cells set. `inherit` removes a decision. |
-| `diffGrants` | `(before, after) => PermissionChange[]` |
+| Export | Shape | Description |
+| --- | --- | --- |
+| `PermissionRole` | `{ id, name, description?, inheritsFrom?, readOnly? }` | One column. |
+| `PermissionResource` | `{ id, name, description?, children? }` | One row and its nested rows. |
+| `PermissionGrants` | `{ [roleId]: { [resourceId]: "allow" \| "deny" } }` | The decisions that are set. |
+| `PermissionChange` | `{ roleId, resourceId, from, to }` | One changed cell. Values are `allow`, `deny`, or `inherit`. |
+| `resolvePermission` | `(grants, roleId, resourceId, { roles, parents, defaultValue? }) => { value, source }` | The answer for one cell, and where it comes from. |
+| `getParentIndex` | `(resources) => Map<string, string \| null>` | The `parents` argument. Exported from the `utils` file only. |
+| `setCell` / `setCells` | `(grants, …, value) => PermissionGrants` | New grants with cells set. `inherit` removes a decision. |
+| `diffGrants` | `(before, after) => PermissionChange[]` | The cells that differ. |

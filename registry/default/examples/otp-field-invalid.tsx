@@ -43,7 +43,7 @@ export default function OTPFieldInvalid() {
           defaultValue="135790"
           onValueChange={() => setError("")}
         />
-        <FieldError>{error}</FieldError>
+        <FieldError match={Boolean(error)}>{error}</FieldError>
         <FieldDescription aria-live="polite">
           {verified
             ? "Code verified. You’re signed in."

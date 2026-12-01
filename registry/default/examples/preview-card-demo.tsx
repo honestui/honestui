@@ -1,6 +1,3 @@
-import { CornerUpLeft as CornerUpLeftIcon, Star as StarIcon } from "honestui/icons"
-
-import { Button } from "@/registry/default/ui/button"
 import {
   PreviewCard,
   PreviewCardPopup,
@@ -9,38 +6,26 @@ import {
 
 export default function PreviewCardDemo() {
   return (
-    <PreviewCard>
-      <PreviewCardTrigger render={<Button variant="ghost" />}>
-        honestui/ui
-      </PreviewCardTrigger>
-      <PreviewCardPopup>
-        <div className="flex flex-col gap-4">
-          <div className="flex flex-col gap-1">
-            <h4 className="text-sm font-medium">honestui/ui</h4>
-            <p className="text-sm text-muted-foreground">
-              Beautifully designed components that you can copy and
-              paste into your apps.
+    <p className="m-0 max-w-sm text-sm text-muted-foreground">
+      Before you ship a form, read the{" "}
+      <PreviewCard>
+        <PreviewCardTrigger
+          href="/docs/accessibility"
+          className="rounded-sm font-medium text-[var(--hui-color-foreground-base-primary)] underline underline-offset-4 outline-none focus-visible:[outline:var(--hui-focus-ring)] focus-visible:outline-offset-2"
+        >
+          accessibility guide
+        </PreviewCardTrigger>
+        <PreviewCardPopup className="w-72">
+          <div className="grid gap-1 text-sm">
+            <p className="m-0 font-medium text-foreground">Accessibility</p>
+            <p className="m-0 text-muted-foreground">
+              Keyboard support, focus, labels, and what each component handles
+              for you.
             </p>
           </div>
-          <div className="flex items-center gap-4 text-xs text-muted-foreground">
-            <div className="flex items-center gap-1">
-              <span
-                className="size-2 rounded-full bg-blue-500"
-                aria-hidden="true"
-              ></span>
-              <span>TypeScript</span>
-            </div>
-            <div className="flex items-center gap-1">
-              <StarIcon className="size-3" />
-              <span>58.2k</span>
-            </div>
-            <div className="flex items-center gap-1">
-              <CornerUpLeftIcon className="size-3" />
-              <span>5.1k</span>
-            </div>
-          </div>
-        </div>
-      </PreviewCardPopup>
-    </PreviewCard>
+        </PreviewCardPopup>
+      </PreviewCard>{" "}
+      and test every field with a keyboard.
+    </p>
   )
 }

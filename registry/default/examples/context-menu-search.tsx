@@ -11,7 +11,7 @@ import {
 } from "@/registry/default/ui/context-menu"
 
 export default function ContextMenuSearch() {
-  const [lastAction, setLastAction] = React.useState("No command selected")
+  const [lastAction, setLastAction] = React.useState("Choose a command to see its result.")
 
   return (
     <div className="w-full max-w-md space-y-3">
@@ -29,7 +29,7 @@ export default function ContextMenuSearch() {
         </ContextMenuTrigger>
         <ContextMenuContent
           searchLabel="Search document commands"
-          searchPlaceholder="Search commands..."
+          searchPlaceholder="Search commands…"
         >
           <ContextMenuItem
             value="copy document link"

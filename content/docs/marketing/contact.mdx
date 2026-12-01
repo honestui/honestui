@@ -4,7 +4,9 @@ metaTitle: React Contact Sections
 description: Contact, demo, and inquiry forms with labels, descriptions, and every state designed.
 ---
 
-Labels stay visible, errors say what to do, and focus goes to the first field that needs attention. When a message is sent, the confirmation takes the place of the form at the same height and receives focus. Until you pass `onSubmit`, the forms wait a moment and succeed, and nothing is sent.
+Forms for questions, demo requests, and project inquiries. Errors say what to fix, and a confirmation replaces the form once it is sent.
+
+Until you pass `onSubmit`, the forms pretend to succeed and send nothing.
 
 ## Split contact form
 
@@ -14,11 +16,11 @@ An introduction and real contact details beside a form.
 
 | Detail | Guidance |
 | --- | --- |
-| Use it for | A general contact page. |
+| Best for | A general contact page. |
 | Content | Three to five fields and two or three contact details. |
 | Optional | The details, the note, and the field descriptions. |
 | States | Default, invalid, submitting, sent, and failed. Use the controls above the preview to see the last two. |
-| Requires | [Foundation](/docs/marketing/foundation), [Button](/docs/components/button), [Field](/docs/components/field), [Input](/docs/components/input), [Native Select](/docs/components/native-select), [Textarea](/docs/components/textarea) |
+| Also installs | [Field](/docs/components/field), [Input](/docs/components/input), [Native Select](/docs/components/native-select), [Textarea](/docs/components/textarea) |
 | Goes well with | [Open question grid](/docs/marketing/faqs#open-question-grid), [Product directory footer](/docs/marketing/footers#product-directory-footer) |
 
 ## Demo request
@@ -29,11 +31,11 @@ A short form beside an account of what happens after it: when you reply, what th
 
 | Detail | Guidance |
 | --- | --- |
-| Use it for | Products sold with a call. |
+| Best for | Products sold with a call. |
 | Content | Up to four fields and three steps. |
 | Optional | The host and the note. |
 | States | Default, invalid, submitting, sent, and failed. |
-| Requires | [Foundation](/docs/marketing/foundation), [Button](/docs/components/button), [Field](/docs/components/field), [Input](/docs/components/input), [Native Select](/docs/components/native-select), [Textarea](/docs/components/textarea) |
+| Also installs | [Field](/docs/components/field), [Input](/docs/components/input), [Native Select](/docs/components/native-select), [Textarea](/docs/components/textarea) |
 | Goes well with | [Signature quote](/docs/marketing/testimonials#signature-quote), [Product directory footer](/docs/marketing/footers#product-directory-footer) |
 
 ## Studio inquiry
@@ -44,16 +46,16 @@ A project brief, asked for in the order people think about one. Service and budg
 
 | Detail | Guidance |
 | --- | --- |
-| Use it for | Studios and services. |
+| Best for | Studios and services. |
 | Content | Three to five fields and two or three short notes. |
 | Optional | The notes and any field that is not required. |
 | States | Default, invalid, submitting, sent, and failed. |
-| Requires | [Foundation](/docs/marketing/foundation), [Button](/docs/components/button), [Field](/docs/components/field), [Input](/docs/components/input), [Native Select](/docs/components/native-select), [Textarea](/docs/components/textarea) |
+| Also installs | [Field](/docs/components/field), [Input](/docs/components/input), [Native Select](/docs/components/native-select), [Textarea](/docs/components/textarea) |
 | Goes well with | [Editorial quote grid](/docs/marketing/testimonials#editorial-quote-grid), [Studio footer](/docs/marketing/footers#studio-footer) |
 
 ## Usage
 
-Every prop has a default, so a block renders as soon as it is installed. Pass your own content to replace it.
+A block works as soon as it is installed, with the example content you see above. Pass your own content to replace it.
 
 ```tsx
 "use client"
@@ -72,11 +74,57 @@ export function Contact() {
 }
 ```
 
+## API reference
+
+Props you leave out keep the example content. Every block also takes `title`, `description`, `id`, and `className`. Link, image, and person shapes are listed under [Content types](/docs/marketing/foundation#content-types).
+
 ### ContactSplitForm
 
 <ApiTable>
-  <ApiRow name="fields" type='MarketingField[]'>Text, email, phone, textarea, select, and single-choice fields.</ApiRow>
-  <ApiRow name="onSubmit" type='(data: FormData) => Promise<void> | void'>Sends the form. Throw to show the failed state.</ApiRow>
-  <ApiRow name="success" type='{ title, description }'>What the visitor reads after sending.</ApiRow>
-  <ApiRow name="initialStatus" type='FormStatus' default='"idle"'>Starts in a given state, for previews and tests.</ApiRow>
+  <ApiRow name="fields" type='MarketingField[]'>The form fields, in order. See [Field](#field).</ApiRow>
+  <ApiRow name="onSubmit" type='(data: FormData) => Promise<void> | void'>Sends the form. Throw an error to show the failed state.</ApiRow>
+  <ApiRow name="submitLabel" type='string'>The button text.</ApiRow>
+  <ApiRow name="note" type='ReactNode'>A short line beside the button, such as a reply time.</ApiRow>
+  <ApiRow name="success" type='{ title: string; description: ReactNode }'>What the visitor reads after sending.</ApiRow>
+  <ApiRow name="initialStatus" type='"idle" | "submitting" | "success" | "error"' default='"idle"'>Starts in a given state, for previews and tests.</ApiRow>
+  <ApiRow name="details" type='ContactDetail[]'>Contact details, each with a `label` and a link or lines of text.</ApiRow>
 </ApiTable>
+
+### ContactDemoRequest
+
+<ApiTable>
+  <ApiRow name="fields" type='MarketingField[]'>The form fields, in order. See [Field](#field).</ApiRow>
+  <ApiRow name="onSubmit" type='(data: FormData) => Promise<void> | void'>Sends the form. Throw an error to show the failed state.</ApiRow>
+  <ApiRow name="submitLabel" type='string'>The button text.</ApiRow>
+  <ApiRow name="note" type='ReactNode'>A short line beside the button, such as a reply time.</ApiRow>
+  <ApiRow name="success" type='{ title: string; description: ReactNode }'>What the visitor reads after sending.</ApiRow>
+  <ApiRow name="initialStatus" type='"idle" | "submitting" | "success" | "error"' default='"idle"'>Starts in a given state, for previews and tests.</ApiRow>
+  <ApiRow name="steps" type='{ title: string; description: string }[]'>What happens after the form is sent.</ApiRow>
+  <ApiRow name="stepsLabel" type='string' default='"What happens next"'>The heading above the steps.</ApiRow>
+  <ApiRow name="host" type='MarketingPerson'>Who takes the call.</ApiRow>
+</ApiTable>
+
+### ContactStudioInquiry
+
+<ApiTable>
+  <ApiRow name="fields" type='MarketingField[]'>The form fields, in order. See [Field](#field).</ApiRow>
+  <ApiRow name="onSubmit" type='(data: FormData) => Promise<void> | void'>Sends the form. Throw an error to show the failed state.</ApiRow>
+  <ApiRow name="submitLabel" type='string'>The button text.</ApiRow>
+  <ApiRow name="note" type='ReactNode'>A short line beside the button, such as a reply time.</ApiRow>
+  <ApiRow name="success" type='{ title: string; description: ReactNode }'>What the visitor reads after sending.</ApiRow>
+  <ApiRow name="initialStatus" type='"idle" | "submitting" | "success" | "error"' default='"idle"'>Starts in a given state, for previews and tests.</ApiRow>
+  <ApiRow name="notes" type='{ label: string; text: ReactNode }[]'>Two or three short notes on how you work.</ApiRow>
+</ApiTable>
+
+### Field
+
+| Field | Type | What it is |
+| --- | --- | --- |
+| `name`, `label` | string | The submitted name and the visible label. Required. |
+| `type` | `text`, `email`, `tel`, `url`, `textarea`, `select`, or `choice` | The kind of field. `choice` shows every option at once. |
+| `options` | string[] | The answers for `select` and `choice`. |
+| `required` | boolean | Asks for an answer before sending. |
+| `description`, `placeholder` | string | Help under the field, and a sample inside it. |
+| `autoComplete` | string | The browser autofill hint, such as `email`. |
+| `half` | boolean | Takes half a row where there is room. |
+| `rows` | number | The height of a `textarea`. |

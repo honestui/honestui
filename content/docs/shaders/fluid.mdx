@@ -1,15 +1,15 @@
 ---
 title: Fluid
-description: Stir colored dye through a real-time fluid simulation with the pointer, or let it drift on its own.
+description: Let people stir swirling color with the pointer, or leave it to drift on its own.
 ---
 
 <ComponentPreview name="fluid-demo" playground />
 
 ## Overview
 
-Fluid runs a stable-fluids simulation on the GPU. Each frame it adds splats of dye and force where the pointer moved, keeps small eddies alive with vorticity, solves for pressure so the flow stays incompressible, and carries both the velocity and the dye along the flow. The result reacts to every pointer movement and settles back to calm when left alone.
+Fluid fills an area with color that swirls like ink in water. It reacts to every pointer movement and settles when left alone. Use it for an expressive hero or a playful moment where touching it is the point.
 
-Use it for an expressive hero, an empty state, or a playful moment where interaction is the point. Its cost is higher than a static gradient, so measure on representative devices and lower `simResolution`, `dyeResolution`, or `pressureIterations` if frames drop.
+It costs more to run than the other backgrounds. For calm color that nobody needs to touch, use [Mesh Gradient](/docs/shaders/mesh-gradient).
 
 ## Installation
 
@@ -20,21 +20,35 @@ Use it for an expressive hero, an empty state, or a playful moment where interac
 ```tsx
 import { Fluid } from "honestui/shaders"
 
-<div className="relative h-96 overflow-hidden rounded-xl bg-neutral-950">
-  <Fluid className="absolute inset-0" colors={["#4f8bff", "#ff5fb4"]} />
-  <div className="relative">{/* content */}</div>
-</div>
+export function FluidHero() {
+  return (
+    <div className="relative h-96 overflow-hidden rounded-xl bg-neutral-950">
+      <Fluid className="absolute inset-0" colors={["#4f8bff", "#ff5fb4"]} listenOnWindow />
+      <h1 className="relative p-12 text-3xl font-medium text-white">Mix something new</h1>
+    </div>
+  )
+}
 ```
 
-By default the simulation listens to pointer movement over its own container. When content is layered above the simulation, set `listenOnWindow` so pointer movement over that content still stirs the fluid beneath it. Only movement within the container's bounds splats. Leave `colors` empty for a slowly turning rainbow, and set `transparent` to draw dye over whatever is behind the canvas.
+Fluid fills its parent. Size the parent, or set a size with `className`. By default only movement directly over the fluid stirs it. Set `listenOnWindow` when content covers it, so movement over that content counts too.
+
+Leave `colors` empty for a turning rainbow, and set `transparent` to draw over whatever is behind. If frames drop, lower `simResolution`, `dyeResolution`, or `pressureIterations`.
+
+## Examples
+
+### Hero
+
+Two colors that fade quickly keep the words readable. Move the pointer over the heading or the button and the color still follows.
+
+<ComponentPreview name="fluid-hero" previewClassName="h-auto min-h-[200px]" />
 
 ## Accessibility
 
-Fluid is decorative and hidden from assistive technology. Nothing it shows should carry meaning, and content placed over it needs its own background or enough contrast against every color the dye can reach.
+The canvas is hidden from screen readers. When the reader prefers reduced motion or `paused` is set, it shows a still image and ignores the pointer. It also stops off screen and in a hidden tab. Browsers that can't run it show a still gradient of the first two colors.
 
-The simulation pauses while it is offscreen or the tab is hidden. When the user prefers reduced motion, or `paused` is set, it renders a still image and ignores the pointer. Without WebGL2 or float render targets it shows a static gradient in the first two colors.
+Give text over the fluid its own background, or enough contrast with every color it can reach.
 
-## API Reference
+## API reference
 
 <ApiTable>
   <ApiRow name="colors" type="string[]" default="[]">Hex dye colors used in turn. Empty gives a turning rainbow.</ApiRow>

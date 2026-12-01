@@ -1,15 +1,15 @@
 ---
 title: Dissolve
-description: A noise-based reveal between two images, with a thin line of light along the front.
+description: Turn one image into another through a spreading pattern with a glowing edge.
 ---
 
 <ComponentPreview name="dissolve-demo" playground />
 
 ## Overview
 
-Dissolve turns one image into another through a noise pattern. The second image appears in islands that grow and merge, with a thin line of light riding the boundary. Both images are cropped to fill the container, like `object-fit: cover`.
+Dissolve replaces one image with a second one. The new image appears in islands that grow and merge, with a thin line of light along the edge. Use it for a product in two finishes, a before and after, or a change of slide.
 
-Use it for before and after comparisons, a product shown in two finishes, or a slide change in a gallery. Pick the start with `direction`: everywhere at once, from one side, or from the center.
+When people need to compare the two images side by side, use [Compare Slider](/docs/animated/compare-slider).
 
 ## Installation
 
@@ -17,7 +17,7 @@ Use it for before and after comparisons, a product shown in two finishes, or a s
 
 ## Usage
 
-Set `show` to the side you want on screen. Changing it plays the dissolve over `duration` milliseconds; changing it again partway reverses from where it is.
+Set `show` to the image you want on screen. Changing it plays the dissolve; changing it again partway reverses.
 
 ```tsx
 "use client"
@@ -40,7 +40,7 @@ export function BeforeAfter() {
           show={show}
         />
       </div>
-      <button onClick={() => setShow(show === "from" ? "to" : "from")}>
+      <button type="button" onClick={() => setShow(show === "from" ? "to" : "from")}>
         {show === "from" ? "Show after" : "Show before"}
       </button>
     </div>
@@ -48,33 +48,55 @@ export function BeforeAfter() {
 }
 ```
 
-### Driving progress yourself
+Images are cropped to fill the container. Remote image hosts must allow cross-origin use.
 
-Pass `progress` from 0 to 1 to place the dissolve exactly, for example from a slider or the scroll position. While `progress` is set, `show` and `duration` are ignored.
+### Set the position yourself
+
+Pass `progress` from 0 to 1 to place the dissolve exactly. While it is set, `show` and `duration` are ignored.
 
 ```tsx
-<Dissolve
-  className="size-full"
-  from="/day.jpg"
-  fromAlt="The harbor at midday."
-  to="/night.jpg"
-  toAlt="The harbor at night, lit by the boats."
-  progress={scrollProgress}
-  direction="left"
-/>
-```
+"use client"
 
-Images must be served with CORS headers that allow cross-origin use, because WebGL reads their pixels. Images on your own domain work without extra setup.
+import { useState } from "react"
+import { Dissolve } from "honestui/shaders"
+
+export function DayToNight() {
+  const [progress, setProgress] = useState(0)
+
+  return (
+    <div className="grid gap-3">
+      <Dissolve
+        className="h-80"
+        from="/day.jpg"
+        fromAlt="The harbor at midday."
+        to="/night.jpg"
+        toAlt="The harbor at night, lit by the boats."
+        progress={progress}
+        direction="left"
+      />
+      <label>
+        Time of day
+        <input
+          type="range"
+          min={0}
+          max={1}
+          step={0.01}
+          value={progress}
+          onChange={(event) => setProgress(Number(event.target.value))}
+        />
+      </label>
+    </div>
+  )
+}
+```
 
 ## Accessibility
 
-The images are real `<img>` elements with your `alt` text. Only the image that is mostly on screen is exposed to assistive technology, so its description changes halfway through the dissolve. Pass an empty string for an image that is purely decorative.
+Both images are real images with your alt text. Screen readers get the one that is mostly on screen. With reduced motion, changing `show` switches images at once; `progress` is always followed. Until both images load, and without WebGL2, the images crossfade.
 
-The control that changes `show` is yours to render. Give it a label that names what it shows next, and keep it outside the canvas.
+You provide the control. Label it with what it shows next, and keep it outside the image. Pass empty alt text when an image is decorative.
 
-When the user prefers reduced motion, changing `show` switches images at once instead of dissolving. `progress` is always followed exactly, since you control it. Until both images have loaded, and without WebGL2, the images crossfade instead.
-
-## API Reference
+## API reference
 
 <ApiTable>
   <ApiRow name="from" type="string" required>First image. It must allow cross-origin use.</ApiRow>

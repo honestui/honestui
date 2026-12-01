@@ -75,6 +75,10 @@ export interface DateRangeCalendarLabels {
   previousMonth: string
   nextMonth: string
   todayLabel: (formattedDate: string) => string
+  /** Adds a day's place in the range to its name. */
+  rangeDayLabel?:
+    | ((formattedDate: string, position: "single" | "start" | "middle" | "end") => string)
+    | undefined
 }
 
 export interface DateRangeCalendarProps {
@@ -260,7 +264,7 @@ export function DateRangeCalendar({
         }}
         labels={{
           labelDayButton: (date, modifiers, options) =>
-            buildDayLabel(date, modifiers, options ?? {}, locale, labels.todayLabel),
+            buildDayLabel(date, modifiers, options ?? {}, locale, labels),
         }}
       />
     </div>
@@ -334,22 +338,33 @@ function isSameCalendarDay(a: Date, b: Date): boolean {
   )
 }
 
+const RANGE_DAY_SUFFIX = {
+  single: "single day range",
+  start: "start of range",
+  middle: "within range",
+  end: "end of range",
+}
+
+function defaultRangeDayLabel(date: string, position: keyof typeof RANGE_DAY_SUFFIX): string {
+  return `${date}, ${RANGE_DAY_SUFFIX[position]}`
+}
+
 function buildDayLabel(
   date: Date,
   modifiers: Record<string, boolean | undefined>,
   options: { locale?: Locale },
   locale: Locale | undefined,
-  todayLabel: (formattedDate: string) => string
+  { todayLabel, rangeDayLabel = defaultRangeDayLabel }: DateRangeCalendarLabels
 ): string {
   let label = format(date, "EEEE, MMMM d, yyyy", { ...(options ?? {}), locale })
   if (modifiers.range_start && modifiers.range_end) {
-    label += ", single day range"
+    label = rangeDayLabel(label, "single")
   } else if (modifiers.range_start) {
-    label += ", start of range"
+    label = rangeDayLabel(label, "start")
   } else if (modifiers.range_end) {
-    label += ", end of range"
+    label = rangeDayLabel(label, "end")
   } else if (modifiers.range_middle) {
-    label += ", within range"
+    label = rangeDayLabel(label, "middle")
   }
   if (modifiers.today) {
     label = todayLabel(label)

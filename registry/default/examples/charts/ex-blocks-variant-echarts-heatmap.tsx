@@ -38,7 +38,7 @@ export function BlocksHeatmap() {
       <Heatmap.YAxis />
       <Heatmap.Legend />
       <Heatmap.Tooltip />
-      <Heatmap.Cells variant="blocks" levels={5} isClickable />
+      <Heatmap.Cells variant="blocks" levels={5} />
     </Heatmap>
   );
 }

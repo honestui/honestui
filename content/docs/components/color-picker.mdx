@@ -1,53 +1,15 @@
 ---
 title: Color Picker
-description: Choose a precise color, opacity, and output format.
+description: Let people choose an exact color by dragging, sliding, or typing a value.
 ---
 
-<ComponentPreview name="color-picker-demo" />
+<ComponentPreview name="color-picker-demo" previewClassName="h-auto" />
 
 ## Overview
 
-ColorPicker is a precision tool for people who need an exact color — theme builders, design settings, data-viz configuration, brand customization. It works internally in OKLCH, a perceptual color space where "a bit lighter" is the same size change everywhere on the gradient, and outputs hex, HSL, RGB, or OKLCH strings.
+The color picker is for choosing any color: a brand color, a chart series, or a theme. People can drag on the color area, move the sliders, or type a value they already have.
 
-Use it when the person must get a specific value right. For choosing among known options (plan colors, status tints), render swatches as buttons instead — free-form picking is more power, and more surface for mistakes, than that job needs.
-
-## Anatomy
-
-The picker composes from parts, so you can ship exactly the control each context needs:
-
-- `ColorPicker` — the root; owns value, mode, and clamping.
-- `ColorPickerArea` — the 2-D gradient field (lightness × chroma in OKLCH mode, saturation × lightness in HSL mode).
-- `ColorPickerHue` — hue slider.
-- `ColorPickerAlpha` — transparency slider.
-- `ColorPickerInput` — text entry for the current output string.
-- `ColorPickerMode` — format switcher between `hex`, `hsl`, `rgb`, and `oklch`.
-
-## Behavior
-
-**Perceptual space.** The area operates in OKLCH by default. Moving diagonally changes perceived lightness uniformly — unlike HSL fields, where dragging through yellow suddenly looks far brighter. Switch to HSL when someone needs to think in the classic saturation/lightness model.
-
-**Gamut honesty.** OKLCH can describe colors wider-gamut displays can show but ordinary sRGB screens cannot. The component keeps your raw OKLCH value intact and only *displays* the sRGB-clamped version. What you store is what you asked for; what you see is what fits the screen. If exact on-screen reproduction matters, read back the displayed value rather than assuming identity.
-
-**Modes.** The output string follows the active mode, and switching modes converts without drift. Alpha is included where the format supports it (`#RRGGBBAA`, `hsla()`, `rgba()`, `oklch(… / α)`).
-
-## Keyboard interaction
-
-The area, hue, and alpha are slider primitives:
-
-| Key | Result |
-| --- | --- |
-| <kbd>ArrowLeft</kbd> / <kbd>ArrowDown</kbd> | Decrease the controlled axis |
-| <kbd>ArrowRight</kbd> / <kbd>ArrowUp</kbd> | Increase it |
-
-Each arrow step moves the area by a fixed perceptual increment, so keyboard adjustment is usable rather than a crawl; there is no large-step modifier. For exact values or big jumps, type into `ColorPickerInput` — parsing accepts any CSS color string culori understands.
-
-## Accessibility
-
-Every part is reachable with <kbd>Tab</kbd> and operable with arrows; sliders expose their current axis value to screen readers via the underlying slider role. The text input is the precision path — always include it. A picker used without any textual representation excludes people who cannot discriminate fine color differences, and makes matching an existing brand value impossible.
-
-Never let the picked color alone carry meaning. A chosen red means nothing without adjacent text saying "danger" or "error"; color-vision deficiencies and forced-colors mode strip exactly that channel.
-
-All surfaces come from tokens except the color being edited itself, which is inherently user content — check that surrounding labels stay legible against both themes. Layout mirrors in RTL because the parts stack with logical spacing; slider arrows keep their geometric meaning rather than flipping, which matches how color axes are conventionally drawn.
+If there are only a few allowed colors, show them as a [Radio Group](/docs/components/radio-group) with named options.
 
 ## Installation
 
@@ -93,6 +55,8 @@ npm install culori
 ## Usage
 
 ```tsx
+import * as React from "react";
+
 import {
   ColorPicker,
   ColorPickerAlpha,
@@ -101,25 +65,96 @@ import {
   ColorPickerInput,
   ColorPickerMode,
 } from "@/components/ui/color-picker";
+
+export function BrandColor() {
+  const [color, setColor] = React.useState("#3E63DD");
+
+  return (
+    <ColorPicker value={color} onValueChange={setColor} className="max-w-52">
+      <ColorPickerArea />
+      <ColorPickerHue />
+      <ColorPickerAlpha />
+      <div className="flex items-center gap-3">
+        <ColorPickerInput />
+        <ColorPickerMode />
+      </div>
+    </ColorPicker>
+  );
+}
 ```
 
-```tsx
-<ColorPicker defaultValue="#7C3AED">
-  <ColorPickerArea />
-  <ColorPickerHue />
-  <ColorPickerAlpha />
-  <div className="flex gap-2">
-    <ColorPickerInput />
-    <ColorPickerMode />
-  </div>
-</ColorPicker>
-```
+`value` accepts any CSS color. `onValueChange` gives you a string in the current format, such as `#3E63DD` or `oklch(0.54 0.19 268)`. A value that is not a color becomes white.
 
-The value is a controlled or uncontrolled string in the active mode's format.
+Every part is also available as `ColorPicker.Area`, `ColorPicker.Hue`, and so on.
+
+## Examples
+
+### In a popover
+
+A small button shows the current color and opens the picker. Presets offer the usual choices.
+
+<ComponentPreview
+  name="color-picker-popover"
+  previewClassName="h-auto min-h-[200px]"
+/>
+
+### Show the current color
+
+Keep the color in your own state to use it elsewhere on the page.
+
+<ComponentPreview name="color-picker-controlled" previewClassName="h-auto" />
+
+### Use only the parts you need
+
+Leave out transparency, the format menu, or the color area. Keep the text field, so people can enter an exact value.
+
+<ComponentPreview name="color-picker-compact" previewClassName="h-auto" />
+
+### Formats
+
+`formatColor` converts a color to another format. Change the format here to see the color area switch too.
+
+<ComponentPreview name="color-picker-formats" previewClassName="h-auto" />
+
+## Anatomy
+
+| Part | What it is |
+| --- | --- |
+| `ColorPicker` | Holds the color and the format |
+| `ColorPickerArea` | The large square |
+| `ColorPickerHue` | The hue slider |
+| `ColorPickerAlpha` | The transparency slider |
+| `ColorPickerInput` | A text field for the value. It accepts any CSS color |
+| `ColorPickerMode` | A menu of formats |
+
+## Formats and screens
+
+| Format | Color area | Value you receive |
+| --- | --- | --- |
+| `hex`, `rgb`, `hsl` | Saturation and brightness | Limited to colors every screen can show |
+| `oklch` | Chroma (color strength) and lightness | Can be a color only some screens can show |
+
+A value with transparency includes it, such as `#3E63DD80`. Changing the format does not call `onValueChange`. The new format arrives with the next color change, or you can convert the current value with `formatColor`.
+
+## Accessibility
+
+The area and sliders work with a keyboard, and each reports its value to screen readers.
+
+| Key | On the color area |
+| --- | --- |
+| <kbd>ArrowLeft</kbd> / <kbd>ArrowRight</kbd> | Less or more color, by 1% |
+| <kbd>ArrowUp</kbd> / <kbd>ArrowDown</kbd> | Lighter or darker, by 1% |
+| <kbd>Shift</kbd> + arrow key | Move by 10% |
+| <kbd>Page Up</kbd> / <kbd>Page Down</kbd> | Lighter or darker, by 10% |
+| <kbd>Home</kbd> / <kbd>End</kbd> | Least or most color |
+
+In the text field, <kbd>Enter</kbd> applies the value and <kbd>Escape</kbd> undoes an edit.
+
+Name what the color is for with a visible heading or label. The part names are in English. Pass `aria-label` to any part to translate it.
 
 ## Don't do this
 
-### Swatch-only pickers with no way to type
+### No way to type a value
 
 ```tsx
 // Bad
@@ -138,62 +173,48 @@ The value is a controlled or uncontrolled string in the active mode's format.
 </ColorPicker>
 ```
 
-Without text entry there is no way to enter `#0F52BA` exactly, match a value from another tool, or adjust color at all without fine visual-motor control. The input is not an extra — it is the accessible, precise path, and drag-only interfaces fail both screen-reader users and anyone who knows the value they want.
+Dragging to an exact brand color is close to impossible, and typing one takes seconds.
 
-### Letting the picked color carry the meaning
+### Fixed text on a chosen color
 
 ```tsx
 // Bad
-<div style={{ background: picked }} aria-label={picked} />
+<div style={{ background: color, color: "white" }}>Save</div>
 ```
 
 ```tsx
 // Good
-<span className="inline-flex items-center gap-2">
-  <span style={{ background: picked }} aria-hidden="true" className="size-4 rounded-full border" />
-  {colorName ?? picked}
-</span>
+import { wcagContrast } from "culori";
+
+const text = wcagContrast(color, "white") >= 4.5 ? "white" : "black";
+
+<div style={{ background: color, color: text }}>Save</div>
 ```
 
-A color chip labeled only with its own hex value announces gibberish ("four two four two four two") and conveys nothing to color-blind readers. Whatever the color signifies — category, status, team — say it in text next to the swatch.
-
-### Letting picked colors pick unreadable text
-
-```tsx
-// Bad
-<div style={{ background: picked }}>
-  <span>Save</span> // white text on a lemon-yellow pick
-</div>
-```
-
-```tsx
-// Good
-const foreground = isDark(picked) ? "#FFFFFF" : "#1A1A1A";
-
-<div style={{ background: picked, color: foreground }}>
-  <span>Save</span>
-</div>
-```
-
-Once a person can choose any background, text placed on it inherits every possible contrast failure. Compute the foreground from the chosen value's lightness instead of hard-coding it — OKLCH lightness makes that check a threshold, not a judgment call.
-
-## Examples
-
-### Controlled with mode switching
-
-<ComponentPreview name="color-picker-controlled" />
-
-### Full picker
-
-<ComponentPreview name="color-picker-demo" />
+People will choose a color that white text cannot be read on. Check the contrast and choose the text color from it.
 
 ## API reference
 
-| Part | Prop | Type |
-| --- | --- | --- |
-| `ColorPicker` | `value` / `defaultValue` | `string` (any supported format) |
-| `ColorPicker` | `onValueChange` | `(value: string, mode: ModeType) => void` |
-| `ColorPicker` | `mode` / `defaultMode` | `"hex" \| "hsl" \| "rgb" \| "oklch"` |
-| `ColorPickerMode` | `onModeChange` | `(mode: ModeType) => void` |
+### ColorPicker
 
-Out-of-sRGB-range OKLCH values round-trip unchanged; the rendered preview shows the clamped equivalent. Parsing uses [culori](https://culorijs.org/), so any valid CSS color string is accepted as input.
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `value` | `string` | None | Any CSS color, when you control it. |
+| `defaultValue` | `string` | `"#FFFFFF"` | Color at the start. |
+| `onValueChange` | `(value: string, mode: ModeType) => void` | None | Runs when the color changes. |
+| `mode` | `"hex" \| "rgb" \| "hsl" \| "oklch"` | None | Format, when you control it. |
+| `defaultMode` | same as `mode` | `"hex"` | Format at the start. |
+| `onModeChange` | `(mode: ModeType) => void` | None | Runs when the format changes. |
+
+### Other parts
+
+| Part | Prop | Type | Default | Description |
+| --- | --- | --- | --- | --- |
+| `ColorPickerArea` | `getAriaValueText` | `(x: number, y: number) => string` | English | Writes the announced value from the two percentages. |
+| `ColorPickerInput` | `copyable` | `boolean` | `false` | Shows a copy button. |
+| `ColorPickerInput` | `copyLabel`, `copiedLabel` | `string` | `"Copy color"`, `"Color copied"` | Names of the copy button. |
+| `ColorPickerMode` | `options` | `ModeType[]` | All four formats | Formats to offer. |
+
+`ColorPicker` and `ColorPickerArea` accept `div` props, `ColorPickerHue` and `ColorPickerAlpha` accept [Slider](/docs/components/slider) root props, `ColorPickerInput` accepts [Input](/docs/components/input) props, and `ColorPickerMode` accepts [Select](/docs/components/select) trigger props.
+
+`formatColor(value, format)` returns the color as a string, or `null` when the value is not a color.

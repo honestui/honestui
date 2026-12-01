@@ -1,43 +1,19 @@
 import type { Metadata } from "next"
 
-import { InstallCommand } from "@/components/landing/install-command"
+import styles from "@/components/about/about.module.css"
+import { articles, deliveries, path, profiles, reasons, works } from "@/components/about/content"
+import { Door } from "@/components/about/door"
+import { Shelf } from "@/components/about/shelf"
 import { IntentLink } from "@/components/landing/intent-link"
-import { FeatureSection, PublicContentLayout } from "@/components/public-content-layout"
-import styles from "@/components/site/site.module.css"
+import { Tide } from "@/components/landing/tide"
+import { SiteShell } from "@/components/site/site-shell"
 
 export const metadata: Metadata = {
   title: "About Honest UI",
   description:
-    "Learn who maintains Honest UI, what the project publishes, and how its source-first ownership model works.",
+    "Meet Connor Love, who makes Honest UI, and learn what the project publishes and how its source-first ownership model works.",
   alternates: { canonical: "/about" },
 }
-
-const deliveries = [
-  {
-    title: "Copied into your project",
-    text: "A command-line tool adds the source files. From then on they are your application code.",
-    command: "npx honestui@latest add button",
-    links: [
-      { label: "Components", href: "/docs/component-guide" },
-      { label: "Product blocks", href: "/docs/product" },
-      { label: "AI components", href: "/docs/ai" },
-      { label: "Marketing sections", href: "/docs/marketing" },
-      { label: "Animations", href: "/docs/animated" },
-    ],
-  },
-  {
-    title: "Imported from the package",
-    text: "Collections with a maintained runtime or a large generated catalog stay in the npm package.",
-    command: "npm install honestui",
-    links: [
-      { label: "Charts", href: "/docs/charts" },
-      { label: "Icons", href: "/docs/icons" },
-      { label: "Logos", href: "/docs/icons/logos" },
-      { label: "Vectors", href: "/docs/icons/vectors" },
-      { label: "Shaders", href: "/docs/shaders" },
-    ],
-  },
-]
 
 const facts = [
   {
@@ -67,75 +43,195 @@ const facts = [
   },
 ]
 
+const dates = new Intl.DateTimeFormat("en-US", { day: "numeric", month: "long", timeZone: "UTC", year: "numeric" })
+
 export default function AboutPage() {
   return (
-    <PublicContentLayout
-      description="Honest UI is an open-source React component project, created and maintained by Connor Love."
-      title="Built to be changed."
-      topic="About Honest UI"
-    >
-      <FeatureSection
-        id="about-purpose"
-        lead="Teams should own their interface code."
-        title="Why Honest UI exists."
-      >
-        <div className={styles.columns}>
-          <div>
-            <h3>You get the files</h3>
-            <p>Components arrive as source files in your project, not as a package you have to work around.</p>
-          </div>
-          <div>
-            <h3>You can change them</h3>
-            <p>Inspect, edit, rename, test, or remove anything. Once copied, it is your application code.</p>
-          </div>
-          <div>
-            <h3>You make the final call</h3>
-            <p>A library does not replace product decisions, and a copied component does not make every finished screen accessible by default.</p>
-          </div>
-        </div>
-      </FeatureSection>
-
-      <FeatureSection
-        id="about-scope"
-        lead="Some you copy. Some you import."
-        title="What the project publishes."
-      >
-        <div className={styles.pair}>
-          {deliveries.map((delivery) => (
-            <div className={styles.surface} key={delivery.title}>
-              <h3>{delivery.title}</h3>
-              <p>{delivery.text}</p>
-              <ul>
-                {delivery.links.map((link) => (
-                  <li key={link.href}>
-                    <IntentLink href={link.href}>{link.label}</IntentLink>
-                  </li>
-                ))}
-              </ul>
-              <InstallCommand command={delivery.command} />
+    <SiteShell>
+      <main className={styles.about} id="main-content">
+        <header className={styles.hero}>
+          <Tide />
+          <div className={styles.name}>
+            <h1>
+              <span className="sr-only">About Honest UI, made by </span>
+              <span>Connor</span> <span>Love</span>
+            </h1>
+            <div className={styles.portrait}>
+              <img
+                alt="Connor Love, smiling, in glasses and a red Ohio State pullover."
+                fetchPriority="high"
+                height={2464}
+                src="/about/connor-front.webp"
+                width={1100}
+              />
             </div>
-          ))}
-        </div>
-      </FeatureSection>
+          </div>
+          <p className={styles.heroLead}>makes Honest UI, an <span className={styles.whole}>open-source</span> React component project.</p>
+          <p className={styles.heroNote}>Self-taught designer and developer in Columbus, Ohio.</p>
+        </header>
 
-      <FeatureSection
-        id="about-maintenance"
-        lead="Everything is on the record."
-        title="Maintenance and accountability."
-      >
-        <dl className={styles.facts}>
-          {facts.map((fact) => (
-            <div key={fact.label}>
-              <dt>{fact.label}</dt>
-              <dd>{fact.value}</dd>
-              <dd>{fact.note}</dd>
-            </div>
-          ))}
-        </dl>
-        <p className={styles.footnote}>
-          The repository, documentation, package metadata, and deployed machine-readable files are the sources of truth for what Honest UI can do today.
-        </p>
-      </FeatureSection>
-    </PublicContentLayout>
+        <section aria-labelledby="about-story" className={styles.story}>
+          <h2 className="sr-only" id="about-story">
+            In Connor’s words
+          </h2>
+          <blockquote cite="https://www.connorlove.com">
+            <p>
+              I taught myself to code by building things. I still work that way, and I care about how a product looks, how it feels, and how it holds up once real people use it.
+            </p>
+          </blockquote>
+        </section>
+
+        <section aria-labelledby="about-purpose" className={styles.part}>
+          <div className={styles.heading}>
+            <h2 id="about-purpose">Teams should own their interface code.</h2>
+            <p>That is why Honest UI exists.</p>
+          </div>
+          <ul className={styles.reasons}>
+            {reasons.map((reason) => (
+              <li key={reason.title}>
+                <h3>{reason.title}</h3>
+                <p>{reason.text}</p>
+              </li>
+            ))}
+          </ul>
+        </section>
+
+        <section aria-labelledby="about-scope" className={styles.part}>
+          <div className={styles.heading}>
+            <h2 id="about-scope">Some you copy. Some you import.</h2>
+          </div>
+          <div className={styles.deliveries}>
+            {deliveries.map((delivery) => (
+              <div key={delivery.title}>
+                <h3>{delivery.title}</h3>
+                <ul>
+                  {delivery.links.map((link) => (
+                    <li key={link.href}>
+                      <IntentLink href={link.href}>{link.label}</IntentLink>
+                    </li>
+                  ))}
+                </ul>
+                <p>{delivery.text}</p>
+                <code>{delivery.command}</code>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        <section aria-labelledby="about-maintenance" className={styles.part}>
+          <div className={styles.heading}>
+            <h2 id="about-maintenance">Everything is on the record.</h2>
+          </div>
+          <dl className={styles.facts}>
+            {facts.map((fact) => (
+              <div key={fact.label}>
+                <dt>{fact.label}</dt>
+                <dd>{fact.value}</dd>
+                <dd>{fact.note}</dd>
+              </div>
+            ))}
+          </dl>
+          <p className={styles.footnote}>
+            The repository, documentation, package metadata, and deployed machine-readable files are the sources of truth for what Honest UI can do today.
+          </p>
+        </section>
+
+        <section aria-labelledby="about-room" className={styles.visit}>
+          <div className={styles.heading}>
+            <h2 id="about-room">Come in.</h2>
+            <p>Connor’s portfolio is also a room. The desk, the keyboard, and the books are modeled on the real ones.</p>
+          </div>
+          <Door />
+        </section>
+
+        <section aria-labelledby="about-books" className={styles.part}>
+          <div className={styles.heading}>
+            <h2 id="about-books">On the shelf.</h2>
+            <p>“The shelf contains books I’ve actually read and that helped me learn.”</p>
+          </div>
+          <Shelf />
+        </section>
+
+        <section aria-labelledby="about-work" className={styles.part}>
+          <div className={styles.heading}>
+            <h2 id="about-work">Also made by Connor.</h2>
+            <p>“I handle both the design and the code, so nothing gets lost between the idea and what ships.”</p>
+          </div>
+          <ul className={styles.works}>
+            {works.map((work) => (
+              <li key={work.name}>
+                <a href={work.href}>
+                  <span className={styles.shot}>
+                    <img alt={work.alt} decoding="async" height={1080} loading="lazy" src={work.image} width={1920} />
+                  </span>
+                  <h3>{work.name}</h3>
+                  <p>{work.text}</p>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </section>
+
+        <section aria-labelledby="about-path" className={styles.part}>
+          <div className={styles.heading}>
+            <h2 id="about-path">So far.</h2>
+          </div>
+          <ol className={styles.path}>
+            {path.map((step) => (
+              <li key={step.what}>
+                <span className={styles.when}>{step.when}</span>
+                <h3>{step.what}</h3>
+                <p>{step.text}</p>
+              </li>
+            ))}
+          </ol>
+        </section>
+
+        <section aria-labelledby="about-writing" className={styles.part}>
+          <div className={styles.heading}>
+            <h2 id="about-writing">Writing.</h2>
+            <p>On building software alongside AI: “learning, building, and figuring out where I fit.” New posts on Substack every Thursday.</p>
+          </div>
+          <ul className={styles.writing}>
+            {articles.map((article) => (
+              <li key={article.href}>
+                <a href={article.href}>
+                  <div>
+                    <h3>{article.title}</h3>
+                    <p>{article.text}</p>
+                  </div>
+                  <time dateTime={article.date}>{dates.format(new Date(article.date))}</time>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </section>
+
+        <section aria-labelledby="about-hello" className={styles.hello}>
+          <div>
+            <h2 id="about-hello">Say hello.</h2>
+            <ul>
+              {profiles.map((profile) => (
+                <li key={profile.href}>
+                  <a href={profile.href} rel={profile.label === "Book a call" ? undefined : "me"}>
+                    {profile.label}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+          <div className={styles.back}>
+            <img
+              alt="Connor from behind, sitting in a wicker chair and looking off to the left."
+              decoding="async"
+              height={1360}
+              loading="lazy"
+              src="/about/connor-back.webp"
+              width={1500}
+            />
+          </div>
+        </section>
+      </main>
+    </SiteShell>
   )
 }

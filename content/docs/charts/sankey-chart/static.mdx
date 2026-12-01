@@ -1,6 +1,6 @@
 ---
 title: Sankey Chart
-description: A composable sankey diagram for showing how quantities flow between stages, sources, and outcomes.
+description: Show how amounts flow, split, and join between sources, steps, and outcomes.
 image: /og/og-image.png
 links:
   github: https://github.com/honestui/honestui/blob/main/registry/default/charts/sankey-chart.tsx
@@ -8,21 +8,11 @@ links:
   api: https://echarts.apache.org/en/option.html#series-sankey
 ---
 
-<ComponentPreview title="Basic Sankey Chart" name="ex-echarts-sankey-chart" />
+<ComponentPreview title="Where visitors come from and go" name="ex-echarts-sankey-chart" />
 
 ## Overview
 
-Use a sankey diagram when the question is where something goes: which traffic sources lead to signups, how a budget splits into spending, or how energy moves through a system. Each link's width is proportional to its value, and each node's height is the larger of what flows in and out of it. Unlike a funnel, flows can split, merge, and skip columns.
-
-## Anatomy
-
-`SankeyChart` takes one row per link and derives the nodes from the source and target names. Add `Nodes` to control node width, spacing, and column alignment, `Links` for link color, opacity, and curvature, `Labels` for node names and totals, and `Tooltip` for a node's inflow and outflow or a link's value and share of its source.
-
-A node with its own `config` entry takes that color. A node without one borrows the color of its largest inflow, so a flow keeps its identity until it reaches a node that defines its own color. Links are tinted by their source at low opacity, and hovering a node or link keeps only its neighbourhood in focus.
-
-## Accessibility
-
-When `ariaLabel` is omitted, the generated name counts the flows and nodes, names the sources, and lists the largest flows. Link width carries the value, and colors only group related flows, so the diagram still reads without color. The tooltip and hover focus are pointer-operated; give people a table of flows when exact values matter.
+A Sankey chart shows where something goes: traffic to pages, income to spending, or tickets to outcomes. A wider band is a larger amount. Flows can split, join, and skip steps. When every item follows the same ordered steps, a [Funnel Chart](/docs/charts/funnel-chart/static) is simpler.
 
 ## Installation
 
@@ -30,40 +20,78 @@ When `ariaLabel` is omitted, the generated name counts the flows and nodes, name
 
 ## Usage
 
+Pass one row per flow. The chart works out the points, called nodes, from the source and target names.
+
 ```tsx
 import { SankeyChart, type ChartConfig } from "honestui/charts";
+
+const data = [
+  { from: "Search", to: "Pricing", visitors: 1900 },
+  { from: "Social", to: "Pricing", visitors: 700 },
+  { from: "Pricing", to: "Signup", visitors: 1500 },
+  { from: "Pricing", to: "Left", visitors: 1100 },
+];
+
+const chartConfig = {
+  Search: { label: "Search", colors: { light: ["#2563eb"], dark: ["#3b82f6"] } },
+  Social: { label: "Social", colors: { light: ["#db2777"], dark: ["#ec4899"] } },
+  Signup: { label: "Signed up", colors: { light: ["#059669"], dark: ["#10b981"] } },
+} satisfies ChartConfig;
+
+export function VisitorPaths() {
+  return (
+    <SankeyChart
+      data={data}
+      config={chartConfig}
+      sourceKey="from"
+      targetKey="to"
+      valueKey="visitors"
+      className="h-80 w-full"
+    >
+      <SankeyChart.Labels />
+      <SankeyChart.Tooltip />
+      <SankeyChart.Links />
+      <SankeyChart.Nodes />
+    </SankeyChart>
+  );
+}
 ```
 
-```tsx
-<SankeyChart
-  data={data}
-  config={chartConfig}
-  sourceKey="from"
-  targetKey="to"
-  valueKey="visitors"
->
-  <SankeyChart.Labels />
-  <SankeyChart.Tooltip />
-  <SankeyChart.Links />
-  <SankeyChart.Nodes />
-</SankeyChart>
-```
+- A node with its own `config` entry takes that color. Any other node takes the color of its largest incoming flow.
+- Flows cannot loop back to an earlier node. A flow from a node to itself and a flow of zero are skipped.
+- With an empty `data` array nothing is drawn, so show your own message.
 
-Links must not form a cycle, and a node cannot link to itself. Self-links and zero values are skipped. Labels on the last column sit inside the diagram so they never run off the edge.
+## Examples
 
-### Gradient Links
+### Blended colors and totals
 
-<ComponentPreview title="color='gradient'" name="ex-gradient-links-echarts-sankey-chart" />
+Each band blends from its source color to its target color, and labels include amounts. Left alignment keeps Housing, Savings, and Taxes beside Living instead of moving them to the last column.
 
-Gradient links blend from the source color to the target color, which helps when both ends of each flow matter. This example also shows totals next to each label, left-aligns the columns, and passes `nodes` to fix the node order.
+<ComponentPreview title="Household budget" name="ex-gradient-links-echarts-sankey-chart" />
 
-### Loading State
+### Top to bottom
 
-<ComponentPreview title="isLoading='true'" name="ex-loading-state-echarts-sankey-chart" />
+Flow from top to bottom when there is more height than width. Outcomes without their own color continue the color of the node above.
 
-Pass `isLoading` to reserve the layout with a neutral placeholder diagram and the same loading treatment as the other Honest UI charts.
+<ComponentPreview title='orient="vertical"' name="ex-vertical-echarts-sankey-chart" />
 
-## API Reference
+### With a table
+
+The same flows appear in a table, so people can read exact amounts without pointing at the chart.
+
+<ComponentPreview title="Support tickets" name="ex-table-echarts-sankey-chart" />
+
+### Loading
+
+A gray diagram holds the space while data arrives.
+
+<ComponentPreview title="Loading" name="ex-loading-state-echarts-sankey-chart" />
+
+## Accessibility
+
+By default a screen reader hears how many flows there are, where they start, and the three largest. Width shows the amount, so the chart does not depend on color. Tooltips, hover focus, and clicks need a pointer; provide a table when exact amounts matter.
+
+## API reference
 
 <ApiHeading>SankeyChart</ApiHeading>
 
@@ -84,7 +112,7 @@ Pass `isLoading` to reserve the layout with a neutral placeholder diagram and th
     The numeric field that sets each link's width.
   </ApiRow>
   <ApiRow name="nodes" type="string[]">
-    Node order within columns. Nodes not listed follow in order of appearance.
+    Node order within each column. Nodes not listed follow in order of appearance. Without it, the layout moves nodes to reduce crossings.
   </ApiRow>
   <ApiRow name="orient" type='"horizontal" | "vertical"' default='"horizontal"'>
     Flows left to right or top to bottom.
@@ -102,10 +130,10 @@ Pass `isLoading` to reserve the layout with a neutral placeholder diagram and th
     Accessible name for the canvas chart. A summary of the largest flows is generated when omitted.
   </ApiRow>
   <ApiRow name="onNodeClick" type="(node: SankeyNode) => void">
-    Fires when a node is selected and `Nodes` has `isClickable`.
+    Fires when a node is clicked and `Nodes` has `isClickable`.
   </ApiRow>
   <ApiRow name="onLinkClick" type="(link: SankeyLink&lt;TData&gt;) => void">
-    Fires when a link is selected and `Links` has `isClickable`.
+    Fires when a link is clicked and `Links` has `isClickable`.
   </ApiRow>
   <ApiRow name="chartOptions" type="Record<string, unknown>">
     Escape hatch merged over the generated ECharts option object.
@@ -122,7 +150,7 @@ Pass `isLoading` to reserve the layout with a neutral placeholder diagram and th
     Space between nodes in one column.
   </ApiRow>
   <ApiRow name="align" type='"justify" | "left" | "right"' default='"justify"'>
-    Spreads terminal nodes to the last column, or packs columns to one side.
+    Moves nodes with no outgoing flow to the last column, or packs columns to one side.
   </ApiRow>
   <ApiRow name="radius" type="number" default="2">
     Node corner radius in pixels.
@@ -156,7 +184,7 @@ Pass `isLoading` to reserve the layout with a neutral placeholder diagram and th
 
 <ApiTable>
   <ApiRow name="showValues" type="boolean" default="false">
-    Shows each node's total next to its name.
+    Shows the larger of a node's incoming and outgoing totals next to its name.
   </ApiRow>
   <ApiRow name="valueFormatter" type="(value: number) => string">
     Formats node totals.

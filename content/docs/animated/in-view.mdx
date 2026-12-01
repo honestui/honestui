@@ -1,15 +1,15 @@
 ---
 title: In View
-description: Reveal content as it scrolls into view, as one block or one child at a time.
+description: Content that animates in as it scrolls into view, as one block or one item at a time.
 ---
 
 <ComponentPreview name="in-view-demo" />
 
 ## Overview
 
-In View plays an entrance when its element scrolls into the viewport. Choose a preset (`fade`, `slide-up`, `slide-down`, `blur`, or `scale`) or pass your own variants. With `stagger`, each direct child is wrapped and enters in turn, which suits lists, feature grids, and timelines.
+In View plays a short entrance when its content scrolls onto the screen, either as one block or one item at a time. Use it for sections, feature grids, and timelines on a long page.
 
-By default the entrance plays once. Set `once={false}` to replay it whenever the element leaves and comes back. `amount` controls how much of the element must be visible before it starts, and `margin` grows or shrinks the viewport, so an entrance can begin a little before the element reaches the screen.
+Avoid it on content people need right away, such as the first screen of a page or an error message. To animate the words of a heading, use [Text Reveal](/docs/animated/text-reveal).
 
 ## Installation
 
@@ -20,32 +20,47 @@ By default the entrance plays once. Set `once={false}` to replay it whenever the
 ```tsx
 import { InView } from "@/components/animated/in-view"
 
-<InView preset="blur">
-  <h2>Built for teams</h2>
-</InView>
+const features = ["Realtime sync", "Version history", "Audit log"]
 
-<InView as="ul" preset="slide-up" stagger={0.08}>
-  {features.map((feature) => (
-    <FeatureCard key={feature.id} {...feature} />
-  ))}
-</InView>
+export function Features() {
+  return (
+    <section>
+      <InView preset="blur">
+        <h2>Built for teams</h2>
+      </InView>
+      <InView as="ul" preset="slide-up" stagger={0.08}>
+        {features.map((feature) => (
+          <span key={feature}>{feature}</span>
+        ))}
+      </InView>
+    </section>
+  )
+}
 ```
 
-When `as` is `ul` or `ol`, staggered children are wrapped in `li` elements, so pass the item content rather than your own `li`.
+With `stagger`, each direct child is wrapped and enters in turn. When `as` is `ul` or `ol`, the wrapper is the `li`, so don't add your own.
+
+The entrance plays once. Set `once={false}` to replay it each time the content comes back on screen.
+
+## Examples
+
+### Entrance styles
+
+The five presets. `slide-up` and `slide-down` name the direction the content moves.
+
+<ComponentPreview name="in-view-presets" previewClassName="h-auto min-h-[260px]" />
 
 ## Accessibility
 
-Content is hidden only visually until it enters, so it stays in the page for screen readers and search. Under reduced motion the entrance keeps a short fade and drops movement, blur, and scale.
+Content is in the page for screen readers and search before it enters; it is only transparent. With reduced motion, it fades in without moving, blurring, or scaling.
 
-Keep entrances short and avoid them on content people need immediately, such as the first screen of a page or an error message. Content revealed on scroll should never be the only place an important instruction appears.
-
-## API Reference
+## API reference
 
 <ApiTable>
   <ApiRow name="children" type="ReactNode" required>Content to reveal.</ApiRow>
   <ApiRow name="as" type='"div" | "section" | "article" | "header" | "footer" | "ul" | "ol" | "li" | "span" | "p"' default='"div"'>Element to render.</ApiRow>
   <ApiRow name="preset" type='"fade" | "slide-up" | "slide-down" | "blur" | "scale"' default='"blur"'>Entrance style.</ApiRow>
-  <ApiRow name="variants" type="Variants">Custom motion variants with `hidden` and `visible` keys. Overrides `preset`.</ApiRow>
+  <ApiRow name="variants" type="Variants">Custom Motion variants with `hidden` and `visible` keys. Overrides `preset`.</ApiRow>
   <ApiRow name="stagger" type="number" default="0">Seconds between each direct child's entrance. 0 animates the wrapper as one block.</ApiRow>
   <ApiRow name="delay" type="number" default="0">Seconds before the entrance starts.</ApiRow>
   <ApiRow name="duration" type="number" default="0.6">Entrance duration in seconds.</ApiRow>

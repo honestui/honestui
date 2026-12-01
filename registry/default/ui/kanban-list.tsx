@@ -13,6 +13,7 @@ import {
 import {
   useCallback,
   useEffect,
+  useId,
   useMemo,
   useRef,
   useState,
@@ -388,6 +389,7 @@ export function KanbanList({
   ariaLabel = "Kanban list",
 }: KanbanListProps) {
   const isList = view === "list"
+  const baseId = useId()
   const [leads, setLeads] = useState<KanbanListItem[]>(() => defaultItems.map((lead) => ({ ...lead })))
   const [drag, setDrag] = useState<DragRecord | null>(null)
   const [target, setTarget] = useState<Target | null>(null)
@@ -638,9 +640,10 @@ export function KanbanList({
     setAnnouncement(`${moved?.name ?? "Item"} moved to ${stageMeta(next.stage).name}, position ${next.index + 1}.`)
   }, [leads, onItemsChange])
 
-  const finishDrag = useCallback((record: DragRecord, destination: Target) => {
+  const finishDrag = useCallback((record: DragRecord, destination: Target, commit: boolean) => {
     flushSync(() => {
-      commitMove(record.id, destination)
+      if (commit) commitMove(record.id, destination)
+      else setAnnouncement(`${record.lead.name} returned to ${stageMeta(record.from).name}.`)
       setDrag(null)
       setTarget(null)
       setSlots({ from: {}, to: {} })
@@ -653,7 +656,7 @@ export function KanbanList({
     ringOpacity.set(0)
   }, [commitMove, lift, ringOpacity, scaleValue, slotProgress])
 
-  const land = useCallback((record: DragRecord, destination: Target) => {
+  const land = useCallback((record: DragRecord, destination: Target, commit = true) => {
     record.phase = "landing"
     stopAutoScroll()
     targetRef.current = destination
@@ -661,7 +664,7 @@ export function KanbanList({
     setSlotTarget(destination, true)
 
     if (reduce) {
-      finishDrag(record, destination)
+      finishDrag(record, destination, commit)
       return
     }
 
@@ -670,7 +673,7 @@ export function KanbanList({
       const list = listRefs.current.get(destination.stage)
       const scopedSlot = list?.querySelector<HTMLElement>(`[data-slot-key="${destination.stage}:${destination.index}"]`)
       if (!root || !list || !scopedSlot) {
-        finishDrag(record, destination)
+        finishDrag(record, destination, commit)
         return
       }
 
@@ -701,7 +704,7 @@ export function KanbanList({
         animate(ringOpacity, 0, { duration: duration * 0.9, ease: "linear" }),
       ]
       await Promise.all(flights)
-      finishDrag(record, destination)
+      finishDrag(record, destination, commit)
     })
   }, [finishDrag, isList, lift, mx, my, radius, reduce, ringOpacity, scale, scaleValue, setSlotTarget, stopAutoScroll, tiltGain])
 
@@ -766,7 +769,7 @@ export function KanbanList({
     const cleanup = () => {
       window.removeEventListener("pointermove", onMove)
       window.removeEventListener("pointerup", onUp)
-      window.removeEventListener("pointercancel", onUp)
+      window.removeEventListener("pointercancel", onCancel)
       cleanupPointerRef.current = null
     }
     const onUp = () => {
@@ -777,12 +780,20 @@ export function KanbanList({
       const destination = targetRef.current ?? { stage: active.from, index: active.fromIndex }
       land(active, destination)
     }
+    // The system took the pointer (a gesture, a call): put the card back.
+    const onCancel = () => {
+      cleanup()
+      pressRef.current = null
+      const active = dragRef.current
+      if (!active || active.phase !== "dragging") return
+      land(active, { stage: active.from, index: active.fromIndex }, false)
+    }
 
     cleanupPointerRef.current?.()
     cleanupPointerRef.current = cleanup
     window.addEventListener("pointermove", onMove, { passive: false })
     window.addEventListener("pointerup", onUp, { once: true })
-    window.addEventListener("pointercancel", onUp, { once: true })
+    window.addEventListener("pointercancel", onCancel, { once: true })
   }, [beginDrag, grouped, land, measureSnapshot, scale, updateFromPointer])
 
   const onCardKeyDown = useCallback((event: KeyboardEvent<HTMLButtonElement>, lead: KanbanListItem) => {
@@ -790,8 +801,12 @@ export function KanbanList({
     const stageLeads = grouped.get(lead.stage) ?? []
     const leadIndex = stageLeads.findIndex((item) => item.id === lead.id)
     let destination: Target | null = null
-    if (event.key === "ArrowLeft" && stageIndex > 0) destination = { stage: displayedStages[stageIndex - 1].id, index: (grouped.get(displayedStages[stageIndex - 1].id) ?? []).length }
-    if (event.key === "ArrowRight" && stageIndex < displayedStages.length - 1) destination = { stage: displayedStages[stageIndex + 1].id, index: (grouped.get(displayedStages[stageIndex + 1].id) ?? []).length }
+    // Columns follow the reading direction, so the keys do too.
+    const rtl = getComputedStyle(event.currentTarget).direction === "rtl"
+    const previousKey = rtl ? "ArrowRight" : "ArrowLeft"
+    const nextKey = rtl ? "ArrowLeft" : "ArrowRight"
+    if (event.key === previousKey && stageIndex > 0) destination = { stage: displayedStages[stageIndex - 1].id, index: (grouped.get(displayedStages[stageIndex - 1].id) ?? []).length }
+    if (event.key === nextKey && stageIndex < displayedStages.length - 1) destination = { stage: displayedStages[stageIndex + 1].id, index: (grouped.get(displayedStages[stageIndex + 1].id) ?? []).length }
     if (event.key === "ArrowUp" && leadIndex > 0) destination = { stage: lead.stage, index: leadIndex - 1 }
     if (event.key === "ArrowDown" && leadIndex < stageLeads.length - 1) destination = { stage: lead.stage, index: leadIndex + 1 }
     if (!destination) return
@@ -820,7 +835,7 @@ export function KanbanList({
       aria-label={ariaLabel}
     >
       <style>{styles}</style>
-      <p id="kanban-list-instructions" className="kanban-list__instructions">
+      <p id={`${baseId}-instructions`} className="kanban-list__instructions">
         Drag an item between stages. With a keyboard, focus an item and use the arrow keys to move it.
       </p>
       <div className="kanban-list__live" aria-live="polite">{announcement}</div>
@@ -834,13 +849,13 @@ export function KanbanList({
                 key={stage.id}
                 ref={(node) => { if (node) columnRefs.current.set(stage.id, node); else columnRefs.current.delete(stage.id) }}
                 className="kanban-list__column"
-                aria-labelledby={`lead-stage-${stage.id}`}
+                aria-labelledby={`${baseId}-${stage.id}`}
               >
                 <header className="kanban-list__header">
                   <span className="kanban-list__stage-icon" style={{ color: stage.tone, background: stage.soft }}>
                     <StageGlyph name={stage.icon} />
                   </span>
-                  <span id={`lead-stage-${stage.id}`} className="kanban-list__stage-name">{stage.name}</span>
+                  <span id={`${baseId}-${stage.id}`} className="kanban-list__stage-name">{stage.name}</span>
                   <RollingCount value={stageLeads.length} />
                 </header>
                 <div
@@ -862,7 +877,7 @@ export function KanbanList({
                             ref={(node) => { if (node) cardRefs.current.set(lead.id, node); else cardRefs.current.delete(lead.id) }}
                             type="button"
                             className="kanban-list__card"
-                            aria-describedby="kanban-list-instructions"
+                            aria-describedby={`${baseId}-instructions`}
                             aria-label={`${lead.name}, ${stage.name}. Use arrow keys to move.`}
                             onPointerDown={(event) => onPointerDown(event, lead)}
                             onKeyDown={(event) => onCardKeyDown(event, lead)}

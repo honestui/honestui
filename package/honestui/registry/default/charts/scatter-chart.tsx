@@ -28,6 +28,7 @@ import {
   ZOOM_RESET_CLASS,
 } from "@/registry/default/ui/charts/zoom";
 import {
+  ChartIcons,
   resolveTooltipPosition,
   tooltipIndicatorHtml,
   tooltipRow,
@@ -681,7 +682,7 @@ function createTooltipFormatter(params: {
     const status = quality?.y[index]?.status ?? null;
     const rows = [
       tooltipRow({
-        indicatorHtml: tooltipIndicatorHtml(key, colorsCount),
+        indicatorHtml: tooltipIndicatorHtml(key, colorsCount, item?.icon),
         labelText: xLabel,
         valueText: formatX(x),
         dimmed,
@@ -1018,7 +1019,9 @@ export function ScatterChart<TData extends Record<string, unknown>>({
       right: 8,
       top: legendTop ? 42 : 16,
       bottom: legendBottom ? 42 : 12,
-      containLabel: true,
+      // The bounds hold the axis titles as well as the labels.
+      outerBoundsMode: "same",
+      outerBoundsContain: "all",
     };
     const buildAxis = (slot: AxisSlot, bounds: { min: number; max: number }): XAxisOption => ({
       type: "value",
@@ -1446,6 +1449,7 @@ export function ScatterChart<TData extends Record<string, unknown>>({
       aria-busy={isLoading}
     >
       <style dangerouslySetInnerHTML={{ __html: css }} />
+      <ChartIcons config={config} />
       {statusKeyOnTop && statusKeyNode}
       <div
         className="relative min-h-0 w-full flex-1"

@@ -1,42 +1,23 @@
 ---
 title: Density
-description: Set compact, default, or comfortable density for a whole section with one scope, and let nested sections override it.
+description: Make every control, menu, and table in a section more compact or more roomy with one setting.
 ---
 
-<ComponentPreview name="density-demo" previewClassName="h-auto sm:h-auto" />
-
-## Control sizes
-
-Use `sm`, `default`, or `lg` to match buttons, text fields, selects, number controls, and toggles in the same row. Density sets the default size for a section; explicit sizes remain available for individual controls.
-
-<ComponentPreview name="control-size-comparison" previewClassName="h-auto sm:h-auto" />
+<ComponentPreview name="density-demo" previewClassName="max-h-none" />
 
 ## Overview
 
-A density scope sets the size of controls, menu items, table rows, and gaps for everything inside one element. You mark the section once instead of passing a size to every component in it.
+Density sets how tightly a section is packed. Mark the section once, and the buttons, fields, menus, and tables inside it change size together.
 
-There are three levels: `compact`, `default`, and `comfortable`. `default` is what controls use outside any scope: 36px, with 28px small and 44px large controls. `compact` is 28px and `comfortable` is 40px.
+Use `compact` for data-heavy screens, `comfortable` for forms and reading, and leave everything else alone. Without a scope, components use `default`. To resize one control, use its `size` prop instead.
 
-## Anatomy
+| Level | `sm` | `default` | `lg` |
+| --- | --- | --- | --- |
+| `compact` | 24px | 28px | 36px |
+| `default` | 28px | 36px | 44px |
+| `comfortable` | 32px | 40px | 48px |
 
-Density has two parts. The `honestui/density.css` stylesheet defines the variables for each level on `[data-density]` and adds three Tailwind variants. `DensityScope` renders the element that carries `data-density` and shares the level through React context, which is how portaled popups and `DataGrid` receive it. `DensityProvider` shares a level without rendering an element, and `useDensity` reads it.
-
-## Accessibility
-
-Density changes size only. Roles, names, focus order, focus rings, and font sizes are the same at every level.
-
-### Touch behavior
-
-On devices whose primary pointer is coarse (`@media (pointer: coarse)`), every scope gives controls, menu items, and table rows a minimum height of 44px. Padding and gaps keep their level.
-
-Compact rows are stacked edge to edge, so an invisible 44px hit area on a 28px control would overlap the row above and below. A real 44px box avoids that. The floor applies to all three levels so that compact is never larger than default on the same screen.
-
-Two things to know:
-
-- Outside a scope, components keep their existing touch behavior. Set a scope on your app root if you want the 44px floor everywhere.
-- Explicit `sm` and `lg` sizes follow the level too: `sm`, `default`, and `lg` controls are 24, 28, and 36px in `compact`, 28, 36, and 44px in `default`, and 32, 40, and 48px in `comfortable`. On touch, a scope raises `sm` and `default` controls to 44px and `lg` controls to 48px.
-
-Change the floor by setting `--hui-density-touch-target` on `:root` or on a scope.
+These are control heights. Touch screens use [larger ones](#touch-screens).
 
 ## Installation
 
@@ -49,7 +30,7 @@ Import `honestui/density.css` in your Tailwind stylesheet for the `density-*` va
 @import "honestui/density.css";
 ```
 
-Add `DensityScope` to your project. `Menu`, `Select`, `DataTable`, and `DataGrid` import it, so the CLI installs it with them.
+Add `DensityScope` to your project. The CLI also installs it with components that open popups, such as `Menu` and `Select`.
 
 <CliBlock commands={["density"]} />
 
@@ -59,77 +40,101 @@ To add it by hand, copy this file:
 
 ## Usage
 
-Use `DensityScope` for a section:
-
 ```tsx
+import { Button } from "@/components/ui/button"
 import { DensityScope } from "@/components/ui/density"
+import { Input } from "@/components/ui/input"
 
-export function InvoicesPanel() {
+export function InvoiceToolbar() {
   return (
-    <DensityScope density="compact">
-      <InvoiceToolbar />
-      <InvoiceTable />
+    <DensityScope
+      density="compact"
+      className="flex gap-[var(--hui-density-gap)]"
+    >
+      <Input aria-label="Search invoices" placeholder="Search invoices" />
+      <Button variant="secondary">Export</Button>
     </DensityScope>
   )
 }
 ```
 
-`DensityScope` renders a `div` with `data-density` and accepts any `div` prop.
-
-A bare attribute also works when the section has no popups, `DataTable`, or `DataGrid`:
-
-```tsx
-<section data-density="compact">…</section>
-```
-
-Menus and select lists are portaled to the end of the document, outside the section's DOM subtree, so CSS inheritance cannot reach them. They read the density from `DensityScope` instead. `DataTable` and `DataGrid` read it there too: they resolve their density in React, and `DataGrid` needs the row height in JavaScript for virtualization.
+`DensityScope` renders a `div` and also covers menus and lists that open outside it. Setting `data-density` on your own element works too, but not for popups, `DataTable`, or `DataGrid`, which read the level from React.
 
 ### Read the density in a component
 
-`useDensity()` returns the density of the nearest `DensityScope`, or `undefined` outside one. It does not see a bare `data-density` attribute.
+`useDensity()` returns the level of the nearest scope. It does not see a bare `data-density` attribute.
 
 ```tsx
+import { Avatar, AvatarFallback } from "@/components/ui/avatar"
 import { useDensity } from "@/components/ui/density"
 
-function RowAvatar() {
-  const density = useDensity()
-  return density === "compact" ? null : <Avatar />
+function RowAvatar({ initials }: { initials: string }) {
+  if (useDensity() === "compact") return null
+  return (
+    <Avatar>
+      <AvatarFallback>{initials}</AvatarFallback>
+    </Avatar>
+  )
 }
 ```
 
-Use `DensityProvider` to share a density without rendering an element, for example when your own component already renders the element that carries `data-density`.
+Use `DensityProvider` when your component already renders the element that carries `data-density`.
 
 ## Examples
 
-### Nested scopes
+### The three levels
 
-The nearest scope wins. A comfortable form inside a compact panel stays comfortable, and a sibling section without a scope keeps the component defaults.
+The same panel at each level. The customer name is hidden at `compact` with the `density-compact:hidden` class.
 
-<ComponentPreview name="density-nested" previewClassName="h-auto" />
+<ComponentPreview name="density-levels" />
+
+### Nested sections
+
+The nearest scope wins. Here a comfortable form sits inside a compact panel.
+
+<ComponentPreview name="density-nested" previewClassName="h-auto min-h-72 sm:min-h-72" />
+
+### Control sizes
+
+Density sets the default size of a section. The `size` prop still makes one control smaller or larger, and matching sizes line up in a row.
+
+<ComponentPreview name="control-size-comparison" previewClassName="max-h-none" />
+
+## Anatomy
+
+| Part | What it does |
+| --- | --- |
+| `DensityScope` | Marks a section and shares its level with everything inside, popups included |
+| `DensityProvider` | Shares a level without rendering an element |
+| `useDensity` | Reads the nearest level in your own component |
+| `honestui/density.css` | The variables for each level and the `density-*` Tailwind variants |
 
 ## Components that follow density
 
 | Component | What changes |
 | --- | --- |
-| `Button` | Height and padding of the default size; width and height of `size="icon"` |
-| `Input` | Height of the default size |
-| `Select` | Trigger height and padding of the default size; item padding |
-| `Menu` | Item padding |
-| `Table` | Cell and header padding |
-| `Toolbar` | Gap and padding |
-| `DataTable` | Row padding; `density` prop now also accepts `comfortable` |
-| `DataGrid` | Row height (44px, 56px, or 64px) |
+| `Button` | Height and inline padding; width and height of `size="icon"` |
+| `Input`, `InputGroup`, `FieldControl`, `NumberField`, `OTPField` | Height |
+| `Select`, `NativeSelect` | Field height; height of the options |
+| `Combobox`, `Autocomplete` | Field height; height of the options |
+| `Menu`, `DropdownMenu` | Height of the items |
+| `Tabs`, `Toggle`, `Pagination`, `NavigationMenu` | Control height |
+| `Toolbar`, `Menubar` | Gap and padding |
+| `Table`, `DataTable` | Cell and header padding |
+| `DataGrid` | Row height: 36px, 44px, or 52px |
 
-`DataTable` and `DataGrid` use their `density` prop when it is set and inherit from `DensityScope` when it is not. Either way they become a scope for the buttons, inputs, and menus inside them.
+`DataTable` and `DataGrid` follow the scope unless you set their own `density` prop. Either way they become a scope for the controls inside them.
 
 ## Variables
 
-Each level sets these variables on the scope element, and the `default` values also apply on `:root`. Use them in your own components with a fallback, the same way the built-in components do.
+Use these variables to make your own components follow density. Values are listed as compact / default / comfortable.
 
 <TokenTable
   caption="Honest UI density variables"
   tokens={[
-    { name: "--hui-density-control-height", value: "28px / 36px / 40px", description: "Height of buttons, inputs, and select triggers. 44px in a scope on touch." },
+    { name: "--hui-control-height-sm", value: "24px / 28px / 32px", description: "Height of small controls. 44px in a scope on touch." },
+    { name: "--hui-control-height-lg", value: "36px / 44px / 48px", description: "Height of large controls. 48px in a scope on touch." },
+    { name: "--hui-density-control-height", value: "28px / 36px / 40px", description: "Height of default-size controls. 44px in a scope on touch." },
     { name: "--hui-density-control-padding-block", value: "4px / 8px / 12px", description: "Vertical padding of buttons and select triggers" },
     { name: "--hui-density-control-padding-inline", value: "8px / 14px / 16px", description: "Horizontal padding of buttons" },
     { name: "--hui-density-item-padding-block", value: "4px / 8px / 12px", description: "Vertical padding of menu and select items" },
@@ -140,11 +145,9 @@ Each level sets these variables on the scope element, and the `default` values a
     { name: "--hui-density-group-gap", value: "1px / 2px / 4px", description: "Gap and padding inside a toolbar" },
     { name: "--hui-density-item-min-height", value: "44px on touch", description: "Minimum height of menu and select items. Set only in a scope on touch." },
     { name: "--hui-density-row-min-height", value: "44px on touch", description: "Minimum height of table rows. Set only in a scope on touch." },
-    { name: "--hui-density-touch-target", value: "44px", description: "The touch floor used by the three variables above" },
+    { name: "--hui-density-touch-target", value: "44px", description: "The smallest size in a scope on touch" },
   ]}
 />
-
-Values are listed as compact / default / comfortable.
 
 ```tsx
 <div className="grid gap-[var(--hui-density-gap,var(--hui-space-3))]">
@@ -156,16 +159,24 @@ Values are listed as compact / default / comfortable.
 
 ## Tailwind variants
 
-The stylesheet adds three Tailwind CSS v4 variants for changes a variable cannot express, such as hiding secondary text in compact sections:
+Use these Tailwind CSS v4 variants for changes a variable cannot make, such as hiding secondary text:
 
 ```tsx
 <p className="density-compact:hidden">Last synced 2 minutes ago</p>
 <Avatar className="size-8 density-compact:size-6 density-comfortable:size-10" />
 ```
 
-`density-compact:`, `density-default:`, and `density-comfortable:` match the scope element and the elements whose nearest scope has that level.
+`density-compact:`, `density-default:`, and `density-comfortable:` match the scope and everything whose nearest scope has that level. They miss one case: compact inside comfortable inside compact. Use the variables for sizing, which always work.
 
-One limit: when a level is re-entered through a different level, such as compact inside comfortable inside compact, the variant does not match in the innermost scope. The variables have no such limit, so prefer them for sizing.
+## Accessibility
+
+Density changes size only. Roles, names, focus order, focus rings, and font sizes are the same at every level.
+
+### Touch screens
+
+When the main pointer is a finger, every scope makes controls, menu items, and table rows at least 44px tall, at all three levels. Large controls become 48px. Padding and gaps keep their level.
+
+Outside a scope, components keep their own touch behavior. Put a scope on your app root to apply the 44px minimum everywhere, and change it with `--hui-density-touch-target`.
 
 ## API reference
 
@@ -174,10 +185,15 @@ One limit: when a level is re-entered through a different level, such as compact
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
 | `density` | `"compact" \| "default" \| "comfortable"` | Required | The density for this section. |
-| `...props` | `React.ComponentProps<"div">` | — | Passed to the rendered `div`. |
+| `...props` | `React.ComponentProps<"div">` | – | Passed to the rendered `div`. |
 
 ### DensityProvider
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `density` | `"compact" \| "default" \| "comfortable"` | Required | The density shared with descendants. |
+| `density` | `"compact" \| "default" \| "comfortable"` | Required | The level to share. |
+| `children` | `ReactNode` | Required | The components that receive it. |
+
+### useDensity
+
+Returns `"compact"`, `"default"`, or `"comfortable"`, or `undefined` outside a scope.

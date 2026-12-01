@@ -5,7 +5,7 @@ description: "Compare HonestUI and Magic UI on source ownership, installation, a
 competitor: "Magic UI"
 summary: "A focus on animation and effects, or a broader set of interface components."
 author: "Connor Love"
-authorUrl: "https://x.com/cando145"
+authorUrl: "https://x.com/connorlove_dev"
 draft: false
 image: "/og/compare/magic-ui.png"
 publishedAt: "2026-08-18"

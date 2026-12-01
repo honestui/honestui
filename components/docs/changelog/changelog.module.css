@@ -1,0 +1,381 @@
+/* The changelog as a timeline: dates on the left, what changed on the right. */
+
+.frame {
+  --sea: #2563ff;
+  --stick: 48px;
+  --rail: var(--hui-color-border-base-primary);
+
+  container-type: inline-size;
+}
+
+:global(.dark) .frame {
+  --sea: #5b8aff;
+}
+
+.changelog {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.intro {
+  max-width: 40rem;
+  grid-column: 1 / -1;
+  color: var(--hui-color-foreground-base-secondary);
+  line-height: 1.75;
+  text-wrap: pretty;
+}
+
+.intro + .intro {
+  margin-top: 16px;
+}
+
+/* ---------------------------------------------------------------- */
+/* Dates                                                             */
+/* ---------------------------------------------------------------- */
+
+.release {
+  position: relative;
+  margin-top: 64px;
+  scroll-margin-top: 32px;
+}
+
+.date {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 8px;
+  border-radius: 4px;
+  color: var(--hui-color-foreground-base-primary);
+  font-size: 20px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 28px;
+  outline: none;
+}
+
+.date:focus-visible {
+  outline: var(--hui-focus-ring);
+  outline-offset: 3px;
+}
+
+.year {
+  color: var(--hui-color-foreground-base-secondary);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  font-weight: 450;
+  letter-spacing: 0;
+  line-height: 18px;
+}
+
+/* ---------------------------------------------------------------- */
+/* Changes                                                           */
+/* ---------------------------------------------------------------- */
+
+.entries {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 24px;
+  margin: 20px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.entry {
+  position: relative;
+  min-width: 0;
+}
+
+.changelog .title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+  color: var(--hui-color-foreground-base-primary);
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  line-height: 24px;
+}
+
+.title a {
+  font-weight: 600;
+}
+
+.title code {
+  margin-right: 0.3em;
+}
+
+.title:has(> code) {
+  gap: 0;
+}
+
+.body,
+.plain {
+  color: var(--hui-color-foreground-base-secondary);
+  line-height: 25px;
+  text-wrap: pretty;
+}
+
+.body {
+  margin-top: 2px;
+}
+
+.plain {
+  color: inherit;
+}
+
+.kind,
+.breaking {
+  display: inline-block;
+  border-radius: 6px;
+  font-size: 11.5px;
+  font-weight: 500;
+  letter-spacing: 0;
+  line-height: 20px;
+  padding-inline: 7px;
+}
+
+.kind {
+  background: color-mix(in srgb, var(--sea) 11%, transparent);
+  color: color-mix(in srgb, var(--sea) 84%, #000);
+  text-transform: capitalize;
+}
+
+:global(.dark) .kind {
+  background: color-mix(in srgb, var(--sea) 20%, transparent);
+  color: #b3c8ff;
+}
+
+.breaking {
+  background: #fdecc8;
+  margin-bottom: 6px;
+  color: #7a3f00;
+}
+
+:global(.dark) .breaking {
+  background: #3a2a0c;
+  color: #ffcf7a;
+}
+
+/* An example shows itself. The whole card follows its title's link. */
+.entry[data-example] .title a::after {
+  position: absolute;
+  inset: 0;
+  border-radius: 12px;
+  content: "";
+}
+
+.entry[data-example] .title a {
+  text-decoration-color: transparent;
+}
+
+.entry[data-example] .title a:focus-visible {
+  outline: none;
+}
+
+.entry[data-example] .title a:focus-visible::after {
+  outline: var(--hui-focus-ring);
+  outline-offset: 4px;
+}
+
+.entry[data-example] .body {
+  font-size: 14px;
+  line-height: 22px;
+}
+
+.shot {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  aspect-ratio: 16 / 10;
+  border-radius: 12px;
+  background: var(--hui-color-background-neutral-primary);
+  margin-bottom: 14px;
+}
+
+.shot img {
+  object-fit: cover;
+  object-position: top;
+  transition: scale 500ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.shot::after {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.1);
+  content: "";
+  transition: box-shadow 200ms var(--hui-ease-out);
+}
+
+:global(.dark) .shot::after {
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.1);
+}
+
+@media (hover: hover) {
+  .entry[data-example]:hover .shot img {
+    scale: 1.025;
+  }
+
+  .entry[data-example]:hover .shot::after {
+    box-shadow: inset 0 0 0 1.5px var(--sea);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .shot img {
+    scale: none !important;
+    transition: none;
+  }
+}
+
+/* ---------------------------------------------------------------- */
+/* Wide enough for the timeline                                      */
+/* ---------------------------------------------------------------- */
+
+@container (min-width: 620px) {
+  .changelog {
+    grid-template-columns: 148px minmax(0, 1fr);
+    column-gap: 40px;
+  }
+
+  .intro {
+    margin-bottom: 0;
+  }
+
+  /* As tall as its changes, with the date travelling down inside it, so links
+     to the heading always land on the top. */
+  .release {
+    grid-column: 1;
+    overflow-x: visible;
+    overflow-y: clip;
+    margin-top: 0;
+    padding-block: 8px 56px;
+    scroll-margin-top: 40px;
+    view-timeline: --release block;
+    view-timeline-inset: 41px auto;
+  }
+
+  .release::before {
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    width: 1px;
+    background: var(--rail);
+    content: "";
+  }
+
+  .date {
+    position: sticky;
+    top: var(--stick);
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0;
+    padding-right: 20px;
+    font-size: 18px;
+    line-height: 26px;
+    white-space: nowrap;
+  }
+
+  .date:focus-visible {
+    outline-offset: 0;
+  }
+
+  .entries {
+    grid-column: 2;
+    margin-top: 0;
+    padding: 10px 0 80px;
+  }
+
+  .intro + .release,
+  .intro + .release + .entries {
+    margin-top: 56px;
+  }
+
+  /* The line runs out after the first change. */
+  .release:last-of-type::before {
+    background: linear-gradient(var(--rail), transparent);
+  }
+
+  .entries:last-child {
+    padding-bottom: 0;
+  }
+
+  /* The mark beside the date, trailing the header's dots up the line. */
+  .date::after {
+    position: absolute;
+    top: 8px;
+    right: -5px;
+    width: 11px;
+    height: 11px;
+    border: 2px solid var(--background);
+    border-radius: 3.5px;
+    background: var(--sea);
+    content: "";
+  }
+
+  .date::before {
+    position: absolute;
+    right: -2px;
+    bottom: calc(100% - 6px);
+    width: 5px;
+    height: 180px;
+    background: radial-gradient(circle, var(--sea) 1.6px, transparent 2px) 50% 100% / 5px 7px repeat-y;
+    content: "";
+    mask-image: linear-gradient(transparent, #000);
+  }
+
+  @supports (animation-timeline: view()) {
+    .date::after {
+      background: var(--hui-color-foreground-base-tertiary);
+      animation: reading linear;
+      animation-range: exit-crossing 0% exit-crossing 100%;
+      animation-timeline: --release;
+    }
+
+    .date::before {
+      opacity: 0;
+      animation: trailing linear;
+      animation-range: exit-crossing 0% exit-crossing 100%;
+      animation-timeline: --release;
+    }
+
+    .intro + .release .date::after {
+      animation-fill-mode: backwards;
+    }
+  }
+}
+
+@keyframes reading {
+  from,
+  to {
+    background: var(--sea);
+  }
+}
+
+@keyframes trailing {
+  from {
+    opacity: 0;
+  }
+
+  /* Appears over the first stretch of any release, however long. */
+  12%,
+  to {
+    opacity: 1;
+  }
+}
+
+.entries:has([data-example]) {
+  gap: 36px 24px;
+}
+
+@container (min-width: 700px) {
+  .entries:has([data-example]) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .entry:not([data-example]) {
+    grid-column: 1 / -1;
+  }
+}

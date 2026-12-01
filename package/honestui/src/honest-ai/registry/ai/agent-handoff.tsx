@@ -221,11 +221,13 @@ function AgentHandoff({
   const title = labels.title(status, from, to)
   const { Icon: StatusIcon, className: statusClassName } = statusIcon[status]
   const hasContext = Boolean(summary || facts?.length || items?.length)
+  // The inline line has no room for the reason, so it opens with the context.
+  const hasDetails = hasContext || (variant === "inline" && Boolean(reason))
   const showDecision = status === "pending" && (onAccept || onDecline)
 
   const context = hasContext && (
     <div
-      id={panelId}
+      id={variant === "card" ? panelId : undefined}
       data-slot="agent-handoff-context"
       className="flex min-w-0 flex-col gap-[var(--hui-space-5)]"
     >
@@ -278,7 +280,7 @@ function AgentHandoff({
     </div>
   )
 
-  const toggle = hasContext && (
+  const toggle = hasDetails && (
     <Button
       variant="ghost"
       size={variant === "inline" ? "xs" : "sm"}
@@ -309,7 +311,8 @@ function AgentHandoff({
             <AgentAvatar agent={from} size="sm" />
             <ArrowRightIcon aria-hidden="true" className="size-3.5 shrink-0 text-[var(--hui-color-foreground-base-tertiary)] rtl:-scale-x-100" />
             <AgentAvatar agent={to} size="sm" />
-            <span id={titleId} className={cn("ms-[var(--hui-space-1)] min-w-0 truncate text-[var(--hui-color-foreground-base-secondary)]", metaText)}>
+            {/* The title names the status, so a change is announced. */}
+            <span id={titleId} role="status" className={cn("ms-[var(--hui-space-1)] min-w-0 truncate text-[var(--hui-color-foreground-base-secondary)]", metaText)}>
               {title}
               {time && <span className="tabular-nums"> · {time}</span>}
             </span>
@@ -321,10 +324,10 @@ function AgentHandoff({
           {toggle && <span className="shrink-0">{toggle}</span>}
           <span aria-hidden="true" className="h-0 min-w-[var(--hui-space-5)] flex-1 border-t-[0.5px] border-[var(--hui-color-border-base-primary)]" />
         </div>
-        {open && hasContext && (
-          <div className="mx-auto w-full max-w-md min-w-0 rounded-[var(--hui-radius-4)] border-[0.5px] border-[var(--hui-color-border-base-primary)] bg-[var(--hui-color-background-base-primary)] p-[var(--hui-space-5)] shadow-[var(--hui-shadow-feather)]">
+        {open && hasDetails && (
+          <div id={panelId} className="mx-auto w-full max-w-md min-w-0 rounded-[var(--hui-radius-4)] border-[0.5px] border-[var(--hui-color-border-base-primary)] bg-[var(--hui-color-background-base-primary)] p-[var(--hui-space-5)] shadow-[var(--hui-shadow-feather)]">
             {reason && (
-              <p className={cn("m-0 mb-[var(--hui-space-5)] text-pretty text-[var(--hui-color-foreground-base-secondary)]", rowText)}>{reason}</p>
+              <p className={cn("m-0 text-pretty text-[var(--hui-color-foreground-base-secondary)]", hasContext && "mb-[var(--hui-space-5)]", rowText)}>{reason}</p>
             )}
             {context}
           </div>
@@ -346,7 +349,8 @@ function AgentHandoff({
       {...props}
     >
       <div className="flex min-w-0 items-center gap-[var(--hui-space-3)] border-b-[0.5px] border-[var(--hui-color-border-base-primary)] px-[var(--hui-space-5)] py-[var(--hui-space-4)]">
-        <span id={titleId} className={cn("min-w-0 flex-1 truncate [font-weight:var(--hui-font-weight-medium)]", rowText)}>
+        {/* The title names the status, so a change is announced. */}
+        <span id={titleId} role="status" className={cn("min-w-0 flex-1 truncate [font-weight:var(--hui-font-weight-medium)]", rowText)}>
           {title}
         </span>
         <span

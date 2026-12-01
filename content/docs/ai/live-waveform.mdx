@@ -1,7 +1,7 @@
 ---
 title: Live Waveform
 metaTitle: React Live Audio Waveform
-description: Draw audio as it happens, from a microphone stream, an analyser, or a level you measure.
+description: Draw sound as it happens, so people can see that a microphone or call is being heard.
 lastModified: "2026-11-26"
 ---
 
@@ -9,55 +9,9 @@ lastModified: "2026-11-26"
 
 ## Overview
 
-When someone talks to a voice input, they want proof it hears them. Live Waveform draws that proof: bars of recent loudness that scroll in from the right, or a line of the current samples.
+Live Waveform shows people that they are being heard. It draws bars of recent loudness that scroll in from the right, or a moving line.
 
-Give it a `stream`, an `analyser`, or a `level`. It never asks for the microphone itself, and it records nothing.
-
-## Anatomy
-
-<Anatomy title="LiveWaveform">
-  <AnatomyItem name="Canvas" description="The bars or line, drawn each frame at the screen's pixel density" />
-</Anatomy>
-
-`LiveWaveform` is one component. It installs `motion`, which it uses to read the reduced motion setting.
-
-## Behavior
-
-### Sources
-
-| Prop | Use it when | What happens |
-| --- | --- | --- |
-| `stream` | You have a `MediaStream` from `getUserMedia` | The waveform opens its own `AudioContext` and analyser, and closes them when the stream changes or it unmounts |
-| `analyser` | Your audio graph already has an `AnalyserNode` | The waveform reads it and never closes it |
-| `level` | You measure loudness elsewhere, or have no audio at all | The waveform draws that level. Pass a function to have it read once per frame |
-
-`analyser` wins over `stream`, and both win over `level`. Stopping the stream's tracks is up to you.
-
-### States
-
-| State | What it shows |
-| --- | --- |
-| `idle` | A flat line |
-| `active` | The source |
-| `processing` | Low bars with a soft crest moving across them, while audio is being handled |
-
-Without `state`, the waveform is `active` when it has a source and `idle` otherwise. The state is reported as `data-state` on the root.
-
-### Bars and line
-
-`variant="bars"` keeps a history of loudness, one bar about every 45 ms, and fits as many bars as the width allows. Set `barWidth` and `barGap` to change the density. `variant="line"` draws the analyser's current samples; with only a `level`, it draws a calm wave of that size.
-
-### Size and color
-
-The canvas fills its box, which is 40 px tall by default; set the height with `className`. Bars are drawn in the text color, read at draw time, so they follow the theme. Set a text color class to change it.
-
-## Accessibility
-
-The waveform is a picture with the `img` role. Its name says the state, such as "Audio waveform, live". It is not a live region, so changes are not announced; announce recording start and stop in your own controls.
-
-With reduced motion, bars change about four times a second instead of scrolling, the line holds still, and processing is a still row of bars.
-
-Every string comes from `labels`.
+It never asks for the microphone and records nothing. For a complete voice field, use [Voice Input](/docs/ai/voice-input). For a finished recording, use [Audio Player](/docs/ai/audio-player).
 
 ## Installation
 
@@ -100,16 +54,40 @@ npm install motion
 ```tsx
 import { LiveWaveform } from "@/components/ai/live-waveform"
 
-<LiveWaveform stream={microphone} state={transcribing ? "processing" : undefined} />
+<LiveWaveform stream={microphoneStream} />
 ```
 
+Give it one source of sound:
+
+| Prop | Use it when |
+| --- | --- |
+| `stream` | You have a `MediaStream` from `getUserMedia`. The waveform analyses it and cleans up after itself. Stopping the microphone is up to you. |
+| `analyser` | Your audio code already has an `AnalyserNode`. The waveform never closes it. |
+| `level` | You measure loudness yourself. Pass a function to have it read while it draws. |
+
+`analyser` wins over `stream`, and both win over `level`.
+
+Without `state`, the waveform is `active` when it has a source and `idle` otherwise. `idle` is a flat line. Set `state="processing"` while speech is being turned into text, to show low bars with a soft wave.
+
 ## Examples
+
+### Styles
+
+`barWidth` and `barGap` change the density, and `variant="line"` draws a line. The drawing uses the text color and is 40 px tall, so change either with `className`.
+
+<ComponentPreview name="live-waveform-styles" previewClassName="h-auto min-h-[240px]" />
 
 ### Microphone
 
 The microphone opens only when the button is pressed, and stops when it is pressed again.
 
 <ComponentPreview name="live-waveform-microphone" previewClassName="h-auto min-h-[140px]" />
+
+## Accessibility
+
+The waveform is a picture with the `img` role. Its name says the state, such as "Audio waveform, live". Changes are not announced, so announce when recording starts and stops in your own controls.
+
+With reduced motion, bars change about four times a second instead of scrolling, the line holds still, and processing is a still row of bars.
 
 ## API reference
 

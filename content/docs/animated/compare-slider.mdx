@@ -1,15 +1,13 @@
 ---
 title: Compare Slider
-description: Drag a divider across two images or panels to compare before and after.
+description: A divider people drag across two images or panels to compare before and after.
 ---
 
 <ComponentPreview name="compare-slider-demo" />
 
 ## Overview
 
-Compare Slider stacks two versions of the same view and reveals the first up to a divider. Drag the divider, press anywhere to glide it there, or focus the handle and use the keyboard. Use it for photo edits, redesigns, light and dark themes, or any change that is easier to see than to describe.
-
-`before` sits on the start side of the divider, left or top, and `after` on the end side. Both layers fill the slider, so give it a size or an aspect ratio. Images placed directly inside a layer cover it like `object-fit: cover`.
+Compare Slider stacks two versions of the same view and reveals one of them up to a divider. People drag the divider, press anywhere to move it there, or use the keyboard. Use it for photo edits, redesigns, light and dark themes, or any change that is easier to see than to describe.
 
 ## Installation
 
@@ -20,42 +18,34 @@ Compare Slider stacks two versions of the same view and reveals the first up to 
 ```tsx
 import { CompareSlider } from "@/components/animated/compare-slider"
 
-<CompareSlider
-  className="aspect-video w-full"
-  beforeLabel="Original"
-  afterLabel="Graded"
-  before={<img src="/photo-raw.jpg" alt="The photo before editing" />}
-  after={<img src="/photo-graded.jpg" alt="The photo after color grading" />}
-/>
+export function PhotoComparison() {
+  return (
+    <CompareSlider
+      className="aspect-video w-full"
+      beforeLabel="Original"
+      afterLabel="Graded"
+      before={<img src="/photo-raw.jpg" alt="The photo before editing" />}
+      after={<img src="/photo-graded.jpg" alt="The photo after color grading" />}
+    />
+  )
+}
 ```
 
-### Any content
+Both sides fill the slider, so give it a size or an aspect ratio. Images placed directly in `before` or `after` are cropped to fit.
 
-Each side can be any element, such as the same card in two themes. With `hover`, the divider follows a mouse without pressing; touch and pen still drag.
+## Examples
+
+### Light and dark interface
+
+Each side can be any element, such as the same card in two themes. With `hover`, the divider follows a mouse without pressing. Touch and pen still drag.
 
 <ComponentPreview name="compare-slider-interface" />
 
-```tsx
-<CompareSlider
-  hover
-  label="Theme divider"
-  beforeLabel="Light"
-  afterLabel="Dark"
-  className="h-80 w-full"
-  before={<InvoiceCard tone="light" />}
-  after={<InvoiceCard tone="dark" />}
-/>
-```
+### Top and bottom, with buttons
 
-### Controlled
+`orientation="vertical"` splits the view into top and bottom. `position` and `onPositionChange` keep the divider in your own state, so other controls can move it.
 
-Pass `position` and `onPositionChange` to drive the divider from your own state, for example to link it to a separate control.
-
-```tsx
-const [position, setPosition] = useState(50)
-
-<CompareSlider position={position} onPositionChange={setPosition} before={before} after={after} />
-```
+<ComponentPreview name="compare-slider-vertical" previewClassName="max-h-none" />
 
 ## Accessibility
 
@@ -67,17 +57,15 @@ The handle is a slider. It is named "Comparison divider" by default (change it w
 | Shift + Arrow keys, Page Up, Page Down | Move the divider 10%. |
 | Home, End | Show only `after`, or only `before`. |
 
-Both layers stay in the page for assistive technology, so describe each one: give images alt text that says which version they are. For panels that repeat the same text, consider hiding one copy from screen readers and describing the difference in nearby text.
+Screen readers can reach both sides. Give images alt text that says which version they are. When two panels repeat the same text, hide one copy with `aria-hidden` and describe the difference in nearby text.
 
-The corner labels are hidden from screen readers because the slider's value already names both sides. On touch screens, the page still scrolls across the slider in the direction it does not split.
+On a touch screen, a swipe across a side-by-side slider still scrolls the page up and down. With reduced motion, the divider jumps to a pressed point instead of gliding.
 
-With reduced motion enabled, the divider moves straight to a pressed point or key step instead of gliding.
-
-## API Reference
+## API reference
 
 <ApiTable>
-  <ApiRow name="before" type="ReactNode">Content on the start side: left, or top when vertical.</ApiRow>
-  <ApiRow name="after" type="ReactNode">Content on the end side: right, or bottom when vertical.</ApiRow>
+  <ApiRow name="before" type="ReactNode" required>Content on the start side: left, or top when vertical.</ApiRow>
+  <ApiRow name="after" type="ReactNode" required>Content on the end side: right, or bottom when vertical.</ApiRow>
   <ApiRow name="position" type="number">Divider position from 0 to 100, measured from the start side. Makes the slider controlled.</ApiRow>
   <ApiRow name="defaultPosition" type="number" default="50">Starting position when uncontrolled.</ApiRow>
   <ApiRow name="onPositionChange" type="(position: number) => void">Called with the new position while the divider moves.</ApiRow>

@@ -3,6 +3,7 @@
 import React, { useEffect, useRef } from "react";
 import { Mesh, Program, Renderer, Triangle } from "ogl";
 import { usePrefersReducedMotion } from "./use-prefers-reduced-motion";
+import { ShaderContainerStyle, shaderClass } from "./shader-container";
 
 export interface MetaballsProps {
   /** Number of drifting balls, from 1 to 20. */
@@ -366,12 +367,15 @@ const Metaballs: React.FC<MetaballsProps> = ({
   }, [colorKey, count, size, spread, softness, speed, followPointer, backgroundColor, seed]);
 
   return (
-    <div
-      aria-hidden="true"
-      ref={containerRef}
-      className={`relative size-full overflow-hidden ${className}`.trim()}
-      style={{ position: "relative", width: "100%", height: "100%", overflow: "hidden" }}
-    />
+    <>
+      <ShaderContainerStyle />
+      <div
+        aria-hidden="true"
+        ref={containerRef}
+        className={shaderClass(className)}
+        style={{ overflow: "hidden" }}
+      />
+    </>
   );
 };
 

@@ -45,7 +45,7 @@ function NumberFieldGroup({
   return (
     <NumberFieldPrimitive.Group
       className={cn(
-        "group/number-field-group inline-flex items-center rounded-[var(--hui-radius-2)] [&:not(:has(input:focus,input:read-only,[data-invalid],[aria-invalid=true],[data-disabled])):hover>*]:border-[var(--hui-color-border-field-hover,var(--hui-color-border-field,var(--hui-color-border-base-tertiary)))] has-[input:focus]:outline-2 has-[input:focus]:outline-solid has-[input:focus]:outline-transparent has-[input:focus]:shadow-[var(--hui-focus-ring-field)] has-[input:is([data-invalid],[aria-invalid=true]):focus]:shadow-[var(--hui-focus-ring-field-danger)]",
+        "group/number-field-group inline-flex max-w-full items-center rounded-[var(--hui-radius-2)] [&:not(:has(input:focus,input:read-only,[data-invalid],[aria-invalid=true],[data-disabled])):hover>*]:border-[var(--hui-color-border-field-hover,var(--hui-color-border-field,var(--hui-color-border-base-tertiary)))] has-[input:focus]:outline-2 has-[input:focus]:outline-solid has-[input:focus]:outline-transparent has-[input:focus]:shadow-[var(--hui-focus-ring-field)] has-[input:is([data-invalid],[aria-invalid=true]):focus]:shadow-[var(--hui-focus-ring-field-danger)]",
         className
       )}
       data-hui=""

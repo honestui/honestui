@@ -1,24 +1,16 @@
 ---
 title: Tracker
-description: A row of status blocks for uptime, job runs, and any history of discrete states.
+description: A row of colored blocks for uptime, job runs, or any history of separate states.
 image: /og/og-image.png
 links:
   github: https://github.com/honestui/honestui/blob/main/registry/default/charts/tracker.tsx
 ---
 
-<ComponentPreview title="Basic Tracker" name="ex-echarts-tracker" />
+<ComponentPreview title="API uptime" name="ex-echarts-tracker" previewClassName="min-h-60 sm:min-h-60" />
 
 ## Overview
 
-A tracker draws one block per period and colors it by status, the pattern behind status pages and uptime monitors. Use it when each period has one categorical state, such as operational, degraded, or down, and readers need to spot when problems happened. When the measure is continuous, such as latency or error rate, use a [Line Chart](/docs/charts/line-chart/static) or a [Sparkline](/docs/charts/sparkline/static) instead.
-
-## Anatomy
-
-`Tracker` reads a status and a label from each row. The status names a `config` entry, which supplies that status's color and label; a missing or unknown status renders as a neutral "no data" block. Blocks share the width evenly, separated by `gap`. The optional tooltip shows the label, the status, an optional `valueKey` value, and a `detailFormatter` note. `showLegend` lists the statuses from `config` under the blocks.
-
-## Accessibility
-
-Color is not the only signal. Every block is a list item with an accessible name such as "Oct 8: Outage, 97.1%", and the list's generated name counts each status, for example "90 periods: 85 Operational, 3 Degraded, 1 Outage, 1 Maintenance". The blocks form one tab stop: arrow keys, Home, and End move between them, and focus shows the same tooltip as hover. With `onBlockClick`, Enter and Space activate the focused block. Write the headline figure, such as the uptime percentage, in real text near the tracker.
+A tracker draws one block per period and colors it by status, as on a service status page. Use it when each period has one state, such as working, slow, or down, and people need to see when problems happened. For a number that rises and falls, use a [Sparkline](/docs/charts/sparkline/static) or [Line Chart](/docs/charts/line-chart/static).
 
 ## Installation
 
@@ -28,43 +20,77 @@ Color is not the only signal. Every block is a list item with an accessible name
 
 ```tsx
 import { Tracker, type ChartConfig } from "honestui/charts";
-```
 
-```tsx
+const days = [
+  { date: "Oct 7", status: "operational", uptime: 100 },
+  { date: "Oct 8", status: "outage", uptime: 97.1 },
+  { date: "Oct 9", status: "degraded", uptime: 99.2 },
+];
+
 const chartConfig = {
-  operational: { label: "Operational", colors: { light: ["#10b981"] } },
-  degraded: { label: "Degraded", colors: { light: ["#f59e0b"] } },
-  outage: { label: "Outage", colors: { light: ["#ef4444"] } },
+  operational: { label: "Operational", colors: { light: ["#10b981"], dark: ["#10b981"] } },
+  degraded: { label: "Degraded", colors: { light: ["#f59e0b"], dark: ["#f59e0b"] } },
+  outage: { label: "Outage", colors: { light: ["#ef4444"], dark: ["#ef4444"] } },
 } satisfies ChartConfig;
 
-<Tracker
-  data={days}
-  config={chartConfig}
-  statusKey="status"
-  labelKey="date"
-  valueKey="uptime"
-  valueFormatter={(value) => `${value}%`}
-  showLegend
-/>
+export function Uptime() {
+  return (
+    <Tracker
+      data={days}
+      config={chartConfig}
+      statusKey="status"
+      labelKey="date"
+      valueKey="uptime"
+      valueFormatter={(value) => `${value}%`}
+      showLegend
+    />
+  );
+}
 ```
 
-Unlike the canvas charts, the tracker is drawn with DOM elements, so each block can take focus and hundreds of periods stay crisp at any width.
+Put the oldest period first. Blocks share the width evenly. A status that is missing or not in `config` becomes a gray "No data" block. The legend lists every status in `config`, including any that do not occur.
+
+With an empty `data` array there are no blocks and no message, so show your own.
 
 ## Examples
 
-### One row per service
+### Sizes and shapes
 
-<ComponentPreview title="Status page" name="ex-services-echarts-tracker" />
+Change the height, the space between blocks, and the corners to suit a table row, a card, or a habit list.
 
-Several trackers share one `config`, so a status page reads as a single grid. Periods before a service launched have a `null` status and show the `emptyLabel`.
+<ComponentPreview title="Three sizes" name="ex-size-echarts-tracker" />
 
-### Loading State
+### Status page
 
-<ComponentPreview title="isLoading='true'" name="ex-loading-state-echarts-tracker" />
+One row per service with shared colors and a single legend. Gray blocks are the days before a service launched.
 
-Pass `isLoading` to draw neutral blocks with the same loading treatment as the other Honest UI charts.
+<ComponentPreview title="Service status" name="ex-services-echarts-tracker" />
 
-## API Reference
+### Explain a block
+
+Select a night to read what happened. This works with a pointer, or with the arrow keys and Enter.
+
+<ComponentPreview title="Nightly backups" name="ex-select-echarts-tracker" />
+
+### Loading
+
+Gray blocks hold the space while data arrives. Set how many with `loadingBlocks`.
+
+<ComponentPreview title="Loading" name="ex-loading-state-echarts-tracker" previewClassName="min-h-60 sm:min-h-60" />
+
+## Accessibility
+
+With `onBlockClick`, blocks are buttons. Each block has a name such as "Oct 8: Outage, 97.1%", and the list's name counts every status. The tooltip also opens on focus. Text from `detailFormatter` appears only in the tooltip, so write important incident details nearby.
+
+| Key | Action |
+| --- | --- |
+| <kbd>Tab</kbd> | Moves to one block, the latest at first. |
+| <kbd>→</kbd> <kbd>↓</kbd> | Moves to the next block. |
+| <kbd>←</kbd> <kbd>↑</kbd> | Moves to the previous block. |
+| <kbd>Home</kbd> <kbd>End</kbd> | Moves to the first or last block. |
+| <kbd>Enter</kbd> <kbd>Space</kbd> | Selects the block when `onBlockClick` is set. |
+
+## API reference
 
 <ApiHeading>Tracker</ApiHeading>
 
@@ -88,7 +114,7 @@ Pass `isLoading` to draw neutral blocks with the same loading treatment as the o
     Formats the `valueKey` value.
   </ApiRow>
   <ApiRow name="detailFormatter" type="(datum: TData) => ReactNode">
-    Extra tooltip text for a block, such as an incident summary.
+    Extra tooltip text for a block with a known status, such as an incident summary.
   </ApiRow>
   <ApiRow name="height" type="number" default="32">
     Block height in pixels.
@@ -112,7 +138,7 @@ Pass `isLoading` to draw neutral blocks with the same loading treatment as the o
     The tooltip corner radius.
   </ApiRow>
   <ApiRow name="showLegend" type="boolean" default="false">
-    Lists the statuses under the blocks.
+    Lists every status in `config` under the blocks.
   </ApiRow>
   <ApiRow name="legendVariant" type="LegendVariant" default='"rounded-square"'>
     The legend indicator shape, shared with the other charts.
@@ -121,7 +147,7 @@ Pass `isLoading` to draw neutral blocks with the same loading treatment as the o
     Called when a block is clicked or activated from the keyboard.
   </ApiRow>
   <ApiRow name="animation" type="boolean" default="true">
-    Fades the blocks in on mount. Reduced-motion preferences disable it.
+    Fades the blocks in on mount. Reduced-motion preferences and more than 400 blocks disable it.
   </ApiRow>
   <ApiRow name="isLoading" type="boolean" default="false">
     Draws placeholder blocks and a loading label.

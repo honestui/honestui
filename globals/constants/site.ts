@@ -1,9 +1,14 @@
 export const SITE_NAME = "Honest UI";
 
-export const SITE_TITLE = "Honest UI, Open Source React UI Components and Charts";
+export const SITE_TITLE = "Open-source React component library | Honest UI";
 
 export const SITE_DESCRIPTION =
-  "Open-source React UI components you can copy and adapt, plus composable charts, icons, and visual effects from the Honest UI package.";
+  "Add open-source React components to your project with one command and change anything. Includes charts, icons, animations, AI components, and shaders.";
+
+export const SITE_IMAGE = "/og/og-image.png";
+
+export const SITE_IMAGE_ALT =
+  "Honest UI. Good interfaces. Honest code. White type over a blue dithered wave.";
 
 // Honest AI lives in these docs as the AI Components area.
 export const HONEST_AI_URL = "/docs/ai";
@@ -16,18 +21,13 @@ export const SITE_KEYWORDS: string[] = [
   "react component library",
   "open source react components",
   "copy paste react components",
-  "source first ui",
   "accessible react components",
-  "shadcn ui components",
   "tailwind css components",
   "typescript components",
   "ui blocks",
   "design system components",
   "honest ui charts",
   "react charts",
-  "apache echarts",
-  "echarts react",
-  "tailwind charts",
   "data visualization",
   "chart components",
   "open source charts",
@@ -36,5 +36,4 @@ export const SITE_KEYWORDS: string[] = [
   "open source icons",
   "typescript icons",
   "themeable icons",
-  "ui agent skills",
 ];

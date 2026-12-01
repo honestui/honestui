@@ -6,8 +6,8 @@ import {
   type TooltipRoundness,
   type TooltipVariant,
 } from "@/registry/default/ui/charts/tooltip";
-import { indicatorBackground } from "@/registry/default/ui/charts/chart";
-import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import { colorVar, indicatorBackground } from "@/registry/default/ui/charts/chart";
+import { useLayoutEffect, useRef, useState, type ComponentType, type ReactNode } from "react";
 
 /**
  * The chart tooltip as React markup, for charts drawn with DOM elements
@@ -38,23 +38,36 @@ export function ChartTooltipCard({
 export function ChartTooltipItem({
   dataKey,
   colorsCount = 1,
+  icon: Icon,
   label,
   value,
   detail,
 }: {
   dataKey: string;
   colorsCount?: number;
+  /** Replaces the color marker. */
+  icon?: ComponentType;
   label: ReactNode;
   value?: ReactNode;
   detail?: ReactNode;
 }) {
   return (
     <div className="flex w-full flex-wrap items-center gap-2">
-      <div
-        aria-hidden
-        className="h-2.5 w-2.5 shrink-0 rounded-[2px]"
-        style={{ background: indicatorBackground(dataKey, colorsCount) }}
-      />
+      {Icon ? (
+        <div
+          aria-hidden
+          className="flex size-3 shrink-0 [&_svg]:size-full"
+          style={{ color: `var(${colorVar(dataKey)})` }}
+        >
+          <Icon />
+        </div>
+      ) : (
+        <div
+          aria-hidden
+          className="h-2.5 w-2.5 shrink-0 rounded-[2px]"
+          style={{ background: indicatorBackground(dataKey, colorsCount) }}
+        />
+      )}
       <div className="flex flex-1 items-center justify-between gap-4 leading-none">
         <span className="text-muted-foreground">{label}</span>
         {value != null && (

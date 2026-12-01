@@ -9,60 +9,9 @@ lastModified: "2026-11-26"
 
 ## Overview
 
-Voice replies, call recordings, and memos all need the same small player: play, see where you are, jump, and speed it up. Audio Player is that row. With `peaks`, the scrub bar is the file's waveform, so loud and quiet parts can be found by eye.
+Audio Player plays voice replies, call recordings, and memos. People can play, see where they are, jump, and change the speed. With loudness data, the scrub bar becomes the recording's waveform, so loud and quiet parts are visible.
 
-Give it a `src` and it plays the file in its own `<audio>` element. Leave `src` out and it is fully controlled: you pass the time, the length, and whether it plays, and it calls you back.
-
-## Anatomy
-
-<Anatomy title="AudioPlayer">
-  <AnatomyItem name="Toggle" description="Play or pause" />
-  <AnatomyItem name="Title" description="An optional line above the scrub bar" />
-  <AnatomyItem name="Scrub bar" description="A slider: the waveform from peaks, or a plain bar" />
-  <AnatomyItem name="Time" description="Elapsed and total, in tabular numbers" />
-  <AnatomyItem name="Speed" description="Steps through the playback rates" />
-</Anatomy>
-
-`AudioPlayer` is one component. Installing `audio-player` brings [Button](/docs/components/button) along as a registry dependency.
-
-## Behavior
-
-### Owned or controlled
-
-| Mode | Set | The player |
-| --- | --- | --- |
-| Owned | `src` | Loads the file, reads its length, plays, pauses, and seeks. `onTimeUpdate`, `onPlayingChange`, and `onSeek` report what happened |
-| Controlled | `currentTime`, `duration`, `playing` | Shows what you pass, and asks for changes through `onPlayingChange` and `onSeek` |
-
-A new `src` starts from the beginning. If the file cannot load, the scrub bar is replaced by an error and play is disabled.
-
-### Peaks
-
-`peaks` is loudness from 0 to 1 across the file, such as the maximum of each slice of samples, normalized. More than 96 values are reduced to 96 bars, each keeping its slice's loudest value. Bars that have played are drawn in the text color; the rest are muted. Without `peaks`, the scrub bar is a plain track with a handle.
-
-The player does not decode audio to find peaks. Compute them once, on your server or with `AudioContext.decodeAudioData`, and store them with the file.
-
-### Scrubbing
-
-Press or drag on the scrub bar to move. The time follows the pointer and is committed on release, so a drag seeks once.
-
-### Speed
-
-The speed button steps through `rates`, which defaults to 1×, 1.25×, 1.5×, 2×, and 0.75×. Control it with `playbackRate` and `onPlaybackRateChange`.
-
-## Accessibility
-
-The toggle is a button named "Play" or "Pause". The scrub bar has the `slider` role, a name, and a value read as the time, such as "0:12 of 1:04". The time beside it is read once in the same words.
-
-The error is an alert. Every string comes from `labels`, and `formatAudioTime` is exported for your own timestamps.
-
-| Key | Where | Action |
-| --- | --- | --- |
-| <kbd>Space</kbd> | Toggle or scrub bar | Play or pause |
-| <kbd>Right</kbd> or <kbd>Up</kbd> | Scrub bar | Forward by `step`, 5 seconds by default |
-| <kbd>Left</kbd> or <kbd>Down</kbd> | Scrub bar | Back by `step` |
-| <kbd>Page Up</kbd> or <kbd>Page Down</kbd> | Scrub bar | A tenth of the length forward or back |
-| <kbd>Home</kbd> or <kbd>End</kbd> | Scrub bar | The start or the end |
+To show audio as it is recorded, use [Live Waveform](/docs/ai/live-waveform). To follow the words while a recording plays, use [Transcript Viewer](/docs/ai/transcript-viewer).
 
 ## Installation
 
@@ -98,15 +47,17 @@ The error is an alert. Every string comes from `labels`, and `formatAudioTime` i
 
 </CodeTabs>
 
+Installing `audio-player` also installs [Button](/docs/components/button).
+
 ## Usage
 
 ```tsx
 import { AudioPlayer } from "@/components/ai/audio-player"
 
-<AudioPlayer src={memo.url} peaks={memo.peaks} title={memo.name} />
+<AudioPlayer src="/recordings/pricing-review.mp3" title="Voice memo · Pricing review" />
 ```
 
-Controlled, with your own audio clock:
+With `src`, the player loads and plays the file itself. Leave `src` out to connect it to your own audio: pass the time, the length, and whether it plays, and respond when it asks for a change.
 
 ```tsx
 <AudioPlayer
@@ -118,13 +69,45 @@ Controlled, with your own audio clock:
 />
 ```
 
+### Adding a waveform
+
+Pass `peaks`, a list of loudness values from 0 to 1 across the file. The player does not read peaks from the audio. Compute them once, on your server or with `AudioContext.decodeAudioData`, and store them with the file.
+
+Each value is usually the loudest sample in one slice of the file. More than 96 values are reduced to 96 bars, each keeping its loudest value.
+
 ## Examples
 
 ### Plain scrub bar
 
-A controlled player without peaks. A timer stands in for the audio clock.
+Without `peaks`, the scrub bar is a plain track. Here it is connected to a timer instead of a file, as it would be to your own audio.
 
 <ComponentPreview name="audio-player-plain" previewClassName="h-auto min-h-[140px]" />
+
+### Not ready and failed
+
+Without `src`, play is disabled until you pass a `duration`. When a file cannot load, an error replaces the scrub bar.
+
+<ComponentPreview name="audio-player-states" previewClassName="h-auto min-h-[220px]" />
+
+## Behavior
+
+Dragging the scrub bar moves the time with the pointer. The player seeks once, on release, and then calls `onSeek`.
+
+The speed button steps through `rates` in order and returns to the first. With `src`, a new file starts from the beginning and clears an earlier error.
+
+## Accessibility
+
+The toggle is a button named "Play" or "Pause". The scrub bar has the `slider` role, a name, and a value read as the time, such as "0:12 of 1:04". The time beside it is read once in the same words.
+
+The error is an alert.
+
+| Key | Where | Action |
+| --- | --- | --- |
+| <kbd>Space</kbd> | Toggle or scrub bar | Play or pause |
+| <kbd>Right</kbd> or <kbd>Up</kbd> | Scrub bar | Forward by `step`, 5 seconds by default |
+| <kbd>Left</kbd> or <kbd>Down</kbd> | Scrub bar | Back by `step` |
+| <kbd>Page Up</kbd> or <kbd>Page Down</kbd> | Scrub bar | A tenth of the length forward or back |
+| <kbd>Home</kbd> or <kbd>End</kbd> | Scrub bar | The start or the end |
 
 ## API reference
 
@@ -138,12 +121,12 @@ Accepts native div props beyond those listed.
 | `title` | ReactNode | None | A line above the scrub bar. |
 | `peaks` | `number[]` | None | Loudness from 0 to 1 across the file. |
 | `currentTime` | number | `0` | Seconds played, when there is no `src`. |
-| `duration` | number | `0` | Length in seconds, when there is no `src`. |
+| `duration` | number | `0` | Length in seconds. Needed when there is no `src`. With `src`, it is shown until the file's own length is known. |
 | `playing` | boolean | `false` | Whether it plays, when there is no `src`. |
-| `onPlayingChange` | `(playing: boolean) => void` | None | Called on play, pause, and end. |
+| `onPlayingChange` | `(playing: boolean) => void` | None | Called when the person plays or pauses, and when a `src` file ends. |
 | `onSeek` | `(seconds: number) => void` | None | Called with the new position. |
 | `onTimeUpdate` | `(seconds: number) => void` | None | Called as the owned element plays. |
-| `playbackRate` | number | `1` | The speed. |
+| `playbackRate` | number | `1` | The speed. Leave it out and the player keeps its own. |
 | `onPlaybackRateChange` | `(rate: number) => void` | None | Called when the speed button is pressed. |
 | `rates` | `number[]` | `[1, 1.25, 1.5, 2, 0.75]` | The speeds, in order. |
 | `step` | number | `5` | Seconds moved by the arrow keys. |
@@ -153,5 +136,5 @@ Accepts native div props beyond those listed.
 
 | Export | Shape |
 | --- | --- |
-| `formatAudioTime` | `(seconds: number) => string`, such as `"1:04"` or `"1:02:09"` |
+| `formatAudioTime` | Turns seconds into text, such as `"1:04"` or `"1:02:09"` |
 | `AudioPlayerLabels` | `play`, `pause`, `seek`, `position`, `speed`, `error`, `rate` |

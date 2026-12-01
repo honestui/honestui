@@ -1,6 +1,6 @@
 ---
 title: Command
-description: Search and run actions from an inline list or command palette.
+description: A searchable list of actions, shown on the page or in a pop-up command palette.
 
 links:
   doc: https://base-ui.com/react/components/autocomplete#api-reference
@@ -10,46 +10,9 @@ links:
 
 ## Overview
 
-Use Command to help people find and run actions from a compact, keyboard-oriented list. It works inline as a persistent command browser or inside `CommandDialog` as a temporary command palette summoned with a shortcut such as <kbd>Ctrl</kbd>/<kbd>Cmd</kbd>+<kbd>K</kbd>.
+Command lets people find an action by typing its name and run it from the keyboard. Show it on the page as a permanent list, or in a dialog opened with <kbd>⌘K</kbd> or <kbd>Ctrl</kbd>+<kbd>K</kbd>.
 
-Command is built on Base UI Autocomplete, so the input and results share highlight state and keyboard navigation. Use it for actions — opening a document, navigating to a workspace area, changing a setting. Use Combobox instead when the person is selecting a value for a field rather than running an action; the interaction feels similar but the outcome is data entry, and Combobox integrates with Field and forms.
-
-## Anatomy
-
-Command includes the root panel, search input with optional leading icon, scrollable content area, items with optional leading and trailing icons, an empty state, optional groups with labels, and separators. The dialog variant wraps the same pieces in a root, trigger, viewport, and popup with a visually hidden title.
-
-All parts and Tailwind styles live in one `command.tsx` file and use named PascalCase exports. The content area caps at 320 px tall and scrolls internally, so a long command list never grows the page or the popup beyond its viewport.
-
-## Behavior
-
-Typing filters items. When you render `CommandItem` elements directly (the JSX style), Honest UI filters them by their `value` prop or visible text using a case-insensitive substring match. When you supply the root `items` prop instead, Base UI owns filtering and supports object values through `itemToStringValue`.
-
-The first result is highlighted by default (`autoHighlight="always"`), so <kbd>Enter</kbd> always has a target. Groups, labels, and separators disappear during JSX filtering so results form one continuous list rather than scattered empty sections. The empty state appears only when no option remains.
-
-Keep item labels action-oriented verbs ("Open documents", "Invite member"). Use the trailing icon slot for concise keyboard hints, not secondary descriptions that truncate on narrow panels.
-
-## Keyboard
-
-| Key | Result |
-| --- | --- |
-| <kbd>ArrowDown</kbd> / <kbd>ArrowUp</kbd> | Move the highlight through results |
-| <kbd>Enter</kbd> | Runs the highlighted item |
-| <kbd>Escape</kbd> | Clears the query when the list is closed; closes the dialog variant while open |
-| <kbd>Home</kbd> / <kbd>End</kbd> | Move the text cursor within the query |
-
-Highlighting uses the combobox pattern: focus stays in the input while the highlighted option is announced through `aria-activedescendant`, so typing never loses focus.
-
-## Accessibility
-
-`CommandInput` renders `type="search"` with role `combobox` and the default accessible name "Search commands." Pass a more specific `aria-label` when the scope is narrower, such as "Search billing actions," so screen-reader users know what the results will do. Results live in a `listbox`; each item is an `option` with `aria-selected` state managed for you.
-
-The dialog content includes a visually hidden title (default "Command palette"); change it through the `title` prop so screen-reader users hear the same scope sighted users see in the placeholder.
-
-If you add a global shortcut to open the palette, follow the pattern in the [command dialog example](#command-dialog): support both Control and Command, call `preventDefault` only for that shortcut, remove the listener when the component unmounts, and always keep a visible trigger — people who have never seen the shortcut need a discoverable way in.
-
-The empty state matters here too: a blank panel after a typo reads as breakage. See [Don't do this](#dont-do-this).
-
-Colors come from theme tokens, so the panel, highlight, and placeholder adapt to dark mode automatically. Item labels truncate rather than wrap; keep them short enough to survive narrow panels and localized text expansion.
+Use it for actions, such as opening a document, moving around the app, or changing a setting. To choose a value for a form field, use [Combobox](/docs/components/combobox). For a short list of actions on one object, use [Menu](/docs/components/menu).
 
 ## Installation
 
@@ -98,146 +61,159 @@ import {
   CommandInput,
   CommandItem,
   CommandLabel,
-} from "@/components/ui/command";
+} from "@/components/ui/command"
+
+export function WorkspaceCommands({
+  onNewDocument,
+  onOpenSettings,
+}: {
+  onNewDocument: () => void
+  onOpenSettings: () => void
+}) {
+  return (
+    <Command>
+      <CommandInput placeholder="Search commands…" />
+      <CommandContent>
+        <CommandEmpty>No matching commands.</CommandEmpty>
+        <CommandGroup>
+          <CommandLabel>Workspace</CommandLabel>
+          <CommandItem onClick={onNewDocument}>New document</CommandItem>
+          <CommandItem value="settings preferences" onClick={onOpenSettings}>
+            Workspace settings
+          </CommandItem>
+        </CommandGroup>
+      </CommandContent>
+    </Command>
+  )
+}
 ```
 
-```tsx
-<Command>
-  <CommandInput placeholder="Search commands..." />
-  <CommandContent>
-    <CommandEmpty>No matching commands.</CommandEmpty>
-    <CommandGroup>
-      <CommandLabel>Workspace</CommandLabel>
-      <CommandItem value="new document">New document</CommandItem>
-      <CommandItem value="workspace settings">Workspace settings</CommandItem>
-    </CommandGroup>
-  </CommandContent>
-</Command>
-```
-
-Always include `CommandEmpty`. It renders only when filtering leaves no results, so there is no cost to having it and no excuse to omit it.
-
-## Don't do this
-
-### No guidance when nothing matches
-
-```tsx
-// Bad
-<CommandContent>
-  {items.map((item) => (
-    <CommandItem key={item.id}>{item.label}</CommandItem>
-  ))}
-</CommandContent>
-```
-
-```tsx
-// Good
-<CommandContent>
-  <CommandEmpty>
-    No matches for “{query}”. Try a different term or browse all commands.
-  </CommandEmpty>
-  {items.map((item) => (
-    <CommandItem key={item.id}>{item.label}</CommandItem>
-  ))}
-</CommandContent>
-```
-
-A blank panel after a typo looks like the app froze, and people cannot tell whether their query matched nothing or the list failed to load. State what happened and what to try next — the empty string is part of the interface, not an edge case.
-
-### Destructive actions with no guardrail
-
-```tsx
-// Bad
-<CommandItem onClick={deleteWorkspace}>
-  Delete workspace
-</CommandItem>
-```
-
-```tsx
-// Good
-<CommandItem onClick={() => setConfirmOpen(true)}>
-  Delete workspace…
-</CommandItem>
-```
-
-A palette makes destructive actions dangerously easy: one typed prefix, one press of <kbd>Enter</kbd>. Route irreversible commands through a confirmation step instead of executing immediately. The ellipsis in the label is a small cue that more will be asked before anything happens.
-
-### A palette nobody can find
-
-```tsx
-// Bad
-useEffect(() => {
-  // ⌘K opens the palette — nothing rendered anywhere
-}, [])
-```
-
-```tsx
-// Good
-<CommandDialogTrigger render={<Button variant="secondary" />}>
-  Search actions <span className="text-xs opacity-72">⌘K</span>
-</CommandDialogTrigger>
-```
-
-Shortcuts are invisible until discovered. If the trigger exists nowhere on screen, people who never read your docs — which is most people — never learn the feature exists. Render a visible trigger with the shortcut hint next to it and teach the shortcut by exposure.
+- `onClick` runs for both a click and <kbd>Enter</kbd>.
+- Items match on their visible text. Set `value` to match on other words instead.
+- `CommandInput` takes focus when it appears. Set `autoFocus={false}` when the list is part of a page.
+- Put `CommandEmpty` inside `CommandContent`. It shows itself only when nothing matches.
 
 ## Examples
 
-### Inline command list
+### Command palette
 
-Grouping, filtering, keyboard hints in the trailing slot, icons, and visible action feedback announced through a polite live region.
+The palette opens from a button or <kbd>⌘K</kbd> / <kbd>Ctrl</kbd>+<kbd>K</kbd> and closes after each command. Keep the button: it is how people discover the shortcut.
 
-<ComponentPreview name="command-demo" />
+<ComponentPreview name="command-dialog" previewClassName="min-h-56 sm:min-h-56" />
 
-### Command dialog
+### Commands that open more choices
 
-A controlled palette bound to <kbd>Ctrl</kbd>/<kbd>Cmd</kbd>+<kbd>K</kbd>, with a visible trigger, a scoped hidden title, and closing after each command runs.
+Choosing **Change appearance…** swaps the list for its options. Backspace in an empty search goes back. One command is disabled, which keeps it visible but unavailable.
 
-<ComponentPreview name="command-dialog" />
+<ComponentPreview name="command-pages" />
+
+### Search field sizes
+
+The size changes only the search field. Large is the default.
+
+<ComponentPreview name="command-sizes" />
+
+## Anatomy
+
+<Anatomy title="Command">
+  <AnatomyItem name="CommandDialog" description="Optional. Holds the palette's open state">
+    <AnatomyItem name="CommandDialogTrigger" description="The button that opens it" />
+    <AnatomyItem name="CommandDialogContent" description="The floating panel, with a hidden title. Put Command inside" />
+  </AnatomyItem>
+  <AnatomyItem name="Command" description="Holds the search text">
+    <AnatomyItem name="CommandInput" description="The search field" />
+    <AnatomyItem name="CommandContent" description="The results. Scrolls after 320px">
+      <AnatomyItem name="CommandEmpty" description="Shown when nothing matches" />
+      <AnatomyItem name="CommandGroup" description="Related commands, with a CommandLabel" />
+      <AnatomyItem name="CommandItem" description="One command" />
+      <AnatomyItem name="CommandSeparator" description="A line between groups" />
+    </AnatomyItem>
+  </AnatomyItem>
+</Anatomy>
+
+## Behavior
+
+The first result is always highlighted, so <kbd>Enter</kbd> has a target. While someone is searching, group labels and separators disappear and the matches form one list.
+
+Matching is a case-insensitive text search. To match another way, pass `items` and `filter` to `Command` and a render function to `CommandContent`. Base UI then does the filtering, and you render the empty message yourself.
+
+## Accessibility
+
+The field is announced as a combobox and the results as its list. Focus stays in the field while the highlight moves.
+
+You need to:
+
+- Set `aria-label` on `CommandInput` when the list covers one area, such as "Search billing actions". The default is "Search commands".
+- Set `title` on `CommandDialogContent`. Screen readers announce it when the palette opens.
+- Remove your global shortcut listener when the component unmounts, as the [Command palette](#command-palette) example does.
+- Keep labels short. Long ones are cut off with an ellipsis.
+
+| Key | Result |
+| --- | --- |
+| <kbd>ArrowDown</kbd> / <kbd>ArrowUp</kbd> | Move through the results |
+| <kbd>Enter</kbd> | Run the highlighted command |
+| <kbd>Escape</kbd> | Close the palette. In a list on the page, clear the search |
+
+## Don't do this
+
+### Delete without asking
+
+```tsx
+// Bad
+<CommandItem onClick={deleteWorkspace}>Delete workspace</CommandItem>
+```
+
+```tsx
+// Good
+<CommandItem onClick={() => setConfirmOpen(true)}>Delete workspace…</CommandItem>
+```
+
+A few letters and <kbd>Enter</kbd> are enough to run a command by accident. Open an [Alert Dialog](/docs/components/alert-dialog) first.
 
 ## API reference
 
-### `Command`
+### Command
 
-Forwards Base UI Autocomplete root props plus:
+Accepts [Base UI Autocomplete root](https://base-ui.com/react/components/autocomplete#api-reference) props.
 
-| Prop | Values | Default |
-| --- | --- | --- |
-| `items` | readonly array | — |
-| `value` / `defaultValue` / `onValueChange` | string | uncontrolled |
-| `open` | boolean | `true` |
-| `inline` | boolean | `true` |
-| `autoHighlight` | `"always"`, `"never"`, … | `"always"` |
-| `keepHighlight` | boolean | `true` |
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `value` | `string` | – | The search text, when you control it. |
+| `defaultValue` | `string` | `""` | The starting search text. |
+| `onValueChange` | `(text, details) => void` | – | Called when the search text changes. |
+| `items` | `readonly Item[]` | – | Data for Base UI to filter. Without it, Command filters the items you render. |
+| `filter` | `(item, query) => boolean` or `null` | Label contains the text | How `items` are matched. Used only with `items`. |
+| `autoHighlight` | `boolean \| "always"` | `"always"` | When to highlight the first result. |
+| `keepHighlight` | `boolean` | `true` | Keep the highlight when the pointer leaves the list. |
+| `open` | `boolean` | `true` | Whether the results are shown. |
+| `inline` | `boolean` | `true` | Render the results in place. |
+| `className` | `string` | – | Classes for the panel. |
 
-Passing `items` switches filtering from Honest UI's JSX fallback to Base UI's own item filtering.
+### CommandInput
 
-### `CommandInput`
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `size` | `"sm" \| "default" \| "lg"` | `"lg"` | Height of the field. |
+| `leadingIcon` | `ReactNode` | – | Icon before the text. |
+| `placeholder` | `string` | `"Search..."` | Hint text. |
+| `autoFocus` | `boolean` | `true` | Take focus when it appears. |
+| `aria-label` | `string` | `"Search commands"` | Name read by screen readers. |
 
-Accepts Base UI Autocomplete input props plus:
+### CommandItem
 
-| Prop | Values | Default |
-| --- | --- | --- |
-| `leadingIcon` | ReactNode | — |
-| `size` | `sm`, `default`, `lg` | `lg` |
-| `placeholder` | string | `"Search..."` |
-| `autoFocus` | boolean | `true` |
-| `aria-label` | string | `"Search commands"` |
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `onClick` | `(event) => void` | – | Runs the command. |
+| `value` | `string` or your item | The visible text | What the search matches. |
+| `leadingIcon` | `ReactNode` | – | Icon before the label. |
+| `trailingIcon` | `ReactNode` | – | Icon or shortcut hint after the label. |
+| `disabled` | `boolean` | `false` | Make the command unavailable. |
 
-### `CommandItem`
+### CommandDialogContent
 
-Accepts Base UI item props plus `leadingIcon` and `trailingIcon`. Without an explicit `value`, a plain-string child becomes the filterable value. `onClick` runs on <kbd>Enter</kbd> and on click.
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `title` | `string` | `"Command palette"` | Hidden title read by screen readers. |
+| `width` | CSS width | `540px` | Width of the panel. Never more than 90% of the window. |
 
-### Other parts
-
-`CommandContent`, `CommandEmpty`, `CommandGroup`, `CommandLabel`, and `CommandSeparator` accept their matching Base UI element props. During JSX filtering, groups, labels, and separators hide themselves once a query is active.
-
-### Dialog parts
-
-`CommandDialog` and `CommandDialogTrigger` forward Base UI Dialog root and trigger props. `CommandDialogContent` forwards popup props plus:
-
-| Prop | Values | Default |
-| --- | --- | --- |
-| `title` | string | `"Command palette"` |
-| `width` | CSS width | `540px`, max `90vw` |
-
-See the [Base UI Autocomplete API](https://base-ui.com/react/components/autocomplete#api-reference) and [Base UI Dialog API](https://base-ui.com/react/components/dialog#api-reference) for controlled state, item collections, filtering, and focus behavior.
+`CommandDialog`, `CommandDialogTrigger`, and `CommandDialogContent` also accept [Base UI Dialog](https://base-ui.com/react/components/dialog#api-reference) props. `CommandContent`, `CommandGroup`, `CommandLabel`, and `CommandSeparator` accept the matching Base UI Autocomplete props, and `CommandEmpty` accepts `div` props.

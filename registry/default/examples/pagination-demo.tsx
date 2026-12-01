@@ -12,46 +12,67 @@ import {
   PaginationPrevious,
 } from "@/registry/default/ui/pagination";
 
+const lastPage = 12;
+
+// The first page, the last page, and the pages around the current one.
+function visiblePages(page: number) {
+  const start = Math.min(Math.max(2, page - 1), lastPage - 3);
+  const middle = [start, start + 1, start + 2];
+  return [
+    1,
+    ...(start > 2 ? (["gap-start"] as const) : []),
+    ...middle,
+    ...(start + 2 < lastPage - 1 ? (["gap-end"] as const) : []),
+    lastPage,
+  ];
+}
+
+const disabledLink =
+  "pointer-events-none text-[var(--hui-color-foreground-base-tertiary)]";
+
 export default function PaginationDemo() {
-  const [page, setPage] = React.useState(2);
-  const pageHref = (nextPage: number) =>
-    `/docs/components/pagination?page=${nextPage}`;
-  const navigate =
-    (nextPage: number) => (event: React.MouseEvent<HTMLAnchorElement>) => {
+  const [page, setPage] = React.useState(5);
+
+  // The href works on its own; the click handler avoids a full page load.
+  const linkTo = (target: number) => ({
+    href: `/docs/components/pagination?page=${target}`,
+    onClick: (event: React.MouseEvent<HTMLAnchorElement>) => {
       event.preventDefault();
-      setPage(nextPage);
-    };
+      setPage(target);
+    },
+  });
 
   return (
     <Pagination aria-label="Project results">
-      <PaginationContent>
+      <PaginationContent className="flex-wrap justify-center">
         <PaginationItem>
-          <PaginationPrevious
-            aria-disabled={page === 1}
-            href={pageHref(Math.max(1, page - 1))}
-            onClick={page === 1 ? undefined : navigate(page - 1)}
-          />
+          {page === 1 ? (
+            <PaginationPrevious aria-disabled="true" className={disabledLink} />
+          ) : (
+            <PaginationPrevious {...linkTo(page - 1)} />
+          )}
         </PaginationItem>
-        {[1, 2, 3].map((item) => (
+        {visiblePages(page).map((item) => (
           <PaginationItem key={item}>
-            <PaginationLink
-              href={pageHref(item)}
-              isActive={page === item}
-              onClick={navigate(item)}
-            >
-              {item}
-            </PaginationLink>
+            {typeof item === "number" ? (
+              <PaginationLink
+                {...linkTo(item)}
+                aria-label={`Page ${item}`}
+                isActive={item === page}
+              >
+                {item}
+              </PaginationLink>
+            ) : (
+              <PaginationEllipsis />
+            )}
           </PaginationItem>
         ))}
         <PaginationItem>
-          <PaginationEllipsis />
-        </PaginationItem>
-        <PaginationItem>
-          <PaginationNext
-            aria-disabled={page === 3}
-            href={pageHref(Math.min(3, page + 1))}
-            onClick={page === 3 ? undefined : navigate(page + 1)}
-          />
+          {page === lastPage ? (
+            <PaginationNext aria-disabled="true" className={disabledLink} />
+          ) : (
+            <PaginationNext {...linkTo(page + 1)} />
+          )}
         </PaginationItem>
       </PaginationContent>
     </Pagination>

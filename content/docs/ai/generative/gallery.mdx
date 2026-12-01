@@ -1,13 +1,13 @@
 ---
 title: Gallery
 metaTitle: Honest AI Generative UI Gallery
-description: Live samples of every component a generative chat reply can render, from text and tables to charts, forms, quizzes, maps, artifacts and sandboxed visuals.
+description: See every kind of reply a model can build, from tables and charts to forms, quizzes, and maps.
 lastModified: "2026-11-05"
 ---
 
-Every sample below is a fixed chat reply rendered by the same code that renders a model's reply in `GenerativeChat`. Open **Code** to see the Markdown and `honestai` block the model writes. No model is called. Figures are sample data unless a sample says otherwise; the planet table uses rounded real values.
+Each sample is a fixed chat reply, drawn the way a model's reply would be. Open **Code** to see what the model writes. Buttons and forms show what they would send. Figures are sample data unless a sample says otherwise; the planet table uses rounded real values.
 
-Buttons, follow-ups and form submits show what they would send instead of starting a conversation. To see a model choose these components itself, open the [playground](/docs/ai/generative/playground). [Reply features](/docs/ai/generative/replies) explains the controls on tables, charts, artifacts and visuals.
+To see a model choose these itself, open the [playground](/docs/ai/generative/playground). [Reply features](/docs/ai/generative/replies) explains the controls on tables, charts, artifacts, and visuals.
 
 ## Text and content
 
@@ -41,7 +41,7 @@ Buttons, follow-ups and form submits show what they would send instead of starti
 
 ## Forms
 
-Fields validate before a submit sends anything. Each input sits in a labelled `FormControl`.
+Fields are checked before a submit sends anything.
 
 <GenerativeSample id="form" title="Inputs, dates, select, option cards, slider and chips" />
 
@@ -73,7 +73,7 @@ Card blocks hold two or more items of the same shape.
 
 ## Interactive explanations
 
-The runtime does the arithmetic and the marking in the browser, so results are the same every time and nothing is sent to a model.
+The arithmetic and the marking happen in the browser. Nothing is sent to a model.
 
 <GenerativeSample id="calculator" title="Calculator" />
 
@@ -85,7 +85,7 @@ The runtime does the arithmetic and the marking in the browser, so results are t
 
 ## Maps
 
-Your app supplies the place lookup and map tiles. On this site, lookups use OpenStreetMap's Nominatim through this site's server, and tiles come from OpenFreeMap. See [Maps](/docs/ai/generative/library#maps) for the services a map needs.
+Your app supplies the place lookup and map tiles. See [Maps](/docs/ai/generative/library#maps) for the services a map needs. This site uses OpenStreetMap's Nominatim and OpenFreeMap.
 
 <GenerativeSample id="map" title="Route map" />
 

@@ -11,41 +11,9 @@ lastModified: "2026-10-13"
 
 Filter Table puts a row of chips above a table. Each chip is one filter and shows how many rows it matches. Pressing a chip shows only those rows.
 
-The counts are computed from the rows you pass, so a chip never disagrees with the table under it.
+The counts come from the rows you pass, and one filter is active at a time.
 
 Use [Data Table](/docs/product/data-table) when people also need search, sorting, selection, or pagination.
-
-## Anatomy
-
-<Anatomy title="FilterTable">
-  <AnatomyItem name="Chips" description="All, then one chip for each filter, with its count" />
-  <AnatomyItem name="Table" description="The matching rows" />
-  <AnatomyItem name="Empty row" description="A message when the chosen filter matches nothing" />
-</Anatomy>
-
-Installing `filter-table` brings [Table](/docs/components/table) along as a registry dependency.
-
-## Behavior
-
-### Filters
-
-One filter is active at a time. All shows every row. A filter is a function, `matches`, so it can test anything on the row.
-
-### Empty
-
-A chip that matches no rows shows 0 and can still be pressed. The table then shows `emptyMessage` in place of the rows.
-
-## Accessibility
-
-The chips are a named group of toggle buttons in one segmented control, and the active one reports that it is pressed. On narrow screens the row scrolls sideways instead of wrapping above the table, a fade at the end edge shows more chips are out of view, and the chosen chip scrolls into view. The fade matches the page background; set `--filter-table-surface` when the table sits on another surface. The table uses native table markup with column headers, and is named by `label`.
-
-When the filter changes, a polite status announces how many rows are shown, as "Showing 2 of 5 rows". Pass `countLabel` to word it differently or translate it.
-
-| Key | Action |
-| --- | --- |
-| <kbd>Tab</kbd> | Move into and out of the chips |
-| <kbd>ArrowLeft</kbd> or <kbd>ArrowRight</kbd> | Move between the chips |
-| <kbd>Enter</kbd> or <kbd>Space</kbd> | Apply the focused filter |
 
 ## Installation
 
@@ -81,10 +49,17 @@ When the filter changes, a polite status announces how many rows are shown, as "
 
 </CodeTabs>
 
+Installing `filter-table` also installs [Table](/docs/components/table) and [Toggle](/docs/components/toggle).
+
 ## Usage
 
 ```tsx
 import { FilterTable } from "@/components/ai/filter-table"
+
+const tasks = [
+  { id: "1", title: "Reconcile March invoices", owner: "Billing agent", isDone: false },
+  { id: "2", title: "Update the runbook", owner: "Docs agent", isDone: true },
+]
 
 <FilterTable
   label="Agent tasks"
@@ -101,17 +76,43 @@ import { FilterTable } from "@/components/ai/filter-table"
 />
 ```
 
+`matches` is a function, so a filter can test anything on the row. `cell` can return any content, such as a status dot and a word.
+
 ## Examples
 
-### Controlled filter
+### Filter held by your app
 
-The active filter is held in state and starts on Failed.
+Keep the filter in your own state, for example to save it in the URL. This table starts on Failed.
 
 <ComponentPreview name="filter-table-controlled" previewClassName="h-auto min-h-[260px]" />
+
+### No matching rows
+
+A chip that matches nothing shows 0 and can still be pressed. `emptyMessage` replaces the rows.
+
+<ComponentPreview name="filter-table-empty" previewClassName="h-auto min-h-[260px]" />
+
+## Behavior
+
+On narrow screens the chips scroll sideways, and the chosen chip scrolls into view. A fade shows there are more chips. It matches the page background, so set `--filter-table-surface` when the table sits on another color.
+
+## Accessibility
+
+The chips are a named group of toggle buttons, and the active one reports that it is pressed. The table uses native table markup with column headers, and is named by `label`.
+
+When the filter changes, a polite status announces how many rows are shown, as "Showing 2 of 5 rows". Pass `countLabel` to word it differently or translate it.
+
+| Key | Action |
+| --- | --- |
+| <kbd>Tab</kbd> | Move into and out of the chips |
+| <kbd>ArrowLeft</kbd> or <kbd>ArrowRight</kbd> | Move between the chips |
+| <kbd>Enter</kbd> or <kbd>Space</kbd> | Apply the focused filter |
 
 ## API reference
 
 ### FilterTable
+
+Accepts `className` and the props below. It does not pass other attributes to its root.
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
@@ -121,9 +122,9 @@ The active filter is held in state and starts on Failed.
 | `getRowId` | `(row: Row) => string` | Required | A stable id for each row. |
 | `filters` | `FilterTableFilter<Row>[]` | Required | Each has `id`, `label`, and `matches`. |
 | `allLabel` | string | `"All"` | The chip that shows every row. |
-| `filtersLabel` | string | English | The group name read before the chips. |
-| `emptyMessage` | string | English | Shown when the filter matches no rows. |
-| `countLabel` | `(shown: number, total: number) => string` | English | Announced when the filter changes. |
+| `filtersLabel` | string | `"Filter rows"` | The group name read before the chips. |
+| `emptyMessage` | string | `"No rows match this filter."` | Shown when the filter matches no rows. |
+| `countLabel` | `(shown: number, total: number) => string` | "Showing 2 of 5 rows" | Announced when the filter changes. |
 | `activeFilter` | `string \| null` | None | The active filter's `id`, when you control it. |
-| `defaultActiveFilter` | `string \| null` | `null` | The initially active filter. |
+| `defaultActiveFilter` | `string \| null` | `null` | The filter active at first. `null` is All. |
 | `onActiveFilterChange` | `(filterId: string \| null) => void` | None | Runs when a chip is pressed. |

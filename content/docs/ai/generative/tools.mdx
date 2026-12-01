@@ -1,23 +1,21 @@
 ---
 title: Data and tools
 metaTitle: Generative UI Queries, Mutations, and Retry
-description: Connect generated interfaces to registered data tools, distinguish reads from writes, and handle loading and query failure.
+description: Let a generated interface load your data and save changes, through functions you choose.
 lastModified: "2026-10-12"
 ---
 
-`toolProvider` maps tool names in a generated program to implementations you allow. Use `Query()` for data the interface reads and `Mutation()` for operations triggered by an action. The model describes the call; your application decides whether and how to execute it.
+A generated interface can show your data and save changes, but only through functions you name. The model writes which function to call. Your app decides whether and how to run it. Reading is a `Query`, and writing is a `Mutation`.
 
 ## Load data and retry a failure
 
-This example reads a local fixture through `example_sales`. Choose **Simulate query failure** to make that tool reject, then **Retry data query** to recover without changing the program.
+Choose **Simulate query failure** to make the data request fail, then **Retry data query** to recover. The program does not change. The data is a local sample.
 
 <ComponentPreview name="generative-query-demo" playground />
 
-The short delay and failure are deliberate example behavior. No network or model request is sent. The chart uses illustrative data.
-
 ## Declare a read
 
-`Query` takes a registered tool name, an arguments object, and a default result. The default gives the interface a predictable shape before data arrives:
+`Query` takes a function name, its arguments, and a value to show until data arrives:
 
 ```text
 sales = Query("example_sales", {}, {labels: [], values: []})
@@ -25,9 +23,9 @@ root = Stack([InlineHeader("Example orders", "Local fixture data"), chart])
 chart = BarChart(sales.labels, [Series("Orders", sales.values)], "grouped")
 ```
 
-Query results use ordinary statement names such as `sales`, not reactive declarations such as `$sales`. A query can use `$` variables in its arguments; changes to those inputs can cause the data to refresh.
+Name the result without a `$`. Arguments can use `$` variables, such as a filter, and the data reloads when they change. An optional fourth argument reloads it every so many seconds.
 
-Supply the matching implementation through the renderer:
+Supply the function:
 
 ```tsx
 "use client"
@@ -46,19 +44,44 @@ export function ExampleOrders({ response }: { response: string }) {
 }
 ```
 
-This implementation returns a local fixture. In a real application, call your authorized backend and validate its returned data. Keep provider functions stable between renders so changes in component identity do not become accidental changes to the data source.
+In your app, call your own backend here and check what it returns. Define the object outside the component, so it stays the same between renders. An MCP client with `callTool` works too.
 
 ## Show loading and recovery
 
-Use `Renderer.Content` when composing your own query feedback. `useRendererQuery` exposes `isLoading`, `errors`, `retry`, and `isRetrying` within the renderer. The demo uses that hook to show a loading message and an Honest UI retry button.
+By default, `Renderer` shows a spinner and keeps the interface visible when data fails. To show your own message and a retry button, use `useRendererQuery` inside it:
 
-A failed query is different from an invalid program. Retry the data source when its request failed. Correct or regenerate the source when it names a missing component or uses invalid arguments. Preserve user input while either recovery is pending.
+```tsx
+import { Renderer, honestLibrary, useRendererQuery } from "@/lib/generative"
 
-`Renderer.QueryLoading` and `Renderer.QueryError` provide conditional slots for custom feedback. `Renderer.Content` retains mounted content while loading and hides it when query errors are present. Default rendering is less restrictive and can leave content visible during a failed query, so choose how stale data should appear in your product.
+function DataStatus() {
+  const { isLoading, errors, retry, isRetrying } = useRendererQuery()
+  if (isLoading) return <p role="status">Loading orders…</p>
+  if (errors.length === 0) return null
+  return (
+    <p role="alert">
+      The orders did not load.{" "}
+      <button onClick={retry} disabled={isRetrying}>Try again</button>
+    </p>
+  )
+}
+
+export function Orders({ response }: { response: string }) {
+  return (
+    <Renderer response={response} library={honestLibrary} toolProvider={toolProvider}>
+      <DataStatus />
+      <Renderer.Content />
+    </Renderer>
+  )
+}
+```
+
+`Renderer.Content` hides the interface while a request has failed. See the [renderer's slots](/docs/ai/generative/renderer#slots-and-userendererquery).
+
+Retry the data when a request fails. Correct the program only when it names a missing component or uses wrong arguments.
 
 ## Declare a write explicitly
 
-A mutation does not run just because the program declares it. An action executes it through `@Run`:
+A mutation runs only when someone presses a button with `@Run`:
 
 ```text
 $title = "Example draft"
@@ -66,14 +89,37 @@ result = Mutation("save_draft", {title: $title})
 root = Stack([Button("Save draft", @Run(result), "primary")])
 ```
 
-This is a syntax example, not a connected save demo. To use it, register `save_draft` in `toolProvider` and implement the write on your server. Do not show “saved” until the server confirms success.
+Register `save_draft` in `toolProvider` and do the write on your server. `result.status` is `"idle"`, `"loading"`, `"success"`, or `"error"`, so a program can show "saved" only when it is.
 
-An `Action([...])` sequence can run a mutation, refresh a query, then reset a variable. If a mutation step fails, the remaining steps stop; that keeps a failed save from clearing the user's values.
+`Action([@Run(result), @Run(sales), @Reset($title)])` saves, reloads a query, then clears a field. When a save fails, the later steps do not run, so nothing the person typed is lost.
 
 ## Describe the same tools to the model
 
-Pass tool descriptions through `generateSystemPrompt`'s `promptOptions.tools`. Each structured tool description includes its name, input schema, and output schema. Those names must match the functions supplied by the renderer.
+```ts
+import spec from "@/lib/generative/spec.json"
+import { generateSystemPrompt } from "@/lib/generative/runtime/core"
 
-The prompt is an instruction, not an authorization boundary. Validate arguments and check user access on the backend even when the model used a registered tool correctly. An MCP client with `callTool` can also supply the tool provider; it still needs the same access controls.
+export const systemPrompt = generateSystemPrompt({
+  library: spec,
+  promptOptions: {
+    tools: [
+      {
+        name: "example_sales",
+        description: "Orders for each month",
+        inputSchema: { type: "object", properties: {} },
+        outputSchema: {
+          type: "object",
+          properties: {
+            labels: { type: "array", items: { type: "string" } },
+            values: { type: "array", items: { type: "number" } },
+          },
+        },
+      },
+    ],
+  },
+})
+```
 
-For server-side registration and an optional script sandbox, see [Server tools and authorization](/docs/ai/generative/server#tools-and-authorization).
+The names must match `toolProvider`. Passing `tools` also teaches the model about queries, mutations, and variables.
+
+The prompt does not protect your data. Check arguments and access on the server for every call. For tools that run on the server, see [Server](/docs/ai/generative/server#tools-and-authorization).

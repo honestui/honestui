@@ -149,6 +149,16 @@ function SavedViews({
     if (mode.kind === "rename" || mode.kind === "delete") setMode({ kind: "idle" })
   }
 
+  // Save is disabled while it runs and is gone once the view is clean, so focus
+  // goes to the trigger, or back to Save if it failed.
+  const focusAfterSave = React.useRef<HTMLElement | null>(null)
+  React.useEffect(() => {
+    if (pending) return
+    const target = focusAfterSave.current
+    focusAfterSave.current = null
+    if (target && document.activeElement === document.body) target.focus()
+  }, [pending])
+
   const returnFocus = React.useCallback(() => {
     requestAnimationFrame(() => triggerRef.current?.focus())
   }, [])
@@ -177,6 +187,16 @@ function SavedViews({
     setMode({ kind: "idle" })
     setFailed(false)
     returnFocus()
+  }
+
+  const save = (button: HTMLButtonElement) => {
+    focusAfterSave.current = button
+    void run(
+      () => onSave?.(activeView.id, currentState),
+      () => {
+        focusAfterSave.current = triggerRef.current
+      }
+    )
   }
 
   return (
@@ -347,6 +367,7 @@ function SavedViews({
                   setFailed(false)
                   if (onDiscard) onDiscard(activeView)
                   else onActiveViewChange(activeView.id, activeView)
+                  returnFocus()
                 }}
               >
                 {labels.discard}
@@ -367,7 +388,7 @@ function SavedViews({
                   size="sm"
                   disabled={busy}
                   className={cn(stripButton, forcedColorsBorder)}
-                  onClick={() => run(() => onSave?.(activeView.id, currentState))}
+                  onClick={(event) => save(event.currentTarget)}
                 >
                   {labels.save}
                 </Button>

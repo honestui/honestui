@@ -2,7 +2,7 @@
 
 import {
   TextAlignCenter as AlignCenterIcon,
-  TextAlignStart as AlignLeftIcon,
+  TextAlignStart as AlignStartIcon,
   TextAlignEnd as AlignRightIcon,
   DollarSign as DollarSignIcon,
   Percent as PercentIcon,
@@ -41,8 +41,8 @@ const items = [
 export default function ToolbarDemo() {
   return (
     <TooltipProvider>
-      <Toolbar>
-        <ToggleGroup className="border-none p-0" defaultValue={["left"]}>
+      <Toolbar aria-label="Document">
+        <ToggleGroup defaultValue={["left"]}>
           <Tooltip>
             <TooltipTrigger
               render={
@@ -50,7 +50,7 @@ export default function ToolbarDemo() {
                   render={<Toggle value="left" />}
                   aria-label="Align left"
                 >
-                  <AlignLeftIcon />
+                  <AlignStartIcon />
                 </ToolbarButton>
               }
             />
@@ -60,7 +60,7 @@ export default function ToolbarDemo() {
             <TooltipTrigger
               render={
                 <ToolbarButton
-                  render={<Toggle value="center" aria-label="Toggle center" />}
+                  render={<Toggle value="center" />}
                   aria-label="Align center"
                 >
                   <AlignCenterIcon />
@@ -73,7 +73,7 @@ export default function ToolbarDemo() {
             <TooltipTrigger
               render={
                 <ToolbarButton
-                  render={<Toggle value="right" aria-label="Toggle right" />}
+                  render={<Toggle value="right" />}
                   aria-label="Align right"
                 >
                   <AlignRightIcon />
@@ -133,7 +133,7 @@ export default function ToolbarDemo() {
                 render={
                   <ToolbarButton
                     render={
-                      <SelectTrigger>
+                      <SelectTrigger aria-label="Font">
                         <SelectValue />
                       </SelectTrigger>
                     }

@@ -5,7 +5,7 @@ description: "Compare HonestUI and Aceternity UI on source ownership, installati
 competitor: "Aceternity UI"
 summary: "Highly visual effects with a paid library, or a broader free set."
 author: "Connor Love"
-authorUrl: "https://x.com/cando145"
+authorUrl: "https://x.com/connorlove_dev"
 draft: false
 image: "/og/compare/aceternity-ui.png"
 publishedAt: "2026-08-18"

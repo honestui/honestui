@@ -11,52 +11,57 @@ import {
   ComboboxPopup,
   ComboboxValue,
 } from "@/registry/default/ui/combobox"
+import { Field, FieldLabel } from "@/registry/default/ui/field"
 
-const items = [
-  { label: "Apple", value: "apple" },
-  { label: "Banana", value: "banana" },
-  { label: "Orange", value: "orange" },
-  { label: "Grape", value: "grape" },
-  { label: "Strawberry", value: "strawberry" },
-  { label: "Mango", value: "mango" },
-  { label: "Pineapple", value: "pineapple" },
-  { label: "Kiwi", value: "kiwi" },
-  { label: "Peach", value: "peach" },
-  { label: "Pear", value: "pear" },
+const teammates = [
+  { value: "amara-okafor", label: "Amara Okafor" },
+  { value: "ben-castillo", label: "Ben Castillo" },
+  { value: "chloe-martin", label: "Chloe Martin" },
+  { value: "daniel-kim", label: "Daniel Kim" },
+  { value: "elena-rossi", label: "Elena Rossi" },
+  { value: "farah-haddad", label: "Farah Haddad" },
+  { value: "hana-suzuki", label: "Hana Suzuki" },
+  { value: "riya-patel", label: "Riya Patel" },
 ]
+
+type Teammate = (typeof teammates)[number]
 
 export default function ComboboxMultiple() {
   return (
-    <div className="w-full max-w-64">
-      <Combobox items={items} multiple defaultValue={[items[0], items[4]]}>
+    <Field className="w-full max-w-sm">
+      <FieldLabel>Reviewers</FieldLabel>
+      <Combobox
+        items={teammates}
+        multiple
+        defaultValue={[teammates[0], teammates[7]]}
+      >
         <ComboboxChips>
           <ComboboxValue>
-            {(value: { value: string; label: string }[]) => (
+            {(value: Teammate[]) => (
               <>
-                {value?.map((item) => (
-                  <ComboboxChip key={item.value} aria-label={item.label}>
-                    {item.label}
+                {value.map((teammate) => (
+                  <ComboboxChip key={teammate.value} aria-label={teammate.label}>
+                    {teammate.label}
                   </ComboboxChip>
                 ))}
                 <ComboboxInput
-                  placeholder={value.length > 0 ? undefined : "Select an item…"}
-                  aria-label="Select an item"
+                  placeholder={value.length > 0 ? undefined : "Add reviewers…"}
                 />
               </>
             )}
           </ComboboxValue>
         </ComboboxChips>
         <ComboboxPopup>
-          <ComboboxEmpty>No items found.</ComboboxEmpty>
+          <ComboboxEmpty>No teammates match.</ComboboxEmpty>
           <ComboboxList>
-            {(item) => (
-              <ComboboxItem key={item.value} value={item}>
-                {item.label}
+            {(teammate) => (
+              <ComboboxItem key={teammate.value} value={teammate}>
+                {teammate.label}
               </ComboboxItem>
             )}
           </ComboboxList>
         </ComboboxPopup>
       </Combobox>
-    </div>
+    </Field>
   )
 }

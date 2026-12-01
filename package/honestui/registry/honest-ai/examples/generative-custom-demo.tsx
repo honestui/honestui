@@ -16,7 +16,7 @@ const DeliveryStatus = defineComponent({
     <Card>
       <CardHeader><CardTitle>{props.reference}</CardTitle></CardHeader>
       <CardContent className="grid gap-3">
-        <Badge>{props.status}</Badge>
+        <Badge className="w-fit">{props.status}</Badge>
         <p className="m-0 text-sm">{props.detail}</p>
       </CardContent>
     </Card>

@@ -1,6 +1,6 @@
 ---
 title: Line Chart
-description: Show trends and rates of change across an ordered dimension.
+description: Show how values rise and fall over time or any other ordered scale.
 image: /og/line-chart.png
 links:
   github: https://github.com/honestui/honestui/blob/main/registry/default/charts/line-chart.tsx
@@ -8,196 +8,200 @@ links:
   api: https://echarts.apache.org/en/option.html
 ---
 
-<ComponentPreview title="Basic Chart" name="ex-echarts-line-chart"  />
+<ComponentPreview title="Exchange volume by month" name="ex-echarts-line-chart" />
 
 ## Overview
 
-Use a line chart to show trends, movement, and rate of change across an ordered dimension such as time. Use dots when individual observations matter and a brush when readers need to inspect a dense range.
+A line chart shows a trend: whether something is rising or falling, and how fast. Use it for values in order, such as days, months, or distances.
 
-## Anatomy
-
-`LineChart` owns the data, configuration, selection, and loading state. Add axes and a grid for context, one or more `Line` parts for the series, and optional `Dot`, `Legend`, `Tooltip`, and `Brush` parts for exploration.
-
-## Accessibility
-
-Canvas charts need a nearby text summary or data table when exact values or trends are important. Use distinguishable stroke styles and clear series labels so meaning does not depend on color alone. Tooltip, brush, and direct line selection are pointer-operated; provide equivalent controls when those interactions are required.
+Use an [area chart](/docs/charts/area-chart/static) when the amount or a total matters, and a [bar chart](/docs/charts/bar-chart/static) when the categories have no order. For a tiny trend beside a number, use a [sparkline](/docs/charts/sparkline/static).
 
 ## Installation
 
 <CommandBlock commands={["honestui"]} />
 
-## Usage
+Load `honestui/charts.css` once in your app. See <Link href="/docs/charts/installation">Installation</Link>.
 
-`<LineChart>` owns the data, theme configuration, and shared state. Add axes, a grid, legend, tooltip, brush, and one or more `<LineChart.Line>` parts as needed. Each Line sets its own stroke, curve, markers, buffer treatment, and selection behavior.
+## Usage
 
 ```tsx
 import { LineChart, type ChartConfig } from "honestui/charts";
+
+const data = [
+  { month: "Jan", buys: 420, sells: 180 },
+  { month: "Feb", buys: 910, sells: 320 },
+  { month: "Mar", buys: 610, sells: 240 },
+  { month: "Apr", buys: 740, sells: 290 },
+];
+
+const chartConfig = {
+  buys: { label: "Buys", colors: { light: ["#2563eb"], dark: ["#3b82f6"] } },
+  sells: { label: "Sells", colors: { light: ["#ea580c"], dark: ["#fb923c"] } },
+} satisfies ChartConfig;
+
+export function ExchangeVolumeChart() {
+  return (
+    <LineChart data={data} config={chartConfig} className="h-72 w-full">
+      <LineChart.Grid />
+      <LineChart.XAxis dataKey="month" />
+      <LineChart.YAxis />
+      <LineChart.Legend />
+      <LineChart.Tooltip />
+      <LineChart.Line dataKey="buys" />
+      <LineChart.Line dataKey="sells" strokeVariant="dashed" />
+    </LineChart>
+  );
+}
 ```
 
-```tsx
-<LineChart data={data} config={chartConfig} curveType="monotone">
-  <LineChart.Grid />
-  <LineChart.XAxis dataKey="month" />
-  <LineChart.YAxis />
-  <LineChart.Legend isClickable />
-  <LineChart.Tooltip />
-  <LineChart.Line dataKey="buys" strokeVariant="solid" isClickable>
-    <LineChart.Dot variant="border" />
-    <LineChart.ActiveDot variant="colored-border" />
-  </LineChart.Line>
-  <LineChart.Line dataKey="sells" strokeVariant="dashed" glowing>
-    <LineChart.ActiveDot variant="default" />
-  </LineChart.Line>
-</LineChart>
-```
-
-The root compiles its children into an ECharts option and renders the plot on a canvas. The `config` prop maps each series data key to its label and theme colors. See <Link href="/docs/charts/chart-config">Chart Config</Link> for the complete shape.
-
-<Alert>
-  <AlertContent>
-    Canvas rendering has a few implementation details to keep in mind: multi-color gradients tint each dot with the color at its x-position; the glow is layered gradient strokes stacked under the line, following the series' color in place of an SVG blur filter; and the zoom brush is a themed mini chart driven by ECharts' native `dataZoom` rather than the custom `HonestBrush`.
-  </AlertContent>
-</Alert>
-
-### Interactive Selection
-
-Add `isClickable` to any `<Line>` (and to `<Legend>`) to make those series selectable, then handle events via the `onSelectionChange` callback on `<LineChart>`:
-
-```tsx
-<LineChart
-  data={data}
-  config={chartConfig}
-  onSelectionChange={(selectedDataKey) => {
-    if (selectedDataKey) {
-      console.log("Selected:", selectedDataKey);
-    } else {
-      console.log("Deselected");
-    }
-  }}
->
-  <LineChart.XAxis dataKey="month" />
-  <LineChart.Legend isClickable />
-  <LineChart.Tooltip />
-  <LineChart.Line dataKey="buys" strokeVariant="solid" isClickable />
-  <LineChart.Line dataKey="sells" strokeVariant="solid" isClickable />
-</LineChart>
-```
-
-### Loading State
-
-<ComponentPreview className="mb-0" title="isLoading='true'" name="ex-loading-state-echarts-line-chart"  />
-<Alert>
-  <AlertContent>
-    Pass `isLoading` to show an animated skeleton, `loadingPoints` to set how many points it draws, and `curveType` to match the real chart's curve.
-  </AlertContent>
-</Alert>
-
-### Buffer Line
-
-<ComponentPreview className="mb-0" title="enableBufferLine='true'" name="ex-buffer-echarts-line-chart"  />
-<Alert>
-  <AlertContent>
-    With `enableBufferLine`, each line's last segment renders dashed while the rest stays solid, useful for marking projected, estimated, or incomplete data at the end of a series, as in financial charts and forecasting dashboards.
-  </AlertContent>
-</Alert>
-
-### Hover Reveal
-
-<ComponentPreview title="enableHoverReveal='true'" name="ex-hover-reveal-echarts-line-chart" />
-<Alert>
-  <AlertContent>
-    With `enableHoverReveal`, hovering colors each line only up to the pointer's position and mutes everything past it to a neutral gray, with the active dot riding the cursor, a scrubbing effect for reading a series left-to-right. When not hovering, the chart looks completely normal.
-  </AlertContent>
-</Alert>
+- Set a height with `className`. The chart fills its container and has no height of its own.
+- Each series `dataKey` must be a field in your rows and a key in `config`. See <Link href="/docs/charts/chart-config">Chart Config</Link>.
+- Leave a part out to hide it: no `<Legend />`, no legend.
 
 ## Examples
 
-Examples with different settings. Change `strokeVariant` on a `<Line>` or `curveType` on the chart to restyle it.
+### Axis titles and units
 
-### Gradient Colors
+Set `label` to name an axis and `tickFormatter` to add a unit, so nobody has to guess what the numbers are.
 
-<ComponentPreview className="mb-0" title="gradient colors" name="ex-gradient-colors-echarts-line-chart"  />
-<ComponentPreview title="gradient colors - bump" name="ex-gradient-colors-bump-echarts-line-chart"  />
+<ComponentPreview title="label and tickFormatter" name="ex-axis-titles-echarts-line-chart" />
 
-### Curve Types
+### Line styles
 
-<ComponentPreview className="mb-0" title="curveType='bump'" name="ex-bump-curve-type-echarts-line-chart"  />
-<ComponentPreview className="mb-0" title="curveType='step'" name="ex-step-curve-type-echarts-line-chart"  />
-<ComponentPreview title="curveType='monotoneY'" name="ex-monotoney-curve-type-echarts-line-chart"  />
+Mix solid and dashed lines so people can tell series apart without color.
 
-### Stroke Variants
+<ComponentPreview title="strokeVariant" name="ex-strokes-echarts-line-chart" previewClassName="max-h-none" />
 
-<ComponentPreview className="mb-0" title="strokeVariant='solid'" name="ex-solid-stroke-echarts-line-chart"  />
-<ComponentPreview className="mb-0" title="strokeVariant='dashed'" name="ex-dashed-stroke-echarts-line-chart"  />
-<ComponentPreview title="strokeVariant='animated-dashed'" name="ex-animated-dashed-stroke-echarts-line-chart"  />
+### Curves
 
-### Glowing Lines
+Use straight lines for measured points, a smooth curve for a general trend, and steps for a value that holds until it changes. Every curve passes through the points and stays between each pair; only the path between them differs.
 
-<ComponentPreview className="mb-0" title="Hospital census" name="ex-glowing-desktop-echarts-line-chart"  />
-<ComponentPreview title="Train punctuality" name="ex-glowing-mobile-echarts-line-chart"  />
+<ComponentPreview title="curveType" name="ex-curves-echarts-line-chart" previewClassName="max-h-none" />
 
-### Reference Lines
+### Point markers
 
-Mark an objective, an incident window, or a notable point with `ReferenceLine`, `ReferenceArea`, and `ReferenceDot`. See <Link href="/docs/charts/ui/reference-lines">Reference Lines</Link>.
+Add a `Dot` inside a line to mark each observation, and an `ActiveDot` to mark the hovered one. See <Link href="/docs/charts/ui/dots">Dots</Link>.
 
-<ComponentPreview title="<LineChart.ReferenceLine />" name="ex-reference-lines-echarts-line-chart" />
+<ComponentPreview title="<LineChart.Dot />" name="ex-dot-variants-echarts-line-chart" previewClassName="max-h-none" />
 
-### Period Comparison
+### Gradient colors
 
-`compareDataKey` draws an earlier period as a faded, finely dashed ghost of the line, and the tooltip shows the earlier value and the change. See <Link href="/docs/charts/ui/comparison">Period Comparison</Link>.
+Give a series several colors in `config` to run a gradient along the line.
 
-<ComponentPreview title='compareDataKey="previous"' name="ex-period-comparison-echarts-line-chart" />
+<ComponentPreview title="Several colors per series" name="ex-gradient-colors-echarts-line-chart" />
 
-### Synced Crosshair
+### Glow
 
-Charts that share a `syncId` move their crosshair and tooltip together. See <Link href="/docs/charts/ui/sync">Synced Crosshair</Link>.
+`glowing` puts a soft glow around one line to draw attention to it. Use it on a single series.
 
-<ComponentPreview title='syncId="service-health"' name="ex-synced-crosshair-echarts-line-chart" />
+<ComponentPreview title="glowing" name="ex-glowing-mobile-echarts-line-chart" />
+
+### Reveal up to the pointer
+
+`enableHoverReveal` colors each line up to the pointer and grays out the rest, for reading a series from left to right.
+
+<ComponentPreview title="enableHoverReveal" name="ex-hover-reveal-echarts-line-chart" />
+
+### Select a series
+
+Set `isClickable` so a click on a line or legend entry selects it and fades the others. `onSelectionChange` tells the rest of your page what is selected. The legend entries also work with the keyboard.
+
+<ComponentPreview title="onSelectionChange" name="ex-selection-echarts-line-chart" />
 
 ### Zoom
 
-`<LineChart.Zoom />` zooms on pinch or Ctrl-scroll and pans on drag, without a brush footer. See <Link href="/docs/charts/ui/brush#zoom">Brush and Zoom</Link>.
+Pinch or scroll with Ctrl held to zoom into a long series, then drag to pan. See <Link href="/docs/charts/ui/brush#zoom">Brush and Zoom</Link>.
 
 <ComponentPreview title="<LineChart.Zoom />" name="ex-zoom-echarts-line-chart" />
 
-## API Reference
+### Compare with an earlier period
 
-The chart is composed of several parts; the props below are grouped by part. On canvas each part is declarative config the root compiles.
+`compareDataKey` draws the earlier period as a faint line, and the tooltip adds the earlier value and the change. See <Link href="/docs/charts/ui/comparison">Period Comparison</Link>.
+
+<ComponentPreview title='compareDataKey="previous"' name="ex-period-comparison-echarts-line-chart" />
+
+### Targets and events
+
+Mark an objective, an incident, or a notable point. See <Link href="/docs/charts/ui/reference-lines">Reference Lines</Link>.
+
+<ComponentPreview title="<LineChart.ReferenceLine />" name="ex-reference-lines-echarts-line-chart" />
+
+### Charts that move together
+
+Charts with the same `syncId` show their tooltips at the same moment. See <Link href="/docs/charts/ui/sync">Synced Crosshair</Link>.
+
+<ComponentPreview title='syncId="service-health"' name="ex-synced-crosshair-echarts-line-chart" />
+
+### Unfinished and uncertain data
+
+`PartialPeriod` marks a month that is still open, so a low running total does not read as a drop.
+
+<ComponentPreview title="<LineChart.PartialPeriod />" name="ex-partial-period-echarts-line-chart" />
+
+Other marks cover <Link href="/docs/charts/honesty/confidence-bands">confidence bands</Link>, <Link href="/docs/charts/honesty/data-gaps">gaps in the data</Link>, <Link href="/docs/charts/honesty/truncated-axis">an axis that does not start at zero</Link>, <Link href="/docs/charts/honesty/sample-size">small samples</Link>, and <Link href="/docs/charts/data-status">estimated or forecast values</Link>.
+
+### Dashed last segment
+
+`enableBufferLine` dashes the last segment of a series. It adds no label, so use `PartialPeriod` when the chart needs to say why the end is different.
+
+<ComponentPreview title="enableBufferLine" name="ex-buffer-echarts-line-chart" />
+
+### Loading
+
+Pass `isLoading` while data is on its way to show a placeholder. `loadingPoints` sets how many points it draws.
+
+<ComponentPreview title="isLoading" name="ex-loading-state-echarts-line-chart" />
+
+## Accessibility
+
+The chart handles these for you:
+
+- The plot has an accessible name. Set `ariaLabel` to write your own, such as the main finding.
+- Clickable legend entries are buttons that work with the keyboard and report their pressed state.
+- The entrance animation is skipped for people who prefer reduced motion, and the loading state is announced.
+
+You need to:
+
+- Add a short text summary or a data table when exact values matter. The plot is one image to a screen reader.
+- Give people another way to do anything that needs a pointer: the tooltip, the brush, zoom, and clicks on lines.
+- Use labels, strokes, or patterns as well as color to tell series apart.
+
+## API reference
 
 <ApiHeading>LineChart</ApiHeading>
 
-The root container. It owns the data, shared selection state, loading skeleton, and optional native `dataZoom` brush. Everything visual is composed as its children and compiled into the ECharts option.
+The chart itself. Add its parts as children.
 
 <ApiTable>
   <ApiRow name="data" type="TData[]" required>
     The chart data, an array of objects, one per data point (`TData extends Record<string, unknown>`).
   </ApiRow>
   <ApiRow name="config" type="ChartConfig" required>
-    Defines the chart's series, each key matches a data key with a `label` and per-theme `colors` array. Same contract as every Honest UI chart; see <Link href="/docs/charts/chart-config">Chart Config</Link>.
+    Labels and theme colors, one entry per series. See <Link href="/docs/charts/chart-config">Chart Config</Link>.
   </ApiRow>
-  <ApiRow name="children" type="ReactNode" required>
+  <ApiRow name="children" type="ReactNode">
     The composed chart parts, `<Grid />`, `<XAxis />`, `<YAxis />`, `<Legend />`, `<Tooltip />`, and one or more `<Line />`.
   </ApiRow>
   <ApiRow name="className" type="string">
-    Additional CSS classes for the chart container.
+    Classes for the chart container. Set a height here, such as `h-72 w-full`.
   </ApiRow>
   <ApiRow name="xDataKey" type="keyof TData & string">
-    The data key for the x-axis categories. Falls back to the `<XAxis dataKey="…" />` value, then to the first data column no `<Line />` claims.
+    The field with the x-axis categories. `<XAxis dataKey>` wins when both are set; without either, the first field no series uses is taken.
   </ApiRow>
   <ApiRow name="curveType" type='"linear" | "smooth" | "bump" | "monotone" | "monotoneX" | "monotoneY" | "natural" | "step"' default='"linear"'>
-    Default curve interpolation inherited by every `<Line />`. Each `<Line />` may override it locally.
+    Default curve for every line. `"linear"` and `"step"` are straight, `"monotone"` is gently curved, `"smooth"` is rounder, `"natural"` is rounder still, and `"bump"` is flat at each point. `"monotoneX"` and `"monotoneY"` are the same as `"monotone"`.
   </ApiRow>
   <ApiRow name="animation" type="boolean" default="true">
-    Master switch for the intro draw-in. Pass `false` to render the chart instantly, regardless of `animationType`.
+    Master switch for the intro draw-in. Pass `false` to render instantly.
   </ApiRow>
   <ApiRow name="animationType" type='"none" | "left-to-right" | "right-to-left" | "center-out" | "edges-in"' default='"left-to-right"'>
-    The intro animation inherited by every `<Line />`. Any value but `"none"` plays ECharts' native progressive draw-in: the line traces in and dots appear as its front passes. Direction values control the reveal origin. `"none"` disables it, and devices set to reduced motion fall back to `"none"` automatically.
+    Where the entrance draws in from. `"none"` turns it off. The first `<Line />` with its own value drives the chart.
   </ApiRow>
   <ApiRow name="enableHoverHighlight" type="boolean" default="false">
-    Highlights the hovered line by dimming the rest, the hover twin of click selection. Dim levels match the selection styling; a glowing line's glow and a buffer line's dashed tail dim and brighten with their parent.
+    Highlights the hovered line by dimming the rest.
   </ApiRow>
   <ApiRow name="enableHoverReveal" type="boolean" default="false">
-    On hover, colors each line up to the pointer's x-position and mutes the rest to a neutral gray, with the active dot at the cursor. A standalone hover mode that takes visual precedence over `enableHoverHighlight`; idle, the chart renders normally.
+    On hover, colors each line up to the pointer's x-position and mutes the rest to a neutral gray, with the active dot at the cursor. Wins over `enableHoverHighlight`.
   </ApiRow>
   <ApiRow name="defaultSelectedDataKey" type="string | null" default="null">
     The series selected on first render.
@@ -210,6 +214,9 @@ The root container. It owns the data, shared selection state, loading skeleton, 
   </ApiRow>
   <ApiRow name="loadingPoints" type="number" default="14">
     Number of points in the loading skeleton.
+  </ApiRow>
+  <ApiRow name="ariaLabel" type="string">
+    Accessible name for the plot. When omitted, the chart builds one from its series and honesty marks.
   </ApiRow>
   <ApiRow name="dataStatusText" type="DataStatusText">
     Replacement text for data status labels and explanations. See <Link href="/docs/charts/data-status">Data Status</Link>.
@@ -224,13 +231,13 @@ The root container. It owns the data, shared selection state, loading skeleton, 
     Charts with the same id show their crosshair and tooltip at the same category together. See <Link href="/docs/charts/ui/sync">Synced Crosshair</Link>.
   </ApiRow>
   <ApiRow name="chartOptions" type="Record<string, unknown>">
-    Escape hatch merged over the built ECharts option object. See the <Link href="https://echarts.apache.org/en/option.html" _blank>ECharts option documentation</Link>.
+    Advanced settings merged over the generated <Link href="https://echarts.apache.org/en/option.html" _blank>ECharts option</Link>, for anything the props do not cover.
   </ApiRow>
 </ApiTable>
 
 <ApiHeading>Line</ApiHeading>
 
-A single line series. Each `<Line />` is self-contained, its own stroke, glow, and clickability, so a chart can hold any number of independently styled lines.
+One series. Add as many as you need.
 
 <ApiTable>
   <ApiRow name="dataKey" type="string" required>
@@ -243,10 +250,10 @@ A single line series. Each `<Line />` is self-contained, its own stroke, glow, a
     Stroke thickness for this line, in pixels.
   </ApiRow>
   <ApiRow name="curveType" type='"linear" | "smooth" | "bump" | "monotone" | "monotoneX" | "monotoneY" | "natural" | "step"'>
-    The curve interpolation for this line. Falls back to the chart's `curveType` when omitted.
+    The curve for this line. Falls back to the chart's `curveType` when omitted.
   </ApiRow>
   <ApiRow name="animationType" type='"none" | "left-to-right" | "right-to-left" | "center-out" | "edges-in"'>
-    The intro draw-in for this line (the first `<Line />`'s value drives the chart). Falls back to the chart's `animationType` when omitted.
+    The entrance for the chart, read from the first `<Line />`. Falls back to the chart's `animationType` when omitted.
   </ApiRow>
   <ApiRow name="connectNulls" type="boolean" default="false">
     Draws the line across empty values. Without it, an empty value is a gap, never a zero. Ignored when the series reads a status, or when the chart sets `gaps` or a partial period.
@@ -258,7 +265,7 @@ A single line series. Each `<Line />` is self-contained, its own stroke, glow, a
     Applies a soft outer glow to this line, tinted with its series color.
   </ApiRow>
   <ApiRow name="enableBufferLine" type="boolean" default="false">
-    Renders this line's last segment as a dashed buffer while the rest stays solid, useful for projected or incomplete data at the end of a series.
+    Renders this line's last segment dashed. Ignored when the series reads a status.
   </ApiRow>
   <ApiRow name="statusKey" type="string">
     The row field that holds each value's status. See <Link href="/docs/charts/data-status">Data Status</Link>.
@@ -279,7 +286,7 @@ A single line series. Each `<Line />` is self-contained, its own stroke, glow, a
     Shows the count on the plot or only in the tooltip.
   </ApiRow>
   <ApiRow name="compareDataKey" type="string">
-    A data key holding the same measure for an earlier period. Draws it as a faded, finely dashed ghost line and adds the earlier value and the change to the tooltip. See <Link href="/docs/charts/ui/comparison">Period Comparison</Link>.
+    A data key holding the same measure for an earlier period. Draws it as a faded, finely dashed line and adds the earlier value and the change to the tooltip. See <Link href="/docs/charts/ui/comparison">Period Comparison</Link>.
   </ApiRow>
   <ApiRow name="children" type="ReactNode">
     Optional `<Dot />` and `<ActiveDot />` config that adds point markers to this line.
@@ -288,27 +295,21 @@ A single line series. Each `<Line />` is self-contained, its own stroke, glow, a
 
 <ApiHeading>Dot and ActiveDot</ApiHeading>
 
-Point markers composed inside a `<Line />`. `<Dot />` is the resting marker; `<ActiveDot />` is the hovered marker. They render nothing on their own, the parent `<Line />` reads their `variant`.
-
-<ApiTable>
-  <ApiRow name="variant" type='"default" | "border" | "colored-border"' default='"default"'>
-    The visual style of the point marker.
-  </ApiRow>
-</ApiTable>
+Point markers placed inside a `<Line />`: `<Dot />` at rest, `<ActiveDot />` on hover. Both take `variant`. See <Link href="/docs/charts/ui/dots">Dots</Link>.
 
 <ApiHeading>XAxis and YAxis</ApiHeading>
 
-The category and value axes. Include `<XAxis />` for x-axis labels and `<YAxis />` for the y-axis; omit either to hide it. Both hide automatically while the chart loads.
+Include an axis to show its labels; omit it to hide them. Both are hidden while loading.
 
 <ApiTable>
   <ApiRow name="dataKey" type="string">
-    The data key for the axis values.
+    On the XAxis, the field with the categories. On the YAxis, a field the axis range also covers, such as a limit that no series draws.
   </ApiRow>
-  <ApiRow name="tickFormatter" type="(value: string | number, index: number) => string">
-    Formats the axis tick labels.
+  <ApiRow name="tickFormatter" type="(value, index: number) => string">
+    Formats the tick labels. The value is a string on the XAxis and a number on the YAxis.
   </ApiRow>
   <ApiRow name="label" type="string">
-    An axis title rendered clear of the tick labels, centered below the x-axis labels, or rotated alongside the y-axis ones.
+    A title for the axis.
   </ApiRow>
   <ApiRow name="hideDots" type="boolean" default="false">
     Hides the small tick dots that sit beside this axis's labels.
@@ -326,70 +327,24 @@ The category and value axes. Include `<XAxis />` for x-axis labels and `<YAxis /
 
 <ApiHeading>Grid</ApiHeading>
 
-The background grid lines. Include it to render the dashed horizontal split lines; omit it and they don't draw. Takes no props.
+Dashed horizontal lines behind the plot. Takes no props.
 
 <ApiHeading>Tooltip</ApiHeading>
 
-The hover tooltip. Include it to enable the tooltip; omit it and none shows. It reads the chart's selection state, dimming unselected series in its content.
-
-<ApiTable>
-  <ApiRow name="variant" type='"default" | "frosted-glass"' default='"default"'>
-    The visual style of the tooltip surface.
-  </ApiRow>
-  <ApiRow name="roundness" type='"sm" | "md" | "lg" | "xl"' default='"lg"'>
-    Controls the border-radius of the tooltip.
-  </ApiRow>
-  <ApiRow name="cursor" type="boolean" default="true">
-    Whether the vertical cursor line follows the pointer on hover.
-  </ApiRow>
-  <ApiRow name="position" type='"fixed" | "variable"' default='"variable"'>
-    How the tooltip is anchored. `"variable"` follows both axes (the default). `"fixed"` pins the tooltip near the top of the chart and only tracks the pointer's X.
-  </ApiRow>
-</ApiTable>
+Shows values on hover. Omit it for no tooltip. LineChart's tooltip takes `variant`, `roundness`, `position`, and `cursor`. See <Link href="/docs/charts/ui/tooltip">Tooltip</Link> for each one.
 
 <ApiHeading>Legend</ApiHeading>
 
-The series legend, rendered as HTML above the canvas. Include it to show the legend; omit it and none shows. With `isClickable`, each entry toggles selection of its series.
-
-<ApiTable>
-  <ApiRow name="variant" type='"square" | "circle" | "circle-outline" | "rounded-square" | "rounded-square-outline" | "vertical-bar" | "horizontal-bar"'>
-    The visual style of the legend indicators.
-  </ApiRow>
-  <ApiRow name="align" type='"left" | "center" | "right"' default='"right"'>
-    Horizontal placement of the legend.
-  </ApiRow>
-  <ApiRow name="verticalAlign" type='"top" | "middle" | "bottom"' default='"top"'>
-    Vertical placement of the legend.
-  </ApiRow>
-  <ApiRow name="isClickable" type="boolean" default="false">
-    Lets each legend entry toggle selection of its series.
-  </ApiRow>
-</ApiTable>
+Names the series. Omit it for no legend. Takes `variant`, `align`, `verticalAlign`, and `isClickable`; it sits at the top right by default. See <Link href="/docs/charts/ui/legend">Legend</Link> for each one.
 
 <ApiHeading>ReferenceLine, ReferenceArea, and ReferenceDot</ApiHeading>
 
-Targets, bands, and annotated points drawn on the plot, such as `<LineChart.ReferenceLine y={200} label="Goal" />`. See <Link href="/docs/charts/ui/reference-lines">Reference Lines</Link> for every prop.
+Targets, bands, and annotated points, such as `<LineChart.ReferenceLine y={200} label="Goal" />`. See <Link href="/docs/charts/ui/reference-lines">Reference Lines</Link> for every prop.
 
 <ApiHeading>PartialPeriod and Band</ApiHeading>
 
 An open period drawn as in progress, such as `<LineChart.PartialPeriod x="Nov" label="Month to date" />`, and a shaded interval around a series, such as `<LineChart.Band dataKey="tickets" lowerKey="low" upperKey="high" />`. See <Link href="/docs/charts/honesty/partial-period">Partial Period</Link> and <Link href="/docs/charts/honesty/confidence-bands">Confidence Bands</Link>.
 
-<ApiHeading>Zoom</ApiHeading>
+<ApiHeading>Brush and Zoom</ApiHeading>
 
-Pinch or Ctrl-scroll zoom and drag panning inside the plot, with a Reset zoom button. See <Link href="/docs/charts/ui/brush#zoom">Brush and Zoom</Link>.
-
-<ApiHeading>Brush</ApiHeading>
-
-An optional zoom brush below the chart, a themed mini chart driven by ECharts' native `dataZoom`. Include `<LineChart.Brush />` to render it; dragging the range filters the main chart.
-
-<ApiTable>
-  <ApiRow name="height" type="number" default="56">
-    Height of the brush preview strip in pixels.
-  </ApiRow>
-  <ApiRow name="formatLabel" type="(value: string | number, index: number) => string">
-    Formats the range-handle labels below the brush.
-  </ApiRow>
-  <ApiRow name="onChange" type="(range: { startIndex: number; endIndex: number }) => void">
-    Fires when the brush selection range changes.
-  </ApiRow>
-</ApiTable>
+`<LineChart.Brush />` adds a strip under the chart for choosing a range. `<LineChart.Zoom />` zooms and pans inside the plot. See <Link href="/docs/charts/ui/brush">Brush and Zoom</Link> for every prop.

@@ -1,13 +1,15 @@
 ---
 title: Dither
-description: Dither images or animated procedural waves with configurable color and pattern controls.
+description: Reduce an image or moving waves to a pattern of dots in a few colors.
 ---
 
 <ComponentPreview name="dither-demo" playground />
 
 ## Overview
 
-Dither applies ordered, halftone, noise, or crosshatch patterns to images and procedural waves. Both sources share the same pixelation, tone, inversion, quantization, and palette controls.
+Dither draws a picture with small blocks of a few colors, like an early computer screen. Choose a dot grid, halftone, noise, or crosshatch pattern. Use it for posters, retro product pages, and quiet wave backgrounds.
+
+For round print dots and CMYK, use [Halftone](/docs/shaders/halftone). For a solid section with a dotted edge, use [Dither Wave](/docs/shaders/dither-wave).
 
 The playground uses free Unsplash photographs by [Martin Péchy](https://unsplash.com/photos/blue-and-orange-building-faPvxns9O70) and [Marc Wieland](https://unsplash.com/photos/sunset-over-a-serene-mountain-lake-1Kcgpq1ap9E).
 
@@ -17,42 +19,57 @@ The playground uses free Unsplash photographs by [Martin Péchy](https://unsplas
 
 ## Usage
 
-### Procedural waves
+The component is named `DitherShader`, and it fills its parent. Size the parent, or set a size with `className`. In image mode, pass `src` and `alt`. The image host must allow cross-origin use.
 
 ```tsx
 import { DitherShader } from "honestui/shaders"
 
-<DitherShader
-  className="h-80 rounded-xl"
-  sourceMode="waves"
-  waveColor="#a5f3fc"
-  waveFrequency={3}
-  enableMouseInteraction
-/>
+export function DitheredPhoto() {
+  return (
+    <div className="h-80 overflow-hidden rounded-xl">
+      <DitherShader
+        alt="Blue and orange apartment buildings against a clear sky."
+        colorMode="duotone"
+        primaryColor="#111827"
+        secondaryColor="#f97316"
+        src="/images/buildings.jpg"
+      />
+    </div>
+  )
+}
 ```
 
-Wave mode animates by default. Set `animated={false}` to render a static field.
-
-### Image
+Set `sourceMode="waves"` for a moving background. Set `animated={false}` to hold it still.
 
 ```tsx
-<DitherShader
-  alt="Blue and orange apartment buildings against a clear sky."
-  className="h-80 rounded-xl"
-  colorMode="duotone"
-  primaryColor="#111827"
-  secondaryColor="#f97316"
-  src="https://images.unsplash.com/photo-1553933420-77617bac448e?auto=format&fit=crop&w=1600&q=85"
-/>
+import { DitherShader } from "honestui/shaders"
+
+export function WaveBackground() {
+  return (
+    <div className="h-80 overflow-hidden rounded-xl">
+      <DitherShader sourceMode="waves" waveColor="#a5f3fc" />
+    </div>
+  )
+}
 ```
 
-Remote image hosts must allow cross-origin image use so the canvas can read its pixels. Use a same-origin image when you control the asset pipeline. Larger canvases and smaller grid cells require more work, especially when animation is enabled.
+Large areas with a small `gridSize` take more work to draw, most of all while animated.
+
+## Examples
+
+### Two-color poster
+
+Match `secondaryColor` to the paper so the picture prints onto the card.
+
+<ComponentPreview name="dither-poster" previewClassName="h-auto min-h-[200px]" />
 
 ## Accessibility
 
-In image mode, write `alt` text for the image's purpose and context; use an empty string when the image is decorative. The source image provides the accessible content and remains visible if canvas processing fails. Wave mode is decorative, its pointer interaction is optional, and animation stops when the user enables reduced motion.
+In image mode the original image is what screen readers get, and it stays visible if the effect fails. Waves are decorative. Motion stops when the reader prefers reduced motion.
 
-## API Reference
+Write `alt` text for the image's purpose, or an empty string when it is decorative.
+
+## API reference
 
 <ApiTable>
   <ApiRow name="sourceMode" type='"image" | "waves"' default='"image"'>Selects an image or procedural wave field as the dither source.</ApiRow>

@@ -12,9 +12,9 @@ export default function SwitchCardDemo() {
       className="flex items-center gap-6 rounded-sm border-[0.5px] p-3 transition-colors hover:bg-accent/50 has-data-checked:border-[var(--hui-color-border-accent-emphasis)] has-data-checked:bg-[var(--hui-accent-2)]"
     >
       <div className="flex flex-col gap-1">
-        <p className="text-sm leading-4">Enable notifications</p>
+        <p className="text-sm leading-4">Notifications</p>
         <p className="text-xs text-muted-foreground">
-          You can enable or disable notifications at any time.
+          Mentions, replies, and direct messages.
         </p>
       </div>
       <Switch id={id} defaultChecked />

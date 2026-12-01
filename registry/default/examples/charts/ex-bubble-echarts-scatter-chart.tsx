@@ -4,21 +4,20 @@ import { ScatterChart, type ChartConfig } from "@/registry/default/charts/scatte
 
 // Scenario: Wildlife field survey
 const data = [
-  { species: "Elk", mass: 21, speed: 84, population: 140 },
-  { species: "Fox", mass: 36, speed: 63, population: 281 },
-  { species: "Bison", mass: 54, speed: 74, population: 480 },
-  { species: "Hare", mass: 67, speed: 48, population: 608 },
-  { species: "Wolf", mass: 80, speed: 56, population: 889 },
-  { species: "Lynx", mass: 92, speed: 37, population: 1147 },
-  { species: "Bear", mass: 103, speed: 30, population: 1580 },
-  { species: "Deer", mass: 44, speed: 95, population: 386 },
+  { species: "Fox", mass: 6, speed: 48, population: 1580 },
+  { species: "Lynx", mass: 22, speed: 76, population: 140 },
+  { species: "Wolf", mass: 45, speed: 60, population: 210 },
+  { species: "Deer", mass: 72, speed: 70, population: 1147 },
+  { species: "Boar", mass: 95, speed: 40, population: 889 },
+  { species: "Bear", mass: 135, speed: 52, population: 96 },
+  { species: "Red stag", mass: 160, speed: 66, population: 608 },
 ];
 
 const chartConfig = {
   mass: { label: "Body mass" },
   speed: { label: "Top speed" },
   population: { label: "Population" },
-  companies: {
+  species: {
     label: "Species",
     colors: {
       light: ["#dbeafe", "#2563eb"],
@@ -38,15 +37,15 @@ export function BubbleScatterChart() {
       className="h-full w-full p-4"
     >
       <ScatterChart.Grid />
-      <ScatterChart.XAxis label="Body mass" hideDots tickFormatter={(value) => `$${value}m`} />
-      <ScatterChart.YAxis label="Top speed" hideDots tickFormatter={(value) => `${value}%`} />
+      <ScatterChart.XAxis label="Body mass" hideDots min={0} max={180} tickFormatter={(value) => `${value} kg`} />
+      <ScatterChart.YAxis hideDots min={0} max={100} tickFormatter={(value) => `${value} km/h`} />
       <ScatterChart.Tooltip
-        xValueFormatter={(value) => `$${value}m`}
-        yValueFormatter={(value) => `${value}%`}
-        sizeValueFormatter={(value) => value.toLocaleString()}
+        xValueFormatter={(value) => `${value} kg`}
+        yValueFormatter={(value) => `${value} km/h`}
+        sizeValueFormatter={(value) => value.toLocaleString("en-US")}
       />
       <ScatterChart.Scatter
-        dataKey="companies"
+        dataKey="species"
         variant="bubble"
         sizeDataKey="population"
         minSize={12}

@@ -167,6 +167,7 @@ export const defaultAuditLogLabels: AuditLogLabels = {
   categories: "Activity type",
   loadMore: "Load older activity",
   loading: "Loading…",
+  loadFailed: "Older activity could not be loaded. Try again.",
   empty: "No activity yet.",
   emptyFiltered: "No activity matches these filters.",
   clearFilters: "Clear filters",

@@ -2,81 +2,141 @@
 import type { ComponentType } from "react";
 
 import { AiGlowBorderDemo as shaderExample0 } from "./default/examples/shaders/ai-glow-border-demo";
-import shaderExample1 from "./default/examples/shaders/ascii-demo";
-import shaderExample2 from "./default/examples/shaders/audio-orb-demo";
-import shaderExample3 from "./default/examples/shaders/audio-orb-microphone";
-import shaderExample4 from "./default/examples/shaders/aurora-demo";
-import shaderExample5 from "./default/examples/shaders/blinds-demo";
-import shaderExample6 from "./default/examples/shaders/chromatic-image-demo";
-import shaderExample7 from "./default/examples/shaders/contour-lines-demo";
-import shaderExample8 from "./default/examples/shaders/dissolve-demo";
-import shaderExample9 from "./default/examples/shaders/dither-demo";
-import shaderExample10 from "./default/examples/shaders/dither-wave-demo";
-import shaderExample11 from "./default/examples/shaders/dot-grid-demo";
-import shaderExample12 from "./default/examples/shaders/dotted-globe-demo";
-import shaderExample13 from "./default/examples/shaders/dotted-globe-markers";
-import shaderExample14 from "./default/examples/shaders/fluid-demo";
-import shaderExample15 from "./default/examples/shaders/fluted-glass-demo";
-import shaderExample16 from "./default/examples/shaders/grainient-demo";
-import shaderExample17 from "./default/examples/shaders/halftone-demo";
-import shaderExample18 from "./default/examples/shaders/iridescent-foil-demo";
-import shaderExample19 from "./default/examples/shaders/light-rays-demo";
-import shaderExample20 from "./default/examples/shaders/line-waves-demo";
-import shaderExample21 from "./default/examples/shaders/liquid-glass-demo";
-import shaderExample22 from "./default/examples/shaders/liquid-glass-draggable";
-import shaderExample23 from "./default/examples/shaders/liquid-metal-demo";
-import shaderExample24 from "./default/examples/shaders/mesh-gradient-demo";
-import shaderExample25 from "./default/examples/shaders/metaballs-demo";
-import shaderExample26 from "./default/examples/shaders/perspective-grid-demo";
-import shaderExample27 from "./default/examples/shaders/pixelate-demo";
-import shaderExample28 from "./default/examples/shaders/pulsing-border-ai-input";
-import { PulsingBorderDemo as shaderExample29 } from "./default/examples/shaders/pulsing-border-demo";
-import shaderExample30 from "./default/examples/shaders/reaction-diffusion-demo";
-import shaderExample31 from "./default/examples/shaders/ripple-demo";
-import shaderExample32 from "./default/examples/shaders/shimmer-text-demo";
-import shaderExample33 from "./default/examples/shaders/silk-demo";
-import shaderExample34 from "./default/examples/shaders/smoke-ring-demo";
-import shaderExample35 from "./default/examples/shaders/voronoi-demo";
-import shaderExample36 from "./default/examples/shaders/warp-demo";
-import shaderExample37 from "./default/examples/shaders/water-demo";
+import shaderExample1 from "./default/examples/shaders/ai-glow-border-palettes";
+import shaderExample2 from "./default/examples/shaders/ascii-demo";
+import shaderExample3 from "./default/examples/shaders/ascii-terminal";
+import shaderExample4 from "./default/examples/shaders/audio-orb-demo";
+import shaderExample5 from "./default/examples/shaders/audio-orb-microphone";
+import shaderExample6 from "./default/examples/shaders/aurora-demo";
+import shaderExample7 from "./default/examples/shaders/aurora-hero";
+import shaderExample8 from "./default/examples/shaders/aurora-light";
+import shaderExample9 from "./default/examples/shaders/blinds-cover";
+import shaderExample10 from "./default/examples/shaders/blinds-demo";
+import shaderExample11 from "./default/examples/shaders/chromatic-image-card";
+import shaderExample12 from "./default/examples/shaders/chromatic-image-demo";
+import shaderExample13 from "./default/examples/shaders/contour-lines-demo";
+import shaderExample14 from "./default/examples/shaders/contour-lines-empty";
+import shaderExample15 from "./default/examples/shaders/dissolve-demo";
+import shaderExample16 from "./default/examples/shaders/dither-demo";
+import shaderExample17 from "./default/examples/shaders/dither-poster";
+import shaderExample18 from "./default/examples/shaders/dither-wave-card";
+import shaderExample19 from "./default/examples/shaders/dither-wave-demo";
+import shaderExample20 from "./default/examples/shaders/dot-grid-demo";
+import shaderExample21 from "./default/examples/shaders/dot-grid-empty";
+import shaderExample22 from "./default/examples/shaders/dotted-globe-demo";
+import shaderExample23 from "./default/examples/shaders/dotted-globe-markers";
+import shaderExample24 from "./default/examples/shaders/fluid-demo";
+import shaderExample25 from "./default/examples/shaders/fluid-hero";
+import shaderExample26 from "./default/examples/shaders/fluted-glass-cover";
+import shaderExample27 from "./default/examples/shaders/fluted-glass-demo";
+import shaderExample28 from "./default/examples/shaders/grainient-demo";
+import shaderExample29 from "./default/examples/shaders/grainient-pricing";
+import shaderExample30 from "./default/examples/shaders/halftone-cmyk";
+import shaderExample31 from "./default/examples/shaders/halftone-demo";
+import shaderExample32 from "./default/examples/shaders/iridescent-foil-badge";
+import shaderExample33 from "./default/examples/shaders/iridescent-foil-demo";
+import shaderExample34 from "./default/examples/shaders/light-rays-demo";
+import shaderExample35 from "./default/examples/shaders/light-rays-hero";
+import shaderExample36 from "./default/examples/shaders/line-waves-demo";
+import shaderExample37 from "./default/examples/shaders/line-waves-section";
+import shaderExample38 from "./default/examples/shaders/liquid-glass-demo";
+import shaderExample39 from "./default/examples/shaders/liquid-glass-draggable";
+import shaderExample40 from "./default/examples/shaders/liquid-metal-demo";
+import shaderExample41 from "./default/examples/shaders/liquid-metal-mark";
+import shaderExample42 from "./default/examples/shaders/mesh-gradient-demo";
+import shaderExample43 from "./default/examples/shaders/mesh-gradient-hero";
+import shaderExample44 from "./default/examples/shaders/metaballs-demo";
+import shaderExample45 from "./default/examples/shaders/metaballs-logo";
+import shaderExample46 from "./default/examples/shaders/perspective-grid-demo";
+import shaderExample47 from "./default/examples/shaders/perspective-grid-launch";
+import shaderExample48 from "./default/examples/shaders/pixelate-demo";
+import shaderExample49 from "./default/examples/shaders/pixelate-preview";
+import shaderExample50 from "./default/examples/shaders/pulsing-border-ai-input";
+import { PulsingBorderDemo as shaderExample51 } from "./default/examples/shaders/pulsing-border-demo";
+import shaderExample52 from "./default/examples/shaders/reaction-diffusion-demo";
+import shaderExample53 from "./default/examples/shaders/reaction-diffusion-not-found";
+import shaderExample54 from "./default/examples/shaders/ripple-demo";
+import shaderExample55 from "./default/examples/shaders/ripple-photo";
+import shaderExample56 from "./default/examples/shaders/shimmer-text-demo";
+import shaderExample57 from "./default/examples/shaders/shimmer-text-status";
+import shaderExample58 from "./default/examples/shaders/silk-card";
+import shaderExample59 from "./default/examples/shaders/silk-demo";
+import shaderExample60 from "./default/examples/shaders/smoke-ring-avatar";
+import shaderExample61 from "./default/examples/shaders/smoke-ring-demo";
+import shaderExample62 from "./default/examples/shaders/voronoi-demo";
+import shaderExample63 from "./default/examples/shaders/voronoi-glass";
+import shaderExample64 from "./default/examples/shaders/warp-demo";
+import shaderExample65 from "./default/examples/shaders/warp-marble";
+import shaderExample66 from "./default/examples/shaders/water-demo";
+import shaderExample67 from "./default/examples/shaders/water-hero";
 
 export const ShaderIndex: Record<string, { component: ComponentType }> = {
   "ai-glow-border-demo": { component: shaderExample0 },
-  "ascii-demo": { component: shaderExample1 },
-  "audio-orb-demo": { component: shaderExample2 },
-  "audio-orb-microphone": { component: shaderExample3 },
-  "aurora-demo": { component: shaderExample4 },
-  "blinds-demo": { component: shaderExample5 },
-  "chromatic-image-demo": { component: shaderExample6 },
-  "contour-lines-demo": { component: shaderExample7 },
-  "dissolve-demo": { component: shaderExample8 },
-  "dither-demo": { component: shaderExample9 },
-  "dither-wave-demo": { component: shaderExample10 },
-  "dot-grid-demo": { component: shaderExample11 },
-  "dotted-globe-demo": { component: shaderExample12 },
-  "dotted-globe-markers": { component: shaderExample13 },
-  "fluid-demo": { component: shaderExample14 },
-  "fluted-glass-demo": { component: shaderExample15 },
-  "grainient-demo": { component: shaderExample16 },
-  "halftone-demo": { component: shaderExample17 },
-  "iridescent-foil-demo": { component: shaderExample18 },
-  "light-rays-demo": { component: shaderExample19 },
-  "line-waves-demo": { component: shaderExample20 },
-  "liquid-glass-demo": { component: shaderExample21 },
-  "liquid-glass-draggable": { component: shaderExample22 },
-  "liquid-metal-demo": { component: shaderExample23 },
-  "mesh-gradient-demo": { component: shaderExample24 },
-  "metaballs-demo": { component: shaderExample25 },
-  "perspective-grid-demo": { component: shaderExample26 },
-  "pixelate-demo": { component: shaderExample27 },
-  "pulsing-border-ai-input": { component: shaderExample28 },
-  "pulsing-border-demo": { component: shaderExample29 },
-  "reaction-diffusion-demo": { component: shaderExample30 },
-  "ripple-demo": { component: shaderExample31 },
-  "shimmer-text-demo": { component: shaderExample32 },
-  "silk-demo": { component: shaderExample33 },
-  "smoke-ring-demo": { component: shaderExample34 },
-  "voronoi-demo": { component: shaderExample35 },
-  "warp-demo": { component: shaderExample36 },
-  "water-demo": { component: shaderExample37 },
+  "ai-glow-border-palettes": { component: shaderExample1 },
+  "ascii-demo": { component: shaderExample2 },
+  "ascii-terminal": { component: shaderExample3 },
+  "audio-orb-demo": { component: shaderExample4 },
+  "audio-orb-microphone": { component: shaderExample5 },
+  "aurora-demo": { component: shaderExample6 },
+  "aurora-hero": { component: shaderExample7 },
+  "aurora-light": { component: shaderExample8 },
+  "blinds-cover": { component: shaderExample9 },
+  "blinds-demo": { component: shaderExample10 },
+  "chromatic-image-card": { component: shaderExample11 },
+  "chromatic-image-demo": { component: shaderExample12 },
+  "contour-lines-demo": { component: shaderExample13 },
+  "contour-lines-empty": { component: shaderExample14 },
+  "dissolve-demo": { component: shaderExample15 },
+  "dither-demo": { component: shaderExample16 },
+  "dither-poster": { component: shaderExample17 },
+  "dither-wave-card": { component: shaderExample18 },
+  "dither-wave-demo": { component: shaderExample19 },
+  "dot-grid-demo": { component: shaderExample20 },
+  "dot-grid-empty": { component: shaderExample21 },
+  "dotted-globe-demo": { component: shaderExample22 },
+  "dotted-globe-markers": { component: shaderExample23 },
+  "fluid-demo": { component: shaderExample24 },
+  "fluid-hero": { component: shaderExample25 },
+  "fluted-glass-cover": { component: shaderExample26 },
+  "fluted-glass-demo": { component: shaderExample27 },
+  "grainient-demo": { component: shaderExample28 },
+  "grainient-pricing": { component: shaderExample29 },
+  "halftone-cmyk": { component: shaderExample30 },
+  "halftone-demo": { component: shaderExample31 },
+  "iridescent-foil-badge": { component: shaderExample32 },
+  "iridescent-foil-demo": { component: shaderExample33 },
+  "light-rays-demo": { component: shaderExample34 },
+  "light-rays-hero": { component: shaderExample35 },
+  "line-waves-demo": { component: shaderExample36 },
+  "line-waves-section": { component: shaderExample37 },
+  "liquid-glass-demo": { component: shaderExample38 },
+  "liquid-glass-draggable": { component: shaderExample39 },
+  "liquid-metal-demo": { component: shaderExample40 },
+  "liquid-metal-mark": { component: shaderExample41 },
+  "mesh-gradient-demo": { component: shaderExample42 },
+  "mesh-gradient-hero": { component: shaderExample43 },
+  "metaballs-demo": { component: shaderExample44 },
+  "metaballs-logo": { component: shaderExample45 },
+  "perspective-grid-demo": { component: shaderExample46 },
+  "perspective-grid-launch": { component: shaderExample47 },
+  "pixelate-demo": { component: shaderExample48 },
+  "pixelate-preview": { component: shaderExample49 },
+  "pulsing-border-ai-input": { component: shaderExample50 },
+  "pulsing-border-demo": { component: shaderExample51 },
+  "reaction-diffusion-demo": { component: shaderExample52 },
+  "reaction-diffusion-not-found": { component: shaderExample53 },
+  "ripple-demo": { component: shaderExample54 },
+  "ripple-photo": { component: shaderExample55 },
+  "shimmer-text-demo": { component: shaderExample56 },
+  "shimmer-text-status": { component: shaderExample57 },
+  "silk-card": { component: shaderExample58 },
+  "silk-demo": { component: shaderExample59 },
+  "smoke-ring-avatar": { component: shaderExample60 },
+  "smoke-ring-demo": { component: shaderExample61 },
+  "voronoi-demo": { component: shaderExample62 },
+  "voronoi-glass": { component: shaderExample63 },
+  "warp-demo": { component: shaderExample64 },
+  "warp-marble": { component: shaderExample65 },
+  "water-demo": { component: shaderExample66 },
+  "water-hero": { component: shaderExample67 },
 };

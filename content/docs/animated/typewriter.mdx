@@ -1,15 +1,15 @@
 ---
 title: Typewriter
-description: Type a phrase one character at a time, or type, erase, and cycle through several, with a blinking caret.
+description: Text that types itself out, once or through several phrases, with a blinking caret.
 ---
 
 <ComponentPreview name="typewriter-demo" />
 
 ## Overview
 
-Typewriter reveals text one character at a time behind a caret. With one phrase it types once and stops, which suits a command line or a generated answer. With several, it types each one, holds it, erases it, and moves on to the next, a common way to show the range of a product in a heading.
+Typewriter reveals text one character at a time behind a caret. With one phrase it types once and stops, which suits a command or a demo answer. With several, it types each one, erases it, and moves to the next.
 
-The caret only blinks while the text is idle. A caret that blinks in the middle of typing looks like a stall.
+Use it for one short line. To swap words without typing, use [Word Rotate](/docs/animated/word-rotate). For real answers streamed from a model, use [Streaming Text](/docs/ai/streaming-text).
 
 ## Installation
 
@@ -20,27 +20,31 @@ The caret only blinks while the text is idle. A caret that blinks in the middle 
 ```tsx
 import { Typewriter } from "@/components/animated/typewriter"
 
-<h2>
-  Interfaces that feel{" "}
-  <Typewriter text={["calm.", "precise.", "honest."]} />
-</h2>
+export function Headline() {
+  return (
+    <h2>
+      Interfaces that feel{" "}
+      <Typewriter text={["calm.", "precise.", "honest."]} />
+    </h2>
+  )
+}
 ```
 
-Type a single line once, after a short delay:
+The text takes up space as it is typed. Give the parent room for the longest phrase, such as a minimum height, so the page below doesn't move.
 
-```tsx
-<Typewriter text="npx honestui add typewriter" startDelay={600} />
-```
+## Examples
 
-Keep the line from reflowing as text is typed by giving the container room for the longest phrase, such as a `min-w-[12ch]` on the parent.
+### Show the next step when typing ends
+
+The answer starts when it scrolls into view and types quickly. The button becomes available when `onPhraseComplete` runs.
+
+<ComponentPreview name="typewriter-answer" previewClassName="h-auto min-h-[280px]" />
 
 ## Accessibility
 
-Screen readers receive every phrase once, joined with commas, from a visually hidden copy. The animated text and caret are hidden from them, so they never hear partial words. Don't put the only copy of important instructions in a cycling typewriter: sighted readers see each phrase for only a few seconds.
+Screen readers get every phrase once, joined with commas, and no partial words. People who read the screen see each phrase for a few seconds only, so don't put instructions in a cycling one. With reduced motion, each phrase appears whole and the caret doesn't blink.
 
-With reduced motion enabled, each phrase appears whole instead of being typed character by character, and the caret stops blinking.
-
-## API Reference
+## API reference
 
 <ApiTable>
   <ApiRow name="text" type="string | string[]" required>One phrase, or several to type, erase, and cycle through.</ApiRow>
@@ -49,7 +53,7 @@ With reduced motion enabled, each phrase appears whole instead of being typed ch
   <ApiRow name="deleteSpeed" type="number" default="28">Milliseconds per erased character.</ApiRow>
   <ApiRow name="pause" type="number" default="1600">Milliseconds a finished phrase stays before it is erased.</ApiRow>
   <ApiRow name="startDelay" type="number" default="0">Milliseconds before typing starts.</ApiRow>
-  <ApiRow name="loop" type="boolean">Cycles back to the first phrase. Defaults to true when `text` is an array.</ApiRow>
+  <ApiRow name="loop" type="boolean" default="true for an array">Cycles back to the first phrase. When false, the last phrase stays.</ApiRow>
   <ApiRow name="startOnView" type="boolean" default="false">Waits until the element scrolls into view.</ApiRow>
   <ApiRow name="cursor" type="boolean" default="true">Shows the caret.</ApiRow>
   <ApiRow name="keepCursor" type="boolean" default="true">Keeps the caret after the last phrase is typed.</ApiRow>

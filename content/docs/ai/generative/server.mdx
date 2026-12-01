@@ -1,33 +1,51 @@
 ---
 title: Server
 metaTitle: Generate Prompts and Validate Honest AI UI Output
-description: Use the local library spec to instruct a model, validate complete programs, and wrap provider streams with optional repair.
+description: Tell the model which components it may use, and check what it wrote before you trust it.
 lastModified: "2026-10-12"
 ---
 
-Use the JSON spec on the server and the corresponding component library on the client. The spec contains signatures and schemas without importing React components. It gives the model and validator the same contract the renderer uses.
+Your server does two jobs: it gives the model instructions, and it can check or repair the program the model wrote. Both read a JSON spec of your component library, so no React runs on the server.
+
+Only the first job is required. Use validation when an invalid program must not reach the page as a finished reply.
 
 ## Generate the model prompt
 
-For an application layout, use `spec.json`:
+For generated interfaces in your app, use `spec.json`:
 
 ```ts
 import spec from "@/lib/generative/spec.json"
-import { generateSystemPrompt, createParser } from "@/lib/generative/runtime/core"
+import { generateSystemPrompt } from "@/lib/generative/runtime/core"
 
-export const systemPrompt = generateSystemPrompt({ library: spec })
-export const parser = createParser(spec.schema, spec.root)
+const system = generateSystemPrompt({ library: spec })
+
+export async function POST(request: Request) {
+  const { prompt } = await request.json()
+  const stream: ReadableStream = await streamFromYourModel({ system, prompt })
+  return new Response(stream, { headers: { "Content-Type": "text/plain; charset=utf-8" } })
+}
 ```
 
-Send `systemPrompt` as instructions to your model alongside the user's request. Your model client and endpoint remain part of your application. Return the generated Honest AI Lang to the [renderer](/docs/ai/generative/renderer#stream-a-response).
+`streamFromYourModel` is your own model call. It returns the reply as a stream of encoded text, which [Renderer](/docs/ai/generative/renderer#stream-a-response) draws as it arrives.
 
-For `GenerativeChat`, use `chat-spec.json` instead. It describes `honestChatLibrary` and carries that library's prompt options, so the generated prompt asks for a Markdown reply with fenced `honestai` blocks, the [reply format](/docs/ai/generative/chat#reply-format) the chat renders. The two libraries are not interchangeable: mixing a spec with the other library can produce validation errors.
+For `GenerativeChat`, use `chat-spec.json` instead. Its prompt asks for the [chat reply format](/docs/ai/generative/chat#reply-format). Do not mix a spec with the other library.
 
-The locally generated prompt includes the library's component signatures. Add tool descriptions or application rules through `promptOptions` when your renderer supplies the corresponding tools. Do not describe operations your app cannot execute.
+Change what the prompt covers with `promptOptions`:
+
+| Option | Effect |
+| --- | --- |
+| `additionalRules` | Adds your own rules, such as a tone or a limit. |
+| `examples` | Adds example programs. |
+| `preamble` | Replaces the opening instructions. |
+| `bindings` | Teaches [variables](/docs/ai/generative/state), `@Set`, and `@Reset`. Off for the app library unless you set it or pass `tools`. On for chat. |
+| `tools` | Describes the [functions](/docs/ai/generative/tools#describe-the-same-tools-to-the-model) a program may call. |
+| `builtinFunctions` | Lists functions such as `@Sum`. On with `bindings` or `tools`. |
+| `editMode` | Asks for only the lines that changed. |
+| `inlineMode` | Lets the model answer in text, with a program only when needed. |
 
 ## Validate a complete program
 
-Install `generative-server` to use the validation helper. The OpenAI entry point exposes it under `completions`:
+Install `generative-server`. This checks a program on your server and makes no network request:
 
 ```ts
 import spec from "@/lib/generative/spec.json"
@@ -44,43 +62,35 @@ export async function validateProgram(generation: string) {
 }
 ```
 
-With no repair callback, this runs local validation only. It makes no network request.
-
 | Status | Meaning |
 | --- | --- |
-| `already_valid` | The original program passed validation |
-| `fixed` | A repair callback returned a program that passed local validation |
-| `fix_failed` | The program is still invalid; `content` is `null` and `unfixedErrors` contains diagnostics |
+| `already_valid` | The program passed |
+| `fixed` | Your repair function returned a program that passed |
+| `fix_failed` | Still invalid. `content` is `null` and `unfixedErrors` says why |
 
 ## Supply your own repair
 
-To correct invalid output, supply a function that calls your chosen model and returns a program. This factory accepts that function explicitly:
+To have a model correct an invalid program, pass a function that calls it:
 
 ```ts
 import spec from "@/lib/generative/spec.json"
-import {
-  createAutofix,
-  type RepairRequest,
-} from "@/lib/generative/runtime/server/openai"
+import { createAutofix } from "@/lib/generative/runtime/server/openai"
 
-export function createProgramValidator(
-  repairProgram: (request: RepairRequest) => Promise<string>,
-) {
-  return createAutofix({
-    library: spec,
-    maxAttempts: 2,
-    repair: repairProgram,
-  }).completions
-}
+export const validator = createAutofix({
+  library: spec,
+  maxAttempts: 2,
+  repair: async ({ generation, diagnostics, systemPrompt, signal }) =>
+    askYourModelToFix({ generation, diagnostics, systemPrompt, signal }),
+}).completions
 ```
 
-The callback receives the current `generation`, local `diagnostics`, `systemPrompt`, recent text `messages`, attempt number, and optional abort `signal`. Use those inputs to ask your model for corrected source. Each returned candidate is parsed again locally; a model's claim that it fixed the output is not accepted as validation.
+`askYourModelToFix` is your own call, and returns the corrected program as text. It can also read `messages` and `attempt`. Each answer is checked again.
 
-The default is two attempts, configurable from one to three. Input and returned candidates are limited to 100,000 characters. Cancellation, callback failures, and oversized output reject the request; handle them separately from a `fix_failed` result. There is no built-in repair service or API key requirement.
+`maxAttempts` is 2 by default, and can be 1 to 3. Programs can be up to 100,000 characters. A cancelled or failed repair rejects, so handle it apart from `fix_failed`.
 
 ## Validate a provider stream
 
-The stream wrapper delays a successful UI completion until validation finishes. This helper accepts native OpenAI Chat Completions chunks from your model client:
+This wraps a stream of OpenAI Chat Completions chunks and holds back the successful ending until the program is checked:
 
 ```ts
 import type { ChatCompletionChunk } from "openai/resources/chat/completions"
@@ -97,20 +107,41 @@ export function validateChatStream(
 }
 ```
 
-Consume the returned `chunks`, or return its `toResponse()` from your route for Server-Sent Events. Choose one: the stream has a single consumer. `result` settles after consumption finishes and can be `null` if the stream contained no UI program to validate. Persist the validated result's `content` when present, rather than joining every emitted delta; repair can append corrected statements.
+Return its `toResponse()` from your route, or read its `chunks` yourself, but not both. `result` is ready when the stream ends, and is `null` when there was no program to check. Save `result.content`, not the joined pieces, because a repair can add corrected lines.
 
-If validation cannot repair a streamed UI program, the wrapper fails the stream. Connect that failure to the chat's error state instead of treating an interrupted stream as a successful answer.
+When a program cannot be repaired, the stream fails. Show that as an error.
 
-| Server import | Exports |
+Choose the import for your provider. Each path starts with `@/lib/generative/`. The output must match the chat's [stream adapter](/docs/ai/generative/chat#match-your-endpoint-to-the-adapter).
+
+| Import | Use |
 | --- | --- |
-| `runtime/server/openai` | `createAutofix(...).completions`, message conversion, and history persistence helpers |
-| `runtime/server/vercel` | `createAutofix(...).ai` for Vercel AI SDK UI message streams |
-| `runtime/server/langgraph` | LangGraph history conversion and persistence helpers |
-
-Use these paths under `@/lib/generative/`. Match the emitted stream protocol to the [client adapter](/docs/ai/generative/chat#match-your-endpoint-to-the-adapter).
+| `runtime/server/openai` | `createAutofix(...).completions`, message conversion, and saving history |
+| `runtime/server/vercel` | `createAutofix(...).ai` for Vercel AI SDK message streams |
+| `runtime/server/langgraph` | LangGraph message conversion and saving history |
 
 ## Tools and authorization
 
-Register server tools through `createToolExecutor` in `runtime/server/tools/execute`. Registered handlers run locally. Generated scripts require an explicit `executeScript` sandbox callback; the helper does not evaluate generated JavaScript in your application process.
+Register the functions a program may call on your server:
 
-Validate tool arguments and authorize access using server-derived user context. A component schema establishes the input shape, not permission. Keep model credentials on the server and implement storage access, retention, and deletion in your application.
+```ts
+import { createToolExecutor } from "@/lib/generative/runtime/server/tools/execute"
+
+const tools = createToolExecutor<{ userId: string }>({
+  tools: {
+    list_orders: {
+      description: "Orders for the signed-in customer",
+      parameters: { type: "object", properties: {} },
+      execute: async (args, { context, signal }) => listOrders(context.userId, signal),
+    },
+  },
+})
+
+const orders = await tools.execute(
+  { name: "list_orders", arguments: {} },
+  { context: { userId: session.userId } },
+)
+```
+
+`listOrders` and `session` are your own code. `execute` stops after 60 seconds unless you set `timeoutMs`. It never runs generated code in your process. Scripts need your own sandbox, passed as `executeScript`.
+
+Take the user from your session, never from the model's arguments, and check every argument. A schema describes the shape of the input, and grants no permission.

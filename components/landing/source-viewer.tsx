@@ -1,7 +1,7 @@
 "use client"
 
 import { ScrollArea } from "@base-ui/react/scroll-area"
-import { useEffect, useRef, useState } from "react"
+import { useEffect, useRef, useState, type RefObject } from "react"
 
 import { InstallCommand } from "@/components/landing/install-command"
 import styles from "@/components/landing/landing.module.css"
@@ -77,6 +77,7 @@ function SliderPreview() {
         <span className="tabular-nums">{value}%</span>
       </div>
       <Slider
+        className="-mx-2.5 w-auto!"
         getAriaLabel={() => "Opacity"}
         onValueChange={(next) => setValue(Array.isArray(next) ? next[0] : next)}
         value={value}
@@ -97,7 +98,7 @@ function SwitchPreview() {
 
 function TablePreview() {
   return (
-    <div className="w-full max-w-md">
+    <div className={styles.tableStage}>
       <Table>
         <TableHeader>
           <TableRow>
@@ -142,10 +143,83 @@ const PREVIEWS: Record<string, (props: { className: string }) => React.ReactNode
   table: TablePreview,
 }
 
+/** How long a wire keeps following, so it stays on a component that is still growing. */
+const FOLLOW_MS = 700
+
+/**
+ * One dotted wire from the component to each edited line in view. It is drawn
+ * from where those two really are, so it moves with the file and the edit.
+ */
+function Wires({ panel, on, count }: { panel: RefObject<HTMLDivElement | null>; on: number[]; count: number }) {
+  const ref = useRef<SVGSVGElement>(null)
+
+  useEffect(() => {
+    const svg = ref.current
+    const root = panel.current
+    const viewport = root?.querySelector<HTMLElement>("[data-edits]")
+    const stage = root?.querySelector<HTMLElement>("[data-preview]")
+    const code = viewport?.closest<HTMLElement>("[data-code]")
+    if (!svg || !root || !viewport || !stage || !code) return
+    let frame = 0
+    let until = performance.now() + FOLLOW_MS
+
+    const draw = () => {
+      const base = root.getBoundingClientRect()
+      const from = (stage.firstElementChild ?? stage).getBoundingClientRect()
+      const view = viewport.getBoundingClientRect()
+      const x1 = from.right - base.left + 14
+      const y1 = from.top + from.height / 2 - base.top
+      const x2 = code.getBoundingClientRect().left - base.left
+      ;[...svg.children].forEach((group, index) => {
+        const mark = on.includes(index) && viewport.querySelector(`[data-edit="${index}"]`)?.closest("[data-line]")
+        const line = mark ? mark.getBoundingClientRect() : null
+        const y = line ? line.top + line.height / 2 : 0
+        const shown = line !== null && y > view.top + 6 && y < view.bottom - 6 && x2 - x1 > 40
+        ;(group as SVGElement).style.opacity = shown ? "1" : "0"
+        if (!shown) return
+        const y2 = y - base.top
+        const bend = x1 + (x2 - x1) * 0.5
+        group.querySelector("path")?.setAttribute("d", `M${x1} ${y1}C${bend} ${y1} ${bend} ${y2} ${x2} ${y2}`)
+        group.querySelector("circle")?.setAttribute("transform", `translate(${x2} ${y2})`)
+      })
+      frame = performance.now() < until ? requestAnimationFrame(draw) : 0
+    }
+    const follow = () => {
+      until = performance.now() + FOLLOW_MS
+      if (!frame) frame = requestAnimationFrame(draw)
+    }
+
+    follow()
+    const sized = new ResizeObserver(follow)
+    sized.observe(root)
+    sized.observe(stage.firstElementChild ?? stage)
+    viewport.addEventListener("scroll", follow, { passive: true })
+    viewport.addEventListener("click", follow)
+    return () => {
+      cancelAnimationFrame(frame)
+      sized.disconnect()
+      viewport.removeEventListener("scroll", follow)
+      viewport.removeEventListener("click", follow)
+    }
+  }, [on, panel])
+
+  return (
+    <svg aria-hidden="true" className={styles.wires} ref={ref}>
+      {Array.from({ length: count }, (_, index) => (
+        <g key={index} style={{ opacity: 0 }}>
+          <path />
+          <circle r="5" />
+        </g>
+      ))}
+    </svg>
+  )
+}
+
 function Source({ item }: { item: SourceItem }) {
   const [on, setOn] = useState<number[]>([0])
   const [full, setFull] = useState(false)
   const viewportRef = useRef<HTMLDivElement>(null)
+  const panelRef = useRef<HTMLDivElement>(null)
   const [target, setTarget] = useState({ edit: 0, smooth: false })
   const Preview = PREVIEWS[item.name]
   const className = on.map((index) => item.edits[index]?.preview).join(" ")
@@ -158,7 +232,8 @@ function Source({ item }: { item: SourceItem }) {
     const top = mark.getBoundingClientRect().top - viewport.getBoundingClientRect().top + viewport.scrollTop
     const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches
     viewport.scrollTo({
-      top: top - viewport.clientHeight / 2 + 40,
+      // Land on a whole line: 22px each, below 14px of padding.
+      top: Math.max(Math.round((top - viewport.clientHeight / 2 + 26) / 22) * 22 + 14, 0),
       behavior: target.smooth && !still ? "smooth" : "instant",
     })
   }, [target, full])
@@ -169,10 +244,12 @@ function Source({ item }: { item: SourceItem }) {
   }
 
   return (
-    <>
-      <div className={styles.sourcePreview}>
-        <div className={cn(styles.sourceStage, className)}>
+    <div className={styles.sourceInner} ref={panelRef}>
+      <div className={styles.sourcePreview} style={{ "--edits": on.length } as React.CSSProperties}>
+        <div className={cn(styles.sourceStage, item.name !== "dialog" && className)} data-preview="">
           <Preview className={className} />
+          {/* A new key is a new ring: every edit sends one out from the component. */}
+          <span aria-hidden="true" className={styles.ring} key={on.join()} />
         </div>
         <div aria-label={`Edits to ${item.title}`} className={styles.edits} role="group">
           {item.edits.map((edit, index) => (
@@ -183,7 +260,7 @@ function Source({ item }: { item: SourceItem }) {
           ))}
         </div>
       </div>
-      <div className={styles.code}>
+      <div className={styles.code} data-code="">
         <div className={styles.codeBar}>
           <code>components/ui/{item.name}.tsx</code>
           <button
@@ -203,6 +280,11 @@ function Source({ item }: { item: SourceItem }) {
             className={styles.codeScroll}
             data-edits={on.join(" ")}
             data-full={full || undefined}
+            // One fold opens where it is; the button above opens them all.
+            onClick={(event) => {
+              const fold = (event.target as Element).closest("u")
+              if (fold && window.getSelection()?.isCollapsed) fold.toggleAttribute("data-open")
+            }}
             ref={viewportRef}
             role="region"
             style={{ "--first-line": item.first - 1 } as React.CSSProperties}
@@ -214,7 +296,8 @@ function Source({ item }: { item: SourceItem }) {
         </ScrollArea.Root>
         <InstallCommand command={`npx honestui@latest add ${item.name}`} />
       </div>
-    </>
+      <Wires count={item.edits.length} on={on} panel={panelRef} />
+    </div>
   )
 }
 

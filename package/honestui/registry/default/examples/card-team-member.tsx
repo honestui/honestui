@@ -7,7 +7,7 @@ import { Badge } from "@/registry/default/ui/badge"
 import { Button } from "@/registry/default/ui/button"
 import {
   Card,
-  CardContent,
+  CardPanel,
   CardFooter,
   CardHeader,
   CardTitle,
@@ -17,12 +17,12 @@ export default function CardTeamMember() {
   return (
     <Card className="w-full max-w-xs gap-5">
       <CardHeader className="flex flex-row items-start gap-4">
-        <Avatar className="size-12 border">
+        <Avatar size="7">
           <AvatarImage
             src="https://images.unsplash.com/photo-1517841905240-472988babdf9?w=96&h=96&fit=crop"
-            alt="Riley Scott"
+            alt=""
           />
-          <AvatarFallback>RS</AvatarFallback>
+          <AvatarFallback aria-hidden="true">RS</AvatarFallback>
         </Avatar>
         <div className="min-w-0 flex-1">
           <div className="flex items-start justify-between gap-3">
@@ -34,7 +34,7 @@ export default function CardTeamMember() {
           </div>
         </div>
       </CardHeader>
-      <CardContent className="space-y-4">
+      <CardPanel className="space-y-4">
         <p className="text-sm leading-relaxed text-muted-foreground">
           Owns onboarding, activation, and roadmap planning for the growth
           product team.
@@ -44,7 +44,7 @@ export default function CardTeamMember() {
           <Badge variant="secondary">Research</Badge>
           <Badge variant="secondary">Roadmap</Badge>
         </div>
-      </CardContent>
+      </CardPanel>
       <CardFooter className="gap-2">
         <Button className="flex-1" size="sm">
           Message

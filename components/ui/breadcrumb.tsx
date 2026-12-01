@@ -117,8 +117,12 @@ function BreadcrumbSeparator({
 
 function BreadcrumbEllipsis({
   className,
+  label = "More",
   ...props
-}: React.ComponentProps<"span">) {
+}: React.ComponentProps<"span"> & {
+  /** Read by screen readers in place of the dots. */
+  label?: string
+}) {
   return (
     <span
       data-slot="breadcrumb-ellipsis"
@@ -129,7 +133,7 @@ function BreadcrumbEllipsis({
       {...props}
     >
       <MoreHorizontal aria-hidden="true" className="size-4" />
-      <span className="sr-only">More</span>
+      <span className="sr-only">{label}</span>
     </span>
   )
 }

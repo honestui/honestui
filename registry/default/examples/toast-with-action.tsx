@@ -9,25 +9,24 @@ export default function ToastWithAction() {
       variant="secondary"
       onClick={() => {
         const id = toastManager.add({
-          title: "Action performed",
-          description: "You can undo this action.",
-          type: "success",
+          title: "Invoice archived",
+          description: "INV-1042 moved to the archive.",
+          timeout: 10000,
           actionProps: {
             children: "Undo",
             onClick: () => {
               toastManager.close(id)
               toastManager.add({
-                title: "Action undone",
-                description: "The action has been reverted.",
-                type: "info",
+                title: "Invoice restored",
+                description: "INV-1042 is back in your list.",
+                type: "success",
               })
             },
           },
-          timeout: 1000000,
         })
       }}
     >
-      Perform Action
+      Archive invoice
     </Button>
   )
 }

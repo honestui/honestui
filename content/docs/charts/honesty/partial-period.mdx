@@ -17,9 +17,19 @@ The last point on most time series is a period that has not ended. Twenty-six da
 Name the first open category with `x`. It and every later category are drawn as in progress.
 
 ```tsx
-import { LineChart } from "honestui/charts";
+import { LineChart, type ChartConfig } from "honestui/charts";
 
-<LineChart data={data} config={chartConfig} xDataKey="month">
+const data = [
+  { month: "Sep", revenue: 412 },
+  { month: "Oct", revenue: 428 },
+  { month: "Nov", revenue: 371 },
+];
+
+const chartConfig = {
+  revenue: { label: "Revenue ($k)", colors: { light: ["#2563eb"], dark: ["#60a5fa"] } },
+} satisfies ChartConfig;
+
+<LineChart data={data} config={chartConfig} xDataKey="month" className="h-72 w-full">
   <LineChart.XAxis dataKey="month" />
   <LineChart.YAxis />
   <LineChart.Tooltip />
@@ -39,17 +49,31 @@ When the x values are dates, let the chart find the open period instead. Pass `p
 
 `period` reads ISO date strings such as `"2026-11"` or `"2026-11-26"`, timestamps, and `Date` objects. Category labels such as `"Nov"` cannot be dated, so name those with `x`.
 
+## Examples
+
+### Area chart
+
+The line is dashed and the fill is lighter inside the open month.
+
+<ComponentPreview title="<AreaChart.PartialPeriod />" name="ex-partial-period-echarts-area-chart" />
+
+### Bar chart
+
+The open bars are hatched, and their slots are shaded.
+
+<ComponentPreview title="<BarChart.PartialPeriod />" name="ex-partial-period-echarts-bar-chart" />
+
+### Combo chart
+
+Bars and lines in the open month are marked together.
+
+<ComponentPreview title="<ComboChart.PartialPeriod />" name="ex-partial-period-echarts-combo-chart" />
+
 ## Behavior to know about
 
 - **Statuses you set win.** The period only changes values that have no status or are `measured`. A value you marked `estimated`, `forecast`, or `missing` with [Data Status](/docs/charts/data-status) keeps its own style.
 - **One entry in the key.** The period has its own key entry, so the key does not also list "Provisional" for the values inside it. In the tooltip, the period's label replaces "Provisional" on those rows.
-- **No projection.** The chart never extends an open period to a full-period estimate. If you have a pace projection, add it as rows with a `forecast` status, and it is drawn with long dashes after the period.
-- **Bars.** On a bar chart, the open bars take the hatched provisional fill, and the shaded region starts half a category before the first open bar.
-- **Areas.** On an area chart, only the stroke is dashed. The fill inside the period is lighter.
-
-## Accessibility
-
-The default `ariaLabel` ends with the period label and its first category, for example "Month to date from Nov." The key entry carries the period's explanation for screen readers, and the tooltip note gives the progress as text.
+- **Projections.** If you have a full-period estimate, add it as rows with a `forecast` status. It is drawn with long dashes.
 
 ## Changing the text
 
@@ -63,21 +87,11 @@ Pass these fields in `honestyText` on the chart root. See [Honest Charts](/docs/
 
 Use `note` on the part to replace the tooltip note for one chart.
 
-## Examples
+## Accessibility
 
-### Area chart
+The default `ariaLabel` ends with the period label and its first category, for example "Month to date from Nov." The key entry carries the period's explanation for screen readers, and the tooltip note gives the progress as text.
 
-<ComponentPreview title="<AreaChart.PartialPeriod />" name="ex-partial-period-echarts-area-chart" />
-
-### Bar chart
-
-<ComponentPreview title="<BarChart.PartialPeriod />" name="ex-partial-period-echarts-bar-chart" />
-
-### Combo chart
-
-<ComponentPreview title="<ComboChart.PartialPeriod />" name="ex-partial-period-echarts-combo-chart" />
-
-## API Reference
+## API reference
 
 <ApiHeading>PartialPeriod</ApiHeading>
 

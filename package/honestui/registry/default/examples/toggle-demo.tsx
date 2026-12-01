@@ -1,28 +1,26 @@
-import { Bold as BoldIcon, Italic as ItalicIcon } from "honestui/icons";
+import {
+  Bold as BoldIcon,
+  Italic as ItalicIcon,
+  Underline as UnderlineIcon,
+} from "honestui/icons"
 
-import { Toggle, ToggleGroup } from "@/registry/default/ui/toggle";
+import { Toggle, ToggleGroup } from "@/registry/default/ui/toggle"
 
 export default function ToggleDemo() {
   return (
-    <div className="grid gap-4">
-      <div className="flex flex-wrap items-center gap-3">
-        <Toggle defaultPressed>Preview</Toggle>
-        <Toggle size="sm">Compact</Toggle>
-        <Toggle size="lg">Large</Toggle>
-        <Toggle disabled>Unavailable</Toggle>
-      </div>
-      <ToggleGroup
-        defaultValue={["bold", "italic"]}
-        multiple
-        aria-label="Text formatting"
-      >
+    <div className="flex flex-wrap items-center gap-6">
+      <Toggle defaultPressed>Show grid</Toggle>
+      <ToggleGroup defaultValue={["bold"]} multiple aria-label="Text style">
         <Toggle value="bold" aria-label="Bold">
           <BoldIcon aria-hidden="true" />
         </Toggle>
         <Toggle value="italic" aria-label="Italic">
           <ItalicIcon aria-hidden="true" />
         </Toggle>
+        <Toggle value="underline" aria-label="Underline">
+          <UnderlineIcon aria-hidden="true" />
+        </Toggle>
       </ToggleGroup>
     </div>
-  );
+  )
 }

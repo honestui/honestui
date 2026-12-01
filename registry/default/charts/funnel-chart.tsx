@@ -1,6 +1,7 @@
 "use client";
 
 import {
+  ChartIcons,
   resolveTooltipPosition,
   tooltipIndicatorHtml,
   tooltipRow,
@@ -43,12 +44,13 @@ import {
 } from "echarts/charts";
 import { motion, useReducedMotion } from "motion/react";
 import { CanvasRenderer } from "echarts/renderers";
+import { LabelLayout } from "echarts/features";
 import type { ComposeOption } from "echarts/core";
 import * as echarts from "echarts/core";
 
 export type { ChartConfig, TooltipPosition, TooltipRoundness, TooltipVariant };
 
-echarts.use([BarChartModule, FunnelChartModule, GridComponent, TooltipComponent, CanvasRenderer]);
+echarts.use([BarChartModule, FunnelChartModule, GridComponent, TooltipComponent, LabelLayout, CanvasRenderer]);
 
 type EChartsInstance = ReturnType<typeof echarts.init>;
 type EChartsOption = ComposeOption<
@@ -63,6 +65,9 @@ const DROP_OFF_ALPHA = 0.16;
 // Room a drop-off label needs inside its ghost: its height on columns, its
 // width on rows.
 const MIN_DROP_OFF_LABEL_PX = { vertical: 18, horizontal: 40 };
+
+// Space between the stages of a tapered funnel.
+const TAPERED_GAP = 2;
 
 export type FunnelVariant = "stepped" | "tapered";
 export type FunnelLayout = "vertical" | "horizontal";
@@ -257,6 +262,7 @@ type BuildContext = {
   tooltip: TooltipSlot;
   resolved: ResolvedColors;
   plotSize: { width: number; height: number };
+  canvasSize: { width: number; height: number };
 };
 
 function createTooltipFormatter(ctx: BuildContext) {
@@ -271,7 +277,7 @@ function createTooltipFormatter(ctx: BuildContext) {
     const label = typeof item?.label === "string" ? item.label : dataKey;
     const rows = [
       tooltipRow({
-        indicatorHtml: tooltipIndicatorHtml(colorKey, getColorsCount(config[colorKey] ?? {})),
+        indicatorHtml: tooltipIndicatorHtml(colorKey, getColorsCount(config[colorKey] ?? {}), config[colorKey]?.icon),
         labelText: label,
         valueText: format(stage.value),
         dimmed: "",
@@ -479,12 +485,59 @@ function steppedOption(ctx: BuildContext): EChartsOption {
   } as EChartsOption;
 }
 
+type Rect = { x: number; y: number; width: number; height: number };
+
+/**
+ * Moves a tapered funnel's label off any stage it would cover. The sides slope,
+ * so a label placed at the middle of a steep stage can reach into it.
+ */
+function clearOfStages(
+  params: { labelRect: Rect; labelLinePoints?: number[][] },
+  plot: Rect,
+  values: number[],
+  max: number,
+  isHorizontal: boolean,
+) {
+  const { labelRect, labelLinePoints } = params;
+  const [start, length, crossSize] = isHorizontal
+    ? [plot.x, plot.width, plot.height]
+    : [plot.y, plot.height, plot.width];
+  const step = (length + TAPERED_GAP) / values.length;
+  const sizeOf = (value = 0) => (0.08 + (value / max) * 0.92) * crossSize;
+  const halfAt = (position: number) => {
+    const index = Math.min(Math.max(Math.floor((position - start) / step), 0), values.length - 1);
+    const t = Math.min(Math.max((position - start - index * step) / (step - TAPERED_GAP), 0), 1);
+    const from = sizeOf(values[index]);
+    return (from + (sizeOf(values[index + 1]) - from) * t) / 2;
+  };
+  const from = isHorizontal ? labelRect.x : labelRect.y;
+  const to = from + (isHorizontal ? labelRect.width : labelRect.height);
+  // The sides are straight within a stage, so the widest point is an end of
+  // the label or a stage edge between its ends.
+  const edges = values.map((_, index) => start + index * step).filter((edge) => edge > from && edge < to);
+  const half = Math.max(...[from, to, ...edges].map(halfAt));
+
+  if (isHorizontal) {
+    const bottom = plot.y + plot.height / 2 - half - 6;
+    return labelRect.y + labelRect.height > bottom ? { y: bottom - labelRect.height / 2 } : {};
+  }
+  const x = plot.x + plot.width / 2 + half + 8;
+  if (labelRect.x >= x) return {};
+  const line = labelLinePoints?.[0];
+  return { x, labelLinePoints: line ? [line, [x - 5, line[1]]] : undefined };
+}
+
 function taperedOption(ctx: BuildContext): EChartsOption {
   const { stages, layout, funnel, labels, resolved } = ctx;
   const { tokens } = resolved;
   const isHorizontal = layout === "horizontal";
   const formatValue = (value: number) => labels.valueFormatter?.(value) ?? value.toLocaleString();
   const max = Math.max(...stages.map((stage) => stage.value), 1);
+  const { width, height } = ctx.canvasSize;
+  const left = !isHorizontal && labels.present ? width * 0.06 : 8;
+  const right = !isHorizontal && labels.present ? width * 0.38 : 8;
+  const top = isHorizontal && labels.present ? 44 : 8;
+  const plot = { x: left, y: top, width: width - left - right, height: height - top - 8 };
   const series: FunnelSeriesOption = {
     id: "stages",
     type: "funnel",
@@ -493,10 +546,10 @@ function taperedOption(ctx: BuildContext): EChartsOption {
     min: 0,
     max,
     minSize: "8%",
-    gap: 2,
-    left: isHorizontal ? 8 : labels.present ? "6%" : 8,
-    right: isHorizontal ? 8 : labels.present ? "38%" : 8,
-    top: isHorizontal ? (labels.present ? 44 : 8) : 8,
+    gap: TAPERED_GAP,
+    left,
+    right,
+    top,
     bottom: 8,
     cursor: funnel.isClickable ? "pointer" : "default",
     silent: !ctx.tooltip.present && !funnel.isClickable,
@@ -517,6 +570,14 @@ function taperedOption(ctx: BuildContext): EChartsOption {
         value: { color: tokens.mutedForeground, fontSize: 10, lineHeight: 14 },
       },
     },
+    labelLayout: (params) =>
+      clearOfStages(
+        params,
+        plot,
+        stages.map((stage) => stage.value),
+        max,
+        isHorizontal,
+      ),
     labelLine: {
       show: labels.present && !isHorizontal,
       length: 12,
@@ -636,6 +697,7 @@ export function FunnelChart<TData extends Record<string, unknown>>({
       grid,
       tooltip,
       resolved,
+      canvasSize: { width: chart?.getWidth() ?? 0, height: chart?.getHeight() ?? 0 },
       // Approximate plot size, used only to decide whether a drop-off label fits.
       plotSize: {
         width: Math.max((chart?.getWidth() ?? 0) - (layout === "horizontal" ? (labels.present ? 220 : 140) : 16), 0),
@@ -724,6 +786,7 @@ export function FunnelChart<TData extends Record<string, unknown>>({
       aria-busy={isLoading}
     >
       <style dangerouslySetInnerHTML={{ __html: css }} />
+      <ChartIcons config={config} />
       <div className="relative min-h-0 w-full flex-1" role="img" aria-label={ariaLabel ?? defaultAriaLabel}>
         <div ref={mountRef} className="h-full min-h-0 w-full" />
       </div>

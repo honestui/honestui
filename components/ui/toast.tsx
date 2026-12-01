@@ -21,6 +21,29 @@ import { cn } from "@/lib/utils"
 import { buttonVariants } from "@/components/ui/button"
 
 const standardToastManager = Toast.createToastManager()
+// A toast with its own position goes to that corner's manager, because Base UI
+// stacks every toast of one manager together.
+const positionManagers = {
+  "top-left": Toast.createToastManager(),
+  "top-center": Toast.createToastManager(),
+  "top-right": Toast.createToastManager(),
+  "bottom-left": Toast.createToastManager(),
+  "bottom-center": Toast.createToastManager(),
+  "bottom-right": Toast.createToastManager(),
+} satisfies Record<ToastPosition, typeof standardToastManager>
+const TOAST_POSITIONS = Object.keys(positionManagers) as ToastPosition[]
+const allStandardManagers = [
+  standardToastManager,
+  ...Object.values(positionManagers),
+]
+// The mounted provider's position, where standardToastManager shows its toasts.
+let providerPosition: ToastPosition = "bottom-right"
+
+function getStandardManager(position?: ToastPosition) {
+  return position && position !== providerPosition
+    ? positionManagers[position]
+    : standardToastManager
+}
 
 const TOAST_ICONS = {
   loading: LoaderCircleIcon,
@@ -174,10 +197,10 @@ function normalizePromiseOption(option: string | ToastOptions) {
 const toastManager = {
   add(options: ToastOptions) {
     if (options.variant === "gooey") return addGooeyToast(options)
-    return standardToastManager.add(toStandardOptions(options))
+    return getStandardManager(options.position).add(toStandardOptions(options))
   },
   close(id: string) {
-    standardToastManager.close(id)
+    for (const manager of allStandardManagers) manager.close(id)
     gooey.dismiss(id)
   },
   update(id: string, options: ToastUpdateOptions) {
@@ -197,7 +220,10 @@ const toastManager = {
     }
     if (options.variant === "gooey") return
 
-    standardToastManager.update(id, toStandardOptions(options))
+    const standardOptions = toStandardOptions(options)
+    for (const manager of allStandardManagers) {
+      manager.update(id, standardOptions)
+    }
   },
   promise<Value>(
     promiseValue: Promise<Value>,
@@ -218,8 +244,10 @@ const toastManager = {
       })
     }
 
-    return standardToastManager.promise(promiseValue, {
-      loading: toStandardOptions(normalizePromiseOption(options.loading)),
+    const loading = normalizePromiseOption(options.loading)
+    const manager = getStandardManager(options.position ?? loading.position)
+    return manager.promise(promiseValue, {
+      loading: toStandardOptions(loading),
       success: (result: Value) =>
         toStandardOptions(
           normalizePromiseOption(resolvePromiseOption(options.success, result))
@@ -239,18 +267,39 @@ function ToastProvider({
   gooeyOptions,
   ...props
 }: ToastProviderProps) {
+  React.useEffect(() => {
+    providerPosition = position
+  }, [position])
+
   return (
     <Toast.Provider toastManager={standardToastManager} {...props}>
       {children}
       <ToastList position={position} />
+      {TOAST_POSITIONS.map((corner) => (
+        <Toast.Provider
+          key={corner}
+          {...props}
+          toastManager={positionManagers[corner]}
+        >
+          <ToastList position={corner} hideWhenEmpty />
+        </Toast.Provider>
+      ))}
       <GooeyToaster position={gooeyPosition} options={gooeyOptions} />
     </Toast.Provider>
   )
 }
 
-function ToastList({ position = "bottom-right" }: { position: ToastPosition }) {
+function ToastList({
+  position = "bottom-right",
+  hideWhenEmpty = false,
+}: {
+  position: ToastPosition
+  hideWhenEmpty?: boolean
+}) {
   const { toasts } = Toast.useToastManager()
   const isTop = position.startsWith("top")
+
+  if (hideWhenEmpty && toasts.length === 0) return null
 
   return (
     <Toast.Portal data-slot="toast-portal">

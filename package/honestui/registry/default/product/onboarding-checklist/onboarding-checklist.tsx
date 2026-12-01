@@ -414,7 +414,13 @@ function StepItem({
         ) : (
           <span
             role="img"
-            aria-label={isDone ? labels.autoDone : labels.autoPending}
+            aria-label={
+              isDone
+                ? labels.autoDone
+                : step.completion === "auto"
+                  ? labels.autoPending
+                  : labels.notDone
+            }
             data-slot="onboarding-checklist-mark"
             className={cn(
               "flex size-5 shrink-0 items-center justify-center rounded-full",

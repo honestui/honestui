@@ -20,8 +20,7 @@ import { clsx, type ClassValue } from "clsx";
 import { twMerge } from "tailwind-merge";
 
 // Source components: beui.dev/components/agents/message-scroller.
-// Tailwind semantic colors use the host's background, foreground, card,
-// card-foreground, border, muted-foreground and ring tokens.
+// Colors, type and spacing use the Honest UI `--hui-*` tokens.
 function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
 }

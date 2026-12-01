@@ -9,14 +9,14 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { Popover } from "@/components/ui/popover";
+import styles from "@/components/docs/layout/docs-actions.module.css";
 import { CheckIcon, CopyIcon } from "@/assets/icons";
 import { Button } from "@/components/ui/button";
 import { ChevronDown } from "honestui/icons";
 import { Grok } from "honestui/logos";
 import { useClipboard } from "@mantine/hooks";
 import { cn } from "@/lib/utils";
-import { useEffect, useRef, useState } from "react";
+import { COPY_PAGE_STATUS, useCopyPage, type CopyPageState } from "@/components/docs/layout/use-copy-page";
 
 export function DocsCopyButton({
   value,
@@ -137,8 +137,6 @@ const menuItems = {
   ),
 };
 
-type CopyPageState = "idle" | "loading" | "copied" | "error";
-
 const copyPageLabels: Record<CopyPageState, string> = {
   idle: "Copy Page",
   loading: "Loading…",
@@ -147,107 +145,46 @@ const copyPageLabels: Record<CopyPageState, string> = {
 };
 
 export function DocsCopyPage({ url, path }: { url: string; path: string }) {
-  const [copyState, setCopyState] = useState<CopyPageState>("idle");
-  const resetTimerRef = useRef<number | null>(null);
-  const requestRef = useRef<AbortController | null>(null);
-
-  useEffect(
-    () => () => {
-      requestRef.current?.abort();
-      window.clearTimeout(resetTimerRef.current ?? undefined);
-    },
-    [],
-  );
-
-  async function copyPage() {
-    requestRef.current?.abort();
-    window.clearTimeout(resetTimerRef.current ?? undefined);
-
-    const request = new AbortController();
-    requestRef.current = request;
-    setCopyState("loading");
-
-    try {
-      const response = await fetch(`${path}.md`, {
-        headers: { accept: "text/markdown" },
-        signal: request.signal,
-      });
-      const contentType = response.headers.get("content-type") ?? "";
-
-      if (!response.ok || !/^text\/(?:markdown|plain)\b/i.test(contentType)) {
-        throw new Error(`Markdown request failed with status ${response.status}`);
-      }
-
-      await navigator.clipboard.writeText(await response.text());
-      setCopyState("copied");
-      resetTimerRef.current = window.setTimeout(() => setCopyState("idle"), 2000);
-    } catch (error) {
-      if (error instanceof DOMException && error.name === "AbortError") return;
-      setCopyState("error");
-    } finally {
-      if (requestRef.current === request) requestRef.current = null;
-    }
-  }
-
-  const trigger = (
-    <Button
-      variant="secondary"
-      size="sm"
-      aria-label="Open dropdown menu"
-      className="text-muted-foreground hover:text-foreground h-8 w-8 rounded-none border-0 border-l-[0.5px] border-[var(--hui-color-border-base-primary)] bg-transparent p-0! hover:bg-[var(--hui-color-background-base-primary-hover)] focus-visible:ring-0! data-popup-open:[&>svg]:rotate-180"
-    >
-      <ChevronDown aria-hidden="true" className="size-4 transition-transform duration-200 ease-out motion-reduce:transition-none" />
-    </Button>
-  );
+  const { copyState, copyPage } = useCopyPage(path);
 
   return (
-    <Popover>
-      <div className="group/buttons relative flex overflow-hidden rounded-[var(--hui-radius-2)] border-[0.5px] border-[var(--hui-color-border-base-primary)] bg-[var(--hui-color-background-base-primary)] select-none *:data-[slot=button]:focus-visible:relative *:data-[slot=button]:focus-visible:z-10">
-        <Button
-          aria-busy={copyState === "loading"}
-          aria-label={copyState === "error" ? "Copy failed — retry" : undefined}
-          disabled={copyState === "loading"}
-          variant="secondary"
-          size="sm"
-          className="text-muted-foreground hover:text-foreground h-8 rounded-none border-0 bg-transparent px-2! text-xs duration-0 hover:bg-[var(--hui-color-background-base-primary-hover)]"
-          onClick={copyPage}
-        >
-          {copyState === "copied" ? <CheckIcon /> : <CopyIcon />}
-          {/* Stack every label in one grid cell so the button keeps the width of
-              the widest label; otherwise the header's title column reflows when
-              the label changes and the page content jumps. */}
-          <span className="grid">
-            {(Object.keys(copyPageLabels) as CopyPageState[]).map((state) => (
-              <span
-                key={state}
-                aria-hidden={state !== copyState}
-                className={cn("col-start-1 row-start-1", state !== copyState && "invisible")}
-              >
-                {copyPageLabels[state]}
-              </span>
-            ))}
-          </span>
-        </Button>
-        <span className="sr-only" role="status">
-          {copyState === "copied"
-            ? "Page copied to the clipboard."
-            : copyState === "error"
-              ? "The page could not be copied. Try again."
-              : ""}
+    <div className={styles.split}>
+      <button
+        aria-busy={copyState === "loading"}
+        aria-label={copyState === "error" ? "Copy failed — retry" : undefined}
+        className={styles.copy}
+        onClick={copyPage}
+        type="button"
+      >
+        {copyState === "copied" ? <CheckIcon /> : <CopyIcon />}
+        {/* Stack every label in one grid cell so the button keeps the width of
+            the widest label; otherwise the header's title column reflows when
+            the label changes and the page content jumps. */}
+        <span className="grid">
+          {(Object.keys(copyPageLabels) as CopyPageState[]).map((state) => (
+            <span
+              key={state}
+              aria-hidden={state !== copyState}
+              className={cn("col-start-1 row-start-1 text-left", state !== copyState && "invisible")}
+            >
+              {copyPageLabels[state]}
+            </span>
+          ))}
         </span>
-        <DropdownMenu>
-          <DropdownMenuTrigger render={trigger} />
-          <DropdownMenuContent align="end" className="bg-background rounded-lg">
-            {Object.entries(menuItems).map(([key, value]) => (
-              <DropdownMenuItem
-                className="hover:bg-muted/50! text-muted-foreground/80 hover:text-primary! cursor-pointer text-[13px]"
-                key={key}
-                render={value(url, path)}
-              />
-            ))}
-          </DropdownMenuContent>
-        </DropdownMenu>
-      </div>
-    </Popover>
+      </button>
+      <span className="sr-only" role="status">
+        {COPY_PAGE_STATUS[copyState]}
+      </span>
+      <DropdownMenu>
+        <DropdownMenuTrigger aria-label="More ways to use this page" className={styles.more}>
+          <ChevronDown aria-hidden="true" />
+        </DropdownMenuTrigger>
+        <DropdownMenuContent align="end" className="min-w-48 rounded-[14px] p-1.5" sideOffset={8}>
+          {Object.entries(menuItems).map(([key, value]) => (
+            <DropdownMenuItem className={styles.menuItem} key={key} render={value(url, path)} />
+          ))}
+        </DropdownMenuContent>
+      </DropdownMenu>
+    </div>
   );
 }

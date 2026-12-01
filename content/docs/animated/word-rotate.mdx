@@ -1,15 +1,15 @@
 ---
 title: Word Rotate
-description: Cycle words or short phrases in place with a slide, blur, or fade, and glide the width between them.
+description: A word that changes in place every few seconds with a slide, a blur, or a fade.
 ---
 
 <ComponentPreview name="word-rotate-demo" />
 
 ## Overview
 
-Word Rotate swaps one word or short phrase for the next on a timer. The outgoing word leaves as the next one arrives, and the container glides to the new word's width so the surrounding sentence moves smoothly instead of jumping. Use it in headings to show several audiences, uses, or states without listing them all.
+Word Rotate swaps one word or short phrase for the next on a timer, and the sentence around it adjusts smoothly to the new width. Use it in a heading to show several audiences or uses without listing them all.
 
-Three transitions are available: `slide` moves words up through a clipped line, `blur` adds a soft focus pull, and `fade` crossfades in place.
+To type the words out, use [Typewriter](/docs/animated/typewriter). To show a real status, use [Status Pill](/docs/animated/status-pill), which changes when the status does.
 
 ## Installation
 
@@ -20,28 +20,32 @@ Three transitions are available: `slide` moves words up through a clipped line, 
 ```tsx
 import { WordRotate } from "@/components/animated/word-rotate"
 
-<h2>
-  Built for <WordRotate words={["designers", "engineers", "everyone"]} />
-</h2>
+export function Headline() {
+  return (
+    <h2>
+      Built for <WordRotate words={["designers", "engineers", "everyone"]} />
+    </h2>
+  )
+}
 ```
 
-Children work as well, which lets each item carry its own styling:
+Each item stays on one line. On a phone, put the rotating word on its own line if it is long.
 
-```tsx
-<WordRotate variant="blur" pauseOnHover>
-  <span>Syncing</span>
-  <span>Indexing</span>
-  <span className="text-emerald-600">Ready</span>
-</WordRotate>
-```
+## Examples
+
+### Icons, colors, and a pause button
+
+Pass children instead of `words` to style each item. `paused` stops the rotation.
+
+<ComponentPreview name="word-rotate-status" previewClassName="h-auto min-h-[200px]" />
 
 ## Accessibility
 
-By default, screen readers receive the full list once from a visually hidden copy, and the rotating words are hidden from them, so decorative rotation stays silent. Set `announce` when each change is meaningful, such as a status, to announce the current item through a polite live region instead.
+Screen readers get the whole list once, and the changes are silent. Set `announce` to read each change instead. Rotating text that runs for more than five seconds needs a way to stop it: use `pauseOnHover` or a button that sets `paused`.
 
-With reduced motion enabled, items crossfade quickly in place without movement or blur, and the width changes instantly. Rotation continues so the content stays available; pass `paused` to stop it.
+With reduced motion, items crossfade in place and the width changes at once. The rotation continues.
 
-## API Reference
+## API reference
 
 <ApiTable>
   <ApiRow name="words" type="ReactNode[]">Items to cycle through. Children are used when omitted.</ApiRow>

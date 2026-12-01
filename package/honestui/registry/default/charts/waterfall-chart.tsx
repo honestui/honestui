@@ -1,6 +1,7 @@
 "use client";
 
 import {
+  ChartIcons,
   tooltipBaseOption,
   tooltipIndicatorHtml,
   tooltipRow,
@@ -486,7 +487,7 @@ function buildOption(ctx: BuildContext): EChartsOption {
       if (!step) return "";
       const item = config[step.kind];
       const kindLabel = typeof item?.label === "string" ? item.label : step.kind;
-      const indicator = tooltipIndicatorHtml(step.kind, item ? getColorsCount(item) : 1);
+      const indicator = tooltipIndicatorHtml(step.kind, item ? getColorsCount(item) : 1, item?.icon);
       const body =
         step.kind === "total"
           ? tooltipRow({ indicatorHtml: indicator, labelText: kindLabel, valueText: format(step.value), dimmed: "" })
@@ -680,6 +681,7 @@ export function WaterfallChart<TData extends Record<string, unknown>>({
       aria-busy={isLoading}
     >
       <style dangerouslySetInnerHTML={{ __html: css }} />
+      <ChartIcons config={config} />
       <div className="relative min-h-0 w-full flex-1" role="img" aria-label={ariaLabel ?? defaultAriaLabel}>
         <div ref={mountRef} className="h-full min-h-0 w-full" />
       </div>

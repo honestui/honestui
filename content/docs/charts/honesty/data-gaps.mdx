@@ -8,7 +8,7 @@ image: /og/og-image.png
 
 ## Overview
 
-When a pipeline fails for three days, the data has no rows for those days. A line chart joins the day before to the day after, and the outage disappears into a smooth slope. A chart that treats an empty value as zero does the opposite and draws a crash that never happened.
+When data collection fails for three days, the data has no rows for those days. A line chart joins the day before to the day after, and the outage disappears into a smooth slope. A chart that treats an empty value as zero does the opposite and draws a crash that never happened.
 
 Honest UI charts draw neither. An empty value breaks the line. With `gaps`, the chart also shades stretches where nothing was recorded and labels them, and it can find whole rows that are absent from a time series.
 
@@ -25,10 +25,20 @@ Set `gaps` on the chart root to shade every stretch where all series are empty:
 When your data skips rows instead of sending empty values, give the expected interval. The chart inserts the absent rows so the axis keeps even time, then shades them.
 
 ```tsx
-import { LineChart } from "honestui/charts";
+import { LineChart, type ChartConfig } from "honestui/charts";
 
-<LineChart data={data} config={chartConfig} xDataKey="date" gaps={{ interval: "day" }}>
-  <LineChart.XAxis dataKey="date" tickFormatter={dayLabel} />
+const data = [
+  { date: "2026-11-02", signups: 41 },
+  { date: "2026-11-03", signups: 38 },
+  { date: "2026-11-06", signups: 47 },
+];
+
+const chartConfig = {
+  signups: { label: "Signups", colors: { light: ["#2563eb"], dark: ["#60a5fa"] } },
+} satisfies ChartConfig;
+
+<LineChart data={data} config={chartConfig} xDataKey="date" gaps={{ interval: "day" }} className="h-72 w-full">
+  <LineChart.XAxis dataKey="date" />
   <LineChart.YAxis />
   <LineChart.Tooltip />
   <LineChart.Line dataKey="signups" />
@@ -36,6 +46,20 @@ import { LineChart } from "honestui/charts";
 ```
 
 `interval` accepts `"minute"`, `"hour"`, `"day"`, `"week"`, `"month"`, `"quarter"`, or `"year"`, and reads ISO date strings, timestamps, and `Date` objects. Inserted rows hold only the x value, in the same format as the rows around them. To fill rows yourself, for example before passing the data to a table too, use the exported `fillMissingRows(data, xKey, interval)`.
+
+## Examples
+
+### Area chart
+
+A stacked area leaves a hole where nothing was recorded.
+
+<ComponentPreview title='<AreaChart gaps={{ interval: "day" }} />' name="ex-data-gaps-echarts-area-chart" />
+
+### Bar chart
+
+Empty days are hatched and named, so they do not read as zero.
+
+<ComponentPreview title='<BarChart gaps={{ interval: "day" }} />' name="ex-data-gaps-echarts-bar-chart" />
 
 ## Behavior to know about
 
@@ -46,10 +70,6 @@ import { LineChart } from "honestui/charts";
 - **Stacks.** An absent value in a stacked area leaves a hole. The chart does not stack the series above it across the gap.
 - **Category labels.** Interval detection needs dates. Category labels such as `"Mon"` cannot be checked for missing rows.
 
-## Accessibility
-
-The default `ariaLabel` lists the gaps, for example "No data: Jun 3 to Jun 5." Hovering a row inside a gap shows the "No data" note in the tooltip, and the key explains the shaded region.
-
 ## Changing the text
 
 | Field | Default |
@@ -59,17 +79,11 @@ The default `ariaLabel` lists the gaps, for example "No data: Jun 3 to Jun 5." H
 
 `gaps={{ label }}` replaces the label for one chart. See [Honest Charts](/docs/charts/honesty) for the full `honestyText` object.
 
-## Examples
+## Accessibility
 
-### Area chart
+The default `ariaLabel` lists the gaps, for example "No data: Jun 3 to Jun 5." Hovering a row inside a gap shows the "No data" note in the tooltip, and the key explains the shaded region.
 
-<ComponentPreview title='<AreaChart gaps={{ interval: "day" }} />' name="ex-data-gaps-echarts-area-chart" />
-
-### Bar chart
-
-<ComponentPreview title='<BarChart gaps={{ interval: "day" }} />' name="ex-data-gaps-echarts-bar-chart" />
-
-## API Reference
+## API reference
 
 <ApiHeading>Line, Area, Bar, and Combo chart roots</ApiHeading>
 

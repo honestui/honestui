@@ -298,6 +298,7 @@ export function CategoryBar<TData extends Record<string, unknown>>({
             <ChartTooltipItem
               dataKey={activeSegment.key}
               colorsCount={activeSegment.colorsCount}
+              icon={config[activeSegment.key]?.icon}
               label={activeSegment.label}
               value={percent ? formatShare(activeSegment.share) : formatValue(activeSegment.value)}
               // With a custom scale, the segment's range on that scale says more than its share.

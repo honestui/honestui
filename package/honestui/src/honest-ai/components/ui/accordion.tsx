@@ -109,7 +109,7 @@ function AccordionTrigger({
       <AccordionPrimitive.Trigger
         data-slot="accordion-trigger"
         className={cn(
-          "flex flex-1 cursor-pointer items-start justify-between gap-4 rounded-[var(--hui-radius-2)] py-4 text-start text-[var(--hui-color-foreground-base-primary)] [font-size:var(--hui-font-size-control,13px)] [line-height:var(--hui-line-height-regular)] font-medium outline-none hover:[&>svg]:text-[var(--hui-color-foreground-base-primary)] motion-safe:[transition:color_var(--hui-duration-fast)_var(--hui-ease-out)] focus-visible:[outline:var(--hui-focus-ring)] focus-visible:outline-offset-[var(--hui-focus-ring-offset-accent)] disabled:pointer-events-none disabled:text-[var(--hui-color-foreground-base-tertiary)] [&[data-panel-open]>svg]:rotate-180",
+          "flex flex-1 cursor-pointer items-start justify-between gap-4 rounded-[var(--hui-radius-2)] py-4 text-start text-[var(--hui-color-foreground-base-primary)] [font-size:var(--hui-font-size-control,13px)] [line-height:var(--hui-line-height-regular)] font-medium outline-none hover:[&>svg]:text-[var(--hui-color-foreground-base-primary)] motion-safe:[transition:color_var(--hui-duration-fast)_var(--hui-ease-out)] focus-visible:[outline:var(--hui-focus-ring)] focus-visible:outline-offset-[var(--hui-focus-ring-offset-accent)] data-disabled:cursor-not-allowed data-disabled:text-[var(--hui-color-foreground-base-tertiary)] data-disabled:[&>svg]:text-[var(--hui-color-foreground-base-tertiary)] [&[data-panel-open]>svg]:rotate-180",
           className
         )}
         {...props}

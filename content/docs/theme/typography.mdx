@@ -1,11 +1,26 @@
 ---
 title: Typography
-description: Apply Honest UI's font-family, weight, body, title, and technical-text tokens with readable pairings.
+description: The fonts, sizes, weights, and line heights that components share, and how to use your own font.
 ---
 
-Honest UI separates typography into family roles and coordinated scales. Each size has a matching line height and letter spacing value, so text remains consistent across component labels, body copy, headings, and technical content.
+<ComponentPreview name="theme-type-scale" previewClassName="h-auto min-h-[260px]" />
 
-The default family resolves through `--font-geist-sans` and falls back to Arial, then the system sans-serif. You can load [Geist](https://vercel.com/font) in your application or point `--font-geist-sans` at a typeface you already own.
+Each text size comes with a matching line height and letter spacing. Use the three together.
+
+The default font is [Geist](https://vercel.com/font), which you load in your app. Without it, text falls back to Arial.
+
+## Use your own font
+
+Point the theme at any font you have loaded. Components need no changes.
+
+```css
+:root {
+  --font-geist-sans: "Your Product Sans";
+  --hui-font-mono: "Your Product Mono", ui-monospace, monospace;
+}
+```
+
+Set `--hui-font-mono` to a real monospace font if you show code or logs. Do not assume the default is one.
 
 ## Font families
 
@@ -20,18 +35,7 @@ The default family resolves through `--font-geist-sans` and falls back to Arial,
   ]}
 />
 
-Titles and body copy use the same family. Controls use a 14px label size (`--hui-font-size-control`), with 13px for small controls and 12px for extra-small ones.
-
-To provide an application font without changing component code:
-
-```css
-:root {
-  --font-geist-sans: "Your Product Sans";
-  --hui-font-mono: "Your Product Mono", ui-monospace, monospace;
-}
-```
-
-If character alignment matters—for code, tabular output, or logs—do not assume the default `--hui-font-mono` value is monospaced. Override the role with a real monospace family and test the content you display.
+Titles and body text use the same font. Controls use a 14px label size (`--hui-font-size-control`), with 13px for small controls and 12px for extra-small ones.
 
 ## Font weights
 
@@ -45,11 +49,11 @@ If character alignment matters—for code, tabular output, or logs—do not assu
   ]}
 />
 
-Load every weight you use. Honest UI disables synthetic bold and italic through `font-synthesis: none`, so a missing face will not be fabricated by the browser.
+Load every weight you use. `font-synthesis: none` stops the browser from faking a missing bold or italic.
 
 ## Body scale
 
-Use the three tokens for a named step together. The `base` aliases point to the regular body step and are useful where a component needs the default without repeating its specific size name.
+For text and labels. `base` is the same as `regular`.
 
 <TokenTable
   caption="Honest UI body font-size tokens"
@@ -95,7 +99,7 @@ Use the three tokens for a named step together. The `base` aliases point to the 
 
 ## Title scale
 
-The four title steps map to the global `h4` through `h1` styles included by Honest UI. Those selectors use the title family, medium weight, the matching line height, and balanced wrapping.
+Four sizes, used by the global `h4` through `h1` styles with the title font, medium weight, and balanced line breaks.
 
 <TokenTable
   caption="Honest UI title typography tokens"
@@ -118,7 +122,7 @@ The four title steps map to the global `h4` through `h1` styles included by Hone
 
 ## Technical-text scale
 
-The technical scale supplies size, line-height, and tracking pairs. Apply `--hui-font-mono` separately because these tokens do not set the family.
+For code and IDs. These set the size only, so apply `--hui-font-mono` as well.
 
 <TokenTable
   caption="Honest UI technical-text typography tokens"
@@ -141,7 +145,7 @@ The technical scale supplies size, line-height, and tracking pairs. Apply `--hui
 
 ## Tailwind usage
 
-Use arbitrary properties for the complete type recipe. This avoids ambiguity between Tailwind's text-color and font-size utilities:
+Set all the values for a size together:
 
 ```tsx
 <section>
@@ -170,13 +174,10 @@ Use arbitrary properties for the complete type recipe. This avoids ambiguity bet
 </section>
 ```
 
-For Tailwind v4 shorthand, use a type hint when needed: `text-(length:--hui-font-size-regular)` sets font size, while `text-(color:--hui-color-foreground-base-primary)` sets color.
+For shorter forms, see [Tailwind CSS](/docs/theme/tailwind).
 
-## Readability checks
+## Keep text readable
 
-- Keep body copy at a readable size for its context; micro and mini steps are for short supporting text, not long instructions.
-- Pair each size with its named line height and letter spacing instead of mixing steps casually.
-- Do not encode heading structure with size alone. Use semantic heading levels in a logical order, then style them.
-- Let text wrap. Avoid fixed heights on labels, buttons, and fields that break when text is enlarged or translated.
-- Test at 200% and 400% zoom, with browser text-spacing overrides, and with long unbroken content.
-- Use real text rather than text baked into an image, and maintain at least the contrast required by the product's accessibility target.
+- Use the micro and mini sizes for short supporting text only.
+- Choose heading levels by structure, then style them. Size alone does not make a heading.
+- Let text wrap. Fixed heights break when text is translated or enlarged.

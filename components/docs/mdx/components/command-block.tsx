@@ -37,7 +37,9 @@ function CommandBlock({ commands }: CommandBlockProps) {
       <div className="group mt-2 flex flex-col rounded-[8px] bg-[var(--hui-color-background-neutral-primary)] p-1">
         <div className="flex flex-row items-center justify-between pr-1 pl-2">
           <TabsList
+            aria-label="Install command"
             variant="underline"
+            className="no-scrollbar min-w-0 justify-start! gap-3! overflow-x-auto"
             indicatorClassName={cn(
               packageManager === "npm" && "bg-[#C3292F]!",
               packageManager === "yarn" && "bg-[#3592BD]!",
@@ -46,35 +48,35 @@ function CommandBlock({ commands }: CommandBlockProps) {
             )}
           >
             <TabsTab
-              className="h-5! gap-2 px-1.5 hover:bg-transparent! data-active:text-[#C3292F] dark:data-active:text-[#FF6B6B]"
+              className="h-5! gap-1 px-1.5 sm:gap-2 hover:bg-transparent! data-active:text-[#C3292F] dark:data-active:text-[#FF6B6B]"
               value="npm"
             >
-              <NpmIcon className="size-3" />
+              <NpmIcon className="hidden size-3 sm:block" />
               npm
             </TabsTab>
             <TabsTab
-              className="h-5! gap-2 px-1.5 hover:bg-transparent! data-active:text-[#1F6F94] dark:data-active:text-[#3592BD]"
+              className="h-5! gap-1 px-1.5 sm:gap-2 hover:bg-transparent! data-active:text-[#1F6F94] dark:data-active:text-[#3592BD]"
               value="yarn"
             >
-              <YarnIcon className="size-3" />
+              <YarnIcon className="hidden size-3 sm:block" />
               yarn
             </TabsTab>
             <TabsTab
-              className="data-active:text-primary h-5! gap-2 px-1.5 hover:bg-transparent!"
+              className="data-active:text-primary h-5! gap-1 px-1.5 sm:gap-2 hover:bg-transparent!"
               value="bun"
             >
-              <BunIcon className="size-3" />
+              <BunIcon className="hidden size-3 sm:block" />
               bun
             </TabsTab>
             <TabsTab
-              className="h-5! gap-2 px-1.5 hover:bg-transparent! data-active:text-[#8A5D00] dark:data-active:text-[#FAAF18]"
+              className="h-5! gap-1 px-1.5 sm:gap-2 hover:bg-transparent! data-active:text-[#8A5D00] dark:data-active:text-[#FAAF18]"
               value="pnpm"
             >
-              <PnpmIcon className="size-3" />
+              <PnpmIcon className="hidden size-3 sm:block" />
               pnpm
             </TabsTab>
           </TabsList>
-          <CopyButton code={packageCommands[packageManager] + " " + commands.join(" ")} />
+          <CopyButton className="-mt-1" code={packageCommands[packageManager] + " " + commands.join(" ")} />
         </div>
         <div className="no-scrollbar bg-background text-muted-foreground overflow-x-auto rounded-[5px] border-[0.5px] border-[var(--hui-color-border-base-primary)] p-3 text-[13px]">
           {Object.keys(packageCommands).map((manager) => (

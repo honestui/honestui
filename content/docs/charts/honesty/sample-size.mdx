@@ -8,7 +8,7 @@ image: /og/og-image.png
 
 ## Overview
 
-An average from eight survey responses and an average from eight hundred look the same on a chart. The first can swing by twenty points from one week to the next for no reason at all. Readers who cannot see the difference chase noise.
+An average from eight survey responses and an average from eight hundred look the same on a chart. The first can swing by twenty points from one week to the next by chance, and people who cannot see the difference react to noise.
 
 `sampleSizeKey` puts the count beside each value as "n=42". Add `minSampleSize`, and values below it get a dashed ring and a "Fewer than 30" entry in the key, so a thin week reads as thin.
 
@@ -17,15 +17,18 @@ An average from eight survey responses and an average from eight hundred look th
 Put the count in the same row as the value, then name the field on the series:
 
 ```tsx
-import { LineChart } from "honestui/charts";
+import { LineChart, type ChartConfig } from "honestui/charts";
 
 const data = [
   { week: "W1", score: 72, responses: 184 },
   { week: "W2", score: 81, responses: 12 },
-  // ...
 ];
 
-<LineChart data={data} config={chartConfig} xDataKey="week">
+const chartConfig = {
+  score: { label: "Satisfaction", colors: { light: ["#2563eb"], dark: ["#60a5fa"] } },
+} satisfies ChartConfig;
+
+<LineChart data={data} config={chartConfig} xDataKey="week" className="h-72 w-full">
   <LineChart.XAxis dataKey="week" />
   <LineChart.YAxis />
   <LineChart.Tooltip />
@@ -35,17 +38,39 @@ const data = [
 
 With several series, give each its own count field. A scatter chart has one value per point, so it takes `sampleSizeKey` and `minSampleSize` on the root.
 
+## Examples
+
+### Area chart
+
+Conversion rate by week, with the number of trials above each point.
+
+<ComponentPreview title='<AreaChart.Area sampleSizeKey="trials" />' name="ex-sample-size-echarts-area-chart" />
+
+### Bar chart
+
+A bar with too few responses gets a lighter fill and a dashed outline.
+
+<ComponentPreview title='<BarChart.Bar sampleSizeKey="responses" />' name="ex-sample-size-echarts-bar-chart" />
+
+### Combo chart
+
+Each bar carries its count. Stacked bars show it in the tooltip only.
+
+<ComponentPreview title="sampleSizeKey on a combo chart" name="ex-sample-size-echarts-combo-chart" />
+
+### Scatter chart
+
+Points with few reviews get a dashed ring. Counts stay in the tooltip, because scatter plots are dense.
+
+<ComponentPreview title='<ScatterChart sampleSizeKey="reviews" />' name="ex-sample-size-echarts-scatter-chart" />
+
 ## Behavior to know about
 
 - **Labels or tooltip.** `sampleSizeDisplay="label"` writes "n=…" on the plot, which is the default for line, area, bar, and combo charts. `"tooltip"` keeps the plot clean and shows the count only on hover, which is the default for scatter charts.
 - **Thinned labels.** When labels would overlap, the chart shows every second or third one. The tooltip always has the count.
-- **Bars.** The label sits above each bar, or past its end in a horizontal layout. A bar below the minimum gets a dashed outline.
+- **Bars.** The label sits above each bar, or past its end in a horizontal layout. On a stacked bar chart, it sits inside the segment where it fits.
 - **The threshold is yours.** The chart does not decide what a small sample is. Without `minSampleSize`, counts are shown and nothing is flagged.
 - **Missing counts.** A row without a count shows no label and is never flagged.
-
-## Accessibility
-
-The count is part of each tooltip row, and values below the minimum add a note. The key explains the count and the low-sample mark, and when any value falls below the minimum, the default `ariaLabel` ends with the low-sample label, such as "Fewer than 30."
 
 ## Changing the text
 
@@ -59,25 +84,11 @@ The count is part of each tooltip row, and values below the minimum add a note. 
 
 See [Honest Charts](/docs/charts/honesty) for the full `honestyText` object.
 
-## Examples
+## Accessibility
 
-### Area chart
+The count is part of each tooltip row, and values below the minimum add a note. The key explains the count and the low-sample mark, and when any value falls below the minimum, the default `ariaLabel` ends with the low-sample label, such as "Fewer than 30."
 
-<ComponentPreview title='<AreaChart.Area sampleSizeKey="trials" />' name="ex-sample-size-echarts-area-chart" />
-
-### Bar chart
-
-<ComponentPreview title='<BarChart.Bar sampleSizeKey="responses" />' name="ex-sample-size-echarts-bar-chart" />
-
-### Combo chart
-
-<ComponentPreview title="sampleSizeKey on a combo chart" name="ex-sample-size-echarts-combo-chart" />
-
-### Scatter chart
-
-<ComponentPreview title='<ScatterChart sampleSizeKey="reviews" />' name="ex-sample-size-echarts-scatter-chart" />
-
-## API Reference
+## API reference
 
 <ApiHeading>Line, Area, and Bar parts; Combo series; ScatterChart root</ApiHeading>
 

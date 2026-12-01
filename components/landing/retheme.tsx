@@ -175,18 +175,10 @@ function SignUp() {
         <CardDescription>Create an account to start your first workspace.</CardDescription>
       </CardHeader>
       <CardPanel className="flex flex-col gap-4">
-        <div className="grid grid-cols-2 gap-3">
-          <Button className="w-full" variant="outline">
-            <span aria-hidden="true" className="font-semibold">
-              G
-            </span>
-            Google
-          </Button>
-          <Button className="w-full" variant="outline">
-            <GithubIcon aria-hidden="true" />
-            GitHub
-          </Button>
-        </div>
+        <Button className="w-full" variant="outline">
+          <GithubIcon aria-hidden="true" />
+          Continue with GitHub
+        </Button>
         <div className="flex flex-col gap-2">
           <Label htmlFor="landing-email">Email</Label>
           <Input autoComplete="off" id="landing-email" placeholder="you@example.com" type="email" />
@@ -253,6 +245,7 @@ function Notifications() {
         <CardTitle>
           <h3>Notifications</h3>
         </CardTitle>
+        <CardDescription>Choose what you hear about.</CardDescription>
       </CardHeader>
       <CardPanel className="flex flex-col gap-4">
         {NOTICES.map((notice) => (
@@ -268,15 +261,15 @@ function Notifications() {
 
 function Rentals() {
   return (
-    <Card>
+    <Card data-grow="">
       <CardHeader>
         <CardTitle>
           <h3>Bike rentals</h3>
         </CardTitle>
         <CardDescription>Sample monthly data.</CardDescription>
       </CardHeader>
-      <CardPanel>
-        <div className="h-44">
+      <CardPanel className="min-h-0 flex-1">
+        <div className="h-full min-h-44">
           <Late>{() => <LandingAreaChart />}</Late>
         </div>
       </CardPanel>
@@ -293,26 +286,42 @@ function Storage() {
         </CardTitle>
         <CardDescription>6.4 of 10 GB used.</CardDescription>
       </CardHeader>
-      <CardPanel>
+      <CardPanel className="flex flex-col gap-4">
         <Progress aria-label="Storage used" value={64} />
+        <div className="flex justify-between text-sm text-[var(--hui-color-foreground-base-secondary)] tabular-nums">
+          <span>Files 4.1 GB</span>
+          <span>Backups 2.3 GB</span>
+        </div>
       </CardPanel>
     </Card>
   )
 }
 
+const TASKS = ["Write the changelog", "Check keyboard focus", "Tag the release"]
+
 function Launch() {
+  const [done, setDone] = useState(() => TASKS.slice(0, 2))
   return (
     <Card>
       <CardHeader>
         <CardTitle>
           <h3>Launch checklist</h3>
         </CardTitle>
+        <CardDescription>
+          {done.length} of {TASKS.length} done.
+        </CardDescription>
       </CardHeader>
       <CardPanel className="flex flex-col gap-4">
-        <Progress aria-label="Launch checklist" value={67} />
-        {["Write the changelog", "Check keyboard focus", "Tag the release"].map((task, index) => (
+        <Progress aria-label="Launch checklist" value={(done.length / TASKS.length) * 100} />
+        {TASKS.map((task) => (
           <label className="flex items-center gap-3 text-sm" key={task}>
-            <Checkbox defaultChecked={index < 2} /> {task}
+            <Checkbox
+              checked={done.includes(task)}
+              onCheckedChange={(checked) =>
+                setDone((current) => (checked ? [...current, task] : current.filter((value) => value !== task)))
+              }
+            />{" "}
+            {task}
           </label>
         ))}
       </CardPanel>

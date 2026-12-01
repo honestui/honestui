@@ -50,14 +50,14 @@ const chartConfig = {
   },
 } satisfies ChartConfig;
 
-const ORDERS = 1462;
+const TOTAL = chartData.reduce((sum, { value }) => sum + value, 0);
 
 const money = (value: number) => value.toLocaleString("en-US");
 
 export function RevenueMixPieChart() {
   return (
-    <div className="flex h-full w-full items-center gap-3 p-4 sm:gap-6">
-      <div className="relative aspect-square w-[40%] max-w-72 shrink-0">
+    <div className="flex h-full w-full flex-col items-center justify-center gap-3 p-4 sm:flex-row sm:gap-6">
+      <div className="relative aspect-square w-44 shrink-0 sm:w-[40%] sm:max-w-72">
         <PieChart
           data={chartData}
           config={chartConfig}
@@ -78,15 +78,15 @@ export function RevenueMixPieChart() {
 
         <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
           <div className="border-border flex aspect-square w-[56%] flex-col items-center justify-center rounded-full border border-dashed">
-            <span className="text-primary text-lg leading-none font-semibold tracking-tight sm:text-2xl">
-              {money(ORDERS)}
+            <span className="text-primary text-sm leading-none font-semibold tracking-tight sm:text-xl">
+              ${money(TOTAL)}
             </span>
-            <span className="text-muted-foreground mt-1 text-[10px] sm:text-xs">Annual visitors</span>
+            <span className="text-muted-foreground mt-1 text-[10px] sm:text-xs">Annual funding</span>
           </div>
         </div>
       </div>
 
-      <div className="flex min-h-0 min-w-0 flex-1 flex-col justify-center">
+      <div className="flex w-full min-w-0 flex-col justify-center sm:min-h-0 sm:w-auto sm:flex-1">
         {chartData.map(({ channel, label, value, swatch }) => (
           <div key={channel} className="flex items-center gap-2 py-1.5 sm:py-2">
             <span className={cn("size-2.5 shrink-0 rounded-[3px]", swatch)} />

@@ -1,33 +1,15 @@
 ---
 title: Empty
-description: Explain why a section is empty and help people take the next useful action.
+description: A message for a section with nothing in it, saying why and what to do next.
 ---
 
 <ComponentPreview name="empty-demo" />
 
 ## Overview
 
-Use Empty when a section has nothing to show yet: a dashboard before its first project, an inbox at zero, search results that matched nothing, an upload queue waiting for files. An empty state is a conversation, not a dead end — it should say what is missing, why, and what to do next if there is anything to do.
+Empty fills the space where content would be: a list before its first item, an inbox with nothing new, a search that matched nothing. It has a title, a short explanation, and, when there is something to do, a button.
 
-## Anatomy
-
-An empty state can include media, a title, a description, and content such as actions or a supporting input. `EmptyHeader` centers the media, title, and description as one block; `EmptyContent` holds whatever comes next. Omit regions you don't need — some states need no action (`Inbox zero`) and some need no illustration.
-
-The container renders a rounded dashed outline by default, which suits drop targets and placeholders; add `border` alongside it for full dashed borders, as the examples do, or remove both for a plain centered layout.
-
-## Usage guidance
-
-Write the title for the real cause. "No projects yet" tells people the space works and awaits input; "Nothing here" could mean a bug, a filter, or an outage. Match the action to the cause: create when the space is new, clear filters when a query came up empty, retry when data failed to arrive, and offer no button when there is genuinely nothing to do — celebrating an empty inbox beats inventing work for it.
-
-Never show an empty state while content is still loading (use [Skeleton](/docs/components/skeleton)) or when a request failed (show the error and a retry instead). Each of those three situations needs its own message; collapsing them into one "No data" state hides whether the problem will resolve on its own.
-
-## Accessibility
-
-`EmptyTitle` renders a styled `div`, so put a real heading level inside it for people navigating by headings — the same pattern as [Card](/docs/components/card). Keep the description as real text; do not bake the explanation into the illustration.
-
-Treat `EmptyMedia` as decoration: pass `aria-hidden="true"` on decorative icons so screen readers skip straight to the title. The component's stacked backdrop tiles are already hidden from assistive technology. Actions inside `EmptyContent` are ordinary buttons and links — give them specific labels ("Reset filters", not just "OK") because they may be the only controls announced in the region.
-
-Colors come from theme tokens, and the layout reflows cleanly at high zoom; the centered column keeps reading order natural for screen readers top to bottom.
+Show it only when the data has loaded and there is none. While loading, use [Skeleton](/docs/components/skeleton). When loading fails, show an [Alert](/docs/components/alert) with a way to retry.
 
 ## Installation
 
@@ -62,129 +44,101 @@ Colors come from theme tokens, and the layout reflows cleanly at high zoom; the 
 ## Usage
 
 ```tsx
+import { Button } from "@/components/ui/button"
 import {
   Empty,
   EmptyContent,
   EmptyDescription,
   EmptyHeader,
-  EmptyMedia,
   EmptyTitle,
-} from "@/components/ui/empty";
+} from "@/components/ui/empty"
+
+export function NoProjects({ onCreate }: { onCreate: () => void }) {
+  return (
+    <Empty>
+      <EmptyHeader>
+        <EmptyTitle>No projects yet</EmptyTitle>
+        <EmptyDescription>
+          Create a project to organize your work.
+        </EmptyDescription>
+      </EmptyHeader>
+      <EmptyContent>
+        <Button onClick={onCreate}>Create project</Button>
+      </EmptyContent>
+    </Empty>
+  )
+}
 ```
 
-```tsx
-<Empty>
-  <EmptyHeader>
-    <EmptyMedia variant="icon">
-      <Icon />
-    </EmptyMedia>
-    <EmptyTitle>No projects yet</EmptyTitle>
-    <EmptyDescription>Create a project to organize your work.</EmptyDescription>
-  </EmptyHeader>
-  <EmptyContent>
-    <Button>Create project</Button>
-  </EmptyContent>
-</Empty>
-```
+Write the title for the cause, then offer the action that fixes it:
 
-## Don't do this
-
-### Dead ends
-
-```tsx
-// Bad
-<Empty>
-  <EmptyHeader>
-    <EmptyTitle>Nothing here</EmptyTitle>
-  </EmptyHeader>
-</Empty>
-```
-
-```tsx
-// Good
-<Empty className="border">
-  <EmptyHeader>
-    <EmptyMedia variant="icon"><SearchXIcon aria-hidden="true" /></EmptyMedia>
-    <EmptyTitle><h2>No matching filters</h2></EmptyTitle>
-    <EmptyDescription>Try clearing a status or date filter.</EmptyDescription>
-  </EmptyHeader>
-  <EmptyContent>
-    <Button variant="secondary" size="sm">Reset filters</Button>
-  </EmptyContent>
-</Empty>
-```
-
-"Nothing here" leaves every question open: is this a bug, my filters, my permissions, or an empty database? And with no action offered, the only way out is the back button. Name the cause and hand over the next step whenever one exists.
-
-### Blaming the user
-
-```tsx
-// Bad
-<EmptyTitle>You broke it!</EmptyTitle>
-<EmptyDescription>This page crashed because of your filters.</EmptyDescription>
-```
-
-```tsx
-// Good
-<EmptyTitle><h2>No results</h2></EmptyTitle>
-<EmptyDescription>No transactions match these filters right now.</EmptyDescription>
-```
-
-Accusatory copy turns a routine state into an indictment — and it's usually inaccurate, since empty states most often reflect normal circumstances, not user error. Describe the situation neutrally and keep the door open: "no results *yet*", "right now", "with these filters".
-
-### Meaning carried by the picture alone
-
-```tsx
-// Bad
-<EmptyHeader>
-  <EmptyMedia variant="icon"><FolderIcon /></EmptyMedia>
-</EmptyHeader>
-```
-
-```tsx
-// Good
-<EmptyHeader>
-  <EmptyMedia variant="icon"><FolderIcon aria-hidden="true" /></EmptyMedia>
-  <EmptyTitle><h2>No projects yet</h2></EmptyTitle>
-  <EmptyDescription>Create your first project to get started.</EmptyDescription>
-</EmptyHeader>
-```
-
-An unexplained folder icon says something different to everyone and nothing to screen readers. The icon sets tone; the title and description carry the actual message. Mark the media decorative and make the text self-sufficient.
+| Cause | Title | Action |
+| --- | --- | --- |
+| Nothing created yet | "No projects yet" | Create the first one |
+| A search or filter matched nothing | "No refunded invoices" | Clear the filter |
+| Everything is done | "All caught up" | None |
 
 ## Examples
 
-Match the message and recovery action to the reason the content is empty.
-
 ### No matching results
 
-A filter problem with a one-click way back.
+Inside a table, remove the dashed border with `className="border-0"`. The button clears the filter.
 
 <ComponentPreview name="empty-filtered-results" />
 
-### Empty inbox
+### Nothing to do
 
-A genuine achievement with no action attached.
+Leave out `EmptyContent` when there is no useful action.
 
 <ComponentPreview name="empty-inbox-zero" />
 
-### Upload queue
+### With an input
 
-A drop-target state inviting the next file.
+`EmptyContent` can hold a short form. Here `EmptyMedia` shows an avatar instead of an icon tile.
 
-<ComponentPreview name="empty-upload-queue" />
+<ComponentPreview name="empty-invite-team" />
+
+## Anatomy
+
+<Anatomy title="Empty">
+  <AnatomyItem name="Empty" description="The centered area with a dashed border">
+    <AnatomyItem name="EmptyHeader" description="Groups the media and text">
+      <AnatomyItem name="EmptyMedia" description="An icon, avatar, or picture. Optional" />
+      <AnatomyItem name="EmptyTitle" description="What is missing" />
+      <AnatomyItem name="EmptyDescription" description="Why, or what to do" />
+    </AnatomyItem>
+    <AnatomyItem name="EmptyContent" description="Buttons, links, or a short form. Optional" />
+  </AnatomyItem>
+</Anatomy>
+
+## Accessibility
+
+The title is a plain `div`. Put a heading inside it when the section needs one for people who navigate by headings, such as `<EmptyTitle><h2>No projects yet</h2></EmptyTitle>`.
+
+Hide decorative icons with `aria-hidden="true"`, and say everything important in text. Give each button a specific label, such as "Clear filters" rather than "OK".
+
+## Don't do this
+
+### Leave people stuck
+
+```tsx
+// Bad
+<EmptyTitle>Nothing here</EmptyTitle>
+```
+
+```tsx
+// Good
+<EmptyTitle>No matching orders</EmptyTitle>
+<EmptyDescription>No order from March uses this status.</EmptyDescription>
+<Button variant="secondary">Clear filters</Button>
+```
+
+"Nothing here" could mean a bug, a filter, or missing access. Name the cause and offer the next step.
 
 ## API reference
 
-All parts accept native `div` props plus the following:
+Every part accepts `div` props. Only `EmptyMedia` adds one.
 
-| Part | Prop | Values | Default |
-| --- | --- | --- | --- |
-| `Empty` | — | — | — |
-| `EmptyHeader` | — | — | — |
-| `EmptyMedia` | `variant` | `default`, `icon` | `default` |
-| `EmptyTitle` | — | — | — |
-| `EmptyDescription` | — | — | — |
-| `EmptyContent` | — | — | — |
-
-`Empty` provides the centered, dashed-border container. `EmptyHeader` wraps media, title, and description with constrained width and centering. With `variant="icon"`, `EmptyMedia` draws a bordered icon tile flanked by two rotated, `aria-hidden` backdrop tiles. `EmptyTitle` and `EmptyDescription` provide styling only — supply your own heading semantics inside the title. `EmptyContent` constrains actions to a readable measure.
+| Part | Prop | Type | Default | Description |
+| --- | --- | --- | --- | --- |
+| `EmptyMedia` | `variant` | `"default" \| "icon"` | `"default"` | `"icon"` draws a tile behind an icon. `"default"` shows your content as it is. |

@@ -4,7 +4,7 @@ import { AreaChart, type ChartConfig } from "@/registry/default/charts/area-char
 import { cn } from "@/lib/utils";
 import { useState } from "react";
 
-// Scenario: Marathon finish percentiles
+// Scenario: API response time percentiles
 const SERIES = [
   { key: "p99", label: "P99", color: "#D41F12", latest: 204 },
   { key: "p95", label: "P95", color: "#F37A00", latest: 98 },

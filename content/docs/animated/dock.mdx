@@ -1,13 +1,15 @@
 ---
 title: Dock
-description: A compact action dock with a shared animated active indicator.
+description: A compact bar of icons with a highlight that slides to the active one.
 ---
 
 <ComponentPreview name="dock-demo" />
 
 ## Overview
 
-Dock groups a small set of high-frequency destinations or actions. The active pill moves between items using shared-layout motion while item dimensions remain stable.
+Dock is a small floating bar of icons, like the one at the bottom of a phone screen. A soft highlight slides to whichever item is active. Use it for three to six places or modes people switch between often.
+
+For actions with text labels, use a [toolbar](/docs/components/toolbar). For a full set of destinations, use a [navigation menu](/docs/components/navigation-menu).
 
 ## Installation
 
@@ -16,24 +18,52 @@ Dock groups a small set of high-frequency destinations or actions. The active pi
 ## Usage
 
 ```tsx
+"use client"
+
+import { useState } from "react"
+import { House, Settings } from "honestui/icons"
 import { Dock, DockItem, DockSeparator } from "@/components/animated/dock"
 
-<Dock>
-  <DockItem active onClick={openDashboard} aria-label="Dashboard"><Home /></DockItem>
-  <DockSeparator />
-  <DockItem onClick={openPreferences} aria-label="Preferences"><Settings /></DockItem>
-</Dock>
+export function AppDock() {
+  const [view, setView] = useState("home")
+
+  return (
+    <Dock>
+      <DockItem active={view === "home"} onClick={() => setView("home")} aria-label="Home">
+        <House className="size-5" />
+      </DockItem>
+      <DockSeparator />
+      <DockItem active={view === "settings"} onClick={() => setView("settings")} aria-label="Settings">
+        <Settings className="size-5" />
+      </DockItem>
+    </Dock>
+  )
+}
 ```
+
+`Dock` only draws the bar. Position it yourself, for example with `fixed bottom-4`.
+
+## Examples
+
+### Links
+
+Leave out `onClick` and put your own link inside the item. The link carries its own label and focus style. This dock uses a larger `size`.
+
+<ComponentPreview name="dock-links" previewClassName="h-auto min-h-[200px]" />
 
 ## Accessibility
 
-Items with `onClick` render as buttons and expose `aria-pressed` for the active state. Icon-only items require an `aria-label`. Keep the dock to a short, recognizable action set.
+An item with `onClick` is a toggle button that reports whether it is pressed. Give it an `aria-label`. An item without `onClick` adds no role, so the link inside needs its own name and, for the current page, `aria-current="page"`.
 
-## API Reference
+Every item is a separate Tab stop. With reduced motion, the highlight changes place without sliding.
+
+## API reference
 
 <ApiTable>
-  <ApiRow name="size" type="number" default="44">Width and height of each Dock Item in pixels.</ApiRow>
-  <ApiRow name="active" type="boolean">Shows the shared active indicator.</ApiRow>
-  <ApiRow name="onClick" type="() => void">Renders the item as a button and handles activation.</ApiRow>
-  <ApiRow name="aria-label" type="string">Accessible name for an icon-only item.</ApiRow>
+  <ApiRow name="size" type="number" default="40">Width and height of each item in pixels, on `Dock`.</ApiRow>
+  <ApiRow name="active" type="boolean">Shows the highlight, on `DockItem`.</ApiRow>
+  <ApiRow name="onClick" type="() => void">Makes the `DockItem` a button. Leave it out when the item holds its own link or button.</ApiRow>
+  <ApiRow name="aria-label" type="string">Name of a `DockItem` button.</ApiRow>
+  <ApiRow name="children" type="ReactNode" required>Items in the `Dock`, or the content of a `DockItem`.</ApiRow>
+  <ApiRow name="className" type="string">Class for `Dock`, `DockItem`, or `DockSeparator`.</ApiRow>
 </ApiTable>

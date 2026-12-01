@@ -4,7 +4,7 @@ metaTitle: React Marketing Foundation
 description: The type scale, spacing, frames, and product scenes that marketing blocks share.
 ---
 
-Every block installs the foundation with it. Use the same pieces for sections of your own, and they will sit next to the blocks without adjustment.
+The foundation is the set of shared parts behind every marketing block: spacing, type sizes, headings, image frames, and product pictures. Installing a block installs it for you. Add it on its own to build sections that match.
 
 <CliBlock commands={["marketing-foundation"]} />
 
@@ -12,20 +12,22 @@ The files go to `components/marketing/foundation`. Tokens and classes are prefix
 
 ## Pieces
 
-| Piece | Responsibility |
+| Piece | What it does |
 | --- | --- |
 | `MarketingSection` | The space above and below a section, and its surface: `plain`, `wash`, or `inverse` |
 | `MarketingContainer` | The shared edge and gutter: `content` is 1200 pixels, `wide` is 1440, `prose` is 736 |
 | `MarketingHeading` | A heading whose level and size are chosen separately |
 | `SectionHeading` | Eyebrow, title, description, and action, aligned `start`, `center`, or `split` |
 | `ActionGroup`, `TextLink` | One primary action with others that wrap, and a quiet text action |
-| `ProductFrame`, `ProductStage` | The elevated treatment for an interface preview, and the ground it stands on |
+| `ProductFrame`, `ProductStage` | The raised frame around an interface preview, and the background behind it |
 | `StageBackdrop` | Ribbed glass for a stage, in tints of the accent color |
 | `MediaFrame` | Image proportions, a separate mobile crop, a dark version, and a caption |
 | `Portrait`, `PersonAttribution` | Name, role, and organization in one fixed order |
-| `LogoItem`, `LogoGroup` | Optical sizing, and a row that becomes a grid |
+| `LogoItem`, `LogoGroup` | Logos balanced by eye, in a row that becomes a grid |
 
-## Compose a section
+## Build your own section
+
+A section, a container, and a heading give a custom section the same edges and spacing as the blocks.
 
 ```tsx
 import { ActionGroup } from "@/components/marketing/foundation/action-group"
@@ -60,11 +62,9 @@ Sizes are fluid between a 375 pixel and a 1440 pixel viewport. Change the tokens
 | `--mkt-section` | 72px | 128px | The whole gap between two sections |
 | `--mkt-gutter` | 20px | 40px | The page edge |
 
-One owner sets each gap. Sections set the space between sections, the container sets the edge, and blocks set only what is inside them.
-
 ## Product scenes
 
-Scenes are pictures of an interface built from real markup. They follow your theme, stay sharp at every size, and reflow in a small container. They share one story, one cast, and one set of rules for text, icons, padding, and status.
+Scenes are pictures of an interface built from real markup. They follow your theme, stay sharp at every size, and reflow in a small container. Use them as placeholders, or as a model for pictures of your own product.
 
 <CliBlock commands={["marketing-scenes"]} />
 
@@ -109,6 +109,20 @@ import { Silk } from "honestui/shaders"
 ## Motion
 
 Small feedback takes 150 to 220 milliseconds and panels take 250 to 400. Entrances move ten pixels at most. When someone prefers reduced motion, everything appears in its finished state.
+
+## Content types
+
+Blocks share these shapes. Import them from `@/components/marketing/foundation/types`.
+
+| Type | Fields |
+| --- | --- |
+| `MarketingLink` | `label`, `href`, and optional `external`, which opens a new tab and adds an arrow |
+| `MarketingAction` | A `MarketingLink` with an optional `variant`: `default`, `accent`, `outline`, `secondary`, or `ghost` |
+| `MarketingImage` | `src`, `alt`, and optional `srcDark`, `srcMobile`, and `position` (the CSS `object-position`) |
+| `MarketingPerson` | `name` and optional `role`, `company`, and `portrait` |
+| `MarketingLogo` | `name`, `mark` (an SVG or image), and optional `href` |
+| `MarketingLinkGroup` | `label` and `links` |
+| `MarketingQuestion` | `question` and `answer` |
 
 ## Accessibility
 

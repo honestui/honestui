@@ -1,24 +1,16 @@
 ---
 title: Bar List
-description: A ranked list of labeled values with proportional bars, for top pages, referrers, and breakdowns.
+description: A ranked list with a bar behind each row, for top pages, referrers, and other breakdowns.
 image: /og/og-image.png
 links:
   github: https://github.com/honestui/honestui/blob/main/registry/default/charts/bar-list.tsx
 ---
 
-<ComponentPreview title="Basic Bar List" name="ex-echarts-bar-list" />
+<ComponentPreview title="Top pages by visitors" name="ex-echarts-bar-list" />
 
 ## Overview
 
-A bar list ranks categories by value and draws a bar behind each label, so long names stay readable where a horizontal bar chart would truncate them. Use it for "top N" panels: pages, referrers, countries, devices, or error types. Prefer a [Bar Chart](/docs/charts/bar-chart/static) when categories need to be compared across several series or over time.
-
-## Anatomy
-
-`BarList` reads `nameKey` and `valueKey` from each row, sorts the rows, and scales every bar to the largest value or to `max`. Each row is a label, an optional icon, a bar, and a value. Two variants are available: `tinted` puts the label on a light wash of the bar color, and `track` puts a thin bar on a muted track under the label. The list is drawn with DOM elements rather than a canvas, so labels and values are real text.
-
-## Accessibility
-
-The rows render as a list with real text, so screen readers read each name and value in order. Bars are decorative and hidden from assistive technology. Pass `ariaLabel` to name the list. With `onValueChange`, rows become buttons that report `aria-pressed` while a `selectedName` is set, and rows with an `hrefKey` value become links. Selection dims the other rows, so keep the selected value written out nearby as well.
+A bar list ranks items by value and draws a bar for each one. Names sit on the bars, so long ones stay readable. Use it for "top" panels: pages, referrers, countries, devices, or error types. To compare several measures per item, or to show change over time, use a [Bar Chart](/docs/charts/bar-chart/static).
 
 ## Installation
 
@@ -28,42 +20,74 @@ The rows render as a list with real text, so screen readers read each name and v
 
 ```tsx
 import { BarList, type ChartConfig } from "honestui/charts";
+
+const data = [
+  { page: "/", visitors: 8420 },
+  { page: "/pricing", visitors: 3912 },
+  { page: "/changelog", visitors: 1460 },
+];
+
+const chartConfig = {
+  visitors: { label: "Visitors", colors: { light: ["#2563eb"], dark: ["#3b82f6"] } },
+} satisfies ChartConfig;
+
+export function TopPages() {
+  return (
+    <BarList
+      data={data}
+      config={chartConfig}
+      nameKey="page"
+      valueKey="visitors"
+      nameLabel="Page"
+      valueLabel="Visitors"
+    />
+  );
+}
 ```
 
-```tsx
-<BarList
-  data={data}
-  config={chartConfig}
-  nameKey="page"
-  valueKey="visitors"
-  nameLabel="Page"
-  valueLabel="Visitors"
-/>
-```
+Rows are sorted from largest to smallest, and the largest one fills the width. The `config` entry for `valueKey` sets the bar color. A row whose name is also a `config` key takes that entry's label, icon, and colors.
 
-The `config` entry for `valueKey` sets the bar color. A row whose name is also a `config` key takes that entry's label, icon, and colors instead, which gives each category its own color.
+With an empty `data` array the list has no rows and no message, so show your own.
 
 ## Examples
 
-### Track variant
+### Thin bars with icons
 
-<ComponentPreview title="variant='track'" name="ex-track-variant-echarts-bar-list" />
+A thin bar sits under each label, and every device has its own icon and color. This suits shares of a whole: `max={1}` measures each bar against 100% instead of the largest row.
 
-Track rows suit shares of a whole: set `max={1}` so every bar is measured against the full width rather than the largest row. Each device here has its own `config` entry with an icon and color.
+<ComponentPreview title='variant="track"' name="ex-track-variant-echarts-bar-list" />
+
+### Fixed order and scale
+
+Keep your own order when the rows have a natural sequence, such as weekdays. Here each bar is also measured against a 40-hour capacity, so the empty space is time still free.
+
+<ComponentPreview title='sortOrder="none"' name="ex-order-echarts-bar-list" />
+
+### Links in a dashboard card
+
+Each row links to the page it describes, and only the top five of six rows are shown. Point `hrefKey` at the field that holds each link and set `limit`.
+
+<ComponentPreview title="Linked rows" name="ex-links-echarts-bar-list" />
 
 ### Selectable rows
 
-<ComponentPreview title="onValueChange" name="ex-selectable-echarts-bar-list" />
+Choose a referrer to filter the total above the list. Choose it again to clear the filter. Update `selectedName` from `onValueChange`.
 
-Use `onValueChange` with `selectedName` to filter the rest of a dashboard by a row. Choosing the selected row again clears the filter in this example.
+<ComponentPreview title="Filter by row" name="ex-selectable-echarts-bar-list" />
 
-### Loading State
+### Loading
 
-<ComponentPreview title="isLoading='true'" name="ex-loading-state-echarts-bar-list" />
+Placeholder rows hold the space while data arrives. Set how many with `loadingRows`.
 
-Pass `isLoading` to draw neutral placeholder rows with the same loading treatment as the other Honest UI charts.
+<ComponentPreview title="Loading" name="ex-loading-state-echarts-bar-list" />
 
-## API Reference
+## Accessibility
+
+Names and values are real text in a list, and the bars are hidden from screen readers. Pass `ariaLabel` to name the list. Rows become buttons with `onValueChange` and links with `hrefKey`, and buttons report whether they are selected. A row with a link is always a link, and it still calls `onValueChange`.
+
+Selection fades the other rows, so also write the selected value nearby.
+
+## API reference
 
 <ApiHeading>BarList</ApiHeading>
 

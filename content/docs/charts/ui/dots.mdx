@@ -1,54 +1,82 @@
 ---
 title: Dots
-description: Mark resting and pointer-active data points in line and area charts.
+description: Mark each data point on a line or area, at rest and on hover.
 image: /og/og-image.png
 ---
 
+<ComponentPreview title="Four marker styles" name="ex-dot-variants-echarts-line-chart" previewClassName="max-h-none" />
+
+## Overview
+
+Dots show where the actual observations are on a line or area. Use them when there are few points and each one matters. On a dense series, leave them out and mark only the hovered point. Dots work on line, area, and combo charts.
+
 ## Usage
 
-Compose a `<Dot />` inside a `<Line />` or `<Area />` to render a resting marker at every data point. Add `<ActiveDot />` for the marker shown during pointer hover. Both read the series color and style from the chart context.
-
-Active dots are a visual pointer affordance. Keep required point values available through persistent text or a data table.
+Place `Dot` inside a series for a marker on every point, and `ActiveDot` for the marker on the hovered point. Both take the series color. On a combo chart, the hovered point is marked even without `ActiveDot`.
 
 ```tsx
-import { LineChart } from "honestui/charts";
+import { LineChart, type ChartConfig } from "honestui/charts";
 
-<LineChart data={data} config={chartConfig} xDataKey="month">
-  <LineChart.Line dataKey="highTemp">
-    <LineChart.Dot variant="border" />
-    <LineChart.ActiveDot variant="default" />
-  </LineChart.Line>
-</LineChart>;
+const data = [
+  { month: "Jan", temperature: 4 },
+  { month: "Feb", temperature: 6 },
+  { month: "Mar", temperature: 11 },
+];
+
+const chartConfig = {
+  temperature: { label: "Temperature", colors: { light: ["#2563eb"], dark: ["#60a5fa"] } },
+} satisfies ChartConfig;
+
+export function TemperatureChart() {
+  return (
+    <LineChart data={data} config={chartConfig} className="h-72 w-full">
+      <LineChart.XAxis dataKey="month" />
+      <LineChart.Tooltip />
+      <LineChart.Line dataKey="temperature">
+        <LineChart.Dot variant="border" />
+        <LineChart.ActiveDot variant="default" />
+      </LineChart.Line>
+    </LineChart>
+  );
+}
 ```
 
-## Variants
+## Examples
 
-Control the marker style with the `variant` prop on the `<Dot />` (or `<ActiveDot />`) part.
+### Solid
 
-### Default
+A plain dot in the series color. This is the default.
 
 <ComponentPreview title="variant='default'" name="ex-dot-default-echarts-line-chart" />
 
-### Border
+### With a border
+
+A ring in the background color separates each dot from the line behind it.
 
 <ComponentPreview title="variant='border'" name="ex-dot-border-echarts-line-chart" />
 
-### Colored Border
+### Hollow
+
+An open dot with a colored edge.
 
 <ComponentPreview title="variant='colored-border'" name="ex-dot-colored-border-echarts-line-chart" />
 
-### Ping
+### With a halo
+
+A dot inside a soft halo, for a few points you want to stand out.
 
 <ComponentPreview title="variant='ping'" name="ex-dot-ping-echarts-line-chart" />
 
-`ping` is ECharts-only, a solid core wrapped in a translucent halo.
+## Accessibility
 
-## API Reference
+Active dots need a pointer. Put values that matter in text or a table.
 
-Both `<Dot />` (the resting marker) and `<ActiveDot />` (the hovered marker) accept the same props and are composed inside a `<Line />` or `<Area />`.
+## API reference
+
+`Dot` and `ActiveDot` take the same prop.
 
 <ApiTable>
   <ApiRow name="variant" type='"default" | "border" | "colored-border" | "ping" | "none"' default='"default"'>
-    Visual style of the point marker. `<Dot>` sets the resting marker; `<ActiveDot>` sets the marker shown on hover.
+    The style of the marker. `"none"` draws no marker.
   </ApiRow>
 </ApiTable>

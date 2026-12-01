@@ -1,7 +1,7 @@
 ---
 title: Memory Viewer
 metaTitle: React Agent Memory Viewer
-description: List what an agent remembers about a person and their work, and let them search, edit, pin, or forget it.
+description: List what an agent remembers about a person and their work, and let them edit, pin, or forget it.
 lastModified: "2026-11-26"
 ---
 
@@ -11,54 +11,7 @@ lastModified: "2026-11-26"
 
 Memory Viewer shows what an agent has learned and keeps: facts about the person, their preferences, and the projects they work on. Each memory shows where it came from, when it was learned, when it was last used, and how sure the agent is. People can search, correct a memory, pin the ones that matter, and forget the rest.
 
-It shows the memories you pass and calls back on every change. Storing them, and giving them to the agent, is your application's work.
-
-## Anatomy
-
-<Anatomy title="Memory Viewer">
-  <AnatomyItem name="Header" description="The title, the count, search, and a filter for each group" />
-  <AnatomyItem name="Selection bar" description="Select all shown, the selected count, and Forget, when you handle forgetting" />
-  <AnatomyItem name="Group" description="A label and the memories of one kind" />
-  <AnatomyItem name="Memory" description="Its text, source, dates, confidence, and actions" />
-  <AnatomyItem name="Undo bar" description="What was just forgotten, with Undo" />
-</Anatomy>
-
-Installing `memory-viewer` brings [Button](/docs/components/button), [Checkbox](/docs/components/checkbox), [Input](/docs/components/input), and [Textarea](/docs/components/textarea) along as registry dependencies.
-
-## Behavior
-
-### Groups
-
-Memories are grouped by `kind`. The default groups are About you, Preferences, Facts, and Projects. Pass `groups` to rename or reorder them; memories of other kinds are listed after them. Pinned memories lead their group.
-
-### Search and filter
-
-Search matches the memory and its source, and marks the match. The filter shows one group at a time, with a count for each. Both can be controlled with `query` and `filter`.
-
-### Editing
-
-Edit turns the memory into a field. <kbd>Enter</kbd> or Save keeps the change, <kbd>Shift</kbd>+<kbd>Enter</kbd> adds a line, and <kbd>Escape</kbd> or Cancel leaves it as it was. Saving unchanged or empty text calls nothing.
-
-### Forgetting
-
-Forget appears when you pass `onForget`, along with a checkbox on each memory for forgetting several at once. What happens next depends on `onRestore`:
-
-- **With `onRestore`**, forgetting happens at once and an Undo bar stays for eight seconds. Undo calls `onRestore` with the forgotten memories.
-- **Without it**, Forget asks to confirm first, inline, because it cannot be taken back.
-
-### Dates and confidence
-
-Learned dates are absolute and last-used dates are relative, measured from `now` or the reader's clock after the page loads. Confidence below `lowConfidence` (0.5 by default) is marked Unsure.
-
-## Accessibility
-
-The viewer is a region named by its title, and each group is a list named by its label. Every action is named with its memory, such as "Forget: Works from Lisbon". The filter buttons report whether they are pressed. Focus returns to Edit after editing and moves to Undo after forgetting, and the Undo bar is announced.
-
-| Key | Action |
-| --- | --- |
-| <kbd>Tab</kbd> | Move across search, the filters, the checkboxes, and the actions |
-| <kbd>Enter</kbd> or <kbd>Space</kbd> | Press the focused control |
-| <kbd>Escape</kbd> | Cancel an edit or a confirmation |
+Your application stores the memories and gives them to the agent. To show what was looked up for one answer, use [Context Cards](/docs/ai/context-cards).
 
 ## Installation
 
@@ -94,27 +47,76 @@ The viewer is a region named by its title, and each group is a list named by its
 
 </CodeTabs>
 
+Installing `memory-viewer` also installs [Button](/docs/components/button), [Checkbox](/docs/components/checkbox), [Input](/docs/components/input), and [Textarea](/docs/components/textarea).
+
 ## Usage
 
 ```tsx
 import { MemoryViewer } from "@/components/ai/memory-viewer"
 
 <MemoryViewer
-  memories={memories}
-  onEdit={(id, content) => memory.update(id, { content })}
-  onForget={(ids) => memory.forget(ids)}
-  onRestore={(items) => memory.restore(items)}
-  onPinnedChange={(id, pinned) => memory.update(id, { pinned })}
+  memories={[
+    {
+      id: "m1",
+      kind: "preference",
+      content: "Wants totals in euros.",
+      source: { label: "March invoice summary" },
+      createdAt: "2026-10-26",
+      lastUsedAt: "2026-11-24",
+    },
+  ]}
+  onEdit={(id, content) => store.update(id, { content })}
+  onForget={(ids) => store.forget(ids)}
+  onRestore={(items) => store.restore(items)}
+  onPinnedChange={(id, pinned) => store.update(id, { pinned })}
 />
 ```
+
+Each action appears only when you pass its handler. Update `memories` in response.
+
+Memories are grouped by `kind`: `profile` (About you), `preference`, `fact`, and `project`. Pass `groups` to rename or reorder them. Memories of any other kind come last, under the kind's own name. Pinned memories lead their group.
 
 ## Examples
 
 ### Confirm before forgetting
 
-Without `onRestore`, forgetting asks first. One group is renamed for a team's shared memory, and an unsure memory is marked.
+Pass `onRestore` and forgetting happens at once, with Undo for eight seconds, as in the first preview. Without it, Forget asks first, as here.
+
+The group is renamed for a team. The last memory is marked Unsure because its confidence is below `lowConfidence`.
 
 <ComponentPreview name="memory-viewer-confirm" previewClassName="h-auto min-h-[360px]" />
+
+### Read only
+
+With no handlers, people can search and filter but not change anything. A source with an `href` is a link.
+
+<ComponentPreview name="memory-viewer-read-only" previewClassName="h-auto min-h-[360px]" />
+
+### Empty
+
+Before the agent has learned anything. Reword it with `labels.emptyTitle` and `labels.emptyDescription`.
+
+<ComponentPreview name="memory-viewer-empty" previewClassName="h-auto min-h-[200px]" />
+
+## Behavior
+
+### Editing
+
+Edit turns the memory into a field. <kbd>Enter</kbd> or Save keeps the change, <kbd>Shift</kbd>+<kbd>Enter</kbd> adds a line, and <kbd>Escape</kbd> or Cancel leaves it as it was. Saving unchanged or empty text calls nothing.
+
+### Dates
+
+Learned dates are written out. Last-used dates are relative, such as "2 days ago", measured from `now` or the reader's clock.
+
+## Accessibility
+
+The viewer is a region named by its title, and each group is a list named by its label. Every action is named with its memory, such as "Forget: Works from Lisbon". The filter buttons report whether they are pressed. Focus returns to Edit after editing and moves to Undo after forgetting, and the Undo bar is announced.
+
+| Key | Action |
+| --- | --- |
+| <kbd>Tab</kbd> | Move across search, the filters, the checkboxes, and the actions |
+| <kbd>Enter</kbd> or <kbd>Space</kbd> | Press the focused control |
+| <kbd>Escape</kbd> | Cancel an edit or a confirmation |
 
 ## API reference
 
@@ -145,5 +147,5 @@ Accepts native section props beyond those listed.
 
 | Export | Shape |
 | --- | --- |
-| `MemoryItem` | `id`, `content`, `kind`, `createdAt`, and optional `source`, `lastUsedAt`, `confidence`, and `pinned` |
+| `MemoryItem` | `id`, `content`, `kind`, `createdAt`, and optional `source` (`label` and optional `href`), `lastUsedAt` (`null` means never), `confidence` from 0 to 1, and `pinned` |
 | `MemoryGroup` | `kind` and `label` |

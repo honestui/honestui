@@ -34,7 +34,7 @@ export function ExampleReferenceLinesWaterfallChart() {
       <WaterfallChart.XAxis />
       <WaterfallChart.YAxis tickFormatter={(value) => `$${value}k`} />
       <WaterfallChart.Tooltip valueFormatter={(value) => `$${value.toLocaleString()}k`} />
-      <WaterfallChart.ReferenceLine y={700} label="Plan $700k" labelPosition="start" /> {/* [!code highlight] */}
+      <WaterfallChart.ReferenceLine y={700} label="Plan $700k" labelPosition="end" /> {/* [!code highlight] */}
       <WaterfallChart.Bars />
     </WaterfallChart>
   );

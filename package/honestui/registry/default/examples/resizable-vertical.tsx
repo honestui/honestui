@@ -4,6 +4,12 @@ import {
   ResizablePanelGroup,
 } from "@/registry/default/ui/resizable"
 
+const details = [
+  { label: "Request", value: "POST /api/checkout" },
+  { label: "Status", value: "201 Created" },
+  { label: "Duration", value: "112 ms" },
+] as const
+
 const logs = [
   "12:04:11  GET /api/orders 200 38ms",
   "12:04:12  POST /api/checkout 201 112ms",
@@ -18,9 +24,14 @@ export default function ResizableVertical() {
       className="h-80 w-full max-w-md rounded-[var(--hui-radius-3)] border-[0.5px] border-[var(--hui-color-border-base-primary)]"
     >
       <ResizablePanel defaultSize={60} minSize={30}>
-        <div className="flex h-full items-center justify-center p-[var(--hui-space-4)] text-[var(--hui-color-foreground-base-secondary)] [font-size:var(--hui-font-size-control,13px)]">
-          Request details
-        </div>
+        <dl className="m-0 grid h-full content-start gap-[var(--hui-space-3)] overflow-auto p-[var(--hui-space-4)] [font-size:var(--hui-font-size-control,13px)]">
+          {details.map(({ label, value }) => (
+            <div key={label} className="grid grid-cols-[5rem_1fr] gap-[var(--hui-space-3)]">
+              <dt className="text-[var(--hui-color-foreground-base-secondary)]">{label}</dt>
+              <dd className="m-0 text-[var(--hui-color-foreground-base-primary)]">{value}</dd>
+            </div>
+          ))}
+        </dl>
       </ResizablePanel>
       <ResizableHandle aria-label="Resize log panel" />
       <ResizablePanel defaultSize={40} minSize={20}>

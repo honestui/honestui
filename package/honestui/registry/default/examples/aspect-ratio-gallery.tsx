@@ -1,12 +1,12 @@
 import { AspectRatio } from "@/registry/default/ui/aspect-ratio"
 
 const photos = [
-  { id: 12, alt: "Grayscale coastline with rocks" },
-  { id: 24, alt: "Grayscale city street at dusk" },
-  { id: 37, alt: "Grayscale forest path" },
-  { id: 48, alt: "Grayscale mountain ridge" },
-  { id: 53, alt: "Grayscale desk with a notebook" },
-  { id: 66, alt: "Grayscale bridge over a river" },
+  { id: 12, size: "600/300", alt: "Rocks on a wide beach" },
+  { id: 57, size: "300/600", alt: "Empty city street between tall buildings" },
+  { id: 28, size: "600/300", alt: "Forest with a fallen log" },
+  { id: 29, size: "300/600", alt: "Snowy mountains above a valley" },
+  { id: 20, size: "600/300", alt: "Desk with an open magazine and a laptop" },
+  { id: 43, size: "300/600", alt: "Bridge and skyline at night" },
 ]
 
 export default function AspectRatioGallery() {
@@ -17,7 +17,7 @@ export default function AspectRatioGallery() {
           {/* Mixed source sizes crop to the same square, so rows stay even. */}
           <AspectRatio className="rounded-[var(--hui-radius-2)] bg-[var(--hui-color-background-base-secondary)]">
             <img
-              src={`https://picsum.photos/400/${photo.id % 2 ? 600 : 300}?grayscale&random=${photo.id}`}
+              src={`https://picsum.photos/id/${photo.id}/${photo.size}?grayscale`}
               alt={photo.alt}
               loading="lazy"
             />

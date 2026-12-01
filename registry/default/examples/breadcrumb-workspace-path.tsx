@@ -20,15 +20,15 @@ export default function BreadcrumbWorkspacePath() {
         </BreadcrumbItem>
         <BreadcrumbSeparator />
         <BreadcrumbItem>
-          <BreadcrumbLink href="/docs/get-started">Workspace</BreadcrumbLink>
+          <BreadcrumbLink href="/docs/get-started">Guides</BreadcrumbLink>
         </BreadcrumbItem>
         <BreadcrumbSeparator />
         <BreadcrumbItem>
-          <BreadcrumbLink href="/docs/components/card">Design</BreadcrumbLink>
+          <BreadcrumbLink href="/docs/styling">Styling</BreadcrumbLink>
         </BreadcrumbItem>
         <BreadcrumbSeparator />
         <BreadcrumbItem>
-          <BreadcrumbPage>Tokens</BreadcrumbPage>
+          <BreadcrumbPage>Colors</BreadcrumbPage>
         </BreadcrumbItem>
       </BreadcrumbList>
     </Breadcrumb>

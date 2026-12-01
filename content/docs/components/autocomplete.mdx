@@ -1,6 +1,6 @@
 ---
 title: Autocomplete
-description: Help people complete typed input with relevant suggestions.
+description: A text field that suggests matches as people type but accepts any value.
 
 links:
   doc: https://base-ui.com/react/components/autocomplete#api-reference
@@ -10,51 +10,9 @@ links:
 
 ## Overview
 
-Autocomplete speeds up typing that has a known shape but not a closed list: addresses, cities, job titles, internal page names. The person can always type something no suggestion anticipated — the list advises, it does not decide.
+Autocomplete shows suggestions under a text field while people type. They can pick one or ignore the list and keep what they typed. Use it for cities, job titles, tags, and search boxes, where you know common answers but not every answer.
 
-That is the boundary with Combobox:
-
-- **The value must be one of your options** — Combobox. It rejects anything else by design.
-- **Free text, helped along** — Autocomplete. This component.
-- **Many free-form values in one field** — Tags Input.
-
-If you find yourself validating that autocomplete input "matches one of the options", you wanted a combobox; if you find yourself fighting a combobox to accept custom values, you wanted this.
-
-## Anatomy
-
-The field is an input plus a popup of suggestions. Parts mirror the combobox family: `AutocompleteInput`, `AutocompletePopup`, `AutocompleteList`, `AutocompleteItem`, `AutocompleteEmpty`, `AutocompleteGroup(Label)`, `AutocompleteStatus` for loading and result counts, `AutocompleteClear`, and `AutocompleteTrigger` when it should open on click like a select.
-
-## Behavior
-
-**Keyboard.**
-
-| Key | Result |
-| --- | --- |
-| Character keys | Type freely; the list filters as suggestions |
-| <kbd>ArrowDown</kbd> / <kbd>ArrowUp</kbd> | Highlight a suggestion |
-| <kbd>Enter</kbd> | Accept the highlighted suggestion |
-| <kbd>Escape</kbd> | Dismiss the popup — typed text stays |
-| <kbd>Tab</kbd> | Leave the field as typed |
-
-The critical difference from select-family controls: dismissing never destroys the typed value. Suggestions accelerate input; they are never a gate on it.
-
-**Async suggestions.** Fetch on change, keep the previous results visible while new ones load, and report state through `AutocompleteStatus`. Debounce on your side; the component re-renders cheaply but your API is not free.
-
-**Grouping.** Group suggestions when they mix kinds — recent searches next to full results, or cities grouped by country. Group labels are announced by screen readers.
-
-## States
-
-While loading, say so via `AutocompleteStatus`; while empty, `AutocompleteEmpty` should distinguish "nothing matches" from "still fetching" whenever you can. Invalid state follows `aria-invalid` with the danger border and pairs with an error message via Field. Disabled skips focus and submission entirely.
-
-Long suggestions wrap inside the popup; long *typed* values scroll horizontally in the input as any text input does. Tokens handle dark mode and RTL mirroring automatically.
-
-## Accessibility
-
-The visible label names the input. The popup is a real listbox: screen-reader users hear how many suggestions matched, which is highlighted, and can ignore the popup entirely without losing their typed text. Because the field's whole model is "typed text is the truth", nothing in the suggestion UI overwrites input silently — acceptance happens only through explicit selection.
-
-`AutocompleteTrigger` and `AutocompleteClear` get a default name ("Show options", "Clear") only when they have no content of their own; if you pass icon-only content, give it an `aria-label`.
-
-Suggestion copy matters more than usual here: people scan fragments mid-typing. Put the distinguishing part of each label first, and include enough context ("Springfield, Illinois") that similar entries are tellable apart.
+If people must choose from your list, use a [Combobox](/docs/components/combobox), or a [Select](/docs/components/select) when the list is short.
 
 ## Installation
 
@@ -84,6 +42,10 @@ npm install @base-ui/react
 
 <ComponentSource name="autocomplete" title="components/ui/autocomplete.tsx" />
 
+<Step>Make sure these components are installed:</Step>
+
+<CliBlock commands={["input", "scroll-area", "density"]} />
+
 <Step>Update the import paths to match your project setup.</Step>
 
 </Steps>
@@ -103,87 +65,160 @@ import {
   AutocompleteList,
   AutocompletePopup,
 } from "@/components/ui/autocomplete";
+
+const cities = [
+  { label: "Amsterdam, Netherlands", value: "ams" },
+  { label: "Berlin, Germany", value: "ber" },
+  { label: "Lisbon, Portugal", value: "lis" },
+];
 ```
 
 ```tsx
 <Autocomplete items={cities}>
+  <AutocompleteInput placeholder="Enter a city" aria-label="Destination city" />
   <AutocompletePopup>
-    <AutocompleteInput placeholder="Your city" />
+    <AutocompleteEmpty>No suggestions. You can still use this city.</AutocompleteEmpty>
     <AutocompleteList>
-      {(item) => (
-        <AutocompleteItem key={item.value} value={item}>
-          {item.label}
+      {(city) => (
+        <AutocompleteItem key={city.value} value={city}>
+          {city.label}
         </AutocompleteItem>
       )}
     </AutocompleteList>
-    <AutocompleteEmpty>No matches — you can still use your city.</AutocompleteEmpty>
   </AutocompletePopup>
 </Autocomplete>
 ```
 
-## Don't do this
-
-### Gatekeeping free text
-
-```tsx
-// Bad
-// rejecting submit unless the typed value equals some suggestion
-if (!options.includes(input)) setError("Choose one of the listed options");
-```
-
-```tsx
-// Good
-<Combobox items={options} /> // closed list, honestly enforced
-```
-
-An autocomplete that refuses non-suggested values is a combobox with worse UX — the person fought the field to enter something legitimate (a new store location) and lost. If the set is truly closed, use the control whose contract says so; if it is open, let typed values through and validate on meaning.
-
-### Blank popups during fetches
-
-```tsx
-// Bad
-{results.length > 0 && <AutocompleteList>…</AutocompleteList>}
-// the whole list vanishes mid-load
-```
-
-```tsx
-// Good
-<AutocompleteStatus>
-  {loading ? "Searching…" : `${results.length} matches`}
-</AutocompleteStatus>
-```
-
-When suggestions disappear without explanation, people stop typing to wait or assume their query found nothing and rephrase it. Status text at the top of the popup keeps the feedback loop honest during fetches.
+The value of an autocomplete is the text in the field, so `value`, `defaultValue`, and `onValueChange` use strings. Items can be strings or `{ label, value }` objects. For any other shape, pass `itemToStringValue`.
 
 ## Examples
 
-### Async suggestions
+### Sizes and states
 
-<ComponentPreview name="autocomplete-async" />
+Match the size of nearby fields. The disabled field cannot be used, and the invalid one needs an error message beside it.
 
-### Grouped results
+<ComponentPreview name="autocomplete-sizes" />
+
+### With arrow and clear buttons
+
+The arrow shows every suggestion without typing. After someone types, it becomes a button that clears the field.
+
+<ComponentPreview name="autocomplete-with-trigger-clear" />
+
+### Accept the first match with Enter
+
+The first match is highlighted as people type, so <kbd>Enter</kbd> accepts it. Use it when the first match is usually right.
+
+<ComponentPreview name="autocomplete-autohighlight" />
+
+### Preview in the field
+
+Type a letter and press <kbd>ArrowDown</kbd>. The field shows the highlighted suggestion before it is accepted.
+
+<ComponentPreview name="autocomplete-inline" />
+
+### Grouped suggestions
+
+Group labels separate recent picks from the full list. This list opens on click, before anyone types.
 
 <ComponentPreview name="autocomplete-grouped" />
 
-### With clear button
+### Limit a long list
 
-<ComponentPreview name="autocomplete-with-clear" />
+Show the closest few matches and say how many are hidden.
 
-### In a form
+<ComponentPreview name="autocomplete-limit" />
+
+### Load suggestions from a server
+
+Type a city to see the loading message, or type "error" to see a failed search. The search waits for a pause in typing, and the earlier results stay visible while it loads.
+
+<ComponentPreview name="autocomplete-async" />
+
+### Inside a form
+
+[Field](/docs/components/field) connects the label, hint, and error. Any city is accepted, and only an empty field is an error.
 
 <ComponentPreview name="autocomplete-form" />
 
+## Anatomy
+
+```tsx
+<Autocomplete>
+  <AutocompleteInput />
+  <AutocompletePopup>
+    <AutocompleteStatus />
+    <AutocompleteEmpty />
+    <AutocompleteList>
+      <AutocompleteItem />
+      <AutocompleteSeparator />
+      <AutocompleteGroup>
+        <AutocompleteGroupLabel />
+        <AutocompleteCollection />
+      </AutocompleteGroup>
+    </AutocompleteList>
+  </AutocompletePopup>
+</Autocomplete>
+```
+
+## Accessibility
+
+Screen readers announce the field as a combobox, along with the highlighted suggestion. Give the field a visible label, or an `aria-label` when there is no room for one.
+
+| Key | Result |
+| --- | --- |
+| <kbd>ArrowDown</kbd> / <kbd>ArrowUp</kbd> | Open the list or move through it |
+| <kbd>Enter</kbd> | Accept the highlighted suggestion. With none highlighted, close the list and submit the form |
+| <kbd>Escape</kbd> | Close the list and keep the text. If the list is already closed, clear the field |
+| <kbd>Tab</kbd> | Leave the field with the text as typed |
+
+Use `AutocompleteStatus` for loading messages and result counts, because it is announced when it changes. The arrow and clear buttons are named "Show options" and "Clear". Translate them with `triggerProps` and `clearProps`.
+
+## Don't do this
+
+### Rejecting text that is not on the list
+
+```tsx
+// Bad
+<Autocomplete items={cities} />
+// then, on submit
+if (!cities.some((city) => city.label === text)) setError("Choose a listed city.");
+```
+
+```tsx
+// Good
+<Combobox items={cities}>{/* ... */}</Combobox>
+```
+
+Autocomplete tells people they can type anything. If only listed values are valid, use a combobox.
+
 ## API reference
 
-`Autocomplete` accepts Base UI Autocomplete props:
+### Autocomplete
 
-| Prop | Values | Default |
-| --- | --- | --- |
-| `items` | `{ label: string; value: unknown }[]` | — |
-| `value` / `defaultValue` | item | — |
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `items` | `Item[]` or `{ items: Item[] }[]` | None | Suggestions, as a flat list or in groups. |
+| `value` | `string` | None | Text in the field, when you control it. |
+| `defaultValue` | `string` | None | Text in the field on first render. |
+| `onValueChange` | `(value: string, eventDetails) => void` | None | Runs when the text changes. |
+| `mode` | `"list" \| "both" \| "inline" \| "none"` | `"list"` | `list` and `both` filter the items. `both` and `inline` preview the highlighted item in the field. |
+| `autoHighlight` | `boolean \| "always"` | `false` | Highlights the first match. |
+| `openOnInputClick` | `boolean` | `false` | Opens the list when the field is clicked. |
+| `limit` | `number` | No limit | Most items to show. |
+| `filter` | function or `null` | Contains the text | How items are matched. Pass `null` when the server filters. |
+| `itemToStringValue` | `(item) => string` | `label`, if present | Text to use for an item that is an object. |
+| `submitOnItemClick` | `boolean` | `false` | Submits the form when a suggestion is chosen. |
+| `disabled`, `required`, `name` | As on an `input` | None | Form behavior. |
 
-Parts: `AutocompleteInput`, `AutocompleteTrigger`, `AutocompletePopup`, `AutocompleteList`, `AutocompleteItem`, `AutocompleteGroup(Label)`, `AutocompleteEmpty`, `AutocompleteStatus`, `AutocompleteClear`, `AutocompleteValue`.
+### AutocompleteInput
 
-`AutocompleteInput` adds `showTrigger` and `showClear` (both default `false`), and `triggerProps` / `clearProps`, which pass through to the built-in buttons. Use them to translate the default names ("Show options", "Clear").
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `size` | `"sm" \| "default" \| "lg" \| number` | `"default"` | Field size. A number sets the native `size` attribute. |
+| `showTrigger` | `boolean` | `false` | Shows the arrow button. |
+| `showClear` | `boolean` | `false` | Shows a clear button when there is text. |
+| `triggerProps` | Trigger props | None | Props for the arrow button. |
+| `clearProps` | Clear props | None | Props for the clear button. |
 
-See the [Base UI Autocomplete API](https://base-ui.com/react/components/autocomplete#api-reference).
+`AutocompletePopup` takes `sideOffset` (default `4`), the gap below the field in pixels. Every part also accepts the matching [Base UI Autocomplete](https://base-ui.com/react/components/autocomplete#api-reference) props. `AutocompleteTrigger`, `AutocompleteClear`, `AutocompleteValue`, and `AutocompleteRow` are exported for custom layouts.
