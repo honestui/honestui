@@ -1,3 +1,7 @@
+import { ComponentPreview } from "@/components/docs/component/component-preview";
+import { processMdxForLLMs } from "@/lib/llm";
+import { EmbedApiHeading, EmbedApiRow, EmbedApiTable, EmbedCode, FrameworkDemo, FrameworkDocs, FrameworkText, FrameworkToc, ReactDocsOnly } from "@/components/docs/layout/framework-docs";
+import { getFrameworkDoc, getFrameworkDemos } from "@/lib/docs-framework-content";
 import { DocsTableOfContents } from "@/components/docs/mdx/components/table-of-content";
 import { MDXNavigation } from "@/components/docs/mdx/components/navigation";
 import actions from "@/components/docs/layout/docs-actions.module.css";
@@ -7,7 +11,7 @@ import { DocsFigmaButton } from "@/components/docs/layout/docs-figma-button";
 import { getFigmaPageHref } from "@/lib/figma-docs";
 import { findNeighbour } from "fumadocs-core/page-tree";
 import { Changelog, changelogComponents } from "@/components/docs/changelog/changelog";
-import { mdxComponents } from "@/components/docs/mdx";
+import { inlineCodeClass, mdxComponents } from "@/components/docs/mdx";
 import { notFound } from "next/navigation";
 import { absoluteUrl, cn, SITE_URL } from "@/lib/utils";
 import { Link as LinkIcon } from "honestui/icons";
@@ -150,6 +154,42 @@ export default async function Page(props: { params: Promise<{ slug: string[] }> 
   const isMarketing = page.slugs[0] === "marketing";
   const isChangelog = page.url === "/docs/changelog";
   const neighbours = findNeighbour(source.pageTree, page.url);
+  const neighbourText = (url: string, key: "htmlTitle" | "htmlDescription", text: React.ReactNode) => {
+    const html = source.getPages().find((item) => item.url === url)?.data[key];
+    return html && typeof text === "string" ? <FrameworkText react={text} html={html} /> : text;
+  };
+  const frameworkDoc = await getFrameworkDoc(page.slugs);
+  const raw = frameworkDoc?.guide ? await doc.getText("raw") : "";
+  const demos = raw ? await getFrameworkDemos(raw) : undefined;
+  const prepared = raw ? processMdxForLLMs(raw.replace(/^---\s*\n[\s\S]*?\n---\s*\n/, "")
+    .replace(/<ComponentPreview\b[\s\S]*?\bname="([a-z0-9-]+)"[\s\S]*?\/>/g, "<!-- hui-demo:$1 -->"), "html") : undefined;
+  const components = frameworkDoc?.guide ? {
+    ...mdxComponents,
+    // Chart and shader pages keep their React reference; rename it for the custom element.
+    ...(frameworkDoc.embed === "charts" || frameworkDoc.embed === "shaders" ? {
+      ApiHeading: EmbedApiHeading,
+      ApiRow: EmbedApiRow,
+      ApiTable: EmbedApiTable,
+      code: (props: React.ComponentProps<"code">) => {
+        if (typeof props.children === "string") return <EmbedCode {...props} className={cn(inlineCodeClass, props.className)}>{props.children}</EmbedCode>;
+        const Code = mdxComponents.code as React.ComponentType<typeof props>;
+        return <Code {...props} />;
+      },
+    } : {}),
+    ComponentPreview: (props: React.ComponentProps<typeof ComponentPreview>) => (
+      <FrameworkDemo name={props.name} title={props.title ?? props.name} className={props.className}
+        align={props.align} containerClassName={props.containerClassName} previewClassName={props.previewClassName}
+        hideCode={props.hideCode} playground={props.playground}
+        demo={demos?.[props.name]}>
+        <ComponentPreview {...props} />
+      </FrameworkDemo>
+    ),
+  } : mdxComponents;
+  const toc = doc.toc?.length ? (
+    <div className="no-scrollbar relative max-h-[calc(100vh-9rem)] w-64 overflow-y-auto pr-8 pl-4">
+      <DocsTableOfContents toc={doc.toc} />
+    </div>
+  ) : null;
 
   return (
     <div className="relative flex">
@@ -174,11 +214,11 @@ export default async function Page(props: { params: Promise<{ slug: string[] }> 
           className="grid grid-cols-1 items-start gap-x-4 sm:grid-cols-[minmax(0,1fr)_auto]"
         >
           <h1 className="scroll-m-20 text-3xl font-semibold tracking-tight xl:text-4xl">
-            {doc.title}
+            <FrameworkText react={doc.title} html={doc.htmlTitle} />
           </h1>
           <div className="row-start-2 mt-2 max-w-2xl sm:col-span-2">
             {doc.description && (
-              <p className="text-muted-foreground text-base leading-relaxed text-pretty">{doc.description}</p>
+              <p className="text-muted-foreground text-base leading-relaxed text-pretty"><FrameworkText react={doc.description} html={doc.htmlDescription} /></p>
             )}
             {links && (
               <div className="mt-3 flex flex-row gap-3 select-none">
@@ -199,19 +239,21 @@ export default async function Page(props: { params: Promise<{ slug: string[] }> 
           <div className="row-start-3 mt-4 flex max-w-full items-center justify-end sm:col-start-2 sm:row-start-1 sm:mt-0">
             <div className={actions.bar}>
               {figmaHref && <DocsFigmaButton href={figmaHref} title={doc.title} />}
-              {page.slugs[0] === "components" && <DocsThemeCustomizer />}
+              {page.slugs[0] === "components" && (frameworkDoc?.guide ? <DocsThemeCustomizer /> : <ReactDocsOnly><DocsThemeCustomizer /></ReactDocsOnly>)}
               <DocsCopyPage url={absoluteUrl(page.url)} path={page.url} />
             </div>
           </div>
         </div>
         <div className="mt-8 w-full flex-1 text-[15px] text-[var(--hui-color-foreground-base-secondary)] dark:text-[color-mix(in_oklab,var(--hui-color-foreground-base-primary)_90%,transparent)] *:data-[slot=alert]:first:mt-0">
-          {isChangelog ? (
-            <Changelog>
-              <MDX components={{ ...mdxComponents, ...changelogComponents }} />
-            </Changelog>
-          ) : (
-            <MDX components={mdxComponents} />
-          )}
+          <FrameworkDocs path={page.url} title={doc.htmlTitle ?? doc.title} htmlTitle={doc.htmlTitle} doc={frameworkDoc} prepared={prepared} demos={demos}>
+            {isChangelog ? (
+              <Changelog>
+                <MDX components={{ ...mdxComponents, ...changelogComponents }} />
+              </Changelog>
+            ) : (
+              <MDX components={components} />
+            )}
+          </FrameworkDocs>
         </div>
         <div className="mt-24 flex flex-col gap-8">
           <div className="grid grid-cols-2 gap-4 sm:gap-8">
@@ -220,9 +262,9 @@ export default async function Page(props: { params: Promise<{ slug: string[] }> 
                 <MDXNavigation
                   $id={neighbours.previous.$id}
                   type="previous"
-                  title={neighbours.previous.name}
+                  title={neighbourText(neighbours.previous.url, "htmlTitle", neighbours.previous.name)}
                   url={neighbours.previous.url}
-                  description={neighbours.previous.description}
+                  description={neighbourText(neighbours.previous.url, "htmlDescription", neighbours.previous.description)}
                 />
               ) : (
                 <div className="h-full rounded-md border border-dashed" />
@@ -233,9 +275,9 @@ export default async function Page(props: { params: Promise<{ slug: string[] }> 
                 <MDXNavigation
                   $id={neighbours.next.$id}
                   type="next"
-                  title={neighbours.next.name}
+                  title={neighbourText(neighbours.next.url, "htmlTitle", neighbours.next.name)}
                   url={neighbours.next.url}
-                  description={neighbours.next.description}
+                  description={neighbourText(neighbours.next.url, "htmlDescription", neighbours.next.description)}
                 />
               ) : (
                 <div className="h-full rounded-md border border-dashed" />
@@ -250,11 +292,7 @@ export default async function Page(props: { params: Promise<{ slug: string[] }> 
           isMarketing ? "min-[1700px]:flex" : "xl:flex",
         )}
       >
-        {doc.toc?.length ? (
-          <div className="no-scrollbar relative max-h-[calc(100vh-9rem)] w-64 overflow-y-auto pr-8 pl-4">
-            <DocsTableOfContents toc={doc.toc} />
-          </div>
-        ) : null}
+        {frameworkDoc ? <FrameworkToc doc={frameworkDoc}>{toc}</FrameworkToc> : toc}
       </div>
     </div>
   );

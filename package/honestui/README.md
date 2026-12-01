@@ -12,6 +12,38 @@ The CLI installs source you maintain. Package imports receive updates when you u
 
 Package exports are ES modules with TypeScript declarations. Compiled AI component styles are included, so those imports can work without a Tailwind build.
 
+## Use Honest UI in HTML
+
+The HTML build includes styles for 56 component families, custom elements for
+interactions, and SVG icons, logos, and vectors. The browser can load these
+files directly. Apps using a bundler can import them from npm.
+
+```js
+import "honestui/html.css"
+import "honestui/elements/tabs"
+```
+
+```html
+<button class="hui-button" data-variant="outline" type="button">Save</button>
+```
+
+Use `honestui/html.core.css` for the 20 families that only need CSS. Use
+`honestui/html.embed.min.css` to keep the host page's body and heading styles.
+Set `data-theme="light"` or `data-theme="dark"` on the root element, because
+components have no colors without it.
+
+The documentation examples use layout classes inside `.hui-example`. Load
+`honestui/html.examples.css` with `html.css`, or `honestui/html.examples.embed.css`
+before the embed stylesheet, to use them without Tailwind CSS.
+
+`honestui/elements` registers all the standard custom elements. Import
+`honestui/elements/charts` or `honestui/elements/shaders` to register the
+optional embeds that load with their own React runtime.
+
+The package includes starter files in `dist/html-starters` for HTML, Vue,
+Svelte, Angular, Rails, Django, WordPress, and Webflow, plus reference markup for
+the stylesheet. See the [HTML and framework setup guide](https://honestui.com/docs/html).
+
 ## Add editable components
 
 Run the CLI from an existing React project:

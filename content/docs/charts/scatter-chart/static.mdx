@@ -64,7 +64,7 @@ export function EnergyChart() {
 }
 ```
 
-- Set a height with `className`. The chart fills its container and has no height of its own.
+- <ForReact>Set a height with `className`. The chart fills its container and has no height of its own.</ForReact><ForHtml>Set a height with the `height` attribute. Without one the chart is 240px tall. It fills the width of its container.</ForHtml>
 - With `groupDataKey`, each `Scatter` draws the rows whose group equals its `dataKey`. Without it, one `Scatter` draws every row.
 - Config labels for `xDataKey` and `yDataKey` name the values in the tooltip.
 
@@ -96,7 +96,7 @@ Draw a line at an average and label a point that stands out. See <Link href="/do
 
 ### Pick a point
 
-`onPointClick` hands you the clicked row. Add `isClickable` to the series. The menu here gives keyboard users the same choice.
+<ForReact>`onPointClick` hands you the clicked row.</ForReact><ForHtml>With `"events": ["onPointClick"]`, the `chart-point-click` event hands you the clicked row in `event.detail.datum`.</ForHtml> Add `isClickable` to the series. The menu here gives keyboard users the same choice.
 
 <ComponentPreview title="onPointClick" name="ex-point-click-echarts-scatter-chart" />
 
@@ -235,7 +235,7 @@ You need to:
 
 <ApiHeading>Grid</ApiHeading>
 
-Dashed lines behind the plot. Takes no props.
+Dashed lines behind the plot. Takes no <ForReact>props</ForReact><ForHtml>options</ForHtml>.
 
 <ApiHeading>Tooltip</ApiHeading>
 
@@ -249,11 +249,11 @@ Takes `variant`, `roundness`, `position`, and `defaultIndex`, described in <Link
 
 <ApiHeading>ReferenceLine, ReferenceArea, and ReferenceDot</ApiHeading>
 
-Targets, bands, and annotated points, such as `<ScatterChart.ReferenceLine x={130} label="Average" />`. Positions are numbers on both axes. See <Link href="/docs/charts/ui/reference-lines">Reference Lines</Link> for every prop.
+Targets, bands, and annotated points, such as `<ScatterChart.ReferenceLine x={130} label="Average" />`. Positions are numbers on both axes. See <Link href="/docs/charts/ui/reference-lines">Reference Lines</Link> for every <ForReact>prop</ForReact><ForHtml>option</ForHtml>.
 
 <ApiHeading>Zoom</ApiHeading>
 
-Zooms both axes and pans on drag. See <Link href="/docs/charts/ui/brush#zoom">Brush and Zoom</Link> for every prop.
+Zooms both axes and pans on drag. See <Link href="/docs/charts/ui/brush#zoom">Brush and Zoom</Link> for every <ForReact>prop</ForReact><ForHtml>option</ForHtml>.
 
 <ApiHeading>Legend</ApiHeading>
 

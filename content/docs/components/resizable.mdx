@@ -65,7 +65,13 @@ export function Workspace() {
 }
 ```
 
-Sizes are percentages of the group. Give every panel a `defaultSize`, adding up to 100, so nothing shifts when the page loads. The group fills its container, so set a height on it or on its parent.
+Sizes are percentages of the group. Give every panel a <ForReact>`defaultSize`</ForReact><ForHtml>`default-size`</ForHtml>, adding up to 100<ForReact>, so nothing shifts when the page loads</ForReact><ForHtml></ForHtml>. The group fills its container, so set a height on it or on its parent.
+
+<ForHtml>
+
+The element reads `default-size` once and sizes the panels when its script runs. Listen for `change` and read `event.detail.sizes` to follow the sizes.
+
+</ForHtml>
 
 Panels cut off content that doesn't fit. Put a scrolling element inside a panel with long content.
 
@@ -79,7 +85,7 @@ Set `orientation="vertical"` to stack the panels. The log scrolls inside its own
 
 ### Visible grip
 
-`withHandle` adds a grip, so people notice that the divider moves.
+<ForReact>`withHandle` adds a grip</ForReact><ForHtml>Put a `hui-resizable-handle-grip` inside the handle to add a grip</ForHtml>, so people notice that the divider moves.
 
 <ComponentPreview name="resizable-with-handle" previewClassName="h-auto min-h-[300px] sm:min-h-[300px]" />
 
@@ -91,14 +97,14 @@ Put a group inside a panel to split it the other way.
 
 ### Collapsible sidebar with a saved layout
 
-Drag past the minimum, press <kbd>Enter</kbd> on the divider, or use the button. The button controls the panel through `panelRef`, and `autoSaveId` remembers the layout in this browser.
+Drag past the minimum, press <kbd>Enter</kbd> on the divider, or use the button. <ForReact>The button controls the panel through `panelRef`, and `autoSaveId` remembers the layout in this browser.</ForReact><ForHtml>The button calls `togglePanel()` with the panel, and `auto-save-id` remembers the layout in this browser.</ForHtml>
 
 <ComponentPreview name="resizable-collapsible" />
 
 ## Anatomy
 
-<Anatomy title="ResizablePanelGroup">
-  <AnatomyItem name="ResizablePanelGroup" description="The row or column. Owns the sizes">
+<Anatomy title="Resizable">
+  <AnatomyItem name="ResizablePanelGroup" html="<hui-resizable-panel-group>" description="The row or column. Owns the sizes">
     <AnatomyItem name="ResizablePanel" description="One area" />
     <AnatomyItem name="ResizableHandle" description="The divider between two panels" />
     <AnatomyItem name="ResizablePanel" description="The next area" />
@@ -108,13 +114,28 @@ Drag past the minimum, press <kbd>Enter</kbd> on the divider, or use the button.
 ## Behavior
 
 - A handle resizes only the panels on either side of it.
+<ForReact>
+
 - A collapsible panel dragged below `minSize` snaps to `collapsedSize` or back to `minSize`, whichever is closer.
 - `expand()` returns to the last open size. <kbd>Enter</kbd> returns to `defaultSize`.
 - A saved layout is applied after the page loads, so panels can move once if it differs from `defaultSize`.
 
+</ForReact>
+
+<ForHtml>
+
+- A collapsible panel dragged below `min-size` snaps to `collapsed-size` or back to `min-size`, whichever is closer.
+- `togglePanel()` returns to the last open size. <kbd>Enter</kbd> returns to `default-size`.
+- A saved layout is applied after the page loads, so panels can move once if it differs from `default-size`.
+- While a panel is collapsed, it has `data-collapsed`.
+
+</ForHtml>
+
 ## Accessibility
 
 Each handle is a focusable `separator` that reports the size, minimum, and maximum of the panel before it. The line is one pixel, but the area you can grab is 12 px wide, and 24 px on touch screens. Left and right flip in right-to-left layouts.
+
+<ForReact>
 
 | Key | What it does |
 | --- | --- |
@@ -122,6 +143,19 @@ Each handle is a focusable `separator` that reports the size, minimum, and maxim
 | <kbd>Shift</kbd> + arrow keys | Resizes by 10% |
 | <kbd>Home</kbd> <kbd>End</kbd> | Shrinks or grows the panel before as far as it can go |
 | <kbd>Enter</kbd> | Collapses or restores a collapsible panel |
+
+</ForReact>
+
+<ForHtml>
+
+| Key | What it does |
+| --- | --- |
+| Arrow keys along the group | Resizes by 1%, or by `keyboard-step` |
+| <kbd>Shift</kbd> + arrow keys | Resizes by 10%, or by twice the `keyboard-step` |
+| <kbd>Home</kbd> <kbd>End</kbd> | Shrinks or grows the panel before as far as it can go |
+| <kbd>Enter</kbd> | Collapses or restores a collapsible panel |
+
+</ForHtml>
 
 Name each handle with `aria-label`. The default is "Resize panels". Give collapsible panels a button that brings them back.
 
@@ -139,6 +173,16 @@ Name each handle with `aria-label`. The default is "Resize panels". Give collaps
 <ResizablePanel defaultSize={30} minSize={20}>Settings</ResizablePanel>
 ```
 
+```html portable
+<!-- Bad -->
+<div class="hui-resizable-panel" default-size="30">Settings</div>
+```
+
+```html portable
+<!-- Good -->
+<div class="hui-resizable-panel" default-size="30" min-size="20">Settings</div>
+```
+
 A panel dragged to a sliver hides its content, but Tab still reaches the controls inside.
 
 ### A collapsed panel with no way back
@@ -154,6 +198,28 @@ A panel dragged to a sliver hides its content, but Tab still reaches the control
 <ResizablePanel panelRef={sidebar} defaultSize={25} minSize={15} collapsible>
   Sidebar
 </ResizablePanel>
+```
+
+```html portable
+<!-- Bad -->
+<div class="hui-resizable-panel" default-size="25" min-size="15" collapsible>Sidebar</div>
+```
+
+```html portable
+<!-- Good -->
+<button class="hui-button" type="button" id="toggle-sidebar">Toggle sidebar</button>
+<hui-resizable-panel-group class="hui-resizable-panel-group" style="height: 20rem">
+  <div class="hui-resizable-panel" id="sidebar" default-size="25" min-size="15" collapsible>Sidebar</div>
+  <div class="hui-resizable-handle" aria-label="Resize sidebar"></div>
+  <div class="hui-resizable-panel" default-size="75">Content</div>
+</hui-resizable-panel-group>
+
+<script>
+  document.querySelector("#toggle-sidebar").addEventListener("click", () => {
+    const sidebar = document.querySelector("#sidebar");
+    sidebar.closest("hui-resizable-panel-group").togglePanel(sidebar);
+  });
+</script>
 ```
 
 People may not notice a thin line at the edge. Add a visible button.

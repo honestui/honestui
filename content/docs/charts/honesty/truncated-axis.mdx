@@ -63,7 +63,7 @@ Both axes can be cut, and the key names each one.
 
 - **Only when you change the axis.** The default value axis includes zero, so the notice appears only when you set `min` or `max`.
 - **Negative values.** When every value is below zero and `max` stops short of it, the notice reads "Axis ends at …".
-- **Bars keep zero.** A bar's length is its value, so a truncated bar axis misstates every bar. A bar chart ignores `min="auto"`. If you set a number above zero, the chart keeps it, shows the break mark and the notice, and logs a development warning. A combo chart with a bar series follows the same rule.
+- **Bars keep zero.** A bar's length is its value, so a truncated bar axis misstates every bar. A bar chart ignores `min="auto"`. If you set a number above zero, the chart keeps it, shows the break mark and the notice, and logs a <ForReact>development</ForReact><ForHtml>console</ForHtml> warning. A combo chart with a bar series follows the same rule.
 - **Scatter charts.** Both axes are value axes. Each axis takes `min`, `max`, and `truncationNotice`, and the notice names the axis, such as "X axis starts at 1,200". Scatter plots often should not start at zero, so the notice stays in the key.
 
 ## Changing the text
@@ -75,6 +75,12 @@ Both axes can be cut, and the key names each one.
 | `axisDescription` | `(value) => "The value axis stops at … instead of zero, so differences look larger than they are."` |
 
 The value is formatted with the axis' `tickFormatter`. See [Honest Charts](/docs/charts/honesty) for the full `honestyText` object.
+
+<ForHtml>
+
+The defaults written as functions take a function too, so set them with the `options` property.
+
+</ForHtml>
 
 ## Accessibility
 

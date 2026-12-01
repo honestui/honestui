@@ -298,8 +298,14 @@ const AiGlowBorder = React.forwardRef<HTMLDivElement, AiGlowBorderProps>(functio
   // Reads the child's corner radius for radius="auto". A wrapper such as a form
   // often has no radius while the element that fills it does, so it looks a few
   // levels down for the first rounded element that covers the child's box.
+  const radiusTarget = useCallback(() => {
+    let child = rootRef.current?.firstElementChild;
+    while (child && getComputedStyle(child).display === "contents") child = child.firstElementChild;
+    return child;
+  }, []);
+
   const measureRadius = useCallback(() => {
-    const child = rootRef.current?.firstElementChild as HTMLElement | null;
+    const child = radiusTarget();
     if (!child || child === glowRef.current) return;
     const box = child.getBoundingClientRect();
     const queue: Array<[Element, number]> = [[child, 0]];
@@ -317,17 +323,17 @@ const AiGlowBorder = React.forwardRef<HTMLDivElement, AiGlowBorderProps>(functio
       if (depth < 3) for (const next of Array.from(element.children)) queue.push([next, depth + 1]);
     }
     setMeasuredRadius(0);
-  }, []);
+  }, [radiusTarget]);
 
   useEffect(() => {
     if (radius !== "auto") return;
-    measureRadius();
-    const child = rootRef.current?.firstElementChild;
+    const child = radiusTarget();
     if (!child) return;
+    // The observer also measures once when it starts.
     const observer = new ResizeObserver(measureRadius);
     observer.observe(child);
     return () => observer.disconnect();
-  }, [radius, measureRadius, themeVersion]);
+  }, [radius, radiusTarget, measureRadius, themeVersion]);
 
   // Effect 1: the WebGL context lives as long as the component.
   useEffect(() => {

@@ -1,0 +1,21 @@
+{
+  "tag": "hui-radio-group",
+  "component": "radio-group",
+  "module": "radio-group",
+  "summary": "Holds the chosen value of the radios inside it.",
+  "attributes": [
+    { "name": "value", "type": "string", "description": "The value of the chosen radio. Leave it out to start with no choice." },
+    { "name": "name", "type": "string", "description": "The name the choice submits under. It is passed to each radio." },
+    { "name": "required", "type": "boolean", "default": false, "description": "A choice is needed to submit the form." },
+    { "name": "disabled", "type": "boolean", "default": false, "description": "Disables every radio." }
+  ],
+  "properties": [
+    { "name": "value", "type": "string", "description": "The value of the chosen radio, or an empty string." }
+  ],
+  "events": [
+    { "name": "change", "detail": "{ value: string }", "description": "People chose another radio." }
+  ],
+  "model": {"attribute": "value", "event": "change", "detail": "value", "initial": "vite"},
+  "parts": ["radio-group"],
+  "example": "<fieldset class=\"hui-fieldset\">\n  <legend class=\"hui-fieldset-legend\" id=\"framework\">Framework</legend>\n  <hui-radio-group class=\"hui-radio-group\" name=\"framework\" value=\"next\" aria-labelledby=\"framework\">\n    <label class=\"hui-label\">\n      <hui-radio><input type=\"radio\" name=\"framework\" value=\"next\" checked></hui-radio>\n      Next.js\n    </label>\n    <label class=\"hui-label\">\n      <hui-radio><input type=\"radio\" name=\"framework\" value=\"vite\"></hui-radio>\n      Vite\n    </label>\n    <label class=\"hui-label\">\n      <hui-radio><input type=\"radio\" name=\"framework\" value=\"astro\"></hui-radio>\n      Astro\n    </label>\n  </hui-radio-group>\n</fieldset>"
+}

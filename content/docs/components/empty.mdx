@@ -82,19 +82,29 @@ Write the title for the cause, then offer the action that fixes it:
 
 ### No matching results
 
-Inside a table, remove the dashed border with `className="border-0"`. The button clears the filter.
+Inside a table, remove the dashed border with <ForReact>`className="border-0"`</ForReact><ForHtml>`border: 0` in your CSS</ForHtml>. The button clears the filter.
 
 <ComponentPreview name="empty-filtered-results" />
 
 ### Nothing to do
 
-Leave out `EmptyContent` when there is no useful action.
+Leave out <ForReact>`EmptyContent`</ForReact><ForHtml>`hui-empty-content`</ForHtml> when there is no useful action.
 
 <ComponentPreview name="empty-inbox-zero" />
 
 ### With an input
 
+<ForReact>
+
 `EmptyContent` can hold a short form. Here `EmptyMedia` shows an avatar instead of an icon tile.
+
+</ForReact>
+
+<ForHtml>
+
+`hui-empty-content` can hold a short form. Here `hui-empty-media` shows an avatar instead of an icon tile.
+
+</ForHtml>
 
 <ComponentPreview name="empty-invite-team" />
 
@@ -111,9 +121,35 @@ Leave out `EmptyContent` when there is no useful action.
   </AnatomyItem>
 </Anatomy>
 
+<ForHtml>
+
+To draw a tile behind an icon, set `data-variant="icon"` on `hui-empty-media`. For the two tilted tiles in the demo, add the empty parts beside it:
+
+</ForHtml>
+
+```html portable
+<div class="hui-empty-media-stack">
+  <div class="hui-empty-media-tile-left" aria-hidden="true"></div>
+  <div class="hui-empty-media-tile-right" aria-hidden="true"></div>
+  <div class="hui-empty-media" data-variant="icon">
+    <svg aria-hidden="true"></svg>
+  </div>
+</div>
+```
+
 ## Accessibility
 
+<ForReact>
+
 The title is a plain `div`. Put a heading inside it when the section needs one for people who navigate by headings, such as `<EmptyTitle><h2>No projects yet</h2></EmptyTitle>`.
+
+</ForReact>
+
+<ForHtml>
+
+Put the `hui-empty-title` class on a heading, such as an `<h2>`, when the section needs one for people who navigate by headings. Otherwise use a `<div>`.
+
+</ForHtml>
 
 Hide decorative icons with `aria-hidden="true"`, and say everything important in text. Give each button a specific label, such as "Clear filters" rather than "OK".
 
@@ -131,6 +167,18 @@ Hide decorative icons with `aria-hidden="true"`, and say everything important in
 <EmptyTitle>No matching orders</EmptyTitle>
 <EmptyDescription>No order from March uses this status.</EmptyDescription>
 <Button variant="secondary">Clear filters</Button>
+```
+
+```html portable
+<!-- Bad -->
+<div class="hui-empty-title">Nothing here</div>
+```
+
+```html portable
+<!-- Good -->
+<div class="hui-empty-title">No matching orders</div>
+<p class="hui-empty-description">No order from March uses this status.</p>
+<button class="hui-button" type="button" data-variant="secondary">Clear filters</button>
 ```
 
 "Nothing here" could mean a bug, a filter, or missing access. Name the cause and offer the next step.

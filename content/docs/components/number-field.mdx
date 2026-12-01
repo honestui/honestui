@@ -12,7 +12,7 @@ links:
 
 Use Number Field when people enter an exact amount and may want to nudge it: guests, quantities, prices, percentages. It can format the number, set limits, and step by any amount.
 
-For a rough value, use [Slider](/docs/components/slider). For digits that are not an amount, such as a card number, use [Input](/docs/components/input) with `inputMode="numeric"`. For a one-time code, use [OTP Field](/docs/components/otp-field).
+For a rough value, use [Slider](/docs/components/slider). For digits that are not an amount, such as a card number, use [Input](/docs/components/input) with <ForReact>`inputMode="numeric"`</ForReact><ForHtml>`inputmode="numeric"`</ForHtml>. For a one-time code, use [OTP Field](/docs/components/otp-field).
 
 ## Installation
 
@@ -78,21 +78,34 @@ export function GuestsField() {
 }
 ```
 
+<ForReact>
+
 To set a width, put it on `NumberField`. The group shrinks to fit. Add `className="w-full"` to `NumberFieldGroup` to fill it.
 
 An empty field has the value `null`, not `0`. Use `onValueChange` for every change, and `onValueCommitted` to wait until people finish.
+
+</ForReact>
+
+<ForHtml>
+
+- A native number input inside works and submits before the script loads. The element adds the buttons, and any other part you leave out.
+- With an empty `hui-number-field`, set `name` and `value` on the element.
+- To set a width, put it on `hui-number-field`. The group shrinks to fit.
+- An empty field gives `null` in the `change` event and an empty `value`, not `0`. Use `input` for every change, and `change` to wait until people finish typing.
+
+</ForHtml>
 
 ## Examples
 
 ### Sizes
 
-Set `size` on the root.
+Set `size` on <ForReact>the root</ForReact><ForHtml>`hui-number-field`</ForHtml>.
 
 <ComponentPreview name="number-field-sizes" previewClassName="h-auto min-h-[200px] sm:min-h-[200px]" />
 
 ### Disabled, read-only, and error
 
-A read-only value still submits with the form. For an error, say what to fix.
+A read-only value still submits with the form. For an error, say what to fix.<ForHtml> Set `aria-invalid` and `aria-describedby` on the input, or let `hui-field` do it.</ForHtml>
 
 <ComponentPreview name="number-field-states" previewClassName="h-auto min-h-[220px] sm:min-h-[220px]" />
 
@@ -110,13 +123,23 @@ The buttons turn off at `min` and `max`. A typed number outside the limits moves
 
 ### Currency, percent, and units
 
+<ForReact>
+
 `format` changes how the number looks. The value stays a plain number, so 20% is `0.2`.
+
+</ForReact>
+
+<ForHtml>
+
+`format-style` changes how the number looks. Add `format-currency` or `format-unit` to say which one. The value stays a plain number, so 20% is `0.2`. The browser does not check `min`, `max`, or `required` on a formatted field when the form submits, so check the number on the server.
+
+</ForHtml>
 
 <ComponentPreview name="number-field-with-formatted-value" previewClassName="h-auto min-h-[200px] sm:min-h-[200px]" />
 
 ### Drag the label
 
-`NumberFieldScrubArea` replaces the label with one people can drag sideways. Typing and the buttons still work.
+<ForReact>`NumberFieldScrubArea`</ForReact><ForHtml>`hui-number-field-scrub-area` with a `hui-number-field-label` inside</ForHtml> replaces the label with one people can drag sideways. Typing and the buttons still work.
 
 <ComponentPreview name="number-field-with-scrub" previewClassName="h-auto min-h-[200px] sm:min-h-[200px]" />
 
@@ -134,7 +157,7 @@ The form checks the value on submit and reports the result below the button.
 
 ## Anatomy
 
-<Anatomy title="NumberField">
+<Anatomy title="Number Field">
   <AnatomyItem name="NumberField" description="Holds the value, limits, and format">
     <AnatomyItem name="NumberFieldScrubArea" description="Optional label people can drag" />
     <AnatomyItem name="NumberFieldGroup" description="Joins the buttons and input">
@@ -147,13 +170,27 @@ The form checks the value on submit and reports the result below the button.
 
 ## Behavior
 
+<ForReact>
+
 Typing is limited to digits and the separators of the current locale. The text is reformatted when focus leaves. `onValueCommitted` runs when the input loses focus, a button or drag is released, or an arrow key steps the value.
 
 With `snapOnStep`, stepping lands on multiples of `step`. Typed values are not snapped.
 
+</ForReact>
+
+<ForHtml>
+
+The browser decides which characters people can type. With a format, the text is reformatted when focus leaves, and text that is not a number clears the value.
+
+`change` fires when a typed value is finished, and after each step from a button, an arrow key, or a drag. `input` fires on every change. Buttons and keys move to the next multiple of `step`, counted from `min`. Typed values are not snapped, but the browser reports one that is off step when the form submits.
+
+</ForHtml>
+
 ## Accessibility
 
 The buttons are named "Increase" and "Decrease". They are skipped by Tab, because the arrow keys do the same from the input, but touch screen readers can reach them.
+
+<ForReact>
 
 | Key | What it does |
 | --- | --- |
@@ -162,7 +199,17 @@ The buttons are named "Increase" and "Decrease". They are skipped by Tab, becaus
 | <kbd>Alt</kbd> + <kbd>↑</kbd> <kbd>↓</kbd> | Changes it by `smallStep` |
 | <kbd>Home</kbd> <kbd>End</kbd> | Goes to `min` or `max`, when set |
 
-Label every field with `FieldLabel`, a `Label` whose `htmlFor` matches the root `id`, or `NumberFieldScrubArea`. When a page has several fields, give the buttons specific names with `aria-label`. Make the field wide enough for its longest value.
+</ForReact>
+
+<ForHtml>
+
+| Key | What it does |
+| --- | --- |
+| <kbd>↑</kbd> <kbd>↓</kbd> | Changes the value by `step` |
+
+</ForHtml>
+
+Label every field with <ForReact>`FieldLabel`, a `Label` whose `htmlFor` matches the root `id`, or `NumberFieldScrubArea`</ForReact><ForHtml>`hui-field-label` in a `hui-field`, `hui-number-field-label` inside the element, or a `<label>` whose `for` matches the `id` of the input. Set that `id` with `input-id` when you leave the input out</ForHtml>. When a page has several fields, give the buttons specific names with `aria-label`. Make the field wide enough for its longest value.
 
 ## Don't do this
 
@@ -178,7 +225,19 @@ Label every field with `FieldLabel`, a `Label` whose `htmlFor` matches the root 
 <Input name="card" inputMode="numeric" autoComplete="cc-number" />
 ```
 
-A card number is not an amount. Leading zeros are lost, digits are grouped, and one click changes the number.
+```html portable
+<!-- Bad -->
+<hui-number-field class="hui-number-field" name="card"></hui-number-field>
+```
+
+```html portable
+<!-- Good -->
+<span class="hui-input-control">
+  <input class="hui-input" name="card" inputmode="numeric" autocomplete="cc-number">
+</span>
+```
+
+A card number is not an amount. Leading zeros <ForReact>are lost, digits are grouped, and one click</ForReact><ForHtml>can be lost, and one click</ForHtml> changes the number.
 
 ### Zero for "no answer"
 
@@ -192,7 +251,17 @@ A card number is not an amount. Leading zeros are lost, digits are grouped, and 
 <NumberField name="children" />
 ```
 
-Starting at zero records an answer for everyone who skips the question. Leave the field empty and handle `null`.
+```html portable
+<!-- Bad -->
+<hui-number-field class="hui-number-field" name="children" value="0"></hui-number-field>
+```
+
+```html portable
+<!-- Good -->
+<hui-number-field class="hui-number-field" name="children"></hui-number-field>
+```
+
+Starting at zero records an answer for everyone who skips the question. Leave the field empty and handle <ForReact>`null`</ForReact><ForHtml>the empty value</ForHtml>.
 
 ### Sending a request on every change
 
@@ -206,7 +275,37 @@ Starting at zero records an answer for everyone who skips the question. Leave th
 <NumberField onValueCommitted={(value) => checkAvailability(value)} />
 ```
 
+```html portable
+<!-- Bad -->
+<script type="module">
+  const guests = document.querySelector("hui-number-field");
+  guests.addEventListener("input", () => checkAvailability(guests.value));
+</script>
+```
+
+```html portable
+<!-- Good -->
+<script type="module">
+  const guests = document.querySelector("hui-number-field");
+  let timer;
+  guests.addEventListener("change", () => {
+    clearTimeout(timer);
+    timer = setTimeout(() => checkAvailability(guests.value), 300);
+  });
+</script>
+```
+
+<ForReact>
+
 Typing 12 reports 1, then 12, and a drag reports every value on the way. Wait for the final one.
+
+</ForReact>
+
+<ForHtml>
+
+Typing 12 fires `input` for 1, then for 12. `change` waits until typing is finished. It still fires for each step of a drag or a held button, so wait a moment before you send the request.
+
+</ForHtml>
 
 ## API reference
 

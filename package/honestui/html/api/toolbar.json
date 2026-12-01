@@ -1,0 +1,19 @@
+{
+  "tag": "hui-toolbar",
+  "component": "toolbar",
+  "module": "toolbar",
+  "summary": "A row or column of controls with one Tab stop. It moves between elements that have the `hui-toolbar-button`, `hui-toolbar-link`, or `hui-toolbar-input` class. Give it an `aria-label`.",
+  "attributes": [
+    { "name": "orientation", "type": "\"horizontal\" | \"vertical\"", "default": "horizontal", "description": "Row or column." },
+    { "name": "disabled", "type": "boolean", "default": false, "description": "Turn off every control." }
+  ],
+  "properties": [
+    { "name": "orientation", "type": "\"horizontal\" | \"vertical\"", "description": "Row or column." }
+  ],
+  "partAttributes": [
+    { "part": "toolbar-group", "name": "disabled", "type": "boolean", "description": "Turns off every control in the group." },
+    { "part": "toolbar-button", "name": "disabled", "type": "boolean", "description": "Turns off one control. The arrow keys skip it." }
+  ],
+  "parts": ["toolbar", "toolbar-group", "toolbar-button", "toolbar-link", "toolbar-input", "toolbar-separator"],
+  "example": "<hui-toolbar class=\"hui-toolbar\" aria-label=\"Text formatting\">\n  <hui-toggle-group class=\"hui-toggle-group\" multiple aria-label=\"Style\">\n    <button class=\"hui-toggle-group-item hui-toolbar-button\" type=\"button\" data-value=\"bold\">Bold</button>\n    <button class=\"hui-toggle-group-item hui-toolbar-button\" type=\"button\" data-value=\"italic\">Italic</button>\n  </hui-toggle-group>\n  <div class=\"hui-toolbar-separator\"></div>\n  <button class=\"hui-button hui-toolbar-button\" type=\"button\" data-variant=\"ghost\">Clear</button>\n</hui-toolbar>"
+}

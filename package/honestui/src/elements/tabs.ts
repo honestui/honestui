@@ -1,0 +1,213 @@
+import {
+  HuiElement,
+  createPart,
+  defaultAttr,
+  define,
+  ensureId,
+  isDisabled,
+  isRtl,
+  nextByKey,
+  roveTabindex,
+  setAttr,
+  setFlag,
+} from "./core"
+
+function layoutSize(element: HTMLElement) {
+  const style = getComputedStyle(element)
+  const width = parseFloat(style.width)
+  const height = parseFloat(style.height)
+  return {
+    width: Math.round(width) === element.offsetWidth ? width : element.offsetWidth,
+    height: Math.round(height) === element.offsetHeight ? height : element.offsetHeight,
+  }
+}
+
+/**
+ * `<hui-tabs>`: one panel of several, chosen by a row of tabs.
+ *
+ * ```html
+ * <hui-tabs value="account">
+ *   <div class="hui-tabs-list">
+ *     <button class="hui-tabs-trigger" data-value="account">Account</button>
+ *     <button class="hui-tabs-trigger" data-value="password">Password</button>
+ *   </div>
+ *   <div class="hui-tabs-content" data-value="account">...</div>
+ *   <div class="hui-tabs-content" data-value="password">...</div>
+ * </hui-tabs>
+ * ```
+ *
+ * Attributes: `value`, `orientation` (`horizontal` or `vertical`),
+ * `activate-on-focus`. A tab without `data-value` takes its position as its
+ * value. Fires `change` when the selected tab changes, with the value in
+ * `event.detail.value`.
+ */
+export class HuiTabs extends HuiElement {
+  static observedAttributes = ["value", "orientation"]
+
+  #resize: ResizeObserver | null = null
+
+  get value(): string | null {
+    return this.getAttribute("value")
+  }
+
+  set value(next: string | null) {
+    setAttr(this, "value", next)
+  }
+
+  get orientation(): "horizontal" | "vertical" {
+    return this.getAttribute("orientation") === "vertical" ? "vertical" : "horizontal"
+  }
+
+  protected setup() {
+    this.listen(this, "click", (event) => {
+      const tab = this.closestPart(event.target, "tabs-trigger")
+      if (tab && !isDisabled(tab)) this.#select(tab)
+    })
+    this.listen(this, "keydown", (event) => {
+      const tab = this.closestPart(event.target, "tabs-trigger")
+      if (!tab) return
+      const next = nextByKey(event, this.findAll("tabs-trigger"), tab, {
+        orientation: this.orientation,
+        rtl: isRtl(this),
+      })
+      if (!next) return
+      event.preventDefault()
+      next.focus()
+      if (this.flag("activate-on-focus")) this.#select(next)
+    })
+    if (typeof ResizeObserver === "function") {
+      this.#resize = new ResizeObserver(() => this.#moveIndicator())
+      this.#resize.observe(this)
+    }
+  }
+
+  protected teardown() {
+    this.#resize?.disconnect()
+    this.#resize = null
+  }
+
+  #valueOf(element: Element, index: number): string {
+    return element.getAttribute("data-value") ?? element.getAttribute("value") ?? String(index)
+  }
+
+  #select(tab: HTMLElement) {
+    const tabs = this.findAll("tabs-trigger")
+    const value = this.#valueOf(tab, tabs.indexOf(tab))
+    if (value === this.value) return
+    const before = tabs.findIndex((item, index) => this.#valueOf(item, index) === this.value)
+    const after = tabs.indexOf(tab)
+    this.dataset.activationDirection =
+      before === -1 ? "none" : this.orientation === "vertical" ? (after > before ? "down" : "up") : after > before ? "right" : "left"
+    this.value = value
+    this.emit("change", { value })
+  }
+
+  protected sync() {
+    const orientation = this.orientation
+    const tabs = this.findAll("tabs-trigger")
+    const panels = this.findAll("tabs-content")
+    const lists = this.findAll("tabs-list")
+
+    // With no value, the first tab that is not disabled is selected.
+    if (this.value === null && tabs.length) {
+      const first = tabs.find((tab) => !isDisabled(tab)) ?? tabs[0]
+      this.setAttribute("value", this.#valueOf(first, tabs.indexOf(first)))
+      return
+    }
+
+    const direction = this.dataset.activationDirection ?? "none"
+    setAttr(this, "data-orientation", orientation)
+    setAttr(this, "data-activation-direction", direction)
+
+    let active: HTMLElement | null = null
+    for (const [index, tab] of tabs.entries()) {
+      const value = this.#valueOf(tab, index)
+      const selected = value === this.value
+      if (selected) active = tab
+      if (tab instanceof HTMLButtonElement) defaultAttr(tab, "type", "button")
+      setAttr(tab, "role", "tab")
+      setAttr(tab, "aria-selected", String(selected))
+      setAttr(tab, "data-orientation", orientation)
+      setFlag(tab, "data-active", selected)
+      const panel = panels.find((item, panelIndex) => this.#valueOf(item, panelIndex) === value)
+      if (panel) setAttr(tab, "aria-controls", ensureId(panel, "tabs-content"))
+    }
+    roveTabindex(tabs, active)
+
+    for (const list of lists) {
+      setAttr(list, "role", "tablist")
+      setAttr(list, "data-orientation", orientation)
+      setAttr(list, "aria-orientation", orientation === "vertical" ? "vertical" : null)
+      let indicator = list.querySelector<HTMLElement>(":scope > .hui-tab-indicator")
+      if (!indicator) {
+        indicator = createPart("span", "tab-indicator")
+        indicator.setAttribute("role", "presentation")
+        list.append(indicator)
+      }
+      setAttr(indicator, "data-orientation", orientation)
+      setAttr(indicator, "data-activation-direction", direction)
+    }
+
+    for (const [index, panel] of panels.entries()) {
+      const value = this.#valueOf(panel, index)
+      const selected = value === this.value
+      const tab = tabs.find((item, tabIndex) => this.#valueOf(item, tabIndex) === value)
+      setAttr(panel, "role", "tabpanel")
+      setAttr(panel, "data-orientation", orientation)
+      setAttr(panel, "data-activation-direction", direction)
+      setAttr(panel, "data-index", index)
+      if (tab) setAttr(panel, "aria-labelledby", ensureId(tab, "tabs-trigger"))
+      defaultAttr(panel, "tabindex", "0")
+      panel.hidden = !selected
+      setFlag(panel, "data-hidden", !selected)
+    }
+
+    this.#moveIndicator()
+  }
+
+  /** Write the selected tab's box to the indicator, which the styles animate. */
+  #moveIndicator() {
+    for (const list of this.findAll("tabs-list")) {
+      const indicator = list.querySelector<HTMLElement>(":scope > .hui-tab-indicator")
+      const active = list.querySelector<HTMLElement>(":scope > .hui-tabs-trigger[data-active]")
+      if (!indicator) continue
+      if (!active) {
+        indicator.hidden = true
+        continue
+      }
+      setAttr(indicator, "data-orientation", list.getAttribute("data-orientation"))
+      const style = indicator.style
+      const tab = active.getBoundingClientRect()
+      const container = list.getBoundingClientRect()
+      const layout = layoutSize(list)
+      const { width, height } = layoutSize(active)
+      const scaleX = layout.width > 0 ? container.width / layout.width : 1
+      const scaleY = layout.height > 0 ? container.height / layout.height : 1
+      const measurable = scaleX > Number.EPSILON && scaleY > Number.EPSILON
+      const left = measurable ? (tab.left - container.left) / scaleX + list.scrollLeft - list.clientLeft : active.offsetLeft
+      const top = measurable ? (tab.top - container.top) / scaleY + list.scrollTop - list.clientTop : active.offsetTop
+      // The first placement must not animate in from an empty box.
+      const first = indicator.hidden || !style.getPropertyValue("--active-tab-width")
+      if (first) style.transition = "none"
+      indicator.hidden = false
+      style.setProperty("--active-tab-left", `${left}px`)
+      style.setProperty("--active-tab-top", `${top}px`)
+      style.setProperty("--active-tab-width", `${width}px`)
+      style.setProperty("--active-tab-height", `${height}px`)
+      style.setProperty("--active-tab-right", `${list.scrollWidth - left - width}px`)
+      style.setProperty("--active-tab-bottom", `${list.scrollHeight - top - height}px`)
+      if (first) {
+        void indicator.offsetWidth
+        style.transition = ""
+      }
+    }
+  }
+}
+
+define("hui-tabs", HuiTabs)
+
+declare global {
+  interface HTMLElementTagNameMap {
+    "hui-tabs": HuiTabs
+  }
+}

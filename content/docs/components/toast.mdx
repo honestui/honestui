@@ -12,7 +12,25 @@ links:
 
 Use Toast to confirm something that just happened: a save, a copy, a finished upload. People may miss it, so it must not be the only place for information they need. Use [Alert](/docs/components/alert) on the page for problems they have to fix, and [Alert Dialog](/docs/components/alert-dialog) when work must stop.
 
+<ForReact>
+
 There are two styles with one API. The standard toast is quiet and suits most products. The gooey toast (`variant: "gooey"`) changes shape as it opens and suits a moment worth noticing, such as publishing.
+
+</ForReact>
+
+<ForHtml>
+
+There are two ways to show toasts. The examples on this page use the embed, `<hui-toast-panel>`. Use one or the other on a page, so messages do not overlap.
+
+| | `<hui-toast-viewport>` and `toast()` | `<hui-toast-panel>` |
+| --- | --- | --- |
+| What it is | The standard element | A self-contained embed that loads its own copy of React |
+| Choose it for | Short messages with an optional button | Status icons, progress in one toast, gooey toasts, or <kbd>F6</kbd> and <kbd>Escape</kbd> |
+| You call | `toast({ title: "Changes saved" })` | `add()` on the manager from `ready()` |
+
+The embed has two styles with one API. The standard style is quiet and suits most products. The gooey style (`variant: "gooey"`) changes shape as it opens and suits a moment worth noticing, such as publishing.
+
+</ForHtml>
 
 ## Installation
 
@@ -131,33 +149,70 @@ import { toastManager } from "@/components/ui/toast";
 </Button>
 ```
 
+<ForReact>
+
 - Call `toastManager` from event handlers and other client code.
 - Standard toasts appear at the bottom right and gooey toasts at the top right. Set `position` and `gooeyPosition` on `ToastProvider` to move them all, or `position` on one call.
 - Add `variant: "gooey"` to any call for the animated style.
+
+</ForReact>
+
+<ForHtml>
+
+- Put one `<hui-toast-panel>` on the page and keep the manager that `ready()` gives you.
+- Toasts appear at the bottom right and gooey toasts at the top right. Set `position` on a call to move one.
+- Add `variant: "gooey"` to any call for the animated style.
+
+**The standard toast** needs no markup. `toast()` adds a `<hui-toast-viewport>` when the page has none. Add your own to choose the position:
+
+```html portable
+<hui-toast-viewport class="hui-toast-viewport" position="bottom-right"></hui-toast-viewport>
+<button class="hui-button" type="button" id="save">Save</button>
+
+<script>
+  document.querySelector("#save").addEventListener("click", () => {
+    HonestUI.toast.success("Changes saved", {
+      description: "Your profile is up to date.",
+    });
+  });
+</script>
+```
+
+- `toast(options)` takes `title`, `description`, `type`, `duration`, and `action`. A `duration` of `0` keeps the toast.
+- `toast.success()`, `toast.error()`, `toast.info()`, and `toast.warning()` take the title first.
+- `toast.promise(promise, { loading, success, error })` shows a loading message, then a second one with the result.
+
+</ForHtml>
+
+<ForHtml only="vue svelte angular">
+
+In a module, write `import { toast } from "honestui/elements/toast"` and call `toast()` instead of `HonestUI.toast()`.
+
+</ForHtml>
 
 ## Examples
 
 ### Status
 
-Set `type` to add an icon and color.
+Set `type` to add an icon and color.<ForHtml> The standard toast has the color and no icon.</ForHtml>
 
 <ComponentPreview name="toast-with-status" previewClassName="min-h-48 sm:min-h-48" />
 
 ### Undo
 
-Add a button for the one thing people may want to do next. Give them more time with `timeout`.
+Add a button for the one thing people may want to do next. Give them more time with `timeout`.<ForHtml> On the standard toast these are `action`, which is `{ label, onClick }`, and `duration`.</ForHtml>
 
 <ComponentPreview name="toast-with-action" previewClassName="min-h-48 sm:min-h-48" />
 
 ### Following a request
 
-`toastManager.promise` shows loading, then success or error, in one toast.
+<ForReact>`toastManager.promise`</ForReact><ForHtml>`promise()`</ForHtml> shows loading, then success or error, in one toast.
 
 <ComponentPreview name="toast-promise" previewClassName="min-h-48 sm:min-h-48" />
 
 ### Reporting progress
 
-Keep the id from `add` and change the toast with `update`. A loading toast stays until its `type` changes or it is closed.
+Keep the id from `add` and change the toast with `update`. A loading toast stays until its `type` changes or it is closed.<ForHtml> Only the embed can do this.</ForHtml>
 
 <ComponentPreview name="toast-loading" previewClassName="min-h-48 sm:min-h-48" />
 
@@ -194,14 +249,16 @@ The button sits inside the opened toast.
 ## Anatomy
 
 <Anatomy title="Toast">
-  <AnatomyItem name="Icon" description="Set by type; none without one" />
-  <AnatomyItem name="Title" description="One short line" />
-  <AnatomyItem name="Action" description="Optional button" />
-  <AnatomyItem name="Dismiss" description="Close button. On gooey toasts it shows on hover and focus" />
-  <AnatomyItem name="Description" description="Optional detail, wraps to more lines" />
+  <AnatomyItem name="Icon" html=".hui-toast-icon" description="Set by type; none without one" />
+  <AnatomyItem name="Title" html=".hui-toast-title" description="One short line" />
+  <AnatomyItem name="Action" html=".hui-toast-action" description="Optional button" />
+  <AnatomyItem name="Dismiss" html=".hui-toast-close" description="Close button. On gooey toasts it shows on hover and focus" />
+  <AnatomyItem name="Description" html=".hui-toast-description" description="Optional detail, wraps to more lines" />
 </Anatomy>
 
 ## Behavior
+
+<ForReact>
 
 | | Standard | Gooey |
 | --- | --- | --- |
@@ -212,15 +269,44 @@ The button sits inside the opened toast.
 | How many | 3 show, older ones hide until there is room | 1 |
 | Dismiss by hand | Close button, swipe, or <kbd>Escape</kbd> | Close button, swipe up or down, or <kbd>Escape</kbd> |
 
+</ForReact>
+
+<ForHtml>
+
+| | `toast()` | Embed | Embed, gooey |
+| --- | --- | --- | --- |
+| Time on screen | 5 seconds | 5 seconds | 6 seconds |
+| Never times out | `duration: 0` | `timeout: 0` | `timeout: 0` or `duration: null` |
+| Timer pauses on | Hover and focus | Hover, focus, and when the window loses focus | Hover and focus |
+| After a pause | Continues | Continues | Starts again |
+| How many | No limit | 3 show, older ones hide until there is room | 1 |
+| Dismiss by hand | Close button or swipe sideways | Close button, swipe, or <kbd>Escape</kbd> | Close button, swipe up or down, or <kbd>Escape</kbd> |
+
+</ForHtml>
+
 ## Accessibility
 
-Toasts are announced politely and never move focus. `priority: "high"` announces a standard toast right away.
+Toasts are announced politely and never move focus. `priority: "high"` announces a standard toast<ForHtml> of the embed</ForHtml> right away.
+
+<ForReact>
 
 | Key | Result |
 | --- | --- |
 | <kbd>F6</kbd> | Move focus to the standard toasts and pause their timers |
 | <kbd>Tab</kbd> | Move between buttons |
 | <kbd>Escape</kbd> | Dismiss the focused toast |
+
+</ForReact>
+
+<ForHtml>
+
+| Key | Result |
+| --- | --- |
+| <kbd>F6</kbd> | Move focus to the toasts of the embed and pause their timers |
+| <kbd>Tab</kbd> | Move between buttons |
+| <kbd>Escape</kbd> | Dismiss the focused toast of the embed |
+
+</ForHtml>
 
 - Give people longer to read errors and anything with a button. Eight to ten seconds is a good start.
 - Also show form errors next to the field. The toast may be gone before anyone acts on it.
@@ -246,6 +332,24 @@ toastManager.add({ type: "error", title: "Payment failed" });
 </Alert>
 ```
 
+```html portable
+<!-- Bad -->
+<script>
+  HonestUI.toast.error("Payment failed");
+</script>
+```
+
+```html portable
+<!-- Good -->
+<div class="hui-alert" data-variant="error" role="alert">
+  <div class="hui-alert-title">Payment failed</div>
+  <div class="hui-alert-description">Your card was declined.</div>
+  <div class="hui-alert-action">
+    <button class="hui-button" type="button">Update payment method</button>
+  </div>
+</div>
+```
+
 After five seconds nothing on the page says why checkout is stuck.
 
 ### Too little time to read
@@ -265,9 +369,28 @@ toastManager.add({
 });
 ```
 
+```html portable
+<!-- Bad -->
+<script>
+  HonestUI.toast({ title: error.message, duration: 1200 });
+</script>
+```
+
+```html portable
+<!-- Good -->
+<script>
+  HonestUI.toast.error("Invitation not sent", {
+    description: "Check the email address, then try again.",
+    duration: 8000,
+  });
+</script>
+```
+
 Slow readers and people who use magnification miss the message.
 
 ## API reference
+
+<ForReact>
 
 ### `ToastProvider`
 
@@ -317,3 +440,44 @@ Options for gooey toasts only:
 | `styles` | `{ title, description, badge, button }` | none | Class names for each part |
 
 See the [Base UI Toast API](https://base-ui.com/react/components/toast#api-reference).
+
+</ForReact>
+
+<ForHtml>
+
+**The manager from `ready()` on `<hui-toast-panel>`**
+
+| Method | Description |
+| --- | --- |
+| `add(options)` | Shows a toast and returns its id |
+| `update(id, options)` | Changes a toast in place |
+| `close(id)` | Closes a toast |
+| `promise(promise, options)` | Shows `loading`, then `success` or `error`. Each is a string, options, or for the last two a function of the result. Also takes `variant` and `position` |
+
+**Options of `add()` and `update()`**
+
+| Option | Values | Default | Description |
+| --- | --- | --- | --- |
+| `title` | text | none | The message |
+| `description` | text | none | Supporting detail |
+| `type` | `success`, `error`, `warning`, `info`, `loading`, and for gooey `action` | none (`success` for gooey) | Icon and color |
+| `timeout` | milliseconds | `5000`, or `6000` for gooey | Time on screen. `0` keeps it |
+| `actionProps` | `{ children, onClick }` | none | Action button. `children` is its text |
+| `priority` | `"low"`, `"high"` | `"low"` | Not for gooey. `high` announces at once |
+| `position` | `top-left`, `top-center`, `top-right`, `bottom-left`, `bottom-center`, `bottom-right` | `bottom-right`, or `top-right` for gooey | Where this toast appears. An update does not move it |
+| `variant` | `"default"`, `"gooey"` | `"default"` | Style. `standard` is the same as `default` |
+
+**Options for gooey toasts only**
+
+| Option | Values | Default | Description |
+| --- | --- | --- | --- |
+| `duration` | milliseconds or `null` | `6000` | Same as `timeout`, and takes priority. `null` keeps it |
+| `button` | `{ title, onClick }` | none | Action button. Takes priority over `actionProps` |
+| `icon` | `null` | set by `type` | Removes the icon |
+| `state` | same values as `type` | `type` | Takes priority over `type` |
+| `autopilot` | boolean or `{ expand, collapse }` in milliseconds | `true` | When the toast opens and closes on its own |
+| `fill` | color | theme | Background color |
+| `roundness` | number | set by the component | Corner radius |
+| `styles` | `{ title, description, badge, button }` | none | Class names for each part |
+
+</ForHtml>

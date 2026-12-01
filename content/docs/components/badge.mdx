@@ -57,6 +57,12 @@ import { Badge } from "@/components/ui/badge";
 <Badge variant="success">Live</Badge>
 ```
 
+<ForHtml>
+
+Set the look with `data-variant` and the height with `data-size`.
+
+</ForHtml>
+
 Use the same variant for the same status everywhere in your product.
 
 ## Examples
@@ -96,7 +102,17 @@ Quiet badges hold details, and colored badges hold the status people are looking
 
 ### As a link
 
+<ForReact>
+
 Pass a link to `render` to make the badge clickable.
+
+</ForReact>
+
+<ForHtml>
+
+Put the `hui-badge` class on an `<a>` to make the badge clickable.
+
+</ForHtml>
 
 <ComponentPreview
   name="badge-with-link"
@@ -113,7 +129,7 @@ A badge has no role of its own, so its text is read as part of the content aroun
 
 Mark icons `aria-hidden="true"`. If a badge changes while people watch, announce the change with a `role="status"` region.
 
-A badge rendered as a link or button gets a focus ring and a larger touch area.
+A badge that is a link or button gets a focus ring and a larger touch area.
 
 ## Don't do this
 
@@ -129,6 +145,16 @@ A badge rendered as a link or button gets a focus ring and a larger touch area.
 <Badge variant="error">Failed</Badge>
 ```
 
+```html portable
+<!-- Bad -->
+<span class="hui-badge" data-variant="error" aria-label="Failed">●</span>
+```
+
+```html portable
+<!-- Good -->
+<span class="hui-badge" data-variant="error">Failed</span>
+```
+
 People who cannot tell the colors apart see identical dots, and screen readers often ignore `aria-label` on plain text.
 
 ### A click handler on a badge
@@ -141,6 +167,16 @@ People who cannot tell the colors apart see identical dots, and screen readers o
 ```tsx
 // Good
 <Badge variant="outline" render={<Link href="/releases" />}>v2.4.0</Badge>
+```
+
+```html portable
+<!-- Bad -->
+<span class="hui-badge" onclick="location.href = '/releases'">v2.4.0</span>
+```
+
+```html portable
+<!-- Good -->
+<a class="hui-badge" data-variant="outline" href="/releases">v2.4.0</a>
 ```
 
 A plain badge cannot be reached with the keyboard. A real link can, and it opens in a new tab.

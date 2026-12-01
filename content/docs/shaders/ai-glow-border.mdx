@@ -9,7 +9,7 @@ description: Light the edge of a prompt bar while an assistant thinks and replie
 
 AI Glow Border draws moving light around a rounded element to show what an assistant is doing. Put it around a prompt bar or a task card that stays on screen while the assistant works.
 
-Use [Pulsing Border](/docs/shaders/pulsing-border) for a single glow without states, and [Border Beam](/docs/animated/border-beam) for a decorative light that signals nothing.
+Use [Pulsing Border](/docs/shaders/pulsing-border) for a single glow without states<ForReact>, and [Border Beam](/docs/animated/border-beam) for a decorative light that signals nothing</ForReact>.
 
 ## Installation
 
@@ -58,9 +58,37 @@ export function Composer() {
 }
 ```
 
-Set `thinking` when a prompt is sent, `streaming` from the first word of the reply, and `idle` when the reply ends. The [Prompt Bar page](/docs/ai/prompt-bar) shows it driven by a reply.
+```html portable
+<script type="module">
+  const glow = document.getElementById("composer-glow");
+  const status = document.getElementById("reply-status");
+  const form = glow.querySelector("form");
 
-`radius="auto"` reads the border radius of the first rounded element that fills the child. Pass a number when the child is not rounded in CSS, for example when a parent clips it. A parent with `overflow: hidden` clips the glow, so leave room around the element or lower `bloom`.
+  function setState(state, text) {
+    glow.setAttribute("state", state);
+    status.textContent = text;
+  }
+
+  form.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    setState("thinking", "Thinking");
+
+    const response = await fetch("/api/chat", { method: "POST", body: new FormData(form) });
+    if (!response.ok || !response.body) return setState("error", "The reply failed");
+
+    const reader = response.body.pipeThrough(new TextDecoderStream()).getReader();
+    setState("streaming", "Replying");
+    for (let part = await reader.read(); !part.done; part = await reader.read()) {
+      // Add part.value to your conversation.
+    }
+    setState("idle", "Reply ready");
+  });
+</script>
+```
+
+Set `thinking` when a prompt is sent, `streaming` from the first word of the reply, and `idle` when the reply ends. <ForReact>The [Prompt Bar page](/docs/ai/prompt-bar) shows it driven by a reply.</ForReact>
+
+`radius="auto"` reads the border radius of the first rounded element that fills the <ForReact>child</ForReact><ForHtml>content</ForHtml>. Pass a number when the <ForReact>child</ForReact><ForHtml>content</ForHtml> is not rounded in CSS, for example when a parent clips it. A parent with `overflow: hidden` clips the glow, so leave room around the element or lower `bloom`.
 
 ### States
 
@@ -96,7 +124,7 @@ Say the same status in text, for example in a live region or the name of the Sto
 
 <ApiTable>
   <ApiRow name="state" type={'"idle" | "thinking" | "streaming" | "error"'} default='"idle"'>What the assistant is doing. Changing it cross-fades the light.</ApiRow>
-  <ApiRow name="radius" type={'number | "auto"'} default='"auto"'>Corner radius in pixels. `"auto"` reads it from the child.</ApiRow>
+  <ApiRow name="radius" type={'number | "auto"'} default='"auto"'>Corner radius in pixels. `"auto"` reads it from the <ForReact>child</ForReact><ForHtml>content</ForHtml>.</ApiRow>
   <ApiRow name="palette" type={'"spectrum" | "mono" | string[]'} default='"spectrum"'>Colors of the light. `"mono"` uses the wrapper's text color, so it follows the theme. An array takes up to 6 colors.</ApiRow>
   <ApiRow name="intensity" type="number" default="0.6">How lively the streaming light is, from 0 to 1.</ApiRow>
   <ApiRow name="bloom" type="number" default="18">Reach of the outer glow in pixels.</ApiRow>

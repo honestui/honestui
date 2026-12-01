@@ -1,0 +1,24 @@
+{
+  "tag": "hui-icon",
+  "component": "icon",
+  "module": "icon",
+  "summary": "An icon, logo, or vector loaded from its SVG file and placed in the page, so it takes the text color. Files come from the `svg` folder beside the script. Call `setAssetBase(url)` from `honestui/elements`, or `HonestUI.setAssetBase(url)` with the global script, to load them from another folder.",
+  "attributes": [
+    { "name": "name", "type": "string", "description": "The file name without `.svg`. Required." },
+    { "name": "set", "type": "\"icons\" | \"logos\" | \"vectors\"", "default": "icons", "description": "The collection to load from." },
+    { "name": "size", "type": "number | string", "default": 24, "description": "Width and height. A number is pixels, and a CSS length such as `1em` also works. You can set `--hui-icon-size` in CSS instead." },
+    { "name": "stroke-width", "type": "number", "description": "Line weight of an outline icon. The files use 1." },
+    { "name": "label", "type": "string", "description": "The accessible name. Without it, screen readers skip the icon." },
+    { "name": "base", "type": "string", "description": "The folder to load this icon from. It holds `icons/`, `logos/`, and `vectors/`." }
+  ],
+  "properties": [
+    { "name": "strokeWidth", "type": "string | null", "description": "The `stroke-width` attribute." },
+    { "name": "src", "type": "string | null", "description": "The URL of the file. Read only." }
+  ],
+  "events": [
+    { "name": "load", "detail": "{ url: string }", "description": "The icon is in the page. Does not bubble." },
+    { "name": "error", "detail": "{ url: string }", "description": "The file is missing or is not an SVG. Does not bubble." }
+  ],
+  "parts": [],
+  "example": "<hui-icon name=\"search\" label=\"Search\"></hui-icon>"
+}

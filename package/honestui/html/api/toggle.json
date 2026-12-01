@@ -1,0 +1,18 @@
+{
+  "tag": "hui-toggle",
+  "component": "toggle",
+  "module": "toggle",
+  "summary": "Turns the button inside it on and off. Put the `hui-toggle` class on the button, not on the element.",
+  "attributes": [
+    { "name": "pressed", "type": "boolean", "default": false, "description": "Whether it is on." }
+  ],
+  "events": [
+    { "name": "change", "detail": "{ value: boolean }", "description": "A person turned it on or off." }
+  ],
+  "partAttributes": [
+    { "part": "toggle", "name": "disabled", "type": "boolean", "description": "Block changes." }
+  ],
+  "model": { "attribute": "pressed", "event": "change", "detail": "value", "initial": false },
+  "parts": ["toggle", "toggle-content"],
+  "example": "<hui-toggle pressed>\n  <button class=\"hui-toggle\" type=\"button\">\n    <span class=\"hui-toggle-content\">Show grid</span>\n  </button>\n</hui-toggle>"
+}

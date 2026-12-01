@@ -1,0 +1,21 @@
+{
+  "tag": "hui-collapsible",
+  "component": "collapsible",
+  "module": "collapsible",
+  "summary": "A button that shows or hides one section.",
+  "attributes": [
+    { "name": "open", "type": "boolean", "default": false, "description": "Whether the section is showing." },
+    { "name": "disabled", "type": "boolean", "default": false, "description": "Stop people from opening or closing it. Your code still can." }
+  ],
+  "methods": [
+    { "name": "show()", "description": "Open the section." },
+    { "name": "close()", "description": "Close the section." }
+  ],
+  "events": [
+    { "name": "before-toggle", "detail": "{ open: boolean, reason: \"trigger\" }", "cancelable": true, "description": "A person pressed the trigger. Call `preventDefault()` to keep the section as it is." },
+    { "name": "toggle", "detail": "{ open: boolean }", "description": "A person opened or closed the section." }
+  ],
+  "model": { "attribute": "open", "event": "toggle", "detail": "open", "initial": false },
+  "parts": ["collapsible-trigger", "collapsible-panel"],
+  "example": "<hui-collapsible class=\"hui-collapsible\">\n  <button class=\"hui-button hui-collapsible-trigger\" type=\"button\" data-variant=\"outline\">Shipping options</button>\n  <div class=\"hui-collapsible-panel\">\n    <p>Standard delivery takes 3 to 5 days.</p>\n  </div>\n</hui-collapsible>"
+}

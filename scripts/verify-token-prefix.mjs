@@ -9,7 +9,7 @@ const honestUiPrefix = ["--", "h", "u", "i", "-"].join("")
 const files = execFileSync(
   "git",
   ["ls-files", "--cached", "--others", "--exclude-standard", "-z"],
-  { cwd: projectRoot }
+  { cwd: projectRoot, maxBuffer: 64 * 1024 * 1024 }
 )
   .toString("utf8")
   .split("\0")

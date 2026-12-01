@@ -1,0 +1,8 @@
+{
+  "tag": "hui-avatar",
+  "component": "avatar",
+  "module": "avatar",
+  "summary": "Shows an image when it has loaded, and the fallback until then or when the image fails. It has no attributes of its own. Size, shape, and color are set with the attributes below.",
+  "parts": ["avatar", "avatar-image", "avatar-fallback", "avatar-badge", "avatar-group", "avatar-group-count"],
+  "example": "<hui-avatar class=\"hui-avatar\">\n  <img class=\"hui-avatar-image\" src=\"/people/sarah-chen.jpg\" alt=\"Sarah Chen\">\n  <span class=\"hui-avatar-fallback\">SC</span>\n</hui-avatar>"
+}

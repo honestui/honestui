@@ -14,7 +14,7 @@ Honest UI charts draw neither. An empty value breaks the line. With `gaps`, the 
 
 ## Usage
 
-Set `gaps` on the chart root to shade every stretch where all series are empty:
+Set `gaps` <ForReact>on the chart root</ForReact><ForHtml>to `true`</ForHtml> to shade every stretch where all series are empty:
 
 ```tsx
 <LineChart data={data} config={chartConfig} xDataKey="date" gaps>
@@ -45,7 +45,32 @@ const chartConfig = {
 </LineChart>
 ```
 
-`interval` accepts `"minute"`, `"hour"`, `"day"`, `"week"`, `"month"`, `"quarter"`, or `"year"`, and reads ISO date strings, timestamps, and `Date` objects. Inserted rows hold only the x value, in the same format as the rows around them. To fill rows yourself, for example before passing the data to a table too, use the exported `fillMissingRows(data, xKey, interval)`.
+```html portable
+<hui-chart type="line" height="288">
+  <script type="application/json">
+    {
+      "data": [
+        { "date": "2026-11-02", "signups": 41 },
+        { "date": "2026-11-03", "signups": 38 },
+        { "date": "2026-11-06", "signups": 47 }
+      ],
+      "config": {
+        "signups": { "label": "Signups", "colors": { "light": ["#2563eb"], "dark": ["#60a5fa"] } }
+      },
+      "xDataKey": "date",
+      "gaps": { "interval": "day" },
+      "parts": [
+        { "part": "XAxis", "dataKey": "date" },
+        { "part": "YAxis" },
+        { "part": "Tooltip" },
+        { "part": "Line", "dataKey": "signups" }
+      ]
+    }
+  </script>
+</hui-chart>
+```
+
+`interval` accepts `"minute"`, `"hour"`, `"day"`, `"week"`, `"month"`, `"quarter"`, or `"year"`, and reads ISO date strings<ForReact>, timestamps, and `Date` objects</ForReact><ForHtml> and timestamps</ForHtml>. Inserted rows hold only the x value, in the same format as the rows around them. <ForReact>To fill rows yourself, for example before passing the data to a table too, use the exported `fillMissingRows(data, xKey, interval)`.</ForReact>
 
 ## Examples
 
@@ -77,7 +102,7 @@ Empty days are hatched and named, so they do not read as zero.
 | `noDataLabel` | "No data" |
 | `noDataDescription` | "Nothing was recorded here, so the line is not drawn across it." |
 
-`gaps={{ label }}` replaces the label for one chart. See [Honest Charts](/docs/charts/honesty) for the full `honestyText` object.
+<ForReact>`gaps={{ label }}`</ForReact><ForHtml>`"gaps": { "label": "…" }`</ForHtml> replaces the label for one chart. See [Honest Charts](/docs/charts/honesty) for the full `honestyText` object.
 
 ## Accessibility
 

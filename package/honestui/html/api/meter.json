@@ -1,0 +1,24 @@
+{
+  "tag": "hui-meter",
+  "component": "meter",
+  "module": "meter",
+  "summary": "A measurement inside a known range, as a bar or a ring. The element adds the track, the filled part, and the ARIA values.",
+  "attributes": [
+    { "name": "value", "type": "number", "description": "The measurement. The bar stops at 0% and 100%. Without it, the meter shows `min`." },
+    { "name": "min", "type": "number", "default": 0, "description": "Start of the range." },
+    { "name": "max", "type": "number", "default": 100, "description": "End of the range. It must be greater than `min`." },
+    { "name": "variant", "type": "\"linear\" | \"circular\"", "default": "linear", "description": "A bar or a ring." },
+    { "name": "format", "type": "string", "description": "How the value is written: `Intl.NumberFormat` options as JSON, such as `{\"style\":\"unit\",\"unit\":\"gigabyte\"}`. Without it, the value is a percentage of the range." },
+    { "name": "locale", "type": "string", "description": "Language for the number. Without it, the element's `lang` attribute is used, then the browser's language." },
+    { "name": "value-text", "type": "string", "description": "Text to show in `hui-meter-value` instead of the number." },
+    { "name": "value-label", "type": "string", "description": "What screen readers hear instead of the number, such as `8 of 10 seats`." }
+  ],
+  "properties": [
+    { "name": "value", "type": "number | null", "description": "The measurement, or `null` when it is not set." }
+  ],
+  "partAttributes": [
+    { "part": "meter-value", "name": "data-value-text", "type": "string", "description": "The same as `value-text`, set on the part. `value-text` wins if you set both." }
+  ],
+  "parts": ["meter-label", "meter-value", "meter-track", "meter-indicator", "meter-circular-track", "meter-circular-track-circle", "meter-circular-indicator-circle"],
+  "example": "<hui-meter class=\"hui-meter\" value=\"80\">\n  <div style=\"display: flex; justify-content: space-between\">\n    <span class=\"hui-meter-label\">Seats used</span>\n    <span class=\"hui-meter-value\"></span>\n  </div>\n  <div class=\"hui-meter-track\">\n    <div class=\"hui-meter-indicator\"></div>\n  </div>\n</hui-meter>"
+}

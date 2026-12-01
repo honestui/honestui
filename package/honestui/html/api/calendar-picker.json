@@ -1,0 +1,36 @@
+{
+  "tag": "hui-calendar-picker",
+  "module": "calendar-picker",
+  "summary": "The full calendar, as a self-contained embed. It loads its own copy of React. Its options are listed below.",
+  "properties": [
+    {
+      "name": "options",
+      "type": "object | null",
+      "description": "Calendar options. Set it to `null` to use the JSON inside the element. Dates can be `Date` objects or `YYYY-MM-DD` strings. `{ \"daysFromToday\": 7 }` and `{ \"monthsFromToday\": 2 }` are dates relative to today."
+    }
+  ],
+  "events": [
+    {
+      "name": "calendar-select",
+      "detail": "{ value: Date | Date[] | { from: Date, to?: Date } | undefined }",
+      "description": "The selection changed. `value` is `undefined` when the selection was cleared."
+    },
+    {
+      "name": "embed-error",
+      "detail": "{ message: string }",
+      "description": "The embed could not load or render."
+    }
+  ],
+  "attributes": [
+    {
+      "name": "height",
+      "type": "string",
+      "description": "Height of the embed. A plain number is pixels."
+    },
+    {
+      "name": "data-layout",
+      "type": "\"contents\"",
+      "description": "Set to `contents` so that the element adds no box of its own."
+    }
+  ]
+}

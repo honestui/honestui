@@ -1,3 +1,4 @@
+import { AssetUsageSummary } from "@/components/docs/icons/asset-usage-summary";
 import { AssetBrowser } from "@/components/docs/icons/asset-browser";
 import type { AssetCollection } from "@/globals/constants/icon-categories";
 import { ASSET_COLLECTION_LABELS, getAssetCollectionHref } from "@/lib/asset-catalog";
@@ -47,7 +48,7 @@ export function AssetCatalogPage({
           {category
             ? `${category.assets.length.toLocaleString()} ${labels.plural} in the ${category.name} category.`
             : collectionSummaries[collection]}{" "}
-          Select one to preview it and copy its import from <code>{importPath}</code>.
+          <AssetUsageSummary importPath={importPath} />
         </p>
         <p className="text-muted-foreground mt-2 text-sm">
           New to these assets? Read{" "}

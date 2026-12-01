@@ -71,6 +71,37 @@ assert.deepEqual(Object.keys(shaders).sort(), [
   "defaultAudioOrbLabels",
 ])
 
+const [elements, tabs, chartEmbed, shaderEmbed, toastPanel] = await Promise.all([
+  import("honestui/elements"),
+  import("honestui/elements/tabs"),
+  import("honestui/elements/charts"),
+  import("honestui/elements/shaders"),
+  import("honestui/elements/toast-panel"),
+])
+assert.equal(typeof elements.toast, "function")
+assert.equal(typeof elements.HuiCheckbox, "function")
+assert.equal(typeof tabs.HuiTabs, "function")
+assert.equal(typeof chartEmbed.HuiChart, "function")
+assert.equal(typeof shaderEmbed.HuiShader, "function")
+assert.equal(typeof toastPanel.HuiToastPanel.prototype.ready, "function")
+const toastCss = await readFile(new URL(import.meta.resolve("honestui/toast-panel.css")), "utf8")
+assert.match(toastCss, /data-gooey-toast/)
+assert.match(toastCss, /toast-viewport/)
+for (const entry of ["html.css", "html.embed.min.css", "html.core.css"]) {
+  const css = await readFile(new URL(import.meta.resolve(`honestui/${entry}`)), "utf8")
+  assert.match(css, /\.hui-button/)
+}
+for (const entry of ["html.examples.css", "html.examples.embed.css"]) {
+  const css = await readFile(new URL(import.meta.resolve(`honestui/${entry}`)), "utf8")
+  assert.match(css, /\.hui-example \.flex/)
+}
+const svg = await readFile(new URL(import.meta.resolve("honestui/svg/icons/search.svg")), "utf8")
+assert.match(svg, /^<svg\b/)
+const starters = await readFile(new URL(import.meta.resolve("honestui/html-starters/index.html")), "utf8")
+assert.match(starters, /<hui-tabs/)
+const catalog = JSON.parse(await readFile(new URL(import.meta.resolve("honestui/html-api/elements.json")), "utf8"))
+assert.ok(catalog.elements.some(element => element.tag === "hui-tabs"))
+
 const [ai, promptBar, prose, syntax, syntaxReact, genui, genuiChat, genuiServer] = await Promise.all([
   import("honestui/ai"), import("honestui/ai/prompt-bar"), import("honestui/prose"),
   import("honestui/syntax"), import("honestui/syntax/react"), import("honestui/genui"),

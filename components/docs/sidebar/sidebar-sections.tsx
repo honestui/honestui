@@ -23,7 +23,9 @@ import {
   ShaderTreeNavigation,
 } from "./docs-tree-navigation";
 import { ExamplesNavigation } from "./examples-navigation";
-import { areaFromPathname } from "./provider-switcher";
+import { sidebarAreaFromPathname } from "./provider-switcher";
+import { useConfig } from "@/hooks/use-config";
+import { getDocsFramework } from "@/lib/docs-frameworks";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef } from "react";
 import { NavMain } from "./nav-main";
@@ -36,7 +38,8 @@ import { ASSET_CATEGORIES } from "@/globals/constants/icon-categories";
 
 export function SidebarSections({ tree }: { tree: PageTreeRoot }) {
   const pathname = usePathname();
-  const activeArea = areaFromPathname(pathname);
+  const framework = useConfig((state) => getDocsFramework(state.docsFramework).id);
+  const activeArea = sidebarAreaFromPathname(pathname, framework);
   const assetCollection = assetCollectionFromPathname(pathname);
   const displayedAssetCollection = assetCollection ?? "icons";
   const rootRef = useRef<HTMLDivElement>(null);
@@ -51,7 +54,7 @@ export function SidebarSections({ tree }: { tree: PageTreeRoot }) {
     if (top < view.top || bottom > view.bottom - 80) {
       scroller.scrollTop += top - view.top - view.height / 2;
     }
-  }, [pathname]);
+  }, [pathname, activeArea]);
 
   return (
     <div className="contents" ref={rootRef}>

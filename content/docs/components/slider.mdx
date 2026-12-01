@@ -68,15 +68,38 @@ import { Slider, SliderValue } from "@/components/ui/slider";
 </Field>
 ```
 
+<ForReact>
+
 - Children appear above the track. `SliderValue` shows the current value there.
 - Name the handle. `FieldLabel` inside a `Field` does this. Without a visible label, pass `getAriaLabel`. A plain `Label` or an `aria-label` on `Slider` does not name the handle.
+
+</ForReact>
+
+<ForHtml>
+
+- What you put inside appears above the track. An `<output>` with the class `hui-slider-value` and `data-format` shows the current value there.
+- Name the handle. `hui-field-label` in a `hui-field` does this. Without a visible label, set `aria-label` on `hui-slider`.
+- The element builds the track, the handles, and the range inputs. Nothing can be dragged until the script loads.
+
+</ForHtml>
+
 - The scale runs from 0 to 100 in steps of 1 unless you set `min`, `max`, and `step`.
 
 ## Examples
 
 ### Range
 
+<ForReact>
+
 Pass two values to get two handles. `getAriaLabel` gives each its own name, and `minStepsBetweenValues` keeps them apart.
+
+</ForReact>
+
+<ForHtml>
+
+Add `multiple` and write two values with a comma to get two handles. `thumb-labels` gives each its own name, and `min-steps-between-values` keeps them apart.
+
+</ForHtml>
 
 <ComponentPreview name="slider-range" previewClassName="min-h-56 sm:min-h-56" />
 
@@ -88,13 +111,13 @@ Large is the default. Small has a slim handle for dense panels.
 
 ### Value above the handle
 
-`showValue` shows the formatted value in a bubble that follows the handle. Leave room above the track for it.
+<ForReact>`showValue`</ForReact><ForHtml>`show-value`</ForHtml> shows the formatted value in a bubble that follows the handle. Leave room above the track for it.
 
 <ComponentPreview name="slider-show-value" previewClassName="min-h-56 sm:min-h-56" />
 
 ### Saving when people let go
 
-The number updates during the drag, but `onValueCommitted` runs once at the end. Use it for requests and other slow work.
+The number updates during the drag, but <ForReact>`onValueCommitted` runs</ForReact><ForHtml>`change` fires</ForHtml> once at the end. Use it for requests and other slow work.
 
 <ComponentPreview name="slider-commit" previewClassName="min-h-56 sm:min-h-56" />
 
@@ -118,28 +141,42 @@ The value stays readable. Say why it cannot change.
 
 ### Inside a form
 
-The value submits under the field's `name`. A range submits two values with the same name.
+The value submits under <ForReact>the field's `name`</ForReact><ForHtml>`name` on `hui-slider`, or on the `hui-field` around it</ForHtml>. A range submits two values with the same name.
 
 <ComponentPreview name="slider-form" />
 
 ## Anatomy
 
 <Anatomy title="Slider">
-  <AnatomyItem name="Children" description="Your label row, above the track" />
-  <AnatomyItem name="Track" description="The full scale, with the chosen part filled" />
-  <AnatomyItem name="Thumb" description="One handle per value" />
+  <AnatomyItem name="Children" html="Your content" description="Your label row, above the track" />
+  <AnatomyItem name="Track" html=".hui-slider-track" description="The full scale, with the chosen part filled" />
+  <AnatomyItem name="Thumb" html=".hui-slider-thumb" description="One handle per value" />
   <AnatomyItem name="SliderValue" description="The formatted value, placed wherever you put it" />
 </Anatomy>
 
 ## Behavior
 
+<ForReact>
+
 By default, dragging one handle of a range into the other pushes it along. Set `thumbCollisionBehavior` to `"swap"` to let them trade places, or `"none"` to stop at the other handle.
+
+</ForReact>
+
+<ForHtml>
+
+In a range, a handle stops when it reaches the other one. `min-steps-between-values` makes it stop sooner.
+
+`input` fires on every change, including during a drag. `change` fires when a drag ends or a key changes the value.
+
+</ForHtml>
 
 Pick a `step` that divides evenly into `max` minus `min`.
 
 ## Accessibility
 
 Each handle contains a native range input, so screen readers announce its name, value, and limits.
+
+<ForReact>
 
 | Key | Result |
 | --- | --- |
@@ -148,9 +185,31 @@ Each handle contains a native range input, so screen readers announce its name, 
 | <kbd>Page Up</kbd> / <kbd>Page Down</kbd> | Move by `largeStep` |
 | <kbd>Home</kbd> / <kbd>End</kbd> | Jump to the lowest or highest value |
 
+</ForReact>
+
+<ForHtml>
+
+| Key | Result |
+| --- | --- |
+| Arrow keys | Move by `step` |
+| <kbd>Page Up</kbd> / <kbd>Page Down</kbd> | Move by a larger amount that the browser chooses |
+| <kbd>Home</kbd> / <kbd>End</kbd> | Jump to the lowest or highest value |
+
+</ForHtml>
+
 In a range, a handle stops at its neighbor. Arrow direction follows right-to-left layouts.
 
+<ForReact>
+
 Use `getAriaValueText` when the number alone is unclear, for example "30 minutes" instead of "30".
+
+</ForReact>
+
+<ForHtml>
+
+Set `format` when the number alone is unclear. Screen readers hear the formatted value, for example "30 minutes" with `{"style":"unit","unit":"minute","unitDisplay":"long"}`.
+
+</ForHtml>
 
 ## Don't do this
 
@@ -168,6 +227,18 @@ Use `getAriaValueText` when the number alone is unclear, for example "30 minutes
 </NumberField>
 ```
 
+```html portable
+<!-- Bad -->
+<hui-slider class="hui-slider" aria-label="Units" min="0" max="9999" value="100"></hui-slider>
+```
+
+```html portable
+<!-- Good -->
+<hui-number-field class="hui-number-field" min="0" max="9999" value="100">
+  <label class="hui-number-field-label">Units</label>
+</hui-number-field>
+```
+
 Thousands of steps on a short track means each pixel skips many values.
 
 ### No visible value
@@ -182,6 +253,18 @@ Thousands of steps on a short track means each pixel skips many values.
 <Slider defaultValue={40} getAriaLabel={() => "Opacity"}>
   <SliderValue />
 </Slider>
+```
+
+```html portable
+<!-- Bad -->
+<hui-slider class="hui-slider" aria-label="Opacity" value="40"></hui-slider>
+```
+
+```html portable
+<!-- Good -->
+<hui-slider class="hui-slider" aria-label="Opacity" value="40">
+  <output class="hui-slider-value" aria-live="off" data-format="percent">40%</output>
+</hui-slider>
 ```
 
 Nobody can tell 38 from 42 by the position of the handle.

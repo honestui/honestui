@@ -94,7 +94,19 @@ import { Button } from "@/components/ui/button";
 </AlertDialog>
 ```
 
+<ForReact>
+
 `AlertDialogClose` closes the dialog. Put the action itself in the rendered button's `onClick`. If the action can fail, control the dialog as shown in [Wait for the result](#wait-for-the-result).
+
+</ForReact>
+
+<ForHtml>
+
+- The element adds the backdrop and the native `<dialog>` around your popup. It names and describes the dialog from its title and description.
+- A button with `hui-alert-dialog-close` closes the dialog. Run the action in that button's `click` event. If the action can fail, leave the class off and close the dialog yourself, as in [Wait for the result](#wait-for-the-result).
+- To open or close the dialog from code, set the `open` attribute, or call `show()` and `close()`.
+
+</ForHtml>
 
 Put the safe choice first. The first control in the dialog receives focus when it opens.
 
@@ -145,7 +157,33 @@ Open Compose, type a message, then cancel. The alert dialog opens on top of the 
 </AlertDialog>
 ```
 
+```html portable
+<hui-alert-dialog class="hui-alert-dialog">
+  <button class="hui-button hui-alert-dialog-trigger" type="button">Trigger</button>
+  <div class="hui-alert-dialog-popup">
+    <div class="hui-alert-dialog-header">
+      <h2 class="hui-alert-dialog-title">Title</h2>
+      <p class="hui-alert-dialog-description">Description</p>
+    </div>
+    <div class="hui-alert-dialog-body">Body</div>
+    <div class="hui-alert-dialog-footer">
+      <button class="hui-button hui-alert-dialog-close" type="button">Close</button>
+    </div>
+  </div>
+</hui-alert-dialog>
+```
+
+<ForReact>
+
 Use `AlertDialogBody` for content between the header and the buttons, such as a field or an error. `AlertDialogPopup` already includes the portal and the backdrop.
+
+</ForReact>
+
+<ForHtml>
+
+Use `hui-alert-dialog-body` for content between the header and the buttons, such as a field or an error. The element adds the backdrop.
+
+</ForHtml>
 
 ## Differences from Dialog
 
@@ -156,7 +194,7 @@ Use `AlertDialogBody` for content between the header and the buttons, such as a 
 | Screen reader role | `alertdialog` | `dialog` |
 | Built-in close button | No | Yes |
 
-<kbd>Escape</kbd> closes both. To block it while a request is running, ignore the change in `onOpenChange`.
+<kbd>Escape</kbd> closes both. To block it while a request is running, <ForReact>ignore the change in `onOpenChange`</ForReact><ForHtml>call `preventDefault()` on `before-toggle`</ForHtml>.
 
 ## Accessibility
 
@@ -168,7 +206,7 @@ Focus moves into the dialog when it opens, stays there, and returns to the trigg
 | <kbd>Enter</kbd> / <kbd>Space</kbd> | Activate the focused button |
 | <kbd>Escape</kbd> | Close without taking the action |
 
-Always include `AlertDialogTitle`. Use `AlertDialogDescription` to say what will be lost and whether it can be undone. If the trigger disappears after the action, move focus to the message that replaces it, as the demo at the top does.
+Always include <ForReact>`AlertDialogTitle`</ForReact><ForHtml>`hui-alert-dialog-title`</ForHtml>. Use <ForReact>`AlertDialogDescription`</ForReact><ForHtml>`hui-alert-dialog-description`</ForHtml> to say what will be lost and whether it can be undone. If the trigger disappears after the action, move focus to the message that replaces it, as the demo at the top does.
 
 ## Don't do this
 
@@ -184,6 +222,18 @@ Always include `AlertDialogTitle`. Use `AlertDialogDescription` to say what will
 // Good
 <AlertDialogClose render={<Button variant="ghost" />}>Keep workspace</AlertDialogClose>
 <AlertDialogClose render={<Button variant="destructive" />}>Delete workspace</AlertDialogClose>
+```
+
+```html portable
+<!-- Bad -->
+<button class="hui-button hui-alert-dialog-close" type="button">No</button>
+<button class="hui-button hui-alert-dialog-close" type="button" data-variant="destructive">OK</button>
+```
+
+```html portable
+<!-- Good -->
+<button class="hui-button hui-alert-dialog-close" type="button" data-variant="ghost">Keep workspace</button>
+<button class="hui-button hui-alert-dialog-close" type="button" data-variant="destructive">Delete workspace</button>
 ```
 
 People often read only the buttons. Each label should say what it does.
@@ -203,6 +253,24 @@ People often read only the buttons. Each label should say what it does.
 ```tsx
 // Good
 toastManager.add({ type: "success", title: "Export complete" });
+```
+
+```html portable
+<!-- Bad -->
+<hui-alert-dialog class="hui-alert-dialog" open>
+  <div class="hui-alert-dialog-popup">
+    <h2 class="hui-alert-dialog-title">Export complete</h2>
+    <button class="hui-button hui-alert-dialog-close" type="button">OK</button>
+  </div>
+</hui-alert-dialog>
+```
+
+```html portable
+<!-- Good -->
+<hui-toast-viewport class="hui-toast-viewport"></hui-toast-viewport>
+<script type="module">
+  document.querySelector("hui-toast-viewport").add({ type: "success", title: "Export complete" })
+</script>
 ```
 
 There is nothing to decide, so there is no reason to block the page.

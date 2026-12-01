@@ -72,7 +72,19 @@ import {
 </Collapsible>
 ```
 
+<ForReact>
+
 The trigger has no arrow of its own. Add an icon and rotate it with `data-panel-open:[&_svg]:rotate-180`.
+
+</ForReact>
+
+<ForHtml>
+
+- The element links the trigger to the panel and tells screen readers whether the panel is open.
+- The trigger has no arrow or button style of its own. Add the `hui-button` class for a button. To turn an icon when the panel opens, use `.hui-collapsible-trigger[data-panel-open] svg { rotate: 180deg; }` in your CSS.
+- The panel is visible until the script loads.
+
+</ForHtml>
 
 Put padding on an element inside the panel. Padding on the panel itself makes it jump as it opens and closes.
 
@@ -80,7 +92,7 @@ Put padding on an element inside the panel. Padding on the panel itself makes it
 
 ### Open at first
 
-Use `defaultOpen` when people usually want the content but may want it out of the way later.
+Use <ForReact>`defaultOpen`</ForReact><ForHtml>the `open` attribute</ForHtml> when people usually want the content but may want it out of the way later.
 
 <ComponentPreview
   name="collapsible-release-notes"
@@ -114,7 +126,24 @@ Save the form while the section is closed. It opens by itself and focuses the fi
 </Collapsible>
 ```
 
+```html portable
+<hui-collapsible class="hui-collapsible">
+  <button class="hui-collapsible-trigger" type="button"></button>
+  <div class="hui-collapsible-panel"></div>
+</hui-collapsible>
+```
+
+<ForReact>
+
 Closed content is removed from the page unless you set `keepMounted` or `hiddenUntilFound` on the panel. Fields inside are not submitted while it is removed. `CollapsibleContent` is another name for `CollapsiblePanel`.
+
+</ForReact>
+
+<ForHtml>
+
+Closed content stays in the page but is hidden. Fields inside it are still submitted with a form. The trigger and the panel can be anywhere inside the element.
+
+</ForHtml>
 
 ## Accessibility
 
@@ -149,7 +178,41 @@ Write a trigger that says what is inside, such as "Shipping options". "Details" 
 </Fieldset>
 ```
 
+```html portable
+<!-- Bad -->
+<hui-collapsible class="hui-collapsible">
+  <button class="hui-collapsible-trigger" type="button">Billing address</button>
+  <div class="hui-collapsible-panel">
+    <hui-field class="hui-field">
+      <label class="hui-field-label">Postal code</label>
+      <input class="hui-field-control" name="postal-code" required>
+    </hui-field>
+  </div>
+</hui-collapsible>
+```
+
+```html portable
+<!-- Good -->
+<fieldset class="hui-fieldset">
+  <legend class="hui-fieldset-legend">Billing address</legend>
+  <hui-field class="hui-field">
+    <label class="hui-field-label">Postal code</label>
+    <input class="hui-field-control" name="postal-code" required>
+  </hui-field>
+</fieldset>
+```
+
+<ForReact>
+
 People may never see the field, and a closed panel leaves it out of the form. If a hidden field can fail, open the section when it does.
+
+</ForReact>
+
+<ForHtml>
+
+People may never see the field. An empty required field in a closed panel also stops the form from submitting, and the browser cannot show why. If a hidden field can fail, open the section when it does.
+
+</ForHtml>
 
 ## API reference
 

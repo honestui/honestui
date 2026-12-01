@@ -1,0 +1,25 @@
+import type { EmbedCatalog } from "./embed"
+
+export const charts = {
+  "area": () => import("../../registry/default/charts/area-chart").then(module => module.AreaChart),
+  "bar": () => import("../../registry/default/charts/bar-chart").then(module => module.BarChart),
+  "bar-list": () => import("../../registry/default/charts/bar-list").then(module => module.BarList),
+  "bullet": () => import("../../registry/default/charts/bullet-chart").then(module => module.BulletChart),
+  "candlestick": () => import("../../registry/default/charts/candlestick-chart").then(module => module.CandlestickChart),
+  "category-bar": () => import("../../registry/default/charts/category-bar").then(module => module.CategoryBar),
+  "combo": () => import("../../registry/default/charts/combo-chart").then(module => module.ComboChart),
+  "contribution-graph": () => import("../../registry/default/charts/contribution-graph").then(module => module.ContributionGraph),
+  "funnel": () => import("../../registry/default/charts/funnel-chart").then(module => module.FunnelChart),
+  "gauge": () => import("../../registry/default/charts/gauge-chart").then(module => module.GaugeChart),
+  "heatmap": () => import("../../registry/default/charts/heatmap").then(module => module.Heatmap),
+  "line": () => import("../../registry/default/charts/line-chart").then(module => module.LineChart),
+  "pie": () => import("../../registry/default/charts/pie-chart").then(module => module.PieChart),
+  "radar": () => import("../../registry/default/charts/radar-chart").then(module => module.RadarChart),
+  "radial": () => import("../../registry/default/charts/radial-chart").then(module => module.RadialChart),
+  "sankey": () => import("../../registry/default/charts/sankey-chart").then(module => module.SankeyChart),
+  "scatter": () => import("../../registry/default/charts/scatter-chart").then(module => module.ScatterChart),
+  "sparkline": () => import("../../registry/default/charts/sparkline").then(module => module.Sparkline),
+  "tracker": () => import("../../registry/default/charts/tracker").then(module => module.Tracker),
+  "treemap": () => import("../../registry/default/charts/treemap").then(module => module.Treemap),
+  "waterfall": () => import("../../registry/default/charts/waterfall-chart").then(module => module.WaterfallChart),
+} satisfies EmbedCatalog

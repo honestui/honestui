@@ -1,11 +1,13 @@
 ---
 title: React UI Components
+htmlTitle: UI Components
+htmlDescription: Browse components for forms, navigation, overlays, feedback, and data display, with markup for your framework.
 metaTitle: Open Source React UI Components
 metaDescription: Browse open-source React UI components for forms, navigation, overlays, feedback, and data display. Copy the source into your project and adapt it.
 description: Browse open-source React UI components for forms, navigation, overlays, feedback, and data display. Copy the source into your project and adapt it.
 ---
 
-Components are the building blocks of an interface: buttons, form fields, menus, dialogs, tables. The CLI copies the ones you choose into your project, where you can edit them like any other file.
+Components are the building blocks of an interface: buttons, form fields, menus, dialogs, tables. <ForReact>The CLI copies the ones you choose into your project, where you can edit them like any other file.</ForReact><ForHtml>In <FrameworkName />, a component is markup with `hui-*` classes. The stylesheet gives it its look, and a custom element adds behavior where it needs some. All of the components on this page work.</ForHtml>
 
 New here? [Get Started](/docs/get-started) takes you through the first one.
 
@@ -33,7 +35,17 @@ Start from what people need to do:
 | Move between related views | [Tabs](/docs/components/tabs) |
 | Understand an empty screen | [Empty](/docs/components/empty) |
 
+<ForReact>
+
 For larger, ready-made pieces such as data tables and file uploads, see [Product components](/docs/product).
+
+</ForReact>
+
+<ForHtml>
+
+[Charts](/docs/charts), [shaders](/docs/shaders), and [icons](/docs/icons) also work in <FrameworkName />. [Product](/docs/product), [AI](/docs/ai), [marketing](/docs/marketing), and [animated](/docs/animated) components, and the [example screens](/docs/examples), are for React only.
+
+</ForHtml>
 
 ## All components
 
@@ -51,11 +63,11 @@ The demo and Overview say what a component is and when to use it. Examples show 
 ## Copy an example
 
 1. Open the Code tab and copy it.
-2. Update the imports to match your project.
+2. <ForReact>Update the imports to match your project.</ForReact><ForHtml>Load what the page's Installation section lists, if you have not already.</ForHtml>
 3. Replace the sample text, and keep the labels. Screen readers depend on them.
 4. Keep the loading, error, and disabled states that can happen in your app.
 5. Try it with the keyboard alone.
 
 ## Edit a component
 
-Class names, colors, variants, and icons are safe to change. Be careful with focus handling, keyboard behavior, roles, and labels. [Styling](/docs/styling) explains where each kind of change belongs.
+<ForHtml>Change how a component looks with CSS. Keep its `hui-*` classes, because the elements find their parts by them. </ForHtml><ForReact>Class names, colors</ForReact><ForHtml>Colors</ForHtml>, variants, and icons are safe to change. Be careful with focus handling, keyboard behavior, roles, and labels. [Styling](/docs/styling) explains where each kind of change belongs.

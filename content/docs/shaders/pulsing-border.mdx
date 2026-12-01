@@ -9,7 +9,7 @@ description: Surround an element with a glowing ring while something is working.
 
 Pulsing Border draws a soft ring of moving color around a rounded element. Use it to show work in progress: a prompt field while a reply is written, or a card while an agent runs. Turn `active` on and off to fade it in and out.
 
-For separate thinking, streaming, and error looks, use [AI Glow Border](/docs/shaders/ai-glow-border). For decoration that signals nothing, use [Shine Border](/docs/animated/shine-border).
+For separate thinking, streaming, and error looks, use [AI Glow Border](/docs/shaders/ai-glow-border).<ForReact> For decoration that signals nothing, use [Shine Border](/docs/animated/shine-border).</ForReact>
 
 ## Installation
 
@@ -41,6 +41,24 @@ export function ReportCard() {
     </PulsingBorder>
   )
 }
+```
+
+```html portable
+<script type="module">
+  const glow = document.getElementById("report-glow");
+  const status = document.getElementById("report-status");
+  const button = document.getElementById("build-report");
+
+  button.addEventListener("click", async () => {
+    button.disabled = true;
+    glow.setAttribute("active", "true");
+    status.textContent = "Building the report";
+    await fetch("/api/report", { method: "POST" });
+    glow.setAttribute("active", "false");
+    status.textContent = "Report ready to build";
+    button.disabled = false;
+  });
+</script>
 ```
 
 Set `radius` to the wrapped element's border radius. A parent with `overflow: hidden` clips the glow, so leave room around it or lower `bloom`.

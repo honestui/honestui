@@ -2,8 +2,10 @@
 
 import * as React from "react";
 
+type DemoSource = { code: string; language: string };
+
 interface ComponentPreviewContextValue {
-  onSourceChange: (source: string) => void;
+  onSourceChange: (source: DemoSource) => void;
   playgroundPortal: HTMLDivElement | null;
 }
 
@@ -16,7 +18,7 @@ export function ComponentPreviewSourceProvider({
   playgroundPortal,
 }: {
   children: React.ReactNode;
-  onSourceChange: (source: string) => void;
+  onSourceChange: (source: DemoSource) => void;
   playgroundPortal: HTMLDivElement | null;
 }) {
   const value = React.useMemo(
@@ -31,13 +33,13 @@ export function ComponentPreviewSourceProvider({
   );
 }
 
-export function useComponentPreviewSource(source: string) {
+export function useComponentPreviewSource(code: string, language: string) {
   const context = React.useContext(ComponentPreviewSourceContext);
   const onSourceChange = context?.onSourceChange;
 
   React.useEffect(() => {
-    onSourceChange?.(source);
-  }, [onSourceChange, source]);
+    onSourceChange?.({ code, language });
+  }, [onSourceChange, code, language]);
 }
 
 export function useComponentPreviewPlaygroundPortal() {

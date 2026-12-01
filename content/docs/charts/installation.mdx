@@ -2,23 +2,56 @@
 title: Installation
 metaTitle: Install Honest UI charts
 description: Add Honest UI charts to a React app and draw your first chart.
+htmlDescription: Load Honest UI charts and draw your first chart.
 image: /og/og-image.png
 ---
 
-Charts come in the `honestui` package. You import them, rather than copying their files into your project as you do with UI components.
+Charts come in the `honestui` package. <ForReact>You import them, rather than copying their files into your project as you do with UI components.</ForReact><ForHtml>You load one script and one stylesheet, then use the `<hui-chart>` element.</ForHtml>
 
 ## Requirements
+
+<ForReact>
 
 - Node.js 20.18.1 or later.
 - React 19.
 
+</ForReact>
+
+<ForHtml>
+
+- A page or template where you can load a stylesheet and a module script.
+
+</ForHtml>
+
 ## Install
+
+<ForReact>
 
 <CommandBlock commands={["honestui"]} />
 
+</ForReact>
+
+<ForHtml>
+
+<FrameworkSetup />
+
+</ForHtml>
+
 ## Load the styles
 
+<ForReact>
+
 Import the stylesheet once, in your root layout. Charts need it for layout, loading states, tooltips, and legends, and it works whatever your Tailwind setup scans.
+
+</ForReact>
+
+<ForHtml>
+
+Load `charts.css` after the Honest UI stylesheet, as in the setup above. Charts need it for layout, loading states, tooltips, and legends. It works with or without Tailwind.
+
+For dark mode, set `data-theme="dark"` and `class="dark"` on the document. Charts follow the theme without a reload.
+
+</ForHtml>
 
 ```tsx
 import "honestui/charts.css";
@@ -55,11 +88,61 @@ export function CompletedTasksChart() {
 }
 ```
 
+<ForHtml>
+
+<FrameworkExample />
+
+The JSON must be valid: double quotes, no comments, and no comma after the last item. Numbers have no quotes.
+
+</ForHtml>
+
+<ForHtml only="vue svelte angular">
+
+A component template cannot hold a script tag, so the example binds the same object to `options`. The HTML snippets on the chart pages work the same way: move their JSON to `options`. To update the chart, assign a new object.
+
+</ForHtml>
+
+<ForHtml only="html rails django wordpress webflow">
+
+To update the chart later, set its `options` property to a new object:
+
+```html
+<script type="module">
+  const chart = document.querySelector("hui-chart");
+  const options = JSON.parse(chart.querySelector("script").textContent);
+
+  chart.options = {
+    ...options,
+    data: [...options.data, { month: "May", completed: 29 }],
+  };
+</script>
+```
+
+</ForHtml>
+
+<ForHtml only="rails">
+
+To fill the JSON from a controller, use `<%= raw json_escape(@chart.to_json) %>` inside the script tag.
+
+</ForHtml>
+
+<ForHtml only="django">
+
+To fill the JSON from a view, write `{{ chart|json_script }}` in place of the script tag. It escapes the values for you.
+
+</ForHtml>
+
+<ForHtml>
+
+To show something while the chart loads, or when scripts are off, add an element with `data-fallback` inside `<hui-chart>`, such as a table of the same data. It is hidden once the chart draws. Listen for `embed-error` to learn why a chart did not draw.
+
+</ForHtml>
+
 <ComponentPreview title="Your first chart" name="ex-first-chart-echarts-bar-chart" />
 
 ## If nothing appears
 
-- **No height.** A chart fills its container. Give it a height, such as `className="h-72 w-full"`.
+- <ForReact>**No height.** A chart fills its container. Give it a height, such as `className="h-72 w-full"`.</ForReact><ForHtml>**Invalid JSON, or an unknown part.** The chart sends an `embed-error` event. Read `event.detail.message`.</ForHtml>
 - **A key that does not match.** Each series `dataKey` must be a field in your rows.
 - **Gray marks.** The series has no `colors` in `config`.
 

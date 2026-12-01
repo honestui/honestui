@@ -1,0 +1,28 @@
+{
+  "tag": "hui-command-dialog",
+  "component": "command",
+  "module": "command",
+  "summary": "Opens a `<hui-command>` in a dialog, from a button or a keyboard shortcut.",
+  "attributes": [
+    { "name": "open", "type": "boolean", "default": false, "description": "Whether the palette is showing." },
+    { "name": "hotkey", "type": "string", "description": "A shortcut that opens and closes the palette, such as `mod+k`. `mod` is Command or Control. Combine `ctrl`, `meta`, `shift`, and `alt` with one key." },
+    { "name": "modal", "type": "boolean", "default": true, "description": "Block the page behind and hold focus. Set to `false` to leave the page usable." },
+    { "name": "backdrop", "type": "boolean", "default": true, "description": "Add a backdrop behind the palette. Set to `false` to leave it out." },
+    { "name": "dismiss-button", "type": "boolean", "default": false, "description": "Add a close button." },
+    { "name": "dismiss-label", "type": "string", "default": "Close", "description": "The accessible name of the close button." },
+    { "name": "disable-pointer-dismissal", "type": "boolean", "default": false, "description": "Keep the palette open when people press outside it." }
+  ],
+  "properties": [
+    { "name": "open", "type": "boolean", "description": "Whether the palette is showing." }
+  ],
+  "methods": [
+    { "name": "show()", "type": "void", "description": "Open the palette." },
+    { "name": "close()", "type": "void", "description": "Close the palette." }
+  ],
+  "events": [
+    { "name": "before-toggle", "detail": "{ open: boolean, reason: \"trigger\" | \"hotkey\" | \"close\" | \"outside\" | \"escape\" }", "cancelable": true, "description": "The palette is about to open or close. Call `preventDefault()` to stop it." },
+    { "name": "toggle", "detail": "{ open: boolean }", "description": "The palette opened or closed." }
+  ],
+  "parts": ["command-dialog-trigger", "command-dialog-content", "command-dialog-title"],
+  "example": "<hui-command-dialog class=\"hui-command-dialog\" hotkey=\"mod+k\" backdrop=\"false\">\n  <button class=\"hui-button hui-command-dialog-trigger\" type=\"button\" data-variant=\"outline\">Open command palette</button>\n  <div class=\"hui-command-dialog-content\">\n    <h2 class=\"hui-command-dialog-title\">Workspace commands</h2>\n    <hui-command class=\"hui-command\" placeholder=\"Search commands…\">\n      <div class=\"hui-command-content\">\n        <div class=\"hui-command-empty\">No matching commands.</div>\n        <div class=\"hui-command-item\" data-value=\"new-document\">New document</div>\n        <div class=\"hui-command-item\" data-value=\"settings\">Workspace settings</div>\n      </div>\n    </hui-command>\n  </div>\n</hui-command-dialog>"
+}

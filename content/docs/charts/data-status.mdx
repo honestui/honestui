@@ -17,7 +17,7 @@ To mark a whole open period, a range, a gap, a truncated axis, or a small sample
 
 ## Usage
 
-Put the status in the same row as the value it describes, then name that field with `statusKey`. Add `lowerKey` and `upperKey` when you have bounds for a value. These props go wherever the chart's value key goes: on the series part for `LineChart`, `AreaChart`, and `BarChart`, and on the chart root for `PieChart`, `ScatterChart`, and `Heatmap`.
+Put the status in the same row as the value it describes, then name that field with `statusKey`. Add `lowerKey` and `upperKey` when you have bounds for a value. <ForReact>These props go wherever the chart's value key goes: on the series part for `LineChart`, `AreaChart`, and `BarChart`, and on the chart root for `PieChart`, `ScatterChart`, and `Heatmap`.</ForReact><ForHtml>They go wherever the chart's value key goes: in the `Line`, `Area`, or `Bar` part of those charts, and beside `data` on a pie chart, scatter chart, or heatmap.</ForHtml>
 
 ```tsx
 import { LineChart, type ChartConfig } from "honestui/charts";
@@ -44,9 +44,9 @@ export function RevenueChart() {
 }
 ```
 
-When a chart has several series, give each one its own fields, such as `webStatus` and `mobileStatus`. `AreaChart.Area` and `BarChart.Bar` take the same three props.
+When a chart has several series, give each one its own fields, such as `webStatus` and `mobileStatus`. <ForReact>`AreaChart.Area` and `BarChart.Bar` take the same three props.</ForReact><ForHtml>`Area` and `Bar` parts take the same three options.</ForHtml>
 
-`PieChart` and `Heatmap` read one value per row, so they take the props on the root:
+<ForReact>`PieChart` and `Heatmap` read one value per row, so they take the props on the root:</ForReact><ForHtml>A pie chart and a heatmap read one value per row, so the options go beside `data`:</ForHtml>
 
 ```tsx
 <PieChart data={data} config={chartConfig} dataKey="tickets" nameKey="channel" statusKey="status">
@@ -58,7 +58,30 @@ When a chart has several series, give each one its own fields, such as `webStatu
 </Heatmap>
 ```
 
-A scatter point has two values, so `ScatterChart` takes one `statusKey` for the point and separate bounds for each axis: `yLowerKey` and `yUpperKey`, and `xLowerKey` and `xUpperKey`.
+```html portable
+<hui-chart type="pie" height="288">
+  <script type="application/json">
+    {
+      "data": [
+        { "channel": "email", "tickets": 420, "status": "measured" },
+        { "channel": "phone", "tickets": 260, "status": "estimated" },
+        { "channel": "chat", "tickets": null, "status": "missing" }
+      ],
+      "config": {
+        "email": { "label": "Email", "colors": { "light": ["#2563eb"], "dark": ["#60a5fa"] } },
+        "phone": { "label": "Phone", "colors": { "light": ["#ea580c"], "dark": ["#fb923c"] } },
+        "chat": { "label": "Chat", "colors": { "light": ["#059669"], "dark": ["#34d399"] } }
+      },
+      "dataKey": "tickets",
+      "nameKey": "channel",
+      "statusKey": "status",
+      "parts": [{ "part": "Pie" }]
+    }
+  </script>
+</hui-chart>
+```
+
+A scatter point has two values, so <ForReact>`ScatterChart`</ForReact><ForHtml>a scatter chart</ForHtml> takes one `statusKey` for the point and separate bounds for each axis: `yLowerKey` and `yUpperKey`, and `xLowerKey` and `xUpperKey`.
 
 ```tsx
 <ScatterChart
@@ -72,6 +95,28 @@ A scatter point has two values, so `ScatterChart` takes one `statusKey` for the 
 >
   <ScatterChart.Scatter dataKey="office" />
 </ScatterChart>
+```
+
+```html portable
+<hui-chart type="scatter" height="288">
+  <script type="application/json">
+    {
+      "data": [
+        { "floorArea": 96, "energyUse": 103, "status": "measured" },
+        { "floorArea": 80, "energyUse": 87, "status": "estimated", "low": 80, "high": 94 }
+      ],
+      "config": {
+        "office": { "label": "Office", "colors": { "light": ["#2563eb"], "dark": ["#60a5fa"] } }
+      },
+      "xDataKey": "floorArea",
+      "yDataKey": "energyUse",
+      "statusKey": "status",
+      "yLowerKey": "low",
+      "yUpperKey": "high",
+      "parts": [{ "part": "Scatter", "dataKey": "office" }]
+    }
+  </script>
+</hui-chart>
 ```
 
 ### How segments are drawn
@@ -151,11 +196,11 @@ Status is shown with stroke, fill, and shape, and it is named in the key and the
 - **Points that cannot be placed.** A scatter point needs both coordinates. A point marked `missing` is left out and counted in the key, for example "Missing: 1 not shown".
 - **Small marks.** Heatmap status marks need room. In a dense heatmap with cells only a few pixels wide, rely on the tooltip and a text summary.
 - **Stacked charts.** In a stacked chart, a range moves up with the series it belongs to. In an expanded area chart or a percent bar chart, ranges are not drawn, because bounds on a value are not bounds on its share. If any value in a category is missing, every share in that category is unknown and the category is left empty.
-- **Invalid input.** In development, the chart logs a console warning and skips the claim it cannot draw: a status that is not one of the five, a row marked `missing` that still has a value, a single bound, bounds that are out of order or exclude the value, or a scatter point whose x or y is not a number.
+- **Invalid input.** <ForReact>In development, the chart</ForReact><ForHtml>The chart</ForHtml> logs a console warning and skips the claim it cannot draw: a status that is not one of the five, a row marked `missing` that still has a value, a single bound, bounds that are out of order or exclude the value, or a scatter point whose x or y is not a number.
 
 ## Changing the text
 
-Pass `dataStatusText` to the chart root to translate or reword the labels and explanations. Anything you leave out keeps its default. Define the object outside the component so the chart does not rebuild on every render.
+<ForReact>Pass `dataStatusText` to the chart root</ForReact><ForHtml>Put `dataStatusText` beside `data`</ForHtml> to translate or reword the labels and explanations. Anything you leave out keeps its default.<ForReact> Define the object outside the component so the chart does not rebuild on every render.</ForReact>
 
 ```tsx
 import { LineChart, type DataStatusText } from "honestui/charts";
@@ -175,6 +220,37 @@ const dataStatusText: DataStatusText = {
 <LineChart data={data} config={chartConfig} dataStatusText={dataStatusText}>
   <LineChart.Line dataKey="revenue" statusKey="status" />
 </LineChart>
+```
+
+```html portable
+<hui-chart type="line" height="288">
+  <script type="application/json">
+    {
+      "data": [
+        { "month": "Oktober", "revenue": 428, "status": "measured" },
+        { "month": "November", "revenue": 436, "status": "forecast" }
+      ],
+      "config": {
+        "revenue": { "label": "Umsatz", "colors": { "light": ["#2563eb"], "dark": ["#60a5fa"] } }
+      },
+      "dataStatusText": {
+        "keyLabel": "Datenstatus",
+        "rangeLabel": "Spanne",
+        "noValueLabel": "Kein Wert",
+        "statuses": {
+          "forecast": {
+            "label": "Prognose",
+            "description": "Eine Hochrechnung für einen Zeitraum, der noch nicht erfasst ist."
+          }
+        }
+      },
+      "parts": [
+        { "part": "XAxis", "dataKey": "month" },
+        { "part": "Line", "dataKey": "revenue", "statusKey": "status" }
+      ]
+    }
+  </script>
+</hui-chart>
 ```
 
 ## Accessibility
@@ -221,6 +297,6 @@ The key is a list under the plot, or above it when the chart's legend sits at th
 
 <ApiTable>
   <ApiRow name="dataStatusText" type="DataStatusText">
-    Replacement text for the labels and explanations: `statuses` (each with `label` and `description`), `keyLabel`, `rangeLabel`, `rangeDescription`, `noValueLabel`, and `notShownLabel(count)`.
+    Replacement text for the labels and explanations: `statuses` (each with `label` and `description`), `keyLabel`, `rangeLabel`, `rangeDescription`, `noValueLabel`, and `notShownLabel(count)`.<ForHtml> `notShownLabel` is a function, so set it with the `options` property.</ForHtml>
   </ApiRow>
 </ApiTable>

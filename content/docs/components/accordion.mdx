@@ -79,6 +79,8 @@ import {
 </Accordion>
 ```
 
+<ForReact>
+
 Give every item a unique `value`. The `type` prop decides how many sections can be open:
 
 | `type` | What people can open | Value type |
@@ -87,29 +89,58 @@ Give every item a unique `value`. The `type` prop decides how many sections can 
 | `"single"` | Exactly one section. Add `collapsible` to allow none | `string` |
 | `"multiple"` | Any number of sections | `string[]` |
 
+</ForReact>
+
+<ForHtml>
+
+- Give every item its own `data-value`. Set `value` on `<hui-accordion>` to the item that starts open, or to several separated by commas.
+- The element adds the arrow, an `h3` around each trigger, and the attributes screen readers need. For another heading level, write the heading yourself, such as `<h2 class="hui-accordion-header">`, with the trigger inside it.
+- To add an icon of your own, wrap it in a `<span>`. An `<svg>` placed directly in the trigger replaces the arrow.
+- Every section is readable until the script loads.
+
+Two attributes decide how many sections can be open:
+
+| Attribute | What people can open |
+| --- | --- |
+| None | One section at a time, or none |
+| `collapsible="false"` | One section at a time, and the open one cannot be closed. Set `value` too, so one starts open |
+| `multiple` | Any number of sections |
+
+</ForHtml>
+
 ## Examples
 
 ### One section always open
 
-With `type="single"`, opening a section closes the previous one, and the open section cannot be closed on its own. Use it when an empty list would look broken.
+With <ForReact>`type="single"`</ForReact><ForHtml>`collapsible="false"`</ForHtml>, opening a section closes the previous one, and the open section cannot be closed on its own. Use it when an empty list would look broken.
 
 <ComponentPreview name="accordion-single" />
 
 ### Several sections open
 
-With `type="multiple"`, each section opens and closes on its own. Use it when people may want to read two answers together.
+With <ForReact>`type="multiple"`</ForReact><ForHtml>`multiple`</ForHtml>, each section opens and closes on its own. Use it when people may want to read two answers together.
 
 <ComponentPreview name="accordion-multiple" />
 
 ### Open and close from outside
 
+<ForReact>
+
 Keep the open sections in your own state to add an "Open all" button, read them from the URL, or remember them between visits.
+
+</ForReact>
+
+<ForHtml>
+
+Set `value` from your own script to add an "Open all" button, read the open sections from the URL, or remember them between visits. Listen for `change` to know when a person opens or closes one.
+
+</ForHtml>
 
 <ComponentPreview name="accordion-controlled" />
 
 ### Locked section
 
-A disabled section cannot be opened but can still be reached with the keyboard. Its label is dimmed. Say why it is locked in the heading.
+A disabled section cannot be opened but can still be reached with the keyboard. Its label is dimmed. Say why it is locked in the heading.<ForHtml> Add `data-disabled` to the item.</ForHtml>
 
 <ComponentPreview name="accordion-disabled" />
 
@@ -142,7 +173,26 @@ A card header names the topic and gives people another way to get help.
 </Accordion>
 ```
 
+```html portable
+<hui-accordion class="hui-accordion">
+  <div class="hui-accordion-item" data-value="...">
+    <button class="hui-accordion-trigger" type="button"></button>
+    <div class="hui-accordion-panel"></div>
+  </div>
+</hui-accordion>
+```
+
+<ForReact>
+
 `AccordionTrigger` renders its own heading element and chevron. `AccordionContent` is another name for `AccordionPanel`.
+
+</ForReact>
+
+<ForHtml>
+
+The element puts each trigger in a `hui-accordion-header` and the content of each panel in a `hui-accordion-panel-content`. Write those parts yourself when you need to style or change them.
+
+</ForHtml>
 
 ## Accessibility
 
@@ -152,6 +202,12 @@ Each trigger is a button inside an `h3`, and it tells screen readers whether its
 | --- | --- |
 | <kbd>Tab</kbd> / <kbd>Shift</kbd>+<kbd>Tab</kbd> | Move between triggers and into open content |
 | <kbd>Enter</kbd> / <kbd>Space</kbd> | Open or close the focused section |
+
+<ForHtml>
+
+The <kbd>↑</kbd> and <kbd>↓</kbd> keys also move between triggers, and <kbd>Home</kbd> and <kbd>End</kbd> go to the first and last one. These keys skip disabled sections.
+
+</ForHtml>
 
 Write each trigger as the question it answers or the thing it contains. "How do I export my data?" works for people who hear headings out of context. "More info" does not.
 
@@ -173,6 +229,22 @@ Write each trigger as the question it answers or the thing it contains. "How do 
   <AlertTitle>The card was declined</AlertTitle>
   <AlertDescription>Add another card to continue.</AlertDescription>
 </Alert>
+```
+
+```html portable
+<!-- Bad -->
+<div class="hui-accordion-item" data-value="error">
+  <button class="hui-accordion-trigger" type="button">Why did my payment fail?</button>
+  <div class="hui-accordion-panel">The card was declined. Add another card.</div>
+</div>
+```
+
+```html portable
+<!-- Good -->
+<div class="hui-alert" role="alert" data-variant="error">
+  <div class="hui-alert-title">The card was declined</div>
+  <div class="hui-alert-description">Add another card to continue.</div>
+</div>
 ```
 
 Some people never open the section. Put errors, required fields, and legal terms on the page itself.

@@ -125,6 +125,7 @@ for (const file of files) {
         )
       )
 
+      for (const [, id] of targetSource.matchAll(/\bid="([\w-]+)"/g)) headings.add(id)
       if (!headings.has(anchor)) {
         failures.push(`${relativeFile}: missing heading #${anchor} in ${path.relative(projectRoot, target)}`)
       }

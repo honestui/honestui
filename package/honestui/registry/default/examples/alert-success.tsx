@@ -47,7 +47,11 @@ export default function AlertSuccess() {
       )}
       <Button
         type={saved ? "button" : "submit"}
-        onClick={saved ? () => setSaved(false) : undefined}
+        onClick={(event) => {
+          if (!saved) return
+          event.preventDefault()
+          setSaved(false)
+        }}
       >
         {saved ? "Edit profile" : "Save changes"}
       </Button>

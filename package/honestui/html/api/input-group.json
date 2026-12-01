@@ -1,0 +1,12 @@
+{
+  "tag": "hui-input-group",
+  "component": "input-group",
+  "module": "input-group",
+  "summary": "Draws one border around a control and its addons. A click on text or an icon in an addon moves focus to the control. It has no attributes or events of its own. Use the native events of the control.",
+  "partAttributes": [
+    { "part": "input-group-control", "name": "aria-invalid", "type": "\"true\"", "description": "Adds the error style to the whole group." },
+    { "part": "input-group-control", "name": "disabled", "type": "boolean", "default": false, "description": "Dims the whole group." }
+  ],
+  "parts": ["input-group", "input-group-input", "input-group-control", "input-group-addon", "input-group-text", "input-group-button"],
+  "example": "<label class=\"hui-label\" for=\"slug\">Store address</label>\n<hui-input-group class=\"hui-input-group\">\n  <div class=\"hui-input-group-addon\">\n    <span class=\"hui-input-group-text\">shop.example/</span>\n  </div>\n  <span class=\"hui-input-group-input\">\n    <input class=\"hui-input-group-control\" type=\"text\" id=\"slug\" name=\"slug\">\n  </span>\n</hui-input-group>"
+}

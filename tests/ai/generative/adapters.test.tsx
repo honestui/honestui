@@ -78,8 +78,8 @@ describe("Honest component adapters", () => {
     const [save, preview, remove] = [
       ...container.querySelectorAll("button"),
     ].map((button) => button.className);
-    expect(save).toContain("background-accent-emphasis");
-    expect(preview).toContain("border-[var(--hui-color-border-base-tertiary)]");
+    expect(save).toContain("background-neutral-emphasis");
+    expect(preview).toContain("border-[var(--hui-color-border-field,var(--hui-color-border-base-tertiary))]");
     expect(remove).toContain("border-[var(--hui-color-border-danger-emphasis)]");
   });
   it("parses every local playground sample against the real library", () => {
@@ -106,7 +106,7 @@ buttons = Buttons([Button("Save preferences", @ToAssistant("Apply my preferences
       const html = renderToStaticMarkup(<Renderer library={library} response={program} />);
       expect(html).toContain('role="switch"');
       expect(html).toContain("Explain mistakes");
-      expect(html).toContain('aria-label="Explain mistakes"');
+      expect(html).toMatch(/aria-labelledby="([^"]+-label)"[\s\S]*id="\1">Explain mistakes</);
     }
   });
   it("allows a chat modal to contain chat-specific sections", () => {

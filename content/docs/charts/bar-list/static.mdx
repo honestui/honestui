@@ -71,7 +71,7 @@ Each row links to the page it describes, and only the top five of six rows are s
 
 ### Selectable rows
 
-Choose a referrer to filter the total above the list. Choose it again to clear the filter. Update `selectedName` from `onValueChange`.
+Choose a referrer to filter the total above the list. Choose it again to clear the filter. <ForReact>Update `selectedName` from `onValueChange`.</ForReact><ForHtml>Add `"events": ["onValueChange"]`, listen for `chart-value-change`, and set `selectedName` in new `options`.</ForHtml>
 
 <ComponentPreview title="Filter by row" name="ex-selectable-echarts-bar-list" />
 
@@ -83,7 +83,7 @@ Placeholder rows hold the space while data arrives. Set how many with `loadingRo
 
 ## Accessibility
 
-Names and values are real text in a list, and the bars are hidden from screen readers. Pass `ariaLabel` to name the list. Rows become buttons with `onValueChange` and links with `hrefKey`, and buttons report whether they are selected. A row with a link is always a link, and it still calls `onValueChange`.
+Names and values are real text in a list, and the bars are hidden from screen readers. Pass `ariaLabel` to name the list. Rows become buttons with `onValueChange`<ForHtml> in `events`</ForHtml> and links with `hrefKey`, and buttons report whether they are selected. A row with a link is always a link, and it still <ForReact>calls `onValueChange`</ForReact><ForHtml>sends `chart-value-change`</ForHtml>.
 
 Selection fades the other rows, so also write the selected value nearby.
 

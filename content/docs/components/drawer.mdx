@@ -10,7 +10,7 @@ links:
 
 ## Overview
 
-A drawer is a panel people handle with their fingers. It follows the finger while dragged, can rest at preset heights, and closes when swiped back to its edge. Use it on touch screens for a set of choices, a short form, or a summary that expands.
+A drawer is a panel people handle with their fingers. <ForReact>It follows the finger while dragged, can rest at preset heights, and closes when swiped back to its edge.</ForReact><ForHtml>It follows the finger while its handle is dragged, can rest at preset heights, and closes when the handle is dragged back to its edge.</ForHtml> Use it on touch screens for a set of choices, a short form, or a summary that expands.
 
 If people will use a mouse, use [Sheet](/docs/components/sheet). It looks the same but opens and closes only with buttons, the backdrop, and <kbd>Escape</kbd>, so nobody drags it shut by accident.
 
@@ -88,7 +88,19 @@ export function MoveFileDrawer({ onMove }: { onMove: () => void }) {
 }
 ```
 
+<ForReact>
+
 Content scrolls inside the panel, and the footer stays at the bottom. Add `data-base-ui-swipe-ignore` to anything that should not start a swipe, such as a horizontal slider.
+
+</ForReact>
+
+<ForHtml>
+
+- Content scrolls inside the panel, and the footer stays at the bottom. Only the handle starts a drag, so sliders and scrolling inside are safe.
+- The element adds the handle, the backdrop, and a native `<dialog>` around your panel.
+- A button with `hui-drawer-close` closes the drawer. To open or close it from code, set the `open` attribute, or call `show()` and `close()`.
+
+</ForHtml>
 
 ## Examples
 
@@ -100,13 +112,33 @@ Choices for one item. The destructive action sits apart from the list so a slopp
 
 ### Rest at preset heights
 
+<ForReact>
+
 The drawer opens as a short summary. Dragging it up shows every stop. Pass the resting heights to `snapPoints`: a number from 0 to 1 is a fraction of the screen, a larger number is pixels, and a string takes `px` or `rem`. They work on bottom drawers.
+
+</ForReact>
+
+<ForHtml>
+
+The drawer opens as a short summary. Dragging the handle up shows every stop. Write the resting heights in `snap-points` as JSON, such as `["220px", 1]`: a number from 0 to 1 is a fraction of the screen, a larger number is pixels, and a string takes `px` or `rem`. They work on top and bottom drawers. `snap-point` holds the current one, and `snap-point-change` fires when it changes.
+
+</ForHtml>
 
 <ComponentPreview name="drawer-snap-points" previewClassName="min-h-56 sm:min-h-56" />
 
 ### Sides
 
+<ForReact>
+
 A drawer can come from any edge, and it closes with a swipe back toward that edge. Top and bottom drawers show a handle. Left and right drawers show a close button.
+
+</ForReact>
+
+<ForHtml>
+
+A drawer can come from any edge. Top and bottom drawers show a handle, and dragging it toward that edge closes them. Left and right drawers show a close button and cannot be dragged.
+
+</ForHtml>
 
 <ComponentPreview name="drawer-side" previewClassName="min-h-56 sm:min-h-56" />
 
@@ -116,14 +148,24 @@ A drawer can come from any edge, and it closes with a swipe back toward that edg
   <AnatomyItem name="Drawer" description="Holds the open state, the side, and the snap points">
     <AnatomyItem name="DrawerTrigger" description="The button that opens it" />
     <AnatomyItem name="DrawerPopup" description="The panel, with its backdrop, handle, and close button">
-      <AnatomyItem name="DrawerHeader" description="Holds DrawerTitle and DrawerDescription" />
+      <AnatomyItem name="DrawerHeader" description="Holds the title and description" />
       <AnatomyItem name="DrawerFooter" description="Actions that stay at the bottom" />
       <AnatomyItem name="DrawerClose" description="A button that closes the drawer" />
     </AnatomyItem>
   </AnatomyItem>
 </Anatomy>
 
+<ForReact>
+
 `DrawerOverlay` and `DrawerContent` are other names for `DrawerBackdrop` and `DrawerPopup`.
+
+</ForReact>
+
+<ForHtml>
+
+The element adds `hui-drawer-handle`, `hui-drawer-content`, `hui-drawer-viewport`, and `hui-drawer-backdrop` if you leave them out.
+
+</ForHtml>
 
 ## Accessibility
 
@@ -131,7 +173,7 @@ Focus moves into the drawer and stays there until it closes, then returns to the
 
 You need to:
 
-- Include a `DrawerTitle`. It is the name screen readers announce.
+- Include a <ForReact>`DrawerTitle`</ForReact><ForHtml>`hui-drawer-title`</ForHtml>. It is the name screen readers announce.
 - Add a visible close or cancel button to any drawer with a form. The handle is hidden from screen readers.
 
 ## Don't do this
@@ -151,6 +193,21 @@ You need to:
   <Button type="submit">Save</Button>
   <DrawerClose render={<Button variant="ghost" />}>Cancel</DrawerClose>
 </DrawerFooter>
+```
+
+```html portable
+<!-- Bad -->
+<div class="hui-drawer-footer">
+  <button class="hui-button" type="submit">Save</button>
+</div>
+```
+
+```html portable
+<!-- Good -->
+<div class="hui-drawer-footer">
+  <button class="hui-button" type="submit">Save</button>
+  <button class="hui-button hui-drawer-close" type="button" data-variant="ghost">Cancel</button>
+</div>
 ```
 
 People with a mouse or a keyboard may not know they can swipe. Give them a button.

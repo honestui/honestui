@@ -64,15 +64,27 @@ import { Switch } from "@/components/ui/switch";
 </Label>
 ```
 
-- Every switch needs a name. Put it inside a `Label`, or pass `aria-label`.
+- Every switch needs a name. Put it inside a <ForReact>`Label`, or pass `aria-label`</ForReact><ForHtml>`<label>`, or set `aria-label` on `hui-switch`</ForHtml>.
 - Name the setting, not the action: "Marketing emails", not "Enable marketing emails".
+<ForReact>
+
 - To control it, pass `checked` and `onCheckedChange`.
+
+</ForReact>
+
+<ForHtml>
+
+- A native checkbox inside the element works and submits before the script loads. The element reads its name and checked state, and gives it the `switch` role.
+- Without an input inside, set `name` and `checked` on `hui-switch`. Nothing shows until the script loads.
+- Listen for `change` to apply the setting.
+
+</ForHtml>
 
 ## Examples
 
 ### With a description
 
-A line of text explains what the setting does. `aria-describedby` connects it to the switch.
+A line of text explains what the setting does. `aria-describedby`<ForHtml> on `hui-switch`</ForHtml> connects it to the switch.
 
 <ComponentPreview name="switch-with-description" previewClassName="min-h-48 sm:min-h-48" />
 
@@ -102,23 +114,23 @@ The switch moves at once and locks while the request runs. In this demo, turning
 
 ### Inside a form
 
-[Field](/docs/components/field) connects the label and any error. A switch that is off submits nothing unless you set `uncheckedValue`.
+[Field](/docs/components/field) connects the label and any error. A switch that is off submits nothing<ForReact> unless you set `uncheckedValue`</ForReact><ForHtml>. To submit a value, add a hidden input with the same name before it</ForHtml>.
 
 <ComponentPreview name="switch-form" previewClassName="min-h-64 sm:min-h-64" />
 
 ## Anatomy
 
-A switch is a track with a thumb inside it, plus a hidden checkbox that takes part in forms. The label and description are yours to add.
+A switch is a track with a thumb inside it, plus a hidden checkbox that takes part in forms. <ForHtml>The element adds the `hui-switch` and `hui-switch-thumb` parts for you. `hui-switch` draws the track, so do not put that class on the element. </ForHtml>The label and description are yours to add.
 
 ## Accessibility
 
 | Key | Result |
 | --- | --- |
 | <kbd>Tab</kbd> | Move focus to the switch |
-| <kbd>Space</kbd> or <kbd>Enter</kbd> | Turn it on or off |
+| <kbd>Space</kbd><ForReact> or <kbd>Enter</kbd></ForReact> | Turn it on or off |
 
 - The track is 30 by 18 px. Wrap the switch in a label so people can also press the text.
-- While a change saves, use `readOnly` instead of `disabled` so keyboard focus stays on the switch.
+- While a change saves, use <ForReact>`readOnly`</ForReact><ForHtml>`readonly`</ForHtml> instead of `disabled` so keyboard focus stays on the switch.
 - An invalid switch shows it only in the color of its focus ring, so put the error in text.
 - The thumb moves the other way in right-to-left layouts.
 
@@ -137,7 +149,18 @@ const enabled = formData.get("marketing") === "on" ? true : askAgain();
 const enabled = formData.get("marketing") === "on";
 ```
 
-A switch that is off sends nothing by default, like a checkbox. Set `uncheckedValue` when the server must tell "off" from "missing".
+```html portable
+<!-- Bad -->
+<hui-switch name="marketing" aria-label="Marketing emails"></hui-switch>
+```
+
+```html portable
+<!-- Good -->
+<input type="hidden" name="marketing" value="off">
+<hui-switch name="marketing" value="on" aria-label="Marketing emails"></hui-switch>
+```
+
+A switch that is off sends nothing<ForReact> by default</ForReact>, like a checkbox. <ForReact>Set `uncheckedValue` when the server must tell "off" from "missing".</ForReact><ForHtml>When the server must tell "off" from "missing", add a hidden input first. A switch that is on then sends both values, so read the last one.</ForHtml>
 
 ### Waiting for a Save button
 
@@ -153,6 +176,24 @@ A switch that is off sends nothing by default, like a checkbox. Set `uncheckedVa
   <Switch checked={dark} onCheckedChange={setDark} />
   Dark mode
 </Label>
+```
+
+```html portable
+<!-- Bad -->
+<label class="hui-label"><hui-switch name="dark"></hui-switch> Dark mode</label>
+<button class="hui-button" type="submit">Save</button>
+```
+
+```html portable
+<!-- Good -->
+<label class="hui-label"><hui-switch id="dark"></hui-switch> Dark mode</label>
+
+<script type="module">
+  document.querySelector("#dark").addEventListener("change", (event) => {
+    const dark = event.currentTarget.checked;
+    document.documentElement.dataset.theme = dark ? "dark" : "light";
+  });
+</script>
 ```
 
 People expect a switch to work at once. If a form needs a Save button, use a checkbox.

@@ -96,7 +96,20 @@ export function ResultPages({
 }
 ```
 
+<ForReact>
+
 For client-side routing, pass your framework's link through `render`:
+
+</ForReact>
+
+<ForHtml>
+
+- The links are plain HTML and CSS. Write them in your template. They work without a script.
+- Set `aria-current="page"` on the link for the current page. It also sets the style.
+- The icons are yours to add, with `hui-pagination-previous-icon` and `hui-pagination-next-icon`. Put the text in a `hui-pagination-link-label`, which is hidden on small screens.
+- A framework's own link component works too. Put the classes on it.
+
+</ForHtml>
 
 ```tsx
 import Link from "next/link";
@@ -104,7 +117,7 @@ import Link from "next/link";
 <PaginationLink render={<Link href="?page=2" />}>2</PaginationLink>
 ```
 
-With many pages, show the first, the last, and those around the current one, with `PaginationEllipsis` in the gaps. The code of the demo at the top does this.
+With many pages, show the first, the last, and those around the current one, with <ForReact>`PaginationEllipsis`</ForReact><ForHtml>a `hui-pagination-ellipsis`</ForHtml> in the gaps. The code of the demo at the top does this.
 
 ## Examples
 
@@ -143,12 +156,30 @@ For reading in order, such as a changelog. Each end leaves out the link that lea
 
 ## Accessibility
 
+<ForReact>
+
 The wrapper is a navigation landmark named "Pagination". `isActive` sets `aria-current="page"`. Previous and Next are named "Go to previous page" and "Go to next page", and the dots are read as "More pages". Their arrows flip in right-to-left layouts.
 
 You must:
 
 - Name each one with `aria-label`, such as "Invoices", when a page has more than one.
 - Turn a link off by leaving out its `href` and setting `aria-disabled="true"`. The component has no disabled style, so add one.
+
+</ForReact>
+
+<ForHtml>
+
+A `nav` is a navigation landmark. The arrows flip in right-to-left layouts.
+
+You must:
+
+- Name the `nav` with `aria-label`, such as "Pagination", or "Invoices" when a page has more than one.
+- Set `aria-current="page"` on the current link.
+- Name Previous and Next with `aria-label`, such as "Go to previous page". Their text is hidden on small screens.
+- Put a `hui-pagination-ellipsis-label` with "More pages" inside the dots, and `aria-hidden="true"` on the icons.
+- Turn a link off by leaving out its `href` and setting `aria-disabled="true"`.
+
+</ForHtml>
 - Announce the new range, or move focus to the list, when pages change without a page load.
 
 ## Don't do this
@@ -165,6 +196,16 @@ You must:
 <PaginationLink href="?page=2">2</PaginationLink>
 ```
 
+```html portable
+<!-- Bad -->
+<a class="hui-pagination-link" onclick="setPage(2)">2</a>
+```
+
+```html portable
+<!-- Good -->
+<a class="hui-pagination-link" href="?page=2">2</a>
+```
+
 Without an `href`, the link can't be reached with Tab, opened in a new tab, or shared.
 
 ### Showing the current page with color only
@@ -177,6 +218,16 @@ Without an `href`, the link can't be reached with Tab, opened in a new tab, or s
 ```tsx
 // Good
 <PaginationLink href="?page=3" isActive>3</PaginationLink>
+```
+
+```html portable
+<!-- Bad -->
+<a class="hui-pagination-link" href="?page=3" style="background: gold">3</a>
+```
+
+```html portable
+<!-- Good -->
+<a class="hui-pagination-link" href="?page=3" aria-current="page">3</a>
 ```
 
 Screen readers hear a row of numbers and not which one is current.

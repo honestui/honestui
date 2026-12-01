@@ -939,6 +939,12 @@ test("every theme customizer dimension updates previews and persists", async ({
     });
 
   await page.getByRole("button", { name: "Done" }).click();
+  const hydrationWarnings: string[] = [];
+  page.on("console", (message) => {
+    if (message.type() === "error" && /hydrat|Minified React error #418/i.test(message.text())) {
+      hydrationWarnings.push(message.text());
+    }
+  });
   await page.reload();
 
   await expect
@@ -952,6 +958,9 @@ test("every theme customizer dimension updates previews and persists", async ({
       radius: "4px",
       spacing: "10px",
     });
+  const swatch = page.getByRole("button", { name: "Customize" }).locator("[style*='--swatch']");
+  await expect(swatch).toHaveCSS("--swatch", "oklch(0.6908 0.1909 45.02)");
+  expect(hydrationWarnings).toEqual([]);
 });
 
 test("theme customization reaches dialog and select portal content", async ({

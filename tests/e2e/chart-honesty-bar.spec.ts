@@ -17,7 +17,7 @@ async function mountChart(page: Page, name: string): Promise<Locator> {
   await page.goto(HONESTY_PAGES[name]);
   const host = page.locator(previewSelector(name));
   // Previews mount when they scroll into view.
-  await host.evaluate((element) => element.scrollIntoView({ block: "center" }));
+  await host.evaluate((element) => element.scrollIntoView({ block: "center", behavior: "instant" }));
   const chart = host.locator("[data-chart]");
   await expect(chart.locator("canvas").first()).toBeVisible();
   return chart;
@@ -84,6 +84,8 @@ test("a bar axis set above zero is kept, flagged, and warned about", async ({ pa
 
   await expect(key(chart).getByRole("listitem")).toHaveText([/^Axis starts at 80%/]);
   await expect(chart.getByRole("img")).toHaveAttribute("aria-label", /stops at 80% instead of zero/);
+  // The warning is for developers, so a production build leaves it out.
+  if (!(await page.locator("nextjs-portal").count())) return;
   await expect
     .poll(() => warnings.some((text) => text.includes("Bars must start at zero")))
     .toBe(true);

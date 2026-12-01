@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en" data-theme="light" class="light">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Honest UI elements: tabs, dialog, popover</title>
+    <link rel="stylesheet" href="../../dist/html.css" />
+    <script type="module" src="../../dist/elements.js"></script>
+    <style>
+      main { max-width: 640px; margin: 0 auto; padding: 40px 24px; display: grid; gap: 40px; }
+    </style>
+  </head>
+  <body class="hui-page">
+    <main>
+      <section id="tabs">
+        <hui-tabs value="account">
+          <div class="hui-tabs-list">
+            <button class="hui-tabs-trigger" data-value="account">Account</button>
+            <button class="hui-tabs-trigger" data-value="password">Password</button>
+            <button class="hui-tabs-trigger" data-value="billing" disabled data-disabled>Billing</button>
+            <button class="hui-tabs-trigger" data-value="team">Team</button>
+          </div>
+          <div class="hui-tabs-content" data-value="account">Change your name and email address.</div>
+          <div class="hui-tabs-content" data-value="password">Choose a new password.</div>
+          <div class="hui-tabs-content" data-value="billing">Update your card.</div>
+          <div class="hui-tabs-content" data-value="team">Invite people to your team.</div>
+        </hui-tabs>
+      </section>
+
+      <section id="dialog">
+        <hui-dialog>
+          <button class="hui-button hui-dialog-trigger" data-variant="outline">Delete project</button>
+          <div class="hui-dialog-popup">
+            <div class="hui-dialog-header">
+              <h2 class="hui-dialog-title">Delete project</h2>
+              <p class="hui-dialog-description">This removes the project and its history.</p>
+            </div>
+            <div class="hui-dialog-body">
+              <span class="hui-input-control"><input class="hui-input" placeholder="Project name" /></span>
+            </div>
+            <div class="hui-dialog-footer">
+              <button class="hui-button hui-dialog-close" data-variant="ghost">Cancel</button>
+              <button class="hui-button" data-variant="destructive">Delete</button>
+            </div>
+          </div>
+        </hui-dialog>
+      </section>
+
+      <section id="popover">
+        <hui-popover>
+          <button class="hui-button hui-popover-trigger" data-variant="outline">Share</button>
+          <div class="hui-popover-content">
+            <h2 class="hui-popover-title">Share this page</h2>
+            <p class="hui-popover-description">Anyone with the link can view it.</p>
+            <button class="hui-button hui-popover-close" data-size="sm">Done</button>
+          </div>
+        </hui-popover>
+      </section>
+    </main>
+  </body>
+</html>

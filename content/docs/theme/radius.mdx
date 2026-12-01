@@ -3,7 +3,7 @@ title: Radius
 description: The corner sizes that components share, from slightly rounded to a full pill.
 ---
 
-Seven sizes set how round corners are. Change them in one place to make the whole product sharper or softer:
+Seven sizes set how round corners are. Change them in one place to make the whole product sharper or softer<ForHtml>. Load this after Honest UI</ForHtml>:
 
 ```css
 :root {
@@ -23,7 +23,7 @@ Seven sizes set how round corners are. Change them in one place to make the whol
     { name: "--hui-radius-5", value: "20px", description: "Cards and large panels" },
     { name: "--hui-radius-6", value: "28px", description: "Extra-large or expressive surfaces" },
     { name: "--hui-radius-full", value: "800px", description: "Pills, circular avatars, and round indicators" },
-    { name: "--hui-radius-frame-panel", value: "var(--hui-radius-3)", description: "FramePanel corners" },
+    { name: "--hui-radius-frame-panel", value: "var(--hui-radius-3)", description: "Frame panel corners" },
     { name: "--hui-radius-frame", value: "calc(panel radius + 8px)", description: "Frame corners, concentric with the panels inside" },
   ]}
 />
@@ -40,6 +40,25 @@ Seven sizes set how round corners are. Change them in one place to make the whol
   <span className="rounded-[var(--hui-radius-full)]">Active</span>
 </article>
 ```
+
+```html portable
+<article class="overflow-clip rounded-[var(--hui-radius-3)]">
+  <img class="rounded-[var(--hui-radius-2)]" src="/project-cover.jpg" alt="">
+  <span class="rounded-[var(--hui-radius-full)]">Active</span>
+</article>
+```
+
+<ForHtml>
+
+Without Tailwind, use the token in CSS:
+
+```css
+.project-cover {
+  border-radius: var(--hui-radius-2);
+}
+```
+
+</ForHtml>
 
 ## Tips
 

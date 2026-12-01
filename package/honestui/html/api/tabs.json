@@ -1,0 +1,22 @@
+{
+  "tag": "hui-tabs",
+  "component": "tabs",
+  "module": "tabs",
+  "summary": "One panel of several, chosen by a row of tabs.",
+  "attributes": [
+    { "name": "value", "type": "string", "description": "The selected tab. A tab without `data-value` takes its position, starting at 0. Without `value`, the first tab that is not disabled is selected." },
+    { "name": "orientation", "type": "\"horizontal\" | \"vertical\"", "default": "horizontal", "description": "The direction the tabs run in." },
+    { "name": "activate-on-focus", "type": "boolean", "default": false, "description": "Select a tab as soon as an arrow key moves focus to it." }
+  ],
+  "events": [
+    { "name": "change", "detail": "{ value: string }", "description": "A person selected a tab." }
+  ],
+  "partAttributes": [
+    { "part": "tabs-trigger", "name": "data-value", "type": "string", "description": "The value of this tab." },
+    { "part": "tabs-trigger", "name": "disabled", "type": "boolean", "description": "Make this tab unavailable." },
+    { "part": "tabs-content", "name": "data-value", "type": "string", "description": "The value of the tab that shows this panel." }
+  ],
+  "model": { "attribute": "value", "event": "change", "detail": "value", "initial": "profile" },
+  "parts": ["tabs-list", "tabs-trigger", "tab-indicator", "tabs-content"],
+  "example": "<hui-tabs class=\"hui-tabs\" value=\"profile\">\n  <div class=\"hui-tabs-list\" aria-label=\"Settings\">\n    <button class=\"hui-tabs-trigger\" type=\"button\" data-value=\"profile\">Profile</button>\n    <button class=\"hui-tabs-trigger\" type=\"button\" data-value=\"billing\">Billing</button>\n  </div>\n  <div class=\"hui-tabs-content\" data-value=\"profile\">Your name and photo.</div>\n  <div class=\"hui-tabs-content\" data-value=\"billing\" hidden>Your plan and invoices.</div>\n</hui-tabs>"
+}

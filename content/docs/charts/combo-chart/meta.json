@@ -1,6 +1,7 @@
 {
   "title": "Combo Chart",
   "pages": [
-    "static"
+    "static",
+    "blocks"
   ]
 }

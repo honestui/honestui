@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en" data-theme="light" class="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Honest UI interactive HTML</title>
+  <link rel="stylesheet" href="../../dist/html.css">
+  <script type="module" src="../../dist/elements.js"></script>
+  <style>
+    main { max-width: 48rem; margin: auto; padding: 1rem; }
+    section, form { display: grid; justify-items: start; gap: 1rem; margin-block: 2rem; }
+    hui-slider { width: min(100%, 20rem); }
+    hui-resizable-panel-group { width: min(100%, 30rem); min-height: 5rem; }
+    hui-resizable-panel-group .hui-resizable-panel { padding: 0.5rem; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Honest UI interactive HTML</h1>
+    <section aria-label="Overlays">
+      <hui-alert-dialog>
+        <button class="hui-button hui-alert-dialog-trigger">Archive project</button>
+        <div class="hui-alert-dialog-popup">
+          <div class="hui-alert-dialog-header">
+            <h2 class="hui-alert-dialog-title">Archive this project?</h2>
+          </div>
+          <div class="hui-alert-dialog-footer">
+            <button class="hui-button hui-alert-dialog-close" data-variant="outline">Keep project</button>
+          </div>
+        </div>
+      </hui-alert-dialog>
+      <hui-tooltip delay="0">
+        <button class="hui-button hui-tooltip-trigger">Publishing</button>
+        <div class="hui-tooltip-content">Publish this project to the team.</div>
+      </hui-tooltip>
+      <hui-sheet side="left">
+        <button class="hui-button hui-sheet-trigger">Open filters</button>
+        <div class="hui-sheet-popup">
+          <h2 class="hui-sheet-title">Filters</h2>
+        </div>
+      </hui-sheet>
+    </section>
+    <section aria-label="Menus">
+      <hui-menu>
+        <button class="hui-button hui-menu-trigger">Actions</button>
+        <div class="hui-menu-popup">
+          <button class="hui-menu-item" data-value="duplicate">Duplicate</button>
+          <button class="hui-menu-item" disabled>Export</button>
+          <button class="hui-menu-checkbox-item" data-value="star" close-on-click="false">Star project</button>
+          <button class="hui-menu-item" data-value="archive">Archive</button>
+        </div>
+      </hui-menu>
+      <hui-navigation-menu aria-label="Help">
+        <ul class="hui-navigation-menu-list">
+          <li class="hui-navigation-menu-item" data-value="guide">
+            <button class="hui-navigation-menu-trigger">Product guide</button>
+            <div class="hui-navigation-menu-content">
+              <a class="hui-navigation-menu-link" href="#forms">Form controls</a>
+            </div>
+          </li>
+        </ul>
+      </hui-navigation-menu>
+    </section>
+    <form id="forms">
+      <hui-checkbox name="notifications" value="email" aria-label="Email notifications" checked></hui-checkbox>
+      <hui-switch name="compact" aria-label="Compact layout"></hui-switch>
+      <hui-radio-group name="theme" value="light" aria-label="Theme">
+        <hui-radio value="light" aria-label="Light"></hui-radio>
+        <hui-radio value="dark" aria-label="Dark"></hui-radio>
+      </hui-radio-group>
+      <hui-select name="fruit" aria-label="Fruit" placeholder="Pick a fruit">
+        <select required>
+          <option value="apple">Apple</option>
+          <option value="pear">Pear</option>
+          <option value="plum" disabled>Plum</option>
+        </select>
+      </hui-select>
+      <hui-combobox name="city" aria-label="City" placeholder="Find a city">
+        <div class="hui-combobox-item" data-value="boston">Boston</div>
+        <div class="hui-combobox-item" data-value="boulder">Boulder</div>
+        <div class="hui-combobox-item" data-value="chicago">Chicago</div>
+      </hui-combobox>
+      <hui-number-field name="quantity" value="2" min="1" max="5">
+        <label class="hui-number-field-label">Quantity</label>
+      </hui-number-field>
+      <hui-slider name="volume" value="40"></hui-slider>
+      <hui-otp-field name="code" length="4"></hui-otp-field>
+      <hui-color-picker name="accent" value="#2463eb" aria-label="Accent color"></hui-color-picker>
+      <hui-calendar name="date" month="2025-01" value="2025-01-20"></hui-calendar>
+      <button type="reset" class="hui-button" data-variant="outline">Reset</button>
+    </form>
+    <section aria-label="Collapsible content">
+      <hui-accordion>
+        <div class="hui-accordion-item" data-value="details">
+          <h2 class="hui-accordion-header"><button class="hui-accordion-trigger">Project details</button></h2>
+          <div class="hui-accordion-panel">Access is limited to the team.</div>
+        </div>
+      </hui-accordion>
+      <hui-collapsible>
+        <button class="hui-button hui-collapsible-trigger">More details</button>
+        <div class="hui-collapsible-panel">Updates are available each Friday.</div>
+      </hui-collapsible>
+      <hui-progress value="64" aria-label="Upload progress"></hui-progress>
+      <hui-meter value="40" aria-label="Storage used"></hui-meter>
+    </section>
+    <section aria-label="Layout and assets">
+      <hui-resizable-panel-group>
+        <div class="hui-resizable-panel" default-size="30" min-size="20">Sidebar</div>
+        <div class="hui-resizable-handle"></div>
+        <div class="hui-resizable-panel" default-size="70">Editor</div>
+      </hui-resizable-panel-group>
+      <hui-icon name="search" label="Search"></hui-icon>
+    </section>
+  </main>
+</body>
+</html>

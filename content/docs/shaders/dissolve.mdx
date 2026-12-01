@@ -9,7 +9,11 @@ description: Turn one image into another through a spreading pattern with a glow
 
 Dissolve replaces one image with a second one. The new image appears in islands that grow and merge, with a thin line of light along the edge. Use it for a product in two finishes, a before and after, or a change of slide.
 
+<ForReact>
+
 When people need to compare the two images side by side, use [Compare Slider](/docs/animated/compare-slider).
+
+</ForReact>
 
 ## Installation
 
@@ -48,11 +52,44 @@ export function BeforeAfter() {
 }
 ```
 
+```html portable
+<button type="button" id="kitchen-toggle">Show after</button>
+
+<script type="module">
+  const kitchen = document.getElementById("kitchen");
+  const button = document.getElementById("kitchen-toggle");
+
+  button.addEventListener("click", () => {
+    const next = kitchen.getAttribute("show") === "from" ? "to" : "from";
+    kitchen.setAttribute("show", next);
+    button.textContent = next === "from" ? "Show after" : "Show before";
+  });
+</script>
+```
+
 Images are cropped to fill the container. Remote image hosts must allow cross-origin use.
+
+<ForHtml only="vue">
+
+In Vue, bind `show` in the template instead: `:show="show"`. Bind `progress` the same way.
+
+</ForHtml>
+
+<ForHtml only="svelte">
+
+In Svelte, bind `show` in the template instead: `show={show}`. Bind `progress` the same way.
+
+</ForHtml>
+
+<ForHtml only="angular">
+
+In Angular, bind `show` in the template instead: `[attr.show]="show()"`. Bind `progress` the same way.
+
+</ForHtml>
 
 ### Set the position yourself
 
-Pass `progress` from 0 to 1 to place the dissolve exactly. While it is set, `show` and `duration` are ignored.
+Set `progress` from 0 to 1 to place the dissolve exactly. While it is set, `show` and `duration` are ignored.
 
 ```tsx
 "use client"
@@ -88,6 +125,31 @@ export function DayToNight() {
     </div>
   )
 }
+```
+
+```html portable
+<hui-shader
+  id="harbor"
+  name="dissolve"
+  height="320"
+  from="/day.jpg"
+  from-alt="The harbor at midday."
+  to="/night.jpg"
+  to-alt="The harbor at night, lit by the boats."
+  progress="0"
+  direction="left"
+></hui-shader>
+
+<label for="time-of-day">Time of day</label>
+<input id="time-of-day" type="range" min="0" max="1" step="0.01" value="0">
+
+<script type="module">
+  const harbor = document.getElementById("harbor");
+
+  document.getElementById("time-of-day").addEventListener("input", (event) => {
+    harbor.setAttribute("progress", event.target.value);
+  });
+</script>
 ```
 
 ## Accessibility

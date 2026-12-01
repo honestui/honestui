@@ -1,6 +1,7 @@
 {
   "title": "Bar List",
   "pages": [
-    "static"
+    "static",
+    "blocks"
   ]
 }

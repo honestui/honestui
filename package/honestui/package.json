@@ -1,6 +1,6 @@
 {
   "name": "honestui",
-  "version": "0.7.1",
+  "version": "0.8.0",
   "description": "Build and manage Honest UI component libraries.",
   "license": "MIT",
   "homepage": "https://honestui.com",
@@ -120,7 +120,54 @@
       "types": "./dist/src/honest-ai/registry/lib/markdown-shiki.d.ts",
       "default": "./dist/markdown-shiki.js"
     },
-    "./theme.css": "./dist/theme.css"
+    "./theme.css": "./dist/theme.css",
+    "./html.css": "./dist/html.css",
+    "./html.min.css": "./dist/html.min.css",
+    "./html.embed.css": "./dist/html.embed.css",
+    "./html.embed.min.css": "./dist/html.embed.min.css",
+    "./elements": {
+      "types": "./dist/src/elements.d.ts",
+      "default": "./dist/elements.js"
+    },
+    "./elements.global.js": "./dist/elements.global.js",
+    "./elements/*": {
+      "types": "./dist/src/elements/*.d.ts",
+      "default": "./dist/elements/*.js"
+    },
+    "./svg/*": "./dist/svg/*",
+    "./html-api/*": "./dist/html-api/*",
+    "./html.core.css": "./dist/html.core.css",
+    "./html.examples.css": "./dist/html.examples.css",
+    "./html.examples.embed.css": "./dist/html.examples.embed.css",
+    "./html-starters/*": "./dist/html-starters/*",
+    "./elements/charts": {
+      "types": "./dist/src/embeds/chart.d.ts",
+      "default": "./dist/embeds/charts.js"
+    },
+    "./elements/toast-panel": {
+      "types": "./dist/src/embeds/toast-panel.d.ts",
+      "default": "./dist/embeds/toast-panel.js"
+    },
+    "./toast-panel.css": "./dist/embeds/toast-panel.css",
+    "./elements/calendar-picker": {
+      "types": "./dist/src/embeds/calendar-picker.d.ts",
+      "default": "./dist/embeds/calendar-picker.js"
+    },
+    "./calendar-picker.css": "./dist/embeds/calendar-picker.css",
+    "./elements/color-picker-panel": {
+      "types": "./dist/src/embeds/color-picker-panel.d.ts",
+      "default": "./dist/embeds/color-picker-panel.js"
+    },
+    "./color-picker-panel.css": "./dist/embeds/color-picker-panel.css",
+    "./elements/kanban-list": {
+      "types": "./dist/src/embeds/kanban-list.d.ts",
+      "default": "./dist/embeds/kanban-list.js"
+    },
+    "./shaders.css": "./dist/embeds/shaders.css",
+    "./elements/shaders": {
+      "types": "./dist/src/embeds/shader.d.ts",
+      "default": "./dist/embeds/shaders.js"
+    }
   },
   "bin": {
     "honestui": "./dist/index.js"
@@ -132,7 +179,18 @@
   ],
   "sideEffects": [
     "**/*.css",
-    "**/syntax-worker.js"
+    "**/syntax-worker.js",
+    "./src/elements.ts",
+    "./src/elements/**",
+    "./dist/elements.js",
+    "./dist/elements.global.js",
+    "./dist/elements/**",
+    "./dist/embeds/charts.js",
+    "./dist/embeds/shaders.js",
+    "./dist/embeds/toast-panel.js",
+    "./dist/embeds/calendar-picker.js",
+    "./dist/embeds/color-picker-panel.js",
+    "./dist/embeds/kanban-list.js"
   ],
   "engines": {
     "node": ">=20.18.1"
@@ -141,7 +199,7 @@
     "access": "public"
   },
   "scripts": {
-    "build": "tsup && node scripts/build-assets.mjs && npm run build:types && node scripts/mark-client-entries.mjs && node scripts/build-chart-styles.mjs && node scripts/copy-density-styles.mjs && node scripts/build-ai.mjs",
+    "build": "tsup && node scripts/build-assets.mjs && npm run build:types && node scripts/mark-client-entries.mjs && node scripts/build-chart-styles.mjs && node scripts/copy-density-styles.mjs && node scripts/build-ai.mjs && npm run html:build",
     "build:types": "tsc --project tsconfig.build.json",
     "sync:registry": "node scripts/copy-registry.mjs",
     "verify:registry": "node scripts/verify-registry.mjs",
@@ -152,7 +210,15 @@
     "verify:artifact": "node scripts/verify-package-artifact.mjs",
     "verify:release": "npm run verify:ai && npm run verify:registry && npm run lint && npm run typecheck && npm test && npm run build && npm run verify:exports && npm run verify:artifact && npm audit",
     "prepack": "npm run verify:release",
-    "verify:ai": "node scripts/verify-ai-source.mjs"
+    "verify:ai": "node scripts/verify-ai-source.mjs",
+    "html:try": "node scripts/html/try.mjs",
+    "html:capture": "node scripts/html/capture.mjs",
+    "html:css": "node scripts/html/build-css.mjs",
+    "html:parity": "node scripts/html/verify-parity.mjs",
+    "html:build": "npm run html:css && node scripts/html/build-elements.mjs && node scripts/html/build-svg.mjs && node scripts/html/build-css.mjs --core && node scripts/html/build-examples-css.mjs && node scripts/html/build-embeds.mjs && node scripts/html/build-starters.mjs",
+    "html:test": "node --test html/tests/*.browser.mjs",
+    "html:serve": "node scripts/html/serve.mjs",
+    "html:verify": "npm run html:capture -- --check && npm run html:parity && npm run html:parity -- --embed && npm run html:test"
   },
   "dependencies": {
     "@antfu/ni": "^25.0.0",
@@ -244,6 +310,10 @@
     "typescript-eslint": "^8.72.1",
     "vite": "^6.4.5",
     "vitest": "^4.1.12",
+    "jsdom": "^28.1.0",
+    "culori": "^4.0.2",
+    "lightningcss": "^1.33.0",
+    "playwright-core": "1.62.1",
     "@codemirror/language": "6.13.1",
     "@codemirror/state": "6.7.6",
     "@codemirror/view": "6.43.14",
@@ -254,7 +324,8 @@
     "remark-math": "6.0.0",
     "rehype-katex": "7.0.1",
     "katex": "0.18.2",
-    "eve": "^0.77.0"
+    "eve": "^0.77.0",
+    "@tailwindcss/node": "4.3.3"
   },
   "peerDependenciesMeta": {
     "@codemirror/language": {

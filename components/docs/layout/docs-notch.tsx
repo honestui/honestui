@@ -3,6 +3,7 @@
 import styles from "@/components/docs/layout/docs-shell.module.css";
 import { COPY_PAGE_STATUS, useCopyPage } from "@/components/docs/layout/use-copy-page";
 import { areaNameFromPathname } from "@/components/docs/sidebar/provider-switcher";
+import { DocsFrameworkSwitcher } from "@/components/docs/layout/docs-framework-switcher";
 import { useSidebar } from "@/components/ui/sidebar";
 import { findNeighbour, flattenTree, type Root as PageTreeRoot } from "fumadocs-core/page-tree";
 import Link from "next/link";
@@ -286,6 +287,8 @@ export function DocsNotch({ tree }: { tree: PageTreeRoot }) {
                   <path d="M6.5 3.5 11 8l-4.5 4.5" />
                 </svg>
               </StepLink>
+              <span aria-hidden="true" className={styles.divider} />
+              <DocsFrameworkSwitcher />
               {canCopy && (
                 <>
                   <span aria-hidden="true" className={styles.divider} />

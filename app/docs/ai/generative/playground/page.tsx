@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 
+import { FrameworkDocs } from "@/components/docs/layout/framework-docs";
 import { Playground } from "@/components/docs/ai/playground/playground";
 import { getPlaygroundProvider } from "@/lib/ai/playground-provider";
 import { absoluteUrl } from "@/lib/utils";
@@ -27,5 +28,13 @@ export const dynamic = "force-dynamic";
 
 export default function PlaygroundPage() {
   // The picker and chat route must use the same runtime provider configuration.
-  return <Playground provider={getPlaygroundProvider()} />;
+  return (
+    <FrameworkDocs
+      path="/docs/ai/generative/playground"
+      title={title}
+      doc={{ kind: "react" }}
+    >
+      <Playground provider={getPlaygroundProvider()} />
+    </FrameworkDocs>
+  );
 }

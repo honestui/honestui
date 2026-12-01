@@ -1,0 +1,18 @@
+{
+  "tag": "hui-toast-viewport",
+  "component": "toast",
+  "module": "toast",
+  "summary": "The standard toast. One viewport on the page shows every message. `toast()` adds a viewport when there is none.",
+  "attributes": [
+    { "name": "position", "type": "\"top-left\" | \"top-center\" | \"top-right\" | \"bottom-left\" | \"bottom-center\" | \"bottom-right\"", "default": "bottom-right", "description": "Where messages appear." },
+    { "name": "aria-label", "type": "string", "default": "Notifications", "description": "Name of the region for screen readers." }
+  ],
+  "properties": [
+    { "name": "position", "type": "string", "description": "Where messages appear." }
+  ],
+  "methods": [
+    { "name": "add(options)", "type": "{ dismiss(): Promise<void> }", "description": "Show a message. The options are `title`, `description`, `type`, `duration` in milliseconds, and `action`, which is `{ label, onClick }`." }
+  ],
+  "parts": ["toast-root", "toast-content", "toast-main", "toast-header", "toast-title", "toast-actions", "toast-action", "toast-close", "toast-description"],
+  "example": "<hui-toast-viewport class=\"hui-toast-viewport\" position=\"bottom-right\"></hui-toast-viewport>"
+}

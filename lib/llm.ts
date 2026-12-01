@@ -97,7 +97,7 @@ function stripMdxComponentTags(content: string) {
     .replace(/<ApiTable[^>]*>/g, "")
     .replace(/<\/ApiTable>/g, "")
     .replace(
-      /<ApiRow\s+([\s\S]*?)>([\s\S]*?)<\/ApiRow>/g,
+      /<ApiRow\s+((?:"[^"]*"|'[^']*'|[^>"'])*)>([\s\S]*?)<\/ApiRow>/g,
       (_match, attrs: string, description: string) => {
         const name = attrs.match(/name="([^"]*)"/)?.[1] ?? "";
         const typeMatch = attrs.match(/type=(?:"([^"]*)"|'([^']*)')/);
@@ -113,6 +113,23 @@ function stripMdxComponentTags(content: string) {
     )
     .replace(/<Link\s+href="([^"]+)"[^>]*>([\s\S]*?)<\/Link>/g, "[$2]($1)")
     .replace(/<ShowcaseGrid\s*\/>/g, getShowcaseList())
+}
+
+/** Keeps the blocks written for React or for the other frameworks. */
+export function selectAudience(content: string, audience: "react" | "html") {
+  if (audience === "react") {
+    return content
+      .replace(/<ForHtml\b[^>]*>[\s\S]*?<\/ForHtml>\s*/g, "")
+      .replace(/^```\w+[^\n]*\bportable\b[^\n]*\n[\s\S]*?^```[ \t]*\n?/gm, "")
+      .replace(/<\/?(?:ForReact|FrameworkSection)\b[^>]*>\n?/g, "")
+      .replace(/<Framework(?:Name|Setup|Example)\s*\/>/g, "")
+  }
+  return content
+    .replace(/<ForReact>[\s\S]*?<\/ForReact>\s*/g, "")
+    .replace(/<FrameworkSection section="react-code">[\s\S]*?<\/FrameworkSection>\s*/g, "")
+    .replace(/^(```\w+)[ \t]+portable\b/gm, "$1")
+    .replace(/^```(?:tsx|jsx)[^\n]*\n[\s\S]*?^```[ \t]*\n?/gm, "")
+    .replace(/<ForHtml>\n?|<\/FrameworkSection>\n?|<FrameworkSection\b[^>]*>\n?/g, "")
 }
 
 function getShowcaseList() {
@@ -177,8 +194,8 @@ ${src}
 \`\`\``
 }
 
-export function processMdxForLLMs(content: string) {
-  content = stripMdxComponentTags(content)
+export function processMdxForLLMs(content: string, audience: "react" | "html" = "react") {
+  content = stripMdxComponentTags(selectAudience(content, audience))
 
   // Replace <ComponentsList /> with a markdown list of components.
   const componentsListRegex = /<ComponentsList\s*\/>/g

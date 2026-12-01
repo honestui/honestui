@@ -1,6 +1,7 @@
 {
   "title": "Bullet Chart",
   "pages": [
-    "static"
+    "static",
+    "blocks"
   ]
 }

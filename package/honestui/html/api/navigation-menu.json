@@ -1,0 +1,23 @@
+{
+  "tag": "hui-navigation-menu",
+  "component": "navigation-menu",
+  "module": "navigation-menu",
+  "summary": "A row or column of links and buttons that open panels of links. Give it an `aria-label`.",
+  "attributes": [
+    { "name": "value", "type": "string", "default": "", "description": "The item whose panel is open. Empty when none is. An item without `data-value` takes the position of its button, starting at 0." },
+    { "name": "orientation", "type": "\"horizontal\" | \"vertical\"", "default": "horizontal", "description": "Direction of the items. Panels in a vertical menu open to the right." },
+    { "name": "side", "type": "\"top\" | \"bottom\"", "default": "bottom", "description": "Set to `top` to open the panels of a horizontal menu above it." }
+  ],
+  "properties": [
+    { "name": "value", "type": "string", "description": "The item whose panel is open." }
+  ],
+  "events": [
+    { "name": "change", "detail": "{ value: string }", "description": "A panel opened or closed, by click, hover, or keyboard. The value is empty when all are closed." }
+  ],
+  "partAttributes": [
+    { "part": "navigation-menu-item", "name": "data-value", "type": "string", "description": "The name of this item in `value`." },
+    { "part": "navigation-menu-link", "name": "data-active", "type": "boolean", "description": "Marks the current page. The element adds `aria-current=\"page\"`." }
+  ],
+  "parts": ["navigation-menu", "navigation-menu-list", "navigation-menu-item", "navigation-menu-trigger", "navigation-menu-content", "navigation-menu-link", "navigation-menu-link-title", "navigation-menu-link-description", "navigation-menu-positioner", "navigation-menu-popup", "navigation-menu-viewport"],
+  "example": "<hui-navigation-menu class=\"hui-navigation-menu\" aria-label=\"Main\">\n  <ul class=\"hui-navigation-menu-list\">\n    <li class=\"hui-navigation-menu-item\">\n      <button class=\"hui-navigation-menu-trigger\" type=\"button\">Product</button>\n      <div class=\"hui-navigation-menu-content\">\n        <a class=\"hui-navigation-menu-link\" href=\"/charts\">\n          <span class=\"hui-navigation-menu-link-title\">Charts</span>\n          <span class=\"hui-navigation-menu-link-description\">Line, bar, and area charts.</span>\n        </a>\n      </div>\n    </li>\n    <li class=\"hui-navigation-menu-item\">\n      <a class=\"hui-navigation-menu-link\" data-variant=\"trigger\" href=\"/pricing\">Pricing</a>\n    </li>\n  </ul>\n</hui-navigation-menu>"
+}

@@ -1,0 +1,30 @@
+{
+  "tag": "hui-popover",
+  "component": "popover",
+  "module": "popover",
+  "summary": "A small panel that opens next to its trigger. The page stays usable while it is open.",
+  "attributes": [
+    { "name": "open", "type": "boolean", "default": false, "description": "Whether the popover is open." },
+    { "name": "side", "type": "\"top\" | \"bottom\" | \"left\" | \"right\"", "default": "bottom", "description": "The side of the trigger it opens on. It flips when there is no room." },
+    { "name": "align", "type": "\"start\" | \"center\" | \"end\"", "default": "center", "description": "How it lines up with the trigger." },
+    { "name": "side-offset", "type": "number", "default": 4, "description": "Gap from the trigger, in pixels." },
+    { "name": "align-offset", "type": "number", "default": 0, "description": "Shift along the trigger's edge, in pixels." }
+  ],
+  "properties": [
+    { "name": "open", "type": "boolean", "description": "Whether the popover is open." }
+  ],
+  "methods": [
+    { "name": "show()", "description": "Open the popover." },
+    { "name": "close()", "description": "Close the popover." }
+  ],
+  "events": [
+    { "name": "before-toggle", "detail": "{ open: boolean, reason: string }", "cancelable": true, "description": "A person is about to open or close the popover. `reason` is `\"trigger\"`, `\"close\"`, `\"outside\"`, `\"escape\"`, or `\"focus-out\"`. Call `preventDefault()` to stop it." },
+    { "name": "toggle", "detail": "{ open: boolean }", "description": "The popover opened, or finished closing. Also fires when a script changes `open`." }
+  ],
+  "model": { "attribute": "open", "event": "toggle", "detail": "open" },
+  "partAttributes": [
+    { "part": "popover-content", "name": "autofocus", "type": "boolean", "description": "On a control inside: focus starts here instead of on the first control." }
+  ],
+  "parts": ["popover-trigger", "popover-anchor", "popover-positioner", "popover-content", "popover-title", "popover-description", "popover-close"],
+  "example": "<hui-popover class=\"hui-popover\">\n  <button class=\"hui-button hui-popover-trigger\" type=\"button\" data-variant=\"secondary\">Last export</button>\n  <div class=\"hui-popover-content\">\n    <h2 class=\"hui-popover-title\">Export complete</h2>\n    <p class=\"hui-popover-description\">Finished today at 09:40.</p>\n  </div>\n</hui-popover>"
+}

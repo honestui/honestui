@@ -18,7 +18,7 @@ async function mountChart(page: Page, name: string): Promise<Locator> {
   await page.goto(HONESTY_PAGES[name]);
   const host = preview(page, name);
   // Previews mount when they scroll into view.
-  await host.evaluate((element) => element.scrollIntoView({ block: "center" }));
+  await host.evaluate((element) => element.scrollIntoView({ block: "center", behavior: "instant" }));
   const chart = host.locator("[data-chart]");
   await expect(chart.locator("canvas").first()).toBeVisible();
   return chart;

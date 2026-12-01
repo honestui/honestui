@@ -95,14 +95,28 @@ export function AssigneeField() {
 }
 ```
 
+<ForReact>
+
 - Items shaped `{ value, label }` need no setup: the label is shown and searched, and the value is submitted. For other shapes, pass `itemToStringLabel` and `itemToStringValue`.
 - The selected value is the whole item, so `value` and `defaultValue` take an item too. If your items are rebuilt on each render, pass `isItemEqualToValue` so the selection still matches.
+
+</ForReact>
+
+<ForHtml>
+
+- `data-value` is what the form submits. Without it, the text of the option is submitted. Set `data-label` when the text to show and search differs from what is in the option.
+- Set `value` to start with a choice. With `multiple`, use a JSON array, such as `value='["amara-okafor","ben-castillo"]'`.
+- Listen for `change` and read `event.detail.value`. Native `change` events from the inner field also reach the element, so check that `event.target` is the element.
+- The first match is highlighted, so <kbd>Enter</kbd> chooses it. Set `auto-highlight="false"` to wait for an arrow key. The examples below do this.
+- The element adds the field, the buttons, the empty message, the ARIA roles, and the ids. It needs its script to work and to submit a value. Use [Native Select](/docs/components/native-select) when the form must work without one.
+
+</ForHtml>
 
 ## Examples
 
 ### Several values
 
-Set `multiple` and wrap the input in `ComboboxChips`. Each choice becomes a chip that people can remove without opening the list.
+Set `multiple`<ForReact> and wrap the input in `ComboboxChips`</ForReact><ForHtml>. When you write the field yourself, put the input in a `hui-combobox-chips`</ForHtml>. Each choice becomes a chip that people can remove without opening the list.
 
 <ComponentPreview name="combobox-multiple" />
 
@@ -114,13 +128,23 @@ Headings split a long list into sections. Searching hides the groups that have n
 
 ### Clear button
 
-Use `showClear` when the field is optional. Once a value is set, the clear button takes the place of the open button.
+<ForReact>Use `showClear` when the field is optional.</ForReact><ForHtml>The field the element builds has a clear button. When you write the field, add a `hui-combobox-clear` if the field is optional.</ForHtml> Once a value is set, the clear button takes the place of the open button.
 
 <ComponentPreview name="combobox-with-clear" previewClassName="min-h-56 sm:min-h-56" />
 
 ### Loading results
 
+<ForReact>
+
 When results come from a server, set `filter={null}` and update `items` as the person types. `ComboboxStatus` says what is happening: searching, how many were found, or that nothing matched.
+
+</ForReact>
+
+<ForHtml>
+
+When results come from a server, set the `filter` property to `() => true` and replace the options in the list as the person types. A `hui-combobox-status` says what is happening: searching, how many were found, or that nothing matched. Give it `data-manage-status` so that you write its text, and set `role="status"`.
+
+</ForHtml>
 
 <ComponentPreview name="combobox-async" />
 
@@ -138,11 +162,21 @@ A single option can be unavailable, the field can show an error, or the whole fi
 
 ### Inside a form
 
-Keep the chosen item in state and check it on submit. The error clears as soon as someone is chosen.
+<ForReact>Keep the chosen item in state and check it on submit.</ForReact><ForHtml>Add `required` for the browser's own message, or check the value on submit and show an error in the field, as this example does.</ForHtml> The error clears as soon as someone is chosen.
 
 <ComponentPreview name="combobox-form" />
 
+<ForReact>
+
 You can also set `name` on `Combobox` and read `FormData`. A single-value combobox inside a `Field` submits that name twice, the label first and the value second, so read `formData.getAll(name).at(-1)`.
+
+</ForReact>
+
+<ForHtml>
+
+Set `name` on the element to submit the value with the form. It is submitted once, or once for each value with `multiple`.
+
+</ForHtml>
 
 ## Anatomy
 
@@ -150,7 +184,7 @@ You can also set `name` on `Combobox` and read `FormData`. A single-value combob
   <AnatomyItem name="Combobox" description="Holds the items, the value, and the search text">
     <AnatomyItem name="ComboboxInput" description="The text field, with built-in open and clear buttons" />
     <AnatomyItem name="ComboboxChips" description="Multiple mode only: the box around the chips and the input">
-      <AnatomyItem name="ComboboxValue" description="Gives you the selected values so you can render chips" />
+      <AnatomyItem name="ComboboxValue" html="-" description="Gives you the selected values so you can render chips" />
       <AnatomyItem name="ComboboxChip" description="One selected value and its remove button" />
     </AnatomyItem>
     <AnatomyItem name="ComboboxClear" description="Your own clear button" />
@@ -159,7 +193,8 @@ You can also set `name` on `Combobox` and read `FormData`. A single-value combob
       <AnatomyItem name="ComboboxStatus" description="A message announced to screen readers, such as a result count" />
       <AnatomyItem name="ComboboxEmpty" description="Shown when nothing matches" />
       <AnatomyItem name="ComboboxList" description="The scrolling list">
-        <AnatomyItem name="ComboboxGroup" description="A section, with ComboboxGroupLabel and ComboboxCollection inside" />
+        <ForReact><AnatomyItem name="ComboboxGroup" description="A section, with ComboboxGroupLabel and ComboboxCollection inside" /></ForReact>
+        <ForHtml><AnatomyItem name="ComboboxGroup" description="A section, with a hui-combobox-group-label inside" /></ForHtml>
         <AnatomyItem name="ComboboxItem" description="One option" />
         <AnatomyItem name="ComboboxSeparator" description="A line between groups" />
       </AnatomyItem>
@@ -173,10 +208,23 @@ The input and list are announced as a combobox and listbox, and focus stays in t
 
 You need to:
 
+<ForReact>
+
 - Label the field with `FieldLabel`, a `Label`, or `aria-label`.
 - Name any icon-only content you pass to `ComboboxTrigger` or `ComboboxClear`. Left empty, they use "Show options" and "Clear".
 - Translate the built-in names through `triggerProps`, `clearProps`, and `removeLabel`.
+
+</ForReact>
+
+<ForHtml>
+
+- Label the field with `hui-field` and `hui-field-label`, or set `aria-label` on the element.
+- Set `aria-label` on a `hui-combobox-trigger` or `hui-combobox-clear` you write yourself to change or translate its name. Without it, they are named "Show options" and "Clear selection".
+
+</ForHtml>
 - Put the distinguishing words first in each label, because people hear options one at a time.
+
+<ForReact>
 
 | Key | Result |
 | --- | --- |
@@ -186,6 +234,21 @@ You need to:
 | <kbd>Escape</kbd> | Close the list. Pressed again, clears a single value; chips stay |
 | <kbd>Backspace</kbd> | With an empty input, removes the last chip |
 | <kbd>ArrowLeft</kbd> / <kbd>ArrowRight</kbd> | Move between chips and the input |
+
+</ForReact>
+
+<ForHtml>
+
+| Key | Result |
+| --- | --- |
+| Letters and numbers | Filter the options |
+| <kbd>ArrowDown</kbd> / <kbd>ArrowUp</kbd> | Open the list, then move through it |
+| <kbd>Enter</kbd> | Choose the highlighted option |
+| <kbd>Escape</kbd> | Close the list. The text goes back to the selected option |
+| <kbd>Backspace</kbd> | With an empty input, removes the last chip |
+| <kbd>Tab</kbd> | Move between the remove buttons of chips and the input |
+
+</ForHtml>
 
 ## Don't do this
 
@@ -206,7 +269,26 @@ You need to:
 </ComboboxPopup>
 ```
 
-A blank panel reads as "no results". Say that the search is still running.
+```html portable
+<!-- Bad, while the search is running -->
+<hui-combobox class="hui-combobox" aria-label="Assignee">
+  <div class="hui-combobox-popup">
+    <div class="hui-combobox-list"></div>
+  </div>
+</hui-combobox>
+```
+
+```html portable
+<!-- Good -->
+<hui-combobox class="hui-combobox" aria-label="Assignee">
+  <div class="hui-combobox-popup">
+    <div class="hui-combobox-status" role="status" data-manage-status>Searching…</div>
+    <div class="hui-combobox-list"></div>
+  </div>
+</hui-combobox>
+```
+
+<ForReact>A blank panel reads as "no results".</ForReact><ForHtml>An empty list shows "No options found."</ForHtml> Say that the search is still running.
 
 ## API reference
 

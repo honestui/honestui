@@ -9,7 +9,11 @@ description: Show a glassy orb that follows the person's voice, swirls while thi
 
 Audio Orb gives a voice conversation something to look at. It breathes at rest, ripples as the person speaks, swirls while the agent thinks, and pulses as the agent talks. Use it as the main picture on a voice agent's screen.
 
+<ForReact>
+
 For a small, single-color mark, use [Voice Orb](/docs/ai/voice-orb), which takes the same `state` and level props.
+
+</ForReact>
 
 ## Installation
 
@@ -43,6 +47,21 @@ export function VoiceScreen() {
 }
 ```
 
+```html portable
+<hui-shader id="orb" name="audio-orb" height="256" style="width: 256px" state="idle"></hui-shader>
+<button type="button" id="start-talking">Start talking</button>
+
+<script type="module">
+  const orb = document.getElementById("orb");
+
+  document.getElementById("start-talking").addEventListener("click", async () => {
+    const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    orb.options = { stream };
+    orb.setAttribute("state", "listening");
+  });
+</script>
+```
+
 Stop the stream's tracks yourself when the conversation ends.
 
 ### States
@@ -56,13 +75,13 @@ Stop the stream's tracks yourself when the conversation ends.
 
 ### Loudness
 
-| You have | Pass |
+| You have | <ForReact>Pass</ForReact><ForHtml>Set</ForHtml> |
 | --- | --- |
 | A live audio stream | `stream`. The orb reads its loudness and low, middle, and high sounds, and closes its own analyser when done. |
 | An `AnalyserNode`, such as one on the agent's output | `analyser`. The orb reads it and never closes it. |
 | A loudness value from 0 to 1 | `inputLevel` for the person, `outputLevel` for the agent. |
 
-A level can also be a function that the orb calls once per frame. Use one for live audio, so React does not render on every frame. Levels you set override the stream or analyser.
+A level can also be a function that the orb calls once per frame. Use one for live audio, so <ForReact>React does not render</ForReact><ForHtml>you do not set an attribute</ForHtml> on every frame. Levels you set override the stream or analyser.
 
 ### Size and color
 

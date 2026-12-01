@@ -4,6 +4,7 @@ import { RotateCw } from "honestui/icons";
 import * as React from "react";
 
 import { ComponentPreviewSourceProvider } from "@/components/docs/component/component-preview-source-context";
+import { HighlightedDemoCode } from "@/components/docs/component/highlighted-demo-code";
 import { Tabs, TabsList, TabsPanel, TabsTab } from "@/components/ui/tabs";
 import { getIconForLanguageExtension } from "@/assets/language/icons";
 import { LazyMount } from "@/components/docs/component/lazy-mount";
@@ -38,7 +39,7 @@ export function ComponentPreviewTabs({
   const isMobile = useBreakpoint(768);
   const displayTitle = title?.includes("=") && isMobile ? title.split("=")[0] : title;
   const [reloadKey, setReloadKey] = React.useState(0);
-  const [dynamicSource, setDynamicSource] = React.useState<string | null>(null);
+  const [dynamicSource, setDynamicSource] = React.useState<{ code: string; language: string } | null>(null);
   const [playgroundPortal, setPlaygroundPortal] = React.useState<HTMLDivElement | null>(null);
 
   return (
@@ -137,9 +138,7 @@ export function ComponentPreviewTabs({
                 >
                   <div className="no-scrollbar relative size-full overflow-y-auto">
                     {dynamicSource ? (
-                      <pre className="min-h-full min-w-max bg-background p-4 font-mono text-[.8125rem] leading-6 text-foreground">
-                        <code>{dynamicSource}</code>
-                      </pre>
+                      <HighlightedDemoCode {...dynamicSource} />
                     ) : (
                       source
                     )}

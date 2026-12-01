@@ -1,6 +1,7 @@
 {
   "title": "Funnel Chart",
   "pages": [
-    "static"
+    "static",
+    "blocks"
   ]
 }

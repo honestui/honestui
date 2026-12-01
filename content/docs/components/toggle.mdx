@@ -59,7 +59,19 @@ import { Toggle, ToggleGroup } from "@/components/ui/toggle";
 <Toggle defaultPressed>Show grid</Toggle>
 ```
 
+<ForReact>
+
 In a group, give each toggle a `value`. The group's value is always an array:
+
+</ForReact>
+
+<ForHtml>
+
+Put the `hui-toggle` class on the button, not on `<hui-toggle>`. The element keeps `aria-pressed` in step with `pressed`.
+
+In a group, give each item a `data-value`, and set the pressed one in `value` on `<hui-toggle-group>`:
+
+</ForHtml>
 
 ```tsx
 <ToggleGroup defaultValue={["week"]} aria-label="Date range">
@@ -69,7 +81,31 @@ In a group, give each toggle a `value`. The group's value is always an array:
 </ToggleGroup>
 ```
 
+```html portable
+<hui-toggle-group class="hui-toggle-group" value="week" aria-label="Date range">
+  <button class="hui-toggle-group-item" type="button" data-value="day">
+    <span class="hui-toggle-content">Day</span>
+  </button>
+  <button class="hui-toggle-group-item" type="button" data-value="week">
+    <span class="hui-toggle-content">Week</span>
+  </button>
+  <button class="hui-toggle-group-item" type="button" data-value="month">
+    <span class="hui-toggle-content">Month</span>
+  </button>
+</hui-toggle-group>
+```
+
+<ForReact>
+
 To control the state, use `pressed` and `onPressedChange` on a single toggle, or `value` and `onValueChange` on a group.
+
+</ForReact>
+
+<ForHtml>
+
+A group works the same way as a single toggle: listen for `change`, and set `value`. With `multiple`, `value` is a JSON array such as `["day","week"]`, and `event.detail.value` is an array.
+
+</ForHtml>
 
 ## Examples
 
@@ -81,7 +117,7 @@ Icons go before the label. An icon alone needs an `aria-label`.
 
 ### Sizes
 
-The three sizes match buttons and inputs. Set the size once on a group.
+The three sizes match buttons and inputs. <ForReact>Set the size once on a group.</ForReact><ForHtml>Set `data-size` on a single toggle's button. In a group, set it on the group and on each item.</ForHtml>
 
 <ComponentPreview name="toggle-sizes" previewClassName="min-h-56 sm:min-h-56" />
 
@@ -93,7 +129,7 @@ Off, on, and the two disabled states.
 
 ### One choice
 
-A group allows one pressed item by default, and pressing it again clears the choice. This view switcher ignores the empty value so one view is always on.
+A group allows one pressed item by default, and pressing it again clears the choice. <ForReact>This view switcher ignores the empty value so one view is always on.</ForReact><ForHtml>This view switcher puts the old value back when the choice is cleared, so one view is always on.</ForHtml>
 
 <ComponentPreview name="toggle-view-mode" />
 
@@ -105,13 +141,13 @@ With `multiple`, each item turns on and off by itself. Useful for filters and te
 
 ### Unavailable choices
 
-Disable one item, or the whole group.
+Disable one item, or the whole group.<ForHtml> Put `disabled` on the button or on the group.</ForHtml>
 
 <ComponentPreview name="toggle-group-with-disabled-item" previewClassName="min-h-48 sm:min-h-48" />
 
 ### Vertical
 
-A column of tools beside a canvas. The up and down arrow keys move between items.
+A column of tools beside a canvas.<ForHtml> Set `orientation="vertical"` on the group.</ForHtml> The up and down arrow keys move between items.
 
 <ComponentPreview name="toggle-group-vertical" previewClassName="min-h-56 sm:min-h-56" />
 
@@ -123,12 +159,35 @@ A [Tooltip](/docs/components/tooltip) shows the name of an icon on hover and foc
 
 ## Anatomy
 
+<ForReact>
+
 <Anatomy title="ToggleGroup">
   <AnatomyItem name="Toggle" description="One button; also works without a group" />
   <AnatomyItem name="ToggleGroupSeparator" description="A line between items" />
 </Anatomy>
 
+</ForReact>
+
+<ForHtml>
+
+<Anatomy title="<hui-toggle-group>">
+  <AnatomyItem name="Toggle" html=".hui-toggle-group-item" description="One button; also works without a group" />
+  <AnatomyItem name="ToggleGroupSeparator" description="A line between items" />
+</Anatomy>
+
+</ForHtml>
+
+<ForReact>
+
 A group's `size` replaces the `size` of the toggles inside it.
+
+</ForReact>
+
+<ForHtml>
+
+Outside a group, use `hui-toggle` on a button inside `<hui-toggle>`. Wrap what is in the button in a `hui-toggle-content`.
+
+</ForHtml>
 
 ## Accessibility
 
@@ -161,6 +220,20 @@ Each toggle is a `button` with `aria-pressed`. A group is one tab stop.
 <Toggle pressed={bold} onPressedChange={setBold}>Bold</Toggle>
 ```
 
+```html portable
+<!-- Bad -->
+<button class="hui-button" type="button" data-variant="secondary">Bold</button>
+```
+
+```html portable
+<!-- Good -->
+<hui-toggle pressed>
+  <button class="hui-toggle" type="button">
+    <span class="hui-toggle-content">Bold</span>
+  </button>
+</hui-toggle>
+```
+
 Screen readers hear the same button before and after, because nothing reports the pressed state.
 
 ### A group for a required answer
@@ -179,6 +252,22 @@ Screen readers hear the same button before and after, because nothing reports th
   <Label><Radio value="starter" /> Starter</Label>
   <Label><Radio value="pro" /> Pro</Label>
 </RadioGroup>
+```
+
+```html portable
+<!-- Bad -->
+<hui-toggle-group class="hui-toggle-group" value="starter" aria-label="Plan">
+  <button class="hui-toggle-group-item" type="button" data-value="starter">Starter</button>
+  <button class="hui-toggle-group-item" type="button" data-value="pro">Pro</button>
+</hui-toggle-group>
+```
+
+```html portable
+<!-- Good -->
+<hui-radio-group class="hui-radio-group" name="plan" value="starter" aria-label="Plan">
+  <label class="hui-label"><hui-radio><input type="radio" name="plan" value="starter" checked></hui-radio> Starter</label>
+  <label class="hui-label"><hui-radio><input type="radio" name="plan" value="pro"></hui-radio> Pro</label>
+</hui-radio-group>
 ```
 
 Pressing the chosen item clears it, so the form can end up with no answer. Toggles also do not submit with a form.

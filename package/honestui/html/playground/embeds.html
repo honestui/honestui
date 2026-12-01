@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en" data-theme="light" class="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Honest UI embeds</title>
+  <link rel="stylesheet" href="../../dist/html.css">
+  <link rel="stylesheet" href="../../dist/charts.css">
+  <script type="module" src="../../dist/embeds/charts.js"></script>
+  <script type="module" src="../../dist/embeds/shaders.js"></script>
+  <style>
+    main { max-width: 48rem; margin: auto; padding: 1rem; }
+    hui-chart, hui-shader { margin-block: 1rem; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Honest UI embeds</h1>
+    <hui-chart type="bar" height="260" aria-label="Weekly orders">
+      <script type="application/json">
+        {
+          "data": [{"day":"Monday","orders":22},{"day":"Tuesday","orders":35},{"day":"Wednesday","orders":28}],
+          "config": {"orders":{"label":"Orders","color":"var(--hui-color-background-accent-emphasis)"}},
+          "parts": [{"part":"XAxis","dataKey":"day"},{"part":"Bar","dataKey":"orders"},{"part":"Tooltip"}]
+        }
+      </script>
+    </hui-chart>
+    <hui-shader name="shimmer-text" active="false">
+      <strong>Project ready</strong>
+    </hui-shader>
+    <hui-shader name="pulsing-border" active="false">
+      <button class="hui-button">Open project</button>
+    </hui-shader>
+    <hui-shader name="light-rays" height="200" rays-color="#5577ff"></hui-shader>
+  </main>
+</body>
+</html>

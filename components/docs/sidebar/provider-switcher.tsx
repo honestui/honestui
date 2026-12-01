@@ -14,6 +14,8 @@ import {
 } from "@/components/ui/dropdown-menu";
 import styles from "@/components/docs/layout/docs-shell.module.css";
 import { useSidebar } from "@/components/ui/sidebar";
+import { useConfig } from "@/hooks/use-config";
+import { getDocsFramework, type DocsFramework } from "@/lib/docs-frameworks";
 import {
   AiAreaIcon,
   AnimatedAreaIcon,
@@ -47,6 +49,7 @@ interface ProductAreaMeta {
   /** Path prefixes owned by this area besides `href` and its children. */
   owns?: string[];
   icon: React.ComponentType<ProductAreaIconProps>;
+  html?: true;
 }
 
 interface ProductAreaGroup {
@@ -72,6 +75,7 @@ const PRODUCT_AREA_GROUPS: ProductAreaGroup[] = [
         tagline: "Buttons, inputs, dialogs",
         href: "/docs",
         icon: ComponentsAreaIcon,
+        html: true,
       },
       {
         id: "product",
@@ -113,6 +117,7 @@ const PRODUCT_AREA_GROUPS: ProductAreaGroup[] = [
         href: "/docs/charts",
         owns: ["/docs/chart-"],
         icon: ChartsAreaIcon,
+        html: true,
       },
       {
         id: "icons",
@@ -120,6 +125,7 @@ const PRODUCT_AREA_GROUPS: ProductAreaGroup[] = [
         tagline: "Icon set, logos, vectors",
         href: "/docs/icons",
         icon: IconsAreaIcon,
+        html: true,
       },
       {
         id: "shaders",
@@ -127,6 +133,7 @@ const PRODUCT_AREA_GROUPS: ProductAreaGroup[] = [
         tagline: "Grain, dither, light rays",
         href: "/docs/shaders",
         icon: ShadersAreaIcon,
+        html: true,
       },
     ],
   },
@@ -168,10 +175,23 @@ export function areaNameFromPathname(pathname: string) {
   return PRODUCT_AREAS.find((item) => item.id === area)!.name;
 }
 
+function supportsFramework(area: ProductAreaMeta, framework: DocsFramework) {
+  return framework === "react" || area.html === true;
+}
+
+export function sidebarAreaFromPathname(pathname: string, framework: DocsFramework): ProductArea {
+  const active = PRODUCT_AREAS.find((area) => area.id === areaFromPathname(pathname));
+  return active && supportsFramework(active, framework) ? active.id : FALLBACK_AREA.id;
+}
+
 export function ProviderSwitcher() {
   const pathname = usePathname();
   const { isMobile, setOpenMobile } = useSidebar();
-  const activeArea = areaFromPathname(pathname);
+  const framework = useConfig((state) => getDocsFramework(state.docsFramework).id);
+  const activeArea = sidebarAreaFromPathname(pathname, framework);
+  const groups = PRODUCT_AREA_GROUPS
+    .map((group) => ({ ...group, areas: group.areas.filter((area) => supportsFramework(area, framework)) }))
+    .filter((group) => group.areas.length > 0);
   const displayed = PRODUCT_AREAS.find((area) => area.id === activeArea)!;
   const DisplayedIcon = displayed.icon;
   const activeItemRef = useRef<HTMLAnchorElement>(null);
@@ -209,7 +229,7 @@ export function ProviderSwitcher() {
         sideOffset={6}
         className="w-(--anchor-width) rounded-[16px] p-1.5"
       >
-        {PRODUCT_AREA_GROUPS.map((group, index) => (
+        {groups.map((group, index) => (
           <div key={group.label} className="contents">
             {index > 0 && <DropdownMenuSeparator />}
             <DropdownMenuGroup aria-label={group.label}>

@@ -1,0 +1,25 @@
+{
+  "tag": "hui-toggle-group",
+  "component": "toggle",
+  "module": "toggle",
+  "summary": "A row or column of toggles that work as one control.",
+  "attributes": [
+    { "name": "value", "type": "string", "description": "The pressed item. With `multiple`, a JSON array such as `[\"bold\",\"italic\"]`." },
+    { "name": "multiple", "type": "boolean", "default": false, "description": "Let several items be pressed." },
+    { "name": "orientation", "type": "\"horizontal\" | \"vertical\"", "default": "horizontal", "description": "The direction the items run in, and which arrow keys move between them." },
+    { "name": "disabled", "type": "boolean", "default": false, "description": "Disable every item." }
+  ],
+  "properties": [
+    { "name": "value", "type": "string", "description": "The same as the attribute. With `multiple`, you can also set an array." }
+  ],
+  "events": [
+    { "name": "change", "detail": "{ value: string | string[] }", "description": "A person pressed an item. `value` is an array with `multiple`, and an empty string when a single choice is cleared." }
+  ],
+  "partAttributes": [
+    { "part": "toggle-group-item", "name": "data-value", "type": "string", "description": "The value of this item. Required." },
+    { "part": "toggle-group-item", "name": "disabled", "type": "boolean", "description": "Disable this item." }
+  ],
+  "model": { "attribute": "value", "event": "change", "detail": "value", "initial": "week" },
+  "parts": ["toggle-group", "toggle-group-item", "toggle-content", "toggle-group-separator"],
+  "example": "<hui-toggle-group class=\"hui-toggle-group\" value=\"week\" aria-label=\"Date range\">\n  <button class=\"hui-toggle-group-item\" type=\"button\" data-value=\"day\">\n    <span class=\"hui-toggle-content\">Day</span>\n  </button>\n  <button class=\"hui-toggle-group-item\" type=\"button\" data-value=\"week\">\n    <span class=\"hui-toggle-content\">Week</span>\n  </button>\n  <button class=\"hui-toggle-group-item\" type=\"button\" data-value=\"month\">\n    <span class=\"hui-toggle-content\">Month</span>\n  </button>\n</hui-toggle-group>"
+}

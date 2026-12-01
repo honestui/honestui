@@ -5,6 +5,21 @@ description: Use Honest UI's theme tokens in Tailwind CSS v4 classes.
 
 Put a token inside a Tailwind class and it follows the theme, including light and dark. There is no plugin or config to add.
 
+<ForHtml>
+
+This page is for projects that use Tailwind CSS v4. Honest UI does not need it. To use tokens in plain CSS, see [Theme](/docs/theme/overview#use-a-token).
+
+With a bundler, import Honest UI after Tailwind:
+
+```css
+@import "tailwindcss";
+@import "honestui/html.css";
+```
+
+Tailwind's utilities then win over the component styles. With `html.embed.css`, which has no cascade layers, the component styles win.
+
+</ForHtml>
+
 <ComponentPreview name="theme-token-card" previewClassName="h-auto min-h-[220px]" />
 
 ## Use a token directly
@@ -30,11 +45,22 @@ export function ProjectCard() {
 }
 ```
 
-The copied components are written this way. Tailwind v4 has a shorter form that does the same thing:
+```html portable
+<article class="rounded-[var(--hui-radius-3)] border border-[var(--hui-color-border-base-primary)] bg-[var(--hui-color-background-base-secondary)] p-[var(--hui-space-5)] text-[var(--hui-color-foreground-base-primary)] shadow-[var(--hui-shadow-feather)]">
+  Project settings
+</article>
+```
+
+<ForReact>The copied components are written this way. </ForReact>Tailwind v4 has a shorter form that does the same thing:
 
 ```tsx
 <div className="bg-[var(--hui-color-background-base-primary)]" />
 <div className="bg-(--hui-color-background-base-primary)" />
+```
+
+```html portable
+<div class="bg-[var(--hui-color-background-base-primary)]"></div>
+<div class="bg-(--hui-color-background-base-primary)"></div>
 ```
 
 `text-*` can mean a color or a font size, so say which with the short form:
@@ -49,6 +75,16 @@ The copied components are written this way. Tailwind v4 has a shorter form that 
 </p>
 ```
 
+```html portable
+<p class="text-(color:--hui-color-foreground-base-secondary)">
+  Supporting copy
+</p>
+
+<p class="text-(length:--hui-font-size-regular)">
+  Regular-size copy
+</p>
+```
+
 For a CSS property without its own utility, use square brackets around the whole declaration:
 
 ```tsx
@@ -59,6 +95,12 @@ For a CSS property without its own utility, use square brackets around the whole
     [line-height:var(--hui-line-height-mono-small)]
   "
 />
+```
+
+```html portable
+<code class="[font-family:var(--hui-font-mono)] [font-size:var(--hui-font-size-mono-small)] [line-height:var(--hui-line-height-mono-small)]">
+  npm install
+</code>
 ```
 
 Tailwind's [arbitrary-value documentation](https://tailwindcss.com/docs/adding-custom-styles#using-arbitrary-values) covers the full syntax.
@@ -86,6 +128,26 @@ Variants such as `hover:` and `focus-visible:` work as usual:
 </button>
 ```
 
+```html portable
+<button
+  type="button"
+  class="
+    rounded-[var(--hui-radius-2)]
+    bg-[var(--hui-color-background-accent-emphasis)]
+    px-[var(--hui-space-4)] py-[var(--hui-space-3)]
+    text-[var(--hui-color-foreground-accent-emphasis)]
+    shadow-[var(--hui-shadow-feather)]
+    hover:bg-[var(--hui-color-background-accent-emphasis-hover)]
+    active:scale-[var(--hui-scale-pressed)]
+    focus-visible:[outline:var(--hui-focus-ring)]
+    focus-visible:outline-offset-[var(--hui-focus-ring-offset-accent)]
+    motion-safe:[transition:var(--hui-transition-interactive)]
+  "
+>
+  Save changes
+</button>
+```
+
 Write class names out in full. Tailwind cannot find a class built from pieces, such as `` `bg-[var(--hui-color-${role})]` ``. Keep a map of complete classes instead:
 
 ```tsx
@@ -97,6 +159,17 @@ const statusClass = {
   error:
     "bg-[var(--hui-color-background-danger-primary)] text-[var(--hui-color-foreground-danger-primary)]",
 } as const
+```
+
+```js portable
+const statusClass = {
+  success:
+    "bg-[var(--hui-color-background-success-primary)] text-[var(--hui-color-foreground-success-primary)]",
+  warning:
+    "bg-[var(--hui-color-background-attention-primary)] text-[var(--hui-color-foreground-attention-primary)]",
+  error:
+    "bg-[var(--hui-color-background-danger-primary)] text-[var(--hui-color-foreground-danger-primary)]",
+}
 ```
 
 ## Add shorter names
@@ -132,6 +205,12 @@ You can now write:
 </article>
 ```
 
+```html portable
+<article class="rounded-hui-surface border-hui-border bg-hui-surface p-hui-5 text-hui-text shadow-hui-surface">
+  <p class="text-hui-text-muted">Updated two minutes ago</p>
+</article>
+```
+
 Add names only for tokens you use often. A second name for every token makes theme changes hard to follow.
 
 ## Dark mode
@@ -143,4 +222,19 @@ Color tokens change with `data-theme`, so they need no `dark:` variant:
 <main className="bg-[var(--hui-color-background-base-primary)] text-[var(--hui-color-foreground-base-primary)]" />
 ```
 
+```html portable
+<!-- The same class resolves correctly in both themes. -->
+<main class="bg-[var(--hui-color-background-base-primary)] text-[var(--hui-color-foreground-base-primary)]"></main>
+```
+
 Use `dark:` only for things a token does not cover, such as swapping an image.
+
+<ForHtml>
+
+Tailwind's own `dark:` follows the system setting until you define it:
+
+```css
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+```
+
+</ForHtml>

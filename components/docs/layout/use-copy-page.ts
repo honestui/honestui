@@ -11,6 +11,11 @@ export const COPY_PAGE_STATUS: Record<CopyPageState, string> = {
   error: "The page could not be copied. Try again.",
 };
 
+export function getFrameworkMarkdown(path: string) {
+  const page = document.querySelector<HTMLElement>("[data-docs-framework-markdown]");
+  return page?.dataset.docsFrameworkPath === path ? page.dataset.docsFrameworkMarkdown : undefined;
+}
+
 /** Copies a docs page as Markdown and reports how it went. */
 export function useCopyPage(path: string) {
   const [copyState, setCopyState] = useState<CopyPageState>("idle");
@@ -34,17 +39,19 @@ export function useCopyPage(path: string) {
     setCopyState("loading");
 
     try {
-      const response = await fetch(`${path}.md`, {
-        headers: { accept: "text/markdown" },
-        signal: request.signal,
-      });
-      const contentType = response.headers.get("content-type") ?? "";
-
-      if (!response.ok || !/^text\/(?:markdown|plain)\b/i.test(contentType)) {
-        throw new Error(`Markdown request failed with status ${response.status}`);
+      let markdown = getFrameworkMarkdown(path);
+      if (markdown === undefined) {
+        const response = await fetch(`${path}.md`, {
+          headers: { accept: "text/markdown" },
+          signal: request.signal,
+        });
+        const contentType = response.headers.get("content-type") ?? "";
+        if (!response.ok || !/^text\/(?:markdown|plain)\b/i.test(contentType)) {
+          throw new Error(`Markdown request failed with status ${response.status}`);
+        }
+        markdown = await response.text();
       }
-
-      await navigator.clipboard.writeText(await response.text());
+      await navigator.clipboard.writeText(markdown);
       setCopyState("copied");
       resetTimerRef.current = window.setTimeout(() => setCopyState("idle"), 2000);
     } catch (error) {

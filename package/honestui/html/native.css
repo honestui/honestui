@@ -1,0 +1,331 @@
+/*
+ * Rules written by hand, for what the generated rules cannot cover: the layer
+ * that holds a modal, popups shown in the top layer, and controls that are one
+ * native element in HTML but several elements in React.
+ *
+ * Every selector here names a native tag or a state the React markup never
+ * has, so none of these rules changes how the React structure renders.
+ */
+
+/* The top-layer container a modal element builds around its popup. It is a
+   native <dialog>, which makes the page behind it inert. */
+dialog.hui-layer {
+  position: fixed;
+  inset: 0;
+  width: auto;
+  height: auto;
+  max-width: none;
+  max-height: none;
+  background: transparent;
+  color: inherit;
+  overflow: visible;
+}
+
+dialog.hui-layer:not([open], :popover-open) {
+  display: none;
+}
+
+dialog.hui-layer::backdrop {
+  background: transparent;
+}
+
+/* The outer modal already supplies the backdrop for a nested modal. */
+dialog.hui-layer > :is(.hui-dialog-backdrop, .hui-alert-dialog-backdrop, .hui-drawer-backdrop, .hui-sheet-backdrop)[data-nested] {
+  display: none;
+}
+
+/* A positioner shown with the Popover API. Clear the browser's popover box so
+   only the popup inside it is visible. */
+:where([popover][class*="hui-"]) {
+  inset: auto;
+  width: auto;
+  height: auto;
+  background: transparent;
+  color: inherit;
+  overflow: visible;
+}
+
+/* Standalone checkboxes use the same control dimensions as checkboxes in a
+   group. An explicit size on the control takes precedence over the group. */
+.hui-checkbox:where(:not(.hui-checkbox-group *, hui-checkbox-group *)),
+.hui-checkbox[data-size="large"] {
+  width: var(--hui-space-5);
+  height: var(--hui-space-5);
+  min-width: var(--hui-space-5);
+  min-height: var(--hui-space-5);
+}
+
+.hui-checkbox[data-size="small"] {
+  width: var(--hui-space-4);
+  height: var(--hui-space-4);
+  min-width: var(--hui-space-4);
+  min-height: var(--hui-space-4);
+}
+
+/* The part inside draws the control, so the element itself has no box. */
+:is(hui-checkbox, hui-radio, hui-switch):not([hidden], .hui-checkbox, .hui-radio, .hui-switch) {
+  display: contents;
+}
+
+/* Keep the native input focusable while the adjacent Honest UI part draws it. */
+.hui-check-native {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  clip-path: inset(50%);
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+:where(.hui-checkbox, .hui-radio, .hui-switch):has(> .hui-check-native:focus-visible) {
+  outline: var(--hui-focus-ring);
+  outline-offset: var(--hui-focus-ring-offset-accent);
+}
+
+:where(.hui-checkbox, .hui-radio, .hui-switch) > [hidden] {
+  display: none;
+}
+
+hui-drawer .hui-drawer-handle {
+  touch-action: none;
+}
+
+hui-chart, hui-shader {
+  display: block;
+}
+
+:where(hui-accordion, hui-collapsible) {
+  display: block;
+}
+
+:where(hui-icon) {
+  display: inline-block;
+  flex-shrink: 0;
+  width: var(--hui-icon-size, 24px);
+  height: var(--hui-icon-size, 24px);
+}
+
+:where(.hui-button hui-icon:not([size])) {
+  width: auto;
+  height: auto;
+}
+
+:where(hui-icon) > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* Until the script can tell whether the image loads, show only the image. */
+hui-avatar:not(:defined) > .hui-avatar-image ~ .hui-avatar-fallback {
+  display: none;
+}
+
+/* Until the script runs, a popup is content in the page. Keep it out of sight. */
+hui-dialog:not(:defined) .hui-dialog-popup,
+hui-alert-dialog:not(:defined) .hui-alert-dialog-popup,
+hui-sheet:not(:defined) .hui-sheet-popup,
+hui-drawer:not(:defined) .hui-drawer-popup,
+hui-popover:not(:defined) .hui-popover-content,
+hui-tooltip:not(:defined) .hui-tooltip-content,
+hui-preview-card:not(:defined) .hui-preview-card-content,
+hui-menu:not(:defined) .hui-menu-popup,
+hui-dropdown-menu:not(:defined) .hui-dropdown-menu-content,
+hui-context-menu:not(:defined) .hui-context-menu-content,
+hui-menubar-menu:not(:defined) .hui-menubar-content,
+hui-navigation-menu:not(:defined) .hui-navigation-menu-content {
+  display: none;
+}
+
+/* A custom element is inline until told otherwise. Zero specificity, so a
+   layout class on the element still wins. */
+:where(hui-scroll-area, hui-carousel, hui-calendar, hui-context-menu, hui-navigation-menu) {
+  display: block;
+}
+
+:where(hui-menu-submenu, hui-menubar-menu) {
+  display: contents;
+}
+
+.hui-embed-mount {
+  width: 100%;
+  height: 100%;
+}
+
+/* Let the rendered component participate directly in its parent’s layout. */
+:is(hui-chart, hui-shader, hui-calendar-picker, hui-color-picker-panel, hui-kanban-list)[data-layout="contents"],
+:is(hui-chart, hui-shader, hui-calendar-picker, hui-color-picker-panel, hui-kanban-list)[data-layout="contents"] > .hui-embed-mount {
+  display: contents;
+}
+
+hui-chart:has(> .hui-embed-mount:not(:empty)) > [data-fallback],
+hui-shader:has(> .hui-embed-mount:not(:empty)) > [data-fallback] {
+  display: none;
+}
+
+.hui-tooltip-arrow-fill {
+  display: block;
+  width: 8px;
+  height: 8px;
+  transform: rotate(45deg);
+  background: var(--hui-color-background-overlay);
+  border: 0.5px solid var(--hui-color-border-overlay);
+}
+
+/* The surrounding step buttons supply the controls. Remove the browser's
+   spinner so the number is centered in the full input width. */
+.hui-number-field-input[type="number"] {
+  appearance: textfield;
+}
+
+.hui-number-field-input[type="number"]::-webkit-inner-spin-button,
+.hui-number-field-input[type="number"]::-webkit-outer-spin-button {
+  appearance: none;
+  margin: 0;
+}
+
+/* These custom-element wrappers participate in the toolbar's layout through
+   display: contents. Apply its child border reset to the rendered controls. */
+:is(.hui-toolbar, .hui-toolbar-group) > hui-select > .hui-select-trigger,
+:is(.hui-toolbar, .hui-toolbar-group) > hui-select > hui-tooltip > .hui-select-trigger {
+  border-width: 0;
+}
+
+hui-slider .hui-slider-control {
+  touch-action: none;
+}
+
+hui-slider .hui-slider-track {
+  position: relative;
+}
+
+hui-slider .hui-slider-indicator {
+  position: relative;
+  inset-inline-start: var(--hui-slider-start);
+  width: var(--hui-slider-length);
+  height: inherit;
+}
+
+hui-slider .hui-slider-thumb {
+  position: absolute;
+  top: 50%;
+  inset-inline-start: var(--hui-slider-position);
+  translate: -50% -50%;
+}
+
+hui-slider:dir(rtl) .hui-slider-thumb {
+  translate: 50% -50%;
+}
+
+hui-slider[data-orientation="vertical"] .hui-slider-indicator {
+  position: absolute;
+  inset-inline-start: 0;
+  bottom: var(--hui-slider-start);
+  width: inherit;
+  height: var(--hui-slider-length);
+}
+
+hui-slider[data-orientation="vertical"] .hui-slider-thumb {
+  inset: auto;
+  inset-inline-start: 50%;
+  bottom: var(--hui-slider-position);
+  translate: -50% 50%;
+}
+
+hui-slider[data-orientation="vertical"]:dir(rtl) .hui-slider-thumb {
+  translate: 50% 50%;
+}
+
+hui-slider .hui-slider-thumb:focus-within .hui-slider-thumb-visual {
+  outline: var(--hui-focus-ring);
+}
+
+hui-slider .hui-slider-thumb[hidden],
+hui-avatar > [hidden],
+hui-otp-field .hui-otp-field-input[hidden] {
+  display: none;
+}
+
+hui-resizable-panel-group .hui-resizable-handle {
+  touch-action: none;
+}
+
+dialog.hui-layer[data-nonmodal] { pointer-events: none; }
+dialog.hui-layer[data-nonmodal] :is(.hui-dialog-popup,.hui-sheet-popup,.hui-drawer-popup) { pointer-events: auto; }
+
+@media (width < 40rem) {
+  .hui-sheet-popup .hui-sheet-footer > *,
+  .hui-drawer-popup .hui-drawer-footer > *,
+  .hui-alert-dialog-popup .hui-alert-dialog-footer > * { width: 100%; }
+}
+
+.hui-drawer-popup[data-side="bottom"] .hui-drawer-footer > * { width: 100%; }
+
+hui-toolbar > hui-menu { display: contents; }
+.hui-toolbar > hui-menu > .hui-toolbar-button { border-width: 0; }
+.hui-menu-popup { text-align: start; }
+button:is(
+  .hui-menu-item, .hui-menu-checkbox-item, .hui-menu-radio-item, .hui-menu-sub-trigger,
+  .hui-dropdown-menu-item, .hui-dropdown-menu-checkbox-item, .hui-dropdown-menu-radio-item, .hui-dropdown-menu-sub-trigger,
+  .hui-context-menu-item, .hui-context-menu-subtrigger
+) { width: 100%; text-align: start; }
+[data-menu-check] { grid-column-start: 1; }
+[data-menu-check] svg { color: var(--hui-color-foreground-base-primary); }
+[data-disabled] > [data-menu-check] svg { color: var(--hui-color-foreground-base-tertiary); }
+[data-menu-check] + span { grid-column-start: 2; }
+:not([data-checked]) > [data-menu-check] { display: none; }
+
+.hui-command-content[data-filtered][data-empty] > .hui-command-empty:not([hidden]) { display: block; }
+.hui-command-content[data-filtered] {
+  gap: var(--hui-space-1);
+  padding-block: var(--hui-space-3);
+}
+.hui-command-content[data-filtered] > .hui-command-group:not([hidden]) { display: contents; }
+.hui-command-content[data-filtered] :is(.hui-command-label, .hui-command-separator) { display: none; }
+
+.hui-fieldset.hui-field { gap: var(--hui-space-2); }
+:is(.hui-autocomplete-trigger:has(+ .hui-autocomplete-clear[hidden]), .hui-combobox-trigger:has(+ .hui-combobox-clear[hidden])):not([hidden]) { display: inline-flex; }
+.hui-button.hui-collapsible-trigger { border-radius: var(--hui-radius-1); }
+
+hui-chart:not([data-layout="contents"]):is(:not([height]), [height="100%"]) { min-height: 240px; }
+hui-shader[height]:not([height=""], [data-layout="contents"]) > .hui-embed-mount > :first-child { height: 100%; }
+hui-chart:not([data-layout="contents"]) > .hui-embed-mount { min-height: inherit; }
+
+hui-chart:not([data-layout="contents"]) > .hui-embed-mount > [data-chart] {
+  height: 100%;
+}
+
+details.hui-collapsible:not([open]) > .hui-collapsible-panel {
+  display: none;
+}
+
+input:is(.hui-checkbox,.hui-radio,.hui-switch),
+progress.hui-native-progress,
+meter.hui-native-meter {
+  accent-color: var(--hui-color-background-accent-emphasis);
+}
+
+input:is(.hui-checkbox,.hui-radio,.hui-switch) {
+  appearance: auto;
+}
+
+:is(hui-combobox, hui-autocomplete) :is(.hui-combobox-trigger,.hui-combobox-clear,.hui-autocomplete-trigger,.hui-autocomplete-clear)[hidden],
+:is(hui-combobox, hui-autocomplete, hui-select, hui-command) [role="option"][hidden],
+:is(hui-progress, hui-meter) > [hidden] {
+  display: none;
+}
+
+hui-field .hui-field-error[hidden],
+:is(hui-combobox, hui-autocomplete, hui-select, hui-command) [role="status"][hidden] {
+  display: none;
+}
+
+details.hui-accordion-item > summary.hui-accordion-trigger,
+details.hui-collapsible > summary.hui-collapsible-trigger {
+  list-style: none;
+}
+
+details.hui-accordion-item > summary.hui-accordion-trigger::-webkit-details-marker,
+details.hui-collapsible > summary.hui-collapsible-trigger::-webkit-details-marker {
+  display: none;
+}

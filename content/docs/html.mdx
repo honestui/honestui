@@ -1,0 +1,497 @@
+---
+title: HTML and framework setup
+metaTitle: Use Honest UI in HTML and other frameworks
+description: Use Honest UI in plain HTML, Vue, Svelte, Angular, Rails, Django, WordPress, and Webflow.
+---
+
+You can use Honest UI without React. You load a stylesheet and a script, then write HTML. This page takes you from an empty page to a working component, and covers what comes after.
+
+## How it works
+
+There are three parts:
+
+| Part | What it does |
+| --- | --- |
+| A stylesheet | Styles elements that have a `hui-*` class, such as `<button class="hui-button">`. |
+| A script | Gives behavior to tags that start with `hui-`, such as `<hui-tabs>`. It handles clicks, the keyboard, focus, popups, and forms. |
+| `data-theme` | An attribute on `<html>`, set to `light` or `dark`. It turns the colors on. |
+
+Simple components, such as Button and Card, need only the stylesheet. Components people operate, such as Tabs and Dialog, need the script too.
+
+### What you can use
+
+| Collection | Without React |
+| --- | --- |
+| [Components](/docs/component-guide) | Yes |
+| [Charts](/docs/charts) and [shaders](/docs/shaders) | Yes. They load their own copy of React, only on pages that use them. Your project does not have to use React. |
+| [Icons, logos, and vectors](/docs/icons) | Yes, as SVG files or the `<hui-icon>` element |
+| [Theme](/docs/theme/overview) | Yes |
+| [Product](/docs/product), [AI](/docs/ai), [marketing](/docs/marketing), and [animated](/docs/animated) components, and the [example screens](/docs/examples) | No, React only |
+
+Kanban List, Toast, and the full pickers for Calendar and Color Picker also load their own copy of React.
+
+## Set up
+
+<ForReact>
+
+**Choose your framework in the bar at the bottom of the page.** This section then shows its exact files and code, and so does every component page. In every project you:
+
+1. Run `npm install honestui`, or use the files from a CDN.
+2. Load the stylesheet once.
+3. Load the script, or import the elements.
+4. Set `data-theme="light"` on `<html>`.
+
+</ForReact>
+
+<ForHtml>
+
+### 1. Add the files
+
+<FrameworkSetup />
+
+### 2. Add a component
+
+These tabs need both the stylesheet and the script, so they test the whole setup.
+
+<FrameworkExample />
+
+### 3. Check that it works
+
+You should see two styled tabs with one panel below them. Choose **Security**, and the panel changes. Press <kbd>←</kbd> or <kbd>→</kbd> to move focus to the other tab, then <kbd>Enter</kbd> to open it. If something is off, see [Troubleshooting](#troubleshooting).
+
+</ForHtml>
+
+## Use other components
+
+Open any [component page](/docs/component-guide) and copy an example. The code is written for the framework you chose, and the page lists what each tag and class accepts.
+
+- Keep the `hui-*` classes. They connect the parts, so an element does not find a part without its class.
+- Choose a size or style with attributes, such as `data-variant="outline"` or `data-size="sm"`.
+- Some elements add parts to your markup, such as a close button. They also add ids, roles, and `data-*` state. Leave those in place.
+
+### Layout classes in examples
+
+Some examples place components with Tailwind classes such as `flex gap-4`, inside a wrapper:
+
+```html
+<div class="hui-example">
+  <div class="flex gap-4">…</div>
+</div>
+```
+
+The examples stylesheet styles those classes inside `.hui-example` and nowhere else. If you use Tailwind CSS v4, or write your own layout, leave out both the stylesheet and the wrapper. Classes that start with `hui-` never need it.
+
+## Read and set values
+
+Set an attribute, or the property with the same name, to change an element. Listen for an event to learn what someone did.
+
+<ForHtml>
+
+For the tabs above:
+
+<FrameworkBinding />
+
+</ForHtml>
+
+
+<ForReact>
+
+```js
+const tabs = document.querySelector("hui-tabs")
+
+// Set it from your code
+tabs.value = "security"
+
+// Read it when a person changes it
+tabs.addEventListener("change", (event) => {
+  if (event.target !== tabs) return
+  console.log(event.detail.value)
+})
+```
+
+</ForReact>
+
+| Event | When it fires | Read |
+| --- | --- | --- |
+| `change` | Someone chose a value | `event.detail.value`, or `event.detail.checked` on a checkbox or switch |
+| `input` | A slider moves or a code is typed, before it is final | `event.detail.value` |
+| `before-toggle` | Something is about to open or close | `event.detail.open`. Call `preventDefault()` to stop it. |
+| `toggle` | It opened or closed | `event.detail.open` |
+
+- Events bubble. Check `event.target` when an element contains other controls.
+- Setting a value from your code does not fire `change`.
+- Opening a dialog or popup from your code fires `toggle`, but not `before-toggle`. They also have `show()` and `close()`.
+- `open` and `disabled` are on when the attribute is present. To turn one off, remove it or set it to `"false"`.
+- Elements update at the end of the current task, not at once.
+
+## Forms
+
+Give an element a `name`, and it submits with the form, appears in `FormData`, and resets with the form. There is nothing to connect.
+
+```html
+<form action="/tasks" method="post">
+  <hui-field class="hui-field">
+    <label class="hui-field-label" for="priority">Priority</label>
+    <hui-select class="hui-select">
+      <select id="priority" name="priority" required>
+        <option value="">Pick a priority</option>
+        <option value="normal">Normal</option>
+        <option value="high">High</option>
+      </select>
+    </hui-select>
+  </hui-field>
+  <button class="hui-button" type="submit">Save</button>
+</form>
+```
+
+A native select inside `<hui-select>` works before the script loads, or without it. Text fields are native elements with a class, such as `<input class="hui-input">`. `<hui-field>` connects a label, help text, and an error to the control inside it.
+
+## Dark mode
+
+Set both the attribute and the class on `<html>`:
+
+```html
+<html lang="en" data-theme="dark" class="dark">
+```
+
+`data-theme` colors every component. Chart colors and Tailwind's `dark:` classes read the `dark` class. For light mode, use `data-theme="light"` without the class.
+
+<ForHtml only="webflow">
+
+Webflow does not let you edit `<html>`. Change the first line in Head code instead:
+
+```html
+<script>
+  document.documentElement.dataset.theme = "dark"
+  document.documentElement.classList.add("dark")
+</script>
+```
+
+</ForHtml>
+
+<ForHtml only="wordpress">
+
+In WordPress, set them in the `language_attributes` filter that you added to `functions.php`.
+
+</ForHtml>
+
+To follow the system setting, <ForHtml only="webflow">use this in place of that line:</ForHtml><ForHtml only="html vue svelte angular rails django wordpress">put this in `<head>` before the stylesheet, so that the page does not flash:</ForHtml><ForReact>put this in `<head>` before the stylesheet, so that the page does not flash:</ForReact>
+
+```html
+<script>
+  const system = matchMedia("(prefers-color-scheme: dark)")
+  function applyTheme() {
+    const dark = system.matches
+    document.documentElement.dataset.theme = dark ? "dark" : "light"
+    document.documentElement.classList.toggle("dark", dark)
+  }
+  applyTheme()
+  system.addEventListener("change", applyTheme)
+</script>
+```
+
+The page's own background does not change by itself. Add this to your CSS:
+
+```css
+body {
+  background: var(--hui-color-background-base-primary);
+  color: var(--hui-color-foreground-base-primary);
+}
+```
+
+[Theme](/docs/theme/overview) covers accents, grays, and every token.
+
+## Charts, shaders, and icons
+
+- **Charts:** [Chart installation](/docs/charts/installation) adds `<hui-chart>`. You write the data as JSON inside it.
+- **Shaders:** [Shader installation](/docs/shaders/installation) adds `<hui-shader>`.
+- **Icons:** [Icon installation](/docs/icons/installation) shows how to use an SVG file or `<hui-icon>`.
+
+## Notes for your framework
+
+<ForReact>
+
+| Framework | Good to know |
+| --- | --- |
+| Vue | Set `compilerOptions.isCustomElement` to match tags that start with `hui-`. Bind `:value` and listen with `@change`. |
+| Svelte | Svelte 5 renders the tags as they are. Set `value` and handle `onchange`. |
+| Angular | Add `CUSTOM_ELEMENTS_SCHEMA` to the component's `schemas`. Bind `[value]` and handle `(change)`. |
+| Rails | Put the files in `public/honestui/`. Elements start again after a Turbo visit. |
+| Django | Put the files in a static folder and load them with `{% static %}` in the base template. |
+| WordPress | Enqueue the files in `functions.php`. Saving custom tags in a block needs the `unfiltered_html` permission. |
+| Webflow | Load the CDN files in Site settings, and paste the markup into a Code Embed. |
+
+</ForReact>
+
+<ForHtml only="html">
+
+- `defer` is enough. The script can also load at the end of `<body>`.
+- To load one element, use `<script type="module" src="/honestui/elements/tabs.js"></script>` and copy the `elements` folder.
+
+</ForHtml>
+
+<ForHtml only="vue">
+
+- Use `:value` and `@change`, not `v-model`. Vue's `v-model` reads `event.target.value` on `input`, and most elements report `change`.
+- Use `@change.self`. Events bubble, so a control inside the element can fire the same event.
+- Pass an object as a property with `.prop`, as in `:options.prop="chart"`.
+- Import the stylesheet in a global file or a `<style>` without `scoped`.
+
+</ForHtml>
+
+<ForHtml only="svelte">
+
+- Use `value={…}` and `onchange`, not `bind:value`.
+- Compare `event.target` with `event.currentTarget` in a handler. Events bubble, so a control inside the element can fire the same event.
+- Events with a hyphen work as attributes, such as `onbefore-toggle={handler}`.
+- Svelte passes objects as properties, as in `options={chart}`.
+
+</ForHtml>
+
+<ForHtml only="angular">
+
+- Bind `[value]` and `(change)`. Forms directives such as `formControl` and `ngModel` do not work on a `hui-*` element. They work as usual on a native input with a `hui-*` class.
+- Compare `event.target` with `event.currentTarget` in a handler. Events bubble, so a control inside the element can fire the same event.
+- Keep the stylesheet global. Styles from `styleUrl` are scoped to one component and do not reach these classes. A component with `ViewEncapsulation.ShadowDom` needs the stylesheet inside its shadow root.
+
+</ForHtml>
+
+<ForHtml only="rails">
+
+- Style fields from a form builder with a class, as in `form.email_field :email, class: "hui-input"`.
+- The elements start again after a Turbo visit, and work in a Turbo Frame or Stream.
+- Listen on an element in `connect()` of a Stimulus controller, or use an action such as `data-action="change->settings#save"`.
+
+</ForHtml>
+
+<ForHtml only="django">
+
+- Style a form field through its widget, as in `forms.EmailInput(attrs={"class": "hui-input"})`.
+- Django reads `{{` and `{%` as template syntax. Wrap markup that contains them in a `verbatim` block.
+- Elements in HTML that htmx swaps into the page start by themselves.
+
+</ForHtml>
+
+<ForHtml only="wordpress">
+
+- Put the markup in a theme template, a pattern, or a Custom HTML block.
+- The script and styles load on the site, not in the block editor. The editor shows the markup without them.
+- If an optimization plugin combines or inlines scripts, exclude `elements.global.js`. The script uses its own address to find icons.
+
+</ForHtml>
+
+<ForHtml only="webflow">
+
+- The Designer does not run custom code. Publish the site to see a component.
+- Classes written in a Code Embed do not appear in the Style panel. Style them in a `<style>` tag.
+- Put scripts that listen to events in Footer code, after the Honest UI script.
+
+</ForHtml>
+
+## When the page loads and changes
+
+### Content you add later
+
+Elements start by themselves when they enter the page. You can use `innerHTML`, htmx, Turbo, or a framework, and there is no function to call. Add or remove items inside an element, and it updates.
+
+Elements do not use shadow DOM, so your stylesheet and `querySelector` reach everything inside them.
+
+### Before the script loads
+
+Text, links, buttons, native fields, and a native select inside `<hui-select>` work without the script. So does a native checkbox inside `<hui-checkbox>` or `<hui-switch>`.
+
+Dialogs, menus, and other popups stay hidden until the script runs. An element with nothing inside, such as an empty `<hui-slider>`, shows nothing until then. Put `hidden` on the tab panels that start closed.
+
+### Server rendering
+
+Importing `honestui/elements` on a server is safe and does nothing there. If your framework hydrates the page, import the elements afterwards. They change the markup, and the framework should read it first.
+
+<ForReact>
+
+Use `onMounted` in Vue, `onMount` in Svelte, or `afterNextRender` in Angular:
+
+```js
+import("honestui/elements")
+```
+
+</ForReact>
+
+<ForHtml only="vue">
+
+```js
+import { onMounted } from "vue"
+
+onMounted(() => import("honestui/elements"))
+```
+
+</ForHtml>
+
+<ForHtml only="svelte">
+
+```js
+import { onMount } from "svelte"
+
+onMount(() => {
+  import("honestui/elements")
+})
+```
+
+</ForHtml>
+
+<ForHtml only="angular">
+
+```ts
+import { afterNextRender } from "@angular/core"
+
+// In the constructor of your root component
+afterNextRender(() => import("honestui/elements"))
+```
+
+</ForHtml>
+
+<ForHtml only="html rails django wordpress webflow">
+
+Pages that a server renders as plain HTML need nothing extra.
+
+</ForHtml>
+
+## Choose other files
+
+Skip this section if the setup above works for you. Everything is in the package's `dist` folder.
+
+<ForHtml only="vue svelte angular">
+
+Import a file by its name, such as `honestui/html.css`.
+
+</ForHtml>
+
+### Stylesheets
+
+Load only one of the first three.
+
+| File | Use it for |
+| --- | --- |
+| `html.css` | A new project, or one with a bundler. Every component, in cascade layers. It also sets the page font and sizes headings that have no class. |
+| `html.embed.css` | An existing site. Every component, without cascade layers. It leaves your own elements alone, and components take the font of your page. |
+| `html.core.css` | The smallest file. Only the 20 components that need no script, without cascade layers. |
+| `html.examples.css` | Layout classes for examples, with `html.css` |
+| `html.examples.embed.css` | Layout classes for examples, loaded before `html.embed.css` |
+| `prose.css` | Articles and other long text inside `class="honest-prose"` |
+
+`html.css` and `html.embed.css` also come minified, as `html.min.css` and `html.embed.min.css`. Compressed, the embed build is about 53 kB and the core build about 24 kB.
+
+The core stylesheet covers Alert, Aspect Ratio, Badge, Breadcrumb, Button, Card, Empty, Fieldset, Frame, Group, Input, Input Group, Label, Native Select, Pagination, Separator, Skeleton, Spinner, Table, and Textarea.
+
+### Scripts
+
+| File | Use it for |
+| --- | --- |
+| `elements.global.js` | Every element, with a plain `<script defer>` tag. About 38 kB compressed. |
+| `elements.js` | Every element, as a module. With a bundler, import `honestui/elements`. |
+| `elements/*.js` | One element, such as `honestui/elements/tabs`. If you copy files, keep the whole folder, because they share code. |
+| `embeds/*.js` | Charts, shaders, and other parts that load React. Keep the whole folder. |
+
+<ForHtml only="vue svelte angular">
+
+### With Tailwind CSS
+
+`html.css` uses the same layer names as Tailwind CSS v4. Import it after Tailwind, and your utilities win over the component styles:
+
+```css
+@import "tailwindcss";
+@import "honestui/html.css";
+```
+
+</ForHtml>
+
+<ForReact>
+
+### With Tailwind CSS
+
+`html.css` uses the same layer names as Tailwind CSS v4. Import it after Tailwind, and your utilities win over the component styles:
+
+```css
+@import "tailwindcss";
+@import "honestui/html.css";
+```
+
+</ForReact>
+
+<ForHtml only="html rails django wordpress">
+
+### From a CDN
+
+jsDelivr serves the package as it is, so there is nothing to copy. Keep the version in the URL, so an update cannot change your site:
+
+```html
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/honestui@0.8.0/dist/html.embed.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/honestui@0.8.0/dist/elements.global.js"></script>
+```
+
+</ForHtml>
+
+<ForReact>
+
+### From a CDN
+
+jsDelivr serves the package as it is, so there is nothing to copy. Keep the version in the URL, so an update cannot change your site:
+
+```html
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/honestui@0.8.0/dist/html.embed.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/honestui@0.8.0/dist/elements.global.js"></script>
+```
+
+</ForReact>
+
+## TypeScript
+
+<ForHtml only="webflow wordpress">
+
+This applies only if you build your scripts with TypeScript and the npm package.
+
+</ForHtml>
+
+Importing `honestui/elements` gives `document.querySelector("hui-tabs")` its real type. Name the detail of an event yourself:
+
+```ts
+import "honestui/elements"
+
+const tabs = document.querySelector("hui-tabs")
+tabs?.addEventListener("change", (event) => {
+  const { value } = (event as CustomEvent<{ value: string }>).detail
+})
+```
+
+## Troubleshooting
+
+| You see | Do this |
+| --- | --- |
+| Components have no color | Set `data-theme` on `<html>`. |
+| Unstyled buttons and lists | Check in the Network panel that the stylesheet loads. |
+| Text in the wrong font | You have `html.embed.css`, which uses the fonts of your page. Set a font on `body`, or use `html.css`. |
+| Tabs or dialogs do nothing | Load the script. `customElements.get("hui-tabs")` in the console should not be `undefined`. |
+| Layout in a copied example is wrong | Load the examples stylesheet and keep the `hui-example` wrapper. |
+| Your CSS has no effect | With `html.embed.css`, load your stylesheet after it. With `html.css`, use a rule outside cascade layers. |
+| An empty `<hui-icon>` | Set the folder of the SVG files, as [Icon installation](/docs/icons/installation) shows. |
+
+<ForHtml only="vue">
+
+If Vue warns about an unknown component, set `isCustomElement` in the compiler options, as in [Set up](#set-up).
+
+</ForHtml>
+
+<ForHtml only="html vue svelte angular">
+
+If a Vite build stops at "configured target environment", set `build.target` to `"es2022"`.
+
+</ForHtml>
+
+Styles are built for Chrome and Edge 111, Firefox 128, and Safari 16.4 or later.
+
+## Starter files
+
+After `npm install honestui`, look in `node_modules/honestui/dist`:
+
+- `html-starters` has a starter for each framework.
+- `html-api` describes every element as JSON.
+- `html-starters/markup` shows every part of each component after it renders. To write your own markup, use the examples on the component pages instead, because elements build some of those parts for you.

@@ -6,6 +6,8 @@ description: When to hide an icon, logo, or vector from screen readers, and when
 
 Ask what the image adds. If it repeats nearby text or only decorates, hide it. If it carries meaning on its own, name it.
 
+<ForReact>
+
 | The image is | Do this |
 | --- | --- |
 | Decoration, or beside text that says the same | `aria-hidden="true"` on the image |
@@ -13,6 +15,20 @@ Ask what the image adds. If it repeats nearby text or only decorates, hide it. I
 | The only sign of a status | `role="img"` and `aria-label` on the image |
 | A logo with no company name beside it | `role="img"` and the company name as `aria-label` |
 | An illustration that carries information | `role="img"` and a short `aria-label`, or describe it in the text |
+
+</ForReact>
+
+<ForHtml>
+
+| The image is | `<hui-icon>` | `<img>` | `<svg>` in the page |
+| --- | --- | --- | --- |
+| Decoration, or beside text that says the same | No `label` | `alt=""` | `aria-hidden="true"` |
+| The only content of a button or link | No `label`, and `aria-label` on the button or link | `alt=""`, and `aria-label` on the button or link | `aria-hidden="true"`, and `aria-label` on the button or link |
+| The only sign of a status, a logo with no name beside it, or an illustration with information | `label` with the name | `alt` with the name | `role="img"` and `aria-label` |
+
+`<hui-icon>` sets the rest. With a `label` it is announced as an image, and without one screen readers skip it.
+
+</ForHtml>
 
 ## Beside text
 
@@ -23,6 +39,13 @@ import { Download } from "honestui/icons";
 
 <button type="button">
   <Download aria-hidden="true" />
+  Download report
+</button>
+```
+
+```html portable
+<button class="hui-button" type="button">
+  <hui-icon name="download" size="16"></hui-icon>
   Download report
 </button>
 ```
@@ -39,6 +62,12 @@ import { Trash2 } from "honestui/icons";
 </button>
 ```
 
+```html portable
+<button class="hui-button" type="button" data-size="icon" aria-label="Delete invoice">
+  <hui-icon name="trash-2" size="16"></hui-icon>
+</button>
+```
+
 Make the button at least 24 by 24 pixels, and 44 by 44 for touch.
 
 ## Status icons
@@ -51,6 +80,10 @@ import { CircleAlert } from "honestui/icons";
 <CircleAlert role="img" aria-label="Warning" />
 ```
 
+```html portable
+<hui-icon name="circle-alert" label="Warning"></hui-icon>
+```
+
 ## Logos
 
 Use the name alone. Write "Vercel", not "Vercel logo". If the name is already written next to it, hide the logo.
@@ -61,6 +94,10 @@ import { VercelWordmark } from "honestui/logos";
 <VercelWordmark role="img" aria-label="Vercel" />
 ```
 
+```html portable
+<hui-icon name="Vercel_wordmark" set="logos" label="Vercel" style="width: 123px; height: 24px"></hui-icon>
+```
+
 ## Illustrations
 
 Most vectors are decoration. Describe the ones that are not, and put longer descriptions in the page text.
@@ -69,6 +106,10 @@ Most vectors are decoration. Describe the ones that are not, and put longer desc
 import { PeepStanding1Character } from "honestui/vectors";
 
 <PeepStanding1Character role="img" aria-label="A person waving" />
+```
+
+```html portable
+<hui-icon name="peep-standing-1_character" set="vectors" size="160" label="A person waving"></hui-icon>
 ```
 
 ## Color

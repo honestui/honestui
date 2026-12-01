@@ -30,7 +30,7 @@ export function FluidHero() {
 }
 ```
 
-Fluid fills its parent. Size the parent, or set a size with `className`. By default only movement directly over the fluid stirs it. Set `listenOnWindow` when content covers it, so movement over that content counts too.
+<ForReact>Fluid fills its parent. Size the parent, or set a size with `className`.</ForReact><ForHtml>Set a `height`, or `height="100%"` to fill a container that has one.</ForHtml> By default only movement directly over the fluid stirs it. Set `listenOnWindow` when content covers it, so movement over that content counts too.
 
 Leave `colors` empty for a turning rainbow, and set `transparent` to draw over whatever is behind. If frames drop, lower `simResolution`, `dyeResolution`, or `pressureIterations`.
 

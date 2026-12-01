@@ -36,7 +36,7 @@ const chartConfig = {
 </LineChart>
 ```
 
-With several series, give each its own count field. A scatter chart has one value per point, so it takes `sampleSizeKey` and `minSampleSize` on the root.
+With several series, give each its own count field. A scatter chart has one value per point, so it takes `sampleSizeKey` and `minSampleSize` <ForReact>on the root.</ForReact><ForHtml>beside `data`.</ForHtml>
 
 ## Examples
 
@@ -83,6 +83,12 @@ Points with few reviews get a dashed ring. Counts stay in the tooltip, because s
 | `lowSampleDescription` | "Few observations stand behind this value. Treat it with caution." |
 
 See [Honest Charts](/docs/charts/honesty) for the full `honestyText` object.
+
+<ForHtml>
+
+The defaults written as functions take a function too, so set them with the `options` property.
+
+</ForHtml>
 
 ## Accessibility
 

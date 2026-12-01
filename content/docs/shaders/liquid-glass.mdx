@@ -51,11 +51,11 @@ Drag the toolbar by its handle, or focus the handle and use the arrow keys, to s
 | Chrome, Edge, and other Chromium browsers | The full effect. |
 | Safari and Firefox | Frosted glass with a rim light and a stronger tint, without the bent edge. |
 
-`data-mode` on the root reads `refract` or `blur`, so you can style or test each. Set `mode="blur"` to use the frosted version everywhere. Nothing is drawn between frames; the panel recalculates only when it resizes.
+`data-mode` on <ForReact>the root</ForReact><ForHtml>the panel inside the element</ForHtml> reads `refract` or `blur`, so you can style or test each. Set `mode="blur"` to use the frosted version everywhere. Nothing is drawn between frames; the panel recalculates only when it resizes.
 
 ## Accessibility
 
-Only the children are read by screen readers. When the reader prefers reduced transparency, the panel becomes nearly solid. With reduced motion, the rim light stays still.
+Only the content is read by screen readers. When the reader prefers reduced transparency, the panel becomes nearly solid. With reduced motion, the rim light stays still.
 
 Check text contrast against the brightest and darkest things that can pass behind the panel. Set a stronger `tint` when the background is busy.
 
@@ -78,6 +78,10 @@ Check text contrast against the brightest and darkest things that can pass behin
   <ApiRow name="children" type="ReactNode">Content shown on the glass.</ApiRow>
 </ApiTable>
 
+<ForReact>
+
 Other props, such as `style`, `ref`, and event handlers, go to the root `div`.
+
+</ForReact>
 
 `createLiquidGlassMap(width, height, radius, bezel, margin)` is also exported. It returns the displacement map as a PNG data URL, for use in your own SVG filters.

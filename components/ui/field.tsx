@@ -145,7 +145,7 @@ function FieldHelperSlot({
     <div
       data-slot="field-helper-slot"
       className={cn(
-        "grid [&>*]:[grid-area:1/1] [&:has(>[data-slot=field-error])>[data-slot=field-description]]:invisible [&:has(>[data-slot=field-error])>[data-slot=field-description]]:opacity-0 motion-safe:[&>*]:[transition:opacity_var(--hui-duration-fast)_var(--hui-ease-out),visibility_var(--hui-duration-fast)_var(--hui-ease-out)]",
+        "grid [&>*]:[grid-area:1/1] [&:has(>[data-slot=field-error]:not([hidden]))>[data-slot=field-description]]:invisible [&:has(>[data-slot=field-error]:not([hidden]))>[data-slot=field-description]]:opacity-0 motion-safe:[&>*]:[transition:opacity_var(--hui-duration-fast)_var(--hui-ease-out),visibility_var(--hui-duration-fast)_var(--hui-ease-out)]",
         className
       )}
       {...props}

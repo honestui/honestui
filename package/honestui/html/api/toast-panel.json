@@ -1,0 +1,12 @@
+{
+  "tag": "hui-toast-panel",
+  "module": "toast-panel",
+  "summary": "Gives you the full toast manager, as a self-contained embed. It loads its own copy of React and draws nothing until you add a toast.",
+  "methods": [
+    {
+      "name": "ready()",
+      "type": "Promise<ToastManager>",
+      "description": "Loads the toasts and resolves with the manager. Call `add()`, `update()`, `close()`, or `promise()` on it."
+    }
+  ]
+}

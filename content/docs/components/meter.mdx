@@ -76,23 +76,51 @@ export function SeatUsage() {
 }
 ```
 
+<ForReact>
+
 With children, include `MeterTrack` and `MeterIndicator` yourself or no bar appears. Without children, `Meter` draws a bar, or a ring with its percentage for `variant="circular"`:
+
+</ForReact>
+
+<ForHtml>
+
+- The element adds the role, the values screen readers read, and the parts you leave out, except the label and the number. Leave `hui-meter-value` empty and the element writes the number in it.
+- Put the label and the number in a row with your own layout.
+- Change `value` to move the bar. The fill appears once the script loads.
+
+With nothing inside, `<hui-meter>` draws only a bar, or a ring with its number for `variant="circular"`:
+
+</ForHtml>
 
 ```tsx
 <Meter aria-label="Seats used" value={80} variant="circular" />
+```
+
+```html portable
+<hui-meter class="hui-meter" aria-label="Seats used" value="80" variant="circular"></hui-meter>
 ```
 
 ## Examples
 
 ### Real units
 
+<ForReact>
+
 Show amounts people understand instead of a bare percentage. `getAriaValueText` gives screen readers the same words.
+
+</ForReact>
+
+<ForHtml>
+
+Show amounts people understand instead of a bare percentage. Set them with `value-text`, and give screen readers the same words with `value-label`.
+
+</ForHtml>
 
 <ComponentPreview name="meter-storage-quota" previewClassName="h-auto min-h-[200px] sm:min-h-[200px]" />
 
 ### Custom range
 
-The range doesn't have to be 0 to 100. Set `min` and `max`, and pass number formatting options to `format`.
+The range doesn't have to be 0 to 100. Set `min` and `max`, <ForReact>and pass number formatting options to `format`.</ForReact><ForHtml>and write number formatting options as JSON in `format`.</ForHtml>
 
 <ComponentPreview name="meter-with-range" previewClassName="h-auto min-h-[200px] sm:min-h-[200px]" />
 
@@ -104,13 +132,23 @@ Change the indicator color when parts of the range mean different things. Always
 
 ### Bars in a list
 
-Without children you get only the bar. Use it when nearby text names the value, and repeat that name in `aria-label`.
+<ForReact>Without children you get only the bar.</ForReact><ForHtml>With nothing inside you get only the bar.</ForHtml> Use it when nearby text names the value, and repeat that name in `aria-label`.
 
 <ComponentPreview name="meter-simple" previewClassName="h-auto min-h-[200px] sm:min-h-[200px]" />
 
 ### Ring sizes
 
+<ForReact>
+
 Set `--hui-meter-size` and `--hui-meter-track-size` on `MeterCircularTrack`. The default ring is 72 px.
+
+</ForReact>
+
+<ForHtml>
+
+Write the ring yourself and set `--hui-meter-size` and `--hui-meter-track-size` on `hui-meter-circular-track`. The default ring is 72 px.
+
+</ForHtml>
 
 <ComponentPreview name="meter-circular-sizes" previewClassName="h-auto min-h-[260px] sm:min-h-[260px]" />
 
@@ -135,15 +173,36 @@ Several meters on a billing card, each with its own maximum.
     <AnatomyItem name="MeterTrack" description="The bar's background">
       <AnatomyItem name="MeterIndicator" description="The filled part" />
     </AnatomyItem>
-    <AnatomyItem name="MeterCircularTrack" description="The ring, instead of MeterTrack, for the circular variant" />
+    <ForReact><AnatomyItem name="MeterCircularTrack" description="The ring, instead of MeterTrack, for the circular variant" /></ForReact>
+    <ForHtml><AnatomyItem name="MeterCircularTrack" description="The ring, instead of hui-meter-track, for the circular variant" /></ForHtml>
   </AnatomyItem>
 </Anatomy>
 
 ## Accessibility
 
+<ForReact>
+
 The root has the `meter` role with its value, minimum, and maximum. `MeterLabel` names it. The fill animates only when motion is allowed and grows from the right in right-to-left layouts.
 
+</ForReact>
+
+<ForHtml>
+
+The element has the `meter` role with its value, minimum, and maximum. `hui-meter-label` names it. The fill animates only when motion is allowed and grows from the right in right-to-left layouts.
+
+</ForHtml>
+
+<ForReact>
+
 You must name every meter with `MeterLabel` or `aria-label`. If you replace the text with your own, set `getAriaValueText` or `aria-valuetext` so screen readers hear it as well.
+
+</ForReact>
+
+<ForHtml>
+
+You must name every meter with `hui-meter-label` or `aria-label`. If you replace the number with your own text, set `value-label` so screen readers hear it as well. Do not write `aria-valuetext`, because the element sets it.
+
+</ForHtml>
 
 ## Don't do this
 
@@ -157,6 +216,16 @@ You must name every meter with `MeterLabel` or `aria-label`. If you replace the 
 ```tsx
 // Good
 <Progress aria-label="Uploading photos" value={60} />
+```
+
+```html portable
+<!-- Bad -->
+<hui-meter class="hui-meter" aria-label="Uploading photos" value="60"></hui-meter>
+```
+
+```html portable
+<!-- Good -->
+<hui-progress class="hui-progress" aria-label="Uploading photos" value="60"></hui-progress>
 ```
 
 A meter tells screen readers this is a reading that won't finish. Use [Progress](/docs/components/progress) when it ends.
@@ -176,6 +245,25 @@ A meter tells screen readers this is a reading that won't finish. Use [Progress]
     <MeterIndicator className="bg-red-600" />
   </MeterTrack>
 </Meter>
+```
+
+```html portable
+<!-- Bad -->
+<hui-meter class="hui-meter" aria-label="Disk" value="96">
+  <div class="hui-meter-track">
+    <div class="hui-meter-indicator" style="background-color: #dc2626"></div>
+  </div>
+</hui-meter>
+```
+
+```html portable
+<!-- Good -->
+<hui-meter class="hui-meter" value="96">
+  <span class="hui-meter-label">Disk, critical</span>
+  <div class="hui-meter-track">
+    <div class="hui-meter-indicator" style="background-color: #dc2626"></div>
+  </div>
+</hui-meter>
 ```
 
 People who can't see the color, or can't see the bar, miss the warning.

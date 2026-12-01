@@ -1,0 +1,36 @@
+{
+  "tag": "hui-kanban-list",
+  "module": "kanban-list",
+  "summary": "The board, as a self-contained embed. It loads its own copy of React. Its options are listed below.",
+  "properties": [
+    {
+      "name": "options",
+      "type": "object | null",
+      "description": "Board options. Set it to `null` to use the JSON inside the element. Set it before you add the element to the page, because `defaultItems` is read once."
+    }
+  ],
+  "events": [
+    {
+      "name": "items-change",
+      "detail": "{ items: KanbanListItem[] }",
+      "description": "Someone reordered an item or moved it to another stage. `items` is the new order."
+    },
+    {
+      "name": "embed-error",
+      "detail": "{ message: string }",
+      "description": "The embed could not load or render."
+    }
+  ],
+  "attributes": [
+    {
+      "name": "height",
+      "type": "string",
+      "description": "Height of the embed. A plain number is pixels."
+    },
+    {
+      "name": "data-layout",
+      "type": "\"contents\"",
+      "description": "Set to `contents` so that the element adds no box of its own."
+    }
+  ]
+}

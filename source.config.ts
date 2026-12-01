@@ -1,6 +1,7 @@
 import { defineDocs, defineConfig } from "fumadocs-mdx/config";
 import { pageSchema } from "fumadocs-core/source/schema";
 import { z } from "zod";
+import frameworkSections from "./scripts/docs-examples/sections.mjs";
 
 export const docs = defineDocs({
   dir: "content/docs",
@@ -10,6 +11,9 @@ export const docs = defineDocs({
     },
     schema: pageSchema.extend({
       image: z.string().optional(),
+      // The heading and summary for the frameworks other than React.
+      htmlTitle: z.string().optional(),
+      htmlDescription: z.string().optional(),
       links: z.record(z.string(), z.string()).optional(),
       metaDescription: z.string().optional(),
       metaTitle: z.string().optional(),
@@ -40,6 +44,7 @@ export const comparisons = defineDocs({
 
 export default defineConfig({
   mdxOptions: {
+    remarkPlugins: [frameworkSections],
     rehypeCodeOptions: {
       themes: {
         light: "github-light-high-contrast",

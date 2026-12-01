@@ -8,9 +8,11 @@ description: Set the colors, type, spacing, corners, and effects that every Hone
 
 Every component takes its look from one shared set of named values, called tokens. Change a token and every component that uses it changes too. The four panels above are the same code in four themes.
 
-Tokens are plain CSS variables that start with `--hui-`, such as `--hui-color-background-base-primary`. You own the stylesheet, and there is no theme provider to install.
+Tokens are plain CSS variables that start with `--hui-`, such as `--hui-color-background-base-primary`. <ForReact>You own the stylesheet, and there</ForReact><ForHtml>They come with the Honest UI stylesheet. There</ForHtml> is no theme provider to install.
 
 ## Set up the theme
+
+<ForReact>
 
 Running `init` installs the shared styles into the global stylesheet recorded in `components.json`:
 
@@ -20,13 +22,158 @@ npx honestui@latest init
 
 Then choose a theme on the root element:
 
+</ForReact>
+
+<ForHtml>
+
+`html.css`, `html.embed.css`, and their minified versions include every token. If you followed [Get Started](/docs/get-started), you have them. Choose a theme on the root element:
+
+</ForHtml>
+
 ```html
 <html data-theme="light">
   <!-- Your application -->
 </html>
 ```
 
+<ForReact>
+
 Use `data-theme="dark"` for dark mode. If you use a theme library, configure it to write `light` or `dark` to `data-theme`. Honest UI does not save the choice, follow the system setting, or handle hydration for you.
+
+</ForReact>
+
+<ForHtml>
+
+Where the root element is:
+
+</ForHtml>
+
+<ForHtml only="html">
+
+Your page, or the template your pages share.
+
+</ForHtml>
+
+<ForHtml only="vue">
+
+`index.html` in a Vite project. In Nuxt, set it in `nuxt.config.ts`:
+
+```ts
+export default defineNuxtConfig({
+  app: { head: { htmlAttrs: { lang: "en", "data-theme": "light" } } },
+})
+```
+
+</ForHtml>
+
+<ForHtml only="svelte">
+
+`src/app.html` in SvelteKit, or `index.html` in a Vite project.
+
+</ForHtml>
+
+<ForHtml only="angular">
+
+`src/index.html`.
+
+</ForHtml>
+
+<ForHtml only="rails">
+
+`app/views/layouts/application.html.erb`. To use a saved choice:
+
+```erb
+<html lang="en" data-theme="<%= cookies[:theme] == "dark" ? "dark" : "light" %>">
+```
+
+</ForHtml>
+
+<ForHtml only="django">
+
+`templates/base.html`. To use a saved choice, with the `request` context processor on:
+
+```html
+<html lang="en" data-theme="{% if request.COOKIES.theme == 'dark' %}dark{% else %}light{% endif %}">
+```
+
+</ForHtml>
+
+<ForHtml only="wordpress">
+
+Themes print it with `language_attributes()`, so add the attribute in `functions.php`:
+
+```php
+add_filter('language_attributes', function ($attributes) {
+    return $attributes . ' data-theme="light"';
+});
+```
+
+</ForHtml>
+
+<ForHtml only="webflow">
+
+Webflow does not let you edit it, so set it at the top of Head code in Site settings:
+
+```html
+<script>document.documentElement.dataset.theme = "light"</script>
+```
+
+</ForHtml>
+
+<ForHtml>
+
+**Dark mode**
+
+Use `data-theme="dark"` with `class="dark"`. Components read the attribute. Chart colors and Tailwind's `dark:` classes read the class.
+
+This script follows the system setting and remembers a choice. Put it in `<head>` before the stylesheet, so that the page does not flash. It replaces the value on the root element, which stays as the theme for people without scripts.
+
+```html
+<script>
+  const system = matchMedia("(prefers-color-scheme: dark)")
+  function applyTheme() {
+    const saved = localStorage.getItem("theme")
+    const dark = saved ? saved === "dark" : system.matches
+    document.documentElement.dataset.theme = dark ? "dark" : "light"
+    document.documentElement.classList.toggle("dark", dark)
+  }
+  function setTheme(theme) {
+    localStorage.setItem("theme", theme)
+    applyTheme()
+  }
+  applyTheme()
+  system.addEventListener("change", applyTheme)
+</script>
+```
+
+Then call it from a button:
+
+```html
+<button class="hui-button" type="button" data-variant="outline" onclick="setTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark')">
+  Change theme
+</button>
+```
+
+</ForHtml>
+
+<ForHtml only="vue svelte angular">
+
+The button works in `index.html` as written. In a component, call `window.setTheme("dark")` from your own click handler.
+
+</ForHtml>
+
+<ForHtml>
+
+The stylesheet does not paint the page. Set its colors yourself:
+
+```css
+body {
+  background: var(--hui-color-background-base-primary);
+  color: var(--hui-color-foreground-base-primary);
+}
+```
+
+</ForHtml>
 
 ## Theme attributes
 
@@ -84,7 +231,7 @@ Color tokens are named for their job, such as a danger border or primary text, s
 
 ## Change a token
 
-Override a token for the whole product, or for one area:
+Override a token for the whole product, or for one area<ForHtml>, in a stylesheet that loads after Honest UI</ForHtml>:
 
 ```css
 .billing-area {
@@ -93,6 +240,6 @@ Override a token for the whole product, or for one area:
 }
 ```
 
-Keep the name when the meaning stays the same. If only one component should change, edit that component instead. [Styling](/docs/styling) helps you choose.
+Keep the name when the meaning stays the same. If only one component should change, <ForReact>edit that component instead</ForReact><ForHtml>write a CSS rule for its class instead</ForHtml>. [Styling](/docs/styling) helps you choose.
 
 After a change, check text contrast, keyboard focus, and the hover, disabled, and invalid states in both themes.

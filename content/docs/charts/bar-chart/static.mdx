@@ -53,7 +53,7 @@ export function TurnoutChart() {
 }
 ```
 
-- Set a height with `className`. The chart fills its container and has no height of its own.
+- <ForReact>Set a height with `className`. The chart fills its container and has no height of its own.</ForReact><ForHtml>Set a height with the `height` attribute. Without one the chart is 240px tall. It fills the width of its container.</ForHtml>
 - Each series `dataKey` must be a field in your rows and a key in `config`. See <Link href="/docs/charts/chart-config">Chart Config</Link>.
 - Leave a part out to hide it: no `<Legend />`, no legend.
 
@@ -103,7 +103,7 @@ Give a series several colors in `config` to fade from one to the next along each
 
 ### Select a series
 
-Set `isClickable` so a click on a bar or legend entry selects that series and fades the others. `onSelectionChange` tells the rest of your page what is selected. The legend entries also work with the keyboard.
+Set `isClickable` so a click on a bar or legend entry selects that series and fades the others. <ForReact>`onSelectionChange` tells</ForReact><ForHtml>With `"events": ["onSelectionChange"]`, the `chart-selection-change` event tells</ForHtml> the rest of your page what is selected. The legend entries also work with the keyboard.
 
 <ComponentPreview title="onSelectionChange" name="ex-selection-echarts-bar-chart" />
 
@@ -163,11 +163,11 @@ You need to:
 
 <ApiHeading>BarChart</ApiHeading>
 
-The chart itself. Add its parts as children.
+<ForReact>The chart itself. Add its parts as children.</ForReact><ForHtml>The chart itself. List its parts in `parts`.</ForHtml>
 
 <ApiTable>
   <ApiRow name="data" type="TData[]" required>
-    The chart data, an array of objects, one per data point (`TData extends Record<string, unknown>`).
+    The chart data, an array of objects, one per data point<ForReact> (`TData extends Record<string, unknown>`)</ForReact>.
   </ApiRow>
   <ApiRow name="config" type="ChartConfig" required>
     Labels and theme colors, one entry per series. See <Link href="/docs/charts/chart-config">Chart Config</Link>.
@@ -185,7 +185,7 @@ The chart itself. Add its parts as children.
     Bar orientation. With `"horizontal"`, bars lay sideways and the axes swap, the `<YAxis />` shows categories and the `<XAxis />` shows values.
   </ApiRow>
   <ApiRow name="barRadius" type="number" default="2">
-    Default corner radius for every `<Bar />`, in pixels. Each `<Bar />` can override it with its own `radius` prop.
+    Default corner radius for every `<Bar />`, in pixels. Each `<Bar />` can override it with its own `radius`.
   </ApiRow>
   <ApiRow name="animation" type="boolean" default="true">
     Master switch for the intro grow-in. Pass `false` to render instantly.
@@ -233,7 +233,7 @@ The chart itself. Add its parts as children.
     Charts with the same id show their crosshair and tooltip at the same category together. See <Link href="/docs/charts/ui/sync">Synced Crosshair</Link>.
   </ApiRow>
   <ApiRow name="chartOptions" type="Record<string, unknown>">
-    Advanced settings merged over the generated <Link href="https://echarts.apache.org/en/option.html" _blank>ECharts option</Link>, for anything the props do not cover.
+    Advanced settings merged over the generated <Link href="https://echarts.apache.org/en/option.html" _blank>ECharts option</Link>, for anything the <ForReact>props</ForReact><ForHtml>options</ForHtml> do not cover.
   </ApiRow>
 </ApiTable>
 
@@ -307,13 +307,13 @@ Include an axis to show its labels; omit it to hide them. The `XAxis` shows cate
     Hides the small tick dots that sit beside this axis's labels.
   </ApiRow>
   <ApiRow name="min" type='number | "auto"'>
-    Value axis only. Where it starts. Bars are lengths, so the axis starts at zero by default. A start above zero is kept, but the chart draws a break on the baseline, names the start in the key, and warns in development. `"auto"` is ignored on bars. See <Link href="/docs/charts/honesty/truncated-axis">Truncated Axis</Link>.
+    Value axis only. Where it starts. Bars are lengths, so the axis starts at zero by default. A start above zero is kept, but the chart draws a break on the baseline, names the start in the key, and warns in <ForReact>development</ForReact><ForHtml>the console</ForHtml>. `"auto"` is ignored on bars. See <Link href="/docs/charts/honesty/truncated-axis">Truncated Axis</Link>.
   </ApiRow>
   <ApiRow name="max" type="number">
     Value axis only. Where it ends. Ignored when `stackType="percent"`.
   </ApiRow>
   <ApiRow name="truncationNotice" type='"auto" | "off"' default='"auto"'>
-    Set `off` to hide the break mark and key entry for an axis that does not reach zero. The development warning stays.
+    Set `off` to hide the break mark and key entry for an axis that does not reach zero. <ForReact>The development warning stays.</ForReact><ForHtml>The console warning stays.</ForHtml>
   </ApiRow>
 </ApiTable>
 
@@ -323,11 +323,11 @@ Marks the period that is still open, such as `<BarChart.PartialPeriod x="Nov" la
 
 <ApiHeading>Grid</ApiHeading>
 
-Dashed lines behind the plot at each value tick. Takes no props.
+Dashed lines behind the plot at each value tick. Takes no <ForReact>props</ForReact><ForHtml>options</ForHtml>.
 
 <ApiHeading>Tooltip</ApiHeading>
 
-Shows values on hover. Omit it for no tooltip. BarChart's tooltip takes `variant`, `roundness`, `position`, and `defaultIndex`. See <Link href="/docs/charts/ui/tooltip">Tooltip</Link> for each one.
+Shows values on hover. Omit it for no tooltip. It takes `variant`, `roundness`, `position`, and `defaultIndex`. See <Link href="/docs/charts/ui/tooltip">Tooltip</Link> for each one.
 
 <ApiHeading>Legend</ApiHeading>
 
@@ -335,8 +335,8 @@ Names the series. Omit it for no legend. Takes `variant`, `align`, `verticalAlig
 
 <ApiHeading>ReferenceLine, ReferenceArea, and ReferenceDot</ApiHeading>
 
-Targets, bands, and annotated points, such as `<BarChart.ReferenceLine y={200} label="Goal" />`. See <Link href="/docs/charts/ui/reference-lines">Reference Lines</Link> for every prop.
+Targets, bands, and annotated points, such as `<BarChart.ReferenceLine y={200} label="Goal" />`. See <Link href="/docs/charts/ui/reference-lines">Reference Lines</Link> for every <ForReact>prop</ForReact><ForHtml>option</ForHtml>.
 
 <ApiHeading>Brush and Zoom</ApiHeading>
 
-`<BarChart.Brush />` adds a strip under the chart for choosing a range. `<BarChart.Zoom />` zooms and pans inside the plot. See <Link href="/docs/charts/ui/brush">Brush and Zoom</Link> for every prop.
+`<BarChart.Brush />` adds a strip under the chart for choosing a range. `<BarChart.Zoom />` zooms and pans inside the plot. See <Link href="/docs/charts/ui/brush">Brush and Zoom</Link> for every <ForReact>prop</ForReact><ForHtml>option</ForHtml>.

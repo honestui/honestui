@@ -1,0 +1,16 @@
+{
+  "tag": "hui-scroll-area",
+  "component": "scroll-area",
+  "module": "scroll-area",
+  "summary": "A box that scrolls natively and draws its own scrollbars. The element wraps your content in a viewport and adds the scrollbars.",
+  "attributes": [
+    { "name": "orientation", "type": "\"vertical\" | \"horizontal\" | \"both\"", "default": "vertical", "description": "Which scrollbars to show." },
+    { "name": "overflow-edge-threshold", "type": "number", "default": 0, "description": "Pixels of hidden content before an edge attribute is set." }
+  ],
+  "properties": [
+    { "name": "orientation", "type": "string", "description": "Which scrollbars to show." },
+    { "name": "viewport", "type": "HTMLElement | null", "description": "The element that scrolls. Listen for `scroll` on it. Read only." }
+  ],
+  "parts": ["scroll-area-viewport", "scroll-area-scrollbar", "scroll-area-thumb", "scroll-area-corner"],
+  "example": "<hui-scroll-area class=\"hui-scroll-area\" style=\"height: 10rem; width: 16rem\">\n  <ul style=\"margin: 0; padding: 1rem; list-style: none\">\n    <li>v2.3.0</li>\n    <li>v2.2.0</li>\n    <li>v2.1.0</li>\n    <li>v2.0.0</li>\n    <li>v1.9.0</li>\n    <li>v1.8.0</li>\n    <li>v1.7.0</li>\n  </ul>\n</hui-scroll-area>"
+}

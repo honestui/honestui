@@ -9,7 +9,7 @@ description: Make every control, menu, and table in a section more compact or mo
 
 Density sets how tightly a section is packed. Mark the section once, and the buttons, fields, menus, and tables inside it change size together.
 
-Use `compact` for data-heavy screens, `comfortable` for forms and reading, and leave everything else alone. Without a scope, components use `default`. To resize one control, use its `size` prop instead.
+Use `compact` for data-heavy screens, `comfortable` for forms and reading, and leave everything else alone. Without a scope, components use `default`. To resize one control, use <ForReact>its `size` prop</ForReact><ForHtml>`data-size`</ForHtml> instead.
 
 | Level | `sm` | `default` | `lg` |
 | --- | --- | --- | --- |
@@ -58,11 +58,31 @@ export function InvoiceToolbar() {
 }
 ```
 
+<ForReact>
+
 `DensityScope` renders a `div` and also covers menus and lists that open outside it. Setting `data-density` on your own element works too, but not for popups, `DataTable`, or `DataGrid`, which read the level from React.
 
-### Read the density in a component
+</ForReact>
+
+<ForHtml>
+
+Set `data-density` to `compact`, `default`, or `comfortable` on any element. It covers everything inside, including the menus and lists that open from there. Set it on `<body>` for the whole page.
+
+</ForHtml>
+
+### Read the density in your code
+
+<ForReact>
 
 `useDensity()` returns the level of the nearest scope. It does not see a bare `data-density` attribute.
+
+</ForReact>
+
+<ForHtml>
+
+Find the nearest element with `data-density`. With none, the level is `default`.
+
+</ForHtml>
 
 ```tsx
 import { Avatar, AvatarFallback } from "@/components/ui/avatar"
@@ -78,7 +98,22 @@ function RowAvatar({ initials }: { initials: string }) {
 }
 ```
 
+```html portable
+<div data-density="compact">
+  <button class="hui-button" type="button" id="export">Export</button>
+</div>
+
+<script type="module">
+  const scope = document.getElementById("export").closest("[data-density]");
+  const density = scope?.dataset.density ?? "default";
+</script>
+```
+
+<ForReact>
+
 Use `DensityProvider` when your component already renders the element that carries `data-density`.
+
+</ForReact>
 
 ## Examples
 
@@ -96,11 +131,13 @@ The nearest scope wins. Here a comfortable form sits inside a compact panel.
 
 ### Control sizes
 
-Density sets the default size of a section. The `size` prop still makes one control smaller or larger, and matching sizes line up in a row.
+Density sets the default size of a section. <ForReact>The `size` prop</ForReact><ForHtml>`data-size`</ForHtml> still makes one control smaller or larger, and matching sizes line up in a row.
 
 <ComponentPreview name="control-size-comparison" previewClassName="max-h-none" />
 
 ## Anatomy
+
+<ForReact>
 
 | Part | What it does |
 | --- | --- |
@@ -109,7 +146,20 @@ Density sets the default size of a section. The `size` prop still makes one cont
 | `useDensity` | Reads the nearest level in your own component |
 | `honestui/density.css` | The variables for each level and the `density-*` Tailwind variants |
 
+</ForReact>
+
+<ForHtml>
+
+| Part | What it does |
+| --- | --- |
+| `data-density` | Sets the level of a section and everything inside it, popups included |
+| `--hui-density-*` variables | The sizes for that level, included in every Honest UI stylesheet |
+
+</ForHtml>
+
 ## Components that follow density
+
+<ForReact>
 
 | Component | What changes |
 | --- | --- |
@@ -124,6 +174,23 @@ Density sets the default size of a section. The `size` prop still makes one cont
 | `DataGrid` | Row height: 36px, 44px, or 52px |
 
 `DataTable` and `DataGrid` follow the scope unless you set their own `density` prop. Either way they become a scope for the controls inside them.
+
+</ForReact>
+
+<ForHtml>
+
+| Component | What changes |
+| --- | --- |
+| Button | Height and inline padding; width and height of `data-size="icon"` |
+| Input, Input Group, Field, Number Field, OTP Field | Height |
+| Select, Native Select | Field height; height of the options |
+| Combobox, Autocomplete | Field height; height of the options |
+| Menu, Dropdown Menu | Height of the items |
+| Tabs, Toggle, Pagination, Navigation Menu | Control height |
+| Toolbar, Menubar | Gap and padding |
+| Table | Cell and header padding |
+
+</ForHtml>
 
 ## Variables
 
@@ -157,13 +224,35 @@ Use these variables to make your own components follow density. Values are liste
 </div>
 ```
 
+```html portable
+<div style="display: grid; gap: var(--hui-density-gap, 12px)">
+  <button type="button" style="min-height: var(--hui-density-control-height, 36px)">
+    Refresh
+  </button>
+</div>
+```
+
 ## Tailwind variants
 
+<ForReact>
+
 Use these Tailwind CSS v4 variants for changes a variable cannot make, such as hiding secondary text:
+
+</ForReact>
+
+<ForHtml>
+
+If your project uses Tailwind CSS v4, import `honestui/density.css` after Tailwind for these variants. Use them for changes a variable cannot make, such as hiding secondary text. Without Tailwind, write a rule such as `[data-density="compact"] .secondary { display: none; }`.
+
+</ForHtml>
 
 ```tsx
 <p className="density-compact:hidden">Last synced 2 minutes ago</p>
 <Avatar className="size-8 density-compact:size-6 density-comfortable:size-10" />
+```
+
+```html portable
+<p class="density-compact:hidden">Last synced 2 minutes ago</p>
 ```
 
 `density-compact:`, `density-default:`, and `density-comfortable:` match the scope and everything whose nearest scope has that level. They miss one case: compact inside comfortable inside compact. Use the variables for sizing, which always work.

@@ -179,6 +179,28 @@ export function Status({
 }
 ```
 
+```html portable
+<span class="rounded-[var(--hui-radius-full)] border border-[var(--hui-color-border-success-primary)] bg-[var(--hui-color-background-success-primary)] px-[var(--hui-space-3)] py-[var(--hui-space-1)] text-[var(--hui-color-foreground-success-primary)]">
+  Paid
+</span>
+```
+
+<ForHtml>
+
+Without Tailwind, use the same tokens in CSS:
+
+```css
+.status-success {
+  border: 1px solid var(--hui-color-border-success-primary);
+  border-radius: var(--hui-radius-full);
+  padding: var(--hui-space-1) var(--hui-space-3);
+  color: var(--hui-color-foreground-success-primary);
+  background: var(--hui-color-background-success-primary);
+}
+```
+
+</ForHtml>
+
 See [Tailwind CSS](/docs/theme/tailwind) for shorter forms.
 
 ## Check your colors

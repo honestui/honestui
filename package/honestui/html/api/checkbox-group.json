@@ -1,0 +1,19 @@
+{
+  "tag": "hui-checkbox-group",
+  "component": "checkbox",
+  "module": "checkbox",
+  "summary": "Keeps several checkboxes as one list of values.",
+  "attributes": [
+    { "name": "name", "type": "string", "description": "The name every option submits under." },
+    { "name": "disabled", "type": "boolean", "default": false, "description": "Disables every checkbox in the group." },
+    { "name": "data-parent-value", "type": "string", "description": "On a group inside another group: the value the outer list gets when every option in this one is checked." }
+  ],
+  "properties": [
+    { "name": "value", "type": "string[]", "description": "The values of the checked options. Set it to change them." }
+  ],
+  "events": [
+    { "name": "change", "detail": "{ value: string[] }", "description": "The checked options changed." }
+  ],
+  "parts": ["checkbox-group"],
+  "example": "<p id=\"email-topics\">Email</p>\n<hui-checkbox-group class=\"hui-checkbox-group\" name=\"emails\" aria-labelledby=\"email-topics\">\n  <label class=\"hui-label\">\n    <hui-checkbox value=\"comments\" checked></hui-checkbox>\n    Comments\n  </label>\n  <label class=\"hui-label\">\n    <hui-checkbox value=\"mentions\"></hui-checkbox>\n    Mentions\n  </label>\n</hui-checkbox-group>"
+}

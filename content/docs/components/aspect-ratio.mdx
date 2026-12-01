@@ -59,7 +59,17 @@ import { AspectRatio } from "@/components/ui/aspect-ratio";
 </AspectRatio>
 ```
 
+<ForReact>
+
 Write the ratio as width divided by height. An `img`, `video`, or `iframe` placed directly inside fills the box. Other content is laid out normally.
+
+</ForReact>
+
+<ForHtml>
+
+Set the shape with `aspect-ratio` in CSS, as width / height. The class has no shape of its own. An `img`, `video`, or `iframe` placed directly inside fills the box. Other content is laid out normally.
+
+</ForHtml>
 
 ## Examples
 
@@ -77,7 +87,17 @@ These photos are a mix of wide and tall files. The square box keeps every row ev
 
 ### Choosing what gets cropped
 
+<ForReact>
+
 Images are cropped from the center. Add `object-top` or another position to the image when the subject is near an edge, or show the whole image with empty space around it.
+
+</ForReact>
+
+<ForHtml>
+
+Images are cropped from the center. Set `object-position: top` or another position on the image when the subject is near an edge. Set `object-fit: contain` to show the whole image with empty space around it.
+
+</ForHtml>
 
 <ComponentPreview
   name="aspect-ratio-crop"
@@ -92,12 +112,28 @@ Photos with different shapes line up across a row of cards.
 
 ## Anatomy
 
+<ForReact>
+
 `AspectRatio` is one element, a `div` by default, with its content clipped to the box. Use `render` to change the element:
+
+</ForReact>
+
+<ForHtml>
+
+An aspect ratio is one element, usually a `div`, with its content clipped to the box. On an inline element such as a link, also set `display: block`:
+
+</ForHtml>
 
 ```tsx
 <AspectRatio ratio={1} render={<a href="/gallery/12" />}>
   <img src="/photos/valley.jpg" alt="Open the valley photo" />
 </AspectRatio>
+```
+
+```html portable
+<a class="hui-aspect-ratio" href="/gallery/12" style="display: block; aspect-ratio: 1">
+  <img src="/photos/valley.jpg" alt="Open the valley photo">
+</a>
 ```
 
 ## Accessibility
@@ -118,6 +154,20 @@ Aspect Ratio changes layout only. You still need `alt` text on images (`alt=""` 
 ```tsx
 // Good
 <div className="rounded-lg bg-muted p-4">
+  <p>Trail conditions, opening hours, and safety notes for the season.</p>
+</div>
+```
+
+```html portable
+<!-- Bad -->
+<div class="hui-aspect-ratio" style="aspect-ratio: 16 / 9">
+  <p>Trail conditions, opening hours, and safety notes for the season.</p>
+</div>
+```
+
+```html portable
+<!-- Good -->
+<div style="padding: 16px">
   <p>Trail conditions, opening hours, and safety notes for the season.</p>
 </div>
 ```

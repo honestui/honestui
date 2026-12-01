@@ -9,9 +9,7 @@ description: Give a form control a visible name that people can also click.
 
 A label names a form control. Screen readers read it aloud, and clicking it moves focus to an input or toggles a checkbox.
 
-Use it when a control needs only a name. If the control also needs help text or an error, use `FieldLabel` inside [Field](/docs/components/field). To name a group of controls, use [Fieldset](/docs/components/fieldset).
-
-## Installation
+Use it when a control needs only a name. If the control also needs help text or an error, use <ForReact>`FieldLabel`</ForReact><ForHtml>`hui-field-label`</ForHtml> inside [Field](/docs/components/field). To name a group of controls, use [Fieldset](/docs/components/fieldset).
 
 ## Installation
 
@@ -63,7 +61,17 @@ export function EmailInput() {
 }
 ```
 
+<ForReact>
+
 `htmlFor` must match the `id` of the control. You can also place the control inside the label.
+
+</ForReact>
+
+<ForHtml>
+
+`for` must match the `id` of the control. You can also place the control inside the label. It is a native label, so it needs no script.
+
+</ForHtml>
 
 ## Examples
 
@@ -81,13 +89,23 @@ Mark the fields that differ from the rest, and use the same marker across the fo
 
 ### Disabled
 
-A label around a disabled control dims by itself. Dim a separate label with a class.
+A label around a disabled control dims by itself. Dim a separate label with <ForReact>a class</ForReact><ForHtml>your own style</ForHtml>.
 
 <ComponentPreview name="label-disabled" previewClassName="min-h-56 sm:min-h-56" />
 
 ## Anatomy
 
+<ForReact>
+
 `Label` is one component that renders a native `<label>`. It lays out its text, icons, and any nested control in a row.
+
+</ForReact>
+
+<ForHtml>
+
+A native `<label>` with the class `hui-label`. It lays out its text, icons, and any nested control in a row.
+
+</ForHtml>
 
 ## Accessibility
 
@@ -114,6 +132,22 @@ Without a matching `id`, the label is only nearby text. The input has no name, a
 <Input id={id} name="email" type="email" />
 ```
 
+```html portable
+<!-- Bad -->
+<label class="hui-label">Email</label>
+<span class="hui-input-control">
+  <input class="hui-input" type="email" name="email">
+</span>
+```
+
+```html portable
+<!-- Good -->
+<label class="hui-label" for="email">Email</label>
+<span class="hui-input-control">
+  <input class="hui-input" type="email" id="email" name="email">
+</span>
+```
+
 ### Share one label between two controls
 
 A label can name only one control. Give each its own label, and name the group with a legend.
@@ -136,6 +170,36 @@ A label can name only one control. Give each its own label, and name the group w
     <FieldControl name="phone" type="tel" />
   </Field>
 </Fieldset>
+```
+
+```html portable
+<!-- Bad -->
+<label class="hui-label">Phone number</label>
+<span class="hui-input-control">
+  <input class="hui-input" name="country-code">
+</span>
+<span class="hui-input-control">
+  <input class="hui-input" name="phone">
+</span>
+```
+
+```html portable
+<!-- Good -->
+<fieldset class="hui-fieldset">
+  <legend class="hui-fieldset-legend">Phone number</legend>
+  <hui-field class="hui-field">
+    <label class="hui-field-label" for="country-code">Country code</label>
+    <span class="hui-field-control-wrapper">
+      <input class="hui-field-control" id="country-code" name="country-code">
+    </span>
+  </hui-field>
+  <hui-field class="hui-field">
+    <label class="hui-field-label" for="phone">Number</label>
+    <span class="hui-field-control-wrapper">
+      <input class="hui-field-control" type="tel" id="phone" name="phone">
+    </span>
+  </hui-field>
+</fieldset>
 ```
 
 ## API reference

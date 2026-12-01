@@ -1,0 +1,24 @@
+{
+  "tag": "hui-progress",
+  "component": "progress",
+  "module": "progress",
+  "summary": "How far along a task is, as a bar or a ring. The element adds the track, the filled part, and the ARIA values.",
+  "attributes": [
+    { "name": "value", "type": "number", "description": "Amount done. Leave it out while the amount is unknown." },
+    { "name": "min", "type": "number", "default": 0, "description": "Start of the range." },
+    { "name": "max", "type": "number", "default": 100, "description": "End of the range. It must be greater than `min`." },
+    { "name": "variant", "type": "\"linear\" | \"circular\"", "default": "linear", "description": "A bar or a ring." },
+    { "name": "format", "type": "string", "description": "How the value is written: `Intl.NumberFormat` options as JSON, such as `{\"style\":\"unit\",\"unit\":\"gigabyte\"}`. Without it, the value is a percentage of the range." },
+    { "name": "locale", "type": "string", "description": "Language for the number. Without it, the element's `lang` attribute is used, then the browser's language." },
+    { "name": "value-text", "type": "string", "description": "Text to show in `hui-progress-value` instead of the number." },
+    { "name": "value-label", "type": "string", "description": "What screen readers hear instead of the number, such as `8 of 10 seats`." }
+  ],
+  "properties": [
+    { "name": "value", "type": "number | null", "description": "Amount done. Set it to `null` while the amount is unknown." }
+  ],
+  "partAttributes": [
+    { "part": "progress-value", "name": "data-value-text", "type": "string", "description": "The same as `value-text`, set on the part. `value-text` wins if you set both." }
+  ],
+  "parts": ["progress-label", "progress-value", "progress-track", "progress-indicator", "progress-circular-track", "progress-circular-track-circle", "progress-circular-indicator-circle"],
+  "example": "<hui-progress class=\"hui-progress\" value=\"60\">\n  <div style=\"display: flex; justify-content: space-between\">\n    <span class=\"hui-progress-label\">Importing contacts</span>\n    <span class=\"hui-progress-value\"></span>\n  </div>\n  <div class=\"hui-progress-track\">\n    <div class=\"hui-progress-indicator\"></div>\n  </div>\n</hui-progress>"
+}

@@ -1,0 +1,42 @@
+{
+  "tag": "hui-select",
+  "component": "select",
+  "module": "select",
+  "summary": "A compact control that opens a list of options. Put a native `<select>` inside it, or write the parts yourself.",
+  "attributes": [
+    { "name": "value", "type": "string", "description": "The value of the selected option. With `multiple`, a JSON array such as `[\"a\",\"b\"]`." },
+    { "name": "name", "type": "string", "description": "The name the value is submitted under." },
+    { "name": "placeholder", "type": "string", "description": "Shown when nothing is selected." },
+    { "name": "multiple", "type": "boolean", "default": false, "description": "Allow several values." },
+    { "name": "required", "type": "boolean", "default": false, "description": "Require a choice before the form can submit." },
+    { "name": "disabled", "type": "boolean", "default": false, "description": "Block focus and changes, and leave the value out of the form." },
+    { "name": "readonly", "type": "boolean", "default": false, "description": "Allow focus and submit the value, but block changes." },
+    { "name": "autocomplete", "type": "boolean", "default": false, "description": "Add a search field to the list." },
+    { "name": "size", "type": "\"small\" | \"medium\" | \"large\"", "default": "medium", "description": "Height of the trigger the element builds. If you write the trigger, set `data-size` on it." },
+    { "name": "variant", "type": "\"outline\" | \"text\"", "default": "outline", "description": "Bordered or borderless trigger. If you write the trigger, set `data-variant` on it." },
+    { "name": "open", "type": "boolean", "default": false, "description": "Whether the list is showing." },
+    { "name": "side", "type": "\"top\" | \"bottom\" | \"left\" | \"right\"", "default": "bottom", "description": "The side of the trigger the list opens on. It flips when there is no room." },
+    { "name": "align", "type": "\"start\" | \"center\" | \"end\"", "default": "start", "description": "How the list lines up with the trigger." },
+    { "name": "side-offset", "type": "number", "default": 4, "description": "Gap between the trigger and the list, in pixels." }
+  ],
+  "properties": [
+    { "name": "value", "type": "string | string[]", "description": "The selected value, or an array with `multiple`." },
+    { "name": "filter", "type": "(query: string, item: HTMLElement) => boolean", "description": "Replaces how the search field matches options. Set to `null` to use the default." }
+  ],
+  "events": [
+    { "name": "change", "detail": "{ value: string | string[] }", "description": "The choice changed." },
+    { "name": "select", "detail": "{ value: string, item: HTMLElement }", "cancelable": true, "description": "An option was picked, before the value changes. Call `preventDefault()` to keep the current value." },
+    { "name": "filter", "detail": "{ count: number, visible: number }", "description": "The search field changed the options that match." },
+    { "name": "before-toggle", "detail": "{ open: boolean, reason: string }", "cancelable": true, "description": "The list is about to open or close. Call `preventDefault()` to stop it." },
+    { "name": "toggle", "detail": "{ open: boolean }", "description": "The list opened or closed." }
+  ],
+  "partAttributes": [
+    { "part": "select-item", "name": "data-value", "type": "string", "description": "The value this option sets. Its text is used when you leave this out." },
+    { "part": "select-item", "name": "data-label", "type": "string", "description": "The label to show in the trigger and match when typing, if it differs from the text." },
+    { "part": "select-item", "name": "data-disabled", "type": "boolean", "description": "Makes this option unavailable." },
+    { "part": "select-value", "name": "data-manage-value", "type": "boolean", "description": "Lets the element fill a value part you wrote yourself." }
+  ],
+  "model": { "attribute": "value", "event": "change", "detail": "value", "initial": "us-east" },
+  "parts": ["select-trigger", "select-value", "select-trigger-icon", "select-content", "select-list", "select-group", "select-label", "select-item", "select-item-icon", "select-item-text", "select-separator", "select-search"],
+  "example": "<hui-field class=\"hui-field\">\n  <label class=\"hui-field-label\" for=\"region\">Region</label>\n  <hui-select class=\"hui-select\">\n    <select id=\"region\" name=\"region\">\n      <option value=\"us-east\">US East</option>\n      <option value=\"eu-west\">EU West</option>\n      <option value=\"ap-south\">Asia Pacific</option>\n    </select>\n  </hui-select>\n</hui-field>"
+}

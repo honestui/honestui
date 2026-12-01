@@ -17,6 +17,7 @@
     "noEmit": true,
     "baseUrl": ".",
     "paths": {
+      "@/lib/utils": ["./html/lib/utils.ts"],
       "@/*": [
         "./*"
       ],

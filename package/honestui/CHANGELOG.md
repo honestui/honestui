@@ -2,8 +2,10 @@
 
 Changes to the `honestui` npm package. Entries marked unreleased describe work prepared for the next publication.
 
-## Unreleased
+## 0.8.0 - 2026-12-01
 
+- HTML: use Honest UI without React, in plain HTML, Vue, Svelte, Angular, Rails, Django, WordPress, and Webflow. New files are `html.css`, `html.embed.css`, `html.core.css`, `html.examples.css`, `honestui/elements` with 45 custom elements, embeds for charts and shaders, SVG files, and API descriptions in `dist/html-api`.
+- Fixed, Honest AI: generated radios, checkboxes, and switches are named once, and HTML visuals use the page font when it is a variable font.
 - Shaders: `DitherWave`, a hero background whose edge breaks into dots on a slow tide, drawn with SVG.
 - Fixed, shaders: size and position classes passed in `className`, such as `h-80` or `absolute`, now apply. `LightRays` no longer covers sibling text.
 - Fixed, charts: `config.icon` shows in legends and tooltips, each `curveType` draws its own shape, config keys may contain spaces, Treemap loading is readable in dark mode, and Sankey keeps your `nodes` order.

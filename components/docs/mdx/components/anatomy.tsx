@@ -1,3 +1,6 @@
+"use client";
+
+import { FrameworkPart } from "@/components/docs/layout/framework-docs";
 import * as React from "react";
 
 import { cn } from "@/lib/utils";
@@ -33,20 +36,24 @@ function Anatomy({
 
 function AnatomyItem({
   name,
+  html,
   description,
   children,
   className,
 }: {
   name: string;
+  /** The tag or class in HTML, or "-" to leave the part out there. */
+  html?: string;
   description?: string;
   children?: React.ReactNode;
   className?: string;
 }) {
   return (
+    <FrameworkPart name={name} html={html}>{(label) => (
     <li className={cn("relative list-none", className)}>
       <div className="grid gap-[var(--hui-space-1)] rounded-[var(--hui-radius-2)] border-[0.5px] border-[var(--hui-color-border-base-secondary)] bg-[var(--hui-color-background-base-primary)] px-[var(--hui-space-3)] py-[var(--hui-space-3)] sm:grid-cols-[minmax(7rem,auto)_1fr] sm:items-baseline sm:gap-[var(--hui-space-4)]">
         <span className="text-[var(--hui-color-foreground-base-primary)] [font-size:var(--hui-font-size-small)] [font-weight:var(--hui-font-weight-medium)]">
-          {name}
+          {label}
         </span>
         {description && (
           <span className="text-[var(--hui-color-foreground-base-secondary)] [font-size:var(--hui-font-size-small)] [line-height:var(--hui-line-height-small)]">
@@ -60,6 +67,7 @@ function AnatomyItem({
         </ul>
       )}
     </li>
+    )}</FrameworkPart>
   );
 }
 

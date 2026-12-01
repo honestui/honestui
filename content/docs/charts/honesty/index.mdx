@@ -16,7 +16,7 @@ Honest UI charts have a mark for each of these. You tell the chart what you know
 | --- | --- | --- |
 | [Partial period](/docs/charts/honesty/partial-period) | A fake drop from a day, week, or month that is not over | `<Chart.PartialPeriod />` |
 | [Confidence bands](/docs/charts/honesty/confidence-bands) | False precision in a forecast or an estimate | `<Chart.Band />` |
-| [Data gaps](/docs/charts/honesty/data-gaps) | A line drawn across time when nothing was recorded | `gaps` on the chart root |
+| [Data gaps](/docs/charts/honesty/data-gaps) | A line drawn across time when nothing was recorded | `gaps` <ForReact>on the chart root</ForReact><ForHtml>beside `data`</ForHtml> |
 | [Truncated axis](/docs/charts/honesty/truncated-axis) | Small differences made to look large by an axis that skips zero | `min` on the value axis |
 | [Sample size](/docs/charts/honesty/sample-size) | A value from a handful of observations shown as firmly as one from thousands | `sampleSizeKey` |
 
@@ -44,7 +44,7 @@ Every mark adds an entry to the key under the plot, a note in the tooltip where 
 
 ## Changing the text
 
-Pass `honestyText` to the chart root to reword or translate the labels, notes, and descriptions. Anything you leave out keeps its default. Define the object outside the component so the chart does not rebuild on every render.
+<ForReact>Pass `honestyText` to the chart root</ForReact><ForHtml>Put `honestyText` beside `data`</ForHtml> to reword or translate the labels, notes, and descriptions. Anything you leave out keeps its default. <ForReact>Define the object outside the component so the chart does not rebuild on every render.</ForReact><ForHtml>Text can stay in the JSON. Fields that take a value, such as `axisStartsAt`, are functions, so set them with the `options` property.</ForHtml>
 
 ```tsx
 import { LineChart, type ChartHonestyText } from "honestui/charts";
@@ -59,6 +59,42 @@ const honestyText: ChartHonestyText = {
 <LineChart data={data} config={chartConfig} honestyText={honestyText}>
   <LineChart.Line dataKey="revenue" />
 </LineChart>
+```
+
+```html portable
+<hui-chart id="umsatz" type="line" height="288">
+  <script type="application/json">
+    {
+      "data": [
+        { "month": "Okt", "revenue": 428 },
+        { "month": "Nov", "revenue": 371 }
+      ],
+      "config": {
+        "revenue": { "label": "Umsatz", "colors": { "light": ["#2563eb"], "dark": ["#60a5fa"] } }
+      },
+      "parts": [
+        { "part": "XAxis", "dataKey": "month" },
+        { "part": "YAxis", "min": 350 },
+        { "part": "Line", "dataKey": "revenue" }
+      ]
+    }
+  </script>
+</hui-chart>
+
+<script type="module">
+  const chart = document.getElementById("umsatz");
+  const options = JSON.parse(chart.querySelector("script").textContent);
+
+  chart.options = {
+    ...options,
+    honestyText: {
+      partialPeriodLabel: "Laufender Monat",
+      noDataLabel: "Keine Daten",
+      axisStartsAt: (value) => `Achse beginnt bei ${value}`,
+      sampleSize: (n) => `n = ${n}`,
+    },
+  };
+</script>
 ```
 
 Each page above lists the text it uses. Scatter and combo charts have extra fields for each axis, listed on [Scatter Chart](/docs/charts/scatter-chart/static) and [Combo Chart](/docs/charts/combo-chart/static).

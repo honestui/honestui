@@ -20,6 +20,7 @@ import {
 import { Switch } from "@/components/ui/switch";
 import { Slider } from "@/components/ui/slider";
 import { cn } from "@/lib/utils";
+import { useFrameworkShader } from "@/components/docs/shaders/framework-shader";
 
 type ShaderCodePrimitive = string | number | boolean;
 export type ShaderCodeValue = ShaderCodePrimitive | readonly ShaderCodePrimitive[];
@@ -101,7 +102,8 @@ export function ShaderPlayground({
   onReset: () => void;
   children: React.ReactNode;
 }) {
-  useComponentPreviewSource(code);
+  const selected = useFrameworkShader(code, preview);
+  useComponentPreviewSource(selected.code, selected.language);
   const playgroundPortal = useComponentPreviewPlaygroundPortal();
 
   const controls = (
@@ -133,7 +135,7 @@ export function ShaderPlayground({
 
   return (
     <>
-      <div className="h-64 w-full overflow-hidden sm:h-90">{preview}</div>
+      <div className="h-64 w-full overflow-hidden sm:h-90">{selected.preview}</div>
       {playgroundPortal ? createPortal(controls, playgroundPortal) : null}
     </>
   );

@@ -9,7 +9,7 @@ description: Show a short summary of a page when someone rests on its link.
 
 Use Preview Card on links to people, documents, or issues, so readers can decide whether to open them. Rest the pointer on the link, or focus it with the keyboard, and a card appears.
 
-Touch screens never show the card. Put nothing essential in it. For a hint about a control, use [Tooltip](/docs/components/tooltip). For content people open on purpose, use [Popover](/docs/components/popover).
+<ForReact>Touch screens never show the card.</ForReact><ForHtml>There is no hover on a touch screen, so many people never see the card.</ForHtml> Put nothing essential in it. For a hint about a control, use [Tooltip](/docs/components/tooltip). For content people open on purpose, use [Popover](/docs/components/popover).
 
 ## Installation
 
@@ -70,7 +70,19 @@ export function ProjectLink() {
 }
 ```
 
+<ForReact>
+
 The trigger is a plain link with no styling of its own. The popup is as wide as its content, so set a width for longer text.
+
+</ForReact>
+
+<ForHtml>
+
+- The trigger is a plain link with no styling of its own. It works before the script loads, and the card stays hidden until then.
+- The card is as wide as its content, so set a width for longer text.
+- The element places the card and keeps it on screen. Set `side`, `align`, and `delay` on `hui-preview-card`.
+
+</ForHtml>
 
 ## Examples
 
@@ -88,22 +100,42 @@ Status, title, and owner. `align="start"` lines the card up with the start of th
 
 ### One card for several links
 
+<ForReact>
+
 Links in one `PreviewCard` share a card. Each passes its data as `payload`, and `PreviewCardViewport` animates the change as the pointer moves between them.
+
+</ForReact>
+
+<ForHtml>
+
+Links in one `hui-preview-card` share a card. Give each link a `data-preview-key`, and put one `data-preview-content` block with the same key in the card for each. The element shows the block that matches the link.
+
+</ForHtml>
 
 <ComponentPreview name="preview-card-shared" previewClassName="h-auto min-h-[220px] sm:min-h-[220px]" />
 
 ### Placement and arrow
 
+<ForReact>
+
 Set `side` and `sideOffset`. `PreviewCardArrow` positions an arrow you draw; it has no shape of its own. Draw it pointing down, and it turns to face the link.
+
+</ForReact>
+
+<ForHtml>
+
+Set `side` and `side-offset`. `hui-preview-card-arrow` positions an arrow you draw; it has no shape of its own. Draw it pointing down, and it turns to face the link.
+
+</ForHtml>
 
 <ComponentPreview name="preview-card-placement" previewClassName="h-auto min-h-[240px] sm:min-h-[240px]" />
 
 ## Anatomy
 
-<Anatomy title="PreviewCard">
-  <AnatomyItem name="PreviewCard" description="Holds the open state. Renders no element">
+<Anatomy title="Preview Card">
+  <AnatomyItem name="PreviewCard" description="Holds the open state">
     <AnatomyItem name="PreviewCardTrigger" description="The link" />
-    <AnatomyItem name="PreviewCardPopup" description="The card. Includes its own portal and positioning">
+    <AnatomyItem name="PreviewCardPopup" description="The card. Positioning is built in">
       <AnatomyItem name="PreviewCardViewport" description="Only when several links share one card" />
       <AnatomyItem name="PreviewCardArrow" description="Optional. Positions your own svg" />
     </AnatomyItem>
@@ -112,13 +144,23 @@ Set `side` and `sideOffset`. `PreviewCardArrow` positions an arrow you draw; it 
 
 ## Behavior
 
+<ForReact>
+
 The card opens after 600 ms of hover or keyboard focus and closes 300 ms after the pointer leaves. That gives people time to move into the card. Change both on the trigger with `delay` and `closeDelay`.
+
+</ForReact>
+
+<ForHtml>
+
+The card opens after 600 ms of hover, or at once on keyboard focus, and closes 300 ms after the pointer leaves. That gives people time to move into the card. Change both on `hui-preview-card` with `delay` and `close-delay`.
+
+</ForHtml>
 
 ## Accessibility
 
 The trigger is a normal link: Tab reaches it, <kbd>Enter</kbd> follows it, and it can be opened in a new tab. <kbd>Esc</kbd> closes the card.
 
-Screen readers do not announce the card, so repeat anything important on the page or at the destination. Make sure the link text makes sense without it.
+<ForReact>Screen readers do not announce the card</ForReact><ForHtml>Screen readers announce that the link has something to expand, but do not read the card</ForHtml>, so repeat anything important on the page or at the destination. Make sure the link text makes sense without it.
 
 ## Don't do this
 
@@ -139,7 +181,22 @@ Screen readers do not announce the card, so repeat anything important on the pag
 </PreviewCardPopup>
 ```
 
-People on touch screens and screen readers never see the button.
+```html portable
+<!-- Bad -->
+<div class="hui-preview-card-content">
+  <p>Aurora website</p>
+  <button class="hui-button" type="button">Deploy</button>
+</div>
+```
+
+```html portable
+<!-- Good -->
+<div class="hui-preview-card-content">
+  <p>Aurora website, deployed 2 hours ago</p>
+</div>
+```
+
+People on touch screens and screen readers <ForReact>never see</ForReact><ForHtml>can miss</ForHtml> the button.
 
 ### A trigger that goes nowhere
 
@@ -151,6 +208,16 @@ People on touch screens and screen readers never see the button.
 ```tsx
 // Good
 <PreviewCardTrigger href="/projects/atlas">Atlas</PreviewCardTrigger>
+```
+
+```html portable
+<!-- Bad -->
+<button class="hui-preview-card-trigger" type="button">Atlas</button>
+```
+
+```html portable
+<!-- Good -->
+<a class="hui-preview-card-trigger" href="/projects/atlas">Atlas</a>
 ```
 
 Without a destination there is nothing to preview. Use a [Popover](/docs/components/popover).
@@ -165,6 +232,22 @@ Without a destination there is nothing to preview. Use a [Popover](/docs/compone
 ```tsx
 // Good
 <PreviewCardTrigger href={row.href}>{row.name}</PreviewCardTrigger>
+```
+
+```html portable
+<!-- Bad -->
+<hui-preview-card class="hui-preview-card" delay="0">
+  <a class="hui-preview-card-trigger" href="/projects/atlas">Atlas</a>
+  <div class="hui-preview-card-content">Owned by Maya Patel</div>
+</hui-preview-card>
+```
+
+```html portable
+<!-- Good -->
+<hui-preview-card class="hui-preview-card">
+  <a class="hui-preview-card-trigger" href="/projects/atlas">Atlas</a>
+  <div class="hui-preview-card-content">Owned by Maya Patel</div>
+</hui-preview-card>
 ```
 
 Every pass of the pointer opens a card. Keep the default delay.

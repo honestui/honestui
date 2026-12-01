@@ -89,7 +89,21 @@ const cities = [
 </Autocomplete>
 ```
 
+<ForReact>
+
 The value of an autocomplete is the text in the field, so `value`, `defaultValue`, and `onValueChange` use strings. Items can be strings or `{ label, value }` objects. For any other shape, pass `itemToStringValue`.
+
+</ForReact>
+
+<ForHtml>
+
+- The value is the text in the field. Leave `data-value` off the suggestions, so that picking one and typing it give the same value.
+- `change` fires when someone picks a suggestion, clears the field, or types and then leaves it. Read `event.detail.value`. Listen for `input` to follow every keystroke.
+- The first match is highlighted unless you set `auto-highlight="false"`. Set it when <kbd>Enter</kbd> should keep what people typed. Most examples below do this.
+- The element adds the field, the buttons, the ARIA roles, and the ids. To style the field yourself, write the parts, as the examples below do.
+- The field needs the script. For a plain text field that also works without one, use [Input](/docs/components/input).
+
+</ForHtml>
 
 ## Examples
 
@@ -107,31 +121,31 @@ The arrow shows every suggestion without typing. After someone types, it becomes
 
 ### Accept the first match with Enter
 
-The first match is highlighted as people type, so <kbd>Enter</kbd> accepts it. Use it when the first match is usually right.
+<ForReact>The first match is highlighted as people type, so <kbd>Enter</kbd> accepts it.</ForReact><ForHtml>The first match is highlighted as people type, so <kbd>Enter</kbd> accepts it. This is the default.</ForHtml> Use it when the first match is usually right.
 
 <ComponentPreview name="autocomplete-autohighlight" />
 
 ### Preview in the field
 
-Type a letter and press <kbd>ArrowDown</kbd>. The field shows the highlighted suggestion before it is accepted.
+<ForHtml>Set `mode="both"`. </ForHtml>Type a letter and press <kbd>ArrowDown</kbd>. The field shows the highlighted suggestion before it is accepted.
 
 <ComponentPreview name="autocomplete-inline" />
 
 ### Grouped suggestions
 
-Group labels separate recent picks from the full list. This list opens on click, before anyone types.
+Group labels separate recent picks from the full list. This list opens on click, before anyone types.<ForHtml> Set `open-on-input-click` for that.</ForHtml>
 
 <ComponentPreview name="autocomplete-grouped" />
 
 ### Limit a long list
 
-Show the closest few matches and say how many are hidden.
+Show the closest few matches and say how many are hidden.<ForHtml> Set `limit`, then read both numbers from the `filter` event.</ForHtml>
 
 <ComponentPreview name="autocomplete-limit" />
 
 ### Load suggestions from a server
 
-Type a city to see the loading message, or type "error" to see a failed search. The search waits for a pause in typing, and the earlier results stay visible while it loads.
+Type a city to see the loading message, or type "error" to see a failed search. The search waits for a pause in typing, and the earlier results stay visible while it loads.<ForHtml> Set the `filter` property to `() => true` when the server does the matching, and replace the suggestions yourself.</ForHtml>
 
 <ComponentPreview name="autocomplete-async" />
 
@@ -161,9 +175,35 @@ Type a city to see the loading message, or type "error" to see a failed search. 
 </Autocomplete>
 ```
 
+```html portable
+<hui-autocomplete class="hui-autocomplete">
+  <div class="hui-autocomplete-field">
+    <span class="hui-autocomplete-control" data-variant="default">
+      <input class="hui-autocomplete-input" type="text" autocomplete="off">
+    </span>
+    <button class="hui-autocomplete-trigger" type="button" aria-label="Show options">▾</button>
+    <button class="hui-autocomplete-clear" type="button" aria-label="Clear">×</button>
+  </div>
+  <div class="hui-autocomplete-popup">
+    <div class="hui-autocomplete-status"></div>
+    <div class="hui-autocomplete-empty">No suggestions.</div>
+    <div class="hui-autocomplete-list">
+      <div class="hui-autocomplete-item">Amsterdam</div>
+      <div class="hui-autocomplete-separator"></div>
+      <div class="hui-autocomplete-group">
+        <div class="hui-autocomplete-group-label">Recent</div>
+        <div class="hui-autocomplete-item">Berlin</div>
+      </div>
+    </div>
+  </div>
+</hui-autocomplete>
+```
+
 ## Accessibility
 
 Screen readers announce the field as a combobox, along with the highlighted suggestion. Give the field a visible label, or an `aria-label` when there is no room for one.
+
+<ForReact>
 
 | Key | Result |
 | --- | --- |
@@ -172,7 +212,30 @@ Screen readers announce the field as a combobox, along with the highlighted sugg
 | <kbd>Escape</kbd> | Close the list and keep the text. If the list is already closed, clear the field |
 | <kbd>Tab</kbd> | Leave the field with the text as typed |
 
+</ForReact>
+
+<ForHtml>
+
+| Key | Result |
+| --- | --- |
+| <kbd>ArrowDown</kbd> / <kbd>ArrowUp</kbd> | Open the list or move through it |
+| <kbd>Enter</kbd> | Accept the highlighted suggestion. With none highlighted, submit the form |
+| <kbd>Escape</kbd> | Close the list and keep the text |
+| <kbd>Tab</kbd> | Leave the field with the text as typed |
+
+</ForHtml>
+
+<ForReact>
+
 Use `AutocompleteStatus` for loading messages and result counts, because it is announced when it changes. The arrow and clear buttons are named "Show options" and "Clear". Translate them with `triggerProps` and `clearProps`.
+
+</ForReact>
+
+<ForHtml>
+
+Use `hui-autocomplete-status` for loading messages and result counts, because it is announced when it changes. The element writes the result count there. Add `data-manage-status` to write your own message. The buttons the element builds have English names. To translate them, write the field yourself and set `aria-label` on each button.
+
+</ForHtml>
 
 ## Don't do this
 
@@ -188,6 +251,20 @@ if (!cities.some((city) => city.label === text)) setError("Choose a listed city.
 ```tsx
 // Good
 <Combobox items={cities}>{/* ... */}</Combobox>
+```
+
+```html portable
+<!-- Bad, when the server then rejects cities that are not listed -->
+<hui-autocomplete class="hui-autocomplete" name="city" aria-label="City">
+  <div class="hui-autocomplete-item">Berlin, Germany</div>
+</hui-autocomplete>
+```
+
+```html portable
+<!-- Good -->
+<hui-combobox class="hui-combobox" name="city" aria-label="City">
+  <div class="hui-combobox-item" data-value="ber">Berlin, Germany</div>
+</hui-combobox>
 ```
 
 Autocomplete tells people they can type anything. If only listed values are valid, use a combobox.

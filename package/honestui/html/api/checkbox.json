@@ -1,0 +1,32 @@
+{
+  "tag": "hui-checkbox",
+  "component": "checkbox",
+  "module": "checkbox",
+  "summary": "Draws a native checkbox. Put an `<input type=\"checkbox\">` inside it, or leave it empty and the element adds one.",
+  "attributes": [
+    { "name": "checked", "type": "boolean", "default": false, "description": "Whether it is checked." },
+    { "name": "indeterminate", "type": "boolean", "default": false, "description": "Shows a dash. It clears when people check or clear the box." },
+    { "name": "name", "type": "string", "description": "The name it submits under." },
+    { "name": "value", "type": "string", "default": "on", "description": "The value it submits when checked." },
+    { "name": "disabled", "type": "boolean", "default": false, "description": "Blocks changes and focus, and leaves it out of the form." },
+    { "name": "readonly", "type": "boolean", "default": false, "description": "Blocks changes by people. It can still be focused and submits." },
+    { "name": "required", "type": "boolean", "default": false, "description": "Must be checked to submit the form." },
+    { "name": "data-select-all", "type": "boolean", "default": false, "description": "In a checkbox group: this checkbox checks or clears all the others, and shows a dash when only some are checked." },
+    { "name": "aria-label, aria-labelledby, aria-describedby, aria-invalid", "type": "string", "description": "Copied to the native input. `aria-invalid=\"true\"` also adds the invalid style." }
+  ],
+  "properties": [
+    { "name": "checked", "type": "boolean", "description": "Whether it is checked." },
+    { "name": "indeterminate", "type": "boolean", "description": "Whether it shows a dash." },
+    { "name": "disabled", "type": "boolean", "description": "Whether it is disabled." },
+    { "name": "value", "type": "string", "description": "The value it submits when checked." }
+  ],
+  "events": [
+    { "name": "change", "detail": "{ checked: boolean, value: string }", "description": "People checked or cleared it." }
+  ],
+  "partAttributes": [
+    { "part": "checkbox", "name": "data-size", "type": "\"large\" | \"small\"", "default": "large", "description": "16px or 12px. Write the `<span class=\"hui-checkbox\">` yourself to set it." }
+  ],
+  "model": {"attribute": "checked", "event": "change", "detail": "checked", "initial": false},
+  "parts": ["checkbox", "checkbox-indicator"],
+  "example": "<label class=\"hui-label\">\n  <hui-checkbox>\n    <input type=\"checkbox\" name=\"comments\" checked>\n  </hui-checkbox>\n  Email me about new comments\n</label>"
+}

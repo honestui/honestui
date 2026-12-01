@@ -1,0 +1,22 @@
+{
+  "tag": "hui-color-picker",
+  "component": "color-picker",
+  "module": "color-picker",
+  "summary": "The standard color picker: the browser's own color input with Honest UI styling. It sets a hex color without transparency.",
+  "attributes": [
+    { "name": "value", "type": "string", "default": "#000000", "description": "The color as a six-digit hex value, such as `#3e63dd`." },
+    { "name": "name", "type": "string", "description": "The name the value is submitted under." },
+    { "name": "disabled", "type": "boolean", "default": false, "description": "Turn off the input and leave it out of the form." },
+    { "name": "aria-label", "type": "string", "default": "Color", "description": "Name of the input when there is no visible label." }
+  ],
+  "properties": [
+    { "name": "value", "type": "string", "description": "The current color." }
+  ],
+  "events": [
+    { "name": "input", "detail": "{ value: string }", "description": "The color is changing while the browser's picker is open." },
+    { "name": "change", "detail": "{ value: string }", "description": "The color changed." }
+  ],
+  "model": { "attribute": "value", "event": "change", "detail": "value", "initial": "#3e63dd" },
+  "parts": ["color-picker-input-control"],
+  "example": "<hui-field class=\"hui-field\">\n  <label class=\"hui-field-label\">Brand color</label>\n  <hui-color-picker class=\"hui-color-picker\">\n    <input class=\"hui-color-picker-input-control hui-input\" type=\"color\" name=\"brand\" value=\"#3e63dd\">\n  </hui-color-picker>\n</hui-field>"
+}

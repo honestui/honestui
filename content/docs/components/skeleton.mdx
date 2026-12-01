@@ -59,7 +59,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 </div>
 ```
 
-A skeleton has no size of its own. Set its height, width, and corner radius with classes, and match what replaces it.
+A skeleton has no size of its own. Set its height, width, and corner radius <ForReact>with classes, and match</ForReact><ForHtml>with CSS, and match</ForHtml> what replaces it.
 
 ## Examples
 
@@ -115,6 +115,18 @@ When a wait lasts more than a few seconds, show visible text that says what is l
 {user ? <ProfileCard user={user} /> : <Skeleton className="h-24 w-full rounded-lg" />}
 ```
 
+```html portable
+<!-- Bad -->
+<!-- Becomes a card 96 px tall -->
+<div class="hui-skeleton" style="height: 16px"></div>
+```
+
+```html portable
+<!-- Good -->
+<!-- Becomes a card 96 px tall -->
+<div class="hui-skeleton" style="height: 96px; border-radius: 8px"></div>
+```
+
 A thin bar that becomes a tall card pushes everything below it down.
 
 ### Content inside a skeleton
@@ -129,6 +141,19 @@ A thin bar that becomes a tall card pushes everything below it down.
 ```tsx
 // Good
 {invoice ? <InvoiceCard invoice={invoice} /> : <Skeleton className="h-24 rounded-lg" />}
+```
+
+```html portable
+<!-- Bad -->
+<div class="hui-skeleton" style="padding: 16px">
+  <p>Invoice INV-1042, $96.50</p>
+</div>
+```
+
+```html portable
+<!-- Good -->
+<!-- Replace it with the invoice when the invoice arrives -->
+<div class="hui-skeleton" style="height: 96px; border-radius: 8px"></div>
 ```
 
 A skeleton is a stand-in, not a wrapper. Show one or the other.

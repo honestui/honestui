@@ -7,7 +7,7 @@ const COMBO_PAGE = "/docs/charts/combo-chart/static";
 async function mountChart(page: Page, name: string): Promise<Locator> {
   const host = page.locator(`[data-component-preview="${name}"]`);
   // Previews mount when they scroll into view.
-  await host.evaluate((element) => element.scrollIntoView({ block: "center" }));
+  await host.evaluate((element) => element.scrollIntoView({ block: "center", behavior: "instant" }));
   const chart = host.locator("[data-chart]");
   await expect(chart.locator("canvas").first()).toBeVisible();
   return chart;

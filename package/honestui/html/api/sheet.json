@@ -1,0 +1,33 @@
+{
+  "tag": "hui-sheet",
+  "component": "sheet",
+  "module": "sheet",
+  "summary": "A panel that slides in from an edge of the screen.",
+  "attributes": [
+    { "name": "open", "type": "boolean", "default": false, "description": "Whether the sheet is open." },
+    { "name": "side", "type": "\"top\" | \"bottom\" | \"left\" | \"right\"", "default": "right", "description": "The edge the panel slides in from." },
+    { "name": "modal", "type": "boolean", "default": true, "description": "Set to `false` to leave the page behind usable." },
+    { "name": "backdrop", "type": "boolean", "default": true, "description": "Set to `false` to leave out the dimmed layer." },
+    { "name": "disable-pointer-dismissal", "type": "boolean", "default": false, "description": "Keep it open when someone presses outside." },
+    { "name": "dismiss-button", "type": "boolean", "default": true, "description": "Set to `false` to leave out the close button in the corner." },
+    { "name": "dismiss-label", "type": "string", "default": "Close", "description": "Accessible name of that close button." }
+  ],
+  "properties": [
+    { "name": "open", "type": "boolean", "description": "Whether the sheet is open." },
+    { "name": "side", "type": "\"top\" | \"bottom\" | \"left\" | \"right\"", "description": "The edge the panel slides in from." }
+  ],
+  "methods": [
+    { "name": "show()", "description": "Open the sheet." },
+    { "name": "close()", "description": "Close the sheet." }
+  ],
+  "events": [
+    { "name": "before-toggle", "detail": "{ open: boolean, reason: string }", "cancelable": true, "description": "A person is about to open or close the sheet. `reason` is `\"trigger\"`, `\"close\"`, `\"outside\"`, or `\"escape\"`. Call `preventDefault()` to stop it." },
+    { "name": "toggle", "detail": "{ open: boolean }", "description": "The sheet opened, or finished closing. Also fires when a script changes `open`." }
+  ],
+  "model": { "attribute": "open", "event": "toggle", "detail": "open" },
+  "partAttributes": [
+    { "part": "sheet-popup", "name": "autofocus", "type": "boolean", "description": "On any control, or on an element with `tabindex=\"-1\"`, inside it: focus starts here instead of on the first control." }
+  ],
+  "parts": ["sheet-trigger", "sheet-backdrop", "sheet-popup", "sheet-scroll-viewport", "sheet-header", "sheet-title", "sheet-description", "sheet-footer", "sheet-close", "sheet-dismiss"],
+  "example": "<hui-sheet class=\"hui-sheet\">\n  <button class=\"hui-button hui-sheet-trigger\" type=\"button\" data-variant=\"secondary\">View order</button>\n  <div class=\"hui-sheet-popup\">\n    <div class=\"hui-sheet-header\">\n      <h2 class=\"hui-sheet-title\">Order summary</h2>\n      <p class=\"hui-sheet-description\">Pro plan, billed monthly.</p>\n    </div>\n    <div style=\"padding-inline: 1rem\">3 seats, $87.00</div>\n    <div class=\"hui-sheet-footer\">\n      <button class=\"hui-button hui-sheet-close\" type=\"button\">Done</button>\n    </div>\n  </div>\n</hui-sheet>"
+}

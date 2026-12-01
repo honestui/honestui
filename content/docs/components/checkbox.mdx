@@ -67,9 +67,21 @@ import { Label } from "@/components/ui/label";
 </Label>
 ```
 
-Put the checkbox inside a `Label` so its name is read and the whole line can be clicked. With no visible label, pass `aria-label`.
+Put the checkbox inside a <ForReact>`Label`</ForReact><ForHtml>`<label>`</ForHtml> so its name is read and the whole line can be clicked. With no visible label, <ForReact>pass</ForReact><ForHtml>set</ForHtml> `aria-label`<ForHtml> on `hui-checkbox`</ForHtml>.
+
+<ForReact>
 
 `defaultChecked` sets the starting state. To keep the state yourself, pass `checked` and `onCheckedChange` together:
+
+</ForReact>
+
+<ForHtml>
+
+- A native checkbox inside the element works and submits before the script loads. The element reads its name, value, and checked state.
+- Without an input inside, set `name`, `value`, and `checked` on `hui-checkbox`. Nothing shows until the script loads.
+- Size, invalid, and read-only styles go on a `<span class="hui-checkbox">` inside the element, as the examples below show. `aria-invalid="true"` and `readonly` on `hui-checkbox` also set those styles.
+
+</ForHtml>
 
 ```tsx
 const [subscribed, setSubscribed] = React.useState(false);
@@ -93,7 +105,7 @@ A disabled checkbox cannot be changed and is not submitted. A read-only one has 
 
 ### Sizes
 
-Use small (12px) in dense tables and large (16px) elsewhere.
+Use small (12px) in dense tables and large (16px) elsewhere.<ForHtml> Set `data-size` on `<span class="hui-checkbox">`.</ForHtml>
 
 <ComponentPreview
   name="checkbox-sizes"
@@ -123,7 +135,7 @@ Submit without checking the box to see the error. [Field](/docs/components/field
 
 ### Group
 
-`CheckboxGroup` keeps the checked options as one list. Options stack by default and can also sit in a row.
+<ForReact>`CheckboxGroup`</ForReact><ForHtml>`hui-checkbox-group`</ForHtml> keeps the checked options as one list. Options stack by default and can also sit in a row.<ForHtml> Use `data-orientation="horizontal"` for a row. Listen for `change` on the group to read the list.</ForHtml>
 
 <ComponentPreview
   name="checkbox-group-demo"
@@ -132,7 +144,17 @@ Submit without checking the box to see the error. [Field](/docs/components/field
 
 ### Select all
 
+<ForReact>
+
 Mark one checkbox as the `parent` and list every option in `allValues`. The parent checks or clears them all, and shows a dash when only some are checked.
+
+</ForReact>
+
+<ForHtml>
+
+Add `data-select-all` to one checkbox. It checks or clears the others, and shows a dash when only some are checked. Leave `name` off it so it does not submit.
+
+</ForHtml>
 
 <ComponentPreview
   name="checkbox-group-parent"
@@ -141,13 +163,13 @@ Mark one checkbox as the `parent` and list every option in `allValues`. The pare
 
 ### Select all with levels
 
-Put one group inside another for permissions that have their own options.
+Put one group inside another for permissions that have their own options.<ForHtml> Set `data-parent-value` on the inner group to the value that stands for all of its options.</ForHtml>
 
 <ComponentPreview name="checkbox-group-nested-parent" />
 
 ### Group in a form
 
-Each checked option is submitted under the field's name. Read them with `formData.getAll("emails")`.
+Each checked option is submitted under the <ForReact>field's</ForReact><ForHtml>group's</ForHtml> name. Read them with `formData.getAll("emails")`.
 
 <ComponentPreview name="checkbox-group-form" />
 
@@ -161,7 +183,29 @@ Each checked option is submitted under the field's name. Read them with `formDat
 </CheckboxGroup>
 ```
 
+```html portable
+<hui-checkbox-group class="hui-checkbox-group">
+  <label class="hui-label">
+    <hui-checkbox>
+      <span class="hui-checkbox">
+        <input type="checkbox">
+      </span>
+    </hui-checkbox>
+  </label>
+</hui-checkbox-group>
+```
+
+<ForReact>
+
 `CheckboxGroup` comes from the same file as `Checkbox` and is only needed for a list that shares one value.
+
+</ForReact>
+
+<ForHtml>
+
+`hui-checkbox-group` is only needed for a list that shares one value. The element adds the `hui-checkbox` part, the input, and the check mark when you leave them out. `hui-checkbox` draws the box, so put the class on the part and not on the element.
+
+</ForHtml>
 
 ## Accessibility
 
@@ -172,9 +216,9 @@ Each checked option is submitted under the field's name. Read them with `formDat
 | <kbd>Enter</kbd> | Submit the form the checkbox is in |
 
 - Name a group with `aria-labelledby`, `aria-label`, or a [Fieldset](/docs/components/fieldset) legend.
-- Write labels that make sense alone. A parent needs text that says what it covers, such as "All emails".
+- Write labels that make sense alone. A select-all checkbox needs text that says what it covers, such as "All emails".
 - The box is smaller than a finger. On touch screens, the label provides the space to tap.
-- `aria-invalid` adds the red border. Write what is wrong next to it.
+- `aria-invalid` adds the red border. Write what is wrong next to it.<ForHtml> `aria-describedby` on `hui-checkbox` links the message. `hui-field` does both for one checkbox.</ForHtml>
 
 ## Don't do this
 
@@ -194,6 +238,20 @@ Each checked option is submitted under the field's name. Read them with `formDat
 </Label>
 ```
 
+```html portable
+<!-- Bad -->
+<hui-checkbox></hui-checkbox>
+<span>Email me about new comments</span>
+```
+
+```html portable
+<!-- Good -->
+<label class="hui-label">
+  <hui-checkbox></hui-checkbox>
+  Email me about new comments
+</label>
+```
+
 In the first version, the checkbox has no name and clicking the text does nothing.
 
 ### Choosing exactly one
@@ -210,6 +268,20 @@ In the first version, the checkbox has no name and clicking the text does nothin
   <Label><Radio value="daily" /> Daily</Label>
   <Label><Radio value="weekly" /> Weekly</Label>
 </RadioGroup>
+```
+
+```html portable
+<!-- Bad -->
+<label class="hui-label"><hui-checkbox value="daily"></hui-checkbox> Daily</label>
+<label class="hui-label"><hui-checkbox value="weekly"></hui-checkbox> Weekly</label>
+```
+
+```html portable
+<!-- Good -->
+<hui-radio-group class="hui-radio-group" name="digest" value="daily" aria-label="Digest">
+  <label class="hui-label"><hui-radio value="daily"></hui-radio> Daily</label>
+  <label class="hui-label"><hui-radio value="weekly"></hui-radio> Weekly</label>
+</hui-radio-group>
 ```
 
 People expect to be able to check both.

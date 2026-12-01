@@ -48,7 +48,7 @@ export function AttendanceChart() {
 
 ### Show the chosen range
 
-`onChange` reports the first and last visible rows. Use it to update a heading or total as the window moves.
+`onChange` reports the first and last visible rows.<ForHtml> Put `"events": ["onChange"]` in the `Brush` part and listen for `chart-range-change`.</ForHtml> Use it to update a heading or total as the window moves.
 
 <ComponentPreview title="onChange" name="ex-brush-range-echarts-area-chart" />
 

@@ -1,0 +1,32 @@
+{
+  "tag": "hui-resizable-panel-group",
+  "component": "resizable",
+  "module": "resizable",
+  "summary": "Panels that people resize by dragging the handle between them or with the keyboard. Sizes are percentages of the group.",
+  "attributes": [
+    { "name": "orientation", "type": "\"horizontal\" | \"vertical\"", "default": "horizontal", "description": "Direction of the panels." },
+    { "name": "auto-save-id", "type": "string", "description": "Saves the layout in local storage under this name." }
+  ],
+  "properties": [
+    { "name": "sizes", "type": "number[]", "description": "The size of every panel, in percent. Read only." }
+  ],
+  "methods": [
+    { "name": "togglePanel(panel)", "type": "void", "description": "Collapse a collapsible panel, or return it to its last open size." }
+  ],
+  "events": [
+    { "name": "input", "detail": "{ sizes: number[] }", "description": "A handle is being dragged." },
+    { "name": "change", "detail": "{ sizes: number[] }", "description": "A drag ended, or a key or `togglePanel()` changed the sizes." }
+  ],
+  "partAttributes": [
+    { "part": "resizable-panel", "name": "default-size", "type": "number", "description": "Starting size, in percent. Read once. Without it, an equal share." },
+    { "part": "resizable-panel", "name": "min-size", "type": "number", "default": 0, "description": "Smallest size, in percent." },
+    { "part": "resizable-panel", "name": "max-size", "type": "number", "default": 100, "description": "Largest size, in percent." },
+    { "part": "resizable-panel", "name": "collapsible", "type": "boolean", "default": false, "description": "Lets the panel collapse." },
+    { "part": "resizable-panel", "name": "collapsed-size", "type": "number", "default": 0, "description": "Size when collapsed, in percent." },
+    { "part": "resizable-handle", "name": "keyboard-step", "type": "number", "default": 1, "description": "Percent per arrow key press. Shift doubles a step you set, and otherwise moves by 10." },
+    { "part": "resizable-handle", "name": "data-disabled", "type": "boolean", "default": false, "description": "Stops resizing with this handle." },
+    { "part": "resizable-handle", "name": "aria-label", "type": "string", "default": "Resize panels", "description": "Name of the handle." }
+  ],
+  "parts": ["resizable-panel", "resizable-handle", "resizable-handle-grip"],
+  "example": "<hui-resizable-panel-group class=\"hui-resizable-panel-group\" style=\"height: 20rem\">\n  <div class=\"hui-resizable-panel\" default-size=\"30\" min-size=\"20\">Files</div>\n  <div class=\"hui-resizable-handle\" aria-label=\"Resize file list\"></div>\n  <div class=\"hui-resizable-panel\" default-size=\"70\" min-size=\"40\">Editor</div>\n</hui-resizable-panel-group>"
+}

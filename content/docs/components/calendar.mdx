@@ -14,6 +14,26 @@ Calendar shows a month at a time and lets people pick dates by clicking. Use it 
 
 It is only the grid. Put it in a [Popover](/docs/components/popover) for a date field, in a [Card](/docs/components/card) for a booking panel, or straight on the page. For a ready-made range field, use [Date Range Picker](/docs/product/date-range-picker). For a date people know by heart, such as a birthday, a typed field is faster.
 
+<ForHtml>
+
+There are two calendars. The examples on this page use the embed, `<hui-calendar-picker>`.
+
+| | `<hui-calendar>` | `<hui-calendar-picker>` |
+| --- | --- | --- |
+| What it is | The standard element | A self-contained embed that loads its own copy of React |
+| Choose it for | One month and a first and last date | Several months, month and year menus, weekday rules, or a footer |
+| In a form | Submits its value under `name` | Does not submit. Copy the value into a hidden input |
+| Dates | `YYYY-MM-DD` text | `Date` objects, or text in its options |
+| Set it up with | Attributes | JSON inside the element, or the `options` property |
+
+</ForHtml>
+
+<ForHtml only="vue svelte angular">
+
+Import `honestui/elements/calendar` to use the standard calendar.
+
+</ForHtml>
+
 ## Installation
 
 <CodeTabs>
@@ -68,6 +88,8 @@ export function DeliveryDate() {
 }
 ```
 
+<ForReact>
+
 `mode` decides what people can select:
 
 | `mode` | Selection | `selected` and `onSelect` use |
@@ -79,6 +101,49 @@ export function DeliveryDate() {
 Without a `mode`, the calendar shows dates but nothing can be selected. Clicking a selected date clears it. Add `required` to prevent that.
 
 Calendar is built on [React DayPicker](https://daypicker.dev) and accepts all of its props.
+
+</ForReact>
+
+<ForHtml>
+
+`mode` decides what people can select:
+
+| `mode` | Selection | `event.detail.value` in `calendar-select` |
+| --- | --- | --- |
+| `"single"` | One date | `Date` |
+| `"multiple"` | Any number of dates | `Date[]` |
+| `"range"` | A start, an end, and the days between | `{ from, to }` |
+
+Without a `mode`, the embed shows dates but nothing can be selected. Clicking a selected date clears it. Add `"required": true` to prevent that.
+
+</ForHtml>
+
+<ForHtml only="vue svelte angular">
+
+Templates do not keep a `<script>` inside an element. Where this page shows JSON, set the `options` property, as the code above does.
+
+</ForHtml>
+
+<ForHtml>
+
+**The standard calendar** uses the same modes, and `single` is the default. It gives you dates as text and submits with a form:
+
+```html portable
+<form>
+  <hui-calendar
+    class="hui-calendar"
+    name="delivery"
+    value="2027-06-10"
+    min="2027-06-01"
+    max="2027-06-30"
+  ></hui-calendar>
+  <button class="hui-button" type="submit">Book</button>
+</form>
+```
+
+Listen for its `change` event and read `event.detail.value`. It is a string in `single` mode and an array of strings in the others. The value submitted in those modes has commas between the dates.
+
+</ForHtml>
 
 ## Examples
 
@@ -111,7 +176,7 @@ Weekends, past days, and days after the last bookable one cannot be chosen. The 
 
 ### Month and year menus
 
-Menus reach a distant month faster than arrows. Years outside `startMonth` and `endMonth` are not available.
+Menus reach a distant month faster than arrows. Years outside `startMonth` and `endMonth` are not available.<ForHtml> Only the embed has these menus.</ForHtml>
 
 <ComponentPreview name="calendar-dropdown" previewClassName="h-auto" />
 
@@ -119,11 +184,21 @@ Menus reach a distant month faster than arrows. Years outside `startMonth` and `
 
 Each month has a title, a row of weekday names, and a grid of days. Previous and next buttons sit at the top, and the optional `footer` sits below.
 
-Today has a small dot. The grid always shows six weeks so its height does not change from month to month. Set `fixedWeeks={false}` to show only the weeks in the month.
+Today has a small dot. The grid always shows six weeks so its height does not change from month to month. <ForReact>Set `fixedWeeks={false}` to show only the weeks in the month.</ForReact><ForHtml>To show only the weeks in the month, set `"fixedWeeks": false`. `<hui-calendar>` does this unless you add `fixed-weeks`.</ForHtml>
 
 ## Accessibility
 
+<ForReact>
+
 Each day is a button with a full label, such as "Tuesday, March 4th, 2025, selected". Unavailable days are crossed out as well as dimmed. Changes to the month title and the footer are announced.
+
+</ForReact>
+
+<ForHtml>
+
+Each day is a button with its full date as the name, such as "Tuesday, March 4". Selected days are marked with `aria-selected`. Unavailable days are crossed out as well as dimmed. Changes to the month title are announced, and so are changes to the footer of the embed.
+
+</ForHtml>
 
 | Key | Result |
 | --- | --- |
@@ -133,7 +208,17 @@ Each day is a button with a full label, such as "Tuesday, March 4th, 2025, selec
 | <kbd>Shift</kbd>+<kbd>Page Up</kbd> / <kbd>Shift</kbd>+<kbd>Page Down</kbd> | Move by a year |
 | <kbd>Enter</kbd> / <kbd>Space</kbd> | Select the focused day |
 
+<ForReact>
+
 Use `locale` and `weekStartsOn` for other regions, and `labels` to translate what screen readers hear.
+
+</ForReact>
+
+<ForHtml>
+
+For other regions, set `lang` and `week-start` on `<hui-calendar>`. `lang` translates the names of months, weekdays, and days. The names of its previous and next buttons are in English. On the embed, set `weekStartsOn`, and set `labels` through the `options` property to translate what screen readers hear.
+
+</ForHtml>
 
 ## Don't do this
 
@@ -156,6 +241,25 @@ Use `locale` and `weekStartsOn` for other regions, and `labels` to translate wha
 />
 ```
 
+```html portable
+<!-- Bad -->
+<hui-calendar class="hui-calendar" name="birthday"></hui-calendar>
+```
+
+```html portable
+<!-- Good -->
+<hui-calendar-picker>
+  <script type="application/json">
+    {
+      "mode": "single",
+      "captionLayout": "dropdown",
+      "startMonth": "1920-01-01",
+      "endMonth": { "daysFromToday": 0 }
+    }
+  </script>
+</hui-calendar-picker>
+```
+
 Reaching a date 40 years ago takes 480 clicks on the previous button. Use menus or a typed field.
 
 ### Dates blocked for no visible reason
@@ -174,9 +278,33 @@ Reaching a date 40 years ago takes 480 clicks on the previous button. Use menus 
 />
 ```
 
+```html portable
+<!-- Bad -->
+<hui-calendar-picker>
+  <script type="application/json">
+    { "mode": "single", "disabled": { "dayOfWeek": [0, 6] } }
+  </script>
+</hui-calendar-picker>
+```
+
+```html portable
+<!-- Good -->
+<hui-calendar-picker>
+  <script type="application/json">
+    {
+      "mode": "single",
+      "disabled": { "dayOfWeek": [0, 6] },
+      "footer": "Deliveries run Monday to Friday."
+    }
+  </script>
+</hui-calendar-picker>
+```
+
 Say why dates are unavailable, so people know which ones to try.
 
 ## API reference
+
+<ForReact>
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
@@ -198,3 +326,30 @@ Say why dates are unavailable, so people know which ones to try.
 | `components` | `object` | Honest UI parts | Replaces parts such as `DayButton`. |
 
 See the [React DayPicker API](https://daypicker.dev/api/interfaces/PropsBase) for every prop and date matcher.
+
+</ForReact>
+
+<ForHtml>
+
+**Options of `<hui-calendar-picker>`**
+
+| Option | Type | Default | Description |
+| --- | --- | --- | --- |
+| `mode` | `"single" \| "multiple" \| "range"` | None | What people can select. |
+| `defaultSelected` | a date, dates, or `{ from, to }` | None | The dates selected at the start. The type follows `mode`. |
+| `selected` | same as `defaultSelected` | None | The selected dates, when you control them. Update it in `calendar-select`. |
+| `required` | `boolean` | `false` | Keeps at least one date selected. |
+| `min` / `max` | `number` | None | Limits the number of dates, or the length of a range. |
+| `disabled` | a rule, or a list of rules | None | Dates that cannot be chosen: a date, `{ "from", "to" }`, `{ "before" }`, `{ "after" }`, or `{ "dayOfWeek": [0, 6] }`. |
+| `defaultMonth` | date | Current month | The month shown first. It does not follow the selection. |
+| `startMonth` / `endMonth` | date | None | The first and last month people can reach. |
+| `numberOfMonths` | `number` | `1` | Months shown side by side. They stack on small screens. |
+| `captionLayout` | `"label" \| "dropdown" \| "dropdown-months" \| "dropdown-years"` | `"label"` | Shows the month title as text or menus. |
+| `hideNavigation` | `boolean` | `false` | Hides the previous and next buttons. |
+| `showOutsideDays` | `boolean` | `true` | Shows days from the months before and after. |
+| `fixedWeeks` | `boolean` | `true` | Always shows six weeks. |
+| `weekStartsOn` | `0` to `6` | `0` | First day of the week. `0` is Sunday. |
+| `footer` | text, or a function of the selection | None | Text under the grid, announced when it changes. Set a function through the `options` property. |
+| `className` | `string` | None | Classes for the calendar. |
+
+</ForHtml>

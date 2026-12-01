@@ -77,19 +77,32 @@ export function FrameworkField() {
 }
 ```
 
+<ForReact>
+
 Leave out `defaultValue` when the choice should be deliberate. To control it, pass `value` and `onValueChange` to the group.
+
+</ForReact>
+
+<ForHtml>
+
+- Native radios inside the elements work and submit before the script loads. Give them the same `name`.
+- Without inputs inside, set `name` on the group and `value` on each `hui-radio`.
+- Leave `value` off the group when the choice should be deliberate.
+- Listen for `change` on the group to read the choice.
+
+</ForHtml>
 
 ## Examples
 
 ### In a row
 
-Options stack by default. Add `flex-row` to the group for short labels.
+Options stack by default. <ForReact>Add `flex-row` to the group for short labels.</ForReact><ForHtml>Set `flex-direction: row` on the group for short labels. The example does this with a utility class.</ForHtml>
 
 <ComponentPreview name="radio-group-delivery" previewClassName="h-auto min-h-[200px] sm:min-h-[200px]" />
 
 ### With descriptions
 
-Explain each option below its label, linked with `aria-describedby`.
+Explain each option below its label, linked with `aria-describedby`<ForHtml> on `hui-radio`</ForHtml>.
 
 <ComponentPreview name="radio-group-with-description" previewClassName="h-auto min-h-[260px] sm:min-h-[260px]" />
 
@@ -101,33 +114,43 @@ Put each option in a bordered label, so the whole card can be clicked.
 
 ### Disabled
 
-Disable one `Radio`, or the whole group.
+Disable one <ForReact>`Radio`</ForReact><ForHtml>`hui-radio`</ForHtml>, or the whole group.
 
 <ComponentPreview name="radio-group-disabled" previewClassName="h-auto min-h-[240px] sm:min-h-[240px]" />
 
 ### Error
 
-Press Continue without choosing. Each radio gets `aria-invalid`, and the message is announced.
+Press Continue without choosing. Each radio gets `aria-invalid`, and the message is announced.<ForHtml> The script on this page sets both.</ForHtml>
 
 <ComponentPreview name="radio-group-error" previewClassName="h-auto min-h-[260px] sm:min-h-[260px]" />
 
 ### In a form
 
+<ForReact>
+
 [Field](/docs/components/field) rendered as a `Fieldset` supplies the name and the question. The chosen value submits with the form. Wrap each option in a `FieldItem`, so its `FieldLabel` belongs to that radio.
+
+</ForReact>
+
+<ForHtml>
+
+A `<fieldset>` with the classes `hui-fieldset` and `hui-field` holds the question. The chosen value submits under the group's `name`. Wrap each option in a `hui-field-item`, with its own `hui-field-label` around the radio.
+
+</ForHtml>
 
 <ComponentPreview name="radio-group-form" />
 
 ## Anatomy
 
-<Anatomy title="RadioGroup">
+<Anatomy title="Radio Group">
   <AnatomyItem name="RadioGroup" description="Holds the chosen value">
-    <AnatomyItem name="Radio" description="One option. Wrap it in a Label" />
+    <AnatomyItem name="Radio" description="One option. Wrap it in a label" />
   </AnatomyItem>
 </Anatomy>
 
 ## Accessibility
 
-The group has the `radiogroup` role and one Tab stop, and works with Field for labels and errors.
+The group has the `radiogroup` role and one Tab stop<ForReact>, and works with Field for labels and errors</ForReact>.<ForHtml> Link a description or an error to each radio with `aria-describedby`.</ForHtml>
 
 | Key | What it does |
 | --- | --- |
@@ -137,8 +160,8 @@ The group has the `radiogroup` role and one Tab stop, and works with Field for l
 
 You must:
 
-- Name the group with `FieldsetLegend`, `aria-labelledby`, or `aria-label`.
-- Wrap each radio in a `Label`, or link one with `htmlFor`. The circle is 16 px, so the label also makes it big enough to tap.
+- Name the group with <ForReact>`FieldsetLegend`, `aria-labelledby`, or `aria-label`</ForReact><ForHtml>`aria-labelledby` or `aria-label`</ForHtml>.
+- Wrap each radio in a <ForReact>`Label`, or link one with `htmlFor`</ForReact><ForHtml>`<label>`, or link one with `for` and the `id` of the `hui-radio`</ForHtml>. The circle is 16 px, so the label also makes it big enough to tap.
 
 ## Don't do this
 
@@ -161,6 +184,23 @@ You must:
 </RadioGroup>
 ```
 
+```html portable
+<!-- Bad -->
+<hui-radio-group class="hui-radio-group" name="wrap" aria-label="Gift wrap">
+  <label class="hui-label"><hui-radio value="paper"></hui-radio> Paper</label>
+  <label class="hui-label"><hui-radio value="box"></hui-radio> Box</label>
+</hui-radio-group>
+```
+
+```html portable
+<!-- Good -->
+<hui-radio-group class="hui-radio-group" name="wrap" value="none" aria-label="Gift wrap">
+  <label class="hui-label"><hui-radio value="none"></hui-radio> No gift wrap</label>
+  <label class="hui-label"><hui-radio value="paper"></hui-radio> Paper</label>
+  <label class="hui-label"><hui-radio value="box"></hui-radio> Box</label>
+</hui-radio-group>
+```
+
 People can't undo a choice. If none is a valid answer, make it an option.
 
 ### A group without a question
@@ -177,6 +217,20 @@ People can't undo a choice. If none is a valid answer, make it an option.
 <RadioGroup aria-label="Framework">
   <Label><Radio value="next" /> Next.js</Label>
 </RadioGroup>
+```
+
+```html portable
+<!-- Bad -->
+<hui-radio-group class="hui-radio-group" name="framework">
+  <label class="hui-label"><hui-radio value="next"></hui-radio> Next.js</label>
+</hui-radio-group>
+```
+
+```html portable
+<!-- Good -->
+<hui-radio-group class="hui-radio-group" name="framework" aria-label="Framework">
+  <label class="hui-label"><hui-radio value="next"></hui-radio> Next.js</label>
+</hui-radio-group>
 ```
 
 Screen readers hear the options without knowing what they answer.

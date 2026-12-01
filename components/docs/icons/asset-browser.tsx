@@ -19,6 +19,8 @@ import {
 } from "@/components/ui/sheet";
 import { ASSET_COUNTS, type AssetCollection } from "@/globals/constants/icon-categories";
 import { useBreakpoint } from "@/hooks/use-breakpoint";
+import { useConfig } from "@/hooks/use-config";
+import { getDocsFramework } from "@/lib/docs-frameworks";
 import {
   ALL_VARIANTS,
   ASSET_COLLECTION_LABELS,
@@ -119,6 +121,7 @@ const AssetTile = memo(function AssetTile({
 }) {
   const { asset } = match;
   const layout = tileLayout[collection];
+  const isReact = useConfig((state) => getDocsFramework(state.docsFramework).id === "react");
   const accessibleName =
     asset.variant === "default" ? asset.name : `${asset.name}, ${formatVariant(asset.variant)}`;
 
@@ -128,7 +131,7 @@ const AssetTile = memo(function AssetTile({
         type="button"
         aria-pressed={isSelected}
         aria-label={accessibleName}
-        title={asset.exportName}
+        title={isReact ? asset.exportName : asset.id}
         onClick={() => onToggle(asset.exportName)}
         className={cn(
           "text-foreground hover:bg-muted/60 aria-pressed:bg-muted flex w-full cursor-pointer flex-col items-center justify-center gap-2 rounded-md border border-transparent px-1.5 aria-pressed:border-[var(--hui-color-border-base-primary)] forced-colors:aria-pressed:[border-color:Highlight]",

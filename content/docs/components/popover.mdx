@@ -77,7 +77,20 @@ export function ExportStatus() {
 }
 ```
 
+<ForReact>
+
 The popup is at most 20rem wide. Set a width with `className`, and raise `max-w-*` too if you need more.
+
+</ForReact>
+
+<ForHtml>
+
+- The popup is at most 20rem wide. Set `width` on `hui-popover-content`, and raise `max-width` too if you need more.
+- The element places the popup, keeps it on screen, and names it from its title.
+- A button with `hui-popover-close` closes the popover. To open or close it from code, set the `open` attribute, or call `show()` and `close()`.
+- The popup stays hidden until the script loads.
+
+</ForHtml>
 
 ## Examples
 
@@ -89,7 +102,7 @@ Read-only information that would crowd the page.
 
 ### Close buttons
 
-`PopoverClose` closes the popup from inside. <kbd>Esc</kbd> and clicking outside always work too.
+<ForReact>`PopoverClose`</ForReact><ForHtml>A `hui-popover-close` button</ForHtml> closes the popup from inside. <kbd>Esc</kbd> and clicking outside always work too.
 
 <ComponentPreview name="popover-with-close" previewClassName="h-auto min-h-[200px] sm:min-h-[200px]" />
 
@@ -101,7 +114,7 @@ A few choices. The button shows the current one, and the popup stays open while 
 
 ### Close after saving
 
-Control the popup with `open` and `onOpenChange` when your code has to close it. Save renames the workspace and closes the popup.
+<ForReact>Control the popup with `open` and `onOpenChange` when your code has to close it.</ForReact><ForHtml>Remove the `open` attribute when your code has to close the popup.</ForHtml> Save renames the workspace and closes the popup.
 
 <ComponentPreview name="popover-edit-name" previewClassName="h-auto min-h-[200px] sm:min-h-[200px]" />
 
@@ -114,9 +127,9 @@ Set `side` and `align`. Without enough room, the popup flips or shifts to stay o
 ## Anatomy
 
 <Anatomy title="Popover">
-  <AnatomyItem name="Popover" description="Holds the open state. Renders no element">
+  <AnatomyItem name="Popover" description="Holds the open state">
     <AnatomyItem name="PopoverTrigger" description="The button that opens it" />
-    <AnatomyItem name="PopoverPopup" description="The floating box. Includes its own portal and positioning">
+    <AnatomyItem name="PopoverPopup" description="The floating box. Positioning is built in">
       <AnatomyItem name="PopoverTitle" description="Names the popup" />
       <AnatomyItem name="PopoverDescription" description="Describes the popup" />
       <AnatomyItem name="PopoverClose" description="A button that closes it" />
@@ -126,15 +139,27 @@ Set `side` and `align`. Without enough room, the popup flips or shifts to stay o
 
 ## Behavior
 
+<ForReact>
+
 Focus moves to the first control inside, or to the popup when there is none or when it was opened by touch. On close, focus returns to the trigger. Tabbing past the last control leaves the popup and closes it.
 
 Use `modal` on the root when people must deal with the content first. `"trap-focus"` keeps Tab inside, and `true` also blocks the page and its scrolling. Both trap focus only if the popup contains a `PopoverClose`.
+
+</ForReact>
+
+<ForHtml>
+
+Focus moves to the first control inside, or to the popup when there is none. Add `autofocus` to a control to start there instead. On close, focus returns to the trigger. Tabbing past the last control leaves the popup and closes it.
+
+A popover never blocks the page. Use [Dialog](/docs/components/dialog) when people must deal with the content first.
+
+</ForHtml>
 
 A popup taller than the screen scrolls inside itself.
 
 ## Accessibility
 
-The popup has the `dialog` role, named by `PopoverTitle` and described by `PopoverDescription`. The trigger announces whether it is open.
+The popup has the `dialog` role, named by its title and described by its description. The trigger announces whether it is open.
 
 | Key | What it does |
 | --- | --- |
@@ -142,7 +167,7 @@ The popup has the `dialog` role, named by `PopoverTitle` and described by `Popov
 | <kbd>Tab</kbd> | Moves through the controls, then on to the page |
 | <kbd>Esc</kbd> | Closes it and returns to the trigger |
 
-Always include a title, with the `sr-only` class if the design has none. Give icon-only triggers and close buttons an `aria-label`.
+Always include a title<ForReact>, with the `sr-only` class</ForReact><ForHtml>, with the `hidden` attribute</ForHtml> if the design has none. Give icon-only triggers and close buttons an `aria-label`.
 
 ## Don't do this
 
@@ -168,6 +193,26 @@ Always include a title, with the `sr-only` class if the design has none. Give ic
 </AlertDialogPopup>
 ```
 
+```html portable
+<!-- Bad -->
+<div class="hui-popover-content">
+  <h2 class="hui-popover-title">Delete project?</h2>
+  <button class="hui-button" type="button" data-variant="destructive">Delete</button>
+</div>
+```
+
+```html portable
+<!-- Good -->
+<div class="hui-alert-dialog-popup">
+  <h2 class="hui-alert-dialog-title">Delete project?</h2>
+  <p class="hui-alert-dialog-description">This can’t be undone.</p>
+  <div class="hui-alert-dialog-footer">
+    <button class="hui-button hui-alert-dialog-close" type="button" data-variant="ghost">Cancel</button>
+    <button class="hui-button" type="button" data-variant="destructive">Delete</button>
+  </div>
+</div>
+```
+
 A stray click outside closes a popover. Use [Alert Dialog](/docs/components/alert-dialog), which waits for an answer.
 
 ### Leaving out the title
@@ -185,6 +230,21 @@ A stray click outside closes a popover. Use [Alert Dialog](/docs/components/aler
   <PopoverTitle>Opacity</PopoverTitle>
   <Slider defaultValue={40} aria-label="Opacity" />
 </PopoverPopup>
+```
+
+```html portable
+<!-- Bad -->
+<div class="hui-popover-content">
+  <hui-slider class="hui-slider" value="40" aria-label="Opacity"></hui-slider>
+</div>
+```
+
+```html portable
+<!-- Good -->
+<div class="hui-popover-content">
+  <h2 class="hui-popover-title">Opacity</h2>
+  <hui-slider class="hui-slider" value="40" aria-label="Opacity"></hui-slider>
+</div>
 ```
 
 Screen readers announce "dialog" and nothing else.

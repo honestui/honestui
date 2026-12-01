@@ -1,0 +1,39 @@
+{
+  "tag": "hui-menu",
+  "component": "menu",
+  "module": "menu",
+  "summary": "A list of actions or settings that opens from a button.",
+  "attributes": [
+    { "name": "open", "type": "boolean", "default": false, "description": "Whether the menu is open." },
+    { "name": "side", "type": "\"top\" | \"bottom\" | \"left\" | \"right\"", "default": "bottom", "description": "The side of the trigger it opens on. It flips when there is no room." },
+    { "name": "align", "type": "\"start\" | \"center\" | \"end\"", "default": "center", "description": "How it lines up with the trigger." },
+    { "name": "side-offset", "type": "number", "default": 4, "description": "Gap from the trigger, in pixels." },
+    { "name": "align-offset", "type": "number", "default": 0, "description": "Shift along the trigger's edge, in pixels." },
+    { "name": "open-on-hover", "type": "boolean", "default": false, "description": "Also open when the pointer rests on the trigger." }
+  ],
+  "properties": [
+    { "name": "open", "type": "boolean", "description": "Whether the menu is open." }
+  ],
+  "methods": [
+    { "name": "show()", "description": "Open the menu." },
+    { "name": "close()", "description": "Close the menu." }
+  ],
+  "events": [
+    { "name": "select", "detail": "{ value: string, item: HTMLElement }", "cancelable": true, "description": "An item was chosen, before anything changes. `value` is the item's `data-value`, or its text. Call `preventDefault()` to leave the menu open and the item as it is." },
+    { "name": "change", "detail": "{ value: string, checked?: boolean }", "description": "A checkbox or radio item changed. `checked` is set for checkbox items." },
+    { "name": "before-toggle", "detail": "{ open: boolean, reason: string }", "cancelable": true, "description": "A person is about to open or close the menu. `reason` is `\"trigger\"`, `\"keyboard\"`, `\"select\"`, `\"hover\"`, `\"tab\"`, `\"outside\"`, or `\"escape\"`. Call `preventDefault()` to stop it." },
+    { "name": "toggle", "detail": "{ open: boolean }", "description": "The menu opened, or finished closing. Also fires when a script changes `open`." }
+  ],
+  "partAttributes": [
+    { "part": "menu-item", "name": "data-value", "type": "string", "description": "The value in the `select` event. The item's text is used when you leave this out." },
+    { "part": "menu-item", "name": "data-label", "type": "string", "description": "The text matched by typing, if it differs from the visible text." },
+    { "part": "menu-item", "name": "data-disabled", "type": "boolean", "description": "Makes the item unavailable. On a `button`, use `disabled`." },
+    { "part": "menu-item", "name": "close-on-click", "type": "\"true\" | \"false\"", "description": "Whether choosing the item closes the menu. Plain items close it. Checkbox and radio items keep it open." },
+    { "part": "menu-checkbox-item", "name": "data-checked", "type": "boolean", "description": "The setting is on. The element keeps it up to date." },
+    { "part": "menu-radio-item", "name": "data-checked", "type": "boolean", "description": "This option is the chosen one in its `hui-menu-radio-group`." },
+    { "part": "menu-checkbox-item", "name": "data-menu-check", "type": "boolean", "description": "On a `span` before the label: holds your check icon, which shows only while the item is on. Wrap the label in its own `span`. Works in radio items too." },
+    { "part": "menu-item", "name": "data-inset", "type": "boolean", "description": "Indents the text to line up with items that have a check or icon." }
+  ],
+  "parts": ["menu-trigger", "menu-positioner", "menu-popup", "menu-group", "menu-label", "menu-item", "menu-shortcut", "menu-checkbox-item", "menu-radio-group", "menu-radio-item", "menu-separator", "menu-sub-trigger", "menu-sub-content"],
+  "example": "<hui-menu class=\"hui-menu\" align=\"start\">\n  <button class=\"hui-button hui-menu-trigger\" type=\"button\" data-variant=\"secondary\">Project</button>\n  <div class=\"hui-menu-popup\">\n    <button class=\"hui-menu-item\" type=\"button\" data-value=\"rename\">Rename</button>\n    <button class=\"hui-menu-item\" type=\"button\" data-value=\"duplicate\">Duplicate</button>\n    <div class=\"hui-menu-separator\" role=\"separator\"></div>\n    <button class=\"hui-menu-item\" type=\"button\" data-value=\"delete\" data-variant=\"destructive\">Delete</button>\n  </div>\n</hui-menu>"
+}

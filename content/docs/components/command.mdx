@@ -88,16 +88,40 @@ export function WorkspaceCommands({
 }
 ```
 
+<ForReact>
+
 - `onClick` runs for both a click and <kbd>Enter</kbd>.
 - Items match on their visible text. Set `value` to match on other words instead.
 - `CommandInput` takes focus when it appears. Set `autoFocus={false}` when the list is part of a page.
 - Put `CommandEmpty` inside `CommandContent`. It shows itself only when nothing matches.
 
+</ForReact>
+
+<ForHtml>
+
+- Listen for `select`. It fires for both a click and <kbd>Enter</kbd>, and `event.detail.value` is the command's `data-value`.
+- Call `event.preventDefault()` in that listener. Otherwise the command's name is written into the search field.
+- Commands match on their visible text. Set `data-label` to match on other words instead.
+- The element adds the search field and an empty message when you leave them out. Put your own `hui-command-empty` inside `hui-command-content`.
+
+```html portable
+<script>
+  const commands = document.querySelector("hui-command");
+  commands.addEventListener("select", (event) => {
+    if (event.target !== commands) return;
+    event.preventDefault();
+    if (event.detail.value === "settings") window.location.href = "/settings";
+  });
+</script>
+```
+
+</ForHtml>
+
 ## Examples
 
 ### Command palette
 
-The palette opens from a button or <kbd>⌘K</kbd> / <kbd>Ctrl</kbd>+<kbd>K</kbd> and closes after each command. Keep the button: it is how people discover the shortcut.
+The palette opens from a button or <kbd>⌘K</kbd> / <kbd>Ctrl</kbd>+<kbd>K</kbd> and closes after each command. <ForHtml>`hui-command-dialog` opens it: put the button and the panel inside, and set `hotkey="mod+k"`. Call `close()` on it when a command runs. </ForHtml>Keep the button: it is how people discover the shortcut.
 
 <ComponentPreview name="command-dialog" previewClassName="min-h-56 sm:min-h-56" />
 
@@ -116,15 +140,19 @@ The size changes only the search field. Large is the default.
 ## Anatomy
 
 <Anatomy title="Command">
-  <AnatomyItem name="CommandDialog" description="Optional. Holds the palette's open state">
+  <AnatomyItem name="CommandDialog" html="<hui-command-dialog>" description="Optional. Holds the palette's open state">
     <AnatomyItem name="CommandDialogTrigger" description="The button that opens it" />
-    <AnatomyItem name="CommandDialogContent" description="The floating panel, with a hidden title. Put Command inside" />
+    <ForReact><AnatomyItem name="CommandDialogContent" description="The floating panel, with a hidden title. Put Command inside" /></ForReact>
+    <ForHtml><AnatomyItem name="CommandDialogContent" description="The floating panel">
+      <AnatomyItem name="CommandDialogTitle" description="A title that only screen readers see" />
+    </AnatomyItem></ForHtml>
   </AnatomyItem>
   <AnatomyItem name="Command" description="Holds the search text">
     <AnatomyItem name="CommandInput" description="The search field" />
     <AnatomyItem name="CommandContent" description="The results. Scrolls after 320px">
       <AnatomyItem name="CommandEmpty" description="Shown when nothing matches" />
-      <AnatomyItem name="CommandGroup" description="Related commands, with a CommandLabel" />
+      <ForReact><AnatomyItem name="CommandGroup" description="Related commands, with a CommandLabel" /></ForReact>
+      <ForHtml><AnatomyItem name="CommandGroup" description="Related commands, with a hui-command-label" /></ForHtml>
       <AnatomyItem name="CommandItem" description="One command" />
       <AnatomyItem name="CommandSeparator" description="A line between groups" />
     </AnatomyItem>
@@ -135,7 +163,7 @@ The size changes only the search field. Large is the default.
 
 The first result is always highlighted, so <kbd>Enter</kbd> has a target. While someone is searching, group labels and separators disappear and the matches form one list.
 
-Matching is a case-insensitive text search. To match another way, pass `items` and `filter` to `Command` and a render function to `CommandContent`. Base UI then does the filtering, and you render the empty message yourself.
+Matching is a case-insensitive text search. <ForReact>To match another way, pass `items` and `filter` to `Command` and a render function to `CommandContent`. Base UI then does the filtering, and you render the empty message yourself.</ForReact><ForHtml>To match another way, set the `filter` property to a function that takes the search text and a command, and returns whether to show it.</ForHtml>
 
 ## Accessibility
 
@@ -143,9 +171,20 @@ The field is announced as a combobox and the results as its list. Focus stays in
 
 You need to:
 
+<ForReact>
+
 - Set `aria-label` on `CommandInput` when the list covers one area, such as "Search billing actions". The default is "Search commands".
 - Set `title` on `CommandDialogContent`. Screen readers announce it when the palette opens.
 - Remove your global shortcut listener when the component unmounts, as the [Command palette](#command-palette) example does.
+
+</ForReact>
+
+<ForHtml>
+
+- Set `aria-label` on `hui-command`, such as "Search billing actions". Without it, the placeholder is the name.
+- Put a `hui-command-dialog-title` in the panel. Screen readers announce it when the palette opens.
+
+</ForHtml>
 - Keep labels short. Long ones are cut off with an ellipsis.
 
 | Key | Result |
@@ -166,6 +205,16 @@ You need to:
 ```tsx
 // Good
 <CommandItem onClick={() => setConfirmOpen(true)}>Delete workspace…</CommandItem>
+```
+
+```html portable
+<!-- Bad, when this deletes at once -->
+<div class="hui-command-item" data-value="delete">Delete workspace</div>
+```
+
+```html portable
+<!-- Good, when this opens a confirmation -->
+<div class="hui-command-item" data-value="confirm-delete">Delete workspace…</div>
 ```
 
 A few letters and <kbd>Enter</kbd> are enough to run a command by accident. Open an [Alert Dialog](/docs/components/alert-dialog) first.

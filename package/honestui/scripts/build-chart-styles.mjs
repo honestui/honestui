@@ -6,7 +6,7 @@ import postcss from "postcss"
 
 const packageRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..")
 const inputPath = path.join(packageRoot, "src", "charts.css")
-const outputPath = path.join(packageRoot, "dist", "charts.css")
+const outputPath = path.join(process.env.HUI_HTML_OUT ?? path.join(packageRoot, "dist"), "charts.css")
 const input = await readFile(inputPath, "utf8")
 const result = await postcss([tailwindcss()]).process(input, {
   from: inputPath,

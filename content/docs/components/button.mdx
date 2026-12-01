@@ -57,7 +57,18 @@ import { Button } from "@/components/ui/button";
 <Button onClick={publish}>Publish</Button>
 ```
 
+<ForReact>
+
 Buttons use `type="button"` unless you change it. Set `type="submit"` on the button that submits a form.
+
+</ForReact>
+
+<ForHtml>
+
+- Write `type="button"` on every button except the one that submits a form. Without a type, a button inside a form submits it.
+- Set the look with `data-variant` and the height with `data-size`.
+
+</ForHtml>
 
 Name the action: "Save changes" and "Delete project" say more than "Submit" and "OK".
 
@@ -116,7 +127,7 @@ Create profile submits the form, and so does <kbd>Enter</kbd> in the field. Canc
 
 ### Link that looks like a button
 
-Pass a link to `render`. People can open it in a new tab and see where it goes.
+<ForReact>Pass a link to `render`.</ForReact><ForHtml>Put the `hui-button` class on an `<a>`.</ForHtml> People can open it in a new tab and see where it goes.
 
 <ComponentPreview
   name="button-with-link"
@@ -134,7 +145,7 @@ Labels stay on one line and the button grows. If you cannot control the length, 
 
 ## Anatomy
 
-A button is one element that holds a label and up to two icons. With `render` or `asChild` it takes on another element and keeps its look.
+A button is one element that holds a label and up to two icons. <ForReact>With `render` or `asChild` it takes on another element and keeps its look.</ForReact><ForHtml>The `hui-button` class works on a `<button>` or an `<a>`.</ForHtml>
 
 ## Accessibility
 
@@ -146,7 +157,7 @@ A button is one element that holds a label and up to two icons. With `render` or
 - Mark icons `aria-hidden="true"` when there is a label.
 - Announce the result of a background action in an `aria-live="polite"` region.
 - On touch screens, leave space around `xs`, `sm`, and `icon-sm` buttons. They look smaller than 44px, but take taps across that size, and the areas of two close buttons overlap.
-- Spacing flips in right-to-left layouts. Arrow icons do not, so add `rtl:rotate-180`.
+- Spacing flips in right-to-left layouts. Arrow icons do not, <ForReact>so add `rtl:rotate-180`.</ForReact><ForHtml>so turn them with `rotate: 180deg` under `[dir="rtl"]` in your CSS.</ForHtml>
 
 ## Don't do this
 
@@ -160,6 +171,16 @@ A button is one element that holds a label and up to two icons. With `render` or
 ```tsx
 // Good
 <Button render={<Link href="/settings" />}>Settings</Button>
+```
+
+```html portable
+<!-- Bad -->
+<button class="hui-button" type="button" onclick="location.href = '/settings'">Settings</button>
+```
+
+```html portable
+<!-- Good -->
+<a class="hui-button" href="/settings">Settings</a>
 ```
 
 People cannot open it in a new tab, and screen readers do not list it as a link.
@@ -177,6 +198,23 @@ People cannot open it in a new tab, and screen readers do not list it as a link.
   {pending && <LoaderCircle className="motion-safe:animate-spin" aria-hidden="true" />}
   Save changes
 </Button>
+```
+
+```html portable
+<!-- Bad -->
+<button class="hui-button" type="submit" disabled>Loading…</button>
+```
+
+```html portable
+<!-- Good -->
+<button class="hui-button" type="submit" disabled aria-busy="true">
+  <span class="hui-spinner" aria-hidden="true">
+    <svg class="hui-spinner-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round">
+      <path d="M21 12a9 9 0 1 1-6.219-8.56" />
+    </svg>
+  </span>
+  Save changes
+</button>
 ```
 
 The label is what tells people which action is running.

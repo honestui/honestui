@@ -1,0 +1,37 @@
+{
+  "tag": "hui-slider",
+  "component": "slider",
+  "module": "slider",
+  "summary": "A track with one handle, or two for a range. Each handle holds a native range input. Anything you put inside appears above the track.",
+  "attributes": [
+    { "name": "value", "type": "string", "description": "The value. With `multiple`, two numbers with a comma, such as `120,340`." },
+    { "name": "multiple", "type": "boolean", "default": false, "description": "Adds a second handle for a range." },
+    { "name": "name", "type": "string", "description": "The name it submits under. A range submits two values with this name." },
+    { "name": "min", "type": "number", "default": 0, "description": "The lowest value." },
+    { "name": "max", "type": "number", "default": 100, "description": "The highest value." },
+    { "name": "step", "type": "number", "default": 1, "description": "How far each step moves." },
+    { "name": "min-steps-between-values", "type": "number", "default": 0, "description": "How many steps the handles of a range stay apart." },
+    { "name": "orientation", "type": "\"horizontal\" | \"vertical\"", "default": "horizontal", "description": "Direction of the track. A vertical slider fills the height of its parent." },
+    { "name": "size", "type": "\"large\" | \"small\"", "default": "large", "description": "Size of the handle." },
+    { "name": "disabled", "type": "boolean", "default": false, "description": "Blocks changes and focus, and leaves it out of the form." },
+    { "name": "show-value", "type": "boolean", "default": false, "description": "Shows the value above the handle." },
+    { "name": "format", "type": "JSON", "description": "`Intl.NumberFormat` options, such as `{\"style\":\"percent\"}`. Screen readers hear the formatted value." },
+    { "name": "locale", "type": "string", "description": "The locale for the format. The browser's is used when you leave it out." },
+    { "name": "aria-label", "type": "string", "default": "Value", "description": "The name of a single handle, when there is no visible label." },
+    { "name": "thumb-labels", "type": "JSON", "description": "A name for each handle, such as `[\"Minimum price\",\"Maximum price\"]`." }
+  ],
+  "properties": [
+    { "name": "value", "type": "number | number[]", "description": "The value, or both values with `multiple`." }
+  ],
+  "events": [
+    { "name": "input", "detail": "{ value: number | number[] }", "description": "The value changed, including during a drag." },
+    { "name": "change", "detail": "{ value: number | number[] }", "description": "A drag ended, or a key changed the value." }
+  ],
+  "partAttributes": [
+    { "part": "slider-value", "name": "data-format", "type": "\"number\" | \"percent\" | \"minutes\"", "description": "Fills this `<output>` with the value. `percent` adds % and `minutes` adds min. Without it, the element leaves the text alone." },
+    { "part": "slider-value", "name": "data-format-suffix", "type": "string", "description": "Text to add after the value, such as ` kbps`." }
+  ],
+  "model": {"attribute": "value", "event": "input", "detail": "value", "initial": 40},
+  "parts": ["slider", "slider-value", "slider-control", "slider-track", "slider-indicator", "slider-thumb", "slider-thumb-visual", "slider-thumb-label"],
+  "example": "<hui-field class=\"hui-field\">\n  <hui-slider class=\"hui-slider\" name=\"volume\" value=\"40\">\n    <div style=\"display: flex; justify-content: space-between; margin-bottom: 8px\">\n      <label class=\"hui-field-label\">Volume</label>\n      <output class=\"hui-slider-value\" aria-live=\"off\" data-format=\"number\">40</output>\n    </div>\n  </hui-slider>\n</hui-field>"
+}

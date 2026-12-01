@@ -1,0 +1,21 @@
+{
+  "tag": "hui-radio",
+  "component": "radio-group",
+  "module": "radio-group",
+  "summary": "One option. Put an `<input type=\"radio\">` inside it, or set `value` and the element adds one.",
+  "attributes": [
+    { "name": "value", "type": "string", "default": "on", "description": "The value this option sets." },
+    { "name": "disabled", "type": "boolean", "default": false, "description": "Makes this option unavailable." },
+    { "name": "aria-label, aria-labelledby, aria-describedby, aria-invalid", "type": "string", "description": "Copied to the native input. `aria-invalid=\"true\"` also adds the invalid style." }
+  ],
+  "properties": [
+    { "name": "checked", "type": "boolean", "description": "Whether this option is chosen. In a group, set the group's `value` instead." },
+    { "name": "disabled", "type": "boolean", "description": "Whether it is disabled." },
+    { "name": "value", "type": "string", "description": "The value this option sets." }
+  ],
+  "events": [
+    { "name": "change", "detail": "{ checked: boolean, value: string }", "description": "This option was chosen. In a group, listen on the group." }
+  ],
+  "parts": ["radio", "radio-indicator"],
+  "example": "<label class=\"hui-label\">\n  <hui-radio value=\"next\"></hui-radio>\n  Next.js\n</label>"
+}

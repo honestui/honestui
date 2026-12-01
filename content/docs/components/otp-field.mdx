@@ -66,19 +66,32 @@ export function CodeField() {
 }
 ```
 
+<ForReact>
+
 `length` is required. Without children, the field draws that many boxes. The whole code submits as one value under the field's `name`.
+
+</ForReact>
+
+<ForHtml>
+
+- The element draws one box per character. `length` is 6 when you leave it out.
+- The whole code submits as one value under `name`. Set it on `hui-otp-field`, or on the `hui-field` around it.
+- The boxes need the script. If the form must work without it, use one [Input](/docs/components/input) with `autocomplete="one-time-code"`.
+- The browser does not check that the code is complete. Check its length when the form submits.
+
+</ForHtml>
 
 ## Examples
 
 ### Grouped
 
-Two joined groups with a dash between. Every box after the first needs its own `aria-label`.
+Two joined groups with a dash between. <ForReact>Every box after the first needs its own `aria-label`.</ForReact><ForHtml>Write the boxes yourself. The element adds an `aria-label` to each one that has none.</ForHtml>
 
 <ComponentPreview name="otp-field-grouped" previewClassName="h-auto min-h-[200px] sm:min-h-[200px]" />
 
 ### Sizes
 
-Set `size` on the root. The heights match inputs and buttons.
+Set `size` on <ForReact>the root</ForReact><ForHtml>`hui-otp-field`</ForHtml>. The heights match inputs and buttons.
 
 <ComponentPreview name="otp-field-sizes" previewClassName="h-auto min-h-[200px] sm:min-h-[200px]" />
 
@@ -90,13 +103,23 @@ Set `size` on the root. The heights match inputs and buttons.
 
 ### Letters and numbers
 
+<ForReact>
+
 `validationType="alphanumeric"` accepts letters, and `normalizeValue` makes them uppercase.
+
+</ForReact>
+
+<ForHtml>
+
+`validation-type="alphanumeric"` accepts letters, and `normalize="uppercase"` makes them uppercase.
+
+</ForHtml>
 
 <ComponentPreview name="otp-field-alphanumeric" previewClassName="h-auto min-h-[220px] sm:min-h-[220px]" />
 
 ### Check as soon as it's complete
 
-`onValueComplete` runs when the last box is filled. The field is read-only while the code is checked.
+<ForReact>`onValueComplete` runs when the last box is filled.</ForReact><ForHtml>`change` fires when every box is full.</ForHtml> The field is read-only while the code is checked.
 
 <ComponentPreview name="otp-field-auto-verify" previewClassName="h-auto min-h-[220px] sm:min-h-[220px]" />
 
@@ -108,7 +131,7 @@ The code stays in place so people can fix it, and the error says what to do. Her
 
 ## Anatomy
 
-<Anatomy title="OTPField">
+<Anatomy title="OTP Field">
   <AnatomyItem name="OTPField" description="Holds the value and length">
     <AnatomyItem name="OTPFieldGroup" description="Optional. Joins its boxes together">
       <AnatomyItem name="OTPFieldInput" description="One box for one character" />
@@ -119,7 +142,9 @@ The code stays in place so people can fix it, and the error says what to do. Her
 
 ## Accessibility
 
-The boxes share one Tab stop. The default code type opens the number keypad on phones, and characters that aren't allowed are never entered. Boxes drawn for you are named "Character 2 of 6" and so on.
+The boxes share one Tab stop. The default code type opens the number keypad on phones, and characters that aren't allowed are never entered. Boxes drawn for you are named "Character 2 of 6" and so on<ForHtml>, or "Digit 2 of 6" for a number code outside a field</ForHtml>.
+
+<ForReact>
 
 | Key | What it does |
 | --- | --- |
@@ -128,11 +153,22 @@ The boxes share one Tab stop. The default code type opens the number keypad on p
 | <kbd>End</kbd> <kbd>↓</kbd> | Goes to the next empty box, or the last box |
 | <kbd>Backspace</kbd> | Deletes and moves back |
 
+</ForReact>
+
+<ForHtml>
+
+| Key | What it does |
+| --- | --- |
+| <kbd>←</kbd> <kbd>→</kbd> | Moves to the previous or next box |
+| <kbd>Backspace</kbd> | Deletes the character. In an empty box, moves back and deletes that one |
+
+</ForHtml>
+
 You must:
 
-- Label the field with `FieldLabel`, or a `label` whose `htmlFor` matches the root `id`. The first box takes this label.
-- Say how long the code is and where it was sent, in a `FieldDescription`.
-- Report a wrong code in words with `FieldError`.
+- Label the field with <ForReact>`FieldLabel`, or a `label` whose `htmlFor` matches the root `id`</ForReact><ForHtml>`hui-field-label` in a `hui-field`</ForHtml>. The first box takes this label.<ForHtml> Without one, set `aria-label` on `hui-otp-field` to name the group.</ForHtml>
+- Say how long the code is and where it was sent, in a <ForReact>`FieldDescription`</ForReact><ForHtml>`hui-field-description`</ForHtml>.
+- Report a wrong code in words with <ForReact>`FieldError`</ForReact><ForHtml>`hui-field-error`</ForHtml>.
 
 ## Don't do this
 
@@ -153,7 +189,32 @@ You must:
 <OTPField length={4} />
 ```
 
+```html portable
+<!-- Bad -->
+<hui-otp-field class="hui-otp-field" name="code" length="4">
+  <input class="hui-otp-field-input" aria-label="Digit">
+  <input class="hui-otp-field-input" aria-label="Digit">
+  <input class="hui-otp-field-input" aria-label="Digit">
+  <input class="hui-otp-field-input" aria-label="Digit">
+</hui-otp-field>
+```
+
+```html portable
+<!-- Good -->
+<hui-otp-field class="hui-otp-field" name="code" length="4"></hui-otp-field>
+```
+
+<ForReact>
+
 Screen readers can't tell which box has focus. Let the field draw the boxes, or number each one after the first with `aria-label`.
+
+</ForReact>
+
+<ForHtml>
+
+The element can only number boxes that have no label. Leave `aria-label` off, or give every box its own number.
+
+</ForHtml>
 
 ### Clearing a wrong code
 
@@ -165,6 +226,23 @@ if (!accepted) setCode("");
 ```tsx
 // Good
 if (!accepted) setError("That code didn’t match. Check the latest message.");
+```
+
+```html portable
+<!-- Bad -->
+<script type="module">
+  if (!accepted) document.querySelector("hui-otp-field").value = "";
+</script>
+```
+
+```html portable
+<!-- Good -->
+<script type="module">
+  if (!accepted) {
+    document.querySelector(".hui-field-error").textContent = "That code didn’t match. Check the latest message.";
+    document.querySelector("hui-field").setAttribute("invalid", "true");
+  }
+</script>
 ```
 
 People need to see what they typed to find the mistake.
@@ -179,6 +257,18 @@ People need to see what they typed to find the mistake.
 ```tsx
 // Good
 <Input type="password" autoComplete="current-password" />
+```
+
+```html portable
+<!-- Bad -->
+<hui-otp-field class="hui-otp-field" name="password" length="12" validation-type="alphanumeric" mask></hui-otp-field>
+```
+
+```html portable
+<!-- Good -->
+<span class="hui-input-control">
+  <input class="hui-input" type="password" name="password" autocomplete="current-password">
+</span>
 ```
 
 Passwords vary in length, and password managers expect one input.

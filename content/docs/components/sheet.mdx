@@ -84,9 +84,22 @@ import {
 </Sheet>
 ```
 
+<ForReact>
+
 - Every sheet needs a `SheetTitle`. It names the panel for screen readers.
 - The header and footer have their own padding. Add padding to the body.
 - To open or close from code, pass `open` and `onOpenChange` to `Sheet`. The demo at the top uses this to close after saving.
+
+</ForReact>
+
+<ForHtml>
+
+- Every sheet needs a `hui-sheet-title`. It names the panel for screen readers.
+- The header and footer have their own padding. Add padding to the body.
+- The element adds the backdrop, the close button, and a native `<dialog>` around your panel.
+- A button with `hui-sheet-close` closes the sheet. To open or close it from code, set the `open` attribute, or call `show()` and `close()`. The demo at the top does this after saving.
+
+</ForHtml>
 
 ## Examples
 
@@ -104,7 +117,7 @@ A short summary with one full-width action.
 
 ### Filters without blocking the page
 
-`modal={false}`, `disablePointerDismissal`, and `showBackdrop={false}` together keep the page usable while the panel is open. Use this for filters that update a list next to them.
+<ForReact>`modal={false}`, `disablePointerDismissal`, and `showBackdrop={false}`</ForReact><ForHtml>`modal="false"`, `disable-pointer-dismissal`, and `backdrop="false"`</ForHtml> together keep the page usable while the panel is open. Use this for filters that update a list next to them.
 
 <ComponentPreview name="sheet-filters" previewClassName="min-h-48 sm:min-h-48" />
 
@@ -145,8 +158,21 @@ A sheet is a modal dialog by default. Focus moves into it, the page behind stops
 | <kbd>Tab</kbd> / <kbd>Shift</kbd> <kbd>Tab</kbd> | Move between controls inside the panel |
 | <kbd>Escape</kbd> | Close |
 
+<ForReact>
+
 - Use `initialFocus` on `SheetPopup` when the first control is not the right place to start.
 - If you set `showCloseButton={false}`, add your own `SheetClose`.
+
+</ForReact>
+
+<ForHtml>
+
+- Add `autofocus` to a control when the first one is not the right place to start.
+- If you set `dismiss-button="false"`, add your own `hui-sheet-close` button.
+- With `modal="false"`, <kbd>Escape</kbd> closes the sheet only while focus is inside it.
+
+</ForHtml>
+
 - `side="left"` and `side="right"` do not flip in right-to-left layouts. Choose the side for each direction.
 
 ## Don't do this
@@ -174,6 +200,27 @@ A sheet is a modal dialog by default. Focus moves into it, the page behind stops
 </AlertDialogPopup>
 ```
 
+```html portable
+<!-- Bad -->
+<div class="hui-sheet-popup">
+  <h2 class="hui-sheet-title">Delete workspace?</h2>
+  <button class="hui-button" type="button" data-variant="destructive">Delete</button>
+</div>
+```
+
+```html portable
+<!-- Good -->
+<div class="hui-alert-dialog-popup">
+  <div class="hui-alert-dialog-header">
+    <h2 class="hui-alert-dialog-title">Delete workspace?</h2>
+  </div>
+  <div class="hui-alert-dialog-footer">
+    <button class="hui-button hui-alert-dialog-close" type="button" data-variant="ghost">Cancel</button>
+    <button class="hui-button hui-alert-dialog-close" type="button" data-variant="destructive">Delete</button>
+  </div>
+</div>
+```
+
 A click outside closes a sheet, so people can dismiss the question without answering it.
 
 ### A panel without a title
@@ -193,7 +240,22 @@ A click outside closes a sheet, so people can dismiss the question without answe
 </SheetPopup>
 ```
 
-Screen readers announce only "dialog", with no hint of what opened. Add `className="sr-only"` to `SheetHeader` if the design has no visible title.
+```html portable
+<!-- Bad -->
+<div class="hui-sheet-popup">Filters</div>
+```
+
+```html portable
+<!-- Good -->
+<div class="hui-sheet-popup">
+  <div class="hui-sheet-header">
+    <h2 class="hui-sheet-title">Filters</h2>
+  </div>
+  Filters
+</div>
+```
+
+Screen readers announce only "dialog", with no hint of what opened. <ForReact>Add `className="sr-only"` to `SheetHeader` if the design has no visible title.</ForReact><ForHtml>If the design has no visible title, add `hidden` to the title and leave out the header.</ForHtml>
 
 ## API reference
 

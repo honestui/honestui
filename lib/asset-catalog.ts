@@ -1,6 +1,7 @@
 import type { AssetCollection } from "@/globals/constants/icon-categories";
 
 export interface AssetSummary {
+  id: string;
   exportName: string;
   name: string;
   variant: string;

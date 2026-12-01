@@ -1,0 +1,18 @@
+{
+  "tag": "hui-shader",
+  "module": "shaders",
+  "summary": "Draws a shader. Options are attributes, JSON inside the element, or the `options` property.",
+  "attributes": [
+    { "name": "name", "type": "string", "description": "The shader, such as `light-rays`. Each shader page shows its own." },
+    { "name": "height", "type": "number | string", "description": "Height of the shader. A number is in pixels. Without it, the content or the container must give a height." },
+    { "name": "shader-height", "type": "number", "description": "Sets the option named `height`, which only Aurora has." },
+    { "name": "data-layout", "type": "\"contents\"", "description": "Removes the element's own box, so a class in the `class-name` attribute sizes the shader. Leave out `height`." }
+  ],
+  "properties": [
+    { "name": "options", "type": "object | null", "default": "null", "description": "Options in camelCase. They replace the JSON and win over attributes. Functions and objects such as audio streams work here." }
+  ],
+  "events": [
+    { "name": "embed-error", "detail": "{ message: string }", "description": "The shader could not load or draw." }
+  ],
+  "example": "<hui-shader name=\"light-rays\" height=\"200\" rays-color=\"#5577ff\"></hui-shader>"
+}

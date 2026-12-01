@@ -13,7 +13,13 @@ description: A sales pipeline board where people move cards between stages by dr
 
 Kanban List shows cards grouped by stage. People drag a card to another stage, or focus it and move it with the arrow keys.
 
-The five stages are fixed: To call, Called, Trial booked, Signed, and Dropped. Use it for a sales or lead pipeline. If your process has other stages, edit the copied source, because stages cannot be renamed or added through props. For records with many fields, use a [Table](/docs/components/table).
+The five stages are fixed: To call, Called, Trial booked, Signed, and Dropped. Use it for a sales or lead pipeline. If your process has other stages, <ForReact>edit the copied source, because stages cannot be renamed or added through props.</ForReact><ForHtml>build your own board, because stages cannot be renamed or added.</ForHtml> For records with many fields, use a [Table](/docs/components/table).
+
+<ForHtml>
+
+Kanban List has no standard element with parts to write in HTML. It is only a self-contained embed, `<hui-kanban-list>`, which loads its own copy of React and draws the whole board from data you give it.
+
+</ForHtml>
 
 ## Installation
 
@@ -94,11 +100,59 @@ export function Pipeline() {
 
 Without `defaultItems`, the board shows built-in sample leads, as in the demo above.
 
+<ForHtml only="vue svelte angular">
+
+Set the `options` property, as the code above does. Where this page shows JSON, put the same data in `options`, because templates do not keep a `<script>` inside an element. Render the element once your data has loaded.
+
+</ForHtml>
+
+<ForHtml only="html rails django wordpress webflow">
+
+Put your items in JSON inside the element. Write the JSON in your template, or create the element in a script once the data has loaded:
+
+```html portable
+<hui-kanban-list>
+  <script type="application/json">
+    {
+      "ariaLabel": "Sales pipeline",
+      "defaultItems": [
+        {
+          "id": "priya",
+          "name": "Priya Shah",
+          "stage": "to-call",
+          "action": "+1 415 555 0117",
+          "note": "Asked for a team quote",
+          "age": "8m"
+        },
+        {
+          "id": "isla",
+          "name": "Isla Campbell",
+          "stage": "trial",
+          "action": "Tue, 10:30 AM",
+          "note": "Invite product and operations",
+          "age": "3h",
+          "booked": true
+        }
+      ]
+    }
+  </script>
+</hui-kanban-list>
+```
+
+</ForHtml>
+
+<ForHtml>
+
+- Listen for `items-change` and read `event.detail.items` to save the new order.
+- The board is not a form field, so send the items yourself.
+
+</ForHtml>
+
 ## Examples
 
 ### Show only some stages
 
-Pass `columns` to show a subset. Columns are 300 px wide by default and the board scrolls sideways. Here the `kanban-list--preview-two-columns` class makes two columns share the width instead.
+Set `columns` to show a subset. Columns are 300 px wide by default and the board scrolls sideways. Here the `kanban-list--preview-two-columns` class makes two columns share the width instead.
 
 <ComponentPreview
   name="kanban-list-kanban-demo"
@@ -108,27 +162,27 @@ Pass `columns` to show a subset. Columns are 300 px wide by default and the boar
 
 ### List view
 
-Set `view="list"` to stack the stages as rows. Use it in narrow places such as sidebars and phones. The list scrolls inside itself past 840 px; change that with the `--kanban-list-list-max-height` CSS variable. Here the `kanban-list--preview-scroll` class fills the parent's height.
+Set <ForReact>`view="list"`</ForReact><ForHtml>`"view": "list"`</ForHtml> to stack the stages as rows. Use it in narrow places such as sidebars and phones. The list scrolls inside itself past 840 px; change that with the `--kanban-list-list-max-height` CSS variable. Here the `kanban-list--preview-scroll` class fills the parent's height.
 
 <ComponentPreview
   name="kanban-list-list-demo"
-  title='kanban-list view="list"'
+  title="kanban-list list view"
   containerClassName="-mx-2 sm:-mx-20"
 />
 
 ### Save each move
 
-`onItemsChange` gives you the whole reordered array after every move. Move a lead and the saved order below the list updates. The Signed stage starts empty.
+<ForReact>`onItemsChange`</ForReact><ForHtml>The `items-change` event</ForHtml> gives you the whole reordered array after every move. Move a lead and the saved order below the list updates. The Signed stage starts empty.
 
 <ComponentPreview
   name="kanban-list-save-moves"
-  title="kanban-list onItemsChange"
+  title="kanban-list save moves"
   containerClassName="-mx-2 sm:-mx-20"
 />
 
 ## Anatomy
 
-`KanbanList` is one component with no parts to assemble. It renders a section per stage, with a heading, a count, and one button per item. Each card shows these fields:
+<ForReact>`KanbanList` is one component with no parts to assemble.</ForReact><ForHtml>`<hui-kanban-list>` has no parts to write.</ForHtml> It renders a section per stage, with a heading, a count, and one button per item. Each card shows these fields:
 
 | Field | Shown as |
 | --- | --- |
@@ -139,11 +193,11 @@ Set `view="list"` to stack the stages as rows. Use it in narrow places such as s
 
 ## Behavior
 
-- The component keeps its own order. `defaultItems` is read once, when it mounts, and later changes are ignored.
+- The board keeps its own order. `defaultItems` is read once, <ForReact>when it mounts</ForReact><ForHtml>when the element is first shown</ForHtml>, and later changes are ignored.
 - Stages always appear in pipeline order, whatever order you list them in `columns`.
 - Items in stages hidden by `columns` stay in the array you receive.
 - Dragging near an edge scrolls the board. Dropping outside it returns the card to where it started. So does a drag the system interrupts.
-- Clicking a card does nothing, and there is no click prop. Put an "open lead" action elsewhere.
+- Clicking a card does nothing, and there is no click <ForReact>prop</ForReact><ForHtml>event</ForHtml>. Put an "open lead" action elsewhere.
 - With reduced motion on, cards move into place at once and do not tilt.
 - In right-to-left layouts, the left and right arrow keys follow the direction on screen.
 
@@ -156,7 +210,7 @@ Each card is a button named with its title and stage, such as "Ava Rodriguez, To
 | <kbd>←</kbd> <kbd>→</kbd> | Moves the card to the end of the previous or next visible stage |
 | <kbd>↑</kbd> <kbd>↓</kbd> | Moves the card up or down within its stage |
 
-Left and right do not flip in right-to-left layouts. Set `ariaLabel` to name the board.
+Set `ariaLabel` to name the board.
 
 ## Don't do this
 
@@ -172,7 +226,26 @@ Left and right do not flip in right-to-left layouts. Set `ariaLabel` to name the
 <KanbanList key={leadsVersion} defaultItems={leads} onItemsChange={saveLeads} />
 ```
 
-New items passed to a mounted board are ignored. Change the `key` when fresh data from the server should replace what is on screen.
+```html portable
+<!-- Bad -->
+<script>
+  const board = document.querySelector("hui-kanban-list");
+  board.options = { defaultItems: newLeads };
+</script>
+```
+
+```html portable
+<!-- Good -->
+<script>
+  const oldBoard = document.querySelector("hui-kanban-list");
+  const newBoard = document.createElement("hui-kanban-list");
+  newBoard.options = { defaultItems: newLeads };
+  newBoard.addEventListener("items-change", saveLeads);
+  oldBoard.replaceWith(newBoard);
+</script>
+```
+
+<ForReact>New items passed to a mounted board are ignored. Change the `key` when fresh data from the server should replace what is on screen.</ForReact><ForHtml>New items given to a board that is already on screen are ignored. Replace the element when fresh data from the server should replace what is on screen.</ForHtml>
 
 ### Using columns in a narrow space
 
@@ -190,9 +263,27 @@ New items passed to a mounted board are ignored. Change the `key` when fresh dat
 </div>
 ```
 
+```html portable
+<!-- Bad -->
+<div style="width: 16rem">
+  <hui-kanban-list></hui-kanban-list>
+</div>
+```
+
+```html portable
+<!-- Good -->
+<div style="width: 100%">
+  <hui-kanban-list>
+    <script type="application/json">{ "view": "list" }</script>
+  </hui-kanban-list>
+</div>
+```
+
 Columns keep their width, so people have to scroll sideways to see a second stage. Use the list view.
 
 ## API reference
+
+<ForReact>
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
@@ -204,3 +295,21 @@ Columns keep their width, so people have to scroll sideways to see a second stag
 | `className` | `string` | none | Classes for the outer element. |
 
 `KanbanListItem` is `{ id, name, stage, action, note, age, booked? }`. Every field is a string except `booked`, a boolean. `KanbanListStage` is `"to-call" | "called" | "trial" | "signed" | "dropped"`. Both types are exported, along with `KanbanListProps` and `KanbanListView`.
+
+</ForReact>
+
+<ForHtml>
+
+**Options of `<hui-kanban-list>`**
+
+| Option | Type | Default | Description |
+| --- | --- | --- | --- |
+| `defaultItems` | list of items | sample leads | Starting items, read once. |
+| `columns` | list of stages | all five | Stages to show. |
+| `view` | `"kanban" \| "list"` | `"kanban"` | Columns side by side, or rows stacked by stage. |
+| `ariaLabel` | `string` | `"Kanban list"` | Accessible name for the board. |
+| `className` | `string` | none | Classes for the outer element. |
+
+An item is `{ id, name, stage, action, note, age, booked? }`. Every field is a string except `booked`, a boolean. A stage is `"to-call"`, `"called"`, `"trial"`, `"signed"`, or `"dropped"`.
+
+</ForHtml>

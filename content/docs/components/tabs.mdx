@@ -67,33 +67,45 @@ import { Tabs, TabsList, TabsPanel, TabsTab } from "@/components/ui/tabs";
 </Tabs>
 ```
 
+<ForReact>
+
 - Each `TabsTab` value needs a `TabsPanel` with the same value.
 - Set `defaultValue`. Without it, no tab with a text value starts out selected.
+
+</ForReact>
+
+<ForHtml>
+
+- Each tab needs a panel with the same `data-value`.
+- Set `value` on `<hui-tabs>` to choose the first tab. Without it, the first tab that is not disabled is selected.
+- The element adds the roles, the keyboard movement, and the sliding marker. Add `hidden` to the panels that start closed, so they do not all show before the script loads.
+
+</ForHtml>
 - Tabs share the width of the list evenly. Labels stay on one line and are cut off when they do not fit, so keep them to one or two words.
 
 ## Examples
 
 ### Variants
 
-Default is a filled track. Standalone gives each tab its own border. Underline is the quietest and suits the top of a page.
+Default is a filled track. Standalone gives each tab its own border. Underline is the quietest and suits the top of a page.<ForHtml> Set `data-variant` on `hui-tabs-list` to `standalone`, or to `plain` for underline.</ForHtml>
 
 <ComponentPreview name="tabs-variants" />
 
 ### Sizes
 
-Small and medium fit dense panels. Large is the default.
+Small and medium fit dense panels. Large is the default.<ForHtml> Set `data-size` on `<hui-tabs>`.</ForHtml>
 
 <ComponentPreview name="tabs-sizes" />
 
 ### Icons, counts, and a disabled tab
 
-Put an icon or a badge next to the label. A disabled tab can be reached with the arrow keys but not opened.
+Put an icon or a badge next to the label. <ForReact>A disabled tab can be reached with the arrow keys but not opened.</ForReact><ForHtml>Add `disabled` to a tab to make it unavailable. The arrow keys skip it.</ForHtml>
 
 <ComponentPreview name="tabs-with-icons" previewClassName="min-h-56 sm:min-h-56" />
 
 ### Vertical
 
-Use a column when there are many tabs or the labels are long. Works with the default and underline variants.
+<ForReact>Use a column</ForReact><ForHtml>Set `orientation="vertical"` for a column</ForHtml> when there are many tabs or the labels are long. Works with the default and underline variants.
 
 <ComponentPreview name="tabs-vertical" previewClassName="min-h-64 sm:min-h-64" />
 
@@ -105,7 +117,17 @@ Panels can hold anything. A minimum height keeps the page from jumping between s
 
 ### Changing tabs from elsewhere
 
+<ForReact>
+
 Control the selected tab with `value` and `onValueChange`. The same two props can keep the tab in the URL.
+
+</ForReact>
+
+<ForHtml>
+
+Set `value` on the element to change the tab. Listen for `change` to act on a new choice, for example to keep the tab in the URL. `change` fires only when a person picks a tab.
+
+</ForHtml>
 
 <ComponentPreview name="tabs-controlled" previewClassName="min-h-64 sm:min-h-64" />
 
@@ -120,9 +142,21 @@ Control the selected tab with `value` and `onValueChange`. The same two props ca
 
 ## Behavior
 
+<ForReact>
+
 Arrow keys move focus between tabs without opening them. Set `activateOnFocus` on `TabsList` to open a tab as soon as it gets focus. Use it only when every panel appears instantly.
 
 A panel that is not selected is removed from the page, and state inside it is lost. Set `keepMounted` on `TabsPanel` to keep it.
+
+</ForReact>
+
+<ForHtml>
+
+Arrow keys move focus between tabs without opening them. Set `activate-on-focus` on `<hui-tabs>` to open a tab as soon as an arrow key moves to it. Use it only when every panel appears instantly.
+
+A panel that is not selected is hidden but stays in the page, so what people typed in it is kept.
+
+</ForHtml>
 
 ## Accessibility
 
@@ -160,6 +194,24 @@ Arrow keys follow right-to-left layouts. Name the list with `aria-label` when th
 </nav>
 ```
 
+```html portable
+<!-- Bad -->
+<hui-tabs class="hui-tabs" value="docs">
+  <div class="hui-tabs-list">
+    <button class="hui-tabs-trigger" type="button" data-value="docs">Docs</button>
+    <button class="hui-tabs-trigger" type="button" data-value="pricing">Pricing</button>
+  </div>
+</hui-tabs>
+```
+
+```html portable
+<!-- Good -->
+<nav aria-label="Main">
+  <a href="/docs">Docs</a>
+  <a href="/pricing">Pricing</a>
+</nav>
+```
+
 Tabs have no URL of their own, so people cannot share the page, open it in a new tab, or go back.
 
 ### Tabs as steps
@@ -176,6 +228,20 @@ Tabs have no URL of their own, so people cannot share the page, open it in a new
 // Good
 <h2>Step 1 of 2: Shipping</h2>
 <Button onClick={goToPayment}>Continue to payment</Button>
+```
+
+```html portable
+<!-- Bad -->
+<div class="hui-tabs-list">
+  <button class="hui-tabs-trigger" type="button" data-value="shipping">Shipping</button>
+  <button class="hui-tabs-trigger" type="button" data-value="payment">Payment</button>
+</div>
+```
+
+```html portable
+<!-- Good -->
+<h2>Step 1 of 2: Shipping</h2>
+<a class="hui-button" href="/checkout/payment">Continue to payment</a>
 ```
 
 Tabs let people open any panel at any time, so they can skip a required step.

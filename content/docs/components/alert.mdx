@@ -80,7 +80,19 @@ import { Button } from "@/components/ui/button";
 </Alert>
 ```
 
+<ForReact>
+
 The icon, description, and action are optional. Put the icon first as a direct child of `Alert`.
+
+</ForReact>
+
+<ForHtml>
+
+- The icon, description, and action are optional. Put the icon first, as an `<svg>` directly inside `hui-alert`.
+- Set the meaning with `data-variant`.
+- Write the `role` yourself. See [Accessibility](#accessibility).
+
+</ForHtml>
 
 Say what happened in the title and what to do about it in the description. Remove the alert when its message is no longer true.
 
@@ -88,7 +100,7 @@ Say what happened in the title and what to do about it in the description. Remov
 
 ### Variants
 
-Choose a variant by what the message means.
+Choose a variant by what the message means.<ForHtml> Set it with `data-variant` on `hui-alert`.</ForHtml>
 
 <ComponentPreview name="alert-variants" previewClassName="h-auto" />
 
@@ -144,11 +156,34 @@ The alert appears when the save succeeds and goes away when the value changes ag
 </Alert>
 ```
 
+```html portable
+<div class="hui-alert" role="alert">
+  <svg aria-hidden="true"></svg>
+  <div class="hui-alert-title"></div>
+  <div class="hui-alert-description"></div>
+  <div class="hui-alert-action"></div>
+</div>
+```
+
+<ForReact>
+
 The same file also exports the [Alert Dialog](/docs/components/alert-dialog) parts.
+
+</ForReact>
 
 ## Accessibility
 
+<ForReact>
+
 `Alert` uses `role="alert"`, so screen readers interrupt to read it when it appears or its text changes. Pass `role="status"` for messages that can wait, such as a confirmation.
+
+</ForReact>
+
+<ForHtml>
+
+Add `role="alert"` to make screen readers interrupt and read the message when it appears or its text changes. Use `role="status"` for messages that can wait, such as a confirmation.
+
+</ForHtml>
 
 Screen readers usually do not announce an alert that is already there when the page loads. If that message is essential, put it under a heading as well.
 
@@ -176,6 +211,24 @@ Color alone does not carry the meaning. State it in the title, and mark decorati
 </Alert>
 ```
 
+```html portable
+<!-- Bad -->
+<div class="hui-alert" role="alert" data-variant="warning">
+  <div class="hui-alert-title">Warning!</div>
+  <div class="hui-alert-description">Please review your settings.</div>
+</div>
+```
+
+```html portable
+<!-- Good -->
+<div class="hui-alert" role="alert" data-variant="warning">
+  <div class="hui-alert-title">Deploys are paused for this repository</div>
+  <div class="hui-alert-description">
+    Update your payment method within 7 days to keep your deploy history.
+  </div>
+</div>
+```
+
 Name the thing affected and what happens if nobody acts. If nothing happens, the alert is not needed.
 
 ### Advertising in an error style
@@ -192,6 +245,20 @@ Name the thing affected and what happens if nobody acts. If nothing happens, the
 <Card variant="outline">
   <CardPanel>Summer sale: 20% off until midnight.</CardPanel>
 </Card>
+```
+
+```html portable
+<!-- Bad -->
+<div class="hui-alert" role="alert" data-variant="error">
+  <div class="hui-alert-title">Summer sale ends tonight!</div>
+</div>
+```
+
+```html portable
+<!-- Good -->
+<div class="hui-card" data-variant="outline">
+  <div class="hui-card-content">Summer sale: 20% off until midnight.</div>
+</div>
 ```
 
 A screen reader interrupts people to read it, and sighted people learn to ignore the next real error.

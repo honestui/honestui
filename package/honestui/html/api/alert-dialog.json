@@ -1,0 +1,27 @@
+{
+  "tag": "hui-alert-dialog",
+  "component": "alert-dialog",
+  "module": "alert-dialog",
+  "summary": "A modal question that a press outside does not dismiss.",
+  "attributes": [
+    { "name": "open", "type": "boolean", "default": false, "description": "Whether the alert dialog is open." },
+    { "name": "backdrop", "type": "boolean", "default": true, "description": "Set to `false` to leave out the dimmed layer." }
+  ],
+  "properties": [
+    { "name": "open", "type": "boolean", "description": "Whether the alert dialog is open." }
+  ],
+  "methods": [
+    { "name": "show()", "description": "Open the alert dialog." },
+    { "name": "close()", "description": "Close the alert dialog." }
+  ],
+  "events": [
+    { "name": "before-toggle", "detail": "{ open: boolean, reason: string }", "cancelable": true, "description": "A person is about to open or close the alert dialog. `reason` is `\"trigger\"`, `\"close\"`, or `\"escape\"`. Call `preventDefault()` to stop it." },
+    { "name": "toggle", "detail": "{ open: boolean }", "description": "The alert dialog opened, or finished closing. Also fires when a script changes `open`." }
+  ],
+  "model": { "attribute": "open", "event": "toggle", "detail": "open" },
+  "partAttributes": [
+    { "part": "alert-dialog-popup", "name": "autofocus", "type": "boolean", "description": "On any control, or on an element with `tabindex=\"-1\"`, inside it: focus starts here instead of on the first control." }
+  ],
+  "parts": ["alert-dialog-trigger", "alert-dialog-backdrop", "alert-dialog-viewport", "alert-dialog-positioner", "alert-dialog-popup", "alert-dialog-header", "alert-dialog-title", "alert-dialog-description", "alert-dialog-body", "alert-dialog-footer", "alert-dialog-close"],
+  "example": "<hui-alert-dialog class=\"hui-alert-dialog\">\n  <button class=\"hui-button hui-alert-dialog-trigger\" type=\"button\" data-variant=\"destructive-outline\">Delete workspace</button>\n  <div class=\"hui-alert-dialog-popup\">\n    <div class=\"hui-alert-dialog-header\">\n      <h2 class=\"hui-alert-dialog-title\">Delete Design workspace?</h2>\n      <p class=\"hui-alert-dialog-description\">This deletes the workspace and its 38 files. You cannot undo it.</p>\n    </div>\n    <div class=\"hui-alert-dialog-footer\">\n      <button class=\"hui-button hui-alert-dialog-close\" type=\"button\" data-variant=\"ghost\">Keep workspace</button>\n      <button class=\"hui-button hui-alert-dialog-close\" type=\"button\" data-variant=\"destructive\">Delete workspace</button>\n    </div>\n  </div>\n</hui-alert-dialog>"
+}

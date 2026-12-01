@@ -1,0 +1,35 @@
+{
+  "tag": "hui-context-menu",
+  "component": "context-menu",
+  "module": "context-menu",
+  "summary": "A menu that opens where someone right-clicks or long-presses. From the keyboard, it opens against the trigger.",
+  "attributes": [
+    { "name": "open", "type": "boolean", "default": false, "description": "Whether the menu is open." },
+    { "name": "side", "type": "\"top\" | \"bottom\" | \"left\" | \"right\"", "default": "bottom", "description": "The side of the pointer it opens on. It flips when there is no room." },
+    { "name": "align", "type": "\"start\" | \"center\" | \"end\"", "default": "start", "description": "How it lines up with the pointer." },
+    { "name": "side-offset", "type": "number", "default": 4, "description": "Gap from the pointer, in pixels." },
+    { "name": "align-offset", "type": "number", "default": 0, "description": "Shift along that edge, in pixels." }
+  ],
+  "properties": [
+    { "name": "open", "type": "boolean", "description": "Whether the menu is open." }
+  ],
+  "methods": [
+    { "name": "show()", "description": "Open the menu." },
+    { "name": "close()", "description": "Close the menu." }
+  ],
+  "events": [
+    { "name": "select", "detail": "{ value: string, item: HTMLElement }", "cancelable": true, "description": "An item was chosen, before anything changes. `value` is the item's `data-value`, or its text. Call `preventDefault()` to leave the menu open and the item as it is." },
+    { "name": "change", "detail": "{ value: string, checked?: boolean }", "description": "A checkbox or radio item changed. `checked` is set for checkbox items." },
+    { "name": "before-toggle", "detail": "{ open: boolean, reason: string }", "cancelable": true, "description": "A person is about to open or close the menu. `reason` is `\"contextmenu\"`, `\"keyboard\"`, `\"select\"`, `\"tab\"`, `\"outside\"`, or `\"escape\"`. Call `preventDefault()` to stop it." },
+    { "name": "toggle", "detail": "{ open: boolean }", "description": "The menu opened, or finished closing. Also fires when a script changes `open`." }
+  ],
+  "partAttributes": [
+    { "part": "context-menu-item", "name": "data-value", "type": "string", "description": "The value in the `select` event. The item's text is used when you leave this out." },
+    { "part": "context-menu-item", "name": "data-label", "type": "string", "description": "The text matched by typing, if it differs from the visible text." },
+    { "part": "context-menu-item", "name": "data-disabled", "type": "boolean", "description": "Makes the item unavailable. On a `button`, use `disabled`." },
+    { "part": "context-menu-item", "name": "close-on-click", "type": "\"true\" | \"false\"", "description": "Whether choosing the item closes the menu. Plain items close it." },
+    { "part": "context-menu-item", "name": "data-inset", "type": "boolean", "description": "Indents the text to line up with items that have a check or icon." }
+  ],
+  "parts": ["context-menu-trigger", "context-menu-positioner", "context-menu-content", "context-menu-search-input", "context-menu-search-list", "context-menu-empty-state", "context-menu-group", "context-menu-label", "context-menu-item", "context-menu-leading-icon", "context-menu-trailing-icon", "context-menu-separator", "context-menu-subtrigger", "context-menu-sub-content"],
+  "example": "<hui-context-menu class=\"hui-context-menu\">\n  <div class=\"hui-context-menu-trigger\" tabindex=\"0\" style=\"padding: 2rem; border: 1px solid\">\n    Launch plan. Right-click or press Shift+F10 for actions.\n  </div>\n  <div class=\"hui-context-menu-content\">\n    <button class=\"hui-context-menu-item\" type=\"button\" data-value=\"rename\">Rename</button>\n    <button class=\"hui-context-menu-item\" type=\"button\" data-value=\"duplicate\">Duplicate</button>\n    <div class=\"hui-context-menu-separator\" role=\"separator\"></div>\n    <button class=\"hui-context-menu-item\" type=\"button\" data-value=\"delete\" data-variant=\"destructive\">Delete…</button>\n  </div>\n</hui-context-menu>"
+}

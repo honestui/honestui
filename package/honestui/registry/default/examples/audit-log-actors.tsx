@@ -37,5 +37,5 @@ const entries: AuditLogEntry[] = [
 ]
 
 export default function AuditLogActors() {
-  return <AuditLog entries={entries} now={now} timeZone="UTC" locale="en-US" />
+  return <AuditLog entries={entries} now={now} timeZone="UTC" locale="en-US" labels={{ title: "Activity by person" }} />
 }

@@ -11,6 +11,25 @@ The color picker is for choosing any color: a brand color, a chart series, or a 
 
 If there are only a few allowed colors, show them as a [Radio Group](/docs/components/radio-group) with named options.
 
+<ForHtml>
+
+There are two color pickers. The examples on this page use the embed, `<hui-color-picker-panel>`.
+
+| | `<hui-color-picker>` | `<hui-color-picker-panel>` |
+| --- | --- | --- |
+| What it is | The standard element, around the browser's own color input | A self-contained embed that loads its own copy of React |
+| Choose it for | One hex color in a form | Transparency, other formats, or a picker that looks the same in every browser |
+| In a form | Submits its value under `name` | Does not submit. Copy the value into a hidden input |
+| Before the script loads | Works, if you write the input inside it | Nothing shows |
+
+</ForHtml>
+
+<ForHtml only="vue svelte angular">
+
+Import `honestui/elements/color-picker` to use the standard color picker.
+
+</ForHtml>
+
 ## Installation
 
 <CodeTabs>
@@ -83,9 +102,42 @@ export function BrandColor() {
 }
 ```
 
+<ForReact>
+
 `value` accepts any CSS color. `onValueChange` gives you a string in the current format, such as `#3E63DD` or `oklch(0.54 0.19 268)`. A value that is not a color becomes white.
 
 Every part is also available as `ColorPicker.Area`, `ColorPicker.Hue`, and so on.
+
+</ForReact>
+
+<ForHtml>
+
+`value` and `defaultValue` accept any CSS color. `color-change` gives you a string in the current format, such as `#3E63DD` or `oklch(0.54 0.19 268)`, and the same color in every format. A value that is not a color becomes white.
+
+</ForHtml>
+
+<ForHtml only="vue svelte angular">
+
+Templates do not keep a `<script>` inside an element. Where this page shows JSON, set the `options` property, as the code above does.
+
+</ForHtml>
+
+<ForHtml>
+
+**The standard color picker** is a native input, so it submits with a form:
+
+```html portable
+<hui-field class="hui-field">
+  <label class="hui-field-label">Brand color</label>
+  <hui-color-picker class="hui-color-picker">
+    <input class="hui-color-picker-input-control hui-input" type="color" name="brand" value="#3e63dd">
+  </hui-color-picker>
+</hui-field>
+```
+
+Listen for its `change` event and read `event.detail.value`. It opens the browser's own color chooser, and its value is always six-digit hex.
+
+</ForHtml>
 
 ## Examples
 
@@ -100,23 +152,25 @@ A small button shows the current color and opens the picker. Presets offer the u
 
 ### Show the current color
 
-Keep the color in your own state to use it elsewhere on the page.
+<ForReact>Keep the color in your own state to use it elsewhere on the page.</ForReact><ForHtml>Read the color from `color-change` to use it elsewhere on the page. `color-ready` gives you the color at the start.</ForHtml>
 
 <ComponentPreview name="color-picker-controlled" previewClassName="h-auto" />
 
 ### Use only the parts you need
 
-Leave out transparency, the format menu, or the color area. Keep the text field, so people can enter an exact value.
+<ForHtml>List the parts you want in the `parts` option. </ForHtml>Leave out transparency, the format menu, or the color area. Keep the text field, so people can enter an exact value.
 
 <ComponentPreview name="color-picker-compact" previewClassName="h-auto" />
 
 ### Formats
 
-`formatColor` converts a color to another format. Change the format here to see the color area switch too.
+<ForReact>`formatColor` converts a color to another format.</ForReact><ForHtml>`event.detail.formats` in `color-change` holds the color in every format.</ForHtml> Change the format here to see the color area switch too.
 
 <ComponentPreview name="color-picker-formats" previewClassName="h-auto" />
 
 ## Anatomy
+
+<ForReact>
 
 | Part | What it is |
 | --- | --- |
@@ -127,6 +181,23 @@ Leave out transparency, the format menu, or the color area. Keep the text field,
 | `ColorPickerInput` | A text field for the value. It accepts any CSS color |
 | `ColorPickerMode` | A menu of formats |
 
+</ForReact>
+
+<ForHtml>
+
+Put these names in the `parts` option of the embed:
+
+| Part | What it is |
+| --- | --- |
+| `Area` | The large square |
+| `Hue` | The hue slider |
+| `Alpha` | The transparency slider |
+| `Input` | A text field for the value. It accepts any CSS color |
+| `Mode` | A menu of formats |
+| `group` | A box around other parts. Give it its own `parts` and a `className` |
+
+</ForHtml>
+
 ## Formats and screens
 
 | Format | Color area | Value you receive |
@@ -134,11 +205,11 @@ Leave out transparency, the format menu, or the color area. Keep the text field,
 | `hex`, `rgb`, `hsl` | Saturation and brightness | Limited to colors every screen can show |
 | `oklch` | Chroma (color strength) and lightness | Can be a color only some screens can show |
 
-A value with transparency includes it, such as `#3E63DD80`. Changing the format does not call `onValueChange`. The new format arrives with the next color change, or you can convert the current value with `formatColor`.
+A value with transparency includes it, such as `#3E63DD80`. <ForReact>Changing the format does not call `onValueChange`. The new format arrives with the next color change, or you can convert the current value with `formatColor`.</ForReact><ForHtml>Changing the format does not fire `color-change`. The new format arrives with the next color change.</ForHtml>
 
 ## Accessibility
 
-The area and sliders work with a keyboard, and each reports its value to screen readers.
+<ForHtml>This section is about the embed. The standard element has the keyboard support of the browser's own color input. </ForHtml>The area and sliders work with a keyboard, and each reports its value to screen readers.
 
 | Key | On the color area |
 | --- | --- |
@@ -150,7 +221,7 @@ The area and sliders work with a keyboard, and each reports its value to screen 
 
 In the text field, <kbd>Enter</kbd> applies the value and <kbd>Escape</kbd> undoes an edit.
 
-Name what the color is for with a visible heading or label. The part names are in English. Pass `aria-label` to any part to translate it.
+Name what the color is for with a visible heading or label. <ForReact>The part names are in English. Pass `aria-label` to any part to translate it.</ForReact><ForHtml>The part names are in English. Set `aria-label` on any entry in `parts` to translate it.</ForHtml>
 
 ## Don't do this
 
@@ -173,6 +244,24 @@ Name what the color is for with a visible heading or label. The part names are i
 </ColorPicker>
 ```
 
+```html portable
+<!-- Bad -->
+<hui-color-picker-panel>
+  <script type="application/json">
+    { "parts": [{ "part": "Area" }, { "part": "Hue" }] }
+  </script>
+</hui-color-picker-panel>
+```
+
+```html portable
+<!-- Good -->
+<hui-color-picker-panel>
+  <script type="application/json">
+    { "parts": [{ "part": "Area" }, { "part": "Hue" }, { "part": "Input" }] }
+  </script>
+</hui-color-picker-panel>
+```
+
 Dragging to an exact brand color is close to impossible, and typing one takes seconds.
 
 ### Fixed text on a chosen color
@@ -191,9 +280,32 @@ const text = wcagContrast(color, "white") >= 4.5 ? "white" : "black";
 <div style={{ background: color, color: text }}>Save</div>
 ```
 
+```html portable
+<!-- Bad -->
+<div class="preview" style="background: #f5d90a; color: white">Save</div>
+```
+
+```html portable
+<!-- Good -->
+<div class="preview" style="background: #f5d90a; color: black">Save</div>
+
+<script type="module">
+  import { wcagContrast } from "https://esm.sh/culori@4";
+
+  const preview = document.querySelector(".preview");
+  document.querySelector("hui-color-picker-panel").addEventListener("color-change", (event) => {
+    const color = event.detail.value;
+    preview.style.background = color;
+    preview.style.color = wcagContrast(color, "white") >= 4.5 ? "white" : "black";
+  });
+</script>
+```
+
 People will choose a color that white text cannot be read on. Check the contrast and choose the text color from it.
 
 ## API reference
+
+<ForReact>
 
 ### ColorPicker
 
@@ -218,3 +330,30 @@ People will choose a color that white text cannot be read on. Check the contrast
 `ColorPicker` and `ColorPickerArea` accept `div` props, `ColorPickerHue` and `ColorPickerAlpha` accept [Slider](/docs/components/slider) root props, `ColorPickerInput` accepts [Input](/docs/components/input) props, and `ColorPickerMode` accepts [Select](/docs/components/select) trigger props.
 
 `formatColor(value, format)` returns the color as a string, or `null` when the value is not a color.
+
+</ForReact>
+
+<ForHtml>
+
+**Options of `<hui-color-picker-panel>`**
+
+| Option | Type | Default | Description |
+| --- | --- | --- | --- |
+| `defaultValue` | `string` | `"#FFFFFF"` | Color at the start. Any CSS color. To control the color, set the `value` attribute instead. |
+| `defaultMode` | `"hex" \| "rgb" \| "hsl" \| "oklch"` | `"hex"` | Format at the start. |
+| `parts` | list of parts | All of them | What to show, in order. Each entry is `{ "part": "Area" }` with a name from [Anatomy](#anatomy). |
+| `className` | `string` | None | Classes for the picker. |
+
+**Options of a part**
+
+| Part | Option | Type | Default | Description |
+| --- | --- | --- | --- | --- |
+| Any | `className` | `string` | None | Classes for the part. |
+| Any | `aria-label` | `string` | English | Name for screen readers. |
+| `Area` | `getAriaValueText` | `(x, y) => string` | English | Writes the announced value from the two percentages. Set it through the `options` property. |
+| `Input` | `copyable` | `boolean` | `false` | Shows a copy button. |
+| `Input` | `copyLabel`, `copiedLabel` | `string` | `"Copy color"`, `"Color copied"` | Names of the copy button. |
+| `Mode` | `options` | list of formats | All four formats | Formats to offer. |
+| `group` | `parts` | list of parts | None | The parts inside the box. |
+
+</ForHtml>

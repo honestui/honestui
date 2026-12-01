@@ -9,7 +9,11 @@ description: Sweep a band of light across text, for a status line or a heading.
 
 Shimmer Text passes a band of light over its words, then pauses. Use it on a status line while something is working, or on a launch heading. The words stay real text that people can select, translate, and hear.
 
+<ForReact>
+
 It adds a package import for one effect. If you copy components into your project, [Text Shimmer](/docs/animated/text-shimmer) does a similar job.
+
+</ForReact>
 
 ## Installation
 
@@ -43,6 +47,12 @@ export function MutedStatus() {
     </ShimmerText>
   )
 }
+```
+
+```html portable
+<hui-shader name="shimmer-text" data-layout="contents" color="var(--hui-color-foreground-base-secondary)" shimmer-color="var(--hui-color-foreground-base-primary)" dim="0">
+  Generating summary
+</hui-shader>
 ```
 
 ## Examples

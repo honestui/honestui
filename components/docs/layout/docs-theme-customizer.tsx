@@ -112,6 +112,9 @@ const STYLE_PRESETS: Record<ThemeStyle, ThemeCustomization> = {
 };
 
 const DEFAULT_CUSTOMIZATION = STYLE_PRESETS.default;
+const subscribeToHydration = () => () => {};
+const getClientSnapshot = () => true;
+const getServerSnapshot = () => false;
 
 const STYLE_OPTIONS: SelectOption[] = [
   { value: "default", label: "Default", description: "Balanced product UI" },
@@ -579,16 +582,28 @@ export function DocsThemeCustomizationProvider({
   children: React.ReactNode;
 }) {
   const [isCustomizerOpen, setIsCustomizerOpen] = React.useState(false);
-  const [customization, setCustomization] = React.useState<ThemeCustomization>(
-    () =>
-      typeof window === "undefined"
-        ? DEFAULT_CUSTOMIZATION
-        : readStoredCustomization(),
+  const hydrated = React.useSyncExternalStore(subscribeToHydration, getClientSnapshot, getServerSnapshot);
+  const [customizationOverride, setCustomization] =
+    React.useState<ThemeCustomization | null>(null);
+  const initialCustomization = React.useMemo(
+    () => hydrated ? readStoredCustomization() : DEFAULT_CUSTOMIZATION,
+    [hydrated],
   );
+  const customization = customizationOverride ?? initialCustomization;
   const customizationRef = React.useRef(customization);
   const interactionStartedInPreviewRef = React.useRef(false);
 
   React.useEffect(() => {
+    if (!hydrated) return;
+    customizationRef.current = customization;
+    getCustomizationTargets().forEach((target) =>
+      applyCustomization(target, customization),
+    );
+    persistCustomization(customization);
+  }, [customization, hydrated]);
+
+  React.useEffect(() => {
+    if (!hydrated) return;
     clearLegacyRootCustomization();
 
     const updateInteractionOrigin = (event: Event) => {
@@ -652,15 +667,7 @@ export function DocsThemeCustomizationProvider({
       getCustomizationTargets().forEach(clearCustomization);
       clearLegacyRootCustomization();
     };
-  }, []);
-
-  React.useEffect(() => {
-    customizationRef.current = customization;
-    getCustomizationTargets().forEach((target) =>
-      applyCustomization(target, customization),
-    );
-    persistCustomization(customization);
-  }, [customization]);
+  }, [hydrated]);
 
   const value = React.useMemo<ThemeCustomizationContextValue>(
     () => ({
@@ -668,10 +675,13 @@ export function DocsThemeCustomizationProvider({
       matchingStyle: findMatchingStyle(customization),
       applyStyle: (style) => setCustomization(STYLE_PRESETS[style]),
       updateCustomization: (key, nextValue) =>
-        setCustomization((current) => ({ ...current, [key]: nextValue })),
+        setCustomization((current) => ({
+          ...(current ?? initialCustomization),
+          [key]: nextValue,
+        })),
       resetCustomization: () => setCustomization(DEFAULT_CUSTOMIZATION),
     }),
-    [customization],
+    [customization, initialCustomization],
   );
 
   return (

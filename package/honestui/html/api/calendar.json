@@ -1,0 +1,30 @@
+{
+  "tag": "hui-calendar",
+  "component": "calendar",
+  "module": "calendar",
+  "summary": "The standard calendar: one month, with dates as `YYYY-MM-DD` text. The element builds the grid.",
+  "attributes": [
+    { "name": "value", "type": "string", "description": "The selected dates as `YYYY-MM-DD`, with commas between them in `multiple` and `range` mode." },
+    { "name": "mode", "type": "\"single\" | \"multiple\" | \"range\"", "default": "single", "description": "What people can select." },
+    { "name": "month", "type": "string", "description": "The month shown, as `YYYY-MM`. Without it, the month of the first selected date, or this month." },
+    { "name": "min", "type": "string", "description": "The earliest date people can choose." },
+    { "name": "max", "type": "string", "description": "The latest date people can choose." },
+    { "name": "today", "type": "boolean", "default": false, "description": "Select today when there is no `value`." },
+    { "name": "lang", "type": "string", "description": "Language for the month, weekday, and day names, such as `de`. Without it, the browser's language." },
+    { "name": "week-start", "type": "number", "default": 0, "description": "First day of the week, from `0` for Sunday to `6` for Saturday." },
+    { "name": "fixed-weeks", "type": "boolean", "default": false, "description": "Always show six weeks, so the height does not change." },
+    { "name": "show-outside-days", "type": "boolean", "default": true, "description": "Show days from the months before and after." },
+    { "name": "name", "type": "string", "description": "The name the value is submitted under." },
+    { "name": "disabled", "type": "boolean", "default": false, "description": "Turn off every date and leave the value out of the form." }
+  ],
+  "properties": [
+    { "name": "value", "type": "string", "description": "The selected dates as text." },
+    { "name": "month", "type": "string", "description": "The month shown." }
+  ],
+  "events": [
+    { "name": "change", "detail": "{ value: string | string[] }", "description": "The selection changed. `value` is a string in `single` mode and an array in the others." }
+  ],
+  "model": { "attribute": "value", "event": "change", "detail": "value", "initial": "2027-06-10" },
+  "parts": ["calendar-months", "calendar-nav", "calendar-nav-button", "calendar-month", "calendar-month-caption", "calendar-caption-label", "calendar-month-grid", "calendar-weekday", "calendar-day", "calendar-day-button"],
+  "example": "<hui-calendar class=\"hui-calendar\" name=\"delivery\" value=\"2027-06-10\" min=\"2027-06-01\"></hui-calendar>"
+}

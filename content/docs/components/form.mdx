@@ -7,7 +7,17 @@ description: A container for form fields that submits like a standard HTML form.
 
 ## Overview
 
+<ForReact>
+
 Form renders a standard HTML form and adds nothing to it. Values are sent under each control's `name`, the browser checks `required` and `type`, and server actions work through `action`.
+
+</ForReact>
+
+<ForHtml>
+
+A form is a native `<form>`, with no class and no script of its own. Values are sent under each control's `name`, the browser checks `required` and `type`, and `action` sets where the values go.
+
+</ForHtml>
 
 It sits beside [Field](/docs/components/field), which handles labels and errors, and [Fieldset](/docs/components/fieldset), which groups fields. Your code handles submission, saving states, and server errors.
 
@@ -78,8 +88,21 @@ export function EmailForm({ onSave }: { onSave: (email: string) => void }) {
 }
 ```
 
+<ForReact>
+
 - Set `type="submit"` on the submit button. Honest UI buttons default to `type="button"`.
 - When the browser stops a submit, each `FieldError` with a problem shows its message. A `validate` rule runs on <kbd>Enter</kbd>, or at the times set by `validationMode`.
+
+</ForReact>
+
+<ForHtml>
+
+- Honest UI form elements submit like native controls and follow the form's reset button.
+- When the browser stops a submit, each `hui-field` with a problem shows its error.
+- Set `type="button"` on every button that should not submit.
+- To handle the submit yourself, listen for `submit`, call `event.preventDefault()`, and read the values with `new FormData(form)`.
+
+</ForHtml>
 
 ## Examples
 
@@ -95,9 +118,9 @@ Fieldsets split a longer form. Checkboxes with the same `name` are read together
 
 <ComponentPreview name="form-profile-card" />
 
-### Check with Zod
+### Check in your own code
 
-Submit it empty. [Zod](https://zod.dev) checks the values, and each error goes to its field. Install Zod yourself; Form does not need it.
+Submit it empty to see each error on its field.<ForReact> [Zod](https://zod.dev) checks the values. Install Zod yourself; Form does not need it.</ForReact><ForHtml> This example checks the values with a few lines of JavaScript. The same markup works with [Zod](https://zod.dev) or any other library.</ForHtml>
 
 <ComponentPreview name="form-zod" />
 
@@ -110,10 +133,10 @@ The button shows progress while the name is checked. A taken name puts the error
 ## Anatomy
 
 <Anatomy title="Form">
-  <AnatomyItem name="Form" description="The form element">
+  <AnatomyItem name="Form" html="<form>" description="The form element">
     <AnatomyItem name="Fieldset" description="Optional. Groups related fields" />
     <AnatomyItem name="Field" description="One labeled control with its error" />
-    <AnatomyItem name="Button" description="The submit button" />
+    <AnatomyItem name="Button" html=".hui-button" description="The submit button" />
     <AnatomyItem name="Status" description="A paragraph with role status that reports the result" />
   </AnatomyItem>
 </Anatomy>
@@ -149,6 +172,27 @@ Form adds no behavior beyond the browser's, so you need to:
   <p role="status">{status}</p>
 </Form>
 ```
+
+```html portable
+<!-- Bad -->
+<form action="/subscribe" method="post">
+  <button class="hui-button" type="submit">Subscribe</button>
+</form>
+```
+
+```html portable
+<!-- Good -->
+<form action="/subscribe" method="post">
+  <button class="hui-button" type="submit">Subscribe</button>
+  <p role="status"></p>
+</form>
+```
+
+<ForHtml>
+
+In the second version, your script disables the button while it sends the form and writes the result in the status.
+
+</ForHtml>
 
 Without feedback, people cannot tell whether it worked and press the button again.
 

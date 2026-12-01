@@ -57,9 +57,9 @@ export function StoreChart() {
 }
 ```
 
-- Set a height with `className`. The chart fills its container and has no height of its own.
+- <ForReact>Set a height with `className`. The chart fills its container and has no height of its own.</ForReact><ForHtml>Set a height with the `height` attribute. Without one the chart is 240px tall. It fills the width of its container.</ForHtml>
 - Set `yAxisId` on each series to say which axis measures it. `"left"` is the default.
-- `valueFormatter` on the tooltip receives the series key, so each row can have its own unit.
+- <ForReact>`valueFormatter` on the tooltip receives the series key, so each row can have its own unit.</ForReact><ForHtml>A `by-key` formatter on the tooltip gives each row its own unit. See <Link href="/docs/charts/chart-config#formatters">Formatters</Link>.</ForHtml>
 
 ## Examples
 
@@ -138,7 +138,7 @@ You need to:
     Labels and theme colors, one entry per series. See <Link href="/docs/charts/chart-config">Chart Config</Link>.
   </ApiRow>
   <ApiRow name="xDataKey" type="keyof TData & string">
-    The field with the categories. `<XAxis dataKey>` wins when both are set; without either, the first field no series uses is taken.
+    The field with the categories. `dataKey` on the `XAxis` wins when both are set; without either, the first field no series uses is taken.
   </ApiRow>
   <ApiRow name="children" type="ReactNode">
     Chart parts, such as `<XAxis />`, `<YAxis />`, `<Bar />`, and `<Line />`.
@@ -186,13 +186,13 @@ You need to:
     Rewords the partial-period, interval, gap, axis, and sample-size text. With two value axes, `leftAxisStartsAt`, `leftAxisEndsAt`, `leftAxisDescription`, and the same three `rightAxis` fields name each side. See <Link href="/docs/charts/honesty">Honest Charts</Link>.
   </ApiRow>
   <ApiRow name="chartOptions" type="Record<string, unknown>">
-    Advanced settings merged over the generated <Link href="https://echarts.apache.org/en/option.html" _blank>ECharts option</Link>, for anything the props do not cover.
+    Advanced settings merged over the generated <Link href="https://echarts.apache.org/en/option.html" _blank>ECharts option</Link>, for anything the <ForReact>props</ForReact><ForHtml>options</ForHtml> do not cover.
   </ApiRow>
 </ApiTable>
 
 <ApiHeading>PartialPeriod and Band</ApiHeading>
 
-`<ComboChart.PartialPeriod x="Nov" />` marks an open period. `<ComboChart.Band dataKey="forecast" lowerKey="low" upperKey="high" />` shades a range around a line; a band tied to a bar is not drawn. See <Link href="/docs/charts/honesty/partial-period">Partial Period</Link> and <Link href="/docs/charts/honesty/confidence-bands">Confidence Bands</Link> for every prop.
+`<ComboChart.PartialPeriod x="Nov" />` marks an open period. `<ComboChart.Band dataKey="forecast" lowerKey="low" upperKey="high" />` shades a range around a line; a band tied to a bar is not drawn. See <Link href="/docs/charts/honesty/partial-period">Partial Period</Link> and <Link href="/docs/charts/honesty/confidence-bands">Confidence Bands</Link> for every <ForReact>prop</ForReact><ForHtml>option</ForHtml>.
 
 <ApiHeading>Bar</ApiHeading>
 
@@ -315,7 +315,7 @@ You need to:
 
 <ApiHeading>Grid</ApiHeading>
 
-Dashed horizontal lines behind the plot. The right axis is scaled so its ticks land on them. Takes no props.
+Dashed horizontal lines behind the plot. The right axis is scaled so its ticks land on them. Takes no <ForReact>props</ForReact><ForHtml>options</ForHtml>.
 
 <ApiHeading>Tooltip</ApiHeading>
 
@@ -336,8 +336,8 @@ Names the series. Omit it for no legend. Takes `variant`, `align`, `verticalAlig
 
 <ApiHeading>ReferenceLine, ReferenceArea, and ReferenceDot</ApiHeading>
 
-Targets, bands, and annotated points, such as `<ComboChart.ReferenceLine y={28000} label="Target" />`. A `y` value is read on the left axis. See <Link href="/docs/charts/ui/reference-lines">Reference Lines</Link> for every prop.
+Targets, bands, and annotated points, such as `<ComboChart.ReferenceLine y={28000} label="Target" />`. A `y` value is read on the left axis. See <Link href="/docs/charts/ui/reference-lines">Reference Lines</Link> for every <ForReact>prop</ForReact><ForHtml>option</ForHtml>.
 
 <ApiHeading>Brush and Zoom</ApiHeading>
 
-`<ComboChart.Brush />` adds a strip under the chart for choosing a range. `<ComboChart.Zoom />` zooms and pans inside the plot. See <Link href="/docs/charts/ui/brush">Brush and Zoom</Link> for every prop.
+`<ComboChart.Brush />` adds a strip under the chart for choosing a range. `<ComboChart.Zoom />` zooms and pans inside the plot. See <Link href="/docs/charts/ui/brush">Brush and Zoom</Link> for every <ForReact>prop</ForReact><ForHtml>option</ForHtml>.

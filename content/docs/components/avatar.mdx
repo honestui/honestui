@@ -67,7 +67,19 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 </Avatar>
 ```
 
+<ForReact>
+
 Always include `AvatarFallback`. It appears while the image loads and stays if the image is missing or broken, and the avatar keeps its size either way.
+
+</ForReact>
+
+<ForHtml>
+
+- Always include `hui-avatar-fallback`. It appears while the image loads and stays if the image is missing or broken, and the avatar keeps its size either way.
+- The image shows before the script loads. The script is only needed to switch to the fallback. With initials and no image, `<span class="hui-avatar">` works without it.
+- Set the size, shape, and color with `data-` attributes, as the examples below do.
+
+</ForHtml>
 
 ## Examples
 
@@ -82,7 +94,7 @@ When the name is visible, the picture is decoration. Set `alt=""` and hide the i
 
 ### Sizes
 
-Sizes run from `1` to `13`. Size `5` is the default, and the initials scale to fit.
+Sizes run from `1` to `13`. Size `5` is the default, and the initials scale to fit.<ForHtml> Set `data-size`.</ForHtml>
 
 <ComponentPreview
   name="avatar-size"
@@ -91,7 +103,7 @@ Sizes run from `1` to `13`. Size `5` is the default, and the initials scale to f
 
 ### Shapes
 
-Use a circle for people. A rounded square helps teams and companies look different from them.
+Use a circle for people. A rounded square helps teams and companies look different from them.<ForHtml> Set `data-shape="rounded"` for the square.</ForHtml>
 
 <ComponentPreview
   name="avatar-radius"
@@ -100,7 +112,7 @@ Use a circle for people. A rounded square helps teams and companies look differe
 
 ### Colors
 
-Color fills the space behind the initials. `soft` is the default, and `solid` stands out more. Color is decoration, so never use it as the only way to tell people apart.
+Color fills the space behind the initials. `soft` is the default, and `solid` stands out more.<ForHtml> Set the color with `data-color` and the strength with `data-variant`.</ForHtml> Color is decoration, so never use it as the only way to tell people apart.
 
 <ComponentPreview name="avatar-colors" previewClassName="h-auto" />
 
@@ -128,7 +140,17 @@ A dot marks who is available. The same status is written beside it, because not 
 
 <ComponentPreview name="avatar-status" previewClassName="h-auto" />
 
+<ForReact>
+
 Place `AvatarBadge` inside the `Avatar`, after its image and fallback:
+
+</ForReact>
+
+<ForHtml>
+
+Place `hui-avatar-badge` inside the avatar, after its image and fallback:
+
+</ForHtml>
 
 ```tsx
 <Avatar>
@@ -136,6 +158,14 @@ Place `AvatarBadge` inside the `Avatar`, after its image and fallback:
   <AvatarFallback aria-hidden="true">SC</AvatarFallback>
   <AvatarBadge aria-hidden="true" />
 </Avatar>
+```
+
+```html portable
+<hui-avatar class="hui-avatar">
+  <img class="hui-avatar-image" src="/people/sarah-chen.jpg" alt="">
+  <span class="hui-avatar-fallback" aria-hidden="true">SC</span>
+  <span class="hui-avatar-badge" aria-hidden="true"></span>
+</hui-avatar>
 ```
 
 ### Account menu
@@ -149,6 +179,8 @@ Put an avatar inside a button to open a [Menu](/docs/components/menu).
 
 ## Anatomy
 
+<ForReact>
+
 | Part | What it is |
 | --- | --- |
 | `Avatar` | The circle or rounded square |
@@ -158,18 +190,46 @@ Put an avatar inside a button to open a [Menu](/docs/components/menu).
 | `AvatarGroup` | A row of overlapping avatars |
 | `AvatarGroupCount` | A circle for the number not shown. It is 32px, the same as size `5` |
 
+</ForReact>
+
+<ForHtml>
+
+| Part | What it is |
+| --- | --- |
+| `hui-avatar` | The circle or rounded square |
+| `hui-avatar-image` | The picture |
+| `hui-avatar-fallback` | Initials or an icon shown without a picture |
+| `hui-avatar-badge` | A dot or small icon in the bottom corner |
+| `hui-avatar-group` | A row of overlapping avatars |
+| `hui-avatar-group-count` | A circle for the number not shown. It is 32px, the same as size `5` |
+
+</ForHtml>
+
 ## Accessibility
 
 Match the alt text to what is around the avatar:
+
+<ForReact>
 
 | Where the avatar is | `AvatarImage` `alt` | `AvatarFallback` |
 | --- | --- | --- |
 | Next to the person's name | `""` | Add `aria-hidden="true"` |
 | On its own | The person's name | Initials are fine |
 
+</ForReact>
+
+<ForHtml>
+
+| Where the avatar is | Image `alt` | Fallback |
+| --- | --- | --- |
+| Next to the person's name | `""` | Add `aria-hidden="true"` |
+| On its own | The person's name | Initials are fine |
+
+</ForHtml>
+
 Initials are real text, so screen readers may spell them out. The badge has no meaning to a screen reader. Write the status as text too.
 
-`disabled` dims the avatar and sets `aria-disabled`. It does not block clicks.
+<ForReact>`disabled` dims the avatar and sets `aria-disabled`.</ForReact><ForHtml>`aria-disabled="true"` dims the avatar.</ForHtml> It does not block clicks.
 
 ## Don't do this
 
@@ -190,6 +250,24 @@ Initials are real text, so screen readers may spell them out. The badge has no m
   <AvatarImage src="/people/sarah-chen.jpg" alt="" />
   <AvatarFallback aria-hidden="true">SC</AvatarFallback>
 </Avatar>
+<span>Sarah Chen</span>
+```
+
+```html portable
+<!-- Bad -->
+<hui-avatar class="hui-avatar">
+  <img class="hui-avatar-image" src="/people/sarah-chen.jpg" alt="Avatar of Sarah Chen">
+  <span class="hui-avatar-fallback">SC</span>
+</hui-avatar>
+<span>Sarah Chen</span>
+```
+
+```html portable
+<!-- Good -->
+<hui-avatar class="hui-avatar">
+  <img class="hui-avatar-image" src="/people/sarah-chen.jpg" alt="">
+  <span class="hui-avatar-fallback" aria-hidden="true">SC</span>
+</hui-avatar>
 <span>Sarah Chen</span>
 ```
 

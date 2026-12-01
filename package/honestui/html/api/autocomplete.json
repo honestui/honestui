@@ -1,0 +1,46 @@
+{
+  "tag": "hui-autocomplete",
+  "component": "autocomplete",
+  "module": "autocomplete",
+  "summary": "A text field that suggests values and accepts any text. Put the suggestions inside, and the element builds the field and the list.",
+  "attributes": [
+    { "name": "value", "type": "string", "description": "The text in the field, or the `data-value` of the suggestion that was picked." },
+    { "name": "name", "type": "string", "description": "The name the value is submitted under." },
+    { "name": "placeholder", "type": "string", "description": "Hint shown in the empty field." },
+    { "name": "required", "type": "boolean", "default": false, "description": "Require some text before the form can submit." },
+    { "name": "disabled", "type": "boolean", "default": false, "description": "Turn off the field and leave it out of the form." },
+    { "name": "mode", "type": "\"list\" | \"both\"", "default": "list", "description": "`both` also previews the highlighted suggestion in the field." },
+    { "name": "auto-highlight", "type": "boolean", "default": true, "description": "Highlight the first match while the list is open, so Enter accepts it. Set to `false` so that Enter keeps what people typed." },
+    { "name": "open-on-input-click", "type": "boolean", "default": false, "description": "Open the list when the field is clicked." },
+    { "name": "limit", "type": "number", "description": "Most suggestions to show. Without it, there is no limit." },
+    { "name": "size", "type": "\"sm\" | \"default\" | \"lg\"", "default": "default", "description": "Height of the field the element builds. If you write the field, set `data-size` on it and on the input." },
+    { "name": "open", "type": "boolean", "default": false, "description": "Whether the list is showing." },
+    { "name": "side", "type": "\"top\" | \"bottom\" | \"left\" | \"right\"", "default": "bottom", "description": "The side of the field the list opens on. It flips when there is no room." },
+    { "name": "align", "type": "\"start\" | \"center\" | \"end\"", "default": "start", "description": "How the list lines up with the field." },
+    { "name": "side-offset", "type": "number", "default": 4, "description": "Gap between the field and the list, in pixels." }
+  ],
+  "properties": [
+    { "name": "value", "type": "string", "description": "The current value." },
+    { "name": "filter", "type": "(query: string, item: HTMLElement) => boolean", "description": "Replaces how options are matched. Set to `null` to use the default, which looks for the text anywhere in the label." }
+  ],
+  "methods": [
+    { "name": "show()", "type": "void", "description": "Open the list." },
+    { "name": "close()", "type": "void", "description": "Close the list." }
+  ],
+  "events": [
+    { "name": "change", "detail": "{ value: string }", "description": "A suggestion was picked, the field was cleared, or someone typed and left the field. For every keystroke, listen for the native `input` event." },
+    { "name": "select", "detail": "{ value: string, item: HTMLElement }", "cancelable": true, "description": "A suggestion was picked, before the value changes. Call `preventDefault()` to keep the current text." },
+    { "name": "filter", "detail": "{ count: number, visible: number }", "description": "The matching suggestions changed. `count` is every match and `visible` is how many are shown." },
+    { "name": "before-toggle", "detail": "{ open: boolean, reason: string }", "cancelable": true, "description": "The list is about to open or close. Call `preventDefault()` to stop it." },
+    { "name": "toggle", "detail": "{ open: boolean }", "description": "The list opened or closed." }
+  ],
+  "partAttributes": [
+    { "part": "autocomplete-item", "name": "data-value", "type": "string", "description": "The value to set when it differs from the text. Leave it out to submit the text people see." },
+    { "part": "autocomplete-item", "name": "data-label", "type": "string", "description": "The text to put in the field and match, if it differs from the text in the suggestion." },
+    { "part": "autocomplete-item", "name": "data-disabled", "type": "boolean", "default": false, "description": "Makes this suggestion unavailable." },
+    { "part": "autocomplete-status", "name": "data-manage-status", "type": "boolean", "default": false, "description": "Lets you write the status yourself. Otherwise the element writes the number of results. The element then adds no empty message." }
+  ],
+  "model": { "attribute": "value", "event": "change", "detail": "value", "initial": "Lisbon, Portugal" },
+  "parts": ["autocomplete-field", "autocomplete-control", "autocomplete-input", "autocomplete-trigger", "autocomplete-clear", "autocomplete-popup", "autocomplete-status", "autocomplete-empty", "autocomplete-list", "autocomplete-group", "autocomplete-group-label", "autocomplete-item", "autocomplete-separator"],
+  "example": "<hui-field class=\"hui-field\">\n  <label class=\"hui-field-label\">Destination city</label>\n  <hui-autocomplete class=\"hui-autocomplete\" name=\"city\" placeholder=\"Enter a city\" auto-highlight=\"false\">\n    <div class=\"hui-autocomplete-empty\">No suggestions. You can still use this city.</div>\n    <div class=\"hui-autocomplete-item\">Amsterdam, Netherlands</div>\n    <div class=\"hui-autocomplete-item\">Berlin, Germany</div>\n    <div class=\"hui-autocomplete-item\">Lisbon, Portugal</div>\n  </hui-autocomplete>\n</hui-field>"
+}

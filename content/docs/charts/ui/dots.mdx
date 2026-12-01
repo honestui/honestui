@@ -12,7 +12,7 @@ Dots show where the actual observations are on a line or area. Use them when the
 
 ## Usage
 
-Place `Dot` inside a series for a marker on every point, and `ActiveDot` for the marker on the hovered point. Both take the series color. On a combo chart, the hovered point is marked even without `ActiveDot`.
+Place `Dot` <ForReact>inside a series</ForReact><ForHtml>in the `parts` of a series</ForHtml> for a marker on every point, and `ActiveDot` for the marker on the hovered point. Both take the series color. On a combo chart, the hovered point is marked even without `ActiveDot`.
 
 ```tsx
 import { LineChart, type ChartConfig } from "honestui/charts";
@@ -73,7 +73,7 @@ Active dots need a pointer. Put values that matter in text or a table.
 
 ## API reference
 
-`Dot` and `ActiveDot` take the same prop.
+`Dot` and `ActiveDot` take the same <ForReact>prop</ForReact><ForHtml>option</ForHtml>.
 
 <ApiTable>
   <ApiRow name="variant" type='"default" | "border" | "colored-border" | "ping" | "none"' default='"default"'>

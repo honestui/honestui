@@ -96,22 +96,44 @@ const regions = [
 </Field>
 ```
 
+<ForReact>
+
 - Pass `items` so the trigger can show the label of the selected value before the list opens.
 - Values are strings. Numbers are converted to strings, and `null` means no choice.
 - The trigger is as wide as its content. Give it a width class in a fixed layout.
 - To control the value, pass `value` and `onValueChange`.
 
+</ForReact>
+
+<ForHtml>
+
+- A native `<select>` inside the element works and submits before the script loads. The element reads its options, name, and required state.
+- For icons or other content in an option, write the parts yourself, as the examples below do.
+- The trigger is as wide as its content. Give it a width in a fixed layout.
+
+</ForHtml>
+
 ## Examples
 
 ### Sizes and variants
 
-Three sizes match the heights of buttons and inputs. The outline variant is the default. Use `variant="text"` inside toolbars and dense rows, where a border would add noise.
+Three sizes match the heights of buttons and inputs. The outline variant is the default. Use the `text` variant inside toolbars and dense rows, where a border would add noise.
 
 <ComponentPreview name="select-sizes" />
 
 ### With icons
 
+<ForReact>
+
 Pass `leadingIcon` in `items` and on each `SelectItem`. The selected icon also appears in the trigger.
+
+</ForReact>
+
+<ForHtml>
+
+Put a `hui-select-item-icon` in each option. The selected icon also appears in the trigger.
+
+</ForHtml>
 
 <ComponentPreview name="select-with-icons" />
 
@@ -129,7 +151,7 @@ With `multiple`, the trigger shows a chip for each choice and a count for the on
 
 ### Searchable
 
-`autocomplete` adds a search field to the list. It matches any part of an option's label or value. Leave out `items` here and let the options filter themselves.
+`autocomplete` adds a search field to the list. It matches any part of an option's label or value.<ForReact> Leave out `items` here and let the options filter themselves.</ForReact>
 
 <ComponentPreview name="select-searchable" />
 
@@ -173,7 +195,18 @@ Moving through the open list changes the highlight, not the value. Focus returns
 | <kbd>Enter</kbd> | Choose the highlighted option |
 | <kbd>Escape</kbd> | Close without changing the value |
 
+<ForReact>
+
 - Give every select a visible label with `Field` and `FieldLabel`. Use `aria-label` on `SelectTrigger` when there is no room for one.
+
+</ForReact>
+
+<ForHtml>
+
+- Give every select a visible label with `hui-field` and `hui-field-label`. Use `aria-label` on `hui-select-trigger` when there is no room for one.
+
+</ForHtml>
+
 - Start labels with the word people will type. "United States" is found under U.
 
 ## Don't do this
@@ -199,6 +232,25 @@ Moving through the open list changes the highlight, not the value. Focus returns
 </Field>
 ```
 
+```html portable
+<!-- Bad -->
+<hui-select class="hui-select" name="size" placeholder="Size">
+  <div class="hui-select-item" data-value="s">Small</div>
+  <div class="hui-select-item" data-value="m">Medium</div>
+</hui-select>
+```
+
+```html portable
+<!-- Good -->
+<hui-field class="hui-field">
+  <label class="hui-field-label">Size</label>
+  <hui-select class="hui-select" name="size" placeholder="Select a size">
+    <div class="hui-select-item" data-value="s">Small</div>
+    <div class="hui-select-item" data-value="m">Medium</div>
+  </hui-select>
+</hui-field>
+```
+
 The placeholder disappears after a choice, and then nothing says what the field is for.
 
 ### Running actions from a select
@@ -221,6 +273,23 @@ The placeholder disappears after a choice, and then nothing says what the field 
     <MenuItem onClick={deleteProject}>Delete project</MenuItem>
   </MenuPopup>
 </Menu>
+```
+
+```html portable
+<!-- Bad -->
+<hui-select class="hui-select" aria-label="Project">
+  <div class="hui-select-item" data-value="delete">Delete project</div>
+</hui-select>
+```
+
+```html portable
+<!-- Good -->
+<hui-menu class="hui-menu">
+  <button class="hui-button hui-menu-trigger" type="button" data-variant="outline">Project</button>
+  <div class="hui-menu-popup">
+    <button class="hui-menu-item" type="button">Delete project</button>
+  </div>
+</hui-menu>
 ```
 
 A select keeps showing the last choice, so the control would read "Delete project" after it ran.

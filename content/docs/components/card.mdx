@@ -80,7 +80,17 @@ import {
 </Card>
 ```
 
+<ForReact>
+
 Every part is optional. Put a real heading inside `CardTitle`, because `CardTitle` itself is not one.
+
+</ForReact>
+
+<ForHtml>
+
+Every part is optional. Put the `hui-card-title` class on a real heading, such as an `<h2>`.
+
+</ForHtml>
 
 ## Examples
 
@@ -107,7 +117,17 @@ A number, the period it covers, and how it changed.
 
 ### Divided sections
 
+<ForReact>
+
 Add `border-b` to the header or `border-t` to the footer to separate it from the content. `CardAction` places a button in the top corner.
+
+</ForReact>
+
+<ForHtml>
+
+Add a bottom border to the header or a top border to the footer to separate it from the content. `hui-card-action` places a button in the top corner.
+
+</ForHtml>
 
 <ComponentPreview name="card-with-borders" previewClassName="h-auto" />
 
@@ -143,7 +163,17 @@ Keep the header in place and show a [Skeleton](/docs/components/skeleton) where 
 
 ### Custom styling
 
+<ForReact>
+
 Classes you pass override the card's corners, border, shadow, and spacing.
+
+</ForReact>
+
+<ForHtml>
+
+Your own CSS can change the card's corners, border, shadow, and spacing. Load it after the Honest UI stylesheet.
+
+</ForHtml>
 
 <ComponentPreview
   name="card-customization"
@@ -164,11 +194,23 @@ Classes you pass override the card's corners, border, shadow, and spacing.
 </Card>
 ```
 
+```html portable
+<div class="hui-card">
+  <div class="hui-card-header">
+    <div class="hui-card-title"></div>
+    <div class="hui-card-description"></div>
+    <div class="hui-card-action"></div>
+  </div>
+  <div class="hui-card-content"></div>
+  <div class="hui-card-footer"></div>
+</div>
+```
+
 ## Accessibility
 
 A card is a plain `div`. It adds no heading, role, or keyboard behavior.
 
-- Put an `h2`, `h3`, or other heading inside `CardTitle` so people can jump between cards.
+- Put an `h2`, `h3`, or other heading <ForReact>inside `CardTitle` so</ForReact><ForHtml>as the title so</ForHtml> people can jump between cards.
 - If people can choose a card, use a labeled [Checkbox](/docs/components/checkbox) or [Radio Group](/docs/components/radio-group) inside it.
 - When a card's content loads later, set `aria-busy` while it does.
 
@@ -196,6 +238,24 @@ A card is a plain `div`. It adds no heading, role, or keyboard behavior.
 </Card>
 ```
 
+```html portable
+<!-- Bad -->
+<div class="hui-card" onclick="location.href = '/projects/atlas'">
+  <div class="hui-card-header">
+    <div class="hui-card-title">Atlas</div>
+  </div>
+</div>
+```
+
+```html portable
+<!-- Good -->
+<div class="hui-card">
+  <div class="hui-card-header">
+    <h2 class="hui-card-title"><a href="/projects/atlas">Atlas</a></h2>
+  </div>
+</div>
+```
+
 A clickable `div` cannot be reached with the keyboard or opened in a new tab, and it conflicts with buttons inside it.
 
 ### Cards inside cards
@@ -219,6 +279,27 @@ A clickable `div` cannot be reached with the keyboard or opened in a new tab, an
     <CardDescription>$29 per seat</CardDescription>
   </CardHeader>
 </Card>
+```
+
+```html portable
+<!-- Bad -->
+<div class="hui-card">
+  <div class="hui-card-content">
+    <div class="hui-card" data-variant="outline">
+      <div class="hui-card-content">$29 per seat</div>
+    </div>
+  </div>
+</div>
+```
+
+```html portable
+<!-- Good -->
+<div class="hui-card">
+  <div class="hui-card-header">
+    <div class="hui-card-title">Team plan</div>
+    <div class="hui-card-description">$29 per seat</div>
+  </div>
+</div>
 ```
 
 Two borders and two sets of padding make the content harder to read. Use the card's own parts.

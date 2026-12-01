@@ -90,6 +90,8 @@ export function MainNavigation() {
 }
 ```
 
+<ForReact>
+
 For client-side routing, pass your framework's link through `render`. Panels stay open after a click, so add `closeOnClick` when the header stays on screen between pages:
 
 ```tsx
@@ -100,11 +102,31 @@ import Link from "next/link";
 </NavigationMenuLink>
 ```
 
+</ForReact>
+
+<ForHtml>
+
+- Every item is a real link, or a `button` with `hui-navigation-menu-trigger` next to a `hui-navigation-menu-content` panel. Use your router's link if you have one, with the same class.
+- The element adds the arrow icon, places the panel, and closes it when a link is clicked.
+- Links in the row work before the script loads. Panels stay hidden until then.
+
+</ForHtml>
+
 ## Examples
 
 ### Current page
 
+<ForReact>
+
 Mark the current page with `active`. With links only, nothing opens, so pass `viewport={false}`.
+
+</ForReact>
+
+<ForHtml>
+
+Mark the current page with `data-active`. The element adds `aria-current="page"`.
+
+</ForHtml>
 
 <ComponentPreview name="navigation-menu-active-link" previewClassName="h-auto min-h-[200px] sm:min-h-[200px]" />
 
@@ -122,11 +144,23 @@ One larger link beside a list. The whole card is a single link.
 
 ### Vertical
 
+<ForReact>
+
 Set `orientation="vertical"` for a sidebar. Turn off `viewport` and add your own `NavigationMenuPositioner` to open the panel to the side.
+
+</ForReact>
+
+<ForHtml>
+
+Set `orientation="vertical"` for a sidebar. Panels open to the right.
+
+</ForHtml>
 
 <ComponentPreview name="navigation-menu-vertical" previewClassName="h-auto min-h-[260px] sm:min-h-[260px]" />
 
 ## Anatomy
+
+<ForReact>
 
 <Anatomy title="NavigationMenu">
   <AnatomyItem name="NavigationMenu" description="The nav landmark. Adds the shared popup unless viewport is false">
@@ -145,19 +179,77 @@ Set `orientation="vertical"` for a sidebar. Turn off `viewport` and add your own
   </AnatomyItem>
 </Anatomy>
 
+</ForReact>
+
+<ForHtml>
+
+<Anatomy title="Navigation Menu">
+  <AnatomyItem name="NavigationMenu" description="The navigation landmark">
+    <AnatomyItem name="NavigationMenuList" description="The row of items">
+      <AnatomyItem name="NavigationMenuItem" description="One item: a trigger with content, or a link">
+        <AnatomyItem name="NavigationMenuTrigger" description="The button that opens a panel" />
+        <AnatomyItem name="NavigationMenuContent" description="What the panel shows">
+          <AnatomyItem name="NavigationMenuLink" description="A link. In the row, use data-variant='trigger'">
+            <AnatomyItem name="NavigationMenuLinkTitle" description="The link's title" />
+            <AnatomyItem name="NavigationMenuLinkDescription" description="A short summary" />
+          </AnatomyItem>
+        </AnatomyItem>
+      </AnatomyItem>
+    </AnatomyItem>
+  </AnatomyItem>
+</Anatomy>
+
+</ForHtml>
+
 ## Behavior
+
+<ForReact>
 
 All panels share one popup that moves and resizes as people go between items. Panels open on hover or click. With reduced motion on, they only fade.
 
+</ForReact>
+
+<ForHtml>
+
+Each panel opens next to its own button, on hover or click, and only one is open at a time. It closes when the pointer or focus leaves, or on a click outside. Set `side="top"` to open panels above a horizontal menu.
+
+</ForHtml>
+
 ## Accessibility
 
+<ForReact>
+
 The root is a `nav` landmark. Triggers announce whether they are open, and `active` sets `aria-current="page"`.
+
+</ForReact>
+
+<ForHtml>
+
+The element is a navigation landmark. Triggers announce whether they are open, and `data-active` sets `aria-current="page"`.
+
+</ForHtml>
+
+<ForReact>
 
 | Key | What it does |
 | --- | --- |
 | <kbd>Tab</kbd> | Moves through items, and into an open panel |
 | <kbd>Enter</kbd> <kbd>Space</kbd> <kbd>↓</kbd> | Opens the focused panel |
 | <kbd>Esc</kbd> | Closes the panel |
+
+</ForReact>
+
+<ForHtml>
+
+| Key | What it does |
+| --- | --- |
+| <kbd>Tab</kbd> | Moves through items, and into an open panel |
+| <kbd>←</kbd> <kbd>→</kbd> | Moves between buttons. In a vertical menu, <kbd>↑</kbd> <kbd>↓</kbd> |
+| <kbd>Enter</kbd> <kbd>Space</kbd> | Opens or closes the focused panel |
+| <kbd>↓</kbd> | Opens the panel and moves to its first link. In a vertical menu, <kbd>→</kbd> |
+| <kbd>Esc</kbd> | Closes the panel and returns to its button |
+
+</ForHtml>
 
 Give the menu an `aria-label` when a page has more than one navigation area.
 
@@ -179,6 +271,18 @@ Give the menu an `aria-label` when a page has more than one navigation area.
 </NavigationMenuContent>
 ```
 
+```html portable
+<!-- Bad -->
+<button class="hui-navigation-menu-trigger" type="button" onclick="location.href = '/product'">Product</button>
+```
+
+```html portable
+<!-- Good -->
+<div class="hui-navigation-menu-content">
+  <a class="hui-navigation-menu-link" href="/product">Product overview</a>
+</div>
+```
+
 Clicking would leave the page before people can use the panel. Put the overview page first inside the panel.
 
 ### Putting every page in a panel
@@ -196,6 +300,24 @@ Clicking would leave the page before people can use the panel. Put the overview 
   <NavigationMenuLink key={page.href} href={page.href}>{page.title}</NavigationMenuLink>
 ))}
 <NavigationMenuLink href="/all">See all pages</NavigationMenuLink>
+```
+
+```html portable
+<!-- Bad -->
+<div class="hui-navigation-menu-content">
+  <a class="hui-navigation-menu-link" href="/charts/area">Area chart</a>
+  <a class="hui-navigation-menu-link" href="/charts/bar">Bar chart</a>
+  <!-- 40 more links -->
+</div>
+```
+
+```html portable
+<!-- Good -->
+<div class="hui-navigation-menu-content">
+  <a class="hui-navigation-menu-link" href="/charts/area">Area chart</a>
+  <a class="hui-navigation-menu-link" href="/charts/bar">Bar chart</a>
+  <a class="hui-navigation-menu-link" href="/charts">See all charts</a>
+</div>
 ```
 
 Dozens of links are hard to scan and slow to tab through. Show a handful and link to the rest.

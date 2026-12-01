@@ -5,7 +5,15 @@ description: What changed in Honest UI, newest first.
 
 This page summarizes user-facing changes to Honest UI in reverse chronological order. It covers new components, behavior changes, fixes that affect you, and documentation updates. Internal refactors appear only when they change something you can observe.
 
-Entries are maintained by hand alongside each change. Until the first stable release, dates refer to commits on the main branch rather than numbered versions.
+Entries are maintained by hand alongside each change. Dates refer to changes on the main branch. An entry names the version when it comes with a release of the `honestui` package.
+
+## December 1, 2026
+
+- `honestui` 0.8.0: use Honest UI without React, in HTML, Vue, Svelte, Angular, Rails, Django, WordPress, and Webflow. Choose your framework in the bar at the bottom of any docs page.
+- [HTML and framework setup](/docs/html): components are markup with `hui-*` classes, and 45 custom elements add behavior, with no React in your project. The package adds stylesheets, scripts, and SVG files for it.
+- [Charts](/docs/charts) and [shaders](/docs/shaders) also work outside React, with `<hui-chart>` and `<hui-shader>`. They load their own copy of React, only on pages that use them.
+- Docs: component, chart, shader, icon, and theme pages have setup, examples, and API reference for each framework. Product, AI, marketing, and animated components, and the example screens, are still for React only.
+- [Generative UI](/docs/ai/generative): screen readers announce the name of a generated radio, checkbox, or switch once. HTML visuals use the page font when it is a variable font.
 
 ## November 30, 2026
 

@@ -88,7 +88,19 @@ export function DocumentSurface({
 }
 ```
 
+<ForReact>
+
 `ContextMenuTrigger` is the area people right-click. It renders a `div`, so add `tabIndex={0}` unless something inside it can already take focus.
+
+</ForReact>
+
+<ForHtml>
+
+- `hui-context-menu-trigger` is the area people right-click. Add `tabindex="0"` unless something inside it can already take focus.
+- Use a `button` or a link for each item. Run its action in its `click` event, or listen once for `select` on the menu, where `event.detail.value` is the item's `data-value`.
+- The element adds the roles and opens the menu at the pointer. The menu stays hidden until then.
+
+</ForHtml>
 
 ## Examples
 
@@ -100,20 +112,33 @@ Each row has its own context menu, and the **More** button opens the same action
 
 ### Searchable
 
+<ForReact>
+
 Set `autocomplete` when the list is long enough to search. The menu opens with a search field, and the empty message appears when nothing matches.
+
+</ForReact>
+
+<ForHtml>
+
+Add a `hui-context-menu-search-input` when the list is long enough to search, and put the items in a `hui-context-menu-search-list`. The `hui-context-menu-empty-state` appears when nothing matches.
+
+</ForHtml>
 
 <ComponentPreview name="context-menu-search" />
 
 ## Anatomy
 
-<Anatomy title="ContextMenu">
+<Anatomy title="Context Menu">
   <AnatomyItem name="ContextMenu" description="Holds the open state and the search text">
     <AnatomyItem name="ContextMenuTrigger" description="The area people right-click" />
     <AnatomyItem name="ContextMenuContent" description="The floating menu">
-      <AnatomyItem name="ContextMenuGroup" description="Related items, with a ContextMenuLabel" />
+      <AnatomyItem name="ContextMenuGroup" description="Related items, with a label" />
       <AnatomyItem name="ContextMenuItem" description="One action" />
       <AnatomyItem name="ContextMenuSeparator" description="A line between groups" />
-      <AnatomyItem name="ContextMenuSub" description="A nested menu: ContextMenuSubTrigger opens ContextMenuSubContent" />
+      <AnatomyItem name="ContextMenuSub" html="<hui-menu-submenu>" description="A nested menu">
+        <AnatomyItem name="ContextMenuSubTrigger" description="The item that opens it" />
+        <AnatomyItem name="ContextMenuSubContent" html=".hui-context-menu-sub-content.hui-context-menu-content" description="The nested menu's list" />
+      </AnatomyItem>
       <AnatomyItem name="ContextMenuEmptyState" description="Searchable menus only: shown when nothing matches" />
     </AnatomyItem>
   </AnatomyItem>
@@ -121,9 +146,21 @@ Set `autocomplete` when the list is long enough to search. The menu opens with a
 
 ## Behavior
 
+<ForReact>
+
 Items close the menu when chosen. Set `closeOnClick={false}` on an item to keep it open.
 
 In a searchable menu, items match on their visible text, or on `value` if you set one. Labels and separators disappear while someone is searching. To do your own matching, set `autocompleteMode="manual"` and filter the items from `onInputValueChange`.
+
+</ForReact>
+
+<ForHtml>
+
+Items close the menu when chosen. Set `close-on-click="false"` on an item to keep it open.
+
+In a searchable menu, items match on their visible text, or on `data-value` if you set one. Closing the menu clears the search. The page behind can still scroll while the menu is open.
+
+</ForHtml>
 
 ## Accessibility
 
@@ -133,12 +170,23 @@ You need to:
 
 - Make sure the trigger, or something in it, can take focus. Without that, the menu cannot be opened from the keyboard.
 - Mention the menu in visible text, or offer the same actions from a button.
+
+<ForReact>
+
 - Set `searchLabel` on a searchable menu. The default is "Search menu items".
+
+</ForReact>
+
+<ForHtml>
+
+- Give the search field an `aria-label`.
+
+</ForHtml>
 
 | Key | Result |
 | --- | --- |
 | <kbd>Shift</kbd>+<kbd>F10</kbd>, the <kbd>Menu</kbd> key, or your system's shortcut | Open the menu for the focused element |
-| <kbd>ArrowDown</kbd> / <kbd>ArrowUp</kbd> | Move through the items. Stops at the ends |
+| <kbd>ArrowDown</kbd> / <kbd>ArrowUp</kbd> | Move through the items. <ForReact>Stops at the ends</ForReact><ForHtml>Wraps at the ends and skips disabled items</ForHtml> |
 | <kbd>Home</kbd> / <kbd>End</kbd> | Go to the first or last item |
 | Letters | Jump to a matching item, or search in a searchable menu |
 | <kbd>Enter</kbd> or <kbd>Space</kbd> | Choose the highlighted item |
@@ -160,6 +208,17 @@ You need to:
 <Button variant="destructive-outline">Delete</Button>
 ```
 
+```html portable
+<!-- Bad: Delete exists only in the context menu -->
+<button class="hui-button" type="button">Rename</button>
+```
+
+```html portable
+<!-- Good -->
+<button class="hui-button" type="button">Rename</button>
+<button class="hui-button" type="button" data-variant="destructive-outline">Delete</button>
+```
+
 Many people never right-click. Keep every action reachable from something they can see.
 
 ### Delete without asking
@@ -176,6 +235,30 @@ Many people never right-click. Keep every action reachable from something they c
 <ContextMenuItem variant="destructive" onClick={() => setConfirmOpen(true)}>
   Delete project…
 </ContextMenuItem>
+```
+
+```html portable
+<!-- Bad -->
+<button class="hui-context-menu-item" type="button" data-variant="destructive" onclick="deleteProject()">
+  Delete project
+</button>
+```
+
+```html portable
+<!-- Good -->
+<button class="hui-context-menu-item" type="button" data-variant="destructive" onclick="document.querySelector('#confirm-delete').show()">
+  Delete project…
+</button>
+
+<hui-alert-dialog class="hui-alert-dialog" id="confirm-delete">
+  <div class="hui-alert-dialog-popup">
+    <h2 class="hui-alert-dialog-title">Delete project?</h2>
+    <div class="hui-alert-dialog-footer">
+      <button class="hui-button hui-alert-dialog-close" type="button" data-variant="ghost">Keep project</button>
+      <button class="hui-button hui-alert-dialog-close" type="button" data-variant="destructive" onclick="deleteProject()">Delete project</button>
+    </div>
+  </div>
+</hui-alert-dialog>
 ```
 
 The destructive variant only colors the item red. Open an [Alert Dialog](/docs/components/alert-dialog) when the action cannot be undone.

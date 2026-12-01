@@ -179,7 +179,7 @@ for (const name of ["b-market-share-echarts-pie-chart", "b-revenue-mix-echarts-p
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto("/docs/charts/pie-chart/blocks");
     const host = page.locator(`[data-component-preview="${name}"]`).first();
-    await host.evaluate((element) => element.scrollIntoView({ block: "center" }));
+    await host.evaluate((element) => element.scrollIntoView({ block: "center", behavior: "instant" }));
     await expect(host.locator("canvas").first()).toBeVisible();
     const block = host.locator("[data-chart]").locator("xpath=../..");
     const overflow = await block.evaluate((element) =>

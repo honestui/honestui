@@ -1,0 +1,31 @@
+{
+  "tag": "hui-command",
+  "component": "command",
+  "module": "command",
+  "summary": "A search field with a list of commands under it. Put the commands inside, and the element builds the field.",
+  "attributes": [
+    { "name": "placeholder", "type": "string", "description": "Hint in the search field. Also its name when there is no `aria-label`." },
+    { "name": "aria-label", "type": "string", "description": "Name of the search field." },
+    { "name": "auto-highlight", "type": "boolean", "default": true, "description": "Keep the first match highlighted, so Enter has a target." },
+    { "name": "limit", "type": "number", "description": "Most commands to show. Without it, there is no limit." },
+    { "name": "size", "type": "\"sm\" | \"default\" | \"lg\"", "default": "lg", "description": "Height of the field the element builds. If you write the input, set `data-size` on it." },
+    { "name": "disabled", "type": "boolean", "default": false, "description": "Turn off the search field and the commands." },
+    { "name": "value", "type": "string", "description": "The last command chosen. It stays the same when you cancel `select`." }
+  ],
+  "properties": [
+    { "name": "value", "type": "string", "description": "The last command chosen." },
+    { "name": "filter", "type": "(query: string, item: HTMLElement) => boolean", "description": "Replaces how options are matched. Set to `null` to use the default, which looks for the text anywhere in the label." }
+  ],
+  "events": [
+    { "name": "select", "detail": "{ value: string, item: HTMLElement }", "cancelable": true, "description": "A command was chosen by click or Enter. Run it here. Call `preventDefault()` to keep the command's name out of the search field." },
+    { "name": "change", "detail": "{ value: string }", "description": "The value changed. It does not fire when you cancel `select`." },
+    { "name": "filter", "detail": "{ count: number, visible: number }", "description": "The matching commands changed." }
+  ],
+  "partAttributes": [
+    { "part": "command-item", "name": "data-value", "type": "string", "description": "The name you get in `select`. The label is used when you leave this out." },
+    { "part": "command-item", "name": "data-label", "type": "string", "description": "The words to match instead of the text in the command." },
+    { "part": "command-item", "name": "data-disabled", "type": "boolean", "default": false, "description": "Keeps the command visible but unavailable." }
+  ],
+  "parts": ["command-input-container", "command-input-field", "command-input-leading-icon", "command-input", "command-content", "command-empty", "command-group", "command-label", "command-item", "command-item-leading-icon", "command-item-label", "command-item-trailing-icon", "command-separator"],
+  "example": "<hui-command class=\"hui-command\" placeholder=\"Search commands…\">\n  <div class=\"hui-command-content\">\n    <div class=\"hui-command-empty\">No matching commands.</div>\n    <div class=\"hui-command-group\">\n      <div class=\"hui-command-label\">Workspace</div>\n      <div class=\"hui-command-item\" data-value=\"new-document\">New document</div>\n      <div class=\"hui-command-item\" data-value=\"settings\" data-label=\"workspace settings preferences\">Workspace settings</div>\n    </div>\n  </div>\n</hui-command>"
+}

@@ -10,7 +10,7 @@ links:
 
 ## Overview
 
-Use Progress for work that ends: uploads, imports, setup steps. Give it a number when you know how far along the work is, and `null` when you don't.
+Use Progress for work that ends: uploads, imports, setup steps. Give it a number when you know how far along the work is, <ForReact>and `null` when you don't</ForReact><ForHtml>and leave out `value` when you don't</ForHtml>.
 
 For a level that never finishes, such as storage used, use [Meter](/docs/components/meter). For a short wait of unknown length, use [Spinner](/docs/components/spinner). For content that is still loading, use [Skeleton](/docs/components/skeleton).
 
@@ -98,10 +98,28 @@ export function ImportProgress({ percent }: { percent: number | null }) {
 }
 ```
 
+<ForReact>
+
 With children, include `ProgressTrack` and `ProgressIndicator` yourself or no bar appears. Without children, `Progress` draws a bar, or a ring with its value for `variant="circular"`:
+
+</ForReact>
+
+<ForHtml>
+
+- The element adds the role, the values screen readers read, and the parts you leave out, except the label and the number. Leave `hui-progress-value` empty and the element writes the number in it.
+- Put the label and the number in a row with your own layout.
+- Change `value` to move the bar. Remove it while the amount is unknown. The fill appears once the script loads.
+
+With nothing inside, `<hui-progress>` draws only a bar, or a ring with its number for `variant="circular"`:
+
+</ForHtml>
 
 ```tsx
 <Progress aria-label="Importing contacts" value={60} />
+```
+
+```html portable
+<hui-progress class="hui-progress" aria-label="Importing contacts" value="60"></hui-progress>
 ```
 
 ## Examples
@@ -114,19 +132,29 @@ The same export as a bar and as a ring. The last ring has no value yet.
 
 ### Unknown length
 
-Pass `value={null}` until you have a real number. With reduced motion on, the bar and ring stay still and dimmed.
+<ForReact>Pass `value={null}` until</ForReact><ForHtml>Leave out `value` until</ForHtml> you have a real number. With reduced motion on, the bar and ring stay still and dimmed.
 
 <ComponentPreview name="progress-indeterminate" previewClassName="h-auto min-h-[200px] sm:min-h-[200px]" />
 
 ### Real units
 
-Set `max` to the total and write the amounts with a function inside `ProgressValue`.
+Set `max` to the total and <ForReact>write the amounts with a function inside `ProgressValue`.</ForReact><ForHtml>write the amounts in `value-text`, and in `value-label` for screen readers.</ForHtml>
 
 <ComponentPreview name="progress-with-formatted-value" previewClassName="h-auto min-h-[200px] sm:min-h-[200px]" />
 
 ### Ring sizes
 
+<ForReact>
+
 Set `--hui-progress-size` and `--hui-progress-track-size` on `ProgressCircularTrack`. The default ring is 72 px.
+
+</ForReact>
+
+<ForHtml>
+
+Write the ring yourself and set `--hui-progress-size` and `--hui-progress-track-size` on `hui-progress-circular-track`. The default ring is 72 px.
+
+</ForHtml>
 
 <ComponentPreview name="progress-circular-sizes" previewClassName="h-auto min-h-[220px] sm:min-h-[220px]" />
 
@@ -151,18 +179,40 @@ One bar per file: part way, waiting, and finished. The status is written out bes
     <AnatomyItem name="ProgressTrack" description="The bar's background">
       <AnatomyItem name="ProgressIndicator" description="The filled part" />
     </AnatomyItem>
-    <AnatomyItem name="ProgressCircularTrack" description="The ring, instead of ProgressTrack, for the circular variant" />
+    <ForReact><AnatomyItem name="ProgressCircularTrack" description="The ring, instead of ProgressTrack, for the circular variant" /></ForReact>
+    <ForHtml><AnatomyItem name="ProgressCircularTrack" description="The ring, instead of hui-progress-track, for the circular variant" /></ForHtml>
   </AnatomyItem>
 </Anatomy>
 
 ## Accessibility
 
+<ForReact>
+
 The root has the `progressbar` role with its value and range, and `ProgressLabel` names it. Without a value, it is announced as in progress. The bar fills from the right in right-to-left layouts.
+
+</ForReact>
+
+<ForHtml>
+
+The element has the `progressbar` role with its value and range, and `hui-progress-label` names it. Without a value, it is announced as in progress. The bar fills from the right in right-to-left layouts.
+
+</ForHtml>
 
 You must:
 
+<ForReact>
+
 - Name every bar with `ProgressLabel` or `aria-label`.
 - Set `getAriaValueText` when the amount isn't a percentage.
+
+</ForReact>
+
+<ForHtml>
+
+- Name every bar with `hui-progress-label` or `aria-label`.
+- Set `value-label` when the amount isn't a percentage.
+
+</ForHtml>
 - Say when the task finishes or fails, in text or a [Toast](/docs/components/toast). Progress does not announce it.
 
 ## Don't do this
@@ -179,7 +229,22 @@ setInterval(() => setValue((current) => Math.min(current + 5, 95)), 500);
 <Progress aria-label="Uploading" value={uploadPercent ?? null} />
 ```
 
-A bar that stops at 95% teaches people not to trust it. Use `null` until you have a real number.
+```html portable
+<!-- Bad -->
+<hui-progress class="hui-progress" aria-label="Uploading" value="5"></hui-progress>
+<script type="module">
+  const bar = document.querySelector("hui-progress");
+  setInterval(() => (bar.value = Math.min(bar.value + 5, 95)), 500);
+</script>
+```
+
+```html portable
+<!-- Good -->
+<!-- No value until you have a real number -->
+<hui-progress class="hui-progress" aria-label="Uploading"></hui-progress>
+```
+
+A bar that stops at 95% teaches people not to trust it. <ForReact>Use `null` until you have a real number.</ForReact><ForHtml>Leave out `value` until you have a real number.</ForHtml>
 
 ## API reference
 

@@ -61,7 +61,7 @@ const shortDate = (value: string) =>
 
 export function ExampleSyncedCrosshairComboChart() {
   return (
-    <div className="grid h-full w-full grid-rows-[3fr_2fr] gap-2 p-4">
+    <div className="grid h-full w-full grid-rows-[3fr_2fr] gap-2 p-4 [contain:size]">
       <CandlestickChart data={data} config={priceConfig} xDataKey="date" syncId="share-day" className="min-h-0"> {/* [!code highlight] */}
         <CandlestickChart.Grid />
         <CandlestickChart.YAxis position="left" tickFormatter={(value) => `$${value.toFixed(0)}`} />

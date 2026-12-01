@@ -93,7 +93,20 @@ export function ShareDialog() {
 }
 ```
 
+<ForReact>
+
 `render` makes a part look like another component, here a `Button`. To open or close the dialog from code, pass `open` and `onOpenChange` to `Dialog`.
+
+</ForReact>
+
+<ForHtml>
+
+- The element adds the backdrop, the close button, and a native `<dialog>` around your popup. It names the dialog from its title.
+- A button with `hui-dialog-close` closes the dialog. Leave the class off a button that has to wait for something, such as saving.
+- To open or close the dialog from code, set the `open` attribute, or call `show()` and `close()`.
+- The popup stays hidden until the script loads.
+
+</ForHtml>
 
 ## Examples
 
@@ -105,25 +118,25 @@ While the invitation sends, the buttons are disabled and the dialog cannot be cl
 
 ### Long content
 
-The middle scrolls while the title and buttons stay in place. `initialFocus` starts on the title, so people read from the top; otherwise focus goes to the first button.
+The middle scrolls while the title and buttons stay in place. <ForReact>`initialFocus` starts</ForReact><ForHtml>`autofocus` and `tabindex="-1"` put focus</ForHtml> on the title, so people read from the top; otherwise focus goes to the first button.
 
 <ComponentPreview name="dialog-scrolling" previewClassName="min-h-56 sm:min-h-56" />
 
 ### Sizes
 
-The dialog is 400px wide. Set another width with a class such as `w-[640px]`. It never exceeds 90% of the window width or 85% of its height.
+The dialog is 400px wide. Set another width with <ForReact>a class such as `w-[640px]`</ForReact><ForHtml>CSS on `hui-dialog-popup`</ForHtml>. It never exceeds 90% of the window width or 85% of its height.
 
 <ComponentPreview name="dialog-sizes" previewClassName="min-h-56 sm:min-h-56" />
 
 ### Open from a menu
 
-Keep the dialog outside the menu and open it with state, so it stays when the menu closes.
+Keep the dialog outside the menu and open it <ForReact>with state</ForReact><ForHtml>when the menu fires `select`</ForHtml>, so it stays when the menu closes.
 
 <ComponentPreview name="dialog-from-menu" previewClassName="min-h-56 sm:min-h-56" />
 
 ### Close confirmation
 
-Closing with unsent text asks first. Empty, it closes right away.
+Closing with unsent text asks first. Empty, it closes right away.<ForHtml> The script cancels `before-toggle` while there is text.</ForHtml>
 
 <ComponentPreview name="dialog-close-confirmation" previewClassName="min-h-56 sm:min-h-56" />
 
@@ -139,7 +152,7 @@ A second dialog dims the first. Use this rarely, and never go deeper than two.
   <AnatomyItem name="Dialog" description="Holds the open state">
     <AnatomyItem name="DialogTrigger" description="The button that opens it" />
     <AnatomyItem name="DialogPopup" description="The window, with its backdrop and close button">
-      <AnatomyItem name="DialogHeader" description="Stays at the top. Holds DialogTitle and DialogDescription" />
+      <AnatomyItem name="DialogHeader" description="Stays at the top. Holds the title and description" />
       <AnatomyItem name="DialogBody" description="The content" />
       <AnatomyItem name="DialogFooter" description="Stays at the bottom. Holds the actions" />
       <AnatomyItem name="DialogClose" description="A button that closes the dialog" />
@@ -147,7 +160,17 @@ A second dialog dims the first. Use this rarely, and never go deeper than two.
   </AnatomyItem>
 </Anatomy>
 
+<ForReact>
+
 `DialogOverlay` and `DialogContent` are other names for `DialogBackdrop` and `DialogPopup`.
+
+</ForReact>
+
+<ForHtml>
+
+The element adds `hui-dialog-backdrop`, `hui-dialog-viewport`, and `hui-dialog-scroll-viewport` if you leave them out.
+
+</ForHtml>
 
 ## Accessibility
 
@@ -155,9 +178,21 @@ While the dialog is open, focus stays inside it and the page behind cannot be sc
 
 You need to:
 
+<ForReact>
+
 - Include a `DialogTitle`. It is the name screen readers announce. Add `className="sr-only"` to hide it visually.
 - Set `initialFocus` when focus should not start on the first control.
 - Keep the title short enough to read on a phone.
+
+</ForReact>
+
+<ForHtml>
+
+- Include a `hui-dialog-title`. It is the name screen readers announce. Add `hidden` to it if the design has no visible title.
+- Add `autofocus` to a control when focus should not start on the first one.
+- Keep the title short enough to read on a phone.
+
+</ForHtml>
 
 | Key | Result |
 | --- | --- |
@@ -181,6 +216,21 @@ You need to:
   <DialogTitle className="sr-only">Edit profile</DialogTitle>
   <DialogBody>{fields}</DialogBody>
 </DialogPopup>
+```
+
+```html portable
+<!-- Bad -->
+<div class="hui-dialog-popup">
+  <div class="hui-dialog-body">Fields</div>
+</div>
+```
+
+```html portable
+<!-- Good -->
+<div class="hui-dialog-popup">
+  <h2 class="hui-dialog-title" hidden>Edit profile</h2>
+  <div class="hui-dialog-body">Fields</div>
+</div>
 ```
 
 Without a title, a screen reader announces a dialog with no name.

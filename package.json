@@ -50,16 +50,17 @@
   },
   "scripts": {
     "dev": "next dev",
-    "build": "next build",
+    "build": "NODE_OPTIONS=--max-old-space-size=8192 next build",
     "postinstall": "fumadocs-mdx && node scripts/ai/copy-maplibre-worker.mjs",
-    "typecheck": "tsc --noEmit",
+    "typecheck": "NODE_OPTIONS=--max-old-space-size=8192 tsc --noEmit",
     "test:e2e": "playwright test",
     "build:package": "npm --prefix package/honestui run build",
     "pack:package": "npm --prefix package/honestui pack",
     "start": "next start",
     "lint": "eslint .",
     "lint:strict": "eslint .",
-    "verify:docs": "node scripts/verify-docs.mjs && node scripts/verify-component-docs.mjs && node scripts/verify-theme-docs.mjs && node scripts/ai/verify-docs.mjs",
+    "verify:docs": "node scripts/verify-docs.mjs && node scripts/verify-component-docs.mjs && node scripts/verify-theme-docs.mjs && node scripts/verify-framework-docs.mjs && node scripts/ai/verify-docs.mjs",
+    "verify:framework-examples": "node scripts/build-framework-doc-assets.mjs && node scripts/verify-framework-examples.mjs",
     "verify:component-docs": "node scripts/verify-component-docs.mjs",
     "verify:theme-docs": "node scripts/verify-theme-docs.mjs",
     "verify:tokens": "node scripts/verify-token-prefix.mjs",
@@ -83,7 +84,10 @@
     "ai:maps": "node scripts/ai/copy-maplibre-worker.mjs",
     "ai:verify-package": "node scripts/ai/verify-honestui-package.mjs",
     "test:ai": "vitest run",
-    "test:ai:node": "esbuild tests/ai/markdown.test.tsx --bundle --platform=node --format=esm --packages=external --outfile=.next/tests/markdown.test.mjs && node --test .next/tests/markdown.test.mjs && esbuild tests/ai/prose-syntax.test.ts --bundle --platform=node --format=esm --packages=external --outfile=.next/tests/prose-syntax.test.mjs && node --test .next/tests/prose-syntax.test.mjs"
+    "test:ai:node": "esbuild tests/ai/markdown.test.tsx --bundle --platform=node --format=esm --packages=external --outfile=.next/tests/markdown.test.mjs && node --test .next/tests/markdown.test.mjs && esbuild tests/ai/prose-syntax.test.ts --bundle --platform=node --format=esm --packages=external --outfile=.next/tests/prose-syntax.test.mjs && node --test .next/tests/prose-syntax.test.mjs",
+    "predev": "npm run docs:assets",
+    "prebuild": "npm run docs:assets",
+    "docs:assets": "node scripts/build-framework-doc-assets.mjs"
   },
   "dependencies": {
     "@ag-ui/core": "^1.0.3",
@@ -156,8 +160,13 @@
     "esbuild": "^0.28.1"
   },
   "devDependencies": {
+    "@angular/common": "20.3.35",
+    "@angular/compiler": "20.3.35",
+    "@angular/core": "20.3.35",
+    "@angular/platform-browser": "20.3.35",
     "@axe-core/playwright": "^4.12.1",
     "@playwright/test": "^1.62.1",
+    "@tailwindcss/node": "^4.3.3",
     "@tailwindcss/postcss": "^4",
     "@types/culori": "^4.0.1",
     "@types/node": "^20",
@@ -167,11 +176,17 @@
     "eslint": "^9",
     "eslint-config-next": "^16.3.0",
     "jsdom": "^28.1.0",
+    "lightningcss": "^1.32.0",
+    "postcss": "8.5.23",
+    "postcss-selector-parser": "^7.1.4",
+    "prettier": "3.8.1",
     "react": "19.2.4",
     "react-dom": "19.2.4",
+    "svelte": "5.59.2",
     "tailwindcss": "^4",
     "tsup": "^8.5.1",
     "typescript": "^5",
-    "vitest": "4.1.11"
+    "vitest": "4.1.11",
+    "vue": "3.5.46"
   }
 }

@@ -5,7 +5,7 @@ const PAGE = "/docs/charts/area-chart/static";
 
 async function mountChart(page: Page, name: string): Promise<Locator> {
   const host = page.locator(`[data-component-preview="ex-${name}-echarts-area-chart"]`);
-  await host.evaluate((element) => element.scrollIntoView({ block: "center" }));
+  await host.evaluate((element) => element.scrollIntoView({ block: "center", behavior: "instant" }));
   const chart = host.locator("[data-chart]");
   await expect(chart.locator("canvas").first()).toBeVisible();
   // Let the entrance animation finish.

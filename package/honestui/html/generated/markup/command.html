@@ -1,0 +1,71 @@
+<div class="hui-command">
+  <div class="hui-command-input-container">
+    <div class="hui-command-input-field">
+      <span class="hui-command-input-leading-icon" aria-hidden="true">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" xmlns="http://www.w3.org/2000/svg" stroke-width="1">
+          <path d="m21 21-4.34-4.34"></path>
+          <circle cx="11" cy="11" r="8"></circle>
+        </svg>
+      </span>
+      <input class="hui-command-input" data-popup-open data-pressed data-list-empty autocomplete="off" spellcheck="false" autocorrect="off" autocapitalize="none" role="combobox" aria-autocomplete="list" aria-label="Search commands" placeholder="Search commands" type="search" value>
+    </div>
+  </div>
+  <div class="hui-command-content" data-empty tabindex="-1" aria-orientation="vertical" role="listbox">
+    <div class="hui-command-empty">No matching commands.</div>
+    <div class="hui-command-group" role="group">
+      <div class="hui-command-label">Workspace</div>
+      <div class="hui-command-item" role="option" data-highlighted>
+        <span class="hui-command-item-leading-icon" aria-hidden="true">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" xmlns="http://www.w3.org/2000/svg" stroke-width="1">
+            <path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z"></path>
+            <path d="M14 2v5a1 1 0 0 0 1 1h5"></path>
+          </svg>
+        </span>
+        <span class="hui-command-item-label">New document</span>
+        <span class="hui-command-item-trailing-icon">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" xmlns="http://www.w3.org/2000/svg" stroke-width="1">
+            <path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z"></path>
+            <path d="M14 2v5a1 1 0 0 0 1 1h5"></path>
+          </svg>
+        </span>
+      </div>
+      <div class="hui-command-item" data-disabled role="option" aria-disabled="true">
+        <span class="hui-command-item-label">Import file</span>
+      </div>
+    </div>
+    <div class="hui-command-separator" data-orientation="horizontal" role="separator" aria-orientation="horizontal"></div>
+    <div class="hui-command-group" role="group">
+      <div class="hui-command-label">Account</div>
+      <div class="hui-command-item" role="option">
+        <span class="hui-command-item-label">Open settings</span>
+      </div>
+    </div>
+  </div>
+</div>
+<input style="clip-path: inset(50%); overflow: hidden; white-space: nowrap; border: 0px; padding: 0px; width: 1px; height: 1px; margin: -1px; position: fixed; top: 0px; left: 0px;" tabindex="-1" aria-hidden="true" value>
+
+<hui-command>
+  <button class="hui-command-dialog-trigger" type="button" tabindex="0" aria-haspopup="dialog" aria-expanded="true" data-popup-open>Open command palette</button>
+  <div class="hui-command-dialog-viewport" data-open role="presentation">
+    <div class="hui-command-dialog-content" data-open role="dialog" tabindex="-1" style="--nested-dialogs: 0;">
+      <h2 class="hui-command-dialog-title">Workspace commands</h2>
+      <div class="hui-command">
+        <div class="hui-command-input-container">
+          <div class="hui-command-input-field">
+            <input class="hui-command-input" data-popup-open data-pressed data-list-empty autocomplete="off" spellcheck="false" autocorrect="off" autocapitalize="none" role="combobox" aria-autocomplete="list" aria-label="Search commands" placeholder="Search commands" type="search" value>
+          </div>
+        </div>
+        <div class="hui-command-content" data-empty tabindex="-1" aria-orientation="vertical" role="listbox">
+          <div class="hui-command-empty">No matching commands.</div>
+          <div class="hui-command-item" role="option" data-highlighted>
+            <span class="hui-command-item-label">New document</span>
+          </div>
+          <div class="hui-command-item" role="option">
+            <span class="hui-command-item-label">Open settings</span>
+          </div>
+        </div>
+      </div>
+      <input style="clip-path: inset(50%); overflow: hidden; white-space: nowrap; border: 0px; padding: 0px; width: 1px; height: 1px; margin: -1px; position: fixed; top: 0px; left: 0px;" tabindex="-1" aria-hidden="true" value>
+    </div>
+  </div>
+</hui-command>

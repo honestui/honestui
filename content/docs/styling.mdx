@@ -5,12 +5,27 @@ description: Decide where a visual change belongs, then make it in the theme, a 
 
 You can change how Honest UI looks at four levels. Start with the widest one that fits, so the same decision is made only once.
 
+<ForReact>
+
 | You want to change | Change this | Affects |
 | --- | --- | --- |
 | The accent color, grays, or light and dark | [Theme attributes](/docs/theme/overview#theme-attributes) | The whole app, or one area |
 | What a color, corner, or size means everywhere | [A token](/docs/theme/overview#change-a-token) | Every component that uses it |
 | How one component looks everywhere | Its copied source file | Every use of that component |
 | One instance | `className` | That instance |
+
+</ForReact>
+
+<ForHtml>
+
+| You want to change | Change this | Affects |
+| --- | --- | --- |
+| The accent color, grays, or light and dark | [Theme attributes](/docs/theme/overview#theme-attributes) | The whole site, or one area |
+| What a color, corner, or size means everywhere | [A token](/docs/theme/overview#change-a-token) | Every component that uses it |
+| How one component looks everywhere | A CSS rule for its class | Every use of that component |
+| One instance | A class or `style` of your own | That instance |
+
+</ForHtml>
 
 ## Change the whole app
 
@@ -24,7 +39,7 @@ Set the theme attributes on the root element:
 >
 ```
 
-To use a value that is not built in, override tokens after the theme import in your stylesheet:
+To use a value that is not built in, override tokens <ForReact>after the theme import in your stylesheet</ForReact><ForHtml>in a stylesheet that loads after Honest UI</ForHtml>:
 
 ```css
 :root {
@@ -68,7 +83,7 @@ Tokens keep your own interface in step with the components around it, in light a
 
 <ComponentPreview name="theme-token-card" previewClassName="h-auto min-h-[220px]" />
 
-See [Tailwind CSS](/docs/theme/tailwind) for the class syntax and [Theme](/docs/theme/overview) for the full list of tokens.
+See [Tailwind CSS](/docs/theme/tailwind) for the class syntax<ForHtml>, [Theme](/docs/theme/overview#use-a-token) for plain CSS,</ForHtml> and <ForReact>[Theme](/docs/theme/overview)</ForReact><ForHtml>the Theme pages</ForHtml> for the full list of tokens.
 
 ## Check your change
 

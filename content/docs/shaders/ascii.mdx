@@ -47,6 +47,17 @@ export function AsciiPhoto() {
 }
 ```
 
+```html portable
+<hui-shader
+  name="ascii"
+  height="320"
+  alt="A mountain lake at sunset."
+  color-mode="source"
+  characters=" .,:;i1tfLCG08@"
+  src="/images/lake.jpg"
+></hui-shader>
+```
+
 Order `characters` from the lightest to the densest; the first is usually a space. Cells of 10 to 16 pixels keep both the picture and the letters readable.
 
 ## Examples

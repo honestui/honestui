@@ -13,8 +13,6 @@ For a plain input, use [Input](/docs/components/input). To join separate control
 
 ## Installation
 
-## Installation
-
 <CodeTabs>
 
 <TabsList>
@@ -78,17 +76,25 @@ export function StoreAddress() {
 
 Only the input's own value is submitted. Add `shop.example/` in your code if you need the full address.
 
+<ForHtml>
+
+- The control is a native input or textarea with the class `hui-input-group-control`. Put an input in a `hui-input-group-input`.
+- Everything except the click on an addon works before the script loads.
+- Use the native `input` and `change` events of the control.
+
+</ForHtml>
+
 ## Examples
 
 ### Text before and after
 
-Use `InputGroupText` for a fixed prefix, a currency, or a unit. Set `align="inline-end"` to place it after the value.
+Use <ForReact>`InputGroupText`</ForReact><ForHtml>`hui-input-group-text`</ForHtml> for a fixed prefix, a currency, or a unit. Set <ForReact>`align="inline-end"`</ForReact><ForHtml>`data-align="inline-end"` on the addon</ForHtml> to place it after the value.
 
 <ComponentPreview name="input-group-url" />
 
 ### Buttons
 
-Use `InputGroupButton` for an action on the value. Use `size="icon-xs"` for an icon alone and give it an `aria-label`.
+Use <ForReact>`InputGroupButton`</ForReact><ForHtml>`hui-input-group-button`</ForHtml> for an action on the value.<ForHtml> Give it `type="button"` so it does not submit the form.</ForHtml> Use <ForReact>`size="icon-xs"`</ForReact><ForHtml>`data-size="icon-xs"`</ForHtml> for an icon alone and give it an `aria-label`.
 
 <ComponentPreview name="input-group-buttons" />
 
@@ -100,7 +106,17 @@ Set `aria-invalid` or `disabled` on the input. The whole group changes to match.
 
 ### Textarea
 
+<ForReact>
+
 Use `InputGroupTextarea` for longer text. `block-start` and `block-end` place content above and below it.
+
+</ForReact>
+
+<ForHtml>
+
+For longer text, use a `<textarea>` as the control and set `data-control="textarea"` on it. `data-align="block-start"` and `data-align="block-end"` on an addon place content above and below it.
+
+</ForHtml>
 
 <ComponentPreview name="input-group-textarea" />
 
@@ -118,11 +134,11 @@ Show a shortcut that moves focus to the input. The group only displays it, so yo
       <AnatomyItem name="InputGroupText" description="Text or an icon" />
       <AnatomyItem name="InputGroupButton" description="An action" />
     </AnatomyItem>
-    <AnatomyItem name="InputGroupInput" description="The control, or use InputGroupTextarea" />
+    <AnatomyItem name="InputGroupInput" html=".hui-input-group-control" description="The input or textarea" />
   </AnatomyItem>
 </Anatomy>
 
-Use one `InputGroupInput` or `InputGroupTextarea` in each group.
+Use one input or textarea in each group.
 
 ## Behavior
 
@@ -164,6 +180,31 @@ A screen reader does not announce the prefix as the name of the input. Add a lab
 </InputGroup>
 ```
 
+```html portable
+<!-- Bad -->
+<hui-input-group class="hui-input-group">
+  <div class="hui-input-group-addon">
+    <span class="hui-input-group-text">shop.example/</span>
+  </div>
+  <span class="hui-input-group-input">
+    <input class="hui-input-group-control" name="slug">
+  </span>
+</hui-input-group>
+```
+
+```html portable
+<!-- Good -->
+<label class="hui-label" for="slug">Store address</label>
+<hui-input-group class="hui-input-group">
+  <div class="hui-input-group-addon">
+    <span class="hui-input-group-text">shop.example/</span>
+  </div>
+  <span class="hui-input-group-input">
+    <input class="hui-input-group-control" id="slug" name="slug">
+  </span>
+</hui-input-group>
+```
+
 ### Leave an icon button unnamed
 
 Without a name, a screen reader says only "button".
@@ -178,6 +219,20 @@ Without a name, a screen reader says only "button".
 <InputGroupButton size="icon-xs" aria-label="Clear search" onClick={clear}>
   <XIcon aria-hidden="true" />
 </InputGroupButton>
+```
+
+```html portable
+<!-- Bad -->
+<button class="hui-input-group-button" type="button" data-size="icon-xs">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M18 6 6 18M6 6l12 12" /></svg>
+</button>
+```
+
+```html portable
+<!-- Good -->
+<button class="hui-input-group-button" type="button" data-size="icon-xs" aria-label="Clear search">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12" /></svg>
+</button>
 ```
 
 ## API reference

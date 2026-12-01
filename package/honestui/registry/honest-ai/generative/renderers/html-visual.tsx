@@ -109,7 +109,7 @@ let pageFontCss: Promise<string> | null = null;
 function pageFont(): Promise<string> {
   pageFontCss ??= (async () => {
     const family = unquote(getComputedStyle(document.body).fontFamily.split(",")[0] ?? "");
-    const faces = new Map<string, { url: string; base: string }>();
+    const faces: Array<{ weight: string; min: number; max: number; url: string; base: string }> = [];
     for (const sheet of document.styleSheets) {
       let rules: CSSRuleList;
       try {
@@ -121,16 +121,23 @@ function pageFont(): Promise<string> {
         if (!(rule instanceof CSSFontFaceRule)) continue;
         if (unquote(rule.style.getPropertyValue("font-family")) !== family) continue;
         if ((rule.style.getPropertyValue("font-style") || "normal") !== "normal") continue;
+        // A font split by alphabet has one file per range. Take the Latin one.
+        const range = rule.style.getPropertyValue("unicode-range");
+        if (range && !/U\+0+(?:-|\?|,|$)/i.test(range)) continue;
         const url = rule.style.getPropertyValue("src").match(/url\(["']?([^"')]+)["']?\)/)?.[1];
+        if (!url) continue;
+        // A variable font lists a range of weights, such as "100 900".
         const weight = rule.style.getPropertyValue("font-weight") || "400";
-        if (url && !faces.has(weight)) faces.set(weight, { url, base: sheet.href ?? location.href });
+        const [min, max = min] = weight.replace("normal", "400").replace("bold", "700").split(" ").map(Number);
+        faces.push({ weight, min, max, url, base: sheet.href ?? location.href });
       }
     }
-    const regular = faces.get("400") ?? faces.get("normal");
-    const bold = faces.get("600") ?? faces.get("700") ?? faces.get("bold");
+    const at = (weight: number) => faces.find((face) => face.min <= weight && weight <= face.max);
+    const regular = at(400);
+    const bold = at(600) ?? at(700);
     const chosen = [
-      ...(regular ? [["400", regular] as const] : []),
-      ...(bold ? [["600", bold] as const] : []),
+      ...(regular ? [[regular.min < regular.max ? regular.weight : "400", regular] as const] : []),
+      ...(bold && bold !== regular ? [[bold.min < bold.max ? bold.weight : "600", bold] as const] : []),
     ];
     const rules = await Promise.all(
       chosen.map(async ([weight, face]) => {

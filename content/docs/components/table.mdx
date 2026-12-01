@@ -73,10 +73,24 @@ import {
 </Table>
 ```
 
+<ForReact>
+
 - A table that is too wide scrolls sideways inside its container.
 - Align numbers to the end and add `tabular-nums` so digits line up.
 - Long text wraps. Add `whitespace-nowrap` to short values such as dates.
 - Row height follows the nearest [Density](/docs/components/density) setting.
+
+</ForReact>
+
+<ForHtml>
+
+- The table is plain HTML and CSS, so it works without a script. Put it in a `hui-table-container`, which lets a wide table scroll sideways.
+- Add the class of each part to its native element. `hui-table-row` goes on every `tr`, in the header too.
+- Align numbers to the end with `text-align: end`, and add `font-variant-numeric: tabular-nums` so digits line up.
+- Long text wraps. Add `white-space: nowrap` to short values such as dates.
+- Row height follows the nearest [Density](/docs/components/density) setting. Set `data-density` on the container or on any element around it.
+
+</ForHtml>
 
 ## Examples
 
@@ -100,7 +114,17 @@ Set `data-state="selected"` on a row to highlight it. The table does not track t
 
 ### Fixed header
 
+<ForReact>
+
 Limit the height of the table's container with `containerClassName` to keep the header in view while the rows scroll. To keep it at the top of the page instead, pass `containerClassName="overflow-visible"`. The table then no longer scrolls sideways inside its container.
+
+</ForReact>
+
+<ForHtml>
+
+Set `max-height` on `hui-table-container` to keep the header in view while the rows scroll. To keep it at the top of the page instead, set `overflow: visible` on it. The table then no longer scrolls sideways inside its container.
+
+</ForHtml>
 
 <ComponentPreview name="table-sticky-header" />
 
@@ -119,6 +143,8 @@ Keep the headers and put the message in one cell that spans every column. For lo
 ## Anatomy
 
 <Anatomy title="Table">
+  <ForHtml><AnatomyItem name="TableContainer" description="Around the table. Scrolls when it is too wide" />
+  <AnatomyItem name="Table" html=".hui-table" description="The table itself" /></ForHtml>
   <AnatomyItem name="TableCaption" description="The table's name, shown below it" />
   <AnatomyItem name="TableHeader" description="Holds the row of column headers">
     <AnatomyItem name="TableRow" description="One row">
@@ -136,11 +162,25 @@ The first cell of each body row uses the main text color so people can scan by n
 
 ## Accessibility
 
+<ForReact>
+
 The parts render native table elements. You need to:
 
 - Name the table with `TableCaption` or `aria-label`.
 - Set `scope="col"` on column headers and `scope="row"` on a `TableHead` that names a row.
 - In a `TableSectionHeader`, use one `TableHead` with `scope="colgroup"` and a `colSpan` for the full width.
+
+</ForReact>
+
+<ForHtml>
+
+The parts are native table elements. You need to:
+
+- Name the table with a `caption` or `aria-label`.
+- Set `scope="col"` on column headers and `scope="row"` on a `th` that names a row.
+- In a `hui-table-section-header` row, use one `th` with `scope="colgroup"` and a `colspan` for the full width.
+
+</ForHtml>
 - Put links and buttons inside cells. Give icon buttons a name that includes the row.
 
 ## Don't do this
@@ -163,6 +203,22 @@ The parts render native table elements. You need to:
 </TableRow>
 ```
 
+```html portable
+<!-- Bad -->
+<tr class="hui-table-row" onclick="location.href = '/invoices/1042'">
+  <td class="hui-table-cell">INV-1042</td>
+</tr>
+```
+
+```html portable
+<!-- Good -->
+<tr class="hui-table-row">
+  <td class="hui-table-cell">
+    <a href="/invoices/1042">INV-1042</a>
+  </td>
+</tr>
+```
+
 A clickable row cannot be reached by keyboard or opened in a new tab.
 
 ### Headers without a scope
@@ -175,6 +231,16 @@ A clickable row cannot be reached by keyboard or opened in a new tab.
 ```tsx
 // Good
 <TableHead scope="col">Amount</TableHead>
+```
+
+```html portable
+<!-- Bad -->
+<th class="hui-table-head">Amount</th>
+```
+
+```html portable
+<!-- Good -->
+<th class="hui-table-head" scope="col">Amount</th>
 ```
 
 Screen readers have to guess which cells a header describes. The guess fails in tables with section headers.

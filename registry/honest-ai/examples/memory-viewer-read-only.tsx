@@ -24,5 +24,5 @@ const sampleMemories: MemoryItem[] = [
 ]
 
 export default function MemoryViewerReadOnly() {
-  return <MemoryViewer className="max-w-xl" memories={sampleMemories} now={now} />
+  return <MemoryViewer className="max-w-xl" memories={sampleMemories} now={now} labels={{ title: "Saved memory" }} />
 }

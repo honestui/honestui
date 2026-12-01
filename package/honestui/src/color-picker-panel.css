@@ -1,0 +1,37 @@
+@import "tailwindcss/theme" layer(theme);
+@import "tailwindcss/utilities" layer(utilities) source(none);
+
+@source "../registry/default/ui/color-picker.tsx";
+@source "../registry/default/ui/input.tsx";
+@source "../registry/default/ui/select.tsx";
+@source "../registry/default/ui/checkbox.tsx";
+@source "../registry/default/examples/color-picker-*.tsx";
+@source "./embeds/color-picker-panel.tsx";
+
+@layer base {
+  :where(hui-color-picker-panel *, [data-base-ui-portal]:has([data-slot="color-picker-mode-content"]) *) {
+    box-sizing: border-box;
+    border: 0 solid;
+  }
+
+  :where(hui-color-picker-panel button, hui-color-picker-panel input) {
+    font: inherit;
+    letter-spacing: inherit;
+    color: inherit;
+    margin: 0;
+    padding: 0;
+    background: transparent;
+  }
+
+  :where(hui-color-picker-panel svg) {
+    display: block;
+  }
+}
+
+@theme inline {
+  --color-foreground: var(--hui-color-foreground-base-primary);
+  --color-muted-foreground: var(--hui-color-foreground-base-secondary);
+  --color-border: var(--hui-color-border-base-primary);
+  --color-background: var(--hui-color-background-base-primary);
+  --font-mono: var(--hui-font-mono);
+}

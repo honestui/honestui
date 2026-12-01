@@ -1,0 +1,57 @@
+{
+  "tag": "hui-color-picker-panel",
+  "module": "color-picker-panel",
+  "summary": "The full color picker, as a self-contained embed. It loads its own copy of React. Its options are listed below.",
+  "attributes": [
+    {
+      "name": "value",
+      "type": "string",
+      "description": "The selected color, when you control it. Any CSS color. It follows changes once you have set it."
+    },
+    {
+      "name": "height",
+      "type": "string",
+      "description": "Height of the embed. A plain number is pixels."
+    },
+    {
+      "name": "data-layout",
+      "type": "\"contents\"",
+      "description": "Set to `contents` so that the element adds no box of its own."
+    }
+  ],
+  "properties": [
+    {
+      "name": "options",
+      "type": "object | null",
+      "description": "Picker options. Set it to `null` to use the JSON inside the element."
+    },
+    {
+      "name": "value",
+      "type": "string",
+      "description": "The current color."
+    }
+  ],
+  "events": [
+    {
+      "name": "color-change",
+      "detail": "{ value: string, mode: string, formats: { hex, rgb, hsl, oklch } }",
+      "description": "Someone changed the color. Changing only the format does not fire it."
+    },
+    {
+      "name": "color-ready",
+      "detail": "{ value: string, mode: string, formats: { hex, rgb, hsl, oklch } }",
+      "description": "The picker has its first color, or you set `value`. Use it to fill in text that shows the color."
+    },
+    {
+      "name": "embed-error",
+      "detail": "{ message: string }",
+      "description": "The embed could not load or render."
+    }
+  ],
+  "model": {
+    "attribute": "value",
+    "event": "color-change",
+    "detail": "value",
+    "initial": "#3E63DD"
+  }
+}

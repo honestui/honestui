@@ -52,7 +52,7 @@ import { Textarea } from "@/components/ui/textarea";
 ```
 
 - Set the starting height with `rows`. It shows two rows by default, scrolls when the text is longer, and can be resized by its corner.
-- Keep a visible label. A placeholder disappears as soon as people type.
+- Keep a visible label. A placeholder disappears as soon as people type.<ForHtml> `for` on the label must match `id` on the box.</ForHtml>
 
 ## Examples
 
@@ -64,7 +64,7 @@ import { Textarea } from "@/components/ui/textarea";
 
 ### Sizes and borderless
 
-Small has less padding above and below. Borderless fits inside a card or panel that already has a border.
+Small has less padding above and below. Borderless fits inside a card or panel that already has a border.<ForHtml> Set `data-size="small"` or `data-variant="borderless"` on the textarea.</ForHtml>
 
 <ComponentPreview name="textarea-sizes" previewClassName="min-h-48 sm:min-h-48" />
 
@@ -76,13 +76,23 @@ A disabled box cannot be focused and does not submit. A read-only box can be cop
 
 ### Growing with the text
 
+<ForReact>
+
 The class `field-sizing-content` makes the box grow as people type, up to a maximum height. Browsers without support show a fixed height.
+
+</ForReact>
+
+<ForHtml>
+
+The CSS `field-sizing: content` makes the box grow as people type, up to its `max-height`. The example sets both with utility classes. Browsers without support show a fixed height.
+
+</ForHtml>
 
 <ComponentPreview name="textarea-autogrow" previewClassName="min-h-64 sm:min-h-64" />
 
 ### Character limit
 
-Show how many characters are left when you set `maxLength`. Without it, typing stops with no explanation.
+Show how many characters are left when you set <ForReact>`maxLength`</ForReact><ForHtml>`maxlength`</ForHtml>. Without it, typing stops with no explanation.
 
 <ComponentPreview name="textarea-counter" previewClassName="min-h-72 sm:min-h-72" />
 
@@ -98,8 +108,20 @@ A textarea is one native `textarea` element. The label, hint, counter, and error
 
 ## Accessibility
 
+<ForReact>
+
 - Name the box with `Label` and `htmlFor`, or with `FieldLabel` in a `Field`.
 - Link hints and counters with `aria-describedby`. `FieldDescription` and `FieldError` do this for you.
+
+</ForReact>
+
+<ForHtml>
+
+- Name the box with a `<label>` whose `for` matches its `id`, or with `hui-field-label` in a `hui-field`.
+- Link hints and counters with `aria-describedby`. In a `hui-field`, `hui-field-description` and `hui-field-error` are linked for you.
+
+</ForHtml>
+
 - <kbd>Enter</kbd> adds a line. <kbd>Tab</kbd> moves on and does not insert a tab.
 - Do not remove the resize handle unless the box grows with the text.
 
@@ -116,6 +138,17 @@ A textarea is one native `textarea` element. The label, hint, counter, and error
 // Good
 <Label htmlFor="message">Message</Label>
 <Textarea id="message" placeholder="What happened?" />
+```
+
+```html portable
+<!-- Bad -->
+<textarea class="hui-textarea" name="message" placeholder="Message"></textarea>
+```
+
+```html portable
+<!-- Good -->
+<label class="hui-label" for="message">Message</label>
+<textarea class="hui-textarea" id="message" name="message" placeholder="What happened?"></textarea>
 ```
 
 Once people start typing, nothing says what the box is for.

@@ -69,13 +69,25 @@ export function PhotoNavigation() {
 }
 ```
 
+<ForReact>
+
 Pass the real control to `GroupItem` through `render`. Put its content between the `GroupItem` tags. Use ghost buttons: the group draws the border, and the separator shows clearly between them.
+
+</ForReact>
+
+<ForHtml>
+
+- Add the `hui-group-item` class to each control, next to its own class. For an input, put it on the `hui-input-control` wrapper.
+- Use ghost buttons: the group draws the border, and the separator shows clearly between them.
+- Write `role="group"` and `aria-label` yourself, and `data-orientation="vertical"` on each separator.
+
+</ForHtml>
 
 ## Examples
 
 ### Field with a button
 
-The button acts on the value beside it. `flex-1` lets the field fill the width.
+The button acts on the value beside it. <ForReact>`flex-1` lets the field fill the width.</ForReact><ForHtml>`flex: 1` on the field lets it fill the width.</ForHtml>
 
 <ComponentPreview name="group-with-input" previewClassName="min-h-56 sm:min-h-56" />
 
@@ -107,7 +119,7 @@ The group takes the height of its controls. Give them all the same size.
 
 <Anatomy title="Group">
   <AnatomyItem name="Group" description="The shared border. Announced as a group">
-    <AnatomyItem name="GroupItem" description="One control, passed through render" />
+    <AnatomyItem name="GroupItem" description="One control" />
     <AnatomyItem name="GroupSeparator" description="A line between two items" />
   </AnatomyItem>
 </Anatomy>
@@ -138,6 +150,22 @@ Name the group with `aria-label`, and put a name on every icon-only control. On 
 </div>
 ```
 
+```html portable
+<!-- Bad -->
+<div class="hui-group" role="group" aria-label="Account">
+  <button class="hui-button hui-group-item" type="button" data-variant="secondary">Delete workspace</button>
+  <button class="hui-button hui-group-item" type="button" data-variant="secondary">Sign out</button>
+</div>
+```
+
+```html portable
+<!-- Good -->
+<div style="display: flex; gap: 8px">
+  <button class="hui-button" type="button" data-variant="secondary">Sign out</button>
+  <button class="hui-button" type="button" data-variant="destructive">Delete workspace</button>
+</div>
+```
+
 Joined controls look like they act on the same thing.
 
 ### Use it to show a selection
@@ -156,6 +184,22 @@ Joined controls look like they act on the same thing.
   <Toggle value="day">Day</Toggle>
   <Toggle value="week">Week</Toggle>
 </ToggleGroup>
+```
+
+```html portable
+<!-- Bad -->
+<div class="hui-group" role="group" aria-label="Range">
+  <button class="hui-button hui-group-item" type="button" data-variant="secondary">Day</button>
+  <button class="hui-button hui-group-item" type="button" data-variant="secondary">Week</button>
+</div>
+```
+
+```html portable
+<!-- Good -->
+<hui-toggle-group class="hui-toggle-group" value="week" aria-label="Range">
+  <button class="hui-toggle-group-item" type="button" data-value="day">Day</button>
+  <button class="hui-toggle-group-item" type="button" data-value="week">Week</button>
+</hui-toggle-group>
 ```
 
 Plain buttons cannot show or announce which one is active.

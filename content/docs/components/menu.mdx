@@ -95,39 +95,62 @@ export function ProjectMenu() {
 }
 ```
 
+<ForReact>
+
 Run an action with `onClick` on the item. A plain item closes the menu when chosen; checkbox and radio items keep it open.
 
 `MenuShortcut` only prints a hint such as ⌘P. Register the real shortcut yourself.
+
+</ForReact>
+
+<ForHtml>
+
+- Use a `button` or a link for each item. Run its action in its `click` event, or listen once for `select` on the menu, where `event.detail.value` is the item's `data-value`.
+- A plain item closes the menu when chosen; checkbox and radio items keep it open and fire `change`.
+- `hui-menu-shortcut` only prints a hint such as ⌘P. Register the real shortcut yourself.
+- The element adds the roles, places the menu, and keeps it hidden until it opens. `hui-dropdown-menu` is the same menu with `hui-dropdown-menu-*` part names.
+
+</ForHtml>
 
 ## Examples
 
 ### Icon button
 
-The usual "more actions" button. It has no visible text, so it needs an `aria-label`. Deleting uses `variant="destructive"` and sits apart.
+The usual "more actions" button. It has no visible text, so it needs an `aria-label`. Deleting uses <ForReact>`variant="destructive"`</ForReact><ForHtml>`data-variant="destructive"`</ForHtml> and sits apart.
 
 <ComponentPreview name="menu-project-actions" previewClassName="h-auto min-h-[200px] sm:min-h-[200px]" />
 
 ### On and off settings
 
-`MenuCheckboxItem` shows a check when a setting is on. The menu stays open so people can change several.
+<ForReact>`MenuCheckboxItem`</ForReact><ForHtml>`hui-menu-checkbox-item`</ForHtml> shows a check when a setting is on. The menu stays open so people can change several.
 
 <ComponentPreview name="menu-checkbox" previewClassName="h-auto min-h-[200px] sm:min-h-[200px]" />
 
 ### Choose one
 
+<ForReact>
+
 `MenuRadioGroup` allows one choice at a time. Give each `MenuRadioItem` a `value`.
+
+</ForReact>
+
+<ForHtml>
+
+`hui-menu-radio-group` allows one choice at a time. Give each `hui-menu-radio-item` a `data-value`, and mark the chosen one with `data-checked`.
+
+</ForHtml>
 
 <ComponentPreview name="menu-radio-group" previewClassName="h-auto min-h-[200px] sm:min-h-[200px]" />
 
 ### Keep the menu open
 
-Set `closeOnClick={false}` on an action people repeat, such as zooming. Reset still closes the menu.
+Set <ForReact>`closeOnClick={false}`</ForReact><ForHtml>`close-on-click="false"`</ForHtml> on an action people repeat, such as zooming. Reset still closes the menu.
 
 <ComponentPreview name="menu-close-on-click" previewClassName="h-auto min-h-[200px] sm:min-h-[200px]" />
 
 ### Links
 
-Render an item as a link so people can open it in a new tab or copy its address.
+<ForReact>Render an item as a link</ForReact><ForHtml>Use a link as the item</ForHtml> so people can open it in a new tab or copy its address.
 
 <ComponentPreview name="menu-link" previewClassName="h-auto min-h-[200px] sm:min-h-[200px]" />
 
@@ -145,22 +168,22 @@ The menu never grows past the screen and scrolls when it needs to. This one also
 
 ### Open on hover
 
-`openOnHover` on the trigger also opens the menu when the pointer rests on it. Clicking still works, which touch screens need.
+<ForReact>`openOnHover` on the trigger</ForReact><ForHtml>`open-on-hover` on `hui-menu`</ForHtml> also opens the menu when the pointer rests on it. Clicking still works, which touch screens need.
 
 <ComponentPreview name="menu-hover" previewClassName="h-auto min-h-[200px] sm:min-h-[200px]" />
 
 ### Open a dialog
 
-Choose an item to open a [Dialog](/docs/components/dialog). Keep the dialog outside the menu and control it with state.
+Choose an item to open a [Dialog](/docs/components/dialog). Keep the dialog outside the menu and <ForReact>control it with state</ForReact><ForHtml>open it when the menu fires `select`</ForHtml>.
 
 <ComponentPreview name="dialog-from-menu" previewClassName="h-auto min-h-[200px] sm:min-h-[200px]" />
 
 ## Anatomy
 
 <Anatomy title="Menu">
-  <AnatomyItem name="Menu" description="Holds the open state. Renders no element">
+  <AnatomyItem name="Menu" description="Holds the open state">
     <AnatomyItem name="MenuTrigger" description="The button that opens the menu" />
-    <AnatomyItem name="MenuPopup" description="The floating list. Includes its own portal and positioning">
+    <AnatomyItem name="MenuPopup" description="The floating list. Positioning is built in">
       <AnatomyItem name="MenuItem" description="One action">
         <AnatomyItem name="MenuShortcut" description="A printed keyboard hint" />
       </AnatomyItem>
@@ -172,7 +195,7 @@ Choose an item to open a [Dialog](/docs/components/dialog). Keep the dialog outs
         <AnatomyItem name="MenuRadioItem" description="One option" />
       </AnatomyItem>
       <AnatomyItem name="MenuSeparator" description="A line between groups" />
-      <AnatomyItem name="MenuSub" description="A submenu">
+      <AnatomyItem name="MenuSub" html="<hui-menu-submenu>" description="A submenu">
         <AnatomyItem name="MenuSubTrigger" description="The item that opens it" />
         <AnatomyItem name="MenuSubPopup" description="The submenu's list" />
       </AnatomyItem>
@@ -182,11 +205,21 @@ Choose an item to open a [Dialog](/docs/components/dialog). Keep the dialog outs
 
 ## Behavior
 
+<ForReact>
+
 While a menu is open, the page behind does not scroll or respond to the pointer. Pass `modal={false}` to `Menu` to allow both. Clicking outside closes the menu, and focus returns to the trigger unless you pass `finalFocus` to the popup.
+
+</ForReact>
+
+<ForHtml>
+
+While a menu is open, the page behind can still scroll. Clicking outside closes the menu. Focus returns to the trigger when an item or <kbd>Esc</kbd> closes it.
+
+</ForHtml>
 
 ## Accessibility
 
-The trigger, popup, and items get their menu roles, and checked and expanded states are announced. Disabled items can still be reached with the arrow keys, so people can find out they exist. Submenu arrows and item spacing flip in right-to-left layouts.
+The trigger, popup, and items get their menu roles, and checked and expanded states are announced. <ForReact>Disabled items can still be reached with the arrow keys, so people can find out they exist.</ForReact><ForHtml>The arrow keys skip disabled items. Make one with `disabled` on a `button`, or `data-disabled` on anything else.</ForHtml> Submenu arrows and item spacing flip in right-to-left layouts.
 
 | Key | What it does |
 | --- | --- |
@@ -198,11 +231,11 @@ The trigger, popup, and items get their menu roles, and checked and expanded sta
 | <kbd>→</kbd> <kbd>←</kbd> | Opens or closes a submenu, reversed in right-to-left layouts |
 | <kbd>Esc</kbd> | Closes the menu, or only the submenu you are in |
 
-Give icon-only triggers an `aria-label`. Pass `label` to an item when its visible text is not what people would type to find it.
+Give icon-only triggers an `aria-label`. <ForReact>Pass `label` to an item</ForReact><ForHtml>Add `data-label` to an item</ForHtml> when its visible text is not what people would type to find it.
 
 ## Don't do this
 
-### Navigating with onClick
+### Navigating with a click handler
 
 ```tsx
 // Bad
@@ -212,6 +245,16 @@ Give icon-only triggers an `aria-label`. Pass `label` to an item when its visibl
 ```tsx
 // Good
 <MenuItem render={<Link href="/docs" />}>Docs</MenuItem>
+```
+
+```html portable
+<!-- Bad -->
+<button class="hui-menu-item" type="button" onclick="location.href = '/docs'">Docs</button>
+```
+
+```html portable
+<!-- Good -->
+<a class="hui-menu-item" href="/docs">Docs</a>
 ```
 
 Without a real link, people cannot open the page in a new tab or see where it goes.
@@ -229,6 +272,25 @@ Without a real link, people cannot open the page in a new tab or see where it go
 ```tsx
 // Good
 <Combobox items={actions}>{/* Searchable list */}</Combobox>
+```
+
+```html portable
+<!-- Bad -->
+<div class="hui-menu-popup">
+  <input class="hui-input" placeholder="Filter actions">
+  <button class="hui-menu-item" type="button">Rename</button>
+</div>
+```
+
+```html portable
+<!-- Good -->
+<hui-field class="hui-field">
+  <label class="hui-field-label">Action</label>
+  <hui-combobox class="hui-combobox" placeholder="Find an action">
+    <div class="hui-combobox-item" data-value="rename">Rename</div>
+    <div class="hui-combobox-item" data-value="duplicate">Duplicate</div>
+  </hui-combobox>
+</hui-field>
 ```
 
 Menus use letter keys to jump between items, so typing in the field also moves the highlight.

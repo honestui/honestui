@@ -1,0 +1,46 @@
+{
+  "tag": "hui-combobox",
+  "component": "combobox",
+  "module": "combobox",
+  "summary": "A text field that filters a list and sets a value from it. Put the options inside, and the element builds the field and the list.",
+  "attributes": [
+    { "name": "value", "type": "string", "description": "The value of the selected option. With `multiple`, a JSON array such as `[\"a\",\"b\"]`." },
+    { "name": "name", "type": "string", "description": "The name the value is submitted under. With `multiple`, each value is submitted under it." },
+    { "name": "placeholder", "type": "string", "description": "Hint shown in the empty field." },
+    { "name": "multiple", "type": "boolean", "default": false, "description": "Allow several values, shown as chips." },
+    { "name": "required", "type": "boolean", "default": false, "description": "Require a value before the form can submit." },
+    { "name": "disabled", "type": "boolean", "default": false, "description": "Turn off the whole field and leave it out of the form." },
+    { "name": "auto-highlight", "type": "boolean", "default": true, "description": "Highlight the first match while the list is open, so Enter chooses it. Set to `false` to wait for an arrow key." },
+    { "name": "open-on-input-click", "type": "boolean", "default": false, "description": "Open the list when the field is clicked." },
+    { "name": "limit", "type": "number", "description": "Most options to show. Without it, there is no limit." },
+    { "name": "size", "type": "\"sm\" | \"default\" | \"lg\"", "default": "default", "description": "Height of the field the element builds. If you write the field, set `data-size` on the element, the field, and the input." },
+    { "name": "open", "type": "boolean", "default": false, "description": "Whether the list is showing." },
+    { "name": "side", "type": "\"top\" | \"bottom\" | \"left\" | \"right\"", "default": "bottom", "description": "The side of the field the list opens on. It flips when there is no room." },
+    { "name": "align", "type": "\"start\" | \"center\" | \"end\"", "default": "start", "description": "How the list lines up with the field." },
+    { "name": "side-offset", "type": "number", "default": 4, "description": "Gap between the field and the list, in pixels." }
+  ],
+  "properties": [
+    { "name": "value", "type": "string | string[]", "description": "The selected value, or an array with `multiple`." },
+    { "name": "filter", "type": "(query: string, item: HTMLElement) => boolean", "description": "Replaces how options are matched. Set to `null` to use the default, which looks for the text anywhere in the label." }
+  ],
+  "methods": [
+    { "name": "show()", "type": "void", "description": "Open the list." },
+    { "name": "close()", "type": "void", "description": "Close the list." }
+  ],
+  "events": [
+    { "name": "change", "detail": "{ value: string | string[] }", "description": "The selection changed." },
+    { "name": "select", "detail": "{ value: string, item: HTMLElement }", "cancelable": true, "description": "An option was picked, before the value changes. Call `preventDefault()` to keep the current value." },
+    { "name": "filter", "detail": "{ count: number, visible: number }", "description": "The matching options changed. `count` is every match and `visible` is how many are shown." },
+    { "name": "before-toggle", "detail": "{ open: boolean, reason: string }", "cancelable": true, "description": "The list is about to open or close. Call `preventDefault()` to stop it." },
+    { "name": "toggle", "detail": "{ open: boolean }", "description": "The list opened or closed." }
+  ],
+  "partAttributes": [
+    { "part": "combobox-item", "name": "data-value", "type": "string", "description": "The value this option sets. Its text is used when you leave this out." },
+    { "part": "combobox-item", "name": "data-label", "type": "string", "description": "The text to show and search, if it differs from the text in the option." },
+    { "part": "combobox-item", "name": "data-disabled", "type": "boolean", "default": false, "description": "Makes this option unavailable." },
+    { "part": "combobox-status", "name": "data-manage-status", "type": "boolean", "default": false, "description": "Lets you write the status yourself. Otherwise the element writes the number of results. The element then adds no empty message." }
+  ],
+  "model": { "attribute": "value", "event": "change", "detail": "value", "initial": "riya-patel" },
+  "parts": ["combobox-field", "combobox-control", "combobox-input", "combobox-trigger", "combobox-clear", "combobox-chips", "combobox-chip", "combobox-popup", "combobox-status", "combobox-empty", "combobox-list", "combobox-group", "combobox-group-label", "combobox-item", "combobox-separator"],
+  "example": "<hui-field class=\"hui-field\">\n  <label class=\"hui-field-label\">Assignee</label>\n  <hui-combobox class=\"hui-combobox\" name=\"assignee\" placeholder=\"Search teammates…\">\n    <div class=\"hui-combobox-empty\">No teammates match.</div>\n    <div class=\"hui-combobox-item\" data-value=\"amara-okafor\">Amara Okafor</div>\n    <div class=\"hui-combobox-item\" data-value=\"ben-castillo\">Ben Castillo</div>\n    <div class=\"hui-combobox-item\" data-value=\"riya-patel\">Riya Patel</div>\n  </hui-combobox>\n</hui-field>"
+}

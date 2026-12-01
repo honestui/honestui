@@ -4,27 +4,32 @@ import React from "react";
 interface ApiTableProps {
   children: React.ReactNode;
   className?: string;
+  label?: string;
+  typeLabel?: string;
+  hideDefault?: boolean;
 }
 
 /**
  * Table wrapper for a component's API reference. Renders the column header
  * (Prop / Type / Default / Description) and frames the <ApiRow> rows.
  */
-export function ApiTable({ children, className }: ApiTableProps) {
+export function ApiTable({ children, className, label = "Prop", typeLabel = "Type", hideDefault }: ApiTableProps) {
   return (
     <div className="no-scrollbar my-7 w-full overflow-x-auto">
       <table className={cn("w-full border-collapse text-sm", className)}>
         <thead>
           <tr className="border-b">
             <th className="text-muted-foreground py-2.5 pe-6 text-left text-[13px] font-medium last:pe-0">
-              Prop
+              {label}
             </th>
             <th className="text-muted-foreground py-2.5 pe-6 text-left text-[13px] font-medium last:pe-0">
-              Type
+              {typeLabel}
             </th>
-            <th className="text-muted-foreground py-2.5 pe-6 text-left text-[13px] font-medium last:pe-0">
-              Default
-            </th>
+            {!hideDefault && (
+              <th className="text-muted-foreground py-2.5 pe-6 text-left text-[13px] font-medium last:pe-0">
+                Default
+              </th>
+            )}
             <th className="text-muted-foreground py-2.5 pe-6 text-left text-[13px] font-medium last:pe-0">
               Description
             </th>
@@ -41,6 +46,7 @@ interface ApiRowProps {
   type?: string; // the prop's TypeScript type, written as plain text
   default?: string; // the default value, omit when the prop has none
   required?: boolean; // marks the prop as required
+  hideDefault?: boolean; // leaves out the default column
   children: React.ReactNode; // the prop description
 }
 
@@ -95,7 +101,7 @@ export function ApiHeading({ children, className }: ApiHeadingProps) {
 }
 
 /** A single prop row inside an <ApiTable>. */
-export function ApiRow({ name, type, default: defaultValue, required, children }: ApiRowProps) {
+export function ApiRow({ name, type, default: defaultValue, required, hideDefault, children }: ApiRowProps) {
   return (
     <tr className="border-b-[0.5px]">
       <td className="py-3 pe-6 align-top">
@@ -111,7 +117,7 @@ export function ApiRow({ name, type, default: defaultValue, required, children }
       <td className="py-3 pe-6 align-top">
         {type ? renderType(type) : <span className="text-muted-foreground/40">–</span>}
       </td>
-      <td className="py-3 pe-6 align-top">
+      {!hideDefault && <td className="py-3 pe-6 align-top">
         {defaultValue ? (
           <span className="text-muted-foreground font-mono text-[12px] whitespace-nowrap">
             {defaultValue}
@@ -119,7 +125,7 @@ export function ApiRow({ name, type, default: defaultValue, required, children }
         ) : (
           <span className="text-muted-foreground/40">–</span>
         )}
-      </td>
+      </td>}
       <td className="text-muted-foreground min-w-[220px] py-3 align-top text-[13px] [&>p]:my-0">
         {children}
       </td>

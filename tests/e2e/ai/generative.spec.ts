@@ -253,7 +253,7 @@ test("chart styles preserve documentation spacing and table padding", async ({
     await page.goto(url);
     const styles = await page.evaluate(() => ({
       cellPadding: parseFloat(
-        getComputedStyle(document.querySelector("main th")!).paddingLeft,
+        getComputedStyle(document.querySelector("main th")!).paddingRight,
       ),
       sectionSpacing: parseFloat(
         getComputedStyle(document.querySelector("main h2")!).marginTop,
@@ -282,7 +282,8 @@ test("generative query demo recovers without replacing its program", async ({ pa
   await page.locator('[data-component-preview="generative-query-demo"]').scrollIntoViewIfNeeded();
   const demo = page.locator('[data-slot="generative-query-demo"]');
   await expect(demo.getByText("Example orders", { exact: true })).toBeVisible();
-  await expect(demo.getByRole("status")).toHaveCount(0);
+  // The card keeps an empty live region for its own buttons.
+  await expect(demo.getByRole("status").filter({ hasText: /\S/ })).toHaveCount(0);
   await page.clock.install({ time: new Date(0) });
   await page.clock.pauseAt(new Date(1000));
   await demo.getByRole("button", { name: "Simulate query failure" }).click();

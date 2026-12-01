@@ -1,0 +1,37 @@
+@import "tailwindcss/theme" layer(theme);
+@import "tailwindcss/utilities" layer(utilities) source(none);
+@import "../registry/default/ui/toast-gooey.css";
+
+@source "../registry/default/ui/toast.tsx";
+@source "../registry/default/ui/toast-gooey*.tsx";
+@source "../registry/default/ui/button.tsx";
+@source "../registry/default/examples/*toast*.tsx";
+
+@layer base {
+  :where(hui-toast-panel) {
+    display: none;
+  }
+
+  :where([data-slot="toast-viewport"] *, [data-gooey-viewport] *) {
+    box-sizing: border-box;
+    border: 0 solid;
+  }
+
+  :where([data-slot="toast-viewport"] button, [data-gooey-viewport] button) {
+    font: inherit;
+    letter-spacing: inherit;
+    color: inherit;
+    margin: 0;
+    padding: 0;
+    background-color: transparent;
+  }
+
+  :where([data-slot="toast-viewport"] svg, [data-gooey-viewport] svg) {
+    display: block;
+  }
+}
+
+@theme inline {
+  --color-foreground: var(--hui-color-foreground-base-primary);
+  --color-muted-foreground: var(--hui-color-foreground-base-secondary);
+}

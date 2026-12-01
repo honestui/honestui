@@ -16,7 +16,7 @@ import { ChevronDown } from "honestui/icons";
 import { Grok } from "honestui/logos";
 import { useClipboard } from "@mantine/hooks";
 import { cn } from "@/lib/utils";
-import { COPY_PAGE_STATUS, useCopyPage, type CopyPageState } from "@/components/docs/layout/use-copy-page";
+import { COPY_PAGE_STATUS, getFrameworkMarkdown, useCopyPage, type CopyPageState } from "@/components/docs/layout/use-copy-page";
 
 export function DocsCopyButton({
   value,
@@ -60,7 +60,19 @@ const menuItems = {
   // The absolute SITE_URL would point at production, which may not have this
   // page deployed yet. The AI links below genuinely want absolute prod URLs.
   markdown: (_url: string, path: string) => (
-    <a href={`${path}.md`} target="_blank" rel="noopener noreferrer">
+    <a
+      href={`${path}.md`}
+      target="_blank"
+      rel="noopener noreferrer"
+      onClick={(event) => {
+        const markdown = getFrameworkMarkdown(path);
+        if (!markdown) return;
+        event.preventDefault();
+        const url = URL.createObjectURL(new Blob([markdown], { type: "text/plain;charset=utf-8" }));
+        window.open(url, "_blank", "noopener,noreferrer");
+        window.setTimeout(() => URL.revokeObjectURL(url), 60_000);
+      }}
+    >
       <svg strokeLinejoin="round" viewBox="0 0 22 16">
         <path
           fillRule="evenodd"

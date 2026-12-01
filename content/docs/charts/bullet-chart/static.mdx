@@ -74,7 +74,7 @@ Leave out the axis to fit more rows in a dashboard tile. A thicker bar and a lon
 
 ### Different units and fixed scales
 
-Each row prints its own unit, and the scale ends at a number you choose. There are no quality ranges here, so one plain band marks the whole scale. The formatters receive the row number so each row can be written differently.
+Each row prints its own unit, and the scale ends at a number you choose. There are no quality ranges here, so one plain band marks the whole scale. <ForReact>The formatters receive the row number so each row can be written differently.</ForReact><ForHtml>A `by-key` formatter picks a format by row number, starting at 0.</ForHtml>
 
 <ComponentPreview title="Fundraising goals" name="ex-units-echarts-bullet-chart" />
 
@@ -170,7 +170,7 @@ By default a screen reader hears every row's value and target. The tooltip needs
 
 <ApiHeading>Ranges</ApiHeading>
 
-`BulletChart.Ranges` takes no props. Include it to draw the shaded ranges. A row without ranges gets one band.
+`BulletChart.Ranges` takes no <ForReact>props</ForReact><ForHtml>options</ForHtml>. Include it to draw the shaded ranges. A row without ranges gets one band.
 
 <ApiHeading>Axis</ApiHeading>
 

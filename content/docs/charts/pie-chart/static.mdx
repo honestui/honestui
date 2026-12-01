@@ -56,7 +56,7 @@ export function TrailUsageChart() {
 }
 ```
 
-- Set a height with `className`. The chart fills its container and has no height of its own.
+- <ForReact>Set a height with `className`. The chart fills its container and has no height of its own.</ForReact><ForHtml>Set a height with the `height` attribute. Without one the chart is 240px tall. It fills the width of its container.</ForHtml>
 - `config` has one entry per sector. Each key must match a value in the `nameKey` field. See <Link href="/docs/charts/chart-config">Chart Config</Link>.
 
 ## Examples
@@ -133,11 +133,11 @@ You need to:
 
 <ApiHeading>PieChart</ApiHeading>
 
-The chart itself. Add its parts as children.
+<ForReact>The chart itself. Add its parts as children.</ForReact><ForHtml>The chart itself. List its parts in `parts`.</ForHtml>
 
 <ApiTable>
   <ApiRow name="data" type="TData[]" required>
-    The chart data, an array of objects, one per sector (`TData extends Record<string, unknown>`).
+    The chart data, an array of objects, one per sector<ForReact> (`TData extends Record<string, unknown>`)</ForReact>.
   </ApiRow>
   <ApiRow name="dataKey" type="keyof TData & string" required>
     The data key for sector values, typically the numbers that size each sector.
@@ -185,7 +185,7 @@ The chart itself. Add its parts as children.
     Replacement text for data status labels and explanations. See <Link href="/docs/charts/data-status">Data Status</Link>.
   </ApiRow>
   <ApiRow name="chartOptions" type="Record<string, unknown>">
-    Advanced settings merged over the generated <Link href="https://echarts.apache.org/en/option.html" _blank>ECharts option</Link>, for anything the props do not cover.
+    Advanced settings merged over the generated <Link href="https://echarts.apache.org/en/option.html" _blank>ECharts option</Link>, for anything the <ForReact>props</ForReact><ForHtml>options</ForHtml> do not cover.
   </ApiRow>
 </ApiTable>
 
@@ -238,7 +238,7 @@ Labels for each sector, placed inside a `<Pie />`.
 
 <ApiHeading>Tooltip</ApiHeading>
 
-Shows values on hover. Omit it for no tooltip. PieChart's tooltip takes `variant`, `roundness`, `position`, and `defaultIndex`. See <Link href="/docs/charts/ui/tooltip">Tooltip</Link> for each one.
+Shows values on hover. Omit it for no tooltip. It takes `variant`, `roundness`, `position`, and `defaultIndex`. See <Link href="/docs/charts/ui/tooltip">Tooltip</Link> for each one.
 
 <ApiHeading>Legend</ApiHeading>
 

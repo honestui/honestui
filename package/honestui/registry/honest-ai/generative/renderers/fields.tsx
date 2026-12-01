@@ -244,11 +244,11 @@ export function GeneratedField({
               <RadioGroupItem
                 id={`${id}-${index}`}
                 value={text(item.value)}
-                aria-label={text(item.label)}
+                aria-labelledby={`${id}-${index}-label`}
                 aria-describedby={item.description ? `${id}-${index}-description` : undefined}
               />
               <span className="min-w-0">
-                {text(item.label)}
+                <span id={`${id}-${index}-label`}>{text(item.label)}</span>
                 {item.description ? (
                   <span id={`${id}-${index}-description`} className={choiceDescription}>
                     {text(item.description)}
@@ -278,7 +278,7 @@ export function GeneratedField({
                 <Control
                   id={`${id}-${index}`}
                   disabled={streaming}
-                  aria-label={text(item.label ?? item.name)}
+                  aria-labelledby={`${id}-${index}-label`}
                   aria-describedby={item.description ? `${id}-${index}-description` : undefined}
                   checked={record(value)[text(item.name)] === true}
                   onCheckedChange={(checked) =>
@@ -286,7 +286,7 @@ export function GeneratedField({
                   }
                 />
                 <span className="min-w-0">
-                  {text(item.label ?? item.name)}
+                  <span id={`${id}-${index}-label`}>{text(item.label ?? item.name)}</span>
                   {item.description ? (
                     <span id={`${id}-${index}-description`} className={choiceDescription}>
                       {text(item.description)}
@@ -324,7 +324,7 @@ export function GeneratedField({
             {multiple ? (
               <Checkbox
                 id={`${id}-${index}`}
-                aria-label={text(item.title ?? item.label)}
+                aria-labelledby={`${id}-${index}-label`}
                 aria-describedby={item.subtitle ? `${id}-${index}-description` : undefined}
                 disabled={streaming || item.disabled === true}
                 checked={selected}
@@ -340,14 +340,14 @@ export function GeneratedField({
               <RadioGroupItem
                 id={`${id}-${index}`}
                 value={text(item.value)}
-                aria-label={text(item.title ?? item.label)}
+                aria-labelledby={`${id}-${index}-label`}
                 aria-describedby={item.subtitle ? `${id}-${index}-description` : undefined}
                 disabled={streaming || item.disabled === true}
               />
             )}
             {renderNode(item.icon ?? item.topContent)}
             <span className="min-w-0">
-              {text(item.title ?? item.label)}
+              <span id={`${id}-${index}-label`}>{text(item.title ?? item.label)}</span>
               {item.subtitle ? (
                 <span id={`${id}-${index}-description`} className={choiceDescription}>
                   {text(item.subtitle)}

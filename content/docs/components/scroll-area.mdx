@@ -68,9 +68,21 @@ const releases = ["v2.3.0", "v2.2.0", "v2.1.0", "v2.0.0", "v1.9.0", "v1.8.0"];
 </ScrollArea>
 ```
 
+<ForReact>
+
 - Set a height or max-height for vertical scrolling. Without one, the region grows with its content.
 - `className` goes to the scrolling viewport. Other props go to the root element around it.
 - Put padding on an inner element so it scrolls with the content.
+
+</ForReact>
+
+<ForHtml>
+
+- Set a height on the element for vertical scrolling. Without one, the region grows with its content.
+- The element wraps your content in a `hui-scroll-area-viewport`, which is what scrolls. Listen for `scroll` on its `viewport` property.
+- Put padding on an inner element so it scrolls with the content.
+
+</ForHtml>
 
 ## Examples
 
@@ -100,18 +112,26 @@ A fade at the bottom shows that there is more to read. It disappears at the end 
 
 ## Anatomy
 
-<Anatomy title="ScrollArea">
-  <AnatomyItem name="Root" description="Receives the props you pass, except className" />
-  <AnatomyItem name="Viewport" description="The scrolling element; receives className and keyboard focus" />
-  <AnatomyItem name="ScrollBar" description="One per direction, each with a draggable thumb" />
-  <AnatomyItem name="Corner" description="Fills the gap where two scrollbars meet" />
+<Anatomy title="Scroll area">
+  <ForReact><AnatomyItem name="Root" description="Receives the props you pass, except className" /></ForReact>
+  <ForHtml><AnatomyItem name="Root" html="<hui-scroll-area>" description="The region. Give it a size and a name" /></ForHtml>
+  <ForReact><AnatomyItem name="Viewport" description="The scrolling element; receives className and keyboard focus" /></ForReact>
+  <ForHtml><AnatomyItem name="Viewport" html=".hui-scroll-area-viewport" description="The scrolling element; receives keyboard focus" /></ForHtml>
+  <AnatomyItem name="ScrollBar" html=".hui-scroll-area-scrollbar" description="One per direction, each with a draggable thumb" />
+  <AnatomyItem name="Corner" html=".hui-scroll-area-corner" description="Fills the gap where two scrollbars meet" />
 </Anatomy>
 
 ## Behavior
 
+<ForHtml>
+
+The element adds every part except your content, so you do not write the viewport or the scrollbars.
+
+</ForHtml>
+
 Reaching the end of the region does not start scrolling the page behind it.
 
-The viewport has data attributes for styling: `data-has-overflow-x`, `data-has-overflow-y`, `data-overflow-x-start`, `data-overflow-x-end`, `data-overflow-y-start`, and `data-overflow-y-end`. An edge attribute is present while there is hidden content on that side. The fade example uses `data-overflow-y-end`.
+The <ForReact>viewport has</ForReact><ForHtml>element and its viewport have</ForHtml> data attributes for styling: `data-has-overflow-x`, `data-has-overflow-y`, `data-overflow-x-start`, `data-overflow-x-end`, `data-overflow-y-start`, and `data-overflow-y-end`. An edge attribute is present while there is hidden content on that side. The fade example uses `data-overflow-y-end`.
 
 ## Accessibility
 
@@ -124,7 +144,7 @@ The viewport takes keyboard focus when its content overflows, and shows a focus 
 | <kbd>Page Up</kbd> / <kbd>Page Down</kbd>, <kbd>Space</kbd> | Scroll by about one screen of the region |
 | <kbd>Home</kbd> / <kbd>End</kbd> | Scroll to the start or end |
 
-- Name the region when its purpose is not clear from the text around it: pass `role="region"` with `aria-label` or `aria-labelledby`.
+- Name the region when its purpose is not clear from the text around it: <ForReact>pass</ForReact><ForHtml>set</ForHtml> `role="region"` with `aria-label` or `aria-labelledby`<ForHtml> on the element</ForHtml>.
 - Each scroll area adds a tab stop, so avoid many of them on one page.
 - The scrollbars are hidden at rest. Let a partly visible row or a fade show that there is more.
 
@@ -144,6 +164,18 @@ The viewport takes keyboard focus when its content overflows, and shows a focus 
 <main>{children}</main>
 ```
 
+```html portable
+<!-- Bad -->
+<hui-scroll-area class="hui-scroll-area" style="height: 100vh">
+  <main>Page content</main>
+</hui-scroll-area>
+```
+
+```html portable
+<!-- Good -->
+<main>Page content</main>
+```
+
 The page already scrolls. A second scroll container breaks scroll restoration and keeps mobile browsers from hiding their toolbars.
 
 ### Hiding a required action below the fold
@@ -160,6 +192,22 @@ The page already scrolls. A second scroll container breaks scroll restoration an
 // Good
 <ScrollArea className="h-40 rounded-md border">{terms}</ScrollArea>
 <Button>Agree</Button>
+```
+
+```html portable
+<!-- Bad -->
+<hui-scroll-area class="hui-scroll-area" style="height: 4rem">
+  <p>Terms of service</p>
+  <button class="hui-button" type="button">Agree</button>
+</hui-scroll-area>
+```
+
+```html portable
+<!-- Good -->
+<hui-scroll-area class="hui-scroll-area" style="height: 10rem">
+  <p>Terms of service</p>
+</hui-scroll-area>
+<button class="hui-button" type="button">Agree</button>
 ```
 
 People who do not notice that the region scrolls never find the button.

@@ -62,6 +62,7 @@ function toAssetGroup(collection: AssetCollection, slug: string): AssetGroup | n
     name: category.name,
     assets: Object.entries(category.icons)
       .map(([exportName, { metadata }]) => ({
+        id: metadata.id,
         exportName,
         name: metadata.name,
         variant: metadata.variant,

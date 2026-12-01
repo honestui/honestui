@@ -12,7 +12,7 @@ links:
 
 A fieldset groups fields that answer one larger question, with a legend that names the question. Use it for an address, billing details, a radio group, or a list of checkboxes.
 
-For one control, use [Field](/docs/components/field). If fields only need even spacing and no shared name, use `FieldGroup` from Field. Screen readers announce every fieldset, so a group that means nothing adds noise.
+For one control, use [Field](/docs/components/field). If fields only need even spacing and no shared name, use <ForReact>`FieldGroup` from Field</ForReact><ForHtml>`hui-field-group`</ForHtml>. Screen readers announce every fieldset, so a group that means nothing adds noise.
 
 ## Installation
 
@@ -75,6 +75,14 @@ export function BillingAddress() {
 
 Each field keeps its own label. The legend adds to it and does not replace it.
 
+<ForHtml>
+
+- Use a native `<fieldset>` and `<legend>`. They need no script.
+- The fields inside work on their own. `hui-field` adds the links to help text and errors.
+- The examples below use a `<div>` as the legend, so they name the group with `aria-labelledby`. A `<legend>` does this for you.
+
+</ForHtml>
+
 ## Examples
 
 ### Address
@@ -91,21 +99,21 @@ Several yes-or-no choices under one legend.
 
 ### One question with several answers
 
-For a radio group, render the `Field` as a `Fieldset`. The legend is the question, and each option keeps its own label.
+<ForReact>For a radio group, render the `Field` as a `Fieldset`. </ForReact><ForHtml>Put the radio group in a fieldset with the classes `hui-fieldset` and `hui-field`, and point `aria-labelledby` on the group at the legend. </ForHtml>The legend is the question, and each option keeps its own label.
 
 <ComponentPreview name="fieldset-radio-group" />
 
 ### Turn off a whole group
 
-`disabled` on the fieldset reaches every field inside. Turn on the switch to use the fields.
+`disabled` on the fieldset reaches every field inside. Turn on the switch to use the fields.<ForHtml> After you change `disabled` on a fieldset in code, call `requestSync()` on each `hui-field` inside so its label updates too.</ForHtml>
 
 <ComponentPreview name="fieldset-disabled" />
 
 ## Anatomy
 
 <Anatomy title="Fieldset">
-  <AnatomyItem name="Fieldset" description="The group. Renders a fieldset with the browser's border and spacing removed">
-    <AnatomyItem name="FieldsetLegend" description="The name of the group. Renders a div" />
+  <AnatomyItem name="Fieldset" html="<fieldset> .hui-fieldset" description="The group, with the browser's border and spacing removed">
+    <AnatomyItem name="FieldsetLegend" html="<legend> .hui-fieldset-legend" description="The name of the group" />
     <AnatomyItem name="Field" description="One labeled control. Add as many as the group needs" />
   </AnatomyItem>
 </Anatomy>
@@ -117,7 +125,7 @@ The legend names the group, so a screen reader hears "Billing address" when some
 You need to:
 
 - Name the shared question. "Billing address" helps; "Details" does not.
-- Keep the legend short, because it is read before the fields. Put instructions in a `FieldDescription`.
+- Keep the legend short, because it is read before the fields. Put instructions in a <ForReact>`FieldDescription`</ForReact><ForHtml>`hui-field-description`</ForHtml>.
 - Give every control inside its own label.
 
 ## Don't do this
@@ -142,6 +150,32 @@ You need to:
     <FieldControl />
   </Field>
 </Fieldset>
+```
+
+```html portable
+<!-- Bad -->
+<fieldset class="hui-fieldset">
+  <legend class="hui-fieldset-legend">Street and city</legend>
+  <span class="hui-field-control-wrapper">
+    <input class="hui-field-control" name="street">
+  </span>
+  <span class="hui-field-control-wrapper">
+    <input class="hui-field-control" name="city">
+  </span>
+</fieldset>
+```
+
+```html portable
+<!-- Good -->
+<fieldset class="hui-fieldset">
+  <legend class="hui-fieldset-legend">Billing address</legend>
+  <hui-field class="hui-field">
+    <label class="hui-field-label" for="street">Street</label>
+    <span class="hui-field-control-wrapper">
+      <input class="hui-field-control" id="street" name="street">
+    </span>
+  </hui-field>
+</fieldset>
 ```
 
 A legend does not name the controls inside it. Without labels, both inputs are announced as unnamed text fields.

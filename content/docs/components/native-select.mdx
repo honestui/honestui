@@ -76,13 +76,25 @@ export function StatusSelect() {
 }
 ```
 
+<ForReact>
+
 The field fills its container. Set a width with `wrapperClassName`, such as `max-w-64`.
+
+</ForReact>
+
+<ForHtml>
+
+- The field fills its container. Set a width on `hui-native-select-wrapper`.
+- The chevron is an `<svg>` that you add after the select, inside the wrapper.
+- It is a native select, so it needs no script. Use its own `change` event.
+
+</ForHtml>
 
 ## Examples
 
 ### Sizes
 
-The three heights match Input and Select.
+The three heights match Input and Select.<ForHtml> Set `data-size` on the wrapper.</ForHtml>
 
 <ComponentPreview name="native-select-sizes" previewClassName="h-auto min-h-[200px] sm:min-h-[200px]" />
 
@@ -94,7 +106,7 @@ Disable the whole field or one option. For an error, set `aria-invalid` and say 
 
 ### Grouped options
 
-Wrap options in `NativeSelectOptGroup` with a `label` to split a long list.
+Wrap options in <ForReact>`NativeSelectOptGroup`</ForReact><ForHtml>an `<optgroup>`</ForHtml> with a `label` to split a long list.
 
 <ComponentPreview name="native-select-groups" previewClassName="h-auto min-h-[220px] sm:min-h-[220px]" />
 
@@ -106,16 +118,16 @@ Wrap options in `NativeSelectOptGroup` with a `label` to split a long list.
 
 ### In a toolbar
 
-`variant="text"` drops the border, so filters sit quietly above a list. Change either one to update the tasks.
+<ForReact>`variant="text"`</ForReact><ForHtml>`data-variant="text"` on the select</ForHtml> drops the border, so filters sit quietly above a list. Change either one to update the tasks.
 
 <ComponentPreview name="native-select-toolbar" />
 
 ## Anatomy
 
-<Anatomy title="NativeSelect">
-  <AnatomyItem name="NativeSelect" description="The field. Renders a select with a chevron inside a wrapper">
-    <AnatomyItem name="NativeSelectOptGroup" description="A labeled group of options">
-      <AnatomyItem name="NativeSelectOption" description="One option, text only" />
+<Anatomy title="Native Select">
+  <AnatomyItem name="NativeSelect" html=".hui-native-select-wrapper" description="The field. A wrapper with the select and a chevron inside">
+    <AnatomyItem name="NativeSelectOptGroup" html="<optgroup> .hui-native-select-optgroup" description="A labeled group of options">
+      <AnatomyItem name="NativeSelectOption" html="<option> .hui-native-select-option" description="One option, text only" />
     </AnatomyItem>
   </AnatomyItem>
 </Anatomy>
@@ -124,7 +136,7 @@ Wrap options in `NativeSelectOptGroup` with a `label` to split a long list.
 
 Keyboard control, jumping to an option by typing, and screen reader announcements come from the browser. Focus, error, and disabled states match the other fields, and the border stays visible in high-contrast modes.
 
-Give it a visible label with `FieldLabel` inside a Field, or `<label htmlFor>` with a matching `id`. Use `aria-label` only where a visible label doesn't fit. Inside a Field, the description and error connect for you.
+Give it a visible label with <ForReact>`FieldLabel` inside a Field, or `<label htmlFor>` with a matching `id`.</ForReact><ForHtml>`hui-field-label` inside a `hui-field`, or a `<label>` whose `for` matches the `id` of the select.</ForHtml> Use `aria-label` only where a visible label doesn't fit. Inside a Field, the description and error connect for you.
 
 ## Don't do this
 
@@ -148,6 +160,28 @@ Give it a visible label with `FieldLabel` inside a Field, or `<label htmlFor>` w
 </NativeSelect>
 ```
 
+```html portable
+<!-- Bad -->
+<label class="hui-label" for="country">Country</label>
+<span class="hui-native-select-wrapper">
+  <select class="hui-native-select" id="country" name="country">
+    <option value="">Select a country</option>
+    <option value="ca">Canada</option>
+  </select>
+</span>
+```
+
+```html portable
+<!-- Good -->
+<label class="hui-label" for="country">Country</label>
+<span class="hui-native-select-wrapper">
+  <select class="hui-native-select" id="country" name="country" required>
+    <option value="" disabled selected>Select a country</option>
+    <option value="ca">Canada</option>
+  </select>
+</span>
+```
+
 Without `required`, the form submits with an empty value. Without `disabled`, people can go back to the placeholder.
 
 ### Rich content in an option
@@ -162,6 +196,16 @@ Without `required`, the form submits with an empty value. Without `disabled`, pe
 ```tsx
 // Good
 <NativeSelectOption value="pro">Pro (new)</NativeSelectOption>
+```
+
+```html portable
+<!-- Bad -->
+<option value="pro"><span class="hui-badge">New</span> Pro</option>
+```
+
+```html portable
+<!-- Good -->
+<option value="pro">Pro (new)</option>
 ```
 
 Most browsers show only the text. Use [Select](/docs/components/select) for badges, icons, or a second line.

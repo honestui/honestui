@@ -5,11 +5,11 @@
 @source "../registry/default/ui/charts";
 
 @theme inline {
-  --color-background: var(--background);
-  --color-border: var(--border);
-  --color-foreground: var(--foreground);
-  --color-muted-foreground: var(--muted-foreground);
-  --color-primary: var(--primary);
-  --color-primary-foreground: var(--primary-foreground);
-  --color-ring: var(--ring);
+  --color-background: var(--background, var(--hui-color-background-base-primary));
+  --color-border: var(--border, var(--hui-color-border-base-secondary));
+  --color-foreground: var(--foreground, var(--hui-color-foreground-base-primary));
+  --color-muted-foreground: var(--muted-foreground, var(--hui-color-foreground-base-secondary));
+  --color-primary: var(--primary, var(--hui-color-background-neutral-emphasis));
+  --color-primary-foreground: var(--primary-foreground, var(--hui-color-foreground-base-emphasis));
+  --color-ring: var(--ring, var(--hui-color-border-accent-emphasis));
 }

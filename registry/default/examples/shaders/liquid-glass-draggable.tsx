@@ -71,7 +71,7 @@ export default function LiquidGlassDraggable() {
           <div
             role="toolbar"
             aria-label="Text formatting"
-            className="flex items-center gap-1 p-1.5 text-neutral-950"
+            className="flex items-center gap-px p-1.5 text-neutral-950 sm:gap-1"
           >
             <button
               type="button"
@@ -82,7 +82,7 @@ export default function LiquidGlassDraggable() {
               onPointerMove={onPointerMove}
               onPointerUp={() => (drag.current = null)}
               onPointerCancel={() => (drag.current = null)}
-              className="grid size-9 cursor-grab touch-none place-items-center rounded-[14px] opacity-70 outline-none hover:opacity-100 focus-visible:ring-2 focus-visible:ring-current active:cursor-grabbing"
+              className="grid size-7 cursor-grab touch-none place-items-center rounded-[14px] opacity-70 outline-none hover:opacity-100 focus-visible:ring-2 focus-visible:ring-current active:cursor-grabbing sm:size-9"
             >
               <GripHorizontal className="size-4" />
             </button>
@@ -93,15 +93,15 @@ export default function LiquidGlassDraggable() {
                 aria-label={label}
                 aria-pressed={Boolean(pressed[id])}
                 onClick={() => setPressed((current) => ({ ...current, [id]: !current[id] }))}
-                className="grid size-9 place-items-center rounded-[14px] outline-none transition-colors hover:bg-white/25 focus-visible:ring-2 focus-visible:ring-current aria-pressed:bg-white/55"
+                className="grid size-7 place-items-center rounded-[14px] outline-none transition-colors hover:bg-white/25 focus-visible:ring-2 focus-visible:ring-current aria-pressed:bg-white/55 sm:size-9"
               >
                 <Icon className="size-4" />
               </button>
             ))}
-            <span aria-hidden="true" className="mx-1 h-5 w-px bg-current opacity-20" />
+            <span aria-hidden="true" className="mx-0.5 h-5 w-px bg-current opacity-20 sm:mx-1" />
             <button
               type="button"
-              className="flex h-9 items-center gap-1.5 rounded-[14px] px-3 text-[13px] font-medium outline-none hover:bg-white/25 focus-visible:ring-2 focus-visible:ring-current"
+              className="flex h-7 items-center gap-1.5 rounded-[14px] px-1 text-[13px] font-medium outline-none hover:bg-white/25 focus-visible:ring-2 focus-visible:ring-current sm:h-9 sm:px-3"
             >
               <Sparkles className="size-4" />
               Rewrite

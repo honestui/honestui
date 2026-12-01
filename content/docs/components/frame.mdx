@@ -67,13 +67,13 @@ export function SharedFiles() {
 }
 ```
 
-Only `Frame` and `FramePanel` are needed. A frame fills its container, so set a width on it or on its parent.
+<ForReact>Only `Frame` and `FramePanel` are needed.</ForReact><ForHtml>Only `hui-frame` and `hui-frame-panel` are needed.</ForHtml> A frame fills its container, so set a width on it or on its parent.
 
 ## Examples
 
 ### Several panels
 
-Stack panels to split one topic into parts. `gap-1` on the frame spaces them.
+Stack panels to split one topic into parts. <ForReact>`gap-1` on the frame spaces them.</ForReact><ForHtml>Set `gap` on the frame to space them.</ForHtml>
 
 <ComponentPreview name="frame-panels" />
 
@@ -105,12 +105,12 @@ The tray separates a mock-up from the page around it.
 
 <Anatomy title="Frame">
   <AnatomyItem name="Frame" description="The tinted tray">
-    <AnatomyItem name="FrameHeader" description="Space above the panel. Renders a header element">
+    <AnatomyItem name="FrameHeader" description="Space above the panel, in a header element">
       <AnatomyItem name="FrameTitle" description="What the frame holds" />
       <AnatomyItem name="FrameDescription" description="A quieter line under the title" />
     </AnatomyItem>
     <AnatomyItem name="FramePanel" description="The bordered surface. Add as many as you need" />
-    <AnatomyItem name="FrameFooter" description="Space below the panel. Renders a footer element" />
+    <AnatomyItem name="FrameFooter" description="Space below the panel, in a footer element" />
   </AnatomyItem>
 </Anatomy>
 
@@ -118,7 +118,17 @@ The tray separates a mock-up from the page around it.
 
 Frame is visual only. Screen readers do not announce it as a group.
 
+<ForReact>
+
 `FrameTitle` is a plain `div`. When the frame is a section of the page, put a heading inside it, such as `<FrameTitle><h3>Shared files</h3></FrameTitle>`, so people can find it when they move by headings.
+
+</ForReact>
+
+<ForHtml>
+
+When the frame is a section of the page, put the `hui-frame-panel-title` class on a heading, such as an `<h3>`, so people can find it when they move by headings. Otherwise use a `<div>`.
+
+</ForHtml>
 
 ## Don't do this
 
@@ -139,6 +149,23 @@ Frame is visual only. Screen readers do not announce it as a group.
     <a href="/reports/traffic">Open report</a>
   </FrameFooter>
 </Frame>
+```
+
+```html portable
+<!-- Bad -->
+<div class="hui-frame" onclick="location.href = '/reports/traffic'">
+  <div class="hui-frame-panel">Traffic report</div>
+</div>
+```
+
+```html portable
+<!-- Good -->
+<div class="hui-frame">
+  <div class="hui-frame-panel">Traffic report</div>
+  <footer class="hui-frame-panel-footer">
+    <a href="/reports/traffic">Open report</a>
+  </footer>
+</div>
 ```
 
 A click handler on a `div` cannot be reached from the keyboard, and opening it in a new tab does not work. Use a link or a button.

@@ -59,7 +59,17 @@ import { Spinner } from "@/components/ui/spinner";
 <Spinner label="Loading invoices" />
 ```
 
+<ForReact>
+
 Screen readers announce the label. When visible text next to the spinner already says the same thing, use `decorative` so it is not announced twice:
+
+</ForReact>
+
+<ForHtml>
+
+Screen readers announce the text in `hui-spinner-label`, which is not visible. When visible text next to the spinner already says the same thing, leave out the label and use `aria-hidden="true"` instead of `role="status"`, so it is not announced twice:
+
+</ForHtml>
 
 ```tsx
 <Button disabled aria-busy>
@@ -68,11 +78,22 @@ Screen readers announce the label. When visible text next to the spinner already
 </Button>
 ```
 
+```html portable
+<button class="hui-button" type="button" disabled aria-busy="true">
+  <span class="hui-spinner" aria-hidden="true">
+    <svg class="hui-spinner-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round">
+      <path d="M21 12a9 9 0 1 1-6.219-8.56" />
+    </svg>
+  </span>
+  Saving changes…
+</button>
+```
+
 ## Examples
 
 ### Sizes and color
 
-Three preset sizes and a size in pixels. The spinner takes the color of the text around it.
+Three preset sizes and a size in pixels. The spinner takes the color of the text around it.<ForHtml> Set `data-size` for a preset, or a width and height in CSS.</ForHtml>
 
 <ComponentPreview name="spinner-sizes" previewClassName="min-h-48 sm:min-h-48" />
 
@@ -96,11 +117,31 @@ A panel waiting for its first data, with text that says what it is waiting for.
 
 ## Anatomy
 
+<ForReact>
+
 A spinner is a `span` with a turning icon and a visually hidden label. With `decorative`, the label is left out.
+
+</ForReact>
+
+<ForHtml>
+
+A spinner is a `span` with a turning icon and a visually hidden label. A decorative spinner has no label.
+
+</ForHtml>
 
 ## Accessibility
 
+<ForReact>
+
 The spinner has `role="status"`, so its label is announced without interrupting. Say what is loading, such as "Loading invoices". Set `aria-busy` on the region or button that is updating.
+
+</ForReact>
+
+<ForHtml>
+
+Write `role="status"` on the spinner, so its label is announced without interrupting. Say what is loading, such as "Loading invoices". Set `aria-busy` on the region or button that is updating.
+
+</ForHtml>
 
 With reduced motion, the spinner turns more slowly instead of stopping, because a still circle looks broken.
 
@@ -116,6 +157,24 @@ With reduced motion, the spinner turns more slowly instead of stopping, because 
 ```tsx
 // Good
 {invoices ? <InvoiceTable rows={invoices} /> : <Skeleton className="h-64 w-full" />}
+```
+
+```html portable
+<!-- Bad -->
+<span class="hui-spinner" role="status">
+  <svg class="hui-spinner-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true">
+    <path d="M21 12a9 9 0 1 1-6.219-8.56" />
+  </svg>
+  <span class="hui-spinner-label">Loading invoices</span>
+</span>
+```
+
+```html portable
+<!-- Good -->
+<div aria-busy="true">
+  <p role="status">Loading invoices</p>
+  <div class="hui-skeleton" aria-hidden="true" style="height: 256px"></div>
+</div>
 ```
 
 The page collapses around a small spinner, then jumps when the table arrives.

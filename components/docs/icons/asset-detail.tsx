@@ -1,5 +1,7 @@
 "use client";
 
+import { useConfig } from "@/hooks/use-config";
+import { getAssetHtml, getDocsFramework } from "@/lib/docs-frameworks";
 import { IsolatedSvg } from "@/components/docs/icons/isolated-svg";
 import { Button } from "@/components/ui/button";
 import type { AssetCollection } from "@/globals/constants/icon-categories";
@@ -102,6 +104,8 @@ export function AssetDetail({
   showCategoryLink: boolean;
 }) {
   const { asset, group } = match;
+  const framework = useConfig((state) => getDocsFramework(state.docsFramework));
+  const html = framework.id === "react" ? undefined : getAssetHtml(framework.id, collection, asset.id);
   const importPath = `honestui/${collection}`;
 
   return (
@@ -130,13 +134,20 @@ export function AssetDetail({
       </p>
 
       <dl className="flex flex-col gap-3">
-        <CopyRow label="Name" copyLabel="Copy name" value={asset.exportName} />
-        <CopyRow
-          label="Import"
-          copyLabel="Copy import"
-          value={getAssetImportCode(asset.exportName, importPath)}
-        />
-        <CopyRow label="JSX" copyLabel="Copy JSX" value={getAssetJsxCode(asset.exportName)} />
+        {html ? (
+          <>
+            <CopyRow label="Name" copyLabel="Copy name" value={asset.id} />
+            <CopyRow label="Element, takes the text color" copyLabel="Copy element" value={html.element} />
+            <CopyRow label="Image" copyLabel="Copy image" value={html.image} />
+            <CopyRow label="SVG file" copyLabel="Copy SVG path" value={html.path} />
+          </>
+        ) : (
+          <>
+            <CopyRow label="Name" copyLabel="Copy name" value={asset.exportName} />
+            <CopyRow label="Import" copyLabel="Copy import" value={getAssetImportCode(asset.exportName, importPath)} />
+            <CopyRow label="JSX" copyLabel="Copy JSX" value={getAssetJsxCode(asset.exportName)} />
+          </>
+        )}
       </dl>
 
       {styles.length > 1 ? (
@@ -165,7 +176,7 @@ export function AssetDetail({
                       className="size-5 shrink-0"
                     />
                     <span className="min-w-0 flex-1 truncate font-mono">
-                      {style.asset.exportName}
+                      {html ? style.asset.id : style.asset.exportName}
                     </span>
                     <span className="text-muted-foreground shrink-0">
                       {formatVariant(style.asset.variant)}

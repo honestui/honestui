@@ -1,0 +1,26 @@
+{
+  "tag": "hui-switch",
+  "component": "switch",
+  "module": "switch",
+  "summary": "Draws a native checkbox with the `switch` role. Put an `<input type=\"checkbox\">` inside it, or leave it empty and the element adds one.",
+  "attributes": [
+    { "name": "checked", "type": "boolean", "default": false, "description": "Whether the switch is on." },
+    { "name": "name", "type": "string", "description": "The name it submits under." },
+    { "name": "value", "type": "string", "default": "on", "description": "The value it submits when on." },
+    { "name": "disabled", "type": "boolean", "default": false, "description": "Blocks changes and focus, and leaves it out of the form." },
+    { "name": "readonly", "type": "boolean", "default": false, "description": "Blocks changes by people. It can still be focused and submits." },
+    { "name": "required", "type": "boolean", "default": false, "description": "Must be on to submit the form." },
+    { "name": "aria-label, aria-labelledby, aria-describedby, aria-invalid", "type": "string", "description": "Copied to the native input. `aria-invalid=\"true\"` also adds the invalid style." }
+  ],
+  "properties": [
+    { "name": "checked", "type": "boolean", "description": "Whether the switch is on." },
+    { "name": "disabled", "type": "boolean", "description": "Whether it is disabled." },
+    { "name": "value", "type": "string", "description": "The value it submits when on." }
+  ],
+  "events": [
+    { "name": "change", "detail": "{ checked: boolean, value: string }", "description": "People turned it on or off." }
+  ],
+  "model": {"attribute": "checked", "event": "change", "detail": "checked", "initial": false},
+  "parts": ["switch", "switch-thumb"],
+  "example": "<label class=\"hui-label\">\n  <hui-switch>\n    <input type=\"checkbox\" name=\"marketing\" checked>\n  </hui-switch>\n  Marketing emails\n</label>"
+}

@@ -1,0 +1,26 @@
+{
+  "tag": "hui-menu-submenu",
+  "component": "menu",
+  "module": "menu-submenu",
+  "summary": "A menu that opens from an item of a menu, dropdown menu, context menu, or menubar menu. It opens to the side, and closes with the menu around it. Choosing an item fires `select` here, and the event bubbles to the menu around it.",
+  "attributes": [
+    { "name": "open", "type": "boolean", "default": false, "description": "Whether the submenu is open." },
+    { "name": "side-offset", "type": "number", "default": 4, "description": "Gap from the item that opens it, in pixels." },
+    { "name": "align-offset", "type": "number", "default": 0, "description": "Shift along that item's edge, in pixels." }
+  ],
+  "properties": [
+    { "name": "open", "type": "boolean", "description": "Whether the submenu is open." }
+  ],
+  "methods": [
+    { "name": "show()", "description": "Open the submenu." },
+    { "name": "close()", "description": "Close the submenu." }
+  ],
+  "events": [
+    { "name": "select", "detail": "{ value: string, item: HTMLElement }", "cancelable": true, "description": "An item was chosen, before anything changes. `value` is the item's `data-value`, or its text. Call `preventDefault()` to leave the menu open and the item as it is." },
+    { "name": "change", "detail": "{ value: string, checked?: boolean }", "description": "A checkbox or radio item changed. `checked` is set for checkbox items." },
+    { "name": "before-toggle", "detail": "{ open: boolean, reason: string }", "cancelable": true, "description": "A person is about to open or close the submenu. `reason` is `\"trigger\"`, `\"keyboard\"`, `\"select\"`, `\"hover\"`, `\"tab\"`, `\"outside\"`, or `\"escape\"`. Call `preventDefault()` to stop it." },
+    { "name": "toggle", "detail": "{ open: boolean }", "description": "The submenu opened, or finished closing. Also fires when a script changes `open`." }
+  ],
+  "parts": ["menu-sub-trigger", "menu-sub-content", "dropdown-menu-sub-trigger", "dropdown-menu-sub-content", "context-menu-subtrigger", "context-menu-sub-content"],
+  "example": "<hui-menu class=\"hui-menu\">\n  <button class=\"hui-button hui-menu-trigger\" type=\"button\" data-variant=\"secondary\">File actions</button>\n  <div class=\"hui-menu-popup\">\n    <button class=\"hui-menu-item\" type=\"button\">Rename</button>\n    <hui-menu-submenu class=\"hui-menu-submenu\">\n      <button class=\"hui-menu-sub-trigger\" type=\"button\">Move to</button>\n      <div class=\"hui-menu-sub-content\">\n        <button class=\"hui-menu-item\" type=\"button\">Design</button>\n        <button class=\"hui-menu-item\" type=\"button\">Engineering</button>\n      </div>\n    </hui-menu-submenu>\n  </div>\n</hui-menu>"
+}

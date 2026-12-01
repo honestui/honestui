@@ -1,12 +1,14 @@
 ---
 title: React Charts
+htmlTitle: Charts
 metaTitle: React Chart Components with Apache ECharts
 metaDescription: Browse composable React chart components built on Apache ECharts, including line, bar, area, pie, scatter, heatmap, combo, funnel, sankey, and treemap charts.
 description: Accessible React charts built on Apache ECharts, including line, bar, area, pie, scatter, combo, heatmap, and more.
+htmlDescription: Accessible charts built on Apache ECharts, including line, bar, area, pie, scatter, combo, heatmap, and more.
 image: /og/og-image.png
 ---
 
-Honest UI charts are React components for showing data, built on <Link href="https://echarts.apache.org/" _blank={true}>Apache ECharts</Link>. You pass rows of data and add the parts you want: axes, series, a legend, a tooltip.
+Honest UI charts <ForReact>are React components for showing data</ForReact><ForHtml>show your data with one element, `<hui-chart>`</ForHtml>, built on <Link href="https://echarts.apache.org/" _blank={true}>Apache ECharts</Link>. You <ForReact>pass</ForReact><ForHtml>give it</ForHtml> rows of data and add the parts you want: axes, series, a legend, a tooltip.
 
 <ComponentPreview title="One store, six charts" name="ex-chart-gallery" previewClassName="max-h-none" />
 
@@ -42,7 +44,7 @@ A chart can mislead without anyone meaning it to: an unfinished month looks like
 
 ## Build a chart from parts
 
-The chart holds your data and settings. Each child turns on one part. Leave a child out and that part is not drawn.
+The chart holds your data and settings. <ForReact>Each child turns on one part. Leave a child out and that part is not drawn.</ForReact><ForHtml>The `type` attribute names the chart. The JSON inside it has `data`, `config`, and `parts`. Each entry in `parts` turns on one part. Leave an entry out and that part is not drawn.</ForHtml>
 
 ```tsx
 import { BarChart, type ChartConfig } from "honestui/charts";
@@ -72,7 +74,13 @@ export function CompletedTasksChart() {
 }
 ```
 
-Chart parts must be direct children of the chart. A component that wraps several parts, or a fragment, is not read. [Chart Config](/docs/charts/chart-config) connects your data fields to labels and colors.
+<ForHtml>
+
+<FrameworkExample />
+
+</ForHtml>
+
+<ForReact>Chart parts must be direct children of the chart. A component that wraps several parts, or a fragment, is not read.</ForReact><ForHtml>Every other option of the chart, such as `stackType`, goes beside `data`. The options of a part, such as `dataKey`, go in its entry.</ForHtml> [Chart Config](/docs/charts/chart-config) connects your data fields to labels and colors.
 
 ## Large datasets
 

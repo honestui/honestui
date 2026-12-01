@@ -4,23 +4,55 @@ metaTitle: Install Honest UI shaders
 description: Install Honest UI shaders and provide sizing, motion, and WebGL fallbacks.
 ---
 
-Shaders come with the `honestui` package. Unlike the other components, they are not copied into your project.
+Shaders come with the `honestui` package. <ForReact>Unlike the other components, they are not copied into your project.</ForReact><ForHtml>You load one script and one stylesheet, then use the `<hui-shader>` element.</ForHtml>
 
 ## Requirements
+
+<ForReact>
 
 - Node.js 20.18.1 or later.
 - React 19.
 - A container with a height or aspect ratio.
 
+</ForReact>
+
+<ForHtml>
+
+- A page or template where you can load a stylesheet and a module script.
+
+</ForHtml>
+
 ## Install
+
+<ForReact>
 
 <CommandBlock commands={["honestui"]} />
 
 Shaders are laid out with Tailwind classes, so there is no shader stylesheet to import.
 
+</ForReact>
+
+<ForHtml>
+
+<FrameworkSetup />
+
+The shader stylesheet works with or without Tailwind.
+
+</ForHtml>
+
 ## Add a shader
 
+<ForReact>
+
 Most shaders fill their container. Give it a size, and a background that shows while the effect loads and in browsers without WebGL. Put text in a separate layer above.
+
+</ForReact>
+
+<ForHtml>
+
+Set `height` in pixels, or `height="100%"` to fill a container that has a height. Give the container a background that shows while the effect loads and in browsers without WebGL. Put text in a separate layer above.
+
+</ForHtml>
 
 ```tsx
 import { LightRays } from "honestui/shaders"
@@ -35,7 +67,50 @@ export function Hero() {
 }
 ```
 
+```html portable
+<div style="position: relative; height: 320px; overflow: hidden; background: #020617">
+  <hui-shader name="light-rays" height="100%" style="position: absolute; inset: 0"></hui-shader>
+  <h1 style="position: relative; margin: 0; padding: 48px; color: white">Opening night</h1>
+</div>
+```
+
+<ForReact>
+
 Every shader includes the `"use client"` directive, so you can use it inside a server-rendered page. Fetch data and render your text outside it.
+
+</ForReact>
+
+<ForHtml>
+
+The text is in your HTML, so it shows before the script loads. Some shaders, such as Silk and Shimmer Text, wrap content instead. Their pages say so.
+
+**Options**
+
+Each option is an attribute in kebab-case:
+
+```html
+<hui-shader
+  name="mesh-gradient"
+  height="320"
+  colors='["#f3ebe2", "#e5b9a4", "#9aa9cf"]'
+  speed="0.5"
+></hui-shader>
+```
+
+Write numbers as they are, and lists and objects as JSON. An attribute with no value is on, and `"false"` turns it off. Change an attribute to update the shader. For functions and objects such as audio streams, set the `options` property:
+
+```html
+<script type="module">
+  const shader = document.querySelector("hui-shader");
+
+  shader.setAttribute("speed", "1");
+  shader.options = { colors: ["#111827", "#f97316"] };
+</script>
+```
+
+`options` takes the names in camelCase, such as `edgeColor`, and wins over attributes. Listen for `embed-error` to learn why a shader did not draw.
+
+</ForHtml>
 
 ## Motion and performance
 

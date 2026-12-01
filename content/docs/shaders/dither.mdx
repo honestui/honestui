@@ -19,7 +19,7 @@ The playground uses free Unsplash photographs by [Martin Péchy](https://unsplas
 
 ## Usage
 
-The component is named `DitherShader`, and it fills its parent. Size the parent, or set a size with `className`. In image mode, pass `src` and `alt`. The image host must allow cross-origin use.
+<ForReact>The component is named `DitherShader`, and it fills its parent. Size the parent, or set a size with `className`.</ForReact><ForHtml>Set a `height`.</ForHtml> In image mode, pass `src` and `alt`. The image host must allow cross-origin use.
 
 ```tsx
 import { DitherShader } from "honestui/shaders"
@@ -51,6 +51,10 @@ export function WaveBackground() {
     </div>
   )
 }
+```
+
+```html portable
+<hui-shader name="dither" height="320" source-mode="waves" wave-color="#a5f3fc"></hui-shader>
 ```
 
 Large areas with a small `gridSize` take more work to draw, most of all while animated.

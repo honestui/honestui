@@ -1,0 +1,17 @@
+{
+  "tag": "hui-chart",
+  "module": "charts",
+  "summary": "Draws a chart from a JSON `<script>` inside it, or from its `options` property.",
+  "attributes": [
+    { "name": "type", "type": "string", "description": "The chart, such as `bar` or `bar-list`. Each chart page shows its own." },
+    { "name": "height", "type": "number | string", "default": "240px", "description": "Chart height. A number is in pixels. The chart fills the width of its container." },
+    { "name": "data-layout", "type": "\"contents\"", "description": "Removes the element's own box, so a class named in the `className` option sizes the chart. `height` is then not used." }
+  ],
+  "properties": [
+    { "name": "options", "type": "object | null", "default": "null", "description": "The same object as the JSON, and it replaces the JSON. Set a new object to update the chart. Functions work here. `null` goes back to the JSON." }
+  ],
+  "events": [
+    { "name": "embed-error", "detail": "{ message: string }", "description": "The chart could not load or draw, for example because of invalid JSON or an unknown part." }
+  ],
+  "example": "<hui-chart type=\"bar\" height=\"260\">\n  <script type=\"application/json\">\n    {\"data\":[{\"day\":\"Mon\",\"orders\":22}],\"config\":{\"orders\":{\"label\":\"Orders\",\"colors\":{\"light\":[\"#2563eb\"],\"dark\":[\"#60a5fa\"]}}},\"parts\":[{\"part\":\"XAxis\",\"dataKey\":\"day\"},{\"part\":\"Bar\",\"dataKey\":\"orders\"}]}\n  </script>\n</hui-chart>"
+}

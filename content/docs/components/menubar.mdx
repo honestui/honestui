@@ -89,13 +89,25 @@ export function DocumentMenubar() {
 }
 ```
 
+<ForReact>
+
 `MenubarShortcut` only prints the hint. Register the real shortcut yourself.
+
+</ForReact>
+
+<ForHtml>
+
+- Wrap each name and its list in a `hui-menubar-menu`. The items inside use the [Menu](/docs/components/menu) classes, such as `hui-menu-item`.
+- Run an action in the item's `click` event, or listen once for `select` on `hui-menubar`.
+- `hui-menu-shortcut` only prints the hint. Register the real shortcut yourself.
+
+</ForHtml>
 
 ## Examples
 
 ### In a document editor
 
-The bar controls the page below it. Checkbox items turn parts on and off, radio items pick a page width, and the destructive item uses `variant="destructive"`.
+The bar controls the page below it. Checkbox items turn parts on and off, radio items pick a page width, and the destructive item uses <ForReact>`variant="destructive"`</ForReact><ForHtml>`data-variant="destructive"`</ForHtml>.
 
 <ComponentPreview name="menubar-editor" />
 
@@ -107,7 +119,7 @@ Set `orientation="vertical"` to stack the names. Menus open to the side. Billing
 
 ### Disabled
 
-Disable one menu with `disabled` on `MenubarMenu`, one command with `disabled` on its item, or everything with `disabled` on `Menubar`.
+Disable one menu with `disabled` on <ForReact>`MenubarMenu`</ForReact><ForHtml>`hui-menubar-menu`</ForHtml>, one command with `disabled` on its item, or everything with `disabled` on <ForReact>`Menubar`</ForReact><ForHtml>`hui-menubar`</ForHtml>.
 
 <ComponentPreview name="menubar-disabled" previewClassName="h-auto min-h-[200px] sm:min-h-[200px]" />
 
@@ -115,7 +127,7 @@ Disable one menu with `disabled` on `MenubarMenu`, one command with `disabled` o
 
 <Anatomy title="Menubar">
   <AnatomyItem name="Menubar" description="The framed row">
-    <AnatomyItem name="MenubarMenu" description="One menu. Renders no element">
+    <AnatomyItem name="MenubarMenu" description="One menu">
       <AnatomyItem name="MenubarTrigger" description="The name in the bar" />
       <AnatomyItem name="MenubarContent" description="The list that opens">
         <AnatomyItem name="MenubarItem" description="One command. All the other Menu parts work here too" />
@@ -126,7 +138,17 @@ Disable one menu with `disabled` on `MenubarMenu`, one command with `disabled` o
 
 ## Behavior
 
+<ForReact>
+
 While a menu is open, the page does not scroll or respond to the pointer, but the bar does. Pass `modal={false}` to `Menubar` to allow both.
+
+</ForReact>
+
+<ForHtml>
+
+While a menu is open, the page behind can still scroll. Clicking outside closes the menu.
+
+</ForHtml>
 
 ## Accessibility
 
@@ -135,8 +157,8 @@ The bar has the `menubar` role and one Tab stop.
 | Key | What it does |
 | --- | --- |
 | <kbd>←</kbd> <kbd>→</kbd> | Moves along the bar, or to the next menu while one is open |
-| <kbd>↑</kbd> <kbd>↓</kbd> | The same in a vertical bar |
-| <kbd>Enter</kbd> <kbd>Space</kbd> <kbd>↓</kbd> | Opens the focused menu on its first item |
+| <kbd>↑</kbd> <kbd>↓</kbd> | <ForReact>The same in a vertical bar</ForReact><ForHtml>Moves along a vertical bar</ForHtml> |
+| <kbd>Enter</kbd> <kbd>Space</kbd> <kbd>↓</kbd><ForHtml> (<kbd>→</kbd> instead of <kbd>↓</kbd> in a vertical bar)</ForHtml> | Opens the focused menu on its first item |
 | <kbd>Esc</kbd> | Closes the menu and returns to its name |
 
 Keys inside a menu are listed on the [Menu](/docs/components/menu#accessibility) page. Give the bar an `aria-label` when a page has more than one.
@@ -165,6 +187,26 @@ Keys inside a menu are listed on the [Menu](/docs/components/menu#accessibility)
     </NavigationMenuItem>
   </NavigationMenuList>
 </NavigationMenu>
+```
+
+```html portable
+<!-- Bad -->
+<hui-menubar class="hui-menubar">
+  <hui-menubar-menu class="hui-menubar-menu">
+    <button class="hui-menubar-trigger" type="button">Pricing</button>
+  </hui-menubar-menu>
+</hui-menubar>
+```
+
+```html portable
+<!-- Good -->
+<hui-navigation-menu class="hui-navigation-menu" aria-label="Main">
+  <ul class="hui-navigation-menu-list">
+    <li class="hui-navigation-menu-item">
+      <a class="hui-navigation-menu-link" data-variant="trigger" href="/pricing">Pricing</a>
+    </li>
+  </ul>
+</hui-navigation-menu>
 ```
 
 Screen readers treat a menubar as an app's commands. Pages inside it are not announced as links and cannot be opened in a new tab.

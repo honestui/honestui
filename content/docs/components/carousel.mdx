@@ -70,19 +70,32 @@ import {
 </Carousel>
 ```
 
+<ForReact>
+
 `aria-label` is required. Place the buttons anywhere inside `Carousel`. They have no position of their own.
+
+</ForReact>
+
+<ForHtml>
+
+- `aria-label` on the element is required. Give it a short name for the set.
+- Place the buttons anywhere inside the element. They have no position of their own. Left empty, they get an icon and a name.
+- Swiping works before the script loads. The buttons and dots need it.
+- Listen for `change` and read `event.detail.index`. Call `goTo()`, `next()`, and `previous()` on the element to move it.
+
+</ForHtml>
 
 ## Examples
 
 ### Several slides at once
 
-Set a width on each slide, such as `basis-1/2 md:basis-1/3`. Change the space between slides by setting `--hui-carousel-gap` on `CarouselContent`.
+<ForReact>Set a width on each slide, such as `basis-1/2 md:basis-1/3`. Change the space between slides by setting `--hui-carousel-gap` on `CarouselContent`.</ForReact><ForHtml>Set `flex-basis` on each slide, such as `flex-basis: 50%`. Change the space between slides by setting `--hui-carousel-gap` on `hui-carousel-content`.</ForHtml>
 
 <ComponentPreview name="carousel-multiple" />
 
 ### Dots and a counter
 
-Dots jump straight to a slide, and the counter shows how many there are. Read the numbers with `setApi`.
+Dots jump straight to a slide, and the counter shows how many there are. <ForReact>Read the numbers with `setApi`.</ForReact><ForHtml>Add an empty `hui-carousel-dots` for the dots. Read the numbers from `index` and `count` on the element, and update the counter on `change`.</ForHtml>
 
 <ComponentPreview name="carousel-dots" />
 
@@ -94,13 +107,13 @@ With `loop`, the next button on the last slide returns to the first.
 
 ### Thumbnails
 
-Build your own controls with `useCarousel`. Call it in a component placed inside `Carousel`.
+<ForReact>Build your own controls with `useCarousel`. Call it in a component placed inside `Carousel`.</ForReact><ForHtml>Build your own controls with `goTo()`. Listen for `change` to mark the current one.</ForHtml>
 
 <ComponentPreview name="carousel-thumbnails" />
 
 ### Vertical
 
-Give `CarouselContent` a height, because it scrolls inside itself.
+<ForReact>Give `CarouselContent` a height</ForReact><ForHtml>Set `orientation="vertical"` and give `hui-carousel-content` a height</ForHtml>, because it scrolls inside itself.
 
 <ComponentPreview
   name="carousel-vertical"
@@ -120,18 +133,29 @@ Give `CarouselContent` a height, because it scrolls inside itself.
 </Carousel>
 ```
 
+```html portable
+<hui-carousel class="hui-carousel" aria-label="Trip photos">
+  <div class="hui-carousel-content">
+    <div class="hui-carousel-item"></div>
+  </div>
+  <button class="hui-carousel-previous" type="button"></button>
+  <button class="hui-carousel-next" type="button"></button>
+  <div class="hui-carousel-dots"></div>
+</hui-carousel>
+```
+
 Slides move with the browser's own scrolling, so swipes and trackpads work without extra code.
 
 ## Accessibility
 
-The carousel is a named region, and each slide is announced by its position, such as "3 of 8". Pass `aria-label` to `CarouselItem` when a name says more. The new position is announced after each move.
+The carousel is a named region, and each slide is announced by its position, such as "3 of 8". <ForReact>Pass `aria-label` to `CarouselItem`</ForReact><ForHtml>Set `aria-label` on a `hui-carousel-item`</ForHtml> when a name says more. The new position is announced after each move.
 
 | Key | Result |
 | --- | --- |
 | <kbd>ArrowLeft</kbd> / <kbd>ArrowRight</kbd> | Previous or next slide. Reversed in right-to-left layouts |
 | <kbd>ArrowUp</kbd> / <kbd>ArrowDown</kbd> | Previous or next slide in a vertical carousel |
 
-Arrow keys work while focus is inside the carousel, and fields inside a slide keep theirs. The announcement and the names of slides, buttons, and dots are in English. Translate them with `labels` on `Carousel`.
+Arrow keys work while focus is inside the carousel, and fields inside a slide keep theirs. The announcement and the names of slides, buttons, and dots are in English. <ForReact>Translate them with `labels` on `Carousel`.</ForReact><ForHtml>Translate them with `previous-label`, `next-label`, `slide-label`, `dot-label`, and `status-label` on the element.</ForHtml>
 
 ## Don't do this
 
@@ -149,6 +173,26 @@ Arrow keys work while focus is inside the carousel, and fields inside a slide ke
 
 ```tsx
 // Good
+<section>
+  <h2>Price</h2>
+  <p>$29 per seat each month</p>
+  <h2>Cancellation terms</h2>
+  <p>Cancel any time before your renewal date.</p>
+</section>
+```
+
+```html portable
+<!-- Bad -->
+<hui-carousel class="hui-carousel" aria-label="Plan details">
+  <div class="hui-carousel-content">
+    <div class="hui-carousel-item">Price</div>
+    <div class="hui-carousel-item">Cancellation terms</div>
+  </div>
+</hui-carousel>
+```
+
+```html portable
+<!-- Good -->
 <section>
   <h2>Price</h2>
   <p>$29 per seat each month</p>

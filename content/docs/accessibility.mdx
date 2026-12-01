@@ -4,7 +4,7 @@ metaTitle: Accessibility foundations
 description: What Honest UI components handle for people using keyboards and screen readers, and what is up to you.
 ---
 
-Honest UI components work with keyboards and screen readers out of the box. Your app decides the rest: the labels, the wording, the colors, and how the parts fit together. This page lists both sides.
+Honest UI components work with keyboards and screen readers out of the box. <ForHtml>The custom elements add roles, states, and keyboard behavior when their script runs. Components that are CSS only have what your HTML has, so start from the native element in each example. </ForHtml>Your app decides the rest: the labels, the wording, the colors, and how the parts fit together. This page lists both sides.
 
 | Handled by the components | Up to you |
 | --- | --- |
@@ -18,7 +18,7 @@ Each component page has an Accessibility section with the details.
 
 ## Label every control
 
-Give every field a label people can see. [Field](/docs/components/field) connects the label, help text, and error for you. Say what the control is for:
+Give every field a label people can see. [Field](/docs/components/field) connects the label, help text, and error for you<ForHtml> when they are inside `<hui-field>`. Without it, use `for` and `aria-describedby`</ForHtml>. Say what the control is for:
 
 - "Project visibility", not "Visibility", when several settings could match.
 - "Receive product updates", not "Updates".
@@ -29,6 +29,12 @@ An icon on its own needs a name too:
 <Button size="icon" aria-label="Delete invoice">
   <Trash aria-hidden="true" />
 </Button>
+```
+
+```html portable
+<button class="hui-button" type="button" data-size="icon" aria-label="Delete invoice">
+  <hui-icon name="trash" size="16"></hui-icon>
+</button>
 ```
 
 ## Write errors people can act on
@@ -59,7 +65,7 @@ Never remove the focus outline. Check that sticky headers do not cover the focus
 
 A disabled button cannot be focused and shows no tooltip. Say nearby why it is unavailable.
 
-While work runs, keep the label, show that it is busy, and block repeat presses. Announce success only when the work is done.
+While work runs, keep the label, show that it is busy<ForHtml> with `aria-busy="true"`</ForHtml>, and block repeat presses. Announce success only when the work is done.
 
 ## Use more than one cue
 

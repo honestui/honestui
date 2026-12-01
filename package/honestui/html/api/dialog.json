@@ -1,0 +1,32 @@
+{
+  "tag": "hui-dialog",
+  "component": "dialog",
+  "module": "dialog",
+  "summary": "A window over the page that holds focus until it closes. It builds the backdrop, the close button, and the native `<dialog>` around your popup.",
+  "attributes": [
+    { "name": "open", "type": "boolean", "default": false, "description": "Whether the dialog is open." },
+    { "name": "modal", "type": "boolean", "default": true, "description": "Set to `false` to leave the page behind usable." },
+    { "name": "backdrop", "type": "boolean", "default": true, "description": "Set to `false` to leave out the dimmed layer." },
+    { "name": "disable-pointer-dismissal", "type": "boolean", "default": false, "description": "Keep it open when someone presses outside." },
+    { "name": "dismiss-button", "type": "boolean", "default": true, "description": "Set to `false` to leave out the close button in the corner." },
+    { "name": "dismiss-label", "type": "string", "default": "Close", "description": "Accessible name of that close button." }
+  ],
+  "properties": [
+    { "name": "open", "type": "boolean", "description": "Whether the dialog is open." }
+  ],
+  "methods": [
+    { "name": "show()", "description": "Open the dialog." },
+    { "name": "close()", "description": "Close the dialog." }
+  ],
+  "events": [
+    { "name": "before-toggle", "detail": "{ open: boolean, reason: string }", "cancelable": true, "description": "A person is about to open or close the dialog. `reason` is `\"trigger\"`, `\"close\"`, `\"outside\"`, or `\"escape\"`. Call `preventDefault()` to stop it." },
+    { "name": "toggle", "detail": "{ open: boolean }", "description": "The dialog opened, or finished closing. Also fires when a script changes `open`." }
+  ],
+  "model": { "attribute": "open", "event": "toggle", "detail": "open" },
+  "partAttributes": [
+    { "part": "dialog-popup", "name": "autofocus", "type": "boolean", "description": "On any control, or on an element with `tabindex=\"-1\"`, inside it: focus starts here instead of on the first control." },
+    { "part": "dialog-popup", "name": "data-nested-animation=\"false\"", "type": "string", "description": "Keeps this dialog still when another opens inside it." }
+  ],
+  "parts": ["dialog-trigger", "dialog-backdrop", "dialog-viewport", "dialog-popup", "dialog-scroll-viewport", "dialog-header", "dialog-title", "dialog-description", "dialog-body", "dialog-footer", "dialog-close", "dialog-dismiss"],
+  "example": "<hui-dialog class=\"hui-dialog\">\n  <button class=\"hui-button hui-dialog-trigger\" type=\"button\">Share</button>\n  <div class=\"hui-dialog-popup\">\n    <div class=\"hui-dialog-header\">\n      <h2 class=\"hui-dialog-title\">Share report</h2>\n      <p class=\"hui-dialog-description\">Anyone in the workspace can open it.</p>\n    </div>\n    <div class=\"hui-dialog-body\">Q3 revenue report</div>\n    <div class=\"hui-dialog-footer\">\n      <button class=\"hui-button hui-dialog-close\" type=\"button\" data-variant=\"ghost\">Cancel</button>\n      <button class=\"hui-button hui-dialog-close\" type=\"button\">Share</button>\n    </div>\n  </div>\n</hui-dialog>"
+}

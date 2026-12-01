@@ -1,0 +1,14 @@
+@import "tailwindcss/theme" layer(theme);
+@import "tailwindcss/utilities" layer(utilities) source(none);
+
+@source "../registry/default/shaders";
+@source "../../../registry/default/examples/shaders";
+
+@custom-variant dark (&:where(.dark, .dark *, [data-theme="dark"], [data-theme="dark"] *));
+
+@theme inline {
+  --color-background: var(--hui-color-background-base-primary);
+  --color-border: var(--hui-color-border-base-primary);
+  --color-foreground: var(--hui-color-foreground-base-primary);
+  --color-muted-foreground: var(--hui-color-foreground-base-secondary);
+}

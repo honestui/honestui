@@ -74,7 +74,19 @@ import {
 ```
 
 - Name the toolbar with `aria-label`.
+
+<ForReact>
+
 - Render each control through a toolbar part, so the arrow keys can reach it. `ToolbarButton` has no styles of its own; pass a `Button`, `Toggle`, or other trigger to `render`.
+
+</ForReact>
+
+<ForHtml>
+
+- Add `hui-toolbar-button`, `hui-toolbar-link`, or `hui-toolbar-input` to each control, so the arrow keys can reach it. These classes make the control part of the toolbar. Add the control's own class, such as `hui-button`, for its look.
+- The element adds the roles and keeps one Tab stop for the whole bar. Listen for events on each control as usual.
+
+</ForHtml>
 
 ## Examples
 
@@ -98,7 +110,17 @@ View options for a table. Less common choices go in a [Menu](/docs/components/me
 
 ### Disabled
 
+<ForReact>
+
 Disable one command or the whole bar. Disabled commands can still get focus, so keyboard users can find them. A `Button` inside `ToolbarButton` dims itself.
+
+</ForReact>
+
+<ForHtml>
+
+Set `disabled` on one command, on a `hui-toolbar-group`, or on the whole bar. The arrow keys skip disabled commands.
+
+</ForHtml>
 
 <ComponentPreview name="toolbar-disabled" previewClassName="min-h-48 sm:min-h-48" />
 
@@ -113,7 +135,7 @@ Disable one command or the whole bar. Disabled commands can still get focus, so 
   <AnatomyItem name="ToolbarSeparator" description="A line across the bar's direction" />
 </Anatomy>
 
-A `ToggleGroup` inside the toolbar joins its arrow-key navigation. A toolbar that is too wide scrolls sideways.
+<ForReact>A `ToggleGroup` inside the toolbar joins its arrow-key navigation.</ForReact><ForHtml>A `hui-toggle-group` joins the toolbar's arrow-key navigation when each of its items also has `hui-toolbar-button`.</ForHtml> A toolbar that is too wide scrolls sideways.
 
 ## Accessibility
 
@@ -124,10 +146,10 @@ A `ToggleGroup` inside the toolbar joins its arrow-key navigation. A toolbar tha
 | <kbd>↑</kbd> / <kbd>↓</kbd> | Move between controls in a column |
 | <kbd>Enter</kbd> or <kbd>Space</kbd> | Use the control |
 
-In a text field, the arrow keys move the cursor first and leave the field at either end. Arrow keys follow right-to-left layouts. <kbd>Home</kbd> and <kbd>End</kbd> do nothing in a toolbar.
+In a text field, the arrow keys move the cursor first and leave the field at either end. Arrow keys follow right-to-left layouts. <ForReact><kbd>Home</kbd> and <kbd>End</kbd> do nothing in a toolbar.</ForReact><ForHtml><kbd>Home</kbd> and <kbd>End</kbd> go to the first and last control.</ForHtml>
 
 - Give each icon control an `aria-label`. Make its tooltip say the same thing.
-- Use `Toggle` for anything that stays on, so its state is announced.
+- Use <ForReact>`Toggle`</ForReact><ForHtml>a [Toggle](/docs/components/toggle)</ForHtml> for anything that stays on, so its state is announced.
 
 ## Don't do this
 
@@ -153,6 +175,22 @@ In a text field, the arrow keys move the cursor first and leave the field at eit
 </Toolbar>
 ```
 
+```html portable
+<!-- Bad -->
+<div>
+  <button class="hui-button" type="button">Undo</button>
+  <button class="hui-button" type="button">Redo</button>
+</div>
+```
+
+```html portable
+<!-- Good -->
+<hui-toolbar class="hui-toolbar" aria-label="History">
+  <button class="hui-button hui-toolbar-button" type="button">Undo</button>
+  <button class="hui-button hui-toolbar-button" type="button">Redo</button>
+</hui-toolbar>
+```
+
 With ten buttons, keyboard users press <kbd>Tab</kbd> ten times to get past them.
 
 ### Page links in a toolbar
@@ -170,6 +208,22 @@ With ten buttons, keyboard users press <kbd>Tab</kbd> ten times to get past them
 <nav aria-label="Main">
   <Link href="/docs">Docs</Link>
   <Link href="/pricing">Pricing</Link>
+</nav>
+```
+
+```html portable
+<!-- Bad -->
+<hui-toolbar class="hui-toolbar" aria-label="Site">
+  <a class="hui-toolbar-link" href="/docs">Docs</a>
+  <a class="hui-toolbar-link" href="/pricing">Pricing</a>
+</hui-toolbar>
+```
+
+```html portable
+<!-- Good -->
+<nav aria-label="Main">
+  <a href="/docs">Docs</a>
+  <a href="/pricing">Pricing</a>
 </nav>
 ```
 

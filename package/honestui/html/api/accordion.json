@@ -1,0 +1,28 @@
+{
+  "tag": "hui-accordion",
+  "component": "accordion",
+  "module": "accordion",
+  "summary": "A list of headings that each show or hide a section of content.",
+  "attributes": [
+    { "name": "value", "type": "string", "description": "The open section. With `multiple`, separate several with commas. A section without `data-value` takes its position, starting at 0." },
+    { "name": "multiple", "type": "boolean", "default": false, "description": "Let several sections be open at once." },
+    { "name": "collapsible", "type": "boolean", "default": true, "description": "Set to `false` so the open section cannot be closed on its own. Has no effect with `multiple`." },
+    { "name": "disabled", "type": "boolean", "default": false, "description": "Lock every section." },
+    { "name": "orientation", "type": "\"vertical\" | \"horizontal\"", "default": "vertical", "description": "Which arrow keys move between headings: up and down, or left and right." },
+    { "name": "loop-focus", "type": "boolean", "default": true, "description": "Set to `false` to stop the arrow keys at the first and last heading." }
+  ],
+  "properties": [
+    { "name": "value", "type": "string | null", "description": "The same as the attribute." },
+    { "name": "values", "type": "string[]", "description": "The open sections as an array." }
+  ],
+  "events": [
+    { "name": "change", "detail": "{ value: string, values: string[] }", "description": "A person opened or closed a section. `value` is in the same form as the attribute." }
+  ],
+  "partAttributes": [
+    { "part": "accordion-item", "name": "data-value", "type": "string", "description": "The name of this section, used in `value`. It cannot contain a comma." },
+    { "part": "accordion-item", "name": "data-disabled", "type": "boolean", "description": "Lock this section." }
+  ],
+  "model": { "attribute": "value", "event": "change", "detail": "value", "initial": "change-plan" },
+  "parts": ["accordion-item", "accordion-header", "accordion-trigger", "accordion-trigger-icon", "accordion-panel", "accordion-panel-content"],
+  "example": "<hui-accordion class=\"hui-accordion\" value=\"change-plan\">\n  <div class=\"hui-accordion-item\" data-value=\"change-plan\">\n    <button class=\"hui-accordion-trigger\" type=\"button\">Can I change my plan later?</button>\n    <div class=\"hui-accordion-panel\">\n      Yes. Upgrades start right away and downgrades start on your next renewal date.\n    </div>\n  </div>\n  <div class=\"hui-accordion-item\" data-value=\"add-seats\">\n    <button class=\"hui-accordion-trigger\" type=\"button\">How do I add seats for my team?</button>\n    <div class=\"hui-accordion-panel\">Open Settings, then Billing, and choose Add seats.</div>\n  </div>\n</hui-accordion>"
+}

@@ -1,0 +1,138 @@
+/*
+ * The reset the components were designed on, limited to Honest UI elements.
+ *
+ * The React components assume Tailwind's preflight on every element. A page
+ * that only links this stylesheet has no preflight, and a WordPress or Webflow
+ * page has styles of its own, so these rules reach elements whose class starts
+ * with `hui-` (and the Honest UI custom elements) and nothing else. Every
+ * selector has zero specificity: any component rule, and any rule the page
+ * writes, wins over the reset.
+ *
+ * __HUI_ELEMENTS__ is replaced by the list of custom element tags at build
+ * time.
+ */
+
+/*
+ * The theme reads the sans and mono families from these two variables and has
+ * no fallback of its own, so an unset variable would drop the page to the
+ * browser's serif default. Load Geist, or set the variables to your own fonts.
+ */
+:where(:root) {
+  --font-geist-sans: "Geist";
+  --font-jetbrains-mono: "JetBrains Mono";
+}
+
+:where([class*="hui-"], __HUI_ELEMENTS__),
+:where([class*="hui-"], __HUI_ELEMENTS__)::before,
+:where([class*="hui-"], __HUI_ELEMENTS__)::after,
+:where([class*="hui-"], __HUI_ELEMENTS__)::backdrop,
+:where([class*="hui-"])::file-selector-button {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  border: 0 solid;
+}
+
+/* The registry sets these two defaults on every element, not on pseudo-elements. */
+:where([class*="hui-"], __HUI_ELEMENTS__) {
+  border-color: var(--hui-color-border-base-secondary);
+  outline-color: color-mix(in oklab, var(--hui-color-border-accent-emphasis) 50%, transparent);
+}
+
+:where(:is(button, input, select, optgroup, textarea)[class*="hui-"]),
+:where([class*="hui-"])::file-selector-button {
+  font: inherit;
+  font-feature-settings: inherit;
+  font-variation-settings: inherit;
+  letter-spacing: inherit;
+  color: inherit;
+  border-radius: 0;
+  background-color: transparent;
+  opacity: 1;
+}
+
+:where(:is(button, input:is([type="button"], [type="reset"], [type="submit"]))[class*="hui-"]),
+:where([class*="hui-"])::file-selector-button {
+  appearance: button;
+}
+
+:where(:is(h1, h2, h3, h4, h5, h6)[class*="hui-"]) {
+  font-size: inherit;
+  font-weight: inherit;
+}
+
+/* The theme's heading defaults, for the build that leaves page-wide rules out. */
+:where(:is(h1, h2, h3, h4)[class*="hui-"]) {
+  font-family: var(--hui-font-title);
+  text-wrap: balance;
+}
+
+:where(a[class*="hui-"]) {
+  color: inherit;
+  -webkit-text-decoration: inherit;
+  text-decoration: inherit;
+}
+
+:where(:is(ol, ul, menu)[class*="hui-"]) {
+  list-style: none;
+}
+
+:where(table[class*="hui-"]) {
+  text-indent: 0;
+  border-color: inherit;
+  border-collapse: collapse;
+}
+
+:where(textarea[class*="hui-"]) {
+  resize: vertical;
+}
+
+:where(:is(input, textarea)[class*="hui-"])::placeholder {
+  opacity: 1;
+  color: color-mix(in oklab, currentcolor 50%, transparent);
+}
+
+:where(:is(input, textarea)[class*="hui-"]) {
+  caret-color: var(--hui-color-border-accent-emphasis);
+}
+
+/* Icons and media inside a component lay out as blocks, as preflight does. */
+:where([class*="hui-"]) > :where(svg, img, video, canvas),
+:where(:is(svg, img, video, canvas)[class*="hui-"]) {
+  display: block;
+  vertical-align: middle;
+}
+
+:where([class*="hui-"]) > :where(img, video),
+:where(:is(img, video)[class*="hui-"]) {
+  max-width: 100%;
+  height: auto;
+}
+
+/* Stroked icons draw round caps and joins, as they do on the Honest UI site. */
+:where([class*="hui-"]) :where(svg[stroke="currentColor"][fill="none"]) {
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+:where([class*="hui-"], __HUI_ELEMENTS__)[hidden]:where(:not([hidden="until-found"])) {
+  display: none !important;
+}
+
+/*
+ * A page that has no styles of its own can opt in to the Honest UI page
+ * defaults: put `hui-page` on <body>.
+ */
+.hui-page {
+  margin: 0;
+  background-color: var(--hui-color-background-base-primary);
+  color: var(--hui-color-foreground-base-primary);
+  font-family: var(--hui-font-body, ui-sans-serif, system-ui, sans-serif);
+  font-size: var(--hui-font-size-regular);
+  line-height: var(--hui-line-height-regular);
+  letter-spacing: var(--hui-letter-spacing-regular);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  -webkit-text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;
+}

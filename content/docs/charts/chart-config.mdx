@@ -47,8 +47,8 @@ export function HarvestChart() {
 }
 ```
 
-- Set colors for both themes. A series with no colors for the current theme is drawn gray.
-- Define the object outside your component, so the chart does not rebuild on every render.
+- Set colors for both themes. A series with no colors for the current theme is drawn gray.<ForHtml> Dark colors apply inside an element with `class="dark"`.</ForHtml>
+- <ForReact>Define the object outside your component, so the chart does not rebuild on every render.</ForReact><ForHtml>To share one config, build it once in your code or template and put it in the JSON of each chart.</ForHtml>
 - A field that only appears in a tooltip, such as an earlier period, needs a `label` and no colors.
 
 ## Examples
@@ -61,7 +61,7 @@ List several colors to make a gradient. Check both themes, because a gradient ca
 
 ### Icons
 
-Add an `icon` to replace the color marker in the legend and tooltip. It takes the color of its series.
+Add an `icon` to replace the color marker in the legend and tooltip. It takes the color of its series.<ForHtml> Write one of these names: `CircleCheck`, `Laptop`, `Monitor`, `Search`, `Smartphone`, or `Tablet`.</ForHtml>
 
 <ComponentPreview title="Icons in the legend and tooltip" name="ex-chart-config-icons-echarts-bar-chart" />
 
@@ -79,7 +79,7 @@ Write labels that make sense on their own. Choose colors that stand out from the
 
 <ApiTable>
   <ApiRow name="label" type="React.ReactNode">
-    The name of the series in legends and tooltips. Use a string: tooltips and generated accessible names fall back to the key for anything else.
+    The name of the series in legends and tooltips. <ForReact>Use a string: tooltips and generated accessible names fall back to the key for anything else.</ForReact>
   </ApiRow>
   <ApiRow name="colors" type="{ light?: string[]; dark?: string[] }">
     CSS colors for each theme, with at least one theme set. One color is solid, and several make a gradient.
@@ -88,3 +88,74 @@ Write labels that make sense on their own. Choose colors that stand out from the
     An icon for the series. Replaces the color marker in legends and tooltips. [Bar List](/docs/charts/bar-list/static) draws it beside the row name.
   </ApiRow>
 </ApiTable>
+
+<ForHtml>
+
+<div id="formatters" className="scroll-mt-20">
+
+<ApiHeading>Formatters</ApiHeading>
+
+</div>
+
+An option that formats text, such as `tickFormatter` or `valueFormatter`, takes one of these objects in JSON. On the `options` property it can also be a function that gets the value and returns text.
+
+| Formatter | Result |
+| --- | --- |
+| `{ "type": "number", "prefix": "$", "suffix": "k", "divisor": 1000 }` | 18200 becomes "$18.2k" |
+| `{ "type": "number", "digits": 1, "suffix": "%" }` | 4.25 becomes a number with one decimal and a percent sign |
+| `{ "type": "number", "grouping": true }` | 12480 becomes "12,480" |
+| `{ "type": "number", "compactDigits": 1 }` | 12480 becomes "12.5K" |
+| `{ "type": "number", "positiveSign": "+", "negativeSign": "−" }` | 12 becomes "+12" and -12 becomes "−12" |
+| `{ "type": "calendar-day", "month": "long" }` | "2025-03-04" becomes "March 4" |
+| `{ "type": "date", "weekday": "short" }` | A date from the chart, such as "Tue, Mar 4" |
+| `{ "type": "minutes-seconds" }` | 125 becomes "2:05" |
+| `{ "type": "literal", "value": "Target" }` | Always "Target" |
+| `{ "values": { "January": "Jan" } }` | Replaces the listed values and keeps the rest |
+| `{ "field": "note" }` | The `note` field of the row, for `detailFormatter` |
+| `{ "type": "by-key", "cases": [["rate", { "type": "number", "suffix": "%" }]], "fallback": { "type": "number", "prefix": "$" } }` | One formatter per series key or row number |
+
+A number formatter also takes `multiplier`, `offset`, `round`, and `zeroSign`. Numbers and dates take a `locale`, such as `"de"`.
+
+<ApiHeading>Events</ApiHeading>
+
+To hear about a click or a selection, list the callback in `events`, in the chart or in the part that has it. The element then sends a DOM event, with the value in `event.detail`.
+
+```html
+<hui-chart id="orders" type="bar" height="288">
+  <script type="application/json">
+    {
+      "data": [{ "day": "Mon", "online": 182 }, { "day": "Tue", "online": 214 }],
+      "config": {
+        "online": { "label": "Online orders", "colors": { "light": ["#2563eb"], "dark": ["#60a5fa"] } }
+      },
+      "parts": [
+        { "part": "XAxis", "dataKey": "day" },
+        { "part": "Legend", "isClickable": true },
+        { "part": "Bar", "dataKey": "online", "isClickable": true }
+      ],
+      "events": ["onSelectionChange"]
+    }
+  </script>
+</hui-chart>
+
+<script type="module">
+  document.getElementById("orders").addEventListener("chart-selection-change", (event) => {
+    console.log(event.detail);
+  });
+</script>
+```
+
+| In `events` | Event |
+| --- | --- |
+| `onSelectionChange` | `chart-selection-change` |
+| `onValueChange` | `chart-value-change` |
+| `onPointClick` | `chart-point-click` |
+| `onCellClick` | `chart-cell-click` |
+| `onDayClick` | `chart-day-click` |
+| `onStageClick` | `chart-stage-click` |
+| `onBlockClick` | `chart-block-click` |
+| `onChange` on a `Brush` or `Zoom` | `chart-range-change` |
+
+Other callbacks, such as `onTileClick`, work as functions on the `options` property.
+
+</ForHtml>

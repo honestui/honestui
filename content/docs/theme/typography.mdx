@@ -9,6 +9,20 @@ Each text size comes with a matching line height and letter spacing. Use the thr
 
 The default font is [Geist](https://vercel.com/font), which you load in your app. Without it, text falls back to Arial.
 
+<ForHtml>
+
+`html.embed.css` leaves your page's font alone, and components inherit it. Set the Honest UI font on `body` if you want it:
+
+```css
+body {
+  font-family: var(--hui-font-body);
+}
+```
+
+`html.css` sets it for you.
+
+</ForHtml>
+
 ## Use your own font
 
 Point the theme at any font you have loaded. Components need no changes.
@@ -99,7 +113,7 @@ For text and labels. `base` is the same as `regular`.
 
 ## Title scale
 
-Four sizes, used by the global `h4` through `h1` styles with the title font, medium weight, and balanced line breaks.
+Four sizes, used by the global `h4` through `h1` styles<ForHtml> in `html.css`</ForHtml> with the title font, medium weight, and balanced line breaks.
 
 <TokenTable
   caption="Honest UI title typography tokens"
@@ -173,6 +187,28 @@ Set all the values for a size together:
   </p>
 </section>
 ```
+
+```html portable
+<p class="[font-family:var(--hui-font-title)] [font-size:var(--hui-font-size-t3)] [font-weight:var(--hui-font-weight-medium)] [letter-spacing:var(--hui-letter-spacing-t3)] [line-height:var(--hui-line-height-t3)]">
+  $42,180
+</p>
+```
+
+<ForHtml>
+
+Without Tailwind, set the same values in CSS:
+
+```css
+.revenue {
+  font-family: var(--hui-font-title);
+  font-size: var(--hui-font-size-t3);
+  font-weight: var(--hui-font-weight-medium);
+  letter-spacing: var(--hui-letter-spacing-t3);
+  line-height: var(--hui-line-height-t3);
+}
+```
+
+</ForHtml>
 
 For shorter forms, see [Tailwind CSS](/docs/theme/tailwind).
 

@@ -68,7 +68,7 @@ The speeds and curves that components use.
   ]}
 />
 
-Use `motion-safe:` so people who prefer reduced motion do not get the animation:
+Use `motion-safe:`<ForHtml> in Tailwind, or a media query in CSS,</ForHtml> so people who prefer reduced motion do not get the animation:
 
 ```tsx
 <button
@@ -81,6 +81,31 @@ Use `motion-safe:` so people who prefer reduced motion do not get the animation:
   Apply filters
 </button>
 ```
+
+```html portable
+<button class="motion-safe:[transition:var(--hui-transition-interactive)] motion-safe:active:scale-[var(--hui-scale-pressed)] motion-safe:active:[transition:var(--hui-transition-pressed)]" type="button">
+  Apply filters
+</button>
+```
+
+<ForHtml>
+
+In CSS:
+
+```css
+@media (prefers-reduced-motion: no-preference) {
+  .filter-button {
+    transition: var(--hui-transition-interactive);
+  }
+
+  .filter-button:active {
+    scale: var(--hui-scale-pressed);
+    transition: var(--hui-transition-pressed);
+  }
+}
+```
+
+</ForHtml>
 
 ## Blur
 
@@ -109,4 +134,19 @@ Keep a background color behind the content, as below, so it stays readable where
     supports-[backdrop-filter:blur(1px)]:bg-[var(--hui-color-overlay-white-a8)]
   "
 />
+```
+
+```css portable
+.floating-panel {
+  border: 1px solid var(--hui-color-border-base-primary);
+  background: var(--hui-color-background-base-primary);
+  box-shadow: var(--hui-shadow-floating);
+  backdrop-filter: var(--hui-blur-xl);
+}
+
+@supports (backdrop-filter: blur(1px)) {
+  .floating-panel {
+    background: var(--hui-color-overlay-white-a8);
+  }
+}
 ```

@@ -1,0 +1,228 @@
+import { HuiElement, define, ensureId, isDisabled, isRtl, setAttr, setFlag } from "./core"
+
+function number(value: string | null, fallback: number) {
+  const result = Number(value ?? fallback)
+  return Number.isFinite(result) ? result : fallback
+}
+
+function constraints(panel: HTMLElement) {
+  return {
+    min: number(panel.getAttribute("min-size"), 0),
+    max: number(panel.getAttribute("max-size"), 100),
+    collapsed: number(panel.getAttribute("collapsed-size"), 0),
+    collapsible: panel.hasAttribute("collapsible") && panel.getAttribute("collapsible") !== "false",
+  }
+}
+
+function constrain(size: number, { min, max, collapsed, collapsible }: ReturnType<typeof constraints>) {
+  if (collapsible && size < min) return size < (min + collapsed) / 2 ? collapsed : min
+  return Math.min(max, Math.max(min, size))
+}
+
+/** Resizes adjacent panels by pointer or keyboard. Panel sizes are percentages. */
+export class HuiResizablePanelGroup extends HuiElement {
+  static observedAttributes = ["orientation", "auto-save-id"]
+  #sizes = new Map<HTMLElement, number>()
+  #expanded = new WeakMap<HTMLElement, number>()
+  #savedId: string | null = null
+  #drag: { handle: HTMLElement; id: number; start: number; size: number; total: number } | null = null
+  #restoreDragStyles: (() => void) | null = null
+
+  get #vertical() { return this.getAttribute("orientation") === "vertical" }
+  get #panels() { return this.findAll("resizable-panel") }
+  get sizes() { return this.#panels.map(panel => this.#sizes.get(panel) ?? 0) }
+
+  /** Collapse a panel, or restore its last expanded size. */
+  togglePanel(panel: HTMLElement) {
+    const { min, collapsed, collapsible } = constraints(panel)
+    if (!collapsible || !this.#sizes.has(panel)) return
+    const target = panel.hasAttribute("data-collapsed") ? (this.#expanded.get(panel) ?? min) : collapsed
+    this.#resizePanel(panel, target)
+  }
+
+  protected setup() {
+    this.listen(this, "keydown", event => {
+      const handle = this.closestPart(event.target, "resizable-handle")
+      if (!handle || event.defaultPrevented || isDisabled(handle)) return
+      const pair = this.#pair(handle)
+      if (!pair) return
+      const direction = this.#vertical ? 1 : isRtl(this) ? -1 : 1
+      const [decrease, increase] = this.#vertical ? ["ArrowUp", "ArrowDown"]
+        : direction < 0 ? ["ArrowRight", "ArrowLeft"] : ["ArrowLeft", "ArrowRight"]
+      const current = this.#sizes.get(pair.before) ?? 0
+      const limits = constraints(pair.before)
+      const step = number(handle.getAttribute("keyboard-step"), 1) * (event.shiftKey ? (handle.hasAttribute("keyboard-step") ? 2 : 10) : 1)
+      let size: number
+      if (event.key === decrease) size = limits.collapsible && current <= limits.min + 0.01 ? limits.collapsed : current - step
+      else if (event.key === increase) size = limits.collapsible && current < limits.min ? limits.min : current + step
+      else if (event.key === "Home") size = limits.collapsible ? limits.collapsed : limits.min
+      else if (event.key === "End") size = limits.max
+      else if (event.key === "Enter") {
+        const panel = limits.collapsible ? pair.before : pair.after
+        const { min, collapsed, collapsible } = constraints(panel)
+        if (!collapsible) return
+        this.#resizePanel(panel, panel.hasAttribute("data-collapsed")
+          ? Math.max(min, number(panel.getAttribute("default-size"), min)) : collapsed)
+        event.preventDefault()
+        return
+      }
+      else return
+      event.preventDefault()
+      if (this.#resize(handle, size)) this.#commit()
+    })
+    this.listen(this, "pointerdown", event => {
+      const handle = this.closestPart(event.target, "resizable-handle")
+      if (!handle || event.defaultPrevented || isDisabled(handle) || event.button !== 0 || !event.isPrimary || this.#drag) return
+      const pair = this.#pair(handle)
+      if (!pair) return
+      const rect = this.getBoundingClientRect()
+      this.#drag = {
+        handle, id: event.pointerId, start: this.#vertical ? event.clientY : event.clientX,
+        size: this.#sizes.get(pair.before) ?? 0, total: this.#vertical ? rect.height : rect.width,
+      }
+      event.preventDefault()
+      handle.focus({ preventScroll: true, focusVisible: false } as FocusOptions)
+      handle.setPointerCapture(event.pointerId)
+      const { style } = this.ownerDocument.body
+      const { cursor, userSelect } = style
+      this.#restoreDragStyles = () => Object.assign(style, { cursor, userSelect })
+      style.cursor = this.#vertical ? "row-resize" : "col-resize"
+      style.userSelect = "none"
+      setFlag(handle, "data-dragging", true)
+    })
+    this.listen(this, "pointermove", event => {
+      const drag = this.#drag
+      if (!drag || drag.id !== event.pointerId || !drag.total) return
+      const direction = this.#vertical ? 1 : isRtl(this) ? -1 : 1
+      const next = this.#vertical ? event.clientY : event.clientX
+      if (this.#resize(drag.handle, drag.size + direction * (next - drag.start) * 100 / drag.total)) this.emit("input", { sizes: this.sizes })
+    })
+    const finish = (event: PointerEvent) => {
+      if (this.#drag?.id !== event.pointerId) return
+      setFlag(this.#drag.handle, "data-dragging", false)
+      this.#drag = null
+      this.#restoreDragStyles?.()
+      this.#restoreDragStyles = null
+      this.#commit()
+    }
+    this.listen(this, "pointerup", finish)
+    this.listen(this, "pointercancel", finish)
+    this.listen(this, "lostpointercapture", finish)
+  }
+
+  protected teardown() {
+    setFlag(this.#drag?.handle, "data-dragging", false)
+    this.#drag = null
+    this.#restoreDragStyles?.()
+    this.#restoreDragStyles = null
+  }
+
+  #commit() {
+    if (this.#savedId) {
+      try {
+        this.ownerDocument.defaultView?.localStorage.setItem("hui-resizable:" + this.#savedId,
+          JSON.stringify(this.sizes.map(size => Math.round(size * 1000) / 1000)))
+      } catch {
+        // Resizing still works when storage is unavailable.
+      }
+    }
+    this.emit("change", { sizes: this.sizes })
+  }
+
+  #resizePanel(panel: HTMLElement, size: number) {
+    const next = panel.nextElementSibling
+    const previous = panel.previousElementSibling
+    if (next instanceof HTMLElement && this.#pair(next)?.before === panel) {
+      if (this.#resize(next, size)) this.#commit()
+    } else if (previous instanceof HTMLElement) {
+      const pair = this.#pair(previous)
+      if (pair?.after !== panel) return
+      const total = (this.#sizes.get(pair.before) ?? 0) + (this.#sizes.get(panel) ?? 0)
+      if (this.#resize(previous, total - size)) this.#commit()
+    }
+  }
+
+  #pair(handle: HTMLElement) {
+    const before = handle.previousElementSibling
+    const after = handle.nextElementSibling
+    return before instanceof HTMLElement && after instanceof HTMLElement && this.#sizes.has(before) && this.#sizes.has(after) ? { before, after } : null
+  }
+
+  #limits(before: HTMLElement, after: HTMLElement) {
+    const first = this.#sizes.get(before) ?? 0
+    const total = first + (this.#sizes.get(after) ?? 0)
+    const min = Math.max(0, number(before.getAttribute("min-size"), 0), total - number(after.getAttribute("max-size"), 100))
+    const max = Math.min(total, number(before.getAttribute("max-size"), 100), total - number(after.getAttribute("min-size"), 0))
+    return { first, total, min: Math.min(first, min), max: Math.max(first, max) }
+  }
+
+  #resize(handle: HTMLElement, requested: number) {
+    const pair = this.#pair(handle)
+    if (!pair) return false
+    const { first, total, min, max } = this.#limits(pair.before, pair.after)
+    const before = constraints(pair.before)
+    const after = constraints(pair.after)
+    const size = before.collapsible || after.collapsible
+      ? total - constrain(total - constrain(requested, before), after)
+      : Math.min(max, Math.max(min, requested))
+    if ((before.collapsible || after.collapsible) && Math.abs(constrain(size, before) - size) >= 0.001) return false
+    if (Math.abs(size - first) < 0.001) return false
+    this.#sizes.set(pair.before, size)
+    this.#sizes.set(pair.after, total - size)
+    this.sync()
+    return true
+  }
+
+  protected sync() {
+    const orientation = this.#vertical ? "vertical" : "horizontal"
+    this.classList.add("hui-resizable-panel-group")
+    setAttr(this, "data-orientation", orientation)
+    const panels = this.#panels
+    const savedId = this.getAttribute("auto-save-id")
+    if (savedId !== this.#savedId || panels.length !== this.#sizes.size || panels.some(panel => !this.#sizes.has(panel))) {
+      this.#savedId = savedId
+      const defaults = panels.map(panel => Math.max(0, number(panel.getAttribute("default-size"), 100 / panels.length)))
+      let layout = defaults
+      if (savedId) {
+        try {
+          const stored: unknown = JSON.parse(this.ownerDocument.defaultView?.localStorage.getItem("hui-resizable:" + savedId) ?? "null")
+          if (Array.isArray(stored) && stored.length === panels.length &&
+            stored.every(size => typeof size === "number" && Number.isFinite(size) && size >= 0)) layout = stored
+        } catch {
+          // Invalid or unavailable storage falls back to the authored layout.
+        }
+      }
+      const total = layout.reduce((sum, value) => sum + value, 0)
+      this.#sizes = new Map(panels.map((panel, index) => [panel, total ? layout[index] * 100 / total : 100 / panels.length]))
+    }
+    for (const panel of panels) {
+      const size = this.#sizes.get(panel) ?? 0
+      const { collapsed, collapsible } = constraints(panel)
+      const isCollapsed = collapsible && size <= collapsed + 0.01
+      panel.style.flex = `${size} 1 0px`
+      setFlag(panel, "data-collapsed", isCollapsed)
+      if (!isCollapsed) this.#expanded.set(panel, size)
+    }
+    for (const handle of this.findAll("resizable-handle")) {
+      const pair = this.#pair(handle)
+      handle.tabIndex = pair && !isDisabled(handle) ? 0 : -1
+      setAttr(handle, "role", "separator")
+      setAttr(handle, "aria-orientation", this.#vertical ? "horizontal" : "vertical")
+      setAttr(handle, "data-orientation", orientation)
+      if (!handle.hasAttribute("aria-label")) handle.setAttribute("aria-label", "Resize panels")
+      if (!pair) continue
+      const { first, min, max } = this.#limits(pair.before, pair.after)
+      setAttr(handle, "aria-controls", ensureId(pair.before, "resizable-panel"))
+      const limits = constraints(pair.before)
+      setAttr(handle, "aria-valuemin", Math.round(limits.collapsible ? limits.collapsed : min))
+      setAttr(handle, "aria-valuemax", Math.round(limits.collapsible ? limits.max : max))
+      setAttr(handle, "aria-valuenow", Math.round(first))
+    }
+  }
+}
+
+define("hui-resizable-panel-group", HuiResizablePanelGroup)
+
+declare global {
+  interface HTMLElementTagNameMap { "hui-resizable-panel-group": HuiResizablePanelGroup }
+}

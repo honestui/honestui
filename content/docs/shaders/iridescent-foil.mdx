@@ -9,7 +9,7 @@ description: Add a holographic sheen to a card or badge that moves as if tilted 
 
 Iridescent Foil gives a surface the look of holographic foil. Bands of cyan, lilac, rose, and gold follow the pointer, and the surface tilts slightly toward it. At rest the light drifts slowly.
 
-Use it on one special surface, such as a membership card, an achievement, or a plan badge. For a tilt without the foil, use [Tilt Card](/docs/animated/tilt-card).
+Use it on one special surface, such as a membership card, an achievement, or a plan badge.<ForReact> For a tilt without the foil, use [Tilt Card](/docs/animated/tilt-card).</ForReact>
 
 ## Installation
 
@@ -60,7 +60,7 @@ With `layer="over"`, check contrast where the brightest part passes over text.
   <ApiRow name="speed" type="number" default="0.6">Speed of the drift at rest. 0 holds it still.</ApiRow>
   <ApiRow name="interactive" type="boolean" default="true">Lets the pointer move the light and tilt the surface.</ApiRow>
   <ApiRow name="tilt" type="number" default="6">Maximum tilt toward the pointer, in degrees. 0 keeps the surface flat.</ApiRow>
-  <ApiRow name="layer" type='"under" | "over"' default='"under"'>Draws the sheen under the children or over them.</ApiRow>
+  <ApiRow name="layer" type='"under" | "over"' default='"under"'>Draws the sheen under the content or over it.</ApiRow>
   <ApiRow name="paused" type="boolean" default="false">Renders a still frame instead of animating.</ApiRow>
   <ApiRow name="className" type="string">Class for the surface: size, background, border, and radius.</ApiRow>
   <ApiRow name="children" type="ReactNode">Content of the surface.</ApiRow>

@@ -16,8 +16,6 @@ In a form, put it inside [Field](/docs/components/field), which connects the lab
 
 ## Installation
 
-## Installation
-
 <CodeTabs>
 
 <TabsList>
@@ -72,13 +70,25 @@ export function EmailInput() {
 }
 ```
 
+<ForReact>
+
 Give every input a label. The `id` on the input must match `htmlFor` on the label.
+
+</ForReact>
+
+<ForHtml>
+
+- Give every input a label. The `id` on the input must match `for` on the label.
+- Keep the `hui-input-control` wrapper. It draws the border and the focus ring.
+- It is a native input, so it needs no script. Use its own `input` and `change` events.
+
+</ForHtml>
 
 ## Examples
 
 ### Sizes
 
-Use the default size in forms, `sm` in toolbars and table rows, and `lg` for a page with one main field. The default size follows the nearest [density](/docs/components/density) setting.
+Use the default size in forms, `sm` in toolbars and table rows, and `lg` for a page with one main field.<ForHtml> Set `data-size` on the wrapper.</ForHtml> The default size follows the nearest [density](/docs/components/density) setting.
 
 <ComponentPreview name="input-sizes" previewClassName="min-h-56 sm:min-h-56" />
 
@@ -96,7 +106,7 @@ Set `type` to match the answer. Phones then show the right keyboard, and the bro
 
 ### Without a border
 
-Use `variant="borderless"` where the surroundings already make the field clear, such as a title that can be edited in place. A focus ring still appears.
+Use <ForReact>`variant="borderless"`</ForReact><ForHtml>`data-variant="borderless"` on the wrapper</ForHtml> where the surroundings already make the field clear, such as a title that can be edited in place. A focus ring still appears.
 
 <ComponentPreview name="input-variants" previewClassName="min-h-56 sm:min-h-56" />
 
@@ -126,15 +136,25 @@ The text and padding follow the direction of the page.
 
 ## Anatomy
 
+<ForReact>
+
 `Input` is one component. It renders a wrapper that draws the border and focus ring, with a native `<input>` inside. `className` goes to the wrapper, and every other prop goes to the input.
+
+</ForReact>
+
+<ForHtml>
+
+A `hui-input-control` wrapper draws the border and focus ring. Inside it is a native `<input>` with the class `hui-input`. Put width and layout classes on the wrapper, and `type`, `name`, `required`, and other attributes on the input.
+
+</ForHtml>
 
 ## Accessibility
 
-- Connect a visible label with `htmlFor` and `id`, or use Field.
+- Connect a visible label with <ForReact>`htmlFor`</ForReact><ForHtml>`for`</ForHtml> and `id`, or use Field.
 - Set `aria-invalid="true"` for an error, and connect the message with `aria-describedby`. Field does both.
 - The smallest size is 28px tall, above the 24px minimum in WCAG 2.2. Prefer larger sizes on touch screens.
 - <kbd>Tab</kbd> moves to the input, and the usual text-editing keys work. Focus is shown by a border and a ring.
-- Set `autoComplete` for names, addresses, and sign-in details so browsers can fill them in.
+- Set <ForReact>`autoComplete`</ForReact><ForHtml>`autocomplete`</ForHtml> for names, addresses, and sign-in details so browsers can fill them in.
 
 ## Don't do this
 
@@ -151,6 +171,21 @@ A placeholder disappears as soon as someone types, so they can no longer check w
 <Input id={id} placeholder="ada@example.com" name="email" type="email" />
 ```
 
+```html portable
+<!-- Bad -->
+<span class="hui-input-control">
+  <input class="hui-input" type="email" name="email" placeholder="Email address">
+</span>
+```
+
+```html portable
+<!-- Good -->
+<label class="hui-label" for="email">Email address</label>
+<span class="hui-input-control">
+  <input class="hui-input" type="email" id="email" name="email" placeholder="ada@example.com">
+</span>
+```
+
 ### Use a number type for codes
 
 Card numbers and codes are not quantities. `type="number"` adds step arrows, and an arrow key can change the value by accident. Use text with a numeric keyboard.
@@ -161,6 +196,22 @@ Card numbers and codes are not quantities. `type="number"` adds step arrows, and
 
 // Good
 <Input id={id} name="card" inputMode="numeric" autoComplete="cc-number" />
+```
+
+```html portable
+<!-- Bad -->
+<label class="hui-label" for="card">Card number</label>
+<span class="hui-input-control">
+  <input class="hui-input" type="number" id="card" name="card">
+</span>
+```
+
+```html portable
+<!-- Good -->
+<label class="hui-label" for="card">Card number</label>
+<span class="hui-input-control">
+  <input class="hui-input" type="text" id="card" name="card" inputmode="numeric" autocomplete="cc-number">
+</span>
 ```
 
 ## API reference

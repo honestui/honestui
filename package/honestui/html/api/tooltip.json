@@ -1,0 +1,29 @@
+{
+  "tag": "hui-tooltip",
+  "component": "tooltip",
+  "module": "tooltip",
+  "summary": "A short hint next to the control that has hover or keyboard focus.",
+  "attributes": [
+    { "name": "open", "type": "boolean", "default": false, "description": "Whether the tooltip is open." },
+    { "name": "side", "type": "\"top\" | \"bottom\" | \"left\" | \"right\"", "default": "top", "description": "The side of the trigger it opens on. It flips when there is no room." },
+    { "name": "align", "type": "\"start\" | \"center\" | \"end\"", "default": "center", "description": "How it lines up with the trigger." },
+    { "name": "side-offset", "type": "number", "default": "14, or 4 without the arrow", "description": "Gap from the trigger, in pixels." },
+    { "name": "align-offset", "type": "number", "default": 0, "description": "Shift along the trigger's edge, in pixels." },
+    { "name": "delay", "type": "number", "default": 600, "description": "Wait before opening on hover, in milliseconds. Keyboard focus opens it at once." },
+    { "name": "close-delay", "type": "number", "default": 80, "description": "Wait before closing after the pointer leaves, in milliseconds." },
+    { "name": "arrow", "type": "boolean", "default": true, "description": "Set to `false` to leave out the arrow." }
+  ],
+  "properties": [
+    { "name": "open", "type": "boolean", "description": "Whether the tooltip is open." }
+  ],
+  "methods": [
+    { "name": "show()", "description": "Open the tooltip." },
+    { "name": "close()", "description": "Close the tooltip." }
+  ],
+  "events": [
+    { "name": "before-toggle", "detail": "{ open: boolean, reason: string }", "cancelable": true, "description": "A person is about to open or close the tooltip. `reason` is `\"hover-focus\"`, `\"outside\"`, or `\"escape\"`. Call `preventDefault()` to stop it." },
+    { "name": "toggle", "detail": "{ open: boolean }", "description": "The tooltip opened, or finished closing. Also fires when a script changes `open`." }
+  ],
+  "parts": ["tooltip-trigger", "tooltip-positioner", "tooltip-content", "tooltip-arrow", "tooltip-arrow-fill"],
+  "example": "<hui-tooltip class=\"hui-tooltip\">\n  <button class=\"hui-button hui-tooltip-trigger\" type=\"button\" data-variant=\"secondary\">Publish</button>\n  <div class=\"hui-tooltip-content\">Makes this page public</div>\n</hui-tooltip>"
+}

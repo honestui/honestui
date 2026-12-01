@@ -1,0 +1,19 @@
+{
+  "tag": "hui-field",
+  "component": "field",
+  "module": "field",
+  "summary": "Connects one control with its label, description, and errors. The control can be a native input, textarea, or select, or an Honest UI form element.",
+  "attributes": [
+    { "name": "name", "type": "string", "description": "The name the control submits under. It is used when the control has no name of its own." },
+    { "name": "invalid", "type": "\"true\" | \"false\"", "description": "Sets the error state yourself. Without it, the field uses the browser's validity after people leave the control, or after a blocked submit. With `invalid=\"false\"` the field never shows an error." },
+    { "name": "disabled", "type": "boolean", "default": false, "description": "Disables the control and dims the label." }
+  ],
+  "methods": [
+    { "name": "requestSync()", "type": "void", "description": "Reads the control again. Call it after you change something the field cannot see, such as `disabled` on a fieldset around it." }
+  ],
+  "partAttributes": [
+    { "part": "field-error", "name": "data-match", "type": "string", "description": "Shows this error for one problem only. Use a `ValidityState` name, such as `valueMissing`, `typeMismatch`, `tooShort`, or `customError`." }
+  ],
+  "parts": ["field", "field-label", "field-control-wrapper", "field-control", "field-helper-slot", "field-description", "field-error"],
+  "example": "<hui-field class=\"hui-field\">\n  <label class=\"hui-field-label\" for=\"email\">Email</label>\n  <span class=\"hui-field-control-wrapper\">\n    <input class=\"hui-field-control\" type=\"email\" id=\"email\" name=\"email\" autocomplete=\"email\" required>\n  </span>\n  <div class=\"hui-field-helper-slot\">\n    <p class=\"hui-field-description\">We only use it for receipts.</p>\n    <div class=\"hui-field-error\" hidden>Use the format name@example.com.</div>\n  </div>\n</hui-field>"
+}

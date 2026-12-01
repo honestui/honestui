@@ -33,6 +33,7 @@ export default function PopoverEditName() {
           <PopoverTitle className="mb-4">Rename workspace</PopoverTitle>
           <Form
             className="grid gap-4"
+            onInvalid={(event) => event.preventDefault()}
             onSubmit={(event) => {
               event.preventDefault()
               const next = new FormData(event.currentTarget).get("workspaceName")
@@ -42,7 +43,7 @@ export default function PopoverEditName() {
           >
             <Field name="workspaceName">
               <FieldLabel>Name</FieldLabel>
-              <Input key={name} required pattern=".*\S.*" defaultValue={name} />
+              <Input key={name} required pattern={".*\\S.*"} defaultValue={name} />
               <FieldError>Enter a name.</FieldError>
             </Field>
             <div className="flex justify-end gap-2">

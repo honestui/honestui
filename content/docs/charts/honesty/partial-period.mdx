@@ -38,7 +38,7 @@ const chartConfig = {
 </LineChart>
 ```
 
-When the x values are dates, let the chart find the open period instead. Pass `period` and, optionally, `now`. The chart picks the row whose period contains `now` and works out `progress` for you.
+When the x values are dates, let the chart find the open period instead. Set `period` and, optionally, `now`.<ForHtml> In JSON, `now` is a timestamp in milliseconds.</ForHtml> The chart picks the row whose period contains `now` and works out `progress` for you.
 
 ```tsx
 <LineChart data={data} config={chartConfig} xDataKey="date">
@@ -47,7 +47,29 @@ When the x values are dates, let the chart find the open period instead. Pass `p
 </LineChart>
 ```
 
-`period` reads ISO date strings such as `"2026-11"` or `"2026-11-26"`, timestamps, and `Date` objects. Category labels such as `"Nov"` cannot be dated, so name those with `x`.
+```html portable
+<hui-chart type="line" height="288">
+  <script type="application/json">
+    {
+      "data": [
+        { "date": "2026-10", "revenue": 428 },
+        { "date": "2026-11", "revenue": 371 }
+      ],
+      "config": {
+        "revenue": { "label": "Revenue ($k)", "colors": { "light": ["#2563eb"], "dark": ["#60a5fa"] } }
+      },
+      "xDataKey": "date",
+      "parts": [
+        { "part": "XAxis" },
+        { "part": "PartialPeriod", "period": "month", "label": "Month to date" },
+        { "part": "Line", "dataKey": "revenue" }
+      ]
+    }
+  </script>
+</hui-chart>
+```
+
+`period` reads ISO date strings such as `"2026-11"` or `"2026-11-26"`, <ForReact>timestamps, and `Date` objects</ForReact><ForHtml>and timestamps</ForHtml>. Category labels such as `"Nov"` cannot be dated, so name those with `x`.
 
 ## Examples
 
@@ -77,7 +99,7 @@ Bars and lines in the open month are marked together.
 
 ## Changing the text
 
-Pass these fields in `honestyText` on the chart root. See [Honest Charts](/docs/charts/honesty) for the full object.
+Pass these fields in `honestyText`<ForReact> on the chart root</ForReact>. See [Honest Charts](/docs/charts/honesty) for the full object.
 
 | Field | Default |
 | --- | --- |
@@ -86,6 +108,12 @@ Pass these fields in `honestyText` on the chart root. See [Honest Charts](/docs/
 | `partialProgress` | `(progress) => "87% of this period has passed."` |
 
 Use `note` on the part to replace the tooltip note for one chart.
+
+<ForHtml>
+
+The defaults written as functions take a function too, so set them with the `options` property.
+
+</ForHtml>
 
 ## Accessibility
 

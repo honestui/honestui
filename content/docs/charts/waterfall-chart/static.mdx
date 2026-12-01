@@ -212,8 +212,12 @@ By default a screen reader hears the number of steps, the first and last step na
 
 <ApiHeading>ReferenceLine, ReferenceArea, ReferenceDot</ApiHeading>
 
-Take the props listed in <Link href="/docs/charts/ui/reference-lines">Reference Lines</Link>. Pass a step name for `x` and an amount for `y`.
+Take the <ForReact>props</ForReact><ForHtml>options</ForHtml> listed in <Link href="/docs/charts/ui/reference-lines">Reference Lines</Link>. Pass a step name for `x` and an amount for `y`.
+
+<ForReact>
 
 <ApiHeading>computeWaterfall</ApiHeading>
 
 `computeWaterfall(data, xKey, valueKey, totalKey?)` returns one `WaterfallStep` per row with its `kind`, `value`, `start`, `end`, and `runningTotal`, the same numbers the chart draws.
+
+</ForReact>

@@ -1,3 +1,4 @@
+import { ForHtml, ForReact, FrameworkBinding, FrameworkExample, FrameworkName, FrameworkSection, FrameworkSetup } from "@/components/docs/layout/framework-docs";
 // Some of mdx components are taken from @shadcn official repo
 
 import {
@@ -39,7 +40,19 @@ import { Hr } from "./components/hr";
 import { TokenTable } from "./components/token-table";
 import { cn } from "@/lib/utils";
 
+// A flat, borderless chip. No horizontal margin: it sits in the
+// sentence like a word, so punctuation after it stays attached.
+export const inlineCodeClass =
+  "relative rounded-[var(--hui-radius-1)] bg-[var(--hui-color-background-neutral-primary)] px-[0.35em] py-[0.15em] font-mono text-[0.85em] font-normal text-[var(--hui-color-foreground-base-primary)] outline-none [box-decoration-break:clone] sm:whitespace-nowrap";
+
 export const mdxComponents: MDXComponents = {
+  ForHtml,
+  ForReact,
+  FrameworkBinding,
+  FrameworkExample,
+  FrameworkName,
+  FrameworkSection,
+  FrameworkSetup,
   Tab: ({ className, ...props }: React.ComponentProps<"div">) => (
     <div className={cn(className)} {...props} />
   ),
@@ -93,9 +106,7 @@ export const mdxComponents: MDXComponents = {
       return (
         <code
           className={cn(
-            // A flat, borderless chip. No horizontal margin: it sits in the
-            // sentence like a word, so punctuation after it stays attached.
-            "relative rounded-[var(--hui-radius-1)] bg-[var(--hui-color-background-neutral-primary)] px-[0.35em] py-[0.15em] font-mono text-[0.85em] font-normal text-[var(--hui-color-foreground-base-primary)] outline-none [box-decoration-break:clone] sm:whitespace-nowrap",
+            inlineCodeClass,
             className,
           )}
           {...props}

@@ -3,7 +3,7 @@ title: Usage
 description: Choose, size, and color icons, logos, and vectors.
 ---
 
-[Icons](/docs/icons), [logos](/docs/icons/logos), and [vectors](/docs/icons/vectors) work the same way: find one in its browser, copy its import, and render it as a React component.
+[Icons](/docs/icons), [logos](/docs/icons/logos), and [vectors](/docs/icons/vectors) share the same workflow. Find an asset in its browser and <ForReact>use the Code tab to get markup for your framework</ForReact><ForHtml>select it to copy its markup</ForHtml>.
 
 | Use | To |
 | --- | --- |
@@ -17,6 +17,8 @@ Use one style within the same area. Outline icons suit most actions, and filled 
 
 <ComponentPreview name="icon-usage" previewClassName="h-auto min-h-[240px]" />
 
+<FrameworkSection section="react-code">
+
 ```tsx
 import { Heart, HeartFilled, Search } from "honestui/icons";
 
@@ -28,13 +30,30 @@ export function FavoriteIcon({ selected }: { selected: boolean }) {
 }
 ```
 
-Icons take the color of the text around them. `strokeWidth` applies to outline icons.
+</FrameworkSection>
+
+```html portable
+<hui-icon name="search" size="20" stroke-width="1.5"></hui-icon>
+
+<hui-icon name="heart"></hui-icon>
+<hui-icon name="heart_filled"></hui-icon>
+```
+
+Inline icons inherit the surrounding text color<ForHtml>, and so does `<hui-icon>`. An `<img>` does not</ForHtml>. Set the stroke width to change the weight of an outline icon.
+
+<ForHtml>
+
+To change an icon when something is selected, set its `name` attribute.
+
+</ForHtml>
 
 ## Logos
 
-Pick the version that fits the space. Wordmarks are wide, so set the height and leave the width automatic.
+Pick the version that fits the space. Wordmarks are wide<ForReact>, so set the height and leave the width automatic</ForReact>.
 
 <ComponentPreview name="logo-usage" previewClassName="h-auto min-h-[160px]" />
+
+<FrameworkSection section="react-code">
 
 ```tsx
 import { Vercel, VercelWordmark } from "honestui/logos";
@@ -43,6 +62,19 @@ import { Vercel, VercelWordmark } from "honestui/logos";
 <VercelWordmark className="h-6 w-auto" role="img" aria-label="Vercel" />
 ```
 
+</FrameworkSection>
+
+```html portable
+<hui-icon name="Vercel" set="logos" size="32" label="Vercel"></hui-icon>
+<img src="/honestui/svg/logos/Vercel_wordmark.svg" alt="Vercel" width="123" height="24">
+```
+
+<ForHtml>
+
+The files say 24 by 24. Take a wordmark's real proportions from `viewBox` in its JSON entry, such as `0 0 123 24`, and set both the width and the height.
+
+</ForHtml>
+
 Multicolor logos keep their own colors. Follow each brand's guidelines.
 
 ## Vectors
@@ -50,6 +82,8 @@ Multicolor logos keep their own colors. Follow each brand's guidelines.
 Size and place vectors with CSS.
 
 <ComponentPreview name="vector-usage" previewClassName="h-auto min-h-[260px]" />
+
+<FrameworkSection section="react-code">
 
 ```tsx
 import { Abstract1Shapes, Scribble1Sketch } from "honestui/vectors";
@@ -60,15 +94,41 @@ import { Abstract1Shapes, Scribble1Sketch } from "honestui/vectors";
 </div>
 ```
 
-Names end in the style: `Shapes`, `Sketch`, `Pattern`, `Texture`, or `Character`. Stay with one style on a page.
+</FrameworkSection>
 
-## Shared props
+```html portable
+<div style="position: relative; overflow: hidden">
+  <hui-icon name="abstract1_shapes" set="vectors" size="128" style="position: absolute; inset-block-start: -24px; inset-inline-end: -24px"></hui-icon>
+  <hui-icon name="scribble1_sketch" set="vectors" style="width: 128px; height: 24px"></hui-icon>
+</div>
+```
 
-Every asset accepts standard SVG props such as `className`, `role`, and `aria-label`, forwards its ref to the SVG, and adds `size`, which sets the width and height.
+Names end in the style: <ForReact>`Shapes`, `Sketch`, `Pattern`, `Texture`, or `Character`</ForReact><ForHtml>`_shapes`, `_sketch`, `_pattern`, `_texture`, or `_character`</ForHtml>. Stay with one style on a page.
+
+## Size and attributes
+
+Set the width and height to size standalone artwork. Use standard SVG attributes on inline artwork and give informative images an accessible name.<ForReact> The React components also accept `size` and forward a ref to the SVG.</ForReact>
+
+<ForHtml>
+
+| Attribute of `<hui-icon>` | Does |
+| --- | --- |
+| `name` | The file name without `.svg`. Required. |
+| `set` | `icons`, `logos`, or `vectors`. The default is `icons`. |
+| `size` | Width and height, as a number of pixels or a CSS length such as `1em`. The default is 24. |
+| `stroke-width` | Line weight of an outline icon. The files use 1. |
+| `label` | The accessible name. Without it, screen readers skip the icon. |
+| `base` | The folder to load from, instead of the default. |
+
+Set `--hui-icon-size` in CSS to size every icon in an area. The element fires `load` when the artwork is in place, and `error` when the file is missing. Neither event bubbles. Each file is requested once, however many icons use it.
+
+</ForHtml>
 
 ## Metadata
 
-Each asset also exports its details: ID, name, category, variant, tags, and view box.
+The JSON catalogs in `dist/svg` list each asset’s ID, name, category, variant, tags, and view box.<ForReact> React components also export their own metadata.</ForReact>
+
+<FrameworkSection section="react-code">
 
 ```tsx
 import { Search, SearchMetadata } from "honestui/icons";
@@ -76,4 +136,10 @@ import { Search, SearchMetadata } from "honestui/icons";
 SearchMetadata.name; // "Search"
 ```
 
-`allIcons`, `allLogos`, and `allVectors` hold whole collections, for building a picker. Elsewhere, import by name so your app loads only the assets it uses.
+</FrameworkSection>
+
+<ForReact>
+
+In React, `allIcons`, `allLogos`, and `allVectors` hold whole collections for building a picker. Import individual assets when you only need a few.
+
+</ForReact>

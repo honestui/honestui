@@ -54,7 +54,7 @@ export function ExchangeVolumeChart() {
 }
 ```
 
-- Set a height with `className`. The chart fills its container and has no height of its own.
+- <ForReact>Set a height with `className`. The chart fills its container and has no height of its own.</ForReact><ForHtml>Set a height with the `height` attribute. Without one the chart is 240px tall. It fills the width of its container.</ForHtml>
 - Each series `dataKey` must be a field in your rows and a key in `config`. See <Link href="/docs/charts/chart-config">Chart Config</Link>.
 - Leave a part out to hide it: no `<Legend />`, no legend.
 
@@ -80,7 +80,7 @@ Use straight lines for measured points, a smooth curve for a general trend, and 
 
 ### Point markers
 
-Add a `Dot` inside a line to mark each observation, and an `ActiveDot` to mark the hovered one. See <Link href="/docs/charts/ui/dots">Dots</Link>.
+Add a `Dot` <ForReact>inside a line</ForReact><ForHtml>in the `parts` of a line</ForHtml> to mark each observation, and an `ActiveDot` to mark the hovered one. See <Link href="/docs/charts/ui/dots">Dots</Link>.
 
 <ComponentPreview title="<LineChart.Dot />" name="ex-dot-variants-echarts-line-chart" previewClassName="max-h-none" />
 
@@ -104,7 +104,7 @@ Give a series several colors in `config` to run a gradient along the line.
 
 ### Select a series
 
-Set `isClickable` so a click on a line or legend entry selects it and fades the others. `onSelectionChange` tells the rest of your page what is selected. The legend entries also work with the keyboard.
+Set `isClickable` so a click on a line or legend entry selects it and fades the others. <ForReact>`onSelectionChange` tells</ForReact><ForHtml>With `"events": ["onSelectionChange"]`, the `chart-selection-change` event tells</ForHtml> the rest of your page what is selected. The legend entries also work with the keyboard.
 
 <ComponentPreview title="onSelectionChange" name="ex-selection-echarts-line-chart" />
 
@@ -170,11 +170,11 @@ You need to:
 
 <ApiHeading>LineChart</ApiHeading>
 
-The chart itself. Add its parts as children.
+<ForReact>The chart itself. Add its parts as children.</ForReact><ForHtml>The chart itself. List its parts in `parts`.</ForHtml>
 
 <ApiTable>
   <ApiRow name="data" type="TData[]" required>
-    The chart data, an array of objects, one per data point (`TData extends Record<string, unknown>`).
+    The chart data, an array of objects, one per data point<ForReact> (`TData extends Record<string, unknown>`)</ForReact>.
   </ApiRow>
   <ApiRow name="config" type="ChartConfig" required>
     Labels and theme colors, one entry per series. See <Link href="/docs/charts/chart-config">Chart Config</Link>.
@@ -186,7 +186,7 @@ The chart itself. Add its parts as children.
     Classes for the chart container. Set a height here, such as `h-72 w-full`.
   </ApiRow>
   <ApiRow name="xDataKey" type="keyof TData & string">
-    The field with the x-axis categories. `<XAxis dataKey>` wins when both are set; without either, the first field no series uses is taken.
+    The field with the x-axis categories. `dataKey` on the `XAxis` wins when both are set; without either, the first field no series uses is taken.
   </ApiRow>
   <ApiRow name="curveType" type='"linear" | "smooth" | "bump" | "monotone" | "monotoneX" | "monotoneY" | "natural" | "step"' default='"linear"'>
     Default curve for every line. `"linear"` and `"step"` are straight, `"monotone"` is gently curved, `"smooth"` is rounder, `"natural"` is rounder still, and `"bump"` is flat at each point. `"monotoneX"` and `"monotoneY"` are the same as `"monotone"`.
@@ -231,7 +231,7 @@ The chart itself. Add its parts as children.
     Charts with the same id show their crosshair and tooltip at the same category together. See <Link href="/docs/charts/ui/sync">Synced Crosshair</Link>.
   </ApiRow>
   <ApiRow name="chartOptions" type="Record<string, unknown>">
-    Advanced settings merged over the generated <Link href="https://echarts.apache.org/en/option.html" _blank>ECharts option</Link>, for anything the props do not cover.
+    Advanced settings merged over the generated <Link href="https://echarts.apache.org/en/option.html" _blank>ECharts option</Link>, for anything the <ForReact>props</ForReact><ForHtml>options</ForHtml> do not cover.
   </ApiRow>
 </ApiTable>
 
@@ -289,7 +289,7 @@ One series. Add as many as you need.
     A data key holding the same measure for an earlier period. Draws it as a faded, finely dashed line and adds the earlier value and the change to the tooltip. See <Link href="/docs/charts/ui/comparison">Period Comparison</Link>.
   </ApiRow>
   <ApiRow name="children" type="ReactNode">
-    Optional `<Dot />` and `<ActiveDot />` config that adds point markers to this line.
+    Optional `<Dot />` and `<ActiveDot />` parts that add point markers to this line.
   </ApiRow>
 </ApiTable>
 
@@ -327,11 +327,11 @@ Include an axis to show its labels; omit it to hide them. Both are hidden while 
 
 <ApiHeading>Grid</ApiHeading>
 
-Dashed horizontal lines behind the plot. Takes no props.
+Dashed horizontal lines behind the plot. Takes no <ForReact>props</ForReact><ForHtml>options</ForHtml>.
 
 <ApiHeading>Tooltip</ApiHeading>
 
-Shows values on hover. Omit it for no tooltip. LineChart's tooltip takes `variant`, `roundness`, `position`, and `cursor`. See <Link href="/docs/charts/ui/tooltip">Tooltip</Link> for each one.
+Shows values on hover. Omit it for no tooltip. It takes `variant`, `roundness`, `position`, and `cursor`. See <Link href="/docs/charts/ui/tooltip">Tooltip</Link> for each one.
 
 <ApiHeading>Legend</ApiHeading>
 
@@ -339,7 +339,7 @@ Names the series. Omit it for no legend. Takes `variant`, `align`, `verticalAlig
 
 <ApiHeading>ReferenceLine, ReferenceArea, and ReferenceDot</ApiHeading>
 
-Targets, bands, and annotated points, such as `<LineChart.ReferenceLine y={200} label="Goal" />`. See <Link href="/docs/charts/ui/reference-lines">Reference Lines</Link> for every prop.
+Targets, bands, and annotated points, such as `<LineChart.ReferenceLine y={200} label="Goal" />`. See <Link href="/docs/charts/ui/reference-lines">Reference Lines</Link> for every <ForReact>prop</ForReact><ForHtml>option</ForHtml>.
 
 <ApiHeading>PartialPeriod and Band</ApiHeading>
 
@@ -347,4 +347,4 @@ An open period drawn as in progress, such as `<LineChart.PartialPeriod x="Nov" l
 
 <ApiHeading>Brush and Zoom</ApiHeading>
 
-`<LineChart.Brush />` adds a strip under the chart for choosing a range. `<LineChart.Zoom />` zooms and pans inside the plot. See <Link href="/docs/charts/ui/brush">Brush and Zoom</Link> for every prop.
+`<LineChart.Brush />` adds a strip under the chart for choosing a range. `<LineChart.Zoom />` zooms and pans inside the plot. See <Link href="/docs/charts/ui/brush">Brush and Zoom</Link> for every <ForReact>prop</ForReact><ForHtml>option</ForHtml>.

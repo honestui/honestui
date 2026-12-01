@@ -1,6 +1,7 @@
 {
   "title": "Category Bar",
   "pages": [
-    "static"
+    "static",
+    "blocks"
   ]
 }

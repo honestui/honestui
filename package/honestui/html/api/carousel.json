@@ -1,0 +1,34 @@
+{
+  "tag": "hui-carousel",
+  "component": "carousel",
+  "module": "carousel",
+  "summary": "Slides that people scroll with a swipe, buttons, dots, or arrow keys. The buttons and dots are optional.",
+  "attributes": [
+    { "name": "aria-label", "type": "string", "description": "Names the carousel for screen readers. Always set it." },
+    { "name": "index", "type": "number", "default": 0, "description": "The current slide, starting at 0. Set it to move there." },
+    { "name": "orientation", "type": "\"horizontal\" | \"vertical\"", "default": "horizontal", "description": "Direction the slides move." },
+    { "name": "loop", "type": "boolean", "default": false, "description": "Let the buttons and keys wrap around the ends." },
+    { "name": "previous-label", "type": "string", "default": "Previous slide", "description": "Name of the previous button." },
+    { "name": "next-label", "type": "string", "default": "Next slide", "description": "Name of the next button." },
+    { "name": "slide-label", "type": "string", "default": "{position} of {count}", "description": "Name of each slide. `{position}` and `{count}` stand for the numbers." },
+    { "name": "dot-label", "type": "string", "default": "Go to slide {position}", "description": "Name of each dot." },
+    { "name": "status-label", "type": "string", "default": "Slide {position} of {count}", "description": "Announcement after each move." }
+  ],
+  "properties": [
+    { "name": "index", "type": "number", "description": "The current slide, starting at 0." },
+    { "name": "count", "type": "number", "description": "Number of slides. Read only." },
+    { "name": "orientation", "type": "string", "description": "Direction the slides move." },
+    { "name": "loop", "type": "boolean", "description": "Whether the ends wrap around." }
+  ],
+  "methods": [
+    { "name": "previous()", "type": "void", "description": "Move back one slide." },
+    { "name": "next()", "type": "void", "description": "Move forward one slide." },
+    { "name": "goTo(index)", "type": "void", "description": "Move to a slide." }
+  ],
+  "events": [
+    { "name": "change", "detail": "{ index: number }", "description": "The current slide changed. It does not fire when you set `index`." }
+  ],
+  "model": { "attribute": "index", "event": "change", "detail": "index", "initial": 0 },
+  "parts": ["carousel-content", "carousel-item", "carousel-previous", "carousel-next", "carousel-dots", "carousel-dot", "carousel-status"],
+  "example": "<hui-carousel class=\"hui-carousel\" aria-label=\"Trip photos\">\n  <div class=\"hui-carousel-content\">\n    <div class=\"hui-carousel-item\">\n      <img src=\"/photos/valley.jpg\" alt=\"Snowy mountains above a valley\">\n    </div>\n    <div class=\"hui-carousel-item\">\n      <img src=\"/photos/beach.jpg\" alt=\"Rocks on a wide beach\">\n    </div>\n  </div>\n  <button class=\"hui-carousel-previous\" type=\"button\"></button>\n  <button class=\"hui-carousel-next\" type=\"button\"></button>\n  <div class=\"hui-carousel-dots\"></div>\n</hui-carousel>"
+}

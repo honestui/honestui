@@ -83,7 +83,19 @@ import {
 </Breadcrumb>
 ```
 
+<ForReact>
+
 End with one `BreadcrumbPage` for the page people are on. Without a router, pass `href` to `BreadcrumbLink` instead of `render`.
+
+</ForReact>
+
+<ForHtml>
+
+- End with one `hui-breadcrumb-page` for the page people are on, marked `aria-current="page"`.
+- Name the `<nav>` with `aria-label`. Nothing adds it for you.
+- Write each separator yourself, with `aria-hidden="true"` so screen readers skip it.
+
+</ForHtml>
 
 ## Examples
 
@@ -98,7 +110,17 @@ Use small in headers, cards, and toolbars.
 
 ### Custom separators
 
+<ForReact>
+
 Put text or an icon inside `BreadcrumbSeparator` to replace the default arrow.
+
+</ForReact>
+
+<ForHtml>
+
+Put text or an icon inside `hui-breadcrumb-separator`. It can be any mark, such as an arrow, a slash, or a dot.
+
+</ForHtml>
 
 <ComponentPreview
   name="breadcrumb-custom-separator"
@@ -156,13 +178,55 @@ Place the trail above the page title. Start at the highest level that helps, whi
 </Breadcrumb>
 ```
 
-`BreadcrumbDropdownTrigger` and `BreadcrumbDropdownItem` are for a [Menu](/docs/components/menu) of levels that do not fit, as in the demo at the top.
+```html portable
+<nav class="hui-breadcrumb" aria-label="Breadcrumb">
+  <ol class="hui-breadcrumb-list">
+    <li class="hui-breadcrumb-item">
+      <a class="hui-breadcrumb-link" href="/">
+        <span class="hui-breadcrumb-icon"></span>
+      </a>
+    </li>
+    <li class="hui-breadcrumb-separator" aria-hidden="true"></li>
+    <li class="hui-breadcrumb-item">
+      <button class="hui-breadcrumb-dropdown-trigger" type="button">
+        <span class="hui-breadcrumb-ellipsis"></span>
+      </button>
+    </li>
+    <li class="hui-breadcrumb-separator" aria-hidden="true"></li>
+    <li class="hui-breadcrumb-item">
+      <span class="hui-breadcrumb-page" aria-current="page"></span>
+    </li>
+  </ol>
+</nav>
+```
+
+<ForReact>`BreadcrumbDropdownTrigger` and `BreadcrumbDropdownItem`</ForReact><ForHtml>`hui-breadcrumb-dropdown-trigger` and `hui-breadcrumb-dropdown-item`</ForHtml> are for a [Menu](/docs/components/menu) of levels that do not fit, as in the demo at the top.
 
 ## Accessibility
 
+<ForReact>
+
 The trail is a navigation landmark named "breadcrumb" that contains an ordered list. The current page is marked with `aria-current="page"`, and separators are hidden from screen readers.
 
+</ForReact>
+
+<ForHtml>
+
+The markup above is a navigation landmark with an ordered list, so screen readers announce the trail and the number of levels. It depends on the attributes you write: `aria-label` on the `<nav>`, `aria-current="page"` on the current page, and `aria-hidden="true"` on separators.
+
+</ForHtml>
+
+<ForReact>
+
 - Translate the name by passing `aria-label` to `Breadcrumb`, and `label` to `BreadcrumbEllipsis`.
+
+</ForReact>
+
+<ForHtml>
+
+- Write the `aria-label` and the text in `hui-breadcrumb-ellipsis-label` in the language of the page. That text is read in place of the dots.
+
+</ForHtml>
 - Give a menu trigger that shows only an ellipsis an `aria-label`, such as "Show hidden levels".
 - Each label stays on one line. The trail wraps between levels when it runs out of room, so keep labels short.
 
@@ -191,6 +255,27 @@ An icon separator flips in right-to-left layouts. A text separator does not.
 </BreadcrumbItem>
 ```
 
+```html portable
+<!-- Bad -->
+<li class="hui-breadcrumb-item">
+  <span class="hui-breadcrumb-ellipsis">…</span>
+</li>
+```
+
+```html portable
+<!-- Good -->
+<li class="hui-breadcrumb-item">
+  <hui-menu class="hui-menu">
+    <button class="hui-breadcrumb-dropdown-trigger hui-menu-trigger" type="button" aria-label="Show hidden levels">
+      <span class="hui-breadcrumb-ellipsis" aria-hidden="true">…</span>
+    </button>
+    <div class="hui-menu-popup">
+      <a class="hui-menu-item" href="/handbook">Handbook</a>
+    </div>
+  </hui-menu>
+</li>
+```
+
 An ellipsis on its own removes the levels from the trail. Put them in a menu.
 
 ### A link for the current page
@@ -203,6 +288,16 @@ An ellipsis on its own removes the levels from the trail. Put them in a menu.
 ```tsx
 // Good
 <BreadcrumbPage>Installation</BreadcrumbPage>
+```
+
+```html portable
+<!-- Bad -->
+<a class="hui-breadcrumb-link" href="/handbook/guides/installation">Installation</a>
+```
+
+```html portable
+<!-- Good -->
+<span class="hui-breadcrumb-page" aria-current="page">Installation</span>
 ```
 
 A link that reloads the same page makes it unclear where people are.

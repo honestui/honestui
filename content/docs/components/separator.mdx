@@ -62,12 +62,32 @@ import { Separator } from "@/components/ui/separator";
 </div>
 ```
 
+<ForReact>
+
 For a vertical line, set `orientation="vertical"` in a flex row. It fills the height of the row, or takes an `h-*` class:
+
+</ForReact>
+
+<ForHtml>
+
+Always set `data-orientation`, because the line has no size without it. Add space around it with a margin.
+
+For a vertical line, set `data-orientation="vertical"` in a flex row. It fills the height of the row, or the height you give it:
+
+</ForHtml>
 
 ```tsx
 <div className="flex items-center gap-4">
   <span>12 files</span>
   <Separator orientation="vertical" />
+  <span>4.8 MB</span>
+</div>
+```
+
+```html portable
+<div style="display: flex; align-items: center; gap: 16px">
+  <span>12 files</span>
+  <div class="hui-separator" role="separator" aria-orientation="vertical" data-orientation="vertical"></div>
   <span>4.8 MB</span>
 </div>
 ```
@@ -94,17 +114,27 @@ Two separators around a word, for example between ways to sign in. They are deco
 
 ### Emphasis and length
 
-`variant` sets how strong the line is, from primary (faintest) to tertiary. `size` sets how far it extends: a short stub, half, or the full container.
+<ForReact>`variant` sets how strong</ForReact><ForHtml>`data-variant` sets how strong</ForHtml> the line is, from primary (faintest) to tertiary. <ForReact>`size` sets how far</ForReact><ForHtml>`data-size` sets how far</ForHtml> it extends: a short stub, half, or the full container.
 
 <ComponentPreview name="separator-variants" previewClassName="min-h-64 sm:min-h-64" />
 
 ## Anatomy
 
+<ForReact>
+
 A separator is one element: a `div` with `role="separator"`, a hairline (0.5 px) thick.
+
+</ForReact>
+
+<ForHtml>
+
+A separator is one `div`, a hairline (0.5 px) thick. Write `role="separator"` yourself, and `aria-orientation="vertical"` on a vertical line.
+
+</ForHtml>
 
 ## Accessibility
 
-Screen readers can announce a separator as a boundary, and report its orientation. It never takes keyboard focus. Pass `role="presentation"` when the line is decoration and the headings already show the structure.
+Screen readers can announce a separator as a boundary, and report its orientation. It never takes keyboard focus. <ForReact>Pass `role="presentation"`</ForReact><ForHtml>Use `role="presentation"` instead</ForHtml> when the line is decoration and the headings already show the structure.
 
 ## Don't do this
 
@@ -125,6 +155,19 @@ Screen readers can announce a separator as a boundary, and report its orientatio
   <p>First paragraph</p>
   <p>Second paragraph</p>
 </div>
+```
+
+```html portable
+<!-- Bad -->
+<p>First paragraph</p>
+<div class="hui-separator" role="separator" data-orientation="horizontal"></div>
+<p>Second paragraph</p>
+```
+
+```html portable
+<!-- Good -->
+<p>First paragraph</p>
+<p>Second paragraph</p>
 ```
 
 Paragraphs are not separate sections. Space groups them without extra lines or announcements.

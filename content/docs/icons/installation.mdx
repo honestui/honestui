@@ -1,8 +1,11 @@
 ---
 title: Installation
 metaTitle: Install icons and assets
+htmlDescription: Add Honest UI icons, logos, and vectors to your project as SVG files.
 description: Add Honest UI icons, logos, and vectors to your React project.
 ---
+
+<ForReact>
 
 Icons, logos, and vectors all come with the `honestui` package. They need React, and no stylesheet or setup.
 
@@ -33,5 +36,193 @@ export function AssetRow() {
 | `honestui/vectors` | Shapes, patterns, and illustrations |
 
 Use these paths, not the package root.
+
+</ForReact>
+
+<ForHtml>
+
+Icons, logos, and vectors are SVG files in the `honestui` package. You can use them in three ways:
+
+| Use | When |
+| --- | --- |
+| `<hui-icon>` | The artwork should take the text color, or change size with CSS |
+| `<img>` | Multicolor logos and illustrations, or a page without scripts |
+| The SVG code in your page | Nothing should load later. Open the file and paste its code. |
+
+**Get the files**
+
+The files are in `dist/svg/icons`, `dist/svg/logos`, and `dist/svg/vectors`. The whole folder is about 32 MB, so copy only the files you use.
+
+</ForHtml>
+
+<ForHtml only="html rails">
+
+```bash
+npm install honestui
+mkdir -p public/honestui/svg/icons public/honestui/svg/logos
+cp node_modules/honestui/dist/svg/icons/search.svg public/honestui/svg/icons/
+cp node_modules/honestui/dist/svg/logos/Vercel.svg public/honestui/svg/logos/
+```
+
+</ForHtml>
+
+<ForHtml only="django">
+
+```bash
+npm install honestui
+mkdir -p static/honestui/svg/icons static/honestui/svg/logos
+cp node_modules/honestui/dist/svg/icons/search.svg static/honestui/svg/icons/
+cp node_modules/honestui/dist/svg/logos/Vercel.svg static/honestui/svg/logos/
+```
+
+</ForHtml>
+
+<ForHtml only="wordpress">
+
+```bash
+npm install honestui
+mkdir -p wp-content/themes/YOUR_THEME/honestui/svg/icons wp-content/themes/YOUR_THEME/honestui/svg/logos
+cp node_modules/honestui/dist/svg/icons/search.svg wp-content/themes/YOUR_THEME/honestui/svg/icons/
+cp node_modules/honestui/dist/svg/logos/Vercel.svg wp-content/themes/YOUR_THEME/honestui/svg/logos/
+```
+
+</ForHtml>
+
+<ForHtml only="vue angular">
+
+```bash
+npm install honestui
+mkdir -p public/honestui/svg/icons public/honestui/svg/logos
+cp node_modules/honestui/dist/svg/icons/search.svg public/honestui/svg/icons/
+cp node_modules/honestui/dist/svg/logos/Vercel.svg public/honestui/svg/logos/
+```
+
+</ForHtml>
+
+<ForHtml only="svelte">
+
+In SvelteKit the folder is `static`. In a Vite project, use `public` instead.
+
+```bash
+npm install honestui
+mkdir -p static/honestui/svg/icons static/honestui/svg/logos
+cp node_modules/honestui/dist/svg/icons/search.svg static/honestui/svg/icons/
+cp node_modules/honestui/dist/svg/logos/Vercel.svg static/honestui/svg/logos/
+```
+
+</ForHtml>
+
+<ForHtml only="webflow">
+
+There is nothing to copy. The CDN has every file, as in `https://cdn.jsdelivr.net/npm/honestui@0.8.0/dist/svg/icons/search.svg`.
+
+</ForHtml>
+
+<ForHtml>
+
+Names are case-sensitive, so copy them from the browsers below. `icons.json`, `logos.json`, and `vectors.json` in `dist/svg` list every name.
+
+**Set up `<hui-icon>`**
+
+The element needs the Honest UI stylesheet and script from [Get Started](/docs/get-started).
+
+</ForHtml>
+
+<ForHtml only="html rails django wordpress webflow">
+
+It loads files from the `svg` folder beside `elements.global.js`, so there is no path to set. If your files are elsewhere, set the folder once, after the script:
+
+```html
+<script type="module">
+  HonestUI.setAssetBase("https://example.com/assets/svg/")
+</script>
+```
+
+</ForHtml>
+
+<ForHtml only="vue svelte angular">
+
+A bundler moves the script, so tell the element where the files are. Do this once, in the file that starts your app:
+
+```js
+import { setAssetBase } from "honestui/elements"
+
+setAssetBase("/honestui/svg/")
+```
+
+</ForHtml>
+
+<ForHtml>
+
+Then use it anywhere:
+
+```html
+<hui-icon name="search"></hui-icon>
+<hui-icon name="Vercel" set="logos" size="32" label="Vercel"></hui-icon>
+<hui-icon name="abstract1_shapes" set="vectors" size="48"></hui-icon>
+```
+
+</ForHtml>
+
+<ForHtml only="vue svelte">
+
+**Import a file**
+
+Vite can also import a file, so you do not have to copy it:
+
+```js
+import searchUrl from "honestui/svg/icons/search.svg"
+```
+
+Pass `searchUrl` to the `src` of an `<img>`.
+
+</ForHtml>
+
+<ForHtml>
+
+**Without the script**
+
+An image needs no script or stylesheet:
+
+</ForHtml>
+
+<ForHtml only="html vue svelte angular rails">
+
+```html
+<img src="/honestui/svg/logos/Vercel.svg" alt="Vercel" width="24" height="24">
+```
+
+</ForHtml>
+
+<ForHtml only="django">
+
+```html
+{% load static %}
+<img src="{% static 'honestui/svg/logos/Vercel.svg' %}" alt="Vercel" width="24" height="24">
+```
+
+</ForHtml>
+
+<ForHtml only="wordpress">
+
+```php
+<img src="<?php echo esc_url(get_theme_file_uri('/honestui/svg/logos/Vercel.svg')); ?>" alt="Vercel" width="24" height="24">
+```
+
+</ForHtml>
+
+<ForHtml only="webflow">
+
+```html
+<img src="https://cdn.jsdelivr.net/npm/honestui@0.8.0/dist/svg/logos/Vercel.svg" alt="Vercel" width="24" height="24">
+```
+
+</ForHtml>
+
+<ForHtml>
+
+An image cannot take the text color. Single-color artwork in an `<img>` is black, so use `<hui-icon>` for it in dark mode.
+
+</ForHtml>
 
 Find names in the [icon](/docs/icons), [logo](/docs/icons/logos), and [vector](/docs/icons/vectors) browsers, then read [Usage](/docs/icons/usage).

@@ -1,0 +1,37 @@
+{
+  "tag": "hui-drawer",
+  "component": "drawer",
+  "module": "drawer",
+  "summary": "A panel that slides in from an edge. People drag its handle to resize or close it.",
+  "attributes": [
+    { "name": "open", "type": "boolean", "default": false, "description": "Whether the drawer is open." },
+    { "name": "side", "type": "\"top\" | \"bottom\" | \"left\" | \"right\"", "default": "bottom", "description": "The edge it comes from. A drag of the handle toward that edge closes it." },
+    { "name": "modal", "type": "boolean", "default": true, "description": "Set to `false` to leave the page behind usable." },
+    { "name": "backdrop", "type": "boolean", "default": true, "description": "Set to `false` to leave out the dimmed layer." },
+    { "name": "disable-pointer-dismissal", "type": "boolean", "default": false, "description": "Keep it open when someone presses outside." },
+    { "name": "dismiss-button", "type": "boolean", "default": "true for left and right", "description": "Whether to add a close button in the corner." },
+    { "name": "dismiss-label", "type": "string", "default": "Close", "description": "Accessible name of that close button." },
+    { "name": "handle", "type": "boolean", "default": true, "description": "Set to `false` to leave out the drag handle on top and bottom drawers. Left and right drawers have none." },
+    { "name": "snap-points", "type": "JSON array", "description": "Heights where a top or bottom drawer can rest, such as `[\"220px\", 1]`. A number from 0 to 1 is a fraction of the screen, a larger number is pixels, and a string takes `px` or `rem`." },
+    { "name": "snap-point", "type": "string", "default": "the first one", "description": "The current resting height, written as it is in `snap-points`." }
+  ],
+  "properties": [
+    { "name": "open", "type": "boolean", "description": "Whether the drawer is open." },
+    { "name": "side", "type": "\"top\" | \"bottom\" | \"left\" | \"right\"", "description": "The edge it comes from." }
+  ],
+  "methods": [
+    { "name": "show()", "description": "Open the drawer." },
+    { "name": "close()", "description": "Close the drawer." }
+  ],
+  "events": [
+    { "name": "before-toggle", "detail": "{ open: boolean, reason: string }", "cancelable": true, "description": "A person is about to open or close the drawer. `reason` is `\"trigger\"`, `\"close\"`, `\"outside\"`, `\"escape\"`, or `\"swipe\"`. Call `preventDefault()` to stop it." },
+    { "name": "toggle", "detail": "{ open: boolean }", "description": "The drawer opened, or finished closing. Also fires when a script changes `open`." },
+    { "name": "snap-point-change", "detail": "{ value: number | string }", "description": "A person dragged the drawer to another resting height." }
+  ],
+  "model": { "attribute": "open", "event": "toggle", "detail": "open" },
+  "partAttributes": [
+    { "part": "drawer-popup", "name": "autofocus", "type": "boolean", "description": "On any control, or on an element with `tabindex=\"-1\"`, inside it: focus starts here instead of on the first control." }
+  ],
+  "parts": ["drawer-trigger", "drawer-backdrop", "drawer-viewport", "drawer-popup", "drawer-handle", "drawer-content", "drawer-header", "drawer-title", "drawer-description", "drawer-footer", "drawer-close", "drawer-dismiss"],
+  "example": "<hui-drawer class=\"hui-drawer\">\n  <button class=\"hui-button hui-drawer-trigger\" type=\"button\" data-variant=\"outline\">Move file</button>\n  <div class=\"hui-drawer-popup\">\n    <div class=\"hui-drawer-header\">\n      <h2 class=\"hui-drawer-title\">Move to Archive?</h2>\n      <p class=\"hui-drawer-description\">You can move it back later.</p>\n    </div>\n    <div class=\"hui-drawer-footer\">\n      <button class=\"hui-button hui-drawer-close\" type=\"button\">Move</button>\n      <button class=\"hui-button hui-drawer-close\" type=\"button\" data-variant=\"ghost\">Cancel</button>\n    </div>\n  </div>\n</hui-drawer>"
+}

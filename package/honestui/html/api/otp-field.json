@@ -1,0 +1,29 @@
+{
+  "tag": "hui-otp-field",
+  "component": "otp-field",
+  "module": "otp-field",
+  "summary": "One box per character. The element draws the boxes you leave out and submits the code as one value.",
+  "attributes": [
+    { "name": "length", "type": "number", "default": 6, "description": "How many characters, from 1 to 32." },
+    { "name": "value", "type": "string", "description": "The code so far." },
+    { "name": "name", "type": "string", "description": "The name the whole code submits under." },
+    { "name": "size", "type": "\"sm\" | \"default\" | \"lg\"", "default": "default", "description": "Box size." },
+    { "name": "validation-type", "type": "\"numeric\" | \"alphanumeric\"", "default": "numeric", "description": "The characters allowed. Others are dropped." },
+    { "name": "normalize", "type": "\"uppercase\"", "description": "Makes letters uppercase as they are entered." },
+    { "name": "mask", "type": "boolean", "default": false, "description": "Hides the characters." },
+    { "name": "readonly", "type": "boolean", "default": false, "description": "Blocks changes. It can still be focused and submits." },
+    { "name": "disabled", "type": "boolean", "default": false, "description": "Blocks changes and focus, and leaves it out of the form." },
+    { "name": "aria-invalid", "type": "\"true\"", "description": "Adds the error style to every box. `hui-field` sets it for you." },
+    { "name": "aria-label", "type": "string", "default": "Verification code", "description": "The name of the group of boxes." }
+  ],
+  "properties": [
+    { "name": "value", "type": "string", "description": "The code so far. Characters that are not allowed are dropped when you set it." }
+  ],
+  "events": [
+    { "name": "input", "detail": "{ value: string }", "description": "The code changed." },
+    { "name": "change", "detail": "{ value: string }", "description": "The code changed and every box is full." }
+  ],
+  "model": {"attribute": "value", "event": "input", "detail": "value", "initial": ""},
+  "parts": ["otp-field", "otp-field-group", "otp-field-input", "otp-field-separator", "otp-field-separator-line"],
+  "example": "<hui-field class=\"hui-field\">\n  <label class=\"hui-field-label\">Verification code</label>\n  <hui-otp-field class=\"hui-otp-field\" name=\"code\" length=\"6\"></hui-otp-field>\n  <p class=\"hui-field-description\">Enter the 6-digit code we sent to your phone.</p>\n</hui-field>"
+}

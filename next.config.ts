@@ -1,8 +1,11 @@
 import { createMDX } from "fumadocs-mdx/next";
 import type { NextConfig } from "next";
+import honestui from "./package/honestui/package.json";
 
 const nextConfig: NextConfig = {
   reactStrictMode: true,
+  // The docs pin CDN links to the package version without shipping package.json.
+  env: { HONESTUI_VERSION: honestui.version },
   async headers() {
     return [
       {

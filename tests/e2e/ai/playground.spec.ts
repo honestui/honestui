@@ -219,6 +219,8 @@ test("overflowing conversations use the message rail and keep the composer fixed
 });
 
 test("generated dates use Honest UI calendars and submit single dates and ranges", async ({ page }) => {
+  // A cleared calendar opens on the current month.
+  await page.clock.setFixedTime(new Date("2026-10-10T12:00:00"));
   await mockOllama(page);
   const program = [
     "root = Stack([form])",

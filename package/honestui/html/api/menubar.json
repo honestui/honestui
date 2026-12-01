@@ -1,0 +1,12 @@
+{
+  "tag": "hui-menubar",
+  "component": "menubar",
+  "module": "menubar",
+  "summary": "A row or column of menus with one Tab stop. Give it an `aria-label`.",
+  "attributes": [
+    { "name": "orientation", "type": "\"horizontal\" | \"vertical\"", "default": "horizontal", "description": "Direction of the bar. Menus in a vertical bar open to the side." },
+    { "name": "disabled", "type": "boolean", "default": false, "description": "Turn off the whole bar." }
+  ],
+  "parts": ["menubar", "menubar-trigger"],
+  "example": "<hui-menubar class=\"hui-menubar\" aria-label=\"Document\">\n  <hui-menubar-menu class=\"hui-menubar-menu\">\n    <button class=\"hui-menubar-trigger\" type=\"button\">File</button>\n    <div class=\"hui-menubar-content\">\n      <button class=\"hui-menu-item\" type=\"button\">\n        New document <span class=\"hui-menu-shortcut\">⌘N</span>\n      </button>\n      <div class=\"hui-menu-separator\" role=\"separator\"></div>\n      <button class=\"hui-menu-item\" type=\"button\">Print…</button>\n    </div>\n  </hui-menubar-menu>\n  <hui-menubar-menu class=\"hui-menubar-menu\">\n    <button class=\"hui-menubar-trigger\" type=\"button\">Help</button>\n    <div class=\"hui-menubar-content\">\n      <button class=\"hui-menu-item\" type=\"button\">Keyboard shortcuts</button>\n    </div>\n  </hui-menubar-menu>\n</hui-menubar>"
+}

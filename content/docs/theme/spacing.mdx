@@ -64,7 +64,40 @@ import { Button } from "@/components/ui/button"
 </form>
 ```
 
-Tailwind v4 shorthand such as `gap-(--hui-space-7)` is equivalent. Use the explicit `gap-[var(--hui-space-7)]` form when matching the copied Honest UI source.
+```html portable
+<form class="grid gap-[var(--hui-space-7)]">
+  <div class="grid gap-[var(--hui-space-2)]">
+    <label class="hui-label" for="name">Project name</label>
+    <input class="hui-input" id="name">
+  </div>
+
+  <div class="mt-[var(--hui-space-5)] flex flex-wrap gap-[var(--hui-space-3)]">
+    <button class="hui-button" type="submit">Save</button>
+    <button class="hui-button" type="button" data-variant="secondary">Cancel</button>
+  </div>
+</form>
+```
+
+<ForHtml>
+
+Without Tailwind, use the tokens in CSS:
+
+```css
+.project-form {
+  display: grid;
+  gap: var(--hui-space-7);
+}
+
+.project-form-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--hui-space-3);
+}
+```
+
+</ForHtml>
+
+Tailwind v4 shorthand such as `gap-(--hui-space-7)` is equivalent.<ForReact> Use the explicit `gap-[var(--hui-space-7)]` form when matching the copied Honest UI source.</ForReact>
 
 ## Tips
 

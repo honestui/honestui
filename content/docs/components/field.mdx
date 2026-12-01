@@ -76,53 +76,87 @@ export function EmailField() {
 }
 ```
 
+<ForReact>
+
 - You do not need `id` or `htmlFor`. Field connects the parts.
 - `FieldControl` is a text input. For any other control, put it in the Field in its place.
 - `FieldError` shows when the browser stops a submit. Set `validationMode` to `"onBlur"` or `"onChange"` to show it sooner.
 - With several radios or checkboxes in one Field, wrap each one and its `FieldLabel` in a `FieldItem`.
 - An empty `<FieldError />` shows the browser's message or the one from `validate`. Give it children to write your own.
 
+</ForReact>
+
+<ForHtml>
+
+- Keep `for` on the label and `id` on the control so they connect before the script loads. If you leave them out, the element adds them.
+- A text input goes in a `hui-field-control-wrapper`, which draws the border. Put any other control straight in the field.
+- The error shows after people leave the control with a wrong value, or when the browser stops a submit. Add `hidden` to it so it stays hidden until the script loads.
+- An empty `hui-field-error` shows the browser's message. Put text in it to write your own.
+- For a group of radios or checkboxes, use a [Fieldset](/docs/components/fieldset). A field connects to one control.
+
+</ForHtml>
+
 ## Examples
 
 ### Every kind of control
 
-The label and description work the same way around each control. A checkbox, switch, or radio goes inside its label. Each radio gets its own `FieldItem`.
+The label and description work the same way around each control. A checkbox, switch, or radio goes inside its label. Each radio gets its own <ForReact>`FieldItem`</ForReact><ForHtml>`hui-field-item`</ForHtml>.
 
 <ComponentPreview name="field-controls" previewClassName="max-h-none" />
 
 ### Select
 
-The label and description belong to the Select, so it needs no `aria-label`.
+The label and description belong to the select, so it needs no `aria-label`.
 
 <ComponentPreview name="field-select" />
 
 ### Sizes
 
-`size` sets the height of `FieldControl`. The label and text stay the same.
+<ForReact>`size` sets the height of `FieldControl`.</ForReact><ForHtml>`data-size` on `hui-field-control` sets its height.</ForHtml> The label and text stay the same.
 
 <ComponentPreview name="field-sizes" previewClassName="min-h-56 sm:min-h-56" />
 
 ### Required, error, read-only, and disabled
 
-`invalid` on the Field colors the control and marks it for screen readers. `disabled` on the Field dims the whole unit.
+`invalid` on the field colors the control and marks it for screen readers. `disabled` on the field dims the whole unit<ForHtml> and disables the control</ForHtml>.
 
 <ComponentPreview name="field-states" />
 
 ### Error after leaving the field
 
-Type half an address and press Tab. Each `match` shows its message for one problem: a missing value or a wrong format.
+Type half an address and press Tab. Each <ForReact>`match`</ForReact><ForHtml>`data-match`</ForHtml> shows its message for one problem: a missing value or a wrong format.
 
 <ComponentPreview name="field-error" previewClassName="min-h-56 sm:min-h-56" />
 
 ### Your own rule
 
+<ForReact>
+
 Return a message from `validate` to fail the field, or `null` to pass it. It can be async. `FieldHelperSlot` shows the error in place of the description, so nothing moves.
+
+</ForReact>
+
+<ForHtml>
+
+Call `setCustomValidity()` on the input with a message to fail the field, or with an empty string to pass it. The empty error shows your message. `hui-field-helper-slot` shows the error in place of the description, so nothing moves.
+
+</ForHtml>
 
 <ComponentPreview name="field-validate" previewClassName="min-h-56 sm:min-h-56" />
 
 ### Live password rules
 
+<ForReact>
+
 `FieldValidity` gives you the current value and validity to draw your own feedback.
+
+</ForReact>
+
+<ForHtml>
+
+Listen for `input` on the password, check each rule, and set `invalid` on the field to the result.
+
+</ForHtml>
 
 <ComponentPreview name="field-validity" previewClassName="min-h-64 sm:min-h-64" />
 
@@ -139,18 +173,20 @@ Required text fields check themselves on blur, and the form reports the saved va
     <AnatomyItem name="Field" description="One question. Holds the validation state">
       <AnatomyItem name="FieldLabel" description="The label" />
       <AnatomyItem name="FieldItem" description="Optional. Pairs one radio or checkbox of a group with its label" />
-      <AnatomyItem name="FieldControl" description="A text input, or your own control through render" />
+      <AnatomyItem name="FieldControl" description="The text input" />
       <AnatomyItem name="FieldHelperSlot" description="Optional. Keeps one space for the description or the error">
         <AnatomyItem name="FieldDescription" description="Help text" />
         <AnatomyItem name="FieldError" description="The message, shown only when the field is invalid" />
       </AnatomyItem>
-      <AnatomyItem name="FieldValidity" description="Gives you the validity data. Draws nothing" />
+      <AnatomyItem name="FieldValidity" html="-" description="Gives you the validity data. Draws nothing" />
     </AnatomyItem>
     <AnatomyItem name="FieldSeparator" description="A line between fields, with optional text" />
   </AnatomyItem>
 </Anatomy>
 
 ## Behavior
+
+<ForReact>
 
 When a field checks itself depends on `validationMode`:
 
@@ -162,13 +198,29 @@ When a field checks itself depends on `validationMode`:
 
 If a form library owns your errors, pass `invalid` to the Field and the message to `FieldError`. The message shows while `invalid` is on. `match` overrides that.
 
+</ForReact>
+
+<ForHtml>
+
+A field uses the browser's own checks, such as `required`, `type`, and `minlength`.
+
+| When | What happens |
+| --- | --- |
+| People leave the control, or the browser stops a submit | The error shows if the value is wrong |
+| People then fix the value | The error goes away as they type |
+| The form is reset | The field goes back to its first state |
+
+If your server or a form library owns the errors, set `invalid="true"` on the field and put the message in `hui-field-error`. Set `invalid="false"` to clear it. Remove `invalid` to go back to the browser's checks. An error with `data-match` shows only for its own problem, even when `invalid` is set.
+
+</ForHtml>
+
 ## Accessibility
 
 Field connects the label, adds the description and error to `aria-describedby`, and sets `aria-invalid` when the field fails.
 
 You need to:
 
-- Give every field a `FieldLabel`. A placeholder disappears as soon as someone types.
+- Give every field a <ForReact>`FieldLabel`</ForReact><ForHtml>`hui-field-label`</ForHtml>. A placeholder disappears as soon as someone types.
 - Write errors that say how to fix the problem.
 - Set `required` on the control as well as showing an asterisk.
 
@@ -192,7 +244,39 @@ You need to:
 </Field>
 ```
 
+```html portable
+<!-- Bad -->
+<hui-field class="hui-field" invalid="false">
+  <label class="hui-field-label" for="email">Email</label>
+  <span class="hui-field-control-wrapper">
+    <input class="hui-field-control" type="email" id="email" name="email" required>
+  </span>
+  <div class="hui-field-error" hidden>Enter an email address.</div>
+</hui-field>
+```
+
+```html portable
+<!-- Good -->
+<hui-field class="hui-field">
+  <label class="hui-field-label" for="email">Email</label>
+  <span class="hui-field-control-wrapper">
+    <input class="hui-field-control" type="email" id="email" name="email" required>
+  </span>
+  <div class="hui-field-error" hidden>Enter an email address.</div>
+</hui-field>
+```
+
+<ForReact>
+
 In the first version, people learn about the mistake only after they submit. Also, a `validate` rule does not run when they click the submit button, so a custom rule needs a mode.
+
+</ForReact>
+
+<ForHtml>
+
+With `invalid="false"`, the field never shows the error, so people learn about the mistake only after they submit. Leave `invalid` out unless your code sets it.
+
+</ForHtml>
 
 ## API reference
 

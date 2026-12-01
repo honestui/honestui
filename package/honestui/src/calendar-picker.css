@@ -1,0 +1,30 @@
+@import "tailwindcss/theme" layer(theme);
+@import "tailwindcss/utilities" layer(utilities) source(none);
+
+@source "../registry/default/ui/calendar.tsx";
+@source "../registry/default/ui/button.tsx";
+@source "../registry/default/ui/select.tsx";
+@source "../registry/default/examples/calendar-*.tsx";
+
+@layer base {
+  :where(hui-calendar-picker *) {
+    box-sizing: border-box;
+    border: 0 solid;
+  }
+
+  :where(hui-calendar-picker button) {
+    font: inherit;
+    letter-spacing: inherit;
+    color: inherit;
+    margin: 0;
+    padding: 0;
+    background: transparent;
+  }
+}
+
+@theme inline {
+  --color-foreground: var(--hui-color-foreground-base-primary);
+  --color-muted-foreground: var(--hui-color-foreground-base-secondary);
+  --color-border: var(--hui-color-border-base-primary);
+  --color-background: var(--hui-color-background-base-primary);
+}
