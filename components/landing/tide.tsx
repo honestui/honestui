@@ -44,6 +44,25 @@ export function Tide({
     return () => observer.disconnect()
   }, [])
 
+  // The hero's sea comes out of the headline's switch, from where its knob rests when on.
+  useEffect(() => {
+    const el = ref.current
+    const from = hero ? el?.parentElement?.querySelector<HTMLElement>('[data-slot="switch"]') : null
+    if (!el || !from) return
+    const measure = () => {
+      const box = el.getBoundingClientRect()
+      const knob = from.getBoundingClientRect()
+      el.style.setProperty("--from-x", `${knob.right - knob.height / 2 - box.left}px`)
+      el.style.setProperty("--from-y", `${knob.top + knob.height / 2 - box.top}px`)
+    }
+    measure()
+    const sized = new ResizeObserver(measure)
+    sized.observe(el)
+    sized.observe(from)
+    document.fonts?.ready.then(measure)
+    return () => sized.disconnect()
+  }, [hero])
+
   return (
     <div
       aria-hidden="true"

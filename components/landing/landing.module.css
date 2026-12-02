@@ -45,6 +45,14 @@
   initial-value: #fff;
 }
 
+/* How far the sea has come out of the headline's switch: 0 is dry, 1 is in.
+   Registered, so it can be animated; the canvas reads it every frame. */
+@property --reveal {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 1;
+}
+
 .page {
   --sea-well-ink: #fff;
   --sea: #2563ff;
@@ -136,9 +144,28 @@
   pointer-events: none;
 }
 
-/* The canvas draws the same wave, so the filtered one below it can rest. */
+/* The canvas draws the same wave in finer dots. It fades in over the still one,
+   which then rests. */
+.tide > canvas {
+  opacity: 0;
+}
+
+.tide[data-live] > canvas {
+  opacity: 1;
+}
+
 .tide[data-live] :global([data-slot="dither-wave"] > svg) {
-  display: none;
+  visibility: hidden;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .tide > canvas {
+    transition: opacity 500ms var(--hui-ease-out);
+  }
+
+  .tide[data-live] :global([data-slot="dither-wave"] > svg) {
+    transition: visibility 0s 500ms;
+  }
 }
 
 /* The wave's own gradient starts at a fixed shade; the page picks a kinder one. */
@@ -148,6 +175,11 @@
 
 .tide[data-flipped] {
   rotate: 180deg;
+}
+
+/* Until the canvas draws it, the still wave opens as a circle from the switch. */
+.hero .tide:not([data-live]) :global([data-slot="dither-wave"]) {
+  clip-path: circle(calc(var(--reveal) * 150%) at var(--from-x, 26%) var(--from-y, 16%));
 }
 
 .hero {
@@ -899,7 +931,7 @@
 }
 
 .hero[data-dry] .tide {
-  translate: 0 -104%;
+  --reveal: 0;
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -922,8 +954,14 @@
     transition-timing-function: linear;
   }
 
+  /* The sea floods out of the switch, quick at first and slow to settle. */
   .hero .tide {
-    transition: translate 1300ms cubic-bezier(0.6, 0, 0.1, 1);
+    transition: --reveal 1500ms cubic-bezier(0.3, 0, 0.1, 1);
+  }
+
+  /* And drains back into it, gathering pace as it goes. */
+  .hero[data-dry] .tide {
+    transition: --reveal 720ms cubic-bezier(0.4, 0, 0.75, 0.55);
   }
 
   .title .titleSwitch {
@@ -4918,7 +4956,7 @@
 
 @keyframes tide-in {
   from {
-    translate: 0 -104%;
+    --reveal: 0;
   }
 }
 
@@ -4983,7 +5021,7 @@
 
 @media (prefers-reduced-motion: no-preference) {
   .hero .tide {
-    animation: tide-in 1300ms cubic-bezier(0.6, 0, 0.1, 1) 850ms backwards;
+    animation: tide-in 1600ms cubic-bezier(0.3, 0, 0.1, 1) 820ms backwards;
   }
 
   .hero,

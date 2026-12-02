@@ -59,6 +59,10 @@ uniform float uScale;
 uniform float uTime;
 uniform float uLift;
 uniform float uFade;
+uniform float uReveal;
+uniform vec2 uFrom;
+uniform float uSplash;
+uniform float uRising;
 uniform vec3 uSea;
 uniform vec3 uDeep;
 uniform vec3 uBack;
@@ -83,6 +87,13 @@ float noise(vec2 p) {
   );
 }
 
+// A 4 by 4 ordered dither: the order in which a cell's turn comes.
+float bayer(vec2 cell) {
+  int i = int(mod(cell.x, 4.0)) + 4 * int(mod(cell.y, 4.0));
+  float m[16] = float[16](0.0, 8.0, 2.0, 10.0, 12.0, 4.0, 14.0, 6.0, 3.0, 11.0, 1.0, 9.0, 15.0, 7.0, 13.0, 5.0);
+  return (m[i] + 0.5) / 16.0;
+}
+
 float edge(float x) {
   float at = clamp(x / uSize.x, 0.0, 1.0) * ${SAMPLES - 1}.0;
   int i = int(min(floor(at), ${SAMPLES - 2}.0));
@@ -95,42 +106,52 @@ float cover(float depth, float blur) {
   return 0.5 + 0.5 * sign(x) * sqrt(1.0 - exp(-q * (1.27324 + 0.147 * q) / (1.0 + 0.147 * q)));
 }
 
+// One round dot per cell, its area following the coverage, so a gradient reads as
+// a halftone. Near full they touch and close into solid; the edge is antialiased.
+float halftone(float coverage, float r) {
+  float size = 3.75 * sqrt(clamp(coverage, 0.0, 1.0));
+  return clamp((size - r) * uScale + 0.5, 0.0, 1.0);
+}
+
 void main() {
   vec2 p = vec2(gl_FragCoord.x, uSize.y * uScale - gl_FragCoord.y) / uScale;
+  // The dot grid: which cell this is, its center, and how far from it we are.
+  vec2 id = floor(p / 5.0);
+  vec2 pc = (id + 0.5) * 5.0;
+  float r = length(p - pc);
 
   // The water the pointer has set moving: its height, and which way it leans.
-  vec2 uv = p / uSize;
+  // Read once per cell, so each dot keeps its shape.
+  vec2 uv = pc / uSize;
   float water = texture(uWater, uv).r;
   vec2 lean = vec2(
     texture(uWater, uv + vec2(uTexel.x, 0.0)).r - texture(uWater, uv - vec2(uTexel.x, 0.0)).r,
     texture(uWater, uv + vec2(0.0, uTexel.y)).r - texture(uWater, uv - vec2(0.0, uTexel.y)).r
   ) / (2.0 * uTexel * uSize);
   // A flat fill can carry on past the deep edge, so nothing may be cut off there.
-  float calm = smoothstep(0.0, max(uFade, 0.001), p.y);
+  float calm = smoothstep(0.0, max(uFade, 0.001), pc.y);
   water *= calm;
   lean *= calm;
 
   // The swell grows from nothing, so the first frame is the still wave.
   float grow = 1.0 - exp(-uTime * 0.6);
   float swell = grow * (
-    15.0 * sin(p.x * 0.0052 - uTime * 0.62) +
-    9.0 * sin(p.x * 0.0113 + uTime * 0.47) +
-    5.0 * sin(p.x * 0.0231 - uTime * 0.83)
+    15.0 * sin(pc.x * 0.0052 - uTime * 0.62) +
+    9.0 * sin(pc.x * 0.0113 + uTime * 0.47) +
+    5.0 * sin(pc.x * 0.0231 - uTime * 0.83)
   );
-  float base = edge(p.x) + uLift + swell;
+  float base = edge(pc.x) + uLift + swell;
   // The break leans with the water, and its dots rise and fall on it.
-  vec2 q = p - lean * 40.0;
-  float near = base + (edge(q.x) - edge(p.x)) + 2.4 * water;
+  vec2 q = pc - lean * 40.0;
+  float near = base + (edge(q.x) - edge(pc.x)) + 2.4 * water;
   float tide = mix(-6.0, 22.0, 0.5 - 0.5 * cos(uTime * 0.449));
   float tideFoam = mix(-6.0, 22.0, 0.5 - 0.5 * cos(uTime * 0.349 + 1.05));
   float unit = uSize.y / ${BOX.height}.0;
+  // Slow drifting clumps, so the halftone is water and not a printed ramp.
+  float clump = 22.0 * noise(pc * 0.012 + vec2(uTime * 0.05, -uTime * 0.03));
 
-  vec2 cell = mod(p, 5.0);
-  float dot5 = step(cell.x, 3.6) * step(cell.y, 3.6);
-  float grain = min(1.7 * (0.5 + 0.62 * noise(p * 0.21)) - 0.35, 0.985);
-
-  float wave = cover(near + tide - q.y, 30.0) + water * 0.03;
-  float foam = cover(near + 32.0 * unit + tideFoam - q.y, 30.0) + water * 0.05;
+  float wave = cover(near + tide + clump - q.y, 34.0) + water * 0.03;
+  float foam = cover(near + 36.0 * unit + tideFoam + clump - q.y, 30.0) * 0.8 + water * 0.05;
   float solid = cover(near - 110.0 * unit + tide - q.y, 22.0);
 
   float g = (p.y / uSize.y - 0.16) / 0.97;
@@ -139,15 +160,45 @@ void main() {
     : mix(uSea, mix(uBack, uSea, 0.6), clamp((g - 0.55) / 0.45, 0.0, 1.0));
 
   vec3 color = uBack;
-  color = mix(color, mix(uBack, uSea, 0.28), dot5 * step(1.0, foam + grain));
-  color = mix(color, sea, dot5 * step(1.0, wave + grain));
+  color = mix(color, mix(uBack, uSea, 0.26), halftone(foam, r));
+  color = mix(color, sea, halftone(wave, r));
+  // The switch's splash: a few rings that roll out behind the flood and calm.
+  float splash = 0.0;
+  if (uSplash >= 0.0) {
+    float x = length(pc - uFrom) - uSplash * 760.0;
+    splash = 0.55 * sin(x * 0.09) * exp(-x * x / 18000.0) * exp(-uSplash * 1.3);
+  }
   // Over open sea a ripple is a halftone: light dots on its crest and dark ones in
   // its trough, larger the steeper it is. Both stay close to the sea, for the type above.
-  float ripple = water * 0.2 - lean.y * 0.6;
+  // The open sea is never flat: two slow swells cross, and where they meet the
+  // dots surface. Warped by noise, so the pattern never repeats or marches.
+  vec2 w = pc * 0.0034;
+  float swellA = sin(w.x + 0.55 * w.y - uTime * 0.32 + 2.4 * noise(w * 0.7 + vec2(uTime * 0.03, 0.0)));
+  float swellB = sin(-0.45 * w.x + 1.2 * w.y + uTime * 0.26 + 2.4 * noise(w * 0.9 - vec2(0.0, uTime * 0.025)));
+  float ambient = grow * 0.85 * swellA * swellB;
+  float ripple = water * 0.2 - lean.y * 0.6 + splash + ambient;
   float size = 2.2 * sqrt(min(abs(ripple), 1.0));
-  float bead = smoothstep(-0.5, 0.5, (size - length(cell - 2.5)) * uScale) * smoothstep(0.02, 0.1, abs(ripple));
-  vec3 open = mix(sea, ripple < 0.0 ? sea * 0.86 : mix(sea, vec3(1.0), 0.16), bead);
+  float bead = clamp((size - r) * uScale + 0.5, 0.0, 1.0) * smoothstep(0.02, 0.1, abs(ripple));
+  vec3 open = mix(sea, ripple < 0.0 ? sea * 0.8 : mix(sea, vec3(1.0), 0.22), bead);
   color = mix(color, open, solid);
+
+  // The sea coming out of the switch, cell by cell in dither order. Each cell
+  // is first a dot, then solid; filling, it lands a little light, like wet ink,
+  // and settles. The rim is tight at the knob and loosens as the water runs.
+  if (uReveal < 1.0) {
+    vec2 o = uFrom;
+    float far = max(max(length(o), length(o - vec2(uSize.x, 0.0))), max(length(o - vec2(0.0, uSize.y)), length(o - uSize)));
+    float band = mix(36.0, 280.0, uReveal);
+    float radius = uReveal * (far + band * 1.3);
+    float d = length(pc - o) + 30.0 * smoothstep(80.0, 700.0, radius) * noise(id * 0.035 + vec2(0.0, uTime * 0.2));
+    float f = clamp((radius - d) / band, 0.0, 1.0) * 1.3;
+    float t = bayer(id);
+    // A cell's dot grows in as its turn comes, then closes into the fill.
+    float grown = clamp((f - t) / 0.3, 0.0, 1.0);
+    float wet = uRising * step(t, f) * (1.0 - smoothstep(0.0, 0.45, f - t));
+    vec3 landed = mix(color, mix(color, vec3(1.0), 0.3), wet);
+    color = mix(uBack, landed, halftone(grown * grown, r));
+  }
   fragColor = vec4(color, 1.0);
 }`
 
@@ -215,8 +266,9 @@ export function TideCanvas({
 
     gl.useProgram(program)
     const at = (name: string) => gl.getUniformLocation(program, name)
-    const [uSize, uScale, uTime, uLift, uFade, uSea, uDeep, uBack, uCurve, uTexel] = [
-      "uSize", "uScale", "uTime", "uLift", "uFade", "uSea", "uDeep", "uBack", "uCurve", "uTexel",
+    const [uSize, uScale, uTime, uLift, uFade, uSea, uDeep, uBack, uCurve, uTexel, uReveal, uFrom, uSplash, uRising] = [
+      "uSize", "uScale", "uTime", "uLift", "uFade", "uSea", "uDeep", "uBack", "uCurve", "uTexel", "uReveal", "uFrom",
+      "uSplash", "uRising",
     ].map(at)
     gl.uniform1fv(uCurve, sampleCurve())
     gl.uniform1f(uFade, flipped ? 220 : 0)
@@ -254,6 +306,9 @@ export function TideCanvas({
     let time = 0
     let live = false
     let lost = false
+    // When the sea last started out of the switch, and how far in it was a frame ago.
+    let splash = -1
+    let was = -1
     let size = { width: 0, height: 0, scale: 1 }
 
     const resize = () => {
@@ -363,6 +418,19 @@ export function TideCanvas({
       gl.uniform1f(uScale, size.scale)
       gl.uniform1f(uTime, time)
       gl.uniform1f(uLift, lift)
+      // The page's CSS runs the sea in and out; the canvas only follows it.
+      const read = Number.parseFloat(style.getPropertyValue("--reveal"))
+      const reveal = Number.isFinite(read) ? read : 1
+      if (hero && was >= 0 && was < 0.001 && reveal >= 0.001) splash = time
+      if (reveal !== was) gl.uniform1f(uRising, reveal > was ? 1 : 0)
+      was = reveal
+      gl.uniform1f(uReveal, reveal)
+      gl.uniform1f(uSplash, splash >= 0 && time - splash < 4 ? time - splash : -1)
+      gl.uniform2f(
+        uFrom,
+        Number.parseFloat(style.getPropertyValue("--from-x")) || 0,
+        Number.parseFloat(style.getPropertyValue("--from-y")) || 0,
+      )
       gl.uniform3fv(uSea, sea(style.color))
       gl.uniform3fv(uDeep, deep(style.outlineColor))
       gl.uniform3fv(uBack, back(style.backgroundColor))
