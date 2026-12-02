@@ -177,8 +177,9 @@
   rotate: 180deg;
 }
 
-/* Until the canvas draws it, the still wave opens as a circle from the switch. */
-.hero .tide:not([data-live]) :global([data-slot="dither-wave"]) {
+/* The still wave opens as a circle from the switch. It keeps the clip while the
+   canvas fades in over it, or it shows as a solid flash before the sea floods. */
+.hero .tide :global([data-slot="dither-wave"]) {
   clip-path: circle(calc(var(--reveal) * 150%) at var(--from-x, 26%) var(--from-y, 16%));
 }
 
