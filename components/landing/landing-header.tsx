@@ -15,6 +15,7 @@ const links = [
   { label: "AI", href: "/docs/ai" },
   { label: "Examples", href: "/docs/examples" },
   { label: "Docs", href: "/docs" },
+  { label: "Teams", href: "/teams" },
 ]
 
 /** Scroll distance before the bar gets its surface. */

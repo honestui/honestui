@@ -356,8 +356,9 @@
   opacity: 1;
 }
 
+/* Wide enough that the links, centered, keep clear of the tools on the right. */
 .header[data-lifted] .headerBar {
-  max-width: 880px;
+  max-width: 944px;
 }
 
 .header[data-lifted] .headerRow {
@@ -767,6 +768,13 @@
 .command[data-sea] button:focus-visible {
   outline: 2px solid var(--on-sea);
   outline-offset: 2px;
+}
+
+/* Short of room, the links draw in a little before the menu takes over. */
+@media (min-width: 900px) and (max-width: 1023px) {
+  .headerLink {
+    padding-inline: 11px;
+  }
 }
 
 @media (max-width: 899px) {
