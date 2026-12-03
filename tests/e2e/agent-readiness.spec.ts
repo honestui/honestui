@@ -49,7 +49,8 @@ test("renders substantial, structured homepage content in raw HTML", async ({
   expect(html).toMatch(/<h1(?:\s|>)/);
   expect(html).toMatch(/<h1(?:\s|>)[\s\S]*?Honest UI:/);
   expect(html).toMatch(/<h2(?:\s|>)[\s\S]*?Honest UI component previews/);
-  expect(html).toMatch(/<h2(?:\s|>)[\s\S]*?Own the interface you ship/);
+  // The accent word is its own span, so tags may sit between the words.
+  expect(html).toMatch(/<h2(?:\s|>)[\s\S]*?Own the interface you (?:<[^>]+>)*ship/);
   expect(
     html,
     "developer resources must be named from the homepage",
@@ -71,7 +72,7 @@ test("renders substantial, structured homepage content in raw HTML", async ({
   // so agents fetching raw HTML are not paying for markup alone.
   expect(visibleText.length / html.length).toBeGreaterThanOrEqual(0.05);
 
-  expect(html).toContain("Own the interface you ship");
+  expect(visibleText).toContain("Own the interface you ship");
   for (const marker of [
     'href="/api/v1"',
     'href="/openapi.json"',

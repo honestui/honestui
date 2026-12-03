@@ -9,10 +9,10 @@ import styles from "@/components/landing/landing.module.css"
 import { Tide } from "@/components/landing/tide"
 import { Switch } from "@/components/ui/switch"
 
-function Word({ children }: { children: string }) {
+function Word({ children, serif }: { children: string; serif?: boolean }) {
   return (
     <span className={styles.word}>
-      <span>{children}</span>
+      <span className={serif ? styles.serif : undefined}>{children}</span>
     </span>
   )
 }
@@ -42,7 +42,7 @@ export function Hero() {
             </span>
           </div>
           <div aria-hidden="true" data-line="">
-            <Word>Honest</Word> <Word>code.</Word>
+            <Word>Honest</Word> <Word serif>code.</Word>
             <code>
               {"<Switch\n  checked={"}
               <mark key={String(on)}>{String(on)}</mark>
