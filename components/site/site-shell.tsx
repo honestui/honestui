@@ -8,12 +8,18 @@ import { SiteFooter } from "@/components/site/site-footer"
 /** Header, scrolling, and footer for the pages that share the landing page's style. */
 export function SiteShell({
   children,
+  closing = false,
   mainId = "main-content",
   skipLabel = "Skip to main content",
+  wide = false,
 }: {
   children: ReactNode
+  /** The page ends in a closing section that the footer's wave sits behind, as the landing page does. */
+  closing?: boolean
   mainId?: string
   skipLabel?: string
+  /** Grow with large screens, as the landing page does. */
+  wide?: boolean
 }) {
   return (
     <div className="min-h-screen bg-[var(--hui-color-background-base-primary)] text-[var(--hui-color-foreground-base-primary)]">
@@ -23,11 +29,11 @@ export function SiteShell({
       >
         {skipLabel}
       </a>
-      <div className={landing.page}>
+      <div className={wide ? `${landing.page} ${landing.wide}` : landing.page}>
         <SmoothScroll />
         <LandingHeader ctaOnScroll />
         {children}
-        <SiteFooter short />
+        <SiteFooter short={!closing} />
       </div>
     </div>
   )

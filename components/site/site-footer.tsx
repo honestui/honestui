@@ -28,6 +28,7 @@ const groups = [
     links: [
       { label: "About", href: "/about" },
       { label: "Contact", href: "/contact" },
+      { label: "For Teams", href: "/teams" },
       { label: "Privacy", href: "/privacy" },
       { label: "GitHub", href: "https://github.com/honestui/honestui" },
     ],

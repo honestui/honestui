@@ -42,6 +42,7 @@ const knownPublicPaths = new Set([
   "/robots.txt",
   "/sitemap.xml",
   "/skill.md",
+  "/teams",
 ]);
 
 function isKnownPublicPath(pathname: string) {

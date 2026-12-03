@@ -59,6 +59,7 @@ uniform float uScale;
 uniform float uTime;
 uniform float uLift;
 uniform float uFade;
+uniform float uRim;
 uniform float uReveal;
 uniform vec2 uFrom;
 uniform float uSplash;
@@ -110,7 +111,9 @@ float cover(float depth, float blur) {
 // a halftone. Near full they touch and close into solid; the edge is antialiased.
 float halftone(float coverage, float r) {
   float size = 3.75 * sqrt(clamp(coverage, 0.0, 1.0));
-  return clamp((size - r) * uScale + 0.5, 0.0, 1.0);
+  // A dot smaller than a pixel fades out rather than leaving a faint grid of
+  // half-lit pixels, which would mark the canvas's edges on the page.
+  return clamp((size - r) * uScale + 0.5, 0.0, 1.0) * clamp(size * uScale * 2.0, 0.0, 1.0);
 }
 
 void main() {
@@ -153,6 +156,14 @@ void main() {
   float wave = cover(near + tide + clump - q.y, 34.0) + water * 0.03;
   float foam = cover(near + 36.0 * unit + tideFoam + clump - q.y, 30.0) * 0.8 + water * 0.05;
   float solid = cover(near - 110.0 * unit + tide - q.y, 22.0);
+  // A wave that sits over a flat fill (the footer's) also thins out toward its far
+  // edge, so neither end of the canvas shows as a line.
+  float rim = uFade > 0.0 ? 1.0 - smoothstep(uSize.y - uFade, uSize.y, pc.y) : 1.0;
+  // A hero whose window doesn't cover the wave's tail thins it out the same way.
+  if (uRim > 0.0) rim *= 1.0 - smoothstep(uSize.y - uRim, uSize.y, pc.y);
+  wave *= rim;
+  foam *= rim;
+  solid *= rim;
 
   float g = (p.y / uSize.y - 0.16) / 0.97;
   vec3 sea = g < 0.55
@@ -178,7 +189,7 @@ void main() {
   float ambient = grow * 0.85 * swellA * swellB;
   float ripple = water * 0.2 - lean.y * 0.6 + splash + ambient;
   float size = 2.2 * sqrt(min(abs(ripple), 1.0));
-  float bead = clamp((size - r) * uScale + 0.5, 0.0, 1.0) * smoothstep(0.02, 0.1, abs(ripple));
+  float bead = clamp((size - r) * uScale + 0.5, 0.0, 1.0) * smoothstep(0.02, 0.1, abs(ripple)) * calm;
   vec3 open = mix(sea, ripple < 0.0 ? sea * 0.8 : mix(sea, vec3(1.0), 0.22), bead);
   color = mix(color, open, solid);
 
@@ -246,10 +257,13 @@ export function build(gl: WebGL2RenderingContext, fragment = FRAGMENT) {
 export function TideCanvas({
   flipped,
   hero,
+  rim = 0,
   surface,
   onLive,
 }: {
   flipped: boolean
+  /** How far up from its bottom the wave thins to nothing, where nothing covers its end. */
+  rim?: number
   /** The first sea is already in when the page opens; others come in with the scroll. */
   hero: boolean
   surface: "primary" | "secondary"
@@ -266,12 +280,13 @@ export function TideCanvas({
 
     gl.useProgram(program)
     const at = (name: string) => gl.getUniformLocation(program, name)
-    const [uSize, uScale, uTime, uLift, uFade, uSea, uDeep, uBack, uCurve, uTexel, uReveal, uFrom, uSplash, uRising] = [
+    const [uSize, uScale, uTime, uLift, uFade, uSea, uDeep, uBack, uCurve, uTexel, uReveal, uFrom, uSplash, uRising, uRim] = [
       "uSize", "uScale", "uTime", "uLift", "uFade", "uSea", "uDeep", "uBack", "uCurve", "uTexel", "uReveal", "uFrom",
-      "uSplash", "uRising",
+      "uSplash", "uRising", "uRim",
     ].map(at)
     gl.uniform1fv(uCurve, sampleCurve())
     gl.uniform1f(uFade, flipped ? 220 : 0)
+    gl.uniform1f(uRim, rim)
 
     const style = getComputedStyle(canvas)
     const sea = colorReader()
@@ -493,7 +508,7 @@ export function TideCanvas({
       gl.deleteTexture(texture)
       onLive(false)
     }
-  }, [flipped, hero, onLive])
+  }, [flipped, hero, onLive, rim])
 
   return (
     <canvas

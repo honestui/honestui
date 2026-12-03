@@ -1,0 +1,1684 @@
+/* Honest UI for Teams. The landing page's hero with a swatch for an o, a
+   screen you drag from before to after and dress in a brand, the process as a
+   branch of four commits, the pilot as a work order, and a first email with
+   blanks. Flat throughout: no glows, no
+   fades. Buttons are the landing page's own, tide and all. --sea, --on-sea,
+   --gutter and --measure come from the landing page's .page. */
+
+.teams {
+  --heavy: 470;
+  --ink: #0e0f11;
+  --ink-raised: #1b1d21;
+  --ink-line: rgb(255 255 255 / 0.14);
+  --ink-quiet: rgb(255 255 255 / 0.66);
+  --mono: var(--hui-font-mono);
+  --wide: calc(var(--measure) + 2 * var(--gutter));
+  /* Type: everything that's read is in ink. Hierarchy comes from size, weight
+     and the mono labels; the one color is the accent on the section numbers
+     and the figures that matter. Gray is kept for what's been struck out,
+     placeholders, and choices already made. */
+  --accent: var(--sea);
+}
+
+:global(.dark) .teams {
+  --ink: #1c1d21;
+  --ink-raised: #2a2c31;
+  --accent: color-mix(in srgb, var(--sea) 62%, #fff);
+}
+
+/* ---------------------------------------------------------------- */
+/* Hero                                                              */
+/* ---------------------------------------------------------------- */
+
+/* The sea takes the brand's color. Its shades are worked out again here so they
+   follow it; on the page they're fixed to the site's accent. */
+.brandSea.brandSea {
+  --sea-deep: color-mix(in srgb, var(--sea) 82%, #000);
+  --sea-well: color-mix(in srgb, var(--sea) 55%, #000);
+  --sea-button-ink: color-mix(in oklch, var(--sea) 45%, #000);
+}
+
+.brandSea.brandSea:not([data-sea="honest"]) {
+  --on-sea: #fff;
+  --on-sea-quiet: rgb(255 255 255 / 0.85);
+  --on-sea-hover: rgb(255 255 255 / 0.14);
+  --sea-button: #fff;
+  --sea-well-ink: #fff;
+}
+
+.brandSea.brandSea[data-sea="fern"] {
+  --sea: #1d6b45;
+}
+
+.brandSea.brandSea[data-sea="kiln"] {
+  --sea: #b4400e;
+}
+
+.brandSea.brandSea[data-sea="atlas"] {
+  --sea: #a21caf;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .brandSea.brandSea {
+    transition: --sea 900ms cubic-bezier(0.3, 0, 0.1, 1);
+  }
+}
+
+/* The o of "Your": a ring as heavy as the letters, holding the next brand. */
+/* The slot is an empty inline box, so its baseline is its bottom edge in every
+   browser (a button's isn't). Set a hair below the line, as round letters are,
+   it sits where Geist's own o does. */
+.swatchSlot {
+  position: relative;
+  display: inline-block;
+  width: 0.55em;
+  height: 0.55em;
+  margin-inline: 0.03em 0.012em;
+  vertical-align: -0.012em;
+}
+
+.swatchO {
+  position: absolute;
+  inset: 0;
+  box-sizing: border-box;
+  border: 0.088em solid var(--on-sea);
+  border-radius: 50%;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  font-size: inherit;
+  padding: 0;
+}
+
+.swatchO > span {
+  position: absolute;
+  inset: 0;
+  width: 0.19em;
+  height: 0.19em;
+  margin: auto;
+  border-radius: 50%;
+  box-shadow: 0 0 0 0.028em var(--on-sea);
+}
+
+.swatchO:focus-visible {
+  outline: 4px solid var(--on-sea);
+  outline-offset: 6px;
+}
+
+@keyframes swatch-in {
+  from {
+    scale: 0;
+  }
+}
+
+@media (hover: hover) {
+  .swatchO:hover > span {
+    scale: 1.5;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .swatchO > span {
+    animation: swatch-in 520ms cubic-bezier(0.34, 1.56, 0.5, 1) backwards;
+    transition: scale 320ms cubic-bezier(0.34, 1.56, 0.5, 1);
+  }
+
+  .swatchO {
+    transition: scale var(--hui-duration-fast) var(--hui-ease-out);
+  }
+}
+
+.swatchO:active {
+  scale: 0.92;
+}
+
+/* The second action: the well's color, with the tide coming in light. */
+.wellButton.wellButton {
+  --sea-button: var(--sea-well);
+  --sea-button-ink: var(--sea-well-ink);
+  --tide: var(--on-sea);
+  --tide-ink: var(--sea);
+}
+
+/* While the sea comes in, the landing page sets its hero buttons' labels in
+   the dark button's ink. This one is light gray until the sea arrives, so its
+   label takes the page's ink instead. */
+@media (prefers-reduced-motion: no-preference) {
+  .wellButton.wellButton.wellButton {
+    animation: dry-well-label 1360ms linear;
+  }
+}
+
+@keyframes dry-well-label {
+  from,
+  to {
+    color: var(--hui-color-foreground-base-primary);
+  }
+}
+
+/* ---------------------------------------------------------------- */
+/* The stage                                                         */
+/* ---------------------------------------------------------------- */
+
+.stageWrap {
+  position: relative;
+}
+
+.demo {
+  position: relative;
+  z-index: 1;
+  max-width: var(--wide);
+  /* Over the end of the wave, as the landing page's showcase is. */
+  margin: -230px auto 0;
+  padding-inline: var(--gutter);
+}
+
+.stage {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid var(--hui-color-border-base-primary);
+  border-radius: 22px;
+  background: var(--hui-color-background-base-primary);
+}
+
+.stageBar {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  border-bottom: 1px solid var(--hui-color-border-base-primary);
+  font-family: var(--mono);
+  font-size: 12px;
+  padding: 14px 18px;
+}
+
+.lights {
+  display: flex;
+  gap: 6px;
+}
+
+.lights span {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--hui-color-border-base-primary);
+}
+
+.stageFile {
+  overflow: hidden;
+  flex: 1;
+  color: var(--hui-color-foreground-base-secondary);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.stageSplit {
+  flex: none;
+  border-radius: 6px;
+  background: var(--hui-color-background-neutral-secondary);
+  font-variant-numeric: tabular-nums;
+  padding: 3px 8px;
+}
+
+.panes {
+  position: relative;
+  display: grid;
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+.panes p {
+  margin: 0;
+}
+
+.pane {
+  position: relative;
+  display: flex;
+  grid-area: 1 / 1;
+  padding: 64px clamp(20px, 4vw, 56px) 48px;
+}
+
+.paneTag {
+  position: absolute;
+  top: 18px;
+  font-family: var(--hui-font-mono);
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  padding: 4px 8px;
+}
+
+/* The old screen: browser defaults, square corners, nothing to review. */
+.pane[data-pane="before"] {
+  background: #e7e5e0;
+  color: #333;
+  font-family: Arial, Helvetica, sans-serif;
+}
+
+.pane[data-pane="before"] .paneTag {
+  left: 18px;
+  background: #333;
+  color: #fff;
+}
+
+/* Both screens share one grid: a header across the top, the list on the left
+   and the actions on the right, with the gutter at the middle, where the line rests. */
+.old,
+.new {
+  display: grid;
+  width: 100%;
+  align-content: start;
+  column-gap: 64px;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  row-gap: 20px;
+}
+
+.screenHead {
+  display: flex;
+  min-height: 96px;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: 4px;
+  grid-column: 1 / -1;
+}
+
+.screenSide {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 14px;
+}
+
+.oldTitle {
+  color: #111;
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.oldMeta {
+  color: #595959;
+  font-size: 12px;
+}
+
+.oldList {
+  margin: 0;
+  border: 1px solid #a9a9a9;
+  background: #fff;
+  list-style: none;
+  padding: 0;
+}
+
+.oldList li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border-bottom: 1px solid #ddd;
+  padding: 7px 8px;
+}
+
+.oldList li:last-child {
+  border-bottom: 0;
+}
+
+.oldBox {
+  display: inline-grid;
+  width: 13px;
+  height: 13px;
+  place-items: center;
+  border: 1px solid #777;
+  background: #fff;
+  color: #0b57d0;
+  font-size: 10px;
+}
+
+.oldMore {
+  color: #595959;
+}
+
+.oldField {
+  display: flex;
+  align-self: stretch;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.oldInput {
+  width: 64px;
+  border: 1px solid #8a8a8a;
+  background: #fff;
+  padding: 3px 6px;
+  text-align: right;
+}
+
+.oldButton {
+  width: fit-content;
+  border: 1px solid #767676;
+  background: #efefef;
+  padding: 4px 14px;
+}
+
+.oldToast {
+  align-self: stretch;
+  border: 1px solid #6aa96a;
+  background: #d9f0d4;
+  color: #22571f;
+  padding: 8px 10px;
+}
+
+/* The rebuilt screen, dressed in the chosen brand and clipped at the line. */
+.pane[data-pane="after"] {
+  z-index: 1;
+  background: #fff;
+  clip-path: inset(0 0 0 var(--split));
+  color: #18181b;
+}
+
+.pane[data-pane="after"] .paneTag {
+  right: 18px;
+  background: var(--brand);
+  color: var(--brand-on);
+}
+
+[data-brand-type="mono"] .new {
+  font-family: var(--hui-font-mono);
+  font-size: 13px;
+  letter-spacing: -0.01em;
+}
+
+.newBrand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 600;
+  margin-bottom: 10px;
+}
+
+.newMark {
+  display: inline-grid;
+  width: 26px;
+  height: 26px;
+  place-items: center;
+  border-radius: min(var(--brand-radius), 13px);
+  background: var(--brand);
+  color: var(--brand-on);
+  font-size: 13px;
+}
+
+.newTitle {
+  font-size: 20px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+[data-brand-type="mono"] .newTitle {
+  font-size: 18px;
+  letter-spacing: -0.04em;
+  text-transform: uppercase;
+}
+
+.newMeta {
+  margin-top: 2px !important;
+  color: #63636b;
+  font-size: 13px;
+}
+
+.newTable {
+  overflow: hidden;
+  border: 1px solid #e4e4e7;
+  border-radius: var(--brand-radius);
+  font-variant-numeric: tabular-nums;
+}
+
+.newTable p {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: minmax(0, 1fr) 72px 72px;
+  border-top: 1px solid #f0f0f2;
+  padding: 9px 14px;
+}
+
+.newTable p > span:not(:first-child) {
+  text-align: right;
+}
+
+.newTable .newHead {
+  border-top: 0;
+  background: #fafafa;
+  color: #63636b;
+  font-size: 12px;
+}
+
+.newWas {
+  color: #63636b;
+  text-decoration: line-through;
+}
+
+.newIs {
+  font-weight: 600;
+}
+
+.newTable .newMore {
+  display: block;
+  color: #63636b;
+}
+
+.newActions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.newButton,
+.newGhost {
+  border-radius: var(--brand-radius);
+  font-weight: 500;
+  padding: 9px 16px;
+}
+
+.newButton {
+  background: var(--brand);
+  color: var(--brand-on);
+}
+
+.newGhost {
+  border: 1px solid #e4e4e7;
+}
+
+.newResult {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  align-self: stretch;
+  border: 1px solid #f3c7c2;
+  border-radius: var(--brand-radius);
+  background: #fdf1ef;
+  color: #7a1d12;
+  padding: 14px 16px;
+}
+
+.newResult p:first-child {
+  color: #18181b;
+}
+
+/* The line between them, and the knob you pull. */
+.handle {
+  position: absolute;
+  z-index: 2;
+  top: 0;
+  bottom: 0;
+  left: var(--split);
+  width: 2px;
+  background: #18181b;
+  translate: -1px 0;
+}
+
+.grip {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  display: grid;
+  width: 44px;
+  height: 44px;
+  place-items: center;
+  border: 2px solid #18181b;
+  border-radius: 50%;
+  background: #fff;
+  color: #18181b;
+  translate: -50% -50%;
+}
+
+/* The control itself: invisible, as big as the screens, so a drag anywhere moves the line. */
+.range {
+  position: absolute;
+  z-index: 3;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: calc(100% - 45px);
+  margin: 0;
+  appearance: none;
+  background: transparent;
+  cursor: ew-resize;
+  opacity: 0;
+  /* A vertical swipe over the screens still scrolls the page. */
+  touch-action: pan-y;
+}
+
+.stage:has(.range:focus-visible) .grip {
+  outline: 2px solid var(--sea);
+  outline-offset: 3px;
+}
+
+@media (hover: hover) {
+  .stage:hover .grip {
+    scale: 1.08;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .grip {
+    transition: scale var(--hui-duration-fast) var(--hui-ease-out);
+  }
+
+  .pane[data-pane="after"],
+  .newMark,
+  .newButton,
+  .newTable,
+  .newResult {
+    transition: background-color 240ms var(--hui-ease-out), border-radius 240ms var(--hui-ease-out);
+  }
+}
+
+.stageControls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px 32px;
+  margin-top: 20px;
+}
+
+.brands {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin: 0;
+  border: 0;
+  padding: 0;
+}
+
+.brands legend {
+  float: left;
+  margin-right: 12px;
+  color: var(--hui-color-foreground-base-primary);
+  font-size: var(--hui-font-size-regular);
+  padding: 0;
+}
+
+.brands > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.brands label {
+  display: inline-flex;
+  height: 36px;
+  align-items: center;
+  gap: 8px;
+  border: 1px solid var(--hui-color-border-base-primary);
+  border-radius: 999px;
+  cursor: pointer;
+  font-size: var(--hui-font-size-regular);
+  font-weight: var(--hui-font-weight-medium);
+  padding: 0 14px 0 10px;
+}
+
+.brands label[data-checked] {
+  border-color: var(--hui-color-foreground-base-primary);
+  background: var(--hui-color-foreground-base-primary);
+  color: var(--hui-color-background-base-primary);
+}
+
+.brands label:has(input:focus-visible) {
+  outline: 2px solid var(--sea);
+  outline-offset: 2px;
+}
+
+.brandDot {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.35);
+}
+
+.stageHint {
+  margin: 0;
+  color: var(--hui-color-foreground-base-primary);
+  font-size: var(--hui-font-size-regular);
+}
+
+.stageHint span {
+  display: inline-block;
+  border: 1px solid var(--hui-color-border-base-primary);
+  border-radius: 999px;
+  margin-right: 8px;
+  padding: 2px 10px;
+  color: var(--hui-color-foreground-base-primary);
+  font-weight: var(--hui-font-weight-medium);
+}
+
+/* Under the stage, the landing page's notes. Each one's struck line is the old
+   screen's, the highlighted one the rebuild's; pointing at a note marks the
+   parts of the screen it's about. */
+.changes > div {
+  cursor: default;
+}
+
+.changes del {
+  cursor: w-resize;
+}
+
+.changes ins {
+  cursor: e-resize;
+}
+
+.changes > div[data-active] h3 {
+  color: var(--accent);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .changes h3 {
+    transition: color var(--hui-duration-fast) var(--hui-ease-out);
+  }
+}
+
+/* On the stage: the parts a line of the diff is about, ringed in its sign's
+   color on each screen. */
+.stage :is(.oldList, .oldToast, .newTable, .newResult p) {
+  border-radius: 6px;
+  outline: 2px dashed transparent;
+  outline-offset: 4px;
+}
+
+.stage[data-focus="0"] :is(.oldList, .newTable),
+.stage[data-focus="1"] :is(.oldToast, .newResult > p:first-child),
+.stage[data-focus="2"] :is(.oldToast, .newResult > p:not(:first-child)) {
+  outline-color: var(--sea);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .stage :is(.oldList, .oldToast, .newTable, .newResult p) {
+    transition: outline-color var(--hui-duration-fast) var(--hui-ease-out);
+  }
+}
+
+/* ---------------------------------------------------------------- */
+/* Pilot: the landing page's big numbers                             */
+/* ---------------------------------------------------------------- */
+
+/* Closer under the band than the landing page's sections sit. */
+.pilot.pilot {
+  padding-top: clamp(96px, 9vw, 136px);
+}
+
+/* The landing page's leads are secondary; this page's are in ink. */
+.inkLead.inkLead p {
+  color: var(--hui-color-foreground-base-primary);
+}
+
+.fee.fee {
+  grid-template-columns: minmax(0, 1.5fr) repeat(3, minmax(0, 1fr));
+}
+
+.fee.fee dt {
+  color: var(--hui-color-foreground-base-primary);
+}
+
+.feeUnit {
+  font-size: 0.4em;
+  letter-spacing: -0.02em;
+}
+
+/* Each digit is a reel of 0 to 9, turned to its number. A reel clips only
+   above and below, so the tightly set glyphs keep their sides. */
+.odometer {
+  display: inline-flex;
+  align-items: flex-start;
+  font-variant-numeric: tabular-nums;
+}
+
+.odometer > span {
+  height: 1em;
+  line-height: 1;
+}
+
+.reel {
+  display: block;
+  overflow: visible clip;
+  overflow-clip-margin: 0.04em;
+}
+
+.reel > span {
+  display: flex;
+  flex-direction: column;
+  translate: 0 calc(var(--d) * -1em);
+}
+
+.reel > span > span {
+  height: 1em;
+  line-height: 1;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .reel > span {
+    transition: translate 620ms cubic-bezier(0.34, 1.32, 0.5, 1);
+  }
+
+  .reel:nth-child(3) > span {
+    transition-delay: 30ms;
+  }
+
+  .reel:nth-child(5) > span {
+    transition-delay: 60ms;
+  }
+
+  .reel:nth-child(6) > span {
+    transition-delay: 90ms;
+  }
+}
+
+/* Under the numbers: asking for more, and what stays yours, side by side under
+   the landing page's dotted rule. */
+.terms {
+  display: grid;
+  gap: 40px;
+  grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+  margin-top: 72px;
+}
+
+.stretch,
+.yours {
+  min-width: 0;
+  margin: 0;
+  border: 0;
+  background: radial-gradient(circle at 2.5px 2.5px, var(--sea) 1.9px, transparent 2.3px) 0 0 / 5px 5px repeat-x;
+  padding: 32px 0 0;
+}
+
+.stretch legend,
+.yours h3 {
+  float: left;
+  width: 100%;
+  margin: 0 0 20px;
+  padding: 0;
+  font-size: clamp(20px, 1.9vw, calc(26px * var(--text)));
+  font-weight: var(--hui-font-weight-medium);
+  letter-spacing: -0.028em;
+  line-height: 1.3;
+}
+
+.stretch > div {
+  display: flex;
+  clear: both;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.stretchNote {
+  margin: 16px 0 0;
+  font-size: calc(var(--hui-font-size-large) * var(--text));
+  letter-spacing: var(--hui-letter-spacing-large);
+  line-height: calc(var(--hui-line-height-large) * var(--text));
+}
+
+.chip.chip.chip {
+  height: 44px;
+  border-radius: 999px;
+  font-size: calc(var(--hui-font-size-regular) * var(--text));
+  font-weight: var(--hui-font-weight-regular);
+  padding-inline: 18px;
+}
+
+.chip.chip.chip > span[aria-hidden] {
+  margin-right: 6px;
+  font-family: var(--mono);
+}
+
+.chip.chip.chip[aria-pressed="true"] {
+  --sea-button: transparent;
+  --sea-button-ink: var(--hui-color-foreground-base-secondary);
+
+  box-shadow: inset 0 0 0 1px var(--hui-color-border-base-primary);
+  text-decoration: line-through;
+}
+
+.yours ul {
+  display: grid;
+  clear: both;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.yours li {
+  display: flex;
+  gap: 12px;
+  font-size: calc(var(--hui-font-size-large) * var(--text));
+  letter-spacing: var(--hui-letter-spacing-large);
+  line-height: calc(var(--hui-line-height-large) * var(--text));
+  text-wrap: pretty;
+}
+
+.yours li::before {
+  flex: none;
+  color: var(--accent);
+  content: "✓";
+  font-family: var(--mono);
+  font-weight: 600;
+}
+
+/* ---------------------------------------------------------------- */
+/* Story: one screen, four steps                                     */
+/* ---------------------------------------------------------------- */
+
+/* Process: the landing page's theme band, its sea in the chosen brand. Under
+   the heading, its floating bar: the screen and the commit it's at, and the
+   branch along the bottom. */
+.process {
+  --mark: var(--sea);
+  --quiet: var(--hui-color-foreground-base-secondary);
+  --faint: color-mix(in srgb, var(--sea) 32%, transparent);
+}
+
+:global(.dark) .process {
+  --mark: color-mix(in srgb, var(--sea) 62%, #fff);
+}
+
+.processBar {
+  margin-top: clamp(40px, 5vw, 72px);
+  color: var(--hui-color-foreground-base-primary);
+  padding: clamp(16px, 2vw, 28px) clamp(16px, 2vw, 28px) clamp(20px, 2.4vw, 32px);
+}
+
+.branchBody {
+  display: grid;
+  align-items: center;
+  gap: clamp(28px, 4vw, 64px);
+  grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
+}
+
+.commit {
+  min-height: 15em;
+}
+
+.commitMeta {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 18px;
+  color: var(--quiet);
+  font-family: var(--mono);
+  font-size: 12px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.commitMeta span {
+  border: 1px solid var(--faint);
+  border-radius: 6px;
+  color: var(--mark);
+  letter-spacing: 0;
+  padding: 2px 7px;
+  text-transform: none;
+}
+
+.commit h3 {
+  margin: 0;
+  font-size: clamp(30px, 3.4vw, 48px);
+  font-weight: var(--heavy);
+  letter-spacing: -0.045em;
+  line-height: 1.04;
+  text-wrap: balance;
+}
+
+.commit > p:last-child {
+  max-width: 28em;
+  margin: 16px 0 0;
+  color: var(--quiet);
+  font-size: var(--hui-font-size-large);
+  letter-spacing: var(--hui-letter-spacing-large);
+  line-height: var(--hui-line-height-large);
+  text-wrap: pretty;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .commit > * {
+    animation: commitIn 420ms var(--hui-ease-out) both;
+  }
+
+  .commit > :nth-child(2) {
+    animation-delay: 40ms;
+  }
+
+  .commit > :nth-child(3) {
+    animation-delay: 80ms;
+  }
+}
+
+@keyframes commitIn {
+  from {
+    opacity: 0;
+    translate: 0 10px;
+  }
+}
+
+/* The branch: dotted ahead of where the work is, solid behind it. Each commit
+   sits in the middle of a quarter, so the line runs from the first to the last. */
+.track {
+  position: relative;
+  margin-top: 40px;
+  cursor: pointer;
+  touch-action: pan-y;
+  user-select: none;
+}
+
+.trackLine {
+  position: absolute;
+  top: 11px;
+  right: 12.5%;
+  left: 12.5%;
+  height: 0;
+  border-top: 2px dotted var(--faint);
+}
+
+.trackLine::after {
+  position: absolute;
+  top: -2px;
+  left: 0;
+  width: calc(var(--at) * 100%);
+  height: 2px;
+  background: var(--mark);
+  content: "";
+}
+
+.track ol {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.track button {
+  display: flex;
+  width: 100%;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  border: 0;
+  border-radius: 12px;
+  background: none;
+  color: var(--quiet);
+  cursor: pointer;
+  font: inherit;
+  outline: none;
+  padding: 0 4px 4px;
+  text-align: center;
+}
+
+.track button:focus-visible {
+  outline: 2px solid var(--mark);
+  outline-offset: 2px;
+}
+
+.trackDot {
+  width: 22px;
+  height: 22px;
+  margin-bottom: 10px;
+  border: 2px solid var(--mark);
+  border-radius: 50%;
+  background: var(--hui-color-background-base-primary);
+}
+
+.track button[data-done] .trackDot {
+  background: var(--mark);
+}
+
+.track button[aria-current] .trackDot {
+  box-shadow: 0 0 0 6px var(--faint);
+  scale: 1.18;
+}
+
+.track button:hover .trackDot {
+  scale: 1.18;
+}
+
+.trackSha {
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.02em;
+}
+
+.trackName {
+  font-size: var(--hui-font-size-large);
+  font-weight: var(--hui-font-weight-medium);
+  line-height: 1.25;
+}
+
+.track button[aria-current] {
+  color: var(--mark);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .trackLine::after {
+    transition: width 520ms var(--hui-ease-out);
+  }
+
+  .trackDot {
+    transition:
+      background-color 300ms var(--hui-ease-out),
+      box-shadow 300ms var(--hui-ease-out),
+      scale 300ms var(--hui-ease-out);
+  }
+}
+
+/* The screen sits on the band as a sheet of the page, flat. */
+.process .storyFrame {
+  border-color: transparent;
+  color: var(--hui-color-foreground-base-primary);
+}
+
+.storyFrame {
+  overflow: hidden;
+  border: 1px solid var(--hui-color-border-base-primary);
+  border-radius: 22px;
+  background: var(--hui-color-background-base-secondary);
+}
+
+/* The pull request opens over the screen in the last step. */
+.pr {
+  display: grid;
+  grid-template-rows: 0fr;
+}
+
+.storyFrame[data-step="3"] .pr {
+  grid-template-rows: 1fr;
+}
+
+.prInner {
+  overflow: hidden;
+  min-height: 0;
+}
+
+.prTop,
+.prMeta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  padding-inline: 20px;
+}
+
+.prTop {
+  padding-top: 18px;
+}
+
+.prMeta {
+  border-bottom: 1px solid var(--hui-color-border-base-primary);
+  font-family: var(--mono);
+  font-size: 12px;
+  padding-block: 12px 16px;
+}
+
+.prState {
+  border-radius: 999px;
+  background: #1a7f37;
+  color: #fff;
+  font-size: 12px;
+  font-weight: 600;
+  padding: 3px 10px;
+}
+
+.prTitle {
+  font-size: 17px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+.prBranch {
+  border-radius: 6px;
+  background: var(--hui-color-background-neutral-secondary);
+  padding: 2px 7px;
+}
+
+.prAdd {
+  color: var(--hui-color-foreground-success);
+  font-weight: 600;
+}
+
+.prDel {
+  color: var(--hui-color-foreground-danger);
+  font-weight: 600;
+}
+
+.prChecks {
+  color: var(--hui-color-foreground-success);
+}
+
+.prMerge {
+  margin-left: auto;
+  border-radius: 8px;
+  background: var(--hui-color-foreground-base-primary);
+  color: var(--hui-color-background-base-primary);
+  font-family: var(--hui-font-sans, inherit);
+  font-size: 13px;
+  font-weight: 500;
+  padding: 6px 12px;
+}
+
+/* The screen, at a smaller scale so a whole desktop layout fits the column. */
+.storyScreen {
+  position: relative;
+  display: grid;
+  overflow: hidden;
+  margin: 16px;
+  border: 1px solid var(--hui-color-border-base-primary);
+  border-radius: 14px;
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+.storyScreen p {
+  margin: 0;
+}
+
+.storyLayer {
+  display: flex;
+  grid-area: 1 / 1;
+  padding: 36px 36px 40px;
+  zoom: 0.74;
+}
+
+.storyLayer[data-layer="old"] {
+  background: #e7e5e0;
+  color: #333;
+  font-family: Arial, Helvetica, sans-serif;
+}
+
+.storyLayer[data-layer="new"] {
+  background: #fff;
+  clip-path: inset(0 100% 0 0);
+  color: #18181b;
+}
+
+.storyFrame:is([data-step="2"], [data-step="3"]) .storyLayer[data-layer="new"] {
+  clip-path: inset(0 0 0 0);
+}
+
+/* Step one: the email it arrives in. */
+.mail,
+.scope,
+.tokens {
+  position: absolute;
+  z-index: 2;
+  opacity: 0;
+  pointer-events: none;
+  translate: 0 12px;
+}
+
+.mail {
+  right: 16px;
+  bottom: 16px;
+  width: min(330px, 70%);
+  border: 1px solid var(--hui-color-border-base-primary);
+  border-radius: 14px;
+  background: var(--hui-color-background-base-primary);
+  color: var(--hui-color-foreground-base-primary);
+  font-size: 13px;
+  padding: 14px 16px;
+}
+
+.storyFrame[data-step="0"] .mail {
+  opacity: 1;
+  translate: 0 0;
+}
+
+.mailHead {
+  border-bottom: 1px solid var(--hui-color-border-base-primary);
+  padding-block: 4px 6px;
+}
+
+.mailHead span {
+  display: inline-block;
+  width: 58px;
+  color: var(--hui-color-foreground-base-secondary);
+}
+
+.mailBody {
+  padding-top: 10px;
+  line-height: 1.45;
+}
+
+/* Step two: the states we agree on, numbered on the screen. */
+.scope {
+  right: 16px;
+  bottom: 14px;
+  left: 16px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 16px;
+  border-radius: 12px;
+  background: #18181b;
+  color: #fff;
+  font-size: 13px;
+  padding: 10px 14px;
+}
+
+.storyFrame[data-step="1"] .scope {
+  opacity: 1;
+  translate: 0 0;
+}
+
+.scopeHead,
+.scopeFoot {
+  color: rgb(255 255 255 / 0.66);
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.scopeFoot {
+  margin-left: auto !important;
+  text-transform: none;
+}
+
+.scope p span,
+.storyFrame .oldList::after,
+.storyFrame .oldToast::after,
+.storyFrame .oldField::after {
+  display: inline-grid;
+  width: 22px;
+  height: 22px;
+  place-items: center;
+  border-radius: 50%;
+  background: #ffd43b;
+  color: #18181b;
+  font-family: var(--mono);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.scope p span {
+  margin-right: 6px;
+}
+
+/* The same numbers, pinned to the parts of the old screen they fix. */
+.storyFrame :is(.oldList, .oldToast, .oldField) {
+  position: relative;
+}
+
+.storyFrame :is(.oldList, .oldToast, .oldField)::after {
+  position: absolute;
+  top: -11px;
+  right: -11px;
+  box-shadow: 0 0 0 3px #e7e5e0;
+  opacity: 0;
+  scale: 0.4;
+  width: 28px !important;
+  height: 28px !important;
+  font-size: 14px !important;
+}
+
+.storyFrame .oldList::after {
+  content: "1";
+}
+
+.storyFrame .oldToast::after {
+  content: "2";
+}
+
+.storyFrame .oldField::after {
+  content: "3";
+}
+
+.storyFrame[data-step="1"] :is(.oldList, .oldToast, .oldField)::after {
+  opacity: 1;
+  scale: 1;
+}
+
+.storyFrame[data-step="1"] :is(.oldList, .oldToast, .oldField) {
+  outline: 2px dashed #18181b;
+  outline-offset: 4px;
+}
+
+/* Step three: the tokens the new screen is built from. */
+.tokens {
+  top: 16px;
+  right: 16px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.storyFrame[data-step="2"] .tokens {
+  opacity: 1;
+  translate: 0 0;
+}
+
+.tokens span {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  border-radius: 8px;
+  background: #18181b;
+  color: #fff;
+  font-family: var(--mono);
+  font-size: 12px;
+  padding: 6px 10px 6px 6px;
+}
+
+.tokens i {
+  display: inline-grid;
+  width: 18px;
+  height: 18px;
+  place-items: center;
+  border-radius: 5px;
+  font-style: normal;
+}
+
+.tokenSwatch {
+  background: var(--brand);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.4);
+}
+
+.tokenType {
+  background: rgb(255 255 255 / 0.14);
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.tokenRadius {
+  border-top: 2px solid #fff;
+  border-right: 2px solid #fff;
+  border-radius: 0 var(--brand-radius) 0 0 !important;
+  scale: 0.8;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .pr {
+    transition: grid-template-rows 520ms var(--hui-ease-out);
+  }
+
+  .storyLayer[data-layer="new"] {
+    transition: clip-path 900ms cubic-bezier(0.65, 0, 0.35, 1);
+  }
+
+  .mail,
+  .scope,
+  .tokens,
+  .storyFrame :is(.oldList, .oldToast, .oldField)::after {
+    transition:
+      opacity 360ms var(--hui-ease-out),
+      translate 360ms var(--hui-ease-out),
+      scale 360ms var(--hui-ease-out);
+  }
+}
+
+/* ---------------------------------------------------------------- */
+/* Close: the landing page's, white over the footer's wave               */
+/* ---------------------------------------------------------------- */
+
+.close {
+  isolation: isolate;
+}
+
+.close.close .closeAsk {
+  margin: 0 0 24px;
+  white-space: normal;
+  font-size: clamp(17px, 1.4vw, calc(20px * var(--text)));
+  font-weight: var(--hui-font-weight-medium);
+  letter-spacing: -0.016em;
+  line-height: 1.45;
+}
+
+/* The first email, at the size of the landing page's last line. */
+.closeLine.closeLine {
+  max-width: 22em;
+  margin: 0 0 0 -0.04em;
+  font-size: calc(min(var(--measure), 100vw - 2 * var(--gutter)) / 21);
+  font-weight: var(--heavy);
+  letter-spacing: -0.05em;
+  line-height: 1.12;
+  text-wrap: pretty;
+}
+
+.blank {
+  min-width: 4ch;
+  max-width: 100%;
+  margin: 0;
+  border: 0;
+  border-bottom: 0.06em dotted var(--on-sea);
+  border-radius: 0.1em 0.1em 0 0;
+  background: transparent;
+  color: var(--on-sea);
+  field-sizing: content;
+  font: inherit;
+  letter-spacing: inherit;
+  outline: none;
+  padding: 0 0.04em;
+}
+
+.blank::placeholder {
+  color: var(--on-sea);
+  opacity: 1;
+}
+
+.blank:focus {
+  border-bottom-style: solid;
+  background: var(--on-sea-hover);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .blank {
+    transition: background-color var(--hui-duration-fast) var(--hui-ease-out);
+  }
+}
+
+.closeActions.closeActions {
+  flex: none;
+  flex-wrap: nowrap;
+}
+
+/* The address in the sentence: a link to write to it, and a small button to
+   copy it. */
+.address {
+  color: inherit;
+  text-decoration: underline dotted;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 5px;
+}
+
+.address:hover {
+  text-decoration-style: solid;
+}
+
+.address:focus-visible,
+.copyInline:focus-visible {
+  border-radius: 4px;
+  outline: 2px solid var(--on-sea);
+  outline-offset: 3px;
+}
+
+.copyInline {
+  display: inline-flex;
+  height: 1.6em;
+  align-items: center;
+  border: 0;
+  border-radius: 999px;
+  background: var(--on-sea-hover);
+  color: inherit;
+  cursor: pointer;
+  font: inherit;
+  font-size: 0.8em;
+  font-weight: var(--hui-font-weight-medium);
+  letter-spacing: 0;
+  padding-inline: 0.7em;
+  vertical-align: 0.08em;
+}
+
+.copyInline:hover,
+.copyInline[data-status="copied"] {
+  background: var(--on-sea);
+  color: var(--sea);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .copyInline {
+    transition:
+      background-color var(--hui-duration-fast) var(--hui-ease-out),
+      color var(--hui-duration-fast) var(--hui-ease-out);
+  }
+}
+
+/* The landing page's buttons, pill-shaped as its hero's are. */
+.quietButton.quietButton {
+  height: 56px;
+  border-radius: 999px;
+  font-weight: var(--hui-font-weight-medium);
+  padding-inline: 26px;
+}
+
+.quietButton.quietButton {
+  --sea-button: var(--hui-color-background-neutral-secondary);
+  --sea-button-ink: var(--hui-color-foreground-base-primary);
+  --tide: var(--sea);
+  --tide-ink: var(--on-sea);
+
+  border: 0;
+  cursor: pointer;
+  font: inherit;
+  font-weight: var(--hui-font-weight-medium);
+}
+
+.quietButton.quietButton:focus-visible {
+  outline: var(--hui-focus-ring);
+  outline-offset: 2px;
+}
+
+/* ---------------------------------------------------------------- */
+/* Narrow                                                            */
+/* ---------------------------------------------------------------- */
+
+@media (max-width: 1023px) {
+  .closeActions.closeActions {
+    flex-wrap: wrap;
+  }
+
+  .fee.fee {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .terms {
+    grid-template-columns: minmax(0, 1fr);
+    margin-top: 48px;
+  }
+}
+
+@media (max-width: 767px) {
+  .fee.fee {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .stage {
+    border-radius: 16px;
+  }
+
+  .pane {
+    padding: 56px 16px 24px;
+  }
+
+  .old,
+  .new {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .newTable p {
+    grid-template-columns: minmax(0, 1fr) 60px 60px;
+    gap: 8px;
+    padding-inline: 10px;
+  }
+
+  .trackSha {
+    display: none;
+  }
+
+  .trackName {
+    font-size: 13px;
+  }
+
+  .closeLine.closeLine {
+    font-size: clamp(30px, 8.4vw, 44px);
+    line-height: 1.2;
+  }
+}
+
+/* Narrow: the commit's words go under the screen. */
+@media (max-width: 1023px) {
+  .branchBody {
+    align-items: start;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .commit {
+    min-height: 0;
+    padding-inline: 4px;
+  }
+
+  .storyLayer {
+    zoom: 0.62;
+  }
+}
+
+@media (max-width: 767px) {
+  .storyScreen {
+    margin: 10px;
+  }
+
+  .storyLayer {
+    padding: 24px 20px;
+    zoom: 0.5;
+  }
+
+  .storyLayer .old,
+  .storyLayer .new {
+    column-gap: 28px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .tokens {
+    top: 10px;
+    right: 10px;
+    zoom: 0.8;
+  }
+
+  .mail,
+  .scope {
+    width: auto;
+    left: 10px;
+    right: 10px;
+    font-size: 12px;
+  }
+
+  .prTitle {
+    font-size: 15px;
+  }
+
+  .prMeta {
+    gap: 6px;
+    font-size: 11px;
+  }
+}
+
+@media (max-width: 767px) {
+  .scope {
+    zoom: 0.8;
+  }
+
+  .scopeHead,
+  .scopeFoot {
+    display: none;
+  }
+}
+
+/* The still wave, shown before the canvas takes over and to anyone who asks
+   for less motion, ends the same way as the canvas: thinning out, not a line. */
+.brandHero [data-rim] :global([data-slot="dither-wave"]) {
+  mask-image: linear-gradient(#000 calc(100% - 360px), transparent);
+}

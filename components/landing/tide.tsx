@@ -20,10 +20,13 @@ function subscribe(onChange: () => void) {
 export function Tide({
   flipped = false,
   hero = false,
+  rim = 0,
   surface = "primary",
 }: {
   flipped?: boolean
   hero?: boolean
+  /** How far up from its bottom the wave thins to nothing, where nothing covers its end. */
+  rim?: number
   /** The background the wave dissolves into. */
   surface?: "primary" | "secondary"
 }) {
@@ -68,6 +71,7 @@ export function Tide({
       aria-hidden="true"
       className={styles.tide}
       data-flipped={flipped || undefined}
+      data-rim={rim || undefined}
       data-live={live || undefined}
       data-tide=""
       ref={ref}
@@ -78,7 +82,7 @@ export function Tide({
         color="var(--sea)"
         paused={live || !visible}
       />
-      {still ? null : <TideCanvas flipped={flipped} hero={hero} onLive={setLive} surface={surface} />}
+      {still ? null : <TideCanvas flipped={flipped} hero={hero} onLive={setLive} rim={rim} surface={surface} />}
     </div>
   )
 }
