@@ -1,5 +1,6 @@
 import { AgentAddresses } from "@/components/landing/agent-addresses"
 import { CollectionWall } from "@/components/landing/collection-wall"
+import { landingFonts } from "@/components/landing/fonts"
 import { Hero } from "@/components/landing/hero"
 import { LandingHeader } from "@/components/landing/landing-header"
 import styles from "@/components/landing/landing.module.css"
@@ -63,7 +64,7 @@ export async function LandingPage() {
   })
 
   return (
-    <div className={`${styles.page} ${styles.wide}`}>
+    <div className={`${styles.page} ${styles.wide} ${landingFonts}`}>
       <StructuredData collections={collections} description={SITE_DESCRIPTION} image={SITE_IMAGE} title={SITE_TITLE} />
       <SmoothScroll />
       <LandingHeader />

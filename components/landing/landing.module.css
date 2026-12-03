@@ -4245,10 +4245,9 @@
 
 .page {
   --heavy: 500;
-  /* The accent face, and Geist's own mono for code. Only the landing loads
-     them (components/landing/fonts.ts); the other pages that share this class
+  /* Geist's own mono for code. Only the landing loads it
+     (components/landing/fonts.ts); the other pages that share this class
      (components/site/site-shell.tsx) keep the site's mono through the fallback. */
-  --serif: var(--font-instrument-serif, "Iowan Old Style"), Georgia, serif;
   --hui-font-mono: var(--font-geist-mono, var(--font-jetbrains-mono)), ui-monospace, Menlo, monospace;
 
   font-kerning: normal;
@@ -4283,31 +4282,6 @@
   line-height: 1.1;
   text-rendering: optimizeLegibility;
   text-wrap: balance;
-}
-
-/* The accent: one word of a display line in the serif's italic. Its x-height
-   is Geist's, so it sits in the line at the same size; it keeps its own
-   spacing instead of the line's tight tracking. */
-.serif,
-.startName > span {
-  font-family: var(--serif);
-  font-style: italic;
-  /* Until the serif arrives (or if it never does), its stand-in has no
-     italic; let it lean rather than read upright. The real italic is used
-     whenever it is there. */
-  font-synthesis-style: auto;
-  font-weight: 400;
-  letter-spacing: -0.012em;
-}
-
-/* Numbers set large read as figures in the serif, upright. Its figures are
-   spaced to their shapes; each value is written once, so none of them jitter. */
-.proof dd,
-.page .price {
-  font-family: var(--serif);
-  font-variant-numeric: proportional-nums;
-  font-weight: 400;
-  letter-spacing: -0.025em;
 }
 
 .page .notes h3,
