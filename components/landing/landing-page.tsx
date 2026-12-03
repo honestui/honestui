@@ -1,6 +1,5 @@
 import { AgentAddresses } from "@/components/landing/agent-addresses"
 import { CollectionWall } from "@/components/landing/collection-wall"
-import { landingFonts } from "@/components/landing/fonts"
 import { Hero } from "@/components/landing/hero"
 import { LandingHeader } from "@/components/landing/landing-header"
 import styles from "@/components/landing/landing.module.css"
@@ -64,7 +63,7 @@ export async function LandingPage() {
   })
 
   return (
-    <div className={`${styles.page} ${styles.wide} ${landingFonts}`}>
+    <div className={`${styles.page} ${styles.wide}`}>
       <StructuredData collections={collections} description={SITE_DESCRIPTION} image={SITE_IMAGE} title={SITE_TITLE} />
       <SmoothScroll />
       <LandingHeader />
@@ -78,7 +77,7 @@ export async function LandingPage() {
 
         <section aria-labelledby="own-title" className={styles.section}>
           <div className={styles.intro}>
-            <h2 id="own-title">Own the interface you <span className={styles.serif}>ship.</span></h2>{" "}
+            <h2 id="own-title">Own the interface you ship.</h2>{" "}
             <p>
               <span>One command puts the code in your project.</span>{" "}
               <span>Flip a switch to edit it.</span>
@@ -119,7 +118,7 @@ export async function LandingPage() {
           <Tide />
           <div className={styles.themeInner}>
             <div className={styles.intro}>
-              <h2 id="theme-title">Make it match your <span className={styles.serif}>brand.</span></h2>{" "}
+              <h2 id="theme-title">Make it match your brand.</h2>{" "}
               <p>Pick a color and every component follows.</p>
             </div>
             <Retheme />
@@ -130,7 +129,7 @@ export async function LandingPage() {
           <Pullback>
             <h2 id="collections-title">
               <span className="sr-only">Honest UI component previews: </span>
-              From one button to a whole <span className={styles.serif}>product.</span>
+              From one button to a whole product.
             </h2>{" "}
             <p>
               <span>Eight collections, made to work together.</span>{" "}
@@ -144,7 +143,7 @@ export async function LandingPage() {
           <div className={styles.addressIntro}>
             <h2 id="developers-title">
               <span className="sr-only">Developer Resources: </span>
-              Ready for your coding <span className={styles.serif}>agent.</span>
+              Ready for your coding agent.
             </h2>{" "}
             <p>Four ways to find components and get the code. No account or API&nbsp;key needed.</p>
           </div>
@@ -154,7 +153,7 @@ export async function LandingPage() {
         <section aria-labelledby="proof-title" className={styles.section}>
           <div className={styles.proofIntro}>
             <h2 id="proof-title">
-              <span>Don’t take our word.</span> <span className={styles.serif}>Check.</span>
+              <span>Don’t take our word.</span> <span>Check.</span>
             </h2>
             <p>Two of these are measured in your browser as you read. The others are counted, with their source linked.</p>
           </div>
@@ -164,7 +163,7 @@ export async function LandingPage() {
         <section aria-labelledby="questions-title" className={styles.section}>
           <div className={styles.faq}>
             <h2 id="questions-title">
-              <span>Good questions.</span> <span><span className={styles.serif}>Honest</span> answers.</span>
+              <span>Good questions.</span> <span>Honest answers.</span>
             </h2>
             <Questions />
           </div>
