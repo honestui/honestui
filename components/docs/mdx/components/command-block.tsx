@@ -65,7 +65,10 @@ function CommandBlock({ commands }: CommandBlockProps) {
           ))}
         </div>
         <span className={styles.copy}>
-          <CopyButton code={packageCommands[packageManager] + " " + commands.join(" ")} />
+          <CopyButton
+            className="hover:bg-[#e8eeff]! dark:hover:bg-[#e8eeff]!"
+            code={packageCommands[packageManager] + " " + commands.join(" ")}
+          />
         </span>
       </div>
     </Tabs>

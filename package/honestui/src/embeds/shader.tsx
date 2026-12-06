@@ -5,9 +5,11 @@ import { shaders } from "./shaders"
 
 const WRAPPERS = new Set([
   "ai-glow-border", "ascii", "chromatic-image", "contour-lines", "dissolve",
-  "dither-wave", "dot-grid", "dotted-globe", "fluted-glass", "halftone",
-  "iridescent-foil", "line-waves", "liquid-glass", "perspective-grid",
-  "pixelate", "pulsing-border", "reaction-diffusion", "ripple", "shimmer-text", "silk",
+  "dither-wave", "dot-grid", "dotted-globe", "fluted-glass", "guilloche",
+  "halftone", "iridescent-foil", "iso-blocks", "line-waves", "liquid-glass",
+  "magnet-field", "perspective-grid", "pixelate", "pulsing-border",
+  "reaction-diffusion", "ripple", "shimmer-text", "signal-grid", "silk",
+  "truchet",
 ])
 
 function attributeValue(value: string): unknown {

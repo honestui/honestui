@@ -1,0 +1,68 @@
+---
+title: Truchet
+description: Tile a section with arcs that join into winding paths and rewire themselves.
+---
+
+<ComponentPreview name="truchet-demo" playground />
+
+## Overview
+
+Truchet covers a surface with square tiles. Each tile holds two arcs, and the arcs of neighboring tiles join into long, winding paths. Every so often a tile makes a quarter turn, and the paths around it connect a new way.
+
+The lines use your text color on a transparent background, so they follow light and dark themes. Tiles under the pointer turn too. Use it behind a hero, an empty state, or a section about workflows and connections.
+
+## Installation
+
+<CommandBlock commands={["honestui"]} />
+
+## Usage
+
+```tsx
+import { Truchet } from "honestui/shaders"
+
+export function WorkflowHero() {
+  return (
+    <section className="relative h-96 overflow-hidden bg-background text-foreground">
+      <Truchet className="absolute inset-0" fade="radial" highlightColor="#3b82f6" />
+      <div className="pointer-events-none relative grid h-full place-items-center">
+        <h2 className="text-3xl font-medium">Paths that rewire.</h2>
+      </div>
+    </section>
+  )
+}
+```
+
+Set `pattern="lines"` for straight cuts in place of arcs. Lower `activity` so fewer tiles turn, or set it to 0 for a still pattern.
+
+## Examples
+
+### Empty state
+
+Small tiles at low opacity, turning slowly, stay behind a message and a button.
+
+<ComponentPreview name="truchet-empty" previewClassName="h-auto min-h-[200px]" />
+
+## Accessibility
+
+The canvas is hidden from screen readers. A still frame shows when the reader prefers reduced motion, and drawing stops while the effect is off screen or the tab is hidden. Without WebGL only the container's background shows.
+
+Keep opacity low behind text, and check contrast where the highlight passes.
+
+## API reference
+
+<ApiTable>
+  <ApiRow name="pattern" type='"arcs" | "lines"' default='"arcs"'>Shape on each tile: quarter circles or straight cuts.</ApiRow>
+  <ApiRow name="tileSize" type="number" default="48">Size of one tile in CSS pixels.</ApiRow>
+  <ApiRow name="lineWidth" type="number" default="1.25">Line thickness in CSS pixels.</ApiRow>
+  <ApiRow name="color" type="string" default='"currentColor"'>Line color. Any CSS color; `currentColor` follows the text color and theme.</ApiRow>
+  <ApiRow name="opacity" type="number" default="0.3">Line opacity, from 0 to 1.</ApiRow>
+  <ApiRow name="activity" type="number" default="0.5">Share of tiles that turn now and then, from 0 to 1.</ApiRow>
+  <ApiRow name="speed" type="number" default="1">How often the tiles turn. 0 holds the pattern still.</ApiRow>
+  <ApiRow name="interactive" type="boolean" default="true">Turns and tints the tiles under the pointer.</ApiRow>
+  <ApiRow name="highlightColor" type="string">Color of tiles near the pointer. Defaults to `color`.</ApiRow>
+  <ApiRow name="highlightRadius" type="number" default="160">How far the pointer reaches, in CSS pixels.</ApiRow>
+  <ApiRow name="fade" type='"none" | "radial" | "edges" | "top" | "bottom"' default='"none"'>Fades the pattern out toward the edges.</ApiRow>
+  <ApiRow name="paused" type="boolean" default="false">Renders one still frame.</ApiRow>
+  <ApiRow name="className" type="string">Class for sizing and positioning the container.</ApiRow>
+  <ApiRow name="children" type="ReactNode">Content layered above the shader.</ApiRow>
+</ApiTable>

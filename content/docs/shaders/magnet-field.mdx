@@ -1,0 +1,68 @@
+---
+title: Magnet Field
+description: Fill a section with small needles that swirl slowly and turn toward the pointer.
+---
+
+<ComponentPreview name="magnet-field-demo" playground />
+
+## Overview
+
+Magnet Field is a grid of short lines, like iron filings over a magnet. The lines follow a slow, swirling current. When the pointer comes near, they turn to face it.
+
+The needles use your text color on a transparent background, so they follow light and dark themes. Use it behind a hero, a sign-in page, or an empty state. For a still texture, use [Dot Grid](/docs/shaders/dot-grid).
+
+## Installation
+
+<CommandBlock commands={["honestui"]} />
+
+## Usage
+
+```tsx
+import { MagnetField } from "honestui/shaders"
+
+export function RoutingHero() {
+  return (
+    <section className="relative h-96 overflow-hidden bg-background text-foreground">
+      <MagnetField className="absolute inset-0" fade="radial" highlightColor="#3b82f6" />
+      <div className="pointer-events-none relative grid h-full place-items-center">
+        <h2 className="text-3xl font-medium">Find your direction.</h2>
+      </div>
+    </section>
+  )
+}
+```
+
+The pointer only reaches the needles where nothing covers them. Add `pointer-events-none` to the content layer, and `pointer-events-auto` to the buttons and links inside it.
+
+## Examples
+
+### Hero
+
+A tighter grid with shorter needles stays quiet behind a heading and one action.
+
+<ComponentPreview name="magnet-field-hero" previewClassName="h-auto min-h-[200px]" />
+
+## Accessibility
+
+The canvas is hidden from screen readers. A still frame shows when the reader prefers reduced motion, and drawing stops while the effect is off screen or the tab is hidden. Without WebGL only the container's background shows.
+
+Keep opacity low behind text, and check contrast where the highlight passes. Don't use the highlight to carry information.
+
+## API reference
+
+<ApiTable>
+  <ApiRow name="gap" type="number" default="26">Distance between needle centers in CSS pixels.</ApiRow>
+  <ApiRow name="needleLength" type="number" default="14">Longest needle in CSS pixels. It never grows past the gap.</ApiRow>
+  <ApiRow name="lineWidth" type="number" default="1.5">Needle thickness in CSS pixels.</ApiRow>
+  <ApiRow name="color" type="string" default='"currentColor"'>Needle color. Any CSS color; `currentColor` follows the text color and theme.</ApiRow>
+  <ApiRow name="opacity" type="number" default="0.4">Needle opacity, from 0 to 1.</ApiRow>
+  <ApiRow name="scale" type="number" default="1">Size of the swirls. Larger values draw more, tighter swirls.</ApiRow>
+  <ApiRow name="speed" type="number" default="1">Animation speed. 0 holds the field still.</ApiRow>
+  <ApiRow name="interactive" type="boolean" default="true">Turns needles toward the pointer.</ApiRow>
+  <ApiRow name="highlightColor" type="string">Color of needles near the pointer. Defaults to `color`.</ApiRow>
+  <ApiRow name="highlightRadius" type="number" default="180">How far the pointer reaches, in CSS pixels.</ApiRow>
+  <ApiRow name="fade" type='"none" | "radial" | "edges" | "top" | "bottom"' default='"none"'>Fades the needles out toward the edges.</ApiRow>
+  <ApiRow name="paused" type="boolean" default="false">Renders one still frame.</ApiRow>
+  <ApiRow name="className" type="string">Class for sizing and positioning the container.</ApiRow>
+  <ApiRow name="children" type="ReactNode">Content layered above the shader.</ApiRow>
+</ApiTable>

@@ -1,0 +1,68 @@
+---
+title: Signal Grid
+description: Draw a thin grid with signals that run along its lines.
+---
+
+<ComponentPreview name="signal-grid-demo" playground />
+
+## Overview
+
+Signal Grid is a grid of hairlines. Now and then a signal runs along one of them and fades behind itself, like traffic on a circuit board. The grid brightens near the pointer.
+
+The lines use your text color on a transparent background, so they follow light and dark themes. Give the signals your brand color with `signalColor`. Use it behind a hero, or at the top of a status or metrics card.<ForReact> For a grid with lit squares, use [Grid Pattern](/docs/animated/grid-pattern).</ForReact>
+
+## Installation
+
+<CommandBlock commands={["honestui"]} />
+
+## Usage
+
+```tsx
+import { SignalGrid } from "honestui/shaders"
+
+export function TracingHero() {
+  return (
+    <section className="relative h-96 overflow-hidden bg-background text-foreground">
+      <SignalGrid className="absolute inset-0" fade="radial" signalColor="#3b82f6" />
+      <div className="pointer-events-none relative grid h-full place-items-center">
+        <h2 className="text-3xl font-medium">Every request, traced.</h2>
+      </div>
+    </section>
+  )
+}
+```
+
+Raise `density` for a busier grid, or set it to 0 for a still one. A still grid with no pointer highlight draws once and redraws only when it resizes.
+
+## Examples
+
+### Status card
+
+A small grid with green signals sits behind an uptime figure. The pointer highlight is off, so the card stays calm.
+
+<ComponentPreview name="signal-grid-status" previewClassName="h-auto min-h-[200px]" />
+
+## Accessibility
+
+The canvas is hidden from screen readers. A still frame shows when the reader prefers reduced motion, and drawing stops while the effect is off screen or the tab is hidden. Without WebGL only the container's background shows.
+
+The signals are decoration. Put the status itself in text, as the card above does.
+
+## API reference
+
+<ApiTable>
+  <ApiRow name="cellSize" type="number" default="48">Size of one grid square in CSS pixels.</ApiRow>
+  <ApiRow name="lineWidth" type="number" default="1">Line thickness in CSS pixels.</ApiRow>
+  <ApiRow name="color" type="string" default='"currentColor"'>Grid line color. Any CSS color; `currentColor` follows the text color and theme.</ApiRow>
+  <ApiRow name="opacity" type="number" default="0.12">Grid line opacity, from 0 to 1.</ApiRow>
+  <ApiRow name="signalColor" type="string">Color of the signals. Defaults to `color`.</ApiRow>
+  <ApiRow name="signalLength" type="number" default="140">Length of a signal's tail in CSS pixels.</ApiRow>
+  <ApiRow name="density" type="number" default="0.4">Share of lines that carry a signal, from 0 to 1.</ApiRow>
+  <ApiRow name="speed" type="number" default="1">How fast the signals travel. 0 holds them still.</ApiRow>
+  <ApiRow name="interactive" type="boolean" default="true">Brightens the grid near the pointer.</ApiRow>
+  <ApiRow name="highlightRadius" type="number" default="200">How far the pointer reaches, in CSS pixels.</ApiRow>
+  <ApiRow name="fade" type='"none" | "radial" | "edges" | "top" | "bottom"' default='"none"'>Fades the grid out toward the edges.</ApiRow>
+  <ApiRow name="paused" type="boolean" default="false">Renders one still frame.</ApiRow>
+  <ApiRow name="className" type="string">Class for sizing and positioning the container.</ApiRow>
+  <ApiRow name="children" type="ReactNode">Content layered above the shader.</ApiRow>
+</ApiTable>

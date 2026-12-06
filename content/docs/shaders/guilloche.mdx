@@ -1,0 +1,69 @@
+---
+title: Guilloche
+description: Draw fine engraved braids, like the patterns on a banknote or a watch dial.
+---
+
+<ComponentPreview name="guilloche-demo" playground />
+
+## Overview
+
+Guilloche weaves thin lines into braids, the way an engraver decorates a banknote, a certificate, or a watch dial. The `rosette` variant draws a round medallion. The `band` variant draws ribbons across the full width. The weave turns slowly, and it twists as the pointer moves across it.
+
+The lines use your text color on a transparent background, so they follow light and dark themes. Use a rosette behind a plan, a seal, or an empty state, and a band across the top of a card or between sections.
+
+## Installation
+
+<CommandBlock commands={["honestui"]} />
+
+## Usage
+
+```tsx
+import { Guilloche } from "honestui/shaders"
+
+export function Certificate() {
+  return (
+    <div className="relative h-96 bg-background text-foreground">
+      <Guilloche className="absolute inset-0" />
+      <div className="pointer-events-none relative grid h-full place-items-center">
+        <h2 className="text-2xl font-medium">Engraved, not printed.</h2>
+      </div>
+    </div>
+  )
+}
+```
+
+`rings` sets how many braids there are, `lines` how many strands each one has, and `petals` how many waves each strand makes. A rosette rounds `petals` to a whole number so each ring closes.
+
+## Examples
+
+### Plan card
+
+A band with a few wide waves gives a pricing card a header without a picture.
+
+<ComponentPreview name="guilloche-plan" previewClassName="h-auto min-h-[200px]" />
+
+## Accessibility
+
+The canvas is hidden from screen readers. A still frame shows when the reader prefers reduced motion, and drawing stops while the effect is off screen or the tab is hidden. Without WebGL only the container's background shows.
+
+Fine lines can shimmer on low-resolution screens. Raise `lineWidth` or lower `lines` if they do, and keep text off the densest part of the weave.
+
+## API reference
+
+<ApiTable>
+  <ApiRow name="variant" type='"rosette" | "band"' default='"rosette"'>A round medallion, or ribbons that run the full width.</ApiRow>
+  <ApiRow name="color" type="string" default='"currentColor"'>Line color. Any CSS color; `currentColor` follows the text color and theme.</ApiRow>
+  <ApiRow name="opacity" type="number" default="0.45">Line opacity, from 0 to 1.</ApiRow>
+  <ApiRow name="lineWidth" type="number" default="1">Line thickness in CSS pixels.</ApiRow>
+  <ApiRow name="rings" type="number" default="3">Number of braids: rings in a rosette, ribbons in a band. From 1 to 4.</ApiRow>
+  <ApiRow name="lines" type="number" default="8">Lines woven into each braid, from 2 to 16.</ApiRow>
+  <ApiRow name="petals" type="number" default="12">Waves around the outer ring, or across the band.</ApiRow>
+  <ApiRow name="amplitude" type="number" default="1">How far each braid swings, from 0 to 2.</ApiRow>
+  <ApiRow name="scale" type="number" default="1">Size of the pattern. 1 fills the shorter side.</ApiRow>
+  <ApiRow name="speed" type="number" default="1">Animation speed. 0 holds the weave still.</ApiRow>
+  <ApiRow name="interactive" type="boolean" default="true">Twists the weave as the pointer moves across it.</ApiRow>
+  <ApiRow name="fade" type='"none" | "radial" | "edges" | "top" | "bottom"' default='"none"'>Fades the lines out toward the edges.</ApiRow>
+  <ApiRow name="paused" type="boolean" default="false">Renders one still frame.</ApiRow>
+  <ApiRow name="className" type="string">Class for sizing and positioning the container.</ApiRow>
+  <ApiRow name="children" type="ReactNode">Content layered above the shader.</ApiRow>
+</ApiTable>

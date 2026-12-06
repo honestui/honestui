@@ -1,0 +1,68 @@
+---
+title: Iso Blocks
+description: Fill a section with a field of blocks that rise and sink, drawn in three flat tones.
+---
+
+<ComponentPreview name="iso-blocks-demo" playground />
+
+## Overview
+
+Iso Blocks draws a field of square blocks seen from above and to one side. The blocks rise and sink slowly, like a city skyline or a bar chart in three dimensions. Each face is one flat tone: the tops are lightest and the two sides are darker. Blocks under the pointer lift.
+
+The blocks use your text color on a transparent background, so they follow light and dark themes. Use it behind a hero, or in a card about storage, usage, or infrastructure.
+
+## Installation
+
+<CommandBlock commands={["honestui"]} />
+
+## Usage
+
+```tsx
+import { IsoBlocks } from "honestui/shaders"
+
+export function StorageHero() {
+  return (
+    <section className="relative h-96 overflow-hidden bg-background text-foreground">
+      <IsoBlocks className="absolute inset-0" fade="top" highlightColor="#3b82f6" />
+      <div className="pointer-events-none relative p-12">
+        <h2 className="text-3xl font-medium">Built block by block.</h2>
+      </div>
+    </section>
+  )
+}
+```
+
+`opacity` sets the top faces; the sides follow from it. Set `depth` to 0 for a flat floor of tiles. Each pixel is drawn from four samples, so on very large surfaces prefer a larger `blockSize`.
+
+## Examples
+
+### Metric card
+
+Small, slow blocks fill the lower half of a card and fade out under the number.
+
+<ComponentPreview name="iso-blocks-metric" previewClassName="h-auto min-h-[200px]" />
+
+## Accessibility
+
+The canvas is hidden from screen readers. A still frame shows when the reader prefers reduced motion, and drawing stops while the effect is off screen or the tab is hidden. Without WebGL only the container's background shows.
+
+The blocks are decoration and don't show data. Keep opacity low behind text.
+
+## API reference
+
+<ApiTable>
+  <ApiRow name="color" type="string" default='"currentColor"'>Block color. Any CSS color; `currentColor` follows the text color and theme.</ApiRow>
+  <ApiRow name="opacity" type="number" default="0.22">Opacity of the top faces, from 0 to 1. The side faces are darker.</ApiRow>
+  <ApiRow name="blockSize" type="number" default="36">Width of one block edge in CSS pixels.</ApiRow>
+  <ApiRow name="depth" type="number" default="2">Height of the tallest blocks, in block widths. From 0 to 4.</ApiRow>
+  <ApiRow name="scale" type="number" default="1">Size of the hills. Larger values draw more, smaller hills.</ApiRow>
+  <ApiRow name="edges" type="number" default="0.5">How strongly the joins between blocks show on the top faces, from 0 to 1.</ApiRow>
+  <ApiRow name="speed" type="number" default="1">Animation speed. 0 holds the blocks still.</ApiRow>
+  <ApiRow name="interactive" type="boolean" default="true">Lifts the blocks under the pointer.</ApiRow>
+  <ApiRow name="highlightColor" type="string">Color of the lifted blocks. Defaults to `color`.</ApiRow>
+  <ApiRow name="highlightRadius" type="number" default="150">How far the pointer reaches, in CSS pixels.</ApiRow>
+  <ApiRow name="fade" type='"none" | "radial" | "edges" | "top" | "bottom"' default='"none"'>Fades the blocks out toward the edges.</ApiRow>
+  <ApiRow name="paused" type="boolean" default="false">Renders one still frame.</ApiRow>
+  <ApiRow name="className" type="string">Class for sizing and positioning the container.</ApiRow>
+  <ApiRow name="children" type="ReactNode">Content layered above the shader.</ApiRow>
+</ApiTable>

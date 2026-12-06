@@ -33,6 +33,11 @@ export const shaders = {
   "dissolve": () => import("../../registry/default/shaders/dissolve").then(module => module.default),
   "shimmer-text": () => import("../../registry/default/shaders/shimmer-text").then(module => module.default),
   "dither-wave": () => import("../../registry/default/shaders/dither-wave").then(module => module.default),
+  "magnet-field": () => import("../../registry/default/shaders/magnet-field").then(module => module.default),
+  "signal-grid": () => import("../../registry/default/shaders/signal-grid").then(module => module.default),
+  "truchet": () => import("../../registry/default/shaders/truchet").then(module => module.default),
+  "guilloche": () => import("../../registry/default/shaders/guilloche").then(module => module.default),
+  "iso-blocks": () => import("../../registry/default/shaders/iso-blocks").then(module => module.default),
   "audio-orb": () => import("../../registry/default/shaders/audio-orb").then(module => module.default),
   "liquid-glass": () => import("../../registry/default/shaders/liquid-glass").then(module => module.default),
 } satisfies EmbedCatalog

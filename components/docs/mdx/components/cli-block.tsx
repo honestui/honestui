@@ -73,7 +73,10 @@ function CliBlock({ commands }: CliBlockProps) {
           ))}
         </div>
         <span className={styles.copy}>
-          <CopyButton code={installCommand} />
+          <CopyButton
+            className="hover:bg-[#e8eeff]! dark:hover:bg-[#e8eeff]!"
+            code={installCommand}
+          />
         </span>
       </div>
     </Tabs>
