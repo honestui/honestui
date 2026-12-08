@@ -55,7 +55,7 @@ The package provides these ES module entry points with TypeScript declarations:
 
 ## Development
 
-You need Node.js 22.13.0 or newer and npm.
+Use Node.js 24 and npm to run the documentation site.
 
 ```bash
 npm install

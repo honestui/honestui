@@ -4,6 +4,16 @@ import honestui from "./package/honestui/package.json";
 
 const nextConfig: NextConfig = {
   reactStrictMode: true,
+  experimental: {
+    // Keep production compilation and page generation within the Vercel build budget.
+    webpackBuildWorker: true,
+    webpackMemoryOptimizations: true,
+    cpus: 1,
+  },
+  typescript: {
+    // The build script checks generated route types before starting the bundler.
+    ignoreBuildErrors: process.env.HONESTUI_BUILD_TYPECHECKED === "1",
+  },
   // The docs pin CDN links to the package version without shipping package.json.
   env: { HONESTUI_VERSION: honestui.version },
   async headers() {

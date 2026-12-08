@@ -14,7 +14,7 @@
   },
   "type": "module",
   "engines": {
-    "node": ">=22.13.0"
+    "node": "24.x"
   },
   "main": "./dist/index.cjs",
   "module": "./dist/index.js",
@@ -50,9 +50,9 @@
   },
   "scripts": {
     "dev": "next dev",
-    "build": "NODE_OPTIONS=--max-old-space-size=8192 next build",
+    "build": "next typegen && npm run typecheck && HONESTUI_BUILD_TYPECHECKED=1 NODE_OPTIONS=--max-old-space-size=4096 next build --webpack",
     "postinstall": "fumadocs-mdx && node scripts/ai/copy-maplibre-worker.mjs",
-    "typecheck": "NODE_OPTIONS=--max-old-space-size=8192 tsc --noEmit",
+    "typecheck": "NODE_OPTIONS=--max-old-space-size=6144 tsc --noEmit",
     "test:e2e": "playwright test",
     "build:package": "npm --prefix package/honestui run build",
     "pack:package": "npm --prefix package/honestui pack",
@@ -64,7 +64,7 @@
     "verify:component-docs": "node scripts/verify-component-docs.mjs",
     "verify:theme-docs": "node scripts/verify-theme-docs.mjs",
     "verify:tokens": "node scripts/verify-token-prefix.mjs",
-    "verify:site": "npm run ai:check && npm run lint && npm run typecheck && npm run verify:docs && npm run verify:ui && npm run verify:tokens && npm run build",
+    "verify:site": "npm run ai:check && npm run lint && npm run verify:docs && npm run verify:ui && npm run verify:tokens && npm run build",
     "verify:release": "npm run verify:site && npm run test:e2e && npm audit",
     "verify:production-docs": "node scripts/verify-production-docs.mjs",
     "verify:production-registry": "node scripts/verify-production-registry.mjs",
