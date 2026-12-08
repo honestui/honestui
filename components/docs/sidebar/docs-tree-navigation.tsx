@@ -1,6 +1,7 @@
 "use client";
 
 import { MARKETING_CATEGORIES } from "@/lib/marketing/catalog";
+import { SAAS_CATEGORIES } from "@/lib/saas/catalog";
 import {
   flattenTree,
   type Root as PageTreeRoot,
@@ -41,6 +42,7 @@ export function DocsTreeNavigation({ tree }: { tree: PageTreeRoot }) {
           page.url === "/docs/ai" ||
           page.url === "/docs/product" ||
           page.url === "/docs/marketing" ||
+          page.url === "/docs/saas" ||
           page.url === "/docs/shaders" ||
           page.url === "/docs/examples"
         )
@@ -134,6 +136,25 @@ export function MarketingTreeNavigation({ tree }: { tree: PageTreeRoot }) {
             page.url.startsWith("/docs/marketing/") && !MARKETING_STARTED_PAGES.has(page.url),
         )
         .map((page) => ({ ...page, name: getMarketingCategoryName(page) })),
+    [pages],
+  );
+
+  return <PageGroup label="Blocks" pages={blockPages} />;
+}
+
+/** The group is already labeled Blocks, so the links use the short names. */
+export function SaasTreeNavigation({ tree }: { tree: PageTreeRoot }) {
+  const pages = useMemo(() => flattenTree(tree.children), [tree.children]);
+  const blockPages = useMemo(
+    () =>
+      pages
+        .filter((page) => page.url.startsWith("/docs/saas/"))
+        .map((page) => ({
+          ...page,
+          name:
+            SAAS_CATEGORIES.find((category) => category.slug === page.url.split("/").pop())?.name ??
+            page.name,
+        })),
     [pages],
   );
 

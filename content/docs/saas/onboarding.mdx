@@ -1,0 +1,77 @@
+---
+title: Onboarding
+metaTitle: React Onboarding Blocks
+description: The first minutes in a workspace.
+---
+
+The first minutes in a new workspace, when people decide whether it is worth their time.
+
+## Workspace setup
+
+A setup form beside a working miniature of the app. The name, monogram and color redraw the sidebar, the primary button and every accent in the miniature; the approval rule redraws each document's approver stack and the route a new request takes; the reminder cadence lands bells on the next two weeks of working days.
+
+<BlockPreview name="onboarding-workspace-setup" />
+
+| Detail | Guidance |
+| --- | --- |
+| Best for | The step after sign-up where a workspace gets its name, look and first approval rule. |
+| Content | Six flat colors, reminder cadences, and the documents and people drawn in the miniature. The miniature is the real Documents page at full size, scaled to fit, so swap in your own rows and it stays faithful. |
+| Optional | `onBack` adds a Back button. The monogram follows the name's initials until someone types their own. The web address under the name is derived from it. |
+| States | Empty name error tied to the field, saving, ready. Colors and cadence are toggle groups (arrow keys move, Enter picks); the rule is a radio group. Whatever changed gets a brief tint in the drawing. The drawing is hidden from screen readers and summed up in one live sentence instead. Reduced motion turns off the avatar and bell transitions. Phones drop the miniature for a compact card with the workspace and the rule; the whole step fits one screen at 390×780. |
+
+## First run
+
+The Documents page before anything is in it. A drop zone sits where rows will appear, and below it a ghosted outline of the stage-grouped list shows where each document will live. Drop a file or try the sample and the first row drops into its stage with its document mark; a checklist rail beside it ticks itself off as you add, send and invite.
+
+<BlockPreview name="onboarding-first-run" />
+
+| Detail | Guidance |
+| --- | --- |
+| Best for | A new workspace's first visit to its main list, when an empty table would say nothing. |
+| Content | The sample document, the approvers an upload is sent to, and the people with their avatar tints. Rows use the same document marks, stage glyphs and approver stacks as the documents table, so the page turns into the real list as it fills. |
+| Optional | `onFilesAdded` receives the files to upload, `onSend` the draft being sent, `onInvite` the email. Any step in the rail can be opened out of order. |
+| States | Dragging a file over the page marks a landing slot in Draft. Uploads show progress, then settle into Draft with a Send button; sending moves the row to In review. Wrong type or over 25 MB shows an error under the drop zone. The sample can be reminded or removed, and empty stages fall back to their ghost rows. The invite field validates its email. Every change is announced. Reduced motion skips the arrival and upload animation. Below 1280px the rail moves above the list and shows only the next step; phones keep the name, status and actions per row. |
+
+## Usage
+
+A block works as soon as it is installed, with the example data you see above. Pass your own data and callbacks to replace it.
+
+```tsx
+import { OnboardingWorkspaceSetup } from "@/components/saas/onboarding-workspace-setup"
+
+<OnboardingWorkspaceSetup />
+```
+
+## API reference
+
+Props you leave out keep the example data. Every block also takes `className`.
+
+### OnboardingWorkspaceSetup
+
+<ApiTable>
+  <ApiRow name="defaultValues" type='Partial<WorkspaceSetupValues>'>Starting name, monogram, color, approvers (1 or 2) and reminder days.</ApiRow>
+  <ApiRow name="colors" type='WorkspaceColor[]'>The colors to choose from, each with a fill and the text color on it. The chosen fill becomes the miniature's accent.</ApiRow>
+  <ApiRow name="reminderOptions" type='number[]'>Reminder cadences on offer, in days. Defaults to 1, 2, 3 and 7.</ApiRow>
+  <ApiRow name="documents" type='PreviewDocument[]'>Documents drawn in the miniature, each with its two approvers in order and how many have approved.</ApiRow>
+  <ApiRow name="people" type='SetupPerson[]'>People in the drawing, with the tint of their initials.</ApiRow>
+  <ApiRow name="me" type='string'>The person setting up. They send the requests in the drawing.</ApiRow>
+  <ApiRow name="today" type='string'>ISO date the drawing treats as today. Reminders count from it.</ApiRow>
+  <ApiRow name="onSubmit" type='(values) => void | Promise<void>'>Called with the settings when the workspace is created.</ApiRow>
+  <ApiRow name="onBack" type='() => void'>Shows a Back button that calls this.</ApiRow>
+  <ApiRow name="className" type='string'>Classes for the root.</ApiRow>
+</ApiTable>
+
+### OnboardingFirstRun
+
+<ApiTable>
+  <ApiRow name="workspace" type='string'>The workspace name used in the copy.</ApiRow>
+  <ApiRow name="sample" type='Omit<FirstRunDocument, "id" | "sample">'>The document Try the sample adds, with its stage and approvals.</ApiRow>
+  <ApiRow name="approvers" type='string[]'>Who approves an uploaded document, in order, once it is sent.</ApiRow>
+  <ApiRow name="people" type='FirstRunPerson[]'>People who can approve, with the tint of their initials.</ApiRow>
+  <ApiRow name="me" type='string'>The signed-in person, for "Waiting on me" and "You are drafting".</ApiRow>
+  <ApiRow name="today" type='string'>ISO date the page treats as today.</ApiRow>
+  <ApiRow name="onFilesAdded" type='(files: File[]) => void'>Called with each accepted file. Upload it here.</ApiRow>
+  <ApiRow name="onSend" type='(document: FirstRunDocument) => void'>Called when a draft is sent for approval.</ApiRow>
+  <ApiRow name="onInvite" type='(email: string) => void'>Called when someone sends an invite from the checklist.</ApiRow>
+  <ApiRow name="className" type='string'>Classes for the root.</ApiRow>
+</ApiTable>

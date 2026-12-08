@@ -1,0 +1,30 @@
+---
+title: SaaS blocks
+metaTitle: React SaaS Blocks
+metaDescription: Twenty-five React and Tailwind blocks for the inside of a SaaS product. App shells, sign-in, onboarding, dashboards, tables, settings, billing, team management, and overlays.
+description: Twenty-five finished sections for the inside of a product, built from Honest UI components, with designed phone layouts and both themes.
+---
+
+A SaaS block is a finished part of an app, such as a sidebar shell, a sign-in screen, or a billing page. Each one works as soon as it is installed: the forms validate, the tables sort, and the numbers add up.
+
+The CLI copies each block into `components/saas`, with the Honest UI components it uses. Blocks read your theme, including its accent color and dark mode.
+
+## Set up once
+
+[Initialize Honest UI](/docs/get-started), then add a block by name.
+
+```bash
+npx honestui@latest add shell-sidebar billing-change-plan
+```
+
+Every example is the same workspace, Recto for Harrow Legal, so blocks fit together on first install. Replace the example data through props.
+
+## All blocks
+
+<BlockGallery collection="saas" />
+
+## Before you ship
+
+1. Replace the example people, documents, and figures with your own data.
+2. Connect the callbacks, such as `onSubmit` and `onInvite`, to your API. Without them a block simulates the result so you can see every state.
+3. Check the copy against your product's words.

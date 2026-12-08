@@ -36,6 +36,11 @@ export function getRegistryLocations() {
       includeInCatalog: true,
     },
     {
+      path: path.join(process.cwd(), "registry/default/saas/blocks"),
+      type: "registry:block" as const,
+      includeInCatalog: true,
+    },
+    {
       path: path.join(process.cwd(), "registry/default/examples"),
       type: "registry:example" as const,
     },

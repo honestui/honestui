@@ -1,6 +1,14 @@
 # Changelog
 
-Changes to the `honestui` npm package. Entries marked unreleased describe work prepared for the next publication.
+Changes to the `honestui` npm package and the Honest UI registry. Entries marked unreleased describe work prepared for the next release.
+
+## 0.9.0 - 2026-12-08
+
+- Added `Truchet`, `Guilloche`, `IsoBlocks`, `MagnetField`, and `SignalGrid` to `honestui/shaders` and the HTML shader embeds.
+- Expanded the hosted Marketing registry from 30 to 55 blocks, with new heroes, feature sections, logo marquees, stats, integrations, process timelines, testimonials, pricing sections, calls to action, and showcases.
+- Added 25 SaaS blocks to the hosted registry, covering app shells, authentication, onboarding, dashboards, records, settings, billing, teams, and overlays.
+- Removed blue rings from pending approver avatars in the SaaS blocks. Fixed the Three-pane shell so open panes meet flush and collapsing Details leaves no divider line. The dividers remain resizable with a pointer or keyboard.
+- Redesigned the landing page and docs navigation, added interactive introductions for Get Started and Theme, and added an Honest UI for Teams page.
 
 ## 0.8.0 - 2026-12-01
 

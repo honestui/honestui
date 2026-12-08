@@ -48,6 +48,32 @@ A slider for a feel and a field for the exact number. The breakdown shows each t
 | Also installs | [Field](/docs/components/field), [Input](/docs/components/input), [Slider](/docs/components/slider) |
 | Goes well with | [Open benefit columns](/docs/marketing/features#open-benefit-columns), [Centered questions](/docs/marketing/faqs#centered-questions) |
 
+## Plan comparison table
+
+A full feature comparison under a plan row that stays at the top of the screen while the table scrolls. Feature groups fold, the column under the pointer is banded, and on a phone one plan at a time sits against the feature names.
+
+<BlockPreview name="pricing-comparison-table" />
+
+| Detail | Guidance |
+| --- | --- |
+| Best for | The page after the plan cards, for buyers checking one specific feature. |
+| Content | Two to four plans, and feature rows in a few named groups. Values are a check, a dash, or a few words. |
+| Optional | A recommended plan, marked with an accent rule and a short label. A `stickyOffset` for a fixed site header. |
+| States | Billing switches between monthly and yearly prices. Each group button reports `aria-expanded`. Below the tablet width a plan switcher picks the column. Highlights and the chevron turn without animation under reduced motion. |
+
+## Membership pass
+
+A single membership shown as the pass it buys: a card engraved edge to edge with a guilloche pattern, beside the price and what it includes. The pattern twists under the pointer and the card leans a few degrees toward it.
+
+<BlockPreview name="pricing-guilloche-pass" />
+
+| Detail | Guidance |
+| --- | --- |
+| Best for | One offer with one price, such as a journal, a club or a yearly pass. |
+| Content | A price and period, three to five things included, and a sentence on billing and cancelling. |
+| Optional | A second action. The name, number and date printed on the pass. |
+| States | The tilt follows a mouse only; touch and keyboard see the card flat, with the pattern drifting slowly. With reduced motion the card does not tilt. |
+
 ## Usage
 
 A block works as soon as it is installed, with the example content you see above. Pass your own content to replace it.
@@ -136,6 +162,38 @@ Props you leave out keep the example content. Every block also takes `title`, `d
   <ApiRow name="contact" type='MarketingAction'>The button above `max`.</ApiRow>
   <ApiRow name="currency" type='string' default='"USD"'>An ISO 4217 currency code.</ApiRow>
   <ApiRow name="locale" type='string' default='"en-US"'>Formats every price.</ApiRow>
+</ApiTable>
+
+### PricingComparisonTable
+
+<ApiTable>
+  <ApiRow name="title" type='ReactNode'>The section heading.</ApiRow>
+  <ApiRow name="description" type='ReactNode'>Shown under the heading.</ApiRow>
+  <ApiRow name="plans" type='ComparisonPlan[]'>Two to four. Each has a `name`, `monthly` and `yearly` prices or a `quote`, a `unit`, an `action`, and an optional `recommended` label.</ApiRow>
+  <ApiRow name="groups" type='ComparisonGroup[]'>Named groups of rows. Values follow the order of `plans`: `true` is a check, `false` a dash, and text is shown as written.</ApiRow>
+  <ApiRow name="defaultBilling" type='"monthly" | "yearly"'>The billing period shown first. Default "yearly".</ApiRow>
+  <ApiRow name="yearlyNote" type='string'>A short note beside the yearly option.</ApiRow>
+  <ApiRow name="stickyOffset" type='string'>Space above the sticky plan row, for a fixed site header. Default "0px".</ApiRow>
+  <ApiRow name="note" type='ReactNode'>A line under the table, such as what prices include.</ApiRow>
+  <ApiRow name="currency" type='string'>ISO currency code. Default "EUR".</ApiRow>
+  <ApiRow name="locale" type='string'>Locale for number formatting. Default "en-IE".</ApiRow>
+  <ApiRow name="id" type='string'>An anchor for links within the page.</ApiRow>
+  <ApiRow name="className" type='string'>Classes for the section.</ApiRow>
+</ApiTable>
+
+### PricingGuillochePass
+
+<ApiTable>
+  <ApiRow name="title" type='ReactNode'>The section heading.</ApiRow>
+  <ApiRow name="description" type='ReactNode'>Shown under the heading.</ApiRow>
+  <ApiRow name="price" type='string'>The price as it should read, with its currency.</ApiRow>
+  <ApiRow name="period" type='string'>What the price covers, such as "a year".</ApiRow>
+  <ApiRow name="includes" type='string[]'>What the membership includes, one line each.</ApiRow>
+  <ApiRow name="actions" type='MarketingAction[]'>One primary action and, at most, one other.</ApiRow>
+  <ApiRow name="note" type='ReactNode'>Billing and cancellation terms, in a sentence or two.</ApiRow>
+  <ApiRow name="pass" type='PassDetails'>What is printed on the pass: `wordmark`, `kind`, `memberName`, `number` and `validUntil`.</ApiRow>
+  <ApiRow name="id" type='string'>An anchor for links within the page.</ApiRow>
+  <ApiRow name="className" type='string'>Classes for the section.</ApiRow>
 </ApiTable>
 
 ### Plan

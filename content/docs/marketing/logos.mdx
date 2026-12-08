@@ -45,6 +45,19 @@ A logo says who. A few words underneath say what for, which helps most when your
 | Optional | The description. |
 | Goes well with | [Asymmetric feature grid](/docs/marketing/features#asymmetric-feature-grid), [Editorial quote grid](/docs/marketing/testimonials#editorial-quote-grid) |
 
+## Logo marquee
+
+A sentence about who uses the product beside two rows of logos that drift in opposite directions. Both rows stop while the pointer or keyboard focus is inside them.
+
+<BlockPreview name="logos-marquee" />
+
+| Detail | Guidance |
+| --- | --- |
+| Best for | A customer strip under a hero, where the number of customers matters more than any one name. |
+| Content | One sentence with a real count, and eight to twelve logos. They are split into two rows. |
+| Optional | A link on each logo, through its `href`. |
+| States | Rows stop on hover and focus. There is no edge fade: the rows start at the column edge and run off the screen edge. With reduced motion the logos sit still in a ruled grid. |
+
 ## Usage
 
 A block works as soon as it is installed, with the example content you see above. Pass your own content to replace it.
@@ -82,4 +95,14 @@ Props you leave out keep the example content. The grid and the customer list als
 
 <ApiTable>
   <ApiRow name="customers" type='{ logo: MarketingLogo; note: string }[]'>Six logos, each with a short note.</ApiRow>
+</ApiTable>
+
+### LogosMarquee
+
+<ApiTable>
+  <ApiRow name="title" type='ReactNode'>The sentence beside the rows. It is the section's heading.</ApiRow>
+  <ApiRow name="logos" type='MarketingLogo[]'>Split into two rows that run in opposite directions.</ApiRow>
+  <ApiRow name="speed" type='number'>Seconds for one row to make a full loop. Higher is slower. Default 48.</ApiRow>
+  <ApiRow name="id" type='string'>An anchor for links within the page.</ApiRow>
+  <ApiRow name="className" type='string'>Classes for the section.</ApiRow>
 </ApiTable>

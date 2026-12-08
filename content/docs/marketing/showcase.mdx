@@ -1,0 +1,68 @@
+---
+title: Showcase blocks
+metaTitle: React Showcase Sections
+description: Projects to look through, on a rail or in panels that open.
+---
+
+Work for studios, agencies, and anyone whose pictures make the case. Each project has a picture, a name, and a line of context.
+
+## Draggable project rail
+
+A rail of projects that starts on the content edge and runs off the right of the screen. Scroll it, drag it with a mouse, or step with the buttons; a counter and a thin line show where you are.
+
+<BlockPreview name="showcase-drag-gallery" />
+
+| Detail | Guidance |
+| --- | --- |
+| Best for | Studio and portfolio home pages, case-study indexes. |
+| Content | Four to eight projects, each with a name, place, discipline, year, and a picture or a code-built tile. |
+| Optional | The description. |
+| States | Cards snap to the content edge. A drag that ends on a card does not open it. Tabbing to a card scrolls it into view. With reduced motion the buttons jump instead of gliding. |
+
+## Expanding project panels
+
+A row of narrow panels, each a project cropped to a strip with its name set on end. Pointing at a panel, focusing it, or tapping it opens it wide to show the project. On a phone the panels stack and open downward.
+
+<BlockPreview name="showcase-expanding-panels" />
+
+| Detail | Guidance |
+| --- | --- |
+| Best for | Studios and portfolios with a few strong projects. |
+| Content | Four to six projects, each with a name, a short description, a meta line, and a picture or a code-built tile. |
+| Optional | The meta line, the link, and the description beside the heading. |
+| States | One panel is always open. Each strip is a button with `aria-expanded`. With reduced motion panels open at once. |
+
+## Usage
+
+A block works as soon as it is installed, with the example content you see above. Pass your own content to replace it.
+
+```tsx
+import { ShowcaseDragGallery } from "@/components/marketing/showcase-drag-gallery"
+
+<ShowcaseDragGallery title="..." />
+```
+
+## API reference
+
+Props you leave out keep the example content. Every block also takes `title`, `id`, and `className`.
+
+### ShowcaseDragGallery
+
+<ApiTable>
+  <ApiRow name="title" type='ReactNode'>The heading.</ApiRow>
+  <ApiRow name="description" type='ReactNode'>One line under the heading.</ApiRow>
+  <ApiRow name="projects" type='GalleryProject[]'>Projects with `name`, `place`, `discipline`, `year`, `href`, and an `image` or a `tile`.</ApiRow>
+  <ApiRow name="id" type='string'>An anchor for links within the page.</ApiRow>
+  <ApiRow name="className" type='string'>Classes for the section.</ApiRow>
+</ApiTable>
+
+### ShowcaseExpandingPanels
+
+<ApiTable>
+  <ApiRow name="title" type='ReactNode'>The heading.</ApiRow>
+  <ApiRow name="description" type='ReactNode'>One or two sentences beside the heading.</ApiRow>
+  <ApiRow name="projects" type='ExpandingProject[]'>Projects with `name`, `description`, `meta`, `link`, and an `image` or a `tile`.</ApiRow>
+  <ApiRow name="defaultOpen" type='number'>The panel open at first, counted from zero.</ApiRow>
+  <ApiRow name="id" type='string'>An anchor for links within the page.</ApiRow>
+  <ApiRow name="className" type='string'>Classes for the section.</ApiRow>
+</ApiTable>

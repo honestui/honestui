@@ -96,6 +96,8 @@ function buildDocsJsonLd(page: DocsPage) {
     crumbs.push({ name: "Product", url: absoluteUrl("/docs/product") });
   } else if (section === "marketing" && page.url !== "/docs/marketing") {
     crumbs.push({ name: "Marketing Blocks", url: absoluteUrl("/docs/marketing") });
+  } else if (section === "saas" && page.url !== "/docs/saas") {
+    crumbs.push({ name: "SaaS Blocks", url: absoluteUrl("/docs/saas") });
   } else if (section === "icons" && page.url !== "/docs/icons") {
     crumbs.push({ name: "Icons", url: absoluteUrl("/docs/icons") });
   } else if (section === "animated" && page.url !== "/docs/animated") {
@@ -165,7 +167,7 @@ export default async function Page(props: { params: Promise<{ slug: string[] }> 
   const MDX = doc.body;
   const links = doc.links;
   const figmaHref = getFigmaPageHref(page.url);
-  const isMarketing = page.slugs[0] === "marketing";
+  const isMarketing = page.slugs[0] === "marketing" || page.slugs[0] === "saas";
   const hero = docsHero(page.slugs);
   const isChangelog = page.url === "/docs/changelog";
   const neighbours = findNeighbour(source.pageTree, page.url);

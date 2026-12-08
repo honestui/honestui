@@ -1,0 +1,108 @@
+---
+title: Dashboards
+metaTitle: React Dashboards Blocks
+description: Where things stand, at a glance.
+---
+
+Where things stand. Every figure says what it is measured against.
+
+## Overview dashboard
+
+Four figures that pick what the chart shows, a chart of this period against the one before, and where documents wait now: each approval stage with its count, how long it holds a document, and who the chosen stage is waiting on. Team, comparison and range apply to everything on the page.
+
+<BlockPreview name="dashboard-overview" />
+
+| Detail | Guidance |
+| --- | --- |
+| Best for | The home page of an approvals or workflow product, where a team checks volume and speed and then chases what is stuck. |
+| Content | Per-team days (requests, decisions, first-pass approvals, median hours to approve, queue at end of day, signatures, typical hours in each stage) and the documents waiting right now, each with a stage, the person who has to act and the date it entered the stage. The example has 182 days for six Harrow Legal teams from a fixed seed, and 34 waiting documents. |
+| Optional | `defaultRange` (7 days, 30 days or 13 weeks, weekly points for 13 weeks), `defaultMetric`, `onRangeChange`, `onNudge`, `people` for names, roles and avatar colors. |
+| States | The selected figure gets a wash tile and drives the chart. Daily ranges plot working days only, on a monotone curve, so weekends do not saw the line; totals still count every day. The comparison steps back whole weeks so weekdays line up, and can be turned off. Today’s point is dashed because it is still counting. Point at the chart, tap it, or focus it and use the arrow keys, Home, End and Escape: a tooltip shows the day, the matching earlier day and the change. The slowest stage is called out in caution color with a bar sized to its time. The dashed loop shows the share sent back for changes. Choosing a stage lists who it waits on, oldest first, with ages past three days in caution color. Nudge marks the person as nudged and announces it. A stage with nothing waiting says so. Motion respects reduced motion. On phones the figures sit two by two, the stages become a vertical line, the tooltip pins to the side away from your finger, and rows keep the name, oldest document, age and an icon nudge. |
+
+## Usage against limits
+
+This month's usage against the plan. The meter closest to its limit leads; its chart draws what was used so far, the forecast to the end of the month, the limit and the day you reach it, and an alert line you drag to set when admins get an email.
+
+<BlockPreview name="dashboard-usage-limits" />
+
+| Detail | Guidance |
+| --- | --- |
+| Best for | A usage page in a metered product: signatures, documents, storage, API calls. |
+| Content | Each meter's limit and what was used each day so far. Running totals such as storage also take `startAt`, the amount held when the month began. The forecast uses the average working day so far, with weekends at a small share (`weekendShare`), so weekends draw flat. |
+| Optional | `breakdown` per meter for "Where it went". `overagePrice` and `pauseLabel` for the choice at the limit. `nextPlanLimit` for the plan note. `onThresholdChange`, `onBehaviorChange` and `onComparePlans` save changes. |
+| States | Meters sort by how far past the limit they will end; a meter that reaches its limit shows the day in the caution color on its tile and on the chart, where the forecast turns to caution past the line. The alert is a slider: drag the line or its handle, or focus the handle and use the arrow keys (5% steps, Page Up and Down for 10%). The chart is a slider too: hover, tap or arrow keys read each day, used or forecast. Every change saves at once and the floating bar offers Undo; changes are announced. Motion follows reduced-motion settings. Phones show the meters two by two, a shorter chart with shorter labels, and the sections stacked. |
+
+## Activity stream
+
+What happened in the workspace over the last 14 days, told as a story. Each day groups its events into runs per document, so "Harrow MSA v4, 4 events" reads top to bottom: stage changes drawn with stage glyphs, approvals with a check, requests for changes in caution, comments quoted. A day-density strip above it jumps to any day, people and kinds filter both the stream and the strip, and new events wait behind an "N new" pill instead of moving the page.
+
+<BlockPreview name="dashboard-activity-stream" />
+
+| Detail | Guidance |
+| --- | --- |
+| Best for | A workspace activity page or an audit-style feed where people ask "what happened to this contract this week". |
+| Content | Events with a time, a person, a document and a kind (approval, stage change, comment, upload), plus the people with their avatar tints and the documents with their type codes. Counts on the strip, the kind toggles and each day header all come from the same events. |
+| Optional | `incoming` feeds live events with a delay; `onOpenDocument` turns run titles into buttons. |
+| States | The strip is a row of day buttons: arrow keys, Home and End move between days, Enter jumps the stream to that day, loading older days first if needed. The day being read is marked on the strip in the accent color, and pending events show as a dashed cap on today's bar. Filters dim the strip to show what matches out of the total; no match shows an empty state with Clear filters. Runs longer than four events fold the earliest ones behind a button. New events slide in with a short tint and are announced. Reduced motion jumps without smooth scrolling and drops the slide. On phones the kind labels shorten and the strip shows date numbers only. |
+
+## Usage
+
+A block works as soon as it is installed, with the example data you see above. Pass your own data and callbacks to replace it.
+
+```tsx
+import { DashboardOverview } from "@/components/saas/dashboard-overview"
+
+<DashboardOverview />
+```
+
+## API reference
+
+Props you leave out keep the example data. Every block also takes `className`.
+
+### DashboardOverview
+
+<ApiTable>
+  <ApiRow name="teams" type='OverviewTeam[]'>Each team’s days, oldest first, all ending today. Needs the longest range plus a whole number of weeks before it for comparisons.</ApiRow>
+  <ApiRow name="documents" type='WaitingDocument[]'>What is waiting right now. Drives the stage counts and the Waiting on list.</ApiRow>
+  <ApiRow name="people" type='OverviewPerson[]'>Names, roles and avatar colors for the people documents wait on.</ApiRow>
+  <ApiRow name="defaultRange" type='"7d" | "30d" | "13w"'>The range shown first. Defaults to 30 days.</ApiRow>
+  <ApiRow name="defaultMetric" type='"requests" | "approve" | "firstPass" | "waiting"'>The figure the chart shows first. Defaults to requests sent.</ApiRow>
+  <ApiRow name="onRangeChange" type='(range) => void'>Called when the range changes.</ApiRow>
+  <ApiRow name="onNudge" type='(person: string, documents: WaitingDocument[]) => void'>Called when someone nudges a person about what is waiting on them.</ApiRow>
+  <ApiRow name="title" type='string'>The page title. Defaults to Overview.</ApiRow>
+  <ApiRow name="workspace" type='string'>The workspace name shown under the title, before today’s date.</ApiRow>
+  <ApiRow name="className" type='string'>Classes for the root.</ApiRow>
+</ApiTable>
+
+### DashboardUsageLimits
+
+<ApiTable>
+  <ApiRow name="meters" type='UsageMeter[]'>The meters: id, label, unit, unitOne, limit, daily, startAt, pace, weekendShare, digits, overagePrice, pauseLabel, nextPlanLimit, breakdown and breakdownLabel.</ApiRow>
+  <ApiRow name="planName" type='string'>The plan the limits come from. Defaults to "Team".</ApiRow>
+  <ApiRow name="nextPlanName" type='string'>The plan with higher limits. Defaults to "Business".</ApiRow>
+  <ApiRow name="workspace" type='string'>The workspace name in the subtitle and headline.</ApiRow>
+  <ApiRow name="month" type='string'>This month, as "2026-12".</ApiRow>
+  <ApiRow name="today" type='number'>Today's day of the month.</ApiRow>
+  <ApiRow name="dayProgress" type='number'>How much of today has gone, 0 to 1. The rest of today is forecast.</ApiRow>
+  <ApiRow name="defaultThreshold" type='number'>The alert, as a share of each limit. Defaults to 0.8.</ApiRow>
+  <ApiRow name="recipients" type='AlertRecipient[]'>Who the alert emails: name and avatar color.</ApiRow>
+  <ApiRow name="defaultBehavior" type='Record<string, "continue" | "pause">'>What each meter does at its limit, by meter id. Defaults to "continue".</ApiRow>
+  <ApiRow name="onThresholdChange" type='(threshold: number) => void'>Called when the alert line is let go, and on Undo.</ApiRow>
+  <ApiRow name="onBehaviorChange" type='(meterId: string, behavior: "continue" | "pause") => void'>Called when a meter's limit choice changes, and on Undo.</ApiRow>
+  <ApiRow name="onComparePlans" type='() => void'>Called from "Compare plans".</ApiRow>
+  <ApiRow name="className" type='string'>Classes for the root.</ApiRow>
+</ApiTable>
+
+### DashboardActivityStream
+
+<ApiTable>
+  <ApiRow name="events" type='ActivityEvent[]'>Everything that happened, any order. Approvals and stage changes can carry `from` and `to` stages; comments carry `text`; uploads carry `version` and `pages`.</ApiRow>
+  <ApiRow name="incoming" type='{ delay: number; event: ActivityEvent }[]'>Events that arrive after the page opens. Each waits behind "N new" until revealed.</ApiRow>
+  <ApiRow name="people" type='ActivityPerson[]'>People who can appear, with the tint of their initials. They become the person filter.</ApiRow>
+  <ApiRow name="documents" type='ActivityDocument[]'>Documents with the type code drawn on their page mark.</ApiRow>
+  <ApiRow name="me" type='string'>The signed-in person, shown as "You".</ApiRow>
+  <ApiRow name="today" type='string'>ISO date of today. The strip shows the 14 days ending here.</ApiRow>
+  <ApiRow name="workspace" type='string'>The workspace name used in the copy.</ApiRow>
+  <ApiRow name="onOpenDocument" type='(document: string) => void'>Called when someone opens a document from a run title.</ApiRow>
+  <ApiRow name="className" type='string'>Classes for the root.</ApiRow>
+</ApiTable>

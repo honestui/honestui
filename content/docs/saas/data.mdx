@@ -1,0 +1,102 @@
+---
+title: Records
+metaTitle: React Records Blocks
+description: Tables, boards, and the page for one record.
+---
+
+Many records at once, and the page for one of them.
+
+## Documents table
+
+Every document grouped by stage, with who it is waiting on and since when. Select rows by click, shift-click or keyboard, and a dark bar rises from the bottom to move, remind, assign approvers, or archive them, with undo.
+
+<BlockPreview name="data-documents-table" />
+
+| Detail | Guidance |
+| --- | --- |
+| Best for | The main list of records in an app, where people triage a queue and act on many rows at once. |
+| Content | Rows with a short type code for the page mark, a stage, an owner, approvers in signing order with their state, an updated date and an optional due date. A `note` replaces the generated status line. |
+| Optional | View tabs (All, Waiting on me, Overdue, Signed) count themselves from the rows. Fold stages shut on load with `defaultCollapsed`. Search covers names and people; the type and sort menus are quiet text controls. |
+| States | Each row says what it is waiting for ("Waiting on Tomás since Thursday"), with days late first in the caution tone. The approver it waits on wears an accent ring, the one who sent it back a caution ring. Hovering a row shows Remind and a menu. Click or shift-click rows; from the keyboard, arrow keys or j/k move, Shift brings rows along, X selects, Esc clears. Stage headers fold and can select their whole group. Actions announce what changed and offer Undo (or ⌘Z) for seven seconds. Each view has its own empty state, and a search with no match offers Clear search. The bar and chevrons animate only when `prefers-reduced-motion` allows it. On phones the list keeps its groups; tap a page mark to start selecting, then tap rows, and approvals show as one tick per approver. |
+
+## Approval board
+
+Documents as cards in four stages, each showing its approvers in signing order and how late it is. Drag a card to another stage, or focus it and carry it with the keyboard. A card moves to Approved only once every approver has approved it, and the board says who is still missing.
+
+<BlockPreview name="data-approval-board" />
+
+| Detail | Guidance |
+| --- | --- |
+| Best for | Seeing where every document is in review and moving work along without breaking the approval rules. |
+| Content | Cards with a document mark and type code, a status line that leads with lateness, the approver avatars (accent ring for whose turn it is, caution ring for who sent it back), approvals given of needed, and the due date. |
+| Optional | A limit on In review, drawn as slots that fill as cards arrive. Past the limit the column says by how much and points to a card that is ready to move on. Views for Waiting on me and Late, with counts. |
+| States | Mouse and pen drag carry the card with a slight lean and open a gap where it will land; the target column takes a faint wash. Over Approved without every approval the gap turns into a dashed lock and the column names who still has to approve; letting go puts the card back and offers a reminder. Every move can be undone from the floating bar or with ⌘Z. Keyboard: arrow keys go between cards, Space picks a card up, the arrow keys carry it, Space drops it, Escape puts it back, Shift with an arrow moves it in one go. Every move is announced. Reduced motion turns off the carry and slide animations. On phones a stage switcher with counts shows one stage at a time, follows a card moved from the keyboard, and each card's menu moves it. Nothing scrolls sideways. |
+
+## Record page
+
+One document on its own page. Its approval path runs across the top, showing where it has been, who has it now and who is next. Below that sit the activity and comments, with the clauses they quote, and a properties panel you edit in place. Every edit shows at once and the path redraws to match.
+
+<BlockPreview name="data-record-detail" />
+
+| Detail | Guidance |
+| --- | --- |
+| Best for | The page a document opens to: what it is waiting for, what happened to it, and changing who owns it, who approves it and when it is due. |
+| Content | A title you can rename in place, the stage, type and page count, and one sentence on what it is waiting for. The path has stations for drafted, sent, each approver in order and the signature, with how long each step took drawn on the line between them. The thread is grouped by day, mixing system lines with comments, and quoted clauses mark the words a version changed. |
+| Optional | Clause quotes on any event. Teams beside names. Your own Remind or Approve button, which changes with whose turn it is. |
+| States | Owner, approver order, due date and tags save optimistically: the change appears at once with "Saving…" beside the label and a line in the thread, then "Saved". If `onDocumentChange` rejects, the old value comes back and the label says it was not saved. Moving an approver up or down changes who holds the document, and the path slides to match. Approvers who already approved are locked in place. Comments post at once (⌘ Enter) and show "Sending…" until saved. The current station sits on a wash tile and its wait so far is in the accent. Lateness is in caution. Reduced motion turns off the slide. On phones the path runs top to bottom, the properties come before the thread, and the row arrows always show. |
+
+## Usage
+
+A block works as soon as it is installed, with the example data you see above. Pass your own data and callbacks to replace it.
+
+```tsx
+import { DataDocumentsTable } from "@/components/saas/data-documents-table"
+
+<DataDocumentsTable />
+```
+
+## API reference
+
+Props you leave out keep the example data. Every block also takes `className`.
+
+### DataDocumentsTable
+
+<ApiTable>
+  <ApiRow name="documents" type='DocumentRow[]'>The rows. Each has an id, name, kind (such as MSA or NDA), stage, owner, approvals, updated date, and optional due date, page count and note.</ApiRow>
+  <ApiRow name="people" type='{ name: string; color: AvatarColor }[]'>People offered by Assign, with the color of their initials once they approve.</ApiRow>
+  <ApiRow name="me" type='string'>The signed-in person, for "Waiting on me" and "Waiting on you". Defaults to Ines Duarte.</ApiRow>
+  <ApiRow name="today" type='string'>The ISO date treated as today, for overdue counts and relative times.</ApiRow>
+  <ApiRow name="defaultCollapsed" type='Stage[]'>Stages folded shut on first load. Defaults to Signed.</ApiRow>
+  <ApiRow name="onNewDocument" type='() => void'>Called by the New document button.</ApiRow>
+  <ApiRow name="onDocumentsChange" type='(documents: DocumentRow[]) => void'>Called after any action or undo, with the new rows.</ApiRow>
+  <ApiRow name="className" type='string'>Classes for the section.</ApiRow>
+</ApiTable>
+
+### DataApprovalBoard
+
+<ApiTable>
+  <ApiRow name="cards" type='BoardCard[]'>The cards, in order. Each has an id, name, type code (`kind`), stage, owner, approvals in signing order, and optionally a due date, page count, note, and `reminded` flag.</ApiRow>
+  <ApiRow name="people" type='Person[]'>People who can approve, with the tint of their initials.</ApiRow>
+  <ApiRow name="me" type='string'>The signed-in person, for "Waiting on me" and "you" in status lines. Defaults to Ines Duarte.</ApiRow>
+  <ApiRow name="reviewLimit" type='number'>Most cards In review should hold at once. Defaults to 4.</ApiRow>
+  <ApiRow name="today" type='string'>The ISO date treated as today, for lateness and relative times.</ApiRow>
+  <ApiRow name="onCardsChange" type='(cards: BoardCard[]) => void'>Called after a card moves or a move is undone, with every card in its new place.</ApiRow>
+  <ApiRow name="onRemind" type='(card: BoardCard, person: string) => void'>Called when a reminder is sent from a card's menu or from a refused move.</ApiRow>
+  <ApiRow name="onNewDocument" type='() => void'>Called by the New document button and the add button on Draft.</ApiRow>
+  <ApiRow name="className" type='string'>Classes for the section.</ApiRow>
+</ApiTable>
+
+### DataRecordDetail
+
+<ApiTable>
+  <ApiRow name="document" type='RecordDocument'>The document: title, type code and name, stage, owner, approvals in signing order (each with state, asked and answered dates, and rounds of changes), due date, tags, pages, version, and the dates it was drafted and sent.</ApiRow>
+  <ApiRow name="events" type='RecordEvent[]'>The thread, oldest first. Each has a type (created, version, sent, changes, approved, comment, asked, reminded, edited), who, when, optional text, and an optional clause quote.</ApiRow>
+  <ApiRow name="people" type='Person[]'>People who can own or approve, with their team and the tint of their initials.</ApiRow>
+  <ApiRow name="me" type='string'>The signed-in person. Defaults to Ines Duarte.</ApiRow>
+  <ApiRow name="now" type='string'>The ISO date and time the page treats as now.</ApiRow>
+  <ApiRow name="onDocumentChange" type='(document: RecordDocument) => void | Promise<void>'>Saves a property change. Return a promise that rejects to undo the change and show that it failed.</ApiRow>
+  <ApiRow name="onComment" type='(text: string) => void | Promise<void>'>Called when a comment is posted. A rejected promise puts the text back in the box.</ApiRow>
+  <ApiRow name="onRemind" type='(person: string) => void'>Called when the waiting approver is reminded.</ApiRow>
+  <ApiRow name="onBack" type='() => void'>Called by the Documents link above the title.</ApiRow>
+  <ApiRow name="className" type='string'>Classes for the section.</ApiRow>
+</ApiTable>

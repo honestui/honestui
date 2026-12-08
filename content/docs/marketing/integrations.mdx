@@ -1,0 +1,72 @@
+---
+title: Integration blocks
+metaTitle: React Integration Sections
+description: What the product connects to, as a diagram or a searchable directory.
+---
+
+Show the tools a product works with. Use the hub when a few connections tell the story, and the directory when people come looking for one by name.
+
+## Integration hub
+
+The product in the middle and the tools it connects to on either side, joined by lines that carry a pulse. Hover or focus a tool to light its line and read what it syncs.
+
+<BlockPreview name="integrations-hub" />
+
+| Detail | Guidance |
+| --- | --- |
+| Best for | Showing that the product sits between tools people already use, with one concrete sentence per tool. |
+| Content | A title, a description, the product mark, and three or four tools on each side, each with a mark and one sentence. |
+| Optional | `hint` is shown under the diagram until a tool is chosen. Swap the example marks for real logos you have the right to use. |
+| States | Tools are buttons, so keyboard focus works like hover. The caption is announced. Below a tablet the diagram becomes a list with every caption in view. Without motion, the lines stay and the pulses stop. |
+
+## Searchable integration directory
+
+A shelf of integration tiles beside a panel for the one you pick. The panel draws the tool and the product joined by a line, says what moves between them, and offers the connect button. Search and category filters narrow the shelf in place.
+
+<BlockPreview name="integrations-directory" />
+
+| Detail | Guidance |
+| --- | --- |
+| Best for | An integrations page, or a section with more than a dozen tools. |
+| Content | A title, a description, the categories, and for each integration a mark, a name, one line, a category and an Install or Docs link. |
+| Optional | `flows` sets the line per category in the panel. `request` sets where the empty state sends people. |
+| States | Search matches names, lines and categories as you type. The count is announced. The selected tile turns ink and the panel follows it; when a filter hides the selection, the panel shows the first match. The empty state has a request link and a button that clears the search. On a phone the panel sits above the shelf and a tap scrolls back to it. |
+
+## Usage
+
+A block works as soon as it is installed, with the example content you see above. Pass your own content to replace it.
+
+```tsx
+import { IntegrationsHub } from "@/components/marketing/integrations-hub"
+
+<IntegrationsHub title="..." />
+```
+
+## API reference
+
+Props you leave out keep the example content. Every block also takes `title`, `id`, and `className`.
+
+### IntegrationsHub
+
+<ApiTable>
+  <ApiRow name="title" type='ReactNode'>The section heading.</ApiRow>
+  <ApiRow name="description" type='ReactNode'>One or two sentences under the heading.</ApiRow>
+  <ApiRow name="product" type='{ name: string; mark: ReactNode }'>The mark in the middle tile.</ApiRow>
+  <ApiRow name="tools" type='{ name: string; mark: ReactNode; syncs: string; side: "in" | "out" }[]'>`in` tools sit on the left and send to the product; `out` tools sit on the right.</ApiRow>
+  <ApiRow name="hint" type='string'>Shown under the diagram until a tool is chosen.</ApiRow>
+  <ApiRow name="id" type='string'>An anchor for links within the page.</ApiRow>
+  <ApiRow name="className" type='string'>Classes for the section.</ApiRow>
+</ApiTable>
+
+### IntegrationsDirectory
+
+<ApiTable>
+  <ApiRow name="title" type='ReactNode'>The section heading.</ApiRow>
+  <ApiRow name="description" type='ReactNode'>Set beside the heading on wide screens.</ApiRow>
+  <ApiRow name="categories" type='string[]'>The filter labels, in order. "All" is added in front.</ApiRow>
+  <ApiRow name="integrations" type='{ name: string; mark: ReactNode; description: string; category: string; action: MarketingLink }[]'>Each `category` must match one of `categories`.</ApiRow>
+  <ApiRow name="flows" type='Record<string, string>'>One line per category on what moves between the tool and the product.</ApiRow>
+  <ApiRow name="request" type='MarketingLink'>Where the empty state sends people to ask for a missing integration.</ApiRow>
+  <ApiRow name="id" type='string'>An anchor for links within the page.</ApiRow>
+  <ApiRow name="className" type='string'>Classes for the section.</ApiRow>
+</ApiTable>

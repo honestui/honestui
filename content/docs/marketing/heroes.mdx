@@ -50,6 +50,58 @@ The headline carries the page. The paragraph sits in the last four columns, on t
 | States | A short entrance on load. |
 | Goes well with | [Editorial navigation](/docs/marketing/navigation#editorial-navigation), [Signature quote](/docs/marketing/testimonials#signature-quote), [Studio footer](/docs/marketing/footers#studio-footer) |
 
+## Responsive weight headline
+
+A very large headline set in the variable display face. Each letter takes its weight from the pointer's distance, so the line thickens where you look and settles back when the pointer leaves.
+
+<BlockPreview name="hero-weight-field" />
+
+| Detail | Guidance |
+| --- | --- |
+| Best for | The first screen of a studio, agency, or portfolio site, where the words are the picture. |
+| Content | A headline of six to twelve words, one sentence, and up to two text links. |
+| Optional | The description, the links, and the caption row between rules. |
+| States | Letters near a mouse pointer grow heavier with a smooth falloff and ease back on leave. Lines are fixed at the resting weight, so a heavier word never reflows the text. Touch and reduced motion keep the resting weight. |
+
+## Dithered image hero
+
+A full-bleed image drawn in two tones of ink and paper. A round lens follows the pointer and shows the photograph inside it. The headline sits on a flat paper bar at the bottom left.
+
+<BlockPreview name="hero-dither-reveal" />
+
+| Detail | Guidance |
+| --- | --- |
+| Best for | Studios, venues, and places with one strong photograph. |
+| Content | A headline under nine words, one sentence, up to two actions, and a wide image. |
+| Optional | The description and the second action. |
+| States | The lens follows a mouse pointer and returns to its resting point when the pointer leaves. With touch or a keyboard it stays on the resting point. Reduced motion moves the lens without easing. The photograph shows until the dither has drawn. |
+
+## Hero with switchable views
+
+A left-aligned headline whose last word names the product view below it. A segmented control switches between Draft, Review and Sign-off; the word rolls to match and the frame crossfades.
+
+<BlockPreview name="hero-scene-switch" />
+
+| Detail | Guidance |
+| --- | --- |
+| Best for | A product with a few distinct stages or modes that each have a screen worth showing. |
+| Content | A headline that reads as a sentence with each view's word at the end, a short description, two actions, and two to four views. |
+| Optional | `interval` for the autoplay timing. Each view takes your own scene and its description. |
+| States | Views advance every five seconds, with a thin accent line under the active segment showing the time left. Any click, key press or focus inside the control stops the timer for good. With reduced motion there is no autoplay and no roll; the word and the frame change at once. The current view's description is announced politely. |
+
+## Developer hero with install command
+
+A split hero for a developer product. The left side has a copyable install command with a tab for each package manager; the right side is a dark terminal that types the install, an API call and its JSON response.
+
+<BlockPreview name="hero-install-command" />
+
+| Detail | Guidance |
+| --- | --- |
+| Best for | An API or SDK whose first step is a package install and whose value shows in one call. |
+| Content | A short headline, a description, one command per package manager, the call as a few lines of code, and the response it returns. |
+| Optional | A link to the reference, a note on supported runtimes, and the file name in the terminal's title bar. |
+| States | Copy writes the selected command to the clipboard and reads Copied for two seconds. The terminal starts typing when it scrolls into view and follows the selected package manager; Replay runs it again. With reduced motion the terminal shows its finished output and Replay is hidden. Screen readers get the full output as text. |
+
 ## Usage
 
 A block works as soon as it is installed, with the example content you see above. Pass your own content to replace it.
@@ -99,4 +151,59 @@ Props you leave out keep the example content. Every block also takes `title`, `d
   <ApiRow name="links" type='MarketingLink[]'>Text links under the paragraph.</ApiRow>
   <ApiRow name="image" type='MarketingImage'>The wide image, with an optional mobile crop.</ApiRow>
   <ApiRow name="caption" type='[ReactNode, ReactNode?]'>One or two short facts under the image.</ApiRow>
+</ApiTable>
+
+### HeroWeightField
+
+<ApiTable>
+  <ApiRow name="title" type='string'>The headline. Screen readers get it as one heading.</ApiRow>
+  <ApiRow name="description" type='React.ReactNode'>One sentence, set in the right-hand columns.</ApiRow>
+  <ApiRow name="links" type='MarketingLink[]'>Text links under the description.</ApiRow>
+  <ApiRow name="caption" type='string[]'>Small facts between two rules, such as a place and a year.</ApiRow>
+  <ApiRow name="baseWeight" type='number'>The resting weight, from 100 to 900. Defaults to 400.</ApiRow>
+  <ApiRow name="peakWeight" type='number'>The weight right under the pointer. Defaults to 800.</ApiRow>
+  <ApiRow name="reach" type='number'>How far the pointer reaches, as a share of the headline's width. Defaults to 0.25.</ApiRow>
+  <ApiRow name="id" type='string'>An anchor for links within the page.</ApiRow>
+  <ApiRow name="className" type='string'>Classes for the section.</ApiRow>
+</ApiTable>
+
+### HeroDitherReveal
+
+<ApiTable>
+  <ApiRow name="title" type='React.ReactNode'>The headline.</ApiRow>
+  <ApiRow name="description" type='React.ReactNode'>One sentence under the headline.</ApiRow>
+  <ApiRow name="actions" type='MarketingAction[]'>Up to two actions. The first is the primary one.</ApiRow>
+  <ApiRow name="image" type='MarketingImage'>Shown in two tones and as a photograph under the lens. Cropped from the center.</ApiRow>
+  <ApiRow name="lensSize" type='number'>Diameter of the lens in pixels. Defaults to 220.</ApiRow>
+  <ApiRow name="focus" type='{ x: number; y: number }'>Where the lens rests, in percent of the image.</ApiRow>
+  <ApiRow name="cellSize" type='number'>Size of one dither cell in pixels. Defaults to 3.</ApiRow>
+  <ApiRow name="id" type='string'>An anchor for links within the page.</ApiRow>
+  <ApiRow name="className" type='string'>Classes for the section.</ApiRow>
+</ApiTable>
+
+### HeroSceneSwitch
+
+<ApiTable>
+  <ApiRow name="title" type='ReactNode'>The headline before the word that changes.</ApiRow>
+  <ApiRow name="description" type='ReactNode'>One or two sentences beside the headline.</ApiRow>
+  <ApiRow name="actions" type='MarketingAction[]'>Button links. The first is the primary one.</ApiRow>
+  <ApiRow name="views" type='SceneSwitchView[]'>Two to four views, each with `label`, `word`, `description`, `scene` and `sceneLabel`.</ApiRow>
+  <ApiRow name="interval" type='number'>Milliseconds each view stays before the next. Default 5000.</ApiRow>
+  <ApiRow name="id" type='string'>An anchor for links within the page.</ApiRow>
+  <ApiRow name="className" type='string'>Classes for the section.</ApiRow>
+</ApiTable>
+
+### HeroInstallCommand
+
+<ApiTable>
+  <ApiRow name="title" type='ReactNode'>The headline.</ApiRow>
+  <ApiRow name="description" type='ReactNode'>One or two sentences under the headline.</ApiRow>
+  <ApiRow name="commands" type='InstallCommand[]'>One `{ manager, command }` per package manager. The first is selected.</ApiRow>
+  <ApiRow name="link" type='MarketingLink'>A text link under the command.</ApiRow>
+  <ApiRow name="note" type='ReactNode'>A short line under the link, such as supported runtimes.</ApiRow>
+  <ApiRow name="call" type='string[]'>The code typed after the install, one string per line.</ApiRow>
+  <ApiRow name="response" type='string[]'>The response printed line by line after the call.</ApiRow>
+  <ApiRow name="fileName" type='string'>The file name in the terminal's title bar.</ApiRow>
+  <ApiRow name="id" type='string'>An anchor for links within the page.</ApiRow>
+  <ApiRow name="className" type='string'>Classes for the section.</ApiRow>
 </ApiTable>

@@ -47,6 +47,45 @@ Logos work as tabs. Each story has a quote, a person, a picture, and one measure
 | Also installs | [Tabs](/docs/components/tabs) |
 | Goes well with | [Quiet logo row](/docs/marketing/logos#quiet-logo-row), [Contained action panel](/docs/marketing/ctas#contained-action-panel) |
 
+## Scrolling quote wall
+
+Columns of quote cards drift up and down at a reading pace inside a window ruled top and bottom. They stop under the pointer or keyboard focus, and a Pause button stops them until it is pressed again.
+
+<BlockPreview name="testimonials-quote-wall" />
+
+| Detail | Guidance |
+| --- | --- |
+| Best for | Showing breadth: many short endorsements from different roles and companies. |
+| Content | Nine or more quotes of mixed length, each with a name, role and company. |
+| Optional | Portraits on each person. Without one, their initials are shown. |
+| States | Three columns on a wide screen, two on a tablet, one on a phone. Motion stops on hover, focus, or the Pause button. With reduced motion the columns are still and the window scrolls like any other box. |
+
+## Quote card stack
+
+Quotes on a stack of cards beside the heading. Swipe or drag the top card away, use the arrow keys on the focused stack, or step with the buttons and their counter.
+
+<BlockPreview name="testimonials-card-stack" />
+
+| Detail | Guidance |
+| --- | --- |
+| Best for | A handful of strong quotes, each given the full card and a large type size. |
+| Content | Four to eight quotes of one to three sentences, each with a person and their company's logo. |
+| Optional | A description under the heading. |
+| States | The counter is announced when it changes. Two cards show behind the top one. With reduced motion the cards swap with a short fade and cannot be dragged. |
+
+## Quote that reads on scroll
+
+One long client quote, set large across nine columns. As it scrolls up the screen its words darken one by one, and it is fully dark by the time it reaches the middle.
+
+<BlockPreview name="testimonials-scroll-highlight" />
+
+| Detail | Guidance |
+| --- | --- |
+| Best for | One quote worth slowing down for, between two busier sections. |
+| Content | A quote of forty to sixty words, a name, a role, and an organization. |
+| Optional | The link and the portrait. |
+| States | Uses scroll-driven CSS where the browser has it and a small script where it does not. Screen readers hear the quote once, as plain text. With reduced motion the quote is dark from the start. |
+
 ## Usage
 
 A block works as soon as it is installed, with the example content you see above. Pass your own content to replace it.
@@ -84,4 +123,36 @@ Props you leave out keep the example content. The grid and the stories also take
 
 <ApiTable>
   <ApiRow name="stories" type='CustomerStory[]'>Three to five, each with an `id`, `logo`, `quote`, `person`, `image`, and optional `outcome` and `link`.</ApiRow>
+</ApiTable>
+
+### TestimonialsQuoteWall
+
+<ApiTable>
+  <ApiRow name="title" type='ReactNode'>The section heading.</ApiRow>
+  <ApiRow name="description" type='ReactNode'>Set beside the heading on a wide screen.</ApiRow>
+  <ApiRow name="quotes" type='WallQuote[]'>Each has a `quote` and a `person`. Nine or more, of mixed length, so the columns fall out of step.</ApiRow>
+  <ApiRow name="speed" type='number'>Seconds for one column to make a full loop. Higher is slower. Default 90.</ApiRow>
+  <ApiRow name="id" type='string'>An anchor for links within the page.</ApiRow>
+  <ApiRow name="className" type='string'>Classes for the section.</ApiRow>
+</ApiTable>
+
+### TestimonialsCardStack
+
+<ApiTable>
+  <ApiRow name="title" type='ReactNode'>The section heading.</ApiRow>
+  <ApiRow name="description" type='ReactNode'>A short paragraph under the heading.</ApiRow>
+  <ApiRow name="quotes" type='StackQuote[]'>Each has a `quote`, a `person` and a `logo`. Quotes of one to three sentences fit the card best.</ApiRow>
+  <ApiRow name="id" type='string'>An anchor for links within the page.</ApiRow>
+  <ApiRow name="className" type='string'>Classes for the section.</ApiRow>
+</ApiTable>
+
+### TestimonialsScrollHighlight
+
+<ApiTable>
+  <ApiRow name="title" type='string'>A heading for screen readers only.</ApiRow>
+  <ApiRow name="quote" type='string'>Plain text. Each word darkens in turn.</ApiRow>
+  <ApiRow name="person" type='MarketingPerson'>Who said it.</ApiRow>
+  <ApiRow name="link" type='MarketingLink | null'>A link to the project. Pass `null` to leave it out.</ApiRow>
+  <ApiRow name="id" type='string'>An anchor for links within the page.</ApiRow>
+  <ApiRow name="className" type='string'>Classes for the section.</ApiRow>
 </ApiTable>

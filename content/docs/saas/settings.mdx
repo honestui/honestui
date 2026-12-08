@@ -1,0 +1,131 @@
+---
+title: Settings
+metaTitle: React Settings Blocks
+description: Profile, notifications, keys, and security.
+---
+
+The pages people visit rarely and need to understand at once.
+
+## Profile settings
+
+A profile page with a live preview beside it: your approval on a document and your row in the approver list redraw as you change your name, title, photo or initials color, time zone, date format, and clock. Edits wait in a bar until you save, discard, or undo them.
+
+<BlockPreview name="settings-profile" />
+
+| Detail | Guidance |
+| --- | --- |
+| Best for | The personal settings page of a product where people see each other's names, titles, and times, such as approvals, reviews, or assignments. |
+| Content | The saved profile, a list of time zones (cities), two or three colleagues for the approver list, the document and requester named in the preview, and a fixed "now" for the clock and date examples. |
+| Optional | Pass `onSave` to store the profile and `onVerifyEmail` to send the confirmation link. Without them the block waits briefly and saves locally. Change `documentName`, `requester`, and `colleagues` to match your product. |
+| States | Changed fields get a dot, and the parts of the preview they change are underlined. While there are edits, a Saved / Edited switch on the preview compares before and after. The bar counts the changes, saves with the button or ⌘S / Ctrl+S, then shows Saved with Undo for a few seconds. Discard puts every field back. Drop an image on the photo row, or click the circle, to use a photo; a file that isn't an image, or is over 4 MB, is refused with a message. Without a photo, six initials colors are offered as a radio group. A new email waits for confirmation, with Send again and Cancel change. An empty name or a malformed email blocks Save and is tied to its field. On wide screens the preview stays in view beside the form; below that it sits above the form, and on phones the fields stack under their labels. Under reduced motion nothing slides. |
+
+## Notification settings
+
+A notifications page with tomorrow drawn beside it: each event picks its channels, quiet hours are a shaded day you drag from either end, and the preview reorders tomorrow's notifications by when and where they would land. Edits wait in a bar until you save, discard, or undo them.
+
+<BlockPreview name="settings-notifications" />
+
+| Detail | Guidance |
+| --- | --- |
+| Best for | The personal notification page of a product that sends work to people (approvals, reviews, assignments) across email, chat, and an in-app inbox. |
+| Content | Events with a group, name, and one-line description; the saved channels per event and quiet hours (start, end, days); a handful of notifications expected tomorrow, each with a time, event, person, and text; the email address and Slack workspace. |
+| Optional | Pass `onSave` to store the settings and `onSlackChange` to connect or disconnect Slack. Without them the block waits briefly and saves locally. Swap `upcoming` for a real forecast of tomorrow, or a representative day. |
+| States | Each event's channels are a multi-select toggle group; turning every channel off says so in the row and lists the event under "Not sent" in the preview. Quiet hours are a 24-hour strip: drag either end (snaps to 15 minutes; both quiet and open time stay at least 3 hours), or focus an end and use the arrow keys (15 minutes) or Page Up / Page Down (an hour). Dots on the strip are tomorrow's notifications, hollow when they would be held. Turning quiet hours off dims the strip; dropping tomorrow's weekday from the days lets everything through. The preview re-sorts with a short move (none under reduced motion), underlines times and channels that differ from the saved settings, and has a Saved / Edited switch while there are edits. Disconnecting Slack disables its toggles and drops Slack from the preview. The bar names the change, saves with the button or ⌘S / Ctrl+S, then offers Undo for a few seconds. On phones the preview sits above the form and the toggle groups go full width. |
+
+## API keys
+
+A keys page grouped by environment, where every key shows its scopes and two weeks of requests as a small bar chart. Choose a key to see its days, last calls, and where it was last used; create one and see it once, rotate it with an overlap, or revoke it by typing its name.
+
+<BlockPreview name="settings-api-keys" />
+
+| Detail | Guidance |
+| --- | --- |
+| Best for | The developer or integrations page of a product with a public API, where people need to know which keys are in use before they rotate or revoke them. |
+| Content | Keys with name, environment (live or test), visible prefix, scopes, who made it and when, last use and where from, expiry, 14 days of request counts, and a few recent calls. Revoked keys keep their history. |
+| Optional | Pass `onCreate` and `onRotate` to return real secrets, and `onRevoke` to revoke on the server. Without them the block makes a random secret after a short wait. |
+| States | Live keys have a solid mark, test keys a dashed one, revoked keys fade into their own group. Keys that expire within 30 days, sit unused, or are mid-rotation carry a caution line, and the summary counts them. The selected key's bars turn accent; its detail chart reads each day on hover or with the arrow keys, Home and End. Create checks for a name and a scope (Admin includes the rest) and picks an environment and expiry. The new secret is shown once with Copy; Done, Escape, or the close button before copying asks "Close anyway" instead of closing. If the clipboard is blocked, the key is selected for ⌘C / Ctrl+C. Rotate keeps the old secret working for none, 1 hour, 24 hours, or 7 days, then reveals the new one the same way. Revoke shows the key's recent traffic and stays disabled until its name is typed. On wide screens the detail stays in view beside the list; below that it opens under the chosen row, and on phones the bars move under the name. |
+
+## Security settings
+
+A security page that leads with how protected the account is: four checks (two-step sign-in, passkeys, recovery codes, devices), a verdict, and the one step worth taking next. Below it you set up two-step sign-in, manage passkeys, sign out of devices, and leave or delete with a typed confirmation.
+
+<BlockPreview name="settings-security" />
+
+| Detail | Guidance |
+| --- | --- |
+| Best for | The personal security page of any product with accounts that matter, where people should see at a glance what protects them and what doesn't. |
+| Content | Passkeys (name, added, last used), signed-in devices (device, kind, location, last active in words, days idle, which one is this device), whether two-step sign-in is on, the workspace name, who takes over your documents, and how many you own and are waiting on. |
+| Optional | Pass `onVerifyCode` to check authenticator codes, `onAddPasskey` to register a real passkey, `onSignOut`, `onLeaveWorkspace`, and `onDeleteAccount`. Without them the block waits briefly and acts locally; the example accepts any code except 000000. |
+| States | The summary counts what's on, says Needs work, Mostly protected, or Well protected, and marks each check with a filled check or a dashed ring (caution when it needs you, grey when it waits on something else). Each check jumps to its row. The next step follows the gaps in order (turn on two-step sign-in, save recovery codes, sign out of a device unseen for two weeks, add a passkey) and becomes "Nothing to do" when everything is on. Setup shows a code and key, takes six digits (wrong code is explained and the field refocused), then offers recovery codes to download or copy; only that counts them as saved. Turning two-step off and removing a passkey ask first. This device has an accent mark and no sign-out; other devices sign out one by one or all at once after a confirmation that lists them. Leave and delete list their consequences and stay disabled until you type the word. A status bar confirms each action. On wide screens the summary stays in view beside the settings; on phones it comes first, devices drop the country, and the irreversible buttons sit under their descriptions. |
+
+## Usage
+
+A block works as soon as it is installed, with the example data you see above. Pass your own data and callbacks to replace it.
+
+```tsx
+import { SettingsProfile } from "@/components/saas/settings-profile"
+
+<SettingsProfile />
+```
+
+## API reference
+
+Props you leave out keep the example data. Every block also takes `className`.
+
+### SettingsProfile
+
+<ApiTable>
+  <ApiRow name="profile" type='ProfileValues'>The saved values: photo, color, name, email, title, timeZone, dateFormat, clock.</ApiRow>
+  <ApiRow name="timeZones" type='{ value: string; label: string }[]'>IANA zones with a city label, offered in the time zone search.</ApiRow>
+  <ApiRow name="colleagues" type='Colleague[]'>Other people in the preview's approver list, each with name, title, color, timeZone, and city.</ApiRow>
+  <ApiRow name="documentName" type='string'>The document your approval appears on in the preview.</ApiRow>
+  <ApiRow name="requester" type='string'>Who asked for your approval in the preview.</ApiRow>
+  <ApiRow name="now" type='Date'>The moment the preview, clock, and date examples show.</ApiRow>
+  <ApiRow name="onSave" type='(values: ProfileValues) => Promise<void> | void'>Saves the profile. Also called with the previous values on Undo. The bar shows Saving until it resolves.</ApiRow>
+  <ApiRow name="onVerifyEmail" type='(email: string) => Promise<void> | void'>Sends a confirmation link to a new address.</ApiRow>
+  <ApiRow name="className" type='string'>Classes for the root.</ApiRow>
+</ApiTable>
+
+### SettingsNotifications
+
+<ApiTable>
+  <ApiRow name="events" type='NotificationEvent[]'>Events with id, group, name, and description. Groups become section headings, in order.</ApiRow>
+  <ApiRow name="defaultValue" type='NotificationSettingsValue'>The saved settings: `channels` (event id to `"email" | "slack" | "app"` list) and `quietHours` (`enabled`, `start` and `end` in minutes after midnight, `days` with 0 as Monday).</ApiRow>
+  <ApiRow name="upcoming" type='UpcomingNotification[]'>Tomorrow's expected notifications: id, `at` in minutes after midnight, event id, optional `from` person (name and avatar color), and text.</ApiRow>
+  <ApiRow name="tomorrowDay" type='number'>Tomorrow's weekday, 0 for Monday. Decides whether quiet hours apply in the preview.</ApiRow>
+  <ApiRow name="tomorrowLabel" type='string'>The date shown on the preview, such as "Tuesday 8 December".</ApiRow>
+  <ApiRow name="email" type='string'>Where email goes.</ApiRow>
+  <ApiRow name="slackWorkspace" type='string | null'>The Slack workspace messages come from, or null when Slack isn't connected.</ApiRow>
+  <ApiRow name="onSave" type='(value: NotificationSettingsValue) => Promise<void> | void'>Saves the settings. Also called with the previous settings on Undo.</ApiRow>
+  <ApiRow name="onSlackChange" type='(connected: boolean) => Promise<void> | void'>Connects or disconnects Slack. The button shows a spinner until it resolves.</ApiRow>
+  <ApiRow name="className" type='string'>Classes for the root.</ApiRow>
+</ApiTable>
+
+### SettingsApiKeys
+
+<ApiTable>
+  <ApiRow name="keys" type='ApiKey[]'>The keys: id, name, environment, prefix, scopes, createdBy, createdAt, lastUsed, lastFrom, expires, expiresInDays, activity (14 daily counts, oldest first), calls, revoked, retiring.</ApiRow>
+  <ApiRow name="currentUser" type='string'>Who is signed in. New and revoked keys are credited to them.</ApiRow>
+  <ApiRow name="onCreate" type='(input: CreateInput) => Promise<string> | string'>Makes a key from name, environment, scopes, and expiresInDays. Return the full secret; the page shows it once.</ApiRow>
+  <ApiRow name="onRotate" type='(key: ApiKey, overlapHours: number) => Promise<string> | string'>Makes a new secret for a key. Return it; the old one should keep working for overlapHours.</ApiRow>
+  <ApiRow name="onRevoke" type='(key: ApiKey) => Promise<void> | void'>Revokes a key after it is confirmed.</ApiRow>
+  <ApiRow name="className" type='string'>Classes for the root.</ApiRow>
+</ApiTable>
+
+### SettingsSecurity
+
+<ApiTable>
+  <ApiRow name="passkeys" type='Passkey[]'>Passkeys with id, name, added, and lastUsed (null if never used).</ApiRow>
+  <ApiRow name="sessions" type='Session[]'>Signed-in devices with id, device, kind (laptop, phone, desktop), location, lastActive, idleDays, and current for this device. 14 or more idle days reads as stale.</ApiRow>
+  <ApiRow name="defaultTwoStep" type='boolean'>Whether two-step sign-in starts on (with recovery codes counted as saved).</ApiRow>
+  <ApiRow name="workspaceName" type='string'>The workspace named in Leave.</ApiRow>
+  <ApiRow name="successor" type='string'>Who takes over your documents and pending approvals if you leave or delete.</ApiRow>
+  <ApiRow name="documentsOwned" type='number'>How many documents you own, for the leave warning.</ApiRow>
+  <ApiRow name="documentsWaiting" type='number'>How many approvals are waiting on you, for the leave warning.</ApiRow>
+  <ApiRow name="onVerifyCode" type='(code: string) => Promise<boolean> | boolean'>Checks a six-digit code from the authenticator app.</ApiRow>
+  <ApiRow name="onAddPasskey" type='() => Promise<string | null> | string | null'>Registers a passkey. Return its name, or null if the person cancelled.</ApiRow>
+  <ApiRow name="onSignOut" type='(sessionIds: string[]) => Promise<void> | void'>Signs out of one or more devices.</ApiRow>
+  <ApiRow name="onLeaveWorkspace" type='() => Promise<void> | void'>Leaves the workspace after the typed confirmation.</ApiRow>
+  <ApiRow name="onDeleteAccount" type='() => Promise<void> | void'>Deletes the account after the typed confirmation.</ApiRow>
+  <ApiRow name="className" type='string'>Classes for the root.</ApiRow>
+</ApiTable>

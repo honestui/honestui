@@ -191,6 +191,20 @@ const NEW_PAGES: readonly { url: string; releasedOn: string }[] = [
   { url: "/docs/marketing/ctas", releasedOn: "2026-11-28" },
   { url: "/docs/marketing/footers", releasedOn: "2026-11-28" },
   { url: "/docs/marketing/contact", releasedOn: "2026-11-28" },
+  { url: "/docs/marketing/stats", releasedOn: "2026-12-07" },
+  { url: "/docs/marketing/integrations", releasedOn: "2026-12-07" },
+  { url: "/docs/marketing/process", releasedOn: "2026-12-07" },
+  { url: "/docs/marketing/showcase", releasedOn: "2026-12-07" },
+  { url: "/docs/saas", releasedOn: "2026-12-07" },
+  { url: "/docs/saas/shells", releasedOn: "2026-12-07" },
+  { url: "/docs/saas/auth", releasedOn: "2026-12-07" },
+  { url: "/docs/saas/onboarding", releasedOn: "2026-12-07" },
+  { url: "/docs/saas/dashboards", releasedOn: "2026-12-07" },
+  { url: "/docs/saas/data", releasedOn: "2026-12-07" },
+  { url: "/docs/saas/settings", releasedOn: "2026-12-07" },
+  { url: "/docs/saas/billing", releasedOn: "2026-12-07" },
+  { url: "/docs/saas/team", releasedOn: "2026-12-07" },
+  { url: "/docs/saas/overlays", releasedOn: "2026-12-07" },
 ];
 
 const NEW_WINDOW_MS = 14 * 24 * 60 * 60 * 1000;

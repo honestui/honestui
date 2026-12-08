@@ -1,0 +1,78 @@
+---
+title: App shells
+metaTitle: React App shells Blocks
+description: The frame every screen sits in.
+---
+
+The frame every screen of the app sits in: navigation, the workspace, and the signed-in person.
+
+## Sidebar shell
+
+The house app frame: a canvas sidebar beside a rounded page panel that holds a working "Waiting on me" queue. The sidebar folds to an icon rail with `[`, ⌘K jumps to any page or document, and opening a document lets you approve it or ask for changes, which updates the counts everywhere.
+
+<BlockPreview name="shell-sidebar" />
+
+| Detail | Guidance |
+| --- | --- |
+| Best for | The frame of a workspace product: one sidebar for every screen, with the page on the right. |
+| Content | A workspace switcher, search with ⌘K, four views with live counts (Waiting on me, Documents, Ready to sign, Signed), pinned documents with page marks and stage glyphs, and the signed-in person with a menu. The page shows documents grouped in wash bands with page marks, approver avatars and due dates; lateness reads first in caution. |
+| Optional | Pass `pinned={[]}` to drop the pinned group, `defaultFolded` to start on the rail, `defaultPage` to open a view or a document. Wire `onNavigate` to your router and `onDecision` to your API. |
+| States | Fold and unfold with the button or `[`: the width animates, labels fade, and every rail control becomes a square with a tooltip that carries its count. ⌘K opens a jump menu. ↑ ↓ Home End move between rows, Enter opens one. Approving hands the document to the next approver, moves you to the next thing waiting on you and shows a dark bar with Undo. Empty views show a quiet stack of pages. Motion is skipped under reduced motion. On phones the canvas keeps a slim bar and the sidebar opens as a sheet; the recent decisions group is left out so the queue fits one screen. |
+
+## Three-pane shell
+
+A review workspace in the house app frame: the approvals queue, the open document as a page with its tracked changes and a comment thread on the clause in question, and the approvers beside it. The panes resize, and you decide from a dark bar that floats over the page.
+
+<BlockPreview name="shell-three-pane" />
+
+| Detail | Guidance |
+| --- | --- |
+| Best for | Products where people work through a queue and read before they act: approvals, review, triage, support. |
+| Content | A list grouped in wash bands (Your turn, With others, Ready to sign) with page marks, status lines and due dates. The middle pane shows one page of the document: type, title, parties, a section of clauses with removed words struck in caution and added words underlined, and the clause under discussion highlighted with its thread. The details pane shows approvers in signing order, the document's stage, due date, owner and version, and recent activity. |
+| Optional | Pass your own `documents` with clauses and threads. Wire `onDecision` and `onComment` to your API. Leave `thread` off a clause to show it as plain text. |
+| States | Drag or focus a divider and use the arrow keys to resize; Enter on the second divider or the panel button folds the details away. ↑ ↓ move through the list. A approves and R requests changes when it is your turn; the bar then names what you did with Undo and a button to the next document waiting on you, and the list regroups. When it is someone else's turn the bar shows who it waits on and a Nudge button. Reply on a clause with Enter, or resolve its thread. On phones the list opens first under a slim app bar; a document opens full width with a back button and its approvers below the page. |
+
+## Usage
+
+A block works as soon as it is installed, with the example data you see above. Pass your own data and callbacks to replace it.
+
+```tsx
+import { ShellSidebar } from "@/components/saas/shell-sidebar"
+
+<ShellSidebar />
+```
+
+## API reference
+
+Props you leave out keep the example data. Every block also takes `className`.
+
+### ShellSidebar
+
+<ApiTable>
+  <ApiRow name="documents" type='ShellDocument[]'>Every document, with its stage, owner, approvers in signing order, due date and page count.</ApiRow>
+  <ApiRow name="people" type='{ name: string; color: AvatarColor }[]'>The tint of each person's initials once they approve.</ApiRow>
+  <ApiRow name="workspaces" type='{ id: string; name: string; plan: string }[]'>Workspaces in the switcher. The first is open.</ApiRow>
+  <ApiRow name="user" type='{ name: string; email: string; role: string }'>The signed-in person. Their name decides what is waiting on them.</ApiRow>
+  <ApiRow name="pinned" type='string[]'>Document ids pinned under the nav. Pin and unpin from a document page.</ApiRow>
+  <ApiRow name="today" type='string'>The ISO date the shell treats as today. Defaults to "2026-12-07".</ApiRow>
+  <ApiRow name="defaultPage" type='"waiting" | "documents" | "ready" | "signed" | string'>The view or document id open first. Defaults to "waiting".</ApiRow>
+  <ApiRow name="defaultFolded" type='boolean'>Starts folded to the icon rail.</ApiRow>
+  <ApiRow name="onNavigate" type='(page: string) => void'>Called with a view or document id whenever the page changes.</ApiRow>
+  <ApiRow name="onDecision" type='(document: ShellDocument, decision: "approve" | "changes") => void'>Called after you approve or ask for changes, with the updated document.</ApiRow>
+  <ApiRow name="className" type='string'>Classes for the root.</ApiRow>
+</ApiTable>
+
+### ShellThreePane
+
+<ApiTable>
+  <ApiRow name="documents" type='PaneDocument[]'>The queue. Each document carries its stage, owner, approvers, due date, version, page, section and clauses.</ApiRow>
+  <ApiRow name="people" type='{ name: string; color: AvatarColor }[]'>The tint of each person's initials.</ApiRow>
+  <ApiRow name="me" type='string'>The signed-in person. Decides what is your turn. Defaults to "Ines Duarte".</ApiRow>
+  <ApiRow name="today" type='string'>The ISO date the shell treats as today. Defaults to "2026-12-07".</ApiRow>
+  <ApiRow name="defaultSelectedId" type='string'>The document open first. Defaults to "tidewater".</ApiRow>
+  <ApiRow name="onDecision" type='(document: PaneDocument, decision: "approve" | "changes") => void'>Called after you approve or ask for changes, with the updated document.</ApiRow>
+  <ApiRow name="onComment" type='(documentId: string, clause: string, body: string) => void'>Called when you reply on a clause.</ApiRow>
+  <ApiRow name="className" type='string'>Classes for the root.</ApiRow>
+</ApiTable>
+
+A clause's `text` is a list of runs: plain strings, `{ del: "..." }` for words removed in this version, and `{ ins: "..." }` for words added.

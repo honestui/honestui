@@ -1,0 +1,46 @@
+---
+title: Process blocks
+metaTitle: React Process Sections
+description: How the work runs, in order and to scale.
+---
+
+Explain what happens after someone says yes: the stages, how long each takes, and who is involved.
+
+## Scrubbable timeline
+
+The weeks of a project, drawn to scale. Drag the handle along the weeks or pick a stage, and the details below show the stage under the handle: its weeks, what the client gets, and who is involved.
+
+<BlockPreview name="process-timeline-scrub" />
+
+| Detail | Guidance |
+| --- | --- |
+| Best for | Studios and services that sell a fixed way of working. |
+| Content | Three to six stages, each with whole weeks, one sentence, two or three deliverables, and the people involved. |
+| Optional | The description and the footnote. |
+| States | The handle is a native range: arrow keys move a week, Page Up and Page Down move a stage. The details are announced when the stage changes. Stage names show inside the segments from 1024px up. |
+
+## Usage
+
+A block works as soon as it is installed, with the example content you see above. Pass your own content to replace it.
+
+```tsx
+import { ProcessTimelineScrub } from "@/components/marketing/process-timeline-scrub"
+
+<ProcessTimelineScrub title="..." />
+```
+
+## API reference
+
+Props you leave out keep the example content. Every block also takes `title`, `id`, and `className`.
+
+### ProcessTimelineScrub
+
+<ApiTable>
+  <ApiRow name="title" type='ReactNode'>The heading.</ApiRow>
+  <ApiRow name="description" type='ReactNode'>One or two sentences beside the heading.</ApiRow>
+  <ApiRow name="stages" type='TimelineStage[]'>Stages in order, with `name`, `weeks`, `summary`, `deliverables`, and `people`.</ApiRow>
+  <ApiRow name="defaultWeek" type='number'>The week the handle starts on, counted from one.</ApiRow>
+  <ApiRow name="footnote" type='ReactNode'>A line under the timeline. Pass `null` to leave it out.</ApiRow>
+  <ApiRow name="id" type='string'>An anchor for links within the page.</ApiRow>
+  <ApiRow name="className" type='string'>Classes for the section.</ApiRow>
+</ApiTable>

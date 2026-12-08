@@ -108,6 +108,7 @@ export function generateLlmsTxt() {
   const icons = pages.filter((page) => page.url.startsWith("/docs/icons"));
   const animated = pages.filter((page) => page.url.startsWith("/docs/animated"));
   const marketing = pages.filter((page) => page.url.startsWith("/docs/marketing"));
+  const saas = pages.filter((page) => page.url.startsWith("/docs/saas"));
   const shaders = pages.filter((page) => page.url.startsWith("/docs/shaders"));
 
   return `# Honest UI Documentation
@@ -156,6 +157,9 @@ ${renderLinks(animated)}
 
 ## Marketing Blocks
 ${renderLinks(marketing)}
+
+## SaaS Blocks
+${renderLinks(saas)}
 
 ## Shaders
 ${renderLinks(shaders)}

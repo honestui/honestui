@@ -1,0 +1,104 @@
+---
+title: Overlays
+metaTitle: React Overlays Blocks
+description: Command menu, inbox, and sharing.
+---
+
+Menus, inboxes, and dialogs that open over the app.
+
+## Command menu
+
+A ⌘K menu over the "Waiting on me" page. It groups documents and actions, previews the highlighted item on the right, and opens nested pages for Move to stage and Assign to. The page behind it updates as soon as a command runs.
+
+<BlockPreview name="command-palette" />
+
+| Detail | Guidance |
+| --- | --- |
+| Best for | Any app where people know what they want: jump to a record, change its state or hand it on without the mouse. |
+| Content | A chip naming the document the actions apply to (the selected row behind the menu). Groups for Waiting on you, Recent, and actions on that document (Approve, Move to stage…, Assign to…, Copy link), with page marks, stage glyphs, due dates (lateness in caution) and key hints. A preview on the right shows the highlighted document's stage, due date, pages, owner and approvers. For a stage it shows the move and what it will do to the approvers. For a person it shows their role and what is waiting on them. |
+| Optional | Pass `contextId` to pick the document actions apply to, and `defaultOpen={false}` to start closed. Wire `onCommand` to run commands for real. |
+| States | Opens by default; ⌘K or the search button reopens it, and closing returns focus to the button. ↑ ↓ move, ↵ opens or chooses, ⌘↵ approves when it is your turn. Nested pages show a breadcrumb chip; Backspace on an empty field, Esc or the chip's × steps back, and Esc at the top closes. Typing searches every document, action and page; matches are set in semibold and an empty search says so. After a command, the page behind updates and a dark bar names what happened, with Undo. The page is dimmed flat, with no blur. On phones the menu fills the width under a slim app bar, without the preview or the key hints. |
+
+## Notifications inbox
+
+An inbox that opens from the bell over a real app page. Each item is a small card showing the document, who did what, and the one thing you can do about it: Approve, Reply or Review. You can snooze any item to a time you pick, or archive it with undo.
+
+<BlockPreview name="notifications-panel" />
+
+| Detail | Guidance |
+| --- | --- |
+| Best for | The inbox behind a bell in an app's sidebar or top bar, when most notifications ask you to act. |
+| Content | Items with a document mark and type code, the person's initials and first name, what they did, the document, and a quoted comment with its clause number. Unread items are raised white cards with an accent dot; read items sit flat. Today is open; Earlier folds behind a count. |
+| Optional | Late, changes-requested and approved items carry a small stage badge on the mark. The day-before-due snooze appears only when an item has a due date at least two days away. |
+| States | Approve and Reply happen in the card. Approve turns into "You approved it just now"; Reply opens a field, and Escape closes it. Hovering or focusing a card swaps its time for read, snooze and archive. Snooze offers Later today, Tomorrow morning, The day before it's due and Next week, or a day strip and time chips. Snoozed items move to Snoozed and show when they come back; archived items move to Archived and can be restored. Archive, snooze, approve and Mark all read show a dark bar with Undo (also ⌘Z) for eight seconds. Keyboard: ↑ ↓ go between cards, E archives, U toggles read, Enter opens. Every tab has its own empty state. Archiving animates the card out; reduced motion only fades it. The panel is open by default and the bell reopens it. It opens beside the bell on wide screens and under it on phones, and fits 1280×820 and 390×780 without scrolling. |
+
+## Share dialog
+
+Share a document over the page it belongs to: invite people by name or email, set each person's access while seeing where they are in the approval, and pick general access with a line that says exactly who can open it. Link settings and Copy link sit right under that line.
+
+<BlockPreview name="share-dialog" />
+
+| Detail | Guidance |
+| --- | --- |
+| Best for | The Share button on a document, contract or file page. |
+| Content | The document title and link, the people with access (tinted initials, their role, and for approvers whether they approved, are approving now or come next), teammates to suggest, and the workspace name and size for the consequence line. |
+| Optional | `onInvite` to send invitations and `onAccessChange` to save general access and link settings. `defaultAccess` sets "invited", "org" or "link"; `defaultOpen` and `today` set the opening state and clock. |
+| States | Teammates appear as you type; comma, space, Enter or a pasted list makes chips; an incomplete address is marked and explained, tied to the field, and Invite stays disabled until it's fixed. Addresses outside Harrow are named before you send. Access changes in place or Remove access. General access is a three-way choice with a consequence line that changes with it: the person count for invited, the workspace for Harrow, and a caution wash for anyone with the link, which also switches the link to 7 days. People can view or comment, the link works for good, 7 or 30 days, and download is a switch; each updates the sentence. Copy link turns into Copied with what the link allows. The page behind shows general access next to Share, which reopens the dialog. The backdrop dims without blur. Fits 1280×820 and 390×780 without scrolling; on phones the fields stack, access labels shorten and the list heading is kept for screen readers only. |
+
+## Usage
+
+A block works as soon as it is installed, with the example data you see above. Pass your own data and callbacks to replace it.
+
+```tsx
+import { CommandPalette } from "@/components/saas/command-palette"
+
+<CommandPalette />
+```
+
+## API reference
+
+Props you leave out keep the example data. Every block also takes `className`.
+
+### CommandPalette
+
+<ApiTable>
+  <ApiRow name="documents" type='PaletteDocument[]'>Documents to search and act on, with stage, owner, approvers, due date and pages.</ApiRow>
+  <ApiRow name="people" type='{ name: string; role: string; color: AvatarColor }[]'>People on the Assign to page, with the tint of their initials.</ApiRow>
+  <ApiRow name="contextId" type='string'>The document selected behind the menu. Actions apply to it. Defaults to "tidewater".</ApiRow>
+  <ApiRow name="me" type='string'>The signed-in person. Decides what is waiting on you. Defaults to "Ines Duarte".</ApiRow>
+  <ApiRow name="today" type='string'>The ISO date the menu treats as today. Defaults to "2026-12-07".</ApiRow>
+  <ApiRow name="defaultOpen" type='boolean'>Opens with the menu showing. Defaults to true.</ApiRow>
+  <ApiRow name="onCommand" type='(command: string, detail: string) => void'>Called for every command run, with what it did in a sentence.</ApiRow>
+  <ApiRow name="className" type='string'>Classes for the root.</ApiRow>
+</ApiTable>
+
+### NotificationsPanel
+
+<ApiTable>
+  <ApiRow name="items" type='InboxItem[]'>The notifications. Each has an id, kind (approval, reminder, mention, changes, late, approved, signed, comment), who, what they did, the document and its type code, an optional quote and clause, a time, an optional due date, and read state.</ApiRow>
+  <ApiRow name="people" type='Person[]'>People who appear in the inbox, with the tint of their initials.</ApiRow>
+  <ApiRow name="me" type='string'>The signed-in person. Defaults to Ines Duarte.</ApiRow>
+  <ApiRow name="now" type='string'>The ISO date and time treated as now, for grouping, times and snooze choices.</ApiRow>
+  <ApiRow name="defaultOpen" type='boolean'>Opens with the inbox showing. Defaults to true.</ApiRow>
+  <ApiRow name="onApprove" type='(item: InboxItem) => void'>Called when you approve from the inbox.</ApiRow>
+  <ApiRow name="onReply" type='(item: InboxItem, text: string) => void'>Called with your reply to a mention.</ApiRow>
+  <ApiRow name="onOpenDocument" type='(item: InboxItem) => void'>Called by Review and by Enter on a card.</ApiRow>
+  <ApiRow name="onItemsChange" type='(items: ItemState[]) => void'>Called after any change to read, snoozed or archived items, including undo.</ApiRow>
+  <ApiRow name="className" type='string'>Classes for the root.</ApiRow>
+</ApiTable>
+
+### ShareDialog
+
+<ApiTable>
+  <ApiRow name="documentTitle" type='string'>The document named in the title and on the page behind.</ApiRow>
+  <ApiRow name="link" type='string'>The link Copy link puts on the clipboard.</ApiRow>
+  <ApiRow name="people" type='SharePerson[]'>Who has access: email, name, role, avatar color, `you`, `pending`, and for approvers `approval` (approved, waiting or queued, with a date).</ApiRow>
+  <ApiRow name="teammates" type='Teammate[]'>Suggested as you type in the invite field.</ApiRow>
+  <ApiRow name="workspace" type='{ name: string; members: number }'>The workspace general access refers to, for the consequence line. Defaults to Harrow Legal, 9 people.</ApiRow>
+  <ApiRow name="defaultAccess" type='"invited" | "org" | "link"'>General access to start with. Defaults to "org".</ApiRow>
+  <ApiRow name="defaultOpen" type='boolean'>Opens with the dialog showing. Defaults to true.</ApiRow>
+  <ApiRow name="today" type='string'>ISO date treated as today, for link expiry and approval times.</ApiRow>
+  <ApiRow name="onInvite" type='(emails: string[], role: Role) => void'>Called with the emails and role when you press Invite.</ApiRow>
+  <ApiRow name="onAccessChange" type='(settings: { access: Access; linkRole: Role; expiry: Expiry; download: boolean }) => void'>Called when general access or a link setting changes.</ApiRow>
+  <ApiRow name="className" type='string'>Classes for the root.</ApiRow>
+</ApiTable>

@@ -9,6 +9,7 @@ import { areaFromPathname, type ProductArea } from "./provider-switcher";
 const LINKS: { area?: ProductArea; label: string; href: string }[] = [
   { area: "components", label: "Components", href: "/docs" },
   { area: "marketing", label: "Marketing", href: "/docs/marketing" },
+  { area: "saas", label: "SaaS", href: "/docs/saas" },
   { area: "charts", label: "Charts", href: "/docs/charts" },
   { area: "ai", label: "AI", href: "/docs/ai" },
   { area: "examples", label: "Examples", href: "/docs/examples" },

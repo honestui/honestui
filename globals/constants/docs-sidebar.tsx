@@ -140,6 +140,13 @@ export const MarketingStartedOptions: SidebarOption[] = [
   figmaGuide("marketing"),
 ];
 
+export const SaasStartedOptions: SidebarOption[] = [
+  {
+    name: "All Blocks",
+    url: "/docs/saas",
+  },
+];
+
 export const ShaderStartedOptions: SidebarOption[] = [
   {
     name: "Overview",

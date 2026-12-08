@@ -1,0 +1,74 @@
+---
+title: Team
+metaTitle: React Team Blocks
+description: Members, invitations, and roles.
+---
+
+Who is in the workspace and what each person can do.
+
+## Team members
+
+The plan's seats drawn as the people in them, with invitations that take a seat as you type them, and each person's role and what is waiting on their approval right now.
+
+<BlockPreview name="team-members" />
+
+| Detail | Guidance |
+| --- | --- |
+| Best for | The members page of workspace settings, where seats, roles and approval load meet. |
+| Content | Members with a role, a tint for their initials, when they were last active and the documents waiting on them; open invitations with the date sent; the plan's seats and price per seat. |
+| Optional | `onInvite`, `onAddSeats` and `onRoleChange` to connect sending, buying seats and saving roles. `today` and `inviteDays` set the clock for waiting times and expiry. |
+| States | Addresses become chips on comma, space, Enter, Tab or paste; each valid one fills a free seat in the strip in the accent, and addresses past the plan sit beyond a rule in caution, with Send turning into "Add 1 seat and send" and the monthly cost spelled out. Bad addresses and people already in or invited are marked and explained, tied to the field. "Approving 3 · oldest 7 days" opens the documents with a Remind action. Changing the role of someone who is approving, or removing them, first asks who takes their documents. Role changes, removals, cancelled invitations and added seats show a notice with Undo (⌘Z). The only owner can't be demoted or removed. Invitations show when they expire, in caution the day before. On phones the seats shrink to fit one row, approval load moves under the name and the role sits beside it. Chip and seat animations respect reduced motion. |
+
+## Roles and permissions
+
+Pick a role and read what it can do in one plain sentence, then compare it line by line with another role: the permissions where they differ light up. Duplicate a built-in role to make your own and watch the sentence and the differences change as you switch permissions.
+
+<BlockPreview name="team-roles" />
+
+| Detail | Guidance |
+| --- | --- |
+| Best for | The roles page of workspace settings, and explaining to an admin what each role can do before they hand it out. |
+| Content | Permission areas, each permission as a sentence, a short phrase for the summary and a weight; roles with the people who hold them and what they grant. |
+| Optional | `onRolesChange` to save custom roles; `defaultRoleId` and `defaultCompareId` for what shows first. |
+| States | Role tiles show who holds each role and how much it allows; the selected tile takes the wash. The summary leads with the two strongest things a role can do and the nearest thing it can't, and a second line says how it differs from the compared role. Differences tab with a count; "No differences" when two roles match. Built-in roles are locked; Duplicate to customize makes a copy compared with its source, with the name ready to type and switches in place of marks; renaming, toggling and deleting are live, and creating or deleting shows a notice with Undo. On phones the tiles sit two to a row, the summary comes first and the two mark columns narrow to glyphs under small avatar stacks. The tile wash slides with motion only when reduced motion is off. |
+
+## Usage
+
+A block works as soon as it is installed, with the example data you see above. Pass your own data and callbacks to replace it.
+
+```tsx
+import { TeamMembers } from "@/components/saas/team-members"
+
+<TeamMembers />
+```
+
+## API reference
+
+Props you leave out keep the example data. Every block also takes `className`.
+
+### TeamMembers
+
+<ApiTable>
+  <ApiRow name="members" type='TeamMember[]'>Members, each with an id, name, email, role, avatar color, last active time and the documents waiting on them (`waiting`).</ApiRow>
+  <ApiRow name="invites" type='TeamInvite[]'>Open invitations, each with an id, email, role and the ISO date it was sent.</ApiRow>
+  <ApiRow name="seats" type='number'>Seats on the plan. Members and open invitations each hold one. Defaults to 10.</ApiRow>
+  <ApiRow name="plan" type='{ name: string; seatPrice: number }'>Plan name and monthly price per seat, for the seat line and the cost of going over. Defaults to Team, $15.</ApiRow>
+  <ApiRow name="currentUserId" type='string'>The signed-in member, marked (you).</ApiRow>
+  <ApiRow name="today" type='string'>ISO date treated as today, for waiting times and expiry.</ApiRow>
+  <ApiRow name="inviteDays" type='number'>How many days an invitation stays open. Defaults to 14.</ApiRow>
+  <ApiRow name="onInvite" type='(emails: string[], role: MemberRole) => void'>Called when invitations go out.</ApiRow>
+  <ApiRow name="onAddSeats" type='(count: number) => void'>Called when seats are added, from Add a seat or from sending past the plan.</ApiRow>
+  <ApiRow name="onRoleChange" type='(member: TeamMember, role: MemberRole) => void'>Called after a role change, once any approvals have been handed over.</ApiRow>
+  <ApiRow name="className" type='string'>Classes for the section.</ApiRow>
+</ApiTable>
+
+### TeamRoles
+
+<ApiTable>
+  <ApiRow name="areas" type='PermissionArea[]'>Permission areas, each with a name and its permissions: id, sentence, a short phrase for the summary ("change who approves") and a weight for what matters most.</ApiRow>
+  <ApiRow name="roles" type='Role[]'>Roles, each with an id, name, whether it is built in, the people who hold it (name and avatar color), the permission ids it grants, and for a copy the role it is based on.</ApiRow>
+  <ApiRow name="defaultRoleId" type='string'>The role shown first. Defaults to approver.</ApiRow>
+  <ApiRow name="defaultCompareId" type='string'>The role it is compared with first. Defaults to member.</ApiRow>
+  <ApiRow name="onRolesChange" type='(roles: Role[]) => void'>Called when a custom role is created, renamed, changed or deleted.</ApiRow>
+  <ApiRow name="className" type='string'>Classes for the section.</ApiRow>
+</ApiTable>

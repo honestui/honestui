@@ -1,0 +1,111 @@
+---
+title: Authentication
+metaTitle: React Authentication Blocks
+description: Sign in, sign up, and verify.
+---
+
+Getting people in and keeping them in. Each screen has its errors, its waiting states, and its success designed.
+
+## Sign in
+
+A full-screen sign-in that asks for the email first, then a password or a one-time link, with Google, Microsoft and SSO beside it. On wide screens the workspace waits behind it: a miniature of the "Waiting on you" page, with document titles hidden until sign-in succeeds, when they fade in.
+
+<BlockPreview name="auth-sign-in" />
+
+| Detail | Guidance |
+| --- | --- |
+| Best for | The sign-in page of a workspace product, especially one with company SSO. |
+| Content | Workspace name and address, the emails that have accounts, SSO domains and their provider, and the documents waiting behind sign-in. Try ines@harrow.co with the password "recto", and harrow.co for SSO. |
+| Optional | Pass `documents={null}` for the form alone. Pass `onSubmit` to check passwords on your server. Only types, lateness and approvers show before sign-in, so the preview leaks no titles. |
+| States | Email check, unknown email with a sign-up offer, password step with the account and a Change button, wrong password with tries left, lockout with the time it lifts, Caps Lock note, show/hide password, link sent with resend, SSO suggestion for a known domain, SSO domain not set up, provider handoff, signed in (titles appear in the preview). Focus moves to the field or heading of each step. The title fade only runs when motion is allowed. Phones swap the preview for one line: how many wait on you and how many are late. |
+
+## Sign up in steps
+
+Three short steps, you, the workspace and its approvers, under a progress rail. On wide screens the workspace assembles beside the form as you type: the address in large type with its availability, the initials mark in the color you pick, you as owner, and each approver as their email becomes valid. Parts not filled in yet are quiet bars; the one you are typing into takes the accent.
+
+<BlockPreview name="auth-sign-up-steps" />
+
+| Detail | Guidance |
+| --- | --- |
+| Best for | Creating an account and a workspace in one go, for a team product with its own address. |
+| Content | The address domain, the addresses already taken (or your own `checkAddress`), and known people so invited emails show a name and tint. Type "Harrow Legal" to see a taken address and its suggestions. |
+| Optional | `defaultValues` to start from an invite link. Invites can be skipped. |
+| States | Errors per field on Continue with focus on the first one, password length meter, address that follows the name until edited, checking, free and held, taken with free suggestions, too short, mark color, invite errors (format, yourself, duplicates), over the free seats in the caution color, creating, done with the workspace live. Done steps on the rail are buttons back. Focus moves to each step's heading. Transitions only run when motion is allowed. Phones keep the form and rail; the address status sits under its field. |
+
+## Verify a code
+
+A six-digit code that pastes whole and checks itself, with a resend timer and errors that say what happened. On wide screens the email it came in sits beside the form, along with the sign-in it confirms ("Signing in on Chrome, Lisbon"). Each resend lands a new email on top of the old ones.
+
+<BlockPreview name="auth-verify-code" />
+
+| Detail | Guidance |
+| --- | --- |
+| Best for | Email verification after sign-up, or a second step at sign-in. |
+| Content | The email address, the workspace, the browser and place of the sign-in, and the time the code went out. The demo accepts 482913, or Copy from the email. |
+| Optional | Pass `onVerify` and `onResend` to use your own service. Set `showInboxPreview={false}` in production; the sign-in it confirms stays beside the form. |
+| States | Typing or pasting, checking, wrong code with tries left (the fields shake, or stay still under reduced motion), a code from an earlier email, expired with the time it stopped working, locked after too many tries, resend countdown, sent again, a different email, right code (the fields turn green), then signed in with the code marked used. Phones show the email as a notification above the form. |
+
+## Usage
+
+A block works as soon as it is installed, with the example data you see above. Pass your own data and callbacks to replace it.
+
+```tsx
+import { AuthSignIn } from "@/components/saas/auth-sign-in"
+
+<AuthSignIn />
+```
+
+## API reference
+
+Props you leave out keep the example data. Every block also takes `className`.
+
+### AuthSignIn
+
+<ApiTable>
+  <ApiRow name="workspace" type='string'>The workspace named in the heading and the preview.</ApiRow>
+  <ApiRow name="workspaceAddress" type='string'>Shown in the footer and on the preview.</ApiRow>
+  <ApiRow name="dateLabel" type='string'>The date in the preview corner.</ApiRow>
+  <ApiRow name="accounts" type='string[]'>Emails that have an account. Any other email is offered sign-up.</ApiRow>
+  <ApiRow name="ssoConnections" type='{ domain: string; provider: string }[]'>Domains with single sign-on set up, and the provider each one sends people to.</ApiRow>
+  <ApiRow name="maxAttempts" type='number'>Wrong passwords allowed before sign-in locks for 15 minutes. Defaults to 5.</ApiRow>
+  <ApiRow name="people" type='{ name: string; color: AvatarColor }[]'>People in the workspace and the tint of their initials.</ApiRow>
+  <ApiRow name="documents" type='WaitingDocument[] | null'>What waits behind sign-in: title, type code, whose turn it is (`you`, `others`, `ready`), approvers, status line, due date and days late. Null hides the preview.</ApiRow>
+  <ApiRow name="onSubmit" type='(values) => boolean | Promise<boolean>'>Checks the email and password. Resolve true to sign in.</ApiRow>
+  <ApiRow name="onSignedIn" type='(method, email) => void'>Called after any successful sign-in.</ApiRow>
+  <ApiRow name="onSignUp" type='(email) => void'>Called when someone chooses to create an account.</ApiRow>
+  <ApiRow name="productName" type='string'>Shown beside the mark.</ApiRow>
+  <ApiRow name="className" type='string'>Classes for the root.</ApiRow>
+</ApiTable>
+
+### AuthSignUpSteps
+
+<ApiTable>
+  <ApiRow name="domain" type='string'>The domain addresses live under. Defaults to recto.app.</ApiRow>
+  <ApiRow name="takenAddresses" type='string[]'>Addresses in use, for the default availability check.</ApiRow>
+  <ApiRow name="checkAddress" type='(address) => boolean | Promise<boolean>'>Resolve true when an address is free. Called after typing pauses.</ApiRow>
+  <ApiRow name="defaultValues" type='Partial<SignUpValues>'>Starting values: name, email, password, workspace, address, color and invites.</ApiRow>
+  <ApiRow name="people" type='{ name: string; color: AvatarColor }[]'>Known people, so an invited email shows their name and tint on the preview.</ApiRow>
+  <ApiRow name="onComplete" type='(values: SignUpValues) => void'>Called with everything once the last step is done. Invites is empty when skipped.</ApiRow>
+  <ApiRow name="signInHref" type='string'>Where "Sign in" and the finished workspace link go.</ApiRow>
+  <ApiRow name="productName" type='string'>Shown beside the mark.</ApiRow>
+  <ApiRow name="className" type='string'>Classes for the root.</ApiRow>
+</ApiTable>
+
+### AuthVerifyCode
+
+<ApiTable>
+  <ApiRow name="email" type='string'>Where the code was sent.</ApiRow>
+  <ApiRow name="workspace" type='string'>The workspace people land in once verified.</ApiRow>
+  <ApiRow name="length" type='number'>Number of digits. Defaults to 6.</ApiRow>
+  <ApiRow name="onVerify" type='(code, email) => boolean | Promise<boolean>'>Checks a code. Resolve true when it matches.</ApiRow>
+  <ApiRow name="onResend" type='(email) => void | Promise<void>'>Sends a new code, to the same or a changed address.</ApiRow>
+  <ApiRow name="onVerified" type='(email) => void'>Called once the code is right.</ApiRow>
+  <ApiRow name="demoCode" type='string'>The code the default check accepts and the email shows. Resends make new ones.</ApiRow>
+  <ApiRow name="resendSeconds" type='number'>Seconds before another code can be sent. Defaults to 30.</ApiRow>
+  <ApiRow name="codeLifetime" type='number'>Seconds a code works for. Defaults to 600.</ApiRow>
+  <ApiRow name="maxAttempts" type='number'>Wrong codes allowed before a new one is needed. Defaults to 5.</ApiRow>
+  <ApiRow name="device" type='{ browser: string; system: string; place: string }'>The sign-in this code confirms, as the email names it.</ApiRow>
+  <ApiRow name="sentAt" type='string'>The clock time the first code went out, e.g. "09:41". Later times count on from it.</ApiRow>
+  <ApiRow name="showInboxPreview" type='boolean'>Shows the email beside the field so the demo can be tried.</ApiRow>
+  <ApiRow name="className" type='string'>Classes for the root.</ApiRow>
+</ApiTable>

@@ -1,0 +1,390 @@
+"use client"
+
+import * as React from "react"
+import {
+  Check as CheckIcon,
+  ChevronDown as ChevronDownIcon,
+  Minus as MinusIcon,
+} from "honestui/icons"
+
+import { cn } from "@/lib/utils"
+import {
+  BillingToggle,
+  type Billing,
+} from "@/registry/default/marketing/foundation/billing-toggle"
+import {
+  MarketingContainer,
+  MarketingSection,
+} from "@/registry/default/marketing/foundation/section"
+import { SectionHeading } from "@/registry/default/marketing/foundation/section-heading"
+import type { MarketingAction } from "@/registry/default/marketing/foundation/types"
+import { Button } from "@/registry/default/ui/button"
+import { ToggleGroup, ToggleGroupItem } from "@/registry/default/ui/toggle-group"
+
+interface ComparisonPlan {
+  name: string
+  /** Price a month, billed monthly. Leave out for a quoted price. */
+  monthly?: number
+  /** Price a month, billed yearly. */
+  yearly?: number
+  /** What one price covers, such as "seat". */
+  unit?: string
+  /** Shown where a price would be, when there is none. */
+  quote?: string
+  action: MarketingAction
+  /** A short label, such as "Most teams". Marks the plan with an accent rule. */
+  recommended?: string
+}
+
+/** `true` is a check, `false` a dash, and text is shown as written. */
+type ComparisonValue = boolean | string
+
+interface ComparisonGroup {
+  label: string
+  rows: { feature: string; values: ComparisonValue[] }[]
+}
+
+interface PricingComparisonTableProps {
+  title?: React.ReactNode
+  description?: React.ReactNode
+  /** Two to four. Values in each row follow this order. */
+  plans?: ComparisonPlan[]
+  groups?: ComparisonGroup[]
+  defaultBilling?: Billing
+  yearlyNote?: string
+  /** Space above the sticky plan row, for a fixed site header. */
+  stickyOffset?: string
+  note?: React.ReactNode
+  currency?: string
+  locale?: string
+  /** An anchor for links within the page. */
+  id?: string
+  className?: string
+}
+
+const DEFAULT_PLANS: ComparisonPlan[] = [
+  {
+    name: "Team",
+    monthly: 12,
+    yearly: 10,
+    unit: "seat",
+    action: { label: "Start free trial", href: "#trial" },
+  },
+  {
+    name: "Business",
+    monthly: 24,
+    yearly: 20,
+    unit: "seat",
+    action: { label: "Start free trial", href: "#trial" },
+    recommended: "Most teams",
+  },
+  {
+    name: "Enterprise",
+    quote: "Custom",
+    action: { label: "Talk to sales", href: "#sales" },
+  },
+]
+
+const DEFAULT_GROUPS: ComparisonGroup[] = [
+  {
+    label: "Approvals",
+    rows: [
+      { feature: "Approval chains", values: ["Up to 3 steps", "Unlimited", "Unlimited"] },
+      { feature: "Parallel reviewers", values: [true, true, true] },
+      { feature: "Conditional routing", values: [false, true, true] },
+      { feature: "Deadlines and reminders", values: [true, true, true] },
+      { feature: "Delegation while away", values: [false, true, true] },
+    ],
+  },
+  {
+    label: "Documents",
+    rows: [
+      { feature: "Version history", values: ["90 days", "Unlimited", "Unlimited"] },
+      { feature: "Redline compare", values: [true, true, true] },
+      { feature: "Templates", values: ["10", "Unlimited", "Unlimited"] },
+      { feature: "Bulk export", values: [false, true, true] },
+      { feature: "Retention policies", values: [false, false, true] },
+    ],
+  },
+  {
+    label: "Security",
+    rows: [
+      { feature: "Single sign-on (SAML)", values: [false, true, true] },
+      { feature: "SCIM provisioning", values: [false, false, true] },
+      { feature: "Audit log", values: ["30 days", "1 year", "Unlimited"] },
+      { feature: "Data residency", values: [false, false, "EU or US"] },
+    ],
+  },
+  {
+    label: "Support",
+    rows: [
+      { feature: "Help center and email", values: [true, true, true] },
+      { feature: "First response", values: ["2 business days", "1 business day", "4 hours"] },
+      { feature: "Onboarding", values: ["Self-serve", "Guided", "Named manager"] },
+      { feature: "Uptime agreement", values: [false, "99.9%", "99.95%"] },
+    ],
+  },
+]
+
+function Value({ value }: { value: ComparisonValue }) {
+  if (value === true) {
+    return (
+      <>
+        <CheckIcon aria-hidden="true" className="size-4.5 text-(--mkt-ink)" />
+        <span className="sr-only">Included</span>
+      </>
+    )
+  }
+  if (value === false) {
+    return (
+      <>
+        <MinusIcon aria-hidden="true" className="size-4 text-(--mkt-ink-faint)" />
+        <span className="sr-only">Not included</span>
+      </>
+    )
+  }
+  return <span className="text-(--mkt-ink)">{value}</span>
+}
+
+/**
+ * A full comparison under a plan row that stays in view while the table
+ * scrolls. Groups fold, the column under the pointer is banded, and on a
+ * phone one plan at a time sits against the feature names.
+ */
+export function PricingComparisonTable({
+  title = "Compare every plan.",
+  description = "Every plan includes unlimited documents and guests. Pay for the people who approve.",
+  plans = DEFAULT_PLANS,
+  groups = DEFAULT_GROUPS,
+  defaultBilling = "yearly",
+  yearlyNote = "2 months free",
+  stickyOffset = "0px",
+  note = "Example plans and prices, before tax.",
+  currency = "EUR",
+  locale = "en-IE",
+  id,
+  className,
+}: PricingComparisonTableProps) {
+  const titleId = React.useId()
+  const baseId = React.useId()
+  const [billing, setBilling] = React.useState<Billing>(defaultBilling)
+  const [open, setOpen] = React.useState<Record<string, boolean>>({})
+  const [hovered, setHovered] = React.useState<number | null>(null)
+  const recommendedIndex = plans.findIndex((plan) => plan.recommended)
+  const [mobilePlan, setMobilePlan] = React.useState(Math.max(recommendedIndex, 0))
+
+  const money = React.useMemo(
+    () =>
+      new Intl.NumberFormat(locale, {
+        style: "currency",
+        currency,
+        maximumFractionDigits: 0,
+      }),
+    [currency, locale]
+  )
+
+  const isOpen = (label: string) => open[label] ?? true
+
+  const table = (columns: number[], variant: "full" | "single") => (
+    <table
+      className="w-full table-fixed border-separate border-spacing-0 text-[0.9375rem] leading-6 tracking-[-0.008em]"
+      onMouseLeave={() => setHovered(null)}
+    >
+      <caption className="sr-only">
+        {variant === "full" ? "Plans compared feature by feature" : `${plans[columns[0]]?.name} plan features`}
+      </caption>
+      <colgroup>
+        <col className={variant === "full" ? "w-[31%]" : "w-[55%]"} />
+        {columns.map((column) => (
+          <col key={column} />
+        ))}
+      </colgroup>
+
+      <thead>
+        <tr>
+          {variant === "full" && (
+            <td
+              className="sticky z-10 border-b-[0.5px] border-(--mkt-line-strong) bg-(--mkt-paper) align-bottom"
+              style={{ top: stickyOffset }}
+            >
+              <span className="mkt-meta block pb-5">
+                Prices per month{billing === "yearly" ? ", billed yearly" : ""}
+              </span>
+            </td>
+          )}
+          {columns.map((column) => {
+            const plan = plans[column]
+            const price = billing === "yearly" ? plan.yearly : plan.monthly
+            return (
+              <th
+                key={plan.name}
+                scope="col"
+                colSpan={variant === "single" ? 2 : undefined}
+                onMouseEnter={() => setHovered(column)}
+                className={cn(
+                  "sticky z-10 border-b-[0.5px] border-(--mkt-line-strong) bg-(--mkt-paper) px-4 pt-5 pb-5 text-start align-top font-normal transition-colors duration-150 motion-reduce:transition-none lg:px-5",
+                  variant === "full" && hovered === column && "bg-(--mkt-wash)",
+                  variant === "single" && "px-0 lg:px-0"
+                )}
+                style={{ top: stickyOffset }}
+              >
+                {plan.recommended && (
+                  <span
+                    aria-hidden="true"
+                    className="absolute inset-x-0 top-0 h-[1.5px] bg-(--mkt-accent-ink)"
+                  />
+                )}
+                <span className="flex flex-wrap items-baseline justify-between gap-x-3">
+                  <span className="text-[1.0625rem] leading-6 tracking-[-0.016em] text-(--mkt-ink) [font-weight:500]">
+                    {plan.name}
+                  </span>
+                  {plan.recommended && (
+                    <span className="text-[0.875rem] leading-5 text-(--mkt-accent-ink) [font-weight:500]">
+                      {plan.recommended}
+                    </span>
+                  )}
+                </span>
+                <span className="mt-3 flex items-baseline gap-1.5">
+                  <span className="text-[1.875rem] leading-9 tracking-[-0.04em] text-(--mkt-ink) tabular-nums [font-weight:500]">
+                    {price !== undefined ? money.format(price) : plan.quote}
+                  </span>
+                  {price !== undefined && plan.unit && (
+                    <span className="mkt-meta">/ {plan.unit}</span>
+                  )}
+                </span>
+                <span className="mkt-meta block min-h-5 truncate tabular-nums" aria-live="polite">
+                  {price === undefined
+                    ? "Billed yearly, by contract"
+                    : billing === "yearly"
+                      ? `${money.format(price * 12)} a year`
+                      : "Billed monthly"}
+                </span>
+                <Button
+                  size="sm"
+                  variant={plan.recommended ? "default" : "outline"}
+                  className={cn("mt-4 w-full", variant === "single" && "min-h-10")}
+                  render={<a href={plan.action.href} />}
+                >
+                  {plan.action.label}
+                  <span className="sr-only">, {plan.name} plan</span>
+                </Button>
+              </th>
+            )
+          })}
+        </tr>
+      </thead>
+
+      {groups.map((group) => {
+        const expanded = isOpen(group.label)
+        const rowsId = `${baseId}-${variant}-${group.label}`
+        return (
+          <React.Fragment key={group.label}>
+            <tbody>
+              <tr>
+                <th
+                  scope="colgroup"
+                  colSpan={columns.length + 1}
+                  className="border-b-[0.5px] border-(--mkt-line-strong) p-0 text-start font-normal"
+                >
+                  <button
+                    type="button"
+                    aria-expanded={expanded}
+                    aria-controls={rowsId}
+                    onClick={() =>
+                      setOpen((current) => ({ ...current, [group.label]: !expanded }))
+                    }
+                    className="group/fold flex w-full items-center gap-2.5 pt-9 pb-3 text-start text-[1.0625rem] leading-6 tracking-[-0.016em] text-(--mkt-ink) outline-none [font-weight:500] focus-visible:[outline:var(--hui-focus-ring)] focus-visible:outline-offset-2"
+                  >
+                    {group.label}
+                    <span className="mkt-meta tabular-nums [font-weight:400]">
+                      {group.rows.length}
+                    </span>
+                    <ChevronDownIcon
+                      aria-hidden="true"
+                      className={cn(
+                        "ms-auto size-4 text-(--mkt-ink-soft) transition-transform duration-200 group-hover/fold:text-(--mkt-ink) motion-reduce:transition-none",
+                        !expanded && "-rotate-90"
+                      )}
+                    />
+                  </button>
+                </th>
+              </tr>
+            </tbody>
+            <tbody id={rowsId} hidden={!expanded}>
+              {group.rows.map((row) => (
+                <tr key={row.feature}>
+                  <th
+                    scope="row"
+                    className="border-b-[0.5px] border-(--mkt-line) py-3 pe-4 text-start font-normal text-(--mkt-ink-soft)"
+                  >
+                    {row.feature}
+                  </th>
+                  {columns.map((column) => (
+                    <td
+                      key={column}
+                      onMouseEnter={() => setHovered(column)}
+                      className={cn(
+                        "border-b-[0.5px] border-(--mkt-line) px-4 py-3 align-middle tabular-nums transition-colors duration-150 motion-reduce:transition-none lg:px-5 [&>svg]:inline-block",
+                        variant === "full" && hovered === column && "bg-(--mkt-wash)",
+                        variant === "single" && "px-0 lg:px-0"
+                      )}
+                    >
+                      <Value value={row.values[column]} />
+                    </td>
+                  ))}
+                </tr>
+              ))}
+            </tbody>
+          </React.Fragment>
+        )
+      })}
+    </table>
+  )
+
+  return (
+    <MarketingSection aria-labelledby={titleId} id={id} className={className}>
+      <MarketingContainer>
+        <div className="flex flex-col gap-x-10 gap-y-7 md:flex-row md:items-end md:justify-between">
+          <SectionHeading titleId={titleId} title={title} description={description} />
+          <BillingToggle
+            value={billing}
+            onValueChange={setBilling}
+            yearlyNote={yearlyNote}
+            className="self-start md:self-auto"
+          />
+        </div>
+
+        <div className="mt-(--mkt-head-gap) hidden md:block">
+          {table(
+            plans.map((_, index) => index),
+            "full"
+          )}
+        </div>
+
+        <div className="mt-(--mkt-head-gap) md:hidden">
+          <ToggleGroup
+            aria-label="Plan to show"
+            value={[String(mobilePlan)]}
+            onValueChange={(value) => {
+              if (value[0] !== undefined) setMobilePlan(Number(value[0]))
+            }}
+            size="lg"
+            className="mb-2 grid w-full"
+            style={{ gridTemplateColumns: `repeat(${plans.length}, minmax(0, 1fr))` }}
+          >
+            {plans.map((plan, index) => (
+              <ToggleGroupItem key={plan.name} value={String(index)} className="w-full">
+                {plan.name}
+              </ToggleGroupItem>
+            ))}
+          </ToggleGroup>
+          {table([mobilePlan], "single")}
+        </div>
+
+        {note && <p className="mkt-meta mt-6">{note}</p>}
+      </MarketingContainer>
+    </MarketingSection>
+  )
+}
+
+export type { ComparisonGroup, ComparisonPlan, ComparisonValue, PricingComparisonTableProps }

@@ -1,0 +1,119 @@
+---
+title: Billing
+metaTitle: React Billing Blocks
+description: Plans, usage, and invoices.
+---
+
+What people pay, why, and what changes when they change something. The arithmetic is always in view.
+
+## Billing overview
+
+The plan and what the next charge will be, drawn as the statement it becomes: plan seats, prorated seats added this period, usage, VAT and the total. Beside it, a map of every seat (people, invites holding a seat, free seats) with a stepper that adds seats and prices them into the statement before you confirm, and the card on file.
+
+<BlockPreview name="billing-overview" />
+
+| Detail | Guidance |
+| --- | --- |
+| Best for | The billing page of a seat-priced product, where people want to know what they'll pay next and why. |
+| Content | The plan, seats paid for, the people and invites holding them, seats added this period, usage charges, the billing period and today, tax, the card, billing email and address. |
+| Optional | `outstanding` shows a failed charge first, with "Pay now" and "Use another card"; pass `null` when nothing is owed. `onSeatsChange`, `onUpdateCard`, `onRetry` and `onChangeBillingDetails` save changes and may return promises. |
+| States | Changing seats adds a "Not saved yet" line to the statement, new seats to the map and a floating bar with the cost and Discard or confirm; seats can't go below those in use. Hovering a seat line on the statement lights the seats it pays for. Retrying shows "Charging", then the bar confirms the payment, or the notice says it was declined again. Replacing the card validates name, number (with a checksum), expiry and security code, with errors tied to each field. Email and address edit in place with Escape to cancel. Changes are announced; motion follows reduced-motion settings. On phones the statement drops its Qty and Unit columns into each line and the seats and card follow it. |
+
+## Change plan
+
+Pick a plan, a billing cycle and seats, and see exactly what changes for this workspace: each feature gained or lost, with what it means here ("Your 6 rules stop running"), and a receipt that works out today's prorated charge, the credit for unused time, tax and the next renewal before you confirm.
+
+<BlockPreview name="billing-change-plan" />
+
+| Detail | Guidance |
+| --- | --- |
+| Best for | The upgrade and downgrade page of a seat-priced product with monthly and yearly billing. |
+| Content | The plans with monthly and yearly seat prices, each feature's value per plan with a note on what it means for this workspace now (and optional gain and loss notes), the current plan, cycle and seats, the billing period, and the people in use. |
+| Optional | `defaultSelection` (defaults to the next plan up, yearly). `onConfirm` receives the new subscription and the amount due today. `contactHref` for plans priced by contract. |
+| States | Upgrades charge today: the new plan for the rest of the period (monthly) or a full year (yearly), less unused time. Downgrades and moving to monthly start at renewal with nothing due today. A plan with fewer seats than people in use is blocked with the reason. Enterprise shows "Talk to us". The cycle toggle shows the best yearly saving, plan prices show the monthly price struck through, and the receipt says what yearly saves. The plans are a radio group with arrow keys; unchanged features fold away. Confirming shows "Switching", then "Done" and a notice. On phones the plans go two by two, the comparison stacks its values under each feature, and a floating bar keeps the total at hand with a jump to the receipt. |
+
+## Invoices
+
+Every invoice by year. A strip of twelve monthly bars shows the year's spend and opens each month's invoice; rows expand into the invoice itself (lines, prorated seats, usage, VAT, how it was paid), and an unpaid invoice opens first with its charge attempts and a way to pay it.
+
+<BlockPreview name="billing-invoices" />
+
+| Detail | Guidance |
+| --- | --- |
+| Best for | The invoice history of a subscription product, where finance needs a copy and anyone may need to fix a failed payment. |
+| Content | Invoices newest first: number, issue date, period, lines (quantity, unit price, amount), status, what paid it, and charge attempts. Tax rate and label, the billed-to address, the billing email and cards on file. |
+| Optional | `onPay` receives the invoice and the chosen card (or "transfer") and may reject. `onDownload` replaces the default text download. `defaultYear` picks the year shown first. |
+| States | Months without an invoice show a dashed baseline with the reason. The unpaid month's bar and figures use the caution color; paying shows "Charging", then the row turns Paid with the new attempt in its history and a notice. Choosing bank transfer shows the bank details and reference and marks the invoice as awaiting transfer. Year tabs carry counts. The month strip is a toolbar: one tab stop, ← → move between months and open each invoice, Home and End jump. Rows are disclosure buttons with their own download buttons. Motion follows reduced-motion settings. On phones the strip uses single letters, rows put the amount and status on the right, and the invoice drops its Qty and Unit columns into each line. |
+
+## Usage
+
+A block works as soon as it is installed, with the example data you see above. Pass your own data and callbacks to replace it.
+
+```tsx
+import { BillingOverview } from "@/components/saas/billing-overview"
+
+<BillingOverview />
+```
+
+## API reference
+
+Props you leave out keep the example data. Every block also takes `className`.
+
+### BillingOverview
+
+<ApiTable>
+  <ApiRow name="workspace" type='string'>The workspace name in the subtitle.</ApiRow>
+  <ApiRow name="plan" type='BillingPlan'>Name, seat price per month before tax, and cycle.</ApiRow>
+  <ApiRow name="seats" type='number'>Seats paid for. Defaults to 14.</ApiRow>
+  <ApiRow name="holders" type='SeatHolder[]'>Members and open invites in seat order: name, role, avatar color, and `invited` for a held seat.</ApiRow>
+  <ApiRow name="seatChanges" type='SeatChange[]'>Seats added this period (count and date), charged for the days left.</ApiRow>
+  <ApiRow name="usage" type='UsageCharge[]'>Usage lines on the next invoice: label, quantity, unit price, and `estimate` until the period closes.</ApiRow>
+  <ApiRow name="period" type='{ start: string; end: string }'>First and last day of this billing period, ISO. The next charge is the day after.</ApiRow>
+  <ApiRow name="today" type='string'>Today, ISO. Seats added now are charged from today.</ApiRow>
+  <ApiRow name="taxRate" type='number'>Tax as a share, such as 0.2.</ApiRow>
+  <ApiRow name="taxLabel" type='string'>The tax's name. Defaults to "VAT".</ApiRow>
+  <ApiRow name="card" type='BillingCard'>Brand, last four digits, expiry (MM/YY) and name.</ApiRow>
+  <ApiRow name="billingEmail" type='string'>Where invoices go.</ApiRow>
+  <ApiRow name="billingAddress" type='string'>The address printed on invoices, one line per row.</ApiRow>
+  <ApiRow name="outstanding" type='OutstandingCharge | null'>A failed charge: number, date, amount, reason and the date Recto retries.</ApiRow>
+  <ApiRow name="onSeatsChange" type='(seats: number) => void | Promise<void>'>Called when a seat change is confirmed.</ApiRow>
+  <ApiRow name="onUpdateCard" type='(card: BillingCard) => void | Promise<void>'>Called with the new card.</ApiRow>
+  <ApiRow name="onRetry" type='(charge: OutstandingCharge) => void | Promise<void>'>Called from "Pay now". Reject to show it was declined again.</ApiRow>
+  <ApiRow name="onChangeBillingDetails" type='(details: { email: string; address: string }) => void'>Called when the email or address is saved.</ApiRow>
+  <ApiRow name="changePlanHref" type='string'>Where "Change plan" goes.</ApiRow>
+  <ApiRow name="className" type='string'>Classes for the root.</ApiRow>
+</ApiTable>
+
+### BillingChangePlan
+
+<ApiTable>
+  <ApiRow name="plans" type='Plan[]'>Plans in order from smallest: id, name, summary, monthly and yearly seat prices (null for contract pricing), and an optional seat limit.</ApiRow>
+  <ApiRow name="features" type='PlanFeature[]'>What each plan offers (values by plan id), with `note`, `gainNote` and `lossNote` for this workspace.</ApiRow>
+  <ApiRow name="current" type='Subscription'>Plan, period and seats today.</ApiRow>
+  <ApiRow name="cycle" type='BillingCycle'>The current period's start and end, and today, as ISO dates.</ApiRow>
+  <ApiRow name="defaultSelection" type='Subscription'>What is picked first.</ApiRow>
+  <ApiRow name="inUse" type='number'>People and invites holding seats. Seats can't go lower, and smaller plans are blocked.</ApiRow>
+  <ApiRow name="workspace" type='string'>The workspace name used in the copy.</ApiRow>
+  <ApiRow name="taxRate" type='number'>Tax as a share, such as 0.2.</ApiRow>
+  <ApiRow name="taxLabel" type='string'>The tax's name. Defaults to "VAT".</ApiRow>
+  <ApiRow name="paymentMethod" type='string'>The card that pays, as shown to people.</ApiRow>
+  <ApiRow name="onConfirm" type='(next: Subscription, dueToday: number) => Promise<void> | void'>Called to make the switch.</ApiRow>
+  <ApiRow name="contactHref" type='string'>Where "Talk to us" goes.</ApiRow>
+  <ApiRow name="className" type='string'>Classes for the root.</ApiRow>
+</ApiTable>
+
+### BillingInvoices
+
+<ApiTable>
+  <ApiRow name="invoices" type='Invoice[]'>Every invoice, newest first: number, date, period, lines, status ("paid", "failed" or "transfer"), paidWith and attempts.</ApiRow>
+  <ApiRow name="defaultYear" type='string'>The year shown first. Defaults to the newest.</ApiRow>
+  <ApiRow name="workspace" type='string'>The workspace name in the subtitle.</ApiRow>
+  <ApiRow name="billingEmail" type='string'>Where copies and receipts go.</ApiRow>
+  <ApiRow name="billedTo" type='string'>The address printed on each invoice, one line per row.</ApiRow>
+  <ApiRow name="taxRate" type='number'>Tax as a share, such as 0.2. Line amounts are before tax.</ApiRow>
+  <ApiRow name="taxLabel" type='string'>The tax's name. Defaults to "VAT".</ApiRow>
+  <ApiRow name="cards" type='string[]'>Cards on file that can pay a failed invoice.</ApiRow>
+  <ApiRow name="onPay" type='(invoice: Invoice, method: string) => Promise<void>'>Called to pay a failed invoice. Reject if it is declined.</ApiRow>
+  <ApiRow name="onDownload" type='(invoice: Invoice) => void'>Called to download an invoice.</ApiRow>
+  <ApiRow name="className" type='string'>Classes for the root.</ApiRow>
+</ApiTable>

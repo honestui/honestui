@@ -48,6 +48,71 @@ A dominant panel with two or three beside it. The pictures differ on purpose: a 
 | Also installs | [product scenes](/docs/marketing/foundation#product-scenes) |
 | Goes well with | [Split feature spotlight](/docs/marketing/features#split-feature-spotlight), [Signature quote](/docs/marketing/testimonials#signature-quote) |
 
+## Sticky product steps
+
+A tall list of steps beside a pinned product frame. As each step reaches the middle of the screen it brightens, gains an accent line at its left, and the frame crossfades to its screen.
+
+<BlockPreview name="features-sticky-steps" />
+
+| Detail | Guidance |
+| --- | --- |
+| Best for | A process in three to five steps that each change what the product shows. |
+| Content | A section title and description, and for each step a title, a paragraph and a scene. |
+| Optional | `fit` per step: `fill` runs a wide screen off the stage's edges, `center` sets a small panel in the middle. |
+| States | The step on the reading line is current; the others are dimmed but stay readable. Below the large breakpoint nothing is pinned: each step shows its own frame under its text. With reduced motion the frame changes without a fade. |
+
+## Autoplay feature tabs
+
+A row of large tab titles, each under a hairline that fills with the accent as its time runs out. The selected tab's description sits under it, and one large product frame below shows the matching screen.
+
+<BlockPreview name="features-autoplay-tabs" />
+
+| Detail | Guidance |
+| --- | --- |
+| Best for | Three or four features that are each best shown as a full screen. |
+| Content | A section title and description, and for each tab a short title, one or two sentences, and a scene. |
+| Optional | `interval` for the time each tab stays. |
+| States | Tabs advance every six seconds while the section is on screen. Choosing a tab by click, tap or arrow key stops the timer for good and leaves its line filled. On a phone the tabs become a sideways row that snaps to each one and scrolls the selected tab into view. With reduced motion there is no autoplay. |
+
+## Before and after slider
+
+The old way and the product on either side of a divider the visitor drags. By default an email thread with four attachments all called final sits on the left, and the same policy in Recto on the right. Three ruled figures underneath sum up the difference.
+
+<BlockPreview name="features-before-after" />
+
+| Detail | Guidance |
+| --- | --- |
+| Best for | A product that replaces a familiar, messy habit people will recognize at a glance. |
+| Content | A section title and description, a before and an after picture of the same size, and three short comparisons. |
+| Optional | Your own `before` and `after` scenes, the two labels, and a footnote. Keep "Example figures." when the numbers are not real. |
+| States | The divider starts at the middle. Drag it, click anywhere to glide there, or focus the handle and use the arrow keys (Shift for steps of ten), Home and End. It announces how much of each side shows. With reduced motion the divider moves without easing. |
+
+## Service index with preview
+
+What you make, set large between hairlines. With a mouse, the row under the pointer moves in, the others fade, and a picture follows the pointer down the list; on touch screens each row carries a small thumbnail instead.
+
+<BlockPreview name="features-hover-index" />
+
+| Detail | Guidance |
+| --- | --- |
+| Best for | Studios, agencies, and portfolios listing services or projects. |
+| Content | Four to seven rows, each a one- or two-word name, one line on what it includes, a count or a year, and a picture or a code-built tile. |
+| Optional | The description, the count, and the picture on any row. |
+| States | Hover and keyboard focus both open the picture. With reduced motion the picture jumps to the pointer instead of easing after it. |
+
+## Rules with a live document
+
+Four rules on the left and the document they govern on the right. Turn on two approvers, change the reminder or the due date, and the document's sign-off, deadline and reminder line change with it. Approve as each reviewer to watch it lock and offer the signed PDF.
+
+<BlockPreview name="features-live-matrix" />
+
+| Detail | Guidance |
+| --- | --- |
+| Best for | A product whose rules are easier to try than to describe. |
+| Content | A title, a description, a title and sentence for each of the four rules, three reviewers, and the document's title and file name. |
+| Optional | `capabilities` replaces the copy for any rule. |
+| States | Every control is a Honest UI component and works by keyboard. The document's status, reminder line and activity are announced as they change. Without motion, color changes happen at once. |
+
 ## Usage
 
 A block works as soon as it is installed, with the example content you see above. Pass your own content to replace it.
@@ -90,4 +155,65 @@ Props you leave out keep the example content. Every block also takes `title`, `d
 
 <ApiTable>
   <ApiRow name="features" type='GridFeature[]'>Three or four, each with a `title`, `description`, and `visual`. The first is the largest.</ApiRow>
+</ApiTable>
+
+### FeaturesStickySteps
+
+<ApiTable>
+  <ApiRow name="title" type='ReactNode'>The section title.</ApiRow>
+  <ApiRow name="description" type='ReactNode'>One or two sentences under the title.</ApiRow>
+  <ApiRow name="steps" type='StickyStep[]'>Three to five steps, each with `title`, `description`, `scene`, `sceneLabel` and an optional `fit`.</ApiRow>
+  <ApiRow name="id" type='string'>An anchor for links within the page.</ApiRow>
+  <ApiRow name="className" type='string'>Classes for the section.</ApiRow>
+</ApiTable>
+
+### FeaturesAutoplayTabs
+
+<ApiTable>
+  <ApiRow name="title" type='ReactNode'>The section title.</ApiRow>
+  <ApiRow name="description" type='ReactNode'>Set beside the title on wide screens.</ApiRow>
+  <ApiRow name="tabs" type='AutoplayTab[]'>Three or four tabs, each with `title`, `description`, `scene` and `sceneLabel`.</ApiRow>
+  <ApiRow name="interval" type='number'>Milliseconds each tab stays before the next. Default 6000.</ApiRow>
+  <ApiRow name="id" type='string'>An anchor for links within the page.</ApiRow>
+  <ApiRow name="className" type='string'>Classes for the section.</ApiRow>
+</ApiTable>
+
+### FeaturesBeforeAfter
+
+<ApiTable>
+  <ApiRow name="title" type='ReactNode'>The section title.</ApiRow>
+  <ApiRow name="description" type='ReactNode'>Set beside the title on wide screens.</ApiRow>
+  <ApiRow name="before" type='ReactNode'>Shown left of the divider. Defaults to an email thread.</ApiRow>
+  <ApiRow name="after" type='ReactNode'>Shown right of the divider. Defaults to the approval in Recto.</ApiRow>
+  <ApiRow name="beforeLabel" type='string'>The label over the before side. Default "Before".</ApiRow>
+  <ApiRow name="afterLabel" type='string'>The label over the after side. Default "With Recto".</ApiRow>
+  <ApiRow name="beforeDescription" type='string'>Describes the before picture for people who cannot see it.</ApiRow>
+  <ApiRow name="afterDescription" type='string'>Describes the after picture for people who cannot see it.</ApiRow>
+  <ApiRow name="facts" type='BeforeAfterFact[]'>Three `{ from, to, label }` comparisons under the slider.</ApiRow>
+  <ApiRow name="footnote" type='ReactNode'>A line under the facts. Default "Example figures."</ApiRow>
+  <ApiRow name="id" type='string'>An anchor for links within the page.</ApiRow>
+  <ApiRow name="className" type='string'>Classes for the section.</ApiRow>
+</ApiTable>
+
+### FeaturesHoverIndex
+
+<ApiTable>
+  <ApiRow name="title" type='ReactNode'>The heading.</ApiRow>
+  <ApiRow name="description" type='ReactNode'>One or two sentences beside the heading.</ApiRow>
+  <ApiRow name="items" type='HoverIndexItem[]'>Rows with `name`, `description`, `meta`, `href`, and an `image` or a `tile`.</ApiRow>
+  <ApiRow name="id" type='string'>An anchor for links within the page.</ApiRow>
+  <ApiRow name="className" type='string'>Classes for the section.</ApiRow>
+</ApiTable>
+
+### FeaturesLiveMatrix
+
+<ApiTable>
+  <ApiRow name="title" type='ReactNode'>The section heading.</ApiRow>
+  <ApiRow name="description" type='ReactNode'>One or two sentences under the heading.</ApiRow>
+  <ApiRow name="capabilities" type='Partial<Record<"approvers" | "reminders" | "due" | "lock", { title: string; description: string }>>'>The title and sentence beside each rule. Missing keys keep the example copy.</ApiRow>
+  <ApiRow name="reviewers" type='string[]'>Three reviewers, by full name. They sign in order, and the next one gets the reminder.</ApiRow>
+  <ApiRow name="documentTitle" type='string'>The document the rules act on.</ApiRow>
+  <ApiRow name="fileName" type='string'>The file the export button produces.</ApiRow>
+  <ApiRow name="id" type='string'>An anchor for links within the page.</ApiRow>
+  <ApiRow name="className" type='string'>Classes for the section.</ApiRow>
 </ApiTable>

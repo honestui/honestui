@@ -6,6 +6,7 @@ import path from "node:path";
 
 import { getMarketingBlock, MARKETING_SHARED_ITEMS } from "@/lib/marketing/catalog";
 import { getRegistryLocations } from "@/lib/registry-locations";
+import { getSaasBlock } from "@/lib/saas/catalog";
 import { Index } from "@/registry/__index__";
 
 export function getRegistryComponent(name: string) {
@@ -25,6 +26,11 @@ export async function getRegistryItem(name: string) {
   const marketingItem = await getMarketingItem(name);
   if (marketingItem) {
     return marketingItem;
+  }
+
+  const saasItem = await getSaasItem(name);
+  if (saasItem) {
+    return saasItem;
   }
 
   const locations = getRegistryLocations();
@@ -244,6 +250,42 @@ async function getBlockItem(name: string) {
     ...(dependencies.length > 0 && { dependencies }),
     ...(registryDependencies.length > 0 && { registryDependencies }),
     files,
+  } as RegistryItem;
+}
+
+/**
+ * SaaS blocks are single files in `registry/default/saas/blocks` that use
+ * only Honest UI components, so each installs on its own to `components/saas/`.
+ */
+async function getSaasItem(name: string) {
+  const block = getSaasBlock(name);
+  if (!block) return null;
+
+  const filePath = path.join(process.cwd(), "registry", "default", "saas", "blocks", `${name}.tsx`);
+  // Product components install to components/ui/<name>/, like their docs say.
+  const content = (await getFileContent({ path: filePath }))
+    .replaceAll("@/registry/default/saas/blocks/", "@/components/saas/")
+    .replaceAll("@/registry/default/product/", "@/components/ui/");
+  const detected = getDependencies(content);
+
+  return {
+    name,
+    type: "registry:block",
+    title: block.title,
+    description: block.description,
+    categories: ["saas", block.category],
+    ...(detected.dependencies.length > 0 && { dependencies: detected.dependencies }),
+    ...(detected.registryDependencies.length > 0 && {
+      registryDependencies: [...detected.registryDependencies].sort(),
+    }),
+    files: [
+      {
+        path: path.relative(process.cwd(), filePath),
+        type: "registry:block" as const,
+        target: `components/saas/${name}.tsx`,
+        content,
+      },
+    ],
   } as RegistryItem;
 }
 

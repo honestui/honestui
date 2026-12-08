@@ -64,6 +64,17 @@ export function MarketingAreaIcon(props: ProductAreaIconProps) {
   );
 }
 
+/** Two settings, set. */
+export function SaasAreaIcon(props: ProductAreaIconProps) {
+  return (
+    <Mark {...props}>
+      <path d="M3 6.5h6.25M13.75 6.5H17M3 13.5h1.75M9.25 13.5H17" />
+      <circle cx="11.5" cy="6.5" r="2.25" />
+      <circle cx="7" cy="13.5" r="2.25" />
+    </Mark>
+  );
+}
+
 /** Something moving, with its trail. */
 export function AnimatedAreaIcon(props: ProductAreaIconProps) {
   return (

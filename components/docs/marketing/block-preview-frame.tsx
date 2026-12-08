@@ -9,13 +9,15 @@ import { cn } from "@/lib/utils";
 type Device = "desktop" | "mobile";
 
 const WIDTH: Record<Device, number> = { desktop: 1280, mobile: 390 };
-const MAX_HEIGHT: Record<Device, number> = { desktop: 1100, mobile: 800 };
+// A guard against a runaway measurement; real blocks stay well under it.
+const MAX_HEIGHT = 6000;
 
 interface BlockPreviewFrameProps {
   title: string;
   actions?: React.ReactNode;
   /** The plain preview first, then one for each state. */
   views: { label: string; href: string }[];
+  /** The viewport a screen-filling block is drawn in; taller content still grows the frame. */
   fixedHeight?: Record<Device, number>;
 }
 
@@ -66,10 +68,33 @@ export function BlockPreviewFrame({ title, views, fixedHeight, actions }: BlockP
     return () => clearTimeout(timer);
   }, [measure]);
 
+  // Follow the block as it changes height (a row added, a section opened), so
+  // the whole block always shows and the frame never needs a scrollbar.
+  const observerRef = React.useRef<ResizeObserver | null>(null);
+  const measureRef = React.useRef(measure);
+  React.useEffect(() => {
+    measureRef.current = measure;
+  }, [measure]);
+  const watch = React.useCallback(() => {
+    measure();
+    observerRef.current?.disconnect();
+    const frameWindow = frameRef.current?.contentWindow as (Window & typeof globalThis) | null | undefined;
+    const root = frameRef.current?.contentDocument?.getElementById("top");
+    if (!frameWindow?.ResizeObserver || !root) return;
+    const observer = new frameWindow.ResizeObserver(() => measureRef.current());
+    for (const child of Array.from(root.children)) observer.observe(child);
+    observerRef.current = observer;
+  }, [measure]);
+  React.useEffect(() => () => observerRef.current?.disconnect(), []);
+
   const width = WIDTH[device];
   const scale = column ? Math.min(1, column / width) : 1;
-  const natural = fixedHeight?.[device] ?? measured[key] ?? (device === "desktop" ? 720 : 700);
-  const height = Math.min(natural, MAX_HEIGHT[device]);
+  const fixed = fixedHeight?.[device];
+  const content = measured[key];
+  const natural = fixed
+    ? Math.max(fixed, content ?? 0)
+    : (content ?? (device === "desktop" ? 720 : 700));
+  const height = Math.min(natural, MAX_HEIGHT);
 
   return (
     <div className="mt-5 mb-4">
@@ -146,7 +171,7 @@ export function BlockPreviewFrame({ title, views, fixedHeight, actions }: BlockP
           src={views[view].href}
           title={`${title}, ${device} preview`}
           loading="lazy"
-          onLoad={measure}
+          onLoad={watch}
           className={cn("absolute top-0 border-0 bg-transparent", device === "desktop" && "start-0")}
           style={{
             width,
