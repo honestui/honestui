@@ -4,11 +4,6 @@ import path from "node:path";
 import type { MetadataRoute } from "next";
 import { absoluteUrl } from "@/lib/utils";
 import { source } from "@/lib/source";
-import {
-  ICON_CATEGORIES,
-  LOGO_CATEGORIES,
-  VECTOR_CATEGORIES,
-} from "@/globals/constants/icon-categories";
 import { getPublishedComparisons } from "@/lib/comparisons";
 import { HONEST_UI_EXAMPLES } from "@/lib/examples";
 
@@ -99,27 +94,14 @@ export default function sitemap(): MetadataRoute.Sitemap {
     priority: 0.6,
   }));
 
-  const iconCategoryEntries: MetadataRoute.Sitemap = ICON_CATEGORIES.map((category) => ({
-    url: absoluteUrl(`/docs/icons/categories/${category.slug}`),
-    changeFrequency: "weekly",
-    priority: 0.7,
-  }));
-
   const assetCollectionEntries: MetadataRoute.Sitemap = ["logos", "vectors"].flatMap(
     (collection) => {
-      const categories = collection === "logos" ? LOGO_CATEGORIES : VECTOR_CATEGORIES;
-
       return [
         {
           url: absoluteUrl(`/docs/icons/${collection}`),
           changeFrequency: "weekly" as const,
           priority: 0.8,
         },
-        ...categories.map((category) => ({
-          url: absoluteUrl(`/docs/icons/${collection}/categories/${category.slug}`),
-          changeFrequency: "weekly" as const,
-          priority: 0.7,
-        })),
       ];
     },
   );
@@ -149,7 +131,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
     ...staticEntries,
     ...docsEntries,
     ...exampleEntries,
-    ...iconCategoryEntries,
     ...assetCollectionEntries,
     ...comparisonEntries,
   ].filter((entry) => {

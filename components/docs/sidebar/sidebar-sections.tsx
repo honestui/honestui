@@ -33,17 +33,14 @@ import { useEffect, useRef } from "react";
 import { NavMain } from "./nav-main";
 import {
   assetCollectionFromPathname,
-  IconCategoryNavigation,
   IconCollectionNavigation,
 } from "./icon-category-navigation";
-import { ASSET_CATEGORIES } from "@/globals/constants/icon-categories";
 
 export function SidebarSections({ tree }: { tree: PageTreeRoot }) {
   const pathname = usePathname();
   const framework = useConfig((state) => getDocsFramework(state.docsFramework).id);
   const activeArea = sidebarAreaFromPathname(pathname, framework);
   const assetCollection = assetCollectionFromPathname(pathname);
-  const displayedAssetCollection = assetCollection ?? "icons";
   const rootRef = useRef<HTMLDivElement>(null);
 
   // Previous, next, and search can land on a page whose link is scrolled away.
@@ -89,10 +86,6 @@ export function SidebarSections({ tree }: { tree: PageTreeRoot }) {
         <>
           <RenderDefaultOptions label="Get Started" options={IconStartedOptions} />
           <IconCollectionNavigation collection={assetCollection} />
-          <IconCategoryNavigation
-            categories={ASSET_CATEGORIES[displayedAssetCollection]}
-            collection={displayedAssetCollection}
-          />
         </>
       ) : activeArea === "shaders" ? (
         <>

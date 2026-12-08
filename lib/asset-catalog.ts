@@ -56,8 +56,9 @@ export function getAssetCollectionHref(collection: AssetCollection) {
   return collection === "icons" ? "/docs/icons" : `/docs/icons/${collection}`;
 }
 
+/** Categories are a filter on the collection's page. */
 export function getAssetCategoryHref(collection: AssetCollection, slug: string) {
-  return `${getAssetCollectionHref(collection)}/categories/${slug}`;
+  return `${getAssetCollectionHref(collection)}?category=${slug}`;
 }
 
 export function getAssetImportCode(exportName: string, importPath: string) {

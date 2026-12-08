@@ -1,0 +1,153 @@
+/* The studio's code view: a header like a file's, a Preview/Code style
+   switch, and code on the docs' own code surface. */
+
+.panel {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 18px;
+  padding: 20px;
+}
+
+.header {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 14px;
+  padding-right: 36px;
+}
+
+.tile {
+  display: grid;
+  width: 52px;
+  height: 52px;
+  flex: none;
+  place-items: center;
+  border-radius: 14px;
+  color: var(--hui-color-foreground-base-primary);
+  background: var(--hui-color-background-neutral-secondary);
+}
+
+.titles {
+  display: grid;
+  min-width: 0;
+  gap: 3px;
+}
+
+.panel .title {
+  overflow: hidden;
+  font-size: 20px;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.meta,
+.label {
+  color: var(--hui-color-foreground-base-secondary);
+  font-family: var(--hui-font-mono);
+  font-size: 12px;
+}
+
+.tabs {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  min-width: 0;
+  gap: 10px;
+}
+
+.tabs > * {
+  min-width: 0;
+}
+
+.tabBar {
+  display: flex;
+  min-height: 32px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+/* The demo's Preview/Code pill. */
+.tabList {
+  width: auto;
+  gap: 0;
+  padding: 3px;
+  border-radius: 999px;
+  background: var(--hui-color-background-neutral-secondary);
+  box-shadow: none;
+}
+
+.tabList > [data-slot="tab-indicator"] {
+  border-radius: 999px;
+}
+
+.tabList > [data-slot="tabs-trigger"] {
+  height: 26px;
+  padding-inline: 12px;
+  border-radius: 999px;
+  font-size: 12.5px;
+}
+
+.edited {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--hui-color-foreground-base-secondary);
+  font-size: 12px;
+}
+
+.edited > span {
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: #2563ff;
+}
+
+.code {
+  position: relative;
+  overflow: hidden;
+  border-radius: 14px;
+  background: var(--code, var(--hui-color-background-base-secondary));
+  box-shadow: inset 0 0 0 1px var(--hui-color-border-base-primary);
+}
+
+.codeTools {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  z-index: 1;
+  display: flex;
+  gap: 2px;
+  padding: 2px;
+  border-radius: 10px;
+  background: var(--code, var(--hui-color-background-base-secondary));
+}
+
+.source {
+  max-height: 300px;
+  overflow: auto;
+  scrollbar-width: thin;
+}
+
+.source :is(pre, figure) {
+  margin: 0 !important;
+  padding: 14px 16px !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+}
+
+.source pre {
+  padding-right: 120px !important;
+}
+
+.styleRow {
+  display: grid;
+  gap: 8px;
+}
+
+.styleRow [data-slot="toggle-group"] {
+  flex-wrap: wrap;
+}

@@ -1,10 +1,9 @@
 "use client";
 
-import type {
-  AssetCollection,
-  IconCategorySummary,
+import {
+  ASSET_CATEGORIES,
+  type AssetCollection,
 } from "@/globals/constants/icon-categories";
-import { usePathname } from "next/navigation";
 import { NavGroup, NavLink } from "./nav-parts";
 
 const collections: Array<{ id: AssetCollection; name: string; href: string }> = [
@@ -22,13 +21,25 @@ export function assetCollectionFromPathname(pathname: string): AssetCollection |
     return "vectors";
   }
 
-  if (pathname === "/docs/icons" || pathname.startsWith("/docs/icons/categories/")) {
+  if (pathname === "/docs/icons") {
     return "icons";
   }
 
   return null;
 }
 
+/** Each collection's size, so the sidebar says what is behind each link. */
+const collectionCounts = Object.fromEntries(
+  Object.entries(ASSET_CATEGORIES).map(([id, categories]) => [
+    id,
+    categories.reduce((total, category) => total + category.count, 0),
+  ]),
+) as Record<AssetCollection, number>;
+
+/**
+ * Categories are a filter inside each collection's studio, so the sidebar
+ * lists the collections only.
+ */
 export function IconCollectionNavigation({
   collection,
 }: {
@@ -37,35 +48,15 @@ export function IconCollectionNavigation({
   return (
     <NavGroup label="Collections">
       {collections.map((item) => (
-        <NavLink key={item.id} active={collection === item.id} href={item.href}>
+        <NavLink
+          key={item.id}
+          active={collection === item.id}
+          count={collectionCounts[item.id]}
+          href={item.href}
+        >
           {item.name}
         </NavLink>
       ))}
-    </NavGroup>
-  );
-}
-
-export function IconCategoryNavigation({
-  categories,
-  collection = "icons",
-}: {
-  categories: IconCategorySummary[];
-  collection?: AssetCollection;
-}) {
-  const pathname = usePathname();
-  const collectionSegment = collection === "icons" ? "" : `/${collection}`;
-
-  return (
-    <NavGroup label="Categories">
-      {categories.map((category) => {
-        const url = `/docs/icons${collectionSegment}/categories/${category.slug}`;
-
-        return (
-          <NavLink key={category.slug} active={pathname === url} count={category.count} href={url}>
-            {category.name}
-          </NavLink>
-        );
-      })}
     </NavGroup>
   );
 }

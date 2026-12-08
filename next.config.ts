@@ -34,6 +34,17 @@ const nextConfig: NextConfig = {
   async redirects() {
     return [
       { source: "/docs/shaders/dithering", destination: "/docs/shaders/dither", permanent: true },
+      // Asset categories are a filter on each collection's page, not pages of their own.
+      {
+        source: "/docs/icons/categories/:category",
+        destination: "/docs/icons?category=:category",
+        permanent: true,
+      },
+      {
+        source: "/docs/icons/:collection(logos|vectors)/categories/:category",
+        destination: "/docs/icons/:collection?category=:category",
+        permanent: true,
+      },
       { source: "/docs/animated/animated-button", destination: "/docs/animated", permanent: true },
       { source: "/examples/crm-customer-list", destination: "/docs/examples", permanent: true },
       { source: "/examples/ai-assistant-workspace", destination: "/docs/examples", permanent: true },

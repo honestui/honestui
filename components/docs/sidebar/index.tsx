@@ -28,21 +28,27 @@ export function DocsSidebar({
         <div className="pt-5 pr-6 pb-2 pl-[var(--docs-gutter,1.25rem)]">
           <ProviderSwitcher />
         </div>
-        <SidebarContent className="scroll-fade overscroll-contain pr-6 pb-20 pl-[var(--docs-gutter,1.25rem)] select-none">
+        <SidebarContent className="scroll-fade overscroll-contain pr-6 pb-6 pl-[var(--docs-gutter,1.25rem)] select-none">
           <SidebarSections tree={source.pageTree} />
+        </SidebarContent>
+        <footer className={cn(styles.sidebarFooter, "pr-6 pl-[var(--docs-gutter,1.25rem)]")}>
           <div className={styles.sidebarLinks}>
             <Link href="/compare">Comparisons</Link>
             <Link href="/privacy">Privacy</Link>
-            <a
-              aria-label="Connor Love’s website (opens in a new tab)"
-              href="https://connorlove.com"
-              rel="noreferrer"
-              target="_blank"
-            >
-              Built by Connor Love
-            </a>
           </div>
-        </SidebarContent>
+          <a
+            aria-label="Connor Love’s website (opens in a new tab)"
+            className={styles.sidebarCredit}
+            href="https://connorlove.com"
+            rel="noreferrer"
+            target="_blank"
+          >
+            Built by Connor Love
+            <svg aria-hidden="true" fill="none" height="10" viewBox="0 0 10 10" width="10">
+              <path d="M3 7l4-4M3.5 3H7v3.5" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.2" />
+            </svg>
+          </a>
+        </footer>
       </nav>
     </Sidebar>
   );

@@ -509,28 +509,60 @@
   color: var(--hui-color-foreground-base-primary);
 }
 
+/* Pinned under the scrolling tree, clear of the notch toolbar. */
+.sidebarFooter {
+  display: flex;
+  flex-shrink: 0;
+  flex-direction: column;
+  gap: 6px;
+  padding-top: 12px;
+  padding-bottom: 20px;
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--hui-color-foreground-base-secondary);
+}
+
+/* Narrow windows: the centred notch reaches over the sidebar. */
+@media (max-width: 899px) {
+  .sidebarFooter {
+    padding-bottom: calc(var(--docs-notch) + 12px);
+  }
+}
+
 .sidebarLinks {
   display: flex;
   flex-wrap: wrap;
-  gap: 4px 12px;
-  padding: 16px 10px 0;
-  color: var(--hui-color-foreground-base-secondary);
-  font-size: 12px;
+  gap: 4px 14px;
+  padding-inline: 10px;
 }
 
-.sidebarLinks a {
+.sidebarCredit {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  gap: 3px;
+  margin-inline: 10px;
+  color: var(--hui-color-foreground-base-tertiary, var(--muted-foreground));
+}
+
+.sidebarCredit svg {
+  opacity: 0.6;
+}
+
+.sidebarFooter a {
   border-radius: 4px;
   outline: none;
+  transition: color 120ms ease;
 }
 
-.sidebarLinks a:focus-visible {
+.sidebarFooter a:focus-visible {
   outline: 2px solid var(--ring);
   outline-offset: 2px;
 }
 
 @media (hover: hover) {
   .navItem:not([data-active]):hover,
-  .sidebarLinks a:hover {
+  .sidebarFooter a:hover {
     color: var(--hui-color-foreground-base-primary);
   }
 }
@@ -555,6 +587,13 @@
   backdrop-filter: blur(3px);
   mask-image: linear-gradient(transparent, #000 70%);
   pointer-events: none;
+}
+
+/* The sidebar footer is pinned down there; leave it sharp. */
+@media (min-width: 768px) {
+  .shell:has([data-slot="sidebar"][data-state="expanded"]) .bottomBlur {
+    left: var(--sidebar-width);
+  }
 }
 
 /* The playground keeps its composer down there. */
