@@ -45,7 +45,7 @@ export const SAAS_BLOCKS: SaasBlock[] = [
     component: "ShellSidebar",
     title: "Sidebar shell",
     category: "shells",
-    description: "The app frame: a workspace sidebar that folds to a rail, beside a working approvals queue.",
+    description: "The app frame: a workspace sidebar that folds to a rail, beside an approvals queue under a three-week timeline of what is due.",
     previewHeight: SCREEN,
   },
   {
@@ -61,7 +61,7 @@ export const SAAS_BLOCKS: SaasBlock[] = [
     component: "AuthSignIn",
     title: "Sign in",
     category: "auth",
-    description: "Password or a one-time link, single sign-on, and every error said plainly, with the workspace waiting behind it.",
+    description: "Password or a one-time link, single sign-on and recent accounts, with a preview of the workspace that turns to whoever is signing in.",
     previewHeight: SCREEN,
   },
   {
@@ -69,7 +69,7 @@ export const SAAS_BLOCKS: SaasBlock[] = [
     component: "AuthSignUpSteps",
     title: "Sign up in steps",
     category: "auth",
-    description: "Three short steps that build the workspace and its address as you type.",
+    description: "Three short steps that build the workspace, and the route its first request will take, as you type.",
     previewHeight: SCREEN,
   },
   {
@@ -77,7 +77,7 @@ export const SAAS_BLOCKS: SaasBlock[] = [
     component: "AuthVerifyCode",
     title: "Verify a code",
     category: "auth",
-    description: "A six-digit code that pastes whole, with the email it came in, a resend timer, and clear errors.",
+    description: "Code entry beside the email open in a cropped mail client, matching digit by digit as you type.",
     previewHeight: SCREEN,
   },
   {
@@ -85,7 +85,7 @@ export const SAAS_BLOCKS: SaasBlock[] = [
     component: "OnboardingWorkspaceSetup",
     title: "Workspace setup",
     category: "onboarding",
-    description: "Name, color, and first approval rule, with a live miniature of the workspace that redraws as you choose.",
+    description: "Name, color, and first approval rule, with the real Documents page beside the form redrawing as you choose.",
     previewHeight: SCREEN,
   },
   {
@@ -93,7 +93,7 @@ export const SAAS_BLOCKS: SaasBlock[] = [
     component: "OnboardingFirstRun",
     title: "First run",
     category: "onboarding",
-    description: "An empty Documents page that previews its own list: drop a file or try the sample and the first row lands in place, while a checklist ticks itself off.",
+    description: "An empty Documents page with a drop zone, a shelf of contract templates shown as first pages, and a checklist that ticks itself off.",
   },
   {
     name: "dashboard-overview",
@@ -121,7 +121,7 @@ export const SAAS_BLOCKS: SaasBlock[] = [
     component: "DataDocumentsTable",
     title: "Documents table",
     category: "data",
-    description: "Documents grouped by stage, showing who each is waiting on; select many and move, remind, assign, or archive them from a floating bar, with undo.",
+    description: "Documents grouped by stage under a due-date track; press a pin to select its row, then move, remind, assign, or archive in bulk, with undo.",
   },
   {
     name: "data-approval-board",
@@ -142,7 +142,7 @@ export const SAAS_BLOCKS: SaasBlock[] = [
     component: "SettingsProfile",
     title: "Profile settings",
     category: "settings",
-    description: "Name, photo, and time preferences with a live preview of how you appear on approvals, and a bar that holds unsaved changes.",
+    description: "Name, photo, and time preferences, with your working day drawn against your approvers' as you change time zone, and a bar that holds unsaved changes.",
   },
   {
     name: "settings-notifications",
@@ -163,7 +163,7 @@ export const SAAS_BLOCKS: SaasBlock[] = [
     component: "SettingsSecurity",
     title: "Security settings",
     category: "settings",
-    description: "A summary of what protects your account and the next step to take, then two-step sign-in, passkeys, signed-in devices, and the actions you can't undo.",
+    description: "A summary of what protects your account and the next step to take, then two-step sign-in, passkeys, signed-in devices with a 30-day usage strip each, and the actions you can't undo.",
   },
   {
     name: "billing-overview",
@@ -221,7 +221,7 @@ export const SAAS_BLOCKS: SaasBlock[] = [
     component: "ShareDialog",
     title: "Share dialog",
     category: "overlays",
-    description: "Invite people, set who can do what, see where each approver stands, and choose what the link allows.",
+    description: "Invite people, set who can do what, and choose what the link allows, with a row of dots that fills to show exactly who can open it.",
     previewHeight: SCREEN,
   },
 ];

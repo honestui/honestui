@@ -617,7 +617,7 @@ function TrendChart({
         <AreaChart.Area
           dataKey="value"
           compareDataKey={before ? "previous" : undefined}
-          variant="gradient"
+          variant="solid"
           strokeVariant="solid"
           strokeWidth={2}
           enableBufferLine={counting}
@@ -734,7 +734,7 @@ function TrendChart({
                 )}
                 style={{ "--x": `${position(active)}%` } as React.CSSProperties}
               >
-                <p className="m-0 text-[12px] leading-4 text-[var(--hui-color-foreground-base-secondary)]">
+                <p className="m-0 text-[13px] leading-4 text-[var(--hui-color-foreground-base-secondary)]">
                   {info.chartLabel}
                 </p>
                 <p className="m-0 mt-2 flex items-center justify-between gap-6">
@@ -1020,7 +1020,7 @@ function DashboardOverview({
         </header>
 
         {/* The figures choose what the chart shows. */}
-        <div role="group" aria-label="Chart figure" className="-mx-2 mt-8 grid grid-cols-2 gap-1 sm:-mx-3 lg:mt-10 lg:grid-cols-4">
+        <div role="group" aria-label="Chart figure" className="-mx-3 mt-8 grid grid-cols-2 gap-1 sm:-mx-4 lg:mt-10 lg:grid-cols-4">
           {METRIC_ORDER.map((key) => {
             const info = METRICS[key]
             const selected = key === metric
@@ -1058,7 +1058,8 @@ function DashboardOverview({
                   {comparing ? (
                     <>
                       <Change value={info.change(value, info.value(previousTotals))} />
-                      <span className="text-[var(--hui-color-foreground-base-secondary)] max-sm:hidden">
+                      {/* The compare menu already says "vs. previous"; only the point-in-time tile names its date. */}
+                      <span className={cn("text-[var(--hui-color-foreground-base-secondary)] max-sm:hidden", key !== "waiting" && "sr-only")}>
                         {key === "waiting"
                           ? ` vs. ${shortDay.format(parseDate(previousDays[previousDays.length - 1].date))}`
                           : " vs. previous"}
@@ -1118,17 +1119,17 @@ function DashboardOverview({
               .
             </p>
             <p className="m-0 text-[13px] leading-5 text-[var(--hui-color-foreground-base-secondary)]">
-              From draft to signature takes {formatDwell(journey)} in all. {rangeInfo.label}, {teamLabel.toLowerCase()}.
+              From draft to signature takes {formatDwell(journey)} in all.
             </p>
           </div>
 
           {/* The rail: each stage in order, and the way back from changes to review. */}
-          <div aria-hidden="true" className="relative mt-10 h-[52px] max-md:hidden">
+          <div aria-hidden="true" className="relative mt-10 h-[52px] max-md:hidden md:-mx-4">
             <div
               className="absolute bottom-[4px] h-[30px] rounded-t-[12px] border-[1px] border-b-0 border-dashed border-[var(--hui-color-border-base-tertiary)]"
               style={{ left: "calc((100% - 16px) / 5 + 24px)", width: "calc((100% - 16px) / 5 + 4px)" }}
             >
-              <span className="absolute -top-2.5 left-1/2 -translate-x-1/2 bg-[var(--hui-color-background-base-primary)] px-2 text-[12px] leading-5 whitespace-nowrap tabular-nums text-[var(--hui-color-foreground-base-secondary)]">
+              <span className="absolute -top-2.5 left-1/2 -translate-x-1/2 bg-[var(--hui-color-background-base-primary)] px-2 text-[13px] leading-5 whitespace-nowrap tabular-nums text-[var(--hui-color-foreground-base-secondary)]">
                 {Math.round(sentBack * 100)}% sent back for changes
               </span>
               <ChevronDown className="absolute bottom-[3px] -left-[6.5px] size-3 text-[var(--hui-color-foreground-base-secondary)]" />
@@ -1155,7 +1156,7 @@ function DashboardOverview({
             ))}
           </div>
 
-          <div className="relative mt-6 md:mt-2">
+          <div className="relative mt-6 md:-mx-4 md:mt-2">
             <span
               aria-hidden="true"
               className="pointer-events-none absolute top-6 bottom-6 left-[20px] z-[1] w-px bg-[var(--hui-color-border-base-secondary)] md:hidden"
@@ -1200,8 +1201,8 @@ function DashboardOverview({
                             <span className="sr-only"> waiting now</span>
                           </span>
                         </span>
-                        <span className="mt-2 flex items-center gap-2 text-[13px] leading-5 md:mt-3">
-                          <span className="tabular-nums text-[var(--hui-color-foreground-base-primary)]">{formatDwell(hours)}</span>
+                        <span className="mt-2 flex flex-wrap items-center gap-x-2 text-[13px] leading-5 md:mt-3">
+                          <span className="whitespace-nowrap tabular-nums text-[var(--hui-color-foreground-base-primary)]">{formatDwell(hours)}</span>
                           <span className="text-[var(--hui-color-foreground-base-secondary)]">typical</span>
                           {isSlowest ? (
                             <span className="ms-auto text-[color-mix(in_oklab,var(--hui-attention-11)_85%,var(--hui-attention-12))] md:ms-0">Slowest</span>
@@ -1210,7 +1211,7 @@ function DashboardOverview({
                         <span aria-hidden="true" className="mt-2 block h-1 w-full">
                           <span
                             className={cn(
-                              "block h-full rounded-full motion-safe:transition-[width] motion-safe:duration-300",
+                              "block h-full rounded-full motion-safe:transition-[width] motion-safe:duration-300 motion-safe:ease-[cubic-bezier(0.22,1,0.36,1)]",
                               isSlowest
                                 ? "bg-[var(--hui-color-foreground-attention-primary)]"
                                 : "bg-[var(--hui-color-border-base-tertiary)]"
@@ -1268,9 +1269,6 @@ function DashboardOverview({
                 {stageCount === 0 ? `Nothing is waiting in ${activeStageInfo.label.toLowerCase()}` : activeStageInfo.who(stageCount)}
               </p>
             </div>
-            {stageCount ? (
-              <p className="m-0 text-[13px] leading-5 text-[var(--hui-color-foreground-base-secondary)]">Oldest first</p>
-            ) : null}
           </div>
 
           {waitingRows.length === 0 ? (
@@ -1337,7 +1335,7 @@ function DashboardOverview({
                         disabled={done}
                         onClick={() => nudge(row.name, row.docs)}
                         aria-label={done ? `Nudged ${first}` : `Nudge ${first} about ${row.docs.length} ${row.docs.length === 1 ? "document" : "documents"}`}
-                        className="min-w-[5.25rem] justify-start text-[var(--hui-color-foreground-base-secondary)] hover:text-[var(--hui-color-foreground-base-primary)] max-md:min-w-0"
+                        className="w-[5.75rem] justify-start text-[var(--hui-color-foreground-base-secondary)] hover:text-[var(--hui-color-foreground-base-primary)] max-md:w-auto"
                       >
                         {done ? <Check aria-hidden="true" /> : <Bell aria-hidden="true" />}
                         <span className="max-md:sr-only">{done ? "Nudged" : "Nudge"}</span>

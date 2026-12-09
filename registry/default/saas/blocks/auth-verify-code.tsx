@@ -2,12 +2,16 @@
 
 import * as React from "react"
 import {
+  Archive as ArchiveIcon,
   ArrowLeft as ArrowLeftIcon,
   Check as CheckIcon,
   CircleAlert as CircleAlertIcon,
   Clock as ClockIcon,
   Copy as CopyIcon,
+  Forward as ForwardIcon,
   Laptop as LaptopIcon,
+  Reply as ReplyIcon,
+  Trash as TrashIcon,
 } from "honestui/icons"
 
 import { cn } from "@/lib/utils"
@@ -69,11 +73,11 @@ interface SentCode {
 
 /** Page-scoped colors, the same set the house examples use. */
 const TOKENS =
-  "[--caution:#a85400] [--problem:#a0161d] [--good:#1c6b46] [--card:0_0_0_0.5px_rgb(0_0_0/0.06),0_1px_2px_rgb(0_0_0/0.03),0_24px_48px_-24px_rgb(0_0_0/0.16)] [--rule:rgb(0_0_0/0.08)] [--wash:#f5f5f6] [--panel:#f5f5f6] [--glimpse:#ffffff] [--band:#f5f5f6] [--under:#fbfbfb] [--under-2:#f9f9fa] [--tile:#1b1b1d] [--tile-ink:#ffffff] dark:[--caution:#ffb454] dark:[--problem:#ff9a9c] dark:[--good:#7fd6a5] dark:[--card:inset_0_0_0_0.5px_rgb(255_255_255/0.08),0_24px_48px_-24px_rgb(0_0_0/0.7)] dark:[--rule:rgb(255_255_255/0.09)] dark:[--wash:#1c1c1e] dark:[--panel:#161618] dark:[--glimpse:#1e1e20] dark:[--band:#28282b] dark:[--under:#1b1b1d] dark:[--under-2:#19191b] dark:[--tile:#ececee] dark:[--tile-ink:#111112]"
+  "[--caution:#a85400] [--problem:#a0161d] [--good:#1c6b46] [--card:0_0_0_0.5px_rgb(0_0_0/0.06),0_1px_2px_rgb(0_0_0/0.03),0_16px_32px_-24px_rgb(0_0_0/0.12)] [--rule:rgb(0_0_0/0.08)] [--wash:#f5f5f6] [--panel:#f5f5f6] [--glimpse:#ffffff] [--list:#fafafa] [--card-flat:0_0_0_0.5px_rgb(0_0_0/0.06),0_1px_2px_rgb(0_0_0/0.03),0_16px_32px_-24px_rgb(0_0_0/0.12)] [--band:#f5f5f6] [--tile:#1b1b1d] [--tile-ink:#ffffff] dark:[--caution:#ffb454] dark:[--problem:#ff9a9c] dark:[--good:#7fd6a5] dark:[--card:inset_0_0_0_0.5px_rgb(255_255_255/0.08)] dark:[--rule:rgb(255_255_255/0.09)] dark:[--wash:#1c1c1e] dark:[--panel:#161618] dark:[--glimpse:#1e1e20] dark:[--list:#1a1a1c] dark:[--card-flat:inset_0_0_0_0.5px_rgb(255_255_255/0.08)] dark:[--band:#28282b] dark:[--tile:#ececee] dark:[--tile-ink:#111112]"
 
 const SECONDARY = "text-[var(--hui-color-foreground-base-secondary)]"
 const FOCUS = "outline-none focus-visible:[outline:var(--hui-focus-ring)]"
-const TEXT_LINK = cn("rounded-[var(--hui-radius-1)] underline-offset-4 hover:text-[var(--hui-color-foreground-base-primary)] hover:underline", FOCUS)
+const TEXT_LINK = cn("cursor-pointer rounded-[var(--hui-radius-1)] underline-offset-4 hover:text-[var(--hui-color-foreground-base-primary)] hover:underline", FOCUS)
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms))
@@ -206,7 +210,7 @@ export function AuthVerifyCode({
         { transform: "translateX(2px)" },
         { transform: "translateX(0)" },
       ],
-      { duration: 360, easing: "ease-out" }
+      { duration: 360, easing: "cubic-bezier(0.22, 1, 0.36, 1)" }
     )
   }
 
@@ -333,6 +337,7 @@ export function AuthVerifyCode({
     used: mode === "verified",
     copied,
     onCopy: copyCode,
+    typed: mode === "code" ? code : "",
   }
 
   return (
@@ -340,7 +345,7 @@ export function AuthVerifyCode({
       aria-labelledby={titleId}
       className={cn(
         TOKENS,
-        "[--hui-density-control-height:40px] grid min-h-svh w-full grid-cols-[minmax(0,1fr)] bg-[var(--hui-color-background-base-primary)] text-[var(--hui-color-foreground-base-primary)] lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)]",
+        "[--hui-density-control-height:40px] grid min-h-svh w-full grid-cols-[minmax(0,1fr)] bg-[var(--hui-color-background-base-primary)] text-[var(--hui-color-foreground-base-primary)] lg:grid-cols-[minmax(0,34rem)_minmax(0,1fr)] xl:grid-cols-[minmax(0,36rem)_minmax(0,1fr)]",
         className
       )}
     >
@@ -358,7 +363,7 @@ export function AuthVerifyCode({
           ) : null}
         </header>
 
-        <div className="flex flex-1 flex-col justify-center py-8">
+        <div className="flex flex-1 flex-col justify-center py-8 max-sm:justify-start max-sm:pt-12 lg:justify-start lg:pt-[max(2rem,12vh)]">
           <div className="mx-auto w-full max-w-[23rem]">
             {/* Phones: the email arrives as a notification above the form. */}
             {showInboxPreview && mode === "code" ? (
@@ -373,7 +378,7 @@ export function AuthVerifyCode({
                   <CheckIcon aria-hidden="true" className="size-4.5" />
                 </span>
                 {heading("You're signed in", "mt-5")}
-                <p role="status" className={cn("mt-2 mb-0 text-[14px] leading-[22px]", SECONDARY)}>
+                <p role="status" className={cn("mt-2 mb-0 text-[14px] leading-[22px] text-balance", SECONDARY)}>
                   <span className="font-medium text-[var(--hui-color-foreground-base-primary)]">{email}</span> is confirmed.
                   This {device.browser} on {device.system} stays signed in to {workspace} for 30 days.
                 </p>
@@ -391,7 +396,7 @@ export function AuthVerifyCode({
                   Back to the code
                 </Button>
                 {heading("Use a different email")}
-                <p className={cn("mt-2 mb-0 text-[14px] leading-[22px]", SECONDARY)}>
+                <p className={cn("mt-2 mb-0 text-[14px] leading-[22px] text-balance", SECONDARY)}>
                   We&apos;ll send a new code there. The one sent to {email} stops working.
                 </p>
                 <div className="mt-7 flex flex-col gap-2">
@@ -427,7 +432,7 @@ export function AuthVerifyCode({
             ) : (
               <>
                 {heading("Check your email")}
-                <p className={cn("mt-2 mb-0 text-[14px] leading-[22px]", SECONDARY)}>
+                <p className={cn("mt-2 mb-0 text-[14px] leading-[22px] text-balance", SECONDARY)}>
                   Enter the {length}-digit code we sent to{" "}
                   <span className="font-medium text-[var(--hui-color-foreground-base-primary)]">{email}</span>. It works once,
                   until {expiresAt}.
@@ -554,7 +559,6 @@ export function AuthVerifyCode({
         </div>
 
         <footer className={cn("flex flex-wrap gap-x-4 gap-y-1 text-[13px]", SECONDARY)}>
-          <span>harrow.recto.app</span>
           <a className={TEXT_LINK} href="#top">
             Privacy
           </a>
@@ -570,12 +574,12 @@ export function AuthVerifyCode({
       {/* The email as it lands, and the sign-in it confirms. */}
       <aside
         aria-label="The email we sent"
-        className="relative m-2 hidden min-h-0 items-center justify-center overflow-hidden rounded-[20px] bg-[var(--panel)] p-10 lg:flex"
+        className="relative m-2 hidden min-h-0 overflow-hidden rounded-[20px] bg-[var(--panel)] lg:block"
       >
-        <div className="flex w-full max-w-[440px] flex-col gap-5">
-          {showInboxPreview ? <EmailStack {...emailProps} /> : null}
+        <div className="absolute inset-x-12 top-7 xl:inset-x-14">
           <SessionRow device={device} at={latest.at} status={mode === "verified" ? "right" : shownStatus} />
         </div>
+        {showInboxPreview ? <MailWindow {...emailProps} /> : null}
       </aside>
     </section>
   )
@@ -593,26 +597,156 @@ interface EmailViewProps {
   used: boolean
   copied: boolean
   onCopy: () => void
+  /** What has been typed into the boxes so far, matched digit by digit against the email. */
+  typed?: string
 }
 
 /** The newest email in full, with earlier ones tucked behind it. */
-function EmailStack({ sent, email, workspace, device, expiresAt, expired, used, copied, onCopy }: EmailViewProps) {
+/** The code, digit by digit: copied digits turn accent, a wrong one caution, the rest wait. */
+function CodeDigits({ code, typed, struck }: { code: string; typed: string; struck: boolean }) {
+  const half = Math.ceil(code.length / 2)
+  return (
+    <span className="flex items-baseline">
+      {code.split("").map((digit, index) => {
+        const entered = typed[index]
+        const tone = struck
+          ? "text-[var(--hui-color-foreground-base-secondary)]"
+          : !typed
+            ? ""
+            : entered === undefined
+              ? "text-[var(--hui-color-foreground-base-secondary)]"
+              : entered === digit
+                ? "text-[var(--hui-color-foreground-accent-primary,var(--hui-color-background-accent-emphasis))]"
+                : "text-[var(--caution)]"
+        return (
+          <span
+            key={index}
+            className={cn(
+              "relative inline-block w-[0.82em] text-center motion-safe:transition-colors motion-safe:duration-150",
+              index === half && "ms-[0.5em]",
+              tone
+            )}
+          >
+            {digit}
+            {typed && entered !== undefined && !struck ? (
+              <span
+                aria-hidden="true"
+                className={cn(
+                  "absolute inset-x-[0.12em] -bottom-1 h-[2px] rounded-full motion-safe:animate-in motion-safe:fade-in-0 motion-safe:zoom-in-50",
+                  entered === digit ? "bg-[var(--hui-color-border-accent-emphasis)]" : "bg-[var(--caution)]"
+                )}
+              />
+            ) : null}
+          </span>
+        )
+      })}
+    </span>
+  )
+}
+
+/** Mail that was already in the inbox, so the code lands among real messages. */
+const INBOX: { from: string; subject: string; preview: string; at: string }[] = [
+  { from: "Tomás Aller", subject: "Re: Tidewater renewal 2027", preview: "Fine by Finance. The margin still clears the Team plan floor.", at: "09:12" },
+  { from: "Lena Fischer", subject: "Clause 7 redline", preview: "Can we fix 7.2 before it goes back to Priya?", at: "08:40" },
+  { from: "Kiln Ltd", subject: "Order form 2027, countersigned", preview: "Attached is the signed copy for your records.", at: "Fri" },
+  { from: "Sam Okafor", subject: "Q4 pricing policy", preview: "Their counsel accepts 6% if we hold the price.", at: "Fri" },
+  { from: "Mara Osei", subject: "Brand guidelines, final", preview: "Signed off on our side. Over to you.", at: "Thu" },
+  { from: "Priya Nair", subject: "Sundial security review", preview: "Two findings left open, both low. Notes inside.", at: "Thu" },
+  { from: "Jonas Weck", subject: "Fathom Lab statement of work", preview: "First draft is up. Eleven pages, mostly scope.", at: "Wed" },
+]
+
+/**
+ * The mail client the code arrives in, cut off by the panel's right and bottom
+ * edges: a fragment at real reading size, not a whole app shrunk to fit.
+ */
+function MailWindow(props: EmailViewProps) {
+  const { sent, expired, used } = props
+  const latest = sent[sent.length - 1]
+  const codes = [...sent].reverse()
+  return (
+    <div className="absolute top-[6.5rem] left-12 -right-12 -bottom-12 flex overflow-hidden rounded-[16px] bg-[var(--glimpse)] shadow-[var(--card)] xl:left-14">
+      <div aria-hidden="true" className="flex w-[17.5rem] shrink-0 flex-col bg-[var(--list)] max-xl:hidden xl:w-[19rem]">
+        <div className="flex h-14 items-center justify-between px-5">
+          <span className="text-[15px] leading-5 font-semibold tracking-[-0.01em]">Inbox</span>
+          <span className="text-[13px] leading-5 tabular-nums text-[var(--hui-color-foreground-base-secondary)]">
+            {INBOX.length + sent.length} messages
+          </span>
+        </div>
+        <ul className="flex flex-col gap-0.5 px-2">
+          {codes.map((item, index) => {
+            const newest = index === 0
+            const dead = !newest || expired || used
+            return (
+              <li
+                key={item.at + item.code}
+                className={cn(
+                  "rounded-[10px] px-3 py-2.5",
+                  newest && "bg-[var(--glimpse)] shadow-[var(--card-flat)] motion-safe:animate-in motion-safe:fade-in-0 motion-safe:slide-in-from-top-3 motion-safe:duration-500 motion-safe:ease-[cubic-bezier(0.22,1,0.36,1)]"
+                )}
+              >
+                <span className="flex items-baseline justify-between gap-2">
+                  <span className="flex min-w-0 items-center gap-2 text-[14px] leading-5 font-semibold">
+                    {newest && !used ? <span className="size-1.5 shrink-0 rounded-full bg-[var(--hui-color-background-accent-emphasis)]" /> : null}
+                    Recto
+                  </span>
+                  <span className="shrink-0 text-[13px] leading-5 tabular-nums text-[var(--hui-color-foreground-base-secondary)]">
+                    {item.at}
+                  </span>
+                </span>
+                <span
+                  className={cn(
+                    "block truncate text-[13px] leading-5",
+                    dead ? "text-[var(--hui-color-foreground-base-secondary)] line-through decoration-1" : "font-medium"
+                  )}
+                >
+                  {spaced(item.code)} is your Recto code
+                </span>
+                <span className="block truncate text-[13px] leading-5 text-[var(--hui-color-foreground-base-secondary)]">
+                  {newest ? (used ? "Used to sign in" : expired ? "Expired" : "Enter it to sign in") : "Replaced by a newer code"}
+                </span>
+              </li>
+            )
+          })}
+          {INBOX.map((item) => (
+            <li key={item.subject} className="rounded-[10px] px-3 py-2.5">
+              <span className="flex items-baseline justify-between gap-2">
+                <span className="truncate text-[14px] leading-5 font-medium">{item.from}</span>
+                <span className="shrink-0 text-[13px] leading-5 tabular-nums text-[var(--hui-color-foreground-base-secondary)]">
+                  {item.at}
+                </span>
+              </span>
+              <span className="block truncate text-[13px] leading-5">{item.subject}</span>
+              <span className="block truncate text-[13px] leading-5 text-[var(--hui-color-foreground-base-secondary)]">
+                {item.preview}
+              </span>
+            </li>
+          ))}
+        </ul>
+      </div>
+      <div className="min-w-0 flex-1 ps-10 pe-[5.5rem] xl:ps-12">
+        {/* The reading pane's own toolbar, drawn, not wired: this is the visitor's mail app. */}
+        <div aria-hidden="true" className="flex h-14 items-center gap-1 text-[var(--hui-color-foreground-base-secondary)]">
+          {[ArchiveIcon, TrashIcon, ReplyIcon, ForwardIcon].map((Icon, index) => (
+            <span key={index} className={cn("flex size-8 items-center justify-center rounded-[8px]", index === 2 && "ms-3")}>
+              <Icon className="size-4" />
+            </span>
+          ))}
+        </div>
+        <EmailBody key={latest.at + latest.code} {...props} />
+      </div>
+    </div>
+  )
+}
+
+/** The newest email, open in the reading pane. */
+function EmailBody({ sent, email, workspace, device, expiresAt, expired, used, copied, onCopy, typed = "" }: EmailViewProps) {
   const latest = sent[sent.length - 1]
   const earlier = sent.length - 1
   return (
-    <div className="relative">
-      {/* Earlier emails, as edges behind the newest. */}
-      {earlier >= 2 ? (
-        <span aria-hidden="true" className="absolute inset-x-8 -bottom-4 h-10 rounded-[16px] bg-[var(--under-2)] shadow-[var(--card)]" />
-      ) : null}
-      {earlier >= 1 ? (
-        <span aria-hidden="true" className="absolute inset-x-4 -bottom-2 h-10 rounded-[17px] bg-[var(--under)] shadow-[var(--card)]" />
-      ) : null}
-
+    <div className="max-w-[32rem]">
       <article
-        key={sent.length}
         aria-label={`Email from Recto, ${latest.at}`}
-        className="relative rounded-[18px] bg-[var(--glimpse)] p-6 shadow-[var(--card)] motion-safe:animate-in motion-safe:fade-in-0 motion-safe:slide-in-from-top-2 motion-safe:duration-500"
+        className="relative motion-safe:animate-in motion-safe:fade-in-0 motion-safe:slide-in-from-top-2 motion-safe:duration-500 motion-safe:ease-[cubic-bezier(0.22,1,0.36,1)]"
       >
         <header className="flex items-center gap-3">
           <span className="flex size-9 shrink-0 items-center justify-center rounded-[10px] bg-[var(--tile)] text-[var(--tile-ink)]">
@@ -629,29 +763,32 @@ function EmailStack({ sent, email, workspace, device, expiresAt, expired, used, 
           </span>
         </header>
 
-        <p className="mt-5 mb-0 text-[16px] leading-6 font-semibold tracking-[-0.01em]">
+        <p className="mt-7 mb-0 text-[22px] leading-7 font-semibold tracking-[-0.02em]">
           <span className="tabular-nums">{spaced(latest.code)}</span> is your Recto code
         </p>
-        <p className="mt-1.5 mb-0 text-[14px] leading-[21px] text-[var(--hui-color-foreground-base-secondary)]">
+        <p className="mt-2 mb-0 text-[15px] leading-6 text-pretty text-[var(--hui-color-foreground-base-secondary)]">
           Enter it to sign in to {workspace}. It works once, until {expiresAt}.
         </p>
 
-        <div className="mt-4 flex items-center justify-between gap-3 rounded-[12px] bg-[var(--band)] py-3 ps-4 pe-2">
+        <div className="@container mt-6 flex flex-wrap items-center justify-between gap-x-3 gap-y-1 rounded-[14px] bg-[var(--band)] py-4 ps-5 pe-3">
           <span
             className={cn(
-              "text-[26px] leading-8 font-semibold tracking-[0.14em] tabular-nums",
-              (expired || used) && "text-[var(--hui-color-foreground-base-secondary)] line-through decoration-1"
+              "min-w-0 text-[clamp(1.5rem,9.5cqi,34px)] leading-10 font-semibold tracking-[0.01em] tabular-nums",
+              (expired || used) && "line-through decoration-1"
             )}
           >
-            {spaced(latest.code)}
+            <span className="sr-only">{spaced(latest.code)}</span>
+            <span aria-hidden="true">
+              <CodeDigits code={latest.code} typed={typed} struck={expired || used} />
+            </span>
           </span>
           {used ? (
-            <span className="flex items-center gap-1.5 pe-2 text-[13px] text-[var(--good)]">
+            <span className="flex shrink-0 items-center gap-1.5 pe-2 text-[13px] whitespace-nowrap text-[var(--good)]">
               <CheckIcon aria-hidden="true" className="size-4" />
               Used
             </span>
           ) : expired ? (
-            <span className="flex items-center gap-1.5 pe-2 text-[13px] text-[var(--caution)]">
+            <span className="flex shrink-0 items-center gap-1.5 pe-2 text-[13px] whitespace-nowrap text-[var(--caution)]">
               <ClockIcon aria-hidden="true" className="size-4" />
               Expired at {expiresAt}
             </span>
@@ -663,12 +800,12 @@ function EmailStack({ sent, email, workspace, device, expiresAt, expired, used, 
           )}
         </div>
 
-        <p className="mt-4 mb-0 text-[13px] leading-5 text-[var(--hui-color-foreground-base-secondary)]">
+        <p className="mt-6 mb-0 text-[14px] leading-[22px] text-pretty text-[var(--hui-color-foreground-base-secondary)]">
           Asked for from {device.browser} on {device.system}, near {device.place}. Didn&apos;t ask? Ignore this email.
           Nobody gets in without the code.
         </p>
         {earlier ? (
-          <p className="mt-3 mb-0 text-[13px] leading-5 text-[var(--hui-color-foreground-base-secondary)]">
+          <p className="mt-3 mb-0 text-[14px] leading-[22px] text-[var(--hui-color-foreground-base-secondary)]">
             Replaces {earlier === 1 ? "the code" : `${earlier} codes`} sent earlier, which no longer{" "}
             {earlier === 1 ? "works" : "work"}.
           </p>
@@ -685,7 +822,7 @@ function Notification({ sent, workspace, device, expired, copied, onCopy }: Emai
     <article
       key={sent.length}
       aria-label={`Email from Recto, ${latest.at}`}
-      className="flex items-center gap-3 rounded-[16px] bg-[var(--wash)] py-3 ps-3 pe-2 motion-safe:animate-in motion-safe:fade-in-0 motion-safe:slide-in-from-top-2 motion-safe:duration-500"
+      className="flex items-center gap-3 rounded-[16px] bg-[var(--wash)] py-3 ps-3 pe-2 motion-safe:animate-in motion-safe:fade-in-0 motion-safe:slide-in-from-top-2 motion-safe:duration-500 motion-safe:ease-[cubic-bezier(0.22,1,0.36,1)]"
     >
       <span className="flex size-9 shrink-0 items-center justify-center rounded-[10px] bg-[var(--tile)] text-[var(--tile-ink)]">
         <RectoMark className="size-[18px]" />
@@ -735,8 +872,8 @@ function SessionRow({
               ),
             }
   return (
-    <div className="flex items-center gap-3 px-2">
-      <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-[var(--glimpse)] text-[var(--hui-color-foreground-base-secondary)] shadow-[var(--card)]">
+    <div className="flex w-full items-center gap-3">
+      <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-[var(--glimpse)] text-[var(--hui-color-foreground-base-secondary)] shadow-[var(--card-flat)]">
         <LaptopIcon aria-hidden="true" className="size-4" />
       </span>
       <span className="min-w-0 flex-1">

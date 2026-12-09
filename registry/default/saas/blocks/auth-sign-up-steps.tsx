@@ -102,7 +102,7 @@ const SEATS_FREE = 3
 
 /** Page-scoped colors, the same set the house examples use. */
 const TOKENS =
-  "[--caution:#a85400] [--problem:#a0161d] [--good:#1c6b46] [--card:0_0_0_0.5px_rgb(0_0_0/0.06),0_1px_2px_rgb(0_0_0/0.03),0_24px_48px_-24px_rgb(0_0_0/0.16)] [--rule:rgb(0_0_0/0.08)] [--skeleton:#efeff1] [--wash:#f5f5f6] [--panel:#f5f5f6] [--glimpse:#ffffff] [--band:#f5f5f6] dark:[--caution:#ffb454] dark:[--problem:#ff9a9c] dark:[--good:#7fd6a5] dark:[--card:inset_0_0_0_0.5px_rgb(255_255_255/0.08),0_24px_48px_-24px_rgb(0_0_0/0.7)] dark:[--rule:rgb(255_255_255/0.09)] dark:[--skeleton:#2a2a2d] dark:[--wash:#1c1c1e] dark:[--panel:#161618] dark:[--glimpse:#1e1e20] dark:[--band:#28282b]"
+  "[--caution:#a85400] [--problem:#a0161d] [--good:#1c6b46] [--card:0_0_0_0.5px_rgb(0_0_0/0.06),0_1px_2px_rgb(0_0_0/0.03),0_16px_32px_-24px_rgb(0_0_0/0.12)] [--rule:rgb(0_0_0/0.08)] [--skeleton:#efeff1] [--wash:#f5f5f6] [--panel:#f5f5f6] [--glimpse:#ffffff] [--band:#f5f5f6] dark:[--caution:#ffb454] dark:[--problem:#ff9a9c] dark:[--good:#7fd6a5] dark:[--card:inset_0_0_0_0.5px_rgb(255_255_255/0.08)] dark:[--rule:rgb(255_255_255/0.09)] dark:[--skeleton:#2a2a2d] dark:[--wash:#1c1c1e] dark:[--panel:#161618] dark:[--glimpse:#1e1e20] dark:[--band:#28282b]"
 
 const SECONDARY = "text-[var(--hui-color-foreground-base-secondary)]"
 const FOCUS = "outline-none focus-visible:[outline:var(--hui-focus-ring)]"
@@ -178,15 +178,31 @@ function HintText({ id, children }: { id?: string; children: React.ReactNode }) 
   )
 }
 
-/** A quiet bar standing in for something not filled in yet. The one being typed into wears the accent. */
-function Missing({ className, active }: { className?: string; active?: boolean }) {
+/**
+ * Stands in for something not filled in yet: a label naming what goes there, or a
+ * flat wash for a mark. The one being typed into wears the accent.
+ */
+function Missing({ className, active, label }: { className?: string; active?: boolean; label?: string }) {
+  if (label) {
+    return (
+      <span
+        aria-hidden="true"
+        className={cn(
+          "block truncate text-[var(--hui-color-foreground-base-secondary)] motion-safe:transition-colors motion-safe:duration-200",
+          active && "text-[var(--hui-color-foreground-accent-primary,var(--hui-color-background-accent-emphasis))]",
+          className
+        )}
+      >
+        {label}
+      </span>
+    )
+  }
   return (
     <span
       aria-hidden="true"
       className={cn(
-        "block shrink-0 rounded-[6px] bg-[var(--skeleton)] motion-safe:transition-[background-color,box-shadow] motion-safe:duration-200",
-        active &&
-          "bg-[var(--hui-color-background-accent-primary)] shadow-[inset_0_0_0_1px_var(--hui-color-background-accent-emphasis)]",
+        "block shrink-0 rounded-[6px] border border-transparent bg-[var(--skeleton)] motion-safe:transition-[background-color,border-color] motion-safe:duration-200",
+        active && "border-[var(--hui-color-background-accent-emphasis)] bg-[var(--hui-color-background-accent-primary)]",
         className
       )}
     />
@@ -372,7 +388,7 @@ export function AuthSignUpSteps({
     </h2>
   )
   const lede = (children: React.ReactNode) => (
-    <p className={cn("mt-2 mb-0 text-[14px] leading-[22px] text-pretty", SECONDARY)}>{children}</p>
+    <p className={cn("mt-2 mb-0 text-[14px] leading-[22px] text-balance", SECONDARY)}>{children}</p>
   )
 
   const addressStatus =
@@ -400,7 +416,7 @@ export function AuthSignUpSteps({
       aria-labelledby={titleId}
       className={cn(
         TOKENS,
-        "[--hui-density-control-height:40px] grid min-h-svh w-full grid-cols-[minmax(0,1fr)] bg-[var(--hui-color-background-base-primary)] text-[var(--hui-color-foreground-base-primary)] lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)]",
+        "[--hui-density-control-height:40px] grid min-h-svh w-full grid-cols-[minmax(0,1fr)] bg-[var(--hui-color-background-base-primary)] text-[var(--hui-color-foreground-base-primary)] lg:grid-cols-[minmax(0,34rem)_minmax(0,1fr)] xl:grid-cols-[minmax(0,36rem)_minmax(0,1fr)]",
         className
       )}
     >
@@ -419,7 +435,7 @@ export function AuthSignUpSteps({
           </p>
         </header>
 
-        <div className="flex flex-1 flex-col justify-center py-8">
+        <div className="flex flex-1 flex-col justify-center py-8 lg:justify-start lg:pt-[max(2rem,12vh)]">
           <div className="mx-auto w-full max-w-[23rem]">
             {done ? (
               <div>
@@ -427,7 +443,7 @@ export function AuthSignUpSteps({
                   <CheckIcon aria-hidden="true" className="size-4.5" />
                 </span>
                 <div className="mt-5">{heading(`${workspaceName} is ready`)}</div>
-                <p role="status" className={cn("mt-2 mb-0 text-[14px] leading-[22px]", SECONDARY)}>
+                <p role="status" className={cn("mt-2 mb-0 text-[14px] leading-[22px] text-balance", SECONDARY)}>
                   It lives at{" "}
                   <span className="font-medium text-[var(--hui-color-foreground-base-primary)]">
                     {values.address}.{domain}
@@ -468,7 +484,7 @@ export function AuthSignUpSteps({
                             <span
                               aria-hidden="true"
                               className={cn(
-                                "h-[3px] w-full rounded-full motion-safe:transition-colors motion-safe:duration-300",
+                                "h-[3px] w-full rounded-full motion-safe:transition-colors motion-safe:duration-200",
                                 complete && "bg-[var(--hui-color-foreground-base-primary)] group-hover:opacity-70",
                                 current && "bg-[var(--hui-color-background-accent-emphasis)]",
                                 !complete && !current && "bg-[var(--hui-color-background-neutral-secondary)]"
@@ -563,7 +579,7 @@ export function AuthSignUpSteps({
                               <span aria-hidden="true" className="h-[3px] w-14 shrink-0 overflow-hidden rounded-full bg-[var(--hui-color-background-neutral-secondary)]">
                                 <span
                                   className={cn(
-                                    "block h-full rounded-full motion-safe:transition-[width] motion-safe:duration-300",
+                                    "block h-full rounded-full motion-safe:transition-[width] motion-safe:duration-300 motion-safe:ease-[cubic-bezier(0.22,1,0.36,1)]",
                                     values.password.length >= 10
                                       ? "bg-[var(--good)]"
                                       : "bg-[var(--hui-color-foreground-base-primary)]"
@@ -810,7 +826,7 @@ export function AuthSignUpSteps({
           availability={availability}
           color={values.color}
           invites={validInvites}
-          slots={Math.max(values.invites.length, 2)}
+          slots={done ? validInvites.length : Math.max(values.invites.length, 2)}
           people={people}
           done={done}
           focus={focus}
@@ -821,7 +837,7 @@ export function AuthSignUpSteps({
   )
 }
 
-/** The workspace card: each part fills in as its step does. Empty parts are dashed outlines. */
+/** The workspace card: each part fills in as its step does. Empty parts are flat washes. */
 function WorkspaceCard({
   name,
   email,
@@ -873,14 +889,14 @@ function WorkspaceCard({
             : null
 
   return (
-    <div className="flex w-full max-w-[440px] flex-col gap-9">
+    <div className="flex w-full max-w-[540px] flex-col gap-10">
       {/* The address, built as you type. */}
       <div className="flex flex-col items-center gap-2.5 text-center">
-        <p className="m-0 max-w-full truncate text-[32px] leading-10 font-semibold tracking-[-0.03em]">
+        <p className="m-0 max-w-full truncate text-[40px] leading-[48px] font-semibold tracking-[-0.035em]">
           {address ? (
             <span>{address}</span>
           ) : (
-            <span className="text-[var(--hui-color-foreground-base-tertiary)]">your-team</span>
+            <span className="text-[var(--hui-color-foreground-base-secondary)]">your-team</span>
           )}
           <span className="text-[var(--hui-color-foreground-base-secondary)]">.{domain}</span>
         </p>
@@ -890,9 +906,7 @@ function WorkspaceCard({
               {status.icon}
               {status.text}
             </>
-          ) : (
-            "Your workspace address"
-          )}
+          ) : null}
         </p>
       </div>
 
@@ -911,7 +925,7 @@ function WorkspaceCard({
               {workspace ? (
                 <p className="m-0 truncate text-[20px] leading-7 font-semibold tracking-[-0.02em]">{workspace}</p>
               ) : (
-                <Missing className="my-1.5 h-4 w-40" active={focus === "workspace"} />
+                <Missing label="Workspace name" className="text-[20px] leading-7 font-semibold tracking-[-0.02em]" active={focus === "workspace"} />
               )}
               <p className={cn("mt-0.5 mb-0 text-[13px] leading-5 tabular-nums", over ? "text-[var(--caution)]" : SECONDARY)}>
                 {over
@@ -937,12 +951,12 @@ function WorkspaceCard({
               {name ? (
                 <p className="m-0 truncate text-[14px] leading-5 font-medium">{name}</p>
               ) : (
-                <Missing className="my-1 h-3 w-28" active={focus === "name"} />
+                <Missing label="Your name" className="text-[14px] leading-5 font-medium" active={focus === "name"} />
               )}
               {email ? (
                 <p className={cn("m-0 truncate text-[13px] leading-5", SECONDARY)}>{email}</p>
               ) : (
-                <Missing className="my-1 h-3 w-40" active={focus === "email"} />
+                <Missing label="you@company.com" className="text-[13px] leading-5" active={focus === "email"} />
               )}
             </div>
           </div>
@@ -958,7 +972,7 @@ function WorkspaceCard({
             {invites.map((invite) => {
               const known = personFor(invite, people)
               return (
-                <li key={invite} className="flex items-center gap-3 motion-safe:animate-in motion-safe:fade-in-0 motion-safe:duration-300">
+                <li key={invite} className="flex items-center gap-3 motion-safe:animate-in motion-safe:fade-in-0 motion-safe:duration-300 motion-safe:ease-[cubic-bezier(0.22,1,0.36,1)]">
                   <Avatar color={known?.color ?? "neutral"} size="5" aria-hidden="true">
                     <AvatarFallback>{known ? initials(known.name) : invite[0]?.toUpperCase()}</AvatarFallback>
                   </Avatar>
@@ -970,16 +984,94 @@ function WorkspaceCard({
                 </li>
               )
             })}
+            {invites.length === 0 && slots === 0 ? (
+              <li className={cn("text-[13px] leading-5", SECONDARY)}>None yet. Add them from Team when you are ready.</li>
+            ) : null}
             {Array.from({ length: Math.max(0, slots - invites.length) }, (_, i) => (
               <li key={`slot-${i}`} className="flex items-center gap-3">
                 <Missing className="size-8 rounded-full" active={pending[i] === focus} />
-                <span className="flex flex-1 flex-col gap-1.5">
-                  <Missing className="h-3 w-32" active={pending[i] === focus} />
-                  <Missing className="h-3 w-44" active={pending[i] === focus} />
+                <span className="min-w-0 flex-1">
+                  <Missing
+                    label={invites.length + i === 0 ? "First approver" : "Then"}
+                    className="text-[14px] leading-5 font-medium"
+                    active={pending[i] === focus}
+                  />
+                  <Missing label="name@company.com" className="text-[13px] leading-5" active={pending[i] === focus} />
                 </span>
               </li>
             ))}
           </ul>
+        </div>
+
+        {/* The route a first request will take, built from the owner and approvers. */}
+        <div className="mt-1 rounded-[12px] bg-[var(--band)] px-4 pt-3.5 pb-4">
+          <p className={cn("m-0 mb-3.5 flex flex-wrap justify-between gap-x-3 text-[13px] leading-5", SECONDARY)}>
+            <span className="whitespace-nowrap">A request moves like this</span>
+            <span className="whitespace-nowrap tabular-nums">
+              {invites.length ? `${invites.length} ${invites.length === 1 ? "approval" : "approvals"}, in order` : null}
+            </span>
+          </p>
+          <ol className="m-0 flex list-none items-start p-0">
+            {[
+              { key: "owner", label: name ? "You send" : "You", who: name || null, color: myColor, active: focus === "name" },
+              ...Array.from({ length: Math.max(slots, invites.length) }, (_, i) => {
+                const invite = invites[i]
+                const known = invite ? personFor(invite, people) : null
+                return {
+                  key: `step-${i}`,
+                  label: invite ? (known?.name.split(" ")[0] ?? invite.split("@")[0]) : i === 0 ? "First approver" : "Then",
+                  who: invite ? (known?.name ?? invite) : null,
+                  color: known?.color ?? ("neutral" as AvatarColor),
+                  active: !invite && pending[i - invites.length] === focus,
+                }
+              }),
+            ].map((node, index) => (
+              <li key={node.key} className={cn("flex min-w-0 items-start", index > 0 && "flex-1")}>
+                {index > 0 ? (
+                  <span
+                    aria-hidden="true"
+                    className={cn(
+                      "mt-4 h-px w-full min-w-3 flex-1 motion-safe:transition-colors motion-safe:duration-200",
+                      node.who ? "bg-[var(--hui-color-foreground-base-secondary)]" : "bg-[var(--rule)]"
+                    )}
+                  />
+                ) : null}
+                <span className="flex w-[84px] shrink-0 flex-col items-center gap-1.5 text-center">
+                  {node.who ? (
+                    <Avatar color={node.color} size="5" aria-hidden="true" className="motion-safe:animate-in motion-safe:zoom-in-90 motion-safe:fade-in-0 motion-safe:duration-300 motion-safe:ease-[cubic-bezier(0.22,1,0.36,1)]">
+                      <AvatarFallback>{initials(node.who.includes("@") ? node.who[0]?.toUpperCase() ?? "" : node.who)}</AvatarFallback>
+                    </Avatar>
+                  ) : (
+                    <span
+                      aria-hidden="true"
+                      className={cn(
+                        "block size-8 rounded-full border border-transparent bg-[var(--glimpse)] motion-safe:transition-colors motion-safe:duration-200",
+                        "active" in node && node.active && "border-[var(--hui-color-background-accent-emphasis)] bg-[var(--hui-color-background-accent-primary)]"
+                      )}
+                    />
+                  )}
+                  <span className={cn("max-w-full truncate text-[13px] leading-[18px]", node.who ? "" : SECONDARY)}>{node.label}</span>
+                </span>
+              </li>
+            ))}
+            <li className="flex min-w-0 flex-1 items-start">
+              <span aria-hidden="true" className="mt-4 h-px w-full min-w-3 flex-1 bg-[var(--rule)]" />
+              <span className="flex w-[84px] shrink-0 flex-col items-center gap-1.5 text-center">
+                <span
+                  aria-hidden="true"
+                  className={cn(
+                    "flex size-8 items-center justify-center rounded-full",
+                    invites.length
+                      ? "bg-[var(--hui-color-foreground-base-primary)] text-[var(--hui-color-background-base-primary)]"
+                      : "bg-[var(--skeleton)] text-[var(--hui-color-foreground-base-secondary)]"
+                  )}
+                >
+                  <CheckIcon className="size-4" />
+                </span>
+                <span className={cn("text-[13px] leading-[18px] whitespace-nowrap", SECONDARY)}>Ready to sign</span>
+              </span>
+            </li>
+          </ol>
         </div>
       </div>
     </div>

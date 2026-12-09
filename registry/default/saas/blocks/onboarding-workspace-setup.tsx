@@ -126,7 +126,7 @@ const REMINDER_OPTIONS = [1, 2, 3, 7]
 
 /** Page-scoped colors, the same set the house examples use. */
 const TOKENS =
-  "[--canvas:#f5f5f6] [--raised:#ffffff] dark:[--raised:#202022] [--stage:#eeeef0] [--page:#ffffff] [--wash:#f5f5f6] [--tab:#ffffff] [--rule:rgb(0_0_0/0.08)] [--caution:#a85400] [--sheet:#ffffff] [--sheet-edge:rgb(0_0_0/0.2)] [--sheet-line:rgb(0_0_0/0.15)] [--card:0_0_0_0.5px_rgb(0_0_0/0.06),0_1px_2px_rgb(0_0_0/0.03),0_16px_32px_-24px_rgb(0_0_0/0.12)] [--float:0_0_0_0.5px_rgb(0_0_0/0.09),0_2px_6px_rgb(0_0_0/0.05),0_16px_40px_-12px_rgb(0_0_0/0.22)] [--window:0_0_0_0.5px_rgb(0_0_0/0.1),0_2px_4px_rgb(0_0_0/0.04),0_32px_64px_-32px_rgb(0_0_0/0.28)] dark:[--canvas:#0c0c0d] dark:[--stage:#19191b] dark:[--page:#151516] dark:[--wash:#202022] dark:[--tab:#232325] dark:[--rule:rgb(255_255_255/0.09)] dark:[--caution:#ffb454] dark:[--sheet:#1d1d1f] dark:[--sheet-edge:rgb(255_255_255/0.22)] dark:[--sheet-line:rgb(255_255_255/0.16)] dark:[--card:inset_0_0_0_0.5px_rgb(255_255_255/0.08)] dark:[--float:inset_0_0_0_0.5px_rgb(255_255_255/0.14),0_16px_40px_-12px_rgb(0_0_0/0.7)] dark:[--window:inset_0_0_0_0.5px_rgb(255_255_255/0.1),0_32px_64px_-32px_rgb(0_0_0/0.8)]"
+  "[--canvas:#f5f5f6] [--raised:#ffffff] dark:[--raised:#202022] [--stage:#eeeef0] [--page:#ffffff] [--wash:#f5f5f6] [--tab:#ffffff] [--rule:rgb(0_0_0/0.08)] [--caution:#a85400] [--sheet:#ffffff] [--sheet-edge:rgb(0_0_0/0.2)] [--sheet-line:rgb(0_0_0/0.15)] [--card:0_0_0_0.5px_rgb(0_0_0/0.06),0_1px_2px_rgb(0_0_0/0.03),0_16px_32px_-24px_rgb(0_0_0/0.12)] [--float:0_0_0_0.5px_rgb(0_0_0/0.09),0_2px_6px_rgb(0_0_0/0.05),0_16px_40px_-12px_rgb(0_0_0/0.28)] [--window:0_0_0_0.5px_rgb(0_0_0/0.09),0_2px_6px_rgb(0_0_0/0.05),0_16px_40px_-12px_rgb(0_0_0/0.28)] dark:[--canvas:#0c0c0d] dark:[--stage:#19191b] dark:[--page:#151516] dark:[--wash:#202022] dark:[--tab:#232325] dark:[--rule:rgb(255_255_255/0.09)] dark:[--caution:#ffb454] dark:[--sheet:#1d1d1f] dark:[--sheet-edge:rgb(255_255_255/0.22)] dark:[--sheet-line:rgb(255_255_255/0.16)] dark:[--card:inset_0_0_0_0.5px_rgb(255_255_255/0.08)] dark:[--float:inset_0_0_0_0.5px_rgb(255_255_255/0.12),0_16px_40px_-12px_rgb(0_0_0/0.7)] dark:[--window:inset_0_0_0_0.5px_rgb(255_255_255/0.12),0_16px_40px_-12px_rgb(0_0_0/0.7)]"
 
 const SECONDARY = "text-[13px] leading-5 text-[var(--hui-color-foreground-base-secondary)]"
 
@@ -234,7 +234,7 @@ function DocMark({ kind, className }: { kind: string; className?: string }) {
         <rect fill="var(--sheet-line)" height="1.25" rx=".6" width="15" x="5.5" y="13.25" />
         <rect fill="var(--sheet-line)" height="1.25" rx=".6" width="9" x="5.5" y="16.5" />
       </svg>
-      <span className="absolute inset-x-0 bottom-[5px] text-center text-[8.5px] leading-none font-semibold tracking-[0.02em] text-[var(--hui-color-foreground-base-secondary)]">
+      <span className="absolute inset-x-0 bottom-1 text-center text-[10px] leading-none font-medium tracking-[-0.04em] text-[var(--hui-color-foreground-base-secondary)]">
         {kind}
       </span>
     </span>
@@ -261,8 +261,8 @@ function StageIcon({ stage, className }: { stage: PreviewStage | "Signed"; class
   }
   return (
     <svg aria-hidden="true" className={common} fill="none" viewBox="0 0 14 14">
-      <circle cx="7" cy="7" r="5.75" stroke="var(--tint)" strokeWidth="1.5" className="motion-safe:transition-[stroke] motion-safe:duration-300" />
-      <path d="M7 3.5a3.5 3.5 0 0 1 0 7Z" fill="var(--tint)" className="motion-safe:transition-[fill] motion-safe:duration-300" />
+      <circle cx="7" cy="7" r="5.75" stroke="var(--tint)" strokeWidth="1.5" className="motion-safe:transition-[stroke] motion-safe:duration-200" />
+      <path d="M7 3.5a3.5 3.5 0 0 1 0 7Z" fill="var(--tint)" className="motion-safe:transition-[fill] motion-safe:duration-200" />
     </svg>
   )
 }
@@ -276,7 +276,7 @@ function Approver({ name, state, color, size = "3" }: { name: string; state: Slo
       color={state === "approved" ? color : "neutral"}
       size={size}
       className={cn(
-        "motion-safe:transition-[box-shadow,background-color] motion-safe:duration-300",
+        "motion-safe:transition-[box-shadow,background-color] motion-safe:duration-200",
         state !== "approved" && "text-[var(--hui-color-foreground-base-secondary)]",
         state === "waiting" &&
           "text-[var(--hui-color-foreground-base-primary)] shadow-[0_0_0_1.5px_var(--row,var(--page)),0_0_0_3px_var(--tint)]"
@@ -310,8 +310,6 @@ function Flash({ watch, className }: { watch: string; className?: string }) {
 
 /* --------------------------------------------------------- The miniature */
 
-const MINI_W = 880
-const MINI_H = 636
 
 interface MiniProps {
   name: string
@@ -346,7 +344,7 @@ function statusLine(doc: PreviewDocument, slots: { name: string; state: SlotStat
   return `Waiting on ${who} ${since(doc.since, today)}`
 }
 
-/** Documents, drawn at full size and scaled down, so it is the real page in miniature. */
+/** Documents at real size, cut by the panel's right and bottom edges. Narrow panels drop the sidebar. */
 function MiniWorkspace({ name, monogram, swatch, approvers, reminderDays, documents, colors, me, today }: MiniProps) {
   const groups = (["In review", "Draft"] as const).map((stage) => ({
     stage,
@@ -356,16 +354,13 @@ function MiniWorkspace({ name, monogram, swatch, approvers, reminderDays, docume
   const overdue = documents.filter((doc) => doc.stage !== "Draft" && daysBetween(doc.due, today) > 0).length
 
   return (
-    <div
-      className="flex size-full gap-2 bg-[var(--canvas)] p-2 text-left text-[var(--hui-color-foreground-base-primary)] select-none"
-      style={{ width: MINI_W, height: MINI_H }}
-    >
+    <div className="flex size-full gap-2 bg-[var(--canvas)] p-2 text-left text-[var(--hui-color-foreground-base-primary)] select-none">
       {/* Sidebar */}
-      <div className="flex w-[200px] shrink-0 flex-col px-2 pt-2.5 pb-2">
+      <div className="hidden w-[200px] shrink-0 flex-col px-2 pt-2.5 pb-6 @[46rem]/mini:flex">
         <div className="relative flex items-center gap-2.5 rounded-[10px] px-1.5 py-1.5">
           <Flash watch={`${name}|${monogram}|${swatch.id}`} />
           <span
-            className="relative flex size-7 shrink-0 items-center justify-center rounded-[8px] text-[12px] font-semibold tracking-[0.02em] motion-safe:transition-colors motion-safe:duration-300"
+            className="relative flex size-7 shrink-0 items-center justify-center rounded-[8px] text-[12px] font-semibold tracking-[0.02em] motion-safe:transition-colors motion-safe:duration-200"
             style={{ background: swatch.fill, color: swatch.ink }}
           >
             {monogram}
@@ -373,7 +368,7 @@ function MiniWorkspace({ name, monogram, swatch, approvers, reminderDays, docume
           <span className="relative min-w-0 flex-1 truncate text-[14px] leading-5 font-medium tracking-[-0.006em]">{name}</span>
           <ChevronsUpDownIcon className="relative size-3.5 shrink-0 text-[var(--hui-color-foreground-base-secondary)]" />
         </div>
-        <div className="mt-3 flex h-8 items-center gap-2 rounded-[9px] bg-[var(--stage)] px-2.5 text-[13px] text-[var(--hui-color-foreground-base-secondary)]">
+        <div className="mt-3 flex h-8 items-center gap-2 rounded-[10px] bg-[var(--stage)] px-2.5 text-[13px] text-[var(--hui-color-foreground-base-secondary)]">
           <SearchIcon className="size-3.5" />
           Search
           <span className="ms-auto text-[12px]">⌘K</span>
@@ -386,7 +381,7 @@ function MiniWorkspace({ name, monogram, swatch, approvers, reminderDays, docume
             <span
               key={item.label}
               className={cn(
-                "flex h-8 items-center gap-2.5 rounded-[9px] px-2.5",
+                "flex h-8 items-center gap-2.5 rounded-[10px] px-2.5",
                 item.active
                   ? "bg-[var(--page)] font-medium shadow-[var(--card)]"
                   : "text-[var(--hui-color-foreground-base-secondary)]"
@@ -418,7 +413,19 @@ function MiniWorkspace({ name, monogram, swatch, approvers, reminderDays, docume
       </div>
 
       {/* Page */}
-      <div className="min-w-0 flex-1 rounded-[14px] bg-[var(--page)] px-9 pt-8 shadow-[var(--card)]">
+      <div className="min-w-0 flex-1 rounded-[14px] bg-[var(--page)] ps-7 pe-12 pt-7 shadow-[var(--card)] @[46rem]/mini:ps-9 @[46rem]/mini:pe-14 @[46rem]/mini:pt-8">
+        {/* Without the sidebar, the workspace switcher sits above the page title. */}
+        <div className="relative mb-6 flex items-center gap-2.5 @[46rem]/mini:hidden">
+          <Flash watch={`${name}|${monogram}|${swatch.id}`} className="-inset-x-1.5 -inset-y-1" />
+          <span
+            className="relative flex size-7 shrink-0 items-center justify-center rounded-[8px] text-[12px] font-semibold tracking-[0.02em] motion-safe:transition-colors motion-safe:duration-200"
+            style={{ background: swatch.fill, color: swatch.ink }}
+          >
+            {monogram}
+          </span>
+          <span className="relative min-w-0 truncate text-[14px] leading-5 font-medium tracking-[-0.006em]">{name}</span>
+          <ChevronsUpDownIcon className="relative size-3.5 shrink-0 text-[var(--hui-color-foreground-base-secondary)]" />
+        </div>
         <div className="flex items-start justify-between gap-6">
           <div className="min-w-0">
             <p className="text-[24px] leading-8 font-medium tracking-[-0.022em]">Documents</p>
@@ -427,7 +434,7 @@ function MiniWorkspace({ name, monogram, swatch, approvers, reminderDays, docume
             </p>
           </div>
           <span
-            className="flex h-8 shrink-0 items-center gap-1.5 rounded-[8px] px-3 text-[13px] font-medium motion-safe:transition-colors motion-safe:duration-300"
+            className="flex h-8 shrink-0 items-center gap-1.5 rounded-[8px] px-3 text-[13px] font-medium motion-safe:transition-colors motion-safe:duration-200"
             style={{ background: swatch.fill, color: swatch.ink }}
           >
             <PlusIcon className="size-3.5" />
@@ -444,7 +451,7 @@ function MiniWorkspace({ name, monogram, swatch, approvers, reminderDays, docume
             <span
               key={tab.label}
               className={cn(
-                "flex h-8 items-center gap-1.5 rounded-[9px] px-2.5",
+                "flex h-8 items-center gap-1.5 rounded-[10px] px-2.5",
                 index === 0 && "bg-[var(--tab)] shadow-[var(--card)]"
               )}
             >
@@ -456,7 +463,7 @@ function MiniWorkspace({ name, monogram, swatch, approvers, reminderDays, docume
 
         <div className="mt-5 flex text-[13px] leading-5 text-[var(--hui-color-foreground-base-secondary)]">
           <span className="flex-1 ps-[52px]">Document</span>
-          <span className="w-[150px]">Approvals</span>
+          <span className="w-[84px] @[46rem]/mini:w-[150px]">Approvals</span>
           <span className="w-[76px]">Due</span>
         </div>
 
@@ -472,7 +479,7 @@ function MiniWorkspace({ name, monogram, swatch, approvers, reminderDays, docume
               const done = slots.filter((slot) => slot.state === "approved").length
               const late = doc.stage !== "Draft" && daysBetween(doc.due, today) > 0
               return (
-                <div key={doc.name} className="flex items-center py-2.5">
+                <div key={doc.name} className="flex items-center py-3">
                   <div className="flex min-w-0 flex-1 items-center gap-3">
                     <DocMark kind={doc.kind} />
                     <div className="min-w-0">
@@ -482,7 +489,7 @@ function MiniWorkspace({ name, monogram, swatch, approvers, reminderDays, docume
                       </p>
                     </div>
                   </div>
-                  <div className="flex w-[150px] items-center gap-2.5">
+                  <div className="flex w-[84px] items-center gap-2.5 @[46rem]/mini:w-[150px]">
                     <span className="flex items-center gap-[5px]">
                       <AnimatePresence initial={false} mode="popLayout">
                         {slots.map((slot) => (
@@ -499,7 +506,7 @@ function MiniWorkspace({ name, monogram, swatch, approvers, reminderDays, docume
                         ))}
                       </AnimatePresence>
                     </span>
-                    <span className="text-[13px] tabular-nums text-[var(--hui-color-foreground-base-secondary)]">
+                    <span className="hidden text-[13px] tabular-nums text-[var(--hui-color-foreground-base-secondary)] @[46rem]/mini:inline">
                       {done} of {slots.length}
                     </span>
                   </div>
@@ -554,9 +561,6 @@ function RuleCard({
   return (
     <div className="relative">
       <p className="relative text-[13px] leading-5 font-medium">New requests in {name}</p>
-      <p className={cn("relative", SECONDARY)}>
-        {approvers === 1 ? "One approval" : "Two approvals, in order"}, reminders {cadenceWords(reminderDays)}
-      </p>
 
       {/* The route */}
       <div className="relative mt-4 flex items-start">
@@ -589,7 +593,7 @@ function RuleCard({
               </div>
               <span
                 className={cn(
-                  "w-full truncate text-[12px] leading-4 text-[var(--hui-color-foreground-base-secondary)]",
+                  "w-full truncate text-[13px] leading-4 text-[var(--hui-color-foreground-base-secondary)]",
                   index === stops.length - 1 ? "text-center" : "text-start"
                 )}
               >
@@ -624,7 +628,7 @@ function RuleCard({
                 </span>
                 <span
                   className={cn(
-                    "h-1.5 w-full rounded-full motion-safe:transition-colors motion-safe:duration-300",
+                    "h-1.5 w-full rounded-full motion-safe:transition-colors motion-safe:duration-200",
                     index === 0
                       ? "bg-[var(--hui-color-foreground-base-primary)]"
                       : bell
@@ -638,7 +642,7 @@ function RuleCard({
             )
           })}
         </div>
-        <div className="mt-1.5 flex justify-between text-[12px] leading-4 text-[var(--hui-color-foreground-base-secondary)] tabular-nums">
+        <div className="mt-1.5 flex justify-between text-[13px] leading-4 text-[var(--hui-color-foreground-base-secondary)] tabular-nums">
           <span>Sent today</span>
           <span>
             Next reminder{" "}
@@ -650,26 +654,6 @@ function RuleCard({
       </div>
     </div>
   )
-}
-
-/** Scales the full-size drawing to whatever room the panel has. */
-function useFit(width: number, height: number) {
-  const ref = React.useRef<HTMLDivElement>(null)
-  const [scale, setScale] = React.useState(0.7)
-  React.useLayoutEffect(() => {
-    const node = ref.current
-    if (!node) return
-    const measure = () => {
-      const box = node.getBoundingClientRect()
-      if (box.width === 0) return
-      setScale(Math.min(box.width / width, box.height / height, 1))
-    }
-    measure()
-    const observer = new ResizeObserver(measure)
-    observer.observe(node)
-    return () => observer.disconnect()
-  }, [width, height])
-  return { ref, scale }
 }
 
 /* ---------------------------------------------------------------- Block */
@@ -701,7 +685,6 @@ export function OnboardingWorkspaceSetup({
   const [done, setDone] = React.useState(false)
   const nameRef = React.useRef<HTMLInputElement>(null)
   const doneRef = React.useRef<HTMLHeadingElement>(null)
-  const { ref: stageRef, scale } = useFit(MINI_W, MINI_H)
 
   const colorMap = React.useMemo(() => new Map(people.map((person) => [person.name, person.color])), [people])
   const monogram = (monogramEdited ? monogramDraft : initialsOf(name)) || "?"
@@ -745,7 +728,7 @@ export function OnboardingWorkspaceSetup({
         aria-labelledby={titleId}
         className={cn(
           TOKENS,
-          "grid h-svh min-h-[40rem] w-full grid-cols-[minmax(0,1fr)] overflow-hidden bg-[var(--hui-color-background-base-primary)] text-[var(--hui-color-foreground-base-primary)] [--hui-density-control-height:38px] lg:grid-cols-[minmax(25rem,31rem)_minmax(0,1fr)] max-sm:min-h-0",
+          "grid h-svh min-h-[40rem] w-full grid-cols-[minmax(0,1fr)] overflow-hidden bg-[var(--hui-color-background-base-primary)] text-[var(--hui-color-foreground-base-primary)] [--hui-density-control-height:40px] lg:grid-cols-[minmax(25rem,31rem)_minmax(0,1fr)] max-sm:min-h-0",
           className
         )}
         style={{ "--tint": swatch.fill } as React.CSSProperties}
@@ -905,7 +888,7 @@ export function OnboardingWorkspaceSetup({
                       <label
                         key={count}
                         className={cn(
-                          "flex cursor-pointer items-start gap-2.5 rounded-[12px] px-3 py-2.5 shadow-[inset_0_0_0_0.5px_var(--rule)] motion-safe:transition-[background-color,box-shadow] has-[[data-slot=radio]:focus-visible]:[outline:var(--hui-focus-ring)]",
+                          "flex cursor-pointer items-start gap-2.5 rounded-[12px] px-3 py-2.5 shadow-[inset_0_0_0_1px_var(--rule)] motion-safe:transition-[background-color,box-shadow] has-[[data-slot=radio]:focus-visible]:[outline:var(--hui-focus-ring)]",
                           approvers === count
                             ? "bg-[var(--wash)] shadow-[inset_0_0_0_1px_var(--hui-color-foreground-base-primary)]"
                             : "hover:bg-[var(--wash)]"
@@ -959,7 +942,7 @@ export function OnboardingWorkspaceSetup({
                   </span>
                   <span className="min-w-0 flex-1">
                     <span className="block truncate text-[14px] leading-5 font-medium">{displayName}</span>
-                    <span className="block truncate text-[12px] leading-4 text-[var(--hui-color-foreground-base-secondary)]">
+                    <span className="block truncate text-[13px] leading-4 text-[var(--hui-color-foreground-base-secondary)]">
                       recto.app/{slug}
                     </span>
                   </span>
@@ -969,7 +952,7 @@ export function OnboardingWorkspaceSetup({
                     ))}
                   </span>
                 </div>
-                <p className="mt-2.5 flex items-center gap-1.5 border-t-[0.5px] border-[var(--rule)] pt-2.5 text-[12px] leading-4 text-[var(--hui-color-foreground-base-secondary)]">
+                <p className="mt-2.5 flex items-center gap-1.5 border-t border-[var(--rule)] pt-2.5 text-[13px] leading-4 text-[var(--hui-color-foreground-base-secondary)]">
                   <BellIcon className="size-3 text-[var(--tint)]" />
                   <span className="truncate">
                     {ruleSummary.replace(/\.$/, "")} · reminders {cadenceWords(reminderDays)}
@@ -999,29 +982,22 @@ export function OnboardingWorkspaceSetup({
 
         {/* The workspace, drawn live, with the rule floating over its corner */}
         <div className="relative m-2 hidden min-h-0 overflow-hidden rounded-[18px] bg-[var(--stage)] lg:block" aria-hidden="true">
-          <div ref={stageRef} className="absolute inset-x-10 top-10 bottom-[13.5rem]" />
-          <div className="absolute inset-x-10 top-10 bottom-10 flex flex-col items-center justify-center">
-            <div className="relative" style={{ width: MINI_W * scale, height: MINI_H * scale, marginBottom: 140 }}>
-              <div className="size-full overflow-hidden rounded-[16px] shadow-[var(--window)]">
-                <div className="origin-top-left" style={{ transform: `scale(${scale})`, width: MINI_W, height: MINI_H }}>
-                  <MiniWorkspace
-                    name={displayName}
-                    monogram={monogram}
-                    swatch={swatch}
-                    approvers={approvers}
-                    reminderDays={reminderDays}
-                    documents={documents}
-                    colors={colorMap}
-                    me={me}
-                    today={today}
-                  />
-                </div>
-              </div>
-              <div className="absolute -right-5 -bottom-[164px] w-[21rem] rounded-[16px] bg-[var(--raised)] [--row:var(--raised)] p-5 shadow-[var(--float)]">
-                <Flash watch={`${approvers}|${reminderDays}`} />
-                <RuleCard {...ruleCardProps} />
-              </div>
-            </div>
+          <div className="@container/mini absolute top-10 -right-6 -bottom-6 left-10 overflow-hidden rounded-tl-[16px] shadow-[var(--window)]">
+            <MiniWorkspace
+              name={displayName}
+              monogram={monogram}
+              swatch={swatch}
+              approvers={approvers}
+              reminderDays={reminderDays}
+              documents={documents}
+              colors={colorMap}
+              me={me}
+              today={today}
+            />
+          </div>
+          <div className="absolute right-6 bottom-6 w-[21rem] rounded-[16px] bg-[var(--raised)] [--row:var(--raised)] p-5 shadow-[var(--float)] xl:right-10 xl:bottom-10">
+            <Flash watch={`${approvers}|${reminderDays}`} />
+            <RuleCard {...ruleCardProps} />
           </div>
         </div>
       </section>

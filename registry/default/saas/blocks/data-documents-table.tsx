@@ -327,7 +327,7 @@ const DOCUMENTS: DocumentRow[] = [
 
 /** Page-scoped colors, the same set the house examples use. */
 const TOKENS =
-  "[--caution:#a85400] [--card:0_0_0_0.5px_rgb(0_0_0/0.06),0_1px_2px_rgb(0_0_0/0.03),0_16px_32px_-24px_rgb(0_0_0/0.12)] [--float:0_0_0_0.5px_rgb(0_0_0/0.09),0_2px_6px_rgb(0_0_0/0.05),0_16px_40px_-12px_rgb(0_0_0/0.28)] [--rule:rgb(0_0_0/0.08)] [--wash:#f5f5f6] [--tab:#ffffff] [--sheet:#ffffff] [--sheet-edge:rgb(0_0_0/0.2)] [--sheet-line:rgb(0_0_0/0.15)] [--bar:#1b1b1d] [--bar-ink:#ffffff] [--bar-dim:rgb(255_255_255/0.66)] [--bar-hover:rgb(255_255_255/0.1)] [--bar-rule:rgb(255_255_255/0.16)] [--hover:color-mix(in_oklch,var(--hui-color-foreground-base-primary)_3.5%,var(--hui-color-background-base-primary))] [--picked:color-mix(in_oklch,var(--hui-color-background-accent-emphasis)_8%,var(--hui-color-background-base-primary))] dark:[--caution:#ffb454] dark:[--card:inset_0_0_0_0.5px_rgb(255_255_255/0.08)] dark:[--float:inset_0_0_0_0.5px_rgb(255_255_255/0.12),0_16px_40px_-12px_rgb(0_0_0/0.7)] dark:[--rule:rgb(255_255_255/0.09)] dark:[--wash:#1e1e20] dark:[--tab:#1e1e20] dark:[--sheet:#1d1d1f] dark:[--sheet-edge:rgb(255_255_255/0.22)] dark:[--sheet-line:rgb(255_255_255/0.16)] dark:[--bar:#2b2b2e] dark:[--hover:color-mix(in_oklch,var(--hui-color-foreground-base-primary)_4.5%,var(--hui-color-background-base-primary))] dark:[--picked:color-mix(in_oklch,var(--hui-color-background-accent-emphasis)_16%,var(--hui-color-background-base-primary))]"
+  "[--caution:#a85400] [--card:0_0_0_0.5px_rgb(0_0_0/0.06),0_1px_2px_rgb(0_0_0/0.03),0_16px_32px_-24px_rgb(0_0_0/0.12)] [--float:0_0_0_0.5px_rgb(0_0_0/0.09),0_2px_6px_rgb(0_0_0/0.05),0_16px_40px_-12px_rgb(0_0_0/0.2)] [--rule:rgb(0_0_0/0.08)] [--wash:#f5f5f6] [--tab:#ffffff] [--sheet:#ffffff] [--sheet-edge:rgb(0_0_0/0.2)] [--sheet-line:rgb(0_0_0/0.15)] [--bar:#1b1b1d] [--bar-ink:#ffffff] [--bar-dim:rgb(255_255_255/0.66)] [--bar-hover:rgb(255_255_255/0.1)] [--bar-rule:rgb(255_255_255/0.16)] [--hover:color-mix(in_oklch,var(--hui-color-foreground-base-primary)_3.5%,var(--hui-color-background-base-primary))] [--picked:color-mix(in_oklch,var(--hui-color-background-accent-emphasis)_8%,var(--hui-color-background-base-primary))] dark:[--caution:#ffb454] dark:[--card:inset_0_0_0_0.5px_rgb(255_255_255/0.08)] dark:[--float:inset_0_0_0_0.5px_rgb(255_255_255/0.14),0_16px_40px_-12px_rgb(0_0_0/0.7)] dark:[--rule:rgb(255_255_255/0.09)] dark:[--wash:#1e1e20] dark:[--tab:#1e1e20] dark:[--sheet:#1d1d1f] dark:[--sheet-edge:rgb(255_255_255/0.22)] dark:[--sheet-line:rgb(255_255_255/0.16)] dark:[--bar:#2b2b2e] dark:[--hover:color-mix(in_oklch,var(--hui-color-foreground-base-primary)_4.5%,var(--hui-color-background-base-primary))] dark:[--picked:color-mix(in_oklch,var(--hui-color-background-accent-emphasis)_16%,var(--hui-color-background-base-primary))]"
 
 const SECONDARY = "text-[13px] leading-5 text-[var(--hui-color-foreground-base-secondary)]"
 
@@ -487,7 +487,7 @@ function DocMark({ kind, signed, className }: { kind: string; signed?: boolean; 
           </>
         )}
       </svg>
-      <span className="absolute inset-x-0 bottom-[5px] text-center text-[8.5px] leading-none font-semibold tracking-[0.02em] text-[var(--hui-color-foreground-base-secondary)]">
+      <span className="absolute inset-x-0 bottom-[5px] text-center text-[10px] leading-none font-medium tracking-[-0.04em] text-[var(--hui-color-foreground-base-secondary)]">
         {kind}
       </span>
     </span>
@@ -564,7 +564,7 @@ function Approvals({
             color={approval.state === "approved" ? (colors.get(approval.name) ?? "indigo") : "neutral"}
             size="3"
             className={cn(
-              "motion-safe:transition-[box-shadow,background-color] motion-safe:duration-200",
+              "[--fallback-font-size:10px] motion-safe:transition-[box-shadow,background-color] motion-safe:duration-200",
               approval.state !== "approved" && "text-[var(--hui-color-foreground-base-secondary)]",
               approval.state === "waiting" && "text-[var(--hui-color-foreground-base-primary)]",
               approval.state === "changes" &&
@@ -633,6 +633,255 @@ function Status({ doc, today, me }: { doc: DocumentRow; today: string; me: strin
   )
 }
 
+/* ------------------------------------------------------------- Runway */
+
+const RUNWAY_BEFORE = 7
+const RUNWAY_AFTER = 14
+const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
+
+function addDays(iso: string, count: number) {
+  return new Date(Date.parse(`${iso}T12:00:00Z`) + count * DAY).toISOString().slice(0, 10)
+}
+
+/**
+ * Every open document pinned to its due date on a three-week track, with today
+ * as a rule and the late stretch drawn in caution. Pins and rows light each
+ * other up; pressing a pin selects the document in the table below.
+ */
+function Runway({
+  documents,
+  today,
+  shown,
+  selected,
+  spot,
+  onSpot,
+  onPick,
+}: {
+  documents: DocumentRow[]
+  today: string
+  shown: Set<string>
+  selected: Set<string>
+  spot: string | null
+  onSpot: (id: string | null) => void
+  onPick: (doc: DocumentRow) => void
+}) {
+  const scroller = React.useRef<HTMLDivElement>(null)
+  const axis = React.useRef<HTMLDivElement>(null)
+
+  // Where the track scrolls (on phones), open it on the first late pin, whole
+  // with its label, so the late stretch reads from its start through today.
+  React.useEffect(() => {
+    const frame = window.requestAnimationFrame(() => {
+      const box = scroller.current
+      const track = axis.current
+      if (!box || !track || box.scrollWidth <= box.clientWidth) return
+      const bounds = track.getBoundingClientRect()
+      const at = bounds.left - box.getBoundingClientRect().left + box.scrollLeft
+      const first = Number(track.dataset.firstLate ?? RUNWAY_BEFORE)
+      const pin = at + (first / (RUNWAY_BEFORE + RUNWAY_AFTER)) * bounds.width
+      // Room for the pin and the first date label to its left.
+      box.scrollLeft = Math.max(0, pin - 108)
+    })
+    return () => window.cancelAnimationFrame(frame)
+  }, [])
+
+  const start = addDays(today, -RUNWAY_BEFORE)
+  const span = RUNWAY_BEFORE + RUNWAY_AFTER
+  const open = documents
+    .filter((doc) => doc.due && doc.stage !== "Signed")
+    .sort((a, b) => (a.due ?? "").localeCompare(b.due ?? "") || a.name.localeCompare(b.name))
+  const onTrack = open.filter((doc) => {
+    const at = days(start, doc.due!)
+    return at >= 0 && at <= span
+  })
+  const later = open.filter((doc) => days(start, doc.due!) > span)
+  const earlier = open.filter((doc) => days(start, doc.due!) < 0)
+
+  // Pins a day apart share a lane; closer ones stack upwards.
+  const lanes: number[] = []
+  const placed = onTrack.map((doc) => {
+    const at = days(start, doc.due!)
+    let lane = lanes.findIndex((last) => at - last >= 2)
+    if (lane === -1) lane = lanes.length
+    lanes[lane] = at
+    return { doc, at, lane }
+  })
+  const laneCount = Math.max(1, lanes.length)
+
+  const late = open.filter((doc) => lateBy(doc, today) > 0)
+  const firstLate = late.reduce((min, doc) => Math.min(min, days(start, doc.due!)), RUNWAY_BEFORE)
+  const thisWeek = open.filter((doc) => {
+    const left = days(today, doc.due!)
+    return left >= 0 && left < 7 && !isDone(doc)
+  }).length
+
+  const x = (at: number) => `${(at / span) * 100}%`
+  const LANE = 34
+
+  const pin = (doc: DocumentRow, className?: string, style?: React.CSSProperties, dated = false) => {
+    const isLate = lateBy(doc, today) > 0
+    const picked = selected.has(doc.id)
+    const lit = spot === doc.id
+    const faded = !shown.has(doc.id)
+    return (
+      <button
+        key={doc.id}
+        type="button"
+        aria-pressed={picked}
+        aria-label={`${doc.name}, ${doc.stage}, due ${shortDate(doc.due!)}${isLate ? `, ${plural(lateBy(doc, today), "day")} late` : ""}`}
+        onClick={() => onPick(doc)}
+        onMouseEnter={() => onSpot(doc.id)}
+        onMouseLeave={() => onSpot(null)}
+        onFocus={() => onSpot(doc.id)}
+        onBlur={() => onSpot(null)}
+        style={style}
+        className={cn(
+          "inline-flex h-7 cursor-pointer items-center gap-1.5 rounded-[8px] ps-1.5 pe-2 text-[13px] leading-4 font-medium whitespace-nowrap outline-none motion-safe:transition-[background-color,color,box-shadow,opacity] motion-safe:duration-150 focus-visible:[outline:var(--hui-focus-ring)]",
+          picked
+            ? "bg-[var(--hui-color-background-accent-emphasis)] text-[var(--hui-color-foreground-accent-emphasis)]"
+            : lit
+              ? "bg-[var(--hui-color-background-base-primary)] shadow-[var(--float)]"
+              : "bg-[var(--hui-color-background-base-primary)] shadow-[var(--card)]",
+          !picked && isLate && "text-[var(--caution)]",
+          faded && !picked && !lit && "opacity-40",
+          className
+        )}
+      >
+        <StageIcon
+          stage={doc.stage}
+          className={cn("size-3", picked && "[&_*]:[stroke:currentColor] [&_path]:[fill:currentColor]")}
+        />
+        {doc.kind}
+        {/* On the runway the stem already points at the day; only pins parked off the ends carry a date. */}
+        {dated && (
+          <span
+            className={cn(
+              "font-normal tabular-nums",
+              picked ? "opacity-80" : isLate ? "" : "text-[var(--hui-color-foreground-base-secondary)]"
+            )}
+          >
+            {shortDate(doc.due!)}
+          </span>
+        )}
+      </button>
+    )
+  }
+
+  // Documents due outside the three weeks wait at either end, level with the first lane.
+  const aside = (docs: DocumentRow[], label: string) => (
+    <div className="flex shrink-0 flex-col items-start">
+      <div className="flex flex-col items-start justify-end gap-1.5 pb-3.5" style={{ height: laneCount * LANE + 14 }}>
+        {docs.map((doc) => pin(doc, undefined, undefined, true))}
+      </div>
+      <div className="h-1.5" />
+      <span className="mt-2 text-[12px] leading-5 text-[var(--hui-color-foreground-base-secondary)]">{label}</span>
+    </div>
+  )
+
+  const ticks = Array.from({ length: span + 1 }, (_, at) => {
+    const iso = addDays(start, at)
+    const date = new Date(`${iso}T12:00:00Z`)
+    return { at, iso, day: date.getUTCDate(), weekday: date.getUTCDay(), month: date.getUTCMonth() }
+  })
+
+  return (
+    <div className="mt-8 sm:mt-10">
+      <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
+        <p className="text-sm leading-5 font-medium">
+          Due dates
+          <span className="ms-2 font-normal text-[var(--hui-color-foreground-base-secondary)]">
+            {late.length > 0 && <span className="text-[var(--caution)]">{late.length} late · </span>}
+            {thisWeek} due this week
+          </span>
+        </p>
+      </div>
+
+      <div ref={scroller} className="-mx-4 mt-3 overflow-x-auto px-4 [scrollbar-width:none] sm:mx-0 sm:px-0">
+        <div className="flex min-w-[960px] items-end gap-4 md:min-w-[880px]">
+          {earlier.length > 0 && aside(earlier, "Earlier")}
+          <div className="relative min-w-0 flex-1 px-8">
+            {/* Pins and their stems */}
+            <div className="relative" style={{ height: laneCount * LANE + 14 }}>
+              {placed.map(({ doc, at, lane }) => {
+                const lit = spot === doc.id || selected.has(doc.id)
+                return (
+                  <React.Fragment key={doc.id}>
+                    <span
+                      aria-hidden="true"
+                      className={cn(
+                        "absolute bottom-0 w-px -translate-x-1/2 motion-safe:transition-colors",
+                        lit ? "bg-[var(--hui-color-foreground-base-primary)]" : "bg-[var(--rule)]"
+                      )}
+                      style={{ left: x(at), height: lane * LANE + 14 }}
+                    />
+                    {pin(doc, "absolute -translate-x-1/2", { left: x(at), bottom: lane * LANE + 14 })}
+                  </React.Fragment>
+                )
+              })}
+            </div>
+            {/* The axis, with the late stretch in caution and a dot per due date */}
+            <div ref={axis} data-first-late={firstLate} className="relative h-1.5 rounded-full bg-[var(--wash)]">
+              {late.length > 0 && (
+                <span
+                  aria-hidden="true"
+                  className="absolute inset-y-0 rounded-full bg-[var(--caution)] opacity-30"
+                  style={{ left: x(firstLate), width: `${((RUNWAY_BEFORE - firstLate) / span) * 100}%` }}
+                />
+              )}
+              {placed.map(({ doc, at }) => (
+                <span
+                  key={doc.id}
+                  aria-hidden="true"
+                  className={cn(
+                    "absolute top-1/2 size-2 -translate-1/2 rounded-full ring-2 ring-[var(--hui-color-background-base-primary)]",
+                    lateBy(doc, today) > 0
+                      ? "bg-[var(--caution)]"
+                      : selected.has(doc.id)
+                        ? "bg-[var(--hui-color-background-accent-emphasis)]"
+                        : "bg-[var(--hui-color-foreground-base-primary)]"
+                  )}
+                  style={{ left: x(at) }}
+                />
+              ))}
+              <span
+                aria-hidden="true"
+                className="absolute -top-2 -bottom-2 w-0.5 -translate-x-1/2 rounded-full bg-[var(--hui-color-foreground-base-primary)]"
+                style={{ left: x(RUNWAY_BEFORE) }}
+              />
+            </div>
+            {/* Day numbers; Mondays carry the month, today is named */}
+            <div aria-hidden="true" className="relative mt-2 h-5 text-[12px] leading-5 tabular-nums">
+              {ticks.map((tick) => {
+                const isToday = tick.at === RUNWAY_BEFORE
+                const monday = tick.weekday === 1
+                return (
+                  <span
+                    key={tick.iso}
+                    className={cn(
+                      "absolute -translate-x-1/2 whitespace-nowrap",
+                      isToday
+                        ? "font-medium text-[var(--hui-color-foreground-base-primary)]"
+                        : monday
+                          ? "text-[var(--hui-color-foreground-base-primary)]"
+                          : "text-[var(--hui-color-foreground-base-secondary)]",
+                      // Neighbours of today and of Mondays give way to the longer label.
+                      !isToday && Math.abs(tick.at - RUNWAY_BEFORE) === 1 && "invisible"
+                    )}
+                    style={{ left: x(tick.at) }}
+                  >
+                    {isToday ? "Today" : monday ? `${tick.day} ${MONTHS[tick.month]}` : tick.day}
+                  </span>
+                )
+              })}
+            </div>
+          </div>
+          {later.length > 0 && aside(later, "Later")}
+        </div>
+      </div>
+    </div>
+  )
+}
+
 /* Buttons on the dark selection bar. */
 const BAR_BUTTON =
   "text-[var(--bar-ink)] not-disabled:hover:bg-[var(--bar-hover)] not-disabled:active:bg-[var(--bar-hover)] data-popup-open:bg-[var(--bar-hover)] [&_svg]:text-[var(--bar-dim)]"
@@ -691,6 +940,7 @@ export function DataDocumentsTable({
     () => new Set(defaultCollapsed.map((stage) => `all:${stage}`))
   )
   const [notice, setNotice] = React.useState<Notice | null>(null)
+  const [spot, setSpot] = React.useState<string | null>(null)
   const anchor = React.useRef<string | null>(null)
 
   const colors = React.useMemo(() => new Map(people.map((person) => [person.name, person.color])), [people])
@@ -738,6 +988,7 @@ export function DataDocumentsTable({
     [groups, collapsed]
   )
   const shownCount = groups.reduce((sum, group) => sum + group.rows.length, 0)
+  const shown = React.useMemo(() => new Set(groups.flatMap((group) => group.rows.map((doc) => doc.id))), [groups])
 
   const count = selected.size
   const selecting = count > 0
@@ -929,6 +1180,23 @@ export function DataDocumentsTable({
     })
   }
 
+  // A pin on the runway selects its row, bringing it into view if a filter or a fold hid it.
+  function pick(doc: DocumentRow) {
+    let nextView = view
+    if (!shown.has(doc.id)) {
+      nextView = "all"
+      setView("all")
+      setQuery("")
+      setKind("any")
+    }
+    setCollapsed((current) => {
+      const next = new Set(current)
+      next.delete(`${nextView}:${doc.stage}`)
+      return next
+    })
+    toggle(doc.id, false)
+  }
+
   function changeView(next: View) {
     setView(next)
     clear()
@@ -949,7 +1217,7 @@ export function DataDocumentsTable({
   const peopleMenu = (ids: Set<string>) =>
     people.map((person) => (
       <DropdownMenuItem key={person.name} onClick={() => assign(ids, person.name)}>
-        <Avatar aria-hidden="true" color={person.color} size="2">
+        <Avatar aria-hidden="true" color={person.color} size="3" className="[--fallback-font-size:10px]">
           <AvatarFallback>{initials(person.name)}</AvatarFallback>
         </Avatar>
         {person.name}
@@ -986,7 +1254,7 @@ export function DataDocumentsTable({
           type="button"
           onClick={() => sortBy(key)}
           className={cn(
-            "-mx-1.5 inline-flex h-7 cursor-pointer items-center gap-1 rounded-[7px] px-1.5 text-[13px] leading-5 outline-none hover:text-[var(--hui-color-foreground-base-primary)] focus-visible:[outline:var(--hui-focus-ring)]",
+            "-mx-1.5 inline-flex h-7 cursor-pointer items-center gap-1 rounded-[8px] px-1.5 text-[13px] leading-5 outline-none hover:text-[var(--hui-color-foreground-base-primary)] focus-visible:[outline:var(--hui-focus-ring)]",
             active
               ? "text-[var(--hui-color-foreground-base-primary)]"
               : "text-[var(--hui-color-foreground-base-secondary)]"
@@ -1152,7 +1420,7 @@ export function DataDocumentsTable({
                       type="button"
                       aria-expanded={open}
                       onClick={() => toggleGroup(group.key)}
-                      className="inline-flex h-7 cursor-pointer items-center gap-2 rounded-[7px] ps-1.5 pe-2 text-[13px] leading-5 font-medium text-[var(--hui-color-foreground-base-primary)] outline-none focus-visible:[outline:var(--hui-focus-ring)]"
+                      className="inline-flex h-7 cursor-pointer items-center gap-2 rounded-[8px] ps-1.5 pe-2 text-[13px] leading-5 font-medium text-[var(--hui-color-foreground-base-primary)] outline-none focus-visible:[outline:var(--hui-focus-ring)]"
                     >
                       <ChevronDownIcon
                         aria-hidden="true"
@@ -1179,13 +1447,15 @@ export function DataDocumentsTable({
                         data-row={doc.id}
                         data-state={isSelected ? "selected" : undefined}
                         onClick={(event) => onRowClick(event, doc.id, true)}
+                        onMouseEnter={() => setSpot(doc.id)}
+                        onMouseLeave={() => setSpot(null)}
                         onMouseDown={(event) => {
                           if (event.shiftKey) event.preventDefault()
                         }}
                         className={cn(
                           // Keyboard focus rings the whole row's wash, not the checkbox or the list.
                           "group/row cursor-default bg-transparent [--ring:transparent] [--row:var(--hui-color-background-base-primary)] has-[[data-slot=checkbox]:focus-visible]:[--ring:var(--hui-color-background-accent-emphasis)] has-[[data-slot=checkbox]:focus-visible]:[--row:var(--hover)] in-data-[slot=table-body]:hover:bg-transparent data-[state=selected]:bg-transparent data-[state=selected]:hover:bg-transparent",
-                          isSelected ? "[--row:var(--picked)]" : "hover:[--row:var(--hover)]"
+                          isSelected ? "[--row:var(--picked)]" : spot === doc.id ? "[--row:var(--hover)]" : "hover:[--row:var(--hover)]"
                         )}
                       >
                         <TableCell className={cn(CELL, "bg-transparent ps-3")}>
@@ -1264,7 +1534,11 @@ export function DataDocumentsTable({
                         }}
                         className={cn(
                           "flex items-center gap-3 rounded-[12px] px-2 py-2.5 has-[[data-slot=checkbox]:focus-visible]:shadow-[inset_0_0_0_1.5px_var(--hui-color-background-accent-emphasis)]",
-                          isSelected ? "[--row:var(--picked)] bg-[var(--picked)]" : "[--row:var(--hui-color-background-base-primary)]"
+                          isSelected
+                            ? "[--row:var(--picked)] bg-[var(--picked)]"
+                            : spot === doc.id
+                              ? "[--row:var(--hover)] bg-[var(--hover)]"
+                              : "[--row:var(--hui-color-background-base-primary)]"
                         )}
                       >
                         <span className="group/mark relative shrink-0">
@@ -1337,18 +1611,28 @@ export function DataDocumentsTable({
         </Button>
       </header>
 
-      <Tabs value={view} onValueChange={(value) => changeView(value as View)} className="mt-7 sm:mt-9">
+      <Runway
+        documents={documents}
+        today={today}
+        shown={shown}
+        selected={selected}
+        spot={spot}
+        onSpot={setSpot}
+        onPick={pick}
+      />
+
+      <Tabs value={view} onValueChange={(value) => changeView(value as View)} className="mt-8 sm:mt-10">
         <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
           <TabsList
             aria-label="Views"
             className="w-auto gap-0.5 rounded-none bg-transparent p-0 shadow-none"
-            indicatorClassName="rounded-[9px] bg-[var(--tab)] shadow-[var(--card)]"
+            indicatorClassName="rounded-[8px] bg-[var(--tab)] shadow-[var(--card)]"
           >
             {VIEWS.map((item) => (
               <TabsTab
                 key={item.id}
                 value={item.id}
-                className="h-8 flex-none gap-1.5 rounded-[9px] px-2.5 text-[13px] leading-5 max-sm:px-2"
+                className="h-8 flex-none gap-1.5 rounded-[8px] px-2.5 text-[13px] leading-5 max-sm:px-2"
               >
                 <span className="max-sm:hidden">{item.label}</span>
                 <span className="sm:hidden">{item.short}</span>
@@ -1461,7 +1745,7 @@ export function DataDocumentsTable({
             className="pointer-events-auto flex max-w-full flex-wrap items-center gap-0.5 rounded-[14px] bg-[var(--bar)] p-1 text-[var(--bar-ink)] shadow-[var(--float)] motion-safe:animate-in motion-safe:fade-in-0 motion-safe:slide-in-from-bottom-2 motion-safe:duration-200"
           >
             <span className="flex h-8 items-center gap-2 ps-2 pe-1 text-[13px] leading-5 font-medium tabular-nums">
-              <span className="flex h-5 min-w-5 items-center justify-center rounded-[6px] bg-[var(--hui-color-background-accent-emphasis)] px-1 text-[12px] text-[var(--hui-color-foreground-accent-emphasis)]">
+              <span className="flex h-5 min-w-5 items-center justify-center rounded-[6px] bg-[var(--hui-color-background-accent-emphasis)] px-1 text-[13px] text-[var(--hui-color-foreground-accent-emphasis)]">
                 {count}
               </span>
               <span className="max-sm:sr-only">selected</span>

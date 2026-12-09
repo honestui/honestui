@@ -4,7 +4,6 @@ import * as React from "react"
 import {
   Check as CheckIcon,
   CopyPlus as CopyPlusIcon,
-  Lock as LockIcon,
   Minus as MinusIcon,
   Trash2 as TrashIcon,
   Undo2 as UndoIcon,
@@ -152,7 +151,7 @@ const ROLES: Role[] = [
 
 /** Page-scoped colors, the same set the other Recto blocks use. */
 const TOKENS =
-  "[--card:0_0_0_0.5px_rgb(0_0_0/0.06),0_1px_2px_rgb(0_0_0/0.03),0_16px_32px_-24px_rgb(0_0_0/0.12)] [--float:0_0_0_0.5px_rgb(0_0_0/0.09),0_2px_6px_rgb(0_0_0/0.05),0_16px_40px_-12px_rgb(0_0_0/0.28)] [--rule:rgb(0_0_0/0.08)] [--rule-strong:rgb(0_0_0/0.22)] [--wash:#f5f5f6] [--tab:#ffffff] [--mark-off:rgb(0_0_0/0.06)] [--bar:#1b1b1d] [--bar-ink:#ffffff] [--bar-dim:rgb(255_255_255/0.66)] [--bar-hover:rgb(255_255_255/0.1)] [--picked:color-mix(in_oklch,var(--hui-color-background-accent-emphasis)_8%,var(--hui-color-background-base-primary))] dark:[--card:inset_0_0_0_0.5px_rgb(255_255_255/0.08)] dark:[--float:inset_0_0_0_0.5px_rgb(255_255_255/0.12),0_16px_40px_-12px_rgb(0_0_0/0.7)] dark:[--rule:rgb(255_255_255/0.09)] dark:[--rule-strong:rgb(255_255_255/0.28)] dark:[--wash:#1e1e20] dark:[--tab:#1e1e20] dark:[--mark-off:rgb(255_255_255/0.08)] dark:[--bar:#2b2b2e] dark:[--picked:color-mix(in_oklch,var(--hui-color-background-accent-emphasis)_17%,var(--hui-color-background-base-primary))]"
+  "[--card:0_0_0_0.5px_rgb(0_0_0/0.06),0_1px_2px_rgb(0_0_0/0.03),0_16px_32px_-24px_rgb(0_0_0/0.12)] [--float:0_0_0_0.5px_rgb(0_0_0/0.09),0_2px_6px_rgb(0_0_0/0.05),0_16px_40px_-12px_rgb(0_0_0/0.2)] [--rule:rgb(0_0_0/0.08)] [--rule-strong:rgb(0_0_0/0.22)] [--wash:#f5f5f6] [--tab:#ffffff] [--mark-off:rgb(0_0_0/0.06)] [--bar:#1b1b1d] [--bar-ink:#ffffff] [--bar-dim:rgb(255_255_255/0.66)] [--bar-hover:rgb(255_255_255/0.1)] [--picked:color-mix(in_oklch,var(--hui-color-background-accent-emphasis)_8%,var(--hui-color-background-base-primary))] dark:[--card:inset_0_0_0_0.5px_rgb(255_255_255/0.08)] dark:[--float:inset_0_0_0_0.5px_rgb(255_255_255/0.14),0_16px_40px_-12px_rgb(0_0_0/0.7)] dark:[--rule:rgb(255_255_255/0.09)] dark:[--rule-strong:rgb(255_255_255/0.28)] dark:[--wash:#1e1e20] dark:[--tab:#1e1e20] dark:[--mark-off:rgb(255_255_255/0.08)] dark:[--bar:#2b2b2e] dark:[--picked:color-mix(in_oklch,var(--hui-color-background-accent-emphasis)_17%,var(--hui-color-background-base-primary))]"
 
 const SECONDARY = "text-[13px] leading-5 text-[var(--hui-color-foreground-base-secondary)]"
 
@@ -198,19 +197,6 @@ function describe(role: Role, areas: PermissionArea[]) {
   return `${who} can ${list(lead.map((permission) => permission.phrase))}, but can't ${near.phrase}.`
 }
 
-/** How the role differs from the one it's compared with. */
-function contrast(role: Role, other: Role, areas: PermissionArea[]) {
-  const all = areas.flatMap((area) => area.permissions)
-  const more = all.filter((permission) => role.grants.includes(permission.id) && !other.grants.includes(permission.id))
-  const less = all.filter((permission) => !role.grants.includes(permission.id) && other.grants.includes(permission.id))
-  const them = pluralRole(other.name)
-  if (!more.length && !less.length) return `The same permissions as ${them}.`
-  const parts: string[] = []
-  if (more.length) parts.push(`can also ${list(more.map((permission) => permission.phrase))}`)
-  if (less.length) parts.push(`can't ${list(less.map((permission) => permission.phrase))}`)
-  return `Compared with ${them}, they ${parts.join(", but ")}.`
-}
-
 /* -------------------------------------------------------------- Pieces */
 
 function People({ people, size = "3", ring }: { people: RolePerson[]; size?: "2" | "3"; ring: string }) {
@@ -222,7 +208,7 @@ function People({ people, size = "3", ring }: { people: RolePerson[]; size?: "2"
           key={person.name}
           color={person.color ?? "neutral"}
           size={size}
-          className="shadow-[0_0_0_2px_var(--ring-bg)]"
+          className="shadow-[0_0_0_2px_var(--ring-bg)] [--fallback-font-size:10px]"
           style={{ "--ring-bg": ring } as React.CSSProperties}
         >
           <AvatarFallback>{initials(person.name)}</AvatarFallback>
@@ -410,7 +396,6 @@ export function TeamRoles({
             {[role, other].map((item, index) => (
               <th key={item.id} scope="col" className="pb-2 text-start font-normal">
                 <span className="flex flex-col gap-1.5 sm:flex-row sm:items-center sm:gap-2">
-                  <People people={item.people} size="2" ring="var(--hui-color-background-base-primary)" />
                   <span
                     className={cn(
                       "truncate text-[13px] leading-5",
@@ -527,11 +512,7 @@ export function TeamRoles({
               ) : null}
               <span className="relative flex items-center gap-1.5 text-sm leading-5 font-medium tracking-[-0.006em]">
                 <span className="truncate">{item.name}</span>
-                {item.builtIn ? (
-                  <LockIcon aria-label="Built in" className="size-3 shrink-0 text-[var(--hui-color-foreground-base-secondary)]" />
-                ) : (
-                  <span className="sr-only">, custom</span>
-                )}
+                <span className="sr-only">{item.builtIn ? ", built in" : ", custom"}</span>
               </span>
               <span className="relative flex h-6 items-center">
                 {item.people.length ? (
@@ -602,12 +583,11 @@ export function TeamRoles({
           <p aria-live="polite" className="text-[17px] leading-[26px] font-medium tracking-[-0.012em] text-pretty">
             {describe(role, areas)}
           </p>
-          <p className={cn("text-pretty", SECONDARY)}>
-            {contrast(role, other, areas)}{" "}
-            {role.builtIn
-              ? `${role.people.length ? `${list(role.people.map((person) => person.name.split(" ")[0]))} ${role.people.length === 1 ? "has" : "have"} this role.` : "No one has this role yet."}`
-              : `Based on ${based?.name ?? "a built-in role"}. ${role.people.length ? "" : "No one has it yet; give it to people in Members."}`}
-          </p>
+          {!role.builtIn && (
+            <p className={cn("text-pretty", SECONDARY)}>
+              Based on {based?.name ?? "a built-in role"}.{role.people.length ? "" : " No one has it yet; give it to people in Members."}
+            </p>
+          )}
 
           <div className="flex flex-wrap items-center gap-2 pt-1">
             {role.builtIn ? (
@@ -635,13 +615,13 @@ export function TeamRoles({
             <TabsList
               aria-label="Show"
               className="w-auto gap-0.5 rounded-none bg-transparent p-0 shadow-none"
-              indicatorClassName="rounded-[9px] bg-[var(--tab)] shadow-[var(--card)]"
+              indicatorClassName="rounded-[8px] bg-[var(--tab)] shadow-[var(--card)]"
             >
-              <TabsTab value="all" className="h-8 flex-none gap-1.5 rounded-[9px] px-2.5 text-[13px] leading-5">
+              <TabsTab value="all" className="h-8 flex-none gap-1.5 rounded-[8px] px-2.5 text-[13px] leading-5">
                 Everything
                 <span className="font-normal tabular-nums text-[var(--hui-color-foreground-base-secondary)]">{total}</span>
               </TabsTab>
-              <TabsTab value="different" className="h-8 flex-none gap-1.5 rounded-[9px] px-2.5 text-[13px] leading-5">
+              <TabsTab value="different" className="h-8 flex-none gap-1.5 rounded-[8px] px-2.5 text-[13px] leading-5">
                 Differences
                 <span
                   className={cn(

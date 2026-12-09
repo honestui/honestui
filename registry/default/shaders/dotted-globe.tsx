@@ -40,6 +40,10 @@ export interface DottedGlobeProps {
   arcs?: readonly DottedGlobeArc[];
   /** Height of the arcs, from 0 (flat on the surface) to 2. */
   arcHeight?: number;
+  /** Draw dots only on land, so the continents show. `false` covers the whole sphere. */
+  land?: boolean;
+  /** With `land`, the opacity of the ocean dots as a share of the land dots, from 0 to 1. */
+  oceanOpacity?: number;
   /** Let people drag horizontally to turn the globe. */
   interactive?: boolean;
   /** Render one still frame. */
@@ -73,6 +77,9 @@ uniform int uMarkerCount;
 uniform vec4 uArcs[MAX_ARCS];
 uniform int uArcCount;
 uniform float uArcHeight;
+uniform sampler2D uLand;
+uniform float uHasLand;
+uniform float uOcean;
 out vec4 fragColor;
 
 float gSpinC;
@@ -97,7 +104,7 @@ vec3 fromLatLng(vec2 ll) {
 // Coverage of the nearest lattice dot. Rows are evenly spaced in latitude and
 // each row holds as many dots as fit its circumference, with alternate rows
 // offset by half a step, so spacing stays even from the equator to the poles.
-float lattice(vec3 p, float aa) {
+float lattice(vec3 p, float aa, out vec2 cell) {
   float lat = asin(clamp(p.y, -1.0, 1.0));
   float lng = atan(p.x, p.z);
   float rowStep = PI / uDensity;
@@ -107,9 +114,19 @@ float lattice(vec3 p, float aa) {
   float lngStep = 2.0 * PI / count;
   float offset = mod(row, 2.0) * 0.5 * lngStep;
   float rowLng = floor((lng - offset) / lngStep + 0.5) * lngStep + offset;
-  float d = length(p - fromLatLng(vec2(rowLat, rowLng)));
+  cell = vec2(rowLat, rowLng);
+  float d = length(p - fromLatLng(cell));
   float radius = rowStep * 0.5 * uDotSize;
   return 1.0 - smoothstep(radius - aa, radius + aa, d);
+}
+
+// Whether a dot's center is on land, read from an equirectangular mask with
+// north at the top. Ocean dots keep uOcean of their strength.
+float landAt(vec2 cell) {
+  if (uHasLand < 0.5) return 1.0;
+  float lng = mod(cell.y + PI, 2.0 * PI) - PI;
+  vec2 uv = vec2(lng / (2.0 * PI) + 0.5, 0.5 - cell.x / PI);
+  return mix(uOcean, 1.0, step(0.5, texture(uLand, uv).r));
 }
 
 void over(inout vec4 acc, vec3 color, float alpha) {
@@ -156,13 +173,15 @@ void main() {
 
     if (uBack > 0.0) {
       vec3 back = toGlobe(vec3(q, -z));
-      float c = lattice(back, aaFront);
+      vec2 backCell;
+      float c = lattice(back, aaFront, backCell) * landAt(backCell);
       over(acc, base, c * uBack * uColor.a * (0.55 + 0.45 * z));
     }
 
     vec3 normal = vec3(q, z);
     vec3 front = toGlobe(normal);
-    float c = lattice(front, aaFront);
+    vec2 frontCell;
+    float c = lattice(front, aaFront, frontCell) * landAt(frontCell);
     vec3 light = normalize(vec3(-0.45, 0.55, 0.7));
     float shade = mix(0.32, 1.0, clamp(dot(normal, light) * 0.5 + 0.5, 0.0, 1.0));
     float limb = mix(0.35, 1.0, smoothstep(0.0, 0.35, z));
@@ -252,6 +271,46 @@ function packArcs(arcs: readonly DottedGlobeArc[]) {
   return values;
 }
 
+// Land at one degree, 360 by 180, north first, from Natural Earth's 1:110m
+// land (public domain). Alternating water and land run lengths, water first;
+// each run is 5-bit groups, most significant first, and a character at or
+// past "W" (32) means more groups follow.
+const LAND_RUNS = "YdTCfD21LFPf3P4X729eK76D3XJX3213M4X96b7L8XFU824Y47aJ35513341D2XLX07YH5a8341G16A9XIX1441YG2a548273252A9XHYM4X0Ba371353221615MX7YD6RON8Z52M611PX5YC3ROZU8924415232213MX3YB3OX01544D3YS6191335124931MX1YA4D48XGA6X31XN41E53133G11HX1YA4C4121XL31221DXGAX5B743KET21XF7X461YMX5O4F3E3414545AD21RXAFR4361YU2821CXL6371362567GOXCME23A251ZDCYC164229ALXFR322P2ZE13612YF9C9IXGK263S1ZB174YH11B632ADH9QA3A5aC61813Y9244318EBJ7QA3B2aDA29Y6522197EAXIB2aTGY9824173H7XHC3aS11FY8G6N6XGC4a82329MH2XKG8O3XGD4a579R822AXDH932Y5D721ZP2453X83GXDFA14XQ293267ZLI3X8213IX9GFXO4C115511ZKH6X52QXCBFXO3B3145ZLI7X22TXE8IXM4A2137ZJJ7X11X1XH2NXG323A1631ZLJ5Y213XF3NXF3337a611D4Y8XE3NXF2362a911D2YAXG1M11XJ53a911E1YA11Y231XJ24aC12YP21XP324211XKaE22YTXM1366XGaH21YT11XP9111XIaE31YTXR1121XQX1133Z442YSXVXSE1G322Z4Z3XO22XVD3E9Z261YTXMXU339342CCYV64YRXLXUC834AEYP94YSXLXUBA439454YPZAXIY1A725315212YS17B2YUXIY198261333YT3123C2YVXGY29L33YR73C1Z0XFY38E2624YS124393Z1XEY616AB162122YL5375Z2XDY613DPYK7248Z3XBY6HQYK614312Z9X7Y7JOYM94ZDX5Y7O62CYM92ZF21X1Y7Q47314YN81ZH12X0Y7T1Z5ZS12H4262Y7XA1F2Y8ZS11GD2Y6XD1D3Y7ZR31EE3Y3XE3D4Y4ZU13CF211Y0XG2E7XVa012CG1Y1XI2D117XSa113AYJXI2E33AXK21a39YIXK3K9XH31a58E113XVXK3LAL1N51a68I2XSXM2KBH5G12aF973A2XRXL3JEE6EZ11XI954E3XMXL4HFC9C32aH925E611XIXM3GGBAC31aLDY8XN3DIABDD2aBBY7XO4AK9CEC2aH9Y3XP39M6IBB2aI9Y2XQ26P6IBB2aK6Y3XR14S5IBD2aL4Y2XSX05I227F1aL2B1XOXR62P4J136D121aK3741523XEXR16P4I153C1aS221341AXFY1P311H161C161aM42IXFXVR121H2N111aP12JXEXVU2H1M113aSJXFXSV2I2E261aTPXBA5XCXJ3D3b4PXC1DXAXG232B5b4QXTX5XI222A4b4SXTX4XK22277b3TXRX4XM31159A1aNUXRX2XO4692441aNVXQX1XQ459E1aIX4XMX1XR3672393aHX411XLVXS54723B124aCX9XITXU482311141312Aa8XBXHSY03G1D9a6XEXFRY12G1B1382112ZVXEXFRY33P13A71ZSXDXGQY46P9B1ZQXCXGQYB122111131D332a5XBXHRYF141M2B2ZOXAXHRZE1a4X8XJQYS191aCX7XJS81YH651aDX5XKS81YG662aCX5XJT72YC21763aCX4XJS73YAC63aEX2XJS46YAE35L1B1ZDX0XJQ65Y9I15X01ZFUXKO85Y9OaGUXLM95Y8QaFUXLM95Y5VF1ZTTXNL85Y3X2G1ZSSXOM75Y2X4aCPXRL94Y2X5aAOXUK93Y2X7a9NXVIC1Y4X7a8MY0IYGX8a8MY0IYHX7a8MY1GYJX7a7LY3EYKX6a7MY3EYKX6a7LY5CYMX5a8JY6BYNA8Ia8JY79YO9B21Da9E13Y92YV3G11Ea8Gc3CN1ZHGc5AO1ZFHc5AP1ZFEcA112S3ZDBdC3ZDCdD2ZD9cI3O211ZEBcG3N3ZH8cJ1N3ZH9d93ZI8dA4ZI8dB2ZJ9gU9gV8a91cN6h2683gO4h46h46h51Yw92h31h51c61aT3ZJ6XC464F6aS3ZHCMY0aI3ZCQAY7aA225YV62U7YHa2316Y442A2XC5YOZS716XI22YB4Z3ZQ6XGbOXU222I53A435CXDbPXNA132711AX6XFbMXGYHXEbNXIYCXAc0X6YJXBc4X034YFT58cBV3AY8Q8DbVJZmG";
+const LAND_DIGITS = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz-_";
+
+let landMask: HTMLCanvasElement | null = null;
+function getLandMask() {
+  if (landMask || typeof document === "undefined") return landMask;
+  const width = 360;
+  const height = 180;
+  const canvas = document.createElement("canvas");
+  canvas.width = width;
+  canvas.height = height;
+  const context = canvas.getContext("2d");
+  if (!context) return null;
+  const image = context.createImageData(width, height);
+  let cell = 0;
+  let isLand = false;
+  let run = 0;
+  for (const char of LAND_RUNS) {
+    const digit = LAND_DIGITS.indexOf(char);
+    run = run * 32 + (digit & 31);
+    if (digit >= 32) continue;
+    if (isLand) {
+      for (let i = cell; i < cell + run; i++) {
+        image.data[i * 4] = 255;
+        image.data[i * 4 + 3] = 255;
+      }
+    }
+    cell += run;
+    run = 0;
+    isLand = !isLand;
+  }
+  context.putImageData(image, 0, 0);
+  landMask = canvas;
+  return landMask;
+}
+
 const NO_POINTS: readonly DottedGlobePoint[] = [];
 const NO_ARCS: readonly DottedGlobeArc[] = [];
 
@@ -268,6 +327,8 @@ export function DottedGlobe({
   markers = NO_POINTS,
   arcs = NO_ARCS,
   arcHeight = 1,
+  land = true,
+  oceanOpacity = 0,
   interactive = true,
   paused = false,
   className,
@@ -277,9 +338,12 @@ export function DottedGlobe({
   const [dragTurn, setDragTurn] = useState(0);
   const dragRef = useRef<{ id: number; x: number } | null>(null);
   const [dot, accent] = useCssColors(containerRef, [color, accentColor]);
+  // Built once in the browser. It only feeds the canvas, never the markup.
+  const [mask] = useState(getLandMask);
 
   useEffectCanvas(containerRef, {
     fragment: FRAGMENT,
+    textures: { uLand: land ? mask : null },
     animated: speed !== 0 || markers.length > 0 || arcs.length > 0,
     paused,
     uniforms: {
@@ -297,6 +361,8 @@ export function DottedGlobe({
       uArcs: packArcs(arcs),
       uArcCount: Math.min(arcs.length, MAX_ARCS),
       uArcHeight: Math.min(Math.max(arcHeight, 0), 2),
+      uHasLand: land && mask ? 1 : 0,
+      uOcean: Math.min(Math.max(oceanOpacity, 0), 1),
     },
   });
 

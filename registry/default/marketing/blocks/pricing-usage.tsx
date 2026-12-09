@@ -2,6 +2,7 @@
 
 import * as React from "react"
 
+import { cn } from "@/lib/utils"
 import { ActionGroup } from "@/registry/default/marketing/foundation/action-group"
 import {
   MarketingContainer,
@@ -117,6 +118,14 @@ export function PricingUsage({
   const span = Math.log(max / min)
   const position = (Math.log(Math.min(Math.max(value, min), max) / min) / span) * 1000
 
+  const at = (units: number) =>
+    (Math.log(Math.min(Math.max(units, min), max) / min) / span) * 100
+  const billed = Math.min(value, max)
+  const current = rows.findIndex((row) => billed > row.from && billed <= row.upTo)
+  const paidUnits = rows.reduce((sum, row) => sum + (row.perThousand > 0 ? row.units : 0), 0)
+  const average = paidUnits > 0 ? (total - base.price) / (billed / 1000) : 0
+  const topRate = Math.max(...tiers.map((tier) => tier.perThousand), 0.0001)
+
   const commit = (text: string) => {
     const next = Number(text.replace(/[^\d]/g, ""))
     if (next > 0) setValue(next)
@@ -148,18 +157,75 @@ export function PricingUsage({
               <FieldDescription>{unitDefinition}</FieldDescription>
             </Field>
 
-            <div className="mt-8">
+            {/* The rate for each tier, drawn on the same scale as the slider under it. */}
+            <div className="mt-9">
+              <p className="m-0 text-[0.9375rem] leading-6 tracking-[-0.008em] whitespace-nowrap text-(--mkt-ink) tabular-nums">
+                {overMax ? (
+                  <span className="[font-weight:500]">Rates agreed together</span>
+                ) : (
+                  <>
+                    <span className="text-(--mkt-ink-soft)">Average </span>
+                    <span className="[font-weight:500]">{money.format(average)} per 1K</span>
+                  </>
+                )}
+              </p>
+              <div aria-hidden="true" className="relative mx-[10px] mt-4 h-28">
+                {rows.map((row, index) => {
+                  const left = at(Math.max(row.from, min))
+                  const width = at(row.upTo) - left
+                  const height = row.perThousand === 0 ? 12 : 22 + (row.perThousand / topRate) * 78
+                  const filled = Math.min(100, Math.max(0, ((at(billed) - left) / width) * 100))
+                  const here = index === current && !overMax
+                  return (
+                    <div
+                      key={row.upTo}
+                      className="absolute bottom-0 flex flex-col justify-end"
+                      style={{ left: `${left}%`, width: `${width}%`, height: "100%" }}
+                    >
+                      <span
+                        className={cn(
+                          "mb-1.5 ps-2 text-[0.8125rem] leading-4 whitespace-nowrap tabular-nums motion-safe:transition-colors motion-safe:duration-200 motion-safe:ease-(--mkt-ease)",
+                          here ? "text-(--mkt-accent-ink) [font-weight:500]" : "text-(--mkt-ink-soft)",
+                          width < 14 && "invisible"
+                        )}
+                      >
+                        {row.perThousand === 0 ? "Free" : money.format(row.perThousand)}
+                      </span>
+                      <span
+                        className="relative block overflow-hidden rounded-t-[4px] bg-[color-mix(in_oklch,var(--mkt-ink)_6%,transparent)]"
+                        style={{ height: `${height}%`, marginInlineEnd: index < rows.length - 1 ? 2 : 0 }}
+                      >
+                        <span
+                          className={cn(
+                            "absolute inset-y-0 start-0 border-t-2",
+                            overMax
+                              ? "border-(--mkt-ink-faint) bg-[color-mix(in_oklch,var(--mkt-ink)_10%,transparent)]"
+                              : "border-(--mkt-accent) bg-(--mkt-accent-wash)"
+                          )}
+                          style={{ width: `${overMax ? 100 : filled}%` }}
+                        />
+                      </span>
+                    </div>
+                  )
+                })}
+                {!overMax && (
+                  <span
+                    className="absolute inset-y-0 w-px bg-(--mkt-ink)"
+                    style={{ left: `${at(billed)}%` }}
+                  />
+                )}
+              </div>
               <Slider
-                className="pointer-coarse:[&_[data-slot=slider-control]]:h-11!"
+                className="-mt-px pointer-coarse:[&_[data-slot=slider-control]]:h-11!"
                 min={0}
                 max={1000}
                 step={1}
                 value={position}
-                onValueChange={(next) => {
-                  const at = Array.isArray(next) ? next[0] : next
+                onValueChange={(raw) => {
+                  const step = Array.isArray(raw) ? raw[0] : raw
                   setDraft(null)
                   setValue(
-                    Math.min(max, Math.max(min, tidy(min * Math.exp((at / 1000) * span))))
+                    Math.min(max, Math.max(min, tidy(min * Math.exp((step / 1000) * span))))
                   )
                 }}
                 getAriaLabel={() => `${unit} each month`}
@@ -172,11 +238,11 @@ export function PricingUsage({
             </div>
 
             {assumptions.length > 0 && (
-              <dl className="m-0 mt-10 lg:mt-auto lg:pt-12">
+              <dl className="m-0 mt-10 lg:mt-auto lg:pt-10">
                 {assumptions.map((item) => (
                   <div
                     key={item.label}
-                    className="grid grid-cols-[5.5rem_1fr] items-baseline border-t-[0.5px] border-(--mkt-line-strong) py-3 last:pb-0"
+                    className="grid grid-cols-[5.5rem_1fr] items-baseline border-t border-(--mkt-line) py-3 last:pb-0"
                   >
                     <dt className="mkt-meta">{item.label}</dt>
                     <dd className="m-0 text-[0.9375rem] leading-6 tracking-[-0.008em]">
@@ -188,50 +254,57 @@ export function PricingUsage({
             )}
           </div>
 
-          <div className="flex min-h-[29rem] flex-col rounded-[calc(var(--mkt-radius-panel)-0.5rem)] bg-(--mkt-frame) p-5 shadow-[0_0_0_0.5px_var(--mkt-line-strong)] sm:p-9 lg:col-span-6 lg:p-11">
+          <div className="flex flex-col rounded-(--mkt-radius-frame) border border-transparent bg-(--mkt-frame) p-5 sm:p-9 lg:col-span-6 lg:p-11 dark:border-(--mkt-line)">
             <p className="mkt-meta">Estimated monthly total</p>
             <output
               aria-live="polite"
-              className="mt-1 block text-[clamp(2.500rem,2rem+2.200vw,3.500rem)] leading-[1.1] tracking-[-0.05em] text-(--mkt-ink) tabular-nums [font-weight:500]"
+              className="mt-2 ms-[-0.04em] block text-[clamp(3rem,2.2rem+3vw,4.75rem)] leading-none tracking-[-0.055em] text-(--mkt-ink) tabular-nums [font-weight:500]"
             >
               {overMax ? "Let’s talk" : money.format(total)}
             </output>
-            <p className="mkt-meta mt-1 tabular-nums">
+            <p className="mkt-meta mt-3 tabular-nums">
               {overMax
                 ? `Above ${short.format(max)} ${unit}, rates are agreed together`
                 : `For ${count.format(value)} ${unit}, before tax`}
             </p>
 
-            <table className="mt-8 w-full border-collapse text-[0.9375rem] leading-6 tracking-[-0.008em]">
+            <table className="mt-10 w-full border-collapse text-[1rem] leading-6 tracking-[-0.01em]">
               <caption className="sr-only">How the estimate is calculated</caption>
               <tbody>
-                <tr className="border-t-[0.5px] border-(--mkt-line-strong)">
-                  <th scope="row" className="py-2.5 text-start font-normal text-(--mkt-ink)">
+                <tr className="border-t border-(--mkt-line)">
+                  <th scope="row" className="py-3 text-start font-normal text-(--mkt-ink)">
                     {base.label}
                   </th>
-                  <td className="py-2.5 text-end text-(--mkt-ink-soft)">Every month</td>
-                  <td className="w-[6.5rem] py-2.5 text-end text-(--mkt-ink) tabular-nums">
+                  <td className="py-3" />
+                  <td className="w-[6.5rem] py-3 text-end text-(--mkt-ink) tabular-nums">
                     {money.format(base.price)}
                   </td>
                 </tr>
-                {rows.map((row) => (
+                {rows.map((row, index) => (
                   <tr
                     key={row.upTo}
-                    className={
-                      row.units === 0 && !overMax
-                        ? "border-t-[0.5px] border-(--mkt-line-strong) text-(--mkt-ink-soft)"
-                        : "border-t-[0.5px] border-(--mkt-line-strong) text-(--mkt-ink)"
-                    }
+                    data-current={index === current && !overMax ? "" : undefined}
+                    className={cn(
+                      "border-t border-(--mkt-line) motion-safe:transition-colors motion-safe:duration-200 motion-safe:ease-(--mkt-ease)",
+                      row.units === 0 && !overMax ? "text-(--mkt-ink-soft)" : "text-(--mkt-ink)"
+                    )}
                   >
-                    <th scope="row" className="py-2.5 text-start font-normal tabular-nums">
+                    <th scope="row" className="py-3 text-start font-normal tabular-nums">
                       {row.from === 0
                         ? `First ${short.format(row.upTo)}`
                         : `${short.format(row.from)} to ${short.format(row.upTo)}`}
                     </th>
-                    <td className="py-2.5 text-end text-(--mkt-ink-soft) tabular-nums">
+                    <td
+                      className={cn(
+                        "py-3 text-end tabular-nums",
+                        index === current && !overMax
+                          ? "text-(--mkt-accent-ink) [font-weight:500]"
+                          : "text-(--mkt-ink-soft)"
+                      )}
+                    >
                       {row.perThousand === 0 ? "Included" : `${money.format(row.perThousand)} per 1K`}
                     </td>
-                    <td className="w-[6.5rem] py-2.5 text-end tabular-nums">
+                    <td className="w-[6.5rem] py-3 text-end tabular-nums">
                       {overMax ? "" : money.format(row.cost)}
                     </td>
                   </tr>

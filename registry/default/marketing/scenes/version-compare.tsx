@@ -9,30 +9,38 @@ const VERSIONS: { label: string; note: string; who: CastMember; when: string }[]
   { label: "Version 1", note: "First draft", who: "jonas", when: "11 May" },
 ]
 
+/** The rest of the section, shown only where the frame has room for it. */
+const UNCHANGED = [
+  "Orders placed between 15 November and 24 December can be returned until 31 January.",
+  "Items go back in their original packaging, with the returns label attached.",
+  "Refunds go to the original method of payment.",
+  "Sale items can be exchanged but not refunded.",
+]
+
 /** What changed, who changed it, and every version before it. */
 function VersionCompareScene() {
   return (
-    <SceneRoot className="grid @xl:grid-cols-[13rem_minmax(0,1fr)]">
-      <div className="hidden border-e-[0.5px] border-(--mkt-line) bg-(--mkt-frame-inset) p-3 @xl:block">
+    <SceneRoot className="grid @xl:grid-cols-[14rem_minmax(0,1fr)]">
+      <div className="hidden border-e border-(--mkt-line) bg-(--mkt-frame-inset) p-3 @xl:block">
         {VERSIONS.map((version, index) => (
           <div
             key={version.label}
             className={cn(
-              "flex items-center gap-2.5 rounded-[8px] px-2.5 py-2.5 leading-4",
-              index === 0 && "bg-(--mkt-frame) shadow-[0_0_0_0.5px_var(--mkt-line-strong)]"
+              "flex items-center gap-2.5 rounded-(--mkt-radius-control) border border-transparent px-2.5 py-2.5 leading-5",
+              index === 0 && "border-(--mkt-line-strong) bg-(--mkt-frame)"
             )}
           >
             <SceneAvatar who={version.who} />
             <span className="min-w-0">
               <span className="block [font-weight:500]">{version.label}</span>
-              <span className="block truncate text-[0.75rem] text-(--mkt-ink-soft)">
+              <span className="block truncate text-[0.8125rem] text-(--mkt-ink-soft)">
                 {version.note} · {version.when}
               </span>
             </span>
           </div>
         ))}
       </div>
-      <div className="p-6 @xl:p-8">
+      <div className="flex min-h-0 flex-col p-6 @xl:p-8">
         <SceneMeta>Version 4, compared with version 3</SceneMeta>
         <div className="mt-4 space-y-5 text-[0.9375rem] leading-[1.7]">
           <ChangeRow who="jonas">
@@ -43,6 +51,23 @@ function VersionCompareScene() {
             Refunds are paid within <SceneChange from="14 days" to="5 working days" /> of the item
             reaching our warehouse.
           </ChangeRow>
+        </div>
+        {/* Takes no height of its own: in a tall frame the unchanged text
+            fills the page, and lines that do not fit wrap out of view. The
+            empty first item holds the first line, so the label only shows
+            with at least one paragraph under it. */}
+        <div className="flex min-h-0 grow basis-0 flex-col flex-wrap content-start overflow-hidden text-[0.9375rem] leading-[1.7] text-(--mkt-ink-soft)">
+          <span aria-hidden="true" className="h-0 w-full" />
+          {UNCHANGED.map((line, index) => (
+            <div key={line} className="w-full ps-9">
+              {index === 0 && (
+                <SceneMeta className="mt-8 block border-t border-(--mkt-line) pt-4">
+                  Unchanged since version 3
+                </SceneMeta>
+              )}
+              <p className="m-0 mt-3">{line}</p>
+            </div>
+          ))}
         </div>
       </div>
     </SceneRoot>

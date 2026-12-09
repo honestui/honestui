@@ -198,7 +198,7 @@ const KINDS: { value: ActivityKind; label: string; short?: string }[] = [
 
 /** Page-scoped colors, the same set the documents table uses. */
 const TOKENS =
-  "[--caution:#a85400] [--rule:rgb(0_0_0/0.08)] [--thread:rgb(0_0_0/0.1)] [--wash:#f5f5f6] [--sheet:#ffffff] [--sheet-edge:rgb(0_0_0/0.2)] [--sheet-line:rgb(0_0_0/0.15)] [--col:rgb(0_0_0/0.22)] [--col-off:rgb(0_0_0/0.06)] [--hover:color-mix(in_oklch,var(--hui-color-foreground-base-primary)_3.5%,var(--hui-color-background-base-primary))] [--picked:color-mix(in_oklch,var(--hui-color-background-accent-emphasis)_8%,var(--hui-color-background-base-primary))] [--float:0_0_0_0.5px_rgb(0_0_0/0.09),0_2px_6px_rgb(0_0_0/0.05),0_16px_40px_-12px_rgb(0_0_0/0.28)] [--bar:#1b1b1d] [--bar-ink:#ffffff] dark:[--caution:#ffb454] dark:[--rule:rgb(255_255_255/0.09)] dark:[--thread:rgb(255_255_255/0.12)] dark:[--wash:#1e1e20] dark:[--sheet:#1d1d1f] dark:[--sheet-edge:rgb(255_255_255/0.22)] dark:[--sheet-line:rgb(255_255_255/0.16)] dark:[--col:rgb(255_255_255/0.28)] dark:[--col-off:rgb(255_255_255/0.07)] dark:[--hover:color-mix(in_oklch,var(--hui-color-foreground-base-primary)_4.5%,var(--hui-color-background-base-primary))] dark:[--picked:color-mix(in_oklch,var(--hui-color-background-accent-emphasis)_16%,var(--hui-color-background-base-primary))] dark:[--float:inset_0_0_0_0.5px_rgb(255_255_255/0.14),0_16px_40px_-12px_rgb(0_0_0/0.7)] dark:[--bar:#2b2b2e]"
+  "[--caution:#a85400] [--rule:rgb(0_0_0/0.08)] [--thread:rgb(0_0_0/0.1)] [--wash:#f5f5f6] [--sheet:#ffffff] [--sheet-edge:rgb(0_0_0/0.2)] [--sheet-line:rgb(0_0_0/0.15)] [--col:rgb(0_0_0/0.16)] [--col-off:rgb(0_0_0/0.06)] [--hover:color-mix(in_oklch,var(--hui-color-foreground-base-primary)_3.5%,var(--hui-color-background-base-primary))] [--picked:color-mix(in_oklch,var(--hui-color-background-accent-emphasis)_8%,var(--hui-color-background-base-primary))] [--float:0_0_0_0.5px_rgb(0_0_0/0.09),0_2px_6px_rgb(0_0_0/0.05),0_16px_40px_-12px_rgb(0_0_0/0.28)] [--bar:#1b1b1d] [--bar-ink:#ffffff] dark:[--caution:#ffb454] dark:[--rule:rgb(255_255_255/0.09)] dark:[--thread:rgb(255_255_255/0.12)] dark:[--wash:#1e1e20] dark:[--sheet:#1d1d1f] dark:[--sheet-edge:rgb(255_255_255/0.22)] dark:[--sheet-line:rgb(255_255_255/0.16)] dark:[--col:rgb(255_255_255/0.28)] dark:[--col-off:rgb(255_255_255/0.07)] dark:[--hover:color-mix(in_oklch,var(--hui-color-foreground-base-primary)_4.5%,var(--hui-color-background-base-primary))] dark:[--picked:color-mix(in_oklch,var(--hui-color-background-accent-emphasis)_16%,var(--hui-color-background-base-primary))] dark:[--float:inset_0_0_0_0.5px_rgb(255_255_255/0.12),0_16px_40px_-12px_rgb(0_0_0/0.7)] dark:[--bar:#2b2b2e]"
 
 const SECONDARY = "text-[13px] leading-5 text-[var(--hui-color-foreground-base-secondary)]"
 
@@ -290,7 +290,7 @@ function DocMark({ kind, signed, className }: { kind: string; signed?: boolean; 
           </>
         )}
       </svg>
-      <span className="absolute inset-x-0 bottom-[5px] text-center text-[8.5px] leading-none font-semibold tracking-[0.02em] text-[var(--hui-color-foreground-base-secondary)]">
+      <span className="absolute inset-x-0 bottom-1 text-center text-[10px] leading-none font-medium tracking-[-0.04em] text-[var(--hui-color-foreground-base-secondary)]">
         {kind}
       </span>
     </span>
@@ -344,7 +344,7 @@ function EventNode({ event, color }: { event: ActivityEvent; color: AvatarColor 
   if (event.kind === "approval") return <StageIcon stage={event.decision === "changes" ? "Changes requested" : "Approved"} className="size-4" />
   if (event.kind === "upload") {
     return (
-      <span className="flex size-4 items-center justify-center rounded-full bg-[var(--wash)] shadow-[inset_0_0_0_0.75px_var(--sheet-edge)]">
+      <span className="flex size-4 items-center justify-center rounded-full bg-[var(--wash)] shadow-[inset_0_0_0_1px_var(--sheet-edge)]">
         <UploadIcon aria-hidden="true" className="size-2.5 text-[var(--hui-color-foreground-base-secondary)]" />
       </span>
     )
@@ -544,7 +544,7 @@ export function DashboardActivityStream({
         </span>
         <div
           className={cn(
-            "min-w-0 max-w-full justify-self-start rounded-[8px] text-[14px] leading-5 motion-safe:transition-colors motion-safe:duration-700",
+            "min-w-0 max-w-full justify-self-start rounded-[8px] text-[14px] leading-5 motion-safe:transition-colors motion-safe:duration-500",
             fresh.has(event.id) && "-mx-1.5 bg-[var(--picked)] px-1.5"
           )}
         >
@@ -567,10 +567,14 @@ export function DashboardActivityStream({
               <>
                 {event.kind === "stage" && (event.to === "Signed" ? "signed it" : event.from === "Draft" ? "sent it for review" : "moved it")}
                 <span className="ms-2 inline-flex flex-wrap items-baseline gap-x-1.5">
-                  <StageName stage={event.from} />
-                  <span aria-hidden="true">→</span>
-                  <span className="sr-only">to</span>
-                  <StageName stage={event.to} />
+                  <span className="whitespace-nowrap">
+                    <StageName stage={event.from} />
+                  </span>
+                  <span className="inline-flex items-baseline gap-x-1.5 whitespace-nowrap">
+                    <span aria-hidden="true">→</span>
+                    <span className="sr-only">to</span>
+                    <StageName stage={event.to} />
+                  </span>
                 </span>
               </>
             )}
@@ -607,7 +611,7 @@ export function DashboardActivityStream({
                 <button
                   type="button"
                   onClick={() => onOpenDocument(run.document)}
-                  className="cursor-pointer rounded-[4px] text-start outline-none hover:underline hover:underline-offset-2 focus-visible:[outline:var(--hui-focus-ring)]"
+                  className="cursor-pointer rounded-[6px] text-start outline-none hover:underline hover:underline-offset-2 focus-visible:[outline:var(--hui-focus-ring)]"
                 >
                   {run.document}
                 </button>
@@ -616,7 +620,7 @@ export function DashboardActivityStream({
               )}
             </h4>
             <span className={SECONDARY}>
-              {run.events.length > 1 ? `${plural(run.events.length, "event")} · ${list(people.map(who))}` : null}
+              {run.events.length > 1 ? list(people.map(who)) : null}
               {run.events.length > 1 && lastStage ? " · " : null}
               {lastStage && run.events.length > 1 ? `now ${lastStage}` : null}
             </span>
@@ -695,7 +699,9 @@ export function DashboardActivityStream({
               const isToday = item.day === today
               const active = item.day === activeDay
               const waiting = isToday ? pending.length : 0
-              const height = (count: number) => (count === 0 ? 0 : Math.max(4, (count / peak) * 48))
+              // Heights are shares of the plot, so the plot can grow with the screen.
+              const share = (count: number) => (count / peak) * 100
+              const height = (count: number) => (count === 0 ? "0px" : `max(4px, ${share(count)}%)`)
               const label = `${shortDay(item.day)}, ${filtering ? `${item.shown} of ${item.total}` : item.total} ${item.total === 1 ? "event" : "events"}`
               return (
                 <button
@@ -719,21 +725,21 @@ export function DashboardActivityStream({
                   onKeyDown={(event) => onStripKey(event, index)}
                   className="group/day flex min-w-0 flex-1 cursor-pointer flex-col items-stretch gap-2 rounded-[8px] px-0.5 pt-1 pb-0.5 outline-none hover:bg-[var(--hover)] focus-visible:[outline:var(--hui-focus-ring)] disabled:cursor-default disabled:hover:bg-transparent"
                 >
-                  <span className="relative mx-auto flex h-12 w-full max-w-7 flex-col justify-end">
+                  <span className="relative mx-auto flex h-[76px] w-full max-w-8 flex-col justify-end sm:h-[120px]">
                     {waiting > 0 && (
                       <motion.span
                         initial={{ opacity: 0, height: 0 }}
-                        animate={{ opacity: 1, height: height(item.total + waiting) - height(item.total) }}
-                        className="w-full rounded-t-[3px] outline-1 -outline-offset-1 outline-[var(--hui-color-background-accent-emphasis)] outline-dashed"
+                        animate={{ opacity: 1, height: `${share(item.total + waiting) - share(item.total)}%` }}
+                        className="w-full rounded-t-[4px] outline-1 -outline-offset-1 outline-[var(--hui-color-background-accent-emphasis)] outline-dashed"
                       />
                     )}
                     <span
-                      className="relative w-full overflow-hidden rounded-[3px] bg-[var(--col-off)] motion-safe:transition-[height] motion-safe:duration-300"
+                      className="relative w-full overflow-hidden rounded-[6px] bg-[var(--col-off)] motion-safe:transition-[height] motion-safe:duration-300 motion-safe:ease-[cubic-bezier(0.22,1,0.36,1)]"
                       style={{ height: height(item.total) }}
                     >
                       <span
                         className={cn(
-                          "absolute inset-x-0 bottom-0 rounded-[3px] motion-safe:transition-[height,background-color] motion-safe:duration-300",
+                          "absolute inset-x-0 bottom-0 rounded-[6px] motion-safe:transition-[height,background-color] motion-safe:duration-300 motion-safe:ease-[cubic-bezier(0.22,1,0.36,1)]",
                           active ? "bg-[var(--hui-color-background-accent-emphasis)]" : "bg-[var(--col)] group-hover/day:bg-[var(--hui-color-foreground-base-secondary)]"
                         )}
                         style={{ height: item.total ? `${(item.shown / item.total) * 100}%` : 0 }}
@@ -743,7 +749,7 @@ export function DashboardActivityStream({
                   </span>
                   <span
                     className={cn(
-                      "truncate text-center text-[12px] leading-4 tabular-nums",
+                      "truncate text-center text-[13px] leading-4 tabular-nums",
                       active || isToday ? "text-[var(--hui-color-foreground-base-primary)]" : "text-[var(--hui-color-foreground-base-secondary)]",
                       weekend && !active && "opacity-70",
                       active && "font-medium"
@@ -817,20 +823,21 @@ export function DashboardActivityStream({
                 </Toggle>
               ))}
             </ToggleGroup>
-            {filtering && (
-              <Button variant="link" size="sm" onClick={clearFilters} className="text-[var(--hui-color-foreground-base-secondary)]">
-                <XIcon aria-hidden="true" />
-                Clear
-              </Button>
-            )}
           </div>
         </div>
 
+        {/* Clear sits with the summary, so the filters never move under the pointer. */}
         {filtering && (
-          <p className={cn("mt-3", SECONDARY)}>
-            Showing {personFilter.length ? list(personFilter.map(who)) : "everyone"}
-            {kindFilter.length ? `, ${list(kindFilter.map((value) => KINDS.find((kind) => kind.value === value)!.label.toLowerCase()))} only` : ""}.
-          </p>
+          <div className="mt-2 flex flex-wrap items-center gap-x-2">
+            <p className={SECONDARY}>
+              Showing {personFilter.length ? list(personFilter.map(who)) : "everyone"}
+              {kindFilter.length ? `, ${list(kindFilter.map((value) => KINDS.find((kind) => kind.value === value)!.label.toLowerCase()))} only` : ""}.
+            </p>
+            <Button variant="link" size="sm" onClick={clearFilters} className="-ms-1 px-1 text-[var(--hui-color-foreground-base-secondary)]">
+              <XIcon aria-hidden="true" />
+              Clear
+            </Button>
+          </div>
         )}
 
         {/* New events wait here until asked for. */}
@@ -841,6 +848,7 @@ export function DashboardActivityStream({
                 initial={{ opacity: 0, y: -6 }}
                 animate={{ opacity: 1, y: 6 }}
                 exit={{ opacity: 0, y: -6 }}
+                transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
                 className="pointer-events-auto"
               >
                 <Button
@@ -884,12 +892,12 @@ export function DashboardActivityStream({
                     }}
                     className="scroll-mt-6"
                   >
-                    <div className="flex items-baseline justify-between gap-4 border-b-[0.5px] border-[var(--rule)] pb-2.5">
+                    <div className="flex items-baseline justify-between gap-4 border-b border-[var(--rule)] pb-2.5">
                       <h3
                         data-day-title=""
                         data-slot="day-title"
                         tabIndex={-1}
-                        className="rounded-[4px] text-[15px] leading-6 font-medium tracking-[-0.01em] outline-none focus-visible:[outline:var(--hui-focus-ring)]"
+                        className="rounded-[6px] text-[15px] leading-6 font-medium tracking-[-0.01em] outline-none focus-visible:[outline:var(--hui-focus-ring)]"
                       >
                         {title.lead}
                         {title.rest && <span className="ms-2 font-normal text-[var(--hui-color-foreground-base-secondary)]">{title.rest}</span>}

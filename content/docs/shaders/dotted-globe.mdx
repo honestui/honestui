@@ -66,6 +66,8 @@ Put the place names in HTML. Set `interactive={false}` to turn off dragging.
   <ApiRow name="markers" type="{ lat: number; lng: number }[]">Up to 16 places, in degrees, drawn as accent dots with a pulse.</ApiRow>
   <ApiRow name="arcs" type="{ from: { lat: number; lng: number }; to: { lat: number; lng: number } }[]">Up to 8 raised great-circle arcs, each with a light traveling from `from` to `to`.</ApiRow>
   <ApiRow name="arcHeight" type="number" default="1">Height of the arcs, from 0 (on the surface) to 2.</ApiRow>
+  <ApiRow name="land" type="boolean" default="true">Draws dots only on land, so the continents show. Built in from Natural Earth's public-domain land outlines, with no request. `false` covers the whole sphere.</ApiRow>
+  <ApiRow name="oceanOpacity" type="number" default="0">With `land`, the strength of the ocean dots as a share of the land dots, from 0 to 1.</ApiRow>
   <ApiRow name="interactive" type="boolean" default="true">Lets people drag horizontally to turn the globe.</ApiRow>
   <ApiRow name="paused" type="boolean" default="false">Renders a still frame instead of animating.</ApiRow>
   <ApiRow name="className" type="string">Class for sizing and positioning the container.</ApiRow>

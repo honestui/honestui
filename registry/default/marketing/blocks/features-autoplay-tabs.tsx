@@ -60,7 +60,7 @@ function ScheduleScene() {
       <div className="h-[14rem] shrink-0">
         <ReviewScheduleScene />
       </div>
-      <div className="min-h-0 flex-1 border-t-[0.5px] border-(--mkt-line) bg-(--mkt-frame-inset)">
+      <div className="min-h-0 flex-1 border-t border-(--mkt-line) bg-(--mkt-frame-inset)">
         <WorkflowStepsScene />
       </div>
     </div>
@@ -103,7 +103,12 @@ const DEFAULT_TABS: AutoplayTab[] = [
 
 /** A section of large tabs that advance on their own until someone picks one. */
 export function FeaturesAutoplayTabs({
-  title = "Every part of a review, in one place.",
+  title = (
+    <>
+      {/* Kept together so the first line never ends on a lone "a". */}
+      Every part of <span className="whitespace-nowrap">a review,</span> in one place.
+    </>
+  ),
   description = "Recto replaces the thread, the shared drive and the calendar invite. Here is what each one becomes.",
   tabs = DEFAULT_TABS,
   interval = 6000,
@@ -173,91 +178,71 @@ export function FeaturesAutoplayTabs({
               setActive(value as number)
             }}
           >
-            <TabsList
-              ref={list}
-              variant="plain"
-              activateOnFocus
-              aria-label="Features"
-              indicatorClassName="hidden"
-              className={cn(
-                "items-stretch justify-start gap-x-(--mkt-column-gap)",
-                "-mx-(--mkt-gutter) snap-x snap-mandatory overflow-x-auto px-(--mkt-gutter) scroll-px-(--mkt-gutter) [scrollbar-width:none] [&::-webkit-scrollbar]:hidden",
-                "md:mx-0 md:grid md:snap-none md:overflow-visible md:px-0",
-                tabs.length === 3 ? "md:grid-cols-3" : "md:grid-cols-4"
-              )}
-            >
-              {tabs.map((tab, index) => {
-                const selected = index === active
-                return (
-                  <TabsTab
-                    key={tab.title}
-                    value={index}
-                    className={cn(
-                      "group/tab h-auto! w-[72%] max-w-[18rem] flex-none! snap-start flex-col items-start justify-start rounded-none border-b-0! px-0! pt-5 pb-1 text-left whitespace-normal md:w-auto md:max-w-none",
-                      "text-(--mkt-ink-soft) data-active:text-(--mkt-ink) [&:focus-visible]:outline-offset-[6px] [&:hover]:text-(--mkt-ink)"
-                    )}
-                  >
-                    <span
-                      aria-hidden="true"
-                      className="absolute inset-x-0 top-0 h-px overflow-hidden bg-(--mkt-line-strong)"
-                    >
-                      {selected && (
-                        <span
-                          ref={running ? bar : undefined}
-                          className="block h-full origin-left bg-(--mkt-accent)"
-                          style={{ transform: running ? "scaleX(0)" : "none" }}
-                        />
-                      )}
-                    </span>
-                    <span className="mkt-title block [font-size:clamp(1.375rem,1.1rem+0.95vw,1.75rem)] leading-[1.18] tracking-[-0.028em]">
-                      {tab.title}
-                    </span>
-                  </TabsTab>
-                )
-              })}
-            </TabsList>
-
-            {/* Under each tab on a wide screen; one line under the row on a phone. */}
-            <div
-              aria-hidden="true"
-              className={cn(
-                "mt-3 hidden gap-x-(--mkt-column-gap) md:grid",
-                tabs.length === 3 ? "md:grid-cols-3" : "md:grid-cols-4"
-              )}
-            >
-              {tabs.map((tab, index) => (
-                <p
-                  key={tab.title}
-                  className={cn(
-                    "mkt-body max-w-[19rem] motion-safe:transition-opacity motion-safe:duration-300",
-                    index === active ? "opacity-100" : "opacity-0"
-                  )}
-                >
-                  {tab.description}
-                </p>
-              ))}
-            </div>
-            <p key={active} aria-hidden="true" className="mkt-body mkt-swap mt-3 md:hidden">
-              {tabs[active]?.description}
-            </p>
-
-            {tabs.map((tab, index) => (
-              <TabsPanel
-                key={tab.title}
-                value={index}
-                className="mt-8 rounded-(--mkt-radius-panel) md:mt-10"
+            {/* One stage holds the whole control: a switcher docked at the
+                top whose selected segment fills as its time runs out, the
+                selected feature's sentence, and the product under it. */}
+            <ProductStage className="px-3.5 pt-5 sm:px-10 sm:pt-8 lg:px-16 lg:pt-10">
+              <TabsList
+                ref={list}
+                activateOnFocus
+                aria-label="Features"
+                indicatorClassName="rounded-full bg-(--mkt-ink) shadow-none"
+                className={cn(
+                  "mx-auto w-fit max-w-full flex-nowrap justify-start gap-1 rounded-full bg-(--mkt-frame) p-1.5 shadow-(--mkt-frame-shadow)",
+                  "snap-x snap-mandatory overflow-x-auto scroll-px-1.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+                )}
               >
-                <p className="sr-only">{tab.description}</p>
-                <ProductStage className="px-3.5 pt-3.5 sm:px-10 sm:pt-10 lg:px-16 lg:pt-14">
+                {tabs.map((tab, index) => {
+                  const selected = index === active
+                  return (
+                    <TabsTab
+                      key={tab.title}
+                      value={index}
+                      className={cn(
+                        "h-11 flex-none snap-start rounded-full px-5 text-[0.9375rem] leading-5 tracking-[-0.01em] whitespace-nowrap",
+                        "text-(--mkt-ink-soft) data-active:text-(--mkt-paper)! [&:focus-visible]:outline-offset-2",
+                        "[&:not([data-active]):hover]:bg-[color-mix(in_oklch,var(--mkt-ink)_7%,transparent)] motion-safe:[&:not([data-active])]:transition-colors"
+                      )}
+                    >
+                      {tab.title}
+                      {/* Time left on this tab, drawn inside the selected segment. */}
+                      {selected && running && (
+                        <span
+                          aria-hidden="true"
+                          className="absolute inset-x-5 bottom-1.5 h-0.5 overflow-hidden rounded-full bg-[color-mix(in_oklch,var(--mkt-paper)_24%,transparent)]"
+                        >
+                          <span
+                            ref={bar}
+                            className="block h-full origin-left rounded-full bg-(--mkt-paper)"
+                            style={{ transform: "scaleX(0)" }}
+                          />
+                        </span>
+                      )}
+                    </TabsTab>
+                  )
+                })}
+              </TabsList>
+
+              <p
+                key={active}
+                aria-hidden="true"
+                className="mkt-body mkt-swap mx-auto mt-5 max-w-[44ch] text-center text-(--mkt-ink-soft) sm:mt-6 lg:text-[1.0625rem]"
+              >
+                {tabs[active]?.description}
+              </p>
+
+              {tabs.map((tab, index) => (
+                <TabsPanel key={tab.title} value={index} className="mt-6 rounded-t-(--mkt-radius-frame) sm:mt-8">
+                  <p className="sr-only">{tab.description}</p>
                   <ProductFrame
                     label={tab.sceneLabel}
-                    className="mkt-swap mx-auto h-[24rem] max-w-[64rem] rounded-b-none sm:h-[28rem] lg:h-[31rem]"
+                    className="mkt-swap mx-auto h-[26rem] max-w-[64rem] rounded-b-none sm:h-[30rem] lg:h-[34rem]"
                   >
                     {tab.scene}
                   </ProductFrame>
-                </ProductStage>
-              </TabsPanel>
-            ))}
+                </TabsPanel>
+              ))}
+            </ProductStage>
           </Tabs>
         </div>
       </MarketingContainer>

@@ -51,6 +51,23 @@ interface FirstRunDocument {
   sample?: boolean
   /** Set once someone was reminded from here. */
   reminded?: boolean
+  /** Page count, for documents started from a template. */
+  pages?: number
+  /** The template a document was started from. */
+  template?: string
+}
+
+interface FirstRunTemplate {
+  name: string
+  /** A short type code drawn on the page mark. */
+  kind: string
+  /** What the template is for, in one line. */
+  note: string
+  pages: number
+  /** Who approves it, in order. */
+  approvers: string[]
+  /** The opening of the first page, drawn on the tile. Text in [brackets] is a field to fill in. */
+  excerpt?: { title: string; parties: string; clause: string; text: string }
 }
 
 type AvatarColor = "neutral" | "indigo" | "orange" | "mint" | "sky" | "cyan" | "iris" | "purple" | "pink" | "gold" | "grass"
@@ -70,6 +87,8 @@ interface OnboardingFirstRunProps {
   sample?: Omit<FirstRunDocument, "id" | "sample">
   /** Who approves an uploaded document, in order, once it is sent. */
   approvers?: string[]
+  /** Starting points listed under the table. Each adds a draft with its own approval order. */
+  templates?: FirstRunTemplate[]
   /** People who can approve, with the tint of their initials. */
   people?: FirstRunPerson[]
   /** The signed-in person. */
@@ -110,12 +129,67 @@ const SAMPLE: Omit<FirstRunDocument, "id" | "sample"> = {
   due: "2026-12-11",
 }
 
-const STAGES: { stage: Stage; hint: string; ghosts: number }[] = [
-  { stage: "Draft", hint: "What you upload starts here", ghosts: 1 },
-  { stage: "In review", hint: "Out with approvers. Recto reminds them", ghosts: 2 },
-  { stage: "Changes requested", hint: "", ghosts: 0 },
-  { stage: "Approved", hint: "Everyone said yes, ready to sign", ghosts: 1 },
-  { stage: "Signed", hint: "Signed and filed", ghosts: 0 },
+const STAGES: { stage: Stage; hint: string }[] = [
+  { stage: "Draft", hint: "What you upload starts here" },
+  { stage: "In review", hint: "Out with approvers. Recto reminds them" },
+  { stage: "Changes requested", hint: "" },
+  { stage: "Approved", hint: "Everyone said yes, ready to sign" },
+  { stage: "Signed", hint: "Signed and filed" },
+]
+
+const TEMPLATES: FirstRunTemplate[] = [
+  {
+    name: "Mutual NDA",
+    kind: "NDA",
+    note: "Both sides keep it confidential for two years",
+    pages: 4,
+    approvers: ["Tomás Aller"],
+    excerpt: {
+      title: "Mutual non-disclosure agreement",
+      parties: "Harrow Legal and [Counterparty]",
+      clause: "1. What counts as confidential",
+      text: "Anything either party shares about its business, customers or pricing, in writing or out loud, from [Start date].",
+    },
+  },
+  {
+    name: "Statement of work",
+    kind: "SOW",
+    note: "Scope, milestones and fees for one project",
+    pages: 11,
+    approvers: ["Tomás Aller", "Lena Fischer"],
+    excerpt: {
+      title: "Statement of work",
+      parties: "Under the Harrow MSA v4, with [Client]",
+      clause: "2. Milestones and fees",
+      text: "Fees are billed per milestone on acceptance. Each milestone has an owner on both sides and five working days for review.",
+    },
+  },
+  {
+    name: "Renewal order form",
+    kind: "RNW",
+    note: "The next term, the seat count and any price change",
+    pages: 6,
+    approvers: ["Lena Fischer", "Tomás Aller"],
+    excerpt: {
+      title: "Renewal order form",
+      parties: "Harrow Legal and [Customer], term [Year]",
+      clause: "3. Seats and price",
+      text: "The renewal covers the seat count on the start date. A price change above 5% needs a second approver.",
+    },
+  },
+  {
+    name: "Supplier terms",
+    kind: "TRM",
+    note: "Payment, liability and termination for a new vendor",
+    pages: 14,
+    approvers: ["Tomás Aller", "Priya Nair"],
+    excerpt: {
+      title: "Supplier terms",
+      parties: "Harrow Legal standard terms, version 7",
+      clause: "4. Liability",
+      text: "Each party's liability is capped at the fees paid in the twelve months before the claim, except for a breach of confidentiality.",
+    },
+  },
 ]
 
 const STEPS: { id: StepId; title: string; done: string }[] = [
@@ -139,9 +213,9 @@ const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
 /** Page-scoped colors, the same set the documents table uses. */
 const TOKENS =
-  "[--caution:#a85400] [--card:0_0_0_0.5px_rgb(0_0_0/0.06),0_1px_2px_rgb(0_0_0/0.03),0_16px_32px_-24px_rgb(0_0_0/0.12)] [--rule:rgb(0_0_0/0.08)] [--wash:#f5f5f6] [--tab:#ffffff] [--sheet:#ffffff] [--sheet-edge:rgb(0_0_0/0.2)] [--sheet-line:rgb(0_0_0/0.15)] [--ghost:rgb(0_0_0/0.06)] [--ghost-edge:rgb(0_0_0/0.12)] [--hover:color-mix(in_oklch,var(--hui-color-foreground-base-primary)_3.5%,var(--hui-color-background-base-primary))] [--picked:color-mix(in_oklch,var(--hui-color-background-accent-emphasis)_8%,var(--hui-color-background-base-primary))] dark:[--caution:#ffb454] dark:[--card:inset_0_0_0_0.5px_rgb(255_255_255/0.08)] dark:[--rule:rgb(255_255_255/0.09)] dark:[--wash:#1e1e20] dark:[--tab:#1e1e20] dark:[--sheet:#1d1d1f] dark:[--sheet-edge:rgb(255_255_255/0.22)] dark:[--sheet-line:rgb(255_255_255/0.16)] dark:[--ghost:rgb(255_255_255/0.08)] dark:[--ghost-edge:rgb(255_255_255/0.18)] dark:[--hover:color-mix(in_oklch,var(--hui-color-foreground-base-primary)_4.5%,var(--hui-color-background-base-primary))] dark:[--picked:color-mix(in_oklch,var(--hui-color-background-accent-emphasis)_16%,var(--hui-color-background-base-primary))]"
+  "[--caution:#a85400] [--card:0_0_0_0.5px_rgb(0_0_0/0.06),0_1px_2px_rgb(0_0_0/0.03),0_16px_32px_-24px_rgb(0_0_0/0.12)] [--rule:rgb(0_0_0/0.08)] [--wash:#f5f5f6] [--hover-wash:#efeff1] [--tile-sheet:#ffffff] [--tab:#ffffff] [--sheet:#ffffff] [--sheet-edge:rgb(0_0_0/0.2)] [--sheet-line:rgb(0_0_0/0.15)] [--ghost:rgb(0_0_0/0.06)] [--ghost-edge:rgb(0_0_0/0.12)] [--hover:color-mix(in_oklch,var(--hui-color-foreground-base-primary)_3.5%,var(--hui-color-background-base-primary))] [--picked:color-mix(in_oklch,var(--hui-color-background-accent-emphasis)_8%,var(--hui-color-background-base-primary))] dark:[--caution:#ffb454] dark:[--card:inset_0_0_0_0.5px_rgb(255_255_255/0.08)] dark:[--rule:rgb(255_255_255/0.09)] dark:[--wash:#1e1e20] dark:[--hover-wash:#222225] dark:[--tile-sheet:#2a2a2d] dark:[--tab:#1e1e20] dark:[--sheet:#1d1d1f] dark:[--sheet-edge:rgb(255_255_255/0.22)] dark:[--sheet-line:rgb(255_255_255/0.16)] dark:[--ghost:rgb(255_255_255/0.08)] dark:[--ghost-edge:rgb(255_255_255/0.18)] dark:[--hover:color-mix(in_oklch,var(--hui-color-foreground-base-primary)_4.5%,var(--hui-color-background-base-primary))] dark:[--picked:color-mix(in_oklch,var(--hui-color-background-accent-emphasis)_16%,var(--hui-color-background-base-primary))]"
 
-const SECONDARY = "text-[13px] leading-5 text-[var(--hui-color-foreground-base-secondary)]"
+const SECONDARY = "text-[13px] leading-5 text-pretty text-[var(--hui-color-foreground-base-secondary)]"
 const COLUMNS = "grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 sm:grid-cols-[minmax(0,1fr)_9rem_4.5rem_6rem] xl:grid-cols-[minmax(0,1fr)_9rem_4.5rem_5rem_6rem]"
 
 const DAY = 86_400_000
@@ -229,7 +303,7 @@ function DocMark({ kind, className }: { kind: string; className?: string }) {
         <rect fill="var(--sheet-line)" height="1.25" rx=".6" width="15" x="5.5" y="13.25" />
         <rect fill="var(--sheet-line)" height="1.25" rx=".6" width="9" x="5.5" y="16.5" />
       </svg>
-      <span className="absolute inset-x-0 bottom-[5px] text-center text-[8.5px] leading-none font-semibold tracking-[0.02em] text-[var(--hui-color-foreground-base-secondary)]">
+      <span className="absolute inset-x-0 bottom-1 text-center text-[10px] leading-none font-medium tracking-[-0.04em] text-[var(--hui-color-foreground-base-secondary)]">
         {kind}
       </span>
     </span>
@@ -300,14 +374,15 @@ function Approvals({ approvals, colors }: { approvals: Approval[]; colors: Map<s
   const done = approvals.filter((approval) => approval.state === "approved").length
   return (
     <span className="flex items-center gap-2.5">
-      <span aria-hidden="true" className="flex items-center gap-[5px]">
+      {/* Room for three faces, so the count lines up from row to row. */}
+      <span aria-hidden="true" className="flex min-w-[82px] items-center gap-[5px]">
         {approvals.map((approval) => (
           <Avatar
             key={approval.name}
             color={approval.state === "approved" ? (colors.get(approval.name) ?? "indigo") : "neutral"}
             size="3"
             className={cn(
-              "motion-safe:transition-[box-shadow,background-color] motion-safe:duration-300",
+              "motion-safe:transition-[box-shadow,background-color] motion-safe:duration-200",
               approval.state !== "approved" && "text-[var(--hui-color-foreground-base-secondary)]",
               approval.state === "waiting" && "text-[var(--hui-color-foreground-base-primary)]"
             )}
@@ -329,7 +404,8 @@ function Approvals({ approvals, colors }: { approvals: Approval[]; colors: Map<s
 function statusLine(doc: FirstRunDocument, today: string, me: string) {
   const who = (name: string) => (name === me ? "you" : first(name))
   if (doc.stage === "Draft") {
-    return `${doc.owner === me ? "You are" : `${first(doc.owner)} is`} drafting${doc.size ? ` · ${formatSize(doc.size)}` : ""}`
+    const extent = doc.size ? ` · ${formatSize(doc.size)}` : doc.pages ? ` · ${doc.pages} pages` : ""
+    return `${doc.owner === me ? "You are" : `${first(doc.owner)} is`} drafting${extent}`
   }
   if (doc.stage === "In review") {
     const waiting = doc.approvals.find((approval) => approval.state === "waiting")
@@ -342,12 +418,26 @@ function statusLine(doc: FirstRunDocument, today: string, me: string) {
   return "Changes requested"
 }
 
+/** Template text with its [fields] marked, the way the editor shows them. */
+function Fill({ text }: { text: string }) {
+  return text.split(/(\[[^\]]+\])/).map((part, index) =>
+    part.startsWith("[") ? (
+      <span key={index} className="rounded-[6px] bg-[var(--picked)] px-[3px] text-[var(--hui-color-foreground-accent-primary)]">
+        {part.slice(1, -1)}
+      </span>
+    ) : (
+      <React.Fragment key={index}>{part}</React.Fragment>
+    )
+  )
+}
+
 /* ---------------------------------------------------------------- Block */
 
 export function OnboardingFirstRun({
   workspace = "Harrow Legal",
   sample = SAMPLE,
   approvers = ["Tomás Aller", "Lena Fischer"],
+  templates = TEMPLATES,
   people = PEOPLE,
   me = "Ines Duarte",
   today = "2026-12-07",
@@ -362,6 +452,7 @@ export function OnboardingFirstRun({
   const dropErrorId = React.useId()
   const inviteId = React.useId()
   const inviteErrorId = React.useId()
+  const templatesId = React.useId()
   const reduce = useReducedMotion()
 
   const [docs, setDocs] = React.useState<FirstRunDocument[]>([])
@@ -468,6 +559,30 @@ export function OnboardingFirstRun({
     setAnnouncement(`Added ${added.length === 1 ? added[0].name : `${added.length} documents`} to Draft.`)
   }
 
+  function startFromTemplate(template: FirstRunTemplate) {
+    if (docs.some((doc) => doc.template === template.name)) return
+    counter.current += 1
+    const id = `template-${counter.current}`
+    setDocs((current) => [
+      {
+        id,
+        name: template.name,
+        kind: template.kind,
+        stage: "Draft",
+        owner: me,
+        approvals: template.approvers.map((person) => ({ name: person, state: "queued" as ApprovalState })),
+        updated: today,
+        pages: template.pages,
+        template: template.name,
+      },
+      ...current,
+    ])
+    setArrived(id)
+    setView("all")
+    tick("add")
+    setAnnouncement(`Added ${template.name} to Draft. ${template.approvers.map(first).join(", then ")} will approve it once you send it.`)
+  }
+
   function send(id: string) {
     let sent: FirstRunDocument | undefined
     setDocs((list) =>
@@ -536,7 +651,6 @@ export function OnboardingFirstRun({
   }
   const counts = Object.fromEntries(VIEWS.map((item) => [item.id, docs.filter((doc) => inView(doc, item.id)).length])) as Record<View, number>
   const shown = docs.filter((doc) => inView(doc, view))
-  const ghosts = view === "all"
 
   /* Drag and drop */
 
@@ -585,7 +699,7 @@ export function OnboardingFirstRun({
         transition={{ type: "spring", stiffness: 420, damping: 36 }}
         className={cn(
           COLUMNS,
-          "group/row relative -mx-3 rounded-[10px] px-3 py-2.5 [--row:var(--hui-color-background-base-primary)] hover:bg-[var(--hover)] hover:[--row:var(--hover)] motion-safe:transition-colors motion-safe:duration-700",
+          "group/row relative -mx-3 rounded-[10px] px-3 py-2.5 [--row:var(--hui-color-background-base-primary)] hover:bg-[var(--hover)] hover:[--row:var(--hover)] motion-safe:transition-colors motion-safe:duration-500",
           arrived === doc.id && "bg-[var(--picked)] [--row:var(--picked)] hover:bg-[var(--picked)] hover:[--row:var(--picked)]"
         )}
       >
@@ -601,7 +715,7 @@ export function OnboardingFirstRun({
             <p className="flex items-center gap-2 text-sm leading-5 font-medium tracking-[-0.006em]">
               <span className="truncate">{doc.name}</span>
               {doc.sample && (
-                <span className="shrink-0 rounded-[6px] bg-[var(--wash)] px-1.5 text-[12px] leading-5 font-normal text-[var(--hui-color-foreground-base-secondary)]">
+                <span className="shrink-0 rounded-[6px] bg-[var(--wash)] px-1.5 text-[13px] leading-5 font-normal text-[var(--hui-color-foreground-base-secondary)]">
                   Sample
                 </span>
               )}
@@ -614,7 +728,7 @@ export function OnboardingFirstRun({
                     style={{ width: `${progress}%` }}
                   />
                 </span>
-                <span className="text-[12px] leading-4 tabular-nums text-[var(--hui-color-foreground-base-secondary)]">Uploading</span>
+                <span className="text-[13px] leading-4 tabular-nums text-[var(--hui-color-foreground-base-secondary)]">Uploading</span>
               </span>
             ) : (
               <span className={cn("block truncate", SECONDARY)}>
@@ -633,7 +747,7 @@ export function OnboardingFirstRun({
         <span className="text-[13px] leading-5 text-[var(--hui-color-foreground-base-secondary)] max-xl:hidden">
           {relative(doc.updated, today)}
         </span>
-        <div className="flex items-center justify-end">
+        <div className="flex items-center justify-end sm:justify-start">
           <span className="flex items-center gap-0.5">
             {doc.stage === "Draft" && !isUploading && (
               <Button variant="outline" size="sm" onClick={() => send(doc.id)} className="max-sm:px-2">
@@ -670,39 +784,12 @@ export function OnboardingFirstRun({
     )
   }
 
-  function renderGhost(key: string, index: number) {
-    const widths = [["44%", "30%"], ["36%", "40%"], ["50%", "26%"]][index % 3]
-    return (
-      <motion.li
-        key={key}
-        aria-hidden="true"
-        initial={false}
-        exit={{ opacity: 0, height: 0, paddingTop: 0, paddingBottom: 0 }}
-        transition={{ duration: 0.2 }}
-        className={cn(COLUMNS, "overflow-hidden py-2.5")}
-      >
-        <div className="flex min-w-0 items-center gap-3">
-          <GhostMark />
-          <div className="flex min-w-0 flex-1 flex-col gap-2">
-            <span className="h-2 rounded-full bg-[var(--ghost)]" style={{ width: widths[0] }} />
-            <span className="h-2 rounded-full bg-[var(--ghost)]" style={{ width: widths[1] }} />
-          </div>
-        </div>
-        <span className="flex items-center gap-[5px] max-sm:hidden">
-          <span className="size-6 rounded-full border border-dashed border-[var(--ghost-edge)]" />
-          <span className="size-6 rounded-full border border-dashed border-[var(--ghost-edge)]" />
-        </span>
-        <span className="h-2 w-10 rounded-full bg-[var(--ghost)] max-sm:hidden" />
-        <span className="h-2 w-12 rounded-full bg-[var(--ghost)] max-xl:hidden" />
-        <span className="max-sm:hidden" />
-      </motion.li>
-    )
-  }
-
   function renderGroups() {
     const groups = STAGES.map((group) => ({ ...group, rows: shown.filter((doc) => doc.stage === group.stage) })).filter(
-      (group) => group.rows.length > 0 || (ghosts && group.ghosts > 0)
+      (group) => group.rows.length > 0 || (dragging && group.stage === "Draft")
     )
+    // A new workspace has no table yet: the templates below are the starting point.
+    if (groups.length === 0 && docs.length === 0) return null
     if (groups.length === 0) {
       return (
         <p className={cn("py-14 text-center", SECONDARY)}>
@@ -752,13 +839,94 @@ export function OnboardingFirstRun({
                     </motion.li>
                   )}
                   {group.rows.map(renderRow)}
-                  {empty && ghosts && Array.from({ length: group.ghosts }, (_, ghost) => renderGhost(`${group.stage}-ghost-${ghost}`, ghost + index))}
                 </AnimatePresence>
               </ul>
             </section>
           )
         })}
       </LayoutGroup>
+    )
+  }
+
+  function renderTemplates() {
+    if (templates.length === 0) return null
+    return (
+      <section aria-labelledby={templatesId} className={docs.length > 0 ? "mt-12" : "mt-9"}>
+        <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
+          <h3 id={templatesId} data-slot="section-title" className="text-[15px] leading-6 font-medium tracking-[-0.01em]">
+            {docs.length > 0 ? "Or start from a template" : "Start from a template"}
+          </h3>
+        </div>
+        <ul className="mt-4 grid grid-cols-1 gap-x-5 gap-y-7 sm:grid-cols-2">
+          {templates.map((template) => {
+            const added = docs.some((doc) => doc.template === template.name)
+            const order =
+              template.approvers.length === 1
+                ? `${first(template.approvers[0])} approves`
+                : template.approvers.map(first).join(", then ")
+            return (
+              <li key={template.name} className="group/template flex min-w-0 flex-col">
+                {/* The first page, cut off by the tile: enough to know which contract it is. */}
+                <div
+                  aria-hidden="true"
+                  className={cn(
+                    "relative h-[168px] overflow-hidden rounded-[14px] bg-[var(--wash)] px-6 pt-5 motion-safe:transition-colors motion-safe:duration-200 max-sm:h-[148px]",
+                    added ? "bg-[var(--picked)]" : "group-hover/template:bg-[var(--hover-wash)]"
+                  )}
+                >
+                  <div
+                    className={cn(
+                      "h-full rounded-t-[8px] bg-[var(--tile-sheet)] px-5 pt-4 shadow-[var(--card)] motion-safe:transition-transform motion-safe:duration-500 motion-safe:ease-[cubic-bezier(0.22,1,0.36,1)]",
+                      added && "motion-safe:translate-y-2"
+                    )}
+                  >
+                    <div className="flex items-start justify-between gap-3">
+                      <p className="truncate text-[13px] leading-5 font-medium">{template.excerpt?.title ?? template.name}</p>
+                      {added ? (
+                        <span className="shrink-0 rounded-[6px] bg-[var(--hui-color-background-accent-emphasis)] px-1.5 text-[13px] leading-5 font-medium text-[var(--hui-color-foreground-accent-emphasis)]">
+                          Draft
+                        </span>
+                      ) : null}
+                    </div>
+                    {template.excerpt && (
+                      <>
+                        <p className="truncate text-[13px] leading-5 text-[var(--hui-color-foreground-base-secondary)]">
+                          <Fill text={template.excerpt.parties} />
+                        </p>
+                        <p className="mt-3 text-[13px] leading-5 font-medium">{template.excerpt.clause}</p>
+                        <p className="mt-0.5 text-[13px] leading-5 text-[var(--hui-color-foreground-base-secondary)]">
+                          <Fill text={template.excerpt.text} />
+                        </p>
+                      </>
+                    )}
+                  </div>
+                </div>
+                <div className="mt-3 flex items-center gap-3">
+                  <div className="min-w-0 flex-1">
+                    <p className="truncate text-sm leading-5 font-medium tracking-[-0.006em]">{template.name}</p>
+                    <p className={cn("flex min-w-0 items-center gap-1.5", SECONDARY)}>
+                      <span className="tabular-nums">{template.pages} pages</span>
+                      <span aria-hidden="true">·</span>
+                      <span className="truncate">{order}</span>
+                    </p>
+                  </div>
+                  {added ? (
+                    <span className="inline-flex h-8 shrink-0 items-center gap-1.5 ps-2 text-[13px] leading-5 text-[var(--hui-color-foreground-base-secondary)]">
+                      <CheckIcon aria-hidden="true" className="size-3.5" />
+                      In Draft
+                    </span>
+                  ) : (
+                    <Button variant="outline" size="sm" className="shrink-0" onClick={() => startFromTemplate(template)}>
+                      Use template
+                      <span className="sr-only">: {template.name}</span>
+                    </Button>
+                  )}
+                </div>
+              </li>
+            )
+          })}
+        </ul>
+      </section>
     )
   }
 
@@ -893,7 +1061,7 @@ export function OnboardingFirstRun({
                 className="block h-full rounded-full bg-[var(--hui-color-background-accent-emphasis)]"
                 initial={false}
                 animate={{ width: index < doneCount ? "100%" : "0%" }}
-                transition={{ duration: 0.45, ease: [0.2, 0.8, 0.2, 1] }}
+                transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
               />
             </span>
           ))}
@@ -1021,10 +1189,10 @@ export function OnboardingFirstRun({
               <TabsList
                 aria-label="Views"
                 className="w-auto gap-0.5 rounded-none bg-transparent p-0 shadow-none"
-                indicatorClassName="rounded-[9px] bg-[var(--tab)] shadow-[var(--card)]"
+                indicatorClassName="rounded-[10px] bg-[var(--tab)] shadow-[var(--card)]"
               >
                 {VIEWS.map((item) => (
-                  <TabsTab key={item.id} value={item.id} className="h-8 flex-none gap-1.5 rounded-[9px] px-2.5 text-[13px] leading-5 max-sm:px-2">
+                  <TabsTab key={item.id} value={item.id} className="h-8 flex-none gap-1.5 rounded-[10px] px-2.5 text-[13px] leading-5 max-sm:px-2">
                     <span className="max-sm:hidden">{item.label}</span>
                     <span className="sm:hidden">{item.short}</span>
                     <span
@@ -1045,7 +1213,7 @@ export function OnboardingFirstRun({
             {/* The drop zone sits where new rows will appear. */}
             <div
               className={cn(
-                "relative -mx-3 mt-4 flex flex-wrap items-center gap-x-5 gap-y-4 rounded-[14px] bg-[var(--wash)] px-4 py-4 outline-1 -outline-offset-1 outline-[var(--ghost-edge)] outline-dashed motion-safe:transition-[background-color,outline-color] sm:mt-5",
+                "relative -mx-3 mt-4 flex flex-wrap items-center gap-x-4 gap-y-4 rounded-[14px] bg-[var(--wash)] px-3 py-4 pe-4 outline-1 -outline-offset-1 outline-[var(--ghost-edge)] outline-dashed motion-safe:transition-[background-color,outline-color] sm:mt-5",
                 dragging && "bg-[var(--picked)] outline-[var(--hui-color-background-accent-emphasis)]"
               )}
             >
@@ -1061,12 +1229,19 @@ export function OnboardingFirstRun({
                 </motion.span>
               </div>
               <div className="min-w-0 flex-1 basis-60">
-                <p className="text-sm leading-5 font-medium">{dragging ? "Let go to add it to Draft" : "Drop a contract anywhere on this page"}</p>
+                <p className="text-sm leading-5 font-medium">{dragging ? (
+                    "Let go to add it to Draft"
+                  ) : (
+                    <>
+                      <span className="pointer-coarse:hidden">Drop a contract anywhere on this page</span>
+                      <span className="hidden pointer-coarse:inline">Add a contract from your files</span>
+                    </>
+                  )}</p>
                 <p id={dropHintId} className={SECONDARY}>
                   PDF or Word, up to 25 MB. It lands in Draft, ready to send.
                 </p>
               </div>
-              <div className="flex shrink-0 items-center gap-1.5 max-sm:w-full">
+              <div className="flex shrink-0 items-center max-sm:w-full">
                 <Button
                   variant="outline"
                   size="sm"
@@ -1076,9 +1251,6 @@ export function OnboardingFirstRun({
                 >
                   <UploadIcon aria-hidden="true" />
                   Choose files
-                </Button>
-                <Button variant="ghost" size="sm" onClick={addSample} disabled={hasSample} className="max-sm:flex-1">
-                  {hasSample ? "Sample added" : "Try the sample"}
                 </Button>
               </div>
               {dropError && (
@@ -1091,7 +1263,7 @@ export function OnboardingFirstRun({
                   <span className="min-w-0 flex-1">{dropError}</span>
                   <button
                     type="button"
-                    className="shrink-0 cursor-pointer rounded-[4px] text-[var(--hui-color-foreground-base-secondary)] underline-offset-2 outline-none hover:underline focus-visible:[outline:var(--hui-focus-ring)]"
+                    className="shrink-0 cursor-pointer rounded-[6px] text-[var(--hui-color-foreground-base-secondary)] underline-offset-2 outline-none hover:underline focus-visible:[outline:var(--hui-focus-ring)]"
                     onClick={() => setDropError(null)}
                   >
                     Dismiss
@@ -1101,6 +1273,7 @@ export function OnboardingFirstRun({
             </div>
 
             <div className="mt-4 sm:mt-5">{renderGroups()}</div>
+            {renderTemplates()}
           </div>
 
           <div className="max-xl:-order-1 xl:pt-12">{renderRail()}</div>
@@ -1114,4 +1287,4 @@ export function OnboardingFirstRun({
   )
 }
 
-export type { Approval, ApprovalState, FirstRunDocument, FirstRunPerson, OnboardingFirstRunProps, Stage }
+export type { Approval, ApprovalState, FirstRunDocument, FirstRunPerson, FirstRunTemplate, OnboardingFirstRunProps, Stage }

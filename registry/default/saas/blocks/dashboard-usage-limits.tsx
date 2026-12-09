@@ -545,7 +545,7 @@ function ForecastChart({
 
               {/* The limit's name sits on its line, at the left of the plot. */}
               <span
-                className="absolute -translate-y-full pb-1 text-[12px] leading-4 [font-weight:var(--hui-font-weight-medium)] text-[var(--hui-color-foreground-base-primary)]"
+                className="absolute -translate-y-full pb-1 text-[13px] leading-4 [font-weight:var(--hui-font-weight-medium)] text-[var(--hui-color-foreground-base-primary)]"
                 style={{ top: sy(meter.limit), left: INSET.left + 4 }}
               >
                 Limit {withUnit(meter.limit, meter)}
@@ -554,7 +554,7 @@ function ForecastChart({
               {limitAt !== null ? (
                 <span
                   className={cn(
-                    "absolute -translate-y-full pb-2 whitespace-nowrap text-[12px] leading-4 [font-weight:var(--hui-font-weight-medium)]",
+                    "absolute -translate-y-full pb-2 whitespace-nowrap text-[13px] leading-4 [font-weight:var(--hui-font-weight-medium)]",
                     CAUTION,
                     "-translate-x-full pe-2.5 motion-safe:transition-opacity",
                     active !== null && "opacity-0"
@@ -568,7 +568,7 @@ function ForecastChart({
 
               {alertX !== null && alertX > now.x && Math.abs(alertY - sy(meter.limit)) > 22 ? (
                 <span
-                  className={cn("absolute -translate-x-full -translate-y-full pb-1 pe-2 whitespace-nowrap motion-safe:transition-opacity", active !== null && "opacity-0")}
+                  className={cn("absolute -translate-x-full -translate-y-full pb-1 pe-2 text-[13px] whitespace-nowrap motion-safe:transition-opacity", active !== null && "opacity-0")}
                   style={{ top: alertY, left: sx(alertX) }}
                 >
                   Alert email {dayName(month, Math.ceil(alertX))}
@@ -628,7 +628,7 @@ function ForecastChart({
                 alertAt ? `, ${alertAt.past ? "passed" : "reached"} ${dayName(month, alertAt.day, "long")}` : ", not reached this month"
               }`}
               className={cn(
-                "absolute flex h-7 -translate-y-1/2 cursor-ns-resize touch-none items-center gap-1.5 rounded-full bg-[var(--bar)] ps-2 pe-2.5 text-[12px] leading-4 tabular-nums text-[var(--bar-ink)] shadow-[var(--float)] outline-none focus-visible:[outline:var(--hui-focus-ring)] focus-visible:outline-offset-2 motion-safe:transition-[scale] motion-safe:duration-150",
+                "absolute flex h-7 -translate-y-1/2 cursor-ns-resize touch-none items-center gap-1.5 rounded-full bg-[var(--bar)] ps-2 pe-2.5 text-[13px] leading-4 tabular-nums text-[var(--bar-ink)] shadow-[var(--float)] outline-none focus-visible:[outline:var(--hui-focus-ring)] focus-visible:outline-offset-2 motion-safe:transition-[scale] motion-safe:duration-150",
                 dragging && "scale-105"
               )}
               style={{ top: alertY, right: INSET.right }}
@@ -668,7 +668,7 @@ function ForecastChart({
                 )}
                 style={{ left: activeX, top: INSET.top }}
               >
-                <p className="m-0 text-[12px] leading-4 text-[var(--hui-color-foreground-base-secondary)]">
+                <p className="m-0 text-[13px] leading-4 text-[var(--hui-color-foreground-base-secondary)]">
                   {dayName(month, active)}
                   {active === month.today ? " · today" : active > month.today ? " · forecast" : ""}
                 </p>
@@ -872,14 +872,14 @@ function DashboardUsageLimits({
               {workspace} on {planName} · 1–{month.days} {monthName}, {daysLeft} days left. Counts reset on 1 {nextMonth}.
             </p>
           </div>
-          <Button variant="ghost" onClick={onComparePlans} className="text-[var(--hui-color-foreground-base-secondary)] hover:text-[var(--hui-color-foreground-base-primary)] max-sm:-ms-2.5">
+          <Button variant="ghost" onClick={onComparePlans} className="text-[var(--hui-color-foreground-base-secondary)] hover:text-[var(--hui-color-foreground-base-primary)] max-sm:-ms-2.5 sm:-me-2.5">
             Compare plans
             <ArrowUpRight aria-hidden="true" />
           </Button>
         </header>
 
         {/* The meters choose what the chart shows; the one closest to its limit leads. */}
-        <div role="group" aria-label="Meter" className="-mx-2 mt-8 grid grid-cols-2 gap-1 sm:-mx-3 lg:mt-10 lg:grid-cols-4">
+        <div role="group" aria-label="Meter" className="-mx-3 mt-8 grid grid-cols-2 gap-1 sm:-mx-4 lg:mt-10 lg:grid-cols-4">
           {results.map(({ meter: item, result: itemResult }) => {
             const isSelected = item.id === meter.id
             const reach = whenReached(itemResult, item.limit)
@@ -969,16 +969,7 @@ function DashboardUsageLimits({
             </svg>
             Forecast
           </span>
-          <span className="flex items-center gap-2">
-            <span aria-hidden="true" className="h-px w-3.5 bg-[var(--hui-color-foreground-base-primary)]" />
-            Limit
-          </span>
-          <span className="flex items-center gap-2">
-            <svg aria-hidden="true" className="h-px w-3.5" viewBox="0 0 14 1">
-              <path d="M0 .5h14" stroke="var(--hui-color-foreground-base-secondary)" strokeDasharray="3 3" />
-            </svg>
-            Your alert
-          </span>
+          {/* Limit and alert are labelled on the plot itself. */}
           <span className="ms-auto max-md:hidden">Drag the alert, or focus it and use the arrow keys</span>
         </div>
 
@@ -1010,7 +1001,7 @@ function DashboardUsageLimits({
                     <span className="truncate">{item.label}</span>
                     <span aria-hidden="true" className="block h-1.5 rounded-full bg-[var(--hui-color-background-neutral-secondary)]">
                       <span
-                        className="block h-full rounded-full bg-[var(--hui-color-foreground-base-secondary)] motion-safe:transition-[width] motion-safe:duration-300"
+                        className="block h-full rounded-full bg-[var(--hui-color-foreground-base-secondary)] motion-safe:transition-[width] motion-safe:duration-300 motion-safe:ease-[cubic-bezier(0.22,1,0.36,1)]"
                         style={{ width: `${(item.value / largest) * 100}%` }}
                       />
                     </span>
@@ -1109,7 +1100,7 @@ function DashboardUsageLimits({
                 <button
                   type="button"
                   onClick={onComparePlans}
-                  className="cursor-pointer rounded-[4px] text-[var(--hui-color-foreground-base-primary)] underline decoration-[var(--hui-color-border-base-tertiary)] underline-offset-[3px] outline-none hover:decoration-current focus-visible:[outline:var(--hui-focus-ring)]"
+                  className="cursor-pointer rounded-[6px] text-[var(--hui-color-foreground-base-primary)] underline decoration-[var(--hui-color-border-base-tertiary)] underline-offset-[3px] outline-none hover:decoration-current focus-visible:[outline:var(--hui-focus-ring)]"
                 >
                   Compare plans
                 </button>

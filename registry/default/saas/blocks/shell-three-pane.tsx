@@ -336,7 +336,7 @@ const DOCUMENTS: PaneDocument[] = [
 /* ------------------------------------------------------------- Helpers */
 
 const TOKENS =
-  "[--canvas:#f5f5f6] [--page:#ffffff] [--desk:#f4f4f5] [--paper:#ffffff] [--caution:#a85400] [--card:0_0_0_0.5px_rgb(0_0_0/0.06),0_1px_2px_rgb(0_0_0/0.03),0_16px_32px_-24px_rgb(0_0_0/0.12)] [--paper-edge:0_0_0_0.5px_rgb(0_0_0/0.07),0_1px_2px_rgb(0_0_0/0.04),0_12px_28px_-16px_rgb(0_0_0/0.14)] [--float:0_0_0_0.5px_rgb(0_0_0/0.09),0_2px_6px_rgb(0_0_0/0.05),0_16px_40px_-12px_rgb(0_0_0/0.28)] [--rule:rgb(0_0_0/0.08)] [--wash:#f5f5f6] [--sheet:#ffffff] [--sheet-edge:rgb(0_0_0/0.2)] [--sheet-line:rgb(0_0_0/0.15)] [--bar:#1b1b1d] [--bar-ink:#ffffff] [--bar-dim:rgb(255_255_255/0.66)] [--bar-hover:rgb(255_255_255/0.1)] [--hover:color-mix(in_oklch,var(--hui-color-foreground-base-primary)_3.5%,var(--page))] [--picked:color-mix(in_oklch,var(--hui-color-background-accent-emphasis)_8%,var(--page))] [--mark:color-mix(in_oklch,var(--hui-color-background-accent-emphasis)_9%,var(--paper))] [--ins:var(--hui-color-foreground-accent-primary)] dark:[--canvas:#0c0c0d] dark:[--page:#151516] dark:[--desk:#101011] dark:[--paper:#1c1c1e] dark:[--caution:#ffb454] dark:[--card:inset_0_0_0_0.5px_rgb(255_255_255/0.08)] dark:[--paper-edge:inset_0_0_0_0.5px_rgb(255_255_255/0.09)] dark:[--float:inset_0_0_0_0.5px_rgb(255_255_255/0.12),0_16px_40px_-12px_rgb(0_0_0/0.7)] dark:[--rule:rgb(255_255_255/0.09)] dark:[--wash:#232325] dark:[--sheet:#1d1d1f] dark:[--sheet-edge:rgb(255_255_255/0.22)] dark:[--sheet-line:rgb(255_255_255/0.16)] dark:[--bar:#2b2b2e] dark:[--hover:color-mix(in_oklch,var(--hui-color-foreground-base-primary)_4.5%,var(--page))] dark:[--picked:color-mix(in_oklch,var(--hui-color-background-accent-emphasis)_16%,var(--page))] dark:[--mark:color-mix(in_oklch,var(--hui-color-background-accent-emphasis)_20%,var(--paper))]"
+  "[--canvas:#f5f5f6] [--page:#ffffff] [--desk:#f4f4f5] [--paper:#ffffff] [--caution:#a85400] [--card:0_0_0_0.5px_rgb(0_0_0/0.06),0_1px_2px_rgb(0_0_0/0.03),0_16px_32px_-24px_rgb(0_0_0/0.12)] [--paper-edge:0_0_0_0.5px_rgb(0_0_0/0.06),0_1px_2px_rgb(0_0_0/0.03),0_16px_32px_-24px_rgb(0_0_0/0.12)] [--float:0_0_0_0.5px_rgb(0_0_0/0.09),0_2px_6px_rgb(0_0_0/0.05),0_16px_40px_-12px_rgb(0_0_0/0.28)] [--rule:rgb(0_0_0/0.08)] [--wash:#f5f5f6] [--sheet:#ffffff] [--sheet-edge:rgb(0_0_0/0.2)] [--sheet-line:rgb(0_0_0/0.15)] [--bar:#1b1b1d] [--bar-ink:#ffffff] [--bar-dim:rgb(255_255_255/0.66)] [--bar-hover:rgb(255_255_255/0.1)] [--hover:color-mix(in_oklch,var(--hui-color-foreground-base-primary)_3.5%,var(--page))] [--picked:color-mix(in_oklch,var(--hui-color-background-accent-emphasis)_8%,var(--page))] [--mark:color-mix(in_oklch,var(--hui-color-background-accent-emphasis)_9%,var(--paper))] [--ins:var(--hui-color-foreground-accent-primary)] dark:[--canvas:#0c0c0d] dark:[--page:#151516] dark:[--desk:#101011] dark:[--paper:#1c1c1e] dark:[--caution:#ffb454] dark:[--card:inset_0_0_0_0.5px_rgb(255_255_255/0.08)] dark:[--paper-edge:inset_0_0_0_0.5px_rgb(255_255_255/0.08)] dark:[--float:inset_0_0_0_0.5px_rgb(255_255_255/0.12),0_16px_40px_-12px_rgb(0_0_0/0.7)] dark:[--rule:rgb(255_255_255/0.09)] dark:[--wash:#232325] dark:[--sheet:#1d1d1f] dark:[--sheet-edge:rgb(255_255_255/0.22)] dark:[--sheet-line:rgb(255_255_255/0.16)] dark:[--bar:#2b2b2e] dark:[--hover:color-mix(in_oklch,var(--hui-color-foreground-base-primary)_4.5%,var(--page))] dark:[--picked:color-mix(in_oklch,var(--hui-color-background-accent-emphasis)_16%,var(--page))] dark:[--mark:color-mix(in_oklch,var(--hui-color-background-accent-emphasis)_20%,var(--paper))]"
 
 const SECONDARY = "text-[13px] leading-5 text-[var(--hui-color-foreground-base-secondary)]"
 const FOCUS = "outline-none focus-visible:[outline:var(--hui-focus-ring)] focus-visible:outline-offset-[-2px]"
@@ -458,7 +458,7 @@ function DocMark({ kind, className }: { kind: string; className?: string }) {
         <rect fill="var(--sheet-line)" height="1.25" rx=".6" width="15" x="5.5" y="13.25" />
         <rect fill="var(--sheet-line)" height="1.25" rx=".6" width="9" x="5.5" y="16.5" />
       </svg>
-      <span className="absolute inset-x-0 bottom-[5px] text-center text-[8.5px] leading-none font-semibold tracking-[0.02em] text-[var(--hui-color-foreground-base-secondary)]">
+      <span className="absolute inset-x-0 bottom-1 text-center text-[10px] leading-none font-medium tracking-[-0.04em] text-[var(--hui-color-foreground-base-secondary)]">
         {kind}
       </span>
     </span>
@@ -695,7 +695,7 @@ export function ShellThreePane({
       <div ref={listRef} onKeyDown={onListKeyDown} className="flex flex-col gap-4 px-2.5">
         {groups.map((group) => (
           <section key={group.label} aria-label={`${group.label}, ${group.rows.length}`}>
-            <h3 data-slot="group-title" className="flex h-8 items-center gap-2 rounded-[9px] bg-[var(--wash)] px-2.5 text-[13px] leading-5 font-medium">
+            <h3 data-slot="group-title" className="flex h-8 items-center gap-2 rounded-[10px] bg-[var(--wash)] px-2.5 text-[13px] leading-5 font-medium">
               <StageIcon stage={group.glyph} />
               {group.label}
               <span className="font-normal tabular-nums text-[var(--hui-color-foreground-base-secondary)]">{group.rows.length}</span>
@@ -742,7 +742,7 @@ export function ShellThreePane({
           </section>
         ))}
       </div>
-      <p className={cn("mt-auto px-5 pt-3 pb-4 max-lg:hidden", SECONDARY)}>↑ ↓ to move · A approve · R request changes</p>
+      <p className={cn("mt-auto px-5 pt-3 pb-4 text-pretty max-lg:hidden", SECONDARY)}>↑ ↓ to move · A approve · R request changes</p>
     </div>
   )
 
@@ -826,7 +826,7 @@ export function ShellThreePane({
 
         {/* Phones and tablets: a slim bar on the canvas instead of the rail. */}
         <div className="flex h-12 shrink-0 items-center gap-2.5 px-4 lg:hidden">
-          <span aria-hidden="true" className="flex size-6 items-center justify-center rounded-[7px] bg-[var(--hui-color-foreground-base-primary)] text-[var(--page)]">
+          <span aria-hidden="true" className="flex size-6 items-center justify-center rounded-[6px] bg-[var(--hui-color-foreground-base-primary)] text-[var(--page)]">
             <svg className="size-[13px]" fill="none" viewBox="0 0 16 16">
               <path d="M4 2.25h5.25L12.5 5.5v7.25a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-9.5a1 1 0 0 1 1-1Z" stroke="currentColor" strokeLinejoin="round" strokeWidth="1.5" />
               <path d="M5.75 8.5h4M5.75 11h2.5" stroke="currentColor" strokeLinecap="round" strokeWidth="1.5" />
@@ -957,15 +957,16 @@ function DocumentPane({
         )}
       </div>
 
-      <div className="min-h-0 flex-1 overflow-y-auto px-3 pb-20 sm:px-6">
+      {/* Without the details below it, the page runs on under the decision bar instead of stopping short. */}
+      <div className={cn("min-h-0 flex-1 overflow-y-auto px-3 sm:px-6", details ? "pb-20" : "flex flex-col")}>
         <article
           aria-labelledby={headingId}
-          className="mx-auto max-w-[600px] rounded-[6px] bg-[var(--paper)] px-6 pt-7 pb-6 shadow-[var(--paper-edge)] sm:px-10 sm:pt-7"
+          className={cn(
+            "mx-auto max-w-[600px] rounded-[6px] bg-[var(--paper)] px-6 pt-7 pb-6 shadow-[var(--paper-edge)] sm:px-10 sm:pt-7",
+            !details && "w-full flex-1 rounded-b-none pb-28"
+          )}
         >
-          <p className={SECONDARY}>
-            {doc.type} · version {doc.version}
-          </p>
-          <h3 id={headingId} data-slot="document-title" className="mt-1 text-lg leading-6 font-medium tracking-[-0.012em]">
+          <h3 id={headingId} data-slot="document-title" className="text-lg leading-6 font-medium tracking-[-0.012em]">
             {doc.name}
           </h3>
           <p className={cn("mt-0.5", SECONDARY)}>{doc.parties}</p>
@@ -1132,8 +1133,8 @@ function Thread({
     <div className="mt-2 mb-1 rounded-[12px] bg-[var(--wash)] p-3 font-normal">
       <ul className="flex flex-col gap-3">
         {comments.map((comment, index) => (
-          <li key={index} className="grid grid-cols-[20px_minmax(0,1fr)] gap-x-2.5">
-            <Person name={comment.author} colors={colors} className="mt-0.5" />
+          <li key={index} className="grid grid-cols-[24px_minmax(0,1fr)] gap-x-2.5">
+            <Person name={comment.author} colors={colors} size="3" className="-mt-0.5" />
             <div className="min-w-0">
               <p className="flex items-baseline gap-2 text-[13px] leading-5">
                 <span className="font-medium">{comment.author === me ? "You" : comment.author}</span>
@@ -1187,9 +1188,7 @@ function Details({ doc, me, today, colors }: { doc: PaneDocument; me: string; to
     ["Stage", <span key="stage" className="inline-flex items-center gap-2"><StageIcon stage={doc.stage} />{doc.stage}</span>],
     ["Due", <Due key="due" doc={doc} today={today} />],
     ["Owner", doc.owner === me ? "You" : doc.owner],
-    ["Version", `${doc.version} of ${doc.version}`],
   ]
-  const comments = doc.clauses.reduce((sum, clause) => sum + (clause.thread?.length ?? 0), 0)
   const firstAsked = doc.approvals.map((approval) => approval.since).filter(Boolean).sort()[0]
   const activity = [
     ...doc.approvals
@@ -1252,16 +1251,15 @@ function Details({ doc, me, today, colors }: { doc: PaneDocument; me: string; to
       </h3>
       <dl className="mt-1">
         {rows.map(([label, value]) => (
-          <div key={label} className="flex items-center justify-between gap-3 border-b-[0.5px] border-[var(--rule)] py-2 text-[13px] leading-5 last:border-b-0">
+          <div key={label} className="flex items-center justify-between gap-3 border-b border-[var(--rule)] py-2 text-[13px] leading-5 last:border-b-0">
             <dt className="text-[var(--hui-color-foreground-base-secondary)]">{label}</dt>
             <dd className="truncate text-end">{value}</dd>
           </div>
         ))}
       </dl>
 
-      <h3 data-slot="section-title" className="mt-7 flex items-baseline justify-between text-[13px] leading-5 font-medium">
+      <h3 data-slot="section-title" className="mt-7 text-[13px] leading-5 font-medium">
         Activity
-        <span className="font-normal text-[var(--hui-color-foreground-base-secondary)] tabular-nums">{plural(comments, "comment")}</span>
       </h3>
       <ul className="mt-2 flex flex-col gap-2.5">
         {(showAll ? entries : entries.slice(0, 4)).map((entry, index) => (

@@ -161,7 +161,7 @@ const MIN_SPAN = 3 * 60
 
 /** Surfaces for the preview, the strip and the save bar, in both themes. */
 const TOKENS =
-  "[--wash:var(--hui-color-background-neutral-primary)] [--stage:var(--hui-color-background-neutral-primary)] [--raised:var(--hui-color-background-base-primary)] [--inset:var(--hui-color-background-neutral-primary)] [--rule:var(--hui-color-border-base-primary)] [--night:color-mix(in_oklch,var(--hui-color-foreground-base-primary)_11%,var(--hui-color-background-base-primary))] [--day:var(--hui-color-background-base-primary)] dark:[--stage:var(--hui-color-background-base-secondary)] dark:[--inset:var(--hui-color-background-neutral-secondary)] dark:[--night:color-mix(in_oklch,var(--hui-color-foreground-base-primary)_15%,var(--hui-color-background-base-primary))] dark:[--day:var(--hui-color-background-base-primary)] [--card:0_0_0_0.5px_rgb(0_0_0/0.06),0_1px_2px_rgb(0_0_0/0.04),0_16px_32px_-24px_rgb(0_0_0/0.14)] [--float:0_0_0_0.5px_rgb(0_0_0/0.09),0_2px_6px_rgb(0_0_0/0.05),0_16px_40px_-12px_rgb(0_0_0/0.2)] dark:[--raised:var(--hui-color-background-neutral-primary)] dark:[--card:inset_0_0_0_0.5px_rgb(255_255_255/0.09)] dark:[--float:inset_0_0_0_0.5px_rgb(255_255_255/0.14),0_16px_40px_-12px_rgb(0_0_0/0.7)]"
+  "[--wash:var(--hui-color-background-neutral-primary)] [--stage:var(--hui-color-background-neutral-primary)] [--raised:var(--hui-color-background-base-primary)] [--inset:var(--hui-color-background-neutral-primary)] [--rule:var(--hui-color-border-base-primary)] [--night:color-mix(in_oklch,var(--hui-color-foreground-base-primary)_11%,var(--hui-color-background-base-primary))] [--day:var(--hui-color-background-base-primary)] dark:[--stage:var(--hui-color-background-base-secondary)] dark:[--inset:var(--hui-color-background-neutral-secondary)] dark:[--night:color-mix(in_oklch,var(--hui-color-foreground-base-primary)_15%,var(--hui-color-background-base-primary))] dark:[--day:var(--hui-color-background-base-primary)] [--card:0_0_0_0.5px_rgb(0_0_0/0.06),0_1px_2px_rgb(0_0_0/0.03),0_16px_32px_-24px_rgb(0_0_0/0.12)] [--float:0_0_0_0.5px_rgb(0_0_0/0.09),0_2px_6px_rgb(0_0_0/0.05),0_16px_40px_-12px_rgb(0_0_0/0.2)] dark:[--raised:var(--hui-color-background-neutral-primary)] dark:[--card:inset_0_0_0_0.5px_rgb(255_255_255/0.08)] dark:[--float:inset_0_0_0_0.5px_rgb(255_255_255/0.14),0_16px_40px_-12px_rgb(0_0_0/0.7)]"
 const SECONDARY = "text-[13px] leading-5 text-[var(--hui-color-foreground-base-secondary)]"
 const CONTROL = "w-64 max-sm:w-full"
 
@@ -502,7 +502,7 @@ export function SettingsNotifications({
                     ? "Off. Notifications arrive the moment something happens."
                     : q.days.length === 0
                       ? "Pick the days they apply to."
-                      : `Nothing from ${clock(q.start)} to ${clock(q.end)} on ${dayList(q.days)}, ${hours(quietLength)}. Drag either end.`}
+                      : `Nothing from ${clock(q.start)} to ${clock(q.end)} on ${dayList(q.days)}, ${hours(quietLength)}.`}
                 </span>
               }
               inline
@@ -518,7 +518,6 @@ export function SettingsNotifications({
                 end={q.end}
                 onChange={(start, end) => setQuiet({ start, end })}
                 start={q.start}
-                tomorrowLabel={DAY_LONG[tomorrowDay] ?? "Tomorrow"}
               />
             </Row>
             <Row
@@ -687,7 +686,7 @@ function Preview({
                       <Changed on={timeChanged}>{clock(arrival.arrives)}</Changed>
                     </span>
                     {item.from ? (
-                      <Avatar aria-hidden="true" color={item.from.color} shape="full" size="3" variant="soft">
+                      <Avatar aria-hidden="true" className="[--fallback-font-size:10px]" color={item.from.color} shape="full" size="3" variant="soft">
                         <AvatarFallback>{initials(item.from.name)}</AvatarFallback>
                       </Avatar>
                     ) : (
@@ -779,14 +778,12 @@ function DayStrip({
   disabled,
   dots,
   onChange,
-  tomorrowLabel,
 }: {
   start: number
   end: number
   disabled: boolean
   dots: { at: number; held: boolean }[]
   onChange: (start: number, end: number) => void
-  tomorrowLabel: string
 }) {
   const trackRef = React.useRef<HTMLDivElement>(null)
   const [active, setActive] = React.useState<"start" | "end" | null>(null)
@@ -962,7 +959,6 @@ function DayStrip({
           />
           Held until {clock(end)}
         </span>
-        <span>Dots are {tomorrowLabel}&apos;s notifications.</span>
       </p>
     </div>
   )

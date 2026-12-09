@@ -8,7 +8,7 @@ The first thing people see on a page: a headline, a sentence of support, and an 
 
 ## Centered hero with wide product preview
 
-The broadly useful one. The text keeps to a narrow measure and the product runs much wider, which is where the change in scale comes from. The preview stands on [ribbed glass](/docs/marketing/foundation#stage-backdrop) tinted with your accent color.
+The broadly useful one. One promise on the center line, and the working document under it at reading scale, taller than the stage that crops it, so it reads as a document that goes on. The preview stands on a [flat wash](/docs/marketing/foundation#stage-backdrop), and it works: the visitor reviews as the last approver, and approving settles the tracked changes into the text, closes the comments, and publishes the version.
 
 <BlockPreview name="hero-centered-product" />
 
@@ -16,43 +16,43 @@ The broadly useful one. The text keeps to a narrow measure and the product runs 
 | --- | --- |
 | Best for | A software home page. |
 | Content | A headline of five to nine words on two lines. One sentence of support. One or two actions. |
-| Optional | The eyebrow, the second action, and the backdrop. |
-| States | A short entrance on load. With reduced motion, everything is in place from the start. |
+| Optional | An eyebrow (none by default), the second action, and the backdrop. Passing `preview` replaces the live document with your own picture; make it at least 1200 pixels wide so its text reads at full size. |
+| States | Waiting and approved. Approve as Priya strikes the old wording out of the text, clears the counts in the contents, marks the approvals 3 of 3, and adds a published note to the comments; the same button undoes it. The change is announced politely. A short entrance on load. With reduced motion, everything changes at once. |
 | Also installs | [product scenes](/docs/marketing/foundation#product-scenes) |
 | Goes well with | [Product navigation](/docs/marketing/navigation#product-navigation), [Floating navigation](/docs/marketing/navigation#floating-navigation), [Quiet logo row](/docs/marketing/logos#quiet-logo-row) |
 
 ## Split hero with product preview
 
-Five columns of message beside seven of product. The headline starts on the same line as the panel, so the picture answers the sentence next to it. On a phone the message comes first.
+Five columns of message on the content edge, and a stage that runs off the page's other edge. On it, the page under review, cropped by the stage, with the approval docked over its lower corner. The panel works: the visitor is the last reviewer, so Approve settles the page's tracked changes and publishes it, and Ask for changes sends it back to its author with a note they can edit. On a phone the message comes first and the panel overlaps the foot of the page.
 
 <BlockPreview name="hero-split-product" />
 
 | Detail | Guidance |
 | --- | --- |
 | Best for | A product with one screen that explains it. |
-| Content | A headline of four to six words. One or two sentences. Show a single panel, not a whole app. |
-| Optional | The facts under the actions, and the second action. |
-| States | The panel settles by a few pixels as it scrolls in, where scroll timelines are supported. |
+| Content | A headline of four to six words. One or two sentences. Show a page and the one decision about it, not a whole app. |
+| Optional | Facts under the actions (none by default), and the second action. Passing `visual` replaces the page and the panel. |
+| States | Waiting, writing a note, approved and changes asked. The page's status follows: in review, live, or back with its author; approving strikes the old wording out of its text. Every outcome is drawn in the same space, so the panel never changes height, and each can be undone. Focus moves to the note, then to the undo button. Outcomes are announced politely. The page and the panel settle by a few pixels as they scroll in, where scroll timelines are supported. |
 | Also installs | [product scenes](/docs/marketing/foundation#product-scenes) |
 | Goes well with | [Product navigation](/docs/marketing/navigation#product-navigation), [Open benefit columns](/docs/marketing/features#open-benefit-columns), [Logos with customer context](/docs/marketing/logos#logos-with-customer-context) |
 
 ## Editorial statement hero
 
-The headline carries the page. The paragraph sits in the last four columns, on the headline's last line, and one wide image follows. Phones get their own crop.
+A full-bleed photograph with the headline set into its sky and the paragraph on its pale ground, in dark ink that reads on the picture in either theme. The building is the composition. The image can show the work where it stands: Show the wayfinding places the studio's signs on the photograph, each on its own leader line. On a phone the type sits above the picture.
 
 <BlockPreview name="hero-editorial-statement" />
 
 | Detail | Guidance |
 | --- | --- |
 | Best for | Studios, hotels, museums, and premium services. |
-| Content | A headline of six to ten words. Two short sentences. One strong image at least 2400 pixels wide. |
-| Optional | Links, the caption, and the image. |
-| States | A short entrance on load. |
+| Content | A headline of six to ten words. Two short sentences. One strong image at least 2400 pixels wide, light in its upper left and lower left corners, where the type is set. |
+| Optional | Links, the caption, the image, and the signs. Your own image starts with no signs; give it `signs` and `imageSize` to place some. If your picture is dark where the type goes, pass `textOnImage={false}` to set the type above it. |
+| States | Signs hidden and shown. Signs are placed against the image itself, so they stay on their spot at every crop, and any that fall outside the crop are left out. Shown signs are announced politely. A short entrance on load. |
 | Goes well with | [Editorial navigation](/docs/marketing/navigation#editorial-navigation), [Signature quote](/docs/marketing/testimonials#signature-quote), [Studio footer](/docs/marketing/footers#studio-footer) |
 
 ## Responsive weight headline
 
-A very large headline set in the variable display face. Each letter takes its weight from the pointer's distance, so the line thickens where you look and settles back when the pointer leaves.
+A poster: a headline set edge to edge in the variable display face, owning the first screen from a tablet up, with the paragraph and links on the grid at its foot and one rule under them. Each letter takes its weight from the pointer's distance, so the line thickens where you look. While nobody points, a slow pass reads the headline line by line, so the type is never still, and the rule carries the weight under the pointer with a small meter.
 
 <BlockPreview name="hero-weight-field" />
 
@@ -60,12 +60,12 @@ A very large headline set in the variable display face. Each letter takes its we
 | --- | --- |
 | Best for | The first screen of a studio, agency, or portfolio site, where the words are the picture. |
 | Content | A headline of six to twelve words, one sentence, and up to two text links. |
-| Optional | The description, the links, and the caption row between rules. |
-| States | Letters near a mouse pointer grow heavier with a smooth falloff and ease back on leave. Lines are fixed at the resting weight, so a heavier word never reflows the text. Touch and reduced motion keep the resting weight. |
+| Optional | The description, the links, and facts for the colophon row. |
+| States | Idle, the pass moves along each line in turn and rests between passes; it pauses off screen. Letters near a mouse pointer grow heavier with a smooth falloff and ease back on leave. A finger dragged sideways across the headline does the same. Lines are broken at the peak weight, so a heavier word never reflows the text or runs past the column. Reduced motion keeps the resting weight. |
 
 ## Dithered image hero
 
-A full-bleed image drawn in two tones of ink and paper. A round lens follows the pointer and shows the photograph inside it. The headline sits on a flat paper bar at the bottom left.
+A full-bleed image drawn in two tones of ink and paper. A round lens follows the pointer and shows the photograph inside it; on a touch screen, a tap moves it. The headline sits on a flat paper bar at the bottom left.
 
 <BlockPreview name="hero-dither-reveal" />
 
@@ -74,11 +74,11 @@ A full-bleed image drawn in two tones of ink and paper. A round lens follows the
 | Best for | Studios, venues, and places with one strong photograph. |
 | Content | A headline under nine words, one sentence, up to two actions, and a wide image. |
 | Optional | The description and the second action. |
-| States | The lens follows a mouse pointer and returns to its resting point when the pointer leaves. With touch or a keyboard it stays on the resting point. Reduced motion moves the lens without easing. The photograph shows until the dither has drawn. |
+| States | The lens follows a mouse pointer and returns to its resting point when the pointer leaves. A tap moves it to the spot tapped, where it stays. On a phone it rests in the band above the text, and it never grows past a third of a narrow screen. Reduced motion moves the lens without easing. The photograph shows until the dither has drawn. |
 
 ## Hero with switchable views
 
-A left-aligned headline whose last word names the product view below it. A segmented control switches between Draft, Review and Sign-off; the word rolls to match and the frame crossfades.
+A left-aligned headline whose last word names the product view below it. Folder tabs on the frame's top edge switch between Draft, Review and Sign-off: the selected tab is the frame's own surface and slides to the next, the word rolls to match, and the frame crossfades. On a laptop the frame is drawn larger than life, so its text reads at full size.
 
 <BlockPreview name="hero-scene-switch" />
 
@@ -87,11 +87,11 @@ A left-aligned headline whose last word names the product view below it. A segme
 | Best for | A product with a few distinct stages or modes that each have a screen worth showing. |
 | Content | A headline that reads as a sentence with each view's word at the end, a short description, two actions, and two to four views. |
 | Optional | `interval` for the autoplay timing. Each view takes your own scene and its description. |
-| States | Views advance every five seconds, with a thin accent line under the active segment showing the time left. Any click, key press or focus inside the control stops the timer for good. With reduced motion there is no autoplay and no roll; the word and the frame change at once. The current view's description is announced politely. |
+| States | Views advance every five seconds. The selected tab carries its own timer on its lower edge: a track and an accent fill showing the time left. Picking a view, or focus inside the control, stops the timer; the pause button beside the segments stops and starts it. With reduced motion there is no autoplay and no roll; the word and the frame change at once. The current view's description is announced politely. |
 
 ## Developer hero with install command
 
-A split hero for a developer product. The left side has a copyable install command with a tab for each package manager; the right side is a dark terminal that types the install, an API call and its JSON response.
+A developer hero where the terminal is the object. It types the install with its timing, the API call, and the JSON response, then, after a pause, prints the callbacks as people approve. The headline runs across the top; under it, the paragraph and the copyable install command, a tab for each package manager, sit beside the terminal. On a phone the terminal runs off the screen's edge and scrolls sideways, so code never wraps.
 
 <BlockPreview name="hero-install-command" />
 
@@ -99,8 +99,8 @@ A split hero for a developer product. The left side has a copyable install comma
 | --- | --- |
 | Best for | An API or SDK whose first step is a package install and whose value shows in one call. |
 | Content | A short headline, a description, one command per package manager, the call as a few lines of code, and the response it returns. |
-| Optional | A link to the reference, a note on supported runtimes, and the file name in the terminal's title bar. |
-| States | Copy writes the selected command to the clipboard and reads Copied for two seconds. The terminal starts typing when it scrolls into view and follows the selected package manager; Replay runs it again. With reduced motion the terminal shows its finished output and Replay is hidden. Screen readers get the full output as text. |
+| Optional | A link to the reference, a note on supported runtimes, the folder in the terminal's title bar, and the `events` that arrive later. |
+| States | Copy writes the selected command to the clipboard and reads Copied for two seconds. The terminal starts typing when it scrolls into view, and its title bar reads ready, running, then published. Times sit at the end of their lines from a tablet up. Choosing another package manager runs it again with that command; Replay does too. With reduced motion the terminal shows its finished output and Replay is hidden. Screen readers get the full output as text. |
 
 ## Usage
 
@@ -129,9 +129,9 @@ Props you leave out keep the example content. Every block also takes `title`, `d
 ### HeroCenteredProduct
 
 <ApiTable>
-  <ApiRow name="eyebrow" type='ReactNode'>A short line above the headline.</ApiRow>
+  <ApiRow name="eyebrow" type='ReactNode'>A short line above the headline. None by default.</ApiRow>
   <ApiRow name="actions" type='MarketingAction[]'>The buttons. The first is the main one.</ApiRow>
-  <ApiRow name="preview" type='ReactNode'>Your interface, or an image of it.</ApiRow>
+  <ApiRow name="preview" type='ReactNode'>Your interface, or an image of it. Replaces the live document, and is shown as one image.</ApiRow>
   <ApiRow name="previewLabel" type='string'>Describes the preview for people who cannot see it. Set it whenever you replace `preview`.</ApiRow>
   <ApiRow name="backdrop" type='MarketingImage | ReactElement | null'>What the picture stands on. Pass `null` for a flat tint. See [Stage backdrop](/docs/marketing/foundation#stage-backdrop).</ApiRow>
 </ApiTable>
@@ -140,8 +140,8 @@ Props you leave out keep the example content. Every block also takes `title`, `d
 
 <ApiTable>
   <ApiRow name="actions" type='MarketingAction[]'>The buttons. The first is the main one.</ApiRow>
-  <ApiRow name="facts" type='string[]'>One or two short facts under the buttons.</ApiRow>
-  <ApiRow name="visual" type='ReactNode'>Replaces the default product scene.</ApiRow>
+  <ApiRow name="facts" type='string[]'>One or two short facts under the buttons. None by default.</ApiRow>
+  <ApiRow name="visual" type='ReactNode'>Replaces the live page and approval panel. Positioned inside the stage.</ApiRow>
   <ApiRow name="backdrop" type='MarketingImage | ReactElement | null'>What the picture stands on. Pass `null` for a flat tint. See [Stage backdrop](/docs/marketing/foundation#stage-backdrop).</ApiRow>
 </ApiTable>
 
@@ -150,16 +150,20 @@ Props you leave out keep the example content. Every block also takes `title`, `d
 <ApiTable>
   <ApiRow name="links" type='MarketingLink[]'>Text links under the paragraph.</ApiRow>
   <ApiRow name="image" type='MarketingImage'>The wide image, with an optional mobile crop.</ApiRow>
-  <ApiRow name="caption" type='[ReactNode, ReactNode?]'>One or two short facts under the image.</ApiRow>
+  <ApiRow name="caption" type='[ReactNode, ReactNode?]'>One or two short facts under the image. The example names the project only.</ApiRow>
+  <ApiRow name="signs" type='EditorialSign[]'>Signs to place on the image, each with a `label`, an optional `note` and `arrow`, and `x` and `y` from 0 to 1 across the image itself. Defaults to the example's signs with the example image, and to none with your own. Empty hides the switch.</ApiRow>
+  <ApiRow name="signsLabel" type='string' default='"wayfinding"'>What the switch shows, after "Show the" or "Hide the".</ApiRow>
+  <ApiRow name="imageSize" type='{ width: number; height: number }' default='{ width: 2400, height: 1200 }'>The image's natural size, used to keep the signs on their spot at every crop.</ApiRow>
+  <ApiRow name="textOnImage" type='boolean' default='true'>Sets the headline in the photograph's upper left and the paragraph in its lower left, in dark ink, from a laptop up. Pass `false` for a picture that is dark there; the type then sits above it.</ApiRow>
 </ApiTable>
 
 ### HeroWeightField
 
 <ApiTable>
   <ApiRow name="title" type='string'>The headline. Screen readers get it as one heading.</ApiRow>
-  <ApiRow name="description" type='React.ReactNode'>One sentence, set in the right-hand columns.</ApiRow>
-  <ApiRow name="links" type='MarketingLink[]'>Text links under the description.</ApiRow>
-  <ApiRow name="caption" type='string[]'>Small facts between two rules, such as a place and a year.</ApiRow>
+  <ApiRow name="description" type='React.ReactNode'>One sentence, set in the left-hand columns at the poster's foot.</ApiRow>
+  <ApiRow name="links" type='MarketingLink[]'>Text links, set on the right at the poster's foot.</ApiRow>
+  <ApiRow name="caption" type='string[]'>Up to three facts beside the weight meter, such as a name, a place and a year. The first is set in ink. Empty by default.</ApiRow>
   <ApiRow name="baseWeight" type='number'>The resting weight, from 100 to 900. Defaults to 400.</ApiRow>
   <ApiRow name="peakWeight" type='number'>The weight right under the pointer. Defaults to 800.</ApiRow>
   <ApiRow name="reach" type='number'>How far the pointer reaches, as a share of the headline's width. Defaults to 0.25.</ApiRow>
@@ -174,7 +178,7 @@ Props you leave out keep the example content. Every block also takes `title`, `d
   <ApiRow name="description" type='React.ReactNode'>One sentence under the headline.</ApiRow>
   <ApiRow name="actions" type='MarketingAction[]'>Up to two actions. The first is the primary one.</ApiRow>
   <ApiRow name="image" type='MarketingImage'>Shown in two tones and as a photograph under the lens. Cropped from the center.</ApiRow>
-  <ApiRow name="lensSize" type='number'>Diameter of the lens in pixels. Defaults to 220.</ApiRow>
+  <ApiRow name="lensSize" type='number'>Diameter of the lens in pixels. Defaults to 220. On a narrow screen it never grows past 60% of the width.</ApiRow>
   <ApiRow name="focus" type='{ x: number; y: number }'>Where the lens rests, in percent of the image.</ApiRow>
   <ApiRow name="cellSize" type='number'>Size of one dither cell in pixels. Defaults to 3.</ApiRow>
   <ApiRow name="id" type='string'>An anchor for links within the page.</ApiRow>
@@ -188,7 +192,7 @@ Props you leave out keep the example content. Every block also takes `title`, `d
   <ApiRow name="description" type='ReactNode'>One or two sentences beside the headline.</ApiRow>
   <ApiRow name="actions" type='MarketingAction[]'>Button links. The first is the primary one.</ApiRow>
   <ApiRow name="views" type='SceneSwitchView[]'>Two to four views, each with `label`, `word`, `description`, `scene` and `sceneLabel`.</ApiRow>
-  <ApiRow name="interval" type='number'>Milliseconds each view stays before the next. Default 5000.</ApiRow>
+  <ApiRow name="interval" type='number'>Milliseconds each view stays before the next. Default 5000. Picking a view stops it; the pause button starts it again.</ApiRow>
   <ApiRow name="id" type='string'>An anchor for links within the page.</ApiRow>
   <ApiRow name="className" type='string'>Classes for the section.</ApiRow>
 </ApiTable>
@@ -199,11 +203,12 @@ Props you leave out keep the example content. Every block also takes `title`, `d
   <ApiRow name="title" type='ReactNode'>The headline.</ApiRow>
   <ApiRow name="description" type='ReactNode'>One or two sentences under the headline.</ApiRow>
   <ApiRow name="commands" type='InstallCommand[]'>One `{ manager, command }` per package manager. The first is selected.</ApiRow>
-  <ApiRow name="link" type='MarketingLink'>A text link under the command.</ApiRow>
-  <ApiRow name="note" type='ReactNode'>A short line under the link, such as supported runtimes.</ApiRow>
+  <ApiRow name="link" type='MarketingLink'>A text link under the install command.</ApiRow>
+  <ApiRow name="note" type='ReactNode'>A short line beside the link, such as supported runtimes. None by default.</ApiRow>
   <ApiRow name="call" type='string[]'>The code typed after the install, one string per line.</ApiRow>
   <ApiRow name="response" type='string[]'>The response printed line by line after the call.</ApiRow>
-  <ApiRow name="fileName" type='string'>The file name in the terminal's title bar.</ApiRow>
+  <ApiRow name="fileName" type='string'>The folder or file name in the terminal's title bar. Defaults to `~/harrow-shop`.</ApiRow>
+  <ApiRow name="events" type='TerminalEvent[]'>What arrives later, such as webhooks: each `{ text, time? }` prints after a pause, with its time at the end of the line. Empty leaves them out.</ApiRow>
   <ApiRow name="id" type='string'>An anchor for links within the page.</ApiRow>
   <ApiRow name="className" type='string'>Classes for the section.</ApiRow>
 </ApiTable>

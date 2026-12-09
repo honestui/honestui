@@ -8,7 +8,7 @@ What your product costs, what the price covers, and when people are charged. Pri
 
 ## Three plans with annual billing
 
-Names, prices, actions, and lists share rows across all three plans. The yearly price states the total you are charged, not only the monthly equivalent.
+Names, prices, actions, and lists share rows across all three plans. Enter a team size and every plan works out what that team would pay, and the raised plate slides to the plan that fits. The yearly price states the total you are charged, not only the monthly equivalent.
 
 <BlockPreview name="pricing-three-plans" />
 
@@ -16,13 +16,13 @@ Names, prices, actions, and lists share rows across all three plans. The yearly 
 | --- | --- |
 | Best for | Subscriptions with a few clear tiers. |
 | Content | Three plans. Three to five features each, with the difference first. |
-| Optional | The yearly note, the closing note, and the recommended line. |
-| States | Monthly and yearly are native radios, so arrow keys work. The new total is announced. |
+| Optional | The yearly note, the closing note, and the recommended line. `fits` on each plan, so the team size moves the recommendation. `seatPicker={false}` hides the field. |
+| States | Monthly and yearly are native radios, so arrow keys work. The team size takes typing, the minus and plus buttons, and the arrow keys. The recommended plan and its total are announced. The plate slides without animation under reduced motion. |
 | Goes well with | [Signature quote](/docs/marketing/testimonials#signature-quote), [Split questions with contact](/docs/marketing/faqs#split-questions-with-contact) |
 
 ## Single offer
 
-One price with room around it, beside everything it includes.
+The price set large beside the title, and the week it buys drawn as five days, with each inclusion sitting on the days it takes. Pick an open week and the days take their dates, and the main button books that week.
 
 <BlockPreview name="pricing-single-offer" />
 
@@ -30,12 +30,13 @@ One price with room around it, beside everything it includes.
 | --- | --- |
 | Best for | Courses, downloads, memberships, and fixed-price services. |
 | Content | One offer and four to six inclusions. |
-| Optional | The note and the description of each inclusion. |
+| Optional | The note and the description of each inclusion. `days` on an inclusion places it in the week; inclusions without `days` are listed under it. Leave `weeks` empty to hide the picker. |
+| States | The weeks are native radios; booked weeks are outlined, disabled and labeled Booked. The dates roll in when the week changes, and the chosen dates are announced. On a phone the week reads as an agenda. |
 | Goes well with | [Editorial quote grid](/docs/marketing/testimonials#editorial-quote-grid), [Open question grid](/docs/marketing/faqs#open-question-grid) |
 
 ## Usage-based pricing
 
-A slider for a feel and a field for the exact number. The breakdown shows each tier, its rate, and what it adds. Past the last tier, the total gives way to a contact action.
+A slider for a feel and a field for the exact number. Above the slider, each tier's rate is drawn on the same scale, filling up to the amount chosen, with the average rate above it. The breakdown shows each tier, its rate, and what it adds. Past the last tier, the total gives way to a contact action.
 
 <BlockPreview name="pricing-usage" />
 
@@ -50,7 +51,7 @@ A slider for a feel and a field for the exact number. The breakdown shows each t
 
 ## Plan comparison table
 
-A full feature comparison under a plan row that stays at the top of the screen while the table scrolls. Feature groups fold, the column under the pointer is banded, and on a phone one plan at a time sits against the feature names.
+A full feature comparison under a plan row that stays at the top of the screen while the table scrolls. A switch hides every row the plans share, so only the differences are left. Feature groups fold, the column under the pointer is banded, and on a phone one plan at a time sits against the feature names.
 
 <BlockPreview name="pricing-comparison-table" />
 
@@ -58,12 +59,12 @@ A full feature comparison under a plan row that stays at the top of the screen w
 | --- | --- |
 | Best for | The page after the plan cards, for buyers checking one specific feature. |
 | Content | Two to four plans, and feature rows in a few named groups. Values are a check, a dash, or a few words. |
-| Optional | A recommended plan, marked with an accent rule and a short label. A `stickyOffset` for a fixed site header. |
-| States | Billing switches between monthly and yearly prices. Each group button reports `aria-expanded`. Below the tablet width a plan switcher picks the column. Highlights and the chevron turn without animation under reduced motion. |
+| Optional | A recommended plan, marked with a short accent label and a filled button. A `stickyOffset` for a fixed site header. `differencesToggle={false}` removes the switch. |
+| States | Billing switches between monthly and yearly prices. The differences switch says how many shared rows it hid. Each group button reports `aria-expanded`. Below the tablet width a plan switcher picks the column. Highlights and the chevron turn without animation under reduced motion. |
 
 ## Membership pass
 
-A single membership shown as the pass it buys: a card engraved edge to edge with a guilloche pattern, beside the price and what it includes. The pattern twists under the pointer and the card leans a few degrees toward it.
+A single membership shown as the pass it buys: under the title, a card engraved edge to edge with a guilloche pattern and the issues it brings, beside the price and what it includes. Type a name and it is printed on the pass, and the first issue is addressed to you. The pattern twists under the pointer and the card leans a few degrees toward it.
 
 <BlockPreview name="pricing-guilloche-pass" />
 
@@ -71,7 +72,7 @@ A single membership shown as the pass it buys: a card engraved edge to edge with
 | --- | --- |
 | Best for | One offer with one price, such as a journal, a club or a yearly pass. |
 | Content | A price and period, three to five things included, and a sentence on billing and cancelling. |
-| Optional | A second action. The name, number and date printed on the pass. |
+| Optional | A second action. The name, number and date printed on the pass. `issues` under the pass, or an empty list to hide them. `personalize={false}` removes the name field. |
 | States | The tilt follows a mouse only; touch and keyboard see the card flat, with the pattern drifting slowly. With reduced motion the card does not tilt. |
 
 ## Usage
@@ -133,18 +134,24 @@ Props you leave out keep the example content. Every block also takes `title`, `d
   <ApiRow name="note" type='ReactNode'>A line under the plans, such as tax and cancellation terms.</ApiRow>
   <ApiRow name="currency" type='string' default='"USD"'>An ISO 4217 currency code.</ApiRow>
   <ApiRow name="locale" type='string' default='"en-US"'>Formats every price.</ApiRow>
+  <ApiRow name="defaultSeats" type='number' default='8'>The team size the totals are worked out for at first.</ApiRow>
+  <ApiRow name="seatPicker" type='boolean' default='true'>Shows the team size field. Off, prices show per person only.</ApiRow>
 </ApiTable>
 
 ### PricingSingleOffer
 
 <ApiTable>
   <ApiRow name="name" type='string'>What is being sold.</ApiRow>
+  <ApiRow name="summary" type='ReactNode'>One line above the week: what it is and how long it takes.</ApiRow>
   <ApiRow name="price" type='string'>The price, already formatted, such as `€6,500`.</ApiRow>
   <ApiRow name="basis" type='string'>What the price covers and how it is paid.</ApiRow>
   <ApiRow name="actions" type='MarketingAction[]'>The buttons. The first is the main one.</ApiRow>
   <ApiRow name="note" type='ReactNode'>A line under the buttons.</ApiRow>
-  <ApiRow name="includesLabel" type='string' default='"What you get"'>The heading above the list.</ApiRow>
-  <ApiRow name="includes" type='{ title: string; description?: string }[]'>What the price includes.</ApiRow>
+  <ApiRow name="includesLabel" type='string'>An optional small label above the week's summary.</ApiRow>
+  <ApiRow name="includes" type='{ title: string; description?: string; days?: [number, number?] }[]'>What the price includes. `days` is the first and last working day it takes, from 0 for Monday.</ApiRow>
+  <ApiRow name="weeks" type='{ start: string; booked?: boolean }[]'>The weeks to pick from, each by the ISO date of its Monday. Empty hides the picker.</ApiRow>
+  <ApiRow name="bookLabel" type='string' default='"Book"'>Put before the chosen dates on the main button.</ApiRow>
+  <ApiRow name="locale" type='string' default='"en-GB"'>Formats the dates.</ApiRow>
 </ApiTable>
 
 ### PricingUsage
@@ -175,6 +182,7 @@ Props you leave out keep the example content. Every block also takes `title`, `d
   <ApiRow name="yearlyNote" type='string'>A short note beside the yearly option.</ApiRow>
   <ApiRow name="stickyOffset" type='string'>Space above the sticky plan row, for a fixed site header. Default "0px".</ApiRow>
   <ApiRow name="note" type='ReactNode'>A line under the table, such as what prices include.</ApiRow>
+  <ApiRow name="differencesToggle" type='boolean'>Shows a switch that hides the rows where every plan is the same. Default true.</ApiRow>
   <ApiRow name="currency" type='string'>ISO currency code. Default "EUR".</ApiRow>
   <ApiRow name="locale" type='string'>Locale for number formatting. Default "en-IE".</ApiRow>
   <ApiRow name="id" type='string'>An anchor for links within the page.</ApiRow>
@@ -192,6 +200,8 @@ Props you leave out keep the example content. Every block also takes `title`, `d
   <ApiRow name="actions" type='MarketingAction[]'>One primary action and, at most, one other.</ApiRow>
   <ApiRow name="note" type='ReactNode'>Billing and cancellation terms, in a sentence or two.</ApiRow>
   <ApiRow name="pass" type='PassDetails'>What is printed on the pass: `wordmark`, `kind`, `memberName`, `number` and `validUntil`.</ApiRow>
+  <ApiRow name="issues" type='{ label: string; date: string }[]'>What a new member receives, in a row under the pass. The first is marked as the one that arrives first. Empty hides the row.</ApiRow>
+  <ApiRow name="personalize" type='boolean'>Shows a field that prints the visitor's name on the pass as they type. Default true.</ApiRow>
   <ApiRow name="id" type='string'>An anchor for links within the page.</ApiRow>
   <ApiRow name="className" type='string'>Classes for the section.</ApiRow>
 </ApiTable>
@@ -207,3 +217,4 @@ Props you leave out keep the example content. Every block also takes `title`, `d
 | `includes` | string | A line above the list, such as "Everything in Solo, and". |
 | `features` | string[] | What the plan adds. |
 | `recommended` | string | A short reason. Setting it marks the plan you recommend. |
+| `fits` | `{ min?, max?, reason? }` | The team sizes the plan suits. When plans set it, the first plan that fits the size entered is recommended, with `reason` as its line. |

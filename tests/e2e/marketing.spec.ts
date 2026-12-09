@@ -119,7 +119,12 @@ test("the usage estimate adds its tiers and hands over past the last one", async
 
 test("questions open with the keyboard", async ({ page }) => {
   await page.goto("/examples/blocks/faq-centered");
-  const question = page.getByRole("button", { name: "Where is our data kept?" });
+  const data = page.getByRole("tab", { name: /Data/ });
+  await data.click();
+  await expect(data).toHaveAttribute("aria-selected", "true");
+  // The first question of each topic starts open, so use one that starts closed.
+  const question = page.getByRole("button", { name: "Can we leave with everything?" });
+  await expect(question).toHaveAttribute("aria-expanded", "false");
   await question.focus();
   await page.keyboard.press("Enter");
   await expect(question).toHaveAttribute("aria-expanded", "true");

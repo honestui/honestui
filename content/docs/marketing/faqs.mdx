@@ -8,37 +8,37 @@ Questions people ask before they buy, with short answers. Write each question th
 
 ## Centered questions
 
-A narrow list under a short heading. The whole row opens the answer.
+A centered desk under a short heading. The topics are set large as the switch; above the list, the person who answers that topic, with a face, a reply time, and a button to ask them. Every topic shares one space, so switching never moves the page. The whole row opens the answer.
 
 <BlockPreview name="faq-centered" />
 
 | Detail | Guidance |
 | --- | --- |
 | Best for | Short landing pages. |
-| Content | Five to eight questions. Answers of one to three sentences. |
-| Optional | The description and `defaultOpen`. |
-| States | Enter and Space open a row. Several can be open at once. |
+| Content | Three to five topics of two to four questions. Answers of one to three sentences. |
+| Optional | The description, `defaultOpen`, and a person, link, and reply time per topic. Pass `questions` without `topics` for one plain list. |
+| States | The topics are tabs: arrow keys, Home, and End move between them, and an accent rule slides under the chosen word. Enter and Space open a row. Several can be open at once. On a phone the topics wrap onto two lines and the rule follows the chosen word. |
 | Also installs | [Accordion](/docs/components/accordion) |
 | Goes well with | [Usage-based pricing](/docs/marketing/pricing#usage-based-pricing), [Editorial closing statement](/docs/marketing/ctas#editorial-closing-statement) |
 
 ## Split questions with contact
 
-The heading stays beside the questions as they scroll, with people to ask underneath. On a phone the contact moves below the list.
+The line runs across the page. Under it, the people who answer sit beside a list the visitor can search. The search narrows the list as the visitor types and marks the words it matched. When nothing matches, the contact card takes up the visitor's own question and its button becomes Send this question. On a phone the contact moves below the list.
 
 <BlockPreview name="faq-split" />
 
 | Detail | Guidance |
 | --- | --- |
 | Best for | Long pages and pricing pages. |
-| Content | Five to eight questions and one to three names. |
-| Optional | The contact panel and `defaultOpen`. |
-| States | Enter and Space open a row. The left column is sticky on desktop. |
+| Content | A headline that fits one or two lines, five to eight questions, and one to three people with what they answer. |
+| Optional | The contact panel, `defaultOpen`, and the search. |
+| States | Enter and Space open a row. While searching, the field counts the matches and opens up to three of them; Escape clears it. The left column is sticky on desktop. |
 | Also installs | [Accordion](/docs/components/accordion) |
 | Goes well with | [Three plans with annual billing](/docs/marketing/pricing#three-plans-with-annual-billing), [Closing message with product crop](/docs/marketing/ctas#closing-message-with-product-crop) |
 
 ## Open question grid
 
-Every answer in view. For a few questions that all deserve reading.
+Every answer in view, each with a piece of the product under it at its real size, to try what the answer says: approve from an email, edit an approved clause, pick a data region, change the day someone joins.
 
 <BlockPreview name="faq-open-grid" />
 
@@ -46,8 +46,8 @@ Every answer in view. For a few questions that all deserve reading.
 | --- | --- |
 | Best for | Four to six short answers. |
 | Content | Four to six. Answers under 40 words. |
-| Optional | The description. |
-| Also installs | [Accordion](/docs/components/accordion) |
+| Optional | The description. A `proof` per question; leave them out for text only. |
+| States | Each proof uses real buttons and radios, and says what changed in its caption, which is announced. |
 | Goes well with | [Single offer](/docs/marketing/pricing#single-offer), [Studio inquiry](/docs/marketing/contact#studio-inquiry) |
 
 ## Usage
@@ -71,8 +71,9 @@ Props you leave out keep the example content. Every block also takes `title`, `d
 ### FaqCentered
 
 <ApiTable>
-  <ApiRow name="questions" type='MarketingQuestion[]'>Five to eight questions.</ApiRow>
-  <ApiRow name="defaultOpen" type='number'>The position of the question to open first, starting at 0. All start closed without it.</ApiRow>
+  <ApiRow name="topics" type='{ label: string; questions: MarketingQuestion[]; person?: MarketingPerson; link?: MarketingLink; replies?: string }[]'>Questions grouped by subject, shown one topic at a time. `replies` is a short line under the person, such as "Usually replies the same day".</ApiRow>
+  <ApiRow name="questions" type='MarketingQuestion[]'>Five to eight questions in one list, used when there are no topics.</ApiRow>
+  <ApiRow name="defaultOpen" type='number'>The position of the question to open first, starting at 0. With topics it defaults to the first.</ApiRow>
 </ApiTable>
 
 ### FaqSplit
@@ -80,11 +81,12 @@ Props you leave out keep the example content. Every block also takes `title`, `d
 <ApiTable>
   <ApiRow name="questions" type='MarketingQuestion[]'>Five to eight questions.</ApiRow>
   <ApiRow name="defaultOpen" type='number' default='0'>The position of the question to open first, starting at 0.</ApiRow>
-  <ApiRow name="contact" type='{ people, title, description, link }'>Who to ask when the list does not answer.</ApiRow>
+  <ApiRow name="searchable" type='boolean' default='true'>Shows a field that narrows the questions, matching their answers too.</ApiRow>
+  <ApiRow name="contact" type='{ people, title, description, link }'>Who to ask when the list does not answer. Each person's `role` names what they answer. An unanswered search is carried into it.</ApiRow>
 </ApiTable>
 
 ### FaqOpenGrid
 
 <ApiTable>
-  <ApiRow name="questions" type='MarketingQuestion[]'>Four to six questions with short answers.</ApiRow>
+  <ApiRow name="questions" type='(MarketingQuestion & { proof?: ReactNode })[]'>Four to six questions with short answers, each with an optional piece of product to try.</ApiRow>
 </ApiTable>

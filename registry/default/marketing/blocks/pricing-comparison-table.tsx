@@ -19,6 +19,7 @@ import {
 import { SectionHeading } from "@/registry/default/marketing/foundation/section-heading"
 import type { MarketingAction } from "@/registry/default/marketing/foundation/types"
 import { Button } from "@/registry/default/ui/button"
+import { Switch } from "@/registry/default/ui/switch"
 import { ToggleGroup, ToggleGroupItem } from "@/registry/default/ui/toggle-group"
 
 interface ComparisonPlan {
@@ -55,6 +56,8 @@ interface PricingComparisonTableProps {
   /** Space above the sticky plan row, for a fixed site header. */
   stickyOffset?: string
   note?: React.ReactNode
+  /** Shows a switch that hides the rows where every plan is the same. */
+  differencesToggle?: boolean
   currency?: string
   locale?: string
   /** An anchor for links within the page. */
@@ -148,8 +151,9 @@ function Value({ value }: { value: ComparisonValue }) {
 
 /**
  * A full comparison under a plan row that stays in view while the table
- * scrolls. Groups fold, the column under the pointer is banded, and on a
- * phone one plan at a time sits against the feature names.
+ * scrolls. Groups fold, the column under the pointer is banded, a switch
+ * hides every row the plans share, and on a phone one plan at a time sits
+ * against the feature names.
  */
 export function PricingComparisonTable({
   title = "Compare every plan.",
@@ -160,6 +164,7 @@ export function PricingComparisonTable({
   yearlyNote = "2 months free",
   stickyOffset = "0px",
   note = "Example plans and prices, before tax.",
+  differencesToggle = true,
   currency = "EUR",
   locale = "en-IE",
   id,
@@ -184,10 +189,38 @@ export function PricingComparisonTable({
   )
 
   const isOpen = (label: string) => open[label] ?? true
+  const switchId = React.useId()
+  const [onlyDifferences, setOnlyDifferences] = React.useState(false)
+  const differs = (values: ComparisonValue[]) =>
+    values.slice(0, plans.length).some((value) => value !== values[0])
+  const sameCount = groups.reduce(
+    (sum, group) => sum + group.rows.filter((row) => !differs(row.values)).length,
+    0
+  )
+  const shownGroups = onlyDifferences
+    ? groups
+        .map((group) => ({ ...group, rows: group.rows.filter((row) => differs(row.values)) }))
+        .filter((group) => group.rows.length > 0)
+    : groups
+
+  const differencesSwitch = (where: string) =>
+    differencesToggle && sameCount > 0 ? (
+      <label
+        htmlFor={`${switchId}-${where}`}
+        className="flex w-fit cursor-pointer items-center gap-3 text-[0.9375rem] leading-6 tracking-[-0.008em] text-(--mkt-ink) [font-weight:500]"
+      >
+        <Switch
+          id={`${switchId}-${where}`}
+          checked={onlyDifferences}
+          onCheckedChange={(checked) => setOnlyDifferences(Boolean(checked))}
+        />
+        Only what differs
+      </label>
+    ) : null
 
   const table = (columns: number[], variant: "full" | "single") => (
     <table
-      className="w-full table-fixed border-separate border-spacing-0 text-[0.9375rem] leading-6 tracking-[-0.008em]"
+      className="w-full table-fixed border-separate border-spacing-0 text-[1rem] leading-6 tracking-[-0.01em]"
       onMouseLeave={() => setHovered(null)}
     >
       <caption className="sr-only">
@@ -204,11 +237,14 @@ export function PricingComparisonTable({
         <tr>
           {variant === "full" && (
             <td
-              className="sticky z-10 border-b-[0.5px] border-(--mkt-line-strong) bg-(--mkt-paper) align-bottom"
+              className="sticky z-10 border-b border-(--mkt-line) bg-(--mkt-paper) align-bottom"
               style={{ top: stickyOffset }}
             >
-              <span className="mkt-meta block pb-5">
-                Prices per month{billing === "yearly" ? ", billed yearly" : ""}
+              <span className="flex flex-col items-start gap-3 pb-5">
+                {differencesSwitch("full")}
+                <span className="mkt-meta block min-h-5 tabular-nums" aria-live="polite">
+                  {onlyDifferences ? `${sameCount} shared rows hidden` : ""}
+                </span>
               </span>
             </td>
           )}
@@ -222,18 +258,12 @@ export function PricingComparisonTable({
                 colSpan={variant === "single" ? 2 : undefined}
                 onMouseEnter={() => setHovered(column)}
                 className={cn(
-                  "sticky z-10 border-b-[0.5px] border-(--mkt-line-strong) bg-(--mkt-paper) px-4 pt-5 pb-5 text-start align-top font-normal transition-colors duration-150 motion-reduce:transition-none lg:px-5",
+                  "sticky z-10 border-b border-(--mkt-line) bg-(--mkt-paper) px-4 pt-5 pb-5 text-start align-top font-normal transition-colors duration-150 ease-(--mkt-ease) motion-reduce:transition-none lg:px-5",
                   variant === "full" && hovered === column && "bg-(--mkt-wash)",
                   variant === "single" && "px-0 lg:px-0"
                 )}
                 style={{ top: stickyOffset }}
               >
-                {plan.recommended && (
-                  <span
-                    aria-hidden="true"
-                    className="absolute inset-x-0 top-0 h-[1.5px] bg-(--mkt-accent-ink)"
-                  />
-                )}
                 <span className="flex flex-wrap items-baseline justify-between gap-x-3">
                   <span className="text-[1.0625rem] leading-6 tracking-[-0.016em] text-(--mkt-ink) [font-weight:500]">
                     {plan.name}
@@ -245,14 +275,14 @@ export function PricingComparisonTable({
                   )}
                 </span>
                 <span className="mt-3 flex items-baseline gap-1.5">
-                  <span className="text-[1.875rem] leading-9 tracking-[-0.04em] text-(--mkt-ink) tabular-nums [font-weight:500]">
+                  <span className="text-[clamp(1.875rem,1.5rem+1vw,2.5rem)] leading-[1.1] tracking-[-0.045em] text-(--mkt-ink) tabular-nums [font-weight:500]">
                     {price !== undefined ? money.format(price) : plan.quote}
                   </span>
                   {price !== undefined && plan.unit && (
                     <span className="mkt-meta">/ {plan.unit}</span>
                   )}
                 </span>
-                <span className="mkt-meta block min-h-5 truncate tabular-nums" aria-live="polite">
+                <span className="mkt-meta mt-1 block min-h-5 truncate tabular-nums" aria-live="polite">
                   {price === undefined
                     ? "Billed yearly, by contract"
                     : billing === "yearly"
@@ -260,9 +290,9 @@ export function PricingComparisonTable({
                       : "Billed monthly"}
                 </span>
                 <Button
-                  size="sm"
+                  size="lg"
                   variant={plan.recommended ? "default" : "outline"}
-                  className={cn("mt-4 w-full", variant === "single" && "min-h-10")}
+                  className="mt-5 w-full [font-size:0.9375rem]"
                   render={<a href={plan.action.href} />}
                 >
                   {plan.action.label}
@@ -274,7 +304,7 @@ export function PricingComparisonTable({
         </tr>
       </thead>
 
-      {groups.map((group) => {
+      {shownGroups.map((group) => {
         const expanded = isOpen(group.label)
         const rowsId = `${baseId}-${variant}-${group.label}`
         return (
@@ -284,7 +314,7 @@ export function PricingComparisonTable({
                 <th
                   scope="colgroup"
                   colSpan={columns.length + 1}
-                  className="border-b-[0.5px] border-(--mkt-line-strong) p-0 text-start font-normal"
+                  className="border-b border-(--mkt-line) p-0 text-start font-normal"
                 >
                   <button
                     type="button"
@@ -293,16 +323,13 @@ export function PricingComparisonTable({
                     onClick={() =>
                       setOpen((current) => ({ ...current, [group.label]: !expanded }))
                     }
-                    className="group/fold flex w-full items-center gap-2.5 pt-9 pb-3 text-start text-[1.0625rem] leading-6 tracking-[-0.016em] text-(--mkt-ink) outline-none [font-weight:500] focus-visible:[outline:var(--hui-focus-ring)] focus-visible:outline-offset-2"
+                    className="group/fold flex w-full cursor-pointer items-center gap-2.5 pt-10 pb-3 text-start text-[1.125rem] leading-6 tracking-[-0.016em] text-(--mkt-ink) outline-none [font-weight:500] focus-visible:[outline:var(--hui-focus-ring)] focus-visible:outline-offset-2"
                   >
                     {group.label}
-                    <span className="mkt-meta tabular-nums [font-weight:400]">
-                      {group.rows.length}
-                    </span>
                     <ChevronDownIcon
                       aria-hidden="true"
                       className={cn(
-                        "ms-auto size-4 text-(--mkt-ink-soft) transition-transform duration-200 group-hover/fold:text-(--mkt-ink) motion-reduce:transition-none",
+                        "ms-auto size-4 text-(--mkt-ink-soft) transition-[transform,color] duration-300 ease-(--mkt-ease) group-hover/fold:text-(--mkt-ink) motion-reduce:transition-none",
                         !expanded && "-rotate-90"
                       )}
                     />
@@ -315,7 +342,7 @@ export function PricingComparisonTable({
                 <tr key={row.feature}>
                   <th
                     scope="row"
-                    className="border-b-[0.5px] border-(--mkt-line) py-3 pe-4 text-start font-normal text-(--mkt-ink-soft)"
+                    className="border-b border-(--mkt-line) py-3 pe-4 text-start font-normal text-(--mkt-ink-soft)"
                   >
                     {row.feature}
                   </th>
@@ -324,7 +351,7 @@ export function PricingComparisonTable({
                       key={column}
                       onMouseEnter={() => setHovered(column)}
                       className={cn(
-                        "border-b-[0.5px] border-(--mkt-line) px-4 py-3 align-middle tabular-nums transition-colors duration-150 motion-reduce:transition-none lg:px-5 [&>svg]:inline-block",
+                        "border-b border-(--mkt-line) px-4 py-3 align-middle tabular-nums transition-colors duration-150 ease-(--mkt-ease) motion-reduce:transition-none lg:px-5 [&>svg]:inline-block",
                         variant === "full" && hovered === column && "bg-(--mkt-wash)",
                         variant === "single" && "px-0 lg:px-0"
                       )}
@@ -378,6 +405,14 @@ export function PricingComparisonTable({
               </ToggleGroupItem>
             ))}
           </ToggleGroup>
+          {differencesToggle && sameCount > 0 && (
+            <div className="mt-5 mb-6 flex items-center justify-between gap-4">
+              {differencesSwitch("single")}
+              {onlyDifferences && (
+                <span className="mkt-meta tabular-nums">{sameCount} hidden</span>
+              )}
+            </div>
+          )}
           {table([mobilePlan], "single")}
         </div>
 

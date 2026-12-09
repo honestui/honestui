@@ -111,7 +111,7 @@ const EXAMPLE_USAGE: UsageCharge[] = [{ label: "Extra signatures in December", q
  * -----------------------------------------------------------------------------------------------*/
 
 const TOKENS =
-  "[--caution:#a85400] [--card:0_0_0_0.5px_rgb(0_0_0/0.06),0_1px_2px_rgb(0_0_0/0.04),0_16px_32px_-24px_rgb(0_0_0/0.14)] [--float:0_0_0_0.5px_rgb(0_0_0/0.09),0_2px_6px_rgb(0_0_0/0.05),0_16px_40px_-12px_rgb(0_0_0/0.28)] [--rule:rgb(0_0_0/0.08)] [--wash:#f5f5f6] [--stage:#f5f5f6] [--sheet:#ffffff] [--fold:#e9e9eb] [--plastic:#1b1b1d] [--plastic-ink:#ffffff] [--plastic-dim:rgb(255_255_255/0.6)] [--bar:#1b1b1d] [--bar-ink:#ffffff] [--bar-dim:rgb(255_255_255/0.66)] [--bar-hover:rgb(255_255_255/0.1)] dark:[--caution:#ffb454] dark:[--card:inset_0_0_0_0.5px_rgb(255_255_255/0.09)] dark:[--float:inset_0_0_0_0.5px_rgb(255_255_255/0.12),0_16px_40px_-12px_rgb(0_0_0/0.7)] dark:[--rule:rgb(255_255_255/0.09)] dark:[--wash:#1e1e20] dark:[--stage:#1b1b1d] dark:[--sheet:#232325] dark:[--fold:#2e2e31] dark:[--plastic:#2b2b2e] dark:[--bar:#2b2b2e]"
+  "[--caution:#a85400] [--card:0_0_0_0.5px_rgb(0_0_0/0.06),0_1px_2px_rgb(0_0_0/0.03),0_16px_32px_-24px_rgb(0_0_0/0.12)] [--float:0_0_0_0.5px_rgb(0_0_0/0.09),0_2px_6px_rgb(0_0_0/0.05),0_16px_40px_-12px_rgb(0_0_0/0.2)] [--rule:rgb(0_0_0/0.08)] [--wash:#f5f5f6] [--stage:#f5f5f6] [--sheet:#ffffff] [--fold:#e9e9eb] [--plastic:#1b1b1d] [--plastic-ink:#ffffff] [--plastic-dim:rgb(255_255_255/0.6)] [--bar:#1b1b1d] [--bar-ink:#ffffff] [--bar-dim:rgb(255_255_255/0.66)] [--bar-hover:rgb(255_255_255/0.1)] dark:[--caution:#ffb454] dark:[--card:inset_0_0_0_0.5px_rgb(255_255_255/0.08)] dark:[--float:inset_0_0_0_0.5px_rgb(255_255_255/0.14),0_16px_40px_-12px_rgb(0_0_0/0.7)] dark:[--rule:rgb(255_255_255/0.09)] dark:[--wash:#1e1e20] dark:[--stage:#1b1b1d] dark:[--sheet:#232325] dark:[--fold:#2e2e31] dark:[--plastic:#2b2b2e] dark:[--bar:#2b2b2e]"
 
 const SECONDARY = "text-[13px] leading-5 text-[var(--hui-color-foreground-base-secondary)]"
 const LABEL = "m-0 text-[13px] leading-5 font-normal text-[var(--hui-color-foreground-base-secondary)]"
@@ -248,7 +248,7 @@ function SheetLines({
     <table className="w-full border-collapse text-[13px] leading-5">
       <caption className="sr-only">Lines on the invoice</caption>
       <thead>
-        <tr className="text-[12px] leading-4 text-[var(--hui-color-foreground-base-secondary)]">
+        <tr className="text-[13px] leading-4 text-[var(--hui-color-foreground-base-secondary)]">
           <th scope="col" className="pb-2 text-left font-normal">
             Description
           </th>
@@ -279,10 +279,10 @@ function SheetLines({
               <span className="flex flex-wrap items-baseline gap-x-2">
                 <span className="text-[var(--hui-color-foreground-base-primary)]">{line.label}</span>
                 {line.estimate ? (
-                  <span className="text-[12px] leading-4 text-[var(--caution)]">Estimate</span>
+                  <span className="text-[13px] leading-[18px] text-[var(--caution)]">Estimate</span>
                 ) : null}
                 {line.fresh ? (
-                  <span className="text-[12px] leading-4 text-[var(--hui-color-foreground-accent-primary)]">Not saved yet</span>
+                  <span className="text-[13px] leading-4 text-[var(--hui-color-foreground-accent-primary)]">Not saved yet</span>
                 ) : null}
               </span>
               {line.detail ? <span className="block text-[var(--hui-color-foreground-base-secondary)]">{line.detail}</span> : null}
@@ -355,10 +355,6 @@ function CardFace({ card }: { card: BillingCard }) {
       </div>
       <div>
         <p className="m-0 text-[14px] leading-5 tracking-[0.06em] tabular-nums">•••• {card.last4}</p>
-        <p className="m-0 mt-0.5 flex justify-between text-[11px] leading-4 text-[var(--plastic-dim)]">
-          <span className="truncate pe-2">{card.name}</span>
-          <span className="tabular-nums">{card.expiry}</span>
-        </p>
       </div>
     </div>
   )
@@ -373,7 +369,7 @@ function InlineDetail({
   onSave,
 }: {
   label: string
-  description: string
+  description?: string
   value: string
   multiline?: boolean
   validate: (value: string) => string | null
@@ -887,7 +883,7 @@ function BillingOverview({
               exit={{ opacity: 0, height: 0 }}
               className="overflow-hidden"
             >
-              <div className="mt-8 flex flex-wrap items-center gap-x-4 gap-y-3 rounded-[var(--hui-radius-4)] bg-[var(--wash)] px-4 py-3.5">
+              <div className="mt-8 flex flex-wrap items-center gap-x-4 gap-y-3 rounded-[14px] bg-[var(--wash)] px-4 py-3.5">
                 <TriangleAlert aria-hidden="true" className="size-4 shrink-0 text-[var(--caution)]" />
                 <p className="m-0 min-w-0 flex-1 basis-72 text-[14px] leading-5">
                   <span className="font-medium">
@@ -900,9 +896,11 @@ function BillingOverview({
                   </span>
                 </p>
                 <div className="flex gap-1.5">
-                  <Button variant="ghost" size="sm" onClick={() => setCardOpen(true)}>
-                    Use another card
-                  </Button>
+                  {retry === "failed" && (
+                    <Button variant="ghost" size="sm" onClick={() => setCardOpen(true)}>
+                      Use another card
+                    </Button>
+                  )}
                   <Button variant="outline" size="sm" disabled={retry === "working"} onClick={retryCharge}>
                     {retry === "working" ? <LoaderCircle aria-hidden="true" className="motion-safe:animate-spin" /> : null}
                     {retry === "working" ? "Charging" : `Pay ${money(outstanding.amount)} now`}
@@ -923,16 +921,16 @@ function BillingOverview({
               <Money value={total} />
             </p>
             <p className={cn("m-0", SECONDARY)}>
-              On {longDate(nextIso, true)}, to {card.brand} ending {card.last4}. Usage is an estimate until {shortDate(period.end)}.
+              On {longDate(nextIso, true)}.
             </p>
 
-            <div className="mt-6 rounded-[var(--hui-radius-5)] bg-[var(--stage)] p-3 sm:p-6">
+            <div className="mt-6 rounded-[18px] bg-[var(--stage)] p-3 sm:p-6">
               <Sheet className="px-4 py-5 sm:px-7 sm:py-7">
                 <div className="flex items-start justify-between gap-4 pe-4">
                   <RectoMark />
-                  <p className="m-0 text-right text-[12px] leading-4 text-[var(--hui-color-foreground-base-secondary)]">Draft until {shortDate(nextIso)}</p>
+                  <p className="m-0 text-right text-[13px] leading-4 text-[var(--hui-color-foreground-base-secondary)]">Draft until {shortDate(nextIso)}</p>
                 </div>
-                <div className="mt-6 grid gap-x-8 gap-y-4 text-[12px] leading-[18px] sm:grid-cols-2">
+                <div className="mt-6 grid gap-x-8 gap-y-4 text-[13px] leading-[18px] sm:grid-cols-2">
                   <div className="min-w-0">
                     <p className="m-0 text-[var(--hui-color-foreground-base-secondary)]">Billed to</p>
                     <p className="m-0 mt-0.5 whitespace-pre-line">{billingAddress.split("\n").slice(0, 3).join("\n")}</p>
@@ -1085,7 +1083,6 @@ function BillingOverview({
               </h3>
               <InlineDetail
                 label="Billing email"
-                description="Invoices and receipts go here."
                 value={billingEmail}
                 validate={(value) => (EMAIL.test(value.trim()) ? null : "Enter an email address, such as billing@harrow.co.")}
                 onSave={(value) => {
@@ -1095,7 +1092,6 @@ function BillingOverview({
               />
               <InlineDetail
                 label="Billing address"
-                description="Printed on every invoice, with the VAT number."
                 value={billingAddress}
                 multiline
                 validate={(value) => (value.trim().split("\n").length >= 2 ? null : "Enter the full address, one line per row.")}

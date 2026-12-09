@@ -14,7 +14,7 @@ const FILES: { name: string; version: string; status: Status; label: string; who
   { name: "Privacy notice", version: "v9", status: "approved", label: "Approved", who: ["ines"], when: "7 Nov" },
   { name: "Size guide", version: "v6", status: "waiting", label: "2 left", who: ["mara", "priya"], when: "6 Nov" },
   { name: "Supplier code", version: "v4", status: "approved", label: "Approved", who: ["ines", "jonas"], when: "5 Nov" },
-  { name: "Gift card terms", version: "v5", status: "approved", label: "Approved", who: ["ines", "tomas"], when: "6 Nov" },
+  { name: "Gift card terms", version: "v5", status: "approved", label: "Approved", who: ["ines", "tomas"], when: "4 Nov" },
 ]
 
 /** Every document with its state, so nobody asks which version is current. */
@@ -32,7 +32,7 @@ function FileLibraryScene() {
           <React.Fragment key={file.name}>
           <div
             className={cn(
-              "grid grid-cols-[1rem_minmax(0,1fr)_auto] items-center gap-3 border-b-[0.5px] border-(--mkt-line) px-4 py-3 @xl:grid-cols-[1rem_minmax(0,1fr)_7rem_4.5rem_5rem]",
+              "grid grid-cols-[1rem_minmax(0,1fr)_auto] items-center gap-3 border-b border-(--mkt-line) px-4 py-3 @xl:grid-cols-[1rem_minmax(0,1fr)_7rem_4.5rem_5rem]",
               index === 0 && "border-b-0 bg-(--mkt-accent-wash)"
             )}
           >
@@ -50,7 +50,7 @@ function FileLibraryScene() {
             <SceneMeta className="hidden text-end @xl:block">{file.when}</SceneMeta>
           </div>
           {index === 0 && (
-            <div className="border-b-[0.5px] border-(--mkt-line) bg-(--mkt-accent-wash) ps-11 pe-4 pb-4">
+            <div className="border-b border-(--mkt-line) bg-(--mkt-accent-wash) ps-11 pe-4 pb-4">
               <p className="m-0 max-w-[30rem] text-(--mkt-ink-soft)">
                 Waiting for <span className="text-(--mkt-ink)">Priya Nair</span>, due Thursday at
                 17:00. Version 3 stays published until then.

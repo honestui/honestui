@@ -9,6 +9,7 @@ import {
   Clock as ClockIcon,
   Eye as EyeIcon,
   EyeOff as EyeOffIcon,
+  ChevronRight as ChevronRightIcon,
   LockKeyhole as LockIcon,
 } from "honestui/icons"
 
@@ -65,12 +66,17 @@ interface AuthSignInProps {
   productName?: string
   /** The workspace this sign-in page belongs to. */
   workspace?: string
-  /** The workspace address, shown in the footer and on the workspace preview. */
+  /** The workspace address, shown on the workspace preview. */
   workspaceAddress?: string
-  /** Shown in the preview's corner, e.g. "Monday 7 December". */
+  /** Optional date in the preview's corner, e.g. "Monday 7 December". Off by default. */
   dateLabel?: string
   /** Emails that have an account. Anything else is offered sign-up. */
   accounts?: string[]
+  /**
+   * Accounts that signed in on this device before, offered as one-click rows under the form.
+   * Hovering one points the workspace preview at that person. Pass an empty array to hide them.
+   */
+  recentAccounts?: string[]
   /** Domains with single sign-on set up, and where each one sends people. */
   ssoConnections?: SsoConnection[]
   /** Wrong passwords allowed before sign-in locks for 15 minutes. */
@@ -213,7 +219,7 @@ const DOCUMENTS: WaitingDocument[] = [
 
 /** Page-scoped colors, the same set the house examples use. */
 const TOKENS =
-  "[--caution:#a85400] [--problem:#a0161d] [--good:#1c6b46] [--card:0_0_0_0.5px_rgb(0_0_0/0.06),0_1px_2px_rgb(0_0_0/0.03),0_24px_48px_-24px_rgb(0_0_0/0.16)] [--rule:rgb(0_0_0/0.08)] [--wash:#f5f5f6] [--panel:#f5f5f6] [--glimpse:#ffffff] [--band:#f5f5f6] [--sheet:#ffffff] [--sheet-edge:rgb(0_0_0/0.2)] [--sheet-line:rgb(0_0_0/0.15)] [--redact:rgb(0_0_0/0.11)] [--bar:#1b1b1d] [--pill:0_16px_40px_-12px_rgb(0_0_0/0.35)] [--bar-ink:#ffffff] [--bar-dim:rgb(255_255_255/0.66)] dark:[--caution:#ffb454] dark:[--problem:#ff9a9c] dark:[--good:#7fd6a5] dark:[--card:inset_0_0_0_0.5px_rgb(255_255_255/0.08),0_24px_48px_-24px_rgb(0_0_0/0.7)] dark:[--rule:rgb(255_255_255/0.09)] dark:[--wash:#1c1c1e] dark:[--panel:#161618] dark:[--glimpse:#1e1e20] dark:[--band:#28282b] dark:[--sheet:#1d1d1f] dark:[--sheet-edge:rgb(255_255_255/0.22)] dark:[--sheet-line:rgb(255_255_255/0.16)] dark:[--redact:rgb(255_255_255/0.12)] dark:[--bar:#2b2b2e] dark:[--pill:inset_0_0_0_0.5px_rgb(255_255_255/0.14),0_16px_40px_-12px_rgb(0_0_0/0.7)]"
+  "[--caution:#a85400] [--problem:#a0161d] [--good:#1c6b46] [--card:0_0_0_0.5px_rgb(0_0_0/0.06),0_1px_2px_rgb(0_0_0/0.03),0_16px_32px_-24px_rgb(0_0_0/0.12)] [--rule:rgb(0_0_0/0.08)] [--wash:#f5f5f6] [--panel:#f5f5f6] [--glimpse:#ffffff] [--band:#f5f5f6] [--sheet:#ffffff] [--sheet-edge:rgb(0_0_0/0.2)] [--sheet-line:rgb(0_0_0/0.15)] [--redact:rgb(0_0_0/0.11)] [--bar:#1b1b1d] [--pill:0_0_0_0.5px_rgb(0_0_0/0.09),0_2px_6px_rgb(0_0_0/0.05),0_16px_40px_-12px_rgb(0_0_0/0.28)] [--bar-ink:#ffffff] [--bar-dim:rgb(255_255_255/0.66)] dark:[--caution:#ffb454] dark:[--problem:#ff9a9c] dark:[--good:#7fd6a5] dark:[--card:inset_0_0_0_0.5px_rgb(255_255_255/0.08)] dark:[--rule:rgb(255_255_255/0.09)] dark:[--wash:#1c1c1e] dark:[--panel:#161618] dark:[--glimpse:#1e1e20] dark:[--band:#28282b] dark:[--sheet:#1d1d1f] dark:[--sheet-edge:rgb(255_255_255/0.22)] dark:[--sheet-line:rgb(255_255_255/0.16)] dark:[--redact:rgb(255_255_255/0.12)] dark:[--bar:#2b2b2e] dark:[--pill:inset_0_0_0_0.5px_rgb(255_255_255/0.12),0_16px_40px_-12px_rgb(0_0_0/0.7)]"
 
 const SECONDARY = "text-[var(--hui-color-foreground-base-secondary)]"
 const FOCUS = "outline-none focus-visible:[outline:var(--hui-focus-ring)]"
@@ -299,7 +305,7 @@ function DocMark({ kind, className }: { kind: string; className?: string }) {
         <rect fill="var(--sheet-line)" height="1.25" rx=".6" width="15" x="5.5" y="13.25" />
         <rect fill="var(--sheet-line)" height="1.25" rx=".6" width="9" x="5.5" y="16.5" />
       </svg>
-      <span className="absolute inset-x-0 bottom-[5px] text-center text-[8.5px] leading-none font-semibold tracking-[0.02em] text-[var(--hui-color-foreground-base-secondary)]">
+      <span className="absolute inset-x-0 bottom-1 text-center text-[10px] leading-none font-medium tracking-[-0.04em] text-[var(--hui-color-foreground-base-secondary)]">
         {kind}
       </span>
     </span>
@@ -310,7 +316,15 @@ function DocMark({ kind, className }: { kind: string; className?: string }) {
  * Approvers in order. People who approved wear their tint; the one it waits on
  * has brighter initials, and the one who sent it back a caution ring.
  */
-function Approvals({ approvals, colors }: { approvals: WaitingDocument["approvals"]; colors: Map<string, AvatarColor> }) {
+function Approvals({
+  approvals,
+  colors,
+  viewer,
+}: {
+  approvals: WaitingDocument["approvals"]
+  colors: Map<string, AvatarColor>
+  viewer?: string | null
+}) {
   return (
     <span className="flex items-center gap-[5px]">
       {approvals.map((approval) => (
@@ -322,7 +336,10 @@ function Approvals({ approvals, colors }: { approvals: WaitingDocument["approval
             approval.state !== "approved" && "text-[var(--hui-color-foreground-base-secondary)]",
             approval.state === "waiting" && "text-[var(--hui-color-foreground-base-primary)]",
             approval.state === "changes" &&
-              "text-[var(--hui-color-foreground-base-primary)] shadow-[0_0_0_1.5px_var(--glimpse),0_0_0_3px_var(--caution)]"
+              "text-[var(--hui-color-foreground-base-primary)] shadow-[0_0_0_1.5px_var(--glimpse),0_0_0_3px_var(--caution)]",
+            approval.name === viewer &&
+              approval.state === "waiting" &&
+              "shadow-[0_0_0_1.5px_var(--glimpse),0_0_0_3px_var(--hui-color-background-accent-emphasis)]"
           )}
         >
           <AvatarFallback>{initials(approval.name)}</AvatarFallback>
@@ -347,6 +364,12 @@ function FieldMessage({ id, tone, children }: { id: string; tone: "error" | "not
   )
 }
 
+/** Documents whose turn belongs to a person: theirs when named, otherwise the ones marked "you". */
+function waitingOn(documents: WaitingDocument[], viewer: string | null) {
+  if (!viewer) return documents.filter((doc) => doc.on === "you")
+  return documents.filter((doc) => doc.approvals.some((a) => a.name === viewer && a.state === "waiting"))
+}
+
 /* --------------------------------------------------------------- Block */
 
 type Step = "email" | "password" | "link-sent" | "sso" | "done"
@@ -356,8 +379,9 @@ export function AuthSignIn({
   productName = "Recto",
   workspace = "Harrow Legal",
   workspaceAddress = "harrow.recto.app",
-  dateLabel = "Monday 7 December",
+  dateLabel,
   accounts = DEFAULT_ACCOUNTS,
+  recentAccounts = ["ines@harrow.co", "tomas@harrow.co"],
   ssoConnections = [{ domain: "harrow.co", provider: "Okta" }],
   maxAttempts = 5,
   people = PEOPLE,
@@ -396,6 +420,7 @@ export function AuthSignIn({
   const [resent, setResent] = React.useState(false)
   const [doneMethod, setDoneMethod] = React.useState<SignInMethod>("password")
   const [signUpOffered, setSignUpOffered] = React.useState(false)
+  const [peek, setPeek] = React.useState<string | null>(null)
 
   const headingRef = React.useRef<HTMLHeadingElement>(null)
   const emailRef = React.useRef<HTMLInputElement>(null)
@@ -561,8 +586,30 @@ export function AuthSignIn({
           : null
 
   const anyBusy = busy !== null
-  const mine = (documents ?? []).filter((doc) => doc.on === "you")
+  const knownAccounts = accounts.map((a) => a.toLowerCase())
+  // Whose desk the preview shows: a hovered recent account, else a known typed email.
+  const viewerEmail = peek ?? (knownAccounts.includes(normalizedEmail) ? normalizedEmail : null)
+  const viewerMatch = viewerEmail ? people.find((p) => p.name === personFor(viewerEmail, people).name) : undefined
+  const viewer = viewerMatch?.name ?? null
+  const mine = waitingOn(documents ?? [], viewer)
   const lateMine = mine.filter((doc) => doc.late).length
+  const recent = recentAccounts
+    .map((address) => address.toLowerCase())
+    .filter((address) => knownAccounts.includes(address))
+    .map((address) => ({ address, person: personFor(address, people), count: waitingOn(documents ?? [], personFor(address, people).name).length }))
+
+  async function continueAs(address: string) {
+    setEmail(address)
+    setEmailError(null)
+    setSignUpOffered(false)
+    setPeek(null)
+    setBusy("email")
+    await wait(350)
+    setBusy(null)
+    const sso = ssoConnections.find((c) => c.domain === address.split("@")[1])
+    setDomain(sso?.domain ?? "")
+    setStep("password")
+  }
 
   const heading = (text: React.ReactNode, extra?: string) => (
     <h2
@@ -576,7 +623,7 @@ export function AuthSignIn({
     </h2>
   )
   const lede = (children: React.ReactNode) => (
-    <p className={cn("mt-2 mb-0 text-[14px] leading-[22px] text-pretty", SECONDARY)}>{children}</p>
+    <p className={cn("mt-2 mb-0 text-[14px] leading-[22px] text-balance", SECONDARY)}>{children}</p>
   )
 
   // Who is signing in, with a way to change it.
@@ -601,7 +648,7 @@ export function AuthSignIn({
       className={cn(
         TOKENS,
         "[--hui-density-control-height:40px] grid min-h-svh w-full grid-cols-[minmax(0,1fr)] bg-[var(--hui-color-background-base-primary)] text-[var(--hui-color-foreground-base-primary)]",
-        documents && "lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)]",
+        documents && "lg:grid-cols-[minmax(0,34rem)_minmax(0,1fr)] xl:grid-cols-[minmax(0,36rem)_minmax(0,1fr)]",
         className
       )}
     >
@@ -626,7 +673,7 @@ export function AuthSignIn({
           ) : null}
         </header>
 
-        <div className="flex flex-1 flex-col justify-center py-8">
+        <div className="flex flex-1 flex-col justify-center py-8 lg:justify-start lg:pt-[max(2rem,12vh)]">
           <div className="mx-auto w-full max-w-[23rem]">
             {/* Phones: one line about what's waiting, in place of the preview. */}
             {documents && step === "email" ? (
@@ -724,6 +771,46 @@ export function AuthSignIn({
                     SSO
                   </Button>
                 </div>
+
+                {recent.length ? (
+                  <div className="mt-9">
+                    <p className={cn("m-0 mb-2 text-[13px] leading-[18px]", SECONDARY)}>Signed in on this device before</p>
+                    <ul className="m-0 -mx-2 flex list-none flex-col gap-0.5 p-0" onMouseLeave={() => setPeek(null)}>
+                      {recent.map(({ address, person: who, count }) => (
+                        <li key={address}>
+                          <button
+                            type="button"
+                            disabled={anyBusy}
+                            onClick={() => continueAs(address)}
+                            onMouseEnter={() => setPeek(address)}
+                            onFocus={() => setPeek(address)}
+                            onBlur={() => setPeek(null)}
+                            className={cn(
+                              "group flex w-full cursor-pointer items-center gap-3 rounded-[12px] px-2 py-2 text-start transition-colors duration-150 hover:bg-[var(--wash)] disabled:cursor-default disabled:opacity-60",
+                              peek === address && "bg-[var(--wash)]",
+                              FOCUS
+                            )}
+                          >
+                            <Avatar color={who.color} size="4" aria-hidden="true">
+                              <AvatarFallback>{initials(who.name)}</AvatarFallback>
+                            </Avatar>
+                            <span className="min-w-0 flex-1">
+                              <span className="block truncate text-[14px] leading-5 font-medium">{who.name}</span>
+                              <span className={cn("block truncate text-[13px] leading-[18px]", SECONDARY)}>{address}</span>
+                            </span>
+                            <span className={cn("shrink-0 text-[13px] tabular-nums", SECONDARY)}>
+                              {count ? `${count} waiting` : "Nothing waiting"}
+                            </span>
+                            <ChevronRightIcon
+                              aria-hidden="true"
+                              className="size-4 shrink-0 text-[var(--hui-color-foreground-base-secondary)] transition-transform duration-150 group-hover:translate-x-0.5"
+                            />
+                          </button>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                ) : null}
               </>
             ) : null}
 
@@ -943,7 +1030,6 @@ export function AuthSignIn({
         </div>
 
         <footer className={cn("flex flex-wrap gap-x-4 gap-y-1 text-[13px]", SECONDARY)}>
-          <span>{workspaceAddress}</span>
           <a className={TEXT_LINK} href="#top">
             Privacy
           </a>
@@ -973,7 +1059,7 @@ export function AuthSignIn({
                 <LockIcon className="size-3.5" />
                 {workspaceAddress}
               </span>
-              <span>{dateLabel}</span>
+              {dateLabel ? <span>{dateLabel}</span> : null}
             </div>
 
             <WorkspaceGlimpse
@@ -981,7 +1067,7 @@ export function AuthSignIn({
               colors={colors}
               workspace={workspace}
               signedIn={signedIn}
-              lateMine={lateMine}
+              viewer={viewer}
             />
 
             <div className="absolute inset-x-0 bottom-7 flex justify-center px-6">
@@ -999,7 +1085,14 @@ export function AuthSignIn({
                 ) : (
                   <>
                     <LockIcon className="size-4 text-[var(--bar-dim)]" />
-                    Titles stay hidden until you sign in
+                    {viewer ? (
+                      <>
+                        {viewer.split(" ")[0]}&rsquo;s desk
+                        <span className="text-[var(--bar-dim)]">· titles show after sign-in</span>
+                      </>
+                    ) : (
+                      "Titles stay hidden until you sign in"
+                    )}
                   </>
                 )}
               </span>
@@ -1017,17 +1110,19 @@ function WorkspaceGlimpse({
   colors,
   workspace,
   signedIn,
-  lateMine,
+  viewer,
 }: {
   documents: WaitingDocument[]
   colors: Map<string, AvatarColor>
   workspace: string
   signedIn: boolean
-  lateMine: number
+  viewer: string | null
 }) {
-  const mine = documents.filter((doc) => doc.on === "you")
-  const others = documents.filter((doc) => doc.on === "others")
-  const ready = documents.filter((doc) => doc.on === "ready")
+  const mine = waitingOn(documents, viewer)
+  const lateMine = mine.filter((doc) => doc.late).length
+  const ready = documents.filter((doc) => doc.on === "ready" && !mine.includes(doc))
+  const others = documents.filter((doc) => !mine.includes(doc) && !ready.includes(doc))
+  const viewerFirst = viewer?.split(" ")[0]
   const nav = [
     { label: "Waiting on you", count: mine.length, picked: true },
     { label: "Documents", count: 14 },
@@ -1037,12 +1132,15 @@ function WorkspaceGlimpse({
   ]
 
   const row = (doc: WaitingDocument) => (
-    <li key={doc.title} className="flex items-center gap-3.5 py-2.5">
+    <li
+      key={doc.title}
+      className="flex items-center gap-3.5 py-2.5 motion-safe:animate-in motion-safe:fade-in-0 motion-safe:slide-in-from-bottom-1 motion-safe:duration-300 motion-safe:ease-[cubic-bezier(0.22,1,0.36,1)]"
+    >
       <DocMark kind={doc.kind} />
       <div className="min-w-0 flex-1">
         <div className="flex h-5 items-center">
           {signedIn ? (
-            <span className="truncate text-[14px] leading-5 font-medium tracking-[-0.006em] motion-safe:animate-in motion-safe:fade-in-0 motion-safe:duration-500">
+            <span className="truncate text-[14px] leading-5 font-medium tracking-[-0.006em] motion-safe:animate-in motion-safe:fade-in-0 motion-safe:duration-500 motion-safe:ease-[cubic-bezier(0.22,1,0.36,1)]">
               {doc.title}
             </span>
           ) : (
@@ -1057,7 +1155,9 @@ function WorkspaceGlimpse({
           {doc.note}
         </p>
       </div>
-      <Approvals approvals={doc.approvals} colors={colors} />
+      <span className="max-xl:hidden">
+        <Approvals approvals={doc.approvals} colors={colors} viewer={viewer} />
+      </span>
       <span
         className={cn(
           "w-16 shrink-0 text-end text-[13px] leading-5 tabular-nums",
@@ -1072,11 +1172,12 @@ function WorkspaceGlimpse({
   return (
     <div
       className={cn(
-        "absolute top-[76px] right-[-72px] bottom-[-32px] left-10 grid grid-cols-[176px_minmax(0,1fr)] overflow-hidden rounded-[16px] bg-[var(--glimpse)] shadow-[var(--card)]",
+        "absolute top-[76px] right-[-72px] bottom-[-32px] left-10 grid grid-cols-[minmax(0,1fr)] overflow-hidden xl:grid-cols-[176px_minmax(0,1fr)] rounded-[16px] bg-[var(--glimpse)] shadow-[var(--card)]",
       )}
     >
       {/* Sidebar */}
-      <div className="flex flex-col gap-0.5 border-e-[0.5px] border-[var(--rule)] p-3">
+      {/* Narrow panels keep the page and drop the sidebar, so the rows keep their text. */}
+      <div className="flex flex-col gap-0.5 border-e border-[var(--rule)] p-3 max-xl:hidden">
         <div className="mb-3 flex items-center gap-2 px-1.5 pt-1">
           <Avatar color="iris" shape="rounded" size="3">
             <AvatarFallback>HL</AvatarFallback>
@@ -1101,9 +1202,11 @@ function WorkspaceGlimpse({
 
       {/* Page */}
       <div className="ps-8 pe-[104px] pt-7">
-        <p className="m-0 text-[22px] leading-7 font-semibold tracking-[-0.02em]">Waiting on you</p>
+        <p className="m-0 text-[22px] leading-7 font-semibold tracking-[-0.02em]">
+          {viewerFirst && !signedIn ? `Waiting on ${viewerFirst}` : "Waiting on you"}
+        </p>
         <p className="mt-1 mb-0 text-[13px] leading-5 text-[var(--hui-color-foreground-base-secondary)]">
-          {mine.length} documents
+          {mine.length ? `${mine.length} ${mine.length === 1 ? "document" : "documents"}` : "Nothing on your desk"}
           {lateMine ? (
             <>
               {" · "}
@@ -1115,16 +1218,26 @@ function WorkspaceGlimpse({
         </p>
 
         <div className="mt-5 flex h-8 items-center gap-2 rounded-[10px] bg-[var(--band)] px-2.5 text-[13px] font-medium">
-          Your turn
+          {viewerFirst && !signedIn ? `${viewerFirst}'s turn` : "Your turn"}
           <span className="font-normal tabular-nums text-[var(--hui-color-foreground-base-secondary)]">{mine.length}</span>
         </div>
-        <ul className="m-0 mt-1 list-none p-0">{mine.map(row)}</ul>
+        {mine.length ? (
+          <ul key={viewer ?? "you"} className="m-0 mt-1 list-none p-0">
+            {mine.map(row)}
+          </ul>
+        ) : (
+          <p className="m-0 py-4 ps-2.5 text-[13px] leading-5 text-[var(--hui-color-foreground-base-secondary)]">
+            Nothing waits on {viewerFirst ?? "you"} today.
+          </p>
+        )}
 
         <div className="mt-4 flex h-8 items-center gap-2 rounded-[10px] bg-[var(--band)] px-2.5 text-[13px] font-medium">
           With the team
           <span className="font-normal tabular-nums text-[var(--hui-color-foreground-base-secondary)]">{others.length}</span>
         </div>
-        <ul className="m-0 mt-1 list-none p-0">{others.map(row)}</ul>
+        <ul key={`${viewer ?? "you"}-others`} className="m-0 mt-1 list-none p-0">
+          {others.map(row)}
+        </ul>
 
         {ready.length ? (
           <>

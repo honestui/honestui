@@ -11,6 +11,14 @@ import {
   type Status,
 } from "./parts"
 
+/** What happened to this version, newest first. Shown only where the frame has room. */
+const ACTIVITY: { who: CastMember; text: string; when: string }[] = [
+  { who: "tomas", text: "approved version 4", when: "Wed 9:44" },
+  { who: "priya", text: "asked about the 31 January cutoff", when: "Wed 10:05" },
+  { who: "ines", text: "approved version 4", when: "Tue 14:10" },
+  { who: "jonas", text: "asked for approval", when: "Mon 9:12" },
+]
+
 const DEFAULT_APPROVERS: { who: CastMember; status: Status; note: string }[] = [
   { who: "ines", status: "approved", note: "Tue 14:10" },
   { who: "tomas", status: "approved", note: "Wed 9:44" },
@@ -26,7 +34,7 @@ function ApprovalPanelScene({
   showActions?: boolean
 }) {
   return (
-    <SceneRoot>
+    <SceneRoot className="flex flex-col">
       <div className="px-5 pt-5 pb-4">
         <SceneMeta>Approval · Version 4</SceneMeta>
         <p className="m-0 mt-1 text-[1.0625rem] leading-6 tracking-[-0.014em] [font-weight:500]">
@@ -37,22 +45,22 @@ function ApprovalPanelScene({
         </p>
       </div>
 
-      <div className="border-y-[0.5px] border-(--mkt-line)">
+      <div className="border-y border-(--mkt-line)">
         {approvers.map((approver) => (
           <div
             key={approver.who}
-            className="flex items-center gap-3 border-b-[0.5px] border-(--mkt-line) px-5 py-3 last:border-b-0"
+            className="flex items-center gap-3 border-b border-(--mkt-line) px-5 py-3 last:border-b-0"
           >
             <SceneAvatar who={approver.who} className="size-7" />
             <span className="min-w-0 leading-4">
               <span className="block truncate [font-weight:500]">{CAST[approver.who].name}</span>
-              <span className="block text-[0.75rem] text-(--mkt-ink-soft)">
+              <span className="block text-[0.8125rem] text-(--mkt-ink-soft)">
                 {CAST[approver.who].team}
               </span>
             </span>
             <span className="ms-auto text-end leading-4">
               <SceneStatus status={approver.status} />
-              <span className="block text-[0.75rem] text-(--mkt-ink-soft) tabular-nums">
+              <span className="block text-[0.8125rem] text-(--mkt-ink-soft) tabular-nums">
                 {approver.note}
               </span>
             </span>
@@ -71,6 +79,31 @@ function ApprovalPanelScene({
           </SceneButton>
         </div>
       )}
+
+      {/* Takes no height of its own. In a frame taller than the panel it
+          grows into the space, and rows that do not fit wrap out of view
+          instead of being cut in half. The empty first item holds the first
+          line, so the heading only shows with at least one row under it. */}
+      <div className="flex min-h-0 grow basis-0 flex-col flex-wrap content-start overflow-hidden">
+        <span aria-hidden="true" className="h-0 w-full" />
+        {ACTIVITY.map((event, index) => (
+          <div key={event.text + event.when} className="w-full">
+            {index === 0 && (
+              <SceneMeta className="block border-t border-(--mkt-line) px-5 pt-4 pb-1">
+                Activity
+              </SceneMeta>
+            )}
+            <div className="flex items-center gap-2.5 px-5 py-1.5">
+              <SceneAvatar who={event.who} />
+              <span className="min-w-0 truncate">
+                <span className="[font-weight:500]">{CAST[event.who].name.split(" ")[0]}</span>{" "}
+                <span className="text-(--mkt-ink-soft)">{event.text}</span>
+              </span>
+              <SceneMeta className="ms-auto shrink-0 tabular-nums">{event.when}</SceneMeta>
+            </div>
+          </div>
+        ))}
+      </div>
     </SceneRoot>
   )
 }

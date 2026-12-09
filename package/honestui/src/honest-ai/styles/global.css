@@ -2,10 +2,14 @@
    properties (scrollbar-width / scrollbar-color), supported across Chrome,
    Safari and Firefox. Note: scrollbar-width is keyword-only (no exact px) and
    setting scrollbar-color opts out of the macOS overlay/auto-hide scrollbar.
-   Use the <ScrollArea> component where auto-hide / hover-grow polish matters. */
-* {
-  scrollbar-width: thin;
-  scrollbar-color: var(--hui-color-overlay-base-a5) transparent;
+   Use the <ScrollArea> component where auto-hide / hover-grow polish matters.
+   It sits in the base layer so a component's own utility, such as
+   [scrollbar-width:none] on a rail that draws its own progress, wins. */
+@layer base {
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--hui-color-overlay-base-a5) transparent;
+  }
 }
 
 /* Stroked icons draw round caps and joins. The honestui icon set leaves

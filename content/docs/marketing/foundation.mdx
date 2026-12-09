@@ -20,7 +20,7 @@ The files go to `components/marketing/foundation`. Tokens and classes are prefix
 | `SectionHeading` | Eyebrow, title, description, and action, aligned `start`, `center`, or `split` |
 | `ActionGroup`, `TextLink` | One primary action with others that wrap, and a quiet text action |
 | `ProductFrame`, `ProductStage` | The raised frame around an interface preview, and the background behind it |
-| `StageBackdrop` | Ribbed glass for a stage, in tints of the accent color |
+| `StageBackdrop` | The flat neutral wash a product stage stands on |
 | `MediaFrame` | Image proportions, a separate mobile crop, a dark version, and a caption |
 | `Portrait`, `PersonAttribution` | Name, role, and organization in one fixed order |
 | `LogoItem`, `LogoGroup` | Logos balanced by eye, in a row that becomes a grid |
@@ -95,7 +95,7 @@ import { ApprovalPanelScene } from "@/components/marketing/scenes/approval-panel
 
 ## Stage backdrop
 
-`StageBackdrop` draws [Fluted Glass](/docs/shaders/fluted-glass) behind a product frame. Its three colors are `--mkt-glass-1`, `--mkt-glass-2`, and `--mkt-glass-3`, which follow the accent color and the theme. It stops when it leaves the screen, holds one still frame with reduced motion, and is a flat tint without WebGL.
+`StageBackdrop` is the flat `--mkt-wash` surface behind a product frame, so the frame reads as a white page on a quiet ground in both themes.
 
 Every block with a stage takes a `backdrop`: an image, an element of your own, or `null` for no backdrop.
 

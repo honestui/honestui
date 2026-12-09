@@ -78,9 +78,6 @@ const initials = (name: string) =>
     .join("")
     .slice(0, 2)
 
-const clock = (minutes: number) =>
-  `${String(Math.floor(minutes / 60)).padStart(2, "0")}:${String(minutes % 60).padStart(2, "0")}`
-
 /**
  * Four rules beside the document they govern. Change a rule and the document
  * answers: who must sign, when, who gets reminded, and whether it locks.
@@ -135,16 +132,6 @@ export function FeaturesLiveMatrix({
   }
 
   const status = locked ? "Approved · locked" : done ? "Approved" : `Needs ${required - approved.length} more`
-
-  const log = [
-    { id: "open", who: people[1] ?? "Reviewer", what: "opened v4", at: "09:12" },
-    ...approved.map((index, order) => ({
-      id: `a${index}`,
-      who: people[index],
-      what: "approved v4",
-      at: clock(10 * 60 + 4 + order * 11),
-    })),
-  ].slice(-3)
 
   const rules: { key: CapabilityKey; control: React.ReactNode; detail?: React.ReactNode }[] = [
     {
@@ -202,21 +189,28 @@ export function FeaturesLiveMatrix({
   return (
     <MarketingSection aria-labelledby={titleId} id={id} className={className}>
       <MarketingContainer>
-        <div className="grid gap-x-(--mkt-column-gap) gap-y-12 lg:grid-cols-12 lg:items-center">
-          {/* The rules. */}
-          <div className="lg:col-span-5">
-            <MarketingHeading id={titleId} className="max-w-[14em]">
-              {title}
-            </MarketingHeading>
-            {description && <p className="mkt-lead mt-5 max-w-[30rem]">{description}</p>}
+        {/* The headline runs across the top so it sets in two lines; the
+            description opens the rules it describes. */}
+        <MarketingHeading id={titleId} className="ms-[-0.04em] max-w-[20ch]">
+          {title}
+        </MarketingHeading>
 
-            <ul className="m-0 mt-10 flex list-none flex-col gap-2 p-0">
+        {/* Three parts: on a phone the document sits between the description
+            and the rules, so a change is never far from what it changes. */}
+        <div className="mt-(--mkt-head-gap) grid grid-cols-[minmax(0,1fr)] gap-x-(--mkt-column-gap) gap-y-8 lg:grid-cols-12 lg:grid-rows-[auto_1fr] lg:gap-y-8">
+          {description && (
+            <p className="mkt-lead max-w-[30rem] lg:col-span-5 lg:col-start-1 lg:row-start-1">{description}</p>
+          )}
+
+          {/* The rules. */}
+          <div className="max-lg:order-last lg:col-span-5 lg:col-start-1 lg:row-start-2 lg:self-end">
+            <ul className="m-0 flex list-none flex-col gap-2.5 p-0">
               {rules.map((rule) => (
                 <li
                   key={rule.key}
-                  className="rounded-(--mkt-radius-panel) bg-(--mkt-wash) px-5 py-4"
+                  className="rounded-(--mkt-radius-panel) bg-(--mkt-wash) px-5 py-4 lg:py-5"
                 >
-                  <div className="flex items-center justify-between gap-4">
+                  <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
                     <div className="min-w-0">
                       <h3
                         data-slot="rule-title"
@@ -226,7 +220,11 @@ export function FeaturesLiveMatrix({
                       </h3>
                       <p className="mkt-meta">{copy[rule.key].description}</p>
                     </div>
-                    <div className="shrink-0">{rule.control}</div>
+                    {/* A three-way choice is too wide to share a phone row
+                        with its sentence, so it takes a row of its own. */}
+                    <div className={cn("shrink-0", rule.key === "due" && "max-sm:basis-full max-sm:[&_[data-slot=toggle-group]]:w-full max-sm:[&_[data-slot=toggle]]:flex-1")}>
+                      {rule.control}
+                    </div>
                   </div>
                   {rule.detail}
                 </li>
@@ -235,19 +233,19 @@ export function FeaturesLiveMatrix({
           </div>
 
           {/* The document the rules act on. */}
-          <div className="lg:col-span-7">
-            <div className="rounded-(--mkt-radius-panel) bg-(--mkt-accent-wash) p-3 sm:p-6 lg:p-8">
+          <div className="lg:col-span-7 lg:col-start-6 lg:row-span-2 lg:row-start-1">
+            <div className="flex h-full flex-col rounded-(--mkt-radius-panel) bg-(--mkt-accent-wash) p-3 sm:p-6">
               <article
                 aria-label={`${documentTitle}, as reviewers see it`}
-                className="mkt-frame flex flex-col"
+                className="mkt-frame flex flex-1 flex-col"
               >
-                <header className="flex flex-wrap items-center gap-x-3 gap-y-2 border-b-[0.5px] border-(--mkt-line) px-5 py-3.5">
+                <header className="flex flex-wrap items-center gap-x-3 gap-y-2 border-b border-(--mkt-line) px-5 py-3.5">
                   <FileTextIcon className="size-4 shrink-0 text-(--mkt-ink-soft)" strokeWidth={1.5} aria-hidden="true" />
                   <span className="text-[0.9375rem] leading-6 [font-weight:500]">{fileName.replace(/\.pdf$/, "")}</span>
                   <span
                     aria-live="polite"
                     className={cn(
-                      "ms-auto inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[0.8125rem] leading-5 [font-weight:500] motion-safe:transition-colors motion-safe:duration-300",
+                      "ms-auto inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[0.8125rem] leading-5 [font-weight:500] motion-safe:transition-colors motion-safe:duration-200",
                       done
                         ? "bg-(--mkt-accent) text-(--hui-color-foreground-accent-emphasis)"
                         : "bg-(--mkt-wash) text-(--mkt-ink-soft)"
@@ -259,28 +257,38 @@ export function FeaturesLiveMatrix({
                   </span>
                 </header>
 
-                <div className="px-5 pt-6 pb-2 sm:px-8">
-                  <p className="mkt-meta">Version 4 · 2 changes since version 3</p>
-                  <p className="mt-1 text-[1.25rem] leading-7 tracking-[-0.02em] [font-weight:500]">
+                <div className="px-5 pt-7 pb-2 sm:px-8">
+                  <p className="m-0 text-[clamp(1.25rem,1.1rem+0.5vw,1.5rem)] leading-[1.25] tracking-[-0.022em] [font-weight:500]">
                     {documentTitle}
                   </p>
-                  <p
+                  <div
                     className={cn(
-                      "mt-3 text-[0.9375rem] leading-6 text-(--mkt-ink-soft) motion-safe:transition-opacity",
+                      "mt-4 flex flex-col gap-3 text-[1rem] leading-[1.6] text-(--mkt-ink-soft) motion-safe:transition-opacity motion-safe:duration-500 motion-safe:ease-(--mkt-ease)",
                       locked && "opacity-60"
                     )}
                   >
-                    Either party may end this agreement with{" "}
-                    <span className="rounded-[3px] bg-(--mkt-accent-wash) px-0.5 text-(--mkt-accent-ink)">60 days</span>{" "}
-                    written notice. Invoices are due within 30 days of receipt.
-                  </p>
+                    <p className="m-0">
+                      <span className="text-(--mkt-ink)">12.1</span>{" "}Either party may end this agreement with{" "}
+                      <span className="rounded-(--hui-radius-1) bg-(--mkt-accent-wash) px-1 whitespace-nowrap text-(--mkt-accent-ink)">60 days</span>{" "}
+                      written notice.
+                    </p>
+                    <p className="m-0">
+                      <span className="text-(--mkt-ink)">12.2</span>{" "}Invoices are due within{" "}
+                      <span className="text-(--mkt-ink-soft) line-through">45</span>{" "}
+                      <span className="rounded-(--hui-radius-1) bg-(--mkt-accent-wash) px-1 whitespace-nowrap text-(--mkt-accent-ink)">30 days</span>{" "}
+                      of receipt.
+                    </p>
+                  </div>
                 </div>
 
                 {/* Sign-off: who, by when, and who hears about it. */}
-                <div className="grid gap-5 px-5 py-6 sm:grid-cols-2 sm:px-8">
+                <div className="mt-auto grid gap-5 px-5 py-6 sm:grid-cols-2 sm:px-8">
                   <div>
                     <p className="mkt-meta">
-                      Sign-off · {required} of {people.length}
+                      Sign-off ·{" "}
+                      {required === people.length
+                        ? `all ${people.length}`
+                        : `any ${required} of ${people.length}`}
                     </p>
                     <ul className="m-0 mt-2.5 flex list-none gap-1.5 p-0">
                       {people.map((name, index) => {
@@ -290,10 +298,10 @@ export function FeaturesLiveMatrix({
                             <span
                               title={name}
                               className={cn(
-                                "grid size-9 place-items-center rounded-full text-[0.75rem] [font-weight:500] motion-safe:transition-colors motion-safe:duration-300",
+                                "grid size-10 place-items-center rounded-full text-[0.8125rem] [font-weight:500] motion-safe:transition-colors motion-safe:duration-200",
                                 signed
                                   ? "bg-(--mkt-accent) text-(--hui-color-foreground-accent-emphasis)"
-                                  : "bg-(--mkt-wash) text-(--mkt-ink-soft)"
+                                  : "bg-(--mkt-wash) text-(--mkt-ink-soft) shadow-[inset_0_0_0_1px_var(--mkt-line-strong)]"
                               )}
                             >
                               {initials(name)}
@@ -306,7 +314,7 @@ export function FeaturesLiveMatrix({
                       })}
                     </ul>
                   </div>
-                  <div className="flex flex-col gap-2 text-[0.875rem] leading-5">
+                  <div className="flex flex-col gap-2.5 text-[0.9375rem] leading-5 sm:pt-7">
                     <p className="m-0 flex items-center gap-2">
                       <CalendarIcon className="size-4 text-(--mkt-ink-soft)" strokeWidth={1.5} aria-hidden="true" />
                       Due <span className="[font-weight:500]">{due}</span>
@@ -322,25 +330,10 @@ export function FeaturesLiveMatrix({
                   </div>
                 </div>
 
-                <ol aria-label="Activity" className="m-0 list-none bg-(--mkt-frame-inset) px-5 py-3 sm:px-8">
-                  {log.map((row) => (
-                    <li
-                      key={row.id}
-                      className="mkt-swap flex items-baseline justify-between gap-3 py-1 text-[0.875rem] leading-5 text-(--mkt-ink-soft)"
-                    >
-                      <span className="truncate">
-                        <span className="text-(--mkt-ink)">{row.who}</span> {row.what}
-                      </span>
-                      <span className="shrink-0 tabular-nums">{row.at}</span>
-                    </li>
-                  ))}
-                </ol>
-
-                <footer className="flex flex-wrap items-center gap-2 border-t-[0.5px] border-(--mkt-line) px-5 py-3.5 sm:px-8">
+                <footer className="flex flex-wrap items-center gap-2 border-t border-(--mkt-line) px-5 py-3.5 sm:px-8">
                   {done ? (
                     <>
                       <Button
-                        size="sm"
                         disabled={exported === "working"}
                         onClick={() => setExported(exported === "done" ? "idle" : "working")}
                       >
@@ -351,17 +344,17 @@ export function FeaturesLiveMatrix({
                         )}
                         {exported === "done" ? "Downloaded" : exported === "working" ? "Preparing…" : "Export signed PDF"}
                       </Button>
-                      <Button size="sm" variant="ghost" onClick={reset}>
+                      <Button variant="ghost" onClick={reset}>
                         Start again
                       </Button>
                     </>
                   ) : (
-                    <Button size="sm" onClick={approve}>
+                    <Button onClick={approve}>
                       Approve as {people[next]?.split(" ")[0]}
                     </Button>
                   )}
                   <span aria-live="polite" className="mkt-meta ms-auto">
-                    {locked ? "Edits start version 5" : done ? "Still editable" : "Editable"}
+                    {locked ? "Edits start version 5" : done ? "Still editable" : ""}
                   </span>
                 </footer>
               </article>

@@ -226,12 +226,10 @@ const CYCLE: BillingCycle = {
  * -----------------------------------------------------------------------------------------------*/
 
 const TOKENS =
-  "[--caution:#a85400] [--card:0_0_0_0.5px_rgb(0_0_0/0.06),0_1px_2px_rgb(0_0_0/0.04),0_16px_32px_-24px_rgb(0_0_0/0.14)] [--float:0_0_0_0.5px_rgb(0_0_0/0.09),0_2px_6px_rgb(0_0_0/0.05),0_16px_40px_-12px_rgb(0_0_0/0.28)] [--rule:rgb(0_0_0/0.08)] [--wash:#f5f5f6] [--stage:#f5f5f6] [--sheet:#ffffff] [--fold:#e9e9eb] [--gain:color-mix(in_oklch,var(--hui-color-background-accent-emphasis)_7%,var(--hui-color-background-base-primary))] [--loss:color-mix(in_oklch,#a85400_7%,var(--hui-color-background-base-primary))] [--bar:#1b1b1d] [--bar-ink:#ffffff] [--bar-hover:rgb(255_255_255/0.1)] dark:[--caution:#ffb454] dark:[--card:inset_0_0_0_0.5px_rgb(255_255_255/0.09)] dark:[--float:inset_0_0_0_0.5px_rgb(255_255_255/0.12),0_16px_40px_-12px_rgb(0_0_0/0.7)] dark:[--rule:rgb(255_255_255/0.09)] dark:[--wash:#1e1e20] dark:[--stage:#1b1b1d] dark:[--sheet:#232325] dark:[--fold:#2e2e31] dark:[--gain:color-mix(in_oklch,var(--hui-color-background-accent-emphasis)_14%,var(--hui-color-background-base-primary))] dark:[--loss:color-mix(in_oklch,#ffb454_10%,var(--hui-color-background-base-primary))] dark:[--bar:#2b2b2e]";
+  "[--caution:#a85400] [--card:0_0_0_0.5px_rgb(0_0_0/0.06),0_1px_2px_rgb(0_0_0/0.03),0_16px_32px_-24px_rgb(0_0_0/0.12)] [--float:0_0_0_0.5px_rgb(0_0_0/0.09),0_2px_6px_rgb(0_0_0/0.05),0_16px_40px_-12px_rgb(0_0_0/0.2)] [--rule:rgb(0_0_0/0.08)] [--wash:#f5f5f6] [--stage:#f5f5f6] [--sheet:#ffffff] [--fold:#e9e9eb] [--gain:color-mix(in_oklch,var(--hui-color-background-accent-emphasis)_7%,var(--hui-color-background-base-primary))] [--loss:color-mix(in_oklch,#a85400_7%,var(--hui-color-background-base-primary))] [--bar:#1b1b1d] [--bar-ink:#ffffff] [--bar-hover:rgb(255_255_255/0.1)] dark:[--caution:#ffb454] dark:[--card:inset_0_0_0_0.5px_rgb(255_255_255/0.08)] dark:[--float:inset_0_0_0_0.5px_rgb(255_255_255/0.14),0_16px_40px_-12px_rgb(0_0_0/0.7)] dark:[--rule:rgb(255_255_255/0.09)] dark:[--wash:#1e1e20] dark:[--stage:#1b1b1d] dark:[--sheet:#232325] dark:[--fold:#2e2e31] dark:[--gain:color-mix(in_oklch,var(--hui-color-background-accent-emphasis)_14%,var(--hui-color-background-base-primary))] dark:[--loss:color-mix(in_oklch,#ffb454_10%,var(--hui-color-background-base-primary))] dark:[--bar:#2b2b2e]";
 
 const SECONDARY =
   "text-[13px] leading-5 text-[var(--hui-color-foreground-base-secondary)]";
-const LABEL =
-  "m-0 text-[13px] leading-5 font-normal text-[var(--hui-color-foreground-base-secondary)]";
 const BAR_BUTTON =
   "text-[var(--bar-ink)] no-underline hover:bg-[var(--bar-hover)] hover:no-underline hover:text-[var(--bar-ink)] focus-visible:[outline-color:var(--bar-ink)]";
 
@@ -395,17 +393,7 @@ function SheetLines({
           key={line.key}
           className="grid grid-cols-[minmax(0,1fr)_auto] gap-x-4 border-t-[0.5px] border-[var(--rule)] py-2.5 motion-safe:animate-in motion-safe:fade-in-0"
         >
-          <dt className="min-w-0">
-            <span className="block">{line.label}</span>
-            <span className="block tabular-nums text-[var(--hui-color-foreground-base-secondary)]">
-              {line.quantity !== undefined && line.unitPrice !== undefined
-                ? `${line.quantity} × ${money(line.unitPrice)}`
-                : ""}
-              {line.detail
-                ? `${line.quantity !== undefined ? " · " : ""}${line.detail}`
-                : ""}
-            </span>
-          </dt>
+          <dt className="min-w-0">{line.label}</dt>
           <dd
             className={cn(
               "m-0 text-right tabular-nums",
@@ -415,6 +403,20 @@ function SheetLines({
           >
             {money(line.amount)}
           </dd>
+          {/* The working spans both columns, so a date range never wraps on its own. */}
+          {(line.detail || line.quantity !== undefined) && (
+            <dd className="col-span-2 m-0 tabular-nums text-pretty text-[var(--hui-color-foreground-base-secondary)]">
+              {line.quantity !== undefined && line.unitPrice !== undefined
+                ? `${line.quantity} × ${money(line.unitPrice)}`
+                : ""}
+              {line.detail && (
+                <>
+                  {line.quantity !== undefined ? " · " : ""}
+                  <span className="whitespace-nowrap">{line.detail}</span>
+                </>
+              )}
+            </dd>
+          )}
         </div>
       ))}
       <div className="grid grid-cols-[minmax(0,1fr)_auto] gap-x-4 border-t-[0.5px] border-[var(--rule)] pt-3 text-[var(--hui-color-foreground-base-secondary)]">
@@ -896,7 +898,7 @@ function BillingChangePlan({
                           )?.focus(),
                         );
                       }}
-                      className="group relative flex min-w-0 cursor-pointer flex-col rounded-[var(--hui-radius-4)] px-3 py-3.5 text-left outline-none focus-visible:[outline:var(--hui-focus-ring)] sm:px-4 sm:py-4"
+                      className="group relative flex min-w-0 cursor-pointer flex-col rounded-[14px] px-3 py-3.5 text-left outline-none focus-visible:[outline:var(--hui-focus-ring)] sm:px-4 sm:py-4"
                     >
                       {selected ? (
                         <motion.span
@@ -915,7 +917,7 @@ function BillingChangePlan({
                           {plan.name}
                         </span>
                         {isCurrent ? (
-                          <span className="text-[12px] leading-4 text-[var(--hui-color-foreground-base-secondary)]">
+                          <span className="text-[13px] leading-[18px] text-[var(--hui-color-foreground-base-secondary)]">
                             Current
                           </span>
                         ) : null}
@@ -932,7 +934,7 @@ function BillingChangePlan({
                           {price === null ? "Custom" : wholeMoney.format(price)}
                         </span>
                         {price !== null && price > 0 ? (
-                          <span className="text-[12px] leading-4 text-[var(--hui-color-foreground-base-secondary)]">
+                          <span className="text-[13px] leading-[18px] text-[var(--hui-color-foreground-base-secondary)]">
                             a seat a month
                           </span>
                         ) : null}
@@ -968,7 +970,7 @@ function BillingChangePlan({
             <section aria-labelledby={diffId} className="mt-12">
               <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-2">
                 <div className="flex min-w-0 flex-col gap-1">
-                  <h3 id={diffId} data-slot="section-title" className={LABEL}>
+                  <h3 id={diffId} data-slot="section-title" className="sr-only">
                     What changes for {workspace}
                   </h3>
                   <p
@@ -978,15 +980,6 @@ function BillingChangePlan({
                     {headline}
                   </p>
                 </div>
-                {selection.plan !== current.plan ? (
-                  <p className="m-0 flex items-center gap-2 text-[13px] leading-5 text-[var(--hui-color-foreground-base-secondary)]">
-                    {from.name}
-                    <ArrowRight aria-hidden="true" className="size-3.5" />
-                    <span className="text-[var(--hui-color-foreground-base-primary)]">
-                      {to.name}
-                    </span>
-                  </p>
-                ) : null}
               </div>
 
               {gains.length + losses.length > 0 ? (
@@ -1045,7 +1038,7 @@ function BillingChangePlan({
                               </span>
                             ) : null}
                           </span>
-                          <span className="col-start-2 mt-1 flex flex-wrap items-baseline gap-x-2 text-[13px] leading-5 tabular-nums sm:col-start-3 sm:mt-0 sm:justify-end sm:text-right">
+                          <span className="col-start-2 mt-1 flex flex-wrap items-baseline gap-x-2 text-[13px] leading-5 tabular-nums sm:col-start-3 sm:mt-0 sm:flex-nowrap sm:justify-end sm:text-right sm:whitespace-nowrap">
                             <span className="line-through decoration-[var(--hui-color-border-base-tertiary)]">
                               <span className="sr-only">from </span>
                               <ValueText value={before} muted />
@@ -1130,14 +1123,14 @@ function BillingChangePlan({
             aria-labelledby={receiptId}
             className="min-w-0 lg:sticky lg:top-6 lg:self-start"
           >
-            <div className="rounded-[var(--hui-radius-5)] bg-[var(--stage)] p-3 sm:p-4">
+            <div className="rounded-[18px] bg-[var(--stage)] p-3 sm:p-4">
               <Sheet className="px-5 py-5">
                 <div className="flex items-start justify-between gap-4 pe-4">
                   <RectoMark />
                   <h3
                     id={receiptId}
                     data-slot="receipt-title"
-                    className="m-0 text-[12px] leading-4 font-normal text-[var(--hui-color-foreground-base-secondary)]"
+                    className="m-0 text-[13px] leading-[18px] font-normal text-[var(--hui-color-foreground-base-secondary)]"
                   >
                     {result.kind === "later"
                       ? `Due ${shortDate(addDays(cycle.end, 1))}`
@@ -1233,7 +1226,7 @@ function BillingChangePlan({
                   <button
                     type="button"
                     onClick={() => pick({ period: "yearly" })}
-                    className="mt-1 cursor-pointer rounded-[4px] p-0 text-left text-[13px] leading-5 text-[var(--hui-color-foreground-accent-primary)] underline decoration-transparent underline-offset-[3px] outline-none hover:decoration-current focus-visible:[outline:var(--hui-focus-ring)]"
+                    className="mt-1 cursor-pointer rounded-[6px] p-0 text-left text-[13px] leading-5 text-[var(--hui-color-foreground-accent-primary)] underline decoration-transparent underline-offset-[3px] outline-none hover:decoration-current focus-visible:[outline:var(--hui-focus-ring)]"
                   >
                     Yearly would save{" "}
                     {wholeMoney.format(
@@ -1277,7 +1270,7 @@ function BillingChangePlan({
                           : cta}
                     </Button>
                   )}
-                  <p className="m-0 mt-2 text-center text-[12px] leading-4 text-[var(--hui-color-foreground-base-secondary)]">
+                  <p className="m-0 mt-2 text-center text-[13px] leading-[18px] text-balance text-[var(--hui-color-foreground-base-secondary)]">
                     {result.kind === "now"
                       ? `Charged to ${paymentMethod}. Invoice by email.`
                       : result.kind === "later"

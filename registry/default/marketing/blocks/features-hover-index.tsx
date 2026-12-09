@@ -1,7 +1,6 @@
 "use client"
 
 import * as React from "react"
-import { ArrowUpRight as ArrowUpRightIcon } from "honestui/icons"
 
 import { cn } from "@/lib/utils"
 import { ThemedImage } from "@/registry/default/marketing/foundation/media-frame"
@@ -9,7 +8,7 @@ import {
   MarketingContainer,
   MarketingSection,
 } from "@/registry/default/marketing/foundation/section"
-import { SectionHeading } from "@/registry/default/marketing/foundation/section-heading"
+import { MarketingHeading } from "@/registry/default/marketing/foundation/section-heading"
 import type { MarketingImage } from "@/registry/default/marketing/foundation/types"
 
 interface HoverIndexItem {
@@ -125,7 +124,7 @@ const DEFAULT_ITEMS: HoverIndexItem[] = [
   {
     name: "Places",
     description: "Courtyards, entrances and the first thing a visitor reads.",
-    meta: "Since 2016",
+    meta: "15 projects",
     href: "#places",
     image: {
       src: "/marketing/courtyard.webp",
@@ -180,16 +179,18 @@ export function FeaturesHoverIndex({
     if (!raf.current) raf.current = requestAnimationFrame(step)
   }, [])
 
+  // The picture lives in the last three columns, which stay empty,
+  // and glides from row to row centred on the one in use. It never covers a
+  // name or a description, the row's own or a neighbour's.
   const aim = React.useCallback(
-    (clientX: number, clientY: number, jump = false) => {
+    (row: HTMLElement, jump = false) => {
       const list = listRef.current
       const frame = frameRef.current
       if (!list || !frame) return
       const box = list.getBoundingClientRect()
-      const w = frame.offsetWidth
-      const h = frame.offsetHeight
-      const x = Math.min(Math.max(clientX - box.left + 40, 0), box.width - w)
-      const y = Math.min(Math.max(clientY - box.top - h / 2, -h / 4), box.height - (h * 3) / 4)
+      const rowBox = row.getBoundingClientRect()
+      const x = box.width - frame.offsetWidth
+      const y = rowBox.top - box.top + rowBox.height / 2 - frame.offsetHeight / 2
       target.current = { x, y }
       if (jump) current.current = { x, y }
       place()
@@ -199,84 +200,78 @@ export function FeaturesHoverIndex({
 
   React.useEffect(() => () => cancelAnimationFrame(raf.current), [])
 
-  // Keyboard focus has no pointer, so the picture sits beside the row's end.
-  const aimAtRow = (row: HTMLElement) => {
-    const box = row.getBoundingClientRect()
-    const list = listRef.current?.getBoundingClientRect()
-    if (!list) return
-    aim(list.left + list.width * 0.52, box.top + box.height / 2, active === null)
-  }
-
   return (
     <MarketingSection aria-labelledby={titleId} id={id} className={className}>
       <MarketingContainer>
-        <SectionHeading titleId={titleId} title={title} description={description} align="split" />
+        {/* The index is the display type, so the heading runs in with its
+            description as one paragraph: the title in ink, the rest softer. */}
+        <div className="max-w-[40ch] text-[clamp(1.375rem,1.05rem+1.1vw,2.125rem)] leading-[1.18] tracking-[-0.03em] [font-weight:500] md:max-w-[min(42ch,58%)]">
+          <MarketingHeading id={titleId} as="h2" size="title" className="inline text-[length:inherit] leading-[inherit] tracking-[inherit]">
+            {title}
+          </MarketingHeading>
+          {description && <p className="m-0 inline text-(--mkt-ink-soft)"> {description}</p>}
+        </div>
 
         <div
           ref={listRef}
           className="relative mt-(--mkt-head-gap)"
           onPointerLeave={() => setActive(null)}
-          onPointerMove={(event) => {
-            if (event.pointerType === "mouse") aim(event.clientX, event.clientY)
-          }}
         >
-          <ul className="m-0 list-none border-b-[0.5px] border-(--mkt-line-strong) p-0">
+          <ul className="m-0 list-none border-b border-(--mkt-line) p-0">
             {items.map((item, index) => {
               const dim = active !== null && active !== index
               const on = active === index
               return (
-                <li key={item.name} className="border-t-[0.5px] border-(--mkt-line-strong)">
+                <li key={item.name} className="border-t border-(--mkt-line)">
                   <a
                     href={item.href}
                     onPointerEnter={(event) => {
                       if (event.pointerType !== "mouse") return
-                      aim(event.clientX, event.clientY, active === null)
+                      aim(event.currentTarget, active === null)
                       setActive(index)
                     }}
                     onFocus={(event) => {
-                      aimAtRow(event.currentTarget)
+                      aim(event.currentTarget, active === null)
                       setActive(index)
                     }}
                     onBlur={() => setActive(null)}
-                    className="group/row relative grid grid-cols-[1fr_auto] items-center gap-x-5 gap-y-1.5 rounded-[2px] py-5 outline-none focus-visible:[outline:var(--hui-focus-ring)] focus-visible:outline-offset-2 md:grid-cols-12 md:gap-x-(--mkt-column-gap) md:py-[clamp(1.25rem,0.5rem+1.4vw,2rem)]"
+                    className="group/row relative grid grid-cols-[minmax(0,1fr)_4rem] items-center gap-x-5 gap-y-2.5 rounded-(--hui-radius-1) py-6 outline-none focus-visible:[outline:var(--hui-focus-ring)] focus-visible:outline-offset-2 md:grid-cols-12 md:gap-x-(--mkt-column-gap) md:py-[clamp(1.25rem,0.4rem+1.5vw,2.125rem)]"
                   >
                     <span
+                      data-name=""
                       className={cn(
-                        "col-start-1 row-start-1 block text-[clamp(2rem,1rem+4vw,4.5rem)] leading-[1] tracking-[-0.05em] [font-weight:500] md:col-span-6",
+                        "col-span-2 col-start-1 row-start-1 flex w-fit items-start text-[clamp(2.75rem,0.9rem+5.6vw,6.5rem)] leading-[0.92] tracking-[-0.055em] [font-weight:500] ms-[-0.045em] md:col-span-6",
                         "motion-safe:transition-[translate,color] motion-safe:duration-500 motion-safe:ease-(--mkt-ease)",
                         on && "translate-x-[clamp(0.5rem,0.2rem+1vw,1.25rem)]",
-                        dim ? "text-(--mkt-ink-soft)" : "text-(--mkt-ink)"
+                        dim ? "text-(--mkt-ink-faint)" : "text-(--mkt-ink)"
                       )}
                     >
                       {item.name}
+                      {item.meta && (
+                        <span
+                          className={cn(
+                            "ms-[0.35em] mt-[0.32em] text-[clamp(0.875rem,0.8rem+0.25vw,1rem)] leading-none tracking-[-0.01em] whitespace-nowrap tabular-nums [font-weight:400]",
+                            on ? "text-(--mkt-accent-ink)" : dim ? "text-(--mkt-ink-faint)" : "text-(--mkt-ink-soft)"
+                          )}
+                        >
+                          {item.meta}
+                        </span>
+                      )}
                     </span>
                     <span
                       className={cn(
-                        "mkt-body col-start-1 row-start-2 max-w-[30ch] motion-safe:transition-opacity motion-safe:duration-300 md:col-span-4 md:col-start-7 md:row-start-1",
-                        dim && "md:opacity-55"
+                        "mkt-body col-start-1 row-start-2 max-w-[30ch] self-center text-pretty md:col-span-3 md:col-start-7 md:row-start-1",
+                        "motion-safe:transition-[opacity,color] motion-safe:duration-200 motion-safe:ease-(--mkt-ease)",
+                        on && "text-(--mkt-ink)",
+                        dim && "md:opacity-45"
                       )}
                     >
                       {item.description}
                     </span>
-                    <span
-                      className={cn(
-                        "mkt-meta relative col-start-2 row-span-2 row-start-1 hidden justify-self-end tabular-nums md:col-span-2 md:col-start-11 md:row-span-1 md:pointer-fine:block motion-safe:transition-[padding] motion-safe:duration-300 motion-safe:ease-(--mkt-ease)",
-                        on && "pe-6 text-(--mkt-ink)"
-                      )}
-                    >
-                      {item.meta}
-                      <ArrowUpRightIcon
-                        aria-hidden="true"
-                        className={cn(
-                          "absolute top-1/2 right-0 size-4 -translate-y-1/2 motion-safe:transition-opacity motion-safe:duration-300",
-                          on ? "opacity-100" : "opacity-0"
-                        )}
-                      />
-                    </span>
                     {/* Touch screens and narrow windows get the picture inline. */}
                     <span
                       aria-hidden="true"
-                      className="relative col-start-2 row-span-2 row-start-1 block h-[4.25rem] w-[3.5rem] overflow-hidden rounded-[6px] bg-(--mkt-wash) md:pointer-fine:hidden md:col-span-2 md:col-start-11 md:row-span-1 md:ms-auto"
+                      className="relative col-start-2 row-start-2 block h-[5rem] w-[4rem] self-start overflow-hidden rounded-(--mkt-radius-control) bg-(--mkt-wash) md:pointer-fine:hidden md:col-span-2 md:col-start-11 md:row-start-1 md:ms-auto md:self-center"
                     >
                       <span className="relative block h-[286%] w-[286%] origin-top-left scale-[0.35]">
                         <Visual item={item} />
@@ -292,11 +287,11 @@ export function FeaturesHoverIndex({
           <div
             ref={frameRef}
             aria-hidden="true"
-            className="pointer-events-none absolute top-0 left-0 z-10 hidden w-[clamp(14rem,9rem+9vw,19rem)] md:pointer-fine:block"
+            className="pointer-events-none absolute top-0 left-0 z-10 hidden w-[calc((100%-11*var(--mkt-column-gap))/4+2*var(--mkt-column-gap))] md:pointer-fine:block"
           >
             <div
               className={cn(
-                "relative aspect-[4/5] overflow-hidden rounded-(--mkt-radius-frame) bg-(--mkt-wash)",
+                "relative aspect-[4/3] overflow-hidden rounded-(--mkt-radius-frame) bg-(--mkt-wash)",
                 "motion-safe:transition-[opacity,scale] motion-safe:duration-300 motion-safe:ease-(--mkt-ease)",
                 active === null ? "scale-[0.94] opacity-0" : "scale-100 opacity-100"
               )}

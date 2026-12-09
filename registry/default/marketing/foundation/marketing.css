@@ -21,12 +21,12 @@
   /* Type. Fluid between a 375px and a 1440px viewport. */
   --mkt-font-display: var(--hui-font-title);
   --mkt-weight-display: var(--hui-font-weight-medium);
-  --mkt-size-hero: clamp(2.625rem, 1.65rem + 4.15vw, 5rem);
+  --mkt-size-hero: clamp(2.875rem, 1.6rem + 5.4vw, 6.25rem);
   --mkt-size-product: clamp(2.5rem, 1.78rem + 3.05vw, 4.25rem);
-  --mkt-size-section: clamp(1.9375rem, 1.5rem + 1.85vw, 3rem);
+  --mkt-size-section: clamp(2.375rem, 1.4rem + 3.4vw, 4.25rem);
   --mkt-size-quote: clamp(1.5rem, 1.17rem + 1.4vw, 2.375rem);
   --mkt-size-title: clamp(1.25rem, 1.2rem + 0.2vw, 1.375rem);
-  --mkt-size-lead: clamp(1.0625rem, 1rem + 0.26vw, 1.1875rem);
+  --mkt-size-lead: clamp(1.125rem, 1.05rem + 0.3vw, 1.3125rem);
   --mkt-size-body: 1rem;
   --mkt-size-meta: 0.875rem;
 
@@ -62,9 +62,6 @@
     0 0 0 0.5px oklch(0 0 0 / 0.12), 0 1px 2px oklch(0 0 0 / 0.04),
     0 12px 28px -10px oklch(0 0 0 / 0.12), 0 32px 64px -28px oklch(0 0 0 / 0.18);
   --mkt-inverse: oklch(0.178 0 0);
-  --mkt-glass-1: var(--hui-accent-3);
-  --mkt-glass-2: var(--hui-accent-5);
-  --mkt-glass-3: var(--hui-accent-8);
 }
 
 [data-theme="dark"] {
@@ -75,9 +72,6 @@
   --mkt-frame-shadow:
     0 0 0 0.5px oklch(1 0 0 / 0.14), 0 1px 2px oklch(0 0 0 / 0.3),
     0 16px 40px -12px oklch(0 0 0 / 0.55);
-  --mkt-glass-1: color-mix(in oklab, var(--hui-accent-3) 55%, black);
-  --mkt-glass-2: var(--hui-accent-4);
-  --mkt-glass-3: color-mix(in oklab, var(--hui-accent-9) 78%, black);
 }
 
 /* An inverse surface on a dark page is raised instead of inverted. */
@@ -145,8 +139,8 @@
   }
   .mkt-hero {
     font-size: var(--mkt-size-hero);
-    line-height: 1.03;
-    letter-spacing: -0.046em;
+    line-height: 0.98;
+    letter-spacing: -0.055em;
   }
   .mkt-product-hero {
     font-size: var(--mkt-size-product);
@@ -155,8 +149,8 @@
   }
   .mkt-heading {
     font-size: var(--mkt-size-section);
-    line-height: 1.09;
-    letter-spacing: -0.037em;
+    line-height: 1;
+    letter-spacing: -0.048em;
   }
   .mkt-quote {
     font-size: var(--mkt-size-quote);
@@ -196,7 +190,7 @@
   /* ---- Links ----------------------------------------------------------- */
 
   .mkt-link {
-    border-radius: 4px;
+    border-radius: var(--hui-radius-1);
     color: inherit;
     text-decoration: none;
     outline-offset: 4px;
@@ -239,11 +233,6 @@
   }
 
   /* ---- Frames ---------------------------------------------------------- */
-
-  /* What the ribbed glass shows before it draws, and without WebGL. */
-  .mkt-glass {
-    background: var(--mkt-glass-2);
-  }
 
   .mkt-frame {
     overflow: hidden;

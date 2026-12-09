@@ -1,7 +1,7 @@
 "use client"
 
 import * as React from "react"
-import { Check, Copy, KeyRound, LoaderCircle, Plus, RotateCw, TriangleAlert } from "honestui/icons"
+import { Check, Copy, LoaderCircle, Plus, RotateCw, TriangleAlert } from "honestui/icons"
 
 import { cn } from "@/lib/utils"
 import {
@@ -14,7 +14,6 @@ import {
   AlertDialogPopup,
   AlertDialogTitle,
 } from "@/registry/default/ui/alert-dialog"
-import { Avatar, AvatarFallback } from "@/registry/default/ui/avatar"
 import { Button } from "@/registry/default/ui/button"
 import { Checkbox } from "@/registry/default/ui/checkbox"
 import {
@@ -39,7 +38,6 @@ import { Toggle, ToggleGroup } from "@/registry/default/ui/toggle-group"
 
 type Scope = "read" | "write" | "admin"
 type Environment = "live" | "test"
-type AvatarColor = "iris" | "gold" | "pink" | "cyan" | "purple" | "grass" | "sky" | "neutral"
 
 interface ApiCall {
   method: "GET" | "POST" | "PATCH" | "DELETE"
@@ -94,16 +92,6 @@ const OVERLAP = [
   { value: "24", label: "24 hours", until: "tomorrow at 09:41" },
   { value: "168", label: "7 days", until: "Monday 14 December" },
 ]
-
-const PEOPLE: Record<string, AvatarColor> = {
-  "Ines Duarte": "iris",
-  "Tomás Aller": "gold",
-  "Priya Nair": "pink",
-  "Jonas Weck": "cyan",
-  "Mara Osei": "purple",
-  "Lena Fischer": "grass",
-  "Sam Okafor": "sky",
-}
 
 /** The 14 days the activity covers, oldest first: Tuesday 24 November to today. */
 const DAYS = Array.from({ length: 14 }, (_, index) => new Date(Date.UTC(2026, 10, 24 + index)))
@@ -240,15 +228,10 @@ const KEYS: ApiKey[] = [
 
 /** Surfaces for the detail panel, dialogs and the status bar, in both themes. */
 const TOKENS =
-  "[--wash:var(--hui-color-background-neutral-primary)] [--stage:var(--hui-color-background-neutral-primary)] [--raised:var(--hui-color-background-base-primary)] [--inset:var(--hui-color-background-neutral-primary)] [--rule:var(--hui-color-border-base-primary)] [--caution:#a85400] [--bar-fill:color-mix(in_oklch,var(--hui-color-foreground-base-primary)_26%,transparent)] [--card:0_0_0_0.5px_rgb(0_0_0/0.06),0_1px_2px_rgb(0_0_0/0.04),0_16px_32px_-24px_rgb(0_0_0/0.14)] [--float:0_0_0_0.5px_rgb(0_0_0/0.09),0_2px_6px_rgb(0_0_0/0.05),0_16px_40px_-12px_rgb(0_0_0/0.2)] dark:[--stage:var(--hui-color-background-base-secondary)] dark:[--inset:var(--hui-color-background-neutral-secondary)] dark:[--raised:var(--hui-color-background-neutral-primary)] dark:[--caution:#ffb454] dark:[--bar-fill:color-mix(in_oklch,var(--hui-color-foreground-base-primary)_34%,transparent)] dark:[--card:inset_0_0_0_0.5px_rgb(255_255_255/0.09)] dark:[--float:inset_0_0_0_0.5px_rgb(255_255_255/0.14),0_16px_40px_-12px_rgb(0_0_0/0.7)]"
+  "[--wash:var(--hui-color-background-neutral-primary)] [--stage:var(--hui-color-background-neutral-primary)] [--raised:var(--hui-color-background-base-primary)] [--inset:var(--hui-color-background-neutral-primary)] [--rule:var(--hui-color-border-base-primary)] [--caution:#a85400] [--bar-fill:color-mix(in_oklch,var(--hui-color-foreground-base-primary)_26%,transparent)] [--card:0_0_0_0.5px_rgb(0_0_0/0.06),0_1px_2px_rgb(0_0_0/0.03),0_16px_32px_-24px_rgb(0_0_0/0.12)] [--float:0_0_0_0.5px_rgb(0_0_0/0.09),0_2px_6px_rgb(0_0_0/0.05),0_16px_40px_-12px_rgb(0_0_0/0.2)] dark:[--stage:var(--hui-color-background-base-secondary)] dark:[--inset:var(--hui-color-background-neutral-secondary)] dark:[--raised:var(--hui-color-background-neutral-primary)] dark:[--caution:#ffb454] dark:[--bar-fill:color-mix(in_oklch,var(--hui-color-foreground-base-primary)_34%,transparent)] dark:[--card:inset_0_0_0_0.5px_rgb(255_255_255/0.08)] dark:[--float:inset_0_0_0_0.5px_rgb(255_255_255/0.14),0_16px_40px_-12px_rgb(0_0_0/0.7)]"
 const SECONDARY = "text-[13px] leading-5 text-[var(--hui-color-foreground-base-secondary)]"
 const DANGER = "text-[13px] leading-5 text-[var(--hui-color-foreground-danger-primary)]"
 const ACTIONS = "max-sm:[&>*]:w-full"
-
-function initials(name: string) {
-  const parts = name.trim().split(/\s+/)
-  return ((parts[0]?.[0] ?? "") + (parts.length > 1 ? parts[parts.length - 1][0] : "")).toUpperCase()
-}
 
 function plural(count: number, word: string) {
   return `${count.toLocaleString("en-GB")} ${word}${count === 1 ? "" : "s"}`
@@ -352,12 +335,10 @@ export function SettingsApiKeys({
     {
       title: "Live",
       keys: working.filter((key) => key.environment === "live"),
-      note: "Act on Harrow Legal's real documents.",
     },
     {
       title: "Test",
       keys: working.filter((key) => key.environment === "test"),
-      note: "Act on the sandbox. Nothing reaches anyone.",
     },
     { title: "Revoked", keys: keys.filter((key) => key.revoked) },
   ]
@@ -555,28 +536,6 @@ function Group({
   )
 }
 
-/** A key as a small tag: solid for live, dashed for test, faded once revoked. */
-function KeyMark({ value, selected = false }: { value: ApiKey; selected?: boolean }) {
-  return (
-    <span
-      aria-hidden="true"
-      className={cn(
-        "flex size-8 shrink-0 items-center justify-center rounded-[9px]",
-        value.revoked
-          ? "bg-[var(--wash)] text-[var(--hui-color-foreground-base-tertiary)]"
-          : value.environment === "live"
-            ? cn(
-                "text-[var(--hui-color-foreground-base-primary)]",
-                selected ? "bg-[var(--raised)] shadow-[var(--card)]" : "bg-[var(--wash)] group-hover:bg-[var(--raised)]",
-              )
-            : "border border-dashed border-[var(--hui-color-border-base-secondary)] text-[var(--hui-color-foreground-base-secondary)]",
-      )}
-    >
-      <KeyRound className="size-4" />
-    </span>
-  )
-}
-
 function ScopeChips({ scopes }: { scopes: Scope[] }) {
   return (
     <span className="inline-flex gap-1">
@@ -643,22 +602,21 @@ function KeyRow({
   const count = total(key)
   return (
     <li className="relative">
+      {/* The wash covers the row and, on phones, the usage line under it. */}
       <div
         className={cn(
-          "group relative flex items-center gap-3.5 py-4 before:pointer-events-none before:absolute before:-inset-x-3 before:inset-y-1.5 before:rounded-[12px] before:opacity-0 motion-safe:before:transition-opacity motion-safe:before:duration-300 hover:before:opacity-100",
+          "group relative before:pointer-events-none before:absolute before:-inset-x-3 before:inset-y-1.5 before:rounded-[12px] before:opacity-0 motion-safe:before:transition-opacity motion-safe:before:duration-300 hover:before:opacity-100",
           "before:bg-[var(--wash)]",
           (selected || fresh) && "before:opacity-100",
           fresh && "before:bg-[color-mix(in_oklch,var(--hui-color-background-accent-emphasis)_10%,var(--hui-color-background-base-primary))]",
         )}
       >
-        <span className="relative">
-          <KeyMark selected={selected || fresh} value={key} />
-        </span>
+        <div className="relative flex items-center gap-3.5 py-4">
         <div className="relative flex min-w-0 flex-1 flex-col gap-1">
           <button
             aria-pressed={selected}
             className={cn(
-              "w-fit max-w-full truncate rounded-[4px] text-start text-sm leading-5 font-medium tracking-[-0.006em] outline-none after:absolute after:-inset-x-3 after:-inset-y-4 after:content-[''] focus-visible:[outline:var(--hui-focus-ring)] focus-visible:outline-offset-2",
+              "w-fit max-w-full truncate rounded-[6px] text-start text-sm leading-5 font-medium tracking-[-0.006em] outline-none after:absolute after:-inset-x-3 after:-inset-y-4 after:content-[''] focus-visible:[outline:var(--hui-focus-ring)] focus-visible:outline-offset-2",
               key.revoked && "text-[var(--hui-color-foreground-base-secondary)]",
             )}
             onClick={onSelect}
@@ -689,13 +647,14 @@ function KeyRow({
         )}
       </div>
       {!key.revoked && (
-        <div className="relative -mt-1 flex items-center gap-3 pb-4 ps-[46px] sm:hidden">
+        <div className="relative -mt-1 flex items-center gap-3 pb-4 sm:hidden">
           <Spark active={selected} values={key.activity} />
           <span className={cn(SECONDARY, "tabular-nums")}>
             {count > 0 ? `${plural(count, "request")}, ${key.lastUsed}` : "Never used"}
           </span>
         </div>
       )}
+      </div>
       {selected && <div className="relative pb-4 lg:hidden">{detail}</div>}
     </li>
   )
@@ -791,9 +750,6 @@ function KeyDetail({ value: key, onRotate, onRevoke }: { value: ApiKey; onRotate
           </dd>
           <dt className="text-[var(--hui-color-foreground-base-secondary)]">Made by</dt>
           <dd className="flex min-w-0 items-center gap-2">
-            <Avatar aria-hidden="true" color={PEOPLE[key.createdBy] ?? "neutral"} shape="full" size="1" variant="soft">
-              <AvatarFallback>{initials(key.createdBy)}</AvatarFallback>
-            </Avatar>
             <span className="truncate">
               {key.createdBy.split(" ")[0]}, {key.createdAt}
             </span>
@@ -840,7 +796,7 @@ function KeyDetail({ value: key, onRotate, onRevoke }: { value: ApiKey; onRotate
             <RotateCw aria-hidden="true" />
             Rotate
           </Button>
-          <Button className="flex-1 text-[var(--hui-color-foreground-danger-primary)]" onClick={onRevoke} size="sm" variant="ghost">
+          <Button className="flex-1 text-[var(--hui-color-foreground-danger-primary)]" onClick={onRevoke} size="sm" variant="outline">
             Revoke
           </Button>
         </div>

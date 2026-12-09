@@ -8,20 +8,21 @@ The end of every page: your main links, legal lines, and contact details. Each k
 
 ## Minimal footer
 
-The brand with a line of links, then the legal line. Two rows and one rule.
+The brand with a line of links, then the legal line. Between them, the last ninety days as a strip of bars across the full width: point at a day, or move along it with the arrow keys, and the readout above it sets that day's figure large.
 
 <BlockPreview name="footer-minimal" />
 
 | Detail | Guidance |
 | --- | --- |
 | Best for | Small products, developer tools, and personal sites. |
-| Content | Up to six links and two or three legal links. |
-| Optional | The description. |
+| Content | Up to six links, two or three legal links, and one entry per day for the strip. |
+| Optional | A `description` under the logo (none by default, since the strip's summary says what the product does) and the status strip with an optional `link`. Pass `status={null}` for two plain rows. |
+| States | The strip is a range input laid over the bars, so it works with a pointer, a finger, or the keyboard, and announces the day. Marked days are set darker; the chosen day is the accent. Leaving the strip returns to today. |
 | Goes well with | [Editorial closing statement](/docs/marketing/ctas#editorial-closing-statement), [Usage-based pricing](/docs/marketing/pricing#usage-based-pricing) |
 
 ## Product directory footer
 
-A brand column of four and four link groups of two on a twelve-column grid. Groups become two columns on a phone.
+The brand with its language switch on one line, the brand's own sentence set large under it, then four link groups across the grid and the legal line. Switching language rewrites the sentence and the whole directory. Groups become two columns on a phone.
 
 <BlockPreview name="footer-directory" />
 
@@ -29,12 +30,13 @@ A brand column of four and four link groups of two on a twelve-column grid. Grou
 | --- | --- |
 | Best for | Software with product, resource, company, and support pages. |
 | Content | Four groups of three to six links. |
-| Optional | The description, the utility links, and the surface. |
+| Optional | The description, the utility links, the surface, and the languages. The example's Swedish and German only appear while the links are the example's; pass `languages` with your own. |
+| States | The language switch is a set of radio buttons. Each group carries the language's `lang` attribute, and link addresses stay the same in every language. |
 | Goes well with | [Closing message with product crop](/docs/marketing/ctas#closing-message-with-product-crop), [Editorial closing statement](/docs/marketing/ctas#editorial-closing-statement) |
 
 ## Studio footer
 
-The invitation is the footer. A wordmark runs from one edge of the content to the other, with the same space below it as beside it. Set `wordmarkWidth` so yours meets both edges.
+The invitation is the footer. The email copies with one press, and the studio's own clock says what time it is there and whether anyone is in. A wordmark runs from one edge of the content to the other, with the same space below it as beside it. Set `wordmarkWidth` so yours meets both edges.
 
 <BlockPreview name="footer-studio" />
 
@@ -42,8 +44,8 @@ The invitation is the footer. A wordmark runs from one edge of the content to th
 | --- | --- |
 | Best for | Studios, portfolios, and strongly branded products. |
 | Content | A headline of three to six words, one address, and two short link groups. |
-| Optional | The email, the details, and the wordmark. Pass `null` to leave it out. |
-| States | Long emails and names wrap anywhere they need to. |
+| Optional | The email, the details, the clock, and the wordmark. Pass `null` to leave the wordmark or the clock out. |
+| States | The copy button turns to "Copied" for two seconds and announces it; without clipboard access it opens the mail app instead. The clock is blank until the page runs in a browser, then updates each minute. Long emails and names wrap anywhere they need to. |
 | Goes well with | [Editorial statement hero](/docs/marketing/heroes#editorial-statement-hero), [Studio inquiry](/docs/marketing/contact#studio-inquiry) |
 
 ## Usage
@@ -79,6 +81,7 @@ Props you leave out keep the example content. `FooterMinimal` and `FooterDirecto
   <ApiRow name="links" type='MarketingLink[]'>The main links.</ApiRow>
   <ApiRow name="copyright" type='ReactNode'>The copyright line.</ApiRow>
   <ApiRow name="legalLinks" type='MarketingLink[]'>Privacy, terms, and similar.</ApiRow>
+  <ApiRow name="status" type='{ summary: string; days: { label: string; detail: string; incident?: boolean; value?: number }[]; link?: MarketingLink } | null'>The strip of recent days, oldest first. `value`, from 0 to 1, sets a bar's height. Pass `null` to leave it out.</ApiRow>
   <ApiRow name="surface" type='"plain" | "wash" | "inverse"' default='"plain"'>The background: the page color, a light tint, or the opposite of the theme.</ApiRow>
 </ApiTable>
 
@@ -90,6 +93,9 @@ Props you leave out keep the example content. `FooterMinimal` and `FooterDirecto
   <ApiRow name="groups" type='MarketingLinkGroup[]'>Four groups, each with a `label` and `links`.</ApiRow>
   <ApiRow name="copyright" type='ReactNode'>The copyright line.</ApiRow>
   <ApiRow name="utilityLinks" type='MarketingLink[]'>Legal pages, a status page, or a language.</ApiRow>
+  <ApiRow name="languageLabel" type='string' default='"English"'>The name of the language the props above are written in.</ApiRow>
+  <ApiRow name="languages" type='{ code: string; label: string; description?: ReactNode; groups: MarketingLinkGroup[]; utilityLinks?: MarketingLink[] }[]'>Other languages the footer switches to. Without it, the switch shows only for the example content.</ApiRow>
+  <ApiRow name="onLanguageChange" type='(code: string) => void'>Called with the chosen language's `code`, or `"default"` for the props above.</ApiRow>
   <ApiRow name="surface" type='"plain" | "wash" | "inverse"' default='"wash"'>The background: the page color, a light tint, or the opposite of the theme.</ApiRow>
 </ApiTable>
 
@@ -102,5 +108,6 @@ Props you leave out keep the example content. `FooterMinimal` and `FooterDirecto
   <ApiRow name="wordmark" type='string | null' default='"Ferrow"'>Drawn across the bottom and hidden from screen readers. Pass `null` to leave it out.</ApiRow>
   <ApiRow name="wordmarkWidth" type='number' default='2.803'>The width of the word in ems. Lower it until the word meets both edges.</ApiRow>
   <ApiRow name="legal" type='ReactNode'>The copyright or legal line.</ApiRow>
+  <ApiRow name="clock" type='{ city: string; timeZone: string; opens: number; closes: number; days?: number[] } | null'>The studio's time and opening hours, in whole hours on a 24-hour clock. `days` counts 0 for Sunday. Pass `null` to leave it out.</ApiRow>
   <ApiRow name="surface" type='"plain" | "wash" | "inverse"' default='"inverse"'>The background: the page color, a light tint, or the opposite of the theme.</ApiRow>
 </ApiTable>

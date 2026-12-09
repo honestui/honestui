@@ -8,7 +8,7 @@ The companies that use your product. Use one color for every logo, and set each 
 
 ## Quiet logo row
 
-One line of text and one row of logos. Below 1024 pixels it becomes a tidy grid of three columns, then two.
+A label and one row of large logos over a single rule. Under the rule, a note names the last thing a customer signed off and glides along to sit under that customer, while the ink on the rule follows it. Pointing at or focusing a logo holds the note there. Below 1024 pixels the row becomes a grid of three columns, then two, and the chosen logo carries its own underline.
 
 <BlockPreview name="logos-quiet-row" />
 
@@ -16,12 +16,13 @@ One line of text and one row of logos. Below 1024 pixels it becomes a tidy grid 
 | --- | --- |
 | Best for | Directly under a hero. |
 | Content | Five or six logos. A label that says what the list means. |
-| Optional | The link on each logo. |
+| Optional | The `latest` sign-offs. Pass `null` for a still row. |
+| States | The note steps every few seconds and stops while the pointer or focus is on the row. It starts under its logo, and ends under it when it would run past the row. It is announced only when the visitor chooses a logo. With reduced motion it stays on the first customer until one is chosen. |
 | Goes well with | [Centered hero with wide product preview](/docs/marketing/heroes#centered-hero-with-wide-product-preview), [Split feature spotlight](/docs/marketing/features#split-feature-spotlight) |
 
 ## Divided customer grid
 
-Two rows in one ruled frame, for when your customer list helps people decide.
+Two rows of large logos on flat tiles, for when your customer list helps people decide. Industry buttons above the grid keep that industry's customers in ink, mark them with a tint, and say what they sign off.
 
 <BlockPreview name="logos-divided-grid" />
 
@@ -29,12 +30,13 @@ Two rows in one ruled frame, for when your customer list helps people decide.
 | --- | --- |
 | Best for | Pages with eight or more customers to show. |
 | Content | Eight logos fill the grid. Use a multiple of four. |
-| Optional | The description and the link on each logo. |
+| Optional | The description and the `sectors`. Pass `null` for a still grid. |
+| States | The buttons are toggles with their counts. Tiles never move: the rest step back to an outline and a faint logo. |
 | Goes well with | [Customer story with results](/docs/marketing/testimonials#customer-story-with-results), [Contained action panel](/docs/marketing/ctas#contained-action-panel) |
 
 ## Logos with customer context
 
-A logo says who. A few words underneath say what for, which helps most when your customers are in different industries.
+A heading across the top, then a list where a logo says who and a few words say what for. Pointing at or choosing a customer opens the page they approve beside the list, at a size you can read, with its version, a line from it, and who signed it when. The page runs past the bottom of its panel.
 
 <BlockPreview name="logos-customer-context" />
 
@@ -42,12 +44,13 @@ A logo says who. A few words underneath say what for, which helps most when your
 | --- | --- |
 | Best for | Products used for several jobs. |
 | Content | Six customers. Notes under ten words, starting with the thing and not the verb. |
-| Optional | The description. |
+| Optional | The description and each customer's `document`. Without documents the logos and notes sit in a still grid. |
+| States | The panel takes the height of the list and every page shares one cell, so nothing moves. On a phone the page opens under the chosen customer. |
 | Goes well with | [Asymmetric feature grid](/docs/marketing/features#asymmetric-feature-grid), [Editorial quote grid](/docs/marketing/testimonials#editorial-quote-grid) |
 
 ## Logo marquee
 
-A sentence about who uses the product beside two rows of logos that drift in opposite directions. Both rows stop while the pointer or keyboard focus is inside them.
+A sentence about who uses the product, set large, over two rows of large logos that run edge to edge in opposite directions. Both rows stop while the pointer or keyboard focus is inside them, and the logo under the pointer stays in ink while the rest step back.
 
 <BlockPreview name="logos-marquee" />
 
@@ -56,7 +59,7 @@ A sentence about who uses the product beside two rows of logos that drift in opp
 | Best for | A customer strip under a hero, where the number of customers matters more than any one name. |
 | Content | One sentence with a real count, and eight to twelve logos. They are split into two rows. |
 | Optional | A link on each logo, through its `href`. |
-| States | Rows stop on hover and focus. There is no edge fade: the rows start at the column edge and run off the screen edge. With reduced motion the logos sit still in a ruled grid. |
+| States | Rows stop on hover and focus. There is no edge fade: the rows run from screen edge to screen edge. With reduced motion the logos sit still in a grid. |
 
 ## Usage
 
@@ -83,24 +86,26 @@ Props you leave out keep the example content. The grid and the customer list als
 <ApiTable>
   <ApiRow name="label" type='string'>Says what the logos have in common. Replaces the title and description.</ApiRow>
   <ApiRow name="logos" type='MarketingLogo[]'>Five or six logos.</ApiRow>
+  <ApiRow name="latest" type='QuietRowSignoff[] | null'>The last sign-off at each customer, in the order of `logos`, each with a `document` and a `detail`. Pass `null` for a still row.</ApiRow>
 </ApiTable>
 
 ### LogosDividedGrid
 
 <ApiTable>
   <ApiRow name="logos" type='MarketingLogo[]'>Eight logos fill the grid.</ApiRow>
+  <ApiRow name="sectors" type='LogoSector[] | null'>Industries to filter by, each with a `label`, the `logos` it holds by name, and an optional `summary`. Pass `null` for a still grid.</ApiRow>
 </ApiTable>
 
 ### LogosCustomerContext
 
 <ApiTable>
-  <ApiRow name="customers" type='{ logo: MarketingLogo; note: string }[]'>Six logos, each with a short note.</ApiRow>
+  <ApiRow name="customers" type='ContextCustomer[]'>Six, each with a `logo`, a short `note`, and an optional `document`: a `title`, `meta`, `excerpt`, `approvers` (`name`, `role`, `at`) and a `signed` line.</ApiRow>
 </ApiTable>
 
 ### LogosMarquee
 
 <ApiTable>
-  <ApiRow name="title" type='ReactNode'>The sentence beside the rows. It is the section's heading.</ApiRow>
+  <ApiRow name="title" type='ReactNode'>The sentence above the rows. It is the section's heading.</ApiRow>
   <ApiRow name="logos" type='MarketingLogo[]'>Split into two rows that run in opposite directions.</ApiRow>
   <ApiRow name="speed" type='number'>Seconds for one row to make a full loop. Higher is slower. Default 48.</ApiRow>
   <ApiRow name="id" type='string'>An anchor for links within the page.</ApiRow>

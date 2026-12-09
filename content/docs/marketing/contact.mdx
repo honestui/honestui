@@ -10,46 +10,46 @@ Until you pass `onSubmit`, the forms pretend to succeed and send nothing.
 
 ## Split contact form
 
-An introduction and real contact details beside a form.
+An introduction, the five people who answer, and real contact details beside a form that opens like a letter. Its first line is addressed to all five until a topic, or a person, is chosen; then it names the one who will read the message, and the line beside the button does too. Once sent, the confirmation shows the message as it arrived.
 
 <BlockPreview name="contact-split-form" />
 
 | Detail | Guidance |
 | --- | --- |
 | Best for | A general contact page. |
-| Content | Three to five fields and two or three contact details. |
-| Optional | The details, the note, and the field descriptions. |
-| States | Default, invalid, submitting, sent, and failed. Use the controls above the preview to see the last two. |
+| Content | Three to five fields, a person for each option of the `topic` field, and two or three contact details. |
+| Optional | The people, the details, the note, and the field descriptions. |
+| States | Default, invalid, submitting, sent, and failed. Use the controls above the preview to see the last two. The chosen person is announced. On a phone the people become a row of initials. The details sit under the form, across the page on desktop. |
 | Also installs | [Field](/docs/components/field), [Input](/docs/components/input), [Native Select](/docs/components/native-select), [Textarea](/docs/components/textarea) |
 | Goes well with | [Open question grid](/docs/marketing/faqs#open-question-grid), [Product directory footer](/docs/marketing/footers#product-directory-footer) |
 
 ## Demo request
 
-A short form beside an account of what happens after it: when you reply, what the call covers, and what the visitor keeps.
+A short form beside an account of what happens after it: when the call is, what it covers, and what the visitor keeps. The form offers three times on the next working days, in the visitor's own time zone. The host closes the account on the left; the time being held heads the form, set large. Choosing a time fills it in and ticks the first step, and once sent the same card reads Booked, with a calendar file to add it. On a phone the times stack full width.
 
 <BlockPreview name="contact-demo-request" />
 
 | Detail | Guidance |
 | --- | --- |
 | Best for | Products sold with a call. |
-| Content | Up to four fields and three steps. |
-| Optional | The host and the note. |
-| States | Default, invalid, submitting, sent, and failed. |
+| Content | Up to four fields, three steps, and three times. |
+| Optional | The host, the note, and the times. |
+| States | Default, invalid, submitting, sent, and failed. The times appear once the page runs in a browser, since they depend on today. |
 | Also installs | [Field](/docs/components/field), [Input](/docs/components/input), [Native Select](/docs/components/native-select), [Textarea](/docs/components/textarea) |
 | Goes well with | [Signature quote](/docs/marketing/testimonials#signature-quote), [Product directory footer](/docs/marketing/footers#product-directory-footer) |
 
 ## Studio inquiry
 
-A project brief, asked for in the order people think about one. Service and budget are single choices, so a phone needs few taps.
+A project brief, asked for in the order people think about one. Service and budget are single choices, so a phone needs few taps. Beside the form, at reading size, the answers are written out as the letter the studio will read, with blanks for what is still missing. The card is sized for a finished letter from the start, so typing never moves the page. Once sent, the letter is stamped as received.
 
 <BlockPreview name="contact-studio-inquiry" />
 
 | Detail | Guidance |
 | --- | --- |
 | Best for | Studios and services. |
-| Content | Three to five fields and two or three short notes. |
-| Optional | The notes and any field that is not required. |
-| States | Default, invalid, submitting, sent, and failed. |
+| Content | Three to five fields and two or three short notes. The letter reads the fields named `service`, `scope`, `project`, `name`, and `email`, and lists any others under it. |
+| Optional | The notes, the letter, and any field that is not required. |
+| States | Default, invalid, submitting, sent, and failed. On a phone the letter comes before the form, and the notes after it. The project paragraph shows its first four lines. |
 | Also installs | [Field](/docs/components/field), [Input](/docs/components/input), [Native Select](/docs/components/native-select), [Textarea](/docs/components/textarea) |
 | Goes well with | [Editorial quote grid](/docs/marketing/testimonials#editorial-quote-grid), [Studio footer](/docs/marketing/footers#studio-footer) |
 
@@ -88,6 +88,7 @@ Props you leave out keep the example content. Every block also takes `title`, `d
   <ApiRow name="success" type='{ title: string; description: ReactNode }'>What the visitor reads after sending.</ApiRow>
   <ApiRow name="initialStatus" type='"idle" | "submitting" | "success" | "error"' default='"idle"'>Starts in a given state, for previews and tests.</ApiRow>
   <ApiRow name="details" type='ContactDetail[]'>Contact details, each with a `label` and a link or lines of text.</ApiRow>
+  <ApiRow name="people" type='{ who: CastMember; answers: string; topic?: string }[]'>Who reads the messages. A person whose `topic` matches the chosen option of the field named `topic` gets the message.</ApiRow>
 </ApiTable>
 
 ### ContactDemoRequest
@@ -102,6 +103,8 @@ Props you leave out keep the example content. Every block also takes `title`, `d
   <ApiRow name="steps" type='{ title: string; description: string }[]'>What happens after the form is sent.</ApiRow>
   <ApiRow name="stepsLabel" type='string' default='"What happens next"'>The heading above the steps.</ApiRow>
   <ApiRow name="host" type='MarketingPerson'>Who takes the call.</ApiRow>
+  <ApiRow name="slots" type='{ day: number; hour: number; minute: number }[] | null'>Times offered for the call, in the visitor's time zone. `day` counts working days from tomorrow, starting at 0. Pass `null` to leave the times out.</ApiRow>
+  <ApiRow name="duration" type='number' default='30'>The call's length in minutes, used in the confirmation and the calendar file.</ApiRow>
 </ApiTable>
 
 ### ContactStudioInquiry
@@ -114,6 +117,7 @@ Props you leave out keep the example content. Every block also takes `title`, `d
   <ApiRow name="success" type='{ title: string; description: ReactNode }'>What the visitor reads after sending.</ApiRow>
   <ApiRow name="initialStatus" type='"idle" | "submitting" | "success" | "error"' default='"idle"'>Starts in a given state, for previews and tests.</ApiRow>
   <ApiRow name="notes" type='{ label: string; text: ReactNode }[]'>Two or three short notes on how you work.</ApiRow>
+  <ApiRow name="letterTo" type='string | null' default='"Inês and Rui"'>Who the letter beside the form is addressed to. Pass `null` to leave the letter out.</ApiRow>
 </ApiTable>
 
 ### Field

@@ -187,29 +187,6 @@ const ACCESS: Record<Access, { label: string; short: string; icon: React.Compone
 
 /* -------------------------------------------------------------- Pieces */
 
-/** A small page with a folded corner and the document's type on it. */
-function DocMark({ kind, className }: { kind: string; className?: string }) {
-  return (
-    <span aria-hidden="true" className={cn("relative block h-[34px] w-7 shrink-0", className)}>
-      <svg className="absolute inset-0 size-full" fill="none" viewBox="0 0 28 34">
-        <path
-          d="M4.25.75h14.5l6.5 6.5v22.5a3.5 3.5 0 0 1-3.5 3.5H4.25a3.5 3.5 0 0 1-3.5-3.5V4.25a3.5 3.5 0 0 1 3.5-3.5Z"
-          fill="var(--sheet)"
-          stroke="var(--sheet-edge)"
-          strokeWidth="0.75"
-        />
-        <path d="M18.75.75v4a2.5 2.5 0 0 0 2.5 2.5h4" stroke="var(--sheet-edge)" strokeWidth="0.75" />
-        <rect fill="var(--sheet-line)" height="1.25" rx=".6" width="11" x="5.5" y="10" />
-        <rect fill="var(--sheet-line)" height="1.25" rx=".6" width="15" x="5.5" y="13.25" />
-        <rect fill="var(--sheet-line)" height="1.25" rx=".6" width="9" x="5.5" y="16.5" />
-      </svg>
-      <span className="absolute inset-x-0 bottom-[5px] text-center text-[8.5px] leading-none font-semibold tracking-[0.02em] text-[var(--hui-color-foreground-base-secondary)]">
-        {kind}
-      </span>
-    </span>
-  )
-}
-
 /** In review: a half-filled ring in the accent, as in the documents table. */
 function InReviewIcon() {
   return (
@@ -227,7 +204,7 @@ function PersonMark({ person, size = "4" }: { person: SharePerson; size?: "3" | 
         aria-hidden="true"
         className={cn(
           "flex shrink-0 items-center justify-center rounded-full border border-dashed border-[var(--rule-strong)] font-medium tracking-[0.02em] text-[var(--hui-color-foreground-base-secondary)]",
-          size === "4" ? "size-7 text-[11px]" : "size-6 text-[9.5px]"
+          size === "4" ? "size-7 text-[11px]" : "size-6 text-[10px]"
         )}
       >
         {initials(person.email)}
@@ -239,9 +216,76 @@ function PersonMark({ person, size = "4" }: { person: SharePerson; size?: "3" | 
       aria-hidden="true"
       color={person.color ?? "neutral"}
       size={size}
+      className="[--fallback-font-size:10px]"
     >
       <AvatarFallback>{initials(person.name ?? person.email)}</AvatarFallback>
     </Avatar>
+  )
+}
+
+/**
+ * Who can open the document, drawn as people: a dot for everyone in the
+ * workspace (filled when they can open it) and a last mark for the world
+ * outside, which only fills when the link is public.
+ */
+function Reach({
+  access,
+  people,
+  workspace,
+}: {
+  access: Access
+  people: SharePerson[]
+  workspace: { name: string; members: number }
+}) {
+  const domain = (people.find((person) => person.you)?.email ?? "").split("@")[1] ?? ""
+  const inside = people.filter((person) => domain && person.email.endsWith(`@${domain}`)).length
+  const outside = people.length - inside
+  const members = Math.max(workspace.members, inside)
+  const filled = access === "invited" ? inside : members
+  const world = access === "link"
+  const count =
+    access === "invited"
+      ? `${filled} of ${members} at ${workspace.name.split(" ")[0]}${outside ? `, ${outside} outside` : ""}`
+      : access === "org"
+        ? `All ${members} at ${workspace.name.split(" ")[0]}${outside ? `, ${outside} outside` : ""}`
+        : "Anyone with the link"
+  return (
+    <div className="mb-2.5 flex items-center gap-3 max-sm:hidden">
+      <span aria-hidden="true" className="flex items-center gap-[3px]">
+        {Array.from({ length: members }, (_, index) => (
+          <span
+            key={index}
+            className={cn(
+              "size-2.5 rounded-full motion-safe:transition-[background-color,box-shadow] motion-safe:duration-300",
+              index < filled
+                ? world
+                  ? "bg-[var(--caution)]"
+                  : "bg-[var(--hui-color-foreground-base-primary)]"
+                : "shadow-[inset_0_0_0_1px_var(--rule-strong)]"
+            )}
+            style={{ transitionDelay: `${Math.max(0, index - inside) * 30}ms` }}
+          />
+        ))}
+        {Array.from({ length: outside }, (_, index) => (
+          <span
+            key={`out-${index}`}
+            className={cn(
+              "ms-1.5 size-2.5 rounded-full motion-safe:transition-colors motion-safe:duration-300",
+              world ? "bg-[var(--caution)]" : "bg-[var(--hui-color-foreground-base-secondary)]"
+            )}
+          />
+        ))}
+        <span
+          className={cn(
+            "ms-1.5 h-2.5 w-7 rounded-full motion-safe:transition-colors motion-safe:duration-300",
+            world
+              ? "bg-[var(--caution)]"
+              : "border border-dashed border-[var(--rule-strong)]"
+          )}
+        />
+      </span>
+      <span className="truncate text-[13px] leading-4 text-[var(--hui-color-foreground-base-secondary)] tabular-nums">{count}</span>
+    </div>
   )
 }
 
@@ -548,7 +592,6 @@ export function ShareDialog({
         <div className="flex min-h-0 flex-1 gap-10 overflow-hidden px-4 pt-6 sm:px-10 lg:pt-10">
           <article className="mx-auto flex w-full max-w-[40rem] min-w-0 flex-col gap-5">
             <div className="flex items-start gap-3">
-              <DocMark kind="MSA" className="mt-1" />
               <div className="min-w-0">
                 <h2 id={pageTitleId} data-slot="page-title" className="text-[26px] leading-8 font-medium tracking-[-0.022em]">
                   {documentTitle}
@@ -625,11 +668,10 @@ export function ShareDialog({
           )}
         >
           <div className="flex items-start gap-3 px-5 pt-4 pe-14 sm:px-6 sm:pt-5 sm:pe-14">
-            <DocMark kind="MSA" className="max-sm:hidden" />
             <div className="min-w-0">
               <DialogTitle className="truncate text-[16px] leading-6">Share {documentTitle}</DialogTitle>
               <DialogDescription className="text-[13px] leading-5">
-                {people.length} people have access · {approvedCount} of {approvers.length} approved
+                {people.length} people have access
               </DialogDescription>
             </div>
           </div>
@@ -719,7 +761,7 @@ export function ShareDialog({
                       {(item: Invitee) => (
                         <ComboboxItem key={item.value} value={item}>
                           <span className="flex items-center gap-2.5">
-                            <Avatar size="3" color={item.color ?? "neutral"} aria-hidden="true">
+                            <Avatar size="3" color={item.color ?? "neutral"} aria-hidden="true" className="[--fallback-font-size:10px]">
                               <AvatarFallback>{initials(item.name ?? item.value)}</AvatarFallback>
                             </Avatar>
                             <span className="flex min-w-0 flex-col">
@@ -765,7 +807,7 @@ export function ShareDialog({
                     : `${invalid.length} addresses aren’t complete. Fix or remove them to invite.`}
                 </p>
               ) : (
-                <p id={`${inviteId}-hint`} className={cn(SECONDARY, chips.length === 0 && "max-sm:sr-only")}>
+                <p id={`${inviteId}-hint`} className={cn(SECONDARY, chips.length === 0 && "sr-only")}>
                   {outside.length > 0
                     ? `${outside.length === 1 ? outside[0].value : `${outside.length} people`} ${outside.length === 1 ? "is" : "are"} outside Harrow and will get an email invite.`
                     : chips.length > 0
@@ -833,7 +875,7 @@ export function ShareDialog({
                 onValueChange={(next: string[]) => {
                   if (next[0]) chooseAccess(next[0] as Access)
                 }}
-                className="w-full gap-0.5 rounded-[11px] border-0 bg-[var(--wash)] p-[3px] shadow-none [&>*]:flex-1"
+                className="w-full gap-0.5 rounded-[10px] border-0 bg-[var(--wash)] p-[3px] shadow-none [&>*]:flex-1"
               >
                 {(Object.keys(ACCESS) as Access[]).map((value) => {
                   const Icon = ACCESS[value].icon
@@ -858,6 +900,7 @@ export function ShareDialog({
                   consequence.tone === "caution" ? "bg-[var(--caution-wash)]" : "bg-[var(--wash)]"
                 )}
               >
+                <Reach access={access} people={people} workspace={workspace} />
                 <p id={consequenceId} aria-live="polite" className="text-[13px] leading-5 text-pretty">
                   {consequence.text}
                 </p>

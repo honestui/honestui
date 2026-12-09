@@ -8,7 +8,7 @@ Customer quotes, with the person's name, role, and company. If you have no photo
 
 ## Signature quote
 
-One quote at full size. The opening quotation mark sits outside the text, so every line starts at the same edge.
+One quote set large beside the customer's photo, which runs off the page edge. The photo is left whole; the sign-off the quote talks about sits under the quote, beside the person who said it, so pointing at, focusing, or tapping the claim in the quote lights up the people it names. The opening quotation mark sits outside the text, so every line starts at the same edge.
 
 <BlockPreview name="testimonials-signature-quote" />
 
@@ -16,12 +16,13 @@ One quote at full size. The opening quotation mark sits outside the text, so eve
 | --- | --- |
 | Best for | The point where a page needs a pause. |
 | Content | A quote of 20 to 35 words. |
-| Optional | The image and the logo. Without an image the quote takes the full width. |
+| Optional | The image, the logo, the `claim` and the `record`. Without an image the quote takes the full width and the record is left out. |
+| States | The claim is a toggle: tapping it keeps the people lit. The change is a short fade, and instant with reduced motion. |
 | Goes well with | [Asymmetric feature grid](/docs/marketing/features#asymmetric-feature-grid), [Three plans with annual billing](/docs/marketing/pricing#three-plans-with-annual-billing) |
 
 ## Editorial quote grid
 
-Three quotes that keep their natural lengths. Logos share the top line and names share the bottom line.
+Three quotes on one grid. The chosen quote leads across seven columns at display size, with the claim in it marked and the record behind it underneath: three dated entries from the history Recto kept. The other two wait in the margin column, and choosing one moves it into the lead.
 
 <BlockPreview name="testimonials-editorial-grid" />
 
@@ -29,12 +30,13 @@ Three quotes that keep their natural lengths. Logos share the top line and names
 | --- | --- |
 | Best for | Three customers with different things to say. |
 | Content | Three quotes of 15 to 35 words. Let one be short. |
-| Optional | The description and the logos. |
+| Optional | The description, the logos, and a `claim` and `record` on each quote. Without records the grid is still. |
+| States | The first quote with a record starts chosen. The others step back to a softer ink and come forward on hover. On a phone the quotes stay in order and the record opens under its own quote. The record is announced when it changes. |
 | Goes well with | [Divided customer grid](/docs/marketing/logos#divided-customer-grid), [Centered questions](/docs/marketing/faqs#centered-questions) |
 
 ## Customer story with results
 
-Logos work as tabs. Each story has a quote, a person, a picture, and one measured outcome with its period. Every story keeps its place, so nothing below the section moves.
+Logos work as tabs. Each story has a quote, a person, a picture, and one measured outcome with its period, its numbers set at display size. Every story keeps its place, so nothing below the section moves.
 
 <BlockPreview name="testimonials-customer-stories" />
 
@@ -49,7 +51,7 @@ Logos work as tabs. Each story has a quote, a person, a picture, and one measure
 
 ## Scrolling quote wall
 
-Columns of quote cards drift up and down at a reading pace inside a window ruled top and bottom. They stop under the pointer or keyboard focus, and a Pause button stops them until it is pressed again.
+Columns of quote cards drift up and down at a reading pace inside a flat panel, under a bar that holds one Pause button. They stop under the pointer or keyboard focus, and a Pause button stops them until it is pressed again.
 
 <BlockPreview name="testimonials-quote-wall" />
 
@@ -58,11 +60,11 @@ Columns of quote cards drift up and down at a reading pace inside a window ruled
 | Best for | Showing breadth: many short endorsements from different roles and companies. |
 | Content | Nine or more quotes of mixed length, each with a name, role and company. |
 | Optional | Portraits on each person. Without one, their initials are shown. |
-| States | Three columns on a wide screen, two on a tablet, one on a phone. Motion stops on hover, focus, or the Pause button. With reduced motion the columns are still and the window scrolls like any other box. |
+| States | Cards pass under the inset, rounded edge of the window, with no rule and no fade. Three columns on a wide screen, two on a tablet, one on a phone. Motion stops on hover, focus, or the Pause button. With reduced motion the columns are still and the window scrolls like any other box. |
 
 ## Quote card stack
 
-Quotes on a stack of cards beside the heading. Swipe or drag the top card away, use the arrow keys on the focused stack, or step with the buttons and their counter.
+Quotes set large on a wide stack of cards, under the heading. Beside the stack, an index of everyone quoted: choose a name to bring their card to the top. Swipe or drag the top card away, use the arrow keys on the focused stack, or step with the buttons. On a phone the index is left out and the buttons sit under the stack with a counter.
 
 <BlockPreview name="testimonials-card-stack" />
 
@@ -70,12 +72,12 @@ Quotes on a stack of cards beside the heading. Swipe or drag the top card away, 
 | --- | --- |
 | Best for | A handful of strong quotes, each given the full card and a large type size. |
 | Content | Four to eight quotes of one to three sentences, each with a person and their company's logo. |
-| Optional | A description under the heading. |
-| States | The counter is announced when it changes. Two cards show behind the top one. With reduced motion the cards swap with a short fade and cannot be dragged. |
+| Optional | A description, set above the index. |
+| States | The chosen name in the index is marked. The counter is announced when it changes. Two cards show behind the top one. With reduced motion the cards swap with a short fade and cannot be dragged. |
 
 ## Quote that reads on scroll
 
-One long client quote, set large across nine columns. As it scrolls up the screen its words darken one by one, and it is fully dark by the time it reaches the middle.
+One long client quote, set large across nine columns, with the speaker in the margin beside its last line. As it scrolls up the screen its words darken one by one, and it is fully dark by the time it reaches the middle.
 
 <BlockPreview name="testimonials-scroll-highlight" />
 
@@ -111,12 +113,14 @@ Props you leave out keep the example content. The grid and the stories also take
   <ApiRow name="person" type='MarketingPerson'>Who said it.</ApiRow>
   <ApiRow name="logo" type='MarketingLogo'>The customer’s logo.</ApiRow>
   <ApiRow name="image" type='MarketingImage | null'>The customer’s place or product. Pass `null` to leave it out.</ApiRow>
+  <ApiRow name="claim" type='string'>Words copied exactly from a plain-text `quote`. Pointing at them lights up the `named` signers on the record.</ApiRow>
+  <ApiRow name="record" type='SignatureRecord | null'>The sign-off shown beside the person, when there is an image: a `title`, `meta`, `signers` (`name`, `role`, `at`, and `named` for the people the claim is about) and an optional `footer`, left out of the example. Pass `null` for the photo alone.</ApiRow>
 </ApiTable>
 
 ### TestimonialsEditorialGrid
 
 <ApiTable>
-  <ApiRow name="testimonials" type='GridTestimonial[]'>Three, each with a `quote`, `person`, and optional `logo`.</ApiRow>
+  <ApiRow name="testimonials" type='GridTestimonial[]'>Three, each with a `quote`, `person`, and optional `logo`, `claim` and `record`. `claim` is words copied exactly from the quote. `record` has a `title` and three `events`, each with `at` and `text`.</ApiRow>
 </ApiTable>
 
 ### TestimonialsCustomerStories
@@ -140,7 +144,7 @@ Props you leave out keep the example content. The grid and the stories also take
 
 <ApiTable>
   <ApiRow name="title" type='ReactNode'>The section heading.</ApiRow>
-  <ApiRow name="description" type='ReactNode'>A short paragraph under the heading.</ApiRow>
+  <ApiRow name="description" type='ReactNode'>A short paragraph beside the stack, above the index.</ApiRow>
   <ApiRow name="quotes" type='StackQuote[]'>Each has a `quote`, a `person` and a `logo`. Quotes of one to three sentences fit the card best.</ApiRow>
   <ApiRow name="id" type='string'>An anchor for links within the page.</ApiRow>
   <ApiRow name="className" type='string'>Classes for the section.</ApiRow>

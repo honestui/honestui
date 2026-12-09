@@ -33,7 +33,7 @@ const RESULTS: { title: string; before: string; match: string; after: string; st
 function SearchResultsScene() {
   return (
     <SceneRoot>
-      <div className="flex h-12 items-center gap-3 border-b-[0.5px] border-(--mkt-line) px-4">
+      <div className="flex h-12 items-center gap-3 border-b border-(--mkt-line) px-4">
         <SearchIcon className="size-4 text-(--mkt-ink-soft)" strokeWidth={1.5} />
         <span>
           refund within 5 days
@@ -46,8 +46,8 @@ function SearchResultsScene() {
           key={result.title}
           className={
             index === 0
-              ? "border-b-[0.5px] border-(--mkt-line) bg-(--mkt-frame-inset) px-4 py-3"
-              : "border-b-[0.5px] border-(--mkt-line) px-4 py-3 last:border-b-0"
+              ? "border-b border-(--mkt-line) bg-(--mkt-frame-inset) px-4 py-3"
+              : "border-b border-(--mkt-line) px-4 py-3 last:border-b-0"
           }
         >
           <div className="flex items-center gap-2">

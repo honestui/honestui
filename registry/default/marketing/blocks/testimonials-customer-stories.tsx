@@ -84,6 +84,23 @@ const DEFAULT_STORIES: CustomerStory[] = [
   },
 ]
 
+/** Numbers at display size; the words around them smaller and softer. */
+function Figure({ value }: { value: string }) {
+  return (
+    <span className="block font-(family-name:--mkt-font-display) text-[clamp(2.5rem,1.9rem+2vw,3.5rem)] leading-none tracking-[-0.045em] text-(--mkt-ink) tabular-nums [font-weight:var(--mkt-weight-display)]">
+      {value.split(/(\d[\d,.]*)/).map((part, index) =>
+        /^\d/.test(part) ? (
+          <span key={index}>{part}</span>
+        ) : part ? (
+          <span key={index} className="text-[0.42em] tracking-[-0.015em] text-(--mkt-ink-soft)">
+            {part}
+          </span>
+        ) : null
+      )}
+    </span>
+  )
+}
+
 /**
  * Logos choose the story. Every story keeps its place in the grid, so the
  * section has the height of the longest one and nothing below it moves.
@@ -106,16 +123,16 @@ export function TestimonialsCustomerStories({
           <TabsList
             variant="plain"
             aria-label="Customer stories"
-            className="justify-start gap-0! overflow-x-auto border-b-[0.5px] border-(--mkt-line-strong) [scrollbar-width:none]"
+            className="justify-start gap-0! overflow-x-auto border-b border-(--mkt-line) [scrollbar-width:none]"
             indicatorClassName="bg-(--mkt-ink)!"
           >
             {stories.map((story) => (
               <TabsTab
                 key={story.id}
                 value={story.id}
-                className="h-16 min-w-max flex-1! justify-start px-0 pe-6 opacity-70 transition-opacity duration-200 hover:opacity-100 data-active:opacity-100 sm:pe-10 sm:h-18"
+                className="h-16 min-w-max flex-1! justify-start px-0 pe-6 opacity-70 transition-opacity duration-200 ease-(--mkt-ease) hover:opacity-100 data-active:opacity-100 sm:pe-10 sm:h-18"
               >
-                <LogoItem logo={story.logo} className="max-sm:[zoom:0.88]" />
+                <LogoItem logo={story.logo} className="max-sm:[zoom:0.88] lg:[zoom:1.15]" />
               </TabsTab>
             ))}
           </TabsList>
@@ -136,20 +153,18 @@ export function TestimonialsCustomerStories({
                 />
                 <figure className="m-0 flex flex-col gap-8 lg:col-span-6 lg:justify-between lg:py-1">
                   <blockquote className="m-0">
-                    <p className="mkt-quote [font-size:clamp(1.375rem,1.1rem+1.1vw,2rem)] text-(--mkt-ink)">
+                    <p className="mkt-quote -indent-[0.42em] [font-size:clamp(1.5rem,1.1rem+1.4vw,2.25rem)] leading-[1.18] text-(--mkt-ink) [hanging-punctuation:first] supports-[hanging-punctuation:first]:indent-0">
                       “{story.quote}”
                     </p>
                   </blockquote>
                   <figcaption>
                     <PersonAttribution person={story.person} />
                     {(story.outcome || story.link) && (
-                      <div className="mt-8 flex flex-wrap items-end justify-between gap-x-8 gap-y-4 border-t-[0.5px] border-(--mkt-line-strong) pt-5">
+                      <div className="mt-10 flex flex-wrap items-end justify-between gap-x-8 gap-y-4">
                         {story.outcome && (
                           <p className="m-0">
-                            <span className="block text-[1.25rem] leading-7 tracking-[-0.02em] tabular-nums [font-weight:500]">
-                              {story.outcome.value}
-                            </span>
-                            <span className="mkt-meta block">{story.outcome.label}</span>
+                            <Figure value={story.outcome.value} />
+                            <span className="mkt-meta mt-2 block">{story.outcome.label}</span>
                           </p>
                         )}
                         {story.link && <TextLink link={story.link} />}

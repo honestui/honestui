@@ -158,7 +158,7 @@ const INVITES: TeamInvite[] = [
 
 /** Page-scoped colors, the same set the other Recto blocks use. */
 const TOKENS =
-  "[--caution:#a85400] [--card:0_0_0_0.5px_rgb(0_0_0/0.06),0_1px_2px_rgb(0_0_0/0.03),0_16px_32px_-24px_rgb(0_0_0/0.12)] [--float:0_0_0_0.5px_rgb(0_0_0/0.09),0_2px_6px_rgb(0_0_0/0.05),0_16px_40px_-12px_rgb(0_0_0/0.28)] [--rule:rgb(0_0_0/0.08)] [--rule-strong:rgb(0_0_0/0.22)] [--wash:#f5f5f6] [--field:#ffffff] [--sheet:#ffffff] [--sheet-edge:rgb(0_0_0/0.2)] [--sheet-line:rgb(0_0_0/0.15)] [--seat-open:rgb(0_0_0/0.14)] [--bar:#1b1b1d] [--bar-ink:#ffffff] [--bar-dim:rgb(255_255_255/0.66)] [--bar-hover:rgb(255_255_255/0.1)] [--hover:color-mix(in_oklch,var(--hui-color-foreground-base-primary)_3.5%,var(--hui-color-background-base-primary))] [--picked:color-mix(in_oklch,var(--hui-color-background-accent-emphasis)_8%,var(--wash))] [--caution-wash:color-mix(in_oklch,var(--caution)_6%,var(--wash))] dark:[--caution:#ffb454] dark:[--card:inset_0_0_0_0.5px_rgb(255_255_255/0.08)] dark:[--float:inset_0_0_0_0.5px_rgb(255_255_255/0.12),0_16px_40px_-12px_rgb(0_0_0/0.7)] dark:[--rule:rgb(255_255_255/0.09)] dark:[--rule-strong:rgb(255_255_255/0.28)] dark:[--wash:#1e1e20] dark:[--field:#151516] dark:[--sheet:#1d1d1f] dark:[--sheet-edge:rgb(255_255_255/0.22)] dark:[--sheet-line:rgb(255_255_255/0.16)] dark:[--seat-open:rgb(255_255_255/0.16)] dark:[--bar:#2b2b2e] dark:[--hover:color-mix(in_oklch,var(--hui-color-foreground-base-primary)_4.5%,var(--hui-color-background-base-primary))] dark:[--picked:color-mix(in_oklch,var(--hui-color-background-accent-emphasis)_18%,var(--wash))] dark:[--caution-wash:color-mix(in_oklch,var(--caution)_10%,var(--wash))]"
+  "[--caution:#a85400] [--card:0_0_0_0.5px_rgb(0_0_0/0.06),0_1px_2px_rgb(0_0_0/0.03),0_16px_32px_-24px_rgb(0_0_0/0.12)] [--float:0_0_0_0.5px_rgb(0_0_0/0.09),0_2px_6px_rgb(0_0_0/0.05),0_16px_40px_-12px_rgb(0_0_0/0.2)] [--rule:rgb(0_0_0/0.08)] [--rule-strong:rgb(0_0_0/0.22)] [--wash:#f5f5f6] [--field:#ffffff] [--sheet:#ffffff] [--sheet-edge:rgb(0_0_0/0.2)] [--sheet-line:rgb(0_0_0/0.15)] [--seat-open:rgb(0_0_0/0.14)] [--bar:#1b1b1d] [--bar-ink:#ffffff] [--bar-dim:rgb(255_255_255/0.66)] [--bar-hover:rgb(255_255_255/0.1)] [--hover:color-mix(in_oklch,var(--hui-color-foreground-base-primary)_3.5%,var(--hui-color-background-base-primary))] [--picked:color-mix(in_oklch,var(--hui-color-background-accent-emphasis)_8%,var(--wash))] [--caution-wash:color-mix(in_oklch,var(--caution)_6%,var(--wash))] dark:[--caution:#ffb454] dark:[--card:inset_0_0_0_0.5px_rgb(255_255_255/0.08)] dark:[--float:inset_0_0_0_0.5px_rgb(255_255_255/0.14),0_16px_40px_-12px_rgb(0_0_0/0.7)] dark:[--rule:rgb(255_255_255/0.09)] dark:[--rule-strong:rgb(255_255_255/0.28)] dark:[--wash:#1e1e20] dark:[--field:#151516] dark:[--sheet:#1d1d1f] dark:[--sheet-edge:rgb(255_255_255/0.22)] dark:[--sheet-line:rgb(255_255_255/0.16)] dark:[--seat-open:rgb(255_255_255/0.16)] dark:[--bar:#2b2b2e] dark:[--hover:color-mix(in_oklch,var(--hui-color-foreground-base-primary)_4.5%,var(--hui-color-background-base-primary))] dark:[--picked:color-mix(in_oklch,var(--hui-color-background-accent-emphasis)_18%,var(--wash))] dark:[--caution-wash:color-mix(in_oklch,var(--caution)_10%,var(--wash))]"
 
 const SECONDARY = "text-[13px] leading-5 text-[var(--hui-color-foreground-base-secondary)]"
 
@@ -225,7 +225,7 @@ const LATE_AFTER = 5
 /** A small page with a folded corner and the document's type on it. */
 function DocMark({ kind, className }: { kind: string; className?: string }) {
   return (
-    <span aria-hidden="true" className={cn("relative block h-[28px] w-[23px] shrink-0", className)}>
+    <span aria-hidden="true" className={cn("relative block h-[34px] w-7 shrink-0", className)}>
       <svg className="absolute inset-0 size-full" fill="none" viewBox="0 0 28 34">
         <path
           d="M4.25.75h14.5l6.5 6.5v22.5a3.5 3.5 0 0 1-3.5 3.5H4.25a3.5 3.5 0 0 1-3.5-3.5V4.25a3.5 3.5 0 0 1 3.5-3.5Z"
@@ -237,7 +237,7 @@ function DocMark({ kind, className }: { kind: string; className?: string }) {
         <rect fill="var(--sheet-line)" height="1.5" rx=".75" width="11" x="5.5" y="10" />
         <rect fill="var(--sheet-line)" height="1.5" rx=".75" width="15" x="5.5" y="13.5" />
       </svg>
-      <span className="absolute inset-x-0 bottom-[4px] text-center text-[7px] leading-none font-semibold tracking-[0.02em] text-[var(--hui-color-foreground-base-secondary)]">
+      <span className="absolute inset-x-0 bottom-[5px] text-center text-[10px] leading-none font-medium tracking-[-0.04em] text-[var(--hui-color-foreground-base-secondary)]">
         {kind}
       </span>
     </span>
@@ -621,9 +621,6 @@ export function TeamMembers({
   )
   const shownInvites = invites.filter((invite) => !q || invite.email.includes(q) || invite.role.toLowerCase().includes(q))
 
-  const waitingTotal = members.reduce((sum, member) => sum + (member.waiting?.length ?? 0), 0)
-  const waitingPeople = members.filter((member) => member.waiting?.length).length
-  const oldestAll = members.reduce((max, member) => Math.max(max, oldest(member.waiting ?? [], today)), 0)
 
   const sendLabel =
     overBy > 0
@@ -715,7 +712,7 @@ export function TeamMembers({
             <div
               onClick={() => inputRef.current?.focus()}
               className={cn(
-                "flex min-h-10 w-full cursor-text flex-wrap items-center gap-1 rounded-[10px] border-[0.5px] bg-[var(--field)] p-1 shadow-[var(--hui-shadow-feather)] focus-within:border-[var(--hui-color-border-accent-emphasis)] focus-within:shadow-[var(--hui-focus-ring-field)] motion-safe:[transition:var(--hui-transition-interactive)]",
+                "flex min-h-9 w-full cursor-text flex-wrap items-center gap-1 rounded-[10px] border bg-[var(--field)] p-[3px] shadow-[var(--hui-shadow-feather)] focus-within:border-[var(--hui-color-border-accent-emphasis)] focus-within:shadow-[var(--hui-focus-ring-field)] motion-safe:[transition:var(--hui-transition-interactive)]",
                 bad.length
                   ? "border-[var(--hui-color-border-danger-emphasis)]"
                   : "border-[var(--hui-color-border-field,var(--hui-color-border-base-tertiary))]"
@@ -728,7 +725,7 @@ export function TeamMembers({
                   <span
                     key={chip}
                     className={cn(
-                      "inline-flex h-7 max-w-full items-center gap-1.5 rounded-[7px] ps-1 pe-0.5 text-[13px]",
+                      "inline-flex h-7 max-w-full items-center gap-1.5 rounded-[8px] ps-1 pe-0.5 text-[13px]",
                       problem
                         ? "bg-[var(--hui-color-background-danger-primary)] text-[var(--hui-color-foreground-danger-primary)]"
                         : "bg-[var(--wash)]"
@@ -737,7 +734,7 @@ export function TeamMembers({
                     <span
                       aria-hidden="true"
                       className={cn(
-                        "flex size-5 shrink-0 items-center justify-center rounded-full text-[9px] font-medium tracking-[0.02em]",
+                        "flex size-5 shrink-0 items-center justify-center rounded-full text-[10px] font-medium tracking-[0.02em]",
                         problem
                           ? "border border-dashed border-current"
                           : over
@@ -756,7 +753,7 @@ export function TeamMembers({
                         setChips((current) => current.filter((item) => item !== chip))
                         inputRef.current?.focus()
                       }}
-                      className="inline-flex size-6 shrink-0 cursor-pointer items-center justify-center rounded-[5px] outline-none hover:bg-[var(--hui-color-background-neutral-secondary)] focus-visible:[outline:var(--hui-focus-ring)]"
+                      className="inline-flex size-6 shrink-0 cursor-pointer items-center justify-center rounded-[6px] outline-none hover:bg-[var(--hui-color-background-neutral-secondary)] focus-visible:[outline:var(--hui-focus-ring)]"
                     >
                       <XIcon aria-hidden="true" className="size-3" />
                     </button>
@@ -813,9 +810,9 @@ export function TeamMembers({
               label="Role for the people you invite"
               value={role}
               onChange={setRole}
-              className="min-h-10 w-[8.5rem] rounded-[10px] bg-[var(--field)] max-sm:flex-1"
+              className="min-h-9 w-[8.5rem] rounded-[10px] bg-[var(--field)] max-sm:flex-1"
             />
-            <Button type="submit" className="min-h-10 rounded-[10px]">
+            <Button type="submit" className="min-h-9 rounded-[10px]">
               {sendLabel}
             </Button>
           </div>
@@ -838,7 +835,7 @@ export function TeamMembers({
             ) : ready.length > 0 ? (
               `${plural(ready.length, "invitation")} as ${role}, open until ${shortDate(addDays(today, inviteDays))}. Each holds a seat until it's accepted.`
             ) : (
-              `Separate addresses with commas or spaces. Invitations stay open for ${inviteDays} days.`
+              `Invitations stay open for ${inviteDays} days.`
             )}
           </p>
         </div>
@@ -850,18 +847,6 @@ export function TeamMembers({
           <h3 id={listId} data-slot="section-title" className="text-[15px] leading-6 font-medium tracking-[-0.01em]">
             People <span className="font-normal tabular-nums text-[var(--hui-color-foreground-base-secondary)]">{members.length}</span>
           </h3>
-          <p className={SECONDARY}>
-            {waitingTotal > 0 ? (
-              <>
-                {plural(waitingTotal, "document")} waiting on {plural(waitingPeople, "person", "people")} ·{" "}
-                <span className={cn(oldestAll >= LATE_AFTER && "text-[var(--caution)]")}>
-                  oldest {plural(oldestAll, "day")}
-                </span>
-              </>
-            ) : (
-              "Nothing is waiting on anyone."
-            )}
-          </p>
         </div>
         <InputGroup className="h-8 w-60 max-sm:w-full">
           <InputGroupAddon>
@@ -929,7 +914,7 @@ export function TeamMembers({
                       aria-expanded={expanded}
                       aria-controls={expanded ? detailId : undefined}
                       onClick={() => toggleOpen(member.id)}
-                      className="group/wait -ms-1.5 inline-flex h-7 max-w-full cursor-pointer items-center gap-1 rounded-[7px] px-1.5 text-[13px] leading-5 outline-none hover:bg-[var(--hui-color-background-base-primary-hover)] focus-visible:[outline:var(--hui-focus-ring)]"
+                      className="group/wait -ms-1.5 inline-flex h-7 max-w-full cursor-pointer items-center gap-1 rounded-[8px] px-1.5 text-[13px] leading-5 outline-none hover:bg-[var(--hui-color-background-base-primary-hover)] focus-visible:[outline:var(--hui-focus-ring)]"
                     >
                       <span className="truncate">
                         Approving {waiting.length}
@@ -1103,7 +1088,7 @@ export function TeamMembers({
             <button
               type="button"
               onClick={() => setQuery("")}
-              className="cursor-pointer rounded-[4px] font-medium text-[var(--hui-color-foreground-base-primary)] underline underline-offset-2 outline-none focus-visible:[outline:var(--hui-focus-ring)]"
+              className="cursor-pointer rounded-[6px] font-medium text-[var(--hui-color-foreground-base-primary)] underline underline-offset-2 outline-none focus-visible:[outline:var(--hui-focus-ring)]"
             >
               Show everyone
             </button>
@@ -1147,7 +1132,7 @@ export function TeamMembers({
                     </div>
                   </div>
                   <span className={cn("max-md:hidden", SECONDARY)}>{canApprove(invite.role) ? "Approves once joined" : ""}</span>
-                  <span className={cn("max-lg:hidden", SECONDARY)}>Not joined yet</span>
+                  <span aria-hidden="true" className="max-lg:hidden" />
                   <div className="flex items-center max-md:justify-end">
                     <RoleSelect
                       quiet

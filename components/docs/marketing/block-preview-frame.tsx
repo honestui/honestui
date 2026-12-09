@@ -42,7 +42,22 @@ export function BlockPreviewFrame({ title, views, fixedHeight, actions }: BlockP
     return () => observer.disconnect();
   }, []);
 
+  // The frame follows the block only while it loads (fonts, images, a first
+  // layout pass). After that its height stays put, so opening a question or a
+  // panel scrolls inside the preview instead of resizing it.
+  const settled = React.useRef(false);
+  const settleTimer = React.useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  const settleSoon = React.useCallback(() => {
+    settled.current = false;
+    clearTimeout(settleTimer.current);
+    settleTimer.current = setTimeout(() => {
+      settled.current = true;
+    }, 1500);
+  }, []);
+  React.useEffect(() => () => clearTimeout(settleTimer.current), []);
+
   const measure = React.useCallback(() => {
+    if (settled.current) return;
     const root = frameRef.current?.contentDocument?.getElementById("top");
     if (!root) return;
     // The preview fills its own viewport, so read the blocks inside it.
@@ -63,19 +78,21 @@ export function BlockPreviewFrame({ title, views, fixedHeight, actions }: BlockP
   }, [key]);
 
   React.useEffect(() => {
-    // The frame keeps its document when only its width changes.
+    // The frame keeps its document when only its width changes, so measure
+    // again for the new device before settling.
+    settleSoon();
     const timer = setTimeout(measure, 350);
     return () => clearTimeout(timer);
-  }, [measure]);
+  }, [measure, settleSoon]);
 
-  // Follow the block as it changes height (a row added, a section opened), so
-  // the whole block always shows and the frame never needs a scrollbar.
+  // Follow the block while it settles after loading.
   const observerRef = React.useRef<ResizeObserver | null>(null);
   const measureRef = React.useRef(measure);
   React.useEffect(() => {
     measureRef.current = measure;
   }, [measure]);
   const watch = React.useCallback(() => {
+    settleSoon();
     measure();
     observerRef.current?.disconnect();
     const frameWindow = frameRef.current?.contentWindow as (Window & typeof globalThis) | null | undefined;
@@ -84,7 +101,7 @@ export function BlockPreviewFrame({ title, views, fixedHeight, actions }: BlockP
     const observer = new frameWindow.ResizeObserver(() => measureRef.current());
     for (const child of Array.from(root.children)) observer.observe(child);
     observerRef.current = observer;
-  }, [measure]);
+  }, [measure, settleSoon]);
   React.useEffect(() => () => observerRef.current?.disconnect(), []);
 
   const width = WIDTH[device];

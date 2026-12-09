@@ -212,7 +212,7 @@ const EVENTS: RecordEvent[] = [
 
 /** Page-scoped colors, the same set the house examples use. */
 const TOKENS =
-  "[--caution:#a85400] [--card:0_0_0_0.5px_rgb(0_0_0/0.07),0_1px_2px_rgb(0_0_0/0.04),0_16px_32px_-24px_rgb(0_0_0/0.14)] [--float:0_0_0_0.5px_rgb(0_0_0/0.09),0_2px_6px_rgb(0_0_0/0.05),0_16px_40px_-12px_rgb(0_0_0/0.28)] [--face:#ffffff] [--rule:rgb(0_0_0/0.08)] [--wash:#f5f5f6] [--quote:#f5f5f6] [--chip:#f3f3f4] [--tab:#ffffff] [--sheet:#ffffff] [--sheet-edge:rgb(0_0_0/0.2)] [--sheet-line:rgb(0_0_0/0.15)] [--future:rgb(0_0_0/0.22)] [--hover:color-mix(in_oklch,var(--hui-color-foreground-base-primary)_4%,var(--wash))] [--picked:color-mix(in_oklch,var(--hui-color-background-accent-emphasis)_12%,transparent)] dark:[--caution:#ffb454] dark:[--card:inset_0_0_0_0.5px_rgb(255_255_255/0.09)] dark:[--float:inset_0_0_0_0.5px_rgb(255_255_255/0.12),0_16px_40px_-12px_rgb(0_0_0/0.7)] dark:[--face:#1d1d1f] dark:[--rule:rgb(255_255_255/0.09)] dark:[--wash:#1b1b1d] dark:[--quote:#1f1f21] dark:[--chip:#222224] dark:[--tab:#1e1e20] dark:[--sheet:#262628] dark:[--sheet-edge:rgb(255_255_255/0.22)] dark:[--sheet-line:rgb(255_255_255/0.16)] dark:[--future:rgb(255_255_255/0.24)] dark:[--hover:color-mix(in_oklch,var(--hui-color-foreground-base-primary)_6%,var(--wash))] dark:[--picked:color-mix(in_oklch,var(--hui-color-background-accent-emphasis)_26%,transparent)]"
+  "[--caution:#a85400] [--card:0_0_0_0.5px_rgb(0_0_0/0.06),0_1px_2px_rgb(0_0_0/0.03),0_16px_32px_-24px_rgb(0_0_0/0.12)] [--float:0_0_0_0.5px_rgb(0_0_0/0.09),0_2px_6px_rgb(0_0_0/0.05),0_16px_40px_-12px_rgb(0_0_0/0.2)] [--face:#ffffff] [--rule:rgb(0_0_0/0.08)] [--wash:#f5f5f6] [--quote:#f5f5f6] [--chip:#f3f3f4] [--tab:#ffffff] [--sheet:#ffffff] [--sheet-edge:rgb(0_0_0/0.2)] [--sheet-line:rgb(0_0_0/0.15)] [--future:rgb(0_0_0/0.22)] [--hover:color-mix(in_oklch,var(--hui-color-foreground-base-primary)_4%,var(--wash))] [--picked:color-mix(in_oklch,var(--hui-color-background-accent-emphasis)_12%,transparent)] dark:[--caution:#ffb454] dark:[--card:inset_0_0_0_0.5px_rgb(255_255_255/0.08)] dark:[--float:inset_0_0_0_0.5px_rgb(255_255_255/0.14),0_16px_40px_-12px_rgb(0_0_0/0.7)] dark:[--face:#1d1d1f] dark:[--rule:rgb(255_255_255/0.09)] dark:[--wash:#1b1b1d] dark:[--quote:#1f1f21] dark:[--chip:#222224] dark:[--tab:#1e1e20] dark:[--sheet:#262628] dark:[--sheet-edge:rgb(255_255_255/0.22)] dark:[--sheet-line:rgb(255_255_255/0.16)] dark:[--future:rgb(255_255_255/0.24)] dark:[--hover:color-mix(in_oklch,var(--hui-color-foreground-base-primary)_6%,var(--wash))] dark:[--picked:color-mix(in_oklch,var(--hui-color-background-accent-emphasis)_26%,transparent)]"
 
 const SECONDARY = "text-[13px] leading-5 text-[var(--hui-color-foreground-base-secondary)]"
 
@@ -279,37 +279,6 @@ const WORDS: Record<string, string> = {
 
 /* -------------------------------------------------------------- Pieces */
 
-/** A small page with a folded corner and the document's type on it. */
-function DocMark({ kind, size = "md", className }: { kind: string; size?: "md" | "lg"; className?: string }) {
-  return (
-    <span
-      aria-hidden="true"
-      className={cn("relative block shrink-0", size === "lg" ? "h-[51px] w-[42px]" : "h-[34px] w-7", className)}
-    >
-      <svg className="absolute inset-0 size-full" fill="none" viewBox="0 0 28 34">
-        <path
-          d="M4.25.75h14.5l6.5 6.5v22.5a3.5 3.5 0 0 1-3.5 3.5H4.25a3.5 3.5 0 0 1-3.5-3.5V4.25a3.5 3.5 0 0 1 3.5-3.5Z"
-          fill="var(--sheet)"
-          stroke="var(--sheet-edge)"
-          strokeWidth={size === "lg" ? 0.55 : 0.75}
-        />
-        <path d="M18.75.75v4a2.5 2.5 0 0 0 2.5 2.5h4" stroke="var(--sheet-edge)" strokeWidth={size === "lg" ? 0.55 : 0.75} />
-        <rect fill="var(--sheet-line)" height="1.25" rx=".6" width="11" x="5.5" y="10" />
-        <rect fill="var(--sheet-line)" height="1.25" rx=".6" width="15" x="5.5" y="13.25" />
-        <rect fill="var(--sheet-line)" height="1.25" rx=".6" width="9" x="5.5" y="16.5" />
-      </svg>
-      <span
-        className={cn(
-          "absolute inset-x-0 text-center leading-none font-semibold tracking-[0.02em] text-[var(--hui-color-foreground-base-secondary)]",
-          size === "lg" ? "bottom-[8px] text-[11px]" : "bottom-[5px] text-[8.5px]"
-        )}
-      >
-        {kind}
-      </span>
-    </span>
-  )
-}
-
 /** The stage as a small status glyph, filled further along the pipeline. */
 function StageIcon({ stage, className }: { stage: RecordStage; className?: string }) {
   const common = cn("size-3.5 shrink-0", className)
@@ -370,7 +339,7 @@ function Face({
       color={state === "approved" ? (colors.get(name) ?? "neutral") : "neutral"}
       size={size}
       className={cn(
-        "motion-safe:transition-[box-shadow,background-color] motion-safe:duration-200",
+        "[--fallback-font-size:10px] motion-safe:transition-[box-shadow,background-color] motion-safe:duration-200",
         state === "queued" && "text-[var(--hui-color-foreground-base-secondary)]",
         state === "changes" &&
           "shadow-[0_0_0_2px_var(--ring-gap,var(--hui-color-background-base-primary)),0_0_0_3.5px_var(--caution)]",
@@ -420,7 +389,6 @@ function stationsFor(doc: RecordDocument, today: string, me: string): Station[] 
         key: approval.name,
         title: approval.name,
         meta: `Approved ${dayDate(approval.since ?? today)}`,
-        extra: approval.rounds ? `After ${approval.rounds === 1 ? "one round" : `${approval.rounds} rounds`} of changes` : undefined,
         state: "done",
         approval,
         took: approval.asked && approval.since ? span(days(approval.asked, approval.since)) : undefined,
@@ -562,7 +530,7 @@ function Journey({
                 {nextSeg && stations[index + 1].took && (
                   <span
                     className={cn(
-                      "absolute start-[calc(50%+18px)] top-1/2 -translate-x-1/2 -translate-y-1/2 rounded-full bg-[var(--hui-color-background-base-primary)] px-2 text-[12px] leading-4 whitespace-nowrap tabular-nums",
+                      "absolute start-[calc(50%+18px)] top-1/2 -translate-x-1/2 -translate-y-1/2 rounded-full bg-[var(--hui-color-background-base-primary)] px-2 text-[13px] leading-[18px] whitespace-nowrap tabular-nums",
                       nextSeg === "current"
                         ? "font-medium text-[var(--hui-color-foreground-accent-primary)]"
                         : "text-[var(--hui-color-foreground-base-secondary)]"
@@ -625,7 +593,7 @@ function Journey({
                   {station.took && (
                     <span
                       className={cn(
-                        "shrink-0 text-[12px] leading-4 tabular-nums",
+                        "shrink-0 text-[13px] leading-[18px] tabular-nums",
                         station.state === "current"
                           ? "font-medium text-[var(--hui-color-foreground-accent-primary)]"
                           : "text-[var(--hui-color-foreground-base-secondary)]"
@@ -675,7 +643,7 @@ function Quote({ quote }: { quote: ClauseQuote }) {
   }
   return (
     <figure className="mt-2.5 rounded-[12px] bg-[var(--quote)] px-3.5 py-3">
-      <figcaption className="flex items-center gap-1.5 text-[12px] leading-4 text-[var(--hui-color-foreground-base-secondary)]">
+      <figcaption className="flex items-center gap-1.5 text-[13px] leading-[18px] text-[var(--hui-color-foreground-base-secondary)]">
         <span className="font-medium text-[var(--hui-color-foreground-base-primary)] tabular-nums">§ {quote.clause}</span>
         {quote.heading}
       </figcaption>
@@ -885,9 +853,7 @@ export function DataRecordDetail({
 
   /* The lede: the path in one sentence. */
 
-  const next = doc.approvals.find((approval) => approval.state === "queued")
   const left = days(today, doc.due)
-  const dueWords = left < 0 ? `was due ${longDay(doc.due)}` : left === 0 ? "is due today" : `is due ${WEEKDAYS[dateOf(doc.due).getUTCDay()]} ${shortDate(doc.due)}`
   const lede = waiting
     ? `Waiting on ${myTurn ? "you" : first(waiting.name)} ${since(waiting.since, today)}.`
     : doc.approvals.length && doc.approvals.every((approval) => approval.state === "approved")
@@ -895,9 +861,6 @@ export function DataRecordDetail({
       : doc.stage === "Draft"
         ? "Still a draft."
         : "With the approvers."
-  const ledeTail = waiting
-    ? `${next ? `${next.name === me ? "You approve" : `${first(next.name)} approves`} next, then it` : "Then it"} goes for signature, which ${dueWords}.`
-    : `Signature ${dueWords}.`
 
   /* Thread */
 
@@ -992,7 +955,7 @@ export function DataRecordDetail({
     saving?.field === field ? (
       <span
         className={cn(
-          "inline-flex items-center gap-1 text-[12px] leading-4",
+          "inline-flex items-center gap-1 text-[13px] leading-[18px]",
           saving.state === "failed" ? "text-[var(--caution)]" : "text-[var(--hui-color-foreground-base-secondary)]"
         )}
       >
@@ -1015,7 +978,6 @@ export function DataRecordDetail({
   )
 
   const candidates = people.filter((person) => !doc.approvals.some((approval) => approval.name === person.name))
-  const doneCount = doc.approvals.filter((approval) => approval.state === "approved").length
 
   return (
     <section
@@ -1038,7 +1000,6 @@ export function DataRecordDetail({
 
       <header className="mt-3 flex flex-wrap items-start justify-between gap-x-6 gap-y-4">
         <div className="flex min-w-0 flex-1 basis-72 items-start gap-4">
-          <DocMark kind={doc.kind} size="lg" className="mt-0.5 max-sm:hidden" />
           <div className="flex min-w-0 flex-1 flex-col gap-1">
             {editingTitle ? (
               <Input
@@ -1059,10 +1020,10 @@ export function DataRecordDetail({
                     window.requestAnimationFrame(() => titleButton.current?.focus())
                   }
                 }}
-                className="-ms-2 h-9 max-w-lg [&_input]:px-2 [&_input]:text-[24px] [&_input]:font-medium [&_input]:tracking-[-0.02em]"
+                className="-ms-2 h-9 max-w-lg [&_input]:px-2 [&_input]:text-[26px] [&_input]:font-medium [&_input]:tracking-[-0.02em]"
               />
             ) : (
-              <h2 id={titleId} data-slot="page-title" className="text-[28px] leading-9 font-medium tracking-[-0.022em]">
+              <h2 id={titleId} data-slot="page-title" className="text-[26px] leading-9 font-medium tracking-[-0.022em]">
                 <button
                   ref={titleButton}
                   type="button"
@@ -1114,13 +1075,6 @@ export function DataRecordDetail({
       {/* The hero: the approval journey, with what it means in one sentence above it. */}
       <section aria-label="Approval path" className="mt-9 sm:mt-11">
         <p className="text-[15px] leading-6 font-medium tracking-[-0.01em]">{lede}</p>
-        <p className={cn(SECONDARY, "mt-0.5")}>
-          {ledeTail}
-          {" "}
-          <span className="tabular-nums">
-            {doneCount} of {doc.approvals.length} approved.
-          </span>
-        </p>
         <div className="mt-6">
           <Journey doc={doc} today={today} me={me} colors={colors} />
         </div>
@@ -1131,13 +1085,13 @@ export function DataRecordDetail({
           <TabsList
             aria-label="Thread"
             className="w-auto gap-0.5 rounded-none bg-transparent p-0 shadow-none"
-            indicatorClassName="rounded-[9px] bg-[var(--tab)] shadow-[var(--card)]"
+            indicatorClassName="rounded-[8px] bg-[var(--tab)] shadow-[var(--card)]"
           >
-            <TabsTab value="activity" className="h-8 flex-none gap-1.5 rounded-[9px] px-2.5 text-[13px] leading-5">
+            <TabsTab value="activity" className="h-8 flex-none gap-1.5 rounded-[8px] px-2.5 text-[13px] leading-5">
               Activity
               <span className="font-normal tabular-nums text-[var(--hui-color-foreground-base-secondary)]">{events.length}</span>
             </TabsTab>
-            <TabsTab value="comments" className="h-8 flex-none gap-1.5 rounded-[9px] px-2.5 text-[13px] leading-5">
+            <TabsTab value="comments" className="h-8 flex-none gap-1.5 rounded-[8px] px-2.5 text-[13px] leading-5">
               Comments
               <span className="font-normal tabular-nums text-[var(--hui-color-foreground-base-secondary)]">{comments.length}</span>
             </TabsTab>
@@ -1152,7 +1106,7 @@ export function DataRecordDetail({
                     <div key={group.day} className="relative pb-4">
                       <h3
                         data-slot="thread-day"
-                        className="relative ms-10 py-1.5 text-[12px] leading-4 font-medium text-[var(--hui-color-foreground-base-secondary)]"
+                        className="relative ms-10 py-1.5 text-[13px] leading-[18px] font-medium text-[var(--hui-color-foreground-base-secondary)]"
                       >
                         {dayName(group.day)}
                       </h3>
@@ -1243,7 +1197,7 @@ export function DataRecordDetail({
                           data-approver={approval.name}
                           className="group/approver -mx-2 flex min-h-9 items-center gap-2.5 rounded-[8px] px-2 [--ring-gap:var(--wash)] hover:bg-[var(--hover)] has-focus-visible:bg-[var(--hover)]"
                         >
-                          <span className="w-3 text-[12px] leading-4 text-[var(--hui-color-foreground-base-secondary)] tabular-nums">
+                          <span className="w-3 text-[13px] leading-[18px] text-[var(--hui-color-foreground-base-secondary)] tabular-nums">
                             {index + 1}
                           </span>
                           <Face name={approval.name} colors={colors} size="2" state={approval.state} />
@@ -1251,7 +1205,7 @@ export function DataRecordDetail({
                             <span className="block truncate text-sm leading-5">{approval.name}</span>
                           </span>
                           {locked ? (
-                            <span className="inline-flex items-center gap-1 text-[12px] leading-4 text-[var(--hui-color-foreground-base-secondary)]">
+                            <span className="inline-flex items-center gap-1 text-[13px] leading-[18px] text-[var(--hui-color-foreground-base-secondary)]">
                               <StageIcon stage="Approved" className="size-3" />
                               {shortDate(approval.since ?? today)}
                             </span>

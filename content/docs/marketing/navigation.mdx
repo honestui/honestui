@@ -8,7 +8,7 @@ The header at the top of a site: your logo, your main links, and one button. The
 
 ## Product navigation
 
-The header most software needs. The menu has two columns with aligned links and one quiet line underneath, so it reads as an index instead of a wall of tiles.
+The header most software needs. The menu has two columns with aligned links, one quiet line underneath, and a small picture of each feature beside them that changes as the visitor points at a link, so the menu shows the product as well as naming it.
 
 <BlockPreview name="navigation-product" />
 
@@ -16,14 +16,14 @@ The header most software needs. The menu has two columns with aligned links and 
 | --- | --- |
 | Best for | Software with several product areas and a sign-in. |
 | Content | Three or four links on the bar. Two groups of two to four links in the menu, with descriptions under six words. |
-| Optional | The menu note, the log in link, and `sticky`. |
-| States | Menu opens on hover, click, Enter and Down Arrow. Escape closes it and returns focus. The mobile menu traps focus. |
+| Optional | A `preview` on each menu link, the menu note, the log in link, and `sticky`. Without previews the menu keeps its two columns. |
+| States | Menu opens on hover, click, Enter and Down Arrow, centered under the links so it stays inside the page's edges. The preview follows the pointer and keyboard focus, names the feature it shows, and starts on Approvals. Escape closes the menu and returns focus. The mobile menu traps focus. |
 | Also installs | [Navigation Menu](/docs/components/navigation-menu), [Sheet](/docs/components/sheet) |
 | Goes well with | [Centered hero with wide product preview](/docs/marketing/heroes#centered-hero-with-wide-product-preview), [Split hero with product preview](/docs/marketing/heroes#split-hero-with-product-preview), [Quiet logo row](/docs/marketing/logos#quiet-logo-row) |
 
 ## Floating navigation
 
-A bar that keeps clear of the page edge. At rest it has a hairline and almost no shadow. Once the page scrolls, the shadow deepens and nothing resizes.
+A bar that keeps clear of the page edge. One flat highlight glides between the links as the pointer or focus moves, instead of each link lighting up on its own. Once the page scrolls, the bar narrows slightly and its shadow deepens.
 
 <BlockPreview name="navigation-floating" />
 
@@ -31,14 +31,14 @@ A bar that keeps clear of the page edge. At rest it has a hairline and almost no
 | --- | --- |
 | Best for | A centered hero or a page that opens with a large image. |
 | Content | Up to four links and one action. |
-| Optional | The log in link. |
-| States | Rest and scrolled surfaces. The bar is sticky and lets clicks through on either side. |
+| Optional | The log in link, `current` to mark the page being shown, and the `note` at the foot of the phone menu. |
+| States | Rest and scrolled surfaces. The highlight glides between links and rests on `current` when there is one. The bar is sticky and lets clicks through on either side. |
 | Also installs | [Sheet](/docs/components/sheet) |
 | Goes well with | [Centered hero with wide product preview](/docs/marketing/heroes#centered-hero-with-wide-product-preview), [Editorial statement hero](/docs/marketing/heroes#editorial-statement-hero) |
 
 ## Editorial navigation
 
-A large wordmark, two links, and a menu set at headline size. The bar shares its columns with the editorial hero, so the links sit above the hero's paragraph.
+A large wordmark, the studio's local time, two links, and a menu set at headline size. The clock says whether someone is in the studio. The open menu leads with the latest piece of work: on a laptop it fills the half beside the links at the size of a cover. The bar shares its columns with the editorial hero, so the links sit above the hero's paragraph.
 
 <BlockPreview name="navigation-editorial" />
 
@@ -46,8 +46,8 @@ A large wordmark, two links, and a menu set at headline size. The bar shares its
 | --- | --- |
 | Best for | Studios, portfolios and brands with few pages. |
 | Content | Two links on the bar and up to six in the menu. |
-| Optional | The email address and street address in the menu. |
-| States | The full-screen menu works the same way at every width. Escape and the close button both return focus to Menu. |
+| Optional | The clock (`city`, `timeZone`, `hours`), the latest work, and the email and street address in the menu. |
+| States | The clock fills in after the page loads, so the server and the browser never disagree. The full-screen menu works the same way at every width. Escape and the close button both return focus to Menu. |
 | Also installs | [Sheet](/docs/components/sheet) |
 | Goes well with | [Editorial statement hero](/docs/marketing/heroes#editorial-statement-hero), [Studio footer](/docs/marketing/footers#studio-footer) |
 
@@ -79,7 +79,7 @@ Props you leave out keep the example content. Every block also takes `id` and `c
 <ApiTable>
   <ApiRow name="logo" type='ReactNode'>Your logo. It links to `homeHref`.</ApiRow>
   <ApiRow name="homeHref" type='string' default='"/"'>Where the logo links.</ApiRow>
-  <ApiRow name="menu" type='NavigationProductMenu'>The dropdown: a `label`, `groups` of links with descriptions, and an optional `note`.</ApiRow>
+  <ApiRow name="menu" type='NavigationProductMenu'>The dropdown: a `label`, `groups` of links with descriptions, and an optional `note`, a line under the columns (none by default). Give a link a `preview` element to show it beside the columns while that link is pointed at or focused.</ApiRow>
   <ApiRow name="links" type='MarketingLink[]'>Plain links beside the menu.</ApiRow>
   <ApiRow name="logIn" type='MarketingLink'>The log in link.</ApiRow>
   <ApiRow name="action" type='MarketingAction'>The main button.</ApiRow>
@@ -94,6 +94,8 @@ Props you leave out keep the example content. Every block also takes `id` and `c
   <ApiRow name="links" type='MarketingLink[]'>Links on the bar.</ApiRow>
   <ApiRow name="logIn" type='MarketingLink'>The log in link.</ApiRow>
   <ApiRow name="action" type='MarketingAction'>The main button.</ApiRow>
+  <ApiRow name="current" type='string'>The href of the page being shown. Its link is marked as current and the highlight rests on it.</ApiRow>
+  <ApiRow name="note" type='{ text: string; link: MarketingLink } | null'>One line of news at the foot of the phone menu, above the actions. None by default.</ApiRow>
 </ApiTable>
 
 ### NavigationEditorial
@@ -105,5 +107,9 @@ Props you leave out keep the example content. Every block also takes `id` and `c
   <ApiRow name="contact" type='MarketingLink'>The contact link on the bar.</ApiRow>
   <ApiRow name="menuLinks" type='MarketingLink[]'>Every page, set large in the full-screen menu.</ApiRow>
   <ApiRow name="email" type='string'>Shown in the menu.</ApiRow>
-  <ApiRow name="address" type='string'>Shown in the menu.</ApiRow>
+  <ApiRow name="address" type='string'>Shown in the menu beside the clock. None by default.</ApiRow>
+  <ApiRow name="city" type='string' default='"Porto"'>Shown before the local time.</ApiRow>
+  <ApiRow name="timeZone" type='string' default='"Europe/Lisbon"'>An IANA time zone for the clock.</ApiRow>
+  <ApiRow name="hours" type='[number, number]' default='[9, 19]'>Studio hours in that time zone. Inside them the clock reads "in the studio", outside them it says when you are back.</ApiRow>
+  <ApiRow name="latest" type='{ label, note?, href, image } | null'>The latest piece of work in the open menu: a large picture beside the links on a laptop, a small one at the foot on a phone. `null` hides it.</ApiRow>
 </ApiTable>

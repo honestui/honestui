@@ -8,7 +8,7 @@ The frame every screen of the app sits in: navigation, the workspace, and the si
 
 ## Sidebar shell
 
-The house app frame: a canvas sidebar beside a rounded page panel that holds a working "Waiting on me" queue. The sidebar folds to an icon rail with `[`, ⌘K jumps to any page or document, and opening a document lets you approve it or ask for changes, which updates the counts everywhere.
+The house app frame: a canvas sidebar beside a rounded page panel that holds a working "Waiting on me" queue. The sidebar folds to an icon rail with `[`, ⌘K jumps to any page or document, and opening a document lets you approve it or ask for changes, which updates the counts everywhere. Above the queue, a three-week timeline draws each document as a line from the day it reached you to its due date, with late stretches in caution and documents still on their way dashed; hovering a line or a row lights up the other.
 
 <BlockPreview name="shell-sidebar" />
 
@@ -17,7 +17,7 @@ The house app frame: a canvas sidebar beside a rounded page panel that holds a w
 | Best for | The frame of a workspace product: one sidebar for every screen, with the page on the right. |
 | Content | A workspace switcher, search with ⌘K, four views with live counts (Waiting on me, Documents, Ready to sign, Signed), pinned documents with page marks and stage glyphs, and the signed-in person with a menu. The page shows documents grouped in wash bands with page marks, approver avatars and due dates; lateness reads first in caution. |
 | Optional | Pass `pinned={[]}` to drop the pinned group, `defaultFolded` to start on the rail, `defaultPage` to open a view or a document. Wire `onNavigate` to your router and `onDecision` to your API. |
-| States | Fold and unfold with the button or `[`: the width animates, labels fade, and every rail control becomes a square with a tooltip that carries its count. ⌘K opens a jump menu. ↑ ↓ Home End move between rows, Enter opens one. Approving hands the document to the next approver, moves you to the next thing waiting on you and shows a dark bar with Undo. Empty views show a quiet stack of pages. Motion is skipped under reduced motion. On phones the canvas keeps a slim bar and the sidebar opens as a sheet; the recent decisions group is left out so the queue fits one screen. |
+| States | Fold and unfold with the button or `[`: the width animates, labels fade, and every rail control becomes a square with a tooltip that carries its count. ⌘K opens a jump menu. ↑ ↓ Home End move between rows, Enter opens one. Approving hands the document to the next approver, moves you to the next thing waiting on you and shows a dark bar with Undo. Empty views show a quiet stack of pages. Motion is skipped under reduced motion. On phones the canvas keeps a slim bar and the sidebar opens as a sheet; the recent decisions group is left out so the queue fits one screen. Phones leave the timeline out. |
 
 ## Three-pane shell
 

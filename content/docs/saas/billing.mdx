@@ -16,7 +16,7 @@ The plan and what the next charge will be, drawn as the statement it becomes: pl
 | --- | --- |
 | Best for | The billing page of a seat-priced product, where people want to know what they'll pay next and why. |
 | Content | The plan, seats paid for, the people and invites holding them, seats added this period, usage charges, the billing period and today, tax, the card, billing email and address. |
-| Optional | `outstanding` shows a failed charge first, with "Pay now" and "Use another card"; pass `null` when nothing is owed. `onSeatsChange`, `onUpdateCard`, `onRetry` and `onChangeBillingDetails` save changes and may return promises. |
+| Optional | `outstanding` shows a failed charge first, with "Pay now" (and "Use another card" once a retry is declined); pass `null` when nothing is owed. `onSeatsChange`, `onUpdateCard`, `onRetry` and `onChangeBillingDetails` save changes and may return promises. |
 | States | Changing seats adds a "Not saved yet" line to the statement, new seats to the map and a floating bar with the cost and Discard or confirm; seats can't go below those in use. Hovering a seat line on the statement lights the seats it pays for. Retrying shows "Charging", then the bar confirms the payment, or the notice says it was declined again. Replacing the card validates name, number (with a checksum), expiry and security code, with errors tied to each field. Email and address edit in place with Escape to cancel. Changes are announced; motion follows reduced-motion settings. On phones the statement drops its Qty and Unit columns into each line and the seats and card follow it. |
 
 ## Change plan

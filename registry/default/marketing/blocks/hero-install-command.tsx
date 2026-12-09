@@ -3,6 +3,7 @@
 import * as React from "react"
 import { Check as CheckIcon, Copy as CopyIcon, RotateCcw as ReplayIcon } from "honestui/icons"
 
+import { cn } from "@/lib/utils"
 import { TextLink } from "@/registry/default/marketing/foundation/action-group"
 import {
   MarketingContainer,
@@ -34,6 +35,12 @@ interface InstallCommand {
   command: string
 }
 
+interface TerminalEvent {
+  text: string
+  /** Shown at the end of the line, such as a time or a duration. */
+  time?: string
+}
+
 interface HeroInstallCommandProps {
   title?: React.ReactNode
   description?: React.ReactNode
@@ -48,6 +55,8 @@ interface HeroInstallCommandProps {
   response?: string[]
   /** The file name in the terminal's title bar. */
   fileName?: string
+  /** What arrives later, such as webhooks. Each prints with a time at the end of its line. */
+  events?: TerminalEvent[]
   /** An anchor for links within the page. */
   id?: string
   className?: string
@@ -73,24 +82,28 @@ const DEFAULT_RESPONSE = [
   "{",
   '  "id": "apr_8Kq2xVw",',
   '  "status": "waiting",',
-  '  "version": 4,',
-  '  "approvers": [',
-  '    { "email": "ines@harrow.com", "status": "waiting" },',
-  '    { "email": "tomas@harrow.com", "status": "waiting" }',
-  "  ],",
+  '  "waiting_on": ["ines@harrow.com", "tomas@harrow.com"],',
   '  "publishes": "when everyone approves",',
   '  "url": "https://recto.app/a/apr_8Kq2xVw"',
   "}",
 ]
 
-type Tone = "ink" | "soft" | "string" | "key"
-type LineKind = "command" | "code" | "more" | "output" | "json" | "blank"
+const DEFAULT_EVENTS: TerminalEvent[] = [
+  { text: "approval.answered  ines@harrow.com  approved", time: "Tue 14:10" },
+  { text: "approval.answered  tomas@harrow.com  approved", time: "Wed 9:44" },
+  { text: "approval.completed  version 4 published", time: "Wed 9:44" },
+]
+
+type Tone = "ink" | "soft" | "string" | "key" | "event"
+type LineKind = "command" | "code" | "more" | "output" | "json" | "blank" | "event"
 
 interface TerminalLine {
   kind: LineKind
   text: string
   /** Typed a character at a time, rather than printed at once. */
   typed: boolean
+  /** Printed at the end of the line once the line is complete. */
+  time?: string
 }
 
 const TONE: Record<Tone, string> = {
@@ -98,11 +111,13 @@ const TONE: Record<Tone, string> = {
   soft: "text-(--mkt-ink-soft)",
   string: "text-(--mkt-accent-ink)",
   key: "text-(--mkt-ink-soft)",
+  event: "text-(--mkt-ink)",
 }
 
 /** Splits a line into colored runs: strings, object keys, and the rest. */
 function tokenize(line: TerminalLine): { text: string; tone: Tone }[] {
   if (line.kind === "output") return [{ text: line.text, tone: "soft" }]
+  if (line.kind === "event") return [{ text: line.text, tone: "event" }]
   const runs: { text: string; tone: Tone }[] = []
   const pattern = /"[^"]*"(?=\s*:)|"[^"]*"|^\s*[a-z]+(?=:)/g
   let cursor = 0
@@ -121,7 +136,12 @@ function tokenize(line: TerminalLine): { text: string; tone: Tone }[] {
 }
 
 /** The prompt drawn before a line, if any. */
-const PROMPT: Partial<Record<LineKind, string>> = { command: "$ ", code: "> ", more: "  " }
+const PROMPT: Partial<Record<LineKind, string>> = {
+  command: "$ ",
+  code: "> ",
+  more: "  ",
+  event: "← ",
+}
 
 function TerminalText({ line, chars }: { line: TerminalLine; chars: number }) {
   const runs = tokenize(line).reduce<{ text: string; tone: Tone; start: number }[]>((list, run) => {
@@ -132,7 +152,14 @@ function TerminalText({ line, chars }: { line: TerminalLine; chars: number }) {
   return (
     <>
       {PROMPT[line.kind] && (
-        <span className="text-(--mkt-ink-soft) select-none">{PROMPT[line.kind]}</span>
+        <span
+          className={cn(
+            "select-none",
+            line.kind === "event" ? "text-(--mkt-accent-ink)" : "text-(--mkt-ink-soft)"
+          )}
+        >
+          {PROMPT[line.kind]}
+        </span>
       )}
       {runs.map((run, index) => {
         if (run.start >= chars) return null
@@ -152,7 +179,15 @@ function buildSteps(lines: TerminalLine[]) {
   const steps: { line: number; chars: number; delay: number }[] = []
   lines.forEach((line, index) => {
     const previous = lines[index - 1]
-    const pause = previous?.kind === "command" || previous?.kind === "blank" ? 380 : 0
+    // Events arrive later: the longest pause, so they read as a callback.
+    const pause =
+      line.kind === "event" && previous?.kind !== "event"
+        ? 1100
+        : line.kind === "event"
+          ? 520
+          : previous?.kind === "command" || previous?.kind === "blank"
+            ? 380
+            : 0
     if (line.typed) {
       for (let char = 1; char <= line.text.length; char++) {
         const delay = char === 1 ? pause + 140 : line.kind === "command" ? 38 : 16
@@ -165,16 +200,31 @@ function buildSteps(lines: TerminalLine[]) {
   return steps
 }
 
-/** A copyable install command on the left, and a terminal that runs it on the right. */
+/** A line's time, set at the end of the line in the soft tone. */
+function LineTime({ time }: { time?: string }) {
+  if (!time) return null
+  return (
+    <span className="ms-auto hidden shrink-0 ps-6 text-(--mkt-ink-soft) tabular-nums select-none sm:inline">
+      {time}
+    </span>
+  )
+}
+
+/**
+ * The terminal is the hero: it installs, makes the call, prints the answer,
+ * and later prints the callbacks as people approve. The headline runs across
+ * the top; the paragraph and the install line to copy sit beside the terminal.
+ */
 export function HeroInstallCommand({
   title = "Approvals as an API call.",
   description = "Ask for sign-off from your own product. Recto holds the version still, reminds the right people, and calls you back when the last one says yes.",
   commands = DEFAULT_COMMANDS,
   link = { label: "Read the API reference", href: "#docs" },
-  note = "Node 18 and later, Deno and Bun. Types included.",
+  note,
   call = DEFAULT_CALL,
   response = DEFAULT_RESPONSE,
-  fileName = "approve.mjs",
+  fileName = "~/harrow-shop",
+  events = DEFAULT_EVENTS,
   id,
   className,
 }: HeroInstallCommandProps) {
@@ -187,17 +237,28 @@ export function HeroInstallCommand({
   const lines = React.useMemo<TerminalLine[]>(
     () => [
       { kind: "command", text: command?.command ?? "", typed: true },
-      { kind: "output", text: "added 1 package in 0.8s", typed: false },
+      { kind: "output", text: "added 1 package, audited 214 packages", typed: false, time: "812ms" },
       { kind: "blank", text: "", typed: false },
       ...call.map((text, index) => ({
         kind: index === 0 ? ("code" as const) : ("more" as const),
         text,
         typed: true,
       })),
-      { kind: "blank", text: "", typed: false },
-      ...response.map((text) => ({ kind: "json" as const, text, typed: false })),
+      ...response.map((text, index) => ({
+        kind: "json" as const,
+        text,
+        typed: false,
+        time: index === 0 ? "142ms" : undefined,
+      })),
+      ...(events.length > 0 ? [{ kind: "blank" as const, text: "", typed: false }] : []),
+      ...events.map((event) => ({
+        kind: "event" as const,
+        text: event.text,
+        typed: false,
+        time: event.time,
+      })),
     ],
-    [command, call, response]
+    [command, call, response, events]
   )
   const steps = React.useMemo(() => buildSteps(lines), [lines])
 
@@ -246,23 +307,30 @@ export function HeroInstallCommand({
 
   const current = done ? { line: lines.length - 1, chars: Infinity } : steps[Math.max(step, 0)]
   const started = done || step >= 0
+  const lineClass = "flex min-h-[1.65em] items-baseline"
 
   return (
     <MarketingSection
       aria-labelledby={titleId}
       id={id}
       className={className}
-      style={{ paddingTop: "clamp(3rem, 1.8rem + 4.6vw, 6.5rem)" }}
+      style={{ paddingTop: "clamp(3rem, 1.8rem + 3vw, 4.5rem)" }}
     >
       <MarketingContainer>
-        <div className="grid gap-x-[clamp(2.5rem,1rem+4vw,5rem)] gap-y-12 lg:grid-cols-12 lg:items-center">
-          <div className="min-w-0 lg:col-span-5">
-            <MarketingHeading as="h1" size="product" id={titleId} className="mkt-enter">
-              {title}
-            </MarketingHeading>
+        {/* The line runs across the page; under it, the words beside the terminal. */}
+        <MarketingHeading
+          as="h1"
+          size="hero"
+          id={titleId}
+          className="mkt-enter -ms-[0.045em] max-w-[13em] [text-wrap:balance]"
+        >
+          {title}
+        </MarketingHeading>
+        <div className="mt-10 grid gap-x-(--mkt-column-gap) gap-y-12 lg:mt-[clamp(2.5rem,1rem+2.4vw,3.5rem)] lg:grid-cols-12">
+          <div className="flex min-w-0 flex-col lg:col-span-5">
             {description && (
               <p
-                className="mkt-enter mkt-lead mt-6 max-w-[32rem]"
+                className="mkt-enter mkt-lead m-0 max-w-[30rem] [text-wrap:pretty]"
                 style={{ "--mkt-step": 1 } as React.CSSProperties}
               >
                 {description}
@@ -270,60 +338,65 @@ export function HeroInstallCommand({
             )}
 
             <div
-              className="mkt-enter mt-9 max-w-[30rem] rounded-(--mkt-radius-control) border-[0.5px] border-(--mkt-line-strong) bg-(--mkt-frame)"
+              className="mkt-enter mt-10"
               style={{ "--mkt-step": 2 } as React.CSSProperties}
             >
-              <Tabs
-                value={manager}
-                onValueChange={(value) => setManager(value as string)}
-                size="medium"
-              >
-                <TabsList
-                  variant="plain"
-                  aria-label="Package manager"
-                  className="justify-start gap-5 border-b-[0.5px] border-(--mkt-line) px-4"
-                  indicatorClassName="bg-(--mkt-ink)"
+              <div className="max-w-[30rem] rounded-(--mkt-radius-control) border border-solid border-(--mkt-line-strong) bg-(--mkt-frame)">
+                <Tabs
+                  value={manager}
+                  onValueChange={(value) => {
+                    setManager(value as string)
+                    // The terminal runs the install again with the chosen manager.
+                    if (step >= 0) setStep(0)
+                  }}
+                  size="medium"
                 >
-                  {commands.map((item) => (
-                    <TabsTab key={item.manager} value={item.manager} className="h-10 px-0">
-                      {item.manager}
-                    </TabsTab>
-                  ))}
-                </TabsList>
-              </Tabs>
-              <div className="flex items-center gap-3 py-2 ps-4 pe-2">
-                <code className="min-w-0 flex-1 truncate font-(family-name:--hui-font-mono) text-[0.875rem] leading-6 text-(--mkt-ink)">
-                  <span aria-hidden="true" className="text-(--mkt-ink-soft) select-none">
-                    ${" "}
-                  </span>
-                  {command?.command}
-                </code>
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  onClick={copy}
-                  aria-label={copied ? "Copied" : `Copy ${command?.command ?? "command"}`}
-                  className="min-w-[5.5rem] gap-1.5"
-                >
-                  {copied ? (
-                    <CheckIcon aria-hidden="true" className="text-(--mkt-accent-ink)" />
-                  ) : (
-                    <CopyIcon aria-hidden="true" />
-                  )}
-                  {copied ? "Copied" : "Copy"}
-                </Button>
+                  <TabsList
+                    variant="plain"
+                    aria-label="Package manager"
+                    className="justify-start gap-6 border-b border-(--mkt-line) px-4"
+                    indicatorClassName="bg-(--mkt-ink)"
+                  >
+                    {commands.map((item) => (
+                      <TabsTab
+                        key={item.manager}
+                        value={item.manager}
+                        className="h-11 px-0 [font-size:0.875rem]"
+                      >
+                        {item.manager}
+                      </TabsTab>
+                    ))}
+                  </TabsList>
+                </Tabs>
+                <div className="flex h-14 items-center gap-3 ps-4 pe-2">
+                  <code className="min-w-0 flex-1 truncate font-(family-name:--hui-font-mono) text-[0.9375rem] leading-6 text-(--mkt-ink)">
+                    <span aria-hidden="true" className="text-(--mkt-ink-soft) select-none">
+                      ${" "}
+                    </span>
+                    {command?.command}
+                  </code>
+                  <Button
+                    variant="ghost"
+                    onClick={copy}
+                    aria-label={copied ? "Copied" : `Copy ${command?.command ?? "command"}`}
+                    className="min-w-[5.75rem] gap-1.5 [font-size:0.875rem]"
+                  >
+                    {copied ? (
+                      <CheckIcon aria-hidden="true" className="text-(--mkt-accent-ink)" />
+                    ) : (
+                      <CopyIcon aria-hidden="true" />
+                    )}
+                    {copied ? "Copied" : "Copy"}
+                  </Button>
+                </div>
               </div>
-            </div>
-            <p role="status" className="sr-only">
-              {copied ? "Command copied to the clipboard" : ""}
-            </p>
-
-            <div
-              className="mkt-enter mt-6 flex flex-col items-start gap-x-6 gap-y-3"
-              style={{ "--mkt-step": 3 } as React.CSSProperties}
-            >
-              {link && <TextLink link={link} />}
-              {note && <p className="mkt-meta">{note}</p>}
+              <p role="status" className="sr-only">
+                {copied ? "Command copied to the clipboard" : ""}
+              </p>
+              <div className="mt-6 flex flex-wrap items-baseline gap-x-6 gap-y-2">
+                {link && <TextLink link={link} />}
+                {note && <p className="mkt-meta">{note}</p>}
+              </div>
             </div>
           </div>
 
@@ -331,19 +404,21 @@ export function HeroInstallCommand({
             ref={terminal}
             data-theme="dark"
             data-mkt-surface="inverse"
-            className="mkt-enter min-w-0 overflow-hidden rounded-(--mkt-radius-panel) bg-(--mkt-inverse) text-(--mkt-ink) lg:col-span-7"
+            // On a phone the terminal runs off the right edge and scrolls, so code never wraps.
+            className="mkt-enter -me-(--mkt-gutter) flex min-w-0 flex-col overflow-hidden rounded-s-(--mkt-radius-panel) bg-(--mkt-inverse) text-(--mkt-ink) sm:me-0 sm:rounded-(--mkt-radius-panel) lg:col-span-7"
             style={{ "--mkt-step": 2 } as React.CSSProperties}
           >
-            <div className="flex h-12 items-center justify-between gap-4 border-b-[0.5px] border-(--mkt-line) ps-5 pe-2.5">
+            <div className="flex h-13 shrink-0 items-center gap-4 border-b border-(--mkt-line) ps-5 pe-2.5 sm:ps-7">
               <span className="truncate font-(family-name:--hui-font-mono) text-[0.8125rem] text-(--mkt-ink-soft)">
                 {fileName}
               </span>
               {!reduce && (
                 <Button
-                  variant="link"
+                  variant="ghost"
                   size="sm"
                   onClick={() => setStep(0)}
-                  className="gap-1.5 text-(--mkt-ink-soft)"
+                  disabled={!done}
+                  className="ms-auto gap-1.5 text-(--mkt-ink-soft) [font-size:0.8125rem] hover:text-(--mkt-ink)"
                 >
                   <ReplayIcon aria-hidden="true" />
                   Replay
@@ -351,40 +426,58 @@ export function HeroInstallCommand({
               )}
             </div>
 
-            <div className="relative px-5 py-5 sm:px-6">
+            <div className="relative flex-1 overflow-x-auto px-5 py-5 [scrollbar-width:none] sm:overflow-visible sm:px-7 sm:py-6">
               <pre className="sr-only">
-                {lines.map((line) => (PROMPT[line.kind] ?? "") + line.text).join("\n")}
+                {lines
+                  .map((line) => (PROMPT[line.kind] ?? "") + line.text + (line.time ? `  ${line.time}` : ""))
+                  .join("\n")}
               </pre>
               {/* The finished output, invisible, holds the height while it types. */}
               <div
                 aria-hidden="true"
-                className="grid font-(family-name:--hui-font-mono) text-[0.8125rem] leading-[1.7] sm:text-[0.875rem]"
+                className="grid w-max min-w-full font-(family-name:--hui-font-mono) text-[0.8125rem] leading-[1.65] sm:w-auto sm:text-[0.875rem] lg:text-[0.8125rem] xl:text-[0.9375rem]"
               >
-                <pre className="invisible m-0 [grid-area:1/1] font-[inherit] break-words whitespace-pre-wrap">
+                <pre className="invisible m-0 [grid-area:1/1] font-[inherit] whitespace-pre sm:break-words sm:whitespace-pre-wrap">
                   {lines.map((line, index) => (
-                    <span key={index} className="block min-h-[1.7em]">
-                      <TerminalText line={line} chars={Infinity} />
+                    <span key={index} className={lineClass}>
+                      <span className="min-w-0">
+                        <TerminalText line={line} chars={Infinity} />
+                      </span>
+                      <LineTime time={line.time} />
                     </span>
                   ))}
-                  <span className="block min-h-[1.7em]">$</span>
+                  <span className={lineClass}>$</span>
                 </pre>
-                <pre className="m-0 [grid-area:1/1] font-[inherit] break-words whitespace-pre-wrap">
+                <pre className="m-0 [grid-area:1/1] font-[inherit] whitespace-pre sm:break-words sm:whitespace-pre-wrap">
                   {started &&
                     lines.slice(0, current.line + 1).map((line, index) => {
                       const isCurrent = index === current.line
+                      const complete = !isCurrent || done || current.chars >= line.text.length
                       return (
-                        <span key={index} className="block min-h-[1.7em]">
-                          <TerminalText line={line} chars={isCurrent ? current.chars : Infinity} />
-                          {isCurrent && !done && (
-                            <span className="ms-px inline-block h-[1.15em] w-[0.55em] translate-y-[0.2em] bg-(--mkt-ink-soft)" />
+                        <span
+                          key={index}
+                          className={cn(
+                            lineClass,
+                            line.kind === "event" &&
+                              "motion-safe:animate-[hero-install-in_420ms_var(--mkt-ease)_both]"
                           )}
+                        >
+                          <span className="min-w-0">
+                            <TerminalText line={line} chars={isCurrent ? current.chars : Infinity} />
+                            {isCurrent && !done && (
+                              <span className="ms-px inline-block h-[1.15em] w-[0.55em] translate-y-[0.2em] bg-(--mkt-ink-soft)" />
+                            )}
+                          </span>
+                          {complete && <LineTime time={line.time} />}
                         </span>
                       )
                     })}
                   {done && (
-                    <span className="block min-h-[1.7em]">
-                      <span className="text-(--mkt-ink-soft)">$ </span>
-                      <span className="inline-block h-[1.15em] w-[0.55em] translate-y-[0.2em] bg-(--mkt-ink-soft)" />
+                    <span className={lineClass}>
+                      <span>
+                        <span className="text-(--mkt-ink-soft)">$ </span>
+                        <span className="inline-block h-[1.15em] w-[0.55em] translate-y-[0.2em] bg-(--mkt-ink-soft)" />
+                      </span>
                     </span>
                   )}
                 </pre>
@@ -393,8 +486,9 @@ export function HeroInstallCommand({
           </div>
         </div>
       </MarketingContainer>
+      <style>{`@keyframes hero-install-in { from { opacity: 0; transform: translateY(6px); } }`}</style>
     </MarketingSection>
   )
 }
 
-export type { HeroInstallCommandProps, InstallCommand }
+export type { HeroInstallCommandProps, InstallCommand, TerminalEvent }

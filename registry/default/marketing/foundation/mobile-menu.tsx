@@ -102,7 +102,7 @@ function MobileMenu({
                     key={link.label}
                     className={cn(
                       size === "default" &&
-                        "border-b-[0.5px] border-(--mkt-line-strong) last:border-b-0"
+                        "border-b border-(--mkt-line) last:border-b-0"
                     )}
                   >
                     {/* A plain link, so it is announced as one. */}

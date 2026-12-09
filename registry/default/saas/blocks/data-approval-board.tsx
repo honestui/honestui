@@ -255,7 +255,7 @@ const CARDS: BoardCard[] = [
 
 /** Page-scoped colors, the same set the house examples use. */
 const TOKENS =
-  "[--caution:#a85400] [--card:0_0_0_0.5px_rgb(0_0_0/0.07),0_1px_2px_rgb(0_0_0/0.04),0_16px_32px_-24px_rgb(0_0_0/0.14)] [--card-hover:0_0_0_0.5px_rgb(0_0_0/0.1),0_2px_6px_rgb(0_0_0/0.05),0_16px_32px_-20px_rgb(0_0_0/0.18)] [--float:0_0_0_0.5px_rgb(0_0_0/0.09),0_2px_6px_rgb(0_0_0/0.05),0_16px_40px_-12px_rgb(0_0_0/0.28)] [--lift:0_0_0_0.5px_rgb(0_0_0/0.08),0_4px_10px_rgb(0_0_0/0.06),0_28px_56px_-16px_rgb(0_0_0/0.28)] [--face:#ffffff] [--gap:rgb(0_0_0/0.045)] [--lane:#f7f7f8] [--wash:#f5f5f6] [--tab:#ffffff] [--sheet:#ffffff] [--sheet-edge:rgb(0_0_0/0.2)] [--sheet-line:rgb(0_0_0/0.15)] [--slot:rgb(0_0_0/0.1)] [--bar:#1b1b1d] [--bar-ink:#ffffff] [--bar-dim:rgb(255_255_255/0.66)] [--bar-hover:rgb(255_255_255/0.1)] dark:[--caution:#ffb454] dark:[--card:inset_0_0_0_0.5px_rgb(255_255_255/0.09)] dark:[--card-hover:inset_0_0_0_0.5px_rgb(255_255_255/0.16)] dark:[--float:inset_0_0_0_0.5px_rgb(255_255_255/0.12),0_16px_40px_-12px_rgb(0_0_0/0.7)] dark:[--lift:inset_0_0_0_0.5px_rgb(255_255_255/0.16),0_28px_56px_-12px_rgb(0_0_0/0.85)] dark:[--face:#1d1d1f] dark:[--gap:rgb(255_255_255/0.05)] dark:[--lane:#19191a] dark:[--wash:#1e1e20] dark:[--tab:#1e1e20] dark:[--sheet:#262628] dark:[--sheet-edge:rgb(255_255_255/0.22)] dark:[--sheet-line:rgb(255_255_255/0.16)] dark:[--slot:rgb(255_255_255/0.12)] dark:[--bar:#2b2b2e]"
+  "[--caution:#a85400] [--card:0_0_0_0.5px_rgb(0_0_0/0.06),0_1px_2px_rgb(0_0_0/0.03),0_16px_32px_-24px_rgb(0_0_0/0.12)] [--card-hover:0_0_0_0.5px_rgb(0_0_0/0.1),0_2px_6px_rgb(0_0_0/0.05),0_16px_32px_-20px_rgb(0_0_0/0.18)] [--float:0_0_0_0.5px_rgb(0_0_0/0.09),0_2px_6px_rgb(0_0_0/0.05),0_16px_40px_-12px_rgb(0_0_0/0.2)] [--lift:0_0_0_0.5px_rgb(0_0_0/0.08),0_4px_10px_rgb(0_0_0/0.06),0_28px_56px_-16px_rgb(0_0_0/0.28)] [--face:#ffffff] [--gap:rgb(0_0_0/0.045)] [--lane:#f7f7f8] [--wash:#f5f5f6] [--tab:#ffffff] [--sheet:#ffffff] [--sheet-edge:rgb(0_0_0/0.2)] [--sheet-line:rgb(0_0_0/0.15)] [--slot:rgb(0_0_0/0.1)] [--bar:#1b1b1d] [--bar-ink:#ffffff] [--bar-dim:rgb(255_255_255/0.66)] [--bar-hover:rgb(255_255_255/0.1)] dark:[--caution:#ffb454] dark:[--card:inset_0_0_0_0.5px_rgb(255_255_255/0.08)] dark:[--card-hover:inset_0_0_0_0.5px_rgb(255_255_255/0.16)] dark:[--float:inset_0_0_0_0.5px_rgb(255_255_255/0.14),0_16px_40px_-12px_rgb(0_0_0/0.7)] dark:[--lift:inset_0_0_0_0.5px_rgb(255_255_255/0.16),0_28px_56px_-12px_rgb(0_0_0/0.85)] dark:[--face:#1d1d1f] dark:[--gap:rgb(255_255_255/0.05)] dark:[--lane:#19191a] dark:[--wash:#1e1e20] dark:[--tab:#1e1e20] dark:[--sheet:#262628] dark:[--sheet-edge:rgb(255_255_255/0.22)] dark:[--sheet-line:rgb(255_255_255/0.16)] dark:[--slot:rgb(255_255_255/0.12)] dark:[--bar:#2b2b2e]"
 
 const SECONDARY = "text-[13px] leading-5 text-[var(--hui-color-foreground-base-secondary)]"
 
@@ -348,48 +348,25 @@ function statusLine(card: BoardCard, today: string, me: string) {
   const who = (name: string) => (name === me ? "you" : first(name))
   switch (card.stage) {
     case "Draft":
-      return `${card.owner === me ? "You are" : `${first(card.owner)} is`} drafting${card.pages ? ` · ${plural(card.pages, "page")}` : ""}`
+      return `${card.owner === me ? "You are" : `${first(card.owner)} is`} drafting`
     case "Changes requested": {
       if (card.note) return card.note
       const asker = card.approvals.find((approval) => approval.state === "changes")
       return asker ? `${who(asker.name).replace(/^you$/, "You")} asked for changes` : "Changes requested"
     }
     case "In review": {
-      if (allApproved(card)) return `All ${card.approvals.length} approved · move to Approved`
+      if (allApproved(card)) return "All approved"
       const waiting = waitingOn(card)
       if (!waiting) return "With the approvers"
       if (card.reminded) return `Reminded ${who(waiting.name)} just now`
       return `Waiting on ${who(waiting.name)} ${since(waiting.since, today)}`
     }
     case "Approved":
-      return `All ${card.approvals.length} approved · ready to sign`
+      return "Ready to sign"
   }
 }
 
 /* -------------------------------------------------------------- Pieces */
-
-/** A small page with a folded corner and the document's type on it. */
-function DocMark({ kind, className }: { kind: string; className?: string }) {
-  return (
-    <span aria-hidden="true" className={cn("relative block h-[34px] w-7 shrink-0", className)}>
-      <svg className="absolute inset-0 size-full" fill="none" viewBox="0 0 28 34">
-        <path
-          d="M4.25.75h14.5l6.5 6.5v22.5a3.5 3.5 0 0 1-3.5 3.5H4.25a3.5 3.5 0 0 1-3.5-3.5V4.25a3.5 3.5 0 0 1 3.5-3.5Z"
-          fill="var(--sheet)"
-          stroke="var(--sheet-edge)"
-          strokeWidth="0.75"
-        />
-        <path d="M18.75.75v4a2.5 2.5 0 0 0 2.5 2.5h4" stroke="var(--sheet-edge)" strokeWidth="0.75" />
-        <rect fill="var(--sheet-line)" height="1.25" rx=".6" width="11" x="5.5" y="10" />
-        <rect fill="var(--sheet-line)" height="1.25" rx=".6" width="15" x="5.5" y="13.25" />
-        <rect fill="var(--sheet-line)" height="1.25" rx=".6" width="9" x="5.5" y="16.5" />
-      </svg>
-      <span className="absolute inset-x-0 bottom-[5px] text-center text-[8.5px] leading-none font-semibold tracking-[0.02em] text-[var(--hui-color-foreground-base-secondary)]">
-        {kind}
-      </span>
-    </span>
-  )
-}
 
 /** The stage as a small status glyph, filled further along the pipeline. */
 function StageIcon({ stage, className }: { stage: BoardStage; className?: string }) {
@@ -448,7 +425,7 @@ function Approvals({ approvals, colors }: { approvals: Approval[]; colors: Map<s
             color={approval.state === "approved" ? (colors.get(approval.name) ?? "neutral") : "neutral"}
             size="3"
             className={cn(
-              "motion-safe:transition-[box-shadow,background-color] motion-safe:duration-200",
+              "[--fallback-font-size:10px] motion-safe:transition-[box-shadow,background-color] motion-safe:duration-200",
               approval.state !== "approved" && "text-[var(--hui-color-foreground-base-secondary)]",
               approval.state === "waiting" && "text-[var(--hui-color-foreground-base-primary)]",
               approval.state === "changes" &&
@@ -509,14 +486,17 @@ function CardFace({
   const ready = card.stage === "In review" && allApproved(card)
   return (
     <div className="flex flex-col gap-3 px-3.5 pt-3.5 pb-3">
-      <div className="flex items-start gap-3">
-        <DocMark kind={card.kind} className="mt-px" />
-        <div className="min-w-0 flex-1">
-          <p className="pe-6 text-sm leading-5 font-medium tracking-[-0.006em] text-pretty">
+      <div className="min-w-0">
+        <div className="min-w-0">
+          <p className="pe-6 text-sm leading-5 font-medium tracking-[-0.006em]">
             {card.name}
             <span className="sr-only">, {card.kind}</span>
           </p>
-          <p className={cn(SECONDARY, "mt-0.5 text-pretty")}>
+          <p className={cn(SECONDARY, "mt-1 text-pretty")}>
+            <span aria-hidden="true" className="font-medium tracking-[0.01em] text-[var(--hui-color-foreground-base-primary)]/70">
+              {card.kind}
+            </span>
+            {" · "}
             {late > 0 && <span className="text-[var(--caution)]">{plural(late, "day")} late · </span>}
             {ready ? (
               <span className="text-[var(--hui-color-foreground-base-primary)]">
@@ -530,7 +510,7 @@ function CardFace({
         </div>
       </div>
       {blocked && (
-        <p className="flex gap-2 rounded-[9px] bg-[var(--wash)] px-2.5 py-2 text-[13px] leading-5 text-[var(--hui-color-foreground-base-primary)]">
+        <p className="flex gap-2 rounded-[8px] bg-[var(--wash)] px-2.5 py-2 text-[13px] leading-5 text-[var(--hui-color-foreground-base-primary)]">
           <LockIcon aria-hidden="true" className="mt-0.5 size-3.5 shrink-0 text-[var(--caution)]" />
           <span>{blocked}</span>
         </p>
@@ -668,7 +648,6 @@ export function DataApprovalBoard({
 
   const reviewCount = cards.filter((card) => card.stage === "In review").length
   const over = reviewCount - reviewLimit
-  const lateCount = counts.late
   const readyCard = cards.find((card) => card.stage === "In review" && allApproved(card))
   const overAdvice =
     over === 1 && readyCard
@@ -1060,17 +1039,6 @@ export function DataApprovalBoard({
                 {isReview ? ` documents, limit ${reviewLimit}${isOver ? ", over the limit" : ""}` : " documents"}
               </span>
             </span>
-            {stage === "Draft" && (
-              <Button
-                variant="link"
-                size="icon-sm"
-                aria-label="New draft"
-                onClick={onNewDocument}
-                className="ms-auto -me-1 text-[var(--hui-color-foreground-base-secondary)]"
-              >
-                <PlusIcon aria-hidden="true" />
-              </Button>
-            )}
           </div>
           {isReview && (
             <div className="flex flex-col gap-1.5">
@@ -1226,7 +1194,7 @@ export function DataApprovalBoard({
       aria-labelledby={titleId}
       className={cn(
         TOKENS,
-        "relative mx-auto w-full max-w-[78rem] px-4 pt-6 pb-10 text-[var(--hui-color-foreground-base-primary)] sm:px-6 lg:px-10 lg:pt-14",
+        "relative mx-auto w-full max-w-[72rem] px-4 pt-6 pb-10 text-[var(--hui-color-foreground-base-primary)] sm:px-6 lg:px-10 lg:pt-14",
         drag && "select-none",
         className
       )}
@@ -1237,14 +1205,7 @@ export function DataApprovalBoard({
             Approvals
           </h2>
           <p className="text-sm leading-[22px] text-[var(--hui-color-foreground-base-secondary)]">
-            {plural(cards.length, "document")} on the way to signature
-            {lateCount > 0 && (
-              <>
-                {" · "}
-                <span className="text-[var(--caution)]">{lateCount} late</span>
-              </>
-            )}
-            .
+            {plural(cards.length, "document")} on the way to signature.
           </p>
         </div>
         <Button onClick={onNewDocument} className="max-sm:px-3">
@@ -1258,10 +1219,10 @@ export function DataApprovalBoard({
           <TabsList
             aria-label="Show"
             className="w-auto gap-0.5 rounded-none bg-transparent p-0 shadow-none"
-            indicatorClassName="rounded-[9px] bg-[var(--tab)] shadow-[var(--card)]"
+            indicatorClassName="rounded-[8px] bg-[var(--tab)] shadow-[var(--card)]"
           >
             {VIEWS.map((item) => (
-              <TabsTab key={item.id} value={item.id} className="h-8 flex-none gap-1.5 rounded-[9px] px-2.5 text-[13px] leading-5 max-sm:px-2">
+              <TabsTab key={item.id} value={item.id} className="h-8 flex-none gap-1.5 rounded-[8px] px-2.5 text-[13px] leading-5 max-sm:px-2">
                 <span className="max-sm:hidden">{item.label}</span>
                 <span className="sm:hidden">{item.short}</span>
                 <span
@@ -1278,7 +1239,6 @@ export function DataApprovalBoard({
             ))}
           </TabsList>
         </Tabs>
-        <p className={cn(SECONDARY, "max-lg:hidden")}>Drag a card, or focus one and press Space to carry it</p>
       </div>
 
       <p id={helpId} className="sr-only">
@@ -1309,7 +1269,7 @@ export function DataApprovalBoard({
               key={stage}
               value={stage}
               aria-label={`${stage}, ${shownCount}${isOver ? `, over the limit of ${reviewLimit}` : ""}`}
-              className="h-auto min-h-12 w-full min-w-0 flex-col gap-0.5 rounded-[9px] border-0 bg-transparent px-1 py-1.5 text-[13px] leading-4 shadow-none data-pressed:bg-[var(--tab)] data-pressed:shadow-[var(--card)]"
+              className="h-auto min-h-12 w-full min-w-0 flex-col gap-0.5 rounded-[8px] border-0 bg-transparent px-1 py-1.5 text-[13px] leading-4 shadow-none data-pressed:bg-[var(--tab)] data-pressed:shadow-[var(--card)]"
             >
               <span className="flex min-w-0 flex-col items-center gap-0.5">
               <span className="flex items-center gap-1.5">

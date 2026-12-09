@@ -6,7 +6,6 @@ import {
   FileText as FileTextIcon,
   Inbox as InboxIcon,
   Paperclip as PaperclipIcon,
-  ReplyAll as ReplyAllIcon,
 } from "honestui/icons"
 
 import { cn } from "@/lib/utils"
@@ -19,10 +18,14 @@ import {
 import { SectionHeading } from "@/registry/default/marketing/foundation/section-heading"
 import { ApprovalPanelScene } from "@/registry/default/marketing/scenes/approval-panel"
 import {
+  CAST,
   SceneAvatar,
   SceneBar,
   SceneMeta,
   SceneRoot,
+  SceneStatus,
+  type CastMember,
+  type Status,
 } from "@/registry/default/marketing/scenes/parts"
 import { VersionCompareScene } from "@/registry/default/marketing/scenes/version-compare"
 
@@ -92,18 +95,14 @@ function EmailThreadScene() {
         <InboxIcon className="size-4 text-(--mkt-ink-soft)" strokeWidth={1.5} />
         <span className="[font-weight:500]">Inbox</span>
         <SceneMeta>214 unread</SceneMeta>
-        <span className="ms-auto hidden items-center gap-1.5 text-(--mkt-ink-soft) @md:flex">
-          <ReplyAllIcon className="size-3.5" strokeWidth={1.5} />
-          Reply all
-        </span>
       </SceneBar>
       <div className="grid min-h-0 flex-1 @3xl:grid-cols-[17rem_minmax(0,1fr)]">
-        <div className="hidden border-e-[0.5px] border-(--mkt-line) bg-(--mkt-frame-inset) @3xl:block">
+        <div className="hidden border-e border-(--mkt-line) bg-(--mkt-frame-inset) @3xl:block">
           {INBOX.map((mail, index) => (
             <div
               key={mail.subject}
               className={cn(
-                "border-b-[0.5px] border-(--mkt-line) px-4 py-3 leading-4.5",
+                "border-b border-(--mkt-line) px-4 py-3 leading-4.5",
                 index === 0 && "bg-(--mkt-frame)"
               )}
             >
@@ -141,7 +140,7 @@ function EmailThreadScene() {
             {ATTACHMENTS.map((file) => (
               <span
                 key={file}
-                className="inline-flex max-w-full items-center gap-1.5 rounded-[6px] px-2 py-1 text-[0.75rem] shadow-[inset_0_0_0_0.5px_var(--mkt-line-strong)]"
+                className="inline-flex max-w-full items-center gap-1.5 rounded-(--hui-radius-1) border border-(--mkt-line-strong) px-2 py-1 text-[0.8125rem]"
               >
                 <PaperclipIcon
                   className="size-3 shrink-0 text-(--mkt-ink-soft)"
@@ -152,18 +151,18 @@ function EmailThreadScene() {
             ))}
             <SceneMeta className="self-center">+3 more</SceneMeta>
           </div>
-          <div className="mt-5 border-s-2 border-(--mkt-line-strong) ps-3 text-(--mkt-ink-soft)">
+          <div className="mt-5 border-s border-(--mkt-line-strong) ps-3 text-(--mkt-ink-soft)">
             <SceneMeta className="block">On Wed at 18:15, Ines Duarte wrote:</SceneMeta>
             <p className="m-0 mt-1 leading-[1.6]">
               Use v7 FINAL. I accepted Tomás’s changes but not Jonas’s, those need Support first.
             </p>
-            <div className="mt-3 border-s-2 border-(--mkt-line-strong) ps-3">
+            <div className="mt-3 border-s border-(--mkt-line-strong) ps-3">
               <SceneMeta className="block">On Tue at 16:40, Jonas Weck wrote:</SceneMeta>
               <p className="m-0 mt-1 leading-[1.6]">
                 Attached v6 with 45 days. Can everyone approve by Friday? Reply all so we have it in
                 one place.
               </p>
-              <div className="mt-3 border-s-2 border-(--mkt-line-strong) ps-3">
+              <div className="mt-3 border-s border-(--mkt-line-strong) ps-3">
                 <SceneMeta className="block">On Mon at 9:12, Priya Nair wrote:</SceneMeta>
                 <p className="m-0 mt-1 leading-[1.6]">Which file is the latest one?</p>
               </div>
@@ -175,6 +174,12 @@ function EmailThreadScene() {
   )
 }
 
+const NARROW_APPROVERS: { who: CastMember; status: Status; note: string }[] = [
+  { who: "ines", status: "approved", note: "Tue 14:10" },
+  { who: "tomas", status: "approved", note: "Wed 9:44" },
+  { who: "priya", status: "waiting", note: "Due Thu" },
+]
+
 /** The same policy in Recto: one version, its changes, and who has approved. */
 function RectoScene() {
   return (
@@ -182,16 +187,65 @@ function RectoScene() {
       <SceneBar>
         <FileTextIcon className="size-4 text-(--mkt-ink-soft)" strokeWidth={1.5} />
         <span className="truncate [font-weight:500]">Returns policy, EU</span>
-        <SceneMeta className="ms-auto whitespace-nowrap">
-          Version 4<span className="hidden @md:inline"> · locked for approval</span>
-        </SceneMeta>
       </SceneBar>
       <div className="grid min-h-0 flex-1 @3xl:grid-cols-[minmax(0,1fr)_23rem]">
         <div className="hidden @3xl:block">
           <VersionCompareScene />
         </div>
-        <div className="border-(--mkt-line) bg-(--mkt-frame-inset) @3xl:border-s-[0.5px]">
+        <div className="hidden border-s border-(--mkt-line) bg-(--mkt-frame-inset) @3xl:block">
           <ApprovalPanelScene />
+        </div>
+        {/* On a narrow screen the divider cuts the picture in half, so each
+            line keeps its words to one side: names left, answers right. */}
+        <div className="flex flex-col @3xl:hidden">
+          <div className="flex items-baseline justify-between gap-4 px-5 pt-5 pb-4">
+            <span className="text-[1.0625rem] leading-6 tracking-[-0.014em] [font-weight:500]">
+              One version
+            </span>
+            <span className="text-[1.0625rem] leading-6 tabular-nums [font-weight:500]">
+              2 of 3
+            </span>
+          </div>
+          {NARROW_APPROVERS.map((approver) => (
+            <div
+              key={approver.who}
+              className="flex items-center gap-3 border-t border-(--mkt-line) px-5 py-3"
+            >
+              <SceneAvatar who={approver.who} className="size-7" />
+              <span className="min-w-0 leading-4">
+                <span className="block truncate [font-weight:500]">{CAST[approver.who].name}</span>
+                <span className="block text-[0.8125rem] text-(--mkt-ink-soft)">
+                  {CAST[approver.who].team}
+                </span>
+              </span>
+              <span className="ms-auto text-end leading-4">
+                <SceneStatus status={approver.status} />
+                <span className="block text-[0.8125rem] text-(--mkt-ink-soft) tabular-nums">
+                  {approver.note}
+                </span>
+              </span>
+            </div>
+          ))}
+          <div className="flex items-baseline justify-between gap-4 border-t border-(--mkt-line) px-5 py-4">
+            <span className="flex flex-col leading-5">
+              <SceneMeta>Return window</SceneMeta>
+              <span className="text-(--mkt-ink-faint) line-through decoration-1">30 days</span>
+            </span>
+            <span className="flex flex-col text-end leading-5">
+              <SceneMeta>Version 4</SceneMeta>
+              <span className="text-(--mkt-accent-ink) [font-weight:500]">45 days</span>
+            </span>
+          </div>
+          <div className="flex items-baseline justify-between gap-4 border-t border-(--mkt-line) px-5 py-4">
+            <span className="flex flex-col leading-5">
+              <SceneMeta>Refunds</SceneMeta>
+              <span className="text-(--mkt-ink-faint) line-through decoration-1">14 days</span>
+            </span>
+            <span className="flex flex-col text-end leading-5">
+              <SceneMeta>Version 4</SceneMeta>
+              <span className="text-(--mkt-accent-ink) [font-weight:500]">5 working days</span>
+            </span>
+          </div>
         </div>
       </div>
     </SceneRoot>
@@ -219,7 +273,9 @@ function Side({
       >
         {label}
       </span>
-      <ProductFrame label={description} className="h-[44rem] w-full">
+      {/* The frame runs to the stage's foot, so its pictures end where the
+          stage does and nothing is cut halfway through a line. */}
+      <ProductFrame label={description} className="h-full w-full rounded-b-none">
         {children}
       </ProductFrame>
     </div>
@@ -250,11 +306,14 @@ export function FeaturesBeforeAfter({
 
         <CompareSlider
           className={cn(
-            "mt-(--mkt-head-gap) h-[30rem] rounded-(--mkt-radius-panel) bg-(--mkt-wash) sm:h-[34rem] lg:h-[38rem]",
+            "mt-(--mkt-head-gap) h-[30rem] rounded-(--mkt-radius-panel) bg-(--mkt-wash) sm:h-[34rem] lg:h-[40rem]",
             // A flat hairline divider in place of the glowing one.
             "[&>div[aria-hidden=true]]:w-px! [&>div[aria-hidden=true]]:bg-(--mkt-ink)! [&>div[aria-hidden=true]]:shadow-none!"
           )}
-          handleClassName="size-10 border-[0.5px] border-(--mkt-line-strong) bg-(--mkt-frame) text-(--mkt-ink) shadow-(--mkt-frame-shadow) backdrop-blur-none focus-visible:ring-0 focus-visible:[outline:var(--hui-focus-ring)] focus-visible:outline-offset-2"
+          handleClassName="size-10 border border-(--mkt-line-strong) bg-(--mkt-frame) text-(--mkt-ink) shadow-(--mkt-frame-shadow) backdrop-blur-none focus-visible:ring-0 focus-visible:[outline:var(--hui-focus-ring)] focus-visible:outline-offset-2"
+          // Starts where the Recto side shows its approval panel whole, so
+          // the first frame reads as two pictures, not one cut through a sentence.
+          defaultPosition={60}
           label={`Compare ${beforeLabel} and ${afterLabel}`}
           getValueText={(position) =>
             `${Math.round(position)}% ${beforeLabel}, ${100 - Math.round(position)}% ${afterLabel}`
@@ -272,10 +331,15 @@ export function FeaturesBeforeAfter({
         />
 
         {facts.length > 0 && (
-          <dl className="m-0 mt-14 grid gap-x-(--mkt-column-gap) gap-y-8 sm:grid-cols-3">
+          <dl className="m-0 mt-10 grid gap-x-(--mkt-column-gap) gap-y-5 sm:mt-14 sm:grid-cols-3 sm:gap-y-8">
             {facts.map((fact) => (
-              <div key={fact.label}>
-                <dt className="flex items-baseline gap-3 text-(length:--mkt-size-section) leading-none tracking-[-0.04em] tabular-nums [font-family:var(--mkt-font-display)] [font-weight:var(--mkt-weight-display)]">
+              // On a phone each fact is one row, figure beside its words, so
+              // three facts do not stack into a tall column of numbers.
+              <div
+                key={fact.label}
+                className="max-sm:grid max-sm:grid-cols-[7.25rem_minmax(0,1fr)] max-sm:items-center max-sm:gap-4"
+              >
+                <dt className="flex items-baseline gap-2 text-[2.5rem] sm:gap-3 sm:text-(length:--mkt-size-section) leading-none tracking-[-0.04em] tabular-nums [font-family:var(--mkt-font-display)] [font-weight:var(--mkt-weight-display)]">
                   <span className="sr-only">
                     From {fact.from} to {fact.to}:
                   </span>
@@ -291,7 +355,7 @@ export function FeaturesBeforeAfter({
                     {fact.to}
                   </span>
                 </dt>
-                <dd className="mkt-body m-0 mt-3 max-w-[18rem]">{fact.label}</dd>
+                <dd className="mkt-body m-0 max-w-[18rem] text-pretty sm:mt-3">{fact.label}</dd>
               </div>
             ))}
           </dl>

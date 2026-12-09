@@ -135,7 +135,7 @@ const EXAMPLE_INVOICES = buildExampleInvoices()
  * -----------------------------------------------------------------------------------------------*/
 
 const TOKENS =
-  "[--caution:#a85400] [--card:0_0_0_0.5px_rgb(0_0_0/0.06),0_1px_2px_rgb(0_0_0/0.04),0_16px_32px_-24px_rgb(0_0_0/0.14)] [--float:0_0_0_0.5px_rgb(0_0_0/0.09),0_2px_6px_rgb(0_0_0/0.05),0_16px_40px_-12px_rgb(0_0_0/0.28)] [--rule:rgb(0_0_0/0.08)] [--wash:#f5f5f6] [--stage:#f5f5f6] [--sheet:#ffffff] [--fold:#e9e9eb] [--sheet-edge:rgb(0_0_0/0.2)] [--sheet-line:rgb(0_0_0/0.15)] [--tab:#ffffff] [--bar-fill:#d9d9dc] [--bar:#1b1b1d] [--bar-ink:#ffffff] [--bar-hover:rgb(255_255_255/0.1)] [--hover:color-mix(in_oklch,var(--hui-color-foreground-base-primary)_3.5%,var(--hui-color-background-base-primary))] dark:[--caution:#ffb454] dark:[--card:inset_0_0_0_0.5px_rgb(255_255_255/0.09)] dark:[--float:inset_0_0_0_0.5px_rgb(255_255_255/0.12),0_16px_40px_-12px_rgb(0_0_0/0.7)] dark:[--rule:rgb(255_255_255/0.09)] dark:[--wash:#1e1e20] dark:[--stage:#1b1b1d] dark:[--sheet:#232325] dark:[--fold:#2e2e31] dark:[--sheet-edge:rgb(255_255_255/0.22)] dark:[--sheet-line:rgb(255_255_255/0.16)] dark:[--tab:#1e1e20] dark:[--bar-fill:#3a3a3d] dark:[--bar:#2b2b2e] dark:[--hover:color-mix(in_oklch,var(--hui-color-foreground-base-primary)_4.5%,var(--hui-color-background-base-primary))]"
+  "[--caution:#a85400] [--card:0_0_0_0.5px_rgb(0_0_0/0.06),0_1px_2px_rgb(0_0_0/0.03),0_16px_32px_-24px_rgb(0_0_0/0.12)] [--float:0_0_0_0.5px_rgb(0_0_0/0.09),0_2px_6px_rgb(0_0_0/0.05),0_16px_40px_-12px_rgb(0_0_0/0.2)] [--rule:rgb(0_0_0/0.08)] [--wash:#f5f5f6] [--stage:#f5f5f6] [--sheet:#ffffff] [--fold:#e9e9eb] [--sheet-edge:rgb(0_0_0/0.2)] [--sheet-line:rgb(0_0_0/0.15)] [--tab:#ffffff] [--bar-fill:#d9d9dc] [--bar:#1b1b1d] [--bar-ink:#ffffff] [--bar-hover:rgb(255_255_255/0.1)] [--hover:color-mix(in_oklch,var(--hui-color-foreground-base-primary)_3.5%,var(--hui-color-background-base-primary))] dark:[--caution:#ffb454] dark:[--card:inset_0_0_0_0.5px_rgb(255_255_255/0.08)] dark:[--float:inset_0_0_0_0.5px_rgb(255_255_255/0.14),0_16px_40px_-12px_rgb(0_0_0/0.7)] dark:[--rule:rgb(255_255_255/0.09)] dark:[--wash:#1e1e20] dark:[--stage:#1b1b1d] dark:[--sheet:#232325] dark:[--fold:#2e2e31] dark:[--sheet-edge:rgb(255_255_255/0.22)] dark:[--sheet-line:rgb(255_255_255/0.16)] dark:[--tab:#1e1e20] dark:[--bar-fill:#3a3a3d] dark:[--bar:#2b2b2e] dark:[--hover:color-mix(in_oklch,var(--hui-color-foreground-base-primary)_4.5%,var(--hui-color-background-base-primary))]"
 
 const SECONDARY = "text-[13px] leading-5 text-[var(--hui-color-foreground-base-secondary)]"
 const LABEL = "m-0 text-[13px] leading-5 font-normal text-[var(--hui-color-foreground-base-secondary)]"
@@ -202,33 +202,6 @@ function Sheet({ children, className }: { children: React.ReactNode; className?:
   )
 }
 
-/** A small page with a folded corner and the document's type on it. */
-function DocMark({ kind, paid, className }: { kind: string; paid?: boolean; className?: string }) {
-  return (
-    <span aria-hidden="true" className={cn("relative block h-[34px] w-7 shrink-0", className)}>
-      <svg className="absolute inset-0 size-full" fill="none" viewBox="0 0 28 34">
-        <path
-          d="M4.25.75h14.5l6.5 6.5v22.5a3.5 3.5 0 0 1-3.5 3.5H4.25a3.5 3.5 0 0 1-3.5-3.5V4.25a3.5 3.5 0 0 1 3.5-3.5Z"
-          fill="var(--sheet)"
-          stroke="var(--sheet-edge)"
-          strokeWidth="0.75"
-        />
-        <path d="M18.75.75v4a2.5 2.5 0 0 0 2.5 2.5h4" stroke="var(--sheet-edge)" strokeWidth="0.75" />
-        <rect fill="var(--sheet-line)" height="1.25" rx=".6" width="11" x="5.5" y="10" />
-        <rect fill="var(--sheet-line)" height="1.25" rx=".6" width="15" x="5.5" y="13.25" />
-        {paid ? (
-          <path d="m15.5 17.5 2 2 4-4.5" stroke="var(--hui-color-foreground-base-primary)" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.1" />
-        ) : (
-          <rect fill="var(--caution)" height="1.25" rx=".6" width="9" x="5.5" y="16.5" />
-        )}
-      </svg>
-      <span className="absolute inset-x-0 bottom-[5px] text-center text-[8.5px] leading-none font-semibold tracking-[0.02em] text-[var(--hui-color-foreground-base-secondary)]">
-        {kind}
-      </span>
-    </span>
-  )
-}
-
 function InvoiceSheet({ invoice, taxRate, taxLabel, billedTo }: { invoice: Invoice; taxRate: number; taxLabel: string; billedTo: string }) {
   const { subtotal, tax, total } = totals(invoice, taxRate)
   const paidAttempt = invoice.attempts?.find((attempt) => attempt.outcome === "paid")
@@ -236,9 +209,9 @@ function InvoiceSheet({ invoice, taxRate, taxLabel, billedTo }: { invoice: Invoi
     <Sheet className="px-4 py-5 sm:px-7 sm:py-6">
       <div className="flex items-start justify-between gap-4 pe-4">
         <RectoMark />
-        <p className="m-0 text-right text-[12px] leading-4 text-[var(--hui-color-foreground-base-secondary)]">{invoice.number}</p>
+        <p className="m-0 text-right text-[13px] leading-4 text-[var(--hui-color-foreground-base-secondary)]">{invoice.number}</p>
       </div>
-      <div className="mt-5 grid gap-x-8 gap-y-4 text-[12px] leading-[18px] sm:grid-cols-2">
+      <div className="mt-5 grid gap-x-8 gap-y-4 text-[13px] leading-[18px] sm:grid-cols-2">
         <div className="min-w-0">
           <p className="m-0 text-[var(--hui-color-foreground-base-secondary)]">Billed to</p>
           <p className="m-0 mt-0.5 whitespace-pre-line">{billedTo}</p>
@@ -255,7 +228,7 @@ function InvoiceSheet({ invoice, taxRate, taxLabel, billedTo }: { invoice: Invoi
       <table className="mt-5 w-full border-collapse text-[13px] leading-5">
         <caption className="sr-only">Lines on {invoice.number}</caption>
         <thead>
-          <tr className="text-[12px] leading-4 text-[var(--hui-color-foreground-base-secondary)]">
+          <tr className="text-[13px] leading-4 text-[var(--hui-color-foreground-base-secondary)]">
             <th scope="col" className="pb-2 text-left font-normal">
               Description
             </th>
@@ -309,7 +282,7 @@ function InvoiceSheet({ invoice, taxRate, taxLabel, billedTo }: { invoice: Invoi
         </tfoot>
       </table>
       {invoice.status === "paid" ? (
-        <p className="m-0 mt-5 flex items-center gap-2 text-[12px] leading-4 text-[var(--hui-color-foreground-base-secondary)]">
+        <p className="m-0 mt-5 flex items-center gap-2 text-[13px] leading-4 text-[var(--hui-color-foreground-base-secondary)]">
           <Check aria-hidden="true" className="size-3.5 text-[var(--hui-color-foreground-base-primary)]" />
           Paid with {invoice.paidWith} on {shortDate(paidAttempt?.date ?? invoice.date, true)}
         </p>
@@ -601,10 +574,10 @@ function BillingInvoices({
             <TabsList
               aria-label="Year"
               className="w-auto gap-0.5 rounded-none bg-transparent p-0 shadow-none"
-              indicatorClassName="rounded-[9px] bg-[var(--tab)] shadow-[var(--card)]"
+              indicatorClassName="rounded-[8px] bg-[var(--tab)] shadow-[var(--card)]"
             >
               {years.map((item) => (
-                <TabsTab key={item} value={item} className="h-8 flex-none gap-1.5 rounded-[9px] px-2.5 text-[13px] leading-5">
+                <TabsTab key={item} value={item} className="h-8 flex-none gap-1.5 rounded-[8px] px-2.5 text-[13px] leading-5">
                   {item}
                   <span className="font-normal tabular-nums text-[var(--hui-color-foreground-base-secondary)]">
                     {invoices.filter((invoice) => invoice.date.startsWith(item)).length}
@@ -627,10 +600,6 @@ function BillingInvoices({
               </p>
             </div>
             <dl className="m-0 flex gap-x-8 pb-1.5 text-[13px] leading-5">
-              <div>
-                <dt className="text-[var(--hui-color-foreground-base-secondary)]">Invoices</dt>
-                <dd className="m-0 text-[15px] leading-6 font-medium tabular-nums">{yearInvoices.length}</dd>
-              </div>
               <div>
                 <dt className="text-[var(--hui-color-foreground-base-secondary)]">Average month</dt>
                 <dd className="m-0 text-[15px] leading-6 font-medium tabular-nums">{money(yearInvoices.length ? paidTotal / yearInvoices.filter((invoice) => invoice.status === "paid").length || 0 : 0)}</dd>
@@ -692,7 +661,7 @@ function BillingInvoices({
                       animate={{ height: Math.max(6, (total / highest) * 108) }}
                       transition={{ type: "spring", bounce: 0, duration: 0.45 }}
                       className={cn(
-                        "block w-full max-w-8 rounded-t-[5px] rounded-b-[2px] motion-safe:transition-colors",
+                        "block w-full max-w-8 rounded-t-[4px] rounded-b-[2px] motion-safe:transition-colors",
                         late
                           ? "bg-[var(--caution)]"
                           : active
@@ -734,7 +703,7 @@ function BillingInvoices({
               const extra = invoice.lines.length - 1
               const panelId = `${listId}-${invoice.number}`
               return (
-                <li key={invoice.number} className={cn("rounded-[var(--hui-radius-4)] motion-safe:transition-colors", isOpen && "bg-[var(--wash)]")}>
+                <li key={invoice.number} className={cn("rounded-[14px] motion-safe:transition-colors", isOpen ? "bg-[var(--wash)]" : "hover:bg-[var(--hover)]")}>
                   <div className="flex items-center gap-1 pe-2">
                     <button
                       ref={(node) => {
@@ -745,11 +714,9 @@ function BillingInvoices({
                       aria-controls={panelId}
                       onClick={() => setOpen(isOpen ? null : invoice.number)}
                       className={cn(
-                        "grid min-w-0 flex-1 cursor-pointer grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-3 rounded-[var(--hui-radius-4)] px-3 py-3 text-left outline-none focus-visible:[outline:var(--hui-focus-ring)] sm:grid-cols-[auto_minmax(0,1fr)_7rem_6.5rem_7rem] sm:gap-x-5",
-                        !isOpen && "hover:bg-[var(--hover)]"
+                        "grid min-w-0 flex-1 cursor-pointer grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 rounded-[14px] px-3 py-3 text-left outline-none focus-visible:[outline:var(--hui-focus-ring)] sm:grid-cols-[minmax(0,1fr)_6.5rem_7rem] sm:gap-x-5"
                       )}
                     >
-                      <DocMark kind="INV" paid={invoice.status === "paid"} />
                       <span className="min-w-0">
                         <span className="block truncate text-[14px] leading-5 font-medium">{invoice.period}</span>
                         <span className="block truncate text-[13px] leading-5 text-[var(--hui-color-foreground-base-secondary)]">
@@ -757,7 +724,6 @@ function BillingInvoices({
                           {extra > 0 ? <span className="max-sm:hidden">{` and ${extra} more ${extra === 1 ? "line" : "lines"}`}</span> : ""}
                         </span>
                       </span>
-                      <span className="text-[13px] leading-5 tabular-nums text-[var(--hui-color-foreground-base-secondary)] max-sm:hidden">{shortDate(invoice.date, true)}</span>
                       <span className="text-right text-[14px] leading-5 tabular-nums max-sm:hidden">{money(total)}</span>
                       <span className="flex flex-col items-end text-[13px] leading-5 sm:flex-row sm:items-center sm:justify-start sm:gap-1.5">
                         <span className="text-[14px] tabular-nums sm:hidden">{money(total)}</span>
@@ -833,7 +799,7 @@ function BillingInvoices({
             })}
           </ul>
           <p className={cn("m-0 mt-4", SECONDARY)}>
-            Amounts include {taxLabel} at {Math.round(taxRate * 100)}%. Use ← → on the months to move between invoices.
+            Amounts include {taxLabel} at {Math.round(taxRate * 100)}%.
           </p>
         </section>
 

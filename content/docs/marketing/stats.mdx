@@ -6,22 +6,22 @@ description: Large figures with their sources, counted up or charted.
 
 Numbers that support a claim. Show where each one comes from, and label example figures as examples until you replace them.
 
-## Figure staircase
+## Counting figures
 
-Three or four large figures, each stepping further in than the one before, so they read in order like a sentence. Each counts up once as it scrolls into view, with its label and source beside it.
+Four figures at poster scale on a two-by-two grid. As they scroll into view, each starts at what it was before and counts to what it is now, while a bar beneath it shrinks or grows against the old value, then says how far it moved. A switch beside the title flips them back and forth.
 
 <BlockPreview name="stats-counting-figures" />
 
 | Detail | Guidance |
 | --- | --- |
-| Best for | Proof after a features section, when each number has a real source and the order tells a story. |
+| Best for | Proof after a features section, when each number has a real source and a clear before. |
 | Content | A short title, a description, and for each figure a value, a unit, one sentence and a source line. |
-| Optional | `decimals` per figure. `footnote` names the figures as examples or cites the study. |
-| States | Counts once, on first view. Without motion, the final values show at once. Screen readers hear the final value. On a phone the steps stack flush left. |
+| Optional | `before` and `decimals` per figure. `phases` names the two states. `footnote` names the figures as examples or cites the study. |
+| States | Moves once, on first view; the switch is a pair of native radios. Without motion, the final values show at once. Before values are set in a fainter ink, and the bars keep the old value in view. Screen readers hear the values when the switch changes. Three figures sit in one row on wide screens; on a phone they stack. |
 
 ## Metric with range chart
 
-One metric at display size, its change against the period before, and an area chart. A range switch updates the figure, the change, the chart and the caption together.
+One metric at display size, its change against the period before, and an area chart. Move across the chart and the figure follows the point under it; a marker shows the moment the caption talks about, and two shortcuts jump to the lowest and highest points. A range switch updates the figure, the change, the chart and the caption together.
 
 <BlockPreview name="stats-range-chart" />
 
@@ -29,8 +29,8 @@ One metric at display size, its change against the period before, and an area ch
 | --- | --- |
 | Best for | A single number you want to show moving, such as a speed or a cost, with the story behind it. |
 | Content | The metric's name, a unit, and for each range a value, the previous value, the points and a short caption. |
-| Optional | `lowerIsBetter` decides whether a fall reads as good news. `defaultRange` picks the first range shown. |
-| States | The figure rolls to its new value and the caption is announced when the range changes. The change is colored with the success or danger token and always has an arrow and words. |
+| Optional | `lowerIsBetter` decides whether a fall reads as good news. `defaultRange` picks the first range shown. A `marker` per range. |
+| States | The chart is a slider: arrow keys, Home and End read each point, and Escape returns to the range figure. The figure rolls to its new value and the caption is announced when the range changes. The change is colored with the success or danger token and always has an arrow and words. |
 
 ## Usage
 
@@ -51,7 +51,8 @@ Props you leave out keep the example content. Every block also takes `title`, `i
 <ApiTable>
   <ApiRow name="title" type='ReactNode'>The section heading.</ApiRow>
   <ApiRow name="description" type='ReactNode'>Set beside the heading on wide screens.</ApiRow>
-  <ApiRow name="figures" type='{ value: number; decimals?: number; unit?: string; label: string; source: string }[]'>Three or four read best. Each steps in from the one above on wide screens.</ApiRow>
+  <ApiRow name="figures" type='{ value: number; before?: number; decimals?: number; unit?: string; label: string; source: string }[]'>Four read best, two by two; three sit in one row on wide screens. `before` is the same measure before the change and sets the bar under the figure.</ApiRow>
+  <ApiRow name="phases" type='[string, string]'>The switch labels for before and after. Defaults to "Before Recto" and "With Recto".</ApiRow>
   <ApiRow name="footnote" type='ReactNode'>Says the figures are examples, or names the study they come from.</ApiRow>
   <ApiRow name="id" type='string'>An anchor for links within the page.</ApiRow>
   <ApiRow name="className" type='string'>Classes for the section.</ApiRow>
@@ -64,7 +65,7 @@ Props you leave out keep the example content. Every block also takes `title`, `i
   <ApiRow name="unit" type='string'>Set small after the figure.</ApiRow>
   <ApiRow name="decimals" type='number'>Places after the decimal point, for the figure and the change.</ApiRow>
   <ApiRow name="lowerIsBetter" type='boolean'>When true, a fall is shown as good news. Defaults to true.</ApiRow>
-  <ApiRow name="ranges" type='{ id: string; label: string; value: number; previous: number; previousLabel: string; points: { label: string; value: number }[]; caption: ReactNode }[]'>One entry per switch option.</ApiRow>
+  <ApiRow name="ranges" type='{ id: string; label: string; value: number; previous: number; previousLabel: string; points: { label: string; value: number }[]; caption: ReactNode; marker?: { index: number; label: string } }[]'>One entry per switch option. `marker` labels one point the caption talks about.</ApiRow>
   <ApiRow name="defaultRange" type='string'>The id of the range shown first.</ApiRow>
   <ApiRow name="footnote" type='ReactNode'>Names the data as an example, or says where it comes from.</ApiRow>
   <ApiRow name="id" type='string'>An anchor for links within the page.</ApiRow>

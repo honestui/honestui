@@ -3,7 +3,7 @@
 import * as React from "react"
 
 import { TextLink } from "@/registry/default/marketing/foundation/action-group"
-import { PersonAttribution } from "@/registry/default/marketing/foundation/person"
+import { Portrait } from "@/registry/default/marketing/foundation/person"
 import {
   MarketingContainer,
   MarketingSection,
@@ -51,7 +51,8 @@ const INK_CSS = `
 }`
 
 /**
- * One long quote that darkens word by word as it scrolls into view. It is a
+ * One long quote that darkens word by word as it scrolls into view, with the
+ * speaker in the margin beside its last line. It is a
  * plain paragraph to screen readers, and fully dark with reduced motion.
  */
 export function TestimonialsScrollHighlight({
@@ -157,8 +158,17 @@ export function TestimonialsScrollHighlight({
               })}
             </p>
           </blockquote>
-          <figcaption className="mt-[clamp(2.5rem,1.75rem+2.5vw,4rem)] flex flex-wrap items-center justify-between gap-x-10 gap-y-6 border-t-[0.5px] border-(--mkt-line-strong) pt-6 lg:col-span-9">
-            <PersonAttribution person={person} />
+          {/* The speaker sits in the margin, level with the quote's last line, where the eye ends. */}
+          <figcaption className="mt-10 flex flex-wrap items-center justify-between gap-x-10 gap-y-6 border-t border-(--mkt-line) pt-6 lg:col-span-3 lg:mt-0 lg:flex-col lg:items-start lg:justify-end lg:gap-y-7 lg:self-end lg:border-t-0 lg:pt-0 lg:pb-[0.35em]">
+            <div className="flex items-center gap-3.5 lg:flex-col lg:items-start lg:gap-4">
+              <Portrait person={person} size="lg" />
+              <div className="min-w-0">
+                <p className="m-0 text-[1.0625rem] leading-6 tracking-[-0.012em] text-(--mkt-ink) [font-weight:500]">
+                  {person.name}
+                </p>
+                <p className="mkt-meta">{[person.role, person.company].filter(Boolean).join(", ")}</p>
+              </div>
+            </div>
             {link && <TextLink link={link} />}
           </figcaption>
         </figure>

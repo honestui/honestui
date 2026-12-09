@@ -15,22 +15,22 @@ A setup form beside a working miniature of the app. The name, monogram and color
 | Detail | Guidance |
 | --- | --- |
 | Best for | The step after sign-up where a workspace gets its name, look and first approval rule. |
-| Content | Six flat colors, reminder cadences, and the documents and people drawn in the miniature. The miniature is the real Documents page at full size, scaled to fit, so swap in your own rows and it stays faithful. |
+| Content | Six flat colors, reminder cadences, and the documents and people drawn in the miniature. The miniature is the real Documents page at full size, cut by the panel's right and bottom edges rather than scaled, so its text stays readable; swap in your own rows and it stays faithful. In a narrow panel it drops its sidebar and shows the workspace switcher above the title. |
 | Optional | `onBack` adds a Back button. The monogram follows the name's initials until someone types their own. The web address under the name is derived from it. |
 | States | Empty name error tied to the field, saving, ready. Colors and cadence are toggle groups (arrow keys move, Enter picks); the rule is a radio group. Whatever changed gets a brief tint in the drawing. The drawing is hidden from screen readers and summed up in one live sentence instead. Reduced motion turns off the avatar and bell transitions. Phones drop the miniature for a compact card with the workspace and the rule; the whole step fits one screen at 390×780. |
 
 ## First run
 
-The Documents page before anything is in it. A drop zone sits where rows will appear, and below it a ghosted outline of the stage-grouped list shows where each document will live. Drop a file or try the sample and the first row drops into its stage with its document mark; a checklist rail beside it ticks itself off as you add, send and invite.
+The Documents page before anything is in it. A drop zone sits where rows will appear, and below it a shelf of templates shows the first page of each contract at reading size, with its page count and approval order. Drop a file, use a template or try the sample from the checklist and the first row drops into its stage with its document mark; a checklist rail beside it ticks itself off as you add, send and invite.
 
 <BlockPreview name="onboarding-first-run" />
 
 | Detail | Guidance |
 | --- | --- |
 | Best for | A new workspace's first visit to its main list, when an empty table would say nothing. |
-| Content | The sample document, the approvers an upload is sent to, and the people with their avatar tints. Rows use the same document marks, stage glyphs and approver stacks as the documents table, so the page turns into the real list as it fills. |
+| Content | The sample document, the templates on the shelf, the approvers an upload is sent to, and the people with their avatar tints. Rows use the same document marks, stage glyphs and approver stacks as the documents table, so the page turns into the real list as it fills. |
 | Optional | `onFilesAdded` receives the files to upload, `onSend` the draft being sent, `onInvite` the email. Any step in the rail can be opened out of order. |
-| States | Dragging a file over the page marks a landing slot in Draft. Uploads show progress, then settle into Draft with a Send button; sending moves the row to In review. Wrong type or over 25 MB shows an error under the drop zone. The sample can be reminded or removed, and empty stages fall back to their ghost rows. The invite field validates its email. Every change is announced. Reduced motion skips the arrival and upload animation. Below 1280px the rail moves above the list and shows only the next step; phones keep the name, status and actions per row. |
+| States | Dragging a file over the page marks a landing slot in Draft. Uploads show progress, then settle into Draft with a Send button; sending moves the row to In review. Wrong type or over 25 MB shows an error under the drop zone. The sample can be reminded or removed. A used template tints its tile, stamps its page Draft and reads In Draft; the shelf stays under the table, retitled Or start from a template. Only stages holding a document are shown. The invite field validates its email. Every change is announced. Reduced motion skips the arrival and upload animation. Below 1280px the rail moves above the list and shows only the next step; phones keep the name, status and actions per row. |
 
 ## Usage
 
@@ -67,6 +67,7 @@ Props you leave out keep the example data. Every block also takes `className`.
   <ApiRow name="workspace" type='string'>The workspace name used in the copy.</ApiRow>
   <ApiRow name="sample" type='Omit<FirstRunDocument, "id" | "sample">'>The document Try the sample adds, with its stage and approvals.</ApiRow>
   <ApiRow name="approvers" type='string[]'>Who approves an uploaded document, in order, once it is sent.</ApiRow>
+  <ApiRow name="templates" type='FirstRunTemplate[]'>Starting points shown under the table: name, type code, a one-line note, page count, approvers in order and an optional first-page excerpt, where text in [brackets] is drawn as a field to fill. Each adds a draft. Pass an empty array to hide the shelf.</ApiRow>
   <ApiRow name="people" type='FirstRunPerson[]'>People who can approve, with the tint of their initials.</ApiRow>
   <ApiRow name="me" type='string'>The signed-in person, for "Waiting on me" and "You are drafting".</ApiRow>
   <ApiRow name="today" type='string'>ISO date the page treats as today.</ApiRow>

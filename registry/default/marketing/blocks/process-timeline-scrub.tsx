@@ -1,6 +1,7 @@
 "use client"
 
 import * as React from "react"
+import { Check as CheckIcon } from "honestui/icons"
 
 import { cn } from "@/lib/utils"
 import {
@@ -26,7 +27,7 @@ interface ProcessTimelineScrubProps {
   description?: React.ReactNode
   /** Three to six, in order. */
   stages?: TimelineStage[]
-  /** The week the handle starts on, counted from one. */
+  /** The week the playhead starts on, counted from one. */
   defaultWeek?: number
   /** Shown under the timeline. Pass null to leave it out. */
   footnote?: React.ReactNode
@@ -65,26 +66,25 @@ const DEFAULT_STAGES: TimelineStage[] = [
     people: "Our developer, a fabricator in Maia, and your facilities team.",
   },
   {
-    name: "Open day",
-    weeks: 1,
-    summary: "We walk the finished place with your staff and fix what the first week shows.",
+    name: "Opening",
+    weeks: 2,
+    summary: "We open the finished place with your staff, then fix what the first week shows.",
     deliverables: ["A walk-through with staff", "Fixes from the first week", "A guide for whoever comes next"],
     people: "The whole project team, on site.",
   },
 ]
 
-const THUMB = 20
-
 /**
- * The project's weeks laid out to scale. Drag the handle, use the arrow keys,
- * or pick a stage; the details below follow the week under the handle.
+ * The project's weeks laid out to scale, with a playhead. Drag anywhere on
+ * the timeline, use the arrow keys (Page keys jump a stage), or pick a stage;
+ * the deliverables below tick off as the weeks pass.
  */
 export function ProcessTimelineScrub({
   title = "How a project runs.",
   description = "About five months from the first site walk to the open day. Drag through it to see what happens when, and who is in the room.",
   stages = DEFAULT_STAGES,
   defaultWeek = 5,
-  footnote = "A typical museum project. Yours will have its own schedule.",
+  footnote,
   id,
   className,
 }: ProcessTimelineScrubProps) {
@@ -95,52 +95,139 @@ export function ProcessTimelineScrub({
     (list, stage, index) => [...list, index === 0 ? 0 : list[index - 1]! + stages[index - 1]!.weeks],
     []
   )
-  // Zero-based week index under the handle.
+  // Zero-based week index under the playhead, and under the pointer.
   const [week, setWeek] = React.useState(Math.min(Math.max(defaultWeek - 1, 0), total - 1))
+  const [hover, setHover] = React.useState<number | null>(null)
   const active = Math.max(
     0,
     starts.findLastIndex((start) => start <= week)
   )
   const stage = stages[active]!
   const first = starts[active]! + 1
-  const last = starts[active]! + stage.weeks
-  const at = ((week + 0.5) / total) * 100
+  const pos = (w: number) => ((w + 0.5) / total) * 100
+  const at = pos(week)
+
+  // Each deliverable is due at an even step through its stage.
+  const due = (stageIndex: number, item: number) => {
+    const s = stages[stageIndex]!
+    return starts[stageIndex]! + Math.ceil(((item + 1) * s.weeks) / s.deliverables.length)
+  }
+  // The list keeps the height of the longest stage, so scrubbing never moves the page.
+  const mostDeliverables = Math.max(...stages.map((s) => s.deliverables.length))
 
   const range = (from: number, to: number) => (from === to ? `Week ${from}` : `Weeks ${from}–${to}`)
   const ticks = Array.from({ length: total }, (_, i) => i)
 
+  // The active stage's label steps aside when the playhead would cross it.
+  const labelRef = React.useRef<HTMLSpanElement>(null)
+  const [nudge, setNudge] = React.useState(0)
+  React.useLayoutEffect(() => {
+    const label = labelRef.current
+    const segment = label?.parentElement
+    if (!label || !segment) return
+    const place = () => {
+      const width = segment.clientWidth
+      const x = ((week - first + 1.5) / stage.weeks) * width
+      const pad = 10
+      const crosses = x > pad - 4 && x < pad + label.offsetWidth + 6
+      setNudge(crosses && x + pad + label.offsetWidth < width - 4 ? x + pad - 2 : 0)
+    }
+    place()
+    const observer = new ResizeObserver(place)
+    observer.observe(segment)
+    return () => observer.disconnect()
+  }, [week, first, stage.weeks])
+
+  const weekAt = (event: React.PointerEvent<HTMLElement>) => {
+    const rect = event.currentTarget.getBoundingClientRect()
+    const x = (event.clientX - rect.left) / rect.width
+    return Math.min(total - 1, Math.max(0, Math.floor(x * total)))
+  }
+
   return (
     <MarketingSection aria-labelledby={titleId} id={id} className={className}>
       <MarketingContainer>
-        <SectionHeading titleId={titleId} title={title} description={description} align="split" />
+        <SectionHeading
+          titleId={titleId}
+          title={title}
+          description={description}
+          className="[&_.mkt-lead]:max-w-[40rem] [&_.mkt-lead]:[text-wrap:pretty]"
+        />
 
         <div className="mt-(--mkt-head-gap)">
+          {/* The playhead's label rides above the timeline and never leaves its edges. */}
+          <div aria-hidden="true" className="relative h-9">
+            <span
+              className="absolute top-0 flex h-7 items-center gap-1.5 rounded-full bg-(--mkt-accent) px-3 text-[0.8125rem] leading-none whitespace-nowrap text-white tabular-nums [font-weight:500] motion-safe:transition-[left,transform] motion-safe:duration-200 motion-safe:ease-(--mkt-ease)"
+              style={{ left: `${at}%`, transform: `translateX(-${at}%)` }}
+            >
+              Week {week + 1}
+              <span className="opacity-70 [font-weight:400]">of {total}</span>
+              <span className="opacity-70 [font-weight:400] lg:hidden">· {stage.name}</span>
+            </span>
+          </div>
+
           <div className="relative">
-            {/* Stages, drawn to scale. Each one jumps the handle to its first week. */}
-            <div className="flex gap-0.5">
+            {/* The whole timeline is the slider: press anywhere to move the playhead there. */}
+            <input
+              type="range"
+              min={0}
+              max={total - 1}
+              step={1}
+              value={week}
+              onChange={(event) => setWeek(Number(event.target.value))}
+              onPointerMove={(event) => event.pointerType === "mouse" && setHover(weekAt(event))}
+              onPointerLeave={() => setHover(null)}
+              onKeyDown={(event) => {
+                // Page keys move a whole stage.
+                if (event.key === "PageDown" || event.key === "PageUp") {
+                  event.preventDefault()
+                  const next = event.key === "PageDown" ? active + 1 : week > starts[active]! ? active : active - 1
+                  if (next >= 0 && next < stages.length) setWeek(starts[next]!)
+                  else if (next < 0) setWeek(0)
+                }
+              }}
+              aria-label="Project week"
+              aria-valuetext={`Week ${week + 1} of ${total}, ${stage.name}`}
+              aria-controls={detailId}
+              className={cn(
+                "peer absolute inset-0 z-10 m-0 h-full w-full cursor-ew-resize appearance-none bg-transparent opacity-0 outline-none",
+                "[&::-webkit-slider-runnable-track]:h-full [&::-webkit-slider-thumb]:h-full [&::-webkit-slider-thumb]:w-px [&::-webkit-slider-thumb]:appearance-none",
+                "[&::-moz-range-track]:h-full [&::-moz-range-thumb]:h-full [&::-moz-range-thumb]:w-px [&::-moz-range-thumb]:border-0"
+              )}
+            />
+
+            {/* Stages, drawn to scale. The one under the playhead fills as the weeks pass. */}
+            <div aria-hidden="true" className="flex gap-0.5">
               {stages.map((item, index) => {
                 const on = index === active
+                const past = index < active
+                const fill = on ? ((week - starts[index]! + 0.5) / item.weeks) * 100 : 0
                 return (
-                  <button
+                  <span
                     key={item.name}
-                    type="button"
-                    aria-pressed={on}
-                    aria-controls={detailId}
-                    onClick={() => setWeek(starts[index]!)}
                     style={{ flexGrow: item.weeks, flexBasis: 0 }}
                     className={cn(
-                      "group/stage relative min-w-0 cursor-pointer rounded-(--mkt-radius-control) border-0 px-0 text-left outline-none focus-visible:z-10 focus-visible:[outline:var(--hui-focus-ring)] focus-visible:-outline-offset-2",
-                      "h-11 lg:h-[5.5rem] motion-safe:transition-colors motion-safe:duration-300",
-                      on ? "bg-(--mkt-accent-wash)" : "bg-(--mkt-wash) hover:bg-(--mkt-line-strong)"
+                      "relative h-14 min-w-0 overflow-hidden rounded-(--mkt-radius-control) lg:h-[5.5rem]",
+                      "motion-safe:transition-colors motion-safe:duration-200 motion-safe:ease-(--mkt-ease)",
+                      on
+                        ? "bg-(--mkt-accent-wash)"
+                        : past
+                          ? "bg-[color-mix(in_oklch,var(--mkt-wash),var(--mkt-ink)_7%)]"
+                          : "bg-(--mkt-wash)"
                     )}
                   >
-                    <span className="sr-only">
-                      {item.name}, {item.weeks === 1 ? "1 week" : `${item.weeks} weeks`}
-                    </span>
+                    {on && (
+                      <span
+                        className="absolute inset-y-0 start-0 bg-[color-mix(in_oklch,var(--mkt-accent)_14%,transparent)] motion-safe:transition-[width] motion-safe:duration-200 motion-safe:ease-(--mkt-ease)"
+                        style={{ width: `${fill}%` }}
+                      />
+                    )}
                     {/* A one-week stage is narrow, so its label may wrap. */}
                     <span
-                      aria-hidden="true"
-                      className="absolute inset-x-2 top-3 hidden flex-col gap-0.5 [overflow-wrap:break-word] lg:flex"
+                      ref={on ? labelRef : undefined}
+                      className="absolute start-2.5 top-3 hidden max-w-[calc(100%-1.25rem)] flex-col gap-0.5 [overflow-wrap:break-word] lg:flex motion-safe:transition-[translate] motion-safe:duration-200 motion-safe:ease-(--mkt-ease)"
+                      style={on && nudge ? { translate: `${nudge - 10}px 0` } : undefined}
                     >
                       <span
                         className={cn(
@@ -150,136 +237,182 @@ export function ProcessTimelineScrub({
                       >
                         {item.name}
                       </span>
-                      <span
-                        className={cn(
-                          "mkt-meta tabular-nums",
-                          on && "text-(--mkt-accent-ink)"
-                        )}
-                      >
+                      <span className={cn("mkt-meta tabular-nums", on && "text-(--mkt-accent-ink)")}>
                         {item.weeks === 1 ? "1 wk" : `${item.weeks} wks`}
                       </span>
                     </span>
-                  </button>
+                    {/* On a phone the segments carry their length only; the label names the stage. */}
+                    <span
+                      className={cn(
+                        "absolute bottom-2 start-2 text-[0.75rem] leading-none tabular-nums lg:hidden",
+                        on ? "text-(--mkt-accent-ink)" : "text-(--mkt-ink-soft)"
+                      )}
+                    >
+                      {item.weeks}
+                    </span>
+                  </span>
                 )
               })}
             </div>
 
-            {/* The scrubber: one tick a week, a longer one every four. */}
-            <div className="relative h-12">
-              <div aria-hidden="true" className="absolute inset-0 flex">
+            {/* One tick a week, a longer one every four, and the playhead's knob. */}
+            <div aria-hidden="true" className="relative h-7">
+              <div className="absolute inset-0 flex">
                 {ticks.map((i) => (
                   <span key={i} className="relative flex-1">
                     <span
                       className={cn(
-                        "absolute top-0 left-1/2 w-px -translate-x-1/2",
-                        i % 4 === 0 ? "h-3.5 bg-(--mkt-ink-faint)" : "h-2 bg-(--mkt-line-strong)"
+                        "absolute top-2 left-1/2 w-px -translate-x-1/2",
+                        i % 4 === 0 ? "h-3 bg-(--mkt-ink-faint)" : "h-1.5 bg-(--mkt-line-strong)"
                       )}
                     />
                   </span>
                 ))}
               </div>
-              <span
-                aria-hidden="true"
-                className="pointer-events-none absolute top-0 h-2.5 w-0.5 -translate-x-1/2 bg-(--mkt-accent)"
-                style={{ left: `${at}%` }}
-              />
-              <input
-                type="range"
-                min={0}
-                max={total - 1}
-                step={1}
-                value={week}
-                onChange={(event) => setWeek(Number(event.target.value))}
-                onKeyDown={(event) => {
-                  // Page keys move a whole stage.
-                  if (event.key === "PageDown" || event.key === "PageUp") {
-                    event.preventDefault()
-                    const next = event.key === "PageDown" ? active + 1 : active - 1
-                    if (next >= 0 && next < stages.length) setWeek(starts[next]!)
-                    else if (next < 0) setWeek(0)
-                  }
-                }}
-                aria-label="Project week"
-                aria-valuetext={`Week ${week + 1} of ${total}, ${stage.name}`}
-                className={cn(
-                  "absolute top-0 m-0 h-full cursor-ew-resize appearance-none bg-transparent outline-none",
-                  "[&::-webkit-slider-runnable-track]:h-full [&::-webkit-slider-runnable-track]:bg-transparent",
-                  "[&::-moz-range-track]:bg-transparent",
-                  "[&::-webkit-slider-thumb]:mt-2.5 [&::-webkit-slider-thumb]:h-7 [&::-webkit-slider-thumb]:w-5 [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:border-[3px] [&::-webkit-slider-thumb]:border-solid [&::-webkit-slider-thumb]:border-(--mkt-paper) [&::-webkit-slider-thumb]:bg-(--mkt-accent) [&::-webkit-slider-thumb]:shadow-[0_0_0_0.5px_var(--mkt-line-strong)]",
-                  "[&::-moz-range-thumb]:h-7 [&::-moz-range-thumb]:w-5 [&::-moz-range-thumb]:rounded-full [&::-moz-range-thumb]:border-[3px] [&::-moz-range-thumb]:border-solid [&::-moz-range-thumb]:border-(--mkt-paper) [&::-moz-range-thumb]:bg-(--mkt-accent)",
-                  "focus-visible:[&::-webkit-slider-thumb]:[outline:var(--hui-focus-ring)] focus-visible:[&::-moz-range-thumb]:[outline:var(--hui-focus-ring)]"
-                )}
-                // The thumb's center sits on the middle of its week.
-                style={{
-                  left: `calc(${50 / total}% - ${THUMB / 2}px)`,
-                  width: `calc(${100 - 100 / total}% + ${THUMB}px)`,
-                }}
-              />
             </div>
-
             <div aria-hidden="true" className="mkt-meta relative h-5 tabular-nums">
               {ticks
                 .filter((i) => i % 4 === 0)
                 .map((i) => (
                   <span
                     key={i}
-                    className={cn(
-                      "absolute",
-                      i === 0 ? "" : "-translate-x-1/2",
-                      i % 8 !== 0 && "max-sm:hidden"
-                    )}
-                    style={{ left: i === 0 ? 0 : `${((i + 0.5) / total) * 100}%` }}
+                    className={cn("absolute -translate-x-1/2", i % 8 !== 0 && "max-sm:hidden")}
+                    style={{ left: `${pos(i)}%` }}
                   >
-                    {i === 0 ? "Week 1" : i + 1}
+                    {i + 1}
                   </span>
                 ))}
             </div>
+
+            {/* A faint line where the pointer would put the playhead. */}
+            {hover !== null && hover !== week && (
+              <span
+                aria-hidden="true"
+                className="pointer-events-none absolute -top-2 bottom-12 w-px -translate-x-1/2 bg-(--mkt-ink-faint)"
+                style={{ left: `${pos(hover)}%` }}
+              />
+            )}
+
+            {/* The playhead: a line through the stages, ending in a knob that shows focus. */}
+            <span
+              aria-hidden="true"
+              className="pointer-events-none absolute -top-2 bottom-12 w-0.5 -translate-x-1/2 bg-(--mkt-accent) motion-safe:transition-[left] motion-safe:duration-200 motion-safe:ease-(--mkt-ease)"
+              style={{ left: `${at}%` }}
+            />
+            <span
+              aria-hidden="true"
+              className="pointer-events-none absolute bottom-[2.5625rem] size-3.5 -translate-x-1/2 rounded-full bg-(--mkt-accent) shadow-[0_0_0_3px_var(--mkt-paper)] peer-focus-visible:[outline:var(--hui-focus-ring)] peer-focus-visible:outline-offset-2 motion-safe:transition-[left] motion-safe:duration-200 motion-safe:ease-(--mkt-ease)"
+              style={{ left: `${at}%` }}
+            />
           </div>
 
-          {/* What the stage under the handle is. */}
-          <p className="mkt-meta mt-[clamp(2.5rem,1.75rem+2.5vw,4rem)] tabular-nums">
-            Week {week + 1} of {total}
-          </p>
+          {/* On a phone the stages are named here, and each one jumps the playhead. */}
+          <ul className="m-0 mt-5 flex list-none flex-wrap gap-1.5 p-0 lg:hidden">
+            {stages.map((item, index) => {
+              const on = index === active
+              return (
+                <li key={item.name}>
+                  <button
+                    type="button"
+                    aria-pressed={on}
+                    aria-controls={detailId}
+                    onClick={() => setWeek(starts[index]!)}
+                    className={cn(
+                      "flex h-9 cursor-pointer items-center gap-1.5 rounded-full border-0 px-3.5 text-[0.875rem] leading-none outline-none focus-visible:[outline:var(--hui-focus-ring)] motion-safe:transition-colors motion-safe:duration-200 motion-safe:ease-(--mkt-ease) pointer-coarse:h-10",
+                      on
+                        ? "bg-(--mkt-accent-wash) text-(--mkt-accent-ink) [font-weight:500]"
+                        : "bg-(--mkt-wash) text-(--mkt-ink) hover:bg-(--mkt-line-strong)"
+                    )}
+                  >
+                    {item.name}
+                    <span className={cn("tabular-nums", on ? "opacity-75" : "text-(--mkt-ink-soft)")}>
+                      {item.weeks}
+                    </span>
+                  </button>
+                </li>
+              )
+            })}
+          </ul>
+
+          {/* What the stage under the playhead is, and what the client has by now. */}
           <div
             id={detailId}
             aria-live="polite"
-            className="mt-3 grid gap-x-(--mkt-column-gap) gap-y-8 border-t-[0.5px] border-(--mkt-line-strong) pt-7 lg:grid-cols-12"
+            className="mt-[clamp(2.5rem,1.75rem+2.5vw,4rem)] grid gap-x-(--mkt-column-gap) gap-y-10 lg:grid-cols-12"
           >
-            <div className="lg:col-span-5">
-              <div>
-                <h3
-                  key={stage.name}
-                  className="mkt-heading mkt-swap mt-2 text-(--mkt-ink)"
-                >
-                  {stage.name}
-                </h3>
-                <p className="mkt-lead mt-2 tabular-nums">
-                  {range(first, last)} · {stage.weeks === 1 ? "1 week" : `${stage.weeks} weeks`}
-                </p>
-                <p className="mkt-body mt-5 max-w-[32rem]">{stage.summary}</p>
-              </div>
+            {/* Every stage sits in one cell, so the column is as tall as the longest. */}
+            <div className="grid lg:col-span-5">
+              {stages.map((item, index) => {
+                const shown = index === active
+                const from = starts[index]! + 1
+                return (
+                  <div
+                    key={item.name}
+                    aria-hidden={!shown || undefined}
+                    className={cn("[grid-area:1/1]", !shown && "invisible")}
+                  >
+                    <h3 className={cn("mkt-heading m-0 text-(--mkt-ink)", shown && "mkt-swap")}>{item.name}</h3>
+                    <p className="mkt-lead mt-2 tabular-nums">{range(from, from + item.weeks - 1)}</p>
+                    <p className="mkt-body mt-5 max-w-[32rem]">{item.summary}</p>
+                    <p className="mkt-meta mt-7 [font-weight:500] text-(--mkt-ink)">Who&apos;s in the room</p>
+                    <p className="mkt-body mt-1.5 max-w-[32rem]">{item.people}</p>
+                  </div>
+                )
+              })}
             </div>
-            <div className="grid gap-8 sm:grid-cols-2 lg:col-span-7" key={stage.name}>
-              <div className="mkt-swap">
-                <p className="mkt-meta [font-weight:500] text-(--mkt-ink)">What you get</p>
-                <ul className="m-0 mt-3 list-none p-0">
-                  {stage.deliverables.map((item) => (
+
+            <div className="lg:col-span-6 lg:col-start-7">
+              <p className="mkt-meta m-0 [font-weight:500] text-(--mkt-ink)">What you get</p>
+              <ul
+                className="m-0 mt-3 list-none p-0"
+                key={stage.name}
+                style={{ minHeight: `${mostDeliverables * 3.3125}rem` }}
+              >
+                {stage.deliverables.map((item, i) => {
+                  const when = due(active, i)
+                  const done = when <= week + 1
+                  return (
                     <li
                       key={item}
-                      className="border-t-[0.5px] border-(--mkt-line) py-2.5 text-[1rem] leading-6 text-(--mkt-ink) first:border-t-0 first:pt-0"
+                      className="mkt-swap flex items-center gap-3.5 border-t border-(--mkt-line) py-3.5 first:border-t-0"
+                      style={{ animationDelay: `${i * 50}ms` }}
                     >
-                      {item}
+                      <span
+                        aria-hidden="true"
+                        className={cn(
+                          "grid size-5 shrink-0 place-items-center rounded-full motion-safe:transition-colors motion-safe:duration-200 motion-safe:ease-(--mkt-ease)",
+                          done
+                            ? "bg-(--mkt-accent) text-white"
+                            : "shadow-[inset_0_0_0_1px_var(--mkt-line-strong)]"
+                        )}
+                      >
+                        <CheckIcon
+                          className={cn(
+                            "size-3 motion-safe:transition-[opacity,scale] motion-safe:duration-300 motion-safe:ease-(--mkt-ease)",
+                            done ? "scale-100 opacity-100" : "scale-50 opacity-0"
+                          )}
+                          strokeWidth={2.5}
+                        />
+                      </span>
+                      <span
+                        className={cn(
+                          "min-w-0 flex-1 text-[1rem] leading-6 motion-safe:transition-colors motion-safe:duration-200 motion-safe:ease-(--mkt-ease)",
+                          done ? "text-(--mkt-ink)" : "text-(--mkt-ink-soft)"
+                        )}
+                      >
+                        {item}
+                        <span className="sr-only">{done ? ", ready" : `, due week ${when}`}</span>
+                      </span>
+                      <span aria-hidden="true" className="mkt-meta shrink-0 tabular-nums">
+                        {done ? "Ready" : `Week ${when}`}
+                      </span>
                     </li>
-                  ))}
-                </ul>
-              </div>
-              <div className="mkt-swap">
-                <p className="mkt-meta [font-weight:500] text-(--mkt-ink)">Who&apos;s involved</p>
-                <p className="mkt-body mt-3">{stage.people}</p>
-              </div>
+                  )
+                })}
+              </ul>
             </div>
           </div>
-          {footnote && <p className="mkt-meta mt-10">{footnote}</p>}
+          {footnote && <p className="mkt-meta mt-12">{footnote}</p>}
         </div>
       </MarketingContainer>
     </MarketingSection>

@@ -8,7 +8,7 @@ What your product does, with a picture of it doing it. The example pictures are 
 
 ## Open benefit columns
 
-Three benefits with fine rules between them.
+Three benefits under one band of product pictures, set at a size people can read. On wider screens the three pictures join into a single flat band with a caption under each. Each picture plays one small moment while its column is hovered or focused: the sentence changes and its comment closes, the last reviewer approves and version 4 publishes, the history marker travels back to the reason behind version 2.
 
 <BlockPreview name="features-open-columns" />
 
@@ -16,12 +16,13 @@ Three benefits with fine rules between them.
 | --- | --- |
 | Best for | The space right after a hero. |
 | Content | Three features. Titles of two to five words and two or three lines each. |
-| Optional | The description under the heading. |
+| Optional | The description under the heading, a `visual` per column, and a `moment` that names what the picture shows when it plays. A column without a `visual` shows its `icon` beside the title instead. |
+| States | A picture plays on hover or keyboard focus, its part of the band darkens a little, and it returns when the pointer leaves. Each picture is a button: a click or tap keeps it played. On touch screens each plays once as it comes fully into view. With reduced motion the pictures change without movement. |
 | Goes well with | [Split hero with product preview](/docs/marketing/heroes#split-hero-with-product-preview), [Split feature spotlight](/docs/marketing/features#split-feature-spotlight) |
 
 ## Split feature spotlight
 
-One feature beside a picture of it. The three details name things a visitor can find in the picture.
+One feature beside a picture of it. The three details are tabs: hover, click or arrow through them and the approval panel in the picture turns to that detail, from the locked version and its count, to the due date and its one reminder, to the record an auditor exports.
 
 <BlockPreview name="features-split-spotlight" />
 
@@ -29,14 +30,14 @@ One feature beside a picture of it. The three details name things a visitor can 
 | --- | --- |
 | Best for | The feature people buy you for. |
 | Content | A short paragraph and up to three details of one sentence. |
-| Optional | The link, the details, the backdrop, and `reverse` to put the picture first. |
-| States | The link arrow moves two pixels on hover. |
+| Optional | A `link` under the paragraph (none by default), the details, the backdrop, and `reverse` to put the picture first. Pass `visual` as a function to draw your own picture for the chosen detail. |
+| States | The chosen detail sits on a flat wash. Hovering a detail chooses it; arrow keys, Home and End move between them. The picture's panel swaps with a short rise, or at once with reduced motion. The stage grows to the height of the text beside it, so the two end on the same line. On a phone the picture sits between the paragraph and the details. If you pass a link, its arrow moves two pixels on hover. |
 | Also installs | [product scenes](/docs/marketing/foundation#product-scenes) |
 | Goes well with | [Quiet logo row](/docs/marketing/logos#quiet-logo-row), [Asymmetric feature grid](/docs/marketing/features#asymmetric-feature-grid) |
 
 ## Asymmetric feature grid
 
-A dominant panel with two or three beside it. The pictures differ on purpose: a list, a schedule, and a chart that starts at zero and labels its ends.
+A dominant panel with two or three beside it. The pictures differ on purpose, and each one works: filter the library by state, choose a day and the week's reviews read from there, point at a month to read its median.
 
 <BlockPreview name="features-asymmetric-grid" />
 
@@ -45,12 +46,13 @@ A dominant panel with two or three beside it. The pictures differ on purpose: a 
 | Best for | The middle of a product page. |
 | Content | One main feature and two or three others. One or two lines each. |
 | Optional | A third supporting panel, which moves the main one to its own row. |
+| States | Filtering dims the documents outside the state instead of removing them, so the folder keeps its shape. The days are a radio group with arrow keys; the bars are buttons that also answer to focus. Each change is announced. |
 | Also installs | [product scenes](/docs/marketing/foundation#product-scenes) |
 | Goes well with | [Split feature spotlight](/docs/marketing/features#split-feature-spotlight), [Signature quote](/docs/marketing/testimonials#signature-quote) |
 
 ## Sticky product steps
 
-A tall list of steps beside a pinned product frame. As each step reaches the middle of the screen it brightens, gains an accent line at its left, and the frame crossfades to its screen.
+A tall list of steps beside a pinned product frame. As each step reaches the middle of the screen it brightens, gains an accent line at its left, and the frame crossfades to its screen. A row of segments at the foot of the stage shows how far the document has come.
 
 <BlockPreview name="features-sticky-steps" />
 
@@ -63,7 +65,7 @@ A tall list of steps beside a pinned product frame. As each step reaches the mid
 
 ## Autoplay feature tabs
 
-A row of large tab titles, each under a hairline that fills with the accent as its time runs out. The selected tab's description sits under it, and one large product frame below shows the matching screen.
+One stage holds the whole control: a rounded switcher docked at its top, whose selected segment slides between tabs and carries a thin bar that fills as its time runs out. The selected tab's sentence sits under the switcher, and a large product frame below shows the matching screen at app scale.
 
 <BlockPreview name="features-autoplay-tabs" />
 
@@ -72,11 +74,11 @@ A row of large tab titles, each under a hairline that fills with the accent as i
 | Best for | Three or four features that are each best shown as a full screen. |
 | Content | A section title and description, and for each tab a short title, one or two sentences, and a scene. |
 | Optional | `interval` for the time each tab stays. |
-| States | Tabs advance every six seconds while the section is on screen. Choosing a tab by click, tap or arrow key stops the timer for good and leaves its line filled. On a phone the tabs become a sideways row that snaps to each one and scrolls the selected tab into view. With reduced motion there is no autoplay. |
+| States | Tabs advance every six seconds while the section is on screen. Choosing a tab by click, tap or arrow key stops the timer for good and hides the bar. On a phone the switcher scrolls sideways, snaps to each tab and keeps the selected one in view. With reduced motion there is no autoplay. |
 
 ## Before and after slider
 
-The old way and the product on either side of a divider the visitor drags. By default an email thread with four attachments all called final sits on the left, and the same policy in Recto on the right. Three ruled figures underneath sum up the difference.
+The old way and the product on either side of a divider the visitor drags. By default an email thread with four attachments all called final sits on the left, and the same policy in Recto on the right. Three figures underneath sum up the difference; on a phone each one is a single row, figure beside its words.
 
 <BlockPreview name="features-before-after" />
 
@@ -85,11 +87,12 @@ The old way and the product on either side of a divider the visitor drags. By de
 | Best for | A product that replaces a familiar, messy habit people will recognize at a glance. |
 | Content | A section title and description, a before and an after picture of the same size, and three short comparisons. |
 | Optional | Your own `before` and `after` scenes, the two labels, and a footnote. Keep "Example figures." when the numbers are not real. |
-| States | The divider starts at the middle. Drag it, click anywhere to glide there, or focus the handle and use the arrow keys (Shift for steps of ten), Home and End. It announces how much of each side shows. With reduced motion the divider moves without easing. |
+| Phones | Both pictures are drawn smaller so more of each fits, and the default after side keeps names on the left and answers on the right, so half of it still reads. |
+| States | The divider starts a little right of the middle, where the Recto side shows its whole approval panel. Drag it, click anywhere to glide there, or focus the handle and use the arrow keys (Shift for steps of ten), Home and End. It announces how much of each side shows. With reduced motion the divider moves without easing. |
 
 ## Service index with preview
 
-What you make, set large between hairlines. With a mouse, the row under the pointer moves in, the others fade, and a picture follows the pointer down the list; on touch screens each row carries a small thumbnail instead.
+What you make, set as display type between hairlines, with each count raised beside its name. The title and description run in as one paragraph above, so the index itself is the headline. With a mouse, the row under the pointer moves in and the others fade, and a picture docks in the last three columns, centred on that row, then glides from row to row as the pointer moves down the list. It never covers a name or a description. On touch screens each row carries a thumbnail beside its description instead.
 
 <BlockPreview name="features-hover-index" />
 
@@ -98,11 +101,11 @@ What you make, set large between hairlines. With a mouse, the row under the poin
 | Best for | Studios, agencies, and portfolios listing services or projects. |
 | Content | Four to seven rows, each a one- or two-word name, one line on what it includes, a count or a year, and a picture or a code-built tile. |
 | Optional | The description, the count, and the picture on any row. |
-| States | Hover and keyboard focus both open the picture. With reduced motion the picture jumps to the pointer instead of easing after it. |
+| States | Hover and keyboard focus both open the picture. With reduced motion the picture jumps from row to row instead of gliding. |
 
 ## Rules with a live document
 
-Four rules on the left and the document they govern on the right. Turn on two approvers, change the reminder or the due date, and the document's sign-off, deadline and reminder line change with it. Approve as each reviewer to watch it lock and offer the signed PDF.
+The headline runs across the top; below it, four rules on the left and the document they govern on the right. On a phone the document sits between the description and the rules. Turn on two approvers, change the reminder or the due date, and the document's sign-off, deadline and reminder line change with it. Approve as each reviewer to watch it lock and offer the signed PDF.
 
 <BlockPreview name="features-live-matrix" />
 
@@ -111,7 +114,7 @@ Four rules on the left and the document they govern on the right. Turn on two ap
 | Best for | A product whose rules are easier to try than to describe. |
 | Content | A title, a description, a title and sentence for each of the four rules, three reviewers, and the document's title and file name. |
 | Optional | `capabilities` replaces the copy for any rule. |
-| States | Every control is a Honest UI component and works by keyboard. The document's status, reminder line and activity are announced as they change. Without motion, color changes happen at once. |
+| States | Every control is a Honest UI component and works by keyboard. The document's status, reminder line and lock note are announced as they change. Without motion, color changes happen at once. |
 
 ## Usage
 
@@ -138,16 +141,16 @@ Props you leave out keep the example content. Every block also takes `title`, `d
 ### FeaturesOpenColumns
 
 <ApiTable>
-  <ApiRow name="features" type='ColumnFeature[]'>Three items, each with an `icon` component, `title`, and `description`.</ApiRow>
+  <ApiRow name="features" type='ColumnFeature[]'>Three items, each with an `icon` component, `title`, `description`, an optional `visual`, and an optional `moment`: what the picture shows when it plays, read to screen readers on its button. Style the played state with `group-data-[live]/col:` classes.</ApiRow>
 </ApiTable>
 
 ### FeaturesSplitSpotlight
 
 <ApiTable>
   <ApiRow name="details" type='SpotlightDetail[]'>Up to three, each with a `title` and `description`.</ApiRow>
-  <ApiRow name="link" type='MarketingLink'>The link under the details.</ApiRow>
+  <ApiRow name="link" type='MarketingLink'>An optional text link under the paragraph. None by default.</ApiRow>
   <ApiRow name="reverse" type='boolean' default='false'>Puts the picture on the left.</ApiRow>
-  <ApiRow name="visual" type='ReactNode'>Replaces the default product scene.</ApiRow>
+  <ApiRow name="visual" type='ReactNode | (active: number) => ReactNode'>Replaces the default product scene. A function receives the index of the chosen detail.</ApiRow>
   <ApiRow name="backdrop" type='MarketingImage | ReactElement | null'>What the picture stands on. Pass `null` for a flat tint. See [Stage backdrop](/docs/marketing/foundation#stage-backdrop).</ApiRow>
 </ApiTable>
 

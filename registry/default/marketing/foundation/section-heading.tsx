@@ -80,7 +80,7 @@ function SectionHeading({
         </div>
         {(description || action) && (
           <div className="max-w-[34rem] lg:col-span-4">
-            {description && <p className="mkt-lead">{description}</p>}
+            {description && <p className="mkt-lead text-pretty">{description}</p>}
             {action && <div className={cn(description && "mt-6")}>{action}</div>}
           </div>
         )}
@@ -99,7 +99,7 @@ function SectionHeading({
       {...props}
     >
       <div className="max-w-[24ch] text-(length:--mkt-size-section)">{heading}</div>
-      {description && <p className="mkt-lead mt-5 max-w-[35rem]">{description}</p>}
+      {description && <p className="mkt-lead mt-5 max-w-[35rem] text-pretty">{description}</p>}
       {action && <div className="mt-7">{action}</div>}
     </div>
   )

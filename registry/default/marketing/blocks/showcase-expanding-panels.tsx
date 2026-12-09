@@ -149,6 +149,22 @@ export function ShowcaseExpandingPanels({
         <ul
           className="m-0 mt-(--mkt-head-gap) flex list-none flex-col gap-2 p-0 lg:h-[32rem] lg:flex-row lg:gap-2.5"
           onPointerLeave={() => clearTimeout(hoverTimer.current)}
+          onKeyDown={(event) => {
+            // Arrow keys move between strips, Home and End go to the ends.
+            const keys = ["ArrowRight", "ArrowDown", "ArrowLeft", "ArrowUp", "Home", "End"]
+            if (!keys.includes(event.key)) return
+            const strips = Array.from(event.currentTarget.querySelectorAll<HTMLButtonElement>("h3 > button"))
+            const at = strips.indexOf(document.activeElement as HTMLButtonElement)
+            if (at < 0) return
+            event.preventDefault()
+            const next =
+              event.key === "Home"
+                ? 0
+                : event.key === "End"
+                  ? strips.length - 1
+                  : (at + (event.key === "ArrowRight" || event.key === "ArrowDown" ? 1 : -1) + strips.length) % strips.length
+            strips[next]?.focus()
+          }}
         >
           {projects.map((project, index) => {
             const isOpen = open === index
@@ -162,7 +178,7 @@ export function ShowcaseExpandingPanels({
                   hoverTimer.current = setTimeout(() => setOpen(index), 90)
                 }}
                 className={cn(
-                  "relative min-w-0 overflow-hidden rounded-(--mkt-radius-panel) bg-(--mkt-wash)",
+                  "group/strip relative min-w-0 overflow-hidden rounded-(--mkt-radius-panel) bg-(--mkt-wash)",
                   "motion-safe:transition-[flex-grow,height] motion-safe:duration-700 motion-safe:ease-(--mkt-ease)",
                   isOpen ? "h-[31rem] sm:h-[32rem]" : "h-[4.5rem]",
                   "lg:h-auto lg:basis-0",
@@ -172,10 +188,10 @@ export function ShowcaseExpandingPanels({
                 <span
                   className={cn(
                     "absolute inset-0 block motion-safe:transition-[scale] motion-safe:duration-1000 motion-safe:ease-(--mkt-ease)",
-                    isOpen ? "scale-100" : "scale-[1.08]",
+                    isOpen ? "scale-100" : "scale-[1.08] group-hover/strip:scale-[1.04]",
                     // A closed tile shows its color only; cropped lettering reads as a mistake.
                     project.tile &&
-                      "[&>div>*]:motion-safe:transition-opacity [&>div>*]:motion-safe:duration-500",
+                      "[&>div>*]:motion-safe:transition-opacity [&>div>*]:motion-safe:duration-500 [&>div>*]:motion-safe:ease-(--mkt-ease)",
                     project.tile && !isOpen && "[&>div>*]:opacity-0"
                   )}
                 >
@@ -187,7 +203,18 @@ export function ShowcaseExpandingPanels({
                     type="button"
                     aria-expanded={isOpen}
                     aria-controls={panelId}
-                    onClick={() => setOpen(index)}
+                    onClick={(event) => {
+                      setOpen(index)
+                      // Stacked, the strips above may close; keep the opened one in view.
+                      const strip = event.currentTarget.closest("li")
+                      if (strip && !window.matchMedia("(min-width: 64rem)").matches) {
+                        const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches
+                        window.setTimeout(
+                          () => strip.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "nearest" }),
+                          reduce ? 0 : 720
+                        )
+                      }
+                    }}
                     onFocus={() => setOpen(index)}
                     className={cn(
                       "absolute inset-0 z-10 flex cursor-pointer items-center justify-start rounded-(--mkt-radius-panel) border-0 bg-transparent p-3 text-left outline-none focus-visible:[outline:var(--hui-focus-ring)] focus-visible:-outline-offset-2 lg:items-end lg:p-3",
@@ -196,9 +223,9 @@ export function ShowcaseExpandingPanels({
                   >
                     <span
                       className={cn(
-                        "inline-block max-w-full truncate rounded-[calc(var(--mkt-radius-panel)-0.375rem)] bg-(--mkt-paper) px-3 py-2 text-[0.9375rem] leading-5 tracking-[-0.01em] text-(--mkt-ink) [font-weight:500]",
+                        "inline-block max-w-full truncate rounded-(--mkt-radius-frame) bg-(--mkt-paper) px-3 py-2 text-[0.9375rem] leading-5 tracking-[-0.01em] text-(--mkt-ink) [font-weight:500]",
                         "lg:px-2 lg:py-3 lg:[writing-mode:vertical-rl] lg:rotate-180",
-                        "motion-safe:transition-opacity motion-safe:duration-300",
+                        "motion-safe:transition-opacity motion-safe:duration-300 motion-safe:ease-(--mkt-ease)",
                         isOpen && "opacity-0"
                       )}
                     >
@@ -210,7 +237,7 @@ export function ShowcaseExpandingPanels({
                 <div
                   id={panelId}
                   hidden={!isOpen}
-                  className="absolute inset-x-3 bottom-3 z-20 w-auto max-w-[24rem] rounded-[calc(var(--mkt-radius-panel)-0.375rem)] bg-(--mkt-paper) p-5 lg:inset-x-auto lg:start-3 lg:w-[min(24rem,calc(100%-1.5rem))] lg:p-6 [&:not([hidden])]:mkt-swap"
+                  className="absolute inset-x-3 bottom-3 z-20 w-auto max-w-[24rem] rounded-(--mkt-radius-frame) bg-(--mkt-paper) p-5 lg:inset-x-auto lg:start-3 lg:w-[min(24rem,calc(100%-1.5rem))] lg:p-6 [&:not([hidden])]:mkt-swap"
                   style={{ animationDelay: "180ms" }}
                 >
                   <p className="m-0 text-(length:--mkt-size-title) leading-[1.25] tracking-[-0.02em] text-(--mkt-ink) [font-weight:500]">

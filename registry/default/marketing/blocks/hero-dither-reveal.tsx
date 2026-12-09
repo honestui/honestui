@@ -102,6 +102,7 @@ export function HeroDitherReveal({
 }: HeroDitherRevealProps) {
   const titleId = React.useId()
   const stageRef = React.useRef<HTMLDivElement>(null)
+  const panelRef = React.useRef<HTMLDivElement>(null)
   const tones = useInkAndPaper(stageRef)
 
   React.useEffect(() => {
@@ -112,10 +113,31 @@ export function HeroDitherReveal({
     let target = { x: 0, y: 0 }
     let frame: number | null = null
 
-    const rest = () => ({
-      x: (stage.clientWidth * focus.x) / 100,
-      y: (stage.clientHeight * focus.y) / 100,
-    })
+    // The lens rests where the text panel cannot cover it: on a phone the
+    // panel spans the width, so the lens sits in the band above it.
+    const rest = () => {
+      const width = stage.clientWidth
+      const height = stage.clientHeight
+      const panel = panelRef.current
+      const radius = Math.min(lensSize / 2, width * 0.3)
+      let x = (width * focus.x) / 100
+      let y = (height * focus.y) / 100
+      if (panel && panel.offsetWidth > width * 0.9) {
+        const band = height - panel.offsetHeight
+        y = Math.min(y, band - radius - 12)
+        y = Math.max(y, Math.min(radius + 12, band / 2))
+      } else if (panel) {
+        // Beside the panel: if the circle would cut into its corner, move it
+        // right of the panel, or above it when there is no room to the right.
+        const top = height - panel.offsetHeight
+        const clear = panel.offsetWidth + radius + 24
+        if (x < clear && y > top - radius - 12) {
+          if (clear <= width - radius - 12) x = clear
+          else y = Math.max(radius + 12, top - radius - 12)
+        }
+      }
+      return { x, y }
+    }
     const write = () => {
       stage.style.setProperty("--lens-x", `${position.x}px`)
       stage.style.setProperty("--lens-y", `${position.y}px`)
@@ -143,12 +165,23 @@ export function HeroDitherReveal({
     target = { ...position }
     write()
 
+    const at = (event: PointerEvent) => {
+      const box = stage.getBoundingClientRect()
+      return { x: event.clientX - box.left, y: event.clientY - box.top }
+    }
     const onMove = (event: PointerEvent) => {
       if (event.pointerType !== "mouse") return
-      const box = stage.getBoundingClientRect()
-      moveTo({ x: event.clientX - box.left, y: event.clientY - box.top })
+      moveTo(at(event))
     }
-    const onLeave = () => moveTo(rest())
+    // A tap moves the lens there, and it stays until the next tap.
+    const onDown = (event: PointerEvent) => {
+      if (event.pointerType === "mouse") return
+      if ((event.target as HTMLElement).closest("a, button")) return
+      moveTo(at(event))
+    }
+    const onLeave = (event: PointerEvent) => {
+      if (event.pointerType === "mouse") moveTo(rest())
+    }
     const observer = new ResizeObserver(() => {
       if (!stage.matches(":hover")) {
         Object.assign(position, rest())
@@ -158,18 +191,21 @@ export function HeroDitherReveal({
     })
 
     stage.addEventListener("pointermove", onMove)
+    stage.addEventListener("pointerdown", onDown)
     stage.addEventListener("pointerleave", onLeave)
     observer.observe(stage)
     return () => {
       stage.removeEventListener("pointermove", onMove)
+      stage.removeEventListener("pointerdown", onDown)
       stage.removeEventListener("pointerleave", onLeave)
       observer.disconnect()
       if (frame !== null) cancelAnimationFrame(frame)
     }
-  }, [focus.x, focus.y])
+  }, [focus.x, focus.y, lensSize])
 
   const lens = {
-    "--lens-r": `${lensSize / 2}px`,
+    // A smaller lens on a narrow stage, so it never covers most of the picture.
+    "--lens-r": `min(${lensSize / 2}px, 30cqw)`,
     "--lens-x": `${focus.x}%`,
     "--lens-y": `${focus.y}%`,
   } as React.CSSProperties
@@ -222,19 +258,20 @@ export function HeroDitherReveal({
         </div>
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute top-(--lens-y) left-(--lens-x) size-[calc(var(--lens-r)*2)] -translate-1/2 rounded-full border-[0.5px] border-(--mkt-paper)"
+          className="pointer-events-none absolute top-(--lens-y) left-(--lens-x) size-[calc(var(--lens-r)*2)] -translate-1/2 rounded-full border border-solid border-(--mkt-ink)"
         />
 
         <div
+          ref={panelRef}
           // The text starts on the shared content edge, wherever the band ends.
           className="absolute inset-x-0 bottom-0 bg-(--mkt-paper) pt-[clamp(1.75rem,1.2rem+2vw,3rem)] pr-(--mkt-gutter) pl-(--bar-start) [--bar-start:max(var(--mkt-gutter),calc((100cqw-var(--mkt-width))/2))] sm:right-auto sm:w-[min(100%,calc(var(--bar-start)+40rem))] sm:pr-[clamp(2rem,1rem+3vw,4rem)]"
         >
-          <MarketingHeading as="h1" size="product" id={titleId} className="mkt-enter max-w-[12em]">
+          <MarketingHeading as="h1" size="product" id={titleId} className="mkt-enter -ms-[0.04em] max-w-[12em]">
             {title}
           </MarketingHeading>
           {description && (
             <p
-              className="mkt-enter mkt-lead mt-5 max-w-[32rem]"
+              className="mkt-enter mkt-lead mt-7 max-w-[32rem]"
               style={{ "--mkt-step": 1 } as React.CSSProperties}
             >
               {description}
@@ -243,7 +280,7 @@ export function HeroDitherReveal({
           {actions.length > 0 && (
             <ActionGroup
               actions={actions}
-              className="mkt-enter mt-7"
+              className="mkt-enter mt-9"
               style={{ "--mkt-step": 2 } as React.CSSProperties}
             />
           )}

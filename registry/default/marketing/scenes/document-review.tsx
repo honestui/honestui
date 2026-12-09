@@ -7,7 +7,6 @@ import {
 import {
   CAST,
   SceneAvatar,
-  SceneAvatars,
   SceneBar,
   SceneButton,
   SceneChange,
@@ -40,31 +39,29 @@ function DocumentReviewScene() {
       <SceneBar>
         <FileTextIcon className="size-4 text-(--mkt-ink-soft)" strokeWidth={1.5} />
         <span className="truncate [font-weight:500]">Returns policy, EU</span>
-        <span className="hidden items-center gap-1 rounded-[6px] px-2 py-0.5 text-[0.75rem] text-(--mkt-ink-soft) shadow-[inset_0_0_0_0.5px_var(--mkt-line-strong)] @md:inline-flex">
+        <span className="hidden items-center gap-1 rounded-(--hui-radius-1) border border-(--mkt-line-strong) px-2 py-0.5 text-[0.8125rem] text-(--mkt-ink-soft) @md:inline-flex">
           Version 4
           <ChevronDownIcon className="size-3" />
         </span>
         <span className="ms-auto flex items-center gap-3">
-          <SceneAvatars who={["ines", "tomas", "priya", "jonas"]} className="hidden @lg:flex" />
           <SceneButton tone="solid">Request approval</SceneButton>
         </span>
       </SceneBar>
 
       <div className="grid min-h-0 flex-1 @2xl:grid-cols-[minmax(0,1fr)_17.5rem] @5xl:grid-cols-[12.5rem_minmax(0,1fr)_19rem]">
-        <div className="hidden border-e-[0.5px] border-(--mkt-line) bg-(--mkt-frame-inset) px-3 py-4 @5xl:block">
-          <SceneMeta className="block px-2 pb-2">Contents</SceneMeta>
+        <div className="hidden border-e border-(--mkt-line) bg-(--mkt-frame-inset) px-3 py-4 @5xl:block">
           {SECTIONS.map((section) => (
             <div
               key={section.label}
               className={
                 section.current
-                  ? "flex items-center justify-between rounded-[8px] bg-(--mkt-line) px-2 py-1.5 [font-weight:500]"
+                  ? "flex items-center justify-between rounded-(--mkt-radius-control) bg-(--mkt-line) px-2 py-1.5 [font-weight:500]"
                   : "flex items-center justify-between px-2 py-1.5 text-(--mkt-ink-soft)"
               }
             >
               {section.label}
               {section.open > 0 && (
-                <span className="text-[0.75rem] text-(--mkt-ink-soft) tabular-nums [font-weight:400]">
+                <span className="text-[0.8125rem] text-(--mkt-ink-soft) tabular-nums [font-weight:400]">
                   {section.open}
                 </span>
               )}
@@ -81,7 +78,7 @@ function DocumentReviewScene() {
               <p className="m-0">
                 Customers can return unworn items within <SceneChange from="30" to="45" /> days
                 of delivery. Orders placed between 15 November and 24 December can be returned
-                until <span className="rounded-[3px] bg-[color-mix(in_oklch,var(--hui-attention-9)_28%,transparent)] px-0.5">31 January</span>.
+                until <span className="rounded-(--hui-radius-1) bg-[color-mix(in_oklch,var(--hui-attention-9)_28%,transparent)] px-1 whitespace-nowrap">31 January</span>.
               </p>
               <p className="m-0">
                 The window starts on the day the last parcel in an order arrives. If a parcel is
@@ -103,8 +100,8 @@ function DocumentReviewScene() {
           </div>
         </div>
 
-        <div className="flex flex-col border-t-[0.5px] border-(--mkt-line) bg-(--mkt-frame-inset) @2xl:border-s-[0.5px] @2xl:border-t-0">
-          <div className="border-b-[0.5px] border-(--mkt-line) px-4 py-4">
+        <div className="flex flex-col border-t border-(--mkt-line) bg-(--mkt-frame-inset) @2xl:border-s @2xl:border-t-0">
+          <div className="border-b border-(--mkt-line) px-4 py-4">
             <div className="flex items-center justify-between">
               <span className="[font-weight:500]">Approvals</span>
               <SceneMeta className="tabular-nums">2 of 3</SceneMeta>

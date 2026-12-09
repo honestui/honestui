@@ -133,7 +133,7 @@ const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
 /** Surfaces for the preview and the save bar, in both themes. */
 const TOKENS =
-  "[--wash:var(--hui-color-background-neutral-primary)] [--stage:var(--hui-color-background-neutral-primary)] [--raised:var(--hui-color-background-base-primary)] [--inset:var(--hui-color-background-neutral-primary)] [--rule:var(--hui-color-border-base-primary)] dark:[--stage:var(--hui-color-background-base-secondary)] dark:[--inset:var(--hui-color-background-neutral-secondary)] [--card:0_0_0_0.5px_rgb(0_0_0/0.06),0_1px_2px_rgb(0_0_0/0.04),0_16px_32px_-24px_rgb(0_0_0/0.14)] [--float:0_0_0_0.5px_rgb(0_0_0/0.09),0_2px_6px_rgb(0_0_0/0.05),0_16px_40px_-12px_rgb(0_0_0/0.2)] dark:[--raised:var(--hui-color-background-neutral-primary)] dark:[--card:inset_0_0_0_0.5px_rgb(255_255_255/0.09)] dark:[--float:inset_0_0_0_0.5px_rgb(255_255_255/0.14),0_16px_40px_-12px_rgb(0_0_0/0.7)]"
+  "[--wash:var(--hui-color-background-neutral-primary)] [--stage:var(--hui-color-background-neutral-primary)] [--raised:var(--hui-color-background-base-primary)] [--inset:var(--hui-color-background-neutral-primary)] [--rule:var(--hui-color-border-base-primary)] dark:[--stage:var(--hui-color-background-base-secondary)] dark:[--inset:var(--hui-color-background-neutral-secondary)] [--card:0_0_0_0.5px_rgb(0_0_0/0.06),0_1px_2px_rgb(0_0_0/0.03),0_16px_32px_-24px_rgb(0_0_0/0.12)] [--float:0_0_0_0.5px_rgb(0_0_0/0.09),0_2px_6px_rgb(0_0_0/0.05),0_16px_40px_-12px_rgb(0_0_0/0.2)] dark:[--raised:var(--hui-color-background-neutral-primary)] dark:[--card:inset_0_0_0_0.5px_rgb(255_255_255/0.08)] dark:[--float:inset_0_0_0_0.5px_rgb(255_255_255/0.14),0_16px_40px_-12px_rgb(0_0_0/0.7)]"
 const SECONDARY = "text-[13px] leading-5 text-[var(--hui-color-foreground-base-secondary)]"
 const DANGER = "text-[13px] leading-5 text-[var(--hui-color-foreground-danger-primary)]"
 const CONTROL = "w-64 max-sm:w-full"
@@ -647,7 +647,9 @@ export function SettingsProfile({
               }
               label="Time zone"
               labelFor={`${id}-zone`}
-            />
+            >
+              <WorkingHours colleagues={colleagues} now={now} values={draft} />
+            </Row>
 
             <Row
               changed={isChanged("dateFormat")}
@@ -791,15 +793,11 @@ function Preview({
           <div className="flex items-center gap-2.5">
             <FileText aria-hidden="true" className="size-4 shrink-0 text-[var(--hui-color-foreground-base-secondary)]" />
             <p className="min-w-0 flex-1 truncate text-sm leading-5 font-medium">{documentName}</p>
-            <span className="flex shrink-0 items-center gap-1 text-[13px] leading-5 text-[var(--hui-color-foreground-base-secondary)]">
-              <Check aria-hidden="true" className="size-3.5 text-[var(--hui-color-foreground-success-primary)]" />
-              Approved
-            </span>
           </div>
 
           <ol className="mt-5 flex flex-col gap-5">
             <li className="relative flex gap-3 after:absolute after:start-[13.5px] after:top-8 after:-bottom-4 after:w-px after:bg-[var(--rule)]">
-              <Avatar aria-hidden="true" color="gold" shape="full" size="4" variant="soft">
+              <Avatar aria-hidden="true" className="[--fallback-font-size:10px]" color="gold" shape="full" size="4" variant="soft">
                 <AvatarFallback>{initials(requester)}</AvatarFallback>
               </Avatar>
               <div className="flex min-w-0 flex-col pt-0.5">
@@ -863,7 +861,7 @@ function Preview({
             </li>
             {colleagues.map((person) => (
               <li className="flex items-center gap-2.5 px-2.5 py-2" key={person.name}>
-                <Avatar aria-hidden="true" color={person.color} shape="full" size="4" variant="soft">
+                <Avatar aria-hidden="true" className="[--fallback-font-size:10px]" color={person.color} shape="full" size="4" variant="soft">
                   <AvatarFallback>{initials(person.name)}</AvatarFallback>
                 </Avatar>
                 <div className="flex min-w-0 flex-1 flex-col">
@@ -897,6 +895,7 @@ function You({
       aria-hidden="true"
       className={cn(
         "motion-safe:transition-shadow motion-safe:duration-200",
+        size === "4" && "[--fallback-font-size:10px]",
         changed && "shadow-[0_0_0_2px_var(--raised),0_0_0_3.5px_var(--hui-color-border-base-tertiary)]",
       )}
       color={values.color}
@@ -1023,6 +1022,154 @@ function SaveBar({
         ) : null}
       </div>
     </div>
+  )
+}
+
+/** The hour of the day, with minutes as a fraction, at `date` in `timeZone`. */
+function hourIn(date: Date, timeZone: string) {
+  const parts = new Intl.DateTimeFormat("en-GB", { timeZone, hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).formatToParts(date)
+  const get = (type: string) => Number(parts.find((part) => part.type === type)?.value ?? 0)
+  return get("hour") + get("minute") / 60
+}
+
+const WORK_START = 9
+const WORK_END = 18
+
+/** Pieces of [start, end) on a 24-hour track, split where they wrap past midnight. */
+function spans(start: number, end: number): [number, number][] {
+  const a = ((start % 24) + 24) % 24
+  const b = a + (end - start)
+  return b <= 24 ? [[a, b]] : [[a, 24], [0, b - 24]]
+}
+
+function overlap(a: [number, number][], b: [number, number][]) {
+  const result: [number, number][] = []
+  for (const [a0, a1] of a) for (const [b0, b1] of b) {
+    const lo = Math.max(a0, b0)
+    const hi = Math.min(a1, b1)
+    if (hi > lo) result.push([lo, hi])
+  }
+  return result
+}
+
+function hours(count: number) {
+  const rounded = Math.round(count * 2) / 2
+  return `${rounded % 1 === 0 ? rounded : rounded.toFixed(1)} ${rounded === 1 ? "hour" : "hours"}`
+}
+
+/**
+ * Your working day against each approver's, drawn in your own time zone, so a
+ * change of zone shows at once how much of the day you share with them.
+ */
+function WorkingHours({
+  values,
+  colleagues,
+  now,
+}: {
+  values: ProfileValues
+  colleagues: Colleague[]
+  now: Date
+}) {
+  const mine = hourIn(now, values.timeZone)
+  const myHours = spans(WORK_START, WORK_END)
+  const rows = colleagues.map((person) => {
+    let shift = hourIn(now, person.timeZone) - mine
+    if (shift > 12) shift -= 24
+    if (shift < -12) shift += 24
+    const theirs = spans(WORK_START - shift, WORK_END - shift)
+    const shared = overlap(myHours, theirs)
+    const together = shared.reduce((sum, [lo, hi]) => sum + hi - lo, 0)
+    return { person, theirs, shared, together }
+  })
+  const pct = (hour: number) => `${(hour / 24) * 100}%`
+  const label = (hour: number) => {
+    const text = formatTime(new Date(Date.UTC(2026, 0, 1, hour)), "UTC", values.clock)
+    return values.clock === "12" ? text.replace(":00", "") : text
+  }
+
+  const track = (
+    pieces: [number, number][],
+    tone: string,
+    highlight?: [number, number][],
+  ) => (
+    <div className="relative h-4 rounded-[4px] bg-[var(--raised)]">
+      {pieces.map(([lo, hi]) => (
+        <span
+          key={`${lo}-${hi}`}
+          className={cn("absolute inset-y-0 rounded-[4px] motion-safe:transition-[left,width] motion-safe:duration-300", tone)}
+          style={{ left: pct(lo), width: pct(hi - lo) }}
+        />
+      ))}
+      {highlight?.map(([lo, hi]) => (
+        <span
+          key={`h-${lo}-${hi}`}
+          className="absolute inset-y-0 rounded-[4px] bg-[var(--hui-color-foreground-base-primary)] motion-safe:transition-[left,width] motion-safe:duration-300"
+          style={{ left: pct(lo), width: pct(hi - lo) }}
+        />
+      ))}
+    </div>
+  )
+
+  return (
+    <figure className="mt-5 rounded-[14px] bg-[var(--stage)] p-4 sm:p-5">
+      <figcaption className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+        <span className="text-[13px] leading-5 font-medium">Your working day against your approvers&apos;</span>
+      </figcaption>
+      <div className="relative mt-4 flex flex-col gap-2.5">
+        {[{ key: "you", who: <><You changed={false} size="4" values={values} /><span className="truncate">You</span></>, bar: track(myHours, "bg-[var(--hui-color-foreground-base-primary)]") },
+          ...rows.map(({ person, theirs, shared }) => ({
+            key: person.name,
+            who: (
+              <>
+                <Avatar aria-hidden="true" className="[--fallback-font-size:10px]" color={person.color} shape="full" size="4" variant="soft">
+                  <AvatarFallback>{initials(person.name)}</AvatarFallback>
+                </Avatar>
+                <span className="truncate">{person.name.split(" ")[0]}</span>
+              </>
+            ),
+            bar: track(theirs, "bg-[var(--hui-color-border-base-tertiary)] dark:bg-[rgb(255_255_255/0.2)]", shared),
+          })),
+        ].map((row) => (
+          <div key={row.key} className="flex items-center gap-3">
+            <span className="flex w-[5.5rem] shrink-0 items-center gap-2 text-[13px] leading-5">{row.who}</span>
+            <div className="min-w-0 flex-1">{row.bar}</div>
+          </div>
+        ))}
+        <div className="flex gap-3">
+          <span className="w-[5.5rem] shrink-0" />
+          <span aria-hidden="true" className="relative h-4 min-w-0 flex-1 text-[12px] leading-4 text-[var(--hui-color-foreground-base-secondary)] tabular-nums">
+            {[0, 6, 12, 18].map((hour) => (
+              <span
+                key={hour}
+                className={cn("absolute", hour > 0 && "-translate-x-1/2", hour % 12 !== 0 && "max-sm:hidden")}
+                style={{ left: pct(hour) }}
+              >
+                {label(hour)}
+              </span>
+            ))}
+            <span className="absolute right-0">{label(0)}</span>
+          </span>
+        </div>
+        {/* Now, as a rule through every track */}
+        <div aria-hidden="true" className="pointer-events-none absolute inset-y-0 start-[6.25rem] end-0 -top-1.5 bottom-5">
+          <span
+            className="absolute inset-y-0 w-0.5 -translate-x-1/2 rounded-full bg-[var(--hui-color-background-accent-emphasis)] motion-safe:transition-[left] motion-safe:duration-300"
+            style={{ left: pct(mine) }}
+          />
+        </div>
+      </div>
+      <p className={cn("mt-3 tabular-nums", SECONDARY)} aria-live="polite">
+        {rows
+          .map(({ person, together }) =>
+            together > 0
+              ? `${hours(together)} with ${person.name.split(" ")[0]}`
+              : `no shared hours with ${person.name.split(" ")[0]}`,
+          )
+          .join(", ")
+          .replace(/^./, (letter) => letter.toUpperCase())}
+        , {WORK_START}:00 to {WORK_END}:00 where each of you is.
+      </p>
+    </figure>
   )
 }
 

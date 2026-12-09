@@ -8,7 +8,7 @@ Getting people in and keeping them in. Each screen has its errors, its waiting s
 
 ## Sign in
 
-A full-screen sign-in that asks for the email first, then a password or a one-time link, with Google, Microsoft and SSO beside it. On wide screens the workspace waits behind it: a miniature of the "Waiting on you" page, with document titles hidden until sign-in succeeds, when they fade in.
+A full-screen sign-in that asks for the email first, then a password or a one-time link, with Google, Microsoft and SSO beside it. On wide screens the workspace waits behind it: a miniature of the "Waiting on you" page, with document titles hidden until sign-in succeeds, when they fade in. Under the form, accounts that signed in on this device before sit one click away; hovering one, or typing a known email, turns the preview to that person's desk, with their count and their turn ringed in the accent.
 
 <BlockPreview name="auth-sign-in" />
 
@@ -16,12 +16,12 @@ A full-screen sign-in that asks for the email first, then a password or a one-ti
 | --- | --- |
 | Best for | The sign-in page of a workspace product, especially one with company SSO. |
 | Content | Workspace name and address, the emails that have accounts, SSO domains and their provider, and the documents waiting behind sign-in. Try ines@harrow.co with the password "recto", and harrow.co for SSO. |
-| Optional | Pass `documents={null}` for the form alone. Pass `onSubmit` to check passwords on your server. Only types, lateness and approvers show before sign-in, so the preview leaks no titles. |
-| States | Email check, unknown email with a sign-up offer, password step with the account and a Change button, wrong password with tries left, lockout with the time it lifts, Caps Lock note, show/hide password, link sent with resend, SSO suggestion for a known domain, SSO domain not set up, provider handoff, signed in (titles appear in the preview). Focus moves to the field or heading of each step. The title fade only runs when motion is allowed. Phones swap the preview for one line: how many wait on you and how many are late. |
+| Optional | Pass `recentAccounts={[]}` to hide the one-click accounts. Pass `documents={null}` for the form alone. Pass `onSubmit` to check passwords on your server. Only types, lateness and approvers show before sign-in, so the preview leaks no titles. |
+| States | Email check, unknown email with a sign-up offer, password step with the account and a Change button, wrong password with tries left, lockout with the time it lifts, Caps Lock note, show/hide password, link sent with resend, SSO suggestion for a known domain, SSO domain not set up, provider handoff, signed in (titles appear in the preview). Focus moves to the field or heading of each step, and each step's heading starts at the same height, so errors and step changes never shift the form. Below 1280px the preview drops its sidebar and approver faces so every row keeps its status line. The title fade only runs when motion is allowed. Phones swap the preview for one line: how many wait on you and how many are late. |
 
 ## Sign up in steps
 
-Three short steps, you, the workspace and its approvers, under a progress rail. On wide screens the workspace assembles beside the form as you type: the address in large type with its availability, the initials mark in the color you pick, you as owner, and each approver as their email becomes valid. Parts not filled in yet are quiet bars; the one you are typing into takes the accent.
+Three short steps, you, the workspace and its approvers, under a progress rail. On wide screens the workspace assembles beside the form as you type: the address in large type with its availability, the initials mark in the color you pick, you as owner, and each approver as their email becomes valid. Parts not filled in yet name what goes there in a quiet tone (Your name, you@company.com, First approver), marks are flat washes, and the one you are typing into takes the accent. Under it, the route a first request will take builds itself: you send, then each approver in order, then ready to sign.
 
 <BlockPreview name="auth-sign-up-steps" />
 
@@ -30,11 +30,11 @@ Three short steps, you, the workspace and its approvers, under a progress rail. 
 | Best for | Creating an account and a workspace in one go, for a team product with its own address. |
 | Content | The address domain, the addresses already taken (or your own `checkAddress`), and known people so invited emails show a name and tint. Type "Harrow Legal" to see a taken address and its suggestions. |
 | Optional | `defaultValues` to start from an invite link. Invites can be skipped. |
-| States | Errors per field on Continue with focus on the first one, password length meter, address that follows the name until edited, checking, free and held, taken with free suggestions, too short, mark color, invite errors (format, yourself, duplicates), over the free seats in the caution color, creating, done with the workspace live. Done steps on the rail are buttons back. Focus moves to each step's heading. Transitions only run when motion is allowed. Phones keep the form and rail; the address status sits under its field. |
+| States | Errors per field on Continue with focus on the first one, password length meter, address that follows the name until edited, checking, free and held, taken with free suggestions, too short, mark color, invite errors (format, yourself, duplicates), over the free seats in the caution color, creating, done with the workspace live (empty approver slots drop away; with none invited the card says so). Done steps on the rail are buttons back. Focus moves to each step's heading. Transitions only run when motion is allowed. Phones keep the form and rail; the address status sits under its field. |
 
 ## Verify a code
 
-A six-digit code that pastes whole and checks itself, with a resend timer and errors that say what happened. On wide screens the email it came in sits beside the form, along with the sign-in it confirms ("Signing in on Chrome, Lisbon"). Each resend lands a new email on top of the old ones.
+A six-digit code that pastes whole and checks itself, with a resend timer and errors that say what happened. On wide screens the email is open in a mail client cut off by the panel's edge, at reading size, among the rest of the inbox, with the sign-in it confirms above it ("Signing in on Chrome, Lisbon"). Each resend lands a new message at the top of the inbox and strikes through the codes it replaces. As you type, the code in the email checks off digit by digit: copied digits turn accent, a wrong one turns caution.
 
 <BlockPreview name="auth-verify-code" />
 
@@ -43,7 +43,7 @@ A six-digit code that pastes whole and checks itself, with a resend timer and er
 | Best for | Email verification after sign-up, or a second step at sign-in. |
 | Content | The email address, the workspace, the browser and place of the sign-in, and the time the code went out. The demo accepts 482913, or Copy from the email. |
 | Optional | Pass `onVerify` and `onResend` to use your own service. Set `showInboxPreview={false}` in production; the sign-in it confirms stays beside the form. |
-| States | Typing or pasting, checking, wrong code with tries left (the fields shake, or stay still under reduced motion), a code from an earlier email, expired with the time it stopped working, locked after too many tries, resend countdown, sent again, a different email, right code (the fields turn green), then signed in with the code marked used. Phones show the email as a notification above the form. |
+| States | Typing or pasting, checking, wrong code with tries left (the fields shake, or stay still under reduced motion), a code from an earlier email, expired with the time it stopped working, locked after too many tries, resend countdown, sent again, a different email, right code (the fields turn green), then signed in with the code marked used. Below 1280px the mail client shows only the open email. Phones show the email as a notification above the form. |
 
 ## Usage
 
@@ -63,9 +63,10 @@ Props you leave out keep the example data. Every block also takes `className`.
 
 <ApiTable>
   <ApiRow name="workspace" type='string'>The workspace named in the heading and the preview.</ApiRow>
-  <ApiRow name="workspaceAddress" type='string'>Shown in the footer and on the preview.</ApiRow>
-  <ApiRow name="dateLabel" type='string'>The date in the preview corner.</ApiRow>
+  <ApiRow name="workspaceAddress" type='string'>Shown in the preview's address bar.</ApiRow>
+  <ApiRow name="dateLabel" type='string'>Optional date in the preview corner. Off by default.</ApiRow>
   <ApiRow name="accounts" type='string[]'>Emails that have an account. Any other email is offered sign-up.</ApiRow>
+  <ApiRow name="recentAccounts" type='string[]'>Accounts that signed in on this device before, shown as one-click rows under the form. Hovering one points the preview at that person. An empty array hides them.</ApiRow>
   <ApiRow name="ssoConnections" type='{ domain: string; provider: string }[]'>Domains with single sign-on set up, and the provider each one sends people to.</ApiRow>
   <ApiRow name="maxAttempts" type='number'>Wrong passwords allowed before sign-in locks for 15 minutes. Defaults to 5.</ApiRow>
   <ApiRow name="people" type='{ name: string; color: AvatarColor }[]'>People in the workspace and the tint of their initials.</ApiRow>

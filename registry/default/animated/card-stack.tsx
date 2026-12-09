@@ -8,11 +8,14 @@ import {
   useEffect,
   useId,
   useLayoutEffect,
+  useSyncExternalStore,
   useRef,
   useState,
   type KeyboardEvent,
   type ReactNode,
 } from "react";
+
+const noopSubscribe = () => () => {};
 import { EASE_OUT, SPRING_LAYOUT } from "@/lib/ease";
 import { useHoverCapable } from "@/lib/hooks/use-hover-capable";
 import { cn } from "@/lib/utils";
@@ -79,7 +82,11 @@ export function CardStack<T = unknown>({
     ? items.map((item, i) => (renderItem ? renderItem(item, i) : (item as ReactNode)))
     : Children.toArray(children);
   const count = cards.length;
-  const reduce = useReducedMotion() ?? false;
+  // The reduced-motion preference is only known in the browser; reading it before hydration
+  // finishes makes the server and client markup disagree (padding, transforms).
+  const hydrated = useSyncExternalStore(noopSubscribe, () => true, () => false);
+  const prefersReduced = useReducedMotion() ?? false;
+  const reduce = hydrated && prefersReduced;
   const canHover = useHoverCapable();
   const id = useId();
 

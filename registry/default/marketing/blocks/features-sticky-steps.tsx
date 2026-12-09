@@ -10,7 +10,13 @@ import {
 } from "@/registry/default/marketing/foundation/section"
 import { SectionHeading } from "@/registry/default/marketing/foundation/section-heading"
 import { ApprovalPanelScene } from "@/registry/default/marketing/scenes/approval-panel"
-import { DocumentReviewScene } from "@/registry/default/marketing/scenes/document-review"
+import {
+  SceneAvatar,
+  SceneBar,
+  SceneButton,
+  SceneMeta,
+  SceneRoot,
+} from "@/registry/default/marketing/scenes/parts"
 import { VersionCompareScene } from "@/registry/default/marketing/scenes/version-compare"
 import { WorkflowStepsScene } from "@/registry/default/marketing/scenes/workflow-steps"
 
@@ -38,6 +44,60 @@ interface FeaturesStickyStepsProps {
   className?: string
 }
 
+const MARK = "rounded-(--hui-radius-1) bg-[color-mix(in_oklch,var(--hui-attention-9)_28%,transparent)] px-1 whitespace-nowrap"
+
+/** A paragraph with the discussion beside it: one thread resolved, one open. */
+function MarginScene() {
+  return (
+    <SceneRoot className="flex flex-col">
+      <SceneBar>
+        <span className="truncate [font-weight:500]">Returns policy, EU</span>
+        <SceneMeta className="ms-auto tabular-nums">1 open</SceneMeta>
+      </SceneBar>
+      <div className="grid @md:grid-cols-[minmax(0,1fr)_13.5rem]">
+        <div className="px-5 py-6">
+          <p className="m-0 text-[1.0625rem] leading-6 tracking-[-0.016em] [font-weight:500]">
+            Return window
+          </p>
+          <p className="m-0 mt-3 text-[0.875rem] leading-[1.7]">
+            Customers can return unworn items within{" "}
+            <span className="text-(--mkt-ink-faint) line-through decoration-1">30</span> 45 days
+            of delivery. Orders placed between 15 November and 24 December can be returned
+            until <span className={MARK}>31 January</span>.
+          </p>
+        </div>
+        <div className="flex flex-col gap-2.5 border-t border-(--mkt-line) bg-(--mkt-frame-inset) p-3 @md:border-s @md:border-t-0">
+          <div className="rounded-(--mkt-radius-control) px-2.5 py-2 text-(--mkt-ink-soft)">
+            <div className="flex items-center gap-2">
+              <SceneAvatar who="tomas" className="opacity-60" />
+              <span className="text-[0.8125rem]">Tomás · Resolved</span>
+            </div>
+            <p className="m-0 mt-1.5 text-[0.8125rem] leading-5 line-through decoration-(--mkt-line-strong)">
+              30 days is too short for gifts.
+            </p>
+          </div>
+          <div className="rounded-(--mkt-radius-control) bg-(--mkt-frame) px-2.5 py-2.5 shadow-(--mkt-frame-shadow)">
+            <div className="flex items-center gap-2">
+              <SceneAvatar who="priya" />
+              <span className="[font-weight:500]">Priya</span>
+              <SceneMeta>10:05</SceneMeta>
+            </div>
+            <p className="m-0 mt-1.5 text-[0.8125rem] leading-5">
+              On <span className={MARK}>31 January</span>, what time does the window close?
+            </p>
+            <div className="mt-2.5 flex gap-1.5">
+              <SceneButton tone="solid" className="h-7 px-2.5">
+                Resolve
+              </SceneButton>
+              <SceneButton className="h-7 px-2.5">Reply</SceneButton>
+            </div>
+          </div>
+        </div>
+      </div>
+    </SceneRoot>
+  )
+}
+
 const DEFAULT_STEPS: StickyStep[] = [
   {
     title: "Write the change",
@@ -46,7 +106,7 @@ const DEFAULT_STEPS: StickyStep[] = [
     scene: <VersionCompareScene />,
     sceneLabel:
       "Version 4 of a returns policy compared with version 3. The return window changes from 30 to 45 days, and refunds from 14 days to 5 working days.",
-    fit: "fill",
+    fit: "center",
   },
   {
     title: "Ask the right people",
@@ -61,10 +121,10 @@ const DEFAULT_STEPS: StickyStep[] = [
     title: "Settle it in the margin",
     description:
       "Questions sit beside the sentence they are about. Resolve one and the thread closes, so the open ones are the ones that matter.",
-    scene: <DocumentReviewScene />,
+    scene: <MarginScene />,
     sceneLabel:
-      "A returns policy in review, with comments from Tomás and Priya beside the return window.",
-    fit: "fill",
+      "A paragraph of a returns policy with two comments in its margin. Tomás's note is resolved. Priya's question about 31 January is open.",
+    fit: "center",
   },
   {
     title: "Sign, and it publishes",
@@ -81,9 +141,9 @@ function StepFrame({ step, inline = false }: { step: StickyStep; inline?: boolea
   if (step.fit === "center") {
     return (
       <div
-        className={cn("grid place-items-center", inline ? "p-4 sm:p-8" : "absolute inset-0 p-10")}
+        className={cn("grid place-items-center", inline ? "p-4 sm:p-8" : "absolute inset-0 p-8 xl:p-10")}
       >
-        <ProductFrame label={step.sceneLabel} className="w-full max-w-[27rem]">
+        <ProductFrame label={step.sceneLabel} className="w-full max-w-[38rem]">
           {step.scene}
         </ProductFrame>
       </div>
@@ -149,7 +209,7 @@ export function FeaturesStickySteps({
                     items.current[index] = node
                   }}
                   aria-current={current ? "step" : undefined}
-                  className="relative lg:flex lg:min-h-[70svh] lg:flex-col lg:justify-center lg:ps-8"
+                  className="relative lg:flex lg:min-h-[max(18rem,46svh)] lg:flex-col lg:justify-center lg:ps-8"
                 >
                   <span
                     aria-hidden="true"
@@ -157,7 +217,7 @@ export function FeaturesStickySteps({
                   >
                     <span
                       className={cn(
-                        "absolute inset-x-[-0.5px] top-1/2 h-[min(14rem,60%)] -translate-y-1/2 bg-(--mkt-accent) motion-safe:transition-opacity motion-safe:duration-300",
+                        "absolute inset-x-[-0.5px] top-1/2 h-[min(14rem,60%)] -translate-y-1/2 bg-(--mkt-accent) motion-safe:transition-opacity motion-safe:duration-300 motion-safe:ease-(--mkt-ease)",
                         current ? "opacity-100" : "opacity-0"
                       )}
                     />
@@ -165,7 +225,7 @@ export function FeaturesStickySteps({
                   <h3
                     data-slot="marketing-heading"
                     className={cn(
-                      "mkt-title m-0 [font-size:clamp(1.5rem,1.2rem+1vw,2rem)] leading-[1.15] tracking-[-0.03em] motion-safe:transition-colors motion-safe:duration-300",
+                      "mkt-title m-0 [font-size:clamp(1.5rem,1.2rem+1vw,2rem)] leading-[1.15] tracking-[-0.03em] motion-safe:transition-colors motion-safe:duration-200",
                       current ? "text-(--mkt-ink)" : "text-(--mkt-ink) lg:text-(--mkt-ink-soft)"
                     )}
                   >
@@ -173,7 +233,7 @@ export function FeaturesStickySteps({
                   </h3>
                   <p
                     className={cn(
-                      "mkt-body mt-3 max-w-[28rem] [font-size:1.0625rem] motion-safe:transition-colors motion-safe:duration-300",
+                      "mkt-body mt-3 max-w-[28rem] [font-size:1.0625rem] motion-safe:transition-colors motion-safe:duration-200",
                       current && "lg:text-(--mkt-ink)"
                     )}
                   >
@@ -189,19 +249,48 @@ export function FeaturesStickySteps({
           </ol>
 
           <div className="hidden lg:col-span-7 lg:block">
-            <ProductStage className="sticky top-[12vh] h-[76vh] max-h-[44rem]">
+            <ProductStage className="sticky top-[max(5rem,calc(50svh-18rem))] h-[min(36rem,72svh)]">
               {steps.map((step, index) => (
                 <div
                   key={step.title}
                   aria-hidden={index === active ? undefined : true}
                   className={cn(
-                    "absolute inset-0 motion-safe:transition-opacity motion-safe:duration-500 motion-safe:ease-(--mkt-ease)",
-                    index === active ? "opacity-100" : "pointer-events-none opacity-0"
+                    "absolute inset-0 bottom-14 motion-safe:transition-[opacity,translate,scale] motion-safe:duration-500 motion-safe:ease-(--mkt-ease)",
+                    index === active
+                      ? "opacity-100"
+                      : cn(
+                          "pointer-events-none opacity-0 motion-safe:scale-[0.985]",
+                          index < active ? "motion-safe:-translate-y-3" : "motion-safe:translate-y-3"
+                        )
                   )}
                 >
                   <StepFrame step={step} />
                 </div>
               ))}
+
+              {/* Where the document is in its journey, in the stage itself. */}
+              <div
+                aria-hidden="true"
+                className="absolute inset-x-10 bottom-7 flex items-center gap-4"
+              >
+                <span className="flex flex-1 gap-1.5">
+                  {steps.map((step, index) => (
+                    <span
+                      key={step.title}
+                      className="relative h-[3px] flex-1 overflow-hidden rounded-full bg-(--mkt-line-strong)"
+                    >
+                      <span
+                        className={cn(
+                          "absolute inset-0 origin-left rounded-full bg-(--mkt-ink) motion-safe:transition-[scale,background-color] motion-safe:duration-500 motion-safe:ease-(--mkt-ease)",
+                          index < active && "scale-x-100",
+                          index === active && "scale-x-100 bg-(--mkt-accent)",
+                          index > active && "scale-x-0"
+                        )}
+                      />
+                    </span>
+                  ))}
+                </span>
+              </div>
             </ProductStage>
           </div>
         </div>

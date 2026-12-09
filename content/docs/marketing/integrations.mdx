@@ -8,7 +8,7 @@ Show the tools a product works with. Use the hub when a few connections tell the
 
 ## Integration hub
 
-The product in the middle and the tools it connects to on either side, joined by lines that carry a pulse. Hover or focus a tool to light its line and read what it syncs.
+The product in the middle and the tools it connects to on either side, joined by lines. One line is always lit: on its own the diagram walks through the tools in turn, and pointing at or focusing a tool holds it there to read what it syncs.
 
 <BlockPreview name="integrations-hub" />
 
@@ -16,12 +16,12 @@ The product in the middle and the tools it connects to on either side, joined by
 | --- | --- |
 | Best for | Showing that the product sits between tools people already use, with one concrete sentence per tool. |
 | Content | A title, a description, the product mark, and three or four tools on each side, each with a mark and one sentence. |
-| Optional | `hint` is shown under the diagram until a tool is chosen. Swap the example marks for real logos you have the right to use. |
-| States | Tools are buttons, so keyboard focus works like hover. The caption is announced. Below a tablet the diagram becomes a list with every caption in view. Without motion, the lines stay and the pulses stop. |
+| Optional | A `hint` under the caption while the diagram walks on its own (none by default). `autoplay={false}` keeps it on the first tool. Swap the example marks for real logos you have the right to use. |
+| States | Tools are buttons, so keyboard focus works like hover; clicking one stops the walk on it. The walk pauses while the pointer or focus is in the diagram and while it is off screen, and the caption is announced only once someone takes over. Below a tablet the diagram becomes a list with every caption in view. Without motion the walk and the pulses stop, and the first tool stays lit. |
 
 ## Searchable integration directory
 
-A shelf of integration tiles beside a panel for the one you pick. The panel draws the tool and the product joined by a line, says what moves between them, and offers the connect button. Search and category filters narrow the shelf in place.
+A shelf of integration tiles beside a panel for the one you pick. The selected tile's mark moves into the panel, where a live flow plays: each event, a file, a message, a webhook, travels along the line between the tool and the product and lands in a short log of what it did. Search and category filters narrow the shelf in place.
 
 <BlockPreview name="integrations-directory" />
 
@@ -29,8 +29,8 @@ A shelf of integration tiles beside a panel for the one you pick. The panel draw
 | --- | --- |
 | Best for | An integrations page, or a section with more than a dozen tools. |
 | Content | A title, a description, the categories, and for each integration a mark, a name, one line, a category and an Install or Docs link. |
-| Optional | `flows` sets the line per category in the panel. `request` sets where the empty state sends people. |
-| States | Search matches names, lines and categories as you type. The count is announced. The selected tile turns ink and the panel follows it; when a filter hides the selection, the panel shows the first match. The empty state has a request link and a button that clears the search. On a phone the panel sits above the shelf and a tap scrolls back to it. |
+| Optional | `flows` sets the line per category in the panel. `events` sets the flow per category, and an integration's own `events` override it. `request` sets where the empty state sends people. |
+| States | Search matches names, lines and categories as you type. The count is announced to screen readers. The selected tile carries the accent outline and the panel follows it; when a filter hides the selection, the panel shows the first match. The empty state has a request link and a button that clears the search. On a phone the panel sits above the shelf and a tap scrolls back to it. The flow pauses off screen; without motion it shows the events as a still list. |
 
 ## Usage
 
@@ -53,7 +53,8 @@ Props you leave out keep the example content. Every block also takes `title`, `i
   <ApiRow name="description" type='ReactNode'>One or two sentences under the heading.</ApiRow>
   <ApiRow name="product" type='{ name: string; mark: ReactNode }'>The mark in the middle tile.</ApiRow>
   <ApiRow name="tools" type='{ name: string; mark: ReactNode; syncs: string; side: "in" | "out" }[]'>`in` tools sit on the left and send to the product; `out` tools sit on the right.</ApiRow>
-  <ApiRow name="hint" type='string'>Shown under the diagram until a tool is chosen.</ApiRow>
+  <ApiRow name="hint" type='string'>Shown under the caption while the diagram walks through the tools on its own. None by default.</ApiRow>
+  <ApiRow name="autoplay" type='boolean'>Walk through the tools in turn until someone points at one. Defaults to `true`.</ApiRow>
   <ApiRow name="id" type='string'>An anchor for links within the page.</ApiRow>
   <ApiRow name="className" type='string'>Classes for the section.</ApiRow>
 </ApiTable>
@@ -64,8 +65,9 @@ Props you leave out keep the example content. Every block also takes `title`, `i
   <ApiRow name="title" type='ReactNode'>The section heading.</ApiRow>
   <ApiRow name="description" type='ReactNode'>Set beside the heading on wide screens.</ApiRow>
   <ApiRow name="categories" type='string[]'>The filter labels, in order. "All" is added in front.</ApiRow>
-  <ApiRow name="integrations" type='{ name: string; mark: ReactNode; description: string; category: string; action: MarketingLink }[]'>Each `category` must match one of `categories`.</ApiRow>
+  <ApiRow name="integrations" type='{ name: string; mark: ReactNode; description: string; category: string; action: MarketingLink; events?: IntegrationEvent[] }[]'>Each `category` must match one of `categories`.</ApiRow>
   <ApiRow name="flows" type='Record<string, string>'>One line per category on what moves between the tool and the product.</ApiRow>
+  <ApiRow name="events" type='Record<string, { direction: "in" | "out"; item: string; result: string }[]>'>Per category, the events the panel plays. `in` travels from the tool to the product, `out` the other way; `item` is what moves and `result` what it does on arrival.</ApiRow>
   <ApiRow name="request" type='MarketingLink'>Where the empty state sends people to ask for a missing integration.</ApiRow>
   <ApiRow name="id" type='string'>An anchor for links within the page.</ApiRow>
   <ApiRow name="className" type='string'>Classes for the section.</ApiRow>

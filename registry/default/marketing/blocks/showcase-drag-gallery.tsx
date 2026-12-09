@@ -143,8 +143,6 @@ const DEFAULT_PROJECTS: GalleryProject[] = [
   },
 ]
 
-const pad = (n: number) => String(n).padStart(2, "0")
-
 /**
  * A rail of projects that starts on the content edge and runs off the right
  * of the screen. Scroll it, drag it with a mouse, or step with the buttons.
@@ -159,7 +157,9 @@ export function ShowcaseDragGallery({
   const titleId = React.useId()
   const railRef = React.useRef<HTMLUListElement>(null)
   const barRef = React.useRef<HTMLSpanElement>(null)
-  const [index, setIndex] = React.useState(0)
+  // A small label that follows the pointer over the rail, on a mouse.
+  const cursorRef = React.useRef<HTMLSpanElement>(null)
+  const [cursor, setCursor] = React.useState(false)
   const [edges, setEdges] = React.useState({ start: true, end: false })
   const [dragging, setDragging] = React.useState(false)
   const drag = React.useRef({ x: 0, left: 0, moved: false, id: -1 })
@@ -176,13 +176,6 @@ export function ShowcaseDragGallery({
       bar.style.width = `${share * 100}%`
       bar.style.transform = `translateX(${progress * (1 / share - 1) * 100}%)`
     }
-    // The counter names the last project fully in view.
-    const right = rail.getBoundingClientRect().right
-    let seen = 0
-    rail.querySelectorAll("li").forEach((card, i) => {
-      if (card.getBoundingClientRect().right <= right + 2) seen = i
-    })
-    setIndex(seen)
     setEdges({ start: rail.scrollLeft < 2, end: rail.scrollLeft > max - 2 })
   }, [])
 
@@ -212,6 +205,10 @@ export function ShowcaseDragGallery({
   }
 
   const onPointerMove = (event: React.PointerEvent<HTMLUListElement>) => {
+    const label = cursorRef.current
+    if (label && event.pointerType === "mouse") {
+      label.style.transform = `translate(${event.clientX}px, ${event.clientY}px)`
+    }
     const state = drag.current
     if (state.id !== event.pointerId) return
     const dx = event.clientX - state.x
@@ -237,10 +234,7 @@ export function ShowcaseDragGallery({
             <MarketingHeading id={titleId}>{title}</MarketingHeading>
             {description && <p className="mkt-lead mt-4">{description}</p>}
           </div>
-          <div className="flex items-center gap-5">
-            <p className="mkt-meta m-0 tabular-nums" aria-hidden="true">
-              <span className="text-(--mkt-ink)">{pad(index + 1)}</span> / {pad(projects.length)}
-            </p>
+          <div className="flex items-center">
             <div className="flex gap-2">
               <Button
                 variant="outline"
@@ -278,6 +272,25 @@ export function ShowcaseDragGallery({
         onPointerMove={onPointerMove}
         onPointerUp={endDrag}
         onPointerCancel={endDrag}
+        onPointerEnter={(event) => {
+          if (event.pointerType !== "mouse" || !window.matchMedia("(hover: hover) and (min-width: 48rem)").matches) return
+          const label = cursorRef.current
+          if (label) label.style.transform = `translate(${event.clientX}px, ${event.clientY}px)`
+          setCursor(true)
+        }}
+        onPointerLeave={() => setCursor(false)}
+        onKeyDown={(event) => {
+          // Arrow keys step from card to card.
+          if (event.key !== "ArrowRight" && event.key !== "ArrowLeft") return
+          const links = Array.from(event.currentTarget.querySelectorAll<HTMLAnchorElement>("li > a"))
+          const at = links.indexOf(document.activeElement as HTMLAnchorElement)
+          if (at < 0) return
+          const next = links[at + (event.key === "ArrowRight" ? 1 : -1)]
+          if (next) {
+            event.preventDefault()
+            next.focus()
+          }
+        }}
         onClickCapture={(event) => {
           // A drag that ends on a link is not a click on it.
           if (drag.current.moved) {
@@ -289,7 +302,8 @@ export function ShowcaseDragGallery({
         className={cn(
           "m-0 mt-(--mkt-head-gap) flex list-none gap-[clamp(0.75rem,0.4rem+1.2vw,1.5rem)] overflow-x-auto overscroll-x-contain py-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden",
           "ps-(--rail-start) pe-(--mkt-gutter) [scroll-padding-inline:var(--rail-start)_var(--mkt-gutter)]",
-          dragging ? "cursor-grabbing snap-none select-none" : "snap-x snap-mandatory md:cursor-grab"
+          dragging ? "cursor-grabbing snap-none select-none" : "snap-x snap-mandatory md:cursor-grab",
+          cursor && "md:cursor-none md:[&_a]:cursor-none"
         )}
       >
         {projects.map((project, i) => (
@@ -305,7 +319,7 @@ export function ShowcaseDragGallery({
               }
               className="group/card block rounded-(--mkt-radius-panel) outline-none"
             >
-              <span className="relative block aspect-[4/5] overflow-hidden rounded-(--mkt-radius-panel) bg-(--mkt-wash) group-focus-visible/card:[outline:var(--hui-focus-ring)] group-focus-visible/card:-outline-offset-2">
+              <span className="relative block aspect-[4/5] overflow-hidden rounded-(--mkt-radius-panel) bg-(--mkt-wash) group-focus-visible/card:[outline:var(--hui-focus-ring)] group-focus-visible/card:outline-offset-2">
                 <span
                   className={cn(
                     "absolute inset-0 block motion-safe:transition-transform motion-safe:duration-700 motion-safe:ease-(--mkt-ease)",
@@ -316,7 +330,7 @@ export function ShowcaseDragGallery({
                 </span>
               </span>
               <span className="mt-4 flex items-baseline justify-between gap-4">
-                <span className="text-[1.0625rem] leading-6 tracking-[-0.015em] text-(--mkt-ink) [font-weight:500]">
+                <span className="text-[1.0625rem] leading-6 tracking-[-0.015em] text-(--mkt-ink) underline decoration-transparent underline-offset-4 [font-weight:500] motion-safe:transition-[text-decoration-color] motion-safe:duration-200 motion-safe:ease-(--mkt-ease) group-hover/card:decoration-(--mkt-ink-faint)">
                   {project.name}
                 </span>
                 <span className="mkt-meta tabular-nums">{project.year}</span>
@@ -333,13 +347,63 @@ export function ShowcaseDragGallery({
       </ul>
 
       <MarketingContainer>
-        <div aria-hidden="true" className="relative mt-8 h-px bg-(--mkt-line-strong)">
-          <span
-            ref={barRef}
-            className="absolute inset-y-0 left-0 w-1/4 bg-(--mkt-ink)"
-          />
+        {/* The bar is a scrubber too: press or drag along it to move the rail. */}
+        <div
+          aria-hidden="true"
+          onPointerDown={(event) => {
+            const rail = railRef.current
+            if (!rail || event.button !== 0) return
+            const track = event.currentTarget
+            track.setPointerCapture(event.pointerId)
+            const to = (clientX: number) => {
+              const box = track.getBoundingClientRect()
+              const share = Math.min(rail.clientWidth / rail.scrollWidth, 1)
+              const x = (clientX - box.left) / box.width - share / 2
+              rail.scrollLeft = (x / Math.max(1 - share, 0.0001)) * (rail.scrollWidth - rail.clientWidth)
+            }
+            setDragging(true)
+            to(event.clientX)
+            const move = (e: PointerEvent) => to(e.clientX)
+            const up = () => {
+              setDragging(false)
+              track.removeEventListener("pointermove", move)
+              track.removeEventListener("pointerup", up)
+              track.removeEventListener("pointercancel", up)
+            }
+            track.addEventListener("pointermove", move)
+            track.addEventListener("pointerup", up)
+            track.addEventListener("pointercancel", up)
+          }}
+          className="group/bar relative mt-6 flex h-6 cursor-ew-resize touch-none items-center"
+        >
+          <span className="relative block h-px w-full bg-(--mkt-line-strong)">
+            <span
+              ref={barRef}
+              className="absolute -top-px left-0 block h-[3px] w-1/4 rounded-full bg-(--mkt-ink) motion-safe:transition-[height,top] motion-safe:duration-200 motion-safe:ease-(--mkt-ease) group-hover/bar:-top-0.5 group-hover/bar:h-[5px]"
+            />
+          </span>
         </div>
       </MarketingContainer>
+
+      {/* Follows the pointer over the rail. Decorative: the rail works without it. */}
+      <span
+        ref={cursorRef}
+        aria-hidden="true"
+        className="pointer-events-none fixed top-0 left-0 z-50 hidden md:block"
+      >
+        <span
+          className={cn(
+            "flex h-9 -translate-x-1/2 -translate-y-1/2 items-center gap-1.5 rounded-full bg-(--mkt-ink) px-3.5 text-[0.8125rem] leading-none text-(--mkt-paper) [font-weight:500]",
+            "motion-safe:transition-[opacity,scale] motion-safe:duration-200 motion-safe:ease-(--mkt-ease)",
+            cursor ? "scale-100 opacity-100" : "scale-50 opacity-0",
+            dragging && "scale-90"
+          )}
+        >
+          <ArrowLeftIcon className="size-3.5" strokeWidth={2} />
+          Drag
+          <ArrowRightIcon className="size-3.5" strokeWidth={2} />
+        </span>
+      </span>
     </MarketingSection>
   )
 }

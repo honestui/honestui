@@ -8,7 +8,7 @@ Explain what happens after someone says yes: the stages, how long each takes, an
 
 ## Scrubbable timeline
 
-The weeks of a project, drawn to scale. Drag the handle along the weeks or pick a stage, and the details below show the stage under the handle: its weeks, what the client gets, and who is involved.
+The weeks of a project, drawn to scale, with a playhead. Drag anywhere along the timeline and the stage under the playhead fills; below, its deliverables tick off as their weeks pass. The detail below keeps the height of the longest stage, so scrubbing never moves the page.
 
 <BlockPreview name="process-timeline-scrub" />
 
@@ -16,8 +16,8 @@ The weeks of a project, drawn to scale. Drag the handle along the weeks or pick 
 | --- | --- |
 | Best for | Studios and services that sell a fixed way of working. |
 | Content | Three to six stages, each with whole weeks, one sentence, two or three deliverables, and the people involved. |
-| Optional | The description and the footnote. |
-| States | The handle is a native range: arrow keys move a week, Page Up and Page Down move a stage. The details are announced when the stage changes. Stage names show inside the segments from 1024px up. |
+| Optional | The description and a `footnote` under the timeline (none by default). |
+| States | The whole timeline is one native range: arrow keys move a week, Page Up and Page Down move a stage, and the knob shows focus. Each deliverable is due at an even step through its stage. The details are announced when the week changes. From 1024px up the stage names sit inside the segments and step aside from the playhead; below that the label names the stage and a row of stage buttons jumps to each one. |
 
 ## Usage
 
@@ -37,10 +37,10 @@ Props you leave out keep the example content. Every block also takes `title`, `i
 
 <ApiTable>
   <ApiRow name="title" type='ReactNode'>The heading.</ApiRow>
-  <ApiRow name="description" type='ReactNode'>One or two sentences beside the heading.</ApiRow>
+  <ApiRow name="description" type='ReactNode'>One or two sentences under the heading.</ApiRow>
   <ApiRow name="stages" type='TimelineStage[]'>Stages in order, with `name`, `weeks`, `summary`, `deliverables`, and `people`.</ApiRow>
-  <ApiRow name="defaultWeek" type='number'>The week the handle starts on, counted from one.</ApiRow>
-  <ApiRow name="footnote" type='ReactNode'>A line under the timeline. Pass `null` to leave it out.</ApiRow>
+  <ApiRow name="defaultWeek" type='number'>The week the playhead starts on, counted from one.</ApiRow>
+  <ApiRow name="footnote" type='ReactNode'>A line under the timeline, such as a note that the schedule is typical. None by default.</ApiRow>
   <ApiRow name="id" type='string'>An anchor for links within the page.</ApiRow>
   <ApiRow name="className" type='string'>Classes for the section.</ApiRow>
 </ApiTable>
