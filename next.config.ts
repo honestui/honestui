@@ -10,6 +10,13 @@ const nextConfig: NextConfig = {
     webpackMemoryOptimizations: true,
     cpus: 1,
   },
+  webpack(config, { dev }) {
+    // The persistent webpack cache grows to about 4 GB. Restoring, extending and
+    // rewriting it in the build worker pushed Vercel's 8 GB machine out of memory,
+    // so production builds compile cold (about 4.5 GB peak) and dev keeps its cache.
+    if (!dev) config.cache = false;
+    return config;
+  },
   typescript: {
     // The build script checks generated route types before starting the bundler.
     ignoreBuildErrors: process.env.HONESTUI_BUILD_TYPECHECKED === "1",
