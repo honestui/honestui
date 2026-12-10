@@ -782,7 +782,7 @@ test("landing headline is a switch that lets the sea in and out", async ({ page 
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto("/");
 
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Honest UI: Good interfaces. Honest code.");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Honest UI: open-source React component library. Good interfaces. Honest code.");
   const sea = page.getByRole("switch", { name: "Sea" });
   const code = page.locator("code").filter({ hasText: "checked={" }).first();
   const tide = page.locator("[data-tide]").first();
