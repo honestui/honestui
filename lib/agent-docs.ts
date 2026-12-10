@@ -1,5 +1,6 @@
 import { getCollections } from "@/components/landing/sources";
 import { SITE_DESCRIPTION } from "@/globals/constants/site";
+import { getPublishedComparisons } from "@/lib/comparisons";
 import { HONEST_UI_EXAMPLES } from "@/lib/examples";
 import { HOME_FAQ } from "@/lib/home-faq";
 import { processMdxForLLMs } from "@/lib/llm";
@@ -41,6 +42,12 @@ function renderLinks(pages: ReturnType<typeof source.getPages>) {
     .join("\n");
 }
 
+function renderComparisons() {
+  return getPublishedComparisons()
+    .map((page) => `- [${page.data.title}](${absoluteUrl(page.url)}) - ${page.data.description}`)
+    .join("\n");
+}
+
 export function getAgentDocPages() {
   return source.getPages();
 }
@@ -76,7 +83,10 @@ ${collections
   .join("\n")}
 - [Examples](${absoluteUrl("/docs/examples.md")}): ${HONEST_UI_EXAMPLES.length} complete apps built with Honest UI.
 
-## Questions
+${(() => {
+  const comparisons = renderComparisons();
+  return comparisons ? `## How Honest UI compares\n\n${comparisons}\n\n` : "";
+})()}## Questions
 
 ${HOME_FAQ.map(({ question, answer }) => `### ${question}\n\n${answer}`).join("\n\n")}
 
@@ -110,6 +120,9 @@ export function generateLlmsTxt() {
   const marketing = pages.filter((page) => page.url.startsWith("/docs/marketing"));
   const saas = pages.filter((page) => page.url.startsWith("/docs/saas"));
   const shaders = pages.filter((page) => page.url.startsWith("/docs/shaders"));
+  const ai = pages.filter((page) => page.url.startsWith("/docs/ai"));
+  const product = pages.filter((page) => page.url.startsWith("/docs/product"));
+  const comparisons = renderComparisons();
 
   return `# Honest UI Documentation
 
@@ -164,6 +177,12 @@ ${renderLinks(saas)}
 ## Shaders
 ${renderLinks(shaders)}
 
+## AI Components
+${renderLinks(ai)}
+
+## Product Components
+${renderLinks(product)}
+${comparisons ? `\n## Comparisons\n${comparisons}\n` : ""}
 ## Agent Resources
 - [Developer Resources](${absoluteUrl("/docs/developers.md")})
 - [OpenAPI specification](${absoluteUrl("/openapi.json")})

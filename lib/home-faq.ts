@@ -40,6 +40,18 @@ export const HOME_FAQ: readonly HomeQuestion[] = [
     links: [{ label: "Compare them", href: "/compare/shadcn-ui" }],
   },
   {
+    question: "How does Honest UI compare with Mantine, Magic UI, and Aceternity UI?",
+    answer:
+      "Mantine is a mature library you install from npm and import, while Honest UI copies component source into your project. Magic UI and Aceternity UI focus on animation and visual effects. Honest UI has animated components too, alongside application components, charts, icons, and shaders. Aceternity UI also sells a paid Pro library. Honest UI has no paid tier.",
+    links: [{ label: "See every comparison", href: "/compare" }],
+  },
+  {
+    question: "Does Honest UI include React charts?",
+    answer:
+      "Yes. Line, bar, area, pie, sankey, candlestick, and other charts are built on Apache ECharts and imported from honestui/charts. They include marks for forecasts, partial periods, and missing data, so a chart doesn’t overstate what the numbers show.",
+    links: [{ label: "Browse charts", href: "/docs/charts" }],
+  },
+  {
     question: "Are Honest UI components accessible?",
     answer:
       "Honest UI uses native HTML and Base UI, so roles, keyboard support, and focus handling are built in where a component needs them. A library can’t make a whole app accessible, so you still check your labels, content, and finished screens.",

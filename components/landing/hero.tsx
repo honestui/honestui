@@ -29,7 +29,7 @@ export function Hero() {
       <Tide hero />
       <section aria-labelledby="hero-title" className={styles.heroCopy}>
         <h1 className="sr-only" id="hero-title">
-          Honest UI: Good interfaces. Honest code.
+          Honest UI: open-source React component library. Good interfaces. Honest code.
         </h1>
         <div className={styles.title}>
           <div data-line="">

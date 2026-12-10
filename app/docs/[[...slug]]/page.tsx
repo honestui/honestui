@@ -20,6 +20,7 @@ import { notFound } from "next/navigation";
 import { absoluteUrl, cn, SITE_URL } from "@/lib/utils";
 import { Link as LinkIcon } from "honestui/icons";
 import { source } from "@/lib/source";
+import { defaultMetaTitle } from "@/lib/docs-meta-title";
 import type { Metadata } from "next";
 import Script from "next/script";
 
@@ -35,7 +36,8 @@ export async function generateMetadata(props: {
 
   if (!page) return {};
 
-  const { title, metaTitle, description, metaDescription, image } = page.data;
+  const { title, description, metaDescription, image } = page.data;
+  const metaTitle = page.data.metaTitle ?? defaultMetaTitle(page.slugs, title);
   const metadataDescription = metaDescription ?? description;
 
   const url = absoluteUrl(page.url);
