@@ -17,14 +17,10 @@ import { useSidebar } from "@/components/ui/sidebar";
 import { useConfig } from "@/hooks/use-config";
 import { getDocsFramework, type DocsFramework } from "@/lib/docs-frameworks";
 import {
-  AiAreaIcon,
-  AnimatedAreaIcon,
   ChartsAreaIcon,
   ComponentsAreaIcon,
   ExamplesAreaIcon,
   IconsAreaIcon,
-  MarketingAreaIcon,
-  SaasAreaIcon,
   ProductAreaIcon,
   ShadersAreaIcon,
   type ProductAreaIconProps,
@@ -45,122 +41,100 @@ export type ProductArea =
 interface ProductAreaMeta {
   id: ProductArea;
   name: string;
-  /** Names what is inside the area, not what it aspires to be. */
-  tagline: string;
+  shortName?: string;
   href: string;
-  /** Path prefixes owned by this area besides `href` and its children. */
   owns?: string[];
-  icon: React.ComponentType<ProductAreaIconProps>;
   html?: true;
 }
 
-interface ProductAreaGroup {
-  /**
-   * Accessible name only. The rows name themselves, so a visible heading
-   * would repeat them; a rule between groups is the only visual grouping.
-   */
-  label: string;
+interface Library {
+  name: string;
+  tagline: string;
+  icon: React.ComponentType<ProductAreaIconProps>;
   areas: ProductAreaMeta[];
 }
 
-/**
- * The single source for the switcher: order, grouping, copy, and which paths
- * belong to which area. `/docs` is the fallback area, so it must stay first.
- */
-const PRODUCT_AREA_GROUPS: ProductAreaGroup[] = [
+// The first area is the landing page. Keep /docs first as the route fallback.
+const LIBRARY_GROUPS: { label: string; libraries: Library[] }[] = [
   {
-    label: "Components",
-    areas: [
+    label: "Building blocks",
+    libraries: [
       {
-        id: "components",
-        name: "UI Components",
-        tagline: "Buttons, inputs, dialogs",
-        href: "/docs",
+        name: "Components",
+        tagline: "UI, product, animated, AI",
         icon: ComponentsAreaIcon,
-        html: true,
+        areas: [
+          { id: "components", name: "UI Components", shortName: "UI", href: "/docs", html: true },
+          { id: "product", name: "Product Components", shortName: "Product", href: "/docs/product" },
+          { id: "animated", name: "Animated Components", shortName: "Animated", href: "/docs/animated" },
+          { id: "ai", name: "AI Components", shortName: "AI", href: "/docs/ai" },
+        ],
       },
       {
-        id: "product",
-        name: "Product Components",
-        tagline: "Grids, filters, uploads",
-        href: "/docs/product",
+        name: "Blocks",
+        tagline: "Marketing and SaaS",
         icon: ProductAreaIcon,
-      },
-      {
-        id: "marketing",
-        name: "Marketing Blocks",
-        tagline: "Heroes, pricing, footers",
-        href: "/docs/marketing",
-        icon: MarketingAreaIcon,
-      },
-      {
-        id: "saas",
-        name: "SaaS Blocks",
-        tagline: "Shells, settings, billing",
-        href: "/docs/saas",
-        icon: SaasAreaIcon,
-      },
-      {
-        id: "animated",
-        name: "Animated Components",
-        tagline: "Dock, marquee, text reveal",
-        href: "/docs/animated",
-        icon: AnimatedAreaIcon,
-      },
-      {
-        id: "ai",
-        name: "AI Components",
-        tagline: "Chat, agents, voice",
-        href: "/docs/ai",
-        icon: AiAreaIcon,
+        areas: [
+          { id: "marketing", name: "Marketing Blocks", shortName: "Marketing", href: "/docs/marketing" },
+          { id: "saas", name: "SaaS Blocks", shortName: "SaaS", href: "/docs/saas" },
+        ],
       },
     ],
   },
   {
     label: "Visuals",
-    areas: [
+    libraries: [
       {
-        id: "charts",
         name: "Charts",
         tagline: "Line, bar, heatmap",
-        href: "/docs/charts",
-        owns: ["/docs/chart-"],
         icon: ChartsAreaIcon,
-        html: true,
+        areas: [
+          { id: "charts", name: "Charts", href: "/docs/charts", owns: ["/docs/chart-"], html: true },
+        ],
       },
       {
-        id: "icons",
         name: "Icons & Assets",
         tagline: "Icon set, logos, vectors",
-        href: "/docs/icons",
         icon: IconsAreaIcon,
-        html: true,
+        areas: [{ id: "icons", name: "Icons & Assets", href: "/docs/icons", html: true }],
       },
       {
-        id: "shaders",
         name: "Shaders",
         tagline: "Grain, dither, light rays",
-        href: "/docs/shaders",
         icon: ShadersAreaIcon,
-        html: true,
+        areas: [{ id: "shaders", name: "Shaders", href: "/docs/shaders", html: true }],
       },
     ],
   },
   {
     label: "Showcase",
-    areas: [
+    libraries: [
       {
-        id: "examples",
         name: "Examples",
         tagline: "Landing page, dashboard",
-        href: "/docs/examples",
         icon: ExamplesAreaIcon,
+        areas: [{ id: "examples", name: "Examples", href: "/docs/examples" }],
       },
     ],
   },
 ];
 
-const PRODUCT_AREAS = PRODUCT_AREA_GROUPS.flatMap((group) => group.areas);
+// Outside React, UI is the only available component collection.
+const HTML_GROUPS = LIBRARY_GROUPS.map((group) => ({
+  ...group,
+  libraries: group.libraries.flatMap((library) => {
+    const areas = library.areas.filter((area) => area.html);
+    if (!areas.length) return [];
+    if (areas[0].id === "components") {
+      return [{ ...library, areas, name: areas[0].name, tagline: "Buttons, inputs, dialogs" }];
+    }
+    return [{ ...library, areas }];
+  }),
+})).filter((group) => group.libraries.length > 0);
+
+const PRODUCT_AREAS = LIBRARY_GROUPS.flatMap((group) =>
+  group.libraries.flatMap((library) => library.areas),
+);
 const FALLBACK_AREA = PRODUCT_AREAS[0];
 
 function ownsPathname(area: ProductAreaMeta, pathname: string) {
@@ -172,11 +146,17 @@ function ownsPathname(area: ProductAreaMeta, pathname: string) {
 }
 
 export function areaFromPathname(pathname: string): ProductArea {
-  const match = PRODUCT_AREAS.find(
-    (area) => area !== FALLBACK_AREA && ownsPathname(area, pathname),
-  );
+  const match = PRODUCT_AREAS.find((area) => area !== FALLBACK_AREA && ownsPathname(area, pathname));
 
   return (match ?? FALLBACK_AREA).id;
+}
+
+export function libraryFromPathname(pathname: string) {
+  if (!pathname.startsWith("/docs/") && pathname !== "/docs") return undefined;
+  const area = areaFromPathname(pathname);
+  return LIBRARY_GROUPS.flatMap((group) => group.libraries).find((library) =>
+    library.areas.some((item) => item.id === area),
+  );
 }
 
 export function areaNameFromPathname(pathname: string) {
@@ -189,7 +169,8 @@ function supportsFramework(area: ProductAreaMeta, framework: DocsFramework) {
 }
 
 export function sidebarAreaFromPathname(pathname: string, framework: DocsFramework): ProductArea {
-  const active = PRODUCT_AREAS.find((area) => area.id === areaFromPathname(pathname));
+  const id = areaFromPathname(pathname);
+  const active = PRODUCT_AREAS.find((area) => area.id === id);
   return active && supportsFramework(active, framework) ? active.id : FALLBACK_AREA.id;
 }
 
@@ -198,31 +179,27 @@ export function ProviderSwitcher() {
   const { isMobile, setOpenMobile } = useSidebar();
   const framework = useConfig((state) => getDocsFramework(state.docsFramework).id);
   const activeArea = sidebarAreaFromPathname(pathname, framework);
-  const groups = PRODUCT_AREA_GROUPS
-    .map((group) => ({ ...group, areas: group.areas.filter((area) => supportsFramework(area, framework)) }))
-    .filter((group) => group.areas.length > 0);
-  const displayed = PRODUCT_AREAS.find((area) => area.id === activeArea)!;
+  const groups = framework === "react" ? LIBRARY_GROUPS : HTML_GROUPS;
+  const displayed = groups
+    .flatMap((group) => group.libraries)
+    .find((library) => library.areas.some((area) => area.id === activeArea))!;
   const DisplayedIcon = displayed.icon;
   const activeItemRef = useRef<HTMLAnchorElement>(null);
 
   return (
-    <DropdownMenu
-      onOpenChange={(open) => {
-        if (!open) return;
-        // Start on the current area instead of the first row, so the
-        // highlight and the selection are one row when the menu opens.
-        // Two frames: the popup must mount and take its own focus first.
-        requestAnimationFrame(() =>
+    <>
+      <DropdownMenu
+        onOpenChange={(open) => {
+          if (!open) return;
+          // Start on the current area instead of the first row, so the
+          // highlight and the selection are one row when the menu opens.
+          // Two frames: the popup must mount and take its own focus first.
           requestAnimationFrame(() =>
-            activeItemRef.current?.focus({ preventScroll: true }),
-          ),
-        );
-      }}
-    >
-      <DropdownMenuTrigger
-        aria-label={`Library: ${displayed.name}`}
-        className={styles.switcher}
+            requestAnimationFrame(() => activeItemRef.current?.focus({ preventScroll: true })),
+          );
+        }}
       >
+        <DropdownMenuTrigger aria-label={`Library: ${displayed.name}`} className={styles.switcher}>
           <span className={styles.areaTile} data-current="">
             <DisplayedIcon />
           </span>
@@ -230,52 +207,69 @@ export function ProviderSwitcher() {
             <span>{displayed.name}</span>
             <span>{displayed.tagline}</span>
           </span>
-        <ChevronsUpDown aria-hidden="true" />
-      </DropdownMenuTrigger>
-      <DropdownMenuContent
-        align="start"
-        side="bottom"
-        sideOffset={6}
-        className="w-(--anchor-width) rounded-[16px] p-1.5"
-      >
-        {groups.map((group, index) => (
-          <div key={group.label} className="contents">
-            {index > 0 && <DropdownMenuSeparator />}
-            <DropdownMenuGroup aria-label={group.label}>
-              {group.areas.map((area) => {
-                const isActive = activeArea === area.id;
+          <ChevronsUpDown aria-hidden="true" />
+        </DropdownMenuTrigger>
+        <DropdownMenuContent
+          align="start"
+          side="bottom"
+          sideOffset={6}
+          className="w-(--anchor-width) rounded-[16px] p-1.5"
+        >
+          {groups.map((group, index) => (
+            <div key={group.label} className="contents">
+              {index > 0 && <DropdownMenuSeparator />}
+              <DropdownMenuGroup aria-label={group.label}>
+                {group.libraries.map((library) => {
+                  const isActive = library === displayed;
 
-                return (
-                  // No selected fill: the fill is the highlight's alone, so
-                  // two rows never look alike. The blue tile marks selection.
-                  <MenuPrimitive.LinkItem
-                    key={area.id}
-                    ref={isActive ? activeItemRef : undefined}
-                    closeOnClick
-                    // One area is always current, so rows are radios:
-                    // assistive tech announces the current one as checked.
-                    role="menuitemradio"
-                    aria-checked={isActive}
-                    onClick={() => {
-                      if (isMobile) setOpenMobile(false);
-                    }}
-                    render={<Link href={area.href} />}
-                    className={styles.areaRow}
-                  >
-                    <span className={styles.areaTile} data-current={isActive ? "" : undefined}>
-                      <area.icon />
-                    </span>
-                    <span className={styles.areaText}>
-                      <span>{area.name}</span>
-                      <span>{area.tagline}</span>
-                    </span>
-                  </MenuPrimitive.LinkItem>
-                );
-              })}
-            </DropdownMenuGroup>
-          </div>
-        ))}
-      </DropdownMenuContent>
-    </DropdownMenu>
+                  return (
+                    // No selected fill: the fill is the highlight's alone, so
+                    // two rows never look alike. The blue tile marks selection.
+                    <MenuPrimitive.LinkItem
+                      key={library.name}
+                      ref={isActive ? activeItemRef : undefined}
+                      closeOnClick
+                      // One area is always current, so rows are radios:
+                      // assistive tech announces the current one as checked.
+                      role="menuitemradio"
+                      aria-checked={isActive}
+                      onClick={() => {
+                        if (isMobile) setOpenMobile(false);
+                      }}
+                      render={<Link href={library.areas[0].href} />}
+                      className={styles.areaRow}
+                    >
+                      <span className={styles.areaTile} data-current={isActive ? "" : undefined}>
+                        <library.icon />
+                      </span>
+                      <span className={styles.areaText}>
+                        <span>{library.name}</span>
+                        <span>{library.tagline}</span>
+                      </span>
+                    </MenuPrimitive.LinkItem>
+                  );
+                })}
+              </DropdownMenuGroup>
+            </div>
+          ))}
+        </DropdownMenuContent>
+      </DropdownMenu>
+      {displayed.areas.length > 1 && (
+        <div role="group" aria-label={displayed.name} className={styles.collectionLinks}>
+          {displayed.areas.map((area) => (
+            <Link
+              key={area.id}
+              href={area.href}
+              aria-current={area.id === activeArea ? "location" : undefined}
+              onClick={() => {
+                if (isMobile) setOpenMobile(false);
+              }}
+            >
+              {area.shortName}
+            </Link>
+          ))}
+        </div>
+      )}
+    </>
   );
 }

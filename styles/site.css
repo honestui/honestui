@@ -312,8 +312,13 @@ html[data-theme-transition="circle-blur"]::view-transition-new(root) {
   @apply mx-auto w-full max-w-2xl px-4;
 }
 
-code {
+pre,
+code,
+samp {
   font-family: var(--hui-font-mono);
+  font-kerning: none;
+  font-variant-ligatures: none;
+  letter-spacing: 0;
 }
 
 /* Shiki multi-theme support - switch between light/dark themes */

@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState, useSyncExternalStore, type SyntheticEvent } from "react"
 
+import { LIBRARY_LINKS, TEAMS_LINK } from "@/globals/constants/header-links"
 import { GithubIcon } from "@/assets/icons"
 import { BrandWordmark } from "@/components/brand-mark"
 import ThemeSwitcher from "@/components/docs/sidebar/theme-switcher"
@@ -9,14 +10,7 @@ import { HERO_ACTIONS_ID } from "@/components/landing/hero-actions"
 import { IntentLink } from "@/components/landing/intent-link"
 import styles from "@/components/landing/landing.module.css"
 
-const links = [
-  { label: "Components", href: "/docs/component-guide" },
-  { label: "Charts", href: "/docs/charts" },
-  { label: "AI", href: "/docs/ai" },
-  { label: "Examples", href: "/docs/examples" },
-  { label: "Docs", href: "/docs" },
-  { label: "Teams", href: "/teams" },
-]
+const links = [...LIBRARY_LINKS, { label: "Docs", href: "/docs" }, TEAMS_LINK]
 
 /** Scroll distance before the bar gets its surface. */
 const LIFT_AT = 24

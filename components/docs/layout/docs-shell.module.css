@@ -4,7 +4,9 @@
   --docs-header: 144px;
   --docs-gutter: 20px;
   /* Room the notch toolbar takes at the bottom of the window. */
-  --docs-notch: calc(40px + env(safe-area-inset-bottom));
+  --dock-height: 46px;
+  --dock-bottom: max(14px, env(safe-area-inset-bottom));
+  --docs-notch: calc(var(--dock-height) + var(--dock-bottom));
 
   position: relative;
   background: var(--background);
@@ -18,7 +20,7 @@
 
 @media (pointer: coarse) {
   .shell {
-    --docs-notch: calc(52px + env(safe-area-inset-bottom));
+    --dock-height: 54px;
   }
 }
 
@@ -114,7 +116,6 @@
   display: inline-flex;
   height: 36px;
   align-items: center;
-  gap: 8px;
   border-radius: 10px;
   padding-inline: 12px;
   color: rgb(255 255 255 / 0.86);
@@ -123,20 +124,15 @@
   letter-spacing: -0.01em;
   outline: none;
   white-space: nowrap;
-  transition: color 150ms var(--hui-ease-out);
+  transition:
+    color 150ms var(--hui-ease-out),
+    background-color 150ms var(--hui-ease-out);
 }
 
-.headerLink[data-active] {
+.headerLink[aria-current] {
   color: #fff;
-}
-
-.headerChip {
-  border-radius: 6px;
-  background: rgb(255 255 255 / 0.2);
-  color: #fff;
-  font-size: 11px;
-  line-height: 18px;
-  padding-inline: 6px;
+  background-color: rgb(255 255 255 / 0.16);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.12);
 }
 
 .headerTools :is(.headerIcon, [data-slot="button"]) {
@@ -191,7 +187,11 @@
 }
 
 @media (hover: hover) {
-  .headerLink:hover,
+  .headerLink:not([aria-current]):hover {
+    background-color: rgb(255 255 255 / 0.08);
+    color: #fff;
+  }
+
   .headerTools :is(.headerIcon, [data-slot="button"]):hover {
     background: none;
     color: #fff;
@@ -349,6 +349,55 @@
   color: #fff;
 }
 
+.collectionLinks {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(max-content, 1fr);
+  gap: 2px;
+  margin-top: 10px;
+  padding: 3px;
+  border-radius: 12px;
+  background: rgb(0 0 0 / 0.045);
+  box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.04);
+}
+
+:global(.dark) .collectionLinks {
+  background: rgb(255 255 255 / 0.05);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.05);
+}
+
+.collectionLinks a {
+  padding: 7px 9px;
+  border-radius: 9px;
+  color: var(--hui-color-foreground-base-secondary);
+  font-size: 12px;
+  font-weight: 550;
+  line-height: 16px;
+  text-align: center;
+  transition: color 150ms ease, background-color 150ms ease, box-shadow 150ms ease;
+}
+
+.collectionLinks a:not([aria-current]):hover {
+  background: color-mix(in srgb, currentColor 7%, transparent);
+  color: var(--hui-color-foreground-base-primary);
+}
+
+.collectionLinks a[aria-current] {
+  background: #fff;
+  color: #1d50cf;
+  box-shadow: 0 0 0 1px rgb(0 0 0 / 0.045), 0 1px 3px rgb(0 0 0 / 0.12);
+}
+
+:global(.dark) .collectionLinks a[aria-current] {
+  background: #33353a;
+  color: #a4c0ff;
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.09), 0 1px 3px rgb(0 0 0 / 0.4);
+}
+
+.collectionLinks a:focus-visible {
+  outline: 2px solid var(--ring);
+}
+
 /* The current library: its mark on a tile of the header's water. */
 .switcher {
   display: grid;
@@ -359,11 +408,6 @@
   gap: 10px;
   border: 0;
   border-radius: 14px;
-  background: var(--hui-color-background-base-primary);
-  box-shadow:
-    0 0 0 1px rgb(0 0 0 / 0.07),
-    0 1px 2px rgb(0 0 0 / 0.05),
-    0 6px 16px -8px rgb(0 0 0 / 0.14);
   padding: 7px 10px 7px 7px;
   color: var(--hui-color-foreground-base-primary);
   cursor: pointer;
@@ -375,7 +419,17 @@
     scale 150ms var(--hui-ease-out);
 }
 
-:global(.dark) .switcher {
+.switcher,
+.notch,
+.results {
+  background: var(--hui-color-background-base-primary);
+  box-shadow:
+    0 0 0 1px rgb(0 0 0 / 0.07),
+    0 1px 2px rgb(0 0 0 / 0.05),
+    0 6px 16px -8px rgb(0 0 0 / 0.14);
+}
+
+:global(.dark) :is(.switcher, .notch, .results) {
   background: linear-gradient(#232323, #1c1c1c);
   box-shadow:
     inset 0 0 0 1px rgb(255 255 255 / 0.05),
@@ -582,7 +636,7 @@
   position: fixed;
   z-index: 30;
   inset: auto 0 0;
-  height: 72px;
+  height: calc(var(--docs-notch) + 32px);
   -webkit-backdrop-filter: blur(3px);
   backdrop-filter: blur(3px);
   mask-image: linear-gradient(transparent, #000 70%);
@@ -602,68 +656,39 @@
 }
 
 .notchLayer {
-  --fill: #1c1c1c;
-  --flare: 12px;
-  --notch-gap: 12px;
-
   position: fixed;
   z-index: 40;
-  inset: auto 0 0;
+  inset: auto 0 var(--dock-bottom);
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: var(--notch-gap);
-  color: #fff;
-  font-size: 12px;
+  gap: 8px;
+  color: var(--hui-color-foreground-base-primary);
+  font-family: var(--hui-font-body);
+  font-size: 13px;
   line-height: 18px;
   pointer-events: none;
 }
 
-:global(.dark) .notchLayer {
-  --fill: #2a2a2a;
-}
-
 .notch,
 .results {
+  max-width: calc(100vw - 20px);
+  box-sizing: border-box;
+  border-radius: 16px;
   pointer-events: auto;
 }
 
 .notch {
-  position: relative;
-  box-sizing: border-box;
-  width: auto;
-  max-width: calc(100vw - 2 * var(--flare) - 8px);
-  height: var(--docs-notch);
-  border-radius: 14px 14px 0 0;
-  background: var(--fill);
-  padding: 0 8px env(safe-area-inset-bottom);
+  height: var(--dock-height);
+  padding: 0 6px;
   interpolate-size: allow-keywords;
-  transition: width 440ms cubic-bezier(0.32, 0.72, 0, 1);
+  transition: width 300ms var(--hui-ease-out);
   white-space: nowrap;
 }
 
 .notch[data-open],
 .results {
-  width: min(380px, calc(100vw - 2 * 12px - 8px));
-}
-
-.notch::before,
-.notch::after {
-  position: absolute;
-  bottom: 0;
-  width: var(--flare);
-  height: var(--flare);
-  content: "";
-}
-
-.notch::before {
-  right: 100%;
-  background: radial-gradient(circle at 0 0, transparent calc(var(--flare) - 0.5px), var(--fill) var(--flare));
-}
-
-.notch::after {
-  left: 100%;
-  background: radial-gradient(circle at 100% 0, transparent calc(var(--flare) - 0.5px), var(--fill) var(--flare));
+  width: 440px;
 }
 
 .row,
@@ -713,20 +738,20 @@
 }
 
 .field input::placeholder {
-  color: rgb(255 255 255 / 0.6);
+  color: var(--hui-color-foreground-base-secondary);
 }
 
 .action {
   display: flex;
-  min-width: 28px;
-  height: 28px;
+  min-width: 34px;
+  height: 34px;
   align-items: center;
   justify-content: center;
   gap: 8px;
   border: 0;
-  border-radius: 8px;
+  border-radius: 10px;
   background: transparent;
-  padding: 0 4px 0 8px;
+  padding-inline: 8px;
   color: inherit;
   cursor: pointer;
   font: inherit;
@@ -738,6 +763,17 @@
     transform 150ms cubic-bezier(0.23, 1, 0.32, 1);
 }
 
+.action[aria-keyshortcuts="/"] {
+  width: 176px;
+  justify-content: flex-start;
+  background: color-mix(in srgb, var(--hui-color-foreground-base-primary) 6%, transparent);
+  color: var(--hui-color-foreground-base-secondary);
+}
+
+.action[aria-keyshortcuts="/"] kbd {
+  margin-left: auto;
+}
+
 .notch .frameworkTrigger {
   flex: none;
   gap: 5px;
@@ -745,7 +781,7 @@
 }
 
 .frameworkTrigger[data-popup-open] {
-  background: rgb(255 255 255 / 0.1);
+  background: var(--hui-color-overlay-base-a2);
 }
 
 .frameworkLogo {
@@ -771,26 +807,6 @@
   min-width: max(var(--anchor-width), 9.5rem);
 }
 
-@media (max-width: 420px) {
-  .row .divider {
-    margin-inline: 2px;
-  }
-
-  .row kbd {
-    display: none;
-  }
-
-  .row .action {
-    min-width: 24px;
-    padding-inline: 4px;
-  }
-
-  .notch .frameworkTrigger {
-    gap: 4px;
-    padding-inline: 4px;
-  }
-}
-
 .action:has(> svg:only-child) {
   padding: 0;
 }
@@ -809,7 +825,7 @@
 }
 
 .action:focus-visible {
-  outline: 2px solid #fff;
+  outline: 2px solid var(--ring);
   outline-offset: 0;
 }
 
@@ -820,9 +836,10 @@
   box-sizing: border-box;
   place-items: center;
   border-radius: 6px;
-  background: rgb(255 255 255 / 0.16);
-  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.22);
-  font-family: inherit;
+  background: var(--hui-color-background-base-primary);
+  color: var(--hui-color-foreground-base-secondary);
+  box-shadow: 0 0 0 1px var(--hui-color-overlay-base-a2), 0 1px 2px rgb(0 0 0 / 0.08);
+  font-family: var(--hui-font-mono);
   font-size: 11px;
   font-weight: 500;
   line-height: 1;
@@ -833,21 +850,8 @@
   width: 1px;
   height: 16px;
   flex: none;
-  background: rgb(255 255 255 / 0.18);
-  margin: 0 6px;
-}
-
-/* Every label shares one cell, so the notch keeps its width. */
-.copyLabel {
-  display: grid;
-}
-
-.copyLabel > span {
-  grid-area: 1 / 1;
-}
-
-.copyLabel > span[aria-hidden="true"] {
-  visibility: hidden;
+  background: var(--hui-color-overlay-base-a2);
+  margin: 0 4px;
 }
 
 .results {
@@ -857,11 +861,6 @@
   gap: 2px;
   overflow-y: auto;
   overscroll-behavior: contain;
-  border-radius: 12px;
-  background: var(--fill);
-  box-shadow:
-    0 0 0 1px rgb(255 255 255 / 0.1),
-    0 16px 32px -12px rgb(0 0 0 / 0.6);
   padding: 6px;
   scroll-padding: 6px;
   scrollbar-width: none;
@@ -887,7 +886,12 @@
 }
 
 .results a[aria-selected="true"] {
-  background: rgb(255 255 255 / 0.1);
+  background: #245ae8;
+  color: #fff;
+}
+
+.results a[aria-selected="true"] > span:last-child {
+  color: rgb(255 255 255 / 0.85);
 }
 
 .results a > span:first-child {
@@ -898,18 +902,19 @@
 
 .results a > span:last-child {
   flex: none;
-  color: rgb(255 255 255 / 0.65);
+  color: var(--hui-color-foreground-base-secondary);
 }
 
 .empty {
   padding: 12px 10px;
-  color: rgb(255 255 255 / 0.7);
+  color: var(--hui-color-foreground-base-secondary);
   text-align: center;
 }
 
 @media (hover: hover) {
   .action:not([aria-disabled="true"]):hover {
-    background: rgb(255 255 255 / 0.1);
+    color: var(--hui-color-foreground-base-primary);
+    background: color-mix(in srgb, currentColor 9%, transparent);
   }
 }
 
@@ -934,6 +939,53 @@
   }
 }
 
+@media (max-width: 550px) {
+  .row kbd {
+    display: none;
+  }
+
+  .row .divider {
+    margin-inline: 2px;
+  }
+
+  .row .action {
+    padding-inline: 5px;
+    gap: 5px;
+  }
+
+  .row .action[aria-keyshortcuts="/"] {
+    width: clamp(86px, 100vw - 320px, 176px);
+    padding-inline: 10px;
+  }
+}
+
+@media (max-width: 380px) {
+  .row .action[aria-keyshortcuts="/"] {
+    width: auto;
+    justify-content: center;
+  }
+
+  .row .action[aria-keyshortcuts="/"] > span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+}
+
+@media (max-width: 410px) {
+  .frameworkTrigger > span:not([data-slot="framework-logo"]) {
+    display: none;
+  }
+}
+
+@media (max-width: 340px) {
+  .row .divider {
+    display: none;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .notch,
   .row,
@@ -942,6 +994,7 @@
   .action,
   .navItem,
   .switcher,
+  .collectionLinks a,
   .headerLink {
     animation: none;
     transition: none;

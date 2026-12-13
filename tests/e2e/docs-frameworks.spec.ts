@@ -40,7 +40,9 @@ test("the docs dock switches installation, examples, and Markdown and remembers 
   await billingNotice.getByRole("tab", { name: "Code", exact: true }).click();
   await expect(billingNotice.locator("pre")).toContainText("hui-alert");
   await expect(billingNotice.locator("pre")).toContainText("Update the card on file before June 14");
-  await page.getByRole("button", { name: "Copy as Markdown" }).click();
+  const tools = page.getByRole("group", { name: "Page tools" });
+  await expect(tools.getByRole("button", { name: /copy/i })).toHaveCount(0);
+  await page.getByRole("button", { name: "Copy Page", exact: true }).click();
   await expect(page.getByText("Page copied to the clipboard.").first()).toBeAttached();
   expect(await page.evaluate(() => navigator.clipboard.readText())).toContain("# Alert · HTML");
 
@@ -102,8 +104,8 @@ test("the sidebar section picker follows framework availability", async ({ page 
   const menu = page.getByRole("menu", { name: /^Library:/ });
 
   await picker.click();
-  await expect(menu.getByRole("menuitemradio")).toHaveCount(9);
-  await expect(menu.getByRole("menuitemradio", { name: /AI Components/ })).toBeVisible();
+  await expect(menu.getByRole("menuitemradio")).toHaveCount(6);
+  await expect(menu.getByRole("menuitemradio", { name: /Components/ })).toBeVisible();
   await page.keyboard.press("Escape");
   await expect(menu).toBeHidden();
 
@@ -125,9 +127,20 @@ test("the sidebar section picker follows framework availability", async ({ page 
   await expect(menu.getByRole("menuitemradio")).toHaveCount(4);
   await page.keyboard.press("Escape");
   await chooseFramework(page, "React");
-  await expect(picker).toHaveAccessibleName("Library: Product Components");
+  await expect(picker).toHaveAccessibleName("Library: Components");
+  const components = page.getByRole("group", { name: "Components", exact: true });
+  await expect(components.getByRole("link", { name: "Product" })).toHaveAttribute("aria-current", "location");
+  await components.getByRole("link", { name: "Animated" }).click();
+  await expect(page).toHaveURL(/\/docs\/animated$/);
+  await components.getByRole("link", { name: "AI" }).click();
+  await expect(page).toHaveURL(/\/docs\/ai$/);
   await picker.click();
-  await expect(menu.getByRole("menuitemradio")).toHaveCount(9);
+  await expect(menu.getByRole("menuitemradio")).toHaveCount(6);
+  await menu.getByRole("menuitemradio", { name: /Blocks/ }).click();
+  await expect(page).toHaveURL(/\/docs\/marketing$/);
+  await page.getByRole("group", { name: "Blocks" }).getByRole("link", { name: "SaaS" }).click();
+  await expect(page).toHaveURL(/\/docs\/saas$/);
+  await expect(picker).toHaveAccessibleName("Library: Blocks");
 });
 
 test("the button preview keeps the React layout and styles in every framework", async ({ page }) => {

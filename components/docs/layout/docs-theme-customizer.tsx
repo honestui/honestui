@@ -147,9 +147,10 @@ const COLOR_OPTIONS: SelectOption[] = [
 ];
 
 const TYPOGRAPHY_OPTIONS: SelectOption[] = [
-  { value: "geist", label: "Geist" },
+  // Keep the stored default key so existing theme preferences still load.
+  { value: "geist", label: "Ternive" },
   { value: "system", label: "System Sans" },
-  { value: "mono", label: "JetBrains Mono" },
+  { value: "mono", label: "Ternive Mono" },
   { value: "editorial", label: "Editorial" },
   { value: "serif", label: "Classic Serif" },
   { value: "technical", label: "Technical" },
@@ -721,7 +722,7 @@ const FONT_PREVIEW: Record<TypographyChoice, string> = {
 };
 
 const TYPOGRAPHY_SHORT_LABELS: Record<TypographyChoice, string> = {
-  "geist": "Geist",
+  "geist": "Ternive",
   system: "System",
   mono: "Mono",
   editorial: "Editorial",

@@ -191,7 +191,7 @@ export function Story() {
                   </span>
                   <span>
                     <i className={styles.tokenType}>Aa</i>
-                    {brand.type === "mono" ? "Geist Mono" : "Geist"}
+                    {brand.type === "mono" ? "Ternive Mono" : "Ternive"}
                   </span>
                   <span>
                     <i className={styles.tokenRadius} />

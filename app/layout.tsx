@@ -1,4 +1,4 @@
-import { Geist, JetBrains_Mono } from "next/font/google";
+import localFont from "next/font/local";
 import type { Metadata, Viewport } from "next";
 import { ThemeProvider } from "next-themes";
 import { SiteAnalytics } from "@/components/site-analytics";
@@ -13,16 +13,24 @@ import {
   SITE_TITLE,
 } from "@/globals/constants/site";
 
-const geistSans = Geist({
+const ternive = localFont({
+  src: [
+    { path: "./fonts/ternive/ternive-roman.woff2", weight: "300 900", style: "normal" },
+    { path: "./fonts/ternive/ternive-italic.woff2", weight: "300 900", style: "italic" },
+  ],
+  // Use the package's existing sans token so component previews inherit Ternive.
   variable: "--font-geist-sans",
-  subsets: ["latin"],
-  style: ["normal", "italic"],
   display: "swap",
 });
 
-const jetbrainsMono = JetBrains_Mono({
+const terniveMono = localFont({
+  src: [
+    { path: "./fonts/ternive-mono/ternive-mono-roman.woff2", weight: "300 800", style: "normal" },
+    { path: "./fonts/ternive-mono/ternive-mono-italic.woff2", weight: "300 800", style: "italic" },
+  ],
   variable: "--font-jetbrains-mono",
-  subsets: ["latin"],
+  adjustFontFallback: false,
+  display: "swap",
 });
 
 export const metadata: Metadata = {
@@ -176,7 +184,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${geistSans.variable} ${jetbrainsMono.variable}`}
+      className={`${ternive.variable} ${terniveMono.variable}`}
       data-scroll-behavior="smooth"
       suppressHydrationWarning
     >

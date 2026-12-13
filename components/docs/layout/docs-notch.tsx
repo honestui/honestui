@@ -5,6 +5,7 @@ import { COPY_PAGE_STATUS, useCopyPage } from "@/components/docs/layout/use-copy
 import { areaNameFromPathname } from "@/components/docs/sidebar/provider-switcher";
 import { DocsFrameworkSwitcher } from "@/components/docs/layout/docs-framework-switcher";
 import { useSidebar } from "@/components/ui/sidebar";
+import { ChevronLeft, ChevronRight, PanelLeftClose, PanelLeftOpen, Search } from "honestui/icons";
 import { findNeighbour, flattenTree, type Root as PageTreeRoot } from "fumadocs-core/page-tree";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
@@ -20,16 +21,6 @@ const ROUTE_PAGES = [
   { url: "/docs/icons/vectors", name: "Vectors" },
   { url: "/docs/ai/generative/playground", name: "Generative UI Playground" },
 ];
-
-const icon = {
-  viewBox: "0 0 16 16",
-  fill: "none",
-  stroke: "currentColor",
-  strokeWidth: 1.6,
-  strokeLinecap: "round",
-  strokeLinejoin: "round",
-  "aria-hidden": true,
-} as const;
 
 function getEntries(tree: PageTreeRoot): Entry[] {
   const seen = new Set<string>();
@@ -84,12 +75,14 @@ function StepLink({ href, label, children }: { href?: string; label: string; chi
   );
 }
 
-/** The toolbar docked to the bottom of every docs page: menu, search, previous, next, and copy. */
+/** The toolbar docked to the bottom of every docs page: sidebar, search, page navigation, and framework selection. */
 export function DocsNotch({ tree }: { tree: PageTreeRoot }) {
   const pathname = usePathname();
   const router = useRouter();
   const listId = useId();
   const { isMobile, open: sidebarOpen, openMobile, toggleSidebar } = useSidebar();
+  const sidebarExpanded = isMobile ? openMobile : sidebarOpen;
+  const SidebarIcon = sidebarExpanded ? PanelLeftClose : PanelLeftOpen;
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
   const [active, setActive] = useState(0);
@@ -181,8 +174,6 @@ export function DocsNotch({ tree }: { tree: PageTreeRoot }) {
     }
   }
 
-  const copyLabel = copyState === "copied" ? "Copied" : copyState === "error" ? "Retry" : "Copy";
-
   return (
     <>
       <div aria-hidden="true" className={styles.bottomBlur} />
@@ -228,10 +219,7 @@ export function DocsNotch({ tree }: { tree: PageTreeRoot }) {
         >
           {open ? (
             <div className={styles.field}>
-              <svg {...icon} strokeWidth={1.5} viewBox="0 0 14 14">
-                <circle cx="6" cy="6" r="4.25" />
-                <path d="M9.5 9.5 12.5 12.5" />
-              </svg>
+              <Search aria-hidden="true" strokeWidth={2} />
               <input
                 aria-activedescendant={results[active] ? `${listId}-${active}` : undefined}
                 aria-autocomplete="list"
@@ -257,60 +245,34 @@ export function DocsNotch({ tree }: { tree: PageTreeRoot }) {
           ) : (
             <div className={styles.row}>
               <button
-                aria-expanded={isMobile ? openMobile : sidebarOpen}
+                aria-expanded={sidebarExpanded}
                 aria-label="Docs navigation"
+                title={sidebarExpanded ? "Collapse sidebar" : "Expand sidebar"}
                 className={styles.action}
                 onClick={toggleSidebar}
                 type="button"
               >
-                <svg {...icon}>
-                  <path d="M2.5 4h11M2.5 8h11M2.5 12h11" />
-                </svg>
+                <SidebarIcon aria-hidden="true" strokeWidth={2} />
               </button>
               <button aria-keyshortcuts="/" className={styles.action} onClick={start} ref={searchRef} type="button">
-                Search <kbd aria-hidden="true">/</kbd>
+                <Search aria-hidden="true" strokeWidth={1.8} />
+                <span>Search</span> <kbd aria-hidden="true">/</kbd>
               </button>
               <span aria-hidden="true" className={styles.divider} />
               <StepLink
                 href={neighbours.previous?.url}
                 label={neighbours.previous ? `Previous: ${neighbours.previous.name}` : "No previous page"}
               >
-                <svg {...icon}>
-                  <path d="M9.5 3.5 5 8l4.5 4.5" />
-                </svg>
+                <ChevronLeft aria-hidden="true" strokeWidth={2} />
               </StepLink>
               <StepLink
                 href={neighbours.next?.url}
                 label={neighbours.next ? `Next: ${neighbours.next.name}` : "No next page"}
               >
-                <svg {...icon}>
-                  <path d="M6.5 3.5 11 8l-4.5 4.5" />
-                </svg>
+                <ChevronRight aria-hidden="true" strokeWidth={2} />
               </StepLink>
               <span aria-hidden="true" className={styles.divider} />
               <DocsFrameworkSwitcher />
-              {canCopy && (
-                <>
-                  <span aria-hidden="true" className={styles.divider} />
-                  <button
-                    aria-busy={copyState === "loading"}
-                    aria-keyshortcuts="C"
-                    aria-label={copyState === "idle" ? "Copy as Markdown" : undefined}
-                    className={styles.action}
-                    onClick={() => void copyPage()}
-                    type="button"
-                  >
-                    <span className={styles.copyLabel}>
-                      {["Copy", "Copied", "Retry"].map((label) => (
-                        <span aria-hidden={label !== copyLabel} key={label}>
-                          {label}
-                        </span>
-                      ))}
-                    </span>
-                    <kbd aria-hidden="true">C</kbd>
-                  </button>
-                </>
-              )}
             </div>
           )}
         </div>

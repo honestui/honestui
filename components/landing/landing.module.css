@@ -4253,10 +4253,6 @@
 
 .page {
   --heavy: 500;
-  /* Geist's own mono for code. Only the landing loads it
-     (components/landing/fonts.ts); the other pages that share this class
-     (components/site/site-shell.tsx) keep the site's mono through the fallback. */
-  --hui-font-mono: var(--font-geist-mono, var(--font-jetbrains-mono)), ui-monospace, Menlo, monospace;
 
   font-kerning: normal;
   text-decoration-thickness: 1px;
