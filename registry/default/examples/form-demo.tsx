@@ -23,6 +23,14 @@ export default function FormDemo() {
 
   return (
     <Form onSubmit={onSubmit} className="grid w-full max-w-sm gap-4">
+      <div>
+        <h3 className="text-lg font-semibold tracking-tight">
+          Contact support
+        </h3>
+        <p className="text-[13px] text-muted-foreground">
+          We usually reply within one business day.
+        </p>
+      </div>
       <Field name="email" validationMode="onBlur">
         <FieldLabel>Email address</FieldLabel>
         <FieldControl
@@ -38,7 +46,11 @@ export default function FormDemo() {
       </Field>
       <Field name="message">
         <FieldLabel>How can we help?</FieldLabel>
-        <FieldControl render={<Textarea rows={3} required />} />
+        <FieldControl
+          render={
+            <Textarea rows={3} placeholder="Tell us what happened…" required />
+          }
+        />
       </Field>
       <Button type="submit">Send message</Button>
       <p className="min-h-5 text-sm text-muted-foreground" role="status">

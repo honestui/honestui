@@ -106,6 +106,7 @@ const DEFAULT_PLANS: PricingPlan[] = [
 ]
 
 const MAX_SEATS = 500
+const clampSeats = (value: number) => Math.min(MAX_SEATS, Math.max(1, Math.round(value) || 1))
 
 /**
  * Three plans on one grid. Names, prices, actions, and lists share their rows,
@@ -130,7 +131,7 @@ export function PricingThreePlans({
   const titleId = React.useId()
   const seatsId = React.useId()
   const [billing, setBilling] = React.useState<Billing>(defaultBilling)
-  const [seats, setSeats] = React.useState(defaultSeats)
+  const [seats, setSeats] = React.useState(() => clampSeats(defaultSeats))
   const [draft, setDraft] = React.useState<string | null>(null)
   const money = React.useMemo(
     () =>
@@ -148,17 +149,17 @@ export function PricingThreePlans({
   const fitsAt = (plan: PricingPlan) =>
     !plan.fits || (seats >= (plan.fits.min ?? 1) && seats <= (plan.fits.max ?? Infinity))
   const fitting = sized ? plans.findIndex((plan) => plan.fits && fitsAt(plan)) : -1
-  const picked = fitting >= 0 ? fitting : plans.findIndex((plan) => plan.recommended)
+  const picked = sized ? fitting : plans.findIndex((plan) => plan.recommended)
   const reason = (plan: PricingPlan) =>
     sized ? (plan.fits?.reason ?? `Right for ${people(seats)}`) : plan.recommended
 
   const setCount = (next: number) => {
     setDraft(null)
-    setSeats(Math.min(MAX_SEATS, Math.max(1, Math.round(next) || 1)))
+    setSeats(clampSeats(next))
   }
 
   const basis = (plan: PricingPlan) => {
-    if (plan.monthly === 0) {
+    if (plan.monthly === 0 && plan.yearly === 0) {
       if (!sized || fitsAt(plan)) return "Free, with no card"
       return plan.fits?.max === 1 ? "Only for one person" : `Up to ${people(plan.fits?.max ?? 1)}`
     }
@@ -175,6 +176,10 @@ export function PricingThreePlans({
 
   const chosen = plans[picked]
   const leadIns = plans.some((plan) => plan.includes)
+  const saving = chosen
+    ? (chosen.monthly - chosen.yearly) * (chosen.unit ? seats : 1) * 12
+    : 0
+  const columnCount = Math.max(1, Math.min(plans.length, 3))
 
   return (
     <MarketingSection aria-labelledby={titleId} id={id} className={className}>
@@ -205,12 +210,14 @@ export function PricingThreePlans({
                   autoComplete="off"
                   value={draft ?? String(seats)}
                   onChange={(event) => {
-                    const text = event.currentTarget.value.replace(/[^\d]/g, "").slice(0, 3)
-                    setDraft(text)
-                    if (Number(text) > 0) setSeats(Math.min(MAX_SEATS, Number(text)))
+                    const text = event.currentTarget.value.replace(/[^\d]/g, "")
+                    const count = clampSeats(Number(text))
+                    setDraft(text ? String(count) : "")
+                    if (text) setSeats(count)
                   }}
                   onBlur={() => setDraft(null)}
                   onKeyDown={(event) => {
+                    if (event.key === "Enter") setDraft(null)
                     if (event.key === "ArrowUp") {
                       event.preventDefault()
                       setCount(seats + 1)
@@ -224,7 +231,7 @@ export function PricingThreePlans({
                   className="h-full w-[3.25rem] rounded-(--mkt-radius-control) border-0 bg-(--mkt-frame) text-center text-[0.9375rem] text-(--mkt-ink) tabular-nums shadow-[0_0_0_0.5px_var(--mkt-line-strong),0_1px_2px_rgb(0_0_0/0.06)] outline-none [font-weight:500] focus-visible:[outline:var(--hui-focus-ring)]"
                 />
                 <span id={`${seatsId}-unit`} className="sr-only">
-                  people who write
+                  people who write, from 1 to {MAX_SEATS}
                 </span>
                 <StepButton
                   label="One more person"
@@ -239,10 +246,34 @@ export function PricingThreePlans({
           </div>
         </div>
 
-        <ul className="relative m-0 mt-(--mkt-head-gap) grid list-none gap-3 p-0 lg:grid-cols-3 lg:grid-rows-[repeat(5,auto)] lg:gap-x-0 lg:gap-y-0 lg:rounded-(--mkt-radius-panel) lg:bg-(--mkt-wash) lg:p-2">
+        {sized && chosen && (
+          <div
+            className="mt-6 flex flex-wrap items-center justify-between gap-x-6 gap-y-2 rounded-(--mkt-radius-frame) border border-(--mkt-line) px-5 py-4 text-[0.9375rem] leading-6 tabular-nums"
+            data-slot="plan-estimate"
+          >
+            <p className="m-0 flex flex-wrap items-baseline gap-x-2">
+              <strong className="text-(--mkt-ink) [font-weight:500]">{chosen.name}</strong>
+              <span className="text-(--mkt-ink-soft)">{basis(chosen)}</span>
+            </p>
+            {saving > 0 && (
+              <span className="text-(--mkt-accent-ink) [font-weight:500]">
+                {billing === "yearly" ? `You save ${money.format(saving)} a year` : `Save ${money.format(saving)} with yearly billing`}
+              </span>
+            )}
+          </div>
+        )}
+
+        <ul
+          style={{ "--plan-columns": columnCount } as React.CSSProperties}
+          className={cn(
+            "relative m-0 grid list-none gap-3 p-0 lg:grid-cols-[repeat(var(--plan-columns),minmax(0,1fr))] lg:grid-rows-[repeat(5,auto)] lg:gap-x-0 lg:gap-y-0 lg:rounded-(--mkt-radius-panel) lg:bg-(--mkt-wash) lg:p-2",
+            sized && chosen ? "mt-3" : "mt-(--mkt-head-gap)"
+          )}
+        >
           {/* The raised plate slides to whichever plan is recommended. */}
-          {picked >= 0 && (
-            <span
+          {picked >= 0 && plans.length <= 3 && (
+            <li
+              role="presentation"
               aria-hidden="true"
               className="pointer-events-none absolute inset-y-2 hidden rounded-(--mkt-radius-frame) bg-(--mkt-frame) shadow-(--mkt-frame-shadow) motion-safe:transition-[inset-inline-start] motion-safe:duration-500 motion-safe:ease-(--mkt-ease) lg:block"
               style={{
@@ -260,8 +291,9 @@ export function PricingThreePlans({
                 className={cn(
                   "relative grid content-start rounded-(--mkt-radius-panel) p-6 motion-safe:transition-[background-color,box-shadow] motion-safe:duration-300 motion-safe:ease-(--mkt-ease) sm:p-8 lg:row-span-5 lg:grid-rows-subgrid lg:rounded-(--mkt-radius-frame) lg:bg-transparent lg:shadow-none",
                   isPicked
-                    ? "bg-(--mkt-frame) shadow-(--mkt-frame-shadow)"
-                    : "bg-(--mkt-wash)"
+                    ? "bg-(--mkt-frame) shadow-(--mkt-frame-shadow) ring-1 ring-(--mkt-line-strong)"
+                    : "bg-(--mkt-wash)",
+                  isPicked && plans.length > 3 && "lg:bg-(--mkt-frame) lg:shadow-(--mkt-frame-shadow)"
                 )}
               >
                 <div className={cn("flex flex-col", sized && "min-h-[3.25rem]")}>
@@ -282,11 +314,11 @@ export function PricingThreePlans({
                   {plan.description}
                 </p>
 
-                <div className="mt-8">
-                  <p className="m-0 flex items-baseline gap-2">
+                <div className="mt-6 min-w-0">
+                  <p className="m-0 flex flex-wrap items-baseline gap-2">
                     <span
                       className={cn(
-                        "ms-[-0.04em] text-[clamp(3rem,2.5rem+1.6vw,3.75rem)] leading-none tracking-[-0.05em] tabular-nums [font-weight:500] motion-safe:transition-colors motion-safe:duration-300 motion-safe:ease-(--mkt-ease)",
+                        "ms-[-0.04em] [overflow-wrap:anywhere] text-[clamp(3rem,2.5rem+1.6vw,3.75rem)] leading-none tracking-[-0.05em] tabular-nums [font-weight:500] motion-safe:transition-colors motion-safe:duration-300 motion-safe:ease-(--mkt-ease)",
                         outgrown ? "text-(--mkt-ink-soft)" : "text-(--mkt-ink)"
                       )}
                     >

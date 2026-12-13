@@ -44,12 +44,12 @@ export function MetalsCandlestickChart() {
     <div className="flex h-full w-full flex-col">
       <div className="flex items-start justify-between gap-4 px-4 pt-4">
         <div className="flex flex-col gap-1">
-          <span className="text-primary text-base font-medium tracking-tight sm:text-lg">Copper</span>
+          <span className="text-primary text-base font-semibold tracking-tight sm:text-lg">Copper</span>
           <span className="text-muted-foreground text-xs">US dollars per 100 pounds</span>
         </div>
         <div className="flex shrink-0 flex-col items-end gap-2">
           <span className="text-primary text-2xl font-semibold tracking-tight tabular-nums sm:text-4xl">{usd(LAST)}</span>
-          <span className="text-xs font-medium text-orange-600 tabular-nums dark:text-orange-400">
+          <span className="text-xs font-medium text-orange-700 tabular-nums dark:text-orange-400">
             {CHANGE < 0 ? "−" : "+"}
             {Math.abs(CHANGE).toFixed(1)}% in three months
           </span>

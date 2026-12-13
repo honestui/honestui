@@ -42,7 +42,7 @@ export default function CompareSliderVertical() {
             type="button"
             aria-pressed={position === value}
             onClick={() => setPosition(value)}
-            className="h-8 cursor-pointer rounded-lg border border-border px-3 text-[13px] font-medium text-foreground transition-colors outline-none hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring aria-pressed:bg-muted"
+            className="h-8 cursor-pointer rounded-lg border border-border px-3 text-[13px] font-semibold text-foreground transition-colors outline-none hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring aria-pressed:bg-muted"
           >
             {label}
           </button>

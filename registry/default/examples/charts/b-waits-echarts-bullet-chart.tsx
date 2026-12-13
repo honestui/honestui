@@ -19,7 +19,7 @@ export function WaitsBulletChart() {
   return (
     <div className="flex h-full w-full flex-col p-4">
       <div className="flex items-baseline justify-between gap-4">
-        <span className="text-primary text-base font-medium tracking-tight sm:text-lg">Waiting times</span>
+        <span className="text-primary text-base font-semibold tracking-tight sm:text-lg">Waiting times</span>
         <span className="text-muted-foreground text-xs">Minutes, median today</span>
       </div>
       <div className="mt-4 grid min-h-52 flex-1 grid-cols-[minmax(0,1fr)_2.5rem]">
@@ -45,7 +45,7 @@ export function WaitsBulletChart() {
               key={clinic}
               className={
                 wait > limit
-                  ? "self-center text-xl font-semibold tracking-tight text-rose-500 tabular-nums"
+                  ? "self-center text-xl font-semibold tracking-tight text-rose-700 dark:text-rose-400 tabular-nums"
                   : "text-primary self-center text-xl font-semibold tracking-tight tabular-nums"
               }
             >

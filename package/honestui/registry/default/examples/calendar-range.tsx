@@ -23,6 +23,7 @@ export default function CalendarRange() {
   return (
     <div className="flex flex-col items-center gap-[var(--hui-space-3)]">
       <Calendar
+        labels={{ labelNav: () => "Date range navigation" }}
         mode="range"
         numberOfMonths={2}
         selected={range}

@@ -67,7 +67,7 @@ export default function TableSelection() {
                   />
                 </TableCell>
                 <TableCell>{file.name}</TableCell>
-                <TableCell className="text-end tabular-nums">
+                <TableCell className="text-end whitespace-nowrap tabular-nums">
                   {file.size}
                 </TableCell>
               </TableRow>

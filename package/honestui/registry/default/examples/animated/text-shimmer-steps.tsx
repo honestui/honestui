@@ -9,7 +9,7 @@ export default function TextShimmerSteps() {
     <section
       aria-busy="true"
       aria-label="Research summary"
-      className="w-full max-w-xs rounded-xl border border-border bg-card p-5"
+      className="w-full max-w-xs rounded-2xl border border-border bg-card shadow-[var(--hui-shadow-soft)] p-5"
     >
       <ul className="flex flex-col gap-3 text-sm">
         {done.map((step) => (

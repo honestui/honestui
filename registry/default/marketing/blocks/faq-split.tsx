@@ -65,6 +65,7 @@ export function FaqSplit({
 }: FaqSplitProps) {
   const titleId = React.useId()
   const searchId = React.useId()
+  const search = React.useRef<HTMLInputElement>(null)
   const [query, setQuery] = React.useState("")
   const needle = query.trim().toLowerCase()
 
@@ -87,7 +88,7 @@ export function FaqSplit({
           {title}
         </MarketingHeading>
 
-        <div className="mt-(--mkt-head-gap) grid gap-x-(--mkt-column-gap) gap-y-10 lg:grid-cols-12">
+        <div className="mt-(--mkt-head-gap) grid grid-cols-1 gap-x-(--mkt-column-gap) gap-y-10 lg:grid-cols-12">
           <div className="lg:sticky lg:top-24 lg:col-span-4 lg:self-start">
             {description && <p className="mkt-lead m-0 max-w-[24rem]">{description}</p>}
             {contact && (
@@ -99,19 +100,19 @@ export function FaqSplit({
           <div className="lg:col-span-8">
             {searchable && (
               <div className="mb-4">
-                <label
-                  htmlFor={searchId}
-                  className="group/search flex h-14 cursor-text items-center gap-3.5 rounded-full bg-(--mkt-wash) px-5.5 motion-safe:transition-[background-color,box-shadow] motion-safe:duration-200 motion-safe:ease-(--mkt-ease) has-focus-visible:bg-(--mkt-paper) has-focus-visible:shadow-[inset_0_0_0_2px_var(--mkt-ink)] hover:bg-[color-mix(in_oklch,var(--mkt-wash),var(--mkt-ink)_4%)]"
+                <div
+                  className="group/search flex h-14 cursor-text items-center gap-2 sm:gap-3.5 rounded-full bg-(--mkt-wash) px-4 sm:px-5.5 motion-safe:transition-[background-color,box-shadow] motion-safe:duration-200 motion-safe:ease-(--mkt-ease) has-focus-visible:bg-(--mkt-paper) has-focus-visible:shadow-[inset_0_0_0_2px_var(--mkt-ink)] hover:bg-[color-mix(in_oklch,var(--mkt-wash),var(--mkt-ink)_4%)]"
                 >
                   <SearchIcon aria-hidden="true" className="size-5 shrink-0 text-(--mkt-ink-soft)" strokeWidth={1.5} />
-                  <span className="sr-only">Search the questions</span>
+                  <label htmlFor={searchId} className="sr-only">Search the questions</label>
                   <input
+                    ref={search}
                     id={searchId}
                     type="search"
                     value={query}
                     onChange={(event) => setQuery(event.target.value)}
-                    onKeyDown={(event) => event.key === "Escape" && setQuery("")}
-                    placeholder="Search, or type your own question"
+                    onKeyDown={(event) => !event.nativeEvent.isComposing && event.key === "Escape" && setQuery("")}
+                    placeholder="Search questions"
                     autoComplete="off"
                     className="h-full min-w-0 flex-1 border-0 bg-transparent text-[1.0625rem] tracking-[-0.01em] text-(--mkt-ink) outline-none placeholder:text-(--mkt-ink-soft) [&::-webkit-search-cancel-button]:appearance-none"
                   />
@@ -121,19 +122,22 @@ export function FaqSplit({
                   {query && (
                     <button
                       type="button"
-                      onClick={() => setQuery("")}
+                      onClick={() => {
+                        setQuery("")
+                        search.current?.focus()
+                      }}
                       className="-me-2 flex size-9 cursor-pointer items-center justify-center rounded-full border-0 bg-transparent text-(--mkt-ink-soft) hover:bg-(--mkt-line) hover:text-(--mkt-ink) focus-visible:[outline:var(--hui-focus-ring)] active:bg-(--mkt-line-strong) motion-safe:transition-colors motion-safe:duration-150"
                     >
                       <XIcon aria-hidden="true" className="size-4.5" strokeWidth={1.5} />
                       <span className="sr-only">Clear search</span>
                     </button>
                   )}
-                </label>
+                </div>
               </div>
             )}
             {empty ? (
               <div className="mkt-swap border-y-[0.5px] border-(--mkt-line-strong) py-10">
-                <p className="m-0 text-[1.0625rem] leading-6.5 tracking-[-0.014em] text-(--mkt-ink) [font-weight:500] [hanging-punctuation:first]">
+                <p className="m-0 [overflow-wrap:anywhere] text-[1.0625rem] leading-6.5 tracking-[-0.014em] text-(--mkt-ink) [font-weight:500] [hanging-punctuation:first]">
                   Nothing on “{query.trim()}” yet.
                 </p>
                 <p className="mkt-body mt-1.5">
@@ -142,7 +146,7 @@ export function FaqSplit({
               </div>
             ) : (
               <QuestionList
-                key={needle ? `search-${shown.length}` : "all"}
+                key={needle ? JSON.stringify(shown.map((item) => item.question)) : "all"}
                 questions={shown}
                 defaultOpen={defaultOpen}
                 openAll={needle.length > 0 && shown.length <= 3}

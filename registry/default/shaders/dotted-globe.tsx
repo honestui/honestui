@@ -1,5 +1,6 @@
 "use client";
 
+import { ShaderContainerStyle, ShaderStill } from "./shader-container";
 import React, { useRef, useState } from "react";
 import { CORE_UNIFORMS, effectContainerClass, rgb, useCssColors, useEffectCanvas } from "./effect-canvas";
 
@@ -400,6 +401,13 @@ export function DottedGlobe({
       )}
       {...dragHandlers}
     >
+      <ShaderContainerStyle />
+      <ShaderStill style={{
+        color, opacity, margin: "auto", height: "86%", width: "auto", aspectRatio: "1", borderRadius: "50%",
+        background: "radial-gradient(circle, currentColor 0.85px, transparent 1.25px) center / 5px 5px",
+        maskImage: "radial-gradient(circle at 34% 29%, #000, #0004 66%, #000b 83%)",
+        boxShadow: "inset 0 0 16px currentColor",
+      }} />
       {children ? <div className="relative z-10 size-full">{children}</div> : null}
     </div>
   );

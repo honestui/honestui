@@ -9,7 +9,7 @@ const quotes = [
 
 function Quote({ text, name }: { text: string; name: string }) {
   return (
-    <figure className="m-0 w-64 rounded-xl border border-border bg-card p-4">
+    <figure className="m-0 w-64 rounded-2xl border border-border bg-card shadow-[var(--hui-shadow-soft)] p-4">
       <blockquote className="text-sm leading-6 text-foreground">{text}</blockquote>
       <figcaption className="mt-2 text-xs text-muted-foreground">{name}</figcaption>
     </figure>

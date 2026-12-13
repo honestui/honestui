@@ -9,18 +9,23 @@ export default function SpinnerButton() {
   const [saving, setSaving] = React.useState(false)
   const [saved, setSaved] = React.useState(false)
 
-  const save = () => {
-    setSaved(false)
-    setSaving(true)
-    window.setTimeout(() => {
+  React.useEffect(() => {
+    if (!saving) return
+    const timeout = window.setTimeout(() => {
       setSaving(false)
       setSaved(true)
     }, 1600)
+    return () => window.clearTimeout(timeout)
+  }, [saving])
+
+  const save = () => {
+    setSaved(false)
+    setSaving(true)
   }
 
   return (
     <div className="flex flex-col items-center gap-[var(--hui-space-3)]">
-      <Button onClick={save} disabled={saving} aria-busy={saving}>
+      <Button className="min-w-44" onClick={save} disabled={saving} aria-busy={saving}>
         {/* The label already says what is happening, so the spinner is
             decorative here. */}
         {saving && <Spinner decorative />}

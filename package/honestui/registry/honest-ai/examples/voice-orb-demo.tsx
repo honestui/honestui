@@ -30,8 +30,8 @@ export default function VoiceOrbDemo() {
 
   return (
     <div className="flex w-full max-w-[22rem] flex-col items-center gap-[var(--hui-space-6)]">
-      <VoiceOrb state={state} inputLevel={inputLevel} outputLevel={outputLevel} size={136} />
-      <div role="group" aria-label="Orb state" className="flex flex-wrap justify-center gap-[var(--hui-space-2)]">
+      <VoiceOrb state={state} inputLevel={inputLevel} outputLevel={outputLevel} size={148} accent="var(--hui-color-foreground-accent-primary)" />
+      <div role="group" aria-label="Orb state" className="flex flex-wrap justify-center gap-0.5 rounded-[var(--hui-radius-3)] border-[0.5px] border-[var(--hui-color-border-base-primary)] bg-[var(--hui-color-background-base-secondary)] p-1">
         {states.map((option) => (
           <Button
             key={option.value}

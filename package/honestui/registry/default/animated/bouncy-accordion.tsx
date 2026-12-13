@@ -192,7 +192,7 @@ function BouncyAccordionRow({
           {item.icon ? (
             <span
               className={cn(
-                "grid size-7 shrink-0 place-items-center rounded-md border border-border text-muted-foreground",
+                "grid size-7 shrink-0 place-items-center rounded-full bg-[var(--hui-neutral-3)] text-foreground",
                 classNames?.icon,
               )}
             >

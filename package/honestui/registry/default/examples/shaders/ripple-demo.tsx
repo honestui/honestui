@@ -45,7 +45,7 @@ interface RippleSettings {
 }
 
 const defaults: RippleSettings = {
-  source: "surface",
+  source: "alpine",
   trigger: "pointer",
   strength: 12,
   wavelength: 26,
@@ -76,7 +76,7 @@ export default function RippleDemo() {
           <Ripple className="absolute inset-0" src={source.src} alt={source.alt} {...props} />
           {source.src ? null : (
             <div className="pointer-events-none absolute inset-0 grid place-items-center">
-              <p className="text-muted-foreground text-sm">Move the pointer across the surface</p>
+              <p className="text-muted-foreground text-sm">{settings.trigger === "click" ? "Click or tap to make a ripple" : "Move the pointer across the surface"}</p>
             </div>
           )}
         </div>

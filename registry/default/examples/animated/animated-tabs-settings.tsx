@@ -18,8 +18,8 @@ const tabs = [
 
 export default function AnimatedTabsSettings() {
   return (
-    <AnimatedTabs defaultValue="profile" className="w-full max-w-md">
-      <AnimatedTabsList variant="underline" aria-label="Account settings" className="w-full">
+    <AnimatedTabs orientation="vertical" defaultValue="profile" className="w-full max-w-md">
+      <AnimatedTabsList variant="underline" aria-label="Account settings">
         {tabs.map(({ value, label, icon: Icon, disabled }) => (
           <AnimatedTabsTab key={value} value={value} disabled={disabled}>
             <Icon aria-hidden className="max-sm:hidden" />
@@ -29,7 +29,7 @@ export default function AnimatedTabsSettings() {
       </AnimatedTabsList>
       {tabs.map((tab) => (
         <AnimatedTabsPanel key={tab.value} value={tab.value}>
-          <p className="min-h-12 text-sm leading-relaxed text-muted-foreground">{tab.body}</p>
+          <p className="min-h-12 pt-1.5 text-sm leading-relaxed text-muted-foreground">{tab.body}</p>
         </AnimatedTabsPanel>
       ))}
     </AnimatedTabs>

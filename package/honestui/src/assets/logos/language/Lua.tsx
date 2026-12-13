@@ -12,7 +12,9 @@ export interface LuaProps extends React.SVGProps<SVGSVGElement> {
 }
 
 export const Lua = React.forwardRef<SVGSVGElement, LuaProps>(
-  ({ size = 24, className = '', ...props }, ref) => (
+  ({ size = 24, className = '', ...props }, ref) => {
+    const uid = React.useId();
+    return (
     <svg
       ref={ref}
       width={size}
@@ -23,7 +25,7 @@ export const Lua = React.forwardRef<SVGSVGElement, LuaProps>(
       xmlns="http://www.w3.org/2000/svg" 
       {...props}
     >
-      <g clipPath="url(#clip0_2066_1143)">
+      <g clipPath={`url(#${uid}-clip0_2066_1143)`}>
 <path d="M21.1742 12.0025C21.1742 6.93891 17.0636 2.82825 12 2.82825C6.93643 2.82825 2.82577 6.93891 2.82577 12.0025C2.82577 17.0661 6.93643 21.1767 12 21.1767C17.0636 21.1767 21.1742 17.0661 21.1742 12.0025Z" fill="#000080"/>
 <path d="M18.4879 8.20103C18.4879 6.71845 17.2841 5.51465 15.8015 5.51465C14.3189 5.51465 13.1151 6.71845 13.1151 8.20103C13.1151 9.6836 14.3189 10.8874 15.8015 10.8874C17.2841 10.8874 18.4879 9.6836 18.4879 8.20103Z" fill="white"/>
 <path d="M23.8606 2.82578C23.8606 1.34321 22.6568 0.139404 21.1742 0.139404C19.6917 0.139404 18.4879 1.34321 18.4879 2.82578C18.4879 4.30836 19.6917 5.51216 21.1742 5.51216C22.6568 5.51216 23.8606 4.31089 23.8606 2.82578Z" fill="#000080"/>
@@ -33,12 +35,13 @@ export const Lua = React.forwardRef<SVGSVGElement, LuaProps>(
 <path d="M22.5706 6.61456C23.4196 8.28214 23.8631 10.1271 23.8631 12C23.8631 18.5487 18.5487 23.8631 12 23.8631C5.45132 23.8631 0.136856 18.5487 0.136856 12C0.136856 5.45131 5.45132 0.136841 12 0.136841C14.106 0.136841 16.1715 0.696925 17.9861 1.75627" stroke="#808080" strokeWidth="10.8612" strokeMiterlimit="10" strokeDasharray="40.85 40.85"/>
 </g>
 <defs>
-<clipPath id="clip0_2066_1143">
+<clipPath id={`${uid}-clip0_2066_1143`}>
 <rect width="24" height="24" fill="white"/>
 </clipPath>
 </defs>
     </svg>
-  )
+    );
+  }
 );
 
 Lua.displayName = "Lua";

@@ -1,5 +1,6 @@
 "use client";
 
+import { ShaderContainerStyle, ShaderStill } from "./shader-container";
 import React, { useRef } from "react";
 import { CORE_UNIFORMS, NOISE_GLSL, effectContainerClass, useEffectCanvas } from "./effect-canvas";
 import { usePrefersReducedMotion } from "./use-prefers-reduced-motion";
@@ -69,6 +70,9 @@ void main() {
   vec2 glintDir = normalize(vec2(1.0, 0.62));
   float s = dot(p - tilt * vec2(aspect, 1.0) * 0.4, glintDir);
   float glint = exp(-s * s * 3.2);
+  // A narrow reflection inside the broader diffraction band.
+  float ribbon = s + 0.12 * n;
+  film = mix(film, vec3(1.0), 0.28 * exp(-ribbon * ribbon * 120.0));
   float alpha = uIntensity * (0.16 + 0.84 * glint * glint) * (0.85 + 0.15 * bands);
 
   // Fine glints: a few cells catch the light at a time, more inside the band.
@@ -149,6 +153,11 @@ export function IridescentFoil({
       className={effectContainerClass(className, `${layerClass}`)}
       {...tiltHandlers}
     >
+      <ShaderContainerStyle />
+      <ShaderStill style={{
+        opacity: intensity, filter: `hue-rotate(${hue}turn)`,
+        background: "linear-gradient(123deg, #8b5cf633 10%, #38bdf8, #5eead4, #fef3c7, #f9a8d4, #8b5cf64d 86%)",
+      }} />
       {children ? <div className={layer === "over" ? "relative size-full" : "relative z-10 size-full"}>{children}</div> : null}
     </div>
   );

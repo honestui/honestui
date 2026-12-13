@@ -32,7 +32,7 @@ const LEGEND = [
 export function RunwayComboChart() {
   return (
     <div className="flex h-full w-full flex-col p-4">
-      <span className="text-primary text-sm font-medium tracking-tight">Cash flow</span>
+      <span className="text-primary text-sm font-semibold tracking-tight">Cash flow</span>
       <div className="mt-1 flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
         <div className="flex items-baseline gap-2">
           <span className="text-primary text-2xl font-semibold tracking-tight sm:text-3xl">+${NET}k</span>

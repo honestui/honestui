@@ -7,7 +7,9 @@ export interface Star9ShapesProps extends React.SVGProps<SVGSVGElement> {
 }
 
 export const Star9Shapes = React.forwardRef<SVGSVGElement, Star9ShapesProps>(
-  ({ size = 24, className = '', ...props }, ref) => (
+  ({ size = 24, className = '', ...props }, ref) => {
+    const uid = React.useId();
+    return (
     <svg
       ref={ref}
       width={size}
@@ -18,16 +20,17 @@ export const Star9Shapes = React.forwardRef<SVGSVGElement, Star9ShapesProps>(
       xmlns="http://www.w3.org/2000/svg" 
       {...props}
     >
-      <g clipPath="url(#clip0_2068_125)">
+      <g clipPath={`url(#${uid}-clip0_2068_125)`}>
 <path d="M23.9623 0.0378516C17.3728 6.66832 17.3852 17.3852 24 24C17.3852 17.3852 6.6682 17.3726 0.0377344 23.9621C6.62719 17.3318 6.61477 6.61477 0 0C6.61477 6.61477 17.3318 6.62754 23.9623 0.0378516Z" fill="currentColor"/>
 </g>
 <defs>
-<clipPath id="clip0_2068_125">
+<clipPath id={`${uid}-clip0_2068_125`}>
 <rect width="24" height="24" fill="currentColor"/>
 </clipPath>
 </defs>
     </svg>
-  )
+    );
+  }
 );
 
 Star9Shapes.displayName = "Star9Shapes";

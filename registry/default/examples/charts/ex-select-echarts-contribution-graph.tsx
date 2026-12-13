@@ -34,7 +34,7 @@ export function ExampleSelectContributionGraph() {
 
   return (
     <div className="flex h-full w-full flex-col p-4 text-xs">
-      <div className="flex items-start justify-between gap-4">
+      <div className="flex flex-wrap items-start justify-between gap-2">
         <div className="grid gap-1" aria-live="polite">
           <span className="text-muted-foreground">{longDate(day.date)}</span>
           <span className="text-foreground text-base font-medium tabular-nums">{day.orders} orders shipped</span>

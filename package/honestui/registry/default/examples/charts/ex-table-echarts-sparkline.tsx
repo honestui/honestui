@@ -65,7 +65,7 @@ export function ExampleSparklineTable() {
             </td>
             <td
               className={`py-2.5 text-right font-mono tabular-nums ${
-                row.change >= 0 ? "text-emerald-600 dark:text-emerald-400" : "text-red-600 dark:text-red-400"
+                row.change >= 0 ? "text-emerald-700 dark:text-emerald-400" : "text-red-700 dark:text-red-400"
               }`}
             >
               {row.change >= 0 ? "+" : ""}

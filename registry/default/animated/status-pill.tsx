@@ -53,11 +53,11 @@ const SOLID: Record<StatusPillTone, string> = {
   neutral: "border-transparent bg-foreground text-background",
   info: "border-transparent bg-[var(--hui-color-background-accent-emphasis)] text-[var(--hui-color-foreground-accent-emphasis)]",
   success:
-    "border-transparent bg-[var(--hui-color-background-success-emphasis)] text-[var(--hui-color-foreground-success-emphasis)]",
+    "border-transparent bg-[color-mix(in_oklch,var(--hui-color-background-success-emphasis)_80%,black)] text-[var(--hui-color-foreground-success-emphasis)]",
   warning:
     "border-transparent bg-[var(--hui-color-background-attention-emphasis)] text-[var(--hui-color-foreground-attention-emphasis)]",
   danger:
-    "border-transparent bg-[var(--hui-color-background-danger-emphasis)] text-[var(--hui-color-foreground-danger-emphasis)]",
+    "border-transparent bg-[color-mix(in_oklch,var(--hui-color-background-danger-emphasis)_88%,black)] text-[var(--hui-color-foreground-danger-emphasis)]",
   recording: "border-transparent bg-foreground text-background",
 };
 
@@ -156,14 +156,18 @@ export function StatusPill({
     const node = contentRef.current;
     if (!node) return;
     const measure = () => {
-      const next = node.getBoundingClientRect().width;
+      const frame = node.parentElement;
+      if (!frame) return;
+      const style = getComputedStyle(frame);
+      const next = node.offsetWidth + parseFloat(style.paddingInlineStart) + parseFloat(style.paddingInlineEnd)
+        + parseFloat(style.borderInlineStartWidth) + parseFloat(style.borderInlineEndWidth);
       if (next > 0) setWidth((current) => (current === next ? current : next));
     };
     measure();
     const observer = new ResizeObserver(measure);
     observer.observe(node);
     return () => observer.disconnect();
-  }, [key]);
+  }, [key, size, className]);
 
   let leading: ReactNode = null;
   if (busy) leading = <Spinner reduce={reduce} />;
@@ -184,13 +188,13 @@ export function StatusPill({
     <span data-slot="status-pill" data-tone={tone} data-status={key} className="inline-flex align-middle">
       <motion.span
         className={cn(
-          "relative inline-flex items-center justify-center overflow-hidden rounded-full border font-medium shadow-[0_1px_2px_rgb(0_0_0/0.04)] transition-colors duration-300",
+          "relative inline-flex items-center justify-center overflow-hidden rounded-full border font-semibold shadow-[0_1px_2px_rgb(0_0_0/0.04)] motion-safe:transition-colors motion-safe:duration-300",
           appearance === "solid" ? SOLID[tone] : SOFT[tone],
           SIZE_CLASS[size],
           className,
         )}
         initial={false}
-        animate={width === undefined ? undefined : { width: width + (size === "sm" ? 20 : 24) + 2 }}
+        animate={width === undefined ? undefined : { width }}
         transition={reduce ? { duration: 0 } : SPRING_LAYOUT}
       >
         <AnimatePresence mode="popLayout" initial={false}>

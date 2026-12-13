@@ -39,12 +39,22 @@ const columns: ColumnDef<Customer>[] = [
     header: "Customer",
     enableSorting: false,
     enableHiding: false,
-    cell: ({ row }) => (
+    cell: ({ row, table }) => (
       <span className="flex items-center gap-2.5">
         <Avatar size="4" shape="rounded" color={avatarColor(row.original.name)}>
           <AvatarFallback>{row.original.name.charAt(0)}</AvatarFallback>
         </Avatar>
-        <span className="font-medium">{row.original.name}</span>
+        <span className="flex flex-col">
+          <span className="font-medium">{row.original.name}</span>
+          {!table.getColumn("plan")?.getIsVisible() && (
+            <span className="text-xs text-muted-foreground md:hidden">{row.original.plan}</span>
+          )}
+          {!table.getColumn("health")?.getIsVisible() && (
+            <span className="mt-1 sm:hidden">
+              <Badge variant={healthBadgeVariant[row.original.health]} size="sm">{row.original.health}</Badge>
+            </span>
+          )}
+        </span>
       </span>
     ),
   },
@@ -97,18 +107,23 @@ export function CustomersSection() {
 
   useEffect(() => {
     const query = window.matchMedia("(max-width: 767px)");
+    const compact = window.matchMedia("(max-width: 639px)");
     const apply = () =>
       setColumnVisibility(
-        query.matches ? { seats: false, lastActive: false } : {},
+        query.matches ? { plan: false, health: !compact.matches, seats: false, lastActive: false } : {},
       );
     apply();
     query.addEventListener("change", apply);
-    return () => query.removeEventListener("change", apply);
+    compact.addEventListener("change", apply);
+    return () => {
+      query.removeEventListener("change", apply);
+      compact.removeEventListener("change", apply);
+    };
   }, []);
 
   return (
     <section aria-label="Customers">
-      <h2 className="text-base font-semibold">Customers</h2>
+      <h2 className="text-base font-semibold">Customer accounts</h2>
       <p className="mt-0.5 text-sm text-muted-foreground">
         Accounts ranked by recurring revenue
       </p>

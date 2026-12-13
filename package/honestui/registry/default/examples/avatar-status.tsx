@@ -31,10 +31,10 @@ const people = [
 
 export default function AvatarStatus() {
   return (
-    <ul className="grid gap-4">
+    <ul className="grid w-full max-w-64 divide-y">
       {people.map((person) => (
-        <li key={person.name} className="flex items-center gap-3">
-          <Avatar size="6">
+        <li key={person.name} className="flex items-center gap-3 py-3">
+          <Avatar size="7">
             <AvatarImage src={person.src} alt="" />
             <AvatarFallback aria-hidden="true">
               {person.initials}
@@ -42,8 +42,8 @@ export default function AvatarStatus() {
             <AvatarBadge aria-hidden="true" className={person.badgeClassName} />
           </Avatar>
           <span className="text-sm">
-            <span className="block font-medium">{person.name}</span>
-            <span className="text-muted-foreground">{person.status}</span>
+            <span className="block font-semibold">{person.name}</span>
+            <span className="text-[13px] text-muted-foreground">{person.status}</span>
           </span>
         </li>
       ))}

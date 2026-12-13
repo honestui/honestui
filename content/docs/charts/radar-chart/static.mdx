@@ -90,7 +90,9 @@ A gray shape holds the space while data arrives.
 
 ## Accessibility
 
-By default a screen reader hears the item and score names but no values. Pass an `ariaLabel` that states the finding, and list exact scores nearby. A clickable legend works from the keyboard. The tooltip needs a pointer.
+By default a screen reader hears the item and score names but no values. Pass an `ariaLabel` that states the finding, and list exact scores nearby. A clickable legend works from the keyboard.
+
+With a tooltip, Tab focuses the plot. Use the arrow keys to inspect values, Home and End to jump to the first and last, and Escape to close the tooltip. Screen readers announce the formatted value.
 
 ## API reference
 
@@ -136,7 +138,7 @@ By default a screen reader hears the item and score names but no values. Pass an
   <ApiRow name="variant" type='"filled" | "lines"' default='"filled"'>Filled area with an outline, or outline only.</ApiRow>
   <ApiRow name="dot" type='"none" | "default" | "border" | "colored-border" | "ping"' default='"none"'>Vertex points, the same styles as Line Chart dots.</ApiRow>
   <ApiRow name="fillOpacity" type="number" >Area opacity. Defaults to `0.22` for `filled` and `0` for `lines`.</ApiRow>
-  <ApiRow name="strokeWidth" type="number" default="1.5">Outline width.</ApiRow>
+  <ApiRow name="strokeWidth" type="number" default="2">Outline width.</ApiRow>
   <ApiRow name="dashed" type="boolean" default="false">Dashed outline.</ApiRow>
 </ApiTable>
 

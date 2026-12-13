@@ -103,3 +103,20 @@ test.describe("Query Builder docs previews", () => {
     expect(results.violations).toEqual([])
   })
 })
+
+test("nested conditions keep their controls inside a narrow panel", async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 812 })
+  await page.goto(docsPage)
+  const preview = await mountPreview(page, "query-builder-demo")
+  const rows = preview.locator('[data-slot="query-builder-condition"]')
+  await expect(rows).toHaveCount(3)
+  for (const row of await rows.all()) {
+    expect(await row.evaluate((node) => {
+      const box = node.getBoundingClientRect()
+      return [...node.querySelectorAll("button, input[data-slot=input]")].every((control) => {
+        const rect = control.getBoundingClientRect()
+        return rect.width >= 24 && rect.left >= box.left && rect.right <= box.right
+      })
+    })).toBe(true)
+  }
+})

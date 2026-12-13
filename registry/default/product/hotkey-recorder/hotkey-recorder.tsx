@@ -77,7 +77,7 @@ export function useHotkeyPlatform(override?: HotkeyPlatform): HotkeyPlatform {
 
 /** Keycaps drawn like the documentation's `kbd` component. */
 const kbdClassName =
-  "pointer-events-none inline-flex h-5 w-fit min-w-5 items-center justify-center rounded-[calc(var(--hui-radius-1)-2px)] border-[0.5px] border-[var(--hui-color-border-base-secondary)] bg-[var(--hui-color-background-base-secondary)] px-[var(--hui-space-2)] font-sans text-[var(--hui-color-foreground-base-secondary)] [font-size:var(--hui-font-size-small)] [font-weight:var(--hui-font-weight-medium)] [line-height:var(--hui-line-height-small)] select-none"
+  "pointer-events-none inline-flex h-6 w-fit min-w-6 shadow-[0_1px_0_var(--hui-color-border-base-tertiary),var(--hui-shadow-feather)] items-center justify-center rounded-[calc(var(--hui-radius-1)-2px)] border-[0.5px] border-[var(--hui-color-border-base-secondary)] bg-[var(--hui-color-background-base-secondary)] px-[var(--hui-space-2)] font-sans text-[var(--hui-color-foreground-base-primary)] [font-size:var(--hui-font-size-small)] [font-weight:var(--hui-font-weight-medium)] [line-height:var(--hui-line-height-small)] select-none"
 
 export type HotkeyKeysProps = Omit<React.ComponentProps<"kbd">, "children"> & {
   /** A shortcut string such as `Mod+Shift+K`, or the parts of one. */
@@ -356,7 +356,7 @@ function HotkeyRecorderControl({ className, ...props }: Omit<React.ComponentProp
       data-invalid={message?.tone === "error" ? "" : undefined}
       data-disabled={disabled ? "" : undefined}
       className={cn(
-        "relative flex h-9 w-full min-w-0 items-stretch overflow-hidden rounded-[var(--hui-radius-2)] border-[0.5px] border-[var(--hui-color-border-field,var(--hui-color-border-base-tertiary))] bg-[var(--hui-color-background-field,var(--hui-color-background-base-primary))] motion-safe:[transition:border-color_var(--hui-duration-fast)_var(--hui-ease-out),box-shadow_var(--hui-duration-fast)_var(--hui-ease-out)]",
+        "relative flex h-9 w-full min-w-0 items-stretch overflow-hidden shadow-[var(--hui-shadow-field)] rounded-[var(--hui-radius-2)] border-[0.5px] border-[var(--hui-color-border-field,var(--hui-color-border-base-tertiary))] bg-[var(--hui-color-background-field,var(--hui-color-background-base-primary))] motion-safe:[transition:border-color_var(--hui-duration-fast)_var(--hui-ease-out),box-shadow_var(--hui-duration-fast)_var(--hui-ease-out)]",
         "not-data-disabled:hover:border-[var(--hui-color-border-field-hover,var(--hui-color-border-base-secondary))]",
         "has-[button:focus-visible]:border-[var(--hui-color-border-accent-emphasis)]! has-[button:focus-visible]:shadow-[var(--hui-focus-ring-field)]",
         "data-recording:border-[var(--hui-color-border-accent-emphasis)]! data-recording:shadow-[var(--hui-focus-ring-field)]",

@@ -28,10 +28,10 @@ export default function ActionSwapSave() {
   }, [state]);
 
   return (
-    <div className="flex w-full max-w-sm items-center justify-between gap-4 rounded-xl border border-border bg-card p-4">
+    <div className="flex w-full max-w-sm items-center justify-between gap-4 rounded-2xl border border-border bg-card shadow-[var(--hui-shadow-soft)] p-4">
       <div className="min-w-0">
-        <p className="text-sm font-medium text-foreground">Workspace profile</p>
-        <p className="truncate text-[13px] text-muted-foreground">Name, logo, and billing email</p>
+        <p className="text-sm font-semibold text-foreground">Workspace profile</p>
+        <p className="text-pretty text-[13px] text-muted-foreground">Name, logo, and billing email</p>
       </div>
       <ActionSwapButton
         items={states}

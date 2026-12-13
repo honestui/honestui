@@ -56,6 +56,7 @@ export class HuiCarousel extends HuiElement {
   #resize: ResizeObserver | null = null
   #frame = 0
   #index = 0
+  #previousIndex = 0
   // The `index` the element wrote itself, to tell it from one that was asked for.
   #written: string | null = null
   #edges = { atStart: true, atEnd: true }
@@ -99,7 +100,7 @@ export class HuiCarousel extends HuiElement {
   /** Scroll to the slide before the active one, or to the last one from the first with `loop`. */
   previous() {
     if (this.loop && this.#edges.atStart) this.#scrollToIndex(this.count - 1)
-    else this.#scrollToIndex(this.#index - 1)
+    else this.#scrollToIndex(this.#previousIndex)
   }
 
   /** Scroll to the slide after the active one, or to the first one from the last with `loop`. */
@@ -123,15 +124,21 @@ export class HuiCarousel extends HuiElement {
       }
     })
     this.listen(this, "keydown", (event) => {
-      if (event.defaultPrevented || !(event.target instanceof Element)) return
+      if (event.defaultPrevented || event.altKey || event.metaKey || event.ctrlKey || !(event.target instanceof Element)) return
       // Typing in a field inside a slide keeps its own arrow keys, and a
       // carousel inside a slide handles its own.
-      if (event.target.closest("input, textarea, select, [contenteditable='true'], [role='slider']")) return
+      if (event.target instanceof HTMLElement && event.target.isContentEditable) return
+      if (event.target.closest("input, textarea, select, [role='slider'], [role='tablist'], [role='radiogroup'], [role='listbox'], [role='combobox'], [role='spinbutton'], [role='grid']")) return
       if (event.target.closest(this.localName) !== this) return
       const vertical = this.orientation === "vertical"
       const rtl = !vertical && getComputedStyle(this).direction === "rtl"
       const previousKey = vertical ? "ArrowUp" : rtl ? "ArrowRight" : "ArrowLeft"
       const nextKey = vertical ? "ArrowDown" : rtl ? "ArrowLeft" : "ArrowRight"
+      if (event.key === "Home" || event.key === "End") {
+        event.preventDefault()
+        this.#byUser(() => this.#scrollToIndex(event.key === "Home" ? 0 : this.count - 1))
+        return
+      }
       if (event.key !== previousKey && event.key !== nextKey) return
       event.preventDefault()
       this.#byUser(() => (event.key === previousKey ? this.previous() : this.next()))
@@ -206,17 +213,20 @@ export class HuiCarousel extends HuiElement {
     const max = vertical ? viewport.scrollHeight - viewport.clientHeight : viewport.scrollWidth - viewport.clientWidth
     this.#edges = { atStart: scroll <= 1, atEnd: scroll >= max - 1 }
 
+    this.#previousIndex = 0
     let index = 0
     if (items.length) {
       const box = viewport.getBoundingClientRect()
       let closest = Infinity
       for (const [position, item] of items.entries()) {
         const rect = item.getBoundingClientRect()
-        const distance = vertical
-          ? Math.abs(rect.top - box.top)
+        const offset = vertical
+          ? rect.top - box.top
           : rtl
-            ? Math.abs(rect.right - box.right)
-            : Math.abs(rect.left - box.left)
+            ? box.right - rect.right
+            : rect.left - box.left
+        if (offset < -1) this.#previousIndex = position
+        const distance = Math.abs(offset)
         if (distance < closest) {
           closest = distance
           index = position
@@ -244,10 +254,10 @@ export class HuiCarousel extends HuiElement {
     const count = items.length
     const loop = this.loop
     for (const button of this.findAll<HTMLButtonElement>("carousel-previous")) {
-      button.disabled = loop ? count <= 1 : this.#edges.atStart
+      button.disabled = loop ? this.#edges.atStart && this.#edges.atEnd : this.#edges.atStart
     }
     for (const button of this.findAll<HTMLButtonElement>("carousel-next")) {
-      button.disabled = loop ? count <= 1 : this.#edges.atEnd
+      button.disabled = loop ? this.#edges.atStart && this.#edges.atEnd : this.#edges.atEnd
     }
     for (const [position, dot] of this.findAll("carousel-dot").entries()) {
       const active = position === this.#index
@@ -298,6 +308,7 @@ export class HuiCarousel extends HuiElement {
     setAttr(this, "aria-roledescription", "carousel")
     setAttr(this, "data-orientation", orientation)
     setAttr(viewport, "data-orientation", orientation)
+    if (viewport && !viewport.hasAttribute("tabindex")) viewport.tabIndex = 0
 
     for (const [position, item] of items.entries()) {
       setAttr(item, "role", "group")

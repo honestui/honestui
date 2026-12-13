@@ -35,11 +35,23 @@ export default function ImageTrailDemo() {
   return (
     <ImageTrail
       images={IMAGES}
-      className="h-[26rem] w-full rounded-xl border border-border bg-background"
+      className="h-[24rem] w-full rounded-2xl border border-border bg-card shadow-[var(--hui-shadow-soft)]"
     >
       <div className="flex size-full flex-col items-center justify-center gap-2 px-6 text-center">
-        <p className="text-sm text-muted-foreground">Studio Field · Selected work 2021–2026</p>
-        <p className="text-4xl font-semibold tracking-tight text-foreground sm:text-5xl">Move your cursor</p>
+        <div aria-hidden="true" className="mb-4 flex items-center justify-center -space-x-5">
+          {IMAGES.slice(0, 3).map((src, i) => (
+            <span
+              key={src}
+              className="block h-[5.5rem] w-[4.4rem] rounded-lg border-2 border-card bg-cover shadow-lg"
+              style={{ backgroundImage: 'url("' + src + '")', transform: 'translateY(' + (i === 1 ? -8 : 0) + 'px) rotate(' + ((i - 1) * 12) + 'deg)' }}
+            />
+          ))}
+        </div>
+        <p className="text-3xl font-semibold tracking-[-0.035em] text-foreground sm:text-5xl">Studio Field</p>
+        <p className="text-sm text-muted-foreground">Selected work · 2021–2026</p>
+        <p className="mt-2 hidden text-xs font-medium text-muted-foreground motion-safe:[@media(hover:hover)]:block">
+          Move your cursor to explore
+        </p>
       </div>
     </ImageTrail>
   );

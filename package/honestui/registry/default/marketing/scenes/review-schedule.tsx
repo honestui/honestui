@@ -21,12 +21,12 @@ const REVIEWS: {
 function ReviewScheduleScene() {
   return (
     <SceneRoot className="flex flex-col">
-      <div className="grid grid-cols-5 border-b-[0.5px] border-(--mkt-line)">
+      <div className="grid grid-cols-5 border-b border-(--mkt-line)">
         {DAYS.map((day, index) => (
           <SceneMeta
             key={day}
             className={cn(
-              "border-e-[0.5px] border-(--mkt-line) px-2 py-2 whitespace-nowrap tabular-nums @xs:px-2.5 last:border-e-0",
+              "border-e border-(--mkt-line) px-2 py-2 whitespace-nowrap tabular-nums @xs:px-2.5 last:border-e-0",
               index === 2 && "text-(--mkt-ink) [font-weight:500]"
             )}
           >
@@ -39,7 +39,7 @@ function ReviewScheduleScene() {
           {DAYS.map((day) => (
             <span
               key={day}
-              className="border-e-[0.5px] border-(--mkt-line) last:border-e-0"
+              className="border-e border-(--mkt-line) last:border-e-0"
             />
           ))}
         </div>
@@ -49,12 +49,12 @@ function ReviewScheduleScene() {
               key={review.label}
               style={{ gridColumn: `${review.start} / span ${review.span}` }}
               className={cn(
-                "mx-1 flex h-9 items-center gap-2 rounded-[8px] px-2 text-[0.75rem] [font-weight:500]",
+                "mx-1 flex h-9 items-center gap-2 rounded-(--mkt-radius-control) border border-transparent px-2 text-[0.8125rem] [font-weight:500]",
                 review.tone === "done" && "bg-[color-mix(in_oklch,var(--mkt-ink)_7%,var(--mkt-frame))] text-(--mkt-ink-soft)",
                 review.tone === "now" &&
                   "bg-(--mkt-accent) text-(--hui-color-foreground-accent-emphasis)",
                 review.tone === "next" &&
-                  "bg-(--mkt-frame) text-(--mkt-ink) shadow-[inset_0_0_0_0.5px_var(--mkt-line-strong)]"
+                  "border-(--mkt-line-strong) bg-(--mkt-frame) text-(--mkt-ink)"
               )}
             >
               <SceneAvatar who={review.who} className={cn("hidden", review.span > 1 && "@xs:inline-flex")} />

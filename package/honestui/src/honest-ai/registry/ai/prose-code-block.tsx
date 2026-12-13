@@ -75,14 +75,20 @@ function ProseCodeBlock({
   const [preRef, overflowing] = useOverflowing<HTMLPreElement>()
   return (
     <figure
+      data-hui-ai=""
       data-slot="prose-code-block"
       // `not-prose` keeps a prose around this figure from restyling its code.
       // One hairline plate: a header row, a rule, then the code.
-      className={cn("not-prose m-0 w-full min-w-0 overflow-hidden rounded-[var(--hui-radius-4)] border-[0.5px] border-[var(--hui-color-border-base-primary)] bg-[var(--hui-color-background-base-primary)] p-0 text-[var(--hui-color-foreground-base-primary)] shadow-[var(--hui-shadow-feather)]", className)}
+      className={cn("not-prose m-0 w-full min-w-0 overflow-hidden rounded-[var(--hui-radius-4)] border-[0.5px] border-[var(--hui-color-border-base-secondary)] bg-[var(--hui-color-background-panel,var(--hui-color-background-base-primary))] p-0 text-[var(--hui-color-foreground-base-primary)] shadow-[var(--hui-shadow-soft)]", className)}
       {...props}
     >
-      <figcaption className="flex min-h-10 min-w-0 items-center gap-[var(--hui-space-3)] border-b-[0.5px] border-[var(--hui-color-border-base-primary)] ps-[var(--hui-space-5)] pe-[var(--hui-space-2)]">
-        <span className="min-w-0 truncate font-mono text-[var(--hui-color-foreground-base-secondary)] [font-size:var(--hui-font-size-mono-small)] [letter-spacing:var(--hui-letter-spacing-mono-small)] [line-height:var(--hui-line-height-mono-small)]">{label}</span>
+      <figcaption className="flex min-h-11 min-w-0 items-center gap-[var(--hui-space-3)] border-b-[0.5px] bg-[var(--hui-neutral-2)] border-[var(--hui-color-border-base-primary)] ps-[var(--hui-space-5)] pe-[var(--hui-space-2)]">
+        <span aria-hidden="true" className="inline-grid size-6 shrink-0 place-items-center rounded-md bg-[var(--hui-accent-3)] text-[var(--hui-accent-11)]">
+          <svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round">
+            <path d="m5 6-4 4 4 4m10-8 4 4-4 4M12 3 8 17" />
+          </svg>
+        </span>
+        <span className="min-w-0 truncate font-mono font-medium text-[var(--hui-color-foreground-base-primary)] [font-size:var(--hui-font-size-mono-small)] [letter-spacing:var(--hui-letter-spacing-mono-small)] [line-height:var(--hui-line-height-mono-small)]">{label}</span>
         <div className="ms-auto flex shrink-0 items-center gap-[var(--hui-space-2)]">
           {actions}
           {/* Icon only: the header already says what is copied. The name stays
@@ -118,7 +124,7 @@ function ProseCodeBlock({
           {...codeProps}
           ref={preRef}
           className={cn(
-            "m-0 overflow-x-auto [scroll-timeline:--prose-code-scroll_inline] supports-[selector(::-webkit-scrollbar)]:[scrollbar-color:auto]! supports-[selector(::-webkit-scrollbar)]:[scrollbar-width:auto]! [&::-webkit-scrollbar]:h-1.5 [&::-webkit-scrollbar-track]:mx-[var(--hui-space-4)] [&::-webkit-scrollbar-track]:mb-[var(--hui-space-1)] [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-[var(--hui-color-overlay-base-a5)] rounded-none bg-[var(--hui-color-background-base-primary)] px-[var(--hui-space-5)] py-[var(--hui-space-4)] font-mono shadow-none outline-none [font-variant-ligatures:none] [font-size:var(--hui-font-size-mono-small)] [letter-spacing:var(--hui-letter-spacing-mono-small)] [line-height:var(--hui-line-height-mono-regular)] [--prose-syntax-leading:var(--hui-line-height-mono-regular)] focus-visible:[outline:var(--hui-focus-ring)] focus-visible:outline-offset-[var(--hui-focus-ring-offset-inset)]",
+            "m-0 overflow-x-auto [scroll-timeline:--prose-code-scroll_inline] supports-[selector(::-webkit-scrollbar)]:[scrollbar-color:auto]! supports-[selector(::-webkit-scrollbar)]:[scrollbar-width:auto]! [&::-webkit-scrollbar]:h-1.5 [&::-webkit-scrollbar-track]:mx-[var(--hui-space-4)] [&::-webkit-scrollbar-track]:mb-[var(--hui-space-1)] [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-[var(--hui-color-overlay-base-a5)] rounded-none bg-[var(--hui-color-background-base-primary)] px-[var(--hui-space-5)] py-[var(--hui-space-4)] font-mono shadow-none outline-none [font-variant-ligatures:none] [font-size:var(--hui-font-size-mono-regular,13px)] [letter-spacing:var(--hui-letter-spacing-mono-small)] [line-height:var(--hui-line-height-mono-regular)] [--prose-syntax-leading:var(--hui-line-height-mono-regular)] focus-visible:[outline:var(--hui-focus-ring)] focus-visible:outline-offset-[var(--hui-focus-ring-offset-inset)]",
             codeClassName,
             // A syntax theme brings its own frame and size; the shell already frames the panel.
             "[&&]:border-0! [&&]:rounded-none! [&&]:shadow-none! [&&]:px-[var(--hui-space-5)]! [&&]:py-[var(--hui-space-4)]! [&&]:[font-size:var(--hui-font-size-mono-small)]!"

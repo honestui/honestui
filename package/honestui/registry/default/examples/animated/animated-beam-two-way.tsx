@@ -17,14 +17,14 @@ export default function AnimatedBeamTwoWay() {
         className="z-10 flex w-28 flex-col items-center gap-2 rounded-xl border border-border bg-card p-4 shadow-sm"
       >
         <Smartphone aria-hidden className="size-5 text-foreground" />
-        <span className="text-[13px] font-medium text-foreground">Mobile app</span>
+        <span className="text-[13px] font-semibold text-foreground">Mobile app</span>
       </div>
       <div
         ref={apiRef}
         className="z-10 flex w-28 flex-col items-center gap-2 rounded-xl border border-border bg-card p-4 shadow-sm"
       >
         <Database aria-hidden className="size-5 text-foreground" />
-        <span className="text-[13px] font-medium text-foreground">Orders API</span>
+        <span className="text-[13px] font-semibold text-foreground">Orders API</span>
       </div>
 
       <AnimatedBeam

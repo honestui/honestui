@@ -62,11 +62,9 @@ void main() {
   vec2 split = direction * uChromatic * strength;
   split.x += band * uChromatic * strength * 0.35;
   float red = texture2D(uImage, clamp(baseUv + split, 0.0, 1.0)).r;
-  float green = texture2D(uImage, clamp(baseUv, 0.0, 1.0)).g;
+  vec4 center = texture2D(uImage, clamp(baseUv, 0.0, 1.0));
   float blue = texture2D(uImage, clamp(baseUv - split, 0.0, 1.0)).b;
-  float alpha = texture2D(uImage, clamp(baseUv, 0.0, 1.0)).a;
-
-  gl_FragColor = vec4(red, green, blue, alpha);
+  gl_FragColor = vec4(red, center.g, blue, center.a);
 }
 `;
 
@@ -311,7 +309,7 @@ export function ChromaticImage({
       <ShaderContainerStyle />
       <div
         ref={containerRef}
-        className={shaderClass(`isolate overflow-hidden bg-neutral-100 dark:bg-neutral-900 ${className ?? ""}`.trim(), false)}
+        className={shaderClass(`hui-image-effect hui-chromatic isolate overflow-hidden bg-neutral-100 dark:bg-neutral-900 ${className ?? ""}`.trim(), false)}
       >
         <img
           src={src}

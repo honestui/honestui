@@ -32,7 +32,7 @@ export function CheckoutFunnelChart() {
               <span aria-hidden className="hidden size-2 rounded-[2px] sm:block" style={{ backgroundColor: DOTS[index] }} />
               {stage}
             </dt>
-            <dd className="text-primary text-sm font-medium tracking-tight tabular-nums sm:text-xl">
+            <dd className="text-primary text-sm font-semibold tracking-tight tabular-nums sm:text-xl">
               {Math.round((people / data[0].people) * 100)}
               <span className="text-muted-foreground ml-0.5 text-xs font-light sm:text-sm">%</span>
             </dd>

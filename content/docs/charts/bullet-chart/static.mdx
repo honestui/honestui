@@ -92,7 +92,9 @@ Three placeholder rows hold the space while data arrives.
 
 ## Accessibility
 
-By default a screen reader hears every row's value and target. The tooltip needs a pointer and is the only place that names the range a value falls in, so when that or being off target matters, say it in nearby text.
+By default a screen reader hears every row's value and target. The tooltip names the range each value falls in. Explain important differences from the target in nearby text.
+
+With a tooltip, Tab focuses the plot. Use the arrow keys to inspect values, Home and End to jump to the first and last, and Escape to close the tooltip. Screen readers announce the formatted value.
 
 ## API reference
 
@@ -152,7 +154,7 @@ By default a screen reader hears every row's value and target. The tooltip needs
   <ApiRow name="thickness" type="number" default="0.36">
     Bar thickness as a share of the range band, from 0.05 to 1.
   </ApiRow>
-  <ApiRow name="radius" type="number" default="1">
+  <ApiRow name="radius" type="number" default="2">
     Corner radius in pixels.
   </ApiRow>
 </ApiTable>

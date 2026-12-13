@@ -34,7 +34,7 @@ export function InventoryTreemap() {
 
   return (
     <div className="grid h-full w-full gap-5 p-4 sm:grid-cols-[9rem_minmax(0,1fr)] sm:gap-8">
-      <div role="group" aria-label="Size tiles by" className="flex gap-8 sm:flex-col sm:justify-center">
+      <div role="group" aria-label="Size tiles by" className="flex gap-1 sm:flex-col sm:justify-center">
         {MEASURES.map((option) => (
           <button
             key={option.key}
@@ -42,12 +42,12 @@ export function InventoryTreemap() {
             aria-pressed={measure.key === option.key}
             onClick={() => setMeasure(option)}
             className={cn(
-              "focus-visible:ring-ring flex cursor-pointer flex-col gap-1 rounded-sm text-left transition-opacity outline-none focus-visible:ring-2",
-              measure.key !== option.key && "opacity-40 hover:opacity-70",
+              "focus-visible:ring-ring hover:bg-muted/50 flex min-w-0 flex-1 cursor-pointer flex-col gap-1 rounded-md p-2 text-start sm:flex-none motion-safe:transition-colors outline-none focus-visible:ring-2",
+              measure.key === option.key && "bg-muted",
             )}
           >
             <span className="text-muted-foreground text-xs">{option.label}</span>
-            <span className="text-primary text-2xl font-semibold tracking-tight tabular-nums">{option.total}</span>
+            <span className="text-primary text-lg font-semibold tracking-tight tabular-nums sm:text-2xl">{option.total}</span>
           </button>
         ))}
       </div>

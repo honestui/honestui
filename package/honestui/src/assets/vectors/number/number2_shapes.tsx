@@ -7,7 +7,9 @@ export interface Number2ShapesProps extends React.SVGProps<SVGSVGElement> {
 }
 
 export const Number2Shapes = React.forwardRef<SVGSVGElement, Number2ShapesProps>(
-  ({ size = 24, className = '', ...props }, ref) => (
+  ({ size = 24, className = '', ...props }, ref) => {
+    const uid = React.useId();
+    return (
     <svg
       ref={ref}
       width={size}
@@ -18,16 +20,17 @@ export const Number2Shapes = React.forwardRef<SVGSVGElement, Number2ShapesProps>
       xmlns="http://www.w3.org/2000/svg" 
       {...props}
     >
-      <g clipPath="url(#clip0_2068_915)">
+      <g clipPath={`url(#${uid}-clip0_2068_915)`}>
 <path d="M0 10.8H12V24H24V0H12L0 10.8Z" fill="currentColor"/>
 </g>
 <defs>
-<clipPath id="clip0_2068_915">
+<clipPath id={`${uid}-clip0_2068_915`}>
 <rect width="24" height="24" fill="currentColor"/>
 </clipPath>
 </defs>
     </svg>
-  )
+    );
+  }
 );
 
 Number2Shapes.displayName = "Number2Shapes";

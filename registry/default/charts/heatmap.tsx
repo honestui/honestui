@@ -5,6 +5,7 @@ import {
   resolveTooltipPosition,
   tooltipIndicatorHtml,
   tooltipRow,
+  ChartCanvas,
   tooltipShell,
   type TooltipPosition,
   type TooltipRoundness,
@@ -12,6 +13,7 @@ import {
 } from "@/registry/default/ui/charts/tooltip";
 import {
   buildChartCss,
+  observeChartTheme,
   flattenColor,
   getColorsCount,
   resolveColors,
@@ -45,7 +47,6 @@ import {
   dataQualityAriaSummary,
   dataQualityKeys,
   DataStatusKey,
-  noValueHtml,
   readSeriesQuality,
   reportDataQualityIssues,
   resolveDataStatusText,
@@ -340,14 +341,14 @@ function buildAxis(
     name: slot.present && !slot.hide ? slot.label : undefined,
     nameLocation: "middle",
     nameGap: axis === "x" ? 28 : 48,
-    nameTextStyle: { color: tokens.mutedForeground, fontSize: 10 },
+    nameTextStyle: { color: tokens.mutedForeground, fontSize: 11 },
     axisLine: { show: false },
     axisTick: { show: false },
     splitLine: { show: false },
     axisLabel: {
       show: slot.present && !slot.hide,
       color: tokens.mutedForeground,
-      fontSize: 10,
+      fontSize: 11,
       margin: 8,
       formatter: slot.tickFormatter
         ? (value: string, index: number) => slot.tickFormatter?.(value, index) ?? value
@@ -378,7 +379,7 @@ function createTooltipFormatter(params: {
     const label = typeof item?.label === "string" ? item.label : valueDataKey;
     const format = (amount: number) => slot.valueFormatter?.(amount) ?? amount.toLocaleString();
     const point = points?.[index];
-    const valueText = point && point.value === null ? noValueHtml(statusText) : format(value);
+    const valueText = point && point.value === null ? statusText.noValueLabel : format(value);
     const body = tooltipRow({
       indicatorHtml: tooltipIndicatorHtml(valueDataKey, item ? getColorsCount(item) : 1, item?.icon),
       labelText: label,
@@ -428,7 +429,7 @@ function buildVisualMap(params: {
           bottom: legend.verticalAlign === "bottom" ? 8 : undefined,
         }
       : { left: legend.align, bottom: 0 }),
-    textStyle: { color: tokens.mutedForeground, fontSize: 10 },
+    textStyle: { color: tokens.mutedForeground, fontSize: 11 },
     inRange: { color: palette },
     outOfRange: { color: withAlpha(tokens.foreground, 0.08) },
   };
@@ -564,7 +565,7 @@ export function Heatmap<TData extends Record<string, unknown>>({
       : data.map((row) => row[valueDataKey]);
     return valueRange(values, min, max);
   }, [data, valueDataKey, min, max, quality]);
-  const css = useMemo(() => buildChartCss(chartId, config), [chartId, config]);
+  const css = useMemo(() => buildChartCss(chartId, config, "18rem"), [chartId, config]);
   const defaultAriaLabel = `Heatmap of ${String(config[valueDataKey]?.label ?? valueDataKey)} by ${yDataKey} and ${xDataKey}${
     quality ? `.${dataQualityAriaSummary(quality.summary, statusText)}` : ""
   }`;
@@ -678,10 +679,10 @@ export function Heatmap<TData extends Record<string, unknown>>({
           label: {
             show: cells.showValues,
             color: resolved.tokens.foreground,
-            fontSize: 10,
+            fontSize: 11,
             rich: {
-              foreground: { color: resolved.tokens.foreground, fontSize: 10 },
-              background: { color: resolved.tokens.background, fontSize: 10 },
+              foreground: { color: resolved.tokens.foreground, fontSize: 11 },
+              background: { color: resolved.tokens.background, fontSize: 11 },
             },
             formatter: (params: unknown) => {
               const { value: cell, color } = params as { value?: unknown[]; color?: unknown };
@@ -756,8 +757,7 @@ export function Heatmap<TData extends Record<string, unknown>>({
       });
     });
     resizeObserver.observe(mount);
-    const themeObserver = new MutationObserver(() => liveRef.current.repush());
-    themeObserver.observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
+    const themeObserver = observeChartTheme(mount, () => liveRef.current.repush());
     chart.on("click", (params) => {
       const current = liveRef.current.click;
       if (!current.enabled || !current.callback) return;
@@ -806,18 +806,19 @@ export function Heatmap<TData extends Record<string, unknown>>({
   return (
     <div
       ref={containerRef}
-      data-chart={chartId}
+      data-hui-chart="heatmap" data-chart={chartId}
       className={`relative flex flex-col text-xs ${className ?? ""}`}
       aria-busy={isLoading}
     >
       <style dangerouslySetInnerHTML={{ __html: css }} />
       <ChartIcons config={config} />
-      <div
-        className="relative min-h-0 w-full flex-1"
-        role="img"
-        aria-label={ariaLabel ?? defaultAriaLabel}
-      >
-        <div ref={mountRef} className="h-full min-h-0 w-full" />
+      <div className="relative min-h-0 w-full flex-1">
+        <ChartCanvas
+          mountRef={mountRef}
+          chartRef={chartRef}
+          label={ariaLabel ?? defaultAriaLabel}
+          count={tooltip.present && !isLoading ? data.length : 0}
+        />
       </div>
       {quality && !isLoading && (
         <DataStatusKey summary={quality.summary} mark="cell" text={statusText} />
@@ -830,11 +831,11 @@ export function Heatmap<TData extends Record<string, unknown>>({
             initial={shouldReduceMotion ? false : { opacity: 0, scale: 0.92 }}
             animate={{ opacity: 1, scale: 1 }}
             transition={{ duration: 0.25, ease: "easeOut" }}
-            className="text-primary bg-background flex items-center justify-center gap-2 rounded-md border px-2 py-0.5 text-sm"
+            className="text-foreground bg-background flex items-center justify-center gap-2 rounded-full border border-border px-3.5 py-2 text-xs font-medium shadow-[var(--hui-shadow-soft,0_2px_6px_#0001)]"
           >
             <div
               aria-hidden
-              className={`border-border border-t-primary h-3 w-3 rounded-full border ${shouldReduceMotion ? "" : "animate-spin"}`}
+              className={`border-border border-t-[var(--hui-accent-9,currentColor)] size-3.5 rounded-full border-2 ${shouldReduceMotion ? "" : "animate-spin"}`}
             />
             <span>Loading</span>
           </motion.div>

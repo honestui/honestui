@@ -28,11 +28,11 @@ export function EnergySankeyChart() {
     <div className="flex h-full w-full flex-col p-4">
       <div className="flex items-start justify-between gap-4">
         <div className="flex flex-col gap-1">
-          <span className="text-primary text-base font-medium tracking-tight sm:text-lg">Home energy</span>
+          <span className="text-primary text-base font-semibold tracking-tight sm:text-lg">Home energy</span>
           <span className="text-muted-foreground text-xs">Saturday, 34.7 kWh</span>
         </div>
         <div className="flex flex-col items-end gap-2">
-          <span className="text-primary text-2xl font-semibold tracking-tight sm:text-4xl">78%</span>
+          <span className="text-primary text-2xl font-semibold tracking-[-0.04em] tabular-nums sm:text-4xl">78%</span>
           <span className="text-muted-foreground text-xs">Self-powered</span>
         </div>
       </div>

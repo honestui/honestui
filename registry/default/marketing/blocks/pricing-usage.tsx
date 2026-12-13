@@ -86,8 +86,8 @@ export function PricingUsage({
   assumptions = DEFAULT_ASSUMPTIONS,
   base = { label: "Base plan", price: 20 },
   tiers = DEFAULT_TIERS,
-  min = 10_000,
-  max = 20_000_000,
+  min: lower = 10_000,
+  max: upper,
   defaultValue = 2_500_000,
   currency = "USD",
   locale = "en-US",
@@ -97,7 +97,10 @@ export function PricingUsage({
   className,
 }: PricingUsageProps) {
   const titleId = React.useId()
-  const [value, setValue] = React.useState(defaultValue)
+  const ceiling = tiers.at(-1)?.upTo ?? 20_000_000
+  const max = Math.max(1, Math.min(upper ?? ceiling, ceiling))
+  const min = Math.min(Math.max(1, lower), max)
+  const [value, setValue] = React.useState(() => Math.max(0, Math.round(defaultValue) || 0))
   const [draft, setDraft] = React.useState<string | null>(null)
 
   const count = React.useMemo(() => new Intl.NumberFormat(locale), [locale])
@@ -115,7 +118,7 @@ export function PricingUsage({
   const total = base.price + rows.reduce((sum, row) => sum + row.cost, 0)
 
   // The slider moves through orders of magnitude, so small amounts get room.
-  const span = Math.log(max / min)
+  const span = Math.log(max / min) || 1
   const position = (Math.log(Math.min(Math.max(value, min), max) / min) / span) * 1000
 
   const at = (units: number) =>
@@ -127,8 +130,8 @@ export function PricingUsage({
   const topRate = Math.max(...tiers.map((tier) => tier.perThousand), 0.0001)
 
   const commit = (text: string) => {
-    const next = Number(text.replace(/[^\d]/g, ""))
-    if (next > 0) setValue(next)
+    const digits = text.replace(/[^\d]/g, "")
+    if (digits) setValue(Math.min(Number.MAX_SAFE_INTEGER, Number(digits)))
   }
 
   return (
@@ -136,8 +139,8 @@ export function PricingUsage({
       <MarketingContainer>
         <SectionHeading align="split" titleId={titleId} title={title} description={description} />
 
-        <div className="mt-(--mkt-head-gap) grid gap-2 rounded-(--mkt-radius-panel) bg-(--mkt-wash) p-2 lg:grid-cols-12">
-          <div className="mkt-form flex flex-col p-5 sm:p-9 lg:col-span-6 lg:p-11">
+        <div className="mt-(--mkt-head-gap) grid grid-cols-1 gap-2 rounded-(--mkt-radius-panel) bg-(--mkt-wash) p-2 lg:grid-cols-12">
+          <div className="mkt-form flex flex-col p-3 min-[380px]:p-5 sm:p-9 lg:col-span-6 lg:p-11">
             <Field className="gap-2">
               <FieldLabel className="[font-size:1rem] [line-height:1.5rem]">
                 <span className="first-letter:uppercase">{unit} each month</span>
@@ -146,20 +149,23 @@ export function PricingUsage({
                 inputMode="numeric"
                 autoComplete="off"
                 size="lg"
-                className="max-w-[16rem]"
+                className="w-full max-w-[16rem]"
                 value={draft ?? count.format(value)}
                 onChange={(event) => {
                   setDraft(event.currentTarget.value)
                   commit(event.currentTarget.value)
                 }}
                 onBlur={() => setDraft(null)}
+                onKeyDown={(event) => {
+                  if (event.key === "Enter") setDraft(null)
+                }}
               />
               <FieldDescription>{unitDefinition}</FieldDescription>
             </Field>
 
             {/* The rate for each tier, drawn on the same scale as the slider under it. */}
             <div className="mt-9">
-              <p className="m-0 text-[0.9375rem] leading-6 tracking-[-0.008em] whitespace-nowrap text-(--mkt-ink) tabular-nums">
+              <p className="m-0 text-[0.9375rem] leading-6 tracking-[-0.008em] text-(--mkt-ink) tabular-nums">
                 {overMax ? (
                   <span className="[font-weight:500]">Rates agreed together</span>
                 ) : (
@@ -180,13 +186,14 @@ export function PricingUsage({
                     <div
                       key={row.upTo}
                       className="absolute bottom-0 flex flex-col justify-end"
-                      style={{ left: `${left}%`, width: `${width}%`, height: "100%" }}
+                      style={{ insetInlineStart: `${left}%`, width: `${width}%`, height: "100%" }}
                     >
                       <span
                         className={cn(
                           "mb-1.5 ps-2 text-[0.8125rem] leading-4 whitespace-nowrap tabular-nums motion-safe:transition-colors motion-safe:duration-200 motion-safe:ease-(--mkt-ease)",
                           here ? "text-(--mkt-accent-ink) [font-weight:500]" : "text-(--mkt-ink-soft)",
-                          width < 14 && "invisible"
+                          width < 14 && "invisible",
+                          width < 22 && "max-sm:invisible"
                         )}
                       >
                         {row.perThousand === 0 ? "Free" : money.format(row.perThousand)}
@@ -211,11 +218,25 @@ export function PricingUsage({
                 {!overMax && (
                   <span
                     className="absolute inset-y-0 w-px bg-(--mkt-ink)"
-                    style={{ left: `${at(billed)}%` }}
+                    style={{ insetInlineStart: `${at(billed)}%` }}
                   />
                 )}
               </div>
               <Slider
+                disabled={min === max}
+                onKeyDownCapture={(event) => {
+                  // A logarithmic step can round back to the same tidy number.
+                  if (!["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"].includes(event.key)) return
+                  event.preventDefault()
+                  event.stopPropagation()
+                  const rtl = getComputedStyle(event.currentTarget).direction === "rtl"
+                  const up = event.key === "ArrowUp" || event.key === (rtl ? "ArrowLeft" : "ArrowRight")
+                  const amount = Math.max(min, Math.min(value, max))
+                  const step = 10 ** Math.max(0, Math.floor(Math.log10(up ? amount : Math.max(1, amount - 1))) - 1)
+                  const next = up ? tidy(amount + step) : tidy(amount - step)
+                  setDraft(null)
+                  setValue(Math.max(min, Math.min(max, next)))
+                }}
                 className="-mt-px pointer-coarse:[&_[data-slot=slider-control]]:h-11!"
                 min={0}
                 max={1000}
@@ -237,6 +258,20 @@ export function PricingUsage({
               </div>
             </div>
 
+            <div role="group" aria-label="Volume presets" className="mt-5 flex flex-wrap gap-1.5 sm:gap-2">
+              {tiers.filter((tier) => tier.upTo >= min && tier.upTo <= max).map(({ upTo }) => (
+                <button
+                  key={upTo}
+                  type="button"
+                  aria-pressed={value === upTo}
+                  aria-label={`${count.format(upTo)} ${unit}`}
+                  className="min-h-9 cursor-pointer rounded-full border border-solid border-(--mkt-line-strong) bg-transparent px-2 sm:px-3 text-[0.875rem] text-(--mkt-ink) tabular-nums hover:bg-(--mkt-frame) focus-visible:[outline:var(--hui-focus-ring)] aria-pressed:bg-(--mkt-ink) aria-pressed:text-(--mkt-paper) pointer-coarse:min-h-11"
+                  onClick={() => { setDraft(null); setValue(upTo) }}
+                >
+                  {short.format(upTo)}
+                </button>
+              ))}
+            </div>
             {assumptions.length > 0 && (
               <dl className="m-0 mt-10 lg:mt-auto lg:pt-10">
                 {assumptions.map((item) => (
@@ -254,11 +289,11 @@ export function PricingUsage({
             )}
           </div>
 
-          <div className="flex flex-col rounded-(--mkt-radius-frame) border border-transparent bg-(--mkt-frame) p-5 sm:p-9 lg:col-span-6 lg:p-11 dark:border-(--mkt-line)">
+          <div className="flex flex-col rounded-(--mkt-radius-frame) border border-transparent bg-(--mkt-frame) p-3 min-[380px]:p-5 sm:p-9 lg:col-span-6 lg:p-11 dark:border-(--mkt-line)">
             <p className="mkt-meta">Estimated monthly total</p>
             <output
               aria-live="polite"
-              className="mt-2 ms-[-0.04em] block text-[clamp(3rem,2.2rem+3vw,4.75rem)] leading-none tracking-[-0.055em] text-(--mkt-ink) tabular-nums [font-weight:500]"
+              className="mt-2 ms-[-0.04em] block text-[clamp(2rem,13vw,3rem)] sm:text-[clamp(3rem,2.2rem+3vw,4.75rem)] leading-none tracking-[-0.055em] text-(--mkt-ink) tabular-nums [font-weight:500]"
             >
               {overMax ? "Let’s talk" : money.format(total)}
             </output>
@@ -268,7 +303,7 @@ export function PricingUsage({
                 : `For ${count.format(value)} ${unit}, before tax`}
             </p>
 
-            <table className="mt-10 w-full border-collapse text-[1rem] leading-6 tracking-[-0.01em]">
+            <table className="mt-8 w-full border-collapse text-[0.8125rem] min-[380px]:text-[0.875rem] sm:text-[1rem] leading-6 tracking-[-0.01em]">
               <caption className="sr-only">How the estimate is calculated</caption>
               <tbody>
                 <tr className="border-t border-(--mkt-line)">
@@ -276,7 +311,7 @@ export function PricingUsage({
                     {base.label}
                   </th>
                   <td className="py-3" />
-                  <td className="w-[6.5rem] py-3 text-end text-(--mkt-ink) tabular-nums">
+                  <td className="ps-2 sm:w-[6.5rem] py-3 text-end text-(--mkt-ink) tabular-nums">
                     {money.format(base.price)}
                   </td>
                 </tr>
@@ -296,7 +331,7 @@ export function PricingUsage({
                     </th>
                     <td
                       className={cn(
-                        "py-3 text-end tabular-nums",
+                        "px-1 py-3 text-end tabular-nums",
                         index === current && !overMax
                           ? "text-(--mkt-accent-ink) [font-weight:500]"
                           : "text-(--mkt-ink-soft)"
@@ -304,7 +339,7 @@ export function PricingUsage({
                     >
                       {row.perThousand === 0 ? "Included" : `${money.format(row.perThousand)} per 1K`}
                     </td>
-                    <td className="w-[6.5rem] py-3 text-end tabular-nums">
+                    <td className="ps-2 sm:w-[6.5rem] py-3 text-end tabular-nums">
                       {overMax ? "" : money.format(row.cost)}
                     </td>
                   </tr>

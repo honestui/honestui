@@ -169,6 +169,8 @@ export function FooterStudio({
 
 /** The email, set large, with a button that copies it. */
 function StudioEmail({ email }: { email: string }) {
+  const [manual, setManual] = React.useState(false)
+  const address = React.useRef<HTMLAnchorElement>(null)
   const [copied, setCopied] = React.useState(false)
 
   React.useEffect(() => {
@@ -180,6 +182,7 @@ function StudioEmail({ email }: { email: string }) {
   return (
     <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2">
       <a
+        ref={address}
         href={`mailto:${email}`}
         className="mkt-link inline-block py-2 text-(length:--mkt-size-quote) leading-[1.2] tracking-[-0.03em] [overflow-wrap:anywhere]"
         data-underline=""
@@ -191,9 +194,18 @@ function StudioEmail({ email }: { email: string }) {
         onClick={async () => {
           try {
             await navigator.clipboard.writeText(email)
+            setManual(false)
             setCopied(true)
           } catch {
-            window.location.href = `mailto:${email}`
+            setCopied(false)
+            setManual(true)
+            if (address.current) {
+              const range = document.createRange()
+              range.selectNodeContents(address.current)
+              const selection = window.getSelection()
+              selection?.removeAllRanges()
+              selection?.addRange(range)
+            }
           }
         }}
         className={cn(
@@ -210,6 +222,7 @@ function StudioEmail({ email }: { email: string }) {
         )}
         <span aria-live="polite">{copied ? "Copied" : "Copy address"}</span>
       </button>
+      {manual && <span role="status" className="mkt-meta">Copy the selected address manually.</span>}
     </div>
   )
 }

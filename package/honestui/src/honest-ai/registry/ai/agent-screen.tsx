@@ -55,24 +55,26 @@ function ScreenMedia({
   mediaType,
   alt,
   isPreview = false,
+  onError,
   className,
 }: Pick<AgentScreenProps, "src" | "mediaType" | "alt"> & {
   /** A still, unlabelled copy for the card. The viewer holds the real one. */
   isPreview?: boolean
+  onError: () => void
   className?: string
 }) {
   if (mediaType === "video") {
     // No autoplay: motion the person did not ask for should not start by itself.
     return isPreview ? (
-      <video src={src} aria-hidden="true" muted playsInline preload="metadata" className={className} />
+      <video src={src} onError={onError} aria-hidden="true" muted playsInline preload="metadata" className={className} />
     ) : (
-      <video src={src} aria-label={alt} controls muted playsInline className={className} />
+      <video src={src} onError={onError} aria-label={alt} controls muted playsInline className={className} />
     )
   }
 
   // A plain img keeps the copied component free of a framework image loader.
   // eslint-disable-next-line @next/next/no-img-element
-  return <img src={src} alt={isPreview ? "" : alt} className={className} />
+  return <img src={src} onError={onError} alt={isPreview ? "" : alt} className={className} />
 }
 
 /**
@@ -80,7 +82,12 @@ function ScreenMedia({
  * shows the image or video you pass; connecting to the agent is your
  * application's work, reported through `status`.
  */
-function AgentScreen({
+function AgentScreen(props: AgentScreenProps) {
+  // Retry failed media when the source changes or the connection resumes.
+  return <ScreenView key={JSON.stringify([props.src, props.mediaType, props.status])} {...props} />
+}
+
+function ScreenView({
   title,
   status = "live",
   src,
@@ -92,15 +99,17 @@ function AgentScreen({
   ...props
 }: AgentScreenProps) {
   const labels = { ...defaultAgentScreenLabels, ...labelsProp }
-  const isLive = status === "live" && Boolean(src)
+  const [failed, setFailed] = React.useState(false)
+  const isLive = status === "live" && Boolean(src) && !failed
 
   const frame =
-    "relative block aspect-video w-full overflow-hidden rounded-[var(--hui-radius-4)] border-[0.5px] border-[var(--hui-color-border-base-primary)] bg-[var(--hui-color-background-base-secondary)] p-0 shadow-[var(--hui-shadow-feather)]"
+    "relative block aspect-video w-full min-w-0 overflow-hidden rounded-[var(--hui-radius-4)] border-[0.5px] border-[var(--hui-color-border-base-primary)] bg-[var(--hui-color-background-base-secondary)] p-0 shadow-[var(--hui-shadow-feather)]"
 
   return (
     <div
+      data-hui-ai=""
       data-slot="agent-screen"
-      data-status={status}
+      data-status={isLive ? "live" : status === "connecting" ? "connecting" : "offline"}
       className={cn(
         "flex w-full min-w-0 flex-col gap-[var(--hui-space-3)] text-[var(--hui-color-foreground-base-primary)] [font-size:var(--hui-font-size-small)] [letter-spacing:var(--hui-letter-spacing-small)] [line-height:var(--hui-line-height-small)]",
         className
@@ -119,6 +128,7 @@ function AgentScreen({
             <ScreenMedia
               src={src}
               mediaType={mediaType}
+              onError={() => setFailed(true)}
               alt={alt}
               isPreview
               className="absolute inset-0 size-full object-cover motion-safe:[transition:filter_var(--hui-duration-normal)_var(--hui-ease-out)] group-hover/screen:brightness-95"
@@ -129,7 +139,7 @@ function AgentScreen({
               {labels.open}
             </span>
           </DialogTrigger>
-          <DialogPopup className="w-[min(960px,90vw)] max-w-[90vw]">
+          <DialogPopup data-hui-ai="" className="w-[min(960px,90vw)] max-w-[90vw]">
             <DialogHeader className="flex flex-row items-center justify-between gap-[var(--hui-space-4)] pe-[var(--hui-space-10)]">
               <DialogTitle>{title}</DialogTitle>
               {actions && <div className="flex shrink-0 items-center gap-[var(--hui-space-2)]">{actions}</div>}
@@ -138,6 +148,7 @@ function AgentScreen({
               <ScreenMedia
                 src={src}
                 mediaType={mediaType}
+                onError={() => setFailed(true)}
                 alt={alt}
                 className="block h-auto max-h-[70vh] w-full rounded-[var(--hui-radius-2)] object-contain"
               />
@@ -148,7 +159,7 @@ function AgentScreen({
         <div className={cn(frame, "flex items-center justify-center p-[var(--hui-space-5)]")}>
           <p
             role="status"
-            className="m-0 flex max-w-full items-center gap-[var(--hui-space-3)] text-center text-[var(--hui-color-foreground-base-secondary)]"
+            className="m-0 flex max-w-full items-center [overflow-wrap:anywhere] gap-[var(--hui-space-3)] text-center text-[var(--hui-color-foreground-base-secondary)]"
           >
             {status === "connecting" ? (
               <LoaderCircleIcon aria-hidden="true" className="size-4 shrink-0 motion-safe:animate-spin" />
@@ -159,9 +170,9 @@ function AgentScreen({
           </p>
         </div>
       )}
-      <div className="flex min-w-0 items-baseline gap-[var(--hui-space-3)] px-[var(--hui-space-1)]">
+      <div className="flex min-w-0 items-center gap-[var(--hui-space-3)] px-[var(--hui-space-1)]">
         {/* Two lines before truncating, so similar screens stay distinguishable. */}
-        <p className="m-0 line-clamp-2 min-w-0 flex-1 break-words [font-size:var(--hui-font-size-regular)] [font-weight:var(--hui-font-weight-medium)] [letter-spacing:var(--hui-letter-spacing-regular)] [line-height:var(--hui-line-height-regular)]">
+        <p className="m-0 line-clamp-2 min-w-0 flex-1 break-words [font-size:var(--hui-font-size-regular)] [font-weight:var(--hui-font-weight-semibold)] [letter-spacing:var(--hui-letter-spacing-regular)] [line-height:var(--hui-line-height-regular)]">
           {title}
         </p>
         {isLive && (

@@ -785,20 +785,24 @@ test("landing headline is a switch that lets the sea in and out", async ({ page 
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Honest UI: open-source React component library. Good interfaces. Honest code.");
   const sea = page.getByRole("switch", { name: "Sea" });
   const code = page.locator("code").filter({ hasText: "checked={" }).first();
-  const tide = page.locator("[data-tide]").first();
+  // With reduced motion the wave is clipped around the switch. Its layout
+  // box stays in place so toggling it never shifts the rest of the page.
+  const tide = page.locator('[data-tide] [data-slot="dither-wave"]').first();
   await expect(sea).toBeChecked();
   await expect(code).toContainText("checked={true}");
-  const bottom = () => tide.evaluate((el) => el.getBoundingClientRect().bottom);
-  expect(await bottom()).toBeGreaterThan(600);
+  const bounds = await tide.boundingBox();
+  expect(bounds!.height).toBeGreaterThan(600);
+  await expect(tide).toHaveCSS("clip-path", /^circle\(150% at /);
 
   await sea.click();
   await expect(code).toContainText("checked={false}");
-  await expect.poll(bottom).toBeLessThanOrEqual(0);
+  await expect(tide).toHaveCSS("clip-path", /^circle\(0% at /);
+  expect(await tide.boundingBox()).toEqual(bounds);
 
   await sea.focus();
   await page.keyboard.press("Space");
   await expect(sea).toBeChecked();
-  await expect.poll(bottom).toBeGreaterThan(600);
+  await expect(tide).toHaveCSS("clip-path", /^circle\(150% at /);
 });
 
 test("published comparisons are discoverable while drafts stay private", async ({
@@ -1002,4 +1006,19 @@ test("theme customization reaches dialog and select portal content", async ({
       radius: "4px",
       spacing: "10px",
     });
+});
+
+test("every landing source edit remains available and points to code", async ({ page }) => {
+  await page.goto("/");
+  const tabs = page.getByRole("tablist", { name: "Component", exact: true });
+  for (const name of ["Button", "Dialog", "Slider", "Switch", "Table"]) {
+    await tabs.getByRole("tab", { name, exact: true }).click();
+    const edits = page.getByRole("group", { name: "Edits to " + name });
+    const source = page.getByRole("region", { name: "Source of " + name });
+    const count = name === "Button" ? 3 : 2;
+    await expect(edits.getByRole("switch")).toHaveCount(count);
+    for (let index = 0; index < count; index++) {
+      await expect(source.locator(`[data-edit="${index}"] ins`).first()).toBeAttached();
+    }
+  }
 });

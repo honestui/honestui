@@ -109,7 +109,13 @@ for (const file of files) {
     .map((match) => match[1])
 
   for (const href of new Set([...markdownLinks, ...jsxLinks])) {
-    const [pathname, anchor] = href.split("#")
+    const [url, anchor] = href.split("#")
+    const [pathname, search] = url.split("?")
+    const category = new URLSearchParams(search).get("category")
+    const collection = pathname.match(/^\/docs\/icons(?:\/(logos|vectors))?$/)
+    if (collection && category && !categoryRoutes[collection[1] ?? "icons"].has(category)) {
+      failures.push(`${relativeFile}: unknown asset category ${href}`)
+    }
     const target = resolveDocPath(pathname)
 
     if (!target && !dynamicCategoryExists(pathname)) {

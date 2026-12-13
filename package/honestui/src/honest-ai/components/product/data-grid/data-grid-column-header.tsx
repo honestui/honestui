@@ -127,7 +127,7 @@ export function DataGridColumnHeader<TData>({
             ) : sorted === "desc" ? (
               <ArrowDownIcon aria-hidden className="size-3" />
             ) : (
-              <ChevronsUpDownIcon aria-hidden className="size-3 opacity-0 transition-opacity group-hover/header:opacity-60" />
+              <ChevronsUpDownIcon aria-hidden className="size-3 opacity-0 motion-safe:transition-opacity group-hover/header:opacity-60" />
             )}
             {sortIndex > 0 && (
               <span className="tabular-nums text-[var(--hui-color-foreground-base-secondary)] [font-size:var(--hui-font-size-micro)]">
@@ -154,7 +154,7 @@ export function DataGridColumnHeader<TData>({
                 variant="link"
                 size="icon-sm"
                 className={cn(
-                  "opacity-0 focus-visible:opacity-100 group-hover/header:opacity-100 data-popup-open:opacity-100",
+                  "opacity-0 pointer-coarse:opacity-100 focus-visible:opacity-100 group-hover/header:opacity-100 data-popup-open:opacity-100",
                   alignment === "left" && "ms-auto",
                   alignment === "center" && "absolute end-0",
                   alignment === "right" && "absolute start-0",

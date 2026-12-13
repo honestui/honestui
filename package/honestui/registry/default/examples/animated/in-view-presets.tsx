@@ -21,7 +21,7 @@ export default function InViewPresets() {
       <div className="grid w-full grid-cols-2 gap-3 sm:grid-cols-5">
         {presets.map(({ preset, name }) => (
           <InView key={`${preset}-${run}`} preset={preset} duration={1}>
-            <div className="grid h-24 place-items-center rounded-lg border border-border bg-card text-[13px] font-medium text-foreground">
+            <div className="grid h-24 place-items-center rounded-lg border border-border bg-card text-[13px] font-semibold text-foreground">
               {name}
             </div>
           </InView>
@@ -30,7 +30,7 @@ export default function InViewPresets() {
       <button
         type="button"
         onClick={() => setRun((count) => count + 1)}
-        className="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-lg border border-border px-3 text-[13px] font-medium text-foreground transition-colors outline-none hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring"
+        className="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-lg border border-border px-3 text-[13px] font-semibold text-foreground transition-colors outline-none hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring"
       >
         <RotateCcw className="size-3.5" />
         Replay

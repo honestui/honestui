@@ -24,10 +24,10 @@ interface DottedGlobeSettings {
 
 const defaults: DottedGlobeSettings = {
   accentColor: "#3b82f6",
-  opacity: 0.75,
-  dotSize: 0.38,
+  opacity: 0.9,
+  dotSize: 0.56,
   density: 56,
-  backOpacity: 0.08,
+  backOpacity: 0.14,
   tilt: 18,
   speed: 1,
   interactive: true,

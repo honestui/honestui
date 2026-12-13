@@ -3,7 +3,7 @@
 import React, { useMemo } from "react";
 import { usePrefersReducedMotion } from "./use-prefers-reduced-motion";
 import { GLSL_NOISE, prepareColorList, useFullscreenShader } from "./use-fullscreen-shader";
-import { ShaderContainerStyle, shaderClass } from "./shader-container";
+import { ShaderContainerStyle, shaderClass, shaderFallback } from "./shader-container";
 
 export interface MeshGradientProps {
   /** Two to six colors. Each one is a soft point of color that drifts across the surface. */
@@ -117,6 +117,12 @@ const MeshGradient: React.FC<MeshGradientProps> = ({
     startTime: 12,
   });
 
+  const palette = colors.length ? colors : DEFAULT_COLORS;
+  const first = palette[0];
+  const middle = palette[Math.floor(palette.length / 2)];
+  const last = palette[palette.length - 1];
+  const still = shaderFallback(`radial-gradient(ellipse at 8% 25%, ${last}, transparent 64%), radial-gradient(ellipse at 89% 10%, ${middle}, transparent 55%), linear-gradient(122deg, ${first}, ${palette[1] ?? first})`);
+
   return (
     <>
       <ShaderContainerStyle />
@@ -124,7 +130,8 @@ const MeshGradient: React.FC<MeshGradientProps> = ({
         aria-hidden="true"
         ref={containerRef}
         className={shaderClass(className)}
-        style={{ overflow: "hidden" }}
+        data-fallback=""
+        style={{ ...still, overflow: "hidden" }}
       />
     </>
   );

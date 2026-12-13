@@ -174,8 +174,8 @@ export function Tracker<TData extends Record<string, unknown>>({
   return (
     <div
       ref={containerRef}
-      data-chart={chartId}
-      className={`relative flex flex-col gap-3 text-xs ${className ?? ""}`}
+      data-hui-chart="tracker" data-chart={chartId}
+      className={`relative flex min-w-0 flex-col gap-3 text-xs ${className ?? ""}`}
       aria-busy={isLoading}
     >
       <style dangerouslySetInnerHTML={{ __html: css }} />
@@ -232,7 +232,7 @@ export function Tracker<TData extends Record<string, unknown>>({
               <motion.div
                 key={block.index}
                 role="listitem"
-                className={`min-w-0 flex-1 origin-bottom transition-opacity hover:opacity-70 ${onBlockClick ? "" : focusClass}`}
+                className={`min-w-0 flex-1 origin-bottom shadow-[inset_0_1px_0_rgb(255_255_255/0.2),inset_0_-1px_0_rgb(0_0_0/0.12)] transition-opacity hover:opacity-80 ${onBlockClick ? "" : focusClass}`}
                 {...(onBlockClick ? {} : blockProps)}
                 initial={animate ? { opacity: 0, scaleY: 0.4 } : false}
                 animate={{ opacity: 1, scaleY: 1 }}
@@ -266,6 +266,7 @@ export function Tracker<TData extends Record<string, unknown>>({
           hoveredKey={activeBlock?.status ?? null}
           isClickable={false}
           onToggle={() => {}}
+          wrap
           style={{}}
         />
       )}
@@ -277,11 +278,11 @@ export function Tracker<TData extends Record<string, unknown>>({
             initial={shouldReduceMotion ? false : { opacity: 0, scale: 0.92 }}
             animate={{ opacity: 1, scale: 1 }}
             transition={{ duration: 0.25, ease: "easeOut" }}
-            className="text-primary bg-background flex items-center justify-center gap-2 rounded-md border px-2 py-0.5 text-sm"
+            className="text-foreground bg-background flex items-center justify-center gap-2 rounded-full border border-border px-3.5 py-2 text-xs font-medium shadow-[var(--hui-shadow-soft,0_2px_6px_#0001)]"
           >
             <div
               aria-hidden
-              className={`border-border border-t-primary h-3 w-3 rounded-full border ${shouldReduceMotion ? "" : "animate-spin"}`}
+              className={`border-border border-t-[var(--hui-accent-9,currentColor)] size-3.5 rounded-full border-2 ${shouldReduceMotion ? "" : "animate-spin"}`}
             />
             <span>Loading</span>
           </motion.div>

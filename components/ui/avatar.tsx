@@ -7,7 +7,7 @@ import { cva, type VariantProps } from "class-variance-authority"
 import { cn } from "@/lib/utils"
 
 const avatarVariants = cva(
-  "relative flex shrink-0 items-center justify-center overflow-hidden has-data-[slot=avatar-badge]:overflow-visible bg-[var(--hui-color-background-neutral-secondary)] text-[var(--hui-color-foreground-base-primary)] [--fallback-font-size:calc(var(--hui-space-9,32px)*0.4)] [--fallback-letter-spacing:0.03em] outline-[0.5px] outline-[var(--hui-color-overlay-base-a2)] outline-offset-[-0.5px] select-none",
+  "relative flex shrink-0 items-center justify-center overflow-hidden has-data-[slot=avatar-badge]:overflow-visible bg-[var(--hui-color-background-neutral-secondary)] text-[var(--hui-color-foreground-base-primary)] [--fallback-font-size:calc(var(--hui-space-9,32px)*0.4)] [--fallback-letter-spacing:0.03em] outline-1 outline-[var(--hui-color-overlay-base-a2)] outline-offset-[-1px] select-none",
   {
     variants: {
       variant: {
@@ -39,7 +39,7 @@ const avatarVariants = cva(
         "1": "size-[var(--hui-space-5,16px)] [--fallback-font-size:calc(var(--hui-space-5,16px)*0.4)] [--fallback-letter-spacing:0.05em]",
         "2": "size-[var(--hui-space-6,20px)] [--fallback-font-size:calc(var(--hui-space-6,20px)*0.4)] [--fallback-letter-spacing:0.05em]",
         "3": "size-[var(--hui-space-7,24px)] [--fallback-font-size:calc(var(--hui-space-7,24px)*0.4)] [--fallback-letter-spacing:0.04em]",
-        "4": "size-[var(--hui-space-8,28px)] [--fallback-font-size:calc(var(--hui-space-8,28px)*0.35)] [--fallback-letter-spacing:0.04em]",
+        "4": "size-[var(--hui-space-8,28px)] [--fallback-font-size:calc(var(--hui-space-8,28px)*0.4)] [--fallback-letter-spacing:0.04em]",
         "5": "size-[var(--hui-space-9,32px)] [--fallback-font-size:calc(var(--hui-space-9,32px)*0.4)] [--fallback-letter-spacing:0.03em]",
         "6": "size-[var(--hui-space-10,40px)] [--fallback-font-size:calc(var(--hui-space-10,40px)*0.35)] [--fallback-letter-spacing:0.02em]",
         "7": "size-[var(--hui-space-11,48px)] [--fallback-font-size:calc(var(--hui-space-11,48px)*0.35)] [--fallback-letter-spacing:0.01em]",
@@ -77,7 +77,7 @@ const avatarVariants = cva(
         variant: "solid",
         color: "mint",
         className:
-          "bg-[var(--hui-color-background-success-emphasis)] text-[var(--hui-color-foreground-success-emphasis)]",
+          "bg-[color-mix(in_oklch,var(--hui-color-background-success-emphasis)_82%,black)] text-white",
       },
       {
         variant: "solid",
@@ -263,7 +263,7 @@ function AvatarFallback({
     <AvatarPrimitive.Fallback
       data-slot="avatar-fallback"
       className={cn(
-        "flex size-full items-center justify-center rounded-[inherit] [font-size:var(--fallback-font-size)] [font-weight:var(--hui-font-weight-medium)] [letter-spacing:var(--fallback-letter-spacing,0.03em)] leading-none",
+        "flex size-full items-center justify-center rounded-[inherit] [font-size:var(--fallback-font-size)] [font-weight:var(--hui-font-weight-semibold)] [letter-spacing:var(--fallback-letter-spacing,0.03em)] leading-none tabular-nums",
         className
       )}
       {...props}
@@ -302,7 +302,7 @@ function AvatarGroupCount({ className, ...props }: React.ComponentProps<"span">)
     <span
       data-slot="avatar-group-count"
       className={cn(
-        "relative inline-flex size-[var(--hui-space-9,32px)] shrink-0 items-center justify-center rounded-[var(--hui-radius-full)] border border-[var(--hui-color-background-base-primary)] bg-[var(--hui-color-background-neutral-secondary)] [font-size:calc(var(--hui-space-9,32px)*0.4)] [font-weight:var(--hui-font-weight-medium)] [letter-spacing:0.03em] leading-none text-[var(--hui-color-foreground-base-primary)] [&_svg]:size-4",
+        "relative inline-flex size-[var(--hui-space-9,32px)] shrink-0 items-center justify-center rounded-[var(--hui-radius-full)] border border-[var(--hui-color-background-base-primary)] bg-[var(--hui-color-background-neutral-secondary)] [font-size:calc(var(--hui-space-9,32px)*0.4)] [font-weight:var(--hui-font-weight-semibold)] [letter-spacing:0.03em] leading-none text-[var(--hui-color-foreground-base-primary)] [&_svg]:size-4",
         className
       )}
       {...props}

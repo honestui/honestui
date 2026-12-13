@@ -367,7 +367,7 @@ export function FilterBar({
         {...rootProps}
         data-slot="filter-bar-root"
         data-mode={mode}
-        className={cn("flex w-full min-w-0 items-center", className)}
+        className={cn("@container/filters flex w-full min-w-0 items-center", className)}
       >
         {children ?? (
           <FilterBarDefaultSurface
@@ -432,7 +432,7 @@ function FilterBarDefaultSurface({
   )
 
   return (
-    <div className="flex w-full min-w-0 items-center gap-1.5">
+    <div className="flex w-full min-w-0 items-center gap-1.5 @max-[15rem]/filters:flex-wrap">
       {isNarrow ? (
         <Sheet
           open={controller.open}
@@ -492,7 +492,7 @@ const FILTER_ROW_CONTROL_CLASS =
 
 const FILTER_TRIGGER_CLASS = cn(
   FILTER_ROW_CONTROL_CLASS,
-  "shrink-0 gap-1.5 px-2.5 shadow-none"
+  "shrink-0 gap-1 px-2 shadow-none"
 )
 
 const CHIP_SURFACE_CLASS =
@@ -501,7 +501,7 @@ const CHIP_SURFACE_CLASS =
 const OVERFLOW_INDICATOR_CLASS = cn(
   FILTER_ROW_CONTROL_CLASS,
   CHIP_SURFACE_CLASS,
-  "inline-flex shrink-0 items-center justify-center px-2.5 tabular-nums text-[var(--hui-color-foreground-base-secondary)] [font-weight:var(--hui-font-weight-medium)]"
+  "inline-flex shrink-0 items-center justify-center px-1.5 tabular-nums text-[var(--hui-color-foreground-base-secondary)] [font-weight:var(--hui-font-weight-medium)]"
 )
 
 /**
@@ -612,6 +612,12 @@ function FilterBarChipsRow({
     })
 
     observer.observe(container)
+    if (trailingRef.current) observer.observe(trailingRef.current)
+    // Font loading and translated labels can change the chip widths
+    // without changing the width of the surrounding toolbar.
+    for (const chip of list.querySelectorAll("[data-chip-slot], [data-overflow-measure]")) {
+      observer.observe(chip)
+    }
 
     return () => {
       observer.disconnect()
@@ -638,7 +644,7 @@ function FilterBarChipsRow({
       ref={containerRef}
       data-slot="filter-bar-values"
       className={cn(
-        "relative flex min-w-0 flex-1 items-center gap-1.5",
+        "relative flex min-w-0 flex-1 items-center gap-1.5 @max-[15rem]/filters:basis-full",
         collapsed ? "flex-nowrap overflow-hidden" : "flex-wrap",
         className
       )}
@@ -665,6 +671,7 @@ function FilterBarChipsRow({
               aria-hidden={isChipHidden || undefined}
               className={cn(
                 "min-w-0",
+                !isWrap && "shrink-0",
                 isChipHidden &&
                   "pointer-events-none absolute top-0 left-0 invisible"
               )}
@@ -749,7 +756,7 @@ export function FilterBarChip({
       <button
         type="button"
         data-slot="filter-bar-chip-open"
-        className="flex min-w-6 cursor-pointer items-center gap-(--hui-space-2) truncate bg-transparent pl-2.5 pr-1.5 text-left outline-none motion-safe:[transition:background-color_var(--hui-duration-fast)_var(--hui-ease-out)] hover:bg-[var(--hui-color-background-base-primary-hover)] focus-visible:[outline:var(--hui-focus-ring)] focus-visible:[outline-offset:-2px] disabled:cursor-not-allowed"
+        className="flex min-w-6 cursor-pointer items-center gap-(--hui-space-2) truncate bg-transparent ps-2 pe-1 text-start outline-none motion-safe:[transition:background-color_var(--hui-duration-fast)_var(--hui-ease-out)] hover:bg-[var(--hui-color-background-base-primary-hover)] focus-visible:[outline:var(--hui-focus-ring)] focus-visible:[outline-offset:-2px] disabled:cursor-not-allowed"
         onClick={() => openPanel({ focusKey: definition.key })}
         disabled={isDisabled}
       >
@@ -762,7 +769,7 @@ export function FilterBarChip({
         {valueText ? (
           <span
             data-slot="filter-bar-chip-value"
-            className="truncate tabular-nums text-[var(--hui-color-foreground-base-primary)] [font-weight:var(--hui-font-weight-medium)]"
+            className="truncate text-[var(--hui-color-foreground-base-primary)] [font-weight:var(--hui-font-weight-medium)]"
           >
             {" "}
             {valueText}
@@ -773,7 +780,7 @@ export function FilterBarChip({
         aria-hidden
         className="my-(--hui-space-3) w-[0.5px] shrink-0 bg-[var(--hui-color-border-base-secondary)]"
       />
-      <span className="flex shrink-0 items-center px-[3px]">
+      <span className="flex shrink-0 items-center px-px">
       <button
         type="button"
         data-slot="filter-bar-chip-remove"
@@ -892,7 +899,7 @@ function FilterBarClearAction({ className }: { className?: string }) {
       size="sm"
       className={cn(
         FILTER_ROW_CONTROL_CLASS,
-        "shrink-0 px-2.5 text-[var(--hui-color-foreground-base-secondary)] [font-weight:var(--hui-font-weight-regular)] hover:text-[var(--hui-color-foreground-base-primary)]",
+        "shrink-0 px-1.5 text-[var(--hui-color-foreground-base-secondary)] [font-weight:var(--hui-font-weight-regular)] hover:text-[var(--hui-color-foreground-base-primary)]",
         className
       )}
       onClick={(event) => {

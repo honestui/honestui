@@ -59,7 +59,7 @@ import { Badge } from "@/components/ui/badge";
 
 <ForHtml>
 
-Set the look with `data-variant` and the height with `data-size`.
+Use `data-variant` for color, `data-appearance` for the surface, and `data-size` for height. Add `data-dot` for a leading dot.
 
 </ForHtml>
 
@@ -96,7 +96,7 @@ Add hidden text so a screen reader hears "12 unread" instead of "12".
 
 ### In a list
 
-Quiet badges hold details, and colored badges hold the status people are looking for.
+Use a plain badge for a status in a dense row. The dot helps people follow the status column. Keep the label so color is never the only cue.
 
 <ComponentPreview name="badge-release-status" previewClassName="h-auto" />
 
@@ -186,6 +186,8 @@ A plain badge cannot be reached with the keyboard. A real link can, and it opens
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
 | `variant` | `"default" \| "secondary" \| "outline" \| "info" \| "success" \| "warning" \| "error" \| "destructive"` | `"default"` | Look and meaning. See [Variants](#variants). |
+| `appearance` | `"soft" \| "outline" \| "plain"` | `"soft"` | Keep the status color with a tinted surface, an outline, or just the text. The plain option removes the horizontal padding. |
+| `dot` | `boolean` | `false` | Draw a decorative dot in the label color. |
 | `size` | `"sm" \| "default" \| "lg"` | `"default"` | 18px, 22px, or 28px tall. |
 | `render` | `ReactElement` or function | `span` | The element to render instead, such as a link. |
 

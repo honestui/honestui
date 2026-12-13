@@ -43,7 +43,7 @@ export default function PaginationDemo() {
   });
 
   return (
-    <Pagination aria-label="Project results">
+    <Pagination className="@container" aria-label="Project results">
       <PaginationContent className="flex-wrap justify-center">
         <PaginationItem>
           {page === 1 ? (
@@ -53,7 +53,7 @@ export default function PaginationDemo() {
           )}
         </PaginationItem>
         {visiblePages(page).map((item) => (
-          <PaginationItem key={item}>
+          <PaginationItem key={item} className={typeof item === "number" && (item === page || Math.abs(item - page) === 1) ? undefined : "hidden @min-[23rem]:block"}>
             {typeof item === "number" ? (
               <PaginationLink
                 {...linkTo(item)}

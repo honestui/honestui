@@ -1,14 +1,18 @@
 "use client";
 
 import * as React from "react";
-import { ArrowUpRight, Monitor, Smartphone } from "honestui/icons";
+import { ArrowUpRight, Monitor, Smartphone, Tablet } from "honestui/icons";
 
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
-type Device = "desktop" | "mobile";
+const devices = {
+  desktop: { label: "Desktop", icon: Monitor, width: 1280 },
+  tablet: { label: "Tablet", icon: Tablet, width: 768 },
+  mobile: { label: "Mobile", icon: Smartphone, width: 390 },
+} as const;
+type Device = keyof typeof devices;
 
-const WIDTH: Record<Device, number> = { desktop: 1280, mobile: 390 };
 // A guard against a runaway measurement; real blocks stay well under it.
 const MAX_HEIGHT = 6000;
 
@@ -18,7 +22,7 @@ interface BlockPreviewFrameProps {
   /** The plain preview first, then one for each state. */
   views: { label: string; href: string }[];
   /** The viewport a screen-filling block is drawn in; taller content still grows the frame. */
-  fixedHeight?: Record<Device, number>;
+  fixedHeight?: { desktop: number; mobile: number; tablet?: number };
 }
 
 /**
@@ -104,9 +108,9 @@ export function BlockPreviewFrame({ title, views, fixedHeight, actions }: BlockP
   }, [measure, settleSoon]);
   React.useEffect(() => () => observerRef.current?.disconnect(), []);
 
-  const width = WIDTH[device];
+  const width = devices[device].width;
   const scale = column ? Math.min(1, column / width) : 1;
-  const fixed = fixedHeight?.[device];
+  const fixed = fixedHeight?.[device] ?? fixedHeight?.desktop;
   const content = measured[key];
   const natural = fixed
     ? Math.max(fixed, content ?? 0)
@@ -122,18 +126,19 @@ export function BlockPreviewFrame({ title, views, fixedHeight, actions }: BlockP
             aria-label={`${title} preview size`}
             className="inline-flex gap-0.5 rounded-[var(--hui-radius-2)] bg-[var(--hui-color-background-neutral-primary)] p-0.5"
           >
-            {(["desktop", "mobile"] as const).map((option) => {
-              const Icon = option === "desktop" ? Monitor : Smartphone;
+            {(Object.keys(devices) as Device[]).map((option) => {
+              const { icon: Icon, label, width } = devices[option];
               return (
                 <button
                   key={option}
                   type="button"
+                  title={`${label} · ${width}px`}
                   aria-pressed={device === option}
                   onClick={() => setDevice(option)}
-                  className="relative inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-[calc(var(--hui-radius-2)-2px)] border-0 bg-transparent px-3 text-[0.8125rem] font-medium text-[var(--hui-color-foreground-base-secondary)] outline-none hover:text-[var(--hui-color-foreground-base-primary)] focus-visible:[outline:var(--hui-focus-ring)] aria-pressed:bg-[var(--hui-color-background-raised,var(--hui-color-background-overlay))] aria-pressed:text-[var(--hui-color-foreground-base-primary)] aria-pressed:shadow-[var(--hui-shadow-key,var(--hui-shadow-feather))] pointer-coarse:h-11"
+                  className="relative inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-[calc(var(--hui-radius-2)-2px)] border-0 bg-transparent px-2 sm:px-3 text-[0.8125rem] font-medium text-[var(--hui-color-foreground-base-secondary)] outline-none hover:text-[var(--hui-color-foreground-base-primary)] focus-visible:[outline:var(--hui-focus-ring)] aria-pressed:bg-[var(--hui-color-background-raised,var(--hui-color-background-overlay))] aria-pressed:text-[var(--hui-color-foreground-base-primary)] aria-pressed:shadow-[var(--hui-shadow-key,var(--hui-shadow-feather))] pointer-coarse:h-11"
                 >
-                  <Icon aria-hidden="true" className="size-3.5" />
-                  {option === "desktop" ? "Desktop" : "Mobile"}
+                  <Icon aria-hidden="true" className="hidden size-3.5 sm:block" />
+                  {label}
                 </button>
               );
             })}
@@ -150,7 +155,7 @@ export function BlockPreviewFrame({ title, views, fixedHeight, actions }: BlockP
                   type="button"
                   aria-pressed={view === index}
                   onClick={() => setView(index)}
-                  className="inline-flex h-8 cursor-pointer items-center rounded-[calc(var(--hui-radius-2)-2px)] border-0 bg-transparent px-3 text-[0.8125rem] font-medium text-[var(--hui-color-foreground-base-secondary)] outline-none hover:text-[var(--hui-color-foreground-base-primary)] focus-visible:[outline:var(--hui-focus-ring)] aria-pressed:bg-[var(--hui-color-background-raised,var(--hui-color-background-overlay))] aria-pressed:text-[var(--hui-color-foreground-base-primary)] aria-pressed:shadow-[var(--hui-shadow-key,var(--hui-shadow-feather))] pointer-coarse:h-11"
+                  className="inline-flex h-8 cursor-pointer items-center rounded-[calc(var(--hui-radius-2)-2px)] border-0 bg-transparent px-2 sm:px-3 text-[0.8125rem] font-medium text-[var(--hui-color-foreground-base-secondary)] outline-none hover:text-[var(--hui-color-foreground-base-primary)] focus-visible:[outline:var(--hui-focus-ring)] aria-pressed:bg-[var(--hui-color-background-raised,var(--hui-color-background-overlay))] aria-pressed:text-[var(--hui-color-foreground-base-primary)] aria-pressed:shadow-[var(--hui-shadow-key,var(--hui-shadow-feather))] pointer-coarse:h-11"
                 >
                   {option.label}
                 </button>

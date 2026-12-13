@@ -8,8 +8,8 @@ import {
 
 export default function CollapsibleReleaseNotes() {
   return (
-    <Collapsible className="w-full max-w-md rounded-sm border-[0.5px] p-4" defaultOpen>
-      <CollapsibleTrigger className="flex w-full items-center justify-between text-sm font-medium motion-safe:[&_svg]:transition-transform data-panel-open:[&_svg]:rotate-180">
+    <Collapsible className="w-full max-w-md rounded-xl border bg-background p-4 shadow-[var(--hui-shadow-soft)]" defaultOpen>
+      <CollapsibleTrigger className="flex w-full items-center justify-between text-sm font-semibold motion-safe:[&_svg]:transition-transform data-panel-open:[&_svg]:rotate-180">
         What changed in version 2.4
         <ChevronDownIcon aria-hidden="true" className="size-4" />
       </CollapsibleTrigger>

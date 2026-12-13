@@ -36,21 +36,24 @@ const chartConfig = {
   },
 } satisfies ChartConfig;
 
+const generated = chartData.reduce((sum, row) => sum + row.generated, 0);
+const forecast = chartData.reduce((sum, row) => sum + row.forecast, 0);
+const mwh = (value: number) => `${value.toLocaleString("en-US")} MWh`;
 const STATS = [
   {
-    key: "month",
+    key: "generated",
     label: "Generated this year",
-    value: "6,975 MWh",
-    delta: "+29.7%",
+    value: mwh(generated),
+    delta: forecast ? `${generated >= forecast ? "+" : ""}${((generated / forecast - 1) * 100).toFixed(1)}%` : "—",
     sub: "against forecast",
     swatch: "bg-[#f97316] dark:bg-[#fb923c]",
   },
   {
-    key: "year",
+    key: "forecast",
     label: "Forecast for the year",
-    value: "5,376 MWh",
-    delta: "1,599 MWh",
-    sub: "less than generated",
+    value: mwh(forecast),
+    delta: mwh(Math.abs(generated - forecast)),
+    sub: generated < forecast ? "above output" : "below output",
     swatch: "bg-[#0891b2] dark:bg-[#22d3ee]",
   },
 ];
@@ -93,8 +96,8 @@ export function PayoutsLineChart() {
             <span className="text-primary text-xl leading-6 font-semibold tracking-tight sm:text-2xl sm:leading-8">
               {value}
             </span>
-            <span className="flex items-center gap-1.5 text-[10px] leading-3.5 sm:text-[11px] sm:leading-normal">
-              <span className="font-medium text-emerald-500">{delta}</span>
+            <span className="flex flex-wrap items-baseline gap-x-1.5 gap-y-0.5 text-[10px] leading-3.5 sm:text-[11px] sm:leading-normal">
+              <span className="font-medium whitespace-nowrap text-emerald-700 dark:text-emerald-400">{delta}</span>
               <span className="text-muted-foreground">{sub}</span>
             </span>
           </div>

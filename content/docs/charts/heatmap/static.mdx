@@ -101,7 +101,9 @@ A gray grid holds the space while data arrives. Match its shape to your data wit
 
 ## Accessibility
 
-Screen readers hear one name for the whole chart, so pass an `ariaLabel` that states the main finding and provide a table for individual values. The tooltip, the adjustable legend, and `onCellClick` need a pointer. Choose colors that get steadily lighter or darker.
+Screen readers hear one name for the whole chart, so pass an `ariaLabel` that states the main finding and provide a table for individual values. Provide keyboard controls for adjusting the legend and selecting cells if your app supports these actions. Choose colors that get steadily lighter or darker.
+
+With a tooltip, Tab focuses the plot. Use the arrow keys to inspect values, Home and End to jump to the first and last, and Escape to close the tooltip. Screen readers announce the formatted value.
 
 ## API reference
 

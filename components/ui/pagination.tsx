@@ -16,7 +16,7 @@ function Pagination({ className, ...props }: React.ComponentProps<"nav">) {
       role="navigation"
       aria-label="Pagination"
       data-slot="pagination"
-      className={cn("mx-auto flex w-full justify-center", className)}
+      className={cn("mx-auto flex w-full min-w-0 justify-center", className)}
       {...props}
     />
   )
@@ -30,7 +30,7 @@ function PaginationContent({
     <ul
       data-slot="pagination-content"
       className={cn(
-        "m-0 flex list-none flex-row items-center gap-1 p-0",
+        "m-0 flex min-w-0 list-none flex-row flex-wrap items-center justify-center gap-1 p-0",
         className
       )}
       {...props}
@@ -65,14 +65,19 @@ function PaginationLink({
 }: PaginationLinkProps) {
   const defaultProps = {
     "aria-current": isActive ? ("page" as const) : undefined,
+    // A disabled boundary without an href loses the anchor's native role.
+    role: !render && !props.href && (props["aria-disabled"] === true || props["aria-disabled"] === "true")
+      ? "link"
+      : undefined,
     "data-slot": "pagination-link",
     "data-active": isActive,
     // A rendered element such as a router Link keeps the button styling.
     className: cn(
       buttonVariants({
-        variant: isActive ? "secondary" : "ghost",
+        variant: isActive ? "default" : "ghost",
         size,
       }),
+      "tabular-nums aria-disabled:cursor-not-allowed aria-disabled:text-[var(--hui-color-foreground-base-tertiary)] aria-disabled:hover:bg-transparent aria-disabled:active:scale-100",
       className
     ),
   }

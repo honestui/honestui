@@ -237,7 +237,7 @@ export function CtaGlobe({
                             dimmed && "opacity-55"
                           )}
                         >
-                          <span className="flex w-full items-center gap-2.5 text-[1rem] leading-6 tracking-[-0.011em] text-(--mkt-ink) [font-weight:500]">
+                          <span className="flex w-full flex-wrap items-center gap-x-2.5 gap-y-0.5 text-[1rem] leading-6 tracking-[-0.011em] text-(--mkt-ink) [font-weight:500]">
                             <span
                               aria-hidden="true"
                               className={cn(
@@ -247,7 +247,7 @@ export function CtaGlobe({
                             />
                             {place.name}
                             {place.timeZone && (
-                              <span className="ms-auto text-[0.9375rem] tabular-nums text-(--mkt-ink-soft) [font-weight:400]">
+                              <span className="ms-auto max-[380px]:ms-[1.125rem] max-[380px]:w-full text-[0.9375rem] tabular-nums text-(--mkt-ink-soft) [font-weight:400]">
                                 {localTime(now, place.timeZone) ?? (
                                   <span className="invisible">00:00</span>
                                 )}

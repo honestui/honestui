@@ -1,5 +1,6 @@
 "use client";
 
+import { ShaderContainerStyle, ShaderStill } from "./shader-container";
 import React, { useRef } from "react";
 import {
   CORE_UNIFORMS,
@@ -87,7 +88,7 @@ float fadeMask(vec2 uv) {
     vec2 edge = min(uv, 1.0 - uv);
     return smoothstep(0.0, 0.18, edge.x) * smoothstep(0.0, 0.18, edge.y);
   }
-  if (uFade < 3.5) return smoothstep(1.0, 0.25, uv.y);
+  if (uFade < 3.5) return (1.0 - smoothstep(0.25, 1.0, uv.y));
   return smoothstep(0.0, 0.75, uv.y);
 }
 
@@ -184,6 +185,11 @@ export function DotGrid({
       ref={containerRef}
       className={effectContainerClass(className)}
     >
+      <ShaderContainerStyle />
+      <ShaderStill style={{
+        color, opacity,
+        background: `radial-gradient(circle, currentColor ${dotSize / 2}px, transparent ${dotSize / 2 + 0.5}px) center / ${gap}px ${gap}px`,
+      }} />
       {children ? <div className="relative z-10 size-full">{children}</div> : null}
     </div>
   );

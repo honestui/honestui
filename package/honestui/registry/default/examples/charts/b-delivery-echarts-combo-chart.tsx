@@ -30,7 +30,7 @@ export function DeliveryComboChart() {
     <div className="flex h-full w-full flex-col p-4">
       <div className="flex items-start justify-between gap-5">
         <div>
-          <p className="text-primary text-base font-medium tracking-tight sm:text-lg">Faster and steadier</p>
+          <p className="text-primary text-base font-semibold tracking-tight sm:text-lg">Faster and steadier</p>
           <p className="text-muted-foreground mt-0.5 text-xs">Releases by week</p>
         </div>
         <div className="grid shrink-0 grid-cols-2 gap-4 text-right sm:gap-6">

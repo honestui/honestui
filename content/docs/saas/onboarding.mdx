@@ -30,7 +30,7 @@ The Documents page before anything is in it. A drop zone sits where rows will ap
 | Best for | A new workspace's first visit to its main list, when an empty table would say nothing. |
 | Content | The sample document, the templates on the shelf, the approvers an upload is sent to, and the people with their avatar tints. Rows use the same document marks, stage glyphs and approver stacks as the documents table, so the page turns into the real list as it fills. |
 | Optional | `onFilesAdded` receives the files to upload, `onSend` the draft being sent, `onInvite` the email. Any step in the rail can be opened out of order. |
-| States | Dragging a file over the page marks a landing slot in Draft. Uploads show progress, then settle into Draft with a Send button; sending moves the row to In review. Wrong type or over 25 MB shows an error under the drop zone. The sample can be reminded or removed. A used template tints its tile, stamps its page Draft and reads In Draft; the shelf stays under the table, retitled Or start from a template. Only stages holding a document are shown. The invite field validates its email. Every change is announced. Reduced motion skips the arrival and upload animation. Below 1280px the rail moves above the list and shows only the next step; phones keep the name, status and actions per row. |
+| States | Dragging a file over the page marks a landing slot in Draft. Uploads show progress, then settle into Draft with a Send button; sending moves the row to In review. Empty files, duplicates, unsupported extensions and files larger than 25 MB show an error. Valid files in the batch still go through. Return a promise from each handler to advance its step only after success. The sample can be reminded or removed. A used template tints its tile, stamps its page Draft and reads In Draft; the shelf stays under the table, retitled Or start from a template. Only stages holding a document are shown. The invite field validates its email. Every change is announced. Reduced motion skips the arrival and upload animation. Below 1280px the rail moves above the list and shows only the next step; phones keep the name, status and actions per row. |
 
 ## Usage
 
@@ -56,6 +56,7 @@ Props you leave out keep the example data. Every block also takes `className`.
   <ApiRow name="people" type='SetupPerson[]'>People in the drawing, with the tint of their initials.</ApiRow>
   <ApiRow name="me" type='string'>The person setting up. They send the requests in the drawing.</ApiRow>
   <ApiRow name="today" type='string'>ISO date the drawing treats as today. Reminders count from it.</ApiRow>
+  <ApiRow name="inviteHref" type='string'>Link to team invitations after workspace creation. Omit it to hide the action.</ApiRow>
   <ApiRow name="onSubmit" type='(values) => void | Promise<void>'>Called with the settings when the workspace is created.</ApiRow>
   <ApiRow name="onBack" type='() => void'>Shows a Back button that calls this.</ApiRow>
   <ApiRow name="className" type='string'>Classes for the root.</ApiRow>
@@ -71,8 +72,8 @@ Props you leave out keep the example data. Every block also takes `className`.
   <ApiRow name="people" type='FirstRunPerson[]'>People who can approve, with the tint of their initials.</ApiRow>
   <ApiRow name="me" type='string'>The signed-in person, for "Waiting on me" and "You are drafting".</ApiRow>
   <ApiRow name="today" type='string'>ISO date the page treats as today.</ApiRow>
-  <ApiRow name="onFilesAdded" type='(files: File[]) => void'>Called with each accepted file. Upload it here.</ApiRow>
-  <ApiRow name="onSend" type='(document: FirstRunDocument) => void'>Called when a draft is sent for approval.</ApiRow>
-  <ApiRow name="onInvite" type='(email: string) => void'>Called when someone sends an invite from the checklist.</ApiRow>
+  <ApiRow name="onFilesAdded" type='(files: File[]) => void | Promise<void>'>Upload the accepted files as one batch. Reject to leave the list unchanged.</ApiRow>
+  <ApiRow name="onSend" type='(document: FirstRunDocument) => void | Promise<void>'>Send a draft for approval. Reject to keep it in Draft.</ApiRow>
+  <ApiRow name="onInvite" type='(email: string) => void | Promise<void>'>Send a checklist invitation. Reject to keep the email ready for another attempt.</ApiRow>
   <ApiRow name="className" type='string'>Classes for the root.</ApiRow>
 </ApiTable>

@@ -136,10 +136,11 @@ function RecommendationCard({
 
   return (
     <div
+      data-hui-ai=""
       data-slot="recommendation-card"
       data-phase={phase}
       className={cn(
-        "w-full min-w-0 overflow-hidden rounded-[var(--hui-radius-4)] border-[0.5px] border-[var(--hui-color-border-base-primary)] bg-[var(--hui-color-background-base-primary)] text-[var(--hui-color-foreground-base-primary)] shadow-[var(--hui-shadow-feather)]",
+        "w-full min-w-0 overflow-hidden rounded-[var(--hui-radius-4)] border-[0.5px] border-[var(--hui-color-border-base-secondary)] bg-[var(--hui-color-background-panel,var(--hui-color-background-base-primary))] text-[var(--hui-color-foreground-base-primary)] shadow-[var(--hui-shadow-soft)]",
         regularText,
         className
       )}
@@ -147,7 +148,7 @@ function RecommendationCard({
     >
       <Collapsible>
         <div className="flex flex-col gap-[var(--hui-space-2)] p-[var(--hui-space-5)]">
-          <p className="m-0 break-words [font-weight:var(--hui-font-weight-medium)]">{title}</p>
+          <p className="m-0 text-pretty [overflow-wrap:anywhere] [font-size:var(--hui-font-size-large,16px)] [font-weight:var(--hui-font-weight-semibold)] [letter-spacing:-0.022em] [line-height:22px]">{title}</p>
           <div aria-live="polite" className="break-words text-[var(--hui-color-foreground-base-secondary)]">
             {selected.body}
           </div>

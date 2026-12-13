@@ -12,7 +12,9 @@ export interface ReplicateWordmarkProps extends React.SVGProps<SVGSVGElement> {
 }
 
 export const ReplicateWordmark = React.forwardRef<SVGSVGElement, ReplicateWordmarkProps>(
-  ({ size = 24, className = '', ...props }, ref) => (
+  ({ size = 24, className = '', ...props }, ref) => {
+    const uid = React.useId();
+    return (
     <svg
       ref={ref}
       width={size}
@@ -23,7 +25,7 @@ export const ReplicateWordmark = React.forwardRef<SVGSVGElement, ReplicateWordma
       xmlns="http://www.w3.org/2000/svg" 
       {...props}
     >
-      <g clipPath="url(#clip0_2011_438)">
+      <g clipPath={`url(#${uid}-clip0_2011_438)`}>
 <path d="M24.9296 8.0249C27.861 8.0249 30.3249 9.9499 30.3249 13.5249C30.3249 13.7624 30.3249 13.9624 30.2996 14.3249H21.4928C21.6065 16.1374 23.0848 17.3374 24.9422 17.3374C26.509 17.3374 27.5577 16.6249 28.139 15.6499L30.0216 16.9749C29.0108 18.5499 27.2671 19.5499 24.917 19.5499C21.518 19.5499 19.0668 17.1624 19.0668 13.7874C19.0794 10.5249 21.5307 8.0249 24.9296 8.0249ZM21.6191 12.5374H27.8484C27.583 10.9374 26.2816 10.0749 24.8411 10.0749C23.4007 10.0749 21.9476 10.8999 21.6191 12.5374Z" fill="currentColor"/>
 <path d="M32.8267 8.2374H35.2906V9.7249C35.9224 8.8374 37.287 8.0249 38.8917 8.0249C41.9621 8.0249 44.287 10.6124 44.287 13.7874C44.287 16.9499 41.9621 19.5499 38.8917 19.5499C37.2744 19.5499 35.9098 18.7249 35.2906 17.8374V23.9499H32.8267V8.2374ZM38.4495 10.2374C36.4531 10.2374 35.0885 11.7874 35.0885 13.7874C35.0885 15.7874 36.4531 17.3374 38.4495 17.3374C40.4206 17.3374 41.7852 15.7874 41.7852 13.7874C41.7852 11.7874 40.4206 10.2374 38.4495 10.2374Z" fill="currentColor"/>
 <path d="M49.2654 2.69995H46.8015V19.3125H49.2654V2.69995Z" fill="currentColor"/>
@@ -37,12 +39,13 @@ export const ReplicateWordmark = React.forwardRef<SVGSVGElement, ReplicateWordma
 <path d="M99.5415 8.0249C102.473 8.0249 104.937 9.9499 104.937 13.5249C104.937 13.7624 104.937 13.9624 104.912 14.3249H96.1047C96.2184 16.1374 97.6968 17.3374 99.5542 17.3374C101.121 17.3374 102.17 16.6249 102.751 15.6499L104.634 16.9749C103.623 18.5499 101.879 19.5499 99.5289 19.5499C96.13 19.5499 93.6787 17.1624 93.6787 13.7874C93.704 10.5249 96.1426 8.0249 99.5415 8.0249ZM96.2311 12.5374H102.46C102.195 10.9374 100.894 10.0749 99.4531 10.0749C98.0253 10.0749 96.5722 10.8999 96.2311 12.5374Z" fill="currentColor"/>
 </g>
 <defs>
-<clipPath id="clip0_2011_438">
+<clipPath id={`${uid}-clip0_2011_438`}>
 <rect width="105" height="24" fill="currentColor"/>
 </clipPath>
 </defs>
     </svg>
-  )
+    );
+  }
 );
 
 ReplicateWordmark.displayName = "ReplicateWordmark";

@@ -30,7 +30,7 @@ const defaults: SignalGridSettings = {
   cellSize: 48,
   lineWidth: 1,
   color: "currentColor",
-  opacity: 0.12,
+  opacity: 0.2,
   signalColor: "#3b82f6",
   signalLength: 140,
   density: 0.4,

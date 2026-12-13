@@ -1,7 +1,5 @@
 "use client"
 
-import "@/package/honestui/src/density.css"
-
 import { useTheme } from "next-themes"
 import {
   createContext,

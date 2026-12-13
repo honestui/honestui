@@ -2,9 +2,9 @@
 
 import {
   ChartIcons,
-  escapeHtml,
   tooltipIndicatorHtml,
   tooltipRow,
+  ChartCanvas,
   tooltipShell,
   type TooltipRoundness,
   type TooltipVariant,
@@ -24,6 +24,7 @@ import {
 } from "react";
 import {
   buildChartCss,
+  observeChartTheme,
   colorVar,
   getColorsCount,
   resolveColors,
@@ -50,7 +51,7 @@ type EChartsInstance = ReturnType<typeof echarts.init>;
 type EChartsOption = ComposeOption<RadarSeriesOption | RadarComponentOption>;
 
 const REVEAL_DURATION = 800;
-const STROKE_WIDTH = 1.5;
+const STROKE_WIDTH = 2;
 const FILL_OPACITY = 0.22;
 const DIMMED_OPACITY = 0.18;
 const FALLBACK_COLOR = "rgba(120, 120, 120, 1)";
@@ -226,12 +227,20 @@ function layoutPercents(legend: LegendSlot): { cy: number; radius: number } {
   return { cy: legend.verticalAlign === "top" ? 55 : 45, radius: 64 };
 }
 
-function geometryFor(width: number, height: number, legend: LegendSlot): Geometry {
+function geometryFor(width: number, height: number, legend: LegendSlot, labels: string[]): Geometry {
   const { cy, radius } = layoutPercents(legend);
+  let r = ((Math.min(width, height) / 2) * radius) / 100;
+  // Only axes on the sides need horizontal clearance. Use the longest line of each formatted label.
+  labels.forEach((label, index) => {
+    const horizontal = Math.abs(Math.cos(axisAngle(index, labels.length)));
+    if (horizontal < 0.01) return;
+    const textWidth = Math.max(...label.split("\n").map((line) => line.length)) * 5.7;
+    r = Math.min(r, (width / 2 - textWidth - 3) / horizontal - 10);
+  });
   return {
     cx: width / 2,
     cy: (height * cy) / 100,
-    r: ((Math.min(width, height) / 2) * radius) / 100,
+    r: Math.max(r, Math.min(width, height) * 0.15),
   };
 }
 
@@ -249,6 +258,7 @@ type LiveState = {
   hover: {
     enabled: boolean;
     count: number;
+    labels: string[];
     legend: LegendSlot;
     set: (next: HoverState) => void;
   };
@@ -282,6 +292,11 @@ export function RadarChart<TData extends Record<string, unknown>>({
   const seriesKeys = useMemo(() => radars.map((radar) => radar.dataKey), [radars]);
   const names = useMemo(() => data.map((row) => String(row[nameKey])), [data, nameKey]);
 
+  const labels = useMemo(
+    () => axis.present && !isLoading ? names.map((name, index) => axis.tickFormatter?.(name, index) ?? name) : [],
+    [names, axis, isLoading],
+  );
+
   const [internalSelected, setInternalSelected] = useState<string | null>(defaultSelectedDataKey);
   const selected = selectedProp !== undefined ? selectedProp : internalSelected;
   const select = useCallback(
@@ -312,31 +327,34 @@ export function RadarChart<TData extends Record<string, unknown>>({
     resolved: null,
     hasRevealed: false,
     repush: () => {},
-    hover: { enabled: false, count: 0, legend, set: () => {} },
+    hover: { enabled: false, count: 0, labels: [], legend, set: () => {} },
   });
 
   useEffect(() => {
     liveRef.current.hover = {
       enabled: tooltip.present && !isLoading && names.length > 0,
       count: names.length,
+      labels,
       legend,
       set: setHover,
     };
-  }, [tooltip.present, isLoading, names.length, legend]);
+  }, [tooltip.present, isLoading, names.length, labels, legend]);
 
-  const css = useMemo(() => buildChartCss(chartId, config), [chartId, config]);
+  const css = useMemo(() => buildChartCss(chartId, config, "18rem"), [chartId, config]);
 
   const buildOption = useCallback((): EChartsOption => {
     const resolved = liveRef.current.resolved;
     if (!resolved) return {};
     const { tokens } = resolved;
-    const { cy, radius } = layoutPercents(legend);
+    const { cy } = layoutPercents(legend);
+    const chart = chartRef.current;
+    const { r } = geometryFor(chart?.getWidth() ?? 0, chart?.getHeight() ?? 0, legend, labels);
     const ringColor = withAlpha(tokens.border, 1);
     const indicatorCount = isLoading ? 6 : Math.max(names.length, 3);
 
     const radar: RadarComponentOption = {
       center: ["50%", `${cy}%`],
-      radius: `${radius}%`,
+      radius: r,
       startAngle: 90,
       clockwise: true,
       shape: grid.shape,
@@ -349,7 +367,7 @@ export function RadarChart<TData extends Record<string, unknown>>({
       axisName: {
         show: axis.present && !isLoading,
         color: tokens.mutedForeground,
-        fontSize: 10,
+        fontSize: 11,
         formatter: axis.tickFormatter
           ? (name?: string, indicator?: unknown) =>
               axis.tickFormatter!(
@@ -440,7 +458,7 @@ export function RadarChart<TData extends Record<string, unknown>>({
         };
       }),
     };
-  }, [legend, grid, rings, isLoading, names, min, scaleMax, axis, radars, selected, config, data]);
+  }, [labels, legend, grid, rings, isLoading, names, min, scaleMax, axis, radars, selected, config, data]);
 
   useEffect(() => {
     const mount = mountRef.current;
@@ -457,13 +475,13 @@ export function RadarChart<TData extends Record<string, unknown>>({
       resizeFrame = requestAnimationFrame(() => {
         resizeFrame = 0;
         chart.resize({ animation: { duration: 0 } });
+        liveRef.current.repush();
         setSize({ width: chart.getWidth(), height: chart.getHeight() });
       });
     });
     resizeObserver.observe(mount);
 
-    const themeObserver = new MutationObserver(() => liveRef.current.repush());
-    themeObserver.observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
+    const themeObserver = observeChartTheme(mount, () => liveRef.current.repush());
 
     // ECharts reports a whole radar series on hover, not one axis. The pointer's
     // angle picks the nearest axis instead, so the tooltip compares every
@@ -472,7 +490,7 @@ export function RadarChart<TData extends Record<string, unknown>>({
     const onMove = (event: { offsetX: number; offsetY: number }) => {
       const { enabled, count, legend: legendSlot, set } = liveRef.current.hover;
       if (!enabled || count === 0) return;
-      const { cx, cy, r } = geometryFor(chart.getWidth(), chart.getHeight(), legendSlot);
+      const { cx, cy, r } = geometryFor(chart.getWidth(), chart.getHeight(), legendSlot, liveRef.current.hover.labels);
       const dx = event.offsetX - cx;
       const dy = cy - event.offsetY;
       if (Math.hypot(dx, dy) > r * HOVER_REACH) {
@@ -532,7 +550,7 @@ export function RadarChart<TData extends Record<string, unknown>>({
   }, [buildOption, chartOptions, config, seriesKeys, isLoading, animation, shouldReduceMotion]);
 
   // A default index opens the tooltip on that axis, beside its outer point.
-  const geometry = geometryFor(size.width, size.height, legend);
+  const geometry = geometryFor(size.width, size.height, legend, labels);
   const resting: HoverState =
     tooltip.present && !isLoading && tooltip.defaultIndex != null && names.length > 0
       ? (() => {
@@ -561,8 +579,8 @@ export function RadarChart<TData extends Record<string, unknown>>({
           : "—";
         return tooltipRow({
           indicatorHtml: tooltipIndicatorHtml(slot.dataKey, item ? getColorsCount(item) : 1, item?.icon),
-          labelText: escapeHtml(labelOf(config, slot.dataKey)),
-          valueText: escapeHtml(value),
+          labelText: labelOf(config, slot.dataKey),
+          valueText: value,
           dimmed: selected != null && selected !== slot.dataKey ? " opacity-30" : "",
         });
       })
@@ -570,7 +588,7 @@ export function RadarChart<TData extends Record<string, unknown>>({
     const name = names[active.index] ?? "";
     const label = axis.tickFormatter ? axis.tickFormatter(name, active.index) : name;
     return tooltipShell({
-      label: escapeHtml(label),
+      label: label,
       body,
       roundness: tooltip.roundness,
       variant: tooltip.variant,
@@ -602,18 +620,24 @@ export function RadarChart<TData extends Record<string, unknown>>({
   return (
     <div
       ref={containerRef}
-      data-chart={chartId}
+      data-hui-chart="radar-chart" data-chart={chartId}
       className={`relative flex flex-col text-xs ${className ?? ""}`}
       aria-busy={isLoading}
     >
       <style dangerouslySetInnerHTML={{ __html: css }} />
       <ChartIcons config={config} />
-      <div
-        className="relative min-h-0 w-full flex-1"
-        role="img"
-        aria-label={ariaLabel ?? defaultAriaLabel}
-      >
-        <div ref={mountRef} className="h-full min-h-0 w-full" />
+      <div className="relative min-h-0 w-full flex-1">
+        <ChartCanvas
+          mountRef={mountRef}
+          chartRef={chartRef}
+          label={ariaLabel ?? defaultAriaLabel}
+          count={tooltip.present && !isLoading ? names.length : 0}
+          showPoint={(_, index) => {
+            const angle = axisAngle(index, names.length);
+            setHover({ index, x: geometry.cx + Math.cos(angle) * geometry.r, y: geometry.cy - Math.sin(angle) * geometry.r });
+          }}
+          onDismiss={() => setHover(null)}
+        />
 
         {axis.present && axis.showValues && !isLoading && size.width > 0 && (
           <svg aria-hidden className="pointer-events-none absolute inset-0 h-full w-full overflow-visible">
@@ -704,11 +728,11 @@ export function RadarChart<TData extends Record<string, unknown>>({
             initial={shouldReduceMotion ? false : { opacity: 0, scale: 0.92 }}
             animate={{ opacity: 1, scale: 1 }}
             transition={{ duration: 0.25, ease: "easeOut" }}
-            className="text-primary bg-background flex items-center justify-center gap-2 rounded-md border px-2 py-0.5 text-sm"
+            className="text-foreground bg-background flex items-center justify-center gap-2 rounded-full border border-border px-3.5 py-2 text-xs font-medium shadow-[var(--hui-shadow-soft,0_2px_6px_#0001)]"
           >
             <div
               aria-hidden
-              className={`border-border border-t-primary h-3 w-3 rounded-full border ${shouldReduceMotion ? "" : "animate-spin"}`}
+              className={`border-border border-t-[var(--hui-accent-9,currentColor)] size-3.5 rounded-full border-2 ${shouldReduceMotion ? "" : "animate-spin"}`}
             />
             <span>Loading</span>
           </motion.div>

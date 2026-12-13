@@ -1,5 +1,6 @@
 "use client";
 
+import { ShaderContainerStyle } from "./shader-container";
 import React, { useRef } from "react";
 import {
   CORE_UNIFORMS,
@@ -133,8 +134,10 @@ void main() {
   float groove = smoothstep(0.55, 1.0, abs(profile));
   color *= 1.0 - uShading * 0.42 * groove;
   color *= 1.0 - uShading * 0.12 * profile;
-  float sheen = exp(-pow((f + 0.24) / 0.09, 2.0));
-  float rim = exp(-pow((f - 0.46) / 0.025, 2.0));
+  float shoulder = (f + 0.24) / 0.09;
+  float bevel = (f - 0.46) / max(0.025, 0.65 / size);
+  float sheen = exp(-shoulder * shoulder);
+  float rim = exp(-bevel * bevel);
   color += uHighlight * (sheen * 0.22 + rim * 0.1);
   color = mix(color, vec3(luminance(color)), uFrost * 0.08);
 
@@ -186,6 +189,7 @@ export function FlutedGlass({
       ref={containerRef}
       className={effectContainerClass(className, "bg-neutral-900")}
     >
+      <ShaderContainerStyle />
       {src ? (
         <img
           src={src}

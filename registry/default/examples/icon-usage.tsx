@@ -4,8 +4,8 @@ import { Button } from "@/registry/default/ui/button"
 
 export default function IconUsage() {
   return (
-    <div className="grid gap-6">
-      <div className="flex flex-wrap items-center gap-4">
+    <div className="grid gap-5">
+      <div className="flex flex-wrap items-end gap-4 border-b pb-5">
         <Search aria-hidden="true" size={16} />
         <Search aria-hidden="true" size={20} />
         <Search aria-hidden="true" size={28} strokeWidth={1.25} />
@@ -25,7 +25,7 @@ export default function IconUsage() {
           <Trash2 aria-hidden="true" />
         </Button>
       </div>
-      <p className="flex items-center gap-2 text-sm text-[var(--hui-color-foreground-attention-primary)]">
+      <p className="flex items-center gap-2 rounded-xl bg-[var(--hui-color-background-attention-primary)] px-3 py-2.5 text-sm text-[var(--hui-color-foreground-attention-primary)]">
         <CircleAlert aria-hidden="true" size={16} />
         Your card expires next week
       </p>

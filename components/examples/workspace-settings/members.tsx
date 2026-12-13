@@ -182,15 +182,15 @@ function MemberRow({
     <TableRow className="bg-transparent! hover:bg-transparent!">
       <TableCell className={cn(CELL, "h-[62px] ps-0")}>
         <div className="flex min-w-0 items-center gap-3">
-          <Person member={member} />
+          <span className="shrink-0 max-sm:hidden"><Person member={member} /></span>
           <div className="flex min-w-0 flex-col">
-            <span className="truncate text-sm leading-5 font-medium tracking-[-0.006em] text-[var(--hui-color-foreground-base-primary)]">
+            <span className="whitespace-normal [overflow-wrap:anywhere] text-sm leading-5 font-medium tracking-[-0.006em] text-[var(--hui-color-foreground-base-primary)]">
               {member.name}
               {member.id === VIEWER_ID && (
                 <span className="font-normal text-[var(--hui-color-foreground-base-secondary)]"> (you)</span>
               )}
             </span>
-            <span className={cn("truncate", SECONDARY)}>{member.email}</span>
+            <span className={cn("whitespace-normal [overflow-wrap:anywhere]", SECONDARY)}>{member.email}</span>
           </div>
         </div>
       </TableCell>

@@ -3,7 +3,7 @@
 import React, { useEffect, useRef } from 'react';
 import { Renderer, Program, Mesh, Triangle } from 'ogl';
 import { usePrefersReducedMotion } from './use-prefers-reduced-motion';
-import { ShaderContainerStyle, shaderClass } from "./shader-container";
+import { ShaderContainerStyle, shaderClass, shaderFallback } from "./shader-container";
 
 export interface GrainientProps {
   paused?: boolean;
@@ -89,7 +89,7 @@ void mainImage(out vec4 o, vec2 C){
 
   float frequency=uWarpFrequency;
   float ws=max(uWarpStrength,0.001);
-  float amplitude=uWarpAmplitude/ws;
+  float amplitude=max(uWarpAmplitude,0.001)/ws;
   float warpTime=t*uWarpSpeed;
   tuv.x+=sin(tuv.y*frequency+warpTime)/amplitude;
   tuv.y+=sin(tuv.x*(frequency*1.5)+warpTime)/(amplitude*0.5);
@@ -107,18 +107,19 @@ void mainImage(out vec4 o, vec2 C){
   float v1=-0.3-b-s;
   vec3 layer1=mix(colDark,colOrg,S(edge0,edge1,blendX));
   vec3 layer2=mix(colOrg,colLav,S(edge0,edge1,blendX));
-  vec3 col=mix(layer1,layer2,S(v0,v1,tuv.y));
+  vec3 col=mix(layer1,layer2,1.0-S(v1,v0,tuv.y));
 
   vec2 grainUv=uv*max(uGrainScale,0.001);
   if(uGrainAnimated>0.5){grainUv+=vec2(iTime*0.05);} 
   float grain=fract(sin(dot(grainUv,vec2(12.9898,78.233)))*43758.5453);
-  col+=(grain-0.5)*uGrainAmount;
+  // Put grain after grading so contrast doesn't clip the colored grain.
+  float textureNoise=(grain-0.5)*uGrainAmount;
 
   col=(col-0.5)*uContrast+0.5;
   float luma=dot(col,vec3(0.2126,0.7152,0.0722));
   col=mix(vec3(luma),col,uSaturation);
   col=pow(max(col,0.0),vec3(1.0/max(uGamma,0.001)));
-  col=clamp(col,0.0,1.0);
+  col=clamp(col+textureNoise,0.0,1.0);
 
   o=vec4(col,1.0);
 }
@@ -174,13 +175,23 @@ const Grainient: React.FC<GrainientProps> = ({
     const container = containerRef.current;
     if (!container) return;
 
-    const renderer = new Renderer({
-      webgl: 2,
-      alpha: true,
-      antialias: false,
-      dpr: Math.min(window.devicePixelRatio || 1, 2)
-    });
+    let renderer: Renderer;
+    try {
+      renderer = new Renderer({
+        webgl: 2,
+        alpha: true,
+        antialias: false,
+        dpr: Math.min(window.devicePixelRatio || 1, 2)
+      });
+    } catch {
+      // WebGL can be unavailable in embedded browsers. Keep the CSS still.
+      return;
+    }
 
+    if (!renderer.isWebgl2) {
+      renderer.gl.getExtension("WEBGL_lose_context")?.loseContext();
+      return;
+    }
     const gl = renderer.gl;
     const canvas = gl.canvas as HTMLCanvasElement;
     canvas.setAttribute('aria-hidden', 'true');
@@ -325,6 +336,12 @@ const Grainient: React.FC<GrainientProps> = ({
   ]);
 
 
+  const palette = [color1, color2, color3];
+  const first = palette[0];
+  const middle = palette[Math.floor(palette.length / 2)];
+  const last = palette[palette.length - 1];
+  const still = shaderFallback(`radial-gradient(ellipse at 80% 20%, ${first}, transparent 65%), linear-gradient(45deg, ${last}, ${middle})`);
+
   return (
     <>
       <ShaderContainerStyle />
@@ -332,7 +349,8 @@ const Grainient: React.FC<GrainientProps> = ({
         aria-hidden="true"
         ref={containerRef}
         className={shaderClass(className)}
-        style={{ overflow: "hidden" }}
+        data-fallback=""
+        style={{ ...still, overflow: "hidden" }}
       />
     </>
   );

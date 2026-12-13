@@ -46,7 +46,7 @@ export default function PromptBarGlowExample() {
   }, [state])
 
   return (
-    <div className="flex w-full max-w-lg min-w-0 flex-col gap-[var(--hui-space-4)] py-[var(--hui-space-6)]">
+    <div className="flex w-full max-w-lg min-w-0 flex-col gap-[var(--hui-space-4)] px-4 py-[var(--hui-space-6)] sm:px-2">
       <AiGlowBorder state={state} intensity={intensity}>
         <PromptBar
           placeholder="Ask about your workspace…"

@@ -117,10 +117,11 @@ function Plan({
     <section
       aria-labelledby={titleId}
       aria-busy={isStreaming || undefined}
+      data-hui-ai=""
       data-slot="plan"
       data-status={status}
       className={cn(
-        "w-full min-w-0 overflow-hidden rounded-[var(--hui-radius-4)] border-[0.5px] border-[var(--hui-color-border-base-primary)] bg-[var(--hui-color-background-base-primary)] text-[var(--hui-color-foreground-base-primary)] shadow-[var(--hui-shadow-feather)]",
+        "w-full min-w-0 overflow-hidden rounded-[var(--hui-radius-4)] border-[0.5px] border-[var(--hui-color-border-base-secondary)] bg-[var(--hui-color-background-panel,var(--hui-color-background-base-primary))] text-[var(--hui-color-foreground-base-primary)] shadow-[var(--hui-shadow-soft)]",
         regularText,
         className
       )}
@@ -129,19 +130,23 @@ function Plan({
       <Collapsible defaultOpen={defaultOpen} open={open} onOpenChange={onOpenChange}>
         <CollapsibleTrigger
           data-slot="plan-trigger"
-          className="group/plan flex min-h-12 w-full min-w-0 items-center gap-[var(--hui-space-4)] rounded-none border-0 bg-transparent px-[var(--hui-space-5)] py-[var(--hui-space-3)] text-left outline-none motion-safe:[transition:var(--hui-transition-interactive)] hover:bg-[var(--hui-color-background-base-primary-hover)] focus-visible:outline-offset-[var(--hui-focus-ring-offset-inset)]"
+          className="group/plan flex min-h-12 w-full min-w-0 items-center gap-[var(--hui-space-4)] rounded-none border-0 bg-transparent px-[var(--hui-space-5)] py-[var(--hui-space-3)] text-start outline-none motion-safe:[transition:var(--hui-transition-interactive)] hover:bg-[var(--hui-color-background-base-primary-hover)] focus-visible:outline-offset-[var(--hui-focus-ring-offset-inset)]"
         >
           <ListOrderedIcon
             aria-hidden="true"
             strokeWidth={1.5}
-            className="size-4 shrink-0 text-[var(--hui-color-foreground-base-tertiary)]"
+            className="size-4 shrink-0 text-[var(--hui-accent-11)]"
           />
-          <span id={titleId} className="min-w-0 flex-1 truncate [font-weight:var(--hui-font-weight-medium)]">
+          <span id={titleId} className="min-w-0 flex-1 text-pretty [overflow-wrap:anywhere] [font-size:var(--hui-font-size-large,16px)] [font-weight:var(--hui-font-weight-semibold)] [letter-spacing:-0.022em] [line-height:22px]">
             {title}
           </span>
           <span
             data-slot="plan-meta"
-            className={cn("flex shrink-0 items-center gap-[var(--hui-space-2)] text-[var(--hui-color-foreground-base-secondary)]", metaText)}
+            className={cn(
+              "flex shrink-0 items-center gap-[var(--hui-space-2)] text-[var(--hui-color-foreground-base-secondary)]",
+              status === "approved" && "rounded-full bg-[var(--hui-color-background-success-primary)] px-2 py-1 text-[var(--hui-color-foreground-success-primary-hover)]",
+              metaText
+            )}
           >
             {status === "approved" && <CheckIcon aria-hidden="true" className="size-3.5" />}
             {isStreaming ? (
@@ -156,7 +161,7 @@ function Plan({
           />
         </CollapsibleTrigger>
 
-        <CollapsiblePanel>
+        <CollapsiblePanel className="text-[var(--hui-color-foreground-base-primary)]">
           <div className="border-t-[0.5px] border-[var(--hui-color-border-base-primary)]">
             {summary && (
               <p
@@ -168,7 +173,7 @@ function Plan({
             )}
             <ol
               data-slot="plan-steps"
-              className="m-0 flex list-none flex-col gap-[var(--hui-space-4)] px-[var(--hui-space-5)] py-[var(--hui-space-5)]"
+              className="m-0 flex list-none flex-col gap-[var(--hui-space-5)] px-[var(--hui-space-5)] py-[var(--hui-space-5)]"
             >
               {steps.map((step, index) => {
                 const isNew = !initialIds.has(step.id) && !reduceMotion
@@ -179,18 +184,18 @@ function Plan({
                     initial={isNew ? { opacity: 0, y: 4 } : false}
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ duration: 0.24, ease: [0.2, 0, 0, 1] }}
-                    className="flex min-w-0 gap-[var(--hui-space-4)]"
+                    className="relative flex min-w-0 gap-[var(--hui-space-4)] not-last:before:absolute not-last:before:start-[9.5px] not-last:before:top-6 not-last:before:-bottom-2 not-last:before:w-px not-last:before:bg-[var(--hui-color-border-base-primary)]"
                   >
                     <span
                       aria-hidden="true"
                       className={cn(
-                        "mt-px flex size-[18px] shrink-0 items-center justify-center rounded-full border-[0.5px] border-[var(--hui-color-border-base-secondary)] text-[var(--hui-color-foreground-base-secondary)] tabular-nums [font-size:var(--hui-font-size-micro)] [line-height:1]",
+                        "flex size-5 bg-[var(--hui-accent-3)] tabular-nums font-semibold shrink-0 items-center justify-center rounded-full border-[0.5px] border-[var(--hui-accent-5)] text-[var(--hui-accent-11)] tabular-nums [font-size:var(--hui-font-size-micro)] [line-height:1]",
                       )}
                     >
                       {index + 1}
                     </span>
                     <div className="min-w-0 flex-1">
-                      <p className="m-0 break-words [font-weight:var(--hui-font-weight-medium)]">
+                      <p className="m-0 break-words [font-weight:var(--hui-font-weight-semibold)]">
                         <span className="sr-only">{labels.step(index + 1)}: </span>
                         {step.title}
                       </p>
@@ -205,7 +210,7 @@ function Plan({
               })}
               {isStreaming && (
                 <li aria-hidden="true" data-slot="plan-step-pending" className="flex min-w-0 items-center gap-[var(--hui-space-4)]">
-                  <span className="size-[18px] shrink-0 rounded-full border-[0.5px] border-dashed border-[var(--hui-color-border-base-secondary)]" />
+                  <span className="size-5 shrink-0 rounded-full border-[0.5px] border-dashed border-[var(--hui-color-border-base-secondary)]" />
                   <span className="h-2 w-40 max-w-[60%] rounded-full bg-[var(--hui-color-background-neutral-secondary)] motion-safe:animate-pulse" />
                 </li>
               )}
@@ -217,7 +222,7 @@ function Plan({
       {showActions && (
         <div
           data-slot="plan-actions"
-          className="flex flex-wrap items-center justify-end gap-[var(--hui-space-3)] border-t-[0.5px] border-[var(--hui-color-border-base-primary)] px-[var(--hui-space-5)] py-[var(--hui-space-4)]"
+          className="flex flex-wrap items-center justify-end gap-[var(--hui-space-3)] bg-[var(--hui-color-background-base-secondary)] border-t-[0.5px] border-[var(--hui-color-border-base-primary)] px-[var(--hui-space-5)] py-[var(--hui-space-4)]"
         >
           {onRevise && (
             <Button variant="ghost" size="sm" onClick={onRevise}>

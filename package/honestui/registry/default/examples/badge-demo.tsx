@@ -9,9 +9,9 @@ export default function BadgeDemo() {
         <CheckIcon aria-hidden="true" />
         Live
       </Badge>
-      <Badge variant="info">In review</Badge>
-      <Badge variant="warning">Needs approval</Badge>
-      <Badge variant="error">Failed</Badge>
+      <Badge variant="info" dot>In review</Badge>
+      <Badge variant="warning" appearance="outline">Needs approval</Badge>
+      <Badge variant="error" dot>Failed</Badge>
       <Badge variant="secondary">Draft</Badge>
       <Badge variant="outline">v2.4.0</Badge>
     </div>

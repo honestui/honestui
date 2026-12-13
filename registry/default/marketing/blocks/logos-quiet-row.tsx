@@ -1,6 +1,8 @@
 "use client"
 
 import * as React from "react"
+import { Pause, Play } from "honestui/icons"
+import { Button } from "@/registry/default/ui/button"
 
 import { cn } from "@/lib/utils"
 import { EXAMPLE_LOGOS } from "@/registry/default/marketing/foundation/example-brands"
@@ -76,8 +78,11 @@ export function LogosQuietRow({
   const live = latest && latest.length > 0 ? latest : null
   const count = Math.min(logos.length, live?.length ?? 0)
   const lineId = React.useId()
-  const [active, setActive] = React.useState(0)
-  const [held, setHeld] = React.useState(false)
+  const [selected, setActive] = React.useState(0)
+  const active = Math.max(0, Math.min(selected, count - 1))
+  const [paused, setPaused] = React.useState(false)
+  const [hovered, setHovered] = React.useState(false)
+  const [focused, setFocused] = React.useState(false)
   // Announce only what the visitor chose, never the automatic steps.
   const [chosen, setChosen] = React.useState(false)
 
@@ -88,11 +93,33 @@ export function LogosQuietRow({
   const [place, setPlace] = React.useState<{ note: number; bar: number; width: number } | null>(null)
 
   React.useEffect(() => {
-    if (!count || held) return
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return
-    const timer = window.setInterval(() => setActive((index) => (index + 1) % count), STEP_MS)
-    return () => window.clearInterval(timer)
-  }, [count, held])
+    const row = rowRef.current
+    if (!row || count < 2 || paused || hovered || focused) return
+    const motion = window.matchMedia("(prefers-reduced-motion: reduce)")
+    let visible = false
+    let timer: number | undefined
+    const sync = () => {
+      window.clearInterval(timer)
+      if (!visible || document.hidden || motion.matches) return
+      timer = window.setInterval(() => {
+        setChosen(false)
+        setActive((index) => (index + 1) % count)
+      }, STEP_MS)
+    }
+    const observer = new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting
+      sync()
+    })
+    observer.observe(row)
+    motion.addEventListener("change", sync)
+    document.addEventListener("visibilitychange", sync)
+    return () => {
+      observer.disconnect()
+      window.clearInterval(timer)
+      motion.removeEventListener("change", sync)
+      document.removeEventListener("visibilitychange", sync)
+    }
+  }, [count, paused, hovered, focused])
 
   React.useLayoutEffect(() => {
     const row = rowRef.current
@@ -118,6 +145,7 @@ export function LogosQuietRow({
     return () => observer.disconnect()
   }, [active, count])
 
+  if (!logos.length) return null
   if (!live || !count) {
     return (
       <MarketingSection aria-label={label} id={id} className={className}>
@@ -125,7 +153,7 @@ export function LogosQuietRow({
           <p className="mkt-title m-0 mb-10 text-(--mkt-ink)">
             {label}
           </p>
-          <LogoGroup logos={logos} className="lg:[&_[data-slot=logo-item]]:[zoom:1.35]" />
+          <LogoGroup logos={logos} className="max-[360px]:[&_[data-slot=logo-item]]:[zoom:0.75] lg:flex-wrap xl:[&_[data-slot=logo-item]]:[zoom:1.35]" />
         </MarketingContainer>
       </MarketingSection>
     )
@@ -141,28 +169,42 @@ export function LogosQuietRow({
   return (
     <MarketingSection aria-label={label} id={id} className={className}>
       <MarketingContainer>
-        <p className="mkt-title m-0 text-(--mkt-ink)">
-          {label}
-        </p>
+        <div className="flex flex-wrap items-center justify-between gap-4">
+          <p className="mkt-title m-0 text-(--mkt-ink)">{label}</p>
+          {count > 1 && (
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              className="rounded-full motion-reduce:hidden"
+              aria-controls={lineId}
+              aria-label={paused ? "Play customer updates" : "Pause customer updates"}
+              onClick={() => setPaused((value) => !value)}
+            >
+              {paused ? <Play aria-hidden="true" /> : <Pause aria-hidden="true" />}
+              {paused ? "Play" : "Pause"}
+            </Button>
+          )}
+        </div>
 
         <ul
           ref={rowRef}
-          onPointerEnter={() => setHeld(true)}
-          onPointerLeave={() => setHeld(false)}
-          onFocus={() => setHeld(true)}
+          onPointerEnter={(event) => event.pointerType !== "touch" && setHovered(true)}
+          onPointerLeave={() => setHovered(false)}
+          onFocus={() => setFocused(true)}
           onBlur={(event) => {
-            if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setHeld(false)
+            if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setFocused(false)
           }}
-          className="m-0 mt-8 grid list-none grid-cols-2 items-center gap-x-6 gap-y-2 p-0 sm:grid-cols-3 lg:mt-10 lg:flex lg:justify-between lg:gap-6"
+          className="m-0 mt-8 grid list-none grid-cols-2 items-center gap-x-6 gap-y-2 p-0 sm:grid-cols-3 lg:mt-10 lg:flex lg:flex-wrap lg:justify-between lg:gap-4"
         >
           {logos.map((logo, index) => {
             const on = index === active
             const has = index < count
             const mark = (
               <LogoItem
-                logo={logo}
+                logo={has ? { ...logo, href: undefined } : logo}
                 className={cn(
-                  "lg:[zoom:1.35] motion-safe:transition-colors motion-safe:duration-300 motion-safe:ease-(--mkt-ease)",
+                  "max-[360px]:[zoom:0.75] min-[360px]:max-[430px]:[zoom:0.9] lg:[zoom:1.05] xl:[zoom:1.35] motion-safe:transition-colors motion-safe:duration-300 motion-safe:ease-(--mkt-ease)",
                   on || !has ? "text-(--mkt-ink)" : "text-(--mkt-ink-soft)"
                 )}
               />

@@ -14,7 +14,7 @@ export default function AspectRatioRatios() {
         <div key={ratio.label} className="flex flex-col gap-[var(--hui-space-2)]">
           <AspectRatio
             ratio={ratio.value}
-            className="flex items-center justify-center rounded-[var(--hui-radius-2)] border-[0.5px] border-dashed border-[var(--hui-color-border-base-tertiary)] bg-[var(--hui-color-background-base-secondary)]"
+            className="flex items-center justify-center rounded-[var(--hui-radius-3)] bg-linear-to-br from-[var(--hui-accent-3)] to-[var(--hui-neutral-2)] border-[0.5px] border-dashed border-[var(--hui-color-border-base-tertiary)] bg-[var(--hui-color-background-base-secondary)]"
           >
             <span className="tabular-nums text-[var(--hui-color-foreground-base-primary)] [font-size:var(--hui-font-size-control,13px)] [font-weight:var(--hui-font-weight-medium)]">
               {ratio.label}

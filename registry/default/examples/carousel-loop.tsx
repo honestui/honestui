@@ -15,15 +15,15 @@ const photos = [
 
 export default function CarouselLoop() {
   return (
-    <Carousel aria-label="Trip photos" loop className="w-full max-w-sm">
+    <Carousel aria-label="Landscape slideshow" loop className="w-full max-w-sm">
       <CarouselContent>
         {photos.map((photo) => (
           <CarouselItem key={photo.id} aria-label={photo.caption}>
             <figure className="m-0 grid gap-2">
               <img
-                src={`https://picsum.photos/id/${photo.id}/800/500?grayscale`}
+                src={`https://picsum.photos/id/${photo.id}/800/500`}
                 alt={photo.alt}
-                className="aspect-[8/5] w-full rounded-[var(--hui-radius-3)] bg-muted object-cover"
+                className="aspect-[8/5] w-full rounded-[var(--hui-radius-3)] bg-muted object-cover shadow-[var(--hui-shadow-feather)]"
               />
               <figcaption className="text-sm text-muted-foreground">
                 {photo.caption}

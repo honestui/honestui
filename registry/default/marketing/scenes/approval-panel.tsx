@@ -49,7 +49,7 @@ function ApprovalPanelScene({
         {approvers.map((approver) => (
           <div
             key={approver.who}
-            className="flex items-center gap-3 border-b border-(--mkt-line) px-5 py-3 last:border-b-0"
+            className="flex items-center gap-2 border-b border-(--mkt-line) px-3 py-3 @sm:gap-3 @sm:px-5 last:border-b-0"
           >
             <SceneAvatar who={approver.who} className="size-7" />
             <span className="min-w-0 leading-4">
@@ -69,12 +69,12 @@ function ApprovalPanelScene({
       </div>
 
       {showActions && (
-        <div className="flex items-center gap-2 px-5 py-4">
-          <SceneButton tone="solid" className="flex-1">
+        <div className="flex flex-wrap items-center gap-2 px-3 py-4 @sm:px-5">
+          <SceneButton tone="solid" className="flex-1 px-2 @sm:px-3">
             Approve
           </SceneButton>
-          <SceneButton className="flex-1">
-            <ReplyIcon className="size-3.5" strokeWidth={1.5} />
+          <SceneButton className="flex-1 px-2 @sm:px-3">
+            <ReplyIcon className="hidden size-3.5 @sm:inline" strokeWidth={1.5} />
             Ask for changes
           </SceneButton>
         </div>
@@ -93,7 +93,7 @@ function ApprovalPanelScene({
                 Activity
               </SceneMeta>
             )}
-            <div className="flex items-center gap-2.5 px-5 py-1.5">
+            <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 px-5 py-1.5">
               <SceneAvatar who={event.who} />
               <span className="min-w-0 truncate">
                 <span className="[font-weight:500]">{CAST[event.who].name.split(" ")[0]}</span>{" "}

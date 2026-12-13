@@ -14,7 +14,7 @@ import {
 } from "@/registry/default/ui/charts/tooltip-card";
 import type { TooltipRoundness, TooltipVariant } from "@/registry/default/ui/charts/tooltip";
 import { motion, useReducedMotion } from "motion/react";
-import { useId, useMemo, useRef, useState, type ReactNode } from "react";
+import { useId, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 
 export type { ChartConfig, LegendVariant, TooltipRoundness, TooltipVariant };
 
@@ -71,22 +71,55 @@ type Active =
   | { kind: "segment"; index: number; anchor: { x: number; y: number }; width: number }
   | { kind: "marker"; anchor: { x: number; y: number }; width: number };
 
-/** Cumulative boundary labels, dropping any that would collide with a neighbour. */
-function boundaryLabels(segments: Segment[], total: number, minGap: number) {
-  const ticks = [0, ...segments.map((segment) => segment.start + segment.value)];
-  const kept: number[] = [];
-  for (const tick of ticks) {
-    const position = total > 0 ? tick / total : 0;
-    const previous = kept.length ? kept[kept.length - 1] / total : -1;
-    if (position - previous >= minGap) kept.push(tick);
-  }
-  // The total always shows; it replaces a neighbour that sits too close.
-  const last = ticks[ticks.length - 1];
-  if (kept[kept.length - 1] !== last) {
-    if (kept.length > 1) kept.pop();
-    kept.push(last);
-  }
-  return kept;
+/** Keep the two ends and as many intermediate labels as their rendered text allows. */
+function ScaleLabels({ ticks, total, format }: {
+  ticks: number[];
+  total: number;
+  format: (value: number) => string;
+}) {
+  const ref = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    const scale = ref.current;
+    if (!scale) return;
+    const labels = Array.from(scale.querySelectorAll("span"));
+    const fit = () => {
+      const rects = labels.map((label) => label.getBoundingClientRect());
+      const end = rects.at(-1);
+      if (!end) return;
+      let right = -Infinity;
+      for (const [index, rect] of rects.entries()) {
+        const visible = rect === end || (rect.left >= right + 6 && rect.right + 6 <= end.left);
+        labels[index].style.visibility = visible ? "visible" : "hidden";
+        if (visible) right = rect.right;
+      }
+    };
+    fit();
+    const observer = new ResizeObserver(fit);
+    observer.observe(scale);
+    for (const label of labels) observer.observe(label);
+    return () => observer.disconnect();
+  }, [ticks]);
+
+  return (
+    <div ref={ref} aria-hidden className="text-muted-foreground relative h-3 overflow-hidden font-mono text-[10px] tabular-nums">
+      {ticks.map((tick, index) => {
+        const last = index === ticks.length - 1;
+        return (
+          <span
+            key={tick}
+            className="absolute top-0 max-w-full truncate leading-none"
+            style={{
+              left: last ? undefined : `${(tick / total) * 100}%`,
+              right: last ? 0 : undefined,
+              transform: index === 0 || last ? undefined : "translateX(-50%)",
+            }}
+          >
+            {format(tick)}
+          </span>
+        );
+      })}
+    </div>
+  );
 }
 
 export function CategoryBar<TData extends Record<string, unknown>>({
@@ -125,7 +158,8 @@ export function CategoryBar<TData extends Record<string, unknown>>({
     const list: Segment[] = [];
     for (const datum of data) {
       const key = String(datum[nameKey] ?? "");
-      const value = Math.max(0, Number(datum[valueKey]) || 0);
+      const raw = Number(datum[valueKey]);
+      const value = Number.isFinite(raw) ? Math.max(0, raw) : 0;
       list.push({
         key,
         label: String(config[key]?.label ?? key),
@@ -148,12 +182,12 @@ export function CategoryBar<TData extends Record<string, unknown>>({
       ? formatShare(total > 0 ? value / total : 0)
       : (labelFormatter?.(value) ?? formatValue(value));
   const markerPosition =
-    marker && total > 0 ? Math.min(Math.max(marker.value / total, 0), 1) : null;
+    marker && Number.isFinite(marker.value) && total > 0 ? Math.min(Math.max(marker.value / total, 0), 1) : null;
 
   const defaultAriaLabel = `${segments
     .map((segment) => `${segment.label} ${formatValue(segment.value)} (${formatShare(segment.share)})`)
     .join(", ")}${
-    marker ? `. Marker at ${formatPosition(marker.value)}${marker.label ? `, ${String(marker.label)}` : ""}` : ""
+    marker && markerPosition != null ? `. Marker at ${formatPosition(marker.value)}${marker.label ? `, ${String(marker.label)}` : ""}` : ""
   }`;
 
   const anchorFor = (x: number) => {
@@ -180,14 +214,38 @@ export function CategoryBar<TData extends Record<string, unknown>>({
     if (at) setActive({ kind: "marker", ...at });
   };
 
-  const labels = showLabels ? boundaryLabels(segments, total, 0.1) : [];
+  const visibleIndices = useMemo(
+    () => segments.flatMap((segment, index) => (segment.value > 0 ? [index] : [])),
+    [segments],
+  );
+  const labels = useMemo(
+    () => [0, ...visibleIndices.map((index) => segments[index].start + segments[index].value)],
+    [segments, visibleIndices],
+  );
+
+  const inspect = (event: KeyboardEvent<HTMLDivElement>) => {
+    const current = active?.kind === "segment" ? visibleIndices.indexOf(active.index) : visibleIndices.length;
+    const last = visibleIndices.length - (markerPosition == null ? 1 : 0);
+    let next: number;
+    switch (event.key) {
+      case "ArrowLeft": next = Math.max(0, current - 1); break;
+      case "ArrowRight": next = Math.min(last, current + 1); break;
+      case "Home": next = 0; break;
+      case "End": next = last; break;
+      case "Escape": setActive(null); return;
+      default: return;
+    }
+    event.preventDefault();
+    if (next === visibleIndices.length) showMarker();
+    else if (visibleIndices[next] != null) showSegment(visibleIndices[next]);
+  };
   const activeSegment = active?.kind === "segment" ? segments[active.index] : null;
 
   return (
     <div
       ref={containerRef}
-      data-chart={chartId}
-      className={`relative flex flex-col gap-3 text-xs ${className ?? ""}`}
+      data-hui-chart="category-bar" data-chart={chartId}
+      className={`relative flex min-w-0 flex-col gap-3 text-xs ${className ?? ""}`}
       aria-busy={isLoading}
     >
       <style dangerouslySetInnerHTML={{ __html: css }} />
@@ -196,8 +254,13 @@ export function CategoryBar<TData extends Record<string, unknown>>({
           ref={barRef}
           role="img"
           aria-label={isLoading ? "Loading" : (ariaLabel ?? defaultAriaLabel)}
-          className="relative flex w-full"
-          style={{ height, gap }}
+          dir="ltr"
+          className="relative flex w-full rounded-full focus-visible:outline-2 focus-visible:outline-offset-4"
+          tabIndex={tooltip && !isLoading && total > 0 ? 0 : undefined}
+          onFocus={() => { if (visibleIndices.length) showSegment(visibleIndices[0]); }}
+          onBlur={() => setActive(null)}
+          onKeyDown={inspect}
+          style={{ height, gap: `min(${gap}px, ${50 / Math.max(visibleIndices.length, 1)}%)` }}
           onPointerLeave={() => setActive(null)}
         >
           {isLoading ? (
@@ -207,7 +270,7 @@ export function CategoryBar<TData extends Record<string, unknown>>({
               segment.value > 0 ? (
                 <motion.div
                   key={`${segment.key}-${index}`}
-                  className="h-full min-w-0 origin-left rounded-[1px] transition-opacity first:rounded-l-full last:rounded-r-full hover:opacity-70"
+                  className="h-full min-w-0 origin-left rounded-[2px] transition-opacity first:rounded-l-full last:rounded-r-full hover:opacity-70"
                   style={{
                     flexGrow: segment.value,
                     flexBasis: 0,
@@ -238,27 +301,8 @@ export function CategoryBar<TData extends Record<string, unknown>>({
           </div>
         )}
       </div>
-      {labels.length > 0 && !isLoading && (
-        <div aria-hidden className="text-muted-foreground relative h-3 font-mono text-[10px] tabular-nums">
-          {labels.map((tick, index) => {
-            const position = total > 0 ? tick / total : 0;
-            const isFirst = index === 0;
-            const isLast = index === labels.length - 1;
-            return (
-              <span
-                key={tick}
-                className="absolute top-0 leading-none whitespace-nowrap"
-                style={{
-                  left: isLast ? undefined : `${position * 100}%`,
-                  right: isLast ? 0 : undefined,
-                  transform: isFirst || isLast ? undefined : "translateX(-50%)",
-                }}
-              >
-                {formatPosition(tick)}
-              </span>
-            );
-          })}
-        </div>
+      {showLabels && total > 0 && !isLoading && (
+        <ScaleLabels ticks={labels} total={total} format={formatPosition} />
       )}
       {showLegend && !isLoading && (
         <LegendOverlay
@@ -271,6 +315,7 @@ export function CategoryBar<TData extends Record<string, unknown>>({
           hoveredKey={activeSegment?.key ?? null}
           isClickable={false}
           onToggle={() => {}}
+          wrap
           style={{}}
         />
       )}
@@ -282,11 +327,11 @@ export function CategoryBar<TData extends Record<string, unknown>>({
             initial={shouldReduceMotion ? false : { opacity: 0, scale: 0.92 }}
             animate={{ opacity: 1, scale: 1 }}
             transition={{ duration: 0.25, ease: "easeOut" }}
-            className="text-primary bg-background flex items-center justify-center gap-2 rounded-md border px-2 py-0.5 text-sm"
+            className="text-foreground bg-background flex items-center justify-center gap-2 rounded-full border border-border px-3.5 py-2 text-xs font-medium shadow-[var(--hui-shadow-soft,0_2px_6px_#0001)]"
           >
             <div
               aria-hidden
-              className={`border-border border-t-primary h-3 w-3 rounded-full border ${shouldReduceMotion ? "" : "animate-spin"}`}
+              className={`border-border border-t-[var(--hui-accent-9,currentColor)] size-3.5 rounded-full border-2 ${shouldReduceMotion ? "" : "animate-spin"}`}
             />
             <span>Loading</span>
           </motion.div>
@@ -316,7 +361,7 @@ export function CategoryBar<TData extends Record<string, unknown>>({
           <ChartTooltipCard variant={tooltipVariant} roundness={tooltipRoundness}>
             <div className="flex items-center justify-between gap-4 leading-none">
               <span className="text-muted-foreground">{marker.label ?? "Marker"}</span>
-              <span className="text-foreground font-mono font-medium tabular-nums">
+              <span className="text-foreground font-semibold tabular-nums">
                 {formatPosition(marker.value)}
               </span>
             </div>

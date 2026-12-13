@@ -47,6 +47,16 @@ async function validateCatalogItems(
   return failures;
 }
 
+test("a fresh project receives the component theme and its package", async ({ request }) => {
+  for (const path of ["/init", "/api/v1/init"]) {
+    const response = await request.get(path);
+    expect(response.ok()).toBe(true);
+    const base = await response.json();
+    expect(base.dependencies).toContain("honestui");
+    expect(base.css['@import "honestui/theme.css"']).toEqual({});
+  }
+});
+
 test("publishes a curated shadcn registry catalog", async ({ request }) => {
   const response = await request.get("/r/registry.json");
   expect(response.ok()).toBe(true);

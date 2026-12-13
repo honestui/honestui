@@ -7,7 +7,9 @@ export interface Traingle14ShapesProps extends React.SVGProps<SVGSVGElement> {
 }
 
 export const Traingle14Shapes = React.forwardRef<SVGSVGElement, Traingle14ShapesProps>(
-  ({ size = 24, className = '', ...props }, ref) => (
+  ({ size = 24, className = '', ...props }, ref) => {
+    const uid = React.useId();
+    return (
     <svg
       ref={ref}
       width={size}
@@ -18,7 +20,7 @@ export const Traingle14Shapes = React.forwardRef<SVGSVGElement, Traingle14Shapes
       xmlns="http://www.w3.org/2000/svg" 
       {...props}
     >
-      <g clipPath="url(#clip0_2068_217)">
+      <g clipPath={`url(#${uid}-clip0_2068_217)`}>
 <path d="M11.3072 4.01164C11.3072 1.71895 11.3072 0.572606 10.5451 0.142727C9.78301 -0.287153 8.76687 0.28602 6.7346 1.43237L5.26545 2.26107C3.23318 3.40742 2.21704 3.98059 2.21704 4.84035C2.21704 5.70011 3.23318 6.27328 5.26545 7.41962L6.7346 8.24833C8.76687 9.39467 9.78301 9.96785 10.5451 9.53797C11.3072 9.10809 11.3072 7.96174 11.3072 5.66905V4.01164Z" fill="currentColor"/>
 <path d="M4.57262 8.59202C2.54034 7.44567 1.5242 6.8725 0.762102 7.30238C0 7.73226 0 8.8786 0 11.1713V12.8287C0 15.1214 0 16.2677 0.762102 16.6976C1.5242 17.1275 2.54034 16.5543 4.57261 15.408L6.04177 14.5793C8.07404 13.4329 9.09018 12.8598 9.09018 12C9.09018 11.1402 8.07404 10.5671 6.04177 9.42072L4.57262 8.59202Z" fill="currentColor"/>
 <path d="M5.26545 16.5804C3.23317 17.7267 2.21703 18.2999 2.21703 19.1597C2.21703 20.0194 3.23317 20.5926 5.26545 21.7389L6.7346 22.5676C8.76687 23.714 9.78301 24.2872 10.5451 23.8573C11.3072 23.4274 11.3072 22.281 11.3072 19.9884V18.3309C11.3072 16.0383 11.3072 14.8919 10.5451 14.462C9.78301 14.0321 8.76687 14.6053 6.7346 15.7517L5.26545 16.5804Z" fill="currentColor"/>
@@ -27,12 +29,13 @@ export const Traingle14Shapes = React.forwardRef<SVGSVGElement, Traingle14Shapes
 <path d="M18.7346 7.41964C20.7669 6.27329 21.783 5.70012 21.783 4.84036C21.783 3.9806 20.7669 3.40743 18.7346 2.26109L17.2655 1.43241C15.2332 0.28606 14.2171 -0.287112 13.455 0.142767C12.6929 0.572647 12.6929 1.71899 12.6929 4.01168V5.66904C12.6929 7.96173 12.6929 9.10808 13.455 9.53796C14.2171 9.96783 15.2332 9.39466 17.2655 8.24832L18.7346 7.41964Z" fill="currentColor"/>
 </g>
 <defs>
-<clipPath id="clip0_2068_217">
+<clipPath id={`${uid}-clip0_2068_217`}>
 <rect width="24" height="24" fill="currentColor"/>
 </clipPath>
 </defs>
     </svg>
-  )
+    );
+  }
 );
 
 Traingle14Shapes.displayName = "Traingle14Shapes";

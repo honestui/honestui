@@ -87,7 +87,7 @@ export const approvalMetaText =
   "[font-size:var(--hui-font-size-small)] [letter-spacing:var(--hui-letter-spacing-small)] [line-height:var(--hui-line-height-small)]"
 
 export const approvalCardFrame =
-  "w-full min-w-0 overflow-hidden rounded-[var(--hui-radius-4)] border-[0.5px] border-[var(--hui-color-border-base-primary)] bg-[var(--hui-color-background-base-primary)] text-[var(--hui-color-foreground-base-primary)] shadow-[var(--hui-shadow-feather)] outline-none focus-visible:[outline:var(--hui-focus-ring)]"
+  "w-full min-w-0 overflow-hidden rounded-[var(--hui-radius-4)] border-[0.5px] border-[var(--hui-color-border-base-secondary)] bg-[var(--hui-color-background-panel,var(--hui-color-background-base-primary))] text-[var(--hui-color-foreground-base-primary)] shadow-[var(--hui-shadow-soft)] outline-none focus-visible:[outline:var(--hui-focus-ring)]"
 
 const bodyText = approvalBodyText
 const metaText = approvalMetaText
@@ -202,6 +202,7 @@ function ApprovalCard({
       <div
         ref={rootRef}
         tabIndex={-1}
+        data-hui-ai=""
         data-slot="approval-card"
         data-phase={phase}
         className={cn(cardFrame, "p-[var(--hui-space-5)]", bodyText, className)}
@@ -222,6 +223,7 @@ function ApprovalCard({
     <div
       ref={rootRef}
       tabIndex={-1}
+      data-hui-ai=""
       data-slot="approval-card"
       data-phase={phase}
       className={cn(cardFrame, bodyText, className)}
@@ -231,16 +233,24 @@ function ApprovalCard({
         <div className="flex items-start gap-[var(--hui-space-3)]">
           <div className="flex min-w-0 flex-1 flex-col gap-[var(--hui-space-2)]">
             {questions.length > 1 && (
-              <p
-                aria-live="polite"
-                className={cn("m-0 text-[var(--hui-color-foreground-base-secondary)]", metaText)}
-              >
-                {labels.step(index + 1, questions.length)}
-              </p>
+              <div className="flex flex-wrap items-center gap-x-[var(--hui-space-3)] gap-y-[var(--hui-space-1)]">
+                <p
+                  aria-live="polite"
+                  className={cn("m-0 text-[var(--hui-color-foreground-base-secondary)] tabular-nums", metaText)}
+                >
+                  {labels.step(Math.min(index + 1, questions.length), questions.length)}
+                </p>
+                <span aria-hidden="true" className="h-1 w-16 overflow-hidden rounded-full bg-[var(--hui-color-background-neutral-secondary)]">
+                  <span
+                    className="block h-full rounded-full bg-[var(--hui-color-background-accent-emphasis)] motion-safe:transition-[width]"
+                    style={{ width: `${Math.min(1, (index + 1) / questions.length) * 100}%` }}
+                  />
+                </span>
+              </div>
             )}
             <p
               id={promptId}
-              className="m-0 break-words text-[var(--hui-color-foreground-base-primary)] [font-size:15px] [font-weight:var(--hui-font-weight-medium)] [letter-spacing:-0.01em] [line-height:22px]"
+              className="m-0 break-words text-[var(--hui-color-foreground-base-primary)] [font-size:var(--hui-font-size-large,16px)] [font-weight:var(--hui-font-weight-semibold)] [letter-spacing:-0.022em] [line-height:22px]"
             >
               {question.prompt}
             </p>
@@ -265,7 +275,7 @@ function ApprovalCard({
             disabled={isSubmitting}
             value={answer.selected[0] ?? ""}
             onValueChange={(value) => updateAnswer({ selected: [String(value)], custom: "" })}
-            className="gap-[var(--hui-space-1)]"
+            className="gap-[var(--hui-space-3)]"
           >
             {question.options.map((option) => (
               <OptionRow key={option.value} label={option.label}>
@@ -278,7 +288,7 @@ function ApprovalCard({
             key={`${question.id}-options`}
             role="group"
             aria-labelledby={promptId}
-            className="flex flex-col gap-[var(--hui-space-1)]"
+            className="flex flex-col gap-[var(--hui-space-3)]"
           >
             {question.options.map((option) => (
               <OptionRow key={option.value} label={option.label}>
@@ -339,7 +349,7 @@ function ApprovalCard({
         )}
       </div>
 
-      <div className="flex flex-wrap items-center justify-end gap-[var(--hui-space-3)] border-t-[0.5px] border-[var(--hui-color-border-base-primary)] px-[var(--hui-space-5)] py-[var(--hui-space-4)]">
+      <div className="flex flex-wrap items-center justify-end gap-[var(--hui-space-3)] bg-[var(--hui-color-background-base-secondary)] border-t-[0.5px] border-[var(--hui-color-border-base-primary)] px-[var(--hui-space-5)] py-[var(--hui-space-4)]">
         {disabledReason && (
           <p
             className={cn(
@@ -406,7 +416,7 @@ function OptionRow({
   const labelId = React.useId()
 
   return (
-    <label className="-mx-[var(--hui-space-3)] flex min-h-[var(--hui-space-10)] min-w-0 cursor-pointer items-center gap-[var(--hui-space-3)] rounded-[var(--hui-radius-2)] border-[0.5px] border-transparent px-[var(--hui-space-3)] py-[var(--hui-space-2)] motion-safe:[transition:var(--hui-transition-interactive)] not-has-data-checked:hover:bg-[color-mix(in_oklch,var(--hui-color-background-neutral-primary)_50%,transparent)] has-data-checked:border-[var(--hui-color-border-base-secondary)] has-data-checked:bg-[var(--hui-color-background-neutral-primary)] has-disabled:cursor-not-allowed has-data-disabled:cursor-not-allowed">
+    <label className="flex min-h-[var(--hui-space-10)] min-w-0 cursor-pointer items-center gap-[var(--hui-space-3)] rounded-[var(--hui-radius-2)] border-[0.5px] border-[var(--hui-color-border-base-primary)] px-[var(--hui-space-4)] py-[var(--hui-space-2)] motion-safe:[transition:var(--hui-transition-interactive)] not-has-data-checked:hover:bg-[color-mix(in_oklch,var(--hui-color-background-neutral-primary)_50%,transparent)] has-data-checked:border-[var(--hui-color-border-accent-primary)] has-data-checked:bg-[var(--hui-color-background-accent-primary)] has-data-checked:text-[var(--hui-accent-12)] has-data-checked:[font-weight:var(--hui-font-weight-medium)] has-disabled:cursor-not-allowed has-data-disabled:cursor-not-allowed">
       {children(labelId)}
       <span id={labelId} className="min-w-0 break-words">
         {label}

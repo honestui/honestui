@@ -19,7 +19,7 @@ export default function NumberTickerSlidingDemo() {
 
   return (
     <div className="grid w-full max-w-md gap-4 sm:grid-cols-2">
-      <div className="rounded-xl border border-border bg-card p-5">
+      <div className="rounded-2xl border border-border bg-card shadow-[var(--hui-shadow-soft)] p-5">
         <div className="flex items-center justify-between">
           <span className="text-[13px] text-muted-foreground">Today&apos;s P&amp;L</span>
           <div className="flex gap-1">
@@ -48,7 +48,7 @@ export default function NumberTickerSlidingDemo() {
           className="mt-3 block text-4xl font-semibold tracking-tight text-foreground"
         />
       </div>
-      <div className="rounded-xl border border-border bg-card p-5">
+      <div className="rounded-2xl border border-border bg-card shadow-[var(--hui-shadow-soft)] p-5">
         <span className="text-[13px] text-muted-foreground">Monthly visitors</span>
         <NumberTicker
           value={1284000 + step * 36500}

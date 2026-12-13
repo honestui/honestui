@@ -4,7 +4,7 @@ import { SceneBar, SceneMeta, SceneRoot, SceneStatus } from "./parts"
 function ApiResponseScene() {
   return (
     <SceneRoot className="grid @2xl:grid-cols-2">
-      <div className="border-b-[0.5px] border-(--mkt-line) @2xl:border-e-[0.5px] @2xl:border-b-0">
+      <div className="border-b border-(--mkt-line) @2xl:border-e @2xl:border-b-0">
         <SceneBar>
           <span className="[font-weight:500]">Request</span>
           <SceneMeta className="ms-auto">POST /v1/events</SceneMeta>
@@ -37,7 +37,7 @@ function ApiResponseScene() {
           ].map(([label, value]) => (
             <div
               key={label}
-              className="flex justify-between gap-4 border-b-[0.5px] border-(--mkt-line) py-2.5 last:border-b-0"
+              className="flex justify-between gap-4 border-b border-(--mkt-line) py-2.5 last:border-b-0"
             >
               <dt className="text-(--mkt-ink-soft)">{label}</dt>
               <dd className="m-0 tabular-nums">{value}</dd>

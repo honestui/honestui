@@ -27,7 +27,7 @@ export function MetricsSparkline() {
                 <span aria-hidden className="size-2 rounded-[2px]" style={{ backgroundColor: color }} />
                 {label}
               </span>
-              <span className="text-primary text-2xl leading-none font-medium tracking-tight tabular-nums sm:text-3xl">
+              <span className="text-primary text-2xl leading-none font-semibold tracking-tight tabular-nums sm:text-3xl">
                 {prefix}
                 {last}
                 <span className="text-muted-foreground ml-1 text-sm font-light">{unit}</span>

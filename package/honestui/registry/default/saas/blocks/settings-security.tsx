@@ -6,7 +6,6 @@ import {
   Check,
   Copy,
   Download,
-  KeyRound,
   Laptop,
   LoaderCircle,
   Monitor,
@@ -56,6 +55,8 @@ interface Session {
   lastActive: string
   /** Days since this device was last seen. Two weeks or more reads as stale. */
   idleDays?: number
+  /** Days ago this device signed in or was used, for the 30-day strip. Defaults to its last day seen. */
+  seen?: number[]
   current?: boolean
 }
 
@@ -72,12 +73,37 @@ const SESSIONS: Session[] = [
     location: "Lisbon, Portugal",
     lastActive: "Active now",
     idleDays: 0,
+    seen: [0, 1, 2, 3, 4, 7, 8, 9, 10, 11, 14, 15, 16, 17, 18, 21, 22, 23, 24, 25, 28, 29],
     current: true,
   },
-  { id: "s-iphone", device: "Recto for iPhone", kind: "phone", location: "Lisbon, Portugal", lastActive: "2 hours ago", idleDays: 0 },
-  { id: "s-windows", device: "Edge on Windows", kind: "desktop", location: "Porto, Portugal", lastActive: "yesterday", idleDays: 1 },
-  { id: "s-ipad", device: "Safari on iPad", kind: "phone", location: "Madrid, Spain", lastActive: "Thursday", idleDays: 4 },
-  { id: "s-firefox", device: "Firefox on Ubuntu", kind: "laptop", location: "Berlin, Germany", lastActive: "23 days ago", idleDays: 23 },
+  {
+    id: "s-iphone",
+    device: "Recto for iPhone",
+    kind: "phone",
+    location: "Lisbon, Portugal",
+    lastActive: "2 hours ago",
+    idleDays: 0,
+    seen: [0, 1, 2, 3, 5, 6, 8, 9, 12, 13, 15, 16, 19, 20, 22, 26, 27, 29],
+  },
+  {
+    id: "s-windows",
+    device: "Edge on Windows",
+    kind: "desktop",
+    location: "Porto, Portugal",
+    lastActive: "yesterday",
+    idleDays: 1,
+    seen: [1, 8, 15, 22, 29],
+  },
+  { id: "s-ipad", device: "Safari on iPad", kind: "phone", location: "Madrid, Spain", lastActive: "Thursday", idleDays: 4, seen: [4, 5, 18, 19] },
+  {
+    id: "s-firefox",
+    device: "Firefox on Ubuntu",
+    kind: "laptop",
+    location: "Berlin, Germany",
+    lastActive: "23 days ago",
+    idleDays: 23,
+    seen: [23, 24, 25, 27],
+  },
 ]
 
 const RECOVERY_CODES = [
@@ -90,9 +116,49 @@ const STALE_DAYS = 14
 
 /** Surfaces for the posture panel, dialogs and the status bar, in both themes. */
 const TOKENS =
-  "[--wash:var(--hui-color-background-neutral-primary)] [--stage:var(--hui-color-background-neutral-primary)] [--raised:var(--hui-color-background-base-primary)] [--inset:var(--hui-color-background-neutral-primary)] [--rule:var(--hui-color-border-base-primary)] [--caution:#a85400] [--card:0_0_0_0.5px_rgb(0_0_0/0.06),0_1px_2px_rgb(0_0_0/0.04),0_16px_32px_-24px_rgb(0_0_0/0.14)] [--float:0_0_0_0.5px_rgb(0_0_0/0.09),0_2px_6px_rgb(0_0_0/0.05),0_16px_40px_-12px_rgb(0_0_0/0.2)] dark:[--stage:var(--hui-color-background-base-secondary)] dark:[--inset:var(--hui-color-background-neutral-secondary)] dark:[--raised:var(--hui-color-background-neutral-primary)] dark:[--caution:#ffb454] dark:[--card:inset_0_0_0_0.5px_rgb(255_255_255/0.09)] dark:[--float:inset_0_0_0_0.5px_rgb(255_255_255/0.14),0_16px_40px_-12px_rgb(0_0_0/0.7)]"
+  "[--wash:var(--hui-color-background-neutral-primary)] [--stage:var(--hui-color-background-neutral-primary)] [--raised:var(--hui-color-background-base-primary)] [--inset:var(--hui-color-background-neutral-primary)] [--rule:var(--hui-color-border-base-primary)] [--caution:#a85400] [--card:0_0_0_1px_rgb(15_23_42/0.08),0_2px_4px_rgb(15_23_42/0.04),0_16px_32px_-24px_rgb(15_23_42/0.18)] [--float:0_0_0_0.5px_rgb(0_0_0/0.09),0_2px_6px_rgb(0_0_0/0.05),0_16px_40px_-12px_rgb(0_0_0/0.2)] dark:[--stage:var(--hui-color-background-base-secondary)] dark:[--inset:var(--hui-color-background-neutral-secondary)] dark:[--raised:var(--hui-color-background-neutral-primary)] dark:[--caution:#ffb454] dark:[--card:inset_0_0_0_1px_rgb(255_255_255/0.1),0_4px_12px_-4px_rgb(0_0_0/0.28)] dark:[--float:inset_0_0_0_0.5px_rgb(255_255_255/0.14),0_16px_40px_-12px_rgb(0_0_0/0.7)]"
 const SECONDARY = "text-[13px] leading-5 text-[var(--hui-color-foreground-base-secondary)]"
 const ACTIONS = "max-sm:[&>*]:w-full"
+
+const SEEN_DAYS = 30
+
+/**
+ * Thirty days of a device, oldest on the left: a tick for every day it was
+ * used. A device that went quiet shows the gap that made it stale.
+ */
+function SeenStrip({ session, stale }: { session: Session; stale: boolean }) {
+  const seen = new Set(session.seen ?? [session.idleDays ?? 0])
+  const used = [...seen].filter((day) => day < SEEN_DAYS).length
+  return (
+    <span className="relative flex w-[152px] shrink-0 items-center gap-[2px] max-sm:hidden">
+      {Array.from({ length: SEEN_DAYS }, (_, index) => {
+        const day = SEEN_DAYS - 1 - index
+        const on = seen.has(day)
+        return (
+          <span
+            aria-hidden="true"
+            className={cn(
+              "flex-1 rounded-full",
+              on
+                ? stale
+                  ? "bg-[var(--caution)]"
+                  : session.current
+                    ? "bg-[var(--hui-color-foreground-base-primary)]"
+                    : "bg-[var(--hui-color-foreground-base-secondary)]"
+                : "bg-[var(--hui-color-border-base-primary)]",
+              on ? "h-3" : "h-[3px]",
+              stale && !on && day < (session.idleDays ?? 0) && "bg-[color-mix(in_oklch,var(--caution)_35%,transparent)]",
+            )}
+            key={day}
+          />
+        )
+      })}
+      <span className="sr-only">
+        Used on {plural(used, "day")} of the last {SEEN_DAYS}
+      </span>
+    </span>
+  )
+}
 
 function plural(count: number, word: string) {
   return `${count} ${word}${count === 1 ? "" : "s"}`
@@ -148,34 +214,55 @@ export function SettingsSecurity({
   const [sessions, setSessions] = React.useState(initialSessions)
   const [confirmOthers, setConfirmOthers] = React.useState(false)
   const [signingOut, setSigningOut] = React.useState<string[]>([])
+  const [actionError, setActionError] = React.useState<string | null>(null)
   const [notice, setNotice] = React.useState<string | null>(null)
   const [finished, setFinished] = React.useState<{ leave?: boolean; delete?: boolean }>({})
 
   React.useEffect(() => {
-    if (!notice) return
-    const timer = window.setTimeout(() => setNotice(null), 4000)
+    if (!notice && !actionError) return
+    const timer = window.setTimeout(() => {
+      setNotice(null)
+      setActionError(null)
+    }, actionError ? 8000 : 4000)
     return () => window.clearTimeout(timer)
-  }, [notice])
+  }, [notice, actionError])
 
   const others = sessions.filter((session) => !session.current)
   const stale = others.filter((session) => (session.idleDays ?? 0) >= STALE_DAYS)
 
   const signOut = async (ids: string[]) => {
+    if (!ids.length || signingOut.length) return
+    setActionError(null)
     setSigningOut(ids)
-    if (onSignOut) await onSignOut(ids)
-    else await new Promise((resolve) => window.setTimeout(resolve, 600))
+    try {
+      if (onSignOut) await onSignOut(ids)
+      else await new Promise((resolve) => window.setTimeout(resolve, 600))
+    } catch {
+      setActionError("Couldn’t sign out those devices. Try again.")
+      return
+    } finally {
+      setSigningOut([])
+    }
     const names = sessions.filter((session) => ids.includes(session.id)).map((session) => session.device)
     setSessions((current) => current.filter((session) => !ids.includes(session.id)))
-    setSigningOut([])
     setNotice(ids.length === 1 ? `Signed out of ${names[0]}.` : `Signed out of ${plural(ids.length, "device")}.`)
   }
 
   const addPasskey = async () => {
+    if (addingPasskey) return
+    setActionError(null)
     setAddingPasskey(true)
-    const name = onAddPasskey
-      ? await onAddPasskey()
-      : await new Promise<string>((resolve) => window.setTimeout(() => resolve("iPhone 16, Face ID"), 1400))
-    setAddingPasskey(false)
+    let name: string | null
+    try {
+      name = onAddPasskey
+        ? await onAddPasskey()
+        : await new Promise<string>((resolve) => window.setTimeout(() => resolve("iPhone 16, Face ID"), 1400))
+    } catch {
+      setActionError("Couldn’t add that passkey. Try again.")
+      return
+    } finally {
+      setAddingPasskey(false)
+    }
     if (!name) return
     setPasskeys((current) => [...current, { id: `pk-${Date.now()}`, name, added: "Today", lastUsed: null }])
     setNotice(`Passkey added: ${name}.`)
@@ -233,7 +320,7 @@ export function SettingsSecurity({
             body: `It was last seen in ${stale[0].location.split(",")[0]} ${stale[0].lastActive}. If it isn't yours any more, close it.`,
             action: "Sign out of it",
             run: () => void signOut([stale[0].id]),
-            busy: signingOut.includes(stale[0].id),
+            busy: signingOut.length > 0,
           }
         : passkeys.length === 0
           ? {
@@ -299,7 +386,6 @@ export function SettingsSecurity({
               inline
               label="Two-step sign-in"
               labelId={`${id}-two-step-label`}
-              state={twoStep ? "ok" : "missing"}
             />
             <Row
               control={
@@ -322,7 +408,6 @@ export function SettingsSecurity({
               }
               inline
               label="Recovery codes"
-              state={twoStep && codesSaved ? "ok" : twoStep ? "missing" : undefined}
             />
             <Row
               control={
@@ -341,7 +426,6 @@ export function SettingsSecurity({
               description="Sign in with your fingerprint, face, or a security key instead of a password."
               inline
               label="Passkeys"
-              state={passkeys.length > 0 ? "ok" : "missing"}
             >
               {passkeys.length > 0 && (
                 <ul className="mt-3 flex flex-col">
@@ -350,12 +434,6 @@ export function SettingsSecurity({
                       className="group relative flex items-center gap-3 py-2.5 before:pointer-events-none before:absolute before:-inset-x-3 before:inset-y-0.5 before:rounded-[12px] before:bg-[var(--wash)] before:opacity-0 motion-safe:before:transition-opacity hover:before:opacity-100 [&>*]:relative"
                       key={passkey.id}
                     >
-                      <span
-                        aria-hidden="true"
-                        className="flex size-8 shrink-0 items-center justify-center rounded-[9px] bg-[var(--wash)] text-[var(--hui-color-foreground-base-secondary)] group-hover:bg-[var(--raised)]"
-                      >
-                        <KeyRound className="size-4" />
-                      </span>
                       <div className="flex min-w-0 flex-1 flex-col">
                         <p className="truncate text-sm leading-5">{passkey.name}</p>
                         <p className={cn(SECONDARY, "truncate")}>
@@ -382,7 +460,7 @@ export function SettingsSecurity({
             <Row
               control={
                 <Button
-                  disabled={others.length === 0}
+                  disabled={others.length === 0 || signingOut.length > 0}
                   id={`${id}-devices`}
                   onClick={() => setConfirmOthers(true)}
                   size="sm"
@@ -397,8 +475,13 @@ export function SettingsSecurity({
                   : `This device and ${plural(others.length, "other")}. Sign out of any you don't recognise.`
               }
               label={plural(sessions.length, "device")}
-              state={stale.length === 0 ? "ok" : "missing"}
             >
+              <p aria-hidden="true" className={cn(SECONDARY, "mt-4 -mb-1 flex justify-end pe-[84px] text-[12px] max-sm:hidden")}>
+                <span className="flex w-[152px] justify-between">
+                  <span>30 days ago</span>
+                  <span>Today</span>
+                </span>
+              </p>
               <ul className="mt-3 flex flex-col">
                 {sessions.map((session) => {
                   const Icon = session.kind === "phone" ? Smartphone : session.kind === "desktop" ? Monitor : Laptop
@@ -415,7 +498,7 @@ export function SettingsSecurity({
                       <span
                         aria-hidden="true"
                         className={cn(
-                          "relative flex size-8 shrink-0 items-center justify-center rounded-[9px]",
+                          "relative flex size-8 shrink-0 items-center justify-center rounded-[8px]",
                           session.current
                             ? "bg-[var(--hui-color-background-accent-primary)] text-[var(--hui-color-foreground-accent-primary)]"
                             : "bg-[var(--wash)] text-[var(--hui-color-foreground-base-secondary)] group-hover:bg-[var(--raised)]",
@@ -440,19 +523,22 @@ export function SettingsSecurity({
                           </span>
                         </p>
                       </div>
-                      {!session.current && (
-                        <Button
-                          aria-busy={busy || undefined}
-                          aria-label={`Sign out of ${session.device} in ${session.location}`}
-                          className="relative"
-                          disabled={busy}
-                          onClick={() => void signOut([session.id])}
-                          size="sm"
-                          variant="link"
-                        >
-                          {busy ? <LoaderCircle aria-hidden="true" className="motion-safe:animate-spin" /> : "Sign out"}
-                        </Button>
-                      )}
+                      <SeenStrip session={session} stale={old} />
+                      <span className="relative flex w-[72px] shrink-0 justify-end max-sm:w-auto">
+                        {!session.current && (
+                          <Button
+                            aria-busy={busy || undefined}
+                            aria-label={`Sign out of ${session.device} in ${session.location}`}
+                            className="relative"
+                            disabled={signingOut.length > 0}
+                            onClick={() => void signOut([session.id])}
+                            size="sm"
+                            variant="link"
+                          >
+                            {busy ? <LoaderCircle aria-hidden="true" className="motion-safe:animate-spin" /> : "Sign out"}
+                          </Button>
+                        )}
+                      </span>
                     </li>
                   )
                 })}
@@ -508,7 +594,11 @@ export function SettingsSecurity({
       </div>
 
       <div aria-live="polite" className="pointer-events-none sticky bottom-5 z-10 mt-8 flex justify-center">
-        {notice && (
+        {actionError ? (
+          <p role="alert" className="max-w-[440px] rounded-[14px] bg-[var(--raised)] px-4 py-3 text-sm text-[var(--hui-color-foreground-danger-primary)] shadow-[var(--float)]">
+            {actionError}
+          </p>
+        ) : notice && (
           <p
             className="pointer-events-auto flex min-h-11 max-w-[440px] items-center gap-2.5 rounded-[14px] bg-[var(--raised)] px-4 py-2 text-[13px] leading-5 shadow-[var(--float)] motion-safe:animate-in motion-safe:fade-in-0 motion-safe:slide-in-from-bottom-2"
             role="status"
@@ -620,9 +710,11 @@ function Posture({
       </figcaption>
       <div className="flex flex-col rounded-[12px] bg-[var(--raised)] p-4 shadow-[var(--card)]">
         <div aria-live="polite" className="flex items-baseline justify-between gap-3">
-          <p className="text-[20px] leading-7 font-medium tracking-[-0.015em]">{verdict}</p>
-          <p className={cn(SECONDARY, "tabular-nums")}>
-            {count} of {checks.length}
+          <p className="text-[20px] leading-7 font-medium tracking-[-0.015em]">
+            {verdict}
+            <span className="sr-only">
+              , {count} of {checks.length}
+            </span>
           </p>
         </div>
         <div aria-hidden="true" className="mt-3 flex gap-1">
@@ -766,10 +858,18 @@ function TwoStepContent({
       return
     }
     setChecking(true)
-    const ok = onVerifyCode
-      ? await onVerifyCode(value)
-      : await new Promise<boolean>((resolve) => window.setTimeout(() => resolve(value !== "000000"), 700))
-    setChecking(false)
+    setError(null)
+    let ok: boolean
+    try {
+      ok = onVerifyCode
+        ? await onVerifyCode(value)
+        : await new Promise<boolean>((resolve) => window.setTimeout(() => resolve(value !== "000000"), 700))
+    } catch {
+      setError("Couldn’t check that code. Try again.")
+      return
+    } finally {
+      setChecking(false)
+    }
     if (!ok) {
       setError("That code doesn't match. Codes change every 30 seconds, so try the one showing now.")
       setCode("")
@@ -830,6 +930,7 @@ function TwoStepContent({
               aria-describedby={error ? `${id}-error` : undefined}
               aria-invalid={error ? true : undefined}
               autoSubmit
+              disabled={checking}
               id={`${id}-code`}
               length={6}
               onValueChange={(nextValue) => {
@@ -989,6 +1090,7 @@ function DangerRow({
   const [open, setOpen] = React.useState(false)
   const [typed, setTyped] = React.useState("")
   const [busy, setBusy] = React.useState(false)
+  const [failed, setFailed] = React.useState(false)
   const matches = typed.trim().toLowerCase() === confirmWord
 
   return (
@@ -1002,8 +1104,10 @@ function DangerRow({
         ) : (
           <AlertDialog
             onOpenChange={(nextOpen) => {
+              if (busy) return
               setOpen(nextOpen)
               if (nextOpen) {
+                setFailed(false)
                 setTyped("")
                 setBusy(false)
               }
@@ -1012,7 +1116,7 @@ function DangerRow({
           >
             <Button
               className="text-[var(--hui-color-foreground-danger-primary)]"
-              onClick={() => setOpen(true)}
+              onClick={() => { setTyped(""); setFailed(false); setOpen(true) }}
               size="sm"
               variant="outline"
             >
@@ -1024,9 +1128,15 @@ function DangerRow({
                   event.preventDefault()
                   if (!matches || busy) return
                   setBusy(true)
-                  await new Promise((resolve) => window.setTimeout(resolve, 600))
-                  await onConfirm()
-                  setOpen(false)
+                  setFailed(false)
+                  try {
+                    await onConfirm()
+                    setOpen(false)
+                  } catch {
+                    setFailed(true)
+                  } finally {
+                    setBusy(false)
+                  }
                 }}
               >
                 <AlertDialogHeader>
@@ -1049,6 +1159,7 @@ function DangerRow({
                     <Input
                       autoComplete="off"
                       autoFocus
+                      disabled={busy}
                       id={`${id}-confirm`}
                       onChange={(event) => setTyped(event.target.value)}
                       placeholder={confirmWord}
@@ -1056,9 +1167,10 @@ function DangerRow({
                       value={typed}
                     />
                   </div>
+                  {failed && <p role="alert" className="text-sm text-[var(--hui-color-foreground-danger-primary)]">Couldn’t complete this request. Try again.</p>}
                 </AlertDialogBody>
                 <AlertDialogFooter className={ACTIONS}>
-                  <AlertDialogClose render={<Button variant="ghost" />}>Cancel</AlertDialogClose>
+                  <AlertDialogClose render={<Button disabled={busy} variant="ghost" />}>Cancel</AlertDialogClose>
                   <Button aria-busy={busy || undefined} disabled={!matches || busy} type="submit" variant="destructive">
                     {busy && <LoaderCircle aria-hidden="true" className="motion-safe:animate-spin" />}
                     {action}
@@ -1094,7 +1206,6 @@ function Row({
   label,
   description,
   control,
-  state,
   labelId,
   inline = false,
   children,
@@ -1102,8 +1213,6 @@ function Row({
   label: string
   description?: React.ReactNode
   control: React.ReactNode
-  /** Shows the same protected / not yet mark as the summary. */
-  state?: "ok" | "missing"
   labelId?: string
   inline?: boolean
   children?: React.ReactNode
@@ -1114,7 +1223,6 @@ function Row({
         <div className={cn("flex flex-1 flex-col gap-0.5", inline ? "min-w-0" : "min-w-[min(100%,15rem)]")}>
           <span className="flex items-center gap-2 text-sm leading-5 font-medium tracking-[-0.006em]" id={labelId}>
             {label}
-            {state && <Mark className="mt-0" ok={state === "ok"} />}
           </span>
           {description && <p className={cn("max-w-[46ch] text-pretty", SECONDARY)}>{description}</p>}
         </div>

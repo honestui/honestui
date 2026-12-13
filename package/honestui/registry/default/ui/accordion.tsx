@@ -109,13 +109,13 @@ function AccordionTrigger({
       <AccordionPrimitive.Trigger
         data-slot="accordion-trigger"
         className={cn(
-          "flex flex-1 cursor-pointer items-start justify-between gap-4 rounded-[var(--hui-radius-2)] py-4 text-start text-[var(--hui-color-foreground-base-primary)] [font-size:var(--hui-font-size-control,13px)] [line-height:var(--hui-line-height-regular)] font-medium outline-none hover:[&>svg]:text-[var(--hui-color-foreground-base-primary)] motion-safe:[transition:color_var(--hui-duration-fast)_var(--hui-ease-out)] focus-visible:[outline:var(--hui-focus-ring)] focus-visible:outline-offset-[var(--hui-focus-ring-offset-accent)] data-disabled:cursor-not-allowed data-disabled:text-[var(--hui-color-foreground-base-tertiary)] data-disabled:[&>svg]:text-[var(--hui-color-foreground-base-tertiary)] [&[data-panel-open]>svg]:rotate-180",
+          "flex flex-1 cursor-pointer group/trigger min-w-0 items-start justify-between gap-4 rounded-[var(--hui-radius-2)] py-4 text-start [overflow-wrap:anywhere] text-pretty text-[var(--hui-color-foreground-base-primary)] [font-size:var(--hui-font-size-control,13px)] [line-height:var(--hui-line-height-regular)] font-semibold tracking-[-0.012em] outline-none hover:[&>svg]:text-[var(--hui-color-foreground-base-primary)] motion-safe:[transition:color_var(--hui-duration-fast)_var(--hui-ease-out)] focus-visible:[outline:var(--hui-focus-ring)] focus-visible:outline-offset-[var(--hui-focus-ring-offset-accent)] data-disabled:cursor-not-allowed data-disabled:text-[var(--hui-color-foreground-base-tertiary)] data-disabled:[&>svg]:text-[var(--hui-color-foreground-base-tertiary)] [&[data-panel-open]>svg]:rotate-180",
           className
         )}
         {...props}
       >
         {children}
-        <ChevronDownIcon className="pointer-events-none size-4 shrink-0 translate-y-0.5 text-[var(--hui-color-foreground-base-secondary)] motion-safe:[transition:rotate_var(--hui-duration-normal)_var(--hui-ease-out)]" />
+        <ChevronDownIcon className="pointer-events-none size-5 shrink-0 rounded-full bg-[var(--hui-color-background-neutral-primary)] p-0.5 shadow-[inset_0_0_0_1px_var(--hui-alpha-a1)] group-data-panel-open/trigger:bg-[var(--hui-accent-3)] group-data-panel-open/trigger:text-[var(--hui-accent-11)] text-[var(--hui-color-foreground-base-secondary)] motion-safe:[transition:rotate_var(--hui-duration-normal)_var(--hui-ease-out)]" />
       </AccordionPrimitive.Trigger>
     </AccordionPrimitive.Header>
   )
@@ -132,7 +132,7 @@ function AccordionPanel({
       className="h-(--accordion-panel-height) overflow-hidden [font-size:var(--hui-font-size-control,13px)] [line-height:var(--hui-line-height-regular)] text-[var(--hui-color-foreground-base-secondary)] motion-safe:[transition:height_var(--hui-duration-normal)_var(--hui-ease-out)] data-ending-style:h-0 data-starting-style:h-0"
       {...props}
     >
-      <div className={cn("pt-0 pb-4", className)}>{children}</div>
+      <div className={cn("pt-0 pe-7 pb-5 [overflow-wrap:anywhere] leading-relaxed text-pretty", className)}>{children}</div>
     </AccordionPrimitive.Panel>
   )
 }

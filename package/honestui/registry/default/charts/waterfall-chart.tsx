@@ -5,6 +5,7 @@ import {
   tooltipBaseOption,
   tooltipIndicatorHtml,
   tooltipRow,
+  ChartCanvas,
   tooltipShell,
   type TooltipPosition,
   type TooltipRoundness,
@@ -30,6 +31,7 @@ import {
 } from "react";
 import {
   buildChartCss,
+  observeChartTheme,
   flattenColor,
   getColorsCount,
   resolveColors,
@@ -221,7 +223,7 @@ type Collected = {
 
 function collectConfig(children: ReactNode): Collected {
   const collected: Collected = {
-    bars: { radius: 2, width: 0.6, connectors: true, showValues: false },
+    bars: { radius: 3, width: 0.6, connectors: true, showValues: false },
     xAxis: { present: false },
     yAxis: { present: false },
     showGrid: false,
@@ -239,7 +241,7 @@ function collectConfig(children: ReactNode): Collected {
     if (child.type === Bars) {
       const p = child.props as WaterfallBarsProps;
       collected.bars = {
-        radius: p.radius ?? 2,
+        radius: p.radius ?? 3,
         width: Math.min(Math.max(p.width ?? 0.6, 0.05), 1),
         connectors: p.connectors ?? true,
         showValues: p.showValues ?? false,
@@ -331,13 +333,17 @@ function buildOption(ctx: BuildContext): EChartsOption {
   const xFormat = collected.xAxis.tickFormatter;
   const yFormat = collected.yAxis.tickFormatter;
 
+  const compactLabels = ctx.bandWidth < 54 && rows.some((step, index) => {
+    const label = xFormat ? xFormat(step.label, index) : step.label;
+    return String(label).length * 5.5 > ctx.bandWidth - 6;
+  });
   const xAxis: XAxisOption = {
     type: "category",
     data: rows.map((s) => s.label),
     name: isLoading ? undefined : collected.xAxis.label,
     nameLocation: "middle",
     nameGap: 30,
-    nameTextStyle: { color: labelColor, fontSize: 10 },
+    nameTextStyle: { color: labelColor, fontSize: 11 },
     axisLine: { show: false },
     axisTick: {
       show: !isLoading && collected.xAxis.present && !collected.xAxis.hideDots,
@@ -349,13 +355,13 @@ function buildOption(ctx: BuildContext): EChartsOption {
     axisLabel: {
       show: !isLoading && collected.xAxis.present,
       color: labelColor,
-      fontSize: 10,
+      fontSize: 11,
       margin: 8,
-      // Every step is named, so labels wrap to their band instead of
-      // dropping out when they collide.
-      interval: 0,
-      width: Math.max(ctx.bandWidth - 6, 24),
-      overflow: "break",
+      // Rotate narrow labels to keep the words intact. The tooltip retains the full name.
+      interval: compactLabels && ctx.bandWidth < 16 ? "auto" : 0,
+      rotate: compactLabels ? 52 : 0,
+      width: compactLabels ? 88 : Math.max(ctx.bandWidth - 6, 24),
+      overflow: compactLabels ? "truncate" : "break",
       lineHeight: 12,
       formatter: xFormat ? (value: string, index: number) => xFormat(value, index) : undefined,
     },
@@ -367,7 +373,7 @@ function buildOption(ctx: BuildContext): EChartsOption {
     name: isLoading ? undefined : collected.yAxis.label,
     nameLocation: "middle",
     nameGap: 38,
-    nameTextStyle: { color: labelColor, fontSize: 10 },
+    nameTextStyle: { color: labelColor, fontSize: 11 },
     axisLine: { show: false },
     axisTick: {
       show: collected.yAxis.present && !isLoading && !collected.yAxis.hideDots,
@@ -381,7 +387,7 @@ function buildOption(ctx: BuildContext): EChartsOption {
     axisLabel: {
       show: collected.yAxis.present && !isLoading,
       color: labelColor,
-      fontSize: 10,
+      fontSize: 11,
       margin: 8,
       formatter: yFormat ? (value: number, index: number) => yFormat(value, index) : undefined,
     },
@@ -402,7 +408,7 @@ function buildOption(ctx: BuildContext): EChartsOption {
     // cross zero still fit.
     encode: { x: 0, y: [1, 2], tooltip: [2] },
     silent: isLoading,
-    clip: true,
+    clip: !barsSlot.showValues,
     renderItem: (params, rawApi) => {
       const api = rawApi as unknown as RenderApi;
       const index = api.value(0);
@@ -567,7 +573,7 @@ export function WaterfallChart<TData extends Record<string, unknown>>({
     () => WATERFALL_KEYS.filter((key) => config[key] && steps.some((s) => s.kind === key)),
     [config, steps],
   );
-  const css = useMemo(() => buildChartCss(chartId, config), [chartId, config]);
+  const css = useMemo(() => buildChartCss(chartId, config, "18rem"), [chartId, config]);
 
   useEffect(() => {
     const mount = mountRef.current;
@@ -581,8 +587,7 @@ export function WaterfallChart<TData extends Record<string, unknown>>({
       liveRef.current.repush();
     });
     resizeObserver.observe(mount);
-    const themeObserver = new MutationObserver(() => liveRef.current.repush());
-    themeObserver.observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
+    const themeObserver = observeChartTheme(mount, () => liveRef.current.repush());
     const leaveSync = syncId
       ? joinChartSync({
           syncId,
@@ -676,14 +681,19 @@ export function WaterfallChart<TData extends Record<string, unknown>>({
   return (
     <div
       ref={containerRef}
-      data-chart={chartId}
+      data-hui-chart="waterfall-chart" data-chart={chartId}
       className={`relative flex flex-col text-xs ${className ?? ""}`}
       aria-busy={isLoading}
     >
       <style dangerouslySetInnerHTML={{ __html: css }} />
       <ChartIcons config={config} />
-      <div className="relative min-h-0 w-full flex-1" role="img" aria-label={ariaLabel ?? defaultAriaLabel}>
-        <div ref={mountRef} className="h-full min-h-0 w-full" />
+      <div className="relative min-h-0 w-full flex-1">
+        <ChartCanvas
+          mountRef={mountRef}
+          chartRef={echartsRef}
+          label={ariaLabel ?? defaultAriaLabel}
+          count={tooltipSlot.present && !isLoading ? steps.length : 0}
+        />
       </div>
       {legendSlot.present && !isLoading && (
         <LegendOverlay
@@ -707,11 +717,11 @@ export function WaterfallChart<TData extends Record<string, unknown>>({
             initial={shouldReduceMotion ? false : { opacity: 0, scale: 0.92 }}
             animate={{ opacity: 1, scale: 1 }}
             transition={{ duration: 0.25, ease: "easeOut" }}
-            className="text-primary bg-background flex items-center justify-center gap-2 rounded-md border px-2 py-0.5 text-sm"
+            className="text-foreground bg-background flex items-center justify-center gap-2 rounded-full border border-border px-3.5 py-2 text-xs font-medium shadow-[var(--hui-shadow-soft,0_2px_6px_#0001)]"
           >
             <div
               aria-hidden
-              className={`border-border border-t-primary h-3 w-3 rounded-full border ${shouldReduceMotion ? "" : "animate-spin"}`}
+              className={`border-border border-t-[var(--hui-accent-9,currentColor)] size-3.5 rounded-full border-2 ${shouldReduceMotion ? "" : "animate-spin"}`}
             />
             <span>Loading</span>
           </motion.div>

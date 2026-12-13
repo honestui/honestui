@@ -12,7 +12,9 @@ export interface PNPMProps extends React.SVGProps<SVGSVGElement> {
 }
 
 export const PNPM = React.forwardRef<SVGSVGElement, PNPMProps>(
-  ({ size = 24, className = '', ...props }, ref) => (
+  ({ size = 24, className = '', ...props }, ref) => {
+    const uid = React.useId();
+    return (
     <svg
       ref={ref}
       width={size}
@@ -23,7 +25,7 @@ export const PNPM = React.forwardRef<SVGSVGElement, PNPMProps>(
       xmlns="http://www.w3.org/2000/svg" 
       {...props}
     >
-      <g clipPath="url(#clip0_2039_612)">
+      <g clipPath={`url(#${uid}-clip0_2039_612)`}>
 <path d="M23.5611 7.46344H16.2445V0.146362H23.5611V7.46344Z" fill="#F9AD00"/>
 <path d="M15.5113 7.46344H8.1947V0.146362H15.5113V7.46344Z" fill="#F9AD00"/>
 <path d="M7.4631 7.46344H0.146484V0.146362H7.4631V7.46344Z" fill="#F9AD00"/>
@@ -34,12 +36,13 @@ export const PNPM = React.forwardRef<SVGSVGElement, PNPMProps>(
 <path d="M7.4631 23.561H0.146484V16.2439H7.4631V23.561Z" fill="currentColor"/>
 </g>
 <defs>
-<clipPath id="clip0_2039_612">
+<clipPath id={`${uid}-clip0_2039_612`}>
 <rect width="24" height="24" fill="white"/>
 </clipPath>
 </defs>
     </svg>
-  )
+    );
+  }
 );
 
 PNPM.displayName = "PNPM";

@@ -7,6 +7,7 @@ import { Dialog as DialogPrimitive } from "@base-ui/react/dialog"
 import { cn } from "../../lib/utils.js"
 
 type CommandContextValue = {
+  expanded?: boolean
   inputValue: string
   usesItemsProp: boolean
 }
@@ -95,8 +96,9 @@ function Command<ItemValue = string>({
     () => ({
       inputValue,
       usesItemsProp: items !== undefined,
+      expanded: inline ? open : undefined,
     }),
-    [inputValue, items]
+    [inputValue, items, inline, open]
   )
 
   return (
@@ -115,7 +117,7 @@ function Command<ItemValue = string>({
         <div
           data-slot="command"
           className={cn(
-            "isolate flex w-full flex-col overflow-hidden bg-[var(--hui-color-background-base-primary)]",
+            "isolate flex w-full min-w-0 flex-col overflow-hidden rounded-[var(--hui-radius-popup,var(--hui-radius-3))] bg-[var(--hui-color-background-overlay)] text-[var(--hui-color-foreground-base-primary)] shadow-[inset_0_0_0_1px_var(--hui-color-border-overlay),var(--hui-shadow-feather)] in-data-[slot=command-dialog-content]:rounded-none in-data-[slot=command-dialog-content]:shadow-none",
             className
           )}
         >
@@ -140,6 +142,7 @@ function CommandInput({
   "aria-label": ariaLabel = "Search commands",
   ...props
 }: CommandInputProps) {
+  const { expanded } = useCommandContext()
   return (
     <div
       data-slot="command-input-container"
@@ -158,10 +161,11 @@ function CommandInput({
           data-slot="command-input"
           type="search"
           aria-label={ariaLabel}
+          {...(expanded !== undefined && { "aria-expanded": expanded })}
           autoFocus={autoFocus}
           placeholder={placeholder}
           className={cn(
-            "m-0 w-full min-w-0 border-0 bg-transparent p-0 text-[var(--hui-color-foreground-base-primary)] shadow-none outline-none [font-size:var(--hui-font-size-control,13px)] [font-weight:var(--hui-font-weight-regular)] [letter-spacing:var(--hui-letter-spacing-control,-0.003em)] [line-height:var(--hui-line-height-control,16px)] placeholder:text-[var(--hui-color-foreground-base-tertiary)] focus-visible:ring-0 focus-visible:outline-none [&::-webkit-search-cancel-button]:appearance-none [&::-webkit-search-decoration]:appearance-none",
+            "m-0 w-full min-w-0 border-0 bg-transparent p-0 text-[var(--hui-color-foreground-base-primary)] shadow-none outline-none [font-size:max(var(--hui-entry-min-size,0px),var(--hui-font-size-control,13px))] [font-weight:var(--hui-font-weight-regular)] [letter-spacing:var(--hui-letter-spacing-control,-0.003em)] [line-height:var(--hui-line-height-control,16px)] placeholder:text-[var(--hui-color-foreground-base-tertiary)] focus-visible:ring-0 focus-visible:outline-none [&::-webkit-search-cancel-button]:appearance-none [&::-webkit-search-decoration]:appearance-none",
             size === "sm" && "h-[var(--hui-space-7)]",
             size === "default" && "h-[var(--hui-space-9)]",
             size === "lg" && "h-[var(--hui-space-11)]",
@@ -181,7 +185,7 @@ function CommandContent({ className, ...props }: CommandContentProps) {
     <AutocompletePrimitive.List
       data-slot="command-content"
       className={cn(
-        "flex max-h-80 flex-col overflow-x-hidden overflow-y-auto overscroll-contain px-[var(--hui-space-2)] empty:p-0 [&:has([role=option])>[data-slot=command-empty]]:hidden [&:not(:has([data-slot=command-group]))]:gap-[var(--hui-space-1)] [&:not(:has([data-slot=command-group]))]:py-[var(--hui-space-3)]",
+        "flex max-h-80 flex-col overflow-x-hidden overflow-y-auto px-[var(--hui-space-2)] empty:p-0 [&:has([role=option])>[data-slot=command-empty]]:hidden [&:not(:has([data-slot=command-group]))]:gap-[var(--hui-space-1)] [&:not(:has([data-slot=command-group]))]:py-[var(--hui-space-3)]",
         className
       )}
       {...props}
@@ -223,7 +227,7 @@ function CommandItem({
       data-slot="command-item"
       value={value}
       className={cn(
-        "flex min-h-9 cursor-pointer scroll-my-[var(--hui-space-2)] items-center gap-[var(--hui-space-3)] rounded-[var(--hui-radius-2)] bg-[var(--hui-color-background-base-primary)] p-[var(--hui-space-3)] text-[var(--hui-color-foreground-base-primary)] outline-none select-none [font-size:var(--hui-font-size-control,13px)] [font-weight:var(--hui-font-weight-regular)] [letter-spacing:var(--hui-letter-spacing-control,-0.003em)] [line-height:var(--hui-line-height-control,16px)] data-disabled:pointer-events-none data-disabled:text-[var(--hui-color-foreground-base-tertiary)] data-highlighted:bg-[var(--hui-color-background-base-primary-hover)]",
+        "flex min-h-9 cursor-pointer scroll-my-[var(--hui-space-2)] items-center gap-[var(--hui-space-3)] rounded-[var(--hui-radius-item)] bg-transparent p-[var(--hui-space-3)] text-[var(--hui-color-foreground-base-primary)] outline-none select-none [font-size:var(--hui-font-size-control,13px)] [font-weight:var(--hui-font-weight-regular)] [letter-spacing:var(--hui-letter-spacing-control,-0.003em)] [line-height:var(--hui-line-height-control,16px)] data-disabled:pointer-events-none data-disabled:text-[var(--hui-color-foreground-base-tertiary)] data-highlighted:bg-[var(--hui-color-background-overlay-hover)]",
         className
       )}
       {...props}
@@ -302,7 +306,7 @@ function CommandLabel({ className, ...props }: CommandLabelProps) {
     <AutocompletePrimitive.GroupLabel
       data-slot="command-label"
       className={cn(
-        "flex items-center px-[var(--hui-space-3)] py-[var(--hui-space-2)] text-[var(--hui-color-foreground-base-secondary)] [font-size:var(--hui-font-size-micro)] [font-weight:var(--hui-font-weight-regular)] [letter-spacing:var(--hui-letter-spacing-micro)] [line-height:var(--hui-line-height-micro)]",
+        "flex items-center px-[var(--hui-space-3)] py-[var(--hui-space-2)] text-[var(--hui-color-foreground-base-secondary)] [font-size:var(--hui-font-size-small)] [font-weight:var(--hui-font-weight-semibold)] [letter-spacing:var(--hui-letter-spacing-micro)] [line-height:var(--hui-line-height-small)]",
         className
       )}
       {...props}
@@ -320,6 +324,7 @@ function CommandSeparator({ className, ...props }: CommandSeparatorProps) {
   return (
     <AutocompletePrimitive.Separator
       data-slot="command-separator"
+      aria-hidden="true"
       className={cn(
         "my-[var(--hui-space-1)] h-px bg-[var(--hui-color-border-base-primary)]",
         className

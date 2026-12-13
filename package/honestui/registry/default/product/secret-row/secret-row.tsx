@@ -50,7 +50,7 @@ export {
 } from "./secret-row-utils"
 
 const titleText =
-  "[font-size:var(--hui-font-size-regular)] [font-weight:var(--hui-font-weight-medium)] [letter-spacing:var(--hui-letter-spacing-regular)] [line-height:20px]"
+  "[font-size:var(--hui-font-size-regular)] [font-weight:var(--hui-font-weight-semibold)] [letter-spacing:var(--hui-letter-spacing-regular)] [line-height:20px]"
 const metaText =
   "[font-size:var(--hui-font-size-small)] [letter-spacing:var(--hui-letter-spacing-small)] [line-height:var(--hui-line-height-small)]"
 const monoText =
@@ -81,7 +81,7 @@ function SecretList({ className, ...props }: SecretListProps) {
       <ul
         data-slot="secret-list"
         className={cn(
-          "m-0 w-full min-w-0 list-none overflow-hidden rounded-[var(--hui-radius-3)] border-[0.5px] border-[var(--hui-color-border-base-primary)] bg-[var(--hui-color-background-base-primary)] p-0 shadow-[var(--hui-shadow-feather)]",
+          "m-0 w-full min-w-0 list-none overflow-hidden rounded-[var(--hui-radius-3)] border-[0.5px] border-[var(--hui-color-border-base-secondary)] bg-[var(--hui-color-background-base-primary)] p-0 shadow-[var(--hui-shadow-soft)]",
           "[&>*+*]:border-t-[0.5px] [&>*+*]:border-t-[var(--hui-color-border-base-primary)]",
           className
         )}
@@ -289,24 +289,24 @@ function SecretRow({
       data-status={status}
       aria-labelledby={`${baseId}-name`}
       className={cn(
-        "flex w-full min-w-0 flex-col text-[var(--hui-color-foreground-base-primary)]",
+        "@container/secret flex w-full min-w-0 flex-col text-[var(--hui-color-foreground-base-primary)]",
         !inList &&
           "rounded-[var(--hui-radius-3)] border-[0.5px] border-[var(--hui-color-border-base-primary)] bg-[var(--hui-color-background-base-primary)] shadow-[var(--hui-shadow-feather)]",
         className
       )}
       {...props}
     >
-      <div className="flex min-w-0 items-start gap-[var(--hui-space-4)] px-[var(--hui-space-5)] py-[var(--hui-space-4)]">
+      <div className="grid min-w-0 grid-cols-[auto_minmax(0,1fr)] items-start gap-[var(--hui-space-4)] px-[var(--hui-space-5)] py-[var(--hui-space-4)] @md/secret:grid-cols-[auto_minmax(0,1fr)_auto]">
         <span
           aria-hidden="true"
-          className="mt-[2px] flex size-8 shrink-0 items-center justify-center rounded-[var(--hui-radius-2)] border-[0.5px] border-[var(--hui-color-border-base-primary)] bg-[var(--hui-color-background-base-secondary)] text-[var(--hui-color-foreground-base-secondary)] [&_svg]:size-3.5"
+          className="mt-[2px] flex size-9 shrink-0 items-center justify-center rounded-[var(--hui-radius-2)] border-[0.5px] border-[var(--hui-color-border-base-primary)] bg-[var(--hui-color-background-base-secondary)] text-[var(--hui-color-foreground-base-secondary)] [&_svg]:size-3.5"
         >
           <KeyIcon />
         </span>
 
         <div className="flex min-w-0 flex-1 flex-col gap-[var(--hui-space-1)]">
           <div className="flex min-w-0 flex-wrap items-center gap-x-[var(--hui-space-3)] gap-y-[var(--hui-space-1)]">
-            <span id={`${baseId}-name`} className={cn("min-w-0 truncate", titleText)}>
+            <span id={`${baseId}-name`} className={cn("min-w-0 [overflow-wrap:anywhere]", titleText)}>
               {secret.name}
             </span>
             {status !== "active" && (
@@ -324,6 +324,7 @@ function SecretRow({
             <code
               id={valueId}
               data-slot="secret-row-value"
+              dir="ltr"
               data-revealed={isRevealed ? "" : undefined}
               className={cn(
                 "min-w-0 select-all break-all rounded-[var(--hui-radius-1)] bg-transparent p-0",
@@ -349,7 +350,7 @@ function SecretRow({
           <p
             data-slot="secret-row-meta"
             className={cn(
-              "m-0 flex min-w-0 flex-wrap items-center gap-x-[var(--hui-space-3)] gap-y-[var(--hui-space-2)] text-[var(--hui-color-foreground-base-secondary)] tabular-nums",
+              "m-0 flex min-w-0 flex-wrap items-center gap-x-[var(--hui-space-3)] gap-y-[var(--hui-space-2)] text-[var(--hui-color-foreground-base-secondary)] @max-md/secret:flex-col @max-md/secret:items-start @max-md/secret:gap-y-0.5 @max-md/secret:[&>[aria-hidden]]:hidden tabular-nums",
               metaText
             )}
           >
@@ -381,8 +382,8 @@ function SecretRow({
               className="m-0 mt-[var(--hui-space-2)] flex list-none flex-wrap gap-[var(--hui-space-2)] p-0"
             >
               {secret.scopes.map((scope) => (
-                <li key={scope}>
-                  <Badge variant="outline" size="sm" className="font-mono tracking-normal">
+                <li key={scope} className="min-w-0">
+                  <Badge variant="outline" size="sm" className="h-auto min-h-[18px] max-w-full font-mono tracking-normal whitespace-normal [overflow-wrap:anywhere]">
                     {scope}
                   </Badge>
                 </li>
@@ -394,7 +395,7 @@ function SecretRow({
         {isActive && !panelOpen && (
           <div
             data-slot="secret-row-actions"
-            className="-me-[var(--hui-space-2)] flex shrink-0 items-center gap-[var(--hui-space-1)]"
+            className="-me-[var(--hui-space-2)] flex shrink-0 items-center gap-[var(--hui-space-1)] @max-md/secret:col-span-2 @max-md/secret:me-0 @max-md/secret:flex-wrap @max-md/secret:justify-end @max-md/secret:gap-3 @max-md/secret:border-t @max-md/secret:pt-2"
           >
             {canReadValue && (
               <>

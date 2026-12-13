@@ -95,6 +95,7 @@ function PromptSuggestions({
     <ul
       role="list"
       aria-label={labels.group}
+      data-hui-ai=""
       data-slot="prompt-suggestions"
       data-layout={layout}
       onKeyDown={handleKeyDown}
@@ -105,7 +106,7 @@ function PromptSuggestions({
         layout === "scroll" &&
           "-m-[var(--hui-space-2)] gap-[var(--hui-space-3)] overflow-x-auto p-[var(--hui-space-2)] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden",
         isList &&
-          "flex-col overflow-hidden rounded-[var(--hui-radius-4)] border-[0.5px] border-[var(--hui-color-border-base-primary)] bg-[var(--hui-color-background-base-primary)] shadow-[var(--hui-shadow-feather)]",
+          "flex-col overflow-hidden rounded-[var(--hui-radius-4)] border-[0.5px] border-[var(--hui-color-border-base-secondary)] bg-[var(--hui-color-background-panel,var(--hui-color-background-base-primary))] shadow-[var(--hui-shadow-soft)]",
         className
       )}
       {...props}
@@ -130,23 +131,23 @@ function PromptSuggestions({
             onFocus={() => setActiveIndex(index)}
             onClick={() => onSelect({ ...suggestion, prompt: suggestion.prompt ?? suggestion.label })}
             className={cn(
-              "group/suggestion flex min-w-0 cursor-pointer items-center gap-[var(--hui-space-3)] text-left text-[var(--hui-color-foreground-base-primary)] outline-none motion-safe:[transition:var(--hui-transition-interactive)] focus-visible:[outline:var(--hui-focus-ring)] disabled:cursor-not-allowed disabled:opacity-50",
+              "group/suggestion flex min-w-0 cursor-pointer items-center gap-[var(--hui-space-3)] text-start [font-weight:var(--hui-font-weight-medium)] text-[var(--hui-color-foreground-base-primary)] outline-none motion-safe:[transition:var(--hui-transition-interactive)] focus-visible:[outline:var(--hui-focus-ring)] disabled:cursor-not-allowed disabled:opacity-50",
               regularText,
               isList
                 ? "min-h-11 w-full rounded-none border-0 bg-transparent px-[var(--hui-space-5)] py-[var(--hui-space-3)] not-disabled:hover:bg-[var(--hui-color-background-base-primary-hover)] focus-visible:outline-offset-[var(--hui-focus-ring-offset-inset)]"
-                : "min-h-9 max-w-full rounded-[var(--hui-radius-5)] border-[0.5px] border-[var(--hui-color-border-base-primary)] bg-[var(--hui-color-background-base-primary)] px-[var(--hui-space-5)] py-[var(--hui-space-2)] shadow-[var(--hui-shadow-feather)] not-disabled:hover:border-[var(--hui-color-border-base-secondary)] not-disabled:hover:bg-[var(--hui-color-background-base-primary-hover)] focus-visible:outline-offset-[var(--hui-focus-ring-offset-accent)]",
+                : "min-h-10 max-w-full rounded-[var(--hui-radius-5)] border-[0.5px] border-[var(--hui-color-border-base-secondary)] bg-[var(--hui-color-background-panel,var(--hui-color-background-base-primary))] px-[var(--hui-space-5)] py-[var(--hui-space-2)] shadow-[var(--hui-shadow-feather)] motion-safe:not-disabled:active:scale-[0.98] not-disabled:hover:border-[var(--hui-accent-7)] not-disabled:hover:bg-[var(--hui-color-background-base-primary-hover)] focus-visible:outline-offset-[var(--hui-focus-ring-offset-accent)]",
               suggestion.icon && !isList && "ps-[var(--hui-space-4)]"
             )}
           >
             {suggestion.icon && (
               <span
                 aria-hidden="true"
-                className="flex shrink-0 text-[var(--hui-color-foreground-base-tertiary)] group-hover/suggestion:text-[var(--hui-color-foreground-base-secondary)] [&_svg]:size-4"
+                className="flex shrink-0 text-[var(--hui-color-foreground-base-secondary)] group-hover/suggestion:text-[var(--hui-accent-11)] [&_svg]:size-4"
               >
                 {suggestion.icon}
               </span>
             )}
-            <span className={cn("min-w-0", layout === "scroll" ? "whitespace-nowrap" : "break-words")}>
+            <span className={cn("min-w-0", layout === "scroll" ? "whitespace-nowrap" : "[overflow-wrap:anywhere]")}>
               {suggestion.label}
             </span>
           </button>

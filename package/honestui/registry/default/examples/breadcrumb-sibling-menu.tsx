@@ -25,7 +25,7 @@ const sections = [
 
 export default function BreadcrumbSiblingMenu() {
   return (
-    <Breadcrumb>
+    <Breadcrumb aria-label="Component shortcuts breadcrumb">
       <BreadcrumbList>
         <BreadcrumbItem>
           <BreadcrumbLink render={<Link href="/docs" />}>Docs</BreadcrumbLink>

@@ -108,7 +108,7 @@ export function Typewriter({
     if (state.phase === "typing") {
       if (state.length < current.length) {
         // Reduced motion: the whole phrase appears in one step.
-        delay = startedRef.current ? typeSpeed : startDelay;
+        delay = reduce ? 0 : startedRef.current ? typeSpeed : startDelay;
         next = (prev) => ({
           ...prev,
           length: reduce ? current.length : prev.length + 1,
@@ -142,7 +142,7 @@ export function Typewriter({
   }, [armed, state, phraseKey, typeSpeed, deleteSpeed, pause, startDelay, shouldLoop, reduce]);
 
   const current = phrases[state.index] ?? "";
-  const visible = current.slice(0, state.length);
+  const visible = reduce ? current : current.slice(0, state.length);
   const showCursor = cursor && (state.phase !== "done" || keepCursor);
   // Blink only while idle; a caret that blinks mid-keystroke looks broken.
   const blinking = state.phase === "holding" || state.phase === "done" || !armed;

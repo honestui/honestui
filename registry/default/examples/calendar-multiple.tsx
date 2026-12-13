@@ -16,6 +16,7 @@ export default function CalendarMultiple() {
 
   return (
     <Calendar
+      labels={{ labelNav: () => "Multiple dates navigation" }}
       mode="multiple"
       max={5}
       selected={dates}

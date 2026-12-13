@@ -45,7 +45,7 @@ export function ServerGaugeChart() {
                 <GaugeChart.Arc type="arc" thickness={3} roundCap={false} />
               </GaugeChart>
               <span
-                className={`pointer-events-none absolute inset-0 flex items-center justify-center text-2xl tracking-tighter ${value >= 90 ? "text-[#E43861]" : "text-primary"}`}
+                className={`pointer-events-none absolute inset-0 flex items-center justify-center text-2xl tracking-tighter ${value >= 90 ? "text-rose-700 dark:text-rose-400" : "text-primary"}`}
               >
                 {value}
               </span>

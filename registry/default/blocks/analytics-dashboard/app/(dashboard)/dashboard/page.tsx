@@ -4,7 +4,6 @@ import { AcquisitionSection } from "@/components/dashboard/acquisition-section";
 import { ConversionFunnel } from "@/components/dashboard/conversion-funnel";
 import { CustomersSection } from "@/components/dashboard/customers-section";
 import { DashboardHeader } from "@/components/dashboard/dashboard-header";
-import { DateRangeProvider } from "@/components/dashboard/date-range-context";
 import { MetricOverview } from "@/components/dashboard/metric-overview";
 import { QuickInsight } from "@/components/dashboard/quick-insight";
 import { RecentActivity } from "@/components/dashboard/recent-activity";
@@ -15,7 +14,6 @@ export const metadata: Metadata = { title: "Overview" };
 
 export default function DashboardPage() {
   return (
-    <DateRangeProvider>
       <div className="mx-auto flex w-full max-w-7xl flex-col gap-10 px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
         <DashboardHeader />
         <MetricOverview />
@@ -31,6 +29,5 @@ export default function DashboardPage() {
           <QuickInsight />
         </div>
       </div>
-    </DateRangeProvider>
   );
 }

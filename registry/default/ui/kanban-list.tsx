@@ -140,7 +140,7 @@ const styles = `
   .kanban-list__list { position: relative; min-height: ${q(420)}; }
   .kanban-list__slot { width: 100%; pointer-events: none; }
   .kanban-list__item { width: 100%; }
-  .kanban-list__card { position: relative; display: block; width: 100%; min-width: 0; appearance: none; border: 0; margin: 0; padding: ${q(12)} ${q(14)} ${q(14)}; border-radius: var(--hui-radius-2); background: var(--kanban-list-card); color: inherit; text-align: start; cursor: grab; touch-action: none; user-select: none; box-shadow: var(--hui-shadow-feather), inset 0 0 0 0.5px var(--kanban-list-border); transition: box-shadow var(--hui-duration-fast) var(--hui-ease-out), background-color var(--hui-duration-fast) var(--hui-ease-out); }
+  .kanban-list__card { position: relative; display: block; width: 100%; min-width: 0; appearance: none; border: 0; margin: 0; padding: ${q(12)} ${q(14)} ${q(14)}; border-radius: var(--hui-radius-3); background: var(--kanban-list-card); color: inherit; text-align: start; cursor: grab; touch-action: none; user-select: none; box-shadow: var(--hui-shadow-feather), inset 0 0 0 0.5px var(--kanban-list-border); transition: box-shadow var(--hui-duration-fast) var(--hui-ease-out), background-color var(--hui-duration-fast) var(--hui-ease-out); }
   .kanban-list__card:hover { box-shadow: var(--hui-shadow-key, var(--hui-shadow-feather)), inset 0 0 0 0.5px var(--hui-color-border-base-secondary); }
   .kanban-list__card:active { cursor: grabbing; }
   .kanban-list__card:focus-visible { outline: var(--hui-focus-ring); outline-offset: var(--hui-focus-ring-offset-accent); }
@@ -150,7 +150,7 @@ const styles = `
   .kanban-list__marker { width: ${q(16)}; height: ${q(16)}; display: grid; place-items: center; }
   .kanban-list__marker svg { display: block; width: ${q(13)}; height: ${q(13)}; color: var(--kanban-list-marker); }
   .kanban-list__row--note .kanban-list__marker svg { width: ${q(12)}; height: ${q(12)}; color: var(--kanban-list-marker-quiet); }
-  .kanban-list__name { display: block; min-width: 0; padding-inline-end: ${q(34)}; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--hui-font-size-regular); line-height: var(--hui-line-height-regular); font-weight: var(--hui-font-weight-medium); color: var(--kanban-list-ink); }
+  .kanban-list__name { display: block; min-width: 0; padding-inline-end: ${q(34)}; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--hui-font-size-regular); line-height: var(--hui-line-height-regular); font-weight: var(--hui-font-weight-semibold); letter-spacing: var(--hui-letter-spacing-control); color: var(--kanban-list-ink); }
   .kanban-list__action { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--hui-font-size-small); line-height: var(--hui-line-height-small); font-weight: var(--hui-font-weight-regular); color: var(--kanban-list-muted); font-variant-numeric: tabular-nums; }
   .kanban-list__note { min-width: 0; display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 1; font-size: var(--hui-font-size-small); line-height: var(--hui-line-height-small); font-weight: var(--hui-font-weight-regular); color: var(--kanban-list-note); }
   .kanban-list__age { position: absolute; top: ${q(14)}; inset-inline-end: ${q(14)}; font-size: var(--hui-font-size-mini); line-height: var(--hui-line-height-mini); font-weight: var(--hui-font-weight-regular); color: var(--kanban-list-quiet); font-variant-numeric: tabular-nums; }
@@ -167,7 +167,7 @@ const styles = `
   .kanban-list[data-view="list"] .kanban-list__scroller { max-height: var(--kanban-list-list-max-height, ${q(840)}); overflow-x: hidden; overflow-y: auto; overscroll-behavior-inline: auto; overscroll-behavior-block: contain; }
   .kanban-list[data-view="list"] .kanban-list__board { width: 100%; min-width: 0; flex-direction: column; gap: ${q(10)}; }
   .kanban-list[data-view="list"] .kanban-list__column { width: 100%; min-height: 0; flex: none; }
-  .kanban-list[data-view="list"] .kanban-list__list { min-height: 0; overflow: hidden; border-radius: var(--hui-radius-2); background: var(--kanban-list-card); box-shadow: inset 0 0 0 0.5px var(--kanban-list-border); }
+  .kanban-list[data-view="list"] .kanban-list__list { min-height: 0; overflow: hidden; border-radius: var(--hui-radius-3); background: var(--kanban-list-card); box-shadow: inset 0 0 0 0.5px var(--kanban-list-border); }
   .kanban-list[data-view="list"] .kanban-list__card { height: ${q(44)}; display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1.4fr) minmax(0, 2fr) ${q(60)}; align-items: center; gap: ${q(12)}; padding: 0 ${q(16)}; border-radius: 0; background: transparent; box-shadow: inset 0 -0.5px 0 var(--kanban-list-border); }
   .kanban-list[data-view="list"] [data-last="true"] .kanban-list__card { box-shadow: none; }
   .kanban-list[data-view="list"] .kanban-list__card:hover { background: var(--kanban-list-hover); box-shadow: inset 0 -0.5px 0 var(--kanban-list-border); }
@@ -185,7 +185,37 @@ const styles = `
   .kanban-list[data-view="list"] .kanban-list__fade--left { top: 0; bottom: auto; background: linear-gradient(180deg, var(--kanban-list-fade), transparent); }
   .kanban-list[data-view="list"] .kanban-list__fade--right { top: auto; bottom: 0; background: linear-gradient(0deg, var(--kanban-list-fade), transparent); }
   .kanban-list__instructions, .kanban-list__live { position: absolute; width: ${q(1)}; height: ${q(1)}; padding: 0; margin: -${q(1)}; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
-  @media (prefers-reduced-motion: reduce) { .kanban-list__card { transition: none; } }
+  @container (max-width: 660px) {
+    .kanban-list__scroller { padding-inline: 4px; scroll-padding-inline: 4px; }
+    .kanban-list[data-view="kanban"] .kanban-list__board { width: max-content; min-width: 100%; }
+    .kanban-list[data-view="kanban"] .kanban-list__column { width: min(300px, 100cqi - 36px); flex-basis: min(300px, 100cqi - 36px); }
+    .kanban-list[data-view="kanban"] .kanban-list__fade { width: 24px; }
+    .kanban-list[data-view="list"] .kanban-list__card {
+      height: auto; grid-template-columns: minmax(0, 1fr) auto;
+      padding: 10px 12px; gap: 3px 8px;
+    }
+    .kanban-list[data-view="list"] .kanban-list__age { grid-column: 2; grid-row: 1; }
+    .kanban-list[data-view="list"] .kanban-list__action,
+    .kanban-list[data-view="list"] .kanban-list__note { grid-column: 1 / -1; }
+    .kanban-list[data-view="list"] .kanban-list__cell-text { white-space: normal; overflow-wrap: anywhere; }
+    .kanban-list[data-view="list"] .kanban-list__note { -webkit-line-clamp: unset; }
+  }
+  .kanban-list__grip { display: none; }
+  @media (any-pointer: coarse) {
+    .kanban-list button.kanban-list__card { touch-action: auto; }
+    .kanban-list[data-view] .kanban-list__card { padding-inline-start: 34px; }
+    .kanban-list__grip {
+      position: absolute; inset-block: 0; inset-inline-start: 0; width: 34px;
+      display: grid; place-items: center; touch-action: none;
+    }
+    .kanban-list__grip::before {
+      content: ""; width: 10px; height: 15px;
+      background: radial-gradient(circle, var(--kanban-list-marker) 1px, transparent 1.5px) 0 0 / 5px 5px;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .kanban-list__card, .kanban-list__fade { transition: none; }
+  }
 `
 
 function copyRect(rect: DOMRect): Rect {
@@ -269,15 +299,16 @@ function KanbanListCardContent({ lead, view }: { lead: KanbanListItem; view: Kan
 }
 
 function RollingCount({ value }: { value: number }) {
+  const reduce = useReducedMotion()
   return (
     <span className="kanban-list__count-wrap" aria-label={`${value} items`}>
       <motion.span
         key={value}
         className="kanban-list__count"
-        initial={{ y: q(12), opacity: 0 }}
+        initial={reduce ? false : { y: q(12), opacity: 0 }}
         animate={{ y: 0, opacity: 1 }}
         exit={{ y: `-${q(12)}`, opacity: 0 }}
-        transition={{ duration: 0.18, ease: [0.19, 1, 0.22, 1] }}
+        transition={{ duration: reduce ? 0 : 0.18, ease: [0.19, 1, 0.22, 1] }}
       >
         {value}
       </motion.span>
@@ -470,13 +501,14 @@ export function KanbanList({
     if (!scroller) return
     const update = () => {
       const edge = scale(1)
-      const position = isList ? scroller.scrollTop : scroller.scrollLeft
+      const rtl = !isList && getComputedStyle(scroller).direction === "rtl"
+      const position = isList ? scroller.scrollTop : Math.abs(scroller.scrollLeft)
       const max = isList
         ? Math.max(0, scroller.scrollHeight - scroller.clientHeight)
         : Math.max(0, scroller.scrollWidth - scroller.clientWidth)
       const next = {
-        leading: position > edge,
-        trailing: position < max - edge,
+        leading: rtl ? position < max - edge : position > edge,
+        trailing: rtl ? position > edge : position < max - edge,
       }
       setScrollEdges((current) => current.leading === next.leading && current.trailing === next.trailing ? current : next)
     }
@@ -622,7 +654,10 @@ export function KanbanList({
         const max = isList
           ? scroller.scrollHeight - scroller.clientHeight
           : scroller.scrollWidth - scroller.clientWidth
-        const next = Math.max(0, Math.min(max, before + step))
+        const rtl = !isList && getComputedStyle(scroller).direction === "rtl"
+        const next = rtl
+          ? Math.max(-max, Math.min(0, before + step))
+          : Math.max(0, Math.min(max, before + step))
         if (isList) scroller.scrollTop = next
         else scroller.scrollLeft = next
         if (next !== before) updateFromPointer(record.pointerX, record.pointerY)
@@ -730,7 +765,10 @@ export function KanbanList({
   }, [lift, mx, my, radius, reduce, resolveTarget, ringOpacity, scale, scaleValue, screenX, screenY, setSlotTarget, startAutoScroll, tiltGain])
 
   const onPointerDown = useCallback((event: ReactPointerEvent<HTMLButtonElement>, lead: KanbanListItem) => {
-    if (event.button !== 0 || dragRef.current) return
+    if (event.button !== 0 || dragRef.current || !event.isPrimary) return
+    // Keep swiping available over the body of a card on touch screens.
+    if (event.pointerType === "touch" && window.matchMedia("(any-pointer: coarse)").matches &&
+        !(event.target as Element).closest(".kanban-list__grip")) return
     const shot = measureSnapshot()
     const card = cardRefs.current.get(lead.id)
     const root = rootRef.current
@@ -754,6 +792,7 @@ export function KanbanList({
     pressRef.current = record
 
     const onMove = (moveEvent: PointerEvent) => {
+      if (moveEvent.pointerId !== event.pointerId) return
       const pending = pressRef.current
       if (!pending) return
       pending.pointerX = moveEvent.clientX
@@ -770,9 +809,15 @@ export function KanbanList({
       window.removeEventListener("pointermove", onMove)
       window.removeEventListener("pointerup", onUp)
       window.removeEventListener("pointercancel", onCancel)
+      window.removeEventListener("blur", onCancel)
+      window.removeEventListener("keydown", onKey)
       cleanupPointerRef.current = null
     }
-    const onUp = () => {
+    const onKey = (key: globalThis.KeyboardEvent) => {
+      if (key.key === "Escape") onCancel()
+    }
+    const onUp = (up: PointerEvent) => {
+      if (up.pointerId !== event.pointerId) return
       cleanup()
       pressRef.current = null
       const active = dragRef.current
@@ -792,11 +837,14 @@ export function KanbanList({
     cleanupPointerRef.current?.()
     cleanupPointerRef.current = cleanup
     window.addEventListener("pointermove", onMove, { passive: false })
-    window.addEventListener("pointerup", onUp, { once: true })
+    window.addEventListener("pointerup", onUp)
+    window.addEventListener("keydown", onKey)
+    window.addEventListener("blur", onCancel)
     window.addEventListener("pointercancel", onCancel, { once: true })
   }, [beginDrag, grouped, land, measureSnapshot, scale, updateFromPointer])
 
   const onCardKeyDown = useCallback((event: KeyboardEvent<HTMLButtonElement>, lead: KanbanListItem) => {
+    if (dragRef.current || pressRef.current) return
     const stageIndex = displayedStages.findIndex((stage) => stage.id === lead.stage)
     const stageLeads = grouped.get(lead.stage) ?? []
     const leadIndex = stageLeads.findIndex((item) => item.id === lead.id)
@@ -845,9 +893,10 @@ export function KanbanList({
             const stageLeads = grouped.get(stage.id) ?? []
             const visible = drag ? stageLeads.filter((lead) => lead.id !== drag.id) : stageLeads
             return (
-              <section
+              <div
                 key={stage.id}
                 ref={(node) => { if (node) columnRefs.current.set(stage.id, node); else columnRefs.current.delete(stage.id) }}
+                role="group"
                 className="kanban-list__column"
                 aria-labelledby={`${baseId}-${stage.id}`}
               >
@@ -882,6 +931,7 @@ export function KanbanList({
                             onPointerDown={(event) => onPointerDown(event, lead)}
                             onKeyDown={(event) => onCardKeyDown(event, lead)}
                           >
+                            <span className="kanban-list__grip" aria-hidden="true" />
                             <KanbanListCardContent lead={lead} view={view} />
                           </button>
                         </motion.div>
@@ -895,7 +945,7 @@ export function KanbanList({
                     style={slotStyle(`${stage.id}:${visible.length}`)}
                   />
                 </div>
-              </section>
+              </div>
             )
           })}
         </div>

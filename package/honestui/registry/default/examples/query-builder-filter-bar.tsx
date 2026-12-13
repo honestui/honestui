@@ -45,7 +45,7 @@ export default function QueryBuilderFilterBar() {
   return (
     <div className="flex w-full min-w-0 flex-col gap-[var(--hui-space-4)]">
       <div className="flex min-w-0 flex-wrap items-start justify-between gap-[var(--hui-space-3)]">
-        <div className="min-w-0 flex-1">
+        <div className="min-w-0 flex-1 basis-60">
           {advanced ? (
             <p className="m-0 flex h-[var(--hui-control-height-sm,var(--hui-space-8))] items-center text-[var(--hui-color-foreground-base-primary)] [font-size:var(--hui-font-size-regular)] [font-weight:var(--hui-font-weight-medium)]">
               Advanced filter

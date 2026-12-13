@@ -69,16 +69,21 @@
                 "flex",
                 "flex-1",
                 "cursor-pointer",
+                "group/trigger",
+                "min-w-0",
                 "items-start",
                 "justify-between",
                 "gap-4",
                 "rounded-[var(--hui-radius-2)]",
                 "py-4",
                 "text-start",
+                "[overflow-wrap:anywhere]",
+                "text-pretty",
                 "text-[var(--hui-color-foreground-base-primary)]",
                 "[font-size:var(--hui-font-size-control,13px)]",
                 "[line-height:var(--hui-line-height-regular)]",
-                "font-medium",
+                "font-semibold",
+                "tracking-[-0.012em]",
                 "outline-none",
                 "hover:[&>svg]:text-[var(--hui-color-foreground-base-primary)]",
                 "motion-safe:[transition:color_var(--hui-duration-fast)_var(--hui-ease-out)]",
@@ -109,9 +114,14 @@
               "when": [],
               "classes": [
                 "pointer-events-none",
-                "size-4",
+                "size-5",
                 "shrink-0",
-                "translate-y-0.5",
+                "rounded-full",
+                "bg-[var(--hui-color-background-neutral-primary)]",
+                "p-0.5",
+                "shadow-[inset_0_0_0_1px_var(--hui-alpha-a1)]",
+                "group-data-panel-open/trigger:bg-[var(--hui-accent-3)]",
+                "group-data-panel-open/trigger:text-[var(--hui-accent-11)]",
                 "text-[var(--hui-color-foreground-base-secondary)]",
                 "motion-safe:[transition:rotate_var(--hui-duration-normal)_var(--hui-ease-out)]"
               ]
@@ -159,7 +169,11 @@
               "when": [],
               "classes": [
                 "pt-0",
-                "pb-4"
+                "pe-7",
+                "pb-5",
+                "[overflow-wrap:anywhere]",
+                "leading-relaxed",
+                "text-pretty"
               ]
             }
           ]
@@ -196,23 +210,25 @@
             {
               "when": [],
               "classes": [
+                "@container/alert",
                 "relative",
                 "grid",
                 "w-full",
                 "items-start",
-                "gap-x-2",
-                "gap-y-0.5",
-                "rounded-[var(--hui-radius-2)]",
+                "gap-x-3",
+                "gap-y-1",
+                "rounded-[var(--hui-radius-3)]",
                 "border-[0.5px]",
-                "px-3.5",
-                "py-3",
+                "px-4",
+                "py-3.5",
+                "shadow-[var(--hui-shadow-feather)]",
                 "[font-size:var(--hui-font-size-control,13px)]",
                 "[line-height:var(--hui-line-height-regular)]",
                 "text-[var(--hui-color-foreground-base-primary)]",
-                "has-data-[slot=alert-action]:grid-cols-[1fr_auto]",
-                "has-[>svg]:grid-cols-[calc(var(--spacing)*4)_1fr]",
-                "has-[>svg]:gap-x-2",
-                "has-[>svg]:has-data-[slot=alert-action]:grid-cols-[calc(var(--spacing)*4)_1fr_auto]",
+                "has-data-[slot=alert-action]:grid-cols-[minmax(0,1fr)_auto]",
+                "has-[>svg]:grid-cols-[calc(var(--spacing)*4)_minmax(0,1fr)]",
+                "has-[>svg]:gap-x-3",
+                "has-[>svg]:has-data-[slot=alert-action]:grid-cols-[calc(var(--spacing)*4)_minmax(0,1fr)_auto]",
                 "[&>svg]:h-[1lh]",
                 "[&>svg]:w-4"
               ]
@@ -226,7 +242,7 @@
               ],
               "classes": [
                 "border-[var(--hui-color-border-base-secondary)]",
-                "bg-transparent",
+                "bg-[var(--hui-color-background-panel)]",
                 "[&>svg]:text-[var(--hui-color-foreground-base-secondary)]"
               ]
             },
@@ -296,7 +312,10 @@
             {
               "when": [],
               "classes": [
-                "font-medium",
+                "[overflow-wrap:anywhere]",
+                "text-balance",
+                "font-semibold",
+                "tracking-[-0.013em]",
                 "[svg~&]:col-start-2"
               ]
             }
@@ -314,6 +333,8 @@
             {
               "when": [],
               "classes": [
+                "[overflow-wrap:anywhere]",
+                "text-pretty",
                 "flex",
                 "flex-col",
                 "gap-2.5",
@@ -336,18 +357,20 @@
             {
               "when": [],
               "classes": [
+                "col-span-full",
+                "mt-2",
                 "flex",
+                "flex-wrap",
                 "gap-1",
-                "max-sm:col-start-2",
-                "max-sm:mt-2",
-                "sm:row-start-1",
-                "sm:row-end-3",
-                "sm:self-center",
-                "sm:[[data-slot=alert-description]~&]:col-start-2",
-                "sm:[[data-slot=alert-title]~&]:col-start-2",
-                "sm:[svg~&]:col-start-2",
-                "sm:[svg~[data-slot=alert-description]~&]:col-start-3",
-                "sm:[svg~[data-slot=alert-title]~&]:col-start-3"
+                "[svg~&]:col-start-2",
+                "@sm/alert:col-start-2",
+                "@sm/alert:col-end-3",
+                "@sm/alert:row-start-1",
+                "@sm/alert:row-end-3",
+                "@sm/alert:mt-0",
+                "@sm/alert:self-center",
+                "@sm/alert:[svg~&]:col-start-3",
+                "@sm/alert:[svg~&]:col-end-4"
               ]
             }
           ]
@@ -468,7 +491,7 @@
                 "bg-[var(--hui-color-background-overlay)]",
                 "p-0",
                 "text-[var(--hui-color-foreground-base-primary)]",
-                "shadow-[var(--hui-shadow-floating)]",
+                "shadow-[var(--hui-shadow-overlay,var(--hui-shadow-floating))]",
                 "[transition:opacity_var(--hui-duration-normal)_var(--hui-ease-out)]",
                 "motion-safe:[transition:scale_var(--hui-duration-normal)_var(--hui-ease-out),opacity_var(--hui-duration-normal)_var(--hui-ease-out),translate_var(--hui-duration-normal)_var(--hui-ease-out)]",
                 "will-change-transform",
@@ -538,10 +561,12 @@
             {
               "when": [],
               "classes": [
-                "[font-size:var(--hui-font-size-large)]",
+                "[overflow-wrap:anywhere]",
+                "text-balance",
+                "[font-size:var(--hui-panel-title-size,18px)]",
                 "[line-height:var(--hui-line-height-large)]",
-                "[letter-spacing:var(--hui-letter-spacing-large)]",
-                "[font-weight:var(--hui-font-weight-medium)]"
+                "[letter-spacing:-0.025em]",
+                "[font-weight:var(--hui-font-weight-semibold)]"
               ]
             }
           ]
@@ -562,6 +587,8 @@
             {
               "when": [],
               "classes": [
+                "[overflow-wrap:anywhere]",
+                "text-pretty",
                 "[font-size:var(--hui-font-size-control,13px)]",
                 "[line-height:var(--hui-line-height-regular)]",
                 "text-[var(--hui-color-foreground-base-secondary)]"
@@ -681,7 +708,6 @@
               "classes": [
                 "flex",
                 "gap-[var(--hui-carousel-gap,var(--hui-space-4))]",
-                "overscroll-contain",
                 "[scrollbar-width:none]!",
                 "[&::-webkit-scrollbar]:hidden!",
                 "motion-safe:scroll-smooth",
@@ -701,6 +727,7 @@
               "classes": [
                 "overflow-x-auto",
                 "overflow-y-hidden",
+                "overscroll-x-contain",
                 "snap-x"
               ]
             },
@@ -764,7 +791,8 @@
                 "whitespace-nowrap",
                 "outline-none",
                 "select-none",
-                "[font-weight:var(--hui-font-weight-medium)]",
+                "[font-weight:var(--hui-font-weight-semibold)]",
+                "[letter-spacing:var(--hui-letter-spacing-control)]",
                 "motion-safe:[transition:var(--hui-transition-interactive)]",
                 "motion-safe:active:[transition:var(--hui-transition-pressed)]",
                 "motion-safe:not-disabled:active:scale-[var(--hui-scale-pressed)]",
@@ -779,6 +807,10 @@
                 "data-disabled:text-[var(--hui-color-foreground-base-tertiary)]",
                 "disabled:shadow-none",
                 "data-disabled:shadow-none",
+                "disabled:aria-busy:cursor-progress",
+                "data-disabled:aria-busy:cursor-progress",
+                "disabled:aria-busy:text-[var(--hui-color-foreground-base-secondary)]",
+                "data-disabled:aria-busy:text-[var(--hui-color-foreground-base-secondary)]",
                 "forced-colors:border",
                 "forced-colors:border-[ButtonText]",
                 "forced-colors:disabled:border-[GrayText]",
@@ -791,7 +823,7 @@
                 "[&_svg]:shrink-0",
                 "border-[0.5px]",
                 "border-[var(--hui-color-border-field,var(--hui-color-border-base-tertiary))]",
-                "bg-[var(--hui-color-background-base-primary)]",
+                "bg-[var(--hui-color-background-panel,var(--hui-color-background-base-primary))]",
                 "text-[var(--hui-color-foreground-base-primary)]",
                 "shadow-[var(--hui-shadow-feather)]",
                 "not-disabled:hover:border-[var(--hui-color-border-field-hover,var(--hui-color-border-base-focus))]",
@@ -859,7 +891,8 @@
                 "whitespace-nowrap",
                 "outline-none",
                 "select-none",
-                "[font-weight:var(--hui-font-weight-medium)]",
+                "[font-weight:var(--hui-font-weight-semibold)]",
+                "[letter-spacing:var(--hui-letter-spacing-control)]",
                 "motion-safe:[transition:var(--hui-transition-interactive)]",
                 "motion-safe:active:[transition:var(--hui-transition-pressed)]",
                 "motion-safe:not-disabled:active:scale-[var(--hui-scale-pressed)]",
@@ -874,6 +907,10 @@
                 "data-disabled:text-[var(--hui-color-foreground-base-tertiary)]",
                 "disabled:shadow-none",
                 "data-disabled:shadow-none",
+                "disabled:aria-busy:cursor-progress",
+                "data-disabled:aria-busy:cursor-progress",
+                "disabled:aria-busy:text-[var(--hui-color-foreground-base-secondary)]",
+                "data-disabled:aria-busy:text-[var(--hui-color-foreground-base-secondary)]",
                 "forced-colors:border",
                 "forced-colors:border-[ButtonText]",
                 "forced-colors:disabled:border-[GrayText]",
@@ -886,7 +923,7 @@
                 "[&_svg]:shrink-0",
                 "border-[0.5px]",
                 "border-[var(--hui-color-border-field,var(--hui-color-border-base-tertiary))]",
-                "bg-[var(--hui-color-background-base-primary)]",
+                "bg-[var(--hui-color-background-panel,var(--hui-color-background-base-primary))]",
                 "text-[var(--hui-color-foreground-base-primary)]",
                 "shadow-[var(--hui-shadow-feather)]",
                 "not-disabled:hover:border-[var(--hui-color-border-field-hover,var(--hui-color-border-base-focus))]",
@@ -1020,8 +1057,8 @@
                 "bg-[var(--hui-color-foreground-base-tertiary)]",
                 "motion-safe:[transition:background-color_var(--hui-duration-fast)_var(--hui-ease-out),width_var(--hui-duration-fast)_var(--hui-ease-out)]",
                 "group-hover:bg-[var(--hui-color-foreground-base-secondary)]",
-                "group-data-active:w-3.5",
-                "group-data-active:bg-[var(--hui-color-foreground-base-primary)]",
+                "group-data-active:w-5",
+                "group-data-active:bg-[var(--hui-color-background-accent-emphasis)]",
                 "forced-colors:bg-[GrayText]",
                 "forced-colors:group-data-active:bg-[Highlight]"
               ]
@@ -1131,7 +1168,8 @@
                 "appearance-none",
                 "items-center",
                 "justify-center",
-                "rounded-[min(var(--hui-radius-1),4px)]",
+                "rounded-[min(var(--hui-radius-1),5px)]",
+                "shadow-[var(--hui-shadow-feather)]",
                 "border",
                 "border-[var(--hui-color-border-choice,var(--hui-color-border-field,var(--hui-color-border-base-tertiary)))]",
                 "bg-[var(--hui-color-background-base-primary)]",
@@ -1263,6 +1301,17 @@
             {
               "when": [],
               "classes": [
+                "inline-flex",
+                "items-center",
+                "gap-2",
+                "text-start",
+                "text-[var(--hui-color-foreground-base-primary)]",
+                "[font-size:var(--hui-font-size-control,14px)]",
+                "[font-weight:var(--hui-font-weight-semibold)]",
+                "[line-height:var(--hui-line-height-regular)]",
+                "hover:text-[var(--hui-color-foreground-accent-primary)]",
+                "data-disabled:cursor-not-allowed",
+                "data-disabled:text-[var(--hui-color-foreground-base-tertiary)]",
                 "cursor-pointer",
                 "rounded-[var(--hui-radius-1)]",
                 "outline-none",
@@ -1286,6 +1335,9 @@
               "classes": [
                 "h-(--collapsible-panel-height)",
                 "overflow-hidden",
+                "text-[var(--hui-color-foreground-base-secondary)]",
+                "[font-size:var(--hui-font-size-regular)]",
+                "[line-height:var(--hui-line-height-regular)]",
                 "motion-safe:[transition:height_var(--hui-duration-normal)_var(--hui-ease-out)]",
                 "data-ending-style:h-0",
                 "data-starting-style:h-0"
@@ -1359,7 +1411,8 @@
                 "w-full",
                 "touch-none",
                 "overflow-hidden",
-                "rounded-[var(--hui-radius-2)]",
+                "rounded-[var(--hui-radius-3)]",
+                "shadow-[var(--hui-shadow-feather)]",
                 "border-[0.5px]",
                 "border-[var(--hui-color-border-base-primary)]",
                 "select-none",
@@ -1385,7 +1438,7 @@
                 "pointer-events-none",
                 "absolute",
                 "block",
-                "size-3.5",
+                "size-4",
                 "rounded-full",
                 "border-[3px]",
                 "border-white",
@@ -1519,7 +1572,7 @@
               "classes": [
                 "absolute",
                 "block",
-                "size-3.5",
+                "size-4",
                 "rounded-full",
                 "border-[3px]",
                 "border-white",
@@ -1711,12 +1764,12 @@
                 "ps-[var(--hui-field-padding-inline,var(--hui-space-3))]",
                 "text-[var(--hui-color-foreground-base-primary)]",
                 "outline-none",
-                "[font-size:var(--hui-font-size-control,13px)]",
+                "[font-size:max(var(--hui-entry-min-size,0px),var(--hui-font-size-control,13px))]",
                 "[font-weight:var(--hui-font-weight-regular)]",
                 "[letter-spacing:var(--hui-letter-spacing-control,-0.003em)]",
                 "[line-height:var(--hui-line-height-control,16px)]",
                 "placeholder:text-[var(--hui-color-foreground-base-tertiary)]",
-                "placeholder:[font-size:var(--hui-font-size-control,13px)]",
+                "placeholder:[font-size:max(var(--hui-entry-min-size,0px),var(--hui-font-size-control,13px))]",
                 "placeholder:[font-weight:var(--hui-font-weight-regular)]",
                 "placeholder:[letter-spacing:var(--hui-letter-spacing-control,-0.003em)]",
                 "placeholder:[line-height:var(--hui-line-height-control,16px)]",
@@ -2096,7 +2149,7 @@
               "when": [],
               "classes": [
                 "outline-none",
-                "[font-size:var(--hui-font-size-control,13px)]"
+                "[font-size:max(var(--hui-entry-min-size,0px),var(--hui-font-size-control,13px))]"
               ]
             },
             {
@@ -2121,7 +2174,7 @@
                 "[letter-spacing:var(--hui-letter-spacing-control,-0.003em)]",
                 "[line-height:var(--hui-line-height-control,16px)]",
                 "placeholder:text-[var(--hui-color-foreground-base-tertiary)]",
-                "placeholder:[font-size:var(--hui-font-size-control,13px)]",
+                "placeholder:[font-size:max(var(--hui-entry-min-size,0px),var(--hui-font-size-control,13px))]",
                 "placeholder:[font-weight:var(--hui-font-weight-regular)]",
                 "placeholder:[letter-spacing:var(--hui-letter-spacing-control,-0.003em)]",
                 "placeholder:[line-height:var(--hui-line-height-control,16px)]",
@@ -2445,7 +2498,7 @@
                 "origin-(--transform-origin)",
                 "flex-col",
                 "overflow-auto",
-                "rounded-[var(--hui-radius-2)]",
+                "rounded-[var(--hui-radius-popup,var(--hui-radius-3))]",
                 "border-[0.5px]",
                 "border-[var(--hui-color-border-overlay)]",
                 "bg-[var(--hui-color-background-overlay)]",
@@ -2531,7 +2584,9 @@
             {
               "when": [],
               "classes": [
-                "min-h-0"
+                "min-h-0",
+                "min-w-0",
+                "max-w-full"
               ]
             }
           ]
@@ -2554,9 +2609,9 @@
               "when": [],
               "classes": [
                 "size-full",
-                "overscroll-contain",
+                "overscroll-x-contain",
                 "rounded-[inherit]",
-                "transition-[box-shadow]",
+                "motion-safe:transition-[box-shadow]",
                 "outline-none",
                 "focus-visible:[outline:var(--hui-focus-ring)]",
                 "focus-visible:outline-offset-[var(--hui-focus-ring-offset-accent)]",
@@ -2626,10 +2681,11 @@
               "when": [],
               "classes": [
                 "px-[var(--hui-space-3)]",
-                "py-[var(--hui-space-2)]",
+                "pt-2",
+                "pb-1.5",
                 "[font-size:var(--hui-font-size-small)]",
                 "[line-height:var(--hui-line-height-small)]",
-                "[font-weight:var(--hui-font-weight-medium)]",
+                "[font-weight:var(--hui-font-weight-semibold)]",
                 "text-[var(--hui-color-foreground-base-secondary)]"
               ]
             }
@@ -2661,7 +2717,7 @@
                 "whitespace-normal",
                 "break-words",
                 "min-h-[var(--hui-density-item-min-height,0px)]",
-                "rounded-[var(--hui-radius-item,var(--hui-radius-2))]",
+                "rounded-[var(--hui-radius-popup-item,var(--hui-radius-item,var(--hui-radius-2)))]",
                 "px-[var(--hui-space-3)]",
                 "py-[var(--hui-density-item-padding-block,var(--hui-space-3))]",
                 "text-[var(--hui-color-foreground-base-primary)]",
@@ -2670,6 +2726,8 @@
                 "data-disabled:pointer-events-none",
                 "data-disabled:text-[var(--hui-color-foreground-base-tertiary)]",
                 "data-highlighted:cursor-pointer",
+                "data-selected:text-[var(--hui-accent-11)]",
+                "data-selected:font-medium",
                 "data-highlighted:bg-[var(--hui-color-background-overlay-hover)]",
                 "[&_svg]:pointer-events-none",
                 "[&_svg]:shrink-0",
@@ -2972,9 +3030,15 @@
                 "isolate",
                 "flex",
                 "w-full",
+                "min-w-0",
                 "flex-col",
                 "overflow-hidden",
-                "bg-[var(--hui-color-background-base-primary)]"
+                "rounded-[var(--hui-radius-popup,var(--hui-radius-3))]",
+                "bg-[var(--hui-color-background-overlay)]",
+                "text-[var(--hui-color-foreground-base-primary)]",
+                "shadow-[inset_0_0_0_1px_var(--hui-color-border-overlay),var(--hui-shadow-feather)]",
+                "in-data-[slot=command-dialog-content]:rounded-none",
+                "in-data-[slot=command-dialog-content]:shadow-none"
               ]
             }
           ]
@@ -3086,7 +3150,7 @@
                 "text-[var(--hui-color-foreground-base-primary)]",
                 "shadow-none",
                 "outline-none",
-                "[font-size:var(--hui-font-size-control,13px)]",
+                "[font-size:max(var(--hui-entry-min-size,0px),var(--hui-font-size-control,13px))]",
                 "[font-weight:var(--hui-font-weight-regular)]",
                 "[letter-spacing:var(--hui-letter-spacing-control,-0.003em)]",
                 "[line-height:var(--hui-line-height-control,16px)]",
@@ -3152,7 +3216,6 @@
                 "flex-col",
                 "overflow-x-hidden",
                 "overflow-y-auto",
-                "overscroll-contain",
                 "px-[var(--hui-space-2)]",
                 "empty:p-0",
                 "[&:has([role=option])>[data-slot=command-empty]]:hidden",
@@ -3228,10 +3291,10 @@
                 "px-[var(--hui-space-3)]",
                 "py-[var(--hui-space-2)]",
                 "text-[var(--hui-color-foreground-base-secondary)]",
-                "[font-size:var(--hui-font-size-micro)]",
-                "[font-weight:var(--hui-font-weight-regular)]",
+                "[font-size:var(--hui-font-size-small)]",
+                "[font-weight:var(--hui-font-weight-semibold)]",
                 "[letter-spacing:var(--hui-letter-spacing-micro)]",
-                "[line-height:var(--hui-line-height-micro)]"
+                "[line-height:var(--hui-line-height-small)]"
               ]
             }
           ]
@@ -3259,8 +3322,8 @@
                 "scroll-my-[var(--hui-space-2)]",
                 "items-center",
                 "gap-[var(--hui-space-3)]",
-                "rounded-[var(--hui-radius-2)]",
-                "bg-[var(--hui-color-background-base-primary)]",
+                "rounded-[var(--hui-radius-item)]",
+                "bg-transparent",
                 "p-[var(--hui-space-3)]",
                 "text-[var(--hui-color-foreground-base-primary)]",
                 "outline-none",
@@ -3271,7 +3334,7 @@
                 "[line-height:var(--hui-line-height-control,16px)]",
                 "data-disabled:pointer-events-none",
                 "data-disabled:text-[var(--hui-color-foreground-base-tertiary)]",
-                "data-highlighted:bg-[var(--hui-color-background-base-primary-hover)]"
+                "data-highlighted:bg-[var(--hui-color-background-overlay-hover)]"
               ]
             }
           ]
@@ -3585,10 +3648,10 @@
                 "overflow-x-hidden",
                 "overflow-y-auto",
                 "overscroll-contain",
-                "rounded-[var(--hui-radius-2)]",
+                "rounded-[var(--hui-radius-popup,var(--hui-radius-3))]",
                 "border-[0.5px]",
-                "border-[var(--hui-color-border-base-primary)]",
-                "bg-[var(--hui-color-background-base-primary)]",
+                "border-[var(--hui-color-border-overlay)]",
+                "bg-[var(--hui-color-background-overlay)]",
                 "p-[var(--hui-space-2)]",
                 "text-[var(--hui-color-foreground-base-primary)]",
                 "shadow-[var(--hui-shadow-overlay,var(--hui-shadow-soft))]",
@@ -3665,6 +3728,7 @@
                 "flex",
                 "items-center",
                 "gap-[var(--hui-space-3)]",
+                "rounded-[var(--hui-radius-2)]",
                 "p-[var(--hui-space-3)]",
                 "outline-none",
                 "select-none",
@@ -3677,11 +3741,11 @@
                 "data-disabled:pointer-events-none",
                 "data-disabled:text-[var(--hui-color-foreground-base-tertiary)]",
                 "data-highlighted:cursor-pointer",
-                "data-highlighted:rounded-[var(--hui-radius-item,var(--hui-radius-2))]",
-                "data-highlighted:bg-[var(--hui-color-background-base-primary-hover)]",
-                "data-inset:ps-8",
+                "data-highlighted:rounded-[var(--hui-radius-popup-item,var(--hui-radius-item,var(--hui-radius-2)))]",
+                "data-highlighted:bg-[var(--hui-color-background-overlay-hover)]",
+                "data-inset:ps-[34px]",
                 "data-popup-open:cursor-pointer",
-                "data-popup-open:rounded-[var(--hui-radius-item,var(--hui-radius-2))]",
+                "data-popup-open:rounded-[var(--hui-radius-popup-item,var(--hui-radius-item,var(--hui-radius-2)))]",
                 "data-popup-open:bg-[var(--hui-color-background-base-primary-hover)]",
                 "data-[variant=destructive]:not-data-disabled:not-aria-disabled:text-[var(--hui-color-foreground-danger-primary)]",
                 "[&_svg]:pointer-events-none",
@@ -3755,6 +3819,7 @@
                 "flex",
                 "items-center",
                 "gap-[var(--hui-space-3)]",
+                "rounded-[var(--hui-radius-2)]",
                 "p-[var(--hui-space-3)]",
                 "outline-none",
                 "select-none",
@@ -3767,11 +3832,11 @@
                 "data-disabled:pointer-events-none",
                 "data-disabled:text-[var(--hui-color-foreground-base-tertiary)]",
                 "data-highlighted:cursor-pointer",
-                "data-highlighted:rounded-[var(--hui-radius-item,var(--hui-radius-2))]",
-                "data-highlighted:bg-[var(--hui-color-background-base-primary-hover)]",
-                "data-inset:ps-8",
+                "data-highlighted:rounded-[var(--hui-radius-popup-item,var(--hui-radius-item,var(--hui-radius-2)))]",
+                "data-highlighted:bg-[var(--hui-color-background-overlay-hover)]",
+                "data-inset:ps-[34px]",
                 "data-popup-open:cursor-pointer",
-                "data-popup-open:rounded-[var(--hui-radius-item,var(--hui-radius-2))]",
+                "data-popup-open:rounded-[var(--hui-radius-popup-item,var(--hui-radius-item,var(--hui-radius-2)))]",
                 "data-popup-open:bg-[var(--hui-color-background-base-primary-hover)]",
                 "data-[variant=destructive]:not-data-disabled:not-aria-disabled:text-[var(--hui-color-foreground-danger-primary)]",
                 "[&_svg]:pointer-events-none",
@@ -3979,7 +4044,7 @@
                 "border-[var(--hui-color-border-overlay)]",
                 "bg-[var(--hui-color-background-overlay)]",
                 "p-0",
-                "shadow-[var(--hui-shadow-floating)]",
+                "shadow-[var(--hui-shadow-overlay,var(--hui-shadow-floating))]",
                 "outline-none",
                 "[transition:opacity_var(--hui-duration-normal)_var(--hui-ease-out)]",
                 "focus:outline-none",
@@ -4002,10 +4067,10 @@
                 ]
               ],
               "classes": [
-                "[transform:translate(-50%,min(160px,calc(50vh-50%)))_scale(calc(1-0.1*var(--nested-dialogs,0)))]",
+                "[transform:translate(-50%,min(160px,calc(50dvh-50%)))_scale(calc(1-0.1*var(--nested-dialogs,0)))]",
                 "[translate:0_calc(1.25rem*var(--nested-dialogs,0))]",
-                "motion-safe:data-ending-style:[transform:translate(-50%,min(160px,calc(50vh-50%)))_scale(0.97)]",
-                "motion-safe:data-starting-style:[transform:translate(-50%,min(160px,calc(50vh-50%)))_scale(0.97)]"
+                "motion-safe:data-ending-style:[transform:translate(-50%,min(160px,calc(50dvh-50%)))_scale(0.97)]",
+                "motion-safe:data-starting-style:[transform:translate(-50%,min(160px,calc(50dvh-50%)))_scale(0.97)]"
               ]
             },
             {
@@ -4016,7 +4081,7 @@
                 ]
               ],
               "classes": [
-                "[transform:translate(-50%,min(160px,calc(50vh-50%)))]"
+                "[transform:translate(-50%,min(160px,calc(50dvh-50%)))]"
               ]
             }
           ]
@@ -4091,12 +4156,14 @@
             {
               "when": [],
               "classes": [
+                "[overflow-wrap:anywhere]",
+                "text-balance",
                 "m-0",
                 "text-[var(--hui-color-foreground-base-primary)]",
-                "[font-size:var(--hui-font-size-large)]",
+                "[font-size:var(--hui-panel-title-size,18px)]",
                 "[font-style:normal]",
-                "[font-weight:var(--hui-font-weight-medium)]",
-                "[letter-spacing:var(--hui-letter-spacing-large)]",
+                "[font-weight:var(--hui-font-weight-semibold)]",
+                "[letter-spacing:-0.025em]",
                 "[line-height:var(--hui-line-height-large)]"
               ]
             }
@@ -4118,6 +4185,8 @@
             {
               "when": [],
               "classes": [
+                "[overflow-wrap:anywhere]",
+                "text-pretty",
                 "m-0",
                 "text-[var(--hui-color-foreground-base-secondary)]",
                 "[font-size:var(--hui-font-size-control,13px)]",
@@ -4171,6 +4240,8 @@
                 "flex",
                 "flex-col-reverse",
                 "gap-2",
+                "max-sm:[&>:is(button,a)]:w-full",
+                "sm:flex-wrap",
                 "bg-[var(--hui-color-background-overlay)]",
                 "px-[var(--hui-space-7)]",
                 "py-[var(--hui-space-5)]",
@@ -4451,7 +4522,7 @@
                 "border-[var(--hui-color-border-overlay)]",
                 "bg-[var(--hui-color-background-overlay)]",
                 "text-[var(--hui-color-foreground-base-primary)]",
-                "shadow-[var(--hui-shadow-floating)]",
+                "shadow-[var(--hui-shadow-overlay,var(--hui-shadow-floating))]",
                 "outline-none",
                 "[transition:transform_var(--hui-duration-drawer)_var(--hui-ease-drawer),padding-bottom_var(--hui-duration-drawer)_var(--hui-ease-drawer),opacity_var(--hui-duration-drawer)_var(--hui-ease-drawer)]",
                 "motion-safe:will-change-transform",
@@ -4668,11 +4739,13 @@
             {
               "when": [],
               "classes": [
+                "[overflow-wrap:anywhere]",
+                "text-balance",
                 "m-0",
                 "text-[var(--hui-color-foreground-base-primary)]",
-                "[font-size:var(--hui-font-size-large)]",
-                "[font-weight:var(--hui-font-weight-medium)]",
-                "[letter-spacing:var(--hui-letter-spacing-large)]",
+                "[font-size:var(--hui-panel-title-size,18px)]",
+                "[font-weight:var(--hui-font-weight-semibold)]",
+                "[letter-spacing:-0.025em]",
                 "[line-height:var(--hui-line-height-large)]"
               ]
             }
@@ -4694,6 +4767,8 @@
             {
               "when": [],
               "classes": [
+                "[overflow-wrap:anywhere]",
+                "text-pretty",
                 "[font-size:var(--hui-font-size-control,13px)]",
                 "[line-height:var(--hui-line-height-regular)]",
                 "text-[var(--hui-color-foreground-base-secondary)]"
@@ -4938,11 +5013,12 @@
               "classes": [
                 "z-[var(--hui-z-index-portal)]",
                 "max-h-(--available-height)",
-                "min-w-[max(var(--anchor-width),8rem)]",
+                "min-w-[min(var(--available-width,100vw),max(var(--anchor-width,0px),10rem))]",
+                "max-w-(--available-width)",
                 "origin-(--transform-origin)",
                 "overflow-x-hidden",
                 "overflow-y-auto",
-                "rounded-[var(--hui-radius-2)]",
+                "rounded-[var(--hui-radius-popup,var(--hui-radius-3))]",
                 "bg-[var(--hui-color-background-overlay)]",
                 "p-[var(--hui-space-2)]",
                 "text-[var(--hui-color-foreground-base-primary)]",
@@ -4987,13 +5063,14 @@
             {
               "when": [],
               "classes": [
-                "px-[var(--hui-space-3)]",
-                "py-[var(--hui-space-2)]",
+                "px-2.5",
+                "pt-2",
+                "pb-1.5",
                 "[font-size:var(--hui-font-size-small)]",
                 "[line-height:var(--hui-line-height-small)]",
-                "[font-weight:var(--hui-font-weight-medium)]",
+                "[font-weight:var(--hui-font-weight-semibold)]",
                 "text-[var(--hui-color-foreground-base-secondary)]",
-                "data-inset:ps-8"
+                "data-inset:ps-[34px]"
               ]
             }
           ]
@@ -5021,16 +5098,17 @@
                 "items-center",
                 "gap-[var(--hui-space-3)]",
                 "min-h-[var(--hui-density-item-min-height,0px)]",
-                "rounded-[var(--hui-radius-item,var(--hui-radius-2))]",
+                "[overflow-wrap:anywhere]",
+                "rounded-[var(--hui-radius-popup-item,var(--hui-radius-item,var(--hui-radius-2)))]",
                 "py-[var(--hui-density-item-padding-block,var(--hui-space-3))]",
-                "px-[var(--hui-space-3)]",
+                "px-2.5",
                 "[font-size:var(--hui-font-size-control,13px)]",
                 "[line-height:var(--hui-line-height-control,16px)]",
                 "outline-hidden",
                 "select-none",
                 "data-highlighted:bg-[var(--hui-color-background-overlay-hover)]",
                 "data-highlighted:text-[var(--hui-color-foreground-base-primary)]",
-                "data-inset:ps-8",
+                "data-inset:ps-[34px]",
                 "data-[variant=destructive]:text-[var(--hui-color-foreground-danger-primary)]",
                 "data-[variant=destructive]:data-highlighted:bg-[var(--hui-color-background-danger-primary)]",
                 "data-[variant=destructive]:data-highlighted:text-[var(--hui-color-foreground-danger-primary)]",
@@ -5114,7 +5192,8 @@
                 "items-center",
                 "gap-[var(--hui-space-3)]",
                 "min-h-[var(--hui-density-item-min-height,0px)]",
-                "rounded-[var(--hui-radius-item,var(--hui-radius-2))]",
+                "[overflow-wrap:anywhere]",
+                "rounded-[var(--hui-radius-popup-item,var(--hui-radius-item,var(--hui-radius-2)))]",
                 "py-[var(--hui-density-item-padding-block,var(--hui-space-3))]",
                 "ps-8",
                 "pe-[var(--hui-space-3)]",
@@ -5124,7 +5203,7 @@
                 "select-none",
                 "data-highlighted:bg-[var(--hui-color-background-overlay-hover)]",
                 "data-highlighted:text-[var(--hui-color-foreground-base-primary)]",
-                "data-inset:ps-8",
+                "data-inset:ps-[34px]",
                 "data-disabled:pointer-events-none",
                 "data-disabled:text-[var(--hui-color-foreground-base-tertiary)]",
                 "[&_svg]:pointer-events-none",
@@ -5207,7 +5286,8 @@
                 "items-center",
                 "gap-[var(--hui-space-3)]",
                 "min-h-[var(--hui-density-item-min-height,0px)]",
-                "rounded-[var(--hui-radius-item,var(--hui-radius-2))]",
+                "[overflow-wrap:anywhere]",
+                "rounded-[var(--hui-radius-popup-item,var(--hui-radius-item,var(--hui-radius-2)))]",
                 "py-[var(--hui-density-item-padding-block,var(--hui-space-3))]",
                 "ps-8",
                 "pe-[var(--hui-space-3)]",
@@ -5217,7 +5297,7 @@
                 "select-none",
                 "data-highlighted:bg-[var(--hui-color-background-overlay-hover)]",
                 "data-highlighted:text-[var(--hui-color-foreground-base-primary)]",
-                "data-inset:ps-8",
+                "data-inset:ps-[34px]",
                 "data-disabled:pointer-events-none",
                 "data-disabled:text-[var(--hui-color-foreground-base-tertiary)]",
                 "[&_svg]:pointer-events-none",
@@ -5290,16 +5370,17 @@
                 "data-disabled:pointer-events-none",
                 "data-disabled:text-[var(--hui-color-foreground-base-tertiary)]",
                 "min-h-[var(--hui-density-item-min-height,0px)]",
-                "rounded-[var(--hui-radius-item,var(--hui-radius-2))]",
+                "[overflow-wrap:anywhere]",
+                "rounded-[var(--hui-radius-popup-item,var(--hui-radius-item,var(--hui-radius-2)))]",
                 "py-[var(--hui-density-item-padding-block,var(--hui-space-3))]",
-                "px-[var(--hui-space-3)]",
+                "px-2.5",
                 "[font-size:var(--hui-font-size-control,13px)]",
                 "[line-height:var(--hui-line-height-control,16px)]",
                 "outline-hidden",
                 "select-none",
                 "data-highlighted:bg-[var(--hui-color-background-overlay-hover)]",
                 "data-highlighted:text-[var(--hui-color-foreground-base-primary)]",
-                "data-inset:ps-8",
+                "data-inset:ps-[34px]",
                 "data-popup-open:bg-[var(--hui-color-background-overlay-hover)]",
                 "data-popup-open:text-[var(--hui-color-foreground-base-primary)]",
                 "[&_svg]:pointer-events-none",
@@ -5348,13 +5429,14 @@
               "classes": [
                 "z-[var(--hui-z-index-portal)]",
                 "max-h-(--available-height)",
+                "max-w-(--available-width)",
                 "origin-(--transform-origin)",
                 "overflow-x-hidden",
                 "overflow-y-auto",
                 "outline-none",
                 "w-auto",
                 "min-w-[96px]",
-                "rounded-[var(--hui-radius-2)]",
+                "rounded-[var(--hui-radius-popup,var(--hui-radius-3))]",
                 "bg-[var(--hui-color-background-overlay)]",
                 "p-[var(--hui-space-2)]",
                 "text-[var(--hui-color-foreground-base-primary)]",
@@ -5437,15 +5519,16 @@
                 "flex-col",
                 "items-center",
                 "justify-center",
-                "gap-6",
-                "rounded-[var(--hui-radius-2)]",
+                "gap-4",
+                "rounded-[var(--hui-radius-4)]",
+                "bg-[radial-gradient(ellipse_at_50%_0%,var(--hui-alpha-a1),transparent_75%)]",
                 "border-[0.5px]",
                 "border-dashed",
                 "border-[var(--hui-color-border-base-tertiary)]",
-                "p-6",
+                "px-[clamp(1rem,6%,3rem)]",
+                "py-[clamp(1.5rem,8%,3rem)]",
                 "text-center",
-                "text-balance",
-                "md:p-12"
+                "text-balance"
               ]
             }
           ]
@@ -5463,7 +5546,9 @@
               "when": [],
               "classes": [
                 "flex",
+                "w-full",
                 "max-w-sm",
+                "min-w-0",
                 "flex-col",
                 "items-center",
                 "text-center"
@@ -5486,7 +5571,7 @@
               "when": [],
               "classes": [
                 "relative",
-                "mb-[var(--hui-space-7)]"
+                "mb-4"
               ]
             }
           ]
@@ -5533,14 +5618,14 @@
               ],
               "classes": [
                 "relative",
-                "size-9",
-                "rounded-[var(--hui-radius-2)]",
+                "size-12",
+                "rounded-[var(--hui-radius-3)]",
                 "border-[0.5px]",
                 "border-[var(--hui-color-border-base-secondary)]",
                 "bg-[var(--hui-color-background-base-primary)]",
                 "text-[var(--hui-color-foreground-base-primary)]",
-                "shadow-[var(--hui-shadow-feather)]",
-                "[&_svg:not([class*='size-'])]:size-4.5"
+                "shadow-[var(--hui-shadow-key,var(--hui-shadow-feather))]",
+                "[&_svg:not([class*='size-'])]:size-5"
               ]
             }
           ]
@@ -5558,7 +5643,9 @@
             {
               "when": [],
               "classes": [
-                "[font-weight:var(--hui-font-weight-medium)]",
+                "[overflow-wrap:anywhere]",
+                "text-balance",
+                "[font-weight:var(--hui-font-weight-semibold)]",
                 "[font-size:var(--hui-font-size-large)]",
                 "[line-height:var(--hui-line-height-large)]"
               ]
@@ -5578,6 +5665,9 @@
             {
               "when": [],
               "classes": [
+                "max-w-[42ch]",
+                "[overflow-wrap:anywhere]",
+                "text-pretty",
                 "[font-size:var(--hui-font-size-control,13px)]",
                 "[line-height:var(--hui-line-height-regular)]",
                 "text-[var(--hui-color-foreground-base-secondary)]",
@@ -5607,7 +5697,8 @@
                 "min-w-0",
                 "flex-col",
                 "items-center",
-                "gap-4",
+                "gap-3",
+                "[overflow-wrap:anywhere]",
                 "[font-size:var(--hui-font-size-control,13px)]",
                 "[line-height:var(--hui-line-height-regular)]",
                 "text-balance"
@@ -5630,27 +5721,27 @@
             {
               "when": [],
               "classes": [
-                "[&_svg]:pointer-events-none",
-                "[&_svg]:shrink-0",
                 "flex",
-                "size-9",
                 "shrink-0",
                 "items-center",
                 "justify-center",
-                "rounded-[var(--hui-radius-2)]",
+                "[&_svg]:pointer-events-none",
+                "[&_svg]:shrink-0",
+                "size-12",
+                "rounded-[var(--hui-radius-3)]",
                 "border-[0.5px]",
-                "bg-[var(--hui-color-background-base-primary)]",
                 "text-[var(--hui-color-foreground-base-primary)]",
-                "shadow-[var(--hui-shadow-feather)]",
-                "[&_svg:not([class*='size-'])]:size-4.5",
+                "shadow-[var(--hui-shadow-key,var(--hui-shadow-feather))]",
+                "[&_svg:not([class*='size-'])]:size-5",
                 "pointer-events-none",
                 "absolute",
                 "bottom-px",
                 "border-[var(--hui-color-border-base-tertiary)]",
+                "bg-[var(--hui-color-background-neutral-primary)]",
                 "origin-bottom-left",
-                "-translate-x-0.5",
-                "scale-84",
-                "-rotate-10",
+                "-translate-x-2",
+                "scale-85",
+                "-rotate-12",
                 "shadow-none"
               ]
             }
@@ -5671,27 +5762,27 @@
             {
               "when": [],
               "classes": [
-                "[&_svg]:pointer-events-none",
-                "[&_svg]:shrink-0",
                 "flex",
-                "size-9",
                 "shrink-0",
                 "items-center",
                 "justify-center",
-                "rounded-[var(--hui-radius-2)]",
+                "[&_svg]:pointer-events-none",
+                "[&_svg]:shrink-0",
+                "size-12",
+                "rounded-[var(--hui-radius-3)]",
                 "border-[0.5px]",
-                "bg-[var(--hui-color-background-base-primary)]",
                 "text-[var(--hui-color-foreground-base-primary)]",
-                "shadow-[var(--hui-shadow-feather)]",
-                "[&_svg:not([class*='size-'])]:size-4.5",
+                "shadow-[var(--hui-shadow-key,var(--hui-shadow-feather))]",
+                "[&_svg:not([class*='size-'])]:size-5",
                 "pointer-events-none",
                 "absolute",
                 "bottom-px",
                 "border-[var(--hui-color-border-base-tertiary)]",
+                "bg-[var(--hui-color-background-neutral-primary)]",
                 "origin-bottom-right",
-                "translate-x-0.5",
-                "scale-84",
-                "rotate-10",
+                "translate-x-2",
+                "scale-85",
+                "rotate-12",
                 "shadow-none"
               ]
             }
@@ -5742,8 +5833,9 @@
               "classes": [
                 "flex",
                 "w-full",
+                "min-w-0",
                 "flex-col",
-                "gap-[var(--hui-space-2)]"
+                "gap-[var(--hui-field-gap,6px)]"
               ]
             }
           ]
@@ -5765,11 +5857,12 @@
                 "inline-flex",
                 "items-center",
                 "gap-[var(--hui-space-3)]",
+                "[overflow-wrap:anywhere]",
                 "text-[var(--hui-color-foreground-base-primary)]",
                 "[font-weight:var(--hui-font-weight-medium)]",
                 "[font-size:var(--hui-font-size-control,13px)]",
                 "[letter-spacing:var(--hui-letter-spacing-control,-0.003em)]",
-                "[line-height:var(--hui-line-height-control,16px)]",
+                "[line-height:var(--hui-line-height-regular)]",
                 "data-disabled:text-[var(--hui-color-foreground-base-tertiary)]"
               ]
             }
@@ -5818,7 +5911,7 @@
                 "bg-[var(--hui-color-background-field,var(--hui-color-background-base-primary))]",
                 "px-[var(--hui-field-padding-inline,var(--hui-space-3))]",
                 "outline-none",
-                "[font-size:var(--hui-font-size-control,13px)]",
+                "[font-size:max(var(--hui-entry-min-size,0px),var(--hui-font-size-control,13px))]",
                 "[font-weight:var(--hui-font-weight-regular)]",
                 "[letter-spacing:var(--hui-letter-spacing-control,-0.003em)]",
                 "[line-height:var(--hui-line-height-control,16px)]",
@@ -5892,7 +5985,7 @@
                 "text-[var(--hui-color-foreground-base-secondary)]",
                 "file:me-3",
                 "file:bg-transparent",
-                "file:[font-size:var(--hui-font-size-control,13px)]",
+                "file:[font-size:max(var(--hui-entry-min-size,0px),var(--hui-font-size-control,13px))]",
                 "file:[line-height:var(--hui-line-height-regular)]",
                 "file:font-medium",
                 "file:text-[var(--hui-color-foreground-base-primary)]"
@@ -5956,6 +6049,8 @@
             {
               "when": [],
               "classes": [
+                "[overflow-wrap:anywhere]",
+                "text-pretty",
                 "m-0",
                 "text-[var(--hui-color-foreground-base-secondary)]",
                 "[font-size:var(--hui-font-size-small)]",
@@ -5979,6 +6074,8 @@
             {
               "when": [],
               "classes": [
+                "[overflow-wrap:anywhere]",
+                "text-pretty",
                 "m-0",
                 "text-[var(--hui-color-foreground-danger-primary)]",
                 "[font-size:var(--hui-font-size-small)]",
@@ -6110,8 +6207,9 @@
               "classes": [
                 "m-0",
                 "flex",
+                "min-w-0",
                 "flex-col",
-                "gap-[var(--hui-space-4)]",
+                "gap-[var(--hui-space-5)]",
                 "border-0",
                 "p-0"
               ]
@@ -6130,12 +6228,13 @@
             {
               "when": [],
               "classes": [
-                "mb-[var(--hui-space-2)]",
+                "mb-[var(--hui-space-3)]",
                 "p-0",
+                "text-pretty",
                 "text-[var(--hui-color-foreground-base-primary)]",
                 "[font-size:var(--hui-font-size-base)]",
-                "[font-weight:var(--hui-font-weight-medium)]",
-                "[letter-spacing:var(--hui-letter-spacing-base)]",
+                "[font-weight:var(--hui-font-weight-semibold)]",
+                "[letter-spacing:var(--hui-letter-spacing-control)]",
                 "[line-height:var(--hui-line-height-base)]"
               ]
             }
@@ -6161,7 +6260,11 @@
               "classes": [
                 "relative",
                 "flex",
+                "min-w-0",
                 "flex-col",
+                "[font-size:var(--hui-font-size-regular)]",
+                "[line-height:var(--hui-line-height-regular)]",
+                "shadow-[inset_0_0_0_1px_var(--hui-alpha-a2)]",
                 "rounded-[var(--hui-radius-frame,var(--hui-radius-2))]",
                 "bg-[var(--hui-color-background-base-secondary)]",
                 "p-[var(--hui-frame-padding,--spacing(1))]"
@@ -6182,7 +6285,9 @@
               "when": [],
               "classes": [
                 "flex",
+                "min-w-0",
                 "flex-col",
+                "gap-1",
                 "px-5",
                 "py-4"
               ]
@@ -6202,8 +6307,10 @@
             {
               "when": [],
               "classes": [
-                "[font-size:var(--hui-font-size-large)]",
-                "[letter-spacing:var(--hui-letter-spacing-large)]",
+                "[overflow-wrap:anywhere]",
+                "text-pretty",
+                "[font-size:var(--hui-panel-title-size,18px)]",
+                "[letter-spacing:-0.025em]",
                 "[line-height:var(--hui-line-height-large)]",
                 "[font-weight:var(--hui-font-weight-medium)]"
               ]
@@ -6268,7 +6375,7 @@
               "classes": [
                 "flex",
                 "flex-col",
-                "gap-1",
+                "gap-2",
                 "px-5",
                 "py-4"
               ]
@@ -6296,13 +6403,14 @@
                 "isolate",
                 "inline-flex",
                 "w-fit",
+                "max-w-full",
                 "items-stretch",
                 "overflow-hidden",
                 "rounded-[var(--hui-radius-2)]",
                 "border-[0.5px]",
                 "border-[var(--hui-color-border-field,var(--hui-color-border-base-tertiary))]",
                 "bg-[var(--hui-color-background-field,var(--hui-color-background-base-primary))]",
-                "shadow-[var(--hui-shadow-feather)]",
+                "shadow-[var(--hui-shadow-field)]",
                 "motion-safe:[transition:var(--hui-transition-interactive)]",
                 "has-[[data-slot=input-control]]:not-focus-within:not-has-[input:is([data-invalid],[aria-invalid=true],[data-disabled],:read-only)]:hover:border-[var(--hui-color-border-field-hover,var(--hui-color-border-field,var(--hui-color-border-base-tertiary)))]",
                 "has-[[data-slot=input-control]:focus-within]:border-[var(--hui-color-border-accent-emphasis)]",
@@ -6325,6 +6433,16 @@
             {
               "when": [],
               "classes": [
+                "[&:where(div)]:inline-flex",
+                "[&:where(div)]:items-center",
+                "[&:where(div)]:justify-center",
+                "[&:where(div)]:bg-[var(--hui-color-background-panel)]",
+                "[&:where(div)]:px-[var(--hui-density-control-padding-inline,var(--hui-space-4))]",
+                "[&:where(div)]:py-[var(--hui-density-control-padding-block,var(--hui-space-3))]",
+                "[&:where(div)]:text-[var(--hui-color-foreground-base-primary)]",
+                "[&:where(div)]:[font-size:var(--hui-font-size-control,14px)]",
+                "[&:where(div)]:[line-height:var(--hui-line-height-control,16px)]",
+                "[&:where(div)]:[font-weight:var(--hui-font-weight-medium)]",
                 "relative",
                 "min-w-0",
                 "self-stretch",
@@ -6563,13 +6681,14 @@
                 "m-0",
                 "box-border",
                 "w-full",
+                "min-w-0",
                 "rounded-none",
                 "border-0",
                 "bg-transparent",
                 "outline-none",
-                "[font-size:var(--hui-font-size-control,13px)]",
+                "[font-size:max(var(--hui-entry-min-size,0px),var(--hui-font-size-control,13px))]",
                 "placeholder:text-[var(--hui-color-foreground-base-tertiary)]",
-                "placeholder:[font-size:var(--hui-font-size-control,13px)]",
+                "placeholder:[font-size:max(var(--hui-entry-min-size,0px),var(--hui-font-size-control,13px))]",
                 "placeholder:[font-weight:var(--hui-font-weight-regular)]",
                 "data-disabled:cursor-not-allowed",
                 "data-disabled:text-[var(--hui-color-foreground-base-tertiary)]"
@@ -6584,7 +6703,6 @@
               ],
               "classes": [
                 "h-[calc(var(--hui-density-control-height,36px)-2px)]",
-                "min-w-0",
                 "pe-[var(--hui-field-padding-inline,var(--hui-space-3))]",
                 "ps-[var(--hui-field-padding-inline,var(--hui-space-3))]",
                 "[font-weight:var(--hui-font-weight-regular)]",
@@ -6738,7 +6856,7 @@
                 "file:border-0",
                 "file:bg-transparent",
                 "file:p-0",
-                "file:[font-size:var(--hui-font-size-control,13px)]",
+                "file:[font-size:max(var(--hui-entry-min-size,0px),var(--hui-font-size-control,13px))]",
                 "file:[line-height:inherit]",
                 "file:font-medium",
                 "file:text-[var(--hui-color-foreground-base-primary)]"
@@ -6887,7 +7005,7 @@
                 "whitespace-nowrap",
                 "outline-none",
                 "select-none",
-                "[font-weight:var(--hui-font-weight-medium)]",
+                "[font-weight:var(--hui-font-weight-semibold)]",
                 "motion-safe:[transition:var(--hui-transition-interactive)]",
                 "motion-safe:active:[transition:var(--hui-transition-pressed)]",
                 "motion-safe:not-disabled:active:scale-[var(--hui-scale-pressed)]",
@@ -6902,6 +7020,10 @@
                 "data-disabled:text-[var(--hui-color-foreground-base-tertiary)]",
                 "disabled:shadow-none",
                 "data-disabled:shadow-none",
+                "disabled:aria-busy:cursor-progress",
+                "data-disabled:aria-busy:cursor-progress",
+                "disabled:aria-busy:text-[var(--hui-color-foreground-base-secondary)]",
+                "data-disabled:aria-busy:text-[var(--hui-color-foreground-base-secondary)]",
                 "forced-colors:border",
                 "forced-colors:border-[ButtonText]",
                 "forced-colors:disabled:border-[GrayText]",
@@ -6991,7 +7113,12 @@
                 "data-popup-open:bg-[var(--hui-color-background-base-primary-hover)]",
                 "data-disabled:not-disabled:hover:bg-transparent",
                 "data-disabled:not-disabled:active:bg-transparent",
-                "border-0"
+                "border-0",
+                "underline",
+                "decoration-[var(--hui-color-border-base-tertiary)]",
+                "underline-offset-4",
+                "not-disabled:not-data-disabled:hover:decoration-current",
+                "focus-visible:underline"
               ]
             },
             {
@@ -7009,7 +7136,7 @@
                 "data-disabled:not-disabled:hover:bg-transparent",
                 "data-disabled:not-disabled:active:bg-transparent",
                 "border-[var(--hui-color-border-field,var(--hui-color-border-base-tertiary))]",
-                "bg-[var(--hui-color-background-base-primary)]",
+                "bg-[var(--hui-color-background-panel,var(--hui-color-background-base-primary))]",
                 "shadow-[var(--hui-shadow-feather)]",
                 "not-disabled:hover:border-[var(--hui-color-border-field-hover,var(--hui-color-border-base-focus))]",
                 "not-disabled:active:bg-[var(--hui-color-background-base-primary-hover)]",
@@ -7033,7 +7160,6 @@
                 "data-disabled:not-disabled:hover:bg-transparent",
                 "data-disabled:not-disabled:active:bg-transparent",
                 "focus-visible:[outline-color:var(--hui-color-border-danger-emphasis)]",
-                "bg-[var(--hui-color-background-base-primary)]",
                 "shadow-[var(--hui-shadow-feather)]",
                 "disabled:border-[var(--hui-color-border-base-primary)]",
                 "data-disabled:border-[var(--hui-color-border-base-primary)]",
@@ -7042,6 +7168,7 @@
                 "data-disabled:not-disabled:hover:border-[var(--hui-color-border-base-primary)]",
                 "data-disabled:not-disabled:active:border-[var(--hui-color-border-base-primary)]",
                 "border-[var(--hui-color-border-danger-primary)]",
+                "bg-[var(--hui-color-background-base-primary)]",
                 "text-[var(--hui-color-foreground-danger-primary)]",
                 "not-disabled:hover:border-[var(--hui-color-border-danger-emphasis)]",
                 "not-disabled:hover:bg-[var(--hui-danger-3)]",
@@ -7064,8 +7191,8 @@
                 "data-disabled:bg-[var(--hui-color-background-neutral-primary)]",
                 "data-disabled:not-disabled:hover:bg-[var(--hui-color-background-neutral-primary)]",
                 "data-disabled:not-disabled:active:bg-[var(--hui-color-background-neutral-primary)]",
-                "bg-[var(--hui-color-background-neutral-secondary)]",
-                "not-disabled:hover:bg-[var(--hui-color-background-neutral-secondary-hover)]",
+                "bg-[var(--hui-color-background-neutral-primary)]",
+                "not-disabled:hover:bg-[var(--hui-color-background-neutral-secondary)]",
                 "not-disabled:active:bg-[var(--hui-color-background-neutral-secondary-hover)]",
                 "data-popup-open:bg-[var(--hui-color-background-neutral-secondary-hover)]"
               ]
@@ -7113,6 +7240,8 @@
                 "[--button-hover:color-mix(in_oklch,var(--hui-color-background-neutral-emphasis)_86%,var(--hui-color-background-base-primary))]",
                 "text-[var(--hui-color-foreground-base-emphasis)]",
                 "bg-[var(--button-fill)]",
+                "not-disabled:not-data-disabled:bg-[image:var(--hui-control-sheen)]",
+                "not-data-disabled:not-disabled:active:shadow-[var(--hui-shadow-inset)]",
                 "shadow-[var(--hui-shadow-key,var(--hui-shadow-feather))]",
                 "not-disabled:hover:bg-[var(--button-hover)]",
                 "not-disabled:active:bg-[var(--button-hover)]",
@@ -7133,6 +7262,8 @@
               "classes": [
                 "border-0",
                 "bg-[var(--button-fill)]",
+                "not-disabled:not-data-disabled:bg-[image:var(--hui-control-sheen)]",
+                "not-data-disabled:not-disabled:active:shadow-[var(--hui-shadow-inset)]",
                 "shadow-[var(--hui-shadow-key,var(--hui-shadow-feather))]",
                 "not-disabled:hover:bg-[var(--button-hover)]",
                 "not-disabled:active:bg-[var(--button-hover)]",
@@ -7156,6 +7287,8 @@
               "classes": [
                 "border-0",
                 "bg-[var(--button-fill)]",
+                "not-disabled:not-data-disabled:bg-[image:var(--hui-control-sheen)]",
+                "not-data-disabled:not-disabled:active:shadow-[var(--hui-shadow-inset)]",
                 "shadow-[var(--hui-shadow-key,var(--hui-shadow-feather))]",
                 "not-disabled:hover:bg-[var(--button-hover)]",
                 "not-disabled:active:bg-[var(--button-hover)]",
@@ -7338,11 +7471,11 @@
                 "pe-[var(--hui-field-padding-inline,var(--hui-space-3))]",
                 "ps-[var(--hui-field-padding-inline,var(--hui-space-3))]",
                 "outline-none",
-                "[font-size:var(--hui-font-size-control,13px)]",
+                "[font-size:max(var(--hui-entry-min-size,0px),var(--hui-font-size-control,13px))]",
                 "[font-weight:var(--hui-font-weight-regular)]",
                 "[letter-spacing:var(--hui-letter-spacing-control,-0.003em)]",
                 "placeholder:text-[var(--hui-color-foreground-base-tertiary)]",
-                "placeholder:[font-size:var(--hui-font-size-control,13px)]",
+                "placeholder:[font-size:max(var(--hui-entry-min-size,0px),var(--hui-font-size-control,13px))]",
                 "placeholder:[font-weight:var(--hui-font-weight-regular)]",
                 "placeholder:[letter-spacing:var(--hui-letter-spacing-control,-0.003em)]",
                 "placeholder:[line-height:var(--hui-line-height-control,16px)]",
@@ -7405,7 +7538,7 @@
                 "file:border-0",
                 "file:bg-transparent",
                 "file:p-0",
-                "file:[font-size:var(--hui-font-size-control,13px)]",
+                "file:[font-size:max(var(--hui-entry-min-size,0px),var(--hui-font-size-control,13px))]",
                 "file:[line-height:inherit]",
                 "file:font-medium",
                 "file:text-[var(--hui-color-foreground-base-primary)]"
@@ -7499,12 +7632,16 @@
               "when": [],
               "classes": [
                 "inline-flex",
+                "min-w-0",
                 "items-center",
+                "[overflow-wrap:anywhere]",
+                "has-[:is([role=checkbox],[role=radio],[role=switch]):not([data-disabled])]:cursor-pointer",
                 "gap-[var(--hui-space-3)]",
                 "text-[var(--hui-color-foreground-base-primary)]",
                 "[font-size:var(--hui-font-size-control,13px)]",
                 "[font-weight:var(--hui-font-weight-medium)]",
-                "[line-height:var(--hui-line-height-control,16px)]",
+                "[letter-spacing:var(--hui-letter-spacing-control)]",
+                "[line-height:var(--hui-line-height-regular)]",
                 "has-[:disabled]:text-[var(--hui-color-foreground-base-tertiary)]",
                 "peer-disabled:text-[var(--hui-color-foreground-base-tertiary)]"
               ]
@@ -7610,12 +7747,13 @@
               "classes": [
                 "box-border",
                 "max-h-(--available-height)",
-                "min-w-(--anchor-width)",
+                "min-w-[min(var(--available-width,100vw),max(var(--anchor-width,0px),10rem))]",
+                "max-w-(--available-width)",
                 "origin-(--transform-origin)",
                 "overflow-x-hidden",
                 "overflow-y-auto",
                 "overscroll-contain",
-                "rounded-[var(--hui-radius-2)]",
+                "rounded-[var(--hui-radius-popup,var(--hui-radius-3))]",
                 "border-[0.5px]",
                 "border-[var(--hui-color-border-overlay)]",
                 "bg-[var(--hui-color-background-overlay)]",
@@ -7667,13 +7805,14 @@
             {
               "when": [],
               "classes": [
-                "px-[var(--hui-space-3)]",
-                "py-[var(--hui-space-2)]",
+                "px-2.5",
+                "pt-2",
+                "pb-1.5",
                 "[font-size:var(--hui-font-size-small)]",
                 "[line-height:var(--hui-line-height-small)]",
-                "[font-weight:var(--hui-font-weight-medium)]",
+                "[font-weight:var(--hui-font-weight-semibold)]",
                 "text-[var(--hui-color-foreground-base-secondary)]",
-                "data-inset:ps-8"
+                "data-inset:ps-[34px]"
               ]
             }
           ]
@@ -7698,8 +7837,9 @@
                 "flex",
                 "items-center",
                 "min-h-[var(--hui-density-item-min-height,0px)]",
+                "[overflow-wrap:anywhere]",
                 "gap-[var(--hui-space-3)]",
-                "px-[var(--hui-space-3)]",
+                "px-2.5",
                 "py-[var(--hui-density-item-padding-block,var(--hui-space-3))]",
                 "outline-none",
                 "select-none",
@@ -7712,9 +7852,9 @@
                 "data-disabled:pointer-events-none",
                 "data-disabled:text-[var(--hui-color-foreground-base-tertiary)]",
                 "data-highlighted:cursor-pointer",
-                "data-highlighted:rounded-[var(--hui-radius-item,var(--hui-radius-2))]",
+                "data-highlighted:rounded-[var(--hui-radius-popup-item,var(--hui-radius-item,var(--hui-radius-2)))]",
                 "data-highlighted:bg-[var(--hui-color-background-overlay-hover)]",
-                "data-inset:ps-8",
+                "data-inset:ps-[34px]",
                 "data-[variant=destructive]:text-[var(--hui-color-foreground-danger-primary)]",
                 "data-[variant=destructive]:data-highlighted:bg-[var(--hui-color-background-danger-primary)]",
                 "data-[variant=destructive]:[&_svg]:text-[var(--hui-color-foreground-danger-primary)]",
@@ -7745,9 +7885,20 @@
               "when": [],
               "classes": [
                 "ms-auto",
-                "flex",
+                "inline-flex",
+                "min-w-5",
+                "shrink-0",
+                "whitespace-nowrap",
                 "items-center",
-                "ps-[var(--hui-space-4)]",
+                "justify-center",
+                "rounded-[5px]",
+                "border",
+                "border-[var(--hui-color-border-base-primary)]",
+                "bg-[var(--hui-color-background-base-secondary)]",
+                "px-1.5",
+                "py-px",
+                "shadow-[0_1px_0_var(--hui-alpha-a2)]",
+                "tabular-nums",
                 "text-[var(--hui-color-foreground-base-secondary)]",
                 "[font-size:var(--hui-font-size-small)]",
                 "[font-weight:var(--hui-font-weight-regular)]",
@@ -7796,11 +7947,12 @@
               "classes": [
                 "relative",
                 "grid",
-                "grid-cols-[1rem_1fr]",
+                "grid-cols-[1rem_minmax(0,1fr)]",
                 "items-center",
                 "min-h-[var(--hui-density-item-min-height,0px)]",
+                "[overflow-wrap:anywhere]",
                 "gap-[var(--hui-space-3)]",
-                "px-[var(--hui-space-3)]",
+                "px-2.5",
                 "py-[var(--hui-density-item-padding-block,var(--hui-space-3))]",
                 "outline-none",
                 "in-data-[side=none]:min-w-[calc(var(--anchor-width)+1.25rem)]",
@@ -7813,7 +7965,7 @@
                 "data-disabled:pointer-events-none",
                 "data-disabled:text-[var(--hui-color-foreground-base-tertiary)]",
                 "data-highlighted:cursor-pointer",
-                "data-highlighted:rounded-[var(--hui-radius-item,var(--hui-radius-2))]",
+                "data-highlighted:rounded-[var(--hui-radius-popup-item,var(--hui-radius-item,var(--hui-radius-2)))]",
                 "data-highlighted:bg-[var(--hui-color-background-overlay-hover)]",
                 "[&_svg]:pointer-events-none",
                 "[&_svg]:shrink-0",
@@ -7916,11 +8068,12 @@
               "classes": [
                 "relative",
                 "grid",
-                "grid-cols-[1rem_1fr]",
+                "grid-cols-[1rem_minmax(0,1fr)]",
                 "items-center",
                 "min-h-[var(--hui-density-item-min-height,0px)]",
+                "[overflow-wrap:anywhere]",
                 "gap-[var(--hui-space-3)]",
-                "px-[var(--hui-space-3)]",
+                "px-2.5",
                 "py-[var(--hui-density-item-padding-block,var(--hui-space-3))]",
                 "outline-none",
                 "in-data-[side=none]:min-w-[calc(var(--anchor-width)+1.25rem)]",
@@ -7933,7 +8086,7 @@
                 "data-disabled:pointer-events-none",
                 "data-disabled:text-[var(--hui-color-foreground-base-tertiary)]",
                 "data-highlighted:cursor-pointer",
-                "data-highlighted:rounded-[var(--hui-radius-item,var(--hui-radius-2))]",
+                "data-highlighted:rounded-[var(--hui-radius-popup-item,var(--hui-radius-item,var(--hui-radius-2)))]",
                 "data-highlighted:bg-[var(--hui-color-background-overlay-hover)]",
                 "[&_svg]:pointer-events-none",
                 "[&_svg]:shrink-0",
@@ -8028,8 +8181,9 @@
                 "flex",
                 "items-center",
                 "min-h-[var(--hui-density-item-min-height,0px)]",
+                "[overflow-wrap:anywhere]",
                 "gap-[var(--hui-space-3)]",
-                "px-[var(--hui-space-3)]",
+                "px-2.5",
                 "py-[var(--hui-density-item-padding-block,var(--hui-space-3))]",
                 "outline-none",
                 "[font-size:var(--hui-font-size-control,13px)]",
@@ -8041,12 +8195,12 @@
                 "data-disabled:pointer-events-none",
                 "data-disabled:text-[var(--hui-color-foreground-base-tertiary)]",
                 "data-highlighted:cursor-pointer",
-                "data-highlighted:rounded-[var(--hui-radius-item,var(--hui-radius-2))]",
+                "data-highlighted:rounded-[var(--hui-radius-popup-item,var(--hui-radius-item,var(--hui-radius-2)))]",
                 "data-highlighted:bg-[var(--hui-color-background-overlay-hover)]",
                 "data-popup-open:cursor-pointer",
-                "data-popup-open:rounded-[var(--hui-radius-item,var(--hui-radius-2))]",
+                "data-popup-open:rounded-[var(--hui-radius-popup-item,var(--hui-radius-item,var(--hui-radius-2)))]",
                 "data-popup-open:bg-[var(--hui-color-background-overlay-hover)]",
-                "data-inset:ps-8",
+                "data-inset:ps-[34px]",
                 "[&_svg]:pointer-events-none",
                 "[&_svg]:text-[var(--hui-color-foreground-base-secondary)]",
                 "data-disabled:[&_svg]:text-[var(--hui-color-foreground-base-tertiary)]",
@@ -8093,12 +8247,13 @@
               "classes": [
                 "box-border",
                 "max-h-(--available-height)",
-                "min-w-(--anchor-width)",
+                "min-w-[min(var(--available-width,100vw),max(var(--anchor-width,0px),10rem))]",
+                "max-w-(--available-width)",
                 "origin-(--transform-origin)",
                 "overflow-x-hidden",
                 "overflow-y-auto",
                 "overscroll-contain",
-                "rounded-[var(--hui-radius-2)]",
+                "rounded-[var(--hui-radius-popup,var(--hui-radius-3))]",
                 "border-[0.5px]",
                 "border-[var(--hui-color-border-overlay)]",
                 "bg-[var(--hui-color-background-overlay)]",
@@ -8159,8 +8314,8 @@
                 "gap-[var(--hui-density-group-gap,var(--hui-space-1))]",
                 "rounded-[calc(var(--hui-radius-2)+var(--hui-density-group-gap,var(--hui-space-1)))]",
                 "border-[0.5px]",
-                "border-[var(--hui-color-border-base-primary)]",
-                "bg-[var(--hui-color-background-base-primary)]",
+                "border-[var(--hui-color-border-base-secondary)]",
+                "bg-[var(--hui-color-background-panel,var(--hui-color-background-base-primary))]",
                 "p-[var(--hui-density-group-gap,var(--hui-space-1))]",
                 "shadow-[var(--hui-shadow-feather)]",
                 "data-[orientation=vertical]:flex-col",
@@ -8190,7 +8345,7 @@
                 "cursor-pointer",
                 "items-center",
                 "gap-[var(--hui-space-2)]",
-                "rounded-[var(--hui-radius-2)]",
+                "rounded-[calc(var(--hui-radius-2)-2px)]",
                 "border-0",
                 "bg-transparent",
                 "px-[var(--hui-space-3)]",
@@ -8255,12 +8410,13 @@
               "classes": [
                 "box-border",
                 "max-h-(--available-height)",
-                "min-w-(--anchor-width)",
+                "min-w-[min(var(--available-width,100vw),max(var(--anchor-width,0px),10rem))]",
+                "max-w-(--available-width)",
                 "origin-(--transform-origin)",
                 "overflow-x-hidden",
                 "overflow-y-auto",
                 "overscroll-contain",
-                "rounded-[var(--hui-radius-2)]",
+                "rounded-[var(--hui-radius-popup,var(--hui-radius-3))]",
                 "border-[0.5px]",
                 "border-[var(--hui-color-border-overlay)]",
                 "bg-[var(--hui-color-background-overlay)]",
@@ -8445,12 +8601,12 @@
                 "ps-[var(--hui-field-padding-inline,var(--hui-space-3))]",
                 "text-[var(--hui-color-foreground-base-primary)]",
                 "outline-none",
-                "[font-size:var(--hui-font-size-control,13px)]",
+                "[font-size:max(var(--hui-entry-min-size,0px),var(--hui-font-size-control,13px))]",
                 "[font-weight:var(--hui-font-weight-regular)]",
                 "[letter-spacing:var(--hui-letter-spacing-control,-0.003em)]",
                 "[line-height:var(--hui-line-height-control,16px)]",
                 "placeholder:text-[var(--hui-color-foreground-base-tertiary)]",
-                "placeholder:[font-size:var(--hui-font-size-control,13px)]",
+                "placeholder:[font-size:max(var(--hui-entry-min-size,0px),var(--hui-font-size-control,13px))]",
                 "placeholder:[font-weight:var(--hui-font-weight-regular)]",
                 "placeholder:[letter-spacing:var(--hui-letter-spacing-control,-0.003em)]",
                 "placeholder:[line-height:var(--hui-line-height-control,16px)]",
@@ -8682,7 +8838,7 @@
                 "max-h-full",
                 "origin-(--transform-origin)",
                 "overflow-hidden",
-                "rounded-[var(--hui-radius-2)]",
+                "rounded-[var(--hui-radius-popup,var(--hui-radius-3))]",
                 "border-[0.5px]",
                 "border-[var(--hui-color-border-overlay)]",
                 "bg-[var(--hui-color-background-overlay)]",
@@ -8787,7 +8943,9 @@
             {
               "when": [],
               "classes": [
-                "min-h-0"
+                "min-h-0",
+                "min-w-0",
+                "max-w-full"
               ]
             }
           ]
@@ -8810,9 +8968,9 @@
               "when": [],
               "classes": [
                 "size-full",
-                "overscroll-contain",
+                "overscroll-x-contain",
                 "rounded-[inherit]",
-                "transition-[box-shadow]",
+                "motion-safe:transition-[box-shadow]",
                 "outline-none",
                 "focus-visible:[outline:var(--hui-focus-ring)]",
                 "focus-visible:outline-offset-[var(--hui-focus-ring-offset-accent)]",
@@ -8883,10 +9041,11 @@
               "when": [],
               "classes": [
                 "px-[var(--hui-space-3)]",
-                "py-[var(--hui-space-2)]",
+                "pt-2",
+                "pb-1.5",
                 "[font-size:var(--hui-font-size-small)]",
                 "[line-height:var(--hui-line-height-small)]",
-                "[font-weight:var(--hui-font-weight-medium)]",
+                "[font-weight:var(--hui-font-weight-semibold)]",
                 "text-[var(--hui-color-foreground-base-secondary)]"
               ]
             }
@@ -8916,7 +9075,7 @@
                 "items-center",
                 "gap-[var(--hui-space-3)]",
                 "min-h-[var(--hui-density-item-min-height,0px)]",
-                "rounded-[var(--hui-radius-item,var(--hui-radius-2))]",
+                "rounded-[var(--hui-radius-popup-item,var(--hui-radius-item,var(--hui-radius-2)))]",
                 "px-[var(--hui-space-3)]",
                 "[&_svg]:pointer-events-none",
                 "[&_svg]:shrink-0",
@@ -8930,6 +9089,8 @@
                 "select-none",
                 "data-disabled:pointer-events-none",
                 "data-disabled:text-[var(--hui-color-foreground-base-tertiary)]",
+                "data-selected:text-[var(--hui-accent-11)]",
+                "data-selected:font-medium",
                 "data-highlighted:bg-[var(--hui-color-background-overlay-hover)]",
                 "data-highlighted:text-[var(--hui-color-foreground-base-primary)]"
               ]
@@ -8996,8 +9157,24 @@
                 "group/meter",
                 "flex",
                 "w-full",
+                "min-w-0",
                 "flex-col",
                 "gap-[var(--hui-space-3)]"
+              ]
+            },
+            {
+              "when": [
+                [
+                  "variant",
+                  "linear"
+                ]
+              ],
+              "classes": [
+                "has-[>[data-slot=meter-label]]:grid",
+                "has-[>[data-slot=meter-label]]:grid-cols-[minmax(0,1fr)_auto]",
+                "has-[>[data-slot=meter-label]]:items-baseline",
+                "has-[>[data-slot=meter-label]]:[&>[data-slot=meter-track]]:col-span-full",
+                "has-[>[data-slot=meter-label]]:[&>[data-slot=meter-track]]:order-last"
               ]
             },
             {
@@ -9027,9 +9204,11 @@
             {
               "when": [],
               "classes": [
+                "min-w-0",
+                "[overflow-wrap:anywhere]",
                 "text-[var(--hui-color-foreground-base-primary)]",
                 "[font-family:var(--hui-font-body)]",
-                "[font-size:var(--hui-font-size-small)]",
+                "[font-size:var(--hui-font-size-control-sm,13px)]",
                 "[font-weight:var(--hui-font-weight-medium)]",
                 "[letter-spacing:var(--hui-letter-spacing-small)]",
                 "[line-height:var(--hui-line-height-small)]"
@@ -9051,11 +9230,15 @@
               "classes": [
                 "relative",
                 "block",
-                "h-[var(--hui-space-2)]",
+                "h-[var(--hui-track-height,7px)]",
                 "w-full",
                 "overflow-clip",
+                "shadow-[var(--hui-shadow-inset)]",
                 "rounded-[var(--hui-radius-full)]",
-                "bg-[var(--hui-color-background-neutral-secondary)]"
+                "bg-[var(--hui-meter-track-color,var(--hui-color-background-neutral-secondary))]",
+                "forced-colors:bg-[Canvas]",
+                "forced-colors:outline",
+                "forced-colors:outline-[CanvasText]"
               ]
             }
           ]
@@ -9075,7 +9258,9 @@
               "classes": [
                 "h-full",
                 "rounded-[inherit]",
-                "bg-[var(--hui-color-background-accent-emphasis)]",
+                "shadow-[inset_0_1px_0_rgb(255_255_255/0.18),inset_0_-1px_0_rgb(0_0_0/0.08)]",
+                "bg-[var(--hui-meter-color,var(--hui-color-background-accent-emphasis))]",
+                "forced-colors:bg-[Highlight]",
                 "[transform:translateX(calc((var(--hui-meter-percentage,0)-100)*1%))]",
                 "rtl:[transform:translateX(calc((100-var(--hui-meter-percentage,0))*1%))]",
                 "motion-safe:[transition:transform_var(--hui-duration-moderate)_var(--hui-ease-out)]"
@@ -9095,12 +9280,13 @@
             {
               "when": [],
               "classes": [
+                "shrink-0",
                 "text-end",
-                "text-[var(--hui-color-foreground-base-primary)]",
+                "text-[var(--hui-color-foreground-base-secondary)]",
                 "tabular-nums",
                 "[font-family:var(--hui-font-body)]",
                 "[font-size:var(--hui-font-size-small)]",
-                "[font-weight:var(--hui-font-weight-regular)]",
+                "[font-weight:var(--hui-font-weight-medium)]",
                 "[letter-spacing:var(--hui-letter-spacing-small)]",
                 "[line-height:var(--hui-line-height-small)]",
                 "group-data-[variant=circular]/meter:absolute",
@@ -9132,7 +9318,7 @@
                 "w-[var(--hui-meter-size)]",
                 "-rotate-90",
                 "[--hui-meter-size:var(--hui-space-14)]",
-                "[--hui-meter-track-size:var(--hui-space-2)]"
+                "[--hui-meter-track-size:5px]"
               ]
             }
           ]
@@ -9151,7 +9337,8 @@
               "when": [],
               "classes": [
                 "fill-none",
-                "stroke-[var(--hui-color-background-neutral-secondary)]",
+                "stroke-[var(--hui-meter-track-color,var(--hui-color-background-neutral-secondary))]",
+                "forced-colors:stroke-[GrayText]",
                 "[stroke-width:var(--hui-meter-track-size)]"
               ]
             }
@@ -9171,7 +9358,8 @@
               "when": [],
               "classes": [
                 "fill-none",
-                "stroke-[var(--hui-color-background-accent-emphasis)]",
+                "stroke-[var(--hui-meter-color,var(--hui-color-background-accent-emphasis))]",
+                "forced-colors:stroke-[Highlight]",
                 "[stroke-dashoffset:calc(100-var(--hui-meter-percentage,0))]",
                 "[stroke-linecap:butt]",
                 "[stroke-width:var(--hui-meter-track-size)]",
@@ -9295,7 +9483,7 @@
                 "supports-[appearance:base-select]:[&_option]:items-center",
                 "supports-[appearance:base-select]:[&_option]:gap-[var(--hui-space-3)]",
                 "supports-[appearance:base-select]:[&_option]:min-h-[var(--hui-density-item-min-height,0px)]",
-                "supports-[appearance:base-select]:[&_option]:rounded-[var(--hui-radius-item,var(--hui-radius-2))]",
+                "supports-[appearance:base-select]:[&_option]:rounded-[var(--hui-radius-popup-item,var(--hui-radius-item,var(--hui-radius-2)))]",
                 "supports-[appearance:base-select]:[&_option]:px-[var(--hui-space-3)]",
                 "supports-[appearance:base-select]:[&_option]:py-[var(--hui-density-item-padding-block,var(--hui-space-3))]",
                 "supports-[appearance:base-select]:[&_option]:bg-transparent",
@@ -9331,7 +9519,7 @@
                 ]
               ],
               "classes": [
-                "[font-size:var(--hui-font-size-control,13px)]",
+                "[font-size:max(var(--hui-entry-min-size,0px),var(--hui-font-size-control,13px))]",
                 "h-[var(--hui-density-control-height,36px)]",
                 "ps-[var(--hui-field-padding-inline,var(--hui-space-3))]",
                 "pe-[calc(var(--hui-field-padding-inline,var(--hui-space-3))+var(--hui-space-5)+var(--hui-space-3))]"
@@ -9345,7 +9533,7 @@
                 ]
               ],
               "classes": [
-                "[font-size:var(--hui-font-size-control,13px)]",
+                "[font-size:max(var(--hui-entry-min-size,0px),var(--hui-font-size-control,13px))]",
                 "h-[var(--hui-control-height-lg,44px)]",
                 "ps-[var(--hui-space-4)]",
                 "pe-[calc(var(--hui-space-4)+var(--hui-space-5)+var(--hui-space-3))]"
@@ -9362,7 +9550,7 @@
                 "ps-[var(--hui-field-padding-inline,var(--hui-space-3))]",
                 "h-[var(--hui-control-height-sm,var(--hui-space-8))]",
                 "pe-[calc(var(--hui-field-padding-inline,var(--hui-space-3))+var(--hui-space-4)+var(--hui-space-2))]",
-                "[font-size:var(--hui-font-size-control-sm,var(--hui-font-size-small))]"
+                "[font-size:max(var(--hui-entry-min-size,0px),var(--hui-font-size-control-sm,var(--hui-font-size-small)))]"
               ]
             },
             {
@@ -9610,7 +9798,7 @@
                 "outline-none",
                 "select-none",
                 "[font-size:var(--hui-font-size-control,13px)]",
-                "[font-weight:var(--hui-font-weight-medium)]",
+                "[font-weight:var(--hui-font-weight-semibold)]",
                 "[letter-spacing:var(--hui-letter-spacing-control,-0.003em)]",
                 "[line-height:var(--hui-line-height-control,16px)]",
                 "motion-safe:[transition:var(--hui-transition-interactive)]",
@@ -9732,7 +9920,7 @@
                 "w-(--popup-width)",
                 "origin-(--transform-origin)",
                 "overflow-hidden",
-                "rounded-[var(--hui-radius-3)]",
+                "rounded-[var(--hui-radius-popup,var(--hui-radius-3))]",
                 "border-[0.5px]",
                 "border-[var(--hui-color-border-overlay)]",
                 "bg-[var(--hui-color-background-overlay)]",
@@ -9870,7 +10058,7 @@
                 "bg-transparent",
                 "px-[var(--hui-space-4)]",
                 "select-none",
-                "[font-weight:var(--hui-font-weight-medium)]",
+                "[font-weight:var(--hui-font-weight-semibold)]",
                 "[letter-spacing:var(--hui-letter-spacing-control,-0.003em)]",
                 "hover:bg-[var(--hui-color-background-base-primary-hover)]",
                 "data-popup-open:bg-[var(--hui-color-background-base-primary-hover)]",
@@ -9908,7 +10096,7 @@
                 "flex",
                 "items-center",
                 "gap-[var(--hui-space-2)]",
-                "[font-weight:var(--hui-font-weight-medium)]",
+                "[font-weight:var(--hui-font-weight-semibold)]",
                 "text-[var(--hui-color-foreground-base-primary)]"
               ]
             }
@@ -9971,9 +10159,10 @@
               "classes": [
                 "group/number-field",
                 "flex",
+                "min-w-0",
                 "flex-col",
                 "items-start",
-                "gap-[var(--hui-space-2)]"
+                "gap-[var(--hui-field-gap,6px)]"
               ]
             }
           ]
@@ -10011,12 +10200,16 @@
               "when": [],
               "classes": [
                 "inline-flex",
+                "min-w-0",
                 "items-center",
+                "[overflow-wrap:anywhere]",
+                "has-[:is([role=checkbox],[role=radio],[role=switch]):not([data-disabled])]:cursor-pointer",
                 "gap-[var(--hui-space-3)]",
                 "text-[var(--hui-color-foreground-base-primary)]",
                 "[font-size:var(--hui-font-size-control,13px)]",
                 "[font-weight:var(--hui-font-weight-medium)]",
-                "[line-height:var(--hui-line-height-control,16px)]",
+                "[letter-spacing:var(--hui-letter-spacing-control)]",
+                "[line-height:var(--hui-line-height-regular)]",
                 "has-[:disabled]:text-[var(--hui-color-foreground-base-tertiary)]",
                 "peer-disabled:text-[var(--hui-color-foreground-base-tertiary)]",
                 "cursor-ew-resize"
@@ -10083,9 +10276,9 @@
                 "border-[0.5px]",
                 "border-e-0",
                 "border-[var(--hui-color-border-field,var(--hui-color-border-base-tertiary))]",
-                "bg-[var(--hui-color-background-field,var(--hui-color-background-base-primary))]",
+                "bg-[var(--hui-color-background-base-secondary)]",
                 "p-0",
-                "text-[var(--hui-color-foreground-base-secondary)]",
+                "text-[var(--hui-color-foreground-base-primary)]",
                 "motion-safe:[transition:var(--hui-transition-interactive)]",
                 "not-disabled:hover:bg-[var(--hui-color-background-base-primary-hover)]",
                 "not-disabled:hover:text-[var(--hui-color-foreground-base-primary)]",
@@ -10135,7 +10328,7 @@
                 "tabular-nums",
                 "outline-none",
                 "[font-family:var(--hui-font-body)]",
-                "[font-size:var(--hui-font-size-control,13px)]",
+                "[font-size:max(var(--hui-entry-min-size,0px),var(--hui-font-size-control,13px))]",
                 "[font-weight:var(--hui-font-weight-regular)]",
                 "[letter-spacing:var(--hui-letter-spacing-control,-0.003em)]",
                 "[line-height:var(--hui-line-height-control,16px)]",
@@ -10188,9 +10381,9 @@
                 "border-[0.5px]",
                 "border-s-0",
                 "border-[var(--hui-color-border-field,var(--hui-color-border-base-tertiary))]",
-                "bg-[var(--hui-color-background-field,var(--hui-color-background-base-primary))]",
+                "bg-[var(--hui-color-background-base-secondary)]",
                 "p-0",
-                "text-[var(--hui-color-foreground-base-secondary)]",
+                "text-[var(--hui-color-foreground-base-primary)]",
                 "motion-safe:[transition:var(--hui-transition-interactive)]",
                 "not-disabled:hover:bg-[var(--hui-color-background-base-primary-hover)]",
                 "not-disabled:hover:text-[var(--hui-color-foreground-base-primary)]",
@@ -10245,6 +10438,7 @@
               "classes": [
                 "flex",
                 "w-fit",
+                "max-w-full",
                 "items-center",
                 "gap-[var(--hui-space-2)]",
                 "data-disabled:cursor-not-allowed"
@@ -10302,11 +10496,14 @@
                 "bg-[var(--hui-color-background-field,var(--hui-color-background-base-primary))]",
                 "p-0",
                 "text-center",
+                "[letter-spacing:0]",
+                "shadow-[var(--hui-shadow-field)]",
+                "focus:bg-[var(--hui-color-background-base-primary)]",
                 "text-[var(--hui-color-foreground-base-primary)]",
                 "tabular-nums",
                 "caret-[var(--hui-color-border-accent-emphasis)]",
                 "outline-none",
-                "[font-weight:var(--hui-font-weight-medium)]",
+                "[font-weight:var(--hui-font-weight-semibold)]",
                 "motion-safe:[transition:var(--hui-transition-interactive)]",
                 "placeholder:text-[var(--hui-color-foreground-base-tertiary)]",
                 "not-focus:not-data-disabled:not-data-invalid:not-aria-invalid:not-read-only:hover:border-[var(--hui-color-border-field-hover,var(--hui-color-border-field,var(--hui-color-border-base-tertiary)))]",
@@ -10342,7 +10539,7 @@
               "classes": [
                 "size-[var(--hui-density-control-height,36px)]",
                 "rounded-[var(--hui-radius-2)]",
-                "[font-size:var(--hui-font-size-regular)]",
+                "[font-size:max(var(--hui-entry-min-size,0px),var(--hui-font-size-regular))]",
                 "[line-height:var(--hui-line-height-regular)]"
               ]
             },
@@ -10356,7 +10553,7 @@
               "classes": [
                 "rounded-[var(--hui-radius-2)]",
                 "size-[var(--hui-control-height-sm,var(--hui-space-8))]",
-                "[font-size:var(--hui-font-size-control,13px)]",
+                "[font-size:max(var(--hui-entry-min-size,0px),var(--hui-font-size-control,13px))]",
                 "[line-height:var(--hui-line-height-control,16px)]"
               ]
             },
@@ -10370,7 +10567,7 @@
               "classes": [
                 "size-[var(--hui-control-height-lg,44px)]",
                 "rounded-[var(--hui-radius-3)]",
-                "[font-size:var(--hui-font-size-large)]",
+                "[font-size:max(var(--hui-entry-min-size,0px),var(--hui-font-size-large))]",
                 "[line-height:var(--hui-line-height-large)]"
               ]
             }
@@ -10469,6 +10666,7 @@
                 "mx-auto",
                 "flex",
                 "w-full",
+                "min-w-0",
                 "justify-center"
               ]
             }
@@ -10488,9 +10686,12 @@
               "classes": [
                 "m-0",
                 "flex",
+                "min-w-0",
                 "list-none",
                 "flex-row",
+                "flex-wrap",
                 "items-center",
+                "justify-center",
                 "gap-1",
                 "p-0"
               ]
@@ -10541,7 +10742,7 @@
                 "bg-transparent",
                 "outline-none",
                 "select-none",
-                "[font-weight:var(--hui-font-weight-medium)]",
+                "[font-weight:var(--hui-font-weight-semibold)]",
                 "motion-safe:[transition:var(--hui-transition-interactive)]",
                 "motion-safe:active:[transition:var(--hui-transition-pressed)]",
                 "motion-safe:not-disabled:active:scale-[var(--hui-scale-pressed)]",
@@ -10556,6 +10757,10 @@
                 "data-disabled:text-[var(--hui-color-foreground-base-tertiary)]",
                 "disabled:shadow-none",
                 "data-disabled:shadow-none",
+                "disabled:aria-busy:cursor-progress",
+                "data-disabled:aria-busy:cursor-progress",
+                "disabled:aria-busy:text-[var(--hui-color-foreground-base-secondary)]",
+                "data-disabled:aria-busy:text-[var(--hui-color-foreground-base-secondary)]",
                 "forced-colors:border",
                 "forced-colors:border-[ButtonText]",
                 "forced-colors:disabled:border-[GrayText]",
@@ -10577,14 +10782,19 @@
                 "data-disabled:not-disabled:hover:bg-transparent",
                 "data-disabled:not-disabled:active:bg-transparent",
                 "min-h-[var(--hui-density-control-height,36px)]",
-                "gap-1.5",
+                "gap-[var(--hui-space-3)]",
                 "rounded-[var(--hui-radius-2)]",
-                "px-[var(--hui-density-control-padding-inline,var(--hui-space-4))]",
+                "px-[var(--hui-density-control-padding-inline,14px)]",
                 "py-[calc(var(--hui-density-control-padding-block,var(--hui-space-3))-1px)]",
                 "[font-size:var(--hui-font-size-control,13px)]",
                 "[letter-spacing:var(--hui-letter-spacing-control,-0.003em)]",
                 "[line-height:var(--hui-line-height-control,16px)]",
                 "[&_svg:not([class*='size-'])]:size-4",
+                "tabular-nums",
+                "aria-disabled:cursor-not-allowed",
+                "aria-disabled:text-[var(--hui-color-foreground-base-tertiary)]",
+                "aria-disabled:hover:bg-transparent",
+                "aria-disabled:active:scale-100",
                 "max-sm:size-[var(--hui-density-control-height,36px)]",
                 "max-sm:p-0"
               ]
@@ -10658,7 +10868,7 @@
                 "whitespace-nowrap",
                 "outline-none",
                 "select-none",
-                "[font-weight:var(--hui-font-weight-medium)]",
+                "[font-weight:var(--hui-font-weight-semibold)]",
                 "motion-safe:[transition:var(--hui-transition-interactive)]",
                 "motion-safe:active:[transition:var(--hui-transition-pressed)]",
                 "motion-safe:not-disabled:active:scale-[var(--hui-scale-pressed)]",
@@ -10673,6 +10883,10 @@
                 "data-disabled:text-[var(--hui-color-foreground-base-tertiary)]",
                 "disabled:shadow-none",
                 "data-disabled:shadow-none",
+                "disabled:aria-busy:cursor-progress",
+                "data-disabled:aria-busy:cursor-progress",
+                "disabled:aria-busy:text-[var(--hui-color-foreground-base-secondary)]",
+                "data-disabled:aria-busy:text-[var(--hui-color-foreground-base-secondary)]",
                 "forced-colors:border",
                 "forced-colors:border-[ButtonText]",
                 "forced-colors:disabled:border-[GrayText]",
@@ -10683,7 +10897,11 @@
                 "pointer-coarse:after:min-w-11",
                 "[&_svg]:pointer-events-none",
                 "[&_svg]:shrink-0",
-                "text-[var(--hui-color-foreground-base-primary)]"
+                "tabular-nums",
+                "aria-disabled:cursor-not-allowed",
+                "aria-disabled:text-[var(--hui-color-foreground-base-tertiary)]",
+                "aria-disabled:hover:bg-transparent",
+                "aria-disabled:active:scale-100"
               ]
             },
             {
@@ -10697,6 +10915,7 @@
                 "bg-transparent",
                 "border-[0.5px]",
                 "border-[var(--hui-color-border-ghost,var(--hui-color-border-base-primary))]",
+                "text-[var(--hui-color-foreground-base-primary)]",
                 "not-disabled:hover:border-[var(--hui-color-border-ghost-hover,var(--hui-color-border-base-secondary))]",
                 "not-disabled:hover:bg-[var(--hui-color-background-base-primary-hover)]",
                 "not-disabled:active:bg-[var(--hui-color-background-neutral-secondary)]",
@@ -10714,6 +10933,7 @@
                 ]
               ],
               "classes": [
+                "[letter-spacing:var(--hui-letter-spacing-control)]",
                 "size-[var(--hui-density-control-height,36px)]",
                 "rounded-[var(--hui-radius-2)]",
                 "p-0",
@@ -10724,30 +10944,11 @@
               "when": [
                 [
                   "size",
-                  "default"
-                ]
-              ],
-              "classes": [
-                "rounded-[var(--hui-radius-2)]",
-                "[&_svg:not([class*='size-'])]:size-4",
-                "w-fit",
-                "min-h-[var(--hui-density-control-height,36px)]",
-                "gap-1.5",
-                "px-[var(--hui-density-control-padding-inline,var(--hui-space-4))]",
-                "py-[calc(var(--hui-density-control-padding-block,var(--hui-space-3))-1px)]",
-                "[font-size:var(--hui-font-size-control,13px)]",
-                "[letter-spacing:var(--hui-letter-spacing-control,-0.003em)]",
-                "[line-height:var(--hui-line-height-control,16px)]"
-              ]
-            },
-            {
-              "when": [
-                [
-                  "size",
                   "icon-sm"
                 ]
               ],
               "classes": [
+                "[letter-spacing:var(--hui-letter-spacing-control)]",
                 "p-0",
                 "rounded-[calc(var(--hui-radius-2)-2px)]",
                 "[&_svg:not([class*='size-'])]:size-3.5",
@@ -10762,10 +10963,31 @@
                 ]
               ],
               "classes": [
+                "[letter-spacing:var(--hui-letter-spacing-control)]",
                 "p-0",
                 "rounded-[var(--hui-radius-3)]",
                 "[&_svg:not([class*='size-'])]:size-4.5",
                 "size-[var(--hui-control-height-lg,44px)]"
+              ]
+            },
+            {
+              "when": [
+                [
+                  "size",
+                  "default"
+                ]
+              ],
+              "classes": [
+                "rounded-[var(--hui-radius-2)]",
+                "[&_svg:not([class*='size-'])]:size-4",
+                "w-fit",
+                "min-h-[var(--hui-density-control-height,36px)]",
+                "gap-[var(--hui-space-3)]",
+                "px-[var(--hui-density-control-padding-inline,14px)]",
+                "py-[calc(var(--hui-density-control-padding-block,var(--hui-space-3))-1px)]",
+                "[font-size:var(--hui-font-size-control,13px)]",
+                "[letter-spacing:var(--hui-letter-spacing-control,-0.003em)]",
+                "[line-height:var(--hui-line-height-control,16px)]"
               ]
             },
             {
@@ -10778,8 +11000,8 @@
               "classes": [
                 "[&_svg:not([class*='size-'])]:size-4",
                 "w-fit",
-                "min-h-[var(--hui-control-height-lg,44px)]",
                 "gap-[var(--hui-space-3)]",
+                "min-h-[var(--hui-control-height-lg,44px)]",
                 "rounded-[var(--hui-radius-3)]",
                 "px-[var(--hui-space-6)]",
                 "py-[calc(var(--hui-space-3)-1px)]",
@@ -10857,10 +11079,16 @@
               ],
               "classes": [
                 "border-0",
-                "bg-[var(--hui-color-background-neutral-secondary)]",
-                "not-disabled:hover:bg-[var(--hui-color-background-neutral-secondary-hover)]",
-                "not-disabled:active:bg-[var(--hui-color-background-neutral-secondary-hover)]",
-                "data-popup-open:bg-[var(--hui-color-background-neutral-secondary-hover)]",
+                "[--button-fill:var(--hui-color-background-neutral-emphasis)]",
+                "[--button-hover:color-mix(in_oklch,var(--hui-color-background-neutral-emphasis)_86%,var(--hui-color-background-base-primary))]",
+                "text-[var(--hui-color-foreground-base-emphasis)]",
+                "bg-[var(--button-fill)]",
+                "not-disabled:not-data-disabled:bg-[image:var(--hui-control-sheen)]",
+                "not-data-disabled:not-disabled:active:shadow-[var(--hui-shadow-inset)]",
+                "shadow-[var(--hui-shadow-key,var(--hui-shadow-feather))]",
+                "not-disabled:hover:bg-[var(--button-hover)]",
+                "not-disabled:active:bg-[var(--button-hover)]",
+                "data-popup-open:bg-[var(--button-hover)]",
                 "disabled:bg-[var(--hui-color-background-neutral-primary)]",
                 "data-disabled:bg-[var(--hui-color-background-neutral-primary)]",
                 "data-disabled:not-disabled:hover:bg-[var(--hui-color-background-neutral-primary)]",
@@ -10958,7 +11186,7 @@
                 "bg-transparent",
                 "outline-none",
                 "select-none",
-                "[font-weight:var(--hui-font-weight-medium)]",
+                "[font-weight:var(--hui-font-weight-semibold)]",
                 "motion-safe:[transition:var(--hui-transition-interactive)]",
                 "motion-safe:active:[transition:var(--hui-transition-pressed)]",
                 "motion-safe:not-disabled:active:scale-[var(--hui-scale-pressed)]",
@@ -10973,6 +11201,10 @@
                 "data-disabled:text-[var(--hui-color-foreground-base-tertiary)]",
                 "disabled:shadow-none",
                 "data-disabled:shadow-none",
+                "disabled:aria-busy:cursor-progress",
+                "data-disabled:aria-busy:cursor-progress",
+                "disabled:aria-busy:text-[var(--hui-color-foreground-base-secondary)]",
+                "data-disabled:aria-busy:text-[var(--hui-color-foreground-base-secondary)]",
                 "forced-colors:border",
                 "forced-colors:border-[ButtonText]",
                 "forced-colors:disabled:border-[GrayText]",
@@ -10994,14 +11226,19 @@
                 "data-disabled:not-disabled:hover:bg-transparent",
                 "data-disabled:not-disabled:active:bg-transparent",
                 "min-h-[var(--hui-density-control-height,36px)]",
-                "gap-1.5",
+                "gap-[var(--hui-space-3)]",
                 "rounded-[var(--hui-radius-2)]",
-                "px-[var(--hui-density-control-padding-inline,var(--hui-space-4))]",
+                "px-[var(--hui-density-control-padding-inline,14px)]",
                 "py-[calc(var(--hui-density-control-padding-block,var(--hui-space-3))-1px)]",
                 "[font-size:var(--hui-font-size-control,13px)]",
                 "[letter-spacing:var(--hui-letter-spacing-control,-0.003em)]",
                 "[line-height:var(--hui-line-height-control,16px)]",
                 "[&_svg:not([class*='size-'])]:size-4",
+                "tabular-nums",
+                "aria-disabled:cursor-not-allowed",
+                "aria-disabled:text-[var(--hui-color-foreground-base-tertiary)]",
+                "aria-disabled:hover:bg-transparent",
+                "aria-disabled:active:scale-100",
                 "max-sm:size-[var(--hui-density-control-height,36px)]",
                 "max-sm:p-0"
               ]
@@ -11099,13 +11336,13 @@
               "classes": [
                 "box-border",
                 "max-h-(--available-height)",
-                "min-w-[var(--hui-space-17)]",
+                "min-w-[min(12rem,var(--available-width,100vw))]",
                 "max-w-[min(20rem,var(--available-width))]",
                 "origin-(--transform-origin)",
                 "overflow-x-hidden",
                 "overflow-y-auto",
                 "overscroll-contain",
-                "rounded-[var(--hui-radius-2)]",
+                "rounded-[var(--hui-radius-popup,var(--hui-radius-3))]",
                 "border-[0.5px]",
                 "border-[var(--hui-color-border-overlay)]",
                 "bg-[var(--hui-color-background-overlay)]",
@@ -11141,12 +11378,14 @@
             {
               "when": [],
               "classes": [
+                "[overflow-wrap:anywhere]",
+                "text-balance",
                 "m-0",
                 "text-[var(--hui-color-foreground-base-primary)]",
                 "[font-size:var(--hui-font-size-large)]",
                 "[font-style:normal]",
-                "[font-weight:var(--hui-font-weight-medium)]",
-                "[letter-spacing:var(--hui-letter-spacing-large)]",
+                "[font-weight:var(--hui-font-weight-semibold)]",
+                "[letter-spacing:-0.02em]",
                 "[line-height:var(--hui-line-height-large)]"
               ]
             }
@@ -11166,6 +11405,8 @@
             {
               "when": [],
               "classes": [
+                "[overflow-wrap:anywhere]",
+                "text-pretty",
                 "m-0",
                 "text-[var(--hui-color-foreground-base-secondary)]",
                 "[font-size:var(--hui-font-size-control,13px)]",
@@ -11258,7 +11499,7 @@
                 "w-[var(--popup-width,auto)]",
                 "max-w-(--available-width)",
                 "origin-(--transform-origin)",
-                "rounded-[var(--hui-radius-2)]",
+                "rounded-[var(--hui-radius-popup,var(--hui-radius-3))]",
                 "border-[0.5px]",
                 "border-[var(--hui-color-border-overlay)]",
                 "bg-[var(--hui-color-background-overlay)]",
@@ -11389,8 +11630,24 @@
                 "group/progress",
                 "flex",
                 "w-full",
+                "min-w-0",
                 "flex-col",
                 "gap-[var(--hui-space-3)]"
+              ]
+            },
+            {
+              "when": [
+                [
+                  "variant",
+                  "linear"
+                ]
+              ],
+              "classes": [
+                "has-[>[data-slot=progress-label]]:grid",
+                "has-[>[data-slot=progress-label]]:grid-cols-[minmax(0,1fr)_auto]",
+                "has-[>[data-slot=progress-label]]:items-baseline",
+                "has-[>[data-slot=progress-label]]:[&>[data-slot=progress-track]]:col-span-full",
+                "has-[>[data-slot=progress-label]]:[&>[data-slot=progress-track]]:order-last"
               ]
             },
             {
@@ -11420,9 +11677,11 @@
             {
               "when": [],
               "classes": [
+                "min-w-0",
+                "[overflow-wrap:anywhere]",
                 "text-[var(--hui-color-foreground-base-primary)]",
                 "[font-family:var(--hui-font-body)]",
-                "[font-size:var(--hui-font-size-small)]",
+                "[font-size:var(--hui-font-size-control-sm,13px)]",
                 "[font-weight:var(--hui-font-weight-medium)]",
                 "[letter-spacing:var(--hui-letter-spacing-small)]",
                 "[line-height:var(--hui-line-height-small)]"
@@ -11444,11 +11703,15 @@
               "classes": [
                 "relative",
                 "block",
-                "h-[var(--hui-space-2)]",
+                "h-[var(--hui-track-height,7px)]",
                 "w-full",
                 "overflow-clip",
+                "shadow-[var(--hui-shadow-inset)]",
                 "rounded-[var(--hui-radius-full)]",
-                "bg-[var(--hui-color-background-neutral-secondary)]"
+                "bg-[var(--hui-progress-track-color,var(--hui-color-background-neutral-secondary))]",
+                "forced-colors:bg-[Canvas]",
+                "forced-colors:outline",
+                "forced-colors:outline-[CanvasText]"
               ]
             }
           ]
@@ -11468,7 +11731,9 @@
               "classes": [
                 "h-full",
                 "rounded-[inherit]",
-                "bg-[var(--hui-color-background-accent-emphasis)]",
+                "shadow-[inset_0_1px_0_rgb(255_255_255/0.18),inset_0_-1px_0_rgb(0_0_0/0.08)]",
+                "bg-[var(--hui-progress-color,var(--hui-color-background-accent-emphasis))]",
+                "forced-colors:bg-[Highlight]",
                 "[transform:translateX(calc((var(--hui-progress-percentage,0)-100)*1%))]",
                 "rtl:[transform:translateX(calc((100-var(--hui-progress-percentage,0))*1%))]",
                 "data-indeterminate:origin-center",
@@ -11497,12 +11762,13 @@
             {
               "when": [],
               "classes": [
+                "shrink-0",
                 "text-end",
-                "text-[var(--hui-color-foreground-base-primary)]",
+                "text-[var(--hui-color-foreground-base-secondary)]",
                 "tabular-nums",
                 "[font-family:var(--hui-font-body)]",
                 "[font-size:var(--hui-font-size-small)]",
-                "[font-weight:var(--hui-font-weight-regular)]",
+                "[font-weight:var(--hui-font-weight-medium)]",
                 "[letter-spacing:var(--hui-letter-spacing-small)]",
                 "[line-height:var(--hui-line-height-small)]",
                 "group-data-[variant=circular]/progress:absolute",
@@ -11534,7 +11800,7 @@
                 "w-[var(--hui-progress-size)]",
                 "-rotate-90",
                 "[--hui-progress-size:var(--hui-space-14)]",
-                "[--hui-progress-track-size:var(--hui-space-2)]",
+                "[--hui-progress-track-size:5px]",
                 "motion-safe:group-data-[indeterminate]/progress:[animation:progress-indeterminate-rotate_1.2s_linear_infinite]"
               ]
             }
@@ -11554,7 +11820,8 @@
               "when": [],
               "classes": [
                 "fill-none",
-                "stroke-[var(--hui-color-background-neutral-secondary)]",
+                "stroke-[var(--hui-progress-track-color,var(--hui-color-background-neutral-secondary))]",
+                "forced-colors:stroke-[GrayText]",
                 "[stroke-width:var(--hui-progress-track-size)]"
               ]
             }
@@ -11574,7 +11841,8 @@
               "when": [],
               "classes": [
                 "fill-none",
-                "stroke-[var(--hui-color-background-accent-emphasis)]",
+                "stroke-[var(--hui-progress-color,var(--hui-color-background-accent-emphasis))]",
+                "forced-colors:stroke-[Highlight]",
                 "[stroke-dashoffset:calc(100-var(--hui-progress-percentage,0))]",
                 "[stroke-linecap:butt]",
                 "[stroke-width:var(--hui-progress-track-size)]",
@@ -11631,6 +11899,7 @@
                 "items-center",
                 "justify-center",
                 "rounded-[var(--hui-radius-full)]",
+                "shadow-[var(--hui-shadow-feather)]",
                 "border",
                 "border-[var(--hui-color-border-choice,var(--hui-color-border-field,var(--hui-color-border-base-tertiary)))]",
                 "bg-[var(--hui-color-background-base-primary)]",
@@ -11678,7 +11947,8 @@
                 "size-full",
                 "items-center",
                 "justify-center",
-                "before:size-[6px]",
+                "before:size-[7px]",
+                "before:shadow-[var(--hui-shadow-feather)]",
                 "before:rounded-[var(--hui-radius-full)]",
                 "before:bg-[var(--hui-color-foreground-accent-emphasis)]",
                 "data-disabled:before:bg-[var(--hui-color-foreground-base-tertiary)]",
@@ -11787,9 +12057,9 @@
                 "justify-center",
                 "overflow-hidden",
                 "has-data-[slot=avatar-badge]:overflow-visible",
-                "outline-[0.5px]",
+                "outline-1",
                 "outline-[var(--hui-color-overlay-base-a2)]",
-                "outline-offset-[-0.5px]",
+                "outline-offset-[-1px]",
                 "select-none"
               ]
             },
@@ -11879,7 +12149,7 @@
               "classes": [
                 "[--fallback-letter-spacing:0.04em]",
                 "size-[var(--hui-space-8,28px)]",
-                "[--fallback-font-size:calc(var(--hui-space-8,28px)*0.35)]"
+                "[--fallback-font-size:calc(var(--hui-space-8,28px)*0.4)]"
               ]
             },
             {
@@ -12429,8 +12699,40 @@
                 ]
               ],
               "classes": [
-                "bg-[var(--hui-color-background-success-emphasis)]",
-                "text-[var(--hui-color-foreground-success-emphasis)]"
+                "bg-[color-mix(in_oklch,var(--hui-color-background-success-emphasis)_82%,black)]",
+                "text-white"
+              ]
+            },
+            {
+              "when": [
+                [
+                  "variant",
+                  "solid"
+                ],
+                [
+                  "color",
+                  "iris"
+                ]
+              ],
+              "classes": [
+                "text-white",
+                "bg-[var(--hui-color-viz-iris-9)]"
+              ]
+            },
+            {
+              "when": [
+                [
+                  "variant",
+                  "solid"
+                ],
+                [
+                  "color",
+                  "purple"
+                ]
+              ],
+              "classes": [
+                "text-white",
+                "bg-[var(--hui-color-viz-purple-9)]"
               ]
             },
             {
@@ -12505,38 +12807,6 @@
                 ],
                 [
                   "color",
-                  "iris"
-                ]
-              ],
-              "classes": [
-                "bg-[var(--hui-color-viz-iris-9)]",
-                "text-white"
-              ]
-            },
-            {
-              "when": [
-                [
-                  "variant",
-                  "solid"
-                ],
-                [
-                  "color",
-                  "purple"
-                ]
-              ],
-              "classes": [
-                "text-white",
-                "bg-[var(--hui-color-viz-purple-9)]"
-              ]
-            },
-            {
-              "when": [
-                [
-                  "variant",
-                  "solid"
-                ],
-                [
-                  "color",
                   "pink"
                 ]
               ],
@@ -12598,9 +12868,10 @@
                 "justify-center",
                 "rounded-[inherit]",
                 "[font-size:var(--fallback-font-size)]",
-                "[font-weight:var(--hui-font-weight-medium)]",
+                "[font-weight:var(--hui-font-weight-semibold)]",
                 "[letter-spacing:var(--fallback-letter-spacing,0.03em)]",
-                "leading-none"
+                "leading-none",
+                "tabular-nums"
               ]
             }
           ]
@@ -12708,7 +12979,7 @@
                 "border-[var(--hui-color-background-base-primary)]",
                 "bg-[var(--hui-color-background-neutral-secondary)]",
                 "[font-size:calc(var(--hui-space-9,32px)*0.4)]",
-                "[font-weight:var(--hui-font-weight-medium)]",
+                "[font-weight:var(--hui-font-weight-semibold)]",
                 "[letter-spacing:0.03em]",
                 "leading-none",
                 "text-[var(--hui-color-foreground-base-primary)]",
@@ -12884,7 +13155,7 @@
                 "flex",
                 "items-center",
                 "justify-center",
-                "rounded-[var(--hui-radius-1)]",
+                "rounded-full",
                 "border-[0.5px]",
                 "border-[var(--hui-color-border-field,var(--hui-color-border-base-tertiary))]",
                 "bg-[var(--hui-color-background-base-primary)]",
@@ -12938,7 +13209,9 @@
             {
               "when": [],
               "classes": [
-                "min-h-0"
+                "min-h-0",
+                "min-w-0",
+                "max-w-full"
               ]
             }
           ]
@@ -12956,9 +13229,9 @@
               "when": [],
               "classes": [
                 "size-full",
-                "overscroll-contain",
+                "overscroll-x-contain",
                 "rounded-[inherit]",
-                "transition-[box-shadow]",
+                "motion-safe:transition-[box-shadow]",
                 "outline-none",
                 "focus-visible:[outline:var(--hui-focus-ring)]",
                 "focus-visible:outline-offset-[var(--hui-focus-ring-offset-accent)]",
@@ -13010,7 +13283,7 @@
                 "relative",
                 "flex-1",
                 "rounded-full",
-                "bg-[var(--hui-color-border-base-tertiary)]",
+                "bg-[color-mix(in_oklch,var(--hui-color-foreground-base-primary)_27%,transparent)]",
                 "motion-safe:[transition:background-color_var(--hui-duration-fast)_var(--hui-ease-out)]",
                 "hover:bg-[var(--hui-color-border-base-focus)]",
                 "active:bg-[var(--hui-color-foreground-base-tertiary)]"
@@ -13472,10 +13745,11 @@
                 "relative",
                 "box-border",
                 "max-h-[min(320px,var(--available-height))]",
-                "min-w-(--anchor-width)",
+                "min-w-[min(var(--available-width,100vw),max(var(--anchor-width,0px),8rem))]",
+                "max-w-(--available-width)",
                 "origin-(--transform-origin)",
                 "overflow-auto",
-                "rounded-[var(--hui-radius-2)]",
+                "rounded-[var(--hui-radius-popup,var(--hui-radius-3))]",
                 "border-[0.5px]",
                 "border-[var(--hui-color-border-overlay)]",
                 "bg-[var(--hui-color-background-overlay)]",
@@ -13562,10 +13836,11 @@
               "when": [],
               "classes": [
                 "px-[var(--hui-space-3)]",
-                "py-[var(--hui-space-2)]",
+                "pt-2",
+                "pb-1.5",
                 "[font-size:var(--hui-font-size-small)]",
                 "[line-height:var(--hui-line-height-small)]",
-                "[font-weight:var(--hui-font-weight-medium)]",
+                "[font-weight:var(--hui-font-weight-semibold)]",
                 "text-[var(--hui-color-foreground-base-secondary)]"
               ]
             }
@@ -13592,7 +13867,7 @@
                 "items-center",
                 "gap-[var(--hui-space-3)]",
                 "min-h-[var(--hui-density-item-min-height,0px)]",
-                "rounded-[var(--hui-radius-item,var(--hui-radius-2))]",
+                "rounded-[var(--hui-radius-popup-item,var(--hui-radius-item,var(--hui-radius-2)))]",
                 "px-[var(--hui-space-3)]",
                 "py-[var(--hui-density-item-padding-block,var(--hui-space-3))]",
                 "text-[var(--hui-color-foreground-base-primary)]",
@@ -13602,6 +13877,8 @@
                 "data-disabled:pointer-events-none",
                 "data-disabled:text-[var(--hui-color-foreground-base-tertiary)]",
                 "data-highlighted:cursor-pointer",
+                "data-selected:text-[var(--hui-accent-11)]",
+                "data-selected:font-medium",
                 "data-highlighted:bg-[var(--hui-color-background-overlay-hover)]",
                 "data-[hidden=true]:hidden"
               ]
@@ -13814,7 +14091,8 @@
                 "appearance-none",
                 "items-center",
                 "justify-center",
-                "rounded-[min(var(--hui-radius-1),4px)]",
+                "rounded-[min(var(--hui-radius-1),5px)]",
+                "shadow-[var(--hui-shadow-feather)]",
                 "border",
                 "border-[var(--hui-color-border-choice,var(--hui-color-border-field,var(--hui-color-border-base-tertiary)))]",
                 "bg-[var(--hui-color-background-base-primary)]",
@@ -14164,7 +14442,7 @@
                 "border-[var(--hui-color-border-overlay)]",
                 "bg-[var(--hui-color-background-overlay)]",
                 "text-[var(--hui-color-foreground-base-primary)]",
-                "shadow-[var(--hui-shadow-floating)]",
+                "shadow-[var(--hui-shadow-overlay,var(--hui-shadow-floating))]",
                 "[transition:opacity_var(--hui-duration-drawer)_var(--hui-ease-drawer)]",
                 "motion-safe:[transition:opacity_var(--hui-duration-drawer)_var(--hui-ease-drawer),translate_var(--hui-duration-drawer)_var(--hui-ease-drawer)]",
                 "motion-safe:will-change-[translate]",
@@ -14309,11 +14587,13 @@
             {
               "when": [],
               "classes": [
+                "[overflow-wrap:anywhere]",
+                "text-balance",
                 "m-0",
                 "text-[var(--hui-color-foreground-base-primary)]",
-                "[font-size:var(--hui-font-size-large)]",
-                "[font-weight:var(--hui-font-weight-medium)]",
-                "[letter-spacing:var(--hui-letter-spacing-large)]",
+                "[font-size:var(--hui-panel-title-size,18px)]",
+                "[font-weight:var(--hui-font-weight-semibold)]",
+                "[letter-spacing:-0.025em]",
                 "[line-height:var(--hui-line-height-large)]"
               ]
             }
@@ -14334,6 +14614,8 @@
             {
               "when": [],
               "classes": [
+                "[overflow-wrap:anywhere]",
+                "text-pretty",
                 "[font-size:var(--hui-font-size-control,13px)]",
                 "[line-height:var(--hui-line-height-regular)]",
                 "text-[var(--hui-color-foreground-base-secondary)]"
@@ -14364,8 +14646,10 @@
                 "gap-2",
                 "bg-[var(--hui-color-background-overlay)]",
                 "p-4",
+                "pb-[max(1rem,env(safe-area-inset-bottom,0px))]",
                 "*:w-full",
                 "sm:flex-row",
+                "sm:flex-wrap",
                 "sm:justify-end",
                 "sm:*:w-auto"
               ]
@@ -14470,8 +14754,9 @@
               "classes": [
                 "motion-safe:animate-[hui-skeleton_2s_linear_infinite]",
                 "rounded-[var(--hui-radius-1)]",
+                "shadow-[inset_0_0_0_1px_var(--hui-alpha-a1)]",
                 "[--skeleton-highlight:--alpha(var(--color-white)/64%)]",
-                "[background:linear-gradient(120deg,transparent_40%,var(--skeleton-highlight),transparent_60%)_var(--hui-color-background-neutral-secondary)_0_0_/_200%_100%_fixed]",
+                "[background:linear-gradient(105deg,transparent_32%,var(--skeleton-highlight)_50%,transparent_68%)_var(--hui-color-background-neutral-secondary)_0_0_/_200%_100%_fixed]",
                 "dark:[--skeleton-highlight:--alpha(var(--color-white)/4%)]"
               ]
             }
@@ -14531,7 +14816,8 @@
                 "touch-none",
                 "p-0",
                 "select-none",
-                "data-disabled:opacity-50",
+                "data-disabled:cursor-not-allowed",
+                "data-disabled:text-[var(--hui-color-foreground-base-secondary)]",
                 "data-[orientation=horizontal]:w-full",
                 "data-[orientation=horizontal]:min-w-[var(--hui-space-15)]",
                 "data-[orientation=horizontal]:flex-col",
@@ -14570,6 +14856,7 @@
                 "flex",
                 "items-center",
                 "data-disabled:pointer-events-none",
+                "data-disabled:opacity-50",
                 "data-[orientation=horizontal]:h-[var(--hui-space-8)]",
                 "data-[orientation=horizontal]:w-full",
                 "data-[orientation=vertical]:h-full",
@@ -14594,12 +14881,13 @@
               "classes": [
                 "relative",
                 "grow",
+                "shadow-[var(--hui-shadow-inset)]",
                 "rounded-[var(--hui-radius-full)]",
                 "bg-[var(--hui-color-background-neutral-secondary)]",
                 "data-[orientation=horizontal]:mx-[10px]",
-                "data-[orientation=horizontal]:h-[var(--hui-space-2)]",
+                "data-[orientation=horizontal]:h-1.5",
                 "data-[orientation=vertical]:my-[10px]",
-                "data-[orientation=vertical]:w-[var(--hui-space-2)]"
+                "data-[orientation=vertical]:w-1.5"
               ]
             }
           ]
@@ -14678,9 +14966,9 @@
                 "block",
                 "rounded-[var(--hui-radius-full)]",
                 "border-[0.5px]",
-                "border-[var(--hui-alpha-a4)]",
+                "border-[var(--hui-alpha-a2)]",
                 "bg-white",
-                "shadow-[var(--hui-shadow-lifted)]",
+                "shadow-[var(--hui-shadow-thumb,var(--hui-shadow-feather))]",
                 "motion-safe:[transition:scale_var(--hui-duration-press)_var(--hui-ease-out),box-shadow_var(--hui-duration-press)_var(--hui-ease-out)]"
               ]
             },
@@ -14871,7 +15159,7 @@
               "classes": [
                 "size-full",
                 "motion-safe:animate-spin",
-                "motion-reduce:animate-[spin_2.4s_linear_infinite]",
+                "motion-reduce:animate-[pulse_2s_ease-in-out_infinite]",
                 "forced-colors:text-[CanvasText]"
               ]
             }
@@ -14915,21 +15203,22 @@
               "classes": [
                 "group/switch",
                 "inline-flex",
-                "h-[18px]",
-                "w-[30px]",
+                "h-[20px]",
+                "w-[34px]",
                 "shrink-0",
                 "cursor-pointer",
                 "items-center",
                 "rounded-[var(--hui-radius-full)]",
-                "bg-[var(--hui-neutral-6)]",
-                "p-px",
-                "not-data-disabled:not-data-readonly:not-data-checked:hover:bg-[var(--hui-neutral-7)]",
+                "bg-[var(--hui-neutral-7)]",
+                "p-[2px]",
+                "not-data-disabled:not-data-readonly:not-data-checked:hover:bg-[var(--hui-neutral-8)]",
                 "shadow-[var(--hui-shadow-inset)]",
                 "outline-none",
                 "motion-safe:[transition:background-color_var(--hui-duration-normal)_var(--hui-ease-out)]",
                 "focus-visible:[outline:var(--hui-focus-ring)]",
                 "focus-visible:outline-offset-[var(--hui-focus-ring-offset-accent)]",
                 "data-checked:bg-[var(--hui-color-background-accent-emphasis)]",
+                "data-checked:shadow-[inset_0_1px_2px_rgb(0_0_0/0.14)]",
                 "not-data-disabled:not-data-readonly:data-checked:hover:bg-[var(--hui-color-background-accent-emphasis-hover)]",
                 "data-invalid:focus-visible:[outline-color:var(--hui-color-border-danger-emphasis)]",
                 "data-disabled:cursor-not-allowed",
@@ -14955,17 +15244,17 @@
               "classes": [
                 "pointer-events-none",
                 "block",
-                "size-4",
+                "size-[16px]",
                 "rounded-[var(--hui-radius-full)]",
                 "bg-white",
                 "data-checked:bg-[var(--hui-color-foreground-accent-emphasis)]",
-                "shadow-[var(--hui-shadow-key,var(--hui-shadow-feather))]",
+                "shadow-[var(--hui-shadow-thumb,var(--hui-shadow-feather))]",
                 "motion-safe:[transition:translate_var(--hui-duration-normal)_var(--hui-ease-out),width_var(--hui-duration-press)_var(--hui-ease-out),background-color_var(--hui-duration-normal)_var(--hui-ease-out)]",
                 "group-not-data-disabled/switch:group-not-data-readonly/switch:group-active/switch:w-[18px]",
-                "data-checked:translate-x-3",
-                "rtl:data-checked:-translate-x-3",
-                "group-not-data-disabled/switch:group-not-data-readonly/switch:data-checked:group-active/switch:translate-x-2.5",
-                "rtl:group-not-data-disabled/switch:group-not-data-readonly/switch:data-checked:group-active/switch:-translate-x-2.5",
+                "data-checked:translate-x-[14px]",
+                "rtl:data-checked:-translate-x-[14px]",
+                "group-not-data-disabled/switch:group-not-data-readonly/switch:data-checked:group-active/switch:translate-x-[12px]",
+                "rtl:group-not-data-disabled/switch:group-not-data-readonly/switch:data-checked:group-active/switch:-translate-x-[12px]",
                 "data-unchecked:translate-x-0",
                 "group-data-disabled/switch:bg-[var(--hui-color-background-base-primary)]",
                 "group-data-disabled/switch:shadow-none"
@@ -14993,7 +15282,10 @@
               "classes": [
                 "relative",
                 "w-full",
-                "overflow-x-auto"
+                "min-w-0",
+                "overflow-x-auto",
+                "focus-visible:[outline:var(--hui-focus-ring)]",
+                "focus-visible:-outline-offset-2"
               ]
             }
           ]
@@ -15059,7 +15351,8 @@
                 "top-0",
                 "z-1",
                 "m-0",
-                "bg-[var(--hui-color-background-base-primary)]"
+                "bg-[var(--hui-color-background-neutral-primary)]",
+                "[&>tr]:bg-inherit"
               ]
             }
           ]
@@ -15084,9 +15377,10 @@
                 "bg-[var(--hui-color-background-base-primary)]",
                 "motion-safe:[transition:background-color_var(--hui-duration-fast)_var(--hui-ease-out)]",
                 "in-data-[slot=table-body]:hover:bg-[var(--hui-color-background-base-secondary)]",
-                "data-[state=selected]:bg-[var(--hui-color-background-accent-primary)]",
+                "data-[state=selected]:bg-[var(--hui-color-background-row-selected,var(--hui-color-background-accent-primary))]",
                 "data-[state=selected]:hover:bg-[var(--hui-color-background-accent-primary)]",
-                "data-[state=selected]:active:bg-[var(--hui-color-background-accent-primary)]"
+                "data-[state=selected]:[&>:first-child]:shadow-[inset_3px_0_var(--hui-color-background-accent-emphasis)]",
+                "rtl:data-[state=selected]:[&>:first-child]:shadow-[inset_-3px_0_var(--hui-color-background-accent-emphasis)]"
               ]
             }
           ]
@@ -15111,14 +15405,14 @@
                 "border-b-[0.5px]",
                 "border-[var(--hui-color-border-base-primary)]",
                 "bg-inherit",
-                "px-[var(--hui-density-cell-padding-inline,var(--hui-space-3))]",
-                "py-[var(--hui-density-header-padding-block,var(--hui-space-3))]",
+                "px-[var(--hui-density-cell-padding-inline,var(--hui-space-4))]",
+                "py-[var(--hui-density-header-padding-block,10px)]",
                 "text-start",
                 "align-middle",
                 "text-[var(--hui-color-foreground-base-secondary)]",
                 "[font-size:var(--hui-font-size-small)]",
                 "[font-style:normal]",
-                "[font-weight:var(--hui-font-weight-medium)]",
+                "[font-weight:var(--hui-font-weight-semibold)]",
                 "[letter-spacing:var(--hui-letter-spacing-small)]",
                 "[line-height:var(--hui-line-height-small)]",
                 "[&[scope=row]]:[font-size:var(--hui-font-size-table-row-head,var(--hui-font-size-small))]",
@@ -15192,16 +15486,17 @@
                 "border-b-[0.5px]",
                 "border-[var(--hui-color-border-base-primary)]",
                 "bg-inherit",
-                "px-[var(--hui-density-cell-padding-inline,var(--hui-space-3))]",
+                "px-[var(--hui-density-cell-padding-inline,var(--hui-space-4))]",
                 "py-[var(--hui-density-cell-padding-block,var(--hui-space-4))]",
                 "whitespace-normal",
                 "[overflow-wrap:anywhere]",
                 "text-[var(--table-cell-color,var(--hui-color-foreground-base-secondary))]",
+                "in-data-[slot=table-body]:not-[[colspan]]:first:[--table-cell-weight:var(--hui-font-weight-medium)]",
                 "in-data-[slot=table-body]:not-[[colspan]]:first:[--table-cell-color:var(--hui-color-foreground-base-primary)]",
                 "in-data-[slot=table-body]:[td:first-child:has([data-slot=checkbox])+&]:[--table-cell-color:var(--hui-color-foreground-base-primary)]",
                 "[font-size:var(--hui-font-size-regular)]",
                 "[font-style:normal]",
-                "[font-weight:var(--hui-font-weight-regular)]",
+                "[font-weight:var(--table-cell-weight,var(--hui-font-weight-regular))]",
                 "[letter-spacing:var(--hui-letter-spacing-regular)]",
                 "[line-height:var(--hui-line-height-regular)]"
               ]
@@ -15225,7 +15520,7 @@
                 "[&>tr:first-child>*]:border-t-[0.5px]",
                 "[&>tr:first-child>*]:border-[var(--hui-color-border-base-primary)]",
                 "[&>tr>*]:text-[var(--hui-color-foreground-base-primary)]",
-                "[&>tr>*]:[font-weight:var(--hui-font-weight-medium)]"
+                "[&>tr>*]:[font-weight:var(--hui-font-weight-semibold)]"
               ]
             }
           ]
@@ -15251,6 +15546,27 @@
           ],
           "on": "badge",
           "attr": "data-variant",
+          "modifier": true
+        },
+        {
+          "name": "appearance",
+          "values": [
+            "soft",
+            "outline",
+            "plain"
+          ],
+          "on": "badge",
+          "attr": "data-appearance",
+          "modifier": true
+        },
+        {
+          "name": "dot",
+          "values": [
+            false,
+            true
+          ],
+          "on": "badge",
+          "attr": "data-dot",
           "modifier": true
         },
         {
@@ -15281,115 +15597,28 @@
                 "shrink-0",
                 "items-center",
                 "justify-center",
-                "gap-[var(--hui-space-2)]",
                 "whitespace-nowrap",
                 "rounded-[var(--hui-radius-1)]",
-                "px-1.5",
                 "py-[var(--hui-space-1)]",
                 "[font-style:normal]",
                 "[font-weight:var(--hui-font-weight-medium)]",
+                "tabular-nums",
                 "outline-none",
+                "forced-colors:border",
+                "forced-colors:border-[CanvasText]",
+                "focus-visible:outline-offset-2",
                 "focus-visible:[outline:var(--hui-focus-ring)]",
                 "disabled:pointer-events-none",
                 "disabled:opacity-50",
                 "[&_svg]:pointer-events-none",
                 "[&_svg]:shrink-0",
                 "[a&,button&]:cursor-pointer",
+                "[a&,button&]:hover:underline",
+                "[a&,button&]:underline-offset-2",
                 "[a&,button&]:pointer-coarse:after:absolute",
                 "[a&,button&]:pointer-coarse:after:size-full",
                 "[a&,button&]:pointer-coarse:after:min-h-11",
                 "[a&,button&]:pointer-coarse:after:min-w-11"
-              ]
-            },
-            {
-              "when": [
-                [
-                  "variant",
-                  "default"
-                ]
-              ],
-              "classes": [
-                "border-0",
-                "bg-[var(--hui-color-background-accent-primary)]",
-                "text-[var(--hui-color-foreground-accent-primary-hover)]"
-              ]
-            },
-            {
-              "when": [
-                [
-                  "variant",
-                  "destructive"
-                ]
-              ],
-              "classes": [
-                "border-0",
-                "bg-[var(--hui-danger-3)]",
-                "text-[var(--hui-color-foreground-danger-primary)]"
-              ]
-            },
-            {
-              "when": [
-                [
-                  "variant",
-                  "secondary"
-                ]
-              ],
-              "classes": [
-                "border-0",
-                "text-[var(--hui-color-foreground-base-primary)]",
-                "bg-[var(--hui-color-background-neutral-secondary)]"
-              ]
-            },
-            {
-              "when": [
-                [
-                  "variant",
-                  "info"
-                ]
-              ],
-              "classes": [
-                "border-0",
-                "bg-[var(--hui-color-background-accent-primary)]",
-                "text-[var(--hui-color-foreground-accent-primary-hover)]"
-              ]
-            },
-            {
-              "when": [
-                [
-                  "variant",
-                  "success"
-                ]
-              ],
-              "classes": [
-                "border-0",
-                "bg-[var(--hui-color-background-success-primary)]",
-                "text-[var(--hui-color-foreground-success-primary-hover)]"
-              ]
-            },
-            {
-              "when": [
-                [
-                  "variant",
-                  "warning"
-                ]
-              ],
-              "classes": [
-                "border-0",
-                "bg-[var(--hui-color-background-attention-primary)]",
-                "text-[color-mix(in_oklch,var(--hui-attention-11)_70%,var(--hui-attention-12))]"
-              ]
-            },
-            {
-              "when": [
-                [
-                  "variant",
-                  "error"
-                ]
-              ],
-              "classes": [
-                "border-0",
-                "bg-[var(--hui-danger-3)]",
-                "text-[var(--hui-color-foreground-danger-primary)]"
               ]
             },
             {
@@ -15400,6 +15629,7 @@
                 ]
               ],
               "classes": [
+                "gap-1.5",
                 "h-[22px]",
                 "[font-size:var(--hui-font-size-small)]",
                 "[letter-spacing:var(--hui-letter-spacing-small)]",
@@ -15411,25 +15641,11 @@
               "when": [
                 [
                   "size",
-                  "sm"
-                ]
-              ],
-              "classes": [
-                "h-[18px]",
-                "[font-size:var(--hui-font-size-micro)]",
-                "[letter-spacing:var(--hui-letter-spacing-micro)]",
-                "[line-height:var(--hui-line-height-micro)]",
-                "[&_svg:not([class*='size-'])]:size-[10px]"
-              ]
-            },
-            {
-              "when": [
-                [
-                  "size",
                   "lg"
                 ]
               ],
               "classes": [
+                "gap-1.5",
                 "h-[var(--hui-space-8)]",
                 "[font-size:var(--hui-font-size-regular)]",
                 "[letter-spacing:var(--hui-letter-spacing-regular)]",
@@ -15441,14 +15657,608 @@
               "when": [
                 [
                   "variant",
+                  "default"
+                ]
+              ],
+              "classes": [
+                "text-[var(--hui-color-foreground-accent-primary-hover)]"
+              ]
+            },
+            {
+              "when": [
+                [
+                  "variant",
+                  "info"
+                ]
+              ],
+              "classes": [
+                "text-[var(--hui-color-foreground-accent-primary-hover)]"
+              ]
+            },
+            {
+              "when": [
+                [
+                  "size",
+                  "sm"
+                ]
+              ],
+              "classes": [
+                "h-[19px]",
+                "gap-1",
+                "px-1.5",
+                "[font-size:var(--hui-font-size-mini)]",
+                "[letter-spacing:var(--hui-letter-spacing-micro)]",
+                "[line-height:var(--hui-line-height-micro)]",
+                "[&_svg:not([class*='size-'])]:size-[10px]"
+              ]
+            },
+            {
+              "when": [
+                [
+                  "dot",
+                  true
+                ]
+              ],
+              "classes": [
+                "before:size-[0.5em]",
+                "before:shadow-[0_0_0_2px_color-mix(in_oklch,currentColor_10%,transparent)]",
+                "before:shrink-0",
+                "before:rounded-full",
+                "before:bg-current",
+                "forced-colors:before:bg-[CanvasText]"
+              ]
+            },
+            {
+              "when": [
+                [
+                  "appearance",
                   "outline"
                 ]
               ],
               "classes": [
-                "border-[0.5px]",
-                "border-[var(--hui-color-border-base-primary)]",
-                "bg-transparent",
+                "border",
+                "border-[color-mix(in_oklch,currentColor_28%,transparent)]"
+              ]
+            },
+            {
+              "when": [
+                [
+                  "variant",
+                  "destructive"
+                ]
+              ],
+              "classes": [
+                "text-[var(--hui-color-foreground-danger-primary)]"
+              ]
+            },
+            {
+              "when": [
+                [
+                  "variant",
+                  "error"
+                ]
+              ],
+              "classes": [
+                "text-[var(--hui-color-foreground-danger-primary)]"
+              ]
+            },
+            {
+              "when": [
+                [
+                  "variant",
+                  "outline"
+                ]
+              ],
+              "classes": [
                 "text-[var(--hui-color-foreground-base-primary)]"
+              ]
+            },
+            {
+              "when": [
+                [
+                  "variant",
+                  "secondary"
+                ]
+              ],
+              "classes": [
+                "text-[var(--hui-color-foreground-base-primary)]"
+              ]
+            },
+            {
+              "when": [
+                [
+                  "variant",
+                  "success"
+                ]
+              ],
+              "classes": [
+                "text-[var(--hui-color-foreground-success-primary-hover)]"
+              ]
+            },
+            {
+              "when": [
+                [
+                  "variant",
+                  "warning"
+                ]
+              ],
+              "classes": [
+                "text-[color-mix(in_oklch,var(--hui-attention-11)_70%,var(--hui-attention-12))]"
+              ]
+            },
+            {
+              "when": [
+                [
+                  "variant",
+                  "default"
+                ],
+                [
+                  "appearance",
+                  "soft"
+                ]
+              ],
+              "classes": [
+                "border-0",
+                "bg-[var(--hui-color-background-accent-primary)]",
+                "shadow-[inset_0_0_0_1px_color-mix(in_oklch,currentColor_13%,transparent)]"
+              ]
+            },
+            {
+              "when": [
+                [
+                  "variant",
+                  "default"
+                ],
+                [
+                  "appearance",
+                  "plain"
+                ]
+              ],
+              "classes": [
+                "border-0",
+                "bg-transparent"
+              ]
+            },
+            {
+              "when": [
+                [
+                  "variant",
+                  "destructive"
+                ],
+                [
+                  "appearance",
+                  "soft"
+                ]
+              ],
+              "classes": [
+                "border-0",
+                "shadow-[inset_0_0_0_1px_color-mix(in_oklch,currentColor_13%,transparent)]",
+                "bg-[var(--hui-danger-3)]"
+              ]
+            },
+            {
+              "when": [
+                [
+                  "variant",
+                  "destructive"
+                ],
+                [
+                  "appearance",
+                  "plain"
+                ]
+              ],
+              "classes": [
+                "border-0",
+                "bg-transparent"
+              ]
+            },
+            {
+              "when": [
+                [
+                  "variant",
+                  "outline"
+                ],
+                [
+                  "appearance",
+                  "plain"
+                ]
+              ],
+              "classes": [
+                "border-0",
+                "bg-transparent",
+                "border-[var(--hui-color-border-base-primary)]"
+              ]
+            },
+            {
+              "when": [
+                [
+                  "variant",
+                  "secondary"
+                ],
+                [
+                  "appearance",
+                  "soft"
+                ]
+              ],
+              "classes": [
+                "border-0",
+                "shadow-[inset_0_0_0_1px_color-mix(in_oklch,currentColor_13%,transparent)]",
+                "bg-[var(--hui-color-background-neutral-secondary)]"
+              ]
+            },
+            {
+              "when": [
+                [
+                  "variant",
+                  "secondary"
+                ],
+                [
+                  "appearance",
+                  "plain"
+                ]
+              ],
+              "classes": [
+                "border-0",
+                "bg-transparent"
+              ]
+            },
+            {
+              "when": [
+                [
+                  "variant",
+                  "info"
+                ],
+                [
+                  "appearance",
+                  "soft"
+                ]
+              ],
+              "classes": [
+                "border-0",
+                "bg-[var(--hui-color-background-accent-primary)]",
+                "shadow-[inset_0_0_0_1px_color-mix(in_oklch,currentColor_13%,transparent)]"
+              ]
+            },
+            {
+              "when": [
+                [
+                  "variant",
+                  "info"
+                ],
+                [
+                  "appearance",
+                  "plain"
+                ]
+              ],
+              "classes": [
+                "border-0",
+                "bg-transparent"
+              ]
+            },
+            {
+              "when": [
+                [
+                  "variant",
+                  "success"
+                ],
+                [
+                  "appearance",
+                  "soft"
+                ]
+              ],
+              "classes": [
+                "border-0",
+                "shadow-[inset_0_0_0_1px_color-mix(in_oklch,currentColor_13%,transparent)]",
+                "bg-[var(--hui-color-background-success-primary)]"
+              ]
+            },
+            {
+              "when": [
+                [
+                  "variant",
+                  "success"
+                ],
+                [
+                  "appearance",
+                  "plain"
+                ]
+              ],
+              "classes": [
+                "border-0",
+                "bg-transparent"
+              ]
+            },
+            {
+              "when": [
+                [
+                  "variant",
+                  "warning"
+                ],
+                [
+                  "appearance",
+                  "soft"
+                ]
+              ],
+              "classes": [
+                "border-0",
+                "shadow-[inset_0_0_0_1px_color-mix(in_oklch,currentColor_13%,transparent)]",
+                "bg-[var(--hui-color-background-attention-primary)]"
+              ]
+            },
+            {
+              "when": [
+                [
+                  "variant",
+                  "warning"
+                ],
+                [
+                  "appearance",
+                  "plain"
+                ]
+              ],
+              "classes": [
+                "border-0",
+                "bg-transparent"
+              ]
+            },
+            {
+              "when": [
+                [
+                  "variant",
+                  "error"
+                ],
+                [
+                  "appearance",
+                  "soft"
+                ]
+              ],
+              "classes": [
+                "border-0",
+                "shadow-[inset_0_0_0_1px_color-mix(in_oklch,currentColor_13%,transparent)]",
+                "bg-[var(--hui-danger-3)]"
+              ]
+            },
+            {
+              "when": [
+                [
+                  "variant",
+                  "error"
+                ],
+                [
+                  "appearance",
+                  "plain"
+                ]
+              ],
+              "classes": [
+                "border-0",
+                "bg-transparent"
+              ]
+            },
+            {
+              "when": [
+                [
+                  "appearance",
+                  "soft"
+                ],
+                [
+                  "size",
+                  "default"
+                ]
+              ],
+              "classes": [
+                "px-[7px]"
+              ]
+            },
+            {
+              "when": [
+                [
+                  "appearance",
+                  "soft"
+                ],
+                [
+                  "size",
+                  "lg"
+                ]
+              ],
+              "classes": [
+                "px-[7px]"
+              ]
+            },
+            {
+              "when": [
+                [
+                  "appearance",
+                  "outline"
+                ],
+                [
+                  "size",
+                  "default"
+                ]
+              ],
+              "classes": [
+                "px-[7px]"
+              ]
+            },
+            {
+              "when": [
+                [
+                  "appearance",
+                  "outline"
+                ],
+                [
+                  "size",
+                  "lg"
+                ]
+              ],
+              "classes": [
+                "px-[7px]"
+              ]
+            },
+            {
+              "when": [
+                [
+                  "variant",
+                  "default"
+                ],
+                [
+                  "appearance",
+                  "outline"
+                ]
+              ],
+              "classes": [
+                "bg-transparent"
+              ]
+            },
+            {
+              "when": [
+                [
+                  "variant",
+                  "destructive"
+                ],
+                [
+                  "appearance",
+                  "outline"
+                ]
+              ],
+              "classes": [
+                "bg-transparent"
+              ]
+            },
+            {
+              "when": [
+                [
+                  "variant",
+                  "outline"
+                ],
+                [
+                  "appearance",
+                  "soft"
+                ]
+              ],
+              "classes": [
+                "bg-transparent",
+                "border-[0.5px]",
+                "border-[var(--hui-color-border-base-primary)]"
+              ]
+            },
+            {
+              "when": [
+                [
+                  "variant",
+                  "outline"
+                ],
+                [
+                  "appearance",
+                  "outline"
+                ]
+              ],
+              "classes": [
+                "bg-transparent"
+              ]
+            },
+            {
+              "when": [
+                [
+                  "variant",
+                  "secondary"
+                ],
+                [
+                  "appearance",
+                  "outline"
+                ]
+              ],
+              "classes": [
+                "bg-transparent"
+              ]
+            },
+            {
+              "when": [
+                [
+                  "variant",
+                  "info"
+                ],
+                [
+                  "appearance",
+                  "outline"
+                ]
+              ],
+              "classes": [
+                "bg-transparent"
+              ]
+            },
+            {
+              "when": [
+                [
+                  "variant",
+                  "success"
+                ],
+                [
+                  "appearance",
+                  "outline"
+                ]
+              ],
+              "classes": [
+                "bg-transparent"
+              ]
+            },
+            {
+              "when": [
+                [
+                  "variant",
+                  "warning"
+                ],
+                [
+                  "appearance",
+                  "outline"
+                ]
+              ],
+              "classes": [
+                "bg-transparent"
+              ]
+            },
+            {
+              "when": [
+                [
+                  "variant",
+                  "error"
+                ],
+                [
+                  "appearance",
+                  "outline"
+                ]
+              ],
+              "classes": [
+                "bg-transparent"
+              ]
+            },
+            {
+              "when": [
+                [
+                  "appearance",
+                  "plain"
+                ],
+                [
+                  "size",
+                  "default"
+                ]
+              ],
+              "classes": [
+                "px-0"
+              ]
+            },
+            {
+              "when": [
+                [
+                  "appearance",
+                  "plain"
+                ],
+                [
+                  "size",
+                  "lg"
+                ]
+              ],
+              "classes": [
+                "px-0"
               ]
             }
           ]
@@ -15496,7 +16306,9 @@
               "classes": [
                 "flex",
                 "w-full",
+                "min-w-0",
                 "flex-col",
+                "gap-[var(--hui-space-5)]",
                 "data-[orientation=vertical]:flex-row"
               ]
             },
@@ -15562,8 +16374,10 @@
                 "relative",
                 "flex",
                 "w-full",
+                "min-w-0",
                 "items-center",
-                "shadow-[var(--hui-shadow-inset)]",
+                "overflow-x-auto",
+                "[scrollbar-width:thin]",
                 "data-[orientation=vertical]:w-fit",
                 "data-[orientation=vertical]:flex-col"
               ]
@@ -15578,8 +16392,9 @@
               "classes": [
                 "gap-[var(--hui-space-2)]",
                 "rounded-[var(--hui-radius-2)]",
-                "bg-[var(--hui-color-background-neutral-secondary)]",
-                "p-[var(--hui-space-1)]"
+                "bg-[var(--hui-color-background-neutral-primary)]",
+                "p-[var(--hui-space-1)]",
+                "shadow-[inset_0_0_0_1px_var(--hui-alpha-a2),var(--hui-shadow-inset)]"
               ]
             },
             {
@@ -15610,7 +16425,7 @@
               "classes": [
                 "bg-transparent",
                 "shadow-none",
-                "justify-center",
+                "justify-center-safe",
                 "gap-[var(--hui-space-6)]",
                 "rounded-none",
                 "p-0",
@@ -15646,7 +16461,7 @@
                 "box-border",
                 "inline-flex",
                 "h-[var(--tabs-trigger-height)]",
-                "flex-1",
+                "flex-[1_0_auto]",
                 "cursor-pointer",
                 "items-center",
                 "justify-center",
@@ -15663,16 +16478,14 @@
                 "outline-none",
                 "[font-size:var(--tabs-trigger-font-size)]",
                 "[font-style:normal]",
-                "[font-weight:var(--hui-font-weight-medium)]",
+                "[font-weight:var(--hui-font-weight-semibold)]",
                 "[letter-spacing:var(--tabs-trigger-letter-spacing)]",
                 "[line-height:var(--tabs-trigger-line-height)]",
-                "transition-colors",
-                "duration-[var(--hui-duration-normal)]",
-                "ease-[var(--hui-ease-out)]",
                 "data-active:text-[var(--hui-color-foreground-base-primary)]",
                 "data-disabled:pointer-events-none",
                 "data-disabled:text-[var(--hui-color-foreground-base-tertiary)]",
                 "[&:focus-visible]:[outline:var(--hui-focus-ring)]",
+                "focus-visible:-outline-offset-2",
                 "[&:hover:not([data-disabled])]:text-[var(--hui-color-foreground-base-primary)]",
                 "motion-safe:[&:active:not([data-disabled]):not([data-active])]:scale-[var(--hui-scale-pressed)]",
                 "motion-safe:transition-[color,scale]",
@@ -15682,9 +16495,15 @@
                 "[&_svg]:size-[var(--hui-space-5)]",
                 "[&_svg]:shrink-0",
                 "[&_svg]:text-current",
+                "data-[orientation=vertical]:h-auto",
+                "data-[orientation=vertical]:min-h-[var(--tabs-trigger-height)]",
                 "data-[orientation=vertical]:w-full",
                 "data-[orientation=vertical]:flex-none",
-                "data-[orientation=vertical]:justify-start"
+                "data-[orientation=vertical]:justify-start",
+                "data-[orientation=vertical]:py-[var(--hui-space-1)]",
+                "data-[orientation=vertical]:text-start",
+                "data-[orientation=vertical]:whitespace-normal",
+                "data-[orientation=vertical]:[overflow-wrap:anywhere]"
               ]
             }
           ]
@@ -15708,7 +16527,7 @@
                 "z-0",
                 "h-[var(--active-tab-height,0)]",
                 "w-[var(--active-tab-width,0)]",
-                "shadow-[var(--hui-shadow-key,var(--hui-shadow-feather))]",
+                "shadow-[var(--hui-shadow-segment,var(--hui-shadow-feather))]",
                 "[translate:var(--active-tab-left,0)_var(--active-tab-top,0)]",
                 "motion-safe:transition-[translate,width,height]",
                 "motion-safe:duration-[var(--hui-duration-moderate)]",
@@ -15753,7 +16572,7 @@
               "classes": [
                 "shadow-none",
                 "rounded-none",
-                "bg-[var(--hui-color-border-base-emphasis)]",
+                "bg-[var(--hui-color-background-accent-emphasis)]",
                 "data-[orientation=horizontal]:h-px",
                 "data-[orientation=horizontal]:[translate:var(--active-tab-left,0px)_calc(var(--active-tab-top,0px)+var(--active-tab-height,0px)-1px)]",
                 "data-[orientation=vertical]:w-px",
@@ -15775,7 +16594,10 @@
             {
               "when": [],
               "classes": [
+                "min-w-0",
                 "rounded-[var(--hui-radius-1)]",
+                "[font-size:var(--hui-font-size-regular)]",
+                "[line-height:var(--hui-line-height-regular)]",
                 "outline-none",
                 "focus-visible:[outline:var(--hui-focus-ring)]",
                 "focus-visible:outline-offset-[var(--hui-focus-ring-offset-accent)]"
@@ -15827,6 +16649,8 @@
                 "box-border",
                 "h-auto",
                 "w-full",
+                "min-w-0",
+                "resize-y",
                 "appearance-none",
                 "overflow-auto",
                 "rounded-[var(--hui-radius-2)]",
@@ -15835,10 +16659,10 @@
                 "text-[var(--hui-color-foreground-base-primary)]",
                 "outline-none",
                 "[&:hover:read-write:not(:focus,[aria-invalid=true],[data-invalid])]:border-[var(--hui-color-border-field-hover,var(--hui-color-border-field,var(--hui-color-border-base-tertiary)))]",
-                "[font-size:var(--hui-font-size-control,13px)]",
+                "[font-size:max(var(--hui-entry-min-size,0px),var(--hui-font-size-control,13px))]",
                 "[line-height:var(--hui-line-height-regular)]",
                 "placeholder:text-[var(--hui-color-foreground-base-tertiary)]",
-                "placeholder:[font-size:var(--hui-font-size-control,13px)]",
+                "placeholder:[font-size:max(var(--hui-entry-min-size,0px),var(--hui-font-size-control,13px))]",
                 "placeholder:[font-weight:var(--hui-font-weight-regular)]",
                 "placeholder:[line-height:var(--hui-line-height-regular)]",
                 "read-only:bg-[var(--hui-color-background-base-secondary)]",
@@ -15995,12 +16819,12 @@
                 "w-full",
                 "cursor-default",
                 "overflow-clip",
-                "rounded-[var(--hui-radius-2)]",
+                "rounded-[var(--hui-radius-3)]",
                 "border-[0.5px]",
                 "border-[var(--hui-color-border-overlay)]",
                 "bg-[var(--hui-color-background-overlay)]",
                 "bg-clip-padding",
-                "p-[var(--hui-space-3)]",
+                "p-[var(--hui-space-4)]",
                 "text-[var(--hui-color-foreground-base-primary)]",
                 "shadow-[var(--hui-shadow-overlay)]",
                 "select-none",
@@ -16183,13 +17007,15 @@
             {
               "when": [],
               "classes": [
+                "[overflow-wrap:anywhere]",
+                "text-balance",
                 "m-0",
                 "min-w-0",
                 "flex-1",
                 "text-[var(--hui-color-foreground-base-primary)]",
                 "[font-size:var(--hui-font-size-regular)]!",
-                "[font-weight:var(--hui-font-weight-medium)]",
-                "[letter-spacing:var(--hui-letter-spacing-regular)]",
+                "[font-weight:var(--hui-font-weight-semibold)]",
+                "[letter-spacing:var(--hui-letter-spacing-control)]",
                 "[line-height:var(--hui-line-height-regular)]!",
                 "[text-wrap:wrap]!"
               ]
@@ -16252,7 +17078,8 @@
                 "bg-transparent",
                 "outline-none",
                 "select-none",
-                "[font-weight:var(--hui-font-weight-medium)]",
+                "[font-weight:var(--hui-font-weight-semibold)]",
+                "[letter-spacing:var(--hui-letter-spacing-control)]",
                 "motion-safe:[transition:var(--hui-transition-interactive)]",
                 "motion-safe:active:[transition:var(--hui-transition-pressed)]",
                 "motion-safe:not-disabled:active:scale-[var(--hui-scale-pressed)]",
@@ -16267,6 +17094,10 @@
                 "data-disabled:text-[var(--hui-color-foreground-base-tertiary)]",
                 "disabled:shadow-none",
                 "data-disabled:shadow-none",
+                "disabled:aria-busy:cursor-progress",
+                "data-disabled:aria-busy:cursor-progress",
+                "disabled:aria-busy:text-[var(--hui-color-foreground-base-secondary)]",
+                "data-disabled:aria-busy:text-[var(--hui-color-foreground-base-secondary)]",
                 "forced-colors:border",
                 "forced-colors:border-[ButtonText]",
                 "forced-colors:disabled:border-[GrayText]",
@@ -16277,6 +17108,11 @@
                 "pointer-coarse:after:min-w-11",
                 "[&_svg]:pointer-events-none",
                 "[&_svg]:shrink-0",
+                "underline",
+                "decoration-[var(--hui-color-border-base-tertiary)]",
+                "underline-offset-4",
+                "not-disabled:not-data-disabled:hover:decoration-current",
+                "focus-visible:underline",
                 "not-disabled:active:bg-[var(--hui-color-background-neutral-secondary)]",
                 "data-popup-open:bg-[var(--hui-color-background-base-primary-hover)]",
                 "data-disabled:not-disabled:hover:bg-transparent",
@@ -16309,6 +17145,8 @@
             {
               "when": [],
               "classes": [
+                "[overflow-wrap:anywhere]",
+                "text-pretty",
                 "m-0",
                 "text-[var(--hui-color-foreground-base-secondary)]",
                 "[font-size:var(--hui-font-size-small)]",
@@ -16350,7 +17188,8 @@
                 "bg-transparent",
                 "outline-none",
                 "select-none",
-                "[font-weight:var(--hui-font-weight-medium)]",
+                "[font-weight:var(--hui-font-weight-semibold)]",
+                "[letter-spacing:var(--hui-letter-spacing-control)]",
                 "motion-safe:[transition:var(--hui-transition-interactive)]",
                 "motion-safe:active:[transition:var(--hui-transition-pressed)]",
                 "motion-safe:not-disabled:active:scale-[var(--hui-scale-pressed)]",
@@ -16365,6 +17204,10 @@
                 "data-disabled:text-[var(--hui-color-foreground-base-tertiary)]",
                 "disabled:shadow-none",
                 "data-disabled:shadow-none",
+                "disabled:aria-busy:cursor-progress",
+                "data-disabled:aria-busy:cursor-progress",
+                "disabled:aria-busy:text-[var(--hui-color-foreground-base-secondary)]",
+                "data-disabled:aria-busy:text-[var(--hui-color-foreground-base-secondary)]",
                 "forced-colors:border",
                 "forced-colors:border-[ButtonText]",
                 "forced-colors:disabled:border-[GrayText]",
@@ -16375,9 +17218,10 @@
                 "pointer-coarse:after:min-w-11",
                 "[&_svg]:pointer-events-none",
                 "[&_svg]:shrink-0",
-                "bg-[var(--hui-color-background-neutral-secondary)]",
+                "bg-[var(--hui-color-background-neutral-primary)]",
+                "shadow-[inset_0_0_0_1px_var(--hui-alpha-a2)]",
                 "text-[var(--hui-color-foreground-base-primary)]",
-                "not-disabled:hover:bg-[var(--hui-color-background-neutral-secondary-hover)]",
+                "not-disabled:hover:bg-[var(--hui-color-background-neutral-secondary)]",
                 "not-disabled:active:bg-[var(--hui-color-background-neutral-secondary-hover)]",
                 "data-popup-open:bg-[var(--hui-color-background-neutral-secondary-hover)]",
                 "disabled:bg-[var(--hui-color-background-neutral-primary)]",
@@ -16491,9 +17335,10 @@
                 "motion-safe:active:[transition:var(--hui-transition-pressed)]",
                 "hover:bg-[var(--hui-color-background-base-primary-hover)]",
                 "hover:text-[var(--hui-color-foreground-base-primary)]",
-                "data-pressed:bg-[var(--hui-color-background-neutral-secondary)]",
-                "data-pressed:text-[var(--hui-color-foreground-base-primary)]",
-                "data-pressed:hover:bg-[var(--hui-color-background-neutral-secondary-hover)]",
+                "data-pressed:bg-[var(--hui-accent-3)]",
+                "data-pressed:text-[var(--hui-accent-11)]",
+                "data-pressed:shadow-[inset_0_0_0_1px_var(--hui-accent-6)]",
+                "data-pressed:hover:bg-[var(--hui-accent-4)]",
                 "data-disabled:pointer-events-auto",
                 "data-disabled:cursor-not-allowed",
                 "data-disabled:text-[var(--hui-color-foreground-base-tertiary)]",
@@ -16635,7 +17480,7 @@
                 "rounded-[var(--hui-radius-2)]",
                 "bg-[var(--hui-color-background-neutral-secondary)]",
                 "p-[var(--hui-space-1)]",
-                "shadow-[var(--hui-shadow-inset)]",
+                "shadow-[inset_0_0_0_1px_var(--hui-alpha-a2),var(--hui-shadow-inset)]",
                 "data-[orientation=vertical]:flex-col",
                 "data-disabled:pointer-events-auto",
                 "data-disabled:cursor-not-allowed",
@@ -16678,7 +17523,8 @@
                 "motion-safe:not-data-disabled:active:scale-[var(--hui-scale-pressed)]",
                 "motion-safe:active:[transition:var(--hui-transition-pressed)]",
                 "hover:text-[var(--hui-color-foreground-base-primary)]",
-                "data-pressed:text-[var(--hui-color-foreground-base-primary)]",
+                "data-pressed:text-[var(--hui-accent-11)]",
+                "data-pressed:shadow-[inset_0_0_0_1px_var(--hui-accent-6)]",
                 "data-disabled:pointer-events-auto",
                 "data-disabled:cursor-not-allowed",
                 "data-disabled:text-[var(--hui-color-foreground-base-tertiary)]",
@@ -16694,7 +17540,7 @@
                 "focus-visible:outline-offset-[var(--hui-focus-ring-offset-inset-border)]",
                 "hover:bg-transparent",
                 "data-pressed:bg-[var(--hui-color-background-raised,var(--hui-color-background-overlay))]",
-                "data-pressed:shadow-[var(--hui-shadow-key,var(--hui-shadow-feather))]",
+                "data-pressed:shadow-[var(--hui-shadow-segment,var(--hui-shadow-feather))]",
                 "data-pressed:hover:bg-[var(--hui-color-background-raised,var(--hui-color-background-overlay))]",
                 "data-disabled:data-pressed:hover:bg-[var(--hui-color-background-raised,var(--hui-color-background-overlay))]"
               ]
@@ -16870,7 +17716,9 @@
                 "overflow-y-clip",
                 "rounded-[calc(var(--hui-radius-2)+var(--hui-density-group-gap,var(--hui-space-1)))]",
                 "border-[0.5px]",
-                "border-[var(--hui-color-border-base-primary)]",
+                "border-[var(--hui-color-border-base-secondary)]",
+                "bg-[var(--hui-color-background-panel,var(--hui-color-background-base-primary))]",
+                "shadow-[var(--hui-shadow-feather)]",
                 "p-[var(--hui-density-group-gap,var(--hui-space-1))]",
                 "data-[orientation=vertical]:flex-col",
                 "data-[orientation=vertical]:[&_[data-slot=toolbar-button]]:w-full",
@@ -16911,7 +17759,37 @@
             "toolbar",
             "toolbar-group"
           ],
-          "rules": []
+          "rules": [
+            {
+              "when": [],
+              "classes": [
+                "inline-flex",
+                "min-h-[var(--hui-control-height-sm,28px)]",
+                "shrink-0",
+                "items-center",
+                "justify-center",
+                "gap-1.5",
+                "rounded-[calc(var(--hui-radius-2)-3px)]",
+                "px-2.5",
+                "py-1",
+                "whitespace-nowrap",
+                "text-[var(--hui-color-foreground-base-primary)]",
+                "[font-size:var(--hui-font-size-control-sm,13px)]",
+                "[font-weight:var(--hui-font-weight-medium)]",
+                "[line-height:var(--hui-line-height-regular)]",
+                "cursor-pointer",
+                "outline-none",
+                "motion-safe:[transition:var(--hui-transition-interactive)]",
+                "not-data-disabled:hover:bg-[var(--hui-color-background-neutral-primary)]",
+                "not-data-disabled:active:bg-[var(--hui-color-background-neutral-secondary)]",
+                "focus-visible:[outline:var(--hui-focus-ring)]",
+                "focus-visible:-outline-offset-2",
+                "data-disabled:cursor-not-allowed",
+                "data-disabled:text-[var(--hui-color-foreground-base-tertiary)]",
+                "[&_svg]:size-4"
+              ]
+            }
+          ]
         },
         {
           "name": "toolbar-separator",
@@ -16943,7 +17821,27 @@
           "within": [
             "toolbar"
           ],
-          "rules": []
+          "rules": [
+            {
+              "when": [],
+              "classes": [
+                "h-[var(--hui-control-height-sm,28px)]",
+                "w-20",
+                "min-w-12",
+                "rounded-[calc(var(--hui-radius-2)-3px)]",
+                "bg-[var(--hui-color-background-field)]",
+                "px-2",
+                "text-[var(--hui-color-foreground-base-primary)]",
+                "shadow-[inset_0_0_0_1px_var(--hui-color-border-field)]",
+                "outline-none",
+                "[font-size:max(var(--hui-entry-min-size,0px),var(--hui-font-size-control-sm,13px))]",
+                "focus:[outline:var(--hui-focus-ring)]",
+                "focus:-outline-offset-2",
+                "data-disabled:cursor-not-allowed",
+                "data-disabled:text-[var(--hui-color-foreground-base-tertiary)]"
+              ]
+            }
+          ]
         },
         {
           "name": "toolbar-link",
@@ -16953,7 +17851,37 @@
           "within": [
             "toolbar"
           ],
-          "rules": []
+          "rules": [
+            {
+              "when": [],
+              "classes": [
+                "inline-flex",
+                "min-h-[var(--hui-control-height-sm,28px)]",
+                "shrink-0",
+                "items-center",
+                "justify-center",
+                "gap-1.5",
+                "rounded-[calc(var(--hui-radius-2)-3px)]",
+                "px-2.5",
+                "py-1",
+                "whitespace-nowrap",
+                "[font-size:var(--hui-font-size-control-sm,13px)]",
+                "[font-weight:var(--hui-font-weight-medium)]",
+                "[line-height:var(--hui-line-height-regular)]",
+                "cursor-pointer",
+                "outline-none",
+                "motion-safe:[transition:var(--hui-transition-interactive)]",
+                "not-data-disabled:hover:bg-[var(--hui-color-background-neutral-primary)]",
+                "not-data-disabled:active:bg-[var(--hui-color-background-neutral-secondary)]",
+                "focus-visible:[outline:var(--hui-focus-ring)]",
+                "focus-visible:-outline-offset-2",
+                "data-disabled:cursor-not-allowed",
+                "data-disabled:text-[var(--hui-color-foreground-base-tertiary)]",
+                "[&_svg]:size-4",
+                "text-[var(--hui-color-foreground-accent-primary)]"
+              ]
+            }
+          ]
         }
       ]
     },
@@ -17011,18 +17939,20 @@
             {
               "when": [],
               "classes": [
+                "[overflow-wrap:anywhere]",
+                "text-pretty",
                 "relative",
                 "box-border",
                 "w-fit",
                 "max-w-[min(400px,var(--available-width))]",
-                "rounded-[var(--hui-radius-1)]",
+                "rounded-[calc(var(--hui-radius-2)-2px)]",
                 "border-[0.5px]",
-                "border-[var(--hui-color-border-overlay)]",
-                "bg-[var(--hui-color-background-overlay)]",
+                "border-[var(--hui-alpha-a2)]",
+                "bg-[var(--hui-color-background-neutral-emphasis)]",
                 "px-[var(--hui-space-3)]",
                 "py-[var(--hui-space-2)]",
-                "text-[var(--hui-color-foreground-base-primary)]",
-                "shadow-[var(--hui-shadow-overlay,var(--hui-shadow-soft))]",
+                "text-[var(--hui-color-foreground-base-emphasis)]",
+                "shadow-[var(--hui-shadow-lifted)]",
                 "[font-size:var(--hui-font-size-small)]",
                 "[font-weight:var(--hui-font-weight-medium)]",
                 "[letter-spacing:var(--hui-letter-spacing-small)]",
@@ -17079,7 +18009,7 @@
                 "data-[side=right]:rotate-90",
                 "data-[side=inline-end]:left-[-15px]",
                 "data-[side=inline-end]:rotate-90",
-                "[&_svg]:text-[var(--hui-color-background-overlay)]"
+                "[&_svg]:text-[var(--hui-color-background-neutral-emphasis)]"
               ]
             }
           ]
@@ -17181,8 +18111,9 @@
               "when": [],
               "classes": [
                 "flex",
-                "items-center",
-                "whitespace-nowrap"
+                "min-w-0",
+                "max-w-full",
+                "items-center"
               ]
             }
           ]
@@ -17205,7 +18136,8 @@
                 "cursor-pointer",
                 "items-center",
                 "gap-[var(--hui-space-2)]",
-                "whitespace-nowrap",
+                "min-w-0",
+                "[overflow-wrap:anywhere]",
                 "text-[var(--hui-color-foreground-base-secondary)]",
                 "no-underline",
                 "outline-none",
@@ -17377,11 +18309,12 @@
               "when": [],
               "classes": [
                 "flex",
+                "min-w-0",
                 "cursor-default",
                 "items-center",
-                "whitespace-nowrap",
+                "[overflow-wrap:anywhere]",
                 "text-[var(--hui-color-foreground-base-primary)]",
-                "[font-weight:var(--hui-font-weight-medium)]",
+                "[font-weight:var(--hui-font-weight-semibold)]",
                 "hover:text-[var(--hui-color-foreground-base-primary)]"
               ]
             }
@@ -17478,7 +18411,7 @@
                 "whitespace-nowrap",
                 "outline-none",
                 "select-none",
-                "[font-weight:var(--hui-font-weight-medium)]",
+                "[font-weight:var(--hui-font-weight-semibold)]",
                 "motion-safe:[transition:var(--hui-transition-interactive)]",
                 "motion-safe:active:[transition:var(--hui-transition-pressed)]",
                 "motion-safe:not-disabled:active:scale-[var(--hui-scale-pressed)]",
@@ -17493,6 +18426,10 @@
                 "data-disabled:text-[var(--hui-color-foreground-base-tertiary)]",
                 "disabled:shadow-none",
                 "data-disabled:shadow-none",
+                "disabled:aria-busy:cursor-progress",
+                "data-disabled:aria-busy:cursor-progress",
+                "disabled:aria-busy:text-[var(--hui-color-foreground-base-secondary)]",
+                "data-disabled:aria-busy:text-[var(--hui-color-foreground-base-secondary)]",
                 "forced-colors:border",
                 "forced-colors:border-[ButtonText]",
                 "forced-colors:disabled:border-[GrayText]",
@@ -17515,9 +18452,9 @@
               "classes": [
                 "w-fit",
                 "min-h-[var(--hui-density-control-height,36px)]",
-                "gap-1.5",
+                "gap-[var(--hui-space-3)]",
                 "rounded-[var(--hui-radius-2)]",
-                "px-[var(--hui-density-control-padding-inline,var(--hui-space-4))]",
+                "px-[var(--hui-density-control-padding-inline,14px)]",
                 "py-[calc(var(--hui-density-control-padding-block,var(--hui-space-3))-1px)]",
                 "[font-size:var(--hui-font-size-control,13px)]",
                 "[letter-spacing:var(--hui-letter-spacing-control,-0.003em)]",
@@ -17574,9 +18511,9 @@
               ],
               "classes": [
                 "w-fit",
+                "gap-[var(--hui-space-3)]",
                 "[&_svg:not([class*='size-'])]:size-4",
                 "min-h-[var(--hui-control-height-lg,44px)]",
-                "gap-[var(--hui-space-3)]",
                 "rounded-[var(--hui-radius-3)]",
                 "px-[var(--hui-space-6)]",
                 "py-[calc(var(--hui-space-3)-1px)]",
@@ -17618,6 +18555,8 @@
                 "[--button-hover:color-mix(in_oklch,var(--hui-color-background-neutral-emphasis)_86%,var(--hui-color-background-base-primary))]",
                 "text-[var(--hui-color-foreground-base-emphasis)]",
                 "bg-[var(--button-fill)]",
+                "not-disabled:not-data-disabled:bg-[image:var(--hui-control-sheen)]",
+                "not-data-disabled:not-disabled:active:shadow-[var(--hui-shadow-inset)]",
                 "shadow-[var(--hui-shadow-key,var(--hui-shadow-feather))]",
                 "not-disabled:hover:bg-[var(--button-hover)]",
                 "not-disabled:active:bg-[var(--button-hover)]",
@@ -17638,6 +18577,8 @@
               "classes": [
                 "border-0",
                 "bg-[var(--button-fill)]",
+                "not-disabled:not-data-disabled:bg-[image:var(--hui-control-sheen)]",
+                "not-data-disabled:not-disabled:active:shadow-[var(--hui-shadow-inset)]",
                 "shadow-[var(--hui-shadow-key,var(--hui-shadow-feather))]",
                 "not-disabled:hover:bg-[var(--button-hover)]",
                 "not-disabled:active:bg-[var(--button-hover)]",
@@ -17661,6 +18602,8 @@
               "classes": [
                 "border-0",
                 "bg-[var(--button-fill)]",
+                "not-disabled:not-data-disabled:bg-[image:var(--hui-control-sheen)]",
+                "not-data-disabled:not-disabled:active:shadow-[var(--hui-shadow-inset)]",
                 "shadow-[var(--hui-shadow-key,var(--hui-shadow-feather))]",
                 "not-disabled:hover:bg-[var(--button-hover)]",
                 "not-disabled:active:bg-[var(--button-hover)]",
@@ -17688,9 +18631,10 @@
                 "data-disabled:bg-[var(--hui-color-background-neutral-primary)]",
                 "data-disabled:not-disabled:hover:bg-[var(--hui-color-background-neutral-primary)]",
                 "data-disabled:not-disabled:active:bg-[var(--hui-color-background-neutral-primary)]",
-                "bg-[var(--hui-color-background-neutral-secondary)]",
+                "bg-[var(--hui-color-background-neutral-primary)]",
+                "shadow-[inset_0_0_0_1px_var(--hui-alpha-a2)]",
                 "text-[var(--hui-color-foreground-base-primary)]",
-                "not-disabled:hover:bg-[var(--hui-color-background-neutral-secondary-hover)]",
+                "not-disabled:hover:bg-[var(--hui-color-background-neutral-secondary)]",
                 "not-disabled:active:bg-[var(--hui-color-background-neutral-secondary-hover)]",
                 "data-popup-open:bg-[var(--hui-color-background-neutral-secondary-hover)]"
               ]
@@ -17710,7 +18654,12 @@
                 "data-disabled:not-disabled:hover:bg-transparent",
                 "data-disabled:not-disabled:active:bg-transparent",
                 "bg-transparent",
-                "not-disabled:active:bg-[var(--hui-color-background-neutral-secondary)]"
+                "not-disabled:active:bg-[var(--hui-color-background-neutral-secondary)]",
+                "underline",
+                "decoration-[var(--hui-color-border-base-tertiary)]",
+                "underline-offset-4",
+                "not-disabled:not-data-disabled:hover:decoration-current",
+                "focus-visible:underline"
               ]
             },
             {
@@ -17723,6 +18672,7 @@
               "classes": [
                 "rounded-[var(--hui-radius-2)]",
                 "[&_svg:not([class*='size-'])]:size-4",
+                "[letter-spacing:var(--hui-letter-spacing-control)]",
                 "size-[var(--hui-density-control-height,36px)]",
                 "p-0"
               ]
@@ -17737,6 +18687,7 @@
               "classes": [
                 "rounded-[calc(var(--hui-radius-2)-2px)]",
                 "[&_svg:not([class*='size-'])]:size-3.5",
+                "[letter-spacing:var(--hui-letter-spacing-control)]",
                 "p-0",
                 "size-[var(--hui-control-height-sm,var(--hui-space-8))]"
               ]
@@ -17751,6 +18702,7 @@
               "classes": [
                 "rounded-[var(--hui-radius-3)]",
                 "[&_svg:not([class*='size-'])]:size-4.5",
+                "[letter-spacing:var(--hui-letter-spacing-control)]",
                 "p-0",
                 "size-[var(--hui-control-height-lg,44px)]"
               ]
@@ -17765,7 +18717,6 @@
               "classes": [
                 "focus-visible:[outline-color:var(--hui-color-border-danger-emphasis)]",
                 "border-[0.5px]",
-                "bg-[var(--hui-color-background-base-primary)]",
                 "shadow-[var(--hui-shadow-feather)]",
                 "disabled:border-[var(--hui-color-border-base-primary)]",
                 "data-disabled:border-[var(--hui-color-border-base-primary)]",
@@ -17776,6 +18727,7 @@
                 "data-disabled:not-disabled:active:border-[var(--hui-color-border-base-primary)]",
                 "data-disabled:not-disabled:active:bg-transparent",
                 "border-[var(--hui-color-border-danger-primary)]",
+                "bg-[var(--hui-color-background-base-primary)]",
                 "text-[var(--hui-color-foreground-danger-primary)]",
                 "not-disabled:hover:border-[var(--hui-color-border-danger-emphasis)]",
                 "not-disabled:hover:bg-[var(--hui-danger-3)]",
@@ -17795,7 +18747,7 @@
                 "text-[var(--hui-color-foreground-base-primary)]",
                 "border-[0.5px]",
                 "border-[var(--hui-color-border-field,var(--hui-color-border-base-tertiary))]",
-                "bg-[var(--hui-color-background-base-primary)]",
+                "bg-[var(--hui-color-background-panel,var(--hui-color-background-base-primary))]",
                 "shadow-[var(--hui-shadow-feather)]",
                 "not-disabled:hover:border-[var(--hui-color-border-field-hover,var(--hui-color-border-base-focus))]",
                 "not-disabled:hover:bg-[var(--hui-color-background-base-primary-hover)]",
@@ -17915,7 +18867,9 @@
               "classes": [
                 "relative",
                 "w-fit",
-                "p-[var(--hui-space-3)]"
+                "max-w-full",
+                "p-[var(--hui-space-3)]",
+                "text-[var(--hui-color-foreground-base-primary)]"
               ]
             }
           ]
@@ -17997,7 +18951,8 @@
                 "bg-transparent",
                 "outline-none",
                 "select-none",
-                "[font-weight:var(--hui-font-weight-medium)]",
+                "[font-weight:var(--hui-font-weight-semibold)]",
+                "[letter-spacing:var(--hui-letter-spacing-control)]",
                 "motion-safe:[transition:var(--hui-transition-interactive)]",
                 "motion-safe:active:[transition:var(--hui-transition-pressed)]",
                 "motion-safe:not-disabled:active:scale-[var(--hui-scale-pressed)]",
@@ -18012,6 +18967,10 @@
                 "data-disabled:text-[var(--hui-color-foreground-base-tertiary)]",
                 "disabled:shadow-none",
                 "data-disabled:shadow-none",
+                "disabled:aria-busy:cursor-progress",
+                "data-disabled:aria-busy:cursor-progress",
+                "disabled:aria-busy:text-[var(--hui-color-foreground-base-secondary)]",
+                "data-disabled:aria-busy:text-[var(--hui-color-foreground-base-secondary)]",
                 "forced-colors:border",
                 "forced-colors:border-[ButtonText]",
                 "forced-colors:disabled:border-[GrayText]",
@@ -18022,6 +18981,11 @@
                 "pointer-coarse:after:min-w-11",
                 "[&_svg]:pointer-events-none",
                 "[&_svg]:shrink-0",
+                "underline",
+                "decoration-[var(--hui-color-border-base-tertiary)]",
+                "underline-offset-4",
+                "not-disabled:not-data-disabled:hover:decoration-current",
+                "focus-visible:underline",
                 "not-disabled:hover:bg-[var(--hui-color-background-base-primary-hover)]",
                 "not-disabled:active:bg-[var(--hui-color-background-neutral-secondary)]",
                 "data-popup-open:bg-[var(--hui-color-background-base-primary-hover)]",
@@ -18031,7 +18995,7 @@
                 "[&_svg:not([class*='size-'])]:size-3.5",
                 "pointer-events-auto",
                 "size-7",
-                "rounded-[var(--hui-radius-1)]",
+                "rounded-[var(--hui-radius-2)]",
                 "text-[var(--hui-color-foreground-base-secondary)]",
                 "hover:text-[var(--hui-color-foreground-base-primary)]",
                 "aria-disabled:pointer-events-none",
@@ -18077,6 +19041,7 @@
               "when": [],
               "classes": [
                 "flex",
+                "min-w-0",
                 "flex-col"
               ]
             }
@@ -18138,7 +19103,9 @@
             {
               "when": [],
               "classes": [
-                "select-none"
+                "select-none",
+                "font-semibold",
+                "tracking-tight"
               ]
             }
           ]
@@ -18202,11 +19169,14 @@
               "classes": [
                 "h-(--hui-space-8)",
                 "w-(--hui-space-9)",
+                "border-y",
+                "border-[var(--hui-color-border-base-primary)]",
+                "bg-[var(--hui-neutral-2)]",
                 "text-center",
                 "align-middle",
                 "text-[var(--hui-color-foreground-base-secondary)]",
                 "[font-size:var(--hui-font-size-small)]",
-                "[font-weight:var(--hui-font-weight-regular)]",
+                "[font-weight:var(--hui-font-weight-medium)]",
                 "[letter-spacing:var(--hui-letter-spacing-small)]"
               ]
             }
@@ -18266,7 +19236,8 @@
                 "[&[data-today]>button]:after:rounded-full",
                 "[&[data-today]>button]:after:bg-current",
                 "[&[data-today]>button]:after:content-['']",
-                "[&[data-today]:not([data-selected])>button]:[font-weight:var(--hui-font-weight-medium)]",
+                "[&[data-today]:not([data-selected])>button]:text-[var(--hui-accent-11)]",
+                "[&[data-today]:not([data-selected])>button]:font-semibold",
                 "[&[data-disabled]>button]:pointer-events-none",
                 "[&[data-disabled]>button]:text-[var(--hui-color-foreground-base-tertiary)]!",
                 "[&[data-disabled]>button]:line-through",
@@ -18294,7 +19265,7 @@
               ],
               "classes": [
                 "[&>button]:rounded-none!",
-                "[&>button]:bg-[color-mix(in_oklch,var(--hui-color-foreground-base-primary)_8%,transparent)]!",
+                "[&>button]:bg-[color-mix(in_oklch,var(--hui-accent-9)_14%,transparent)]!",
                 "[&>button]:text-[var(--hui-color-foreground-base-primary)]!",
                 "[&>button]:[font-weight:var(--hui-font-weight-regular)]!",
                 "[&>button:hover]:bg-[color-mix(in_oklch,var(--hui-color-foreground-base-primary)_14%,transparent)]!"
@@ -18308,7 +19279,7 @@
                 ]
               ],
               "classes": [
-                "[&>button]:rounded-e-[var(--hui-radius-1)]!",
+                "[&>button]:rounded-e-[var(--hui-radius-2)]!",
                 "[&>button]:rounded-s-none!"
               ]
             },
@@ -18320,7 +19291,7 @@
                 ]
               ],
               "classes": [
-                "[&>button]:rounded-s-[var(--hui-radius-1)]!",
+                "[&>button]:rounded-s-[var(--hui-radius-2)]!",
                 "[&>button]:rounded-e-none!"
               ]
             },
@@ -18332,9 +19303,10 @@
                 ]
               ],
               "classes": [
-                "[&>button]:bg-[var(--hui-color-background-neutral-emphasis)]",
-                "[&>button]:text-[var(--hui-color-foreground-base-emphasis)]",
-                "[&>button]:[font-weight:var(--hui-font-weight-medium)]",
+                "[&>button]:bg-[var(--hui-color-background-accent-emphasis)]",
+                "[&>button]:text-[var(--hui-color-foreground-accent-emphasis)]",
+                "[&>button]:shadow-[var(--hui-shadow-key,var(--hui-shadow-feather))]",
+                "[&>button]:[font-weight:var(--hui-font-weight-semibold)]",
                 "[&>button:hover]:bg-[color-mix(in_oklch,var(--hui-color-background-neutral-emphasis)_86%,var(--hui-color-background-base-primary))]",
                 "forced-colors:[&>button]:bg-[Highlight]",
                 "forced-colors:[&>button]:text-[HighlightText]"
@@ -18368,7 +19340,7 @@
                 "items-center",
                 "justify-center",
                 "whitespace-nowrap",
-                "rounded-[var(--hui-radius-1)]",
+                "rounded-[var(--hui-radius-2)]",
                 "border-0",
                 "bg-transparent",
                 "p-0",
@@ -18468,10 +19440,13 @@
               "classes": [
                 "relative",
                 "flex",
+                "min-w-0",
                 "flex-col",
-                "gap-[var(--hui-space-7)]",
+                "gap-[var(--hui-space-6)]",
                 "rounded-[var(--hui-radius-card,var(--hui-radius-2))]",
                 "py-[var(--hui-space-7)]",
+                "[font-size:var(--hui-font-size-regular)]",
+                "[line-height:var(--hui-line-height-regular)]",
                 "text-[var(--hui-color-foreground-base-primary)]"
               ]
             },
@@ -18485,7 +19460,7 @@
               "classes": [
                 "border-[length:var(--hui-border-width-surface,1px)]",
                 "border-[var(--hui-color-border-base-primary)]",
-                "bg-[var(--hui-color-background-base-primary)]",
+                "bg-[var(--hui-color-background-panel,var(--hui-color-background-base-primary))]",
                 "shadow-[var(--hui-shadow-soft)]"
               ]
             },
@@ -18511,8 +19486,8 @@
               ],
               "classes": [
                 "border-[length:var(--hui-border-width-surface,1px)]",
-                "bg-[var(--hui-color-background-base-primary)]",
-                "border-[var(--hui-color-border-base-secondary)]"
+                "border-[var(--hui-color-border-base-secondary)]",
+                "bg-[var(--hui-color-background-base-primary)]"
               ]
             },
             {
@@ -18523,7 +19498,8 @@
                 ]
               ],
               "classes": [
-                "bg-[var(--hui-color-background-base-secondary)]"
+                "shadow-[inset_0_0_0_1px_var(--hui-alpha-a1)]",
+                "bg-[var(--hui-color-background-neutral-primary)]"
               ]
             }
           ]
@@ -18545,9 +19521,10 @@
                 "auto-rows-min",
                 "grid-rows-[auto_auto]",
                 "items-start",
-                "gap-[var(--hui-space-2)]",
+                "gap-x-[var(--hui-space-4)]",
+                "gap-y-[var(--hui-space-2)]",
                 "px-[var(--hui-space-7)]",
-                "has-data-[slot=card-action]:grid-cols-[1fr_auto]",
+                "has-data-[slot=card-action]:grid-cols-[minmax(0,1fr)_auto]",
                 "[.border-b]:border-b-[length:var(--hui-border-width-surface,1px)]",
                 "[.border-b]:border-[var(--hui-color-border-base-primary)]",
                 "[.border-b]:pb-[var(--hui-space-7)]"
@@ -18568,9 +19545,13 @@
             {
               "when": [],
               "classes": [
-                "[font-size:var(--hui-font-size-large)]",
-                "[font-weight:var(--hui-font-weight-medium)]",
-                "[letter-spacing:var(--hui-letter-spacing-large)]",
+                "min-w-0",
+                "text-pretty",
+                "@max-[16rem]/card-header:col-span-full",
+                "[overflow-wrap:anywhere]",
+                "[font-size:var(--hui-panel-title-size,18px)]",
+                "[font-weight:var(--hui-font-weight-semibold)]",
+                "[letter-spacing:-0.028em]",
                 "[line-height:var(--hui-line-height-large)]"
               ]
             }
@@ -18589,8 +19570,12 @@
             {
               "when": [],
               "classes": [
+                "min-w-0",
+                "@max-[16rem]/card-header:col-span-full",
+                "[overflow-wrap:anywhere]",
+                "text-pretty",
                 "text-[var(--hui-color-foreground-base-secondary)]",
-                "[font-size:var(--hui-font-size-regular)]",
+                "[font-size:var(--hui-font-size-control-sm,13px)]",
                 "[letter-spacing:var(--hui-letter-spacing-regular)]",
                 "[line-height:var(--hui-line-height-regular)]"
               ]
@@ -18613,8 +19598,16 @@
                 "col-start-2",
                 "row-span-2",
                 "row-start-1",
+                "flex",
+                "flex-wrap",
+                "items-center",
+                "gap-[var(--hui-space-3)]",
                 "self-start",
-                "justify-self-end"
+                "justify-self-end",
+                "@max-[16rem]/card-header:col-span-full",
+                "@max-[16rem]/card-header:row-start-3",
+                "@max-[16rem]/card-header:mt-2",
+                "@max-[16rem]/card-header:justify-self-start"
               ]
             }
           ]
@@ -18649,7 +19642,9 @@
               "when": [],
               "classes": [
                 "flex",
+                "flex-wrap",
                 "items-center",
+                "gap-[var(--hui-space-3)]",
                 "px-[var(--hui-space-7)]",
                 "[.border-t]:border-t-[length:var(--hui-border-width-surface,1px)]",
                 "[.border-t]:border-[var(--hui-color-border-base-primary)]",

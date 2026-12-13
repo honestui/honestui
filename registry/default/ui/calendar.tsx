@@ -20,13 +20,13 @@ import {
 } from "@/registry/default/ui/select"
 
 /**
- * The day button fills its 36px grid cell so the clickable area and any
+ * The day button fills its grid cell so the clickable area and any
  * selection fill cover the whole square. These are the same cell metrics as
  * the Date Range Picker, so a calendar and a range picker on one screen line
  * up exactly.
  */
 const DAY_BUTTON_CLASS =
-  "relative inline-flex h-full w-full cursor-pointer select-none items-center justify-center whitespace-nowrap rounded-[var(--hui-radius-1)] border-0 bg-transparent p-0 text-[var(--hui-color-foreground-base-primary)] tabular-nums [font-size:13px] [font-weight:var(--hui-font-weight-regular)] [letter-spacing:var(--hui-letter-spacing-small)] [line-height:var(--hui-line-height-small)] outline-none motion-safe:[transition:background-color_var(--hui-duration-fast)_var(--hui-ease-out),color_var(--hui-duration-fast)_var(--hui-ease-out)] hover:bg-[var(--hui-color-background-base-primary-hover)] focus-visible:[outline:var(--hui-focus-ring)] focus-visible:[outline-offset:-1px] disabled:cursor-not-allowed forced-colors:border forced-colors:border-transparent"
+  "relative inline-flex h-full w-full cursor-pointer select-none items-center justify-center whitespace-nowrap rounded-[var(--hui-radius-2)] border-0 bg-transparent p-0 text-[var(--hui-color-foreground-base-primary)] tabular-nums [font-size:13px] [font-weight:var(--hui-font-weight-regular)] [letter-spacing:var(--hui-letter-spacing-small)] [line-height:var(--hui-line-height-small)] outline-none motion-safe:[transition:background-color_var(--hui-duration-fast)_var(--hui-ease-out),color_var(--hui-duration-fast)_var(--hui-ease-out)] hover:bg-[var(--hui-color-background-base-primary-hover)] focus-visible:[outline:var(--hui-focus-ring)] focus-visible:[outline-offset:-1px] disabled:cursor-not-allowed forced-colors:border forced-colors:border-transparent"
 
 /*
  * Day states arrive as class names and data attributes on the grid cell, so
@@ -36,24 +36,24 @@ const DAY_BUTTON_CLASS =
 const DAY_CELL_CLASS = cn(
   "size-(--hui-space-9) p-0 text-center align-middle",
   "[&[data-today]>button]:after:pointer-events-none [&[data-today]>button]:after:absolute [&[data-today]>button]:after:bottom-[3px] [&[data-today]>button]:after:left-1/2 [&[data-today]>button]:after:size-1 [&[data-today]>button]:after:-translate-x-1/2 [&[data-today]>button]:after:rounded-full [&[data-today]>button]:after:bg-current [&[data-today]>button]:after:content-['']",
-  "[&[data-today]:not([data-selected])>button]:[font-weight:var(--hui-font-weight-medium)]",
+  "[&[data-today]:not([data-selected])>button]:text-[var(--hui-accent-11)] [&[data-today]:not([data-selected])>button]:font-semibold",
   "[&[data-disabled]>button]:pointer-events-none [&[data-disabled]>button]:text-[var(--hui-color-foreground-base-tertiary)]! [&[data-disabled]>button]:line-through [&[data-disabled]>button]:decoration-[var(--hui-color-foreground-base-tertiary)]",
   "[&[data-outside]:not([data-disabled]):not([data-selected])>button]:text-[var(--hui-color-foreground-base-secondary)]"
 )
 
-// Selected days are solid ink, the same fill as the default Button.
+// Selected days use the accent fill and its matching contrast color.
 const SELECTED_CLASS =
-  "[&>button]:bg-[var(--hui-color-background-neutral-emphasis)] [&>button]:text-[var(--hui-color-foreground-base-emphasis)] [&>button]:[font-weight:var(--hui-font-weight-medium)] [&>button:hover]:bg-[color-mix(in_oklch,var(--hui-color-background-neutral-emphasis)_86%,var(--hui-color-background-base-primary))] forced-colors:[&>button]:bg-[Highlight] forced-colors:[&>button]:text-[HighlightText]"
+  "[&>button]:bg-[var(--hui-color-background-accent-emphasis)] [&>button]:text-[var(--hui-color-foreground-accent-emphasis)] [&>button]:shadow-[var(--hui-shadow-key,var(--hui-shadow-feather))] [&>button]:[font-weight:var(--hui-font-weight-semibold)] [&>button:hover]:bg-[color-mix(in_oklch,var(--hui-color-background-neutral-emphasis)_86%,var(--hui-color-background-base-primary))] forced-colors:[&>button]:bg-[Highlight] forced-colors:[&>button]:text-[HighlightText]"
 
 // Ranges read as one flat band: square middle cells on a neutral tint and
-// ink endpoints rounded only on their outer edge. A one-day range carries
+// accent endpoints rounded only on their outer edge. A one-day range carries
 // both endpoint keys, and the opposite-side resets leave a square ink cell.
 const RANGE_START_CLASS =
-  "[&>button]:rounded-s-[var(--hui-radius-1)]! [&>button]:rounded-e-none!"
+  "[&>button]:rounded-s-[var(--hui-radius-2)]! [&>button]:rounded-e-none!"
 const RANGE_END_CLASS =
-  "[&>button]:rounded-e-[var(--hui-radius-1)]! [&>button]:rounded-s-none!"
+  "[&>button]:rounded-e-[var(--hui-radius-2)]! [&>button]:rounded-s-none!"
 const RANGE_MIDDLE_CLASS =
-  "[&>button]:rounded-none! [&>button]:bg-[color-mix(in_oklch,var(--hui-color-foreground-base-primary)_8%,transparent)]! [&>button]:text-[var(--hui-color-foreground-base-primary)]! [&>button]:[font-weight:var(--hui-font-weight-regular)]! [&>button:hover]:bg-[color-mix(in_oklch,var(--hui-color-foreground-base-primary)_14%,transparent)]!"
+  "[&>button]:rounded-none! [&>button]:bg-[color-mix(in_oklch,var(--hui-accent-9)_14%,transparent)]! [&>button]:text-[var(--hui-color-foreground-base-primary)]! [&>button]:[font-weight:var(--hui-font-weight-regular)]! [&>button:hover]:bg-[color-mix(in_oklch,var(--hui-color-foreground-base-primary)_14%,transparent)]!"
 
 function CalendarChevron({ className, orientation, size }: ChevronProps) {
   const iconClassName = cn("size-4", className)
@@ -151,7 +151,7 @@ function Calendar({
   const defaults = getDefaultClassNames()
   const navButton = cn(
     buttonVariants({ variant: "link", size: "icon-sm" }),
-    "pointer-events-auto size-7 rounded-[var(--hui-radius-1)] text-[var(--hui-color-foreground-base-secondary)] hover:text-[var(--hui-color-foreground-base-primary)] aria-disabled:pointer-events-none aria-disabled:opacity-40"
+    "pointer-events-auto size-7 rounded-[var(--hui-radius-2)] text-[var(--hui-color-foreground-base-secondary)] hover:text-[var(--hui-color-foreground-base-primary)] aria-disabled:pointer-events-none aria-disabled:opacity-40"
   )
   // DayPicker marks an unavailable previous or next month with aria-disabled
   // (and removes it from the tab order) rather than the disabled attribute.
@@ -165,11 +165,11 @@ function Calendar({
       fixedWeeks={fixedWeeks}
       captionLayout={captionLayout}
       hideNavigation={hideNavigation}
-      className={cn("w-fit p-[var(--hui-space-3)]", className)}
+      className={cn("w-fit max-w-full p-[var(--hui-space-3)] text-[var(--hui-color-foreground-base-primary)]", className)}
       classNames={{
         root: cn(defaults.root, "relative"),
         months: "relative flex flex-col gap-y-(--hui-space-6) sm:flex-row sm:items-start sm:gap-x-(--hui-space-7)",
-        month: "flex flex-col",
+        month: "flex min-w-0 flex-col",
         // The nav overlays the first caption row, so previous and next sit on
         // either side of the month names however many months are shown.
         nav: "pointer-events-none absolute inset-x-0 top-0 z-10 flex h-(--hui-space-9) items-center justify-between",
@@ -180,11 +180,11 @@ function Calendar({
           // Room for the overlaid arrows only when they are shown.
           !hideNavigation && "px-(--hui-space-9)"
         ),
-        caption_label: "select-none",
+        caption_label: "select-none font-semibold tracking-tight",
         dropdowns: "flex items-center gap-(--hui-space-2)",
         weekdays: "",
         weekday:
-          "h-(--hui-space-8) w-(--hui-space-9) text-center align-middle text-[var(--hui-color-foreground-base-secondary)] [font-size:var(--hui-font-size-small)] [font-weight:var(--hui-font-weight-regular)] [letter-spacing:var(--hui-letter-spacing-small)]",
+          "h-(--hui-space-8) w-(--hui-space-9) border-y border-[var(--hui-color-border-base-primary)] bg-[var(--hui-neutral-2)] text-center align-middle text-[var(--hui-color-foreground-base-secondary)] [font-size:var(--hui-font-size-small)] [font-weight:var(--hui-font-weight-medium)] [letter-spacing:var(--hui-letter-spacing-small)]",
         month_grid: "border-collapse",
         weeks: "",
         week: "",

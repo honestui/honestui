@@ -10,13 +10,13 @@ const trails = [
   {
     name: "North valley",
     detail: "14 km, steep, 5 hours",
-    src: "https://picsum.photos/id/29/800/600?grayscale",
+    src: "https://picsum.photos/id/29/800/600",
     alt: "Snowy mountains above a valley",
   },
   {
     name: "Harbor beach",
     detail: "6 km, flat, 2 hours",
-    src: "https://picsum.photos/id/12/900/400?grayscale",
+    src: "https://picsum.photos/id/12/900/400",
     alt: "Rocks on a wide beach",
   },
 ]

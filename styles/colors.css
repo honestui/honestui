@@ -8,14 +8,15 @@
   /* Base Foreground Colors */
   --hui-color-foreground-base-primary: var(--hui-neutral-12);
   --hui-color-foreground-base-secondary: var(--hui-neutral-11);
-  --hui-color-foreground-base-tertiary: var(--hui-neutral-10);
+  /* Keep small hints legible while preserving a step below secondary text. */
+  --hui-color-foreground-base-tertiary: color-mix(in oklch, var(--hui-neutral-11) 68%, var(--hui-neutral-10));
   --hui-color-foreground-base-emphasis: var(--hui-neutral-1);
 
   /* Semantic Foreground Colors */
-  --hui-color-foreground-accent-primary: var(--hui-accent-9);
-  --hui-color-foreground-attention-primary: var(--hui-attention-9);
-  --hui-color-foreground-danger-primary: var(--hui-danger-11);
-  --hui-color-foreground-success-primary: var(--hui-success-9);
+  --hui-color-foreground-accent-primary: var(--hui-accent-11);
+  --hui-color-foreground-attention-primary: color-mix(in oklch, var(--hui-attention-11) 90%, var(--hui-attention-12));
+  --hui-color-foreground-danger-primary: color-mix(in oklch, var(--hui-danger-11) 90%, var(--hui-danger-12));
+  --hui-color-foreground-success-primary: color-mix(in oklch, var(--hui-success-11) 90%, var(--hui-success-12));
 
   /* Base Background Colors */
   --hui-color-background-base-primary: var(--hui-neutral-1);
@@ -41,9 +42,9 @@
 
   /* Foreground Hover Colors */
   --hui-color-foreground-accent-primary-hover: var(--hui-accent-11);
-  --hui-color-foreground-attention-primary-hover: var(--hui-attention-11);
+  --hui-color-foreground-attention-primary-hover: color-mix(in oklch, var(--hui-attention-11) 70%, var(--hui-attention-12));
   --hui-color-foreground-danger-primary-hover: var(--hui-danger-12);
-  --hui-color-foreground-success-primary-hover: var(--hui-success-11);
+  --hui-color-foreground-success-primary-hover: color-mix(in oklch, var(--hui-success-11) 70%, var(--hui-success-12));
 
   /* Border Colors */
   --hui-color-border-base-tertiary: var(--hui-neutral-7);

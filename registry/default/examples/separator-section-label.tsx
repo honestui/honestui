@@ -12,7 +12,7 @@ export default function SeparatorSectionLabel() {
       {sections.map((section, index) => (
         <div key={section.title}>
           {index > 0 && <Separator className="my-4" />}
-          <h4 className="text-sm font-medium">{section.title}</h4>
+          <h4 className="text-sm font-semibold">{section.title}</h4>
           <p className="text-sm text-muted-foreground">{section.text}</p>
         </div>
       ))}

@@ -240,9 +240,9 @@ export function FeaturesHoverIndex({
                     <span
                       data-name=""
                       className={cn(
-                        "col-span-2 col-start-1 row-start-1 flex w-fit items-start text-[clamp(2.75rem,0.9rem+5.6vw,6.5rem)] leading-[0.92] tracking-[-0.055em] [font-weight:500] ms-[-0.045em] md:col-span-6",
+                        "col-span-2 col-start-1 row-start-1 flex w-fit max-w-full flex-wrap items-start gap-y-1 text-[clamp(min(2.75rem,11vw),0.9rem+5.6vw,6.5rem)] [overflow-wrap:anywhere] leading-[0.92] tracking-[-0.055em] [font-weight:500] ms-[-0.045em] md:col-span-6",
                         "motion-safe:transition-[translate,color] motion-safe:duration-500 motion-safe:ease-(--mkt-ease)",
-                        on && "translate-x-[clamp(0.5rem,0.2rem+1vw,1.25rem)]",
+                        on && "md:translate-x-[clamp(0.5rem,0.2rem+1vw,1.25rem)]",
                         dim ? "text-(--mkt-ink-faint)" : "text-(--mkt-ink)"
                       )}
                     >

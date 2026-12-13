@@ -152,6 +152,16 @@ for (const [catalogName, catalog] of [
 ]) {
   for (const [categoryName, entries] of Object.entries(catalog)) {
     for (const [exportName, entry] of Object.entries(entries)) {
+      // Two copies in one React tree must never resolve a paint server or
+      // clip path from the other copy, even when the first copy is hidden.
+      const instance = createElement(entry.Component)
+      const markup = renderToStaticMarkup(createElement("div", null, instance, instance))
+      const ids = [...markup.matchAll(/\sid="([^"]+)"/g)].map(match => match[1])
+      const unique = new Set(ids)
+      assert.equal(ids.length, unique.size, `${exportName} has duplicate SVG ids`)
+      for (const match of markup.matchAll(/url\(#([^)]+)\)|href="#([^"]+)"/gi)) {
+        assert.ok(unique.has(match[1] ?? match[2]), `${exportName} has a broken SVG reference: ${match[0]}`)
+      }
       assert.equal(
         typeof entry.metadata.variant,
         "string",

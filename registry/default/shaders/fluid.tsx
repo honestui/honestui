@@ -266,12 +266,12 @@ void main() {
     // Light the dye as a height field so folds and edges catch light.
     float dx = length(texture(uDye, vR).rgb) - length(texture(uDye, vL).rgb);
     float dy = length(texture(uDye, vT).rgb) - length(texture(uDye, vB).rgb);
-    vec3 normal = normalize(vec3(dx, dy, 0.6));
-    float diffuse = clamp(dot(normal, normalize(vec3(0.0, 0.0, 1.0))) + 0.7, 0.7, 1.0);
+    vec3 normal = normalize(vec3(dx, dy, 0.09));
+    float diffuse = 0.68 + 0.46 * max(dot(normal, normalize(vec3(-0.55, 0.68, 0.6))), 0.0);
     color *= diffuse;
   }
   // Soft tone curve: bright splats roll off instead of clipping to white.
-  color = 1.0 - exp(-color * 2.6);
+  color = 1.0 - exp(-color * 3.1);
   if (uTransparent > 0.5) {
     float alpha = clamp(max(color.r, max(color.g, color.b)), 0.0, 1.0);
     fragColor = vec4(color, alpha);
@@ -346,6 +346,13 @@ const Fluid: React.FC<FluidProps> = ({
 }) => {
   const shouldReduceMotion = usePrefersReducedMotion();
   const isPaused = paused || shouldReduceMotion;
+  const pausedRef = useRef(isPaused);
+  const syncPlayback = useRef<(() => void) | null>(null);
+
+  useEffect(() => {
+    pausedRef.current = isPaused;
+    syncPlayback.current?.();
+  }, [isPaused]);
   const containerRef = useRef<HTMLDivElement | null>(null);
   const unsupported = !useSyncExternalStore(subscribeNoop, probeFloatSupport, () => true);
 
@@ -551,18 +558,18 @@ const Fluid: React.FC<FluidProps> = ({
         rgb = hexToRgb(palette[colorIndex % palette.length]);
         colorIndex += 1;
       } else {
-        hue = (hue + 0.618034) % 1;
-        rgb = hsvToRgb(hue, 1, 1);
+        hue = (hue + 0.109) % 1;
+        rgb = hsvToRgb(hue, 0.88, 1);
       }
       return [rgb[0] * intensity, rgb[1] * intensity, rgb[2] * intensity];
     };
 
-    const splat = (x: number, y: number, dx: number, dy: number, color: [number, number, number]) => {
+    const splat = (x: number, y: number, dx: number, dy: number, color: [number, number, number], spread = 1) => {
       const aspect = gl.drawingBufferWidth / Math.max(1, gl.drawingBufferHeight);
       const radius = (Math.min(Math.max(settingsRef.current.splatRadius, 0.01), 1) / 100) * (aspect > 1 ? aspect : 1);
       setUniform("splat", "uAspect", aspect);
       setUniform("splat", "uPoint", [x, y]);
-      setUniform("splat", "uRadius", radius);
+      setUniform("splat", "uRadius", radius * spread);
 
       setUniform("splat", "uTarget", velocity.read.texture);
       setUniform("splat", "uColor", [dx, dy, 0]);
@@ -636,12 +643,14 @@ const Fluid: React.FC<FluidProps> = ({
     // A few splats so a first frame (and the reduced-motion still) has color.
     const seed = () => {
       const points: [number, number, number, number][] = [
-        [0.28, 0.42, 1, 0.6],
-        [0.52, 0.62, -0.4, -1],
-        [0.74, 0.38, -0.8, 0.7],
+        [0.21, 0.34, 1.1, 0.8],
+        [0.48, 0.67, 0.85, -1.2],
+        [0.76, 0.39, -0.8, 1.1],
       ];
       for (const [x, y, dx, dy] of points) {
-        splat(x, y, dx * 900, dy * 900, nextColor());
+        // A broad initial plume carries more dye than a single pointer sample.
+        const [r, g, b] = nextColor();
+        splat(x, y, dx * 1050, dy * 1050, [r * 4, g * 4, b * 4], 3.2);
       }
     };
 
@@ -680,7 +689,7 @@ const Fluid: React.FC<FluidProps> = ({
       };
     };
     const onPointerMove = (event: Event) => {
-      if (isPaused) return;
+      if (pausedRef.current) return;
       const point = toLocal(event as PointerEvent);
       if (!point.inside) {
         lastPointer = null;
@@ -705,7 +714,7 @@ const Fluid: React.FC<FluidProps> = ({
       lastPointer = { x: point.x, y: point.y };
     };
     const onPointerDown = (event: Event) => {
-      if (isPaused) return;
+      if (pausedRef.current) return;
       const point = toLocal(event as PointerEvent);
       if (!point.inside) return;
       lastInteraction = performance.now();
@@ -771,7 +780,7 @@ const Fluid: React.FC<FluidProps> = ({
     };
 
     const tryStart = () => {
-      if (!isPaused && isVisible && isPageVisible && raf === 0) {
+      if (!pausedRef.current && isVisible && isPageVisible && raf === 0) {
         lastTime = performance.now();
         raf = requestAnimationFrame(loop);
       }
@@ -783,7 +792,12 @@ const Fluid: React.FC<FluidProps> = ({
       }
     };
 
-    if (isPaused) {
+    syncPlayback.current = () => {
+      if (pausedRef.current) tryStop();
+      else tryStart();
+    };
+
+    if (pausedRef.current) {
       // Reduced motion or paused: let the seed splats settle into a still
       // image instead of animating.
       for (let i = 0; i < 24; i += 1) step(1 / 60);
@@ -811,6 +825,7 @@ const Fluid: React.FC<FluidProps> = ({
 
     return () => {
       tryStop();
+      syncPlayback.current = null;
       ro.disconnect();
       io.disconnect();
       document.removeEventListener("visibilitychange", onVisibility);
@@ -827,7 +842,7 @@ const Fluid: React.FC<FluidProps> = ({
         /* ignore */
       }
     };
-  }, [isPaused, listenOnWindow, unsupported]);
+  }, [listenOnWindow, unsupported]);
 
   return (
     <>

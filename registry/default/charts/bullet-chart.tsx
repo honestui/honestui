@@ -2,9 +2,9 @@
 
 import {
   ChartIcons,
-  escapeHtml,
   tooltipIndicatorHtml,
   tooltipRow,
+  ChartCanvas,
   tooltipShell,
   type TooltipRoundness,
   type TooltipVariant,
@@ -29,6 +29,7 @@ import {
 } from "react";
 import {
   buildChartCss,
+  observeChartTheme,
   getColorsCount,
   resolveColors,
   withAlpha,
@@ -150,7 +151,7 @@ type Collected = {
 
 function collectConfig(children: ReactNode): Collected {
   const c: Collected = {
-    measure: { present: false, thickness: 0.36, radius: 1 },
+    measure: { present: false, thickness: 0.36, radius: 2 },
     target: { present: false, length: 0.72, width: 2 },
     ranges: false,
     axis: { present: false, tickCount: 4 },
@@ -164,7 +165,7 @@ function collectConfig(children: ReactNode): Collected {
       c.measure = {
         present: true,
         thickness: Math.min(Math.max(p.thickness ?? 0.36, 0.05), 1),
-        radius: p.radius ?? 1,
+        radius: p.radius ?? 2,
       };
     } else if (child.type === Target) {
       const p = child.props as BulletTargetProps;
@@ -341,6 +342,11 @@ function buildOption(ctx: BuildContext): EChartsOption {
 
       if (showAxis) {
         const step = niceStep(row.max, collected.axis.tickCount);
+        // Both outer labels grow inward. Reserve the last one before placing interior ticks.
+        const last = Math.floor(row.max / step + 1e-6) * step;
+        const lastText = formatTick ? formatTick(last, index) : last.toLocaleString();
+        const lastLeft = scale(last) - lastText.length * 6;
+        let right = -Infinity;
         for (let t = 0; t <= row.max + step * 1e-6; t += step) {
           const x = scale(t);
           const text = formatTick ? formatTick(t, index) : t.toLocaleString();
@@ -352,6 +358,10 @@ function buildOption(ctx: BuildContext): EChartsOption {
             shape: { cx: x, cy: top + rangeHeight + 5, r: 1 },
             style: { fill: withAlpha(tokens.mutedForeground, 0.6) },
           });
+          const width = text.length * 6;
+          const start = isFirst ? x : isLast ? x - width : x - width / 2;
+          if (!isLast && (start < right + 5 || start + width + 5 > lastLeft)) continue;
+          right = start + width;
           children.push({
             type: "text",
             silent: true,
@@ -362,7 +372,7 @@ function buildOption(ctx: BuildContext): EChartsOption {
               align: isFirst ? "left" : isLast ? "right" : "center",
               verticalAlign: "top",
               fill: tokens.mutedForeground,
-              fontSize: 10,
+              fontSize: 11,
             },
           });
         }
@@ -400,7 +410,7 @@ function buildOption(ctx: BuildContext): EChartsOption {
       const body = [
         tooltipRow({
           indicatorHtml: indicator(valueKey),
-          labelText: escapeHtml(labelOf(valueKey, "Value")),
+          labelText: labelOf(valueKey, "Value"),
           valueText: format(row.value, index),
           dimmed: "",
         }),
@@ -409,7 +419,7 @@ function buildOption(ctx: BuildContext): EChartsOption {
         body.push(
           tooltipRow({
             indicatorHtml: indicator(targetKey),
-            labelText: escapeHtml(labelOf(targetKey, "Target")),
+            labelText: labelOf(targetKey, "Target"),
             valueText: format(row.target, index),
             dimmed: "",
           }),
@@ -433,13 +443,13 @@ function buildOption(ctx: BuildContext): EChartsOption {
           tooltipRow({
             indicatorHtml: indicator(undefined),
             labelText: "Range",
-            valueText: escapeHtml(bandLabel),
+            valueText: bandLabel,
             dimmed: "",
           }),
         );
       }
       return tooltipShell({
-        label: escapeHtml(row.label),
+        label: row.label,
         body: body.join(""),
         roundness: tooltipSlot.roundness,
         variant: tooltipSlot.variant,
@@ -470,7 +480,7 @@ function buildOption(ctx: BuildContext): EChartsOption {
         },
         rich: {
           title: { color: tokens.foreground, fontSize: 12, fontWeight: 500, lineHeight: 16 },
-          sub: { color: tokens.mutedForeground, fontSize: 10, lineHeight: 14 },
+          sub: { color: tokens.mutedForeground, fontSize: 11, lineHeight: 14 },
         },
       },
     },
@@ -563,7 +573,7 @@ export function BulletChart<TData extends Record<string, unknown>>({
     [valueDataKey, targetDataKey],
   );
   const legendKeys = useMemo(() => keys.filter((key) => configProp[key]), [keys, configProp]);
-  const css = useMemo(() => buildChartCss(chartId, config), [chartId, config]);
+  const css = useMemo(() => buildChartCss(chartId, config, "18rem"), [chartId, config]);
 
   useEffect(() => {
     const mount = mountRef.current;
@@ -577,8 +587,7 @@ export function BulletChart<TData extends Record<string, unknown>>({
       liveRef.current.repush();
     });
     resizeObserver.observe(mount);
-    const themeObserver = new MutationObserver(() => liveRef.current.repush());
-    themeObserver.observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
+    const themeObserver = observeChartTheme(mount, () => liveRef.current.repush());
     return () => {
       resizeObserver.disconnect();
       themeObserver.disconnect();
@@ -597,7 +606,7 @@ export function BulletChart<TData extends Record<string, unknown>>({
         config,
         collected,
         resolved,
-        labelWidth,
+        labelWidth: Math.min(labelWidth, (echartsRef.current?.getWidth() ?? 320) * 0.43),
         isLoading,
         reveal,
         valueKey: valueDataKey,
@@ -651,14 +660,19 @@ export function BulletChart<TData extends Record<string, unknown>>({
   return (
     <div
       ref={containerRef}
-      data-chart={chartId}
+      data-hui-chart="bullet-chart" data-chart={chartId}
       className={`relative flex flex-col text-xs ${className ?? ""}`}
       aria-busy={isLoading}
     >
       <style dangerouslySetInnerHTML={{ __html: css }} />
       <ChartIcons config={config} />
-      <div className="relative min-h-0 w-full flex-1" role="img" aria-label={ariaLabel ?? defaultAriaLabel}>
-        <div ref={mountRef} className="h-full min-h-0 w-full" />
+      <div className="relative min-h-0 w-full flex-1">
+        <ChartCanvas
+          mountRef={mountRef}
+          chartRef={echartsRef}
+          label={ariaLabel ?? defaultAriaLabel}
+          count={collected.tooltip.present && !isLoading ? rows.length : 0}
+        />
       </div>
       {legendSlot.present && !isLoading && (
         <LegendOverlay
@@ -682,11 +696,11 @@ export function BulletChart<TData extends Record<string, unknown>>({
             initial={shouldReduceMotion ? false : { opacity: 0, scale: 0.92 }}
             animate={{ opacity: 1, scale: 1 }}
             transition={{ duration: 0.25, ease: "easeOut" }}
-            className="text-primary bg-background flex items-center justify-center gap-2 rounded-md border px-2 py-0.5 text-sm"
+            className="text-foreground bg-background flex items-center justify-center gap-2 rounded-full border border-border px-3.5 py-2 text-xs font-medium shadow-[var(--hui-shadow-soft,0_2px_6px_#0001)]"
           >
             <div
               aria-hidden
-              className={`border-border border-t-primary h-3 w-3 rounded-full border ${shouldReduceMotion ? "" : "animate-spin"}`}
+              className={`border-border border-t-[var(--hui-accent-9,currentColor)] size-3.5 rounded-full border-2 ${shouldReduceMotion ? "" : "animate-spin"}`}
             />
             <span>Loading</span>
           </motion.div>

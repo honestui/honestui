@@ -2,10 +2,10 @@
 
 import {
   ChartIcons,
-  escapeHtml,
   resolveTooltipPosition,
   tooltipIndicatorHtml,
   tooltipRow,
+  ChartCanvas,
   tooltipShell,
   type TooltipPosition,
   type TooltipRoundness,
@@ -13,6 +13,7 @@ import {
 } from "@/registry/default/ui/charts/tooltip";
 import {
   buildChartCss,
+  observeChartTheme,
   flattenColor,
   getColorsCount,
   resolveColors,
@@ -136,7 +137,7 @@ function matchesSlot(type: unknown, slot: FC, name: string) {
 
 function collectConfig(children: ReactNode) {
   let tiles: TilesSlot = {
-    radius: 2,
+    radius: 3,
     gap: 2,
     showValues: true,
     isDrillable: false,
@@ -152,7 +153,7 @@ function collectConfig(children: ReactNode) {
     if (matchesSlot(child.type, Tiles, "Tiles")) {
       const props = child.props as TilesProps;
       tiles = {
-        radius: props.radius ?? 2,
+        radius: props.radius ?? 3,
         gap: props.gap ?? 2,
         showValues: props.showValues ?? true,
         isDrillable: props.isDrillable ?? false,
@@ -270,7 +271,7 @@ function buildSeriesData(ctx: BuildContext): SeriesNode[] {
           height: 24,
           color: tokens.foreground,
           fontSize: 11,
-          fontWeight: 500,
+          fontWeight: 600,
           padding: [0, 4],
           formatter: () =>
             tiles.showValues
@@ -279,8 +280,8 @@ function buildSeriesData(ctx: BuildContext): SeriesNode[] {
           // Rich fragments set their own line height so the strip's text
           // centers instead of riding the top edge.
           rich: {
-            name: { color: tokens.foreground, fontSize: 11, fontWeight: 500, lineHeight: 24 },
-            value: { color: tokens.mutedForeground, fontSize: 10, lineHeight: 24 },
+            name: { color: tokens.foreground, fontSize: 11, fontWeight: 600, lineHeight: 24 },
+            value: { color: tokens.mutedForeground, fontSize: 11, lineHeight: 24 },
           },
         },
         label: {
@@ -289,8 +290,8 @@ function buildSeriesData(ctx: BuildContext): SeriesNode[] {
           formatter: () =>
             tiles.showValues ? `{name|${name}}\n{value|${formatValue(value)}}` : `{name|${name}}`,
           rich: {
-            name: { color: text, fontSize: 12, fontWeight: 500, lineHeight: 16 },
-            value: { color: withAlpha(text, 0.72), fontSize: 11, lineHeight: 15 },
+            name: { color: text, fontSize: 12, fontWeight: 600, lineHeight: 16 },
+            value: { color: withAlpha(text, 0.85), fontSize: 11, lineHeight: 15 },
           },
         },
       };
@@ -306,8 +307,8 @@ function buildSeriesData(ctx: BuildContext): SeriesNode[] {
         formatter: () =>
           tiles.showValues ? `{name|${name}}\n{value|${formatValue(value)}}` : `{name|${name}}`,
         rich: {
-          name: { color: text, fontSize: 12, fontWeight: 500, lineHeight: 16 },
-          value: { color: withAlpha(text, 0.72), fontSize: 11, lineHeight: 15 },
+          name: { color: text, fontSize: 12, fontWeight: 600, lineHeight: 16 },
+          value: { color: withAlpha(text, 0.85), fontSize: 11, lineHeight: 15 },
         },
       },
     };
@@ -333,21 +334,21 @@ function createTooltipFormatter(ctx: BuildContext) {
     const body =
       tooltipRow({
         indicatorHtml: tooltipIndicatorHtml(entry.category, item ? getColorsCount(item) : 1, item?.icon),
-        labelText: escapeHtml(entry.node.name),
+        labelText: entry.node.name,
         valueText: format(value),
         dimmed: "",
       }) +
       tooltipRow({
         indicatorHtml: spacer,
         labelText: parent
-          ? `Of ${escapeHtml(parent.path.length === 1 && typeof config[parent.node.name]?.label === "string" ? (config[parent.node.name]?.label as string) : parent.node.name)}`
+          ? `Of ${parent.path.length === 1 && typeof config[parent.node.name]?.label === "string" ? (config[parent.node.name]?.label as string) : parent.node.name}`
           : "Of total",
         valueText: percent,
         dimmed: "",
       });
     const categoryLabel = typeof item?.label === "string" ? item.label : entry.category;
     return tooltipShell({
-      label: escapeHtml([categoryLabel, ...entry.path.slice(1, -1)].join(" / ") || categoryLabel),
+      label: [categoryLabel, ...entry.path.slice(1, -1)].join(" / ") || categoryLabel,
       body,
       roundness: tooltip.roundness,
       variant: tooltip.variant,
@@ -425,7 +426,7 @@ export function Treemap({
     data.forEach((node) => walk(node, [node.name], node.name));
     return map;
   }, [data]);
-  const css = useMemo(() => buildChartCss(chartId, config), [chartId, config]);
+  const css = useMemo(() => buildChartCss(chartId, config, "18rem"), [chartId, config]);
   const sorted = [...data].sort((a, b) => nodeValue(b) - nodeValue(a));
   const defaultAriaLabel = `Treemap of ${data.length} categories totalling ${total.toLocaleString()}: ${sorted
     .slice(0, 6)
@@ -551,8 +552,7 @@ export function Treemap({
       });
     });
     resizeObserver.observe(mount);
-    const themeObserver = new MutationObserver(() => liveRef.current.repush());
-    themeObserver.observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
+    const themeObserver = observeChartTheme(mount, () => liveRef.current.repush());
     chart.on("click", (params) => {
       const current = liveRef.current.click;
       if (!current.enabled || !current.callback) return;
@@ -603,14 +603,20 @@ export function Treemap({
   return (
     <div
       ref={containerRef}
-      data-chart={chartId}
+      data-hui-chart="treemap" data-chart={chartId}
       className={`relative flex flex-col text-xs ${className ?? ""}`}
       aria-busy={isLoading}
     >
       <style dangerouslySetInnerHTML={{ __html: css }} />
       <ChartIcons config={config} />
-      <div className="relative min-h-0 w-full flex-1" role="img" aria-label={ariaLabel ?? defaultAriaLabel}>
-        <div ref={mountRef} className="h-full min-h-0 w-full" />
+      <div className="relative min-h-0 w-full flex-1">
+        <ChartCanvas
+          mountRef={mountRef}
+          chartRef={chartRef}
+          label={ariaLabel ?? defaultAriaLabel}
+          count={tooltip.present && !isLoading ? lookup.size : 0}
+          showPoint={(chart, index) => chart.dispatchAction({ type: "showTip", seriesIndex: 0, dataIndex: index + 1 })}
+        />
         {legend.present && !isLoading && (
           <LegendOverlay
             seriesKeys={categories}
@@ -634,11 +640,11 @@ export function Treemap({
             initial={shouldReduceMotion ? false : { opacity: 0, scale: 0.92 }}
             animate={{ opacity: 1, scale: 1 }}
             transition={{ duration: 0.25, ease: "easeOut" }}
-            className="text-primary bg-background flex items-center justify-center gap-2 rounded-md border px-2 py-0.5 text-sm"
+            className="text-foreground bg-background flex items-center justify-center gap-2 rounded-full border border-border px-3.5 py-2 text-xs font-medium shadow-[var(--hui-shadow-soft,0_2px_6px_#0001)]"
           >
             <div
               aria-hidden
-              className={`border-border border-t-primary h-3 w-3 rounded-full border ${shouldReduceMotion ? "" : "animate-spin"}`}
+              className={`border-border border-t-[var(--hui-accent-9,currentColor)] size-3.5 rounded-full border-2 ${shouldReduceMotion ? "" : "animate-spin"}`}
             />
             <span>Loading</span>
           </motion.div>

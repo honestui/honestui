@@ -82,7 +82,8 @@ Props you leave out keep the example data. Every block also takes `className`.
   <ApiRow name="defaultOpen" type='boolean'>Opens with the inbox showing. Defaults to true.</ApiRow>
   <ApiRow name="onApprove" type='(item: InboxItem) => void'>Called when you approve from the inbox.</ApiRow>
   <ApiRow name="onReply" type='(item: InboxItem, text: string) => void'>Called with your reply to a mention.</ApiRow>
-  <ApiRow name="onOpenDocument" type='(item: InboxItem) => void'>Called by Review and by Enter on a card.</ApiRow>
+  <ApiRow name="navigation" type='{ documents?, approvals?, reports?, newDocument? }'>Optional destination URLs in the workspace behind the inbox.</ApiRow>
+  <ApiRow name="onOpenDocument" type='(item: InboxItem) => void'>Called by Review and Enter. Without this callback, the block shows the document and its excerpt in the workspace.</ApiRow>
   <ApiRow name="onItemsChange" type='(items: ItemState[]) => void'>Called after any change to read, snoozed or archived items, including undo.</ApiRow>
   <ApiRow name="className" type='string'>Classes for the root.</ApiRow>
 </ApiTable>
@@ -94,11 +95,12 @@ Props you leave out keep the example data. Every block also takes `className`.
   <ApiRow name="link" type='string'>The link Copy link puts on the clipboard.</ApiRow>
   <ApiRow name="people" type='SharePerson[]'>Who has access: email, name, role, avatar color, `you`, `pending`, and for approvers `approval` (approved, waiting or queued, with a date).</ApiRow>
   <ApiRow name="teammates" type='Teammate[]'>Suggested as you type in the invite field.</ApiRow>
-  <ApiRow name="workspace" type='{ name: string; members: number }'>The workspace general access refers to, for the consequence line. Defaults to Harrow Legal, 9 people.</ApiRow>
+  <ApiRow name="navigation" type='{ overview?, documents?, team?, settings? }'>Optional destination URLs for sidebar links.</ApiRow>
+  <ApiRow name="workspace" type='{ name: string; members: number; domain?: string }'>Set domain to classify external invites. It defaults to the signed-in person’s email domain. The workspace general access refers to, for the consequence line. Defaults to Harrow Legal, 9 people.</ApiRow>
   <ApiRow name="defaultAccess" type='"invited" | "org" | "link"'>General access to start with. Defaults to "org".</ApiRow>
   <ApiRow name="defaultOpen" type='boolean'>Opens with the dialog showing. Defaults to true.</ApiRow>
   <ApiRow name="today" type='string'>ISO date treated as today, for link expiry and approval times.</ApiRow>
-  <ApiRow name="onInvite" type='(emails: string[], role: Role) => void'>Called with the emails and role when you press Invite.</ApiRow>
-  <ApiRow name="onAccessChange" type='(settings: { access: Access; linkRole: Role; expiry: Expiry; download: boolean }) => void'>Called when general access or a link setting changes.</ApiRow>
+  <ApiRow name="onInvite" type='(emails: string[], role: Role) => void | Promise<void>'>The list updates after the invitation succeeds. A rejected promise keeps the addresses available for retry.</ApiRow>
+  <ApiRow name="onAccessChange" type='(settings: { access: Access; linkRole: Role; expiry: Expiry; download: boolean }) => void | Promise<void>'>Copying is disabled while changes save. Reject the promise to restore the prior settings and show an error.</ApiRow>
   <ApiRow name="className" type='string'>Classes for the root.</ApiRow>
 </ApiTable>

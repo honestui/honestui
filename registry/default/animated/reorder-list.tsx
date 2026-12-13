@@ -312,7 +312,7 @@ function ReorderListRow<T>({
       data-slot="reorder-list-item"
       data-active={active ? "" : undefined}
       className={cn(
-        "relative flex items-center gap-2 rounded-lg border border-border bg-card p-2 pe-3 text-card-foreground select-none",
+        "relative flex items-center gap-2 rounded-xl border border-border bg-card shadow-[var(--hui-shadow-feather)] p-2 pe-3 text-card-foreground select-none",
         active ? "z-10 border-foreground/15" : "z-0",
         !handle && !disabled && "cursor-grab active:cursor-grabbing",
         itemClassName,
@@ -331,7 +331,7 @@ function ReorderListRow<T>({
         data-slot="reorder-list-handle"
         className={cn(
           "grid size-7 shrink-0 touch-none place-items-center rounded-md text-muted-foreground transition-colors outline-none",
-          "hover:bg-accent hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring",
+          "hover:bg-[var(--hui-accent-3)] hover:text-[var(--hui-accent-11)] focus-visible:ring-2 focus-visible:ring-ring",
           "aria-pressed:bg-accent aria-pressed:text-foreground disabled:pointer-events-none disabled:opacity-50",
           handle && "cursor-grab active:cursor-grabbing",
         )}

@@ -22,7 +22,7 @@ export function EquipmentBulletChart() {
     <div className="grid h-full w-full items-center gap-4 p-4 sm:grid-cols-[12rem_minmax(0,1fr)] sm:gap-8">
       <div className="flex flex-col gap-1 sm:gap-2">
         <span className="text-muted-foreground text-[10px] tracking-wide uppercase">Packing line B</span>
-        <span className="text-primary text-5xl leading-none font-medium tracking-tighter sm:text-7xl">
+        <span className="text-primary text-5xl leading-none font-semibold tracking-tighter sm:text-7xl">
           {OEE.toFixed(0)}
           <span className="text-muted-foreground text-2xl">%</span>
         </span>

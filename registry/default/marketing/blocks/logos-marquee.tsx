@@ -1,4 +1,8 @@
+"use client"
+
 import * as React from "react"
+import { Pause, Play } from "honestui/icons"
+import { Button } from "@/registry/default/ui/button"
 
 import { cn } from "@/lib/utils"
 import { Marquee } from "@/registry/default/animated/marquee"
@@ -70,12 +74,16 @@ export function LogosMarquee({
   className,
 }: LogosMarqueeProps) {
   const titleId = React.useId()
+  const rowsId = React.useId()
+  const [paused, setPaused] = React.useState(false)
+  if (!logos.length) return null
+  const animate = logos.length > 1 && Number.isFinite(speed) && speed > 0
   const half = Math.ceil(logos.length / 2)
   const rows = [logos.slice(0, half), logos.slice(half)]
 
   return (
     <MarketingSection aria-labelledby={titleId} id={id} className={cn("overflow-x-clip", className)}>
-      <MarketingContainer>
+      <MarketingContainer className="flex flex-wrap items-end justify-between gap-5">
         <MarketingHeading
           id={titleId}
           size="title"
@@ -83,6 +91,20 @@ export function LogosMarquee({
         >
           {title}
         </MarketingHeading>
+        {animate && (
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            className="rounded-full motion-reduce:hidden"
+            aria-controls={rowsId}
+            aria-label={paused ? "Play logo animation" : "Pause logo animation"}
+            onClick={() => setPaused((value) => !value)}
+          >
+            {paused ? <Play aria-hidden="true" /> : <Pause aria-hidden="true" />}
+            {paused ? "Play" : "Pause"}
+          </Button>
+        )}
       </MarketingContainer>
 
       {/*
@@ -90,30 +112,35 @@ export function LogosMarquee({
         both rows and steps every other mark back, so the one you read stands
         out.
       */}
-      <div
-        className={cn(
-          "mt-[clamp(2rem,1.25rem+2.5vw,3.5rem)] flex flex-col motion-reduce:hidden",
-          "[&:is(:hover,:focus-within)_.animate-marquee]:[animation-play-state:paused]!",
-          "[&:has([data-mark]:hover)_[data-mark]:not(:hover)]:opacity-30",
-          "[&_[data-mark]:hover_[data-slot=logo-item]]:text-(--mkt-ink)"
-        )}
-      >
-        {rows.map((row, index) => (
-          <Marquee
-            key={index}
-            fade={false}
-            gap="0rem"
-            speed={speed}
-            pauseOnHover={false}
-            direction={index === 0 ? "left" : "right"}
-          >
-            {Row({ logos: row })}
-          </Marquee>
-        ))}
-      </div>
+      {animate && (
+        <div
+          id={rowsId}
+          data-paused={paused || undefined}
+          className={cn(
+            "data-paused:[&_.animate-marquee]:[animation-play-state:paused]!",
+            "mt-[clamp(2rem,1.25rem+2.5vw,3.5rem)] flex flex-col motion-reduce:hidden",
+            "[&:is(:hover,:focus-within)_.animate-marquee]:[animation-play-state:paused]!",
+            "[&:has([data-mark]:hover)_[data-mark]:not(:hover)]:opacity-30",
+            "[&_[data-mark]:hover_[data-slot=logo-item]]:text-(--mkt-ink)"
+          )}
+        >
+          {rows.map((row, index) => (
+            <Marquee
+              key={index}
+              fade={false}
+              gap="0rem"
+              speed={speed}
+              pauseOnHover={false}
+              direction={index === 0 ? "left" : "right"}
+            >
+              {Row({ logos: row })}
+            </Marquee>
+          ))}
+        </div>
+      )}
 
       {/* Reduced motion: the same logos, still, in a grid. */}
-      <MarketingContainer className="hidden motion-reduce:block">
+      <MarketingContainer className={animate ? "hidden motion-reduce:block" : undefined}>
         <ul className="m-0 mt-10 grid list-none grid-cols-2 gap-x-8 gap-y-4 p-0 sm:grid-cols-3 lg:grid-cols-5">
           {logos.map((logo) => (
             <li key={logo.name} className="flex h-24 items-center">

@@ -41,7 +41,7 @@ export default function StatusPillDemo() {
         <div className="flex gap-2">
           <button
             type="button"
-            className="h-8 rounded-lg border border-border bg-background px-3 text-[13px] font-medium text-foreground transition-colors hover:bg-muted/60 disabled:opacity-50"
+            className="h-8 rounded-lg border border-border bg-background px-3 text-[13px] font-semibold text-foreground transition-colors hover:bg-muted/60 disabled:opacity-50"
             disabled={phase === "recording" || phase === "saving"}
             onClick={() => {
               setSeconds(0);
@@ -52,7 +52,7 @@ export default function StatusPillDemo() {
           </button>
           <button
             type="button"
-            className="h-8 rounded-lg border border-border bg-background px-3 text-[13px] font-medium text-foreground transition-colors hover:bg-muted/60 disabled:opacity-50"
+            className="h-8 rounded-lg border border-border bg-background px-3 text-[13px] font-semibold text-foreground transition-colors hover:bg-muted/60 disabled:opacity-50"
             disabled={phase !== "recording"}
             onClick={stop}
           >

@@ -442,3 +442,40 @@ test.describe("Component style components", () => {
     await expect(preview.locator('[data-slot="frame-panel"]')).toHaveCSS("border-top-left-radius", "12px")
   })
 })
+
+test("alerts adapt to the panel width and keep long references inside", async ({ page }) => {
+  await page.goto("/docs/components/alert")
+  const alert = page.locator('[data-component-preview="alert-billing-notice"] [data-slot="alert"]')
+  await expect(alert).toBeVisible()
+  const action = alert.locator('[data-slot="alert-action"]')
+  const description = alert.locator('[data-slot="alert-description"]')
+  await alert.evaluate((element) => { element.style.width = "260px" })
+  await description.evaluate((element) => { element.textContent = "invoice-" + "x".repeat(85) })
+  const body = await description.boundingBox()
+  const button = await action.boundingBox()
+  expect(button!.y).toBeGreaterThanOrEqual(body!.y + body!.height)
+  expect(await alert.evaluate((node) => node.scrollWidth <= node.clientWidth)).toBe(true)
+})
+
+for (const theme of ["light", "dark"]) {
+  test(`hints and status text stay legible in ${theme} mode`, async ({ page }) => {
+    await page.goto(docsPage)
+    await setRootAttribute(page, "data-theme", theme)
+    const pairs = await page.evaluate(() => {
+      const probe = document.createElement("span")
+      document.body.append(probe)
+      const samples = ["base", "attention", "success", "danger"].map((tone) => {
+        const level = tone === "base" ? "tertiary" : "primary"
+        probe.style.color = `var(--hui-color-foreground-${tone}-${level})`
+        probe.style.backgroundColor = `var(--hui-color-background-${tone}-primary)`
+        const { color, backgroundColor } = getComputedStyle(probe)
+        return { tone, color, backgroundColor }
+      })
+      probe.remove()
+      return samples
+    })
+    for (const { tone, color, backgroundColor } of pairs) {
+      expect(wcagContrast(color, backgroundColor), tone).toBeGreaterThanOrEqual(4.5)
+    }
+  })
+}

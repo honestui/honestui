@@ -57,7 +57,7 @@ export function IncomeSankeyChart() {
         {STATS.map(({ label, amount }) => (
           <div key={label} className="border-border flex flex-col gap-1 border-l px-3 first:border-l-0 first:pl-2.5 sm:px-5">
             <dt className="text-muted-foreground text-xs">{label}</dt>
-            <dd className="text-primary text-xl leading-none font-medium tracking-tight tabular-nums sm:text-3xl">
+            <dd className="text-primary text-xl leading-none font-semibold tracking-tight tabular-nums sm:text-3xl">
               {usd(amount)}
             </dd>
           </div>

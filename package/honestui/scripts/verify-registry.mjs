@@ -15,6 +15,7 @@ await Promise.all([
 
 const sourceFiles = await collectFiles(sourceRoot)
 const drift = []
+const invalidSvg = []
 
 for (const relativePath of sourceFiles) {
   const sourcePath = path.join(sourceRoot, relativePath)
@@ -26,6 +27,10 @@ for (const relativePath of sourceFiles) {
       readFile(targetPath),
     ])
 
+    // Byte parity alone cannot catch a non-image copied into both trees.
+    if (relativePath.endsWith(".svg") && !/<svg(?:\s|>)/i.test(source.toString("utf8"))) {
+      invalidSvg.push(relativePath)
+    }
     if (!source.equals(target)) {
       drift.push(relativePath)
     }
@@ -33,6 +38,8 @@ for (const relativePath of sourceFiles) {
     drift.push(relativePath)
   }
 }
+
+if (invalidSvg.length) throw new Error(`Missing SVG root in ${invalidSvg.join(", ")}`)
 
 if (drift.length > 0) {
   throw new Error(

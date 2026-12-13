@@ -254,8 +254,11 @@
 /* Quotes and rules */
 
 .honest-prose :where(blockquote):not(:where(.not-prose, .not-prose *)) {
-  border-inline-start: 2px solid var(--_rule-strong);
-  padding-inline-start: var(--_flow);
+  border-inline-start: 3px solid var(--hui-accent-8, var(--_rule-strong));
+  padding: 0.65em var(--_flow);
+  border-start-end-radius: var(--_radius);
+  border-end-end-radius: var(--_radius);
+  background: var(--hui-accent-2, var(--_surface));
   color: var(--_muted);
 }
 
@@ -347,7 +350,8 @@
 /* Column headers sit on a tinted band. Row headers in the body stay plain. */
 .honest-prose :where(thead th):not(:where(.not-prose, .not-prose *)) {
   background: var(--_surface);
-  color: var(--_muted);
+  color: var(--_color);
+  font-weight: var(--hui-font-weight-semibold, 600);
 }
 
 /* Cell backgrounds are not clipped by the table's radius, so the corner
@@ -409,4 +413,17 @@
 .honest-prose :where(blockquote, td, th, dd, figure, ul, ol, [data-footnotes]) > :where(:first-child):not(:where(.not-prose *)),
 .honest-prose :where(li) > :where(p, h1, h2, h3, h4, h5, h6):first-child:not(:where(.not-prose *)) {
   margin-block-start: 0;
+}
+
+/* Keep the complete formula scrollable when it exceeds the text column. */
+.honest-prose :where(.katex-display):not(:where(.not-prose, .not-prose *)) {
+  max-width: 100%;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  padding-block: 0.25em;
+  scrollbar-width: thin;
+}
+
+.honest-prose :where(.katex-display > .katex):not(:where(.not-prose, .not-prose *)) {
+  min-width: max-content;
 }

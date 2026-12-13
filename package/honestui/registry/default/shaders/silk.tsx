@@ -1,5 +1,6 @@
 "use client";
 
+import { ShaderContainerStyle, ShaderStill } from "./shader-container";
 import React, { useRef } from "react";
 import { CORE_UNIFORMS, effectContainerClass, rgb, useCssColors, useEffectCanvas } from "./effect-canvas";
 import { GLSL_NOISE } from "./use-fullscreen-shader";
@@ -49,7 +50,9 @@ ${GLSL_NOISE}
 float cloth(vec2 p, float t) {
   float bend = gnoise(p * vec2(0.28, 0.4) + vec2(t * 0.04, -t * 0.03)) * 4.0;
   bend += gnoise(p * vec2(0.6, 0.7) + vec2(-t * 0.05, t * 0.04) + 7.3) * 1.2;
-  float h = sin(p.y * 2.4 + bend + t * 0.2) * 0.5;
+  float phase = p.y * 3.4 + bend + t * 0.2;
+  float h = sin(phase) * 0.46;
+  h += sin(phase * 2.0 - 0.6 + p.x * 0.28) * 0.085;
   h += sin(p.y * 1.3 - p.x * 0.35 + bend * 0.7 - t * 0.13) * 0.5;
   return h;
 }
@@ -59,7 +62,7 @@ void main() {
   vec2 uv = gl_FragCoord.xy / uResolution;
   vec2 p = (uv - 0.5) * vec2(aspect, 1.0) * max(uScale, 0.05) * 3.0;
   p = rot2(radians(uAngle)) * p;
-  float t = uTime * uSpeed;
+  float t = 2.8 + uTime * uSpeed;
 
   float e = 0.004 * max(uScale, 0.05);
   float h = cloth(p, t);
@@ -82,7 +85,10 @@ void main() {
   vec3 base = mix(toLinear(uColor.rgb), toLinear(uSecondary.rgb), blend);
   float alpha = mix(uColor.a, uSecondary.a, blend);
 
-  vec3 shade = base * mix(0.35, 1.25, diffuse * diffuse);
+  // The long, fine highlight follows the fold instead of the screen.
+  float thread = pow(max(0.0, 1.0 - abs(n.y - halfVector.y)), 10.0);
+  vec3 shade = base * mix(0.24, 1.45, diffuse * diffuse);
+  shade += toLinear(uSheenColor.rgb) * thread * spec * 0.21 * clamp(uSheen, 0.0, 1.0);
   shade += toLinear(uSheenColor.rgb) * (spec * 0.8 + rim * 0.12) * clamp(uSheen, 0.0, 1.0);
   fragColor = vec4(clamp(toGamma(shade), 0.0, 1.0), alpha);
 }
@@ -123,6 +129,10 @@ export function Silk({
 
   return (
     <div ref={containerRef} className={effectContainerClass(className)}>
+      <ShaderContainerStyle />
+      <ShaderStill style={{
+        background: `linear-gradient(${90 + angle}deg, ${color}, color-mix(in srgb, ${color}, ${sheenColor} ${sheen * 90}%) 28%, ${color} 44%, ${secondaryColor ?? color} 72%, color-mix(in srgb, ${secondaryColor ?? color}, ${sheenColor} ${sheen * 70}%))`,
+      }} />
       {children ? <div className="relative z-10 size-full">{children}</div> : null}
     </div>
   );

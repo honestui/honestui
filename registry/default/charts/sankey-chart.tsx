@@ -2,10 +2,10 @@
 
 import {
   ChartIcons,
-  escapeHtml,
   resolveTooltipPosition,
   tooltipIndicatorHtml,
   tooltipRow,
+  ChartCanvas,
   tooltipShell,
   type TooltipPosition,
   type TooltipRoundness,
@@ -13,6 +13,7 @@ import {
 } from "@/registry/default/ui/charts/tooltip";
 import {
   buildChartCss,
+  observeChartTheme,
   getColorsCount,
   resolveColors,
   withAlpha,
@@ -34,13 +35,14 @@ import {
 import { TooltipComponent, type TooltipComponentOption } from "echarts/components";
 import { SankeyChart as SankeyChartModule, type SankeySeriesOption } from "echarts/charts";
 import { motion, useReducedMotion } from "motion/react";
+import { LabelLayout } from "echarts/features";
 import { CanvasRenderer } from "echarts/renderers";
 import type { ComposeOption } from "echarts/core";
 import * as echarts from "echarts/core";
 
 export type { ChartConfig, TooltipPosition, TooltipRoundness, TooltipVariant };
 
-echarts.use([SankeyChartModule, TooltipComponent, CanvasRenderer]);
+echarts.use([SankeyChartModule, TooltipComponent, LabelLayout, CanvasRenderer]);
 
 type EChartsInstance = ReturnType<typeof echarts.init>;
 type EChartsOption = ComposeOption<SankeySeriesOption | TooltipComponentOption>;
@@ -143,7 +145,7 @@ function matchesSlot(type: unknown, slot: FC, name: string) {
 
 function collectConfig(children: ReactNode) {
   let nodes: NodesSlot = { width: 10, gap: 12, align: "justify", radius: 2, isClickable: false, draggable: false };
-  let links: LinksSlot = { color: "source", opacity: 0.22, curveness: 0.5, isClickable: false };
+  let links: LinksSlot = { color: "source", opacity: 0.34, curveness: 0.5, isClickable: false };
   let labels: LabelsSlot = { present: false };
   let tooltip: TooltipSlot = { present: false, variant: "default", roundness: "lg", position: "variable" };
 
@@ -163,7 +165,7 @@ function collectConfig(children: ReactNode) {
       const props = child.props as LinksProps;
       links = {
         color: props.color ?? "source",
-        opacity: props.opacity ?? 0.22,
+        opacity: props.opacity ?? 0.34,
         curveness: props.curveness ?? 0.5,
         isClickable: props.isClickable ?? false,
       };
@@ -249,6 +251,7 @@ function buildGraph<TData extends Record<string, unknown>>(
 type BuildContext = {
   graph: Graph<Record<string, unknown>>;
   keepOrder: boolean;
+  compact: boolean;
   config: ChartConfig;
   orient: SankeyOrient;
   nodesSlot: NodesSlot;
@@ -281,18 +284,18 @@ function createTooltipFormatter(ctx: BuildContext) {
       const body =
         tooltipRow({
           indicatorHtml: indicator(link.source),
-          labelText: escapeHtml(nodeLabel(config, link.target)),
+          labelText: nodeLabel(config, link.target),
           valueText: format(link.value),
           dimmed: "",
         }) +
         tooltipRow({
           indicatorHtml: spacer,
-          labelText: `Of ${escapeHtml(nodeLabel(config, link.source))}`,
+          labelText: `Of ${nodeLabel(config, link.source)}`,
           valueText: `${(share * 100).toLocaleString(undefined, { maximumFractionDigits: 1 })}%`,
           dimmed: "",
         });
       return tooltipShell({
-        label: `${escapeHtml(nodeLabel(config, link.source))} → ${escapeHtml(nodeLabel(config, link.target))}`,
+        label: `${nodeLabel(config, link.source)} → ${nodeLabel(config, link.target)}`,
         body,
         roundness: tooltip.roundness,
         variant: tooltip.variant,
@@ -315,7 +318,7 @@ function createTooltipFormatter(ctx: BuildContext) {
       );
     }
     return tooltipShell({
-      label: escapeHtml(nodeLabel(config, node.name)),
+      label: nodeLabel(config, node.name),
       body: rows.join(""),
       roundness: tooltip.roundness,
       variant: tooltip.variant,
@@ -329,13 +332,16 @@ function seriesOption(ctx: BuildContext): SankeySeriesOption {
   const isVertical = orient === "vertical";
   const format = (value: number) => labels.valueFormatter?.(value) ?? value.toLocaleString();
   const hasOutflow = new Set(graph.links.map((link) => link.source));
+  // From the third column onward, leave room for the last column's inward labels.
+  const intermediate = new Set(graph.nodes.filter((node) => node.inflow > 0 && node.outflow > 0).map((node) => node.name));
+  const downstream = new Set(graph.links.filter((link) => intermediate.has(link.source)).map((link) => link.target));
 
   return {
     id: "sankey",
     type: "sankey",
     orient,
-    left: isVertical ? 8 : 8,
-    right: isVertical ? 8 : labels.present ? 8 : 8,
+    left: isVertical && labels.present ? 20 : 8,
+    right: isVertical && labels.present ? 20 : 8,
     top: isVertical ? (labels.present ? 24 : 8) : 8,
     bottom: isVertical ? (labels.present ? 24 : 8) : 8,
     nodeWidth: nodesSlot.width,
@@ -357,6 +363,7 @@ function seriesOption(ctx: BuildContext): SankeySeriesOption {
     },
     itemStyle: { borderWidth: 0, borderRadius: nodesSlot.radius },
     lineStyle: { color: linksSlot.color, opacity: linksSlot.opacity, curveness: linksSlot.curveness },
+    labelLayout: ctx.compact ? { moveOverlap: "shiftY" } : undefined,
     label: {
       show: labels.present,
       color: tokens.foreground,
@@ -366,7 +373,8 @@ function seriesOption(ctx: BuildContext): SankeySeriesOption {
     data: graph.nodes.map((node) => {
       // Terminal nodes label inward so the last column never runs off the edge.
       const isTerminal = !hasOutflow.has(node.name);
-      const position = isVertical ? (isTerminal ? "top" : "bottom") : isTerminal ? "left" : "right";
+      const inward = isTerminal || (ctx.compact && downstream.has(node.name));
+      const position = isVertical ? (isTerminal ? "top" : "bottom") : inward ? "left" : "right";
       const total = Math.max(node.inflow, node.outflow);
       return {
         name: node.name,
@@ -375,11 +383,11 @@ function seriesOption(ctx: BuildContext): SankeySeriesOption {
           position,
           formatter: () =>
             labels.showValues
-              ? `{name|${nodeLabel(config, node.name)}}  {value|${format(total)}}`
+              ? `{name|${nodeLabel(config, node.name)}}${ctx.compact ? "\n" : "  "}{value|${format(total)}}`
               : `{name|${nodeLabel(config, node.name)}}`,
           rich: {
             name: { color: tokens.foreground, fontSize: 11 },
-            value: { color: tokens.mutedForeground, fontSize: 10 },
+            value: { color: tokens.mutedForeground, fontSize: 11 },
           },
         },
       };
@@ -494,7 +502,7 @@ export function SankeyChart<TData extends Record<string, unknown>>({
     () => Array.from(new Set([...graph.colorKey.values()].filter((key): key is string => Boolean(key)))),
     [graph],
   );
-  const css = useMemo(() => buildChartCss(chartId, config), [chartId, config]);
+  const css = useMemo(() => buildChartCss(chartId, config, "18rem"), [chartId, config]);
   const sources = graph.nodes.filter((node) => !node.inflow);
   const largest = [...graph.links].sort((a, b) => b.value - a.value).slice(0, 3);
   const defaultAriaLabel = `Sankey diagram of ${graph.links.length} flows between ${graph.nodes.length} nodes, starting from ${sources
@@ -517,6 +525,7 @@ export function SankeyChart<TData extends Record<string, unknown>>({
     const ctx: BuildContext = {
       graph: graph as Graph<Record<string, unknown>>,
       keepOrder,
+      compact: orient === "horizontal" && (chartRef.current?.getWidth() ?? 0) < 420,
       config,
       orient,
       nodesSlot,
@@ -566,12 +575,13 @@ export function SankeyChart<TData extends Record<string, unknown>>({
       if (resizeFrame) cancelAnimationFrame(resizeFrame);
       resizeFrame = requestAnimationFrame(() => {
         resizeFrame = 0;
+        const wasCompact = chart.getWidth() < 420;
         chart.resize({ animation: { duration: 0 } });
+        if (wasCompact !== (chart.getWidth() < 420)) liveRef.current.repush();
       });
     });
     resizeObserver.observe(mount);
-    const themeObserver = new MutationObserver(() => liveRef.current.repush());
-    themeObserver.observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
+    const themeObserver = observeChartTheme(mount, () => liveRef.current.repush());
     chart.on("click", (params) => {
       const current = liveRef.current.click;
       const p = params as { dataType?: "node" | "edge"; dataIndex?: number };
@@ -618,14 +628,19 @@ export function SankeyChart<TData extends Record<string, unknown>>({
   return (
     <div
       ref={containerRef}
-      data-chart={chartId}
+      data-hui-chart="sankey-chart" data-chart={chartId}
       className={`relative flex flex-col text-xs ${className ?? ""}`}
       aria-busy={isLoading}
     >
       <style dangerouslySetInnerHTML={{ __html: css }} />
       <ChartIcons config={config} />
-      <div className="relative min-h-0 w-full flex-1" role="img" aria-label={ariaLabel ?? defaultAriaLabel}>
-        <div ref={mountRef} className="h-full min-h-0 w-full" />
+      <div className="relative min-h-0 w-full flex-1">
+        <ChartCanvas
+          mountRef={mountRef}
+          chartRef={chartRef}
+          label={ariaLabel ?? defaultAriaLabel}
+          count={tooltip.present && !isLoading ? graph.nodes.length : 0}
+        />
       </div>
       {isLoading && (
         <div className="pointer-events-none absolute inset-0 z-20 flex items-center justify-center">
@@ -635,11 +650,11 @@ export function SankeyChart<TData extends Record<string, unknown>>({
             initial={shouldReduceMotion ? false : { opacity: 0, scale: 0.92 }}
             animate={{ opacity: 1, scale: 1 }}
             transition={{ duration: 0.25, ease: "easeOut" }}
-            className="text-primary bg-background flex items-center justify-center gap-2 rounded-md border px-2 py-0.5 text-sm"
+            className="text-foreground bg-background flex items-center justify-center gap-2 rounded-full border border-border px-3.5 py-2 text-xs font-medium shadow-[var(--hui-shadow-soft,0_2px_6px_#0001)]"
           >
             <div
               aria-hidden
-              className={`border-border border-t-primary h-3 w-3 rounded-full border ${shouldReduceMotion ? "" : "animate-spin"}`}
+              className={`border-border border-t-[var(--hui-accent-9,currentColor)] size-3.5 rounded-full border-2 ${shouldReduceMotion ? "" : "animate-spin"}`}
             />
             <span>Loading</span>
           </motion.div>

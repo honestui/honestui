@@ -9,7 +9,7 @@ function Fieldset({ className, ...props }: FieldsetPrimitive.Root.Props) {
     <FieldsetPrimitive.Root
       data-slot="fieldset"
       className={cn(
-        "m-0 flex flex-col gap-[var(--hui-space-4)] border-0 p-0",
+        "m-0 flex min-w-0 flex-col gap-[var(--hui-space-5)] border-0 p-0",
         className
       )}
       {...props}
@@ -24,7 +24,7 @@ function FieldsetLegend({
     <FieldsetPrimitive.Legend
       data-slot="fieldset-legend"
       className={cn(
-        "mb-[var(--hui-space-2)] p-0 text-[var(--hui-color-foreground-base-primary)] [font-size:var(--hui-font-size-base)] [font-weight:var(--hui-font-weight-medium)] [letter-spacing:var(--hui-letter-spacing-base)] [line-height:var(--hui-line-height-base)]",
+        "mb-[var(--hui-space-3)] p-0 text-pretty text-[var(--hui-color-foreground-base-primary)] [font-size:var(--hui-font-size-base)] [font-weight:var(--hui-font-weight-semibold)] [letter-spacing:var(--hui-letter-spacing-control)] [line-height:var(--hui-line-height-base)]",
         className
       )}
       {...props}

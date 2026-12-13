@@ -130,18 +130,18 @@ export function ChromaticTextReveal({
   useEffect(() => clearPendingWord, [clearPendingWord]);
 
   return (
-    <span ref={ref} className={cn("inline-flex items-baseline", className)}>
-      <span className="whitespace-nowrap">
+    <span ref={ref} className={cn("inline-flex max-w-full flex-wrap items-baseline", className)}>
+      <span className="min-w-0 text-balance [overflow-wrap:anywhere]">
         {prefix}
         {hasWords ? "\u00A0" : null}
       </span>
       {hasWords ? (
-        <span className="relative inline-grid">
+        <span className="relative inline-grid min-w-0 max-w-full">
           {sizingWords.map((word) => (
             <span
               key={word}
               aria-hidden
-              className="invisible col-start-1 row-start-1 whitespace-nowrap"
+              className="invisible col-start-1 row-start-1 [overflow-wrap:anywhere]"
             >
               {word}
             </span>
@@ -183,7 +183,7 @@ export function ChromaticTextReveal({
                 : { duration: 0.36, ease: EASE_OUT },
             }}
             onAnimationComplete={scheduleNextWord}
-            className="absolute start-0 top-0 whitespace-nowrap bg-clip-text text-transparent [background-image:var(--chromatic-gradient)] [contain:paint]"
+            className="absolute start-0 top-0 max-w-full [overflow-wrap:anywhere] bg-clip-text text-transparent [background-image:var(--chromatic-gradient)] [contain:paint]"
             style={{
               "--chromatic-sweep": reduceMotion
                 ? REVEAL_FINISH

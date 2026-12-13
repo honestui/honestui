@@ -437,7 +437,7 @@ function QuantityFieldControl({ steppers = true, className, ...props }: Quantity
       data-disabled={context.disabled ? "" : undefined}
       className={cn(
         // One 36px control: steppers, number, and unit share a single hairline edge.
-        "flex h-9 w-full min-w-0 items-stretch overflow-hidden rounded-[var(--hui-radius-2)] border-[0.5px] border-[var(--hui-color-border-field,var(--hui-color-border-base-tertiary))] bg-[var(--hui-color-background-field,var(--hui-color-background-base-primary))] motion-safe:[transition:border-color_var(--hui-duration-fast)_var(--hui-ease-out),box-shadow_var(--hui-duration-fast)_var(--hui-ease-out)]",
+        "flex h-9 w-full min-w-0 items-stretch overflow-hidden shadow-[var(--hui-shadow-field)] rounded-[var(--hui-radius-2)] border-[0.5px] border-[var(--hui-color-border-field,var(--hui-color-border-base-tertiary))] bg-[var(--hui-color-background-field,var(--hui-color-background-base-primary))] motion-safe:[transition:border-color_var(--hui-duration-fast)_var(--hui-ease-out),box-shadow_var(--hui-duration-fast)_var(--hui-ease-out)]",
         "not-data-disabled:hover:border-[var(--hui-color-border-field-hover,var(--hui-color-border-base-secondary))]",
         "has-[input:focus]:border-[var(--hui-color-border-accent-emphasis)]! has-[input:focus]:shadow-[var(--hui-focus-ring-field)]",
         "data-invalid:border-[var(--hui-color-border-danger-emphasis)]! has-[input:focus]:data-invalid:shadow-[var(--hui-focus-ring-field-danger)]",
@@ -475,7 +475,7 @@ function QuantityFieldControl({ steppers = true, className, ...props }: Quantity
             onBlur={context.onInputBlur}
             onPaste={context.onPaste}
             className={cn(
-              "border-0 bg-transparent px-[var(--hui-space-3)] [font-size:var(--hui-font-size-regular)] [font-weight:var(--hui-font-weight-medium)] focus:not-read-only:bg-transparent data-disabled:bg-transparent",
+              "border-0 bg-transparent tabular-nums px-[var(--hui-space-3)] [font-size:var(--hui-font-size-regular)] [font-weight:var(--hui-font-weight-medium)] focus:not-read-only:bg-transparent data-disabled:bg-transparent",
               steppers
                 ? "border-x-[0.5px] border-x-[var(--hui-color-border-base-primary)] focus:border-x-[var(--hui-color-border-base-primary)] aria-invalid:border-x-[var(--hui-color-border-base-primary)] data-invalid:border-x-[var(--hui-color-border-base-primary)]"
                 : "text-start"

@@ -10,12 +10,12 @@ import { cn } from "@/lib/utils"
 // semantic step 4 backgrounds, so an alert inside a card or dialog informs
 // without competing with the primary action.
 const alertVariants = cva(
-  "relative grid w-full items-start gap-x-2 gap-y-0.5 rounded-[var(--hui-radius-2)] border-[0.5px] px-3.5 py-3 [font-size:var(--hui-font-size-control,13px)] [line-height:var(--hui-line-height-regular)] text-[var(--hui-color-foreground-base-primary)] has-data-[slot=alert-action]:grid-cols-[1fr_auto] has-[>svg]:grid-cols-[calc(var(--spacing)*4)_1fr] has-[>svg]:gap-x-2 has-[>svg]:has-data-[slot=alert-action]:grid-cols-[calc(var(--spacing)*4)_1fr_auto] [&>svg]:h-[1lh] [&>svg]:w-4",
+  "@container/alert relative grid w-full items-start gap-x-3 gap-y-1 rounded-[var(--hui-radius-3)] border-[0.5px] px-4 py-3.5 shadow-[var(--hui-shadow-feather)] [font-size:var(--hui-font-size-control,13px)] [line-height:var(--hui-line-height-regular)] text-[var(--hui-color-foreground-base-primary)] has-data-[slot=alert-action]:grid-cols-[minmax(0,1fr)_auto] has-[>svg]:grid-cols-[calc(var(--spacing)*4)_minmax(0,1fr)] has-[>svg]:gap-x-3 has-[>svg]:has-data-[slot=alert-action]:grid-cols-[calc(var(--spacing)*4)_minmax(0,1fr)_auto] [&>svg]:h-[1lh] [&>svg]:w-4",
   {
     variants: {
       variant: {
         default:
-          "border-[var(--hui-color-border-base-secondary)] bg-transparent [&>svg]:text-[var(--hui-color-foreground-base-secondary)]",
+          "border-[var(--hui-color-border-base-secondary)] bg-[var(--hui-color-background-panel)] [&>svg]:text-[var(--hui-color-foreground-base-secondary)]",
         info: "border-[var(--hui-accent-6)] bg-[var(--hui-accent-3)] [&>svg]:text-[var(--hui-color-foreground-accent-primary)]",
         success:
           "border-[var(--hui-success-6)] bg-[var(--hui-success-3)] [&>svg]:text-[var(--hui-color-foreground-success-primary-hover)]",
@@ -50,7 +50,7 @@ function AlertTitle({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
       data-slot="alert-title"
-      className={cn("font-medium [svg~&]:col-start-2", className)}
+      className={cn("[overflow-wrap:anywhere] text-balance font-semibold tracking-[-0.013em] [svg~&]:col-start-2", className)}
       {...props}
     />
   )
@@ -64,7 +64,7 @@ function AlertDescription({
     <div
       data-slot="alert-description"
       className={cn(
-        "flex flex-col gap-2.5 text-[var(--hui-color-foreground-base-secondary)] [[data-slot=alert]:not([class*=bg-transparent])_&]:text-[var(--hui-color-foreground-base-primary)] [svg~&]:col-start-2",
+        "[overflow-wrap:anywhere] text-pretty flex flex-col gap-2.5 text-[var(--hui-color-foreground-base-secondary)] [[data-slot=alert]:not([class*=bg-transparent])_&]:text-[var(--hui-color-foreground-base-primary)] [svg~&]:col-start-2",
         className
       )}
       {...props}
@@ -77,7 +77,7 @@ function AlertAction({ className, ...props }: React.ComponentProps<"div">) {
     <div
       data-slot="alert-action"
       className={cn(
-        "flex gap-1 max-sm:col-start-2 max-sm:mt-2 sm:row-start-1 sm:row-end-3 sm:self-center sm:[[data-slot=alert-description]~&]:col-start-2 sm:[[data-slot=alert-title]~&]:col-start-2 sm:[svg~&]:col-start-2 sm:[svg~[data-slot=alert-description]~&]:col-start-3 sm:[svg~[data-slot=alert-title]~&]:col-start-3",
+        "col-span-full mt-2 flex flex-wrap gap-1 [svg~&]:col-start-2 @sm/alert:col-start-2 @sm/alert:col-end-3 @sm/alert:row-start-1 @sm/alert:row-end-3 @sm/alert:mt-0 @sm/alert:self-center @sm/alert:[svg~&]:col-start-3 @sm/alert:[svg~&]:col-end-4",
         className
       )}
       {...props}
@@ -127,7 +127,7 @@ function AlertDialogPopup({
           <AlertDialogPrimitive.Popup
             data-slot="alert-dialog-popup"
             className={cn(
-              "row-start-2 grid w-full min-w-0 origin-top gap-0 border-[length:var(--hui-border-width-surface,1px)] border-[var(--hui-color-border-overlay)] bg-[var(--hui-color-background-overlay)] p-0 text-[var(--hui-color-foreground-base-primary)] shadow-[var(--hui-shadow-floating)] [transition:opacity_var(--hui-duration-normal)_var(--hui-ease-out)] motion-safe:[transition:scale_var(--hui-duration-normal)_var(--hui-ease-out),opacity_var(--hui-duration-normal)_var(--hui-ease-out),translate_var(--hui-duration-normal)_var(--hui-ease-out)] will-change-transform data-ending-style:opacity-0 data-starting-style:opacity-0 max-sm:max-h-[90dvh] max-sm:overflow-y-auto max-sm:rounded-t-[var(--hui-radius-dialog,var(--hui-radius-2))] max-sm:border-x-0 max-sm:border-b-0 max-sm:pb-[env(safe-area-inset-bottom)] max-sm:opacity-[calc(1-min(var(--nested-dialogs),1))] max-sm:data-ending-style:translate-y-4 max-sm:data-starting-style:translate-y-4 sm:max-w-[400px] sm:-translate-y-[calc(1.25rem*var(--nested-dialogs))] sm:scale-[calc(1-0.1*var(--nested-dialogs))] sm:rounded-[var(--hui-radius-dialog,var(--hui-radius-2))] sm:data-ending-style:scale-[0.97] sm:data-starting-style:scale-[0.97]",
+              "row-start-2 grid w-full min-w-0 origin-top gap-0 border-[length:var(--hui-border-width-surface,1px)] border-[var(--hui-color-border-overlay)] bg-[var(--hui-color-background-overlay)] p-0 text-[var(--hui-color-foreground-base-primary)] shadow-[var(--hui-shadow-overlay,var(--hui-shadow-floating))] [transition:opacity_var(--hui-duration-normal)_var(--hui-ease-out)] motion-safe:[transition:scale_var(--hui-duration-normal)_var(--hui-ease-out),opacity_var(--hui-duration-normal)_var(--hui-ease-out),translate_var(--hui-duration-normal)_var(--hui-ease-out)] will-change-transform data-ending-style:opacity-0 data-starting-style:opacity-0 max-sm:max-h-[90dvh] max-sm:overflow-y-auto max-sm:rounded-t-[var(--hui-radius-dialog,var(--hui-radius-2))] max-sm:border-x-0 max-sm:border-b-0 max-sm:pb-[env(safe-area-inset-bottom)] max-sm:opacity-[calc(1-min(var(--nested-dialogs),1))] max-sm:data-ending-style:translate-y-4 max-sm:data-starting-style:translate-y-4 sm:max-w-[400px] sm:-translate-y-[calc(1.25rem*var(--nested-dialogs))] sm:scale-[calc(1-0.1*var(--nested-dialogs))] sm:rounded-[var(--hui-radius-dialog,var(--hui-radius-2))] sm:data-ending-style:scale-[0.97] sm:data-starting-style:scale-[0.97]",
               "relative sm:data-nested:data-ending-style:translate-y-8 sm:data-nested:data-starting-style:translate-y-8",
               className
             )}
@@ -194,7 +194,7 @@ function AlertDialogTitle({
   return (
     <AlertDialogPrimitive.Title
       data-slot="alert-dialog-title"
-      className={cn("[font-size:var(--hui-font-size-large)] [line-height:var(--hui-line-height-large)] [letter-spacing:var(--hui-letter-spacing-large)] [font-weight:var(--hui-font-weight-medium)]", className)}
+      className={cn("[overflow-wrap:anywhere] text-balance [font-size:var(--hui-panel-title-size,18px)] [line-height:var(--hui-line-height-large)] [letter-spacing:-0.025em] [font-weight:var(--hui-font-weight-semibold)]", className)}
       {...props}
     />
   )
@@ -207,7 +207,7 @@ function AlertDialogDescription({
   return (
     <AlertDialogPrimitive.Description
       data-slot="alert-dialog-description"
-      className={cn("[font-size:var(--hui-font-size-control,13px)] [line-height:var(--hui-line-height-regular)] text-[var(--hui-color-foreground-base-secondary)]", className)}
+      className={cn("[overflow-wrap:anywhere] text-pretty [font-size:var(--hui-font-size-control,13px)] [line-height:var(--hui-line-height-regular)] text-[var(--hui-color-foreground-base-secondary)]", className)}
       {...props}
     />
   )

@@ -265,6 +265,7 @@ function Checkpoint({
     <div
       role="group"
       aria-label={label}
+      data-hui-ai=""
       data-slot="checkpoint"
       data-status={status}
       className={cn(
@@ -276,7 +277,7 @@ function Checkpoint({
     >
       <span className="flex min-w-0 shrink items-center gap-[var(--hui-space-3)]">
         <CheckpointIcon aria-hidden="true" className="size-3.5 shrink-0 text-[var(--hui-color-foreground-base-tertiary)]" />
-        <span className="min-w-0 truncate [font-weight:var(--hui-font-weight-medium)] text-[var(--hui-color-foreground-base-primary)]">
+        <span className="min-w-0 truncate [font-weight:var(--hui-font-weight-semibold)] text-[var(--hui-color-foreground-base-primary)]">
           {label}
         </span>
         {time && (
@@ -335,9 +336,10 @@ function CheckpointList({
   return (
     <section
       aria-labelledby={titleId}
+      data-hui-ai=""
       data-slot="checkpoint-list"
       className={cn(
-        "flex w-full min-w-0 flex-col overflow-hidden rounded-[var(--hui-radius-4)] border-[0.5px] border-[var(--hui-color-border-base-primary)] bg-[var(--hui-color-background-base-primary)] text-[var(--hui-color-foreground-base-primary)] shadow-[var(--hui-shadow-feather)]",
+        "flex w-full min-w-0 flex-col overflow-hidden rounded-[var(--hui-radius-4)] border-[0.5px] border-[var(--hui-color-border-base-secondary)] bg-[var(--hui-color-background-panel,var(--hui-color-background-base-primary))] text-[var(--hui-color-foreground-base-primary)] shadow-[var(--hui-shadow-soft)]",
         rowText,
         className
       )}
@@ -414,7 +416,7 @@ function CheckpointListRow({
         />
       </span>
       <div className="flex min-w-0 flex-1 flex-col">
-        <span className="min-w-0 truncate [font-weight:var(--hui-font-weight-medium)]" title={checkpoint.label}>
+        <span className="min-w-0 truncate [font-weight:var(--hui-font-weight-semibold)]" title={checkpoint.label}>
           {checkpoint.label}
         </span>
         {(checkpoint.description || checkpoint.time) && (

@@ -220,4 +220,4 @@ export function groupDigits(value: unknown, years = false): string {
  * the frame stays quiet instead of drawing a bright outline.
  */
 export const selectedChoice =
-  "border-[var(--hui-color-border-base-secondary)] bg-[var(--hui-color-background-neutral-primary)]";
+  "border-[var(--hui-accent-8)] bg-[var(--hui-accent-2)]";

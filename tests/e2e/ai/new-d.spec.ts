@@ -101,6 +101,23 @@ test.describe("Voice components", () => {
     expect(errors).toEqual([])
   })
 
+  test("A narrow Audio Player captures scrubbing outside the seek track", async ({ page }) => {
+    await page.setViewportSize({ width: 360, height: 760 })
+    await page.goto("/docs/ai/audio-player")
+    const preview = await mountPreview(page, "audio-player-demo", "audio-player")
+    const slider = preview.getByRole("slider", { name: "Seek" })
+    await expect(slider).toHaveAttribute("aria-valuemax", "14")
+    await slider.scrollIntoViewIfNeeded()
+    const rect = (await slider.boundingBox())!
+    await page.mouse.move(rect.x + 4, rect.y + rect.height / 2)
+    await page.mouse.down()
+    await page.mouse.move(rect.x + rect.width + 15, rect.y - 20, { steps: 4 })
+    await page.mouse.up()
+    await expect(slider).toHaveAttribute("aria-valuenow", "14")
+    await slider.press("Home")
+    await expect(slider).toHaveAttribute("aria-valuenow", "0")
+  })
+
   test("A controlled Audio Player toggles with Space on the scrub bar", async ({ page }) => {
     await page.goto("/docs/ai/audio-player", { waitUntil: "load" })
     const preview = await mountPreview(page, "audio-player-plain", "audio-player")

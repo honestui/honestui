@@ -96,11 +96,11 @@ interface OnboardingFirstRunProps {
   /** ISO date the page treats as today. */
   today?: string
   /** Called with each file someone adds. Upload it here. */
-  onFilesAdded?: (files: File[]) => void
+  onFilesAdded?: (files: File[]) => void | Promise<void>
   /** Called when a draft is sent for approval. */
-  onSend?: (document: FirstRunDocument) => void
+  onSend?: (document: FirstRunDocument) => void | Promise<void>
   /** Called when someone sends an invite from the checklist. */
-  onInvite?: (email: string) => void
+  onInvite?: (email: string) => void | Promise<void>
   className?: string
 }
 
@@ -213,7 +213,7 @@ const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
 /** Page-scoped colors, the same set the documents table uses. */
 const TOKENS =
-  "[--caution:#a85400] [--card:0_0_0_0.5px_rgb(0_0_0/0.06),0_1px_2px_rgb(0_0_0/0.03),0_16px_32px_-24px_rgb(0_0_0/0.12)] [--rule:rgb(0_0_0/0.08)] [--wash:#f5f5f6] [--hover-wash:#efeff1] [--tile-sheet:#ffffff] [--tab:#ffffff] [--sheet:#ffffff] [--sheet-edge:rgb(0_0_0/0.2)] [--sheet-line:rgb(0_0_0/0.15)] [--ghost:rgb(0_0_0/0.06)] [--ghost-edge:rgb(0_0_0/0.12)] [--hover:color-mix(in_oklch,var(--hui-color-foreground-base-primary)_3.5%,var(--hui-color-background-base-primary))] [--picked:color-mix(in_oklch,var(--hui-color-background-accent-emphasis)_8%,var(--hui-color-background-base-primary))] dark:[--caution:#ffb454] dark:[--card:inset_0_0_0_0.5px_rgb(255_255_255/0.08)] dark:[--rule:rgb(255_255_255/0.09)] dark:[--wash:#1e1e20] dark:[--hover-wash:#222225] dark:[--tile-sheet:#2a2a2d] dark:[--tab:#1e1e20] dark:[--sheet:#1d1d1f] dark:[--sheet-edge:rgb(255_255_255/0.22)] dark:[--sheet-line:rgb(255_255_255/0.16)] dark:[--ghost:rgb(255_255_255/0.08)] dark:[--ghost-edge:rgb(255_255_255/0.18)] dark:[--hover:color-mix(in_oklch,var(--hui-color-foreground-base-primary)_4.5%,var(--hui-color-background-base-primary))] dark:[--picked:color-mix(in_oklch,var(--hui-color-background-accent-emphasis)_16%,var(--hui-color-background-base-primary))]"
+  "[--caution:#a85400] [--card:0_0_0_1px_rgb(15_23_42/0.08),0_2px_4px_rgb(15_23_42/0.04),0_16px_32px_-24px_rgb(15_23_42/0.18)] [--rule:rgb(0_0_0/0.08)] [--wash:#f5f5f6] [--hover-wash:#efeff1] [--tile-sheet:#ffffff] [--tab:#ffffff] [--sheet:#ffffff] [--sheet-edge:rgb(0_0_0/0.2)] [--sheet-line:rgb(0_0_0/0.15)] [--ghost:rgb(0_0_0/0.06)] [--ghost-edge:rgb(0_0_0/0.12)] [--hover:color-mix(in_oklch,var(--hui-color-foreground-base-primary)_3.5%,var(--hui-color-background-base-primary))] [--picked:color-mix(in_oklch,var(--hui-color-background-accent-emphasis)_8%,var(--hui-color-background-base-primary))] dark:[--caution:#ffb454] dark:[--card:inset_0_0_0_1px_rgb(255_255_255/0.1),0_4px_12px_-4px_rgb(0_0_0/0.28)] dark:[--rule:rgb(255_255_255/0.09)] dark:[--wash:#1e1e20] dark:[--hover-wash:#222225] dark:[--tile-sheet:#2a2a2d] dark:[--tab:#1e1e20] dark:[--sheet:#1d1d1f] dark:[--sheet-edge:rgb(255_255_255/0.22)] dark:[--sheet-line:rgb(255_255_255/0.16)] dark:[--ghost:rgb(255_255_255/0.08)] dark:[--ghost-edge:rgb(255_255_255/0.18)] dark:[--hover:color-mix(in_oklch,var(--hui-color-foreground-base-primary)_4.5%,var(--hui-color-background-base-primary))] dark:[--picked:color-mix(in_oklch,var(--hui-color-background-accent-emphasis)_16%,var(--hui-color-background-base-primary))]"
 
 const SECONDARY = "text-[13px] leading-5 text-pretty text-[var(--hui-color-foreground-base-secondary)]"
 const COLUMNS = "grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 sm:grid-cols-[minmax(0,1fr)_9rem_4.5rem_6rem] xl:grid-cols-[minmax(0,1fr)_9rem_4.5rem_5rem_6rem]"
@@ -460,6 +460,11 @@ export function OnboardingFirstRun({
   const [arrived, setArrived] = React.useState<string | null>(null)
   const [view, setView] = React.useState<View>("all")
   const [dragging, setDragging] = React.useState(false)
+  const [adding, setAdding] = React.useState(false)
+  const [sending, setSending] = React.useState<string | null>(null)
+  const [sendError, setSendError] = React.useState<string | null>(null)
+  const [invitingNow, setInvitingNow] = React.useState(false)
+  const uploaded = React.useRef(new Map<string, string>())
   const [dropError, setDropError] = React.useState<string | null>(null)
   const [done, setDone] = React.useState<StepId[]>([])
   const [inviting, setInviting] = React.useState(false)
@@ -520,22 +525,33 @@ export function OnboardingFirstRun({
     setAnnouncement(`Added the sample, ${sample.name}, to In review. It is waiting on ${first(sample.approvals.find((a) => a.state === "waiting")?.name ?? "")}.`)
   }
 
-  function addFiles(list: FileList | File[] | null) {
+  async function addFiles(list: FileList | File[] | null) {
     const files = Array.from(list ?? [])
-    if (files.length === 0) return
-    const good = files.filter((file) => ACCEPTED.test(file.name) && file.size <= MAX_SIZE)
-    const bad = files.filter((file) => !good.includes(file))
-    if (bad.length > 0) {
-      const big = bad.find((file) => file.size > MAX_SIZE)
-      setDropError(
-        big
-          ? `${big.name} is ${formatSize(big.size)}. The limit is 25 MB.`
-          : `${bad[0].name} is not a PDF or Word file. Export it as a PDF and try again.`
-      )
-    } else {
-      setDropError(null)
+    if (adding || !files.length) return
+    const accepted = new Map<string, File>()
+    const skipped: string[] = []
+    for (const file of files) {
+      const key = JSON.stringify([file.name, file.size, file.lastModified])
+      if (!ACCEPTED.test(file.name)) skipped.push(`${file.name} is not a PDF or Word file.`)
+      else if (!file.size) skipped.push(`${file.name} is empty.`)
+      else if (file.size > MAX_SIZE) skipped.push(`${file.name} is ${formatSize(file.size)}. The limit is 25 MB.`)
+      else if (uploaded.current.has(key) || accepted.has(key)) skipped.push(`${file.name} has already been added.`)
+      else accepted.set(key, file)
     }
-    if (good.length === 0) return
+    setDropError(skipped.length > 1 ? `${skipped[0]} Skipped ${skipped.length} files in total.` : skipped[0] ?? null)
+    const good = Array.from(accepted.values())
+    if (!good.length) return
+    if (onFilesAdded) {
+      setAdding(true)
+      try {
+        await onFilesAdded(good)
+      } catch {
+        setDropError("Couldn’t upload the files. Choose them again to retry.")
+        return
+      } finally {
+        setAdding(false)
+      }
+    }
     const added = good.map((file) => {
       counter.current += 1
       const { name, kind } = fromFile(file.name)
@@ -550,12 +566,12 @@ export function OnboardingFirstRun({
         size: file.size,
       }
     })
+    Array.from(accepted.keys()).forEach((key, index) => uploaded.current.set(key, added[index].id))
     setDocs((current) => [...added, ...current])
-    if (!reduce) setUploading((current) => ({ ...current, ...Object.fromEntries(added.map((doc) => [doc.id, 6])) }))
+    if (!onFilesAdded && !reduce) setUploading((current) => ({ ...current, ...Object.fromEntries(added.map((doc) => [doc.id, 6])) }))
     setArrived(added[0].id)
     setView("all")
     tick("add")
-    onFilesAdded?.(good)
     setAnnouncement(`Added ${added.length === 1 ? added[0].name : `${added.length} documents`} to Draft.`)
   }
 
@@ -583,31 +599,36 @@ export function OnboardingFirstRun({
     setAnnouncement(`Added ${template.name} to Draft. ${template.approvers.map(first).join(", then ")} will approve it once you send it.`)
   }
 
-  function send(id: string) {
-    let sent: FirstRunDocument | undefined
-    setDocs((list) =>
-      list.map((doc) => {
-        if (doc.id !== id) return doc
-        sent = {
-          ...doc,
-          stage: "In review",
-          updated: today,
-          approvals: doc.approvals.map((approval, index) => ({
-            ...approval,
-            state: index === 0 ? "waiting" : "queued",
-            since: index === 0 ? today : undefined,
-          })),
-        }
-        return sent
-      })
-    )
+  async function send(id: string) {
+    const doc = docs.find((item) => item.id === id)
+    if (!doc || doc.stage !== "Draft" || sending) return
+    if (!doc.approvals.length) {
+      setSendError("Add an approver before sending this draft.")
+      return
+    }
+    setSending(id)
+    setSendError(null)
+    try {
+      await onSend?.(doc)
+    } catch {
+      setSendError(`Couldn’t send ${doc.name}. It’s still in Draft. Try again.`)
+      return
+    } finally {
+      setSending(null)
+    }
+    setDocs((list) => list.map((item) => item.id !== id ? item : {
+      ...item,
+      stage: "In review",
+      updated: today,
+      approvals: item.approvals.map((approval, index) => ({
+        ...approval,
+        state: index === 0 ? "waiting" : "queued",
+        since: index === 0 ? today : undefined,
+      })),
+    }))
     setArrived(id)
     tick("send")
-    const doc = docs.find((item) => item.id === id)
-    if (doc) {
-      onSend?.(doc)
-      setAnnouncement(`Sent ${doc.name} for approval. It moved to In review, waiting on ${first(doc.approvals[0]?.name ?? "")}.`)
-    }
+    setAnnouncement(`Sent ${doc.name} for approval. It moved to In review, waiting on ${first(doc.approvals[0].name)}.`)
   }
 
   function remind(id: string) {
@@ -619,25 +640,39 @@ export function OnboardingFirstRun({
   }
 
   function remove(id: string) {
+    for (const [key, documentId] of uploaded.current) {
+      if (documentId === id) uploaded.current.delete(key)
+    }
+    setSendError(null)
     const doc = docs.find((item) => item.id === id)
     setDocs((list) => list.filter((item) => item.id !== id))
     if (doc) setAnnouncement(`Removed ${doc.sample ? "the sample" : doc.name}.`)
   }
 
-  function sendInvite(event: React.FormEvent) {
+  async function sendInvite(event: React.FormEvent) {
     event.preventDefault()
+    if (invitingNow) return
     const value = inviteEmail.trim().toLowerCase()
     if (!value || !EMAIL_PATTERN.test(value)) {
       setInviteError(value ? "That email is missing an @ or a domain." : "Enter their work email.")
       inviteRef.current?.focus()
       return
     }
+    setInviteError(null)
+    setInvitingNow(true)
+    try {
+      await onInvite?.(value)
+    } catch {
+      setInviteError("Couldn’t send the invite. Check the address and try again.")
+      return
+    } finally {
+      setInvitingNow(false)
+    }
     setInvited(value)
     setInviting(false)
     setInviteEmail("")
     setInviteError(null)
     tick("invite")
-    onInvite?.(value)
     setAnnouncement(`Invite sent to ${value}.`)
   }
 
@@ -750,7 +785,7 @@ export function OnboardingFirstRun({
         <div className="flex items-center justify-end sm:justify-start">
           <span className="flex items-center gap-0.5">
             {doc.stage === "Draft" && !isUploading && (
-              <Button variant="outline" size="sm" onClick={() => send(doc.id)} className="max-sm:px-2">
+              <Button variant="outline" size="sm" disabled={Boolean(sending)} aria-busy={sending === doc.id} onClick={() => send(doc.id)} className="max-sm:px-2">
                 <SendIcon aria-hidden="true" />
                 <span className="max-sm:sr-only">Send</span>
                 <span className="sr-only"> {doc.name} for approval</span>
@@ -773,6 +808,7 @@ export function OnboardingFirstRun({
                 size="icon-sm"
                 aria-label={doc.sample ? "Remove the sample" : `Remove ${doc.name}`}
                 className="text-[var(--hui-color-foreground-base-secondary)] opacity-0 group-hover/row:opacity-100 focus-visible:opacity-100 pointer-coarse:opacity-100"
+                disabled={sending === doc.id}
                 onClick={() => remove(doc.id)}
               >
                 <XIcon aria-hidden="true" />
@@ -949,7 +985,7 @@ export function OnboardingFirstRun({
               Send <span className="text-[var(--hui-color-foreground-base-primary)]">{draft.name}</span> to {first(draft.approvals[0]?.name ?? "")}
               {draft.approvals.length > 1 ? ` and ${first(draft.approvals[1].name)}` : ""}.
             </p>
-            <Button variant="outline" size="sm" className="mt-3" onClick={() => send(draft.id)}>
+            <Button variant="outline" size="sm" className="mt-3" disabled={Boolean(sending)} onClick={() => send(draft.id)}>
               <SendIcon aria-hidden="true" />
               Send for approval
             </Button>
@@ -983,6 +1019,7 @@ export function OnboardingFirstRun({
           type="email"
           autoComplete="email"
           placeholder="tomas@harrow.co"
+          readOnly={invitingNow}
           value={inviteEmail}
           onChange={(event) => {
             setInviteEmail(event.target.value)
@@ -992,16 +1029,16 @@ export function OnboardingFirstRun({
           aria-describedby={inviteError ? inviteErrorId : undefined}
         />
         {inviteError && (
-          <p id={inviteErrorId} className="flex gap-1.5 text-[13px] leading-5 text-[var(--hui-color-foreground-danger-primary)]">
+          <p role="alert" id={inviteErrorId} className="flex gap-1.5 text-[13px] leading-5 text-[var(--hui-color-foreground-danger-primary)]">
             <CircleAlertIcon aria-hidden="true" className="mt-0.5 size-3.5 shrink-0" />
             {inviteError}
           </p>
         )}
         <span className="flex gap-1.5">
-          <Button type="submit" size="sm" variant="outline">
-            Send invite
+          <Button type="submit" size="sm" variant="outline" disabled={invitingNow}>
+            {invitingNow ? "Sending…" : "Send invite"}
           </Button>
-          <Button type="button" size="sm" variant="ghost" onClick={() => setInviting(false)}>
+          <Button type="button" size="sm" variant="ghost" disabled={invitingNow} onClick={() => setInviting(false)}>
             Cancel
           </Button>
         </span>
@@ -1163,7 +1200,7 @@ export function OnboardingFirstRun({
               Everything moving through {workspace}, from first draft to signature.
             </p>
           </div>
-          <Button onClick={() => fileRef.current?.click()} className="max-sm:px-3">
+          <Button disabled={adding} onClick={() => fileRef.current?.click()} className="max-sm:px-3">
             <PlusIcon aria-hidden="true" />
             New document
           </Button>
@@ -1210,6 +1247,9 @@ export function OnboardingFirstRun({
               </TabsList>
             </Tabs>
 
+            {sending && <p role="status" className={SECONDARY}>Sending for approval…</p>}
+            {sendError && <p role="alert" className="mt-3 text-sm text-[var(--hui-color-foreground-danger-primary)] [overflow-wrap:anywhere]">{sendError}</p>}
+
             {/* The drop zone sits where new rows will appear. */}
             <div
               className={cn(
@@ -1245,12 +1285,13 @@ export function OnboardingFirstRun({
                 <Button
                   variant="outline"
                   size="sm"
+                  disabled={adding}
                   aria-describedby={dropHintId}
                   onClick={() => fileRef.current?.click()}
                   className="max-sm:flex-1"
                 >
                   <UploadIcon aria-hidden="true" />
-                  Choose files
+                  {adding ? "Uploading…" : "Choose files"}
                 </Button>
               </div>
               {dropError && (
@@ -1260,7 +1301,7 @@ export function OnboardingFirstRun({
                   className="flex w-full items-start gap-1.5 text-[13px] leading-5 text-[var(--hui-color-foreground-danger-primary)]"
                 >
                   <CircleAlertIcon aria-hidden="true" className="mt-0.5 size-3.5 shrink-0" />
-                  <span className="min-w-0 flex-1">{dropError}</span>
+                  <span className="min-w-0 flex-1 [overflow-wrap:anywhere]">{dropError}</span>
                   <button
                     type="button"
                     className="shrink-0 cursor-pointer rounded-[6px] text-[var(--hui-color-foreground-base-secondary)] underline-offset-2 outline-none hover:underline focus-visible:[outline:var(--hui-focus-ring)]"

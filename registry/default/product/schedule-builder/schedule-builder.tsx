@@ -274,7 +274,7 @@ function ScheduleBuilder({
         data-invalid={error ? "" : undefined}
         aria-labelledby={props["aria-label"] || props["aria-labelledby"] ? undefined : `${id}-summary-label`}
         className={cn(
-          "@container flex w-full min-w-0 flex-col overflow-hidden rounded-[var(--hui-radius-2)] border-[0.5px] border-[var(--hui-color-border-base-primary)] bg-[var(--hui-color-background-base-primary)] text-[var(--hui-color-foreground-base-primary)]",
+          "@container flex w-full min-w-0 flex-col overflow-hidden rounded-[var(--hui-radius-3)] shadow-[var(--hui-shadow-soft)] border-[0.5px] border-[var(--hui-color-border-base-secondary)] bg-[var(--hui-color-background-base-primary)] text-[var(--hui-color-foreground-base-primary)]",
           "[&>*+*]:border-t-[0.5px] [&>*+*]:border-t-[var(--hui-color-border-base-primary)]",
           className
         )}
@@ -297,6 +297,7 @@ function ScheduleBuilder({
 /* -------------------------------------------------------------------------- */
 
 function Row({
+  fillNarrow = false,
   label,
   labelId,
   alignStart = false,
@@ -304,6 +305,7 @@ function Row({
 }: {
   label: string
   labelId: string
+  fillNarrow?: boolean
   alignStart?: boolean
   children: React.ReactNode
 }) {
@@ -311,6 +313,7 @@ function Row({
     <div
       className={cn(
         "flex min-w-0 max-w-full flex-wrap items-center gap-x-[var(--hui-space-3)] gap-y-[var(--hui-space-2)]",
+        fillNarrow && "@max-sm:w-full",
         alignStart && "flex-1 basis-80 items-start"
       )}
     >
@@ -478,7 +481,7 @@ function ScheduleBuilderControls({ className, ...props }: React.ComponentProps<"
       )}
 
       {schedule.kind === "weekly" && (
-        <Row label={labels.on} labelId={`${id}-days`}>
+        <Row fillNarrow label={labels.on} labelId={`${id}-days`}>
           <ToggleGroup
             multiple
             aria-labelledby={`${id}-days`}
@@ -489,14 +492,14 @@ function ScheduleBuilderControls({ className, ...props }: React.ComponentProps<"
               // A weekly schedule needs at least one day; the last one stays pressed.
               if (days.length > 0) update({ ...schedule, days: [...days].sort((a, b) => a - b) })
             }}
-            className="max-w-full flex-wrap"
+            className="grid w-full max-w-full grid-cols-7 @sm:w-fit"
           >
             {WEEK_ORDER.map((day) => (
               <Toggle
                 key={day}
                 value={String(day)}
                 aria-label={formatWeekday(day, locale)}
-                className="min-w-8 px-[var(--hui-space-2)] @sm:min-w-10"
+                className="min-h-8 min-w-0 px-0 @sm:min-w-10 @sm:px-[var(--hui-space-2)]"
               >
                 <span aria-hidden="true" className="@max-sm:hidden">{formatWeekday(day, locale, "short")}</span>
                 <span aria-hidden="true" className="@sm:hidden">{formatWeekday(day, locale, "narrow")}</span>
@@ -588,7 +591,7 @@ function ScheduleBuilderSummary({ className, ...props }: React.ComponentProps<"d
           id={`${id}-error`}
           role="status"
           className={cn(
-            "m-0 flex min-w-0 flex-1 basis-48 items-start gap-[var(--hui-space-2)] [font-weight:var(--hui-font-weight-medium)]",
+            "m-0 flex min-w-0 flex-1 basis-48 items-start gap-[var(--hui-space-2)] [font-weight:var(--hui-font-weight-semibold)]",
             bodyText
           )}
         >
@@ -679,7 +682,7 @@ function ScheduleBuilderPreview({ className, ...props }: React.ComponentProps<"d
       <div className="flex min-h-12 flex-wrap items-center justify-between gap-x-[var(--hui-space-4)] gap-y-[var(--hui-space-2)] px-[var(--hui-space-5)] py-[var(--hui-space-3)]">
         <span
           id={`${id}-runs`}
-          className={cn("[font-weight:var(--hui-font-weight-medium)]", labelText)}
+          className={cn("[font-weight:var(--hui-font-weight-semibold)]", labelText)}
         >
           {labels.nextRuns(runCount)}
         </span>
@@ -732,7 +735,7 @@ function ScheduleBuilderPreview({ className, ...props }: React.ComponentProps<"d
                     {dateFormat.format(run.date)}
                     {yearFormat.format(run.date) !== thisYear && `, ${yearFormat.format(run.date)}`}
                   </span>
-                  <span className="flex min-w-0 items-center gap-[var(--hui-space-2)] text-[var(--hui-color-foreground-base-primary)] [font-weight:var(--hui-font-weight-medium)] @max-sm:hidden">
+                  <span className="flex min-w-0 items-center gap-[var(--hui-space-2)] text-[var(--hui-color-foreground-base-primary)] [font-weight:var(--hui-font-weight-semibold)] @max-sm:hidden">
                     {timeFormat.format(run.date)}
                     {run.shifted && (
                       <span

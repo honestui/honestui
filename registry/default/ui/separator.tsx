@@ -24,6 +24,7 @@ function Separator({
       data-size={size}
       data-variant={variant}
       orientation={orientation}
+      aria-hidden={props.role === "presentation" || props.role === "none" ? true : undefined}
       className={cn(
         "m-0 shrink-0 cursor-default border-0",
         variant === "primary" &&

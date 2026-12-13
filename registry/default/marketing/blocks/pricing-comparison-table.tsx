@@ -176,7 +176,7 @@ export function PricingComparisonTable({
   const [open, setOpen] = React.useState<Record<string, boolean>>({})
   const [hovered, setHovered] = React.useState<number | null>(null)
   const recommendedIndex = plans.findIndex((plan) => plan.recommended)
-  const [mobilePlan, setMobilePlan] = React.useState(Math.max(recommendedIndex, 0))
+  const [selection, setMobilePlan] = React.useState(Math.max(recommendedIndex, 0))
 
   const money = React.useMemo(
     () =>
@@ -188,23 +188,26 @@ export function PricingComparisonTable({
     [currency, locale]
   )
 
+  const mobilePlan = Math.min(selection, plans.length - 1)
   const isOpen = (label: string) => open[label] ?? true
   const switchId = React.useId()
   const [onlyDifferences, setOnlyDifferences] = React.useState(false)
+  if (!plans.length) return null
   const differs = (values: ComparisonValue[]) =>
     values.slice(0, plans.length).some((value) => value !== values[0])
   const sameCount = groups.reduce(
     (sum, group) => sum + group.rows.filter((row) => !differs(row.values)).length,
     0
   )
-  const shownGroups = onlyDifferences
+  const filterable = differencesToggle && sameCount > 0 && plans.length > 1 && groups.some((group) => group.rows.some((row) => differs(row.values)))
+  const shownGroups = filterable && onlyDifferences
     ? groups
         .map((group) => ({ ...group, rows: group.rows.filter((row) => differs(row.values)) }))
         .filter((group) => group.rows.length > 0)
     : groups
 
   const differencesSwitch = (where: string) =>
-    differencesToggle && sameCount > 0 ? (
+    filterable ? (
       <label
         htmlFor={`${switchId}-${where}`}
         className="flex w-fit cursor-pointer items-center gap-3 text-[0.9375rem] leading-6 tracking-[-0.008em] text-(--mkt-ink) [font-weight:500]"
@@ -243,14 +246,15 @@ export function PricingComparisonTable({
               <span className="flex flex-col items-start gap-3 pb-5">
                 {differencesSwitch("full")}
                 <span className="mkt-meta block min-h-5 tabular-nums" aria-live="polite">
-                  {onlyDifferences ? `${sameCount} shared rows hidden` : ""}
+                  {filterable && onlyDifferences ? `${sameCount} shared rows hidden` : ""}
                 </span>
               </span>
             </td>
           )}
           {columns.map((column) => {
             const plan = plans[column]
-            const price = billing === "yearly" ? plan.yearly : plan.monthly
+            const annual = plan.monthly === undefined || (billing === "yearly" && plan.yearly !== undefined)
+            const price = annual ? plan.yearly : plan.monthly
             return (
               <th
                 key={plan.name}
@@ -274,7 +278,7 @@ export function PricingComparisonTable({
                     </span>
                   )}
                 </span>
-                <span className="mt-3 flex items-baseline gap-1.5">
+                <span className="mt-3 flex flex-wrap items-baseline gap-x-1.5">
                   <span className="text-[clamp(1.875rem,1.5rem+1vw,2.5rem)] leading-[1.1] tracking-[-0.045em] text-(--mkt-ink) tabular-nums [font-weight:500]">
                     {price !== undefined ? money.format(price) : plan.quote}
                   </span>
@@ -285,14 +289,14 @@ export function PricingComparisonTable({
                 <span className="mkt-meta mt-1 block min-h-5 truncate tabular-nums" aria-live="polite">
                   {price === undefined
                     ? "Billed yearly, by contract"
-                    : billing === "yearly"
+                    : annual
                       ? `${money.format(price * 12)} a year`
                       : "Billed monthly"}
                 </span>
                 <Button
                   size="lg"
                   variant={plan.recommended ? "default" : "outline"}
-                  className="mt-5 w-full [font-size:0.9375rem]"
+                  className="mt-5 h-auto min-h-11 w-full whitespace-normal px-2 py-2 text-center [font-size:0.9375rem] [overflow-wrap:anywhere]"
                   render={<a href={plan.action.href} />}
                 >
                   {plan.action.label}
@@ -304,9 +308,9 @@ export function PricingComparisonTable({
         </tr>
       </thead>
 
-      {shownGroups.map((group) => {
+      {shownGroups.map((group, groupIndex) => {
         const expanded = isOpen(group.label)
-        const rowsId = `${baseId}-${variant}-${group.label}`
+        const rowsId = `${baseId}-${variant}-${groupIndex}`
         return (
           <React.Fragment key={group.label}>
             <tbody>
@@ -396,16 +400,16 @@ export function PricingComparisonTable({
               if (value[0] !== undefined) setMobilePlan(Number(value[0]))
             }}
             size="lg"
-            className="mb-2 grid w-full"
-            style={{ gridTemplateColumns: `repeat(${plans.length}, minmax(0, 1fr))` }}
+            className="mb-2 grid w-full overflow-x-auto"
+            style={{ gridTemplateColumns: `repeat(${plans.length}, minmax(5rem, 1fr))` }}
           >
             {plans.map((plan, index) => (
-              <ToggleGroupItem key={plan.name} value={String(index)} className="w-full">
+              <ToggleGroupItem key={plan.name} value={String(index)} className="h-auto min-h-11 w-full whitespace-normal [overflow-wrap:anywhere]">
                 {plan.name}
               </ToggleGroupItem>
             ))}
           </ToggleGroup>
-          {differencesToggle && sameCount > 0 && (
+          {filterable && (
             <div className="mt-5 mb-6 flex items-center justify-between gap-4">
               {differencesSwitch("single")}
               {onlyDifferences && (

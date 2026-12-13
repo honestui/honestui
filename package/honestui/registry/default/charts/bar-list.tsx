@@ -139,7 +139,7 @@ export function BarList<TData extends Record<string, unknown>>({
   if (isLoading) {
     return (
       <div
-        data-chart={chartId}
+        data-hui-chart="bar-list" data-chart={chartId}
         className={`relative flex flex-col gap-1.5 text-xs ${className ?? ""}`}
         aria-busy
       >
@@ -147,10 +147,10 @@ export function BarList<TData extends Record<string, unknown>>({
         {Array.from({ length: loadingRows }, (_, index) => (
           <div key={index} className={`flex items-center gap-4 ${ROW_HEIGHT}`}>
             <div
-              className="bg-foreground/5 h-full rounded-[3px]"
+              className="bg-foreground/5 h-full rounded-[5px]"
               style={{ width: `${88 - ((index * 17) % 56)}%` }}
             />
-            <div className="bg-foreground/5 ml-auto h-2 w-8 rounded-[3px]" />
+            <div className="bg-foreground/5 ml-auto h-2 w-8 rounded-[5px]" />
           </div>
         ))}
         <div className="pointer-events-none absolute inset-0 z-20 flex items-center justify-center">
@@ -160,11 +160,11 @@ export function BarList<TData extends Record<string, unknown>>({
             initial={shouldReduceMotion ? false : { opacity: 0, scale: 0.92 }}
             animate={{ opacity: 1, scale: 1 }}
             transition={{ duration: 0.25, ease: "easeOut" }}
-            className="text-primary bg-background flex items-center justify-center gap-2 rounded-md border px-2 py-0.5 text-sm"
+            className="text-foreground bg-background flex items-center justify-center gap-2 rounded-full border border-border px-3.5 py-2 text-xs font-medium shadow-[var(--hui-shadow-soft,0_2px_6px_#0001)]"
           >
             <div
               aria-hidden
-              className={`border-border border-t-primary h-3 w-3 rounded-full border ${shouldReduceMotion ? "" : "animate-spin"}`}
+              className={`border-border border-t-[var(--hui-accent-9,currentColor)] size-3.5 rounded-full border-2 ${shouldReduceMotion ? "" : "animate-spin"}`}
             />
             <span>Loading</span>
           </motion.div>
@@ -174,7 +174,7 @@ export function BarList<TData extends Record<string, unknown>>({
   }
 
   return (
-    <div data-chart={chartId} className={`relative flex flex-col gap-1.5 text-xs ${className ?? ""}`}>
+    <div data-hui-chart="bar-list" data-chart={chartId} className={`relative flex flex-col gap-1.5 text-xs ${className ?? ""}`}>
       <style dangerouslySetInnerHTML={{ __html: css }} />
       {header}
       <ul aria-label={ariaLabel ?? defaultAriaLabel} className="m-0 flex list-none flex-col gap-1.5 p-0">
@@ -186,7 +186,7 @@ export function BarList<TData extends Record<string, unknown>>({
           const bar = (
             <motion.span
               aria-hidden
-              className={`absolute inset-y-0 left-0 ${variant === "track" ? "rounded-full" : "rounded-[3px]"}`}
+              className={`absolute inset-y-0 start-0 motion-safe:transition-opacity ${isDimmed ? "opacity-40 group-hover:opacity-75" : ""} ${variant === "track" ? "rounded-full" : "rounded-[5px]"}`}
               style={{ background: barFill(row.colorKey, row.colorsCount, variant) }}
               initial={animate ? { width: 0 } : false}
               animate={{ width: `${width}%` }}
@@ -204,11 +204,11 @@ export function BarList<TData extends Record<string, unknown>>({
                   <Icon />
                 </span>
               )}
-              <span className="text-foreground truncate">{row.label}</span>
+              <span className={isDimmed ? "text-muted-foreground truncate" : "text-foreground truncate font-medium"}>{row.label}</span>
             </span>
           );
           const value = (
-            <span className="text-foreground shrink-0 font-mono font-medium tabular-nums">
+            <span className={`shrink-0 font-semibold tabular-nums ${isDimmed ? "text-muted-foreground" : "text-foreground"}`}>
               {format(row.value)}
             </span>
           );
@@ -234,10 +234,8 @@ export function BarList<TData extends Record<string, unknown>>({
                 {value}
               </>
             );
-          const rowClass = `flex w-full items-center gap-4 rounded-[3px] text-left transition-opacity ${
+          const rowClass = `group flex w-full items-center gap-4 rounded-[5px] text-start ${
             variant === "track" ? "py-1" : "py-0"
-          } ${
-            isDimmed ? "opacity-30 hover:opacity-60" : ""
           }`;
           const interactiveClass =
             "cursor-pointer border-0 bg-transparent px-0 text-inherit outline-none hover:[&_[aria-hidden].absolute]:brightness-95 dark:hover:[&_[aria-hidden].absolute]:brightness-125 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current";

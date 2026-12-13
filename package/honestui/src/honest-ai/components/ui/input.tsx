@@ -31,7 +31,7 @@ function Input({
       <InputPrimitive
         data-slot="input"
         className={cn(
-          "m-0 box-border h-[calc(var(--hui-density-control-height,36px)-2px)] w-full min-w-0 rounded-none border-0 bg-transparent pe-[var(--hui-field-padding-inline,var(--hui-space-3))] ps-[var(--hui-field-padding-inline,var(--hui-space-3))] text-[var(--hui-color-foreground-base-primary)] outline-none [font-size:var(--hui-font-size-control,13px)] [font-weight:var(--hui-font-weight-regular)] [letter-spacing:var(--hui-letter-spacing-control,-0.003em)] [line-height:var(--hui-line-height-control,16px)] placeholder:text-[var(--hui-color-foreground-base-tertiary)] placeholder:[font-size:var(--hui-font-size-control,13px)] placeholder:[font-weight:var(--hui-font-weight-regular)] placeholder:[letter-spacing:var(--hui-letter-spacing-control,-0.003em)] placeholder:[line-height:var(--hui-line-height-control,16px)] data-disabled:cursor-not-allowed data-disabled:text-[var(--hui-color-foreground-base-tertiary)]",
+          "m-0 box-border h-[calc(var(--hui-density-control-height,36px)-2px)] w-full min-w-0 rounded-none border-0 bg-transparent pe-[var(--hui-field-padding-inline,var(--hui-space-3))] ps-[var(--hui-field-padding-inline,var(--hui-space-3))] text-[var(--hui-color-foreground-base-primary)] outline-none [font-size:max(var(--hui-entry-min-size,0px),var(--hui-font-size-control,13px))] [font-weight:var(--hui-font-weight-regular)] [letter-spacing:var(--hui-letter-spacing-control,-0.003em)] [line-height:var(--hui-line-height-control,16px)] placeholder:text-[var(--hui-color-foreground-base-tertiary)] placeholder:[font-size:max(var(--hui-entry-min-size,0px),var(--hui-font-size-control,13px))] placeholder:[font-weight:var(--hui-font-weight-regular)] placeholder:[letter-spacing:var(--hui-letter-spacing-control,-0.003em)] placeholder:[line-height:var(--hui-line-height-control,16px)] data-disabled:cursor-not-allowed data-disabled:text-[var(--hui-color-foreground-base-tertiary)]",
           size === "sm" &&
             "h-[calc(var(--hui-control-height-sm,var(--hui-space-8))-2px)]",
           size === "lg" && "h-[calc(var(--hui-control-height-lg,44px)-2px)]",
@@ -40,7 +40,7 @@ function Input({
           // A file input does not center its text, so the line height is set
           // to the input height for each size.
           props.type === "file" &&
-            "cursor-pointer text-[var(--hui-color-foreground-base-secondary)] [line-height:calc(var(--hui-density-control-height,36px)-2px)] file:me-3 file:h-full file:cursor-pointer file:border-0 file:bg-transparent file:p-0 file:[font-size:var(--hui-font-size-control,13px)] file:[line-height:inherit] file:font-medium file:text-[var(--hui-color-foreground-base-primary)]",
+            "cursor-pointer text-[var(--hui-color-foreground-base-secondary)] [line-height:calc(var(--hui-density-control-height,36px)-2px)] file:me-3 file:h-full file:cursor-pointer file:border-0 file:bg-transparent file:p-0 file:[font-size:max(var(--hui-entry-min-size,0px),var(--hui-font-size-control,13px))] file:[line-height:inherit] file:font-medium file:text-[var(--hui-color-foreground-base-primary)]",
           props.type === "file" &&
             size === "sm" &&
             "[line-height:calc(var(--hui-control-height-sm,var(--hui-space-8))-2px)]",

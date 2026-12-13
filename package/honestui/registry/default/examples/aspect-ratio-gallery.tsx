@@ -15,9 +15,9 @@ export default function AspectRatioGallery() {
       {photos.map((photo) => (
         <li key={photo.id}>
           {/* Mixed source sizes crop to the same square, so rows stay even. */}
-          <AspectRatio className="rounded-[var(--hui-radius-2)] bg-[var(--hui-color-background-base-secondary)]">
+          <AspectRatio className="rounded-[var(--hui-radius-3)] bg-[var(--hui-color-background-base-secondary)]">
             <img
-              src={`https://picsum.photos/id/${photo.id}/${photo.size}?grayscale`}
+              src={`https://picsum.photos/id/${photo.id}/${photo.size}`}
               alt={photo.alt}
               loading="lazy"
             />

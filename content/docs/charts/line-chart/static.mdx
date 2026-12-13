@@ -157,13 +157,14 @@ Pass `isLoading` while data is on its way to show a placeholder. `loadingPoints`
 The chart handles these for you:
 
 - The plot has an accessible name. Set `ariaLabel` to write your own, such as the main finding.
+- With a tooltip, Tab focuses the plot. Arrow keys inspect values, Home and End jump to the first and last, and Escape closes the tooltip. Screen readers announce the formatted value.
 - Clickable legend entries are buttons that work with the keyboard and report their pressed state.
 - The entrance animation is skipped for people who prefer reduced motion, and the loading state is announced.
 
 You need to:
 
 - Add a short text summary or a data table when exact values matter. The plot is one image to a screen reader.
-- Give people another way to do anything that needs a pointer: the tooltip, the brush, zoom, and clicks on lines.
+- Offer keyboard controls for brushing, zooming, and selecting lines if your app uses those actions.
 - Use labels, strokes, or patterns as well as color to tell series apart.
 
 ## API reference
@@ -246,7 +247,7 @@ One series. Add as many as you need.
   <ApiRow name="strokeVariant" type='"solid" | "dashed" | "animated-dashed"' default='"solid"'>
     The stroke style for this line.
   </ApiRow>
-  <ApiRow name="strokeWidth" type="number" default="0.8">
+  <ApiRow name="strokeWidth" type="number" default="1.75">
     Stroke thickness for this line, in pixels.
   </ApiRow>
   <ApiRow name="curveType" type='"linear" | "smooth" | "bump" | "monotone" | "monotoneX" | "monotoneY" | "natural" | "step"'>

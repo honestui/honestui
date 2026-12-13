@@ -1,5 +1,6 @@
 "use client";
 
+import { ShaderContainerStyle } from "./shader-container";
 import React, { useEffect, useRef, useState } from "react";
 import {
   CORE_UNIFORMS,
@@ -111,7 +112,7 @@ void main() {
     float pixel = max(fwidth(field), 1e-5);
     float width = min(edge, pixel * edge * 90.0 * uPixelRatio);
     float glow = exp(-(d * d) / (width * width));
-    glow *= smoothstep(0.0, 0.03, uProgress) * smoothstep(1.0, 0.97, uProgress);
+    glow *= smoothstep(0.0, 0.03, uProgress) * (1.0 - smoothstep(0.97, 1.0, uProgress));
     color.rgb = mix(color.rgb, uEdge.rgb, clamp(glow * 0.8 * uEdge.a, 0.0, 1.0));
   }
   fragColor = vec4(clamp(color.rgb, 0.0, 1.0), 1.0);
@@ -237,6 +238,7 @@ export function Dissolve({
 
   return (
     <div ref={containerRef} data-slot="dissolve" className={effectContainerClass(className)}>
+      <ShaderContainerStyle />
       {/* Both images stay in the accessibility tree order; only the one on
           screen is exposed, so its text follows the dissolve. */}
       <img

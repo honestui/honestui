@@ -27,10 +27,10 @@ export default function ScrollProgressDemo() {
   const containerRef = useRef<HTMLDivElement>(null);
 
   return (
-    <div className="w-full max-w-md overflow-hidden rounded-xl border border-border bg-card">
+    <div className="w-full max-w-md overflow-hidden rounded-2xl border border-border bg-card shadow-[var(--hui-shadow-soft)]">
       <div
         ref={containerRef}
-        className="relative h-72 overflow-y-auto [scrollbar-width:none]! [&::-webkit-scrollbar]:hidden!"
+        tabIndex={0} role="region" aria-label="Design notes" className="focus-visible:[outline:var(--hui-focus-ring)] focus-visible:-outline-offset-2 relative h-72 overflow-y-auto [scrollbar-width:none]! [&::-webkit-scrollbar]:hidden!"
       >
         <ScrollProgress container={containerRef} />
         <article className="px-5 py-5">
@@ -38,7 +38,7 @@ export default function ScrollProgressDemo() {
           <h3 className="mt-1 text-base font-semibold tracking-tight text-foreground">Designing calm software</h3>
           {sections.map((section) => (
             <section key={section.heading} className="mt-5">
-              <h4 className="text-[13px] font-medium text-foreground">{section.heading}</h4>
+              <h4 className="text-[13px] font-semibold text-foreground">{section.heading}</h4>
               <p className="mt-1.5 text-[13px] leading-6 text-muted-foreground">{section.body}</p>
             </section>
           ))}

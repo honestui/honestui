@@ -38,8 +38,10 @@ interface IntegrationsHubProps {
   product?: { name: string; mark: React.ReactNode }
   /** Three or four on each side read best. */
   tools?: HubTool[]
-  /** Shown under the diagram until a tool is chosen. */
+  /** Shown under the caption while the diagram walks through the tools on its own. */
   hint?: string
+  /** Walk through the tools in turn until someone points at one. On by default. */
+  autoplay?: boolean
   /** An anchor for links within the page. */
   id?: string
   className?: string
@@ -99,7 +101,7 @@ const DEFAULT_TOOLS: HubTool[] = [
 ]
 
 const tile =
-  "grid size-12 shrink-0 place-items-center rounded-[0.75rem] border-[0.5px] bg-(--mkt-frame) transition-[color,border-color,box-shadow] duration-200 motion-reduce:transition-none"
+  "grid size-12 shrink-0 place-items-center rounded-(--mkt-radius-control) border bg-(--mkt-frame) transition-[color,border-color] duration-200 ease-(--mkt-ease) motion-reduce:transition-none"
 
 /**
  * The product in the middle and the tools it connects to on either side,
@@ -110,13 +112,18 @@ export function IntegrationsHub({
   description = "Documents come in from where they’re written. Decisions go out to where people are.",
   product = { name: "Recto", mark: <RectoMark className="size-9" /> },
   tools = DEFAULT_TOOLS,
-  hint = "Choose a tool to see what moves between it and Recto.",
+  hint,
+  autoplay = true,
   id,
   className,
 }: IntegrationsHubProps) {
   const titleId = React.useId()
   const captionId = React.useId()
-  const [active, setActive] = React.useState<number | null>(null)
+  // One tool is always lit. It walks through them in turn until someone takes over.
+  const [active, setActive] = React.useState(0)
+  const [holding, setHolding] = React.useState(false)
+  const [pinned, setPinned] = React.useState(false)
+  const touring = autoplay && !holding && !pinned
 
   const containerRef = React.useRef<HTMLDivElement>(null)
   const centerRef = React.useRef<HTMLDivElement>(null)
@@ -130,7 +137,27 @@ export function IntegrationsHub({
     in: indexed.filter(({ tool }) => tool.side === "in"),
     out: indexed.filter(({ tool }) => tool.side === "out"),
   }
-  const current = active === null ? null : tools[active]
+  const current = tools[active] ?? tools[0]
+
+  React.useEffect(() => {
+    const root = containerRef.current
+    if (!touring || !root || tools.length < 2) return
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return
+    let timer: number | undefined
+    const observer = new IntersectionObserver(([entry]) => {
+      window.clearInterval(timer)
+      if (entry?.isIntersecting) {
+        timer = window.setInterval(() => {
+          if (!document.hidden) setActive((index) => (index + 1) % tools.length)
+        }, 3400)
+      }
+    })
+    observer.observe(root)
+    return () => {
+      observer.disconnect()
+      window.clearInterval(timer)
+    }
+  }, [touring, tools.length])
 
   const renderTool = ({ tool, index }: { tool: HubTool; index: number }) => {
     const on = active === index
@@ -139,13 +166,16 @@ export function IntegrationsHub({
         <button
           type="button"
           data-tool
-          aria-pressed={on}
+          aria-pressed={on && !touring}
           aria-describedby={on ? captionId : undefined}
           onMouseEnter={() => setActive(index)}
           onFocus={() => setActive(index)}
-          onClick={() => setActive(index)}
+          onClick={() => {
+            setActive(index)
+            setPinned(true)
+          }}
           className={cn(
-            "group flex cursor-pointer items-center gap-3 rounded-[0.875rem] border-0 bg-transparent p-1 text-start outline-none focus-visible:[outline:var(--hui-focus-ring)]",
+            "group flex cursor-pointer items-center gap-3 rounded-(--mkt-radius-frame) border-0 bg-transparent p-1 text-start outline-none focus-visible:[outline:var(--hui-focus-ring)]",
             tool.side === "in" && "flex-row-reverse text-end"
           )}
         >
@@ -154,7 +184,7 @@ export function IntegrationsHub({
             className={cn(
               tile,
               on
-                ? "border-(--mkt-accent) text-(--mkt-accent-ink) shadow-[0_0_0_3px_var(--mkt-accent-wash)]"
+                ? "border-(--mkt-accent) text-(--mkt-accent-ink)"
                 : "border-(--mkt-line-strong) text-(--mkt-ink-soft) group-hover:text-(--mkt-ink)"
             )}
             aria-hidden="true"
@@ -163,7 +193,7 @@ export function IntegrationsHub({
           </span>
           <span
             className={cn(
-              "text-[0.9375rem] leading-6 tracking-[-0.008em] transition-colors duration-200 motion-reduce:transition-none",
+              "text-[0.9375rem] leading-6 tracking-[-0.008em] transition-colors duration-200 ease-(--mkt-ease) motion-reduce:transition-none",
               on ? "text-(--mkt-ink) [font-weight:500]" : "text-(--mkt-ink-soft)"
             )}
           >
@@ -188,15 +218,17 @@ export function IntegrationsHub({
         <div className="mt-(--mkt-head-gap) hidden md:block">
           <div
             ref={containerRef}
-            onMouseLeave={() => setActive(null)}
+            onMouseEnter={() => setHolding(true)}
+            onMouseLeave={() => setHolding(false)}
+            onFocus={() => setHolding(true)}
             onBlur={(event) => {
-              if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setActive(null)
+              if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setHolding(false)
             }}
             className="relative mx-auto grid max-w-[62rem] grid-cols-[1fr_auto_1fr] items-center gap-x-[clamp(5rem,14vw,13rem)]"
           >
             {tools.map((tool, index) => {
               const on = active === index
-              const dim = active !== null && !on
+              const dim = !on
               return (
                 <AnimatedBeam
                   key={tool.name}
@@ -220,7 +252,7 @@ export function IntegrationsHub({
 
             <div
               ref={centerRef}
-              className="relative grid size-[5.5rem] place-items-center rounded-[1.25rem] border-[0.5px] border-(--mkt-line-strong) bg-(--mkt-frame) text-(--mkt-ink) shadow-(--mkt-frame-shadow)"
+              className="relative grid size-[5.5rem] place-items-center rounded-(--mkt-radius-panel) border border-(--mkt-line-strong) bg-(--mkt-frame) text-(--mkt-ink) shadow-(--mkt-frame-shadow)"
             >
               <span aria-hidden="true">{product.mark}</span>
               <span className="sr-only">{product.name}</span>
@@ -233,28 +265,35 @@ export function IntegrationsHub({
 
           <div
             id={captionId}
-            aria-live="polite"
-            className="mx-auto mt-12 flex min-h-[4.5rem] max-w-[36rem] flex-col items-center border-t-[0.5px] border-(--mkt-line-strong) pt-6 text-center"
+            aria-live={touring ? "off" : "polite"}
+            className={cn("mx-auto mt-12 flex max-w-[36rem] flex-col items-center text-center", hint ? "min-h-[9rem]" : "min-h-[8rem]")}
           >
-            {current ? (
+            {current && (
               <p key={current.name} className="mkt-swap m-0">
                 <span className="block text-[0.9375rem] leading-6 text-(--mkt-accent-ink) [font-weight:500]">
                   {current.side === "in" ? `${current.name} to ${product.name}` : `${product.name} to ${current.name}`}
                 </span>
                 <span className="mkt-lead mt-1 block text-(--mkt-ink)">{current.syncs}</span>
               </p>
-            ) : (
-              <p className="mkt-body m-0">{hint}</p>
             )}
+            {hint && (<p
+              aria-hidden={!touring}
+              className={cn(
+                "mkt-meta m-0 mt-4 motion-safe:transition-opacity motion-safe:duration-300 motion-safe:ease-(--mkt-ease)",
+                touring && hint ? "opacity-100" : "opacity-0"
+              )}
+            >
+              {hint}
+            </p>)}
           </div>
         </div>
 
         {/* A list on a phone, with every caption in view. */}
-        <ul className="m-0 mt-(--mkt-head-gap) list-none border-t-[0.5px] border-(--mkt-line-strong) p-0 md:hidden">
+        <ul className="m-0 mt-(--mkt-head-gap) list-none border-t border-(--mkt-line) p-0 md:hidden">
           {tools.map((tool) => (
             <li
               key={tool.name}
-              className="grid grid-cols-[auto_1fr] gap-x-4 border-b-[0.5px] border-(--mkt-line-strong) py-5"
+              className="grid grid-cols-[auto_1fr] gap-x-4 border-b border-(--mkt-line) py-5"
             >
               <span className={cn(tile, "size-11 border-(--mkt-line-strong) text-(--mkt-ink-soft)")} aria-hidden="true">
                 {tool.mark}

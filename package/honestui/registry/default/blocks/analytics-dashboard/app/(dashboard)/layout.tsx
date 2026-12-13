@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 
 import { AppSidebar } from "@/components/dashboard/app-sidebar";
+import { DateRangeProvider } from "@/components/dashboard/date-range-context";
 import { MobileHeader } from "@/components/dashboard/mobile-header";
 
 /**
@@ -33,7 +34,7 @@ export default function AppLayout({ children }: { children: ReactNode }) {
       <AppSidebar />
       <div className="flex min-w-0 flex-1 flex-col">
         <MobileHeader />
-        <main className="flex-1">{children}</main>
+        <main className="min-w-0 flex-1"><DateRangeProvider>{children}</DateRangeProvider></main>
       </div>
     </div>
   );

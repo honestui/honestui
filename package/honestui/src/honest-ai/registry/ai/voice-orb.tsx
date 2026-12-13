@@ -74,11 +74,12 @@ function VoiceOrb({
     const context = canvas?.getContext("2d")
     if (!canvas || !context) return
 
-    const dpr = window.devicePixelRatio || 1
+    const dpr = Math.min(window.devicePixelRatio || 1, 3)
     canvas.width = Math.round(size * dpr)
     canvas.height = Math.round(size * dpr)
 
     let frame = 0
+    let visible = true
     let last = performance.now()
     let time = 0
     // Eased values, so a jump in level or a change of state never snaps.
@@ -87,6 +88,7 @@ function VoiceOrb({
     let thinking = 0
 
     const draw = (now: number) => {
+      if (!visible) return
       const dt = Math.min((now - last) / 1000, 0.1)
       last = now
       time += dt
@@ -120,7 +122,7 @@ function VoiceOrb({
         else context.lineTo(x, y)
       }
       context.closePath()
-      context.globalAlpha = 0.92
+      context.globalAlpha = 1
       context.fillStyle = ink
       context.fill()
 
@@ -128,16 +130,38 @@ function VoiceOrb({
       const hx = center - base * 0.3 + Math.cos(spin) * base * 0.12
       const hy = center - base * 0.38 + Math.sin(spin) * base * 0.12
       const shine = context.createRadialGradient(hx, hy, 0, hx, hy, base * 1.1)
-      shine.addColorStop(0, "rgba(255,255,255,0.22)")
-      shine.addColorStop(1, "rgba(255,255,255,0)")
+      shine.addColorStop(0, "rgba(255,255,255,0.56)")
+      shine.addColorStop(0.18, "rgba(255,255,255,0.32)")
+      shine.addColorStop(0.43, "rgba(255,255,255,0.12)")
+      shine.addColorStop(0.74, "rgba(255,255,255,0)")
+      shine.addColorStop(0.94, "rgba(0,0,0,0.18)")
+      shine.addColorStop(1, "rgba(0,0,0,0.25)")
       context.globalAlpha = 1
       context.globalCompositeOperation = "source-atop"
       context.fillStyle = shine
       context.fillRect(0, 0, size, size)
 
+      // Thin contours follow the changing level, clipped to the body.
+      context.lineWidth = Math.max(0.6, size / 155)
+      context.strokeStyle = "white"
+      context.save()
+      context.translate(center, center)
+      context.rotate(0.3 * Math.sin(spin) - 0.32)
+      for (let band = 0; band < 7; band++) {
+        const phase = time * 1.6 + band * 0.31
+        const offset = base * (0.04 + band * 0.072)
+        const crest = base * (0.25 + energy * 0.9) * Math.sin(phase)
+        context.globalAlpha = 0.07 + (6 - band) * 0.035 + energy * 0.12
+        context.beginPath()
+        context.moveTo(-base * 1.3, offset)
+        context.bezierCurveTo(-base * 0.35, offset - crest, base * 0.35, offset + crest, base * 1.3, offset)
+        context.stroke()
+      }
+      context.restore()
+
       // The halo widens with the voice and fades out, drawn behind the body.
       context.globalCompositeOperation = "destination-over"
-      const haloRadius = base * (1.3 + energy * 0.25 + breath)
+      const haloRadius = base * (1.26 + energy * 0.19 + breath)
       // Stacked rings rather than a gradient, so any CSS color fades without parsing it.
       context.fillStyle = ink
       context.globalAlpha = (0.16 + energy * 0.14) / HALO_RINGS
@@ -165,15 +189,29 @@ function VoiceOrb({
       frame = requestAnimationFrame(draw)
     }
 
+    const observer = typeof IntersectionObserver === "undefined" ? null : new IntersectionObserver(([entry]) => {
+      if (!entry || entry.isIntersecting === visible) return
+      visible = entry.isIntersecting
+      cancelAnimationFrame(frame)
+      if (visible) {
+        last = performance.now()
+        frame = requestAnimationFrame(draw)
+      }
+    })
+    observer?.observe(canvas)
     frame = requestAnimationFrame(draw)
-    return () => cancelAnimationFrame(frame)
+    return () => {
+      cancelAnimationFrame(frame)
+      observer?.disconnect()
+    }
   }, [size, shouldReduceMotion])
 
   return (
     <div
+      data-hui-ai=""
       data-slot="voice-orb"
       data-state={state}
-      className={cn("relative inline-flex shrink-0 text-[var(--hui-color-foreground-base-primary)]", className)}
+      className={cn("relative inline-flex shrink-0 align-middle text-[var(--hui-color-foreground-base-primary)]", className)}
       style={{ width: size, height: size, ...(accent ? { color: accent } : null), ...style }}
       {...props}
     >
@@ -202,7 +240,8 @@ function StateGlyph({ state, size }: { state: VoiceOrbState; size: number }) {
       height={size}
       className="block"
     >
-      <circle cx="50" cy="50" r="40" fill="currentColor" opacity="0.1" />
+      <circle cx="50" cy="50" r="44" fill="none" stroke="currentColor" opacity="0.32" strokeWidth="1.5" />
+      <circle cx="50" cy="50" r="40" fill="currentColor" opacity="0.18" />
       <circle cx="50" cy="50" r="34" fill="currentColor" />
       <g
         stroke="var(--hui-color-background-base-primary)"

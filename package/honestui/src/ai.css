@@ -1,8 +1,11 @@
+@layer theme, base, components, utilities;
 @import "tailwindcss/theme" layer(theme);
-@import "tailwindcss/utilities" layer(utilities);
+@import "tailwindcss/utilities" layer(utilities) source(none);
 @import "tw-animate-css";
 
 @source "./honest-ai/registry/ai";
+/* Include the Shiki renderer, excluding the generated language dictionaries. */
+@source "./honest-ai/registry/lib/*.tsx";
 @source "./honest-ai/registry/generative";
 @source "./honest-ai/components";
 @source "../registry/default/charts";
@@ -25,6 +28,47 @@
 @custom-variant data-closed (&:where([data-state="closed"], [data-closed]:not([data-closed="false"])));
 @custom-variant data-checked (&:where([data-state="checked"], [data-checked]:not([data-checked="false"])));
 @custom-variant data-unchecked (&:where([data-state="unchecked"], [data-unchecked]:not([data-unchecked="false"])));
-@custom-variant data-selected (&:where([data-selected="true"]));
-@custom-variant data-disabled (&:where([data-disabled="true"]));
-@custom-variant data-active (&:where([data-state="active"]));
+@custom-variant data-selected (&:where([data-state="selected"], [data-selected]:not([data-selected="false"])));
+@custom-variant data-disabled (&:where([data-disabled]:not([data-disabled="false"])));
+@custom-variant data-active (&:where([data-state="active"], [data-active]:not([data-active="false"])));
+
+/* Package consumers may have no Tailwind preflight. Keep the baseline local
+   to Honest AI, below component utilities, and off unstyled slotted content. */
+@layer base {
+  :where([data-hui-ai], [data-hui-ai] [class]) {
+    box-sizing: border-box;
+    border: 0 solid;
+  }
+
+  :where([data-hui-ai]) {
+    font-family: var(--hui-font-body, system-ui, sans-serif);
+    line-height: var(--hui-line-height-regular, 20px);
+    text-size-adjust: 100%;
+  }
+
+  :where([data-hui-ai], [data-hui-ai] [class]):is(button, input, textarea, select) {
+    font: inherit;
+    letter-spacing: inherit;
+    color: inherit;
+    margin: 0;
+    padding: 0;
+    background-color: transparent;
+    border-radius: 0;
+  }
+
+  :where([data-hui-ai] table[class]) {
+    border-collapse: collapse;
+  }
+
+  :where([data-hui-ai] :is(ul, ol)[class]) {
+    list-style: none;
+  }
+
+  :where([data-hui-ai] :is(pre, code, kbd)[class]) {
+    font-family: var(--hui-font-mono, monospace);
+  }
+
+  :where([data-hui-ai] :is(svg, img, video, canvas)[class]) {
+    vertical-align: middle;
+  }
+}

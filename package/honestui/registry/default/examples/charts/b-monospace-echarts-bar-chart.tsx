@@ -45,23 +45,23 @@ const TOP = chartData.reduce((max, row) => (row.scans > max.scans ? row : max), 
 
 export function MonospaceBarChart() {
   return (
-    <div className="flex h-full w-full flex-col p-4">
-      <div className="flex flex-row justify-between">
-        <div className="flex flex-row">
+    <div className="@container flex h-full w-full flex-col p-4">
+      <div className="flex flex-col gap-3 @md:flex-row @md:justify-between">
+        <div className="flex justify-between @md:justify-start">
           <div className="flex flex-col gap-2">
-            <span className="text-muted-foreground font-mono text-xs">{"[↗] Total Scans"}</span>
-            <span className="text-primary font-mono text-3xl">
+            <span className="text-muted-foreground font-mono text-[10px] @md:text-xs">{"[↗] Total Scans"}</span>
+            <span className="text-primary font-mono text-xl whitespace-nowrap @md:text-3xl">
               <span className="tracking-tighter">{TOTAL.toLocaleString("en-US")}</span>{" "}
               <span className="text-muted-foreground text-sm font-normal">pages</span>
             </span>
           </div>
-          <hr className="mx-4 h-full border-l border-dashed" />
+          <hr className="mx-2 h-full @md:mx-4 border-l border-dashed" />
           <div className="flex flex-col gap-2">
-            <span className="text-muted-foreground font-mono text-xs">{"[⬆] Busiest Month"}</span>
-            <span className="text-primary font-mono text-3xl tracking-tighter">{TOP.month}</span>
+            <span className="text-muted-foreground font-mono text-[10px] @md:text-xs">{"[⬆] Busiest Month"}</span>
+            <span className="text-primary font-mono text-xl whitespace-nowrap @md:text-3xl tracking-tighter">{TOP.month}</span>
           </div>
         </div>
-        <div className="flex flex-col justify-end gap-1">
+        <div className="flex flex-wrap gap-x-4 gap-y-1 @md:flex-col @md:justify-end">
           <span className="text-muted-foreground font-mono text-[10px]">
             {"// X-AXIS: "}
             <span className="text-primary">MONTHS</span>
@@ -73,7 +73,7 @@ export function MonospaceBarChart() {
         </div>
       </div>
 
-      <hr className="my-4 border-t border-dashed" />
+      <hr className="my-3 border-t border-dashed" />
 
       <div className="min-h-0 w-full flex-1">
         <BarChart

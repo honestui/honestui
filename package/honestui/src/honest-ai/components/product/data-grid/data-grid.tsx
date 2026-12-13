@@ -466,7 +466,7 @@ export function DataGridRoot<TData>({
       <div
         data-slot="data-grid"
         data-density={density}
-        className={cn("w-full min-w-0 space-y-[var(--hui-density-gap,var(--hui-space-4))]", className)}
+        className={cn("@container/grid w-full min-w-0 space-y-[var(--hui-density-gap,var(--hui-space-4))]", className)}
       >
         {children ?? (
           <>
@@ -525,7 +525,7 @@ export function DataGridFrame({
     <div
       data-slot="data-grid-frame"
       className={cn(
-        "min-w-0 overflow-hidden rounded-[var(--hui-radius-2)] border-[0.5px] border-[var(--hui-color-border-base-primary)] bg-[var(--hui-color-background-base-primary)]",
+        "min-w-0 overflow-hidden rounded-[var(--hui-radius-3)] shadow-[var(--hui-shadow-soft)] border-[0.5px] border-[var(--hui-color-border-base-secondary)] bg-[var(--hui-color-background-base-primary)]",
         className,
       )}
       {...props}
@@ -547,9 +547,10 @@ export function DataGridViewport({
     <div
       ref={viewportRef}
       data-slot="data-grid-viewport"
+      tabIndex={0}
       aria-busy={loading || refreshing || undefined}
       className={cn(
-        "relative min-w-0 overflow-auto [&>[data-slot=table-container]]:overflow-visible",
+        "relative min-w-0 overflow-auto focus-visible:[outline:var(--hui-focus-ring)] focus-visible:-outline-offset-2 [&>[data-slot=table-container]]:overflow-visible",
         className,
       )}
       style={{
@@ -565,11 +566,34 @@ export function DataGridViewport({
   )
 }
 
-function getResponsiveClass(hideBelow?: "sm" | "md" | "lg") {
-  if (hideBelow === "sm") return "hidden sm:table-cell"
-  if (hideBelow === "md") return "hidden md:table-cell"
-  if (hideBelow === "lg") return "hidden lg:table-cell"
-  return undefined
+const breakpoints = { sm: 40, md: 48, lg: 64 }
+
+// Use the same rendered columns for width, cells, keyboard movement and
+// sticky offsets. Hiding a cell with CSS alone leaves an invisible stop.
+function useGridLayout(viewportRef: React.RefObject<HTMLDivElement | null>) {
+  const [layout, setLayout] = React.useState({ width: 0, screen: Infinity })
+  React.useEffect(() => {
+    const viewport = viewportRef.current
+    if (!viewport) return
+    const queries = Object.values(breakpoints).map((rem) => ({
+      rem, media: window.matchMedia(`(min-width: ${rem}rem)`),
+    }))
+    const update = () => {
+      const screen = Math.max(0, ...queries.filter(({ media }) => media.matches).map(({ rem }) => rem))
+      const width = viewport.clientWidth
+      setLayout((previous) => previous.width === width && previous.screen === screen
+        ? previous : { width, screen })
+    }
+    update()
+    const observer = new ResizeObserver(update)
+    observer.observe(viewport)
+    for (const { media } of queries) media.addEventListener("change", update)
+    return () => {
+      observer.disconnect()
+      for (const { media } of queries) media.removeEventListener("change", update)
+    }
+  }, [viewportRef])
+  return layout
 }
 
 function getAlignmentClass(align?: string) {
@@ -578,27 +602,34 @@ function getAlignmentClass(align?: string) {
   return "text-left"
 }
 
-function getPinnedStyles<TData>(column: Column<TData, unknown>) {
-  const pinned = column.getIsPinned()
-  return {
-    ...(pinned === "left" && { left: `${column.getStart("left")}px` }),
-    ...(pinned === "right" && { right: `${column.getAfter("right")}px` }),
-    ...(pinned && { position: "sticky" as const, zIndex: 2 }),
-    width: `${column.getSize()}px`,
+// Keep enough room for a readable scrolling column. Preserve the user's
+// choices so the columns pin again when the panel grows.
+function computePinning<TData>(columns: Column<TData, unknown>[], width: number) {
+  const left = columns.filter((column) => column.getIsPinned() === "left")
+  const right = columns.filter((column) => column.getIsPinned() === "right")
+  const total = (group: typeof columns) => group.reduce((sum, column) => sum + column.getSize(), 0)
+  const start = total(left)
+  const end = total(right)
+  const enabled = width > 0 && width - start - end >= 144
+  const styles = new Map<string, React.CSSProperties>()
+  for (const column of columns) {
+    const pinned = enabled && column.getIsPinned()
+    const group = pinned === "left" ? left : right
+    const index = group.indexOf(column)
+    styles.set(column.id, {
+      width: column.getSize(),
+      ...(pinned ? { position: "sticky", zIndex: 2 } : {}),
+      ...(pinned === "left" && { insetInlineStart: total(left.slice(0, index)) }),
+      ...(pinned === "right" && { insetInlineEnd: total(right.slice(index + 1)) }),
+      ...(!pinned && enabled && { scrollMarginInlineStart: start, scrollMarginInlineEnd: end }),
+    })
   }
-}
-
-function getPinnedBoundaryClass<TData>(column: Column<TData, unknown>) {
-  if (column.id === "select") return undefined
-
-  const pinned = column.getIsPinned()
-  if (pinned === "left" && column.getIsLastColumn("left")) {
-    return "border-e border-e-[var(--hui-color-border-base-secondary)]"
+  const boundary = (column: Column<TData, unknown>) => {
+    if (!enabled || column.id === "select") return undefined
+    if (column === left.at(-1)) return "border-e border-e-[var(--hui-color-border-base-secondary)]"
+    if (column === right[0]) return "border-s border-s-[var(--hui-color-border-base-secondary)]"
   }
-  if (pinned === "right" && column.getIsFirstColumn("right")) {
-    return "border-s border-s-[var(--hui-color-border-base-secondary)]"
-  }
-  return undefined
+  return { styles, boundary, totalWidth: total(columns) }
 }
 
 function DataGridSelectAllCheckbox() {
@@ -862,7 +893,17 @@ export function DataGridTable({ className }: { className?: string }) {
     onCellEdit,
   } = useDataGridContext<unknown>()
   const rows = table.getRowModel().rows
-  const columns = table.getVisibleLeafColumns()
+  const layout = useGridLayout(viewportRef)
+  const columns = [
+    ...table.getLeftVisibleLeafColumns(),
+    ...table.getCenterVisibleLeafColumns(),
+    ...table.getRightVisibleLeafColumns(),
+  ].filter((column) => {
+    const { hideBelow } = getDataGridColumnMeta(column)
+    return !hideBelow || layout.screen >= breakpoints[hideBelow]
+  })
+  const visibleIds = new Set(columns.map((column) => column.id))
+  const pinning = computePinning(columns, layout.width)
   const columnCount = Math.max(columns.length, 1)
   const tableState = table.getState()
   const isFiltering =
@@ -923,15 +964,16 @@ export function DataGridTable({ className }: { className?: string }) {
     rowIndex: number,
     columnIndex: number,
   ) => {
-    if (event.target !== event.currentTarget) return
+    if (event.target !== event.currentTarget || event.altKey) return
+    const rtl = getComputedStyle(event.currentTarget).direction === "rtl"
     let nextRow = rowIndex
     let nextColumn = columnIndex
 
     if (event.key === "ArrowDown") nextRow += 1
     else if (event.key === "ArrowUp") nextRow -= 1
-    else if (event.key === "ArrowRight") nextColumn += 1
-    else if (event.key === "ArrowLeft") nextColumn -= 1
-    else if (event.key === "Home") nextColumn = event.ctrlKey ? 0 : 0
+    else if (event.key === "ArrowRight") nextColumn += rtl ? -1 : 1
+    else if (event.key === "ArrowLeft") nextColumn += rtl ? 1 : -1
+    else if (event.key === "Home") nextColumn = 0
     else if (event.key === "End") nextColumn = columns.length - 1
     else if (event.key === "Enter") {
       if (!beginEditing(cell)) {
@@ -970,11 +1012,12 @@ export function DataGridTable({ className }: { className?: string }) {
   return (
     <Table
       aria-label={caption}
+      containerTabIndex={-1}
       aria-rowcount={
         virtualization ? headerRowCount + availableDataRowCount : undefined
       }
       className={cn("table-fixed", className)}
-      style={{ width: `${Math.max(table.getTotalSize(), 1)}px`, minWidth: "100%" }}
+      style={{ width: `${Math.max(pinning.totalWidth, 1)}px`, minWidth: "100%" }}
     >
       <TableHeader className={cn(!stickyHeader && "static")}>
         <TableRow
@@ -998,15 +1041,14 @@ export function DataGridTable({ className }: { className?: string }) {
                       : undefined
                 }
                 className={cn(
-                  "group/header relative h-9 overflow-visible bg-[var(--hui-color-background-base-secondary)] px-[var(--hui-space-4)] py-0",
+                  "group/header relative h-10 overflow-visible bg-[var(--hui-color-background-base-secondary)] px-[var(--hui-space-4)] py-0",
                   density === "compact" && "h-8",
                   density === "comfortable" && "h-10",
                   getAlignmentClass(meta.align),
-                  getResponsiveClass(meta.hideBelow),
-                  getPinnedBoundaryClass(column),
+                  pinning.boundary(column),
                   column.getIsResizing() && "border-e border-e-[var(--hui-color-border-accent-emphasis)]",
                 )}
-                style={getPinnedStyles(column)}
+                style={pinning.styles.get(column.id)}
               >
                 {column.id === "select" ? (
                   <DataGridSelectAllCheckbox />
@@ -1052,16 +1094,14 @@ export function DataGridTable({ className }: { className?: string }) {
             className="hover:bg-transparent"
           >
             {columns.map((column) => {
-              const meta = getDataGridColumnMeta(column)
               return (
                 <TableHead
                   key={column.id}
                   className={cn(
                     "h-[3.875rem] px-[var(--hui-space-3)] py-[var(--hui-space-3)]",
-                    getResponsiveClass(meta.hideBelow),
-                    getPinnedBoundaryClass(column),
+                    pinning.boundary(column),
                   )}
-                  style={getPinnedStyles(column)}
+                  style={pinning.styles.get(column.id)}
                 >
                   <DataGridInlineFilter column={column} />
                 </TableHead>
@@ -1097,9 +1137,8 @@ export function DataGridTable({ className }: { className?: string }) {
                   key={column.id}
                   className={cn(
                     "px-[var(--hui-space-4)] py-0",
-                    getResponsiveClass(getDataGridColumnMeta(column).hideBelow),
                   )}
-                  style={getPinnedStyles(column)}
+                  style={pinning.styles.get(column.id)}
                 >
                   <Skeleton
                     className={cn(
@@ -1164,10 +1203,10 @@ export function DataGridTable({ className }: { className?: string }) {
                   }
                   data-state={row.getIsSelected() ? "selected" : undefined}
                   data-index={virtualItem?.index}
-                  className="transition-colors duration-100 hover:bg-[var(--hui-color-background-base-primary-hover)]"
+                  className="transition-colors duration-100 hover:bg-[var(--hui-color-background-overlay-hover)]"
                   style={{ height: rowHeight }}
                 >
-                  {row.getVisibleCells().map((cell, columnIndex) => {
+                  {row.getVisibleCells().filter((cell) => visibleIds.has(cell.column.id)).map((cell, columnIndex) => {
                     const meta = getDataGridColumnMeta(cell.column)
                     const isEditing =
                       editing?.rowId === row.id &&
@@ -1179,8 +1218,8 @@ export function DataGridTable({ className }: { className?: string }) {
                         data-grid-column-index={columnIndex}
                         tabIndex={
                           keyboardNavigation &&
-                          activeCell.row === rowPosition &&
-                          activeCell.column === columnIndex
+                          Math.min(activeCell.row, rows.length - 1) === rowPosition &&
+                          Math.min(activeCell.column, columns.length - 1) === columnIndex
                             ? 0
                             : keyboardNavigation
                               ? -1
@@ -1189,12 +1228,11 @@ export function DataGridTable({ className }: { className?: string }) {
                         className={cn(
                           "px-[var(--hui-space-4)] py-0 [font-size:var(--hui-font-size-regular)] outline-none focus-visible:shadow-[inset_0_0_0_2px_var(--hui-color-border-accent-emphasis)]",
                           getAlignmentClass(meta.align),
-                          getResponsiveClass(meta.hideBelow),
-                          getPinnedBoundaryClass(cell.column),
+                          pinning.boundary(cell.column),
                           cell.column.getIsResizing() &&
                             "border-e border-e-[var(--hui-color-border-accent-emphasis)]",
                         )}
-                        style={getPinnedStyles(cell.column)}
+                        style={pinning.styles.get(cell.column.id)}
                         onFocus={() =>
                           setActiveCell({
                             row: rowPosition,

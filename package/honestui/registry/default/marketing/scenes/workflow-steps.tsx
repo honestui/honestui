@@ -29,7 +29,7 @@ function WorkflowStepsScene({ limit = STEPS.length }: { limit?: number }) {
           <SceneAvatar who={step.who} className="size-7" />
           <span className="min-w-0 leading-4.5">
             <span className="block truncate [font-weight:500]">{step.title}</span>
-            <span className="block truncate text-[0.75rem] text-(--mkt-ink-soft)">
+            <span className="block truncate text-[0.8125rem] text-(--mkt-ink-soft)">
               {CAST[step.who].name.split(" ")[0]} · {step.detail}
             </span>
           </span>

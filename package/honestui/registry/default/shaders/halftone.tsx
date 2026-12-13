@@ -1,5 +1,6 @@
 "use client";
 
+import { ShaderContainerStyle } from "./shader-container";
 import React, { useRef } from "react";
 import {
   CORE_UNIFORMS,
@@ -223,6 +224,7 @@ export function Halftone({
       className={effectContainerClass(className)}
       style={{ backgroundColor: paperColor }}
     >
+      <ShaderContainerStyle />
       {src ? (
         // The image is the accessible content and the fallback until the
         // canvas has the pixels; it stays in the accessibility tree after.

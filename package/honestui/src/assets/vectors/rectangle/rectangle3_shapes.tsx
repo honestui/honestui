@@ -7,7 +7,9 @@ export interface Rectangle3ShapesProps extends React.SVGProps<SVGSVGElement> {
 }
 
 export const Rectangle3Shapes = React.forwardRef<SVGSVGElement, Rectangle3ShapesProps>(
-  ({ size = 24, className = '', ...props }, ref) => (
+  ({ size = 24, className = '', ...props }, ref) => {
+    const uid = React.useId();
+    return (
     <svg
       ref={ref}
       width={size}
@@ -18,16 +20,17 @@ export const Rectangle3Shapes = React.forwardRef<SVGSVGElement, Rectangle3Shapes
       xmlns="http://www.w3.org/2000/svg" 
       {...props}
     >
-      <g clipPath="url(#clip0_2068_684)">
+      <g clipPath={`url(#${uid}-clip0_2068_684)`}>
 <path d="M12 0L24.0004 12.0005L12 24.0009L-0.000488281 12.0005L12 0Z" fill="currentColor"/>
 </g>
 <defs>
-<clipPath id="clip0_2068_684">
+<clipPath id={`${uid}-clip0_2068_684`}>
 <rect width="24" height="24" fill="currentColor"/>
 </clipPath>
 </defs>
     </svg>
-  )
+    );
+  }
 );
 
 Rectangle3Shapes.displayName = "Rectangle3Shapes";

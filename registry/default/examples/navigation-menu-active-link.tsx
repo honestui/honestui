@@ -20,7 +20,7 @@ const currentPath = "/docs/charts"
 export default function NavigationMenuActiveLink() {
   return (
     <NavigationMenu viewport={false} aria-label="Library sections">
-      <NavigationMenuList>
+      <NavigationMenuList className="flex-wrap justify-center">
         {links.map((link) => (
           <NavigationMenuItem key={link.href}>
             <NavigationMenuLink

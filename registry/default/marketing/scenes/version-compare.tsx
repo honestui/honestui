@@ -20,7 +20,7 @@ const UNCHANGED = [
 /** What changed, who changed it, and every version before it. */
 function VersionCompareScene() {
   return (
-    <SceneRoot className="grid @xl:grid-cols-[14rem_minmax(0,1fr)]">
+    <SceneRoot className="grid grid-cols-1 @xl:grid-cols-[14rem_minmax(0,1fr)]">
       <div className="hidden border-e border-(--mkt-line) bg-(--mkt-frame-inset) p-3 @xl:block">
         {VERSIONS.map((version, index) => (
           <div
@@ -40,7 +40,7 @@ function VersionCompareScene() {
           </div>
         ))}
       </div>
-      <div className="flex min-h-0 flex-col p-6 @xl:p-8">
+      <div className="flex min-h-0 flex-col px-3 py-6 @xs:px-6 @xl:p-8">
         <SceneMeta>Version 4, compared with version 3</SceneMeta>
         <div className="mt-4 space-y-5 text-[0.9375rem] leading-[1.7]">
           <ChangeRow who="jonas">

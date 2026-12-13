@@ -19,6 +19,7 @@ export default function QueueStates() {
       />
       <Queue
         defaultOpen={false}
+        labels={{ title: (count) => `${count} scheduled follow-ups` }}
         items={[
           { id: "c", text: "Skip anything under $50" },
           { id: "d", text: "Round totals once, at the end" },

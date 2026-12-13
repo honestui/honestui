@@ -55,7 +55,7 @@ Leave out `onClick` and put your own link inside the item. The link carries its 
 
 An item with `onClick` is a toggle button that reports whether it is pressed. Give it an `aria-label`. An item without `onClick` adds no role, so the link inside needs its own name and, for the current page, `aria-current="page"`.
 
-Every item is a separate Tab stop. With reduced motion, the highlight changes place without sliding.
+Every item is a separate Tab stop. Left and Right move focus in the visual direction, including in right-to-left layouts. Home and End jump to the first and last items. Press Enter to choose the focused item. With reduced motion, the highlight changes place without sliding.
 
 ## API reference
 
@@ -63,7 +63,7 @@ Every item is a separate Tab stop. With reduced motion, the highlight changes pl
   <ApiRow name="size" type="number" default="40">Width and height of each item in pixels, on `Dock`.</ApiRow>
   <ApiRow name="active" type="boolean">Shows the highlight, on `DockItem`.</ApiRow>
   <ApiRow name="onClick" type="() => void">Makes the `DockItem` a button. Leave it out when the item holds its own link or button.</ApiRow>
-  <ApiRow name="aria-label" type="string">Name of a `DockItem` button.</ApiRow>
+  <ApiRow name="aria-label" type="string">Name of a `DockItem` button or the group of shortcuts on `Dock`.</ApiRow>
   <ApiRow name="children" type="ReactNode" required>Items in the `Dock`, or the content of a `DockItem`.</ApiRow>
   <ApiRow name="className" type="string">Class for `Dock`, `DockItem`, or `DockSeparator`.</ApiRow>
 </ApiTable>

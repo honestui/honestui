@@ -12,7 +12,9 @@ export interface LinkProps extends React.SVGProps<SVGSVGElement> {
 }
 
 export const Link = React.forwardRef<SVGSVGElement, LinkProps>(
-  ({ size = 24, className = '', ...props }, ref) => (
+  ({ size = 24, className = '', ...props }, ref) => {
+    const uid = React.useId();
+    return (
     <svg
       ref={ref}
       width={size}
@@ -23,17 +25,18 @@ export const Link = React.forwardRef<SVGSVGElement, LinkProps>(
       xmlns="http://www.w3.org/2000/svg" 
       {...props}
     >
-      <g clipPath="url(#clip0_2062_2928)">
+      <g clipPath={`url(#${uid}-clip0_2062_2928)`}>
 <path d="M12 24C18.6275 24 24 18.6275 24 12C24 5.37258 18.6275 0 12 0C5.37258 0 0 5.37258 0 12C0 18.6275 5.37258 24 12 24Z" fill="#375BD2"/>
 <path d="M12 3L4.20569 7.5V16.5L12 21L19.7942 16.5V7.5L12 3ZM16.4912 14.5932L12 17.186L7.50869 14.5932V9.4068L12 6.8139L16.4912 9.4068V14.5932Z" fill="white"/>
 </g>
 <defs>
-<clipPath id="clip0_2062_2928">
+<clipPath id={`${uid}-clip0_2062_2928`}>
 <rect width="24" height="24" fill="white"/>
 </clipPath>
 </defs>
     </svg>
-  )
+    );
+  }
 );
 
 Link.displayName = "Link";

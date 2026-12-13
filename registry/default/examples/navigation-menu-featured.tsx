@@ -42,7 +42,7 @@ const guides = [
 
 export default function NavigationMenuFeatured() {
   return (
-    <NavigationMenu>
+    <NavigationMenu aria-label="Featured documentation">
       <NavigationMenuList>
         <NavigationMenuItem>
           <NavigationMenuTrigger>Docs</NavigationMenuTrigger>

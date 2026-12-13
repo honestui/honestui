@@ -13,7 +13,7 @@ export function NutritionRadialChart() {
   return (
     <div className="flex h-full w-full flex-col justify-between gap-4 p-4">
       <div className="flex items-baseline justify-between gap-4">
-        <span className="text-primary text-base font-medium tracking-tight sm:text-xl">Today</span>
+        <span className="text-primary text-base font-semibold tracking-tight sm:text-xl">Today</span>
         <span className="text-muted-foreground text-xs">Grams of goal</span>
       </div>
       <div className="my-auto grid grid-cols-3 gap-3 sm:gap-8">
@@ -35,7 +35,7 @@ export function NutritionRadialChart() {
                   <RadialChart.Bar />
                 </RadialChart>
                 <div className="pointer-events-none absolute inset-[15%] flex flex-col items-center justify-center rounded-full bg-black/4 dark:bg-white/5">
-                  <span className="text-primary text-xl leading-none font-medium tracking-tight tabular-nums sm:text-4xl">
+                  <span className="text-primary text-xl leading-none font-semibold tracking-tight tabular-nums sm:text-4xl">
                     {eaten}
                   </span>
                   <span className="text-muted-foreground mt-1 text-[10px] sm:text-xs">of {goal}</span>

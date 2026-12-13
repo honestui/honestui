@@ -4,7 +4,7 @@ import React, { useEffect, useLayoutEffect, useMemo, useRef } from "react";
 import { Mesh, Program, Renderer, Triangle } from "ogl";
 import { usePrefersReducedMotion } from "./use-prefers-reduced-motion";
 import { FULLSCREEN_VERTEX, GLSL_NOISE, prepareColorList } from "./use-fullscreen-shader";
-import { ShaderContainerStyle, shaderClass } from "./shader-container";
+import { ShaderContainerStyle, ShaderStill, shaderClass } from "./shader-container";
 
 export type AudioOrbState = "idle" | "listening" | "thinking" | "speaking";
 
@@ -458,6 +458,9 @@ const AudioOrb: React.FC<AudioOrbProps> = ({
         className={shaderClass(`${size == null ? "" : "inline-block shrink-0"} ${className}`.trim(), size == null)}
         style={{ ...(size == null ? undefined : { width: size, height: size }), ...style }}
       >
+        <ShaderStill style={{
+          background: `radial-gradient(circle closest-side, ${colors[0] ?? DEFAULT_COLORS[0]}, ${colors[1] ?? DEFAULT_COLORS[1]} 47%, ${colors[2] ?? DEFAULT_COLORS[2]} 75%, transparent 77%)`,
+        }} />
         <div ref={containerRef} aria-hidden="true" style={{ position: "absolute", inset: 0 }} />
         {shouldReduceMotion ? <StateGlyph state={state} /> : null}
         {announce ? (

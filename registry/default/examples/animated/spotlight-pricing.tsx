@@ -18,7 +18,7 @@ export default function SpotlightPricing() {
       {plans.map((plan) => (
         <SpotlightCard key={plan.name} className="p-5">
           <p className="text-[13px] text-muted-foreground">{plan.name}</p>
-          <p className="mt-2 text-2xl font-semibold tracking-tight text-foreground">
+          <p className="mt-2 text-2xl font-semibold tracking-[-0.035em] text-foreground">
             {plan.price}
             <span className="text-sm font-normal text-muted-foreground"> / month</span>
           </p>

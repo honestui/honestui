@@ -50,6 +50,8 @@ export type PromptBarLabels = {
   stop: string
   attach: string
   attachments: string
+  dropFiles?: string
+  unsupportedFiles?: (names: string) => string
   removeAttachment: (name: string) => string
   model: string
   mentions: string
@@ -64,6 +66,8 @@ export const defaultPromptBarLabels: PromptBarLabels = {
   stop: "Stop",
   attach: "Attach files",
   attachments: "Attachments",
+  dropFiles: "Drop files to attach",
+  unsupportedFiles: (names) => `Unsupported file type: ${names}`,
   removeAttachment: (name) => `Remove ${name}`,
   model: "Model",
   mentions: "Sources",
@@ -89,7 +93,7 @@ type Suggestion = {
 
 /** Finds an `@word` or `/word` that ends at the caret and starts a word. */
 function findSuggestion(text: string, caret: number): Suggestion | null {
-  const match = /(^|\s)([@/])([\w-]*)$/.exec(text.slice(0, caret))
+  const match = /(^|\s)([@/])([\p{L}\p{N}\p{M}_-]*)$/u.exec(text.slice(0, caret))
   if (!match) return null
 
   return {
@@ -97,6 +101,18 @@ function findSuggestion(text: string, caret: number): Suggestion | null {
     start: match.index + match[1].length,
     query: match[3].toLowerCase(),
   }
+}
+
+// The native picker offers these same MIME and extension filters.
+function acceptsFile(file: File, accept?: string) {
+  const types = accept?.toLowerCase().split(",").map((type) => type.trim()).filter(Boolean)
+  if (!types?.length) return true
+  const mime = file.type.toLowerCase()
+  return types.some((type) => {
+    if (type === "*/*") return true
+    if (type.startsWith(".")) return file.name.toLowerCase().endsWith(type)
+    return type.endsWith("/*") ? mime.startsWith(type.slice(0, -1)) : mime === type
+  })
 }
 
 function useControllableState<T>(
@@ -143,7 +159,7 @@ export type PromptBarProps = Omit<
   allowAttachments?: boolean
   attachments?: File[]
   onAttachmentsChange?: (attachments: File[]) => void
-  /** Passed to the file input, such as "image/*,.pdf". */
+  /** File extensions and MIME types for the picker, pasted files and drops, such as "image/*,.pdf". */
   accept?: string
   /** Extra controls placed before Send, such as a dictation button you wire up. */
   actions?: React.ReactNode
@@ -195,6 +211,9 @@ function PromptBar({
     onAttachmentsChange
   )
 
+  const [dragging, setDragging] = React.useState(false)
+  const [fileError, setFileError] = React.useState("")
+  const [focused, setFocused] = React.useState(false)
   const [caret, setCaret] = React.useState(value.length)
   const [activeIndex, setActiveIndex] = React.useState(0)
   // Escape closes the suggestions until the text changes again.
@@ -219,8 +238,79 @@ function PromptBar({
         : label.startsWith(suggestion.query)
     })
   }, [suggestion, source])
-  const isMenuOpen = Boolean(suggestion && source?.length)
+  const isMenuOpen = focused && !disabled && Boolean(suggestion && source?.length)
   const activeItem = matches[Math.min(activeIndex, matches.length - 1)]
+  const menuRef = React.useRef<HTMLDivElement>(null)
+  const pickWithKeys = React.useRef(false)
+
+  // Keep the list in the form for focus and theme inheritance, but paint it
+  // above clipping ancestors such as a chat log or a resizable panel.
+  React.useLayoutEffect(() => {
+    const menu = menuRef.current
+    const form = inputRef.current?.form
+    if (!isMenuOpen || !menu || !form || !menu.showPopover) return
+
+    const view = menu.ownerDocument.defaultView!
+    const viewport = view.visualViewport
+    const place = () => {
+      const rect = form.getBoundingClientRect()
+      const top = viewport?.offsetTop ?? 0
+      const bottom = top + (viewport?.height ?? view.innerHeight)
+      const above = rect.top - top - 16
+      const below = bottom - rect.bottom - 16
+      const upward = above >= below
+      const available = Math.max(0, upward ? above : below)
+      Object.assign(menu.style, {
+        position: "fixed",
+        margin: "0",
+        inset: "auto",
+        left: `${rect.left}px`,
+        width: `${rect.width}px`,
+        maxHeight: `min(16rem, 40dvh, ${available}px)`,
+        top: `${upward ? rect.top - 8 : rect.bottom + 8}px`,
+        transform: upward ? "translateY(-100%)" : "none",
+      })
+    }
+    menu.popover = "manual"
+    place()
+    menu.showPopover()
+    const observer = new ResizeObserver(place)
+    observer.observe(form)
+    view.addEventListener("resize", place)
+    view.addEventListener("scroll", place, true)
+    viewport?.addEventListener("resize", place)
+    viewport?.addEventListener("scroll", place)
+    return () => {
+      observer.disconnect()
+      view.removeEventListener("resize", place)
+      view.removeEventListener("scroll", place, true)
+      viewport?.removeEventListener("resize", place)
+      viewport?.removeEventListener("scroll", place)
+      if (menu.matches(":popover-open")) menu.hidePopover()
+    }
+  }, [isMenuOpen])
+
+  React.useLayoutEffect(() => {
+    if (!isMenuOpen || !pickWithKeys.current) return
+    pickWithKeys.current = false
+    const menu = menuRef.current
+    const option = menu?.querySelector<HTMLElement>("[data-active]")
+    if (!option || !menu) return
+    const bounds = menu.getBoundingClientRect()
+    const item = option.getBoundingClientRect()
+    if (item.bottom > bounds.bottom) menu.scrollTop += item.bottom - bounds.bottom
+    if (item.top < bounds.top) menu.scrollTop -= bounds.top - item.top
+  }, [activeItem, isMenuOpen])
+
+  const addFiles = (files: File[]) => {
+    if (disabled || !allowAttachments || files.length === 0) return
+    const allowed = files.filter((file) => acceptsFile(file, accept))
+    const rejected = files.filter((file) => !allowed.includes(file))
+    const describe = labels.unsupportedFiles ?? defaultPromptBarLabels.unsupportedFiles!
+    setFileError(rejected.length ? describe(rejected.map((file) => file.name).join(", ")) : "")
+    if (allowed.length) setAttachments([...attachments, ...allowed])
+    inputRef.current?.focus()
+  }
 
   React.useLayoutEffect(() => {
     const input = inputRef.current
@@ -273,26 +363,29 @@ function PromptBar({
     onSubmit({ text, attachments, model: models?.length ? model : undefined })
     changeValue("", 0)
     setAttachments([])
+    setFileError("")
   }
 
   const handleKeyDown = (event: React.KeyboardEvent<HTMLTextAreaElement>) => {
     // Enter confirms an in-progress IME composition; it must not send or pick.
-    if (event.nativeEvent.isComposing) return
+    if (event.nativeEvent.isComposing || event.keyCode === 229) return
 
     if (isMenuOpen) {
       if (event.key === "Escape") {
         event.preventDefault()
+        event.stopPropagation()
         setDismissedAt(value)
         return
       }
       if (matches.length > 0) {
         if (event.key === "ArrowDown" || event.key === "ArrowUp") {
           event.preventDefault()
+          pickWithKeys.current = true
           const step = event.key === "ArrowDown" ? 1 : matches.length - 1
           setActiveIndex((current) => (Math.min(current, matches.length - 1) + step) % matches.length)
           return
         }
-        if ((event.key === "Enter" && !event.shiftKey) || event.key === "Tab") {
+        if ((event.key === "Enter" && !event.shiftKey) || (event.key === "Tab" && !event.shiftKey)) {
           event.preventDefault()
           if (activeItem) insertItem(activeItem)
           return
@@ -311,6 +404,7 @@ function PromptBar({
 
   return (
     <form
+      data-hui-ai=""
       data-slot="prompt-bar"
       data-disabled={disabled ? "" : undefined}
       className={cn("relative w-full min-w-0", className)}
@@ -319,12 +413,48 @@ function PromptBar({
         send()
       }}
       {...props}
+      onDragOver={(event) => {
+        props.onDragOver?.(event)
+        if (event.defaultPrevented || !allowAttachments || !event.dataTransfer.types.includes("Files")) return
+        event.preventDefault()
+        event.dataTransfer.dropEffect = disabled ? "none" : "copy"
+        if (!disabled) setDragging(true)
+      }}
+      onDragLeave={(event) => {
+        props.onDragLeave?.(event)
+        if (event.relatedTarget instanceof Node && event.currentTarget.contains(event.relatedTarget)) return
+        setDragging(false)
+      }}
+      onDrop={(event) => {
+        setDragging(false)
+        props.onDrop?.(event)
+        if (event.defaultPrevented || !allowAttachments || !event.dataTransfer.files.length) return
+        event.preventDefault()
+        addFiles(Array.from(event.dataTransfer.files))
+      }}
+      onPaste={(event) => {
+        props.onPaste?.(event)
+        if (event.defaultPrevented || event.target !== inputRef.current || !allowAttachments || !event.clipboardData.files.length) return
+        event.preventDefault()
+        addFiles(Array.from(event.clipboardData.files))
+      }}
     >
+      {dragging && allowAttachments && !disabled && (
+        <div
+          data-slot="prompt-bar-drop"
+          className="pointer-events-none absolute inset-0 z-20 flex items-center justify-center gap-2 rounded-[var(--hui-radius-frame)] border border-dashed border-[var(--hui-color-border-accent-emphasis)] bg-[var(--hui-color-background-base-primary)] text-sm font-medium text-[var(--hui-color-foreground-accent-primary)]"
+        >
+          <PaperclipIcon aria-hidden="true" className="size-4" />
+          {labels.dropFiles}
+        </div>
+      )}
       {isMenuOpen && (
         <div
+          ref={menuRef}
+          data-hui-ai=""
           data-slot="prompt-bar-suggestions"
           className={cn(
-            "absolute inset-x-0 bottom-full z-10 mb-[var(--hui-space-3)] max-h-64 overflow-y-auto overscroll-contain rounded-[var(--hui-radius-4)] border-[length:var(--hui-border-width-surface)] border-[var(--hui-color-border-overlay)] bg-[var(--hui-color-background-overlay)] p-[var(--hui-space-2)] text-[var(--hui-color-foreground-base-primary)] shadow-[var(--hui-shadow-overlay)]",
+            "absolute inset-x-0 bottom-full z-10 mb-[var(--hui-space-3)] max-h-[min(16rem,40dvh)] overflow-y-auto overscroll-contain rounded-[var(--hui-radius-4)] border-[length:var(--hui-border-width-surface)] border-[var(--hui-color-border-overlay)] bg-[var(--hui-color-background-overlay)] p-[var(--hui-space-2)] text-[var(--hui-color-foreground-base-primary)] shadow-[var(--hui-shadow-overlay)]",
             bodyText
           )}
         >
@@ -334,7 +464,7 @@ function PromptBar({
               role="listbox"
               aria-label={suggestion?.kind === "mention" ? labels.mentions : labels.commands}
             >
-              {matches.map((item) => {
+              {matches.map((item, index) => {
                 const isActive = item === activeItem
                 return (
                   <div
@@ -345,7 +475,7 @@ function PromptBar({
                     data-active={isActive ? "" : undefined}
                     // Keep focus in the field, so typing continues after a pick.
                     onMouseDown={(event) => event.preventDefault()}
-                    onMouseMove={() => setActiveIndex(matches.indexOf(item))}
+                    onMouseMove={() => setActiveIndex(index)}
                     onClick={() => insertItem(item)}
                     className="flex min-w-0 cursor-pointer items-center gap-[var(--hui-space-3)] rounded-[var(--hui-radius-2)] px-[var(--hui-space-3)] py-[var(--hui-space-3)] data-active:bg-[var(--hui-color-background-overlay-hover,var(--hui-color-background-base-primary-hover))]"
                   >
@@ -357,7 +487,7 @@ function PromptBar({
                         {item.icon}
                       </span>
                     )}
-                    <span className="max-w-full shrink-0 truncate [font-weight:var(--hui-font-weight-medium)]">
+                    <span className="min-w-0 max-w-full truncate [font-weight:var(--hui-font-weight-semibold)]">
                       {suggestion?.kind === "command" ? `/${item.label}` : item.label}
                     </span>
                     {item.description && (
@@ -394,14 +524,14 @@ function PromptBar({
 
       <div
         data-slot="prompt-bar-field"
-        className="flex flex-col gap-[var(--hui-space-2)] rounded-[var(--hui-radius-frame)] border-[0.5px] border-[var(--hui-color-border-base-secondary)] bg-[var(--hui-color-background-field,var(--hui-color-background-base-primary))] p-[var(--hui-frame-padding)] shadow-[var(--hui-shadow-soft)] motion-safe:[transition:var(--hui-transition-interactive)] not-focus-within:not-in-data-disabled:hover:border-[var(--hui-color-border-base-tertiary)] focus-within:border-[var(--hui-color-border-accent-emphasis)] focus-within:shadow-[var(--hui-focus-ring-field)] in-data-disabled:border-[var(--hui-color-border-base-primary)] in-data-disabled:bg-[var(--hui-color-background-base-secondary)] in-data-disabled:shadow-none"
+        className="flex min-w-0 flex-col gap-[var(--hui-space-3)] rounded-[var(--hui-radius-frame)] border-[0.5px] border-[var(--hui-color-border-overlay)] bg-[var(--hui-color-background-panel,var(--hui-color-background-base-primary))] p-[var(--hui-frame-padding)] shadow-[var(--hui-shadow-soft)] motion-safe:[transition:var(--hui-transition-interactive)] not-focus-within:not-in-data-disabled:hover:border-[var(--hui-color-border-base-tertiary)] focus-within:border-[var(--hui-color-border-accent-emphasis)] focus-within:shadow-[var(--hui-focus-ring-field),var(--hui-shadow-soft)] in-data-disabled:border-[var(--hui-color-border-base-primary)] in-data-disabled:bg-[var(--hui-color-background-base-secondary)] in-data-disabled:shadow-none"
       >
         {attachments.length > 0 && (
           <ul
             role="list"
             aria-label={labels.attachments}
             data-slot="prompt-bar-attachments"
-            className="m-0 flex list-none flex-wrap gap-[var(--hui-space-2)] p-0"
+            className="m-0 flex max-h-32 list-none flex-wrap gap-[var(--hui-space-2)] overflow-y-auto p-0.5"
           >
             {attachments.map((file, index) => (
               <li
@@ -411,7 +541,7 @@ function PromptBar({
                   smallText
                 )}
               >
-                <FileIcon aria-hidden="true" className="size-3.5 shrink-0 text-[var(--hui-color-foreground-base-tertiary)]" />
+                <FileIcon aria-hidden="true" className="size-3.5 shrink-0 text-[var(--hui-accent-11)]" />
                 <span className="min-w-0 truncate" title={file.name}>
                   {file.name}
                 </span>
@@ -433,8 +563,15 @@ function PromptBar({
           </ul>
         )}
 
+        {allowAttachments && fileError && (
+          <p role="alert" className={cn("m-0 px-2 text-[var(--hui-color-foreground-danger-primary)] [overflow-wrap:anywhere]", smallText)}>
+            {fileError}
+          </p>
+        )}
         <textarea
           ref={inputRef}
+          onFocus={() => setFocused(true)}
+          onBlur={() => setFocused(false)}
           rows={1}
           data-slot="prompt-bar-input"
           value={value}
@@ -453,8 +590,9 @@ function PromptBar({
           onSelect={(event) => setCaret(event.currentTarget.selectionStart)}
           onKeyDown={handleKeyDown}
           className={cn(
-            "m-0 block min-h-[calc(2lh+var(--hui-space-3))] w-full min-w-0 resize-none border-0 bg-transparent px-[var(--hui-space-3)] pt-[var(--hui-space-3)] pb-[var(--hui-space-1)] text-[var(--hui-color-foreground-base-primary)] outline-none [overflow-wrap:anywhere] placeholder:text-[var(--hui-color-foreground-base-secondary)] disabled:cursor-not-allowed disabled:text-[var(--hui-color-foreground-base-tertiary)]",
-            bodyText
+            "m-0 box-border block min-h-[calc(2lh+var(--hui-space-3))] [font-family:var(--hui-font-body)] caret-[var(--hui-accent-11)] w-full min-w-0 resize-none border-0 bg-transparent px-[var(--hui-space-3)] pt-[var(--hui-space-3)] pb-[var(--hui-space-1)] text-[var(--hui-color-foreground-base-primary)] outline-none [overflow-wrap:anywhere] placeholder:text-[var(--hui-color-foreground-base-secondary)] disabled:cursor-not-allowed disabled:text-[var(--hui-color-foreground-base-tertiary)]",
+            bodyText,
+            "[font-size:max(var(--hui-entry-min-size,0px),var(--hui-font-size-regular))] [line-height:1.5]"
           )}
         />
 
@@ -473,7 +611,7 @@ function PromptBar({
                 tabIndex={-1}
                 onChange={(event) => {
                   const added = Array.from(event.target.files ?? [])
-                  if (added.length > 0) setAttachments([...attachments, ...added])
+                  addFiles(added)
                   // Clear the input so choosing the same file again still fires a change.
                   event.target.value = ""
                   inputRef.current?.focus()
@@ -500,7 +638,7 @@ function PromptBar({
                   // Default size, so its hit area matches Attach and Send in the same row.
                   <Button
                     variant="ghost"
-                    className="max-w-full min-w-0 rounded-full px-[var(--hui-space-4)] text-[var(--hui-color-foreground-base-secondary)] not-disabled:hover:text-[var(--hui-color-foreground-base-primary)] data-popup-open:text-[var(--hui-color-foreground-base-primary)]"
+                    className="min-w-0 max-w-full rounded-full bg-[var(--hui-color-background-neutral-primary)] px-[var(--hui-space-4)] text-[var(--hui-color-foreground-base-secondary)] not-disabled:hover:text-[var(--hui-color-foreground-base-primary)] data-popup-open:text-[var(--hui-color-foreground-base-primary)]"
                   />
                 }
               >
@@ -514,7 +652,7 @@ function PromptBar({
                   className="size-3 shrink-0 text-[var(--hui-color-foreground-base-tertiary)]"
                 />
               </MenuTrigger>
-              <MenuPopup align="start" className="min-w-48">
+              <MenuPopup data-hui-ai="" align="start" className="min-w-48">
                 <MenuRadioGroup value={model} onValueChange={(next) => setModel(String(next))}>
                   {models.map((item) => (
                     <MenuRadioItem key={item.id} value={item.id}>
@@ -538,7 +676,7 @@ function PromptBar({
 
           <div
             data-slot="prompt-bar-actions"
-            className="ms-auto flex shrink-0 items-center gap-[var(--hui-space-2)]"
+            className="ms-auto flex min-w-0 max-w-full flex-wrap items-center justify-end gap-[var(--hui-space-2)]"
           >
             {actions}
             {/* One button for both, so focus stays put when a reply starts. */}
@@ -546,6 +684,7 @@ function PromptBar({
               ref={sendButtonRef}
               type={isStoppable ? "button" : "submit"}
               size="icon"
+              variant={isStoppable ? "default" : "accent"}
               className="rounded-full"
               disabled={!isStoppable && !canSend}
               aria-label={isStoppable ? labels.stop : labels.send}

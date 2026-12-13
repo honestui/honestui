@@ -121,7 +121,7 @@ export function NavigationFloating({
       <MarketingContainer>
         <div
           className={cn(
-            "pointer-events-auto mx-auto flex h-14 items-center gap-4 rounded-(--mkt-radius-panel) border border-solid bg-(--mkt-frame) ps-4 pe-1 transition-[box-shadow,border-color,max-width] duration-500 ease-(--mkt-ease) motion-reduce:transition-none lg:pe-2",
+            "pointer-events-auto mx-auto flex h-14 items-center gap-1 min-[380px]:gap-4 rounded-(--mkt-radius-panel) border border-solid bg-(--mkt-frame) ps-2.5 pe-1 min-[380px]:ps-4 transition-[box-shadow,border-color,max-width] duration-500 ease-(--mkt-ease) motion-reduce:transition-none lg:pe-2",
             // At rest it sits on the page with a rule; once the page moves, it floats.
             scrolled
               ? "max-w-[50rem] border-transparent shadow-(--mkt-frame-shadow)"
@@ -184,7 +184,7 @@ export function NavigationFloating({
             </Button>
             <Button
               variant={action.variant ?? "default"}
-              className="[font-size:0.875rem]"
+              className="max-[380px]:px-2 [font-size:0.875rem]"
               render={<a href={action.href} />}
             >
               {action.label}

@@ -9,6 +9,7 @@ export default function CalendarDropdown() {
 
   return (
     <Calendar
+      labels={{ labelNav: () => "Month and year navigation" }}
       mode="single"
       captionLayout="dropdown"
       selected={date}

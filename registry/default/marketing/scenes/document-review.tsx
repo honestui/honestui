@@ -44,11 +44,11 @@ function DocumentReviewScene() {
           <ChevronDownIcon className="size-3" />
         </span>
         <span className="ms-auto flex items-center gap-3">
-          <SceneButton tone="solid">Request approval</SceneButton>
+          <SceneButton tone="solid">Request<span className="hidden @sm:inline">approval</span></SceneButton>
         </span>
       </SceneBar>
 
-      <div className="grid min-h-0 flex-1 @2xl:grid-cols-[minmax(0,1fr)_17.5rem] @5xl:grid-cols-[12.5rem_minmax(0,1fr)_19rem]">
+      <div className="grid min-h-0 flex-1 grid-cols-1 @2xl:grid-cols-[minmax(0,1fr)_17.5rem] @5xl:grid-cols-[12.5rem_minmax(0,1fr)_19rem]">
         <div className="hidden border-e border-(--mkt-line) bg-(--mkt-frame-inset) px-3 py-4 @5xl:block">
           {SECTIONS.map((section) => (
             <div
@@ -69,7 +69,7 @@ function DocumentReviewScene() {
           ))}
         </div>
 
-        <div className="px-6 py-7 @2xl:px-10 @2xl:py-9 @5xl:px-14">
+        <div className="min-w-0 px-4 py-5 @sm:px-6 @sm:py-7 @2xl:px-10 @2xl:py-9 @5xl:px-14">
           <div className="mx-auto max-w-[33rem]">
             <p className="m-0 text-[1.375rem] leading-8 tracking-[-0.022em] [font-weight:500]">
               Return window

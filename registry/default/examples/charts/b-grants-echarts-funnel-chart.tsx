@@ -24,7 +24,7 @@ export function GrantsFunnelChart() {
   return (
     <div className="flex h-full w-full flex-col p-4">
       <div className="flex items-center justify-between gap-4">
-        <span className="text-primary text-xl font-medium tracking-tight sm:text-3xl">1 in 10 was funded</span>
+        <span className="text-primary text-xl font-semibold tracking-tight sm:text-3xl">1 in 10 was funded</span>
         <span className="bg-primary text-background shrink-0 rounded-full px-3 py-1 text-xs font-medium tabular-nums">
           19 of 186
         </span>

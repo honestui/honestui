@@ -5,6 +5,7 @@ import {
   resolveTooltipPosition,
   tooltipIndicatorHtml,
   tooltipRow,
+  ChartCanvas,
   tooltipShell,
   type TooltipPosition,
   type TooltipRoundness,
@@ -12,6 +13,7 @@ import {
 } from "@/registry/default/ui/charts/tooltip";
 import {
   buildChartCss,
+  observeChartTheme,
   colorVar,
   getColorsCount,
   resolveColors,
@@ -172,7 +174,7 @@ function matchesSlot(type: unknown, slot: FC, name: string) {
 }
 
 function collectConfig(children: ReactNode) {
-  let cells: CellsSlot = { radius: 2, gap: 2, levels: DEFAULT_LEVELS, maxSize: 14, isClickable: false };
+  let cells: CellsSlot = { radius: 3, gap: 2, levels: DEFAULT_LEVELS, maxSize: 14, isClickable: false };
   let months: MonthsSlot = { present: false };
   let weekdays: WeekdaysSlot = { present: false, show: "alternate" };
   let legend: LegendSlot = { present: false, lessLabel: "Less", moreLabel: "More", align: "right" };
@@ -184,7 +186,7 @@ function collectConfig(children: ReactNode) {
       const props = child.props as CellsProps;
       const thresholds = props.thresholds?.length ? [...props.thresholds].sort((a, b) => a - b) : undefined;
       cells = {
-        radius: props.radius ?? 2,
+        radius: props.radius ?? 3,
         gap: props.gap ?? 2,
         levels: thresholds?.length ?? Math.max(1, Math.round(props.levels ?? DEFAULT_LEVELS)),
         thresholds,
@@ -290,7 +292,8 @@ function computeLayout(params: {
   const legendRoom = legend ? 26 : 0;
   const fitWidth = (width - labelLeft - 2) / Math.max(weeks, 1);
   const fitHeight = (height - labelTop - legendRoom - 2) / 7;
-  const cell = Math.max(4, Math.floor(Math.min(fitWidth, fitHeight, maxSize)));
+  // Fractional cells keep a full year in view even in a compact card.
+  const cell = Math.max(1, Math.min(fitWidth, fitHeight, maxSize));
   const gridWidth = cell * weeks;
   const gridHeight = cell * 7;
   // Center the whole block (labels, grid, legend) in the canvas.
@@ -360,7 +363,7 @@ export function ContributionGraph<TData extends Record<string, unknown>>({
     return { days, index, start, end, weeks, max, total, active };
   }, [data, dateKey, valueKey, range, weekStart, cells]);
 
-  const css = useMemo(() => buildChartCss(chartId, config), [chartId, config]);
+  const css = useMemo(() => buildChartCss(chartId, config, "12rem"), [chartId, config]);
   const seriesLabel = typeof config[valueKey]?.label === "string" ? (config[valueKey]?.label as string) : valueKey;
   const defaultAriaLabel = `Contribution graph of ${seriesLabel} from ${calendar.days[0]?.date ?? ""} to ${
     calendar.days[calendar.days.length - 1]?.date ?? ""
@@ -388,23 +391,28 @@ export function ContributionGraph<TData extends Record<string, unknown>>({
       maxSize: cells.maxSize,
     });
 
+    // Retain the data ink at phone widths. A fixed gap can swallow an entire day.
+    const gap = Math.min(cells.gap, Math.floor(layout.cell / 3));
+    const monthStep = Math.max(1, Math.ceil(30 / (4 * layout.cell)));
+
     // The legend is HTML under the grid, aligned to the grid's own edges.
     const legendNode = legendRef.current;
     if (legendNode) {
       legendNode.style.top = `${layout.top + layout.height + 8}px`;
       legendNode.style.left = `${layout.left}px`;
       legendNode.style.width = `${layout.width}px`;
-      legendNode.style.setProperty("--swatch", `${Math.min(Math.max(layout.cell - cells.gap, 8), 11)}px`);
+      legendNode.style.setProperty("--swatch", `${Math.min(Math.max(layout.cell - gap, 8), 11)}px`);
     }
 
     const palette = levelPalette(resolved, valueKey, cells.levels);
     const empty = withAlpha(tokens.foreground, EMPTY_ALPHA);
     const dayNames = weekdays.labels?.length === 7 ? weekdays.labels : WEEKDAY_NAMES;
     const nameMap = dayNames.map((name, day) => {
-      if (weekdays.show === "all") return name;
+      if (weekdays.show === "all" && layout.cell >= 11) return name;
       // Every other row from the second, like GitHub: Mon, Wed, Fri for a Sunday start.
       const row = (day - weekStart + 7) % 7;
-      return row % 2 === 1 ? name : "";
+      const visible = layout.cell < 5.5 ? row % 3 === 0 : row % 2 === 1;
+      return visible ? name : "";
     });
     const loadingColors = [withAlpha(tokens.foreground, 0.05), withAlpha(tokens.foreground, 0.1), withAlpha(tokens.foreground, 0.16)];
 
@@ -431,19 +439,21 @@ export function ContributionGraph<TData extends Record<string, unknown>>({
           firstDay: weekStart,
           nameMap,
           color: tokens.mutedForeground,
-          fontSize: 10,
+          fontSize: 11,
           margin: 6,
           position: "start",
         },
         monthLabel: {
           show: months.present && !isLoading,
           color: tokens.mutedForeground,
-          fontSize: 10,
+          fontSize: 11,
           margin: 6,
           position: "start",
           align: "left",
           formatter: (params) =>
-            months.tickFormatter?.(params.M - 1, Number(params.yyyy)) ?? MONTH_NAMES[params.M - 1] ?? "",
+            (params.M - 1) % monthStep === 0
+              ? (months.tickFormatter?.(params.M - 1, Number(params.yyyy)) ?? MONTH_NAMES[params.M - 1] ?? "")
+              : "",
         },
         yearLabel: { show: false },
       },
@@ -500,13 +510,13 @@ export function ContributionGraph<TData extends Record<string, unknown>>({
           cursor: cells.isClickable ? "pointer" : "default",
           itemStyle: {
             borderColor: tokens.background,
-            borderWidth: cells.gap,
+            borderWidth: gap,
             borderRadius: cells.radius + 1,
           },
           emphasis: {
             itemStyle: {
               borderColor: withAlpha(tokens.foreground, 0.55),
-              borderWidth: Math.max(cells.gap - 1, 1),
+              borderWidth: Math.max(gap - 1, 1),
             },
           },
         },
@@ -541,8 +551,7 @@ export function ContributionGraph<TData extends Record<string, unknown>>({
       });
     });
     resizeObserver.observe(mount);
-    const themeObserver = new MutationObserver(() => liveRef.current.repush());
-    themeObserver.observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
+    const themeObserver = observeChartTheme(mount, () => liveRef.current.repush());
     chart.on("click", (params) => {
       const current = liveRef.current.click;
       if (!current.enabled || !current.callback) return;
@@ -590,14 +599,19 @@ export function ContributionGraph<TData extends Record<string, unknown>>({
   return (
     <div
       ref={containerRef}
-      data-chart={chartId}
+      data-hui-chart="contribution-graph" data-chart={chartId}
       className={`relative flex flex-col text-xs ${className ?? ""}`}
       aria-busy={isLoading}
     >
       <style dangerouslySetInnerHTML={{ __html: css }} />
       <ChartIcons config={config} />
-      <div className="relative min-h-0 w-full flex-1" role="img" aria-label={ariaLabel ?? defaultAriaLabel}>
-        <div ref={mountRef} className="h-full min-h-0 w-full" />
+      <div className="relative min-h-0 w-full flex-1">
+        <ChartCanvas
+          mountRef={mountRef}
+          chartRef={chartRef}
+          label={ariaLabel ?? defaultAriaLabel}
+          count={tooltip.present && !isLoading ? calendar.days.length : 0}
+        />
         {legend.present && !isLoading && (
           <div
             ref={legendRef}
@@ -626,11 +640,11 @@ export function ContributionGraph<TData extends Record<string, unknown>>({
             initial={shouldReduceMotion ? false : { opacity: 0, scale: 0.92 }}
             animate={{ opacity: 1, scale: 1 }}
             transition={{ duration: 0.25, ease: "easeOut" }}
-            className="text-primary bg-background flex items-center justify-center gap-2 rounded-md border px-2 py-0.5 text-sm"
+            className="text-foreground bg-background flex items-center justify-center gap-2 rounded-full border border-border px-3.5 py-2 text-xs font-medium shadow-[var(--hui-shadow-soft,0_2px_6px_#0001)]"
           >
             <div
               aria-hidden
-              className={`border-border border-t-primary h-3 w-3 rounded-full border ${shouldReduceMotion ? "" : "animate-spin"}`}
+              className={`border-border border-t-[var(--hui-accent-9,currentColor)] size-3.5 rounded-full border-2 ${shouldReduceMotion ? "" : "animate-spin"}`}
             />
             <span>Loading</span>
           </motion.div>

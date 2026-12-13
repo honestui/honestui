@@ -108,21 +108,24 @@ export function TestimonialsCardStack({
   className,
 }: TestimonialsCardStackProps) {
   const titleId = React.useId()
-  const [index, setIndex] = React.useState(0)
+  const [selection, setIndex] = React.useState(0)
   const count = quotes.length
-  const step = (dir: 1 | -1) => setIndex((current) => (current + dir + count) % count)
+  if (!count) return null
+  const index = Math.min(selection, count - 1)
+  const step = (dir: 1 | -1) => setIndex((index + dir + count) % count)
 
-  const controls = (
+  const controls = count > 1 && (
     <div className="flex items-center gap-2">
       <Button variant="outline" size="icon-lg" aria-label="Previous quote" onClick={() => step(-1)}>
-        <ArrowLeftIcon aria-hidden="true" />
+        <ArrowLeftIcon aria-hidden="true" className="rtl:rotate-180" />
       </Button>
       <Button variant="outline" size="icon-lg" aria-label="Next quote" onClick={() => step(1)}>
-        <ArrowRightIcon aria-hidden="true" />
+        <ArrowRightIcon aria-hidden="true" className="rtl:rotate-180" />
       </Button>
-      {/* The index beside the stack already marks the current card, so the count is for phones and screen readers. */}
-      <p aria-live="polite" aria-atomic="true" className="mkt-meta ms-3 tabular-nums lg:sr-only">
+
+      <p aria-live="polite" aria-atomic="true" className="mkt-meta ms-3 tabular-nums">
         <span className="text-(--mkt-ink)">{index + 1}</span> of {count}
+        <span className="sr-only">, {quotes[index].person.name}</span>
       </p>
     </div>
   )
@@ -194,7 +197,19 @@ export function TestimonialsCardStack({
               })}
             </ul>
 
-            <div className="lg:mt-auto lg:pt-8">{controls}</div>
+            <div className="lg:mt-auto lg:pt-8">
+              {controls}
+              {count > 1 && (
+                <div aria-hidden="true" className="mt-4 flex gap-1">
+                  {quotes.map((quote, at) => (
+                    <span key={quote.person.name} className={cn(
+                      "h-0.5 flex-1 rounded-full motion-safe:transition-colors",
+                      at === index ? "bg-(--mkt-ink)" : "bg-(--mkt-line-strong)"
+                    )} />
+                  ))}
+                </div>
+              )}
+            </div>
           </div>
         </div>
       </MarketingContainer>

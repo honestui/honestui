@@ -63,7 +63,7 @@ export function PortfolioAreaChart() {
               {pct > 0 ? "+" : "−"}
               {Math.abs(pct).toFixed(2)}%
             </div>
-            <div className={delta < 0 ? "text-rose-500" : "text-emerald-500"}>
+            <div className={delta < 0 ? "text-rose-700 dark:text-rose-400" : "text-emerald-700 dark:text-emerald-400"}>
               {delta < 0 ? "−" : "+"}${money(delta)}
             </div>
           </div>

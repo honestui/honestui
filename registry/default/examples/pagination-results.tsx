@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { File } from "honestui/icons";
 
 import {
   Pagination,
@@ -41,19 +42,26 @@ export default function PaginationResults() {
   });
 
   return (
-    <div className="grid w-full max-w-xl gap-4">
-      <ul className="m-0 min-h-[8.25rem] list-none p-0">
+    <div className="grid w-full max-w-xl gap-3">
+      <div className="flex items-center gap-2 text-sm font-semibold text-foreground">
+        <File aria-hidden="true" className="size-4 text-muted-foreground" />
+        Invoices
+        <span className="rounded-full bg-[var(--hui-color-background-neutral-secondary)] px-2 py-0.5 text-xs font-medium tabular-nums">
+          {invoices.length}
+        </span>
+      </div>
+      <ul className="m-0 min-h-[8.25rem] list-none divide-y overflow-hidden rounded-xl border bg-background p-0 shadow-[var(--hui-shadow-feather)]">
         {rows.map((invoice) => (
           <li
             key={invoice}
-            className="border-b-[0.5px] border-border px-2 py-3 text-sm text-foreground"
+            className="px-4 py-3 text-sm text-foreground tabular-nums even:bg-[var(--hui-color-background-base-secondary)]"
           >
             {invoice}
           </li>
         ))}
       </ul>
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <p className="m-0 ps-2 text-sm text-muted-foreground" aria-live="polite">
+        <p className="m-0 ps-1 text-xs text-muted-foreground tabular-nums" aria-live="polite">
           Showing {first + 1} to {first + rows.length} of {invoices.length}
         </p>
         <Pagination aria-label="Invoices" className="mx-0 w-auto">

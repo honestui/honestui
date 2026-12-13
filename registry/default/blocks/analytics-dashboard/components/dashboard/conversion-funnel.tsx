@@ -1,19 +1,32 @@
-import { funnelStages } from "@/lib/dashboard/data";
+"use client";
+
+import { useDateRange } from "./date-range-context";
+import { acquisitionByRange, funnelStages as baseline } from "@/lib/dashboard/data";
 import { formatNumber, formatPercent } from "@/lib/dashboard/format";
 
 /**
  * Funnel composed from primitives — HonestUI has no funnel chart, so bars
- * share one scale (percent of visitors) and each stage shows its conversion
+ * share one scale (percent of sessions) and each stage shows its conversion
  * from the previous one.
  */
 export function ConversionFunnel() {
-  const max = funnelStages[0].value;
+  const { rangeKey } = useDateRange();
+  const channels = acquisitionByRange[rangeKey];
+  const max = channels.reduce((sum, channel) => sum + channel.sessions, 0);
+  if (!max) return <p className="text-sm text-muted-foreground">No sessions in this period.</p>;
+  const converted = channels.reduce((sum, channel) => sum + channel.customers, 0);
+  const funnelStages = baseline.map(({ stage, value }, index) => ({
+    stage,
+    value: index === baseline.length - 1
+      ? converted
+      : Math.round(value * max / baseline[0].value),
+  }));
 
   return (
     <section aria-label="Conversion" className="flex min-w-0 flex-col">
       <h2 className="text-base font-semibold">Conversion</h2>
       <p className="mt-0.5 text-sm text-muted-foreground">
-        Visitor-to-customer funnel across the full journey
+        Session-to-customer funnel across the full journey
       </p>
 
       <ol className="mt-5 flex flex-1 flex-col justify-between gap-4">
@@ -51,7 +64,7 @@ export function ConversionFunnel() {
       </ol>
 
       <p className="mt-4 text-xs text-muted-foreground">
-        {formatPercent((funnelStages.at(-1)!.value / max) * 100, 1)} of visitors
+        {formatPercent((funnelStages.at(-1)!.value / max) * 100, 1)} of sessions
         become paying customers end to end.
       </p>
     </section>

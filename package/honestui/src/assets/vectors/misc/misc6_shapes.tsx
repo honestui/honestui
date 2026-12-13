@@ -7,7 +7,9 @@ export interface Misc6ShapesProps extends React.SVGProps<SVGSVGElement> {
 }
 
 export const Misc6Shapes = React.forwardRef<SVGSVGElement, Misc6ShapesProps>(
-  ({ size = 24, className = '', ...props }, ref) => (
+  ({ size = 24, className = '', ...props }, ref) => {
+    const uid = React.useId();
+    return (
     <svg
       ref={ref}
       width={size}
@@ -18,16 +20,17 @@ export const Misc6Shapes = React.forwardRef<SVGSVGElement, Misc6ShapesProps>(
       xmlns="http://www.w3.org/2000/svg" 
       {...props}
     >
-      <g clipPath="url(#clip0_2068_653)">
+      <g clipPath={`url(#${uid}-clip0_2068_653)`}>
 <path d="M24 12C17.3726 12 12 17.3726 12 24H0L1.04908e-06 12C6.62743 12 12 6.62742 12 0L24 1.57361e-06L24 12Z" fill="currentColor"/>
 </g>
 <defs>
-<clipPath id="clip0_2068_653">
+<clipPath id={`${uid}-clip0_2068_653`}>
 <rect width="24" height="24" fill="currentColor"/>
 </clipPath>
 </defs>
     </svg>
-  )
+    );
+  }
 );
 
 Misc6Shapes.displayName = "Misc6Shapes";

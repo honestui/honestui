@@ -208,7 +208,7 @@ export function CompareSlider({
       {beforeLabel ? (
         <span
           aria-hidden="true"
-          className="pointer-events-none absolute top-3 left-3 z-10 rounded-full bg-black/60 px-2.5 py-1 text-xs font-medium text-white backdrop-blur-md transition-opacity duration-150"
+          className="pointer-events-none absolute top-3 left-3 z-10 rounded-full bg-black/70 px-3 py-1.5 text-xs font-semibold text-white backdrop-blur-md transition-opacity duration-150"
           style={{ opacity: chipOpacity(chipValue) }}
         >
           {beforeLabel}
@@ -218,7 +218,7 @@ export function CompareSlider({
         <span
           aria-hidden="true"
           className={cn(
-            "pointer-events-none absolute z-10 rounded-full bg-black/60 px-2.5 py-1 text-xs font-medium text-white backdrop-blur-md transition-opacity duration-150",
+            "pointer-events-none absolute z-10 rounded-full bg-black/70 px-3 py-1.5 text-xs font-semibold text-white backdrop-blur-md transition-opacity duration-150",
             vertical ? "bottom-3 left-3" : "top-3 right-3",
           )}
           style={{ opacity: chipOpacity(100 - chipValue) }}
@@ -249,7 +249,7 @@ export function CompareSlider({
         onKeyDown={onKeyDown}
         data-slot="compare-slider-handle"
         className={cn(
-          "absolute z-20 grid size-9 -translate-1/2 place-items-center rounded-full border border-white/70 bg-white/80 text-neutral-900 shadow-[0_2px_10px_rgb(0_0_0/0.22)] backdrop-blur-md outline-none",
+          "absolute z-20 grid size-10 -translate-1/2 place-items-center rounded-full border border-white/70 bg-white/80 text-neutral-900 shadow-[0_2px_10px_rgb(0_0_0/0.22)] backdrop-blur-md outline-none",
           "focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-black/40",
           vertical ? "left-1/2" : "top-1/2",
           handleClassName,

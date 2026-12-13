@@ -5,7 +5,7 @@ const second = ["Cobalt Labs", "Juniper", "Atlas Freight", "Meridian", "Oak Stre
 
 function Name({ children }: { children: string }) {
   return (
-    <span className="inline-flex h-12 items-center rounded-xl border border-border bg-card px-5 text-sm font-semibold tracking-tight text-foreground">
+    <span className="inline-flex h-12 items-center rounded-2xl border border-border bg-card shadow-[var(--hui-shadow-soft)] px-5 text-sm font-semibold tracking-tight text-foreground">
       {children}
     </span>
   );

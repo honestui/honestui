@@ -49,7 +49,7 @@ export function PlanCategoryBar() {
               <span aria-hidden className={`size-2 rounded-[2px] ${swatch}`} />
               {label}
             </dt>
-            <dd className="text-primary text-base font-medium tracking-tight tabular-nums">{gb}</dd>
+            <dd className="text-primary text-base font-semibold tracking-tight tabular-nums">{gb}</dd>
           </div>
         ))}
       </dl>

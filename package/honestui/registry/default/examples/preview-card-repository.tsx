@@ -12,7 +12,7 @@ export default function PreviewCardRepository() {
       <PreviewCard>
         <PreviewCardTrigger
           href="/docs/components/badge"
-          className="rounded-sm font-medium text-[var(--hui-color-foreground-base-primary)] underline underline-offset-4 outline-none focus-visible:[outline:var(--hui-focus-ring)] focus-visible:outline-offset-2"
+          className="rounded-sm font-semibold text-[var(--hui-accent-11)] decoration-[var(--hui-accent-7)] hover:decoration-current underline underline-offset-4 outline-none focus-visible:[outline:var(--hui-focus-ring)] focus-visible:outline-offset-2"
         >
           BILL-204
         </PreviewCardTrigger>
@@ -21,7 +21,7 @@ export default function PreviewCardRepository() {
             <Badge variant="secondary" className="w-fit">
               In review
             </Badge>
-            <p className="m-0 font-medium text-foreground">Show tax on yearly invoices</p>
+            <p className="m-0 font-semibold text-foreground">Show tax on yearly invoices</p>
             <p className="m-0 text-muted-foreground">
               Assigned to Liam Chen, due Friday
             </p>

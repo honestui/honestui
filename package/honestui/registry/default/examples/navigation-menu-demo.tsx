@@ -54,8 +54,8 @@ const resourceLinks = [
 
 export default function NavigationMenuDemo() {
   return (
-    <NavigationMenu>
-      <NavigationMenuList>
+    <NavigationMenu aria-label="Product and resources">
+      <NavigationMenuList className="flex-wrap justify-center">
         <NavigationMenuItem>
           <NavigationMenuTrigger>Product</NavigationMenuTrigger>
           <NavigationMenuContent>

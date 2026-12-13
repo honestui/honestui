@@ -118,6 +118,7 @@ function decorate(part, tag, result, props, children, insideLabel, listbox) {
       const next = part === "pagination-next";
       const icon = createElement(next ? ChevronRight : ChevronLeft, { "aria-hidden": true, className: `hui-${part}-icon` });
       const label = partNode("span", "pagination-link-label", null, next ? "Next" : "Previous");
+      if (!result.href && result["aria-disabled"]) result.role = "link";
       result["aria-label"] ??= next ? "Go to next page" : "Go to previous page";
       return createElement(tag, result, next ? label : icon, next ? icon : label);
     }
@@ -172,7 +173,7 @@ function decorate(part, tag, result, props, children, insideLabel, listbox) {
       return partNode("span", "native-select-wrapper", { "data-size": result["data-size"], className: props.wrapperClassName },
         createElement(tag, result, children), createElement(ChevronDown, { className: "hui-native-select-icon", "data-slot": "native-select-icon", "aria-hidden": true }));
     case "table":
-      return partNode("div", "table-container", { className: props.containerClassName }, createElement(tag, result, children));
+      return partNode("div", "table-container", { tabIndex: props.containerTabIndex ?? 0, className: props.containerClassName }, createElement(tag, result, children));
     case "toggle":
       result.className = "contents";
       return createElement(tag, result, partNode("button", "toggle", {
@@ -441,6 +442,10 @@ export function ui(family, name, available, elements) {
         result[`data-${key}`] = props[key];
         if (key === "size" && tag !== "hui-icon") delete result.size;
       }
+    }
+    if (part === "badge") {
+      if (props.appearance) result["data-appearance"] = props.appearance;
+      if (props.dot) result["data-dot"] = "";
     }
     if (part === "tabs-list" && props.variant === "underline") result["data-variant"] = "plain";
     if (tabsValue != null && props.value != null) {

@@ -1,5 +1,6 @@
 "use client";
 
+import { ShaderContainerStyle, ShaderStill } from "./shader-container";
 import React, { useRef } from "react";
 import { CORE_UNIFORMS, effectContainerClass, rgb, useCssColors, useEffectCanvas } from "./effect-canvas";
 import { GLSL_NOISE } from "./use-fullscreen-shader";
@@ -59,20 +60,20 @@ float fadeMask(vec2 uv) {
     vec2 edge = min(uv, 1.0 - uv);
     return smoothstep(0.0, 0.14, edge.x) * smoothstep(0.0, 0.14, edge.y);
   }
-  if (uFade < 3.5) return smoothstep(1.0, 0.25, uv.y);
+  if (uFade < 3.5) return (1.0 - smoothstep(0.25, 1.0, uv.y));
   return smoothstep(0.0, 0.75, uv.y);
 }
 
 // Height of line i at horizontal position x (0..1), in units of line spacing.
 // Peaks gather toward the middle and stay flat near the sides.
 float lineHeight(float i, float x, float t, vec2 pointer, float pointerStrength) {
-  float envelope = smoothstep(0.08, 0.45, x) * smoothstep(0.92, 0.55, x);
+  float envelope = smoothstep(0.08, 0.45, x) * (1.0 - smoothstep(0.55, 0.92, x));
   envelope = 0.06 + 0.94 * envelope;
   float f = max(uFrequency, 0.2);
   float n = gnoise(vec2(x * f * 2.4 + t * 0.12, i * 0.17 + t * 0.05)) * 1.3;
   n += gnoise(vec2(x * f * 7.0 - t * 0.2, i * 0.37 + 9.0)) * 0.35;
-  float peaks = max(n + 0.05, 0.0);
-  float h = pow(peaks, 1.3) * 11.0 * envelope * uAmplitude;
+  float peaks = max(n + 0.095, 0.0);
+  float h = pow(peaks, 1.3) * 15.0 * envelope * uAmplitude;
   // A soft swell under the pointer.
   vec2 d = vec2((x - pointer.x) * 2.4, (i - pointer.y) * 0.16);
   h += exp(-dot(d, d) * 6.0) * pointerStrength * 2.4;
@@ -81,7 +82,7 @@ float lineHeight(float i, float x, float t, vec2 pointer, float pointerStrength)
 
 void main() {
   vec2 uv = gl_FragCoord.xy / uResolution;
-  float t = uTime * uSpeed;
+  float t = 4.5 + uTime * uSpeed;
   float count = clamp(uLineCount, 4.0, ${MAX_LINES}.0);
 
   // Lines span the middle of the canvas with room above for the peaks.
@@ -161,6 +162,12 @@ export function LineWaves({
 
   return (
     <div ref={containerRef} className={effectContainerClass(className)}>
+      <ShaderContainerStyle />
+      <ShaderStill style={{
+        color, opacity,
+        background: "repeating-radial-gradient(ellipse 72% 34% at 46% 88%, transparent 0 7px, currentColor 8px, transparent 9px 12px)",
+        maskImage: "radial-gradient(ellipse, black 30%, transparent 71%)",
+      }} />
       {children ? <div className="relative z-10 size-full">{children}</div> : null}
     </div>
   );

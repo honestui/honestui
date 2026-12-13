@@ -56,8 +56,8 @@ const warningStroke = { strokeWidth: 1.5, strokeLinecap: "round" } as const
 const toPercent = (ratio: number) => (ratio >= 1 ? Math.round(ratio * 100) : Math.floor(ratio * 100))
 
 const statusTone: Record<ContextMeterStatus, string> = {
-  ok: "text-[var(--hui-color-foreground-base-primary)]",
-  near: "text-[var(--hui-color-foreground-base-primary)]",
+  ok: "text-[var(--hui-accent-11)]",
+  near: "text-[var(--hui-color-foreground-attention-primary)]",
   // The darker danger step, which stays readable as small text.
   full: "text-[var(--hui-color-foreground-danger-primary)]",
 }
@@ -130,6 +130,7 @@ function ContextMeter({
   return (
     <Popover>
       <PopoverTrigger
+        data-hui-ai=""
         data-slot="context-meter"
         data-status={status}
         className={cn(
@@ -176,9 +177,9 @@ function ContextMeter({
           {statusLabel && `. ${statusLabel}`}
         </span>
       </PopoverTrigger>
-      <PopoverPopup align="end" aria-labelledby={titleId} className="w-64 max-w-[calc(100vw-2rem)]">
+      <PopoverPopup data-hui-ai="" align="end" aria-labelledby={titleId} className="w-64 max-w-[calc(100vw-2rem)]">
         <div data-slot="context-meter-details" className="flex flex-col gap-[var(--hui-space-3)]">
-          <p id={titleId} className="m-0 [font-weight:var(--hui-font-weight-medium)]">
+          <p id={titleId} className="m-0 min-w-0 [overflow-wrap:anywhere] [font-weight:var(--hui-font-weight-semibold)]">
             {labels.title}
           </p>
 
@@ -190,7 +191,7 @@ function ContextMeter({
               aria-valuemax={limit}
               aria-valuenow={Math.min(usedTokens, limit)}
               aria-valuetext={tokensText}
-              className="h-1 w-full overflow-hidden rounded-full bg-[color-mix(in_oklch,var(--hui-color-foreground-base-primary)_12%,transparent)]"
+              className="h-1.5 w-full overflow-hidden rounded-full bg-[color-mix(in_oklch,var(--hui-color-foreground-base-primary)_12%,transparent)]"
             >
               {/* A border, not a fill, so the bar survives forced colors. */}
               <motion.div

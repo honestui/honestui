@@ -164,6 +164,7 @@ function PasteTable({
     defaultRows && defaultRows.length > 0 ? createSession(defaultRows, columns) : null
   )
   const [draft, setDraft] = React.useState("")
+  const pasteErrorId = React.useId()
   const [pasteError, setPasteError] = React.useState<string | null>(null)
   const [importedCount, setImportedCount] = React.useState<number | null>(null)
   const [visibleCount, setVisibleCount] = React.useState(ROW_PAGE)
@@ -335,7 +336,7 @@ function PasteTable({
       {session ? (
         <div
           data-slot="paste-table-surface"
-          className="flex w-full min-w-0 flex-col overflow-hidden rounded-[var(--hui-radius-2)] border-[0.5px] border-[var(--hui-color-border-base-secondary)] bg-[var(--hui-color-background-base-primary)]"
+          className="flex w-full min-w-0 flex-col overflow-hidden rounded-[var(--hui-radius-3)] shadow-[var(--hui-shadow-soft)] border-[0.5px] border-[var(--hui-color-border-base-secondary)] bg-[var(--hui-color-background-base-primary)]"
         >
           <ReviewHeader
             labels={labels}
@@ -531,7 +532,18 @@ function PasteTable({
                 setDraft(value)
                 setPasteError(null)
               }}
+              onKeyDown={(event) => {
+                if (event.nativeEvent.isComposing || event.key !== "Enter") return
+                if ((event.metaKey || event.ctrlKey) && draft.trim()) {
+                  event.preventDefault()
+                  readText(draft)
+                }
+              }}
               onPaste={(event) => {
+                // Allow native insertion into an existing draft. A full
+                // selection still means "replace everything and preview".
+                const { value, selectionStart, selectionEnd } = event.currentTarget
+                if (value.trim() && (selectionStart !== 0 || selectionEnd !== value.length)) return
                 const text = event.clipboardData.getData("text/plain")
                 if (text.trim() === "") return
                 event.preventDefault()
@@ -540,11 +552,13 @@ function PasteTable({
               render={(controlProps) => (
                 <Textarea
                   rows={6}
-                  className="min-h-36 resize-y"
+                  className="min-h-36 resize-y font-mono [tab-size:4]"
                   placeholder={labels.pastePlaceholder}
                   data-focus="paste"
-                  aria-invalid={pasteError ? true : undefined}
                   {...controlProps}
+                  aria-invalid={pasteError ? true : controlProps["aria-invalid"]}
+                  aria-errormessage={pasteError ? pasteErrorId : undefined}
+                  aria-keyshortcuts="Control+Enter Meta+Enter"
                 />
               )}
             />
@@ -556,6 +570,7 @@ function PasteTable({
             <p
               role="alert"
               data-slot="paste-table-paste-error"
+              id={pasteErrorId}
               className={cn(
                 "m-0 flex items-start gap-[var(--hui-space-2)] text-[var(--hui-color-foreground-base-primary)]",
                 bodyText
@@ -624,7 +639,7 @@ function ReviewHeader({
         data-slot="paste-table-summary"
         data-focus="summary"
         className={cn(
-          "m-0 inline-flex items-center gap-[var(--hui-space-3)] rounded-[var(--hui-radius-1)] text-[var(--hui-color-foreground-base-primary)] outline-none [font-weight:var(--hui-font-weight-medium)] focus-visible:[outline:var(--hui-focus-ring)]",
+          "m-0 inline-flex items-center gap-[var(--hui-space-3)] rounded-[var(--hui-radius-1)] text-[var(--hui-color-foreground-base-primary)] outline-none [font-weight:var(--hui-font-weight-semibold)] focus-visible:[outline:var(--hui-focus-ring)]",
           regularText
         )}
       >
@@ -859,7 +874,7 @@ function PreviewCell({
               if (!settled.current) onCommit(event.currentTarget.value.trim(), false)
             }}
             onKeyDown={(event) => {
-              if (event.key !== "Enter" && event.key !== "Escape") return
+              if (event.nativeEvent.isComposing || (event.key !== "Enter" && event.key !== "Escape")) return
               event.preventDefault()
               settled.current = true
               onCommit(event.key === "Enter" ? event.currentTarget.value.trim() : null, true)
@@ -879,9 +894,9 @@ function PreviewCell({
           aria-describedby={cell.error ? errorId : undefined}
           onClick={onEdit}
           className={cn(
-            "flex min-h-6 w-full cursor-text items-center rounded-[var(--hui-radius-1)] border-0 bg-transparent px-[var(--hui-space-2)] py-[var(--hui-space-1)] text-left break-words text-inherit outline-none [font:inherit] motion-safe:[transition:background-color_var(--hui-duration-fast)_var(--hui-ease-out)] hover:bg-[var(--hui-color-background-base-primary-hover)] focus-visible:[outline:var(--hui-focus-ring)] disabled:cursor-not-allowed",
+            "flex min-h-6 w-full cursor-text items-center rounded-[var(--hui-radius-1)] border-0 bg-transparent px-[var(--hui-space-2)] py-[var(--hui-space-1)] text-start break-words text-inherit outline-none [font:inherit] motion-safe:[transition:background-color_var(--hui-duration-fast)_var(--hui-ease-out)] hover:bg-[var(--hui-color-background-base-primary-hover)] focus-visible:[outline:var(--hui-focus-ring)] disabled:cursor-not-allowed",
             cell.error &&
-              "[box-shadow:inset_0_0_0_1px_var(--hui-color-border-danger-emphasis)]",
+              "bg-[var(--hui-danger-3)] [box-shadow:inset_0_0_0_1px_var(--hui-color-border-danger-emphasis)]",
             shown === "" && "text-[var(--hui-color-foreground-base-secondary)]"
           )}
         >

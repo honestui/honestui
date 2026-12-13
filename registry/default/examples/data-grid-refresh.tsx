@@ -23,7 +23,7 @@ export default function DataGridRefreshExample() {
       <DataGrid
         columns={columns}
         data={gridUsers.slice(0, 4)}
-        caption="Users"
+        caption="Recent users"
         getRowId={(row) => row.id}
         refreshing={refreshing}
         toolbar={{

@@ -9,7 +9,7 @@
 @import "./honest-ai/styles/typography.css";
 @import "./style.css";
 
-:root {
-  --font-geist-sans: Arial, sans-serif;
+:where(:root) {
+  --font-geist-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-jetbrains-mono: ui-monospace, monospace;
 }

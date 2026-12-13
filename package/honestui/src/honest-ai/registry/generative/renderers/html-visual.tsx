@@ -161,7 +161,10 @@ function pageFont(): Promise<string> {
  * before the model's markup (so even a cut-off visual reports itself), and
  * the visual.
  */
-function innerDocument(html: string, theme: string) {
+function innerDocument(html: string, theme: string, heading: string, label: string) {
+  // Supply structure for fragments without nesting a second main in a complete visual.
+  const content = /<h1[\s>]/i.test(html) ? html : heading + html;
+  const visual = /<main[\s>]/i.test(html) ? content : `<main aria-label="${label}" style="display:contents">${content}</main>`;
   return `<!doctype html><html><head><meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="${INNER_POLICY}">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -169,7 +172,7 @@ function innerDocument(html: string, theme: string) {
 <style>
 *, *::before, *::after { box-sizing: border-box; }
 html, body { margin: 0; background: transparent; color: var(--foreground); font: 14px/1.5 var(--font); }
-body { display: flow-root; }
+body { display: flow-root; background: var(--background); }
 button, input, select, textarea { font: inherit; color: inherit; }
 /* Controls drawn like the app's own, at zero specificity so a visual's own styles win. */
 :where(button) { display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 32px; padding: 0 12px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface); color: var(--foreground); font-weight: 500; font-size: 13px; cursor: pointer; transition: background-color 120ms, border-color 120ms; }
@@ -256,7 +259,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
     }
     parent.postMessage({ type: "${LINK_MESSAGE}", href: href }, "*");
   }, true);
-})();</script></head><body>${html}</body></html>`;
+})();</script></head><body>${visual}</body></html>`;
 }
 
 /** JSON that is safe inside a <script> element: no "</script>" or "<!--" can close it. */
@@ -269,12 +272,15 @@ function scriptString(value: string) {
  * height and the page's theme, and replaces the visual with a notice if the
  * inner frame tries to load anything after its first document.
  */
-function outerDocument(html: string, theme: string) {
+function outerDocument(html: string, theme: string, title: string) {
+  const label = title.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;");
+  const heading = `<h1 style="position:absolute;width:1px;height:1px;padding:0;margin:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap">${label}</h1>`;
   return `<!doctype html><html><head><meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="${OUTER_POLICY}">
 <style>${theme.match(/color-scheme: (\w+)/)?.[0] ? `:root { ${theme.match(/color-scheme: (\w+)/)?.[0]}; }` : ""} html, body { margin: 0; height: 100%; background: transparent; } iframe { display: block; width: 100%; height: 100%; border: 0; }</style>
-</head><body><script>(function () {
+</head><body><main aria-label="${label} frame" style="height:100%">${heading}</main><script>(function () {
   var frame = document.createElement("iframe");
+  frame.title = ${scriptString(title)};
   var loads = 0;
   var loaded = false;
   function block() {
@@ -291,8 +297,8 @@ function outerDocument(html: string, theme: string) {
     var count = loads;
     setTimeout(function () { if (count > 1 || !loaded) block(); }, 150);
   });
-  frame.srcdoc = ${scriptString(innerDocument(html, theme))};
-  document.body.appendChild(frame);
+  frame.srcdoc = ${scriptString(innerDocument(html, theme, heading, label))};
+  document.querySelector("main").appendChild(frame);
   addEventListener("message", function (event) {
     var data = event.data;
     if (!data) return;
@@ -419,8 +425,8 @@ function VisualFrame({
   }, []);
 
   const source = React.useMemo(
-    () => (startTheme ? outerDocument(html, startTheme) : ""),
-    [html, startTheme],
+    () => (startTheme ? outerDocument(html, startTheme, title) : ""),
+    [html, startTheme, title],
   );
   if (blocked)
     return (

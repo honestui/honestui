@@ -251,7 +251,7 @@ const USER: ShellUser = { name: "Ines Duarte", email: "ines@harrow.co", role: "L
 
 /** Page-scoped colors, the same set the house examples use. */
 const TOKENS =
-  "[--canvas:#f5f5f6] [--page:#ffffff] [--caution:#a85400] [--card:0_0_0_0.5px_rgb(0_0_0/0.06),0_1px_2px_rgb(0_0_0/0.03),0_16px_32px_-24px_rgb(0_0_0/0.12)] [--float:0_0_0_0.5px_rgb(0_0_0/0.09),0_2px_6px_rgb(0_0_0/0.05),0_16px_40px_-12px_rgb(0_0_0/0.28)] [--rule:rgb(0_0_0/0.08)] [--wash:#f5f5f6] [--tab:#ffffff] [--sheet:#ffffff] [--sheet-edge:rgb(0_0_0/0.2)] [--sheet-line:rgb(0_0_0/0.15)] [--bar:#1b1b1d] [--bar-ink:#ffffff] [--bar-dim:rgb(255_255_255/0.66)] [--bar-hover:rgb(255_255_255/0.1)] [--side-hover:rgb(0_0_0/0.045)] [--hover:color-mix(in_oklch,var(--hui-color-foreground-base-primary)_3.5%,var(--page))] dark:[--canvas:#0c0c0d] dark:[--page:#151516] dark:[--caution:#ffb454] dark:[--card:inset_0_0_0_0.5px_rgb(255_255_255/0.08)] dark:[--float:inset_0_0_0_0.5px_rgb(255_255_255/0.12),0_16px_40px_-12px_rgb(0_0_0/0.7)] dark:[--rule:rgb(255_255_255/0.09)] dark:[--wash:#1e1e20] dark:[--tab:#1e1e20] dark:[--sheet:#1d1d1f] dark:[--sheet-edge:rgb(255_255_255/0.22)] dark:[--sheet-line:rgb(255_255_255/0.16)] dark:[--bar:#2b2b2e] dark:[--side-hover:rgb(255_255_255/0.05)] dark:[--hover:color-mix(in_oklch,var(--hui-color-foreground-base-primary)_4.5%,var(--page))]"
+  "[--canvas:#f5f5f6] [--page:#ffffff] [--caution:#a85400] [--card:0_0_0_1px_rgb(15_23_42/0.08),0_2px_4px_rgb(15_23_42/0.04),0_16px_32px_-24px_rgb(15_23_42/0.18)] [--float:0_0_0_0.5px_rgb(0_0_0/0.09),0_2px_6px_rgb(0_0_0/0.05),0_16px_40px_-12px_rgb(0_0_0/0.28)] [--rule:rgb(0_0_0/0.08)] [--wash:#f5f5f6] [--tab:#ffffff] [--sheet:#ffffff] [--sheet-edge:rgb(0_0_0/0.2)] [--sheet-line:rgb(0_0_0/0.15)] [--bar:#1b1b1d] [--bar-ink:#ffffff] [--bar-dim:rgb(255_255_255/0.66)] [--bar-hover:rgb(255_255_255/0.1)] [--side-hover:rgb(0_0_0/0.045)] [--hover:color-mix(in_oklch,var(--hui-color-foreground-base-primary)_3.5%,var(--page))] dark:[--canvas:#0c0c0d] dark:[--page:#151516] dark:[--caution:#ffb454] dark:[--card:inset_0_0_0_1px_rgb(255_255_255/0.1),0_4px_12px_-4px_rgb(0_0_0/0.28)] dark:[--float:inset_0_0_0_0.5px_rgb(255_255_255/0.12),0_16px_40px_-12px_rgb(0_0_0/0.7)] dark:[--rule:rgb(255_255_255/0.09)] dark:[--wash:#1e1e20] dark:[--tab:#1e1e20] dark:[--sheet:#1d1d1f] dark:[--sheet-edge:rgb(255_255_255/0.22)] dark:[--sheet-line:rgb(255_255_255/0.16)] dark:[--bar:#2b2b2e] dark:[--side-hover:rgb(255_255_255/0.05)] dark:[--hover:color-mix(in_oklch,var(--hui-color-foreground-base-primary)_4.5%,var(--page))]"
 
 const SECONDARY = "text-[13px] leading-5 text-[var(--hui-color-foreground-base-secondary)]"
 const FOCUS = "outline-none focus-visible:[outline:var(--hui-focus-ring)] focus-visible:outline-offset-[-2px]"
@@ -386,7 +386,7 @@ function DocMark({ kind, signed, small, className }: { kind?: string; signed?: b
           </>
         )}
       </svg>
-      <span className="absolute inset-x-0 bottom-[5px] text-center text-[8.5px] leading-none font-semibold tracking-[0.02em] text-[var(--hui-color-foreground-base-secondary)]">
+      <span className="absolute inset-x-0 bottom-1 text-center text-[10px] leading-none font-medium tracking-[-0.04em] text-[var(--hui-color-foreground-base-secondary)]">
         {kind}
       </span>
     </span>
@@ -446,7 +446,8 @@ function Approvals({ approvals, colors }: { approvals: ShellApproval[]; colors: 
   const done = approvals.filter((approval) => approval.state === "approved").length
   return (
     <span className="flex items-center gap-2.5">
-      <span aria-hidden="true" className="flex items-center gap-[5px]">
+      {/* Room for three faces, so the count lines up from row to row. */}
+      <span aria-hidden="true" className="flex min-w-[82px] items-center gap-[5px]">
         {approvals.map((approval) => (
           <Avatar
             key={approval.name}
@@ -572,6 +573,7 @@ export function ShellSidebar({
   const [workspaceId, setWorkspaceId] = React.useState(workspaces[0]?.id ?? "")
   const [notice, setNotice] = React.useState<{ text: string; previous: ShellDocument[] } | null>(null)
   const [announcement, setAnnouncement] = React.useState("")
+  const [highlight, setHighlight] = React.useState<string | null>(null)
   const panel = React.useRef<HTMLElement>(null)
 
   const colors = React.useMemo(() => new Map(people.map((person) => [person.name, person.color])), [people])
@@ -705,7 +707,7 @@ export function ShellSidebar({
           data-folded={folded ? "" : undefined}
           className={cn(
             "relative hidden shrink-0 overflow-clip md:flex",
-            "motion-safe:[transition:width_240ms_cubic-bezier(0.2,0.8,0.2,1)]",
+            "motion-safe:[transition:width_300ms_cubic-bezier(0.22,1,0.36,1)]",
             folded ? "w-[60px]" : "w-[248px]"
           )}
         >
@@ -733,7 +735,7 @@ export function ShellSidebar({
               {sidebar(true)}
             </SheetPopup>
           </Sheet>
-          <WorkspaceMark className="size-6 rounded-[7px]" />
+          <WorkspaceMark className="size-6 rounded-[6px]" />
           <span className="ms-1.5 min-w-0 flex-1 truncate text-sm leading-5 font-medium tracking-[-0.008em]">{workspace?.name}</span>
           <Button
             variant="link"
@@ -771,6 +773,19 @@ export function ShellSidebar({
                   titleId={titleId}
                   title="Waiting on me"
                   subtitle={waitingSummary(myTurn, today)}
+                  highlight={highlight}
+                  onHighlight={setHighlight}
+                  lead={
+                    <DeskTimeline
+                      turn={myTurn}
+                      coming={comingUp}
+                      me={me}
+                      today={today}
+                      highlight={highlight}
+                      onHighlight={setHighlight}
+                      onOpen={navigate}
+                    />
+                  }
                   action={
                     myTurn.length > 0 ? (
                       <Button onClick={() => navigate(myTurn[0].id)}>
@@ -841,7 +856,7 @@ export function ShellSidebar({
           {notice ? (
             <div className="pointer-events-none absolute inset-x-0 bottom-6 z-20 flex justify-center px-4">
               <div className="pointer-events-auto flex max-w-full items-center gap-1 rounded-[14px] bg-[var(--bar)] p-1 ps-4 text-[var(--bar-ink)] shadow-[var(--float)] motion-safe:animate-in motion-safe:fade-in-0 motion-safe:slide-in-from-bottom-2 motion-safe:duration-200">
-                <span className="min-w-0 truncate py-1.5 pe-2 text-[13px] leading-5">{notice.text}</span>
+                <span className="min-w-0 [overflow-wrap:anywhere] py-1.5 pe-2 text-[13px] leading-5">{notice.text}</span>
                 <Button
                   variant="link"
                   size="sm"
@@ -895,6 +910,168 @@ function waitingSummary(mine: ShellDocument[], today: string) {
   return `${head}. ${late[0].name} is ${plural(lateBy(late[0], today), "day")} late.`
 }
 
+/* ------------------------------------------------------------ Timeline */
+
+const addDays = (iso: string, count: number) => new Date(Date.parse(`${iso}T12:00:00Z`) + count * DAY).toISOString().slice(0, 10)
+
+/**
+ * Your desk over three weeks: each document is a line from the day it reached
+ * you to the day it is due. Late stretches run in the caution color past the
+ * due date, and documents still on their way to you are dashed.
+ */
+function DeskTimeline({
+  turn,
+  coming,
+  me,
+  today,
+  highlight,
+  onHighlight,
+  onOpen,
+}: {
+  turn: ShellDocument[]
+  coming: ShellDocument[]
+  me: string
+  today: string
+  highlight: string | null
+  onHighlight: (id: string | null) => void
+  onOpen: (id: string) => void
+}) {
+  const start = addDays(today, -7)
+  const span = 21
+  const x = (iso: string) => Math.max(0, Math.min(1, days(start, iso) / span))
+  const pct = (value: number) => `${(value * 100).toFixed(2)}%`
+  const weekends = Array.from({ length: span }, (_, i) => addDays(start, i)).filter((iso) => {
+    const day = new Date(`${iso}T12:00:00Z`).getUTCDay()
+    return day === 0 || day === 6
+  })
+  const mondays = Array.from({ length: span + 1 }, (_, i) => addDays(start, i)).filter(
+    (iso) => new Date(`${iso}T12:00:00Z`).getUTCDay() === 1
+  )
+  const rows = [
+    ...turn.map((doc) => ({ doc, coming: false, from: doc.approvals.find((a) => a.name === me)?.since ?? doc.updated })),
+    ...coming.map((doc) => ({ doc, coming: true, from: today })),
+  ]
+  if (rows.length === 0) return null
+
+  return (
+    <figure className="m-0 mt-8 max-sm:hidden" aria-label="When each document reached you and when it is due">
+      <div className="relative" onMouseLeave={() => onHighlight(null)}>
+        {/* Weekends as flat washes, today as the one accent line. */}
+        <div aria-hidden="true" className="pointer-events-none absolute inset-0">
+          {weekends.map((iso) => (
+            <span
+              key={iso}
+              className="absolute inset-y-0 bg-[var(--wash)] opacity-70"
+              style={{ left: pct(x(iso)), width: pct(1 / span) }}
+            />
+          ))}
+          <span
+            className="absolute inset-y-0 w-[1.5px] -translate-x-1/2 bg-[var(--hui-color-border-accent-emphasis)]"
+            style={{ left: pct(x(today)) }}
+          />
+        </div>
+
+        <ul className="relative m-0 flex list-none flex-col gap-1 p-0 py-2">
+          {rows.map(({ doc, coming: ahead, from }) => {
+            const a = x(from)
+            const due = doc.due ?? addDays(start, span)
+            const late = !ahead && days(due, today) > 0
+            const b = late ? x(today) : x(due)
+            const dueX = x(due)
+            const past = doc.due ? days(start, doc.due) > span : true
+            const rightSide = a > 0.55
+            const on = highlight === doc.id
+            return (
+              <li key={doc.id} className="relative h-9">
+                <button
+                  type="button"
+                  onClick={() => onOpen(doc.id)}
+                  onMouseEnter={() => onHighlight(doc.id)}
+                  onFocus={() => onHighlight(doc.id)}
+                  onBlur={() => onHighlight(null)}
+                  aria-label={`${doc.name}, ${ahead ? "coming to you" : late ? `${plural(lateBy(doc, today), "day")} late` : `due ${shortDate(due)}`}`}
+                  className={cn("group/bar absolute inset-y-0 cursor-pointer rounded-[8px] text-start", FOCUS)}
+                  style={{ left: pct(a), width: `max(${pct(Math.max(b - a, 0.02))}, 120px)` }}
+                >
+                  <span
+                    className={cn(
+                      "absolute top-0 block rounded-[6px] bg-[var(--page)] px-1 text-[13px] leading-5 whitespace-nowrap motion-safe:transition-colors",
+                      rightSide ? "-end-1 text-end" : ahead ? "start-1.5" : "-start-1",
+                      on ? "text-[var(--hui-color-foreground-base-primary)]" : ahead ? "text-[var(--hui-color-foreground-base-secondary)]" : "font-medium"
+                    )}
+                  >
+                    {doc.name}
+                    <span className="font-normal text-[var(--hui-color-foreground-base-secondary)]">
+                      {late ? (
+                        <span className="text-[var(--caution)]"> · {shortDate(due)}</span>
+                      ) : past ? (
+                        ` · ${doc.due ? shortDate(doc.due) : "no date"} →`
+                      ) : (
+                        ` · ${shortDate(due)}`
+                      )}
+                    </span>
+                  </span>
+                </button>
+                {/* The line itself: reached you → due, then late in caution. */}
+                <span aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-1.5 h-1.5">
+                  <span
+                    className={cn(
+                      "absolute inset-y-0 rounded-full motion-safe:transition-[background-color,box-shadow] motion-safe:duration-150",
+                      ahead
+                        ? "border border-dashed border-[var(--hui-color-foreground-base-tertiary)]"
+                        : on
+                          ? "bg-[var(--hui-color-border-accent-emphasis)]"
+                          : "bg-[color-mix(in_oklch,var(--hui-color-foreground-base-primary)_72%,transparent)]",
+                      ahead && on && "border-[var(--hui-color-border-accent-emphasis)]"
+                    )}
+                    style={{ left: pct(a), width: pct(Math.max((late ? dueX : b) - a, 0.008)) }}
+                  />
+                  {late ? (
+                    <span
+                      className="absolute inset-y-0 rounded-full bg-[var(--caution)]"
+                      style={{ left: pct(dueX), width: pct(Math.max(b - dueX, 0.008)) }}
+                    />
+                  ) : null}
+                  {!past ? (
+                    <span
+                      className={cn(
+                        "absolute top-1/2 size-2.5 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-[var(--page)]",
+                        late
+                          ? "bg-[var(--caution)]"
+                          : on
+                            ? "bg-[var(--hui-color-border-accent-emphasis)]"
+                            : ahead
+                              ? "bg-[var(--hui-color-foreground-base-tertiary)]"
+                              : "bg-[var(--hui-color-foreground-base-primary)]"
+                      )}
+                      style={{ left: pct(dueX) }}
+                    />
+                  ) : null}
+                </span>
+              </li>
+            )
+          })}
+        </ul>
+      </div>
+      <figcaption aria-hidden="true" className="relative mt-1 h-5 text-[12px] leading-5 text-[var(--hui-color-foreground-base-secondary)]">
+        {mondays.map((iso) => (
+          <span
+            key={iso}
+            className={cn("absolute whitespace-nowrap", x(iso) >= 1 && "-translate-x-full")}
+            style={{ left: pct(x(iso)) }}
+          >
+            {iso === today ? (
+              <span className="font-medium text-[var(--hui-color-foreground-accent-primary,var(--hui-color-background-accent-emphasis))]">Today</span>
+            ) : (
+              shortDate(iso)
+            )}
+          </span>
+        ))}
+      </figcaption>
+    </figure>
+  )
+}
+
 /* ---------------------------------------------------------------- Pages */
 
 interface Group {
@@ -921,17 +1098,24 @@ function ListPage({
   title,
   subtitle,
   action,
+  lead,
   groups,
   empty,
   me,
   today,
   colors,
+  highlight,
+  onHighlight,
   onOpen,
 }: {
   titleId: string
   title: string
   subtitle: string
   action?: React.ReactNode
+  /** Drawn between the header and the groups. */
+  lead?: React.ReactNode
+  highlight?: string | null
+  onHighlight?: (id: string | null) => void
   groups: Group[]
   empty: string
   me: string
@@ -962,6 +1146,7 @@ function ListPage({
         </div>
         {action}
       </header>
+      {lead}
 
       {shown.length === 0 ? (
         <div className="flex flex-col items-center gap-1 py-20 text-center">
@@ -985,7 +1170,16 @@ function ListPage({
               <ul className="-mx-2 mt-1 flex flex-col sm:-mx-3">
                 {group.rows.map((doc) => (
                   <li key={doc.id}>
-                    <DocRow doc={doc} me={me} today={today} colors={colors} status={group.status?.(doc)} onOpen={() => onOpen(doc.id)} />
+                    <DocRow
+                      doc={doc}
+                      me={me}
+                      today={today}
+                      colors={colors}
+                      status={group.status?.(doc)}
+                      highlighted={highlight === doc.id}
+                      onHighlight={onHighlight}
+                      onOpen={() => onOpen(doc.id)}
+                    />
                   </li>
                 ))}
               </ul>
@@ -1004,6 +1198,8 @@ function DocRow({
   today,
   colors,
   status,
+  highlighted,
+  onHighlight,
   onOpen,
 }: {
   doc: ShellDocument
@@ -1011,6 +1207,8 @@ function DocRow({
   today: string
   colors: Map<string, AvatarColor>
   status?: string
+  highlighted?: boolean
+  onHighlight?: (id: string | null) => void
   onOpen: () => void
 }) {
   const late = status ? 0 : lateBy(doc, today)
@@ -1019,7 +1217,10 @@ function DocRow({
       type="button"
       data-row=""
       onClick={onOpen}
+      onMouseEnter={onHighlight ? () => onHighlight(doc.id) : undefined}
+      onMouseLeave={onHighlight ? () => onHighlight(null) : undefined}
       className={cn(
+        highlighted && "bg-[var(--hover)]",
         "group/row grid w-full cursor-pointer grid-cols-[28px_minmax(0,1fr)_auto] items-center gap-x-3 rounded-[10px] px-2 py-2.5 text-start motion-safe:transition-colors motion-safe:duration-150 hover:bg-[var(--hover)] hover:[--row:var(--hover)] sm:grid-cols-[28px_minmax(0,1fr)_150px_64px_16px] sm:gap-x-4 sm:px-3",
         FOCUS
       )}
@@ -1027,7 +1228,7 @@ function DocRow({
       <DocMark kind={doc.kind} signed={doc.stage === "Signed"} />
       <span className="min-w-0">
         <span className="block truncate text-sm leading-5 font-medium tracking-[-0.006em]">{doc.name}</span>
-        <span className={cn("block truncate", SECONDARY)}>
+        <span className={cn("block [overflow-wrap:anywhere] sm:line-clamp-2", SECONDARY)}>
           {late > 0 && <span className="text-[var(--caution)]">{plural(late, "day")} late · </span>}
           {status ?? statusLine(doc, today, me)}
         </span>
@@ -1197,7 +1398,7 @@ function DocumentPage({
           </h3>
           <dl className="mt-2.5">
             {details.map(([label, value]) => (
-              <div key={label} className="flex items-center justify-between gap-4 border-b-[0.5px] border-[var(--rule)] py-2.5 text-[13px] leading-5 last:border-b-0">
+              <div key={label} className="flex items-center justify-between gap-4 border-b border-[var(--rule)] py-2.5 text-[13px] leading-5 last:border-b-0">
                 <dt className="text-[var(--hui-color-foreground-base-secondary)]">{label}</dt>
                 <dd className="text-end">{value}</dd>
               </div>
@@ -1246,7 +1447,7 @@ function SidebarBody({
 }) {
   const fade = cn("motion-safe:transition-opacity motion-safe:duration-150", folded && "opacity-0")
   // On the rail every control shrinks to a square around its icon, so tooltips and the selected card sit right.
-  const width = cn("motion-safe:[transition:width_240ms_cubic-bezier(0.2,0.8,0.2,1),background-color_150ms]", folded ? "w-9" : "w-full")
+  const width = cn("motion-safe:[transition:width_300ms_cubic-bezier(0.22,1,0.36,1),background-color_150ms]", folded ? "w-9" : "w-full")
   const item = (active: boolean) =>
     cn(
       width,
@@ -1265,7 +1466,7 @@ function SidebarBody({
             <MenuTrigger
               aria-label={`${workspace?.name}, switch workspace`}
               className={cn(
-                "motion-safe:[transition:width_240ms_cubic-bezier(0.2,0.8,0.2,1),background-color_150ms]",
+                "motion-safe:[transition:width_300ms_cubic-bezier(0.22,1,0.36,1),background-color_150ms]",
                 folded ? "w-9" : inSheet ? "w-full" : "w-[calc(100%-36px)]",
                 "flex h-10 min-w-0 shrink-0 cursor-pointer items-center gap-2.5 rounded-[10px] ps-1 pe-2 text-start hover:bg-[var(--side-hover)] data-popup-open:bg-[var(--side-hover)]",
                 FOCUS
@@ -1386,7 +1587,7 @@ function SidebarBody({
 
       {pinned.length > 0 && (
         <div className="mt-6 flex min-h-0 flex-col">
-          <h3 data-slot="sidebar-group-label" className={cn("flex h-7 items-center px-2.5 text-xs leading-4 text-[var(--hui-color-foreground-base-secondary)]", fade)}>
+          <h3 data-slot="sidebar-group-label" className={cn("flex h-7 items-center px-2.5 text-[13px] leading-4 text-[var(--hui-color-foreground-base-secondary)]", fade)}>
             Pinned
           </h3>
           <ul className="flex flex-col gap-px">
@@ -1400,7 +1601,6 @@ function SidebarBody({
                         <DocMark small />
                       </span>
                       <span className={cn("min-w-0 flex-1 truncate text-start", fade)}>{doc.name}</span>
-                      <StageIcon stage={doc.stage} className={cn("size-3", fade)} />
                       <span className="sr-only">, {doc.stage}</span>
                     </button>
                   </RailTip>
@@ -1442,7 +1642,7 @@ function SidebarBody({
               </Avatar>
               <span className={cn("flex min-w-0 flex-1 flex-col", fade)}>
                 <span className="truncate text-[13px] leading-5 font-medium">{user.name}</span>
-                <span className="truncate text-xs leading-4 text-[var(--hui-color-foreground-base-secondary)]">{user.role}</span>
+                <span className="truncate text-[13px] leading-4 text-[var(--hui-color-foreground-base-secondary)]">{user.role}</span>
               </span>
               <ChevronsUpDownIcon aria-hidden="true" className={cn("size-3.5 shrink-0 text-[var(--hui-color-foreground-base-secondary)]", fade)} />
             </MenuTrigger>

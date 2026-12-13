@@ -10,7 +10,7 @@ export default function AnimatedTabsBilling() {
   const [period, setPeriod] = useState<"monthly" | "yearly">("yearly");
 
   return (
-    <div className="flex w-full max-w-72 flex-col items-center gap-5 rounded-xl border border-border bg-card p-6">
+    <div className="flex w-full max-w-72 flex-col items-center gap-5 rounded-2xl border border-border bg-card shadow-[var(--hui-shadow-soft)] p-6">
       <AnimatedTabs value={period} onValueChange={(value) => setPeriod(value as "monthly" | "yearly")}>
         <AnimatedTabsList
           aria-label="Billing period"
@@ -26,7 +26,7 @@ export default function AnimatedTabsBilling() {
         </AnimatedTabsList>
       </AnimatedTabs>
       <div className="text-center" aria-live="polite">
-        <p className="text-3xl font-semibold tracking-tight text-foreground tabular-nums">
+        <p className="text-3xl font-semibold tracking-[-0.035em] text-foreground tabular-nums">
           {prices[period]}
           <span className="text-sm font-normal text-muted-foreground"> / month</span>
         </p>

@@ -72,7 +72,7 @@ export function CardStack<T = unknown>({
   loop = true,
   autoplay = 0,
   fan = true,
-  depth = 2,
+  depth: depthProp = 2,
   controls = true,
   label = "Cards",
   className,
@@ -92,13 +92,15 @@ export function CardStack<T = unknown>({
 
   const [innerIndex, setInnerIndex] = useState(defaultIndex);
   const rawIndex = indexProp ?? innerIndex;
-  const active = count ? Math.min(Math.max(rawIndex, 0), count - 1) : 0;
+  const active = count && Number.isFinite(rawIndex) ? Math.min(Math.max(Math.trunc(rawIndex), 0), count - 1) : 0;
+  const depth = Math.max(0, Math.min(count - 1, Number.isFinite(depthProp) ? Math.floor(depthProp) : 2));
 
   const [move, setMove] = useState<Move | null>(null);
   const [hovered, setHovered] = useState(false);
   const [focused, setFocused] = useState(false);
   const [announced, setAnnounced] = useState(false);
   const [width, setWidth] = useState(0);
+  const [inView, setInView] = useState(false);
   const deckRef = useRef<HTMLDivElement>(null);
   const moveId = useRef(0);
   const onIndexChangeRef = useRef(onIndexChange);
@@ -109,9 +111,15 @@ export function CardStack<T = unknown>({
   useIsomorphicLayoutEffect(() => {
     const node = deckRef.current;
     if (!node) return;
-    const observer = new ResizeObserver(() => setWidth(node.getBoundingClientRect().width));
+    const observer = new ResizeObserver(() => setWidth(node.clientWidth));
     observer.observe(node);
-    return () => observer.disconnect();
+    const visibility = typeof IntersectionObserver === "undefined" ? null : new IntersectionObserver(([entry]) => setInView(entry.isIntersecting));
+    if (visibility) visibility.observe(node);
+    else setInView(true);
+    return () => {
+      observer.disconnect();
+      visibility?.disconnect();
+    };
   }, []);
 
   const canPrev = count > 1 && (loop || active > 0);
@@ -152,7 +160,7 @@ export function CardStack<T = unknown>({
     document.addEventListener("visibilitychange", update);
     return () => document.removeEventListener("visibilitychange", update);
   }, []);
-  const autoplayOn = autoplay > 0 && !reduce && !hovered && !focused && pageVisible && canNext;
+  const autoplayOn = autoplay > 0 && inView && !reduce && !hovered && !focused && pageVisible && canNext;
   useEffect(() => {
     if (!autoplayOn) return;
     const timer = window.setTimeout(() => go(1, false), autoplay);
@@ -161,13 +169,15 @@ export function CardStack<T = unknown>({
 
   const onKeyDown = (event: KeyboardEvent<HTMLElement>) => {
     const target = event.target as HTMLElement;
-    if (target.closest("input, textarea, select, [contenteditable='true']")) return;
+    if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey) return;
+    if (target !== deckRef.current && deckRef.current?.contains(target)) return;
+    const forward = getComputedStyle(event.currentTarget).direction === "rtl" ? -1 : 1;
     if (event.key === "ArrowRight") {
       event.preventDefault();
-      go(1, true);
+      go(forward, true);
     } else if (event.key === "ArrowLeft") {
       event.preventDefault();
-      go(-1, true);
+      go(forward === 1 ? -1 : 1, true);
     }
   };
 
@@ -176,7 +186,8 @@ export function CardStack<T = unknown>({
     const fast = Math.abs(info.velocity.x) > SWIPE_VELOCITY;
     if (distance < Math.max(width * SWIPE_DISTANCE, 60) && !fast) return;
     // Swiping left sends the card away and shows the next one, like turning a page.
-    go(info.offset.x < 0 ? 1 : -1, true);
+    const rtl = deckRef.current && getComputedStyle(deckRef.current).direction === "rtl";
+    go((info.offset.x < 0) !== rtl ? 1 : -1, true);
   };
 
   const fanned = fan && hovered && canHover && !reduce;
@@ -204,7 +215,7 @@ export function CardStack<T = unknown>({
     <section
       aria-roledescription="carousel"
       aria-label={label}
-      className={cn("flex w-full flex-col items-center gap-5", className)}
+      className={cn("flex w-full min-w-0 flex-col items-center gap-5", className)}
       onKeyDown={onKeyDown}
       onFocus={() => setFocused(true)}
       onBlur={(event) => {
@@ -214,9 +225,9 @@ export function CardStack<T = unknown>({
       <div
         ref={deckRef}
         id={id}
-        tabIndex={0}
+        tabIndex={count > 1 ? 0 : undefined}
         aria-label={`${label}, ${status}. Use the left and right arrow keys to move through the cards.`}
-        className="relative grid w-full rounded-2xl outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-4 focus-visible:ring-offset-background"
+        className="relative grid w-full min-w-0 grid-cols-1 rounded-2xl outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-4 focus-visible:ring-offset-background"
         style={{ paddingTop: reduce ? 0 : depth * 14 }}
         onMouseEnter={() => setHovered(true)}
         onMouseLeave={() => setHovered(false)}
@@ -255,7 +266,7 @@ export function CardStack<T = unknown>({
               aria-hidden={top ? undefined : true}
               inert={!top}
               className={cn(
-                "col-start-1 row-start-1 w-full origin-bottom touch-pan-y rounded-2xl border border-border bg-card p-6 text-card-foreground shadow-sm",
+                "col-start-1 row-start-1 w-full min-w-0 origin-top touch-pan-y rounded-2xl border border-border bg-card p-[clamp(1rem,5%,1.5rem)] text-card-foreground [overflow-wrap:anywhere] shadow-[var(--hui-shadow-soft)]",
                 top && count > 1 && !reduce && "cursor-grab active:cursor-grabbing",
                 cardClassName,
               )}
@@ -294,9 +305,9 @@ export function CardStack<T = unknown>({
             aria-controls={id}
             disabled={!canPrev}
             onClick={() => go(-1, true)}
-            className="inline-flex size-8 items-center justify-center rounded-full border border-border text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-40"
+            className="inline-flex size-9 cursor-pointer items-center justify-center rounded-full border border-border bg-background text-muted-foreground shadow-[var(--hui-shadow-feather)] transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-40"
           >
-            <ChevronLeft className="size-4" />
+            <ChevronLeft className="size-4 rtl:-scale-x-100" />
           </button>
           <span aria-hidden="true" className="min-w-12 text-center text-sm text-muted-foreground tabular-nums">
             {active + 1} / {count}
@@ -307,9 +318,9 @@ export function CardStack<T = unknown>({
             aria-controls={id}
             disabled={!canNext}
             onClick={() => go(1, true)}
-            className="inline-flex size-8 items-center justify-center rounded-full border border-border text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-40"
+            className="inline-flex size-9 cursor-pointer items-center justify-center rounded-full border border-border bg-background text-muted-foreground shadow-[var(--hui-shadow-feather)] transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-40"
           >
-            <ChevronRight className="size-4" />
+            <ChevronRight className="size-4 rtl:-scale-x-100" />
           </button>
         </div>
       ) : null}

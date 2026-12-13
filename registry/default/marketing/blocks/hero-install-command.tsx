@@ -1,7 +1,7 @@
 "use client"
 
 import * as React from "react"
-import { Check as CheckIcon, Copy as CopyIcon, RotateCcw as ReplayIcon } from "honestui/icons"
+import { Check as CheckIcon, Copy as CopyIcon, RotateCcw as ReplayIcon, Pause as PauseIcon, Play as PlayIcon } from "honestui/icons"
 
 import { cn } from "@/lib/utils"
 import { TextLink } from "@/registry/default/marketing/foundation/action-group"
@@ -231,6 +231,8 @@ export function HeroInstallCommand({
   const titleId = React.useId()
   const reduce = usePrefersReducedMotion()
   const [manager, setManager] = React.useState(commands[0]?.manager ?? "")
+  const [manual, setManual] = React.useState(false)
+  const commandRef = React.useRef<HTMLSpanElement>(null)
   const [copied, setCopied] = React.useState(false)
   const command = commands.find((item) => item.manager === manager) ?? commands[0]
 
@@ -267,27 +269,24 @@ export function HeroInstallCommand({
   const terminal = React.useRef<HTMLDivElement>(null)
   const done = reduce || step >= steps.length - 1
 
+  const [paused, setPaused] = React.useState(false)
+  const [visible, setVisible] = React.useState(false)
   React.useEffect(() => {
     const node = terminal.current
-    if (!node || step !== -1) return
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting) {
-          setStep(0)
-          observer.disconnect()
-        }
-      },
-      { threshold: 0.35 }
-    )
+    if (!node) return
+    const observer = new IntersectionObserver(([entry]) => {
+      setVisible(entry.isIntersecting)
+      if (entry.isIntersecting) setStep((current) => Math.max(current, 0))
+    })
     observer.observe(node)
     return () => observer.disconnect()
-  }, [step])
+  }, [])
 
   React.useEffect(() => {
-    if (reduce || step < 0 || step >= steps.length - 1) return
+    if (!visible || paused || done || step < 0) return
     const timer = window.setTimeout(() => setStep((current) => current + 1), steps[step + 1].delay)
     return () => window.clearTimeout(timer)
-  }, [step, steps, reduce])
+  }, [step, steps, visible, paused, done])
 
   React.useEffect(() => {
     if (!copied) return
@@ -295,13 +294,26 @@ export function HeroInstallCommand({
     return () => window.clearTimeout(timer)
   }, [copied])
 
+  const copyRequest = React.useRef(0)
   const copy = async () => {
     if (!command) return
+    const request = ++copyRequest.current
     try {
       await navigator.clipboard.writeText(command.command)
+      if (request !== copyRequest.current) return
+      setManual(false)
       setCopied(true)
     } catch {
+      if (request !== copyRequest.current) return
       setCopied(false)
+      setManual(true)
+      if (commandRef.current) {
+        const range = document.createRange()
+        range.selectNodeContents(commandRef.current)
+        const selection = window.getSelection()
+        selection?.removeAllRanges()
+        selection?.addRange(range)
+      }
     }
   }
 
@@ -345,16 +357,20 @@ export function HeroInstallCommand({
                 <Tabs
                   value={manager}
                   onValueChange={(value) => {
+                    copyRequest.current++
                     setManager(value as string)
+                    setCopied(false)
+                    setManual(false)
                     // The terminal runs the install again with the chosen manager.
-                    if (step >= 0) setStep(0)
+                    if (step >= 0) setStep(paused ? Infinity : 0)
+                    setPaused(false)
                   }}
                   size="medium"
                 >
                   <TabsList
                     variant="plain"
                     aria-label="Package manager"
-                    className="justify-start gap-6 border-b border-(--mkt-line) px-4"
+                    className="justify-start gap-4 sm:gap-6 border-b border-(--mkt-line) px-4"
                     indicatorClassName="bg-(--mkt-ink)"
                   >
                     {commands.map((item) => (
@@ -368,30 +384,30 @@ export function HeroInstallCommand({
                     ))}
                   </TabsList>
                 </Tabs>
-                <div className="flex h-14 items-center gap-3 ps-4 pe-2">
-                  <code className="min-w-0 flex-1 truncate font-(family-name:--hui-font-mono) text-[0.9375rem] leading-6 text-(--mkt-ink)">
+                <div className="flex min-h-14 items-center gap-2 py-2 ps-3 pe-2 sm:ps-4">
+                  <code className="min-w-0 flex-1 [overflow-wrap:anywhere] font-(family-name:--hui-font-mono) text-[0.9375rem] leading-6 text-(--mkt-ink)">
                     <span aria-hidden="true" className="text-(--mkt-ink-soft) select-none">
                       ${" "}
                     </span>
-                    {command?.command}
+                    <span ref={commandRef} className="select-all">{command?.command}</span>
                   </code>
                   <Button
                     variant="ghost"
                     onClick={copy}
                     aria-label={copied ? "Copied" : `Copy ${command?.command ?? "command"}`}
-                    className="min-w-[5.75rem] gap-1.5 [font-size:0.875rem]"
+                    className="sm:min-w-[5.75rem] gap-1.5 [font-size:0.875rem]"
                   >
                     {copied ? (
                       <CheckIcon aria-hidden="true" className="text-(--mkt-accent-ink)" />
                     ) : (
                       <CopyIcon aria-hidden="true" />
                     )}
-                    {copied ? "Copied" : "Copy"}
+                    <span className="max-sm:sr-only">{copied ? "Copied" : "Copy"}</span>
                   </Button>
                 </div>
               </div>
-              <p role="status" className="sr-only">
-                {copied ? "Command copied to the clipboard" : ""}
+              <p role="status" className={manual ? "mkt-meta mt-2" : "sr-only"}>
+                {manual ? "Clipboard unavailable. Copy the selected command manually." : copied ? "Command copied to the clipboard" : ""}
               </p>
               <div className="mt-6 flex flex-wrap items-baseline gap-x-6 gap-y-2">
                 {link && <TextLink link={link} />}
@@ -404,8 +420,7 @@ export function HeroInstallCommand({
             ref={terminal}
             data-theme="dark"
             data-mkt-surface="inverse"
-            // On a phone the terminal runs off the right edge and scrolls, so code never wraps.
-            className="mkt-enter -me-(--mkt-gutter) flex min-w-0 flex-col overflow-hidden rounded-s-(--mkt-radius-panel) bg-(--mkt-inverse) text-(--mkt-ink) sm:me-0 sm:rounded-(--mkt-radius-panel) lg:col-span-7"
+            className="mkt-enter flex min-w-0 flex-col overflow-hidden rounded-(--mkt-radius-panel) bg-(--mkt-inverse) text-(--mkt-ink) lg:col-span-7"
             style={{ "--mkt-step": 2 } as React.CSSProperties}
           >
             <div className="flex h-13 shrink-0 items-center gap-4 border-b border-(--mkt-line) ps-5 pe-2.5 sm:ps-7">
@@ -416,17 +431,23 @@ export function HeroInstallCommand({
                 <Button
                   variant="ghost"
                   size="sm"
-                  onClick={() => setStep(0)}
-                  disabled={!done}
+                  onClick={() => {
+                    if (done) {
+                      setStep(0)
+                      setPaused(false)
+                    } else {
+                      setPaused((value) => !value)
+                    }
+                  }}
                   className="ms-auto gap-1.5 text-(--mkt-ink-soft) [font-size:0.8125rem] hover:text-(--mkt-ink)"
                 >
-                  <ReplayIcon aria-hidden="true" />
-                  Replay
+                  {done ? <ReplayIcon aria-hidden="true" /> : paused ? <PlayIcon aria-hidden="true" /> : <PauseIcon aria-hidden="true" />}
+                  {done ? "Replay" : paused ? "Resume" : "Pause"}
                 </Button>
               )}
             </div>
 
-            <div className="relative flex-1 overflow-x-auto px-5 py-5 [scrollbar-width:none] sm:overflow-visible sm:px-7 sm:py-6">
+            <div className="relative min-w-0 flex-1 px-4 py-5 sm:px-7 sm:py-6">
               <pre className="sr-only">
                 {lines
                   .map((line) => (PROMPT[line.kind] ?? "") + line.text + (line.time ? `  ${line.time}` : ""))
@@ -435,9 +456,9 @@ export function HeroInstallCommand({
               {/* The finished output, invisible, holds the height while it types. */}
               <div
                 aria-hidden="true"
-                className="grid w-max min-w-full font-(family-name:--hui-font-mono) text-[0.8125rem] leading-[1.65] sm:w-auto sm:text-[0.875rem] lg:text-[0.8125rem] xl:text-[0.9375rem]"
+                className="grid min-w-0 grid-cols-1 font-(family-name:--hui-font-mono) text-[0.8125rem] leading-[1.65] sm:text-[0.875rem] lg:text-[0.8125rem] xl:text-[0.9375rem]"
               >
-                <pre className="invisible m-0 [grid-area:1/1] font-[inherit] whitespace-pre sm:break-words sm:whitespace-pre-wrap">
+                <pre className="invisible m-0 [grid-area:1/1] font-[inherit] min-w-0 whitespace-pre-wrap [overflow-wrap:anywhere]">
                   {lines.map((line, index) => (
                     <span key={index} className={lineClass}>
                       <span className="min-w-0">
@@ -448,7 +469,7 @@ export function HeroInstallCommand({
                   ))}
                   <span className={lineClass}>$</span>
                 </pre>
-                <pre className="m-0 [grid-area:1/1] font-[inherit] whitespace-pre sm:break-words sm:whitespace-pre-wrap">
+                <pre className="m-0 [grid-area:1/1] font-[inherit] min-w-0 whitespace-pre-wrap [overflow-wrap:anywhere]">
                   {started &&
                     lines.slice(0, current.line + 1).map((line, index) => {
                       const isCurrent = index === current.line

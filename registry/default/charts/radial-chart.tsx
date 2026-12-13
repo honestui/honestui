@@ -2,10 +2,10 @@
 
 import {
   ChartIcons,
-  escapeHtml,
   resolveTooltipPosition,
   tooltipIndicatorHtml,
   tooltipRow,
+  ChartCanvas,
   tooltipShell,
   type TooltipPosition,
   type TooltipRoundness,
@@ -26,6 +26,7 @@ import {
 } from "react";
 import {
   buildChartCss,
+  observeChartTheme,
   getColorsCount,
   resolveColors,
   seriesPaint,
@@ -56,7 +57,7 @@ type EChartsOption = ComposeOption<BarSeriesOption | PolarComponentOption | Tool
 
 const REVEAL_DURATION = 900;
 const DIMMED_OPACITY = 0.2;
-const TRACK_OPACITY = 0.06;
+const TRACK_OPACITY = 0.1;
 const FALLBACK_COLOR = "rgba(120, 120, 120, 1)";
 const LEGEND_SPACE = 40;
 const EDGE_PADDING = 8;
@@ -389,7 +390,7 @@ export function RadialChart<TData extends Record<string, unknown>>({
     };
   });
 
-  const css = useMemo(() => buildChartCss(chartId, config), [chartId, config]);
+  const css = useMemo(() => buildChartCss(chartId, config, "14rem"), [chartId, config]);
 
   const buildOption = useCallback(
     (width: number, height: number): EChartsOption => {
@@ -530,8 +531,8 @@ export function RadialChart<TData extends Record<string, unknown>>({
                   : "—";
                 return tooltipRow({
                   indicatorHtml: tooltipIndicatorHtml(key, item ? getColorsCount(item) : 1, item?.icon),
-                  labelText: escapeHtml(labelOf(config, bar.dataKey)),
-                  valueText: escapeHtml(value),
+                  labelText: labelOf(config, bar.dataKey),
+                  valueText: value,
                   dimmed:
                     colorBy === "series" && bars.length > 1 && bar.dataKey !== p.seriesId
                       ? " opacity-30"
@@ -540,7 +541,7 @@ export function RadialChart<TData extends Record<string, unknown>>({
               })
               .join("");
             return tooltipShell({
-              label: escapeHtml(labelOf(config, name)),
+              label: labelOf(config, name),
               body,
               roundness: tooltipSlot.roundness,
               variant: tooltipSlot.variant,
@@ -589,8 +590,7 @@ export function RadialChart<TData extends Record<string, unknown>>({
     });
     resizeObserver.observe(mount);
 
-    const themeObserver = new MutationObserver(() => liveRef.current.repush());
-    themeObserver.observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
+    const themeObserver = observeChartTheme(mount, () => liveRef.current.repush());
 
     chart.on("click", (params) => {
       const p = params as { seriesId?: string; dataIndex?: number };
@@ -692,7 +692,7 @@ export function RadialChart<TData extends Record<string, unknown>>({
         style={{ left: layout.cx, top: layout.cy }}
       >
         <span
-          className="text-foreground leading-none font-semibold tracking-tight tabular-nums"
+          className="text-foreground leading-none font-semibold tracking-[-0.04em] tabular-nums"
           // The readout scales with the hole, between the text-base and text-3xl sizes.
           style={{ fontSize: Math.round(Math.min(Math.max(holeRadius * 0.36, 16), 30)) }}
         >
@@ -720,18 +720,22 @@ export function RadialChart<TData extends Record<string, unknown>>({
   return (
     <div
       ref={containerRef}
-      data-chart={chartId}
+      data-hui-chart="radial-chart" data-chart={chartId}
       className={`relative flex flex-col text-xs ${className ?? ""}`}
       aria-busy={isLoading}
     >
       <style dangerouslySetInnerHTML={{ __html: css }} />
       <ChartIcons config={config} />
-      <div
-        className="relative min-h-0 w-full flex-1"
-        role="img"
-        aria-label={ariaLabel ?? defaultAriaLabel}
-      >
-        <div ref={mountRef} className="h-full min-h-0 w-full" />
+      <div className="relative min-h-0 w-full flex-1">
+        <ChartCanvas
+          mountRef={mountRef}
+          chartRef={chartRef}
+          label={ariaLabel ?? defaultAriaLabel}
+          count={tooltipSlot.present && !isLoading ? data.length : 0}
+          showPoint={(chart, index) => chart.dispatchAction({
+            type: "showTip", seriesIndex: bars.some((bar) => bar.track) ? 1 : 0, dataIndex: index,
+          })}
+        />
         {centerNode}
       </div>
 
@@ -758,11 +762,11 @@ export function RadialChart<TData extends Record<string, unknown>>({
             initial={shouldReduceMotion ? false : { opacity: 0, scale: 0.92 }}
             animate={{ opacity: 1, scale: 1 }}
             transition={{ duration: 0.25, ease: "easeOut" }}
-            className="text-primary bg-background flex items-center justify-center gap-2 rounded-md border px-2 py-0.5 text-sm"
+            className="text-foreground bg-background flex items-center justify-center gap-2 rounded-full border border-border px-3.5 py-2 text-xs font-medium shadow-[var(--hui-shadow-soft,0_2px_6px_#0001)]"
           >
             <div
               aria-hidden
-              className={`border-border border-t-primary h-3 w-3 rounded-full border ${shouldReduceMotion ? "" : "animate-spin"}`}
+              className={`border-border border-t-[var(--hui-accent-9,currentColor)] size-3.5 rounded-full border-2 ${shouldReduceMotion ? "" : "animate-spin"}`}
             />
             <span>Loading</span>
           </motion.div>

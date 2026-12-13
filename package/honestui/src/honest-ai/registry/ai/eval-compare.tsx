@@ -316,9 +316,10 @@ function EvalCompare({
       // A named group, not a landmark, so several comparisons on a page stay distinct.
       role="group"
       aria-label={labels.region}
+      data-hui-ai=""
       data-slot="eval-compare"
       className={cn(
-        "@container w-full min-w-0 overflow-hidden rounded-[var(--hui-radius-4)] border-[0.5px] bg-[var(--hui-color-background-base-primary)] text-[var(--hui-color-foreground-base-primary)] shadow-[var(--hui-shadow-feather)]",
+        "@container w-full min-w-0 overflow-hidden rounded-[var(--hui-radius-4)] border-[0.5px] bg-[var(--hui-color-background-panel,var(--hui-color-background-base-primary))] text-[var(--hui-color-foreground-base-primary)] shadow-[var(--hui-shadow-soft)]",
         hairline,
         regularText,
         className
@@ -422,7 +423,7 @@ function EvalCompare({
                 <div className="min-w-0 flex-1">
                   <p
                     id={`${regionId}-${index}`}
-                    className="m-0 truncate [font-weight:var(--hui-font-weight-medium)]"
+                    className="m-0 truncate [font-weight:var(--hui-font-weight-semibold)]"
                   >
                     {candidate.label}
                   </p>
@@ -574,15 +575,37 @@ function EvalScorecard({
   metrics: EvalMetric[]
   labels: EvalCompareLabels
 }) {
+  const viewport = React.useRef<HTMLDivElement>(null)
+  const [scrollable, setScrollable] = React.useState(false)
+  React.useEffect(() => {
+    const node = viewport.current
+    if (!node || typeof ResizeObserver === "undefined") return
+    const measure = () => setScrollable(node.scrollWidth > node.clientWidth + 1)
+    const observer = new ResizeObserver(measure)
+    observer.observe(node)
+    if (node.firstElementChild) observer.observe(node.firstElementChild)
+    return () => observer.disconnect()
+  }, [])
+
   return (
-    <div data-slot="eval-compare-scorecard" className={cn("overflow-x-auto border-t-[0.5px]", hairline)}>
+    <div
+      ref={viewport}
+      role="group"
+      aria-label={labels.scorecard}
+      tabIndex={scrollable ? 0 : undefined}
+      data-slot="eval-compare-scorecard"
+      className={cn(
+        "relative overflow-x-auto border-t-[0.5px] focus-visible:[outline:var(--hui-focus-ring)] focus-visible:outline-offset-[var(--hui-focus-ring-offset-inset)]",
+        hairline
+      )}
+    >
       <table className={cn("w-full border-collapse tabular-nums", metaText)}>
         <caption className="sr-only">{labels.scorecard}</caption>
         <thead>
           <tr className={cn("border-b-[0.5px]", hairline)}>
             <th
               scope="col"
-              className={cn("py-[var(--hui-space-3)] ps-[var(--hui-space-5)] pe-[var(--hui-space-4)] text-start [font-weight:var(--hui-font-weight-medium)]", secondary)}
+              className={cn("sticky start-0 z-10 bg-[var(--hui-color-background-base-primary)] py-[var(--hui-space-3)] ps-[var(--hui-space-5)] pe-[var(--hui-space-4)] text-start [font-weight:var(--hui-font-weight-medium)]", secondary)}
             >
               {labels.scorecard}
             </th>
@@ -604,7 +627,7 @@ function EvalScorecard({
               <tr key={metric.key} data-slot="eval-compare-metric" className={cn("border-b-[0.5px] last:border-b-0", hairline)}>
                 <th
                   scope="row"
-                  className={cn("py-[var(--hui-space-3)] ps-[var(--hui-space-5)] pe-[var(--hui-space-4)] text-start [font-weight:var(--hui-font-weight-regular)]", secondary)}
+                  className={cn("sticky start-0 z-10 bg-[var(--hui-color-background-base-primary)] py-[var(--hui-space-3)] ps-[var(--hui-space-5)] pe-[var(--hui-space-4)] text-start [font-weight:var(--hui-font-weight-regular)]", secondary)}
                 >
                   {metric.label}
                 </th>
@@ -625,7 +648,7 @@ function EvalScorecard({
                           {isBest && (
                             <span
                               aria-hidden="true"
-                              className="size-1.5 rounded-full bg-[var(--hui-color-foreground-base-primary)]"
+                              className="size-1.5 rounded-full bg-[var(--hui-color-foreground-success-primary)]"
                             />
                           )}
                           {formatMetric(metric, value)}

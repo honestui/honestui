@@ -61,7 +61,10 @@ interface AuthSignUpStepsProps {
   /** Known people, so invited emails show the right name and tint on the preview. */
   people?: Person[]
   /** Called with everything once the last step is done. Invites is empty when skipped. */
-  onComplete?: (values: SignUpValues) => void
+  onComplete?: (values: SignUpValues) => void | Promise<void>
+  workspaceHref?: string
+  termsHref?: string
+  privacyHref?: string
   /** Where "Sign in" goes. */
   signInHref?: string
   className?: string
@@ -102,7 +105,7 @@ const SEATS_FREE = 3
 
 /** Page-scoped colors, the same set the house examples use. */
 const TOKENS =
-  "[--caution:#a85400] [--problem:#a0161d] [--good:#1c6b46] [--card:0_0_0_0.5px_rgb(0_0_0/0.06),0_1px_2px_rgb(0_0_0/0.03),0_16px_32px_-24px_rgb(0_0_0/0.12)] [--rule:rgb(0_0_0/0.08)] [--skeleton:#efeff1] [--wash:#f5f5f6] [--panel:#f5f5f6] [--glimpse:#ffffff] [--band:#f5f5f6] dark:[--caution:#ffb454] dark:[--problem:#ff9a9c] dark:[--good:#7fd6a5] dark:[--card:inset_0_0_0_0.5px_rgb(255_255_255/0.08)] dark:[--rule:rgb(255_255_255/0.09)] dark:[--skeleton:#2a2a2d] dark:[--wash:#1c1c1e] dark:[--panel:#161618] dark:[--glimpse:#1e1e20] dark:[--band:#28282b]"
+  "[--caution:#a85400] [--problem:#a0161d] [--good:#1c6b46] [--card:0_0_0_1px_rgb(15_23_42/0.08),0_2px_4px_rgb(15_23_42/0.04),0_16px_32px_-24px_rgb(15_23_42/0.18)] [--rule:rgb(0_0_0/0.08)] [--skeleton:#efeff1] [--wash:#f5f5f6] [--panel:#f5f5f6] [--glimpse:#ffffff] [--band:#f5f5f6] dark:[--caution:#ffb454] dark:[--problem:#ff9a9c] dark:[--good:#7fd6a5] dark:[--card:inset_0_0_0_1px_rgb(255_255_255/0.1),0_4px_12px_-4px_rgb(0_0_0/0.28)] dark:[--rule:rgb(255_255_255/0.09)] dark:[--skeleton:#2a2a2d] dark:[--wash:#1c1c1e] dark:[--panel:#161618] dark:[--glimpse:#1e1e20] dark:[--band:#28282b]"
 
 const SECONDARY = "text-[var(--hui-color-foreground-base-secondary)]"
 const FOCUS = "outline-none focus-visible:[outline:var(--hui-focus-ring)]"
@@ -209,7 +212,7 @@ function Missing({ className, active, label }: { className?: string; active?: bo
   )
 }
 
-type Availability = "idle" | "checking" | "available" | "taken" | "short"
+type Availability = "error" | "idle" | "checking" | "available" | "taken" | "short"
 
 /* --------------------------------------------------------------- Block */
 
@@ -221,7 +224,10 @@ export function AuthSignUpSteps({
   checkAddress,
   people = PEOPLE,
   onComplete,
-  signInHref = "#top",
+  signInHref,
+  workspaceHref,
+  termsHref,
+  privacyHref,
   className,
 }: AuthSignUpStepsProps) {
   const titleId = React.useId()
@@ -236,7 +242,9 @@ export function AuthSignUpSteps({
   const [addressEdited, setAddressEdited] = React.useState(Boolean(defaultValues?.address))
   const [showPassword, setShowPassword] = React.useState(false)
   const [errors, setErrors] = React.useState<Record<string, string>>({})
-  const [checkResult, setCheckResult] = React.useState<{ address: string; free: boolean } | null>(null)
+  const [checkAttempt, retryCheck] = React.useReducer((n: number) => n + 1, 0)
+  const [checkResult, setCheckResult] = React.useState<{ address: string; free: boolean | null } | null>(null)
+  const [submitError, setSubmitError] = React.useState(false)
   const [submitting, setSubmitting] = React.useState(false)
   const [focus, setFocus] = React.useState<string | null>(null)
 
@@ -247,10 +255,11 @@ export function AuthSignUpSteps({
   const address = addressEdited ? values.address.replace(/-+$/, "") : slugify(values.workspace)
 
   React.useEffect(() => {
-    if (shownStep.current === step) return
-    shownStep.current = step
+    const current = done ? 3 : step
+    if (shownStep.current === current) return
+    shownStep.current = current
     headingRef.current?.focus()
-  }, [step])
+  }, [done, step])
 
   // Debounced availability check. Only the result is state; the rest is derived.
   React.useEffect(() => {
@@ -258,23 +267,25 @@ export function AuthSignUpSteps({
     let cancelled = false
     const timer = setTimeout(async () => {
       const check = checkAddress ?? (async (value: string) => (await wait(350), !takenAddresses.includes(value)))
-      const free = await check(address)
-      if (!cancelled) setCheckResult({ address, free })
+      try {
+        const free = await check(address)
+        if (!cancelled) setCheckResult({ address, free })
+      } catch {
+        if (!cancelled) setCheckResult({ address, free: null })
+      }
     }, 450)
     return () => {
       cancelled = true
       clearTimeout(timer)
     }
-  }, [address, checkAddress, takenAddresses])
+  }, [address, checkAddress, takenAddresses, checkAttempt])
 
   const availability: Availability = !address
     ? "idle"
     : address.length < 3
       ? "short"
       : checkResult?.address === address
-        ? checkResult.free
-          ? "available"
-          : "taken"
+        ? checkResult.free === null ? "error" : checkResult.free ? "available" : "taken"
         : "checking"
 
   const suggestions = React.useMemo(() => {
@@ -319,6 +330,7 @@ export function AuthSignUpSteps({
       if (!values.workspace.trim()) next.workspace = "Name the workspace, e.g. your company or team."
       if (!address) next.address = "Choose an address."
       else if (availability === "short") next.address = "Use at least 3 letters or numbers."
+      else if (availability === "error") next.address = "Check the address before continuing."
       else if (availability === "checking") next.address = "Still checking this address. Try again in a moment."
       else if (availability === "taken") next.address = `${address}.${domain} is taken. Pick a suggestion or edit it.`
     }
@@ -339,18 +351,24 @@ export function AuthSignUpSteps({
   }
 
   async function finish(skip: boolean) {
-    if (!skip && !validate(2)) return
+    if (submitting || (!skip && !validate(2))) return
     setSubmitting(true)
-    await wait(700)
-    setSubmitting(false)
+    setSubmitError(false)
     const final = {
       ...values,
       address,
       invites: skip ? [] : values.invites.map((v) => v.trim()).filter(Boolean),
     }
-    setValues(final)
-    setDone(true)
-    onComplete?.(final)
+    try {
+      if (onComplete) await onComplete(final)
+      else await wait(700)
+      setValues({ ...final, password: "" })
+      setDone(true)
+    } catch {
+      setSubmitError(true)
+    } finally {
+      setSubmitting(false)
+    }
   }
 
   function onNext(event: React.FormEvent) {
@@ -364,6 +382,9 @@ export function AuthSignUpSteps({
 
   function reset() {
     setValues(empty)
+    setShowPassword(false)
+    setCheckResult(null)
+    setSubmitError(false)
     setAddressEdited(false)
     setErrors({})
     setStep(0)
@@ -392,7 +413,15 @@ export function AuthSignUpSteps({
   )
 
   const addressStatus =
-    availability === "checking" ? (
+    availability === "error" ? (
+      <span role="alert" className="flex flex-wrap items-center gap-2 text-[13px] text-[var(--problem)]">
+        Couldn’t check this address.
+        <button type="button" className="cursor-pointer underline underline-offset-2" onClick={() => {
+          setCheckResult(null)
+          retryCheck()
+        }}>Retry</button>
+      </span>
+    ) : availability === "checking" ? (
       <span className={cn("flex items-center gap-2 text-[13px] leading-[18px]", SECONDARY)}>
         <Spinner decorative size="sm" /> Checking {address}.{domain}…
       </span>
@@ -427,12 +456,12 @@ export function AuthSignUpSteps({
             <RectoMark className="size-5" />
             <span className="text-[15px] leading-none font-semibold tracking-[-0.02em]">{productName}</span>
           </span>
-          <p className={cn("m-0 text-[13px]", SECONDARY)}>
+          {signInHref && <p className={cn("m-0 text-[13px]", SECONDARY)}>
             <span className="max-sm:hidden">Have an account? </span>
             <a href={signInHref} className={cn(TEXT_LINK, "font-medium text-[var(--hui-color-foreground-base-primary)]")}>
               Sign in
             </a>
-          </p>
+          </p>}
         </header>
 
         <div className="flex flex-1 flex-col justify-center py-8 lg:justify-start lg:pt-[max(2rem,12vh)]">
@@ -454,7 +483,7 @@ export function AuthSignUpSteps({
                     : "You can invite approvers any time from Team."}
                 </p>
                 <div className="mt-7 flex flex-wrap gap-2">
-                  <Button render={<a href={signInHref} />}>Open {workspaceName}</Button>
+                  {workspaceHref && <Button render={<a href={workspaceHref} />}>Open {workspaceName}</Button>}
                   <Button variant="ghost" onClick={reset}>
                     Start over
                   </Button>
@@ -472,9 +501,9 @@ export function AuthSignUpSteps({
                         <li key={s.id}>
                           <button
                             type="button"
-                            disabled={!complete}
+                            disabled={!complete || submitting}
                             aria-current={current ? "step" : undefined}
-                            onClick={() => setStep(i)}
+                            onClick={() => { setSubmitError(false); setStep(i) }}
                             className={cn(
                               "group flex w-full flex-col gap-2 rounded-[6px] pt-1 pb-1 text-left",
                               FOCUS,
@@ -513,6 +542,7 @@ export function AuthSignUpSteps({
                 <form
                   ref={formRef}
                   noValidate
+                  aria-busy={submitting || undefined}
                   onSubmit={onNext}
                   onFocus={(event) => setFocus(event.target.closest("[data-field]")?.getAttribute("data-field") ?? null)}
                   onBlur={() => setFocus(null)}
@@ -696,7 +726,7 @@ export function AuthSignUpSteps({
                   ) : null}
 
                   {step === 2 ? (
-                    <>
+                    <fieldset disabled={submitting} className="m-0 min-w-0 border-0 p-0">
                       {heading("Invite your approvers")}
                       {lede(
                         <>
@@ -765,12 +795,17 @@ export function AuthSignUpSteps({
                           </Button>
                         ) : null}
                       </div>
-                    </>
+                    </fieldset>
                   ) : null}
 
+                  {submitError && (
+                    <p role="alert" className="mt-4 text-sm text-[var(--hui-color-foreground-danger-primary)]">
+                      We couldn’t create the workspace. Your details are still here. Try again.
+                    </p>
+                  )}
                   <div className="mt-8 flex flex-wrap items-center gap-2">
                     {step > 0 ? (
-                      <Button variant="ghost" className="-ms-3" onClick={() => setStep(step - 1)}>
+                      <Button variant="ghost" className="-ms-3" disabled={submitting} onClick={() => { setSubmitError(false); setStep(step - 1) }}>
                         <ArrowLeftIcon aria-hidden="true" />
                         Back
                       </Button>
@@ -798,17 +833,12 @@ export function AuthSignUpSteps({
           </div>
         </div>
 
-        <footer className={cn("text-[13px] leading-[18px]", SECONDARY)}>
-          By creating an account you agree to the{" "}
-          <a href={signInHref} className={cn(TEXT_LINK, "underline")}>
-            Terms
-          </a>{" "}
-          and{" "}
-          <a href={signInHref} className={cn(TEXT_LINK, "underline")}>
-            Privacy policy
-          </a>
-          .
-        </footer>
+        {(termsHref || privacyHref) && (
+          <footer className={cn("flex flex-wrap gap-4 text-[13px] leading-[18px]", SECONDARY)}>
+            {termsHref && <a href={termsHref} className={cn(TEXT_LINK, "underline")}>Terms</a>}
+            {privacyHref && <a href={privacyHref} className={cn(TEXT_LINK, "underline")}>Privacy policy</a>}
+          </footer>
+        )}
       </div>
 
       {/* The workspace, assembling as the form fills in. */}

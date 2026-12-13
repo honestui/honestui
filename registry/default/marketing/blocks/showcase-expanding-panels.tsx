@@ -136,10 +136,15 @@ export function ShowcaseExpandingPanels({
 }: ShowcaseExpandingPanelsProps) {
   const titleId = React.useId()
   const baseId = React.useId()
-  const [open, setOpen] = React.useState(defaultOpen)
+  const [selected, setOpen] = React.useState(defaultOpen)
+  const open = Math.max(0, Math.min(projects.length - 1, selected))
+  const scrollTimer = React.useRef<ReturnType<typeof setTimeout>>(undefined)
   const hoverTimer = React.useRef<ReturnType<typeof setTimeout>>(undefined)
 
-  React.useEffect(() => () => clearTimeout(hoverTimer.current), [])
+  React.useEffect(() => () => {
+    clearTimeout(hoverTimer.current)
+    clearTimeout(scrollTimer.current)
+  }, [])
 
   return (
     <MarketingSection aria-labelledby={titleId} id={id} className={className}>
@@ -157,12 +162,13 @@ export function ShowcaseExpandingPanels({
             const at = strips.indexOf(document.activeElement as HTMLButtonElement)
             if (at < 0) return
             event.preventDefault()
+            const forward = getComputedStyle(event.currentTarget).direction === "rtl" ? "ArrowLeft" : "ArrowRight"
             const next =
               event.key === "Home"
                 ? 0
                 : event.key === "End"
                   ? strips.length - 1
-                  : (at + (event.key === "ArrowRight" || event.key === "ArrowDown" ? 1 : -1) + strips.length) % strips.length
+                  : (at + (event.key === forward || event.key === "ArrowDown" ? 1 : -1) + strips.length) % strips.length
             strips[next]?.focus()
           }}
         >
@@ -173,7 +179,9 @@ export function ShowcaseExpandingPanels({
               <li
                 key={project.name}
                 onPointerEnter={(event) => {
-                  if (event.pointerType !== "mouse") return
+                  if (event.pointerType !== "mouse" || !window.matchMedia("(min-width: 64rem)").matches) return
+                  // Keep an open panel available while someone tabs through its links.
+                  if (event.currentTarget.parentElement?.querySelector(":focus-visible")) return
                   clearTimeout(hoverTimer.current)
                   hoverTimer.current = setTimeout(() => setOpen(index), 90)
                 }}
@@ -204,18 +212,24 @@ export function ShowcaseExpandingPanels({
                     aria-expanded={isOpen}
                     aria-controls={panelId}
                     onClick={(event) => {
+                      clearTimeout(hoverTimer.current)
+                      clearTimeout(scrollTimer.current)
                       setOpen(index)
                       // Stacked, the strips above may close; keep the opened one in view.
                       const strip = event.currentTarget.closest("li")
                       if (strip && !window.matchMedia("(min-width: 64rem)").matches) {
                         const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches
-                        window.setTimeout(
+                        scrollTimer.current = setTimeout(
                           () => strip.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "nearest" }),
                           reduce ? 0 : 720
                         )
                       }
                     }}
-                    onFocus={() => setOpen(index)}
+                    onFocus={() => {
+                      clearTimeout(hoverTimer.current)
+                      clearTimeout(scrollTimer.current)
+                      setOpen(index)
+                    }}
                     className={cn(
                       "absolute inset-0 z-10 flex cursor-pointer items-center justify-start rounded-(--mkt-radius-panel) border-0 bg-transparent p-3 text-left outline-none focus-visible:[outline:var(--hui-focus-ring)] focus-visible:-outline-offset-2 lg:items-end lg:p-3",
                       isOpen && "cursor-default"
@@ -237,7 +251,7 @@ export function ShowcaseExpandingPanels({
                 <div
                   id={panelId}
                   hidden={!isOpen}
-                  className="absolute inset-x-3 bottom-3 z-20 w-auto max-w-[24rem] rounded-(--mkt-radius-frame) bg-(--mkt-paper) p-5 lg:inset-x-auto lg:start-3 lg:w-[min(24rem,calc(100%-1.5rem))] lg:p-6 [&:not([hidden])]:mkt-swap"
+                  className="absolute inset-x-3 bottom-3 z-20 w-auto max-h-[calc(100%-1.5rem)] max-w-[24rem] overflow-y-auto [overflow-wrap:anywhere] rounded-(--mkt-radius-frame) bg-(--mkt-paper) p-5 lg:inset-x-auto lg:start-3 lg:w-[min(24rem,calc(100%-1.5rem))] lg:p-6 [&:not([hidden])]:mkt-swap"
                   style={{ animationDelay: "180ms" }}
                 >
                   <p className="m-0 text-(length:--mkt-size-title) leading-[1.25] tracking-[-0.02em] text-(--mkt-ink) [font-weight:500]">

@@ -23,7 +23,7 @@ export function BranchesSparkline() {
   return (
     <div className="flex w-full flex-col p-4">
       <div className="mb-4 flex items-baseline justify-between gap-4">
-        <span className="text-primary text-base font-medium tracking-tight sm:text-lg">A day at the library</span>
+        <span className="text-primary text-base font-semibold tracking-tight sm:text-lg">A day at the library</span>
         <span className="text-muted-foreground text-xs">Busiest at</span>
       </div>
       {branches.map(({ name, peak, color, data }, index) => {

@@ -2,6 +2,7 @@
 
 import * as React from "react"
 import {
+  ArrowDown as ArrowDownIcon,
   ChevronLeft as ChevronLeftIcon,
   ChevronRight as ChevronRightIcon,
   CircleAlert as CircleAlertIcon,
@@ -14,14 +15,25 @@ import { Button } from "../../components/ui/button.js"
 import { Textarea } from "../../components/ui/textarea.js"
 
 /** Whether the element's content is taller than its box, kept current as messages arrive and grow. */
-function useOverflows(ref: React.RefObject<HTMLElement | null>) {
+function useThreadScroll(ref: React.RefObject<HTMLElement | null>) {
+  const pinned = React.useRef(true)
+  const [readingEarlier, setReadingEarlier] = React.useState(false)
   const [overflows, setOverflows] = React.useState(false)
 
   React.useEffect(() => {
     const element = ref.current
     if (!element) return
     if (typeof ResizeObserver === "undefined") return
-    const measure = () => setOverflows(element.scrollHeight > element.clientHeight + 1)
+    const measure = () => {
+      const scrollable = element.scrollHeight > element.clientHeight + 1
+      setOverflows(scrollable)
+      // An image, code block or streamed reply may grow without a render of the thread.
+      if (pinned.current) element.scrollTop = element.scrollHeight
+      if (!scrollable) {
+        pinned.current = true
+        setReadingEarlier(false)
+      }
+    }
     const resizes = new ResizeObserver(measure)
     const observeChildren = () => {
       resizes.disconnect()
@@ -47,7 +59,22 @@ function useOverflows(ref: React.RefObject<HTMLElement | null>) {
     }
   }, [ref])
 
-  return overflows
+  const track = () => {
+    const log = ref.current
+    if (!log) return
+    pinned.current = log.scrollHeight - log.scrollTop - log.clientHeight < 24
+    setReadingEarlier(!pinned.current)
+  }
+
+  const jump = () => {
+    const log = ref.current
+    if (!log) return
+    log.scrollTop = log.scrollHeight
+    log.focus({ preventScroll: true })
+    track()
+  }
+
+  return { overflows, readingEarlier, track, jump }
 }
 
 /** Tabular figures on the digits only, since the tabular feature can also widen letters and spaces. */
@@ -75,6 +102,8 @@ const pagerDisabled =
 export type ChatThreadProps = React.ComponentProps<"div"> & {
   /** Names the conversation for screen readers. */
   label: string
+  /** Label of the button for returning to the newest message. */
+  jumpToLatestLabel?: string
   /** Shown while there are no messages. */
   emptyMessage?: React.ReactNode
   /** Fixed under the messages. Put your Prompt Bar here. */
@@ -87,6 +116,7 @@ export type ChatThreadProps = React.ComponentProps<"div"> & {
  */
 function ChatThread({
   label,
+  jumpToLatestLabel = "Jump to latest",
   emptyMessage,
   footer,
   className,
@@ -94,20 +124,15 @@ function ChatThread({
   ...props
 }: ChatThreadProps) {
   const scrollRef = React.useRef<HTMLDivElement>(null)
-  const isPinnedToEnd = React.useRef(true)
-  const messageCount = React.Children.count(children)
-  const overflows = useOverflows(scrollRef)
-
-  React.useEffect(() => {
-    const scroller = scrollRef.current
-    if (scroller && isPinnedToEnd.current) scroller.scrollTop = scroller.scrollHeight
-  })
+  const messages = React.Children.toArray(children)
+  const { overflows, readingEarlier, track, jump } = useThreadScroll(scrollRef)
 
   return (
     <div
+      data-hui-ai=""
       data-slot="chat-thread"
       className={cn(
-        "flex h-full min-h-0 w-full min-w-0 flex-col overflow-hidden rounded-[calc(var(--hui-radius-frame)+var(--hui-frame-padding))] border-[0.5px] border-[var(--hui-color-border-base-primary)] bg-[var(--hui-color-background-base-primary)] text-[var(--hui-color-foreground-base-primary)] shadow-[var(--hui-shadow-feather)]",
+        "flex h-full min-h-0 w-full min-w-0 flex-col overflow-hidden rounded-[calc(var(--hui-radius-frame)+var(--hui-frame-padding))] border-[0.5px] border-[var(--hui-color-border-base-secondary)] bg-[var(--hui-color-background-base-primary)] text-[var(--hui-color-foreground-base-primary)] shadow-[var(--hui-shadow-soft)]",
         className
       )}
       {...props}
@@ -119,16 +144,12 @@ function ChatThread({
         role="log"
         aria-label={label}
         tabIndex={overflows ? 0 : undefined}
-        onScroll={(event) => {
-          const scroller = event.currentTarget
-          isPinnedToEnd.current =
-            scroller.scrollHeight - scroller.scrollTop - scroller.clientHeight < 24
-        }}
+        onScroll={track}
         // `relative` keeps absolutely positioned content, such as visually hidden
         // labels, inside this scroller. Without it they extend the page instead.
         className="relative flex min-h-0 flex-1 flex-col gap-[var(--hui-space-6)] overflow-y-auto rounded-[inherit] p-[var(--hui-space-5)] outline-none sm:p-[var(--hui-space-6)] focus-visible:[outline:var(--hui-focus-ring)] focus-visible:outline-offset-[var(--hui-focus-ring-offset-inset)]"
       >
-        {messageCount === 0 && emptyMessage ? (
+        {messages.length === 0 && emptyMessage ? (
           <div className={cn("m-auto text-center", typeof emptyMessage === "string" ? "max-w-[32ch]" : "w-full max-w-full", "text-pretty text-[var(--hui-color-foreground-base-secondary)] [font-size:var(--hui-font-size-regular)] [letter-spacing:var(--hui-letter-spacing-regular)] [line-height:var(--hui-line-height-regular)]")}>
             {emptyMessage}
           </div>
@@ -136,6 +157,22 @@ function ChatThread({
           children
         )}
       </div>
+      {overflows && readingEarlier && (
+        <div className="relative z-10 h-0 shrink-0">
+          <Button
+            type="button"
+            size="icon"
+            variant="outline"
+            data-slot="chat-thread-latest"
+            aria-label={jumpToLatestLabel}
+            title={jumpToLatestLabel}
+            onClick={jump}
+            className="absolute bottom-3 left-1/2 -translate-x-1/2 rounded-full bg-[var(--hui-color-background-base-primary)] shadow-[var(--hui-shadow-overlay)]"
+          >
+            <ArrowDownIcon aria-hidden="true" />
+          </Button>
+        </div>
+      )}
       {/* The thread's corner is the composer's plus this inset, so they stay concentric. */}
       {footer && (
         <div data-slot="chat-thread-footer" className="shrink-0 p-[var(--hui-frame-padding)] pt-0">
@@ -188,6 +225,8 @@ export type ChatMessageProps = React.ComponentProps<"div"> & {
   role: "user" | "assistant"
   /** Who is speaking, read before the message. Shown above assistant messages. */
   author: string
+  /** A decorative mark beside the assistant name. */
+  avatar?: React.ReactNode
   /**
    * Hides the author and `meta` line from view. It is still read aloud, so a
    * screen reader can tell who is speaking. A user message always hides it.
@@ -216,6 +255,7 @@ export type ChatMessageProps = React.ComponentProps<"div"> & {
 function ChatMessage({
   role,
   author,
+  avatar,
   hideAuthor = false,
   meta,
   attachments = [],
@@ -288,19 +328,25 @@ function ChatMessage({
 
   return (
     <div
+      data-hui-ai=""
       data-slot="chat-message"
       data-role={role}
-      className={cn("group/message flex min-w-0 flex-col gap-[var(--hui-space-2)]", isUser && "items-end ps-[var(--hui-space-7)] sm:ps-[var(--hui-space-10)]", className)}
+      className={cn("group/message flex min-w-0 shrink-0 flex-col gap-[var(--hui-space-3)] text-[var(--hui-color-foreground-base-primary)]", isUser && "items-end ps-[var(--hui-space-7)] sm:ps-[var(--hui-space-10)]", className)}
       {...props}
     >
       <p
         className={cn(
-          "m-0 flex items-baseline gap-[var(--hui-space-2)] [font-size:var(--hui-font-size-small)] [line-height:var(--hui-line-height-small)]",
+          "m-0 flex min-w-0 flex-wrap items-center gap-[var(--hui-space-3)] [font-size:13px] [line-height:var(--hui-line-height-small)]",
           (isUser || hideAuthor) && "sr-only"
         )}
       >
-        <span className="text-[var(--hui-color-foreground-base-secondary)] [font-weight:var(--hui-font-weight-medium)]">{author}</span>
-        {meta && <span className="text-[var(--hui-color-foreground-base-secondary)] tabular-nums">{meta}</span>}
+        {avatar && !isUser && !hideAuthor && (
+          <span aria-hidden="true" className="inline-flex size-7 shrink-0 items-center justify-center overflow-hidden rounded-[var(--hui-radius-2)] border border-[var(--hui-accent-5)] bg-[var(--hui-accent-3)] text-[var(--hui-accent-11)] [&_svg]:size-3.5">
+            {avatar}
+          </span>
+        )}
+        <span className="min-w-0 [overflow-wrap:anywhere] text-[var(--hui-color-foreground-base-primary)] [font-weight:var(--hui-font-weight-semibold)]">{author}</span>
+        {meta && <span className="min-w-0 [overflow-wrap:anywhere] [font-size:var(--hui-font-size-small)] text-[var(--hui-color-foreground-base-secondary)] tabular-nums">{meta}</span>}
       </p>
 
       {attachments.length > 0 && (
@@ -368,7 +414,7 @@ function ChatMessage({
                 void sendEdit()
               }
             }}
-            className="block min-w-0 resize-none rounded-[var(--hui-radius-4)] px-[var(--hui-space-4)] py-[var(--hui-space-3)] [font-size:var(--hui-font-size-regular)] [letter-spacing:var(--hui-letter-spacing-regular)] [overflow-wrap:anywhere]"
+            className="block min-w-0 resize-none rounded-[var(--hui-radius-4)] px-[var(--hui-space-4)] py-[var(--hui-space-3)] [font-size:max(var(--hui-entry-min-size,0px),var(--hui-font-size-regular))] [letter-spacing:var(--hui-letter-spacing-regular)] [overflow-wrap:anywhere]"
           />
           {phase === "error" && (
             <p role="alert" className={cn("m-0 flex items-start gap-[var(--hui-space-2)]", smallText)}>
@@ -393,9 +439,9 @@ function ChatMessage({
       ) : (
         <div
           className={cn(
-            "min-w-0 max-w-full break-words [font-size:var(--hui-font-size-regular)] [letter-spacing:var(--hui-letter-spacing-regular)] [line-height:var(--hui-line-height-regular)]",
+            "min-w-0 max-w-full [overflow-wrap:anywhere] [font-size:var(--hui-font-size-regular)] [letter-spacing:var(--hui-letter-spacing-regular)] [line-height:1.6]",
             isUser &&
-              "rounded-[var(--hui-radius-5)] bg-[var(--hui-color-background-neutral-primary)] px-[var(--hui-space-5)] py-[var(--hui-space-3)]"
+              "rounded-[var(--hui-radius-4)] rounded-ee-[var(--hui-radius-1)] border-[0.5px] border-[var(--hui-accent-5)] bg-[var(--hui-accent-3)] text-[var(--hui-accent-12)] px-[var(--hui-space-5)] py-[var(--hui-space-3)]"
           )}
         >
           {children}

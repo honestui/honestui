@@ -57,7 +57,7 @@ export function DataTablePagination({
   pageSizeOptions?: number[]
   className?: string
 }) {
-  const { table, rowCount } = useDataTableContext<unknown>()
+  const { table, rowCount, caption } = useDataTableContext<unknown>()
 
   const state = table.getState().pagination
   const pageSize = state?.pageSize ?? pageSizeOptions[0]
@@ -121,7 +121,10 @@ export function DataTablePagination({
         {rangeStart}-{rangeEnd} of {totalRows}
       </span>
 
-      <Pagination className="mx-0 w-auto justify-end" aria-label="Table pagination">
+      <Pagination
+        className="mx-0 w-auto justify-end"
+        aria-label={caption?.trim() ? `${caption} pagination` : "Table pagination"}
+      >
         <PaginationContent>
           <PaginationItem>
             <PaginationLink

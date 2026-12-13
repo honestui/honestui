@@ -26,7 +26,7 @@ export function LatencyWaterfallChart() {
   return (
     <div className="flex h-full w-full flex-col p-4">
       <div className="flex items-baseline gap-3 text-2xl whitespace-nowrap tracking-tight tabular-nums sm:text-4xl">
-        <s className="text-muted-foreground/60 font-light decoration-1">
+        <s className="text-muted-foreground font-light decoration-1">
           <span className="sr-only">Was </span>
           {seconds(data[0].ms)}
         </s>

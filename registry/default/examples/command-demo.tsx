@@ -25,7 +25,7 @@ export default function CommandDemo() {
 
   return (
     <div className="w-full max-w-lg space-y-3">
-      <Command className="rounded-sm border-[0.5px] border-border shadow-sm">
+      <Command className="rounded-2xl border border-[var(--hui-color-border-base-primary)] bg-[var(--hui-color-background-panel)] shadow-[var(--hui-shadow-soft)]">
         <CommandInput
           leadingIcon={<SearchIcon />}
           placeholder="Search commands…"
@@ -37,7 +37,7 @@ export default function CommandDemo() {
             <CommandLabel>Navigation</CommandLabel>
             <CommandItem
               leadingIcon={<FileIcon />}
-              trailingIcon={<span className="text-xs">G then D</span>}
+              trailingIcon={<kbd className="rounded-md border border-[var(--hui-color-border-base-primary)] bg-[var(--hui-neutral-2)] px-1.5 py-0.5 font-sans text-xs">G then D</kbd>}
               onClick={() => setLastAction("Opened documents")}
             >
               Open documents

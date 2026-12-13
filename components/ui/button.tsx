@@ -5,11 +5,11 @@ import { cva, type VariantProps } from "class-variance-authority"
 
 import { cn } from "@/lib/utils"
 
-// Buttons are flat. A filled variant sets --button-fill and --button-hover;
+// A filled variant sets --button-fill and --button-hover.
 // the shared classes paint the fill, add the short contact shadow every
 // raised control has, and flatten the button when it is disabled.
 const FILLED = [
-  "bg-[var(--button-fill)] shadow-[var(--hui-shadow-key,var(--hui-shadow-feather))]",
+  "bg-[var(--button-fill)] not-disabled:not-data-disabled:bg-[image:var(--hui-control-sheen)] not-data-disabled:not-disabled:active:shadow-[var(--hui-shadow-inset)] shadow-[var(--hui-shadow-key,var(--hui-shadow-feather))]",
   "not-disabled:hover:bg-[var(--button-hover)] not-disabled:active:bg-[var(--button-hover)] data-popup-open:bg-[var(--button-hover)]",
   // Lighter than the secondary fill, so a disabled filled button does not
   // read as a secondary button.
@@ -21,7 +21,7 @@ const buttonVariants = cva(
     // Layout
     "relative inline-flex w-fit shrink-0 cursor-pointer items-center justify-center whitespace-nowrap border-0 bg-transparent outline-none select-none",
     // Label
-    "[font-weight:var(--hui-font-weight-medium)]",
+    "[font-weight:var(--hui-font-weight-semibold)] [letter-spacing:var(--hui-letter-spacing-control)]",
     // Motion: colors ease over 200ms, the press acknowledges within 100ms.
     "motion-safe:[transition:var(--hui-transition-interactive)] motion-safe:active:[transition:var(--hui-transition-pressed)] motion-safe:not-disabled:active:scale-[var(--hui-scale-pressed)] data-disabled:not-disabled:active:scale-100",
     // Focus: an accent ring, offset so it clears a filled button.
@@ -29,6 +29,7 @@ const buttonVariants = cva(
     // Disabled: stays focusable for tooltips, drops its elevation. Base UI parts
     // such as ToolbarButton mark it with data-disabled, not `disabled`.
     "disabled:pointer-events-auto data-disabled:pointer-events-auto disabled:cursor-not-allowed data-disabled:cursor-not-allowed disabled:text-[var(--hui-color-foreground-base-tertiary)] data-disabled:text-[var(--hui-color-foreground-base-tertiary)] disabled:shadow-none data-disabled:shadow-none",
+    "disabled:aria-busy:cursor-progress data-disabled:aria-busy:cursor-progress disabled:aria-busy:text-[var(--hui-color-foreground-base-secondary)] data-disabled:aria-busy:text-[var(--hui-color-foreground-base-secondary)]",
     // Forced colors replace fills, so the shape needs a real border.
     "forced-colors:border forced-colors:border-[ButtonText] forced-colors:disabled:border-[GrayText] forced-colors:data-disabled:border-[GrayText]",
     // Touch: an invisible layer brings every size up to a 44px target.
@@ -63,14 +64,14 @@ const buttonVariants = cva(
         // A flat tint with no elevation: one step below the outline button in
         // a row of actions.
         secondary: [
-          "bg-[var(--hui-color-background-neutral-secondary)] text-[var(--hui-color-foreground-base-primary)]",
-          "not-disabled:hover:bg-[var(--hui-color-background-neutral-secondary-hover)] not-disabled:active:bg-[var(--hui-color-background-neutral-secondary-hover)] data-popup-open:bg-[var(--hui-color-background-neutral-secondary-hover)]",
+          "bg-[var(--hui-color-background-neutral-primary)] shadow-[inset_0_0_0_1px_var(--hui-alpha-a2)] text-[var(--hui-color-foreground-base-primary)]",
+          "not-disabled:hover:bg-[var(--hui-color-background-neutral-secondary)] not-disabled:active:bg-[var(--hui-color-background-neutral-secondary-hover)] data-popup-open:bg-[var(--hui-color-background-neutral-secondary-hover)]",
           "disabled:bg-[var(--hui-color-background-neutral-primary)] data-disabled:bg-[var(--hui-color-background-neutral-primary)] data-disabled:not-disabled:hover:bg-[var(--hui-color-background-neutral-primary)] data-disabled:not-disabled:active:bg-[var(--hui-color-background-neutral-primary)]",
         ],
         // The everyday button: a hairline edge on the page surface, with the
         // same edge and shadow as an input so the two line up in a toolbar.
         outline: [
-          "border-[0.5px] border-[var(--hui-color-border-field,var(--hui-color-border-base-tertiary))] bg-[var(--hui-color-background-base-primary)] text-[var(--hui-color-foreground-base-primary)] shadow-[var(--hui-shadow-feather)]",
+          "border-[0.5px] border-[var(--hui-color-border-field,var(--hui-color-border-base-tertiary))] bg-[var(--hui-color-background-panel,var(--hui-color-background-base-primary))] text-[var(--hui-color-foreground-base-primary)] shadow-[var(--hui-shadow-feather)]",
           "not-disabled:hover:border-[var(--hui-color-border-field-hover,var(--hui-color-border-base-focus))] not-disabled:hover:bg-[var(--hui-color-background-base-primary-hover)] not-disabled:active:bg-[var(--hui-color-background-base-primary-hover)] data-popup-open:bg-[var(--hui-color-background-base-primary-hover)]",
           "disabled:border-[var(--hui-color-border-base-primary)] data-disabled:border-[var(--hui-color-border-base-primary)] disabled:bg-transparent data-disabled:bg-transparent data-disabled:not-disabled:hover:border-[var(--hui-color-border-base-primary)] data-disabled:not-disabled:hover:bg-transparent data-disabled:not-disabled:active:border-[var(--hui-color-border-base-primary)] data-disabled:not-disabled:active:bg-transparent",
         ],
@@ -88,7 +89,7 @@ const buttonVariants = cva(
           "data-disabled:not-disabled:hover:border-[var(--hui-color-border-ghost,var(--hui-color-border-base-primary))] data-disabled:not-disabled:hover:bg-transparent data-disabled:not-disabled:active:bg-transparent",
         ],
         link: [
-          "text-[var(--hui-color-foreground-base-primary)]",
+          "text-[var(--hui-color-foreground-base-primary)] underline decoration-[var(--hui-color-border-base-tertiary)] underline-offset-4 not-disabled:not-data-disabled:hover:decoration-current focus-visible:underline",
           "not-disabled:hover:bg-[var(--hui-color-background-base-primary-hover)] not-disabled:active:bg-[var(--hui-color-background-neutral-secondary)] data-popup-open:bg-[var(--hui-color-background-base-primary-hover)]",
           "data-disabled:not-disabled:hover:bg-transparent data-disabled:not-disabled:active:bg-transparent",
         ],
@@ -100,7 +101,7 @@ const buttonVariants = cva(
         xs: "min-h-6 gap-[var(--hui-space-2)] rounded-[var(--hui-radius-1)] px-[var(--hui-space-3)] py-[var(--hui-space-1)] [font-size:var(--hui-font-size-control-xs,var(--hui-font-size-micro))] [letter-spacing:var(--hui-letter-spacing-micro)] [line-height:var(--hui-line-height-control-xs,var(--hui-line-height-micro))] [&_svg:not([class*='size-'])]:size-3",
         sm: "min-h-[var(--hui-control-height-sm,var(--hui-space-8))] gap-[var(--hui-space-2)] rounded-[calc(var(--hui-radius-2)-2px)] px-2.5 py-[var(--hui-space-1)] [font-size:var(--hui-font-size-control-sm,var(--hui-font-size-mini))] [letter-spacing:var(--hui-letter-spacing-mini)] [line-height:var(--hui-line-height-control-sm,var(--hui-line-height-mini))] [&_svg:not([class*='size-'])]:size-3.5",
         default:
-          "min-h-[var(--hui-density-control-height,36px)] gap-1.5 rounded-[var(--hui-radius-2)] px-[var(--hui-density-control-padding-inline,var(--hui-space-4))] py-[calc(var(--hui-density-control-padding-block,var(--hui-space-3))-1px)] [font-size:var(--hui-font-size-control,13px)] [letter-spacing:var(--hui-letter-spacing-control,-0.003em)] [line-height:var(--hui-line-height-control,16px)] [&_svg:not([class*='size-'])]:size-4",
+          "min-h-[var(--hui-density-control-height,36px)] gap-[var(--hui-space-3)] rounded-[var(--hui-radius-2)] px-[var(--hui-density-control-padding-inline,14px)] py-[calc(var(--hui-density-control-padding-block,var(--hui-space-3))-1px)] [font-size:var(--hui-font-size-control,13px)] [letter-spacing:var(--hui-letter-spacing-control,-0.003em)] [line-height:var(--hui-line-height-control,16px)] [&_svg:not([class*='size-'])]:size-4",
         lg: "min-h-[var(--hui-control-height-lg,44px)] gap-[var(--hui-space-3)] rounded-[var(--hui-radius-3)] px-[var(--hui-space-6)] py-[calc(var(--hui-space-3)-1px)] [font-size:var(--hui-font-size-regular)] [letter-spacing:var(--hui-letter-spacing-regular)] [line-height:var(--hui-line-height-regular)] [&_svg:not([class*='size-'])]:size-4",
         xl: "min-h-[var(--hui-space-11)] gap-[var(--hui-space-3)] rounded-[var(--hui-radius-3)] px-[var(--hui-space-7)] py-[var(--hui-space-4)] [font-size:var(--hui-font-size-large)] [letter-spacing:var(--hui-letter-spacing-large)] [line-height:var(--hui-line-height-large)] [&_svg:not([class*='size-'])]:size-4.5",
         icon: "size-[var(--hui-density-control-height,36px)] rounded-[var(--hui-radius-2)] p-0 [&_svg:not([class*='size-'])]:size-4",

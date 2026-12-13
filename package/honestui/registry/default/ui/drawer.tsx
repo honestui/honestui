@@ -152,7 +152,7 @@ function DrawerPopup({
           data-side={side}
           data-close-button={closeButton ? "" : undefined}
           className={cn(
-            "relative flex min-h-0 flex-col border-[var(--hui-color-border-overlay)] bg-[var(--hui-color-background-overlay)] text-[var(--hui-color-foreground-base-primary)] shadow-[var(--hui-shadow-floating)] outline-none",
+            "relative flex min-h-0 flex-col border-[var(--hui-color-border-overlay)] bg-[var(--hui-color-background-overlay)] text-[var(--hui-color-foreground-base-primary)] shadow-[var(--hui-shadow-overlay,var(--hui-shadow-floating))] outline-none",
             // Drags follow the pointer with no easing; the release settles
             // with the drawer curve, faster after a quick flick.
             "[transition:transform_var(--hui-duration-drawer)_var(--hui-ease-drawer),padding-bottom_var(--hui-duration-drawer)_var(--hui-ease-drawer),opacity_var(--hui-duration-drawer)_var(--hui-ease-drawer)] motion-safe:will-change-transform data-swiping:select-none data-swiping:[transition-duration:0ms] data-ending-style:[transition-duration:calc(var(--drawer-swipe-strength,1)*var(--hui-duration-drawer))]",
@@ -217,7 +217,7 @@ function DrawerTitle({ className, ...props }: DrawerPrimitive.Title.Props) {
     <DrawerPrimitive.Title
       data-slot="drawer-title"
       className={cn(
-        "m-0 text-[var(--hui-color-foreground-base-primary)] [font-size:var(--hui-font-size-large)] [font-weight:var(--hui-font-weight-medium)] [letter-spacing:var(--hui-letter-spacing-large)] [line-height:var(--hui-line-height-large)]",
+        "[overflow-wrap:anywhere] text-balance m-0 text-[var(--hui-color-foreground-base-primary)] [font-size:var(--hui-panel-title-size,18px)] [font-weight:var(--hui-font-weight-semibold)] [letter-spacing:-0.025em] [line-height:var(--hui-line-height-large)]",
         className
       )}
       {...props}
@@ -233,7 +233,7 @@ function DrawerDescription({
     <DrawerPrimitive.Description
       data-slot="drawer-description"
       className={cn(
-        "[font-size:var(--hui-font-size-control,13px)] [line-height:var(--hui-line-height-regular)] text-[var(--hui-color-foreground-base-secondary)]",
+        "[overflow-wrap:anywhere] text-pretty [font-size:var(--hui-font-size-control,13px)] [line-height:var(--hui-line-height-regular)] text-[var(--hui-color-foreground-base-secondary)]",
         className
       )}
       {...props}

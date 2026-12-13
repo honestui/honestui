@@ -75,6 +75,7 @@ export function AnimatedBeam({
   endYOffset = 0,
   className,
 }: AnimatedBeamProps) {
+  const [paused, setPaused] = useState(false);
   const [geometry, setGeometry] = useState<Geometry | null>(null);
 
   useEffect(() => {
@@ -87,16 +88,22 @@ export function AnimatedBeam({
       const box = container.getBoundingClientRect();
       const a = from.getBoundingClientRect();
       const b = to.getBoundingClientRect();
-      const x1 = a.left - box.left + a.width / 2 + startXOffset;
-      const y1 = a.top - box.top + a.height / 2 + startYOffset;
-      const x2 = b.left - box.left + b.width / 2 + endXOffset;
-      const y2 = b.top - box.top + b.height / 2 + endYOffset;
+      if (!box.width || !box.height) return;
+      // Translate viewport coordinates into the positioned parent's padding box.
+      const sx = container.offsetWidth / box.width;
+      const sy = container.offsetHeight / box.height;
+      const x = (node: DOMRect) => (node.left - box.left + node.width / 2) * sx - container.clientLeft + container.scrollLeft;
+      const y = (node: DOMRect) => (node.top - box.top + node.height / 2) * sy - container.clientTop + container.scrollTop;
+      const x1 = x(a) + startXOffset;
+      const y1 = y(a) + startYOffset;
+      const x2 = x(b) + endXOffset;
+      const y2 = y(b) + endYOffset;
       // Control points sit halfway along the x axis at each end's height, so
       // the curve leaves and arrives level. `curvature` lifts both of them.
       const reach = (x2 - x1) / 2;
       setGeometry({
-        width: box.width,
-        height: box.height,
+        width: container.clientWidth,
+        height: container.clientHeight,
         d: `M ${x1},${y1} C ${x1 + reach},${y1 - curvature} ${x2 - reach},${y2 - curvature} ${x2},${y2}`,
       });
     };
@@ -106,7 +113,15 @@ export function AnimatedBeam({
     observer.observe(container);
     observer.observe(from);
     observer.observe(to);
-    return () => observer.disconnect();
+    const visibility = typeof IntersectionObserver === "undefined" ? null : new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting) measure();
+      setPaused(!entry.isIntersecting);
+    });
+    visibility?.observe(container);
+    return () => {
+      observer.disconnect();
+      visibility?.disconnect();
+    };
   }, [containerRef, fromRef, toRef, curvature, startXOffset, startYOffset, endXOffset, endYOffset]);
 
   if (!geometry) return null;
@@ -169,6 +184,7 @@ export function AnimatedBeam({
               {
                 "--beam-from": layer.from,
                 "--beam-to": layer.to,
+                animationPlayState: paused ? "paused" : "running",
                 "--beam-duration": `${duration}s`,
                 "--beam-delay": `${delay}s`,
               } as CSSProperties

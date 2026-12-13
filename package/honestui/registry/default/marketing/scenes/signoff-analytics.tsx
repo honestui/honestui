@@ -22,13 +22,13 @@ function SignoffAnalyticsScene() {
         </span>
         <SceneMeta>from 9.2 in April</SceneMeta>
       </div>
-      <div className="mt-4 grid min-h-18 flex-1 grid-cols-7 items-end gap-2 border-b-[0.5px] border-(--mkt-line-strong)">
+      <div className="mt-4 grid min-h-18 flex-1 grid-cols-7 items-end gap-2 border-b border-(--mkt-line-strong)">
         {DAYS_TO_SIGN_OFF.map((point, index) => {
           const isLast = index === DAYS_TO_SIGN_OFF.length - 1
           return (
             <div key={point.month} className="flex h-full flex-col justify-end">
               {(index === 0 || isLast) && (
-                <span className="pb-1 text-center text-[0.6875rem] leading-4 text-(--mkt-ink-soft) tabular-nums">
+                <span className="pb-1 text-center text-[0.8125rem] leading-4 text-(--mkt-ink-soft) tabular-nums">
                   {point.days}
                 </span>
               )}
@@ -48,7 +48,7 @@ function SignoffAnalyticsScene() {
         {DAYS_TO_SIGN_OFF.map((point) => (
           <span
             key={point.month}
-            className="text-center text-[0.6875rem] leading-4 text-(--mkt-ink-soft)"
+            className="text-center text-[0.75rem] leading-4 text-(--mkt-ink-soft)"
           >
             {point.month}
           </span>

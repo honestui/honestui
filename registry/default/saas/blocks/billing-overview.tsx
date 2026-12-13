@@ -111,7 +111,7 @@ const EXAMPLE_USAGE: UsageCharge[] = [{ label: "Extra signatures in December", q
  * -----------------------------------------------------------------------------------------------*/
 
 const TOKENS =
-  "[--caution:#a85400] [--card:0_0_0_0.5px_rgb(0_0_0/0.06),0_1px_2px_rgb(0_0_0/0.03),0_16px_32px_-24px_rgb(0_0_0/0.12)] [--float:0_0_0_0.5px_rgb(0_0_0/0.09),0_2px_6px_rgb(0_0_0/0.05),0_16px_40px_-12px_rgb(0_0_0/0.2)] [--rule:rgb(0_0_0/0.08)] [--wash:#f5f5f6] [--stage:#f5f5f6] [--sheet:#ffffff] [--fold:#e9e9eb] [--plastic:#1b1b1d] [--plastic-ink:#ffffff] [--plastic-dim:rgb(255_255_255/0.6)] [--bar:#1b1b1d] [--bar-ink:#ffffff] [--bar-dim:rgb(255_255_255/0.66)] [--bar-hover:rgb(255_255_255/0.1)] dark:[--caution:#ffb454] dark:[--card:inset_0_0_0_0.5px_rgb(255_255_255/0.08)] dark:[--float:inset_0_0_0_0.5px_rgb(255_255_255/0.14),0_16px_40px_-12px_rgb(0_0_0/0.7)] dark:[--rule:rgb(255_255_255/0.09)] dark:[--wash:#1e1e20] dark:[--stage:#1b1b1d] dark:[--sheet:#232325] dark:[--fold:#2e2e31] dark:[--plastic:#2b2b2e] dark:[--bar:#2b2b2e]"
+  "[--caution:#a85400] [--card:0_0_0_1px_rgb(15_23_42/0.08),0_2px_4px_rgb(15_23_42/0.04),0_16px_32px_-24px_rgb(15_23_42/0.18)] [--float:0_0_0_0.5px_rgb(0_0_0/0.09),0_2px_6px_rgb(0_0_0/0.05),0_16px_40px_-12px_rgb(0_0_0/0.2)] [--rule:rgb(0_0_0/0.08)] [--wash:#f5f5f6] [--stage:#f5f5f6] [--sheet:#ffffff] [--fold:#e9e9eb] [--plastic:#1b1b1d] [--plastic-ink:#ffffff] [--plastic-dim:rgb(255_255_255/0.6)] [--bar:#1b1b1d] [--bar-ink:#ffffff] [--bar-dim:rgb(255_255_255/0.66)] [--bar-hover:rgb(255_255_255/0.1)] dark:[--caution:#ffb454] dark:[--card:inset_0_0_0_1px_rgb(255_255_255/0.1),0_4px_12px_-4px_rgb(0_0_0/0.28)] dark:[--float:inset_0_0_0_0.5px_rgb(255_255_255/0.14),0_16px_40px_-12px_rgb(0_0_0/0.7)] dark:[--rule:rgb(255_255_255/0.09)] dark:[--wash:#1e1e20] dark:[--stage:#1b1b1d] dark:[--sheet:#232325] dark:[--fold:#2e2e31] dark:[--plastic:#2b2b2e] dark:[--bar:#2b2b2e]"
 
 const SECONDARY = "text-[13px] leading-5 text-[var(--hui-color-foreground-base-secondary)]"
 const LABEL = "m-0 text-[13px] leading-5 font-normal text-[var(--hui-color-foreground-base-secondary)]"
@@ -516,6 +516,7 @@ function UpdateCardDialog({
   const [cvc, setCvc] = React.useState("")
   const [errors, setErrors] = React.useState<CardErrors>({})
   const [saving, setSaving] = React.useState(false)
+  const [saveError, setSaveError] = React.useState(false)
   const uid = React.useId()
 
   const digits = number.replace(/\D/g, "")
@@ -550,8 +551,14 @@ function UpdateCardDialog({
       return
     }
     setSaving(true)
-    await onSave({ brand, last4: digits.slice(-4), expiry: expiry.replace(/\s/g, ""), name: name.trim() })
-    setSaving(false)
+    setSaveError(false)
+    try {
+      await onSave({ brand, last4: digits.slice(-4), expiry: expiry.replace(/\s/g, ""), name: name.trim() })
+    } catch {
+      setSaveError(true)
+    } finally {
+      setSaving(false)
+    }
   }
 
   const clear = (key: keyof CardErrors) => setErrors((current) => ({ ...current, [key]: undefined }))
@@ -631,6 +638,7 @@ function UpdateCardDialog({
                 <FieldError>{errors.cvc}</FieldError>
               </Field>
             </div>
+            {saveError && <p role="alert" className="text-sm text-[var(--hui-color-foreground-danger-primary)]">We couldn’t save this card. Check your details and try again.</p>}
             <p className={cn("m-0", SECONDARY)}>
               {digits.length >= 2 && brand !== "Card" ? `${brand} card.` : "Visa, Mastercard and Amex are accepted."}
             </p>
@@ -721,6 +729,7 @@ function BillingOverview({
   const [seats, setSeats] = React.useState(initialSeats)
   const [draftSeats, setDraftSeats] = React.useState(initialSeats)
   const [addedToday, setAddedToday] = React.useState(0)
+  const [seatError, setSeatError] = React.useState(false)
   const [savingSeats, setSavingSeats] = React.useState(false)
   const [card, setCard] = React.useState(initialCard)
   const [cardOpen, setCardOpen] = React.useState(false)
@@ -810,6 +819,7 @@ function BillingOverview({
   const pendingCost = pending > 0 && pendingLine?.unitPrice ? cents(pendingLine.unitPrice * pending * (1 + taxRate)) : 0
 
   const saveSeats = async () => {
+    setSeatError(false)
     setSavingSeats(true)
     try {
       await onSeatsChange?.(draftSeats)
@@ -821,6 +831,8 @@ function BillingOverview({
           ? `Added ${added} ${added === 1 ? "seat" : "seats"}. Invite people from Members.`
           : `${-added} ${added === -1 ? "seat" : "seats"} removed from 1 ${nextMonth}.`
       )
+    } catch {
+      setSeatError(true)
     } finally {
       setSavingSeats(false)
     }
@@ -1028,10 +1040,11 @@ function BillingOverview({
                 <Field name="seats" className="w-[9.5rem]">
                   <FieldLabel className="text-[13px] font-medium">Seats paid for</FieldLabel>
                   <NumberField
+                    disabled={savingSeats}
                     value={draftSeats}
                     min={inUse}
                     max={500}
-                    onValueChange={(value) => setDraftSeats(value ?? seats)}
+                    onValueChange={(value) => { setSeatError(false); setDraftSeats(value ?? seats) }}
                     className="w-full"
                   >
                     <NumberFieldGroup className="w-full">
@@ -1058,7 +1071,7 @@ function BillingOverview({
               <h3 id={cardId} data-slot="section-title" className={LABEL}>
                 Card on file
               </h3>
-              <div className="mt-3 flex items-center gap-4">
+              <div className="mt-3 flex flex-wrap items-center gap-4">
                 <CardFace card={card} />
                 <div className="min-w-0">
                   <p className="m-0 text-[14px] leading-5 font-medium">
@@ -1122,7 +1135,8 @@ function BillingOverview({
                   {pending > 0 ? ` · ${money(pendingCost)} with ${taxLabel}` : ` · from 1 ${nextMonth.slice(0, 3)}`}
                 </span>
               </span>
-              <Button variant="link" size="sm" className={BAR_BUTTON} onClick={() => setDraftSeats(seats)}>
+              {seatError && <span role="alert" className="basis-full py-1 text-[13px]">Seat change failed. Your draft is ready to retry.</span>}
+              <Button variant="link" size="sm" disabled={savingSeats} className={BAR_BUTTON} onClick={() => setDraftSeats(seats)}>
                 Discard
               </Button>
               <Button
@@ -1137,7 +1151,7 @@ function BillingOverview({
             </div>
           ) : notice ? (
             <div className="pointer-events-auto flex max-w-full items-center gap-1 rounded-[14px] bg-[var(--bar)] p-1 ps-4 text-[var(--bar-ink)] shadow-[var(--float)] motion-safe:animate-in motion-safe:fade-in-0">
-              <span className="min-w-0 truncate py-1.5 pe-2 text-[13px] leading-5">{notice}</span>
+              <span className="min-w-0 [overflow-wrap:anywhere] py-1.5 pe-2 text-[13px] leading-5">{notice}</span>
               <Button variant="link" size="icon-sm" aria-label="Dismiss" className={BAR_BUTTON} onClick={() => setNotice("")}>
                 <X aria-hidden="true" />
               </Button>

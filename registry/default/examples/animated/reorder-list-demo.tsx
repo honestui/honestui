@@ -48,7 +48,7 @@ export default function ReorderListDemo() {
                 <Icon className="size-4" aria-hidden="true" />
               </span>
               <div className="min-w-0 flex-1">
-                <p className="truncate text-sm font-medium text-foreground">{task.title}</p>
+                <p className="truncate text-sm font-semibold text-foreground">{task.title}</p>
                 <p className="truncate text-xs text-muted-foreground">{task.meta}</p>
               </div>
               <span className="text-xs text-muted-foreground tabular-nums" aria-hidden="true">

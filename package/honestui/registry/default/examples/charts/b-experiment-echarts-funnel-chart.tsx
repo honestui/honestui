@@ -26,7 +26,7 @@ export function ExperimentFunnelChart() {
             <span className="text-primary mt-1 text-2xl font-semibold tracking-tight sm:text-3xl">
               {rate(counts).toFixed(1)}%
             </span>
-            <span className={index === 1 ? "text-emerald-600 dark:text-emerald-500" : "text-muted-foreground"}>
+            <span className={index === 1 ? "text-emerald-700 dark:text-emerald-400" : "text-muted-foreground"}>
               {index === 1 ? `+${UPLIFT.toFixed(0)}% joined` : "joined"}
             </span>
             <FunnelChart

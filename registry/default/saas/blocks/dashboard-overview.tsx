@@ -876,6 +876,7 @@ function DashboardOverview({
   // One series for the chosen team, or every team added together.
   const series = React.useMemo(() => {
     const chosen = team === "all" ? teams : teams.filter((item) => item.id === team)
+    if (!chosen.length) return []
     const length = Math.min(...chosen.map((item) => item.days.length))
     return Array.from({ length }, (_, index) =>
       bucketToDay(rollUp(chosen.map((item) => item.days[item.days.length - length + index]), "sum"))
@@ -898,7 +899,7 @@ function DashboardOverview({
   )
   const totals = React.useMemo(() => rollUp(currentDays, "last"), [currentDays])
   const previousTotals = React.useMemo(() => rollUp(previousDays, "last"), [previousDays])
-  const comparing = compare === "previous" && previousDays.length === currentDays.length
+  const comparing = compare === "previous" && currentDays.length > 0 && previousDays.length === currentDays.length
 
   // Where documents wait.
   const teamDocuments = React.useMemo(
@@ -966,12 +967,12 @@ function DashboardOverview({
             <h2
               id={titleId}
               data-slot="page-title"
-              className="m-0 text-[30px] leading-9 [font-weight:var(--hui-font-weight-medium)] tracking-[-0.03em] text-[var(--hui-color-foreground-base-primary)]"
+              className="m-0 text-[30px] leading-9 [font-weight:var(--hui-font-weight-semibold)] tracking-[-0.03em] text-[var(--hui-color-foreground-base-primary)]"
             >
               {title}
             </h2>
             <p className="m-0 mt-1 text-[14px] leading-5 text-[var(--hui-color-foreground-base-secondary)]">
-              {workspace} · {longDay.format(parseDate(todayIso))}
+              {workspace}{series.length > 0 && ` · ${longDay.format(parseDate(todayIso))}`}
             </p>
           </div>
 
@@ -1019,25 +1020,36 @@ function DashboardOverview({
           </div>
         </header>
 
+        {!buckets.length ? (
+          <div role="status" className="mt-8 rounded-[var(--hui-radius-4)] border border-dashed border-[var(--hui-color-border-base-primary)] px-6 py-12 text-center">
+            <p className="m-0 text-base font-medium">No activity to show</p>
+            <p className="mt-1 text-sm text-[var(--hui-color-foreground-base-secondary)]">Try another team or date range.</p>
+          </div>
+        ) : (
+        <>
         {/* The figures choose what the chart shows. */}
-        <div role="group" aria-label="Chart figure" className="-mx-3 mt-8 grid grid-cols-2 gap-1 sm:-mx-4 lg:mt-10 lg:grid-cols-4">
+        <div role="group" aria-label="Chart figure" className="mt-6 grid grid-cols-2 gap-2 lg:mt-10 lg:grid-cols-4">
           {METRIC_ORDER.map((key) => {
             const info = METRICS[key]
             const selected = key === metric
             const value = info.value(totals)
+            const trend = buckets.map(info.value)
+            const low = Math.min(...trend)
+            const span = Math.max(...trend) - low
+            const points = trend.map((v, i) => `${100 * i / Math.max(1, trend.length - 1)},${span ? 20 - 18 * (v - low) / span : 11}`).join(" ")
             return (
               <button
                 key={key}
                 type="button"
                 aria-pressed={selected}
                 onClick={() => setMetric(key)}
-                className="group relative flex min-w-0 cursor-pointer flex-col gap-1 rounded-[var(--hui-radius-4)] px-3 py-3.5 text-left outline-none focus-visible:[outline:var(--hui-focus-ring)] sm:px-4 sm:py-4"
+                className="group relative flex min-w-0 cursor-pointer flex-col gap-1 rounded-[var(--hui-radius-4)] border border-[var(--hui-color-border-base-primary)] px-3 py-3.5 hover:bg-[var(--hui-color-background-base-primary-hover)] aria-pressed:border-[var(--hui-color-border-accent-primary)] text-left outline-none focus-visible:[outline:var(--hui-focus-ring)] sm:px-4 sm:py-4"
               >
                 {selected ? (
                   <motion.span
                     aria-hidden="true"
                     layoutId={`${titleId}-metric`}
-                    className="absolute inset-0 rounded-[inherit] bg-[var(--hui-color-background-neutral-primary)]"
+                    className="absolute inset-0 rounded-[inherit] bg-[color-mix(in_srgb,var(--hui-color-background-accent-primary)_44%,transparent)]"
                     transition={{ type: "spring", bounce: 0.12, duration: 0.45 }}
                   />
                 ) : null}
@@ -1046,7 +1058,7 @@ function DashboardOverview({
                 </span>
                 <span
                   className={cn(
-                    "relative text-[24px] leading-8 tracking-[-0.03em] tabular-nums [font-weight:var(--hui-font-weight-medium)] motion-safe:transition-colors sm:text-[28px] sm:leading-9",
+                    "relative mt-auto text-[24px] leading-8 tracking-[-0.03em] tabular-nums [font-weight:var(--hui-font-weight-semibold)] motion-safe:transition-colors sm:text-[28px] sm:leading-9",
                     selected
                       ? "text-[var(--hui-color-foreground-base-primary)]"
                       : "text-[var(--hui-color-foreground-base-secondary)] group-hover:text-[var(--hui-color-foreground-base-primary)]"
@@ -1054,7 +1066,15 @@ function DashboardOverview({
                 >
                   {info.format(value)}
                 </span>
-                <span className="relative h-5 text-[13px] leading-5">
+                {trend.length > 1 && (
+                  <svg viewBox="0 0 100 22" preserveAspectRatio="none" aria-hidden="true" className={cn(
+                    "relative my-1 h-6 w-full",
+                    selected ? "text-[var(--hui-color-foreground-accent-primary)]" : "text-[var(--hui-color-foreground-base-tertiary)]"
+                  )}>
+                    <polyline points={points} fill="none" stroke="currentColor" strokeWidth={1.5} vectorEffect="non-scaling-stroke" strokeLinejoin="round" />
+                  </svg>
+                )}
+                <span className="relative min-h-5 text-[13px] leading-5">
                   {comparing ? (
                     <>
                       <Change value={info.change(value, info.value(previousTotals))} />
@@ -1102,7 +1122,7 @@ function DashboardOverview({
         </div>
 
         {/* Where documents wait: the stages in order, what is in each now, and how long they hold a document. */}
-        <section aria-labelledby={pipelineId} className="mt-16 lg:mt-20">
+        <section aria-labelledby={pipelineId} className="mt-10 border-t border-[var(--hui-color-border-base-primary)] pt-7 lg:mt-12 lg:pt-9">
           <div className="flex flex-col gap-1">
             <h3
               id={pipelineId}
@@ -1180,7 +1200,7 @@ function DashboardOverview({
                         <motion.span
                           aria-hidden="true"
                           layoutId={`${titleId}-stage`}
-                          className="absolute inset-0 rounded-[inherit] bg-[var(--hui-color-background-neutral-primary)]"
+                          className="absolute inset-0 rounded-[inherit] bg-[color-mix(in_srgb,var(--hui-color-background-accent-primary)_44%,transparent)]"
                           transition={{ type: "spring", bounce: 0.12, duration: 0.45 }}
                         />
                       ) : null}
@@ -1196,7 +1216,7 @@ function DashboardOverview({
                       <span className="relative flex min-w-0 flex-1 flex-col md:w-full">
                         <span className="flex items-baseline justify-between gap-3 md:flex-col md:items-start md:gap-0.5">
                           <span className="text-[13px] leading-5 text-[var(--hui-color-foreground-base-secondary)]">{item.label}</span>
-                          <span className="text-[22px] leading-7 tracking-[-0.03em] tabular-nums [font-weight:var(--hui-font-weight-medium)] text-[var(--hui-color-foreground-base-primary)] md:text-[28px] md:leading-9">
+                          <span className="text-[22px] leading-7 tracking-[-0.03em] tabular-nums [font-weight:var(--hui-font-weight-semibold)] text-[var(--hui-color-foreground-base-primary)] md:text-[28px] md:leading-9">
                             {count}
                             <span className="sr-only"> waiting now</span>
                           </span>
@@ -1240,7 +1260,7 @@ function DashboardOverview({
                   <span className="flex min-w-0 flex-1 flex-col">
                     <span className="flex items-baseline justify-between gap-3 md:flex-col md:items-start md:gap-0.5">
                       <span className="text-[13px] leading-5 text-[var(--hui-color-foreground-base-secondary)]">Signed</span>
-                      <span className="text-[22px] leading-7 tracking-[-0.03em] tabular-nums [font-weight:var(--hui-font-weight-medium)] text-[var(--hui-color-foreground-base-primary)] md:text-[28px] md:leading-9">
+                      <span className="text-[22px] leading-7 tracking-[-0.03em] tabular-nums [font-weight:var(--hui-font-weight-semibold)] text-[var(--hui-color-foreground-base-primary)] md:text-[28px] md:leading-9">
                         {numberFormat.format(totals.signed)}
                       </span>
                     </span>
@@ -1300,7 +1320,7 @@ function DashboardOverview({
                       <p className="m-0 truncate text-[13px] leading-5 text-[var(--hui-color-foreground-base-secondary)] max-md:hidden">
                         {row.person?.role ?? ""} · {row.docs.length} {row.docs.length === 1 ? "document" : "documents"}
                       </p>
-                      <p className="m-0 truncate text-[13px] leading-5 text-[var(--hui-color-foreground-base-secondary)] md:hidden">
+                      <p className="m-0 [overflow-wrap:anywhere] text-[13px] leading-5 text-[var(--hui-color-foreground-base-secondary)] md:hidden">
                         {oldest.title}
                         {row.docs.length > 1 ? ` and ${row.docs.length - 1} more` : ""}
                       </p>
@@ -1350,6 +1370,8 @@ function DashboardOverview({
             {announcement}
           </p>
         </section>
+        </>
+        )}
       </MotionConfig>
     </section>
   )

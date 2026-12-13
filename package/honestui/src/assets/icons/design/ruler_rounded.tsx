@@ -7,7 +7,9 @@ export interface RulerRoundedProps extends React.SVGProps<SVGSVGElement> {
 }
 
 export const RulerRounded = React.forwardRef<SVGSVGElement, RulerRoundedProps>(
-  ({ size = 24, className = '', strokeWidth = 1, ...props }, ref) => (
+  ({ size = 24, className = '', strokeWidth = 1, ...props }, ref) => {
+    const uid = React.useId();
+    return (
     <svg 
       ref={ref}
       width={size}
@@ -20,7 +22,7 @@ export const RulerRounded = React.forwardRef<SVGSVGElement, RulerRoundedProps>(
       {...(strokeWidth !== undefined ? { strokeWidth } : {})}
       {...props}
     >
-      <g clipPath="url(#clip0_210_5399)">
+      <g clipPath={`url(#${uid}-clip0_210_5399)`}>
 <path d="M5 17H19C21 17 22 16 22 14V10C22 8 21 7 19 7H5C3 7 2 8 2 10V14C2 16 3 17 5 17Z"   strokeLinecap="round"/>
 <path d="M18 7V12"   strokeLinecap="round"/>
 <path d="M6 7V11"   strokeLinecap="round"/>
@@ -28,12 +30,13 @@ export const RulerRounded = React.forwardRef<SVGSVGElement, RulerRoundedProps>(
 <path d="M14 7V10"   strokeLinecap="round"/>
 </g>
 <defs>
-<clipPath id="clip0_210_5399">
+<clipPath id={`${uid}-clip0_210_5399`}>
 <rect width="24" height="24" fill="currentColor"/>
 </clipPath>
 </defs>
     </svg>
-  )
+    );
+  }
 );
 RulerRounded.displayName = "RulerRounded";
 export const RulerRoundedMetadata = { 

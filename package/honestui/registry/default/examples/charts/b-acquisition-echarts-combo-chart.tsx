@@ -33,7 +33,7 @@ export function AcquisitionComboChart() {
           <span className="text-muted-foreground text-xs">Cost per customer</span>
           <div className="flex items-baseline gap-2">
             <span className="text-primary text-2xl font-semibold tracking-tight sm:text-3xl">${LATEST.cost}</span>
-            <span className="text-sm font-medium text-emerald-600 dark:text-emerald-500">
+            <span className="text-sm font-medium text-emerald-700 dark:text-emerald-400">
               −${Math.max(...data.map(({ cost }) => cost)) - LATEST.cost} since August
             </span>
           </div>

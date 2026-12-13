@@ -363,7 +363,7 @@ function InputRequest({
       </p>
       <p
         id={titleId}
-        className="m-0 break-words text-[var(--hui-color-foreground-base-primary)] [font-size:15px] [font-weight:var(--hui-font-weight-medium)] [letter-spacing:-0.01em] [line-height:22px]"
+        className="m-0 break-words text-[var(--hui-color-foreground-base-primary)] [font-size:var(--hui-font-size-large,16px)] [font-weight:var(--hui-font-weight-semibold)] [letter-spacing:-0.022em] [line-height:22px]"
       >
         {title}
       </p>
@@ -393,6 +393,7 @@ function InputRequest({
         tabIndex={-1}
         role="group"
         aria-labelledby={titleId}
+        data-hui-ai=""
         data-slot="input-request"
         data-status={status}
         className={cn(approvalCardFrame, approvalBodyText, className)}
@@ -452,6 +453,7 @@ function InputRequest({
       role="group"
       aria-labelledby={titleId}
       aria-describedby={reason ? reasonId : undefined}
+      data-hui-ai=""
       data-slot="input-request"
       data-status={status}
       className={cn(approvalCardFrame, approvalBodyText, className)}
@@ -612,7 +614,7 @@ function FieldRow({
       <label
         id={labelId}
         htmlFor={field.type === "multiselect" || field.type === "select" ? undefined : id}
-        className="min-w-0 break-words [font-weight:var(--hui-font-weight-medium)]"
+        className="min-w-0 break-words [font-weight:var(--hui-font-weight-semibold)]"
       >
         {field.label}
       </label>
@@ -642,7 +644,7 @@ function FieldRow({
       <div data-slot="input-request-field" data-type={field.type} className="flex flex-col gap-[var(--hui-space-2)]">
         <div className="flex items-center justify-between gap-[var(--hui-space-4)]">
           <div className="flex min-w-0 flex-col gap-[var(--hui-space-1)]">
-            <label id={labelId} htmlFor={id} className="min-w-0 break-words [font-weight:var(--hui-font-weight-medium)]">
+            <label id={labelId} htmlFor={id} className="min-w-0 break-words [font-weight:var(--hui-font-weight-semibold)]">
               {field.label}
             </label>
             {help}
@@ -735,7 +737,7 @@ function FieldRow({
             className="data-placeholder:text-[var(--hui-color-foreground-base-secondary)]"
           />
         </SelectTrigger>
-        <SelectPopup>
+        <SelectPopup data-hui-ai="">
           {field.options.map((option) => (
             <SelectItem key={option.value} value={option.value}>
               {option.label}

@@ -198,7 +198,7 @@ function StackTrace({
   const headingId = React.useId()
 
   const copy = async () => {
-    const text = stack?.trim() ? stack : formatTrace(trace)
+    const text = !traceProp && stack?.trim() ? stack : formatTrace(trace)
     try {
       await navigator.clipboard.writeText(text)
       setCopyState("copied")
@@ -221,25 +221,32 @@ function StackTrace({
   const firstAppIndex = trace.frames.findIndex((frame) => !frame.library)
 
   const renderFrame = (frame: StackFrame, index: number) => {
+    // Keep the file and coordinates visible when only the directory must shrink.
+    const location = formatLocation(frame)
+    const split = Math.max(frame.file.lastIndexOf("/"), frame.file.lastIndexOf("\\")) + 1
     const content = (
       <>
         <span
           className={cn(
-            "min-w-0 truncate",
+            "min-w-0 [overflow-wrap:anywhere]",
             frame.library ? "text-[var(--hui-color-foreground-base-secondary)]" : "text-[var(--hui-color-foreground-base-primary)]",
             index === firstAppIndex && "font-medium"
           )}
         >
           {frame.functionName ?? "<anonymous>"}
         </span>
-        <span className="min-w-0 truncate text-[var(--hui-color-foreground-base-secondary)]" title={formatLocation(frame)}>
-          {formatLocation(frame)}
+        <span dir="ltr" className="flex min-w-0 items-baseline text-start text-[var(--hui-color-foreground-base-secondary)]" title={location}>
+          {split > 0 && (
+            <span dir="rtl" className="min-w-0 truncate"><bdi dir="ltr">{location.slice(0, split)}</bdi></span>
+          )}
+          <span className="max-w-full shrink-0 [overflow-wrap:anywhere]">{location.slice(split)}</span>
         </span>
       </>
     )
     const rowClass = cn(
-      "grid w-full min-w-0 grid-cols-[minmax(0,auto)_minmax(0,1fr)] items-baseline gap-x-[var(--hui-space-4)] px-[var(--hui-space-5)] py-[var(--hui-space-2)] text-start",
+      "grid w-full min-w-0 grid-cols-1 @min-[27rem]/stack:grid-cols-[minmax(0,35%)_minmax(0,1fr)] items-baseline gap-x-[var(--hui-space-4)] px-[var(--hui-space-5)] py-[var(--hui-space-2)] text-start",
       monoText,
+      index === firstAppIndex && "bg-[var(--hui-color-background-base-secondary)]",
       frame.library && "ps-[var(--hui-space-8)]"
     )
     return (
@@ -264,10 +271,11 @@ function StackTrace({
     // A named group rather than a landmark or a heading, so it fits any page outline.
     <div
       role="group"
+      data-hui-ai=""
       data-slot="stack-trace"
       aria-labelledby={headingId}
       className={cn(
-        "not-prose w-full min-w-0 overflow-hidden rounded-[var(--hui-radius-3)] border-[0.5px] border-[var(--hui-color-border-base-primary)] bg-[var(--hui-color-background-base-primary)] text-[var(--hui-color-foreground-base-primary)] shadow-[var(--hui-shadow-feather)]",
+        "not-prose @container/stack w-full min-w-0 overflow-hidden [overflow-wrap:anywhere] rounded-[var(--hui-radius-3)] border-[0.5px] border-[var(--hui-color-border-base-secondary)] bg-[var(--hui-color-background-panel,var(--hui-color-background-base-primary))] text-[var(--hui-color-foreground-base-primary)] shadow-[var(--hui-shadow-soft)]",
         className
       )}
       {...props}

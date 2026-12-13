@@ -31,7 +31,7 @@ export function MedicationTracker() {
   return (
     <div className="flex h-full w-full flex-col items-center justify-center gap-8 p-4 sm:flex-row sm:gap-16">
       <div className="flex flex-col items-center gap-1 sm:items-start">
-        <span className="text-primary text-5xl leading-none font-medium tracking-tighter sm:text-7xl">
+        <span className="text-primary text-5xl leading-none font-semibold tracking-tighter sm:text-7xl">
           {TAKEN}
           <span className="text-muted-foreground text-2xl font-light">/{WEEKS * 7}</span>
         </span>

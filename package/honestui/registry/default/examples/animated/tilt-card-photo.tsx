@@ -23,7 +23,7 @@ export default function TiltCardPhoto() {
               alt="Ohio Stadium seen from the upper deck"
               className="block aspect-[4/3] w-full object-cover"
             />
-            <span className="block p-4 text-sm font-medium text-foreground">{title}</span>
+            <span className="block p-4 text-sm font-semibold text-foreground">{title}</span>
           </TiltCard>
         </Link>
       ))}

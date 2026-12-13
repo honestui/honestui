@@ -166,7 +166,7 @@ function LiveDocumentReview() {
 
   return (
     <div className="flex h-full flex-col text-[0.875rem] leading-[1.375rem] tracking-[-0.006em] text-(--mkt-ink)">
-      <div className="flex h-14 shrink-0 items-center gap-3 border-b border-(--mkt-line) ps-5 pe-2.5">
+      <div className="flex h-14 shrink-0 items-center gap-2 border-b border-(--mkt-line) ps-3 pe-2.5 @sm:gap-3 @sm:ps-5">
         <FileTextIcon aria-hidden="true" className="size-4 shrink-0 text-(--mkt-ink-soft)" strokeWidth={1.5} />
         <span className="truncate text-[0.9375rem] [font-weight:500]">Returns policy, EU</span>
         <span className="hidden text-[0.875rem] text-(--mkt-ink-soft) tabular-nums @md:inline">
@@ -182,7 +182,7 @@ function LiveDocumentReview() {
             onClick={toggle}
             aria-label={approved ? "Undo approval" : `Approve as ${CAST[YOU].name.split(" ")[0]}`}
             className={cn(
-              "inline-flex h-9 cursor-pointer @md:min-w-[10.5rem] items-center justify-center gap-1.5 rounded-(--mkt-radius-control) border border-solid px-3.5 text-[0.875rem] leading-none whitespace-nowrap [font-weight:500] outline-none focus-visible:[outline:var(--hui-focus-ring)] focus-visible:outline-offset-2",
+              "inline-flex h-9 cursor-pointer @md:min-w-[10.5rem] items-center justify-center gap-1.5 rounded-(--mkt-radius-control) border border-solid px-2.5 @sm:px-3.5 text-[0.875rem] leading-none whitespace-nowrap [font-weight:500] outline-none focus-visible:[outline:var(--hui-focus-ring)] focus-visible:outline-offset-2",
               "motion-safe:transition-[background-color,color,border-color,transform] motion-safe:duration-200 motion-safe:ease-(--mkt-ease) active:motion-safe:scale-[0.98]",
               approved
                 ? "border-(--mkt-line-strong) bg-transparent text-(--mkt-ink) hover:bg-(--mkt-wash)"
@@ -208,7 +208,7 @@ function LiveDocumentReview() {
         </span>
       </div>
 
-      <div className="grid min-h-0 flex-1 @2xl:grid-cols-[minmax(0,1fr)_19rem] @5xl:grid-cols-[13.5rem_minmax(0,1fr)_21rem]">
+      <div className="grid min-h-0 flex-1 grid-cols-1 @2xl:grid-cols-[minmax(0,1fr)_19rem] @5xl:grid-cols-[13.5rem_minmax(0,1fr)_21rem]">
         <div className="hidden border-e border-(--mkt-line) bg-(--mkt-frame-inset) px-3 py-4 @5xl:block">
           {SECTIONS.map((section) => (
             <div
@@ -237,12 +237,12 @@ function LiveDocumentReview() {
           ))}
         </div>
 
-        <div className="px-6 py-7 @2xl:px-12 @2xl:py-11 @5xl:px-16">
+        <div className="min-w-0 px-4 py-5 @sm:px-6 @sm:py-7 @2xl:px-12 @2xl:py-11 @5xl:px-16">
           <div className="mx-auto max-w-[37rem]">
-            <p className="m-0 text-[1.75rem] leading-9 tracking-[-0.028em] [font-weight:500]">
+            <p className="m-0 text-[1.375rem] leading-7 @sm:text-[1.75rem] @sm:leading-9 tracking-[-0.028em] [font-weight:500]">
               Return window
             </p>
-            <div className="mt-5 flex flex-col gap-4 text-[1.0625rem] leading-[1.7] text-(--mkt-ink)">
+            <div className="mt-5 flex flex-col gap-4 text-[0.9375rem] leading-[1.6] @sm:text-[1.0625rem] @sm:leading-[1.7] text-(--mkt-ink)">
               <p className="m-0">
                 Customers can return unworn items within{" "}
                 <LiveChange from="30" to="45" settled={approved} /> days of delivery. Orders placed
@@ -270,17 +270,17 @@ function LiveDocumentReview() {
                 reaching our warehouse in Rotterdam.
               </p>
             </div>
-            <p className="m-0 mt-12 hidden text-[1.75rem] leading-9 tracking-[-0.028em] [font-weight:500] @2xl:block">
+            <p className="m-0 mt-12 hidden text-[1.375rem] leading-7 @sm:text-[1.75rem] @sm:leading-9 tracking-[-0.028em] [font-weight:500] @2xl:block">
               Condition of goods
             </p>
-            <p className="m-0 mt-5 hidden text-[1.0625rem] leading-[1.7] @2xl:block">
+            <p className="m-0 mt-5 hidden text-[0.9375rem] leading-[1.6] @sm:text-[1.0625rem] @sm:leading-[1.7] @2xl:block">
               Items should be unworn, with labels attached. We accept opened packaging. Glazed ware
               can be returned once, unless it arrived chipped.
             </p>
-            <p className="m-0 mt-12 hidden text-[1.75rem] leading-9 tracking-[-0.028em] [font-weight:500] @2xl:block">
+            <p className="m-0 mt-12 hidden text-[1.375rem] leading-7 @sm:text-[1.75rem] @sm:leading-9 tracking-[-0.028em] [font-weight:500] @2xl:block">
               Refund method
             </p>
-            <p className="m-0 mt-5 hidden text-[1.0625rem] leading-[1.7] @2xl:block">
+            <p className="m-0 mt-5 hidden text-[0.9375rem] leading-[1.6] @sm:text-[1.0625rem] @sm:leading-[1.7] @2xl:block">
               We refund the way you paid. Gift cards come back as store credit, valid for two years
               from the day of the return.
             </p>

@@ -3,7 +3,7 @@
 import React, { useEffect, useRef } from "react";
 import { Mesh, Program, Renderer, Texture, Triangle } from "ogl";
 import { usePrefersReducedMotion } from "./use-prefers-reduced-motion";
-import { ShaderContainerStyle, shaderClass } from "./shader-container";
+import { ShaderContainerStyle, ShaderStill, shaderClass } from "./shader-container";
 
 export interface WaterProps {
   /** Color of the deeper water, at the bottom of the container. */
@@ -118,7 +118,8 @@ float surface(vec2 p, float t) {
     float age = ripple.z;
     float d = length(p - ripple.xy);
     float front = age * 0.32;
-    float ring = exp(-pow((d - front) * 14.0, 2.0));
+    float offset = (d - front) * 14.0;
+    float ring = exp(-offset * offset);
     float fade = ripple.w * (1.0 - smoothstep(0.0, ${RIPPLE_LIFETIME.toFixed(1)}, age));
     // Keep the ripple's slope close to the base wave's, so it bends the
     // light visibly without scrambling the caustics.
@@ -437,7 +438,11 @@ const Water: React.FC<WaterProps> = ({
         ref={containerRef}
         className={shaderClass(className)}
         style={{ overflow: "hidden" }}
-      />
+      >
+        <ShaderStill style={{
+          background: `radial-gradient(ellipse at 30% 20%, color-mix(in srgb, ${highlightColor} 50%, transparent), transparent 45%), linear-gradient(155deg, ${shallowColor}, ${deepColor})`,
+        }} />
+      </div>
     </>
   );
 };

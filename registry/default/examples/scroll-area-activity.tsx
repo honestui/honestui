@@ -12,10 +12,10 @@ const events = [
 
 export default function ScrollAreaActivity() {
   return (
-    <div className="w-80 overflow-hidden rounded-md border">
+    <div className="w-80 max-w-full overflow-hidden rounded-xl border bg-background shadow-[var(--hui-shadow-soft)]">
       <h4
         id="activity-heading"
-        className="border-b px-4 py-3 text-sm font-medium"
+        className="border-b px-4 py-3 text-sm font-semibold"
       >
         Activity
       </h4>

@@ -26,7 +26,7 @@ export function VersionsCategoryBar() {
   return (
     <div className="flex h-full w-full flex-col justify-between gap-6 p-4">
       <div className="flex items-baseline justify-between gap-4">
-        <span className="text-primary text-base font-medium tracking-tight sm:text-lg">On version 5.2</span>
+        <span className="text-primary text-base font-semibold tracking-tight sm:text-lg">On version 5.2</span>
         <span className="text-muted-foreground flex gap-4 text-xs">
           {LEGEND.map(({ label, swatch }) => (
             <span key={label} className="flex items-center gap-1.5">

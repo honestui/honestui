@@ -663,7 +663,7 @@ export const DitherShader: React.FC<DitherShaderProps> = ({
       <ShaderContainerStyle />
       <div
         ref={containerRef}
-        className={shaderClass(`overflow-hidden ${className ?? ""}`.trim())}
+        className={shaderClass(`hui-image-effect overflow-hidden ${className ?? ""}`.trim())}
         onPointerLeave={handlePointerLeave}
         onPointerMove={handlePointerMove}
       >

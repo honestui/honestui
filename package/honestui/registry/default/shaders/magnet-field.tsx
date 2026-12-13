@@ -1,5 +1,6 @@
 "use client";
 
+import { ShaderContainerStyle, ShaderStill } from "./shader-container";
 import React, { useRef } from "react";
 import { CORE_UNIFORMS, effectContainerClass, rgb, useCssColors, useEffectCanvas } from "./effect-canvas";
 import { GLSL_NOISE } from "./use-fullscreen-shader";
@@ -62,7 +63,7 @@ float fadeMask(vec2 uv) {
     vec2 edge = min(uv, 1.0 - uv);
     return smoothstep(0.0, 0.2, edge.x) * smoothstep(0.0, 0.2, edge.y);
   }
-  if (uFade < 3.5) return smoothstep(1.0, 0.25, uv.y);
+  if (uFade < 3.5) return (1.0 - smoothstep(0.25, 1.0, uv.y));
   return smoothstep(0.0, 0.75, uv.y);
 }
 
@@ -151,6 +152,12 @@ export function MagnetField({
 
   return (
     <div ref={containerRef} className={effectContainerClass(className)} data-slot="magnet-field">
+      <ShaderContainerStyle />
+      <ShaderStill style={{
+        color, opacity,
+        background: `linear-gradient(125deg, transparent 46%, currentColor 49% 51%, transparent 54%) center / ${gap}px ${gap}px`,
+        maskImage: `radial-gradient(circle, black 28%, transparent 31%) center / ${gap}px ${gap}px`,
+      }} />
       {children ? <div className="relative z-10 size-full">{children}</div> : null}
     </div>
   );

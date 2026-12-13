@@ -101,13 +101,22 @@ output.set("LICENSE", await readFile(path.join(sourceRoot, "LICENSE"), "utf8"))
 output.set("ai.ts", '"use client";\n' + [...seen].map(toPackagePath).filter(file => /^registry\/ai\/[^/]+\.tsx$/.test(file)).sort().map(file => `export * from "./${file.replace(/\.tsx$/, ".js")}"\n`).join(""))
 output.set("SOURCE.json", JSON.stringify({ source: "honest-ai", sync: "npm run ai:sync", files: Object.fromEntries([...output].sort(([first], [second]) => first < second ? -1 : first > second ? 1 : 0).map(([file, content]) => [file, createHash("sha256").update(content).digest("hex")])) }, null, 2) + "\n")
 const drift = []
-for (const [file, source] of output) {
-  const destination = path.join(target, file)
+async function syncFile(destination, file, source) {
   if (check) {
     if (await readFile(destination, "utf8").catch(() => null) !== source) drift.push(file)
   } else {
     await mkdir(path.dirname(destination), { recursive: true })
     await writeFile(destination, source)
+  }
+}
+for (const [file, source] of output) {
+  await syncFile(path.join(target, file), file, source)
+}
+// The in-repo package also ships the raw registry. Keep its component
+// sources together with the transformed imports in src/honest-ai.
+if (targetRoot === path.join(sourceRoot, "package/honestui")) {
+  for (const file of await collect("registry/honest-ai/ai")) {
+    await syncFile(path.join(targetRoot, file), file, await readFile(path.join(sourceRoot, file), "utf8"))
   }
 }
 async function existing(directory, prefix = "") {

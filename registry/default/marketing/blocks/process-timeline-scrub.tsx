@@ -1,7 +1,8 @@
 "use client"
 
 import * as React from "react"
-import { Check as CheckIcon } from "honestui/icons"
+import { Button } from "@/registry/default/ui/button"
+import { ChevronLeft, ChevronRight, Check as CheckIcon } from "honestui/icons"
 
 import { cn } from "@/lib/utils"
 import {
@@ -82,12 +83,20 @@ const DEFAULT_STAGES: TimelineStage[] = [
 export function ProcessTimelineScrub({
   title = "How a project runs.",
   description = "About five months from the first site walk to the open day. Drag through it to see what happens when, and who is in the room.",
-  stages = DEFAULT_STAGES,
+  stages: supplied = DEFAULT_STAGES,
   defaultWeek = 5,
   footnote,
   id,
   className,
 }: ProcessTimelineScrubProps) {
+  const stages = supplied.filter((stage) => Number.isSafeInteger(stage.weeks) && stage.weeks > 0)
+  if (!stages.length) return null
+  return <Timeline {...{ title, description, stages, defaultWeek, footnote, id, className }} />
+}
+
+function Timeline({
+  title, description, stages, defaultWeek, footnote, id, className,
+}: ProcessTimelineScrubProps & { stages: TimelineStage[]; defaultWeek: number }) {
   const titleId = React.useId()
   const detailId = React.useId()
   const total = stages.reduce((sum, stage) => sum + stage.weeks, 0)
@@ -96,7 +105,10 @@ export function ProcessTimelineScrub({
     []
   )
   // Zero-based week index under the playhead, and under the pointer.
-  const [week, setWeek] = React.useState(Math.min(Math.max(defaultWeek - 1, 0), total - 1))
+  const [selected, setWeek] = React.useState(() =>
+    Number.isFinite(defaultWeek) ? Math.min(Math.max(Math.round(defaultWeek) - 1, 0), total - 1) : 0
+  )
+  const week = Math.min(selected, total - 1)
   const [hover, setHover] = React.useState<number | null>(null)
   const active = Math.max(
     0,
@@ -116,7 +128,9 @@ export function ProcessTimelineScrub({
   const mostDeliverables = Math.max(...stages.map((s) => s.deliverables.length))
 
   const range = (from: number, to: number) => (from === to ? `Week ${from}` : `Weeks ${from}–${to}`)
-  const ticks = Array.from({ length: total }, (_, i) => i)
+  const stride = Math.ceil(total / 100)
+  const ticks = Array.from({ length: Math.ceil(total / stride) }, (_, i) => i * stride)
+  const ready = stage.deliverables.filter((_, i) => due(active, i) <= week + 1).length
 
   // The active stage's label steps aside when the playhead would cross it.
   const labelRef = React.useRef<HTMLSpanElement>(null)
@@ -130,7 +144,8 @@ export function ProcessTimelineScrub({
       const x = ((week - first + 1.5) / stage.weeks) * width
       const pad = 10
       const crosses = x > pad - 4 && x < pad + label.offsetWidth + 6
-      setNudge(crosses && x + pad + label.offsetWidth < width - 4 ? x + pad - 2 : 0)
+      const shift = crosses && x + pad + label.offsetWidth < width - 4 ? x - 2 : 0
+      setNudge(getComputedStyle(segment).direction === "rtl" ? -shift : shift)
     }
     place()
     const observer = new ResizeObserver(place)
@@ -140,7 +155,8 @@ export function ProcessTimelineScrub({
 
   const weekAt = (event: React.PointerEvent<HTMLElement>) => {
     const rect = event.currentTarget.getBoundingClientRect()
-    const x = (event.clientX - rect.left) / rect.width
+    const rtl = getComputedStyle(event.currentTarget).direction === "rtl"
+    const x = (rtl ? rect.right - event.clientX : event.clientX - rect.left) / rect.width
     return Math.min(total - 1, Math.max(0, Math.floor(x * total)))
   }
 
@@ -155,15 +171,32 @@ export function ProcessTimelineScrub({
         />
 
         <div className="mt-(--mkt-head-gap)">
+          <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
+            <span className="mkt-meta tabular-nums text-(--mkt-ink-soft)">
+              Stage {active + 1} of {stages.length}
+            </span>
+            <div className="flex gap-2">
+              <Button type="button" variant="outline" size="icon" className="rounded-full"
+                aria-label="Previous stage" aria-controls={detailId} disabled={active === 0}
+                onClick={() => setWeek(starts[active - 1]!)}>
+                <ChevronLeft className="rtl:rotate-180" aria-hidden="true" />
+              </Button>
+              <Button type="button" variant="outline" size="icon" className="rounded-full"
+                aria-label="Next stage" aria-controls={detailId} disabled={active === stages.length - 1}
+                onClick={() => setWeek(starts[active + 1]!)}>
+                <ChevronRight className="rtl:rotate-180" aria-hidden="true" />
+              </Button>
+            </div>
+          </div>
           {/* The playhead's label rides above the timeline and never leaves its edges. */}
           <div aria-hidden="true" className="relative h-9">
             <span
-              className="absolute top-0 flex h-7 items-center gap-1.5 rounded-full bg-(--mkt-accent) px-3 text-[0.8125rem] leading-none whitespace-nowrap text-white tabular-nums [font-weight:500] motion-safe:transition-[left,transform] motion-safe:duration-200 motion-safe:ease-(--mkt-ease)"
-              style={{ left: `${at}%`, transform: `translateX(-${at}%)` }}
+              className="absolute top-0 flex h-7 max-w-full rtl:[--sign:1] [--sign:-1] items-center gap-1.5 rounded-full bg-(--mkt-accent) px-3 text-[0.8125rem] leading-none whitespace-nowrap text-white tabular-nums [font-weight:500] motion-safe:transition-[inset-inline-start,transform] motion-safe:duration-200 motion-safe:ease-(--mkt-ease)"
+              style={{ insetInlineStart: `${at}%`, transform: `translateX(calc(var(--sign) * ${at}%))` }}
             >
               Week {week + 1}
               <span className="opacity-70 [font-weight:400]">of {total}</span>
-              <span className="opacity-70 [font-weight:400] lg:hidden">· {stage.name}</span>
+              <span className="truncate opacity-80 [font-weight:400] lg:hidden">· {stage.name}</span>
             </span>
           </div>
 
@@ -227,7 +260,7 @@ export function ProcessTimelineScrub({
                     <span
                       ref={on ? labelRef : undefined}
                       className="absolute start-2.5 top-3 hidden max-w-[calc(100%-1.25rem)] flex-col gap-0.5 [overflow-wrap:break-word] lg:flex motion-safe:transition-[translate] motion-safe:duration-200 motion-safe:ease-(--mkt-ease)"
-                      style={on && nudge ? { translate: `${nudge - 10}px 0` } : undefined}
+                      style={on && nudge ? { translate: `${nudge}px 0` } : undefined}
                     >
                       <span
                         className={cn(
@@ -259,11 +292,11 @@ export function ProcessTimelineScrub({
             <div aria-hidden="true" className="relative h-7">
               <div className="absolute inset-0 flex">
                 {ticks.map((i) => (
-                  <span key={i} className="relative flex-1">
+                  <span key={i} className="absolute" style={{ insetInlineStart: `${pos(i)}%` }}>
                     <span
                       className={cn(
-                        "absolute top-2 left-1/2 w-px -translate-x-1/2",
-                        i % 4 === 0 ? "h-3 bg-(--mkt-ink-faint)" : "h-1.5 bg-(--mkt-line-strong)"
+                        "absolute top-2 start-1/2 w-px -translate-x-1/2 rtl:translate-x-1/2",
+                        i % (4 * stride) === 0 ? "h-3 bg-(--mkt-ink-faint)" : "h-1.5 bg-(--mkt-line-strong)"
                       )}
                     />
                   </span>
@@ -272,12 +305,12 @@ export function ProcessTimelineScrub({
             </div>
             <div aria-hidden="true" className="mkt-meta relative h-5 tabular-nums">
               {ticks
-                .filter((i) => i % 4 === 0)
+                .filter((i) => i % (4 * stride) === 0)
                 .map((i) => (
                   <span
                     key={i}
-                    className={cn("absolute -translate-x-1/2", i % 8 !== 0 && "max-sm:hidden")}
-                    style={{ left: `${pos(i)}%` }}
+                    className={cn("absolute -translate-x-1/2 rtl:translate-x-1/2", i % (8 * stride) !== 0 && "max-sm:hidden")}
+                    style={{ insetInlineStart: `${pos(i)}%` }}
                   >
                     {i + 1}
                   </span>
@@ -288,21 +321,21 @@ export function ProcessTimelineScrub({
             {hover !== null && hover !== week && (
               <span
                 aria-hidden="true"
-                className="pointer-events-none absolute -top-2 bottom-12 w-px -translate-x-1/2 bg-(--mkt-ink-faint)"
-                style={{ left: `${pos(hover)}%` }}
+                className="pointer-events-none absolute -top-2 bottom-12 w-px -translate-x-1/2 rtl:translate-x-1/2 bg-(--mkt-ink-faint)"
+                style={{ insetInlineStart: `${pos(hover)}%` }}
               />
             )}
 
             {/* The playhead: a line through the stages, ending in a knob that shows focus. */}
             <span
               aria-hidden="true"
-              className="pointer-events-none absolute -top-2 bottom-12 w-0.5 -translate-x-1/2 bg-(--mkt-accent) motion-safe:transition-[left] motion-safe:duration-200 motion-safe:ease-(--mkt-ease)"
-              style={{ left: `${at}%` }}
+              className="pointer-events-none absolute -top-2 bottom-12 w-0.5 -translate-x-1/2 rtl:translate-x-1/2 bg-(--mkt-accent) motion-safe:transition-[inset-inline-start] motion-safe:duration-200 motion-safe:ease-(--mkt-ease)"
+              style={{ insetInlineStart: `${at}%` }}
             />
             <span
               aria-hidden="true"
-              className="pointer-events-none absolute bottom-[2.5625rem] size-3.5 -translate-x-1/2 rounded-full bg-(--mkt-accent) shadow-[0_0_0_3px_var(--mkt-paper)] peer-focus-visible:[outline:var(--hui-focus-ring)] peer-focus-visible:outline-offset-2 motion-safe:transition-[left] motion-safe:duration-200 motion-safe:ease-(--mkt-ease)"
-              style={{ left: `${at}%` }}
+              className="pointer-events-none absolute bottom-[2.5625rem] size-3.5 -translate-x-1/2 rtl:translate-x-1/2 rounded-full bg-(--mkt-accent) shadow-[0_0_0_3px_var(--mkt-paper)] peer-focus-visible:[outline:var(--hui-focus-ring)] peer-focus-visible:outline-offset-2 motion-safe:transition-[inset-inline-start] motion-safe:duration-200 motion-safe:ease-(--mkt-ease)"
+              style={{ insetInlineStart: `${at}%` }}
             />
           </div>
 
@@ -311,14 +344,14 @@ export function ProcessTimelineScrub({
             {stages.map((item, index) => {
               const on = index === active
               return (
-                <li key={item.name}>
+                <li key={item.name} className="min-w-0">
                   <button
                     type="button"
                     aria-pressed={on}
                     aria-controls={detailId}
                     onClick={() => setWeek(starts[index]!)}
                     className={cn(
-                      "flex h-9 cursor-pointer items-center gap-1.5 rounded-full border-0 px-3.5 text-[0.875rem] leading-none outline-none focus-visible:[outline:var(--hui-focus-ring)] motion-safe:transition-colors motion-safe:duration-200 motion-safe:ease-(--mkt-ease) pointer-coarse:h-10",
+                      "flex min-h-9 max-w-full cursor-pointer items-center py-2 text-start [overflow-wrap:anywhere] gap-1.5 rounded-full border-0 px-3.5 text-[0.875rem] leading-none outline-none focus-visible:[outline:var(--hui-focus-ring)] motion-safe:transition-colors motion-safe:duration-200 motion-safe:ease-(--mkt-ease) pointer-coarse:min-h-10",
                       on
                         ? "bg-(--mkt-accent-wash) text-(--mkt-accent-ink) [font-weight:500]"
                         : "bg-(--mkt-wash) text-(--mkt-ink) hover:bg-(--mkt-line-strong)"
@@ -362,7 +395,18 @@ export function ProcessTimelineScrub({
             </div>
 
             <div className="lg:col-span-6 lg:col-start-7">
-              <p className="mkt-meta m-0 [font-weight:500] text-(--mkt-ink)">What you get</p>
+              <div className="mkt-meta flex flex-wrap items-center justify-between gap-2">
+                <p className="m-0 [font-weight:500] text-(--mkt-ink)">What you get</p>
+                {stage.deliverables.length > 0 && (
+                  <span className="inline-flex items-center gap-2 text-(--mkt-ink-soft) tabular-nums">
+                    <span aria-hidden="true" className="h-1.5 w-16 overflow-hidden rounded-full bg-(--mkt-line)">
+                      <span className="block h-full rounded-full bg-(--mkt-accent) motion-safe:transition-[width]"
+                        style={{ width: `${100 * ready / stage.deliverables.length}%` }} />
+                    </span>
+                    {ready} of {stage.deliverables.length} ready
+                  </span>
+                )}
+              </div>
               <ul
                 className="m-0 mt-3 list-none p-0"
                 key={stage.name}

@@ -1,15 +1,22 @@
 "use client"
 
+import { Badge } from "@/registry/default/ui/badge"
 import {
   DataTable,
   type DataTableProps,
 } from "@/registry/default/product/data-table/data-table"
 
-const statusDot = {
-  Active: "bg-[var(--hui-color-foreground-success-primary)]",
-  Pending: "bg-[var(--hui-color-foreground-attention-primary)]",
-  Inactive: "bg-[var(--hui-color-foreground-base-tertiary)]",
+const statusVariants = {
+  Active: "success",
+  Pending: "warning",
+  Inactive: "secondary",
 } as const
+
+const currency = new Intl.NumberFormat("en-US", {
+  style: "currency",
+  currency: "USD",
+  maximumFractionDigits: 0,
+})
 
 type Customer = {
   id: string
@@ -36,16 +43,19 @@ const customers: Customer[] = [
 ]
 
 const columns: DataTableProps<Customer>["columns"] = [
-  { accessorKey: "name", header: "Customer" },
+  {
+    accessorKey: "name",
+    header: "Customer",
+    cell: ({ row }) => <span className="whitespace-nowrap font-medium">{row.original.name}</span>,
+  },
   { accessorKey: "email", header: "Email" },
   {
     accessorKey: "status",
     header: "Status",
     cell: ({ row }) => (
-      <span className="flex items-center gap-[var(--hui-space-3)] text-[var(--hui-color-foreground-base-primary)]">
-        <span aria-hidden className={`size-1.5 shrink-0 rounded-full ${statusDot[row.original.status]}`} />
+      <Badge variant={statusVariants[row.original.status]} dot>
         {row.original.status}
-      </span>
+      </Badge>
     ),
   },
   { accessorKey: "plan", header: "Plan" },
@@ -53,12 +63,7 @@ const columns: DataTableProps<Customer>["columns"] = [
     accessorKey: "spent",
     header: "Spent",
     meta: { align: "right", label: "Spent" },
-    cell: ({ row }) =>
-      new Intl.NumberFormat("en-US", {
-        style: "currency",
-        currency: "USD",
-        maximumFractionDigits: 0,
-      }).format(row.original.spent),
+    cell: ({ row }) => currency.format(row.original.spent),
   },
 ]
 

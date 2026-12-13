@@ -16,13 +16,13 @@ export default function ResizableNested() {
   return (
     <ResizablePanelGroup
       orientation="horizontal"
-      className="h-72 w-full max-w-2xl rounded-[var(--hui-radius-3)] border-[0.5px] border-[var(--hui-color-border-base-primary)]"
+      className="h-72 w-full max-w-2xl rounded-[var(--hui-radius-3)] bg-background shadow-[var(--hui-shadow-soft)] border-[0.5px] border-[var(--hui-color-border-base-primary)]"
     >
       <ResizablePanel defaultSize={32} minSize={22} maxSize={50}>
-        <div className="flex h-full flex-col gap-[var(--hui-space-2)] p-[var(--hui-space-3)]">
+        <div className="flex h-full flex-col overflow-auto gap-[var(--hui-space-2)] p-[var(--hui-space-3)]">
           <p className={label}>Inbox</p>
           {tickets.map((ticket) => (
-            <p key={ticket} className={`truncate ${body}`}>
+            <p key={ticket} className={`wrap-anywhere ${body}`}>
               {ticket}
             </p>
           ))}
@@ -32,7 +32,7 @@ export default function ResizableNested() {
       <ResizablePanel defaultSize={68} minSize={40}>
         <ResizablePanelGroup orientation="vertical">
           <ResizablePanel defaultSize={60} minSize={30}>
-            <div className="flex h-full flex-col gap-[var(--hui-space-2)] p-[var(--hui-space-3)]">
+            <div className="flex h-full flex-col overflow-auto gap-[var(--hui-space-2)] p-[var(--hui-space-3)]">
               <p className={label}>Conversation</p>
               <p className={body}>
                 I cancelled on Monday and the refund hasn’t arrived yet.
@@ -41,7 +41,7 @@ export default function ResizableNested() {
           </ResizablePanel>
           <ResizableHandle aria-label="Resize reply" />
           <ResizablePanel defaultSize={40} minSize={25}>
-            <div className="flex h-full flex-col gap-[var(--hui-space-2)] bg-[var(--hui-color-background-base-secondary)] p-[var(--hui-space-3)]">
+            <div className="flex h-full flex-col overflow-auto gap-[var(--hui-space-2)] bg-[var(--hui-color-background-base-secondary)] p-[var(--hui-space-3)]">
               <p className={label}>Reply</p>
               <p className={body}>It left our bank this morning.</p>
             </div>

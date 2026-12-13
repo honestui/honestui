@@ -1,5 +1,6 @@
 "use client";
 
+import { ShaderContainerStyle, ShaderStill } from "./shader-container";
 import React, { useRef } from "react";
 import { CORE_UNIFORMS, effectContainerClass, rgb, useCssColors, useEffectCanvas } from "./effect-canvas";
 import { GLSL_NOISE } from "./use-fullscreen-shader";
@@ -66,7 +67,7 @@ float fadeMask(vec2 uv) {
     vec2 edge = min(uv, 1.0 - uv);
     return smoothstep(0.0, 0.2, edge.x) * smoothstep(0.0, 0.2, edge.y);
   }
-  if (uFade < 3.5) return smoothstep(1.0, 0.25, uv.y);
+  if (uFade < 3.5) return (1.0 - smoothstep(0.25, 1.0, uv.y));
   return smoothstep(0.0, 0.75, uv.y);
 }
 
@@ -133,11 +134,13 @@ vec4 shade(vec2 frag, float t, vec2 pointerCell, float reach) {
 
   // Three flat tones of ink, one per face: the top is the faintest and the
   // right side the strongest.
-  float tone = face < 1.5 ? 0.26 : face < 2.5 ? 0.58 : 1.0;
+  float tone = face < 1.5 ? 0.22 : face < 2.5 ? 0.56 : 1.0;
+  // Catch light at the top edge and shade the base of each side wall.
+  if (face > 1.5) tone *= 0.76 + 0.24 * smoothstep(0.0, 0.45, h - z);
   if (face < 1.5) {
     vec2 border = min(hit, 1.0 - hit) * block;
     float join = 1.0 - smoothstep(0.4, 1.4, min(border.x, border.y));
-    tone += join * uEdges * 0.5;
+    tone += join * uEdges * 0.78;
   }
   vec3 color = mix(uColor.rgb, uHighlight.rgb, face < 1.5 ? raised : raised * 0.6);
   float alpha = mix(uColor.a, uHighlight.a, raised) * uOpacity * tone;
@@ -208,6 +211,11 @@ export function IsoBlocks({
 
   return (
     <div ref={containerRef} className={effectContainerClass(className)} data-slot="iso-blocks">
+      <ShaderContainerStyle />
+      <ShaderStill style={{
+        color, opacity,
+        background: `repeating-conic-gradient(from 30deg, currentColor 0deg 60deg, transparent 60deg 120deg, color-mix(in srgb, currentColor 45%, transparent) 120deg 180deg) center / ${blockSize}px ${blockSize * 1.73}px`,
+      }} />
       {children ? <div className="relative z-10 size-full">{children}</div> : null}
     </div>
   );

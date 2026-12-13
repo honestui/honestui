@@ -7,7 +7,9 @@ export interface Misc3ShapesProps extends React.SVGProps<SVGSVGElement> {
 }
 
 export const Misc3Shapes = React.forwardRef<SVGSVGElement, Misc3ShapesProps>(
-  ({ size = 24, className = '', ...props }, ref) => (
+  ({ size = 24, className = '', ...props }, ref) => {
+    const uid = React.useId();
+    return (
     <svg
       ref={ref}
       width={size}
@@ -18,7 +20,7 @@ export const Misc3Shapes = React.forwardRef<SVGSVGElement, Misc3ShapesProps>(
       xmlns="http://www.w3.org/2000/svg" 
       {...props}
     >
-      <g clipPath="url(#clip0_2068_656)">
+      <g clipPath={`url(#${uid}-clip0_2068_656)`}>
 <path d="M11.0256 11.2671C9.98969 10.7751 8.17313 10.3556 5.98065 10.2551C2.5228 10.0964 -5.63839e-07 11.1009 -5.18233e-07 12.1442C-4.88571e-07 12.8228 1.13273 13.4178 2.83353 13.7509C2.18301 13.4772 1.82425 13.1287 1.82425 12.7138C1.82425 11.7939 4.91753 10.0171 9.51781 10.9689C10.0667 11.0825 10.5681 11.1807 11.0256 11.2671Z" fill="currentColor"/>
 <path d="M12.9744 12.7329C14.0103 13.2249 15.8269 13.6443 18.0194 13.7449C21.4772 13.9036 24 12.8991 24 11.8558C24 11.1772 22.8673 10.5822 21.1665 10.2491C21.817 10.5228 22.1758 10.8713 22.1758 11.2862C22.1758 12.2061 19.0825 13.9829 14.4822 13.0311C13.9334 12.9175 13.4319 12.8193 12.9744 12.7329Z" fill="currentColor"/>
 <path d="M12.7329 11.0256C13.2249 9.98968 13.6444 8.17312 13.7449 5.98064C13.9036 2.5228 12.8991 -8.19323e-06 11.8558 -8.14763e-06C11.1772 -8.11797e-06 10.5822 1.13273 10.2491 2.83352C10.5228 2.18301 10.8713 1.82424 11.2862 1.82424C12.2061 1.82424 13.9829 4.91753 13.0311 9.5178C12.9175 10.0666 12.8193 10.5681 12.7329 11.0256Z" fill="currentColor"/>
@@ -37,12 +39,13 @@ export const Misc3Shapes = React.forwardRef<SVGSVGElement, Misc3ShapesProps>(
 <path d="M10.95 12.6198C10.099 13.3885 9.01632 14.9063 8.08437 16.8934C6.61456 20.0273 6.57709 22.7425 7.54101 23.1417C8.16796 23.4014 9.15117 22.5826 10.1098 21.1388C9.60793 21.635 9.1487 21.8331 8.76537 21.6743C7.9155 21.3223 7.4577 17.7845 10.0975 13.8987C10.4124 13.4351 10.695 13.0094 10.95 12.6198Z" fill="currentColor"/>
 </g>
 <defs>
-<clipPath id="clip0_2068_656">
+<clipPath id={`${uid}-clip0_2068_656`}>
 <rect width="24" height="24" fill="currentColor"/>
 </clipPath>
 </defs>
     </svg>
-  )
+    );
+  }
 );
 
 Misc3Shapes.displayName = "Misc3Shapes";

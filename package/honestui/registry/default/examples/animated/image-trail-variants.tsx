@@ -34,7 +34,7 @@ export default function ImageTrailVariants() {
             type="button"
             aria-pressed={variant === value}
             onClick={() => setVariant(value)}
-            className="h-7 cursor-pointer rounded-md px-3 text-xs font-medium text-muted-foreground transition-colors outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring aria-pressed:bg-background aria-pressed:text-foreground aria-pressed:shadow-sm"
+            className="h-7 cursor-pointer rounded-md px-3 text-xs font-semibold text-muted-foreground transition-colors outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring aria-pressed:bg-background aria-pressed:text-foreground aria-pressed:shadow-sm"
           >
             {name}
           </button>

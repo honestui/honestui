@@ -150,13 +150,14 @@ Pass `isLoading` while data is on its way to show a placeholder. `loadingBars` s
 The chart handles these for you:
 
 - The plot has an accessible name. Set `ariaLabel` to write your own, such as the main finding.
+- With a tooltip, Tab focuses the plot. Arrow keys inspect values, Home and End jump to the first and last, and Escape closes the tooltip. Screen readers announce the formatted value.
 - Clickable legend entries are buttons that work with the keyboard and report their pressed state.
 - The entrance animation is skipped for people who prefer reduced motion, and the loading state is announced.
 
 You need to:
 
 - Add a short text summary or a data table when exact values matter. The plot is one image to a screen reader.
-- Give people another way to do anything that needs a pointer: the tooltip, the brush, and clicks on bars.
+- Offer keyboard controls for brushing and selecting bars if your app uses those actions.
 - Use labels, strokes, or patterns as well as color to tell series apart.
 
 ## API reference
@@ -184,7 +185,7 @@ You need to:
   <ApiRow name="layout" type='"vertical" | "horizontal"' default='"vertical"'>
     Bar orientation. With `"horizontal"`, bars lay sideways and the axes swap, the `<YAxis />` shows categories and the `<XAxis />` shows values.
   </ApiRow>
-  <ApiRow name="barRadius" type="number" default="2">
+  <ApiRow name="barRadius" type="number" default="4">
     Default corner radius for every `<Bar />`, in pixels. Each `<Bar />` can override it with its own `radius`.
   </ApiRow>
   <ApiRow name="animation" type="boolean" default="true">

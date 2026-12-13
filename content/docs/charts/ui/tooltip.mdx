@@ -1,7 +1,7 @@
 ---
 title: Tooltip
 metaTitle: Chart tooltip
-description: Show the exact values at the point or category under the pointer.
+description: Inspect exact values with a pointer or keyboard.
 image: /og/tooltip.png
 ---
 
@@ -9,7 +9,7 @@ image: /og/tooltip.png
 
 ## Overview
 
-A tooltip shows exact values while someone explores a chart with a pointer. It supports the chart; it does not replace axis labels, a summary, or a table.
+A tooltip shows exact values while someone explores a chart with a pointer or keyboard. Keep the main finding visible in a caption or summary.
 
 ## Usage
 
@@ -63,7 +63,17 @@ A combo chart's tooltip takes `valueFormatter`, so each series can show its own 
 
 ## Accessibility
 
-Tooltips need a pointer and are not read by screen readers. Put values people need in visible text or a table.
+When you add a tooltip to a canvas chart, the plot becomes a single tab stop. Screen readers announce the formatted readout as you navigate.
+
+| Key | Action |
+| --- | --- |
+| <kbd>Tab</kbd> | Focus the plot or move to the next control. |
+| <kbd>←</kbd> <kbd>↑</kbd> | Inspect the previous value. |
+| <kbd>→</kbd> <kbd>↓</kbd> | Inspect the next value. |
+| <kbd>Home</kbd> <kbd>End</kbd> | Jump to the first or last value. |
+| <kbd>Escape</kbd> | Dismiss the tooltip and keep focus on the plot. |
+
+On a Sankey diagram the keyboard visits each node. Include a table for exact flows between nodes or when people need to compare many values at once.
 
 ## API reference
 

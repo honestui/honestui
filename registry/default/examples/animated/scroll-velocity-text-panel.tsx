@@ -21,7 +21,7 @@ export default function ScrollVelocityTextPanel() {
       role="region"
       aria-label="Weekend shows"
       tabIndex={0}
-      className="h-80 w-full max-w-md overflow-y-auto rounded-xl border border-border bg-card outline-none focus-visible:ring-2 focus-visible:ring-ring"
+      className="h-80 w-full max-w-md overflow-y-auto rounded-2xl border border-border bg-card shadow-[var(--hui-shadow-soft)] outline-none focus-visible:ring-2 focus-visible:ring-ring"
     >
       <div className="sticky top-0 border-b border-border bg-card py-3">
         <ScrollVelocityText
@@ -38,7 +38,7 @@ export default function ScrollVelocityTextPanel() {
       <ul>
         {shows.map((show) => (
           <li key={show.name} className="border-b border-border px-5 py-6 last:border-0">
-            <p className="text-base font-medium text-foreground">{show.name}</p>
+            <p className="text-base font-semibold text-foreground">{show.name}</p>
             <p className="mt-0.5 text-sm text-muted-foreground">{show.when}</p>
           </li>
         ))}

@@ -39,7 +39,7 @@ async function hoverCategory(page: Page, chart: Locator, category: string) {
 
 // The tooltip shell ECharts renders inside the chart.
 function tooltip(chart: Locator) {
-  return chart.locator("div.min-w-32");
+  return chart.locator('[data-slot="chart-tooltip"]');
 }
 
 function key(chart: Locator) {

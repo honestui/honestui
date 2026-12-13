@@ -132,9 +132,14 @@ function selectorRules(component, part, modifiers) {
   )
   const base = rules.filter((rule) => rule.conditions.length === 0)
   const compound = rules.filter((rule) => rule.conditions.length > 1)
+  // HTML retains toolbar classes as behavior hooks on composed controls.
+  // As in React's render prop, the inner control owns the visual styles.
+  const bare = ["toolbar-button", "toolbar-input", "toolbar-link"].includes(part.name)
+    ? ":not(:where(.hui-button, .hui-toggle, .hui-toggle-group-item, .hui-select-trigger, .hui-input, .hui-input-control))"
+    : ""
   return [...base, ...groupedRules, ...compound].map((rule) => ({
     ...rule,
-    selector: ruleSelector(component, part, rule.conditions, modifiers),
+    selector: ruleSelector(component, part, rule.conditions, modifiers) + bare,
   }))
 }
 

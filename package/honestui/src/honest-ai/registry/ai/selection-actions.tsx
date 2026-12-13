@@ -141,10 +141,11 @@ function SelectionActions({
       }}
       role="toolbar"
       aria-label={labels.toolbar}
+      data-hui-ai=""
       data-slot="selection-actions"
       data-status={status}
       className={cn(
-        "inline-grid w-fit max-w-full min-w-0 outline-none focus-visible:[outline:var(--hui-focus-ring)] rounded-[var(--hui-radius-5)] border-[0.5px] border-[var(--hui-color-border-base-secondary)] bg-[var(--hui-color-background-overlay)] p-[var(--hui-space-1)] text-[var(--hui-color-foreground-base-primary)] shadow-[var(--hui-shadow-soft)]",
+        "inline-grid w-fit max-w-full min-w-0 grid-cols-[minmax(0,1fr)] outline-none focus-visible:[outline:var(--hui-focus-ring)] rounded-[var(--hui-radius-5)] border-[0.5px] border-[var(--hui-color-border-overlay)] bg-[var(--hui-color-background-overlay)] p-[var(--hui-space-1)] text-[var(--hui-color-foreground-base-primary)] shadow-[var(--hui-shadow-overlay)]",
         controlText,
         className
       )}

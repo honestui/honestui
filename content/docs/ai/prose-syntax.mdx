@@ -240,7 +240,7 @@ Accepts native pre props beyond those listed.
 | `maxBytes` | Server, browser | `200000` | Larger input stays plain. |
 | `onDiagnostic` | Server, browser | None | Receives a `reason` and `language`, never the code. |
 | `languages` | Server | Built in | Adds Shiki grammars by name. |
-| `timeoutMs` | Browser | `1000` | How long one job may take. |
+| `timeoutMs` | Browser | `4000` on startup, then `1000` | Milliseconds per job. An explicit value also applies while the worker loads. |
 | `workerFactory` | Browser | Included worker | Creates your own worker. |
 
 When you stream with `highlight` on the server, pass the same `session` each time and call `release(session)` when the block is gone. At most 32 sessions are kept.

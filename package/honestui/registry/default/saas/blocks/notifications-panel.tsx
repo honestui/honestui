@@ -10,11 +10,9 @@ import {
   Check as CheckIcon,
   CheckCheck as CheckCheckIcon,
   ChevronDown as ChevronDownIcon,
-  ChevronsUpDown as ChevronsUpDownIcon,
   CircleCheck as CircleCheckIcon,
   Clock as ClockIcon,
   FileText as FileTextIcon,
-  LayoutTemplate as LayoutTemplateIcon,
   Mail as MailIcon,
   MailOpen as MailOpenIcon,
   Plus as PlusIcon,
@@ -78,6 +76,7 @@ interface Person {
 type Tab = "inbox" | "snoozed" | "archived"
 
 interface NotificationsPanelProps {
+  navigation?: Partial<Record<"documents" | "approvals" | "reports" | "newDocument", string>>
   items?: InboxItem[]
   /** People who appear in the inbox, with the tint of their initials. */
   people?: Person[]
@@ -208,7 +207,7 @@ const PAGE_ROWS = [
 
 /** Page-scoped colors, the same set the house examples use. Popups carry them too. */
 const TOKENS =
-  "[--canvas:#f5f5f6] [--page:#ffffff] [--caution:#a85400] [--card:0_0_0_0.5px_rgb(0_0_0/0.07),0_1px_2px_rgb(0_0_0/0.04),0_10px_24px_-20px_rgb(0_0_0/0.16)] [--float:0_0_0_0.5px_rgb(0_0_0/0.09),0_4px_10px_rgb(0_0_0/0.05),0_24px_56px_-12px_rgb(0_0_0/0.26)] [--rule:rgb(0_0_0/0.08)] [--wash:#f4f4f5] [--face:#ffffff] [--tab:#ffffff] [--hover:rgb(0_0_0/0.035)] [--nav:rgb(0_0_0/0.05)] [--sheet:#ffffff] [--sheet-edge:rgb(0_0_0/0.2)] [--sheet-line:rgb(0_0_0/0.15)] [--bar:#1b1b1d] [--bar-ink:#ffffff] [--bar-dim:rgb(255_255_255/0.66)] [--bar-hover:rgb(255_255_255/0.1)] dark:[--canvas:#0c0c0d] dark:[--page:#151516] dark:[--caution:#ffb454] dark:[--card:inset_0_0_0_0.5px_rgb(255_255_255/0.09)] dark:[--float:inset_0_0_0_0.5px_rgb(255_255_255/0.12),0_24px_56px_-12px_rgb(0_0_0/0.8)] dark:[--rule:rgb(255_255_255/0.09)] dark:[--wash:#1a1a1c] dark:[--face:#232325] dark:[--tab:#262628] dark:[--hover:rgb(255_255_255/0.05)] dark:[--nav:rgb(255_255_255/0.07)] dark:[--sheet:#262628] dark:[--sheet-edge:rgb(255_255_255/0.22)] dark:[--sheet-line:rgb(255_255_255/0.16)] dark:[--bar:#2b2b2e]"
+  "[--canvas:#f5f5f6] [--page:#ffffff] [--caution:#a85400] [--card:0_0_0_1px_rgb(15_23_42/0.08),0_2px_4px_rgb(15_23_42/0.04),0_16px_32px_-24px_rgb(15_23_42/0.18)] [--float:0_0_0_0.5px_rgb(0_0_0/0.09),0_2px_6px_rgb(0_0_0/0.05),0_16px_40px_-12px_rgb(0_0_0/0.28)] [--rule:rgb(0_0_0/0.08)] [--wash:#f4f4f5] [--face:#ffffff] [--tab:#ffffff] [--hover:rgb(0_0_0/0.035)] [--nav:rgb(0_0_0/0.05)] [--sheet:#ffffff] [--sheet-edge:rgb(0_0_0/0.2)] [--sheet-line:rgb(0_0_0/0.15)] [--bar:#1b1b1d] [--bar-ink:#ffffff] [--bar-dim:rgb(255_255_255/0.66)] [--bar-hover:rgb(255_255_255/0.1)] dark:[--canvas:#0c0c0d] dark:[--page:#151516] dark:[--caution:#ffb454] dark:[--card:inset_0_0_0_1px_rgb(255_255_255/0.1),0_4px_12px_-4px_rgb(0_0_0/0.28)] dark:[--float:inset_0_0_0_0.5px_rgb(255_255_255/0.12),0_16px_40px_-12px_rgb(0_0_0/0.7)] dark:[--rule:rgb(255_255_255/0.09)] dark:[--wash:#1a1a1c] dark:[--face:#232325] dark:[--tab:#262628] dark:[--hover:rgb(255_255_255/0.05)] dark:[--nav:rgb(255_255_255/0.07)] dark:[--sheet:#262628] dark:[--sheet-edge:rgb(255_255_255/0.22)] dark:[--sheet-line:rgb(255_255_255/0.16)] dark:[--bar:#2b2b2e]"
 
 const SECONDARY = "text-[13px] leading-5 text-[var(--hui-color-foreground-base-secondary)]"
 const BAR_BUTTON =
@@ -274,7 +273,7 @@ function DocMark({ kind, className }: { kind: string; className?: string }) {
         <rect fill="var(--sheet-line)" height="1.25" rx=".6" width="15" x="5.5" y="13.25" />
         <rect fill="var(--sheet-line)" height="1.25" rx=".6" width="9" x="5.5" y="16.5" />
       </svg>
-      <span className="absolute inset-x-0 bottom-[5px] text-center text-[8.5px] leading-none font-semibold tracking-[0.02em] text-[var(--hui-color-foreground-base-secondary)]">
+      <span className="absolute inset-x-0 bottom-1 text-center text-[10px] leading-none font-medium tracking-[-0.04em] text-[var(--hui-color-foreground-base-secondary)]">
         {kind}
       </span>
     </span>
@@ -314,7 +313,7 @@ function StageDot({ kind }: { kind: "review" | "changes" | "approved" | "late" }
 /** The document, with its state tucked into the corner when that is the news. */
 function Mark({ item }: { item: ItemState }) {
   const badge =
-    item.kind === "late" ? "late" : item.kind === "changes" ? "changes" : item.kind === "approved" || item.kind === "signed" ? "approved" : null
+    item.kind === "changes" ? "changes" : item.kind === "approved" || item.kind === "signed" ? "approved" : null
   return (
     <span className="relative mt-0.5 h-fit shrink-0">
       <DocMark kind={item.docKind} />
@@ -387,7 +386,7 @@ function SnoozePicker({
               <button
                 type="button"
                 onClick={() => pick(option.at)}
-                className="flex h-9 w-full cursor-pointer items-center justify-between gap-3 rounded-[9px] px-2.5 text-start text-[13px] leading-5 outline-none hover:bg-[var(--hover)] focus-visible:bg-[var(--hover)] focus-visible:[outline:var(--hui-focus-ring)]"
+                className="flex h-9 w-full cursor-pointer items-center justify-between gap-3 rounded-[10px] px-2.5 text-start text-[13px] leading-5 outline-none hover:bg-[var(--hover)] focus-visible:bg-[var(--hover)] focus-visible:[outline:var(--hui-focus-ring)]"
               >
                 {option.label}
                 <span className="text-[var(--hui-color-foreground-base-secondary)] tabular-nums">
@@ -399,7 +398,7 @@ function SnoozePicker({
         </ul>
         <div className="mx-2.5 my-1.5 h-px bg-[var(--rule)]" />
         <div className="px-1 pt-1 pb-1">
-          <p className="px-1.5 text-[12px] leading-4 text-[var(--hui-color-foreground-base-secondary)]">Or pick a day and time</p>
+          <p className="px-1.5 text-[13px] leading-4 text-[var(--hui-color-foreground-base-secondary)]">Or pick a day and time</p>
           <ToggleGroup
             aria-label="Day"
             value={[day]}
@@ -414,7 +413,7 @@ function SnoozePicker({
                 className="h-11 min-w-0 rounded-[8px] border-0 bg-transparent px-0 shadow-none data-pressed:bg-[var(--hui-color-foreground-base-primary)] data-pressed:text-[var(--hui-color-background-base-primary)]"
               >
                 <span className="flex flex-col items-center leading-4">
-                  <span className="text-[11px] opacity-70">{WEEKDAYS[dateOf(choice).getUTCDay()].slice(0, 2)}</span>
+                  <span className="text-[13px] opacity-70">{WEEKDAYS[dateOf(choice).getUTCDay()].slice(0, 2)}</span>
                   <span className="text-[13px] font-medium tabular-nums">{dateOf(choice).getUTCDate()}</span>
                 </span>
               </ToggleGroupItem>
@@ -465,6 +464,7 @@ export function NotificationsPanel({
   defaultOpen = true,
   onApprove,
   onOpenDocument,
+  navigation,
   onReply,
   onItemsChange,
   className,
@@ -475,6 +475,7 @@ export function NotificationsPanel({
   const [items, setItems] = React.useState<ItemState[]>(() => initialItems.map((item) => ({ ...item, archived: false })))
   const [notice, setNotice] = React.useState<Notice | null>(null)
   const [replying, setReplying] = React.useState<string | null>(null)
+  const [review, setReview] = React.useState<InboxItem | null>(null)
   const [replyText, setReplyText] = React.useState("")
   const [showEarlier, setShowEarlier] = React.useState(false)
   const [wide, setWide] = React.useState(true)
@@ -574,6 +575,14 @@ export function NotificationsPanel({
     onReply?.(item, text)
   }
 
+  function reviewItem(item: InboxItem) {
+    if (onOpenDocument) onOpenDocument(item)
+    else {
+      setReview(item)
+      setOpen(false)
+    }
+  }
+
   function onItemKeyDown(event: React.KeyboardEvent<HTMLElement>, item: ItemState) {
     if (event.target !== event.currentTarget) return
     const index = order.indexOf(item.id)
@@ -593,7 +602,7 @@ export function NotificationsPanel({
     } else if (event.key === "Enter") {
       event.preventDefault()
       change(item.id, { read: true })
-      onOpenDocument?.(item)
+      reviewItem(item)
     }
   }
 
@@ -607,8 +616,8 @@ export function NotificationsPanel({
         key={item.id}
         layout={reduced ? false : "position"}
         initial={false}
-        exit={reduced ? { opacity: 0 } : { opacity: 0, height: 0, marginTop: 0, transition: { duration: 0.2 } }}
-        transition={{ layout: { duration: 0.2, ease: [0.25, 0.7, 0.2, 1] } }}
+        exit={reduced ? { opacity: 0 } : { opacity: 0, height: 0, marginTop: 0, transition: { duration: 0.3, ease: [0.22, 1, 0.36, 1] } }}
+        transition={{ layout: { duration: 0.3, ease: [0.22, 1, 0.36, 1] } }}
         className="overflow-visible"
       >
         <article
@@ -630,14 +639,6 @@ export function NotificationsPanel({
               <p className="min-w-0 flex-1 text-[13px] leading-5">
                 {who ? (
                   <>
-                    <Avatar
-                      aria-hidden="true"
-                      size="1"
-                      color={colors.get(item.who!) ?? "neutral"}
-                      className="me-1.5 inline-flex align-[-3px]"
-                    >
-                      <AvatarFallback>{initials(item.who!)}</AvatarFallback>
-                    </Avatar>
                     <span className="font-medium">{who}</span>{" "}
                     <span className="text-[var(--hui-color-foreground-base-secondary)]">{item.text}</span>
                   </>
@@ -646,7 +647,7 @@ export function NotificationsPanel({
                 )}
               </p>
               <span className="flex shrink-0 items-center gap-1.5 pt-px">
-                <span className="text-[12px] leading-4 text-[var(--hui-color-foreground-base-secondary)] tabular-nums group-hover/item:invisible group-focus-within/item:invisible pointer-coarse:invisible">
+                <span className="text-[13px] leading-4 text-[var(--hui-color-foreground-base-secondary)] tabular-nums group-hover/item:invisible group-focus-within/item:invisible pointer-coarse:invisible">
                   {isSnoozed ? `Back ${until(item.snoozedUntil!, now).replace(" at ", " ")}` : when(item.at, now)}
                 </span>
                 {fresh && (
@@ -733,10 +734,10 @@ export function NotificationsPanel({
                   <Button
                     size="sm"
                     variant="link"
-                    className="h-7 px-2 text-[13px] font-normal text-[var(--hui-color-foreground-base-secondary)]"
+                    className="h-7 px-2 text-[13px] font-normal first:-ms-2 text-[var(--hui-color-foreground-base-secondary)]"
                     onClick={() => {
                       change(item.id, { read: true })
-                      onOpenDocument?.(item)
+                      reviewItem(item)
                     }}
                   >
                     Review
@@ -747,7 +748,7 @@ export function NotificationsPanel({
           </div>
 
           {/* Quick actions take the time's place on hover and focus; touch keeps them showing. */}
-          <div className="absolute end-2 top-1.5 flex items-center rounded-[9px] bg-[var(--item-bg)] opacity-0 group-hover/item:opacity-100 group-focus-within/item:opacity-100 has-data-popup-open:opacity-100 pointer-coarse:opacity-100 motion-safe:transition-opacity">
+          <div className="absolute end-2 top-1.5 flex items-center rounded-[10px] bg-[var(--item-bg)] opacity-0 group-hover/item:opacity-100 group-focus-within/item:opacity-100 has-data-popup-open:opacity-100 pointer-coarse:opacity-100 motion-safe:transition-opacity">
             {tab === "archived" ? (
               <Button
                 variant="link"
@@ -812,16 +813,15 @@ export function NotificationsPanel({
   }
 
   const nav = [
-    { label: "Documents", icon: FileTextIcon, current: true, count: 14 },
-    { label: "Approvals", icon: CircleCheckIcon, count: 3 },
-    { label: "Templates", icon: LayoutTemplateIcon },
-    { label: "Reports", icon: ChartIcon },
+    { label: "Documents", href: navigation?.documents, icon: FileTextIcon, current: true, count: 14 },
+    { label: "Approvals", href: navigation?.approvals, icon: CircleCheckIcon, count: 3 },
+    { label: "Reports", href: navigation?.reports, icon: ChartIcon },
   ]
 
   const bell = (
     <PopoverTrigger
       aria-label={unread ? `Inbox, ${unread} unread` : "Inbox"}
-      className="relative flex size-8 cursor-pointer items-center justify-center rounded-[9px] text-[var(--hui-color-foreground-base-secondary)] outline-none hover:bg-[var(--nav)] hover:text-[var(--hui-color-foreground-base-primary)] focus-visible:[outline:var(--hui-focus-ring)] data-popup-open:bg-[var(--nav)] data-popup-open:text-[var(--hui-color-foreground-base-primary)]"
+      className="relative flex size-8 cursor-pointer items-center justify-center rounded-[10px] text-[var(--hui-color-foreground-base-secondary)] outline-none hover:bg-[var(--nav)] hover:text-[var(--hui-color-foreground-base-primary)] focus-visible:[outline:var(--hui-focus-ring)] data-popup-open:bg-[var(--nav)] data-popup-open:text-[var(--hui-color-foreground-base-primary)]"
     >
       <BellIcon aria-hidden="true" className="size-4" />
       {unread > 0 && (
@@ -845,44 +845,39 @@ export function NotificationsPanel({
         {/* Sidebar on wide screens, a top bar on phones. */}
         <nav aria-label="Workspace" className="flex shrink-0 flex-col gap-5 px-3 py-3 md:w-56 max-md:flex-row max-md:items-center max-md:py-2">
           <div className="flex items-center gap-1 max-md:min-w-0 max-md:flex-1 md:ps-1">
-            <button
-              type="button"
-              className="flex min-w-0 flex-1 cursor-pointer items-center gap-2.5 rounded-[9px] px-1.5 py-1 text-start outline-none hover:bg-[var(--nav)] focus-visible:[outline:var(--hui-focus-ring)]"
-            >
+            <span className="flex min-w-0 flex-1 items-center gap-2.5 px-1.5 py-1">
               <span
                 aria-hidden="true"
-                className="flex size-6 items-center justify-center rounded-[7px] bg-[var(--hui-color-foreground-base-primary)] text-[12px] font-semibold text-[var(--hui-color-background-base-primary)]"
+                className="flex size-6 items-center justify-center rounded-[6px] bg-[var(--hui-color-foreground-base-primary)] text-[12px] font-semibold text-[var(--hui-color-background-base-primary)]"
               >
                 R
               </span>
               <span className="min-w-0 truncate text-[13px] leading-5 font-medium">Harrow Legal</span>
-              <ChevronsUpDownIcon aria-hidden="true" className="size-3.5 shrink-0 text-[var(--hui-color-foreground-base-secondary)] max-md:hidden" />
-            </button>
+            </span>
             <span className="max-md:ms-auto">{bell}</span>
           </div>
           <ul className="flex flex-col gap-0.5 max-md:hidden">
             {nav.map((item) => (
               <li key={item.label}>
                 <a
-                  href="#"
+                  href={item.href}
                   aria-current={item.current ? "page" : undefined}
-                  onClick={(event) => event.preventDefault()}
                   className={cn(
-                    "flex h-8 items-center gap-2.5 rounded-[9px] px-2.5 text-[13px] leading-5 outline-none hover:bg-[var(--nav)] focus-visible:[outline:var(--hui-focus-ring)]",
+                    "flex h-8 items-center gap-2.5 rounded-[10px] px-2.5 text-[13px] leading-5 outline-none [&[href]]:hover:bg-[var(--nav)] focus-visible:[outline:var(--hui-focus-ring)]",
                     item.current ? "bg-[var(--nav)] font-medium" : "text-[var(--hui-color-foreground-base-secondary)]"
                   )}
                 >
                   <item.icon aria-hidden="true" className="size-4" />
                   {item.label}
                   {item.count && (
-                    <span className="ms-auto text-[12px] text-[var(--hui-color-foreground-base-secondary)] tabular-nums">{item.count}</span>
+                    <span className="ms-auto text-[13px] text-[var(--hui-color-foreground-base-secondary)] tabular-nums">{item.count}</span>
                   )}
                 </a>
               </li>
             ))}
           </ul>
           <div className="flex items-center gap-1 md:mt-auto md:ps-1">
-            <span className="flex items-center gap-2.5 rounded-[9px] px-1.5 py-1">
+            <span className="flex items-center gap-2.5 rounded-[10px] px-1.5 py-1">
               <Avatar aria-hidden="true" size="3" color={colors.get(me) ?? "neutral"}>
                 <AvatarFallback>{initials(me)}</AvatarFallback>
               </Avatar>
@@ -895,7 +890,8 @@ export function NotificationsPanel({
         <div className="min-h-0 min-w-0 flex-1 overflow-hidden p-2 md:ps-0 max-md:pt-0">
           <section
             aria-label="Documents"
-            className="h-full overflow-hidden rounded-[18px] bg-[var(--page)] shadow-[var(--card)] [--hui-color-background-base-primary:var(--page)]"
+            tabIndex={0}
+            className="h-full overflow-y-auto outline-none focus-visible:[outline:var(--hui-focus-ring)] focus-visible:-outline-offset-2 rounded-[18px] bg-[var(--page)] shadow-[var(--card)] [--hui-color-background-base-primary:var(--page)]"
           >
             <div className="mx-auto w-full max-w-[64rem] px-4 pt-6 sm:px-8 lg:pt-12">
               <div className="flex items-start justify-between gap-4">
@@ -905,13 +901,23 @@ export function NotificationsPanel({
                     Everything moving through Harrow Legal, from first draft to signature.
                   </p>
                 </div>
-                <span className="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-[10px] bg-[var(--hui-color-foreground-base-primary)] px-3 text-[13px] font-medium text-[var(--hui-color-background-base-primary)] max-sm:hidden">
+                {navigation?.newDocument && <a href={navigation.newDocument} className="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-[10px] bg-[var(--hui-color-foreground-base-primary)] px-3 text-[13px] font-medium text-[var(--hui-color-background-base-primary)] max-sm:hidden">
                   <PlusIcon aria-hidden="true" className="size-3.5" />
                   New document
-                </span>
+                </a>}
               </div>
+              {review && (
+                <div role="status" className="mt-6 rounded-xl border border-[var(--hui-color-border-base-secondary)] p-4">
+                  <div className="flex items-center justify-between gap-3">
+                    <p className="min-w-0 text-sm font-medium [overflow-wrap:anywhere]">{review.document}</p>
+                    <Button variant="ghost" size="sm" onClick={() => { setReview(null); setOpen(true) }}>Back to inbox</Button>
+                  </div>
+                  <p className="mt-2 text-sm">{review.who} {review.text}</p>
+                  {review.quote && <blockquote className="mt-3 border-s-2 ps-3 text-sm text-[var(--hui-color-foreground-base-secondary)]">{review.quote}</blockquote>}
+                </div>
+              )}
               <div className="mt-8 flex items-center gap-4 text-[13px] leading-5">
-                <span className="rounded-[9px] bg-[var(--face)] px-2.5 py-1.5 shadow-[var(--card)]">
+                <span className="rounded-[10px] bg-[var(--face)] px-2.5 py-1.5 shadow-[var(--card)]">
                   All <span className="text-[var(--hui-color-foreground-base-secondary)]">14</span>
                 </span>
                 <span className="text-[var(--hui-color-foreground-base-secondary)]">
@@ -1002,7 +1008,7 @@ export function NotificationsPanel({
             <TabsList
               aria-label="Inbox views"
               className="w-auto gap-0.5 rounded-none bg-transparent p-0 shadow-none"
-              indicatorClassName="rounded-[9px] bg-[var(--tab)] shadow-[var(--card)]"
+              indicatorClassName="rounded-[10px] bg-[var(--tab)] shadow-[var(--card)]"
             >
               {(
                 [
@@ -1011,7 +1017,7 @@ export function NotificationsPanel({
                   ["archived", "Archived", archived.length],
                 ] as const
               ).map(([value, label, count]) => (
-                <TabsTab key={value} value={value} className="h-7 flex-none gap-1.5 rounded-[9px] px-2.5 text-[13px] leading-5">
+                <TabsTab key={value} value={value} className="h-7 flex-none gap-1.5 rounded-[10px] px-2.5 text-[13px] leading-5">
                   {label}
                   {count > 0 && (
                     <span className="font-normal text-[var(--hui-color-foreground-base-secondary)] tabular-nums">{count}</span>
@@ -1035,7 +1041,7 @@ export function NotificationsPanel({
             ) : (
               <ul ref={list} aria-label={tab === "inbox" ? "Inbox" : tab === "snoozed" ? "Snoozed" : "Archived"} className="flex flex-col gap-1.5">
                 {todays.length > 0 && tab === "inbox" && (
-                  <li aria-hidden="true" className="px-2 pb-0.5 text-[12px] leading-4 font-medium text-[var(--hui-color-foreground-base-secondary)]">
+                  <li aria-hidden="true" className="px-2 pb-0.5 text-[13px] leading-4 font-medium text-[var(--hui-color-foreground-base-secondary)]">
                     Today
                   </li>
                 )}
@@ -1046,7 +1052,7 @@ export function NotificationsPanel({
                       type="button"
                       aria-expanded={showEarlier}
                       onClick={() => setShowEarlier((value) => !value)}
-                      className="-mx-1 flex h-7 cursor-pointer items-center gap-1.5 rounded-[7px] px-1 text-[12px] leading-4 font-medium text-[var(--hui-color-foreground-base-secondary)] outline-none hover:text-[var(--hui-color-foreground-base-primary)] focus-visible:[outline:var(--hui-focus-ring)]"
+                      className="-mx-1 flex h-7 cursor-pointer items-center gap-1.5 rounded-[8px] px-1 text-[13px] leading-4 font-medium text-[var(--hui-color-foreground-base-secondary)] outline-none hover:text-[var(--hui-color-foreground-base-primary)] focus-visible:[outline:var(--hui-focus-ring)]"
                     >
                       Earlier
                       <span className="font-normal tabular-nums">{earlier.length}</span>
@@ -1082,7 +1088,7 @@ export function NotificationsPanel({
                 </Button>
               </div>
             ) : (
-              <p className="px-2 pb-1 text-[12px] leading-4 text-[var(--hui-color-foreground-base-secondary)] max-sm:hidden">
+              <p className="px-2 pb-1 text-[13px] leading-4 text-[var(--hui-color-foreground-base-secondary)] max-sm:hidden">
                 ↑ ↓ to move · E to archive · U for read · Enter to open
               </p>
             )}

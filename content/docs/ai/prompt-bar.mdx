@@ -86,7 +86,7 @@ Labels are matched against one typed word, so give each source and command a lab
 
 ### Files
 
-Each chosen file is a chip that can be removed. Here the page holds the files, with `attachments` and `onAttachmentsChange`.
+Choose files with the attach button, drop them onto the composer, or paste files into the text area. Each attachment appears as a removable chip. Here the page holds the files, with `attachments` and `onAttachmentsChange`.
 
 <ComponentPreview name="prompt-bar-attachments" previewClassName="h-auto min-h-[220px]" />
 
@@ -128,7 +128,7 @@ Prompt Bar only inserts text. It does not run a command or attach a source. Read
 
 ### Files
 
-`accept` limits the file types the picker offers. Prompt Bar does not check a file's size or type, and does not read or upload it. `onSubmit` receives `File` objects.
+`accept` filters chosen, dropped, and pasted files by extension or browser-reported MIME type. With a mixed selection, accepted files stay attached and an inline message names the others. `onSubmit` receives `File` objects. Validate file contents and sizes in your application before processing them.
 
 ### Stopping
 
@@ -176,10 +176,10 @@ Accepts native form props beyond those listed.
 | `model` | string | None | The selected model's `id`, when you control it. |
 | `defaultModel` | string | First model | The initially selected model. |
 | `onModelChange` | `(model: string) => void` | None | Runs when the person picks a model. |
-| `allowAttachments` | boolean | `false` | Adds the attach button and the file chips. |
+| `allowAttachments` | boolean | `false` | Enables the file picker, drop, paste, and attachment chips. |
 | `attachments` | `File[]` | None | The chosen files, when you control them. |
 | `onAttachmentsChange` | `(attachments: File[]) => void` | None | Runs when files are added or removed. |
-| `accept` | string | None | The file types the picker offers. |
+| `accept` | string | None | Allowed extensions or MIME types, such as `.pdf,image/*`. |
 | `actions` | ReactNode | None | Controls placed before Send. |
 | `labels` | `Partial<PromptBarLabels>` | English | Control names, list names, and suggestion messages. |
 
@@ -190,4 +190,4 @@ Accepts native form props beyond those listed.
 | `PromptBarSubmission` | `text` (trimmed), `attachments`, and `model` (undefined without `models`) |
 | `PromptBarItem` | `id`, `label`, and optional `description`, `icon` |
 | `PromptBarModel` | `id`, `label`, and optional `description` and `icon` |
-| `PromptBarLabels` | `prompt`, `send`, `stop`, `attach`, `attachments`, `removeAttachment`, `model`, `mentions`, `commands`, `noMatches`, `suggestionCount` |
+| `PromptBarLabels` | `prompt`, `send`, `stop`, `attach`, `attachments`, `dropFiles`, `unsupportedFiles`, `removeAttachment`, `model`, `mentions`, `commands`, `noMatches`, `suggestionCount` |

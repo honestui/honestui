@@ -42,7 +42,7 @@ export default function TypewriterAnswer() {
           setFinished(false);
           setIndex((current) => (current + 1) % questions.length);
         }}
-        className="h-8 w-fit cursor-pointer rounded-lg border border-border px-3 text-[13px] font-medium text-foreground transition-colors outline-none hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-40"
+        className="h-8 w-fit cursor-pointer rounded-lg border border-border px-3 text-[13px] font-semibold text-foreground transition-colors outline-none hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-40"
       >
         Ask another question
       </button>

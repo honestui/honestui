@@ -39,7 +39,7 @@ export function OncallContributionGraph() {
         <ContributionGraph.Cells thresholds={[1, 3, 5, 8]} maxSize={24} radius={99} gap={5} />
       </ContributionGraph>
       <div className="mt-5 flex items-end justify-between gap-4">
-        <p className="text-primary text-base font-medium tracking-tight sm:text-lg">
+        <p className="text-primary text-base font-semibold tracking-tight sm:text-lg">
           {quiet} quiet days
           <span className="text-muted-foreground"> and {total} alerts</span>
         </p>

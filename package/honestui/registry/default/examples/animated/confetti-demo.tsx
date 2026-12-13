@@ -13,7 +13,7 @@ function fireFromSides() {
 
 export default function ConfettiDemo() {
   return (
-    <div className="w-80 rounded-xl border border-border bg-card p-5">
+    <div className="w-80 max-w-full rounded-2xl border border-border bg-card shadow-[var(--hui-shadow-soft)] p-5">
       <span className="grid size-8 place-items-center rounded-lg border border-border text-muted-foreground">
         <PartyPopper className="size-4" />
       </span>
@@ -21,12 +21,12 @@ export default function ConfettiDemo() {
       <p className="mt-1.5 text-sm leading-6 text-muted-foreground">
         All 24 tasks are done. Mark the milestone and let the team know.
       </p>
-      <div className="mt-5 flex gap-2">
+      <div className="mt-5 flex flex-wrap gap-2">
         <ConfettiButton className="bg-foreground text-background hover:bg-foreground/90">Celebrate</ConfettiButton>
         <button
           type="button"
           onClick={fireFromSides}
-          className="inline-flex h-9 items-center rounded-md border border-border px-3.5 text-[13px] font-medium text-foreground transition-colors hover:bg-muted"
+          className="inline-flex h-9 items-center rounded-md border border-border px-3.5 text-[13px] font-semibold text-foreground transition-colors hover:bg-muted"
         >
           From the sides
         </button>

@@ -40,7 +40,7 @@ export function SingleDatePicker({
             {...props}
             type="button"
             variant="link"
-            aria-required={required || undefined}
+            aria-description={required ? "Required" : undefined}
             aria-label={selected ? `${props["aria-label"] ?? "Date"}, ${format(selected, "MMM d, yyyy")}` : props["aria-label"]}
             disabled={disabled}
             // A field, not an action: it matches the Select and Input beside it.

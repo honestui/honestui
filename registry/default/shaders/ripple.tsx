@@ -1,5 +1,6 @@
 "use client";
 
+import { ShaderContainerStyle, ShaderStill } from "./shader-container";
 import React, { useEffect, useRef, useState } from "react";
 import { Mesh, Program, Renderer, Texture, Triangle } from "ogl";
 import { effectContainerClass, useCssColors } from "./effect-canvas";
@@ -210,6 +211,7 @@ export function Ripple({
     });
 
     const ripples: RippleState[] = [];
+    let firstInteraction = true;
     // A plain array: ogl only uploads uniform arrays it can recognise with Array.isArray.
     const rippleData: number[] = new Array(MAX_RIPPLES * 4).fill(0);
     let program: Program;
@@ -261,6 +263,17 @@ export function Ripple({
       const settings = settingsRef.current;
       ripples.splice(0, ripples.length, ...ripples.filter((ripple) => time - ripple.start < lifetime()));
       rippleData.fill(0);
+      // A resting surface for the image-free version. Never add an unsolicited
+      // distortion to a photo or keep the animation loop alive while idle.
+      if (!hasImage && firstInteraction && (settings.still || settings.autoplay <= 0)) {
+        const { clientWidth: w, clientHeight: h } = container!;
+        const age = Math.min(w, h) / Math.max(settings.rippleSpeed, 1);
+        rippleData.splice(
+          0, 8,
+          w * 0.37, h * 0.55, time - age * 0.31, 1.1,
+          w * 0.72, h * 0.4, time - age * 0.19, 0.8,
+        );
+      }
       ripples.slice(-MAX_RIPPLES).forEach((ripple, index) => {
         rippleData.splice(index * 4, 4, ripple.x, ripple.y, ripple.start, ripple.amplitude);
       });
@@ -277,7 +290,7 @@ export function Ripple({
       renderer.render({ scene: mesh });
     };
 
-    const running = () => isVisible && isPageVisible && !settingsRef.current.still;
+    const running = () => isVisible && isPageVisible && !settingsRef.current.still && settingsRef.current.speed > 0;
     const wantsFrames = () => running() && (alive() || settingsRef.current.autoplay > 0);
 
     let nextDrop = 0;
@@ -307,6 +320,13 @@ export function Ripple({
 
     function addRipple(x: number, y: number, amplitude: number) {
       const rect = container!.getBoundingClientRect();
+      if (firstInteraction && !hasImage && settingsRef.current.autoplay <= 0) {
+        // Let the two resting rings travel out with the first touch.
+        for (const i of [0, 4]) {
+          ripples.push({ x: rippleData[i], y: rippleData[i + 1], start: rippleData[i + 2], amplitude: rippleData[i + 3] });
+        }
+      }
+      firstInteraction = false;
       ripples.push({ x, y: rect.height - y, start: time, amplitude });
       if (ripples.length > MAX_RIPPLES) ripples.splice(0, ripples.length - MAX_RIPPLES);
       sync();
@@ -429,6 +449,12 @@ export function Ripple({
       className={effectContainerClass(className)}
       style={!src && background !== "transparent" ? { background } : undefined}
     >
+      <ShaderContainerStyle />
+      {!src && (<ShaderStill style={{
+        color, opacity: Math.min(0.45, strength / 36),
+        background: "repeating-radial-gradient(circle at 40% 52%, transparent 0 8px, currentColor 11px, transparent 15px 18px)",
+        maskImage: "radial-gradient(circle at 40% 52%, transparent 4%, black 21%, transparent 43%)",
+      }} />)}
       {src ? (
         // The image is the accessible content and the fallback until the canvas has its pixels.
         <img

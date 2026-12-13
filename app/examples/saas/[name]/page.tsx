@@ -32,13 +32,38 @@ export default async function SaasBlockPreviewPage({ params }: PreviewProps) {
   const Block = await loadSaasBlock(name);
   if (!Block) notFound();
 
+  // Success actions connect related previews without hardcoding app routes in the reusable blocks.
+  const workspaceHref = "/examples/saas/shell-sidebar";
+  const previews: Record<string, Record<string, string | Record<string, string>>> = {
+    "auth-sign-in": { workspaceHref, signUpHref: "/examples/saas/auth-sign-up-steps" },
+    "auth-sign-up-steps": { workspaceHref, signInHref: "/examples/saas/auth-sign-in" },
+    "auth-verify-code": { workspaceHref, signInHref: "/examples/saas/auth-sign-in" },
+    "share-dialog": {
+      navigation: {
+        overview: "/examples/saas/dashboard-overview",
+        documents: "/examples/saas/data-documents-table",
+        team: "/examples/saas/team-members",
+        settings: "/examples/saas/settings-profile",
+      },
+    },
+    "notifications-panel": {
+      navigation: {
+        documents: "/examples/saas/data-documents-table",
+        approvals: "/examples/saas/data-approval-board",
+        reports: "/examples/saas/dashboard-overview",
+      },
+    },
+    "onboarding-workspace-setup": { inviteHref: "/examples/saas/team-members" },
+  };
+  const previewProps = previews[name] ?? {};
+
   // Screens (shells, sign-in, overlays) draw their own frame. Page blocks sit
   // in the page panel an app shell gives them.
   if (getSaasBlock(name)?.previewHeight) {
     return (
       <div id="top" className="min-h-svh bg-[var(--hui-color-background-base-primary)] text-[var(--hui-color-foreground-base-primary)]">
         <main>
-          <Block />
+          <Block {...previewProps} />
         </main>
       </div>
     );
@@ -51,7 +76,7 @@ export default async function SaasBlockPreviewPage({ params }: PreviewProps) {
     >
       <main className="p-2">
         <div className="min-h-[calc(100svh-1rem)] rounded-[18px] bg-[var(--saas-page)] shadow-[var(--saas-card)] [--hui-color-background-base-primary:var(--saas-page)]">
-          <Block />
+          <Block {...previewProps} />
         </div>
       </main>
     </div>

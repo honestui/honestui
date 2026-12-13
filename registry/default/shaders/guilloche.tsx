@@ -1,5 +1,6 @@
 "use client";
 
+import { ShaderContainerStyle, ShaderStill } from "./shader-container";
 import React, { useRef } from "react";
 import { CORE_UNIFORMS, effectContainerClass, rgb, useCssColors, useEffectCanvas } from "./effect-canvas";
 
@@ -66,7 +67,7 @@ float fadeMask(vec2 uv) {
     vec2 edge = min(uv, 1.0 - uv);
     return smoothstep(0.0, 0.2, edge.x) * smoothstep(0.0, 0.2, edge.y);
   }
-  if (uFade < 3.5) return smoothstep(1.0, 0.25, uv.y);
+  if (uFade < 3.5) return (1.0 - smoothstep(0.25, 1.0, uv.y));
   return smoothstep(0.0, 0.75, uv.y);
 }
 
@@ -179,6 +180,12 @@ export function Guilloche({
 
   return (
     <div ref={containerRef} className={effectContainerClass(className)} data-slot="guilloche">
+      <ShaderContainerStyle />
+      <ShaderStill style={{
+        color, opacity, margin: "auto", height: "90%", width: "auto", aspectRatio: "1", borderRadius: "50%",
+        background: "repeating-conic-gradient(currentColor 0deg, transparent 0.8deg 2deg), repeating-radial-gradient(circle, currentColor 0, transparent 1px 4px)",
+        maskImage: "radial-gradient(closest-side, transparent 33%, black 34% 54%, transparent 55% 61%, black 62%)",
+      }} />
       {children ? <div className="relative z-10 size-full">{children}</div> : null}
     </div>
   );

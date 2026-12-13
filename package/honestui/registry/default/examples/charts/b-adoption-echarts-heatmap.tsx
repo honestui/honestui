@@ -29,7 +29,7 @@ export function AdoptionHeatmap() {
   return (
     <div className="flex h-full w-full flex-col p-4">
       <div className="flex items-baseline justify-between gap-4">
-        <span className="text-primary text-base font-medium tracking-tight sm:text-lg">Feature use by plan</span>
+        <span className="text-primary text-base font-semibold tracking-tight sm:text-lg">Feature use by plan</span>
         <span className="text-muted-foreground text-xs">Share of accounts</span>
       </div>
       <Heatmap

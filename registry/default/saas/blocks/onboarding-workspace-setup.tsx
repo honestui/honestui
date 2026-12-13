@@ -88,6 +88,8 @@ interface OnboardingWorkspaceSetupProps {
   onSubmit?: (values: WorkspaceSetupValues) => void | Promise<void>
   /** Called by the Back button. Hidden when not passed. */
   onBack?: () => void
+  /** Optional destination for the next step after success. */
+  inviteHref?: string
   className?: string
 }
 
@@ -126,7 +128,7 @@ const REMINDER_OPTIONS = [1, 2, 3, 7]
 
 /** Page-scoped colors, the same set the house examples use. */
 const TOKENS =
-  "[--canvas:#f5f5f6] [--raised:#ffffff] dark:[--raised:#202022] [--stage:#eeeef0] [--page:#ffffff] [--wash:#f5f5f6] [--tab:#ffffff] [--rule:rgb(0_0_0/0.08)] [--caution:#a85400] [--sheet:#ffffff] [--sheet-edge:rgb(0_0_0/0.2)] [--sheet-line:rgb(0_0_0/0.15)] [--card:0_0_0_0.5px_rgb(0_0_0/0.06),0_1px_2px_rgb(0_0_0/0.03),0_16px_32px_-24px_rgb(0_0_0/0.12)] [--float:0_0_0_0.5px_rgb(0_0_0/0.09),0_2px_6px_rgb(0_0_0/0.05),0_16px_40px_-12px_rgb(0_0_0/0.28)] [--window:0_0_0_0.5px_rgb(0_0_0/0.09),0_2px_6px_rgb(0_0_0/0.05),0_16px_40px_-12px_rgb(0_0_0/0.28)] dark:[--canvas:#0c0c0d] dark:[--stage:#19191b] dark:[--page:#151516] dark:[--wash:#202022] dark:[--tab:#232325] dark:[--rule:rgb(255_255_255/0.09)] dark:[--caution:#ffb454] dark:[--sheet:#1d1d1f] dark:[--sheet-edge:rgb(255_255_255/0.22)] dark:[--sheet-line:rgb(255_255_255/0.16)] dark:[--card:inset_0_0_0_0.5px_rgb(255_255_255/0.08)] dark:[--float:inset_0_0_0_0.5px_rgb(255_255_255/0.12),0_16px_40px_-12px_rgb(0_0_0/0.7)] dark:[--window:inset_0_0_0_0.5px_rgb(255_255_255/0.12),0_16px_40px_-12px_rgb(0_0_0/0.7)]"
+  "[--canvas:#f5f5f6] [--raised:#ffffff] dark:[--raised:#202022] [--stage:#eeeef0] [--page:#ffffff] [--wash:#f5f5f6] [--tab:#ffffff] [--rule:rgb(0_0_0/0.08)] [--caution:#a85400] [--sheet:#ffffff] [--sheet-edge:rgb(0_0_0/0.2)] [--sheet-line:rgb(0_0_0/0.15)] [--card:0_0_0_1px_rgb(15_23_42/0.08),0_2px_4px_rgb(15_23_42/0.04),0_16px_32px_-24px_rgb(15_23_42/0.18)] [--float:0_0_0_0.5px_rgb(0_0_0/0.09),0_2px_6px_rgb(0_0_0/0.05),0_16px_40px_-12px_rgb(0_0_0/0.28)] [--window:0_0_0_0.5px_rgb(0_0_0/0.09),0_2px_6px_rgb(0_0_0/0.05),0_16px_40px_-12px_rgb(0_0_0/0.28)] dark:[--canvas:#0c0c0d] dark:[--stage:#19191b] dark:[--page:#151516] dark:[--wash:#202022] dark:[--tab:#232325] dark:[--rule:rgb(255_255_255/0.09)] dark:[--caution:#ffb454] dark:[--sheet:#1d1d1f] dark:[--sheet-edge:rgb(255_255_255/0.22)] dark:[--sheet-line:rgb(255_255_255/0.16)] dark:[--card:inset_0_0_0_1px_rgb(255_255_255/0.1),0_4px_12px_-4px_rgb(0_0_0/0.28)] dark:[--float:inset_0_0_0_0.5px_rgb(255_255_255/0.12),0_16px_40px_-12px_rgb(0_0_0/0.7)] dark:[--window:inset_0_0_0_0.5px_rgb(255_255_255/0.12),0_16px_40px_-12px_rgb(0_0_0/0.7)]"
 
 const SECONDARY = "text-[13px] leading-5 text-[var(--hui-color-foreground-base-secondary)]"
 
@@ -668,6 +670,7 @@ export function OnboardingWorkspaceSetup({
   today = "2026-12-07",
   onSubmit,
   onBack,
+  inviteHref,
   className,
 }: OnboardingWorkspaceSetupProps) {
   const titleId = React.useId()
@@ -681,6 +684,7 @@ export function OnboardingWorkspaceSetup({
   const [approvers, setApprovers] = React.useState<1 | 2>(defaultValues?.approvers ?? 2)
   const [reminderDays, setReminderDays] = React.useState(defaultValues?.reminderDays ?? 3)
   const [nameError, setNameError] = React.useState<string | null>(null)
+  const [submitError, setSubmitError] = React.useState(false)
   const [saving, setSaving] = React.useState(false)
   const [done, setDone] = React.useState(false)
   const nameRef = React.useRef<HTMLInputElement>(null)
@@ -702,6 +706,8 @@ export function OnboardingWorkspaceSetup({
 
   async function submit(event: React.FormEvent) {
     event.preventDefault()
+    if (saving) return
+    setSubmitError(false)
     if (!name.trim()) {
       setNameError("Give the workspace a name. Your team sees it on every page.")
       nameRef.current?.focus()
@@ -709,9 +715,14 @@ export function OnboardingWorkspaceSetup({
     }
     setSaving(true)
     const values = { name: name.trim(), monogram, color, approvers, reminderDays }
-    await (onSubmit ? onSubmit(values) : new Promise((resolve) => setTimeout(resolve, 700)))
-    setSaving(false)
-    setDone(true)
+    try {
+      await (onSubmit ? onSubmit(values) : new Promise((resolve) => setTimeout(resolve, 700)))
+      setDone(true)
+    } catch {
+      setSubmitError(true)
+    } finally {
+      setSaving(false)
+    }
   }
 
   const asked = route.slice(2 - approvers)
@@ -783,14 +794,14 @@ export function OnboardingWorkspaceSetup({
                 {cadenceWords(reminderDays)}. You can change the rule for any single request.
               </p>
               <div className="mt-8 flex flex-wrap gap-2">
-                <Button>Invite your team</Button>
+                {inviteHref && <Button render={<a href={inviteHref} />}>Invite your team</Button>}
                 <Button variant="ghost" onClick={() => setDone(false)}>
                   Change settings
                 </Button>
               </div>
             </div>
           ) : (
-            <form noValidate onSubmit={submit} className="flex min-h-0 flex-1 flex-col pt-6 sm:pt-10 lg:justify-center lg:pt-0">
+            <form noValidate aria-busy={saving || undefined} onSubmit={submit} className="flex min-h-0 flex-1 flex-col pt-6 sm:pt-10 lg:justify-center lg:pt-0">
               <h2
                 id={titleId}
                 data-slot="page-title"
@@ -802,7 +813,7 @@ export function OnboardingWorkspaceSetup({
                 How it looks to your team, and how a request gets approved.
               </p>
 
-              <div className="mt-6 flex flex-col gap-5 sm:mt-8 sm:gap-6">
+              <div inert={saving || undefined} className="mt-6 flex flex-col gap-5 sm:mt-8 sm:gap-6">
                 <div className="flex flex-col gap-2">
                   <Label htmlFor={id("name")}>Workspace name</Label>
                   <Input
@@ -952,17 +963,22 @@ export function OnboardingWorkspaceSetup({
                     ))}
                   </span>
                 </div>
-                <p className="mt-2.5 flex items-center gap-1.5 border-t border-[var(--rule)] pt-2.5 text-[13px] leading-4 text-[var(--hui-color-foreground-base-secondary)]">
-                  <BellIcon className="size-3 text-[var(--tint)]" />
-                  <span className="truncate">
+                <p className="mt-2.5 flex items-start gap-1.5 border-t border-[var(--rule)] pt-2.5 text-[13px] leading-4 text-[var(--hui-color-foreground-base-secondary)]">
+                  <BellIcon className="mt-0.5 size-3 shrink-0 text-[var(--tint)]" />
+                  <span className="min-w-0 text-pretty [overflow-wrap:anywhere]">
                     {ruleSummary.replace(/\.$/, "")} · reminders {cadenceWords(reminderDays)}
                   </span>
                 </p>
               </div>
 
+              {submitError && (
+                <p role="alert" className="mt-4 text-sm text-[var(--hui-color-foreground-danger-primary)]">
+                  Couldn’t create the workspace. Your settings are still here. Try again.
+                </p>
+              )}
               <div className="mt-auto flex items-center gap-2 pt-6 lg:mt-10 lg:pt-0">
                 {onBack ? (
-                  <Button variant="ghost" onClick={onBack}>
+                  <Button type="button" disabled={saving} variant="ghost" onClick={onBack}>
                     <ArrowLeftIcon aria-hidden="true" />
                     Back
                   </Button>

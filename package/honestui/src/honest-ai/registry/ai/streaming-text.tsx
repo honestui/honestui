@@ -151,7 +151,7 @@ function ActionButton({
       >
         {children}
       </TooltipTrigger>
-      <TooltipPopup showArrow={false} sideOffset={6}>
+      <TooltipPopup data-hui-ai="" showArrow={false} sideOffset={6}>
         {label}
       </TooltipPopup>
     </Tooltip>
@@ -259,6 +259,7 @@ function StreamingText({
 
   return (
     <div
+      data-hui-ai=""
       data-slot="streaming-text"
       data-status={status}
       aria-busy={isStreaming}
@@ -275,7 +276,7 @@ function StreamingText({
           <span
             aria-hidden="true"
             data-slot="streaming-text-caret"
-            className="ms-0.5 inline-block h-[1em] w-0.5 translate-y-[0.15em] rounded-full bg-[var(--hui-color-foreground-base-primary)] "
+            className="ms-0.5 inline-block h-[1em] w-[3px] translate-y-[0.15em] rounded-full bg-[var(--hui-accent-10)] "
           />
         )}
       </div>
@@ -398,7 +399,7 @@ function StreamingText({
                       <ul
                         role="list"
                         data-slot="streaming-text-sources"
-                        className="m-0 mt-[var(--hui-space-3)] flex list-none flex-col divide-y-[0.5px] divide-[var(--hui-color-border-base-primary)] overflow-hidden rounded-[var(--hui-radius-3)] border-[0.5px] border-[var(--hui-color-border-base-primary)] bg-[var(--hui-color-background-base-primary)] p-0 shadow-[var(--hui-shadow-feather)]"
+                        className="m-0 mt-[var(--hui-space-3)] flex list-none flex-col divide-y-[0.5px] divide-[var(--hui-color-border-base-primary)] overflow-hidden rounded-[var(--hui-radius-3)] border-[0.5px] border-[var(--hui-color-border-base-secondary)] bg-[var(--hui-color-background-panel,var(--hui-color-background-base-primary))] p-0 shadow-[var(--hui-shadow-feather)]"
                       >
                         {sources.map((source, index) => (
                           <motion.li
@@ -452,11 +453,12 @@ export type StreamingCitationProps = React.ComponentProps<"a"> & {
 function StreamingCitation({ className, children, ...props }: StreamingCitationProps) {
   return (
     <a
+      data-hui-ai=""
       data-slot="streaming-citation"
       className={cn(
         // The source chip shared with Context Cards and Thinking State, kept to
         // the line height so a citation does not push the lines of text apart.
-        "mx-0.5 inline-flex items-center gap-[var(--hui-space-1)] rounded-[var(--hui-radius-2)] bg-[var(--hui-color-background-neutral-secondary)] px-[var(--hui-space-2)] align-baseline text-[var(--hui-color-foreground-base-primary)] no-underline! outline-none motion-safe:[transition:var(--hui-transition-interactive)] [font-size:var(--hui-font-size-small)] [letter-spacing:var(--hui-letter-spacing-small)] [line-height:var(--hui-line-height-small)] hover:bg-[var(--hui-color-background-neutral-secondary-hover)] focus-visible:[outline:var(--hui-focus-ring)]",
+        "mx-0.5 inline-flex max-w-full items-center [overflow-wrap:anywhere] gap-[var(--hui-space-1)] rounded-[var(--hui-radius-2)] bg-[var(--hui-accent-3)] px-[var(--hui-space-2)] align-baseline text-[var(--hui-color-foreground-base-primary)] no-underline! outline-none motion-safe:[transition:var(--hui-transition-interactive)] [font-size:var(--hui-font-size-small)] [letter-spacing:var(--hui-letter-spacing-small)] [line-height:var(--hui-line-height-small)] hover:bg-[var(--hui-color-background-neutral-secondary-hover)] focus-visible:[outline:var(--hui-focus-ring)]",
         className
       )}
       {...props}
@@ -508,7 +510,7 @@ function StreamingFollowUps({
               type="button"
               onClick={() => onSelect(prompt)}
               className={cn(
-                "group/follow-up flex min-h-10 w-full cursor-pointer items-center gap-[var(--hui-space-3)] rounded-none border-0 bg-transparent px-0 py-[var(--hui-space-2)] text-left text-[var(--hui-color-foreground-base-secondary)] [font-size:var(--hui-font-size-regular)] [line-height:var(--hui-line-height-regular)] hover:text-[var(--hui-color-foreground-base-primary)]",
+                "group/follow-up flex min-h-11 w-full cursor-pointer items-center gap-[var(--hui-space-3)] rounded-none border-0 bg-transparent px-0 py-[var(--hui-space-2)] text-start text-[var(--hui-color-foreground-base-secondary)] [font-size:var(--hui-font-size-regular)] [line-height:var(--hui-line-height-regular)] hover:text-[var(--hui-color-foreground-base-primary)]",
                 interactive,
                 "hover:bg-transparent"
               )}
@@ -517,7 +519,7 @@ function StreamingFollowUps({
                 aria-hidden="true"
                 className="size-3.5 shrink-0 text-[var(--hui-color-foreground-base-tertiary)]"
               />
-              <span className="min-w-0 break-words">{prompt}</span>
+              <span className="min-w-0 [overflow-wrap:anywhere]">{prompt}</span>
             </button>
           </li>
         ))}

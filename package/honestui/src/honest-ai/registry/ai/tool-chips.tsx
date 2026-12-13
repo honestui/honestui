@@ -150,6 +150,7 @@ function ToolChips({
 
   return (
     <div
+      data-hui-ai=""
       data-slot="tool-chips"
       className={cn(
         "flex w-full min-w-0 flex-col text-[var(--hui-color-foreground-base-primary)]",
@@ -162,7 +163,7 @@ function ToolChips({
         <CollapsibleTrigger
           data-slot="tool-chips-trigger"
           className={cn(
-            "group/summary -mx-[var(--hui-space-2)] flex w-fit max-w-full items-center gap-[var(--hui-space-2)] rounded-[var(--hui-radius-2)] px-[var(--hui-space-2)] py-[var(--hui-space-2)] text-left text-[var(--hui-color-foreground-base-secondary)]",
+            "group/summary -mx-[var(--hui-space-2)] flex w-fit max-w-full items-center gap-[var(--hui-space-2)] rounded-[var(--hui-radius-2)] px-[var(--hui-space-2)] py-[var(--hui-space-2)] text-start text-[var(--hui-color-foreground-base-secondary)]",
             interactiveRow
           )}
         >
@@ -172,7 +173,7 @@ function ToolChips({
             className="size-3.5 shrink-0 text-[var(--hui-color-foreground-base-tertiary)] motion-safe:transition-transform motion-safe:duration-200 group-data-panel-open/summary:rotate-180"
           />
         </CollapsibleTrigger>
-        <CollapsiblePanel>
+        <CollapsiblePanel className="text-[var(--hui-color-foreground-base-primary)]">
           <ul
             role="list"
             data-slot="tool-chips-calls"
@@ -220,7 +221,7 @@ function ToolCallRow({ call, labels }: { call: ToolCall; labels: ToolChipsLabels
       <span
         aria-hidden="true"
         className={cn(
-          "flex size-4 shrink-0 items-center justify-center [&_svg]:size-3.5",
+          "flex size-6 shrink-0 items-center justify-center rounded-[var(--hui-radius-1)] bg-[var(--hui-color-background-neutral-primary)] [&_svg]:size-3.5",
           status === "error"
             ? "text-[var(--hui-color-foreground-danger-primary)]"
             : "text-[var(--hui-color-foreground-base-secondary)]"
@@ -235,7 +236,7 @@ function ToolCallRow({ call, labels }: { call: ToolCall; labels: ToolChipsLabels
           (call.icon ?? <CircleCheckIcon strokeWidth={1.5} strokeLinecap="round" />)
         )}
       </span>
-      <span className="shrink-0 [font-weight:var(--hui-font-weight-medium)]">
+      <span className="min-w-0 [overflow-wrap:anywhere] [font-weight:var(--hui-font-weight-semibold)]">
         {call.label}
         {status !== "done" && (
           <span className="sr-only"> ({status === "running" ? labels.running : labels.failed})</span>
@@ -257,7 +258,7 @@ function ToolCallRow({ call, labels }: { call: ToolCall; labels: ToolChipsLabels
   )
 
   const rowLayout =
-    "flex w-full min-w-0 items-center gap-[var(--hui-space-3)] rounded-[var(--hui-radius-2)] px-[var(--hui-space-2)] py-[var(--hui-space-2)] text-left"
+    "flex w-full min-w-0 items-center gap-[var(--hui-space-3)] rounded-[var(--hui-radius-2)] px-[var(--hui-space-2)] py-[var(--hui-space-2)] text-start"
 
   if (!hasOutput) {
     return (
@@ -270,14 +271,14 @@ function ToolCallRow({ call, labels }: { call: ToolCall; labels: ToolChipsLabels
   return (
     <li data-slot="tool-call" data-status={status} className={cn("min-w-0", rowEnter)}>
       <Collapsible>
-        <CollapsibleTrigger className={cn("group/call", rowLayout, interactiveRow)}>
+        <CollapsibleTrigger className={cn("group/call [font-weight:var(--hui-font-weight-regular)]", rowLayout, interactiveRow)}>
           {summary}
           <ChevronDownIcon
             aria-hidden="true"
             className="size-3.5 shrink-0 text-[var(--hui-color-foreground-base-tertiary)] motion-safe:transition-transform motion-safe:duration-200 group-data-panel-open/call:rotate-180"
           />
         </CollapsibleTrigger>
-        <CollapsiblePanel>
+        <CollapsiblePanel className="text-[var(--hui-color-foreground-base-primary)]">
           <ToolLines
             lines={call.output ?? []}
             isCode={call.outputIsCode}
@@ -325,7 +326,7 @@ function ToolLines({
 
 function FileChangeChip({ change, labels }: { change: FileChange; labels: ToolChipsLabels }) {
   const chipLayout = cn(
-    "inline-flex h-[var(--hui-space-9)] max-w-full items-center gap-[var(--hui-space-3)] rounded-[var(--hui-radius-2)] border-[0.5px] border-[var(--hui-color-border-base-primary)] bg-[var(--hui-color-background-base-primary)] px-[var(--hui-space-4)] text-[var(--hui-color-foreground-base-primary)] shadow-[var(--hui-shadow-feather)] [line-height:var(--hui-line-height-mono-small)]",
+    "inline-flex h-[var(--hui-space-9)] max-w-full items-center gap-[var(--hui-space-3)] rounded-[var(--hui-radius-2)] shadow-[var(--hui-shadow-feather)] border-[0.5px] border-[var(--hui-color-border-base-secondary)] bg-[var(--hui-color-background-panel,var(--hui-color-background-base-primary))] px-[var(--hui-space-4)] text-[var(--hui-color-foreground-base-primary)] shadow-[var(--hui-shadow-soft)] [line-height:var(--hui-line-height-mono-small)]",
     codeText
   )
   const counts = (

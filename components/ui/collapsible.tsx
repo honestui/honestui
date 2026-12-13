@@ -16,6 +16,7 @@ function CollapsibleTrigger({
     <CollapsiblePrimitive.Trigger
       data-slot="collapsible-trigger"
       className={cn(
+        !props.render && "inline-flex items-center gap-2 text-start text-[var(--hui-color-foreground-base-primary)] [font-size:var(--hui-font-size-control,14px)] [font-weight:var(--hui-font-weight-semibold)] [line-height:var(--hui-line-height-regular)] hover:text-[var(--hui-color-foreground-accent-primary)] data-disabled:cursor-not-allowed data-disabled:text-[var(--hui-color-foreground-base-tertiary)]",
         "cursor-pointer rounded-[var(--hui-radius-1)] outline-none focus-visible:[outline:var(--hui-focus-ring)] focus-visible:outline-offset-[var(--hui-focus-ring-offset-accent)]",
         className
       )}
@@ -32,7 +33,7 @@ function CollapsiblePanel({
     <CollapsiblePrimitive.Panel
       data-slot="collapsible-panel"
       className={cn(
-        "h-(--collapsible-panel-height) overflow-hidden motion-safe:[transition:height_var(--hui-duration-normal)_var(--hui-ease-out)] data-ending-style:h-0 data-starting-style:h-0",
+        "h-(--collapsible-panel-height) overflow-hidden text-[var(--hui-color-foreground-base-secondary)] [font-size:var(--hui-font-size-regular)] [line-height:var(--hui-line-height-regular)] motion-safe:[transition:height_var(--hui-duration-normal)_var(--hui-ease-out)] data-ending-style:h-0 data-starting-style:h-0",
         className
       )}
       {...props}

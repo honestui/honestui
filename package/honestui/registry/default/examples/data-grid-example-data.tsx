@@ -69,6 +69,8 @@ const statusDot = {
   Inactive: "bg-[var(--hui-color-foreground-base-tertiary)]",
 } as const
 
+const userColors = ["indigo", "mint", "orange", "iris", "sky"] as const
+
 function initials(name: string) {
   return name
     .split(" ")
@@ -139,7 +141,11 @@ export function getGridUserColumns(actions?: {
       priority: "primary",
       cell: ({ row }) => (
         <div className="flex items-center gap-[var(--hui-space-4)]">
-          <Avatar size="3">
+          <Avatar
+            size="3"
+            variant="soft"
+            color={userColors[row.original.name.charCodeAt(0) % userColors.length]}
+          >
             <AvatarFallback>{initials(row.original.name)}</AvatarFallback>
           </Avatar>
           <span className="font-medium text-[var(--hui-color-foreground-base-primary)]">

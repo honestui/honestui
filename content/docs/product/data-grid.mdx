@@ -315,7 +315,7 @@ The built-in export stops text that starts with `=`, `+`, `-`, or `@` from runni
 | `columnVisibility` | `boolean \| VisibilityState` | `false` | Adds the Columns menu, or controls visibility. |
 | `columnResize` | `boolean` | `false` | Adds resize handles. |
 | `columnReorder` | `boolean` | `false` | Adds drag to reorder and the Move commands. |
-| `columnPinning` | `boolean \| ColumnPinningState` | `false` | Allows columns pinned to the left or right. |
+| `columnPinning` | `boolean \| ColumnPinningState` | `false` | Pins columns at either edge. When less than 144px would remain for scrolling, the grid temporarily lets all columns scroll. |
 | `stickyHeader` | `boolean` | `false` | Keeps headers visible while the grid scrolls. |
 | `keyboardNavigation` | `boolean` | `false` | Adds cell focus and arrow keys. |
 | `virtualize` | `boolean \| { estimateSize?, overscan? }` | `false` | Renders only the rows in view. |
@@ -362,7 +362,7 @@ Pass a value and its callback together.
 | `resizable` / `reorderable` / `pinnable` | `boolean` | `true` | Allows each change when the grid turns it on. |
 | `editable` | `boolean` | `false` | Opens an editor on double-click or Enter. Needs `onCellEdit`. |
 | `edit` | `(editorProps) => ReactNode` | Text input | Your own editor. |
-| `hideBelow` | `"sm" \| "md" \| "lg"` | None | Hides the column on smaller screens. |
+| `hideBelow` | `"sm" \| "md" \| "lg"` | None | Hides the column below the 40rem, 48rem, or 64rem screen breakpoint. Hidden columns take up no scroll space and arrow keys skip them. |
 | `cell` | TanStack cell renderer | The value | Custom cell content. |
 
 ### Parts

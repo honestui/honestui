@@ -3,7 +3,7 @@
 import { GridPattern } from "@/registry/default/animated/grid-pattern";
 
 const tile =
-  "relative flex h-40 items-center justify-center overflow-hidden rounded-xl border border-border bg-card";
+  "relative flex h-40 items-center justify-center overflow-hidden rounded-2xl border border-border bg-card shadow-[var(--hui-shadow-soft)]";
 
 export default function GridPatternStyles() {
   return (

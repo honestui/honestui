@@ -9,7 +9,7 @@ lastModified: "2026-11-04"
 
 ## Overview
 
-Code View shows code an agent wrote, or the lines it changed, in a compact panel with a copy button. Long lines scroll sideways instead of wrapping.
+Code View shows code an agent wrote, or the lines it changed, in a compact panel with a copy button. Press Wrap lines to switch between horizontal scrolling and wrapping. The example starts with wrapping on.
 
 For code inside a written reply, use [Prose Code Block](/docs/ai/prose-code-block). For command output, use [Terminal Output](/docs/ai/terminal-output).
 
@@ -90,11 +90,15 @@ CSS and JSON from their file names, shell commands from `language`, and plain te
 
 ### With your own actions
 
-`actions` places your controls before Copy. The lines here are long, so the block scrolls sideways and fades at the edge until you reach the end.
+`actions` places your controls before Wrap lines and Copy. The lines here are long, so the block scrolls sideways and fades at the edge until you reach the end.
 
 <ComponentPreview name="code-view-actions" previewClassName="h-auto min-h-[220px]" />
 
 ## Behavior
+
+### Long lines
+
+Use `defaultWrap` to start with wrapping on. A wrapped line keeps its number, syntax colors, and diff marker. Copy still returns the original line breaks. Pass `wrap` and `onWrapChange` to share a setting across files. In embedded mode, use `wrap` with your own toggle.
 
 ### Copy
 
@@ -112,9 +116,9 @@ Copy announces "Copied" or "Copy failed" through a polite status. Diff counts ar
 
 | Key | Action |
 | --- | --- |
-| <kbd>Tab</kbd> | Move to your actions, then Copy, then the code when it scrolls |
+| <kbd>Tab</kbd> | Move to your actions, then Wrap lines and Copy, then the code when it scrolls |
 | Arrow keys | Scroll the focused code |
-| <kbd>Enter</kbd> or <kbd>Space</kbd> | Copy |
+| <kbd>Enter</kbd> or <kbd>Space</kbd> | Toggle wrapping or copy the file |
 
 ## API reference
 
@@ -129,10 +133,13 @@ Accepts native figure props beyond those listed.
 | `diff` | `CodeDiffLine[]` | None | A unified diff. |
 | `language` | string | The file name's extension | The language to color, such as `"ts"`. `"plaintext"` turns colors off. |
 | `renderLine` | `(text: string, index: number) => ReactNode` | None | Colors one line with your own highlighter, in place of the built-in one. `index` counts the listed lines from zero. |
-| `actions` | ReactNode | None | Controls for the header, placed before Copy. |
+| `wrap` | boolean | Uncontrolled | Wrap long lines, including in embedded mode. |
+| `defaultWrap` | boolean | `false` | Initial wrapping for an uncontrolled view. |
+| `onWrapChange` | `(wrap: boolean) => void` | None | Called when the reader toggles wrapping. |
+| `actions` | ReactNode | None | Controls before Wrap lines and Copy. |
 | `onCopy` | `(text: string) => void` | None | Runs after the text reaches the clipboard. |
 | `embedded` | boolean | `false` | Drops the frame and the header, including Copy. |
-| `labels` | `Partial<CodeViewLabels>` | English | Copy states and the names read for counts. |
+| `labels` | `Partial<CodeViewLabels>` | English | The wrap toggle, copy states, and names read for counts. |
 
 ### Types
 

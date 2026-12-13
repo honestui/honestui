@@ -1,5 +1,6 @@
 "use client";
 
+import { ShaderContainerStyle } from "./shader-container";
 import React, { useRef } from "react";
 import {
   CORE_UNIFORMS,
@@ -75,6 +76,14 @@ vec3 sampleBlock(vec2 frag, float size, float split) {
   vec2 uv = block / uResolution;
   vec2 offset = vec2(split / uResolution.x, 0.0);
   float t = uTime * uSpeed;
+  // A single center texel aliases fine patterns and text. Average a small
+  // footprint inside each photo block, leaving the 1px reveal sharp.
+  if (uHasImage > 0.5 && size > 2.0 && split == 0.0) {
+    vec2 q = vec2(size * 0.24) / uResolution;
+    return 0.25 * (sampleSource(uv + q, t).rgb + sampleSource(uv - q, t).rgb
+                 + sampleSource(uv + vec2(q.x, -q.y), t).rgb
+                 + sampleSource(uv + vec2(-q.x, q.y), t).rgb);
+  }
   float r = sampleSource(uv + offset, t).r;
   float g = sampleSource(uv, t).g;
   float b = sampleSource(uv - offset, t).b;
@@ -179,6 +188,7 @@ export function Pixelate({
       ref={containerRef}
       className={effectContainerClass(className, "bg-neutral-950")}
     >
+      <ShaderContainerStyle />
       {src ? (
         <img
           src={src}

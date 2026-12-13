@@ -176,7 +176,7 @@ function ActionStatus({ action, labels: labelsProp, className, ...props }: Actio
       tabIndex={-1}
       className={cn(
         // A hairline status bar while there is something to say; nothing at all while idle.
-        "flex min-h-11 w-full min-w-0 flex-wrap items-center gap-x-[var(--hui-space-4)] gap-y-[var(--hui-space-2)] rounded-[var(--hui-radius-2)] border-[0.5px] border-[var(--hui-color-border-base-primary)] bg-[var(--hui-color-background-base-primary)] py-[6px] ps-[var(--hui-space-4)] pe-[6px] text-[var(--hui-color-foreground-base-primary)] outline-none focus-visible:[outline:var(--hui-focus-ring)]",
+        "flex min-h-11 w-full min-w-0 flex-wrap items-center gap-x-[var(--hui-space-4)] gap-y-[var(--hui-space-2)] rounded-[var(--hui-radius-3)] shadow-[var(--hui-shadow-soft)] border-[0.5px] border-[var(--hui-color-border-base-secondary)] bg-[var(--hui-color-background-base-primary)] py-[6px] ps-[var(--hui-space-4)] pe-[6px] text-[var(--hui-color-foreground-base-primary)] outline-none focus-visible:[outline:var(--hui-focus-ring)]",
         "data-[phase=idle]:min-h-0 data-[phase=idle]:border-0 data-[phase=idle]:p-0",
         bodyText,
         className

@@ -86,7 +86,9 @@ Gray bars hold the space while data arrives.
 
 ## Accessibility
 
-By default a screen reader hears every step with its count and share of the first step. The tooltip and bar clicks need a pointer, so keep important numbers in `Labels` or nearby text and provide another control for `onStageClick`.
+By default a screen reader hears every step with its count and share of the first step. Keep important numbers in `Labels` or nearby text and provide another control for `onStageClick`.
+
+With a tooltip, Tab focuses the plot. Use the arrow keys to inspect values, Home and End to jump to the first and last, and Escape to close the tooltip. Screen readers announce the formatted value.
 
 ## API reference
 
@@ -137,7 +139,7 @@ By default a screen reader hears every step with its count and share of the firs
   <ApiRow name="variant" type='"stepped" | "tapered"' default='"stepped"'>
     Bars on a shared baseline, or the classic narrowing funnel shape.
   </ApiRow>
-  <ApiRow name="radius" type="number" default="2">
+  <ApiRow name="radius" type="number" default="3">
     Bar corner radius in pixels. Applies to the stepped variant.
   </ApiRow>
   <ApiRow name="showDropOff" type="boolean" default="true">

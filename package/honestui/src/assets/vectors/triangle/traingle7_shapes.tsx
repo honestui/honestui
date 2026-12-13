@@ -7,7 +7,9 @@ export interface Traingle7ShapesProps extends React.SVGProps<SVGSVGElement> {
 }
 
 export const Traingle7Shapes = React.forwardRef<SVGSVGElement, Traingle7ShapesProps>(
-  ({ size = 24, className = '', ...props }, ref) => (
+  ({ size = 24, className = '', ...props }, ref) => {
+    const uid = React.useId();
+    return (
     <svg
       ref={ref}
       width={size}
@@ -18,16 +20,17 @@ export const Traingle7Shapes = React.forwardRef<SVGSVGElement, Traingle7ShapesPr
       xmlns="http://www.w3.org/2000/svg" 
       {...props}
     >
-      <g clipPath="url(#clip0_2068_223)">
+      <g clipPath={`url(#${uid}-clip0_2068_223)`}>
 <path d="M-0.000373094 0L12.0002 12.0002L-0.000427246 24.0004H24.0009L12.0002 12.0002L24.0009 2.09819e-06L-0.000373094 0Z" fill="currentColor"/>
 </g>
 <defs>
-<clipPath id="clip0_2068_223">
+<clipPath id={`${uid}-clip0_2068_223`}>
 <rect width="24" height="24" fill="currentColor"/>
 </clipPath>
 </defs>
     </svg>
-  )
+    );
+  }
 );
 
 Traingle7Shapes.displayName = "Traingle7Shapes";

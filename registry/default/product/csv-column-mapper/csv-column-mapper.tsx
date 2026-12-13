@@ -177,19 +177,19 @@ function CsvColumnMapper({
       data-slot="csv-column-mapper"
       aria-labelledby={props["aria-label"] ? undefined : titleId}
       className={cn(
-        "@container flex w-full min-w-0 flex-col overflow-hidden rounded-[var(--hui-radius-2)] border-[0.5px] border-[var(--hui-color-border-base-secondary)] bg-[var(--hui-color-background-base-primary)]",
+        "@container flex w-full min-w-0 flex-col overflow-hidden rounded-[var(--hui-radius-3)] border-[0.5px] border-[var(--hui-color-border-base-secondary)] bg-[var(--hui-color-background-base-primary)] shadow-[var(--hui-shadow-soft)]",
         className
       )}
       {...props}
     >
       <div
         data-slot="csv-column-mapper-header"
-        className="flex min-h-12 flex-wrap items-center justify-between gap-x-[var(--hui-space-4)] gap-y-[var(--hui-space-1)] border-b-[0.5px] border-[var(--hui-color-border-base-primary)] px-[var(--hui-space-5)] py-[var(--hui-space-3)]"
+        className="relative flex min-h-12 flex-wrap items-center justify-between gap-x-[var(--hui-space-4)] gap-y-[var(--hui-space-1)] border-b-[0.5px] border-[var(--hui-color-border-base-primary)] px-[var(--hui-space-5)] py-[var(--hui-space-3)]"
       >
         <p
           id={titleId}
           className={cn(
-            "m-0 text-[var(--hui-color-foreground-base-primary)] [font-weight:var(--hui-font-weight-medium)]",
+            "m-0 text-[var(--hui-color-foreground-base-primary)] [font-weight:var(--hui-font-weight-semibold)]",
             regularText
           )}
         >
@@ -202,6 +202,11 @@ function CsvColumnMapper({
         >
           {labels.summary({ mapped: mappedCount, columns: headers.length, rows: rows.length })}
         </p>
+        <span
+          aria-hidden="true"
+          className="absolute start-0 bottom-0 h-0.5 rounded-full bg-[var(--hui-color-background-accent-emphasis)] motion-safe:transition-[width]"
+          style={{ width: `${(mappedCount / Math.max(1, headers.length)) * 100}%` }}
+        />
       </div>
 
       <div
@@ -232,7 +237,7 @@ function CsvColumnMapper({
       </div>
 
       <Table data-slot="csv-column-mapper-table" className="table-fixed">
-        <TableHeader className="static bg-[var(--hui-color-background-base-secondary)]">
+        <TableHeader className="static bg-[var(--hui-color-background-base-secondary)] @max-sm:sr-only">
           <TableRow className="bg-[var(--hui-color-background-base-secondary)]">
             <TableHead scope="col" className={cn("ps-[var(--hui-space-5)] pe-[var(--hui-space-3)]", headText, smallText)}>
               {labels.columnHeading}
@@ -295,7 +300,7 @@ function Samples({ profile, labels }: { profile: CsvColumnProfile; labels: CsvCo
     <span
       data-slot="csv-column-mapper-samples"
       title={text || undefined}
-      className={cn("block min-w-0 truncate text-[var(--hui-color-foreground-base-secondary)]", smallText)}
+      className={cn("block min-w-0 truncate text-[var(--hui-color-foreground-base-secondary)] @max-sm:line-clamp-2 @max-sm:whitespace-normal @max-sm:[overflow-wrap:anywhere]", smallText)}
     >
       {text || labels.noSamples}
     </span>
@@ -360,14 +365,15 @@ function MapperRow({
   return (
     <TableRow
       data-slot="csv-column-mapper-row"
+      className="@max-sm:grid @max-sm:grid-cols-1 @max-sm:gap-2 @max-sm:border-b @max-sm:p-3 @max-sm:last:border-b-0 @max-sm:[&>td]:border-0 @max-sm:[&>td]:p-0"
       data-skipped={field ? undefined : ""}
       data-mismatch={mismatch ? "" : undefined}
     >
       <TableCell className="py-[var(--hui-space-4)] ps-[var(--hui-space-5)] pe-[var(--hui-space-3)] align-top whitespace-normal">
-        <span className="flex min-w-0 flex-col gap-[var(--hui-space-1)]">
+        <span className="flex min-w-0 flex-col gap-[var(--hui-space-1)] @max-sm:flex-row @max-sm:flex-wrap @max-sm:items-baseline @max-sm:gap-x-2">
           <span
             className={cn(
-              "truncate [font-weight:var(--hui-font-weight-medium)]",
+              "truncate [font-weight:var(--hui-font-weight-semibold)] @max-sm:whitespace-normal @max-sm:[overflow-wrap:anywhere]",
               field
                 ? "text-[var(--hui-color-foreground-base-primary)]"
                 : "text-[var(--hui-color-foreground-base-secondary)]",
@@ -380,7 +386,7 @@ function MapperRow({
           <span className={cn("text-[var(--hui-color-foreground-base-secondary)]", smallText)}>
             {labels.columnMeta({ type: typeName, empty: profile.emptyCount })}
           </span>
-          <span className="@2xl:hidden">
+          <span className="min-w-0 @max-sm:w-full @2xl:hidden">
             <Samples profile={profile} labels={labels} />
           </span>
         </span>
@@ -388,7 +394,7 @@ function MapperRow({
       <TableCell className={cn("hidden px-[var(--hui-space-3)] py-[var(--hui-space-4)] align-top whitespace-normal @2xl:table-cell", smallText)}>
         <Samples profile={profile} labels={labels} />
       </TableCell>
-      <TableCell className="px-0 py-[var(--hui-space-4)] text-center align-top" aria-hidden="true">
+      <TableCell className="px-0 py-[var(--hui-space-4)] text-center align-top @max-sm:hidden" aria-hidden="true">
         <ArrowRightIcon
           className={cn(
             "mt-[9px] size-3.5 rtl:rotate-180",
@@ -438,6 +444,7 @@ function MapperRow({
               data-slot="csv-column-mapper-hint"
               className={cn(
                 "flex items-start gap-[var(--hui-space-2)] px-[var(--hui-space-1)] text-[var(--hui-color-foreground-base-secondary)]",
+                mismatch && "rounded-[var(--hui-radius-1)] bg-[var(--hui-color-background-attention-primary)] px-2 py-1 text-[var(--hui-color-foreground-base-primary)]",
                 smallText
               )}
             >

@@ -1,4 +1,6 @@
-import { Badge } from "@/registry/default/ui/badge";
+import { ChartBar, Code, Database, Monitor, ShieldCheck, Smartphone } from "honestui/icons"
+
+import { Badge } from "@/registry/default/ui/badge"
 import {
   Table,
   TableBody,
@@ -9,138 +11,93 @@ import {
   TableHeader,
   TableRow,
   TableSectionHeader,
-} from "@/registry/default/ui/table";
+} from "@/registry/default/ui/table"
+
+const groups = [
+  {
+    title: "Active projects",
+    projects: [
+      { name: "Website redesign", icon: Monitor, team: "Frontend", payment: "Paid", budget: 12500 },
+      { name: "Mobile app", icon: Smartphone, team: "Mobile", payment: "Unpaid", budget: 8750 },
+      { name: "API integration", icon: Code, team: "Backend", payment: "Pending", budget: 5200 },
+    ],
+  },
+  {
+    title: "Completed projects",
+    projects: [
+      { name: "Database migration", icon: Database, team: "DevOps", payment: "Paid", budget: 3800 },
+      { name: "User dashboard", icon: ChartBar, team: "UX", payment: "Paid", budget: 7200 },
+      { name: "Security audit", icon: ShieldCheck, team: "Security", payment: "Failed", budget: 2100 },
+    ],
+  },
+] as const
+
+const statuses = {
+  Paid: "success",
+  Unpaid: "secondary",
+  Pending: "warning",
+  Failed: "error",
+} as const
+
+const dollars = new Intl.NumberFormat("en-US", {
+  style: "currency",
+  currency: "USD",
+  maximumFractionDigits: 0,
+})
 
 export default function TableDemo() {
+  const total = groups.reduce(
+    (sum, group) => sum + group.projects.reduce((subtotal, project) => subtotal + project.budget, 0),
+    0
+  )
+
   return (
-    <div className="w-full min-w-0 max-w-4xl">
-      <Table>
-        <TableCaption>Project budgets this quarter</TableCaption>
+    <div className="@container w-full min-w-0 max-w-4xl">
+      <Table
+        className="[--hui-density-cell-padding-inline:0.375rem] @sm:[--hui-density-cell-padding-inline:1rem]"
+        containerClassName="rounded-[var(--hui-radius-3)] border shadow-[var(--hui-shadow-feather)]"
+      >
+        <TableCaption className="sr-only">Project budgets this quarter</TableCaption>
         <TableHeader>
           <TableRow>
             <TableHead scope="col">Project</TableHead>
             <TableHead scope="col">Payment</TableHead>
-            <TableHead scope="col">Team</TableHead>
-            <TableHead className="text-end" scope="col">
-              Budget
-            </TableHead>
+            <TableHead className="text-end" scope="col">Budget</TableHead>
           </TableRow>
         </TableHeader>
-        <TableBody>
-          <TableSectionHeader>
-            <TableHead colSpan={4} scope="colgroup">
-              Active projects
-            </TableHead>
-          </TableSectionHeader>
-          <TableRow>
-            <TableHead className="font-medium text-foreground" scope="row">
-              Website redesign
-            </TableHead>
-            <TableCell>
-              <Badge variant="outline">
-                <span
-                  className="size-1.5 rounded-full bg-emerald-500"
-                  aria-hidden="true"
-                />
-                Paid
-              </Badge>
-            </TableCell>
-            <TableCell>Frontend</TableCell>
-            <TableCell className="text-end tabular-nums">$12,500</TableCell>
-          </TableRow>
-          <TableRow>
-            <TableHead className="font-medium text-foreground" scope="row">
-              Mobile app
-            </TableHead>
-            <TableCell>
-              <Badge variant="outline">
-                <span
-                  className="size-1.5 rounded-full bg-muted-foreground/64"
-                  aria-hidden="true"
-                />
-                Unpaid
-              </Badge>
-            </TableCell>
-            <TableCell>Mobile</TableCell>
-            <TableCell className="text-end tabular-nums">$8,750</TableCell>
-          </TableRow>
-          <TableRow>
-            <TableHead className="font-medium text-foreground" scope="row">
-              API integration
-            </TableHead>
-            <TableCell>
-              <Badge variant="outline">
-                <span
-                  className="size-1.5 rounded-full bg-amber-500"
-                  aria-hidden="true"
-                />
-                Pending
-              </Badge>
-            </TableCell>
-            <TableCell>Backend</TableCell>
-            <TableCell className="text-end tabular-nums">$5,200</TableCell>
-          </TableRow>
-          <TableSectionHeader>
-            <TableHead colSpan={4} scope="colgroup">
-              Completed projects
-            </TableHead>
-          </TableSectionHeader>
-          <TableRow>
-            <TableHead className="font-medium text-foreground" scope="row">
-              Database migration
-            </TableHead>
-            <TableCell>
-              <Badge variant="outline">
-                <span
-                  className="size-1.5 rounded-full bg-emerald-500"
-                  aria-hidden="true"
-                />
-                Paid
-              </Badge>
-            </TableCell>
-            <TableCell>DevOps</TableCell>
-            <TableCell className="text-end tabular-nums">$3,800</TableCell>
-          </TableRow>
-          <TableRow>
-            <TableHead className="font-medium text-foreground" scope="row">
-              User dashboard
-            </TableHead>
-            <TableCell>
-              <Badge variant="outline">
-                <span
-                  className="size-1.5 rounded-full bg-emerald-500"
-                  aria-hidden="true"
-                />
-                Paid
-              </Badge>
-            </TableCell>
-            <TableCell>UX</TableCell>
-            <TableCell className="text-end tabular-nums">$7,200</TableCell>
-          </TableRow>
-          <TableRow>
-            <TableHead className="font-medium text-foreground" scope="row">
-              Security audit
-            </TableHead>
-            <TableCell>
-              <Badge variant="outline">
-                <span
-                  className="size-1.5 rounded-full bg-red-500"
-                  aria-hidden="true"
-                />
-                Failed
-              </Badge>
-            </TableCell>
-            <TableCell>Security</TableCell>
-            <TableCell className="text-end tabular-nums">$2,100</TableCell>
-          </TableRow>
-        </TableBody>
+        {groups.map(({ title, projects }) => (
+          <TableBody key={title}>
+            <TableSectionHeader>
+              <TableHead colSpan={3} scope="rowgroup">{title}</TableHead>
+            </TableSectionHeader>
+            {projects.map(({ name, icon: Icon, team, payment, budget }) => (
+              <TableRow key={name}>
+                <TableHead scope="row">
+                  <div className="flex items-center gap-3">
+                    <span className="hidden size-8 shrink-0 place-items-center rounded-[var(--hui-radius-2)] border bg-background @sm:grid">
+                      <Icon aria-hidden="true" className="size-4" />
+                    </span>
+                    <span className="min-w-0 [overflow-wrap:anywhere]">
+                      <span className="block text-foreground">{name}</span>
+                      <span className="text-xs font-normal">{team}</span>
+                    </span>
+                  </div>
+                </TableHead>
+                <TableCell>
+                  <Badge variant={statuses[payment]} dot>{payment}</Badge>
+                </TableCell>
+                <TableCell className="text-end whitespace-nowrap tabular-nums">{dollars.format(budget)}</TableCell>
+              </TableRow>
+            ))}
+          </TableBody>
+        ))}
         <TableFooter>
           <TableRow>
-            <TableCell colSpan={3}>Total budget</TableCell>
-            <TableCell className="text-end tabular-nums font-medium">$39,550</TableCell>
+            <TableCell colSpan={2}>Total budget</TableCell>
+            <TableCell className="text-end font-medium whitespace-nowrap tabular-nums">{dollars.format(total)}</TableCell>
           </TableRow>
         </TableFooter>
       </Table>
     </div>
-  );
+  )
 }

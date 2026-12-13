@@ -118,7 +118,7 @@ A new conversation, with a line that says what to ask.
 
 ### Scrolling
 
-When a message is added, the thread scrolls to it. If the person has scrolled up to read, the thread leaves their position alone until they return to the end.
+When a message is added, the thread scrolls to it. If the person has scrolled up to read, the thread leaves their position alone until they return to the end. The **Jump to latest** button takes them back and puts keyboard focus on the log.
 
 ### Attachments
 
@@ -163,6 +163,7 @@ Accepts native div props beyond those listed. Its children are the messages.
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
 | `label` | string | Required | Names the conversation. |
+| `jumpToLatestLabel` | string | Jump to latest | Names the control that returns to the newest message. |
 | `emptyMessage` | ReactNode | None | Shown while there are no messages. |
 | `footer` | ReactNode | None | Fixed under the messages. |
 
@@ -174,6 +175,7 @@ Accepts native div props beyond those listed.
 | --- | --- | --- | --- |
 | `role` | `"user" \| "assistant"` | Required | Sets the message's layout. |
 | `author` | string | Required | Who is speaking. |
+| `avatar` | ReactNode | None | Decorative mark beside the assistant name. |
 | `hideAuthor` | boolean | `false` | Hides the author and `meta` from view. Both are still read aloud. |
 | `meta` | string | None | A short note beside the author. |
 | `attachments` | `ChatAttachment[]` | None | The files sent with the message. |

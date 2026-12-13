@@ -32,7 +32,7 @@ const defaults: DotGridSettings = {
   dotSize: 2,
   shape: "circle",
   color: "currentColor",
-  opacity: 0.35,
+  opacity: 0.52,
   wave: 0.4,
   twinkle: 0,
   speed: 1,

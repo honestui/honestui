@@ -7,7 +7,9 @@ export interface Moon7ShapesProps extends React.SVGProps<SVGSVGElement> {
 }
 
 export const Moon7Shapes = React.forwardRef<SVGSVGElement, Moon7ShapesProps>(
-  ({ size = 24, className = '', ...props }, ref) => (
+  ({ size = 24, className = '', ...props }, ref) => {
+    const uid = React.useId();
+    return (
     <svg
       ref={ref}
       width={size}
@@ -18,7 +20,7 @@ export const Moon7Shapes = React.forwardRef<SVGSVGElement, Moon7ShapesProps>(
       xmlns="http://www.w3.org/2000/svg" 
       {...props}
     >
-      <g clipPath="url(#clip0_2068_392)">
+      <g clipPath={`url(#${uid}-clip0_2068_392)`}>
 <path d="M22.1006 12C22.4681 12.9028 22.6323 13.9058 22.5699 14.9455C22.4556 16.8532 21.588 18.7283 20.1581 20.1581C18.7283 21.588 16.8532 22.4555 14.9455 22.5699C13.9058 22.6323 12.9028 22.4681 12 22.1006L22.1006 12Z" fill="currentColor"/>
 <path d="M12 1.89943C11.0972 1.53187 10.0942 1.36772 9.05449 1.43006C7.14675 1.54444 5.27171 2.41199 3.84186 3.84185C2.412 5.27171 1.54445 7.14675 1.43007 9.05448C1.36773 10.0942 1.53188 11.0972 1.89944 12L12 1.89943Z" fill="currentColor"/>
 <path d="M7.3382 0.345501C6.70832 0.086147 6.00944 -0.0319846 5.28587 0.00741554C3.95823 0.0797098 2.65625 0.676443 1.66635 1.66635C0.676451 2.65625 0.0797171 3.95823 0.007424 5.28586C-0.031976 6.00943 0.0861566 6.70831 0.345509 7.3382L7.3382 0.345501Z" fill="currentColor"/>
@@ -30,12 +32,13 @@ export const Moon7Shapes = React.forwardRef<SVGSVGElement, Moon7ShapesProps>(
 <path d="M17.0503 6.94971C19.8395 9.73891 19.8395 14.2611 17.0503 17.0503C14.2611 19.8395 9.73892 19.8395 6.94972 17.0503C4.16053 14.2611 4.16053 9.73891 6.94972 6.94971C9.73892 4.16052 14.2611 4.16052 17.0503 6.94971Z" fill="currentColor"/>
 </g>
 <defs>
-<clipPath id="clip0_2068_392">
+<clipPath id={`${uid}-clip0_2068_392`}>
 <rect width="24" height="24" fill="currentColor"/>
 </clipPath>
 </defs>
     </svg>
-  )
+    );
+  }
 );
 
 Moon7Shapes.displayName = "Moon7Shapes";

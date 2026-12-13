@@ -26,7 +26,7 @@ export function BudgetsBulletChart() {
           <span className="text-muted-foreground text-xs">Cloud spending</span>
           <div className="flex items-baseline gap-2">
             <span className="text-primary text-2xl font-semibold tracking-tight sm:text-3xl">${SPENT.toFixed(1)}k</span>
-            <span className="text-sm font-medium text-emerald-600 dark:text-emerald-500">
+            <span className="text-sm font-medium text-emerald-700 dark:text-emerald-400">
               {(((BUDGET - SPENT) / BUDGET) * 100).toFixed(1)}% under budget
             </span>
           </div>

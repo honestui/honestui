@@ -208,7 +208,7 @@ function ChangeReview({
       <section
         data-slot="change-review-root"
         className={cn(
-          "@container flex w-full min-w-0 flex-col overflow-hidden rounded-[var(--hui-radius-2)] border-[0.5px] bg-[var(--hui-color-background-base-primary)] text-[var(--hui-color-foreground-base-primary)]",
+          "@container flex w-full min-w-0 flex-col overflow-hidden rounded-[var(--hui-radius-3)] shadow-[var(--hui-shadow-soft)] border-[0.5px] border-[var(--hui-color-border-base-secondary)] bg-[var(--hui-color-background-base-primary)] text-[var(--hui-color-foreground-base-primary)]",
           hairline,
           "[&>*+*]:border-t-[0.5px] [&>*+*]:border-t-[var(--hui-color-border-base-primary)]",
           className
@@ -263,7 +263,7 @@ function ChangeReviewSummary({ className, ...props }: React.ComponentProps<"p">)
       data-slot="change-review-summary"
       role="status"
       className={cn(
-        "m-0 flex flex-wrap items-baseline gap-x-[var(--hui-space-3)] text-[var(--hui-color-foreground-base-primary)] tabular-nums [font-weight:var(--hui-font-weight-medium)]",
+        "m-0 flex flex-wrap items-baseline gap-x-[var(--hui-space-3)] text-[var(--hui-color-foreground-base-primary)] tabular-nums [font-weight:var(--hui-font-weight-semibold)]",
         labelText,
         className
       )}
@@ -311,7 +311,7 @@ function ChangeReviewFilter({ className, ...props }: React.ComponentProps<"div">
         // Forced colors removes the track and thumb fills, so draw both with system colors.
         className={cn(
           // A compact 28 × 16 switch: it filters the list, it is not the page's main control.
-          "h-4 w-7 [&>[data-slot=switch-thumb]]:size-3.5 [&>[data-slot=switch-thumb]]:group-active/switch:w-3.5",
+          "shrink-0",
           forcedColorsBorder,
           "forced-colors:box-content forced-colors:[&>span]:bg-[ButtonText]"
         )}
@@ -445,7 +445,7 @@ function Group({ node, depth }: { node: ChangeReviewGroupNode; depth: number }) 
         id={headingId}
         data-slot="change-review-group-label"
         className={cn(
-          "bg-[var(--hui-color-background-base-secondary)] px-[var(--hui-space-5)] py-[var(--hui-space-2)] [font-weight:var(--hui-font-weight-medium)]",
+          "bg-[var(--hui-color-background-base-secondary)] px-[var(--hui-space-5)] py-[var(--hui-space-2)] [font-weight:var(--hui-font-weight-semibold)]",
           secondaryText
         )}
       >
@@ -570,7 +570,7 @@ function ValueChange({
         <span className="sr-only">, {labels.now} </span>
         <span
           data-slot="change-review-after"
-          className="min-w-0 break-words text-[var(--hui-color-foreground-base-primary)] [font-weight:var(--hui-font-weight-medium)]"
+          className="min-w-0 break-words text-[var(--hui-color-foreground-base-primary)] [font-weight:var(--hui-font-weight-semibold)]"
         >
           <DisplayValue change={change} value={change.after} />
         </span>
@@ -615,7 +615,7 @@ function ListChange({ change }: { change: ChangeReviewListChange }) {
     <div className="flex min-w-0 flex-col gap-[var(--hui-space-3)]">
       <span
         data-slot="change-review-list-summary"
-        className="tabular-nums [font-weight:var(--hui-font-weight-medium)]"
+        className="tabular-nums [font-weight:var(--hui-font-weight-semibold)]"
       >
         {labels.listSummary({
           added: change.added.length,

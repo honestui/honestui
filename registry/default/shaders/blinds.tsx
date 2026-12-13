@@ -3,7 +3,7 @@
 import React, { useEffect, useRef } from 'react';
 import { Renderer, Program, Mesh, Triangle } from 'ogl';
 import { usePrefersReducedMotion } from './use-prefers-reduced-motion';
-import { ShaderContainerStyle, shaderClass } from "./shader-container";
+import { ShaderContainerStyle, shaderClass, shaderFallback } from "./shader-container";
 
 export interface GradientBlindsProps {
   className?: string;
@@ -58,7 +58,7 @@ const GradientBlinds: React.FC<GradientBlindsProps> = ({
   spotlightOpacity = 1,
   distortAmount = 0,
   shineDirection = 'left',
-  mixBlendMode = 'lighten'
+  mixBlendMode = 'normal'
 }) => {
   const shouldReduceMotion = usePrefersReducedMotion();
   const isPaused = paused || shouldReduceMotion;
@@ -126,11 +126,17 @@ const GradientBlinds: React.FC<GradientBlindsProps> = ({
     if (!container) return;
     const initial = livePropsRef.current;
 
-    const renderer = new Renderer({
-      dpr: initial.dpr ?? (typeof window !== 'undefined' ? window.devicePixelRatio || 1 : 1),
-      alpha: true,
-      antialias: true
-    });
+    let renderer: Renderer;
+    try {
+      renderer = new Renderer({
+        dpr: initial.dpr ?? (typeof window !== 'undefined' ? window.devicePixelRatio || 1 : 1),
+        alpha: true,
+        antialias: true
+      });
+    } catch {
+      // WebGL can be unavailable in embedded browsers. Keep the CSS still.
+      return;
+    }
     rendererRef.current = renderer;
     const gl = renderer.gl;
     const canvas = gl.canvas as HTMLCanvasElement;
@@ -245,14 +251,17 @@ void mainImage( out vec4 fragColor, in vec2 fragCoord )
   float d = length(uv0 - offset);
   float r = max(uSpotlightRadius, 1e-4);
   float dn = d / r;
-  float spot = (1.0 - 2.0 * pow(dn, uSpotlightSoftness)) * uSpotlightOpacity;
-  vec3 cir = vec3(spot);
+  float spot = exp(-3.5 * pow(dn, max(0.01, uSpotlightSoftness) * 1.6)) * uSpotlightOpacity;
   float stripe = fract(uvMod.x * max(uBlindCount, 1.0));
   if (uShineFlip > 0.5) stripe = 1.0 - stripe;
-    vec3 ran = vec3(stripe);
-
-    vec3 col = cir + base - ran;
-    col += (rand(gl_FragCoord.xy + iTime) - 0.5) * uNoise;
+  // A dark return edge and a fine highlight model a curved slat. Keep the
+  // palette visible outside the spotlight, including on white backgrounds.
+  float edge = 1.0 - smoothstep(0.0, 0.065, stripe);
+  float fold = 1.0 - smoothstep(0.02, 1.0, stripe);
+  vec3 col = base * (0.43 + 0.56 * fold) * (1.0 - 0.34 * uSpotlightOpacity);
+  col += (0.16 + 0.84 * fold) * spot * (0.58 + 0.42 * base);
+  col += edge * (0.07 + spot * 0.18);
+  col += (rand(gl_FragCoord.xy + iTime) - 0.5) * uNoise * 0.54;
 
     fragColor = vec4(col, 1.0);
 }
@@ -466,6 +475,12 @@ void main() {
     shineDirection
   ]);
 
+  const palette = gradientColors?.length ? gradientColors : ["#FF9FFC", "#5227FF"];
+  const first = palette[0];
+  const middle = palette[Math.floor(palette.length / 2)];
+  const last = palette[palette.length - 1];
+  const still = shaderFallback(`repeating-linear-gradient(100deg, #0005, transparent 7%, #fff3 10%), linear-gradient(105deg, ${first}, ${middle}, ${last})`);
+
   return (
     <>
       <ShaderContainerStyle />
@@ -473,7 +488,9 @@ void main() {
         aria-hidden="true"
         ref={containerRef}
         className={shaderClass(className)}
+        data-fallback=""
         style={{
+          ...still,
           overflow: 'hidden',
           ...(mixBlendMode && {
             mixBlendMode: mixBlendMode as React.CSSProperties['mixBlendMode']

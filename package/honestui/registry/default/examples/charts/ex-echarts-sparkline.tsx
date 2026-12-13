@@ -35,7 +35,7 @@ export function ExampleSparkline() {
         <span className="text-muted-foreground">Revenue</span>
         <span className="text-foreground font-mono text-xl font-medium tabular-nums">$48.2k</span>
         <span className="text-muted-foreground">
-          <span className="text-emerald-600 dark:text-emerald-400">+54%</span> in 12 weeks
+          <span className="text-emerald-700 dark:text-emerald-400">+54%</span> in 12 weeks
         </span>
       </div>
       <Sparkline

@@ -13,7 +13,7 @@ import { Button } from "@/registry/default/ui/button"
 export default function BreadcrumbPageHeader() {
   return (
     <header className="grid w-full max-w-lg gap-3">
-      <Breadcrumb size="small">
+      <Breadcrumb aria-label="Installation guide breadcrumb" size="small">
         <BreadcrumbList>
           <BreadcrumbItem>
             <BreadcrumbLink render={<Link href="/docs" />}>Docs</BreadcrumbLink>

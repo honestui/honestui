@@ -36,7 +36,7 @@ export function ProgressRingsPieChart() {
           <span className="text-muted-foreground text-[10px] tracking-wide uppercase">
             Field survey
           </span>
-          <span className="text-primary text-base leading-tight font-medium tracking-tight sm:text-xl">
+          <span className="text-primary text-base leading-tight font-semibold tracking-tight sm:text-xl">
             Habitat recovery priorities
           </span>
         </div>
@@ -66,7 +66,7 @@ export function ProgressRingsPieChart() {
             </PieChart>
 
             <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center gap-1 bg-[radial-gradient(circle_closest-side,rgba(0,0,0,0.04)_0_79%,transparent_79%)] px-[25%] text-center dark:bg-[radial-gradient(circle_closest-side,rgba(255,255,255,0.05)_0_79%,transparent_79%)]">
-              <span className="text-primary text-2xl leading-none font-medium tracking-tight sm:text-4xl">
+              <span className="text-primary text-2xl leading-none font-semibold tracking-[-0.04em] tabular-nums sm:text-4xl">
                 {value}%
               </span>
               <span className="text-muted-foreground text-[10px] leading-snug text-balance sm:text-xs">

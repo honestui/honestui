@@ -53,7 +53,7 @@ export function PipelinesTracker() {
         </div>
         <span className="text-muted-foreground hidden self-end text-[10px] sm:block">
           {"// RESULT: "}
-          <span className={run.state === "failed" ? "text-[#E43861]" : "text-primary"}>{run.reason}</span>
+          <span className={run.state === "failed" ? "text-rose-700 dark:text-rose-400" : "text-primary"}>{run.reason}</span>
         </span>
       </div>
 

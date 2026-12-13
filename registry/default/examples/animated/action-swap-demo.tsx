@@ -32,7 +32,7 @@ export default function ActionSwapDemo() {
       {examples.map(({ name, node }) => (
         <div
           key={name}
-          className="flex flex-col items-center gap-4 rounded-xl border border-border bg-card px-4 pb-4 pt-8"
+          className="flex flex-col items-center gap-4 rounded-2xl border border-border bg-card shadow-[var(--hui-shadow-soft)] px-4 pb-4 pt-8"
         >
           {node}
           <span className="text-xs text-muted-foreground">{name}</span>

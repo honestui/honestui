@@ -36,13 +36,20 @@ export function Marquee({
   const rootRef = useRef<HTMLDivElement>(null);
   // Copies beyond the first two, for a set shorter than the container.
   const [extra, setExtra] = useState(0);
+  const [scrollable, setScrollable] = useState(false);
 
   useEffect(() => {
     const root = rootRef.current;
     if (!root) return;
     const [first, second] = Array.from(root.children) as HTMLElement[];
 
+    const media = window.matchMedia("(prefers-reduced-motion: reduce)");
     const measure = () => {
+      setScrollable(media.matches && (vertical ? root.scrollHeight > root.clientHeight : root.scrollWidth > root.clientWidth));
+      if (media.matches) {
+        setExtra(0);
+        return;
+      }
       // Distance between two copies: one set plus one gap.
       const period = Math.abs(
         vertical ? second.offsetTop - first.offsetTop : second.offsetLeft - first.offsetLeft,
@@ -55,7 +62,16 @@ export function Marquee({
     const observer = new ResizeObserver(measure);
     observer.observe(root);
     observer.observe(first);
-    return () => observer.disconnect();
+    media.addEventListener("change", measure);
+    const visibility = typeof IntersectionObserver === "undefined" ? null : new IntersectionObserver(([entry]) => {
+      root.toggleAttribute("data-marquee-paused", !entry.isIntersecting);
+    });
+    visibility?.observe(root);
+    return () => {
+      observer.disconnect();
+      visibility?.disconnect();
+      media.removeEventListener("change", measure);
+    };
   }, [vertical, gap]);
 
   // Copies are hidden from screen readers, so keyboard focus skips them too.
@@ -71,7 +87,7 @@ export function Marquee({
   const handleFocus = (event: FocusEvent<HTMLDivElement>) => {
     const root = event.currentTarget;
     const target = event.target as HTMLElement;
-    if (!target.matches(":focus-visible")) return;
+    if (root === target || !target.matches(":focus-visible")) return;
     for (const track of Array.from(root.children)) {
       for (const animation of track.getAnimations()) {
         animation.currentTime = reverse ? speed * 1000 - 1 : 0;
@@ -84,6 +100,7 @@ export function Marquee({
   };
 
   const handleBlur = (event: FocusEvent<HTMLDivElement>) => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     if (!event.currentTarget.contains(event.relatedTarget)) event.currentTarget.scrollTo(0, 0);
   };
 
@@ -101,16 +118,21 @@ export function Marquee({
         @keyframes beui-marquee-y { to { transform: translateY(calc(-100% - var(--gap))); } }
         .animate-marquee { animation: beui-marquee-x linear infinite; }
         .animate-marquee-vertical { animation: beui-marquee-y linear infinite; }
+        [data-marquee-paused] > :is(.animate-marquee, .animate-marquee-vertical) { animation-play-state: paused !important; }
         @media (prefers-reduced-motion: reduce) {
-          .animate-marquee, .animate-marquee-vertical { animation-play-state: paused; }
+          [data-hui-marquee] > :is(.animate-marquee, .animate-marquee-vertical) { animation: none; }
+          [data-hui-marquee] > [data-marquee-copy] { display: none; }
         }
       `}</style>
       <div
         ref={rootRef}
+        data-hui-marquee=""
+        tabIndex={scrollable ? 0 : undefined}
         onFocus={handleFocus}
         onBlur={handleBlur}
         className={cn(
-          "group relative flex overflow-hidden",
+          "group relative flex overflow-hidden motion-reduce:[mask-image:none] focus-visible:[outline:var(--hui-focus-ring)] focus-visible:-outline-offset-2",
+          vertical ? "motion-reduce:overflow-y-auto" : "motion-reduce:overflow-x-auto",
           vertical ? "flex-col" : "flex-row",
           fade && !vertical && "[mask-image:linear-gradient(to_right,transparent,black_12%,black_88%,transparent)]",
           fade && vertical && "[mask-image:linear-gradient(to_bottom,transparent,black_12%,black_88%,transparent)]",

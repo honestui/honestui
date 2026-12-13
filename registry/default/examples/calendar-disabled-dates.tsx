@@ -18,6 +18,7 @@ export default function CalendarDisabledDates() {
 
   return (
     <Calendar
+      labels={{ labelNav: () => "Available dates navigation" }}
       mode="single"
       selected={date}
       onSelect={setDate}

@@ -66,11 +66,12 @@ function ChatWelcome({
   return (
     <section
       aria-labelledby={titleId}
+      data-hui-ai=""
       data-slot="chat-welcome"
       data-align={align}
       className={cn(
         "flex w-full min-w-0 flex-col gap-[var(--hui-space-7)] text-[var(--hui-color-foreground-base-primary)]",
-        isCenter ? "items-center text-center" : "items-start text-left",
+        isCenter ? "items-center text-center" : "items-start text-start",
         className
       )}
       {...props}
@@ -80,21 +81,21 @@ function ChatWelcome({
           <span
             aria-hidden="true"
             data-slot="chat-welcome-icon"
-            className="mb-[var(--hui-space-3)] flex size-10 shrink-0 items-center justify-center rounded-[var(--hui-radius-3)] border-[0.5px] border-[var(--hui-color-border-base-primary)] bg-[var(--hui-color-background-base-primary)] text-[var(--hui-color-foreground-base-secondary)] shadow-[var(--hui-shadow-soft)] [&_svg]:size-5"
+            className="mb-[var(--hui-space-3)] flex size-12 shrink-0 items-center justify-center rounded-[var(--hui-radius-3)] border-[0.5px] border-[var(--hui-accent-5)] bg-linear-to-b from-[var(--hui-accent-2)] to-[var(--hui-accent-4)] text-[var(--hui-accent-11)] shadow-[var(--hui-shadow-soft)] [&_svg]:size-5"
           >
             {icon}
           </span>
         )}
         <h2
           id={titleId}
-          className="m-0 text-balance [font-size:var(--hui-font-size-t1)] [font-weight:var(--hui-font-weight-medium)] [letter-spacing:var(--hui-letter-spacing-t1)] [line-height:var(--hui-line-height-t1)]"
+          className="m-0 text-balance [overflow-wrap:anywhere] [font-size:clamp(22px,1rem+1.4vw,28px)] [font-weight:var(--hui-font-weight-semibold)] [letter-spacing:-0.035em] [line-height:1.2]"
         >
           {title}
         </h2>
         {description && (
           <p
             className={cn(
-              "m-0 max-w-[44ch] text-pretty text-[var(--hui-color-foreground-base-secondary)] [font-size:var(--hui-font-size-regular)] [letter-spacing:var(--hui-letter-spacing-regular)] [line-height:var(--hui-line-height-regular)]",
+              "m-0 max-w-[44ch] text-pretty [overflow-wrap:anywhere] text-[var(--hui-color-foreground-base-secondary)] [font-size:var(--hui-font-size-regular)] [letter-spacing:var(--hui-letter-spacing-regular)] [line-height:var(--hui-line-height-regular)]",
               isCenter && "mx-auto"
             )}
           >
@@ -104,7 +105,7 @@ function ChatWelcome({
       </div>
 
       {composer && (
-        <div data-slot="chat-welcome-composer" className="w-full min-w-0 text-left">
+        <div data-slot="chat-welcome-composer" className="w-full min-w-0 text-start">
           {composer}
         </div>
       )}
@@ -117,7 +118,7 @@ function ChatWelcome({
           disabled={disabled}
           labels={{ group: labels.suggestions }}
           className={cn(
-            suggestionsLayout === "list" ? "w-full text-left" : "max-w-full",
+            suggestionsLayout === "list" ? "w-full text-start" : "max-w-full",
             isCenter && suggestionsLayout === "wrap" && "justify-center"
           )}
         />

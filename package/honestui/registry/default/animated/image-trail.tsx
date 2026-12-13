@@ -63,9 +63,9 @@ export function ImageTrail({
   const reduceMotion = useReducedMotion();
   const rootRef = useRef<HTMLDivElement>(null);
   const slotsRef = useRef<Slot[]>([]);
-  const sources = images.map((image) => toImage(image).src);
+  const sources = images.map((image) => toImage(image).src).filter(Boolean);
   const sourcesKey = sources.join("\n");
-  const poolSize = Math.max(1, Math.min(maxVisible, 24));
+  const poolSize = Number.isFinite(maxVisible) ? Math.max(1, Math.min(Math.floor(maxVisible), 24)) : 8;
   const enabled = !reduceMotion && sources.length > 0;
 
   // Warm the cache so the first pass over the list does not pop in late.
@@ -100,8 +100,8 @@ export function ImageTrail({
       next += 1;
       if (element.getAttribute("src") !== src) element.setAttribute("src", src);
 
-      const width = settings.imageSize;
-      const height = width / settings.aspectRatio;
+      const width = Number.isFinite(settings.imageSize) && settings.imageSize > 0 ? settings.imageSize : 160;
+      const height = width / (Number.isFinite(settings.aspectRatio) && settings.aspectRatio > 0 ? settings.aspectRatio : 0.8);
       element.style.width = `${width}px`;
       element.style.height = `${height}px`;
       element.style.zIndex = String(layer++);
@@ -136,15 +136,16 @@ export function ImageTrail({
           { opacity: 1, transform: at(1, 0, driftX * 0.7, driftY * 0.7), offset: 0.72 },
           { opacity: 0, transform: at(settings.variant === "fade" ? 1 : 0.86, 0, driftX, driftY), offset: 1 },
         ],
-        { duration: settings.duration, easing: EASE_OUT_CSS, fill: "forwards" },
+        { duration: Number.isFinite(settings.duration) ? Math.max(0, settings.duration) : 1000, easing: EASE_OUT_CSS, fill: "forwards" },
       );
     };
 
     const onMove = (event: PointerEvent) => {
       if (event.pointerType === "touch" && !settingsRef.current.touch) return;
       const rect = root.getBoundingClientRect();
-      const x = event.clientX - rect.left;
-      const y = event.clientY - rect.top;
+      if (!rect.width || !rect.height) return;
+      const x = (event.clientX - rect.left) * root.offsetWidth / rect.width - root.clientLeft;
+      const y = (event.clientY - rect.top) * root.offsetHeight / rect.height - root.clientTop;
       if (!last) {
         last = { x, y };
         return;
@@ -161,10 +162,12 @@ export function ImageTrail({
 
     root.addEventListener("pointermove", onMove, { passive: true });
     root.addEventListener("pointerleave", onLeave, { passive: true });
+    root.addEventListener("pointercancel", onLeave);
     const slots = slotsRef.current;
     return () => {
       root.removeEventListener("pointermove", onMove);
       root.removeEventListener("pointerleave", onLeave);
+      root.removeEventListener("pointercancel", onLeave);
       for (const slot of slots) slot.animation?.cancel();
     };
   }, [enabled]);

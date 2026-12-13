@@ -46,14 +46,14 @@ const TOTAL = chartData.reduce((sum, { current }) => sum + current, 0);
 export function ShipmentsLineChart() {
   return (
     <div className="flex h-full w-full flex-col p-4">
-      <span className="text-primary text-sm font-medium tracking-tight">Loaves prepared</span>
+      <span className="text-primary text-sm font-semibold tracking-tight">Loaves prepared</span>
 
       <div className="mt-1 flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
         <div className="flex items-baseline gap-2">
           <span className="text-primary text-2xl font-semibold tracking-tight sm:text-3xl">
             {TOTAL}
           </span>
-          <span className="text-xs font-medium text-emerald-500">+6.1%</span>
+          <span className="text-xs font-medium text-emerald-700 dark:text-emerald-400">+6.1%</span>
           <span className="text-muted-foreground text-xs">versus prior week</span>
         </div>
         <div className="flex items-center gap-3">

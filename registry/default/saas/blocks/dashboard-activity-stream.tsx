@@ -692,7 +692,7 @@ export function DashboardActivityStream({
               )}
             </p>
           </div>
-          <div role="group" aria-labelledby={stripId} className="mt-3 flex gap-1 sm:gap-1.5" onMouseLeave={() => setHoverDay(null)}>
+          <div role="group" aria-labelledby={stripId} className="mt-3 flex gap-0 sm:gap-1.5" onMouseLeave={() => setHoverDay(null)}>
             {strip.map((item, index) => {
               const date = toDate(item.day)
               const weekend = date.getUTCDay() === 0 || date.getUTCDay() === 6
@@ -723,7 +723,7 @@ export function DashboardActivityStream({
                   onBlur={() => setHoverDay(null)}
                   onMouseEnter={() => setHoverDay(item.day)}
                   onKeyDown={(event) => onStripKey(event, index)}
-                  className="group/day flex min-w-0 flex-1 cursor-pointer flex-col items-stretch gap-2 rounded-[8px] px-0.5 pt-1 pb-0.5 outline-none hover:bg-[var(--hover)] focus-visible:[outline:var(--hui-focus-ring)] disabled:cursor-default disabled:hover:bg-transparent"
+                  className="group/day flex min-w-0 flex-1 cursor-pointer flex-col items-stretch gap-2 rounded-[8px] px-[3px] pt-1 sm:px-0.5 pb-0.5 outline-none hover:bg-[var(--hover)] focus-visible:[outline:var(--hui-focus-ring)] disabled:cursor-default disabled:hover:bg-transparent"
                 >
                   <span className="relative mx-auto flex h-[76px] w-full max-w-8 flex-col justify-end sm:h-[120px]">
                     {waiting > 0 && (
@@ -749,7 +749,7 @@ export function DashboardActivityStream({
                   </span>
                   <span
                     className={cn(
-                      "truncate text-center text-[13px] leading-4 tabular-nums",
+                      "max-sm:-mx-[3px] text-center text-[12px] leading-4 tabular-nums sm:text-[13px]",
                       active || isToday ? "text-[var(--hui-color-foreground-base-primary)]" : "text-[var(--hui-color-foreground-base-secondary)]",
                       weekend && !active && "opacity-70",
                       active && "font-medium"
@@ -777,7 +777,7 @@ export function DashboardActivityStream({
             aria-label="People"
             value={personFilter}
             onValueChange={(value) => setPersonFilter(value as string[])}
-            className="gap-0.5 bg-transparent p-0 shadow-none"
+            className="h-auto max-w-full flex-wrap gap-0.5 bg-transparent p-0 shadow-none"
           >
             {people.map((person) => {
               const on = personFilter.includes(person.name)
@@ -787,7 +787,7 @@ export function DashboardActivityStream({
                   key={person.name}
                   value={person.name}
                   aria-label={`${person.name === me ? "You" : person.name}, ${personCounts.get(person.name) ?? 0} events`}
-                  className="size-9 rounded-full px-0 data-pressed:bg-transparent data-pressed:shadow-none hover:bg-transparent"
+                  className="size-9 max-[360px]:size-[33px] rounded-full px-0 data-pressed:bg-transparent data-pressed:shadow-none hover:bg-transparent"
                 >
                   <Avatar
                     aria-hidden="true"
@@ -813,13 +813,13 @@ export function DashboardActivityStream({
               value={kindFilter}
               onValueChange={(value) => setKindFilter(value as string[])}
               size="sm"
-              className="flex-wrap"
+              className="flex-wrap max-sm:grid max-sm:w-full max-sm:grid-cols-2"
             >
               {KINDS.map((kind) => (
-                <Toggle key={kind.value} value={kind.value} className="gap-1.5 px-2.5 text-[13px]">
+                <Toggle key={kind.value} value={kind.value} className="gap-1.5 px-2.5 text-[13px] max-sm:min-h-9 max-sm:justify-between">
                   <span className="max-sm:hidden">{kind.label}</span>
                   <span className="sm:hidden">{kind.short ?? kind.label}</span>
-                  <span className="font-normal tabular-nums max-sm:hidden text-[var(--hui-color-foreground-base-secondary)]">{kindCounts.get(kind.value) ?? 0}</span>
+                  <span className="font-normal tabular-nums text-[var(--hui-color-foreground-base-secondary)]">{kindCounts.get(kind.value) ?? 0}</span>
                 </Toggle>
               ))}
             </ToggleGroup>

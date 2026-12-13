@@ -74,6 +74,11 @@ Props you leave out keep the example data. Every block also takes `className`.
   <ApiRow name="onSubmit" type='(values) => boolean | Promise<boolean>'>Checks the email and password. Resolve true to sign in.</ApiRow>
   <ApiRow name="onSignedIn" type='(method, email) => void'>Called after any successful sign-in.</ApiRow>
   <ApiRow name="onSignUp" type='(email) => void'>Called when someone chooses to create an account.</ApiRow>
+  <ApiRow name="signUpHref" type='string'>Link to registration. The onSignUp callback takes precedence when provided.</ApiRow>
+  <ApiRow name="helpHref" type='string'>Optional support link in the footer.</ApiRow>
+  <ApiRow name="workspaceHref" type='string'>Destination for the success action. Omit it if your app redirects automatically.</ApiRow>
+  <ApiRow name="termsHref" type='string'>Optional link to your terms.</ApiRow>
+  <ApiRow name="privacyHref" type='string'>Optional link to your privacy policy.</ApiRow>
   <ApiRow name="productName" type='string'>Shown beside the mark.</ApiRow>
   <ApiRow name="className" type='string'>Classes for the root.</ApiRow>
 </ApiTable>
@@ -86,8 +91,11 @@ Props you leave out keep the example data. Every block also takes `className`.
   <ApiRow name="checkAddress" type='(address) => boolean | Promise<boolean>'>Resolve true when an address is free. Called after typing pauses.</ApiRow>
   <ApiRow name="defaultValues" type='Partial<SignUpValues>'>Starting values: name, email, password, workspace, address, color and invites.</ApiRow>
   <ApiRow name="people" type='{ name: string; color: AvatarColor }[]'>Known people, so an invited email shows their name and tint on the preview.</ApiRow>
-  <ApiRow name="onComplete" type='(values: SignUpValues) => void'>Called with everything once the last step is done. Invites is empty when skipped.</ApiRow>
-  <ApiRow name="signInHref" type='string'>Where "Sign in" and the finished workspace link go.</ApiRow>
+  <ApiRow name="onComplete" type='(values: SignUpValues) => void | Promise<void>'>Resolve after creating the workspace. If the promise rejects, the form keeps the entries and offers another attempt. Skipping invitations sends an empty list.</ApiRow>
+  <ApiRow name="signInHref" type='string'>Destination for existing users.</ApiRow>
+  <ApiRow name="workspaceHref" type='string'>Destination for the success action. Omit it if your app redirects automatically.</ApiRow>
+  <ApiRow name="termsHref" type='string'>Optional link to your terms.</ApiRow>
+  <ApiRow name="privacyHref" type='string'>Optional link to your privacy policy.</ApiRow>
   <ApiRow name="productName" type='string'>Shown beside the mark.</ApiRow>
   <ApiRow name="className" type='string'>Classes for the root.</ApiRow>
 </ApiTable>
@@ -100,7 +108,12 @@ Props you leave out keep the example data. Every block also takes `className`.
   <ApiRow name="length" type='number'>Number of digits. Defaults to 6.</ApiRow>
   <ApiRow name="onVerify" type='(code, email) => boolean | Promise<boolean>'>Checks a code. Resolve true when it matches.</ApiRow>
   <ApiRow name="onResend" type='(email) => void | Promise<void>'>Sends a new code, to the same or a changed address.</ApiRow>
+  <ApiRow name="signInHref" type='string'>Return link to the sign-in form.</ApiRow>
+  <ApiRow name="helpHref" type='string'>Optional support link.</ApiRow>
+  <ApiRow name="termsHref" type='string'>Optional link to your terms.</ApiRow>
+  <ApiRow name="privacyHref" type='string'>Optional link to your privacy policy.</ApiRow>
   <ApiRow name="onVerified" type='(email) => void'>Called once the code is right.</ApiRow>
+  <ApiRow name="workspaceHref" type='string'>Destination for the success action. Omit it if your app redirects automatically.</ApiRow>
   <ApiRow name="demoCode" type='string'>The code the default check accepts and the email shows. Resends make new ones.</ApiRow>
   <ApiRow name="resendSeconds" type='number'>Seconds before another code can be sent. Defaults to 30.</ApiRow>
   <ApiRow name="codeLifetime" type='number'>Seconds a code works for. Defaults to 600.</ApiRow>

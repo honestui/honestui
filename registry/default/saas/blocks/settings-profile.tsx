@@ -133,7 +133,7 @@ const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
 /** Surfaces for the preview and the save bar, in both themes. */
 const TOKENS =
-  "[--wash:var(--hui-color-background-neutral-primary)] [--stage:var(--hui-color-background-neutral-primary)] [--raised:var(--hui-color-background-base-primary)] [--inset:var(--hui-color-background-neutral-primary)] [--rule:var(--hui-color-border-base-primary)] dark:[--stage:var(--hui-color-background-base-secondary)] dark:[--inset:var(--hui-color-background-neutral-secondary)] [--card:0_0_0_0.5px_rgb(0_0_0/0.06),0_1px_2px_rgb(0_0_0/0.03),0_16px_32px_-24px_rgb(0_0_0/0.12)] [--float:0_0_0_0.5px_rgb(0_0_0/0.09),0_2px_6px_rgb(0_0_0/0.05),0_16px_40px_-12px_rgb(0_0_0/0.2)] dark:[--raised:var(--hui-color-background-neutral-primary)] dark:[--card:inset_0_0_0_0.5px_rgb(255_255_255/0.08)] dark:[--float:inset_0_0_0_0.5px_rgb(255_255_255/0.14),0_16px_40px_-12px_rgb(0_0_0/0.7)]"
+  "[--wash:var(--hui-color-background-neutral-primary)] [--stage:var(--hui-color-background-neutral-primary)] [--raised:var(--hui-color-background-base-primary)] [--inset:var(--hui-color-background-neutral-primary)] [--rule:var(--hui-color-border-base-primary)] dark:[--stage:var(--hui-color-background-base-secondary)] dark:[--inset:var(--hui-color-background-neutral-secondary)] [--card:0_0_0_1px_rgb(15_23_42/0.08),0_2px_4px_rgb(15_23_42/0.04),0_16px_32px_-24px_rgb(15_23_42/0.18)] [--float:0_0_0_0.5px_rgb(0_0_0/0.09),0_2px_6px_rgb(0_0_0/0.05),0_16px_40px_-12px_rgb(0_0_0/0.2)] dark:[--raised:var(--hui-color-background-neutral-primary)] dark:[--card:inset_0_0_0_1px_rgb(255_255_255/0.1),0_4px_12px_-4px_rgb(0_0_0/0.28)] dark:[--float:inset_0_0_0_0.5px_rgb(255_255_255/0.14),0_16px_40px_-12px_rgb(0_0_0/0.7)]"
 const SECONDARY = "text-[13px] leading-5 text-[var(--hui-color-foreground-base-secondary)]"
 const DANGER = "text-[13px] leading-5 text-[var(--hui-color-foreground-danger-primary)]"
 const CONTROL = "w-64 max-sm:w-full"
@@ -224,8 +224,11 @@ export function SettingsProfile({
   /** What Save replaced, so Undo can put it back. */
   const [previous, setPrevious] = React.useState<ProfileValues | null>(null)
   const [status, setStatus] = React.useState<"idle" | "saving" | "saved" | "restored">("idle")
+  const [failure, setFailure] = React.useState<string | null>(null)
   const [showSaved, setShowSaved] = React.useState(false)
   const [pendingEmail, setPendingEmail] = React.useState<string | null>(null)
+  const [resending, setResending] = React.useState(false)
+  const [resendError, setResendError] = React.useState(false)
   const [resent, setResent] = React.useState(false)
   const [dragging, setDragging] = React.useState(false)
   const [photoProblem, setPhotoProblem] = React.useState<string | null>(null)
@@ -245,6 +248,7 @@ export function SettingsProfile({
     const timer = window.setTimeout(() => {
       setStatus("idle")
       setPrevious(null)
+      setFailure(null)
     }, status === "saved" ? 6000 : 2400)
     return () => window.clearTimeout(timer)
   }, [status])
@@ -258,6 +262,7 @@ export function SettingsProfile({
   const barVisible = dirty || status !== "idle"
 
   const set = <K extends keyof ProfileValues>(key: K, value: ProfileValues[K]) => {
+    setFailure(null)
     if (status === "saved" || status === "restored") setStatus("idle")
     setShowSaved(false)
     setDraft((current) => ({ ...current, [key]: value }))
@@ -270,33 +275,69 @@ export function SettingsProfile({
 
   const save = async () => {
     if (!dirty || problem || status === "saving") return
+    setFailure(null)
     setStatus("saving")
     const next = { ...draft, name: draft.name.trim(), title: draft.title.trim(), email: draft.email.trim() }
-    await store(next)
-    if (next.email !== saved.email) {
-      await onVerifyEmail?.(next.email)
+    try {
+      await store(next)
+    } catch {
+      setFailure("Your profile wasn’t saved. Try again.")
+      setStatus("idle")
+      return
+    }
+    // Keep the active address until the new one is confirmed. Never mutate
+    // the object the host app received in onSave.
+    const emailChanged = next.email !== saved.email
+    const committed = emailChanged ? { ...next, email: saved.email } : next
+    if (emailChanged) {
+      try {
+        await onVerifyEmail?.(next.email)
+      } catch {
+        setSaved(committed)
+        setFailure("Other changes saved. Try again to send the email link.")
+        setStatus("idle")
+        return
+      }
       setPendingEmail(next.email)
+      setResendError(false)
       setResent(false)
-      next.email = saved.email
     }
     setPrevious(saved)
-    setSaved(next)
-    setDraft(next)
+    setSaved(committed)
+    // A slow response must not erase edits made after submission.
+    setDraft((current) => {
+      if (current === draft) return committed
+      return {
+        ...current,
+        name: current.name === draft.name ? committed.name : current.name,
+        title: current.title === draft.title ? committed.title : current.title,
+        email: current.email === draft.email ? committed.email : current.email,
+      }
+    })
     setShowSaved(false)
     setStatus("saved")
   }
 
   const undo = async () => {
-    if (!previous) return
+    if (!previous || status === "saving") return
+    setFailure(null)
     setStatus("saving")
-    await store(previous)
+    try {
+      await store(previous)
+    } catch {
+      setFailure("Couldn’t undo those changes. Try again.")
+      setStatus("saved")
+      return
+    }
+    setPendingEmail(null)
     setSaved(previous)
-    setDraft(previous)
+    setDraft((current) => current === draft ? previous : current)
     setPrevious(null)
     setStatus("restored")
   }
 
   const discard = () => {
+    setFailure(null)
     setDraft(saved)
     setShowSaved(false)
     setPhotoProblem(null)
@@ -374,6 +415,7 @@ export function SettingsProfile({
         <form
           className="flex flex-col gap-12"
           id={formId}
+          aria-busy={status === "saving" || undefined}
           noValidate
           onSubmit={(event) => {
             event.preventDefault()
@@ -404,7 +446,7 @@ export function SettingsProfile({
               <Row
                 changed={isChanged("photo") || isChanged("color")}
                 control={
-                  <div className="flex items-center gap-5">
+                  <div className="flex flex-wrap items-center gap-5">
                     <input
                       accept={PHOTO_TYPES.join(",")}
                       aria-hidden="true"
@@ -452,7 +494,7 @@ export function SettingsProfile({
                     ) : (
                       <RadioGroup
                         aria-label="Initials color"
-                        className="flex flex-row gap-2"
+                        className="flex flex-row flex-wrap gap-2"
                         onValueChange={(next) => set("color", next as InitialsColor)}
                         value={draft.color}
                       >
@@ -581,23 +623,32 @@ export function SettingsProfile({
                           Check <span className="font-medium break-all">{pendingEmail}</span> to confirm.
                         </p>
                         <p className={SECONDARY}>
+                          {resendError && <span role="alert" className="block text-[var(--hui-color-foreground-danger-primary)]">Couldn’t send the link. Try again.</span>}
                           {resent ? "Sent again. The link works for 24 hours." : `Until then, links go to ${saved.email}.`}
                         </p>
                       </div>
                       <div className="-me-2 flex gap-1 max-sm:-ms-2.5">
                         <Button
-                          disabled={resent}
-                          onClick={() => {
-                            void onVerifyEmail?.(pendingEmail)
-                            setResent(true)
+                          disabled={resent || resending || status === "saving"}
+                          onClick={async () => {
+                            setResending(true)
+                            setResendError(false)
+                            try {
+                              await onVerifyEmail?.(pendingEmail)
+                              setResent(true)
+                            } catch {
+                              setResendError(true)
+                            } finally {
+                              setResending(false)
+                            }
                           }}
                           size="sm"
                           type="button"
                           variant="ghost"
                         >
-                          {resent ? "Link sent" : "Send again"}
+                          {resending ? "Sending…" : resent ? "Link sent" : "Send again"}
                         </Button>
-                        <Button onClick={() => setPendingEmail(null)} size="sm" type="button" variant="ghost">
+                        <Button disabled={resending} onClick={() => setPendingEmail(null)} size="sm" type="button" variant="ghost">
                           Cancel change
                         </Button>
                       </div>
@@ -713,6 +764,7 @@ export function SettingsProfile({
       </div>
 
       <SaveBar
+        failure={failure}
         changed={changed}
         formId={formId}
         dirty={dirty}
@@ -925,6 +977,7 @@ function Changed({ on, className, children }: { on: boolean; className?: string;
 }
 
 function SaveBar({
+  failure,
   changed,
   dirty,
   problem,
@@ -936,6 +989,7 @@ function SaveBar({
   onDiscard,
   onUndo,
 }: {
+  failure: string | null
   changed: (keyof ProfileValues)[]
   dirty: boolean
   problem: string | null
@@ -964,9 +1018,11 @@ function SaveBar({
       )}
       inert={!visible || undefined}
     >
-      <div className="flex min-h-13 w-full max-w-[440px] items-center gap-2 rounded-[14px] bg-[var(--raised)] py-2 ps-4 pe-2 shadow-[var(--float)]">
-        <p className="flex min-w-0 flex-1 items-center gap-2.5 text-[13px] leading-5" role="status">
-          {dirty && !saving ? (
+      <div className="flex min-h-13 w-full max-w-[440px] flex-wrap items-center gap-2 rounded-[14px] bg-[var(--raised)] py-2 ps-4 pe-2 shadow-[var(--float)]">
+        <p className="flex min-w-0 flex-1 items-center gap-2.5 text-[13px] leading-5 max-sm:basis-full max-sm:pt-1" role="status">
+          {failure ? (
+            <span className="text-[var(--hui-color-foreground-danger-primary)]">{failure}</span>
+          ) : dirty && !saving ? (
             <>
               <span
                 aria-hidden="true"
@@ -977,7 +1033,7 @@ function SaveBar({
                     : "bg-[var(--hui-color-background-accent-emphasis)]",
                 )}
               />
-              <span className="truncate tabular-nums">{problem ? "Fix the field above to save" : message}</span>
+              <span className="tabular-nums">{problem ? "Fix the field above to save" : message}</span>
             </>
           ) : saving ? (
             <span className="text-[var(--hui-color-foreground-base-secondary)]">Saving your profile</span>
@@ -995,7 +1051,7 @@ function SaveBar({
         </p>
         {dirty || saving ? (
           <>
-            <Button disabled={saving} onClick={onDiscard} size="sm" type="button" variant="link">
+            <Button className="ms-auto" disabled={saving} onClick={onDiscard} size="sm" type="button" variant="link">
               Discard
             </Button>
             <Button

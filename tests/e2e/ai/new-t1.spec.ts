@@ -33,6 +33,28 @@ function collectErrors(page: Page) {
 }
 
 test.describe("Trace Waterfall and Agent Handoff", () => {
+  test("A narrow trace keeps timing bars on a shared scale beneath the labels", async ({ page }) => {
+    await page.setViewportSize({ width: 360, height: 780 })
+    await page.goto("/docs/ai/trace-waterfall")
+    const preview = await mountPreview(page, "trace-waterfall-demo", "trace-waterfall")
+    const bars = preview.locator('[data-slot="trace-waterfall-bar"]')
+    await expect(bars.first()).toBeVisible()
+    const metrics = await bars.evaluateAll((nodes) => nodes.map((node) => {
+      const track = node.parentElement!.getBoundingClientRect()
+      const bar = node.getBoundingClientRect()
+      return { left: track.left, width: track.width, size: bar.width, end: bar.right - track.right }
+    }))
+    expect(metrics).toHaveLength(8)
+    for (const bar of metrics) {
+      expect(bar.width).toBeGreaterThan(140)
+      expect(bar.left).toEqual(metrics[0].left)
+      expect(bar.width).toEqual(metrics[0].width)
+      expect(bar.size).toBeGreaterThan(0)
+      expect(bar.end).toBeLessThanOrEqual(1)
+    }
+    expect(metrics[0].size).toBeGreaterThan(metrics[1].size)
+  })
+
   test("Trace Waterfall totals the run, shows the failed span, and moves by keyboard", async ({ page }) => {
     const errors = collectErrors(page)
     await page.goto("/docs/ai/trace-waterfall")

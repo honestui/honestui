@@ -19,7 +19,7 @@ export default function SharedLayoutBgDemo() {
         >
           <span className="flex w-full items-center justify-between gap-4">
             <span className="min-w-0">
-              <span className="block text-sm font-medium text-foreground">{label}</span>
+              <span className="block text-sm font-semibold text-foreground">{label}</span>
               <span className="block truncate text-[13px] text-muted-foreground">{description}</span>
             </span>
             <ArrowUpRight className="size-4 shrink-0 text-muted-foreground transition-colors group-hover:text-foreground" />

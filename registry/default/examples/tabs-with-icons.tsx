@@ -9,19 +9,19 @@ import { Tabs, TabsList, TabsPanel, TabsTab } from "@/registry/default/ui/tabs"
 
 export default function TabsWithIcons() {
   return (
-    <Tabs defaultValue="images" className="w-full max-w-md gap-4">
-      <TabsList aria-label="Files">
+    <Tabs defaultValue="images" className="@container/files w-full max-w-md gap-4">
+      <TabsList aria-label="Files" className="@max-[23rem]/files:[&_[data-slot=tabs-trigger]]:px-1.5">
         <TabsTab value="images">
-          <ImageIcon aria-hidden="true" />
+          <ImageIcon aria-hidden="true" className="@max-[23rem]/files:hidden" />
           Images
-          <Badge variant="outline">24</Badge>
+          <Badge className="@max-[18rem]/files:hidden" variant="outline">24</Badge>
         </TabsTab>
         <TabsTab value="documents">
-          <FileTextIcon aria-hidden="true" />
+          <FileTextIcon aria-hidden="true" className="@max-[23rem]/files:hidden" />
           Documents
         </TabsTab>
         <TabsTab value="videos" disabled>
-          <PlayIcon aria-hidden="true" />
+          <PlayIcon aria-hidden="true" className="@max-[23rem]/files:hidden" />
           Videos
         </TabsTab>
       </TabsList>

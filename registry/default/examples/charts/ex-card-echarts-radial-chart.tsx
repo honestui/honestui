@@ -20,12 +20,12 @@ const chartConfig = {
 
 export function ExampleCardRadialChart() {
   return (
-    <div className="bg-background grid w-full max-w-sm gap-4 rounded-lg border p-4 text-xs">
+    <div className="bg-background @container grid w-full min-w-0 max-w-sm grid-cols-1 gap-4 rounded-lg border p-4 text-xs">
       <div className="grid gap-1">
         <span className="text-foreground text-sm font-medium">Quarterly goals</span>
         <span className="text-muted-foreground">Week 10 of 13</span>
       </div>
-      <div className="grid grid-cols-[9rem_1fr] items-center gap-6">
+      <div className="grid grid-cols-1 items-center gap-4 @min-[18rem]:grid-cols-[9rem_minmax(0,1fr)]">
         <RadialChart
           className="h-36 w-full"
           data={data}

@@ -37,7 +37,7 @@ export default function ContextMenuFileRows() {
 
   return (
     <div className="w-full max-w-md space-y-3">
-      <ul className="divide-y divide-border overflow-hidden rounded-sm border-[0.5px] border-border">
+      <ul className="divide-y divide-border overflow-hidden rounded-xl shadow-[var(--hui-shadow-soft)] border-[0.5px] border-border">
         {files.map((file) => (
           <li key={file.name}>
             <ContextMenu>

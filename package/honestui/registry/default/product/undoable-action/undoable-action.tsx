@@ -323,7 +323,7 @@ function UndoBar({ action, labels: labelsProp, className, ...props }: UndoBarPro
       {entries.length > 0 && (
         <ol
           className={cn(
-            "m-0 list-none overflow-hidden rounded-[var(--hui-radius-3)] border-[0.5px] border-[var(--hui-color-border-base-primary)] bg-[var(--hui-color-background-base-primary)] p-0 shadow-[var(--hui-shadow-floating,var(--hui-shadow-soft))]",
+            "m-0 list-none overflow-hidden rounded-[var(--hui-radius-3)] border-[0.5px] border-[var(--hui-color-border-base-secondary)] bg-[var(--hui-color-background-base-primary)] p-0 shadow-[var(--hui-shadow-floating,var(--hui-shadow-soft))]",
             "[&>*+*]:border-t-[0.5px] [&>*+*]:border-t-[var(--hui-color-border-base-primary)]"
           )}
         >

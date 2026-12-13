@@ -12,7 +12,9 @@ export interface SequelizeProps extends React.SVGProps<SVGSVGElement> {
 }
 
 export const Sequelize = React.forwardRef<SVGSVGElement, SequelizeProps>(
-  ({ size = 24, className = '', ...props }, ref) => (
+  ({ size = 24, className = '', ...props }, ref) => {
+    const uid = React.useId();
+    return (
     <svg
       ref={ref}
       width={size}
@@ -23,7 +25,7 @@ export const Sequelize = React.forwardRef<SVGSVGElement, SequelizeProps>(
       xmlns="http://www.w3.org/2000/svg" 
       {...props}
     >
-      <g clipPath="url(#clip0_2066_403)">
+      <g clipPath={`url(#${uid}-clip0_2066_403)`}>
 <path d="M18.9649 7.654V16.2972L11.5329 20.6351L11.4673 20.6999V23.9189L11.5329 23.9837L22.0001 18.0162V5.97562L21.9017 5.95129L18.9485 7.57292L18.9649 7.654Z" fill="#2F406A"/>
 <path d="M4.08437 16.3622L11.5328 20.6352V24.0001L1 17.9919V6.00005L1.10664 5.99194L4.05156 7.67843L4.08437 7.77573V16.3703" fill="#2379BD"/>
 <path d="M4.08437 7.76757L1 6L11.5082 0L22 5.97568L18.9648 7.65405L11.5082 3.44595L4.08437 7.76757Z" fill="#03AFEF"/>
@@ -53,12 +55,13 @@ export const Sequelize = React.forwardRef<SVGSVGElement, SequelizeProps>(
 <path d="M11.6149 8.30273L8.69458 10.0054L11.6641 11.7162L14.5844 10.0379L11.6149 8.30273Z" fill="#03AFEF"/>
 </g>
 <defs>
-<clipPath id="clip0_2066_403">
+<clipPath id={`${uid}-clip0_2066_403`}>
 <rect width="21" height="24" fill="white" transform="translate(1)"/>
 </clipPath>
 </defs>
     </svg>
-  )
+    );
+  }
 );
 
 Sequelize.displayName = "Sequelize";

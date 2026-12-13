@@ -228,7 +228,7 @@ const KEYS: ApiKey[] = [
 
 /** Surfaces for the detail panel, dialogs and the status bar, in both themes. */
 const TOKENS =
-  "[--wash:var(--hui-color-background-neutral-primary)] [--stage:var(--hui-color-background-neutral-primary)] [--raised:var(--hui-color-background-base-primary)] [--inset:var(--hui-color-background-neutral-primary)] [--rule:var(--hui-color-border-base-primary)] [--caution:#a85400] [--bar-fill:color-mix(in_oklch,var(--hui-color-foreground-base-primary)_26%,transparent)] [--card:0_0_0_0.5px_rgb(0_0_0/0.06),0_1px_2px_rgb(0_0_0/0.03),0_16px_32px_-24px_rgb(0_0_0/0.12)] [--float:0_0_0_0.5px_rgb(0_0_0/0.09),0_2px_6px_rgb(0_0_0/0.05),0_16px_40px_-12px_rgb(0_0_0/0.2)] dark:[--stage:var(--hui-color-background-base-secondary)] dark:[--inset:var(--hui-color-background-neutral-secondary)] dark:[--raised:var(--hui-color-background-neutral-primary)] dark:[--caution:#ffb454] dark:[--bar-fill:color-mix(in_oklch,var(--hui-color-foreground-base-primary)_34%,transparent)] dark:[--card:inset_0_0_0_0.5px_rgb(255_255_255/0.08)] dark:[--float:inset_0_0_0_0.5px_rgb(255_255_255/0.14),0_16px_40px_-12px_rgb(0_0_0/0.7)]"
+  "[--wash:var(--hui-color-background-neutral-primary)] [--stage:var(--hui-color-background-neutral-primary)] [--raised:var(--hui-color-background-base-primary)] [--inset:var(--hui-color-background-neutral-primary)] [--rule:var(--hui-color-border-base-primary)] [--caution:#a85400] [--bar-fill:color-mix(in_oklch,var(--hui-color-foreground-base-primary)_26%,transparent)] [--card:0_0_0_1px_rgb(15_23_42/0.08),0_2px_4px_rgb(15_23_42/0.04),0_16px_32px_-24px_rgb(15_23_42/0.18)] [--float:0_0_0_0.5px_rgb(0_0_0/0.09),0_2px_6px_rgb(0_0_0/0.05),0_16px_40px_-12px_rgb(0_0_0/0.2)] dark:[--stage:var(--hui-color-background-base-secondary)] dark:[--inset:var(--hui-color-background-neutral-secondary)] dark:[--raised:var(--hui-color-background-neutral-primary)] dark:[--caution:#ffb454] dark:[--bar-fill:color-mix(in_oklch,var(--hui-color-foreground-base-primary)_34%,transparent)] dark:[--card:inset_0_0_0_1px_rgb(255_255_255/0.1),0_4px_12px_-4px_rgb(0_0_0/0.28)] dark:[--float:inset_0_0_0_0.5px_rgb(255_255_255/0.14),0_16px_40px_-12px_rgb(0_0_0/0.7)]"
 const SECONDARY = "text-[13px] leading-5 text-[var(--hui-color-foreground-base-secondary)]"
 const DANGER = "text-[13px] leading-5 text-[var(--hui-color-foreground-danger-primary)]"
 const ACTIONS = "max-sm:[&>*]:w-full"
@@ -312,8 +312,9 @@ export function SettingsApiKeys({
   const [notice, setNotice] = React.useState<string | null>(null)
   /** Set while a new secret is on screen and not copied: closing asks first. */
   const guard = React.useRef<(() => void) | null>(null)
+  const pending = React.useRef(false)
   const closeGuarded = (close: () => void) => (open: boolean) => {
-    if (open) return
+    if (open || pending.current) return
     if (guard.current) guard.current()
     else close()
   }
@@ -347,49 +348,66 @@ export function SettingsApiKeys({
   const flagged = working.filter((key) => concern(key)).length
 
   const create = async (input: CreateInput) => {
-    const secret = onCreate ? await onCreate(input) : await new Promise<string>((resolve) =>
-      window.setTimeout(() => resolve(makeSecret(input.environment)), 500),
-    )
-    const key: ApiKey = {
-      id: `key-${Date.now()}`,
-      name: input.name,
-      environment: input.environment,
-      prefix: secret.slice(0, 12),
-      scopes: input.scopes,
-      createdBy: currentUser,
-      createdAt: "7 Dec 2026",
-      lastUsed: null,
-      expires: input.expiresInDays === null ? null : (EXPIRY.find((option) => option.value === String(input.expiresInDays))?.date ?? null),
-      expiresInDays: input.expiresInDays,
-      activity: Array(14).fill(0),
+    pending.current = true
+    try {
+      const secret = onCreate ? await onCreate(input) : await new Promise<string>((resolve) =>
+        window.setTimeout(() => resolve(makeSecret(input.environment)), 500),
+      )
+      if (!secret.trim()) throw new Error("Expected a non-empty secret")
+      const key: ApiKey = {
+        id: `key-${Date.now()}`,
+        name: input.name,
+        environment: input.environment,
+        prefix: secret.slice(0, 12),
+        scopes: input.scopes,
+        createdBy: currentUser,
+        createdAt: "7 Dec 2026",
+        lastUsed: null,
+        expires: input.expiresInDays === null ? null : (EXPIRY.find((option) => option.value === String(input.expiresInDays))?.date ?? null),
+        expiresInDays: input.expiresInDays,
+        activity: Array(14).fill(0),
+      }
+      setKeys((current) => [key, ...current])
+      setSelectedId(key.id)
+      setFreshId(key.id)
+      return secret
+    } finally {
+      pending.current = false
     }
-    setKeys((current) => [key, ...current])
-    setSelectedId(key.id)
-    setFreshId(key.id)
-    return secret
   }
 
   const rotate = async (key: ApiKey, overlap: number) => {
-    const secret = onRotate ? await onRotate(key, overlap) : await new Promise<string>((resolve) =>
-      window.setTimeout(() => resolve(makeSecret(key.environment)), 500),
-    )
-    const until = OVERLAP.find((option) => option.value === String(overlap))?.until ?? null
-    setKeys((current) =>
-      current.map((item) => (item.id === key.id ? { ...item, prefix: secret.slice(0, 12), retiring: until ?? undefined } : item)),
-    )
-    return secret
+    pending.current = true
+    try {
+      const secret = onRotate ? await onRotate(key, overlap) : await new Promise<string>((resolve) =>
+        window.setTimeout(() => resolve(makeSecret(key.environment)), 500),
+      )
+      if (!secret.trim()) throw new Error("Expected a non-empty secret")
+      const until = OVERLAP.find((option) => option.value === String(overlap))?.until ?? null
+      setKeys((current) =>
+        current.map((item) => (item.id === key.id ? { ...item, prefix: secret.slice(0, 12), retiring: until ?? undefined } : item)),
+      )
+      return secret
+    } finally {
+      pending.current = false
+    }
   }
 
   const revoke = async (key: ApiKey) => {
-    if (onRevoke) await onRevoke(key)
-    else await new Promise((resolve) => window.setTimeout(resolve, 500))
-    setKeys((current) =>
-      current.map((item) =>
-        item.id === key.id ? { ...item, retiring: undefined, revoked: { at: "7 Dec 2026", by: currentUser } } : item,
-      ),
-    )
-    setRevoking(null)
-    setNotice(`${key.name} is revoked. Calls with it now get 401.`)
+    pending.current = true
+    try {
+      if (onRevoke) await onRevoke(key)
+      else await new Promise((resolve) => window.setTimeout(resolve, 500))
+      setKeys((current) =>
+        current.map((item) =>
+          item.id === key.id ? { ...item, retiring: undefined, revoked: { at: "7 Dec 2026", by: currentUser } } : item,
+        ),
+      )
+      setRevoking(null)
+      setNotice(`${key.name} is revoked. Calls with it now get 401.`)
+    } finally {
+      pending.current = false
+    }
   }
 
   const detail = (key: ApiKey) => (
@@ -497,7 +515,7 @@ export function SettingsApiKeys({
 
       <AlertDialog
         onOpenChange={(open) => {
-          if (!open) setRevoking(null)
+          if (!open && !pending.current) setRevoking(null)
         }}
         open={revoking !== null}
       >
@@ -772,7 +790,7 @@ function KeyDetail({ value: key, onRotate, onRevoke }: { value: ApiKey; onRotate
               {key.calls.map((call, index) => (
                 <li className="flex items-center gap-2 py-1 font-mono text-[13px] leading-5" key={index}>
                   <span className="w-10 shrink-0 text-[var(--hui-color-foreground-base-secondary)]">{call.method === "DELETE" ? "DEL" : call.method}</span>
-                  <span className="min-w-0 flex-1 truncate" title={call.path}>
+                  <span className="min-w-0 flex-1 select-text [overflow-wrap:anywhere]" title={call.path}>
                     {call.path}
                   </span>
                   <span
@@ -841,6 +859,7 @@ function Reveal({
     try {
       await navigator.clipboard.writeText(secret)
       setCopied(true)
+      setManual(false)
       setLeaving(false)
     } catch {
       const range = document.createRange()
@@ -941,6 +960,7 @@ function CreateKey({
   const [expiry, setExpiry] = React.useState("90")
   const [tried, setTried] = React.useState(false)
   const [busy, setBusy] = React.useState(false)
+  const [failed, setFailed] = React.useState(false)
   const [secret, setSecret] = React.useState<string | null>(null)
 
   const trimmed = name.trim()
@@ -977,21 +997,27 @@ function CreateKey({
         setTried(true)
         if (nameProblem || scopeProblem || busy) return
         setBusy(true)
-        const value = await onCreate({
-          name: trimmed,
-          environment,
-          scopes: effective,
-          expiresInDays: expiry === "never" ? null : Number(expiry),
-        })
-        setSecret(value)
-        setBusy(false)
+        setFailed(false)
+        try {
+          const value = await onCreate({
+            name: trimmed,
+            environment,
+            scopes: effective,
+            expiresInDays: expiry === "never" ? null : Number(expiry),
+          })
+          setSecret(value)
+        } catch {
+          setFailed(true)
+        } finally {
+          setBusy(false)
+        }
       }}
     >
       <DialogHeader>
         <DialogTitle>Create an API key</DialogTitle>
         <DialogDescription>It acts for Harrow Legal and is listed as made by {currentUser.split(" ")[0]}.</DialogDescription>
       </DialogHeader>
-      <DialogBody className="flex flex-col gap-6">
+      <DialogBody inert={busy || undefined} className="flex flex-col gap-6">
         <div className="flex flex-col gap-2">
           <label className="text-[13px] leading-4 font-medium" htmlFor={`${id}-name`}>
             Name
@@ -1103,8 +1129,13 @@ function CreateKey({
           </Select>
         </div>
       </DialogBody>
+      {failed && (
+        <p role="alert" className="px-6 pb-3 text-sm text-[var(--hui-color-foreground-danger-primary)]">
+          Couldn’t create the key. Check the details and try again.
+        </p>
+      )}
       <DialogFooter className={ACTIONS}>
-        <DialogClose render={<Button variant="ghost" />}>Cancel</DialogClose>
+        <DialogClose render={<Button disabled={busy} variant="ghost" />}>Cancel</DialogClose>
         <Button aria-busy={busy || undefined} disabled={busy} type="submit">
           {busy && <LoaderCircle aria-hidden="true" className="motion-safe:animate-spin" />}
           Create key
@@ -1128,6 +1159,7 @@ function RotateKey({
   const id = React.useId()
   const [overlap, setOverlap] = React.useState("24")
   const [busy, setBusy] = React.useState(false)
+  const [failed, setFailed] = React.useState(false)
   const [secret, setSecret] = React.useState<string | null>(null)
   const option = OVERLAP.find((item) => item.value === overlap)
 
@@ -1153,8 +1185,14 @@ function RotateKey({
         event.preventDefault()
         if (busy) return
         setBusy(true)
-        setSecret(await onRotate(key, Number(overlap)))
-        setBusy(false)
+        setFailed(false)
+        try {
+          setSecret(await onRotate(key, Number(overlap)))
+        } catch {
+          setFailed(true)
+        } finally {
+          setBusy(false)
+        }
       }}
     >
       <DialogHeader>
@@ -1163,7 +1201,7 @@ function RotateKey({
           Recto makes a new secret with the same name and scopes. Give your tools time to switch.
         </DialogDescription>
       </DialogHeader>
-      <DialogBody className="flex flex-col gap-2">
+      <DialogBody inert={busy || undefined} className="flex flex-col gap-2">
         <span className="text-[13px] leading-4 font-medium" id={`${id}-overlap`}>
           The old secret keeps working for
         </span>
@@ -1187,8 +1225,13 @@ function RotateKey({
             : `Anything still using ${key.prefix}… fails at once.`}
         </p>
       </DialogBody>
+      {failed && (
+        <p role="alert" className="px-6 pb-3 text-sm text-[var(--hui-color-foreground-danger-primary)]">
+          Couldn’t rotate the key. Check the details and try again.
+        </p>
+      )}
       <DialogFooter className={ACTIONS}>
-        <DialogClose render={<Button variant="ghost" />}>Cancel</DialogClose>
+        <DialogClose render={<Button disabled={busy} variant="ghost" />}>Cancel</DialogClose>
         <Button aria-busy={busy || undefined} disabled={busy} type="submit">
           {busy && <LoaderCircle aria-hidden="true" className="motion-safe:animate-spin" />}
           Rotate key
@@ -1202,6 +1245,7 @@ function RevokeForm({ value: key, onConfirm }: { value: ApiKey; onConfirm: (key:
   const id = React.useId()
   const [typed, setTyped] = React.useState("")
   const [busy, setBusy] = React.useState(false)
+  const [failed, setFailed] = React.useState(false)
   const matches = typed.trim() === key.name
   const count = total(key)
 
@@ -1211,7 +1255,14 @@ function RevokeForm({ value: key, onConfirm }: { value: ApiKey; onConfirm: (key:
         event.preventDefault()
         if (!matches || busy) return
         setBusy(true)
-        await onConfirm(key)
+        setFailed(false)
+        try {
+          await onConfirm(key)
+        } catch {
+          setFailed(true)
+        } finally {
+          setBusy(false)
+        }
       }}
     >
       <AlertDialogHeader>
@@ -1221,7 +1272,7 @@ function RevokeForm({ value: key, onConfirm }: { value: ApiKey; onConfirm: (key:
           can&apos;t undo this.
         </AlertDialogDescription>
       </AlertDialogHeader>
-      <AlertDialogBody className="flex flex-col gap-4">
+      <AlertDialogBody inert={busy || undefined} className="flex flex-col gap-4">
         <div className="flex items-center gap-3 rounded-[12px] bg-[var(--wash)] px-3.5 py-3">
           <Spark active={false} values={key.activity} />
           <p className="min-w-0 text-[13px] leading-5 tabular-nums">
@@ -1246,8 +1297,13 @@ function RevokeForm({ value: key, onConfirm }: { value: ApiKey; onConfirm: (key:
           />
         </div>
       </AlertDialogBody>
+      {failed && (
+        <p role="alert" className="px-6 pb-3 text-sm text-[var(--hui-color-foreground-danger-primary)]">
+          Couldn’t revoke the key. Check the details and try again.
+        </p>
+      )}
       <AlertDialogFooter className={ACTIONS}>
-        <AlertDialogClose render={<Button variant="ghost" />}>Keep key</AlertDialogClose>
+        <AlertDialogClose render={<Button disabled={busy} variant="ghost" />}>Keep key</AlertDialogClose>
         <Button aria-busy={busy || undefined} disabled={!matches || busy} type="submit" variant="destructive">
           {busy && <LoaderCircle aria-hidden="true" className="motion-safe:animate-spin" />}
           Revoke key

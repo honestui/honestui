@@ -17,7 +17,7 @@ export default function ScrollProgressTerms() {
   const panelRef = useRef<HTMLDivElement>(null);
 
   return (
-    <div className="w-full max-w-sm overflow-hidden rounded-xl border border-border bg-card">
+    <div className="w-full max-w-sm overflow-hidden rounded-2xl border border-border bg-card shadow-[var(--hui-shadow-soft)]">
       <p className="border-b border-border px-5 py-3 text-sm font-semibold text-foreground">Terms of service</p>
       <div
         ref={panelRef}

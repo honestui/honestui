@@ -12,19 +12,19 @@ const readings = [
     label: "Weak signal",
     value: 24,
     indicatorClassName:
-      "[&_[data-slot=meter-circular-indicator-circle]]:stroke-[var(--hui-color-background-danger-emphasis)]",
+      "[--hui-meter-color:var(--hui-color-background-danger-emphasis)]",
   },
   {
     label: "Fair signal",
     value: 58,
     indicatorClassName:
-      "[&_[data-slot=meter-circular-indicator-circle]]:stroke-[var(--hui-color-background-attention-emphasis)]",
+      "[--hui-meter-color:var(--hui-color-background-attention-emphasis)]",
   },
   {
     label: "Strong signal",
     value: 88,
     indicatorClassName:
-      "[&_[data-slot=meter-circular-indicator-circle]]:stroke-[var(--hui-color-background-success-emphasis)]",
+      "[--hui-meter-color:var(--hui-color-background-success-emphasis)]",
   },
 ] as const
 

@@ -30,7 +30,7 @@ function NotificationCard({ icon: Icon, title, detail, time }: Notification) {
       </span>
       <div className="min-w-0 flex-1">
         <div className="flex items-baseline justify-between gap-2">
-          <span className="truncate text-sm font-medium text-foreground">{title}</span>
+          <span className="truncate text-sm font-semibold text-foreground">{title}</span>
           <span className="shrink-0 text-xs text-muted-foreground">{time}</span>
         </div>
         <span className="block truncate text-[13px] text-muted-foreground">{detail}</span>
@@ -57,7 +57,7 @@ export default function AnimatedListDemo() {
                 setRun((count) => count + 1);
               }}
               className={cn(
-                "h-7 cursor-pointer rounded-md px-3 text-xs font-medium text-muted-foreground capitalize transition-colors outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring",
+                "h-7 cursor-pointer rounded-md px-3 text-xs font-semibold text-muted-foreground capitalize transition-colors outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring",
                 layout === value && "bg-background text-foreground shadow-sm ring-1 ring-border/60 dark:bg-foreground/10 dark:ring-0",
               )}
             >
@@ -68,7 +68,7 @@ export default function AnimatedListDemo() {
         <button
           type="button"
           onClick={() => setRun((count) => count + 1)}
-          className="inline-flex h-7 cursor-pointer items-center gap-1.5 rounded-md border border-border px-2 text-xs font-medium text-foreground transition-colors outline-none hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring"
+          className="inline-flex h-7 cursor-pointer items-center gap-1.5 rounded-md border border-border px-2 text-xs font-semibold text-foreground transition-colors outline-none hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring"
         >
           <RotateCcw className="size-3.5" />
           Replay

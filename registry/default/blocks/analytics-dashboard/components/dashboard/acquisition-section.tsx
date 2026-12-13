@@ -52,7 +52,7 @@ export function AcquisitionSection() {
       <div className="mt-4 border-t">
         <div
           aria-hidden
-          className="grid grid-cols-[1fr_auto_auto] gap-x-6 pt-3 pb-1 text-xs text-muted-foreground"
+          className="grid grid-cols-[1fr_auto_auto] gap-x-2 sm:gap-x-6 pt-3 pb-1 text-xs text-muted-foreground"
         >
           <span>Channel</span>
           <span className="w-16 text-right">Conv. rate</span>
@@ -62,9 +62,9 @@ export function AcquisitionSection() {
           {channels.map((channel) => (
             <li
               key={channel.channel}
-              className="grid grid-cols-[1fr_auto_auto] items-baseline gap-x-6 py-1.5"
+              className="grid grid-cols-[1fr_auto_auto] items-baseline gap-x-2 sm:gap-x-6 py-1.5"
             >
-              <span className="truncate">{channel.channel}</span>
+              <span className="min-w-0">{channel.channel}</span>
               <span className="w-16 text-right tabular-nums text-muted-foreground">
                 {formatPercent(channel.conversionRate)}
               </span>

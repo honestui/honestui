@@ -43,6 +43,7 @@ export default function CalendarPopover() {
           className="w-auto p-0"
         >
           <Calendar
+            labels={{ labelNav: () => "Delivery date navigation" }}
             mode="single"
             required
             selected={date}

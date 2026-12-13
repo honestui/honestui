@@ -47,7 +47,7 @@ export function HarvestChart() {
 }
 ```
 
-- Set colors for both themes. A series with no colors for the current theme is drawn gray.<ForHtml> Dark colors apply inside an element with `class="dark"`.</ForHtml>
+- If you supply colors for only one theme, both themes use that palette. Without a palette, canvas marks use gray.<ForHtml> Dark colors apply inside an element with `class="dark"`.</ForHtml>
 - <ForReact>Define the object outside your component, so the chart does not rebuild on every render.</ForReact><ForHtml>To share one config, build it once in your code or template and put it in the JSON of each chart.</ForHtml>
 - A field that only appears in a tooltip, such as an earlier period, needs a `label` and no colors.
 

@@ -82,8 +82,8 @@ const rowEdge = {
 } as const
 
 const changeGlyph = {
-  added: "text-[var(--hui-color-foreground-success-primary)]",
-  removed: "text-[var(--hui-color-foreground-danger-primary)]",
+  added: "bg-[var(--hui-color-background-success-primary)] text-[var(--hui-color-foreground-success-primary)]",
+  removed: "bg-[var(--hui-color-background-danger-primary)] text-[var(--hui-color-foreground-danger-primary)]",
 } as const
 
 export type DiffTableProps = Omit<React.ComponentProps<"div">, "children" | "title"> & {
@@ -137,6 +137,7 @@ function DiffTable({
   const isLocked = phase === "applying" || phase === "applied"
 
   const apply = async () => {
+    if (isLocked || !included.length) return
     setPhase("applying")
     try {
       await onApply(included.map((row) => row.id))
@@ -149,10 +150,11 @@ function DiffTable({
 
   return (
     <div
+      data-hui-ai=""
       data-slot="diff-table"
       data-phase={phase}
       className={cn(
-        "@container/diff-table w-full min-w-0 overflow-hidden rounded-[var(--hui-radius-4)] border-[0.5px] border-[var(--hui-color-border-base-primary)] bg-[var(--hui-color-background-base-primary)] text-[var(--hui-color-foreground-base-primary)] shadow-[var(--hui-shadow-feather)]",
+        "@container/diff-table w-full min-w-0 overflow-hidden rounded-[var(--hui-radius-4)] border-[0.5px] border-[var(--hui-color-border-base-secondary)] bg-[var(--hui-color-background-panel,var(--hui-color-background-base-primary))] text-[var(--hui-color-foreground-base-primary)] shadow-[var(--hui-shadow-soft)]",
         regularText,
         edgeCells,
         className
@@ -162,14 +164,14 @@ function DiffTable({
       <p
         id={titleId}
         className={cn(
-          "m-0 py-[var(--hui-space-4)] [font-weight:var(--hui-font-weight-medium)]",
+          "m-0 [overflow-wrap:anywhere] text-balance py-[var(--hui-space-4)] [font-weight:var(--hui-font-weight-semibold)]",
           edgePadding
         )}
       >
         {title}
       </p>
       {/* Short values such as "EMEA" wrap between words, never mid-word. */}
-      <Table aria-labelledby={titleId} className="[&_td]:[overflow-wrap:break-word]">
+      <Table aria-labelledby={titleId} className="[&_td]:[overflow-wrap:break-word] [&_tr>*:first-child]:sticky [&_tr>*:first-child]:start-0 [&_tr>*:first-child]:w-px @max-[22rem]/diff-table:[&_tr>*]:px-2!">
         <TableHeader>
           <TableRow>
             <TableHead scope="col" className={headText}>{labels.change}</TableHead>
@@ -193,7 +195,7 @@ function DiffTable({
               >
                 <TableCell>
                   {isChange ? (
-                    <label className="flex cursor-pointer items-center gap-[var(--hui-space-3)]">
+                    <label className="flex min-h-6 cursor-pointer items-center gap-[var(--hui-space-3)] @max-[22rem]/diff-table:gap-1">
                       <Checkbox
                         size="small"
                         disabled={isLocked}
@@ -225,13 +227,13 @@ function DiffTable({
                       >
                         <span
                           className={cn(
-                            "inline-flex w-[1ch] justify-center font-mono [font-weight:var(--hui-font-weight-medium)]",
+                            "inline-flex size-4 items-center justify-center rounded-[var(--hui-radius-1)] font-mono [font-weight:var(--hui-font-weight-medium)]",
                             isIncluded ? changeGlyph[row.change as "added" | "removed"] : "text-[var(--hui-color-foreground-base-tertiary)]"
                           )}
                         >
                           {row.change === "added" ? "+" : "−"}
                         </span>
-                        {row.change === "added" ? labels.added : labels.removed}
+                        <span className="@max-[22rem]/diff-table:sr-only">{row.change === "added" ? labels.added : labels.removed}</span>
                       </span>
                     </label>
                   ) : (
@@ -240,7 +242,7 @@ function DiffTable({
                       <span aria-hidden="true" className="size-[var(--hui-space-4)] shrink-0" />
                       <span className="inline-flex items-center gap-[var(--hui-space-2)]">
                         <span aria-hidden="true" className="inline-flex w-[1ch] justify-center font-mono text-[var(--hui-color-foreground-base-tertiary)]">·</span>
-                        {labels.unchanged}
+                        <span className="@max-[22rem]/diff-table:sr-only">{labels.unchanged}</span>
                       </span>
                     </span>
                   )}
@@ -300,7 +302,7 @@ function DiffTable({
             size="sm"
             disabled={included.length === 0}
             aria-disabled={phase === "applying" || undefined}
-            className="aria-disabled:cursor-progress"
+            className="aria-disabled:cursor-progress @max-sm/diff-table:w-full"
             onClick={() => {
               if (phase !== "applying") void apply()
             }}

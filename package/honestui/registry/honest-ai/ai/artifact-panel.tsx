@@ -100,6 +100,7 @@ function ArtifactPanel({
       aria-labelledby={titleId}
       aria-busy={status === "streaming"}
       tabIndex={-1}
+      data-hui-ai=""
       data-slot="artifact-panel"
       data-status={status}
       className={cn(
@@ -115,7 +116,7 @@ function ArtifactPanel({
         className="flex min-h-[var(--hui-space-11)] min-w-0 shrink-0 items-center gap-[var(--hui-space-3)] border-b-[0.5px] border-[var(--hui-color-border-base-primary)] py-[var(--hui-space-3)] ps-[var(--hui-space-5)] pe-[var(--hui-space-3)]"
       >
         <div className="min-w-0 flex-1">
-          <p id={titleId} title={title} className="m-0 truncate [font-weight:var(--hui-font-weight-medium)]">
+          <p id={titleId} title={title} className="m-0 truncate [font-size:var(--hui-font-size-large,16px)] [font-weight:var(--hui-font-weight-semibold)] [letter-spacing:-0.022em] [line-height:22px]">
             {title}
           </p>
           {description && (
@@ -318,7 +319,7 @@ function ArtifactCard({
         )}
       </span>
       <span className="flex min-w-0 flex-1 flex-col">
-        <span title={title} className="truncate [font-weight:var(--hui-font-weight-medium)]">{title}</span>
+        <span title={title} className="truncate [font-weight:var(--hui-font-weight-semibold)]">{title}</span>
         {note && (
           <span className={cn("truncate text-[var(--hui-color-foreground-base-secondary)]", smallText)}>
             {note}

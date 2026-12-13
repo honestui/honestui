@@ -30,15 +30,15 @@ export function AudienceAreaChart() {
     <div className="flex h-full w-full flex-col">
       <div className="flex items-start justify-between gap-4 px-4 pt-4">
         <div className="flex flex-col gap-1">
-          <span className="text-primary text-base font-medium tracking-tight sm:text-lg">
+          <span className="text-primary text-base font-semibold tracking-tight sm:text-lg">
             Bike rentals
           </span>
-          <span className="text-muted-foreground max-w-[26ch] text-xs leading-snug">
+          <span className="text-muted-foreground max-w-[26ch] text-xs leading-relaxed">
             Monthly trips across all docking stations
           </span>
         </div>
         <div className="flex shrink-0 flex-col items-end gap-2">
-          <span className="text-primary text-2xl font-semibold tracking-tight sm:text-4xl">
+          <span className="text-primary text-2xl font-semibold tracking-[-0.04em] tabular-nums sm:text-4xl">
             {TOTAL.toLocaleString("en-US")}
           </span>
           <span className="text-muted-foreground text-xs">Total rentals</span>

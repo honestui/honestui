@@ -230,7 +230,9 @@ function useOverflows(ref: React.RefObject<HTMLElement | null>) {
     const element = ref.current
     if (!element) return
     if (typeof ResizeObserver === "undefined") return
-    const measure = () => setOverflows(element.scrollWidth > element.clientWidth)
+    const measure = () => setOverflows(
+      element.scrollWidth > element.clientWidth || element.scrollHeight > element.clientHeight
+    )
     measure()
     const observer = new ResizeObserver(measure)
     observer.observe(element)
@@ -252,7 +254,7 @@ function MarkdownTable({ children }: React.ComponentProps<"table">) {
       aria-label={labels.table}
       tabIndex={overflows ? 0 : undefined}
       data-slot="markdown-table"
-      className="prose-scroll rounded-[var(--hui-radius-code-block)] outline-none focus-visible:[outline:var(--hui-focus-ring)]"
+      className="prose-scroll max-w-full rounded-[var(--hui-radius-code-block)] outline-none focus-visible:[outline:var(--hui-focus-ring)]"
     >
       <table>{children}</table>
     </div>
@@ -287,7 +289,27 @@ function MarkdownTaskCheckbox({ type, checked }: React.ComponentProps<"input">) 
   )
 }
 
+// Only display equations need a scroll container. Inline math stays part
+// of the sentence and does not create an extra focus stop.
+function DisplayEquation({ className, ...props }: React.ComponentPropsWithoutRef<"span">) {
+  const ref = React.useRef<HTMLSpanElement>(null)
+  const overflows = useOverflows(ref)
+  return (
+    <span
+      ref={ref}
+      tabIndex={overflows ? 0 : undefined}
+      className={cn("focus-visible:[outline:var(--hui-focus-ring)]", className)}
+      {...props}
+    />
+  )
+}
+
 const defaultComponents: Components = {
+  span: ({ node, ...props }) => {
+    // react-markdown passes the syntax tree node separately from the DOM attributes.
+    void node
+    return props.className?.split(/\s+/).includes("katex-display") ? <DisplayEquation {...props} /> : <span {...props} />
+  },
   pre: MarkdownPre,
   img: MarkdownImage,
   table: MarkdownTable,
@@ -376,9 +398,10 @@ function Markdown({
 
   return (
     <div
+      data-hui-ai=""
       data-slot="markdown"
       data-streaming={isStreaming ? "" : undefined}
-      className={cn("honest-prose", className)}
+      className={cn("honest-prose min-w-0 max-w-full [overflow-wrap:anywhere]", className)}
       {...props}
     >
       <MarkdownSettingsContext.Provider value={settings}>

@@ -5,7 +5,7 @@ import { Typewriter } from "@/registry/default/animated/typewriter";
 export default function TypewriterDemo() {
   return (
     <div className="flex w-full max-w-md flex-col gap-6">
-      <h3 className="text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">
+      <h3 className="text-2xl font-semibold tracking-[-0.035em] text-foreground sm:text-3xl">
         Interfaces that feel{" "}
         <Typewriter
           text={["calm.", "precise.", "accessible.", "honest."]}

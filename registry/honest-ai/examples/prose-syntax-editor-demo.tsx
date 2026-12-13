@@ -165,7 +165,7 @@ export default function ProseSyntaxEditorDemo() {
     const editor = new EditorView({
       doc: languages.typescript.code,
       parent: host.current,
-      extensions: [basicSetup, languageSlot.current.of([]), analysisSlot.current.of([]), honestCodeMirror(), strictEquality, EditorView.contentAttributes.of({ "aria-label": "Code editor" })],
+      extensions: [basicSetup, EditorView.lineWrapping, languageSlot.current.of([]), analysisSlot.current.of([]), honestCodeMirror(), strictEquality, EditorView.contentAttributes.of({ "aria-label": "Code editor" })],
     })
     view.current = editor
     return () => {

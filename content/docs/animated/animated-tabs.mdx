@@ -45,7 +45,7 @@ Set `defaultValue` to the tab that is open at first. Each panel's `value` matche
 
 ### Settings sections
 
-The underline style with icons and a disabled tab.
+Use `orientation="vertical"` on the root for a side rail. Up and Down move between available tabs. The underline moves to the edge beside the panel.
 
 <ComponentPreview name="animated-tabs-settings" previewClassName="h-auto min-h-[220px]" />
 
@@ -57,7 +57,7 @@ Set `value` and `onValueChange` to keep the choice in your own state. This one h
 
 ## Accessibility
 
-Tab roles, selection, and panel names are set for you. Name the list with `aria-label`. With reduced motion, the highlight moves in a short tween instead of a spring.
+Tab roles, selection, and panel names are set for you. Name the list with `aria-label`. Disabled tabs can receive focus so people can discover them, but cannot open. With reduced motion, the selection changes immediately.
 
 | Key | Action |
 | --- | --- |
@@ -71,6 +71,7 @@ Tab roles, selection, and panel names are set for you. Name the list with `aria-
 <ApiTable>
   <ApiRow name="value / defaultValue" type="string | number">The selected tab, controlled or at first. On `AnimatedTabs`.</ApiRow>
   <ApiRow name="onValueChange" type="(value) => void">Called when the selected tab changes. On `AnimatedTabs`.</ApiRow>
+  <ApiRow name="orientation" type='"horizontal" | "vertical"' default='"horizontal"'>Position of the list and the corresponding arrow keys. Set this on `AnimatedTabs`.</ApiRow>
   <ApiRow name="variant" type='"pill" | "underline"' default='"pill"'>Indicator style, on `AnimatedTabsList`.</ApiRow>
   <ApiRow name="indicatorClassName" type="string">Classes for the moving highlight, on `AnimatedTabsList`.</ApiRow>
   <ApiRow name="transition" type="Transition" default="SPRING_LAYOUT">Motion transition for the highlight, on `AnimatedTabsList`.</ApiRow>

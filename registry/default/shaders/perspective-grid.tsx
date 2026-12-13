@@ -1,5 +1,6 @@
 "use client";
 
+import { ShaderContainerStyle, ShaderStill } from "./shader-container";
 import React, { useRef } from "react";
 import { CORE_UNIFORMS, effectContainerClass, rgb, useCssColors, useEffectCanvas } from "./effect-canvas";
 
@@ -140,6 +141,13 @@ export function PerspectiveGrid({
 
   return (
     <div ref={containerRef} className={effectContainerClass(className)}>
+      <ShaderContainerStyle />
+      <ShaderStill style={{
+        color, opacity,
+        background: `linear-gradient(currentColor 1px, transparent 1px) center / 100% ${cellSize}px, linear-gradient(90deg, currentColor 1px, transparent 1px) center / ${cellSize}px 100%`,
+        transform: "perspective(160px) rotateX(60deg) scale(2)", transformOrigin: "bottom",
+        maskImage: "linear-gradient(transparent, black)",
+      }} />
       {children ? <div className="relative z-10 size-full">{children}</div> : null}
     </div>
   );

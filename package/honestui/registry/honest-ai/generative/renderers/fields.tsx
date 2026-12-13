@@ -151,6 +151,8 @@ export function GeneratedField({
       );
       break;
     case "DatePicker": {
+      // Date triggers are buttons. Announce the requirement without field-only ARIA.
+      const { "aria-required": required, ...trigger } = common;
       const date = record(value);
       const parseDate = (value: unknown) => {
         if (!value) return undefined;
@@ -160,7 +162,10 @@ export function GeneratedField({
       control =
         props.mode === "range" ? (
           <DateRangePicker
-            {...common}
+            {...trigger}
+            required={required}
+            invalid={!!error}
+            aria-description={required ? "Required" : undefined}
             // No range is no value, so the picker offers nothing to clear.
             value={
               date.from || date.to
@@ -183,8 +188,8 @@ export function GeneratedField({
           />
         ) : (
           <SingleDatePicker
-            {...common}
-            required={record(props.rules).required === true}
+            {...trigger}
+            required={required}
             value={text(value)}
             onValueChange={change}
           />
@@ -318,7 +323,7 @@ export function GeneratedField({
             className={cn(
               "flex min-w-0 cursor-pointer gap-2.5 rounded-[var(--hui-radius-2)] border border-[var(--hui-color-border-base-primary)] text-sm motion-safe:[transition:var(--hui-transition-interactive)] hover:bg-[var(--hui-color-background-base-primary-hover)] has-data-disabled:cursor-not-allowed has-data-disabled:opacity-60 has-data-disabled:hover:bg-transparent",
               name === "OptionCards" ? "items-start px-3.5 py-3 [&>:first-child]:mt-0.5 [&>:first-child]:shrink-0" : "items-center px-3 py-1.5",
-              selected && cn(selectedChoice, "hover:bg-[var(--hui-color-background-neutral-primary)]"),
+              selected && cn(selectedChoice, "hover:bg-[var(--hui-accent-3)]"),
             )}
           >
             {multiple ? (

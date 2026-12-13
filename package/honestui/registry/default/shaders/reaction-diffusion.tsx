@@ -1,5 +1,6 @@
 "use client";
 
+import { ShaderContainerStyle, ShaderStill } from "./shader-container";
 import React, { useEffect, useRef, useState } from "react";
 import { Mesh, Program, RenderTarget, Renderer, Triangle } from "ogl";
 import { effectContainerClass, useCssColors } from "./effect-canvas";
@@ -70,6 +71,7 @@ const SEED_FRAGMENT = /* glsl */ `#version 300 es
 precision highp float;
 in vec2 vUv;
 uniform float uSeed;
+uniform float uCellHeight;
 uniform float uAspect;
 out vec4 fragColor;
 ${SHARED}
@@ -79,11 +81,12 @@ void main() {
   for (int i = 0; i < 28; i++) {
     float fi = float(i) + uSeed * 31.7;
     vec2 center = vec2(hash11(fi * 1.31 + 0.17) * uAspect, hash11(fi * 2.17 + 0.71));
-    float radius = mix(0.012, 0.035, hash11(fi * 3.73 + 0.43));
+    // A seed smaller than the diffusion kernel disappears on narrow cards.
+    float radius = mix(0.78, 1.22, hash11(fi * 3.73 + 0.43)) * max(0.023, 5.5 * uCellHeight);
     float d = length(p - center);
     b = max(b, 1.0 - smoothstep(radius * 0.6, radius, d));
   }
-  fragColor = vec4(1.0 - b * 0.5, b * 0.25 + b * hash11(dot(vUv, vec2(91.7, 13.3)) + uSeed) * 0.05, 0.0, 1.0);
+  fragColor = vec4(1.0 - b * 0.5, b * 0.42 + b * hash11(dot(vUv, vec2(91.7, 13.3)) + uSeed) * 0.05, 0.0, 1.0);
 }
 `;
 
@@ -161,7 +164,7 @@ float fadeMask(vec2 uv) {
     vec2 edge = min(uv, 1.0 - uv);
     return smoothstep(0.0, 0.2, edge.x) * smoothstep(0.0, 0.2, edge.y);
   }
-  if (uFade < 3.5) return smoothstep(1.0, 0.2, uv.y);
+  if (uFade < 3.5) return (1.0 - smoothstep(0.2, 1.0, uv.y));
   return smoothstep(0.0, 0.8, uv.y);
 }
 
@@ -277,7 +280,7 @@ export function ReactionDiffusion({
     const geometry = new Triangle(renderer.gl);
     const make = (fragment: string, uniforms: Record<string, { value: unknown }>) =>
       new Program(renderer.gl, { vertex: VERTEX, fragment, uniforms, depthTest: false, depthWrite: false, cullFace: false });
-    const seedProgram = make(SEED_FRAGMENT, { uSeed: { value: seed }, uAspect: { value: 1 } });
+    const seedProgram = make(SEED_FRAGMENT, { uSeed: { value: seed }, uCellHeight: { value: 1 }, uAspect: { value: 1 } });
     const stepProgram = make(STEP_FRAGMENT, {
       uState: { value: null },
       uSize: { value: [1, 1] },
@@ -360,7 +363,9 @@ export function ReactionDiffusion({
       const height = Math.max(1, Math.floor(rect.height));
       renderer.setSize(width, height);
       const cell = Math.max(1, scale);
-      const next = { width: Math.max(8, Math.round(width / cell)), height: Math.max(8, Math.round(height / cell)) };
+      // Preserve enough cells for separated colonies, even in a thumbnail.
+      const pitch = Math.max(0.5, Math.max(width, height) / 1024, Math.min(cell, Math.min(width, height) / 96));
+      const next = { width: Math.max(8, Math.round(width / pitch)), height: Math.max(8, Math.round(height / pitch)) };
       if (state && next.width === size.width && next.height === size.height) {
         draw();
         return;
@@ -384,6 +389,7 @@ export function ReactionDiffusion({
 
     function reseed() {
       if (!state) return;
+      seedProgram.uniforms.uCellHeight.value = 1 / size.height;
       seedProgram.uniforms.uAspect.value = size.width / Math.max(1, size.height);
       renderer.render({ scene: seedMesh, target: state.read, clear: false });
       stepsDone = 0;
@@ -484,9 +490,13 @@ export function ReactionDiffusion({
     <div
       ref={containerRef}
       className={effectContainerClass(className)}
-      // Without float render targets the container shows only its background.
       style={unsupported && background !== "transparent" ? { background } : undefined}
     >
+      <ShaderContainerStyle />
+      <ShaderStill style={{
+        color, opacity,
+        background: "radial-gradient(ellipse at 25% 30%, currentColor 12%, transparent 14%) 0 0 / 53px 45px, radial-gradient(ellipse, currentColor 22%, transparent 24%) 0 0 / 79px 53px",
+      }} />
       {children ? <div className="relative z-10 size-full">{children}</div> : null}
     </div>
   );

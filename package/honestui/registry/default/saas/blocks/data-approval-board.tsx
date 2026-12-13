@@ -13,6 +13,7 @@ import {
 
 import { cn } from "@/lib/utils"
 import { Avatar, AvatarFallback } from "@/registry/default/ui/avatar"
+import { Input } from "@/registry/default/ui/input"
 import { Button } from "@/registry/default/ui/button"
 import {
   DropdownMenu,
@@ -79,9 +80,9 @@ interface DataApprovalBoardProps {
   /** The date the board treats as today, for lateness. */
   today?: string
   /** Called after a card moves (or a move is undone), with every card in its new place. */
-  onCardsChange?: (cards: BoardCard[]) => void
+  onCardsChange?: (cards: BoardCard[]) => void | Promise<void>
   /** Called when a reminder is sent from a card that cannot be approved yet. */
-  onRemind?: (card: BoardCard, person: string) => void
+  onRemind?: (card: BoardCard, person: string) => void | Promise<void>
   onNewDocument?: () => void
   className?: string
 }
@@ -255,7 +256,7 @@ const CARDS: BoardCard[] = [
 
 /** Page-scoped colors, the same set the house examples use. */
 const TOKENS =
-  "[--caution:#a85400] [--card:0_0_0_0.5px_rgb(0_0_0/0.07),0_1px_2px_rgb(0_0_0/0.04),0_16px_32px_-24px_rgb(0_0_0/0.14)] [--card-hover:0_0_0_0.5px_rgb(0_0_0/0.1),0_2px_6px_rgb(0_0_0/0.05),0_16px_32px_-20px_rgb(0_0_0/0.18)] [--float:0_0_0_0.5px_rgb(0_0_0/0.09),0_2px_6px_rgb(0_0_0/0.05),0_16px_40px_-12px_rgb(0_0_0/0.28)] [--lift:0_0_0_0.5px_rgb(0_0_0/0.08),0_4px_10px_rgb(0_0_0/0.06),0_28px_56px_-16px_rgb(0_0_0/0.28)] [--face:#ffffff] [--gap:rgb(0_0_0/0.045)] [--lane:#f7f7f8] [--wash:#f5f5f6] [--tab:#ffffff] [--sheet:#ffffff] [--sheet-edge:rgb(0_0_0/0.2)] [--sheet-line:rgb(0_0_0/0.15)] [--slot:rgb(0_0_0/0.1)] [--bar:#1b1b1d] [--bar-ink:#ffffff] [--bar-dim:rgb(255_255_255/0.66)] [--bar-hover:rgb(255_255_255/0.1)] dark:[--caution:#ffb454] dark:[--card:inset_0_0_0_0.5px_rgb(255_255_255/0.09)] dark:[--card-hover:inset_0_0_0_0.5px_rgb(255_255_255/0.16)] dark:[--float:inset_0_0_0_0.5px_rgb(255_255_255/0.12),0_16px_40px_-12px_rgb(0_0_0/0.7)] dark:[--lift:inset_0_0_0_0.5px_rgb(255_255_255/0.16),0_28px_56px_-12px_rgb(0_0_0/0.85)] dark:[--face:#1d1d1f] dark:[--gap:rgb(255_255_255/0.05)] dark:[--lane:#19191a] dark:[--wash:#1e1e20] dark:[--tab:#1e1e20] dark:[--sheet:#262628] dark:[--sheet-edge:rgb(255_255_255/0.22)] dark:[--sheet-line:rgb(255_255_255/0.16)] dark:[--slot:rgb(255_255_255/0.12)] dark:[--bar:#2b2b2e]"
+  "[--caution:#a85400] [--card:0_0_0_1px_rgb(15_23_42/0.08),0_2px_4px_rgb(15_23_42/0.04),0_16px_32px_-24px_rgb(15_23_42/0.18)] [--card-hover:0_0_0_0.5px_rgb(0_0_0/0.1),0_2px_6px_rgb(0_0_0/0.05),0_16px_32px_-20px_rgb(0_0_0/0.18)] [--float:0_0_0_0.5px_rgb(0_0_0/0.09),0_2px_6px_rgb(0_0_0/0.05),0_16px_40px_-12px_rgb(0_0_0/0.2)] [--lift:0_0_0_0.5px_rgb(0_0_0/0.08),0_4px_10px_rgb(0_0_0/0.06),0_28px_56px_-16px_rgb(0_0_0/0.28)] [--face:#ffffff] [--gap:rgb(0_0_0/0.045)] [--lane:#f7f7f8] [--wash:#f5f5f6] [--tab:#ffffff] [--sheet:#ffffff] [--sheet-edge:rgb(0_0_0/0.2)] [--sheet-line:rgb(0_0_0/0.15)] [--slot:rgb(0_0_0/0.1)] [--bar:#1b1b1d] [--bar-ink:#ffffff] [--bar-dim:rgb(255_255_255/0.66)] [--bar-hover:rgb(255_255_255/0.1)] dark:[--caution:#ffb454] dark:[--card:inset_0_0_0_1px_rgb(255_255_255/0.1),0_4px_12px_-4px_rgb(0_0_0/0.28)] dark:[--card-hover:inset_0_0_0_0.5px_rgb(255_255_255/0.16)] dark:[--float:inset_0_0_0_0.5px_rgb(255_255_255/0.14),0_16px_40px_-12px_rgb(0_0_0/0.7)] dark:[--lift:inset_0_0_0_0.5px_rgb(255_255_255/0.16),0_28px_56px_-12px_rgb(0_0_0/0.85)] dark:[--face:#1d1d1f] dark:[--gap:rgb(255_255_255/0.05)] dark:[--lane:#19191a] dark:[--wash:#1e1e20] dark:[--tab:#1e1e20] dark:[--sheet:#262628] dark:[--sheet-edge:rgb(255_255_255/0.22)] dark:[--sheet-line:rgb(255_255_255/0.16)] dark:[--slot:rgb(255_255_255/0.12)] dark:[--bar:#2b2b2e]"
 
 const SECONDARY = "text-[13px] leading-5 text-[var(--hui-color-foreground-base-secondary)]"
 
@@ -348,48 +349,25 @@ function statusLine(card: BoardCard, today: string, me: string) {
   const who = (name: string) => (name === me ? "you" : first(name))
   switch (card.stage) {
     case "Draft":
-      return `${card.owner === me ? "You are" : `${first(card.owner)} is`} drafting${card.pages ? ` · ${plural(card.pages, "page")}` : ""}`
+      return `${card.owner === me ? "You are" : `${first(card.owner)} is`} drafting`
     case "Changes requested": {
       if (card.note) return card.note
       const asker = card.approvals.find((approval) => approval.state === "changes")
       return asker ? `${who(asker.name).replace(/^you$/, "You")} asked for changes` : "Changes requested"
     }
     case "In review": {
-      if (allApproved(card)) return `All ${card.approvals.length} approved · move to Approved`
+      if (allApproved(card)) return "All approved"
       const waiting = waitingOn(card)
       if (!waiting) return "With the approvers"
       if (card.reminded) return `Reminded ${who(waiting.name)} just now`
       return `Waiting on ${who(waiting.name)} ${since(waiting.since, today)}`
     }
     case "Approved":
-      return `All ${card.approvals.length} approved · ready to sign`
+      return "Ready to sign"
   }
 }
 
 /* -------------------------------------------------------------- Pieces */
-
-/** A small page with a folded corner and the document's type on it. */
-function DocMark({ kind, className }: { kind: string; className?: string }) {
-  return (
-    <span aria-hidden="true" className={cn("relative block h-[34px] w-7 shrink-0", className)}>
-      <svg className="absolute inset-0 size-full" fill="none" viewBox="0 0 28 34">
-        <path
-          d="M4.25.75h14.5l6.5 6.5v22.5a3.5 3.5 0 0 1-3.5 3.5H4.25a3.5 3.5 0 0 1-3.5-3.5V4.25a3.5 3.5 0 0 1 3.5-3.5Z"
-          fill="var(--sheet)"
-          stroke="var(--sheet-edge)"
-          strokeWidth="0.75"
-        />
-        <path d="M18.75.75v4a2.5 2.5 0 0 0 2.5 2.5h4" stroke="var(--sheet-edge)" strokeWidth="0.75" />
-        <rect fill="var(--sheet-line)" height="1.25" rx=".6" width="11" x="5.5" y="10" />
-        <rect fill="var(--sheet-line)" height="1.25" rx=".6" width="15" x="5.5" y="13.25" />
-        <rect fill="var(--sheet-line)" height="1.25" rx=".6" width="9" x="5.5" y="16.5" />
-      </svg>
-      <span className="absolute inset-x-0 bottom-[5px] text-center text-[8.5px] leading-none font-semibold tracking-[0.02em] text-[var(--hui-color-foreground-base-secondary)]">
-        {kind}
-      </span>
-    </span>
-  )
-}
 
 /** The stage as a small status glyph, filled further along the pipeline. */
 function StageIcon({ stage, className }: { stage: BoardStage; className?: string }) {
@@ -448,7 +426,7 @@ function Approvals({ approvals, colors }: { approvals: Approval[]; colors: Map<s
             color={approval.state === "approved" ? (colors.get(approval.name) ?? "neutral") : "neutral"}
             size="3"
             className={cn(
-              "motion-safe:transition-[box-shadow,background-color] motion-safe:duration-200",
+              "[--fallback-font-size:10px] motion-safe:transition-[box-shadow,background-color] motion-safe:duration-200",
               approval.state !== "approved" && "text-[var(--hui-color-foreground-base-secondary)]",
               approval.state === "waiting" && "text-[var(--hui-color-foreground-base-primary)]",
               approval.state === "changes" &&
@@ -509,14 +487,17 @@ function CardFace({
   const ready = card.stage === "In review" && allApproved(card)
   return (
     <div className="flex flex-col gap-3 px-3.5 pt-3.5 pb-3">
-      <div className="flex items-start gap-3">
-        <DocMark kind={card.kind} className="mt-px" />
-        <div className="min-w-0 flex-1">
-          <p className="pe-6 text-sm leading-5 font-medium tracking-[-0.006em] text-pretty">
+      <div className="min-w-0">
+        <div className="min-w-0">
+          <p className="pe-6 text-sm leading-5 font-medium tracking-[-0.006em]">
             {card.name}
             <span className="sr-only">, {card.kind}</span>
           </p>
-          <p className={cn(SECONDARY, "mt-0.5 text-pretty")}>
+          <p className={cn(SECONDARY, "mt-1 text-pretty")}>
+            <span aria-hidden="true" className="font-medium tracking-[0.01em] text-[var(--hui-color-foreground-base-primary)]/70">
+              {card.kind}
+            </span>
+            {" · "}
             {late > 0 && <span className="text-[var(--caution)]">{plural(late, "day")} late · </span>}
             {ready ? (
               <span className="text-[var(--hui-color-foreground-base-primary)]">
@@ -530,7 +511,7 @@ function CardFace({
         </div>
       </div>
       {blocked && (
-        <p className="flex gap-2 rounded-[9px] bg-[var(--wash)] px-2.5 py-2 text-[13px] leading-5 text-[var(--hui-color-foreground-base-primary)]">
+        <p className="flex gap-2 rounded-[8px] bg-[var(--wash)] px-2.5 py-2 text-[13px] leading-5 text-[var(--hui-color-foreground-base-primary)]">
           <LockIcon aria-hidden="true" className="mt-0.5 size-3.5 shrink-0 text-[var(--caution)]" />
           <span>{blocked}</span>
         </p>
@@ -586,6 +567,7 @@ interface Notice {
   text: string
   /** The cards before the change, when it can be undone. */
   previous?: BoardCard[]
+  movedId?: string
   /** Someone to remind from the notice, when a move was refused. */
   remind?: { card: BoardCard; person: string }
 }
@@ -628,6 +610,13 @@ export function DataApprovalBoard({
   const titleId = React.useId()
   const helpId = React.useId()
   const [cards, setCards] = React.useState(initialCards)
+  const [saving, setSaving] = React.useState(false)
+  const [query, setQuery] = React.useState("")
+  const [creating, setCreating] = React.useState(false)
+  const [draftName, setDraftName] = React.useState("")
+  const [approver, setApprover] = React.useState(people[0]?.name ?? "")
+  const search = React.useRef<HTMLInputElement>(null)
+  const createButton = React.useRef<HTMLButtonElement>(null)
   const [view, setView] = React.useState<View>("all")
   const [phoneStage, setPhoneStage] = React.useState<BoardStage>("In review")
   const [drag, setDrag] = React.useState<Drag | null>(null)
@@ -646,13 +635,19 @@ export function DataApprovalBoard({
 
   const colors = React.useMemo(() => new Map(people.map((person) => [person.name, person.color])), [people])
 
+  const matches = (card: BoardCard, value: string) => {
+    const text = [card.name, card.kind, card.owner, ...card.approvals.map((item) => item.name)].join(" ").toLowerCase()
+    return value.toLowerCase().trim().split(/\s+/).every((part) => text.includes(part))
+  }
+
   const inView = React.useCallback(
-    (card: BoardCard, which: View) => {
+    (card: BoardCard, which: View, value = query) => {
+      if (value && !matches(card, value)) return false
       if (which === "mine") return waitingOn(card)?.name === me
       if (which === "late") return lateBy(card, today) > 0
       return true
     },
-    [me, today]
+    [me, today, query]
   )
 
   const counts = React.useMemo(() => {
@@ -666,49 +661,80 @@ export function DataApprovalBoard({
     [cards, inView, view]
   )
 
+  function filter(value: string, nextView: View) {
+    setQuery(value)
+    setView(nextView)
+    const results = cards.filter((card) => inView(card, nextView, value))
+    setActive(null)
+    if (results.length && !results.some((item) => item.stage === phoneStage)) setPhoneStage(results[0].stage)
+  }
+
   const reviewCount = cards.filter((card) => card.stage === "In review").length
   const over = reviewCount - reviewLimit
-  const lateCount = counts.late
   const readyCard = cards.find((card) => card.stage === "In review" && allApproved(card))
   const overAdvice =
     over === 1 && readyCard
       ? `One over the limit of ${reviewLimit}. ${readyCard.name} is approved and can move on.`
       : `${plural(over, "document")} over the limit of ${reviewLimit}. Move one on to make room.`
   const order = STAGES.flatMap((stage) => visible(stage).map((card) => card.id))
-  const focusable = active && order.includes(active) ? active : order[0]
+  const current = visible(phoneStage)
+  const focusable = active && order.includes(active) ? active : current[0]?.id ?? order[0]
 
   // A card moved from the keyboard lands in a new list; focus follows it.
   React.useEffect(() => {
     if (!focusNext.current) return
     const id = focusNext.current
     focusNext.current = null
-    board.current?.querySelector<HTMLElement>(`[data-card="${id}"]`)?.focus({ preventScroll: false })
+    board.current?.querySelector<HTMLElement>(`[data-card="${CSS.escape(id)}"]`)?.focus({ preventScroll: false })
   }, [cards, phoneStage])
 
   React.useEffect(() => () => stop.current?.(), [])
 
   // Notices clear themselves; the undo stays a keypress away until then.
   React.useEffect(() => {
-    if (!notice) return
+    if (!notice || saving) return
     const timer = window.setTimeout(() => setNotice(null), 8000)
     return () => window.clearTimeout(timer)
-  }, [notice])
+  }, [notice, saving])
 
-  function update(next: BoardCard[]) {
-    setCards(next)
-    onCardsChange?.(next)
-  }
+  // Arrow keys preview a move. Only a drop or a one-step action writes it.
+  const persist = React.useCallback(async (next: BoardCard[], previous: BoardCard[], id?: string) => {
+    if (!onCardsChange) return true
+    setSaving(true)
+    try {
+      await onCardsChange(next)
+      return true
+    } catch {
+      setCards(previous)
+      const original = previous.find((card) => card.id === id)
+      if (original) {
+        setPhoneStage(original.stage)
+        focusNext.current = original.id
+      }
+      const text = next === previous ? "Reminder sent, but the board couldn’t be saved." : "Couldn’t save the board. Restored the previous cards."
+      setNotice({ text })
+      setSaid(text)
+      return false
+    } finally {
+      setSaving(false)
+    }
+  }, [onCardsChange])
 
-  const undo = React.useCallback(() => {
-    if (!notice?.previous) return
+  const undo = React.useCallback(async () => {
+    if (!notice?.previous || saving || pick || drag) return
+    if (!await persist(notice.previous, cards)) return
+    const original = notice.previous.find((card) => card.id === notice.movedId)
+    if (original) {
+      setPhoneStage(original.stage)
+      focusNext.current = original.id
+    }
     setCards(notice.previous)
-    onCardsChange?.(notice.previous)
     setNotice({ text: "Move undone." })
     setSaid("Move undone.")
-  }, [notice, onCardsChange])
+  }, [notice, saving, pick, drag, persist, cards])
 
   React.useEffect(() => {
-    if (!notice?.previous) return
+    if (!notice?.previous || pick || drag || saving) return
     function onKey(event: KeyboardEvent) {
       const target = event.target as HTMLElement | null
       if (target?.closest("input, textarea, [contenteditable=true]")) return
@@ -719,7 +745,7 @@ export function DataApprovalBoard({
     }
     window.addEventListener("keydown", onKey)
     return () => window.removeEventListener("keydown", onKey)
-  }, [notice, undo])
+  }, [notice, undo, pick, drag, saving])
 
   /** Why a card cannot go to Approved yet, in a sentence. */
   function refusal(card: BoardCard) {
@@ -736,7 +762,7 @@ export function DataApprovalBoard({
   /** Commits a move made by drag, menu or keyboard. Returns false when the gate refuses it. */
   function move(id: string, stage: BoardStage, before: string | null, how: "drag" | "menu" | "key") {
     const card = cards.find((item) => item.id === id)
-    if (!card) return false
+    if (!card || saving) return false
     if (stage === "Approved" && card.stage !== "Approved" && !allApproved(card)) {
       const text = refusal(card)
       setBlocked({ id, text })
@@ -752,19 +778,32 @@ export function DataApprovalBoard({
     const same = next.every((item, index) => item.id === cards[index]?.id && item.stage === cards[index]?.stage)
     if (same) return true
     setBlocked(null)
-    update(next)
+    setCards(next)
     const column = next.filter((item) => item.stage === stage)
     const at = column.findIndex((item) => item.id === id) + 1
     const where = stage === card.stage ? `${stage}, ${at} of ${column.length}` : `${stage}`
-    if (how !== "key") setNotice({ text: `${card.name} moved to ${where}.`, previous: cards })
+    if (how !== "key") setNotice({ text: `${card.name} moved to ${where}.`, previous: cards, movedId: id })
     setSaid(`${card.name} moved to ${where}.${overText(stage, next)}`)
+    if (how !== "key") void persist(next, cards, id)
     return true
   }
 
-  function remind(card: BoardCard, person: string) {
+  async function remind(card: BoardCard, person: string) {
+    if (saving || card.reminded) return
+    setSaving(true)
+    try {
+      await onRemind?.(card, person)
+    } catch {
+      const text = "Couldn’t send the reminder. Try again."
+      setNotice({ text })
+      setSaid(text)
+      return
+    } finally {
+      setSaving(false)
+    }
     const next = cards.map((item) => (item.id === card.id ? { ...item, reminded: true } : item))
-    update(next)
-    onRemind?.(card, person)
+    setCards(next)
+    if (!await persist(next, next)) return
     setNotice({ text: `Reminded ${first(person)} about ${card.name}.` })
     setSaid(`Reminded ${first(person)}.`)
   }
@@ -772,7 +811,7 @@ export function DataApprovalBoard({
   /* Pointer drag: the card follows the pointer, a gap opens where it would land. */
 
   function onPointerDown(event: React.PointerEvent<HTMLElement>, card: BoardCard) {
-    if (event.button !== 0 || !event.isPrimary || event.pointerType === "touch" || stop.current) return
+    if (pick || saving || event.button !== 0 || !event.isPrimary || event.pointerType === "touch" || stop.current) return
     if ((event.target as HTMLElement).closest("[data-menu]")) return
     const element = event.currentTarget
     const rect = element.getBoundingClientRect()
@@ -916,11 +955,11 @@ export function DataApprovalBoard({
   function focusCard(id: string | undefined) {
     if (!id) return
     setActive(id)
-    board.current?.querySelector<HTMLElement>(`[data-card="${id}"]`)?.focus()
+    board.current?.querySelector<HTMLElement>(`[data-card="${CSS.escape(id)}"]`)?.focus()
   }
 
   function onCardKeyDown(event: React.KeyboardEvent, card: BoardCard) {
-    if (event.metaKey || event.ctrlKey || event.altKey) return
+    if (saving || event.metaKey || event.ctrlKey || event.altKey) return
     const column = STAGES.indexOf(card.stage)
     const cardsHere = visible(card.stage)
     const index = cardsHere.findIndex((item) => item.id === card.id)
@@ -931,7 +970,10 @@ export function DataApprovalBoard({
       if (carrying) {
         setPick(null)
         const column = cards.filter((item) => item.stage === card.stage)
-        if (pick.cards !== cards) setNotice({ text: `${card.name} moved to ${card.stage}.`, previous: pick.cards })
+        if (pick.cards !== cards) {
+          setNotice({ text: `${card.name} moved to ${card.stage}.`, previous: pick.cards, movedId: card.id })
+          void persist(cards, pick.cards, card.id)
+        }
         setSaid(`${card.name} dropped in ${card.stage}, ${column.findIndex((item) => item.id === card.id) + 1} of ${column.length}.`)
       } else {
         setPick({ id: card.id, cards })
@@ -946,7 +988,7 @@ export function DataApprovalBoard({
       setPick(null)
       setBlocked(null)
       focusNext.current = card.id
-      update(pick.cards)
+      setCards(pick.cards)
       setPhoneStage(pick.cards.find((item) => item.id === card.id)?.stage ?? card.stage)
       setSaid(`Move cancelled. ${card.name} is back where it was.`)
       return
@@ -957,7 +999,8 @@ export function DataApprovalBoard({
     ]
     if (!step) return
     event.preventDefault()
-    const [across, down] = step
+    const [horizontal, down] = step
+    const across = getComputedStyle(event.currentTarget).direction === "rtl" ? -horizontal : horizontal
 
     if (!carrying && !event.shiftKey) {
       if (across) {
@@ -999,6 +1042,34 @@ export function DataApprovalBoard({
     focusNext.current = card.id
     if (move(card.id, stage, null, "menu")) setPhoneStage(stage)
     else focusNext.current = null
+  }
+
+  async function create(event: React.FormEvent) {
+    event.preventDefault()
+    const name = draftName.trim()
+    if (!name || !approver || saving) return
+    const card: BoardCard = {
+      id: crypto.randomUUID(), name, kind: "DOC", stage: "Draft", owner: me,
+      approvals: [{ name: approver, state: "queued" }],
+    }
+    const next = [card, ...cards]
+    if (!await persist(next, cards)) return
+    setCards(next)
+    setCreating(false)
+    setDraftName("")
+    setQuery("")
+    setView("all")
+    setPhoneStage("Draft")
+    focusNext.current = card.id
+    const text = `Created ${name} in Draft.`
+    setNotice({ text })
+    setSaid(text)
+  }
+
+  function cancelCreate() {
+    setCreating(false)
+    setDraftName("")
+    createButton.current?.focus()
   }
 
   /* Rendering */
@@ -1055,22 +1126,11 @@ export function DataApprovalBoard({
                 isOver ? "text-[var(--caution)]" : "text-[var(--hui-color-foreground-base-secondary)]"
               )}
             >
-              {view === "all" ? total : `${shownAll.length} of ${total}`}
+              {view === "all" && !query.trim() ? total : `${shownAll.length} of ${total}`}
               <span className="sr-only">
                 {isReview ? ` documents, limit ${reviewLimit}${isOver ? ", over the limit" : ""}` : " documents"}
               </span>
             </span>
-            {stage === "Draft" && (
-              <Button
-                variant="link"
-                size="icon-sm"
-                aria-label="New draft"
-                onClick={onNewDocument}
-                className="ms-auto -me-1 text-[var(--hui-color-foreground-base-secondary)]"
-              >
-                <PlusIcon aria-hidden="true" />
-              </Button>
-            )}
           </div>
           {isReview && (
             <div className="flex flex-col gap-1.5">
@@ -1130,6 +1190,8 @@ export function DataApprovalBoard({
                     onFocus={() => setActive(card.id)}
                     onBlur={() => {
                       if (carrying && !focusNext.current) {
+                        setCards(pick.cards)
+                        setBlocked(null)
                         setPick(null)
                       }
                     }}
@@ -1157,6 +1219,7 @@ export function DataApprovalBoard({
                           <Button
                             variant="link"
                             size="icon-sm"
+                            disabled={saving}
                             aria-label={`Move ${card.name}`}
                             className="text-[var(--hui-color-foreground-base-secondary)]"
                           />
@@ -1200,13 +1263,16 @@ export function DataApprovalBoard({
               </React.Fragment>
             )
           })}
+          {!shown.length && !gapHere && query.trim() && (
+            <li className={cn(SECONDARY, "px-1 py-3")}>No matches in this stage.</li>
+          )}
           {gapHere && gapHere.before === null && renderGap(gapHere.height, refusedHere)}
-          {shown.length === 0 && !gapHere && view !== "all" && total > 0 && (
+          {shown.length === 0 && !gapHere && !query.trim() && view !== "all" && total > 0 && (
             <li className={cn(SECONDARY, "px-1 py-1")}>
               {view === "late" ? "Nothing late here." : "Nothing waiting on you here."}
             </li>
           )}
-          {shown.length === 0 && !gapHere && (view === "all" || total === 0) && (
+          {shown.length === 0 && !gapHere && !query.trim() && (view === "all" || total === 0) && (
             <li className="flex min-h-28 flex-col items-center justify-center gap-1 rounded-[14px] px-6 text-center shadow-[inset_0_0_0_1px_var(--slot)]">
               <span className="text-[13px] leading-5 font-medium">
                 {stage === "Approved" ? "Nothing approved yet" : "Nothing here"}
@@ -1226,7 +1292,7 @@ export function DataApprovalBoard({
       aria-labelledby={titleId}
       className={cn(
         TOKENS,
-        "relative mx-auto w-full max-w-[78rem] px-4 pt-6 pb-10 text-[var(--hui-color-foreground-base-primary)] sm:px-6 lg:px-10 lg:pt-14",
+        "relative mx-auto w-full max-w-[72rem] px-4 pt-6 pb-10 text-[var(--hui-color-foreground-base-primary)] sm:px-6 lg:px-10 lg:pt-14",
         drag && "select-none",
         className
       )}
@@ -1237,31 +1303,47 @@ export function DataApprovalBoard({
             Approvals
           </h2>
           <p className="text-sm leading-[22px] text-[var(--hui-color-foreground-base-secondary)]">
-            {plural(cards.length, "document")} on the way to signature
-            {lateCount > 0 && (
-              <>
-                {" · "}
-                <span className="text-[var(--caution)]">{lateCount} late</span>
-              </>
-            )}
-            .
+            {plural(cards.length, "document")} on the way to signature.
           </p>
         </div>
-        <Button onClick={onNewDocument} className="max-sm:px-3">
-          <PlusIcon aria-hidden="true" />
-          New document
-        </Button>
+        {(onNewDocument || people.length > 0) && (
+          <Button ref={createButton} type="button" disabled={saving} aria-expanded={onNewDocument ? undefined : creating}
+            onClick={onNewDocument ?? (() => creating ? cancelCreate() : setCreating(true))} className="max-sm:px-3">
+            <PlusIcon aria-hidden="true" />
+            New document
+          </Button>
+        )}
       </header>
 
+      {creating && (
+        <form onSubmit={create} onKeyDown={(event) => {
+          if (event.key === "Escape" && !saving) cancelCreate()
+        }} className="mt-6 flex flex-wrap items-end gap-3 rounded-2xl bg-[var(--wash)] p-4">
+          <label className="grid min-w-0 flex-1 basis-56 gap-1.5 text-sm font-medium">
+            Document name
+            <Input autoFocus required disabled={saving} value={draftName} onChange={(event) => setDraftName(event.target.value)} />
+          </label>
+          <label className="grid min-w-0 flex-1 basis-40 gap-1.5 text-sm font-medium">
+            Approver
+            <select value={approver} disabled={saving} onChange={(event) => setApprover(event.target.value)}
+              className="h-9 min-w-0 rounded-lg bg-[var(--face)] px-2 text-sm shadow-[var(--card)] focus-visible:[outline:var(--hui-focus-ring)]">
+              {people.map((person) => <option key={person.name}>{person.name}</option>)}
+            </select>
+          </label>
+          <Button type="submit" disabled={saving || !draftName.trim()}>Create draft</Button>
+          <Button type="button" disabled={saving} variant="ghost" onClick={cancelCreate}>Cancel</Button>
+        </form>
+      )}
+
       <div className="mt-7 flex flex-wrap items-center justify-between gap-x-4 gap-y-3 sm:mt-9">
-        <Tabs value={view} onValueChange={(value) => setView(value as View)} className="w-auto">
+        <Tabs value={view} onValueChange={(value) => filter(query, value as View)} className="w-auto">
           <TabsList
             aria-label="Show"
             className="w-auto gap-0.5 rounded-none bg-transparent p-0 shadow-none"
-            indicatorClassName="rounded-[9px] bg-[var(--tab)] shadow-[var(--card)]"
+            indicatorClassName="rounded-[8px] bg-[var(--tab)] shadow-[var(--card)]"
           >
             {VIEWS.map((item) => (
-              <TabsTab key={item.id} value={item.id} className="h-8 flex-none gap-1.5 rounded-[9px] px-2.5 text-[13px] leading-5 max-sm:px-2">
+              <TabsTab key={item.id} value={item.id} className="h-8 flex-none gap-1.5 rounded-[8px] px-2.5 text-[13px] leading-5 max-sm:px-2">
                 <span className="max-sm:hidden">{item.label}</span>
                 <span className="sm:hidden">{item.short}</span>
                 <span
@@ -1278,8 +1360,18 @@ export function DataApprovalBoard({
             ))}
           </TabsList>
         </Tabs>
-        <p className={cn(SECONDARY, "max-lg:hidden")}>Drag a card, or focus one and press Space to carry it</p>
+        <div className="relative w-full sm:w-64">
+          <Input type="search" ref={search} value={query} aria-label="Search board"
+            placeholder="Find a document or person" className="pe-9 [&::-webkit-search-cancel-button]:hidden"
+            onChange={(event) => filter(event.target.value, view)} />
+          {query && <Button size="icon-sm" variant="ghost" className="absolute end-1 top-1/2 -translate-y-1/2"
+            aria-label="Clear search" onClick={() => { filter("", view); search.current?.focus() }}>
+            <XIcon aria-hidden="true" />
+          </Button>}
+        </div>
       </div>
+      {query.trim() && <p role="status" className={cn(SECONDARY, "mt-3")}>{plural(order.length, "matching document")}</p>}
+      {saving && <p role="status" className={cn(SECONDARY, "mt-3")}>Saving changes…</p>}
 
       <p id={helpId} className="sr-only">
         Arrow keys go between cards. Press Space to pick a card up, the arrow keys to carry it between stages and
@@ -1296,7 +1388,7 @@ export function DataApprovalBoard({
         value={[phoneStage]}
         onValueChange={(value) => {
           const next = value[0] as BoardStage | undefined
-          if (next) setPhoneStage(next)
+          if (next) { setPhoneStage(next); setActive(null) }
         }}
         className="mt-5 grid w-full grid-cols-4 gap-1 rounded-[12px] bg-[var(--wash)] p-1 lg:hidden"
       >
@@ -1309,7 +1401,7 @@ export function DataApprovalBoard({
               key={stage}
               value={stage}
               aria-label={`${stage}, ${shownCount}${isOver ? `, over the limit of ${reviewLimit}` : ""}`}
-              className="h-auto min-h-12 w-full min-w-0 flex-col gap-0.5 rounded-[9px] border-0 bg-transparent px-1 py-1.5 text-[13px] leading-4 shadow-none data-pressed:bg-[var(--tab)] data-pressed:shadow-[var(--card)]"
+              className="h-auto min-h-12 w-full min-w-0 flex-col gap-0.5 rounded-[8px] border-0 bg-transparent px-1 py-1.5 text-[13px] leading-4 shadow-none data-pressed:bg-[var(--tab)] data-pressed:shadow-[var(--card)]"
             >
               <span className="flex min-w-0 flex-col items-center gap-0.5">
               <span className="flex items-center gap-1.5">
@@ -1363,7 +1455,7 @@ export function DataApprovalBoard({
           <div className="pointer-events-auto flex max-w-full items-center gap-1 rounded-[14px] bg-[var(--bar)] p-1 ps-4 text-[var(--bar-ink)] shadow-[var(--float)] motion-safe:animate-in motion-safe:fade-in-0 motion-safe:slide-in-from-bottom-2 motion-safe:duration-200">
             <span className="min-w-0 py-1.5 pe-2 text-[13px] leading-5 max-sm:line-clamp-2">{notice.text}</span>
             {notice.previous && (
-              <Button variant="link" size="sm" className={BAR_BUTTON} onClick={undo}>
+              <Button variant="link" size="sm" className={BAR_BUTTON} disabled={saving} onClick={undo}>
                 <UndoIcon aria-hidden="true" />
                 Undo
                 <span className="text-[var(--bar-dim)] max-sm:hidden">⌘Z</span>

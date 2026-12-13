@@ -5,6 +5,7 @@ import {
   tooltipBaseOption,
   tooltipIndicatorHtml,
   tooltipRow,
+  ChartCanvas,
   tooltipShell,
   type TooltipPosition,
   type TooltipRoundness,
@@ -42,6 +43,7 @@ import {
 } from "react";
 import {
   buildChartCss,
+  observeChartTheme,
   flattenColor,
   getColorsCount,
   resolveColors,
@@ -56,7 +58,6 @@ import {
   dataQualityAriaSummary,
   dataQualityKeys,
   DataStatusKey,
-  noValueHtml,
   missingMarkerSeries,
   rangeWhiskerSeries,
   reportDataQualityIssues,
@@ -158,7 +159,7 @@ type ArrayItem<T> = T extends readonly (infer U)[] ? U : T;
 type XAxisOption = ArrayItem<NonNullable<EChartsOption["xAxis"]>>;
 type YAxisOption = ArrayItem<NonNullable<EChartsOption["yAxis"]>>;
 
-const DEFAULT_BAR_RADIUS = 2;
+const DEFAULT_BAR_RADIUS = 4;
 const STROKE_WIDTH = 1; 
 const LOADING_ANIMATION_DURATION = 2000; 
 const BAR_GROW_DURATION = 500; 
@@ -843,7 +844,7 @@ function buildMainAxes(ctx: OptionBuildContext): { xAxis: XAxisOption; yAxis: YA
     name: isLoading ? undefined : categorySlot.label,
     nameLocation: "middle" as const,
     nameGap: categoryNameGap,
-    nameTextStyle: { color: axisLabelColor, fontSize: 10 },
+    nameTextStyle: { color: axisLabelColor, fontSize: 11 },
     axisLine: { show: false },
 
     axisTick: {
@@ -857,7 +858,7 @@ function buildMainAxes(ctx: OptionBuildContext): { xAxis: XAxisOption; yAxis: YA
     axisLabel: {
       show: !isLoading && categorySlot.present,
       color: axisLabelColor,
-      fontSize: 10,
+      fontSize: 11,
       margin: 8,
       formatter: catFormatter
         ? (value: string, index: number) => catFormatter(value, index)
@@ -877,7 +878,7 @@ function buildMainAxes(ctx: OptionBuildContext): { xAxis: XAxisOption; yAxis: YA
     name: isLoading ? undefined : valueSlot.label,
     nameLocation: "middle" as const,
     nameGap: valueNameGap,
-    nameTextStyle: { color: axisLabelColor, fontSize: 10 },
+    nameTextStyle: { color: axisLabelColor, fontSize: 11 },
     axisLine: { show: false },
 
     axisTick: {
@@ -894,8 +895,11 @@ function buildMainAxes(ctx: OptionBuildContext): { xAxis: XAxisOption; yAxis: YA
     axisLabel: {
 
       show: valueSlot.present && !isLoading,
+      hideOverlap: true,
+      showMinLabel: true,
+      showMaxLabel: true,
       color: axisLabelColor,
-      fontSize: 10,
+      fontSize: 11,
       margin: 8,
       formatter: isPercent
         ? (value: number) => `${Math.round(value * 100)}%`
@@ -975,7 +979,7 @@ function createTooltipFormatter(ctx: OptionBuildContext) {
           .join(" · ");
         const value =
           !hasValue
-            ? noValueHtml(statusText)
+            ? statusText.noValueLabel
             : typeof p.value === "number"
               ? p.value.toLocaleString()
               : String(p.value ?? "");
@@ -1790,7 +1794,10 @@ function buildBarSampleSeries(ctx: OptionBuildContext): CustomSeriesOption[] {
           const [startX, startY] = api.coord(isHorizontal ? [start, index] : [index, start]);
           const style = { fill: tokens.mutedForeground, fontSize: SAMPLE_LABEL_SIZE, opacity };
 
-          if (isStacked) {
+          const reachesEdge = isHorizontal && (
+            end < 0 ? endX - textWidth - 6 < grid.x : endX + textWidth + 6 > grid.x + grid.width
+          );
+          if (isStacked || reachesEdge || (isHorizontal && Math.abs(endX - startX) >= textWidth + 8 && grid.width < 240)) {
             // Inside the segment, on a small plate so it reads on any fill.
             const segment = isHorizontal ? Math.abs(endX - startX) : Math.abs(endY - startY);
             const fits = isHorizontal
@@ -1798,7 +1805,7 @@ function buildBarSampleSeries(ctx: OptionBuildContext): CustomSeriesOption[] {
               : segment >= SAMPLE_LABEL_SIZE + 6 && thickness >= textWidth + 4;
             if (!fits) return { type: "group", children: [] };
             const cx = isHorizontal ? (startX + endX) / 2 : endX;
-            const cy = isHorizontal ? endY : (startY + endY) / 2;
+            const cy = isHorizontal ? endY + shift : (startY + endY) / 2;
             return {
               type: "group",
               children: [
@@ -2315,7 +2322,7 @@ export function BarChart<TData extends Record<string, unknown>>({
     return best;
   }, [enableMaxValueHighlight, data, seriesKeys]);
 
-  const css = useMemo(() => buildChartCss(chartId, config), [chartId, config]);
+  const css = useMemo(() => buildChartCss(chartId, config, "18rem"), [chartId, config]);
 
   const hasSelection = selectedDataKey !== null;
 
@@ -2534,13 +2541,7 @@ export function BarChart<TData extends Record<string, unknown>>({
     });
     resizeObserver.observe(mount);
 
-    const themeObserver = new MutationObserver(() => {
-      liveRef.current.repush();
-    });
-    themeObserver.observe(document.documentElement, {
-      attributes: true,
-      attributeFilter: ["class"],
-    });
+    const themeObserver = observeChartTheme(mount, () => liveRef.current.repush());
 
     chart.getZr().on("mousemove", (event: { offsetX: number; offsetY: number }) => {
       const { expandableKey } = liveRef.current.handlers;
@@ -2818,7 +2819,7 @@ export function BarChart<TData extends Record<string, unknown>>({
 
   useEffect(() => {
     const chart = echartsRef.current;
-    if (!chart || !isLoading) return;
+    if (!chart || !isLoading || shouldReduceMotion) return;
 
     let raf = 0;
     let lastPhase = 0;
@@ -2856,7 +2857,7 @@ export function BarChart<TData extends Record<string, unknown>>({
     };
     raf = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(raf);
-  }, [isLoading, loadingBars, loadingData]);
+  }, [isLoading, loadingBars, loadingData, shouldReduceMotion]);
 
   const legendStyle: CSSProperties = {
     position: "absolute",
@@ -2884,7 +2885,7 @@ export function BarChart<TData extends Record<string, unknown>>({
   return (
     <div
       ref={containerRef}
-      data-chart={chartId}
+      data-hui-chart="bar-chart" data-chart={chartId}
       className={`relative flex flex-col text-xs ${className ?? ""}`}
       aria-busy={isLoading}
     >
@@ -2893,12 +2894,14 @@ export function BarChart<TData extends Record<string, unknown>>({
 
       {statusKeyOnTop && statusKey}
 
-      <div
-        className="relative min-h-0 w-full flex-1"
-        role="img"
-        aria-label={ariaLabel ?? defaultAriaLabel}
-      >
-        <div ref={mountRef} className="h-full min-h-0 w-full" />
+      <div className="relative min-h-0 w-full flex-1">
+        <ChartCanvas
+          mountRef={mountRef}
+          chartRef={echartsRef}
+          label={ariaLabel ?? defaultAriaLabel}
+          count={tooltipSlot.present && !isLoading ? data.length : 0}
+          range={() => liveRef.current.brushRange}
+        />
       </div>
 
       {!statusKeyOnTop && statusKey}
@@ -2937,11 +2940,11 @@ export function BarChart<TData extends Record<string, unknown>>({
             initial={shouldReduceMotion ? false : { opacity: 0, scale: 0.92 }}
             animate={{ opacity: 1, scale: 1 }}
             transition={{ duration: 0.25, ease: "easeOut" }}
-            className="text-primary bg-background flex items-center justify-center gap-2 rounded-md border px-2 py-0.5 text-sm"
+            className="text-foreground bg-background flex items-center justify-center gap-2 rounded-full border border-border px-3.5 py-2 text-xs font-medium shadow-[var(--hui-shadow-soft,0_2px_6px_#0001)]"
           >
             <div
               aria-hidden
-              className={`border-border border-t-primary h-3 w-3 rounded-full border ${shouldReduceMotion ? "" : "animate-spin"}`}
+              className={`border-border border-t-[var(--hui-accent-9,currentColor)] size-3.5 rounded-full border-2 ${shouldReduceMotion ? "" : "animate-spin"}`}
             />
             <span>Loading</span>
           </motion.div>

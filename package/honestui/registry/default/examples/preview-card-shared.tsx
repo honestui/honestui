@@ -38,7 +38,7 @@ export default function PreviewCardShared() {
                 key={guide.href}
                 href={guide.href}
                 payload={guide}
-                className="rounded-sm font-medium text-[var(--hui-color-foreground-base-primary)] underline underline-offset-4 outline-none focus-visible:[outline:var(--hui-focus-ring)] focus-visible:outline-offset-2"
+                className="rounded-sm font-semibold text-[var(--hui-accent-11)] decoration-[var(--hui-accent-7)] hover:decoration-current underline underline-offset-4 outline-none focus-visible:[outline:var(--hui-focus-ring)] focus-visible:outline-offset-2"
               >
                 {guide.name}
               </PreviewCardTrigger>
@@ -48,7 +48,7 @@ export default function PreviewCardShared() {
             <PreviewCardViewport>
               {payload ? (
                 <div className="grid gap-1 text-sm">
-                  <p className="m-0 font-medium text-foreground">{payload.name}</p>
+                  <p className="m-0 font-semibold text-foreground">{payload.name}</p>
                   <p className="m-0 text-muted-foreground">{payload.summary}</p>
                 </div>
               ) : null}

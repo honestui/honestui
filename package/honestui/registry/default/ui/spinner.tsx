@@ -1,5 +1,4 @@
 import * as React from "react"
-import { LoaderCircle as LoaderCircleIcon } from "honestui/icons"
 
 import { cn } from "@/lib/utils"
 
@@ -43,12 +42,19 @@ function Spinner({
       style={numeric ? { width: size, height: size, ...style } : style}
       {...props}
     >
-      <LoaderCircleIcon
+      <svg
         aria-hidden="true"
-        // The spin carries meaning, so reduced motion slows it rather than
-        // stopping it: a frozen arc reads as a broken icon.
-        className="size-full motion-safe:animate-spin motion-reduce:animate-[spin_2.4s_linear_infinite] forced-colors:text-[CanvasText]"
-      />
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2.75"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        className="size-full motion-safe:animate-spin motion-reduce:animate-[pulse_2s_ease-in-out_infinite] forced-colors:text-[CanvasText]"
+      >
+        <circle cx="12" cy="12" r="9" opacity="0.18" />
+        <path d="M12 3a9 9 0 0 1 9 9" />
+      </svg>
       {!decorative && <span className="sr-only">{label}</span>}
     </span>
   )

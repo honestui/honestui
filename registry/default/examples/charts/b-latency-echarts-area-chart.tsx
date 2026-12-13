@@ -61,10 +61,11 @@ export function LatencyAreaChart() {
           <button
             key={key}
             type="button"
+            aria-pressed={selected === key}
             onClick={() => setSelected((prev) => (prev === key ? null : key))}
             className={cn(
-              "border-border flex cursor-pointer flex-row items-center gap-1.5 px-3 text-left transition-opacity sm:flex-col sm:items-start sm:gap-1.5 sm:px-4 sm:first:pl-1 sm:[&:not(:first-child)]:border-l [&:nth-child(even)]:border-l",
-              selected !== null && selected !== key && "opacity-40",
+              "border-border hover:bg-muted/50 focus-visible:ring-ring flex min-h-7 cursor-pointer rounded-sm outline-none focus-visible:ring-2 flex-row items-center gap-1.5 px-3 text-left motion-safe:transition-colors sm:flex-col sm:items-start sm:gap-1.5 sm:px-4 sm:first:pl-1 sm:[&:not(:first-child)]:border-l [&:nth-child(even)]:border-l",
+              selected === key && "bg-muted",
             )}
           >
             <div className="text-primary flex items-center gap-1.5 text-xs font-medium sm:gap-2">
@@ -73,7 +74,7 @@ export function LatencyAreaChart() {
             </div>
             <span className="text-muted-foreground text-xs sm:hidden">–</span>
             <div className="leading-none">
-              <span className="text-primary text-sm font-medium tracking-tight sm:text-xl">
+              <span className="text-primary text-sm font-semibold tracking-tight sm:text-xl">
                 {latest}
               </span>
               <span className="text-muted-foreground ml-0.5 text-xs font-light sm:ml-1 sm:text-sm">

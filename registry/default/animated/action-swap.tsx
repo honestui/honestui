@@ -167,9 +167,17 @@ export function ActionSwapText({
   const [width, setWidth] = useState<number>();
 
   useLayoutEffect(() => {
-    const nextWidth = measureRef.current?.offsetWidth;
-    if (!nextWidth) return;
-    setWidth((currentWidth) => (currentWidth === nextWidth ? currentWidth : nextWidth));
+    const node = measureRef.current;
+    if (!node) return;
+    // The label can change width after a web font loads or a hidden panel opens.
+    const measure = () => {
+      const nextWidth = node.offsetWidth;
+      if (nextWidth) setWidth(nextWidth);
+    };
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(node);
+    return () => observer.disconnect();
   }, [children]);
 
   // Cascade needs a plain string to split into letters; non-string content
@@ -303,7 +311,7 @@ export function ActionSwapButton({
       whileTap={reduce || disabled ? undefined : { scale: 0.97 }}
       transition={SPRING_PRESS}
       className={cn(
-        "inline-flex items-center justify-center overflow-hidden font-medium transition-colors",
+        "inline-flex max-w-full shrink-0 items-center justify-center overflow-hidden font-medium transition-colors",
         "disabled:pointer-events-none disabled:opacity-50",
         VARIANT_CLASS[variant],
         SIZE_CLASS[size],

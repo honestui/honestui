@@ -5,11 +5,13 @@
  */
 
 /* Smooth theme switch transition — applies regardless of which theme is active */
-[data-theme="light"],
-[data-theme="dark"] {
-  transition:
-    background-color 0.4s ease,
-    color 0.4s ease;
+@media (prefers-reduced-motion: no-preference) {
+  [data-theme="light"],
+  [data-theme="dark"] {
+    transition:
+      background-color 0.4s ease,
+      color 0.4s ease;
+  }
 }
 
 /* Native UI (form controls, scrollbars, text selection) follows the scoped theme */

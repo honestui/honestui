@@ -33,7 +33,7 @@ export function DataGridPagination({
   pageSizeOptions?: number[]
   className?: string
 }) {
-  const { table, rowCount } = useDataGridContext<unknown>()
+  const { table, rowCount, caption } = useDataGridContext<unknown>()
   const { pageIndex, pageSize } = table.getState().pagination
   const totalRows = rowCount ?? table.getFilteredRowModel().rows.length
   const pageCount = Math.max(table.getPageCount(), 1)
@@ -87,7 +87,10 @@ export function DataGridPagination({
         {rangeStart} to {rangeEnd} of {totalRows}
       </span>
 
-      <Pagination className="mx-0 w-auto justify-end" aria-label="Data grid pagination">
+      <Pagination
+        className="mx-0 w-auto justify-end"
+        aria-label={caption?.trim() ? `${caption} pagination` : "Data grid pagination"}
+      >
         <PaginationContent>
           <PaginationItem>
             <PaginationLink

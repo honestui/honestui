@@ -113,6 +113,7 @@ export function TestimonialsCustomerStories({
   className,
 }: TestimonialsCustomerStoriesProps) {
   const titleId = React.useId()
+  if (!stories.length) return null
 
   return (
     <MarketingSection aria-labelledby={titleId} id={id} className={className}>
@@ -130,9 +131,9 @@ export function TestimonialsCustomerStories({
               <TabsTab
                 key={story.id}
                 value={story.id}
-                className="h-16 min-w-max flex-1! justify-start px-0 pe-6 opacity-70 transition-opacity duration-200 ease-(--mkt-ease) hover:opacity-100 data-active:opacity-100 sm:pe-10 sm:h-18"
+                className="h-16 min-w-max flex-1! justify-start px-0 pe-3 last:pe-0 opacity-70 transition-opacity duration-200 ease-(--mkt-ease) hover:opacity-100 data-active:opacity-100 sm:pe-10 sm:h-18"
               >
-                <LogoItem logo={story.logo} className="max-sm:[zoom:0.88] lg:[zoom:1.15]" />
+                <LogoItem logo={{ ...story.logo, href: undefined }} className="max-[360px]:[zoom:0.72] min-[360px]:max-sm:[zoom:0.85] lg:[zoom:1.15]" />
               </TabsTab>
             ))}
           </TabsList>

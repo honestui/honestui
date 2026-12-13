@@ -116,13 +116,14 @@ Pass `isLoading` while data is on its way to show a placeholder.
 The chart handles these for you:
 
 - The plot has an accessible name. Set `ariaLabel` to write your own, such as the main finding.
+- With a tooltip, Tab focuses the plot. Arrow keys inspect values, Home and End jump to the first and last, and Escape closes the tooltip. Screen readers announce the formatted value.
 - Clickable legend entries are buttons that work with the keyboard and report their pressed state.
 - The entrance animation is skipped for people who prefer reduced motion, and the loading state is announced.
 
 You need to:
 
 - Add a short text summary or a data table when exact values matter. The plot is one image to a screen reader.
-- Give people another way to do anything that needs a pointer: the tooltip, the brush, zoom, and clicks on bars or lines.
+- Offer keyboard controls for brushing, zooming, and selecting bars or lines if your app uses those actions.
 - Name each axis with `label` or a unit, because two axes are harder to read.
 - Use labels, strokes, or patterns as well as color to tell series apart.
 
@@ -149,7 +150,7 @@ You need to:
   <ApiRow name="stackType" type='"default" | "stacked"' default='"default"'>
     Places bars side by side or stacks the bars on each axis.
   </ApiRow>
-  <ApiRow name="barRadius" type="number" default="2">
+  <ApiRow name="barRadius" type="number" default="4">
     Corner radius for bars. A stacked column rounds only its top segment.
   </ApiRow>
   <ApiRow name="curveType" type='"linear" | "smooth" | "step"' default='"smooth"'>
@@ -244,7 +245,7 @@ You need to:
   <ApiRow name="strokeVariant" type='"solid" | "dashed"' default='"solid"'>
     Dashes suit targets and forecasts.
   </ApiRow>
-  <ApiRow name="strokeWidth" type="number" default="1.5">
+  <ApiRow name="strokeWidth" type="number" default="2">
     Line width in pixels.
   </ApiRow>
   <ApiRow name="connectNulls" type="boolean" default="false">

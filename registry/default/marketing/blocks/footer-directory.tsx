@@ -183,13 +183,13 @@ export function FooterDirectory({
           {others.length > 0 && (
             <fieldset className="m-0 min-w-0 border-0 p-0">
               <legend className="sr-only">Language</legend>
-              <div className="flex w-fit gap-1 rounded-full bg-[color-mix(in_oklch,var(--mkt-wash),var(--mkt-ink)_6%)] p-1">
+              <div className="flex w-fit max-w-full flex-wrap gap-1 rounded-[1.5rem] bg-[color-mix(in_oklch,var(--mkt-wash),var(--mkt-ink)_6%)] p-1">
                 {options.map((option) => (
                   <label
                     key={option.code}
                     lang={option.code === "default" ? undefined : option.code}
                     className={cn(
-                      "inline-flex h-10 cursor-pointer items-center rounded-full px-3 text-[0.9375rem] sm:px-4 leading-5 tracking-[-0.008em] has-focus-visible:[outline:var(--hui-focus-ring)] has-focus-visible:outline-offset-1 motion-safe:transition-[background-color,color] motion-safe:duration-200 motion-safe:ease-(--mkt-ease)",
+                      "inline-flex h-10 cursor-pointer items-center rounded-full px-2 text-[0.9375rem] min-[360px]:px-3 sm:px-4 leading-5 tracking-[-0.008em] has-focus-visible:[outline:var(--hui-focus-ring)] has-focus-visible:outline-offset-1 motion-safe:transition-[background-color,color] motion-safe:duration-200 motion-safe:ease-(--mkt-ease)",
                       code === option.code
                         ? "bg-(--mkt-frame) text-(--mkt-ink) [font-weight:500]"
                         : "text-(--mkt-ink-soft) hover:bg-[color-mix(in_oklch,var(--mkt-frame)_50%,transparent)] hover:text-(--mkt-ink)",

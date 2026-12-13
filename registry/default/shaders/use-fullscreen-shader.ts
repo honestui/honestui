@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Mesh, Program, Renderer, Triangle } from "ogl";
 
 /**
@@ -108,6 +108,7 @@ function toUniformValue(value: ShaderUniformValue) {
 }
 
 export function useFullscreenShader({ fragment, uniforms, paused, startTime = 0 }: UseFullscreenShaderOptions) {
+  const [contextVersion, setContextVersion] = useState(0);
   const containerRef = useRef<HTMLDivElement | null>(null);
   const controlRef = useRef<ShaderControl | null>(null);
   const latestRef = useRef({ uniforms, paused, startTime });
@@ -135,14 +136,15 @@ export function useFullscreenShader({ fragment, uniforms, paused, startTime = 0 
       return;
     }
     // The shaders are GLSL ES 3.0; without WebGL2 the container keeps its CSS background.
-    if (!renderer.isWebgl2) return;
+    if (!renderer.isWebgl2) {
+      renderer.gl.getExtension("WEBGL_lose_context")?.loseContext();
+      return;
+    }
 
     const gl = renderer.gl;
     gl.clearColor(0, 0, 0, 0);
     const canvas = gl.canvas as HTMLCanvasElement;
     canvas.setAttribute("aria-hidden", "true");
-    canvas.style.width = "100%";
-    canvas.style.height = "100%";
     canvas.style.display = "block";
     container.appendChild(canvas);
 
@@ -167,6 +169,7 @@ export function useFullscreenShader({ fragment, uniforms, paused, startTime = 0 
         depthTest: false,
       });
     } catch {
+      gl.getExtension("WEBGL_lose_context")?.loseContext();
       try {
         container.removeChild(canvas);
       } catch {
@@ -183,7 +186,9 @@ export function useFullscreenShader({ fragment, uniforms, paused, startTime = 0 
     let isVisible = true;
     let isPageVisible = !document.hidden;
 
+    let lost = false;
     const draw = () => {
+      if (lost) return;
       programUniforms.iTime.value = time;
       renderer.render({ scene: mesh });
     };
@@ -198,7 +203,7 @@ export function useFullscreenShader({ fragment, uniforms, paused, startTime = 0 
     };
 
     const start = () => {
-      if (isPaused || !isVisible || !isPageVisible || raf !== 0) return;
+      if (lost || isPaused || !isVisible || !isPageVisible || raf !== 0) return;
       lastFrame = 0;
       raf = requestAnimationFrame(frame);
     };
@@ -208,8 +213,15 @@ export function useFullscreenShader({ fragment, uniforms, paused, startTime = 0 
     };
 
     const resize = () => {
-      const rect = container.getBoundingClientRect();
-      renderer.setSize(Math.max(1, Math.floor(rect.width)), Math.max(1, Math.floor(rect.height)));
+      // Size the buffer in layout pixels. A transformed preview can be scaled
+      // independently, and OGL writes fixed CSS dimensions on every resize.
+      const width = Math.max(1, container.clientWidth);
+      const height = Math.max(1, container.clientHeight);
+      if (lost) return;
+      renderer.dpr = Math.min(window.devicePixelRatio || 1, 2);
+      renderer.setSize(width, height);
+      canvas.style.width = "100%";
+      canvas.style.height = "100%";
       programUniforms.iResolution.value = [gl.drawingBufferWidth, gl.drawingBufferHeight];
       draw();
     };
@@ -231,6 +243,19 @@ export function useFullscreenShader({ fragment, uniforms, paused, startTime = 0 
         }
       },
     };
+
+    // All WebGL resources are invalid after a context loss. Recreate the
+    // program and re-upload current props and textures on restoration.
+    const onLost = (event: Event) => {
+      event.preventDefault();
+      lost = true;
+      stop();
+      canvas.dataset.contextLost = "";
+      canvas.style.visibility = "hidden";
+    };
+    const onRestored = () => setContextVersion((value) => value + 1);
+    canvas.addEventListener("webglcontextlost", onLost);
+    canvas.addEventListener("webglcontextrestored", onRestored);
 
     const resizeObserver = new ResizeObserver(resize);
     resizeObserver.observe(container);
@@ -258,6 +283,8 @@ export function useFullscreenShader({ fragment, uniforms, paused, startTime = 0 
     return () => {
       stop();
       controlRef.current = null;
+      canvas.removeEventListener("webglcontextlost", onLost);
+      canvas.removeEventListener("webglcontextrestored", onRestored);
       resizeObserver.disconnect();
       intersectionObserver.disconnect();
       document.removeEventListener("visibilitychange", onVisibility);
@@ -271,7 +298,7 @@ export function useFullscreenShader({ fragment, uniforms, paused, startTime = 0 
       // browsers cap the number of live WebGL contexts per page.
       gl.getExtension("WEBGL_lose_context")?.loseContext();
     };
-  }, [fragment]);
+  }, [fragment, contextVersion]);
 
   useEffect(() => {
     controlRef.current?.setUniforms(uniforms);

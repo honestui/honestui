@@ -118,3 +118,23 @@ test.describe("Permission Matrix", () => {
     expect(results.violations).toEqual([])
   })
 })
+
+test("keyboard navigation keeps the focused permission clear of sticky headings", async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 780 })
+  await page.goto(docsPage)
+  const { grid, cell } = matrix(page)
+  await mountPreview(page, grid)
+  await cell("Projects", "Owner").focus()
+  await page.keyboard.press("ControlOrMeta+End")
+  await expect(cell("API keys", "Viewer")).toBeFocused()
+  for (const role of ["Editor", "Admin", "Owner"]) {
+    await page.keyboard.press("ArrowLeft")
+    const target = cell("API keys", role)
+    await expect(target).toBeFocused()
+    await expect.poll(() => target.evaluate(el => {
+      const box = el.getBoundingClientRect()
+      const corner = el.closest("table")!.querySelector("thead th")!.getBoundingClientRect()
+      return box.left >= corner.right - 1 && box.top >= corner.bottom - 1
+    })).toBe(true)
+  }
+})

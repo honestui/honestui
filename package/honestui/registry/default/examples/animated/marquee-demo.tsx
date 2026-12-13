@@ -8,7 +8,7 @@ export default function MarqueeDemo() {
       {items.map((item) => (
         <span
           key={item}
-          className="inline-flex h-8 items-center gap-2 rounded-full border border-border bg-card px-3.5 text-[13px] font-medium text-foreground"
+          className="inline-flex h-8 items-center gap-2 rounded-full border border-border bg-card px-3.5 text-[13px] font-semibold text-foreground"
         >
           <span aria-hidden className="size-1.5 rounded-full bg-muted-foreground/50" />
           {item}

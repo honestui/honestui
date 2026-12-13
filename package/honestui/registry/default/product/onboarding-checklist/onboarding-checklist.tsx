@@ -35,7 +35,7 @@ export {
 } from "./onboarding-checklist-utils"
 
 const titleText =
-  "[font-size:var(--hui-font-size-regular)] [font-weight:var(--hui-font-weight-medium)] [letter-spacing:var(--hui-letter-spacing-regular)] [line-height:20px]"
+  "[font-size:var(--hui-font-size-regular)] [font-weight:var(--hui-font-weight-semibold)] [letter-spacing:var(--hui-letter-spacing-regular)] [line-height:20px]"
 const bodyText =
   "[font-size:var(--hui-font-size-control,13px)] [letter-spacing:var(--hui-letter-spacing-control,-0.003em)] [line-height:20px]"
 const metaText =
@@ -177,13 +177,13 @@ function OnboardingChecklist({
       data-complete={progress.complete ? "" : undefined}
       data-open={open ? "" : undefined}
       className={cn(
-        "w-full min-w-0 overflow-hidden rounded-[var(--hui-radius-4)] border-[0.5px] border-[var(--hui-color-border-base-primary)] bg-[var(--hui-color-background-base-primary)] text-[var(--hui-color-foreground-base-primary)] shadow-[var(--hui-shadow-feather)] outline-none focus-visible:[outline:var(--hui-focus-ring)]",
+        "@container/checklist w-full min-w-0 overflow-hidden rounded-[var(--hui-radius-4)] border-[0.5px] border-[var(--hui-color-border-base-secondary)] bg-[var(--hui-color-background-base-primary)] text-[var(--hui-color-foreground-base-primary)] shadow-[var(--hui-shadow-soft)] outline-none focus-visible:[outline:var(--hui-focus-ring)]",
         className
       )}
       {...props}
     >
       <header className="flex flex-col gap-[var(--hui-space-4)] px-[var(--hui-space-5)] pt-[var(--hui-space-5)] pb-[var(--hui-space-4)]">
-        <div className="flex min-w-0 items-start gap-[var(--hui-space-3)]">
+        <div className="flex min-w-0 items-start gap-[var(--hui-space-3)] @max-sm/checklist:grid @max-sm/checklist:grid-cols-[minmax(0,1fr)_auto]">
           <div className="flex min-w-0 flex-1 flex-col gap-[2px]">
             <Heading id={headingId} className={cn("m-0 flex items-center gap-[var(--hui-space-2)]", titleText)}>
               {progress.complete ? labels.completeTitle : title}
@@ -197,13 +197,13 @@ function OnboardingChecklist({
           <span
             data-slot="onboarding-checklist-count"
             className={cn(
-              "mt-[2px] shrink-0 text-[var(--hui-color-foreground-base-secondary)] tabular-nums",
+              "mt-[2px] shrink-0 text-[var(--hui-color-foreground-base-secondary)] tabular-nums @max-sm/checklist:col-span-2 @max-sm/checklist:row-start-2",
               metaText
             )}
           >
             {labels.progress(progress.done, progress.total)}
           </span>
-          <div className="-me-[var(--hui-space-2)] -mt-[4px] flex shrink-0 items-center">
+          <div className="-me-[var(--hui-space-2)] -mt-[4px] flex shrink-0 items-center @max-sm/checklist:col-start-2 @max-sm/checklist:row-start-1">
             <Button
               variant="ghost"
               size="icon-sm"
@@ -258,10 +258,10 @@ function OnboardingChecklist({
           aria-valuenow={progress.done}
           aria-valuetext={labels.progress(progress.done, progress.total)}
           data-slot="onboarding-checklist-progress"
-          className="h-1 w-full overflow-hidden rounded-full bg-[var(--hui-color-background-neutral-secondary)] forced-colors:border forced-colors:border-[CanvasText]"
+          className="h-1.5 w-full overflow-hidden rounded-full bg-[var(--hui-color-background-neutral-secondary)] forced-colors:border forced-colors:border-[CanvasText]"
         >
           <div
-            className="h-full rounded-full bg-[var(--hui-color-foreground-base-primary)] motion-safe:[transition:width_var(--hui-duration-slow,400ms)_var(--hui-ease-out)] forced-colors:bg-[CanvasText]"
+            className="h-full rounded-full bg-[var(--hui-color-background-accent-emphasis)] in-data-complete:bg-[var(--hui-color-background-success-emphasis)] motion-safe:[transition:width_var(--hui-duration-slow,400ms)_var(--hui-ease-out)] forced-colors:bg-[CanvasText]"
             style={{ width: `${percent}%` }}
           />
         </div>
@@ -384,7 +384,7 @@ function StepItem({
       data-slot="onboarding-checklist-step"
       data-done={isDone ? "" : undefined}
       data-next={isNext ? "" : undefined}
-      className="flex flex-col px-[var(--hui-space-5)] py-[var(--hui-space-3)]"
+      className="flex flex-col px-[var(--hui-space-5)] py-[var(--hui-space-3)] data-next:bg-[color-mix(in_oklch,var(--hui-color-background-accent-primary)_38%,transparent)]"
     >
       <div className="flex min-h-7 min-w-0 items-center gap-[var(--hui-space-4)]">
         {isManual ? (
@@ -453,7 +453,7 @@ function StepItem({
             <ChevronDownIcon
               aria-hidden="true"
               className={cn(
-                "ms-auto size-3.5 shrink-0 text-[var(--hui-color-foreground-base-secondary)] opacity-0 group-hover/step:opacity-100 group-focus-visible/step:opacity-100 motion-safe:[transition:transform_var(--hui-duration-fast)_var(--hui-ease-out),opacity_var(--hui-duration-fast)_var(--hui-ease-out)]",
+                "ms-auto size-3.5 shrink-0 text-[var(--hui-color-foreground-base-secondary)] opacity-0 pointer-coarse:opacity-100 group-hover/step:opacity-100 group-focus-visible/step:opacity-100 motion-safe:[transition:transform_var(--hui-duration-fast)_var(--hui-ease-out),opacity_var(--hui-duration-fast)_var(--hui-ease-out)]",
                 isExpanded && "rotate-180 opacity-100"
               )}
             />
@@ -535,11 +535,11 @@ function StepTitle({
     <>
       <span
         className={cn(
-          "min-w-0 truncate",
+          "min-w-0 text-start [overflow-wrap:anywhere] text-pretty",
           isDone
             ? "text-[var(--hui-color-foreground-base-secondary)]"
             : "text-[var(--hui-color-foreground-base-primary)]",
-          isNext && "[font-weight:var(--hui-font-weight-medium)]"
+          isNext && "[font-weight:var(--hui-font-weight-semibold)]"
         )}
       >
         {step.title}

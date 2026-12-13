@@ -193,7 +193,7 @@ function PermissionMatrix({
       <div
         data-slot="permission-matrix"
         className={cn(
-          "@container flex w-full min-w-0 flex-col overflow-hidden rounded-[var(--hui-radius-2)] border-[0.5px] bg-[var(--hui-color-background-base-primary)] text-[var(--hui-color-foreground-base-primary)]",
+          "@container flex w-full min-w-0 flex-col overflow-hidden rounded-[var(--hui-radius-3)] shadow-[var(--hui-shadow-soft)] border-[0.5px] border-[var(--hui-color-border-base-secondary)] bg-[var(--hui-color-background-base-primary)] text-[var(--hui-color-foreground-base-primary)]",
           hairline,
           "[&>*+*]:border-t-[0.5px] [&>*+*]:border-t-[var(--hui-color-border-base-primary)]",
           className
@@ -271,6 +271,23 @@ function PermissionMatrixGrid({ maxHeight = "28rem", className, style, ...rest }
   const sourceText = useSourceText()
   const cells = React.useRef(new Map<string, HTMLElement>())
   const [focus, setFocus] = React.useState<Position>({ row: 1, col: 1 })
+  const cornerRef = React.useRef<HTMLTableCellElement>(null)
+
+  // Account for the sticky headings when a cell is focused. Measure the
+  // actual corner so translations and text zoom can change both dimensions.
+  React.useEffect(() => {
+    const corner = cornerRef.current
+    const scroller = corner?.closest<HTMLElement>('[data-slot="permission-matrix-grid"]')
+    if (!corner || !scroller || typeof ResizeObserver === "undefined") return
+    const measure = () => {
+      scroller.style.setProperty("--matrix-label-width", `${corner.offsetWidth}px`)
+      scroller.style.setProperty("--matrix-heading-height", `${corner.offsetHeight}px`)
+    }
+    measure()
+    const observer = new ResizeObserver(measure)
+    observer.observe(corner)
+    return () => observer.disconnect()
+  }, [])
 
   const lastRow = rows.length
   const lastCol = roles.length
@@ -283,14 +300,16 @@ function PermissionMatrixGrid({ maxHeight = "28rem", className, style, ...rest }
     else cells.current.delete(key)
   }
   const tabIndexAt = (row: number, col: number) =>
-    focus.row === Math.min(row, lastRow) && focus.col === Math.min(col, lastCol) ? 0 : -1
+    row === Math.min(focus.row, lastRow) && col === Math.min(focus.col, lastCol) ? 0 : -1
 
   const moveTo = (row: number, col: number) => {
     const next = { row: Math.max(0, Math.min(lastRow, row)), col: Math.max(0, Math.min(lastCol, col)) }
     // The corner above the resource names holds nothing to act on.
     if (next.row === 0 && next.col === 0) return
     setFocus(next)
-    cells.current.get(`${next.row}:${next.col}`)?.focus()
+    const target = cells.current.get(`${next.row}:${next.col}`)
+    target?.focus({ preventScroll: true })
+    target?.scrollIntoView({ block: "nearest", inline: "nearest" })
   }
 
   const changeCell = (role: PermissionRole, resourceId: string, value: PermissionCellValue) => {
@@ -379,7 +398,7 @@ function PermissionMatrixGrid({ maxHeight = "28rem", className, style, ...rest }
   return (
     <div
       data-slot="permission-matrix-grid"
-      className={cn("relative min-w-0 overflow-auto overscroll-contain", className)}
+      className={cn("group/matrix relative min-w-0 overflow-auto overscroll-x-contain [scroll-padding-inline-start:var(--matrix-label-width)] [scroll-padding-block-start:var(--matrix-heading-height)] [--resource-width:clamp(6.5rem,42cqw,9rem)]", className)}
       style={{ maxHeight, ...style }}
       {...rest}
     >
@@ -393,9 +412,10 @@ function PermissionMatrixGrid({ maxHeight = "28rem", className, style, ...rest }
         <thead>
           <tr>
             <th
+              ref={cornerRef}
               scope="col"
               className={cn(
-                "sticky start-0 top-0 z-[3] w-36 max-w-36 min-w-36 border-b-[0.5px] @lg:w-auto @lg:max-w-none @lg:min-w-48 bg-[var(--hui-color-background-base-secondary)] px-[var(--hui-space-5)] py-[var(--hui-space-3)] text-start align-bottom text-[var(--hui-color-foreground-base-secondary)] [font-weight:var(--hui-font-weight-regular)]",
+                "sticky start-0 top-0 z-[3] w-[var(--resource-width)] max-w-[var(--resource-width)] min-w-[var(--resource-width)] border-b-[0.5px] @lg:w-auto @lg:max-w-none @lg:min-w-48 bg-[var(--hui-color-background-base-secondary)] px-[var(--hui-space-5)] py-[var(--hui-space-3)] text-start align-bottom text-[var(--hui-color-foreground-base-secondary)] [font-weight:var(--hui-font-weight-regular)]",
                 hairline,
                 metaText
               )}
@@ -408,7 +428,7 @@ function PermissionMatrixGrid({ maxHeight = "28rem", className, style, ...rest }
               const content = (
                 <>
                   <span className="flex min-w-0 flex-1 flex-col items-center text-center">
-                    <span className={cn("flex max-w-full items-center gap-[var(--hui-space-1)] [font-weight:var(--hui-font-weight-medium)]", labelText)}>
+                    <span className={cn("flex max-w-full items-center gap-[var(--hui-space-1)] [font-weight:var(--hui-font-weight-semibold)]", labelText)}>
                       {role.readOnly && (
                         <LockIcon aria-hidden="true" className="size-3 shrink-0 text-[var(--hui-color-foreground-base-secondary)]" />
                       )}
@@ -432,6 +452,7 @@ function PermissionMatrixGrid({ maxHeight = "28rem", className, style, ...rest }
                   title={role.description}
                   className={cn(
                     "sticky top-0 z-[2] min-w-24 border-b-[0.5px] bg-[var(--hui-color-background-base-secondary)] px-[var(--hui-space-1)] py-[var(--hui-space-2)] text-center align-bottom",
+                    focus.col === index + 1 && "group-focus-within/matrix:bg-[var(--hui-color-background-accent-primary)]",
                     hairline
                   )}
                 >
@@ -485,7 +506,7 @@ function PermissionMatrixGrid({ maxHeight = "28rem", className, style, ...rest }
                 <th
                   scope="row"
                   className={cn(
-                    "sticky start-0 z-[1] max-w-36 bg-[var(--hui-color-background-base-primary)] px-[var(--hui-space-3)] @lg:max-w-none py-[var(--hui-space-1)] text-start [font-weight:var(--hui-font-weight-regular)] group-hover/row:bg-[color-mix(in_oklch,var(--hui-color-background-base-primary-hover)_60%,var(--hui-color-background-base-primary))]",
+                    "sticky start-0 z-[1] max-w-[var(--resource-width)] group-focus-within/row:bg-[var(--hui-color-background-accent-primary)] bg-[var(--hui-color-background-base-primary)] px-[var(--hui-space-3)] @lg:max-w-none py-[var(--hui-space-1)] text-start [font-weight:var(--hui-font-weight-regular)] group-hover/row:bg-[color-mix(in_oklch,var(--hui-color-background-base-primary-hover)_60%,var(--hui-color-background-base-primary))]",
                     border
                   )}
                 >
@@ -499,11 +520,11 @@ function PermissionMatrixGrid({ maxHeight = "28rem", className, style, ...rest }
                           />
                         )}
                         <span className="flex min-w-0 flex-1 flex-col">
-                          <span className={cn("line-clamp-2 [overflow-wrap:anywhere]", depth === 0 && "[font-weight:var(--hui-font-weight-medium)]", labelText)}>
+                          <span className={cn("line-clamp-2 [overflow-wrap:anywhere]", depth === 0 && "[font-weight:var(--hui-font-weight-semibold)]", labelText)}>
                             {resource.name}
                           </span>
                           {resource.description && (
-                            <span className={cn("truncate text-[var(--hui-color-foreground-base-secondary)]", metaText)}>
+                            <span className={cn("line-clamp-2 [overflow-wrap:anywhere] text-[var(--hui-color-foreground-base-secondary)]", metaText)}>
                               {resource.description}
                             </span>
                           )}
@@ -574,7 +595,7 @@ function PermissionMatrixGrid({ maxHeight = "28rem", className, style, ...rest }
                         changeCell(role, resource.id, cycleCellValue(getCellValue(grants, role.id, resource.id)))
                       }
                       className={cn(
-                        "relative h-11 px-[var(--hui-space-2)] text-center align-middle outline-none select-none group-hover/row:bg-[color-mix(in_oklch,var(--hui-color-background-base-primary-hover)_60%,transparent)] focus-visible:[outline:var(--hui-focus-ring)] focus-visible:outline-offset-[-3px]",
+                        "relative h-11 data-dirty:bg-[color-mix(in_oklch,var(--hui-color-background-accent-primary)_45%,transparent)] focus-visible:bg-[var(--hui-color-background-accent-primary)] px-[var(--hui-space-2)] text-center align-middle outline-none select-none group-hover/row:bg-[color-mix(in_oklch,var(--hui-color-background-base-primary-hover)_60%,transparent)] focus-visible:[outline:var(--hui-focus-ring)] focus-visible:outline-offset-[-3px]",
                         canEdit ? "cursor-pointer hover:bg-[var(--hui-color-background-base-primary-hover)]!" : "cursor-default",
                         border
                       )}

@@ -25,14 +25,14 @@ export default function NumberTickerPricing() {
       </label>
       <div className="grid w-full grid-cols-2 gap-4">
         {plans.map((plan) => (
-          <div key={plan.name} className="rounded-xl border border-border bg-card p-5">
+          <div key={plan.name} className="rounded-2xl border border-border bg-card shadow-[var(--hui-shadow-soft)] p-5">
             <p className="text-[13px] text-muted-foreground">{plan.name}</p>
             <p className="mt-2 flex items-baseline gap-1">
               <NumberTicker
                 value={yearly ? plan.yearly : plan.monthly}
                 prefix="$"
                 duration={0.5}
-                className="text-3xl font-semibold tracking-tight text-foreground"
+                className="text-3xl font-semibold tracking-[-0.035em] text-foreground"
               />
               <span className="text-xs text-muted-foreground">per seat</span>
             </p>

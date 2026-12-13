@@ -143,7 +143,7 @@ function ApprovalSetup() {
   const legend = "mb-3 p-0 text-[0.875rem] leading-5 text-(--mkt-ink-soft)"
 
   return (
-    <div className="mkt-frame mkt-settle mx-auto grid w-full max-w-[64rem] overflow-hidden text-[0.9375rem] leading-6 tracking-[-0.008em] md:grid-cols-[1.1fr_1fr]">
+    <div className="mkt-frame mkt-settle mx-auto grid w-full grid-cols-1 max-w-[64rem] overflow-hidden text-[0.9375rem] leading-6 tracking-[-0.008em] md:grid-cols-[1.1fr_1fr]">
       <div className="min-w-0">
         <div className="flex h-14 items-center justify-between gap-3 border-b border-(--mkt-line) px-5 sm:px-6">
           <span className="[font-weight:500]">New approval</span>
@@ -152,7 +152,7 @@ function ApprovalSetup() {
         <div className="flex flex-col gap-7 p-5 sm:p-6">
           <fieldset className="m-0 min-w-0 border-0 p-0">
             <legend className={legend}>Document</legend>
-            <div className="grid gap-1">
+            <div className="grid grid-cols-1 gap-1">
               {DOCUMENTS.map((item, index) => {
                 const Icon = item.kind === "sheet" ? SheetIcon : FileTextIcon
                 const chosen = doc === index
@@ -160,7 +160,7 @@ function ApprovalSetup() {
                   <label
                     key={item.name}
                     className={cn(
-                      "flex cursor-pointer items-center gap-3.5 rounded-(--mkt-radius-control) border border-solid px-3 py-2.5 has-focus-visible:[outline:var(--hui-focus-ring)] motion-safe:transition-[background-color,border-color] motion-safe:duration-300 motion-safe:ease-(--mkt-ease)",
+                      "flex min-w-0 cursor-pointer items-center gap-2 sm:gap-3.5 rounded-(--mkt-radius-control) border border-solid px-2 sm:px-3 py-2.5 has-focus-visible:[outline:var(--hui-focus-ring)] motion-safe:transition-[background-color,border-color] motion-safe:duration-300 motion-safe:ease-(--mkt-ease)",
                       chosen
                         ? "border-(--mkt-accent) bg-(--mkt-accent-wash)"
                         : "border-transparent hover:bg-(--mkt-wash) active:bg-[color-mix(in_oklch,var(--mkt-wash),var(--mkt-ink)_5%)]",
@@ -173,7 +173,7 @@ function ApprovalSetup() {
                       onChange={() => setDoc(index)}
                       className="sr-only"
                     />
-                    <span className="flex size-10 shrink-0 items-center justify-center rounded-(--mkt-radius-control) border border-solid border-(--mkt-line-strong) bg-(--mkt-frame)">
+                    <span className="flex size-8 sm:size-10 shrink-0 items-center justify-center rounded-(--mkt-radius-control) border border-solid border-(--mkt-line-strong) bg-(--mkt-frame)">
                       <Icon
                         aria-hidden="true"
                         className="size-4.5 text-(--mkt-ink-soft)"
@@ -181,8 +181,8 @@ function ApprovalSetup() {
                       />
                     </span>
                     <span className="min-w-0 flex-1">
-                      <span className="block truncate [font-weight:500]">{item.name}</span>
-                      <span className="block truncate text-[0.8125rem] leading-5 text-(--mkt-ink-soft)">
+                      <span className="block [overflow-wrap:anywhere] [font-weight:500]">{item.name}</span>
+                      <span className="block [overflow-wrap:anywhere] text-[0.8125rem] leading-5 text-(--mkt-ink-soft)">
                         {item.meta}
                       </span>
                     </span>
@@ -292,14 +292,14 @@ function ApprovalSetup() {
                         </span>
                         <span className="my-1 w-px flex-1 bg-(--mkt-line-strong)" />
                       </span>
-                      <span className="flex min-w-0 flex-1 items-start justify-between gap-3 pb-4">
+                      <span className="flex min-w-0 flex-1 flex-wrap items-start justify-between gap-x-3 gap-y-0.5 pb-4">
                         <span className="min-w-0">
                           <span className="block [font-weight:500]">{list(names)}</span>
                           <span className="block text-[0.8125rem] leading-5 text-(--mkt-ink-soft)">
                             All at once: more people than days
                           </span>
                         </span>
-                        <span className="shrink-0 pt-0.5 text-end text-[0.875rem] leading-5 text-(--mkt-ink-soft)">
+                        <span className="max-w-full pt-0.5 text-[0.875rem] leading-5 text-(--mkt-ink-soft)">
                           Asked today
                         </span>
                       </span>
@@ -316,16 +316,16 @@ function ApprovalSetup() {
                       <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-(--mkt-accent) text-(--hui-color-foreground-accent-emphasis)">
                         <CheckIcon className="size-4.5" strokeWidth={2} />
                       </span>
-                      <span className="flex min-w-0 flex-1 items-start justify-between gap-3">
+                      <span className="flex min-w-0 flex-1 flex-wrap items-start justify-between gap-x-3 gap-y-0.5">
                         <span className="min-w-0">
-                          <span className="block truncate [font-weight:500]">
+                          <span className="block [overflow-wrap:anywhere] [font-weight:500]">
                             Signed and published
                           </span>
-                          <span className="block truncate text-[0.8125rem] leading-5 text-(--mkt-ink-soft)">
+                          <span className="block [overflow-wrap:anywhere] text-[0.8125rem] leading-5 text-(--mkt-ink-soft)">
                             {DOCUMENTS[doc].meta.split(" · ")[0]}, locked
                           </span>
                         </span>
-                        <span className="shrink-0 pt-0.5 text-end text-[0.875rem] leading-5 text-(--mkt-ink)">
+                        <span className="max-w-full pt-0.5 text-[0.875rem] leading-5 text-(--mkt-ink)">
                           {DUE[due].label}
                         </span>
                       </span>
@@ -342,14 +342,14 @@ function ApprovalSetup() {
                       <SceneAvatar who={who} className="size-9 text-[0.6875rem]" />
                       <span className="my-1 w-px flex-1 bg-(--mkt-line-strong)" />
                     </span>
-                    <span className="flex min-w-0 flex-1 items-start justify-between gap-3 pb-2">
+                    <span className="flex min-w-0 flex-1 flex-wrap items-start justify-between gap-x-3 gap-y-0.5 pb-2">
                       <span className="min-w-0">
-                        <span className="block truncate [font-weight:500]">{CAST[who].name}</span>
-                        <span className="block truncate text-[0.8125rem] leading-5 text-(--mkt-ink-soft)">
+                        <span className="block [overflow-wrap:anywhere] [font-weight:500]">{CAST[who].name}</span>
+                        <span className="block [overflow-wrap:anywhere] text-[0.8125rem] leading-5 text-(--mkt-ink-soft)">
                           {CAST[who].team}
                         </span>
                       </span>
-                      <span className="shrink-0 pt-0.5 text-end text-[0.875rem] leading-5 text-(--mkt-ink-soft)">
+                      <span className="max-w-full pt-0.5 text-[0.875rem] leading-5 text-(--mkt-ink-soft)">
                         {day === 0 ? "Asked today" : `Asked ${WEEKDAYS[day]}`}
                       </span>
                     </span>
@@ -360,7 +360,7 @@ function ApprovalSetup() {
           </ol>
 
           <div className="mt-auto border-t border-(--mkt-line) pt-5">
-            <p className="m-0 flex items-baseline justify-between gap-3">
+            <p className="m-0 flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
               <span className="text-[0.875rem] text-(--mkt-ink-soft)">Time to sign</span>
               <span key={due} className="mkt-swap text-(--mkt-ink) tabular-nums">
                 <span className="text-[1.75rem] leading-8 tracking-[-0.03em] [font-weight:500]">

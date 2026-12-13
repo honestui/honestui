@@ -128,10 +128,9 @@ function LiveWaveform({
     let height = 0
     let dpr = 1
     const resize = () => {
-      const rect = canvas.getBoundingClientRect()
       dpr = window.devicePixelRatio || 1
-      width = rect.width
-      height = rect.height
+      width = canvas.clientWidth
+      height = canvas.clientHeight
       canvas.width = Math.max(1, Math.round(width * dpr))
       canvas.height = Math.max(1, Math.round(height * dpr))
     }
@@ -153,7 +152,12 @@ function LiveWaveform({
     }
 
     const history: number[] = []
-    let lastSample = 0
+    const thickness = Number.isFinite(barWidth) ? Math.max(1, barWidth) : 3
+    const gap = Number.isFinite(barGap) ? Math.max(0, barGap) : 2
+    const step = thickness + gap
+    let lastSample = -Infinity
+    let visible = true
+    let timer = 0
     let frame = 0
     const start = performance.now()
 
@@ -161,8 +165,7 @@ function LiveWaveform({
       // Colors come from CSS on every frame, so the drawing follows the theme.
       const computed = getComputedStyle(canvas)
       const ink = computed.color
-      const step = barWidth + barGap
-      const count = Math.max(1, Math.floor((width + barGap) / step))
+      const count = Math.max(1, Math.floor((width + gap) / step))
       const mid = height / 2
       const minBar = Math.min(2, height)
 
@@ -179,10 +182,10 @@ function LiveWaveform({
 
       const bar = (index: number, value: number, alpha: number) => {
         const h = Math.max(minBar, value * height)
-        const x = width - (count - index) * step + barGap
+        const x = width - (count - index) * step + gap
         context.globalAlpha = alpha
         context.beginPath()
-        context.roundRect(x, mid - h / 2, barWidth, h, barWidth / 2)
+        context.roundRect(x, mid - h / 2, thickness, h, thickness / 2)
         context.fill()
       }
 
@@ -201,6 +204,8 @@ function LiveWaveform({
       } else if (variant === "line") {
         context.globalAlpha = 1
         context.lineWidth = 1.5
+        context.lineCap = "round"
+        context.lineJoin = "round"
         context.lineJoin = "round"
         context.beginPath()
         const node = live.current.analyser ?? streamAnalyser.current
@@ -229,30 +234,46 @@ function LiveWaveform({
         const offset = count - history.length
         for (let i = 0; i < count; i += 1) {
           const value = i < offset ? 0 : history[i - offset]
-          bar(i, value, i < offset ? 0.3 : 1)
+          bar(i, value, i < offset ? 0.35 : 0.55 + 0.45 * ((i + 1) / count))
         }
       }
 
       context.globalAlpha = 1
-      if (state !== "idle" && !(shouldReduceMotion && state === "processing")) frame = requestAnimationFrame(draw)
+      if (state === "idle" || (shouldReduceMotion && state === "processing")) return
+      if (shouldReduceMotion || (variant === "bars" && state === "active")) {
+        timer = window.setTimeout(redraw, shouldReduceMotion ? REDUCED_SAMPLE_MS : SAMPLE_MS)
+      } else {
+        frame = requestAnimationFrame(draw)
+      }
     }
 
-    frame = requestAnimationFrame(draw)
-    // A static picture still has to follow a resize or a theme change.
-    const redraw = () => {
+    const stop = () => {
       cancelAnimationFrame(frame)
-      frame = requestAnimationFrame(draw)
+      window.clearTimeout(timer)
     }
+    const redraw = () => {
+      stop()
+      if (visible) frame = requestAnimationFrame(draw)
+    }
+    const visibility = typeof IntersectionObserver === "undefined" ? null : new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting
+      redraw()
+    })
+    visibility?.observe(canvas)
+    redraw()
     const sizeObserver = new ResizeObserver(() => {
       resize()
       redraw()
     })
     sizeObserver.observe(canvas)
     const themeObserver = new MutationObserver(redraw)
-    themeObserver.observe(document.documentElement, { attributes: true, attributeFilter: ["class", "data-theme", "style"] })
+    for (let el = canvas.parentElement; el; el = el.parentElement) {
+      themeObserver.observe(el, { attributes: true, attributeFilter: ["class", "data-theme", "style"] })
+    }
 
     return () => {
-      cancelAnimationFrame(frame)
+      stop()
+      visibility?.disconnect()
       sizeObserver.disconnect()
       themeObserver.disconnect()
     }
@@ -260,12 +281,13 @@ function LiveWaveform({
 
   return (
     <div
+      data-hui-ai=""
       data-slot="live-waveform"
       data-state={state}
       data-variant={variant}
       role="img"
       aria-label={labels[state]}
-      className={cn("relative h-10 w-full min-w-0 text-[var(--hui-color-foreground-base-primary)]", className)}
+      className={cn("relative h-10 w-full min-w-0 text-[var(--hui-accent-11)]", className)}
       style={style}
       {...props}
     >

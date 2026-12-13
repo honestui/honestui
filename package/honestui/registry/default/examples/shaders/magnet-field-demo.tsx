@@ -31,7 +31,7 @@ const defaults: MagnetFieldSettings = {
   needleLength: 14,
   lineWidth: 1.5,
   color: "currentColor",
-  opacity: 0.4,
+  opacity: 0.56,
   scale: 1,
   speed: 1,
   interactive: true,

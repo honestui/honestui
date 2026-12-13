@@ -13,13 +13,13 @@ const items = [
 
 export default function ProgressiveBlurDemo() {
   return (
-    <div className="relative h-80 w-80 overflow-hidden rounded-xl border border-border bg-card">
-      <div className="h-full overflow-y-auto px-4 py-10 [scrollbar-width:none]! [&::-webkit-scrollbar]:hidden!">
+    <div className="relative h-80 w-80 max-w-full overflow-hidden rounded-2xl border border-border bg-card shadow-[var(--hui-shadow-soft)]">
+      <div tabIndex={0} role="region" aria-label="Recent activity" className="focus-visible:[outline:var(--hui-focus-ring)] focus-visible:-outline-offset-2 h-full overflow-y-auto px-4 py-10 [scrollbar-width:none]! [&::-webkit-scrollbar]:hidden!">
         <ul className="flex flex-col gap-2">
           {items.map((item) => (
             <li key={item.title} className="rounded-lg border border-border bg-background px-3 py-2.5">
               <div className="flex items-center justify-between gap-3">
-                <span className="text-[13px] font-medium text-foreground">{item.title}</span>
+                <span className="text-[13px] font-semibold text-foreground">{item.title}</span>
                 <span className="text-xs text-muted-foreground tabular-nums">{item.time}</span>
               </div>
               <p className="mt-0.5 text-xs text-muted-foreground">{item.detail}</p>

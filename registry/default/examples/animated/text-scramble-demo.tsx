@@ -23,7 +23,7 @@ export default function TextScrambleDemo() {
             as="h3"
             replayKey={run}
             duration={1.1}
-            className="text-2xl font-semibold tracking-tight text-foreground"
+            className="text-2xl font-semibold tracking-[-0.035em] text-foreground"
           >
             Deployment complete
           </TextScramble>
@@ -31,7 +31,7 @@ export default function TextScrambleDemo() {
         <button
           type="button"
           onClick={() => setRun((count) => count + 1)}
-          className="inline-flex h-7 shrink-0 items-center gap-1 rounded-md border border-border px-2 text-xs font-medium text-foreground transition-colors hover:bg-muted"
+          className="inline-flex h-7 shrink-0 items-center gap-1 rounded-md border border-border px-2 text-xs font-semibold text-foreground transition-colors hover:bg-muted"
         >
           <RotateCcw className="size-3.5" />
           Replay

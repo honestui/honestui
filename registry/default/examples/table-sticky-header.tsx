@@ -25,7 +25,7 @@ const events = Array.from({ length: 14 }, (_, i) => ({
 
 export default function TableStickyHeader() {
   return (
-    <div className="w-full max-w-lg overflow-hidden rounded-md border">
+    <div className="w-full max-w-lg overflow-hidden rounded-xl border bg-background shadow-[var(--hui-shadow-feather)]">
       <Table aria-label="Audit log" containerClassName="max-h-64">
         <TableHeader>
           <TableRow>
@@ -37,8 +37,13 @@ export default function TableStickyHeader() {
         <TableBody>
           {events.map((event) => (
             <TableRow key={event.id}>
-              <TableCell className="tabular-nums">{event.time}</TableCell>
-              <TableCell>{event.person}</TableCell>
+              <TableCell className="whitespace-nowrap tabular-nums">
+                <span className="inline-flex items-center gap-2 font-mono text-xs">
+                  <span aria-hidden="true" className="size-1.5 rounded-full bg-[var(--hui-accent-9)]" />
+                  {event.time}
+                </span>
+              </TableCell>
+              <TableCell className="whitespace-nowrap font-medium text-foreground">{event.person}</TableCell>
               <TableCell>{event.action}</TableCell>
             </TableRow>
           ))}

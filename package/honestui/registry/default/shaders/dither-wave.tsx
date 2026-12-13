@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useId } from "react";
+import { ShaderContainerStyle } from "./shader-container";
 
 export interface DitherWaveProps {
   /** Color of the sea. Any CSS color, including custom properties. */
@@ -87,7 +88,7 @@ export function DitherWave({
   return (
     <div
       data-slot="dither-wave"
-      className={[positioned ? "" : "relative", "isolate overflow-hidden", className].filter(Boolean).join(" ")}
+      className={[positioned ? "" : "relative", "hui-effect isolate overflow-hidden", className].filter(Boolean).join(" ")}
       style={
         {
           "--hui-dither-wave-color": color,
@@ -96,6 +97,7 @@ export function DitherWave({
         } as React.CSSProperties
       }
     >
+      <ShaderContainerStyle />
       <style href="hui-dither-wave" precedence="default">
         {CSS}
       </style>

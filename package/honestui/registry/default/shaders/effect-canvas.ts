@@ -157,6 +157,7 @@ export function useEffectCanvas(
   containerRef: RefObject<HTMLDivElement | null>,
   options: EffectCanvasOptions,
 ) {
+  const [contextVersion, setContextVersion] = useState(0);
   const reduceMotion = usePrefersReducedMotion();
   // Which source finished loading or failed. Comparing with the current src
   // means a new src reads as loading without resetting state in an effect.
@@ -191,16 +192,17 @@ export function useEffectCanvas(
     }
     const gl = renderer.gl;
     if (!gl) return;
+    if (!renderer.isWebgl2) {
+      gl.getExtension("WEBGL_lose_context")?.loseContext();
+      return;
+    }
     gl.clearColor(0, 0, 0, 0);
 
     const canvas = gl.canvas as HTMLCanvasElement;
     canvas.setAttribute("aria-hidden", "true");
     canvas.style.position = "absolute";
     canvas.style.inset = "0";
-    canvas.style.width = "100%";
-    canvas.style.height = "100%";
     canvas.style.display = "block";
-    canvas.style.transition = "opacity 300ms ease-out";
     // While an image loads (or if it fails) the fallback <img> shows, so the
     // canvas stays hidden until it has the pixels.
     canvas.style.opacity = optionsRef.current.imageSrc ? "0" : "1";
@@ -238,6 +240,7 @@ export function useEffectCanvas(
         depthWrite: false,
       });
     } catch {
+      gl.getExtension("WEBGL_lose_context")?.loseContext();
       container.removeChild(canvas);
       return;
     }
@@ -270,7 +273,9 @@ export function useEffectCanvas(
       Math.abs(pointerState.x - pointerState.targetX) > 0.5 ||
       Math.abs(pointerState.y - pointerState.targetY) > 0.5;
 
+    let lost = false;
     const draw = () => {
+      if (lost) return;
       setUniform(program, "uTime", time);
       setUniform(program, "uPointer", [pointerState.x, pointerState.y]);
       setUniform(program, "uPointerStrength", pointerState.strength);
@@ -293,7 +298,7 @@ export function useEffectCanvas(
         pointerState.y += (pointerState.targetY - pointerState.y) * follow;
       }
       draw();
-      if (isVisible && isPageVisible && (timeRuns() || pointerMoving())) {
+      if (!lost && isVisible && isPageVisible && (timeRuns() || pointerMoving())) {
         raf = requestAnimationFrame(frame);
       } else {
         lastFrame = 0;
@@ -302,7 +307,7 @@ export function useEffectCanvas(
 
     const syncLoop = () => {
       if (raf !== 0) return;
-      if (isVisible && isPageVisible && (timeRuns() || pointerMoving())) {
+      if (!lost && isVisible && isPageVisible && (timeRuns() || pointerMoving())) {
         lastFrame = 0;
         raf = requestAnimationFrame(frame);
       }
@@ -310,7 +315,7 @@ export function useEffectCanvas(
 
     let pendingRender = 0;
     const requestRender = () => {
-      if (raf !== 0 || pendingRender !== 0) return;
+      if (lost || !isVisible || !isPageVisible || raf !== 0 || pendingRender !== 0) return;
       pendingRender = requestAnimationFrame(() => {
         pendingRender = 0;
         if (raf === 0) draw();
@@ -318,15 +323,40 @@ export function useEffectCanvas(
       });
     };
 
+    const stop = () => {
+      cancelAnimationFrame(raf);
+      cancelAnimationFrame(pendingRender);
+      raf = pendingRender = lastFrame = 0;
+    };
+
     const setSize = () => {
-      const rect = container.getBoundingClientRect();
-      const width = Math.max(1, Math.floor(rect.width));
-      const height = Math.max(1, Math.floor(rect.height));
+      // Size the buffer in layout pixels. A transformed preview can be scaled
+      // independently, and OGL writes fixed CSS dimensions on every resize.
+      const width = Math.max(1, container.clientWidth);
+      const height = Math.max(1, container.clientHeight);
+      if (lost) return;
+      renderer.dpr = Math.min(window.devicePixelRatio || 1, 2);
       renderer.setSize(width, height);
+      canvas.style.width = "100%";
+      canvas.style.height = "100%";
       setUniform(program, "uResolution", [gl.drawingBufferWidth, gl.drawingBufferHeight]);
       setUniform(program, "uPixelRatio", gl.drawingBufferWidth / width);
       draw();
     };
+    // All WebGL resources are invalid after a context loss. Recreate the
+    // program and re-upload current props and textures on restoration.
+    const onLost = (event: Event) => {
+      event.preventDefault();
+      lost = true;
+      stop();
+      canvas.dataset.contextLost = "";
+      canvas.style.visibility = "hidden";
+      setImageResult(null);
+    };
+    const onRestored = () => setContextVersion((value) => value + 1);
+    canvas.addEventListener("webglcontextlost", onLost);
+    canvas.addEventListener("webglcontextrestored", onRestored);
+
     const resizeObserver = new ResizeObserver(setSize);
     resizeObserver.observe(container);
     setSize();
@@ -334,24 +364,23 @@ export function useEffectCanvas(
     const intersectionObserver = new IntersectionObserver(([entry]) => {
       isVisible = entry.isIntersecting;
       if (isVisible) requestRender();
-      else if (raf !== 0) {
-        cancelAnimationFrame(raf);
-        raf = 0;
-        lastFrame = 0;
-      }
+      else stop();
     });
     intersectionObserver.observe(container);
 
     const onVisibility = () => {
       isPageVisible = !document.hidden;
       if (isPageVisible) requestRender();
+      else stop();
     };
     document.addEventListener("visibilitychange", onVisibility);
 
     const toBufferSpace = (event: PointerEvent) => {
       const rect = container.getBoundingClientRect();
-      const scale = gl.drawingBufferWidth / Math.max(rect.width, 1);
-      return [(event.clientX - rect.left) * scale, (rect.bottom - event.clientY) * scale] as const;
+      return [
+        ((event.clientX - rect.left) / Math.max(rect.width, 1)) * gl.drawingBufferWidth,
+        ((rect.bottom - event.clientY) / Math.max(rect.height, 1)) * gl.drawingBufferHeight,
+      ] as const;
     };
     const onPointerMove = (event: PointerEvent) => {
       const [x, y] = toBufferSpace(event);
@@ -360,6 +389,9 @@ export function useEffectCanvas(
       pointerState.target = 1;
       syncLoop();
     };
+    const onPointerEnd = (event: PointerEvent) => {
+      if (event.pointerType !== "mouse") onPointerLeave();
+    };
     const onPointerLeave = () => {
       pointerState.target = 0;
       syncLoop();
@@ -367,6 +399,8 @@ export function useEffectCanvas(
     if (pointer) {
       container.addEventListener("pointermove", onPointerMove, { passive: true });
       container.addEventListener("pointerdown", onPointerMove, { passive: true });
+      container.addEventListener("pointercancel", onPointerLeave);
+      container.addEventListener("pointerup", onPointerEnd);
       container.addEventListener("pointerleave", onPointerLeave, { passive: true });
     }
 
@@ -379,25 +413,31 @@ export function useEffectCanvas(
       requestRender,
       syncLoop,
       setCanvasVisible: (visible) => {
+        // Paint the uploaded texture before React hides the original image.
+        // Fading both layers at once briefly exposes the host background.
+        if (visible && canvas.style.opacity === "0") draw();
         canvas.style.opacity = visible ? "1" : "0";
       },
     };
     requestRender();
 
     return () => {
-      if (raf !== 0) cancelAnimationFrame(raf);
-      if (pendingRender !== 0) cancelAnimationFrame(pendingRender);
+      stop();
+      canvas.removeEventListener("webglcontextlost", onLost);
+      canvas.removeEventListener("webglcontextrestored", onRestored);
       resizeObserver.disconnect();
       intersectionObserver.disconnect();
       document.removeEventListener("visibilitychange", onVisibility);
       container.removeEventListener("pointermove", onPointerMove);
       container.removeEventListener("pointerdown", onPointerMove);
+      container.removeEventListener("pointercancel", onPointerLeave);
+      container.removeEventListener("pointerup", onPointerEnd);
       container.removeEventListener("pointerleave", onPointerLeave);
       contextRef.current = null;
       gl.getExtension("WEBGL_lose_context")?.loseContext();
       if (canvas.parentNode === container) container.removeChild(canvas);
     };
-  }, [containerRef, fragment, pointer]);
+  }, [containerRef, fragment, pointer, contextVersion]);
 
   // Push the latest uniforms and textures on every render. This is cheap: no
   // GPU work happens until the next frame draws.
@@ -451,7 +491,7 @@ export function useEffectCanvas(
     element.decoding = "async";
     element.onload = () => {
       const current = contextRef.current;
-      if (cancelled || !current) return;
+      if (cancelled || current !== context || current.renderer.gl.isContextLost()) return;
       image.image = element;
       image.needsUpdate = true;
       setUniform(program, "uImageSize", [element.naturalWidth, element.naturalHeight]);
@@ -471,7 +511,7 @@ export function useEffectCanvas(
       element.onload = null;
       element.onerror = null;
     };
-  }, [imageSrc, fragment]);
+  }, [containerRef, imageSrc, fragment, pointer, contextVersion]);
 
   const settled = imageSrc != null && imageResult?.src === imageSrc ? imageResult : null;
   return { imageReady: settled?.ok === true, imageFailed: settled?.ok === false };
@@ -530,13 +570,16 @@ export function useCssColors(
     const container = containerRef.current;
     if (!container) return;
     const list = key.split("\u0000");
-    const update = () => setResolved(list.map((color) => resolveCssColor(container, color)));
+    const update = () => {
+      const next = list.map((color) => resolveCssColor(container, color));
+      setResolved((last) => last.length === next.length && next.every((rgba, index) =>
+        rgba.every((channel, i) => channel === last[index][i])) ? last : next);
+    };
     update();
     const observer = new MutationObserver(update);
-    observer.observe(document.documentElement, {
-      attributes: true,
-      attributeFilter: ["class", "style", "data-theme"],
-    });
+    for (let node: HTMLElement | null = container; node; node = node.parentElement) {
+      observer.observe(node, { attributes: true, attributeFilter: ["class", "style", "data-theme"] });
+    }
     return () => observer.disconnect();
   }, [containerRef, key]);
 
@@ -554,7 +597,7 @@ export function rgb(color: readonly number[]): [number, number, number] {
  */
 export function effectContainerClass(className: string | undefined, extra = "") {
   const positioned = /(^|\s)(absolute|fixed|sticky)(\s|$)/.test(className ?? "");
-  return [positioned ? "" : "relative", "isolate overflow-hidden", extra, className ?? ""]
+  return [positioned ? "" : "relative", "hui-effect isolate overflow-hidden", extra, className ?? ""]
     .filter(Boolean)
     .join(" ");
 }

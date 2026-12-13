@@ -188,7 +188,7 @@ function TranscriptViewer({
                 data-slot="transcript-word"
                 data-active={currentTime >= word.start && currentTime < word.end ? "" : undefined}
                 className={cn(
-                  "rounded-[3px] transition-colors duration-100",
+                  "rounded-[3px] motion-safe:transition-colors motion-safe:duration-100",
                   currentTime >= word.start
                     ? "text-[var(--hui-color-foreground-base-primary)]"
                     : "text-[var(--hui-color-foreground-base-secondary)]",
@@ -212,11 +212,11 @@ function TranscriptViewer({
         aria-label={`${labels.seek(labels.time(segment.start))}: ${segment.text}`}
         onClick={() => onSeek?.(segment.start)}
         className={cn(
-          "inline rounded-[4px] p-0 text-start [box-decoration-break:clone] [-webkit-box-decoration-break:clone] transition-colors outline-none hover:bg-[var(--hui-color-background-base-secondary)] focus-visible:ring-2 focus-visible:ring-[var(--hui-color-border-accent-primary)]",
+          "inline rounded-[4px] p-0 text-start [box-decoration-break:clone] [-webkit-box-decoration-break:clone] motion-safe:transition-colors outline-none hover:bg-[var(--hui-color-background-base-secondary)] focus-visible:ring-2 focus-visible:ring-[var(--hui-color-border-accent-primary)]",
           isActive || isPast || pattern
             ? "text-[var(--hui-color-foreground-base-primary)]"
             : "text-[var(--hui-color-foreground-base-secondary)]",
-          isActive && !segment.words?.length && "bg-[var(--hui-color-background-neutral-primary)]"
+          isActive && !segment.words?.length && "bg-[var(--hui-accent-3)] text-[var(--hui-accent-12)]"
         )}
       >
         {content}
@@ -226,9 +226,10 @@ function TranscriptViewer({
 
   return (
     <div
+      data-hui-ai=""
       data-slot="transcript-viewer"
       className={cn(
-        "relative flex min-h-0 w-full min-w-0 flex-col overflow-hidden rounded-[var(--hui-radius-4)] border-[0.5px] border-[var(--hui-color-border-base-primary)] bg-[var(--hui-color-background-base-primary)] shadow-[var(--hui-shadow-feather)]",
+        "relative flex min-h-0 w-full min-w-0 flex-col overflow-hidden rounded-[var(--hui-radius-4)] border-[0.5px] border-[var(--hui-color-border-base-secondary)] bg-[var(--hui-color-background-panel,var(--hui-color-background-base-primary))] shadow-[var(--hui-shadow-soft)]",
         className
       )}
       {...props}
@@ -262,7 +263,7 @@ function TranscriptViewer({
                   detach()
                   setMatchIndex((index) => (index + (event.shiftKey ? matchCount - 1 : 1)) % matchCount)
                 }}
-                className="h-7 w-40 min-w-0 bg-transparent text-[var(--hui-color-foreground-base-primary)] outline-none [font-size:var(--hui-font-size-small)] placeholder:text-[var(--hui-color-foreground-base-secondary)]"
+                className="h-7 w-40 min-w-0 bg-transparent text-[var(--hui-color-foreground-base-primary)] outline-none [font-size:max(var(--hui-entry-min-size,0px),var(--hui-font-size-small))] placeholder:text-[var(--hui-color-foreground-base-secondary)]"
               />
             </label>
             {query.trim() ? (
@@ -291,7 +292,7 @@ function TranscriptViewer({
         <ol className="m-0 flex list-none flex-col gap-[var(--hui-space-5)] p-0">
           {turns.map((turn, index) => (
             <li key={`${turn.speaker}-${index}`} data-slot="transcript-turn" className="flex flex-col gap-[var(--hui-space-2)]">
-              <p className="m-0 flex items-baseline gap-[var(--hui-space-3)] [font-size:var(--hui-font-size-small)]">
+              <p className="m-0 flex min-w-0 flex-wrap items-baseline gap-[var(--hui-space-3)] [font-size:var(--hui-font-size-small)]">
                 <span className="text-[var(--hui-color-foreground-base-primary)] [font-weight:var(--hui-font-weight-medium)]">
                   {turn.speaker}
                 </span>
@@ -302,7 +303,7 @@ function TranscriptViewer({
                   {labels.time(turn.start)}
                 </time>
               </p>
-              <p className="m-0 text-pretty [font-size:var(--hui-font-size-regular)] [line-height:22px]">
+              <p className="m-0 text-pretty [overflow-wrap:anywhere] [font-size:var(--hui-font-size-regular)] [line-height:22px]">
                 {turn.segments.map((segment, i) => (
                   <React.Fragment key={segment.id}>
                     {i > 0 ? " " : null}

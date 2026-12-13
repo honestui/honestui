@@ -195,7 +195,7 @@ function AuditLog({
       data-slot="audit-log"
       aria-label={props["aria-labelledby"] ? undefined : labels.title}
       className={cn(
-        "@container flex w-full min-w-0 flex-col overflow-hidden rounded-[var(--hui-radius-2)] border-[0.5px] bg-[var(--hui-color-background-base-primary)] text-[var(--hui-color-foreground-base-primary)]",
+        "@container flex w-full min-w-0 flex-col overflow-hidden rounded-[var(--hui-radius-3)] shadow-[var(--hui-shadow-soft)] border-[0.5px] border-[var(--hui-color-border-base-secondary)] bg-[var(--hui-color-background-base-primary)] text-[var(--hui-color-foreground-base-primary)]",
         hairline,
         "[&>*+*]:border-t-[0.5px] [&>*+*]:border-t-[var(--hui-color-border-base-primary)]",
         className
@@ -205,11 +205,11 @@ function AuditLog({
       {header === undefined ? (
         <div
           data-slot="audit-log-header"
-          className="flex min-h-12 flex-wrap items-center justify-between gap-x-[var(--hui-space-5)] gap-y-[var(--hui-space-2)] px-[var(--hui-space-5)] py-[var(--hui-space-2)]"
+          className="flex min-h-12 flex-wrap border-b border-[var(--hui-color-border-base-primary)] bg-[var(--hui-neutral-2)] items-center justify-between gap-x-[var(--hui-space-5)] gap-y-[var(--hui-space-2)] px-[var(--hui-space-5)] py-[var(--hui-space-2)]"
         >
           <p
             className={cn(
-              "m-0 flex items-baseline gap-x-[var(--hui-space-3)] [font-weight:var(--hui-font-weight-medium)]",
+              "m-0 flex items-baseline gap-x-[var(--hui-space-3)] [font-weight:var(--hui-font-weight-semibold)]",
               labelText
             )}
           >
@@ -347,7 +347,7 @@ function FilterMenu({
           />
         }
       >
-        <span className={cn(current && "[font-weight:var(--hui-font-weight-medium)]")}>
+        <span className={cn(current && "[font-weight:var(--hui-font-weight-semibold)]")}>
           {current?.label ?? allLabel}
         </span>
         <ChevronDownIcon
@@ -385,7 +385,7 @@ function AuditLogDayGroup({ day }: { day: ReturnType<typeof groupEntriesByDay>[n
       <div
         id={headingId}
         className={cn(
-          "sticky top-0 z-[1] m-0 bg-[var(--hui-color-background-base-primary)] px-[var(--hui-space-5)] pt-[var(--hui-space-5)] pb-[var(--hui-space-1)] [font-weight:var(--hui-font-weight-medium)]",
+          "sticky top-0 z-[1] m-0 bg-[var(--hui-color-background-base-primary)] px-[var(--hui-space-5)] pt-[var(--hui-space-5)] pb-[var(--hui-space-2)] [font-weight:var(--hui-font-weight-semibold)]",
           secondaryText
         )}
       >
@@ -418,7 +418,7 @@ function ActorAvatar({ actor, tone }: { actor: AuditLogActor; tone: AuditLogEntr
     )
   }
   return (
-    <Avatar size="3" aria-hidden="true" className="shrink-0">
+    <Avatar variant="soft" color="indigo" size="3" aria-hidden="true" className="shrink-0">
       {actor.avatarUrl && <AvatarImage src={actor.avatarUrl} alt="" />}
       <AvatarFallback>{getInitials(actor.name)}</AvatarFallback>
     </Avatar>
@@ -449,14 +449,14 @@ function AuditLogItem({ entry }: { entry: AuditLogEntry }) {
     >
       <ActorAvatar actor={entry.actor} tone={entry.tone} />
       <div className="flex min-w-0 flex-col gap-[var(--hui-space-3)]">
-        <div className="flex min-w-0 items-start justify-between gap-x-[var(--hui-space-4)]">
+        <div className="flex min-w-0 items-start justify-between gap-x-[var(--hui-space-4)] @max-sm:flex-col @max-sm:gap-0.5">
           <p
             className={cn(
               "m-0 min-w-0 pt-[2px] text-[var(--hui-color-foreground-base-secondary)]",
               labelText
             )}
           >
-            <span className="text-[var(--hui-color-foreground-base-primary)] [font-weight:var(--hui-font-weight-medium)]">
+            <span className="text-[var(--hui-color-foreground-base-primary)] [font-weight:var(--hui-font-weight-semibold)]">
               {entry.actor.name}
             </span>{" "}
             {entry.action}
@@ -471,7 +471,7 @@ function AuditLogItem({ entry }: { entry: AuditLogEntry }) {
                     {entry.target.label}
                   </a>
                 ) : (
-                  <span className="text-[var(--hui-color-foreground-base-primary)] [font-weight:var(--hui-font-weight-medium)]">
+                  <span className="text-[var(--hui-color-foreground-base-primary)] [font-weight:var(--hui-font-weight-semibold)]">
                     {entry.target.label}
                   </span>
                 )}
@@ -499,7 +499,7 @@ function AuditLogItem({ entry }: { entry: AuditLogEntry }) {
           <ul
             id={changesId}
             data-slot="audit-log-changes"
-            className="m-0 grid list-none grid-cols-[max-content_minmax(0,1fr)] gap-x-[var(--hui-space-5)] gap-y-[var(--hui-space-2)] p-0"
+            className="m-0 grid list-none grid-cols-[fit-content(35%)_minmax(0,1fr)] @max-sm:grid-cols-1 gap-x-[var(--hui-space-5)] gap-y-[var(--hui-space-2)] p-0"
           >
             {shownChanges.map((change, index) => (
               <ChangeLine key={`${change.label}-${index}`} change={change} />
@@ -549,7 +549,7 @@ function AuditLogItem({ entry }: { entry: AuditLogEntry }) {
             hidden={!detailsOpen}
             data-slot="audit-log-details"
             className={cn(
-              "m-0 grid grid-cols-[max-content_minmax(0,1fr)] gap-x-[var(--hui-space-5)] gap-y-[var(--hui-space-2)] rounded-[var(--hui-radius-2)] bg-[var(--hui-color-background-base-secondary)] px-[var(--hui-space-4)] py-[var(--hui-space-3)]",
+              "m-0 grid grid-cols-[fit-content(35%)_minmax(0,1fr)] @max-sm:grid-cols-1 gap-x-[var(--hui-space-5)] gap-y-[var(--hui-space-2)] rounded-[var(--hui-radius-2)] bg-[var(--hui-color-background-base-secondary)] px-[var(--hui-space-4)] py-[var(--hui-space-3)]",
               metaText
             )}
           >
@@ -596,11 +596,11 @@ function ChangeLine({ change }: { change: AuditLogChange }) {
     <li
       data-slot="audit-log-change"
       className={cn(
-        "col-span-2 grid min-w-0 grid-cols-subgrid items-baseline",
+        "col-span-2 grid min-w-0 grid-cols-subgrid items-baseline @max-sm:col-span-1 @max-sm:grid-cols-1 @max-sm:gap-1 @max-sm:border-s-2 @max-sm:ps-2",
         metaText
       )}
     >
-      <span className="min-w-0 break-words text-[var(--hui-color-foreground-base-secondary)]">
+      <span className="min-w-0 [overflow-wrap:anywhere] text-[var(--hui-color-foreground-base-secondary)]">
         {change.label}
       </span>
       {change.kind === "list" ? (
@@ -621,7 +621,7 @@ function ValueChange({ change }: { change: AuditLogValueChange }) {
       <span
         data-slot="audit-log-before"
         className={cn(
-          "min-w-0 break-words text-[var(--hui-color-foreground-base-secondary)]",
+          "min-w-0 [overflow-wrap:anywhere] text-[var(--hui-color-foreground-base-secondary)]",
           hadValue && "line-through decoration-1"
         )}
       >
@@ -635,7 +635,7 @@ function ValueChange({ change }: { change: AuditLogValueChange }) {
         <span className="sr-only">, {labels.now} </span>
         <span
           data-slot="audit-log-after"
-          className="min-w-0 break-words text-[var(--hui-color-foreground-base-primary)]"
+          className="min-w-0 [overflow-wrap:anywhere] text-[var(--hui-color-foreground-base-primary)]"
         >
           <DisplayValue change={change} value={change.after} />
         </span>

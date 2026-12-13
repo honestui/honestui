@@ -794,6 +794,8 @@ export function sampleSizeSeries(params: {
     return [[index, value, n, low ? 1 : 0]];
   });
   if (!items.length) return null;
+  // A label on the first or last point grows inward by an extra half-width.
+  const labelGap = items.reduce((gap, item) => Math.max(gap, format(item[2]).length * 7.5), 30);
   return {
     id: sampleSizeSeriesId(dataKey),
     type: "custom",
@@ -812,7 +814,7 @@ export function sampleSizeSeries(params: {
       const low = api.value(3) === 1;
       const [x, y] = api.coord([index, value]);
       const pixels = (api.size?.([1, 0]) as number[] | undefined)?.[0] ?? 40;
-      const stride = labelStride(pixels);
+      const stride = labelStride(pixels, labelGap);
       const labelled = showLabels && (low || index % stride === 0);
       const children: unknown[] = [];
       if (low) {

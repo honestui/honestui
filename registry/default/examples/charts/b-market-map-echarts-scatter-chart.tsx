@@ -32,7 +32,7 @@ export function MarketMapScatterChart() {
     <div className="flex h-full w-full flex-col p-4">
       <div className="flex items-baseline justify-between gap-4">
         <div>
-          <p className="text-primary text-base font-medium tracking-tight sm:text-lg">National parks</p>
+          <p className="text-primary text-base font-semibold tracking-tight sm:text-lg">National parks</p>
           <p className="text-muted-foreground mt-0.5 text-xs">Bubble area represents acreage</p>
         </div>
         <p className="text-muted-foreground text-xs">2026 season</p>

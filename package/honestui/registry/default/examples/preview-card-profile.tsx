@@ -12,7 +12,7 @@ export default function PreviewCardProfile() {
       <PreviewCard>
         <PreviewCardTrigger
           href="/docs/components/avatar"
-          className="rounded-sm font-medium text-[var(--hui-color-foreground-base-primary)] underline underline-offset-4 outline-none focus-visible:[outline:var(--hui-focus-ring)] focus-visible:outline-offset-2"
+          className="rounded-sm font-semibold text-[var(--hui-accent-11)] decoration-[var(--hui-accent-7)] hover:decoration-current underline underline-offset-4 outline-none focus-visible:[outline:var(--hui-focus-ring)] focus-visible:outline-offset-2"
         >
           Maya Patel
         </PreviewCardTrigger>
@@ -22,7 +22,7 @@ export default function PreviewCardProfile() {
               <AvatarFallback>MP</AvatarFallback>
             </Avatar>
             <div>
-              <p className="m-0 font-medium text-foreground">Maya Patel</p>
+              <p className="m-0 font-semibold text-foreground">Maya Patel</p>
               <p className="m-0 text-muted-foreground">Product designer, London</p>
             </div>
           </div>

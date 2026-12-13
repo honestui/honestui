@@ -25,7 +25,11 @@ function Meter({
       data-slot="meter"
       data-variant={variant}
       className={cn(
-        "group/meter flex w-full flex-col gap-[var(--hui-space-3)]",
+        "group/meter flex w-full min-w-0 flex-col gap-[var(--hui-space-3)]",
+        // Direct labels and values share one line above a linear track.
+        // A custom header or a circular indicator keeps its own layout.
+        variant === "linear" &&
+          "has-[>[data-slot=meter-label]]:grid has-[>[data-slot=meter-label]]:grid-cols-[minmax(0,1fr)_auto] has-[>[data-slot=meter-label]]:items-baseline has-[>[data-slot=meter-label]]:[&>[data-slot=meter-track]]:col-span-full has-[>[data-slot=meter-label]]:[&>[data-slot=meter-track]]:order-last",
         variant === "circular" &&
           "relative items-center justify-center",
         className
@@ -62,7 +66,7 @@ function MeterLabel({ className, ...props }: MeterPrimitive.Label.Props) {
     <MeterPrimitive.Label
       data-slot="meter-label"
       className={cn(
-        "text-[var(--hui-color-foreground-base-primary)] [font-family:var(--hui-font-body)] [font-size:var(--hui-font-size-small)] [font-weight:var(--hui-font-weight-medium)] [letter-spacing:var(--hui-letter-spacing-small)] [line-height:var(--hui-line-height-small)]",
+        "min-w-0 [overflow-wrap:anywhere] text-[var(--hui-color-foreground-base-primary)] [font-family:var(--hui-font-body)] [font-size:var(--hui-font-size-control-sm,13px)] [font-weight:var(--hui-font-weight-medium)] [letter-spacing:var(--hui-letter-spacing-small)] [line-height:var(--hui-line-height-small)]",
         className
       )}
       {...props}
@@ -75,7 +79,7 @@ function MeterTrack({ className, ...props }: MeterPrimitive.Track.Props) {
     <MeterPrimitive.Track
       data-slot="meter-track"
       className={cn(
-        "relative block h-[var(--hui-space-2)] w-full overflow-clip rounded-[var(--hui-radius-full)] bg-[var(--hui-color-background-neutral-secondary)]",
+        "relative block h-[var(--hui-track-height,7px)] w-full overflow-clip shadow-[var(--hui-shadow-inset)] rounded-[var(--hui-radius-full)] bg-[var(--hui-meter-track-color,var(--hui-color-background-neutral-secondary))] forced-colors:bg-[Canvas] forced-colors:outline forced-colors:outline-[CanvasText]",
         className
       )}
       {...props}
@@ -92,7 +96,7 @@ function MeterIndicator({
     <MeterPrimitive.Indicator
       data-slot="meter-indicator"
       className={cn(
-        "h-full rounded-[inherit] bg-[var(--hui-color-background-accent-emphasis)] [transform:translateX(calc((var(--hui-meter-percentage,0)-100)*1%))] rtl:[transform:translateX(calc((100-var(--hui-meter-percentage,0))*1%))] motion-safe:[transition:transform_var(--hui-duration-moderate)_var(--hui-ease-out)]",
+        "h-full rounded-[inherit] shadow-[inset_0_1px_0_rgb(255_255_255/0.18),inset_0_-1px_0_rgb(0_0_0/0.08)] bg-[var(--hui-meter-color,var(--hui-color-background-accent-emphasis))] forced-colors:bg-[Highlight] [transform:translateX(calc((var(--hui-meter-percentage,0)-100)*1%))] rtl:[transform:translateX(calc((100-var(--hui-meter-percentage,0))*1%))] motion-safe:[transition:transform_var(--hui-duration-moderate)_var(--hui-ease-out)]",
         className
       )}
       style={(state) => ({
@@ -109,7 +113,7 @@ function MeterValue({ className, ...props }: MeterPrimitive.Value.Props) {
     <MeterPrimitive.Value
       data-slot="meter-value"
       className={cn(
-        "text-end text-[var(--hui-color-foreground-base-primary)] tabular-nums [font-family:var(--hui-font-body)] [font-size:var(--hui-font-size-small)] [font-weight:var(--hui-font-weight-regular)] [letter-spacing:var(--hui-letter-spacing-small)] [line-height:var(--hui-line-height-small)] group-data-[variant=circular]/meter:absolute group-data-[variant=circular]/meter:top-1/2 group-data-[variant=circular]/meter:left-1/2 group-data-[variant=circular]/meter:-translate-x-1/2 group-data-[variant=circular]/meter:-translate-y-1/2 group-data-[variant=circular]/meter:whitespace-nowrap group-data-[variant=circular]/meter:text-center group-data-[variant=circular]/meter:[font-weight:var(--hui-font-weight-medium)]",
+        "shrink-0 text-end text-[var(--hui-color-foreground-base-secondary)] tabular-nums [font-family:var(--hui-font-body)] [font-size:var(--hui-font-size-small)] [font-weight:var(--hui-font-weight-medium)] [letter-spacing:var(--hui-letter-spacing-small)] [line-height:var(--hui-line-height-small)] group-data-[variant=circular]/meter:absolute group-data-[variant=circular]/meter:top-1/2 group-data-[variant=circular]/meter:left-1/2 group-data-[variant=circular]/meter:-translate-x-1/2 group-data-[variant=circular]/meter:-translate-y-1/2 group-data-[variant=circular]/meter:whitespace-nowrap group-data-[variant=circular]/meter:text-center group-data-[variant=circular]/meter:[font-weight:var(--hui-font-weight-medium)]",
         className
       )}
       {...props}
@@ -127,7 +131,7 @@ function MeterCircularTrack({
       data-slot="meter-circular-track"
       viewBox="0 0 72 72"
       className={cn(
-        "aspect-square h-[var(--hui-meter-size)] w-[var(--hui-meter-size)] -rotate-90 [--hui-meter-size:var(--hui-space-14)] [--hui-meter-track-size:var(--hui-space-2)]",
+        "aspect-square h-[var(--hui-meter-size)] w-[var(--hui-meter-size)] -rotate-90 [--hui-meter-size:var(--hui-space-14)] [--hui-meter-track-size:5px]",
         className
       )}
       {...props}
@@ -137,7 +141,7 @@ function MeterCircularTrack({
         cy="36"
         data-slot="meter-circular-track-circle"
         r="32"
-        className="fill-none stroke-[var(--hui-color-background-neutral-secondary)] [stroke-width:var(--hui-meter-track-size)]"
+        className="fill-none stroke-[var(--hui-meter-track-color,var(--hui-color-background-neutral-secondary))] forced-colors:stroke-[GrayText] [stroke-width:var(--hui-meter-track-size)]"
       />
       <circle
         cx="36"
@@ -146,7 +150,7 @@ function MeterCircularTrack({
         pathLength="100"
         r="32"
         strokeDasharray="100"
-        className="fill-none stroke-[var(--hui-color-background-accent-emphasis)] [stroke-dashoffset:calc(100-var(--hui-meter-percentage,0))] [stroke-linecap:butt] [stroke-width:var(--hui-meter-track-size)] motion-safe:[transition:stroke-dashoffset_var(--hui-duration-moderate)_var(--hui-ease-out)]"
+        className="fill-none stroke-[var(--hui-meter-color,var(--hui-color-background-accent-emphasis))] forced-colors:stroke-[Highlight] [stroke-dashoffset:calc(100-var(--hui-meter-percentage,0))] [stroke-linecap:butt] [stroke-width:var(--hui-meter-track-size)] motion-safe:[transition:stroke-dashoffset_var(--hui-duration-moderate)_var(--hui-ease-out)]"
       />
     </svg>
   )

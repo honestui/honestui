@@ -2,6 +2,7 @@
 
 import {
   buildChartCss,
+  observeChartTheme,
   getColorsCount,
   resolveColors,
   withAlpha,
@@ -32,6 +33,7 @@ import {
   resolveTooltipPosition,
   tooltipIndicatorHtml,
   tooltipRow,
+  ChartCanvas,
   tooltipShell,
   type TooltipPosition,
   type TooltipRoundness,
@@ -64,7 +66,6 @@ import {
   readSeriesQuality,
   reportDataQualityIssues,
   resolveDataStatusText,
-  statusLabelHtml,
   statusNotesHtml,
   statusPointStyles,
   summarizeDataQuality,
@@ -473,7 +474,7 @@ function buildMarkArea(params: {
       show: slot.showLabels,
       position: "insideTopLeft",
       color: tokens.mutedForeground,
-      fontSize: 10,
+      fontSize: 11,
       padding: [4, 3],
     },
     data: areas.map(([name, x1, x2, y1, y2, alpha]) => [
@@ -726,7 +727,7 @@ function createTooltipFormatter(params: {
     }
     const seriesLabel = typeof item?.label === "string" ? item.label : p.seriesName;
     const pointLabel = pointNameDataKey ? String(datum?.[pointNameDataKey] ?? "") : "";
-    const statusLabel = quality ? statusLabelHtml(status, quality.statusText) : "";
+    const statusLabel = quality && status ? quality.statusText.statuses[status].label : "";
     const notes =
       (quality
         ? statusNotesHtml(new Set<DataStatus>(status ? [status] : []), quality.statusText)
@@ -773,6 +774,7 @@ type LiveState = {
   resolved: ResolvedColors | null;
   repush: () => void;
   resetZoom: () => void;
+  pointSeries: number[];
   clickability: Map<string, boolean>;
   click: {
     data: Record<string, unknown>[];
@@ -959,7 +961,7 @@ export function ScatterChart<TData extends Record<string, unknown>>({
     .filter((entry) => entry.kind !== "sample")
     .map((entry) => (entry.kind === "axis" ? ` ${entry.description}` : ` ${entry.label}.`))
     .join("");
-  const css = useMemo(() => buildChartCss(chartId, config), [chartId, config]);
+  const css = useMemo(() => buildChartCss(chartId, config, "18rem"), [chartId, config]);
   const defaultAriaLabel = `Scatter chart comparing ${String(
     config[yDataKey]?.label ?? yDataKey,
   )} and ${String(config[xDataKey]?.label ?? xDataKey)}${
@@ -970,6 +972,7 @@ export function ScatterChart<TData extends Record<string, unknown>>({
     resolved: null,
     repush: () => {},
     resetZoom: () => {},
+    pointSeries: [],
     clickability: new Map(),
     click: {
       data,
@@ -1004,6 +1007,26 @@ export function ScatterChart<TData extends Record<string, unknown>>({
     [onSelectionChange],
   );
 
+  // The rendered series skip missing measurements. Tooltip indices must follow those same rows.
+  const groups = useMemo(() => {
+    const rows = data.map((datum, index) => ({ datum, index })).filter(({ index }) =>
+      !quality || (quality.x[index].value !== null && quality.y[index].value !== null),
+    );
+    return scatters.map((scatter) =>
+      groupDataKey ? rows.filter(({ datum }) => String(datum[groupDataKey]) === scatter.dataKey) : rows,
+    );
+  }, [data, groupDataKey, quality, scatters]);
+  const pointCount = groups.reduce((count, group) => count + group.length, 0);
+  const showPoint = useCallback((chart: EChartsInstance, index: number) => {
+    for (const [group, rows] of groups.entries()) {
+      if (index < rows.length) {
+        chart.dispatchAction({ type: "showTip", seriesIndex: liveRef.current.pointSeries[group], dataIndex: index });
+        return;
+      }
+      index -= rows.length;
+    }
+  }, [groups]);
+
   const buildOption = useCallback((): EChartsOption => {
     const resolved = liveRef.current.resolved;
     if (!resolved) return {};
@@ -1031,7 +1054,7 @@ export function ScatterChart<TData extends Record<string, unknown>>({
       name: slot.label,
       nameLocation: "middle",
       nameGap: 34,
-      nameTextStyle: { color: resolved.tokens.mutedForeground, fontSize: 10 },
+      nameTextStyle: { color: resolved.tokens.mutedForeground, fontSize: 11 },
       axisLine: { show: false },
       axisTick: {
         show: slot.present && !slot.hideDots,
@@ -1040,8 +1063,9 @@ export function ScatterChart<TData extends Record<string, unknown>>({
       },
       axisLabel: {
         show: slot.present,
+        hideOverlap: true,
         color: resolved.tokens.mutedForeground,
-        fontSize: 10,
+        fontSize: 11,
         margin: 8,
         formatter: slot.tickFormatter,
       },
@@ -1111,15 +1135,7 @@ export function ScatterChart<TData extends Record<string, unknown>>({
       },
       series: [
         ...scatters.flatMap((scatter, seriesIndex) => {
-        const filtered = data
-          .map((datum, index) => ({ datum, index }))
-          .filter(({ datum }) =>
-            groupDataKey ? String(datum[groupDataKey]) === scatter.dataKey : true,
-          )
-          .filter(
-            ({ index }) =>
-              !quality || (quality.x[index].value !== null && quality.y[index].value !== null),
-          );
+        const filtered = groups[seriesIndex];
         const sizeValues = scatter.sizeDataKey
           ? filtered.map(({ datum }) => finiteNumber(datum[scatter.sizeDataKey as string]))
           : [];
@@ -1282,7 +1298,7 @@ export function ScatterChart<TData extends Record<string, unknown>>({
     animation,
     config,
     data,
-    groupDataKey,
+    groups,
     isLoading,
     legend,
     loadingPoints,
@@ -1323,8 +1339,7 @@ export function ScatterChart<TData extends Record<string, unknown>>({
       });
     });
     resizeObserver.observe(mount);
-    const themeObserver = new MutationObserver(() => liveRef.current.repush());
-    themeObserver.observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
+    const themeObserver = observeChartTheme(mount, () => liveRef.current.repush());
     chart.on("click", (params) => {
       const p = params as { seriesId?: string; value?: unknown[]; dataIndex?: number };
       const key = String(p.seriesId ?? "");
@@ -1392,6 +1407,10 @@ export function ScatterChart<TData extends Record<string, unknown>>({
     liveRef.current.resolved = resolveColors(container, config, colorKeys);
     const push = () => {
       const option = buildOption();
+      // Ranges and sample marks occupy extra series slots between point groups.
+      liveRef.current.pointSeries = Array.isArray(option.series)
+        ? option.series.flatMap((series, index) => series.type === "scatter" ? [index] : [])
+        : [];
       chart.setOption(withChartFont(chartOptions ? { ...option, ...chartOptions } : option, container) as EChartsOption, {
         notMerge: true,
       });
@@ -1405,17 +1424,13 @@ export function ScatterChart<TData extends Record<string, unknown>>({
 
   useEffect(() => {
     const chart = chartRef.current;
-    if (!chart || isLoading || !tooltip.present || tooltip.defaultIndex == null || !data.length)
+    if (!chart || isLoading || !tooltip.present || tooltip.defaultIndex == null || !pointCount)
       return;
     const timer = setTimeout(() => {
-      chart.dispatchAction({
-        type: "showTip",
-        seriesIndex: 0,
-        dataIndex: Math.min(Math.max(tooltip.defaultIndex ?? 0, 0), data.length - 1),
-      });
+      showPoint(chart, Math.min(Math.max(tooltip.defaultIndex ?? 0, 0), pointCount - 1));
     }, 300);
     return () => clearTimeout(timer);
-  }, [data.length, isLoading, tooltip.defaultIndex, tooltip.present]);
+  }, [pointCount, showPoint, isLoading, tooltip.defaultIndex, tooltip.present]);
 
   const legendStyle: CSSProperties = {
     position: "absolute",
@@ -1444,19 +1459,21 @@ export function ScatterChart<TData extends Record<string, unknown>>({
   return (
     <div
       ref={containerRef}
-      data-chart={chartId}
+      data-hui-chart="scatter-chart" data-chart={chartId}
       className={`relative flex flex-col text-xs ${className ?? ""}`}
       aria-busy={isLoading}
     >
       <style dangerouslySetInnerHTML={{ __html: css }} />
       <ChartIcons config={config} />
       {statusKeyOnTop && statusKeyNode}
-      <div
-        className="relative min-h-0 w-full flex-1"
-        role="img"
-        aria-label={ariaLabel ?? defaultAriaLabel}
-      >
-        <div ref={mountRef} className="h-full min-h-0 w-full" />
+      <div className="relative min-h-0 w-full flex-1">
+        <ChartCanvas
+          mountRef={mountRef}
+          chartRef={chartRef}
+          label={ariaLabel ?? defaultAriaLabel}
+          count={tooltip.present && !isLoading ? pointCount : 0}
+          showPoint={showPoint}
+        />
       </div>
       {!statusKeyOnTop && statusKeyNode}
 
@@ -1494,11 +1511,11 @@ export function ScatterChart<TData extends Record<string, unknown>>({
             initial={shouldReduceMotion ? false : { opacity: 0, scale: 0.92 }}
             animate={{ opacity: 1, scale: 1 }}
             transition={{ duration: 0.25, ease: "easeOut" }}
-            className="text-primary bg-background flex items-center justify-center gap-2 rounded-md border px-2 py-0.5 text-sm"
+            className="text-foreground bg-background flex items-center justify-center gap-2 rounded-full border border-border px-3.5 py-2 text-xs font-medium shadow-[var(--hui-shadow-soft,0_2px_6px_#0001)]"
           >
             <div
               aria-hidden
-              className={`border-border border-t-primary h-3 w-3 rounded-full border ${shouldReduceMotion ? "" : "animate-spin"}`}
+              className={`border-border border-t-[var(--hui-accent-9,currentColor)] size-3.5 rounded-full border-2 ${shouldReduceMotion ? "" : "animate-spin"}`}
             />
             <span>Loading</span>
           </motion.div>

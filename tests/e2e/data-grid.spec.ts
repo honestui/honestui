@@ -303,3 +303,31 @@ test("docs page has no serious axe violations", async ({ page }) => {
     critical.map((violation) => `${violation.id}: ${violation.nodes.length} nodes`),
   ).toEqual([]);
 });
+
+test("pinning keeps each header over its values and yields space on small panels", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/docs/product/data-grid");
+  const grid = page.locator('[data-slot="data-grid"]').first();
+  await grid.getByRole("button", { name: "Column options for Email" }).click();
+  await page.getByRole("menuitem", { name: "Pin left" }).click();
+  const headers = grid.getByRole("columnheader");
+  const firstRow = grid.getByRole("row").nth(1);
+  await expect(headers.nth(1)).toContainText("Email");
+  await expect(firstRow.getByRole("cell").nth(1)).toContainText("@");
+  await expect(headers.nth(1)).toHaveCSS("position", "sticky");
+  await grid.evaluate(el => { el.style.width = "280px"; });
+  await expect(headers.nth(1)).not.toHaveCSS("position", "sticky");
+  await grid.evaluate(el => { el.style.removeProperty("width"); });
+  await expect(headers.nth(1)).toHaveCSS("position", "sticky");
+
+  await page.setViewportSize({ width: 360, height: 760 });
+  await expect(grid.getByRole("columnheader", { name: /Revenue/ })).toHaveCount(0);
+  const headerWidth = () => headers.evaluateAll(elements =>
+    elements.reduce((width, element) => width + element.getBoundingClientRect().width, 0)
+  );
+  await expect.poll(headerWidth).toBeLessThan(850);
+  const visibleButtonRows = await grid.getByRole("button", { name: /^(Add filter|Columns|Export CSV)$/ })
+    .evaluateAll(buttons => buttons.map(button => Math.round(button.getBoundingClientRect().top)));
+  expect(visibleButtonRows).toHaveLength(3);
+  expect(new Set(visibleButtonRows).size).toBe(1);
+});

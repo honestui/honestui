@@ -1,12 +1,12 @@
 :root {
   /* Fonts */
-  --hui-font-sans: var(--font-geist-sans), Arial, sans-serif;
+  --hui-font-sans: var(--font-geist-sans, ui-sans-serif), system-ui, -apple-system, "Segoe UI", sans-serif;
 
   /* Font Families */
   --hui-font-title: var(--hui-font-sans);
   --hui-font-body: var(--hui-font-sans);
   --hui-font-mono:
-    var(--font-jetbrains-mono), "JetBrains Mono", Menlo, monospace;
+    var(--font-jetbrains-mono, ui-monospace), "JetBrains Mono", Menlo, monospace;
 
   /* Font Weights */
   --hui-font-weight-regular: 400;

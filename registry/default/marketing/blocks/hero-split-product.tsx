@@ -259,8 +259,8 @@ function LiveApproval({
                 <GlobeIcon aria-hidden="true" className="size-4" strokeWidth={1.75} />
               </span>
               <span className="min-w-0">
-                <span className="block [font-weight:500]">Published to help.harrow.com/returns</span>
-                <span className="block truncate text-(--mkt-ink-soft)">
+                <span className="block [overflow-wrap:anywhere] [font-weight:500]">Published to help.harrow.com/returns</span>
+                <span className="block text-(--mkt-ink-soft)">
                   Ines, Tomás and Jonas were told
                 </span>
               </span>
@@ -317,7 +317,7 @@ function ApproverRow({
   return (
     <li
       className={cn(
-        "flex h-12 items-center gap-3 border-b border-(--mkt-line) px-5 last:border-b-0 @sm:px-6",
+        "grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-2 gap-y-1 border-b border-(--mkt-line) px-4 py-2 last:border-b-0 @xs:flex @xs:h-12 @xs:gap-3 @xs:px-5 @sm:px-6",
         className
       )}
     >
@@ -326,7 +326,7 @@ function ApproverRow({
         <span className="[font-weight:500]">{you ? "You" : CAST[who].name}</span>
         <span className="text-(--mkt-ink-soft)"> · {CAST[who].team}</span>
       </span>
-      <span className="ms-auto flex shrink-0 items-center">
+      <span className="col-start-2 flex shrink-0 items-center @xs:ms-auto">
         <SceneStatus key={status} status={status} className={cn("text-[0.8125rem]", you && "mkt-swap")} />
       </span>
     </li>
@@ -343,7 +343,7 @@ function PanelButton({
     <button
       type={type}
       className={cn(
-        "inline-flex h-9 min-w-0 cursor-pointer items-center justify-center gap-1.5 rounded-(--mkt-radius-control) border border-solid px-3.5 text-[0.875rem] leading-none whitespace-nowrap [font-weight:500] outline-none focus-visible:[outline:var(--hui-focus-ring)] focus-visible:outline-offset-2 disabled:cursor-default disabled:opacity-50",
+        "inline-flex min-h-9 min-w-0 py-1 cursor-pointer items-center justify-center gap-1.5 rounded-(--mkt-radius-control) border border-solid px-3.5 text-[0.875rem] leading-5 whitespace-normal [font-weight:500] outline-none focus-visible:[outline:var(--hui-focus-ring)] focus-visible:outline-offset-2 disabled:cursor-default disabled:opacity-50",
         "motion-safe:transition-[background-color,border-color,transform] motion-safe:duration-150 motion-safe:ease-(--mkt-ease) active:motion-safe:scale-[0.98]",
         tone === "solid" &&
           "border-transparent bg-(--mkt-ink) text-(--mkt-paper) hover:bg-[color-mix(in_oklch,var(--mkt-ink),var(--mkt-paper)_14%)]",

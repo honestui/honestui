@@ -11,7 +11,7 @@ const features = [
 
 export default function InViewDemo() {
   return (
-    <div className="h-80 w-full max-w-md overflow-y-auto rounded-xl border border-border bg-card [scrollbar-width:none]! [&::-webkit-scrollbar]:hidden!">
+    <div tabIndex={0} role="region" aria-label="Scroll to reveal content" className="focus-visible:[outline:var(--hui-focus-ring)] focus-visible:-outline-offset-2 h-80 w-full max-w-md overflow-y-auto rounded-2xl border border-border bg-card shadow-[var(--hui-shadow-soft)] [scrollbar-width:none]! [&::-webkit-scrollbar]:hidden!">
       <div className="flex h-72 flex-col items-center justify-center gap-2 text-[13px] text-muted-foreground">
         Scroll inside the card
         <ArrowDown className="size-4" />
@@ -26,7 +26,7 @@ export default function InViewDemo() {
         <InView as="ul" once={false} preset="slide-up" stagger={0.08} className="mt-4 flex flex-col gap-2">
           {features.map((feature) => (
             <div key={feature.title} className="rounded-lg border border-border bg-background px-3 py-2.5">
-              <p className="text-[13px] font-medium text-foreground">{feature.title}</p>
+              <p className="text-[13px] font-semibold text-foreground">{feature.title}</p>
               <p className="mt-0.5 text-xs text-muted-foreground">{feature.detail}</p>
             </div>
           ))}

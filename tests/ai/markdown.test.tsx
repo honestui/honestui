@@ -72,6 +72,19 @@ test("standalone repair preserves code and complete content while closing partia
   expect(repairMarkdown("use `npm ru")).toBe("use `npm ru`")
 })
 
+test("streaming holds a partial closing fence without changing complete code lines", () => {
+  for (const fence of ["```", "~~~~"]) {
+    const open = fence + "ts\nconst n = 1\n"
+    for (let length = 1; length < fence.length; length++) {
+      const partial = fence.slice(0, length)
+      expect(repairMarkdown(open + partial)).toBe(open)
+      expect(repairMarkdown(open + partial + "\n")).toBe(open + partial + "\n")
+      expect(repairMarkdown(open + partial + "code")).toBe(open + partial + "code")
+    }
+    expect(repairMarkdown(open + fence)).toBe(open + fence)
+  }
+})
+
 test("math normalizes delimiters without rewriting code or interpreting prices", () => {
   expect(normalizeMathDelimiters(String.raw`Use \(x\) and $5.`)).toBe("Use $$x$$ and $5.")
   expect(normalizeMathDelimiters(String.raw`\[

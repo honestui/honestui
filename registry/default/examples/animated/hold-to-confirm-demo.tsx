@@ -8,8 +8,8 @@ export default function HoldToConfirmDemo() {
 
   return (
     <div className="flex w-full max-w-sm flex-col gap-6">
-      <div className="rounded-xl border border-border bg-card p-5">
-        <p className="text-sm font-medium text-foreground">Delete project</p>
+      <div className="rounded-2xl border border-border bg-card shadow-[var(--hui-shadow-soft)] p-5">
+        <p className="text-sm font-semibold text-foreground">Delete project</p>
         <p className="mt-1 text-[13px] leading-5 text-muted-foreground">
           Removes the project, its deployments, and 14 environment variables. This cannot be undone.
         </p>

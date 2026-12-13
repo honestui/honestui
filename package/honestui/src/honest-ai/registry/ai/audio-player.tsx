@@ -80,7 +80,7 @@ function resample(peaks: number[], count: number) {
   const size = peaks.length / count
   for (let i = 0; i < count; i += 1) {
     let max = 0
-    for (let j = Math.floor(i * size); j < Math.floor((i + 1) * size); j += 1) max = Math.max(max, peaks[j] ?? 0)
+    for (let j = Math.floor(i * size); j < Math.floor((i + 1) * size); j += 1) max = Math.max(max, clamp01(peaks[j] ?? 0))
     out.push(clamp01(max))
   }
   return out
@@ -121,10 +121,13 @@ function AudioPlayer({
   const [failed, setFailed] = React.useState(false)
   const [scrubTime, setScrubTime] = React.useState<number | null>(null)
 
-  const duration = owned ? ownDuration || (durationProp ?? 0) : (durationProp ?? 0)
-  const time = scrubTime ?? (owned ? ownTime : (currentTimeProp ?? 0))
+  const rawDuration = owned ? ownDuration || (durationProp ?? 0) : (durationProp ?? 0)
+  const duration = Number.isFinite(rawDuration) ? Math.max(0, rawDuration) : 0
+  const position = scrubTime ?? (owned ? ownTime : (currentTimeProp ?? 0))
+  const time = Number.isFinite(position) ? Math.min(duration, Math.max(0, position)) : 0
   const playing = owned ? ownPlaying : (playingProp ?? false)
-  const rate = rateProp ?? ownRate
+  const requestedRate = rateProp ?? ownRate
+  const rate = Number.isFinite(requestedRate) && requestedRate > 0 ? requestedRate : 1
   const ratio = duration > 0 ? Math.min(Math.max(time / duration, 0), 1) : 0
 
   // A new file starts from the beginning, with any old error cleared.
@@ -133,6 +136,8 @@ function AudioPlayer({
     setLoadedSrc(src)
     setFailed(false)
     setOwnTime(0)
+    setOwnDuration(0)
+    setScrubTime(null)
     setOwnPlaying(false)
   }
 
@@ -159,31 +164,48 @@ function AudioPlayer({
   }
 
   const cycleRate = () => {
-    const index = rates.indexOf(rate)
-    const next = rates[(index + 1) % rates.length] ?? 1
+    const options = rates.filter((value) => Number.isFinite(value) && value > 0)
+    const index = options.indexOf(rate)
+    const next = options[(index + 1) % options.length] ?? 1
     setOwnRate(next)
     onPlaybackRateChange?.(next)
   }
 
   // Scrubbing: the position follows the pointer and is committed on release.
   const trackRef = React.useRef<HTMLDivElement>(null)
+  // Keep each sample visible at narrow widths. Re-bucket the full recording
+  // so the end of the waveform always lines up with the end of the track.
+  const [barLimit, setBarLimit] = React.useState(MAX_BARS)
+  const showWaveform = Boolean(peaks?.length) && !failed
+  React.useEffect(() => {
+    const track = trackRef.current
+    if (!showWaveform || !track || typeof ResizeObserver === "undefined") return
+    const resize = new ResizeObserver(([entry]) => {
+      if (!entry) return
+      const slots = Math.floor((entry.contentRect.width + 1.5) / 2.5)
+      setBarLimit(Math.max(1, Math.min(MAX_BARS, slots)))
+    })
+    resize.observe(track)
+    return () => resize.disconnect()
+  }, [showWaveform])
+
   const timeAt = (clientX: number) => {
     const rect = trackRef.current?.getBoundingClientRect()
     if (!rect || rect.width === 0) return 0
     return Math.min(Math.max((clientX - rect.left) / rect.width, 0), 1) * duration
   }
   const onPointerDown = (event: React.PointerEvent<HTMLDivElement>) => {
-    if (event.button !== 0 || duration <= 0) return
+    if (event.button !== 0 || !event.isPrimary || duration <= 0) return
     event.currentTarget.setPointerCapture(event.pointerId)
     event.currentTarget.focus()
     setScrubTime(timeAt(event.clientX))
   }
   const onPointerMove = (event: React.PointerEvent<HTMLDivElement>) => {
-    if (scrubTime === null) return
+    if (!event.currentTarget.hasPointerCapture(event.pointerId)) return
     setScrubTime(timeAt(event.clientX))
   }
   const onPointerUp = (event: React.PointerEvent<HTMLDivElement>) => {
-    if (scrubTime === null) return
+    if (!event.currentTarget.hasPointerCapture(event.pointerId)) return
     seek(timeAt(event.clientX))
     setScrubTime(null)
   }
@@ -206,135 +228,141 @@ function AudioPlayer({
     action()
   }
 
-  const bars = React.useMemo(() => (peaks && peaks.length > 0 ? resample(peaks, MAX_BARS) : null), [peaks])
+  const bars = React.useMemo(() => (peaks && peaks.length > 0 ? resample(peaks, barLimit) : null), [peaks, barLimit])
   const current = formatAudioTime(time)
   const total = formatAudioTime(duration)
 
   return (
     <div
+      data-hui-ai=""
       data-slot="audio-player"
       data-playing={playing ? "" : undefined}
       className={cn(
-        "flex w-full min-w-0 items-center gap-[var(--hui-space-4)] rounded-[var(--hui-radius-4)] border-[0.5px] border-[var(--hui-color-border-base-primary)] bg-[var(--hui-color-background-base-primary)] py-[var(--hui-space-3)] ps-[var(--hui-space-3)] pe-[var(--hui-space-4)] shadow-[var(--hui-shadow-feather)]",
+        "@container/player w-full min-w-0 rounded-[var(--hui-radius-4)] border-[0.5px] border-[var(--hui-color-border-base-secondary)] bg-[var(--hui-color-background-panel,var(--hui-color-background-base-primary))] py-[var(--hui-space-3)] ps-[var(--hui-space-3)] pe-[var(--hui-space-4)] shadow-[var(--hui-shadow-soft)]",
         className
       )}
       {...props}
     >
-      {owned ? (
-        <audio
-          ref={audioRef}
-          src={src}
-          preload="metadata"
-          onLoadedMetadata={(event) => setOwnDuration(event.currentTarget.duration)}
-          onDurationChange={(event) => setOwnDuration(event.currentTarget.duration)}
-          onTimeUpdate={(event) => {
-            setOwnTime(event.currentTarget.currentTime)
-            onTimeUpdate?.(event.currentTarget.currentTime)
-          }}
-          onPlay={() => setOwnPlaying(true)}
-          onPause={() => setOwnPlaying(false)}
-          onEnded={() => {
-            setOwnPlaying(false)
-            onPlayingChange?.(false)
-          }}
-          onError={() => setFailed(true)}
-        />
-      ) : null}
-
-      <Button
-        data-slot="audio-player-toggle"
-        variant="secondary"
-        size="icon"
-        className="shrink-0 rounded-full"
-        aria-label={playing ? labels.pause : labels.play}
-        disabled={failed || (!owned && duration <= 0)}
-        onClick={() => setPlaying(!playing)}
-      >
-        {playing ? <PauseIcon aria-hidden="true" /> : <PlayIcon aria-hidden="true" />}
-      </Button>
-
-      <div className="flex min-w-0 flex-1 flex-col gap-[var(--hui-space-1)]">
-        {title ? (
-          <p
-            data-slot="audio-player-title"
-            className="m-0 truncate text-[var(--hui-color-foreground-base-primary)] [font-size:var(--hui-font-size-regular)] [font-weight:var(--hui-font-weight-medium)] [line-height:20px]"
-          >
-            {title}
-          </p>
+      <div className="grid grid-cols-[auto_minmax(0,1fr)_auto_auto] items-center gap-x-[var(--hui-space-4)] gap-y-0.5 @max-[21rem]/player:grid-cols-[auto_minmax(0,1fr)_auto] @max-[21rem]/player:gap-x-2">
+        {owned ? (
+          <audio
+            ref={audioRef}
+            src={src}
+            preload="metadata"
+            onLoadedMetadata={(event) => setOwnDuration(event.currentTarget.duration)}
+            onDurationChange={(event) => setOwnDuration(event.currentTarget.duration)}
+            onTimeUpdate={(event) => {
+              setOwnTime(event.currentTarget.currentTime)
+              onTimeUpdate?.(event.currentTarget.currentTime)
+            }}
+            onPlay={() => setOwnPlaying(true)}
+            onPause={() => setOwnPlaying(false)}
+            onEnded={() => {
+              setOwnPlaying(false)
+              onPlayingChange?.(false)
+            }}
+            onError={() => setFailed(true)}
+          />
         ) : null}
-        {failed ? (
-          <p
-            role="alert"
-            className="m-0 text-[var(--hui-color-foreground-danger-primary)] [font-size:var(--hui-font-size-small)]"
-          >
-            {labels.error}
-          </p>
-        ) : (
-          <div
-            ref={trackRef}
-            data-slot="audio-player-scrub"
-            role="slider"
-            tabIndex={duration > 0 ? 0 : -1}
-            aria-label={labels.seek}
-            aria-valuemin={0}
-            aria-valuemax={Math.round(duration)}
-            aria-valuenow={Math.round(time)}
-            aria-valuetext={labels.position(current, total)}
-            aria-disabled={duration <= 0 || undefined}
-            onKeyDown={onSliderKeyDown}
-            onPointerDown={onPointerDown}
-            onPointerMove={onPointerMove}
-            onPointerUp={onPointerUp}
-            onPointerCancel={() => setScrubTime(null)}
-            className={cn(
-              "group/scrub relative flex w-full cursor-pointer touch-none items-center rounded-[var(--hui-radius-1)] outline-none select-none focus-visible:ring-2 focus-visible:ring-[var(--hui-color-border-accent-primary)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--hui-color-background-base-primary)] aria-disabled:cursor-default",
-              bars ? "h-8" : "h-5"
-            )}
-          >
-            {bars ? (
-              <Peaks bars={bars} ratio={ratio} />
-            ) : (
-              <span className="relative h-1 w-full overflow-hidden rounded-full bg-[var(--hui-color-background-neutral-secondary)]">
-                <span
-                  className="absolute inset-y-0 start-0 rounded-full bg-[var(--hui-color-foreground-base-primary)]"
-                  style={{ width: `${ratio * 100}%` }}
-                />
-              </span>
-            )}
-            <span
-              aria-hidden="true"
+
+        <Button
+          data-slot="audio-player-toggle"
+          variant="accent"
+          size="icon"
+          className="shrink-0 rounded-full @max-[21rem]/player:row-span-2"
+          aria-label={playing ? labels.pause : labels.play}
+          disabled={failed || (!owned && duration <= 0)}
+          onClick={() => setPlaying(!playing)}
+        >
+          {playing ? <PauseIcon aria-hidden="true" /> : <PlayIcon aria-hidden="true" />}
+        </Button>
+
+        <div className="flex min-w-0 flex-col gap-[var(--hui-space-1)]">
+          {title ? (
+            <p
+              data-slot="audio-player-title"
+              className="m-0 line-clamp-2 [overflow-wrap:anywhere] text-[var(--hui-color-foreground-base-primary)] [font-size:var(--hui-font-size-regular)] [font-weight:var(--hui-font-weight-semibold)] [line-height:20px]"
+            >
+              {title}
+            </p>
+          ) : null}
+          {failed ? (
+            <p
+              role="alert"
+              className="m-0 text-[var(--hui-color-foreground-danger-primary)] [font-size:var(--hui-font-size-small)]"
+            >
+              {labels.error}
+            </p>
+          ) : (
+            <div
+              ref={trackRef}
+              data-slot="audio-player-scrub"
+              role="slider"
+              dir="ltr"
+              tabIndex={duration > 0 ? 0 : -1}
+              aria-label={labels.seek}
+              aria-valuemin={0}
+              aria-valuemax={Math.round(duration)}
+              aria-valuenow={Math.round(time)}
+              aria-valuetext={labels.position(current, total)}
+              aria-disabled={duration <= 0 || undefined}
+              onKeyDown={onSliderKeyDown}
+              onPointerDown={onPointerDown}
+              onPointerMove={onPointerMove}
+              onPointerUp={onPointerUp}
+              onLostPointerCapture={() => setScrubTime(null)}
+              onPointerCancel={() => setScrubTime(null)}
               className={cn(
-                "pointer-events-none absolute top-1/2 -translate-x-1/2 -translate-y-1/2 rounded-full bg-[var(--hui-color-foreground-base-primary)] transition-opacity",
-                bars ? "h-full w-[2px] opacity-0 group-hover/scrub:opacity-100 group-focus-visible/scrub:opacity-100" : "size-3"
+                "group/scrub relative flex w-full cursor-pointer touch-none items-center rounded-[var(--hui-radius-1)] outline-none select-none focus-visible:ring-2 focus-visible:ring-[var(--hui-color-border-accent-primary)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--hui-color-background-base-primary)] aria-disabled:cursor-default",
+                bars ? "h-8" : "h-6"
               )}
-              style={{ left: `${ratio * 100}%` }}
-            />
-          </div>
-        )}
-      </div>
+            >
+              {bars ? (
+                <Peaks bars={bars} ratio={ratio} />
+              ) : (
+                <span className="relative h-1 w-full overflow-hidden rounded-full bg-[var(--hui-color-background-neutral-secondary)]">
+                  <span
+                    className="absolute inset-y-0 start-0 rounded-full bg-[var(--hui-color-background-accent-emphasis)]"
+                    style={{ width: `${ratio * 100}%` }}
+                  />
+                </span>
+              )}
+              <span
+                aria-hidden="true"
+                className={cn(
+                  "pointer-events-none absolute top-1/2 -translate-x-1/2 -translate-y-1/2 rounded-full bg-[var(--hui-color-background-accent-emphasis)] motion-safe:transition-opacity",
+                  bars ? "h-full w-[2px] opacity-0 group-hover/scrub:opacity-100 group-focus-visible/scrub:opacity-100" : "size-3"
+                )}
+                style={{ left: `${ratio * 100}%` }}
+              />
+            </div>
+          )}
+        </div>
 
-      <span
-        data-slot="audio-player-time"
-        className="shrink-0 text-[var(--hui-color-foreground-base-secondary)] [font-size:var(--hui-font-size-small)] tabular-nums"
-      >
-        <span aria-hidden="true">
-          <span className="text-[var(--hui-color-foreground-base-primary)]">{current}</span>
-          {" / "}
-          {total}
+        <span
+          data-slot="audio-player-time"
+          dir="ltr"
+          className="shrink-0 text-[var(--hui-color-foreground-base-secondary)] [font-size:var(--hui-font-size-small)] tabular-nums @max-[21rem]/player:col-start-2 @max-[21rem]/player:row-start-2"
+        >
+          <span aria-hidden="true">
+            <span className="text-[var(--hui-color-foreground-base-primary)]">{current}</span>
+            {" / "}
+            {total}
+          </span>
+          <span className="sr-only">{labels.position(current, total)}</span>
         </span>
-        <span className="sr-only">{labels.position(current, total)}</span>
-      </span>
 
-      <Button
-        data-slot="audio-player-speed"
-        variant="ghost"
-        size="sm"
-        className="min-w-11 shrink-0 tabular-nums"
-        aria-label={labels.speed(labels.rate(rate))}
-        onClick={cycleRate}
-      >
-        {labels.rate(rate)}
-      </Button>
+        <Button
+          data-slot="audio-player-speed"
+          variant="ghost"
+          size="sm"
+          className="min-w-11 shrink-0 tabular-nums @max-[21rem]/player:col-start-3 @max-[21rem]/player:row-span-2 @max-[21rem]/player:row-start-1"
+          aria-label={labels.speed(labels.rate(rate))}
+          onClick={cycleRate}
+        >
+          {labels.rate(rate)}
+        </Button>
+      </div>
     </div>
   )
 }
@@ -343,15 +371,15 @@ function AudioPlayer({
 function Peaks({ bars, ratio }: { bars: number[]; ratio: number }) {
   const played = ratio * bars.length
   return (
-    <span aria-hidden="true" data-slot="audio-player-peaks" className="flex size-full items-center gap-[2px]">
+    <span aria-hidden="true" data-slot="audio-player-peaks" className="flex size-full min-w-0 items-center gap-[1.5px] overflow-hidden">
       {bars.map((peak, index) => (
         <span
           key={index}
           className={cn(
-            "min-w-[1px] flex-1 rounded-full transition-colors duration-150",
+            "min-w-[1px] flex-1 rounded-full motion-safe:transition-colors motion-safe:duration-150",
             index < played
-              ? "bg-[var(--hui-color-foreground-base-primary)]"
-              : "bg-[var(--hui-color-background-neutral-tertiary)] opacity-45"
+              ? "bg-[var(--hui-color-background-accent-emphasis)]"
+              : "bg-[var(--hui-color-foreground-base-tertiary)] opacity-70"
           )}
           style={{ height: `${Math.max(12, peak * 100)}%` }}
         />

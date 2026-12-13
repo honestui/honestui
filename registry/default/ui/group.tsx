@@ -14,7 +14,7 @@ function Group({
     <div
       data-slot="group"
       className={cn(
-        "isolate inline-flex w-fit items-stretch overflow-hidden rounded-[var(--hui-radius-2)] border-[0.5px] border-[var(--hui-color-border-field,var(--hui-color-border-base-tertiary))] bg-[var(--hui-color-background-field,var(--hui-color-background-base-primary))] shadow-[var(--hui-shadow-feather)] motion-safe:[transition:var(--hui-transition-interactive)] has-[[data-slot=input-control]]:not-focus-within:not-has-[input:is([data-invalid],[aria-invalid=true],[data-disabled],:read-only)]:hover:border-[var(--hui-color-border-field-hover,var(--hui-color-border-field,var(--hui-color-border-base-tertiary)))] has-[[data-slot=input-control]:focus-within]:border-[var(--hui-color-border-accent-emphasis)] has-[[data-slot=input-control]:focus-within]:shadow-[var(--hui-focus-ring-field)] *:pointer-coarse:after:min-w-auto",
+        "isolate inline-flex w-fit max-w-full items-stretch overflow-hidden rounded-[var(--hui-radius-2)] border-[0.5px] border-[var(--hui-color-border-field,var(--hui-color-border-base-tertiary))] bg-[var(--hui-color-background-field,var(--hui-color-background-base-primary))] shadow-[var(--hui-shadow-field)] motion-safe:[transition:var(--hui-transition-interactive)] has-[[data-slot=input-control]]:not-focus-within:not-has-[input:is([data-invalid],[aria-invalid=true],[data-disabled],:read-only)]:hover:border-[var(--hui-color-border-field-hover,var(--hui-color-border-field,var(--hui-color-border-base-tertiary)))] has-[[data-slot=input-control]:focus-within]:border-[var(--hui-color-border-accent-emphasis)] has-[[data-slot=input-control]:focus-within]:shadow-[var(--hui-focus-ring-field)] *:pointer-coarse:after:min-w-auto",
         className
       )}
       role="group"
@@ -32,6 +32,7 @@ function GroupItem({
 }: useRender.ComponentProps<"div">) {
   const defaultProps = {
     className: cn(
+      !render && "[&:where(div)]:inline-flex [&:where(div)]:items-center [&:where(div)]:justify-center [&:where(div)]:bg-[var(--hui-color-background-panel)] [&:where(div)]:px-[var(--hui-density-control-padding-inline,var(--hui-space-4))] [&:where(div)]:py-[var(--hui-density-control-padding-block,var(--hui-space-3))] [&:where(div)]:text-[var(--hui-color-foreground-base-primary)] [&:where(div)]:[font-size:var(--hui-font-size-control,14px)] [&:where(div)]:[line-height:var(--hui-line-height-control,16px)] [&:where(div)]:[font-weight:var(--hui-font-weight-medium)]",
       "relative min-w-0 self-stretch rounded-none! border-0! shadow-none! focus-visible:z-10 focus-visible:outline-offset-[var(--hui-focus-ring-offset-inset-border)] has-focus-visible:z-10 data-[slot=input-control]:bg-[var(--hui-color-background-field,var(--hui-color-background-base-primary))]",
       className
     ),

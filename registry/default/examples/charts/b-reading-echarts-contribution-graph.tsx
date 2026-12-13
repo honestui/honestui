@@ -55,19 +55,17 @@ export function ReadingContributionGraph() {
           ))}
         </div>
       </div>
-      <div className="no-scrollbar min-w-0 overflow-x-auto">
-        <ContributionGraph
-          data={days}
-          config={chartConfig}
-          dateKey="date"
-          valueKey="minutes"
-          className="h-36 w-full min-w-[34rem]"
-        >
-          <ContributionGraph.Months />
-          <ContributionGraph.Tooltip variant="frosted-glass" valueFormatter={(value) => `${value} min`} />
-          <ContributionGraph.Cells thresholds={[1, 20, 35, 50]} radius={3} gap={3} />
-        </ContributionGraph>
-      </div>
+      <ContributionGraph
+        data={days}
+        config={chartConfig}
+        dateKey="date"
+        valueKey="minutes"
+        className="h-36 w-full min-w-0"
+      >
+        <ContributionGraph.Months />
+        <ContributionGraph.Tooltip variant="frosted-glass" valueFormatter={(value) => `${value} min`} />
+        <ContributionGraph.Cells thresholds={[1, 20, 35, 50]} radius={3} gap={3} />
+      </ContributionGraph>
     </div>
   );
 }

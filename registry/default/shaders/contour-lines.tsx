@@ -1,5 +1,6 @@
 "use client";
 
+import { ShaderContainerStyle, ShaderStill } from "./shader-container";
 import React, { useRef } from "react";
 import { CORE_UNIFORMS, effectContainerClass, rgb, useCssColors, useEffectCanvas } from "./effect-canvas";
 import { GLSL_NOISE } from "./use-fullscreen-shader";
@@ -68,7 +69,7 @@ float fadeMask(vec2 uv) {
     vec2 edge = min(uv, 1.0 - uv);
     return smoothstep(0.0, 0.2, edge.x) * smoothstep(0.0, 0.2, edge.y);
   }
-  if (uFade < 3.5) return smoothstep(1.0, 0.25, uv.y);
+  if (uFade < 3.5) return (1.0 - smoothstep(0.25, 1.0, uv.y));
   return smoothstep(0.0, 0.75, uv.y);
 }
 
@@ -130,6 +131,12 @@ export function ContourLines({
 
   return (
     <div ref={containerRef} className={effectContainerClass(className)}>
+      <ShaderContainerStyle />
+      <ShaderStill style={{
+        color, opacity,
+        background: "repeating-radial-gradient(ellipse at 22% 35%, transparent 0 12px, currentColor 13px, transparent 14px 18px)",
+        transform: "skewY(-12deg) scale(1.4)",
+      }} />
       {children ? <div className="relative z-10 size-full">{children}</div> : null}
     </div>
   );

@@ -2,10 +2,10 @@
 
 import {
   ChartIcons,
-  escapeHtml,
   tooltipBaseOption,
   tooltipIndicatorHtml,
   tooltipRow,
+  ChartCanvas,
   tooltipShell,
   type TooltipPosition,
   type TooltipRoundness,
@@ -42,6 +42,7 @@ import {
 } from "react";
 import {
   buildChartCss,
+  observeChartTheme,
   flattenColor,
   getColorsCount,
   resolveColors,
@@ -110,7 +111,7 @@ type YAxisOption = ArrayItem<NonNullable<EChartsOption["yAxis"]>>;
 const GRAY = "rgba(120, 120, 120, 1)";
 const POINTER_STROKE_WIDTH = 0.8;
 const REVEAL_DURATION = 500;
-const VOLUME_OPACITY = 0.32;
+const VOLUME_OPACITY = 0.45;
 const BRUSH_STROKE_OPACITY = 0.5;
 const LOADING_CANDLES = 24;
 
@@ -341,7 +342,7 @@ function buildOption(ctx: BuildContext): EChartsOption {
     name: isLoading ? undefined : collected.xAxis.label,
     nameLocation: "middle",
     nameGap: 30,
-    nameTextStyle: { color: labelColor, fontSize: 10 },
+    nameTextStyle: { color: labelColor, fontSize: 11 },
     axisLine: { show: false },
     axisTick: {
       show: !isLoading && collected.xAxis.present && !collected.xAxis.hideDots,
@@ -353,7 +354,7 @@ function buildOption(ctx: BuildContext): EChartsOption {
     axisLabel: {
       show: !isLoading && collected.xAxis.present,
       color: labelColor,
-      fontSize: 10,
+      fontSize: 11,
       margin: 8,
       hideOverlap: true,
       formatter: xFormat ? (value: string, index: number) => xFormat(value, index) : undefined,
@@ -391,7 +392,7 @@ function buildOption(ctx: BuildContext): EChartsOption {
     name: isLoading ? undefined : collected.yAxis.label,
     nameLocation: "middle",
     nameGap: 44,
-    nameTextStyle: { color: labelColor, fontSize: 10 },
+    nameTextStyle: { color: labelColor, fontSize: 11 },
     axisLine: { show: false },
     axisTick: {
       show: collected.yAxis.present && !isLoading && !collected.yAxis.hideDots,
@@ -405,7 +406,7 @@ function buildOption(ctx: BuildContext): EChartsOption {
     axisLabel: {
       show: collected.yAxis.present && !isLoading,
       color: labelColor,
-      fontSize: 10,
+      fontSize: 11,
       margin: 8,
       formatter: (value: number, index: number) =>
         hasVolume && value < priceFloor.value
@@ -491,7 +492,7 @@ function buildOption(ctx: BuildContext): EChartsOption {
             show: true,
             backgroundColor: tokens.foreground,
             color: tokens.background,
-            fontSize: 10,
+            fontSize: 11,
             padding: [3, 6],
             borderRadius: 4,
             shadowBlur: 0,
@@ -510,7 +511,7 @@ function buildOption(ctx: BuildContext): EChartsOption {
       const sign = change > 0 ? "+" : change < 0 ? "−" : "";
       const spacer = '<div class="h-2.5 w-2.5 shrink-0"></div>';
       const row = (label: string, value: string, indicatorHtml = spacer) =>
-        tooltipRow({ indicatorHtml, labelText: escapeHtml(label), valueText: value, dimmed: "" });
+        tooltipRow({ indicatorHtml, labelText: label, valueText: value, dimmed: "" });
       const labelFormat = collected.tooltip.labelFormatter;
       const label = labelFormat
         ? labelFormat(candle.label)
@@ -530,7 +531,7 @@ function buildOption(ctx: BuildContext): EChartsOption {
         hasVolume && candle.volume != null ? row("Volume", formatVolume(candle.volume)) : "",
       ].join("");
       return tooltipShell({
-        label: escapeHtml(label),
+        label: label,
         body,
         roundness: tooltipSlot.roundness,
         variant: tooltipSlot.variant,
@@ -682,7 +683,7 @@ export function CandlestickChart<TData extends Record<string, unknown>>({
     () => [...CANDLESTICK_KEYS, ...referenceColorKeys(references, config)],
     [references, config],
   );
-  const css = useMemo(() => buildChartCss(chartId, config), [chartId, config]);
+  const css = useMemo(() => buildChartCss(chartId, config, "18rem"), [chartId, config]);
 
   useEffect(() => {
     liveRef.current.handlers = {
@@ -754,8 +755,7 @@ export function CandlestickChart<TData extends Record<string, unknown>>({
       liveRef.current.repush();
     });
     resizeObserver.observe(mount);
-    const themeObserver = new MutationObserver(() => liveRef.current.repush());
-    themeObserver.observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
+    const themeObserver = observeChartTheme(mount, () => liveRef.current.repush());
 
     chart.on("datazoom", () => {
       const option = chart.getOption() as { dataZoom?: { start?: number; end?: number }[] };
@@ -875,14 +875,19 @@ export function CandlestickChart<TData extends Record<string, unknown>>({
   return (
     <div
       ref={containerRef}
-      data-chart={chartId}
+      data-hui-chart="candlestick-chart" data-chart={chartId}
       className={`relative flex flex-col text-xs ${className ?? ""}`}
       aria-busy={isLoading}
     >
       <style dangerouslySetInnerHTML={{ __html: css }} />
       <ChartIcons config={config} />
-      <div className="relative min-h-0 w-full flex-1" role="img" aria-label={ariaLabel ?? defaultAriaLabel}>
-        <div ref={mountRef} className="h-full min-h-0 w-full" />
+      <div className="relative min-h-0 w-full flex-1">
+        <ChartCanvas
+          mountRef={mountRef}
+          chartRef={echartsRef}
+          label={ariaLabel ?? defaultAriaLabel}
+          count={tooltipSlot.present && !isLoading ? candles.length : 0}
+        />
       </div>
       {zoomSlot.present && zoomSlot.showReset && zoomed && !isLoading && (
         <button
@@ -902,11 +907,11 @@ export function CandlestickChart<TData extends Record<string, unknown>>({
             initial={shouldReduceMotion ? false : { opacity: 0, scale: 0.92 }}
             animate={{ opacity: 1, scale: 1 }}
             transition={{ duration: 0.25, ease: "easeOut" }}
-            className="text-primary bg-background flex items-center justify-center gap-2 rounded-md border px-2 py-0.5 text-sm"
+            className="text-foreground bg-background flex items-center justify-center gap-2 rounded-full border border-border px-3.5 py-2 text-xs font-medium shadow-[var(--hui-shadow-soft,0_2px_6px_#0001)]"
           >
             <div
               aria-hidden
-              className={`border-border border-t-primary h-3 w-3 rounded-full border ${shouldReduceMotion ? "" : "animate-spin"}`}
+              className={`border-border border-t-[var(--hui-accent-9,currentColor)] size-3.5 rounded-full border-2 ${shouldReduceMotion ? "" : "animate-spin"}`}
             />
             <span>Loading</span>
           </motion.div>

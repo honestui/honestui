@@ -30,7 +30,7 @@ export function PortfolioTreemap() {
     <div className="flex h-full w-full flex-col p-4">
       <div className="flex items-end justify-between gap-4">
         <span className="text-primary text-2xl leading-none font-semibold tracking-tight tabular-nums sm:text-4xl">{usd(TOTAL)}</span>
-        <span className="text-xs font-medium text-emerald-600 dark:text-emerald-500">+7.4% this year</span>
+        <span className="text-xs font-medium text-emerald-700 dark:text-emerald-400">+7.4% this year</span>
       </div>
       <Treemap data={data} config={chartConfig} className="mt-5 min-h-52 w-full flex-1">
         <Treemap.Tooltip variant="frosted-glass" valueFormatter={usd} />

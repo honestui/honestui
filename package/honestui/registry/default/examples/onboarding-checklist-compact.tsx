@@ -21,7 +21,7 @@ export default function OnboardingChecklistCompact() {
   return (
     <div className="flex w-full max-w-xl min-w-0 flex-col items-start gap-[var(--hui-space-5)]">
       <OnboardingChecklist
-        title="Get started with Northwind"
+        title="Workspace setup"
         steps={steps}
         completed={completed}
         onCompletedChange={setCompleted}
@@ -30,7 +30,7 @@ export default function OnboardingChecklistCompact() {
         className="w-full"
       />
       <OnboardingChecklist
-        title="Get started with Northwind"
+        title="Team setup"
         steps={steps}
         completed={completed}
         onCompletedChange={setCompleted}

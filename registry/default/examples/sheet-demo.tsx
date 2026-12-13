@@ -19,6 +19,7 @@ import {
 export default function SheetDemo() {
   const [open, setOpen] = React.useState(false)
   const [name, setName] = React.useState("Alex Morgan")
+  const [role, setRole] = React.useState("Product designer")
 
   return (
     <div className="flex flex-col items-center gap-3">
@@ -33,6 +34,7 @@ export default function SheetDemo() {
               event.preventDefault()
               const data = new FormData(event.currentTarget)
               setName(String(data.get("name")))
+              setRole(String(data.get("role")))
               setOpen(false)
             }}
           >
@@ -49,7 +51,7 @@ export default function SheetDemo() {
               </Field>
               <Field name="role">
                 <FieldLabel>Role</FieldLabel>
-                <FieldControl defaultValue="Product designer" />
+                <FieldControl defaultValue={role} />
               </Field>
             </div>
             <SheetFooter>
@@ -61,7 +63,7 @@ export default function SheetDemo() {
           </Form>
         </SheetPopup>
       </Sheet>
-      <p className="text-sm text-muted-foreground" role="status">
+      <p className="max-w-full text-center text-sm text-muted-foreground [overflow-wrap:anywhere]" role="status">
         Signed in as {name}
       </p>
     </div>

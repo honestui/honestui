@@ -32,7 +32,7 @@ export default function ResizableWithHandle() {
   return (
     <ResizablePanelGroup
       orientation="horizontal"
-      className="h-56 w-full max-w-md rounded-[var(--hui-radius-3)] border-[0.5px] border-[var(--hui-color-border-base-primary)]"
+      className="h-56 w-full max-w-md rounded-[var(--hui-radius-3)] bg-background shadow-[var(--hui-shadow-soft)] border-[0.5px] border-[var(--hui-color-border-base-primary)]"
     >
       <ResizablePanel defaultSize={50} minSize={25}>
         <Version {...versions[0]} />

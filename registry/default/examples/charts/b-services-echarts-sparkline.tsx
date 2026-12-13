@@ -45,7 +45,7 @@ export function ServicesSparkline() {
           >
             <Sparkline.Tooltip valueFormatter={(value) => `${value} ms`} />
           </Sparkline>
-          <span className={`text-right text-xl tracking-tighter sm:text-2xl ${now > limit ? "text-[#E43861]" : "text-primary"}`}>
+          <span className={`text-right text-xl tracking-tighter sm:text-2xl ${now > limit ? "text-rose-700 dark:text-rose-400" : "text-primary"}`}>
             {now}
             <span className="text-muted-foreground ml-1 text-[10px] tracking-normal">MS</span>
           </span>

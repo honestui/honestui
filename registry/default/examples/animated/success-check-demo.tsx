@@ -18,7 +18,7 @@ export default function SuccessCheckDemo() {
       <button
         type="button"
         onClick={() => setPlay((value) => value + 1)}
-        className="mt-1 h-8 rounded-lg border border-border bg-background px-3 text-[13px] font-medium text-foreground transition-colors hover:bg-muted/60"
+        className="mt-1 h-8 rounded-lg border border-border bg-background px-3 text-[13px] font-semibold text-foreground transition-colors hover:bg-muted/60"
       >
         Replay
       </button>

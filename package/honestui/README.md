@@ -93,7 +93,7 @@ import { Abstract1Shapes } from "honestui/vectors"
 import { LightRays } from "honestui/shaders"
 ```
 
-Load `honestui/charts.css` once in your application root when you use charts. Shaders use Tailwind utilities and do not require a separate stylesheet.
+Load `honestui/charts.css` once in your application root when you use charts. It includes standalone light and dark defaults. Use `.dark` or `data-theme="dark"` on a parent for dark mode. Plots have a default height, and you can set your own height with a CSS class on the chart. Shaders use Tailwind utilities and do not require a separate stylesheet.
 
 To size a whole section with one `data-density` scope, import `honestui/density.css` after Tailwind CSS in your stylesheet. See the [density guide](https://honestui.com/docs/components/density).
 

@@ -1,4 +1,7 @@
-import { Book as BookIcon, Calendar as CalendarIcon } from "honestui/icons"
+"use client"
+
+import * as React from "react"
+import { Folder, Upload } from "honestui/icons"
 
 import { Button } from "@/registry/default/ui/button"
 import {
@@ -11,23 +14,44 @@ import {
 } from "@/registry/default/ui/empty"
 
 export default function EmptyDemo() {
+  const choose = React.useRef<HTMLButtonElement>(null)
+  const input = React.useRef<HTMLInputElement>(null)
+  const [name, setName] = React.useState("")
+
   return (
-    <Empty>
+    <Empty className="w-full max-w-md">
       <EmptyHeader>
         <EmptyMedia variant="icon">
-          <CalendarIcon />
+          <Folder aria-hidden="true" />
         </EmptyMedia>
-        <EmptyTitle>No upcoming meetings</EmptyTitle>
+        <EmptyTitle role="status">{name || "No files selected"}</EmptyTitle>
         <EmptyDescription>
-          Meetings you schedule or are invited to appear here.
+          Choose a file to preview its name. Your file stays on this device.
         </EmptyDescription>
       </EmptyHeader>
       <EmptyContent>
-        <div className="flex gap-2">
-          <Button size="sm">Schedule meeting</Button>
-          <Button variant="secondary" size="sm">
-            <BookIcon className="opacity-72" />
-            Read the guide
+        <input
+          ref={input}
+          type="file"
+          hidden
+          onChange={(event) => setName(event.currentTarget.files?.[0]?.name ?? "")}
+        />
+        <div className="flex flex-wrap justify-center gap-2">
+          <Button ref={choose} size="sm" onClick={() => input.current?.click()}>
+            <Upload aria-hidden="true" />
+            Choose file
+          </Button>
+          <Button
+            size="sm"
+            variant="outline"
+            hidden={!name}
+            onClick={() => {
+              if (input.current) input.current.value = ""
+              setName("")
+              choose.current?.focus()
+            }}
+          >
+            Clear
           </Button>
         </div>
       </EmptyContent>

@@ -25,8 +25,8 @@ export function ListenersBarList() {
     <div className="flex h-full w-full flex-col justify-between gap-8 p-4">
       <div className="flex items-start justify-between gap-4">
         <div className="flex flex-col gap-1">
-          <span className="text-primary text-base font-medium tracking-tight sm:text-lg">Field Notes</span>
-          <span className="text-muted-foreground max-w-[26ch] text-xs leading-snug">
+          <span className="text-primary text-base font-semibold tracking-tight sm:text-lg">Field Notes</span>
+          <span className="text-muted-foreground max-w-[26ch] text-xs leading-relaxed">
             The five most played episodes in November
           </span>
         </div>

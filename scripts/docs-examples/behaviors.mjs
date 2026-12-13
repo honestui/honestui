@@ -195,14 +195,26 @@ function navigateCommandPages(root, signal) {
 
 function editProfile(root, signal) {
   const status = root.querySelector('[role="status"]');
-  const initialName = root.querySelector('hui-field[name="name"] input');
-  if (status && initialName instanceof HTMLInputElement) status.replaceChildren("Signed in as ", initialName.value);
-  root.addEventListener("submit", (event) => {
-    if (!(event.target instanceof HTMLFormElement)) return;
+  const panel = root.querySelector("hui-sheet, hui-dialog");
+  const form = panel?.querySelector("form");
+  if (!status || !panel || !form) return;
+  const fields = Array.from(form.querySelectorAll("input"));
+  const saved = fields.map((field) => field.value);
+  panel.addEventListener("toggle", (event) => {
+    if (event.target !== panel || !(event instanceof CustomEvent) || event.detail?.open) return;
+    fields.forEach((field, i) => { field.value = saved[i]; });
+  }, { signal });
+  form.addEventListener("submit", (event) => {
     event.preventDefault();
-    const name = new FormData(event.target).get("name");
-    status?.replaceChildren("Signed in as ", String(name));
-    event.target.closest("hui-sheet")?.removeAttribute("open");
+    fields.forEach((field, i) => { saved[i] = field.value; });
+    const data = new FormData(form);
+    if (panel.localName === "hui-dialog") {
+      status.children[0].textContent = String(data.get("name") ?? "");
+      status.children[1].textContent = "@" + data.get("username");
+    } else {
+      status.replaceChildren("Signed in as ", String(data.get("name")));
+    }
+    panel.removeAttribute("open");
   }, { signal });
 }
 
@@ -501,25 +513,36 @@ function toggleRevenueSkeleton(root, signal) {
 function importContacts(root, signal) {
   const progress = root.querySelector("hui-progress");
   const button = root.querySelector("button");
-  if (!progress || !button) return;
+  const status = root.querySelector('[role="status"]');
+  if (!progress || !button || !status) return;
   let timer = 0;
-  signal?.addEventListener("abort", () => window.clearInterval(timer), { once: true });
+  let value = 0;
+  function stop() {
+    window.clearInterval(timer);
+    timer = 0;
+  }
+  signal?.addEventListener("abort", stop, { once: true });
   button.addEventListener("click", () => {
-    let value = 0;
+    if (timer) {
+      stop();
+      button.textContent = "Resume";
+      status.textContent = "Paused";
+      return;
+    }
+    if (value === 100) value = 0;
     progress.setAttribute("value", String(value));
-    button.disabled = true;
-    button.textContent = "Importing…";
+    button.textContent = "Pause";
+    status.textContent = "Importing…";
     timer = window.setInterval(() => {
       value += 10;
       progress.setAttribute("value", String(value));
       if (value < 100) return;
-      window.clearInterval(timer);
-      button.disabled = false;
+      stop();
       button.textContent = "Run again";
+      status.textContent = "Import complete";
     }, 400);
   }, { signal });
 }
-
 
 function sendFeedback(root, signal) {
   const status = root.querySelector('[role="status"]');
@@ -752,6 +775,8 @@ function changePage(root, signal) {
     const disabled = target < 1 || target > lastPage;
     if (disabled) anchor.removeAttribute("href");
     else anchor.href = href(target);
+    if (disabled) anchor.setAttribute("role", "link");
+    else anchor.removeAttribute("role");
     anchor.toggleAttribute("data-disabled", disabled);
     anchor.setAttribute("aria-disabled", String(disabled));
   };
@@ -817,6 +842,8 @@ function changePaginationExample(root, signal) {
     const disabled = target < 1 || target > lastPage;
     if (disabled) link.removeAttribute("href");
     else link.setAttribute("href", `${path}?${param}=${target}`);
+    if (disabled) link.setAttribute("role", "link");
+    else link.removeAttribute("role");
     if (entryMode) link.toggleAttribute("hidden", disabled);
     else {
       if (disabled) link.setAttribute("aria-disabled", "true");
@@ -858,6 +885,8 @@ function changePaginationExample(root, signal) {
       const [titleText, dateText] = values[page - 1];
       title.textContent = titleText;
       date.textContent = dateText;
+      const current = navigation.querySelector("[data-pagination-current]");
+      if (current) current.textContent = String(page);
     }
     renderResults(page);
   }, { signal });
@@ -1482,6 +1511,26 @@ function reviewInvoices(root, signal) {
     const value = button.getAttribute("data-select-tab");
     const tab = value && tabs?.querySelector(`.hui-tabs-trigger[data-value="${CSS.escape(value)}"]`);
     if (tab instanceof HTMLButtonElement) tab.click();
+  }, { signal });
+}
+
+function chooseLocalFile(root, signal) {
+  const input = root.querySelector('input[type="file"]');
+  const [choose, clear] = root.querySelectorAll("button");
+  const title = root.querySelector('[role="status"]');
+  if (!(input instanceof HTMLInputElement) || !choose || !clear || !title) return;
+  const initial = title.textContent;
+  const refresh = () => {
+    const name = input.files?.[0]?.name;
+    title.textContent = name || initial;
+    clear.hidden = !name;
+  };
+  choose.addEventListener("click", () => input.click(), { signal });
+  input.addEventListener("change", refresh, { signal });
+  clear.addEventListener("click", () => {
+    input.value = "";
+    refresh();
+    choose.focus();
   }, { signal });
 }
 
@@ -2179,7 +2228,123 @@ function moveGlassToolbar(root, signal) {
   }
 }
 
+function publishRelease(root, signal) {
+  const status = root.querySelector('[role="status"]');
+  root.addEventListener("click", event => {
+    const action = event.target instanceof Element && event.target.closest("[data-demo-status]");
+    if (action && status) status.textContent = action.dataset.demoStatus;
+  }, { signal });
+}
+
+function cropPhoto(root, signal) {
+  const frame = root.querySelector(".hui-aspect-ratio");
+  const choices = root.querySelectorAll("button[data-ratio]");
+  for (const button of choices) {
+    button.addEventListener("click", () => {
+      if (frame) frame.style.aspectRatio = button.dataset.ratio;
+      for (const choice of choices) {
+        choice.setAttribute("aria-pressed", String(choice === button));
+        choice.dataset.variant = choice === button ? "secondary" : "ghost";
+      }
+    }, { signal });
+  }
+}
+
+function validateSignInEmail(root, signal) {
+  const input = root.querySelector('input[type="email"]');
+  const hint = root.querySelector('[role="status"]');
+  if (!input || !hint) return;
+  const description = hint.textContent;
+  const update = () => {
+    const invalid = input.validity.typeMismatch;
+    input.setAttribute("aria-invalid", String(invalid));
+    hint.textContent = invalid ? "Use the format name@example.com." : description;
+    hint.style.color = invalid ? "var(--hui-color-foreground-danger-primary)" : "";
+  };
+  input.addEventListener("blur", update, { signal });
+  input.addEventListener("input", () => { if (input.validity.valid) update(); }, { signal });
+}
+
+function showGuestTotal(root, signal) {
+  const guests = root.querySelector("hui-number-field");
+  const amount = root.querySelector("output");
+  if (!guests || !amount) return;
+  guests.addEventListener("input", () => {
+    const value = guests.getAttribute("value");
+    amount.textContent = value ? "$" + Number(value) * 48 : "—";
+  }, { signal });
+}
+
+function mixOpacity(root, signal) {
+  const tint = root.querySelector("[data-opacity-preview]");
+  root.querySelector("hui-slider")?.addEventListener("input", event => {
+    if (tint && event instanceof CustomEvent) tint.style.opacity = String(event.detail.value / 100);
+  }, { signal });
+}
+
+function showLength(root, signal) {
+  const text = root.querySelector("textarea");
+  const count = root.querySelector("[data-description-length]");
+  if (!text || !count) return;
+  text.addEventListener("input", () => {
+    count.textContent = text.value.length + " / " + text.maxLength;
+  }, { signal });
+}
+
+function copyPageLink(root, signal) {
+  const status = root.querySelector('[role="status"]');
+  if (!status) return;
+  root.querySelector('button[aria-label="Copy link"]')?.addEventListener("click", async () => {
+    try {
+      await navigator.clipboard.writeText(window.location.href);
+      status.textContent = "Copied";
+    } catch {
+      status.textContent = "Copy the address from your browser";
+    }
+  }, { signal });
+}
+
+function playbackMenu(root, signal) {
+  const status = root.querySelector('[role="status"]');
+  const title = status?.querySelector("[data-track]");
+  const detail = status?.querySelector("p");
+  if (!title || !detail) return;
+  const tracks = JSON.parse(title.dataset.track);
+  let index = 0;
+  let playing = false;
+  root.addEventListener("select", event => {
+    const action = event.detail?.item;
+    if (!(action instanceof HTMLElement)) return;
+    const command = action.dataset.playback;
+    if (!command) return;
+    if (command === "play" || command === "pause") {
+      playing = command === "play";
+      for (const item of root.querySelectorAll('[data-playback="play"], [data-playback="pause"]')) {
+        const disabled = item === action;
+        item.toggleAttribute("data-disabled", disabled);
+        item.toggleAttribute("disabled", disabled);
+        item.setAttribute("aria-disabled", String(disabled));
+      }
+    } else if (command === "next" || command === "previous") {
+      index = (index + (command === "next" ? 1 : -1) + tracks.length) % tracks.length;
+      title.textContent = tracks[index];
+    } else {
+      detail.textContent = "Added to " + action.textContent.trim();
+      return;
+    }
+    detail.textContent = playing ? "Playing" : "Paused";
+  }, { signal });
+}
+
 export const behaviors = {
+  "button-demo": { handlers: ["onClick"], setup: publishRelease, status: true },
+  "aspect-ratio-demo": { handlers: ["onClick"], setup: cropPhoto },
+  "input-demo": { handlers: ["onBlur", "onChange"], setup: validateSignInEmail },
+  "number-field-demo": { handlers: ["onValueChange"], setup: showGuestTotal },
+  "slider-demo": { handlers: ["onValueChange"], setup: mixOpacity },
+  "textarea-demo": { handlers: ["onChange"], setup: showLength },
+  "tooltip-demo": { handlers: ["onClick"], setup: copyPageLink },
+  "menu-demo": { handlers: ["onClick"], setup: playbackMenu },
   "pixelate-preview": { handlers: ["onClick"], setup: togglePixelPreview },
   "shimmer-text-status": { handlers: ["onClick"], setup: toggleShimmerStatus },
   "pulsing-border-ai-input": { handlers: ["onSubmit", "onChange", "onKeyDown"], setup: submitGlowingPrompt },
@@ -2207,6 +2372,7 @@ export const behaviors = {
   "ex-select-echarts-contribution-graph": { handlers: ["onDayClick", "onClick"], chartEvent: "onDayClick", setup: selectContributionDay },
   "ex-point-click-echarts-scatter-chart": { handlers: ["onPointClick", "onChange"], chartEvent: "onPointClick", setup: selectScatterPoint },
   "input-with-button": { handlers: ["onSubmit"], setup: inviteByEmail },
+  "empty-demo": { handlers: ["onClick", "onChange"], setup: chooseLocalFile },
   "empty-invite-team": { handlers: ["onSubmit"], setup: inviteByEmail },
   "empty-filtered-results": { handlers: ["onClick"], setup: filterInvoices },
   "switch-pending": { handlers: ["onCheckedChange"], setup: updateMarketingPreference },
@@ -2268,7 +2434,7 @@ export const behaviors = {
   "popover-color-swatch": { handlers: ["onClick"], setup: chooseLabelColor },
   "context-menu-demo": { handlers: ["onClick"], setup: commandStatus, status: true },
   "density-demo": { handlers: ["onClick", "onValueChange", "onSubmit"], setup: changeDensity },
-  "dialog-demo": { handlers: ["onSubmit"], setup: closeForm },
+  "dialog-demo": { handlers: ["onSubmit"], setup: editProfile },
   "drawer-demo": { handlers: ["onSubmit"], setup: closeForm },
   "group-with-input": { handlers: ["onClick"], setup: copyInviteLink },
   "group-split-button": { handlers: ["onClick"], setup: choosePublishAction, status: true },

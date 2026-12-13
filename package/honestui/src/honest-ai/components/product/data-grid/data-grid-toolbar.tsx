@@ -424,9 +424,9 @@ export function DataGridColumnVisibility({
 
   return (
     <Menu>
-      <MenuTrigger render={<Button variant="outline" size="sm" className={className} />}>
+      <MenuTrigger render={<Button variant="outline" size="sm" title={label} className={className} />}>
         <Settings2Icon aria-hidden />
-        {label}
+        <span className="@max-[22rem]/grid:sr-only">{label}</span>
       </MenuTrigger>
       <MenuPopup align="end">
         <MenuGroup>
@@ -484,9 +484,9 @@ export function DataGridExport({
   }
 
   return (
-    <Button variant="outline" size="sm" className={className} onClick={exportRows}>
+    <Button variant="outline" size="sm" title="Export CSV" className={className} onClick={exportRows}>
       <DownloadIcon aria-hidden />
-      Export CSV
+      <span className="@max-[22rem]/grid:sr-only">Export CSV</span>
     </Button>
   )
 }

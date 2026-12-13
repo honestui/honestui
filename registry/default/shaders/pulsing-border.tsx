@@ -485,49 +485,51 @@ const PulsingBorder = React.forwardRef<HTMLDivElement, PulsingBorderProps>(funct
         {...rest}
       >
         {children}
-        <div
-          ref={glowRef}
-          aria-hidden="true"
-          data-slot="pulsing-border-glow"
-          className={glowClassName}
-          style={{
-            position: "absolute",
-            inset: -margin,
-            pointerEvents: "none",
-            zIndex: 1,
-            opacity: active ? 1 : 0,
-            transition: "opacity 480ms cubic-bezier(0.22, 1, 0.36, 1)",
-          }}
-        >
-          {fallback ? (
-            // Without WebGL: a still conic ring with a blurred copy for bloom.
-            <>
-              <div
-                style={{
-                  position: "absolute",
-                  inset: margin - bloom * 0.35,
-                  borderRadius: radius + bloom * 0.35,
-                  background: conic,
-                  filter: `blur(${Math.max(2, bloom * 0.45)}px)`,
-                  opacity: 0.45 * clamp(intensity, 0, 2),
-                  WebkitMask: `linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0)`,
-                  mask: `linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0)`,
-                  padding: Math.max(thickness, bloom * 0.35),
-                }}
-              />
-              <div
-                style={{
-                  position: "absolute",
-                  inset: margin,
-                  borderRadius: radius,
-                  padding: Math.max(1, thickness),
-                  background: conic,
-                  WebkitMask: `linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0)`,
-                  mask: `linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0)`,
-                }}
-              />
-            </>
-          ) : null}
+        <div className="hui-halo" style={{ "--hui-halo-margin": `${margin}px` } as React.CSSProperties}>
+          <div
+            ref={glowRef}
+            aria-hidden="true"
+            data-slot="pulsing-border-glow"
+            className={glowClassName}
+            style={{
+              position: "absolute",
+              inset: -margin,
+              pointerEvents: "none",
+              zIndex: 1,
+              opacity: active ? 1 : 0,
+              transition: "opacity 480ms cubic-bezier(0.22, 1, 0.36, 1)",
+            }}
+          >
+            {fallback ? (
+              // Without WebGL: a still conic ring with a blurred copy for bloom.
+              <>
+                <div
+                  style={{
+                    position: "absolute",
+                    inset: margin - bloom * 0.35,
+                    borderRadius: radius + bloom * 0.35,
+                    background: conic,
+                    filter: `blur(${Math.max(2, bloom * 0.45)}px)`,
+                    opacity: 0.45 * clamp(intensity, 0, 2),
+                    WebkitMask: `linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0)`,
+                    mask: `linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0)`,
+                    padding: Math.max(thickness, bloom * 0.35),
+                  }}
+                />
+                <div
+                  style={{
+                    position: "absolute",
+                    inset: margin,
+                    borderRadius: radius,
+                    padding: Math.max(1, thickness),
+                    background: conic,
+                    WebkitMask: `linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0)`,
+                    mask: `linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0)`,
+                  }}
+                />
+              </>
+            ) : null}
+          </div>
         </div>
       </div>
     </>

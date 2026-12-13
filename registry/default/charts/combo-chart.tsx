@@ -2,10 +2,10 @@
 
 import {
   ChartIcons,
-  escapeHtml,
   tooltipBaseOption,
   tooltipIndicatorHtml,
   tooltipRow,
+  ChartCanvas,
   tooltipShell,
   type TooltipPosition,
   type TooltipRoundness,
@@ -43,6 +43,7 @@ import {
 } from "react";
 import {
   buildChartCss,
+  observeChartTheme,
   colorVar,
   flattenColor,
   getColorsCount,
@@ -174,8 +175,8 @@ type XAxisOption = ArrayItem<NonNullable<EChartsOption["xAxis"]>>;
 type YAxisOption = ArrayItem<NonNullable<EChartsOption["yAxis"]>>;
 
 const GRAY = "rgba(120, 120, 120, 1)";
-const DEFAULT_BAR_RADIUS = 2;
-const LINE_STROKE_WIDTH = 1.5;
+const DEFAULT_BAR_RADIUS = 4;
+const LINE_STROKE_WIDTH = 2;
 const POINTER_STROKE_WIDTH = 0.8;
 const SELECTION_DIM = 0.3;
 const HOVER_BLUR = 0.3;
@@ -697,7 +698,7 @@ function buildAxes(ctx: BuildContext): { xAxis: XAxisOption; yAxes: YAxisOption[
     name: isLoading ? undefined : xSlot.label,
     nameLocation: "middle",
     nameGap: 30,
-    nameTextStyle: { color: labelColor, fontSize: 10 },
+    nameTextStyle: { color: labelColor, fontSize: 11 },
     axisLine: { show: false },
     axisTick: {
       show: !isLoading && xSlot.present && !xSlot.hideDots,
@@ -709,7 +710,7 @@ function buildAxes(ctx: BuildContext): { xAxis: XAxisOption; yAxes: YAxisOption[
     axisLabel: {
       show: !isLoading && xSlot.present,
       color: labelColor,
-      fontSize: 10,
+      fontSize: 11,
       margin: 8,
       formatter: xFormat ? (value: string, index: number) => xFormat(value, index) : undefined,
     },
@@ -731,7 +732,7 @@ function buildAxes(ctx: BuildContext): { xAxis: XAxisOption; yAxes: YAxisOption[
       nameLocation: "middle",
       nameGap: 38,
       nameRotate: id === "right" ? -90 : 90,
-      nameTextStyle: { color: labelColor, fontSize: 10 },
+      nameTextStyle: { color: labelColor, fontSize: 11 },
       axisLine: { show: false },
       axisTick: {
         show: slot.present && !isLoading && !slot.hideDots,
@@ -745,7 +746,7 @@ function buildAxes(ctx: BuildContext): { xAxis: XAxisOption; yAxes: YAxisOption[
       axisLabel: {
         show: slot.present && !isLoading,
         color: labelColor,
-        fontSize: 10,
+        fontSize: 11,
         margin: 8,
         formatter: format ? (value: number, i: number) => format(value, i) : undefined,
       },
@@ -1234,7 +1235,7 @@ function buildTooltip(ctx: BuildContext): TooltipComponentOption {
       const first = rows[0];
       if (!first) return "";
       const rawLabel = String(first.axisValue ?? first.name ?? "");
-      const label = escapeHtml(slot.labelFormatter ? slot.labelFormatter(rawLabel) : rawLabel);
+      const label = slot.labelFormatter ? slot.labelFormatter(rawLabel) : rawLabel;
       const { honesty } = ctx;
       const rowIndex = rows
         .map((p) => p.dataIndex)
@@ -1306,7 +1307,7 @@ function buildTooltip(ctx: BuildContext): TooltipComponentOption {
           if (!range) return "";
           return tooltipRow({
             indicatorHtml: `<div class="h-2.5 w-2.5 shrink-0 rounded-[2px] bg-current opacity-20"></div>`,
-            labelText: escapeHtml(band.label),
+            labelText: band.label,
             valueText: `${range.lower.toLocaleString()} – ${range.upper.toLocaleString()}`,
             dimmed: "",
           });
@@ -1766,7 +1767,7 @@ export function ComboChart<TData extends Record<string, unknown>>({
     [honesty, collected, config, stackType],
   );
 
-  const css = useMemo(() => buildChartCss(chartId, config), [chartId, config]);
+  const css = useMemo(() => buildChartCss(chartId, config, "18rem"), [chartId, config]);
 
   const toggleSelection = useCallback(
     (key: string) => {
@@ -1881,8 +1882,7 @@ export function ComboChart<TData extends Record<string, unknown>>({
       liveRef.current.repush();
     });
     resizeObserver.observe(mount);
-    const themeObserver = new MutationObserver(() => liveRef.current.repush());
-    themeObserver.observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
+    const themeObserver = observeChartTheme(mount, () => liveRef.current.repush());
 
     chart.on("click", (params) => {
       const id = (params as { seriesId?: string }).seriesId;
@@ -2045,15 +2045,20 @@ export function ComboChart<TData extends Record<string, unknown>>({
   return (
     <div
       ref={containerRef}
-      data-chart={chartId}
+      data-hui-chart="combo-chart" data-chart={chartId}
       className={`relative flex flex-col text-xs ${className ?? ""}`}
       aria-busy={isLoading}
     >
       <style dangerouslySetInnerHTML={{ __html: css }} />
       <ChartIcons config={config} />
       {keyOnTop && honestyKey}
-      <div className="relative min-h-0 w-full flex-1" role="img" aria-label={ariaLabel ?? defaultAriaLabel}>
-        <div ref={mountRef} className="h-full min-h-0 w-full" />
+      <div className="relative min-h-0 w-full flex-1">
+        <ChartCanvas
+          mountRef={mountRef}
+          chartRef={echartsRef}
+          label={ariaLabel ?? defaultAriaLabel}
+          count={tooltipSlot.present && !isLoading ? data.length : 0}
+        />
       </div>
       {!keyOnTop && honestyKey}
 
@@ -2102,11 +2107,11 @@ function ChartLoading({ reduceMotion }: { reduceMotion: boolean }) {
         initial={reduceMotion ? false : { opacity: 0, scale: 0.92 }}
         animate={{ opacity: 1, scale: 1 }}
         transition={{ duration: 0.25, ease: "easeOut" }}
-        className="text-primary bg-background flex items-center justify-center gap-2 rounded-md border px-2 py-0.5 text-sm"
+        className="text-foreground bg-background flex items-center justify-center gap-2 rounded-full border border-border px-3.5 py-2 text-xs font-medium shadow-[var(--hui-shadow-soft,0_2px_6px_#0001)]"
       >
         <div
           aria-hidden
-          className={`border-border border-t-primary h-3 w-3 rounded-full border ${reduceMotion ? "" : "animate-spin"}`}
+          className={`border-border border-t-[var(--hui-accent-9,currentColor)] size-3.5 rounded-full border-2 ${reduceMotion ? "" : "animate-spin"}`}
         />
         <span>Loading</span>
       </motion.div>

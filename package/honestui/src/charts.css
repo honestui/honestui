@@ -1,15 +1,57 @@
+@layer theme, base, components, utilities;
 @import "tailwindcss/theme" layer(theme);
-@import "tailwindcss/utilities" layer(utilities);
+@import "tailwindcss/utilities" layer(utilities) source(none);
 
 @source "../registry/default/charts";
 @source "../registry/default/ui/charts";
 
 @theme inline {
-  --color-background: var(--background, var(--hui-color-background-base-primary));
-  --color-border: var(--border, var(--hui-color-border-base-secondary));
-  --color-foreground: var(--foreground, var(--hui-color-foreground-base-primary));
-  --color-muted-foreground: var(--muted-foreground, var(--hui-color-foreground-base-secondary));
-  --color-primary: var(--primary, var(--hui-color-background-neutral-emphasis));
-  --color-primary-foreground: var(--primary-foreground, var(--hui-color-foreground-base-emphasis));
-  --color-ring: var(--ring, var(--hui-color-border-accent-emphasis));
+  --color-background: var(--background, var(--hui-color-background-base-primary, var(--hui-chart-surface)));
+  --color-border: var(--border, var(--hui-color-border-base-secondary, var(--hui-chart-edge)));
+  --color-foreground: var(--foreground, var(--hui-color-foreground-base-primary, var(--hui-chart-ink)));
+  --color-muted-foreground: var(--muted-foreground, var(--hui-color-foreground-base-secondary, var(--hui-chart-muted)));
+  --color-primary: var(--primary, var(--hui-color-background-neutral-emphasis, var(--hui-chart-ink)));
+  --color-primary-foreground: var(--primary-foreground, var(--hui-color-foreground-base-emphasis, var(--hui-chart-surface)));
+  --color-ring: var(--ring, var(--hui-color-border-accent-emphasis, var(--hui-chart-focus)));
+}
+
+/* charts.css can be the only stylesheet in an app. Leave host controls,
+   theme tokens and unrelated chart libraries alone. */
+@layer base {
+  :where([data-hui-chart]) {
+    --hui-chart-surface: #fff;
+    --hui-chart-edge: #e3e6ec;
+    --hui-chart-ink: #181a20;
+    --hui-chart-muted: #5e6572;
+    --hui-chart-focus: #2563eb;
+    /* Resolve canvas and tracker paints in the chart’s theme scope. */
+    --color-foreground: var(--foreground, var(--hui-color-foreground-base-primary, var(--hui-chart-ink)));
+    min-width: 0;
+    font-family: var(--hui-font-body, var(--font-sans, system-ui, sans-serif));
+    font-variant-numeric: tabular-nums;
+    color: var(--color-foreground);
+  }
+
+  @scope (.dark, [data-theme="dark"]) to (.light, [data-theme="light"]) {
+    :where([data-hui-chart]) {
+      --hui-chart-surface: #191b20;
+      --hui-chart-edge: #343840;
+      --hui-chart-ink: #f4f5f7;
+      --hui-chart-muted: #adb4c0;
+      --hui-chart-focus: #7daaff;
+    }
+  }
+
+  :where([data-hui-chart], [data-hui-chart] [class]) {
+    box-sizing: border-box;
+    border: 0 solid;
+  }
+
+  :where([data-hui-chart] button) {
+    margin: 0;
+    padding: 0;
+    font: inherit;
+    color: inherit;
+    background: transparent;
+  }
 }

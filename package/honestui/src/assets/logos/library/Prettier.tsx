@@ -12,7 +12,9 @@ export interface PrettierProps extends React.SVGProps<SVGSVGElement> {
 }
 
 export const Prettier = React.forwardRef<SVGSVGElement, PrettierProps>(
-  ({ size = 24, className = '', ...props }, ref) => (
+  ({ size = 24, className = '', ...props }, ref) => {
+    const uid = React.useId();
+    return (
     <svg
       ref={ref}
       width={size}
@@ -23,7 +25,7 @@ export const Prettier = React.forwardRef<SVGSVGElement, PrettierProps>(
       xmlns="http://www.w3.org/2000/svg" 
       {...props}
     >
-      <g clipPath="url(#clip0_2066_920)">
+      <g clipPath={`url(#${uid}-clip0_2066_920)`}>
 <path opacity="0.5" d="M23.4285 22.8572H17.7143C17.3987 22.8572 17.1428 23.113 17.1428 23.4286C17.1428 23.7442 17.3987 24 17.7143 24H23.4285C23.7441 24 24 23.7442 24 23.4286C24 23.113 23.7441 22.8572 23.4285 22.8572Z" fill="#CFD4D7"/>
 <path opacity="0.5" d="M15.4286 22.8572H8.57143C8.25584 22.8572 8 23.113 8 23.4286C8 23.7442 8.25584 24 8.57143 24H15.4286C15.7442 24 16 23.7442 16 23.4286C16 23.113 15.7442 22.8572 15.4286 22.8572Z" fill="#CFD4D7"/>
 <path d="M6.28571 22.8572H0.571429C0.255837 22.8572 0 23.113 0 23.4286C0 23.7442 0.255837 24 0.571429 24H6.28571C6.60131 24 6.85714 23.7442 6.85714 23.4286C6.85714 23.113 6.60131 22.8572 6.28571 22.8572Z" fill="#EA5E5E"/>
@@ -67,12 +69,13 @@ export const Prettier = React.forwardRef<SVGSVGElement, PrettierProps>(
 <path d="M14.2857 0H0.571429C0.255837 0 0 0.255837 0 0.571429C0 0.88702 0.255837 1.14286 0.571429 1.14286H14.2857C14.6013 1.14286 14.8571 0.88702 14.8571 0.571429C14.8571 0.255837 14.6013 0 14.2857 0Z" fill="#56B3B4"/>
 </g>
 <defs>
-<clipPath id="clip0_2066_920">
+<clipPath id={`${uid}-clip0_2066_920`}>
 <rect width="24" height="24" fill="white"/>
 </clipPath>
 </defs>
     </svg>
-  )
+    );
+  }
 );
 
 Prettier.displayName = "Prettier";

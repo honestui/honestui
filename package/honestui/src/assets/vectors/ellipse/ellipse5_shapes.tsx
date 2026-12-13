@@ -7,7 +7,9 @@ export interface Ellipse5ShapesProps extends React.SVGProps<SVGSVGElement> {
 }
 
 export const Ellipse5Shapes = React.forwardRef<SVGSVGElement, Ellipse5ShapesProps>(
-  ({ size = 24, className = '', ...props }, ref) => (
+  ({ size = 24, className = '', ...props }, ref) => {
+    const uid = React.useId();
+    return (
     <svg
       ref={ref}
       width={size}
@@ -18,7 +20,7 @@ export const Ellipse5Shapes = React.forwardRef<SVGSVGElement, Ellipse5ShapesProp
       xmlns="http://www.w3.org/2000/svg" 
       {...props}
     >
-      <g clipPath="url(#clip0_2068_774)">
+      <g clipPath={`url(#${uid}-clip0_2068_774)`}>
 <path d="M24 4C24 6.20914 22.2091 8 20 8C17.7909 8 16 6.20914 16 4C16 1.79086 17.7909 0 20 0C22.2091 0 24 1.79086 24 4Z" fill="currentColor"/>
 <path d="M24 12C24 14.2091 22.2091 16 20 16C17.7909 16 16 14.2091 16 12C16 9.79086 17.7909 8 20 8C22.2091 8 24 9.79086 24 12Z" fill="currentColor"/>
 <path d="M24 20C24 22.2091 22.2091 24 20 24C17.7909 24 16 22.2091 16 20C16 17.7909 17.7909 16 20 16C22.2091 16 24 17.7909 24 20Z" fill="currentColor"/>
@@ -30,12 +32,13 @@ export const Ellipse5Shapes = React.forwardRef<SVGSVGElement, Ellipse5ShapesProp
 <path d="M8 20C8 22.2091 6.20914 24 4 24C1.79086 24 0 22.2091 0 20C0 17.7909 1.79086 16 4 16C6.20914 16 8 17.7909 8 20Z" fill="currentColor"/>
 </g>
 <defs>
-<clipPath id="clip0_2068_774">
+<clipPath id={`${uid}-clip0_2068_774`}>
 <rect width="24" height="24" fill="currentColor"/>
 </clipPath>
 </defs>
     </svg>
-  )
+    );
+  }
 );
 
 Ellipse5Shapes.displayName = "Ellipse5Shapes";

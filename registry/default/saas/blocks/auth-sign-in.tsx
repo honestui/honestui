@@ -92,8 +92,14 @@ interface AuthSignInProps {
   onSubmit?: (values: { email: string; password: string }) => boolean | Promise<boolean>
   /** Called after any successful sign-in, with how it happened. */
   onSignedIn?: (method: SignInMethod, email: string) => void
+  /** Optional destination for the next step after success. */
+  workspaceHref?: string
   /** Called when someone without an account chooses to create one. */
   onSignUp?: (email: string) => void
+  signUpHref?: string
+  privacyHref?: string
+  termsHref?: string
+  helpHref?: string
   className?: string
 }
 
@@ -219,7 +225,7 @@ const DOCUMENTS: WaitingDocument[] = [
 
 /** Page-scoped colors, the same set the house examples use. */
 const TOKENS =
-  "[--caution:#a85400] [--problem:#a0161d] [--good:#1c6b46] [--card:0_0_0_0.5px_rgb(0_0_0/0.06),0_1px_2px_rgb(0_0_0/0.03),0_16px_32px_-24px_rgb(0_0_0/0.12)] [--rule:rgb(0_0_0/0.08)] [--wash:#f5f5f6] [--panel:#f5f5f6] [--glimpse:#ffffff] [--band:#f5f5f6] [--sheet:#ffffff] [--sheet-edge:rgb(0_0_0/0.2)] [--sheet-line:rgb(0_0_0/0.15)] [--redact:rgb(0_0_0/0.11)] [--bar:#1b1b1d] [--pill:0_0_0_0.5px_rgb(0_0_0/0.09),0_2px_6px_rgb(0_0_0/0.05),0_16px_40px_-12px_rgb(0_0_0/0.28)] [--bar-ink:#ffffff] [--bar-dim:rgb(255_255_255/0.66)] dark:[--caution:#ffb454] dark:[--problem:#ff9a9c] dark:[--good:#7fd6a5] dark:[--card:inset_0_0_0_0.5px_rgb(255_255_255/0.08)] dark:[--rule:rgb(255_255_255/0.09)] dark:[--wash:#1c1c1e] dark:[--panel:#161618] dark:[--glimpse:#1e1e20] dark:[--band:#28282b] dark:[--sheet:#1d1d1f] dark:[--sheet-edge:rgb(255_255_255/0.22)] dark:[--sheet-line:rgb(255_255_255/0.16)] dark:[--redact:rgb(255_255_255/0.12)] dark:[--bar:#2b2b2e] dark:[--pill:inset_0_0_0_0.5px_rgb(255_255_255/0.12),0_16px_40px_-12px_rgb(0_0_0/0.7)]"
+  "[--caution:#a85400] [--problem:#a0161d] [--good:#1c6b46] [--card:0_0_0_1px_rgb(15_23_42/0.08),0_2px_4px_rgb(15_23_42/0.04),0_16px_32px_-24px_rgb(15_23_42/0.18)] [--rule:rgb(0_0_0/0.08)] [--wash:#f5f5f6] [--panel:#f5f5f6] [--glimpse:#ffffff] [--band:#f5f5f6] [--sheet:#ffffff] [--sheet-edge:rgb(0_0_0/0.2)] [--sheet-line:rgb(0_0_0/0.15)] [--redact:rgb(0_0_0/0.11)] [--bar:#1b1b1d] [--pill:0_0_0_0.5px_rgb(0_0_0/0.09),0_2px_6px_rgb(0_0_0/0.05),0_16px_40px_-12px_rgb(0_0_0/0.28)] [--bar-ink:#ffffff] [--bar-dim:rgb(255_255_255/0.66)] dark:[--caution:#ffb454] dark:[--problem:#ff9a9c] dark:[--good:#7fd6a5] dark:[--card:inset_0_0_0_1px_rgb(255_255_255/0.1),0_4px_12px_-4px_rgb(0_0_0/0.28)] dark:[--rule:rgb(255_255_255/0.09)] dark:[--wash:#1c1c1e] dark:[--panel:#161618] dark:[--glimpse:#1e1e20] dark:[--band:#28282b] dark:[--sheet:#1d1d1f] dark:[--sheet-edge:rgb(255_255_255/0.22)] dark:[--sheet-line:rgb(255_255_255/0.16)] dark:[--redact:rgb(255_255_255/0.12)] dark:[--bar:#2b2b2e] dark:[--pill:inset_0_0_0_0.5px_rgb(255_255_255/0.12),0_16px_40px_-12px_rgb(0_0_0/0.7)]"
 
 const SECONDARY = "text-[var(--hui-color-foreground-base-secondary)]"
 const FOCUS = "outline-none focus-visible:[outline:var(--hui-focus-ring)]"
@@ -388,7 +394,12 @@ export function AuthSignIn({
   documents = DOCUMENTS,
   onSubmit,
   onSignedIn,
+  workspaceHref,
   onSignUp,
+  signUpHref,
+  privacyHref,
+  termsHref,
+  helpHref,
   className,
 }: AuthSignInProps) {
   const titleId = React.useId()
@@ -481,8 +492,16 @@ export function AuthSignIn({
     }
     setBusy("password")
     const check = onSubmit ?? (async ({ password: value }) => (await wait(650), value === "recto"))
-    const ok = await check({ email: normalizedEmail, password })
-    setBusy(null)
+    let ok: boolean
+    try {
+      ok = await check({ email: normalizedEmail, password })
+    } catch {
+      setPasswordError("We couldn’t reach the sign-in service. Try again.")
+      requestAnimationFrame(() => passwordRef.current?.focus())
+      return
+    } finally {
+      setBusy(null)
+    }
     if (ok) {
       setPasswordError(null)
       finish("password")
@@ -659,16 +678,19 @@ export function AuthSignIn({
             <RectoMark className="size-5" />
             <span className="text-[15px] leading-none font-semibold tracking-[-0.02em]">{productName}</span>
           </span>
-          {!signedIn ? (
+          {!signedIn && (onSignUp || signUpHref) ? (
             <p className={cn("m-0 text-[13px]", SECONDARY)}>
               <span className="max-sm:hidden">New to {productName}? </span>
-              <button
-                type="button"
-                onClick={() => onSignUp?.(normalizedEmail)}
-                className={cn(TEXT_LINK, "font-medium text-[var(--hui-color-foreground-base-primary)]")}
-              >
-                Create an account
-              </button>
+              {onSignUp ? (
+                <button type="button" onClick={() => onSignUp(normalizedEmail)}
+                  className={cn(TEXT_LINK, "font-medium text-[var(--hui-color-foreground-base-primary)]")}>
+                  Create an account
+                </button>
+              ) : (
+                <a className={cn(TEXT_LINK, "font-medium text-[var(--hui-color-foreground-base-primary)]")} href={signUpHref}>
+                  Create an account
+                </a>
+              )}
             </p>
           ) : null}
         </header>
@@ -725,17 +747,18 @@ export function AuthSignIn({
                         </FieldMessage>
                       ) : null}
                     </div>
-                    {emailError === "unknown" ? (
+                    {emailError === "unknown" && (onSignUp || signUpHref) ? (
                       <div className="flex flex-wrap items-center gap-2">
                         <Button
                           size="sm"
                           variant="secondary"
-                          onClick={() => {
+                          render={!onSignUp && signUpHref ? <a href={signUpHref} /> : undefined}
+                          onClick={onSignUp ? () => {
                             setSignUpOffered(true)
-                            onSignUp?.(normalizedEmail)
-                          }}
+                            onSignUp(normalizedEmail)
+                          } : undefined}
                         >
-                          Create an account with this email
+                          {onSignUp ? "Create an account with this email" : "Create an account"}
                         </Button>
                         {signUpOffered ? (
                           <span role="status" className={cn("text-[13px]", SECONDARY)}>
@@ -1015,11 +1038,11 @@ export function AuthSignIn({
                           ? `Signed in from the link sent to ${normalizedEmail}.`
                           : `Signed in as ${normalizedEmail}.`}{" "}
                   {mine.length
-                    ? `Opening ${workspace} with the ${mine.length} ${mine.length === 1 ? "document" : "documents"} waiting on you at the top.`
-                    : `Opening ${workspace}.`}
+                    ? `${workspace} has ${mine.length} ${mine.length === 1 ? "document" : "documents"} waiting for you.`
+                    : `Welcome to ${workspace}.`}
                 </p>
                 <div className="mt-7 flex gap-2">
-                  <Button>Open {workspace}</Button>
+                  {workspaceHref && <Button render={<a href={workspaceHref} />}>Open {workspace}</Button>}
                   <Button variant="ghost" onClick={reset}>
                     Sign out
                   </Button>
@@ -1029,17 +1052,13 @@ export function AuthSignIn({
           </div>
         </div>
 
-        <footer className={cn("flex flex-wrap gap-x-4 gap-y-1 text-[13px]", SECONDARY)}>
-          <a className={TEXT_LINK} href="#top">
-            Privacy
-          </a>
-          <a className={TEXT_LINK} href="#top">
-            Terms
-          </a>
-          <a className={TEXT_LINK} href="#top">
-            Help
-          </a>
-        </footer>
+        {(privacyHref || termsHref || helpHref) && (
+          <footer className={cn("flex flex-wrap gap-x-4 gap-y-1 text-[13px]", SECONDARY)}>
+            {privacyHref && <a className={TEXT_LINK} href={privacyHref}>Privacy</a>}
+            {termsHref && <a className={TEXT_LINK} href={termsHref}>Terms</a>}
+            {helpHref && <a className={TEXT_LINK} href={helpHref}>Help</a>}
+          </footer>
+        )}
       </div>
 
       {/* The workspace waiting behind sign-in. Titles stay hidden until then. */}

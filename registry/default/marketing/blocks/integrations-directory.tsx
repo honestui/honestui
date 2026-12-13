@@ -168,6 +168,7 @@ export function IntegrationsDirectory({
   const titleId = React.useId()
   const panelId = React.useId()
   const morph = `hui-int-${React.useId().replace(/[^a-zA-Z0-9]/g, "")}`
+  const search = React.useRef<HTMLInputElement>(null)
   const [query, setQuery] = React.useState("")
   const [category, setCategory] = React.useState(ALL)
   const [selected, setSelected] = React.useState(integrations[0]?.name)
@@ -247,25 +248,39 @@ export function IntegrationsDirectory({
               <SearchIcon className="size-4" aria-hidden="true" />
             </InputGroupAddon>
             <InputGroupInput
+              ref={search}
               type="search"
               aria-label="Search integrations"
               placeholder="Search integrations"
               autoComplete="off"
               value={query}
               onChange={(event) => setQuery(event.currentTarget.value)}
+              onKeyDown={(event) => {
+                if (event.nativeEvent.isComposing) return
+                if (event.key === "Escape" && query) {
+                  event.preventDefault()
+                  setQuery("")
+                }
+                if (event.key === "Enter" && active) {
+                  event.preventDefault()
+                  choose(active.name, null)
+                  document.getElementById(panelId)?.focus()
+                }
+              }}
             />
           </InputGroup>
 
-          <div className="-mx-(--mkt-gutter) overflow-x-auto px-(--mkt-gutter) [scrollbar-width:none] lg:mx-0 lg:px-0">
+          <div className="min-w-0">
             <ToggleGroup
               aria-label="Category"
+              className="flex h-auto max-w-full flex-wrap gap-1"
               value={[category]}
               onValueChange={(next: string[]) => {
                 if (next[0]) setCategory(next[0])
               }}
             >
               {[ALL, ...categories].map((name) => (
-                <Toggle key={name} value={name} className="px-3.5 [font-size:0.875rem]">
+                <Toggle key={name} value={name} className="min-h-9 px-3 [font-size:0.875rem] sm:px-3.5">
                   {name}
                 </Toggle>
               ))}
@@ -273,13 +288,22 @@ export function IntegrationsDirectory({
           </div>
         </div>
 
-        <p aria-live="polite" className="sr-only">
-          {count}
-        </p>
+        <div className="mt-4 flex min-h-9 items-center justify-between gap-3">
+          <p aria-live="polite" className="mkt-meta tabular-nums">{count}</p>
+          {(category !== ALL || query) && shown.length > 0 && (
+            <Button variant="ghost" size="sm" onClick={() => {
+              setQuery("")
+              setCategory(ALL)
+              search.current?.focus()
+            }}>
+              Clear filters
+            </Button>
+          )}
+        </div>
 
         <div
           ref={shelfRef}
-          className="mt-8 lg:min-h-(--shelf-floor)"
+          className="mt-3 lg:min-h-(--shelf-floor)"
           style={{ "--shelf-floor": floor ? `${floor}px` : undefined } as React.CSSProperties}
         >
           {shown.length > 0 && active ? (
@@ -288,7 +312,7 @@ export function IntegrationsDirectory({
               {/* A full shelf stretches to the panel beside it, so both end on one line. */}
               <ul
                 className={cn(
-                  "order-2 m-0 grid list-none grid-cols-3 gap-2 p-0 sm:grid-cols-4 lg:order-1 lg:col-span-7",
+                  "order-2 m-0 grid list-none grid-cols-2 gap-2 p-0 min-[30rem]:grid-cols-3 sm:grid-cols-4 lg:order-1 lg:col-span-7",
                   shown.length >= 12 && "lg:auto-rows-fr lg:self-stretch"
                 )}
               >
@@ -304,7 +328,7 @@ export function IntegrationsDirectory({
                           choose(item.name, event.currentTarget.querySelector<HTMLElement>("[data-mark]"))
                         }
                         className={cn(
-                          "group/tile flex aspect-square w-full cursor-pointer flex-col justify-between rounded-(--mkt-radius-panel) border-0 p-3 text-start outline-none focus-visible:[outline:var(--hui-focus-ring)] focus-visible:outline-offset-2 sm:aspect-[5/4] sm:p-3.5",
+                          "group/tile flex min-h-28 gap-2 min-[30rem]:aspect-square w-full cursor-pointer flex-col justify-between rounded-(--mkt-radius-panel) border-0 p-3 text-start outline-none focus-visible:[outline:var(--hui-focus-ring)] focus-visible:outline-offset-2 sm:aspect-[5/4] sm:p-3.5",
                           shown.length >= 12 && "lg:aspect-auto lg:h-full lg:min-h-[7.5rem]",
                           "motion-safe:transition-[background-color,color,box-shadow] motion-safe:duration-200 motion-safe:ease-(--mkt-ease)",
                           on
@@ -336,7 +360,8 @@ export function IntegrationsDirectory({
               <section
                 id={panelId}
                 aria-label={active.name}
-                className="order-1 rounded-(--mkt-radius-panel) border border-(--mkt-line) bg-(--mkt-frame) p-5 sm:p-7 lg:sticky lg:top-6 lg:order-2 lg:col-span-5"
+                tabIndex={-1}
+                className="order-1 scroll-mt-6 focus-visible:[outline:var(--hui-focus-ring)] rounded-(--mkt-radius-panel) border border-(--mkt-line) bg-(--mkt-frame) p-5 sm:p-7 lg:sticky lg:top-6 lg:order-2 lg:col-span-5"
               >
                 <span aria-live="polite" className="sr-only">
                   {active.name} selected.
@@ -403,6 +428,7 @@ export function IntegrationsDirectory({
                   onClick={() => {
                     setQuery("")
                     setCategory(ALL)
+                    search.current?.focus()
                   }}
                 >
                   Clear search

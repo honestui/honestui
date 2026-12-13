@@ -1,3 +1,8 @@
+"use client";
+
+import * as React from "react";
+import { Check, ChevronDown, Copy, Plus, Search, X } from "honestui/icons";
+import { Button } from "@/components/ui/button";
 import Image from "next/image";
 import Link from "next/link";
 
@@ -31,9 +36,72 @@ const COLLECTIONS = {
 /** Every block by category, with a light and dark thumbnail. */
 export function BlockGallery({ collection = "marketing" }: { collection?: keyof typeof COLLECTIONS }) {
   const { categories, blocks } = COLLECTIONS[collection];
+  const search = React.useRef<HTMLInputElement>(null);
+  const [query, setQuery] = React.useState("");
+  const [scope, setScope] = React.useState("");
+  const [selected, setSelected] = React.useState<string[]>([]);
+  const terms = query.toLowerCase().trim().split(/\s+/);
+  const groups = categories.flatMap((category) => {
+    if (scope && category.slug !== scope) return [];
+    const items = blocks(category.slug).filter((block) => {
+      const text = [category.name, block.name, block.title, block.description].join(" ").toLowerCase();
+      return terms.every((term) => text.includes(term));
+    });
+    return items.length ? [{ category, items }] : [];
+  });
+  const total = groups.reduce((sum, group) => sum + group.items.length, 0);
+
+  function reset() {
+    setQuery("");
+    setScope("");
+    search.current?.focus();
+  }
+
   return (
-    <div className="mt-10 grid gap-14">
-      {categories.map((category) => (
+    <div className="mt-6 grid min-w-0 grid-cols-1 gap-10">
+      <div className="flex flex-wrap items-center gap-2">
+        <label className="flex h-11 min-w-0 flex-[1_1_18rem] items-center gap-2 rounded-[var(--hui-radius-3)] bg-[var(--hui-color-background-neutral-primary)] px-3 focus-within:[outline:var(--hui-focus-ring)]">
+          <Search aria-hidden className="size-4 shrink-0" />
+          <input
+            ref={search}
+            type="search"
+            aria-label="Search blocks"
+            placeholder="Search blocks"
+            className="min-w-0 flex-1 bg-transparent text-base outline-none sm:text-sm"
+            value={query}
+            onChange={(event) => setQuery(event.target.value)}
+          />
+        </label>
+        <div className="relative">
+          <select
+            aria-label="Block category"
+            value={scope}
+            onChange={(event) => setScope(event.target.value)}
+            className="h-11 cursor-pointer appearance-none rounded-[var(--hui-radius-3)] bg-[var(--hui-color-background-neutral-primary)] ps-3 pe-9 text-sm font-medium focus-visible:[outline:var(--hui-focus-ring)]"
+          >
+            <option value="">All categories</option>
+            {categories.map(({ name, slug }) => <option key={slug} value={slug}>{name}</option>)}
+          </select>
+          <ChevronDown aria-hidden className="pointer-events-none absolute end-3 top-3.5 size-4" />
+        </div>
+        <span role="status" className="ms-auto px-2 text-sm tabular-nums text-[var(--hui-color-foreground-base-secondary)]">
+          {total} {total === 1 ? "block" : "blocks"}
+        </span>
+      </div>
+      {selected.length > 0 && (
+        <InstallSelection
+          key={selected.join(" ")}
+          names={selected}
+          clear={() => { setSelected([]); search.current?.focus(); }}
+        />
+      )}
+      {!total && (
+        <div className="flex flex-col items-center gap-4 py-12 text-center">
+          <span>No blocks match these filters.</span>
+          <Button variant="outline" onClick={reset}>Show all blocks</Button>
+        </div>
+      )}
+      {groups.map(({ category, items }) => (
         <section key={category.slug} aria-labelledby={`category-${category.slug}`}>
           <div className="flex items-baseline justify-between gap-4 border-b-[0.5px] border-[var(--hui-color-border-base-secondary)] pb-3">
             <h2
@@ -53,8 +121,8 @@ export function BlockGallery({ collection = "marketing" }: { collection?: keyof 
             </p>
           </div>
           <ul className="m-0 mt-5 grid list-none gap-x-5 gap-y-8 p-0 sm:grid-cols-2 lg:grid-cols-3">
-            {blocks(category.slug).map((block) => (
-              <li key={block.name}>
+            {items.map((block) => (
+              <li key={block.name} className="relative min-w-0 scroll-mt-32">
                 <Link
                   href={block.href}
                   className="group block rounded-[var(--hui-radius-3)] outline-offset-4 focus-visible:[outline:var(--hui-focus-ring)]"
@@ -82,11 +150,68 @@ export function BlockGallery({ collection = "marketing" }: { collection?: keyof 
                     {block.description}
                   </span>
                 </Link>
+                <Button
+                  size="icon-sm"
+                  variant={selected.includes(block.name) ? "default" : "outline"}
+                  aria-label={`Select ${block.title}`}
+                  aria-pressed={selected.includes(block.name)}
+                  title={selected.includes(block.name) ? "Remove from install command" : "Add to install command"}
+                  className="absolute end-2 top-2 rounded-full"
+                  onClick={() => setSelected((current) => current.includes(block.name)
+                    ? current.filter((name) => name !== block.name)
+                    : [...current, block.name])}
+                >
+                  {selected.includes(block.name) ? <Check aria-hidden /> : <Plus aria-hidden />}
+                </Button>
               </li>
             ))}
           </ul>
         </section>
       ))}
+    </div>
+  );
+}
+
+
+function InstallSelection({ names, clear }: { names: string[]; clear: () => void }) {
+  const command = `npx honestui@latest add ${names.join(" ")}`;
+  const [result, setResult] = React.useState<"ready" | "copied" | "manual">("ready");
+  const field = React.useRef<HTMLInputElement>(null);
+
+  React.useEffect(() => {
+    if (result !== "copied") return;
+    const timer = setTimeout(() => setResult("ready"), 2000);
+    return () => clearTimeout(timer);
+  }, [result]);
+
+  async function copy() {
+    try {
+      await navigator.clipboard.writeText(command);
+      setResult("copied");
+    } catch {
+      setResult("manual");
+      field.current?.focus();
+      field.current?.select();
+    }
+  }
+
+  return (
+    <div className="sticky top-3 z-10 -my-5 flex flex-wrap items-center gap-2 rounded-[var(--hui-radius-3)] bg-[var(--hui-color-background-overlay)] p-2 shadow-[var(--hui-shadow-key)]">
+      <span role="status" className="ps-1 text-sm font-medium tabular-nums">{names.length} selected</span>
+      <input
+        ref={field}
+        aria-label="Install command"
+        className="order-last h-8 min-w-0 flex-[1_1_100%] rounded-md bg-[var(--hui-color-background-neutral-primary)] px-2 font-mono text-xs focus-visible:[outline:var(--hui-focus-ring)] sm:order-none sm:flex-1"
+        readOnly
+        value={command}
+        onFocus={(event) => event.target.select()}
+      />
+      <Button size="sm" onClick={copy} className="ms-auto">
+        {result === "copied" ? <Check aria-hidden /> : <Copy aria-hidden />}
+        <span aria-live="polite">{result === "copied" ? "Copied" : "Copy CLI"}</span>
+      </Button>
+      <Button variant="ghost" size="icon-sm" aria-label="Clear selection" onClick={clear}><X aria-hidden /></Button>
+      {result === "manual" && <span role="status" className="order-last basis-full text-sm">Copy the selected command manually.</span>}
     </div>
   );
 }

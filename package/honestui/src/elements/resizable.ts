@@ -23,6 +23,7 @@ function constrain(size: number, { min, max, collapsed, collapsible }: ReturnTyp
 export class HuiResizablePanelGroup extends HuiElement {
   static observedAttributes = ["orientation", "auto-save-id"]
   #sizes = new Map<HTMLElement, number>()
+  #hiddenPanels = new WeakSet<HTMLElement>()
   #expanded = new WeakMap<HTMLElement, number>()
   #savedId: string | null = null
   #drag: { handle: HTMLElement; id: number; start: number; size: number; total: number } | null = null
@@ -42,6 +43,16 @@ export class HuiResizablePanelGroup extends HuiElement {
 
   protected setup() {
     this.listen(this, "keydown", event => {
+      if (this.#drag) {
+        if (event.key === "Escape") {
+          event.preventDefault()
+          const { handle, size, id } = this.#drag
+          this.#resize(handle, size)
+          if (handle.hasPointerCapture(id)) handle.releasePointerCapture(id)
+          finish(id)
+        }
+        return
+      }
       const handle = this.closestPart(event.target, "resizable-handle")
       if (!handle || event.defaultPrevented || isDisabled(handle)) return
       const pair = this.#pair(handle)
@@ -97,20 +108,23 @@ export class HuiResizablePanelGroup extends HuiElement {
       const next = this.#vertical ? event.clientY : event.clientX
       if (this.#resize(drag.handle, drag.size + direction * (next - drag.start) * 100 / drag.total)) this.emit("input", { sizes: this.sizes })
     })
-    const finish = (event: PointerEvent) => {
-      if (this.#drag?.id !== event.pointerId) return
+    const finish = (id: number) => {
+      if (this.#drag?.id !== id) return
       setFlag(this.#drag.handle, "data-dragging", false)
       this.#drag = null
       this.#restoreDragStyles?.()
       this.#restoreDragStyles = null
       this.#commit()
     }
-    this.listen(this, "pointerup", finish)
-    this.listen(this, "pointercancel", finish)
-    this.listen(this, "lostpointercapture", finish)
+    this.listen(this, "pointerup", event => finish(event.pointerId))
+    this.listen(this, "pointercancel", event => finish(event.pointerId))
+    this.listen(this, "lostpointercapture", event => finish(event.pointerId))
   }
 
   protected teardown() {
+    for (const panel of this.#sizes.keys()) {
+      if (this.#hiddenPanels.delete(panel)) panel.inert = false
+    }
     setFlag(this.#drag?.handle, "data-dragging", false)
     this.#drag = null
     this.#restoreDragStyles?.()
@@ -187,7 +201,7 @@ export class HuiResizablePanelGroup extends HuiElement {
         try {
           const stored: unknown = JSON.parse(this.ownerDocument.defaultView?.localStorage.getItem("hui-resizable:" + savedId) ?? "null")
           if (Array.isArray(stored) && stored.length === panels.length &&
-            stored.every(size => typeof size === "number" && Number.isFinite(size) && size >= 0)) layout = stored
+            stored.every(size => typeof size === "number" && Number.isFinite(size) && size >= 0) && stored.some(size => size > 0)) layout = stored
         } catch {
           // Invalid or unavailable storage falls back to the authored layout.
         }
@@ -201,6 +215,12 @@ export class HuiResizablePanelGroup extends HuiElement {
       const isCollapsed = collapsible && size <= collapsed + 0.01
       panel.style.flex = `${size} 1 0px`
       setFlag(panel, "data-collapsed", isCollapsed)
+      if (size === 0 && !panel.inert) {
+        this.#hiddenPanels.add(panel)
+        panel.inert = true
+      } else if (size > 0 && this.#hiddenPanels.delete(panel)) {
+        panel.inert = false
+      }
       if (!isCollapsed) this.#expanded.set(panel, size)
     }
     for (const handle of this.findAll("resizable-handle")) {

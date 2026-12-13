@@ -133,7 +133,7 @@ const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
 /** Surfaces for the preview and the save bar, in both themes. */
 const TOKENS =
-  "[--wash:var(--hui-color-background-neutral-primary)] [--stage:var(--hui-color-background-neutral-primary)] [--raised:var(--hui-color-background-base-primary)] [--inset:var(--hui-color-background-neutral-primary)] [--rule:var(--hui-color-border-base-primary)] dark:[--stage:var(--hui-color-background-base-secondary)] dark:[--inset:var(--hui-color-background-neutral-secondary)] [--card:0_0_0_0.5px_rgb(0_0_0/0.06),0_1px_2px_rgb(0_0_0/0.04),0_16px_32px_-24px_rgb(0_0_0/0.14)] [--float:0_0_0_0.5px_rgb(0_0_0/0.09),0_2px_6px_rgb(0_0_0/0.05),0_16px_40px_-12px_rgb(0_0_0/0.2)] dark:[--raised:var(--hui-color-background-neutral-primary)] dark:[--card:inset_0_0_0_0.5px_rgb(255_255_255/0.09)] dark:[--float:inset_0_0_0_0.5px_rgb(255_255_255/0.14),0_16px_40px_-12px_rgb(0_0_0/0.7)]"
+  "[--wash:var(--hui-color-background-neutral-primary)] [--stage:var(--hui-color-background-neutral-primary)] [--raised:var(--hui-color-background-base-primary)] [--inset:var(--hui-color-background-neutral-primary)] [--rule:var(--hui-color-border-base-primary)] dark:[--stage:var(--hui-color-background-base-secondary)] dark:[--inset:var(--hui-color-background-neutral-secondary)] [--card:0_0_0_1px_rgb(15_23_42/0.08),0_2px_4px_rgb(15_23_42/0.04),0_16px_32px_-24px_rgb(15_23_42/0.18)] [--float:0_0_0_0.5px_rgb(0_0_0/0.09),0_2px_6px_rgb(0_0_0/0.05),0_16px_40px_-12px_rgb(0_0_0/0.2)] dark:[--raised:var(--hui-color-background-neutral-primary)] dark:[--card:inset_0_0_0_1px_rgb(255_255_255/0.1),0_4px_12px_-4px_rgb(0_0_0/0.28)] dark:[--float:inset_0_0_0_0.5px_rgb(255_255_255/0.14),0_16px_40px_-12px_rgb(0_0_0/0.7)]"
 const SECONDARY = "text-[13px] leading-5 text-[var(--hui-color-foreground-base-secondary)]"
 const DANGER = "text-[13px] leading-5 text-[var(--hui-color-foreground-danger-primary)]"
 const CONTROL = "w-64 max-sm:w-full"
@@ -224,8 +224,11 @@ export function SettingsProfile({
   /** What Save replaced, so Undo can put it back. */
   const [previous, setPrevious] = React.useState<ProfileValues | null>(null)
   const [status, setStatus] = React.useState<"idle" | "saving" | "saved" | "restored">("idle")
+  const [failure, setFailure] = React.useState<string | null>(null)
   const [showSaved, setShowSaved] = React.useState(false)
   const [pendingEmail, setPendingEmail] = React.useState<string | null>(null)
+  const [resending, setResending] = React.useState(false)
+  const [resendError, setResendError] = React.useState(false)
   const [resent, setResent] = React.useState(false)
   const [dragging, setDragging] = React.useState(false)
   const [photoProblem, setPhotoProblem] = React.useState<string | null>(null)
@@ -245,6 +248,7 @@ export function SettingsProfile({
     const timer = window.setTimeout(() => {
       setStatus("idle")
       setPrevious(null)
+      setFailure(null)
     }, status === "saved" ? 6000 : 2400)
     return () => window.clearTimeout(timer)
   }, [status])
@@ -258,6 +262,7 @@ export function SettingsProfile({
   const barVisible = dirty || status !== "idle"
 
   const set = <K extends keyof ProfileValues>(key: K, value: ProfileValues[K]) => {
+    setFailure(null)
     if (status === "saved" || status === "restored") setStatus("idle")
     setShowSaved(false)
     setDraft((current) => ({ ...current, [key]: value }))
@@ -270,33 +275,69 @@ export function SettingsProfile({
 
   const save = async () => {
     if (!dirty || problem || status === "saving") return
+    setFailure(null)
     setStatus("saving")
     const next = { ...draft, name: draft.name.trim(), title: draft.title.trim(), email: draft.email.trim() }
-    await store(next)
-    if (next.email !== saved.email) {
-      await onVerifyEmail?.(next.email)
+    try {
+      await store(next)
+    } catch {
+      setFailure("Your profile wasn’t saved. Try again.")
+      setStatus("idle")
+      return
+    }
+    // Keep the active address until the new one is confirmed. Never mutate
+    // the object the host app received in onSave.
+    const emailChanged = next.email !== saved.email
+    const committed = emailChanged ? { ...next, email: saved.email } : next
+    if (emailChanged) {
+      try {
+        await onVerifyEmail?.(next.email)
+      } catch {
+        setSaved(committed)
+        setFailure("Other changes saved. Try again to send the email link.")
+        setStatus("idle")
+        return
+      }
       setPendingEmail(next.email)
+      setResendError(false)
       setResent(false)
-      next.email = saved.email
     }
     setPrevious(saved)
-    setSaved(next)
-    setDraft(next)
+    setSaved(committed)
+    // A slow response must not erase edits made after submission.
+    setDraft((current) => {
+      if (current === draft) return committed
+      return {
+        ...current,
+        name: current.name === draft.name ? committed.name : current.name,
+        title: current.title === draft.title ? committed.title : current.title,
+        email: current.email === draft.email ? committed.email : current.email,
+      }
+    })
     setShowSaved(false)
     setStatus("saved")
   }
 
   const undo = async () => {
-    if (!previous) return
+    if (!previous || status === "saving") return
+    setFailure(null)
     setStatus("saving")
-    await store(previous)
+    try {
+      await store(previous)
+    } catch {
+      setFailure("Couldn’t undo those changes. Try again.")
+      setStatus("saved")
+      return
+    }
+    setPendingEmail(null)
     setSaved(previous)
-    setDraft(previous)
+    setDraft((current) => current === draft ? previous : current)
     setPrevious(null)
     setStatus("restored")
   }
 
   const discard = () => {
+    setFailure(null)
     setDraft(saved)
     setShowSaved(false)
     setPhotoProblem(null)
@@ -374,6 +415,7 @@ export function SettingsProfile({
         <form
           className="flex flex-col gap-12"
           id={formId}
+          aria-busy={status === "saving" || undefined}
           noValidate
           onSubmit={(event) => {
             event.preventDefault()
@@ -404,7 +446,7 @@ export function SettingsProfile({
               <Row
                 changed={isChanged("photo") || isChanged("color")}
                 control={
-                  <div className="flex items-center gap-5">
+                  <div className="flex flex-wrap items-center gap-5">
                     <input
                       accept={PHOTO_TYPES.join(",")}
                       aria-hidden="true"
@@ -452,7 +494,7 @@ export function SettingsProfile({
                     ) : (
                       <RadioGroup
                         aria-label="Initials color"
-                        className="flex flex-row gap-2"
+                        className="flex flex-row flex-wrap gap-2"
                         onValueChange={(next) => set("color", next as InitialsColor)}
                         value={draft.color}
                       >
@@ -581,23 +623,32 @@ export function SettingsProfile({
                           Check <span className="font-medium break-all">{pendingEmail}</span> to confirm.
                         </p>
                         <p className={SECONDARY}>
+                          {resendError && <span role="alert" className="block text-[var(--hui-color-foreground-danger-primary)]">Couldn’t send the link. Try again.</span>}
                           {resent ? "Sent again. The link works for 24 hours." : `Until then, links go to ${saved.email}.`}
                         </p>
                       </div>
                       <div className="-me-2 flex gap-1 max-sm:-ms-2.5">
                         <Button
-                          disabled={resent}
-                          onClick={() => {
-                            void onVerifyEmail?.(pendingEmail)
-                            setResent(true)
+                          disabled={resent || resending || status === "saving"}
+                          onClick={async () => {
+                            setResending(true)
+                            setResendError(false)
+                            try {
+                              await onVerifyEmail?.(pendingEmail)
+                              setResent(true)
+                            } catch {
+                              setResendError(true)
+                            } finally {
+                              setResending(false)
+                            }
                           }}
                           size="sm"
                           type="button"
                           variant="ghost"
                         >
-                          {resent ? "Link sent" : "Send again"}
+                          {resending ? "Sending…" : resent ? "Link sent" : "Send again"}
                         </Button>
-                        <Button onClick={() => setPendingEmail(null)} size="sm" type="button" variant="ghost">
+                        <Button disabled={resending} onClick={() => setPendingEmail(null)} size="sm" type="button" variant="ghost">
                           Cancel change
                         </Button>
                       </div>
@@ -647,7 +698,9 @@ export function SettingsProfile({
               }
               label="Time zone"
               labelFor={`${id}-zone`}
-            />
+            >
+              <WorkingHours colleagues={colleagues} now={now} values={draft} />
+            </Row>
 
             <Row
               changed={isChanged("dateFormat")}
@@ -711,6 +764,7 @@ export function SettingsProfile({
       </div>
 
       <SaveBar
+        failure={failure}
         changed={changed}
         formId={formId}
         dirty={dirty}
@@ -791,15 +845,11 @@ function Preview({
           <div className="flex items-center gap-2.5">
             <FileText aria-hidden="true" className="size-4 shrink-0 text-[var(--hui-color-foreground-base-secondary)]" />
             <p className="min-w-0 flex-1 truncate text-sm leading-5 font-medium">{documentName}</p>
-            <span className="flex shrink-0 items-center gap-1 text-[13px] leading-5 text-[var(--hui-color-foreground-base-secondary)]">
-              <Check aria-hidden="true" className="size-3.5 text-[var(--hui-color-foreground-success-primary)]" />
-              Approved
-            </span>
           </div>
 
           <ol className="mt-5 flex flex-col gap-5">
             <li className="relative flex gap-3 after:absolute after:start-[13.5px] after:top-8 after:-bottom-4 after:w-px after:bg-[var(--rule)]">
-              <Avatar aria-hidden="true" color="gold" shape="full" size="4" variant="soft">
+              <Avatar aria-hidden="true" className="[--fallback-font-size:10px]" color="gold" shape="full" size="4" variant="soft">
                 <AvatarFallback>{initials(requester)}</AvatarFallback>
               </Avatar>
               <div className="flex min-w-0 flex-col pt-0.5">
@@ -863,7 +913,7 @@ function Preview({
             </li>
             {colleagues.map((person) => (
               <li className="flex items-center gap-2.5 px-2.5 py-2" key={person.name}>
-                <Avatar aria-hidden="true" color={person.color} shape="full" size="4" variant="soft">
+                <Avatar aria-hidden="true" className="[--fallback-font-size:10px]" color={person.color} shape="full" size="4" variant="soft">
                   <AvatarFallback>{initials(person.name)}</AvatarFallback>
                 </Avatar>
                 <div className="flex min-w-0 flex-1 flex-col">
@@ -897,6 +947,7 @@ function You({
       aria-hidden="true"
       className={cn(
         "motion-safe:transition-shadow motion-safe:duration-200",
+        size === "4" && "[--fallback-font-size:10px]",
         changed && "shadow-[0_0_0_2px_var(--raised),0_0_0_3.5px_var(--hui-color-border-base-tertiary)]",
       )}
       color={values.color}
@@ -926,6 +977,7 @@ function Changed({ on, className, children }: { on: boolean; className?: string;
 }
 
 function SaveBar({
+  failure,
   changed,
   dirty,
   problem,
@@ -937,6 +989,7 @@ function SaveBar({
   onDiscard,
   onUndo,
 }: {
+  failure: string | null
   changed: (keyof ProfileValues)[]
   dirty: boolean
   problem: string | null
@@ -965,9 +1018,11 @@ function SaveBar({
       )}
       inert={!visible || undefined}
     >
-      <div className="flex min-h-13 w-full max-w-[440px] items-center gap-2 rounded-[14px] bg-[var(--raised)] py-2 ps-4 pe-2 shadow-[var(--float)]">
-        <p className="flex min-w-0 flex-1 items-center gap-2.5 text-[13px] leading-5" role="status">
-          {dirty && !saving ? (
+      <div className="flex min-h-13 w-full max-w-[440px] flex-wrap items-center gap-2 rounded-[14px] bg-[var(--raised)] py-2 ps-4 pe-2 shadow-[var(--float)]">
+        <p className="flex min-w-0 flex-1 items-center gap-2.5 text-[13px] leading-5 max-sm:basis-full max-sm:pt-1" role="status">
+          {failure ? (
+            <span className="text-[var(--hui-color-foreground-danger-primary)]">{failure}</span>
+          ) : dirty && !saving ? (
             <>
               <span
                 aria-hidden="true"
@@ -978,7 +1033,7 @@ function SaveBar({
                     : "bg-[var(--hui-color-background-accent-emphasis)]",
                 )}
               />
-              <span className="truncate tabular-nums">{problem ? "Fix the field above to save" : message}</span>
+              <span className="tabular-nums">{problem ? "Fix the field above to save" : message}</span>
             </>
           ) : saving ? (
             <span className="text-[var(--hui-color-foreground-base-secondary)]">Saving your profile</span>
@@ -996,7 +1051,7 @@ function SaveBar({
         </p>
         {dirty || saving ? (
           <>
-            <Button disabled={saving} onClick={onDiscard} size="sm" type="button" variant="link">
+            <Button className="ms-auto" disabled={saving} onClick={onDiscard} size="sm" type="button" variant="link">
               Discard
             </Button>
             <Button
@@ -1023,6 +1078,154 @@ function SaveBar({
         ) : null}
       </div>
     </div>
+  )
+}
+
+/** The hour of the day, with minutes as a fraction, at `date` in `timeZone`. */
+function hourIn(date: Date, timeZone: string) {
+  const parts = new Intl.DateTimeFormat("en-GB", { timeZone, hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).formatToParts(date)
+  const get = (type: string) => Number(parts.find((part) => part.type === type)?.value ?? 0)
+  return get("hour") + get("minute") / 60
+}
+
+const WORK_START = 9
+const WORK_END = 18
+
+/** Pieces of [start, end) on a 24-hour track, split where they wrap past midnight. */
+function spans(start: number, end: number): [number, number][] {
+  const a = ((start % 24) + 24) % 24
+  const b = a + (end - start)
+  return b <= 24 ? [[a, b]] : [[a, 24], [0, b - 24]]
+}
+
+function overlap(a: [number, number][], b: [number, number][]) {
+  const result: [number, number][] = []
+  for (const [a0, a1] of a) for (const [b0, b1] of b) {
+    const lo = Math.max(a0, b0)
+    const hi = Math.min(a1, b1)
+    if (hi > lo) result.push([lo, hi])
+  }
+  return result
+}
+
+function hours(count: number) {
+  const rounded = Math.round(count * 2) / 2
+  return `${rounded % 1 === 0 ? rounded : rounded.toFixed(1)} ${rounded === 1 ? "hour" : "hours"}`
+}
+
+/**
+ * Your working day against each approver's, drawn in your own time zone, so a
+ * change of zone shows at once how much of the day you share with them.
+ */
+function WorkingHours({
+  values,
+  colleagues,
+  now,
+}: {
+  values: ProfileValues
+  colleagues: Colleague[]
+  now: Date
+}) {
+  const mine = hourIn(now, values.timeZone)
+  const myHours = spans(WORK_START, WORK_END)
+  const rows = colleagues.map((person) => {
+    let shift = hourIn(now, person.timeZone) - mine
+    if (shift > 12) shift -= 24
+    if (shift < -12) shift += 24
+    const theirs = spans(WORK_START - shift, WORK_END - shift)
+    const shared = overlap(myHours, theirs)
+    const together = shared.reduce((sum, [lo, hi]) => sum + hi - lo, 0)
+    return { person, theirs, shared, together }
+  })
+  const pct = (hour: number) => `${(hour / 24) * 100}%`
+  const label = (hour: number) => {
+    const text = formatTime(new Date(Date.UTC(2026, 0, 1, hour)), "UTC", values.clock)
+    return values.clock === "12" ? text.replace(":00", "") : text
+  }
+
+  const track = (
+    pieces: [number, number][],
+    tone: string,
+    highlight?: [number, number][],
+  ) => (
+    <div className="relative h-4 rounded-[4px] bg-[var(--raised)]">
+      {pieces.map(([lo, hi]) => (
+        <span
+          key={`${lo}-${hi}`}
+          className={cn("absolute inset-y-0 rounded-[4px] motion-safe:transition-[left,width] motion-safe:duration-300", tone)}
+          style={{ left: pct(lo), width: pct(hi - lo) }}
+        />
+      ))}
+      {highlight?.map(([lo, hi]) => (
+        <span
+          key={`h-${lo}-${hi}`}
+          className="absolute inset-y-0 rounded-[4px] bg-[var(--hui-color-foreground-base-primary)] motion-safe:transition-[left,width] motion-safe:duration-300"
+          style={{ left: pct(lo), width: pct(hi - lo) }}
+        />
+      ))}
+    </div>
+  )
+
+  return (
+    <figure className="mt-5 rounded-[14px] bg-[var(--stage)] p-4 sm:p-5">
+      <figcaption className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+        <span className="text-[13px] leading-5 font-medium">Your working day against your approvers&apos;</span>
+      </figcaption>
+      <div className="relative mt-4 flex flex-col gap-2.5">
+        {[{ key: "you", who: <><You changed={false} size="4" values={values} /><span className="truncate">You</span></>, bar: track(myHours, "bg-[var(--hui-color-foreground-base-primary)]") },
+          ...rows.map(({ person, theirs, shared }) => ({
+            key: person.name,
+            who: (
+              <>
+                <Avatar aria-hidden="true" className="[--fallback-font-size:10px]" color={person.color} shape="full" size="4" variant="soft">
+                  <AvatarFallback>{initials(person.name)}</AvatarFallback>
+                </Avatar>
+                <span className="truncate">{person.name.split(" ")[0]}</span>
+              </>
+            ),
+            bar: track(theirs, "bg-[var(--hui-color-border-base-tertiary)] dark:bg-[rgb(255_255_255/0.2)]", shared),
+          })),
+        ].map((row) => (
+          <div key={row.key} className="flex items-center gap-3">
+            <span className="flex w-[5.5rem] shrink-0 items-center gap-2 text-[13px] leading-5">{row.who}</span>
+            <div className="min-w-0 flex-1">{row.bar}</div>
+          </div>
+        ))}
+        <div className="flex gap-3">
+          <span className="w-[5.5rem] shrink-0" />
+          <span aria-hidden="true" className="relative h-4 min-w-0 flex-1 text-[12px] leading-4 text-[var(--hui-color-foreground-base-secondary)] tabular-nums">
+            {[0, 6, 12, 18].map((hour) => (
+              <span
+                key={hour}
+                className={cn("absolute", hour > 0 && "-translate-x-1/2", hour % 12 !== 0 && "max-sm:hidden")}
+                style={{ left: pct(hour) }}
+              >
+                {label(hour)}
+              </span>
+            ))}
+            <span className="absolute right-0">{label(0)}</span>
+          </span>
+        </div>
+        {/* Now, as a rule through every track */}
+        <div aria-hidden="true" className="pointer-events-none absolute inset-y-0 start-[6.25rem] end-0 -top-1.5 bottom-5">
+          <span
+            className="absolute inset-y-0 w-0.5 -translate-x-1/2 rounded-full bg-[var(--hui-color-background-accent-emphasis)] motion-safe:transition-[left] motion-safe:duration-300"
+            style={{ left: pct(mine) }}
+          />
+        </div>
+      </div>
+      <p className={cn("mt-3 tabular-nums", SECONDARY)} aria-live="polite">
+        {rows
+          .map(({ person, together }) =>
+            together > 0
+              ? `${hours(together)} with ${person.name.split(" ")[0]}`
+              : `no shared hours with ${person.name.split(" ")[0]}`,
+          )
+          .join(", ")
+          .replace(/^./, (letter) => letter.toUpperCase())}
+        , {WORK_START}:00 to {WORK_END}:00 where each of you is.
+      </p>
+    </figure>
   )
 }
 

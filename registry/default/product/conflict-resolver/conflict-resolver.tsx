@@ -195,7 +195,7 @@ function ConflictResolver({
         data-slot="conflict-resolver"
         data-complete={complete ? "" : undefined}
         className={cn(
-          "@container flex w-full min-w-0 flex-col overflow-hidden rounded-[var(--hui-radius-2)] border-[0.5px] bg-[var(--hui-color-background-base-primary)] text-[var(--hui-color-foreground-base-primary)]",
+          "@container flex w-full min-w-0 flex-col overflow-hidden rounded-[var(--hui-radius-3)] shadow-[var(--hui-shadow-soft)] border-[0.5px] border-[var(--hui-color-border-base-secondary)] bg-[var(--hui-color-background-base-primary)] text-[var(--hui-color-foreground-base-primary)]",
           hairline,
           divided,
           className
@@ -211,7 +211,7 @@ function ConflictResolver({
               role="status"
               data-slot="conflict-resolver-summary"
               className={cn(
-                "m-0 flex flex-wrap items-baseline gap-x-[var(--hui-space-3)] tabular-nums [font-weight:var(--hui-font-weight-medium)]",
+                "m-0 flex flex-wrap items-baseline gap-x-[var(--hui-space-3)] tabular-nums [font-weight:var(--hui-font-weight-semibold)]",
                 labelText
               )}
             >
@@ -231,7 +231,7 @@ function ConflictResolver({
               <span
                 aria-hidden="true"
                 data-slot="conflict-resolver-progress"
-                className="relative h-1 w-16 overflow-hidden rounded-full bg-[var(--hui-color-background-neutral-secondary)] forced-colors:border forced-colors:border-[CanvasText]"
+                className="relative h-1.5 w-16 overflow-hidden rounded-full bg-[var(--hui-color-background-neutral-secondary)] forced-colors:border forced-colors:border-[CanvasText]"
               >
                 <span
                   className="absolute inset-y-0 start-0 rounded-full bg-[var(--hui-color-foreground-base-primary)] motion-safe:[transition:width_var(--hui-duration-normal)_var(--hui-ease-out)] forced-colors:bg-[CanvasText]"
@@ -365,7 +365,7 @@ function ShowAllSwitch({
         checked={checked}
         onCheckedChange={onCheckedChange}
         className={cn(
-          "h-4 w-7 [&>[data-slot=switch-thumb]]:size-3.5 [&>[data-slot=switch-thumb]]:group-active/switch:w-3.5",
+          "shrink-0",
           forcedColorsBorder,
           "forced-colors:box-content forced-colors:[&>span]:bg-[ButtonText]"
         )}
@@ -396,7 +396,7 @@ function ConflictSection({ label, entries }: { label: string; entries: ConflictE
       <div
         id={headingId}
         className={cn(
-          "border-b-[0.5px] bg-[var(--hui-color-background-base-secondary)] px-[var(--hui-space-5)] py-[var(--hui-space-2)] [font-weight:var(--hui-font-weight-medium)]",
+          "border-b-[0.5px] bg-[var(--hui-color-background-base-secondary)] px-[var(--hui-space-5)] py-[var(--hui-space-2)] [font-weight:var(--hui-font-weight-semibold)]",
           hairline,
           secondaryText
         )}
@@ -429,7 +429,7 @@ function ConflictRow({ entry }: { entry: ConflictEntry }) {
             id={labelId}
             data-slot="conflict-resolver-label"
             className={cn(
-              "min-w-0 break-words [font-weight:var(--hui-font-weight-medium)]",
+              "min-w-0 break-words [font-weight:var(--hui-font-weight-semibold)]",
               labelText
             )}
           >
@@ -534,7 +534,7 @@ const optionCard = cn(
   "group/option relative flex min-w-0 cursor-pointer flex-col gap-[var(--hui-space-2)] rounded-[var(--hui-radius-2)] border-[0.5px] border-[var(--hui-color-border-base-primary)] bg-[var(--hui-color-background-base-primary)] px-[var(--hui-space-4)] py-[var(--hui-space-3)]",
   "motion-safe:[transition:background-color_var(--hui-duration-fast)_var(--hui-ease-out),box-shadow_var(--hui-duration-fast)_var(--hui-ease-out)]",
   "hover:bg-[var(--hui-color-background-base-primary-hover)]",
-  "has-[:checked]:shadow-[inset_0_0_0_1px_var(--hui-color-foreground-base-primary)] has-[:checked]:hover:bg-[var(--hui-color-background-base-primary)]",
+  "has-[:checked]:shadow-[inset_0_0_0_1px_var(--hui-accent-8)] has-[:checked]:bg-[var(--hui-accent-2)] has-[:checked]:hover:bg-[var(--hui-accent-3)]",
   "has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-[var(--hui-color-border-accent-emphasis)] has-[:focus-visible]:outline-solid",
   "has-[:disabled]:cursor-not-allowed has-[:disabled]:opacity-60",
   "forced-colors:border-[CanvasText] forced-colors:has-[:checked]:border-2 forced-colors:has-[:checked]:border-[Highlight]"
@@ -582,7 +582,7 @@ function SideOption({
       />
       <span
         className={cn(
-          "flex items-center gap-[var(--hui-space-3)] [font-weight:var(--hui-font-weight-medium)]",
+          "flex items-center gap-[var(--hui-space-3)] [font-weight:var(--hui-font-weight-semibold)]",
           secondaryText
         )}
       >

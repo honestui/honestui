@@ -41,7 +41,7 @@ export function ExampleReferenceLinesScatterChart() {
       <ScatterChart.Tooltip />
       <ScatterChart.ReferenceLine x={130} label="Avg 130" /> {/* [!code highlight] */}
       <ScatterChart.ReferenceLine y={4.25} label="Avg 4.25" /> {/* [!code highlight] */}
-      <ScatterChart.ReferenceDot x={154} y={4.8} label="Top agent" labelPosition="right" color="agents" /> {/* [!code highlight] */}
+      <ScatterChart.ReferenceDot x={154} y={4.8} label="Top agent" labelPosition="top" color="agents" /> {/* [!code highlight] */}
       <ScatterChart.Scatter dataKey="agents" />
     </ScatterChart>
   );

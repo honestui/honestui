@@ -15,7 +15,7 @@ export default function DockDemo() {
   const [active, setActive] = useState("dashboard");
 
   return (
-    <Dock>
+    <Dock aria-label="Workspace">
       {items.map(({ id, label, icon: Icon }) => (
         <DockItem key={id} active={active === id} onClick={() => setActive(id)} aria-label={label}>
           <Icon className="size-5" />

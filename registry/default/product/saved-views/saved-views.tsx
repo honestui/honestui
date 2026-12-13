@@ -204,7 +204,7 @@ function SavedViews({
       data-slot="saved-views"
       data-dirty={dirty ? "" : undefined}
       className={cn(
-        "flex min-h-9 min-w-0 flex-wrap items-center gap-x-[var(--hui-space-4)] gap-y-[var(--hui-space-3)]",
+        "@container/views flex min-h-9 min-w-0 flex-wrap items-center gap-x-[var(--hui-space-4)] gap-y-[var(--hui-space-3)]",
         className
       )}
       {...props}
@@ -255,7 +255,7 @@ function SavedViews({
                 <Button
                   variant="link"
                   data-slot="saved-views-trigger"
-                  className="-ms-[var(--hui-space-3)] max-w-full gap-[var(--hui-space-3)] px-[var(--hui-space-3)] [font-size:var(--hui-font-size-regular)] [font-weight:var(--hui-font-weight-medium)] [letter-spacing:var(--hui-letter-spacing-regular)]"
+                  className="-ms-[var(--hui-space-3)] max-w-full gap-[var(--hui-space-3)] px-[var(--hui-space-3)] [font-size:var(--hui-font-size-regular)] [font-weight:var(--hui-font-weight-semibold)] [letter-spacing:var(--hui-letter-spacing-regular)]"
                 />
               }
             >
@@ -337,7 +337,7 @@ function SavedViews({
             role="status"
             data-slot="saved-views-status"
             className={cn(
-              "m-0 min-w-0 flex-1 truncate text-[var(--hui-color-foreground-base-secondary)]",
+              "m-0 min-w-0 flex-1 basis-32 text-pretty [overflow-wrap:anywhere] text-[var(--hui-color-foreground-base-secondary)] empty:sr-only @max-sm/views:basis-full",
               metaText
             )}
           >
@@ -353,7 +353,7 @@ function SavedViews({
           {dirty && (
             <div
               data-slot="saved-views-actions"
-              className="flex shrink-0 items-center gap-[var(--hui-space-2)]"
+              className="flex min-w-0 flex-wrap items-center gap-[var(--hui-space-2)]"
             >
               <Button
                 variant="link"
@@ -558,7 +558,7 @@ function DeleteConfirm({
       }}
     >
       <p className={cn("m-0 min-w-0 flex-1", controlText)}>
-        <span id={titleId} className="[font-weight:var(--hui-font-weight-medium)]">
+        <span id={titleId} className="[font-weight:var(--hui-font-weight-semibold)]">
           {labels.deleteConfirm(name)}
         </span>{" "}
         <span className="text-[var(--hui-color-foreground-base-secondary)]">

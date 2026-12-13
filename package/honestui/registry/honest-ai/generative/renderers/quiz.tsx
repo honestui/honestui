@@ -40,7 +40,7 @@ function frameClasses(inCard: boolean) {
   return {
     frame: inCard
       ? ""
-      : "overflow-hidden rounded-[var(--hui-radius-4)] border border-[var(--hui-color-border-base-primary)]",
+      : "overflow-hidden rounded-[var(--hui-radius-4)] shadow-[var(--hui-shadow-soft)] border border-[var(--hui-color-border-base-primary)]",
     pad: inCard ? "" : "px-5",
     footer: cn(
       "flex flex-wrap items-center justify-between gap-3 border-t border-[var(--hui-color-border-base-primary)]",
@@ -177,7 +177,7 @@ export function GeneratedQuiz({ props }: { props: Props }) {
           aria-valuemin={0}
           aria-valuemax={questions.length}
           aria-valuenow={answered}
-          className="h-1 overflow-hidden rounded-full bg-[var(--hui-color-background-neutral-secondary)]"
+          className="h-1.5 overflow-hidden rounded-full bg-[var(--hui-color-background-neutral-secondary)]"
         >
           <div
             className="h-full rounded-full bg-[var(--hui-color-background-accent-emphasis)] motion-safe:transition-[width] motion-safe:duration-200"
@@ -253,7 +253,7 @@ function QuestionView({
         id={`${id}-question`}
         data-slot="quiz-question"
         tabIndex={headingRef ? -1 : undefined}
-        className="m-0 text-base font-medium text-pretty outline-none"
+        className="m-0 text-base font-semibold tracking-tight text-pretty outline-none"
       >
         <span className="sr-only">{`Question ${number} of ${total}: `}</span>
         {reviewing && <span aria-hidden="true">{number}. </span>}

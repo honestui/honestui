@@ -62,7 +62,7 @@ test("a config icon replaces the marker in the legend and tooltip", async ({ pag
   await expect(legend.getByTestId("star")).toBeVisible();
   await page.mouse.move(320, 160);
   await page.mouse.move(325, 165);
-  await expect(page.locator("div.min-w-32").getByTestId("star")).toBeVisible();
+  await expect(page.locator('[data-slot="chart-tooltip"]').getByTestId("star")).toBeVisible();
 });
 
 test("curve types draw distinct lines, and the monotone names are aliases", async ({ page, bundle }) => {
@@ -193,3 +193,100 @@ for (const name of ["b-market-share-echarts-pie-chart", "b-revenue-mix-echarts-p
     expect(overflow).toBe(0);
   });
 }
+
+test("canvas and legend follow the nearest theme without remounting", async ({ page, bundle }) => {
+  await mount(page, bundle, "scoped");
+  const chart = page.locator("[data-chart]");
+  const before = await page.evaluate(() => harness.image());
+  await page.locator("#root").evaluate((node) => node.setAttribute("data-theme", "dark"));
+  await expect(chart).toHaveCSS("--color-sales-0", "#facc15");
+  await expect.poll(() => page.evaluate((image) => harness.image() !== image, before)).toBe(true);
+  await chart.evaluate((node) => node.parentElement!.setAttribute("data-theme", "light"));
+  await expect(chart).toHaveCSS("--color-sales-0", "#2563eb");
+  await expect.poll(() => page.evaluate((image) => harness.image() === image, before)).toBe(true);
+});
+
+test("one tab stop inspects a series and announces the current tooltip", async ({ page, bundle }) => {
+  await mount(page, bundle, "icons");
+  const plot = page.getByRole("img").first();
+  const message = page.locator("[data-chart] [aria-live=polite]");
+  const tip = page.locator('[data-slot="chart-tooltip"]');
+  await page.keyboard.press("Tab");
+  await expect(plot).toBeFocused();
+  await expect(message).toHaveText("Mon, Sales, 4");
+  await plot.press("ArrowRight");
+  await expect(message).toHaveText("Tue, Sales, 9");
+  await expect(tip).toContainText("Tue");
+  await plot.press("End");
+  await expect(message).toHaveText("Thu, Sales, 8");
+  await plot.press("Home");
+  await expect(message).toHaveText("Mon, Sales, 4");
+  await plot.press("Escape");
+  await expect(message).toBeEmpty();
+  await expect(tip).toBeHidden();
+  await expect(plot).toBeFocused();
+});
+
+test("a chart without a tooltip does not add a keyboard stop", async ({ page, bundle }) => {
+  await mount(page, bundle, "scoped");
+  await expect(page.getByRole("img")).not.toHaveAttribute("tabindex", "0");
+});
+
+test("formatted categories and series names are read as text", async ({ page, bundle }) => {
+  await mount(page, bundle, "names");
+  const plot = page.getByRole("img").first();
+  await plot.press("Home");
+  const tip = page.locator('[data-slot="chart-tooltip"]');
+  await expect(tip).toContainText("Size <M> & above");
+  await expect(tip).toContainText("Returns & exchanges");
+  await expect(tip).toContainText("45");
+});
+
+test("keyboard inspection follows scatter groups from the first point to the last", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/docs/charts/scatter-chart/static");
+  const chart = page.locator('[data-component-preview="ex-echarts-scatter-chart"]');
+  await chart.scrollIntoViewIfNeeded();
+  const plot = chart.locator("[data-chart]").getByRole("img").first();
+  const message = chart.locator("[data-chart] [aria-live=polite]");
+  await expect(plot.locator("canvas").first()).toBeVisible();
+  await plot.press("Home");
+  await expect(message).toContainText("Harbor Tower");
+  await plot.press("End");
+  await expect(message).toContainText("Jefferson School");
+  await plot.press("ArrowLeft");
+  await expect(message).not.toContainText("Jefferson School");
+  await expect(message).toContainText("School");
+});
+
+test("category scales keep formatted boundaries separate when a card narrows", async ({ page }) => {
+  await page.goto("/docs/charts/category-bar/static");
+  const chart = page.locator("[data-slot=preview]").nth(2);
+  await chart.scrollIntoViewIfNeeded();
+  const scale = chart.locator("[data-chart] div[aria-hidden]").filter({ hasText: "100%" }).first();
+  await expect(scale).toBeVisible();
+  for (const width of [1440, 320]) {
+    await page.setViewportSize({ width, height: 880 });
+    await expect.poll(() => scale.evaluate((node) => {
+      const ticks = [...node.querySelectorAll("span")].filter((item) => getComputedStyle(item).visibility === "visible");
+      return ticks.length > 1 && ticks.every((tick, index) =>
+        index === 0 || tick.getBoundingClientRect().left - ticks[index - 1].getBoundingClientRect().right >= 5,
+      );
+    })).toBe(true);
+  }
+});
+
+test("the selected region updates the coffee export total and can be cleared", async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 800 });
+  await page.goto("/docs/charts/pie-chart/blocks");
+  const host = page.locator('[data-component-preview="b-market-share-echarts-pie-chart"]');
+  await host.scrollIntoViewIfNeeded();
+  const region = host.getByRole("button", { name: /North America/ });
+  const center = host.locator("div[aria-live=polite]");
+  await expect(center).toContainText("100M kg");
+  await region.press("Space");
+  await expect(region).toHaveAttribute("aria-pressed", "true");
+  await expect(center).toContainText("20M kg");
+  await region.press("Space");
+  await expect(center).toContainText("100M kg");
+});

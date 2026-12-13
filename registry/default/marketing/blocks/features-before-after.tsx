@@ -188,7 +188,7 @@ function RectoScene() {
         <FileTextIcon className="size-4 text-(--mkt-ink-soft)" strokeWidth={1.5} />
         <span className="truncate [font-weight:500]">Returns policy, EU</span>
       </SceneBar>
-      <div className="grid min-h-0 flex-1 @3xl:grid-cols-[minmax(0,1fr)_23rem]">
+      <div className="grid min-h-0 flex-1 grid-cols-1 @3xl:grid-cols-[minmax(0,1fr)_23rem]">
         <div className="hidden @3xl:block">
           <VersionCompareScene />
         </div>
@@ -197,7 +197,7 @@ function RectoScene() {
         </div>
         {/* On a narrow screen the divider cuts the picture in half, so each
             line keeps its words to one side: names left, answers right. */}
-        <div className="flex flex-col @3xl:hidden">
+        <div className="@container/summary flex flex-col @3xl:hidden">
           <div className="flex items-baseline justify-between gap-4 px-5 pt-5 pb-4">
             <span className="text-[1.0625rem] leading-6 tracking-[-0.014em] [font-weight:500]">
               One version
@@ -209,7 +209,7 @@ function RectoScene() {
           {NARROW_APPROVERS.map((approver) => (
             <div
               key={approver.who}
-              className="flex items-center gap-3 border-t border-(--mkt-line) px-5 py-3"
+              className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-2 gap-y-1 border-t border-(--mkt-line) px-3 py-3 @xs/summary:flex @xs/summary:gap-3 @xs/summary:px-5"
             >
               <SceneAvatar who={approver.who} className="size-7" />
               <span className="min-w-0 leading-4">
@@ -218,7 +218,7 @@ function RectoScene() {
                   {CAST[approver.who].team}
                 </span>
               </span>
-              <span className="ms-auto text-end leading-4">
+              <span className="col-start-2 leading-4 @xs/summary:ms-auto @xs/summary:text-end">
                 <SceneStatus status={approver.status} />
                 <span className="block text-[0.8125rem] text-(--mkt-ink-soft) tabular-nums">
                   {approver.note}

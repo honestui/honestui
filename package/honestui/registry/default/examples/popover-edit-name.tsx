@@ -20,12 +20,12 @@ export default function PopoverEditName() {
   const [name, setName] = React.useState("Northstar")
 
   return (
-    <div className="flex items-center gap-2 text-sm font-medium text-foreground">
+    <div className="flex items-center gap-3 text-sm font-semibold text-foreground">
       {name}
       <Popover open={open} onOpenChange={setOpen}>
         <PopoverTrigger
           aria-label="Rename workspace"
-          render={<Button variant="ghost" size="icon-sm" />}
+          render={<Button variant="outline" size="icon-sm" />}
         >
           <PencilIcon />
         </PopoverTrigger>

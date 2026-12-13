@@ -14,9 +14,9 @@ export default function HoldToConfirmPublish() {
   }, [phase]);
 
   return (
-    <div className="flex w-full max-w-sm flex-col gap-4 rounded-xl border border-border bg-card p-5">
+    <div className="flex w-full max-w-sm flex-col gap-4 rounded-2xl border border-border bg-card shadow-[var(--hui-shadow-soft)] p-5">
       <div>
-        <p className="text-sm font-medium text-foreground">Release 2.4</p>
+        <p className="text-sm font-semibold text-foreground">Release 2.4</p>
         <p role="status" className="mt-1 text-[13px] text-muted-foreground">
           {phase === "live" ? "Live for all 1,280 customers." : "Goes to all 1,280 customers."}
         </p>
@@ -25,7 +25,7 @@ export default function HoldToConfirmPublish() {
         <button
           type="button"
           onClick={() => setPhase("draft")}
-          className="h-9 cursor-pointer rounded-[10px] border border-border text-sm font-medium text-foreground transition-colors outline-none hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring"
+          className="h-9 cursor-pointer rounded-[10px] border border-border text-sm font-semibold text-foreground transition-colors outline-none hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring"
         >
           Back to draft
         </button>

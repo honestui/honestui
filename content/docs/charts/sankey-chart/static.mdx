@@ -89,7 +89,9 @@ A gray diagram holds the space while data arrives.
 
 ## Accessibility
 
-By default a screen reader hears how many flows there are, where they start, and the three largest. Width shows the amount, so the chart does not depend on color. Tooltips, hover focus, and clicks need a pointer; provide a table when exact amounts matter.
+By default a screen reader hears how many flows there are, where they start, and the three largest. Width shows the amount, so the chart does not depend on color. Keyboard inspection follows nodes. For individual flows between nodes, include a table of sources, destinations, and amounts.
+
+With a tooltip, Tab focuses the plot. Use the arrow keys to inspect values, Home and End to jump to the first and last, and Escape to close the tooltip. Screen readers announce the formatted value.
 
 ## API reference
 
@@ -169,7 +171,7 @@ By default a screen reader hears how many flows there are, where they start, and
   <ApiRow name="color" type='"source" | "target" | "gradient"' default='"source"'>
     Tints links by their source, their target, or a blend of both.
   </ApiRow>
-  <ApiRow name="opacity" type="number" default="0.22">
+  <ApiRow name="opacity" type="number" default="0.34">
     Link opacity at rest. Hovered links grow more opaque.
   </ApiRow>
   <ApiRow name="curveness" type="number" default="0.5">

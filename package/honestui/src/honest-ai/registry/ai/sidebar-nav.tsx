@@ -53,14 +53,14 @@ const rowText =
 
 // Every row carries a transparent hairline, so the open chat's edge adds no shift.
 const row =
-  "flex min-h-[var(--hui-space-9)] w-full min-w-0 cursor-pointer items-center gap-[var(--hui-space-3)] rounded-[var(--hui-radius-2)] border-[length:var(--hui-border-width-surface)] border-transparent bg-transparent px-[var(--hui-space-3)] text-left text-[var(--hui-color-foreground-base-primary)] outline-none motion-safe:[transition:var(--hui-transition-interactive)] hover:bg-[var(--hui-color-background-base-primary-hover)] focus-visible:[outline:var(--hui-focus-ring)] [&_svg]:size-4 [&_svg]:shrink-0"
+  "flex min-h-[var(--hui-space-9)] w-full min-w-0 cursor-pointer items-center gap-[var(--hui-space-3)] rounded-[var(--hui-radius-2)] border-[length:var(--hui-border-width-surface)] border-transparent bg-transparent px-[var(--hui-space-3)] text-start text-[var(--hui-color-foreground-base-primary)] outline-none motion-safe:[transition:var(--hui-transition-interactive)] hover:bg-[var(--hui-color-background-base-primary-hover)] focus-visible:[outline:var(--hui-focus-ring)] [&_svg]:size-4 [&_svg]:shrink-0"
 
 // The current page is a filled destination; the open chat is a panel row
 // with its own edge. Both can be current at once, so they must not look
 // alike. The edge keeps the panel row visible in light, where the panel is
 // only a step lighter than the sidebar; in dark it stays quieter than the page.
 const currentPage =
-  "aria-[current=page]:bg-[var(--hui-color-background-neutral-secondary)] aria-[current=page]:[font-weight:var(--hui-font-weight-medium)]"
+  "aria-[current=page]:bg-[var(--hui-accent-3)] aria-[current=page]:text-[var(--hui-accent-11)] aria-[current=page]:[font-weight:var(--hui-font-weight-semibold)]"
 const currentThread =
   "aria-[current=true]:border-[var(--hui-color-border-base-secondary)] aria-[current=true]:bg-[var(--hui-color-background-panel,var(--hui-color-background-base-primary))] aria-[current=true]:shadow-[var(--hui-shadow-feather)] aria-[current=true]:hover:bg-[var(--hui-color-background-panel,var(--hui-color-background-base-primary))]"
 
@@ -78,7 +78,7 @@ function RailTooltip({
   return (
     <Tooltip>
       <TooltipTrigger render={children} />
-      <TooltipPopup side="right" showArrow={false} sideOffset={8}>
+      <TooltipPopup data-hui-ai="" side="right" showArrow={false} sideOffset={8}>
         {label}
       </TooltipPopup>
     </Tooltip>
@@ -146,6 +146,7 @@ function SidebarNav({
   return (
     <nav
       aria-label={labels.navigation}
+      data-hui-ai=""
       data-slot="sidebar-nav"
       data-collapsed={isCollapsed ? "" : undefined}
       className={cn(

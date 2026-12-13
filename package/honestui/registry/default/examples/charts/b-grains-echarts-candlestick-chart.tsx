@@ -49,7 +49,7 @@ export function GrainsCandlestickChart() {
                 {change < 0 ? "−" : "+"}
                 {Math.abs(change).toFixed(2)}%
               </span>
-              <span className={change < 0 ? "text-rose-500" : "text-emerald-500"}>
+              <span className={change < 0 ? "text-rose-700 dark:text-rose-400" : "text-emerald-700 dark:text-emerald-400"}>
                 {change < 0 ? "−" : "+"}${Math.abs(last - first).toFixed(2)} per ton
               </span>
             </div>

@@ -90,7 +90,9 @@ Gray tiles hold the space while data arrives.
 
 ## Accessibility
 
-By default a screen reader hears the total and up to six of the largest categories. Tooltips, opening a group, and `onTileClick` need a pointer, so provide a table when people need every value.
+By default a screen reader hears the total and up to six of the largest categories. Offer keyboard controls for opening groups and selecting tiles. Include a table when people need every value.
+
+With a tooltip, Tab focuses the plot. Use the arrow keys to inspect values, Home and End to jump to the first and last, and Escape to close the tooltip. Screen readers announce the formatted value.
 
 ## API reference
 
@@ -126,7 +128,7 @@ By default a screen reader hears the total and up to six of the largest categori
 <ApiHeading>Tiles</ApiHeading>
 
 <ApiTable>
-  <ApiRow name="radius" type="number" default="2">
+  <ApiRow name="radius" type="number" default="3">
     Tile corner radius in pixels.
   </ApiRow>
   <ApiRow name="gap" type="number" default="2">

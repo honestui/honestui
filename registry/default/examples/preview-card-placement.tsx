@@ -18,7 +18,7 @@ export default function PreviewCardPlacement() {
         <PreviewCard key={side}>
           <PreviewCardTrigger
             href="/docs/components/preview-card"
-            className="rounded-sm font-medium text-[var(--hui-color-foreground-base-primary)] underline underline-offset-4 outline-none focus-visible:[outline:var(--hui-focus-ring)] focus-visible:outline-offset-2"
+            className="rounded-sm font-semibold text-[var(--hui-accent-11)] decoration-[var(--hui-accent-7)] hover:decoration-current underline underline-offset-4 outline-none focus-visible:[outline:var(--hui-focus-ring)] focus-visible:outline-offset-2"
           >
             {name}
           </PreviewCardTrigger>

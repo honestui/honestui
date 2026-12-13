@@ -3,7 +3,7 @@
 import React, { useEffect, useRef } from "react";
 import { Mesh, Program, Renderer, Triangle } from "ogl";
 import { usePrefersReducedMotion } from "./use-prefers-reduced-motion";
-import { ShaderContainerStyle, shaderClass } from "./shader-container";
+import { ShaderContainerStyle, ShaderStill, shaderClass } from "./shader-container";
 
 export interface VoronoiProps {
   /** Cell colors, up to 8. Each cell picks one at random. */
@@ -136,7 +136,10 @@ void main() {
   vec3 color = uColors[min(pick, uColorCount - 1)];
 
   // Cells darken slightly toward their borders, like low domes.
-  color *= mix(1.0, 0.55 + 0.45 * smoothstep(0.0, 0.32, border), uShading);
+  float bevel = smoothstep(0.0, 0.32, border);
+  color *= mix(1.0, 0.55 + 0.55 * bevel, uShading);
+  float reflected = exp(-5.0 * toSite) * uShading * uGlow;
+  color = mix(color, uEdgeColor, reflected * 0.36);
 
   // Edge width is given in CSS pixels; one pixel in cell units is
   // uScale / minRes, times the device pixel ratio.
@@ -342,7 +345,11 @@ const Voronoi: React.FC<VoronoiProps> = ({
         ref={containerRef}
         className={shaderClass(className)}
         style={{ overflow: "hidden" }}
-      />
+      >
+        <ShaderStill style={{
+          background: `repeating-conic-gradient(from 30deg, ${edgeColor} 0deg 1deg, ${colors[0] ?? DEFAULT_COLORS[0]} 2deg 60deg, ${colors[1] ?? colors[0] ?? DEFAULT_COLORS[1]} 60deg 120deg) center / 84px 96px`,
+        }} />
+      </div>
     </>
   );
 };

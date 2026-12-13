@@ -96,6 +96,7 @@ function Carousel({
   const [viewport, setViewport] = React.useState<HTMLDivElement | null>(null)
   const [items, setItems] = React.useState<HTMLElement[]>([])
   const [index, setIndex] = React.useState(0)
+  const previousIndex = React.useRef(0)
   const [edges, setEdges] = React.useState({ atStart: true, atEnd: true })
   const vertical = orientation === "vertical"
   const labels = { ...defaultLabels, ...labelsProp }
@@ -129,15 +130,20 @@ function Carousel({
 
       if (items.length === 0) return
       const box = viewport.getBoundingClientRect()
+      previousIndex.current = 0
       let closest = 0
       let closestDistance = Infinity
       items.forEach((item, itemIndex) => {
         const rect = item.getBoundingClientRect()
-        const distance = vertical
-          ? Math.abs(rect.top - box.top)
+        // The active dot can represent the last *visible* slide. Back
+        // must move to a snap point before the viewport's leading edge.
+        const offset = vertical
+          ? rect.top - box.top
           : rtl
-            ? Math.abs(rect.right - box.right)
-            : Math.abs(rect.left - box.left)
+            ? box.right - rect.right
+            : rect.left - box.left
+        if (offset < -1) previousIndex.current = itemIndex
+        const distance = Math.abs(offset)
         if (distance < closestDistance) {
           closestDistance = distance
           closest = itemIndex
@@ -154,6 +160,7 @@ function Carousel({
     viewport.addEventListener("scroll", schedule, { passive: true })
     const resizeObserver = new ResizeObserver(schedule)
     resizeObserver.observe(viewport)
+    items.forEach((item) => resizeObserver.observe(item))
     return () => {
       cancelAnimationFrame(frame)
       viewport.removeEventListener("scroll", schedule)
@@ -183,13 +190,13 @@ function Carousel({
   )
 
   const count = items.length
-  const canScrollPrev = loop ? count > 1 : !edges.atStart
-  const canScrollNext = loop ? count > 1 : !edges.atEnd
+  const canScrollPrev = loop ? !edges.atStart || !edges.atEnd : !edges.atStart
+  const canScrollNext = loop ? !edges.atStart || !edges.atEnd : !edges.atEnd
 
   const scrollPrev = React.useCallback(() => {
     if (loop && edges.atStart) scrollTo(count - 1)
-    else scrollTo(index - 1)
-  }, [loop, edges.atStart, scrollTo, count, index])
+    else scrollTo(previousIndex.current)
+  }, [loop, edges.atStart, scrollTo, count])
 
   const scrollNext = React.useCallback(() => {
     if (loop && edges.atEnd) scrollTo(0)
@@ -214,16 +221,20 @@ function Carousel({
 
   const handleKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
     onKeyDown?.(event)
-    if (event.defaultPrevented) return
+    if (event.defaultPrevented || event.altKey || event.metaKey || event.ctrlKey) return
     // Typing in a field inside a slide keeps its own arrow keys.
     const target = event.target as HTMLElement
-    if (target.closest("input, textarea, select, [contenteditable='true'], [role='slider']")) {
+    if (target.closest('[data-slot="carousel"]') !== event.currentTarget) return
+    if (target.isContentEditable || target.closest("input, textarea, select, [role='slider'], [role='tablist'], [role='radiogroup'], [role='listbox'], [role='combobox'], [role='spinbutton'], [role='grid']")) {
       return
     }
     const rtl = !vertical && getComputedStyle(event.currentTarget).direction === "rtl"
     const prevKey = vertical ? "ArrowUp" : rtl ? "ArrowRight" : "ArrowLeft"
     const nextKey = vertical ? "ArrowDown" : rtl ? "ArrowLeft" : "ArrowRight"
-    if (event.key === prevKey) {
+    if (event.key === "Home" || event.key === "End") {
+      event.preventDefault()
+      scrollTo(event.key === "Home" ? 0 : count - 1)
+    } else if (event.key === prevKey) {
       event.preventDefault()
       scrollPrev()
     } else if (event.key === nextKey) {
@@ -267,6 +278,7 @@ function CarouselContent({
   return (
     <div
       ref={viewportRef}
+      tabIndex={0}
       data-slot="carousel-content"
       data-orientation={orientation}
       className={cn(
@@ -274,10 +286,10 @@ function CarouselContent({
         // wheel gestures behave like the platform without a script.
         // The scrollbar is hidden with !important because apps often style
         // `* { scrollbar-width }` outside a cascade layer, which beats utilities.
-        "flex gap-[var(--hui-carousel-gap,var(--hui-space-4))] overscroll-contain [scrollbar-width:none]! [&::-webkit-scrollbar]:hidden! motion-safe:scroll-smooth focus-visible:[outline:var(--hui-focus-ring)] focus-visible:outline-offset-[var(--hui-focus-ring-offset-accent)] rounded-[var(--hui-radius-2)]",
+        "flex gap-[var(--hui-carousel-gap,var(--hui-space-4))] [scrollbar-width:none]! [&::-webkit-scrollbar]:hidden! motion-safe:scroll-smooth focus-visible:[outline:var(--hui-focus-ring)] focus-visible:outline-offset-[var(--hui-focus-ring-offset-accent)] rounded-[var(--hui-radius-2)]",
         vertical
           ? "h-full flex-col overflow-y-auto overflow-x-hidden snap-y snap-mandatory"
-          : "overflow-x-auto overflow-y-hidden snap-x snap-mandatory",
+          : "overflow-x-auto overflow-y-hidden overscroll-x-contain snap-x snap-mandatory",
         className
       )}
       {...props}
@@ -409,7 +421,7 @@ function CarouselDots({ className, ...props }: React.ComponentProps<"div">) {
           >
             <span
               aria-hidden="true"
-              className="block size-1.5 rounded-full bg-[var(--hui-color-foreground-base-tertiary)] motion-safe:[transition:background-color_var(--hui-duration-fast)_var(--hui-ease-out),width_var(--hui-duration-fast)_var(--hui-ease-out)] group-hover:bg-[var(--hui-color-foreground-base-secondary)] group-data-active:w-3.5 group-data-active:bg-[var(--hui-color-foreground-base-primary)] forced-colors:bg-[GrayText] forced-colors:group-data-active:bg-[Highlight]"
+              className="block size-1.5 rounded-full bg-[var(--hui-color-foreground-base-tertiary)] motion-safe:[transition:background-color_var(--hui-duration-fast)_var(--hui-ease-out),width_var(--hui-duration-fast)_var(--hui-ease-out)] group-hover:bg-[var(--hui-color-foreground-base-secondary)] group-data-active:w-5 group-data-active:bg-[var(--hui-color-background-accent-emphasis)] forced-colors:bg-[GrayText] forced-colors:group-data-active:bg-[Highlight]"
             />
           </button>
         )

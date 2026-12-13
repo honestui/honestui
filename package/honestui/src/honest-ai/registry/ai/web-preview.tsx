@@ -213,10 +213,11 @@ function WebPreview({
 
   return (
     <div
+      data-hui-ai=""
       data-slot="web-preview"
       data-status={status}
       className={cn(
-        "not-prose w-full min-w-0 overflow-hidden rounded-[var(--hui-radius-4)] border-[0.5px] border-[var(--hui-color-border-base-primary)] bg-[var(--hui-color-background-base-primary)] text-[var(--hui-color-foreground-base-primary)] shadow-[var(--hui-shadow-feather)]",
+        "not-prose w-full min-w-0 overflow-hidden rounded-[var(--hui-radius-4)] border-[0.5px] border-[var(--hui-color-border-base-secondary)] bg-[var(--hui-color-background-panel,var(--hui-color-background-base-primary))] text-[var(--hui-color-foreground-base-primary)] shadow-[var(--hui-shadow-soft)]",
         className
       )}
       {...props}
@@ -265,7 +266,8 @@ function WebPreview({
               }}
               className={cn(
                 "min-w-0 flex-1 truncate border-0 bg-transparent p-0 text-[var(--hui-color-foreground-base-secondary)] outline-none focus:text-[var(--hui-color-foreground-base-primary)]",
-                monoText
+                monoText,
+                "pointer-coarse:[font-size:max(16px,var(--hui-font-size-mono-small))]"
               )}
             />
           </label>

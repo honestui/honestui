@@ -68,7 +68,7 @@ const rowHeight = "h-[calc(var(--hui-control-height-sm,var(--hui-space-8))+5px)]
 const segment = "h-[var(--hui-control-height-sm,var(--hui-space-8))] min-h-0 rounded-[calc(var(--hui-radius-2)-2px)]"
 
 function SegmentDivider() {
-  return <span aria-hidden="true" className="h-4 w-[0.5px] shrink-0 bg-[var(--hui-color-border-base-primary)]" />
+  return <span aria-hidden="true" className="hidden @min-[26rem]/rule:block h-4 w-[0.5px] shrink-0 bg-[var(--hui-color-border-base-primary)]" />
 }
 
 /**
@@ -171,7 +171,7 @@ function QueryBuilder({
         aria-label={props["aria-labelledby"] ? undefined : labels.rootGroup(value.combinator)}
         data-slot="query-builder"
         className={cn(
-          "@container flex w-full min-w-0 flex-col gap-[var(--hui-space-3)] rounded-[var(--hui-radius-2)] border-[0.5px] border-[var(--hui-color-border-base-secondary)] bg-[var(--hui-color-background-base-primary)] p-[var(--hui-space-4)]",
+          "@container flex w-full min-w-0 flex-col gap-[var(--hui-space-3)] rounded-[var(--hui-radius-3)] shadow-[var(--hui-shadow-soft)] border-[0.5px] border-[var(--hui-color-border-base-secondary)] bg-[var(--hui-neutral-2)] p-[var(--hui-space-4)]",
           className,
         )}
         {...props}
@@ -236,9 +236,9 @@ function GroupBody({
       {group.children.length > 0 && (
         <ul className="m-0 flex min-w-0 list-none flex-col gap-[var(--hui-space-2)] p-0">
           {group.children.map((child, index) => (
-            <li key={child.id} className="flex min-w-0 items-start gap-[var(--hui-space-2)]">
+            <li key={child.id} className="flex min-w-0 flex-col gap-[var(--hui-space-1)] @md:flex-row @md:items-start @md:gap-[var(--hui-space-2)]">
               <Joiner group={group} index={index} path={path} />
-              <div className="min-w-0 flex-1">
+              <div className="@container/rule min-w-0 @md:flex-1">
                 {child.kind === "condition" ? (
                   <ConditionRow condition={child} path={childPath(path, index)} onRemove={() => remove(index)} />
                 ) : (
@@ -254,7 +254,7 @@ function GroupBody({
           ))}
         </ul>
       )}
-      <div className="flex flex-wrap items-center gap-[var(--hui-space-1)] ps-[calc(3rem+var(--hui-space-2))]">
+      <div className="flex flex-wrap items-center gap-[var(--hui-space-1)] @md:ps-[calc(3rem+var(--hui-space-2))]">
         <Button
           variant="ghost"
           size="sm"
@@ -429,8 +429,8 @@ function ConditionRow({
       aria-label={labels.condition(path)}
       data-slot="query-builder-condition"
       className={cn(
-        "flex min-w-0 items-center gap-[var(--hui-space-1)] rounded-[var(--hui-radius-2)] border-[0.5px] border-[var(--hui-color-border-field,var(--hui-color-border-base-tertiary))] bg-[var(--hui-color-background-field,var(--hui-color-background-base-primary))] p-[2px]",
-        rowHeight,
+        "grid grid-cols-[minmax(0,1fr)_auto] @min-[26rem]/rule:flex min-w-0 items-center gap-[var(--hui-space-1)] rounded-[var(--hui-radius-2)] border-[0.5px] border-[var(--hui-color-border-field,var(--hui-color-border-base-tertiary))] bg-[var(--hui-color-background-field,var(--hui-color-background-base-primary))] p-[2px]",
+        "@min-[26rem]/rule:h-[calc(var(--hui-control-height-sm,var(--hui-space-8))+5px)]",
       )}
     >
       <Select
@@ -452,7 +452,7 @@ function ConditionRow({
           size="sm"
           variant="text"
           aria-label={labels.field(path)}
-          className={cn(segment, "w-auto max-w-[11rem] shrink-0 gap-[var(--hui-space-2)] font-medium")}
+          className={cn(segment, "w-full min-w-0 @min-[26rem]/rule:w-auto @min-[26rem]/rule:max-w-[11rem] gap-[var(--hui-space-2)] font-medium")}
           ref={focusMark(condition.id)}
         >
           <SelectValue />
@@ -470,7 +470,7 @@ function ConditionRow({
           aria-label={`${labels.operator(path)}: ${operatorItems[0].label}`}
           role="note"
           className={cn(
-            "flex shrink-0 items-center px-[var(--hui-space-2)] whitespace-nowrap text-[var(--hui-color-foreground-base-secondary)]",
+            "col-span-full flex min-w-0 items-center px-[var(--hui-field-padding-inline,var(--hui-space-3))] py-1 @min-[26rem]/rule:px-[var(--hui-space-2)] text-[var(--hui-color-foreground-base-secondary)]",
             smallText,
           )}
         >
@@ -495,7 +495,7 @@ function ConditionRow({
             size="sm"
             variant="text"
             aria-label={labels.operator(path)}
-            className={cn(segment, "w-auto shrink-0 gap-[var(--hui-space-2)] text-[var(--hui-color-foreground-base-secondary)]", smallText)}
+            className={cn(segment, "col-span-full w-full min-w-0 @min-[26rem]/rule:w-auto gap-[var(--hui-space-2)] text-[var(--hui-color-foreground-base-secondary)]", smallText)}
           >
             <SelectValue />
           </SelectTrigger>
@@ -511,17 +511,17 @@ function ConditionRow({
       {field && !isValuelessOperator(condition.operator) ? (
         <>
           <SegmentDivider />
-          <div className="min-w-0 flex-1">
+          <div className="col-span-full min-w-0 flex-1 border-t border-[var(--hui-color-border-base-primary)] @min-[26rem]/rule:border-0">
             <ValueEditor field={field} condition={condition} path={path} onChange={(value) => update({ value })} />
           </div>
         </>
       ) : (
-        <span className="flex-1" />
+        <span className="hidden flex-1 @min-[26rem]/rule:block" />
       )}
       <Button
         variant="ghost"
         size="icon-sm"
-        className={cn(segment, "aspect-square shrink-0 p-0 text-[var(--hui-color-foreground-base-secondary)] hover:text-[var(--hui-color-foreground-base-primary)]")}
+        className={cn(segment, "col-start-2 row-start-1 aspect-square shrink-0 p-0 text-[var(--hui-color-foreground-base-secondary)] hover:text-[var(--hui-color-foreground-base-primary)]")}
         aria-label={labels.removeCondition(path)}
         disabled={disabled}
         onClick={onRemove}

@@ -3,7 +3,7 @@
 import React, { useMemo } from "react";
 import { usePrefersReducedMotion } from "./use-prefers-reduced-motion";
 import { GLSL_NOISE, parseHexColor, prepareColorList, useFullscreenShader } from "./use-fullscreen-shader";
-import { ShaderContainerStyle, shaderClass } from "./shader-container";
+import { ShaderContainerStyle, shaderClass, shaderFallback } from "./shader-container";
 
 export interface SmokeRingProps {
   /** One to five colors, from the dense core of the smoke to its thin edges. */
@@ -93,7 +93,7 @@ void main() {
   float drift = exp(-abs(d) * 0.7) * smoothstep(0.45, 0.9, w) * uTurbulence * 0.55;
   float density = clamp((core + drift) * 0.9, 0.0, 1.0);
 
-  float glow = uInnerGlow * 0.4 * smoothstep(ringRadius, ringRadius * 0.15, r) * (0.75 + 0.25 * w);
+  float glow = uInnerGlow * 0.4 * (1.0 - smoothstep(ringRadius * 0.15, ringRadius, r)) * (0.75 + 0.25 * w);
 
   // Color follows density: thin smoke takes the last color, the densest the first.
   vec3 smoke = ramp(pow(density, 1.8));
@@ -147,6 +147,12 @@ const SmokeRing: React.FC<SmokeRingProps> = ({
     startTime: 6,
   });
 
+  const palette = colors.length ? colors : DEFAULT_COLORS;
+  const first = palette[0];
+  const middle = palette[Math.floor(palette.length / 2)];
+  const last = palette[palette.length - 1];
+  const still = shaderFallback(`radial-gradient(circle closest-side, transparent 36%, ${last} 47%, ${first} 50%, ${middle} 53%, transparent 64%), ${colorBack ?? "transparent"}`);
+
   return (
     <>
       <ShaderContainerStyle />
@@ -154,7 +160,8 @@ const SmokeRing: React.FC<SmokeRingProps> = ({
         aria-hidden="true"
         ref={containerRef}
         className={shaderClass(className)}
-        style={{ overflow: "hidden" }}
+        data-fallback=""
+        style={{ ...still, overflow: "hidden" }}
       />
     </>
   );

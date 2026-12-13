@@ -40,7 +40,7 @@ export function DiskTreemap() {
           {sum(data)}
           <span className="text-muted-foreground ml-1 text-base font-light">GB</span>
         </span>
-        <span className="flex shrink-0 items-center gap-2 text-sm font-medium text-[#E43861]">
+        <span className="flex shrink-0 items-center gap-2 text-sm font-medium text-rose-700 dark:text-rose-400">
           <span aria-hidden className="size-2.5 rounded-[3px] bg-[#E43861]" />
           {sum(data.filter(({ name }) => CLEARABLE.has(name)))} GB can be cleared
         </span>

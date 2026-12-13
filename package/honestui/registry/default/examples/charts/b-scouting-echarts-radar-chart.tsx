@@ -24,7 +24,7 @@ export function ScoutingRadarChart() {
       <div className="flex items-start justify-between gap-4">
         <div className="flex flex-col gap-0.5">
           <span className="text-muted-foreground text-[10px] tracking-wide uppercase">Scouting</span>
-          <span className="text-primary text-base leading-tight font-medium tracking-tight sm:text-xl">
+          <span className="text-primary text-base leading-tight font-semibold tracking-tight sm:text-xl">
             Central midfielder, 24
           </span>
         </div>

@@ -52,7 +52,7 @@ export default function CardStackDemo() {
               {initials(item.name)}
             </span>
             <span className="flex flex-col">
-              <span className="text-sm font-medium text-foreground">{item.name}</span>
+              <span className="text-sm font-semibold text-foreground">{item.name}</span>
               <span className="text-xs text-muted-foreground">{item.role}</span>
             </span>
           </figcaption>

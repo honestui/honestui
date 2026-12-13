@@ -19,7 +19,7 @@ import { Toggle, ToggleGroup } from "../../components/ui/toggle.js"
 // The filters sit in the plate's top bar, so they read as the table's own
 // tabs; the header row sits on the plate, set apart by type and a hairline.
 const tableFrame =
-  "overflow-hidden rounded-[var(--hui-radius-4)] border-[0.5px] border-[var(--hui-color-border-base-primary)] bg-[var(--hui-color-background-base-primary)] shadow-[var(--hui-shadow-feather)] [&_th]:h-10 [&_th]:text-[var(--hui-color-foreground-base-secondary)]! [&_td]:h-11 [&_td]:text-[var(--hui-color-foreground-base-primary)] [&_td]:[overflow-wrap:break-word] [&_tbody>tr:last-child>td]:border-b-0"
+  "overflow-hidden rounded-[var(--hui-radius-4)] border-[0.5px] border-[var(--hui-color-border-base-secondary)] bg-[var(--hui-color-background-panel,var(--hui-color-background-base-primary))] shadow-[var(--hui-shadow-feather)] [&_th]:h-10 [&_th]:text-[var(--hui-color-foreground-base-secondary)]! [&_td]:h-11 [&_td]:text-[var(--hui-color-foreground-base-primary)] [&_td]:[overflow-wrap:break-word] [&_tbody>tr:last-child>td]:border-b-0"
 
 export type FilterTableColumn<Row> = {
   id: string
@@ -118,7 +118,7 @@ function FilterTable<Row>({
   }, [activeValue])
 
   return (
-    <div data-slot="filter-table" className={cn("flex w-full min-w-0 flex-col", tableFrame, className)}>
+    <div data-hui-ai="" data-slot="filter-table" className={cn("flex w-full min-w-0 flex-col", tableFrame, className)}>
       {/* Scrolls sideways on narrow screens instead of wrapping above the table.
           A fade at the end edge shows more filters are out of view; set
           --filter-table-surface when the table sits on another surface. It follows

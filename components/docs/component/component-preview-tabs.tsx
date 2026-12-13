@@ -85,7 +85,7 @@ export function ComponentPreviewTabs({
                       : // The frame grows with the demo up to a cap, then scrolls,
                         // so a slightly tall demo is not cut at the bottom edge.
                         cn(
-                          "no-scrollbar grid max-h-[35rem] w-full overflow-auto",
+                          "no-scrollbar grid max-h-[35rem] grid-cols-1 w-full overflow-auto",
                           !previewClassName?.includes("min-h-") && "min-h-80",
                         ),
                     previewClassName,
@@ -94,14 +94,14 @@ export function ComponentPreviewTabs({
                 >
                   <div
                     className={cn(
-                      "preview w-full [&>svg]:select-none",
-                      !playground && "grid",
+                      "preview w-full min-w-0 [&>svg]:select-none",
+                      !playground && "grid grid-cols-1",
                     )}
                     data-slot="preview"
                   >
                     <LazyMount
                       className={cn(
-                        "grid size-full justify-items-center",
+                        "grid size-full min-w-0 grid-cols-1 justify-items-center",
                         !playground && "p-4 sm:p-6",
                         !playground && align === "center" && "items-center",
                         !playground && align === "start" && "items-start",
@@ -109,6 +109,7 @@ export function ComponentPreviewTabs({
                       )}
                       fallback={
                         <div
+                          data-preview-fallback=""
                           className={cn(
                             "flex min-h-full w-full items-center justify-center",
                             playground ? "h-64 sm:h-90" : "h-full",

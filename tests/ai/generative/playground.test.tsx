@@ -3,6 +3,8 @@ import * as React from "react";
 import { createRoot } from "react-dom/client";
 import { afterEach, expect, it, vi } from "vitest";
 
+import { Playground } from "@/components/docs/ai/playground/playground";
+
 (
   globalThis as unknown as { IS_REACT_ACT_ENVIRONMENT: boolean }
 ).IS_REACT_ACT_ENVIRONMENT = true;
@@ -30,11 +32,8 @@ it.each([
       "data: [DONE]\n\n",
     { headers: { "Content-Type": "text/event-stream" } },
   );
-  // The transport keeps the fetch it finds when the module loads.
+  // fetchLLM binds fetch when Playground creates the transport during render.
   vi.stubGlobal("fetch", server);
-  const { Playground } = await import(
-    "@/components/docs/ai/playground/playground"
-  );
 
   const container = document.createElement("div");
   document.body.append(container);
@@ -84,5 +83,4 @@ it.each([
     expect(input.value).toBe("Hello");
   }
   await React.act(async () => root.unmount());
-  // The first run imports the whole playground cold, which can pass 5s on a busy machine.
 }, 20_000);

@@ -5,6 +5,7 @@ import {
   tooltipBaseOption,
   tooltipIndicatorHtml,
   tooltipRow,
+  ChartCanvas,
   tooltipShell,
   type TooltipPosition,
   type TooltipRoundness,
@@ -29,6 +30,7 @@ import {
 } from "echarts/components";
 import {
   buildChartCss,
+  observeChartTheme,
   colorVar,
   flattenColor,
   normalizeColor,
@@ -66,7 +68,6 @@ import {
   dataQualityAriaSummary,
   dataQualityKeys,
   DataStatusKey,
-  noValueHtml,
   isQualityRunId,
   missingMarkerSeries,
   qualityRunId,
@@ -182,7 +183,7 @@ type ArrayItem<T> = T extends readonly (infer U)[] ? U : T;
 type XAxisOption = ArrayItem<NonNullable<EChartsOption["xAxis"]>>;
 type YAxisOption = ArrayItem<NonNullable<EChartsOption["yAxis"]>>;
 
-const STROKE_WIDTH = 0.8; 
+const STROKE_WIDTH = 1.75;
 const LOADING_ANIMATION_DURATION = 2000; 
 const REVEAL_DURATION = 1000; 
 
@@ -197,7 +198,7 @@ const GLOW_LAYERS: { width: number; opacity: number; blur: number; symbolPad: nu
   { width: 2, opacity: 0.22, blur: 42, symbolPad: 16 },
 ];
 
-const GRID_LINE_OPACITY = 1; 
+const GRID_LINE_OPACITY = 0.78;
 const AXIS_POINTER_OPACITY = 1; 
 
 const LOADING_STROKE_OPACITY = 0.5; 
@@ -752,7 +753,7 @@ function buildMainAxes(ctx: OptionBuildContext): { xAxis: XAxisOption; yAxis: YA
     name: isLoading ? undefined : xAxisSlot.label,
     nameLocation: "middle",
     nameGap: 30,
-    nameTextStyle: { color: axisLabelColor, fontSize: 10 },
+    nameTextStyle: { color: axisLabelColor, fontSize: 11 },
     axisLine: { show: false },
 
     axisTick: {
@@ -766,8 +767,12 @@ function buildMainAxes(ctx: OptionBuildContext): { xAxis: XAxisOption; yAxis: YA
     axisLabel: {
       show: !isLoading && xAxisSlot.present,
       color: axisLabelColor,
-      fontSize: 10,
+      fontSize: 11,
       margin: 8,
+      // End ticks sit on the plot boundary. Keep wide labels inside the canvas.
+      alignMinLabel: "left",
+      alignMaxLabel: "right",
+      hideOverlap: true,
       formatter: xTickFormatter
         ? (value: string, index: number) => xTickFormatter(value, index)
         : undefined,
@@ -783,7 +788,7 @@ function buildMainAxes(ctx: OptionBuildContext): { xAxis: XAxisOption; yAxis: YA
     name: isLoading ? undefined : yAxisSlot.label,
     nameLocation: "middle",
     nameGap: 38,
-    nameTextStyle: { color: axisLabelColor, fontSize: 10 },
+    nameTextStyle: { color: axisLabelColor, fontSize: 11 },
     axisLine: { show: false },
 
     axisTick: {
@@ -800,7 +805,7 @@ function buildMainAxes(ctx: OptionBuildContext): { xAxis: XAxisOption; yAxis: YA
 
       show: yAxisSlot.present && !isLoading,
       color: axisLabelColor,
-      fontSize: 10,
+      fontSize: 11,
       margin: 8,
       formatter: yTickFormatter
         ? (value: number, index: number) => yTickFormatter(value, index)
@@ -873,7 +878,7 @@ function createTooltipFormatter(ctx: OptionBuildContext) {
             ? " opacity-30"
             : "";
         const value = !hasValue
-          ? noValueHtml(statusText)
+          ? statusText.noValueLabel
           : typeof p.value === "number"
             ? p.value.toLocaleString()
             : String(p.value);
@@ -1896,7 +1901,7 @@ export function LineChart<TData extends Record<string, unknown>>({
 
   const effectiveAnimation = lines[0]?.animationType ?? animationType;
 
-  const css = useMemo(() => buildChartCss(chartId, config), [chartId, config]);
+  const css = useMemo(() => buildChartCss(chartId, config, "18rem"), [chartId, config]);
 
   const hasSelection = selectedDataKey !== null;
 
@@ -2133,13 +2138,7 @@ export function LineChart<TData extends Record<string, unknown>>({
     });
     resizeObserver.observe(mount);
 
-    const themeObserver = new MutationObserver(() => {
-      liveRef.current.repush();
-    });
-    themeObserver.observe(document.documentElement, {
-      attributes: true,
-      attributeFilter: ["class"],
-    });
+    const themeObserver = observeChartTheme(mount, () => liveRef.current.repush());
 
     chart.on("click", (params) => {
       const { clickableKeys: clickable } = liveRef.current.handlers;
@@ -2396,7 +2395,7 @@ export function LineChart<TData extends Record<string, unknown>>({
 
   useEffect(() => {
     const chart = echartsRef.current;
-    if (!chart || isLoading) return;
+    if (!chart || isLoading || shouldReduceMotion) return;
     const animatedKeys = lines
 
       .filter(
@@ -2429,11 +2428,11 @@ export function LineChart<TData extends Record<string, unknown>>({
       if (delayTimer !== undefined) clearTimeout(delayTimer);
       cancelAnimationFrame(raf);
     };
-  }, [lines, hasSelection, isLoading]);
+  }, [lines, hasSelection, isLoading, shouldReduceMotion]);
 
   useEffect(() => {
     const chart = echartsRef.current;
-    if (!chart || !isLoading) return;
+    if (!chart || !isLoading || shouldReduceMotion) return;
 
     let raf = 0;
     let lastPhase = 0;
@@ -2481,7 +2480,7 @@ export function LineChart<TData extends Record<string, unknown>>({
     };
     raf = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(raf);
-  }, [isLoading, loadingPoints, loadingData]);
+  }, [isLoading, loadingPoints, loadingData, shouldReduceMotion]);
 
   const legendStyle: CSSProperties = {
     position: "absolute",
@@ -2509,7 +2508,7 @@ export function LineChart<TData extends Record<string, unknown>>({
   return (
     <div
       ref={containerRef}
-      data-chart={chartId}
+      data-hui-chart="line-chart" data-chart={chartId}
       className={`relative flex flex-col text-xs ${className ?? ""}`}
       aria-busy={isLoading}
     >
@@ -2518,12 +2517,14 @@ export function LineChart<TData extends Record<string, unknown>>({
 
       {statusKeyOnTop && statusKey}
 
-      <div
-        className="relative min-h-0 w-full flex-1"
-        role="img"
-        aria-label={ariaLabel ?? defaultAriaLabel}
-      >
-        <div ref={mountRef} className="h-full min-h-0 w-full" />
+      <div className="relative min-h-0 w-full flex-1">
+        <ChartCanvas
+          mountRef={mountRef}
+          chartRef={echartsRef}
+          label={ariaLabel ?? defaultAriaLabel}
+          count={tooltipSlot.present && !isLoading ? data.length : 0}
+          range={() => liveRef.current.brushRange}
+        />
       </div>
 
       {!statusKeyOnTop && statusKey}
@@ -2562,11 +2563,11 @@ export function LineChart<TData extends Record<string, unknown>>({
             initial={shouldReduceMotion ? false : { opacity: 0, scale: 0.92 }}
             animate={{ opacity: 1, scale: 1 }}
             transition={{ duration: 0.25, ease: "easeOut" }}
-            className="text-primary bg-background flex items-center justify-center gap-2 rounded-md border px-2 py-0.5 text-sm"
+            className="text-foreground bg-background flex items-center justify-center gap-2 rounded-full border border-border px-3.5 py-2 text-xs font-medium shadow-[var(--hui-shadow-soft,0_2px_6px_#0001)]"
           >
             <div
               aria-hidden
-              className={`border-border border-t-primary h-3 w-3 rounded-full border ${shouldReduceMotion ? "" : "animate-spin"}`}
+              className={`border-border border-t-[var(--hui-accent-9,currentColor)] size-3.5 rounded-full border-2 ${shouldReduceMotion ? "" : "animate-spin"}`}
             />
             <span>Loading</span>
           </motion.div>

@@ -1,4 +1,4 @@
-import { version as maplibreVersion } from "maplibre-gl/package.json";
+import maplibrePackage from "maplibre-gl/package.json";
 import type { GeocodedPlace, MapServices } from "@/registry/honest-ai/generative";
 
 /** Looks a place up through this site's server, which follows Nominatim's usage policy. */
@@ -23,7 +23,7 @@ const link =
 export const playgroundMapServices: MapServices = {
   geocode,
   // Copied from node_modules on install by scripts/copy-maplibre-worker.mjs.
-  workerUrl: `/vendor/maplibre-gl/${maplibreVersion}/maplibre-gl-worker.mjs`,
+  workerUrl: `/vendor/maplibre-gl/${maplibrePackage.version}/maplibre-gl-worker.mjs`,
   styles: {
     light: "https://tiles.openfreemap.org/styles/positron",
     dark: "https://tiles.openfreemap.org/styles/dark",

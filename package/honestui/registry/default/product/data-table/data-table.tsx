@@ -342,7 +342,7 @@ export function DataTable<TData>({
         className={cn(
           "w-full min-w-0",
           framed &&
-            "overflow-clip rounded-[var(--hui-radius-2)] border-[0.5px] border-[var(--hui-color-border-base-primary)]",
+            "overflow-clip rounded-[var(--hui-radius-3)] shadow-[var(--hui-shadow-soft)] border-[0.5px] border-[var(--hui-color-border-base-secondary)]",
         )}
       >
         {children ?? (
@@ -611,7 +611,7 @@ export function DataTableContent({ className }: { className?: string }) {
                   <TableCell
                     key={cell.id}
                     className={cn(
-                      "py-2.5",
+                      "py-2.5 [overflow-wrap:break-word]",
                       density === "compact" && "py-[var(--hui-space-2)]",
                       density === "comfortable" && "py-[var(--hui-space-4)]",
                       alignClass(meta.align),

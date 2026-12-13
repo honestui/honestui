@@ -1,5 +1,6 @@
 "use client";
 
+import { ShaderContainerStyle, ShaderStill } from "./shader-container";
 import React, { useRef } from "react";
 import { CORE_UNIFORMS, effectContainerClass, rgb, useCssColors, useEffectCanvas } from "./effect-canvas";
 import { GLSL_NOISE } from "./use-fullscreen-shader";
@@ -62,7 +63,7 @@ float fadeMask(vec2 uv) {
     vec2 edge = min(uv, 1.0 - uv);
     return smoothstep(0.0, 0.2, edge.x) * smoothstep(0.0, 0.2, edge.y);
   }
-  if (uFade < 3.5) return smoothstep(1.0, 0.25, uv.y);
+  if (uFade < 3.5) return (1.0 - smoothstep(0.25, 1.0, uv.y));
   return smoothstep(0.0, 0.75, uv.y);
 }
 
@@ -74,10 +75,15 @@ float signal(float line, float along, float axis, float t) {
   float b = hash12(vec2(line - 12.3, axis + 9.4));
   float direction = a < 0.5 ? -1.0 : 1.0;
   float period = max(uCell * (6.0 + floor(b * 8.0)), uSignalLength * 1.6);
-  float head = t * uCell * (1.5 + fract(a * 2.0) * 1.6) + b * period * 7.0;
+  // Stagger first-frame arrivals around the visible center. Long periods
+  // should not leave all pulses outside the viewport on a short grid.
+  float span = (axis < 1.5 ? uResolution.y : uResolution.x) / uPixelRatio;
+  float origin = span * (0.12 + a * 0.76) * direction;
+  float head = t * uCell * (1.5 + fract(a * 2.0) * 1.6) + origin;
   float behind = mod(head - along * direction, period);
   float tail = 1.0 - clamp(behind / max(uSignalLength, 1.0), 0.0, 1.0);
-  return tail * sqrt(tail);
+  // Taper the trail and add a short luminous pulse at the leading edge.
+  return tail * tail * 0.86 + 0.14 * smoothstep(0.89, 1.0, tail);
 }
 
 void main() {
@@ -98,8 +104,12 @@ void main() {
   vec2 trace = 1.0 - smoothstep(heavy * 0.5 - 0.5, heavy * 0.5 + 0.5, dist);
 
   float t = uTime * uSpeed;
-  float lit = max(trace.x * signal(line.x, p.y, 1.0, t), trace.y * signal(line.y, p.x, 2.0, t));
+  vec2 pulse = vec2(signal(line.x, p.y, 1.0, t), signal(line.y, p.x, 2.0, t));
+  float lit = max(trace.x * pulse.x, trace.y * pulse.y);
 
+  vec2 halo = exp(-dist * dist / (18.0 * dpr * dpr));
+  float glow = max(halo.x * pulse.x, halo.y * pulse.y);
+  lit = max(lit, glow * 0.24);
   float near = 0.0;
   if (uPointerStrength > 0.001) {
     near = 1.0 - smoothstep(0.0, max(uRadius * dpr, 1.0), distance(gl_FragCoord.xy, uPointer));
@@ -157,6 +167,11 @@ export function SignalGrid({
 
   return (
     <div ref={containerRef} className={effectContainerClass(className)} data-slot="signal-grid">
+      <ShaderContainerStyle />
+      <ShaderStill style={{
+        color, opacity,
+        background: `linear-gradient(currentColor 1px, transparent 1px) center / 100% ${cellSize}px, linear-gradient(90deg, currentColor 1px, transparent 1px) center / ${cellSize}px 100%`,
+      }} />
       {children ? <div className="relative z-10 size-full">{children}</div> : null}
     </div>
   );

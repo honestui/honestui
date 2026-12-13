@@ -51,7 +51,12 @@ test("the docs dock switches installation, examples, and Markdown and remembers 
   async function changeTabs(id: string) {
     const preview = page.locator(`[data-component-preview="tabs-demo"] [data-framework-preview="${id}"]`);
     await preview.getByRole("tab", { name: "Notifications" }).click();
-    await expect(preview.getByRole("tabpanel")).toHaveText("Which updates reach you, and where.");
+    const panel = preview.getByRole("tabpanel");
+    await expect(panel).toContainText("Weekly digest");
+    const digest = panel.getByRole("switch");
+    await expect(digest).toBeChecked();
+    await digest.press("Space");
+    await expect(digest).not.toBeChecked();
   }
   await changeTabs("html");
   for (const [id, name] of [["svelte", "Svelte"], ["angular", "Angular"], ["vue", "Vue"]]) {
@@ -1090,7 +1095,14 @@ for (const width of [390, 1280]) {
           await page.mouse.move(0, 0);
           states.push(await metrics());
           await next.click();
-          await expect(next).toBeHidden();
+          if (name === "mini") {
+            await expect(content.locator("[data-pagination-current]")).toHaveText("3");
+            await expect(next).toBeHidden();
+          } else {
+            await expect(next).toBeVisible();
+            await expect(next).toBeDisabled();
+            await expect(next).not.toHaveAttribute("href");
+          }
           const summary = name === "mini" ? "New billing page" : "Showing 7 to 7 of 7";
           await expect(content.getByText(summary, { exact: true })).toBeVisible();
           if (name === "results") await expect(content.getByText("INV-1042, Signal House")).toBeVisible();
@@ -2274,8 +2286,9 @@ test("portable resizable panels snap closed and remember their layout", async ({
   await expect(handle).toHaveAttribute("aria-valuenow", "0");
   await preview.getByRole("button", { name: "Show channels" }).click();
   await expect(handle).toHaveAttribute("aria-valuenow", "33");
+  // Wait for the expanded handle to settle and receive pointer events.
+  await handle.hover();
   const divider = (await handle.boundingBox())!;
-  await page.mouse.move(divider.x + divider.width / 2, divider.y + divider.height / 2);
   await page.mouse.down();
   await page.mouse.move(divider.x - 0.27 * (await preview.locator("hui-resizable-panel-group").boundingBox())!.width,
     divider.y + divider.height / 2, { steps: 10 });
@@ -2429,4 +2442,285 @@ test("portable charts retain configured icons, percentages, and localized tick s
   await expect(temperatures.locator("canvas")).toBeVisible();
   await temperatures.getByRole("tab", { name: "Code" }).click();
   await expect(temperatures.locator("pre")).toContainText('"suffix": "°C"');
+});
+
+for (const framework of ["React", "HTML"]) {
+  test(`${framework} multi-card carousel can back away from the last visible group in both directions`, async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.goto("/docs/components/carousel");
+    if (framework !== "React") await chooseFramework(page, framework);
+    const preview = await revealPreview(page, "carousel-multiple");
+    const region = preview.getByRole("region", { name: "Form templates" });
+    const viewport = region.locator('[data-slot="carousel-content"], .hui-carousel-content');
+    await expect(viewport).toHaveAttribute("tabindex", "0");
+    for (const dir of ["ltr", "rtl"]) {
+      await region.evaluate((element, direction) => { element.setAttribute("dir", direction); }, dir);
+      const position = () => viewport.evaluate((el) => Math.abs(el.scrollLeft));
+      const maximum = await viewport.evaluate((el) => el.scrollWidth - el.clientWidth);
+      expect(maximum).toBeGreaterThan(100);
+      await viewport.press("End");
+      await expect.poll(position).toBeGreaterThan(maximum - 2);
+      const next = region.getByRole("button", { name: /next/i });
+      await expect(next).toBeDisabled();
+      await viewport.press(dir === "ltr" ? "ArrowLeft" : "ArrowRight");
+      await expect.poll(position).toBeLessThan(maximum - 50);
+      await expect(next).toBeEnabled();
+      await viewport.press("Home");
+      await expect.poll(position).toBeLessThan(2);
+      await expect(viewport).toBeFocused();
+    }
+  });
+
+  test(`${framework} empty state displays and clears a local filename without losing focus`, async ({ page }) => {
+    await page.goto("/docs/components/empty");
+    if (framework !== "React") await chooseFramework(page, framework);
+    const preview = await revealPreview(page, "empty-demo");
+    const choose = preview.getByRole("button", { name: "Choose file" });
+    const clear = preview.getByRole("button", { name: "Clear" });
+    await expect(choose).toBeVisible();
+    await expect(clear).toBeHidden();
+    const picker = page.waitForEvent("filechooser");
+    await choose.click();
+    const name = "reference-".repeat(10) + ".pdf";
+    await (await picker).setFiles({ name, mimeType: "application/pdf", buffer: Buffer.from("test") });
+    await expect(preview.getByRole("status")).toHaveText(name);
+    expect(await preview.evaluate((el) => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1);
+    await clear.click();
+    await expect(choose).toBeFocused();
+    await expect(preview.getByRole("status")).toHaveText("No files selected");
+  });
+}
+
+for (const framework of ["React", "HTML"]) {
+  test(`${framework} profile editor commits saves, discards cancelled edits and fits narrow screens`, async ({ page }) => {
+    await page.setViewportSize({ width: 360, height: 760 });
+    await page.goto("/docs/components/dialog");
+    if (framework !== "React") await chooseFramework(page, framework);
+    const preview = await revealPreview(page, "dialog-demo");
+    const trigger = preview.getByRole("button", { name: "Open Dialog" });
+    const dialog = page.getByRole("dialog", { name: "Edit profile" });
+    const name = dialog.getByRole("textbox", { name: "Name", exact: true });
+    const save = dialog.getByRole("button", { name: "Save", exact: true });
+    await trigger.click();
+    await name.fill("Avery Rivers");
+    const formWidth = await name.evaluate(el => el.clientWidth);
+    expect(await save.evaluate(el => el.clientWidth)).toBeGreaterThanOrEqual(formWidth - 4);
+    await save.click();
+    await expect(dialog).toBeHidden();
+    await expect(preview.getByRole("status")).toContainText("Avery Rivers");
+    await trigger.click();
+    await expect(name).toHaveValue("Avery Rivers");
+    await name.fill("Uncommitted");
+    await dialog.getByRole("button", { name: "Cancel" }).click();
+    await expect(dialog).toBeHidden();
+    await trigger.click();
+    await expect(name).toHaveValue("Avery Rivers");
+  });
+
+  test(`${framework} progress can pause, resume and complete a second run`, async ({ page }) => {
+    await page.goto("/docs/components/progress");
+    if (framework !== "React") await chooseFramework(page, framework);
+    const preview = await revealPreview(page, "progress-demo");
+    const bar = preview.getByRole("progressbar");
+    await preview.getByRole("button", { name: "Start import" }).click();
+    await expect(bar).toHaveAttribute("aria-valuenow", /^[1-9]0$/);
+    await preview.getByRole("button", { name: "Pause" }).click();
+    const paused = await bar.getAttribute("aria-valuenow");
+    await expect(preview.getByText("Paused", { exact: true })).toBeVisible();
+    await page.waitForTimeout(500);
+    await expect(bar).toHaveAttribute("aria-valuenow", paused!);
+    await preview.getByRole("button", { name: "Resume" }).click();
+    await expect(bar).toHaveAttribute("aria-valuenow", "100", { timeout: 8000 });
+    await preview.getByRole("button", { name: "Run again" }).click();
+    await expect(bar).toHaveAttribute("aria-valuenow", "0");
+    await expect(preview.getByText("Import complete", { exact: true })).toBeVisible({ timeout: 8000 });
+  });
+}
+
+test.describe("Kanban on a phone", () => {
+  test.use({ hasTouch: true, viewport: { width: 360, height: 800 } });
+
+  test("swiping scrolls the board, dragging the grip reorders, and names fit", async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.goto("/docs/components/kanban-list");
+    const board = page.locator('[data-component-preview="kanban-list-kanban-demo"]');
+    await board.scrollIntoViewIfNeeded();
+    const scroller = board.locator(".kanban-list__scroller");
+    const ava = board.getByRole("button", { name: /^Ava/ });
+    await expect(ava).toBeVisible();
+    const touch = await page.context().newCDPSession(page);
+    const gesture = async (from: { x: number; y: number }, dx: number, dy: number) => {
+      for (let i = 0; i <= 10; ++i) {
+        await touch.send("Input.dispatchTouchEvent", {
+          type: i ? "touchMove" : "touchStart",
+          touchPoints: [{ x: from.x + dx * i / 10, y: from.y + dy * i / 10 }],
+        });
+      }
+      await touch.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+    };
+    const handle = ava.locator(".kanban-list__grip");
+    await expect(handle).toBeVisible();
+    const box = (await handle.boundingBox())!;
+    await gesture({ x: box.x + 17, y: box.y + 24 }, 0, 128);
+    await expect(board.locator(".kanban-list__live")).toHaveText(/Ava Rodriguez moved to To call, position 2/);
+    const card = (await ava.boundingBox())!;
+    await gesture({ x: card.x + card.width - 30, y: card.y + 22 }, -145, 0);
+    await expect.poll(() => scroller.evaluate(el => el.scrollLeft)).toBeGreaterThan(40);
+    await expect(board.locator(".kanban-list__live")).toHaveText(/position 2/);
+    const list = page.locator('[data-component-preview="kanban-list-list-demo"]');
+    await list.scrollIntoViewIfNeeded();
+    for (const preview of [board, list]) {
+      const names = preview.locator(".kanban-list__name");
+      await expect(names.first()).toBeVisible();
+      expect(await names.evaluateAll(items => items.every(el => el.scrollWidth <= el.clientWidth))).toBe(true);
+    }
+  });
+});
+
+for (const [slug, demo, slot] of [
+  ["components/carousel", "carousel-demo", "carousel-content"],
+  ["components/command", "command-demo", "command-content"],
+  ["components/scroll-area", "scroll-area-horizontal", "scroll-area-viewport"],
+  ["product/permission-matrix", "permission-matrix-demo", "permission-matrix-grid"],
+  ["ai/prompt-bar", "prompt-bar-attachments", "prompt-bar-attachments"],
+]) {
+  test(`${demo} lets the page scroll at its vertical boundary`, async ({ page }) => {
+    await page.goto(`/docs/${slug}`);
+    const frame = page.locator(`[data-component-preview="${demo}"]`);
+    await frame.scrollIntoViewIfNeeded();
+    const area = frame.locator(`[data-slot="${slot}"]`).first();
+    await expect(area).toBeVisible();
+    await area.evaluate(el => {
+      el.scrollIntoView({ block: "center", behavior: "instant" });
+      el.scrollTop = el.scrollHeight;
+    });
+    await area.hover();
+    const before = await page.evaluate(() => window.scrollY);
+    await page.mouse.wheel(0, 180);
+    await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(before);
+  });
+}
+
+for (const framework of ["React", "HTML"]) {
+  test(`${framework} resizable panels cancel a drag and keep collapsed content out of focus`, async ({ page }) => {
+    await page.goto("/docs/components/resizable");
+    if (framework === "HTML") await chooseFramework(page, framework);
+    const preview = await revealPreview(page, "resizable-collapsible");
+    const handle = preview.getByRole("separator", { name: "Resize channel list" });
+    const channels = preview.getByRole("navigation", { name: "Channels" });
+    await expect(handle).toHaveAttribute("aria-valuenow", "28");
+    await expect(channels).toBeVisible();
+    const divider = (await handle.boundingBox())!;
+    const initial = await page.evaluate(() => [document.body.style.cursor, document.body.style.userSelect]);
+    await page.mouse.move(divider.x + divider.width / 2, divider.y + divider.height / 2);
+    await page.mouse.down();
+    await page.mouse.move(divider.x + 44, divider.y + divider.height / 2, { steps: 5 });
+    await expect(handle).not.toHaveAttribute("aria-valuenow", "28");
+    await page.keyboard.press("Escape");
+    await expect(handle).toHaveAttribute("aria-valuenow", "28");
+    await expect(handle).not.toHaveAttribute("data-dragging");
+    expect(await page.evaluate(() => [document.body.style.cursor, document.body.style.userSelect])).toEqual(initial);
+    await page.mouse.up();
+    const content = preview.locator('nav[aria-label="Channels"]');
+    const canFocus = () => content.evaluate(element => {
+      element.tabIndex = 0;
+      element.focus();
+      return document.activeElement === element;
+    });
+    await handle.press("Enter");
+    await expect(handle).toHaveAttribute("aria-valuenow", "0");
+    expect(await canFocus()).toBe(false);
+    await handle.press("Enter");
+    await expect(channels).toBeVisible();
+    expect(await canFocus()).toBe(true);
+  });
+}
+
+test.describe("portable HTML demo interactions", () => {
+  async function openDemo(page: Page, name: string) {
+    await page.goto(`/docs/components/${name}`);
+    if (!(await frameworkTrigger(page).getAttribute("aria-label"))?.endsWith("HTML")) {
+      await chooseFramework(page, "HTML");
+    }
+    const demo = page.locator(`[data-component-preview="${name}-demo"] [data-framework-preview="html"]`);
+    await expect(demo).toBeVisible();
+    return demo;
+  }
+
+  test("actions update draft, crop and clipboard feedback", async ({ page, context }) => {
+    await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+    const actions = await openDemo(page, "button");
+    await actions.getByRole("button", { name: "Save draft" }).click();
+    await expect(actions.getByRole("status")).toHaveText("Draft saved");
+
+    const crop = await openDemo(page, "aspect-ratio");
+    const square = crop.getByRole("button", { name: "1:1" });
+    await square.click();
+    await expect(square).toHaveAttribute("aria-pressed", "true");
+    await expect(crop.locator(".hui-aspect-ratio")).toHaveCSS("aspect-ratio", "1 / 1");
+
+    const link = await openDemo(page, "tooltip");
+    await link.getByRole("button", { name: "Copy link" }).click();
+    await expect(link.getByRole("status")).toHaveText("Copied");
+    expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(page.url());
+  });
+
+  test("field feedback follows edits and keyboard changes", async ({ page }) => {
+    const email = await openDemo(page, "input");
+    const input = email.getByRole("textbox");
+    await input.fill("invalid");
+    await input.blur();
+    await expect(input).toHaveAttribute("aria-invalid", "true");
+    await input.fill("team@example.com");
+    await expect(input).toHaveAttribute("aria-invalid", "false");
+
+    const description = await openDemo(page, "textarea");
+    await description.getByRole("textbox").fill("Studio");
+    await expect(description.locator("[data-description-length]")).toHaveText("6 / 240");
+
+    const guests = await openDemo(page, "number-field");
+    await guests.locator("input:visible").press("ArrowUp");
+    await expect(guests.locator("output")).toHaveText("$144");
+
+    const slider = await openDemo(page, "slider");
+    await slider.getByRole("slider").press("ArrowRight");
+    await expect(slider.locator("[data-opacity-preview]")).toHaveCSS("opacity", "0.73");
+  });
+
+  test("playback menu preserves state between selections", async ({ page }) => {
+    const demo = await openDemo(page, "menu");
+    const trigger = demo.getByRole("button", { name: "Playback" });
+    for (const [action, state] of [["Play", "Playing"], ["Next", "Afterglow"], ["Pause", "Paused"]]) {
+      await trigger.click();
+      await page.getByRole("menuitem", { name: action, exact: true }).click();
+      await expect(demo.getByRole("status")).toContainText(state);
+    }
+  });
+});
+
+test("member roles stay on one line and actions remain in view at phone widths", async ({ page }) => {
+  await page.goto("/docs/components/table");
+  const preview = page.locator('[data-component-preview="table-user-roles"] [data-slot="preview"]');
+  for (const framework of ["React", "HTML"]) {
+    if (framework === "HTML") await chooseFramework(page, framework);
+    await preview.scrollIntoViewIfNeeded();
+    const content = framework === "React" ? preview : preview.locator('[data-framework-preview="html"]');
+    for (const width of [320, 360, 1440]) {
+      await page.setViewportSize({ width, height: 860 });
+      const table = content.getByRole("table", { name: "Workspace members" });
+      await expect(table.getByRole("button", { name: /Change role/ })).toHaveCount(3);
+      await expect(table.getByText("nora@acme.com", { exact: true }).filter({ visible: true })).toHaveCount(1);
+      await expect(table.getByRole("columnheader", { name: "Email" })).toHaveCount(width < 400 ? 0 : 1);
+      await expect.poll(() => table.evaluate((element) => {
+        const bounds = element.parentElement!.getBoundingClientRect();
+        const labels = [...element.querySelectorAll("[data-member-role]")];
+        const actions = [...element.querySelectorAll("button")];
+        return labels.length === 3 && labels.every(label => {
+          const range = document.createRange();
+          range.selectNodeContents(label);
+          return range.getClientRects().length === 1;
+        }) && actions.every(button => button.getBoundingClientRect().right <= bounds.right + 1);
+      })).toBe(true);
+    }
+  }
 });

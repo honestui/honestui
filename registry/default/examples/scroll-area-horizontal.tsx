@@ -11,12 +11,12 @@ export default function ScrollAreaHorizontal() {
   return (
     <ScrollArea
       orientation="horizontal"
-      className="max-w-md rounded-md border"
+      className="max-w-md rounded-xl border bg-background shadow-[var(--hui-shadow-soft)]"
     >
       <div className="flex w-max gap-3 p-4">
         {columns.map((column) => (
           <div key={column.title} className="w-44 shrink-0">
-            <h4 className="mb-2 text-sm font-medium">{column.title}</h4>
+            <h4 className="mb-2 text-sm font-semibold">{column.title}</h4>
             <ul className="grid gap-2">
               {column.tasks.map((task) => (
                 <li

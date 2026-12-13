@@ -142,7 +142,7 @@ function SheetPopup({
         data-slot="sheet-popup"
         data-close-button={showCloseButton ? "" : undefined}
         className={cn(
-          "fixed z-[var(--hui-z-index-portal)] flex h-[100dvh] max-h-[100dvh] flex-col gap-4 overflow-hidden border-[var(--hui-color-border-overlay)] bg-[var(--hui-color-background-overlay)] text-[var(--hui-color-foreground-base-primary)] shadow-[var(--hui-shadow-floating)] [transition:opacity_var(--hui-duration-drawer)_var(--hui-ease-drawer)] motion-safe:[transition:opacity_var(--hui-duration-drawer)_var(--hui-ease-drawer),translate_var(--hui-duration-drawer)_var(--hui-ease-drawer)] motion-safe:will-change-[translate] motion-reduce:[transition-duration:var(--hui-duration-fast)] motion-reduce:data-starting-style:opacity-0 motion-reduce:data-ending-style:opacity-0",
+          "fixed z-[var(--hui-z-index-portal)] flex h-[100dvh] max-h-[100dvh] flex-col gap-4 overflow-hidden border-[var(--hui-color-border-overlay)] bg-[var(--hui-color-background-overlay)] text-[var(--hui-color-foreground-base-primary)] shadow-[var(--hui-shadow-overlay,var(--hui-shadow-floating))] [transition:opacity_var(--hui-duration-drawer)_var(--hui-ease-drawer)] motion-safe:[transition:opacity_var(--hui-duration-drawer)_var(--hui-ease-drawer),translate_var(--hui-duration-drawer)_var(--hui-ease-drawer)] motion-safe:will-change-[translate] motion-reduce:[transition-duration:var(--hui-duration-fast)] motion-reduce:data-starting-style:opacity-0 motion-reduce:data-ending-style:opacity-0",
           side === "right" &&
             "inset-y-0 right-0 h-full w-[calc(100%-(--spacing(12)))] max-w-sm border-s-[0.5px] motion-safe:data-ending-style:translate-x-full motion-safe:data-starting-style:translate-x-full",
           side === "left" &&
@@ -189,7 +189,7 @@ function SheetFooter({ className, ...props }: React.ComponentProps<"div">) {
     <div
       data-slot="sheet-footer"
       className={cn(
-      "sticky bottom-0 z-1 mt-auto flex flex-col gap-2 bg-[var(--hui-color-background-overlay)] p-4 *:w-full sm:flex-row sm:justify-end sm:*:w-auto",
+      "sticky bottom-0 z-1 mt-auto flex flex-col gap-2 bg-[var(--hui-color-background-overlay)] p-4 pb-[max(1rem,env(safe-area-inset-bottom,0px))] *:w-full sm:flex-row sm:flex-wrap sm:justify-end sm:*:w-auto",
       className
     )}
       {...props}
@@ -201,7 +201,7 @@ function SheetTitle({ className, ...props }: SheetPrimitive.Title.Props) {
   return (
     <SheetPrimitive.Title
       data-slot="sheet-title"
-      className={cn("m-0 text-[var(--hui-color-foreground-base-primary)] [font-size:var(--hui-font-size-large)] [font-weight:var(--hui-font-weight-medium)] [letter-spacing:var(--hui-letter-spacing-large)] [line-height:var(--hui-line-height-large)]", className)}
+      className={cn("[overflow-wrap:anywhere] text-balance m-0 text-[var(--hui-color-foreground-base-primary)] [font-size:var(--hui-panel-title-size,18px)] [font-weight:var(--hui-font-weight-semibold)] [letter-spacing:-0.025em] [line-height:var(--hui-line-height-large)]", className)}
       {...props}
     />
   )
@@ -214,7 +214,7 @@ function SheetDescription({
   return (
     <SheetPrimitive.Description
       data-slot="sheet-description"
-      className={cn("[font-size:var(--hui-font-size-control,13px)] [line-height:var(--hui-line-height-regular)] text-[var(--hui-color-foreground-base-secondary)]", className)}
+      className={cn("[overflow-wrap:anywhere] text-pretty [font-size:var(--hui-font-size-control,13px)] [line-height:var(--hui-line-height-regular)] text-[var(--hui-color-foreground-base-secondary)]", className)}
       {...props}
     />
   )

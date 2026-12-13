@@ -181,7 +181,7 @@ const GO_TO = [
 /* ------------------------------------------------------------- Helpers */
 
 const TOKENS =
-  "[--canvas:#f5f5f6] [--page:#ffffff] [--menu:#ffffff] [--caution:#a85400] [--card:0_0_0_0.5px_rgb(0_0_0/0.06),0_1px_2px_rgb(0_0_0/0.03),0_16px_32px_-24px_rgb(0_0_0/0.12)] [--float:0_0_0_0.5px_rgb(0_0_0/0.09),0_2px_6px_rgb(0_0_0/0.05),0_24px_60px_-12px_rgb(0_0_0/0.3)] [--rule:rgb(0_0_0/0.08)] [--wash:#f5f5f6] [--sheet:#ffffff] [--sheet-edge:rgb(0_0_0/0.2)] [--sheet-line:rgb(0_0_0/0.15)] [--hover:color-mix(in_oklch,var(--hui-color-foreground-base-primary)_5%,var(--menu))] [--picked:color-mix(in_oklch,var(--hui-color-background-accent-emphasis)_8%,var(--page))] [--key:rgb(0_0_0/0.06)] [--bar:#1b1b1d] [--bar-ink:#ffffff] [--bar-dim:rgb(255_255_255/0.66)] [--bar-hover:rgb(255_255_255/0.1)] [--dim:0_0_0_200vmax_rgb(0_0_0/0.18)] dark:[--dim:0_0_0_200vmax_rgb(0_0_0/0.55)] dark:[--canvas:#0c0c0d] dark:[--page:#151516] dark:[--menu:#1c1c1e] dark:[--caution:#ffb454] dark:[--card:inset_0_0_0_0.5px_rgb(255_255_255/0.08)] dark:[--float:inset_0_0_0_0.5px_rgb(255_255_255/0.12),0_24px_60px_-12px_rgb(0_0_0/0.8)] dark:[--rule:rgb(255_255_255/0.09)] dark:[--wash:#252527] dark:[--sheet:#232325] dark:[--sheet-edge:rgb(255_255_255/0.24)] dark:[--sheet-line:rgb(255_255_255/0.18)] dark:[--hover:color-mix(in_oklch,var(--hui-color-foreground-base-primary)_7%,var(--menu))] dark:[--key:rgb(255_255_255/0.08)] dark:[--picked:color-mix(in_oklch,var(--hui-color-background-accent-emphasis)_16%,var(--page))] dark:[--bar:#2b2b2e]"
+  "[--canvas:#f5f5f6] [--page:#ffffff] [--menu:#ffffff] [--caution:#a85400] [--card:0_0_0_1px_rgb(15_23_42/0.08),0_2px_4px_rgb(15_23_42/0.04),0_16px_32px_-24px_rgb(15_23_42/0.18)] [--float:0_0_0_0.5px_rgb(0_0_0/0.09),0_2px_6px_rgb(0_0_0/0.05),0_16px_40px_-12px_rgb(0_0_0/0.28)] [--rule:rgb(0_0_0/0.08)] [--wash:#f5f5f6] [--sheet:#ffffff] [--sheet-edge:rgb(0_0_0/0.2)] [--sheet-line:rgb(0_0_0/0.15)] [--hover:color-mix(in_oklch,var(--hui-color-foreground-base-primary)_5%,var(--menu))] [--picked:color-mix(in_oklch,var(--hui-color-background-accent-emphasis)_8%,var(--page))] [--key:rgb(0_0_0/0.06)] [--bar:#1b1b1d] [--bar-ink:#ffffff] [--bar-dim:rgb(255_255_255/0.66)] [--bar-hover:rgb(255_255_255/0.1)] [--dim:0_0_0_200vmax_rgb(0_0_0/0.18)] dark:[--dim:0_0_0_200vmax_rgb(0_0_0/0.55)] dark:[--canvas:#0c0c0d] dark:[--page:#151516] dark:[--menu:#1c1c1e] dark:[--caution:#ffb454] dark:[--card:inset_0_0_0_1px_rgb(255_255_255/0.1),0_4px_12px_-4px_rgb(0_0_0/0.28)] dark:[--float:inset_0_0_0_0.5px_rgb(255_255_255/0.12),0_16px_40px_-12px_rgb(0_0_0/0.7)] dark:[--rule:rgb(255_255_255/0.09)] dark:[--wash:#252527] dark:[--sheet:#232325] dark:[--sheet-edge:rgb(255_255_255/0.24)] dark:[--sheet-line:rgb(255_255_255/0.18)] dark:[--hover:color-mix(in_oklch,var(--hui-color-foreground-base-primary)_7%,var(--menu))] dark:[--key:rgb(255_255_255/0.08)] dark:[--picked:color-mix(in_oklch,var(--hui-color-background-accent-emphasis)_16%,var(--page))] dark:[--bar:#2b2b2e]"
 
 const SECONDARY = "text-[13px] leading-5 text-[var(--hui-color-foreground-base-secondary)]"
 const FOCUS = "outline-none focus-visible:[outline:var(--hui-focus-ring)] focus-visible:outline-offset-[-2px]"
@@ -307,7 +307,7 @@ function DocMark({ kind, className }: { kind: string; className?: string }) {
         <rect fill="var(--sheet-line)" height="1.25" rx=".6" width="15" x="5.5" y="13.25" />
         <rect fill="var(--sheet-line)" height="1.25" rx=".6" width="9" x="5.5" y="16.5" />
       </svg>
-      <span className="absolute inset-x-0 bottom-[5px] text-center text-[8.5px] leading-none font-semibold tracking-[0.02em] text-[var(--hui-color-foreground-base-secondary)]">
+      <span className="absolute inset-x-0 bottom-1 text-center text-[10px] leading-none font-medium tracking-[-0.04em] text-[var(--hui-color-foreground-base-secondary)]">
         {kind}
       </span>
     </span>
@@ -382,7 +382,7 @@ function Keys({ keys, className }: { keys: string[]; className?: string }) {
       {keys.map((key, index) => (
         <kbd
           key={`${key}-${index}`}
-          className="flex h-5 min-w-5 items-center justify-center rounded-[5px] bg-[var(--key)] px-1 font-sans text-[12px] leading-none text-[var(--hui-color-foreground-base-secondary)]"
+          className="flex h-5 min-w-5 items-center justify-center rounded-[4px] bg-[var(--key)] px-1 font-sans text-[12px] leading-none text-[var(--hui-color-foreground-base-secondary)]"
         >
           {key}
         </kbd>
@@ -463,7 +463,7 @@ function PreviewPane({
           <DocMark kind={doc.kind} />
           <div className="min-w-0">
             <p className="text-[15px] leading-5 font-medium tracking-[-0.008em]">{doc.name}</p>
-            <p className={cn("mt-0.5", SECONDARY)}>
+            <p className={cn("mt-0.5 text-balance", SECONDARY)}>
               {late > 0 && <span className="text-[var(--caution)]">{plural(late, "day")} late · </span>}
               {statusLine(doc, today, me)}
             </p>
@@ -478,7 +478,7 @@ function PreviewPane({
               ["Owner", doc.owner === me ? "You" : doc.owner],
             ] as [string, React.ReactNode][]
           ).map(([label, value]) => (
-            <div key={label} className="flex items-center justify-between gap-3 border-b-[0.5px] border-[var(--rule)] py-1.5 text-[13px] leading-5">
+            <div key={label} className="flex items-center justify-between gap-3 border-b border-[var(--rule)] py-1.5 text-[13px] leading-5">
               <dt className="text-[var(--hui-color-foreground-base-secondary)]">{label}</dt>
               <dd className="truncate">{value}</dd>
             </div>
@@ -787,15 +787,15 @@ export function CommandPalette({
     list = (
       <>
         <CommandGroup className="gap-0.5 py-1">
-          <CommandLabel className="px-3 pt-1 pb-1.5 text-[12px] leading-4">Waiting on you</CommandLabel>
+          <CommandLabel className="px-3 pt-1 pb-1.5 text-[13px] leading-4">Waiting on you</CommandLabel>
           {mine.map(docItem)}
         </CommandGroup>
         <CommandGroup className="gap-0.5 py-1">
-          <CommandLabel className="px-3 pt-1 pb-1.5 text-[12px] leading-4">{browsing ? "Recent" : "Documents"}</CommandLabel>
+          <CommandLabel className="px-3 pt-1 pb-1.5 text-[13px] leading-4">{browsing ? "Recent" : "Documents"}</CommandLabel>
           {(browsing ? recent.slice(0, 2) : recent).map(docItem)}
         </CommandGroup>
         <CommandGroup className="gap-0.5 py-1">
-          <CommandLabel className="px-3 pt-1 pb-1.5 text-[12px] leading-4">{context.name}</CommandLabel>
+          <CommandLabel className="px-3 pt-1 pb-1.5 text-[13px] leading-4">{context.name}</CommandLabel>
           {yourTurn &&
             actionItem({
               value: "Approve",
@@ -834,8 +834,16 @@ export function CommandPalette({
             icon: <LinkIcon />,
             keys: [mod, "L"],
             preview: { type: "action", title: "Copy link", body: `recto.app/harrow/d/${context.id}. Anyone in Harrow Legal can open it.` },
-            onRun: () => {
-              void navigator.clipboard?.writeText(`https://recto.app/harrow/d/${context.id}`).catch(() => {})
+            onRun: async () => {
+              const url = `https://recto.app/harrow/d/${context.id}`
+              try {
+                await navigator.clipboard.writeText(url)
+              } catch {
+                setNotice({ text: `Copy manually: ${url}` })
+                setOpen(false)
+                reset()
+                return
+              }
               run("copy-link", "Link copied")
             },
           })}
@@ -850,7 +858,7 @@ export function CommandPalette({
         </CommandGroup>
         {!browsing && (
           <CommandGroup className="gap-0.5 py-1">
-            <CommandLabel className="px-3 pt-1 pb-1.5 text-[12px] leading-4">Go to</CommandLabel>
+            <CommandLabel className="px-3 pt-1 pb-1.5 text-[13px] leading-4">Go to</CommandLabel>
             {GO_TO.map((item) =>
               actionItem({
                 value: `Go to ${item.label}`,
@@ -867,7 +875,7 @@ export function CommandPalette({
   } else if (page === "stage") {
     list = (
       <CommandGroup className="gap-0.5 py-1">
-        <CommandLabel className="px-3 pt-1 pb-1.5 text-[12px] leading-4">Stages</CommandLabel>
+        <CommandLabel className="px-3 pt-1 pb-1.5 text-[13px] leading-4">Stages</CommandLabel>
         {STAGES.map((stage) => {
           previews.set(stage, { type: "stage", stage })
           return (
@@ -891,7 +899,7 @@ export function CommandPalette({
   } else {
     list = (
       <CommandGroup className="gap-0.5 py-1">
-        <CommandLabel className="px-3 pt-1 pb-1.5 text-[12px] leading-4">People in Harrow Legal</CommandLabel>
+        <CommandLabel className="px-3 pt-1 pb-1.5 text-[13px] leading-4">People in Harrow Legal</CommandLabel>
         {people.map((person) => {
           const value = `${person.name} ${person.role}`
           previews.set(value, { type: "person", person })
@@ -960,7 +968,7 @@ export function CommandPalette({
       </nav>
 
       <div className="flex h-12 shrink-0 items-center gap-2.5 px-4 lg:hidden">
-        <span aria-hidden="true" className="flex size-6 items-center justify-center rounded-[7px] bg-[var(--hui-color-foreground-base-primary)] text-[var(--page)]">
+        <span aria-hidden="true" className="flex size-6 items-center justify-center rounded-[6px] bg-[var(--hui-color-foreground-base-primary)] text-[var(--page)]">
           <svg className="size-[13px]" fill="none" viewBox="0 0 16 16">
             <path d="M4 2.25h5.25L12.5 5.5v7.25a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-9.5a1 1 0 0 1 1-1Z" stroke="currentColor" strokeLinejoin="round" strokeWidth="1.5" />
           </svg>
@@ -1054,7 +1062,7 @@ export function CommandPalette({
           {notice && !open ? (
             <div className="pointer-events-none absolute inset-x-0 bottom-6 z-10 flex justify-center px-4">
               <div className="pointer-events-auto flex max-w-full items-center gap-1 rounded-[14px] bg-[var(--bar)] p-1 ps-4 text-[var(--bar-ink)] shadow-[var(--float)] motion-safe:animate-in motion-safe:fade-in-0 motion-safe:slide-in-from-bottom-2 motion-safe:duration-200">
-                <span className="min-w-0 truncate py-1.5 pe-2 text-[13px] leading-5">{notice.text}</span>
+                <span className="min-w-0 select-text [overflow-wrap:anywhere] py-1.5 pe-2 text-[13px] leading-5">{notice.text}</span>
                 {notice.previous && (
                   <Button
                     variant="link"
@@ -1109,20 +1117,20 @@ export function CommandPalette({
           >
             {/* What the actions apply to, and the page you are on inside the menu. */}
             <div className="flex items-center gap-1.5 px-4 pt-3.5 text-[13px] leading-5">
-              <span className="flex h-6 min-w-0 items-center gap-1.5 rounded-[7px] bg-[var(--wash)] px-2 text-[var(--hui-color-foreground-base-secondary)]">
+              <span className="flex h-6 min-w-0 items-center gap-1.5 rounded-[6px] bg-[var(--wash)] px-2 text-[var(--hui-color-foreground-base-secondary)]">
                 <MiniMark className="h-[14px] w-3" />
                 <span className="truncate">{context.name}</span>
               </span>
               {pageLabel && (
                 <>
                   <span aria-hidden="true" className="text-[var(--hui-color-foreground-base-secondary)]">›</span>
-                  <span className="flex h-6 shrink-0 items-center gap-0.5 rounded-[7px] bg-[var(--wash)] ps-2 font-medium">
+                  <span className="flex h-6 shrink-0 items-center gap-0.5 rounded-[6px] bg-[var(--wash)] ps-2 font-medium">
                     {pageLabel}
                     <button
                       type="button"
                       onClick={reset}
                       aria-label={`Back from ${pageLabel}`}
-                      className={cn("flex size-6 cursor-pointer items-center justify-center rounded-[7px] text-[var(--hui-color-foreground-base-secondary)] hover:text-[var(--hui-color-foreground-base-primary)]", FOCUS)}
+                      className={cn("flex size-6 cursor-pointer items-center justify-center rounded-[6px] text-[var(--hui-color-foreground-base-secondary)] hover:text-[var(--hui-color-foreground-base-primary)]", FOCUS)}
                     >
                       <XIcon aria-hidden="true" className="size-3.5" />
                     </button>
@@ -1161,7 +1169,7 @@ export function CommandPalette({
                 <PreviewPane preview={preview} context={context} documents={documents} me={me} today={today} colors={colors} />
               </aside>
             </div>
-            <div className="flex shrink-0 items-center gap-4 border-t-[0.5px] border-[var(--rule)] px-4 py-2.5 text-[13px] leading-5 text-[var(--hui-color-foreground-base-secondary)] max-sm:hidden">
+            <div className="flex shrink-0 items-center gap-4 border-t border-[var(--rule)] px-4 py-2.5 text-[13px] leading-5 text-[var(--hui-color-foreground-base-secondary)] max-sm:hidden">
               <span className="flex items-center gap-1.5">
                 <Keys keys={["↑", "↓"]} />
                 Move
@@ -1174,11 +1182,6 @@ export function CommandPalette({
                 <span className="flex items-center gap-1.5">
                   <Keys keys={["⌫"]} />
                   Back
-                </span>
-              ) : yourTurn ? (
-                <span className="flex items-center gap-1.5">
-                  <Keys keys={[mod, "↵"]} />
-                  Approve
                 </span>
               ) : null}
               <span className="ms-auto flex items-center gap-1.5">

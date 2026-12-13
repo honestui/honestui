@@ -393,7 +393,7 @@ export function buildRegistryBase(
     },
     dependencies: [
       "@base-ui/react",
-      "@base-ui/react",
+      "honestui",
       "class-variance-authority",
       "clsx",
       "tailwind-merge",
@@ -411,6 +411,7 @@ export function buildRegistryBase(
     css: {
       ...buildFontImports(config),
       '@import "tw-animate-css"': {},
+      '@import "honestui/theme.css"': {},
       "@layer base": {
         "*": { "@apply border-border outline-ring/50": {} },
         body: { "@apply bg-background text-foreground": {} },

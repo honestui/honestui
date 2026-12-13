@@ -46,6 +46,30 @@ function curve(type: CurveType) {
 }
 
 const cases: Record<string, ReactNode> = {
+  names: (
+    <LineChart
+      data={[{ size: "Size <M> & above", count: 45 }, { size: "Other", count: 25 }]}
+      config={{ count: { label: "Returns & exchanges", colors: blue } }}
+      xDataKey="size"
+      animation={false}
+      className={fill}
+    >
+      <LineChart.Tooltip />
+      <LineChart.Line dataKey="count" />
+    </LineChart>
+  ),
+  scoped: (
+    <LineChart
+      data={days}
+      config={{ sales: { label: "Sales", colors: { light: ["#2563eb"], dark: ["#facc15"] } } }}
+      xDataKey="day"
+      animation={false}
+      className={fill}
+    >
+      <LineChart.Legend />
+      <LineChart.Line dataKey="sales" />
+    </LineChart>
+  ),
   icons: (
     <LineChart
       data={days}

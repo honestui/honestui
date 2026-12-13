@@ -35,9 +35,9 @@ function Thumbnails() {
           )}
         >
           <img
-            src={`https://picsum.photos/id/${photo.id}/240/180?grayscale`}
+            src={`https://picsum.photos/id/${photo.id}/240/180`}
             alt=""
-            className="aspect-[4/3] w-full bg-muted object-cover"
+            className="aspect-[4/3] w-full bg-muted object-cover shadow-[var(--hui-shadow-feather)]"
           />
         </button>
       ))}
@@ -52,9 +52,9 @@ export default function CarouselThumbnails() {
         {photos.map((photo) => (
           <CarouselItem key={photo.id} aria-label={photo.caption}>
             <img
-              src={`https://picsum.photos/id/${photo.id}/800/500?grayscale`}
+              src={`https://picsum.photos/id/${photo.id}/800/500`}
               alt={photo.alt}
-              className="aspect-[8/5] w-full rounded-[var(--hui-radius-3)] bg-muted object-cover"
+              className="aspect-[8/5] w-full rounded-[var(--hui-radius-3)] bg-muted object-cover shadow-[var(--hui-shadow-feather)]"
             />
           </CarouselItem>
         ))}

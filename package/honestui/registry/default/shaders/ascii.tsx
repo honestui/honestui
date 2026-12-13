@@ -1,5 +1,6 @@
 "use client";
 
+import { ShaderContainerStyle } from "./shader-container";
 import React, { useEffect, useRef, useState } from "react";
 import {
   CORE_UNIFORMS,
@@ -203,6 +204,7 @@ export function Ascii({
       className={effectContainerClass(className)}
       style={{ backgroundColor }}
     >
+      <ShaderContainerStyle />
       {src ? (
         <img
           src={src}

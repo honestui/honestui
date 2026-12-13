@@ -1050,6 +1050,8 @@ describe("sandboxed HTML visuals", () => {
     expect(frame.getAttribute("sandbox")).toBe("allow-scripts");
     expect(frame.getAttribute("title")).toBe("Handshake");
     const source = frame.getAttribute("srcdoc")!;
+    expect(source).toContain('frame.title = "Handshake"');
+    expect(source).toContain("Handshake</h1>");
     // The outer frame blocks the network and any navigation of the inner one.
     expect(source).toContain(`content="default-src 'none'; script-src 'unsafe-inline'`);
     expect(source).toContain("frame-src 'none'");

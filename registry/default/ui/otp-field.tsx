@@ -25,7 +25,7 @@ function OTPField({
         data-size={size}
         length={length}
         className={cn(
-          "flex w-fit items-center gap-[var(--hui-space-2)] data-disabled:cursor-not-allowed",
+          "flex w-fit max-w-full items-center gap-[var(--hui-space-2)] data-disabled:cursor-not-allowed",
           className
         )}
         {...props}
@@ -63,7 +63,7 @@ function OTPFieldInput({ className, ...props }: OTPFieldPrimitive.Input.Props) {
         // already marks the active slot, and a highlight block reads as noise.
         // !important beats an app's unlayered ::selection color rule.
         "selection:bg-transparent! selection:text-[var(--hui-color-foreground-base-primary)]!",
-        "aspect-square size-[var(--hui-density-control-height,36px)] min-w-0 rounded-[var(--hui-radius-2)] border-[0.5px] border-[var(--hui-color-border-field,var(--hui-color-border-base-tertiary))] bg-[var(--hui-color-background-field,var(--hui-color-background-base-primary))] p-0 text-center text-[var(--hui-color-foreground-base-primary)] tabular-nums caret-[var(--hui-color-border-accent-emphasis)] outline-none [font-size:var(--hui-font-size-regular)] [font-weight:var(--hui-font-weight-medium)] [line-height:var(--hui-line-height-regular)] motion-safe:[transition:var(--hui-transition-interactive)]",
+        "aspect-square size-[var(--hui-density-control-height,36px)] min-w-0 rounded-[var(--hui-radius-2)] border-[0.5px] border-[var(--hui-color-border-field,var(--hui-color-border-base-tertiary))] bg-[var(--hui-color-background-field,var(--hui-color-background-base-primary))] p-0 text-center [letter-spacing:0] shadow-[var(--hui-shadow-field)] focus:bg-[var(--hui-color-background-base-primary)] text-[var(--hui-color-foreground-base-primary)] tabular-nums caret-[var(--hui-color-border-accent-emphasis)] outline-none [font-size:max(var(--hui-entry-min-size,0px),var(--hui-font-size-regular))] [font-weight:var(--hui-font-weight-semibold)] [line-height:var(--hui-line-height-regular)] motion-safe:[transition:var(--hui-transition-interactive)]",
         "placeholder:text-[var(--hui-color-foreground-base-tertiary)]",
         "not-focus:not-data-disabled:not-data-invalid:not-aria-invalid:not-read-only:hover:border-[var(--hui-color-border-field-hover,var(--hui-color-border-field,var(--hui-color-border-base-tertiary)))]",
         "focus:z-1 focus:border-[var(--hui-color-border-accent-emphasis)] focus:outline-2 focus:outline-solid focus:outline-transparent focus:shadow-[var(--hui-focus-ring-field)] focus:outline-offset-[var(--hui-focus-ring-offset-inset-border)]",
@@ -71,9 +71,9 @@ function OTPFieldInput({ className, ...props }: OTPFieldPrimitive.Input.Props) {
         "read-only:bg-[var(--hui-color-background-base-secondary)] data-disabled:cursor-not-allowed data-disabled:border-[var(--hui-color-border-base-primary)] data-disabled:bg-[var(--hui-color-background-base-secondary)] data-disabled:text-[var(--hui-color-foreground-base-tertiary)]",
         "forced-colors:border-[CanvasText] forced-colors:focus:outline-[Highlight]",
         size === "sm" &&
-          "size-[var(--hui-control-height-sm,var(--hui-space-8))] [font-size:var(--hui-font-size-control,13px)] [line-height:var(--hui-line-height-control,16px)]",
+          "size-[var(--hui-control-height-sm,var(--hui-space-8))] [font-size:max(var(--hui-entry-min-size,0px),var(--hui-font-size-control,13px))] [line-height:var(--hui-line-height-control,16px)]",
         size === "lg" &&
-          "size-[var(--hui-control-height-lg,44px)] rounded-[var(--hui-radius-3)] [font-size:var(--hui-font-size-large)] [line-height:var(--hui-line-height-large)]",
+          "size-[var(--hui-control-height-lg,44px)] rounded-[var(--hui-radius-3)] [font-size:max(var(--hui-entry-min-size,0px),var(--hui-font-size-large))] [line-height:var(--hui-line-height-large)]",
         className
       )}
       {...props}

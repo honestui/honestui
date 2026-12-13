@@ -80,6 +80,13 @@ interface Invitee {
   valid: boolean
 }
 
+interface LinkSettings {
+  access: Access
+  linkRole: Role
+  expiry: Expiry
+  download: boolean
+}
+
 interface ShareDialogProps {
   documentTitle?: string
   /** The link Copy link puts on the clipboard. */
@@ -88,16 +95,17 @@ interface ShareDialogProps {
   /** Suggested as you type in the invite field. */
   teammates?: Teammate[]
   /** The workspace "Anyone at …" refers to, and how many people are in it. */
-  workspace?: { name: string; members: number }
+  workspace?: { name: string; members: number; domain?: string }
+  navigation?: Partial<Record<"overview" | "documents" | "team" | "settings", string>>
   defaultAccess?: Access
   /** Opens with the dialog showing. */
   defaultOpen?: boolean
   /** The date the block treats as today, for expiry and "since". */
   today?: string
   /** Called with the emails and role when you press Invite. */
-  onInvite?: (emails: string[], role: Role) => void
+  onInvite?: (emails: string[], role: Role) => void | Promise<void>
   /** Called when general access or the link settings change. */
-  onAccessChange?: (settings: { access: Access; linkRole: Role; expiry: Expiry; download: boolean }) => void
+  onAccessChange?: (settings: LinkSettings) => void | Promise<void>
   className?: string
 }
 
@@ -144,7 +152,7 @@ const WEEKDAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Frida
 
 /** Page-scoped colors, the same set the other Recto blocks use. The dialog renders outside, so it carries them too. */
 const TOKENS =
-  "[--canvas:#f5f5f6] [--page:#ffffff] [--caution:#a85400] [--card:0_0_0_0.5px_rgb(0_0_0/0.06),0_1px_2px_rgb(0_0_0/0.03),0_16px_32px_-24px_rgb(0_0_0/0.12)] [--rule:rgb(0_0_0/0.08)] [--rule-strong:rgb(0_0_0/0.22)] [--wash:#f5f5f6] [--tab:#ffffff] [--sheet:#ffffff] [--sheet-edge:rgb(0_0_0/0.2)] [--sheet-line:rgb(0_0_0/0.15)] [--caution-wash:color-mix(in_oklch,var(--caution)_8%,var(--wash))] dark:[--canvas:#0c0c0d] dark:[--page:#151516] dark:[--caution:#ffb454] dark:[--card:inset_0_0_0_0.5px_rgb(255_255_255/0.08)] dark:[--rule:rgb(255_255_255/0.09)] dark:[--rule-strong:rgb(255_255_255/0.28)] dark:[--wash:#29292c] dark:[--tab:#3a3a3e] dark:[--sheet:#1d1d1f] dark:[--sheet-edge:rgb(255_255_255/0.22)] dark:[--sheet-line:rgb(255_255_255/0.16)] dark:[--caution-wash:color-mix(in_oklch,var(--caution)_10%,var(--wash))]"
+  "[--canvas:#f5f5f6] [--page:#ffffff] [--caution:#a85400] [--card:0_0_0_1px_rgb(15_23_42/0.08),0_2px_4px_rgb(15_23_42/0.04),0_16px_32px_-24px_rgb(15_23_42/0.18)] [--rule:rgb(0_0_0/0.08)] [--rule-strong:rgb(0_0_0/0.22)] [--wash:#f5f5f6] [--tab:#ffffff] [--sheet:#ffffff] [--sheet-edge:rgb(0_0_0/0.2)] [--sheet-line:rgb(0_0_0/0.15)] [--caution-wash:color-mix(in_oklch,var(--caution)_8%,var(--wash))] dark:[--canvas:#0c0c0d] dark:[--page:#151516] dark:[--caution:#ffb454] dark:[--card:inset_0_0_0_1px_rgb(255_255_255/0.1),0_4px_12px_-4px_rgb(0_0_0/0.28)] dark:[--rule:rgb(255_255_255/0.09)] dark:[--rule-strong:rgb(255_255_255/0.28)] dark:[--wash:#29292c] dark:[--tab:#3a3a3e] dark:[--sheet:#1d1d1f] dark:[--sheet-edge:rgb(255_255_255/0.22)] dark:[--sheet-line:rgb(255_255_255/0.16)] dark:[--caution-wash:color-mix(in_oklch,var(--caution)_10%,var(--wash))]"
 
 const SECONDARY = "text-[13px] leading-5 text-[var(--hui-color-foreground-base-secondary)]"
 const MUTED = "text-[var(--hui-color-foreground-base-secondary)]"
@@ -179,9 +187,14 @@ function dayName(iso: string, today: string) {
   return shortDate(iso)
 }
 
+function belongsToWorkspace(email: string, workspace: NonNullable<ShareDialogProps["workspace"]>, people: SharePerson[]) {
+  const domain = workspace.domain ?? people.find((person) => person.you)?.email.split("@")[1]
+  return Boolean(domain && email.trim().toLowerCase().endsWith("@" + domain.trim().replace(/^@/, "").toLowerCase()))
+}
+
 const ACCESS: Record<Access, { label: string; short: string; icon: React.ComponentType<{ className?: string }> }> = {
   invited: { label: "Only people invited", short: "Invited", icon: LockIcon },
-  org: { label: "Harrow Legal", short: "Harrow", icon: BuildingIcon },
+  org: { label: "Workspace", short: "Team", icon: BuildingIcon },
   link: { label: "Anyone with the link", short: "Link", icon: GlobeIcon },
 }
 
@@ -235,10 +248,9 @@ function Reach({
 }: {
   access: Access
   people: SharePerson[]
-  workspace: { name: string; members: number }
+  workspace: NonNullable<ShareDialogProps["workspace"]>
 }) {
-  const domain = (people.find((person) => person.you)?.email ?? "").split("@")[1] ?? ""
-  const inside = people.filter((person) => domain && person.email.endsWith(`@${domain}`)).length
+  const inside = people.filter((person) => belongsToWorkspace(person.email, workspace, people)).length
   const outside = people.length - inside
   const members = Math.max(workspace.members, inside)
   const filled = access === "invited" ? inside : members
@@ -297,6 +309,7 @@ function RoleSelect({
   removable = false,
   quiet = false,
   lowercase = false,
+  disabled = false,
   className,
 }: {
   label: string
@@ -306,11 +319,13 @@ function RoleSelect({
   removable?: boolean
   quiet?: boolean
   lowercase?: boolean
+  disabled?: boolean
   className?: string
 }) {
   const text = (role: Role) => (lowercase ? ROLE_LABEL[role].replace("Can ", "") : ROLE_LABEL[role])
   return (
     <Select
+      disabled={disabled}
       items={[...roles.map((role) => ({ value: role, label: text(role) })), ...(removable ? [{ value: "remove", label: "Remove access" }] : [])]}
       value={value}
       onValueChange={(next) => next && onChange(next)}
@@ -358,6 +373,7 @@ export function ShareDialog({
   people: initialPeople = DEFAULT_PEOPLE,
   teammates = DEFAULT_TEAMMATES,
   workspace = { name: "Harrow Legal", members: 9 },
+  navigation,
   defaultAccess = "org",
   defaultOpen = true,
   today = "2026-12-07",
@@ -374,56 +390,76 @@ export function ShareDialog({
   const [people, setPeople] = React.useState(initialPeople)
   const [chips, setChips] = React.useState<Invitee[]>([])
   const [query, setQuery] = React.useState("")
+  const [inviting, setInviting] = React.useState(false)
+  const [inviteFailed, setInviteFailed] = React.useState(false)
   const [inviteRole, setInviteRole] = React.useState<Role>("comment")
-  const [access, setAccess] = React.useState<Access>(defaultAccess)
-  const [linkRole, setLinkRole] = React.useState<Role>("view")
-  const [expiry, setExpiry] = React.useState<Expiry>("never")
-  const [download, setDownload] = React.useState(false)
+  const [settings, setSettings] = React.useState<LinkSettings>({
+    access: defaultAccess,
+    linkRole: "view",
+    expiry: defaultAccess === "link" ? "7" : "never",
+    download: false,
+  })
+  const { access, linkRole, expiry, download } = settings
+  const [saving, setSaving] = React.useState(false)
+  const [accessFailed, setAccessFailed] = React.useState(false)
+  const copyAttempt = React.useRef(0)
+  const [manual, setManual] = React.useState(false)
+  const manualLink = React.useRef<HTMLInputElement>(null)
   const [copied, setCopied] = React.useState(false)
   const [status, setStatus] = React.useState("")
 
   /* Inviting */
 
-  const taken = new Set([...people.map((person) => person.email), ...chips.map((chip) => chip.value)])
+  const taken = new Set([...people.map((person) => person.email), ...chips.map((chip) => chip.value)].map((value) => value.trim().toLowerCase()))
   const needle = query.trim().toLocaleLowerCase()
   const suggestions: Invitee[] = teammates
-    .filter((mate) => !taken.has(mate.email))
+    .filter((mate) => !taken.has(mate.email.toLowerCase()))
     .filter((mate) => !needle || `${mate.name} ${mate.email} ${mate.team}`.toLocaleLowerCase().includes(needle))
     .map((mate) => ({ value: mate.email, label: mate.name, name: mate.name, color: mate.color, valid: true }))
   // Whatever you type can become a chip, so it is always one of the options.
   const typed: Invitee[] =
     needle &&
     (needle.includes("@") || suggestions.length === 0) &&
-    !suggestions.some((item) => item.value === needle) &&
+    !suggestions.some((item) => item.value.toLowerCase() === needle) &&
     !taken.has(needle)
       ? [{ value: needle, label: needle, valid: EMAIL.test(needle) }]
       : []
   const items = needle.includes("@") ? [...typed, ...suggestions] : [...suggestions, ...typed]
 
   const invalid = chips.filter((chip) => !chip.valid)
-  const canInvite = chips.length > 0 && invalid.length === 0
-  const outside = chips.filter((chip) => chip.valid && !chip.value.endsWith("@harrow.co"))
+  const canInvite = !inviting && chips.length > 0 && invalid.length === 0
+  const outside = chips.filter((chip) => chip.valid && !belongsToWorkspace(chip.value, workspace, people))
 
   const addTexts = (texts: string[]) => {
     const next = [...chips]
     for (const raw of texts) {
       const text = raw.trim().toLocaleLowerCase()
-      if (!text || next.some((chip) => chip.value === text) || people.some((person) => person.email === text)) continue
-      const mate = teammates.find((item) => item.email === text)
+      if (!text || next.some((chip) => chip.value.toLowerCase() === text) || people.some((person) => person.email.toLowerCase() === text)) continue
+      const mate = teammates.find((item) => item.email.toLowerCase() === text)
       next.push({ value: text, label: mate?.name ?? text, name: mate?.name, color: mate?.color, valid: EMAIL.test(text) })
     }
+    setInviteFailed(false)
     setChips(next)
     setQuery("")
   }
 
-  const invite = () => {
+  const invite = async () => {
     if (!canInvite) return
+    setInviting(true)
+    setInviteFailed(false)
+    try {
+      await onInvite?.(chips.map((chip) => chip.value), inviteRole)
+    } catch {
+      setInviteFailed(true)
+      return
+    } finally {
+      setInviting(false)
+    }
     setPeople((current) => [
       ...current,
       ...chips.map((chip) => ({ email: chip.value, name: chip.name, color: chip.color, role: inviteRole, pending: true })),
     ])
     setStatus(`Invited ${chips.length === 1 ? chips[0].label : `${chips.length} people`}. They ${ROLE_LABEL[inviteRole].toLowerCase()}.`)
-    onInvite?.(chips.map((chip) => chip.value), inviteRole)
     setChips([])
   }
 
@@ -447,26 +483,27 @@ export function ShareDialog({
 
   /* General access and the link */
 
-  const settingsRef = React.useRef({ access, linkRole, expiry, download })
-  React.useEffect(() => {
-    const previous = settingsRef.current
-    const next = { access, linkRole, expiry, download }
-    if (
-      previous.access !== access ||
-      previous.linkRole !== linkRole ||
-      previous.expiry !== expiry ||
-      previous.download !== download
-    ) {
-      settingsRef.current = next
-      onAccessChange?.(next)
-    }
-  }, [access, linkRole, expiry, download, onAccessChange])
-
-  function chooseAccess(next: Access) {
-    setAccess(next)
-    // A public link should not live for ever by default.
-    if (next === "link" && expiry === "never") setExpiry("7")
+  async function saveSettings(change: Partial<LinkSettings>) {
+    if (saving) return
+    const next = { ...settings, ...change }
+    if (change.access === "link" && access !== "link" && expiry === "never") next.expiry = "7"
+    if (next.access === access && next.linkRole === linkRole && next.expiry === expiry && next.download === download) return
+    copyAttempt.current++
+    setManual(false)
     setCopied(false)
+    setStatus("")
+    setAccessFailed(false)
+    setSettings(next)
+    if (!onAccessChange) return
+    setSaving(true)
+    try {
+      await onAccessChange(next)
+    } catch {
+      setSettings(settings)
+      setAccessFailed(true)
+    } finally {
+      setSaving(false)
+    }
   }
 
   const expiresOn = expiry === "never" ? null : addDays(today, Number(expiry))
@@ -481,7 +518,7 @@ export function ShareDialog({
       : access === "org"
         ? {
             tone: "quiet" as const,
-            text: `All ${workspace.members} people at ${workspace.name} can find it in Documents and ${verb}${download ? " or download it" : ""}. No one outside can open it.`,
+            text: `All ${workspace.members} people at ${workspace.name} can find it in Documents and ${verb}${download ? " or download it" : ""}. People outside the workspace need a direct invitation.`,
           }
         : {
             tone: "caution" as const,
@@ -489,11 +526,23 @@ export function ShareDialog({
           }
 
   const copy = async () => {
+    if (saving) return
+    const attempt = ++copyAttempt.current
     try {
       await navigator.clipboard.writeText(link)
+      if (attempt !== copyAttempt.current) return
     } catch {
-      // Clipboard access can be refused; the confirmation still says what the link does.
+      if (attempt !== copyAttempt.current) return
+      setCopied(false)
+      setManual(true)
+      setStatus("Copy the selected link manually.")
+      requestAnimationFrame(() => {
+        manualLink.current?.focus()
+        manualLink.current?.select()
+      })
+      return
     }
+    setManual(false)
     setCopied(true)
     setStatus(
       `Link copied. ${access === "invited" ? "Only invited people can open it." : access === "org" ? `Anyone at ${workspace.name} can open it.` : "Anyone with it can open it."}`
@@ -506,7 +555,11 @@ export function ShareDialog({
     return () => window.clearTimeout(timer)
   }, [copied])
 
-  const AccessIcon = ACCESS[access].icon
+  const options = {
+    ...ACCESS,
+    org: { ...ACCESS.org, label: workspace.name, short: workspace.name.split(" ")[0] },
+  }
+  const AccessIcon = options[access].icon
   const approvers = people.filter((person) => person.approval)
   const approvedCount = approvers.filter((person) => person.approval?.state === "approved").length
   const waiting = people.find((person) => person.approval?.state === "waiting")
@@ -543,23 +596,23 @@ export function ShareDialog({
           >
             R
           </span>
-          <span className="text-sm leading-5 font-medium">Harrow Legal</span>
+          <span className="text-sm leading-5 font-medium truncate">{workspace.name}</span>
         </div>
         {[
-          { label: "Overview", icon: HouseIcon },
-          { label: "Documents", icon: FileTextIcon, current: true, count: 14 },
-          { label: "Team", icon: UsersIcon },
-          { label: "Settings", icon: SettingsIcon },
+          { label: "Overview", href: navigation?.overview, icon: HouseIcon },
+          { label: "Documents", href: navigation?.documents, icon: FileTextIcon, current: true, count: 14 },
+          { label: "Team", href: navigation?.team, icon: UsersIcon },
+          { label: "Settings", href: navigation?.settings, icon: SettingsIcon },
         ].map((item) => (
           <a
             key={item.label}
-            href="#top"
+            href={item.href}
             aria-current={item.current ? "page" : undefined}
             className={cn(
               "flex h-8 items-center gap-2.5 rounded-[8px] px-2 text-[13px] leading-5 outline-none focus-visible:[outline:var(--hui-focus-ring)]",
               item.current
                 ? "bg-[var(--page)] font-medium shadow-[var(--card)]"
-                : "text-[var(--hui-color-foreground-base-secondary)] hover:text-[var(--hui-color-foreground-base-primary)]"
+                : "text-[var(--hui-color-foreground-base-secondary)] [&[href]]:hover:text-[var(--hui-color-foreground-base-primary)]"
             )}
           >
             <item.icon aria-hidden="true" className="size-4 text-[var(--hui-color-foreground-base-secondary)]" />
@@ -611,7 +664,7 @@ export function ShareDialog({
             </div>
             <div className="flex flex-col gap-4 text-[15px] leading-7">
               <p>
-                <span className="font-medium">1. Scope.</span> Harrow Legal provides the services described in each
+                <span className="font-medium">1. Scope.</span> {workspace.name} provides the services described in each
                 statement of work signed under this agreement. Where a statement of work and this agreement disagree,
                 this agreement wins.
               </p>
@@ -625,7 +678,7 @@ export function ShareDialog({
               </p>
               <p className={MUTED}>
                 <span className="font-medium text-[var(--hui-color-foreground-base-primary)]">9.1 Notices.</span> Notices
-                go by email to legal@harrow.co, with a copy by post to the registered office.
+                go by email to the legal team, with a copy by post to the registered office.
               </p>
               <p className={MUTED}>
                 <span className="font-medium text-[var(--hui-color-foreground-base-primary)]">11.3 Term.</span> This
@@ -690,11 +743,13 @@ export function ShareDialog({
               </label>
               <div className="flex flex-col gap-2 sm:flex-row sm:items-start">
                 <Combobox<Invitee, true>
+                  disabled={inviting}
                   multiple
                   items={items}
                   filter={null}
                   value={chips}
                   onValueChange={(next) => {
+                    setInviteFailed(false)
                     setChips(next)
                     setQuery("")
                   }}
@@ -755,7 +810,7 @@ export function ShareDialog({
                   </ComboboxChips>
                   <ComboboxPopup className="min-w-72">
                     <ComboboxEmpty className={cn("px-3 py-2.5 text-[13px]", MUTED)}>
-                      Type a full email to invite someone outside Harrow.
+                      Type a full email to invite someone outside {workspace.name}.
                     </ComboboxEmpty>
                     <ComboboxList className="p-1">
                       {(item: Invitee) => (
@@ -777,7 +832,9 @@ export function ShareDialog({
                                 {item.name
                                   ? item.value
                                   : item.valid
-                                    ? "Outside Harrow · gets an email invite"
+                                    ? belongsToWorkspace(item.value, workspace, people)
+                                      ? `${workspace.name} · gets an email invite`
+                                      : `Outside ${workspace.name} · gets an email invite`
                                     : "Keep typing a full email address"}
                               </span>
                             </span>
@@ -790,16 +847,22 @@ export function ShareDialog({
                 <div className="flex gap-2">
                   <RoleSelect
                     label="Role for new people"
+                    disabled={inviting}
                     value={inviteRole}
                     roles={INVITE_ROLES}
                     onChange={(value) => setInviteRole(value as Role)}
                     className="min-h-9 w-[9.5rem] rounded-[10px] max-sm:flex-1"
                   />
                   <Button type="submit" disabled={!canInvite} className="min-h-9 rounded-[10px] px-4">
-                    Invite
+                    {inviting ? "Inviting…" : "Invite"}
                   </Button>
                 </div>
               </div>
+              {inviteFailed && (
+                <p role="alert" className="text-[13px] leading-5 text-[var(--hui-color-foreground-danger-primary)]">
+                  We couldn’t send the invitations. Check the addresses and try again.
+                </p>
+              )}
               {invalid.length > 0 ? (
                 <p id={errorId} className="text-[13px] leading-5 text-[var(--hui-color-foreground-danger-primary)]">
                   {invalid.length === 1
@@ -809,7 +872,7 @@ export function ShareDialog({
               ) : (
                 <p id={`${inviteId}-hint`} className={cn(SECONDARY, chips.length === 0 && "sr-only")}>
                   {outside.length > 0
-                    ? `${outside.length === 1 ? outside[0].value : `${outside.length} people`} ${outside.length === 1 ? "is" : "are"} outside Harrow and will get an email invite.`
+                    ? `${outside.length === 1 ? outside[0].value : `${outside.length} people`} ${outside.length === 1 ? "is" : "are"} outside ${workspace.name} and will get an email invite.`
                     : chips.length > 0
                       ? `${chips.length === 1 ? first(chips[0].label) : `${chips.length} people`} ${ROLE_LABEL[inviteRole].toLowerCase()} once invited.`
                       : "Teammates appear as you type. Paste a list to add several at once."}
@@ -827,13 +890,13 @@ export function ShareDialog({
                   <li key={person.email} className="flex min-h-10 items-center sm:min-h-11 gap-3 rounded-[10px] px-2 py-1 hover:bg-[var(--hui-color-background-overlay-hover)]">
                     <PersonMark person={person} />
                     <span className="flex min-w-0 flex-1 flex-col">
-                      <span className="truncate text-[14px] leading-5">
+                      <span className="[overflow-wrap:anywhere] text-[14px] leading-5">
                         {person.name ?? person.email}
                         {person.you ? <span className={MUTED}> (you)</span> : null}
                       </span>
                       <span
                         className={cn(
-                          "flex min-w-0 items-center gap-1 truncate text-[13px] leading-5",
+                          "flex min-w-0 items-center gap-1 text-[13px] leading-5",
                           person.approval?.state === "waiting" && person.role === "approve"
                             ? "text-[var(--hui-color-foreground-accent-primary)]"
                             : MUTED
@@ -842,7 +905,7 @@ export function ShareDialog({
                         {person.approval?.state === "approved" && person.role === "approve" ? (
                           <CheckIcon aria-hidden="true" className="size-3.5 shrink-0 text-[var(--hui-color-foreground-success-primary)]" />
                         ) : null}
-                        <span className="truncate">{statusLine(person)}</span>
+                        <span className="min-w-0 text-pretty [overflow-wrap:anywhere]">{statusLine(person)}</span>
                       </span>
                     </span>
                     {person.role === "owner" ? (
@@ -870,29 +933,35 @@ export function ShareDialog({
               </h3>
               <ToggleGroup
                 aria-labelledby={accessId}
+                disabled={saving}
                 aria-describedby={consequenceId}
                 value={[access]}
                 onValueChange={(next: string[]) => {
-                  if (next[0]) chooseAccess(next[0] as Access)
+                  if (next[0]) void saveSettings({ access: next[0] as Access })
                 }}
                 className="w-full gap-0.5 rounded-[10px] border-0 bg-[var(--wash)] p-[3px] shadow-none [&>*]:flex-1"
               >
-                {(Object.keys(ACCESS) as Access[]).map((value) => {
-                  const Icon = ACCESS[value].icon
+                {(Object.keys(options) as Access[]).map((value) => {
+                  const Icon = options[value].icon
                   return (
                     <Toggle
                       key={value}
                       value={value}
-                      aria-label={ACCESS[value].label}
+                      aria-label={options[value].label}
                       className="h-8 gap-1.5 rounded-[8px] px-2 text-[13px] font-normal data-pressed:bg-[var(--tab)] data-pressed:font-medium data-pressed:shadow-[var(--card)] data-pressed:hover:bg-[var(--tab)]"
                     >
                       <Icon aria-hidden="true" className="size-3.5" />
-                      <span className="max-sm:hidden">{ACCESS[value].label}</span>
-                      <span className="sm:hidden">{ACCESS[value].short}</span>
+                      <span className="min-w-0 truncate max-sm:hidden">{options[value].label}</span>
+                      <span className="min-w-0 truncate sm:hidden">{options[value].short}</span>
                     </Toggle>
                   )
                 })}
               </ToggleGroup>
+              {accessFailed && (
+                <p role="alert" className="text-[13px] leading-5 text-[var(--hui-color-foreground-danger-primary)]">
+                  We couldn’t save that change. The previous sharing settings are still in place.
+                </p>
+              )}
 
               <div
                 className={cn(
@@ -914,7 +983,8 @@ export function ShareDialog({
                         roles={["view", "comment"]}
                         quiet
                         lowercase
-                        onChange={(value) => setLinkRole(value as Role)}
+                        disabled={saving}
+                        onChange={(value) => void saveSettings({ linkRole: value as Role })}
                         className="-ms-1 font-medium"
                       />
                     </span>
@@ -927,7 +997,8 @@ export function ShareDialog({
                           { value: "30", label: "30 days" },
                         ]}
                         value={expiry}
-                        onValueChange={(next) => next && setExpiry(next as Expiry)}
+                        disabled={saving}
+                        onValueChange={(next) => { if (next) void saveSettings({ expiry: next as Expiry }) }}
                       >
                         <SelectTrigger
                           aria-label="How long the link works"
@@ -945,7 +1016,7 @@ export function ShareDialog({
                       </Select>
                     </span>
                     <label className="ms-auto flex cursor-pointer items-center gap-2 text-[13px] leading-5 max-sm:ms-0">
-                      <Switch checked={download} onCheckedChange={setDownload} />
+                      <Switch disabled={saving} checked={download} onCheckedChange={(value) => void saveSettings({ download: value })} />
                       Allow download
                     </label>
                   </div>
@@ -957,10 +1028,21 @@ export function ShareDialog({
           {/* The link itself */}
           <div className="flex items-center gap-3 border-t-[0.5px] border-[var(--hui-color-border-overlay)] px-5 py-3.5 sm:px-6">
             <span className={cn("flex min-w-0 flex-1 items-center gap-2", SECONDARY)} aria-live="polite">
-              {copied ? (
+              {saving ? "Saving sharing settings…" : manual ? (
+                <label className="flex min-w-0 flex-1 flex-col gap-1 text-[12px]">
+                  Copy this link manually
+                  <input
+                    ref={manualLink}
+                    readOnly
+                    value={link}
+                    onFocus={(event) => event.currentTarget.select()}
+                    className="w-full min-w-0 rounded-md border border-[var(--hui-color-border-base-primary)] bg-transparent px-2 py-1.5 text-[13px] text-[var(--hui-color-foreground-base-primary)] focus-visible:[outline:var(--hui-focus-ring)]"
+                  />
+                </label>
+              ) : copied ? (
                 <>
                   <CheckIcon aria-hidden="true" className="size-4 shrink-0 text-[var(--hui-color-foreground-success-primary)]" />
-                  <span className="truncate text-[var(--hui-color-foreground-base-primary)]">
+                  <span className="[overflow-wrap:anywhere] text-[var(--hui-color-foreground-base-primary)]">
                     Copied.{" "}
                     <span className={MUTED}>
                       {access === "invited" ? "Only people invited can open it." : access === "org" ? `Anyone at ${workspace.name.split(" ")[0]} can open it.` : "Anyone with it can open it."}
@@ -974,7 +1056,7 @@ export function ShareDialog({
                 </>
               )}
             </span>
-            <Button variant="outline" onClick={copy} className="shrink-0 rounded-[10px]">
+            <Button variant="outline" disabled={saving} onClick={copy} className="shrink-0 rounded-[10px]">
               {copied ? <CheckIcon aria-hidden="true" /> : <LinkIcon aria-hidden="true" />}
               {copied ? "Copied" : "Copy link"}
             </Button>

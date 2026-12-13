@@ -315,10 +315,10 @@ function RedactedSpan({
           revealed
         )}
       </PopoverTrigger>
-      <PopoverPopup align="start" aria-labelledby={titleId} className="w-72 max-w-[calc(100vw-2rem)]">
+      <PopoverPopup data-hui-ai="" align="start" aria-labelledby={titleId} className="w-72 max-w-[calc(100vw-2rem)]">
         <div data-slot="redacted-span-details" className="flex flex-col gap-[var(--hui-space-3)]">
           <div className="flex items-baseline justify-between gap-[var(--hui-space-3)]">
-            <p id={titleId} className="m-0 min-w-0 break-words [font-weight:var(--hui-font-weight-medium)]">
+            <p id={titleId} className="m-0 min-w-0 break-words [font-weight:var(--hui-font-weight-semibold)]">
               {categoryName(event)}
             </p>
             <ActionLabel event={event} labels={labels} className={cn("shrink-0", metaText)} />
@@ -414,10 +414,11 @@ function GuardrailNotice({
 
   return (
     <div
+      data-hui-ai=""
       data-slot="guardrail-notice"
       data-blocked={counts.blocked > 0 || undefined}
       className={cn(
-        "w-full min-w-0 overflow-hidden rounded-[var(--hui-radius-4)] border-[0.5px] border-[var(--hui-color-border-base-primary)] bg-[var(--hui-color-background-base-primary)] text-[var(--hui-color-foreground-base-primary)] shadow-[var(--hui-shadow-feather)]",
+        "@container/notice w-full min-w-0 overflow-hidden [overflow-wrap:anywhere] rounded-[var(--hui-radius-4)] border-[0.5px] border-[var(--hui-color-border-base-secondary)] bg-[var(--hui-color-background-panel,var(--hui-color-background-base-primary))] text-[var(--hui-color-foreground-base-primary)] shadow-[var(--hui-shadow-soft)]",
         bodyText,
         className
       )}
@@ -432,17 +433,17 @@ function GuardrailNotice({
         className="flex min-h-11 w-full cursor-pointer items-center gap-[var(--hui-space-3)] border-0 bg-transparent px-[var(--hui-space-5)] py-[var(--hui-space-3)] text-start outline-none motion-safe:[transition:var(--hui-transition-interactive)] hover:bg-[var(--hui-color-background-base-primary-hover)] focus-visible:[outline:var(--hui-focus-ring)] focus-visible:-outline-offset-2"
       >
         <LeadIcon {...iconStroke} aria-hidden="true" className={cn("size-4 shrink-0", actionTone[lead])} />
-        <span className="flex min-w-0 flex-1 flex-wrap items-center gap-x-[var(--hui-space-2)]">
+        <span className="flex min-w-0 flex-1 flex-col items-start gap-x-[var(--hui-space-2)] gap-y-0.5 @min-[31rem]/notice:flex-row @min-[31rem]/notice:flex-wrap @min-[31rem]/notice:items-center">
           {parts.map((action, index) => (
             <React.Fragment key={action}>
               {index > 0 && (
-                <span aria-hidden="true" className="text-[var(--hui-color-foreground-base-secondary)]">
+                <span aria-hidden="true" className="hidden text-[var(--hui-color-foreground-base-secondary)] @min-[31rem]/notice:inline">
                   ·
                 </span>
               )}
               <span
                 className={cn(
-                  "whitespace-nowrap tabular-nums",
+                  "min-w-0 text-pretty tabular-nums",
                   index === 0
                     ? "[font-weight:var(--hui-font-weight-medium)]"
                     : "text-[var(--hui-color-foreground-base-secondary)]"
@@ -472,13 +473,13 @@ function GuardrailNotice({
             key={event.id}
             data-slot="guardrail-event"
             data-action={event.action}
-            className="flex flex-col gap-[var(--hui-space-2)] border-b-[0.5px] border-[var(--hui-color-border-base-primary)] px-[var(--hui-space-5)] py-[var(--hui-space-4)] last:border-b-0"
+            className="flex flex-col gap-[var(--hui-space-2)] border-b-[0.5px] border-[var(--hui-color-border-base-primary)] px-[var(--hui-space-5)] py-[var(--hui-space-4)] last:border-b-0 data-[action=blocked]:bg-[color-mix(in_srgb,var(--hui-color-background-danger-primary)_38%,transparent)]"
           >
             <div className="flex flex-wrap items-baseline justify-between gap-x-[var(--hui-space-3)] gap-y-[var(--hui-space-1)]">
-              <span className="min-w-0 break-words [font-weight:var(--hui-font-weight-medium)]">
+              <span className="min-w-0 break-words [font-weight:var(--hui-font-weight-semibold)]">
                 {categoryName(event)}
               </span>
-              <span className={cn("flex shrink-0 items-center gap-[var(--hui-space-3)]", metaText)}>
+              <span className={cn("flex max-w-full flex-wrap items-center gap-x-[var(--hui-space-3)] gap-y-1", metaText)}>
                 {event.severity && (
                   <span className="inline-flex items-center gap-[var(--hui-space-2)] text-[var(--hui-color-foreground-base-secondary)]">
                     <SeverityBars severity={event.severity} />

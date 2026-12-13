@@ -351,19 +351,20 @@ export interface PreviewRailProps {
 function DefaultPreview({ item }: { item: PreviewRailItem }) {
   return (
     <div
+      data-hui-ai=""
       data-slot="preview-rail-card"
       className="rounded-[var(--hui-radius-4)] border-[length:var(--hui-border-width-surface)] border-[var(--hui-color-border-overlay)] bg-[var(--hui-color-background-overlay)] p-[var(--hui-space-5)] text-[var(--hui-color-foreground-base-primary)] shadow-[var(--hui-shadow-overlay)]"
     >
       <p
         data-slot="preview-rail-title"
-        className="m-0 [font-size:var(--hui-font-size-regular)] [font-weight:var(--hui-font-weight-medium)] [letter-spacing:var(--hui-letter-spacing-regular)] [line-height:var(--hui-line-height-regular)]"
+        className="m-0 [overflow-wrap:anywhere] text-pretty [font-size:var(--hui-font-size-regular)] [font-weight:var(--hui-font-weight-medium)] [letter-spacing:var(--hui-letter-spacing-regular)] [line-height:var(--hui-line-height-regular)]"
       >
         {item.label}
       </p>
       {item.description ? (
         <div
           data-slot="preview-rail-description"
-          className="mt-[var(--hui-space-1)] text-[var(--hui-color-foreground-base-secondary)] [font-size:var(--hui-font-size-small)] [letter-spacing:var(--hui-letter-spacing-small)] [line-height:var(--hui-line-height-small)]"
+          className="mt-[var(--hui-space-1)] [overflow-wrap:anywhere] text-[var(--hui-color-foreground-base-secondary)] [font-size:var(--hui-font-size-small)] [letter-spacing:var(--hui-letter-spacing-small)] [line-height:var(--hui-line-height-small)]"
         >
           {item.description}
         </div>
@@ -494,12 +495,12 @@ export function PreviewRail({
                 animate={isHorizontal ? { scaleY: scale } : { scaleX: scale }}
                 transition={reduce ? { duration: 0 } : SPRING_LAYOUT}
                 className={cn(
-                  "block bg-current",
+                  "block rounded-full bg-current",
                   isHorizontal
                     ? "h-12 w-0.5 origin-bottom"
                     : "h-0.5 w-12 origin-left",
                   highlighted
-                    ? "text-[var(--hui-color-foreground-base-primary)]"
+                    ? "text-[var(--hui-accent-11)]"
                     : undefined,
                 )}
               />
@@ -1165,8 +1166,9 @@ export function MessageScroller({
 
   return (
     <div
+      data-hui-ai=""
       data-slot="message-scroller"
-      className={cn("min-h-0", className)}
+      className={cn("min-h-0 min-w-0", className)}
       {...props}
     >
       {navigation === "rail" ? (

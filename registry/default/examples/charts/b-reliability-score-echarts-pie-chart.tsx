@@ -33,7 +33,7 @@ const BAND = [...chartData].reverse().find(({ from }) => SCORE >= from) ?? chart
 export function ReliabilityScorePieChart() {
   return (
     <div className="flex h-full w-full flex-col p-4">
-      <span className="text-primary text-base font-medium tracking-tight sm:text-lg">
+      <span className="text-primary text-base font-semibold tracking-tight sm:text-lg">
         Soil health
       </span>
 
@@ -70,7 +70,7 @@ export function ReliabilityScorePieChart() {
           />
         </svg>
         <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
-          <span className="text-primary text-3xl font-semibold tracking-tight sm:text-4xl">
+          <span className="text-primary text-3xl font-semibold tracking-[-0.04em] tabular-nums sm:text-4xl">
             {SCORE}
           </span>
         </div>

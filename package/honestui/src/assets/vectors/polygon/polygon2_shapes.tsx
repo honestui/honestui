@@ -7,7 +7,9 @@ export interface Polygon2ShapesProps extends React.SVGProps<SVGSVGElement> {
 }
 
 export const Polygon2Shapes = React.forwardRef<SVGSVGElement, Polygon2ShapesProps>(
-  ({ size = 24, className = '', ...props }, ref) => (
+  ({ size = 24, className = '', ...props }, ref) => {
+    const uid = React.useId();
+    return (
     <svg
       ref={ref}
       width={size}
@@ -18,16 +20,17 @@ export const Polygon2Shapes = React.forwardRef<SVGSVGElement, Polygon2ShapesProp
       xmlns="http://www.w3.org/2000/svg" 
       {...props}
     >
-      <g clipPath="url(#clip0_2068_493)">
+      <g clipPath={`url(#${uid}-clip0_2068_493)`}>
 <path d="M24 12L18 0H6L0 12L6 24L18 24L24 12Z" fill="currentColor"/>
 </g>
 <defs>
-<clipPath id="clip0_2068_493">
+<clipPath id={`${uid}-clip0_2068_493`}>
 <rect width="24" height="24" fill="currentColor"/>
 </clipPath>
 </defs>
     </svg>
-  )
+    );
+  }
 );
 
 Polygon2Shapes.displayName = "Polygon2Shapes";

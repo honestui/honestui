@@ -95,7 +95,9 @@ A gray shape holds the space. There is no visible label at this size, but screen
 
 ## Accessibility
 
-By default a screen reader hears the direction, the first and last values, and the lowest and highest, for example "Revenue sparkline, up from $31.2k to $48.2k, low $31.2k, high $48.2k". Keep the main number in text beside the chart, because the tooltip needs a pointer.
+By default a screen reader hears the direction, the first and last values, and the lowest and highest, for example "Revenue sparkline, up from $31.2k to $48.2k, low $31.2k, high $48.2k". Keep the main number in text beside the chart.
+
+With a tooltip, Tab focuses the plot. Use the arrow keys to inspect values, Home and End to jump to the first and last, and Escape to close the tooltip. Screen readers announce the formatted value.
 
 ## API reference
 
@@ -120,7 +122,7 @@ By default a screen reader hears the direction, the first and last values, and t
   <ApiRow name="curve" type='"linear" | "smooth" | "step"' default='"linear"'>
     The line interpolation. Ignored by bars.
   </ApiRow>
-  <ApiRow name="strokeWidth" type="number" default="1">
+  <ApiRow name="strokeWidth" type="number" default="1.5">
     Line width in pixels.
   </ApiRow>
   <ApiRow name="min" type="number">

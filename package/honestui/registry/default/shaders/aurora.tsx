@@ -3,7 +3,7 @@
 import React, { useMemo } from "react";
 import { usePrefersReducedMotion } from "./use-prefers-reduced-motion";
 import { GLSL_NOISE, prepareColorList, useFullscreenShader } from "./use-fullscreen-shader";
-import { ShaderContainerStyle, shaderClass } from "./shader-container";
+import { ShaderContainerStyle, shaderClass, shaderFallback } from "./shader-container";
 
 export interface AuroraProps {
   /** Two to five colors spread left to right across the curtains. */
@@ -79,7 +79,9 @@ float curtain(vec2 uv, float aspect, float seed, float t) {
   float spill = exp(-max(-dy, 0.0) / mix(0.03, 0.08, uBlend)) * (1.0 - step(0.0, dy));
   float body = line + tail * 0.75 + spill * 0.22;
 
-  float rays = 0.62 + 0.38 * gnoise(vec2(x * 4.5 + sway * 3.0 + seed * 11.0, t * 0.22 + seed));
+  float rays = 0.68 + 0.48 * gnoise(vec2(x * 4.5 + sway * 3.0 + seed * 11.0, t * 0.22 + seed));
+  float streak = gnoise(vec2((x + 0.12 * sway + dy * 0.06) * 42.0, t * 0.28 + seed));
+  rays *= 1.0 + streak * 0.48 * smoothstep(0.0, 0.18, dy);
   rays *= 0.86 + 0.14 * gnoise(vec2(x * 15.0 - t * 0.4, seed * 5.0 + t * 0.1));
   return body * rays;
 }
@@ -104,7 +106,7 @@ void main() {
   // Tone-map the summed light, then fade the top edge so the curtains
   // dissolve into whatever sits behind the canvas.
   float alpha = (1.0 - exp(-glow * 2.2)) * clamp(uIntensity, 0.0, 1.0);
-  alpha *= smoothstep(1.02, 0.72, uv.y);
+  alpha *= 1.0 - smoothstep(0.72, 1.02, uv.y);
   vec3 color = toGamma(light / max(glow, 1e-4));
   fragColor = vec4(clamp(color, 0.0, 1.0), clamp(alpha, 0.0, 1.0));
 }
@@ -143,6 +145,12 @@ const Aurora: React.FC<AuroraProps> = ({
     startTime: 8,
   });
 
+  const palette = colorStops.length ? colorStops : DEFAULT_COLORS;
+  const first = palette[0];
+  const middle = palette[Math.floor(palette.length / 2)];
+  const last = palette[palette.length - 1];
+  const still = shaderFallback(`radial-gradient(ellipse 60% 26% at 15% 42%, ${first}, transparent), radial-gradient(ellipse 55% 28% at 85% 52%, ${last}, transparent), radial-gradient(ellipse 64% 24% at 52% 46%, ${middle}, transparent)`);
+
   return (
     <>
       <ShaderContainerStyle />
@@ -150,7 +158,8 @@ const Aurora: React.FC<AuroraProps> = ({
         aria-hidden="true"
         ref={containerRef}
         className={shaderClass(className)}
-        style={{ overflow: "hidden" }}
+        data-fallback=""
+        style={{ ...still, overflow: "hidden" }}
       />
     </>
   );

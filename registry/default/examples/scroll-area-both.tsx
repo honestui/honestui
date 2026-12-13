@@ -19,12 +19,12 @@ export default function ScrollAreaBoth() {
   return (
     <ScrollArea
       orientation="both"
-      className="h-64 max-w-md rounded-md border"
+      className="h-64 max-w-md rounded-xl border bg-background shadow-[var(--hui-shadow-soft)]"
     >
       <table className="w-max text-sm">
         <caption className="sr-only">Orders by city and month</caption>
         <thead>
-          <tr className="border-b text-muted-foreground">
+          <tr className="border-b bg-[var(--hui-neutral-2)] text-muted-foreground">
             <th scope="col" className="px-4 py-2 text-start font-medium">
               City
             </th>

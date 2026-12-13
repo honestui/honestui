@@ -12,7 +12,9 @@ export interface GoogleSearchConsoleProps extends React.SVGProps<SVGSVGElement> 
 }
 
 export const GoogleSearchConsole = React.forwardRef<SVGSVGElement, GoogleSearchConsoleProps>(
-  ({ size = 24, className = '', ...props }, ref) => (
+  ({ size = 24, className = '', ...props }, ref) => {
+    const uid = React.useId();
+    return (
     <svg
       ref={ref}
       width={size}
@@ -25,7 +27,7 @@ export const GoogleSearchConsole = React.forwardRef<SVGSVGElement, GoogleSearchC
     >
       <title>Google Search Console</title>
     <defs>
-        <radialGradient cx="21.6597926%" cy="28.7075835%" fx="21.6597926%" fy="28.7075835%" r="82.8696858%" gradientTransform="translate(0.216598,0.287076),scale(0.740246,1.000000),rotate(36.502479),translate(-0.216598,-0.287076)" id="gscRadialGradient-1">
+        <radialGradient cx="21.6597926%" cy="28.7075835%" fx="21.6597926%" fy="28.7075835%" r="82.8696858%" gradientTransform="translate(0.216598,0.287076),scale(0.740246,1.000000),rotate(36.502479),translate(-0.216598,-0.287076)" id={`${uid}-gscRadialGradient-1`}>
             <stop stopColor="#F1F2F2" offset="0%"></stop>
             <stop stopColor="#E6E7E8" offset="100%"></stop>
         </radialGradient>
@@ -33,7 +35,7 @@ export const GoogleSearchConsole = React.forwardRef<SVGSVGElement, GoogleSearchC
     <g>
         <polygon fill="#737373" points="165.979466 0 90.0205339 0 71.0965092 19.0554415 71.0965092 37.9794661 90.0205339 37.9794661 90.0205339 19.0554415 165.979466 19.0554415 165.979466 37.9794661 184.903491 37.9794661 184.903491 19.0554415"></polygon>
         <polygon fill="#BFBFBF" points="90.020534 8.8817842e-15 90.020534 19.0554415 165.979466 19.0554415 165.979466 8.8817842e-15"></polygon>
-        <path d="M36.4024641,37.979466 L0,74.3819301 L0,208.558521 C0,219.071868 8.54209446,227.482546 18.9240246,227.482546 L237.075975,227.482546 C247.589322,227.482546 256,218.940452 256,208.558521 L256,74.5133469 L219.466119,37.979466 L36.4024641,37.979466 Z" fill="url(#gscRadialGradient-1)"></path>
+        <path d="M36.4024641,37.979466 L0,74.3819301 L0,208.558521 C0,219.071868 8.54209446,227.482546 18.9240246,227.482546 L237.075975,227.482546 C247.589322,227.482546 256,218.940452 256,208.558521 L256,74.5133469 L219.466119,37.979466 L36.4024641,37.979466 Z" fill={`url(#${uid}-gscRadialGradient-1)`}></path>
         <polygon fill="#FFFFFF" points="28.5174538 109.075975 227.613963 109.075975 227.613963 227.613963 28.5174538 227.613963"></polygon>
         <polygon fill="#E0E0E0" points="36.4024641 37.979466 0 74.3819301 0 109.075975 256 109.075975 256 74.5133469 219.466119 37.979466"></polygon>
         <polygon fill="#D1D1D1" points="42.710472 213.289528 128 213.289528 128 227.482546 42.710472 227.482546"></polygon>
@@ -44,7 +46,8 @@ export const GoogleSearchConsole = React.forwardRef<SVGSVGElement, GoogleSearchC
         <polygon fill="#D1D1D1" points="42.710472 123.268994 109.075975 123.268994 109.075975 199.096509 42.710472 199.096509"></polygon>
     </g>
     </svg>
-  )
+    );
+  }
 );
 
 GoogleSearchConsole.displayName = "GoogleSearchConsole";

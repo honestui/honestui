@@ -3,7 +3,7 @@
 import React, { useEffect, useRef } from "react";
 import { Mesh, Program, Renderer, Triangle } from "ogl";
 import { usePrefersReducedMotion } from "./use-prefers-reduced-motion";
-import { ShaderContainerStyle, shaderClass } from "./shader-container";
+import { ShaderContainerStyle, ShaderStill, shaderClass } from "./shader-container";
 
 export interface MetaballsProps {
   /** Number of drifting balls, from 1 to 20. */
@@ -79,6 +79,7 @@ void main() {
 
   float field = 0.0;
   vec3 colorSum = vec3(0.0);
+  vec2 slope = vec2(0.0);
   float weightSum = 0.0;
 
   for (int i = 0; i < ${MAX_BALLS}; i++) {
@@ -99,6 +100,7 @@ void main() {
     // another, so merges show a short blend instead of a muddy average. The
     // cap stops a small ball's center from poking through as a dot.
     float weight = min(v, 4.0) * min(v, 4.0);
+    slope += d * weight / radius;
     colorSum += uColors[i % uColorCount] * weight;
     weightSum += weight;
   }
@@ -109,6 +111,7 @@ void main() {
     float v = radius * radius / max(dot(d, d), 1e-5);
     field += v;
     float weight = min(v, 4.0) * min(v, 4.0);
+    slope += d * weight / radius;
     colorSum += uColors[0] * weight;
     weightSum += weight;
   }
@@ -124,8 +127,11 @@ void main() {
   float soft = max(aa, uSoftness * 0.9);
   float coverage = smoothstep(1.0 - soft, 1.0 + aa, bounded);
 
-  // A faint lift toward the middle of each blob gives it some body.
-  color *= 0.95 + 0.05 * smoothstep(1.0, 3.0, field);
+  // Blend the surface normals as drops join so the highlight travels across a merge.
+  vec2 normal = slope / max(weightSum, 1e-6);
+  float key = clamp(dot(normal, vec2(-0.48, 0.74)), -1.0, 1.0);
+  float sheen = exp(-12.0 * dot(normal - vec2(-0.31, 0.42), normal - vec2(-0.31, 0.42)));
+  color = mix(color * (0.94 + key * 0.14), vec3(1.0), sheen * 0.17);
 
   float alpha = coverage + uBackground.a * (1.0 - coverage);
   vec3 rgb = (color * coverage + uBackground.rgb * uBackground.a * (1.0 - coverage)) / max(alpha, 1e-6);
@@ -374,7 +380,16 @@ const Metaballs: React.FC<MetaballsProps> = ({
         ref={containerRef}
         className={shaderClass(className)}
         style={{ overflow: "hidden" }}
-      />
+      >
+        <ShaderStill style={{
+          background: [
+            `radial-gradient(circle at 30% 40%, ${colors[0] ?? DEFAULT_COLORS[0]} 0 12%, transparent 12.5%)`,
+            `radial-gradient(circle at 55% 62%, ${colors[1] ?? colors[0] ?? DEFAULT_COLORS[1]} 0 16%, transparent 16.5%)`,
+            `radial-gradient(circle at 76% 26%, ${colors[2] ?? colors[0] ?? DEFAULT_COLORS[2]} 0 9%, transparent 9.5%)`,
+            backgroundColor,
+          ].join(", "),
+        }} />
+      </div>
     </>
   );
 };

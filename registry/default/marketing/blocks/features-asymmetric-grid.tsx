@@ -145,7 +145,7 @@ function LibraryLive() {
                 !match && "opacity-25"
               )}
             >
-              <div className="grid grid-cols-[1rem_minmax(0,1fr)_auto] items-center gap-3 px-5 py-3.5 @xl:grid-cols-[1rem_minmax(0,1fr)_7.5rem_4.5rem_5.5rem]">
+              <div className="grid grid-cols-[1rem_minmax(0,1fr)] items-center gap-x-2 gap-y-1 px-3 @xs:grid-cols-[1rem_minmax(0,1fr)_auto] @xs:gap-3 @xs:px-5 py-3.5 @xl:grid-cols-[1rem_minmax(0,1fr)_7.5rem_4.5rem_5.5rem]">
                 {file.status === "approved" ? (
                   <LockIcon aria-hidden="true" className="size-4 text-(--mkt-ink-soft)" strokeWidth={1.5} />
                 ) : (
@@ -155,7 +155,7 @@ function LibraryLive() {
                   <span className="[font-weight:500]">{file.name}</span>
                   <span className="ms-2 text-(--mkt-ink-soft) tabular-nums">{file.version}</span>
                 </span>
-                <SceneStatus status={file.status} label={file.label} className="text-[0.875rem]" />
+                <SceneStatus status={file.status} label={file.label} className="col-start-2 text-[0.875rem] @xs:col-auto" />
                 <span className="hidden -space-x-0.5 @xl:flex">
                   {file.who.map((member) => (
                     <SceneAvatar
@@ -174,7 +174,7 @@ function LibraryLive() {
                     at 17:00. Version 3 stays published until then.
                   </p>
                   <span aria-hidden="true" className="mt-3 flex flex-wrap gap-2">
-                    <SceneButton tone="solid" className="h-8.5 text-[0.875rem]">Send a reminder</SceneButton>
+                    <SceneButton tone="solid" className="min-h-8.5 max-w-full px-2 text-[0.875rem] leading-5 whitespace-normal @xs:px-3">Send a reminder</SceneButton>
                   </span>
                 </div>
               )}
@@ -242,7 +242,7 @@ function ScheduleLive() {
               tabIndex={checked ? 0 : -1}
               onClick={() => setDay(index)}
               className={cn(
-                "relative cursor-pointer px-2 py-2.5 text-start text-[0.875rem] leading-5 whitespace-nowrap tabular-nums outline-none focus-visible:[outline:var(--hui-focus-ring)] focus-visible:-outline-offset-2 @xs:px-2.5",
+                "relative cursor-pointer px-0 py-2.5 text-center text-[0.875rem] leading-5 @xs:text-start tabular-nums outline-none focus-visible:[outline:var(--hui-focus-ring)] focus-visible:-outline-offset-2 @xs:px-2.5",
                 "motion-safe:transition-colors motion-safe:duration-200",
                 checked
                   ? "text-(--mkt-ink) [font-weight:500]"
@@ -259,8 +259,8 @@ function ScheduleLive() {
       </div>
       <div aria-hidden="true" className="relative flex flex-1 flex-col justify-center py-3">
         <span
-          className="absolute inset-y-0 w-1/5 bg-(--mkt-frame-inset) motion-safe:transition-[left] motion-safe:duration-300 motion-safe:ease-(--mkt-ease)"
-          style={{ left: `${day * 20}%` }}
+          className="absolute inset-y-0 w-1/5 bg-(--mkt-frame-inset) motion-safe:transition-[inset-inline-start] motion-safe:duration-300 motion-safe:ease-(--mkt-ease)"
+          style={{ insetInlineStart: `${day * 20}%` }}
         />
         <div className="relative grid grid-cols-5 grid-rows-[repeat(3,2.25rem)] gap-y-1.5">
           {REVIEWS.map((review) => {
@@ -297,7 +297,7 @@ function ScheduleLive() {
           <div
             style={{ gridColumn: "5 / span 1", gridRow: 3 }}
             className={cn(
-              "mx-1 flex h-9 items-center rounded-(--mkt-radius-control) border px-2.5 text-[0.875rem] [font-weight:500] motion-safe:transition-colors motion-safe:duration-200",
+              "flex h-9 items-center justify-center rounded-(--mkt-radius-control) border @xs:mx-1 @xs:px-2.5 text-[0.875rem] [font-weight:500] motion-safe:transition-colors motion-safe:duration-200",
               live
                 ? "border-transparent bg-(--mkt-ink) text-(--mkt-paper)"
                 : "border-(--mkt-line-strong) bg-(--mkt-frame) text-(--mkt-ink)"

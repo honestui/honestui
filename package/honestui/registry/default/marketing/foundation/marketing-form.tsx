@@ -71,6 +71,14 @@ function validate(field: MarketingField, data: FormData) {
   if (field.type === "email" && value && !EMAIL.test(value)) {
     return "Check the address. It needs an @ and a domain."
   }
+  if (field.type === "url" && value) {
+    try {
+      const url = new URL(value)
+      if (url.protocol !== "https:" && url.protocol !== "http:") return "Use a web address starting with https:// or http://."
+    } catch {
+      return "Enter a full address, such as https://example.com."
+    }
+  }
   return null
 }
 
@@ -142,15 +150,16 @@ function MarketingForm({
   }
 
   return (
-    <div data-slot="marketing-form" className={cn("mkt-form grid", className)}>
+    <div data-slot="marketing-form" className={cn("mkt-form @container/contact grid min-w-0 [overflow-wrap:anywhere]", className)}>
       <form
         ref={formRef}
         noValidate
         inert={done}
+        aria-busy={status === "submitting" || undefined}
         aria-hidden={done || undefined}
         onSubmit={handleSubmit}
         className={cn(
-          "grid content-start gap-x-4 gap-y-5 [grid-area:1/1] sm:grid-cols-2",
+          "grid content-start gap-x-4 gap-y-5 [grid-area:1/1] @min-[27rem]/contact:grid-cols-2",
           done && "invisible"
         )}
       >
@@ -158,12 +167,13 @@ function MarketingForm({
           <FormField
             key={field.name}
             field={field}
+            disabled={status === "submitting"}
             error={errors[field.name]}
             onEdit={() => clearError(field.name)}
           />
         ))}
 
-        <div className="pt-1 sm:col-span-2">
+        <div className="pt-1 @min-[27rem]/contact:col-span-2">
           <div aria-live="polite">
             {status === "error" && (
               <p className="mkt-swap m-0 mb-4 flex gap-2.5 rounded-(--mkt-radius-control) bg-(--hui-color-background-danger-primary) px-4 py-3 text-[0.9375rem] leading-6 text-(--mkt-ink)">
@@ -172,7 +182,7 @@ function MarketingForm({
               </p>
             )}
           </div>
-          <div className="flex flex-col gap-x-5 gap-y-3 sm:flex-row sm:items-center">
+          <div className="flex flex-col gap-x-5 gap-y-3 @min-[27rem]/contact:flex-row @min-[27rem]/contact:items-center">
             <Button
               type="submit"
               size="lg"
@@ -200,7 +210,9 @@ function MarketingForm({
           role="status"
           className="mkt-swap flex flex-col items-start justify-center [grid-area:1/1]"
         >
-          <CheckIcon aria-hidden="true" className="size-8 text-(--mkt-accent)" strokeWidth={1.5} />
+          <span className="inline-flex size-12 items-center justify-center rounded-full bg-(--mkt-accent-wash) text-(--mkt-accent-ink)">
+            <CheckIcon aria-hidden="true" className="size-7" strokeWidth={1.5} />
+          </span>
           <h3
             ref={successRef}
             tabIndex={-1}
@@ -218,7 +230,8 @@ function MarketingForm({
               formRef.current?.reset()
               sentRef.current = false
               setStatus("idle")
-              requestAnimationFrame(() => focusField(fields[0].name))
+              const first = fields[0]
+              if (first) requestAnimationFrame(() => focusField(first.name))
             }}
           >
             Send another
@@ -231,15 +244,17 @@ function MarketingForm({
 
 function FormField({
   field,
+  disabled,
   error,
   onEdit,
 }: {
   field: MarketingField
+  disabled: boolean
   error?: string
   onEdit: () => void
 }) {
   const id = React.useId()
-  const span = field.half ? undefined : "sm:col-span-2"
+  const span = field.half ? undefined : "@min-[27rem]/contact:col-span-2"
   const optional = !field.required && (
     <span className="text-(--mkt-ink-soft) [font-weight:400]">Optional</span>
   )
@@ -247,6 +262,7 @@ function FormField({
   if (field.type === "choice") {
     return (
       <fieldset
+        disabled={disabled}
         className={cn("m-0 min-w-0 border-0 p-0", span)}
         aria-describedby={error ? `${id}-error` : undefined}
       >
@@ -257,15 +273,18 @@ function FormField({
           {field.options?.map((option) => (
             <label
               key={option}
-              className="relative inline-flex min-h-11 cursor-pointer items-center rounded-(--mkt-radius-control) px-4 text-[0.9375rem] leading-6 tracking-[-0.008em] text-(--mkt-ink) shadow-[inset_0_0_0_0.5px_var(--hui-color-border-field,var(--hui-color-border-base-tertiary))] transition-[box-shadow,background-color] duration-200 hover:bg-(--mkt-wash) has-checked:bg-(--mkt-accent-wash) has-checked:shadow-[inset_0_0_0_1.5px_var(--mkt-accent)] has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-(--mkt-accent) motion-reduce:transition-none"
+              className="relative inline-flex min-h-11 max-w-full cursor-pointer items-center rounded-(--mkt-radius-control) px-4 text-[0.9375rem] leading-6 tracking-[-0.008em] text-(--mkt-ink) shadow-[inset_0_0_0_0.5px_var(--hui-color-border-field,var(--hui-color-border-base-tertiary))] transition-[box-shadow,background-color] duration-200 hover:bg-(--mkt-wash) has-checked:bg-(--mkt-accent-wash) has-checked:shadow-[inset_0_0_0_1.5px_var(--mkt-accent)] has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-(--mkt-accent) motion-reduce:transition-none"
             >
               <input
                 type="radio"
+                required={field.required}
+                aria-describedby={error ? `${id}-error` : undefined}
                 name={field.name}
                 value={option}
                 onChange={onEdit}
-                className="absolute inset-0 m-0 cursor-pointer appearance-none opacity-0"
+                className="peer absolute inset-0 m-0 size-full cursor-pointer appearance-none opacity-0"
               />
+              <CheckIcon aria-hidden="true" className="me-1.5 size-4 shrink-0 rounded-full border border-(--mkt-line) text-transparent peer-checked:border-transparent peer-checked:bg-(--mkt-accent-ink) peer-checked:text-(--mkt-paper)" />
               {option}
             </label>
           ))}
@@ -289,6 +308,7 @@ function FormField({
       </FieldLabel>
       {field.type === "textarea" ? (
         <FieldControl
+          disabled={disabled}
           required={field.required}
           onChange={onEdit}
           placeholder={field.placeholder}
@@ -302,6 +322,7 @@ function FormField({
         />
       ) : field.type === "select" ? (
         <NativeSelect
+          disabled={disabled}
           size="lg"
           name={field.name}
           required={field.required}
@@ -317,6 +338,7 @@ function FormField({
         </NativeSelect>
       ) : (
         <Input
+          disabled={disabled}
           size="lg"
           type={field.type ?? "text"}
           required={field.required}

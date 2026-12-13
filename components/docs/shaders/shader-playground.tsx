@@ -1,6 +1,6 @@
 "use client";
 
-import { Plus, RotateCcw, X } from "honestui/icons";
+import { ArrowLeftRight, Plus, RotateCcw, X } from "honestui/icons";
 import * as React from "react";
 import { createPortal } from "react-dom";
 
@@ -52,7 +52,7 @@ export function hexToNormalizedRgb(hex: string): [number, number, number] {
 }
 
 function serializeCodeValue(value: ShaderCodeValue): string {
-  if (typeof value === "string") return `"${value}"`;
+  if (typeof value === "string") return JSON.stringify(value);
   if (typeof value === "number") return String(Number(value.toFixed(4)));
   if (typeof value === "boolean") return String(value);
 
@@ -69,10 +69,10 @@ export function buildShaderCode({
   supportsClassName?: boolean;
 }) {
   const attributes = [
-    ...(supportsClassName ? [`    className="size-full"`] : []),
+    ...(supportsClassName ? [`        className="size-full"`] : []),
     ...props.map(([name, value]) => {
-      if (typeof value === "string") return `    ${name}=${serializeCodeValue(value)}`;
-      return `    ${name}={${serializeCodeValue(value)}}`;
+      if (typeof value === "string" && !/["&\\\n\r]/.test(value)) return `        ${name}=${serializeCodeValue(value)}`;
+      return `        ${name}={${serializeCodeValue(value)}}`;
     }),
   ];
 
@@ -109,13 +109,13 @@ export function ShaderPlayground({
   const controls = (
     <section
       aria-label={`${title} controls`}
-      className="not-prose overflow-hidden rounded-[20px] border border-border bg-card"
+      className="not-prose @container/shader-panel overflow-hidden rounded-[var(--hui-radius-4)] border border-border bg-card shadow-[var(--hui-shadow-feather)]"
     >
-      <div className="flex items-center justify-between gap-3 px-5 pt-4 pb-2">
+      <div className="flex items-center justify-between gap-3 border-b border-border bg-muted/30 px-4 py-3 @sm/shader-panel:px-5">
         <div className="min-w-0">
           <p data-slot="shader-playground-title" className="text-sm font-medium text-foreground">Customize</p>
           <p className="text-muted-foreground text-xs">
-            Changes update the preview and generated code.
+            Drag a slider or type a value to update the code.
           </p>
         </div>
         <Button
@@ -127,7 +127,7 @@ export function ShaderPlayground({
           Reset
         </Button>
       </div>
-      <div className="grid grid-cols-1 gap-x-8 gap-y-5 p-4 sm:grid-cols-2 sm:p-5 [&>*]:col-span-1 sm:[&>.col-span-2]:col-span-2">
+      <div className="grid grid-cols-1 gap-x-8 gap-y-4 p-4 @sm/shader-panel:grid-cols-2 @sm/shader-panel:p-5 [&>*]:col-span-1 @sm/shader-panel:[&>.col-span-2]:col-span-2">
         {children}
       </div>
     </section>
@@ -161,15 +161,48 @@ export function ShaderSliderControl({
   className?: string;
 }) {
   const precision = Math.max(0, step.toString().split(".")[1]?.length ?? 0);
+  const [draft, setDraft] = React.useState<string | null>(null);
+  const cancel = React.useRef(false);
   const displayValue = formatValue?.(value) ?? String(Number(value.toFixed(precision)));
 
   return (
     <div className={cn(controlClassName, className)}>
       <div className="mb-1 flex items-center justify-between gap-3">
         <span className={cn(labelClassName, "min-w-0 truncate")}>{label}</span>
-        <output className="text-muted-foreground shrink-0 rounded-md bg-muted/60 px-1.5 py-0.5 text-xs tabular-nums">
-          {displayValue}
-        </output>
+        <input
+          aria-label={label + " value"}
+          inputMode="decimal"
+          title={`From ${min} to ${max} in steps of ${step}`}
+          className="h-7 w-[9ch] shrink-0 rounded-md border border-border bg-background px-1.5 text-end font-mono text-xs tabular-nums outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          value={draft ?? displayValue}
+          onFocus={(event) => {
+            cancel.current = false;
+            setDraft(String(value));
+            const field = event.currentTarget;
+            requestAnimationFrame(() => {
+              if (document.activeElement === field) field.select();
+            });
+          }}
+          onChange={(event) => setDraft(event.target.value)}
+          onKeyDown={(event) => {
+            if (event.nativeEvent.isComposing) return;
+            if (event.key === "Escape" || event.key === "Enter") {
+              event.preventDefault();
+              event.stopPropagation();
+              cancel.current = event.key === "Escape";
+              event.currentTarget.blur();
+            }
+          }}
+          onBlur={() => {
+            const text = draft?.trim().replace(",", ".");
+            const parsed = Number(text);
+            if (!cancel.current && text && Number.isFinite(parsed) && parsed !== value) {
+              const snapped = min + Math.round((parsed - min) / step) * step;
+              onChange(Number(Math.max(min, Math.min(max, snapped)).toFixed(precision)));
+            }
+            setDraft(null);
+          }}
+        />
       </div>
       <Slider
         aria-label={label}
@@ -284,18 +317,14 @@ export function ShaderTextControl({
   );
 }
 
-export function ShaderColorControl({
-  ...props
-}: {
-  label: string;
-  value: string;
-  onChange: (value: string) => void;
-  className?: string;
-}) {
-  return <ShaderColorControlInner key={props.value} {...props} />;
+function normalizedHex(text: string) {
+  const hex = text.trim().replace(/^#/, "").toLowerCase();
+  if (/^[0-9a-f]{6}$/.test(hex)) return "#" + hex;
+  if (/^[0-9a-f]{3}$/.test(hex)) return "#" + hex.split("").map((part) => part.repeat(2)).join("");
+  return null;
 }
 
-function ShaderColorControlInner({
+export function ShaderColorControl({
   label,
   value,
   onChange,
@@ -307,13 +336,9 @@ function ShaderColorControlInner({
   className?: string;
 }) {
   const id = React.useId();
-  const [draft, setDraft] = React.useState(value);
-  const isValid = /^#[0-9a-f]{6}$/i.test(draft);
-
-  const commitDraft = (nextValue: string) => {
-    setDraft(nextValue);
-    if (/^#[0-9a-f]{6}$/i.test(nextValue)) onChange(nextValue.toLowerCase());
-  };
+  const [draft, setDraft] = React.useState<string | null>(null);
+  const parsed = draft === null ? value : normalizedHex(draft);
+  const isValid = parsed !== null;
 
   return (
     <div className={cn(controlClassName, className)}>
@@ -329,20 +354,34 @@ function ShaderColorControlInner({
         <input
           aria-label={`${label} picker`}
           className="size-5 shrink-0 cursor-pointer appearance-none rounded-[5px] border-0 bg-transparent p-0 shadow-[inset_0_0_0_1px_rgb(0_0_0/0.08)] [&::-moz-color-swatch]:rounded-[5px] [&::-moz-color-swatch]:border-0 [&::-webkit-color-swatch-wrapper]:p-0 [&::-webkit-color-swatch]:rounded-[5px] [&::-webkit-color-swatch]:border-0"
-          onChange={(event) => commitDraft(event.target.value)}
+          onChange={(event) => onChange(event.target.value)}
           type="color"
-          value={isValid ? draft : value}
+          value={value}
         />
         <input
           aria-invalid={!isValid || undefined}
           className="min-w-0 flex-1 bg-transparent font-mono text-xs uppercase text-foreground outline-none"
           id={id}
-          onBlur={() => {
-            if (!isValid) setDraft(value);
+          title="Three or six hex digits, with or without #"
+          onBlur={(event) => {
+            const next = normalizedHex(event.currentTarget.value);
+            if (next && next !== value) onChange(next);
+            setDraft(null);
           }}
-          onChange={(event) => commitDraft(event.target.value)}
+          onKeyDown={(event) => {
+            if (event.key === "Enter" && !event.nativeEvent.isComposing) {
+              event.preventDefault();
+              event.currentTarget.blur();
+            }
+          }}
+          onChange={(event) => {
+            const text = event.target.value;
+            setDraft(text);
+            const next = normalizedHex(text);
+            if (next && text.trim().replace(/^#/, "").length === 6) onChange(next);
+          }}
           spellCheck={false}
-          value={draft}
+          value={draft ?? value}
         />
       </div>
     </div>
@@ -368,8 +407,18 @@ export function ShaderColorListControl({
       className="col-span-2 min-w-0"
       role="group"
     >
-      <div className="mb-1.5 flex items-center justify-between gap-3">
-        <span className={labelClassName}>{label}</span>
+      <div className="mb-2 flex flex-wrap items-center gap-1">
+        <span className={cn(labelClassName, "me-auto")}>{label}</span>
+        <Button
+          aria-label="Reverse colors"
+          title="Reverse colors"
+          disabled={values.length < 2}
+          onClick={() => onChange([...values].reverse())}
+          size="icon-sm"
+          variant="ghost"
+        >
+          <ArrowLeftRight />
+        </Button>
         <Button
           aria-label={`Add ${label.toLowerCase()}`}
           disabled={values.length >= maxColors}
@@ -381,9 +430,14 @@ export function ShaderColorListControl({
           Add color
         </Button>
       </div>
-      <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
+      <div
+        aria-hidden="true"
+        className="mb-3 h-5 rounded-md ring-1 ring-black/5 ring-inset"
+        style={{ background: values.length > 1 ? "linear-gradient(90deg," + values.join(",") + ")" : values[0] }}
+      />
+      <div className="grid grid-cols-2 gap-3 @min-[28rem]/shader-panel:grid-cols-3 @min-[38rem]/shader-panel:grid-cols-4">
         {values.map((value, index) => (
-          <div className="relative" key={`${index}-${values.length}`}>
+          <div className="relative min-w-0" key={index}>
             <ShaderColorControl
               className="h-full"
               label={`Color ${index + 1}`}
@@ -397,7 +451,7 @@ export function ShaderColorListControl({
             {values.length > minColors && (
               <button
                 aria-label={`Remove color ${index + 1}`}
-                className="text-muted-foreground hover:text-foreground hover:bg-muted focus-visible:ring-ring absolute -top-0.5 right-0 flex size-5 items-center justify-center rounded-md outline-none focus-visible:ring-2"
+                className="text-muted-foreground hover:text-foreground hover:bg-muted focus-visible:ring-ring absolute -top-1 end-0 flex size-6 items-center justify-center rounded-md outline-none focus-visible:ring-2"
                 onClick={() => onChange(values.filter((_, valueIndex) => valueIndex !== index))}
                 type="button"
               >

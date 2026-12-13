@@ -12,7 +12,6 @@ Shaders come with the `honestui` package. <ForReact>Unlike the other components,
 
 - Node.js 20.18.1 or later.
 - React 19.
-- A container with a height or aspect ratio.
 
 </ForReact>
 
@@ -44,7 +43,7 @@ The shader stylesheet works with or without Tailwind.
 
 <ForReact>
 
-Most shaders fill their container. Give it a size, and a background that shows while the effect loads and in browsers without WebGL. Put text in a separate layer above.
+Most background shaders fill their container and use a 16:9 aspect ratio when the height is automatic. Set a height on the container for a different crop. Give it a background that shows while the effect loads and in browsers without WebGL. Put text in a separate layer above.
 
 </ForReact>
 
@@ -115,5 +114,9 @@ Write numbers as they are, and lists and objects as JSON. An attribute with no v
 ## Motion and performance
 
 Every shader holds still or calms down when the reader prefers reduced motion; its page says what happens. Most also take `paused`, which stops the animation for your own reasons.
+
+In the React playground, type a value next to any slider. Enter rounds it to the nearest step within the allowed range. Escape cancels the edit. Color fields accept three or six hex digits with or without the leading hash. Reverse colors flips the palette.
+
+When WebGL is unavailable, many procedural backgrounds use a static CSS approximation. Image effects keep the original image visible. Keep important text and actions outside the canvas so they remain available even if the browser loses its graphics context.
 
 Avoid several full-screen shaders at once, and test on the slowest devices you support.

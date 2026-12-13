@@ -212,7 +212,7 @@ const EVENTS: RecordEvent[] = [
 
 /** Page-scoped colors, the same set the house examples use. */
 const TOKENS =
-  "[--caution:#a85400] [--card:0_0_0_0.5px_rgb(0_0_0/0.06),0_1px_2px_rgb(0_0_0/0.03),0_16px_32px_-24px_rgb(0_0_0/0.12)] [--float:0_0_0_0.5px_rgb(0_0_0/0.09),0_2px_6px_rgb(0_0_0/0.05),0_16px_40px_-12px_rgb(0_0_0/0.2)] [--face:#ffffff] [--rule:rgb(0_0_0/0.08)] [--wash:#f5f5f6] [--quote:#f5f5f6] [--chip:#f3f3f4] [--tab:#ffffff] [--sheet:#ffffff] [--sheet-edge:rgb(0_0_0/0.2)] [--sheet-line:rgb(0_0_0/0.15)] [--future:rgb(0_0_0/0.22)] [--hover:color-mix(in_oklch,var(--hui-color-foreground-base-primary)_4%,var(--wash))] [--picked:color-mix(in_oklch,var(--hui-color-background-accent-emphasis)_12%,transparent)] dark:[--caution:#ffb454] dark:[--card:inset_0_0_0_0.5px_rgb(255_255_255/0.08)] dark:[--float:inset_0_0_0_0.5px_rgb(255_255_255/0.14),0_16px_40px_-12px_rgb(0_0_0/0.7)] dark:[--face:#1d1d1f] dark:[--rule:rgb(255_255_255/0.09)] dark:[--wash:#1b1b1d] dark:[--quote:#1f1f21] dark:[--chip:#222224] dark:[--tab:#1e1e20] dark:[--sheet:#262628] dark:[--sheet-edge:rgb(255_255_255/0.22)] dark:[--sheet-line:rgb(255_255_255/0.16)] dark:[--future:rgb(255_255_255/0.24)] dark:[--hover:color-mix(in_oklch,var(--hui-color-foreground-base-primary)_6%,var(--wash))] dark:[--picked:color-mix(in_oklch,var(--hui-color-background-accent-emphasis)_26%,transparent)]"
+  "[--caution:#a85400] [--card:0_0_0_1px_rgb(15_23_42/0.08),0_2px_4px_rgb(15_23_42/0.04),0_16px_32px_-24px_rgb(15_23_42/0.18)] [--float:0_0_0_0.5px_rgb(0_0_0/0.09),0_2px_6px_rgb(0_0_0/0.05),0_16px_40px_-12px_rgb(0_0_0/0.2)] [--face:#ffffff] [--rule:rgb(0_0_0/0.08)] [--wash:#f5f5f6] [--quote:#f5f5f6] [--chip:#f3f3f4] [--tab:#ffffff] [--sheet:#ffffff] [--sheet-edge:rgb(0_0_0/0.2)] [--sheet-line:rgb(0_0_0/0.15)] [--future:rgb(0_0_0/0.22)] [--hover:color-mix(in_oklch,var(--hui-color-foreground-base-primary)_4%,var(--wash))] [--picked:color-mix(in_oklch,var(--hui-color-background-accent-emphasis)_12%,transparent)] dark:[--caution:#ffb454] dark:[--card:inset_0_0_0_1px_rgb(255_255_255/0.1),0_4px_12px_-4px_rgb(0_0_0/0.28)] dark:[--float:inset_0_0_0_0.5px_rgb(255_255_255/0.14),0_16px_40px_-12px_rgb(0_0_0/0.7)] dark:[--face:#1d1d1f] dark:[--rule:rgb(255_255_255/0.09)] dark:[--wash:#1b1b1d] dark:[--quote:#1f1f21] dark:[--chip:#222224] dark:[--tab:#1e1e20] dark:[--sheet:#262628] dark:[--sheet-edge:rgb(255_255_255/0.22)] dark:[--sheet-line:rgb(255_255_255/0.16)] dark:[--future:rgb(255_255_255/0.24)] dark:[--hover:color-mix(in_oklch,var(--hui-color-foreground-base-primary)_6%,var(--wash))] dark:[--picked:color-mix(in_oklch,var(--hui-color-background-accent-emphasis)_26%,transparent)]"
 
 const SECONDARY = "text-[13px] leading-5 text-[var(--hui-color-foreground-base-secondary)]"
 
@@ -1080,7 +1080,7 @@ export function DataRecordDetail({
         </div>
       </section>
 
-      <div className="mt-12 grid gap-x-14 gap-y-10 lg:grid-cols-[minmax(0,1fr)_300px]">
+      <div className="mt-12 grid grid-cols-1 gap-x-14 gap-y-10 lg:grid-cols-[minmax(0,1fr)_300px]">
         <Tabs value={tab} onValueChange={(value) => setTab(String(value))} className="min-w-0">
           <TabsList
             aria-label="Thread"

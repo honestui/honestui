@@ -107,6 +107,7 @@ for (const [name, entry] of registry) {
     rewritten.set(path.join(root, entry.file), code);
   }
   const nativeHandlers = ({
+    "tabs-demo": ["onCheckedChange"],
     "checkbox-group-parent": ["onValueChange"],
     "checkbox-group-nested-parent": ["onValueChange"],
     "calendar-demo": ["onSelect"],
@@ -529,8 +530,7 @@ for (const [name, entry] of registry) {
     rewritten.set(path.join(root, entry.file), code);
   }
   if (name === "table-user-roles") {
-    code = code.replace("<TableCell>{member.role}</TableCell>", "<TableCell data-member-role>{member.role}</TableCell>")
-      .replace("disabled={role === member.role}", 'data-menu-role={role} data-disabled={role === member.role ? "" : undefined} aria-disabled={role === member.role || undefined}');
+    code = code.replace("disabled={role === member.role}", 'data-menu-role={role} data-disabled={role === member.role ? "" : undefined} aria-disabled={role === member.role || undefined}');
     rewritten.set(path.join(root, entry.file), code);
   }
   if (name === "table-selection") {

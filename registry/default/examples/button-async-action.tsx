@@ -21,12 +21,13 @@ export default function ButtonAsyncAction() {
   return (
     <div className="flex flex-col items-center gap-3">
       <Button
+        className="min-w-36"
         disabled={status === "saving"}
         aria-busy={status === "saving"}
         onClick={() => setStatus("saving")}
       >
         {status === "saving" ? (
-          <LoaderCircleIcon className="motion-safe:animate-spin" aria-hidden="true" />
+          <LoaderCircleIcon className="motion-safe:animate-spin motion-reduce:animate-[spin_2.4s_linear_infinite]" aria-hidden="true" />
         ) : null}
         Save changes
       </Button>

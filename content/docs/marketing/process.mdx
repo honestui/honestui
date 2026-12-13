@@ -8,7 +8,7 @@ Explain what happens after someone says yes: the stages, how long each takes, an
 
 ## Scrubbable timeline
 
-The weeks of a project, drawn to scale, with a playhead. Drag anywhere along the timeline and the stage under the playhead fills; below, its deliverables tick off as their weeks pass. The detail below keeps the height of the longest stage, so scrubbing never moves the page.
+The weeks of a project, drawn to scale, with a playhead. Drag along the timeline or use the arrow keys to change weeks. Jump between stages with the round buttons. A progress bar counts the deliverables ready in that stage. The detail below keeps the height of the longest stage, so scrubbing never moves the page.
 
 <BlockPreview name="process-timeline-scrub" />
 
@@ -38,7 +38,7 @@ Props you leave out keep the example content. Every block also takes `title`, `i
 <ApiTable>
   <ApiRow name="title" type='ReactNode'>The heading.</ApiRow>
   <ApiRow name="description" type='ReactNode'>One or two sentences under the heading.</ApiRow>
-  <ApiRow name="stages" type='TimelineStage[]'>Stages in order, with `name`, `weeks`, `summary`, `deliverables`, and `people`.</ApiRow>
+  <ApiRow name="stages" type='TimelineStage[]'>Stages in order, with `name`, `weeks`, `summary`, `deliverables`, and `people`. Only stages with positive whole weeks appear. An empty schedule hides the block.</ApiRow>
   <ApiRow name="defaultWeek" type='number'>The week the playhead starts on, counted from one.</ApiRow>
   <ApiRow name="footnote" type='ReactNode'>A line under the timeline, such as a note that the schedule is typical. None by default.</ApiRow>
   <ApiRow name="id" type='string'>An anchor for links within the page.</ApiRow>

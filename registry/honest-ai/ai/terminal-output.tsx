@@ -152,16 +152,20 @@ function TerminalOutput({
     node.scrollTo({ top: node.scrollHeight })
   }
 
+  const hasLines = lines.length > 0
   const [scrollable, setScrollable] = React.useState(false)
   React.useEffect(() => {
     const node = scrollRef.current
     if (!node || typeof ResizeObserver === "undefined") return
-    const update = () => setScrollable(node.scrollHeight > node.clientHeight + 1)
+    const update = () => setScrollable(
+      node.scrollHeight > node.clientHeight + 1 || node.scrollWidth > node.clientWidth + 1
+    )
+    update()
     const observer = new ResizeObserver(update)
     observer.observe(node)
     if (node.firstElementChild) observer.observe(node.firstElementChild)
     return () => observer.disconnect()
-  }, [])
+  }, [hasLines])
 
   const [copyState, setCopyState] = React.useState<"idle" | "copied" | "failed">("idle")
   const resetTimer = React.useRef<number | undefined>(undefined)
@@ -183,18 +187,19 @@ function TerminalOutput({
 
   return (
     <figure
+      data-hui-ai=""
       data-slot="terminal-output"
       data-state={running ? "running" : failed ? "failed" : "done"}
       className={cn(
-        "not-prose m-0 w-full min-w-0 overflow-hidden rounded-[var(--hui-radius-3)] border-[0.5px] border-[var(--hui-color-border-base-primary)] bg-[var(--hui-color-background-base-primary)] text-[var(--hui-color-foreground-base-primary)] shadow-[var(--hui-shadow-feather)]",
+        "not-prose m-0 w-full min-w-0 overflow-hidden rounded-[var(--hui-radius-3)] border-[0.5px] border-[var(--hui-color-border-base-secondary)] bg-[var(--hui-color-background-panel,var(--hui-color-background-base-primary))] text-[var(--hui-color-foreground-base-primary)] shadow-[var(--hui-shadow-soft)]",
         className
       )}
       {...props}
     >
-      <figcaption className="flex min-h-[var(--hui-space-10)] min-w-0 items-center gap-[var(--hui-space-3)] border-b-[0.5px] border-[var(--hui-color-border-base-primary)] ps-[var(--hui-space-5)] pe-[var(--hui-space-3)]">
+      <figcaption className="flex min-h-[var(--hui-space-11)] min-w-0 items-center bg-[var(--hui-color-background-base-secondary)] gap-[var(--hui-space-3)] border-b-[0.5px] border-[var(--hui-color-border-base-primary)] ps-[var(--hui-space-5)] pe-[var(--hui-space-3)]">
         <span data-slot="terminal-output-command" className={cn("flex min-w-0 items-baseline gap-[var(--hui-space-3)]", monoText)}>
-          {cwd && <span className="shrink-0 text-[var(--hui-color-foreground-base-secondary)]">{cwd}</span>}
-          <span aria-hidden="true" className="shrink-0 select-none text-[var(--hui-color-foreground-base-secondary)]">
+          {cwd && <span title={cwd} className="min-w-0 max-w-[40%] truncate text-[var(--hui-color-foreground-base-secondary)]">{cwd}</span>}
+          <span aria-hidden="true" className="shrink-0 select-none text-[var(--hui-accent-11)]">
             $
           </span>
           <span className="min-w-0 truncate" title={command}>
@@ -205,9 +210,9 @@ function TerminalOutput({
           <span
             data-slot="terminal-output-status"
             className={cn(
-              "flex items-center gap-[var(--hui-space-2)] tabular-nums",
+              "flex items-center gap-[var(--hui-space-2)] rounded-full bg-[var(--hui-color-background-neutral-primary)] px-2 py-0.5 tabular-nums",
               metaText,
-              failed ? "text-[var(--hui-color-foreground-danger-primary)]" : "text-[var(--hui-color-foreground-base-secondary)]"
+              failed ? "text-[var(--hui-color-foreground-danger-primary)]" : running ? "text-[var(--hui-accent-11)]" : "text-[var(--hui-color-foreground-base-secondary)]"
             )}
           >
             {running ? (
@@ -255,7 +260,7 @@ function TerminalOutput({
                 : ""}
         </span>
       </figcaption>
-      {lines.length > 0 && (
+      {hasLines && (
         <div className="relative min-w-0">
           {(hiddenCount > 0 || (expanded && lines.length > collapsedLines && !running)) && (
             <button

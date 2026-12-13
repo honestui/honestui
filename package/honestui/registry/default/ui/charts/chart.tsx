@@ -53,14 +53,19 @@ export function colorVar(key: string, index = 0): string {
   return `--color-${name}-${index}`;
 }
 
-export function buildChartCss(id: string, config: ChartConfig): string {
+export function buildChartCss(id: string, config: ChartConfig, height?: string): string {
+  // Canvas charts have no intrinsic block size. Keep the fallback below
+  // the host's utilities, including responsive heights and h-full.
+  const target = `[data-chart=${id}]`;
+  const sizing = height ? `@layer base { :where(${target}) { height: ${height}; } }` : "";
   const colorConfig = Object.entries(config).filter(([, item]) => item.colors);
-  if (!colorConfig.length) return "";
+  if (!colorConfig.length) return sizing;
 
   const varsFor = (theme: ThemeKey) =>
     colorConfig
       .flatMap(([key, item]) => {
-        const authored = item.colors?.[theme];
+        const palette = item.colors?.[theme];
+        const authored = palette?.length ? palette : item.colors?.[theme === "dark" ? "light" : "dark"];
         if (!authored || authored.length === 0) return [];
         return distributeColors(authored, getColorsCount(item)).map(
           (color, index) => `  ${colorVar(key, index)}: ${color};`,
@@ -68,9 +73,35 @@ export function buildChartCss(id: string, config: ChartConfig): string {
       })
       .join("\n");
 
-  return Object.entries(THEMES)
-    .map(([theme, prefix]) => `${prefix} [data-chart=${id}] {\n${varsFor(theme as ThemeKey)}\n}`)
-    .join("\n");
+  const light = `${target} {\n${varsFor("light")}\n}`;
+  const dark = `${target} {\n${varsFor("dark")}\n}`;
+  // Equal specificity lets the nearest theme scope win. Keep a fallback for
+  // browsers without @scope and hosts that only set a Tailwind class.
+  return [
+    sizing,
+    light,
+    `:where(.dark, [data-theme="dark"]) ${dark}`,
+    `@scope (.light, [data-theme="light"]) { ${light} }`,
+    `@scope (.dark, [data-theme="dark"]) { ${dark} }`,
+  ].join("\n");
+}
+
+/** Canvas marks need repainting when an enclosing theme changes, unlike DOM legends. */
+export function observeChartTheme(mount: HTMLElement, repaint: () => void) {
+  const observer = new MutationObserver((changes) => {
+    if (changes.some(({ attributeName, target, oldValue }) => {
+      if (attributeName !== "class" || target === mount.ownerDocument.documentElement) return true;
+      const previous = new Set(oldValue?.split(/\s+/));
+      return THEME_KEYS.some((key) => previous.has(key) !== (target as Element).classList.contains(key));
+    })) repaint();
+  });
+  for (let node = mount.parentElement; node; node = node.parentElement) {
+    observer.observe(node, {
+      attributeOldValue: true,
+      attributeFilter: ["class", "data-theme", "data-accent-color", "data-gray-color"],
+    });
+  }
+  return observer;
 }
 
 /** A repeatable source of numbers from 0 to 1, for placeholder shapes. */

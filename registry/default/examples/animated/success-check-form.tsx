@@ -9,11 +9,11 @@ export default function SuccessCheckForm() {
   const [canUndo, setCanUndo] = useState(false);
 
   return (
-    <div className="flex min-h-44 w-full max-w-xs flex-col justify-center rounded-xl border border-border bg-card p-5">
+    <div className="flex min-h-44 w-full max-w-xs flex-col justify-center rounded-2xl border border-border bg-card shadow-[var(--hui-shadow-soft)] p-5">
       {sent ? (
         <div className="flex flex-col items-center gap-3 text-center">
           <SuccessCheck size={48} onComplete={() => setCanUndo(true)} />
-          <p className="text-sm font-medium text-foreground">You are on the list</p>
+          <p className="text-sm font-semibold text-foreground">You are on the list</p>
           <button
             type="button"
             disabled={!canUndo}
@@ -34,7 +34,7 @@ export default function SuccessCheckForm() {
             setSent(true);
           }}
         >
-          <label className="flex flex-col gap-1.5 text-sm font-medium text-foreground">
+          <label className="flex flex-col gap-1.5 text-sm font-semibold text-foreground">
             Work email
             <input
               type="email"

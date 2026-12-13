@@ -248,3 +248,18 @@ test.describe("Paste Table docs previews", () => {
     expect(overflows).toBe(false)
   })
 })
+
+test("partial pastes preserve an existing draft and keyboard preview uses all rows", async ({ page, context }) => {
+  await context.grantPermissions(["clipboard-read", "clipboard-write"])
+  await page.goto(docsPage)
+  const importer = await mountImporter(page, "Import contacts")
+  const field = importer.getByRole("textbox", { name: "Paste rows from a spreadsheet" })
+  await field.fill("Name\tEmail\nAlex\talex@example.com\n")
+  await field.press("Control+End")
+  await page.evaluate(() => navigator.clipboard.writeText("Anna\tanna@example.com"))
+  await field.press("ControlOrMeta+v")
+  await expect(field).toHaveValue("Name\tEmail\nAlex\talex@example.com\nAnna\tanna@example.com")
+  await field.press("Control+Enter")
+  await expect(summary(importer)).toHaveText("2 rows ready to import.")
+  await expect(summary(importer)).toBeFocused()
+})

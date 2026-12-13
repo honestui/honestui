@@ -34,7 +34,7 @@ export function BirdsContributionGraph() {
   return (
     <div className="flex w-full flex-col gap-5 p-4">
       <div className="flex items-baseline justify-between gap-4">
-        <span className="text-primary text-base font-medium tracking-tight sm:text-lg">Marsh Point</span>
+        <span className="text-primary text-base font-semibold tracking-tight sm:text-lg">Marsh Point</span>
         <span className="text-muted-foreground text-xs">Birds counted each day</span>
       </div>
       {years.map(({ year, days }) => (
@@ -45,20 +45,18 @@ export function BirdsContributionGraph() {
               {days.reduce((sum, day) => sum + day.birds, 0).toLocaleString("en-US")}
             </span>
           </div>
-          <div className="no-scrollbar min-w-0 overflow-x-auto">
-            <ContributionGraph
-              data={days}
-              config={chartConfig}
-              dateKey="date"
-              valueKey="birds"
-              range={year}
-              className="h-22 w-full min-w-[28rem]"
-            >
-              <ContributionGraph.Tooltip valueFormatter={(value) => `${value} birds`} />
-              {/* Fixed levels keep a color meaning the same count in every year. */}
-              <ContributionGraph.Cells thresholds={[1, 10, 20, 35]} radius={2} gap={2} />
-            </ContributionGraph>
-          </div>
+          <ContributionGraph
+            data={days}
+            config={chartConfig}
+            dateKey="date"
+            valueKey="birds"
+            range={year}
+            className="h-22 w-full min-w-0"
+          >
+            <ContributionGraph.Tooltip valueFormatter={(value) => `${value} birds`} />
+            {/* Fixed levels keep a color meaning the same count in every year. */}
+            <ContributionGraph.Cells thresholds={[1, 10, 20, 35]} radius={2} gap={2} />
+          </ContributionGraph>
         </div>
       ))}
     </div>

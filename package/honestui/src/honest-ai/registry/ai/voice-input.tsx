@@ -287,7 +287,7 @@ function LevelBars({ levels, className }: { levels: number[]; className?: string
       {levels.map((value, index) => (
         <span
           key={index}
-          className="w-[2px] shrink-0 rounded-full bg-[var(--hui-color-foreground-base-secondary)]"
+          className="w-[2px] shrink-0 rounded-full bg-[var(--hui-accent-11)]"
           style={{ height: `${Math.round(12 + Math.min(1, Math.max(0, value)) * 88)}%` }}
         />
       ))}
@@ -392,7 +392,7 @@ function VoiceInput({
 
   const startButton = (
     <Button
-      variant={compact ? "ghost" : "secondary"}
+      variant={compact ? "ghost" : "accent"}
       size={compact ? "sm" : "default"}
       data-slot="voice-input-start"
       aria-label={state === "error" ? labels.retry : labels.start}
@@ -461,13 +461,14 @@ function VoiceInput({
         ref={rootRef}
         role="group"
         aria-label={labels.group}
+        data-hui-ai=""
         data-slot="voice-input"
         data-state={state}
         data-size="compact"
         className={cn(
           "inline-flex min-w-0 items-center gap-[var(--hui-space-2)] text-[var(--hui-color-foreground-base-secondary)]",
           recording &&
-            "rounded-full border-[0.5px] border-[var(--hui-color-border-base-primary)] bg-[var(--hui-color-background-base-primary)] py-[2px] ps-[2px] pe-[var(--hui-space-2)] shadow-[var(--hui-shadow-feather)]",
+            "rounded-full border-[0.5px] border-[var(--hui-color-border-base-secondary)] bg-[var(--hui-color-background-panel,var(--hui-color-background-base-primary))] py-[2px] ps-[2px] pe-[var(--hui-space-2)] shadow-[var(--hui-shadow-feather)]",
           className
         )}
         {...props}
@@ -502,11 +503,12 @@ function VoiceInput({
       ref={rootRef}
       role="group"
       aria-label={labels.group}
+      data-hui-ai=""
       data-slot="voice-input"
       data-state={state}
       data-size="default"
       className={cn(
-        "flex w-full min-w-0 flex-col items-center gap-[var(--hui-space-5)] rounded-[var(--hui-radius-4)] border-[0.5px] border-[var(--hui-color-border-base-primary)] bg-[var(--hui-color-background-base-primary)] px-[var(--hui-space-6)] py-[var(--hui-space-7)] text-[var(--hui-color-foreground-base-primary)] shadow-[var(--hui-shadow-feather)]",
+        "flex w-full min-w-0 flex-col items-center gap-[var(--hui-space-5)] rounded-[var(--hui-radius-4)] border-[0.5px] border-[var(--hui-color-border-base-secondary)] bg-[var(--hui-color-background-panel,var(--hui-color-background-base-primary))] px-[var(--hui-space-6)] py-[var(--hui-space-7)] text-[var(--hui-color-foreground-base-primary)] shadow-[var(--hui-shadow-soft)]",
         rowText,
         className
       )}

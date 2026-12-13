@@ -34,7 +34,7 @@ Pick a plan, a billing cycle and seats, and see exactly what changes for this wo
 
 ## Invoices
 
-Every invoice by year. A strip of twelve monthly bars shows the year's spend and opens each month's invoice; rows expand into the invoice itself (lines, prorated seats, usage, VAT, how it was paid), and an unpaid invoice opens first with its charge attempts and a way to pay it.
+Each monthly bar totals every invoice issued that month and opens an unpaid one first. The average uses months with paid invoices. Search invoice numbers, periods, amounts or line items and combine the search with Unpaid. Export CSV saves the matching rows in the selected year, including subtotal, tax and total.
 
 <BlockPreview name="billing-invoices" />
 
@@ -42,7 +42,7 @@ Every invoice by year. A strip of twelve monthly bars shows the year's spend and
 | --- | --- |
 | Best for | The invoice history of a subscription product, where finance needs a copy and anyone may need to fix a failed payment. |
 | Content | Invoices newest first: number, issue date, period, lines (quantity, unit price, amount), status, what paid it, and charge attempts. Tax rate and label, the billed-to address, the billing email and cards on file. |
-| Optional | `onPay` receives the invoice and the chosen card (or "transfer") and may reject. `onDownload` replaces the default text download. `defaultYear` picks the year shown first. |
+| Optional | `onPay` receives the invoice and the chosen card and may reject. `onDownload` replaces the default text download. `defaultYear` picks the year shown first. |
 | States | Months without an invoice show a dashed baseline with the reason. The unpaid month's bar and figures use the caution color; paying shows "Charging", then the row turns Paid with the new attempt in its history and a notice. Choosing bank transfer shows the bank details and reference and marks the invoice as awaiting transfer. Year tabs carry counts. The month strip is a toolbar: one tab stop, ← → move between months and open each invoice, Home and End jump. Rows are disclosure buttons with their own download buttons. Motion follows reduced-motion settings. On phones the strip uses single letters, rows put the amount and status on the right, and the invoice drops its Qty and Unit columns into each line. |
 
 ## Usage
@@ -114,6 +114,7 @@ Props you leave out keep the example data. Every block also takes `className`.
   <ApiRow name="taxLabel" type='string'>The tax's name. Defaults to "VAT".</ApiRow>
   <ApiRow name="cards" type='string[]'>Cards on file that can pay a failed invoice.</ApiRow>
   <ApiRow name="onPay" type='(invoice: Invoice, method: string) => Promise<void>'>Called to pay a failed invoice. Reject if it is declined.</ApiRow>
-  <ApiRow name="onDownload" type='(invoice: Invoice) => void'>Called to download an invoice.</ApiRow>
+  <ApiRow name="today" type='string'>ISO payment date. Supplied invoices use the local date by default.</ApiRow>
+  <ApiRow name="onDownload" type='(invoice: Invoice) => void | Promise<void>'>Download an individual invoice. Reject to show a retry message.</ApiRow>
   <ApiRow name="className" type='string'>Classes for the root.</ApiRow>
 </ApiTable>

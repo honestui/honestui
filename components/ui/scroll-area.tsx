@@ -13,11 +13,11 @@ function ScrollArea({
   orientation?: "horizontal" | "vertical" | "both"
 }) {
   return (
-    <ScrollAreaPrimitive.Root className="min-h-0" {...props}>
+    <ScrollAreaPrimitive.Root className="min-h-0 min-w-0 max-w-full" {...props}>
       <ScrollAreaPrimitive.Viewport
         data-slot="scroll-area-viewport"
         className={cn(
-          "size-full overscroll-contain rounded-[inherit] transition-[box-shadow] outline-none focus-visible:[outline:var(--hui-focus-ring)] focus-visible:outline-offset-[var(--hui-focus-ring-offset-accent)]",
+          "size-full overscroll-x-contain rounded-[inherit] motion-safe:transition-[box-shadow] outline-none focus-visible:[outline:var(--hui-focus-ring)] focus-visible:outline-offset-[var(--hui-focus-ring-offset-accent)]",
           className
         )}
       >
@@ -53,7 +53,7 @@ function ScrollBar({
     >
       <ScrollAreaPrimitive.Thumb
         data-slot="scroll-area-thumb"
-        className="relative flex-1 rounded-full bg-[var(--hui-color-border-base-tertiary)] motion-safe:[transition:background-color_var(--hui-duration-fast)_var(--hui-ease-out)] hover:bg-[var(--hui-color-border-base-focus)] active:bg-[var(--hui-color-foreground-base-tertiary)]"
+        className="relative flex-1 rounded-full bg-[color-mix(in_oklch,var(--hui-color-foreground-base-primary)_27%,transparent)] motion-safe:[transition:background-color_var(--hui-duration-fast)_var(--hui-ease-out)] hover:bg-[var(--hui-color-border-base-focus)] active:bg-[var(--hui-color-foreground-base-tertiary)]"
       />
     </ScrollAreaPrimitive.Scrollbar>
   )

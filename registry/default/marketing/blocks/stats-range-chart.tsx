@@ -156,12 +156,16 @@ function ScrubChart({
   decimals: number
 }) {
   const values = range.points.map((point) => point.value)
-  const top = Math.max(1, Math.ceil(Math.max(...values) * 1.15))
-  const ticks = [top / 2, top]
-  const xs = range.points.map((_, index) => (index / Math.max(1, range.points.length - 1)) * W)
-  const ys = values.map((value) => H - (value / top) * H)
-  const line = curve(xs, ys)
-  const area = `${line} L${W},${H} L0,${H} Z`
+  const high = Math.max(0, ...values)
+  const low = Math.min(0, ...values)
+  const top = high || !low ? Math.max(1, Math.ceil(high * 1.15)) : 0
+  const bottom = Math.floor(low * 1.15)
+  const ticks = low ? [bottom, top] : [top / 2, top]
+  const y = (value: number) => ((top - value) / (top - bottom)) * H
+  const xs = range.points.map((_, index) => values.length === 1 ? W / 2 : (index / (values.length - 1)) * W)
+  const ys = values.map(y)
+  const line = values.length === 1 ? `M0,${ys[0]} H${W}` : curve(xs, ys)
+  const area = `${line} L${W},${y(0)} L0,${y(0)} Z`
   const at = (index: number) => ({
     left: `${(xs[index] / W) * 100}%`,
     top: `${(ys[index] / H) * 100}%`,
@@ -174,13 +178,17 @@ function ScrubChart({
   }
 
   const marker = range.marker && range.points[range.marker.index] ? range.marker : undefined
-  const xLabels = [0, Math.floor((range.points.length - 1) / 2), range.points.length - 1]
+  const last = values.length - 1
+  const xLabels = last < 2 ? values.map((_, i) => i) : [0, Math.round(last / 2), last]
+  const cursor = active ?? marker?.index
+  const labelText = active === null ? marker?.label
+    : `${range.points[active].label} · ${values[active].toFixed(decimals)} ${unit}`
 
   return (
     <div className="flex gap-3">
       <div aria-hidden="true" className="relative w-6 shrink-0 text-[0.8125rem] leading-none text-(--mkt-ink-soft) tabular-nums">
         {ticks.map((tick) => (
-          <span key={tick} className="absolute end-0 -translate-y-1/2" style={{ top: `${(1 - tick / top) * 100}%` }}>
+          <span key={tick} className="absolute end-0 -translate-y-1/2" style={{ top: `${y(tick) / H * 100}%` }}>
             {Number.isInteger(tick) ? tick : tick.toFixed(1)}
           </span>
         ))}
@@ -199,6 +207,7 @@ function ScrubChart({
           })()}
           onPointerMove={pick}
           onPointerDown={pick}
+          onPointerCancel={() => onActive(null)}
           onPointerLeave={(event) => {
             if (event.pointerType === "mouse") onActive(null)
           }}
@@ -207,9 +216,9 @@ function ScrubChart({
             const last = range.points.length - 1
             const current = active ?? last
             const next =
-              event.key === "ArrowLeft"
+              event.key === "ArrowLeft" || event.key === "ArrowDown"
                 ? current - 1
-                : event.key === "ArrowRight"
+                : event.key === "ArrowRight" || event.key === "ArrowUp"
                   ? current + 1
                   : event.key === "Home"
                     ? 0
@@ -234,13 +243,13 @@ function ScrubChart({
                 key={tick}
                 x1={0}
                 x2={W}
-                y1={H - (tick / top) * H}
-                y2={H - (tick / top) * H}
+                y1={y(tick)}
+                y2={y(tick)}
                 stroke="var(--mkt-line)"
                 vectorEffect="non-scaling-stroke"
               />
             ))}
-            <line x1={0} x2={W} y1={H} y2={H} stroke="var(--mkt-line-strong)" vectorEffect="non-scaling-stroke" />
+            <line x1={0} x2={W} y1={y(0)} y2={y(0)} stroke="var(--mkt-line-strong)" vectorEffect="non-scaling-stroke" />
             <path key={`${range.id}-area`} d={area} fill="var(--mkt-accent-wash)" className="mkt-swap" />
             <path
               key={`${range.id}-line`}
@@ -266,16 +275,20 @@ function ScrubChart({
           </svg>
 
           {marker && active === null && (
-            <span aria-hidden="true" className="pointer-events-none absolute" style={at(marker.index)}>
-              <span className="absolute size-2.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-(--mkt-paper) shadow-[inset_0_0_0_2px_var(--mkt-ink)]" />
-              <span
-                className={cn(
-                  "absolute bottom-3 rounded-(--hui-radius-1) bg-(--mkt-ink) px-2 py-1 text-[0.8125rem] leading-4 whitespace-nowrap text-(--mkt-paper) [font-weight:500]",
-                  marker.index > range.points.length * 0.7 ? "end-0 translate-x-3" : "-translate-x-3"
-                )}
-              >
-                {marker.label}
-              </span>
+            <span aria-hidden="true" className="pointer-events-none absolute size-2.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-(--mkt-paper) shadow-[inset_0_0_0_2px_var(--mkt-ink)]" style={at(marker.index)} />
+          )}
+          {cursor !== undefined && labelText && (
+            <span
+              aria-hidden="true"
+              className="pointer-events-none absolute z-10 w-max max-w-[min(100%,12rem)] -translate-x-1/2 rounded-(--hui-radius-1) bg-(--mkt-ink) px-2 py-1 text-center text-[0.8125rem] leading-4 text-(--mkt-paper) tabular-nums [font-weight:500] [overflow-wrap:anywhere]"
+              style={{
+                left: `clamp(min(50%, 6rem), ${xs[cursor] / W * 100}%, max(50%, 100% - 6rem))`,
+                ...(ys[cursor] < H * 0.35
+                  ? { top: `calc(${ys[cursor] / H * 100}% + 12px)` }
+                  : { bottom: `calc(${(1 - ys[cursor] / H) * 100}% + 12px)` }),
+              }}
+            >
+              {labelText}
             </span>
           )}
           {active !== null && (
@@ -287,14 +300,15 @@ function ScrubChart({
           )}
         </div>
         <div aria-hidden="true" className="relative mt-3 h-5 text-[0.8125rem] leading-5 text-(--mkt-ink-soft) tabular-nums">
-          {xLabels.map((index, place) => (
+          {xLabels.map((index) => (
             <span
               key={index}
               className={cn(
-                "absolute whitespace-nowrap",
-                place === 0 ? "start-0" : place === 2 ? "end-0" : "-translate-x-1/2"
+                "absolute max-w-[32%] truncate",
+                last && index === 0 ? "left-0" : last && index === last ? "right-0" : "-translate-x-1/2"
               )}
-              style={place === 1 ? { left: `${(xs[index] / W) * 100}%` } : undefined}
+              title={range.points[index].label}
+              style={!last || (index > 0 && index < last) ? { left: `${(xs[index] / W) * 100}%` } : undefined}
             >
               {range.points[index].label}
             </span>
@@ -312,28 +326,38 @@ function ScrubChart({
 export function StatsRangeChart({
   title = "Median days to sign-off",
   unit = "days",
-  decimals = 1,
+  decimals: precision = 1,
   lowerIsBetter = true,
-  ranges = DEFAULT_RANGES,
+  ranges: data = DEFAULT_RANGES,
   defaultRange,
   footnote = "Example data from a 40-person legal and finance team.",
   id,
   className,
 }: StatsRangeChartProps) {
+  const ranges = data.filter((item) => item.points.length && item.points.every((point) => Number.isFinite(point.value)))
+  const decimals = Number.isFinite(precision) ? Math.max(0, Math.min(precision, 12)) : 1
   const titleId = React.useId()
   const [rangeId, setRangeId] = React.useState(defaultRange ?? ranges[0]?.id)
   const range = ranges.find((item) => item.id === rangeId) ?? ranges[0]
-  const [active, setActive] = React.useState<number | null>(null)
+  const [selection, setActive] = React.useState<number | null>(null)
+  const active = selection !== null && range?.points[selection] ? selection : null
   const point = active === null ? undefined : range.points[active]
-  // The two ends of the range, as shortcuts into the chart.
-  const extremes = React.useMemo(() => {
-    const values = range.points.map((item) => item.value)
-    return [
-      { label: "Lowest", index: values.indexOf(Math.min(...values)) },
-      { label: "Highest", index: values.indexOf(Math.max(...values)) },
-    ]
-  }, [range])
+  if (!range) {
+    return (
+      <MarketingSection aria-labelledby={titleId} id={id} className={className}>
+        <MarketingContainer>
+          <h2 id={titleId} className="mkt-title">{title}</h2>
+          <p role="status" className="mkt-body mt-4">No data available for this period.</p>
+        </MarketingContainer>
+      </MarketingSection>
+    )
+  }
 
+  const values = range.points.map((item) => item.value)
+  const extremes = [
+    { label: "Lowest", index: values.indexOf(Math.min(...values)) },
+    { label: "Highest", index: values.indexOf(Math.max(...values)) },
+  ]
   const delta = Math.round((range.value - range.previous) * 10 ** decimals) / 10 ** decimals
   const good = lowerIsBetter ? delta <= 0 : delta >= 0
   const Arrow = delta <= 0 ? ArrowDownRightIcon : ArrowUpRightIcon
@@ -366,22 +390,25 @@ export function StatsRangeChart({
                 {unit}
               </span>
             </p>
-            {point ? (
-              <p className="mkt-body mt-4 flex flex-wrap items-center gap-x-2 gap-y-1 tabular-nums">
-                <span className="text-(--mkt-ink) [font-weight:500]">{point.label}</span>
-                <span>
-                  {point.value === range.value
-                    ? "on"
-                    : point.value > range.value
-                      ? "above"
-                      : "below"}{" "}
-                  the {range.label} figure of {range.value.toFixed(decimals)}
-                </span>
-              </p>
-            ) : (
+            {/* Reserve the comparison's height while scrubbing. Otherwise a blur can
+                shift a range button between pointer down and pointer up. */}
+            <div className="mt-4 grid">
+              {point && (
+                <p className="mkt-body col-start-1 row-start-1 flex flex-wrap items-center gap-x-2 gap-y-1 tabular-nums">
+                  <span className="text-(--mkt-ink) [font-weight:500]">{point.label}</span>
+                  <span>
+                    {point.value === range.value
+                      ? "on"
+                      : point.value > range.value
+                        ? "above"
+                        : "below"}{" "}
+                    the {range.label} figure of {range.value.toFixed(decimals)}
+                  </span>
+                </p>
+              )}
               <p
                 aria-live="polite"
-                className="mkt-body mt-4 flex flex-wrap items-center gap-x-2 gap-y-1"
+                className={cn("mkt-body col-start-1 row-start-1 flex flex-wrap items-center gap-x-2 gap-y-1", point && "invisible")}
               >
                 <span
                   className={cn(
@@ -391,7 +418,7 @@ export function StatsRangeChart({
                       : "text-(--hui-color-foreground-danger-primary)"
                   )}
                 >
-                  <Arrow className="size-4" strokeWidth={2} aria-hidden="true" />
+                  {delta !== 0 && <Arrow className="size-4" strokeWidth={2} aria-hidden="true" />}
                   {delta === 0 ? "No change" : `${amount} ${unit}`}
                 </span>
                 {delta !== 0 && (
@@ -400,13 +427,13 @@ export function StatsRangeChart({
                   </span>
                 )}
               </p>
-            )}
+            </div>
           </div>
 
           <ToggleGroup
             aria-label="Time range"
             size="lg"
-            className="self-start lg:self-end"
+            className="max-w-full self-start overflow-x-auto lg:self-end"
             value={[range.id]}
             onValueChange={(next: string[]) => {
               if (next[0]) {

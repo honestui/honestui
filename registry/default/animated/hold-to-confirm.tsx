@@ -75,7 +75,7 @@ const BASE_CLASS: Record<HoldToConfirmVariant, string> = {
 const FILL_CLASS: Record<HoldToConfirmVariant, string> = {
   default: "bg-foreground text-background",
   destructive:
-    "bg-[var(--hui-color-background-danger-emphasis)] text-[var(--hui-color-foreground-danger-emphasis)]",
+    "bg-[color-mix(in_oklch,var(--hui-color-background-danger-emphasis)_88%,black)] text-[var(--hui-color-foreground-danger-emphasis)]",
 };
 
 function CheckIcon() {
@@ -100,6 +100,12 @@ export function HoldToConfirm({
   disabled,
   className,
   onPointerDown,
+  onPointerMove,
+  onPointerUp,
+  onPointerCancel,
+  onLostPointerCapture,
+  onContextMenu,
+  "aria-describedby": describedBy,
   onKeyDown,
   onKeyUp,
   onBlur,
@@ -115,6 +121,7 @@ export function HoldToConfirm({
 
   const controlsRef = useRef<AnimationPlaybackControls | null>(null);
   const phaseRef = useRef<HoldPhase>("idle");
+  const announcementTimerRef = useRef<number | undefined>(undefined);
   const resetTimerRef = useRef<number | undefined>(undefined);
   const latestRef = useRef({ onConfirm, duration, resetAfter, confirmedMessage, confirmedLabel, reduce });
 
@@ -136,7 +143,8 @@ export function HoldToConfirm({
       latest.confirmedMessage ?? (typeof latest.confirmedLabel === "string" ? latest.confirmedLabel : "Confirmed");
     // Clear first so the same message is announced again on a second confirm.
     setAnnouncement("");
-    window.setTimeout(() => setAnnouncement(message), 30);
+    window.clearTimeout(announcementTimerRef.current);
+    announcementTimerRef.current = window.setTimeout(() => setAnnouncement(message), 30);
     if (typeof navigator !== "undefined" && "vibrate" in navigator) {
       try {
         navigator.vibrate?.(12);
@@ -158,10 +166,12 @@ export function HoldToConfirm({
     if (disabled || phaseRef.current !== "idle") return;
     setPhaseBoth("holding");
     controlsRef.current?.stop();
-    const remaining = (1 - progress.get()) * latestRef.current.duration;
+    // A second press during the rewind must still take the entire hold.
+    progress.set(0);
+    const ms = latestRef.current.duration;
     // Linear on purpose: the fill is a timer, and an eased fill would misreport how long is left.
     controlsRef.current = animate(progress, 1, {
-      duration: remaining / 1000,
+      duration: Number.isFinite(ms) && ms > 0 ? ms / 1000 : 1.2,
       ease: "linear",
       onComplete: () => {
         if (phaseRef.current === "holding") confirm();
@@ -189,9 +199,24 @@ export function HoldToConfirm({
     () => () => {
       controlsRef.current?.stop();
       window.clearTimeout(resetTimerRef.current);
+      window.clearTimeout(announcementTimerRef.current);
     },
     [],
   );
+
+  // A backgrounded page can resume with animation time already elapsed.
+  useEffect(() => {
+    if (phase !== "holding") return;
+    const hide = () => {
+      if (document.hidden) release();
+    };
+    window.addEventListener("blur", release);
+    document.addEventListener("visibilitychange", hide);
+    return () => {
+      window.removeEventListener("blur", release);
+      document.removeEventListener("visibilitychange", hide);
+    };
+  }, [phase, release]);
 
   // A button disabled mid-hold lets go.
   useEffect(() => {
@@ -256,12 +281,12 @@ export function HoldToConfirm({
       <motion.button
         type="button"
         disabled={disabled}
-        aria-describedby={hintId}
+        aria-describedby={[hintId, describedBy].filter(Boolean).join(" ")}
         data-state={phase}
         whileTap={reduce || disabled ? undefined : { scale: 0.985 }}
         transition={SPRING_PRESS}
         className={cn(
-          "relative isolate inline-flex select-none items-center justify-center overflow-hidden font-medium transition-colors [-webkit-touch-callout:none] [touch-action:manipulation]",
+          "relative isolate inline-flex select-none items-center justify-center overflow-hidden font-semibold tracking-[-0.012em] transition-colors [-webkit-touch-callout:none] [touch-action:manipulation]",
           "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
           "disabled:pointer-events-none disabled:opacity-50",
           BASE_CLASS[variant],
@@ -270,7 +295,7 @@ export function HoldToConfirm({
         )}
         onPointerDown={(event: PointerEvent<HTMLButtonElement>) => {
           onPointerDown?.(event);
-          if (event.defaultPrevented || event.button !== 0) return;
+          if (event.defaultPrevented || event.button !== 0 || !event.isPrimary) return;
           try {
             event.currentTarget.setPointerCapture(event.pointerId);
           } catch {
@@ -279,7 +304,8 @@ export function HoldToConfirm({
           start();
         }}
         onPointerMove={(event: PointerEvent<HTMLButtonElement>) => {
-          if (phaseRef.current !== "holding") return;
+          onPointerMove?.(event);
+          if (!event.isPrimary || phaseRef.current !== "holding") return;
           // Sliding off the button lets go, like moving off a native button cancels its click.
           const rect = event.currentTarget.getBoundingClientRect();
           const outside =
@@ -289,12 +315,30 @@ export function HoldToConfirm({
             event.clientY > rect.bottom + 8;
           if (outside) release();
         }}
-        onPointerUp={release}
-        onPointerCancel={release}
-        onLostPointerCapture={release}
-        onContextMenu={(event) => event.preventDefault()}
+        onPointerUp={(event) => {
+          if (event.isPrimary) release();
+          onPointerUp?.(event);
+        }}
+        onPointerCancel={(event) => {
+          if (event.isPrimary) release();
+          onPointerCancel?.(event);
+        }}
+        onLostPointerCapture={(event) => {
+          if (event.isPrimary) release();
+          onLostPointerCapture?.(event);
+        }}
+        onContextMenu={(event) => {
+          onContextMenu?.(event);
+          event.preventDefault();
+        }}
         onKeyDown={(event: KeyboardEvent<HTMLButtonElement>) => {
           onKeyDown?.(event);
+          if (event.defaultPrevented) return;
+          if (event.key === "Escape" && phaseRef.current === "holding") {
+            event.preventDefault();
+            release();
+            return;
+          }
           if (event.key !== " " && event.key !== "Enter") return;
           // Stop the native click; holding the key is the action.
           event.preventDefault();

@@ -29,7 +29,7 @@ export type AnimatedTabsProps = TabsPrimitive.Root.Props;
  * Pass `defaultValue` (or `value`) matching one of the tab values.
  */
 export function AnimatedTabs({ className, ...props }: AnimatedTabsProps) {
-  return <TabsPrimitive.Root className={cn("flex flex-col gap-3", className)} {...props} />;
+  return <TabsPrimitive.Root className={cn("@container/tabs flex min-w-0 flex-col gap-3 data-[orientation=vertical]:flex-row data-[orientation=vertical]:items-start", className)} {...props} />;
 }
 
 export interface AnimatedTabsListProps extends TabsPrimitive.List.Props {
@@ -57,9 +57,9 @@ export function AnimatedTabsList({
       <LayoutGroup id={indicatorId}>
         <TabsPrimitive.List
           className={cn(
-            "relative flex w-fit items-center",
-            variant === "pill" && "gap-1 rounded-lg bg-muted p-1",
-            variant === "underline" && "gap-5 border-b border-border",
+            "relative flex w-fit max-w-full items-center data-[orientation=vertical]:max-w-[45%] data-[orientation=vertical]:shrink-0 data-[orientation=vertical]:flex-col data-[orientation=vertical]:items-stretch overflow-x-auto overscroll-x-contain [scrollbar-width:thin]",
+            variant === "pill" && "gap-1 rounded-xl bg-muted p-1 ring-1 ring-inset ring-border/60",
+            variant === "underline" && "gap-5 @max-sm/tabs:gap-3 border-b border-border data-[orientation=vertical]:gap-1 data-[orientation=vertical]:border-e data-[orientation=vertical]:border-b-0",
             className,
           )}
           {...props}
@@ -82,8 +82,8 @@ export function AnimatedTabsTab({ className, children, ...props }: AnimatedTabsT
   return (
     <TabsPrimitive.Tab
       className={cn(
-        "relative inline-flex cursor-pointer items-center justify-center gap-1.5 text-sm font-medium whitespace-nowrap text-muted-foreground transition-colors outline-none select-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring data-active:text-foreground data-disabled:pointer-events-none data-disabled:opacity-50 [&_svg]:size-4 [&_svg]:shrink-0",
-        variant === "pill" && "h-8 rounded-md px-3 focus-visible:ring-offset-0",
+        "group/animated-tab relative inline-flex shrink-0 data-[orientation=vertical]:h-auto data-[orientation=vertical]:min-h-9 data-[orientation=vertical]:justify-start data-[orientation=vertical]:whitespace-normal data-[orientation=vertical]:[overflow-wrap:anywhere] data-[orientation=vertical]:px-2 data-[orientation=vertical]:text-start cursor-pointer items-center justify-center gap-1.5 text-sm @max-sm/tabs:text-xs font-medium whitespace-nowrap text-muted-foreground transition-colors outline-none select-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring data-active:text-foreground data-disabled:pointer-events-none data-disabled:opacity-50 [&_svg]:size-4 [&_svg]:shrink-0",
+        variant === "pill" && "h-8 rounded-lg px-3 @max-sm/tabs:px-1.5 focus-visible:ring-offset-0",
         variant === "underline" && "h-9 px-0.5 focus-visible:rounded-sm",
         className,
       )}
@@ -95,12 +95,12 @@ export function AnimatedTabsTab({ className, children, ...props }: AnimatedTabsT
             <motion.span
               layoutId="indicator"
               aria-hidden="true"
-              transition={reduce ? { duration: 0.15, ease: EASE_OUT } : transition}
+              transition={reduce ? { duration: 0 } : transition}
               className={cn(
                 "pointer-events-none absolute",
                 variant === "pill" &&
-                  "inset-0 rounded-md bg-background shadow-sm ring-1 ring-border/60 dark:bg-foreground/10 dark:ring-0",
-                variant === "underline" && "inset-x-0 -bottom-px h-0.5 rounded-full bg-foreground",
+                  "inset-0 rounded-lg bg-background shadow-[var(--hui-shadow-soft)] ring-1 ring-border/60 dark:bg-foreground/10",
+                variant === "underline" && "inset-x-0 bottom-0 h-0.5 rounded-full bg-[var(--hui-accent-9)] group-data-[orientation=vertical]/animated-tab:inset-x-auto group-data-[orientation=vertical]/animated-tab:inset-y-0 group-data-[orientation=vertical]/animated-tab:end-0 group-data-[orientation=vertical]/animated-tab:h-auto group-data-[orientation=vertical]/animated-tab:w-0.5",
                 indicatorClassName,
               )}
             />
@@ -124,11 +124,11 @@ export function AnimatedTabsPanel({ className, children, ...props }: AnimatedTab
   const reduce = useReducedMotion();
   return (
     <TabsPrimitive.Panel
-      className={cn("rounded-md outline-none focus-visible:ring-2 focus-visible:ring-ring", className)}
+      className={cn("min-w-0 flex-1 rounded-md outline-none focus-visible:ring-2 focus-visible:ring-ring", className)}
       {...props}
     >
       <motion.div
-        initial={reduce ? { opacity: 0 } : { opacity: 0, y: 6, filter: "blur(3px)" }}
+        initial={reduce ? false : { opacity: 0, y: 6, filter: "blur(3px)" }}
         animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
         transition={{ duration: 0.24, ease: EASE_OUT }}
       >

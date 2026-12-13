@@ -3,7 +3,7 @@
 import React, { useMemo } from "react";
 import { usePrefersReducedMotion } from "./use-prefers-reduced-motion";
 import { GLSL_NOISE, prepareColorList, useFullscreenShader } from "./use-fullscreen-shader";
-import { ShaderContainerStyle, shaderClass } from "./shader-container";
+import { ShaderContainerStyle, shaderClass, shaderFallback } from "./shader-container";
 
 export type WarpPattern = "fbm" | "ridged" | "marble";
 
@@ -165,6 +165,12 @@ const Warp: React.FC<WarpProps> = ({
     startTime: 20,
   });
 
+  const palette = colors.length ? colors : DEFAULT_COLORS;
+  const first = palette[0];
+  const middle = palette[Math.floor(palette.length / 2)];
+  const last = palette[palette.length - 1];
+  const still = shaderFallback(`radial-gradient(ellipse 55% 75% at 75% 95%, ${first}, transparent), radial-gradient(ellipse at 16% 12%, ${last}, transparent 60%), linear-gradient(45deg, ${first}, ${middle})`);
+
   return (
     <>
       <ShaderContainerStyle />
@@ -172,7 +178,8 @@ const Warp: React.FC<WarpProps> = ({
         aria-hidden="true"
         ref={containerRef}
         className={shaderClass(className)}
-        style={{ overflow: "hidden" }}
+        data-fallback=""
+        style={{ ...still, overflow: "hidden" }}
       />
     </>
   );

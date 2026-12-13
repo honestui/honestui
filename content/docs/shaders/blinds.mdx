@@ -35,7 +35,7 @@ export function BlindsBackground() {
 }
 ```
 
-The default `mixBlendMode` is `lighten`, which needs a dark parent. Use `normal` to show the colors as you set them.
+The default `normal` blend mode keeps the gradient visible on both light and dark surfaces. Use `lighten` to blend it into a dark background.
 
 ## Examples
 
@@ -66,7 +66,7 @@ Give the parent a background for browsers without WebGL, check text contrast ove
   <ApiRow name="spotlightOpacity" type="number" default="1">Spotlight intensity.</ApiRow>
   <ApiRow name="mouseDampening" type="number" default="0.15">How gradually the spotlight follows the pointer.</ApiRow>
   <ApiRow name="shineDirection" type='"left" | "right"' default='"left"'>Direction of the band highlight.</ApiRow>
-  <ApiRow name="mixBlendMode" type="string" default='"lighten"'>CSS blend mode applied to the shader container.</ApiRow>
+  <ApiRow name="mixBlendMode" type="string" default='"normal"'>CSS blend mode applied to the shader container.</ApiRow>
   <ApiRow name="paused" type="boolean" default="false">Renders a static frame instead of animating.</ApiRow>
   <ApiRow name="dpr" type="number">Overrides the canvas device-pixel ratio.</ApiRow>
   <ApiRow name="className" type="string">Class for sizing and positioning the container.</ApiRow>

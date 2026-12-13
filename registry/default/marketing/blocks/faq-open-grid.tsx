@@ -67,8 +67,8 @@ function EmailProof() {
           <MailIcon aria-hidden="true" className="size-4 text-(--mkt-ink-soft)" strokeWidth={1.5} />
         </span>
         <span className="min-w-0 flex-1">
-          <span className="block truncate [font-weight:500]">Supplier contract needs your approval</span>
-          <span className={cn(meta, "block truncate")}>To ines@northwind.co, from Recto</span>
+          <span className="block text-pretty [font-weight:500]">Supplier contract needs your approval</span>
+          <span className={cn(meta, "block [overflow-wrap:anywhere]")}>To ines@northwind.co, from Recto</span>
         </span>
       </div>
       <p className="m-0 mt-3 text-(--mkt-ink-soft)">
@@ -117,7 +117,7 @@ function VersionProof() {
         4.2 Invoices are paid within{" "}
         {edited ? <SceneChange from="30 days" to="45 days" /> : <span className="text-(--mkt-ink)">30 days</span>}.
       </p>
-      <div className="mt-4 flex items-center justify-between gap-3 border-t border-(--mkt-line) pt-4">
+      <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-(--mkt-line) pt-4">
         <ul className="m-0 flex list-none flex-col gap-2 p-0">
           {people.map((who) => (
             <li key={who} className="flex items-center gap-2.5">

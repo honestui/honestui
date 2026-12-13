@@ -12,7 +12,9 @@ export interface HongKongSymbolsProps extends React.SVGProps<SVGSVGElement> {
 }
 
 export const HongKongSymbols = React.forwardRef<SVGSVGElement, HongKongSymbolsProps>(
-  ({ size = 24, className = '', ...props }, ref) => (
+  ({ size = 24, className = '', ...props }, ref) => {
+    const uid = React.useId();
+    return (
     <svg
       ref={ref}
       width={size}
@@ -23,7 +25,7 @@ export const HongKongSymbols = React.forwardRef<SVGSVGElement, HongKongSymbolsPr
       xmlns="http://www.w3.org/2000/svg" 
       {...props}
     >
-      <g clipPath="url(#clip0_2057_1383)">
+      <g clipPath={`url(#${uid}-clip0_2057_1383)`}>
 <path d="M27 4H5C2.79086 4 1 5.79086 1 8V24C1 26.2091 2.79086 28 5 28H27C29.2091 28 31 26.2091 31 24V8C31 5.79086 29.2091 4 27 4Z" fill="#DB362F"/>
 <path d="M17.3029 9.57707C15.7349 9.33407 14.2059 10.2051 13.6159 11.6781C12.9159 13.4261 13.7649 15.4101 15.5129 16.1101C15.3539 15.9671 15.2829 15.7601 15.1999 15.5631C14.8859 14.8211 15.2329 13.9651 15.9749 13.6521C16.0669 13.6131 16.1559 13.5661 16.2389 13.5121C17.0289 12.9991 17.2529 11.9441 16.7399 11.1541C16.6889 11.0761 16.6489 10.9911 16.6199 10.9011C16.4429 10.3471 16.7479 9.75407 17.3019 9.57607L17.3029 9.57707Z" fill="white"/>
 <path d="M19.3189 12.8191C17.4399 12.6931 15.8149 14.1141 15.6899 15.9931C15.7769 15.7981 15.9519 15.6661 16.1129 15.5261C16.7219 14.9981 17.6429 15.0641 18.1709 15.6731C18.2359 15.7491 18.3079 15.8181 18.3859 15.8811C19.1179 16.4731 20.1909 16.3611 20.7839 15.6291C20.8429 15.5561 20.9109 15.4921 20.9869 15.4371C21.4589 15.0971 22.1179 15.2041 22.4579 15.6761C22.2049 14.1091 20.9029 12.9251 19.3189 12.8191Z" fill="white"/>
@@ -32,12 +34,13 @@ export const HongKongSymbols = React.forwardRef<SVGSVGElement, HongKongSymbolsPr
 <path d="M14.954 16.445C14.151 16.514 13.445 15.92 13.376 15.117C13.367 15.017 13.35 14.919 13.324 14.822C13.08 13.913 12.146 13.373 11.2359 13.617C11.1459 13.641 11.0519 13.653 10.9589 13.653C10.3769 13.65 9.90795 13.177 9.90995 12.595C9.19395 14.011 9.54995 15.735 10.7689 16.751C12.215 17.957 14.365 17.762 15.571 16.316C15.386 16.423 15.167 16.427 14.954 16.445Z" fill="white"/>
 </g>
 <defs>
-<clipPath id="clip0_2057_1383">
+<clipPath id={`${uid}-clip0_2057_1383`}>
 <rect width="32" height="32" fill="white"/>
 </clipPath>
 </defs>
     </svg>
-  )
+    );
+  }
 );
 
 HongKongSymbols.displayName = "HongKongSymbols";

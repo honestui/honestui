@@ -19,7 +19,7 @@ export default function ConfettiChecklist() {
   };
 
   return (
-    <div ref={cardRef} className="w-full max-w-72 rounded-xl border border-border bg-card p-5">
+    <div ref={cardRef} className="w-full max-w-72 rounded-2xl border border-border bg-card shadow-[var(--hui-shadow-soft)] p-5">
       <p className="text-sm font-semibold text-foreground">Getting started</p>
       <ul className="mt-4 flex flex-col gap-3">
         {tasks.map((task) => (

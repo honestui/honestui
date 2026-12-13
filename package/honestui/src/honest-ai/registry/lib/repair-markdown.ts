@@ -139,8 +139,16 @@ export function repairMarkdown(source: string) {
     }
   })
 
-  // An open code fence runs to the end of the text, which is how a parser reads it too.
-  if (fenceMarker !== null || lastBlockStart >= lines.length) return source
+  // A closing fence can arrive one character at a time. Hold only a final,
+  // standalone prefix of that fence. A newline or any other text restores it.
+  if (fenceMarker !== null) {
+    const last = lines[lines.length - 1]
+    if (/^ {0,3}(`+|~+)$/.test(last) && String(fenceMarker).startsWith(last.trimStart())) {
+      return source.slice(0, -last.length)
+    }
+    return source
+  }
+  if (lastBlockStart >= lines.length) return source
 
   const finished = lines.slice(0, lastBlockStart)
   const lastBlock = lines.slice(lastBlockStart).join("\n")

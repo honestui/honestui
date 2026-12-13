@@ -190,7 +190,7 @@ const metaText =
 const monoText =
   "font-mono [font-size:var(--hui-font-size-mono-small)] [line-height:var(--hui-line-height-mono-small)]"
 
-// Name, timeline, duration, tokens. Narrow traces drop tokens, then the timeline.
+// Name, timeline, duration, tokens. Narrow traces move the timeline below its label.
 const columns =
   "grid grid-cols-[minmax(0,1fr)_4rem] @min-[28rem]/trace:grid-cols-[minmax(8.5rem,36%)_minmax(0,1fr)_4rem] @min-[34rem]/trace:grid-cols-[minmax(9rem,38%)_minmax(0,1fr)_4rem_5.5rem]"
 const timelineCell = "hidden @min-[28rem]/trace:block"
@@ -344,8 +344,8 @@ function TraceWaterfall({
   }, [all])
 
   const ticks = React.useMemo(() => {
-    if (total <= 0) return []
-    const step = tickStep(total)
+    if (total <= 0 || !Number.isFinite(total)) return []
+    const step = tickStep(total) || total
     const out: number[] = []
     for (let value = 0; value <= total + step * 0.001; value += step) out.push(value)
     return out
@@ -437,7 +437,7 @@ function TraceWaterfall({
   }
 
   const titleId = React.useId()
-  const percent = (value: number) => (total > 0 ? (value / total) * 100 : 0)
+  const percent = (value: number) => total > 0 && Number.isFinite(value) ? Math.min(100, Math.max(0, (value / total) * 100)) : 0
 
   const renderRows = (list: TraceSpan[]): React.ReactNode =>
     list.map((span) => {
@@ -491,15 +491,15 @@ function TraceWaterfall({
           <div
             className={cn(
               columns,
-              "relative min-h-9 cursor-pointer items-center gap-x-[var(--hui-space-4)] px-[var(--hui-space-5)] select-none",
+              "relative min-h-9 @max-[28rem]/trace:gap-y-1 @max-[28rem]/trace:py-2 cursor-pointer items-center gap-x-[var(--hui-space-4)] px-[var(--hui-space-5)] select-none",
               "hover:bg-[var(--hui-color-background-base-primary-hover)]",
-              isSelected && "bg-[var(--hui-color-background-neutral-secondary)] hover:bg-[var(--hui-color-background-neutral-secondary-hover)]",
+              isSelected && "bg-[var(--hui-color-background-row-selected,var(--hui-accent-3))] hover:bg-[var(--hui-color-background-row-selected,var(--hui-accent-3))]",
               "group-focus-visible/span:[outline:var(--hui-focus-ring)] group-focus-visible/span:outline-offset-[var(--hui-focus-ring-offset-inset)]"
             )}
           >
             <div
               className="flex min-w-0 items-center gap-[var(--hui-space-2)]"
-              style={{ paddingInlineStart: `${(item.level - 1) * 14}px` }}
+              style={{ paddingInlineStart: `min(${(item.level - 1) * 14}px, 32%)` }}
             >
               <span
                 aria-hidden="true"
@@ -533,7 +533,7 @@ function TraceWaterfall({
               ) : (
                 <Icon aria-hidden="true" className="size-4 shrink-0 text-[var(--hui-color-foreground-base-tertiary)]" />
               )}
-              <span title={span.name} className={cn("min-w-0 truncate", rowText, item.level === 1 && "[font-weight:var(--hui-font-weight-medium)]")}>
+              <span title={span.name} className={cn("min-w-0 [overflow-wrap:anywhere] @min-[28rem]/trace:truncate", rowText, item.level === 1 && "[font-weight:var(--hui-font-weight-semibold)]")}>
                 {span.name}
               </span>
               <span className="sr-only">
@@ -542,18 +542,18 @@ function TraceWaterfall({
               </span>
             </div>
 
-            <div aria-hidden="true" className={cn(timelineCell, "relative h-5 min-w-0")}>
+            <div aria-hidden="true" className="relative col-span-full row-start-2 h-1 min-w-0 rounded-full bg-[var(--hui-color-background-neutral-secondary)] @min-[28rem]/trace:col-auto @min-[28rem]/trace:row-auto @min-[28rem]/trace:h-5 @min-[28rem]/trace:bg-transparent">
               {ticks.slice(1).map((tick) => (
                 <span
                   key={tick}
-                  className="absolute inset-y-[-8px] w-0 border-s-[0.5px] border-dashed border-[var(--hui-color-border-base-primary)]"
+                  className="absolute inset-y-[-8px] hidden w-0 @min-[28rem]/trace:block border-s-[0.5px] border-dashed border-[var(--hui-color-border-base-primary)]"
                   style={{ insetInlineStart: `${percent(tick)}%` }}
                 />
               ))}
               <span
                 data-slot="trace-waterfall-bar"
                 className={cn(
-                  "absolute top-1/2 h-2 min-w-[3px] -translate-y-1/2 rounded-full",
+                  "absolute top-1/2 h-1 min-w-[3px] @min-[28rem]/trace:h-2 -translate-y-1/2 rounded-full",
                   status === "error"
                     ? "bg-[var(--hui-color-foreground-danger-primary)]"
                     : isSelected
@@ -563,7 +563,7 @@ function TraceWaterfall({
                         : "bg-[var(--hui-color-foreground-base-secondary)] opacity-80",
                   status === "running" && "motion-safe:animate-pulse"
                 )}
-                style={{ insetInlineStart: `${left}%`, width: `${Math.min(width, 100 - left)}%` }}
+                style={{ insetInlineStart: `min(${left}%, 100% - 3px)`, width: `${Math.min(width, 100 - left)}%` }}
               />
             </div>
 
@@ -609,17 +609,18 @@ function TraceWaterfall({
 
   return (
     <div
+      data-hui-ai=""
       data-slot="trace-waterfall"
       data-status={totals.status}
       className={cn(
-        "@container/trace not-prose w-full min-w-0 overflow-hidden rounded-[var(--hui-radius-4)] border-[0.5px] border-[var(--hui-color-border-base-primary)] bg-[var(--hui-color-background-base-primary)] text-[var(--hui-color-foreground-base-primary)] shadow-[var(--hui-shadow-feather)]",
+        "@container/trace not-prose w-full min-w-0 overflow-hidden rounded-[var(--hui-radius-4)] border-[0.5px] border-[var(--hui-color-border-base-secondary)] bg-[var(--hui-color-background-panel,var(--hui-color-background-base-primary))] text-[var(--hui-color-foreground-base-primary)] shadow-[var(--hui-shadow-soft)]",
         className
       )}
       {...props}
     >
       <div className="flex min-w-0 flex-col gap-[var(--hui-space-4)] border-b-[0.5px] border-[var(--hui-color-border-base-primary)] px-[var(--hui-space-5)] pt-[var(--hui-space-5)] pb-[var(--hui-space-4)]">
         <div className="flex min-w-0 items-center gap-[var(--hui-space-3)]">
-          <span id={titleId} className={cn("min-w-0 flex-1 truncate [font-weight:var(--hui-font-weight-medium)]", rowText)}>
+          <span id={titleId} className={cn("min-w-0 flex-1 [overflow-wrap:anywhere] [font-weight:var(--hui-font-weight-semibold)]", rowText)}>
             {title ?? labels.trace}
           </span>
           <span
@@ -637,11 +638,11 @@ function TraceWaterfall({
             {labels.statuses[totals.status]}
           </span>
         </div>
-        <dl data-slot="trace-waterfall-totals" className="m-0 flex min-w-0 flex-wrap gap-x-[var(--hui-space-7)] gap-y-[var(--hui-space-3)]">
+        <dl data-slot="trace-waterfall-totals" className="m-0 grid min-w-0 grid-cols-2 gap-x-3 gap-y-[var(--hui-space-3)] @min-[23rem]/trace:flex @min-[23rem]/trace:flex-wrap @min-[23rem]/trace:gap-x-[var(--hui-space-7)]">
           {stats.map((stat) => (
             <div key={stat.label} className="flex min-w-0 flex-col gap-[var(--hui-space-1)]">
               <dt className={cn("text-[var(--hui-color-foreground-base-secondary)]", metaText)}>{stat.label}</dt>
-              <dd className={cn("m-0 [font-weight:var(--hui-font-weight-medium)] tabular-nums", rowText)}>{stat.value}</dd>
+              <dd className={cn("m-0 [overflow-wrap:anywhere] [font-size:var(--hui-font-size-large,16px)] [font-weight:var(--hui-font-weight-semibold)] [letter-spacing:-0.022em] [line-height:22px] tabular-nums", rowText)}>{stat.value}</dd>
             </div>
           ))}
         </dl>
@@ -735,7 +736,7 @@ function TraceSpanDetail({
     <section aria-labelledby={headingId} className="flex min-w-0 flex-col gap-[var(--hui-space-5)] p-[var(--hui-space-5)]">
       <div className="flex min-w-0 items-center gap-[var(--hui-space-3)]">
         <Icon aria-hidden="true" className="size-4 shrink-0 text-[var(--hui-color-foreground-base-tertiary)]" />
-        <span id={headingId} className={cn("min-w-0 flex-1 truncate [font-weight:var(--hui-font-weight-medium)]", rowText)}>
+        <span id={headingId} className={cn("min-w-0 flex-1 [overflow-wrap:anywhere] [font-weight:var(--hui-font-weight-semibold)]", rowText)}>
           {span.name}
         </span>
         <span
@@ -799,8 +800,8 @@ function TraceSpanDetail({
                 key={key}
                 className="flex min-w-0 items-baseline gap-[var(--hui-space-4)] border-b-[0.5px] border-[var(--hui-color-border-base-primary)] py-[var(--hui-space-2)] last:border-b-0"
               >
-                <dt className={cn("w-2/5 shrink-0 truncate text-[var(--hui-color-foreground-base-secondary)]", monoText)}>{key}</dt>
-                <dd className={cn("m-0 min-w-0 break-words", monoText)}>{String(value)}</dd>
+                <dt className={cn("w-2/5 shrink-0 [overflow-wrap:anywhere] text-[var(--hui-color-foreground-base-secondary)]", monoText)}>{key}</dt>
+                <dd className={cn("m-0 min-w-0 [overflow-wrap:anywhere]", monoText)}>{String(value)}</dd>
               </div>
             ))}
           </dl>

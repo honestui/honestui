@@ -46,22 +46,21 @@ export default function FileUploadControlled() {
   return (
     <div ref={containerRef} className="flex w-full min-w-0 max-w-xl flex-col gap-[var(--hui-space-2)]">
       <FileUploadDemoHeader
+        className="flex-wrap gap-y-[var(--hui-space-2)]"
         action={
-          <div className="flex items-center gap-[var(--hui-space-2)]">
+          <div className="flex flex-wrap items-center gap-[var(--hui-space-2)]">
             <Button
               variant="ghost"
               size="sm"
-              onClick={() => {
-                setValue([])
-                setCommitCount((count) => count + 1)
-              }}
+              disabled={value.length === 0}
+              onClick={() => commit([])}
             >
-              Clear through the parent
+              Clear files
             </Button>
             <FileUploadSampleButton
               containerRef={containerRef}
               files={() => [freshSample(), freshSample(), freshSample()]}
-              label="Commit a sample"
+              label="Add sample files"
             />
           </div>
         }

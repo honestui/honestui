@@ -25,15 +25,15 @@ const chartConfig = {
 
 export function RetentionScatterChart() {
   return (
-    <div className="flex h-full w-full flex-col p-4">
-      <div className="flex items-start justify-between gap-5">
+    <div className="@container flex h-full min-h-80 w-full flex-col p-4">
+      <div className="flex flex-col gap-2 @md:flex-row @md:items-start @md:justify-between @md:gap-5">
         <div>
-          <p className="text-primary text-base font-medium tracking-tight sm:text-lg">
+          <p className="text-primary text-base font-semibold tracking-tight sm:text-lg">
             Practice frequency vs fluency
           </p>
           <p className="text-muted-foreground mt-0.5 text-xs">Monthly learner cohorts</p>
         </div>
-        <div className="grid shrink-0 grid-cols-2 gap-4 text-right sm:gap-6">
+        <div className="flex shrink-0 gap-6 @md:text-right">
           <div>
             <p className="text-muted-foreground text-[10px] tracking-wide uppercase">Correlation</p>
             <p className="text-primary text-lg font-semibold tabular-nums">+0.74</p>
@@ -52,7 +52,7 @@ export function RetentionScatterChart() {
         yDataKey="fluency"
         groupDataKey="plan"
         pointNameDataKey="cohort"
-        className="mt-2 min-h-0 w-full flex-1"
+        className="mt-2 min-h-48 w-full flex-1"
         ariaLabel="Practice frequency and eight-week fluency by plan and weekly cohort"
       >
         <ScatterChart.Grid />

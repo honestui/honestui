@@ -39,7 +39,7 @@ export default function TableFramed() {
                 <TableCell>
                   <Badge variant="outline">Active</Badge>
                 </TableCell>
-                <TableCell className="text-end tabular-nums">
+                <TableCell className="text-end whitespace-nowrap tabular-nums">
                   {project.budget}
                 </TableCell>
               </TableRow>
@@ -48,7 +48,7 @@ export default function TableFramed() {
           <TableFooter>
             <TableRow>
               <TableCell colSpan={3}>Total</TableCell>
-              <TableCell className="text-end tabular-nums">$25,050</TableCell>
+              <TableCell className="text-end whitespace-nowrap tabular-nums">$25,050</TableCell>
             </TableRow>
           </TableFooter>
         </Table>

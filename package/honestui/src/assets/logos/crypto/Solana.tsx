@@ -12,7 +12,9 @@ export interface SolanaProps extends React.SVGProps<SVGSVGElement> {
 }
 
 export const Solana = React.forwardRef<SVGSVGElement, SolanaProps>(
-  ({ size = 24, className = '', ...props }, ref) => (
+  ({ size = 24, className = '', ...props }, ref) => {
+    const uid = React.useId();
+    return (
     <svg
       ref={ref}
       width={size}
@@ -23,16 +25,17 @@ export const Solana = React.forwardRef<SVGSVGElement, SolanaProps>(
       xmlns="http://www.w3.org/2000/svg" 
       {...props}
     >
-      <g clipPath="url(#clip0_2062_2934)">
+      <g clipPath={`url(#${uid}-clip0_2062_2934)`}>
 <path d="M12 24C18.6274 24 24 18.6274 24 12C24 5.37258 18.6274 0 12 0C5.37258 0 0 5.37258 0 12C0 18.6274 5.37258 24 12 24Z" fill="currentColor"/>
 </g>
 <defs>
-<clipPath id="clip0_2062_2934">
+<clipPath id={`${uid}-clip0_2062_2934`}>
 <rect width="24" height="24" fill="currentColor"/>
 </clipPath>
 </defs>
     </svg>
-  )
+    );
+  }
 );
 
 Solana.displayName = "Solana";

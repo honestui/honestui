@@ -45,7 +45,7 @@ export function BenchmarkAreaChart() {
             <span className="text-primary text-2xl font-semibold tracking-tight sm:text-3xl">
               {LATEST.actual}
             </span>
-            <span className="text-sm font-medium text-emerald-500">
+            <span className="text-sm font-medium text-emerald-700 dark:text-emerald-400">
               +{DELTA.toFixed(1)}% vs target
             </span>
           </div>

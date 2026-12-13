@@ -95,14 +95,15 @@ const statusIcon: Record<HandoffStatus, { Icon: typeof CircleCheckIcon; classNam
     Icon: LoaderCircleIcon,
     className: "text-[var(--hui-color-foreground-base-secondary)] motion-safe:animate-spin",
   },
-  accepted: { Icon: CircleCheckIcon, className: "text-[var(--hui-color-foreground-base-secondary)]" },
+  accepted: { Icon: CircleCheckIcon, className: "text-[var(--hui-color-foreground-success-primary)]" },
   declined: { Icon: BanIcon, className: "text-[var(--hui-color-foreground-danger-primary)]" },
   returned: { Icon: Undo2Icon, className: "text-[var(--hui-color-foreground-base-secondary)]" },
 }
 
 function initials(name: string) {
   const words = name.trim().split(/\s+/).filter(Boolean)
-  return ((words[0]?.[0] ?? "") + (words.length > 1 ? words.at(-1)![0] : "")).toUpperCase()
+  const first = (word?: string) => Array.from(word ?? "")[0] ?? ""
+  return (first(words[0]) + (words.length > 1 ? first(words.at(-1)) : "")).toUpperCase()
 }
 
 function AgentAvatar({ agent, size = "md" }: { agent: HandoffAgent; size?: "sm" | "md" }) {
@@ -111,7 +112,7 @@ function AgentAvatar({ agent, size = "md" }: { agent: HandoffAgent; size?: "sm" 
       aria-hidden="true"
       data-slot="agent-handoff-avatar"
       className={cn(
-        "flex shrink-0 items-center justify-center overflow-hidden rounded-full bg-[var(--hui-color-background-neutral-secondary)] text-[var(--hui-color-foreground-base-primary)] outline-[0.5px] outline-[var(--hui-color-border-base-primary)] outline-offset-[-0.5px] [font-weight:var(--hui-font-weight-medium)]",
+        "flex shrink-0 items-center justify-center overflow-hidden rounded-full border border-[var(--hui-accent-5)] bg-[var(--hui-accent-3)] text-[var(--hui-accent-11)] outline-[0.5px] outline-[var(--hui-color-border-base-primary)] outline-offset-[-0.5px] [font-weight:var(--hui-font-weight-medium)]",
         size === "sm" ? "size-5 text-[8px]" : "size-8 text-[11px] tracking-wide"
       )}
     >
@@ -130,9 +131,9 @@ function AgentChip({ agent }: { agent: HandoffAgent }) {
     <span className="flex min-w-0 items-center gap-[var(--hui-space-3)]">
       <AgentAvatar agent={agent} />
       <span className="flex min-w-0 flex-col">
-        <span className={cn("truncate [font-weight:var(--hui-font-weight-medium)]", rowText)}>{agent.name}</span>
+        <span className={cn("[overflow-wrap:anywhere] [font-weight:var(--hui-font-weight-semibold)]", rowText)}>{agent.name}</span>
         {agent.role && (
-          <span className={cn("truncate text-[var(--hui-color-foreground-base-secondary)]", metaText)}>{agent.role}</span>
+          <span className={cn("[overflow-wrap:anywhere] text-[var(--hui-color-foreground-base-secondary)]", metaText)}>{agent.role}</span>
         )}
       </span>
     </span>
@@ -234,7 +235,7 @@ function AgentHandoff({
       {summary && (
         <div className="flex min-w-0 flex-col gap-[var(--hui-space-2)]">
           <span className={cn("text-[var(--hui-color-foreground-base-secondary)]", metaText)}>{labels.summary}</span>
-          <p className={cn("m-0 text-pretty", rowText)}>{summary}</p>
+          <p className={cn("m-0 text-pretty [overflow-wrap:anywhere]", rowText)}>{summary}</p>
         </div>
       )}
       {facts && facts.length > 0 && (
@@ -246,7 +247,7 @@ function AgentHandoff({
                 key={fact.label}
                 className="flex min-w-0 items-baseline gap-[var(--hui-space-4)] border-b-[0.5px] border-[var(--hui-color-border-base-primary)] px-[var(--hui-space-4)] py-[var(--hui-space-3)] last:border-b-0"
               >
-                <dt className={cn("w-2/5 shrink-0 truncate text-[var(--hui-color-foreground-base-secondary)]", metaText)}>
+                <dt className={cn("w-2/5 shrink-0 [overflow-wrap:anywhere] text-[var(--hui-color-foreground-base-secondary)]", metaText)}>
                   {fact.label}
                 </dt>
                 <dd className={cn("m-0 min-w-0 break-words tabular-nums", metaText, "text-[var(--hui-color-foreground-base-primary)]")}>
@@ -299,6 +300,7 @@ function AgentHandoff({
       <div
         role="group"
         aria-labelledby={titleId}
+        data-hui-ai=""
         data-slot="agent-handoff"
         data-variant="inline"
         data-status={status}
@@ -312,7 +314,7 @@ function AgentHandoff({
             <ArrowRightIcon aria-hidden="true" className="size-3.5 shrink-0 text-[var(--hui-color-foreground-base-tertiary)] rtl:-scale-x-100" />
             <AgentAvatar agent={to} size="sm" />
             {/* The title names the status, so a change is announced. */}
-            <span id={titleId} role="status" className={cn("ms-[var(--hui-space-1)] min-w-0 truncate text-[var(--hui-color-foreground-base-secondary)]", metaText)}>
+            <span id={titleId} role="status" className={cn("ms-[var(--hui-space-1)] min-w-0 [overflow-wrap:anywhere] text-[var(--hui-color-foreground-base-secondary)]", metaText)}>
               {title}
               {time && <span className="tabular-nums"> · {time}</span>}
             </span>
@@ -325,9 +327,9 @@ function AgentHandoff({
           <span aria-hidden="true" className="h-0 min-w-[var(--hui-space-5)] flex-1 border-t-[0.5px] border-[var(--hui-color-border-base-primary)]" />
         </div>
         {open && hasDetails && (
-          <div id={panelId} className="mx-auto w-full max-w-md min-w-0 rounded-[var(--hui-radius-4)] border-[0.5px] border-[var(--hui-color-border-base-primary)] bg-[var(--hui-color-background-base-primary)] p-[var(--hui-space-5)] shadow-[var(--hui-shadow-feather)]">
+          <div id={panelId} className="mx-auto w-full max-w-md min-w-0 rounded-[var(--hui-radius-4)] border-[0.5px] border-[var(--hui-color-border-base-secondary)] bg-[var(--hui-color-background-panel,var(--hui-color-background-base-primary))] p-[var(--hui-space-5)] shadow-[var(--hui-shadow-soft)]">
             {reason && (
-              <p className={cn("m-0 text-pretty text-[var(--hui-color-foreground-base-secondary)]", hasContext && "mb-[var(--hui-space-5)]", rowText)}>{reason}</p>
+              <p className={cn("m-0 text-pretty [overflow-wrap:anywhere] text-[var(--hui-color-foreground-base-secondary)]", hasContext && "mb-[var(--hui-space-5)]", rowText)}>{reason}</p>
             )}
             {context}
           </div>
@@ -339,24 +341,25 @@ function AgentHandoff({
   return (
     <section
       aria-labelledby={titleId}
+      data-hui-ai=""
       data-slot="agent-handoff"
       data-variant="card"
       data-status={status}
       className={cn(
-        "not-prose w-full min-w-0 overflow-hidden rounded-[var(--hui-radius-4)] border-[0.5px] border-[var(--hui-color-border-base-primary)] bg-[var(--hui-color-background-base-primary)] text-[var(--hui-color-foreground-base-primary)] shadow-[var(--hui-shadow-feather)]",
+        "not-prose @container/handoff w-full min-w-0 overflow-hidden [overflow-wrap:anywhere] rounded-[var(--hui-radius-4)] border-[0.5px] border-[var(--hui-color-border-base-secondary)] bg-[var(--hui-color-background-panel,var(--hui-color-background-base-primary))] text-[var(--hui-color-foreground-base-primary)] shadow-[var(--hui-shadow-soft)]",
         className
       )}
       {...props}
     >
-      <div className="flex min-w-0 items-center gap-[var(--hui-space-3)] border-b-[0.5px] border-[var(--hui-color-border-base-primary)] px-[var(--hui-space-5)] py-[var(--hui-space-4)]">
+      <div className="flex min-w-0 flex-col items-start gap-1 @min-[25rem]/handoff:flex-row @min-[25rem]/handoff:items-center @min-[25rem]/handoff:gap-[var(--hui-space-3)] border-b-[0.5px] border-[var(--hui-color-border-base-primary)] px-[var(--hui-space-5)] py-[var(--hui-space-4)]">
         {/* The title names the status, so a change is announced. */}
-        <span id={titleId} role="status" className={cn("min-w-0 flex-1 truncate [font-weight:var(--hui-font-weight-medium)]", rowText)}>
+        <span id={titleId} role="status" className={cn("min-w-0 flex-1 text-pretty [font-weight:var(--hui-font-weight-semibold)]", rowText)}>
           {title}
         </span>
         <span
           data-slot="agent-handoff-status"
           className={cn(
-            "flex shrink-0 items-center gap-[var(--hui-space-2)] tabular-nums",
+            "flex max-w-full flex-wrap items-center gap-[var(--hui-space-2)] tabular-nums",
             metaText,
             status === "declined" ? "text-[var(--hui-color-foreground-danger-primary)]" : "text-[var(--hui-color-foreground-base-secondary)]"
           )}
@@ -368,16 +371,16 @@ function AgentHandoff({
       </div>
 
       <div className="flex min-w-0 flex-col gap-[var(--hui-space-5)] p-[var(--hui-space-5)]">
-        <div className="flex min-w-0 flex-wrap items-center gap-x-[var(--hui-space-5)] gap-y-[var(--hui-space-3)]">
+        <div className="grid min-w-0 grid-cols-1 items-center gap-x-[var(--hui-space-5)] gap-y-1 @min-[25rem]/handoff:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]">
           <AgentChip agent={from} />
-          <ArrowRightIcon aria-hidden="true" className="size-4 shrink-0 text-[var(--hui-color-foreground-base-tertiary)] rtl:-scale-x-100" />
+          <ArrowRightIcon aria-hidden="true" className="ms-2 size-4 shrink-0 rotate-90 text-[var(--hui-color-foreground-base-tertiary)] @min-[25rem]/handoff:ms-0 @min-[25rem]/handoff:rotate-0 @min-[25rem]/handoff:rtl:-scale-x-100" />
           <AgentChip agent={to} />
         </div>
 
         {reason && (
           <div className="flex min-w-0 flex-col gap-[var(--hui-space-2)]">
             <span className={cn("text-[var(--hui-color-foreground-base-secondary)]", metaText)}>{labels.reason}</span>
-            <p className={cn("m-0 text-pretty", rowText)}>{reason}</p>
+            <p className={cn("m-0 text-pretty [overflow-wrap:anywhere]", rowText)}>{reason}</p>
           </div>
         )}
 

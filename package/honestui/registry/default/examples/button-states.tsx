@@ -6,7 +6,7 @@ const variants = ["default", "outline", "ghost"] as const
 
 export default function ButtonStates() {
   return (
-    <div className="grid grid-cols-[repeat(3,auto)] items-center gap-x-6 gap-y-3 text-xs text-muted-foreground">
+    <div className="grid grid-cols-[repeat(3,auto)] items-center gap-x-2 gap-y-3 sm:gap-x-6 text-xs text-muted-foreground">
       <span>Ready</span>
       <span>Disabled</span>
       <span>Loading</span>

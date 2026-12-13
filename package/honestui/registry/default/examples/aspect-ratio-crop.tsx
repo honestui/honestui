@@ -1,6 +1,6 @@
 import { AspectRatio } from "@/registry/default/ui/aspect-ratio"
 
-const src = "https://picsum.photos/id/64/600/800?grayscale"
+const src = "https://picsum.photos/id/64/600/800"
 
 const crops = [
   { label: "Center (default)", className: "", imageClassName: "" },

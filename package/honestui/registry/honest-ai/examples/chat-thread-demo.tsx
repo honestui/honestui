@@ -1,6 +1,7 @@
 "use client"
 
 import * as React from "react"
+import { FileText } from "honestui/icons"
 
 import { ChatMessage, ChatThread } from "@/registry/honest-ai/ai/chat-thread"
 import { PromptBar } from "@/registry/honest-ai/ai/prompt-bar"
@@ -39,6 +40,11 @@ export default function ChatThreadDemo() {
             key={message.id}
             role={message.role}
             author={message.role === "user" ? "You" : "Billing agent"}
+            avatar={
+              <span className="flex size-full items-center justify-center bg-[var(--hui-color-background-accent-primary)] text-[var(--hui-color-foreground-accent-primary)]">
+                <FileText />
+              </span>
+            }
           >
             {message.text}
           </ChatMessage>

@@ -532,7 +532,7 @@ function OklchColorArea({
       aria-valuetext={valueText}
       data-slot="color-picker-area"
       className={cn(
-        "relative aspect-square w-full touch-none overflow-hidden rounded-[var(--hui-radius-2)] border-[0.5px] border-[var(--hui-color-border-base-primary)] select-none focus-visible:[outline:var(--hui-focus-ring)] focus-visible:outline-offset-[var(--hui-focus-ring-offset-inset)]",
+        "relative aspect-square w-full touch-none overflow-hidden rounded-[var(--hui-radius-3)] shadow-[var(--hui-shadow-feather)] border-[0.5px] border-[var(--hui-color-border-base-primary)] select-none focus-visible:[outline:var(--hui-focus-ring)] focus-visible:outline-offset-[var(--hui-focus-ring-offset-inset)]",
         className
       )}
       onPointerDown={handlePointerDown}
@@ -556,7 +556,7 @@ function OklchColorArea({
       />
       <span
         aria-hidden="true"
-        className="pointer-events-none absolute top-0 left-0 block size-3.5 rounded-full border-[3px] border-white shadow-[0_0_0_0.5px_oklch(0_0_0/0.3),var(--hui-shadow-soft)]"
+        className="pointer-events-none absolute top-0 left-0 block size-4 rounded-full border-[3px] border-white shadow-[0_0_0_0.5px_oklch(0_0_0/0.3),var(--hui-shadow-soft)]"
         style={{
           backgroundColor: formatOklch({
             l: lightness,
@@ -697,7 +697,7 @@ function HslColorArea({
       aria-valuetext={valueText}
       data-slot="color-picker-area"
       className={cn(
-        "relative aspect-square w-full touch-none overflow-hidden rounded-[var(--hui-radius-2)] border-[0.5px] border-[var(--hui-color-border-base-primary)] select-none focus-visible:[outline:var(--hui-focus-ring)] focus-visible:outline-offset-[var(--hui-focus-ring-offset-inset)]",
+        "relative aspect-square w-full touch-none overflow-hidden rounded-[var(--hui-radius-3)] shadow-[var(--hui-shadow-feather)] border-[0.5px] border-[var(--hui-color-border-base-primary)] select-none focus-visible:[outline:var(--hui-focus-ring)] focus-visible:outline-offset-[var(--hui-focus-ring-offset-inset)]",
         className
       )}
       style={{
@@ -720,7 +720,7 @@ function HslColorArea({
     >
       <span
         aria-hidden="true"
-        className="pointer-events-none absolute block size-3.5 rounded-full border-[3px] border-white shadow-[0_0_0_0.5px_oklch(0_0_0/0.3),var(--hui-shadow-soft)]"
+        className="pointer-events-none absolute block size-4 rounded-full border-[3px] border-white shadow-[0_0_0_0.5px_oklch(0_0_0/0.3),var(--hui-shadow-soft)]"
         style={{
           backgroundColor: `hsl(${round(hsl.h, 4)} ${round(hsl.s, 4)}% ${round(hsl.l, 4)}%)`,
           left: `${round(x * 100, 4)}%`,
@@ -741,7 +741,7 @@ const sliderTrackClassName =
 const sliderIndicatorClassName =
   "absolute h-full rounded-[var(--hui-radius-full)] bg-transparent"
 const sliderThumbClassName =
-  "absolute block size-3.5 rounded-full border-[3px] border-white shadow-[0_0_0_0.5px_oklch(0_0_0/0.3),var(--hui-shadow-soft)] outline-none has-focus-visible:[outline:var(--hui-focus-ring)] has-focus-visible:outline-offset-[var(--hui-focus-ring-offset-accent)]"
+  "absolute block size-4 rounded-full border-[3px] border-white shadow-[0_0_0_0.5px_oklch(0_0_0/0.3),var(--hui-shadow-soft)] outline-none has-focus-visible:[outline:var(--hui-focus-ring)] has-focus-visible:outline-offset-[var(--hui-focus-ring-offset-accent)]"
 
 type ColorPickerHueProps = Omit<
   SliderPrimitive.Root.Props,

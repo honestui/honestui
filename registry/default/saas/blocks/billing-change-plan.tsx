@@ -226,7 +226,7 @@ const CYCLE: BillingCycle = {
  * -----------------------------------------------------------------------------------------------*/
 
 const TOKENS =
-  "[--caution:#a85400] [--card:0_0_0_0.5px_rgb(0_0_0/0.06),0_1px_2px_rgb(0_0_0/0.03),0_16px_32px_-24px_rgb(0_0_0/0.12)] [--float:0_0_0_0.5px_rgb(0_0_0/0.09),0_2px_6px_rgb(0_0_0/0.05),0_16px_40px_-12px_rgb(0_0_0/0.2)] [--rule:rgb(0_0_0/0.08)] [--wash:#f5f5f6] [--stage:#f5f5f6] [--sheet:#ffffff] [--fold:#e9e9eb] [--gain:color-mix(in_oklch,var(--hui-color-background-accent-emphasis)_7%,var(--hui-color-background-base-primary))] [--loss:color-mix(in_oklch,#a85400_7%,var(--hui-color-background-base-primary))] [--bar:#1b1b1d] [--bar-ink:#ffffff] [--bar-hover:rgb(255_255_255/0.1)] dark:[--caution:#ffb454] dark:[--card:inset_0_0_0_0.5px_rgb(255_255_255/0.08)] dark:[--float:inset_0_0_0_0.5px_rgb(255_255_255/0.14),0_16px_40px_-12px_rgb(0_0_0/0.7)] dark:[--rule:rgb(255_255_255/0.09)] dark:[--wash:#1e1e20] dark:[--stage:#1b1b1d] dark:[--sheet:#232325] dark:[--fold:#2e2e31] dark:[--gain:color-mix(in_oklch,var(--hui-color-background-accent-emphasis)_14%,var(--hui-color-background-base-primary))] dark:[--loss:color-mix(in_oklch,#ffb454_10%,var(--hui-color-background-base-primary))] dark:[--bar:#2b2b2e]";
+  "[--caution:#a85400] [--card:0_0_0_1px_rgb(15_23_42/0.08),0_2px_4px_rgb(15_23_42/0.04),0_16px_32px_-24px_rgb(15_23_42/0.18)] [--float:0_0_0_0.5px_rgb(0_0_0/0.09),0_2px_6px_rgb(0_0_0/0.05),0_16px_40px_-12px_rgb(0_0_0/0.2)] [--rule:rgb(0_0_0/0.08)] [--wash:#f5f5f6] [--stage:#f5f5f6] [--sheet:#ffffff] [--fold:#e9e9eb] [--gain:color-mix(in_oklch,var(--hui-color-background-accent-emphasis)_7%,var(--hui-color-background-base-primary))] [--loss:color-mix(in_oklch,#a85400_7%,var(--hui-color-background-base-primary))] [--bar:#1b1b1d] [--bar-ink:#ffffff] [--bar-hover:rgb(255_255_255/0.1)] dark:[--caution:#ffb454] dark:[--card:inset_0_0_0_1px_rgb(255_255_255/0.1),0_4px_12px_-4px_rgb(0_0_0/0.28)] dark:[--float:inset_0_0_0_0.5px_rgb(255_255_255/0.14),0_16px_40px_-12px_rgb(0_0_0/0.7)] dark:[--rule:rgb(255_255_255/0.09)] dark:[--wash:#1e1e20] dark:[--stage:#1b1b1d] dark:[--sheet:#232325] dark:[--fold:#2e2e31] dark:[--gain:color-mix(in_oklch,var(--hui-color-background-accent-emphasis)_14%,var(--hui-color-background-base-primary))] dark:[--loss:color-mix(in_oklch,#ffb454_10%,var(--hui-color-background-base-primary))] dark:[--bar:#2b2b2e]";
 
 const SECONDARY =
   "text-[13px] leading-5 text-[var(--hui-color-foreground-base-secondary)]";
@@ -730,6 +730,7 @@ function BillingChangePlan({
   const [status, setStatus] = React.useState<"idle" | "working" | "done">(
     "idle",
   );
+  const [confirmError, setConfirmError] = React.useState(false);
   const [notice, setNotice] = React.useState("");
 
   const from = plans.find((plan) => plan.id === current.plan) ?? plans[0];
@@ -758,15 +759,26 @@ function BillingChangePlan({
   const renewMonth = MONTHS[parseDate(addDays(cycle.end, 1)).getMonth()];
 
   const pick = (patch: Partial<Subscription>) => {
+    if (status === "working") return;
+    setNotice("");
+    setConfirmError(false);
     setStatus("idle");
     setSelection((value) => ({ ...value, ...patch }));
   };
 
   const confirm = async () => {
+    if (status !== "idle") return;
     setStatus("working");
-    await (onConfirm
-      ? onConfirm(selection, result.total)
-      : new Promise((resolve) => setTimeout(resolve, 900)));
+    setConfirmError(false);
+    try {
+      await (onConfirm
+        ? onConfirm(selection, result.total)
+        : new Promise((resolve) => setTimeout(resolve, 900)));
+    } catch {
+      setStatus("idle");
+      setConfirmError(true);
+      return;
+    }
     setStatus("done");
     setNotice(
       result.kind === "later"
@@ -1270,6 +1282,11 @@ function BillingChangePlan({
                           : cta}
                     </Button>
                   )}
+                  {confirmError && (
+                    <p role="alert" className="mt-3 text-sm text-[var(--hui-color-foreground-danger-primary)]">
+                      We couldn’t confirm this change. Check your plan before retrying.
+                    </p>
+                  )}
                   <p className="m-0 mt-2 text-center text-[13px] leading-[18px] text-balance text-[var(--hui-color-foreground-base-secondary)]">
                     {result.kind === "now"
                       ? `Charged to ${paymentMethod}. Invoice by email.`
@@ -1293,7 +1310,7 @@ function BillingChangePlan({
           {!notice && (result.kind === "now" || result.kind === "later") ? (
             // Phones get the total at hand, since the receipt sits below the comparison.
             <div className="pointer-events-auto flex max-w-full items-center gap-1 rounded-[14px] bg-[var(--bar)] p-1 ps-4 text-[var(--bar-ink)] shadow-[var(--float)] sm:hidden">
-              <span className="min-w-0 truncate py-1.5 pe-2 text-[13px] leading-5 tabular-nums">
+              <span className="min-w-0 [overflow-wrap:anywhere] py-1.5 pe-2 text-[13px] leading-5 tabular-nums">
                 {result.kind === "later"
                   ? `Nothing due today`
                   : `Due today ${money(result.total)}`}
@@ -1316,7 +1333,7 @@ function BillingChangePlan({
           {notice ? (
             <div className="pointer-events-auto flex max-w-full items-center gap-1 rounded-[14px] bg-[var(--bar)] p-1 ps-4 text-[var(--bar-ink)] shadow-[var(--float)] motion-safe:animate-in motion-safe:fade-in-0 motion-safe:slide-in-from-bottom-2">
               <Check aria-hidden="true" className="size-3.5 shrink-0" />
-              <span className="min-w-0 truncate py-1.5 ps-1 pe-2 text-[13px] leading-5">
+              <span className="min-w-0 [overflow-wrap:anywhere] py-1.5 ps-1 pe-2 text-[13px] leading-5">
                 {notice}
               </span>
               <Button

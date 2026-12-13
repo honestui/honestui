@@ -5,6 +5,7 @@ import {
   resolveTooltipPosition,
   tooltipIndicatorHtml,
   tooltipRow,
+  ChartCanvas,
   tooltipShell,
   type TooltipPosition,
   type TooltipRoundness,
@@ -12,6 +13,7 @@ import {
 } from "@/registry/default/ui/charts/tooltip";
 import {
   buildChartCss,
+  observeChartTheme,
   getColorsCount,
   resolveColors,
   withAlpha,
@@ -58,7 +60,7 @@ type EChartsOption = ComposeOption<
 >;
 
 const GRAY = "rgba(120, 120, 120, 1)";
-const DEFAULT_RADIUS = 2;
+const DEFAULT_RADIUS = 3;
 // The drop-off ghost is a tint of the stage colour, light enough to read as
 // "lost" next to the solid bar without becoming a second series.
 const DROP_OFF_ALPHA = 0.16;
@@ -355,7 +357,7 @@ function steppedOption(ctx: BuildContext): EChartsOption {
     axisLabel: {
       show: showAxis,
       color: tokens.mutedForeground,
-      fontSize: 10,
+      fontSize: 11,
       margin: 8,
       // Every stage is named; long names truncate to their band instead of
       // ECharts skipping alternate labels.
@@ -393,7 +395,7 @@ function steppedOption(ctx: BuildContext): EChartsOption {
       },
       rich: {
         rate: { color: tokens.foreground, fontSize: 12, fontWeight: 500, lineHeight: 16 },
-        value: { color: tokens.mutedForeground, fontSize: 10, lineHeight: 14 },
+        value: { color: tokens.mutedForeground, fontSize: 11, lineHeight: 14 },
       },
     },
   };
@@ -437,7 +439,7 @@ function steppedOption(ctx: BuildContext): EChartsOption {
           position: isHorizontal ? ("insideRight" as const) : ("insideTop" as const),
           distance: 6,
           color: tokens.mutedForeground,
-          fontSize: 10,
+          fontSize: 11,
           formatter: () =>
             `−${defaultPercent(stage.index === 0 ? 0 : 1 - stage.fromPrevious)}`,
         },
@@ -567,7 +569,7 @@ function taperedOption(ctx: BuildContext): EChartsOption {
       rich: {
         name: { color: tokens.mutedForeground, fontSize: 11 },
         rate: { color: tokens.foreground, fontSize: 12, fontWeight: 500 },
-        value: { color: tokens.mutedForeground, fontSize: 10, lineHeight: 14 },
+        value: { color: tokens.mutedForeground, fontSize: 11, lineHeight: 14 },
       },
     },
     labelLayout: (params) =>
@@ -666,7 +668,7 @@ export function FunnelChart<TData extends Record<string, unknown>>({
     () => Array.from(new Set([dataKey as string, ...stages.map((stage) => stage.name)])),
     [dataKey, stages],
   );
-  const css = useMemo(() => buildChartCss(chartId, config), [chartId, config]);
+  const css = useMemo(() => buildChartCss(chartId, config, "18rem"), [chartId, config]);
   const seriesLabel = typeof config[dataKey]?.label === "string" ? (config[dataKey]?.label as string) : dataKey;
   const defaultAriaLabel = stages.length
     ? `Funnel of ${seriesLabel} across ${stages.length} stages: ${stages
@@ -739,8 +741,7 @@ export function FunnelChart<TData extends Record<string, unknown>>({
       });
     });
     resizeObserver.observe(mount);
-    const themeObserver = new MutationObserver(() => liveRef.current.repush());
-    themeObserver.observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
+    const themeObserver = observeChartTheme(mount, () => liveRef.current.repush());
     chart.on("click", (params) => {
       const current = liveRef.current.click;
       if (!current.enabled || !current.callback) return;
@@ -781,14 +782,22 @@ export function FunnelChart<TData extends Record<string, unknown>>({
   return (
     <div
       ref={containerRef}
-      data-chart={chartId}
+      data-hui-chart="funnel-chart" data-chart={chartId}
       className={`relative flex flex-col text-xs ${className ?? ""}`}
       aria-busy={isLoading}
     >
       <style dangerouslySetInnerHTML={{ __html: css }} />
       <ChartIcons config={config} />
-      <div className="relative min-h-0 w-full flex-1" role="img" aria-label={ariaLabel ?? defaultAriaLabel}>
-        <div ref={mountRef} className="h-full min-h-0 w-full" />
+      <div className="relative min-h-0 w-full flex-1">
+        <ChartCanvas
+          mountRef={mountRef}
+          chartRef={chartRef}
+          label={ariaLabel ?? defaultAriaLabel}
+          count={tooltip.present && !isLoading ? stages.length : 0}
+          showPoint={(chart, index) => chart.dispatchAction({
+            type: "showTip", seriesIndex: funnel.variant === "stepped" && funnel.showDropOff ? 1 : 0, dataIndex: index,
+          })}
+        />
       </div>
       {isLoading && (
         <div className="pointer-events-none absolute inset-0 z-20 flex items-center justify-center">
@@ -798,11 +807,11 @@ export function FunnelChart<TData extends Record<string, unknown>>({
             initial={shouldReduceMotion ? false : { opacity: 0, scale: 0.92 }}
             animate={{ opacity: 1, scale: 1 }}
             transition={{ duration: 0.25, ease: "easeOut" }}
-            className="text-primary bg-background flex items-center justify-center gap-2 rounded-md border px-2 py-0.5 text-sm"
+            className="text-foreground bg-background flex items-center justify-center gap-2 rounded-full border border-border px-3.5 py-2 text-xs font-medium shadow-[var(--hui-shadow-soft,0_2px_6px_#0001)]"
           >
             <div
               aria-hidden
-              className={`border-border border-t-primary h-3 w-3 rounded-full border ${shouldReduceMotion ? "" : "animate-spin"}`}
+              className={`border-border border-t-[var(--hui-accent-9,currentColor)] size-3.5 rounded-full border-2 ${shouldReduceMotion ? "" : "animate-spin"}`}
             />
             <span>Loading</span>
           </motion.div>

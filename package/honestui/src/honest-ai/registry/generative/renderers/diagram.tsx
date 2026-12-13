@@ -36,14 +36,14 @@ export const diagramBox =
 
 /** A figure caption under a diagram. */
 export const diagramCaption =
-  "mt-1 text-xs leading-[1.45] text-pretty text-[color-mix(in_oklab,var(--hui-color-foreground-base-primary)_55%,transparent)]";
+  "mt-1 text-xs leading-[1.45] text-pretty text-[var(--hui-color-foreground-base-secondary)]";
 
 /** Code inside a diagram's text reads as plain monospace, not as a chip. */
 const flatCode = "[&_code]:mx-0 [&_code]:border-0 [&_code]:bg-transparent [&_code]:p-0 [&_code]:text-[0.93em]";
 
 // Text tiers: the value is secondary, notes and arrow labels tertiary.
-const secondary = "text-[color-mix(in_oklab,var(--hui-color-foreground-base-primary)_70%,transparent)]";
-const tertiary = "text-[color-mix(in_oklab,var(--hui-color-foreground-base-primary)_55%,transparent)]";
+const secondary = "text-[var(--hui-color-foreground-base-secondary)]";
+const tertiary = "text-[var(--hui-color-foreground-base-secondary)]";
 
 /**
  * Container-query classes for the side-by-side layout. Each set turns on at a

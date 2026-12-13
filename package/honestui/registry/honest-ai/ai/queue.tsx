@@ -117,9 +117,10 @@ function Queue({
   return (
     <section
       aria-labelledby={titleId}
+      data-hui-ai=""
       data-slot="queue"
       className={cn(
-        "w-full min-w-0 overflow-hidden rounded-[var(--hui-radius-4)] border-[0.5px] border-[var(--hui-color-border-base-primary)] bg-[var(--hui-color-background-base-primary)] text-[var(--hui-color-foreground-base-primary)] shadow-[var(--hui-shadow-feather)]",
+        "w-full min-w-0 overflow-hidden rounded-[var(--hui-radius-4)] border-[0.5px] border-[var(--hui-color-border-base-secondary)] bg-[var(--hui-color-background-panel,var(--hui-color-background-base-primary))] text-[var(--hui-color-foreground-base-primary)] shadow-[var(--hui-shadow-soft)]",
         regularText,
         className
       )}
@@ -128,12 +129,12 @@ function Queue({
       <Collapsible defaultOpen={defaultOpen} open={open} onOpenChange={onOpenChange}>
         <CollapsibleTrigger
           data-slot="queue-trigger"
-          className="group/queue flex min-h-10 w-full min-w-0 items-center gap-[var(--hui-space-3)] rounded-none border-0 bg-transparent px-[var(--hui-space-5)] py-[var(--hui-space-2)] text-left outline-none motion-safe:[transition:var(--hui-transition-interactive)] hover:bg-[var(--hui-color-background-base-primary-hover)] focus-visible:outline-offset-[var(--hui-focus-ring-offset-inset)]"
+          className="group/queue flex min-h-11 w-full min-w-0 items-center gap-[var(--hui-space-3)] rounded-none border-0 bg-transparent px-[var(--hui-space-5)] py-[var(--hui-space-2)] text-start outline-none motion-safe:[transition:var(--hui-transition-interactive)] hover:bg-[var(--hui-color-background-base-primary-hover)] focus-visible:outline-offset-[var(--hui-focus-ring-offset-inset)]"
         >
           <span
             id={titleId}
             className={cn(
-              "min-w-0 flex-1 tabular-nums text-[var(--hui-color-foreground-base-secondary)] [font-weight:var(--hui-font-weight-medium)]",
+              "min-w-0 flex-1 tabular-nums text-[var(--hui-color-foreground-base-primary)] [font-weight:var(--hui-font-weight-semibold)]",
               metaText
             )}
           >
@@ -144,12 +145,12 @@ function Queue({
             className="size-3.5 shrink-0 text-[var(--hui-color-foreground-base-tertiary)] motion-safe:transition-transform motion-safe:duration-200 group-data-panel-open/queue:rotate-180"
           />
         </CollapsibleTrigger>
-        <CollapsiblePanel>
+        <CollapsiblePanel className="text-[var(--hui-color-foreground-base-primary)]">
           <ol
             ref={listRef}
             aria-labelledby={titleId}
             data-slot="queue-items"
-            className="m-0 flex list-none flex-col border-t-[0.5px] border-[var(--hui-color-border-base-primary)] p-0"
+            className="@container/queue m-0 flex list-none flex-col border-t-[0.5px] border-[var(--hui-color-border-base-primary)] p-0"
           >
             {items.map((item, index) => (
               <QueueRow
@@ -228,7 +229,7 @@ function QueueRow({
       data-slot="queue-item"
       data-queue-id={item.id}
       data-editing={isEditing || undefined}
-      className="group/item flex min-w-0 items-start gap-[var(--hui-space-4)] border-b-[0.5px] border-[var(--hui-color-border-base-primary)] px-[var(--hui-space-5)] py-[var(--hui-space-3)] last:border-b-0"
+      className="group/item flex min-w-0 flex-wrap items-start gap-x-[var(--hui-space-4)] gap-y-1 border-b-[0.5px] border-[var(--hui-color-border-base-primary)] px-[var(--hui-space-5)] py-[var(--hui-space-3)] last:border-b-0"
     >
       <span
         aria-hidden="true"
@@ -245,7 +246,7 @@ function QueueRow({
       ) : (
         <>
           <div className="min-w-0 flex-1 py-[2px]">
-            <p className="m-0 line-clamp-2 break-words" title={item.text}>
+            <p className="m-0 break-words [overflow-wrap:anywhere] @min-[25rem]/queue:line-clamp-2" title={item.text}>
               {item.text}
             </p>
             {item.meta && (
@@ -259,86 +260,85 @@ function QueueRow({
               </p>
             )}
           </div>
-          {/* Centered on the first line of text, so one-line and two-line items line up. */}
-          <div className="relative mt-[2px] flex min-h-5 shrink-0 items-center gap-[var(--hui-space-2)]">
-            <div
-              data-slot="queue-item-actions"
-              // With a mouse, the actions float over the end of the text and stay hidden until the
-              // row is hovered or one of them has focus, so they never squeeze the text. On touch
-              // they sit in the row and are always shown.
-              className="flex shrink-0 items-center gap-[var(--hui-space-1)] motion-safe:[transition:opacity_150ms] pointer-fine:absolute pointer-fine:end-full pointer-fine:top-1/2 pointer-fine:-translate-y-1/2 pointer-fine:bg-[linear-gradient(to_right,transparent,var(--hui-color-background-base-primary)_var(--hui-space-6))] pointer-fine:ps-[var(--hui-space-7)] pointer-fine:pe-[var(--hui-space-2)] pointer-fine:opacity-0 pointer-fine:group-hover/item:opacity-100 pointer-fine:group-focus-within/item:opacity-100"
-            >
-              {onMove && count > 1 && (
-                <>
+          {(onSendNow || onRemove || onStartEdit || (onMove && count > 1)) && (
+            <div className="relative mt-[2px] flex min-h-5 min-w-0 basis-full flex-wrap items-center justify-between gap-1 ps-[calc(1rem+var(--hui-space-4))] @min-[25rem]/queue:basis-auto @min-[25rem]/queue:ps-0">
+              <div
+                data-slot="queue-item-actions"
+                // Keep actions below the message on small cards and visible on touch screens.
+                className="flex flex-wrap items-center gap-[var(--hui-space-1)] motion-safe:transition-opacity @min-[25rem]/queue:pointer-fine:absolute @min-[25rem]/queue:pointer-fine:end-full @min-[25rem]/queue:pointer-fine:top-1/2 @min-[25rem]/queue:pointer-fine:w-max @min-[25rem]/queue:pointer-fine:-translate-y-1/2 @min-[25rem]/queue:pointer-fine:bg-[var(--hui-color-background-base-primary)] @min-[25rem]/queue:pointer-fine:px-2 @min-[25rem]/queue:pointer-fine:opacity-0 @min-[25rem]/queue:pointer-fine:group-hover/item:opacity-100 @min-[25rem]/queue:pointer-fine:group-focus-within/item:opacity-100"
+              >
+                {onMove && count > 1 && (
+                  <>
+                    <Button
+                      variant="link"
+                      size="icon-sm"
+                      data-action="moveUp"
+                      aria-label={`${labels.moveUp}: ${item.text}`}
+                      title={labels.moveUp}
+                      // aria-disabled keeps focus on the button at either end.
+                      aria-disabled={index === 0 || undefined}
+                      className={cn(iconButton, "aria-disabled:opacity-40")}
+                      onClick={() => onMove(index - 1)}
+                    >
+                      <ArrowUpIcon aria-hidden="true" />
+                    </Button>
+                    <Button
+                      variant="link"
+                      size="icon-sm"
+                      data-action="moveDown"
+                      aria-label={`${labels.moveDown}: ${item.text}`}
+                      title={labels.moveDown}
+                      aria-disabled={index === count - 1 || undefined}
+                      className={cn(iconButton, "aria-disabled:opacity-40")}
+                      onClick={() => onMove(index + 1)}
+                    >
+                      <ArrowDownIcon aria-hidden="true" />
+                    </Button>
+                  </>
+                )}
+                {onStartEdit && (
                   <Button
                     variant="link"
                     size="icon-sm"
-                    data-action="moveUp"
-                    aria-label={`${labels.moveUp}: ${item.text}`}
-                    title={labels.moveUp}
-                    // aria-disabled keeps focus on the button at either end.
-                    aria-disabled={index === 0 || undefined}
-                    className={cn(iconButton, "aria-disabled:opacity-40")}
-                    onClick={() => onMove(index - 1)}
+                    data-action="edit"
+                    aria-label={`${labels.edit}: ${item.text}`}
+                    title={labels.edit}
+                    className={iconButton}
+                    onClick={onStartEdit}
                   >
-                    <ArrowUpIcon aria-hidden="true" />
+                    <PencilIcon aria-hidden="true" />
                   </Button>
+                )}
+                {onRemove && (
                   <Button
                     variant="link"
                     size="icon-sm"
-                    data-action="moveDown"
-                    aria-label={`${labels.moveDown}: ${item.text}`}
-                    title={labels.moveDown}
-                    aria-disabled={index === count - 1 || undefined}
-                    className={cn(iconButton, "aria-disabled:opacity-40")}
-                    onClick={() => onMove(index + 1)}
+                    data-action="remove"
+                    aria-label={`${labels.remove}: ${item.text}`}
+                    title={labels.remove}
+                    className={iconButton}
+                    onClick={onRemove}
                   >
-                    <ArrowDownIcon aria-hidden="true" />
+                    <XIcon aria-hidden="true" />
                   </Button>
-                </>
-              )}
-              {onStartEdit && (
+                )}
+              </div>
+              {onSendNow && (
                 <Button
-                  variant="link"
-                  size="icon-sm"
-                  data-action="edit"
-                  aria-label={`${labels.edit}: ${item.text}`}
-                  title={labels.edit}
-                  className={iconButton}
-                  onClick={onStartEdit}
+                  variant="secondary"
+                  size="xs"
+                  data-action="sendNow"
+                  data-slot="queue-send-now"
+                  className="shrink-0"
+                  aria-label={`${labels.sendNow}: ${item.text}`}
+                  onClick={onSendNow}
                 >
-                  <PencilIcon aria-hidden="true" />
-                </Button>
-              )}
-              {onRemove && (
-                <Button
-                  variant="link"
-                  size="icon-sm"
-                  data-action="remove"
-                  aria-label={`${labels.remove}: ${item.text}`}
-                  title={labels.remove}
-                  className={iconButton}
-                  onClick={onRemove}
-                >
-                  <XIcon aria-hidden="true" />
+                  <SendHorizontalIcon aria-hidden="true" />
+                  {labels.sendNow}
                 </Button>
               )}
             </div>
-            {onSendNow && (
-              <Button
-                variant="secondary"
-                size="xs"
-                data-action="sendNow"
-                data-slot="queue-send-now"
-                className="shrink-0"
-                aria-label={`${labels.sendNow}: ${item.text}`}
-                onClick={onSendNow}
-              >
-                <SendHorizontalIcon aria-hidden="true" />
-                {labels.sendNow}
-              </Button>
-            )}
-          </div>
+          )}
         </>
       )}
     </li>
@@ -393,7 +393,7 @@ function QueueEditForm({
             save()
           }
         }}
-        className="resize-none [font-size:var(--hui-font-size-regular)]"
+        className="resize-none [font-size:max(var(--hui-entry-min-size,0px),var(--hui-font-size-regular))]"
       />
       <div className="flex justify-end gap-[var(--hui-space-2)]">
         <Button type="button" variant="ghost" size="xs" onClick={() => onEndEdit()}>

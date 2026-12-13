@@ -805,3 +805,19 @@ test("examples pages have no detectable WCAG A or AA violations", async ({ page 
     }
   }
 });
+
+test("the dashboard registry ships all six screens and their local imports", async ({ request }) => {
+  const response = await request.get("/r/analytics-dashboard.json");
+  expect(response.ok()).toBeTruthy();
+  const { files } = await response.json() as { files: { target: string; content: string }[] };
+  const targets = new Set(files.map((file) => file.target));
+  for (const route of ["dashboard", "analytics", "customers", "revenue", "reports", "settings"]) {
+    expect(targets.has(`app/(dashboard)/${route}/page.tsx`)).toBe(true);
+  }
+  for (const { content } of files) {
+    expect(content).not.toMatch(/PagePlaceholder|@\/registry\//);
+    for (const [, path] of content.matchAll(/from ["']@\/((?:components|lib)\/dashboard\/[^"']+)["']/g)) {
+      expect(targets.has(path + ".tsx") || targets.has(path + ".ts"), path).toBe(true);
+    }
+  }
+});

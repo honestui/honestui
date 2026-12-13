@@ -226,10 +226,11 @@ function MessageUsage({
   return (
     <Popover>
       <PopoverTrigger
+        data-hui-ai=""
         data-slot="message-usage"
         data-variant={variant}
         className={cn(
-          "group/usage inline-flex min-h-[var(--hui-control-height-sm,28px)] max-w-full cursor-pointer items-center gap-[var(--hui-space-2)] rounded-[var(--hui-radius-2)] border-0 bg-transparent px-[var(--hui-space-2)] py-[var(--hui-space-1)] text-[var(--hui-color-foreground-base-secondary)] outline-none motion-safe:[transition:var(--hui-transition-interactive)] hover:bg-[var(--hui-color-background-base-primary-hover)] hover:text-[var(--hui-color-foreground-base-primary)] focus-visible:[outline:var(--hui-focus-ring)] data-popup-open:bg-[var(--hui-color-background-base-primary-hover)] data-popup-open:text-[var(--hui-color-foreground-base-primary)]",
+          "group/usage inline-flex min-h-[var(--hui-control-height-sm,28px)] max-w-full cursor-pointer items-center gap-[var(--hui-space-2)] rounded-full border-0 bg-[var(--hui-neutral-3)] px-[var(--hui-space-3)] py-[var(--hui-space-1)] text-[var(--hui-color-foreground-base-secondary)] outline-none motion-safe:[transition:var(--hui-transition-interactive)] hover:bg-[var(--hui-color-background-base-primary-hover)] hover:text-[var(--hui-color-foreground-base-primary)] focus-visible:[outline:var(--hui-focus-ring)] data-popup-open:bg-[var(--hui-color-background-base-primary-hover)] data-popup-open:text-[var(--hui-color-foreground-base-primary)]",
           metaText,
           className
         )}
@@ -238,7 +239,7 @@ function MessageUsage({
         {...props}
       >
         {isThread && (
-          <span className="shrink-0 [font-weight:var(--hui-font-weight-medium)] text-[var(--hui-color-foreground-base-primary)]">
+          <span className="shrink-0 [font-weight:var(--hui-font-weight-semibold)] text-[var(--hui-color-foreground-base-primary)]">
             {labels.threadTitle}
           </span>
         )}
@@ -261,10 +262,10 @@ function MessageUsage({
           className="size-3 shrink-0 opacity-70 motion-safe:transition-transform group-data-popup-open/usage:rotate-180"
         />
       </PopoverTrigger>
-      <PopoverPopup align="start" aria-labelledby={titleId} className="w-72 max-w-[calc(100vw-2rem)]">
+      <PopoverPopup data-hui-ai="" align="start" aria-labelledby={titleId} className="w-72 max-w-[calc(100vw-2rem)]">
         <div data-slot="message-usage-details" className="flex flex-col gap-[var(--hui-space-3)]">
           <div className="flex items-baseline justify-between gap-[var(--hui-space-3)]">
-            <p id={titleId} className="m-0 [font-weight:var(--hui-font-weight-medium)]">
+            <p id={titleId} className="m-0 min-w-0 [overflow-wrap:anywhere] [font-weight:var(--hui-font-weight-semibold)]">
               {isThread ? labels.threadTitle : labels.title}
             </p>
             {isThread && messageCount !== undefined ? (

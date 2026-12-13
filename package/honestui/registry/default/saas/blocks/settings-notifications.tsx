@@ -161,7 +161,7 @@ const MIN_SPAN = 3 * 60
 
 /** Surfaces for the preview, the strip and the save bar, in both themes. */
 const TOKENS =
-  "[--wash:var(--hui-color-background-neutral-primary)] [--stage:var(--hui-color-background-neutral-primary)] [--raised:var(--hui-color-background-base-primary)] [--inset:var(--hui-color-background-neutral-primary)] [--rule:var(--hui-color-border-base-primary)] [--night:color-mix(in_oklch,var(--hui-color-foreground-base-primary)_11%,var(--hui-color-background-base-primary))] [--day:var(--hui-color-background-base-primary)] dark:[--stage:var(--hui-color-background-base-secondary)] dark:[--inset:var(--hui-color-background-neutral-secondary)] dark:[--night:color-mix(in_oklch,var(--hui-color-foreground-base-primary)_15%,var(--hui-color-background-base-primary))] dark:[--day:var(--hui-color-background-base-primary)] [--card:0_0_0_0.5px_rgb(0_0_0/0.06),0_1px_2px_rgb(0_0_0/0.04),0_16px_32px_-24px_rgb(0_0_0/0.14)] [--float:0_0_0_0.5px_rgb(0_0_0/0.09),0_2px_6px_rgb(0_0_0/0.05),0_16px_40px_-12px_rgb(0_0_0/0.2)] dark:[--raised:var(--hui-color-background-neutral-primary)] dark:[--card:inset_0_0_0_0.5px_rgb(255_255_255/0.09)] dark:[--float:inset_0_0_0_0.5px_rgb(255_255_255/0.14),0_16px_40px_-12px_rgb(0_0_0/0.7)]"
+  "[--wash:var(--hui-color-background-neutral-primary)] [--stage:var(--hui-color-background-neutral-primary)] [--raised:var(--hui-color-background-base-primary)] [--inset:var(--hui-color-background-neutral-primary)] [--rule:var(--hui-color-border-base-primary)] [--night:color-mix(in_oklch,var(--hui-color-foreground-base-primary)_11%,var(--hui-color-background-base-primary))] [--day:var(--hui-color-background-base-primary)] dark:[--stage:var(--hui-color-background-base-secondary)] dark:[--inset:var(--hui-color-background-neutral-secondary)] dark:[--night:color-mix(in_oklch,var(--hui-color-foreground-base-primary)_15%,var(--hui-color-background-base-primary))] dark:[--day:var(--hui-color-background-base-primary)] [--card:0_0_0_1px_rgb(15_23_42/0.08),0_2px_4px_rgb(15_23_42/0.04),0_16px_32px_-24px_rgb(15_23_42/0.18)] [--float:0_0_0_0.5px_rgb(0_0_0/0.09),0_2px_6px_rgb(0_0_0/0.05),0_16px_40px_-12px_rgb(0_0_0/0.2)] dark:[--raised:var(--hui-color-background-neutral-primary)] dark:[--card:inset_0_0_0_1px_rgb(255_255_255/0.1),0_4px_12px_-4px_rgb(0_0_0/0.28)] dark:[--float:inset_0_0_0_0.5px_rgb(255_255_255/0.14),0_16px_40px_-12px_rgb(0_0_0/0.7)]"
 const SECONDARY = "text-[13px] leading-5 text-[var(--hui-color-foreground-base-secondary)]"
 const CONTROL = "w-64 max-sm:w-full"
 
@@ -285,6 +285,7 @@ export function SettingsNotifications({
   const [draft, setDraft] = React.useState(defaultValue)
   const [previous, setPrevious] = React.useState<NotificationSettingsValue | null>(null)
   const [status, setStatus] = React.useState<"idle" | "saving" | "saved" | "restored">("idle")
+  const [failure, setFailure] = React.useState<string | null>(null)
   const [showSaved, setShowSaved] = React.useState(false)
   const [slack, setSlack] = React.useState(slackWorkspace !== null)
   const [slackBusy, setSlackBusy] = React.useState(false)
@@ -299,6 +300,7 @@ export function SettingsNotifications({
     const timer = window.setTimeout(() => {
       setStatus("idle")
       setPrevious(null)
+      setFailure(null)
     }, status === "saved" ? 6000 : 2400)
     return () => window.clearTimeout(timer)
   }, [status])
@@ -314,6 +316,7 @@ export function SettingsNotifications({
   const barVisible = dirty || status !== "idle"
 
   const edit = (next: NotificationSettingsValue) => {
+    setFailure(null)
     if (status === "saved" || status === "restored") setStatus("idle")
     setShowSaved(false)
     setDraft(next)
@@ -331,23 +334,38 @@ export function SettingsNotifications({
   }
   const save = async () => {
     if (!dirty || status === "saving") return
+    setFailure(null)
     setStatus("saving")
-    await store(draft)
+    try {
+      await store(draft)
+    } catch {
+      setFailure("Changes weren’t saved. Try again.")
+      setStatus("idle")
+      return
+    }
     setPrevious(saved)
     setSaved(draft)
     setShowSaved(false)
     setStatus("saved")
   }
   const undo = async () => {
-    if (!previous) return
+    if (!previous || status === "saving") return
+    setFailure(null)
     setStatus("saving")
-    await store(previous)
+    try {
+      await store(previous)
+    } catch {
+      setFailure("Couldn’t undo those changes. Try again.")
+      setStatus("saved")
+      return
+    }
     setSaved(previous)
-    setDraft(previous)
+    setDraft((current) => current === draft ? previous : current)
     setPrevious(null)
     setStatus("restored")
   }
   const discard = () => {
+    setFailure(null)
     setDraft(saved)
     setShowSaved(false)
     setStatus("idle")
@@ -368,12 +386,20 @@ export function SettingsNotifications({
     return () => window.removeEventListener("keydown", onKey)
   }, [])
 
+  const [slackError, setSlackError] = React.useState(false)
   const toggleSlack = async () => {
+    if (slackBusy) return
+    setSlackError(false)
     setSlackBusy(true)
-    if (onSlackChange) await onSlackChange(!slack)
-    else await new Promise((resolve) => window.setTimeout(resolve, 500))
-    setSlack(!slack)
-    setSlackBusy(false)
+    try {
+      if (onSlackChange) await onSlackChange(!slack)
+      else await new Promise((resolve) => window.setTimeout(resolve, 500))
+      setSlack(!slack)
+    } catch {
+      setSlackError(true)
+    } finally {
+      setSlackBusy(false)
+    }
   }
 
   const shown = showSaved ? saved : draft
@@ -424,6 +450,7 @@ export function SettingsNotifications({
         <form
           className="flex flex-col gap-12"
           id={formId}
+          aria-busy={status === "saving" || undefined}
           noValidate
           onSubmit={(event) => {
             event.preventDefault()
@@ -502,7 +529,7 @@ export function SettingsNotifications({
                     ? "Off. Notifications arrive the moment something happens."
                     : q.days.length === 0
                       ? "Pick the days they apply to."
-                      : `Nothing from ${clock(q.start)} to ${clock(q.end)} on ${dayList(q.days)}, ${hours(quietLength)}. Drag either end.`}
+                      : `Nothing from ${clock(q.start)} to ${clock(q.end)} on ${dayList(q.days)}, ${hours(quietLength)}.`}
                 </span>
               }
               inline
@@ -518,7 +545,6 @@ export function SettingsNotifications({
                 end={q.end}
                 onChange={(start, end) => setQuiet({ start, end })}
                 start={q.start}
-                tomorrowLabel={DAY_LONG[tomorrowDay] ?? "Tomorrow"}
               />
             </Row>
             <Row
@@ -568,6 +594,7 @@ export function SettingsNotifications({
               }
               description={
                 <span aria-live="polite">
+                  {slackError && <span className="block text-[var(--hui-color-foreground-danger-primary)]">Couldn’t update Slack. Try again.</span>}
                   {slack
                     ? `Direct messages from Recto in the ${slackWorkspace ?? "team"} Slack, never a channel.`
                     : "Not connected. Slack is skipped until you connect it."}
@@ -585,6 +612,7 @@ export function SettingsNotifications({
       </div>
 
       <SaveBar
+        failure={failure}
         canUndo={previous !== null}
         dirty={dirty}
         formId={formId}
@@ -687,7 +715,7 @@ function Preview({
                       <Changed on={timeChanged}>{clock(arrival.arrives)}</Changed>
                     </span>
                     {item.from ? (
-                      <Avatar aria-hidden="true" color={item.from.color} shape="full" size="3" variant="soft">
+                      <Avatar aria-hidden="true" className="[--fallback-font-size:10px]" color={item.from.color} shape="full" size="3" variant="soft">
                         <AvatarFallback>{initials(item.from.name)}</AvatarFallback>
                       </Avatar>
                     ) : (
@@ -779,14 +807,12 @@ function DayStrip({
   disabled,
   dots,
   onChange,
-  tomorrowLabel,
 }: {
   start: number
   end: number
   disabled: boolean
   dots: { at: number; held: boolean }[]
   onChange: (start: number, end: number) => void
-  tomorrowLabel: string
 }) {
   const trackRef = React.useRef<HTMLDivElement>(null)
   const [active, setActive] = React.useState<"start" | "end" | null>(null)
@@ -962,7 +988,6 @@ function DayStrip({
           />
           Held until {clock(end)}
         </span>
-        <span>Dots are {tomorrowLabel}&apos;s notifications.</span>
       </p>
     </div>
   )
@@ -985,6 +1010,7 @@ function Changed({ on, className, children }: { on: boolean; className?: string;
 }
 
 function SaveBar({
+  failure,
   message,
   dirty,
   status,
@@ -995,6 +1021,7 @@ function SaveBar({
   onDiscard,
   onUndo,
 }: {
+  failure: string | null
   message: string
   dirty: boolean
   status: "idle" | "saving" | "saved" | "restored"
@@ -1015,12 +1042,14 @@ function SaveBar({
       )}
       inert={!visible || undefined}
     >
-      <div className="flex min-h-13 w-full max-w-[440px] items-center gap-2 rounded-[14px] bg-[var(--raised)] py-2 ps-4 pe-2 shadow-[var(--float)]">
-        <p className="flex min-w-0 flex-1 items-center gap-2.5 text-[13px] leading-5" role="status">
-          {dirty && !saving ? (
+      <div className="flex min-h-13 w-full max-w-[440px] flex-wrap items-center gap-2 rounded-[14px] bg-[var(--raised)] py-2 ps-4 pe-2 shadow-[var(--float)]">
+        <p className="flex min-w-0 flex-1 items-center gap-2.5 text-[13px] leading-5 max-sm:basis-full max-sm:pt-1" role="status">
+          {failure ? (
+            <span className="text-[var(--hui-color-foreground-danger-primary)]">{failure}</span>
+          ) : dirty && !saving ? (
             <>
               <span aria-hidden="true" className="size-1.5 shrink-0 rounded-full bg-[var(--hui-color-background-accent-emphasis)]" />
-              <span className="truncate tabular-nums">{message}</span>
+              <span className="tabular-nums">{message}</span>
             </>
           ) : saving ? (
             <span className="text-[var(--hui-color-foreground-base-secondary)]">Saving notifications</span>
@@ -1038,7 +1067,7 @@ function SaveBar({
         </p>
         {dirty || saving ? (
           <>
-            <Button disabled={saving} onClick={onDiscard} size="sm" type="button" variant="link">
+            <Button className="ms-auto" disabled={saving} onClick={onDiscard} size="sm" type="button" variant="link">
               Discard
             </Button>
             <Button

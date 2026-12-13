@@ -36,7 +36,7 @@ export default function TransitionPanelDemo() {
             aria-pressed={active === index}
             onClick={() => setActive(index)}
             className={cn(
-              "h-8 flex-1 cursor-pointer rounded-md text-sm font-medium text-muted-foreground transition-colors outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring",
+              "h-8 flex-1 cursor-pointer rounded-md text-sm font-semibold text-muted-foreground transition-colors outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring",
               active === index && "bg-background text-foreground shadow-sm ring-1 ring-border/60 dark:bg-foreground/10 dark:ring-0",
             )}
           >
@@ -44,10 +44,10 @@ export default function TransitionPanelDemo() {
           </button>
         ))}
       </div>
-      <TransitionPanel activeIndex={active} className="rounded-xl border border-border bg-card">
+      <TransitionPanel activeIndex={active} className="rounded-2xl border border-border bg-card shadow-[var(--hui-shadow-soft)]">
         {steps.map((step) => (
           <div key={step.label} className="flex flex-col gap-1.5 p-5">
-            <h3 className="text-sm font-medium text-foreground">{step.title}</h3>
+            <h3 className="text-sm font-semibold text-foreground">{step.title}</h3>
             <p className="text-sm leading-relaxed text-muted-foreground">{step.body}</p>
           </div>
         ))}

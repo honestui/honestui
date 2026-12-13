@@ -142,7 +142,7 @@ To show something while the chart loads, or when scripts are off, add an element
 
 ## If nothing appears
 
-- <ForReact>**No height.** A chart fills its container. Give it a height, such as `className="h-72 w-full"`.</ForReact><ForHtml>**Invalid JSON, or an unknown part.** The chart sends an `embed-error` event. Read `event.detail.message`.</ForHtml>
+- <ForReact>**Collapsed parent.** Canvas plots have a default height. If you override it with `h-full`, give the parent a height too. You can also set a height directly on the chart with a class such as `h-72`.</ForReact><ForHtml>**Invalid JSON, or an unknown part.** The chart sends an `embed-error` event. Read `event.detail.message`.</ForHtml>
 - **A key that does not match.** Each series `dataKey` must be a field in your rows.
 - **Gray marks.** The series has no `colors` in `config`.
 

@@ -11,7 +11,7 @@ import {
 
 export default function BreadcrumbWorkspacePath() {
   return (
-    <Breadcrumb>
+    <Breadcrumb aria-label="Styling guides breadcrumb">
       <BreadcrumbList>
         <BreadcrumbItem>
           <BreadcrumbLink href="/docs" aria-label="Documentation home">

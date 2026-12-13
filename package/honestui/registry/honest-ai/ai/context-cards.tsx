@@ -62,22 +62,23 @@ function ContextCards({
 
   return (
     <section
+      data-hui-ai=""
       data-slot="context-cards"
       aria-labelledby={headingId}
       className={cn(
-        "flex w-full min-w-0 flex-col overflow-hidden rounded-[var(--hui-radius-4)] border-[0.5px] border-[var(--hui-color-border-base-primary)] bg-[var(--hui-color-background-base-primary)] text-[var(--hui-color-foreground-base-primary)] shadow-[var(--hui-shadow-feather)]",
+        "flex w-full min-w-0 flex-col overflow-hidden rounded-[var(--hui-radius-4)] border-[0.5px] border-[var(--hui-color-border-base-secondary)] bg-[var(--hui-color-background-panel,var(--hui-color-background-base-primary))] text-[var(--hui-color-foreground-base-primary)] shadow-[var(--hui-shadow-soft)]",
         regularText,
         className
       )}
       {...props}
     >
       <p className="m-0 flex items-center justify-between gap-[var(--hui-space-3)] border-b-[0.5px] border-[var(--hui-color-border-base-primary)] px-[var(--hui-space-5)] py-[var(--hui-space-4)]">
-        <span id={headingId} className="[font-weight:var(--hui-font-weight-medium)]">
+        <span id={headingId} className="min-w-0 [overflow-wrap:anywhere] [font-size:var(--hui-font-size-large,16px)] [font-weight:var(--hui-font-weight-semibold)] [letter-spacing:-0.022em] [line-height:22px]">
           {title}
         </span>
         <span
           className={cn(
-            "inline-flex min-w-5 items-center justify-center rounded-[var(--hui-radius-full)] bg-[var(--hui-color-background-neutral-secondary)] px-[var(--hui-space-2)] tabular-nums text-[var(--hui-color-foreground-base-secondary)]",
+            "inline-flex min-h-5 min-w-5 shrink-0 items-center justify-center rounded-[var(--hui-radius-full)] bg-[var(--hui-color-background-neutral-secondary)] px-[var(--hui-space-2)] tabular-nums text-[var(--hui-color-foreground-base-secondary)]",
             smallText
           )}
         >
@@ -100,7 +101,7 @@ function ContextCards({
               {/* Long metadata wraps under the title rather than truncating. */}
               <div className="flex min-w-0 flex-wrap items-baseline gap-x-[var(--hui-space-3)] gap-y-[var(--hui-space-1)]">
                 {/* Wraps to a second line before truncating, so close titles stay distinguishable. */}
-                <span className="line-clamp-2 min-w-0 flex-1 basis-40 break-words [font-weight:var(--hui-font-weight-medium)]">
+                <span className="line-clamp-2 min-w-0 flex-1 basis-40 break-words [font-weight:var(--hui-font-weight-semibold)]">
                   {chunk.title}
                 </span>
                 {chunk.meta && (
@@ -109,7 +110,7 @@ function ContextCards({
                   </span>
                 )}
               </div>
-              <p className="m-0 break-words text-[var(--hui-color-foreground-base-secondary)]">{chunk.body}</p>
+              <p className="m-0 [overflow-wrap:anywhere] [line-height:1.5] text-[var(--hui-color-foreground-base-secondary)]">{chunk.body}</p>
               {chunk.source && (
                 <div className="pt-[var(--hui-space-1)]">
                   <ContextSource source={chunk.source} />

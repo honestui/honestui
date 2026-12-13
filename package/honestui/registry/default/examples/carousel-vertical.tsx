@@ -24,8 +24,9 @@ export default function CarouselVertical() {
       <CarouselContent className="h-28 flex-1">
         {updates.map((update) => (
           <CarouselItem key={update.time}>
-            <div className="flex h-28 flex-col justify-center gap-[var(--hui-space-1)] rounded-[var(--hui-radius-2)] border-[0.5px] border-[var(--hui-color-border-base-primary)] px-[var(--hui-space-4)]">
-              <span className="text-[var(--hui-color-foreground-base-secondary)] [font-size:var(--hui-font-size-small)] tabular-nums">
+            <div className="flex h-28 flex-col justify-center gap-2 rounded-xl border bg-[var(--hui-color-background-base-primary)] shadow-[var(--hui-shadow-feather)] px-[var(--hui-space-4)]">
+              <span className="flex items-center gap-2 font-medium text-[var(--hui-color-foreground-base-secondary)] [font-size:var(--hui-font-size-small)] tabular-nums">
+                <span aria-hidden="true" className="size-1.5 rounded-full bg-[var(--hui-color-background-accent-emphasis)]" />
                 {update.time}
               </span>
               <p className="m-0 text-[var(--hui-color-foreground-base-primary)] [font-size:var(--hui-font-size-control,13px)] [line-height:var(--hui-line-height-regular)]">

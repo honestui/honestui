@@ -21,7 +21,7 @@ const actions = [
 export default function TooltipIconRow() {
   return (
     <TooltipProvider>
-      <div className="flex gap-1">
+      <div className="flex gap-1 rounded-2xl border bg-background p-1 shadow-[var(--hui-shadow-soft)]">
         {actions.map(({ label, icon: Icon }) => (
           <Tooltip key={label}>
             <TooltipTrigger

@@ -34,6 +34,7 @@ export function createSyntaxClient(options: SyntaxClientOptions = {}) {
     active = pending.values().next().value!
     pending.delete(active.session)
     try {
+      const starting = !worker
       if (!worker) {
         worker = options.workerFactory?.() ?? new Worker(new URL("./prose-syntax-worker.ts", import.meta.url), { type: "module" })
         worker.postMessage({ configure: { maxBytes: options.maxBytes } })
@@ -46,7 +47,9 @@ export function createSyntaxClient(options: SyntaxClientOptions = {}) {
         worker.onerror = () => fail("worker-failed")
       }
       const { id, code, language, session } = active
-      timer = setTimeout(() => fail("timeout"), options.timeoutMs ?? 1000)
+      // The first request also pays for fetching and compiling the worker.
+      // Plain source remains readable throughout. Respect explicit deadlines.
+      timer = setTimeout(() => fail("timeout"), options.timeoutMs ?? (starting ? 4000 : 1000))
       worker.postMessage({ id, code, language, session })
     } catch { fail("worker-failed") }
   }

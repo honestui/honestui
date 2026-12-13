@@ -1,18 +1,33 @@
 import { Label } from "@/registry/default/ui/label"
 import { Radio, RadioGroup } from "@/registry/default/ui/radio-group"
 
+const frameworks = [
+  { value: "next", name: "Next.js", detail: "Full-stack React apps" },
+  { value: "vite", name: "Vite", detail: "Client-side apps" },
+  { value: "astro", name: "Astro", detail: "Content-driven sites" },
+]
+
 export default function RadioGroupDemo() {
   return (
-    <RadioGroup aria-label="Framework" defaultValue="next">
-      <Label>
-        <Radio value="next" /> Next.js
-      </Label>
-      <Label>
-        <Radio value="vite" /> Vite
-      </Label>
-      <Label>
-        <Radio value="astro" /> Astro
-      </Label>
+    <RadioGroup
+      aria-label="Framework"
+      defaultValue="next"
+      className="w-full max-w-xs gap-2"
+    >
+      {frameworks.map(({ value, name, detail }) => (
+        <Label
+          key={value}
+          className="flex w-full cursor-pointer gap-3 rounded-xl border border-[var(--hui-color-border-base-secondary)] px-3.5 py-3 leading-5 hover:bg-[var(--hui-neutral-2)] has-[[data-checked]]:border-[var(--hui-accent-8)] has-[[data-checked]]:bg-[var(--hui-accent-2)] motion-safe:transition-colors"
+        >
+          <Radio aria-label={name} value={value} />
+          <span className="grid gap-0.5">
+            {name}
+            <span className="text-[13px] font-normal text-[var(--hui-color-foreground-base-secondary)]">
+              {detail}
+            </span>
+          </span>
+        </Label>
+      ))}
     </RadioGroup>
   )
 }

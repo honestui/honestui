@@ -116,7 +116,7 @@ const STALE_DAYS = 14
 
 /** Surfaces for the posture panel, dialogs and the status bar, in both themes. */
 const TOKENS =
-  "[--wash:var(--hui-color-background-neutral-primary)] [--stage:var(--hui-color-background-neutral-primary)] [--raised:var(--hui-color-background-base-primary)] [--inset:var(--hui-color-background-neutral-primary)] [--rule:var(--hui-color-border-base-primary)] [--caution:#a85400] [--card:0_0_0_0.5px_rgb(0_0_0/0.06),0_1px_2px_rgb(0_0_0/0.03),0_16px_32px_-24px_rgb(0_0_0/0.12)] [--float:0_0_0_0.5px_rgb(0_0_0/0.09),0_2px_6px_rgb(0_0_0/0.05),0_16px_40px_-12px_rgb(0_0_0/0.2)] dark:[--stage:var(--hui-color-background-base-secondary)] dark:[--inset:var(--hui-color-background-neutral-secondary)] dark:[--raised:var(--hui-color-background-neutral-primary)] dark:[--caution:#ffb454] dark:[--card:inset_0_0_0_0.5px_rgb(255_255_255/0.08)] dark:[--float:inset_0_0_0_0.5px_rgb(255_255_255/0.14),0_16px_40px_-12px_rgb(0_0_0/0.7)]"
+  "[--wash:var(--hui-color-background-neutral-primary)] [--stage:var(--hui-color-background-neutral-primary)] [--raised:var(--hui-color-background-base-primary)] [--inset:var(--hui-color-background-neutral-primary)] [--rule:var(--hui-color-border-base-primary)] [--caution:#a85400] [--card:0_0_0_1px_rgb(15_23_42/0.08),0_2px_4px_rgb(15_23_42/0.04),0_16px_32px_-24px_rgb(15_23_42/0.18)] [--float:0_0_0_0.5px_rgb(0_0_0/0.09),0_2px_6px_rgb(0_0_0/0.05),0_16px_40px_-12px_rgb(0_0_0/0.2)] dark:[--stage:var(--hui-color-background-base-secondary)] dark:[--inset:var(--hui-color-background-neutral-secondary)] dark:[--raised:var(--hui-color-background-neutral-primary)] dark:[--caution:#ffb454] dark:[--card:inset_0_0_0_1px_rgb(255_255_255/0.1),0_4px_12px_-4px_rgb(0_0_0/0.28)] dark:[--float:inset_0_0_0_0.5px_rgb(255_255_255/0.14),0_16px_40px_-12px_rgb(0_0_0/0.7)]"
 const SECONDARY = "text-[13px] leading-5 text-[var(--hui-color-foreground-base-secondary)]"
 const ACTIONS = "max-sm:[&>*]:w-full"
 
@@ -214,34 +214,55 @@ export function SettingsSecurity({
   const [sessions, setSessions] = React.useState(initialSessions)
   const [confirmOthers, setConfirmOthers] = React.useState(false)
   const [signingOut, setSigningOut] = React.useState<string[]>([])
+  const [actionError, setActionError] = React.useState<string | null>(null)
   const [notice, setNotice] = React.useState<string | null>(null)
   const [finished, setFinished] = React.useState<{ leave?: boolean; delete?: boolean }>({})
 
   React.useEffect(() => {
-    if (!notice) return
-    const timer = window.setTimeout(() => setNotice(null), 4000)
+    if (!notice && !actionError) return
+    const timer = window.setTimeout(() => {
+      setNotice(null)
+      setActionError(null)
+    }, actionError ? 8000 : 4000)
     return () => window.clearTimeout(timer)
-  }, [notice])
+  }, [notice, actionError])
 
   const others = sessions.filter((session) => !session.current)
   const stale = others.filter((session) => (session.idleDays ?? 0) >= STALE_DAYS)
 
   const signOut = async (ids: string[]) => {
+    if (!ids.length || signingOut.length) return
+    setActionError(null)
     setSigningOut(ids)
-    if (onSignOut) await onSignOut(ids)
-    else await new Promise((resolve) => window.setTimeout(resolve, 600))
+    try {
+      if (onSignOut) await onSignOut(ids)
+      else await new Promise((resolve) => window.setTimeout(resolve, 600))
+    } catch {
+      setActionError("Couldn’t sign out those devices. Try again.")
+      return
+    } finally {
+      setSigningOut([])
+    }
     const names = sessions.filter((session) => ids.includes(session.id)).map((session) => session.device)
     setSessions((current) => current.filter((session) => !ids.includes(session.id)))
-    setSigningOut([])
     setNotice(ids.length === 1 ? `Signed out of ${names[0]}.` : `Signed out of ${plural(ids.length, "device")}.`)
   }
 
   const addPasskey = async () => {
+    if (addingPasskey) return
+    setActionError(null)
     setAddingPasskey(true)
-    const name = onAddPasskey
-      ? await onAddPasskey()
-      : await new Promise<string>((resolve) => window.setTimeout(() => resolve("iPhone 16, Face ID"), 1400))
-    setAddingPasskey(false)
+    let name: string | null
+    try {
+      name = onAddPasskey
+        ? await onAddPasskey()
+        : await new Promise<string>((resolve) => window.setTimeout(() => resolve("iPhone 16, Face ID"), 1400))
+    } catch {
+      setActionError("Couldn’t add that passkey. Try again.")
+      return
+    } finally {
+      setAddingPasskey(false)
+    }
     if (!name) return
     setPasskeys((current) => [...current, { id: `pk-${Date.now()}`, name, added: "Today", lastUsed: null }])
     setNotice(`Passkey added: ${name}.`)
@@ -299,7 +320,7 @@ export function SettingsSecurity({
             body: `It was last seen in ${stale[0].location.split(",")[0]} ${stale[0].lastActive}. If it isn't yours any more, close it.`,
             action: "Sign out of it",
             run: () => void signOut([stale[0].id]),
-            busy: signingOut.includes(stale[0].id),
+            busy: signingOut.length > 0,
           }
         : passkeys.length === 0
           ? {
@@ -439,7 +460,7 @@ export function SettingsSecurity({
             <Row
               control={
                 <Button
-                  disabled={others.length === 0}
+                  disabled={others.length === 0 || signingOut.length > 0}
                   id={`${id}-devices`}
                   onClick={() => setConfirmOthers(true)}
                   size="sm"
@@ -509,7 +530,7 @@ export function SettingsSecurity({
                             aria-busy={busy || undefined}
                             aria-label={`Sign out of ${session.device} in ${session.location}`}
                             className="relative"
-                            disabled={busy}
+                            disabled={signingOut.length > 0}
                             onClick={() => void signOut([session.id])}
                             size="sm"
                             variant="link"
@@ -573,7 +594,11 @@ export function SettingsSecurity({
       </div>
 
       <div aria-live="polite" className="pointer-events-none sticky bottom-5 z-10 mt-8 flex justify-center">
-        {notice && (
+        {actionError ? (
+          <p role="alert" className="max-w-[440px] rounded-[14px] bg-[var(--raised)] px-4 py-3 text-sm text-[var(--hui-color-foreground-danger-primary)] shadow-[var(--float)]">
+            {actionError}
+          </p>
+        ) : notice && (
           <p
             className="pointer-events-auto flex min-h-11 max-w-[440px] items-center gap-2.5 rounded-[14px] bg-[var(--raised)] px-4 py-2 text-[13px] leading-5 shadow-[var(--float)] motion-safe:animate-in motion-safe:fade-in-0 motion-safe:slide-in-from-bottom-2"
             role="status"
@@ -833,10 +858,18 @@ function TwoStepContent({
       return
     }
     setChecking(true)
-    const ok = onVerifyCode
-      ? await onVerifyCode(value)
-      : await new Promise<boolean>((resolve) => window.setTimeout(() => resolve(value !== "000000"), 700))
-    setChecking(false)
+    setError(null)
+    let ok: boolean
+    try {
+      ok = onVerifyCode
+        ? await onVerifyCode(value)
+        : await new Promise<boolean>((resolve) => window.setTimeout(() => resolve(value !== "000000"), 700))
+    } catch {
+      setError("Couldn’t check that code. Try again.")
+      return
+    } finally {
+      setChecking(false)
+    }
     if (!ok) {
       setError("That code doesn't match. Codes change every 30 seconds, so try the one showing now.")
       setCode("")
@@ -897,6 +930,7 @@ function TwoStepContent({
               aria-describedby={error ? `${id}-error` : undefined}
               aria-invalid={error ? true : undefined}
               autoSubmit
+              disabled={checking}
               id={`${id}-code`}
               length={6}
               onValueChange={(nextValue) => {
@@ -1056,6 +1090,7 @@ function DangerRow({
   const [open, setOpen] = React.useState(false)
   const [typed, setTyped] = React.useState("")
   const [busy, setBusy] = React.useState(false)
+  const [failed, setFailed] = React.useState(false)
   const matches = typed.trim().toLowerCase() === confirmWord
 
   return (
@@ -1069,8 +1104,10 @@ function DangerRow({
         ) : (
           <AlertDialog
             onOpenChange={(nextOpen) => {
+              if (busy) return
               setOpen(nextOpen)
               if (nextOpen) {
+                setFailed(false)
                 setTyped("")
                 setBusy(false)
               }
@@ -1079,7 +1116,7 @@ function DangerRow({
           >
             <Button
               className="text-[var(--hui-color-foreground-danger-primary)]"
-              onClick={() => setOpen(true)}
+              onClick={() => { setTyped(""); setFailed(false); setOpen(true) }}
               size="sm"
               variant="outline"
             >
@@ -1091,9 +1128,15 @@ function DangerRow({
                   event.preventDefault()
                   if (!matches || busy) return
                   setBusy(true)
-                  await new Promise((resolve) => window.setTimeout(resolve, 600))
-                  await onConfirm()
-                  setOpen(false)
+                  setFailed(false)
+                  try {
+                    await onConfirm()
+                    setOpen(false)
+                  } catch {
+                    setFailed(true)
+                  } finally {
+                    setBusy(false)
+                  }
                 }}
               >
                 <AlertDialogHeader>
@@ -1116,6 +1159,7 @@ function DangerRow({
                     <Input
                       autoComplete="off"
                       autoFocus
+                      disabled={busy}
                       id={`${id}-confirm`}
                       onChange={(event) => setTyped(event.target.value)}
                       placeholder={confirmWord}
@@ -1123,9 +1167,10 @@ function DangerRow({
                       value={typed}
                     />
                   </div>
+                  {failed && <p role="alert" className="text-sm text-[var(--hui-color-foreground-danger-primary)]">Couldn’t complete this request. Try again.</p>}
                 </AlertDialogBody>
                 <AlertDialogFooter className={ACTIONS}>
-                  <AlertDialogClose render={<Button variant="ghost" />}>Cancel</AlertDialogClose>
+                  <AlertDialogClose render={<Button disabled={busy} variant="ghost" />}>Cancel</AlertDialogClose>
                   <Button aria-busy={busy || undefined} disabled={!matches || busy} type="submit" variant="destructive">
                     {busy && <LoaderCircle aria-hidden="true" className="motion-safe:animate-spin" />}
                     {action}

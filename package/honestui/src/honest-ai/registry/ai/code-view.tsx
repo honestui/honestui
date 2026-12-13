@@ -1,7 +1,7 @@
 "use client"
 
 import * as React from "react"
-import { Check as CheckIcon, Copy as CopyIcon } from "honestui/icons"
+import { Check as CheckIcon, Copy as CopyIcon, TextWrap as TextWrapIcon } from "honestui/icons"
 
 import { cn } from "../../lib/utils.js"
 import { Button } from "../../components/ui/button.js"
@@ -14,6 +14,7 @@ export type CodeDiffLine = {
 }
 
 export type CodeViewLabels = {
+  wrap?: string
   copy: string
   copied: string
   copyFailed: string
@@ -22,6 +23,7 @@ export type CodeViewLabels = {
 }
 
 export const defaultCodeViewLabels: CodeViewLabels = {
+  wrap: "Wrap lines",
   copy: "Copy",
   copied: "Copied",
   copyFailed: "Copy failed",
@@ -65,7 +67,13 @@ export type CodeViewProps = Omit<React.ComponentProps<"figure">, "children" | "o
   language?: string
   /** Colors one line with your own highlighter. `index` counts the listed lines from zero. It replaces the built-in highlighting. */
   renderLine?: (text: string, index: number) => React.ReactNode
-  /** Controls for the header, placed before Copy. */
+  /** Wrap long lines in place, keeping one gutter entry per source line. */
+  wrap?: boolean
+  /** Initial wrapping when uncontrolled. Defaults to horizontal scrolling. */
+  defaultWrap?: boolean
+  /** Called by the header toggle. Embedded views can set wrap from an external toolbar. */
+  onWrapChange?: (wrap: boolean) => void
+  /** Controls for the header, placed before Wrap and Copy. */
   actions?: React.ReactNode
   /** Runs after the text reaches the clipboard. */
   onCopy?: (text: string) => void
@@ -90,6 +98,9 @@ function CodeView({
   diff,
   language: languageProp,
   renderLine,
+  wrap: wrapProp,
+  defaultWrap = false,
+  onWrapChange,
   actions,
   onCopy,
   embedded = false,
@@ -101,6 +112,8 @@ function CodeView({
     () => ({ ...defaultCodeViewLabels, ...labelsProp }),
     [labelsProp]
   )
+  const [wrapState, setWrapState] = React.useState(defaultWrap)
+  const wrap = wrapProp ?? wrapState
   const [copyState, setCopyState] = React.useState<"idle" | "copied" | "failed">("idle")
   const resetTimer = React.useRef<number | undefined>(undefined)
   React.useEffect(() => () => window.clearTimeout(resetTimer.current), [])
@@ -137,10 +150,9 @@ function CodeView({
 
   // Removed lines are not in the new file, so they take no number.
   const lineNumbers: (number | null)[] = []
-  for (const line of lines) {
-    const previous = lineNumbers.findLast((value) => value !== null) ?? 0
-    lineNumbers.push(line.kind === "removed" ? null : previous + 1)
-  }
+  let nextNumber = 1
+  for (const line of lines) lineNumbers.push(line.kind === "removed" ? null : nextNumber++)
+  const gutterWidth = `max(2rem, ${String(nextNumber - 1).length}ch + 1.25rem)`
 
   const [preRef, overflowing] = useOverflowing<HTMLPreElement>()
 
@@ -155,11 +167,13 @@ function CodeView({
         ref={preRef}
         tabIndex={overflowing ? 0 : undefined}
         aria-label={filename}
-        className="m-0 overflow-x-auto py-[var(--hui-space-4)] font-mono outline-none [font-variant-ligatures:none] [font-size:var(--hui-font-size-mono-small)] [letter-spacing:var(--hui-letter-spacing-mono-small)] [line-height:var(--hui-line-height-mono-regular)] [scroll-timeline:--code-view-scroll_inline] supports-[selector(::-webkit-scrollbar)]:[scrollbar-color:auto]! supports-[selector(::-webkit-scrollbar)]:[scrollbar-width:auto]! [&::-webkit-scrollbar]:h-1.5 [&::-webkit-scrollbar-track]:mx-[var(--hui-space-4)] [&::-webkit-scrollbar-track]:mb-[var(--hui-space-1)] [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-[var(--hui-color-overlay-base-a5)] focus-visible:[outline:var(--hui-focus-ring)] focus-visible:outline-offset-[var(--hui-focus-ring-offset-inset)]"
+        dir="ltr"
+        data-wrap={wrap || undefined}
+        className="m-0 overflow-x-auto py-[var(--hui-space-4)] font-mono outline-none [font-variant-ligatures:none] [font-size:var(--hui-font-size-mono-small,12px)] @min-[28rem]/code:[font-size:13px] [letter-spacing:var(--hui-letter-spacing-mono-small)] [line-height:var(--hui-line-height-mono-regular)] [scroll-timeline:--code-view-scroll_inline] supports-[selector(::-webkit-scrollbar)]:[scrollbar-color:auto]! supports-[selector(::-webkit-scrollbar)]:[scrollbar-width:auto]! [&::-webkit-scrollbar]:h-1.5 [&::-webkit-scrollbar-track]:mx-[var(--hui-space-4)] [&::-webkit-scrollbar-track]:mb-[var(--hui-space-1)] [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-[var(--hui-color-overlay-base-a5)] focus-visible:[outline:var(--hui-focus-ring)] focus-visible:outline-offset-[var(--hui-focus-ring-offset-inset)]"
       >
         <code
           className={cn(
-            "block w-max min-w-full",
+            wrap ? "block w-full min-w-0" : "block w-max min-w-full",
             // The theme colors the tokens; the surface and line height stay the block's own.
             !renderLine && "honest-syntax overflow-visible [--prose-syntax-background:transparent] [--prose-syntax-leading:var(--hui-line-height-mono-regular)]"
           )}
@@ -171,7 +185,8 @@ function CodeView({
               <span key={index} data-kind={kind} className={cn("flex", lineTone[kind])}>
                 <span
                   aria-hidden="true"
-                  className="w-11 shrink-0 select-none pe-[var(--hui-space-4)] text-end tabular-nums text-[var(--hui-color-foreground-base-secondary)]"
+                  style={{ width: gutterWidth }}
+                  className="shrink-0 select-none pe-[var(--hui-space-3)] text-end tabular-nums text-[var(--hui-color-foreground-base-secondary)]"
                 >
                   {lineNumbers[index] ?? ""}
                 </span>
@@ -180,7 +195,10 @@ function CodeView({
                     {lineSign[kind]}
                   </span>
                 )}
-                <span className="pe-[var(--hui-space-6)] whitespace-pre">
+                <span className={cn(
+                  "pe-[var(--hui-space-3)] [tab-size:2]",
+                  wrap ? "min-w-0 whitespace-pre-wrap [overflow-wrap:anywhere] [&_*]:whitespace-pre-wrap" : "whitespace-pre"
+                )}>
                   {renderLine ? renderLine(line.text, index) : tokens ? <SyntaxLine tokens={tokens} /> : line.text}
                   {"\n"}
                 </span>
@@ -200,10 +218,11 @@ function CodeView({
   if (embedded) {
     return (
       <figure
+        data-hui-ai=""
         data-slot="code-view"
         data-embedded=""
         // `not-prose` keeps a prose around this figure from restyling its code.
-        className={cn("not-prose m-0 w-full min-w-0 text-[var(--hui-color-foreground-base-primary)]", className)}
+        className={cn("not-prose @container/code m-0 w-full min-w-0 text-[var(--hui-color-foreground-base-primary)]", className)}
         {...props}
       >
         {listing}
@@ -213,16 +232,22 @@ function CodeView({
 
   return (
     <figure
+      data-hui-ai=""
       data-slot="code-view"
       className={cn(
         // One plate: a slim header over the code, split by a hairline.
-        "not-prose m-0 w-full min-w-0 overflow-hidden rounded-[var(--hui-radius-3)] border-[0.5px] border-[var(--hui-color-border-base-primary)] bg-[var(--hui-color-background-base-primary)] text-[var(--hui-color-foreground-base-primary)] shadow-[var(--hui-shadow-feather)]",
+        "not-prose @container/code m-0 w-full min-w-0 overflow-hidden rounded-[var(--hui-radius-4)] border-[0.5px] border-[var(--hui-color-border-base-secondary)] bg-[var(--hui-color-background-panel,var(--hui-color-background-base-primary))] text-[var(--hui-color-foreground-base-primary)] shadow-[var(--hui-shadow-soft)]",
         className
       )}
       {...props}
     >
-      <figcaption className="flex min-h-[var(--hui-space-10)] min-w-0 items-center gap-[var(--hui-space-3)] border-b-[0.5px] border-[var(--hui-color-border-base-primary)] ps-[var(--hui-space-5)] pe-[var(--hui-space-3)]">
-        <span className="min-w-0 truncate font-mono text-[var(--hui-color-foreground-base-secondary)] [font-size:var(--hui-font-size-mono-small)] [letter-spacing:var(--hui-letter-spacing-mono-small)] [line-height:var(--hui-line-height-mono-small)]">
+      <figcaption className="flex min-h-11 min-w-0 flex-wrap items-center gap-x-[var(--hui-space-3)] gap-y-1 border-b-[0.5px] bg-[var(--hui-color-background-base-secondary)] py-1 border-[var(--hui-color-border-base-primary)] ps-[var(--hui-space-5)] pe-[var(--hui-space-3)]">
+        <span aria-hidden="true" className="inline-grid size-6 shrink-0 place-items-center rounded-md bg-[var(--hui-accent-3)] text-[var(--hui-accent-11)]">
+          <svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round">
+            <path d="m5 6-4 4 4 4m10-8 4 4-4 4M12 3 8 17" />
+          </svg>
+        </span>
+        <span title={filename} className="min-w-0 truncate font-mono font-medium text-[var(--hui-color-foreground-base-primary)] [font-size:var(--hui-font-size-mono-small)] [letter-spacing:var(--hui-letter-spacing-mono-small)] [line-height:var(--hui-line-height-mono-small)]">
           {filename}
         </span>
         {diff && (
@@ -237,8 +262,23 @@ function CodeView({
             </span>
           </span>
         )}
-        <div className="ms-auto flex shrink-0 items-center gap-[var(--hui-space-2)]">
+        <div className="ms-auto flex max-w-full flex-wrap items-center gap-[var(--hui-space-2)]">
           {actions}
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon-sm"
+            aria-label={labels.wrap}
+            aria-pressed={wrap}
+            title={labels.wrap}
+            className="text-[var(--hui-color-foreground-base-secondary)] aria-pressed:bg-[var(--hui-color-background-neutral-secondary)] aria-pressed:text-[var(--hui-color-foreground-base-primary)] [&_svg]:size-3.5"
+            onClick={() => {
+              if (wrapProp === undefined) setWrapState(!wrap)
+              onWrapChange?.(!wrap)
+            }}
+          >
+            <TextWrapIcon aria-hidden="true" />
+          </Button>
           {/* Icon only: the header already says what is copied. The name stays
               the same while the check shows; the status below announces it. */}
           <Button

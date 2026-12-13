@@ -7,6 +7,8 @@ import {
   ArrowUp as ArrowUpIcon,
   Bell as BellIcon,
   ChevronDown as ChevronDownIcon,
+  ChevronLeft as ChevronLeftIcon,
+  ChevronRight as ChevronRightIcon,
   Ellipsis as EllipsisIcon,
   Plus as PlusIcon,
   Search as SearchIcon,
@@ -327,7 +329,7 @@ const DOCUMENTS: DocumentRow[] = [
 
 /** Page-scoped colors, the same set the house examples use. */
 const TOKENS =
-  "[--caution:#a85400] [--card:0_0_0_0.5px_rgb(0_0_0/0.06),0_1px_2px_rgb(0_0_0/0.03),0_16px_32px_-24px_rgb(0_0_0/0.12)] [--float:0_0_0_0.5px_rgb(0_0_0/0.09),0_2px_6px_rgb(0_0_0/0.05),0_16px_40px_-12px_rgb(0_0_0/0.2)] [--rule:rgb(0_0_0/0.08)] [--wash:#f5f5f6] [--tab:#ffffff] [--sheet:#ffffff] [--sheet-edge:rgb(0_0_0/0.2)] [--sheet-line:rgb(0_0_0/0.15)] [--bar:#1b1b1d] [--bar-ink:#ffffff] [--bar-dim:rgb(255_255_255/0.66)] [--bar-hover:rgb(255_255_255/0.1)] [--bar-rule:rgb(255_255_255/0.16)] [--hover:color-mix(in_oklch,var(--hui-color-foreground-base-primary)_3.5%,var(--hui-color-background-base-primary))] [--picked:color-mix(in_oklch,var(--hui-color-background-accent-emphasis)_8%,var(--hui-color-background-base-primary))] dark:[--caution:#ffb454] dark:[--card:inset_0_0_0_0.5px_rgb(255_255_255/0.08)] dark:[--float:inset_0_0_0_0.5px_rgb(255_255_255/0.14),0_16px_40px_-12px_rgb(0_0_0/0.7)] dark:[--rule:rgb(255_255_255/0.09)] dark:[--wash:#1e1e20] dark:[--tab:#1e1e20] dark:[--sheet:#1d1d1f] dark:[--sheet-edge:rgb(255_255_255/0.22)] dark:[--sheet-line:rgb(255_255_255/0.16)] dark:[--bar:#2b2b2e] dark:[--hover:color-mix(in_oklch,var(--hui-color-foreground-base-primary)_4.5%,var(--hui-color-background-base-primary))] dark:[--picked:color-mix(in_oklch,var(--hui-color-background-accent-emphasis)_16%,var(--hui-color-background-base-primary))]"
+  "[--caution:#a85400] [--card:0_0_0_1px_rgb(15_23_42/0.08),0_2px_4px_rgb(15_23_42/0.04),0_16px_32px_-24px_rgb(15_23_42/0.18)] [--float:0_0_0_0.5px_rgb(0_0_0/0.09),0_2px_6px_rgb(0_0_0/0.05),0_16px_40px_-12px_rgb(0_0_0/0.2)] [--rule:rgb(0_0_0/0.08)] [--wash:#f5f5f6] [--tab:#ffffff] [--sheet:#ffffff] [--sheet-edge:rgb(0_0_0/0.2)] [--sheet-line:rgb(0_0_0/0.15)] [--bar:#1b1b1d] [--bar-ink:#ffffff] [--bar-dim:rgb(255_255_255/0.66)] [--bar-hover:rgb(255_255_255/0.1)] [--bar-rule:rgb(255_255_255/0.16)] [--hover:color-mix(in_oklch,var(--hui-color-foreground-base-primary)_3.5%,var(--hui-color-background-base-primary))] [--picked:color-mix(in_oklch,var(--hui-color-background-accent-emphasis)_8%,var(--hui-color-background-base-primary))] dark:[--caution:#ffb454] dark:[--card:inset_0_0_0_1px_rgb(255_255_255/0.1),0_4px_12px_-4px_rgb(0_0_0/0.28)] dark:[--float:inset_0_0_0_0.5px_rgb(255_255_255/0.14),0_16px_40px_-12px_rgb(0_0_0/0.7)] dark:[--rule:rgb(255_255_255/0.09)] dark:[--wash:#1e1e20] dark:[--tab:#1e1e20] dark:[--sheet:#1d1d1f] dark:[--sheet-edge:rgb(255_255_255/0.22)] dark:[--sheet-line:rgb(255_255_255/0.16)] dark:[--bar:#2b2b2e] dark:[--hover:color-mix(in_oklch,var(--hui-color-foreground-base-primary)_4.5%,var(--hui-color-background-base-primary))] dark:[--picked:color-mix(in_oklch,var(--hui-color-background-accent-emphasis)_16%,var(--hui-color-background-base-primary))]"
 
 const SECONDARY = "text-[13px] leading-5 text-[var(--hui-color-foreground-base-secondary)]"
 
@@ -626,7 +628,7 @@ function Due({ doc, today }: { doc: DocumentRow; today: string }) {
 function Status({ doc, today, me }: { doc: DocumentRow; today: string; me: string }) {
   const late = lateBy(doc, today)
   return (
-    <span className={cn("block truncate", SECONDARY)}>
+    <span className={cn("block [overflow-wrap:anywhere] sm:line-clamp-2", SECONDARY)}>
       {late > 0 && <span className="text-[var(--caution)]">{plural(late, "day")} late · </span>}
       {statusLine(doc, today, me)}
     </span>
@@ -668,22 +670,44 @@ function Runway({
   const scroller = React.useRef<HTMLDivElement>(null)
   const axis = React.useRef<HTMLDivElement>(null)
 
-  // Where the track scrolls (on phones), open it on the first late pin, whole
-  // with its label, so the late stretch reads from its start through today.
-  React.useEffect(() => {
-    const frame = window.requestAnimationFrame(() => {
-      const box = scroller.current
-      const track = axis.current
-      if (!box || !track || box.scrollWidth <= box.clientWidth) return
-      const bounds = track.getBoundingClientRect()
-      const at = bounds.left - box.getBoundingClientRect().left + box.scrollLeft
-      const first = Number(track.dataset.firstLate ?? RUNWAY_BEFORE)
-      const pin = at + (first / (RUNWAY_BEFORE + RUNWAY_AFTER)) * bounds.width
-      // Room for the pin and the first date label to its left.
-      box.scrollLeft = Math.max(0, pin - 108)
-    })
-    return () => window.cancelAnimationFrame(frame)
+  const [edges, setEdges] = React.useState({ first: true, last: true })
+  const measure = React.useCallback(() => {
+    const box = scroller.current
+    if (!box) return
+    const first = box.scrollLeft < 2
+    const last = box.scrollLeft + box.clientWidth >= box.scrollWidth - 2
+    setEdges((old) => old.first === first && old.last === last ? old : { first, last })
   }, [])
+
+  const move = React.useCallback((target: "today" | "earlier" | "later", instant = false) => {
+    const box = scroller.current
+    const track = axis.current
+    if (!box || !track) return
+    const bounds = track.getBoundingClientRect()
+    const origin = bounds.left - box.getBoundingClientRect().left + box.scrollLeft
+    const todayX = origin + (RUNWAY_BEFORE / (RUNWAY_BEFORE + RUNWAY_AFTER)) * bounds.width
+    const delta = Math.max(1, box.clientWidth - 80)
+    const left = target === "today" ? todayX - box.clientWidth / 2
+      : box.scrollLeft + (target === "earlier" ? -delta : delta)
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    box.scrollTo({ left, behavior: instant || reduce ? "instant" : "smooth" })
+    if (instant || reduce) measure()
+  }, [measure])
+
+  React.useEffect(() => {
+    const box = scroller.current
+    if (!box) return
+    let overflow = false
+    const observer = new ResizeObserver(() => {
+      const canScroll = box.scrollWidth > box.clientWidth
+      if (canScroll && !overflow) move("today", true)
+      overflow = canScroll
+      measure()
+    })
+    observer.observe(box)
+    if (box.firstElementChild) observer.observe(box.firstElementChild)
+    return () => observer.disconnect()
+  }, [measure, move, today])
 
   const start = addDays(today, -RUNWAY_BEFORE)
   const span = RUNWAY_BEFORE + RUNWAY_AFTER
@@ -786,7 +810,7 @@ function Runway({
 
   return (
     <div className="mt-8 sm:mt-10">
-      <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
+      <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2">
         <p className="text-sm leading-5 font-medium">
           Due dates
           <span className="ms-2 font-normal text-[var(--hui-color-foreground-base-secondary)]">
@@ -794,9 +818,29 @@ function Runway({
             {thisWeek} due this week
           </span>
         </p>
+        {(!edges.first || !edges.last) && (
+          <div className="flex items-center gap-1" role="group" aria-label="Browse due dates">
+            <Button size="icon-sm" variant="ghost" aria-label="Earlier dates" disabled={edges.first} onClick={() => move("earlier")}>
+              <ChevronLeftIcon aria-hidden="true" />
+            </Button>
+            <Button size="sm" variant="outline" onClick={() => move("today")}>Today</Button>
+            <Button size="icon-sm" variant="ghost" aria-label="Later dates" disabled={edges.last} onClick={() => move("later")}>
+              <ChevronRightIcon aria-hidden="true" />
+            </Button>
+          </div>
+        )}
       </div>
 
-      <div ref={scroller} className="-mx-4 mt-3 overflow-x-auto px-4 [scrollbar-width:none] sm:mx-0 sm:px-0">
+      <div
+        dir="ltr"
+        ref={scroller}
+        onScroll={measure}
+        data-slot="due-dates"
+        className={cn(
+          "-mx-4 mt-3 overflow-x-auto px-4 [scrollbar-width:none] sm:mx-0 sm:px-0",
+          !edges.first && !edges.last && "[mask-image:linear-gradient(to_right,transparent,black_1rem,black_calc(100%-1rem),transparent)]"
+        )}
+      >
         <div className="flex min-w-[960px] items-end gap-4 md:min-w-[880px]">
           {earlier.length > 0 && aside(earlier, "Earlier")}
           <div className="relative min-w-0 flex-1 px-8">
@@ -1559,7 +1603,7 @@ export function DataDocumentsTable({
                           )}
                         </span>
                         <div className="min-w-0 flex-1">
-                          <p className="truncate text-sm leading-5 font-medium tracking-[-0.006em]">
+                          <p className="relative truncate text-sm leading-5 font-medium tracking-[-0.006em]">
                             {doc.name}
                             <span className="sr-only">, {doc.kind}</span>
                           </p>
@@ -1625,14 +1669,14 @@ export function DataDocumentsTable({
         <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
           <TabsList
             aria-label="Views"
-            className="w-auto gap-0.5 rounded-none bg-transparent p-0 shadow-none"
+            className="w-auto max-w-full gap-0.5 overflow-x-auto [scrollbar-width:none] rounded-none bg-transparent p-0 shadow-none"
             indicatorClassName="rounded-[8px] bg-[var(--tab)] shadow-[var(--card)]"
           >
             {VIEWS.map((item) => (
               <TabsTab
                 key={item.id}
                 value={item.id}
-                className="h-8 flex-none gap-1.5 rounded-[8px] px-2.5 text-[13px] leading-5 max-sm:px-2"
+                className="h-8 flex-none gap-1.5 rounded-[8px] px-2.5 text-[13px] leading-5 max-sm:px-2 max-[360px]:gap-1 max-[360px]:px-1.5"
               >
                 <span className="max-sm:hidden">{item.label}</span>
                 <span className="sm:hidden">{item.short}</span>
@@ -1796,7 +1840,7 @@ export function DataDocumentsTable({
           </div>
         ) : notice ? (
           <div className="pointer-events-auto flex max-w-full items-center gap-1 rounded-[14px] bg-[var(--bar)] p-1 ps-4 text-[var(--bar-ink)] shadow-[var(--float)] motion-safe:animate-in motion-safe:fade-in-0">
-            <span className="min-w-0 truncate py-1.5 pe-2 text-[13px] leading-5">{notice.text}</span>
+            <span className="min-w-0 [overflow-wrap:anywhere] py-1.5 pe-2 text-[13px] leading-5">{notice.text}</span>
             {notice.previous && (
               <Button variant="link" size="sm" className={BAR_BUTTON} onClick={undo}>
                 <UndoIcon aria-hidden="true" />

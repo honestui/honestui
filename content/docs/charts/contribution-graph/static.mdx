@@ -87,7 +87,9 @@ A gray pattern holds the space while data arrives.
 
 ## Accessibility
 
-By default a screen reader hears the date range, the total, and the number of active days. Tooltips and clicks need a pointer, so summarize streaks or busy days in nearby text and provide another control for `onDayClick`. In a multi-color scale, choose colors that also get steadily lighter or darker.
+By default a screen reader hears the date range, the total, and the number of active days. Summarize streaks or busy days in nearby text and provide an alternative control for `onDayClick`. In a multi-color scale, choose colors that also get steadily lighter or darker.
+
+With a tooltip, Tab focuses the plot. Use the arrow keys to inspect values, Home and End to jump to the first and last, and Escape to close the tooltip. Screen readers announce the formatted value.
 
 ## API reference
 
@@ -135,7 +137,7 @@ By default a screen reader hears the date range, the total, and the number of ac
 <ApiHeading>Cells</ApiHeading>
 
 <ApiTable>
-  <ApiRow name="radius" type="number" default="2">
+  <ApiRow name="radius" type="number" default="3">
     Cell corner radius in pixels.
   </ApiRow>
   <ApiRow name="gap" type="number" default="2">

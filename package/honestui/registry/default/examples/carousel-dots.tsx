@@ -31,7 +31,7 @@ export default function CarouselWithDots() {
       <CarouselContent>
         {steps.map((step, index) => (
           <CarouselItem key={step}>
-            <div className="flex aspect-video flex-col justify-between rounded-[var(--hui-radius-3)] border-[0.5px] border-[var(--hui-color-border-base-primary)] bg-[var(--hui-color-background-base-secondary)] p-[var(--hui-space-5)]">
+            <div className="flex aspect-video flex-col justify-between rounded-[var(--hui-radius-3)] border-[0.5px] border-[var(--hui-color-border-base-secondary)] bg-linear-to-br from-[var(--hui-accent-3)] to-[var(--hui-neutral-2)] p-[var(--hui-space-5)]">
               <span className="text-[var(--hui-color-foreground-base-secondary)] [font-size:var(--hui-font-size-small)] tabular-nums">
                 Step {index + 1}
               </span>

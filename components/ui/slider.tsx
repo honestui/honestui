@@ -41,7 +41,7 @@ function Slider({
       data-size={size}
       data-variant={_values.length > 1 ? "range" : "single"}
       className={cn(
-        "relative flex touch-none p-0 select-none data-disabled:opacity-50 data-[orientation=horizontal]:w-full data-[orientation=horizontal]:min-w-[var(--hui-space-15)] data-[orientation=horizontal]:flex-col data-[orientation=vertical]:h-full data-[orientation=vertical]:min-h-[var(--hui-space-15)]",
+        "relative flex touch-none p-0 select-none data-disabled:cursor-not-allowed data-disabled:text-[var(--hui-color-foreground-base-secondary)] data-[orientation=horizontal]:w-full data-[orientation=horizontal]:min-w-[var(--hui-space-15)] data-[orientation=horizontal]:flex-col data-[orientation=vertical]:h-full data-[orientation=vertical]:min-h-[var(--hui-space-15)]",
         !children &&
           "data-[orientation=horizontal]:h-[var(--hui-space-8)] data-[orientation=horizontal]:items-center data-[orientation=vertical]:w-[var(--hui-space-8)]",
         className
@@ -55,11 +55,11 @@ function Slider({
       {children}
       <SliderPrimitive.Control
         data-slot="slider-control"
-        className="relative flex items-center data-disabled:pointer-events-none data-[orientation=horizontal]:h-[var(--hui-space-8)] data-[orientation=horizontal]:w-full data-[orientation=vertical]:h-full data-[orientation=vertical]:w-[var(--hui-space-8)] data-[orientation=vertical]:flex-col"
+        className="relative flex items-center data-disabled:pointer-events-none data-disabled:opacity-50 data-[orientation=horizontal]:h-[var(--hui-space-8)] data-[orientation=horizontal]:w-full data-[orientation=vertical]:h-full data-[orientation=vertical]:w-[var(--hui-space-8)] data-[orientation=vertical]:flex-col"
       >
         <SliderPrimitive.Track
           data-slot="slider-track"
-          className="relative grow rounded-[var(--hui-radius-full)] bg-[var(--hui-color-background-neutral-secondary)] data-[orientation=horizontal]:mx-[10px] data-[orientation=horizontal]:h-[var(--hui-space-2)] data-[orientation=vertical]:my-[10px] data-[orientation=vertical]:w-[var(--hui-space-2)]"
+          className="relative grow shadow-[var(--hui-shadow-inset)] rounded-[var(--hui-radius-full)] bg-[var(--hui-color-background-neutral-secondary)] data-[orientation=horizontal]:mx-[10px] data-[orientation=horizontal]:h-1.5 data-[orientation=vertical]:my-[10px] data-[orientation=vertical]:w-1.5"
         >
           <SliderPrimitive.Indicator
             data-slot="slider-indicator"
@@ -80,7 +80,7 @@ function Slider({
                 className={cn(
                   // A plain white disc: the hairline and the lifted shadow carry
                   // the edge, so it reads on the fill and on the empty track.
-                  "relative block rounded-[var(--hui-radius-full)] border-[0.5px] border-[var(--hui-alpha-a4)] bg-white shadow-[var(--hui-shadow-lifted)] motion-safe:[transition:scale_var(--hui-duration-press)_var(--hui-ease-out),box-shadow_var(--hui-duration-press)_var(--hui-ease-out)]",
+                  "relative block rounded-[var(--hui-radius-full)] border-[0.5px] border-[var(--hui-alpha-a2)] bg-white shadow-[var(--hui-shadow-thumb,var(--hui-shadow-feather))] motion-safe:[transition:scale_var(--hui-duration-press)_var(--hui-ease-out),box-shadow_var(--hui-duration-press)_var(--hui-ease-out)]",
                   size === "large"
                     ? "size-[var(--hui-space-6)]"
                     : "h-[var(--hui-space-5)] w-[var(--hui-space-3)]"

@@ -2,6 +2,7 @@
 
 import {
   buildChartCss,
+  observeChartTheme,
   resolveColors,
   seriesPaint,
   withAlpha,
@@ -10,6 +11,7 @@ import {
   type ResolvedColors,
 } from "@/registry/default/ui/charts/chart";
 import {
+  ChartCanvas,
   escapeHtml,
   roundnessClass,
   tooltipVariantClass,
@@ -72,8 +74,8 @@ type EChartsOption = ComposeOption<
 >;
 
 const GRAY = "rgba(120, 120, 120, 1)";
-const STROKE_WIDTH = 1;
-const AREA_FILL_OPACITY = 0.16;
+const STROKE_WIDTH = 1.5;
+const AREA_FILL_OPACITY = 0.22;
 
 export type SparklineVariant = "line" | "area" | "bar";
 export type SparklineCurve = "linear" | "smooth" | "step";
@@ -231,15 +233,16 @@ function tooltipHtml(params: {
   valueText: string;
   color: string;
   slot: TooltipSlot;
+  id: string;
 }) {
   const { label, seriesLabel, valueText, color, slot } = params;
-  return `<div class="grid min-w-32 items-start gap-1.5 border border-border/50 px-2.5 py-1.5 text-xs shadow-xl ${roundnessClass[slot.roundness]} ${tooltipVariantClass[slot.variant]}">
-      ${label ? `<div class="font-medium text-primary">${escapeHtml(label)}</div>` : ""}
+  return `<div id="${params.id}" data-slot="chart-tooltip" class="grid min-w-32 max-w-[min(20rem,90vw)] grid-cols-1 items-start gap-1.5 border border-border px-3.5 py-3 text-xs whitespace-normal shadow-[var(--hui-shadow-overlay,0_4px_16px_#0002)] [overflow-wrap:anywhere] ${roundnessClass[slot.roundness]} ${tooltipVariantClass[slot.variant]}">
+      ${label ? `<div class="font-semibold tracking-tight text-foreground">${escapeHtml(label)}</div>` : ""}
       <div class="flex w-full items-center gap-2">
         <div class="h-2.5 w-2.5 shrink-0 rounded-[2px]" style="background:${color}"></div>
         <div class="flex flex-1 items-center justify-between gap-4 leading-none">
           <span class="text-muted-foreground">${escapeHtml(seriesLabel)}</span>
-          <span class="text-foreground font-mono font-medium tabular-nums">${escapeHtml(valueText)}</span>
+          <span class="text-foreground font-semibold tabular-nums">${escapeHtml(valueText)}</span>
         </div>
       </div>
     </div>`;
@@ -307,7 +310,7 @@ export function Sparkline<TData extends Record<string, unknown>>({
   const shouldReduceMotion = useReducedMotion();
   const collected = collectConfig(children);
   const { dot } = collected;
-  const css = useMemo(() => buildChartCss(chartId, config), [chartId, config]);
+  const css = useMemo(() => buildChartCss(chartId, config, "3rem"), [chartId, config]);
   const values = useMemo(() => data.map((row) => toNumber(row[dataKey])), [data, dataKey]);
   const labels = useMemo(
     () => data.map((row, index) => (xDataKey ? String(row[xDataKey] ?? "") : String(index + 1))),
@@ -492,6 +495,7 @@ export function Sparkline<TData extends Record<string, unknown>>({
           const value = values[index];
           const label = labels[index] ?? "";
           return tooltipHtml({
+            id: `${chartId}-tip`,
             label: xDataKey ? (tooltip.labelFormatter?.(label, index) ?? label) : "",
             seriesLabel,
             valueText:
@@ -507,6 +511,7 @@ export function Sparkline<TData extends Record<string, unknown>>({
     isLoading,
     variant,
     strokeWidth,
+    chartId,
     dataKey,
     seriesLabel,
     values,
@@ -540,8 +545,7 @@ export function Sparkline<TData extends Record<string, unknown>>({
       });
     });
     resizeObserver.observe(mount);
-    const themeObserver = new MutationObserver(() => liveRef.current.repush());
-    themeObserver.observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
+    const themeObserver = observeChartTheme(mount, () => liveRef.current.repush());
     return () => {
       resizeObserver.disconnect();
       themeObserver.disconnect();
@@ -571,17 +575,19 @@ export function Sparkline<TData extends Record<string, unknown>>({
   return (
     <div
       ref={containerRef}
-      data-chart={chartId}
+      data-hui-chart="sparkline" data-chart={chartId}
       className={`relative flex text-xs ${className ?? ""}`}
       aria-busy={isLoading}
     >
       <style dangerouslySetInnerHTML={{ __html: css }} />
-      <div
-        className="relative h-full min-h-0 w-full min-w-0"
-        role="img"
-        aria-label={isLoading ? `${seriesLabel} sparkline, loading` : (ariaLabel ?? defaultAriaLabel)}
-      >
-        <div ref={mountRef} className="h-full min-h-0 w-full" />
+      <div className="relative h-full min-h-0 w-full min-w-0">
+        <ChartCanvas
+          mountRef={mountRef}
+          chartRef={chartRef}
+          label={isLoading ? `${seriesLabel} sparkline, loading` : (ariaLabel ?? defaultAriaLabel)}
+          count={tooltip.present && !isLoading ? values.length : 0}
+          tooltipId={`${chartId}-tip`}
+        />
       </div>
       {/* A pill would not fit a chart this small, so loading is announced only. */}
       {isLoading && (

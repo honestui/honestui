@@ -45,15 +45,6 @@
   --hui-scale-pressed: 0.98; /* buttons, tabs, larger controls */
   --hui-scale-pressed-strong: 0.94; /* checkbox, radio, chip dismiss */
 
-  /* Focus ring: keyboard-focus indicator. The shadow variant is for
-       chromeless text-entry surfaces that have no border to ring. Accent by
-       default; a colored control (danger, success, …) overrides
-       `outline-color` in its own :focus-visible rule to match. */
-  --hui-focus-ring: 2px solid var(--hui-color-border-accent-emphasis);
-  /* Box-shadow form of the ring above, for borderless inputs with no border to
-     outline. Kept 2px + accent-emphasis so it matches the outline ring. */
-  --hui-focus-ring-shadow: 0 0 0 2px var(--hui-color-border-accent-emphasis);
-
   /* Ring offset: rings sit flush (0) by default. A control adds one of these
        in its own :focus-visible rule when it needs to — accent-filled controls
        push the ring out so it clears the same-colour fill; controls in a
@@ -85,6 +76,20 @@
   --hui-blur-md: blur(1px);
   --hui-blur-lg: blur(2px);
   --hui-blur-xl: blur(4px);
+}
+
+/* Recompute color-dependent rings inside a nested theme. */
+:root,
+[data-theme="light"],
+[data-theme="dark"] {
+  /* Focus ring: keyboard-focus indicator. The shadow variant is for
+       chromeless text-entry surfaces that have no border to ring. Accent by
+       default; a colored control (danger, success, …) overrides
+       `outline-color` in its own :focus-visible rule to match. */
+  --hui-focus-ring: 2px solid var(--hui-color-border-accent-emphasis);
+  /* Box-shadow form of the ring above, for borderless inputs with no border to
+     outline. Kept 2px + accent-emphasis so it matches the outline ring. */
+  --hui-focus-ring-shadow: 0 0 0 2px var(--hui-color-border-accent-emphasis);
 }
 
 [data-theme="dark"] {

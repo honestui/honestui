@@ -16,7 +16,7 @@ export default function ScrollAreaFade() {
       aria-label="Terms of service"
       className="h-48 w-full max-w-sm data-overflow-y-end:mask-b-from-70%"
     >
-      <ol className="grid list-decimal gap-3 ps-5 pe-3 text-sm">
+      <ol className="grid list-decimal gap-3 marker:font-semibold marker:text-[var(--hui-accent-11)] ps-5 pe-3 text-sm">
         {sections.map((section) => (
           <li key={section}>{section}</li>
         ))}

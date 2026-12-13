@@ -1,6 +1,7 @@
 "use client"
 
 import * as React from "react"
+import { Pause, Play } from "honestui/icons"
 
 import { cn } from "@/lib/utils"
 import { ProductFrame, ProductStage } from "@/registry/default/marketing/foundation/product-frame"
@@ -46,7 +47,7 @@ interface FeaturesAutoplayTabsProps {
   description?: React.ReactNode
   /** Three or four tabs. */
   tabs?: AutoplayTab[]
-  /** Milliseconds each tab stays before the next. Choosing a tab stops the timer for good. */
+  /** Milliseconds each tab stays before the next. Choosing a tab pauses the timer until playback is resumed. */
   interval?: number
   /** An anchor for links within the page. */
   id?: string
@@ -125,13 +126,13 @@ export function FeaturesAutoplayTabs({
   const bar = React.useRef<HTMLSpanElement>(null)
   const elapsed = React.useRef(0)
 
-  const running = !stopped && !reduce && inView && tabs.length > 1
+  const running = !stopped && !reduce && inView && tabs.length > 1 && interval > 0
 
   // Only count down while the tabs can be seen.
   React.useEffect(() => {
     const node = root.current
     if (!node) return
-    const observer = new IntersectionObserver(([entry]) => setInView(entry.isIntersecting), {
+    const observer = new IntersectionObserver(([entry]) => setInView(entry.intersectionRatio >= 0.25), {
       threshold: 0.25,
     })
     observer.observe(node)
@@ -175,6 +176,7 @@ export function FeaturesAutoplayTabs({
             value={active}
             onValueChange={(value) => {
               setStopped(true)
+              elapsed.current = 0
               setActive(value as number)
             }}
           >
@@ -182,46 +184,60 @@ export function FeaturesAutoplayTabs({
                 top whose selected segment fills as its time runs out, the
                 selected feature's sentence, and the product under it. */}
             <ProductStage className="px-3.5 pt-5 sm:px-10 sm:pt-8 lg:px-16 lg:pt-10">
-              <TabsList
-                ref={list}
-                activateOnFocus
-                aria-label="Features"
-                indicatorClassName="rounded-full bg-(--mkt-ink) shadow-none"
-                className={cn(
-                  "mx-auto w-fit max-w-full flex-nowrap justify-start gap-1 rounded-full bg-(--mkt-frame) p-1.5 shadow-(--mkt-frame-shadow)",
-                  "snap-x snap-mandatory overflow-x-auto scroll-px-1.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
-                )}
-              >
-                {tabs.map((tab, index) => {
-                  const selected = index === active
-                  return (
-                    <TabsTab
-                      key={tab.title}
-                      value={index}
-                      className={cn(
-                        "h-11 flex-none snap-start rounded-full px-5 text-[0.9375rem] leading-5 tracking-[-0.01em] whitespace-nowrap",
-                        "text-(--mkt-ink-soft) data-active:text-(--mkt-paper)! [&:focus-visible]:outline-offset-2",
-                        "[&:not([data-active]):hover]:bg-[color-mix(in_oklch,var(--mkt-ink)_7%,transparent)] motion-safe:[&:not([data-active])]:transition-colors"
-                      )}
-                    >
-                      {tab.title}
-                      {/* Time left on this tab, drawn inside the selected segment. */}
-                      {selected && running && (
-                        <span
-                          aria-hidden="true"
-                          className="absolute inset-x-5 bottom-1.5 h-0.5 overflow-hidden rounded-full bg-[color-mix(in_oklch,var(--mkt-paper)_24%,transparent)]"
-                        >
+              <div className="mx-auto flex w-fit max-w-full items-center gap-2">
+                <TabsList
+                  ref={list}
+                  onFocusCapture={() => setStopped(true)}
+                  onPointerDown={() => setStopped(true)}
+                  activateOnFocus
+                  aria-label="Features"
+                  indicatorClassName="rounded-full bg-(--mkt-ink) shadow-none"
+                  className={cn(
+                    "min-w-0 w-fit max-w-full flex-nowrap justify-start gap-1 rounded-full bg-(--mkt-frame) p-1.5 shadow-(--mkt-frame-shadow)",
+                    "snap-x snap-mandatory overflow-x-auto scroll-px-1.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+                  )}
+                >
+                  {tabs.map((tab, index) => {
+                    const selected = index === active
+                    return (
+                      <TabsTab
+                        key={tab.title}
+                        value={index}
+                        className={cn(
+                          "h-11 flex-none snap-start rounded-full px-5 text-[0.9375rem] leading-5 tracking-[-0.01em] whitespace-nowrap",
+                          "text-(--mkt-ink-soft) data-active:text-(--mkt-paper)! [&:focus-visible]:outline-offset-2",
+                          "[&:not([data-active]):hover]:bg-[color-mix(in_oklch,var(--mkt-ink)_7%,transparent)] motion-safe:[&:not([data-active])]:transition-colors"
+                        )}
+                      >
+                        {tab.title}
+                        {/* Time left on this tab, drawn inside the selected segment. */}
+                        {selected && running && (
                           <span
-                            ref={bar}
-                            className="block h-full origin-left rounded-full bg-(--mkt-paper)"
-                            style={{ transform: "scaleX(0)" }}
-                          />
-                        </span>
-                      )}
-                    </TabsTab>
-                  )
-                })}
-              </TabsList>
+                            aria-hidden="true"
+                            className="absolute inset-x-5 bottom-1.5 h-0.5 overflow-hidden rounded-full bg-[color-mix(in_oklch,var(--mkt-paper)_24%,transparent)]"
+                          >
+                            <span
+                              ref={bar}
+                              className="block h-full origin-left rounded-full bg-(--mkt-paper)"
+                              style={{ transform: "scaleX(0)" }}
+                            />
+                          </span>
+                        )}
+                      </TabsTab>
+                    )
+                  })}
+                </TabsList>
+                {!reduce && tabs.length > 1 && interval > 0 && (
+                  <button
+                    type="button"
+                    onClick={() => setStopped((value) => !value)}
+                    aria-label={stopped ? "Play the features" : "Pause the features"}
+                    className="grid size-11 shrink-0 cursor-pointer place-items-center rounded-full bg-(--mkt-frame) text-(--mkt-ink-soft) shadow-(--mkt-frame-shadow) hover:text-(--mkt-ink) focus-visible:[outline:var(--hui-focus-ring)] active:motion-safe:scale-95 motion-safe:transition-[color,scale]"
+                  >
+                    {stopped ? <Play aria-hidden="true" className="size-4" /> : <Pause aria-hidden="true" className="size-4" />}
+                  </button>
+                )}
+              </div>
 
               <p
                 key={active}

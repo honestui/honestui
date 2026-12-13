@@ -3,7 +3,7 @@
 import { useRef, useEffect, useState } from 'react';
 import { Renderer, Program, Triangle, Mesh } from 'ogl';
 import { usePrefersReducedMotion } from './use-prefers-reduced-motion';
-import { ShaderContainerStyle, shaderClass } from "./shader-container";
+import { ShaderContainerStyle, shaderClass, shaderFallback } from "./shader-container";
 
 export type RaysOrigin =
   | 'top-center'
@@ -190,18 +190,20 @@ const LightRays: React.FC<LightRaysProps> = ({
       cleanupFunctionRef.current = null;
     }
 
-    const initializeWebGL = async () => {
+    const initializeWebGL = () => {
       if (!containerRef.current) return;
       const initial = livePropsRef.current;
 
-      await new Promise(resolve => setTimeout(resolve, 10));
-
-      if (!containerRef.current) return;
-
-      const renderer = new Renderer({
-        dpr: Math.min(window.devicePixelRatio, 2),
-        alpha: true
-      });
+      let renderer: Renderer;
+      try {
+        renderer = new Renderer({
+          dpr: Math.min(window.devicePixelRatio, 2),
+          alpha: true
+        });
+      } catch {
+        // WebGL can be unavailable in embedded browsers. Keep the CSS still.
+        return;
+      }
       rendererRef.current = renderer;
 
       const gl = renderer.gl;
@@ -258,10 +260,10 @@ float rayStrength(vec2 raySource, vec2 rayRefDirection, vec2 coord,
   float spreadFactor = pow(max(distortedAngle, 0.0), 1.0 / max(lightSpread, 0.001));
 
   float distance = length(sourceToCoord);
-  float maxDistance = iResolution.x * rayLength;
+  float maxDistance = max(1.0, iResolution.x * rayLength);
   float lengthFalloff = clamp((maxDistance - distance) / maxDistance, 0.0, 1.0);
   
-  float fadeFalloff = clamp((iResolution.x * fadeDistance - distance) / (iResolution.x * fadeDistance), 0.5, 1.0);
+  float fadeFalloff = clamp(1.0 - distance / max(iResolution.x * fadeDistance, 1.0), 0.5, 1.0);
   float pulse = pulsating > 0.5 ? (0.8 + 0.2 * sin(iTime * speed * 3.0)) : 1.0;
 
   float baseStrength = clamp(
@@ -290,7 +292,12 @@ void mainImage(out vec4 fragColor, in vec2 fragCoord) {
                rayStrength(rayPos, finalRayDir, coord, 22.3991, 18.0234,
                            1.1 * raysSpeed);
 
-  fragColor = rays1 * 0.5 + rays2 * 0.4;
+  // Narrow shafts inside the broad beams, with a diffused core at the source.
+  vec2 delta = coord - rayPos;
+  float angle = atan(delta.y, delta.x);
+  float shafts = 0.5 + 0.5 * sin(angle * 47.0 + 1.6 * sin(angle * 13.0 - iTime * raysSpeed * 0.32));
+  float core = exp(-length(delta) * 5.5 / max(iResolution.y, 1.0));
+  fragColor = (rays1 * 0.5 + rays2 * 0.4) * (0.90 + shafts * 0.32 + core * 0.56);
 
   if (noiseAmount > 0.0) {
     float n = noise(coord * 0.01 + iTime * 0.1);
@@ -308,6 +315,7 @@ void mainImage(out vec4 fragColor, in vec2 fragCoord) {
   }
 
   fragColor.rgb *= raysColor;
+  fragColor.a = min(fragColor.a, 1.0);
 }
 
 void main() {
@@ -353,6 +361,8 @@ void main() {
 
         const { clientWidth: wCSS, clientHeight: hCSS } = containerRef.current;
         renderer.setSize(wCSS, hCSS);
+        gl.canvas.style.width = '100%';
+        gl.canvas.style.height = '100%';
 
         const dpr = renderer.dpr;
         const w = wCSS * dpr;
@@ -393,6 +403,8 @@ void main() {
         }
       };
 
+      const sizeObserver = new ResizeObserver(updatePlacement);
+      sizeObserver.observe(containerRef.current);
       window.addEventListener('resize', updatePlacement);
       updatePlacement();
       animationIdRef.current = requestAnimationFrame(loop);
@@ -403,6 +415,7 @@ void main() {
           animationIdRef.current = null;
         }
 
+        sizeObserver.disconnect();
         window.removeEventListener('resize', updatePlacement);
 
         if (renderer) {
@@ -489,6 +502,8 @@ void main() {
     }
   }, [followMouse, isPaused]);
 
+  const still = shaderFallback(`radial-gradient(ellipse 60% 80% at 50% 0%, color-mix(in srgb, ${raysColor} 36%, transparent), transparent), repeating-conic-gradient(from 150deg at 50% -15%, rgb(30 45 80 / 8%) 0deg, color-mix(in srgb, ${raysColor} 6%, transparent) 6deg, rgb(30 45 80 / 8%) 10deg)`);
+
   return (
     <>
       <ShaderContainerStyle />
@@ -496,7 +511,9 @@ void main() {
         aria-hidden="true"
         ref={containerRef}
         className={shaderClass(className)}
+        data-fallback=""
         style={{
+          ...still,
           overflow: 'hidden',
           pointerEvents: 'none'
         }}

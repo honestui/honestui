@@ -122,6 +122,7 @@ function LoadingState({
 
   return (
     <div
+      data-hui-ai=""
       data-slot="loading-state"
       className={cn(
         "flex w-fit max-w-full items-center gap-[var(--hui-space-3)] [font-size:var(--hui-font-size-regular)] [letter-spacing:var(--hui-letter-spacing-regular)] [line-height:var(--hui-line-height-regular)]",
@@ -145,11 +146,11 @@ function LoadingState({
             // Under reduced motion the lit cells hold still at a readable strength.
             data-lit={delay === null ? undefined : ""}
             className={cn(
-              "hui-loading-cell size-[var(--hui-space-2)] bg-[var(--hui-color-foreground-base-primary)]",
+              "hui-loading-cell size-[var(--hui-space-2)] bg-[var(--hui-accent-11)]",
               isRound ? "rounded-full" : "rounded-[1px]"
             )}
             style={{
-              opacity: delay === null ? 0.08 : 0.15,
+              opacity: delay === null ? 0.12 : 0.4,
               visibility: delay === null && hideEmpty ? "hidden" : undefined,
               animation:
                 delay === null
@@ -174,7 +175,7 @@ function LoadingState({
           // The server and the browser read the clock at different moments.
           suppressHydrationWarning
           data-slot="loading-state-elapsed"
-          className="shrink-0 text-[var(--hui-color-foreground-base-secondary)] [font-size:var(--hui-font-size-small)] [letter-spacing:var(--hui-letter-spacing-small)] [line-height:var(--hui-line-height-small)]"
+          className="shrink-0 rounded-full bg-[var(--hui-color-background-neutral-primary)] px-2 py-0.5 text-[var(--hui-color-foreground-base-secondary)] [font-size:var(--hui-font-size-small)] [letter-spacing:var(--hui-letter-spacing-small)] [line-height:var(--hui-line-height-small)]"
         >
           {/* Tabular figures on the digits only; the tabular feature would space the units too. */}
           {elapsed.split(/(\d+)/).map((part, i) =>

@@ -145,9 +145,9 @@ function DialogPopup({
           data-slot="dialog-popup"
           data-close-button={showCloseButton ? "" : undefined}
           className={cn(
-            "pointer-events-auto fixed top-0 left-1/2 min-h-[100px] max-h-[85dvh] w-[400px] min-w-[200px] max-w-[90vw] flex flex-col overflow-hidden rounded-[var(--hui-radius-dialog,var(--hui-radius-2))] border-[length:var(--hui-border-width-surface,1px)] border-[var(--hui-color-border-overlay)] bg-[var(--hui-color-background-overlay)] p-0 shadow-[var(--hui-shadow-floating)] [transform:translate(-50%,min(160px,calc(50vh-50%)))] outline-none [transition:opacity_var(--hui-duration-normal)_var(--hui-ease-out)] focus:outline-none data-ending-style:opacity-0 data-starting-style:opacity-0 after:pointer-events-none data-nested-dialog-open:after:absolute data-nested-dialog-open:after:z-3 data-nested-dialog-open:after:inset-0 data-nested-dialog-open:after:rounded-[inherit] data-nested-dialog-open:after:bg-[var(--hui-color-overlay-black-a1)] motion-safe:[transition:opacity_var(--hui-duration-normal)_var(--hui-ease-out),transform_var(--hui-duration-normal)_var(--hui-ease-out)]",
+            "pointer-events-auto fixed top-0 left-1/2 min-h-[100px] max-h-[85dvh] w-[400px] min-w-[200px] max-w-[90vw] flex flex-col overflow-hidden rounded-[var(--hui-radius-dialog,var(--hui-radius-2))] border-[length:var(--hui-border-width-surface,1px)] border-[var(--hui-color-border-overlay)] bg-[var(--hui-color-background-overlay)] p-0 shadow-[var(--hui-shadow-overlay,var(--hui-shadow-floating))] [transform:translate(-50%,min(160px,calc(50dvh-50%)))] outline-none [transition:opacity_var(--hui-duration-normal)_var(--hui-ease-out)] focus:outline-none data-ending-style:opacity-0 data-starting-style:opacity-0 after:pointer-events-none data-nested-dialog-open:after:absolute data-nested-dialog-open:after:z-3 data-nested-dialog-open:after:inset-0 data-nested-dialog-open:after:rounded-[inherit] data-nested-dialog-open:after:bg-[var(--hui-color-overlay-black-a1)] motion-safe:[transition:opacity_var(--hui-duration-normal)_var(--hui-ease-out),transform_var(--hui-duration-normal)_var(--hui-ease-out)]",
             showNestedAnimation &&
-              "[transform:translate(-50%,min(160px,calc(50vh-50%)))_scale(calc(1-0.1*var(--nested-dialogs,0)))] [translate:0_calc(1.25rem*var(--nested-dialogs,0))] motion-safe:data-ending-style:[transform:translate(-50%,min(160px,calc(50vh-50%)))_scale(0.97)] motion-safe:data-starting-style:[transform:translate(-50%,min(160px,calc(50vh-50%)))_scale(0.97)]",
+              "[transform:translate(-50%,min(160px,calc(50dvh-50%)))_scale(calc(1-0.1*var(--nested-dialogs,0)))] [translate:0_calc(1.25rem*var(--nested-dialogs,0))] motion-safe:data-ending-style:[transform:translate(-50%,min(160px,calc(50dvh-50%)))_scale(0.97)] motion-safe:data-starting-style:[transform:translate(-50%,min(160px,calc(50dvh-50%)))_scale(0.97)]",
             className
           )}
           {...props}
@@ -203,7 +203,7 @@ function DialogFooter({ className, ...props }: React.ComponentProps<"div">) {
     <div
       data-slot="dialog-footer"
       className={cn(
-        "sticky bottom-0 z-1 flex flex-col-reverse gap-2 bg-[var(--hui-color-background-overlay)] px-[var(--hui-space-7)] py-[var(--hui-space-5)] [[data-slot=dialog-body]+&]:border-t-[length:var(--hui-border-width-surface,1px)] [[data-slot=dialog-body]+&]:border-[var(--hui-color-border-overlay)] sm:flex-row sm:justify-end",
+        "sticky bottom-0 z-1 flex flex-col-reverse gap-2 max-sm:[&>:is(button,a)]:w-full sm:flex-wrap bg-[var(--hui-color-background-overlay)] px-[var(--hui-space-7)] py-[var(--hui-space-5)] [[data-slot=dialog-body]+&]:border-t-[length:var(--hui-border-width-surface,1px)] [[data-slot=dialog-body]+&]:border-[var(--hui-color-border-overlay)] sm:flex-row sm:justify-end",
         className
       )}
       {...props}
@@ -216,7 +216,7 @@ function DialogTitle({ className, ...props }: DialogPrimitive.Title.Props) {
     <DialogPrimitive.Title
       data-slot="dialog-title"
       className={cn(
-        "m-0 text-[var(--hui-color-foreground-base-primary)] [font-size:var(--hui-font-size-large)] [font-style:normal] [font-weight:var(--hui-font-weight-medium)] [letter-spacing:var(--hui-letter-spacing-large)] [line-height:var(--hui-line-height-large)]",
+        "[overflow-wrap:anywhere] text-balance m-0 text-[var(--hui-color-foreground-base-primary)] [font-size:var(--hui-panel-title-size,18px)] [font-style:normal] [font-weight:var(--hui-font-weight-semibold)] [letter-spacing:-0.025em] [line-height:var(--hui-line-height-large)]",
         className
       )}
       {...props}
@@ -232,7 +232,7 @@ function DialogDescription({
     <DialogPrimitive.Description
       data-slot="dialog-description"
       className={cn(
-        "m-0 text-[var(--hui-color-foreground-base-secondary)] [font-size:var(--hui-font-size-control,13px)] [font-style:normal] [font-weight:var(--hui-font-weight-regular)] [letter-spacing:var(--hui-letter-spacing-regular)] [line-height:var(--hui-line-height-regular)]",
+        "[overflow-wrap:anywhere] text-pretty m-0 text-[var(--hui-color-foreground-base-secondary)] [font-size:var(--hui-font-size-control,13px)] [font-style:normal] [font-weight:var(--hui-font-weight-regular)] [letter-spacing:var(--hui-letter-spacing-regular)] [line-height:var(--hui-line-height-regular)]",
         className
       )}
       {...props}

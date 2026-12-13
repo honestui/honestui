@@ -3,7 +3,7 @@
 import React, { useEffect, useRef } from "react";
 import { Mesh, Program, Renderer, Triangle } from "ogl";
 import { usePrefersReducedMotion } from "./use-prefers-reduced-motion";
-import { ShaderContainerStyle, shaderClass } from "./shader-container";
+import { ShaderContainerStyle, ShaderStill, shaderClass } from "./shader-container";
 
 export type LiquidMetalShape = "none" | "circle" | "rounded-rect";
 
@@ -84,11 +84,14 @@ float sdRoundedBox(vec2 p, vec2 halfSize, float radius) {
 // because of that hard horizon line between light and dark.
 float environment(float x, float soft) {
   float f = fract(x);
-  float w = mix(0.004, 0.16, soft);
+  float w = max(mix(0.004, 0.16, soft), min(0.15, fwidth(x)));
   float sky = mix(1.0, 0.46, smoothstep(0.0, 0.46, f));
   float ground = mix(0.07, 0.36, smoothstep(0.48, 0.97, f));
   float value = mix(sky, ground, smoothstep(0.46, 0.46 + w, f));
-  value += (smoothstep(0.07, 0.07 + w, f) - smoothstep(0.17, 0.17 + w, f)) * 0.35;
+  value += (smoothstep(0.07, 0.07 + w, f) - smoothstep(0.17, 0.17 + w, f)) * 0.23;
+  // A soft reflected strip separates the dark bands without lifting the black point.
+  float strip = (f - 0.72) / (0.018 + w * 0.55);
+  value += exp(-strip * strip) * (1.0 - soft) * 0.16;
   // Wrap smoothly into the next period's sky.
   return mix(value, 1.0, smoothstep(0.97 - w, 1.0, f));
 }
@@ -121,7 +124,7 @@ void main() {
     bevel = 1.0 - smoothstep(0.0, 0.14 * max(uShapeScale, 0.2), -dist);
   }
 
-  float t = uTime;
+  float t = uTime + 1.45;
   float k = uDistortion;
   vec2 q = rotate(radians(uAngle)) * p;
 
@@ -331,7 +334,12 @@ const LiquidMetal: React.FC<LiquidMetalProps> = ({
         ref={containerRef}
         className={shaderClass(className)}
         style={{ overflow: "hidden" }}
-      />
+      >
+        <ShaderStill style={{
+          background: `repeating-linear-gradient(${angle}deg, #15161b, ${colorTint} 11%, #565960 17%, #18191b 24%)`,
+          clipPath: shape === "circle" ? `circle(${shapeScale * 42}%)` : shape === "rounded-rect" ? "inset(12% round 15%)" : undefined,
+        }} />
+      </div>
     </>
   );
 };

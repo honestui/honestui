@@ -49,7 +49,7 @@ const DEFAULT_QUOTES: WallQuote[] = [
   },
   {
     quote:
-      "I stopped forwarding PDFs with “final” in the name. Nobody misses them.",
+      "I stopped forwarding PDFs with ‘final’ in the name. Nobody misses them.",
     person: PEOPLE.noor,
   },
   {
@@ -99,10 +99,10 @@ const deal = <T,>(items: T[], columns: number) =>
 
 function QuoteCard({ item }: { item: WallQuote }) {
   return (
-    <figure className="m-0 rounded-(--mkt-radius-frame) bg-(--mkt-wash) p-6 sm:p-7">
+    <figure className="m-0 rounded-(--mkt-radius-frame) border border-transparent bg-(--mkt-frame) p-6 sm:p-7 dark:border-(--mkt-line)">
       <blockquote className="m-0">
-        <p className="m-0 text-[1.0625rem] leading-[1.55] tracking-[-0.012em] text-pretty text-(--mkt-ink)">
-          {item.quote}
+        <p className="m-0 -indent-[0.4em] text-[1.0625rem] leading-[1.55] tracking-[-0.012em] text-pretty text-(--mkt-ink) [hanging-punctuation:first] supports-[hanging-punctuation:first]:indent-0 sm:text-[1.125rem]">
+          “{item.quote}”
         </p>
       </blockquote>
       <figcaption className="mt-6">
@@ -113,9 +113,9 @@ function QuoteCard({ item }: { item: WallQuote }) {
 }
 
 /**
- * Columns of quotes drift up and down at a reading pace inside a ruled
- * window. They stop under the pointer or keyboard focus, and a button stops
- * them for good. With reduced motion the window simply scrolls.
+ * Columns of quotes drift up and down at a reading pace inside a flat
+ * panel. They stop under the pointer or keyboard focus, and a button over the
+ * wall stops them for good. With reduced motion the window simply scrolls.
  */
 export function TestimonialsQuoteWall({
   title = "Teams that sign off on everything.",
@@ -140,60 +140,67 @@ export function TestimonialsQuoteWall({
       <MarketingContainer>
         <SectionHeading align="split" titleId={titleId} title={title} description={description} />
 
-        <div className="mt-(--mkt-head-gap) flex justify-end pb-3 motion-reduce:hidden">
-          <Button
-            variant="ghost"
-            size="sm"
-            aria-controls={windowId}
-            aria-pressed={paused}
-            onClick={() => setPaused((value) => !value)}
-          >
-            {paused ? <PlayIcon aria-hidden="true" /> : <PauseIcon aria-hidden="true" />}
-            {paused ? "Play" : "Pause"}
-          </Button>
-        </div>
-
-        <div
-          id={windowId}
-          // Focusable so the still, scrolling version can be read by keyboard. Focus also pauses the motion.
-          tabIndex={0}
-          role="region"
-          aria-label="Quotes"
-          data-paused={paused ? "" : undefined}
-          className={cn(
-            "relative h-[40rem] overflow-hidden border-y-[0.5px] outline-none focus-visible:[outline:var(--hui-focus-ring)] focus-visible:outline-offset-4 border-(--mkt-line-strong) motion-reduce:mt-(--mkt-head-gap) motion-reduce:overflow-y-auto",
-            "[&:is(:hover,:focus-within,[data-paused])_.animate-marquee-vertical]:[animation-play-state:paused]!"
-          )}
-        >
-          {/* Moving columns, dealt for one, two or three across. */}
-          {layouts.map((layout) => (
-            <div
-              key={layout.columns}
-              className={cn("h-full gap-4 motion-reduce:hidden!", layout.className)}
+        {/*
+          The wall sits in a flat panel. A solid bar caps the top, and the
+          window is inset on every side, so cards pass under a deliberate edge
+          instead of being cut by a rule.
+        */}
+        <div className="mt-(--mkt-head-gap) rounded-(--mkt-radius-panel) bg-(--mkt-wash) p-2 sm:p-3">
+          {/* One control over the wall. With reduced motion nothing moves, so the bar goes. */}
+          <div className="flex h-12 items-center ps-1 motion-reduce:hidden">
+            <Button
+              variant="ghost"
+              aria-controls={windowId}
+              aria-pressed={paused}
+              onClick={() => setPaused((value) => !value)}
             >
-              {deal(quotes, layout.columns).map((column, index) => (
-                <Marquee
-                  key={index}
-                  fade={false}
-                  pauseOnHover={false}
-                  gap="1rem"
-                  speed={speed + index * 12}
-                  direction={index % 2 === 0 ? "up" : "down"}
-                  className="h-full [&>div>div]:w-full [&>div>div>div]:w-full"
-                >
-                  {column.map((item) => (
-                    <QuoteCard key={item.person.name} item={item} />
-                  ))}
-                </Marquee>
+              {paused ? <PlayIcon aria-hidden="true" /> : <PauseIcon aria-hidden="true" />}
+              {paused ? "Play" : "Pause"}
+            </Button>
+          </div>
+
+          <div
+            id={windowId}
+            // Focusable so the still, scrolling version can be read by keyboard. Focus also pauses the motion.
+            tabIndex={0}
+            role="region"
+            aria-label="Quotes"
+            data-paused={paused ? "" : undefined}
+            className={cn(
+              "relative h-[36rem] overflow-hidden rounded-(--mkt-radius-frame) outline-none focus-visible:[outline:var(--hui-focus-ring)] focus-visible:outline-offset-2 sm:h-[42rem] motion-reduce:overflow-y-auto",
+              "[&:is(:hover,:focus-within,[data-paused])_.animate-marquee-vertical]:[animation-play-state:paused]!"
+            )}
+          >
+            {/* Moving columns, dealt for one, two or three across. */}
+            {layouts.map((layout) => (
+              <div
+                key={layout.columns}
+                className={cn("h-full gap-3 motion-reduce:hidden!", layout.className)}
+              >
+                {deal(quotes, layout.columns).map((column, index) => (
+                  <Marquee
+                    key={index}
+                    fade={false}
+                    pauseOnHover={false}
+                    gap="0.75rem"
+                    speed={speed + index * 12}
+                    direction={index % 2 === 0 ? "up" : "down"}
+                    className="h-full [&>div>div]:w-full [&>div>div>div]:w-full"
+                  >
+                    {column.map((item) => (
+                      <QuoteCard key={item.person.name} item={item} />
+                    ))}
+                  </Marquee>
+                ))}
+              </div>
+            ))}
+
+            {/* Reduced motion: still columns that scroll with the window. */}
+            <div className="hidden gap-3 motion-reduce:block md:columns-2 lg:columns-3 [&>*]:mb-3 [&>*]:break-inside-avoid">
+              {quotes.map((item) => (
+                <QuoteCard key={item.person.name} item={item} />
               ))}
             </div>
-          ))}
-
-          {/* Reduced motion: still columns that scroll with the window. */}
-          <div className="hidden gap-4 py-4 motion-reduce:block md:columns-2 lg:columns-3 [&>*]:mb-4 [&>*]:break-inside-avoid">
-            {quotes.map((item) => (
-              <QuoteCard key={item.person.name} item={item} />
-            ))}
           </div>
         </div>
       </MarketingContainer>

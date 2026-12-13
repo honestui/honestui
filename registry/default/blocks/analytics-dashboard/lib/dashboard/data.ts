@@ -20,7 +20,7 @@ import type {
  */
 
 /** Fixed "today" for the mock data set, so dates are stable. */
-const ANCHOR = new Date("2026-08-31T00:00:00");
+const ANCHOR = new Date("2026-08-31T00:00:00Z");
 
 const DAY = 24 * 60 * 60 * 1000;
 
@@ -135,10 +135,12 @@ function seriesDates(
   const monthly = shape.stepDays >= 28;
   const dates: Array<{ date: string; label: string }> = [];
   for (let i = shape.points - 1; i >= 0; i--) {
-    const day = daysAgo(i * shape.stepDays);
+    const day = monthly
+      ? new Date(Date.UTC(ANCHOR.getUTCFullYear(), ANCHOR.getUTCMonth() - i, 1))
+      : daysAgo(i * shape.stepDays);
     dates.push({
       date: isoDate(day),
-      label: day.toLocaleDateString("en-US", {
+      label: day.toLocaleDateString("en-US", { timeZone: "UTC",
         month: "short",
         ...(monthly ? {} : { day: "numeric" }),
       }),
@@ -163,7 +165,7 @@ function trendSeries(
   for (let i = 0; i < points; i++) {
     const progress = points === 1 ? 1 : i / (points - 1);
     const wobble = (random() - 0.42) * noise;
-    const value = start + (end - start) * progress + wobble;
+    const value = start + (end - start) * progress + (i && i < points - 1 ? wobble : 0);
     values.push(Math.round(Math.max(0, value)));
   }
   return values;
@@ -228,7 +230,7 @@ function buildRangeSeries(
       seed,
       shape,
       { start: mrrStart[rangeKey], end: 84240 },
-      0.87,
+      mrrStart[rangeKey] / 84240,
       rangeKey === "7d" ? 350 : 1400,
     ),
   } as Record<RevenueMetricKey, RevenuePoint[]>;
@@ -272,12 +274,12 @@ export function getRevenueSeries(
 /* ------------------------------------------------------------------ */
 
 const acquisitionBase: AcquisitionChannel[] = [
-  { channel: "Organic search", sessions: 9840, conversionRate: 3.1, customers: 148 },
-  { channel: "Direct", sessions: 6420, conversionRate: 2.4, customers: 87 },
-  { channel: "Referral", sessions: 3980, conversionRate: 4.2, customers: 96 },
-  { channel: "Social", sessions: 2860, conversionRate: 1.1, customers: 22 },
-  { channel: "Paid search", sessions: 1720, conversionRate: 3.8, customers: 41 },
-];
+  { channel: "Organic search", sessions: 9840, conversionRate: 3.1 },
+  { channel: "Direct", sessions: 6420, conversionRate: 2.4 },
+  { channel: "Referral", sessions: 3980, conversionRate: 4.2 },
+  { channel: "Social", sessions: 2860, conversionRate: 1.1 },
+  { channel: "Paid search", sessions: 1720, conversionRate: 3.8 },
+].map((item) => ({ ...item, customers: Math.round(item.sessions * item.conversionRate / 100) }));
 
 function scaleAcquisition(
   factor: number,
@@ -311,11 +313,11 @@ export const acquisitionByRange: Record<DateRangeKey, AcquisitionChannel[]> = {
 /* ------------------------------------------------------------------ */
 
 export const funnelStages: FunnelStage[] = [
-  { stage: "Visitors", value: 24820 },
+  { stage: "Sessions", value: 24820 },
   { stage: "Signed up", value: 4930 },
   { stage: "Activated", value: 3160 },
   { stage: "Started trial", value: 1420 },
-  { stage: "Converted", value: 682 },
+  { stage: "Converted", value: 722 },
 ];
 
 /* ------------------------------------------------------------------ */
@@ -334,7 +336,7 @@ function buildRetentionCohorts(): RetentionCell[] {
 
   for (let c = 0; c < cohortCount; c++) {
     const cohortStart = daysAgo((cohortCount - c + 1) * 7);
-    const cohort = cohortStart.toLocaleDateString("en-US", {
+    const cohort = cohortStart.toLocaleDateString("en-US", { timeZone: "UTC",
       month: "short",
       day: "numeric",
     });

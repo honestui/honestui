@@ -158,7 +158,7 @@ const INVITES: TeamInvite[] = [
 
 /** Page-scoped colors, the same set the other Recto blocks use. */
 const TOKENS =
-  "[--caution:#a85400] [--card:0_0_0_0.5px_rgb(0_0_0/0.06),0_1px_2px_rgb(0_0_0/0.03),0_16px_32px_-24px_rgb(0_0_0/0.12)] [--float:0_0_0_0.5px_rgb(0_0_0/0.09),0_2px_6px_rgb(0_0_0/0.05),0_16px_40px_-12px_rgb(0_0_0/0.2)] [--rule:rgb(0_0_0/0.08)] [--rule-strong:rgb(0_0_0/0.22)] [--wash:#f5f5f6] [--field:#ffffff] [--sheet:#ffffff] [--sheet-edge:rgb(0_0_0/0.2)] [--sheet-line:rgb(0_0_0/0.15)] [--seat-open:rgb(0_0_0/0.14)] [--bar:#1b1b1d] [--bar-ink:#ffffff] [--bar-dim:rgb(255_255_255/0.66)] [--bar-hover:rgb(255_255_255/0.1)] [--hover:color-mix(in_oklch,var(--hui-color-foreground-base-primary)_3.5%,var(--hui-color-background-base-primary))] [--picked:color-mix(in_oklch,var(--hui-color-background-accent-emphasis)_8%,var(--wash))] [--caution-wash:color-mix(in_oklch,var(--caution)_6%,var(--wash))] dark:[--caution:#ffb454] dark:[--card:inset_0_0_0_0.5px_rgb(255_255_255/0.08)] dark:[--float:inset_0_0_0_0.5px_rgb(255_255_255/0.14),0_16px_40px_-12px_rgb(0_0_0/0.7)] dark:[--rule:rgb(255_255_255/0.09)] dark:[--rule-strong:rgb(255_255_255/0.28)] dark:[--wash:#1e1e20] dark:[--field:#151516] dark:[--sheet:#1d1d1f] dark:[--sheet-edge:rgb(255_255_255/0.22)] dark:[--sheet-line:rgb(255_255_255/0.16)] dark:[--seat-open:rgb(255_255_255/0.16)] dark:[--bar:#2b2b2e] dark:[--hover:color-mix(in_oklch,var(--hui-color-foreground-base-primary)_4.5%,var(--hui-color-background-base-primary))] dark:[--picked:color-mix(in_oklch,var(--hui-color-background-accent-emphasis)_18%,var(--wash))] dark:[--caution-wash:color-mix(in_oklch,var(--caution)_10%,var(--wash))]"
+  "[--caution:#a85400] [--card:0_0_0_1px_rgb(15_23_42/0.08),0_2px_4px_rgb(15_23_42/0.04),0_16px_32px_-24px_rgb(15_23_42/0.18)] [--float:0_0_0_0.5px_rgb(0_0_0/0.09),0_2px_6px_rgb(0_0_0/0.05),0_16px_40px_-12px_rgb(0_0_0/0.2)] [--rule:rgb(0_0_0/0.08)] [--rule-strong:rgb(0_0_0/0.22)] [--wash:#f5f5f6] [--field:#ffffff] [--sheet:#ffffff] [--sheet-edge:rgb(0_0_0/0.2)] [--sheet-line:rgb(0_0_0/0.15)] [--seat-open:rgb(0_0_0/0.14)] [--bar:#1b1b1d] [--bar-ink:#ffffff] [--bar-dim:rgb(255_255_255/0.66)] [--bar-hover:rgb(255_255_255/0.1)] [--hover:color-mix(in_oklch,var(--hui-color-foreground-base-primary)_3.5%,var(--hui-color-background-base-primary))] [--picked:color-mix(in_oklch,var(--hui-color-background-accent-emphasis)_8%,var(--wash))] [--caution-wash:color-mix(in_oklch,var(--caution)_6%,var(--wash))] dark:[--caution:#ffb454] dark:[--card:inset_0_0_0_1px_rgb(255_255_255/0.1),0_4px_12px_-4px_rgb(0_0_0/0.28)] dark:[--float:inset_0_0_0_0.5px_rgb(255_255_255/0.14),0_16px_40px_-12px_rgb(0_0_0/0.7)] dark:[--rule:rgb(255_255_255/0.09)] dark:[--rule-strong:rgb(255_255_255/0.28)] dark:[--wash:#1e1e20] dark:[--field:#151516] dark:[--sheet:#1d1d1f] dark:[--sheet-edge:rgb(255_255_255/0.22)] dark:[--sheet-line:rgb(255_255_255/0.16)] dark:[--seat-open:rgb(255_255_255/0.16)] dark:[--bar:#2b2b2e] dark:[--hover:color-mix(in_oklch,var(--hui-color-foreground-base-primary)_4.5%,var(--hui-color-background-base-primary))] dark:[--picked:color-mix(in_oklch,var(--hui-color-background-accent-emphasis)_18%,var(--wash))] dark:[--caution-wash:color-mix(in_oklch,var(--caution)_10%,var(--wash))]"
 
 const SECONDARY = "text-[13px] leading-5 text-[var(--hui-color-foreground-base-secondary)]"
 
@@ -355,6 +355,7 @@ interface Snapshot {
 
 interface Notice {
   text: string
+  address?: string
   previous?: Snapshot
 }
 
@@ -581,6 +582,15 @@ export function TeamMembers({
 
   /* Notices and undo */
 
+  const copyEmail = async (member: TeamMember) => {
+    try {
+      await navigator.clipboard.writeText(member.email)
+      setNotice({ text: `Copied ${member.name}’s email.` })
+    } catch {
+      setNotice({ text: "Select and copy this address", address: member.email })
+    }
+  }
+
   const undo = React.useCallback(() => {
     if (!notice?.previous) return
     setMembers(notice.previous.members)
@@ -590,7 +600,7 @@ export function TeamMembers({
   }, [notice])
 
   React.useEffect(() => {
-    if (!notice) return
+    if (!notice || notice.address) return
     const timer = window.setTimeout(() => setNotice(null), 7000)
     return () => window.clearTimeout(timer)
   }, [notice])
@@ -964,12 +974,13 @@ export function TeamMembers({
                     />
                   )}
                   <span className="md:hidden">
-                    <RowMenu member={member} lastOwner={lastOwner} onRemove={() => askRemove(member)} />
+                    <RowMenu onCopy={() => void copyEmail(member)} member={member} lastOwner={lastOwner} onRemove={() => askRemove(member)} />
                   </span>
                 </div>
 
                 <div className="flex justify-end max-md:hidden">
                   <RowMenu
+                    onCopy={() => void copyEmail(member)}
                     member={member}
                     lastOwner={lastOwner}
                     onRemove={() => askRemove(member)}
@@ -1193,7 +1204,19 @@ export function TeamMembers({
       <div className="pointer-events-none sticky bottom-4 z-20 mt-6 flex justify-center sm:bottom-6">
         {notice && (
           <div className="pointer-events-auto flex max-w-full items-center gap-1 rounded-[14px] bg-[var(--bar)] p-1 ps-4 text-[var(--bar-ink)] shadow-[var(--float)] motion-safe:animate-in motion-safe:fade-in-0 motion-safe:slide-in-from-bottom-2 motion-safe:duration-200">
-            <span className="min-w-0 py-1.5 pe-2 text-[13px] leading-5">{notice.text}</span>
+            <div className="min-w-0 py-1.5 pe-2 text-[13px] leading-5 [overflow-wrap:anywhere]">
+              {notice.text}
+              {notice.address && (
+                <input
+                  aria-label="Email address to copy"
+                  className="mt-1 block w-full rounded border border-current bg-transparent px-2 py-1 text-sm text-inherit"
+                  readOnly
+                  value={notice.address}
+                  onFocus={(event) => event.currentTarget.select()}
+                  onClick={(event) => event.currentTarget.select()}
+                />
+              )}
+            </div>
             {notice.previous && (
               <Button variant="link" size="sm" className={BAR_BUTTON} onClick={undo}>
                 <UndoIcon aria-hidden="true" />
@@ -1212,10 +1235,12 @@ export function TeamMembers({
 }
 
 function RowMenu({
+  onCopy,
   member,
   lastOwner,
   onRemove,
 }: {
+  onCopy: () => void
   member: TeamMember
   lastOwner: boolean
   onRemove: () => void
@@ -1235,7 +1260,7 @@ function RowMenu({
         <EllipsisIcon aria-hidden="true" />
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="min-w-52">
-        <DropdownMenuItem onClick={() => void navigator.clipboard?.writeText(member.email)}>
+        <DropdownMenuItem onClick={onCopy}>
           <CopyIcon aria-hidden="true" />
           Copy email
         </DropdownMenuItem>

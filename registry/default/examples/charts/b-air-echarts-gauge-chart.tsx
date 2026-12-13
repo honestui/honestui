@@ -44,10 +44,10 @@ export function AirGaugeChart() {
             type="button"
             aria-pressed={name === row.name}
             onClick={() => setName(row.name)}
-            className="border-border focus-visible:ring-ring flex flex-col gap-1 border-l px-2 text-left opacity-40 transition-opacity outline-none first:border-l-0 first:pl-1 focus-visible:ring-2 aria-pressed:opacity-100 sm:px-4"
+            className="text-muted-foreground aria-pressed:text-primary aria-pressed:bg-muted hover:bg-muted/50 focus-visible:ring-ring flex cursor-pointer flex-col gap-1 rounded-md px-1.5 py-2 text-start outline-none focus-visible:ring-2 motion-safe:transition-colors sm:px-4"
           >
-            <span className="text-primary text-[10px] font-medium sm:text-xs">{row.name}</span>
-            <span className="text-primary text-base font-medium tracking-tight tabular-nums sm:text-xl">{row.index}</span>
+            <span className="text-[10px] font-medium sm:text-xs">{row.name}</span>
+            <span className="text-base font-semibold tracking-tight tabular-nums sm:text-xl">{row.index}</span>
           </button>
         ))}
       </div>

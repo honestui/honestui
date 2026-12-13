@@ -2,8 +2,8 @@ import { BorderBeam } from "@/registry/default/animated/border-beam";
 
 function Card({ title, detail, children }: { title: string; detail: string; children: React.ReactNode }) {
   return (
-    <div className="relative overflow-hidden rounded-xl border border-border bg-card p-5">
-      <p className="text-sm font-medium text-foreground">{title}</p>
+    <div className="relative overflow-hidden rounded-2xl border border-border bg-card shadow-[var(--hui-shadow-soft)] p-5">
+      <p className="text-sm font-semibold text-foreground">{title}</p>
       <p className="mt-1 text-[13px] leading-5 text-muted-foreground">{detail}</p>
       {children}
     </div>

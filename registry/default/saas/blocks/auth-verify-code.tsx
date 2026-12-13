@@ -45,6 +45,12 @@ interface AuthVerifyCodeProps {
   onResend?: (email: string) => void | Promise<void>
   /** Called once the code is right. */
   onVerified?: (email: string) => void
+  /** Optional destination for the next step after success. */
+  workspaceHref?: string
+  signInHref?: string
+  privacyHref?: string
+  termsHref?: string
+  helpHref?: string
   /** The code the default check accepts, and the one the email shows. Each resend makes a new one. */
   demoCode?: string
   /** Seconds before another code can be sent. */
@@ -73,7 +79,7 @@ interface SentCode {
 
 /** Page-scoped colors, the same set the house examples use. */
 const TOKENS =
-  "[--caution:#a85400] [--problem:#a0161d] [--good:#1c6b46] [--card:0_0_0_0.5px_rgb(0_0_0/0.06),0_1px_2px_rgb(0_0_0/0.03),0_16px_32px_-24px_rgb(0_0_0/0.12)] [--rule:rgb(0_0_0/0.08)] [--wash:#f5f5f6] [--panel:#f5f5f6] [--glimpse:#ffffff] [--list:#fafafa] [--card-flat:0_0_0_0.5px_rgb(0_0_0/0.06),0_1px_2px_rgb(0_0_0/0.03),0_16px_32px_-24px_rgb(0_0_0/0.12)] [--band:#f5f5f6] [--tile:#1b1b1d] [--tile-ink:#ffffff] dark:[--caution:#ffb454] dark:[--problem:#ff9a9c] dark:[--good:#7fd6a5] dark:[--card:inset_0_0_0_0.5px_rgb(255_255_255/0.08)] dark:[--rule:rgb(255_255_255/0.09)] dark:[--wash:#1c1c1e] dark:[--panel:#161618] dark:[--glimpse:#1e1e20] dark:[--list:#1a1a1c] dark:[--card-flat:inset_0_0_0_0.5px_rgb(255_255_255/0.08)] dark:[--band:#28282b] dark:[--tile:#ececee] dark:[--tile-ink:#111112]"
+  "[--caution:#a85400] [--problem:#a0161d] [--good:#1c6b46] [--card:0_0_0_1px_rgb(15_23_42/0.08),0_2px_4px_rgb(15_23_42/0.04),0_16px_32px_-24px_rgb(15_23_42/0.18)] [--rule:rgb(0_0_0/0.08)] [--wash:#f5f5f6] [--panel:#f5f5f6] [--glimpse:#ffffff] [--list:#fafafa] [--card-flat:0_0_0_0.5px_rgb(0_0_0/0.06),0_1px_2px_rgb(0_0_0/0.03),0_16px_32px_-24px_rgb(0_0_0/0.12)] [--band:#f5f5f6] [--tile:#1b1b1d] [--tile-ink:#ffffff] dark:[--caution:#ffb454] dark:[--problem:#ff9a9c] dark:[--good:#7fd6a5] dark:[--card:inset_0_0_0_1px_rgb(255_255_255/0.1),0_4px_12px_-4px_rgb(0_0_0/0.28)] dark:[--rule:rgb(255_255_255/0.09)] dark:[--wash:#1c1c1e] dark:[--panel:#161618] dark:[--glimpse:#1e1e20] dark:[--list:#1a1a1c] dark:[--card-flat:inset_0_0_0_0.5px_rgb(255_255_255/0.08)] dark:[--band:#28282b] dark:[--tile:#ececee] dark:[--tile-ink:#111112]"
 
 const SECONDARY = "text-[var(--hui-color-foreground-base-secondary)]"
 const FOCUS = "outline-none focus-visible:[outline:var(--hui-focus-ring)]"
@@ -126,6 +132,11 @@ export function AuthVerifyCode({
   onVerify,
   onResend,
   onVerified,
+  workspaceHref,
+  signInHref,
+  privacyHref,
+  termsHref,
+  helpHref,
   demoCode = "482913",
   resendSeconds = 30,
   codeLifetime = 600,
@@ -224,7 +235,16 @@ export function AuthVerifyCode({
     }
     setStatus("checking")
     const check = onVerify ?? (async (c: string) => (await wait(600), c === latest.code))
-    const ok = await check(value, email)
+    let ok: boolean
+    try {
+      ok = await check(value, email)
+    } catch {
+      setStatus("idle")
+      setNotice("We couldn’t verify the code. Enter it again to retry.")
+      setCode("")
+      focusFirstSlot()
+      return
+    }
     if (ok) {
       setStatus("right")
       await wait(500)
@@ -243,7 +263,14 @@ export function AuthVerifyCode({
 
   async function resend(to = email) {
     setSending(true)
-    await (onResend ? onResend(to) : wait(700))
+    try {
+      await (onResend ? onResend(to) : wait(700))
+    } catch {
+      setSending(false)
+      if (mode === "change-email") setDraftError("We couldn’t send a code. Try again.")
+      else setNotice("We couldn’t send another code. Try again.")
+      return false
+    }
     const now = Date.now()
     const minutes = clock.first ? Math.floor((now - clock.first) / 60_000) : 0
     setSending(false)
@@ -255,6 +282,7 @@ export function AuthVerifyCode({
     setSent((list) => [...list, { code: nextCode(list[list.length - 1].code, length), at: addMinutes(sentAt, Math.max(minutes, 1)), to }])
     setNotice(`We sent a new code to ${to}. Earlier codes no longer work.`)
     focusFirstSlot()
+    return true
   }
 
   async function submitNewEmail(event: React.FormEvent) {
@@ -267,8 +295,8 @@ export function AuthVerifyCode({
       emailInputRef.current?.focus()
       return
     }
+    if (!(await resend(value))) return
     setEmail(value)
-    await resend(value)
     setMode("code")
   }
 
@@ -276,7 +304,9 @@ export function AuthVerifyCode({
     try {
       await navigator.clipboard.writeText(latest.code)
     } catch {
-      // Clipboard can be blocked; the code is still on screen to type.
+      setCopied(false)
+      setNotice("Clipboard unavailable. Enter the code shown in the email.")
+      return
     }
     setCopied(true)
   }
@@ -356,8 +386,8 @@ export function AuthVerifyCode({
             <RectoMark className="size-5" />
             <span className="text-[15px] leading-none font-semibold tracking-[-0.02em]">Recto</span>
           </span>
-          {mode !== "verified" ? (
-            <a href="#top" className={cn(TEXT_LINK, "text-[13px] font-medium")}>
+          {mode !== "verified" && signInHref ? (
+            <a href={signInHref} className={cn(TEXT_LINK, "text-[13px] font-medium")}>
               Back to sign in
             </a>
           ) : null}
@@ -383,7 +413,7 @@ export function AuthVerifyCode({
                   This {device.browser} on {device.system} stays signed in to {workspace} for 30 days.
                 </p>
                 <div className="mt-7 flex gap-2">
-                  <Button>Continue to {workspace}</Button>
+                  {workspaceHref && <Button render={<a href={workspaceHref} />}>Continue to {workspace}</Button>}
                   <Button variant="ghost" onClick={startOver}>
                     Start over
                   </Button>
@@ -454,7 +484,7 @@ export function AuthVerifyCode({
                       length={length}
                       size="lg"
                       value={code}
-                      disabled={status === "checking" || status === "right" || needsNewCode}
+                      disabled={sending || status === "checking" || status === "right" || needsNewCode}
                       onValueChange={(value) => {
                         setCode(value)
                         if (status === "wrong" || status === "old") setStatus("idle")
@@ -469,7 +499,7 @@ export function AuthVerifyCode({
                             aria-label={i === 0 ? undefined : `Digit ${i + 1} of ${length}`}
                             aria-invalid={invalid || undefined}
                             aria-describedby={messageId}
-                            className="h-[52px] w-[46px] rounded-[10px] text-[22px] font-medium sm:w-[50px]"
+                            className="h-[52px] min-w-0 flex-1 max-w-[50px] rounded-[10px] text-[22px] font-medium tabular-nums"
                           />
                         ))}
                       </>
@@ -481,7 +511,7 @@ export function AuthVerifyCode({
                             aria-label={`Digit ${half + i + 1} of ${length}`}
                             aria-invalid={invalid || undefined}
                             aria-describedby={messageId}
-                            className="h-[52px] w-[46px] rounded-[10px] text-[22px] font-medium sm:w-[50px]"
+                            className="h-[52px] min-w-0 flex-1 max-w-[50px] rounded-[10px] text-[22px] font-medium tabular-nums"
                           />
                         ))}
                       </>
@@ -558,17 +588,13 @@ export function AuthVerifyCode({
           </div>
         </div>
 
-        <footer className={cn("flex flex-wrap gap-x-4 gap-y-1 text-[13px]", SECONDARY)}>
-          <a className={TEXT_LINK} href="#top">
-            Privacy
-          </a>
-          <a className={TEXT_LINK} href="#top">
-            Terms
-          </a>
-          <a className={TEXT_LINK} href="#top">
-            Help
-          </a>
-        </footer>
+        {(privacyHref || termsHref || helpHref) && (
+          <footer className={cn("flex flex-wrap gap-x-4 gap-y-1 text-[13px]", SECONDARY)}>
+            {privacyHref && <a className={TEXT_LINK} href={privacyHref}>Privacy</a>}
+            {termsHref && <a className={TEXT_LINK} href={termsHref}>Terms</a>}
+            {helpHref && <a className={TEXT_LINK} href={helpHref}>Help</a>}
+          </footer>
+        )}
       </div>
 
       {/* The email as it lands, and the sign-in it confirms. */}

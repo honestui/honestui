@@ -91,16 +91,17 @@ function FineTuneCard({
     <div
       role="group"
       aria-labelledby={titleId}
+      data-hui-ai=""
       data-slot="fine-tune-card"
       className={cn(
-        "w-full min-w-0 overflow-hidden rounded-[var(--hui-radius-4)] border-[0.5px] border-[var(--hui-color-border-base-primary)] bg-[var(--hui-color-background-base-primary)] text-[var(--hui-color-foreground-base-primary)] shadow-[var(--hui-shadow-feather)]",
+        "w-full min-w-0 overflow-hidden rounded-[var(--hui-radius-4)] border-[0.5px] border-[var(--hui-color-border-base-secondary)] bg-[var(--hui-color-background-panel,var(--hui-color-background-base-primary))] text-[var(--hui-color-foreground-base-primary)] shadow-[var(--hui-shadow-soft)]",
         regularText,
         className
       )}
       {...props}
     >
       <div className="flex min-h-[var(--hui-space-11)] min-w-0 items-center gap-[var(--hui-space-3)] border-b-[0.5px] border-[var(--hui-color-border-base-primary)] py-[var(--hui-space-2)] ps-[var(--hui-space-5)] pe-[var(--hui-space-3)]">
-        <p id={titleId} className="m-0 min-w-0 flex-1 truncate [font-weight:var(--hui-font-weight-medium)]">
+        <p id={titleId} className="m-0 min-w-0 flex-1 text-pretty [overflow-wrap:anywhere] [font-size:var(--hui-font-size-large,16px)] [font-weight:var(--hui-font-weight-semibold)] [letter-spacing:-0.022em] [line-height:22px]">
           {title}
         </p>
         <span role="status" className={cn("shrink-0 text-[var(--hui-color-foreground-base-secondary)]", smallText)}>
@@ -193,7 +194,7 @@ function FineTuneField({
           )}
         </span>
         <NumberFieldGroup className={controlWidth}>
-          <NumberFieldInput className="px-[var(--hui-field-padding-inline,var(--hui-space-4))] text-end" />
+          <NumberFieldInput className="rounded-[var(--hui-radius-2)] px-[var(--hui-field-padding-inline,var(--hui-space-4))] text-end tabular-nums" />
         </NumberFieldGroup>
       </NumberField>
     )
@@ -243,7 +244,7 @@ function FineTuneField({
         <SelectTrigger size="sm" aria-labelledby={labelId} className={controlWidth}>
           <SelectValue />
         </SelectTrigger>
-        <SelectPopup>
+        <SelectPopup data-hui-ai="">
           {control.options.map((option) => (
             <SelectItem key={option.value} value={option.value}>
               {option.label}

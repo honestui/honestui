@@ -15,6 +15,7 @@ import {
 } from "react";
 import {
   buildChartCss,
+  observeChartTheme,
   resolveColors,
   seriesPaint,
   withAlpha,
@@ -38,7 +39,7 @@ type EChartsOption = ComposeOption<GaugeSeriesOption>;
 
 const REVEAL_DURATION = 900;
 const UPDATE_DURATION = 500;
-const TRACK_OPACITY = 0.06;
+const TRACK_OPACITY = 0.1;
 const FALLBACK_COLOR = "rgba(120, 120, 120, 1)";
 const LEGEND_SPACE = 40;
 const EDGE_PADDING = 8;
@@ -254,7 +255,7 @@ export function GaugeChart({
 
   const bandKeys = useMemo(() => bands?.bands.map((band) => band.dataKey) ?? [], [bands]);
   const colorKeys = useMemo(() => Array.from(new Set([dataKey, ...bandKeys])), [dataKey, bandKeys]);
-  const css = useMemo(() => buildChartCss(chartId, config), [chartId, config]);
+  const css = useMemo(() => buildChartCss(chartId, config, "14rem"), [chartId, config]);
 
   const reserve = useMemo(
     () => ({
@@ -361,7 +362,7 @@ export function GaugeChart({
           show: Boolean(ticks?.present) && ticks?.showLabels !== false && !isLoading,
           distance: 6,
           color: tokens.mutedForeground,
-          fontSize: 10,
+          fontSize: 11,
           formatter: (tick: number) => ticks?.formatter?.(tick) ?? tick.toLocaleString(),
         },
         pointer: needle
@@ -412,8 +413,7 @@ export function GaugeChart({
       });
     });
     resizeObserver.observe(mount);
-    const themeObserver = new MutationObserver(() => liveRef.current.repush());
-    themeObserver.observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
+    const themeObserver = observeChartTheme(mount, () => liveRef.current.repush());
     return () => {
       resizeObserver.disconnect();
       themeObserver.disconnect();
@@ -471,26 +471,29 @@ export function GaugeChart({
     ...(legend?.verticalAlign === "top" ? { top: 12 } : { bottom: 12 }),
   };
 
-  const defaultAriaLabel = `${labelOf(config, dataKey)}: ${valueText} on a scale from ${format(
+  const hasReading = safeValue != null && !isLoading;
+  const defaultAriaLabel = !hasReading
+    ? `${labelOf(config, dataKey)}: ${isLoading ? "loading" : "no reading"}`
+    : `${labelOf(config, dataKey)}: ${valueText} on a scale from ${format(
     min,
   )} to ${format(max)}${activeBand ? `, ${labelOf(config, activeBand.dataKey)}` : ""}.`;
 
   return (
     <div
       ref={containerRef}
-      data-chart={chartId}
+      data-hui-chart="gauge-chart" data-chart={chartId}
       className={`relative flex flex-col text-xs ${className ?? ""}`}
       aria-busy={isLoading}
     >
       <style dangerouslySetInnerHTML={{ __html: css }} />
       <div
         className="relative min-h-0 w-full flex-1"
-        role="meter"
+        role={hasReading ? "meter" : "img"}
         aria-label={ariaLabel ?? defaultAriaLabel}
-        aria-valuemin={min}
-        aria-valuemax={max}
-        aria-valuenow={safeValue ?? undefined}
-        aria-valuetext={`${valueText}${activeBand ? `, ${labelOf(config, activeBand.dataKey)}` : ""}`}
+        aria-valuemin={hasReading ? min : undefined}
+        aria-valuemax={hasReading ? max : undefined}
+        aria-valuenow={hasReading ? safeValue : undefined}
+        aria-valuetext={hasReading ? `${valueText}${activeBand ? `, ${labelOf(config, activeBand.dataKey)}` : ""}` : undefined}
       >
         <div ref={mountRef} className="h-full min-h-0 w-full" />
         {center && !isLoading && size.width > 0 && (
@@ -502,7 +505,7 @@ export function GaugeChart({
             style={{ left: layout.cx, top: needle ? layout.cy + 16 : layout.cy }}
           >
             <span
-              className="text-foreground leading-none font-semibold tracking-tight tabular-nums"
+              className="text-foreground leading-none font-semibold tracking-[-0.04em] tabular-nums"
               // The readout scales with the arc, between the text-xl and text-4xl sizes.
               style={{ fontSize: Math.round(Math.min(Math.max(layout.r * 0.16, 20), 36)) }}
             >
@@ -536,11 +539,11 @@ export function GaugeChart({
             initial={shouldReduceMotion ? false : { opacity: 0, scale: 0.92 }}
             animate={{ opacity: 1, scale: 1 }}
             transition={{ duration: 0.25, ease: "easeOut" }}
-            className="text-primary bg-background flex items-center justify-center gap-2 rounded-md border px-2 py-0.5 text-sm"
+            className="text-foreground bg-background flex items-center justify-center gap-2 rounded-full border border-border px-3.5 py-2 text-xs font-medium shadow-[var(--hui-shadow-soft,0_2px_6px_#0001)]"
           >
             <div
               aria-hidden
-              className={`border-border border-t-primary h-3 w-3 rounded-full border ${shouldReduceMotion ? "" : "animate-spin"}`}
+              className={`border-border border-t-[var(--hui-accent-9,currentColor)] size-3.5 rounded-full border-2 ${shouldReduceMotion ? "" : "animate-spin"}`}
             />
             <span>Loading</span>
           </motion.div>

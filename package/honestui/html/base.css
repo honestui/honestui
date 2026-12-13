@@ -18,7 +18,7 @@
  * browser's serif default. Load Geist, or set the variables to your own fonts.
  */
 :where(:root) {
-  --font-geist-sans: "Geist";
+  --font-geist-sans: "Geist", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-jetbrains-mono: "JetBrains Mono";
 }
 

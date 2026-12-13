@@ -61,7 +61,7 @@ export function RunError({ error }: { error: Error }) {
 
 `stack` takes `error.stack` or the same text from a log. It reads stacks from Chrome, Edge, Node, Firefox, and Safari. Text before the first frame becomes the message.
 
-With `onFrameClick`, each frame is a button that receives the frame and its index, so you can open the file in an editor or a [Code View](/docs/ai/code-view). The top preview uses it.
+With `onFrameClick`, each frame is a button that receives the frame and its index, so you can open the file in an editor or a [Code View](/docs/ai/code-view). The top preview uses it. On narrow cards the file moves below the function name. If the path is long, only the directory shortens so the file, line, and column stay visible.
 
 Copy copies the original `stack`, or the formatted trace when you pass `trace`.
 

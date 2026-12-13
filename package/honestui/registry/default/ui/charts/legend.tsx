@@ -1,7 +1,7 @@
 "use client";
 
 import { colorVar, getColorsCount, indicatorBackground, type ChartConfig } from "@/registry/default/ui/charts/chart";
-import type { CSSProperties } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 
 export type LegendVariant =
   | "square"
@@ -54,7 +54,7 @@ export function LegendIndicator({
       return <div aria-hidden className="h-2.5 w-2.5 shrink-0 rounded-[3px] p-[1.5px]" style={outline} />;
     case "rounded-square":
     default:
-      return <div aria-hidden className="h-2 w-2 shrink-0 rounded-[2px]" style={fill} />;
+      return <div aria-hidden className="h-2.5 w-2.5 shrink-0 rounded-[3px]" style={fill} />;
   }
 }
 
@@ -68,6 +68,7 @@ type LegendOverlayProps = {
   hoveredKey: string | null;
   isClickable: boolean;
   onToggle: (key: string) => void;
+  wrap?: boolean;
   style: CSSProperties;
 };
 
@@ -80,17 +81,34 @@ export function LegendOverlay({
   hoveredKey,
   isClickable,
   onToggle,
+  wrap = false,
   style,
 }: LegendOverlayProps) {
+  const ref = useRef<HTMLDivElement>(null);
+  const [scrollable, setScrollable] = useState(false);
+  useEffect(() => {
+    const node = ref.current;
+    if (!node || isClickable) return;
+    const measure = () => setScrollable(node.scrollWidth > node.clientWidth);
+    measure();
+    if (typeof ResizeObserver === "undefined") return;
+    const observer = new ResizeObserver(measure);
+    observer.observe(node);
+    for (const item of node.children) observer.observe(item);
+    return () => observer.disconnect();
+  }, [isClickable, seriesKeys.length, wrap, variant]);
+
   const legendJustify =
-    align === "left" ? "justify-start" : align === "center" ? "justify-center" : "justify-end";
+    align === "left" ? "justify-start" : align === "center" ? "justify-center-safe" : "justify-end-safe";
 
   return (
     <div
+      ref={ref}
+      tabIndex={!isClickable && scrollable ? 0 : undefined}
       aria-label="Chart legend"
       role="group"
       style={style}
-      className={`flex items-center gap-4 select-none ${legendJustify}`}
+      className={`flex min-w-0 items-center gap-x-4 gap-y-0.5 overflow-x-auto overscroll-x-contain select-none [scrollbar-width:thin] focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-current ${wrap ? "flex-wrap" : ""} ${legendJustify}`}
     >
       {seriesKeys.map((key) => {
         const item = config[key];
@@ -112,12 +130,12 @@ export function LegendOverlay({
             ) : (
               <LegendIndicator variant={variant} dataKey={key} colorsCount={colorsCount} />
             )}
-            {item?.label}
+            {item?.label ?? key}
           </>
         );
 
-        const className = `flex min-h-6 items-center gap-1.5 transition-opacity ${
-          !isSelected ? "opacity-30" : ""
+        const className = `flex min-h-6 shrink-0 items-center gap-1.5 font-medium whitespace-nowrap motion-safe:transition-colors ${
+          isSelected ? "text-foreground" : "text-muted-foreground [&>*:first-child]:opacity-40"
         }`;
 
         return isClickable ? (
@@ -125,7 +143,7 @@ export function LegendOverlay({
             key={key}
             type="button"
             aria-pressed={selectedKey === null || selectedKey === key}
-            className={`${className} cursor-pointer rounded-sm border-0 bg-transparent p-0 text-inherit focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current`}
+            className={`${className} cursor-pointer rounded-sm border-0 bg-transparent p-0 hover:text-foreground focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-current`}
             onClick={() => onToggle(key)}
           >
             {content}

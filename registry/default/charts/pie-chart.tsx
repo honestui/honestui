@@ -1,6 +1,7 @@
 "use client";
 
 import {
+  ChartCanvas,
   ChartIcons,
   resolveTooltipPosition,
   roundnessClass,
@@ -26,6 +27,7 @@ import {
 } from "react";
 import {
   buildChartCss,
+  observeChartTheme,
   getColorsCount,
   resolveColors,
   withAlpha,
@@ -576,7 +578,7 @@ function createTooltipFormatter(ctx: OptionBuildContext) {
       statusText,
     );
 
-    return `<div class="grid min-w-32 items-start gap-1.5 border border-border/50 px-2.5 py-1.5 text-xs shadow-xl ${roundnessClass[tooltipSlot.roundness]} ${tooltipVariantClass[tooltipSlot.variant]}">
+    return `<div data-slot="chart-tooltip" class="grid min-w-[min(8rem,100%)] max-w-[min(20rem,90vw)] grid-cols-1 items-start gap-1.5 whitespace-normal border border-border px-3.5 py-3 text-xs shadow-[var(--hui-shadow-overlay,0_4px_16px_#0002)] [overflow-wrap:anywhere] ${roundnessClass[tooltipSlot.roundness]} ${tooltipVariantClass[tooltipSlot.variant]}">
       <div class="grid gap-1.5">${row}${notes}</div>
     </div>`;
   };
@@ -852,7 +854,7 @@ export function PieChart<TData extends Record<string, unknown>>({
     quality ? dataQualityAriaSummary(quality.summary, statusText) : ""
   }`;
 
-  const css = useMemo(() => buildChartCss(chartId, config), [chartId, config]);
+  const css = useMemo(() => buildChartCss(chartId, config, "18rem"), [chartId, config]);
 
   const selectSector = useCallback(
     (name: string | null) => {
@@ -935,13 +937,7 @@ export function PieChart<TData extends Record<string, unknown>>({
     });
     resizeObserver.observe(mount);
 
-    const themeObserver = new MutationObserver(() => {
-      liveRef.current.repush();
-    });
-    themeObserver.observe(document.documentElement, {
-      attributes: true,
-      attributeFilter: ["class"],
-    });
+    const themeObserver = observeChartTheme(mount, () => liveRef.current.repush());
 
     chart.on("click", (params) => {
       const { isClickable, selectedSector: selected, selectSector: select } = liveRef.current.handlers;
@@ -1030,7 +1026,7 @@ export function PieChart<TData extends Record<string, unknown>>({
 
   useEffect(() => {
     const chart = echartsRef.current;
-    if (!chart || !isLoading) return;
+    if (!chart || !isLoading || shouldReduceMotion) return;
 
     const cornerRadius = pie?.cornerRadius ?? DEFAULT_CORNER_RADIUS;
     const paddingAngle = pie?.paddingAngle ?? DEFAULT_PADDING_ANGLE;
@@ -1066,7 +1062,7 @@ export function PieChart<TData extends Record<string, unknown>>({
     };
     raf = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(raf);
-  }, [isLoading, pie]);
+  }, [isLoading, pie, shouldReduceMotion]);
 
   const legendStyle: CSSProperties = {
     position: "absolute",
@@ -1109,7 +1105,7 @@ export function PieChart<TData extends Record<string, unknown>>({
         className={`pointer-events-none absolute flex -translate-x-1/2 -translate-y-1/2 flex-col items-center gap-0.5 text-center ${centerSlot.className ?? ""}`}
         style={{ left: "50%", top: pieCenterY(legendSlot) }}
       >
-        <span className="text-foreground text-2xl leading-none font-semibold tracking-tight tabular-nums">
+        <span className="text-foreground text-2xl leading-none font-semibold tracking-[-0.04em] tabular-nums">
           {valueText}
         </span>
         <span className="text-muted-foreground max-w-28 truncate text-xs">{labelText}</span>
@@ -1131,7 +1127,7 @@ export function PieChart<TData extends Record<string, unknown>>({
   return (
     <div
       ref={containerRef}
-      data-chart={chartId}
+      data-hui-chart="pie-chart" data-chart={chartId}
       className={`relative flex flex-col text-xs ${className ?? ""}`}
       aria-busy={isLoading}
     >
@@ -1140,15 +1136,16 @@ export function PieChart<TData extends Record<string, unknown>>({
 
       {statusKeyOnTop && statusKeyNode}
 
-      <div
-        className="relative min-h-0 w-full flex-1"
-        role="img"
-        aria-label={ariaLabel ?? defaultAriaLabel}
-      >
+      <div className="relative min-h-0 w-full flex-1">
         {backgroundSlot.present && !isLoading && (
           <BackgroundLayer variant={backgroundSlot.variant} />
         )}
-        <div ref={mountRef} className="relative h-full min-h-0 w-full" />
+        <ChartCanvas
+          mountRef={mountRef}
+          chartRef={echartsRef}
+          label={ariaLabel ?? defaultAriaLabel}
+          count={tooltipSlot.present && !isLoading ? data.length : 0}
+        />
         {centerNode}
       </div>
 
@@ -1177,11 +1174,11 @@ export function PieChart<TData extends Record<string, unknown>>({
             initial={shouldReduceMotion ? false : { opacity: 0, scale: 0.92 }}
             animate={{ opacity: 1, scale: 1 }}
             transition={{ duration: 0.25, ease: "easeOut" }}
-            className="text-primary bg-background flex items-center justify-center gap-2 rounded-md border px-2 py-0.5 text-sm"
+            className="text-foreground bg-background flex items-center justify-center gap-2 rounded-full border border-border px-3.5 py-2 text-xs font-medium shadow-[var(--hui-shadow-soft,0_2px_6px_#0001)]"
           >
             <div
               aria-hidden
-              className={`border-border border-t-primary h-3 w-3 rounded-full border ${shouldReduceMotion ? "" : "animate-spin"}`}
+              className={`border-border border-t-[var(--hui-accent-9,currentColor)] size-3.5 rounded-full border-2 ${shouldReduceMotion ? "" : "animate-spin"}`}
             />
             <span>Loading</span>
           </motion.div>

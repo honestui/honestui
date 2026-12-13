@@ -338,9 +338,10 @@ function MemoryViewer({
   return (
     <section
       aria-labelledby={titleId}
+      data-hui-ai=""
       data-slot="memory-viewer"
       className={cn(
-        "w-full min-w-0 overflow-hidden rounded-[var(--hui-radius-4)] border-[0.5px] bg-[var(--hui-color-background-base-primary)] text-[var(--hui-color-foreground-base-primary)] shadow-[var(--hui-shadow-feather)]",
+        "w-full min-w-0 overflow-hidden rounded-[var(--hui-radius-4)] border-[0.5px] bg-[var(--hui-color-background-panel,var(--hui-color-background-base-primary))] text-[var(--hui-color-foreground-base-primary)] shadow-[var(--hui-shadow-soft)]",
         hairline,
         regularText,
         className
@@ -349,7 +350,7 @@ function MemoryViewer({
     >
       <div className={cn("flex flex-col gap-[var(--hui-space-4)] border-b-[0.5px] px-[var(--hui-space-5)] py-[var(--hui-space-4)]", hairline)}>
         <div className="flex min-w-0 items-baseline gap-[var(--hui-space-3)]">
-          <span id={titleId} className="[font-weight:var(--hui-font-weight-medium)]">
+          <span id={titleId} className="min-w-0 [overflow-wrap:anywhere] [font-size:var(--hui-font-size-large,16px)] [font-weight:var(--hui-font-weight-semibold)] [letter-spacing:-0.022em] [line-height:22px]">
             {labels.title}
           </span>
           <span className={cn("tabular-nums", secondary, metaText)}>{labels.count(memories.length)}</span>
@@ -464,7 +465,7 @@ function MemoryViewer({
       <div ref={listRef} data-slot="memory-viewer-groups">
         {memories.length === 0 ? (
           <div data-slot="memory-viewer-empty" className="px-[var(--hui-space-5)] py-[var(--hui-space-8)] text-center">
-            <p className="m-0 [font-weight:var(--hui-font-weight-medium)]">{labels.emptyTitle}</p>
+            <p className="m-0 [font-weight:var(--hui-font-weight-semibold)]">{labels.emptyTitle}</p>
             <p className={cn("m-0 mt-[var(--hui-space-2)] text-pretty", secondary, metaText)}>{labels.emptyDescription}</p>
           </div>
         ) : visible.length === 0 ? (

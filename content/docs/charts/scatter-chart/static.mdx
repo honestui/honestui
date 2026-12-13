@@ -135,13 +135,14 @@ Pass `isLoading` while data is on its way to show a placeholder. `loadingPoints`
 The chart handles these for you:
 
 - The plot has an accessible name. Set `ariaLabel` to write your own, such as the main finding.
+- With a tooltip, Tab focuses the plot. Arrow keys inspect points by series, Home and End jump to the first and last, and Escape closes the tooltip. Screen readers announce the formatted values.
 - Clickable legend entries are buttons that work with the keyboard and report their pressed state.
 - The entrance animation is skipped for people who prefer reduced motion, and the loading state is announced.
 
 You need to:
 
 - Add a short text summary or a data table when exact values matter. The plot is one image to a screen reader.
-- Give people another way to do anything that needs a pointer: the tooltip, zoom, and clicks on points.
+- Offer keyboard controls for zooming and selecting points if your app uses those actions.
 - Use `symbol` or labels as well as color to tell groups apart, and state bubble sizes in text.
 
 ## API reference

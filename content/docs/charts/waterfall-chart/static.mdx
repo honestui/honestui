@@ -97,7 +97,9 @@ Gray bars hold the space while data arrives.
 
 ## Accessibility
 
-By default a screen reader hears the number of steps, the first and last step names, and the final total. The tooltip needs a pointer, so print values or add a table. Choose colors that differ in lightness, because some people cannot tell red from green.
+By default a screen reader hears the number of steps, the first and last step names, and the final total. Print values or add a table when readers need to compare multiple steps. Choose colors that differ in lightness, because some people cannot tell red from green.
+
+With a tooltip, Tab focuses the plot. Use the arrow keys to inspect values, Home and End to jump to the first and last, and Escape to close the tooltip. Screen readers announce the formatted value.
 
 ## API reference
 
@@ -142,7 +144,7 @@ By default a screen reader hears the number of steps, the first and last step na
 <ApiHeading>Bars</ApiHeading>
 
 <ApiTable>
-  <ApiRow name="radius" type="number" default="2">
+  <ApiRow name="radius" type="number" default="3">
     Corner radius in pixels.
   </ApiRow>
   <ApiRow name="width" type="number" default="0.6">

@@ -48,22 +48,22 @@ const PEAK = chartData.reduce(
 
 export function GridBarChart() {
   return (
-    <div className="flex h-full w-full flex-col p-4">
-      <div className="flex flex-row justify-between">
-        <div className="flex flex-row">
+    <div className="@container flex h-full w-full flex-col p-4">
+      <div className="flex flex-col gap-3 @md:flex-row @md:justify-between">
+        <div className="flex justify-between @md:justify-start">
           <div className="flex flex-col gap-2">
-            <span className="text-muted-foreground font-mono text-xs">{"[Σ] Total"}</span>
-            <span className="text-primary font-mono text-3xl tracking-tighter">
+            <span className="text-muted-foreground font-mono text-[10px] @md:text-xs">{"[Σ] Total"}</span>
+            <span className="text-primary font-mono text-xl whitespace-nowrap @md:text-3xl tracking-tighter">
               {TOTAL.toLocaleString()}
             </span>
           </div>
-          <hr className="mx-4 h-full border-l border-dashed" />
+          <hr className="mx-2 h-full @md:mx-4 border-l border-dashed" />
           <div className="flex flex-col gap-2">
-            <span className="text-muted-foreground font-mono text-xs">{"[⬆] Peak"}</span>
-            <span className="text-primary font-mono text-3xl tracking-tighter">{PEAK.hour}</span>
+            <span className="text-muted-foreground font-mono text-[10px] @md:text-xs">{"[⬆] Peak"}</span>
+            <span className="text-primary font-mono text-xl whitespace-nowrap @md:text-3xl tracking-tighter">{PEAK.hour}</span>
           </div>
         </div>
-        <div className="flex flex-col justify-end gap-1">
+        <div className="flex flex-wrap gap-x-4 gap-y-1 @md:flex-col @md:justify-end">
           <span className="text-muted-foreground font-mono text-[10px]">
             {"// CELL: "}
             <span className="text-primary">24H</span>
@@ -75,7 +75,7 @@ export function GridBarChart() {
         </div>
       </div>
 
-      <hr className="my-4 border-t border-dashed" />
+      <hr className="my-3 border-t border-dashed" />
 
       <div className="min-h-0 w-full flex-1">
         <BarChart

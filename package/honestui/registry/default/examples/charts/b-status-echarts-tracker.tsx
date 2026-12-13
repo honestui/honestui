@@ -29,7 +29,7 @@ export function StatusTracker() {
       {services.map(({ name, uptime, data }) => (
         <div key={name} className="flex flex-col gap-3">
           <div className="flex items-baseline justify-between">
-            <span className="text-primary text-sm font-medium tracking-tight">{name}</span>
+            <span className="text-primary text-sm font-semibold tracking-tight">{name}</span>
             <span className="text-primary text-xl font-semibold tracking-tight tabular-nums">
               {uptime}
               <span className="text-muted-foreground ml-0.5 text-sm font-light">%</span>

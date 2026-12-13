@@ -6,7 +6,7 @@ export default function GridPatternHero() {
   return (
     <section className="relative flex w-full flex-col items-center overflow-hidden rounded-xl border border-border bg-background px-6 py-16 text-center">
       <GridPattern numSquares={24} maxOpacity={0.25} fade="top" className="text-foreground/20" />
-      <h3 className="relative text-3xl font-semibold tracking-tight text-balance text-foreground sm:text-4xl">
+      <h3 className="relative text-3xl font-semibold tracking-[-0.035em] text-balance text-foreground sm:text-4xl">
         Plan the week in one place
       </h3>
       <p className="relative mt-3 max-w-sm text-[15px] leading-6 text-muted-foreground">

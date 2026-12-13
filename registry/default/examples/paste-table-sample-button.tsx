@@ -41,12 +41,12 @@ export function PasteTableSampleButton({
     status === "copied"
       ? "Copied. Paste into the field below."
       : status === "blocked"
-        ? "The browser blocked copying. Paste rows from your own spreadsheet instead."
+        ? "Copy the sample below, then paste it into the field."
         : description
 
   return (
-    <div className="flex flex-col gap-[var(--hui-space-3)] sm:flex-row sm:items-center sm:justify-between sm:gap-[var(--hui-space-5)]">
-      <div className="flex min-w-0 flex-1 flex-col gap-[var(--hui-space-1)]">
+    <div className="flex flex-wrap items-center justify-between gap-3">
+      <div className="flex min-w-0 flex-1 basis-56 flex-col gap-[var(--hui-space-1)]">
         {title && (
           <p className="m-0 text-[var(--hui-color-foreground-base-primary)] [font-size:var(--hui-font-size-regular)] [font-weight:var(--hui-font-weight-medium)] [letter-spacing:var(--hui-letter-spacing-regular)] [line-height:var(--hui-line-height-regular)]">
             {title}
@@ -67,6 +67,16 @@ export function PasteTableSampleButton({
         )}
         Copy sample rows
       </Button>
+      {status === "blocked" && (
+        <textarea
+          readOnly
+          aria-label="Sample rows"
+          value={rows.map((cells) => cells.join("\t")).join("\n")}
+          onFocus={(event) => event.currentTarget.select()}
+          className="w-full rounded-md border bg-background p-3 font-mono text-xs"
+          rows={Math.min(rows.length, 5)}
+        />
+      )}
     </div>
   )
 }

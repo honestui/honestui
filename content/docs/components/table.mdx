@@ -247,7 +247,7 @@ Screen readers have to guess which cells a header describes. The guess fails in 
 
 ## API reference
 
-Each part accepts the props of the element it renders. `Table` also takes `containerClassName`.
+Each part accepts the props of the element it renders. `Table` also accepts `containerClassName` and `containerTabIndex`. The wrapper is keyboard focusable by default. Set `containerTabIndex={-1}` when a parent already handles keyboard scrolling.
 
 | Part | Renders | Notes |
 | --- | --- | --- |

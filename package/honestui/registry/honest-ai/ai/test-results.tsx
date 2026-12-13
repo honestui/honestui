@@ -172,10 +172,11 @@ function TestResults({
   return (
     <section
       aria-labelledby={titleId}
+      data-hui-ai=""
       data-slot="test-results"
       data-running={running || undefined}
       className={cn(
-        "flex w-full min-w-0 flex-col overflow-hidden rounded-[var(--hui-radius-4)] border-[0.5px] border-[var(--hui-color-border-base-primary)] bg-[var(--hui-color-background-base-primary)] text-[var(--hui-color-foreground-base-primary)] shadow-[var(--hui-shadow-feather)]",
+        "flex w-full min-w-0 flex-col overflow-hidden rounded-[var(--hui-radius-4)] border-[0.5px] border-[var(--hui-color-border-base-secondary)] bg-[var(--hui-color-background-panel,var(--hui-color-background-base-primary))] text-[var(--hui-color-foreground-base-primary)] shadow-[var(--hui-shadow-soft)]",
         rowText,
         className
       )}
@@ -189,7 +190,7 @@ function TestResults({
           <div className="min-w-0 flex-1">
             <p
               id={titleId}
-              className={cn("m-0 truncate [font-weight:var(--hui-font-weight-medium)]", rowText)}
+              className={cn("m-0 truncate [font-weight:var(--hui-font-weight-semibold)]", rowText)}
             >
               {title ?? labels.title}
             </p>
@@ -291,14 +292,14 @@ function SuiteRow({
       <Collapsible open={open} onOpenChange={setOpen}>
         <CollapsibleTrigger
           className={cn(
-            "group/suite flex min-h-[var(--hui-space-11)] w-full min-w-0 items-center gap-[var(--hui-space-4)] rounded-none border-0 bg-transparent px-[var(--hui-space-5)] py-[var(--hui-space-3)] text-left text-[var(--hui-color-foreground-base-primary)] outline-none motion-safe:[transition:var(--hui-transition-interactive)] hover:bg-[var(--hui-color-background-base-primary-hover)] focus-visible:outline-offset-[var(--hui-focus-ring-offset-inset)]",
+            "group/suite flex min-h-[var(--hui-space-11)] w-full min-w-0 items-center gap-[var(--hui-space-4)] rounded-none border-0 bg-transparent px-[var(--hui-space-5)] py-[var(--hui-space-3)] text-start text-[var(--hui-color-foreground-base-primary)] outline-none motion-safe:[transition:var(--hui-transition-interactive)] hover:bg-[var(--hui-color-background-base-primary-hover)] focus-visible:outline-offset-[var(--hui-focus-ring-offset-inset)]",
             rowText
           )}
         >
           <Icon strokeWidth={1.5} aria-hidden="true" className={cn("size-4 shrink-0", iconClassName)} />
           <span className="flex min-w-0 flex-1 items-baseline gap-[var(--hui-space-3)]">
             {/* The name keeps its width; the file path gives way first. */}
-            <span className="max-w-full shrink-0 truncate [font-weight:var(--hui-font-weight-medium)]" title={suite.name}>
+            <span className="max-w-full shrink-0 truncate [font-weight:var(--hui-font-weight-semibold)]" title={suite.name}>
               {suite.name}
             </span>
             {suite.file && (
@@ -320,7 +321,7 @@ function SuiteRow({
             className="size-3.5 shrink-0 text-[var(--hui-color-foreground-base-tertiary)] motion-safe:transition-transform motion-safe:duration-200 group-data-panel-open/suite:rotate-180"
           />
         </CollapsibleTrigger>
-        <CollapsiblePanel>
+        <CollapsiblePanel className="text-[var(--hui-color-foreground-base-primary)]">
           <ul
             role="list"
             className="m-0 flex list-none flex-col p-0 pb-[var(--hui-space-3)]"
@@ -391,7 +392,7 @@ function ErrorBlock({ error, labels }: { error: TestError; labels: TestResultsLa
         </dl>
       )}
       {error.stack && (
-        <pre className="m-0 overflow-x-auto border-t-[0.5px] border-[var(--hui-color-border-base-primary)] px-[var(--hui-space-4)] py-[var(--hui-space-3)] text-[var(--hui-color-foreground-base-secondary)]">
+        <pre className="m-0 whitespace-pre-wrap [overflow-wrap:anywhere] border-t-[0.5px] border-[var(--hui-color-border-base-primary)] px-[var(--hui-space-4)] py-[var(--hui-space-3)] text-[var(--hui-color-foreground-base-secondary)]">
           {error.stack}
         </pre>
       )}

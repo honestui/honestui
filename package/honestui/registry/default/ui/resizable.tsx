@@ -66,7 +66,8 @@ function readStoredLayout(key: string | undefined, count: number) {
     if (
       Array.isArray(parsed) &&
       parsed.length === count &&
-      parsed.every((value) => typeof value === "number" && Number.isFinite(value))
+      parsed.every((value) => typeof value === "number" && Number.isFinite(value) && value >= 0) &&
+      parsed.some((value) => value > 0)
     ) {
       return parsed as number[]
     }
@@ -367,6 +368,7 @@ function ResizablePanel({
       id={id}
       data-slot="resizable-panel"
       data-collapsed={collapsed ? "" : undefined}
+      inert={size === 0 || undefined}
       className={cn("min-h-0 min-w-0 overflow-hidden", className)}
       style={{ flexGrow: grow, flexShrink: 1, flexBasis: 0, ...style }}
       {...props}
@@ -396,6 +398,8 @@ function ResizableHandle({
     useResizableGroup()
   const [element, setElement] = React.useState<HTMLDivElement | null>(null)
   const [dragging, setDraggingState] = React.useState(false)
+  const finishDrag = React.useRef<(() => void) | null>(null)
+  React.useEffect(() => () => finishDrag.current?.(), [element, orientation, disabled])
   const horizontal = orientation === "horizontal"
 
   // The handle controls the pair of panels around it, found by DOM order.
@@ -416,7 +420,7 @@ function ResizableHandle({
 
   const handleKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
     onKeyDown?.(event)
-    if (event.defaultPrevented || disabled || !before || !after || beforeSize === undefined) return
+    if (event.defaultPrevented || disabled || !before || !after || beforeSize === undefined || finishDrag.current) return
     const step = keyboardStep * (event.shiftKey ? 2 : 1)
     const rtl = isRtl()
     const decreaseKey = horizontal ? (rtl ? "ArrowRight" : "ArrowLeft") : "ArrowUp"
@@ -450,7 +454,7 @@ function ResizableHandle({
 
   const handlePointerDown = (event: React.PointerEvent<HTMLDivElement>) => {
     onPointerDown?.(event)
-    if (event.defaultPrevented || disabled || event.button !== 0 || !element) return
+    if (event.defaultPrevented || disabled || event.button !== 0 || !event.isPrimary || !element || finishDrag.current) return
     const group = element.parentElement
     if (!group || beforeIndex < 0 || !afterId) return
     event.preventDefault()
@@ -468,7 +472,8 @@ function ResizableHandle({
 
     // The cursor and selection lock apply to the whole page during a drag,
     // so it does not flicker or select text as the pointer leaves the handle.
-    const body = document.body
+    const ownerDocument = event.currentTarget.ownerDocument
+    const body = ownerDocument.body
     const previousCursor = body.style.cursor
     const previousSelect = body.style.userSelect
     body.style.cursor = horizontal ? "col-resize" : "row-resize"
@@ -477,19 +482,34 @@ function ResizableHandle({
     setDraggingState(true)
 
     const move = (moveEvent: PointerEvent) => {
+      if (moveEvent.pointerId !== event.pointerId) return
       const current = horizontal ? moveEvent.clientX : moveEvent.clientY
       const delta = ((current - start) / Math.max(1, groupSize)) * 100 * direction
       resizePair(beforeIndex, startSize + delta, base)
     }
-    const end = () => {
+    const cancel = (key: KeyboardEvent) => {
+      if (key.key !== "Escape") return
+      key.preventDefault()
+      resizePair(beforeIndex, startSize, base)
+      end()
+    }
+    const end = (pointer?: PointerEvent) => {
+      if (pointer && pointer.pointerId !== event.pointerId) return
+      finishDrag.current = null
+      ownerDocument.removeEventListener("keydown", cancel)
+      element.removeEventListener("lostpointercapture", end)
       element.removeEventListener("pointermove", move)
       element.removeEventListener("pointerup", end)
       element.removeEventListener("pointercancel", end)
+      if (element.hasPointerCapture(event.pointerId)) element.releasePointerCapture(event.pointerId)
       body.style.cursor = previousCursor
       body.style.userSelect = previousSelect
       setDragging(false)
       setDraggingState(false)
     }
+    finishDrag.current = end
+    ownerDocument.addEventListener("keydown", cancel)
+    element.addEventListener("lostpointercapture", end)
     element.addEventListener("pointermove", move)
     element.addEventListener("pointerup", end)
     element.addEventListener("pointercancel", end)
@@ -536,7 +556,7 @@ function ResizableHandle({
           aria-hidden="true"
           data-slot="resizable-handle-grip"
           className={cn(
-            "z-1 flex items-center justify-center rounded-[var(--hui-radius-1)] border-[0.5px] border-[var(--hui-color-border-field,var(--hui-color-border-base-tertiary))] bg-[var(--hui-color-background-base-primary)] text-[var(--hui-color-foreground-base-secondary)] shadow-[var(--hui-shadow-feather)] [&_svg]:size-2.5",
+            "z-1 flex items-center justify-center rounded-full shadow-[var(--hui-shadow-feather)] border-[0.5px] border-[var(--hui-color-border-field,var(--hui-color-border-base-tertiary))] bg-[var(--hui-color-background-base-primary)] text-[var(--hui-color-foreground-base-secondary)] shadow-[var(--hui-shadow-feather)] [&_svg]:size-2.5",
             horizontal ? "h-6 w-3" : "h-3 w-6"
           )}
         >

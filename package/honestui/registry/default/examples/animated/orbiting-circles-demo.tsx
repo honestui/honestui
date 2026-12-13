@@ -14,13 +14,13 @@ function Chip({ children }: { children: ReactNode }) {
 export default function OrbitingCirclesDemo() {
   return (
     <div className="relative flex h-80 w-full max-w-md items-center justify-center overflow-hidden">
-      <span className="z-10 text-sm font-medium text-foreground">Integrations</span>
+      <span className="z-10 text-sm font-semibold text-foreground">Integrations</span>
       <OrbitingCircles radius={64} duration={18} iconSize={30}>
         <Chip><Code /></Chip>
         <Chip><Terminal /></Chip>
         <Chip><Zap /></Chip>
       </OrbitingCircles>
-      <OrbitingCircles radius={128} duration={30} iconSize={36} reverse>
+      <OrbitingCircles radius={114} duration={30} iconSize={36} reverse>
         <Chip><Cloud /></Chip>
         <Chip><Database /></Chip>
         <Chip><Globe /></Chip>

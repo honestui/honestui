@@ -482,7 +482,11 @@ for (const fixture of fixtures) {
       if (!existing) component.parts.push(part)
       else mergePart(existing, part)
     }
-    references.push(captured.reference)
+    // Base UI briefly appends a word joiner to announce the initial combobox
+    // results. Keep that transient marker out of the exported static example.
+    references.push(fixture.name === "combobox"
+      ? captured.reference.replace(/\u2060(?=<\/div>)/g, "")
+      : captured.reference)
     parityPages.push(...captured.parity)
   }
   components.push(component)

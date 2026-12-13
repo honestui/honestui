@@ -10,6 +10,8 @@ Many records at once, and the page for one of them.
 
 Every document grouped by stage, with who it is waiting on and since when. Above the table, every open document is pinned to its due date on a three-week track, with today as a rule and the late stretch in caution; press a pin to select its row. Select rows by click, shift-click or keyboard, and a dark bar rises from the bottom to move, remind, assign approvers, or archive them, with undo.
 
+On a narrow screen, the timeline opens around today. Browse earlier or later dates without changing the table filters, then choose Today to return.
+
 <BlockPreview name="data-documents-table" />
 
 | Detail | Guidance |
@@ -21,7 +23,7 @@ Every document grouped by stage, with who it is waiting on and since when. Above
 
 ## Approval board
 
-Documents as cards in four stages, each showing its approvers in signing order and how late it is. Drag a card to another stage, or focus it and carry it with the keyboard. A card moves to Approved only once every approver has approved it, and the board says who is still missing.
+Search by document, type, owner or approver. Clear the search to restore all cards. Without a custom creation handler, New document opens a form for a draft and its first approver. The board displays cards in four stages, each showing its approvers in signing order and how late it is. Drag a card to another stage, or focus it and carry it with the keyboard. A card moves to Approved only once every approver has approved it, and the board says who is still missing.
 
 <BlockPreview name="data-approval-board" />
 
@@ -80,8 +82,8 @@ Props you leave out keep the example data. Every block also takes `className`.
   <ApiRow name="me" type='string'>The signed-in person, for "Waiting on me" and "you" in status lines. Defaults to Ines Duarte.</ApiRow>
   <ApiRow name="reviewLimit" type='number'>Most cards In review should hold at once. Defaults to 4.</ApiRow>
   <ApiRow name="today" type='string'>The ISO date treated as today, for lateness and relative times.</ApiRow>
-  <ApiRow name="onCardsChange" type='(cards: BoardCard[]) => void'>Called after a card moves or a move is undone, with every card in its new place.</ApiRow>
-  <ApiRow name="onRemind" type='(card: BoardCard, person: string) => void'>Called when a reminder is sent from a card's menu or from a refused move.</ApiRow>
+  <ApiRow name="onCardsChange" type='(cards: BoardCard[]) => void | Promise<void>'>Save the full board after creating a draft, dropping a card, undoing a move or recording a reminder. Keyboard previews stay local. Reject a move to restore its previous position.</ApiRow>
+  <ApiRow name="onRemind" type='(card: BoardCard, person: string) => void | Promise<void>'>Send a reminder from the menu or a refused move. Reject to leave the reminder available.</ApiRow>
   <ApiRow name="onNewDocument" type='() => void'>Called by the New document button and the add button on Draft.</ApiRow>
   <ApiRow name="className" type='string'>Classes for the section.</ApiRow>
 </ApiTable>

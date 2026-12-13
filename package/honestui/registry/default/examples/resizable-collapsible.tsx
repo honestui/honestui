@@ -21,7 +21,7 @@ export default function ResizableCollapsible() {
     <ResizablePanelGroup
       orientation="horizontal"
       autoSaveId="resizable-collapsible-example"
-      className="h-72 w-full max-w-2xl rounded-[var(--hui-radius-3)] border-[0.5px] border-[var(--hui-color-border-base-primary)]"
+      className="h-72 w-full max-w-2xl rounded-[var(--hui-radius-3)] bg-background shadow-[var(--hui-shadow-soft)] border-[0.5px] border-[var(--hui-color-border-base-primary)]"
     >
       <ResizablePanel
         id="channels-sidebar"
@@ -34,11 +34,11 @@ export default function ResizableCollapsible() {
         onCollapse={() => setCollapsed(true)}
         onExpand={() => setCollapsed(false)}
       >
-        <nav aria-label="Channels" className="flex h-full flex-col gap-[var(--hui-space-1)] p-[var(--hui-space-3)]">
+        <nav aria-label="Channels" className="flex h-full flex-col overflow-auto gap-[var(--hui-space-1)] p-[var(--hui-space-3)]">
           {channels.map((channel) => (
             <span
               key={channel}
-              className="truncate text-[var(--hui-color-foreground-base-primary)] [font-size:var(--hui-font-size-control,13px)]"
+              className="wrap-anywhere text-[var(--hui-color-foreground-base-primary)] [font-size:var(--hui-font-size-control,13px)]"
             >
               # {channel}
             </span>
@@ -47,7 +47,7 @@ export default function ResizableCollapsible() {
       </ResizablePanel>
       <ResizableHandle withHandle aria-label="Resize channel list" />
       <ResizablePanel defaultSize={72} minSize={40}>
-        <div className="flex h-full flex-col gap-[var(--hui-space-3)] p-[var(--hui-space-3)]">
+        <div className="flex h-full flex-col overflow-auto gap-[var(--hui-space-3)] p-[var(--hui-space-3)]">
           <Button
             variant="ghost"
             size="sm"

@@ -160,7 +160,7 @@ export function ShowcaseDragGallery({
   // A small label that follows the pointer over the rail, on a mouse.
   const cursorRef = React.useRef<HTMLSpanElement>(null)
   const [cursor, setCursor] = React.useState(false)
-  const [edges, setEdges] = React.useState({ start: true, end: false })
+  const [edges, setEdges] = React.useState({ start: true, end: false, first: 1, last: 1 })
   const [dragging, setDragging] = React.useState(false)
   const drag = React.useRef({ x: 0, left: 0, moved: false, id: -1 })
 
@@ -168,22 +168,42 @@ export function ShowcaseDragGallery({
     const rail = railRef.current
     if (!rail) return
     const max = rail.scrollWidth - rail.clientWidth
-    const progress = max > 0 ? rail.scrollLeft / max : 0
+    const offset = Math.min(max, Math.abs(rail.scrollLeft))
+    const progress = max > 0 ? offset / max : 0
+    const rtl = getComputedStyle(rail).direction === "rtl"
     const bar = barRef.current
     if (bar) {
       // The bar is as wide as the share of the rail in view, and travels.
-      const share = rail.scrollWidth > 0 ? Math.min(rail.clientWidth / rail.scrollWidth, 1) : 1
+      const share = rail.clientWidth > 0 ? Math.min(rail.clientWidth / rail.scrollWidth, 1) : 1
       bar.style.width = `${share * 100}%`
-      bar.style.transform = `translateX(${progress * (1 / share - 1) * 100}%)`
+      bar.style.transform = `translateX(${(rtl ? -1 : 1) * progress * (1 / share - 1) * 100}%)`
     }
-    setEdges({ start: rail.scrollLeft < 2, end: rail.scrollLeft > max - 2 })
+    const box = rail.getBoundingClientRect()
+    let first = 0
+    let last = 0
+    Array.from(rail.children).forEach((card, index) => {
+      const bounds = card.getBoundingClientRect()
+      const center = (bounds.left + bounds.right) / 2
+      if (center >= box.left && center <= box.right) {
+        first ||= index + 1
+        last = index + 1
+      }
+    })
+    const start = offset < 2
+    const end = offset > max - 2
+    setEdges((old) => old.start === start && old.end === end && old.first === first && old.last === last
+      ? old : { start, end, first, last })
   }, [])
 
   React.useEffect(() => {
     measure()
-    window.addEventListener("resize", measure)
-    return () => window.removeEventListener("resize", measure)
-  }, [measure])
+    const rail = railRef.current
+    if (!rail) return
+    const observer = new ResizeObserver(measure)
+    observer.observe(rail)
+    if (rail.firstElementChild) observer.observe(rail.firstElementChild)
+    return () => observer.disconnect()
+  }, [measure, projects.length])
 
   const step = (direction: 1 | -1) => {
     const rail = railRef.current
@@ -191,7 +211,8 @@ export function ShowcaseDragGallery({
     if (!rail || !card) return
     const gap = parseFloat(getComputedStyle(rail).columnGap) || 0
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches
-    rail.scrollBy({ left: direction * (card.offsetWidth + gap), behavior: reduce ? "auto" : "smooth" })
+    const sign = getComputedStyle(rail).direction === "rtl" ? -1 : 1
+    rail.scrollBy({ left: sign * direction * (card.offsetWidth + gap), behavior: reduce ? "auto" : "smooth" })
   }
 
   const onPointerDown = (event: React.PointerEvent<HTMLUListElement>) => {
@@ -211,6 +232,11 @@ export function ShowcaseDragGallery({
     }
     const state = drag.current
     if (state.id !== event.pointerId) return
+    if (!(event.buttons & 1)) {
+      state.id = -1
+      setDragging(false)
+      return
+    }
     const dx = event.clientX - state.x
     if (!state.moved && Math.abs(dx) > 5) {
       state.moved = true
@@ -234,7 +260,11 @@ export function ShowcaseDragGallery({
             <MarketingHeading id={titleId}>{title}</MarketingHeading>
             {description && <p className="mkt-lead mt-4">{description}</p>}
           </div>
-          <div className="flex items-center">
+          <div className="flex items-center gap-4">
+            <span role="status" aria-atomic="true" className="mkt-meta tabular-nums">
+              <span className="sr-only">Projects </span>
+              {edges.first === edges.last ? edges.first : `${edges.first}–${edges.last}`} of {projects.length}
+            </span>
             <div className="flex gap-2">
               <Button
                 variant="outline"
@@ -243,7 +273,7 @@ export function ShowcaseDragGallery({
                 disabled={edges.start}
                 onClick={() => step(-1)}
               >
-                <ArrowLeftIcon aria-hidden="true" />
+                <ArrowLeftIcon aria-hidden="true" className="rtl:rotate-180" />
               </Button>
               <Button
                 variant="outline"
@@ -252,7 +282,7 @@ export function ShowcaseDragGallery({
                 disabled={edges.end}
                 onClick={() => step(1)}
               >
-                <ArrowRightIcon aria-hidden="true" />
+                <ArrowRightIcon aria-hidden="true" className="rtl:rotate-180" />
               </Button>
             </div>
           </div>
@@ -272,6 +302,7 @@ export function ShowcaseDragGallery({
         onPointerMove={onPointerMove}
         onPointerUp={endDrag}
         onPointerCancel={endDrag}
+        onLostPointerCapture={endDrag}
         onPointerEnter={(event) => {
           if (event.pointerType !== "mouse" || !window.matchMedia("(hover: hover) and (min-width: 48rem)").matches) return
           const label = cursorRef.current
@@ -280,20 +311,21 @@ export function ShowcaseDragGallery({
         }}
         onPointerLeave={() => setCursor(false)}
         onKeyDown={(event) => {
-          // Arrow keys step from card to card.
-          if (event.key !== "ArrowRight" && event.key !== "ArrowLeft") return
-          const links = Array.from(event.currentTarget.querySelectorAll<HTMLAnchorElement>("li > a"))
-          const at = links.indexOf(document.activeElement as HTMLAnchorElement)
+          if (event.altKey || event.ctrlKey || event.metaKey) return
+          const rail = event.currentTarget
+          const links = Array.from(rail.querySelectorAll<HTMLAnchorElement>("li > a"))
+          const at = links.indexOf(rail.ownerDocument.activeElement as HTMLAnchorElement)
           if (at < 0) return
-          const next = links[at + (event.key === "ArrowRight" ? 1 : -1)]
-          if (next) {
-            event.preventDefault()
-            next.focus()
-          }
+          const forward = getComputedStyle(rail).direction === "rtl" ? "ArrowLeft" : "ArrowRight"
+          if (!["ArrowLeft", "ArrowRight", "Home", "End"].includes(event.key)) return
+          event.preventDefault()
+          const index = event.key === "Home" ? 0 : event.key === "End" ? links.length - 1
+            : at + (event.key === forward ? 1 : -1)
+          links[index]?.focus({ preventScroll: true })
         }}
         onClickCapture={(event) => {
           // A drag that ends on a link is not a click on it.
-          if (drag.current.moved) {
+          if (event.detail > 0 && drag.current.moved) {
             event.preventDefault()
             event.stopPropagation()
             drag.current.moved = false
@@ -352,34 +384,42 @@ export function ShowcaseDragGallery({
           aria-hidden="true"
           onPointerDown={(event) => {
             const rail = railRef.current
-            if (!rail || event.button !== 0) return
+            if (!rail || event.button !== 0 || !event.isPrimary) return
             const track = event.currentTarget
             track.setPointerCapture(event.pointerId)
             const to = (clientX: number) => {
               const box = track.getBoundingClientRect()
               const share = Math.min(rail.clientWidth / rail.scrollWidth, 1)
-              const x = (clientX - box.left) / box.width - share / 2
+              if (!box.width) return
+              const rtl = getComputedStyle(rail).direction === "rtl"
+              const position = (clientX - box.left) / box.width
+              const x = (rtl ? -1 : 1) * ((rtl ? 1 - position : position) - share / 2)
               rail.scrollLeft = (x / Math.max(1 - share, 0.0001)) * (rail.scrollWidth - rail.clientWidth)
             }
             setDragging(true)
             to(event.clientX)
-            const move = (e: PointerEvent) => to(e.clientX)
-            const up = () => {
+            const move = (e: PointerEvent) => {
+              if (e.pointerId === event.pointerId) to(e.clientX)
+            }
+            const up = (e: PointerEvent) => {
+              if (e.pointerId !== event.pointerId) return
               setDragging(false)
               track.removeEventListener("pointermove", move)
               track.removeEventListener("pointerup", up)
               track.removeEventListener("pointercancel", up)
+              track.removeEventListener("lostpointercapture", up)
             }
             track.addEventListener("pointermove", move)
             track.addEventListener("pointerup", up)
             track.addEventListener("pointercancel", up)
+            track.addEventListener("lostpointercapture", up)
           }}
           className="group/bar relative mt-6 flex h-6 cursor-ew-resize touch-none items-center"
         >
           <span className="relative block h-px w-full bg-(--mkt-line-strong)">
             <span
               ref={barRef}
-              className="absolute -top-px left-0 block h-[3px] w-1/4 rounded-full bg-(--mkt-ink) motion-safe:transition-[height,top] motion-safe:duration-200 motion-safe:ease-(--mkt-ease) group-hover/bar:-top-0.5 group-hover/bar:h-[5px]"
+              className="absolute -top-px start-0 block h-[3px] w-1/4 rounded-full bg-(--mkt-ink) motion-safe:transition-[height,top] motion-safe:duration-200 motion-safe:ease-(--mkt-ease) group-hover/bar:-top-0.5 group-hover/bar:h-[5px]"
             />
           </span>
         </div>

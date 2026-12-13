@@ -36,7 +36,7 @@ export function MeetingHeatmap() {
   return (
     <div className="flex h-full w-full flex-col p-4">
       <div aria-live="polite" className="mb-4 flex items-center justify-between gap-4">
-        <span className="text-primary text-xl font-medium tracking-tight sm:text-3xl">
+        <span className="text-primary text-xl font-semibold tracking-tight sm:text-3xl">
           {DAY_NAMES[slot.day]} at {slot.hour}:00
         </span>
         <span className="flex shrink-0 items-center gap-1.5 rounded-full bg-lime-100 px-3 py-1 text-xs font-medium text-lime-900 tabular-nums dark:bg-lime-950 dark:text-lime-200">

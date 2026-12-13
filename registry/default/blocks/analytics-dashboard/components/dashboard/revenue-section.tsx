@@ -49,6 +49,7 @@ export function RevenueSection() {
         </div>
         <ToggleGroup
           aria-label="Revenue metric"
+          className="grid! w-full! grid-cols-2 sm:flex! sm:w-auto!"
           value={[metric]}
           onValueChange={(groupValue: unknown[]) => {
             const next = groupValue[0];
@@ -61,7 +62,7 @@ export function RevenueSection() {
             <Toggle
               key={option.key}
               value={option.key}
-              className="px-1"
+              className="w-full px-1 sm:w-auto"
               aria-label={option.label}
             >
               <span className="px-2">{option.label}</span>

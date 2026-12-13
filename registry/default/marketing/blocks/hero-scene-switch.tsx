@@ -81,8 +81,8 @@ const DEFAULT_ACTIONS: MarketingAction[] = [
 
 function SignoffScene() {
   return (
-    <div className="grid h-full @3xl:grid-cols-[24rem_minmax(0,1fr)]">
-      <div className="h-full border-(--mkt-line) @3xl:border-e">
+    <div className="grid h-full grid-cols-1 grid-rows-1 @3xl:grid-cols-[24rem_minmax(0,1fr)]">
+      <div className="h-full min-w-0 border-(--mkt-line) @3xl:border-e">
         <ApprovalPanelScene />
       </div>
       <div className="hidden min-h-0 flex-col bg-(--mkt-frame-inset) @3xl:flex">
@@ -114,10 +114,13 @@ function DraftScene() {
         <span className="truncate [font-weight:500]">Returns policy, EU</span>
         <SceneStatus status="draft" label="Draft" className="hidden @md:inline-flex" />
         <span className="ms-auto flex items-center gap-3">
-          <SceneButton tone="solid">Request approval</SceneButton>
+          <SceneButton tone="solid">
+            <span className="hidden @sm:inline">Request approval</span>
+            <span className="@sm:hidden">Request</span>
+          </SceneButton>
         </span>
       </SceneBar>
-      <div className="grid min-h-0 flex-1 @2xl:grid-cols-[14rem_minmax(0,1fr)]">
+      <div className="grid min-h-0 min-w-0 flex-1 grid-cols-1 @2xl:grid-cols-[14rem_minmax(0,1fr)]">
         <div className="hidden border-e border-(--mkt-line) bg-(--mkt-frame-inset) p-3 @2xl:block">
           {VERSIONS.map((version, index) => (
             <div
@@ -137,12 +140,12 @@ function DraftScene() {
             </div>
           ))}
         </div>
-        <div className="mx-auto w-full max-w-[40rem] px-6 py-7 @2xl:px-10 @2xl:py-9">
+        <div className="mx-auto w-full min-w-0 max-w-[40rem] px-4 py-5 @sm:px-6 @sm:py-7 @2xl:px-10 @2xl:py-9">
           <p className="m-0 text-[1.5rem] leading-8 tracking-[-0.024em] [font-weight:500]">
             Return window
           </p>
           <SceneMeta className="mt-1.5 block">2 changes since version 3, by Jonas and Tomás</SceneMeta>
-          <div className="mt-4 flex flex-col gap-3.5 text-[1rem] leading-[1.7]">
+          <div className="mt-4 flex flex-col gap-3.5 text-[0.9375rem] leading-[1.55] @sm:text-[1rem] @sm:leading-[1.7]">
             <p className="m-0">
               Customers can return unworn items within <SceneChange from="30" to="45" /> days of
               delivery. The window starts on the day the parcel is signed for.
@@ -241,7 +244,8 @@ export function HeroSceneSwitch({
 }: HeroSceneSwitchProps) {
   const titleId = React.useId()
   const reduce = usePrefersReducedMotion()
-  const [active, setActive] = React.useState(0)
+  const [selected, setActive] = React.useState(0)
+  const active = Math.min(selected, Math.max(0, views.length - 1))
   const [previous, setPrevious] = React.useState<number | null>(null)
   const [stopped, setStopped] = React.useState(false)
   const bar = React.useRef<HTMLSpanElement>(null)
@@ -252,14 +256,25 @@ export function HeroSceneSwitch({
     setActive(index)
   }
 
-  const running = !stopped && !reduce
-  useAutoAdvance(views.length, interval, running, () => select((active + 1) % views.length), bar)
+  const stage = React.useRef<HTMLDivElement>(null)
+  const [visible, setVisible] = React.useState(false)
+  React.useEffect(() => {
+    const element = stage.current
+    if (!element) return
+    const observer = new IntersectionObserver(([entry]) => setVisible(entry.isIntersecting))
+    observer.observe(element)
+    return () => observer.disconnect()
+  }, [views.length])
+
+  const running = views.length > 1 && !stopped && !reduce && interval > 0
+  useAutoAdvance(views.length, interval, running && visible, () => select((active + 1) % views.length), bar)
 
   const stop = () => {
     if (!stopped) setStopped(true)
   }
 
   const view = views[active]
+  if (!view) return null
 
   return (
     <MarketingSection
@@ -326,7 +341,7 @@ export function HeroSceneSwitch({
         style={{ "--mkt-step": 2 } as React.CSSProperties}
       >
         <ProductStage className="px-3.5 pt-4 sm:px-8 sm:pt-7 lg:px-[max(3rem,calc((100%-min(100vw-2*var(--mkt-gutter),var(--mkt-width)))/2))] lg:pt-9">
-          <div className="mx-auto flex flex-col gap-x-6 gap-y-3 sm:flex-row sm:items-end">
+          <div ref={stage} className="mx-auto flex flex-col gap-x-6 gap-y-3 lg:flex-row lg:items-end">
             <div className="flex min-w-0 items-end gap-2">
               <div
                 className="relative z-1 min-w-0 flex-1 sm:flex-none"
@@ -340,20 +355,20 @@ export function HeroSceneSwitch({
                     stop()
                     select(value as number)
                   }}
-                  className="w-full [--tabs-trigger-font-size:0.9375rem] [--tabs-trigger-height:2.875rem] [--tabs-trigger-padding-inline:1.25rem] sm:w-auto"
+                  className="w-full [--tabs-trigger-font-size:0.9375rem] [--tabs-trigger-height:2.875rem] [--tabs-trigger-padding-inline:0.25rem] sm:[--tabs-trigger-padding-inline:1rem] sm:w-auto"
                 >
                   {/* Folder tabs: the selected one is the frame's own surface, and slides. */}
                   <TabsList
                     variant="plain"
                     aria-label="Product view"
-                    className="justify-start gap-0.5 sm:w-auto"
+                    className="w-full! justify-start gap-0.5 sm:w-auto!"
                     indicatorClassName="z-0 rounded-t-(--mkt-radius-frame) bg-(--mkt-frame) data-[orientation=horizontal]:h-[calc(var(--active-tab-height,0px)+1px)] data-[orientation=horizontal]:[translate:var(--active-tab-left,0px)_var(--active-tab-top,0px)] motion-safe:duration-500 motion-safe:ease-(--mkt-ease)"
                   >
                     {views.map((item, index) => (
                       <TabsTab
                         key={item.label}
                         value={index}
-                        className="relative flex-1 rounded-t-(--mkt-radius-frame)! rounded-b-none! border-b-0! text-(--mkt-ink-soft) hover:bg-[color-mix(in_oklch,var(--mkt-frame)_45%,transparent)] data-active:bg-transparent data-active:text-(--mkt-ink) sm:min-w-[8.5rem] sm:flex-none"
+                        className="relative min-w-0 flex-1! px-1! max-sm:text-[0.8125rem]! sm:px-3! rounded-t-(--mkt-radius-frame)! rounded-b-none! border-b-0! text-(--mkt-ink-soft) hover:bg-[color-mix(in_oklch,var(--mkt-frame)_45%,transparent)] data-active:bg-transparent data-active:text-(--mkt-ink) sm:min-w-[7rem] sm:flex-none"
                       >
                         {item.label}
                         {index === active && running && (
@@ -374,12 +389,12 @@ export function HeroSceneSwitch({
                   </TabsList>
                 </Tabs>
               </div>
-              {!reduce && views.length > 1 && (
+              {!reduce && interval > 0 && views.length > 1 && (
                 <button
                   type="button"
                   onClick={() => setStopped((value) => !value)}
                   aria-label={running ? "Pause the views" : "Play the views"}
-                  className="mb-1 inline-flex size-10 shrink-0 cursor-pointer items-center justify-center rounded-full border-0 bg-transparent text-(--mkt-ink-soft) outline-none hover:bg-(--mkt-line) hover:text-(--mkt-ink) focus-visible:[outline:var(--hui-focus-ring)] active:motion-safe:scale-95 motion-safe:transition-[background-color,color,scale] motion-safe:duration-150 motion-safe:ease-(--mkt-ease)"
+                  className="mb-1 inline-flex size-8 sm:size-10 shrink-0 cursor-pointer items-center justify-center rounded-full border-0 bg-transparent text-(--mkt-ink-soft) outline-none hover:bg-(--mkt-line) hover:text-(--mkt-ink) focus-visible:[outline:var(--hui-focus-ring)] active:motion-safe:scale-95 motion-safe:transition-[background-color,color,scale] motion-safe:duration-150 motion-safe:ease-(--mkt-ease)"
                 >
                   {running ? (
                     <PauseIcon aria-hidden="true" className="size-4" strokeWidth={1.75} />
@@ -391,8 +406,8 @@ export function HeroSceneSwitch({
             </div>
             <p
               key={active}
-              aria-live="polite"
-              className="mkt-swap mkt-meta order-first min-h-[1.3125rem] sm:order-none sm:ms-auto sm:mb-3 sm:max-w-[32rem] sm:text-end"
+              aria-live={running ? "off" : "polite"}
+              className="mkt-swap mkt-meta order-first min-h-[1.3125rem] lg:order-none lg:ms-auto lg:mb-3 lg:max-w-[32rem] lg:text-end"
             >
               {view.description}
             </p>
@@ -402,12 +417,12 @@ export function HeroSceneSwitch({
             label={view.sceneLabel}
             className="relative mx-auto h-[28rem] rounded-tl-none rounded-b-none sm:h-[32rem] lg:h-[35rem]"
           >
-            <div className="grid h-full">
+            <div className="grid h-full grid-cols-1 grid-rows-1">
               {views.map((item, index) => (
                 <div
                   key={item.label}
                   className={cn(
-                    "h-full min-h-0 [grid-area:1/1] motion-safe:transition-opacity motion-safe:duration-500 motion-safe:ease-(--mkt-ease)",
+                    "h-full min-h-0 min-w-0 [grid-area:1/1] motion-safe:transition-opacity motion-safe:duration-500 motion-safe:ease-(--mkt-ease)",
                     index === active ? "opacity-100" : "pointer-events-none opacity-0"
                   )}
                 >
