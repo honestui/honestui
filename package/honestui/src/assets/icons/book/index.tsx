@@ -35,6 +35,12 @@ export { BookmarkMinus, BookmarkMinusMetadata, type BookmarkMinusProps } from '.
 export { BookmarkPlus, BookmarkPlusMetadata, type BookmarkPlusProps } from './bookmark-plus';
 export { BookmarkX, BookmarkXMetadata, type BookmarkXProps } from './bookmark-x';
 export { Bookmark, BookmarkMetadata, type BookmarkProps } from './bookmark';
+export { BookmarkBroken, BookmarkBrokenMetadata, type BookmarkBrokenProps } from './bookmark_broken';
+export { BookmarkBubble, BookmarkBubbleMetadata, type BookmarkBubbleProps } from './bookmark_bubble';
+export { BookmarkDuotone, BookmarkDuotoneMetadata, type BookmarkDuotoneProps } from './bookmark_duotone';
+export { BookmarkPixel, BookmarkPixelMetadata, type BookmarkPixelProps } from './bookmark_pixel';
+export { BookmarkSharp, BookmarkSharpMetadata, type BookmarkSharpProps } from './bookmark_sharp';
+export { BookmarkStencil, BookmarkStencilMetadata, type BookmarkStencilProps } from './bookmark_stencil';
 export { LibraryBig, LibraryBigMetadata, type LibraryBigProps } from './library-big';
 export { Library, LibraryMetadata, type LibraryProps } from './library';
 export { NotebookPen, NotebookPenMetadata, type NotebookPenProps } from './notebook-pen';
@@ -48,3 +54,4 @@ export { Save2Filled, Save2FilledMetadata, type Save2FilledProps } from './save-
 export { SaveAddFilled, SaveAddFilledMetadata, type SaveAddFilledProps } from './save-add_filled';
 export { SaveMinusFilled, SaveMinusFilledMetadata, type SaveMinusFilledProps } from './save-minus_filled';
 export { SaveRemoveFilled, SaveRemoveFilledMetadata, type SaveRemoveFilledProps } from './save-remove_filled';
+export * from './variations';

@@ -40,3 +40,4 @@ export { Salad, SaladMetadata, type SaladProps } from './salad';
 export { Sandwich, SandwichMetadata, type SandwichProps } from './sandwich';
 export { SpoonDoodle, SpoonDoodleMetadata, type SpoonDoodleProps } from './spoon_doodle';
 export { WaterDoodle, WaterDoodleMetadata, type WaterDoodleProps } from './water_doodle';
+export * from './variations';

@@ -21,3 +21,4 @@ export { ChartNoAxesGantt, ChartNoAxesGanttMetadata, type ChartNoAxesGanttProps 
 export { ChartPie, ChartPieMetadata, type ChartPieProps } from './chart-pie';
 export { ChartScatter, ChartScatterMetadata, type ChartScatterProps } from './chart-scatter';
 export { ChartSpline, ChartSplineMetadata, type ChartSplineProps } from './chart-spline';
+export * from './variations';

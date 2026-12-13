@@ -191,3 +191,4 @@ export { WalletFilled, WalletFilledMetadata, type WalletFilledProps } from './wa
 export { WalletRounded, WalletRoundedMetadata, type WalletRoundedProps } from './wallet_rounded';
 export { WonDoodle, WonDoodleMetadata, type WonDoodleProps } from './won_doodle';
 export { YenDoodle, YenDoodleMetadata, type YenDoodleProps } from './yen_doodle';
+export * from './variations';

@@ -42,6 +42,13 @@ export { FolderTree, FolderTreeMetadata, type FolderTreeProps } from './folder-t
 export { FolderUp, FolderUpMetadata, type FolderUpProps } from './folder-up';
 export { FolderX, FolderXMetadata, type FolderXProps } from './folder-x';
 export { Folder, FolderMetadata, type FolderProps } from './folder';
+export { FolderBroken, FolderBrokenMetadata, type FolderBrokenProps } from './folder_broken';
+export { FolderBubble, FolderBubbleMetadata, type FolderBubbleProps } from './folder_bubble';
+export { FolderDuotone, FolderDuotoneMetadata, type FolderDuotoneProps } from './folder_duotone';
+export { FolderPixel, FolderPixelMetadata, type FolderPixelProps } from './folder_pixel';
+export { FolderSharp, FolderSharpMetadata, type FolderSharpProps } from './folder_sharp';
+export { FolderStencil, FolderStencilMetadata, type FolderStencilProps } from './folder_stencil';
 export { FolderFilled, FolderFilledMetadata, type FolderFilledProps } from './folder_filled';
 export { FolderRounded, FolderRoundedMetadata, type FolderRoundedProps } from './folder_rounded';
 export { Folders, FoldersMetadata, type FoldersProps } from './folders';
+export * from './variations';

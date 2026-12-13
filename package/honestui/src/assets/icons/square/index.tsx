@@ -73,3 +73,4 @@ export { SquaresSubtract, SquaresSubtractMetadata, type SquaresSubtractProps } f
 export { SquaresUnite, SquaresUniteMetadata, type SquaresUniteProps } from './squares-unite';
 export { SquircleDashed, SquircleDashedMetadata, type SquircleDashedProps } from './squircle-dashed';
 export { Squircle, SquircleMetadata, type SquircleProps } from './squircle';
+export * from './variations';

@@ -5,6 +5,12 @@ export { BellOff, BellOffMetadata, type BellOffProps } from './bell-off';
 export { BellPlus, BellPlusMetadata, type BellPlusProps } from './bell-plus';
 export { BellRing, BellRingMetadata, type BellRingProps } from './bell-ring';
 export { Bell, BellMetadata, type BellProps } from './bell';
+export { BellBroken, BellBrokenMetadata, type BellBrokenProps } from './bell_broken';
+export { BellBubble, BellBubbleMetadata, type BellBubbleProps } from './bell_bubble';
+export { BellDuotone, BellDuotoneMetadata, type BellDuotoneProps } from './bell_duotone';
+export { BellPixel, BellPixelMetadata, type BellPixelProps } from './bell_pixel';
+export { BellSharp, BellSharpMetadata, type BellSharpProps } from './bell_sharp';
+export { BellStencil, BellStencilMetadata, type BellStencilProps } from './bell_stencil';
 export { EthernetPort, EthernetPortMetadata, type EthernetPortProps } from './ethernet-port';
 export { LampChargeFilled, LampChargeFilledMetadata, type LampChargeFilledProps } from './lamp-charge_filled';
 export { LampChargeRounded, LampChargeRoundedMetadata, type LampChargeRoundedProps } from './lamp-charge_rounded';
@@ -23,3 +29,4 @@ export { NotificationStatusFilled, NotificationStatusFilledMetadata, type Notifi
 export { NotificationStatusRounded, NotificationStatusRoundedMetadata, type NotificationStatusRoundedProps } from './notification-status_rounded';
 export { NotificationFilled, NotificationFilledMetadata, type NotificationFilledProps } from './notification_filled';
 export { NotificationRounded, NotificationRoundedMetadata, type NotificationRoundedProps } from './notification_rounded';
+export * from './variations';

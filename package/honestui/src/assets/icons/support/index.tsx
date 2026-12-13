@@ -48,3 +48,4 @@ export { Support24Filled, Support24FilledMetadata, type Support24FilledProps } f
 export { SupportRounded, SupportRoundedMetadata, type SupportRoundedProps } from './support_rounded';
 export { UnlimitedFilled, UnlimitedFilledMetadata, type UnlimitedFilledProps } from './unlimited_filled';
 export { UnlimitedRounded, UnlimitedRoundedMetadata, type UnlimitedRoundedProps } from './unlimited_rounded';
+export * from './variations';

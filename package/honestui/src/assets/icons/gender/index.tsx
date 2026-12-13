@@ -22,3 +22,4 @@ export { Transgender2Doodle, Transgender2DoodleMetadata, type Transgender2Doodle
 export { TransgenderDoodle, TransgenderDoodleMetadata, type TransgenderDoodleProps } from './transgender_doodle';
 export { WomanFilled, WomanFilledMetadata, type WomanFilledProps } from './woman_filled';
 export { WomanRounded, WomanRoundedMetadata, type WomanRoundedProps } from './woman_rounded';
+export * from './variations';

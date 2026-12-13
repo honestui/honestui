@@ -1,5 +1,3 @@
-import React from "react";
-
 const points = [
   [188, 328, 13, 0.45],
   [244, 278, 19, 0.7],

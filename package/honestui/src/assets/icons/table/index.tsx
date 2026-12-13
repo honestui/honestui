@@ -6,3 +6,4 @@ export { TableOfContents, TableOfContentsMetadata, type TableOfContentsProps } f
 export { TableProperties, TablePropertiesMetadata, type TablePropertiesProps } from './table-properties';
 export { TableRowsSplit, TableRowsSplitMetadata, type TableRowsSplitProps } from './table-rows-split';
 export { Table, TableMetadata, type TableProps } from './table';
+export * from './variations';

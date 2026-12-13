@@ -12,7 +12,7 @@ import {
 import { Redo2 } from "@/package/honestui/src/assets/icons/arrows/redo-2";
 import { Undo2 } from "@/package/honestui/src/assets/icons/arrows/undo-2";
 import { AssetCodePanel, formatSvg } from "@/components/docs/icons/asset-code-panel";
-import { AssetGlyph } from "@/components/docs/icons/asset-detail";
+import { AssetGlyph } from "@/components/docs/icons/asset-glyph";
 import { IsolatedSvg } from "@/components/docs/icons/isolated-svg";
 import type { AssetCollection } from "@/globals/constants/icon-categories";
 import {
@@ -367,6 +367,8 @@ export function IconStudio({
     selected.asset.exportName,
   );
   const previewName = upload?.name ?? selected.asset.name;
+  const hasStroke = setup.strokes && !["pixel", "stencil"].includes(selected.asset.variant);
+  const round = selected.asset.variant !== "sharp" && settings.round;
   const previewReady = Boolean(upload || previewIcon);
   const transform = `rotate(${settings.rotation}deg) scale(${settings.flipX ? -1 : 1}, ${settings.flipY ? -1 : 1})`;
 
@@ -485,8 +487,8 @@ export function IconStudio({
         ) : previewIcon ? (
           <PreviewGlyph
             Component={previewIcon}
-            stroke={setup.strokes ? settings.stroke : undefined}
-            round={settings.round}
+            stroke={hasStroke ? settings.stroke : undefined}
+            round={round}
             size={px}
           />
         ) : null}
@@ -743,8 +745,8 @@ export function IconStudio({
                           ) : previewIcon ? (
                             <PreviewGlyph
                               Component={previewIcon}
-                              stroke={setup.strokes ? settings.stroke : undefined}
-                              round={settings.round}
+                              stroke={hasStroke ? settings.stroke : undefined}
+                              round={round}
                             />
                           ) : null}
                         </g>
@@ -925,7 +927,7 @@ export function IconStudio({
             </div>
             )}
             {rangeFields
-              .filter(({ field }) => setup.strokes || field !== "stroke")
+              .filter(({ field }) => hasStroke || field !== "stroke")
               .map((range) => {
               const { field, label, min, max } = range;
               const unit = "unit" in range ? range.unit : "";
@@ -964,7 +966,7 @@ export function IconStudio({
 
           <div className={styles.propertyGroup}>
             <h3 className={styles.label}>Geometry</h3>
-            {setup.strokes && (
+            {hasStroke && selected.asset.variant !== "sharp" && (
             <div className={styles.row}>
               <span>Corners</span>
               <ToggleGroup
@@ -1099,7 +1101,7 @@ export function IconStudio({
             edited={Object.entries(defaults).some(
               ([key, value]) => settings[key as keyof Settings] !== value,
             )}
-            strokes={setup.strokes}
+            strokes={hasStroke}
             size={size}
             svgMarkup={svgMarkup}
             onDownload={exportSvg}

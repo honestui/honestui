@@ -7,3 +7,4 @@ export { ScanQrCode, ScanQrCodeMetadata, type ScanQrCodeProps } from './scan-qr-
 export { ScanSearch, ScanSearchMetadata, type ScanSearchProps } from './scan-search';
 export { ScanText, ScanTextMetadata, type ScanTextProps } from './scan-text';
 export { Scan, ScanMetadata, type ScanProps } from './scan';
+export * from './variations';

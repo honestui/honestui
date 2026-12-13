@@ -72,3 +72,4 @@ export { SidebarRightFilled, SidebarRightFilledMetadata, type SidebarRightFilled
 export { SidebarRightRounded, SidebarRightRoundedMetadata, type SidebarRightRoundedProps } from './sidebar-right_rounded';
 export { SidebarTopFilled, SidebarTopFilledMetadata, type SidebarTopFilledProps } from './sidebar-top_filled';
 export { SidebarTopRounded, SidebarTopRoundedMetadata, type SidebarTopRoundedProps } from './sidebar-top_rounded';
+export * from './variations';

@@ -35,6 +35,12 @@ export { CalendarTickRounded, CalendarTickRoundedMetadata, type CalendarTickRoun
 export { CalendarX2, CalendarX2Metadata, type CalendarX2Props } from './calendar-x-2';
 export { CalendarX, CalendarXMetadata, type CalendarXProps } from './calendar-x';
 export { Calendar, CalendarMetadata, type CalendarProps } from './calendar';
+export { CalendarBroken, CalendarBrokenMetadata, type CalendarBrokenProps } from './calendar_broken';
+export { CalendarBubble, CalendarBubbleMetadata, type CalendarBubbleProps } from './calendar_bubble';
+export { CalendarDuotone, CalendarDuotoneMetadata, type CalendarDuotoneProps } from './calendar_duotone';
+export { CalendarPixel, CalendarPixelMetadata, type CalendarPixelProps } from './calendar_pixel';
+export { CalendarSharp, CalendarSharpMetadata, type CalendarSharpProps } from './calendar_sharp';
+export { CalendarStencil, CalendarStencilMetadata, type CalendarStencilProps } from './calendar_stencil';
 export { CalendarFilled, CalendarFilledMetadata, type CalendarFilledProps } from './calendar_filled';
 export { CalendarRounded, CalendarRoundedMetadata, type CalendarRoundedProps } from './calendar_rounded';
 export { Calendars, CalendarsMetadata, type CalendarsProps } from './calendars';
@@ -50,3 +56,4 @@ export { TimerStartFilled, TimerStartFilledMetadata, type TimerStartFilledProps 
 export { TimerStartRounded, TimerStartRoundedMetadata, type TimerStartRoundedProps } from './timer-start_rounded';
 export { TimerFilled, TimerFilledMetadata, type TimerFilledProps } from './timer_filled';
 export { TimerRounded, TimerRoundedMetadata, type TimerRoundedProps } from './timer_rounded';
+export * from './variations';

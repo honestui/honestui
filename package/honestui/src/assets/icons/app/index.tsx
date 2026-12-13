@@ -191,3 +191,4 @@ export { Warning2Filled, Warning2FilledMetadata, type Warning2FilledProps } from
 export { WeightFilled, WeightFilledMetadata, type WeightFilledProps } from './weight_filled';
 export { WifiSquareFilled, WifiSquareFilledMetadata, type WifiSquareFilledProps } from './wifi-square_filled';
 export { WifiFilled, WifiFilledMetadata, type WifiFilledProps } from './wifi_filled';
+export * from './variations';

@@ -37,6 +37,12 @@ export { BucketFilled, BucketFilledMetadata, type BucketFilledProps } from './bu
 export { CheckCheck, CheckCheckMetadata, type CheckCheckProps } from './check-check';
 export { CheckLine, CheckLineMetadata, type CheckLineProps } from './check-line';
 export { Check, CheckMetadata, type CheckProps } from './check';
+export { CheckBroken, CheckBrokenMetadata, type CheckBrokenProps } from './check_broken';
+export { CheckBubble, CheckBubbleMetadata, type CheckBubbleProps } from './check_bubble';
+export { CheckDuotone, CheckDuotoneMetadata, type CheckDuotoneProps } from './check_duotone';
+export { CheckPixel, CheckPixelMetadata, type CheckPixelProps } from './check_pixel';
+export { CheckSharp, CheckSharpMetadata, type CheckSharpProps } from './check_sharp';
+export { CheckStencil, CheckStencilMetadata, type CheckStencilProps } from './check_stencil';
 export { ColorSwatchFilled, ColorSwatchFilledMetadata, type ColorSwatchFilledProps } from './color-swatch_filled';
 export { ColorSwatchRounded, ColorSwatchRoundedMetadata, type ColorSwatchRoundedProps } from './color-swatch_rounded';
 export { ColorfilterFilled, ColorfilterFilledMetadata, type ColorfilterFilledProps } from './colorfilter_filled';
@@ -155,3 +161,4 @@ export { ShapesFilled, ShapesFilledMetadata, type ShapesFilledProps } from './sh
 export { ShapesRounded, ShapesRoundedMetadata, type ShapesRoundedProps } from './shapes_rounded';
 export { SizeFilled, SizeFilledMetadata, type SizeFilledProps } from './size_filled';
 export { SizeRounded, SizeRoundedMetadata, type SizeRoundedProps } from './size_rounded';
+export * from './variations';

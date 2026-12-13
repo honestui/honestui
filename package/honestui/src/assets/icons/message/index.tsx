@@ -36,6 +36,12 @@ export { MessageCircleReply, MessageCircleReplyMetadata, type MessageCircleReply
 export { MessageCircleWarning, MessageCircleWarningMetadata, type MessageCircleWarningProps } from './message-circle-warning';
 export { MessageCircleX, MessageCircleXMetadata, type MessageCircleXProps } from './message-circle-x';
 export { MessageCircle, MessageCircleMetadata, type MessageCircleProps } from './message-circle';
+export { MessageCircleBroken, MessageCircleBrokenMetadata, type MessageCircleBrokenProps } from './message-circle_broken';
+export { MessageCircleBubble, MessageCircleBubbleMetadata, type MessageCircleBubbleProps } from './message-circle_bubble';
+export { MessageCircleDuotone, MessageCircleDuotoneMetadata, type MessageCircleDuotoneProps } from './message-circle_duotone';
+export { MessageCirclePixel, MessageCirclePixelMetadata, type MessageCirclePixelProps } from './message-circle_pixel';
+export { MessageCircleSharp, MessageCircleSharpMetadata, type MessageCircleSharpProps } from './message-circle_sharp';
+export { MessageCircleStencil, MessageCircleStencilMetadata, type MessageCircleStencilProps } from './message-circle_stencil';
 export { MessageCircleFilled, MessageCircleFilledMetadata, type MessageCircleFilledProps } from './message-circle_filled';
 export { MessageCircleRounded, MessageCircleRoundedMetadata, type MessageCircleRoundedProps } from './message-circle_rounded';
 export { MessageEditFilled, MessageEditFilledMetadata, type MessageEditFilledProps } from './message-edit_filled';
@@ -100,3 +106,4 @@ export { SmsTrackingFilled, SmsTrackingFilledMetadata, type SmsTrackingFilledPro
 export { SmsTrackingRounded, SmsTrackingRoundedMetadata, type SmsTrackingRoundedProps } from './sms-tracking_rounded';
 export { SmsFilled, SmsFilledMetadata, type SmsFilledProps } from './sms_filled';
 export { SmsRounded, SmsRoundedMetadata, type SmsRoundedProps } from './sms_rounded';
+export * from './variations';

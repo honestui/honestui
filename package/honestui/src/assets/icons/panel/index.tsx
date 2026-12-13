@@ -19,3 +19,4 @@ export { PanelTop, PanelTopMetadata, type PanelTopProps } from './panel-top';
 export { PanelsLeftBottom, PanelsLeftBottomMetadata, type PanelsLeftBottomProps } from './panels-left-bottom';
 export { PanelsRightBottom, PanelsRightBottomMetadata, type PanelsRightBottomProps } from './panels-right-bottom';
 export { PanelsTopLeft, PanelsTopLeftMetadata, type PanelsTopLeftProps } from './panels-top-left';
+export * from './variations';

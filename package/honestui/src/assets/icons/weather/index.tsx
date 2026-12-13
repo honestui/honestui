@@ -54,3 +54,4 @@ export { Wind2Rounded, Wind2RoundedMetadata, type Wind2RoundedProps } from './wi
 export { WindDoodle, WindDoodleMetadata, type WindDoodleProps } from './wind_doodle';
 export { WindFilled, WindFilledMetadata, type WindFilledProps } from './wind_filled';
 export { WindRounded, WindRoundedMetadata, type WindRoundedProps } from './wind_rounded';
+export * from './variations';

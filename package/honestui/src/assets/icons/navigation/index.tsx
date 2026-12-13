@@ -73,3 +73,4 @@ export { Routing2Filled, Routing2FilledMetadata, type Routing2FilledProps } from
 export { Routing2Rounded, Routing2RoundedMetadata, type Routing2RoundedProps } from './routing-2_rounded';
 export { RoutingFilled, RoutingFilledMetadata, type RoutingFilledProps } from './routing_filled';
 export { RoutingRounded, RoutingRoundedMetadata, type RoutingRoundedProps } from './routing_rounded';
+export * from './variations';

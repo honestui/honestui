@@ -29,7 +29,7 @@ export const InfoDoodle = React.forwardRef<SVGSVGElement, InfoDoodleProps>(
 InfoDoodle.displayName = "InfoDoodle";
 export const InfoDoodleMetadata = { 
   id: "Info_doodle", 
-  baseId: "Info", 
+  baseId: "info",
   variant: "doodle", 
   name: "Info", 
   category: "interface", 

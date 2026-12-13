@@ -114,3 +114,4 @@ export { Watch, WatchMetadata, type WatchProps } from './watch';
 export { WatchFilled, WatchFilledMetadata, type WatchFilledProps } from './watch_filled';
 export { WatchRounded, WatchRoundedMetadata, type WatchRoundedProps } from './watch_rounded';
 export { WeightRounded, WeightRoundedMetadata, type WeightRoundedProps } from './weight_rounded';
+export * from './variations';

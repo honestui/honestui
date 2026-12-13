@@ -102,3 +102,4 @@ export { TranslateFilled, TranslateFilledMetadata, type TranslateFilledProps } f
 export { TranslateRounded, TranslateRoundedMetadata, type TranslateRoundedProps } from './translate_rounded';
 export { TypeOutline, TypeOutlineMetadata, type TypeOutlineProps } from './type-outline';
 export { Type, TypeMetadata, type TypeProps } from './type';
+export * from './variations';

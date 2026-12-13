@@ -68,3 +68,4 @@ export { TaskSquareFilled, TaskSquareFilledMetadata, type TaskSquareFilledProps 
 export { TaskSquareRounded, TaskSquareRoundedMetadata, type TaskSquareRoundedProps } from './task-square_rounded';
 export { TaskFilled, TaskFilledMetadata, type TaskFilledProps } from './task_filled';
 export { TaskRounded, TaskRoundedMetadata, type TaskRoundedProps } from './task_rounded';
+export * from './variations';

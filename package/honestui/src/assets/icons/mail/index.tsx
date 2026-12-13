@@ -7,5 +7,12 @@ export { MailSearch, MailSearchMetadata, type MailSearchProps } from './mail-sea
 export { MailWarning, MailWarningMetadata, type MailWarningProps } from './mail-warning';
 export { MailX, MailXMetadata, type MailXProps } from './mail-x';
 export { Mail, MailMetadata, type MailProps } from './mail';
+export { MailBroken, MailBrokenMetadata, type MailBrokenProps } from './mail_broken';
+export { MailBubble, MailBubbleMetadata, type MailBubbleProps } from './mail_bubble';
+export { MailDuotone, MailDuotoneMetadata, type MailDuotoneProps } from './mail_duotone';
+export { MailPixel, MailPixelMetadata, type MailPixelProps } from './mail_pixel';
+export { MailSharp, MailSharpMetadata, type MailSharpProps } from './mail_sharp';
+export { MailStencil, MailStencilMetadata, type MailStencilProps } from './mail_stencil';
 export { Mailbox, MailboxMetadata, type MailboxProps } from './mailbox';
 export { Mails, MailsMetadata, type MailsProps } from './mails';
+export * from './variations';

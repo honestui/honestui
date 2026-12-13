@@ -166,3 +166,4 @@ export { VolumeDownDoodle, VolumeDownDoodleMetadata, type VolumeDownDoodleProps 
 export { VolumeUpDoodle, VolumeUpDoodleMetadata, type VolumeUpDoodleProps } from './volume-up_doodle';
 export { ZapDoodle, ZapDoodleMetadata, type ZapDoodleProps } from './zap_doodle';
 export { ZoomOut1Doodle, ZoomOut1DoodleMetadata, type ZoomOut1DoodleProps } from './zoom-out-1_doodle';
+export * from './variations';

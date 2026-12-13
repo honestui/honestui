@@ -1,4 +1,65 @@
 /** The whole icons set by category. Kept apart from the index so a single import does not pull in every file. */
+import { variationEntries } from './variation';
+import * as alignStyles from './align/variations';
+import * as animalStyles from './animal/variations';
+import * as appStyles from './app/variations';
+import * as arrowsStyles from './arrows/variations';
+import * as badgeStyles from './badge/variations';
+import * as bookStyles from './book/variations';
+import * as brandStyles from './brand/variations';
+import * as buildingStyles from './building/variations';
+import * as businessStyles from './business/variations';
+import * as calendarStyles from './calendar/variations';
+import * as chartStyles from './chart/variations';
+import * as circleStyles from './circle/variations';
+import * as clipboardStyles from './clipboard/variations';
+import * as clockStyles from './clock/variations';
+import * as cloudStyles from './cloud/variations';
+import * as codeStyles from './code/variations';
+import * as commerceStyles from './commerce/variations';
+import * as communiccationStyles from './communiccation/variations';
+import * as cursorStyles from './cursor/variations';
+import * as designStyles from './design/variations';
+import * as deviceStyles from './device/variations';
+import * as documentStyles from './document/variations';
+import * as educationStyles from './education/variations';
+import * as emojiStyles from './emoji/variations';
+import * as fileStyles from './file/variations';
+import * as financeStyles from './finance/variations';
+import * as folderStyles from './folder/variations';
+import * as foodStyles from './food/variations';
+import * as genderStyles from './gender/variations';
+import * as handStyles from './hand/variations';
+import * as healthStyles from './health/variations';
+import * as homeStyles from './home/variations';
+import * as interfaceStyles from './interface/variations';
+import * as layoutStyles from './layout/variations';
+import * as listStyles from './list/variations';
+import * as mailStyles from './mail/variations';
+import * as mathStyles from './math/variations';
+import * as messageStyles from './message/variations';
+import * as miscStyles from './misc/variations';
+import * as monitorStyles from './monitor/variations';
+import * as multimediaStyles from './multimedia/variations';
+import * as natureStyles from './nature/variations';
+import * as navigationStyles from './navigation/variations';
+import * as networkStyles from './network/variations';
+import * as notificationStyles from './notification/variations';
+import * as othersStyles from './others/variations';
+import * as panelStyles from './panel/variations';
+import * as scanStyles from './scan/variations';
+import * as securityStyles from './security/variations';
+import * as shapesStyles from './shapes/variations';
+import * as shieldStyles from './shield/variations';
+import * as squareStyles from './square/variations';
+import * as supportStyles from './support/variations';
+import * as tableStyles from './table/variations';
+import * as textStyles from './text/variations';
+import * as timeStyles from './time/variations';
+import * as transportStyles from './transport/variations';
+import * as userStyles from './user/variations';
+import * as weatherStyles from './weather/variations';
+import * as zodiacStyles from './zodiac/variations';
 import type { LogoEntry } from './types';
 import { AlignCenterHorizontal, AlignCenterHorizontalMetadata } from './align/align-center-horizontal';
 import { AlignCenterVertical, AlignCenterVerticalMetadata } from './align/align-center-vertical';
@@ -283,6 +344,12 @@ import { ArrowDownUp, ArrowDownUpMetadata } from './arrows/arrow-down-up';
 import { ArrowDownWideNarrow, ArrowDownWideNarrowMetadata } from './arrows/arrow-down-wide-narrow';
 import { ArrowDownZA, ArrowDownZAMetadata } from './arrows/arrow-down-z-a';
 import { ArrowDown, ArrowDownMetadata } from './arrows/arrow-down';
+import { ArrowDownBroken, ArrowDownBrokenMetadata } from './arrows/arrow-down_broken';
+import { ArrowDownBubble, ArrowDownBubbleMetadata } from './arrows/arrow-down_bubble';
+import { ArrowDownDuotone, ArrowDownDuotoneMetadata } from './arrows/arrow-down_duotone';
+import { ArrowDownPixel, ArrowDownPixelMetadata } from './arrows/arrow-down_pixel';
+import { ArrowDownSharp, ArrowDownSharpMetadata } from './arrows/arrow-down_sharp';
+import { ArrowDownStencil, ArrowDownStencilMetadata } from './arrows/arrow-down_stencil';
 import { ArrowDownDoodle, ArrowDownDoodleMetadata } from './arrows/arrow-down_doodle';
 import { ArrowDownFilled, ArrowDownFilledMetadata } from './arrows/arrow-down_filled';
 import { ArrowDownRounded, ArrowDownRoundedMetadata } from './arrows/arrow-down_rounded';
@@ -296,6 +363,12 @@ import { ArrowLeftFromLine, ArrowLeftFromLineMetadata } from './arrows/arrow-lef
 import { ArrowLeftRight, ArrowLeftRightMetadata } from './arrows/arrow-left-right';
 import { ArrowLeftToLine, ArrowLeftToLineMetadata } from './arrows/arrow-left-to-line';
 import { ArrowLeft, ArrowLeftMetadata } from './arrows/arrow-left';
+import { ArrowLeftBroken, ArrowLeftBrokenMetadata } from './arrows/arrow-left_broken';
+import { ArrowLeftBubble, ArrowLeftBubbleMetadata } from './arrows/arrow-left_bubble';
+import { ArrowLeftDuotone, ArrowLeftDuotoneMetadata } from './arrows/arrow-left_duotone';
+import { ArrowLeftPixel, ArrowLeftPixelMetadata } from './arrows/arrow-left_pixel';
+import { ArrowLeftSharp, ArrowLeftSharpMetadata } from './arrows/arrow-left_sharp';
+import { ArrowLeftStencil, ArrowLeftStencilMetadata } from './arrows/arrow-left_stencil';
 import { ArrowLeftDoodle, ArrowLeftDoodleMetadata } from './arrows/arrow-left_doodle';
 import { ArrowLeftFilled, ArrowLeftFilledMetadata } from './arrows/arrow-left_filled';
 import { ArrowLeftRounded, ArrowLeftRoundedMetadata } from './arrows/arrow-left_rounded';
@@ -311,6 +384,12 @@ import { ArrowRightFromLine, ArrowRightFromLineMetadata } from './arrows/arrow-r
 import { ArrowRightLeft, ArrowRightLeftMetadata } from './arrows/arrow-right-left';
 import { ArrowRightToLine, ArrowRightToLineMetadata } from './arrows/arrow-right-to-line';
 import { ArrowRight, ArrowRightMetadata } from './arrows/arrow-right';
+import { ArrowRightBroken, ArrowRightBrokenMetadata } from './arrows/arrow-right_broken';
+import { ArrowRightBubble, ArrowRightBubbleMetadata } from './arrows/arrow-right_bubble';
+import { ArrowRightDuotone, ArrowRightDuotoneMetadata } from './arrows/arrow-right_duotone';
+import { ArrowRightPixel, ArrowRightPixelMetadata } from './arrows/arrow-right_pixel';
+import { ArrowRightSharp, ArrowRightSharpMetadata } from './arrows/arrow-right_sharp';
+import { ArrowRightStencil, ArrowRightStencilMetadata } from './arrows/arrow-right_stencil';
 import { ArrowRightDoodle, ArrowRightDoodleMetadata } from './arrows/arrow-right_doodle';
 import { ArrowRightFilled, ArrowRightFilledMetadata } from './arrows/arrow-right_filled';
 import { ArrowRightRounded, ArrowRightRoundedMetadata } from './arrows/arrow-right_rounded';
@@ -354,6 +433,12 @@ import { ArrowUpToLine, ArrowUpToLineMetadata } from './arrows/arrow-up-to-line'
 import { ArrowUpWideNarrow, ArrowUpWideNarrowMetadata } from './arrows/arrow-up-wide-narrow';
 import { ArrowUpZA, ArrowUpZAMetadata } from './arrows/arrow-up-z-a';
 import { ArrowUp, ArrowUpMetadata } from './arrows/arrow-up';
+import { ArrowUpBroken, ArrowUpBrokenMetadata } from './arrows/arrow-up_broken';
+import { ArrowUpBubble, ArrowUpBubbleMetadata } from './arrows/arrow-up_bubble';
+import { ArrowUpDuotone, ArrowUpDuotoneMetadata } from './arrows/arrow-up_duotone';
+import { ArrowUpPixel, ArrowUpPixelMetadata } from './arrows/arrow-up_pixel';
+import { ArrowUpSharp, ArrowUpSharpMetadata } from './arrows/arrow-up_sharp';
+import { ArrowUpStencil, ArrowUpStencilMetadata } from './arrows/arrow-up_stencil';
 import { ArrowUpDoodle, ArrowUpDoodleMetadata } from './arrows/arrow-up_doodle';
 import { ArrowUpFilled, ArrowUpFilledMetadata } from './arrows/arrow-up_filled';
 import { ArrowUpRounded, ArrowUpRoundedMetadata } from './arrows/arrow-up_rounded';
@@ -531,6 +616,12 @@ import { BookmarkMinus, BookmarkMinusMetadata } from './book/bookmark-minus';
 import { BookmarkPlus, BookmarkPlusMetadata } from './book/bookmark-plus';
 import { BookmarkX, BookmarkXMetadata } from './book/bookmark-x';
 import { Bookmark, BookmarkMetadata } from './book/bookmark';
+import { BookmarkBroken, BookmarkBrokenMetadata } from './book/bookmark_broken';
+import { BookmarkBubble, BookmarkBubbleMetadata } from './book/bookmark_bubble';
+import { BookmarkDuotone, BookmarkDuotoneMetadata } from './book/bookmark_duotone';
+import { BookmarkPixel, BookmarkPixelMetadata } from './book/bookmark_pixel';
+import { BookmarkSharp, BookmarkSharpMetadata } from './book/bookmark_sharp';
+import { BookmarkStencil, BookmarkStencilMetadata } from './book/bookmark_stencil';
 import { LibraryBig, LibraryBigMetadata } from './book/library-big';
 import { Library, LibraryMetadata } from './book/library';
 import { NotebookPen, NotebookPenMetadata } from './book/notebook-pen';
@@ -802,6 +893,12 @@ import { HousePlug, HousePlugMetadata } from './building/house-plug';
 import { HousePlus, HousePlusMetadata } from './building/house-plus';
 import { HouseWifi, HouseWifiMetadata } from './building/house-wifi';
 import { House, HouseMetadata } from './building/house';
+import { HouseBroken, HouseBrokenMetadata } from './building/house_broken';
+import { HouseBubble, HouseBubbleMetadata } from './building/house_bubble';
+import { HouseDuotone, HouseDuotoneMetadata } from './building/house_duotone';
+import { HousePixel, HousePixelMetadata } from './building/house_pixel';
+import { HouseSharp, HouseSharpMetadata } from './building/house_sharp';
+import { HouseStencil, HouseStencilMetadata } from './building/house_stencil';
 import { HouseFilled, HouseFilledMetadata } from './building/house_filled';
 import { HouseRounded, HouseRoundedMetadata } from './building/house_rounded';
 import { Landmark, LandmarkMetadata } from './building/landmark';
@@ -885,6 +982,12 @@ import { CalendarTickRounded, CalendarTickRoundedMetadata } from './calendar/cal
 import { CalendarX2, CalendarX2Metadata } from './calendar/calendar-x-2';
 import { CalendarX, CalendarXMetadata } from './calendar/calendar-x';
 import { Calendar, CalendarMetadata } from './calendar/calendar';
+import { CalendarBroken, CalendarBrokenMetadata } from './calendar/calendar_broken';
+import { CalendarBubble, CalendarBubbleMetadata } from './calendar/calendar_bubble';
+import { CalendarDuotone, CalendarDuotoneMetadata } from './calendar/calendar_duotone';
+import { CalendarPixel, CalendarPixelMetadata } from './calendar/calendar_pixel';
+import { CalendarSharp, CalendarSharpMetadata } from './calendar/calendar_sharp';
+import { CalendarStencil, CalendarStencilMetadata } from './calendar/calendar_stencil';
 import { CalendarFilled, CalendarFilledMetadata } from './calendar/calendar_filled';
 import { CalendarRounded, CalendarRoundedMetadata } from './calendar/calendar_rounded';
 import { Calendars, CalendarsMetadata } from './calendar/calendars';
@@ -1006,6 +1109,12 @@ import { ClockCheck, ClockCheckMetadata } from './clock/clock-check';
 import { ClockFading, ClockFadingMetadata } from './clock/clock-fading';
 import { ClockPlus, ClockPlusMetadata } from './clock/clock-plus';
 import { Clock, ClockMetadata } from './clock/clock';
+import { ClockBroken, ClockBrokenMetadata } from './clock/clock_broken';
+import { ClockBubble, ClockBubbleMetadata } from './clock/clock_bubble';
+import { ClockDuotone, ClockDuotoneMetadata } from './clock/clock_duotone';
+import { ClockPixel, ClockPixelMetadata } from './clock/clock_pixel';
+import { ClockSharp, ClockSharpMetadata } from './clock/clock_sharp';
+import { ClockStencil, ClockStencilMetadata } from './clock/clock_stencil';
 import { CloudAlert, CloudAlertMetadata } from './cloud/cloud-alert';
 import { CloudBackup, CloudBackupMetadata } from './cloud/cloud-backup';
 import { CloudCheck, CloudCheckMetadata } from './cloud/cloud-check';
@@ -1026,6 +1135,12 @@ import { CloudSun, CloudSunMetadata } from './cloud/cloud-sun';
 import { CloudSync, CloudSyncMetadata } from './cloud/cloud-sync';
 import { CloudUpload, CloudUploadMetadata } from './cloud/cloud-upload';
 import { Cloud, CloudMetadata } from './cloud/cloud';
+import { CloudBroken, CloudBrokenMetadata } from './cloud/cloud_broken';
+import { CloudBubble, CloudBubbleMetadata } from './cloud/cloud_bubble';
+import { CloudDuotone, CloudDuotoneMetadata } from './cloud/cloud_duotone';
+import { CloudPixel, CloudPixelMetadata } from './cloud/cloud_pixel';
+import { CloudSharp, CloudSharpMetadata } from './cloud/cloud_sharp';
+import { CloudStencil, CloudStencilMetadata } from './cloud/cloud_stencil';
 import { Cloudy, CloudyMetadata } from './cloud/cloudy';
 import { Code1Filled, Code1FilledMetadata } from './code/code-1_filled';
 import { Code1Rounded, Code1RoundedMetadata } from './code/code-1_rounded';
@@ -1263,6 +1378,12 @@ import { BucketFilled, BucketFilledMetadata } from './design/bucket_filled';
 import { CheckCheck, CheckCheckMetadata } from './design/check-check';
 import { CheckLine, CheckLineMetadata } from './design/check-line';
 import { Check, CheckMetadata } from './design/check';
+import { CheckBroken, CheckBrokenMetadata } from './design/check_broken';
+import { CheckBubble, CheckBubbleMetadata } from './design/check_bubble';
+import { CheckDuotone, CheckDuotoneMetadata } from './design/check_duotone';
+import { CheckPixel, CheckPixelMetadata } from './design/check_pixel';
+import { CheckSharp, CheckSharpMetadata } from './design/check_sharp';
+import { CheckStencil, CheckStencilMetadata } from './design/check_stencil';
 import { ColorSwatchFilled, ColorSwatchFilledMetadata } from './design/color-swatch_filled';
 import { ColorSwatchRounded, ColorSwatchRoundedMetadata } from './design/color-swatch_rounded';
 import { ColorfilterFilled, ColorfilterFilledMetadata } from './design/colorfilter_filled';
@@ -1931,6 +2052,12 @@ import { FolderTree, FolderTreeMetadata } from './folder/folder-tree';
 import { FolderUp, FolderUpMetadata } from './folder/folder-up';
 import { FolderX, FolderXMetadata } from './folder/folder-x';
 import { Folder, FolderMetadata } from './folder/folder';
+import { FolderBroken, FolderBrokenMetadata } from './folder/folder_broken';
+import { FolderBubble, FolderBubbleMetadata } from './folder/folder_bubble';
+import { FolderDuotone, FolderDuotoneMetadata } from './folder/folder_duotone';
+import { FolderPixel, FolderPixelMetadata } from './folder/folder_pixel';
+import { FolderSharp, FolderSharpMetadata } from './folder/folder_sharp';
+import { FolderStencil, FolderStencilMetadata } from './folder/folder_stencil';
 import { FolderFilled, FolderFilledMetadata } from './folder/folder_filled';
 import { FolderRounded, FolderRoundedMetadata } from './folder/folder_rounded';
 import { Folders, FoldersMetadata } from './folder/folders';
@@ -2514,6 +2641,12 @@ import { MailSearch, MailSearchMetadata } from './mail/mail-search';
 import { MailWarning, MailWarningMetadata } from './mail/mail-warning';
 import { MailX, MailXMetadata } from './mail/mail-x';
 import { Mail, MailMetadata } from './mail/mail';
+import { MailBroken, MailBrokenMetadata } from './mail/mail_broken';
+import { MailBubble, MailBubbleMetadata } from './mail/mail_bubble';
+import { MailDuotone, MailDuotoneMetadata } from './mail/mail_duotone';
+import { MailPixel, MailPixelMetadata } from './mail/mail_pixel';
+import { MailSharp, MailSharpMetadata } from './mail/mail_sharp';
+import { MailStencil, MailStencilMetadata } from './mail/mail_stencil';
 import { Mailbox, MailboxMetadata } from './mail/mailbox';
 import { Mails, MailsMetadata } from './mail/mails';
 import { Asterisk, AsteriskMetadata } from './math/asterisk';
@@ -2525,12 +2658,24 @@ import { EqualApproximately, EqualApproximatelyMetadata } from './math/equal-app
 import { EqualNot, EqualNotMetadata } from './math/equal-not';
 import { Equal, EqualMetadata } from './math/equal';
 import { Minus, MinusMetadata } from './math/minus';
+import { MinusBroken, MinusBrokenMetadata } from './math/minus_broken';
+import { MinusBubble, MinusBubbleMetadata } from './math/minus_bubble';
+import { MinusDuotone, MinusDuotoneMetadata } from './math/minus_duotone';
+import { MinusPixel, MinusPixelMetadata } from './math/minus_pixel';
+import { MinusSharp, MinusSharpMetadata } from './math/minus_sharp';
+import { MinusStencil, MinusStencilMetadata } from './math/minus_stencil';
 import { Omega, OmegaMetadata } from './math/omega';
 import { Orbit, OrbitMetadata } from './math/orbit';
 import { Parentheses, ParenthesesMetadata } from './math/parentheses';
 import { Percent, PercentMetadata } from './math/percent';
 import { Pi, PiMetadata } from './math/pi';
 import { Plus, PlusMetadata } from './math/plus';
+import { PlusBroken, PlusBrokenMetadata } from './math/plus_broken';
+import { PlusBubble, PlusBubbleMetadata } from './math/plus_bubble';
+import { PlusDuotone, PlusDuotoneMetadata } from './math/plus_duotone';
+import { PlusPixel, PlusPixelMetadata } from './math/plus_pixel';
+import { PlusSharp, PlusSharpMetadata } from './math/plus_sharp';
+import { PlusStencil, PlusStencilMetadata } from './math/plus_stencil';
 import { Tally1, Tally1Metadata } from './math/tally-1';
 import { Tally2, Tally2Metadata } from './math/tally-2';
 import { Tally3, Tally3Metadata } from './math/tally-3';
@@ -2574,6 +2719,12 @@ import { MessageCircleReply, MessageCircleReplyMetadata } from './message/messag
 import { MessageCircleWarning, MessageCircleWarningMetadata } from './message/message-circle-warning';
 import { MessageCircleX, MessageCircleXMetadata } from './message/message-circle-x';
 import { MessageCircle, MessageCircleMetadata } from './message/message-circle';
+import { MessageCircleBroken, MessageCircleBrokenMetadata } from './message/message-circle_broken';
+import { MessageCircleBubble, MessageCircleBubbleMetadata } from './message/message-circle_bubble';
+import { MessageCircleDuotone, MessageCircleDuotoneMetadata } from './message/message-circle_duotone';
+import { MessageCirclePixel, MessageCirclePixelMetadata } from './message/message-circle_pixel';
+import { MessageCircleSharp, MessageCircleSharpMetadata } from './message/message-circle_sharp';
+import { MessageCircleStencil, MessageCircleStencilMetadata } from './message/message-circle_stencil';
 import { MessageCircleFilled, MessageCircleFilledMetadata } from './message/message-circle_filled';
 import { MessageCircleRounded, MessageCircleRoundedMetadata } from './message/message-circle_rounded';
 import { MessageEditFilled, MessageEditFilledMetadata } from './message/message-edit_filled';
@@ -2684,6 +2835,12 @@ import { CameraOff, CameraOffMetadata } from './multimedia/camera-off';
 import { CameraSlashFilled, CameraSlashFilledMetadata } from './multimedia/camera-slash_filled';
 import { CameraSlashRounded, CameraSlashRoundedMetadata } from './multimedia/camera-slash_rounded';
 import { Camera, CameraMetadata } from './multimedia/camera';
+import { CameraBroken, CameraBrokenMetadata } from './multimedia/camera_broken';
+import { CameraBubble, CameraBubbleMetadata } from './multimedia/camera_bubble';
+import { CameraDuotone, CameraDuotoneMetadata } from './multimedia/camera_duotone';
+import { CameraPixel, CameraPixelMetadata } from './multimedia/camera_pixel';
+import { CameraSharp, CameraSharpMetadata } from './multimedia/camera_sharp';
+import { CameraStencil, CameraStencilMetadata } from './multimedia/camera_stencil';
 import { CameraFilled, CameraFilledMetadata } from './multimedia/camera_filled';
 import { CameraRounded, CameraRoundedMetadata } from './multimedia/camera_rounded';
 import { Cctv, CctvMetadata } from './multimedia/cctv';
@@ -2782,6 +2939,12 @@ import { PlayCricleRounded, PlayCricleRoundedMetadata } from './multimedia/play-
 import { PlayRemoveFilled, PlayRemoveFilledMetadata } from './multimedia/play-remove_filled';
 import { PlayRemoveRounded, PlayRemoveRoundedMetadata } from './multimedia/play-remove_rounded';
 import { Play, PlayMetadata } from './multimedia/play';
+import { PlayBroken, PlayBrokenMetadata } from './multimedia/play_broken';
+import { PlayBubble, PlayBubbleMetadata } from './multimedia/play_bubble';
+import { PlayDuotone, PlayDuotoneMetadata } from './multimedia/play_duotone';
+import { PlayPixel, PlayPixelMetadata } from './multimedia/play_pixel';
+import { PlaySharp, PlaySharpMetadata } from './multimedia/play_sharp';
+import { PlayStencil, PlayStencilMetadata } from './multimedia/play_stencil';
 import { PlayFilled, PlayFilledMetadata } from './multimedia/play_filled';
 import { PlayRounded, PlayRoundedMetadata } from './multimedia/play_rounded';
 import { PreviousFilled, PreviousFilledMetadata } from './multimedia/previous_filled';
@@ -2974,6 +3137,12 @@ import { BellOff, BellOffMetadata } from './notification/bell-off';
 import { BellPlus, BellPlusMetadata } from './notification/bell-plus';
 import { BellRing, BellRingMetadata } from './notification/bell-ring';
 import { Bell, BellMetadata } from './notification/bell';
+import { BellBroken, BellBrokenMetadata } from './notification/bell_broken';
+import { BellBubble, BellBubbleMetadata } from './notification/bell_bubble';
+import { BellDuotone, BellDuotoneMetadata } from './notification/bell_duotone';
+import { BellPixel, BellPixelMetadata } from './notification/bell_pixel';
+import { BellSharp, BellSharpMetadata } from './notification/bell_sharp';
+import { BellStencil, BellStencilMetadata } from './notification/bell_stencil';
 import { EthernetPort, EthernetPortMetadata } from './notification/ethernet-port';
 import { LampChargeFilled, LampChargeFilledMetadata } from './notification/lamp-charge_filled';
 import { LampChargeRounded, LampChargeRoundedMetadata } from './notification/lamp-charge_rounded';
@@ -3104,6 +3273,12 @@ import { DoorClosedLocked, DoorClosedLockedMetadata } from './others/door-closed
 import { DoorClosed, DoorClosedMetadata } from './others/door-closed';
 import { DoorOpen, DoorOpenMetadata } from './others/door-open';
 import { Download, DownloadMetadata } from './others/download';
+import { DownloadBroken, DownloadBrokenMetadata } from './others/download_broken';
+import { DownloadBubble, DownloadBubbleMetadata } from './others/download_bubble';
+import { DownloadDuotone, DownloadDuotoneMetadata } from './others/download_duotone';
+import { DownloadPixel, DownloadPixelMetadata } from './others/download_pixel';
+import { DownloadSharp, DownloadSharpMetadata } from './others/download_sharp';
+import { DownloadStencil, DownloadStencilMetadata } from './others/download_stencil';
 import { Drama, DramaMetadata } from './others/drama';
 import { Dribbble, DribbbleMetadata } from './others/dribbble';
 import { Drill, DrillMetadata } from './others/drill';
@@ -3126,6 +3301,12 @@ import { ExternalLink, ExternalLinkMetadata } from './others/external-link';
 import { EyeClosed, EyeClosedMetadata } from './others/eye-closed';
 import { EyeOff, EyeOffMetadata } from './others/eye-off';
 import { Eye, EyeMetadata } from './others/eye';
+import { EyeBroken, EyeBrokenMetadata } from './others/eye_broken';
+import { EyeBubble, EyeBubbleMetadata } from './others/eye_bubble';
+import { EyeDuotone, EyeDuotoneMetadata } from './others/eye_duotone';
+import { EyePixel, EyePixelMetadata } from './others/eye_pixel';
+import { EyeSharp, EyeSharpMetadata } from './others/eye_sharp';
+import { EyeStencil, EyeStencilMetadata } from './others/eye_stencil';
 import { Facebook, FacebookMetadata } from './others/facebook';
 import { Fan, FanMetadata } from './others/fan';
 import { FastForward, FastForwardMetadata } from './others/fast-forward';
@@ -3159,6 +3340,12 @@ import { Fuel, FuelMetadata } from './others/fuel';
 import { FunnelPlus, FunnelPlusMetadata } from './others/funnel-plus';
 import { FunnelX, FunnelXMetadata } from './others/funnel-x';
 import { Funnel, FunnelMetadata } from './others/funnel';
+import { FunnelBroken, FunnelBrokenMetadata } from './others/funnel_broken';
+import { FunnelBubble, FunnelBubbleMetadata } from './others/funnel_bubble';
+import { FunnelDuotone, FunnelDuotoneMetadata } from './others/funnel_duotone';
+import { FunnelPixel, FunnelPixelMetadata } from './others/funnel_pixel';
+import { FunnelSharp, FunnelSharpMetadata } from './others/funnel_sharp';
+import { FunnelStencil, FunnelStencilMetadata } from './others/funnel_stencil';
 import { Gamepad2, Gamepad2Metadata } from './others/gamepad-2';
 import { GamepadDirectional, GamepadDirectionalMetadata } from './others/gamepad-directional';
 import { Gamepad, GamepadMetadata } from './others/gamepad';
@@ -3209,6 +3396,12 @@ import { HeartOff, HeartOffMetadata } from './others/heart-off';
 import { HeartPlus, HeartPlusMetadata } from './others/heart-plus';
 import { HeartPulse, HeartPulseMetadata } from './others/heart-pulse';
 import { Heart, HeartMetadata } from './others/heart';
+import { HeartBroken, HeartBrokenMetadata } from './others/heart_broken';
+import { HeartBubble, HeartBubbleMetadata } from './others/heart_bubble';
+import { HeartDuotone, HeartDuotoneMetadata } from './others/heart_duotone';
+import { HeartPixel, HeartPixelMetadata } from './others/heart_pixel';
+import { HeartSharp, HeartSharpMetadata } from './others/heart_sharp';
+import { HeartStencil, HeartStencilMetadata } from './others/heart_stencil';
 import { Heater, HeaterMetadata } from './others/heater';
 import { Helicopter, HelicopterMetadata } from './others/helicopter';
 import { Hexagon, HexagonMetadata } from './others/hexagon';
@@ -3260,6 +3453,12 @@ import { Medal, MedalMetadata } from './others/medal';
 import { Meh, MehMetadata } from './others/meh';
 import { MemoryStick, MemoryStickMetadata } from './others/memory-stick';
 import { Menu, MenuMetadata } from './others/menu';
+import { MenuBroken, MenuBrokenMetadata } from './others/menu_broken';
+import { MenuBubble, MenuBubbleMetadata } from './others/menu_bubble';
+import { MenuDuotone, MenuDuotoneMetadata } from './others/menu_duotone';
+import { MenuPixel, MenuPixelMetadata } from './others/menu_pixel';
+import { MenuSharp, MenuSharpMetadata } from './others/menu_sharp';
+import { MenuStencil, MenuStencilMetadata } from './others/menu_stencil';
 import { Merge, MergeMetadata } from './others/merge';
 import { Metronome, MetronomeMetadata } from './others/metronome';
 import { Microchip, MicrochipMetadata } from './others/microchip';
@@ -3396,10 +3595,22 @@ import { SearchCode, SearchCodeMetadata } from './others/search-code';
 import { SearchSlash, SearchSlashMetadata } from './others/search-slash';
 import { SearchX, SearchXMetadata } from './others/search-x';
 import { Search, SearchMetadata } from './others/search';
+import { SearchBroken, SearchBrokenMetadata } from './others/search_broken';
+import { SearchBubble, SearchBubbleMetadata } from './others/search_bubble';
+import { SearchDuotone, SearchDuotoneMetadata } from './others/search_duotone';
+import { SearchPixel, SearchPixelMetadata } from './others/search_pixel';
+import { SearchSharp, SearchSharpMetadata } from './others/search_sharp';
+import { SearchStencil, SearchStencilMetadata } from './others/search_stencil';
 import { Section, SectionMetadata } from './others/section';
 import { SendHorizontal, SendHorizontalMetadata } from './others/send-horizontal';
 import { SendToBack, SendToBackMetadata } from './others/send-to-back';
 import { Send, SendMetadata } from './others/send';
+import { SendBroken, SendBrokenMetadata } from './others/send_broken';
+import { SendBubble, SendBubbleMetadata } from './others/send_bubble';
+import { SendDuotone, SendDuotoneMetadata } from './others/send_duotone';
+import { SendPixel, SendPixelMetadata } from './others/send_pixel';
+import { SendSharp, SendSharpMetadata } from './others/send_sharp';
+import { SendStencil, SendStencilMetadata } from './others/send_stencil';
 import { ServerCog, ServerCogMetadata } from './others/server-cog';
 import { ServerCrash, ServerCrashMetadata } from './others/server-crash';
 import { ServerOff, ServerOffMetadata } from './others/server-off';
@@ -3454,6 +3665,12 @@ import { Stamp, StampMetadata } from './others/stamp';
 import { StarHalf, StarHalfMetadata } from './others/star-half';
 import { StarOff, StarOffMetadata } from './others/star-off';
 import { Star, StarMetadata } from './others/star';
+import { StarBroken, StarBrokenMetadata } from './others/star_broken';
+import { StarBubble, StarBubbleMetadata } from './others/star_bubble';
+import { StarDuotone, StarDuotoneMetadata } from './others/star_duotone';
+import { StarPixel, StarPixelMetadata } from './others/star_pixel';
+import { StarSharp, StarSharpMetadata } from './others/star_sharp';
+import { StarStencil, StarStencilMetadata } from './others/star_stencil';
 import { Sticker, StickerMetadata } from './others/sticker';
 import { StickyNote, StickyNoteMetadata } from './others/sticky-note';
 import { Stone, StoneMetadata } from './others/stone';
@@ -3498,6 +3715,12 @@ import { ToyBrick, ToyBrickMetadata } from './others/toy-brick';
 import { Transgender, TransgenderMetadata } from './others/transgender';
 import { Trash2, Trash2Metadata } from './others/trash-2';
 import { Trash, TrashMetadata } from './others/trash';
+import { TrashBroken, TrashBrokenMetadata } from './others/trash_broken';
+import { TrashBubble, TrashBubbleMetadata } from './others/trash_bubble';
+import { TrashDuotone, TrashDuotoneMetadata } from './others/trash_duotone';
+import { TrashPixel, TrashPixelMetadata } from './others/trash_pixel';
+import { TrashSharp, TrashSharpMetadata } from './others/trash_sharp';
+import { TrashStencil, TrashStencilMetadata } from './others/trash_stencil';
 import { Trello, TrelloMetadata } from './others/trello';
 import { TriangleAlert, TriangleAlertMetadata } from './others/triangle-alert';
 import { Trophy, TrophyMetadata } from './others/trophy';
@@ -3515,6 +3738,12 @@ import { Unlink2, Unlink2Metadata } from './others/unlink-2';
 import { Unlink, UnlinkMetadata } from './others/unlink';
 import { Unplug, UnplugMetadata } from './others/unplug';
 import { Upload, UploadMetadata } from './others/upload';
+import { UploadBroken, UploadBrokenMetadata } from './others/upload_broken';
+import { UploadBubble, UploadBubbleMetadata } from './others/upload_bubble';
+import { UploadDuotone, UploadDuotoneMetadata } from './others/upload_duotone';
+import { UploadPixel, UploadPixelMetadata } from './others/upload_pixel';
+import { UploadSharp, UploadSharpMetadata } from './others/upload_sharp';
+import { UploadStencil, UploadStencilMetadata } from './others/upload_stencil';
 import { Usb, UsbMetadata } from './others/usb';
 import { UtensilsCrossed, UtensilsCrossedMetadata } from './others/utensils-crossed';
 import { Utensils, UtensilsMetadata } from './others/utensils';
@@ -3558,9 +3787,21 @@ import { Workflow, WorkflowMetadata } from './others/workflow';
 import { Wrench, WrenchMetadata } from './others/wrench';
 import { XLineTop, XLineTopMetadata } from './others/x-line-top';
 import { X, XMetadata } from './others/x';
+import { XBroken, XBrokenMetadata } from './others/x_broken';
+import { XBubble, XBubbleMetadata } from './others/x_bubble';
+import { XDuotone, XDuotoneMetadata } from './others/x_duotone';
+import { XPixel, XPixelMetadata } from './others/x_pixel';
+import { XSharp, XSharpMetadata } from './others/x_sharp';
+import { XStencil, XStencilMetadata } from './others/x_stencil';
 import { Youtube, YoutubeMetadata } from './others/youtube';
 import { ZapOff, ZapOffMetadata } from './others/zap-off';
 import { Zap, ZapMetadata } from './others/zap';
+import { ZapBroken, ZapBrokenMetadata } from './others/zap_broken';
+import { ZapBubble, ZapBubbleMetadata } from './others/zap_bubble';
+import { ZapDuotone, ZapDuotoneMetadata } from './others/zap_duotone';
+import { ZapPixel, ZapPixelMetadata } from './others/zap_pixel';
+import { ZapSharp, ZapSharpMetadata } from './others/zap_sharp';
+import { ZapStencil, ZapStencilMetadata } from './others/zap_stencil';
 import { ZoomIn, ZoomInMetadata } from './others/zoom-in';
 import { ZoomOut, ZoomOutMetadata } from './others/zoom-out';
 import { PanelBottomClose, PanelBottomCloseMetadata } from './panel/panel-bottom-close';
@@ -3622,6 +3863,12 @@ import { LockOpen, LockOpenMetadata } from './security/lock-open';
 import { LockSlashFilled, LockSlashFilledMetadata } from './security/lock-slash_filled';
 import { LockSlashRounded, LockSlashRoundedMetadata } from './security/lock-slash_rounded';
 import { Lock, LockMetadata } from './security/lock';
+import { LockBroken, LockBrokenMetadata } from './security/lock_broken';
+import { LockBubble, LockBubbleMetadata } from './security/lock_bubble';
+import { LockDuotone, LockDuotoneMetadata } from './security/lock_duotone';
+import { LockPixel, LockPixelMetadata } from './security/lock_pixel';
+import { LockSharp, LockSharpMetadata } from './security/lock_sharp';
+import { LockStencil, LockStencilMetadata } from './security/lock_stencil';
 import { LockFilled, LockFilledMetadata } from './security/lock_filled';
 import { LockRounded, LockRoundedMetadata } from './security/lock_rounded';
 import { PasswordCheckFilled, PasswordCheckFilledMetadata } from './security/password-check_filled';
@@ -4011,6 +4258,12 @@ import { UserTickFilled, UserTickFilledMetadata } from './user/user-tick_filled'
 import { UserTickRounded, UserTickRoundedMetadata } from './user/user-tick_rounded';
 import { UserX, UserXMetadata } from './user/user-x';
 import { User, UserMetadata } from './user/user';
+import { UserBroken, UserBrokenMetadata } from './user/user_broken';
+import { UserBubble, UserBubbleMetadata } from './user/user_bubble';
+import { UserDuotone, UserDuotoneMetadata } from './user/user_duotone';
+import { UserPixel, UserPixelMetadata } from './user/user_pixel';
+import { UserSharp, UserSharpMetadata } from './user/user_sharp';
+import { UserStencil, UserStencilMetadata } from './user/user_stencil';
 import { UserFilled, UserFilledMetadata } from './user/user_filled';
 import { UserRounded, UserRoundedMetadata } from './user/user_rounded';
 import { UsersRound, UsersRoundMetadata } from './user/users-round';
@@ -4087,6 +4340,7 @@ import { ZodiacVirgo, ZodiacVirgoMetadata } from './zodiac/zodiac-virgo';
 
 export const allIcons: Record<string, Record<string, LogoEntry>> = {
   align: {
+    ...variationEntries(alignStyles),
     AlignCenterHorizontal: { Component: AlignCenterHorizontal, metadata: AlignCenterHorizontalMetadata },
     AlignCenterVertical: { Component: AlignCenterVertical, metadata: AlignCenterVerticalMetadata },
     AlignEndHorizontal: { Component: AlignEndHorizontal, metadata: AlignEndHorizontalMetadata },
@@ -4111,6 +4365,7 @@ export const allIcons: Record<string, Record<string, LogoEntry>> = {
     AlignVerticalSpaceBetween: { Component: AlignVerticalSpaceBetween, metadata: AlignVerticalSpaceBetweenMetadata },
   },
   animal: {
+    ...variationEntries(animalStyles),
     Bird: { Component: Bird, metadata: BirdMetadata },
     Birdhouse: { Component: Birdhouse, metadata: BirdhouseMetadata },
     Cat: { Component: Cat, metadata: CatMetadata },
@@ -4130,6 +4385,7 @@ export const allIcons: Record<string, Record<string, LogoEntry>> = {
     Worm: { Component: Worm, metadata: WormMetadata },
   },
   app: {
+    ...variationEntries(appStyles),
     AddCircleFilled: { Component: AddCircleFilled, metadata: AddCircleFilledMetadata },
     AddSquareFilled: { Component: AddSquareFilled, metadata: AddSquareFilledMetadata },
     AddFilled: { Component: AddFilled, metadata: AddFilledMetadata },
@@ -4325,6 +4581,7 @@ export const allIcons: Record<string, Record<string, LogoEntry>> = {
     WifiFilled: { Component: WifiFilled, metadata: WifiFilledMetadata },
   },
   arrows: {
+    ...variationEntries(arrowsStyles),
     Ad: { Component: Ad, metadata: AdMetadata },
     ArrangeCircle2Filled: { Component: ArrangeCircle2Filled, metadata: ArrangeCircle2FilledMetadata },
     ArrangeCircle2Rounded: { Component: ArrangeCircle2Rounded, metadata: ArrangeCircle2RoundedMetadata },
@@ -4376,6 +4633,12 @@ export const allIcons: Record<string, Record<string, LogoEntry>> = {
     ArrowDownWideNarrow: { Component: ArrowDownWideNarrow, metadata: ArrowDownWideNarrowMetadata },
     ArrowDownZA: { Component: ArrowDownZA, metadata: ArrowDownZAMetadata },
     ArrowDown: { Component: ArrowDown, metadata: ArrowDownMetadata },
+    ArrowDownBroken: { Component: ArrowDownBroken, metadata: ArrowDownBrokenMetadata },
+    ArrowDownBubble: { Component: ArrowDownBubble, metadata: ArrowDownBubbleMetadata },
+    ArrowDownDuotone: { Component: ArrowDownDuotone, metadata: ArrowDownDuotoneMetadata },
+    ArrowDownPixel: { Component: ArrowDownPixel, metadata: ArrowDownPixelMetadata },
+    ArrowDownSharp: { Component: ArrowDownSharp, metadata: ArrowDownSharpMetadata },
+    ArrowDownStencil: { Component: ArrowDownStencil, metadata: ArrowDownStencilMetadata },
     ArrowDownDoodle: { Component: ArrowDownDoodle, metadata: ArrowDownDoodleMetadata },
     ArrowDownFilled: { Component: ArrowDownFilled, metadata: ArrowDownFilledMetadata },
     ArrowDownRounded: { Component: ArrowDownRounded, metadata: ArrowDownRoundedMetadata },
@@ -4389,6 +4652,12 @@ export const allIcons: Record<string, Record<string, LogoEntry>> = {
     ArrowLeftRight: { Component: ArrowLeftRight, metadata: ArrowLeftRightMetadata },
     ArrowLeftToLine: { Component: ArrowLeftToLine, metadata: ArrowLeftToLineMetadata },
     ArrowLeft: { Component: ArrowLeft, metadata: ArrowLeftMetadata },
+    ArrowLeftBroken: { Component: ArrowLeftBroken, metadata: ArrowLeftBrokenMetadata },
+    ArrowLeftBubble: { Component: ArrowLeftBubble, metadata: ArrowLeftBubbleMetadata },
+    ArrowLeftDuotone: { Component: ArrowLeftDuotone, metadata: ArrowLeftDuotoneMetadata },
+    ArrowLeftPixel: { Component: ArrowLeftPixel, metadata: ArrowLeftPixelMetadata },
+    ArrowLeftSharp: { Component: ArrowLeftSharp, metadata: ArrowLeftSharpMetadata },
+    ArrowLeftStencil: { Component: ArrowLeftStencil, metadata: ArrowLeftStencilMetadata },
     ArrowLeftDoodle: { Component: ArrowLeftDoodle, metadata: ArrowLeftDoodleMetadata },
     ArrowLeftFilled: { Component: ArrowLeftFilled, metadata: ArrowLeftFilledMetadata },
     ArrowLeftRounded: { Component: ArrowLeftRounded, metadata: ArrowLeftRoundedMetadata },
@@ -4404,6 +4673,12 @@ export const allIcons: Record<string, Record<string, LogoEntry>> = {
     ArrowRightLeft: { Component: ArrowRightLeft, metadata: ArrowRightLeftMetadata },
     ArrowRightToLine: { Component: ArrowRightToLine, metadata: ArrowRightToLineMetadata },
     ArrowRight: { Component: ArrowRight, metadata: ArrowRightMetadata },
+    ArrowRightBroken: { Component: ArrowRightBroken, metadata: ArrowRightBrokenMetadata },
+    ArrowRightBubble: { Component: ArrowRightBubble, metadata: ArrowRightBubbleMetadata },
+    ArrowRightDuotone: { Component: ArrowRightDuotone, metadata: ArrowRightDuotoneMetadata },
+    ArrowRightPixel: { Component: ArrowRightPixel, metadata: ArrowRightPixelMetadata },
+    ArrowRightSharp: { Component: ArrowRightSharp, metadata: ArrowRightSharpMetadata },
+    ArrowRightStencil: { Component: ArrowRightStencil, metadata: ArrowRightStencilMetadata },
     ArrowRightDoodle: { Component: ArrowRightDoodle, metadata: ArrowRightDoodleMetadata },
     ArrowRightFilled: { Component: ArrowRightFilled, metadata: ArrowRightFilledMetadata },
     ArrowRightRounded: { Component: ArrowRightRounded, metadata: ArrowRightRoundedMetadata },
@@ -4447,6 +4722,12 @@ export const allIcons: Record<string, Record<string, LogoEntry>> = {
     ArrowUpWideNarrow: { Component: ArrowUpWideNarrow, metadata: ArrowUpWideNarrowMetadata },
     ArrowUpZA: { Component: ArrowUpZA, metadata: ArrowUpZAMetadata },
     ArrowUp: { Component: ArrowUp, metadata: ArrowUpMetadata },
+    ArrowUpBroken: { Component: ArrowUpBroken, metadata: ArrowUpBrokenMetadata },
+    ArrowUpBubble: { Component: ArrowUpBubble, metadata: ArrowUpBubbleMetadata },
+    ArrowUpDuotone: { Component: ArrowUpDuotone, metadata: ArrowUpDuotoneMetadata },
+    ArrowUpPixel: { Component: ArrowUpPixel, metadata: ArrowUpPixelMetadata },
+    ArrowUpSharp: { Component: ArrowUpSharp, metadata: ArrowUpSharpMetadata },
+    ArrowUpStencil: { Component: ArrowUpStencil, metadata: ArrowUpStencilMetadata },
     ArrowUpDoodle: { Component: ArrowUpDoodle, metadata: ArrowUpDoodleMetadata },
     ArrowUpFilled: { Component: ArrowUpFilled, metadata: ArrowUpFilledMetadata },
     ArrowUpRounded: { Component: ArrowUpRounded, metadata: ArrowUpRoundedMetadata },
@@ -4571,6 +4852,7 @@ export const allIcons: Record<string, Record<string, LogoEntry>> = {
     UndoRounded: { Component: UndoRounded, metadata: UndoRoundedMetadata },
   },
   badge: {
+    ...variationEntries(badgeStyles),
     BadgeAlert: { Component: BadgeAlert, metadata: BadgeAlertMetadata },
     BadgeCent: { Component: BadgeCent, metadata: BadgeCentMetadata },
     BadgeCheck: { Component: BadgeCheck, metadata: BadgeCheckMetadata },
@@ -4591,6 +4873,7 @@ export const allIcons: Record<string, Record<string, LogoEntry>> = {
     Badge: { Component: Badge, metadata: BadgeMetadata },
   },
   book: {
+    ...variationEntries(bookStyles),
     ArchiveAddFilled: { Component: ArchiveAddFilled, metadata: ArchiveAddFilledMetadata },
     ArchiveMinusFilled: { Component: ArchiveMinusFilled, metadata: ArchiveMinusFilledMetadata },
     ArchiveSlashFilled: { Component: ArchiveSlashFilled, metadata: ArchiveSlashFilledMetadata },
@@ -4628,6 +4911,12 @@ export const allIcons: Record<string, Record<string, LogoEntry>> = {
     BookmarkPlus: { Component: BookmarkPlus, metadata: BookmarkPlusMetadata },
     BookmarkX: { Component: BookmarkX, metadata: BookmarkXMetadata },
     Bookmark: { Component: Bookmark, metadata: BookmarkMetadata },
+    BookmarkBroken: { Component: BookmarkBroken, metadata: BookmarkBrokenMetadata },
+    BookmarkBubble: { Component: BookmarkBubble, metadata: BookmarkBubbleMetadata },
+    BookmarkDuotone: { Component: BookmarkDuotone, metadata: BookmarkDuotoneMetadata },
+    BookmarkPixel: { Component: BookmarkPixel, metadata: BookmarkPixelMetadata },
+    BookmarkSharp: { Component: BookmarkSharp, metadata: BookmarkSharpMetadata },
+    BookmarkStencil: { Component: BookmarkStencil, metadata: BookmarkStencilMetadata },
     LibraryBig: { Component: LibraryBig, metadata: LibraryBigMetadata },
     Library: { Component: Library, metadata: LibraryMetadata },
     NotebookPen: { Component: NotebookPen, metadata: NotebookPenMetadata },
@@ -4643,6 +4932,7 @@ export const allIcons: Record<string, Record<string, LogoEntry>> = {
     SaveRemoveFilled: { Component: SaveRemoveFilled, metadata: SaveRemoveFilledMetadata },
   },
   brand: {
+    ...variationEntries(brandStyles),
     AaveAaveFilled: { Component: AaveAaveFilled, metadata: AaveAaveFilledMetadata },
     AaveAaveRounded: { Component: AaveAaveRounded, metadata: AaveAaveRoundedMetadata },
     AndroidFilled: { Component: AndroidFilled, metadata: AndroidFilledMetadata },
@@ -4871,6 +5161,7 @@ export const allIcons: Record<string, Record<string, LogoEntry>> = {
     ZoomRounded: { Component: ZoomRounded, metadata: ZoomRoundedMetadata },
   },
   building: {
+    ...variationEntries(buildingStyles),
     BankFilled: { Component: BankFilled, metadata: BankFilledMetadata },
     BankRounded: { Component: BankRounded, metadata: BankRoundedMetadata },
     Building2: { Component: Building2, metadata: Building2Metadata },
@@ -4903,6 +5194,12 @@ export const allIcons: Record<string, Record<string, LogoEntry>> = {
     HousePlus: { Component: HousePlus, metadata: HousePlusMetadata },
     HouseWifi: { Component: HouseWifi, metadata: HouseWifiMetadata },
     House: { Component: House, metadata: HouseMetadata },
+    HouseBroken: { Component: HouseBroken, metadata: HouseBrokenMetadata },
+    HouseBubble: { Component: HouseBubble, metadata: HouseBubbleMetadata },
+    HouseDuotone: { Component: HouseDuotone, metadata: HouseDuotoneMetadata },
+    HousePixel: { Component: HousePixel, metadata: HousePixelMetadata },
+    HouseSharp: { Component: HouseSharp, metadata: HouseSharpMetadata },
+    HouseStencil: { Component: HouseStencil, metadata: HouseStencilMetadata },
     HouseFilled: { Component: HouseFilled, metadata: HouseFilledMetadata },
     HouseRounded: { Component: HouseRounded, metadata: HouseRoundedMetadata },
     Landmark: { Component: Landmark, metadata: LandmarkMetadata },
@@ -4913,6 +5210,7 @@ export const allIcons: Record<string, Record<string, LogoEntry>> = {
     University: { Component: University, metadata: UniversityMetadata },
   },
   business: {
+    ...variationEntries(businessStyles),
     ActivityFilled: { Component: ActivityFilled, metadata: ActivityFilledMetadata },
     ActivityRounded: { Component: ActivityRounded, metadata: ActivityRoundedMetadata },
     Chart1Filled: { Component: Chart1Filled, metadata: Chart1FilledMetadata },
@@ -4953,6 +5251,7 @@ export const allIcons: Record<string, Record<string, LogoEntry>> = {
     TrendUpRounded: { Component: TrendUpRounded, metadata: TrendUpRoundedMetadata },
   },
   calendar: {
+    ...variationEntries(calendarStyles),
     Calendar1: { Component: Calendar1, metadata: Calendar1Metadata },
     Calendar1Filled: { Component: Calendar1Filled, metadata: Calendar1FilledMetadata },
     Calendar1Rounded: { Component: Calendar1Rounded, metadata: Calendar1RoundedMetadata },
@@ -4990,6 +5289,12 @@ export const allIcons: Record<string, Record<string, LogoEntry>> = {
     CalendarX2: { Component: CalendarX2, metadata: CalendarX2Metadata },
     CalendarX: { Component: CalendarX, metadata: CalendarXMetadata },
     Calendar: { Component: Calendar, metadata: CalendarMetadata },
+    CalendarBroken: { Component: CalendarBroken, metadata: CalendarBrokenMetadata },
+    CalendarBubble: { Component: CalendarBubble, metadata: CalendarBubbleMetadata },
+    CalendarDuotone: { Component: CalendarDuotone, metadata: CalendarDuotoneMetadata },
+    CalendarPixel: { Component: CalendarPixel, metadata: CalendarPixelMetadata },
+    CalendarSharp: { Component: CalendarSharp, metadata: CalendarSharpMetadata },
+    CalendarStencil: { Component: CalendarStencil, metadata: CalendarStencilMetadata },
     CalendarFilled: { Component: CalendarFilled, metadata: CalendarFilledMetadata },
     CalendarRounded: { Component: CalendarRounded, metadata: CalendarRoundedMetadata },
     Calendars: { Component: Calendars, metadata: CalendarsMetadata },
@@ -5007,6 +5312,7 @@ export const allIcons: Record<string, Record<string, LogoEntry>> = {
     TimerRounded: { Component: TimerRounded, metadata: TimerRoundedMetadata },
   },
   chart: {
+    ...variationEntries(chartStyles),
     ChartArea: { Component: ChartArea, metadata: ChartAreaMetadata },
     ChartBarBig: { Component: ChartBarBig, metadata: ChartBarBigMetadata },
     ChartBarDecreasing: { Component: ChartBarDecreasing, metadata: ChartBarDecreasingMetadata },
@@ -5032,6 +5338,7 @@ export const allIcons: Record<string, Record<string, LogoEntry>> = {
     ChartSpline: { Component: ChartSpline, metadata: ChartSplineMetadata },
   },
   circle: {
+    ...variationEntries(circleStyles),
     CircleAlert: { Component: CircleAlert, metadata: CircleAlertMetadata },
     CircleArrowDown: { Component: CircleArrowDown, metadata: CircleArrowDownMetadata },
     CircleArrowLeft: { Component: CircleArrowLeft, metadata: CircleArrowLeftMetadata },
@@ -5080,6 +5387,7 @@ export const allIcons: Record<string, Record<string, LogoEntry>> = {
     Circle: { Component: Circle, metadata: CircleMetadata },
   },
   clipboard: {
+    ...variationEntries(clipboardStyles),
     ClipboardCheck: { Component: ClipboardCheck, metadata: ClipboardCheckMetadata },
     ClipboardClock: { Component: ClipboardClock, metadata: ClipboardClockMetadata },
     ClipboardCopy: { Component: ClipboardCopy, metadata: ClipboardCopyMetadata },
@@ -5100,6 +5408,7 @@ export const allIcons: Record<string, Record<string, LogoEntry>> = {
     Copy: { Component: Copy, metadata: CopyMetadata },
   },
   clock: {
+    ...variationEntries(clockStyles),
     Clock1: { Component: Clock1, metadata: Clock1Metadata },
     Clock10: { Component: Clock10, metadata: Clock10Metadata },
     Clock11: { Component: Clock11, metadata: Clock11Metadata },
@@ -5119,8 +5428,15 @@ export const allIcons: Record<string, Record<string, LogoEntry>> = {
     ClockFading: { Component: ClockFading, metadata: ClockFadingMetadata },
     ClockPlus: { Component: ClockPlus, metadata: ClockPlusMetadata },
     Clock: { Component: Clock, metadata: ClockMetadata },
+    ClockBroken: { Component: ClockBroken, metadata: ClockBrokenMetadata },
+    ClockBubble: { Component: ClockBubble, metadata: ClockBubbleMetadata },
+    ClockDuotone: { Component: ClockDuotone, metadata: ClockDuotoneMetadata },
+    ClockPixel: { Component: ClockPixel, metadata: ClockPixelMetadata },
+    ClockSharp: { Component: ClockSharp, metadata: ClockSharpMetadata },
+    ClockStencil: { Component: ClockStencil, metadata: ClockStencilMetadata },
   },
   cloud: {
+    ...variationEntries(cloudStyles),
     CloudAlert: { Component: CloudAlert, metadata: CloudAlertMetadata },
     CloudBackup: { Component: CloudBackup, metadata: CloudBackupMetadata },
     CloudCheck: { Component: CloudCheck, metadata: CloudCheckMetadata },
@@ -5141,9 +5457,16 @@ export const allIcons: Record<string, Record<string, LogoEntry>> = {
     CloudSync: { Component: CloudSync, metadata: CloudSyncMetadata },
     CloudUpload: { Component: CloudUpload, metadata: CloudUploadMetadata },
     Cloud: { Component: Cloud, metadata: CloudMetadata },
+    CloudBroken: { Component: CloudBroken, metadata: CloudBrokenMetadata },
+    CloudBubble: { Component: CloudBubble, metadata: CloudBubbleMetadata },
+    CloudDuotone: { Component: CloudDuotone, metadata: CloudDuotoneMetadata },
+    CloudPixel: { Component: CloudPixel, metadata: CloudPixelMetadata },
+    CloudSharp: { Component: CloudSharp, metadata: CloudSharpMetadata },
+    CloudStencil: { Component: CloudStencil, metadata: CloudStencilMetadata },
     Cloudy: { Component: Cloudy, metadata: CloudyMetadata },
   },
   code: {
+    ...variationEntries(codeStyles),
     Code1Filled: { Component: Code1Filled, metadata: Code1FilledMetadata },
     Code1Rounded: { Component: Code1Rounded, metadata: Code1RoundedMetadata },
     CodeCircleFilled: { Component: CodeCircleFilled, metadata: CodeCircleFilledMetadata },
@@ -5220,6 +5543,7 @@ export const allIcons: Record<string, Record<string, LogoEntry>> = {
     SidebarTopRounded: { Component: SidebarTopRounded, metadata: SidebarTopRoundedMetadata },
   },
   commerce: {
+    ...variationEntries(commerceStyles),
     Bag2Doodle: { Component: Bag2Doodle, metadata: Bag2DoodleMetadata },
     Bag2Filled: { Component: Bag2Filled, metadata: Bag2FilledMetadata },
     Bag2Rounded: { Component: Bag2Rounded, metadata: Bag2RoundedMetadata },
@@ -5309,6 +5633,7 @@ export const allIcons: Record<string, Record<string, LogoEntry>> = {
     WarehouseDoodle: { Component: WarehouseDoodle, metadata: WarehouseDoodleMetadata },
   },
   communiccation: {
+    ...variationEntries(communiccationStyles),
     CallAddFilled: { Component: CallAddFilled, metadata: CallAddFilledMetadata },
     CallAddRounded: { Component: CallAddRounded, metadata: CallAddRoundedMetadata },
     CallCallingFilled: { Component: CallCallingFilled, metadata: CallCallingFilledMetadata },
@@ -5336,6 +5661,7 @@ export const allIcons: Record<string, Record<string, LogoEntry>> = {
     Phone: { Component: Phone, metadata: PhoneMetadata },
   },
   cursor: {
+    ...variationEntries(cursorStyles),
     MouseLeft: { Component: MouseLeft, metadata: MouseLeftMetadata },
     MouseOff: { Component: MouseOff, metadata: MouseOffMetadata },
     MousePointer2Off: { Component: MousePointer2Off, metadata: MousePointer2OffMetadata },
@@ -5349,6 +5675,7 @@ export const allIcons: Record<string, Record<string, LogoEntry>> = {
     Pointer: { Component: Pointer, metadata: PointerMetadata },
   },
   design: {
+    ...variationEntries(designStyles),
     AdditemFilled: { Component: AdditemFilled, metadata: AdditemFilledMetadata },
     AdditemRounded: { Component: AdditemRounded, metadata: AdditemRoundedMetadata },
     ArchiveRestore: { Component: ArchiveRestore, metadata: ArchiveRestoreMetadata },
@@ -5388,6 +5715,12 @@ export const allIcons: Record<string, Record<string, LogoEntry>> = {
     CheckCheck: { Component: CheckCheck, metadata: CheckCheckMetadata },
     CheckLine: { Component: CheckLine, metadata: CheckLineMetadata },
     Check: { Component: Check, metadata: CheckMetadata },
+    CheckBroken: { Component: CheckBroken, metadata: CheckBrokenMetadata },
+    CheckBubble: { Component: CheckBubble, metadata: CheckBubbleMetadata },
+    CheckDuotone: { Component: CheckDuotone, metadata: CheckDuotoneMetadata },
+    CheckPixel: { Component: CheckPixel, metadata: CheckPixelMetadata },
+    CheckSharp: { Component: CheckSharp, metadata: CheckSharpMetadata },
+    CheckStencil: { Component: CheckStencil, metadata: CheckStencilMetadata },
     ColorSwatchFilled: { Component: ColorSwatchFilled, metadata: ColorSwatchFilledMetadata },
     ColorSwatchRounded: { Component: ColorSwatchRounded, metadata: ColorSwatchRoundedMetadata },
     ColorfilterFilled: { Component: ColorfilterFilled, metadata: ColorfilterFilledMetadata },
@@ -5508,6 +5841,7 @@ export const allIcons: Record<string, Record<string, LogoEntry>> = {
     SizeRounded: { Component: SizeRounded, metadata: SizeRoundedMetadata },
   },
   device: {
+    ...variationEntries(deviceStyles),
     AirVent: { Component: AirVent, metadata: AirVentMetadata },
     AirdropFilled: { Component: AirdropFilled, metadata: AirdropFilledMetadata },
     AirdropRounded: { Component: AirdropRounded, metadata: AirdropRoundedMetadata },
@@ -5626,6 +5960,7 @@ export const allIcons: Record<string, Record<string, LogoEntry>> = {
     WeightRounded: { Component: WeightRounded, metadata: WeightRoundedMetadata },
   },
   document: {
+    ...variationEntries(documentStyles),
     ArchiveBookFilled: { Component: ArchiveBookFilled, metadata: ArchiveBookFilledMetadata },
     ArchiveBookRounded: { Component: ArchiveBookRounded, metadata: ArchiveBookRoundedMetadata },
     BillFilled: { Component: BillFilled, metadata: BillFilledMetadata },
@@ -5698,6 +6033,7 @@ export const allIcons: Record<string, Record<string, LogoEntry>> = {
     TaskRounded: { Component: TaskRounded, metadata: TaskRoundedMetadata },
   },
   education: {
+    ...variationEntries(educationStyles),
     AwardFilled: { Component: AwardFilled, metadata: AwardFilledMetadata },
     AwardRounded: { Component: AwardRounded, metadata: AwardRoundedMetadata },
     Book1Filled: { Component: Book1Filled, metadata: Book1FilledMetadata },
@@ -5728,6 +6064,7 @@ export const allIcons: Record<string, Record<string, LogoEntry>> = {
     TeacherRounded: { Component: TeacherRounded, metadata: TeacherRoundedMetadata },
   },
   emoji: {
+    ...variationEntries(emojiStyles),
     Angry: { Component: Angry, metadata: AngryMetadata },
     Annoyed: { Component: Annoyed, metadata: AnnoyedMetadata },
     ConfusedEmojiDoodle: { Component: ConfusedEmojiDoodle, metadata: ConfusedEmojiDoodleMetadata },
@@ -5749,6 +6086,7 @@ export const allIcons: Record<string, Record<string, LogoEntry>> = {
     WorriedEmojiDoodle: { Component: WorriedEmojiDoodle, metadata: WorriedEmojiDoodleMetadata },
   },
   file: {
+    ...variationEntries(fileStyles),
     FileArchive: { Component: FileArchive, metadata: FileArchiveMetadata },
     FileAttachmentDoodle: { Component: FileAttachmentDoodle, metadata: FileAttachmentDoodleMetadata },
     FileAudioDoodle: { Component: FileAudioDoodle, metadata: FileAudioDoodleMetadata },
@@ -5831,6 +6169,7 @@ export const allIcons: Record<string, Record<string, LogoEntry>> = {
     PngDoodle: { Component: PngDoodle, metadata: PngDoodleMetadata },
   },
   finance: {
+    ...variationEntries(financeStyles),
     ArchiveRounded: { Component: ArchiveRounded, metadata: ArchiveRoundedMetadata },
     BankDoodle: { Component: BankDoodle, metadata: BankDoodleMetadata },
     BanknoteArrowDown: { Component: BanknoteArrowDown, metadata: BanknoteArrowDownMetadata },
@@ -6026,6 +6365,7 @@ export const allIcons: Record<string, Record<string, LogoEntry>> = {
     YenDoodle: { Component: YenDoodle, metadata: YenDoodleMetadata },
   },
   folder: {
+    ...variationEntries(folderStyles),
     Folder2Filled: { Component: Folder2Filled, metadata: Folder2FilledMetadata },
     Folder2Rounded: { Component: Folder2Rounded, metadata: Folder2RoundedMetadata },
     FolderAddFilled: { Component: FolderAddFilled, metadata: FolderAddFilledMetadata },
@@ -6070,11 +6410,18 @@ export const allIcons: Record<string, Record<string, LogoEntry>> = {
     FolderUp: { Component: FolderUp, metadata: FolderUpMetadata },
     FolderX: { Component: FolderX, metadata: FolderXMetadata },
     Folder: { Component: Folder, metadata: FolderMetadata },
+    FolderBroken: { Component: FolderBroken, metadata: FolderBrokenMetadata },
+    FolderBubble: { Component: FolderBubble, metadata: FolderBubbleMetadata },
+    FolderDuotone: { Component: FolderDuotone, metadata: FolderDuotoneMetadata },
+    FolderPixel: { Component: FolderPixel, metadata: FolderPixelMetadata },
+    FolderSharp: { Component: FolderSharp, metadata: FolderSharpMetadata },
+    FolderStencil: { Component: FolderStencil, metadata: FolderStencilMetadata },
     FolderFilled: { Component: FolderFilled, metadata: FolderFilledMetadata },
     FolderRounded: { Component: FolderRounded, metadata: FolderRoundedMetadata },
     Folders: { Component: Folders, metadata: FoldersMetadata },
   },
   food: {
+    ...variationEntries(foodStyles),
     Apple: { Component: Apple, metadata: AppleMetadata },
     Banana: { Component: Banana, metadata: BananaMetadata },
     BeanOff: { Component: BeanOff, metadata: BeanOffMetadata },
@@ -6119,6 +6466,7 @@ export const allIcons: Record<string, Record<string, LogoEntry>> = {
     WaterDoodle: { Component: WaterDoodle, metadata: WaterDoodleMetadata },
   },
   gender: {
+    ...variationEntries(genderStyles),
     AquariusFilled: { Component: AquariusFilled, metadata: AquariusFilledMetadata },
     AquariusRounded: { Component: AquariusRounded, metadata: AquariusRoundedMetadata },
     BisexualDoodle: { Component: BisexualDoodle, metadata: BisexualDoodleMetadata },
@@ -6145,6 +6493,7 @@ export const allIcons: Record<string, Record<string, LogoEntry>> = {
     WomanRounded: { Component: WomanRounded, metadata: WomanRoundedMetadata },
   },
   hand: {
+    ...variationEntries(handStyles),
     ClapDoodle: { Component: ClapDoodle, metadata: ClapDoodleMetadata },
     Double2TapDoodle: { Component: Double2TapDoodle, metadata: Double2TapDoodleMetadata },
     DoubleTapDoodle: { Component: DoubleTapDoodle, metadata: DoubleTapDoodleMetadata },
@@ -6194,6 +6543,7 @@ export const allIcons: Record<string, Record<string, LogoEntry>> = {
     ZoomOutDoodle: { Component: ZoomOutDoodle, metadata: ZoomOutDoodleMetadata },
   },
   health: {
+    ...variationEntries(healthStyles),
     Biohazard: { Component: Biohazard, metadata: BiohazardMetadata },
     BloodBagDoodle: { Component: BloodBagDoodle, metadata: BloodBagDoodleMetadata },
     BloodDoodle: { Component: BloodDoodle, metadata: BloodDoodleMetadata },
@@ -6232,6 +6582,7 @@ export const allIcons: Record<string, Record<string, LogoEntry>> = {
     WheelchairDoodle: { Component: WheelchairDoodle, metadata: WheelchairDoodleMetadata },
   },
   home: {
+    ...variationEntries(homeStyles),
     AddCircleRounded: { Component: AddCircleRounded, metadata: AddCircleRoundedMetadata },
     AddSquareRounded: { Component: AddSquareRounded, metadata: AddSquareRoundedMetadata },
     AddRounded: { Component: AddRounded, metadata: AddRoundedMetadata },
@@ -6345,6 +6696,7 @@ export const allIcons: Record<string, Record<string, LogoEntry>> = {
     WifiRounded: { Component: WifiRounded, metadata: WifiRoundedMetadata },
   },
   interface: {
+    ...variationEntries(interfaceStyles),
     InfoDoodle: { Component: InfoDoodle, metadata: InfoDoodleMetadata },
     AnalyticsDoodle: { Component: AnalyticsDoodle, metadata: AnalyticsDoodleMetadata },
     ArrowDoodle: { Component: ArrowDoodle, metadata: ArrowDoodleMetadata },
@@ -6515,6 +6867,7 @@ export const allIcons: Record<string, Record<string, LogoEntry>> = {
     ZoomOut1Doodle: { Component: ZoomOut1Doodle, metadata: ZoomOut1DoodleMetadata },
   },
   layout: {
+    ...variationEntries(layoutStyles),
     AlignBottomFilled: { Component: AlignBottomFilled, metadata: AlignBottomFilledMetadata },
     AlignBottomRounded: { Component: AlignBottomRounded, metadata: AlignBottomRoundedMetadata },
     AlignHorizontallyFilled: { Component: AlignHorizontallyFilled, metadata: AlignHorizontallyFilledMetadata },
@@ -6639,6 +6992,7 @@ export const allIcons: Record<string, Record<string, LogoEntry>> = {
     StretchVertical: { Component: StretchVertical, metadata: StretchVerticalMetadata },
   },
   list: {
+    ...variationEntries(listStyles),
     ListCheck: { Component: ListCheck, metadata: ListCheckMetadata },
     ListChecks: { Component: ListChecks, metadata: ListChecksMetadata },
     ListChevronsDownUp: { Component: ListChevronsDownUp, metadata: ListChevronsDownUpMetadata },
@@ -6662,6 +7016,7 @@ export const allIcons: Record<string, Record<string, LogoEntry>> = {
     List: { Component: List, metadata: ListMetadata },
   },
   mail: {
+    ...variationEntries(mailStyles),
     MailCheck: { Component: MailCheck, metadata: MailCheckMetadata },
     MailMinus: { Component: MailMinus, metadata: MailMinusMetadata },
     MailOpen: { Component: MailOpen, metadata: MailOpenMetadata },
@@ -6671,10 +7026,17 @@ export const allIcons: Record<string, Record<string, LogoEntry>> = {
     MailWarning: { Component: MailWarning, metadata: MailWarningMetadata },
     MailX: { Component: MailX, metadata: MailXMetadata },
     Mail: { Component: Mail, metadata: MailMetadata },
+    MailBroken: { Component: MailBroken, metadata: MailBrokenMetadata },
+    MailBubble: { Component: MailBubble, metadata: MailBubbleMetadata },
+    MailDuotone: { Component: MailDuotone, metadata: MailDuotoneMetadata },
+    MailPixel: { Component: MailPixel, metadata: MailPixelMetadata },
+    MailSharp: { Component: MailSharp, metadata: MailSharpMetadata },
+    MailStencil: { Component: MailStencil, metadata: MailStencilMetadata },
     Mailbox: { Component: Mailbox, metadata: MailboxMetadata },
     Mails: { Component: Mails, metadata: MailsMetadata },
   },
   math: {
+    ...variationEntries(mathStyles),
     Asterisk: { Component: Asterisk, metadata: AsteriskMetadata },
     Binary: { Component: Binary, metadata: BinaryMetadata },
     Calculator: { Component: Calculator, metadata: CalculatorMetadata },
@@ -6684,12 +7046,24 @@ export const allIcons: Record<string, Record<string, LogoEntry>> = {
     EqualNot: { Component: EqualNot, metadata: EqualNotMetadata },
     Equal: { Component: Equal, metadata: EqualMetadata },
     Minus: { Component: Minus, metadata: MinusMetadata },
+    MinusBroken: { Component: MinusBroken, metadata: MinusBrokenMetadata },
+    MinusBubble: { Component: MinusBubble, metadata: MinusBubbleMetadata },
+    MinusDuotone: { Component: MinusDuotone, metadata: MinusDuotoneMetadata },
+    MinusPixel: { Component: MinusPixel, metadata: MinusPixelMetadata },
+    MinusSharp: { Component: MinusSharp, metadata: MinusSharpMetadata },
+    MinusStencil: { Component: MinusStencil, metadata: MinusStencilMetadata },
     Omega: { Component: Omega, metadata: OmegaMetadata },
     Orbit: { Component: Orbit, metadata: OrbitMetadata },
     Parentheses: { Component: Parentheses, metadata: ParenthesesMetadata },
     Percent: { Component: Percent, metadata: PercentMetadata },
     Pi: { Component: Pi, metadata: PiMetadata },
     Plus: { Component: Plus, metadata: PlusMetadata },
+    PlusBroken: { Component: PlusBroken, metadata: PlusBrokenMetadata },
+    PlusBubble: { Component: PlusBubble, metadata: PlusBubbleMetadata },
+    PlusDuotone: { Component: PlusDuotone, metadata: PlusDuotoneMetadata },
+    PlusPixel: { Component: PlusPixel, metadata: PlusPixelMetadata },
+    PlusSharp: { Component: PlusSharp, metadata: PlusSharpMetadata },
+    PlusStencil: { Component: PlusStencil, metadata: PlusStencilMetadata },
     Tally1: { Component: Tally1, metadata: Tally1Metadata },
     Tally2: { Component: Tally2, metadata: Tally2Metadata },
     Tally3: { Component: Tally3, metadata: Tally3Metadata },
@@ -6697,6 +7071,7 @@ export const allIcons: Record<string, Record<string, LogoEntry>> = {
     Tally5: { Component: Tally5, metadata: Tally5Metadata },
   },
   message: {
+    ...variationEntries(messageStyles),
     DeviceMessageFilled: { Component: DeviceMessageFilled, metadata: DeviceMessageFilledMetadata },
     DeviceMessageRounded: { Component: DeviceMessageRounded, metadata: DeviceMessageRoundedMetadata },
     DirectInboxFilled: { Component: DirectInboxFilled, metadata: DirectInboxFilledMetadata },
@@ -6735,6 +7110,12 @@ export const allIcons: Record<string, Record<string, LogoEntry>> = {
     MessageCircleWarning: { Component: MessageCircleWarning, metadata: MessageCircleWarningMetadata },
     MessageCircleX: { Component: MessageCircleX, metadata: MessageCircleXMetadata },
     MessageCircle: { Component: MessageCircle, metadata: MessageCircleMetadata },
+    MessageCircleBroken: { Component: MessageCircleBroken, metadata: MessageCircleBrokenMetadata },
+    MessageCircleBubble: { Component: MessageCircleBubble, metadata: MessageCircleBubbleMetadata },
+    MessageCircleDuotone: { Component: MessageCircleDuotone, metadata: MessageCircleDuotoneMetadata },
+    MessageCirclePixel: { Component: MessageCirclePixel, metadata: MessageCirclePixelMetadata },
+    MessageCircleSharp: { Component: MessageCircleSharp, metadata: MessageCircleSharpMetadata },
+    MessageCircleStencil: { Component: MessageCircleStencil, metadata: MessageCircleStencilMetadata },
     MessageCircleFilled: { Component: MessageCircleFilled, metadata: MessageCircleFilledMetadata },
     MessageCircleRounded: { Component: MessageCircleRounded, metadata: MessageCircleRoundedMetadata },
     MessageEditFilled: { Component: MessageEditFilled, metadata: MessageEditFilledMetadata },
@@ -6801,6 +7182,7 @@ export const allIcons: Record<string, Record<string, LogoEntry>> = {
     SmsRounded: { Component: SmsRounded, metadata: SmsRoundedMetadata },
   },
   misc: {
+    ...variationEntries(miscStyles),
     AutomationDoodle: { Component: AutomationDoodle, metadata: AutomationDoodleMetadata },
     BotDoodle: { Component: BotDoodle, metadata: BotDoodleMetadata },
     BugDoodle: { Component: BugDoodle, metadata: BugDoodleMetadata },
@@ -6817,6 +7199,7 @@ export const allIcons: Record<string, Record<string, LogoEntry>> = {
     ShipDoodle: { Component: ShipDoodle, metadata: ShipDoodleMetadata },
   },
   monitor: {
+    ...variationEntries(monitorStyles),
     MonitorCheck: { Component: MonitorCheck, metadata: MonitorCheckMetadata },
     MonitorCloud: { Component: MonitorCloud, metadata: MonitorCloudMetadata },
     MonitorCog: { Component: MonitorCog, metadata: MonitorCogMetadata },
@@ -6835,6 +7218,7 @@ export const allIcons: Record<string, Record<string, LogoEntry>> = {
     ScreenShare: { Component: ScreenShare, metadata: ScreenShareMetadata },
   },
   multimedia: {
+    ...variationEntries(multimediaStyles),
     AudioLines: { Component: AudioLines, metadata: AudioLinesMetadata },
     AudioSquareFilled: { Component: AudioSquareFilled, metadata: AudioSquareFilledMetadata },
     AudioSquareRounded: { Component: AudioSquareRounded, metadata: AudioSquareRoundedMetadata },
@@ -6851,6 +7235,12 @@ export const allIcons: Record<string, Record<string, LogoEntry>> = {
     CameraSlashFilled: { Component: CameraSlashFilled, metadata: CameraSlashFilledMetadata },
     CameraSlashRounded: { Component: CameraSlashRounded, metadata: CameraSlashRoundedMetadata },
     Camera: { Component: Camera, metadata: CameraMetadata },
+    CameraBroken: { Component: CameraBroken, metadata: CameraBrokenMetadata },
+    CameraBubble: { Component: CameraBubble, metadata: CameraBubbleMetadata },
+    CameraDuotone: { Component: CameraDuotone, metadata: CameraDuotoneMetadata },
+    CameraPixel: { Component: CameraPixel, metadata: CameraPixelMetadata },
+    CameraSharp: { Component: CameraSharp, metadata: CameraSharpMetadata },
+    CameraStencil: { Component: CameraStencil, metadata: CameraStencilMetadata },
     CameraFilled: { Component: CameraFilled, metadata: CameraFilledMetadata },
     CameraRounded: { Component: CameraRounded, metadata: CameraRoundedMetadata },
     Cctv: { Component: Cctv, metadata: CctvMetadata },
@@ -6949,6 +7339,12 @@ export const allIcons: Record<string, Record<string, LogoEntry>> = {
     PlayRemoveFilled: { Component: PlayRemoveFilled, metadata: PlayRemoveFilledMetadata },
     PlayRemoveRounded: { Component: PlayRemoveRounded, metadata: PlayRemoveRoundedMetadata },
     Play: { Component: Play, metadata: PlayMetadata },
+    PlayBroken: { Component: PlayBroken, metadata: PlayBrokenMetadata },
+    PlayBubble: { Component: PlayBubble, metadata: PlayBubbleMetadata },
+    PlayDuotone: { Component: PlayDuotone, metadata: PlayDuotoneMetadata },
+    PlayPixel: { Component: PlayPixel, metadata: PlayPixelMetadata },
+    PlaySharp: { Component: PlaySharp, metadata: PlaySharpMetadata },
+    PlayStencil: { Component: PlayStencil, metadata: PlayStencilMetadata },
     PlayFilled: { Component: PlayFilled, metadata: PlayFilledMetadata },
     PlayRounded: { Component: PlayRounded, metadata: PlayRoundedMetadata },
     PreviousFilled: { Component: PreviousFilled, metadata: PreviousFilledMetadata },
@@ -7032,6 +7428,7 @@ export const allIcons: Record<string, Record<string, LogoEntry>> = {
     Volume: { Component: Volume, metadata: VolumeMetadata },
   },
   nature: {
+    ...variationEntries(natureStyles),
     Clover: { Component: Clover, metadata: CloverMetadata },
     Club: { Component: Club, metadata: ClubMetadata },
     Flower2: { Component: Flower2, metadata: Flower2Metadata },
@@ -7046,6 +7443,7 @@ export const allIcons: Record<string, Record<string, LogoEntry>> = {
     Trees: { Component: Trees, metadata: TreesMetadata },
   },
   navigation: {
+    ...variationEntries(navigationStyles),
     ArrowSquareFilled: { Component: ArrowSquareFilled, metadata: ArrowSquareFilledMetadata },
     ArrowSquareRounded: { Component: ArrowSquareRounded, metadata: ArrowSquareRoundedMetadata },
     ArrowFilled: { Component: ArrowFilled, metadata: ArrowFilledMetadata },
@@ -7123,6 +7521,7 @@ export const allIcons: Record<string, Record<string, LogoEntry>> = {
     RoutingRounded: { Component: RoutingRounded, metadata: RoutingRoundedMetadata },
   },
   network: {
+    ...variationEntries(networkStyles),
     Network: { Component: Network, metadata: NetworkMetadata },
     Nfc: { Component: Nfc, metadata: NfcMetadata },
     Podcast: { Component: Podcast, metadata: PodcastMetadata },
@@ -7142,6 +7541,7 @@ export const allIcons: Record<string, Record<string, LogoEntry>> = {
     Wifi: { Component: Wifi, metadata: WifiMetadata },
   },
   notification: {
+    ...variationEntries(notificationStyles),
     BellDot: { Component: BellDot, metadata: BellDotMetadata },
     BellElectric: { Component: BellElectric, metadata: BellElectricMetadata },
     BellMinus: { Component: BellMinus, metadata: BellMinusMetadata },
@@ -7149,6 +7549,12 @@ export const allIcons: Record<string, Record<string, LogoEntry>> = {
     BellPlus: { Component: BellPlus, metadata: BellPlusMetadata },
     BellRing: { Component: BellRing, metadata: BellRingMetadata },
     Bell: { Component: Bell, metadata: BellMetadata },
+    BellBroken: { Component: BellBroken, metadata: BellBrokenMetadata },
+    BellBubble: { Component: BellBubble, metadata: BellBubbleMetadata },
+    BellDuotone: { Component: BellDuotone, metadata: BellDuotoneMetadata },
+    BellPixel: { Component: BellPixel, metadata: BellPixelMetadata },
+    BellSharp: { Component: BellSharp, metadata: BellSharpMetadata },
+    BellStencil: { Component: BellStencil, metadata: BellStencilMetadata },
     EthernetPort: { Component: EthernetPort, metadata: EthernetPortMetadata },
     LampChargeFilled: { Component: LampChargeFilled, metadata: LampChargeFilledMetadata },
     LampChargeRounded: { Component: LampChargeRounded, metadata: LampChargeRoundedMetadata },
@@ -7169,6 +7575,7 @@ export const allIcons: Record<string, Record<string, LogoEntry>> = {
     NotificationRounded: { Component: NotificationRounded, metadata: NotificationRoundedMetadata },
   },
   others: {
+    ...variationEntries(othersStyles),
     Accessibility: { Component: Accessibility, metadata: AccessibilityMetadata },
     Activity: { Component: Activity, metadata: ActivityMetadata },
     Album: { Component: Album, metadata: AlbumMetadata },
@@ -7281,6 +7688,12 @@ export const allIcons: Record<string, Record<string, LogoEntry>> = {
     DoorClosed: { Component: DoorClosed, metadata: DoorClosedMetadata },
     DoorOpen: { Component: DoorOpen, metadata: DoorOpenMetadata },
     Download: { Component: Download, metadata: DownloadMetadata },
+    DownloadBroken: { Component: DownloadBroken, metadata: DownloadBrokenMetadata },
+    DownloadBubble: { Component: DownloadBubble, metadata: DownloadBubbleMetadata },
+    DownloadDuotone: { Component: DownloadDuotone, metadata: DownloadDuotoneMetadata },
+    DownloadPixel: { Component: DownloadPixel, metadata: DownloadPixelMetadata },
+    DownloadSharp: { Component: DownloadSharp, metadata: DownloadSharpMetadata },
+    DownloadStencil: { Component: DownloadStencil, metadata: DownloadStencilMetadata },
     Drama: { Component: Drama, metadata: DramaMetadata },
     Dribbble: { Component: Dribbble, metadata: DribbbleMetadata },
     Drill: { Component: Drill, metadata: DrillMetadata },
@@ -7303,6 +7716,12 @@ export const allIcons: Record<string, Record<string, LogoEntry>> = {
     EyeClosed: { Component: EyeClosed, metadata: EyeClosedMetadata },
     EyeOff: { Component: EyeOff, metadata: EyeOffMetadata },
     Eye: { Component: Eye, metadata: EyeMetadata },
+    EyeBroken: { Component: EyeBroken, metadata: EyeBrokenMetadata },
+    EyeBubble: { Component: EyeBubble, metadata: EyeBubbleMetadata },
+    EyeDuotone: { Component: EyeDuotone, metadata: EyeDuotoneMetadata },
+    EyePixel: { Component: EyePixel, metadata: EyePixelMetadata },
+    EyeSharp: { Component: EyeSharp, metadata: EyeSharpMetadata },
+    EyeStencil: { Component: EyeStencil, metadata: EyeStencilMetadata },
     Facebook: { Component: Facebook, metadata: FacebookMetadata },
     Fan: { Component: Fan, metadata: FanMetadata },
     FastForward: { Component: FastForward, metadata: FastForwardMetadata },
@@ -7336,6 +7755,12 @@ export const allIcons: Record<string, Record<string, LogoEntry>> = {
     FunnelPlus: { Component: FunnelPlus, metadata: FunnelPlusMetadata },
     FunnelX: { Component: FunnelX, metadata: FunnelXMetadata },
     Funnel: { Component: Funnel, metadata: FunnelMetadata },
+    FunnelBroken: { Component: FunnelBroken, metadata: FunnelBrokenMetadata },
+    FunnelBubble: { Component: FunnelBubble, metadata: FunnelBubbleMetadata },
+    FunnelDuotone: { Component: FunnelDuotone, metadata: FunnelDuotoneMetadata },
+    FunnelPixel: { Component: FunnelPixel, metadata: FunnelPixelMetadata },
+    FunnelSharp: { Component: FunnelSharp, metadata: FunnelSharpMetadata },
+    FunnelStencil: { Component: FunnelStencil, metadata: FunnelStencilMetadata },
     Gamepad2: { Component: Gamepad2, metadata: Gamepad2Metadata },
     GamepadDirectional: { Component: GamepadDirectional, metadata: GamepadDirectionalMetadata },
     Gamepad: { Component: Gamepad, metadata: GamepadMetadata },
@@ -7386,6 +7811,12 @@ export const allIcons: Record<string, Record<string, LogoEntry>> = {
     HeartPlus: { Component: HeartPlus, metadata: HeartPlusMetadata },
     HeartPulse: { Component: HeartPulse, metadata: HeartPulseMetadata },
     Heart: { Component: Heart, metadata: HeartMetadata },
+    HeartBroken: { Component: HeartBroken, metadata: HeartBrokenMetadata },
+    HeartBubble: { Component: HeartBubble, metadata: HeartBubbleMetadata },
+    HeartDuotone: { Component: HeartDuotone, metadata: HeartDuotoneMetadata },
+    HeartPixel: { Component: HeartPixel, metadata: HeartPixelMetadata },
+    HeartSharp: { Component: HeartSharp, metadata: HeartSharpMetadata },
+    HeartStencil: { Component: HeartStencil, metadata: HeartStencilMetadata },
     Heater: { Component: Heater, metadata: HeaterMetadata },
     Helicopter: { Component: Helicopter, metadata: HelicopterMetadata },
     Hexagon: { Component: Hexagon, metadata: HexagonMetadata },
@@ -7437,6 +7868,12 @@ export const allIcons: Record<string, Record<string, LogoEntry>> = {
     Meh: { Component: Meh, metadata: MehMetadata },
     MemoryStick: { Component: MemoryStick, metadata: MemoryStickMetadata },
     Menu: { Component: Menu, metadata: MenuMetadata },
+    MenuBroken: { Component: MenuBroken, metadata: MenuBrokenMetadata },
+    MenuBubble: { Component: MenuBubble, metadata: MenuBubbleMetadata },
+    MenuDuotone: { Component: MenuDuotone, metadata: MenuDuotoneMetadata },
+    MenuPixel: { Component: MenuPixel, metadata: MenuPixelMetadata },
+    MenuSharp: { Component: MenuSharp, metadata: MenuSharpMetadata },
+    MenuStencil: { Component: MenuStencil, metadata: MenuStencilMetadata },
     Merge: { Component: Merge, metadata: MergeMetadata },
     Metronome: { Component: Metronome, metadata: MetronomeMetadata },
     Microchip: { Component: Microchip, metadata: MicrochipMetadata },
@@ -7573,10 +8010,22 @@ export const allIcons: Record<string, Record<string, LogoEntry>> = {
     SearchSlash: { Component: SearchSlash, metadata: SearchSlashMetadata },
     SearchX: { Component: SearchX, metadata: SearchXMetadata },
     Search: { Component: Search, metadata: SearchMetadata },
+    SearchBroken: { Component: SearchBroken, metadata: SearchBrokenMetadata },
+    SearchBubble: { Component: SearchBubble, metadata: SearchBubbleMetadata },
+    SearchDuotone: { Component: SearchDuotone, metadata: SearchDuotoneMetadata },
+    SearchPixel: { Component: SearchPixel, metadata: SearchPixelMetadata },
+    SearchSharp: { Component: SearchSharp, metadata: SearchSharpMetadata },
+    SearchStencil: { Component: SearchStencil, metadata: SearchStencilMetadata },
     Section: { Component: Section, metadata: SectionMetadata },
     SendHorizontal: { Component: SendHorizontal, metadata: SendHorizontalMetadata },
     SendToBack: { Component: SendToBack, metadata: SendToBackMetadata },
     Send: { Component: Send, metadata: SendMetadata },
+    SendBroken: { Component: SendBroken, metadata: SendBrokenMetadata },
+    SendBubble: { Component: SendBubble, metadata: SendBubbleMetadata },
+    SendDuotone: { Component: SendDuotone, metadata: SendDuotoneMetadata },
+    SendPixel: { Component: SendPixel, metadata: SendPixelMetadata },
+    SendSharp: { Component: SendSharp, metadata: SendSharpMetadata },
+    SendStencil: { Component: SendStencil, metadata: SendStencilMetadata },
     ServerCog: { Component: ServerCog, metadata: ServerCogMetadata },
     ServerCrash: { Component: ServerCrash, metadata: ServerCrashMetadata },
     ServerOff: { Component: ServerOff, metadata: ServerOffMetadata },
@@ -7631,6 +8080,12 @@ export const allIcons: Record<string, Record<string, LogoEntry>> = {
     StarHalf: { Component: StarHalf, metadata: StarHalfMetadata },
     StarOff: { Component: StarOff, metadata: StarOffMetadata },
     Star: { Component: Star, metadata: StarMetadata },
+    StarBroken: { Component: StarBroken, metadata: StarBrokenMetadata },
+    StarBubble: { Component: StarBubble, metadata: StarBubbleMetadata },
+    StarDuotone: { Component: StarDuotone, metadata: StarDuotoneMetadata },
+    StarPixel: { Component: StarPixel, metadata: StarPixelMetadata },
+    StarSharp: { Component: StarSharp, metadata: StarSharpMetadata },
+    StarStencil: { Component: StarStencil, metadata: StarStencilMetadata },
     Sticker: { Component: Sticker, metadata: StickerMetadata },
     StickyNote: { Component: StickyNote, metadata: StickyNoteMetadata },
     Stone: { Component: Stone, metadata: StoneMetadata },
@@ -7675,6 +8130,12 @@ export const allIcons: Record<string, Record<string, LogoEntry>> = {
     Transgender: { Component: Transgender, metadata: TransgenderMetadata },
     Trash2: { Component: Trash2, metadata: Trash2Metadata },
     Trash: { Component: Trash, metadata: TrashMetadata },
+    TrashBroken: { Component: TrashBroken, metadata: TrashBrokenMetadata },
+    TrashBubble: { Component: TrashBubble, metadata: TrashBubbleMetadata },
+    TrashDuotone: { Component: TrashDuotone, metadata: TrashDuotoneMetadata },
+    TrashPixel: { Component: TrashPixel, metadata: TrashPixelMetadata },
+    TrashSharp: { Component: TrashSharp, metadata: TrashSharpMetadata },
+    TrashStencil: { Component: TrashStencil, metadata: TrashStencilMetadata },
     Trello: { Component: Trello, metadata: TrelloMetadata },
     TriangleAlert: { Component: TriangleAlert, metadata: TriangleAlertMetadata },
     Trophy: { Component: Trophy, metadata: TrophyMetadata },
@@ -7692,6 +8153,12 @@ export const allIcons: Record<string, Record<string, LogoEntry>> = {
     Unlink: { Component: Unlink, metadata: UnlinkMetadata },
     Unplug: { Component: Unplug, metadata: UnplugMetadata },
     Upload: { Component: Upload, metadata: UploadMetadata },
+    UploadBroken: { Component: UploadBroken, metadata: UploadBrokenMetadata },
+    UploadBubble: { Component: UploadBubble, metadata: UploadBubbleMetadata },
+    UploadDuotone: { Component: UploadDuotone, metadata: UploadDuotoneMetadata },
+    UploadPixel: { Component: UploadPixel, metadata: UploadPixelMetadata },
+    UploadSharp: { Component: UploadSharp, metadata: UploadSharpMetadata },
+    UploadStencil: { Component: UploadStencil, metadata: UploadStencilMetadata },
     Usb: { Component: Usb, metadata: UsbMetadata },
     UtensilsCrossed: { Component: UtensilsCrossed, metadata: UtensilsCrossedMetadata },
     Utensils: { Component: Utensils, metadata: UtensilsMetadata },
@@ -7735,13 +8202,26 @@ export const allIcons: Record<string, Record<string, LogoEntry>> = {
     Wrench: { Component: Wrench, metadata: WrenchMetadata },
     XLineTop: { Component: XLineTop, metadata: XLineTopMetadata },
     X: { Component: X, metadata: XMetadata },
+    XBroken: { Component: XBroken, metadata: XBrokenMetadata },
+    XBubble: { Component: XBubble, metadata: XBubbleMetadata },
+    XDuotone: { Component: XDuotone, metadata: XDuotoneMetadata },
+    XPixel: { Component: XPixel, metadata: XPixelMetadata },
+    XSharp: { Component: XSharp, metadata: XSharpMetadata },
+    XStencil: { Component: XStencil, metadata: XStencilMetadata },
     Youtube: { Component: Youtube, metadata: YoutubeMetadata },
     ZapOff: { Component: ZapOff, metadata: ZapOffMetadata },
     Zap: { Component: Zap, metadata: ZapMetadata },
+    ZapBroken: { Component: ZapBroken, metadata: ZapBrokenMetadata },
+    ZapBubble: { Component: ZapBubble, metadata: ZapBubbleMetadata },
+    ZapDuotone: { Component: ZapDuotone, metadata: ZapDuotoneMetadata },
+    ZapPixel: { Component: ZapPixel, metadata: ZapPixelMetadata },
+    ZapSharp: { Component: ZapSharp, metadata: ZapSharpMetadata },
+    ZapStencil: { Component: ZapStencil, metadata: ZapStencilMetadata },
     ZoomIn: { Component: ZoomIn, metadata: ZoomInMetadata },
     ZoomOut: { Component: ZoomOut, metadata: ZoomOutMetadata },
   },
   panel: {
+    ...variationEntries(panelStyles),
     PanelBottomClose: { Component: PanelBottomClose, metadata: PanelBottomCloseMetadata },
     PanelBottomDashed: { Component: PanelBottomDashed, metadata: PanelBottomDashedMetadata },
     PanelBottomOpen: { Component: PanelBottomOpen, metadata: PanelBottomOpenMetadata },
@@ -7765,6 +8245,7 @@ export const allIcons: Record<string, Record<string, LogoEntry>> = {
     PanelsTopLeft: { Component: PanelsTopLeft, metadata: PanelsTopLeftMetadata },
   },
   scan: {
+    ...variationEntries(scanStyles),
     ScanBarcode: { Component: ScanBarcode, metadata: ScanBarcodeMetadata },
     ScanEye: { Component: ScanEye, metadata: ScanEyeMetadata },
     ScanFace: { Component: ScanFace, metadata: ScanFaceMetadata },
@@ -7776,6 +8257,7 @@ export const allIcons: Record<string, Record<string, LogoEntry>> = {
     Scan: { Component: Scan, metadata: ScanMetadata },
   },
   security: {
+    ...variationEntries(securityStyles),
     AlarmFilled: { Component: AlarmFilled, metadata: AlarmFilledMetadata },
     AlarmRounded: { Component: AlarmRounded, metadata: AlarmRoundedMetadata },
     CheckFilled: { Component: CheckFilled, metadata: CheckFilledMetadata },
@@ -7805,6 +8287,12 @@ export const allIcons: Record<string, Record<string, LogoEntry>> = {
     LockSlashFilled: { Component: LockSlashFilled, metadata: LockSlashFilledMetadata },
     LockSlashRounded: { Component: LockSlashRounded, metadata: LockSlashRoundedMetadata },
     Lock: { Component: Lock, metadata: LockMetadata },
+    LockBroken: { Component: LockBroken, metadata: LockBrokenMetadata },
+    LockBubble: { Component: LockBubble, metadata: LockBubbleMetadata },
+    LockDuotone: { Component: LockDuotone, metadata: LockDuotoneMetadata },
+    LockPixel: { Component: LockPixel, metadata: LockPixelMetadata },
+    LockSharp: { Component: LockSharp, metadata: LockSharpMetadata },
+    LockStencil: { Component: LockStencil, metadata: LockStencilMetadata },
     LockFilled: { Component: LockFilled, metadata: LockFilledMetadata },
     LockRounded: { Component: LockRounded, metadata: LockRoundedMetadata },
     PasswordCheckFilled: { Component: PasswordCheckFilled, metadata: PasswordCheckFilledMetadata },
@@ -7838,12 +8326,14 @@ export const allIcons: Record<string, Record<string, LogoEntry>> = {
     UnlockRounded: { Component: UnlockRounded, metadata: UnlockRoundedMetadata },
   },
   shapes: {
+    ...variationEntries(shapesStyles),
     Cone: { Component: Cone, metadata: ConeMetadata },
     TriangleDashed: { Component: TriangleDashed, metadata: TriangleDashedMetadata },
     TriangleRight: { Component: TriangleRight, metadata: TriangleRightMetadata },
     Triangle: { Component: Triangle, metadata: TriangleMetadata },
   },
   shield: {
+    ...variationEntries(shieldStyles),
     ShieldAlert: { Component: ShieldAlert, metadata: ShieldAlertMetadata },
     ShieldBan: { Component: ShieldBan, metadata: ShieldBanMetadata },
     ShieldCheck: { Component: ShieldCheck, metadata: ShieldCheckMetadata },
@@ -7858,6 +8348,7 @@ export const allIcons: Record<string, Record<string, LogoEntry>> = {
     Shield: { Component: Shield, metadata: ShieldMetadata },
   },
   square: {
+    ...variationEntries(squareStyles),
     SquareActivity: { Component: SquareActivity, metadata: SquareActivityMetadata },
     SquareArrowDownLeft: { Component: SquareArrowDownLeft, metadata: SquareArrowDownLeftMetadata },
     SquareArrowDownRight: { Component: SquareArrowDownRight, metadata: SquareArrowDownRightMetadata },
@@ -7935,6 +8426,7 @@ export const allIcons: Record<string, Record<string, LogoEntry>> = {
     Squircle: { Component: Squircle, metadata: SquircleMetadata },
   },
   support: {
+    ...variationEntries(supportStyles),
     DislikeFilled: { Component: DislikeFilled, metadata: DislikeFilledMetadata },
     DislikeRounded: { Component: DislikeRounded, metadata: DislikeRoundedMetadata },
     HeartAddFilled: { Component: HeartAddFilled, metadata: HeartAddFilledMetadata },
@@ -7987,6 +8479,7 @@ export const allIcons: Record<string, Record<string, LogoEntry>> = {
     UnlimitedRounded: { Component: UnlimitedRounded, metadata: UnlimitedRoundedMetadata },
   },
   table: {
+    ...variationEntries(tableStyles),
     Table2: { Component: Table2, metadata: Table2Metadata },
     TableCellsMerge: { Component: TableCellsMerge, metadata: TableCellsMergeMetadata },
     TableCellsSplit: { Component: TableCellsSplit, metadata: TableCellsSplitMetadata },
@@ -7997,6 +8490,7 @@ export const allIcons: Record<string, Record<string, LogoEntry>> = {
     Table: { Component: Table, metadata: TableMetadata },
   },
   text: {
+    ...variationEntries(textStyles),
     AArrowDown: { Component: AArrowDown, metadata: AArrowDownMetadata },
     AArrowUp: { Component: AArrowUp, metadata: AArrowUpMetadata },
     ALargeSmall: { Component: ALargeSmall, metadata: ALargeSmallMetadata },
@@ -8103,6 +8597,7 @@ export const allIcons: Record<string, Record<string, LogoEntry>> = {
     Type: { Component: Type, metadata: TypeMetadata },
   },
   time: {
+    ...variationEntries(timeStyles),
     AlarmClockCheck: { Component: AlarmClockCheck, metadata: AlarmClockCheckMetadata },
     AlarmClockMinus: { Component: AlarmClockMinus, metadata: AlarmClockMinusMetadata },
     AlarmClockOff: { Component: AlarmClockOff, metadata: AlarmClockOffMetadata },
@@ -8110,6 +8605,7 @@ export const allIcons: Record<string, Record<string, LogoEntry>> = {
     AlarmClock: { Component: AlarmClock, metadata: AlarmClockMetadata },
   },
   transport: {
+    ...variationEntries(transportStyles),
     AirplaneSquareFilled: { Component: AirplaneSquareFilled, metadata: AirplaneSquareFilledMetadata },
     AirplaneSquareRounded: { Component: AirplaneSquareRounded, metadata: AirplaneSquareRoundedMetadata },
     AirplaneFilled: { Component: AirplaneFilled, metadata: AirplaneFilledMetadata },
@@ -8151,6 +8647,7 @@ export const allIcons: Record<string, Record<string, LogoEntry>> = {
     Truck: { Component: Truck, metadata: TruckMetadata },
   },
   user: {
+    ...variationEntries(userStyles),
     ContactRound: { Component: ContactRound, metadata: ContactRoundMetadata },
     Contact: { Component: Contact, metadata: ContactMetadata },
     IdCardLanyard: { Component: IdCardLanyard, metadata: IdCardLanyardMetadata },
@@ -8212,12 +8709,19 @@ export const allIcons: Record<string, Record<string, LogoEntry>> = {
     UserTickRounded: { Component: UserTickRounded, metadata: UserTickRoundedMetadata },
     UserX: { Component: UserX, metadata: UserXMetadata },
     User: { Component: User, metadata: UserMetadata },
+    UserBroken: { Component: UserBroken, metadata: UserBrokenMetadata },
+    UserBubble: { Component: UserBubble, metadata: UserBubbleMetadata },
+    UserDuotone: { Component: UserDuotone, metadata: UserDuotoneMetadata },
+    UserPixel: { Component: UserPixel, metadata: UserPixelMetadata },
+    UserSharp: { Component: UserSharp, metadata: UserSharpMetadata },
+    UserStencil: { Component: UserStencil, metadata: UserStencilMetadata },
     UserFilled: { Component: UserFilled, metadata: UserFilledMetadata },
     UserRounded: { Component: UserRounded, metadata: UserRoundedMetadata },
     UsersRound: { Component: UsersRound, metadata: UsersRoundMetadata },
     Users: { Component: Users, metadata: UsersMetadata },
   },
   weather: {
+    ...variationEntries(weatherStyles),
     VectorDoodle: { Component: VectorDoodle, metadata: VectorDoodleMetadata },
     CloudCrossFilled: { Component: CloudCrossFilled, metadata: CloudCrossFilledMetadata },
     CloudCrossRounded: { Component: CloudCrossRounded, metadata: CloudCrossRoundedMetadata },
@@ -8276,6 +8780,7 @@ export const allIcons: Record<string, Record<string, LogoEntry>> = {
     WindRounded: { Component: WindRounded, metadata: WindRoundedMetadata },
   },
   zodiac: {
+    ...variationEntries(zodiacStyles),
     ZodiacAquarius: { Component: ZodiacAquarius, metadata: ZodiacAquariusMetadata },
     ZodiacAries: { Component: ZodiacAries, metadata: ZodiacAriesMetadata },
     ZodiacCancer: { Component: ZodiacCancer, metadata: ZodiacCancerMetadata },

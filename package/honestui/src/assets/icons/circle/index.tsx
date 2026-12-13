@@ -44,3 +44,4 @@ export { CircleUserRound, CircleUserRoundMetadata, type CircleUserRoundProps } f
 export { CircleUser, CircleUserMetadata, type CircleUserProps } from './circle-user';
 export { CircleX, CircleXMetadata, type CircleXProps } from './circle-x';
 export { Circle, CircleMetadata, type CircleProps } from './circle';
+export * from './variations';

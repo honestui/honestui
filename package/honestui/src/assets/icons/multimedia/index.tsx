@@ -14,6 +14,12 @@ export { CameraOff, CameraOffMetadata, type CameraOffProps } from './camera-off'
 export { CameraSlashFilled, CameraSlashFilledMetadata, type CameraSlashFilledProps } from './camera-slash_filled';
 export { CameraSlashRounded, CameraSlashRoundedMetadata, type CameraSlashRoundedProps } from './camera-slash_rounded';
 export { Camera, CameraMetadata, type CameraProps } from './camera';
+export { CameraBroken, CameraBrokenMetadata, type CameraBrokenProps } from './camera_broken';
+export { CameraBubble, CameraBubbleMetadata, type CameraBubbleProps } from './camera_bubble';
+export { CameraDuotone, CameraDuotoneMetadata, type CameraDuotoneProps } from './camera_duotone';
+export { CameraPixel, CameraPixelMetadata, type CameraPixelProps } from './camera_pixel';
+export { CameraSharp, CameraSharpMetadata, type CameraSharpProps } from './camera_sharp';
+export { CameraStencil, CameraStencilMetadata, type CameraStencilProps } from './camera_stencil';
 export { CameraFilled, CameraFilledMetadata, type CameraFilledProps } from './camera_filled';
 export { CameraRounded, CameraRoundedMetadata, type CameraRoundedProps } from './camera_rounded';
 export { Cctv, CctvMetadata, type CctvProps } from './cctv';
@@ -112,6 +118,12 @@ export { PlayCricleRounded, PlayCricleRoundedMetadata, type PlayCricleRoundedPro
 export { PlayRemoveFilled, PlayRemoveFilledMetadata, type PlayRemoveFilledProps } from './play-remove_filled';
 export { PlayRemoveRounded, PlayRemoveRoundedMetadata, type PlayRemoveRoundedProps } from './play-remove_rounded';
 export { Play, PlayMetadata, type PlayProps } from './play';
+export { PlayBroken, PlayBrokenMetadata, type PlayBrokenProps } from './play_broken';
+export { PlayBubble, PlayBubbleMetadata, type PlayBubbleProps } from './play_bubble';
+export { PlayDuotone, PlayDuotoneMetadata, type PlayDuotoneProps } from './play_duotone';
+export { PlayPixel, PlayPixelMetadata, type PlayPixelProps } from './play_pixel';
+export { PlaySharp, PlaySharpMetadata, type PlaySharpProps } from './play_sharp';
+export { PlayStencil, PlayStencilMetadata, type PlayStencilProps } from './play_stencil';
 export { PlayFilled, PlayFilledMetadata, type PlayFilledProps } from './play_filled';
 export { PlayRounded, PlayRoundedMetadata, type PlayRoundedProps } from './play_rounded';
 export { PreviousFilled, PreviousFilledMetadata, type PreviousFilledProps } from './previous_filled';
@@ -193,3 +205,4 @@ export { VolumeUpFilled, VolumeUpFilledMetadata, type VolumeUpFilledProps } from
 export { VolumeUpRounded, VolumeUpRoundedMetadata, type VolumeUpRoundedProps } from './volume-up_rounded';
 export { VolumeX, VolumeXMetadata, type VolumeXProps } from './volume-x';
 export { Volume, VolumeMetadata, type VolumeProps } from './volume';
+export * from './variations';

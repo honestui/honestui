@@ -27,6 +27,12 @@ export { LockOpen, LockOpenMetadata, type LockOpenProps } from './lock-open';
 export { LockSlashFilled, LockSlashFilledMetadata, type LockSlashFilledProps } from './lock-slash_filled';
 export { LockSlashRounded, LockSlashRoundedMetadata, type LockSlashRoundedProps } from './lock-slash_rounded';
 export { Lock, LockMetadata, type LockProps } from './lock';
+export { LockBroken, LockBrokenMetadata, type LockBrokenProps } from './lock_broken';
+export { LockBubble, LockBubbleMetadata, type LockBubbleProps } from './lock_bubble';
+export { LockDuotone, LockDuotoneMetadata, type LockDuotoneProps } from './lock_duotone';
+export { LockPixel, LockPixelMetadata, type LockPixelProps } from './lock_pixel';
+export { LockSharp, LockSharpMetadata, type LockSharpProps } from './lock_sharp';
+export { LockStencil, LockStencilMetadata, type LockStencilProps } from './lock_stencil';
 export { LockFilled, LockFilledMetadata, type LockFilledProps } from './lock_filled';
 export { LockRounded, LockRoundedMetadata, type LockRoundedProps } from './lock_rounded';
 export { PasswordCheckFilled, PasswordCheckFilledMetadata, type PasswordCheckFilledProps } from './password-check_filled';
@@ -58,3 +64,4 @@ export { ShieldTickRounded, ShieldTickRoundedMetadata, type ShieldTickRoundedPro
 export { ShieldRounded, ShieldRoundedMetadata, type ShieldRoundedProps } from './shield_rounded';
 export { UnlockFilled, UnlockFilledMetadata, type UnlockFilledProps } from './unlock_filled';
 export { UnlockRounded, UnlockRoundedMetadata, type UnlockRoundedProps } from './unlock_rounded';
+export * from './variations';

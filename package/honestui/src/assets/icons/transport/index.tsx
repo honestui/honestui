@@ -37,3 +37,4 @@ export { TrainTrack, TrainTrackMetadata, type TrainTrackProps } from './train-tr
 export { TramFront, TramFrontMetadata, type TramFrontProps } from './tram-front';
 export { TruckElectric, TruckElectricMetadata, type TruckElectricProps } from './truck-electric';
 export { Truck, TruckMetadata, type TruckProps } from './truck';
+export * from './variations';

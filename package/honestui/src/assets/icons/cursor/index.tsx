@@ -9,3 +9,4 @@ export { MouseRight, MouseRightMetadata, type MouseRightProps } from './mouse-ri
 export { Mouse, MouseMetadata, type MouseProps } from './mouse';
 export { PointerOff, PointerOffMetadata, type PointerOffProps } from './pointer-off';
 export { Pointer, PointerMetadata, type PointerProps } from './pointer';
+export * from './variations';

@@ -12,3 +12,4 @@ export { PlaneDoodle, PlaneDoodleMetadata, type PlaneDoodleProps } from './plane
 export { RocketDoodle, RocketDoodleMetadata, type RocketDoodleProps } from './rocket_doodle';
 export { SatelliteDoodle, SatelliteDoodleMetadata, type SatelliteDoodleProps } from './satellite_doodle';
 export { ShipDoodle, ShipDoodleMetadata, type ShipDoodleProps } from './ship_doodle';
+export * from './variations';

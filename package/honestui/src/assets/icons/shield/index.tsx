@@ -10,3 +10,4 @@ export { ShieldQuestionMark, ShieldQuestionMarkMetadata, type ShieldQuestionMark
 export { ShieldUser, ShieldUserMetadata, type ShieldUserProps } from './shield-user';
 export { ShieldX, ShieldXMetadata, type ShieldXProps } from './shield-x';
 export { Shield, ShieldMetadata, type ShieldProps } from './shield';
+export * from './variations';

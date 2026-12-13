@@ -10,3 +10,4 @@ export { TreeDeciduous, TreeDeciduousMetadata, type TreeDeciduousProps } from '.
 export { TreePalm, TreePalmMetadata, type TreePalmProps } from './tree-palm';
 export { TreePine, TreePineMetadata, type TreePineProps } from './tree-pine';
 export { Trees, TreesMetadata, type TreesProps } from './trees';
+export * from './variations';

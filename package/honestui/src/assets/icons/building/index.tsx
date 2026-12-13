@@ -30,6 +30,12 @@ export { HousePlug, HousePlugMetadata, type HousePlugProps } from './house-plug'
 export { HousePlus, HousePlusMetadata, type HousePlusProps } from './house-plus';
 export { HouseWifi, HouseWifiMetadata, type HouseWifiProps } from './house-wifi';
 export { House, HouseMetadata, type HouseProps } from './house';
+export { HouseBroken, HouseBrokenMetadata, type HouseBrokenProps } from './house_broken';
+export { HouseBubble, HouseBubbleMetadata, type HouseBubbleProps } from './house_bubble';
+export { HouseDuotone, HouseDuotoneMetadata, type HouseDuotoneProps } from './house_duotone';
+export { HousePixel, HousePixelMetadata, type HousePixelProps } from './house_pixel';
+export { HouseSharp, HouseSharpMetadata, type HouseSharpProps } from './house_sharp';
+export { HouseStencil, HouseStencilMetadata, type HouseStencilProps } from './house_stencil';
 export { HouseFilled, HouseFilledMetadata, type HouseFilledProps } from './house_filled';
 export { HouseRounded, HouseRoundedMetadata, type HouseRoundedProps } from './house_rounded';
 export { Landmark, LandmarkMetadata, type LandmarkProps } from './landmark';
@@ -38,3 +44,4 @@ export { Store, StoreMetadata, type StoreProps } from './store';
 export { TentTree, TentTreeMetadata, type TentTreeProps } from './tent-tree';
 export { Tent, TentMetadata, type TentProps } from './tent';
 export { University, UniversityMetadata, type UniversityProps } from './university';
+export * from './variations';

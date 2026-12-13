@@ -11,3 +11,4 @@ export { ZodiacSagittarius, ZodiacSagittariusMetadata, type ZodiacSagittariusPro
 export { ZodiacScorpio, ZodiacScorpioMetadata, type ZodiacScorpioProps } from './zodiac-scorpio';
 export { ZodiacTaurus, ZodiacTaurusMetadata, type ZodiacTaurusProps } from './zodiac-taurus';
 export { ZodiacVirgo, ZodiacVirgoMetadata, type ZodiacVirgoProps } from './zodiac-virgo';
+export * from './variations';

@@ -23,3 +23,4 @@ export { PhoneMissed, PhoneMissedMetadata, type PhoneMissedProps } from './phone
 export { PhoneOff, PhoneOffMetadata, type PhoneOffProps } from './phone-off';
 export { PhoneOutgoing, PhoneOutgoingMetadata, type PhoneOutgoingProps } from './phone-outgoing';
 export { Phone, PhoneMetadata, type PhoneProps } from './phone';
+export * from './variations';

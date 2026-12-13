@@ -36,3 +36,4 @@ export { TrendDownFilled, TrendDownFilledMetadata, type TrendDownFilledProps } f
 export { TrendDownRounded, TrendDownRoundedMetadata, type TrendDownRoundedProps } from './trend-down_rounded';
 export { TrendUpFilled, TrendUpFilledMetadata, type TrendUpFilledProps } from './trend-up_filled';
 export { TrendUpRounded, TrendUpRoundedMetadata, type TrendUpRoundedProps } from './trend-up_rounded';
+export * from './variations';

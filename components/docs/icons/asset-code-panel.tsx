@@ -1,7 +1,7 @@
 "use client";
 
 import { Check, Copy, Download } from "honestui/icons";
-import { AssetGlyph } from "@/components/docs/icons/asset-detail";
+import { AssetGlyph } from "@/components/docs/icons/asset-glyph";
 import { HighlightedDemoCode } from "@/components/docs/component/highlighted-demo-code";
 import { Button } from "@/components/ui/button";
 import { DialogTitle } from "@/components/ui/dialog";

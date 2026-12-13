@@ -16,3 +16,4 @@ export { BadgeSwissFranc, BadgeSwissFrancMetadata, type BadgeSwissFrancProps } f
 export { BadgeTurkishLira, BadgeTurkishLiraMetadata, type BadgeTurkishLiraProps } from './badge-turkish-lira';
 export { BadgeX, BadgeXMetadata, type BadgeXProps } from './badge-x';
 export { Badge, BadgeMetadata, type BadgeProps } from './badge';
+export * from './variations';

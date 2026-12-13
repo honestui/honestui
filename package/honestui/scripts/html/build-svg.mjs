@@ -57,6 +57,21 @@ const [{ createElement }, { renderToStaticMarkup }, { default: modules }] = awai
   import(`${pathToFileURL(bundlePath).href}?${Date.now()}`),
 ])
 
+// A generated style sheet shares geometry between its named icon exports.
+function* assetModules(kind) {
+  for (const [index, file] of sources.entries()) {
+    if (!file.startsWith(`src/assets/${kind}/`)) continue
+    const asset = modules[index]
+    if (kind === "icons" && file.endsWith("/variations.tsx")) {
+      for (const key of Object.keys(asset).filter((name) => name.endsWith("Metadata"))) {
+        yield { file, asset: { default: asset[key.slice(0, -8)], [key]: asset[key] } }
+      }
+    } else {
+      yield { file, asset }
+    }
+  }
+}
+
 /**
  * Render one asset with its default props. `className` defaults to an empty
  * string in every component, which React would print as `class=""`; null
@@ -97,9 +112,7 @@ for (const kind of kinds) {
   // are one file on macOS and Windows.
   const seen = new Map()
   const scopes = new Map()
-  for (const [index, file] of sources.entries()) {
-    if (!file.startsWith(`src/assets/${kind}/`)) continue
-    const asset = modules[index]
+  for (const { file, asset } of assetModules(kind)) {
     const metadataKeys = Object.keys(asset).filter((key) => key.endsWith("Metadata"))
     const Component = asset.default
     if (!Component || metadataKeys.length !== 1) {

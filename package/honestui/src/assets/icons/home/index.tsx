@@ -109,3 +109,4 @@ export { VerifyRounded, VerifyRoundedMetadata, type VerifyRoundedProps } from '.
 export { Warning2Rounded, Warning2RoundedMetadata, type Warning2RoundedProps } from './warning-2_rounded';
 export { WifiSquareRounded, WifiSquareRoundedMetadata, type WifiSquareRoundedProps } from './wifi-square_rounded';
 export { WifiRounded, WifiRoundedMetadata, type WifiRoundedProps } from './wifi_rounded';
+export * from './variations';

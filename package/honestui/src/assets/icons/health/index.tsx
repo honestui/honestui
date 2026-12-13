@@ -34,3 +34,4 @@ export { ThermometerSun, ThermometerSunMetadata, type ThermometerSunProps } from
 export { Thermometer, ThermometerMetadata, type ThermometerProps } from './thermometer';
 export { ToothDoodle, ToothDoodleMetadata, type ToothDoodleProps } from './tooth_doodle';
 export { WheelchairDoodle, WheelchairDoodleMetadata, type WheelchairDoodleProps } from './wheelchair_doodle';
+export * from './variations';

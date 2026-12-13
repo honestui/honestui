@@ -56,24 +56,11 @@ export function getAssetCollectionHref(collection: AssetCollection) {
   return collection === "icons" ? "/docs/icons" : `/docs/icons/${collection}`;
 }
 
-/** Categories are a filter on the collection's page. */
-export function getAssetCategoryHref(collection: AssetCollection, slug: string) {
-  return `${getAssetCollectionHref(collection)}?category=${slug}`;
-}
-
-export function getAssetImportCode(exportName: string, importPath: string) {
-  return `import { ${exportName} } from "${importPath}";`;
-}
-
-export function getAssetJsxCode(exportName: string) {
-  return `<${exportName} size={24} aria-hidden="true" />`;
-}
-
 export function listVariants(groups: AssetGroup[]) {
   return [...new Set(groups.flatMap((group) => group.assets.map((asset) => asset.variant)))].sort();
 }
 
-export function filterGroupsByVariant(groups: AssetGroup[], variant: string): AssetGroup[] {
+function filterGroupsByVariant(groups: AssetGroup[], variant: string): AssetGroup[] {
   if (variant === ALL_VARIANTS) return groups;
 
   return groups

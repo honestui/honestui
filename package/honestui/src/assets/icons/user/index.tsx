@@ -59,7 +59,14 @@ export { UserTickFilled, UserTickFilledMetadata, type UserTickFilledProps } from
 export { UserTickRounded, UserTickRoundedMetadata, type UserTickRoundedProps } from './user-tick_rounded';
 export { UserX, UserXMetadata, type UserXProps } from './user-x';
 export { User, UserMetadata, type UserProps } from './user';
+export { UserBroken, UserBrokenMetadata, type UserBrokenProps } from './user_broken';
+export { UserBubble, UserBubbleMetadata, type UserBubbleProps } from './user_bubble';
+export { UserDuotone, UserDuotoneMetadata, type UserDuotoneProps } from './user_duotone';
+export { UserPixel, UserPixelMetadata, type UserPixelProps } from './user_pixel';
+export { UserSharp, UserSharpMetadata, type UserSharpProps } from './user_sharp';
+export { UserStencil, UserStencilMetadata, type UserStencilProps } from './user_stencil';
 export { UserFilled, UserFilledMetadata, type UserFilledProps } from './user_filled';
 export { UserRounded, UserRoundedMetadata, type UserRoundedProps } from './user_rounded';
 export { UsersRound, UsersRoundMetadata, type UsersRoundProps } from './users-round';
 export { Users, UsersMetadata, type UsersProps } from './users';
+export * from './variations';

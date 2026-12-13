@@ -16,3 +16,4 @@ export { CopyPlus, CopyPlusMetadata, type CopyPlusProps } from './copy-plus';
 export { CopySlash, CopySlashMetadata, type CopySlashProps } from './copy-slash';
 export { CopyX, CopyXMetadata, type CopyXProps } from './copy-x';
 export { Copy, CopyMetadata, type CopyProps } from './copy';
+export * from './variations';

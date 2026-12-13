@@ -161,8 +161,26 @@ for (const [catalogName, catalog] of [
   }
 }
 
+// Several styles of one icon can live in different historical categories.
+const iconStyles = new Map()
+for (const group of Object.values(icons.allIcons)) {
+  for (const [name, { Component, metadata }] of Object.entries(group)) {
+    const { baseId, variant } = metadata
+    assert.equal(icons[name], Component, `Missing public export: ${name}`)
+    assert.equal(icons[`${name}Metadata`], metadata, `Missing metadata: ${name}`)
+    if (!iconStyles.has(baseId)) iconStyles.set(baseId, new Set())
+    const styles = iconStyles.get(baseId)
+    assert(!styles.has(variant), `Duplicate ${baseId}/${variant}`)
+    styles.add(variant)
+  }
+}
+const required = new Set(["default", "rounded", "filled", "doodle", "sharp", "duotone", "pixel", "broken", "bubble", "stencil"])
+for (const [id, styles] of iconStyles) {
+  assert.deepEqual(styles, required, `${id}: run node scripts/generate-icon-variations.mjs from the repo root`)
+}
+
 // One asset must not bring its whole set into a consumer's bundle.
-for (const [entry, name] of [["icons", "Search"], ["logos", "Vercel"], ["vectors", "Abstract1Shapes"]]) {
+for (const [entry, name] of [["icons", "Search"], ["icons", "ActivityPixel"], ["logos", "Vercel"], ["vectors", "Abstract1Shapes"]]) {
   const { metafile } = await build({
     stdin: {
       contents: `import { ${name} } from "honestui/${entry}"\nconsole.log(${name})`,

@@ -45,3 +45,4 @@ export { WaveLeftDoodle, WaveLeftDoodleMetadata, type WaveLeftDoodleProps } from
 export { WaveRightDoodle, WaveRightDoodleMetadata, type WaveRightDoodleProps } from './wave-right_doodle';
 export { ZoomInDoodle, ZoomInDoodleMetadata, type ZoomInDoodleProps } from './zoom-in_doodle';
 export { ZoomOutDoodle, ZoomOutDoodleMetadata, type ZoomOutDoodleProps } from './zoom-out_doodle';
+export * from './variations';

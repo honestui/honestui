@@ -14,3 +14,4 @@ export { MonitorX, MonitorXMetadata, type MonitorXProps } from './monitor-x';
 export { Monitor, MonitorMetadata, type MonitorProps } from './monitor';
 export { ScreenShareOff, ScreenShareOffMetadata, type ScreenShareOffProps } from './screen-share-off';
 export { ScreenShare, ScreenShareMetadata, type ScreenShareProps } from './screen-share';
+export * from './variations';

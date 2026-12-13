@@ -224,3 +224,4 @@ export { ZelZelFilled, ZelZelFilledMetadata, type ZelZelFilledProps } from './ze
 export { ZelZelRounded, ZelZelRoundedMetadata, type ZelZelRoundedProps } from './zel-zel_rounded';
 export { ZoomFilled, ZoomFilledMetadata, type ZoomFilledProps } from './zoom_filled';
 export { ZoomRounded, ZoomRoundedMetadata, type ZoomRoundedProps } from './zoom_rounded';
+export * from './variations';

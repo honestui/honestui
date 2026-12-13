@@ -73,8 +73,6 @@ function toAssetGroup(collection: AssetCollection, slug: string): AssetGroup | n
 }
 
 /** The serializable index the asset browser searches; SVG components load separately. */
-export function getAssetGroups(collection: AssetCollection, slug?: string): AssetGroup[] {
-  const slugs = slug ? [slug] : ASSET_CATEGORIES[collection].map((category) => category.slug);
-
-  return slugs.flatMap((categorySlug) => toAssetGroup(collection, categorySlug) ?? []);
+export function getAssetGroups(collection: AssetCollection): AssetGroup[] {
+  return ASSET_CATEGORIES[collection].flatMap(({ slug }) => toAssetGroup(collection, slug) ?? []);
 }

@@ -26,3 +26,4 @@ export { Note2Filled, Note2FilledMetadata, type Note2FilledProps } from './note-
 export { Note2Rounded, Note2RoundedMetadata, type Note2RoundedProps } from './note-2_rounded';
 export { TeacherFilled, TeacherFilledMetadata, type TeacherFilledProps } from './teacher_filled';
 export { TeacherRounded, TeacherRoundedMetadata, type TeacherRoundedProps } from './teacher_rounded';
+export * from './variations';

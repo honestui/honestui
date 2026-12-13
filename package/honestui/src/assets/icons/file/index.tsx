@@ -78,3 +78,4 @@ export { File, FileMetadata, type FileProps } from './file';
 export { FileDoodle, FileDoodleMetadata, type FileDoodleProps } from './file_doodle';
 export { Files, FilesMetadata, type FilesProps } from './files';
 export { PngDoodle, PngDoodleMetadata, type PngDoodleProps } from './png_doodle';
+export * from './variations';

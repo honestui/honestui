@@ -3,3 +3,4 @@ export { AlarmClockMinus, AlarmClockMinusMetadata, type AlarmClockMinusProps } f
 export { AlarmClockOff, AlarmClockOffMetadata, type AlarmClockOffProps } from './alarm-clock-off';
 export { AlarmClockPlus, AlarmClockPlusMetadata, type AlarmClockPlusProps } from './alarm-clock-plus';
 export { AlarmClock, AlarmClockMetadata, type AlarmClockProps } from './alarm-clock';
+export * from './variations';

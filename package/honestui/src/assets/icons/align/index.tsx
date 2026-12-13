@@ -20,3 +20,4 @@ export { AlignVerticalJustifyEnd, AlignVerticalJustifyEndMetadata, type AlignVer
 export { AlignVerticalJustifyStart, AlignVerticalJustifyStartMetadata, type AlignVerticalJustifyStartProps } from './align-vertical-justify-start';
 export { AlignVerticalSpaceAround, AlignVerticalSpaceAroundMetadata, type AlignVerticalSpaceAroundProps } from './align-vertical-space-around';
 export { AlignVerticalSpaceBetween, AlignVerticalSpaceBetweenMetadata, type AlignVerticalSpaceBetweenProps } from './align-vertical-space-between';
+export * from './variations';

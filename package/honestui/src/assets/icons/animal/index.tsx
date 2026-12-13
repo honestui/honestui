@@ -15,3 +15,4 @@ export { Snail, SnailMetadata, type SnailProps } from './snail';
 export { Squirrel, SquirrelMetadata, type SquirrelProps } from './squirrel';
 export { Turtle, TurtleMetadata, type TurtleProps } from './turtle';
 export { Worm, WormMetadata, type WormProps } from './worm';
+export * from './variations';

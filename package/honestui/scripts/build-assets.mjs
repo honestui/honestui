@@ -14,21 +14,28 @@ const assets = await glob(
   { cwd: packageRoot, ignore: ["src/assets/*/*/index.tsx"], expandDirectories: false }
 )
 
-const { metafile } = await build({
+const options = {
   absWorkingDir: packageRoot,
-  entryPoints: [...assets, ...kinds.map((kind) => `src/${kind}.ts`)],
   outdir: "dist",
   outbase: "src",
   bundle: false,
   format: "esm",
   target: "es2022",
   jsx: "automatic",
-  minifyWhitespace: true,
   metafile: true,
-})
+}
+
+// Whitespace minification strips the pure annotations that let consumers
+// drop every unused drawing from a shared variation module.
+const shared = assets.filter((file) => file.endsWith("/variations.tsx"))
+const standalone = assets.filter((file) => !file.endsWith("/variations.tsx"))
+const builds = await Promise.all([
+  build({ ...options, entryPoints: [...standalone, ...kinds.map((kind) => `src/${kind}.ts`)], minifyWhitespace: true }),
+  build({ ...options, entryPoints: shared }),
+])
 
 // Node resolves ESM by full path, so relative specifiers need an extension.
-const outputs = Object.keys(metafile.outputs).map((file) => path.join(packageRoot, file))
+const outputs = builds.flatMap(({ metafile }) => Object.keys(metafile.outputs).map((file) => path.join(packageRoot, file)))
 for (let index = 0; index < outputs.length; index += 200) {
   await Promise.all(
     outputs.slice(index, index + 200).map(async (file) => {

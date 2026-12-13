@@ -17,3 +17,4 @@ export { SmilingWithEyesEmojiDoodle, SmilingWithEyesEmojiDoodleMetadata, type Sm
 export { SurprisedEmojiDoodle, SurprisedEmojiDoodleMetadata, type SurprisedEmojiDoodleProps } from './surprised-emoji_doodle';
 export { WinkEmojiDoodle, WinkEmojiDoodleMetadata, type WinkEmojiDoodleProps } from './wink-emoji_doodle';
 export { WorriedEmojiDoodle, WorriedEmojiDoodleMetadata, type WorriedEmojiDoodleProps } from './worried-emoji_doodle';
+export * from './variations';

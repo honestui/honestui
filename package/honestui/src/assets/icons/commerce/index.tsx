@@ -85,3 +85,4 @@ export { TruckDoodle, TruckDoodleMetadata, type TruckDoodleProps } from './truck
 export { TruckFilled, TruckFilledMetadata, type TruckFilledProps } from './truck_filled';
 export { UnboxDoodle, UnboxDoodleMetadata, type UnboxDoodleProps } from './unbox_doodle';
 export { WarehouseDoodle, WarehouseDoodleMetadata, type WarehouseDoodleProps } from './warehouse_doodle';
+export * from './variations';

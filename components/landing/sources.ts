@@ -1,6 +1,7 @@
 import { readdir, readFile } from "node:fs/promises"
 import path from "node:path"
 
+import { ICON_COUNT as catalogIconCount } from "@/globals/constants/icon-categories"
 import type { Address } from "@/components/landing/agent-addresses"
 import type { Collection } from "@/components/landing/collection-wall"
 import { EDITS } from "@/components/landing/edits"
@@ -191,8 +192,7 @@ async function countDocs(collection: string) {
   return entries.filter((entry) => !entry.startsWith(".") && !NOT_ITEMS.test(entry)).length
 }
 
-// Counted from the honestui/icons index (each style variant is its own export).
-export const ICON_COUNT = "4,084"
+export const ICON_COUNT = catalogIconCount.toLocaleString("en-US")
 
 export async function getCollections(): Promise<Collection[]> {
   const [components, product, ai, charts, animated, shaders] = await Promise.all(
