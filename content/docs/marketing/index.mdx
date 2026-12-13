@@ -7,15 +7,19 @@ description: Fifty-five page sections for landing pages and creative sites, with
 
 A marketing block is a finished section of a website, such as a header, a pricing table, or a contact form. Choose the ones you need, stack them into a page, and replace the words and pictures.
 
-Open a preview to try it at desktop, tablet, and phone widths. Use the plus buttons to build one install command. [Set up Honest UI](#set-up-once) or [start with a complete page](#start-with-a-page).
+Open a preview to try it at desktop, tablet, and phone widths. Use the plus buttons to <ForReact>build one install command</ForReact><ForHtml>copy the selected blocks together</ForHtml>. [Set up Honest UI](#set-up-once) or [start with a complete page](#start-with-a-page).
 
 ## All blocks
 
 <BlockGallery />
 
-The CLI copies each block into `components/marketing`, with the [foundation](/docs/marketing/foundation) the blocks share and any components they use. Blocks follow your theme, including its accent color and dark mode, and have their own phone layout.
+<ForReact>The CLI copies each block into `components/marketing`, with the [foundation](/docs/marketing/foundation) the blocks share and any components they use.</ForReact><ForHtml>Use the setup and code on each page to load the parts you need in <FrameworkName />.</ForHtml> Blocks follow your theme, including its accent color and dark mode, and have their own phone layout.
 
 ## Set up once
+
+<FrameworkSetup />
+
+<ForReact>
 
 [Initialize Honest UI](/docs/get-started), then import the theme in your global stylesheet, after the other imports and above your own styles.
 
@@ -41,9 +45,13 @@ Blocks are set in Geist. Load it, then point the theme at it below the imports. 
 
 With `next/font`, `--font-geist` is the `variable` you pass to `Geist()` and add to the root element.
 
+</ForReact>
+
 ## Start with a page
 
 [The software landing page](/examples/recto) is built from ten blocks and nothing else. Choose View sections on the page to see which block is which and to open any of them alone.
+
+<ForReact>
 
 ```bash
 npx honestui@latest add navigation-product hero-centered-product \
@@ -51,6 +59,10 @@ npx honestui@latest add navigation-product hero-centered-product \
   testimonials-signature-quote pricing-three-plans faq-split \
   cta-product-supported footer-directory
 ```
+
+</ForReact>
+
+<FrameworkExample />
 
 Place blocks one after another. Each section owns half of the gap above and below it, so any two fit together without margins of their own.
 

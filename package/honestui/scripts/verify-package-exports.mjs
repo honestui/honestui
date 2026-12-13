@@ -88,6 +88,18 @@ assert.equal(typeof elements.HuiCheckbox, "function")
 assert.equal(typeof tabs.HuiTabs, "function")
 assert.equal(typeof chartEmbed.HuiChart, "function")
 assert.equal(typeof shaderEmbed.HuiShader, "function")
+assert.equal(typeof (await import("honestui/elements/catalog")).HuiCatalog, "function")
+// Consumers import the registration module for its side effects alone.
+const registration = await build({
+  stdin: { contents: 'import "honestui/elements/catalog"', resolveDir: packageRoot },
+  bundle: true, write: false, format: "esm", external: ["./chunks/*"],
+})
+assert.match(registration.outputFiles[0].text, /hui-catalog/)
+const types = JSON.parse(await readFile(new URL(import.meta.resolve("honestui/catalog.json")), "utf8"))
+for (const type of ["ui/button#Button", "product/data-grid#DataGrid", "animated/action-swap#ActionSwapButton",
+  "ai/approval-card#ApprovalCard", "generative/renderer", "generative/chat", "block/auth-sign-in",
+  "block/hero-centered-product", "screen/analytics-dashboard"]) assert.ok(types.includes(type), type)
+assert.match(await readFile(new URL(import.meta.resolve("honestui/catalog.css")), "utf8"), /hui-catalog/)
 assert.equal(typeof toastPanel.HuiToastPanel.prototype.ready, "function")
 const toastCss = await readFile(new URL(import.meta.resolve("honestui/toast-panel.css")), "utf8")
 assert.match(toastCss, /data-gooey-toast/)

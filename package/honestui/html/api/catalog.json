@@ -1,0 +1,16 @@
+{
+  "tag": "hui-catalog",
+  "module": "catalog",
+  "summary": "Loads a component, block, screen or interactive example with its own React runtime.",
+  "attributes": [
+    { "name": "type", "type": "string", "description": "An exact identifier from honestui/catalog.json." },
+    { "name": "props", "type": "JSON object", "description": "Component props in camelCase. A child script of type application/json also works." },
+    { "name": "height", "type": "string", "description": "Optional CSS height. A number sets the height in pixels." }
+  ],
+  "properties": [
+    { "name": "options", "type": "object | null", "description": "Assign a new object to pass live data, callbacks and children. This overrides JSON. Use $hui inside a child object to name another component." }
+  ],
+  "events": [
+    { "name": "embed-error", "detail": "{ message: string }", "description": "An identifier, the supplied props or the render failed." }
+  ]
+}

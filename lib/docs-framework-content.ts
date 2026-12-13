@@ -1,5 +1,6 @@
 import { readFile } from "node:fs/promises";
 import path from "node:path";
+import { exampleId, HONEST_UI_EXAMPLES } from "@/lib/examples";
 import type { FrameworkApi, FrameworkEmbed } from "@/lib/docs-frameworks";
 import references from "@/package/honestui/html/generated/components.json";
 import api from "@/package/honestui/html/api/elements.json";
@@ -7,7 +8,9 @@ import chartExamples from "@/lib/docs-chart-examples.json";
 import { shaderExamples } from "@/lib/docs-shader-examples";
 
 export type FrameworkDoc = {
-  kind: "example" | "react";
+  kind: "example";
+  catalogTypes?: string[];
+  needsSetup?: boolean;
   guide?: true;
   api?: FrameworkApi[];
   styles?: { part: string; attribute: string; values: string[]; default: string }[];
@@ -50,8 +53,10 @@ function loadDemos() {
 
 export async function getFrameworkDemos(content: string) {
   const index = await loadDemos();
-  return Object.fromEntries([...content.matchAll(/<ComponentPreview\b[\s\S]*?\bname="([a-z0-9-]+)"/g)]
-    .flatMap(([, name]) => Object.hasOwn(index, name) ? [[name, index[name]]] : []));
+  const names = [...content.matchAll(/<(Component|Block)Preview\b[\s\S]*?\bname="([a-z0-9-]+)"/g)]
+    .map(([, kind, name]) => kind === "Block" ? `block/${name}` : name);
+  if (content.includes("<ExamplesGrid")) names.push(...HONEST_UI_EXAMPLES.map(item => `screen/${exampleId(item)}`));
+  return Object.fromEntries(names.flatMap(name => Object.hasOwn(index, name) ? [[name, index[name]]] : []));
 }
 
 const defaultExample = '<button class="hui-button" type="button" data-variant="outline">Save changes</button>';
@@ -278,8 +283,32 @@ function chartDoc(page: string): FrameworkDoc {
   };
 }
 
-export async function getFrameworkDoc(slugs: string[]): Promise<FrameworkDoc | undefined> {
-  const doc = await resolveFrameworkDoc(slugs);
+function catalogMarkup(type: string, props: object) {
+  return `<hui-catalog type="${type}">\n  <script type="application/json">\n${JSON.stringify(props, null, 2).replace(/^/gm, "    ")}\n  </script>\n</hui-catalog>`;
+}
+
+const actionSwap = catalogMarkup("animated/action-swap#ActionSwapButton", {
+  items: [{ id: "on", label: "Following" }, { id: "off", label: "Follow" }], animation: "cascade",
+});
+const markdown = catalogMarkup("ai/markdown#Markdown", { children: "**Hello** from Honest UI" });
+const catalogSamples: Record<string, string> = {
+  animated: actionSwap, "action-swap": actionSwap, ai: markdown, markdown,
+  renderer: catalogMarkup("generative/renderer", { response: 'root = TextContent("Hello from Honest UI")' }),
+  chat: catalogMarkup("generative/chat", { endpoint: "/api/chat" }),
+  "data-table": catalogMarkup("product/data-table#DataTable", {
+    columns: [{ accessorKey: "name", header: "Customer" }, { accessorKey: "email", header: "Email" }],
+    data: [{ id: "1", name: "Ada", email: "ada@example.com" }], caption: "Customers", pagination: true,
+  }),
+  foundation: catalogMarkup("marketing/section#MarketingSection", {
+    children: { $hui: "marketing/section#MarketingContainer", children: {
+      $hui: "marketing/section-heading#SectionHeading", title: "Kept where you ask us to.",
+      description: "Documents stay in the region you choose, backups included.",
+    } },
+  }),
+};
+
+export async function getFrameworkDoc(slugs: string[], content: string): Promise<FrameworkDoc | undefined> {
+  const doc = await resolveFrameworkDoc(slugs, content);
   if (!doc?.embed) return doc;
   const tags = { charts: "chart", shaders: "shader" } as Partial<Record<FrameworkEmbed, string>>;
   const embed = await readApi(`${tags[doc.embed] ?? doc.embed}.json`);
@@ -288,9 +317,28 @@ export async function getFrameworkDoc(slugs: string[]): Promise<FrameworkDoc | u
   return { ...doc, api: [embed, ...standard] };
 }
 
-async function resolveFrameworkDoc(slugs: string[]): Promise<FrameworkDoc | undefined> {
+async function resolveFrameworkDoc(slugs: string[], content: string): Promise<FrameworkDoc | undefined> {
   const [area, slug, subpage] = slugs;
   if (slug === "figma" || area && sharedPages.has(area)) return undefined;
+  if (["animated", "product", "ai", "marketing", "saas", "examples"].includes(area)) {
+    const installation = slug === "installation" || subpage === "installation";
+    const generative = slug === "generative";
+    const types = JSON.parse(await readFile(path.join(process.cwd(), "public/_hui-docs/embeds/catalog.json"), "utf8")) as string[];
+    const prefix = generative ? "generative/" : area === "marketing" && slug === "foundation" ? "marketing/" : `${area}/${slug}#`;
+    const catalogTypes = types.filter(type => type.startsWith(prefix));
+    const demo = content.match(/<ComponentPreview\b[\s\S]*?name="([^"]+)"/)?.[1];
+    const sample = generative && subpage === "chat" ? "chat"
+      : generative ? "renderer" : installation ? area : slug;
+    const markup = area === "marketing" && !slug ? '<hui-catalog type="screen/recto"></hui-catalog>'
+      : catalogSamples[sample] ?? (demo && `<hui-catalog type="demo/${demo}"></hui-catalog>`);
+    return {
+      kind: "example", guide: installation ? undefined : true, preview: installation || undefined,
+      embed: "catalog", markup, catalogTypes,
+      needsSetup: !content.includes("<FrameworkSetup") && !/^## Installation\s*$/im.test(content),
+      description: installation ? "The catalog loads the selected component and its React runtime on demand. You can use it without installing React or Tailwind." : undefined,
+      notes: "Use a demo type for the live example. For your own data, select a component type and pass its props as JSON. Assign a new object to `options` for callbacks or updates.",
+    };
+  }
   if (area === "html") {
     const tabs = await readApi("tabs.json");
     return { kind: "example", guide: true, module: "*", markup: startTabs, api: [{ ...tabs, model: tabs.model && { ...tabs.model, initial: "security" } }] };
@@ -354,7 +402,7 @@ async function resolveFrameworkDoc(slugs: string[]): Promise<FrameworkDoc | unde
     const detailed = element?.api ? await readApi(element.api) : undefined;
     const markup = componentExamples[slug] ?? detailed?.example ?? element?.example ??
       (component ? (await readFile(path.join(process.cwd(), "package/honestui/html/generated/markup", `${component.name}.html`), "utf8")).split("\n\n")[0].trim() : undefined);
-    if (!markup) return { kind: "react" };
+    if (!markup) throw new Error(`Missing framework markup for ${slug}`);
     // The example can use more elements than the page is about, such as a field.
     const modules = new Set([
       ...(element ? [element.module] : []),
@@ -377,7 +425,7 @@ async function resolveFrameworkDoc(slugs: string[]): Promise<FrameworkDoc | unde
   }
   if (area === "shaders") {
     const name = !slug || slug === "installation" ? "light-rays" : slug === "blinds" ? "gradient-blinds" : slug;
-    if (!Object.hasOwn(shaderExamples, name)) return { kind: "react" };
+    if (!Object.hasOwn(shaderExamples, name)) throw new Error(`Missing shader markup for ${name}`);
     return {
       kind: "example", guide: true, markup: shaderExamples[name], embed: "shaders",
       notes: "Set options as attributes. To change one later, change its attribute. For functions and objects, set the `options` property.",
@@ -393,5 +441,5 @@ async function resolveFrameworkDoc(slugs: string[]): Promise<FrameworkDoc | unde
       notes: "Keep the `svg/` directory beside the other Honest UI assets. Each collection has a JSON catalog listing the SVG file IDs.",
     };
   }
-  return { kind: "react" };
+  return undefined;
 }

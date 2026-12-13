@@ -40,6 +40,32 @@ before the embed stylesheet, to use them without Tailwind CSS.
 `honestui/elements/charts` or `honestui/elements/shaders` to register the
 optional embeds that load with their own React runtime.
 
+Product, animated, and AI components, marketing and SaaS blocks, and complete
+screens are available through the catalog. Each type loads on demand and shares
+the bundled React runtime with the other embeds.
+
+```js
+import "honestui/html.css"
+import "honestui/catalog.css"
+import "honestui/elements/catalog"
+```
+
+```html
+<hui-catalog type="animated/action-swap#ActionSwapButton">
+  <script type="application/json">
+    {"items":[{"id":"off","label":"Follow"},{"id":"on","label":"Following"}]}
+  </script>
+</hui-catalog>
+<hui-catalog type="block/hero-centered-product"></hui-catalog>
+<hui-catalog type="screen/analytics-dashboard"></hui-catalog>
+```
+
+Find all types in `honestui/catalog.json`. Use the component's prop names in
+JSON, or set the element's `options` property to a new object for updates and
+callbacks. For a nested component, pass `{ $hui: "ui/button#Button", children: "Save" }`
+as the value of a renderable prop. Listen for `embed-error` for loading and
+rendering errors. Types under `demo/` include their own example data.
+
 The package includes starter files in `dist/html-starters` for HTML, Vue,
 Svelte, Angular, Rails, Django, WordPress, and Webflow, plus reference markup for
 the stylesheet. See the [HTML and framework setup guide](https://honestui.com/docs/html).

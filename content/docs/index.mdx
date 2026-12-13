@@ -7,7 +7,7 @@ description: What Honest UI includes, how you get it, and where to start.
 
 **Good interfaces. Honest code.**
 
-Honest UI is a free, open-source collection of parts for building websites and apps<ForReact> with React</ForReact>: buttons and forms, charts, icons, <ForReact>AI chat, page sections, </ForReact>and visual effects. <ForHtml>It works in <FrameworkName /> without React. </ForHtml>You choose the parts you need and make them yours.
+Honest UI is a free, open-source collection of parts for building websites and apps<ForReact> with React</ForReact>: buttons and forms, charts, icons, AI chat, page sections, and visual effects. <ForHtml>It works in <FrameworkName /> without a separate React installation. </ForHtml>You choose the parts you need and make them yours.
 
 ## What's included
 
@@ -33,13 +33,15 @@ Honest UI is a free, open-source collection of parts for building websites and a
 | Collection | Use it for | How you get it |
 | --- | --- | --- |
 | [Components](/docs/component-guide) | Buttons, forms, menus, dialogs | A stylesheet, and custom elements for behavior |
+| [Product](/docs/product), [AI](/docs/ai), and [Animated](/docs/animated) | Data grids, chat, and motion | The `<hui-catalog>` element |
+| [Marketing](/docs/marketing), [SaaS](/docs/saas), and [Examples](/docs/examples) | Page sections and complete screens | The `<hui-catalog>` element |
 | [Charts](/docs/charts) | Charts that show data clearly, including what is missing | The `<hui-chart>` element |
 | [Shaders](/docs/shaders) | Moving backgrounds and visual effects | The `<hui-shader>` element |
 | [Icons](/docs/icons), [logos](/docs/icons/logos), and [vectors](/docs/icons/vectors) | Interface symbols, brand marks, and illustrations | SVG files, or the `<hui-icon>` element |
 
 Everything comes from the `honestui` package, as files you can host or import. You write the markup, so it stays in your project.
 
-[Product](/docs/product), [AI](/docs/ai), [marketing](/docs/marketing), and [animated](/docs/animated) components are for React only.
+The catalog loads the selected component and its bundled React runtime on demand.
 
 </ForHtml>
 

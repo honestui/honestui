@@ -4,7 +4,7 @@ metaTitle: Use Honest UI in HTML and other frameworks
 description: Use Honest UI in plain HTML, Vue, Svelte, Angular, Rails, Django, WordPress, and Webflow.
 ---
 
-You can use Honest UI without React. You load a stylesheet and a script, then write HTML. This page takes you from an empty page to a working component, and covers what comes after.
+You can use Honest UI without installing React in your app. You load a stylesheet and a script, then write HTML. This page takes you from an empty page to a working component, and covers what comes after.
 
 ## How it works
 
@@ -26,9 +26,32 @@ Simple components, such as Button and Card, need only the stylesheet. Components
 | [Charts](/docs/charts) and [shaders](/docs/shaders) | Yes. They load their own copy of React, only on pages that use them. Your project does not have to use React. |
 | [Icons, logos, and vectors](/docs/icons) | Yes, as SVG files or the `<hui-icon>` element |
 | [Theme](/docs/theme/overview) | Yes |
-| [Product](/docs/product), [AI](/docs/ai), [marketing](/docs/marketing), and [animated](/docs/animated) components, and the [example screens](/docs/examples) | No, React only |
+| [Product](/docs/product), [AI](/docs/ai), [marketing](/docs/marketing), and [animated](/docs/animated) components, [SaaS blocks](/docs/saas), and the [example screens](/docs/examples) | Yes, with `<hui-catalog>`, `honestui/catalog.css`, and `honestui/elements/catalog` |
 
 Kanban List, Toast, and the full pickers for Calendar and Color Picker also load their own copy of React.
+
+### Use the component catalog
+
+Follow the setup on the component page. With a bundler, import `honestui/html.css`, `honestui/catalog.css`, and `honestui/elements/catalog`. With static files, load `html.embed.min.css`, `embeds/catalog.css`, and the module `embeds/catalog.js`. Keep the whole `embeds` folder together.
+
+Each `<hui-catalog>` loads its component and the shared React runtime on demand. Choose a `type` from `honestui/catalog.json`. A `demo/` type runs a complete example with its sample data. A component type accepts the props in its API reference. Blocks and screens use `block/` and `screen/` followed by their names.
+
+```html
+<hui-catalog type="animated/action-swap#ActionSwapButton" id="follow"></hui-catalog>
+```
+
+For live data or callbacks, assign `options` after the element is registered. Replace the object to update it. To pass a component as a child, use an object with a `$hui` key holding its type and the other keys holding its props.
+
+```js
+await customElements.whenDefined("hui-catalog")
+const follow = document.getElementById("follow")
+follow.options = {
+  items: [{ id: "off", label: "Follow" }, { id: "on", label: "Following" }],
+  onValueChange: (value) => console.log(value),
+}
+```
+
+For static data, put a JSON object in the `props` attribute or a child `<script type="application/json">`. The `options` property takes priority. Listen for `embed-error` to read `event.detail.message` if loading or rendering fails.
 
 ## Set up
 

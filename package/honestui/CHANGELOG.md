@@ -2,6 +2,10 @@
 
 Changes to the `honestui` npm package and the Honest UI registry. Entries marked unreleased describe work prepared for the next release.
 
+## Unreleased
+
+- Added `honestui/elements/catalog`, `honestui/catalog.css`, and `honestui/catalog.json`. Product, animated, and AI components, marketing and SaaS blocks, and complete screens can now run in any supported framework with a bundled React runtime.
+
 ## 0.10.0 - 2026-12-13
 
 - Refined spacing, borders, typography, and interaction states across UI controls, product components, and blocks. These changes ship in the registry source.

@@ -1,0 +1,7 @@
+const face = (fontFamily: string) => () => ({ style: { fontFamily } })
+export const Young_Serif = face('"Young Serif", serif')
+export const Bodoni_Moda = face('"Bodoni Moda", serif')
+export const Unbounded = face('Unbounded, sans-serif')
+export const Marcellus = face('Marcellus, serif')
+export const Bowlby_One = face('"Bowlby One", sans-serif')
+export const DM_Mono = face('"DM Mono", monospace')

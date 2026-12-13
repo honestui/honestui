@@ -1,3 +1,4 @@
+import { catalog } from "../../package/honestui/scripts/html/catalog.mjs";
 import { readFile, writeFile, mkdir } from "node:fs/promises";
 import path from "node:path";
 import { pathToFileURL, fileURLToPath } from "node:url";
@@ -690,8 +691,13 @@ for (const { name, index, embed, interactive, behavior, toast } of entries) {
   } catch (error) {
     if (toast) throw error;
     if (process.env.HUI_DOCS_AUDIT) console.log(name + "\t" + error.message);
-    // A demo without an equivalent port stays available as a React reference.
   }
+}
+for (const type of (await catalog()).types) {
+  if (!/^(demo|block|screen)\//.test(type)) continue;
+  const markup = `<hui-catalog type="${type}"></hui-catalog>`;
+  const name = type.replace(/^demo\//, "");
+  data[name] = { markup, code: markup, embed: "catalog" };
 }
 const out = path.join(root, "public/_hui-docs");
 await mkdir(out, { recursive: true });

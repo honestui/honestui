@@ -69,9 +69,14 @@ test("the docs dock switches installation, examples, and Markdown and remembers 
   await page.reload();
   await expect(framework).toHaveAttribute("data-framework", "vue");
 
-  await page.goto("/docs/animated");
-  await expect(page.getByRole("button", { name: "View React guide" })).toBeVisible();
-  await page.getByRole("button", { name: "View React guide" }).click();
+  await page.goto("/docs/animated/action-swap");
+  const swap = page.locator('hui-catalog[type="demo/action-swap-demo"] button').first();
+  await expect(swap).toBeVisible();
+  const initial = await swap.textContent();
+  await swap.click();
+  await expect(swap).not.toHaveText(initial!);
+  await expect(page.locator('article[data-docs-framework="vue"]')).toContainText("honestui/elements/catalog");
+  await chooseFramework(page, "React");
   await expect(framework).toHaveAttribute("data-framework", "react");
 });
 
@@ -103,7 +108,28 @@ test("framework selection fits a narrow screen and loads the Angular and chart e
   await expect(chartPreview.locator('[data-framework-preview="angular"] canvas').first()).toBeVisible();
 });
 
-test("the sidebar section picker follows framework availability", async ({ page }) => {
+test("every framework offers interactive catalog demos and copyable blocks and screens", async ({ page }) => {
+  await page.goto("/docs/ai/approval-card");
+  for (const name of ["HTML", "Vue", "Angular", "Svelte", "Rails", "Django", "WordPress", "Webflow"]) {
+    await chooseFramework(page, name);
+    const guide = page.locator(`article[data-docs-framework="${name.toLowerCase()}"]`);
+    await expect(guide.locator('hui-catalog[type="demo/approval-card-demo"]').first()).toContainText("Which invoices");
+    await expect(guide).toHaveAttribute("data-docs-framework-markdown", /ai\/approval-card#ApprovalCard/);
+  }
+  for (const [slug, type] of [
+    ["product/data-table", "product/data-table#DataTable"],
+    ["marketing/logos", "block/logos-customer-context"],
+    ["saas/auth", "block/auth-sign-in"],
+    ["examples", "screen/analytics-dashboard"],
+  ]) {
+    await page.goto(`/docs/${slug}`);
+    const article = page.locator('article[data-docs-framework="webflow"]');
+    await expect(article).toContainText(type);
+    await expect(article).toHaveAttribute("data-docs-framework-markdown", new RegExp(type));
+  }
+});
+
+test("the sidebar exposes every library across frameworks", async ({ page }) => {
   await page.goto("/docs/components/alert");
   const picker = page.getByRole("button", { name: /^Library:/ });
   const menu = page.getByRole("menu", { name: /^Library:/ });
@@ -116,20 +142,20 @@ test("the sidebar section picker follows framework availability", async ({ page 
 
   await chooseFramework(page, "HTML");
   await picker.click();
-  await expect(menu.getByRole("menuitemradio")).toHaveCount(4);
-  for (const name of [/UI Components/, /Charts/, /Icons & Assets/, /Shaders/]) {
+  await expect(menu.getByRole("menuitemradio")).toHaveCount(6);
+  for (const name of [/Components/, /Blocks/, /Charts/, /Icons & Assets/, /Shaders/, /Examples/]) {
     await expect(menu.getByRole("menuitemradio", { name })).toBeVisible();
   }
-  await expect(menu.getByRole("separator")).toHaveCount(1);
+  await expect(menu.getByRole("separator")).toHaveCount(2);
   await menu.getByRole("menuitemradio", { name: /Charts/ }).click();
   await expect(picker).toHaveAccessibleName("Library: Charts");
 
   await page.goto("/docs/product");
-  await expect(page.getByRole("button", { name: "View React guide" })).toBeVisible();
-  await expect(picker).toHaveAccessibleName("Library: UI Components");
+  await expect(page.locator('article[data-docs-framework="html"]')).toContainText("Data Grid");
+  await expect(picker).toHaveAccessibleName("Library: Components");
   await chooseFramework(page, "Vue");
   await picker.click();
-  await expect(menu.getByRole("menuitemradio")).toHaveCount(4);
+  await expect(menu.getByRole("menuitemradio")).toHaveCount(6);
   await page.keyboard.press("Escape");
   await chooseFramework(page, "React");
   await expect(picker).toHaveAccessibleName("Library: Components");

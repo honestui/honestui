@@ -1,5 +1,5 @@
 // Compiles every generated docs example with the framework it is written for.
-import { readFile } from "node:fs/promises";
+import { readFile, readdir } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { build } from "esbuild";
@@ -16,6 +16,17 @@ const demos = JSON.parse(await readFile(path.join(root, "public/_hui-docs/exampl
 const examplesCss = await readFile(path.join(root, "public/_hui-docs/html.examples.embed.css"), "utf8");
 
 const failures = [];
+// Ensure a skipped conversion cannot silently fall back to a React preview.
+// Shader playgrounds generate code from their live controls at runtime.
+const docs = path.join(root, "content/docs");
+for (const file of await readdir(docs, { recursive: true })) {
+  if (!file.endsWith(".mdx")) continue;
+  const source = await readFile(path.join(docs, file), "utf8");
+  for (const [tag, name] of source.matchAll(/<ComponentPreview\b[\s\S]*?\bname="([a-z0-9-]+)"[\s\S]*?\/>/g)) {
+    if (file.startsWith("shaders/") && /\bplayground\b/.test(tag)) continue;
+    if (!Object.hasOwn(demos, name)) failures.push(`${file}: missing framework example for ${name}`);
+  }
+}
 const angular = new Map();
 let count = 0;
 for (const [name, demo] of Object.entries(demos)) {

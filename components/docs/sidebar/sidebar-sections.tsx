@@ -25,9 +25,7 @@ import {
   ShaderTreeNavigation,
 } from "./docs-tree-navigation";
 import { ExamplesNavigation } from "./examples-navigation";
-import { sidebarAreaFromPathname } from "./provider-switcher";
-import { useConfig } from "@/hooks/use-config";
-import { getDocsFramework } from "@/lib/docs-frameworks";
+import { areaFromPathname } from "./provider-switcher";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef } from "react";
 import { NavMain } from "./nav-main";
@@ -38,8 +36,7 @@ import {
 
 export function SidebarSections({ tree }: { tree: PageTreeRoot }) {
   const pathname = usePathname();
-  const framework = useConfig((state) => getDocsFramework(state.docsFramework).id);
-  const activeArea = sidebarAreaFromPathname(pathname, framework);
+  const activeArea = areaFromPathname(pathname);
   const assetCollection = assetCollectionFromPathname(pathname);
   const rootRef = useRef<HTMLDivElement>(null);
 

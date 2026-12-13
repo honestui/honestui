@@ -7,21 +7,27 @@ description: Twenty-five finished sections for the inside of a product, built fr
 
 A SaaS block is a finished part of an app, such as a sidebar shell, a sign-in screen, or a billing page. Each one works as soon as it is installed: the forms validate, the tables sort, and the numbers add up.
 
-Open a preview to try it at desktop, tablet, and phone widths. Use the plus buttons to build one install command. [Set up Honest UI](#set-up-once) before running the command.
+Open a preview to try it at desktop, tablet, and phone widths. Use the plus buttons to <ForReact>build one install command</ForReact><ForHtml>copy the selected blocks together</ForHtml>. [Set up Honest UI](#set-up-once) before using the blocks.
 
 ## All blocks
 
 <BlockGallery collection="saas" />
 
-The CLI copies each block into `components/saas`, with the Honest UI components it uses. Blocks read your theme, including its accent color and dark mode.
+<ForReact>The CLI copies each block into `components/saas`, with the Honest UI components it uses.</ForReact><ForHtml>Use the setup and code on each page to load the parts you need in <FrameworkName />.</ForHtml> Blocks read your theme, including its accent color and dark mode.
 
 ## Set up once
+
+<FrameworkSetup />
+
+<ForReact>
 
 [Initialize Honest UI](/docs/get-started), then add a block by name.
 
 ```bash
 npx honestui@latest add shell-sidebar billing-change-plan
 ```
+
+</ForReact>
 
 Every example is the same workspace, Recto for Harrow Legal, so blocks fit together on first install. Replace the example data through props.
 

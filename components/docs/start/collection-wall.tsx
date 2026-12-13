@@ -11,7 +11,6 @@ import { useState } from "react";
 
 import styles from "@/components/docs/start/start.module.css";
 import { Choice, Stage } from "@/components/docs/theme/stage";
-import { useConfig } from "@/hooks/use-config";
 
 type Tile = { name: string; href: string; image: string };
 
@@ -28,7 +27,7 @@ const block = (name: string, page: string, file: string): Tile => ({
   image: `/marketing/previews/${file}`,
 });
 
-type Collection = { value: string; label: string; href: string; more: string; react?: boolean; text: string; tiles?: Tile[] };
+type Collection = { value: string; label: string; href: string; more: string; text: string; tiles?: Tile[] };
 
 const MIX = "shaders-liquid-metal components-calendar charts-sankey-chart ai-voice-orb animated-card-stack product-schedule-builder charts-area-chart components-color-picker shaders-mesh-gradient shaders-fluted-glass charts-treemap components-kanban-list";
 
@@ -52,17 +51,17 @@ const COLLECTIONS: Collection[] = [
     tiles: tiles("charts", "area-chart bar-chart sankey-chart pie-chart radar-chart heatmap gauge-chart line-chart treemap"),
   },
   {
-    value: "ai", label: "AI", href: "/docs/ai", more: "All AI components", react: true,
+    value: "ai", label: "AI", href: "/docs/ai", more: "All AI components",
     text: "Chat, agent activity, approvals, and voice.",
     tiles: tiles("ai", "chat-thread approval-card voice-orb plan prompt-bar tool-chips trace-waterfall flowchart insight-cards"),
   },
   {
-    value: "product", label: "Product", href: "/docs/product", more: "All product components", react: true,
+    value: "product", label: "Product", href: "/docs/product", more: "All product components",
     text: "Whole features, such as tables and uploads.",
     tiles: tiles("product", "data-table file-upload filter-bar permission-matrix onboarding-checklist query-builder audit-log schedule-builder secret-row"),
   },
   {
-    value: "marketing", label: "Marketing", href: "/docs/marketing", more: "All sections", react: true,
+    value: "marketing", label: "Marketing", href: "/docs/marketing", more: "All sections",
     text: "Sections for a website.",
     tiles: [
       block("Heroes", "heroes", "hero-split-product"),
@@ -77,7 +76,7 @@ const COLLECTIONS: Collection[] = [
     ],
   },
   {
-    value: "animated", label: "Animated", href: "/docs/animated", more: "All animated components", react: true,
+    value: "animated", label: "Animated", href: "/docs/animated", more: "All animated components",
     text: "Motion that shows what changed.",
     tiles: tiles("animated", "card-stack dock tilt-card orbiting-circles magnetic confetti marquee status-pill number-ticker"),
   },
@@ -97,9 +96,8 @@ const ICONS = [
 
 /** Everything in the library, a collection at a time. Every picture is its page. */
 export function CollectionWall() {
-  const react = useConfig((state) => state.docsFramework === "react");
   const [value, setValue] = useState("all");
-  const shown = COLLECTIONS.filter((item) => react || !item.react);
+  const shown = COLLECTIONS;
   const collection = shown.find((item) => item.value === value) ?? shown[0];
 
   return (
@@ -109,7 +107,7 @@ export function CollectionWall() {
     >
       {collection.tiles ? (
         <ul className={styles.wall} key={collection.value}>
-          {collection.tiles.filter(({ href }) => react || !/\/(ai|product|animated)\//.test(href)).slice(0, 9).map((tile, index) => (
+          {collection.tiles.slice(0, 9).map((tile, index) => (
             <li key={tile.href + tile.image} style={{ "--i": index } as React.CSSProperties}>
               <Link href={tile.href}>
                 <Image alt="" className="dark:hidden" height={300} loading="eager" src={`${tile.image}${collection.value === "marketing" ? "-light" : ""}.webp`} unoptimized width={480} />

@@ -30,11 +30,15 @@ Here is one reply. Change the numbers, then open **Code** to see the program the
 
 ## Build the smallest version
 
+<ForReact>
+
 Start without a model. Install the renderer:
 
 <CliBlock commands={["@honestai/generative-ui"]} />
 
 Add its [styles](/docs/ai/generative/installation#add-the-styles), then render a fixed program:
+
+</ForReact>
 
 ```tsx
 "use client"
@@ -51,6 +55,8 @@ export function Checklist() {
   return <Renderer response={program} library={honestLibrary} />
 }
 ```
+
+<FrameworkExample />
 
 When you see the heading and the card, connect a model:
 

@@ -17,7 +17,7 @@ Send a message, start a new conversation, then return to the first one through h
 
 ## Connect your endpoint
 
-After [installing `generative-chat`](/docs/ai/generative/installation#add-the-renderer), create a client component:
+After [installation](/docs/ai/generative/installation), point the chat at your endpoint.
 
 ```tsx
 "use client"
@@ -43,6 +43,8 @@ export function Chat() {
   )
 }
 ```
+
+<FrameworkExample />
 
 You write `/api/chat`. Keep the model credentials there, and instruct the model with [the chat prompt](/docs/ai/generative/server#generate-the-model-prompt), which asks for the reply format below.
 

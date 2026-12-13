@@ -6,9 +6,15 @@ description: The type scale, spacing, frames, and product scenes that marketing 
 
 The foundation is the set of shared parts behind every marketing block: spacing, type sizes, headings, image frames, and product pictures. Installing a block installs it for you. Add it on its own to build sections that match.
 
+<ForReact>
+
 <CliBlock commands={["marketing-foundation"]} />
 
-The files go to `components/marketing/foundation`. Tokens and classes are prefixed with `mkt`, so product screens keep the proportions of your theme.
+The files go to `components/marketing/foundation`.
+
+</ForReact>
+
+Tokens and classes are prefixed with `mkt`, so product screens keep the proportions of your theme.
 
 ## Pieces
 
@@ -47,6 +53,8 @@ import { SectionHeading } from "@/components/marketing/foundation/section-headin
 </MarketingSection>
 ```
 
+<FrameworkExample />
+
 ## Type and spacing
 
 Sizes are fluid between a 375 pixel and a 1440 pixel viewport. Change the tokens in `marketing.css` to change every block at once.
@@ -66,7 +74,11 @@ Sizes are fluid between a 375 pixel and a 1440 pixel viewport. Change the tokens
 
 Scenes are pictures of an interface built from real markup. They follow your theme, stay sharp at every size, and reflow in a small container. Use them as placeholders, or as a model for pictures of your own product.
 
+<ForReact>
+
 <CliBlock commands={["marketing-scenes"]} />
+
+</ForReact>
 
 | Scene | Shows |
 | --- | --- |

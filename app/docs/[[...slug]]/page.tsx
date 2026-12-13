@@ -177,10 +177,12 @@ export default async function Page(props: { params: Promise<{ slug: string[] }> 
     const html = source.getPages().find((item) => item.url === url)?.data[key];
     return html && typeof text === "string" ? <FrameworkText react={text} html={html} /> : text;
   };
-  const frameworkDoc = await getFrameworkDoc(page.slugs);
-  const raw = frameworkDoc?.guide ? await doc.getText("raw") : "";
-  const demos = raw ? await getFrameworkDemos(raw) : undefined;
-  const prepared = raw ? processMdxForLLMs(raw.replace(/^---\s*\n[\s\S]*?\n---\s*\n/, "")
+  const raw = await doc.getText("raw");
+  const frameworkDoc = await getFrameworkDoc(page.slugs, raw);
+  const demos = frameworkDoc?.guide ? await getFrameworkDemos(raw) : undefined;
+  const prepared = frameworkDoc?.guide ? processMdxForLLMs(raw.replace(/^---\s*\n[\s\S]*?\n---\s*\n/, "")
+    .replace(/<BlockPreview name="([a-z0-9-]+)"\s*\/>/g, "<!-- hui-demo:block/$1 -->")
+    .replace(/<ExamplesGrid\s*\/>/g, () => Object.keys(demos ?? {}).map(name => `<!-- hui-demo:${name} -->`).join("\n\n"))
     .replace(/<ComponentPreview\b[\s\S]*?\bname="([a-z0-9-]+)"[\s\S]*?\/>/g, "<!-- hui-demo:$1 -->"), "html") : undefined;
   const components = frameworkDoc?.guide ? {
     ...mdxComponents,

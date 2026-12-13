@@ -2232,7 +2232,7 @@ function publishRelease(root, signal) {
   const status = root.querySelector('[role="status"]');
   root.addEventListener("click", event => {
     const action = event.target instanceof Element && event.target.closest("[data-demo-status]");
-    if (action && status) status.textContent = action.dataset.demoStatus;
+    if (action instanceof HTMLElement && status) status.textContent = action.dataset.demoStatus ?? "";
   }, { signal });
 }
 
@@ -2241,10 +2241,10 @@ function cropPhoto(root, signal) {
   const choices = root.querySelectorAll("button[data-ratio]");
   for (const button of choices) {
     button.addEventListener("click", () => {
-      if (frame) frame.style.aspectRatio = button.dataset.ratio;
+      if (frame instanceof HTMLElement) frame.style.aspectRatio = button.getAttribute("data-ratio") ?? "";
       for (const choice of choices) {
         choice.setAttribute("aria-pressed", String(choice === button));
-        choice.dataset.variant = choice === button ? "secondary" : "ghost";
+        choice.setAttribute("data-variant", choice === button ? "secondary" : "ghost");
       }
     }, { signal });
   }
@@ -2253,7 +2253,7 @@ function cropPhoto(root, signal) {
 function validateSignInEmail(root, signal) {
   const input = root.querySelector('input[type="email"]');
   const hint = root.querySelector('[role="status"]');
-  if (!input || !hint) return;
+  if (!(input instanceof HTMLInputElement) || !(hint instanceof HTMLElement)) return;
   const description = hint.textContent;
   const update = () => {
     const invalid = input.validity.typeMismatch;
@@ -2278,7 +2278,7 @@ function showGuestTotal(root, signal) {
 function mixOpacity(root, signal) {
   const tint = root.querySelector("[data-opacity-preview]");
   root.querySelector("hui-slider")?.addEventListener("input", event => {
-    if (tint && event instanceof CustomEvent) tint.style.opacity = String(event.detail.value / 100);
+    if (tint instanceof HTMLElement && event instanceof CustomEvent) tint.style.opacity = String(event.detail.value / 100);
   }, { signal });
 }
 
@@ -2308,12 +2308,12 @@ function playbackMenu(root, signal) {
   const status = root.querySelector('[role="status"]');
   const title = status?.querySelector("[data-track]");
   const detail = status?.querySelector("p");
-  if (!title || !detail) return;
+  if (!(title instanceof HTMLElement) || !title.dataset.track || !detail) return;
   const tracks = JSON.parse(title.dataset.track);
   let index = 0;
   let playing = false;
   root.addEventListener("select", event => {
-    const action = event.detail?.item;
+    const action = event instanceof CustomEvent && event.detail?.item;
     if (!(action instanceof HTMLElement)) return;
     const command = action.dataset.playback;
     if (!command) return;

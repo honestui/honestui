@@ -14,8 +14,6 @@ import {
 } from "@/components/ui/dropdown-menu";
 import styles from "@/components/docs/layout/docs-shell.module.css";
 import { useSidebar } from "@/components/ui/sidebar";
-import { useConfig } from "@/hooks/use-config";
-import { getDocsFramework, type DocsFramework } from "@/lib/docs-frameworks";
 import {
   ChartsAreaIcon,
   ComponentsAreaIcon,
@@ -44,7 +42,6 @@ interface ProductAreaMeta {
   shortName?: string;
   href: string;
   owns?: string[];
-  html?: true;
 }
 
 interface Library {
@@ -64,7 +61,7 @@ const LIBRARY_GROUPS: { label: string; libraries: Library[] }[] = [
         tagline: "UI, product, animated, AI",
         icon: ComponentsAreaIcon,
         areas: [
-          { id: "components", name: "UI Components", shortName: "UI", href: "/docs", html: true },
+          { id: "components", name: "UI Components", shortName: "UI", href: "/docs" },
           { id: "product", name: "Product Components", shortName: "Product", href: "/docs/product" },
           { id: "animated", name: "Animated Components", shortName: "Animated", href: "/docs/animated" },
           { id: "ai", name: "AI Components", shortName: "AI", href: "/docs/ai" },
@@ -89,20 +86,20 @@ const LIBRARY_GROUPS: { label: string; libraries: Library[] }[] = [
         tagline: "Line, bar, heatmap",
         icon: ChartsAreaIcon,
         areas: [
-          { id: "charts", name: "Charts", href: "/docs/charts", owns: ["/docs/chart-"], html: true },
+          { id: "charts", name: "Charts", href: "/docs/charts", owns: ["/docs/chart-"] },
         ],
       },
       {
         name: "Icons & Assets",
         tagline: "Icon set, logos, vectors",
         icon: IconsAreaIcon,
-        areas: [{ id: "icons", name: "Icons & Assets", href: "/docs/icons", html: true }],
+        areas: [{ id: "icons", name: "Icons & Assets", href: "/docs/icons" }],
       },
       {
         name: "Shaders",
         tagline: "Grain, dither, light rays",
         icon: ShadersAreaIcon,
-        areas: [{ id: "shaders", name: "Shaders", href: "/docs/shaders", html: true }],
+        areas: [{ id: "shaders", name: "Shaders", href: "/docs/shaders" }],
       },
     ],
   },
@@ -118,19 +115,6 @@ const LIBRARY_GROUPS: { label: string; libraries: Library[] }[] = [
     ],
   },
 ];
-
-// Outside React, UI is the only available component collection.
-const HTML_GROUPS = LIBRARY_GROUPS.map((group) => ({
-  ...group,
-  libraries: group.libraries.flatMap((library) => {
-    const areas = library.areas.filter((area) => area.html);
-    if (!areas.length) return [];
-    if (areas[0].id === "components") {
-      return [{ ...library, areas, name: areas[0].name, tagline: "Buttons, inputs, dialogs" }];
-    }
-    return [{ ...library, areas }];
-  }),
-})).filter((group) => group.libraries.length > 0);
 
 const PRODUCT_AREAS = LIBRARY_GROUPS.flatMap((group) =>
   group.libraries.flatMap((library) => library.areas),
@@ -164,22 +148,11 @@ export function areaNameFromPathname(pathname: string) {
   return PRODUCT_AREAS.find((item) => item.id === area)!.name;
 }
 
-function supportsFramework(area: ProductAreaMeta, framework: DocsFramework) {
-  return framework === "react" || area.html === true;
-}
-
-export function sidebarAreaFromPathname(pathname: string, framework: DocsFramework): ProductArea {
-  const id = areaFromPathname(pathname);
-  const active = PRODUCT_AREAS.find((area) => area.id === id);
-  return active && supportsFramework(active, framework) ? active.id : FALLBACK_AREA.id;
-}
-
 export function ProviderSwitcher() {
   const pathname = usePathname();
   const { isMobile, setOpenMobile } = useSidebar();
-  const framework = useConfig((state) => getDocsFramework(state.docsFramework).id);
-  const activeArea = sidebarAreaFromPathname(pathname, framework);
-  const groups = framework === "react" ? LIBRARY_GROUPS : HTML_GROUPS;
+  const activeArea = areaFromPathname(pathname);
+  const groups = LIBRARY_GROUPS;
   const displayed = groups
     .flatMap((group) => group.libraries)
     .find((library) => library.areas.some((area) => area.id === activeArea))!;

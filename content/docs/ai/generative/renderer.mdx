@@ -9,7 +9,7 @@ lastModified: "2026-10-12"
 
 ## Render a fixed program
 
-Start without a model, to check your setup. After [installing `generative-ui`](/docs/ai/generative/installation), copy this into a client component:
+Start without a model, to check your setup. After [installation](/docs/ai/generative/installation), pass the program as `response`.
 
 ```tsx
 "use client"
@@ -26,6 +26,8 @@ export function GeneratedChecklist() {
   return <Renderer response={response} library={honestLibrary} />
 }
 ```
+
+<FrameworkExample />
 
 You should see a heading followed by a card. [Language](/docs/ai/generative/language) explains the program.
 

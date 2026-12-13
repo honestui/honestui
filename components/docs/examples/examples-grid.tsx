@@ -1,3 +1,4 @@
+import { CatalogCode } from "../layout/framework-docs";
 import Image from "next/image";
 import Link from "next/link";
 
@@ -38,6 +39,7 @@ export function ExamplesGrid() {
             </Link>
           </h2>
           <p>{example.description}</p>
+          <div className="relative z-10"><CatalogCode type={`screen/${exampleId(example)}`} /></div>
         </li>
       ))}
     </ul>

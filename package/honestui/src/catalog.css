@@ -1,0 +1,16 @@
+@import "tailwindcss" source(none);
+@import "tw-animate-css";
+@import "../../../registry/default/marketing/foundation/marketing.css";
+@import "../../../registry/default/ui/toast-gooey.css";
+@import "../../../registry/honest-ai/styles/prose.css";
+@import "../../../registry/honest-ai/styles/prose-syntax-theme.css";
+@import "maplibre-gl/dist/maplibre-gl.css";
+@reference "../../../styles/site.css";
+
+@source "../../../registry/default/{ui,charts,shaders,animated,marketing,saas,product,examples,blocks}";
+@source "../../../registry/honest-ai/{ai,examples,generative,lib}";
+@source "../../../components/{examples,ui}";
+
+hui-catalog, hui-catalog:not([height]) > .hui-embed-mount {
+  display: contents;
+}

@@ -44,6 +44,7 @@ const kebab = (name: string) => name.replace(/([A-Z])([A-Z][a-z])/g, "$1-$2").re
 
 /** The HTML for a React part: an element tag, a class, or undefined for a part HTML does not have. */
 function htmlPart(name: string, doc: FrameworkDoc, html?: string) {
+  if (doc.embed === "catalog") return name;
   if (html === "-") return undefined;
   if (html) return html;
   if (!/^[A-Z]\w*$/.test(name)) return name;
@@ -148,7 +149,7 @@ function FrameworkPreview({
     const controller = new AbortController();
     let unmount: void | (() => void);
     const modules = [];
-    if (interactive || /<hui-(?!(?:chart|shader|calendar-picker|color-picker-panel|kanban-list|toast-panel)\b)/.test(markup)) modules.push(loadPreviewModule("/_hui-docs/elements.global.js"));
+    if (interactive || /<hui-(?!(?:catalog|chart|shader|calendar-picker|color-picker-panel|kanban-list|toast-panel)\b)/.test(markup)) modules.push(loadPreviewModule("/_hui-docs/elements.global.js"));
     if (embed) modules.push(loadPreviewModule(`/_hui-docs/embeds/${embed}.js`));
     const renderer = ["vue", "svelte", "angular"].includes(framework)
       ? loadPreviewModule(`/_hui-docs/frameworks/${framework}.js`)
@@ -182,6 +183,8 @@ function FrameworkPreview({
     <>
       {/* eslint-disable-next-line @next/next/no-css-tags -- Generated docs-preview asset, loaded only when a portable demo mounts. */}
       <link rel="stylesheet" href="/_hui-docs/preview.css" precedence="docs-preview" />
+      {/* eslint-disable-next-line @next/next/no-css-tags -- Lazy styles for the generated catalog embed. */}
+      {embed === "catalog" && <link rel="stylesheet" href="/_hui-docs/embeds/catalog.css" precedence="docs-preview" />}
       <div ref={host} className="contents" data-framework-preview={framework} />
     </>
   );
@@ -522,6 +525,7 @@ export function FrameworkDemo({
   return (
     <ComponentPreviewTabs
       {...previewProps}
+      hideCode={demo.embed === "catalog" ? false : previewProps.hideCode}
       title={title}
       data-component-preview={name}
       component={<FrameworkPreview key={framework} {...demo} framework={framework} />}
@@ -530,28 +534,12 @@ export function FrameworkDemo({
   );
 }
 
-function ReactAvailability({ path, title }: { path: string; title: string }) {
-  const framework = useConfig((state) => getDocsFramework(state.docsFramework));
-  const setConfig = useConfig((state) => state.setConfig);
-  const text = `${title} is available for React only. It depends on React, and there is no ${framework.name} version.`;
-  const alternative = `Components, charts, icons, and shaders all work in ${framework.name}.`;
-  return (
-    <section
-      className={styles.callout}
-      data-docs-framework-path={path}
-      data-docs-framework-markdown={`# ${title}\n\n${text} ${alternative}\n\n[Browse components](/docs/component-guide)\n`}
-    >
-      <p className="max-w-[40rem] text-[17px]">{text} {alternative}</p>
-      <div className="mt-5 flex flex-wrap items-center gap-5">
-        <button
-          className="rounded-full bg-foreground px-4 py-2 text-sm font-medium text-background focus-visible:ring-2 focus-visible:ring-ring"
-          onClick={() => setConfig({ docsFramework: "react" })}
-          type="button"
-        >View React guide</button>
-        <Link href="/docs/component-guide" className="text-sm underline underline-offset-4">Browse {framework.name} components</Link>
-      </div>
-    </section>
-  );
+/** Blocks and screens share the full-width preview with the React guide. */
+export function CatalogCode({ type, children }: { type: string; children?: ReactNode }) {
+  const guide = useContext(GuideContext);
+  if (!guide) return children;
+  const markup = guide.demos?.[type]?.markup ?? `<hui-catalog type="${type}"></hui-catalog>`;
+  return <FrameworkCodeBlock {...getFrameworkExample(guide.framework, markup, guide.doc)} highlight />;
 }
 
 export function FrameworkDocs({ path, title: reactTitle, htmlTitle, doc, prepared, demos, children }: {
@@ -566,7 +554,6 @@ export function FrameworkDocs({ path, title: reactTitle, htmlTitle, doc, prepare
   const framework = useConfig((state) => getDocsFramework(state.docsFramework));
   const title = framework.id === "react" ? reactTitle : htmlTitle ?? reactTitle;
   if (!doc) return children;
-  if (doc.kind === "react") return framework.id === "react" ? children : <ReactAvailability path={path} title={title} />;
 
   if (doc.guide) {
     // Keep the article mounted when changing framework so the page keeps its
@@ -586,6 +573,11 @@ export function FrameworkDocs({ path, title: reactTitle, htmlTitle, doc, prepare
     const reference = referenceMarkdown(doc);
     const source = doc.embed === "charts" || doc.embed === "shaders" ? embedMarkdown(prepared ?? "", doc.embed) : prepared ?? "";
     const isGuide = path === "/docs/get-started" || path === "/docs/styling";
+    const identifiers = doc.catalogTypes?.map(type => `- \`${type}\``).join("\n");
+    const catalogIntro = doc.embed === "catalog" ? [
+      doc.needsSetup && installation,
+      identifiers && `Component types for \`<hui-catalog>\`\n\n${identifiers}\n\n${doc.notes}`,
+    ].filter(Boolean).join("\n\n") : "";
     const body = (isGuide ? source
       .replace(/^(?!#|`|\s)[^\n]+\n+(?=## Before you start)/m, () => `${guideMarkdown("start-intro", framework.id, doc)}\n\n`)
       .replace(/^## (.+)\n[\s\S]*?(?=^## |$(?![\s\S]))/gm, (content: string, heading: string) => {
@@ -608,14 +600,23 @@ export function FrameworkDocs({ path, title: reactTitle, htmlTitle, doc, prepare
         const part = htmlPart(read("name") ?? "", doc, read("html"));
         return part ? `${space}- \`${part}\` ${read("description") ?? ""}` : "";
       })
-      .replace(/<!-- hui-demo:([a-z0-9-]+) -->/g, (_, name: string) => {
+      .replace(/<!-- hui-demo:([a-z0-9/-]+) -->/g, (_, name: string) => {
         const demo = demos?.[name];
         return demo ? codeMarkdown(getFrameworkExample(framework.id, demo.code ?? demo.markup, exampleOptions(demo, doc))) : "*Open the page to see this demo.*";
       })
       .replace(/\n{3,}/g, "\n\n");
     return (
       <GuideContext.Provider value={{ framework: framework.id, doc, demos }}>
-        <article data-docs-framework={framework.id} data-docs-framework-path={path} data-docs-framework-markdown={`# ${title} · ${framework.name}\n\n${body.trim()}\n`}>
+        <article data-docs-framework={framework.id} data-docs-framework-path={path} data-docs-framework-markdown={`# ${title} · ${framework.name}\n\n${[catalogIntro, body.trim()].filter(Boolean).join("\n\n")}\n`}>
+          {doc.needsSetup && <details className="my-6"><summary className="cursor-pointer">Set up Honest UI for {framework.name}</summary><FrameworkInstall /></details>}
+          {Boolean(doc.catalogTypes?.length) && (
+            <details className="my-6">
+              <summary className="cursor-pointer">Use with your own data</summary>
+              <p><InlineCode text={doc.notes!} /></p>
+              <ul>{doc.catalogTypes?.map(type => <li key={type}><code>{type}</code></li>)}</ul>
+              <FrameworkReference doc={doc} />
+            </details>
+          )}
           {children}
         </article>
       </GuideContext.Provider>
@@ -679,7 +680,6 @@ export function FrameworkDocs({ path, title: reactTitle, htmlTitle, doc, prepare
 export function FrameworkToc({ doc, children }: { doc: FrameworkDoc; children: ReactNode }) {
   const framework = useConfig((state) => getDocsFramework(state.docsFramework));
   if (framework.id === "react" || doc.guide) return children;
-  if (doc.kind !== "example") return null;
   return (
     <nav aria-label="On this page" className="w-64 space-y-2 px-4 text-sm text-muted-foreground">
       <p className="font-medium text-foreground">On this page</p>

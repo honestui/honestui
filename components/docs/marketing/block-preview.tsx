@@ -1,3 +1,4 @@
+import { CatalogCode } from "../layout/framework-docs";
 import { ComponentSource } from "@/components/docs/component/component-source";
 import { DocsFigmaButton } from "@/components/docs/layout/docs-figma-button";
 import { getMarketingFigmaPageHref } from "@/lib/figma-docs";
@@ -20,8 +21,10 @@ export function BlockPreview({ name }: { name: string }) {
           fixedHeight={saas.previewHeight}
           views={[{ label: "Default", href: getSaasPreviewHref(name) }]}
         />
-        <CliBlock commands={[name]} />
-        <ComponentSource className="mt-3" name={name} title={`${name}.tsx`} />
+        <CatalogCode type={`block/${name}`}>
+          <CliBlock commands={[name]} />
+          <ComponentSource className="mt-3" name={name} title={`${name}.tsx`} />
+        </CatalogCode>
       </div>
     );
   }
@@ -44,8 +47,10 @@ export function BlockPreview({ name }: { name: string }) {
           })),
         ]}
       />
-      <CliBlock commands={[name]} />
-      <ComponentSource className="mt-3" name={name} title={`${name}.tsx`} />
+      <CatalogCode type={`block/${name}`}>
+        <CliBlock commands={[name]} />
+        <ComponentSource className="mt-3" name={name} title={`${name}.tsx`} />
+      </CatalogCode>
     </div>
   );
 }

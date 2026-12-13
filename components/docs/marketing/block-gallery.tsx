@@ -2,6 +2,8 @@
 
 import * as React from "react";
 import { Check, ChevronDown, Copy, Plus, Search, X } from "honestui/icons";
+import { useConfig } from "@/hooks/use-config";
+import { getDocsFramework, getFrameworkExample } from "@/lib/docs-frameworks";
 import { Button } from "@/components/ui/button";
 import Image from "next/image";
 import Link from "next/link";
@@ -155,7 +157,7 @@ export function BlockGallery({ collection = "marketing" }: { collection?: keyof 
                   variant={selected.includes(block.name) ? "default" : "outline"}
                   aria-label={`Select ${block.title}`}
                   aria-pressed={selected.includes(block.name)}
-                  title={selected.includes(block.name) ? "Remove from install command" : "Add to install command"}
+                  title={selected.includes(block.name) ? "Remove from selection" : "Add to selection"}
                   className="absolute end-2 top-2 rounded-full"
                   onClick={() => setSelected((current) => current.includes(block.name)
                     ? current.filter((name) => name !== block.name)
@@ -174,7 +176,11 @@ export function BlockGallery({ collection = "marketing" }: { collection?: keyof 
 
 
 function InstallSelection({ names, clear }: { names: string[]; clear: () => void }) {
-  const command = `npx honestui@latest add ${names.join(" ")}`;
+  const framework = useConfig(state => getDocsFramework(state.docsFramework).id);
+  const markup = names.map(name => `<hui-catalog type="block/${name}"></hui-catalog>`).join("\n");
+  const command = framework === "react"
+    ? `npx honestui@latest add ${names.join(" ")}`
+    : getFrameworkExample(framework, markup, { embed: "catalog", loadedEmbed: "catalog" }).code;
   const [result, setResult] = React.useState<"ready" | "copied" | "manual">("ready");
   const field = React.useRef<HTMLInputElement>(null);
 
@@ -200,7 +206,7 @@ function InstallSelection({ names, clear }: { names: string[]; clear: () => void
       <span role="status" className="ps-1 text-sm font-medium tabular-nums">{names.length} selected</span>
       <input
         ref={field}
-        aria-label="Install command"
+        aria-label={framework === "react" ? "Install command" : "Selected block code"}
         className="order-last h-8 min-w-0 flex-[1_1_100%] rounded-md bg-[var(--hui-color-background-neutral-primary)] px-2 font-mono text-xs focus-visible:[outline:var(--hui-focus-ring)] sm:order-none sm:flex-1"
         readOnly
         value={command}
@@ -208,10 +214,10 @@ function InstallSelection({ names, clear }: { names: string[]; clear: () => void
       />
       <Button size="sm" onClick={copy} className="ms-auto">
         {result === "copied" ? <Check aria-hidden /> : <Copy aria-hidden />}
-        <span aria-live="polite">{result === "copied" ? "Copied" : "Copy CLI"}</span>
+        <span aria-live="polite">{result === "copied" ? "Copied" : framework === "react" ? "Copy CLI" : "Copy code"}</span>
       </Button>
       <Button variant="ghost" size="icon-sm" aria-label="Clear selection" onClick={clear}><X aria-hidden /></Button>
-      {result === "manual" && <span role="status" className="order-last basis-full text-sm">Copy the selected command manually.</span>}
+      {result === "manual" && <span role="status" className="order-last basis-full text-sm">Copy the selection manually.</span>}
     </div>
   );
 }

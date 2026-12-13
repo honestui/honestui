@@ -164,6 +164,12 @@
       "default": "./dist/embeds/kanban-list.js"
     },
     "./shaders.css": "./dist/embeds/shaders.css",
+    "./catalog.css": "./dist/embeds/catalog.css",
+    "./catalog.json": "./dist/embeds/catalog.json",
+    "./elements/catalog": {
+      "types": "./dist/src/embeds/catalog.d.ts",
+      "default": "./dist/embeds/catalog.js"
+    },
     "./elements/shaders": {
       "types": "./dist/src/embeds/shader.d.ts",
       "default": "./dist/embeds/shaders.js"
@@ -185,6 +191,7 @@
     "./dist/elements.js",
     "./dist/elements.global.js",
     "./dist/elements/**",
+    "./dist/embeds/catalog.js",
     "./dist/embeds/charts.js",
     "./dist/embeds/shaders.js",
     "./dist/embeds/toast-panel.js",

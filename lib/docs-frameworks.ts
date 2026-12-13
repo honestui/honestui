@@ -19,7 +19,7 @@ export function getDocsFramework(value: unknown) {
 
 export type FrameworkCode = { code: string; language: string; file?: string };
 
-export type FrameworkEmbed = "charts" | "shaders" | "calendar-picker" | "color-picker-panel" | "kanban-list" | "toast-panel";
+export type FrameworkEmbed = "catalog" | "charts" | "shaders" | "calendar-picker" | "color-picker-panel" | "kanban-list" | "toast-panel";
 type ExampleOptions = {
   module?: string | string[];
   embed?: FrameworkEmbed;
@@ -48,7 +48,7 @@ function modulePaths({ module, embed }: ExampleOptions) {
 
 function embedStylesheet(embed?: FrameworkEmbed) {
   if (embed === "charts") return "charts.css";
-  if (embed === "calendar-picker" || embed === "color-picker-panel" || embed === "shaders" || embed === "toast-panel") return `embeds/${embed}.css`;
+  if (embed === "catalog" || embed === "calendar-picker" || embed === "color-picker-panel" || embed === "shaders" || embed === "toast-panel") return `embeds/${embed}.css`;
 }
 
 /** Copies the files a page needs out of the npm package. */
@@ -233,9 +233,9 @@ export function getFrameworkExample(framework: HtmlFramework, markup: string, op
   // Vue and Svelte SFCs reserve script tags. Bind the options object in the template.
   const definitions: string[] = [];
   const translated = (binding: (name: string) => string) => markup.replace(
-    /(<hui-(chart|calendar-picker|color-picker-panel|kanban-list)\b[^>]*>)([\s\S]*?)<script type="application\/json">\s*([\s\S]*?)\s*<\/script>/g,
-    (_, opening: string, tag: "chart" | "calendar-picker" | "color-picker-panel" | "kanban-list", content: string) => {
-      const prefix = { chart: "chartOptions", "calendar-picker": "calendarOptions", "color-picker-panel": "pickerOptions", "kanban-list": "kanbanOptions" }[tag];
+    /(<hui-(catalog|chart|calendar-picker|color-picker-panel|kanban-list)\b[^>]*>)([\s\S]*?)<script type="application\/json">\s*([\s\S]*?)\s*<\/script>/g,
+    (_, opening: string, tag: "catalog" | "chart" | "calendar-picker" | "color-picker-panel" | "kanban-list", content: string) => {
+      const prefix = { catalog: "componentOptions", chart: "chartOptions", "calendar-picker": "calendarOptions", "color-picker-panel": "pickerOptions", "kanban-list": "kanbanOptions" }[tag];
       const name = definitions.length ? `${prefix}${definitions.length + 1}` : prefix;
       definitions.push(name);
       return opening.slice(0, -1) + binding(name) + ">" + content;
