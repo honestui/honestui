@@ -2,6 +2,16 @@
 
 Changes to the `honestui` npm package and the Honest UI registry. Entries marked unreleased describe work prepared for the next release.
 
+## 0.10.0 - 2026-12-13
+
+- Refined spacing, borders, typography, and interaction states across UI controls, product components, and blocks. These changes ship in the registry source.
+- Updated Honest AI message layouts, code and Markdown rendering, and generated forms and tables.
+- Added standalone light and dark defaults to `honestui/charts.css`. Charts reserve space automatically and accept a custom height through `className`.
+- Expanded the icon library with additional style variations.
+- Refined lighting and color in shaders including `Silk`, `Aurora`, `LiquidMetal`, and `Fluid`. Added static CSS fallbacks to 19 effects for browsers without WebGL.
+- Fixed blank initial frames in `ReactionDiffusion` on small surfaces and `Ripple` without an image. Pausing `Fluid` preserves the simulation. Image effects such as `Pixelate` paint their first frame before hiding the source image.
+- **Changed default** — `GradientBlinds` now uses `mixBlendMode="normal"` so it stays visible on light backgrounds. Set `mixBlendMode="lighten"` to retain the previous appearance.
+
 ## 0.9.0 - 2026-12-08
 
 - Added `Truchet`, `Guilloche`, `IsoBlocks`, `MagnetField`, and `SignalGrid` to `honestui/shaders` and the HTML shader embeds.

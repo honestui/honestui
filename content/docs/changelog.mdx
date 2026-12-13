@@ -7,6 +7,18 @@ This page summarizes user-facing changes to Honest UI in reverse chronological o
 
 Entries are maintained by hand alongside each change. Dates refer to changes on the main branch. An entry names the version when it comes with a release of the `honestui` package.
 
+## December 13, 2026
+
+- Prepared `honestui` 0.10.0 with updated styling for UI controls, product components, blocks, and Honest AI responses, plus additional icon variations.
+- [Charts](/docs/charts) now have standalone light and dark styles and a default height. Import `honestui/charts.css` once and set a custom height through `className` when needed.
+- [Shaders](/docs/shaders) gained revised lighting and color, plus static CSS fallbacks for 19 effects. Ripple now shows rings before the first interaction, Reaction Diffusion renders on smaller surfaces, and Fluid preserves its state when paused.
+- [Gradient Blinds](/docs/shaders/blinds) now uses normal blending to stay visible on light backgrounds. Pass `mixBlendMode="lighten"` to keep the previous look.
+
+## December 8, 2026
+
+- `honestui` 0.9.0 added Truchet, Guilloche, Iso Blocks, Magnet Field, and Signal Grid to the React shaders and HTML embeds.
+- The hosted registry added 25 marketing blocks and 25 SaaS blocks, including dashboard layouts, authentication screens, and pricing sections.
+
 ## December 1, 2026
 
 - `honestui` 0.8.0: use Honest UI without React, in HTML, Vue, Svelte, Angular, Rails, Django, WordPress, and Webflow. Choose your framework in the bar at the bottom of any docs page.
