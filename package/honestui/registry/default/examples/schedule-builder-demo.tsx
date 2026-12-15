@@ -2,7 +2,7 @@
 
 import * as React from "react"
 
-import { ScheduleBuilder } from "@/registry/default/product/schedule-builder/schedule-builder"
+import { ScheduleBuilder, ScheduleBuilderControls, ScheduleBuilderSummary, ScheduleBuilderPreview } from "@/registry/default/product/schedule-builder/schedule-builder"
 
 /**
  * A weekly digest that goes out on weekday mornings. Change the frequency,
@@ -18,7 +18,11 @@ export default function ScheduleBuilderDemo() {
         value={expression}
         onValueChange={setExpression}
         aria-label="Digest email schedule"
-      />
+      >
+        <ScheduleBuilderControls />
+        <ScheduleBuilderSummary />
+        <ScheduleBuilderPreview comparisonTimeZone="UTC" />
+      </ScheduleBuilder>
     </div>
   )
 }

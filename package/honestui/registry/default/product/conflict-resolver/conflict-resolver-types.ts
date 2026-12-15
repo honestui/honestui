@@ -78,6 +78,7 @@ export type ConflictResolverLabels = {
   showAll: string
   keepAllOurs: string
   takeAllTheirs: string
+  reset?: string
   apply: string
   applyHint: string
   empty: string

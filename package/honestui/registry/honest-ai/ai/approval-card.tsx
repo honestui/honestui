@@ -416,7 +416,7 @@ function OptionRow({
   const labelId = React.useId()
 
   return (
-    <label className="flex min-h-[var(--hui-space-10)] min-w-0 cursor-pointer items-center gap-[var(--hui-space-3)] rounded-[var(--hui-radius-2)] border-[0.5px] border-[var(--hui-color-border-base-primary)] px-[var(--hui-space-4)] py-[var(--hui-space-2)] motion-safe:[transition:var(--hui-transition-interactive)] not-has-data-checked:hover:bg-[color-mix(in_oklch,var(--hui-color-background-neutral-primary)_50%,transparent)] has-data-checked:border-[var(--hui-color-border-accent-primary)] has-data-checked:bg-[var(--hui-color-background-accent-primary)] has-data-checked:text-[var(--hui-accent-12)] has-data-checked:[font-weight:var(--hui-font-weight-medium)] has-disabled:cursor-not-allowed has-data-disabled:cursor-not-allowed">
+    <label className="flex min-h-[var(--hui-space-10)] min-w-0 cursor-pointer items-center gap-[var(--hui-space-3)] rounded-[var(--hui-radius-2)] border-[0.5px] border-[var(--hui-color-border-base-primary)] px-[var(--hui-space-4)] py-[var(--hui-space-2)] motion-safe:[transition:var(--hui-transition-interactive)] not-has-data-checked:hover:bg-[color-mix(in_oklch,var(--hui-color-background-neutral-primary)_50%,transparent)] has-data-checked:border-transparent has-data-checked:bg-[var(--hui-color-background-neutral-primary)] has-data-checked:text-[var(--hui-color-foreground-base-primary)] has-data-checked:[font-weight:var(--hui-font-weight-medium)] has-disabled:cursor-not-allowed has-data-disabled:cursor-not-allowed">
       {children(labelId)}
       <span id={labelId} className="min-w-0 break-words">
         {label}

@@ -95,6 +95,8 @@ type ChangeReviewSource =
 
 export type ChangeReviewProps = Omit<React.ComponentProps<"section">, "onChange"> &
   ChangeReviewSource & {
+    /** Split comparisons use adjacent cells when space permits. */
+    layout?: "split" | "inline"
     /** Hides fields that did not change. Controlled. */
     changedOnly?: boolean | undefined
     defaultChangedOnly?: boolean
@@ -118,6 +120,7 @@ function ChangeReview({
   after,
   fields,
   changes: changesProp,
+  layout = "split",
   changedOnly: changedOnlyProp,
   defaultChangedOnly = true,
   onChangedOnlyChange,
@@ -207,8 +210,9 @@ function ChangeReview({
     <ChangeReviewControllerContext.Provider value={controller}>
       <section
         data-slot="change-review-root"
+        data-layout={layout}
         className={cn(
-          "@container flex w-full min-w-0 flex-col overflow-hidden rounded-[var(--hui-radius-3)] shadow-[var(--hui-shadow-soft)] border-[0.5px] border-[var(--hui-color-border-base-secondary)] bg-[var(--hui-color-background-base-primary)] text-[var(--hui-color-foreground-base-primary)]",
+          "@container group/review flex w-full min-w-0 flex-col overflow-hidden rounded-[var(--hui-radius-3)] shadow-[var(--hui-shadow-soft)] border-[0.5px] border-[var(--hui-color-border-base-secondary)] bg-[var(--hui-color-background-base-primary)] text-[var(--hui-color-foreground-base-primary)]",
           hairline,
           "[&>*+*]:border-t-[0.5px] [&>*+*]:border-t-[var(--hui-color-border-base-primary)]",
           className
@@ -236,7 +240,7 @@ function ChangeReviewHeader({ className, children, ...props }: React.ComponentPr
     <div
       data-slot="change-review-header"
       className={cn(
-        "flex min-h-12 flex-wrap items-center justify-between gap-x-[var(--hui-space-5)] gap-y-[var(--hui-space-3)] bg-[var(--hui-color-background-base-secondary)] px-[var(--hui-space-5)] py-[var(--hui-space-3)]",
+        "flex min-h-14 flex-wrap items-center justify-between gap-x-[var(--hui-space-5)] gap-y-[var(--hui-space-3)] bg-[var(--hui-color-background-base-secondary)] px-[var(--hui-space-5)] py-[var(--hui-space-3)]",
         className
       )}
       {...props}
@@ -269,7 +273,10 @@ function ChangeReviewSummary({ className, ...props }: React.ComponentProps<"p">)
       )}
       {...props}
     >
-      {labels.summary(counts)}
+      <span className="inline-flex items-center gap-2">
+        <PencilIcon aria-hidden="true" className="size-4 text-[var(--hui-color-foreground-base-secondary)]" />
+        {labels.summary(counts)}
+      </span>
       {canDecide && counts.changed > 0 && (
         <>
           {/* A real separator, so the two counts do not run together when read aloud. */}
@@ -310,8 +317,7 @@ function ChangeReviewFilter({ className, ...props }: React.ComponentProps<"div">
         onCheckedChange={setChangedOnly}
         // Forced colors removes the track and thumb fills, so draw both with system colors.
         className={cn(
-          // A compact 28 × 16 switch: it filters the list, it is not the page's main control.
-          "shrink-0",
+          "shrink-0 data-checked:bg-[var(--hui-color-foreground-base-primary)]! data-checked:[&>span]:bg-[var(--hui-color-background-base-primary)]!",
           forcedColorsBorder,
           "forced-colors:box-content forced-colors:[&>span]:bg-[ButtonText]"
         )}
@@ -331,7 +337,7 @@ const forcedColorsBorder = "forced-colors:border forced-colors:border-[ButtonTex
 
 /** Flat: no feather shadow on the strip, and the 12px label the rest of the header uses. */
 const bulkButton =
-  "shadow-none px-[var(--hui-space-4)] [font-size:var(--hui-font-size-small)] [line-height:var(--hui-line-height-small)] [font-weight:var(--hui-font-weight-medium)]"
+  "pointer-coarse:min-h-[44px] pointer-coarse:after:hidden shadow-none px-[var(--hui-space-4)] [font-size:var(--hui-font-size-small)] [line-height:var(--hui-line-height-small)] [font-weight:var(--hui-font-weight-medium)]"
 
 /** Accept all and Reject all. Absent unless the application handles decisions. */
 function ChangeReviewBulkActions({ className, ...props }: React.ComponentProps<"div">) {
@@ -468,13 +474,13 @@ function ChangeRow({ change, depth }: { change: ChangeReviewChange; depth: numbe
     <div
       data-slot="change-review-row"
       data-status={status}
-      className="grid grid-cols-1 items-start gap-x-[var(--hui-space-5)] gap-y-[var(--hui-space-2)] px-[var(--hui-space-5)] py-[var(--hui-space-4)] motion-safe:[transition:background-color_var(--hui-duration-fast)_var(--hui-ease-out)] hover:bg-[color-mix(in_oklch,var(--hui-color-background-base-primary-hover)_60%,transparent)] @lg:grid-cols-[minmax(0,9rem)_minmax(0,1fr)_auto] @lg:items-center"
+      className="grid grid-cols-1 items-start gap-x-4 gap-y-2 px-4 py-4 motion-safe:[transition:background-color_var(--hui-duration-fast)_var(--hui-ease-out)] hover:bg-[color-mix(in_oklch,var(--hui-color-background-base-primary-hover)_60%,transparent)] @lg:group-data-[layout=inline]/review:grid-cols-[minmax(0,9rem)_minmax(0,1fr)_auto] @lg:items-center @lg:group-data-[layout=split]/review:grid-cols-[minmax(0,1fr)_auto]"
     >
       <dt
         data-slot="change-review-label"
         style={indent(depth)}
         className={cn(
-          "min-w-0 self-start break-words text-[var(--hui-color-foreground-base-secondary)] @lg:py-[2px]",
+          "min-w-0 self-start [overflow-wrap:anywhere] font-medium group-data-[layout=split]/review:font-semibold group-data-[layout=inline]/review:text-[var(--hui-color-foreground-base-secondary)] @lg:py-[2px]",
           labelText
         )}
       >
@@ -483,7 +489,7 @@ function ChangeRow({ change, depth }: { change: ChangeReviewChange; depth: numbe
       <dd
         data-slot="change-review-value"
         className={cn(
-          "m-0 min-w-0 text-[var(--hui-color-foreground-base-primary)] @lg:self-start @lg:py-[2px]",
+          "m-0 min-w-0 text-[var(--hui-color-foreground-base-primary)] @lg:self-start group-data-[layout=split]/review:col-span-full @lg:py-[2px]",
           bodyText
         )}
       >
@@ -494,7 +500,7 @@ function ChangeRow({ change, depth }: { change: ChangeReviewChange; depth: numbe
         )}
       </dd>
       {canDecide && status !== "unchanged" && (
-        <dd className="m-0 @lg:col-start-3 @lg:-my-[var(--hui-space-1)] @lg:self-start">
+        <dd className="m-0 @lg:group-data-[layout=inline]/review:col-start-3 @lg:group-data-[layout=split]/review:col-start-2 @lg:group-data-[layout=split]/review:row-start-1 @lg:-my-1 @lg:self-start">
           <DecisionControls change={change} />
         </dd>
       )}
@@ -548,31 +554,27 @@ function ValueChange({
   }
 
   return (
-    <span className="flex flex-wrap items-center gap-x-[var(--hui-space-3)] gap-y-[var(--hui-space-1)] tabular-nums">
-      <span className="sr-only">{labels.was} </span>
-      <span
-        data-slot="change-review-before"
-        className={cn(
-          "min-w-0 break-words text-[var(--hui-color-foreground-base-secondary)]",
-          // "Not set" is a statement about the old value, not the old value itself.
-          !isEmptyValue(change.before) &&
-            "line-through decoration-[var(--hui-color-foreground-base-tertiary)] decoration-1"
-        )}
-      >
-        <DisplayValue change={change} value={change.before} />
-      </span>
-      {/* The arrow travels with the new value, so a wrap never strands it at a line end. */}
-      <span className="inline-flex min-w-0 items-center gap-x-[var(--hui-space-3)]">
-        <ArrowRightIcon
-          aria-hidden="true"
-          className="size-3.5 shrink-0 text-[var(--hui-color-foreground-base-tertiary)] rtl:rotate-180"
-        />
-        <span className="sr-only">, {labels.now} </span>
+    <span className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 tabular-nums group-data-[layout=split]/review:grid group-data-[layout=split]/review:items-stretch @sm:group-data-[layout=split]/review:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]">
+      <span className="min-w-0 group-data-[layout=split]/review:rounded-[var(--hui-radius-2)] group-data-[layout=split]/review:bg-[var(--hui-color-background-base-secondary)] group-data-[layout=split]/review:px-3 group-data-[layout=split]/review:py-2">
+        <span className={cn("text-[var(--hui-color-foreground-base-secondary)] group-data-[layout=inline]/review:sr-only group-data-[layout=split]/review:mb-1 group-data-[layout=split]/review:block", metaText)}>{labels.was} </span>
         <span
-          data-slot="change-review-after"
-          className="min-w-0 break-words text-[var(--hui-color-foreground-base-primary)] [font-weight:var(--hui-font-weight-semibold)]"
+          data-slot="change-review-before"
+          className={cn(
+            "min-w-0 [overflow-wrap:anywhere] text-[var(--hui-color-foreground-base-secondary)]",
+            !isEmptyValue(change.before) && "group-data-[layout=inline]/review:line-through"
+          )}
         >
-          <DisplayValue change={change} value={change.after} />
+          <DisplayValue change={change} value={change.before} />
+        </span>
+      </span>
+      <span className="inline-flex min-w-0 items-center gap-x-2 group-data-[layout=split]/review:contents">
+        <ArrowRightIcon aria-hidden="true" className="size-4 shrink-0 self-center text-[var(--hui-color-foreground-base-tertiary)] rtl:rotate-180 @max-sm:group-data-[layout=split]/review:hidden" />
+        <span className="min-w-0 group-data-[layout=split]/review:rounded-[var(--hui-radius-2)] group-data-[layout=split]/review:bg-[var(--hui-color-background-neutral-primary)] group-data-[layout=split]/review:px-3 group-data-[layout=split]/review:py-2 group-data-[layout=split]/review:shadow-[inset_0_0_0_1px_var(--hui-color-border-base-primary)]">
+          <span className="sr-only">, </span>
+          <span className={cn("first-letter:uppercase text-[var(--hui-color-foreground-base-secondary)] group-data-[layout=inline]/review:sr-only group-data-[layout=split]/review:mb-1 group-data-[layout=split]/review:block", metaText)}>{labels.now} </span>
+          <span data-slot="change-review-after" className="min-w-0 font-semibold [overflow-wrap:anywhere]">
+            <DisplayValue change={change} value={change.after} />
+          </span>
         </span>
       </span>
     </span>
@@ -625,7 +627,7 @@ function ListChange({ change }: { change: ChangeReviewListChange }) {
       </span>
       <ul
         id={listId}
-        className="m-0 flex list-none flex-col overflow-hidden rounded-[var(--hui-radius-1)] border-[0.5px] border-[var(--hui-color-border-base-primary)] p-0 [&>*+*]:border-t-[0.5px] [&>*+*]:border-t-[var(--hui-color-border-base-primary)]"
+        className="m-0 flex min-w-0 list-none flex-wrap gap-1.5 p-0"
       >
         {shown.map((entry, index) => {
           const Icon = entryIcon[entry.tone]
@@ -635,7 +637,7 @@ function ListChange({ change }: { change: ChangeReviewListChange }) {
               data-slot="change-review-list-item"
               data-change={entry.tone}
               className={cn(
-                "flex min-w-0 items-center gap-[var(--hui-space-3)] px-[var(--hui-space-3)] py-[6px]",
+                "flex min-w-0 max-w-full items-center gap-1.5 rounded-[var(--hui-radius-2)] border border-[var(--hui-color-border-base-primary)] px-2 py-1.5",
                 metaText,
                 "[font-size:var(--hui-font-size-control,13px)]"
               )}
@@ -712,7 +714,7 @@ function DecisionControls({ change }: { change: ChangeReviewChange }) {
       }
       data-decision={decision}
       className={cn(
-        "min-h-7 gap-[6px] rounded-none px-[var(--hui-space-4)] text-[var(--hui-color-foreground-base-secondary)] [font-size:var(--hui-font-size-small)] [line-height:var(--hui-line-height-small)] [font-weight:var(--hui-font-weight-medium)] not-disabled:hover:text-[var(--hui-color-foreground-base-primary)] focus-visible:z-1 focus-visible:outline-offset-[-2px] [&_svg]:text-[var(--hui-color-foreground-base-tertiary)]",
+        "pointer-coarse:min-h-[44px] pointer-coarse:after:hidden min-h-7 gap-[6px] rounded-none px-[var(--hui-space-4)] text-[var(--hui-color-foreground-base-secondary)] [font-size:var(--hui-font-size-small)] [line-height:var(--hui-line-height-small)] [font-weight:var(--hui-font-weight-medium)] not-disabled:hover:text-[var(--hui-color-foreground-base-primary)] focus-visible:z-1 focus-visible:outline-offset-[-2px] [&_svg]:text-[var(--hui-color-foreground-base-tertiary)]",
         current === decision && decisionTone[decision]
       )}
       onClick={() => decide(change.id, current === decision ? null : decision)}

@@ -46,6 +46,23 @@ test.describe("Onboarding Checklist docs previews", () => {
     await expect(guide.getByRole("img", { name: "Done" })).toHaveCount(1)
     await expect(progress).toHaveAttribute("aria-valuetext", "3 of 5 done")
     await expect(guide).toHaveAccessibleName("You're all set")
+    await expect(guide.getByText("All required steps are complete.")).toBeVisible()
+  })
+
+  test("demo actions finish each step and advance to the next one", async ({ page }) => {
+    await page.goto(docsPage)
+    const guide = page.locator('[data-slot="onboarding-checklist"]').first()
+    await mountPreview(page, guide)
+    for (const [action, next] of [
+      ["Invite teammates", "Connect a repository"],
+      ["Connect GitHub", "Add a custom domain"],
+      ["Add domain", "Turn on deploy alerts"],
+      ["Set up alerts", "Turn on deploy alerts"],
+    ]) {
+      await guide.getByRole("button", { name: action, exact: true }).press("Enter")
+      await expect(guide.getByRole("button", { name: new RegExp(`^${next}`) })).toBeFocused()
+    }
+    await expect(guide.getByRole("progressbar")).toHaveAttribute("aria-valuetext", "5 of 5 done")
   })
 
   test("skipping an optional step removes it from the count, and Restore brings it back", async ({ page }) => {
@@ -58,9 +75,11 @@ test.describe("Onboarding Checklist docs previews", () => {
     await expect(guide.getByRole("progressbar")).toHaveAttribute("aria-valuetext", "1 of 4 done")
 
     const show = guide.getByRole("button", { name: "Show" })
+    await expect(show).toBeFocused()
     await show.click()
     await guide.getByRole("button", { name: "Restore: Add a custom domain" }).click()
     await expect(guide.getByRole("progressbar")).toHaveAttribute("aria-valuetext", "1 of 5 done")
+    await expect(guide.getByRole("button", { name: "Add a custom domain" })).toBeFocused()
   })
 
   test("completing the guide, dismissing it, and restoring it keeps focus", async ({ page }) => {

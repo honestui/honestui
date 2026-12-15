@@ -1,3 +1,4 @@
+import { prepareClipboard, fileDrag } from "./fixtures/product-browser"
 import path from "node:path"
 
 import { expect, test as base, type Page } from "@playwright/test"
@@ -47,8 +48,26 @@ async function open(page: Page, bundle: string, name?: string) {
 
 test.afterEach(() => expect(pageErrors).toEqual([]))
 
-test("secret row copies and shows the rotated value", async ({ page, context, bundle }) => {
-  await context.grantPermissions(["clipboard-read", "clipboard-write"])
+for (const action of ["cancel", "replace"]) {
+  test(`late reveal stays masked after ${action}`, async ({ page, bundle }) => {
+    await open(page, bundle, "deferredSecret")
+    const show = page.getByRole("button", { name: "Show First" })
+    await show.press("Enter")
+    await expect(show).toHaveAttribute("aria-busy", "true")
+    if (action === "cancel") await show.press("Escape")
+    else await page.getByRole("button", { name: "Change row" }).click()
+    await page.getByRole("button", { name: "Finish loading" }).click()
+    await expect(page.getByText("complete", { exact: true })).toBeVisible()
+    const current = page.getByRole("button", { name: action === "cancel" ? "Show First" : "Show Second" })
+    await expect(current).toHaveAttribute("aria-pressed", "false")
+    await expect(page.locator('[data-slot="secret-row-value"]')).not.toContainText("First_value")
+    await current.press("Enter")
+    await expect(current).toHaveAttribute("aria-busy", "true")
+  })
+}
+
+test("secret row copies and shows the rotated value", async ({ page, browserName, bundle }) => {
+  await prepareClipboard(page, browserName)
   await open(page, bundle, "secret")
   await page.getByRole("button", { name: "Rotate Server" }).click()
   await page.locator('[data-slot="secret-row-panel"] button').last().click()
@@ -60,7 +79,36 @@ test("secret row copies and shows the rotated value", async ({ page, context, bu
   await expect(page.locator('[data-slot="secret-row-value"]')).toHaveText("sk_new_value_0002")
 })
 
-test("date range picker clears through Apply, from the keyboard, and disables presets outside the limits", async ({ page, bundle }) => {
+test("the pending button follows its row when inputs are recreated", async ({ page, bundle }) => {
+  await open(page, bundle, "sharedAction")
+  const north = page.getByRole("button", { name: "Save North" })
+  const south = page.getByRole("button", { name: "Save South" })
+  const width = (await south.boundingBox())!.width
+  await south.click()
+  const pending = page.getByRole("button", { name: "Saving" })
+  await expect(pending).toHaveAttribute("aria-busy", "true")
+  await expect(north).toHaveAttribute("aria-disabled", "true")
+  expect((await pending.boundingBox())!.width).toBeGreaterThanOrEqual(width)
+  await page.getByRole("button", { name: "Cancel" }).click()
+  await expect(south).toBeEnabled()
+  await expect(north).toBeEnabled()
+})
+
+test("a parent closing the picker drops the uncommitted date range", async ({ page, bundle }) => {
+  await open(page, bundle, "dates")
+  const trigger = page.getByRole("button", { name: "Report period" })
+  await trigger.click()
+  await page.getByRole("button", { name: "May", exact: true }).click()
+  await expect(trigger).toContainText("May")
+  // Invoke the parent directly so no outside pointer event dismisses the popover.
+  await page.getByText("Close from parent").evaluate((el) => (el as HTMLButtonElement).click())
+  await expect(trigger).toContainText("Select date range")
+  await expect(page.locator("output")).toHaveText("empty")
+  await trigger.click()
+  await expect(page.getByRole("button", { name: "Apply" })).toBeDisabled()
+})
+
+test("date range picker clears through Apply, from the keyboard, and disables presets outside the limits", async ({ page, browserName, bundle }) => {
   await open(page, bundle, "dates")
   const trigger = page.getByRole("button", { name: "Report period" })
   const pick = async () => {
@@ -79,7 +127,7 @@ test("date range picker clears through Apply, from the keyboard, and disables pr
 
   await pick()
   await expect(trigger).toBeFocused()
-  await page.keyboard.press("Tab")
+  await page.keyboard.press(browserName === "webkit" && process.platform === "darwin" ? "Alt+Tab" : "Tab")
   await expect(page.getByRole("button", { name: "Clear date range" })).toBeFocused()
   await page.keyboard.press("Enter")
   await expect(page.locator("output")).toHaveText("empty")
@@ -187,19 +235,11 @@ test("saved views keeps focus through Save and Discard", async ({ page, bundle }
 })
 
 for (const name of ["uploadSingle", "uploadMultiple"]) {
-  test(`file upload reports files dropped over the limit (${name})`, async ({ page, bundle }) => {
+  test(`file upload reports files dropped over the limit (${name})`, async ({ page, bundle, browserName }) => {
     await open(page, bundle, name)
     const zone = page.locator('[data-slot="file-upload-dropzone"]')
-    // A browser-level drag, so a drop the page refuses never arrives.
-    const box = (await zone.boundingBox())!
-    const session = await page.context().newCDPSession(page)
-    const drag = (type: "dragEnter" | "dragOver" | "drop") =>
-      session.send("Input.dispatchDragEvent", {
-        type,
-        x: box.x + box.width / 2,
-        y: box.y + box.height / 2,
-        data: { items: [], files: ["package.json", "tsconfig.json"].map((file) => path.resolve(file)), dragOperationsMask: 1 },
-      })
+    const files = ["package.json", "tsconfig.json"].map((file) => path.resolve(file))
+    const drag = await fileDrag(zone, browserName, files)
     await drag("dragEnter")
     await drag("dragOver")
     await expect(zone).toHaveAttribute("data-dragging", "invalid")

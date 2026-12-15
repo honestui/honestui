@@ -1,6 +1,6 @@
 "use client";
 
-import { Moon, Plus, Sun } from "honestui/icons";
+import { Check, Moon, Plus, Sun } from "honestui/icons";
 import { motion, useReducedMotion } from "motion/react";
 import { useTheme } from "next-themes";
 import { useEffect, useRef, useState } from "react";
@@ -102,8 +102,7 @@ export function ProjectBoard() {
                       aria-label={person.name}
                       aria-pressed={on}
                       className={cn(
-                        "flex size-8 cursor-pointer items-center justify-center rounded-full outline-none focus-visible:[outline:var(--hui-focus-ring)] motion-safe:transition-[filter,box-shadow] motion-safe:duration-150",
-                        on && "shadow-[inset_0_0_0_1.5px_var(--hui-color-foreground-base-primary)]",
+                        "relative flex size-8 cursor-pointer items-center justify-center rounded-full outline-none focus-visible:[outline:var(--hui-focus-ring)] motion-safe:transition-[filter] motion-safe:duration-150",
                         people.length > 0 && !on && "grayscale hover:grayscale-0",
                       )}
                       key={person.id}
@@ -114,6 +113,7 @@ export function ProjectBoard() {
                       type="button"
                     >
                       <Face id={person.id} />
+                      {on && <Check aria-hidden className="absolute end-0 bottom-0 size-3.5 rounded-full bg-[var(--hui-color-foreground-base-primary)] p-0.5 text-[var(--hui-color-background-base-primary)]" />}
                     </button>
                   );
                 })}

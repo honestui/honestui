@@ -212,6 +212,49 @@ describe("getNextRuns", () => {
     expect(runs.map((run) => run.shifted)).toEqual([false, false, false])
   })
 
+  it("prefers the real midnight run when the skipped hour crosses dates", () => {
+    const start = new Date("2026-03-29T00:59:59Z")
+    const options = { from: start, count: 1, timeZone: "America/Nuuk" }
+    const date = new Date("2026-03-29T01:00:00Z")
+    expect(getNextRuns("0 23 * * *", options)).toEqual([{ date, shifted: true }])
+    expect(getNextRuns("0 0,23 * * *", options)).toEqual([{ date, shifted: false }])
+  })
+
+  it("still finds yesterday's skipped run just after local midnight", () => {
+    const runs = getNextRuns("30 23 * * SAT", {
+      from: new Date("2026-03-29T01:05:00Z"),
+      timeZone: "America/Nuuk",
+      count: 1,
+    })
+    expect(runs).toEqual([{ date: new Date("2026-03-29T01:30:00Z"), shifted: true }])
+  })
+
+  it("interleaves shifted and real times across a half-hour gap before taking the first runs", () => {
+    const start = new Date("2026-10-03T15:29:00Z")
+    const runs = getNextRuns("0,15,32,34 2 * * *", {
+      from: start,
+      count: 3,
+      timeZone: "Australia/Lord_Howe",
+    })
+    expect(iso(runs)).toEqual([
+      "2026-10-03T15:30:00.000Z",
+      "2026-10-03T15:32:00.000Z",
+      "2026-10-03T15:34:00.000Z",
+    ])
+    expect(runs.map((run) => run.shifted)).toEqual([true, false, false])
+  })
+
+  it("resolves a quarter-hour offset on the local calendar day", () => {
+    const runs = getNextRuns("0 9 * * *", { from, count: 1, timeZone: "Asia/Kathmandu" })
+    expect(iso(runs)).toEqual(["2026-03-05T03:15:00.000Z"])
+  })
+
+  it("returns no preview for an invalid starting instant or unbounded search", () => {
+    expect(getNextRuns("@daily", { from: new Date(NaN) })).toEqual([])
+    expect(getNextRuns("0 0 30 2 *", { searchYears: Infinity })).toEqual([])
+    expect(getNextRuns("* * * * *", { from, count: 0 })).toEqual([])
+  })
+
   it("runs a repeated time once, at its first occurrence", () => {
     // New York moves back to standard time on 1 November 2026; 1:30 happens twice.
     const start = new Date("2026-10-31T12:00:00Z")

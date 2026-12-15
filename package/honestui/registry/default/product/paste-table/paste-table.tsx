@@ -3,6 +3,8 @@
 import * as React from "react"
 import {
   LoaderCircle as LoaderCircleIcon,
+  ClipboardPaste,
+  Undo2,
   TriangleAlert as TriangleAlertIcon,
   X as CloseIcon,
 } from "honestui/icons"
@@ -163,6 +165,7 @@ function PasteTable({
   const [session, setSession] = React.useState<PasteSession | null>(() =>
     defaultRows && defaultRows.length > 0 ? createSession(defaultRows, columns) : null
   )
+  const [removals, setRemovals] = React.useState<PasteTableSourceRow[][]>([])
   const [draft, setDraft] = React.useState("")
   const pasteErrorId = React.useId()
   const [pasteError, setPasteError] = React.useState<string | null>(null)
@@ -207,6 +210,7 @@ function PasteTable({
     [results]
   )
   const problemRowCount = results.filter((row) => !row.isValid).length
+  const hasProblems = missingColumns.length > 0 || problemCells.length > 0
   const isImporting = importState.status === "importing"
   const isLocked = disabled || isImporting
 
@@ -235,6 +239,7 @@ function PasteTable({
   }
 
   function closeSession(imported: number | null) {
+    setRemovals([])
     setSession(null)
     setEditing(null)
     setImportedCount(imported)
@@ -249,6 +254,7 @@ function PasteTable({
   }
 
   function setHeaderRow(hasHeaderRow: boolean) {
+    setRemovals([])
     updateSession((current) => {
       if (!hasHeaderRow) return { ...current, hasHeaderRow }
       // Headers that match a field take it; other columns keep the choice already made.
@@ -286,7 +292,23 @@ function PasteTable({
     }))
   }
 
+  function restoreRows() {
+    const removed = removals.at(-1)
+    if (!removed) return
+    // Row ids are the original clipboard offsets. Preserve edits made after removal.
+    updateSession((current) => ({
+      ...current,
+      rows: [...current.rows, ...removed].sort((a, b) => a.id - b.id),
+    }))
+    setRemovals((history) => history.slice(0, -1))
+    requestFocus("summary")
+  }
+
   function removeRows(ids: Set<number>) {
+    if (!session) return
+    const batch = session.rows.filter((row) => ids.has(row.id))
+    if (!batch.length) return
+    setRemovals((history) => [...history, batch])
     updateSession((current) => ({ ...current, rows: current.rows.filter((row) => !ids.has(row.id)) }))
     requestFocus("summary")
   }
@@ -306,7 +328,7 @@ function PasteTable({
 
   async function runImport() {
     if (isLocked || results.length === 0) return
-    if (missingColumns.length > 0 || problemCells.length > 0) {
+    if (hasProblems) {
       setImportState({ status: "blocked" })
       focusNextProblem()
       return
@@ -341,6 +363,7 @@ function PasteTable({
           <ReviewHeader
             labels={labels}
             rowCount={results.length}
+            missingColumnCount={missingColumns.length}
             problemRowCount={problemRowCount}
             problemCellCount={problemCells.length}
             hasHeaderRow={session.hasHeaderRow}
@@ -376,13 +399,22 @@ function PasteTable({
             data-slot="paste-table-preview"
             className="w-full min-w-0"
           >
-            <Table>
+            <Table
+              containerClassName="scroll-ps-14"
+              onFocus={(event) => {
+                // Native Tab scrolling can leave a focused field under the pinned
+                // row label. Ignore select options rendered outside the table.
+                if (event.currentTarget.contains(event.target)) {
+                  event.target.scrollIntoView({ block: "nearest", inline: "nearest" })
+                }
+              }}
+            >
               <TableHeader className="static bg-[var(--hui-color-background-base-secondary)]">
                 <TableRow className="bg-[var(--hui-color-background-base-secondary)]">
                   <TableHead
                     scope="col"
                     className={cn(
-                      "w-px whitespace-nowrap py-[var(--hui-space-4)] ps-[var(--hui-space-5)] pe-[var(--hui-space-2)] align-bottom tabular-nums",
+                      "sticky start-0 z-10 w-px bg-inherit whitespace-nowrap py-[var(--hui-space-4)] ps-[var(--hui-space-5)] pe-[var(--hui-space-2)] align-bottom tabular-nums",
                       headText,
                       bodyText
                     )}
@@ -397,7 +429,7 @@ function PasteTable({
                         key={column}
                         scope="col"
                         className={cn(
-                          "min-w-36 px-[var(--hui-space-3)] py-[var(--hui-space-4)] align-top",
+                          "min-w-28 px-[var(--hui-space-3)] py-[var(--hui-space-4)] align-top",
                           headText,
                           bodyText
                         )}
@@ -472,43 +504,51 @@ function PasteTable({
 
           <div
             data-slot="paste-table-actions"
-            className="flex flex-wrap items-center justify-between gap-[var(--hui-space-2)] border-t-[0.5px] border-[var(--hui-color-border-base-primary)] px-[var(--hui-space-5)] py-[var(--hui-space-4)]"
+            className="pointer-coarse:[&_button]:min-h-[44px] pointer-coarse:[&_button]:after:hidden flex flex-wrap items-center justify-between gap-[var(--hui-space-2)] bg-[var(--hui-color-background-base-secondary)] border-t-[0.5px] border-[var(--hui-color-border-base-primary)] px-[var(--hui-space-5)] py-[var(--hui-space-4)]"
           >
-            <Button
-              variant="ghost"
-              className="-ms-[var(--hui-space-3)]"
-              size="sm"
-              disabled={isLocked}
-              onClick={() => closeSession(null)}
-            >
-              {labels.discard}
-            </Button>
+            <div className="flex flex-wrap items-center gap-1">
+              <Button
+                variant="ghost"
+                className="-ms-[var(--hui-space-3)]"
+                size="sm"
+                disabled={isLocked}
+                onClick={() => closeSession(null)}
+              >
+                {labels.discard}
+              </Button>
+              {removals.length > 0 && (
+                <Button size="sm" variant="secondary" disabled={isLocked} onClick={restoreRows}>
+                  <Undo2 aria-hidden="true" className="size-3.5" />
+                  {labels.undoRemoval}
+                </Button>
+              )}
+            </div>
             <div className="flex flex-wrap items-center gap-[var(--hui-space-2)]">
               {problemCells.length > 0 && (
-                <>
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    className={forcedColorsBorder}
-                    disabled={isLocked}
-                    onClick={() =>
-                      removeRows(new Set(results.filter((row) => !row.isValid).map((row) => row.id)))
-                    }
-                  >
-                    {labels.removeProblemRows(problemRowCount)}
-                  </Button>
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    className={forcedColorsBorder}
-                    disabled={isLocked}
-                    onClick={focusNextProblem}
-                  >
-                    {labels.nextProblem}
-                  </Button>
-                </>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  className={forcedColorsBorder}
+                  disabled={isLocked}
+                  onClick={() =>
+                    removeRows(new Set(results.filter((row) => !row.isValid).map((row) => row.id)))
+                  }
+                >
+                  {labels.removeProblemRows(problemRowCount)}
+                </Button>
+              )}
+              {hasProblems && (
+                <Button
+                  size="sm"
+                  className={forcedColorsBorder}
+                  disabled={isLocked}
+                  onClick={focusNextProblem}
+                >
+                  {labels.nextProblem}
+                </Button>
               )}
               <Button
+                variant={hasProblems ? "outline" : "default"}
                 size="sm"
                 className={forcedColorsBorder}
                 disabled={isLocked || results.length === 0}
@@ -524,8 +564,11 @@ function PasteTable({
         </div>
       ) : (
         <>
-          <Field disabled={disabled}>
-            <FieldLabel>{labels.pasteLabel}</FieldLabel>
+          <Field disabled={disabled} className="gap-3 rounded-[var(--hui-radius-3)] border border-[var(--hui-color-border-base-primary)] bg-[var(--hui-color-background-panel)] p-4 shadow-[var(--hui-shadow-feather)]">
+            <FieldLabel className="flex flex-wrap items-center gap-2">
+              <ClipboardPaste aria-hidden="true" className="size-4" />
+              {labels.pasteLabel}
+            </FieldLabel>
             <FieldControl
               value={draft}
               onValueChange={(value) => {
@@ -552,7 +595,7 @@ function PasteTable({
               render={(controlProps) => (
                 <Textarea
                   rows={6}
-                  className="min-h-36 resize-y font-mono [tab-size:4]"
+                  className="min-h-32 resize-y border-dashed bg-[var(--hui-color-background-base-secondary)] p-3 font-mono [tab-size:4]"
                   placeholder={labels.pastePlaceholder}
                   data-focus="paste"
                   {...controlProps}
@@ -562,8 +605,15 @@ function PasteTable({
                 />
               )}
             />
+            <div aria-hidden="true" className="flex flex-wrap items-center gap-1.5">
+              {columns.map(column => (
+                <span key={column.key} className="max-w-full rounded-[var(--hui-radius-1)] bg-[var(--hui-color-background-neutral-primary)] px-2 py-1 text-xs [overflow-wrap:anywhere]">
+                  {column.label}{column.required && <span className="ms-1">*</span>}
+                </span>
+              ))}
+            </div>
             <FieldDescription>
-              {labels.pasteDescription(columns.map((column) => column.label))}
+              {labels.pasteDescription(columns.map(column => column.label))}
             </FieldDescription>
           </Field>
           {pasteError && (
@@ -612,6 +662,7 @@ function PasteTable({
 function ReviewHeader({
   labels,
   rowCount,
+  missingColumnCount,
   problemRowCount,
   problemCellCount,
   hasHeaderRow,
@@ -620,6 +671,7 @@ function ReviewHeader({
 }: {
   labels: PasteTableLabels
   rowCount: number
+  missingColumnCount: number
   problemRowCount: number
   problemCellCount: number
   hasHeaderRow: boolean
@@ -631,7 +683,7 @@ function ReviewHeader({
   return (
     <div
       data-slot="paste-table-header"
-      className="flex min-h-12 flex-wrap items-center justify-between gap-x-[var(--hui-space-4)] gap-y-[var(--hui-space-2)] border-b-[0.5px] border-[var(--hui-color-border-base-primary)] px-[var(--hui-space-5)] py-[var(--hui-space-3)]"
+      className="flex min-h-14 flex-wrap items-center justify-between bg-[var(--hui-color-background-base-secondary)] gap-x-[var(--hui-space-4)] gap-y-[var(--hui-space-2)] border-b-[0.5px] border-[var(--hui-color-border-base-primary)] px-[var(--hui-space-5)] py-[var(--hui-space-3)]"
     >
       <p
         role="status"
@@ -649,14 +701,19 @@ function ReviewHeader({
             "inline-block size-1.5 shrink-0 rounded-full",
             rowCount === 0
               ? "bg-[var(--hui-color-foreground-base-tertiary)]"
-              : problemRowCount > 0
+              : problemRowCount > 0 || missingColumnCount > 0
                 ? "bg-[var(--hui-color-foreground-danger-primary)]"
                 : "bg-[var(--hui-color-foreground-success-primary)]"
           )}
         />
         {rowCount === 0
           ? labels.noRows
-          : labels.summary({ rows: rowCount, problemRows: problemRowCount, problemCells: problemCellCount })}
+          : labels.summary({
+              rows: rowCount,
+              problemRows: problemRowCount,
+              problemCells: problemCellCount,
+              missingColumns: missingColumnCount,
+            })}
       </p>
       <div
         className={cn(
@@ -671,7 +728,11 @@ function ReviewHeader({
           onCheckedChange={onHeaderRowChange}
           disabled={disabled}
           // Forced colors removes the track and thumb fills, so draw both with system colors.
-          className={cn(forcedColorsBorder, "forced-colors:box-content forced-colors:[&>span]:bg-[ButtonText]")}
+          className={cn(
+            forcedColorsBorder,
+            "data-checked:bg-[var(--hui-color-foreground-base-primary)]! data-checked:[&>span]:bg-[var(--hui-color-background-base-primary)]!",
+            "forced-colors:box-content forced-colors:[&>span]:bg-[ButtonText]"
+          )}
         />
         <span
           id={labelId}
@@ -717,7 +778,7 @@ function ColumnSelect({
       <SelectTrigger size="sm" aria-label={label} className="w-full">
         <SelectValue />
       </SelectTrigger>
-      <SelectPopup>
+      <SelectPopup sticky>
         {items.map((item) => (
           <SelectItem key={item.value ?? ""} value={item.value}>
             {item.label}
@@ -764,7 +825,7 @@ function PreviewRow({
       <th
         scope="row"
         className={cn(
-          "border-b-[0.5px] border-[var(--hui-color-border-base-primary)] py-[calc(var(--hui-space-3)+var(--hui-space-1))] ps-[var(--hui-space-5)] pe-[var(--hui-space-2)] text-left align-top tabular-nums text-[var(--hui-color-foreground-base-tertiary)] [font-weight:var(--hui-font-weight-regular)] [font-size:var(--hui-font-size-small)] [letter-spacing:var(--hui-letter-spacing-small)] leading-5"
+          "sticky start-0 z-10 bg-inherit border-b-[0.5px] border-[var(--hui-color-border-base-primary)] py-[calc(var(--hui-space-3)+var(--hui-space-1))] ps-[var(--hui-space-5)] pe-[var(--hui-space-2)] text-left align-top tabular-nums text-[var(--hui-color-foreground-base-tertiary)] [font-weight:var(--hui-font-weight-regular)] [font-size:var(--hui-font-size-small)] [letter-spacing:var(--hui-letter-spacing-small)] leading-5"
         )}
       >
         {rowNumber}

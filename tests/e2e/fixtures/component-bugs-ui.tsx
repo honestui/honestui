@@ -153,7 +153,45 @@ const cases: Record<string, () => React.ReactNode> = {
       </NavigationMenuList>
     </NavigationMenu>
   ),
+  customKanban: () => {
+    function Case() {
+      const [jobs, setJobs] = React.useState([
+        { id: "a", name: "Poster", stage: "press", copies: 40 },
+        { id: "b", name: "Book", stage: "press", copies: 12 },
+        { id: "c", name: "Hidden", stage: "archive", copies: 3 },
+      ])
+      return (
+        <KanbanList
+          items={jobs}
+          columns={[{ id: "press", name: "Print" }, { id: "ship", name: "Shipping" }]}
+          onItemsChange={setJobs}
+          onAdd={column => setJobs([...jobs, { id: "d", stage: column.id, name: "Flyer", copies: 1 }])}
+          renderColumnHeader={(column, rows) => <strong>{column.name} ({rows.length})</strong>}
+          renderEmpty={column => <span>Ready for {column.name}</span>}
+          renderCard={job => (
+            <div style={{ minHeight: job.id === "a" ? 100 : 40 }}>
+              <span>{job.name} · {job.copies}</span>
+              <button type="button" onClick={() => setJobs(jobs.map(row =>
+                row.id === job.id ? { ...row, copies: row.copies + 1 } : row
+              ))}>Add copy</button>
+            </div>
+          )}
+          toolbar={<output>{jobs.reduce((sum, item) => sum + item.copies, 0)} copies</output>}
+        />
+      )
+    }
+    return <Case />
+  },
   kanban: () => {
+    const records = [
+      { id: "ava", company: "Northstar", name: "Ava Rodriguez", stage: "to-call", action: "+1 415 555 0142", note: "Referred by Marcus Lee", age: "12m" },
+      { id: "liam", company: "Layers", name: "Liam Chen", stage: "to-call", action: "+1 206 555 0188", note: "Asked about the team plan", age: "38m" },
+      { id: "sophie", company: "Forma", name: "Sophie Williams", stage: "to-call", action: "+44 20 7946 0831", note: "Requested a pricing guide", age: "2h" },
+      { id: "noah", company: "Orbit", name: "Noah Thompson", stage: "called", action: "+1 312 555 0194", note: "Follow up after finance review", age: "1d" },
+      { id: "maya", company: "Bloom", name: "Maya Patel", stage: "called", action: "+1 646 555 0129", note: "Interested in annual billing", age: "1d" },
+      { id: "ethan", company: "Summit", name: "Ethan Brooks", stage: "called", action: "+1 617 555 0165", note: "Needs SSO and audit logs", age: "2d" },
+    ]
+    const columns = ["to-call", "called", "trial", "signed", "dropped"]
     const log = (items: { id: string; stage: string }[]) => {
       const moves = ((window as never as { moves: string[] }).moves ??= [])
       moves.push(items.find((item) => item.id === "ava")!.stage)
@@ -161,9 +199,9 @@ const cases: Record<string, () => React.ReactNode> = {
     return (
       <>
         <div dir="rtl">
-          <KanbanList onItemsChange={log} ariaLabel="First" />
+          <KanbanList columns={columns} defaultItems={records} onItemsChange={log} ariaLabel="First" />
         </div>
-        <KanbanList onItemsChange={log} ariaLabel="Second" />
+        <KanbanList columns={columns} defaultItems={records} onItemsChange={log} ariaLabel="Second" />
       </>
     )
   },

@@ -3,7 +3,7 @@ title: Schedule Builder
 description: Build a recurring schedule with simple controls or cron, read back as a sentence with its next runs.
 ---
 
-<ComponentPreview name="schedule-builder-demo" previewClassName="h-auto min-h-[460px]" />
+<ComponentPreview name="schedule-builder-demo" previewClassName="h-auto max-h-none min-h-[460px]" />
 
 ## Overview
 
@@ -194,7 +194,7 @@ Accepts native section props beyond those listed.
 
 ### Parts
 
-`ScheduleBuilderControls`, `ScheduleBuilderSummary`, and `ScheduleBuilderPreview` accept native div props. The summary has `data-state` of `valid` or `error`.
+`ScheduleBuilderControls`, `ScheduleBuilderSummary`, and `ScheduleBuilderPreview` accept native div props. Pass an IANA zone such as `comparisonTimeZone="UTC"` to `ScheduleBuilderPreview` to see the same instant in another zone below each run. It disappears when both zones are the same. The summary has `data-state` of `valid` or `error`.
 
 ### Helpers
 

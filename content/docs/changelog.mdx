@@ -7,6 +7,22 @@ This page summarizes user-facing changes to Honest UI in reverse chronological o
 
 Entries are maintained by hand alongside each change. Dates refer to changes on the main branch. An entry names the version when it comes with a release of the `honestui` package.
 
+## December 15, 2026
+
+- Prepared `honestui` 0.11.0 with on-demand `<hui-catalog>` embeds for [supported frameworks](/docs/html) and updates to all 21 [product components](/docs/product).
+- [Kanban List](/docs/components/kanban-list) now supports custom workflows, columns, cards, headers, details, empty states, and controlled data. Dragging keeps the pickup point and preserves custom fields, including when dropping into an empty column.
+- The [analytics dashboard](/examples/analytics-dashboard) now features Relay subscription reports with recurring revenue, churn, plan breakdowns, transactions, and light and dark previews.
+- [Data Grid](/docs/product/data-grid) improves keyboard navigation, column resizing, and reordering around pinned columns. Data Table shows the number of client-side matches and a clear action.
+- [Filter Bar](/docs/product/filter-bar) fits short lists into smaller panels and gives numeric filters more space. Remove chips with Delete or Backspace. Saved Views supports descriptions, and Query Builder can duplicate nested conditions.
+- [Date Range Picker](/docs/product/date-range-picker) connects selected dates, shows the inclusive day count before confirmation, and switches to one month on smaller screens. Schedule Builder can show the same run in two time zones.
+- [CSV Column Mapper](/docs/product/csv-column-mapper) jumps to skipped columns and incompatible types. Paste Table preserves existing edits and restores removed rows in order. File Upload shows whether a drop fits the remaining capacity.
+- [Change Review](/docs/product/change-review) offers inline and split comparisons. Conflict Resolver can reset manual choices while keeping automatic merges. Permission Matrix shows proposed changes before saving.
+- [Audit Log](/docs/product/audit-log) searches loaded activity without exposing hidden values. Secret Row masks secrets when you switch tabs, press Escape, or start rotating or revoking a secret.
+- Async Action tracks pending rows across renders. Undoable Action has a clearer countdown, Quantity Field can preview conversions, and Onboarding Checklist tracks skipped optional steps.
+- [Overflow Toolbar](/docs/product/overflow-toolbar) restores keyboard focus as actions move and clears the More highlight after dismissal. Hotkey Recorder keeps focus during recording and clearing.
+- Soft selection fills, lighter shadows, and clearer keyboard focus now appear across shared controls, marketing and SaaS blocks, project boards, and AI interfaces. Generated editable tables in the registry use the shared Select control. Long menus and listboxes stay scrollable without visible scrollbars.
+- Updated examples, API documentation, and light and dark gallery images. Expanded browser tests for keyboard navigation, touch, enlarged text, and right-to-left layouts.
+
 ## December 13, 2026
 
 - The [framework selector](/docs/html) now keeps every collection available. Use `<hui-catalog>` for product, animated, and AI components, marketing and SaaS blocks, and complete examples. These embeds ship in the next package release.

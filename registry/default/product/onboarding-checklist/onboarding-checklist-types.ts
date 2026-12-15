@@ -26,7 +26,7 @@ export type OnboardingProgress = {
   done: number
   /** Steps not skipped. */
   total: number
-  /** Every required step that is not skipped is done. */
+  /** Every required step is done. */
   complete: boolean
   /** The first step that is neither done nor skipped, or `null`. */
   nextId: string | null

@@ -30,6 +30,7 @@ import {
  */
 export default function FileUploadDemo() {
   const containerRef = React.useRef<HTMLDivElement>(null)
+  const [fileCount, setFileCount] = React.useState(0)
   const [lastEvent, setLastEvent] = React.useState("0 of 5 files selected")
 
   return (
@@ -61,6 +62,7 @@ export default function FileUploadDemo() {
           maxFiles={5}
           multiple
           onValueChange={(items) => {
+            setFileCount(items.length)
             const totalSize = items.reduce((sum, item) => sum + item.file.size, 0)
 
             setLastEvent(
@@ -81,8 +83,15 @@ export default function FileUploadDemo() {
           </FileUploadDropzone>
           <FileUploadList />
         </FileUpload>
-        <FieldDescription id="file-upload-demo-status" className="tabular-nums">
+        <FieldDescription id="file-upload-demo-status" className="flex flex-wrap items-center justify-between gap-2 tabular-nums">
           {lastEvent}
+          <span className="flex gap-1" aria-hidden="true">
+            {Array.from({length: 5}, (_, index) => (
+              <span key={index} className={index < fileCount
+                ? "h-1 w-4 rounded-full bg-[var(--hui-color-foreground-base-primary)]"
+                : "h-1 w-4 rounded-full bg-[var(--hui-color-border-base-secondary)]"} />
+            ))}
+          </span>
         </FieldDescription>
       </Field>
     </div>

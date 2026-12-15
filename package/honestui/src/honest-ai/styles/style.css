@@ -100,8 +100,7 @@
     0 1px 2px rgb(15 23 42 / 0.07), 0 2px 4px -2px rgb(15 23 42 / 0.06);
   --hui-shadow-soft:
     0 1px 2px rgb(15 23 42 / 0.045), 0 3px 6px -3px rgb(15 23 42 / 0.08), 0 12px 28px -14px rgb(15 23 42 / 0.14);
-  --hui-shadow-key:
-    inset 0 0 0 1px rgb(0 0 0 / 0.12), inset 0 2px 0 rgb(255 255 255 / 0.14), inset 0 -2px 0 rgb(0 0 0 / 0.07), 0 1px 2px rgb(15 23 42 / 0.16), 0 3px 5px -2px rgb(15 23 42 / 0.17);
+  --hui-shadow-key: 0 1px 2px rgb(0 0 0 / 0.09);
 }
 
 [data-theme="dark"] {
@@ -122,8 +121,7 @@
     inset 0 1px 0 rgb(255 255 255 / 0.055), 0 1px 3px rgb(0 0 0 / 0.36);
   --hui-shadow-soft:
     inset 0 1px 0 rgb(255 255 255 / 0.045), 0 2px 4px rgb(0 0 0 / 0.25), 0 14px 28px -12px rgb(0 0 0 / 0.52);
-  --hui-shadow-key:
-    inset 0 1px 0 rgb(255 255 255 / 0.22), inset 0 -1px 0 rgb(0 0 0 / 0.14), 0 2px 4px rgb(0 0 0 / 0.35);
+  --hui-shadow-key: 0 1px 2px rgb(0 0 0 / 0.24);
 }
 
 /* Inside dark overlays, fields share the overlay surface (the border and halo

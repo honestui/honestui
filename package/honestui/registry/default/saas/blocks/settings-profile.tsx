@@ -500,12 +500,13 @@ export function SettingsProfile({
                       >
                         {COLORS.map((color) => (
                           <label
-                            className="relative cursor-pointer rounded-full has-data-checked:shadow-[0_0_0_2px_var(--hui-color-background-base-primary),0_0_0_3.5px_var(--hui-color-foreground-base-primary)] has-focus-visible:[outline:var(--hui-focus-ring)] has-focus-visible:outline-offset-4"
+                            className="relative cursor-pointer rounded-full group/swatch has-focus-visible:[outline:var(--hui-focus-ring)] has-focus-visible:outline-offset-4"
                             key={color.value}
                           >
                             <Avatar aria-hidden="true" color={color.value} shape="full" size="3" variant="soft">
                               <AvatarFallback />
                             </Avatar>
+                            <Check aria-hidden="true" className="pointer-events-none absolute inset-0 m-auto hidden size-4 text-[var(--hui-color-foreground-base-primary)] group-has-data-checked/swatch:block" />
                             <Radio
                               aria-label={color.label}
                               className="absolute inset-0 size-full opacity-0"

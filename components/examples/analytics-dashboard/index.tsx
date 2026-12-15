@@ -1,262 +1,590 @@
 "use client";
 
-import { Download, Moon, Sun, X } from "honestui/icons";
+import { useEffect, useState } from "react";
 import { useTheme } from "next-themes";
-import { useMemo, useState } from "react";
-
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { Dialog, DialogPopup, DialogTrigger } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
+import { Switch } from "@/components/ui/switch";
+import { Popover, PopoverTrigger, PopoverPopup } from "@/components/ui/popover";
+import type { ReactElement, ReactNode } from "react";
 import {
-  Select,
-  SelectItem,
-  SelectPopup,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
-import { cn } from "@/lib/utils";
-import {
-  DateRangePicker,
-  type DateRange,
-  type DateRangePreset,
-} from "@/registry/default/product/date-range-picker/date-range-picker";
+  Connections,
+  Directory,
+  Help,
+  Identity,
+  Inbox,
+  LinkRow,
+} from "./panels";
+import { PlanReport, MovementReport, Growth, Billing } from "./reports";
+import styles from "./panels.module.css";
+import { DateRangePicker } from "@/registry/default/product/date-range-picker/date-range-picker";
+import { Action, Choice, Icon } from "./ui";
+import { Metrics, Movements, Plans, Revenue, Transactions } from "./cards";
+import { buildReport, download, start, end, rates } from "./data";
+import s from "./relay.module.css";
 
-import {
-  ChannelsCard,
-  CheckoutCard,
-  CustomersCard,
-  OrderTimesCard,
-  ProductsCard,
-  TodayCard,
-} from "./cards";
-import {
-  buildReport,
-  buildToday,
-  dayIndex,
-  FIRST_DAY,
-  formatDayRange,
-  fromDate,
-  MARKETS,
-  METRICS,
-  toDate,
-  TODAY,
-  type Channel,
-  type Comparison,
-  type Filters,
-  type Metric,
-  type Report,
-} from "./data";
-import { METRIC_INFO } from "./format";
-import { OverviewCard } from "./overview";
-
-const range = (from: number, to: number): DateRange => ({ from: toDate(from), to: toDate(to) });
-
-const PRESETS: DateRangePreset[] = [
-  { label: "Today", getValue: () => range(TODAY, TODAY) },
-  { label: "Last 7 days", getValue: () => range(TODAY - 7, TODAY - 1) },
-  { label: "Last 30 days", getValue: () => range(TODAY - 30, TODAY - 1) },
-  { label: "Last 90 days", getValue: () => range(TODAY - 90, TODAY - 1) },
-  { label: "This month", getValue: () => range(dayIndex(2026, 10, 1), TODAY) },
-  {
-    label: "Last month",
-    getValue: () => range(dayIndex(2026, 9, 1), dayIndex(2026, 9, 30)),
-  },
-  { label: "Year to date", getValue: () => range(dayIndex(2026, 1, 1), TODAY) },
+const nav = [
+  ["Overview", "LayoutGrid"],
+  ["Analytics", "ChartNoAxesColumn"],
+  ["Customers", "Users"],
+  ["Subscriptions", "CreditCard"],
+  ["Invoices", "ReceiptText"],
+  ["Transactions", "ArrowLeftRight"],
 ];
-
-const MARKET_ITEMS = [
-  { label: "All markets", value: "all" },
-  ...MARKETS.map((market) => ({ label: market, value: market })),
+const pins = ["Revenue by plan", "Trial conversion", "Retention cohorts"];
+const sections = [
+  "Key metrics",
+  "Monthly recurring revenue",
+  "MRR movements",
+  "Recent transactions",
+  "Subscriptions by plan",
 ];
+const connections = ["Stripe", "Shopify"];
 
-const COMPARISON_ITEMS = [
-  { label: "vs. last year", value: "year" },
-  { label: "vs. previous period", value: "period" },
-  { label: "No comparison", value: "none" },
+const directory = [
+  ...nav.map(([label, icon]) => [label, icon, "Page"]),
+  ...pins.map((label, i) => [label, "Bookmark" + (i || ""), "Pinned"]),
+  ...sections.map((label, i) => [
+    label,
+    ["LayoutGrid", "ChartSpline", "ArrowLeftRight", "ReceiptText", "ChartPie"][
+      i
+    ],
+    "Report",
+  ]),
+  ...connections.map((label) => [label, label, "Source"]),
+  ["Settings", "Settings", "Workspace"],
+  ["Help & support", "CircleHelp", "Workspace"],
+  ["Saved reports", "Bookmark", "Workspace"],
+  ["Connections", "ArrowLeftRight", "Workspace"],
 ];
+type SavedReport = {
+  label: string;
+  from: number;
+  to: number;
+  currency: string;
+  comparison: string;
+  hidden: string[];
+};
 
-/** Controls that read as text until you reach for them. */
-const QUIET_CONTROL =
-  "w-auto bg-transparent text-[var(--hui-color-foreground-base-secondary)] hover:bg-[color-mix(in_oklab,var(--hui-color-foreground-base-primary)_5%,transparent)]! hover:text-[var(--hui-color-foreground-base-primary)] data-popup-open:text-[var(--hui-color-foreground-base-primary)]";
-
-function downloadCsv(report: Report, filters: Filters) {
-  const quote = (value: string) => `"${value.replaceAll('"', '""')}"`;
-  const header = ["Period", ...METRICS.map((metric) => METRIC_INFO[metric].label)];
-  const rows = report.points.map((point) => [
-    point.label,
-    ...METRICS.map((metric) => {
-      const value = point.current[metric];
-      return value === null ? "" : String(Number(value.toFixed(4)));
-    }),
-  ]);
-  const csv = [header, ...rows].map((row) => row.map(quote).join(",")).join("\r\n");
-  const url = URL.createObjectURL(new Blob([csv], { type: "text/csv" }));
-  const link = document.createElement("a");
-  link.href = url;
-  link.download = `oakline-${report.points[0].key}-to-${toDate(filters.to).toLocaleDateString("en-CA")}.csv`;
-  link.click();
-  URL.revokeObjectURL(url);
-}
-
-function Mark() {
-  return (
-    <svg aria-hidden="true" className="size-5" fill="none" viewBox="0 0 20 20">
-      <path
-        d="M10 1.5a8.5 8.5 0 1 1 0 17 8.5 8.5 0 0 1 0-17Zm0 4a4.5 4.5 0 0 0-4.5 4.5h9A4.5 4.5 0 0 0 10 5.5Z"
-        fill="currentColor"
-        fillRule="evenodd"
-      />
-    </svg>
-  );
+const slug = (label: string) => label.toLowerCase().replace(/[^a-z0-9]+/g, "-");
+function readReports(): SavedReport[] {
+  try {
+    return JSON.parse(localStorage.getItem("relay:reports") ?? "[]");
+  } catch {
+    return [];
+  }
 }
 
 export function AnalyticsDashboard() {
-  const { setTheme } = useTheme();
-  const [metric, setMetric] = useState<Metric>("revenue");
-  const [filters, setFilters] = useState<Filters>({
-    from: TODAY - 30,
-    to: TODAY - 1,
-    market: "all",
-    channel: null,
-    comparison: "year",
-  });
-
-  const report = useMemo(() => buildReport(filters), [filters]);
-  const today = useMemo(
-    () => buildToday(filters.market, filters.channel),
-    [filters.market, filters.channel],
+  const { resolvedTheme, setTheme } = useTheme();
+  const [mobile, setMobile] = useState(false);
+  const [collapsed, setCollapsed] = useState(false);
+  const [panel, setPanel] = useState("Analytics");
+  const [menu, setMenu] = useState("");
+  const [notice, setNotice] = useState("");
+  const home = panel === "Analytics";
+  const [read, setRead] = useState(false);
+  const [hidden, hide] = useState<string[]>([]);
+  const [currency, setCurrency] = useState("USD");
+  const [comparison, setComparison] = useState("Previous period");
+  const [range, setRange] = useState({ from: start, to: end });
+  const [saved, setSaved] = useState<SavedReport[]>([]);
+  const report = buildReport(
+    range.from,
+    range.to,
+    currency,
+    comparison !== "No comparison",
   );
-  const update = (next: Partial<Filters>) => setFilters((current) => ({ ...current, ...next }));
-  const setChannel = (channel: Channel | null) => update({ channel });
-
+  const dark = resolvedTheme === "dark";
+  useEffect(() => {
+    const sync = () => {
+      const id = window.location.hash.slice(1);
+      const page =
+        directory.find(([label]) => slug(label) === id)?.[0] ?? "Analytics";
+      setPanel(page);
+      setMenu("");
+      setMobile(false);
+      if (page === "Saved reports") setSaved(readReports());
+      if (id) window.scrollTo(0, 0);
+    };
+    const handle = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        setMobile(false);
+        setMenu((current) => (current === "Search" ? "" : "Search"));
+      }
+      if (e.key === "Escape" && !e.defaultPrevented) setMobile(false);
+    };
+    sync();
+    window.addEventListener("hashchange", sync);
+    window.addEventListener("keydown", handle);
+    return () => {
+      window.removeEventListener("hashchange", sync);
+      window.removeEventListener("keydown", handle);
+    };
+  }, []);
+  useEffect(() => {
+    if (!notice) return;
+    const timer = setTimeout(() => setNotice(""), 3200);
+    return () => clearTimeout(timer);
+  }, [notice]);
+  function navigate(label: string) {
+    setMenu("");
+    setMobile(false);
+    setNotice("");
+    window.location.hash = slug(label);
+  }
+  function quick(
+    name: string,
+    trigger: ReactElement,
+    children: ReactNode,
+    side: "bottom" | "top" = "bottom",
+  ) {
+    return (
+      <Popover
+        open={menu === name}
+        onOpenChange={(v) =>
+          setMenu((current) => (v ? name : current === name ? "" : current))
+        }
+      >
+        <PopoverTrigger render={trigger} />
+        <PopoverPopup
+          aria-label={name}
+          side={side}
+          align={
+            ["Forma Studio", "Alex Morgan"].includes(name) ? "start" : "end"
+          }
+          sideOffset={7}
+          className={s.dialog + " " + styles.quick}
+          data-menu={name}
+        >
+          <div className={styles.body}>{children}</div>
+        </PopoverPopup>
+      </Popover>
+    );
+  }
+  function save() {
+    const label =
+      report.period(range.from) + " · " + currency + " · " + comparison;
+    const snapshot = {
+      label,
+      from: range.from.getTime(),
+      to: range.to.getTime(),
+      currency,
+      comparison,
+      hidden,
+    };
+    const next = [
+      snapshot,
+      ...readReports().filter((item) => item.label !== label),
+    ];
+    try {
+      localStorage.setItem("relay:reports", JSON.stringify(next));
+      setSaved(next);
+      setNotice("Report saved on this device");
+    } catch {
+      setNotice("Device storage unavailable");
+    }
+  }
+  const viewSaved = () => navigate("Saved reports");
+  const themeSwitch = (
+    <label className={s.theme}>
+      <Icon name="Moon" />
+      Dark mode
+      <Switch
+        checked={dark}
+        onCheckedChange={(checked) => setTheme(checked ? "dark" : "light")}
+      />
+    </label>
+  );
+  const customization = sections.map((section) => (
+    <label key={section} className="flex items-center justify-between py-2">
+      {section}
+      <Switch
+        checked={!hidden.includes(section)}
+        onCheckedChange={(checked) =>
+          hide(
+            checked
+              ? hidden.filter((h) => h !== section)
+              : [...hidden, section],
+          )
+        }
+      />
+    </label>
+  ));
+  const cards = [
+    <Metrics key="metrics" report={report} />,
+    <Revenue key="revenue" report={report} />,
+    <Movements
+      key="movements"
+      report={report}
+      open={() => navigate(sections[2])}
+    />,
+    <Transactions
+      key="transactions"
+      report={report}
+      onExpand={() => navigate("Transactions")}
+    />,
+    <Plans key="plans" report={report} open={() => navigate(sections[4])} />,
+  ];
   return (
-    <div
-      className="min-h-dvh bg-[var(--canvas)] text-[var(--hui-color-foreground-base-primary)] antialiased [--canvas:#f6f6f7] [--surface:#ffffff] [--tint:#f5f5f6] [font-family:var(--hui-font-body)] dark:[--canvas:#0d0d0e] dark:[--surface:#161617] dark:[--tint:#202022]"
-      data-example="analytics-dashboard"
-    >
-      <header className="mx-auto flex h-[72px] max-w-[1200px] items-center justify-between gap-4 px-4 sm:px-6">
-        <div className="flex items-center gap-2.5">
-          <Mark />
-          <span className="text-[15px] font-medium tracking-[-0.012em]">Oakline</span>
-        </div>
-        <div className="flex items-center gap-1.5">
-          <Button
-            aria-label="Download CSV"
-            onClick={() => downloadCsv(report, filters)}
-            size="icon"
-            title="Download CSV"
-            variant="ghost"
-          >
-            <Download aria-hidden="true" />
-          </Button>
-          <Button
-            aria-label="Toggle color theme"
-            onClick={() =>
-              setTheme(document.documentElement.classList.contains("dark") ? "light" : "dark")
-            }
-            size="icon"
-            variant="ghost"
-          >
-            <Sun aria-hidden="true" className="dark:hidden" />
-            <Moon aria-hidden="true" className="hidden dark:block" />
-          </Button>
-          <Avatar className="ml-1.5" color="indigo" shape="full" size="3" variant="soft">
-            <AvatarFallback>CL</AvatarFallback>
-          </Avatar>
-        </div>
-      </header>
-
-      <main className="mx-auto flex max-w-[1200px] flex-col gap-4 px-4 pb-16 sm:px-6">
-        <div className="flex flex-col gap-4 pt-6 pb-3 lg:flex-row lg:items-center lg:justify-between lg:pt-8 lg:pb-4">
-          <h1
-            className="text-[32px] leading-10 font-medium tracking-[-0.032em]"
-            data-slot="page-heading"
-          >
-            Overview
-          </h1>
-
-          <div className="-mx-2 flex flex-wrap items-center gap-1 lg:mx-0 lg:-mr-2">
-            {filters.channel && (
-              <Button
-                aria-label={`Remove ${filters.channel} filter`}
-                className="mr-1 max-lg:ml-2"
-                onClick={() => setChannel(null)}
-                variant="secondary"
+    <div className={s.frame}>
+      <div className={s.shell} data-collapsed={collapsed} data-open={mobile}>
+        {mobile && (
+          <button
+            aria-label="Close sidebar"
+            className={s.scrim}
+            onClick={() => setMobile(false)}
+          />
+        )}
+        <aside className={s.sidebar}>
+          {quick(
+            "Forma Studio",
+            <Button variant="ghost" className={s.brand}>
+              <i>
+                <Icon name="Layers" />
+              </i>
+              Forma Studio
+              <Icon name="ChevronsUpDown" />
+            </Button>,
+            <Identity workspace={true} go={navigate} saved={viewSaved} />,
+          )}
+          <nav aria-label="Workspace">
+            {nav.map(([label, icon]) => (
+              <Action
+                key={label}
+                name={label}
+                icon={icon}
+                className={label === panel ? s.active : ""}
+                onClick={() => navigate(label)}
               >
-                {filters.channel}
-                <X aria-hidden="true" className="size-3.5" />
+                {label}
+                {label === "Subscriptions" && <Icon name="ChevronRight" />}
+              </Action>
+            ))}
+          </nav>
+          <div className={s.category}>
+            Pinned reports
+            <Action
+              name="Manage reports"
+              icon="Plus"
+              onClick={() => viewSaved()}
+            />
+          </div>
+          {pins.map((label, i) => (
+            <Action
+              key={label}
+              name={label}
+              icon={"Bookmark" + (i || "")}
+              className={label === panel ? s.active : ""}
+              onClick={() => navigate(label)}
+            >
+              {label}
+            </Action>
+          ))}
+          <div className={s.category}>
+            Connections
+            <Action
+              name="Manage connections"
+              icon="Plus"
+              onClick={() => navigate("Connections")}
+            />
+          </div>
+          {connections.map((label) => (
+            <Button variant="ghost" key={label} onClick={() => navigate(label)}>
+              <i>
+                <Icon name={label} />
+              </i>
+              {label}
+              <b />
+            </Button>
+          ))}
+          <div className={s.bottom}>
+            <Action
+              name="Help & support"
+              icon="CircleHelp"
+              onClick={() => navigate("Help & support")}
+            >
+              Help & support
+            </Action>
+            <Action
+              name="Settings"
+              icon="Settings"
+              onClick={() => navigate("Settings")}
+            >
+              Settings
+            </Action>
+            {themeSwitch}
+          </div>
+          {quick(
+            "Alex Morgan",
+            <Button variant="ghost" className={s.account}>
+              <Avatar>
+                <AvatarFallback>AM</AvatarFallback>
+              </Avatar>
+              <span>
+                Alex Morgan<small>alex@forma.studio</small>
+              </span>
+              <Icon name="ChevronsUpDown1" />
+            </Button>,
+            <Identity workspace={false} go={navigate} saved={viewSaved} />,
+            "top",
+          )}
+        </aside>
+        <main>
+          <header>
+            <Action
+              icon="PanelLeftClose"
+              name="Toggle sidebar"
+              onClick={() =>
+                window.matchMedia("(max-width: 1179px)").matches
+                  ? setMobile(!mobile)
+                  : setCollapsed(!collapsed)
+              }
+            />
+            <hr />
+            <h1>{panel}</h1>
+            <Dialog
+              open={menu === "Search"}
+              onOpenChange={(value) =>
+                setMenu((current) =>
+                  value ? "Search" : current === "Search" ? "" : current,
+                )
+              }
+            >
+              <DialogTrigger
+                render={
+                  <Button
+                    aria-label="Search"
+                    variant="ghost"
+                    className={s.action + " " + s.search}
+                  />
+                }
+              >
+                <Icon name="Search" />
+                <span>Search...</span>
+                <Icon name="Command" />
+                <span>K</span>
+              </DialogTrigger>
+              <DialogPopup
+                aria-label="Search"
+                showCloseButton={false}
+                showNestedAnimation={false}
+                className={s.dialog + " " + styles.quick}
+                data-menu="Search"
+              >
+                <div className={styles.body}>
+                  <Directory items={directory} go={navigate} />
+                </div>
+              </DialogPopup>
+            </Dialog>
+            {quick(
+              "Notifications",
+              <Button
+                aria-label="Notifications"
+                variant="ghost"
+                className={s.action + " " + s.bell + " " + (read ? s.read : "")}
+              >
+                <Icon name="Bell" />
+              </Button>,
+              <Inbox
+                r={report}
+                read={read}
+                markRead={() => setRead(true)}
+                go={navigate}
+              />,
+            )}
+            <hr />
+            {home ? (
+              <Button onClick={save}>Save report</Button>
+            ) : (
+              <Button
+                variant="ghost"
+                className={s.back}
+                onClick={() => navigate("Analytics")}
+              >
+                Analytics
+                <Icon name="ArrowRight" />
               </Button>
             )}
-            <Select
-              items={MARKET_ITEMS}
-              onValueChange={(value) => update({ market: (value ?? "all") as Filters["market"] })}
-              value={filters.market}
-            >
-              <SelectTrigger aria-label="Market" className={QUIET_CONTROL} variant="text">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectPopup>
-                {MARKET_ITEMS.map((item) => (
-                  <SelectItem key={item.value} value={item.value}>
-                    {item.label}
-                  </SelectItem>
-                ))}
-              </SelectPopup>
-            </Select>
-            <Select
-              items={COMPARISON_ITEMS}
-              onValueChange={(value) => update({ comparison: (value ?? "none") as Comparison })}
-              value={filters.comparison}
-            >
-              <SelectTrigger aria-label="Comparison" className={QUIET_CONTROL} variant="text">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectPopup>
-                {COMPARISON_ITEMS.map((item) => (
-                  <SelectItem key={item.value} value={item.value}>
-                    {item.label}
-                  </SelectItem>
-                ))}
-              </SelectPopup>
-            </Select>
-            <div>
-              <DateRangePicker
-                aria-label="Date range"
-                className={cn(QUIET_CONTROL, "border-0 shadow-none")}
-                clearable={false}
-                formatRange={({ from, to }) =>
-                  from && to ? formatDayRange(fromDate(from), fromDate(to)) : ""
-                }
-                maxDate={toDate(TODAY)}
-                minDate={toDate(FIRST_DAY)}
-                onValueChange={(next) => {
-                  if (next?.from && next.to) update({ from: fromDate(next.from), to: fromDate(next.to) });
-                }}
-                presets={PRESETS}
-                value={range(filters.from, filters.to)}
-              />
+          </header>
+          {home ? (
+            <div className={s.content}>
+              <div className={s.toolbar}>
+                <div className={s.date}>
+                  <DateRangePicker
+                    aria-label="Date range"
+                    className={s.control}
+                    value={range}
+                    clearable={false}
+                    minDate={start}
+                    maxDate={end}
+                    presets={[
+                      {
+                        label: "November",
+                        getValue: () => ({ from: start, to: end }),
+                      },
+                      {
+                        label: "Last 7 days",
+                        getValue: () => ({
+                          from: new Date(2026, 10, 24),
+                          to: end,
+                        }),
+                      },
+                    ]}
+                    onValueChange={(v) => {
+                      if (v?.from && v.to) setRange({ from: v.from, to: v.to });
+                    }}
+                    formatRange={() => report.period(range.from) + ", 2026"}
+                  />
+                  <Icon name="CalendarDays" />
+                  <Icon name="ChevronDown" />
+                </div>
+                <Choice
+                  name="Comparison"
+                  value={comparison}
+                  onChange={setComparison}
+                  options={["Previous period", "No comparison"]}
+                />
+                <Choice
+                  name="Currency"
+                  value={currency}
+                  onChange={setCurrency}
+                  options={Object.keys(rates)}
+                />
+                <Action
+                  icon="ArrowDownToLine"
+                  name="Download CSV"
+                  onClick={() => download(report)}
+                >
+                  Export
+                </Action>
+                {quick(
+                  "Customize",
+                  <Button variant="ghost" className={s.control}>
+                    <Icon name="Settings2" />
+                    Customize
+                  </Button>,
+                  <>
+                    <div className={styles.tools}>
+                      Visible cards
+                      <Button variant="ghost" onClick={() => hide([])}>
+                        Show all
+                      </Button>
+                    </div>
+                    {customization}
+                  </>,
+                )}
+              </div>
+              {!hidden.includes(sections[0]) && cards[0]}
+              {[1, 3].map((i) => (
+                <div className={s.pair} key={i}>
+                  {!hidden.includes(sections[i]) && cards[i]}
+                  {!hidden.includes(sections[i + 1]) && cards[i + 1]}
+                </div>
+              ))}
             </div>
-          </div>
-        </div>
-
-        <OverviewCard filters={filters} metric={metric} onMetricChange={setMetric} report={report} />
-
-        <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-          <TodayCard today={today} />
-          <ChannelsCard channel={filters.channel} onChannelChange={setChannel} report={report} />
-          <CustomersCard report={report} />
-        </div>
-
-        <div className="grid gap-4 lg:grid-cols-[1.2fr_1fr]">
-          <ProductsCard report={report} />
-          <CheckoutCard report={report} />
-        </div>
-
-        <OrderTimesCard report={report} />
-
-        <p className="px-1 pt-4 text-[13px] text-[var(--hui-color-foreground-base-secondary)]">
-          Oakline is a fictional store and every number here is sample data.
-        </p>
-      </main>
+          ) : (
+            <section className={styles.page} key={panel} aria-label={panel}>
+              <div className={styles.pageTitle}>
+                <Icon
+                  name={
+                    directory.find(([name]) => name === panel)?.[1] ??
+                    "LayoutGrid"
+                  }
+                />
+                <span>Forma Studio</span>
+                <Icon name="ChevronRight" />
+                {panel}
+              </div>
+              <div className={styles.body}>
+                {panel === "Help & support" && <Help />}
+                {["Connections", ...connections].includes(panel) && (
+                  <Connections panel={panel} go={navigate} />
+                )}
+                {panel === "Settings" && themeSwitch}
+                {["Customize", "Settings"].includes(panel) && (
+                  <>
+                    <div className={styles.tools}>
+                      Visible cards
+                      <Button variant="ghost" onClick={() => hide([])}>
+                        Show all
+                      </Button>
+                    </div>
+                    {customization}
+                  </>
+                )}
+                {panel === "Saved reports" && (
+                  <>
+                    {saved.length ? (
+                      saved.map((item) => (
+                        <LinkRow
+                          icon="Bookmark"
+                          title={item.label}
+                          key={item.label}
+                          go={() => {
+                            setRange({
+                              from: new Date(item.from),
+                              to: new Date(item.to),
+                            });
+                            setCurrency(item.currency);
+                            setComparison(item.comparison);
+                            hide(item.hidden);
+                            navigate("Analytics");
+                          }}
+                        />
+                      ))
+                    ) : (
+                      <LinkRow
+                        icon="Bookmark"
+                        title="Save your first report"
+                        note="Keep this date range, currency and layout on this device."
+                        go={() => navigate("Analytics")}
+                      />
+                    )}
+                  </>
+                )}
+                {["Overview", sections[0]].includes(panel) && (
+                  <>
+                    <Metrics report={report} />
+                    <LinkRow
+                      title="Explore revenue"
+                      note={report.period(range.from)}
+                      icon="ChartSpline"
+                      go={() => navigate(sections[1])}
+                    />
+                  </>
+                )}
+                {panel === sections[1] && <Revenue report={report} />}
+                {panel === sections[2] && <MovementReport report={report} />}
+                {["Transactions", sections[3]].includes(panel) && (
+                  <Transactions report={report} expanded />
+                )}
+                {["Customers", "Invoices"].includes(panel) && (
+                  <Billing report={report} panel={panel} />
+                )}
+                {["Subscriptions", sections[4], "Revenue by plan"].includes(
+                  panel,
+                ) && <PlanReport report={report} panel={panel} />}
+                {pins.slice(1).includes(panel) && (
+                  <Growth trial={panel === pins[1]} />
+                )}
+              </div>
+            </section>
+          )}
+          {notice && (
+            <div role="status" className={styles.notice}>
+              {notice}
+              {notice.startsWith("Report saved") && (
+                <Button variant="ghost" onClick={viewSaved}>
+                  View
+                </Button>
+              )}
+            </div>
+          )}
+        </main>
+      </div>
     </div>
   );
 }

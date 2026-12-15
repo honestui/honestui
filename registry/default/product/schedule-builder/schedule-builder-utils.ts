@@ -266,26 +266,37 @@ export function getNextRuns(
   }
 
   const fromMs = from.getTime()
+  if (!Number.isFinite(fromMs) || !Number.isFinite(searchYears) || searchYears < 0) return []
+  if (!Number.isInteger(count) || count <= 0) return []
   const start = getWallTime(fromMs, timeZone)
-  const runs: ScheduleRun[] = []
+  // A skipped time can land on the following date. Keep both dates in the
+  // same map so a regular run at that instant takes precedence.
+  const byInstant = new Map<number, ScheduleRun>()
+  let latestRun = -Infinity
   const maxDays = Math.ceil(searchYears * 366)
 
-  for (let offset = 0; offset <= maxDays && runs.length < count; offset += 1) {
-    const day = new Date(Date.UTC(start.year, start.month - 1, start.day + offset))
-    const year = day.getUTCFullYear()
+  // During a gap across midnight, yesterday's skipped runs may still be ahead.
+  const today = Date.UTC(start.year, start.month - 1, start.day)
+  const firstDay = fromMs + zoneOffset(fromMs - DAY_MS, timeZone) < today ? -1 : 0
+  days: for (let offset = firstDay; offset <= maxDays; offset += 1) {
+    const midnight = today + offset * DAY_MS
+    const day = new Date(midnight)
     const month = day.getUTCMonth() + 1
     const date = day.getUTCDate()
 
     if (!matchesDay(parsed, { month, day: date, weekday: day.getUTCDay() })) continue
 
-    const midnight = Date.UTC(year, month - 1, date)
     const before = zoneOffset(midnight - DAY_MS, timeZone)
     const after = zoneOffset(midnight + 2 * DAY_MS, timeZone)
-    const byInstant = new Map<number, ScheduleRun>()
+    const maxOffset = Math.max(before, after)
 
     for (const hour of parsed.hours) {
       for (const minute of parsed.minutes) {
         const wall = midnight + hour * 3_600_000 + minute * MINUTE_MS
+        // Cron fields are sorted. Once even the earliest possible instant
+        // exceeds our requested window, no later candidate can affect it.
+        if (byInstant.size >= count && wall - maxOffset > latestRun) break days
+        if (wall - Math.min(before, after) <= fromMs) continue
         let instant: number
         let shifted = false
 
@@ -310,20 +321,17 @@ export function getNextRuns(
         if (instant <= fromMs) continue
         const existing = byInstant.get(instant)
         if (!existing || (existing.shifted && !shifted)) {
+          if (byInstant.size < count) latestRun = Math.max(latestRun, instant)
           byInstant.set(instant, { date: new Date(instant), shifted })
         }
       }
     }
-
-    const sorted = [...byInstant.values()].sort((a, b) => a.date.getTime() - b.date.getTime())
-    for (const run of sorted) {
-      if (runs.length >= count) break
-      if (runs.length > 0 && runs[runs.length - 1].date.getTime() >= run.date.getTime()) continue
-      runs.push(run)
-    }
+    if (byInstant.size >= count && midnight + DAY_MS - maxOffset > latestRun) break
   }
 
-  return runs
+  return [...byInstant.values()]
+    .sort((a, b) => a.date.getTime() - b.date.getTime())
+    .slice(0, count)
 }
 
 /* -------------------------------------------------------------------------- */

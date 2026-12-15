@@ -99,6 +99,24 @@ describe("audit log filters", () => {
     expect(filterEntries(entries, { actor: null })).toHaveLength(4)
   })
 
+  it("combines words across summary fields and excludes raw values and details", () => {
+    const event: AuditLogEntry = {
+      ...entries[0],
+      target: { label: "Workspace" },
+      changes: [
+        { label: "Seats", before: "sensitive", after: 15 },
+        { kind: "list", label: "Members", added: ["private-name"] },
+      ],
+      details: [{ label: "Request ID", value: "req_123" }],
+    }
+    expect(filterEntries([event], { actor: "u1", query: " Seats   ANA workspace " })).toEqual([event])
+    expect(filterEntries([event], { category: "Members", query: "seats" })).toEqual([])
+    expect(filterEntries([event], { query: "  " })).toEqual([event])
+    for (const query of ["sensitive", "15", "private-name", "req_123", "Request ID"]) {
+      expect(filterEntries([event], { query })).toEqual([])
+    }
+  })
+
   it("lists actors once and categories sorted", () => {
     expect(getActors(entries).map((actor) => actor.name)).toEqual(["Ana Ruiz", "Dee Park"])
     expect(getCategories(entries)).toEqual(["Billing", "Members"])

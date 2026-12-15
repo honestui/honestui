@@ -3,7 +3,7 @@ title: Conflict Resolver
 description: Settle two people's edits to one record, field by field, and merge everything that does not conflict.
 ---
 
-<ComponentPreview name="conflict-resolver-demo" previewClassName="h-auto min-h-[520px]" />
+<ComponentPreview name="conflict-resolver-demo" previewClassName="h-auto max-h-none min-h-[520px]" />
 
 ## Overview
 
@@ -124,7 +124,7 @@ Press Save. The save is rejected, the resolver opens, and Apply merge saves the 
 
 Grouped fields with formatted money. "Show merged fields" is on, so a change that merged on its own can be overridden.
 
-<ComponentPreview name="conflict-resolver-groups" previewClassName="h-auto min-h-[720px]" />
+<ComponentPreview name="conflict-resolver-groups" previewClassName="h-auto max-h-none min-h-[720px]" />
 
 ### Nothing conflicts
 
@@ -154,7 +154,7 @@ Values compare by content. Give a field `isEqual` for a different rule, such as 
 
 "Write a different value" appears on conflicts in text and number fields. Set `editable` to offer it for other types or turn it off. In a number field, text that is not a number is returned as text, so validate the merged record before you save it.
 
-Apply merge stays disabled until every conflict has a choice. Keep all yours and Take all theirs replace every conflict's choice, and leave the other fields alone.
+**Reset choices** clears your decisions and leaves automatically merged fields in place. Apply merge stays disabled until every conflict has a choice. Keep all yours and Take all theirs replace every conflict's choice, and leave the other fields alone.
 
 Pass `resolutions` and `onResolutionsChange` to hold the choices yourself, such as to keep a half-finished merge in a draft. Each choice is `{ source: "ours" }`, `{ source: "theirs" }`, or `{ source: "custom", value }`, keyed by field key.
 

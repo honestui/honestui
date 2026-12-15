@@ -136,7 +136,7 @@ A review inside a dialog, so people see what will change before they commit.
 
 Pass `onDecisionsChange` to show Reject and Accept on each changed row. Press the chosen button again to clear it. The controls are disabled while the result is saved.
 
-<ComponentPreview name="change-review-decisions" previewClassName="h-auto min-h-[340px]" />
+<ComponentPreview name="change-review-decisions" previewClassName="h-auto max-h-none min-h-[340px]" />
 
 `applyAcceptedChanges(before, after, decisions)` builds the object to save. Rejected and undecided fields keep their old value. It reads decisions by field key, so it works with `fields`, not with your own `changes` ids.
 
@@ -235,6 +235,7 @@ Accepts native section props beyond those listed. Pass either `before`, `after`,
 | `after` | `unknown` | None | The proposed or resulting version. |
 | `fields` | `ChangeReviewFieldNode[]` | None | Fields to compare, with labels, types, and groups. |
 | `changes` | `ChangeReviewChange[]` | None | Change records to show instead of comparing snapshots. |
+| `layout` | `"split" \| "inline"` | `"split"` | Show labelled before and after cells, or a compact comparison on one line. Split cells stack on small screens. |
 | `changedOnly` | `boolean` | None | Controlled filter that hides unchanged fields. |
 | `defaultChangedOnly` | `boolean` | `true` | Initial filter state when uncontrolled. |
 | `onChangedOnlyChange` | `(changedOnly) => void` | None | Runs when the filter switch changes. |

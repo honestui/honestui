@@ -227,6 +227,7 @@ export const defaultConflictResolverLabels: ConflictResolverLabels = {
   showAll: "Show merged fields",
   keepAllOurs: "Keep all yours",
   takeAllTheirs: "Take all theirs",
+  reset: "Reset choices",
   apply: "Apply merge",
   applyHint: "Choose a version for every conflict to apply the merge.",
   empty: "Nothing conflicts. Every change merged on its own.",

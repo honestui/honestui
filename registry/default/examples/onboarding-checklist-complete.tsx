@@ -15,7 +15,6 @@ const steps: OnboardingStep[] = [
     id: "reminders",
     title: "Schedule payment reminders",
     description: "Reminders go out three days before and after an invoice is due.",
-    action: { label: "Set reminders" },
     optional: true,
   },
 ]

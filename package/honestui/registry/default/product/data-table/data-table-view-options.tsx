@@ -37,7 +37,7 @@ export function DataTableViewOptions({
         <Settings2Icon aria-hidden className="opacity-72" />
         {label}
       </MenuTrigger>
-      <MenuPopup align="start">
+      <MenuPopup sticky tabIndex={0} align="start">
         <MenuGroup>
           <MenuGroupLabel>{label}</MenuGroupLabel>
           {columns.map((column) => (

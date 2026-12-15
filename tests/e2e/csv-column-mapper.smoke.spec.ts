@@ -56,6 +56,16 @@ test.describe("CSV Column Mapper docs previews", () => {
     expect(results.violations).toEqual([])
   })
 
+  test("review cycles through skipped columns and incompatible types", async ({ page }) => {
+    await page.goto(docsPage)
+    const mapper = await mountRegion(page, "Map columns from customers.csv")
+    const next = mapper.getByRole("button", { name: /Review next/ })
+    for (const name of ["Deal size", "Seats", "Internal notes", "Deal size"]) {
+      await next.click()
+      await expect(mapper.getByRole("combobox", { name: `Field for ${name}` })).toBeFocused()
+    }
+  })
+
   test("mapping by keyboard moves fields, and Continue sends mapped rows", async ({ page }) => {
     await page.goto(docsPage)
     const mapper = await mountRegion(page, "Map columns from customers.csv")

@@ -1,5 +1,7 @@
 "use client"
 
+import * as React from "react"
+
 import {
   CsvColumnMapper,
   type CsvMapperField,
@@ -19,16 +21,21 @@ const rows = [
   ["Sam Cole", "sam@fabrikam.example", "lots", ""],
 ]
 
-/** Nothing leaves the page: onConfirm does nothing here. */
 export default function CsvColumnMapperProblems() {
+  const [preview, setPreview] = React.useState<string[]>([])
   return (
-    <CsvColumnMapper
-      aria-label="Map columns from leads.csv"
-      labels={{ title: "leads.csv" }}
-      headers={headers}
-      rows={rows}
-      fields={fields}
-      onConfirm={() => {}}
-    />
+    <div className="flex w-full min-w-0 flex-col gap-3">
+      <CsvColumnMapper
+        aria-label="Map columns from leads.csv"
+        labels={{ title: "leads.csv" }}
+        headers={headers}
+        rows={rows}
+        fields={fields}
+        onConfirm={({ rows }) => setPreview(rows.map((row) => row.email))}
+      />
+      <p role="status" className="m-0 text-xs text-[var(--hui-color-foreground-base-secondary)] [overflow-wrap:anywhere]">
+        {preview.length > 0 && `Last import · ${preview.join(", ")}`}
+      </p>
+    </div>
   )
 }

@@ -75,6 +75,7 @@ export type PasteTableLabels = {
   pasteDescription: (columns: string[]) => string
   pastePlaceholder: string
   /** Button that reads text which arrived without a paste event, such as typed text. */
+  undoRemoval?: string
   readDraft: string
   emptyPaste: string
   tooManyRows: (counts: { rows: number; maxRows: number }) => string
@@ -87,7 +88,7 @@ export type PasteTableLabels = {
   skipColumn: string
   mapColumn: (columnName: string) => string
   missingColumn: (fieldLabel: string) => string
-  summary: (counts: { rows: number; problemRows: number; problemCells: number }) => string
+  summary: (counts: { rows: number; problemRows: number; problemCells: number; missingColumns?: number }) => string
   noRows: string
   emptyCell: string
   editCell: (cell: { row: number; column: string; value: string }) => string

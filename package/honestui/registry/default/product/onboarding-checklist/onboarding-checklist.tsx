@@ -42,10 +42,10 @@ const metaText =
   "[font-size:var(--hui-font-size-small)] [letter-spacing:var(--hui-letter-spacing-small)] [line-height:var(--hui-line-height-small)]"
 
 const smallButton =
-  "min-h-7 gap-[6px] px-[var(--hui-space-3)] shadow-none [font-size:var(--hui-font-size-small)] [line-height:var(--hui-line-height-small)] [font-weight:var(--hui-font-weight-medium)] [&_svg]:size-3.5"
+  "pointer-coarse:min-h-[44px] pointer-coarse:after:hidden min-h-7 gap-[6px] px-[var(--hui-space-3)] shadow-none [font-size:var(--hui-font-size-small)] [line-height:var(--hui-line-height-small)] [font-weight:var(--hui-font-weight-medium)] [&_svg]:size-3.5"
 
 const iconButton =
-  "size-7 min-h-7 rounded-[var(--hui-radius-1)] text-[var(--hui-color-foreground-base-secondary)] shadow-none not-disabled:hover:text-[var(--hui-color-foreground-base-primary)] [&_svg]:size-3.5"
+  "pointer-coarse:size-[44px] pointer-coarse:after:hidden size-7 min-h-7 rounded-[var(--hui-radius-1)] text-[var(--hui-color-foreground-base-secondary)] shadow-none not-disabled:hover:text-[var(--hui-color-foreground-base-primary)] [&_svg]:size-3.5"
 
 /** Filled buttons lose their fill in forced colors, so they get an edge instead. */
 const forcedColorsBorder = "forced-colors:border forced-colors:border-[ButtonText]"
@@ -117,8 +117,8 @@ function OnboardingChecklist({
   const progress = getOnboardingProgress(steps, completed, skipped)
   const done = React.useMemo(() => new Set(completed), [completed])
   const skippedSet = React.useMemo(() => new Set(skipped), [skipped])
-  const visibleSteps = steps.filter((step) => !skippedSet.has(step.id))
-  const skippedSteps = steps.filter((step) => skippedSet.has(step.id))
+  const visibleSteps = steps.filter((step) => !step.optional || !skippedSet.has(step.id))
+  const skippedSteps = steps.filter((step) => step.optional && skippedSet.has(step.id))
 
   // `undefined` follows the next step; a click pins another one open.
   const [expandedChoice, setExpandedChoice] = React.useState<string | null | undefined>(undefined)
@@ -127,6 +127,38 @@ function OnboardingChecklist({
 
   const restoreRef = React.useRef<HTMLButtonElement>(null)
   const rootRef = React.useRef<HTMLElement>(null)
+  const skippedToggleRef = React.useRef<HTMLButtonElement>(null)
+  // An action can disappear on completion. Follow the newly expanded step
+  // only while the user is still working inside that action's detail.
+  const focusedAction = React.useRef<{ id: string; element: HTMLElement } | null>(null)
+  React.useLayoutEffect(() => {
+    const pending = focusedAction.current
+    if (!pending || !done.has(pending.id)) return
+    focusedAction.current = null
+    const root = rootRef.current
+    if (!root || !open) return
+    const { activeElement, body } = root.ownerDocument
+    if (activeElement !== body && activeElement !== pending.element) return
+    if (pending.element.isConnected && !pending.element.closest("[hidden]")) return
+    const title = root.ownerDocument.getElementById(`${baseId}-${expandedId ?? pending.id}-title`)
+    if (title?.matches("button")) title.focus()
+    else root.focus()
+  }, [baseId, done, expandedId, open])
+
+  const focusAfterSkip = React.useRef<{ id: string; skip: boolean } | null>(null)
+  React.useEffect(() => {
+    const pending = focusAfterSkip.current
+    if (!pending || skippedSet.has(pending.id) !== pending.skip) return
+    focusAfterSkip.current = null
+    const root = rootRef.current
+    if (!root) return
+    const target = pending.skip
+      ? skippedToggleRef.current
+      : root.ownerDocument.getElementById(`${baseId}-${pending.id}-title`)
+    if (target?.matches("button")) target.focus()
+    else root.focus()
+  }, [baseId, skippedSet])
+
   const focusAfterDismiss = React.useRef<"restore" | "root" | null>(null)
   React.useEffect(() => {
     if (focusAfterDismiss.current === "restore") restoreRef.current?.focus()
@@ -141,6 +173,7 @@ function OnboardingChecklist({
   }
 
   const setSkipped = (step: OnboardingStep, isSkipped: boolean) => {
+    focusAfterSkip.current = { id: step.id, skip: isSkipped }
     onSkippedChange?.(toggleStepId(skipped, step.id, isSkipped, steps), step, isSkipped)
     if (isSkipped && expandedId === step.id) setExpandedChoice(undefined)
   }
@@ -166,7 +199,7 @@ function OnboardingChecklist({
   }
 
   const Heading = `h${headingLevel}` as const
-  const percent = progress.total === 0 ? 100 : Math.round((progress.done / progress.total) * 100)
+  const fraction = progress.total === 0 ? 1 : progress.done / progress.total
 
   return (
     <section
@@ -184,15 +217,21 @@ function OnboardingChecklist({
     >
       <header className="flex flex-col gap-[var(--hui-space-4)] px-[var(--hui-space-5)] pt-[var(--hui-space-5)] pb-[var(--hui-space-4)]">
         <div className="flex min-w-0 items-start gap-[var(--hui-space-3)] @max-sm/checklist:grid @max-sm/checklist:grid-cols-[minmax(0,1fr)_auto]">
-          <div className="flex min-w-0 flex-1 flex-col gap-[2px]">
-            <Heading id={headingId} className={cn("m-0 flex items-center gap-[var(--hui-space-2)]", titleText)}>
-              {progress.complete ? labels.completeTitle : title}
-            </Heading>
-            {(progress.complete || description) && (
-              <p className={cn("m-0 text-[var(--hui-color-foreground-base-secondary)]", metaText)}>
-                {progress.complete ? labels.completeDescription : description}
-              </p>
-            )}
+          <div className="flex min-w-0 flex-1 items-start gap-3">
+            <span className="relative grid size-10 shrink-0 place-items-center text-[11px] font-semibold tabular-nums [&_svg]:absolute [&_svg]:size-10" aria-hidden="true">
+              <ProgressRing value={fraction} />
+              {fraction === 1 ? <CheckIcon className="!size-4" /> : Math.min(99, Math.round(fraction * 100)) + "%"}
+            </span>
+            <div className="flex min-w-0 flex-col gap-1">
+              <Heading id={headingId} className={cn("m-0 flex items-center gap-[var(--hui-space-2)]", titleText)}>
+                {progress.complete ? labels.completeTitle : title}
+              </Heading>
+              {(progress.complete || description) && (
+                <p className={cn("m-0 text-[var(--hui-color-foreground-base-secondary)]", metaText)}>
+                  {progress.complete ? labels.completeDescription : description}
+                </p>
+              )}
+            </div>
           </div>
           <span
             data-slot="onboarding-checklist-count"
@@ -254,17 +293,12 @@ function OnboardingChecklist({
           role="progressbar"
           aria-label={labels.progressBar}
           aria-valuemin={0}
-          aria-valuemax={progress.total}
-          aria-valuenow={progress.done}
+          aria-valuemax={progress.total || 1}
+          aria-valuenow={progress.total ? progress.done : 1}
           aria-valuetext={labels.progress(progress.done, progress.total)}
           data-slot="onboarding-checklist-progress"
-          className="h-1.5 w-full overflow-hidden rounded-full bg-[var(--hui-color-background-neutral-secondary)] forced-colors:border forced-colors:border-[CanvasText]"
-        >
-          <div
-            className="h-full rounded-full bg-[var(--hui-color-background-accent-emphasis)] in-data-complete:bg-[var(--hui-color-background-success-emphasis)] motion-safe:[transition:width_var(--hui-duration-slow,400ms)_var(--hui-ease-out)] forced-colors:bg-[CanvasText]"
-            style={{ width: `${percent}%` }}
-          />
-        </div>
+          className="sr-only"
+        />
       </header>
 
       <div id={bodyId} hidden={!open} data-slot="onboarding-checklist-body">
@@ -282,6 +316,9 @@ function OnboardingChecklist({
               labels={labels}
               onExpandedChange={(expanded) => setExpandedChoice(expanded ? step.id : null)}
               onDoneChange={(isDone) => setDone(step, isDone)}
+              onActionFocus={(element) => {
+                focusedAction.current = element ? { id: step.id, element } : null
+              }}
               onSkip={() => setSkipped(step, true)}
             />
           ))}
@@ -299,6 +336,7 @@ function OnboardingChecklist({
               <span aria-hidden="true">·</span>
               <button
                 type="button"
+                ref={skippedToggleRef}
                 aria-expanded={showSkipped}
                 aria-controls={`${baseId}-skipped`}
                 className="cursor-pointer rounded-[var(--hui-radius-1)] text-[var(--hui-color-foreground-base-primary)] underline decoration-[var(--hui-color-border-base-primary)] underline-offset-2 outline-none hover:decoration-current focus-visible:[outline:var(--hui-focus-ring)] [font-weight:var(--hui-font-weight-medium)]"
@@ -360,6 +398,7 @@ function StepItem({
   labels,
   onExpandedChange,
   onDoneChange,
+  onActionFocus,
   onSkip,
 }: {
   step: OnboardingStep
@@ -372,6 +411,7 @@ function StepItem({
   labels: OnboardingChecklistLabels
   onExpandedChange: (expanded: boolean) => void
   onDoneChange: (done: boolean) => void
+  onActionFocus: (element: HTMLElement | null) => void
   onSkip: () => void
 }) {
   const detailId = `${baseId}-${step.id}-detail`
@@ -384,7 +424,8 @@ function StepItem({
       data-slot="onboarding-checklist-step"
       data-done={isDone ? "" : undefined}
       data-next={isNext ? "" : undefined}
-      className="flex flex-col px-[var(--hui-space-5)] py-[var(--hui-space-3)] data-next:bg-[color-mix(in_oklch,var(--hui-color-background-accent-primary)_38%,transparent)]"
+      data-expanded={isExpanded && hasDetail ? "" : undefined}
+      className="relative flex flex-col px-[var(--hui-space-5)] py-3 data-expanded:bg-[var(--hui-color-background-base-secondary)] data-next:before:absolute data-next:before:inset-y-3 data-next:before:start-0 data-next:before:w-0.5 data-next:before:rounded-full data-next:before:bg-current"
     >
       <div className="flex min-h-7 min-w-0 items-center gap-[var(--hui-space-4)]">
         {isManual ? (
@@ -453,7 +494,7 @@ function StepItem({
             <ChevronDownIcon
               aria-hidden="true"
               className={cn(
-                "ms-auto size-3.5 shrink-0 text-[var(--hui-color-foreground-base-secondary)] opacity-0 pointer-coarse:opacity-100 group-hover/step:opacity-100 group-focus-visible/step:opacity-100 motion-safe:[transition:transform_var(--hui-duration-fast)_var(--hui-ease-out),opacity_var(--hui-duration-fast)_var(--hui-ease-out)]",
+                "ms-auto size-3.5 shrink-0 text-[var(--hui-color-foreground-base-secondary)] opacity-60 pointer-coarse:opacity-100 group-hover/step:opacity-100 group-focus-visible/step:opacity-100 motion-safe:[transition:transform_var(--hui-duration-fast)_var(--hui-ease-out),opacity_var(--hui-duration-fast)_var(--hui-ease-out)]",
                 isExpanded && "rotate-180 opacity-100"
               )}
             />
@@ -468,6 +509,10 @@ function StepItem({
       {hasDetail && (
         <div
           id={detailId}
+          onFocus={(event) => onActionFocus(event.target)}
+          onBlur={(event) => {
+            if (event.relatedTarget) onActionFocus(null)
+          }}
           role="group"
           aria-labelledby={titleId}
           hidden={!isExpanded}
@@ -539,6 +584,7 @@ function StepTitle({
           isDone
             ? "text-[var(--hui-color-foreground-base-secondary)]"
             : "text-[var(--hui-color-foreground-base-primary)]",
+          isDone && "line-through decoration-[var(--hui-color-border-base-primary)]",
           isNext && "[font-weight:var(--hui-font-weight-semibold)]"
         )}
       >
@@ -572,7 +618,7 @@ function ProgressRing({ value }: { value: number }) {
         strokeLinecap="round"
         strokeDasharray={length}
         strokeDashoffset={length * (1 - Math.min(1, Math.max(0, value)))}
-        className="stroke-[var(--hui-color-foreground-base-primary)] forced-colors:stroke-[CanvasText]"
+        className="stroke-[var(--hui-color-foreground-base-primary)] motion-safe:transition-[stroke-dashoffset] motion-safe:duration-300 forced-colors:stroke-[CanvasText]"
       />
     </svg>
   )

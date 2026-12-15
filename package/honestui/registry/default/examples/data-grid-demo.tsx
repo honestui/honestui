@@ -51,6 +51,8 @@ export default function DataGridDemo() {
         sorting
         selection={(row) => row.original.canEdit}
         columnVisibility
+        maxHeight={360}
+        keyboardNavigation
         columnResize
         columnReorder
         columnPinning

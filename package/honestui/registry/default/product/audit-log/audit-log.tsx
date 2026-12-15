@@ -9,6 +9,7 @@ import {
   History as HistoryIcon,
   Minus as MinusIcon,
   Plus as PlusIcon,
+  Search as SearchIcon,
 } from "honestui/icons"
 
 import { cn } from "@/lib/utils"
@@ -106,6 +107,8 @@ export type AuditLogProps = Omit<React.ComponentProps<"section">, "title"> & {
   timeZone?: string | undefined
   /** Shows the people and activity-type filters. */
   filterable?: boolean | undefined
+  /** Match loaded event summaries and field names, without inspecting raw changes or metadata. */
+  searchable?: boolean | undefined
   filter?: AuditLogFilter | undefined
   defaultFilter?: AuditLogFilter | undefined
   onFilterChange?: ((filter: AuditLogFilter) => void) | undefined
@@ -141,6 +144,7 @@ function AuditLog({
   locale,
   timeZone,
   filterable = false,
+  searchable = false,
   filter: filterProp,
   defaultFilter,
   onFilterChange,
@@ -163,9 +167,15 @@ function AuditLog({
     onFilterChange?.(next)
   }
 
+  const clearFilters = (event: React.MouseEvent<HTMLButtonElement>) => {
+    const root = event.currentTarget.closest('[data-slot="audit-log"]')
+    setFilter({})
+    root?.querySelector<HTMLElement>('input[type="search"], [data-slot="audit-log-filter"]')?.focus()
+  }
+
   const visible = React.useMemo(() => filterEntries(entries, filter), [entries, filter])
   const days = React.useMemo(() => groupEntriesByDay(visible, timeZone), [visible, timeZone])
-  const filtered = filter.actor != null || filter.category != null
+  const filtered = filter.actor != null || filter.category != null || !!filter.query?.trim()
 
   const [loadingMore, setLoadingMore] = React.useState(false)
   const [loadFailed, setLoadFailed] = React.useState(false)
@@ -205,27 +215,47 @@ function AuditLog({
       {header === undefined ? (
         <div
           data-slot="audit-log-header"
-          className="flex min-h-12 flex-wrap border-b border-[var(--hui-color-border-base-primary)] bg-[var(--hui-neutral-2)] items-center justify-between gap-x-[var(--hui-space-5)] gap-y-[var(--hui-space-2)] px-[var(--hui-space-5)] py-[var(--hui-space-2)]"
+          className="flex flex-wrap items-center justify-between gap-3 p-4"
         >
           <p
             className={cn(
-              "m-0 flex items-baseline gap-x-[var(--hui-space-3)] [font-weight:var(--hui-font-weight-semibold)]",
+              "m-0 flex items-center gap-2 [font-weight:var(--hui-font-weight-semibold)]",
               labelText
             )}
           >
+            <HistoryIcon aria-hidden="true" className="size-4" />
             {labels.title}
             <span
               role="status"
               className={cn(
-                "tabular-nums [font-weight:var(--hui-font-weight-regular)]",
+                "rounded-full bg-[var(--hui-color-background-neutral-primary)] px-2 py-0.5 tabular-nums [font-weight:var(--hui-font-weight-regular)]",
                 secondaryText
               )}
             >
               {labels.count(visible.length)}
             </span>
           </p>
+          {searchable && (
+            <label className="flex min-h-8 min-w-0 items-center gap-2 rounded-[var(--hui-radius-2)] border border-[var(--hui-color-border-base-primary)] px-2.5 text-[var(--hui-color-foreground-base-secondary)] focus-within:[outline:var(--hui-focus-ring)] @max-sm:w-full">
+              <SearchIcon aria-hidden="true" className="size-3.5 shrink-0" />
+              <input
+                type="search"
+                aria-label={labels.search ?? defaultAuditLogLabels.search}
+                placeholder={labels.search}
+                value={filter.query ?? ""}
+                onChange={event => setFilter({ ...filter, query: event.target.value })}
+                onKeyDown={event => {
+                  if (event.key !== "Escape" || !filter.query) return
+                  event.preventDefault()
+                  event.stopPropagation()
+                  setFilter({ ...filter, query: "" })
+                }}
+                className="min-w-0 flex-1 bg-transparent text-xs text-[var(--hui-color-foreground-base-primary)] outline-none placeholder:text-[var(--hui-color-foreground-base-secondary)]"
+              />
+            </label>
+          )}
           {filterable && (
-            <div className="-me-[var(--hui-space-2)] flex flex-wrap items-center">
+            <div className={cn("flex min-w-0 flex-wrap items-center gap-2", searchable && "w-full")}>
               <FilterMenu
                 label={labels.people}
                 allLabel={labels.everyone}
@@ -247,6 +277,11 @@ function AuditLog({
                   }))}
                   onValueChange={(category) => setFilter({ ...filter, category })}
                 />
+              )}
+              {filtered && days.length > 0 && (
+                <Button variant="ghost" size="sm" className={cn(quietButton, "ms-auto")} onClick={clearFilters}>
+                  {labels.clearFilters}
+                </Button>
               )}
             </div>
           )}
@@ -271,7 +306,7 @@ function AuditLog({
           </span>
           {filtered ? labels.emptyFiltered : labels.empty}
           {filtered && (
-            <Button variant="link" size="sm" className={quietButton} onClick={() => setFilter({})}>
+            <Button variant="link" size="sm" className={quietButton} onClick={clearFilters}>
               {labels.clearFilters}
             </Button>
           )}
@@ -340,14 +375,14 @@ function FilterMenu({
         aria-label={`${label}: ${current?.label ?? allLabel}`}
         render={
           <Button
-            variant="ghost"
+            variant={current ? "secondary" : "outline"}
             size="sm"
             data-slot="audit-log-filter"
-            className="gap-[var(--hui-space-1)] text-[var(--hui-color-foreground-base-secondary)] shadow-none [font-size:var(--hui-font-size-small)] [line-height:var(--hui-line-height-small)] hover:text-[var(--hui-color-foreground-base-primary)]"
+            className="pointer-coarse:min-h-[44px] pointer-coarse:after:hidden min-w-0 max-w-full gap-2 text-[var(--hui-color-foreground-base-secondary)] shadow-none [font-size:var(--hui-font-size-small)] [line-height:var(--hui-line-height-small)] hover:text-[var(--hui-color-foreground-base-primary)]"
           />
         }
       >
-        <span className={cn(current && "[font-weight:var(--hui-font-weight-semibold)]")}>
+        <span className={cn("truncate", current && "[font-weight:var(--hui-font-weight-semibold)]")}>
           {current?.label ?? allLabel}
         </span>
         <ChevronDownIcon
@@ -355,7 +390,7 @@ function FilterMenu({
           className="size-3 text-[var(--hui-color-foreground-base-secondary)]"
         />
       </MenuTrigger>
-      <MenuPopup align="end" className="min-w-44">
+      <MenuPopup sticky tabIndex={0} align="end" className="min-w-44">
         <MenuGroup>
           <MenuGroupLabel>{label}</MenuGroupLabel>
           <MenuRadioGroup
@@ -385,13 +420,14 @@ function AuditLogDayGroup({ day }: { day: ReturnType<typeof groupEntriesByDay>[n
       <div
         id={headingId}
         className={cn(
-          "sticky top-0 z-[1] m-0 bg-[var(--hui-color-background-base-primary)] px-[var(--hui-space-5)] pt-[var(--hui-space-5)] pb-[var(--hui-space-2)] [font-weight:var(--hui-font-weight-semibold)]",
+          "sticky top-0 z-[1] m-0 flex items-center gap-3 bg-[var(--hui-color-background-base-secondary)] px-4 py-2 [font-weight:var(--hui-font-weight-semibold)]",
           secondaryText
         )}
       >
         {formatDayHeading(day, now, labels, timeOptions)}
+        <span aria-hidden="true" className="ms-auto font-normal tabular-nums">{labels.count(day.entries.length)}</span>
       </div>
-      <ol className="m-0 list-none px-[var(--hui-space-5)] [&>li+li]:border-t-[0.5px] [&>li+li]:border-t-[var(--hui-color-border-base-primary)]">
+      <ol className="m-0 list-none px-4 py-1">
         {day.entries.map((entry) => (
           <AuditLogItem key={entry.id} entry={entry} />
         ))}
@@ -408,7 +444,7 @@ function ActorAvatar({ actor, tone }: { actor: AuditLogActor; tone: AuditLogEntr
       <span
         aria-hidden="true"
         className={cn(
-          "flex size-6 shrink-0 items-center justify-center rounded-full border-[0.5px] border-[var(--hui-color-border-base-primary)] bg-[var(--hui-color-background-base-secondary)] text-[var(--hui-color-foreground-base-secondary)]",
+          "flex size-8 shrink-0 items-center justify-center rounded-full border-[0.5px] border-[var(--hui-color-border-base-primary)] bg-[var(--hui-color-background-base-secondary)] text-[var(--hui-color-foreground-base-secondary)]",
           tone === "danger" && "text-[var(--hui-color-foreground-danger-primary)]"
         )}
         title={actor.kind === "api" ? labels.api : labels.system}
@@ -418,7 +454,7 @@ function ActorAvatar({ actor, tone }: { actor: AuditLogActor; tone: AuditLogEntr
     )
   }
   return (
-    <Avatar variant="soft" color="indigo" size="3" aria-hidden="true" className="shrink-0">
+    <Avatar variant="soft" color="neutral" size="4" aria-hidden="true" className="shrink-0">
       {actor.avatarUrl && <AvatarImage src={actor.avatarUrl} alt="" />}
       <AvatarFallback>{getInitials(actor.name)}</AvatarFallback>
     </Avatar>
@@ -445,14 +481,14 @@ function AuditLogItem({ entry }: { entry: AuditLogEntry }) {
     <li
       data-slot="audit-log-entry"
       data-tone={entry.tone ?? "default"}
-      className="relative grid grid-cols-[1.5rem_minmax(0,1fr)] gap-x-[var(--hui-space-4)] py-[var(--hui-space-4)]"
+      className="relative grid grid-cols-[2rem_minmax(0,1fr)] gap-x-3 py-3.5 before:absolute before:start-4 before:top-[50px] before:-bottom-2.5 before:w-px before:bg-[var(--hui-color-border-base-primary)] last:before:hidden"
     >
       <ActorAvatar actor={entry.actor} tone={entry.tone} />
       <div className="flex min-w-0 flex-col gap-[var(--hui-space-3)]">
         <div className="flex min-w-0 items-start justify-between gap-x-[var(--hui-space-4)] @max-sm:flex-col @max-sm:gap-0.5">
           <p
             className={cn(
-              "m-0 min-w-0 pt-[2px] text-[var(--hui-color-foreground-base-secondary)]",
+              "m-0 min-w-0 pt-[4px] [overflow-wrap:anywhere] text-[var(--hui-color-foreground-base-secondary)]",
               labelText
             )}
           >
@@ -499,7 +535,7 @@ function AuditLogItem({ entry }: { entry: AuditLogEntry }) {
           <ul
             id={changesId}
             data-slot="audit-log-changes"
-            className="m-0 grid list-none grid-cols-[fit-content(35%)_minmax(0,1fr)] @max-sm:grid-cols-1 gap-x-[var(--hui-space-5)] gap-y-[var(--hui-space-2)] p-0"
+            className="m-0 grid list-none grid-cols-[fit-content(35%)_minmax(0,1fr)] @max-sm:grid-cols-1 gap-x-[var(--hui-space-5)] gap-y-1.5 rounded-[var(--hui-radius-2)] bg-[var(--hui-color-background-base-secondary)] px-3 py-2.5"
           >
             {shownChanges.map((change, index) => (
               <ChangeLine key={`${change.label}-${index}`} change={change} />

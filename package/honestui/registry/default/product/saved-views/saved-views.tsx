@@ -68,7 +68,7 @@ const controlText =
   "[font-size:var(--hui-font-size-control,13px)] [letter-spacing:var(--hui-letter-spacing-control,-0.003em)] [line-height:var(--hui-line-height-control,16px)]"
 /** The quiet strip buttons: no feather shadow, 12px medium label. */
 const stripButton =
-  "shadow-none [font-size:var(--hui-font-size-small)] [line-height:var(--hui-line-height-small)] [font-weight:var(--hui-font-weight-medium)]"
+  "pointer-coarse:min-h-[44px] pointer-coarse:after:hidden shadow-none [font-size:var(--hui-font-size-small)] [line-height:var(--hui-line-height-small)] [font-weight:var(--hui-font-weight-medium)]"
 const forcedColorsBorder = "forced-colors:border forced-colors:border-[ButtonText]"
 
 type Mode = { kind: "idle" } | { kind: "rename" } | { kind: "create" } | { kind: "delete" }
@@ -253,9 +253,9 @@ function SavedViews({
               aria-label={`${labels.view}: ${activeView.name}${dirty ? `, ${labels.unsavedSuffix}` : ""}`}
               render={
                 <Button
-                  variant="link"
+                  variant="outline"
                   data-slot="saved-views-trigger"
-                  className="-ms-[var(--hui-space-3)] max-w-full gap-[var(--hui-space-3)] px-[var(--hui-space-3)] [font-size:var(--hui-font-size-regular)] [font-weight:var(--hui-font-weight-semibold)] [letter-spacing:var(--hui-letter-spacing-regular)]"
+                  className="max-w-full gap-[var(--hui-space-3)] px-[var(--hui-space-3)] [font-size:var(--hui-font-size-regular)] [font-weight:var(--hui-font-weight-semibold)] [letter-spacing:var(--hui-letter-spacing-regular)]"
                 />
               }
             >
@@ -264,7 +264,7 @@ function SavedViews({
                 <span
                   aria-hidden="true"
                   data-slot="saved-views-dirty-dot"
-                  className="size-1.5 shrink-0 rounded-full bg-[var(--hui-color-background-accent-emphasis)] forced-colors:bg-[Highlight]"
+                  className="size-1.5 shrink-0 rounded-full bg-current forced-colors:bg-[Highlight]"
                 />
               )}
               <ChevronDownIcon
@@ -272,7 +272,7 @@ function SavedViews({
                 className="size-3.5 shrink-0 text-[var(--hui-color-foreground-base-secondary)]"
               />
             </MenuTrigger>
-            <MenuPopup align="start" className="min-w-60">
+            <MenuPopup sticky tabIndex={0} align="start" className="w-72 max-w-[calc(100vw-2rem)]">
               <MenuGroup>
                 <MenuGroupLabel>{labels.views}</MenuGroupLabel>
                 <MenuRadioGroup
@@ -290,7 +290,14 @@ function SavedViews({
                       data-slot="saved-views-option"
                     >
                       <span className="flex min-w-0 items-center gap-[var(--hui-space-3)]">
-                        <span className="min-w-0 flex-1 truncate">{view.name}</span>
+                        <span className="flex min-w-0 flex-1 flex-col py-1">
+                          <span className="truncate">{view.name}</span>
+                          {view.description && (
+                            <span className={cn("text-pretty text-[var(--hui-color-foreground-base-secondary)] whitespace-normal [overflow-wrap:anywhere]", metaText)}>
+                              {view.description}
+                            </span>
+                          )}
+                        </span>
                         <ViewMarkers
                           view={view}
                           isDefault={defaultViewId === view.id}
@@ -332,6 +339,11 @@ function SavedViews({
             </MenuPopup>
           </Menu>
 
+          {!dirty && !failed && !pending && activeView.description && (
+            <span data-slot="saved-views-description" className={cn("min-w-0 flex-1 basis-40 text-pretty text-[var(--hui-color-foreground-base-secondary)] [overflow-wrap:anywhere]", metaText)}>
+              {activeView.description}
+            </span>
+          )}
           <p
             id={statusId}
             role="status"
@@ -356,7 +368,7 @@ function SavedViews({
               className="flex min-w-0 flex-wrap items-center gap-[var(--hui-space-2)]"
             >
               <Button
-                variant="link"
+                variant="ghost"
                 size="sm"
                 disabled={busy}
                 className={cn(
@@ -495,7 +507,7 @@ function ViewNameForm({
           setTouched(true)
         }}
       />
-      <Button type="button" variant="link" size="sm" className={stripButton} onClick={onCancel}>
+      <Button type="button" variant="ghost" size="sm" className={stripButton} onClick={onCancel}>
         {labels.cancel}
       </Button>
       <Button
@@ -568,7 +580,7 @@ function DeleteConfirm({
       <div className="flex shrink-0 items-center gap-[var(--hui-space-2)]">
         <Button
           ref={cancelRef}
-          variant="link"
+          variant="ghost"
           size="sm"
           className={stripButton}
           disabled={pending}

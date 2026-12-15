@@ -3,6 +3,8 @@
 import * as React from "react"
 import {
   ArrowRight as ArrowRightIcon,
+  FileSpreadsheet,
+  Check,
   LoaderCircle as LoaderCircleIcon,
   TriangleAlert as TriangleAlertIcon,
 } from "honestui/icons"
@@ -144,6 +146,22 @@ function CsvColumnMapper({
   const missing = React.useMemo(() => getMissingRequiredFields(mapping, fields), [mapping, fields])
   const mappedCount = mapping.filter((key) => key !== null).length
   const isLocked = disabled || status === "confirming"
+  const reviewCursor = React.useRef(-1)
+  const fieldsByKey = new Map(fields.map((field) => [field.key, field]))
+  const review = profiles.filter((profile) => {
+    const key = mapping[profile.index]
+    const field = key == null ? undefined : fieldsByKey.get(key)
+    return !field || !isTypeCompatible(field.type, profile.type)
+  })
+
+  function focusNextColumn() {
+    const next = review.find(profile => profile.index > reviewCursor.current) ?? review[0]
+    if (!next) return
+    reviewCursor.current = next.index
+    const root = problemsRef.current?.closest('[data-slot="csv-column-mapper"]')
+    const row = root?.querySelectorAll('[data-slot="csv-column-mapper-row"]')[next.index]
+    row?.querySelector<HTMLElement>('[role="combobox"]')?.focus()
+  }
 
   function changeMapping(column: number, field: string | null) {
     const next = setColumnField(mapping, column, field)
@@ -184,29 +202,35 @@ function CsvColumnMapper({
     >
       <div
         data-slot="csv-column-mapper-header"
-        className="relative flex min-h-12 flex-wrap items-center justify-between gap-x-[var(--hui-space-4)] gap-y-[var(--hui-space-1)] border-b-[0.5px] border-[var(--hui-color-border-base-primary)] px-[var(--hui-space-5)] py-[var(--hui-space-3)]"
+        className="flex flex-wrap items-center gap-x-3 gap-y-2 border-b border-[var(--hui-color-border-base-primary)] p-4"
       >
-        <p
-          id={titleId}
-          className={cn(
-            "m-0 text-[var(--hui-color-foreground-base-primary)] [font-weight:var(--hui-font-weight-semibold)]",
-            regularText
-          )}
-        >
-          {labels.title}
-        </p>
-        <p
-          role="status"
-          data-slot="csv-column-mapper-summary"
-          className={cn("m-0 tabular-nums text-[var(--hui-color-foreground-base-secondary)]", smallText)}
-        >
-          {labels.summary({ mapped: mappedCount, columns: headers.length, rows: rows.length })}
-        </p>
-        <span
-          aria-hidden="true"
-          className="absolute start-0 bottom-0 h-0.5 rounded-full bg-[var(--hui-color-background-accent-emphasis)] motion-safe:transition-[width]"
-          style={{ width: `${(mappedCount / Math.max(1, headers.length)) * 100}%` }}
-        />
+        <span className="grid size-9 shrink-0 place-items-center rounded-[var(--hui-radius-2)] bg-[var(--hui-color-background-neutral-primary)]">
+          <FileSpreadsheet aria-hidden="true" className="size-[18px]" />
+        </span>
+        <div className="min-w-0 flex-[1_1_12rem]">
+          <p
+            id={titleId}
+            className={cn(
+              "m-0 text-[var(--hui-color-foreground-base-primary)] [font-weight:var(--hui-font-weight-semibold)]",
+              regularText
+            )}
+          >
+            {labels.title}
+          </p>
+          <p
+            role="status"
+            data-slot="csv-column-mapper-summary"
+            className={cn("m-0 tabular-nums text-[var(--hui-color-foreground-base-secondary)]", smallText)}
+          >
+            {labels.summary({ mapped: mappedCount, columns: headers.length, rows: rows.length })}
+          </p>
+        </div>
+        {review.length > 0 && (
+          <Button variant="outline" size="sm" disabled={isLocked} onClick={focusNextColumn}>
+            {labels.reviewNext}
+            <span className="rounded-full bg-[var(--hui-color-background-neutral-primary)] px-1.5 text-xs tabular-nums">{review.length}</span>
+          </Button>
+        )}
       </div>
 
       <div
@@ -271,7 +295,7 @@ function CsvColumnMapper({
       {(onConfirm || onCancel) && (
         <div
           data-slot="csv-column-mapper-actions"
-          className="flex flex-wrap items-center justify-between gap-[var(--hui-space-2)] border-t-[0.5px] border-[var(--hui-color-border-base-primary)] px-[var(--hui-space-5)] py-[var(--hui-space-4)]"
+          className="flex flex-wrap items-center justify-between gap-[var(--hui-space-2)] bg-[var(--hui-color-background-base-secondary)] border-t-[0.5px] border-[var(--hui-color-border-base-primary)] px-[var(--hui-space-5)] py-[var(--hui-space-4)]"
         >
           {onCancel ? (
             <Button variant="ghost" size="sm" className="-ms-[var(--hui-space-3)]" disabled={isLocked} onClick={onCancel}>
@@ -349,7 +373,7 @@ function MapperRow({
       <>
         <TriangleAlertIcon
           aria-hidden="true"
-          className="mt-[3px] size-3 shrink-0 text-[var(--hui-color-foreground-attention-primary)]"
+          className="mt-[2px] size-3.5 shrink-0 text-[var(--hui-color-foreground-attention-primary)]"
         />
         {labels.typeMismatch({
           detected: typeName,
@@ -359,18 +383,18 @@ function MapperRow({
       </>
     )
   } else if (suggestion && suggestion.field === value) {
-    hint = labels.matchedBy[suggestion.reason]
+    hint = <><Check aria-hidden="true" className="mt-0.5 size-3.5 shrink-0" />{labels.matchedBy[suggestion.reason]}</>
   }
 
   return (
     <TableRow
       data-slot="csv-column-mapper-row"
-      className="@max-sm:grid @max-sm:grid-cols-1 @max-sm:gap-2 @max-sm:border-b @max-sm:p-3 @max-sm:last:border-b-0 @max-sm:[&>td]:border-0 @max-sm:[&>td]:p-0"
+      className="focus-within:bg-[var(--hui-color-background-base-secondary)] @max-sm:grid @max-sm:grid-cols-1 @max-sm:gap-2 @max-sm:border-b @max-sm:p-3 @max-sm:last:border-b-0 @max-sm:[&>td]:border-0 @max-sm:[&>td]:p-0"
       data-skipped={field ? undefined : ""}
       data-mismatch={mismatch ? "" : undefined}
     >
       <TableCell className="py-[var(--hui-space-4)] ps-[var(--hui-space-5)] pe-[var(--hui-space-3)] align-top whitespace-normal">
-        <span className="flex min-w-0 flex-col gap-[var(--hui-space-1)] @max-sm:flex-row @max-sm:flex-wrap @max-sm:items-baseline @max-sm:gap-x-2">
+        <span className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1.5">
           <span
             className={cn(
               "truncate [font-weight:var(--hui-font-weight-semibold)] @max-sm:whitespace-normal @max-sm:[overflow-wrap:anywhere]",
@@ -383,10 +407,10 @@ function MapperRow({
           >
             {name}
           </span>
-          <span className={cn("text-[var(--hui-color-foreground-base-secondary)]", smallText)}>
+          <span className={cn("rounded-[var(--hui-radius-1)] bg-[var(--hui-color-background-neutral-primary)] px-1.5 py-0.5 text-[var(--hui-color-foreground-base-secondary)]", smallText)}>
             {labels.columnMeta({ type: typeName, empty: profile.emptyCount })}
           </span>
-          <span className="min-w-0 @max-sm:w-full @2xl:hidden">
+          <span className="min-w-0 w-full @2xl:hidden">
             <Samples profile={profile} labels={labels} />
           </span>
         </span>
@@ -397,7 +421,7 @@ function MapperRow({
       <TableCell className="px-0 py-[var(--hui-space-4)] text-center align-top @max-sm:hidden" aria-hidden="true">
         <ArrowRightIcon
           className={cn(
-            "mt-[9px] size-3.5 rtl:rotate-180",
+            "mx-auto mt-1.5 size-4 rtl:rotate-180",
             field ? "text-[var(--hui-color-foreground-base-secondary)]" : "text-[var(--hui-color-foreground-base-tertiary)]"
           )}
         />
@@ -410,10 +434,21 @@ function MapperRow({
             onValueChange={(next) => onChange(next === SKIP || next == null ? null : String(next))}
             disabled={disabled}
           >
-            <SelectTrigger size="sm" aria-label={labels.fieldFor(name)} aria-describedby={hint ? hintId : undefined} className="w-full">
+            <SelectTrigger
+              size="sm"
+              aria-label={labels.fieldFor(name)}
+              aria-describedby={hint ? hintId : undefined}
+              className="w-full scroll-my-3"
+              onFocus={(event) => {
+                // The rows can wrap while the menu is open.
+                if (event.currentTarget.matches(":focus-visible")) {
+                  event.currentTarget.scrollIntoView({ block: "nearest", inline: "nearest" })
+                }
+              }}
+            >
               <SelectValue />
             </SelectTrigger>
-            <SelectPopup>
+            <SelectPopup sticky>
               {items.map((item) => {
                 const candidate = fields.find((entry) => entry.key === item.value)
                 const usedAt = item.value === SKIP ? -1 : mapping.indexOf(item.value)

@@ -84,7 +84,7 @@ export function FilterField({
     <div
       data-slot="filter-bar-field"
       data-disabled={definition.disabled || disabled || undefined}
-      className="flex w-full min-w-0 flex-col gap-(--hui-space-2)"
+      className="@container/filter-field flex w-full min-w-0 flex-col gap-(--hui-space-2)"
     >
       <span
         id={`${scopeId}-label`}
@@ -204,7 +204,7 @@ function OperatorChoice({
       >
         <SelectValue>{OPERATOR_LABELS[resolved] ?? resolved}</SelectValue>
       </SelectTrigger>
-      <SelectContent>
+      <SelectContent sticky>
         {operators.map((operator) => (
           <SelectItem key={operator} value={operator}>
             {OPERATOR_LABELS[operator] ?? operator}
@@ -232,8 +232,9 @@ function RuleValueRow({
     <div
       className={cn(
         "grid min-w-0 items-center gap-(--hui-space-2)",
-        children &&
-          "grid-cols-[minmax(8rem,10rem)_minmax(0,1fr)] sm:grid-cols-[minmax(10rem,12rem)_minmax(0,1fr)]",
+        children && "grid-cols-[min(46%,11rem)_minmax(0,1fr)]",
+        children && (current ?? resolveDefaultOperator(definition)) === "between" &&
+          "@max-[21rem]/filter-field:grid-cols-1",
         !children && "grid-cols-[minmax(10rem,12rem)]"
       )}
       data-slot="filter-bar-rule-value-row"
@@ -380,7 +381,7 @@ function FilterSelectControl({
           >
             <SelectValue placeholder={`Any ${definition.label.toLowerCase()}`} />
           </SelectTrigger>
-          <SelectContent>
+          <SelectContent sticky>
             {(definition.options ?? []).map((option) => (
               <SelectItem
                 key={optionKey(option)}
@@ -432,9 +433,7 @@ function MultiChoiceList({
   const staticOptions = definition.options ?? EMPTY_OPTIONS
   const loadOptions = definition.loadOptions
 
-  const searchesLocally =
-    definition.searchable ??
-    (!loadOptions && staticOptions.length > Math.max(searchThreshold, 0))
+  const searchesLocally = !loadOptions && showsOptionSearch(definition, searchThreshold)
 
   const [query, setQuery] = React.useState("")
   const [retryToken, setRetryToken] = React.useState(0)
@@ -636,6 +635,11 @@ function MultiChoiceList({
       <DisabledReasonNotice definition={definition} />
     </div>
   )
+}
+
+export function showsOptionSearch(definition: FilterDefinition, threshold: number) {
+  return Boolean(definition.loadOptions) ||
+    (definition.searchable ?? (definition.options?.length ?? 0) > Math.max(threshold, 0))
 }
 
 function FilterMultiSelect({

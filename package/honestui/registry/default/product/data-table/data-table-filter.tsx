@@ -108,7 +108,7 @@ export function DataTableFilter({
           </span>
         )}
       </MenuTrigger>
-      <MenuPopup align="start">
+      <MenuPopup sticky tabIndex={0} align="start">
         {facets.map((facet, index) => (
           <MenuGroup key={facet.columnId}>
             {index > 0 && <MenuSeparator />}

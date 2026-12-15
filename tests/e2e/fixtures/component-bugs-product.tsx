@@ -2,6 +2,7 @@ import * as React from "react"
 import { createRoot } from "react-dom/client"
 import { renderToString } from "react-dom/server.browser"
 
+import { ActionButton, useAsyncAction } from "@/registry/default/product/async-action/async-action"
 import { AuditLog } from "@/registry/default/product/audit-log/audit-log"
 import { CsvColumnMapper } from "@/registry/default/product/csv-column-mapper/csv-column-mapper"
 import { DataGrid } from "@/registry/default/product/data-grid/data-grid"
@@ -52,12 +53,63 @@ function Secret() {
   )
 }
 
+function DeferredSecret() {
+  const [identity, setIdentity] = React.useState("First")
+  const [phase, setPhase] = React.useState("idle")
+  const release = React.useRef<(() => void) | null>(null)
+  return (
+    <>
+      <SecretRow
+        secret={{ id: identity, name: identity, prefix: "demo_", last4: "test", createdAt: 0 }}
+        now={0}
+        onReveal={() => new Promise<string>((resolve) => {
+          setPhase("loading")
+          release.current = () => {
+            resolve(`demo_${identity}_value_test`)
+            setPhase("complete")
+          }
+        })}
+      />
+      <button onClick={() => setIdentity("Second")}>Change row</button>
+      <button onClick={() => release.current?.()}>Finish loading</button>
+      <p>{phase}</p>
+    </>
+  )
+}
+
+function SharedAction() {
+  const run = useAsyncAction({
+    action: ({ id }: { id: string }, { signal }) =>
+      new Promise<string>((resolve) => signal.addEventListener("abort", () => resolve(id))),
+    cancelable: true,
+  })
+  return (
+    <>
+      {["North", "South"].map((id) => (
+        <ActionButton
+          key={id}
+          action={run}
+          input={{ id }}
+          isInputEqual={(running, current) => running.id === current.id}
+          pendingLabel="Saving"
+        >
+          Save {id}
+        </ActionButton>
+      ))}
+      <button type="button" onClick={run.cancel}>Cancel</button>
+    </>
+  )
+}
+
 function Dates() {
+  const [open, setOpen] = React.useState(false)
   const [value, setValue] = React.useState<DateRange | undefined>()
   return (
     <>
       <DateRangePicker
         aria-label="Report period"
+        open={open}
+        onOpenChange={setOpen}
         value={value}
         onValueChange={setValue}
         confirmMode
@@ -70,6 +122,7 @@ function Dates() {
         ]}
       />
       <output>{value?.from ? "set" : "empty"}</output>
+      <button type="button" onClick={() => setOpen(false)}>Close from parent</button>
       <div data-testid="read-only">
         <DateRangePicker readOnly defaultValue={{ from: new Date(2026, 4, 1), to: new Date(2026, 4, 2) }} />
       </div>
@@ -163,7 +216,9 @@ const queryField = { key: "name", label: "Name", type: "text" as const }
 
 const cases: Record<string, () => React.ReactNode> = {
   secret: () => <Secret />,
+  deferredSecret: () => <DeferredSecret />,
   dates: () => <Dates />,
+  sharedAction: () => <SharedAction />,
   grid: () => <Grid />,
   filters: () => <Filters />,
   views: () => <Views />,

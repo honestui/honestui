@@ -3,7 +3,7 @@ title: CSV Column Mapper
 description: Match the columns of a CSV file to your fields, with detected types, sample values, and warnings before import.
 ---
 
-<ComponentPreview name="csv-column-mapper-demo" previewClassName="h-auto min-h-[520px]" />
+<ComponentPreview name="csv-column-mapper-demo" previewClassName="h-auto max-h-none min-h-[520px]" />
 
 ## Overview
 
@@ -96,6 +96,7 @@ export function ImportContacts({ onImport }: { onImport: (rows: Record<string, s
 ```
 
 - `result.rows` holds the source text, trimmed but not parsed. Parse and validate it on the server, or in Paste Table first.
+- **Review next** focuses the next skipped column or type mismatch. The number beside the button counts both. A skipped optional column can stay skipped.
 - The suggested mapping is made once. Give the mapper a new `key` when you show a different file.
 - If `onConfirm` rejects, the mapper shows `labels.confirmFailed` and people can try again. To show your own message instead, catch the error.
 

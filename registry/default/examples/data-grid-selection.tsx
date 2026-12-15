@@ -81,7 +81,7 @@ export default function DataGridSelection() {
                 <MenuTrigger render={<Button variant="outline" size="sm" />}>
                   Actions
                 </MenuTrigger>
-                <MenuPopup align="start">
+                <MenuPopup sticky align="start">
                   <MenuItem onClick={exportSelected}>
                     <DownloadIcon aria-hidden />
                     Export selected

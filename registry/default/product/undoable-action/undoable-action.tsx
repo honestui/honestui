@@ -40,7 +40,7 @@ const bodyText =
   "[font-size:var(--hui-font-size-control,13px)] [letter-spacing:var(--hui-letter-spacing-control,-0.003em)] [line-height:20px]"
 
 const barButton =
-  "min-h-7 gap-[6px] px-[var(--hui-space-3)] shadow-none [font-size:var(--hui-font-size-small)] [line-height:var(--hui-line-height-small)] [font-weight:var(--hui-font-weight-medium)] [&_svg]:size-3.5 [&_svg]:text-[var(--hui-color-foreground-base-secondary)]"
+  "min-h-8 gap-[6px] px-[var(--hui-space-3)] shadow-none [font-size:var(--hui-font-size-small)] [line-height:var(--hui-line-height-small)] [font-weight:var(--hui-font-weight-medium)] [&_svg]:size-3.5 [&_svg]:text-[var(--hui-color-foreground-base-secondary)]"
 
 /** Filled buttons lose their fill in forced colors, so they get an edge instead. */
 const forcedColorsBorder = "forced-colors:border forced-colors:border-[ButtonText]"
@@ -61,7 +61,7 @@ function usePrefersReducedMotion() {
 /* Countdown                                                                  */
 /* -------------------------------------------------------------------------- */
 
-const RING_RADIUS = 7
+const RING_RADIUS = 8
 const RING_LENGTH = 2 * Math.PI * RING_RADIUS
 
 /**
@@ -76,12 +76,17 @@ function useCountdown(entry: UndoableEntry, ring: React.RefObject<SVGCircleEleme
   React.useEffect(() => {
     let frame = 0
     let interval = 0
+    let lastSecond: number | undefined
     const draw = () => {
       const now = Date.now()
       const fraction = getCountdownFraction(entry, now)
       const shown = reducedMotion ? Math.ceil(fraction * 10) / 10 : fraction
       ring.current?.setAttribute("stroke-dashoffset", String(RING_LENGTH * (1 - shown)))
-      setSeconds(getSecondsLeft(entry, now))
+      const next = getSecondsLeft(entry, now)
+      if (next !== lastSecond) {
+        lastSecond = next
+        setSeconds(next)
+      }
     }
     draw()
     if (entry.phase === "waiting" && entry.deadline !== null) {
@@ -109,7 +114,7 @@ function CountdownRing({ ring }: { ring: React.RefObject<SVGCircleElement | null
     <svg
       aria-hidden="true"
       viewBox="0 0 18 18"
-      className="size-[18px] shrink-0 -rotate-90"
+      className="size-6 shrink-0 -rotate-90"
       data-slot="undo-bar-countdown"
     >
       <circle
@@ -156,12 +161,20 @@ function UndoBarEntry({
     <li
       data-slot="undo-bar-entry"
       data-phase={entry.phase}
+      data-paused={entry.phase === "waiting" && entry.deadline === null ? "" : undefined}
       className={cn(
-        "flex min-h-11 w-full min-w-0 items-center gap-[var(--hui-space-3)] py-[6px] ps-[var(--hui-space-4)] pe-[6px]",
+        "flex min-h-[52px] w-full min-w-0 flex-wrap items-center gap-2.5 p-2 ps-3",
         bodyText
       )}
     >
-      {entry.phase === "waiting" && <CountdownRing ring={ring} />}
+      {entry.phase === "waiting" && (
+        <span className="relative grid shrink-0 place-items-center" aria-hidden="true">
+          <CountdownRing ring={ring} />
+          {entry.deadline === null && (
+            <span className="absolute h-2 w-1.5 border-x-2 border-current" />
+          )}
+        </span>
+      )}
       {entry.phase === "committing" && (
         <LoaderCircleIcon
           aria-hidden="true"
@@ -175,7 +188,7 @@ function UndoBarEntry({
         />
       )}
 
-      <span className="min-w-0 flex-1 break-words">
+      <span className="min-w-0 flex-[1_1_9rem] [overflow-wrap:anywhere]">
         {entry.phase === "failed"
           ? labels.failed(entry.message, entry.error)
           : entry.phase === "committing"
@@ -184,7 +197,7 @@ function UndoBarEntry({
       </span>
 
       {entry.phase === "waiting" && (
-        <span className="flex shrink-0 items-center gap-[var(--hui-space-1)]">
+        <span className="ms-auto flex flex-wrap items-center justify-end gap-2">
           <span
             aria-hidden="true"
             data-slot="undo-bar-seconds"
@@ -193,7 +206,7 @@ function UndoBarEntry({
             {labels.secondsLeft(seconds)}
           </span>
           <Button
-            variant="ghost"
+            variant="secondary"
             size="sm"
             aria-label={labels.undoAction(entry.message)}
             className={cn(barButton, forcedColorsBorder)}
@@ -206,9 +219,9 @@ function UndoBarEntry({
       )}
 
       {entry.phase === "failed" && (
-        <span className="flex shrink-0 items-center gap-[var(--hui-space-1)]">
+        <span className="ms-auto flex flex-wrap items-center justify-end gap-2">
           <Button
-            variant="ghost"
+            variant="secondary"
             size="sm"
             className={cn(barButton, forcedColorsBorder)}
             onClick={() => action.retry(entry.id)}
@@ -323,7 +336,7 @@ function UndoBar({ action, labels: labelsProp, className, ...props }: UndoBarPro
       {entries.length > 0 && (
         <ol
           className={cn(
-            "m-0 list-none overflow-hidden rounded-[var(--hui-radius-3)] border-[0.5px] border-[var(--hui-color-border-base-secondary)] bg-[var(--hui-color-background-base-primary)] p-0 shadow-[var(--hui-shadow-floating,var(--hui-shadow-soft))]",
+            "m-0 list-none overflow-hidden rounded-[var(--hui-radius-3)] border border-[var(--hui-color-border-base-primary)] bg-[var(--hui-color-background-panel)] p-0 shadow-[var(--hui-shadow-soft)]",
             "[&>*+*]:border-t-[0.5px] [&>*+*]:border-t-[var(--hui-color-border-base-primary)]"
           )}
         >

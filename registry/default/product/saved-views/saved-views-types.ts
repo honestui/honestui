@@ -30,6 +30,8 @@ export type SavedViewState = {
 export type SavedView = {
   id: string
   name: string
+  /** Short explanation shown in the menu and beside the active view. */
+  description?: string | undefined
   state: SavedViewState
   /** Seen by the whole team. Shows a marker in the list. */
   shared?: boolean | undefined

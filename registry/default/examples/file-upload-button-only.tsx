@@ -33,7 +33,7 @@ export default function FileUploadButtonOnly() {
           onValueChange={setValue}
           className="flex w-auto min-w-0 flex-[1_1_14rem] flex-wrap items-center gap-[var(--hui-space-4)]"
         >
-          <FileUploadTrigger render={<Button variant="outline" size="sm" />}>
+          <FileUploadTrigger render={<Button variant="outline" size="sm" className="pointer-coarse:min-h-[44px] pointer-coarse:after:hidden" />}>
             {value.length === 0 ? "Choose file" : "Choose another file"}
           </FileUploadTrigger>
           <FileUploadSummary className="max-w-72" />
@@ -50,7 +50,7 @@ export default function FileUploadButtonOnly() {
             }),
           ]}
           label="Try samples"
-          className="text-[var(--hui-color-foreground-base-secondary)]"
+          className="pointer-coarse:min-h-[44px] pointer-coarse:after:hidden text-[var(--hui-color-foreground-base-secondary)]"
         />
       </div>
     </div>

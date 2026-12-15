@@ -35,7 +35,16 @@ export default function ChangeReviewConfirm() {
   return (
     <div className="flex flex-col items-center gap-[var(--hui-space-3)]">
       <Dialog>
-        <DialogTrigger render={<Button variant="secondary" />}>Review changes</DialogTrigger>
+        <DialogTrigger
+          render={<Button variant="secondary" />}
+          onFocus={(event) => {
+            if (event.currentTarget.matches(":focus-visible")) {
+              event.currentTarget.scrollIntoView({ block: "nearest", inline: "nearest" })
+            }
+          }}
+        >
+          Review changes
+        </DialogTrigger>
         <DialogPopup className="sm:max-w-xl">
           <DialogHeader>
             <DialogTitle>Save workspace settings?</DialogTitle>

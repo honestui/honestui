@@ -116,6 +116,7 @@ export default function AuditLogDemo() {
       now={now}
       timeZone="UTC"
       locale="en-US"
+      searchable
       filterable
       hasMore={!loaded}
       onLoadMore={() =>

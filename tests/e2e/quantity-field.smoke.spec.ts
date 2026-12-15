@@ -95,6 +95,15 @@ test.describe("Quantity Field docs previews", () => {
     await expect(field.status).toHaveText("90 min is 1.5 h.")
   })
 
+  test("a preset clears the previous conversion", async ({ page }) => {
+    const field = await openField(page, "Session timeout")
+    await chooseUnit(page, field, "Hours (h)")
+    await page.getByRole("group", { name: "Common timeouts" }).getByRole("button", {name: "2 h"}).click()
+    await expect(field.input).toHaveValue("2")
+    await expect(field.status).not.toContainText("90 min")
+    await expect(page.getByTestId("stored-seconds")).toHaveText("7200 seconds")
+  })
+
   test("the number is described by its unit and by the status", async ({ page }) => {
     const field = await openField(page, "Session timeout")
 
@@ -318,6 +327,23 @@ test.describe("Quantity Field docs previews", () => {
     expect(results.violations).toEqual([])
   })
 
+  test("large text in a narrow RTL panel keeps the unit and steppers separate", async ({ page }) => {
+    await page.goto(docsPage)
+    await page.addStyleTag({ content: "html { font-size: 24px !important }" })
+    const field = page.locator('[data-slot="quantity-field-control"]').first()
+    await field.evaluate((element) => {
+      element.setAttribute("dir", "rtl")
+      element.setAttribute("style", "max-width: 230px")
+    })
+    const unit = field.getByRole("combobox")
+    const increment = field.getByRole("button", { name: "Increase" })
+    const unitBox = (await unit.boundingBox())!
+    const stepBox = (await increment.boundingBox())!
+    expect(unitBox.y).toBeGreaterThanOrEqual(stepBox.y + stepBox.height)
+    await unit.click()
+    await expect(page.getByRole("listbox")).toBeVisible()
+  })
+
   test("the control and its status fit a phone-width screen", async ({ page }) => {
     await page.setViewportSize({ width: 320, height: 720 })
     const field = await openField(page, "Largest upload")
@@ -343,8 +369,14 @@ test.describe("Quantity Field docs previews", () => {
     await expect(field.unit).toBeFocused()
 
     await page.keyboard.press("Enter")
-    await page.getByRole("option", { name: "Hours (h)" }).waitFor()
+    const minutes = page.getByRole("option", { name: "Minutes (min)" })
+    const hours = page.getByRole("option", { name: "Hours (h)" })
+    await expect(minutes).toBeFocused()
+    const days = page.getByRole("option", { name: "Days (d)" })
+    await expect(days.locator('[data-slot="quantity-field-conversion"]')).toHaveText("≈ 0.06 d")
+    await expect(hours.locator('[data-slot="quantity-field-conversion"]')).toHaveText("1.5 h")
     await page.keyboard.press("ArrowDown")
+    await expect(hours).toBeFocused()
     await page.keyboard.press("Enter")
 
     await expect(field.unit).toHaveText("h")

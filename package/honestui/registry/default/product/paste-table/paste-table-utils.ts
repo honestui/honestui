@@ -265,6 +265,7 @@ export const defaultPasteTableLabels: PasteTableLabels = {
   pasteDescription: (columns) =>
     `Copy cells in Excel or Google Sheets, then paste them here. Fields: ${columns.join(", ")}.`,
   pastePlaceholder: "Paste cells here",
+  undoRemoval: "Undo removal",
   readDraft: "Preview rows",
   emptyPaste: "There were no cells in that paste. Copy at least one row, then paste again.",
   tooManyRows: ({ rows, maxRows }) =>
@@ -278,10 +279,14 @@ export const defaultPasteTableLabels: PasteTableLabels = {
   mapColumn: (columnName) => `Field for ${columnName}`,
   missingColumn: (fieldLabel) =>
     `No column is mapped to ${fieldLabel}. Choose ${fieldLabel} for one of the columns.`,
-  summary: ({ rows, problemRows, problemCells }) =>
-    problemRows === 0
+  summary: ({ rows, problemRows, problemCells, missingColumns = 0 }) => {
+    if (missingColumns > 0) {
+      return `${plural(rows, "row", "rows")}. Map ${plural(missingColumns, "required field", "required fields")}.`
+    }
+    return problemRows === 0
       ? `${plural(rows, "row", "rows")} ready to import.`
-      : `${plural(rows, "row", "rows")}. ${plural(problemCells, "cell", "cells")} in ${plural(problemRows, "row", "rows")} ${problemCells === 1 ? "needs" : "need"} fixing.`,
+      : `${plural(rows, "row", "rows")}. ${plural(problemCells, "cell", "cells")} in ${plural(problemRows, "row", "rows")} ${problemCells === 1 ? "needs" : "need"} fixing.`
+  },
   noRows: "There are no rows to import.",
   emptyCell: "Empty",
   editCell: ({ row, column, value }) => `Edit ${column} in row ${row}: ${value}`,

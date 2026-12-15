@@ -43,6 +43,28 @@ async function mountRootContaining(
 }
 
 test.describe("File Upload docs previews", () => {
+  test("drag feedback explains capacity and resets when the pointer leaves", async ({ page }) => {
+    await page.goto(docsPage)
+    const zone = page.locator('[data-slot="file-upload-dropzone"]').first()
+    await zone.scrollIntoViewIfNeeded()
+    const title = zone.locator('[data-slot="file-upload-title"]')
+    const original = await title.textContent()
+    for (const count of [1, 6]) {
+      const payload = await page.evaluateHandle((size) => {
+        const transfer = new DataTransfer()
+        for (let i = 0; i < size; i++) {
+          transfer.items.add(new File(["data"], `file-${i}.png`, { type: "image/png" }))
+        }
+        return transfer
+      }, count)
+      await zone.dispatchEvent("dragenter", {dataTransfer: payload})
+      await expect(title).toHaveText(count === 1 ? "Release to add files" : "Too many files")
+      await zone.dispatchEvent("dragleave", {dataTransfer: payload})
+      await expect(title).toHaveText(original ?? "")
+      await payload.dispose()
+    }
+  })
+
   test("dropzone opens the native file picker", async ({ page }) => {
     await page.goto(docsPage)
 

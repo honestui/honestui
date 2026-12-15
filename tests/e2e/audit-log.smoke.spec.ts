@@ -51,6 +51,23 @@ test.describe("Audit Log docs previews", () => {
     await expect(plan.locator('[data-slot="audit-log-details"]')).toContainText("req_8f2c41a9")
   })
 
+  test("search narrows loaded activity without disclosing hidden metadata", async ({ page }) => {
+    await page.goto(docsPage)
+    const log = await mountLog(page, "Activity")
+    const search = log.getByRole("searchbox", { name: "Search activity" })
+    await search.fill("ANA seats")
+    await expect(log.getByRole("status")).toHaveText("1 event")
+    await search.fill("req_8f2c41a9")
+    await expect(log.getByRole("status")).toHaveText("0 events")
+    await log.getByRole("button", { name: "Clear filters" }).click()
+    await expect(search).toBeFocused()
+    await expect(search).toHaveValue("")
+    await search.fill("Northwind")
+    await search.press("Escape")
+    await expect(search).toHaveValue("")
+    await expect(log.getByRole("status")).toHaveText("5 events")
+  })
+
   test("filters by person and loads older activity", async ({ page }) => {
     await page.goto(docsPage)
     const log = await mountLog(page, "Activity")

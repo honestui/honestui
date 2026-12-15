@@ -17,6 +17,7 @@ const comparedFields = [
   "priority",
   "label",
   "icon",
+  "shortcut",
   "disabled",
   "groupId",
   "groupLabel",

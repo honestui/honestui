@@ -231,8 +231,8 @@ function PermissionMark({ value, inherited }: { value: PermissionState; inherite
         inherited
           ? "border border-dashed border-[var(--hui-color-border-base-tertiary)] text-[var(--hui-color-foreground-base-secondary)]"
           : value === "allow"
-            ? "bg-[var(--hui-color-background-success-primary)] text-[var(--hui-color-foreground-success-primary)]"
-            : "bg-[var(--hui-color-background-danger-primary)] text-[var(--hui-color-foreground-danger-primary)]"
+            ? "bg-[var(--hui-color-foreground-base-primary)] text-[var(--hui-color-background-base-primary)] forced-colors:border"
+            : "border border-[var(--hui-color-border-base-secondary)] bg-[var(--hui-color-background-base-secondary)] text-[var(--hui-color-foreground-base-primary)]"
       )}
     >
       <Icon className="size-3.5" />
@@ -407,6 +407,12 @@ function PermissionMatrixGrid({ maxHeight = "28rem", className, style, ...rest }
         aria-label={label}
         aria-readonly={editableRoles.length === 0 || undefined}
         onKeyDownCapture={handleKeyDownCapture}
+        onFocus={(event) => {
+          const target = event.target
+          if (target.hasAttribute("data-matrix-pos") && target.matches(":focus-visible")) {
+            target.scrollIntoView({ block: "nearest", inline: "nearest" })
+          }
+        }}
         className="w-full min-w-max border-separate border-spacing-0"
       >
         <thead>
@@ -452,7 +458,7 @@ function PermissionMatrixGrid({ maxHeight = "28rem", className, style, ...rest }
                   title={role.description}
                   className={cn(
                     "sticky top-0 z-[2] min-w-24 border-b-[0.5px] bg-[var(--hui-color-background-base-secondary)] px-[var(--hui-space-1)] py-[var(--hui-space-2)] text-center align-bottom",
-                    focus.col === index + 1 && "group-focus-within/matrix:bg-[var(--hui-color-background-accent-primary)]",
+                    focus.col === index + 1 && "group-focus-within/matrix:bg-[var(--hui-color-background-neutral-secondary)]",
                     hairline
                   )}
                 >
@@ -468,7 +474,7 @@ function PermissionMatrixGrid({ maxHeight = "28rem", className, style, ...rest }
                         {content}
                         <span className="sr-only">, {labels.columnActions(role.name)}</span>
                       </MenuTrigger>
-                      <MenuPopup align="start">
+                      <MenuPopup sticky tabIndex={0} align="start">
                         {bulkItems((value) =>
                           setValue(
                             setCells(
@@ -506,7 +512,7 @@ function PermissionMatrixGrid({ maxHeight = "28rem", className, style, ...rest }
                 <th
                   scope="row"
                   className={cn(
-                    "sticky start-0 z-[1] max-w-[var(--resource-width)] group-focus-within/row:bg-[var(--hui-color-background-accent-primary)] bg-[var(--hui-color-background-base-primary)] px-[var(--hui-space-3)] @lg:max-w-none py-[var(--hui-space-1)] text-start [font-weight:var(--hui-font-weight-regular)] group-hover/row:bg-[color-mix(in_oklch,var(--hui-color-background-base-primary-hover)_60%,var(--hui-color-background-base-primary))]",
+                    "sticky start-0 z-[1] max-w-[var(--resource-width)] group-focus-within/row:bg-[var(--hui-color-background-neutral-secondary)] bg-[var(--hui-color-background-base-primary)] px-[var(--hui-space-3)] @lg:max-w-none py-[var(--hui-space-1)] text-start [font-weight:var(--hui-font-weight-regular)] group-hover/row:bg-[color-mix(in_oklch,var(--hui-color-background-base-primary-hover)_60%,var(--hui-color-background-base-primary))]",
                     border
                   )}
                 >
@@ -555,7 +561,7 @@ function PermissionMatrixGrid({ maxHeight = "28rem", className, style, ...rest }
                           />
                           <span className="sr-only">, {labels.rowActions(resource.name)}</span>
                         </MenuTrigger>
-                        <MenuPopup align="start">
+                        <MenuPopup sticky tabIndex={0} align="start">
                           {bulkItems((value) =>
                             setValue(
                               setCells(
@@ -595,7 +601,7 @@ function PermissionMatrixGrid({ maxHeight = "28rem", className, style, ...rest }
                         changeCell(role, resource.id, cycleCellValue(getCellValue(grants, role.id, resource.id)))
                       }
                       className={cn(
-                        "relative h-11 data-dirty:bg-[color-mix(in_oklch,var(--hui-color-background-accent-primary)_45%,transparent)] focus-visible:bg-[var(--hui-color-background-accent-primary)] px-[var(--hui-space-2)] text-center align-middle outline-none select-none group-hover/row:bg-[color-mix(in_oklch,var(--hui-color-background-base-primary-hover)_60%,transparent)] focus-visible:[outline:var(--hui-focus-ring)] focus-visible:outline-offset-[-3px]",
+                        "relative h-11 data-dirty:bg-[color-mix(in_oklch,var(--hui-color-background-neutral-secondary)_45%,transparent)] focus-visible:bg-[var(--hui-color-background-neutral-secondary)] px-[var(--hui-space-2)] text-center align-middle outline-none select-none group-hover/row:bg-[color-mix(in_oklch,var(--hui-color-background-base-primary-hover)_60%,transparent)] focus-visible:[outline:var(--hui-focus-ring)] focus-visible:outline-offset-[-3px]",
                         canEdit ? "cursor-pointer hover:bg-[var(--hui-color-background-base-primary-hover)]!" : "cursor-default",
                         border
                       )}
@@ -606,7 +612,7 @@ function PermissionMatrixGrid({ maxHeight = "28rem", className, style, ...rest }
                       {isDirty && (
                         <span
                           aria-hidden="true"
-                          className="absolute end-[var(--hui-space-3)] top-[var(--hui-space-3)] size-1.5 rounded-full bg-[var(--hui-color-background-accent-emphasis)]"
+                          className="absolute end-[var(--hui-space-3)] top-[var(--hui-space-3)] size-1.5 rounded-full bg-[var(--hui-color-foreground-base-primary)]"
                         />
                       )}
                       <span className="sr-only">
@@ -632,8 +638,15 @@ function PermissionMatrixGrid({ maxHeight = "28rem", className, style, ...rest }
 
 /** A legend, the count of unsaved changes, and Discard and Save. */
 function PermissionMatrixFooter({ className, ...props }: React.ComponentProps<"div">) {
-  const { changes, discard, save, saving, disabled, labels } = usePermissionMatrix("PermissionMatrixFooter")
+  const { changes, roles, rows, discard, save, saving, disabled, labels } = usePermissionMatrix("PermissionMatrixFooter")
   const count = changes.length
+  const statusRef = React.useRef<HTMLParagraphElement>(null)
+
+  // Save and Discard can disappear or become disabled in the same render.
+  const run = (button: HTMLButtonElement, action: () => void) => {
+    if (button.matches(":focus-visible")) statusRef.current?.focus()
+    action()
+  }
 
   return (
     <div
@@ -663,31 +676,71 @@ function PermissionMatrixFooter({ className, ...props }: React.ComponentProps<"d
       </ul>
       <div className="flex flex-wrap items-center gap-[var(--hui-space-4)]">
         <p
+          ref={statusRef}
+          tabIndex={-1}
           role="status"
           className={cn(
-            "m-0 inline-flex items-center gap-[var(--hui-space-2)] tabular-nums",
+            "m-0 rounded-sm focus-visible:[outline:var(--hui-focus-ring)] focus-visible:outline-offset-2 inline-flex items-center gap-[var(--hui-space-2)] tabular-nums",
             count > 0 ? "text-[var(--hui-color-foreground-base-primary)]" : "text-[var(--hui-color-foreground-base-secondary)]",
             labelText
           )}
         >
           {count > 0 && (
-            <span aria-hidden="true" className="size-1.5 rounded-full bg-[var(--hui-color-background-accent-emphasis)]" />
+            <span aria-hidden="true" className="size-1.5 rounded-full bg-[var(--hui-color-foreground-base-primary)]" />
           )}
           {count > 0 ? labels.changes(count) : labels.noChanges}
         </p>
         {count > 0 && (
-          <div className="flex items-center gap-[var(--hui-space-2)]">
-            <Button size="sm" variant="ghost" onClick={discard} disabled={disabled || saving}>
+          <div className="flex flex-wrap items-center gap-[var(--hui-space-2)] pointer-coarse:[&>button]:min-h-[44px] pointer-coarse:[&>button]:after:hidden">
+            <Button
+              size="sm"
+              variant="ghost"
+              onClick={(event) => run(event.currentTarget, discard)}
+              disabled={disabled || saving}
+            >
               {labels.discard}
             </Button>
             {save && (
-              <Button size="sm" onClick={save} disabled={disabled || saving} aria-busy={saving || undefined}>
+              <Button
+                size="sm"
+                onClick={(event) => run(event.currentTarget, save)}
+                disabled={disabled || saving}
+                aria-busy={saving || undefined}
+              >
                 {labels.save}
               </Button>
             )}
           </div>
         )}
       </div>
+      {count > 0 && (
+        <details data-slot="permission-matrix-review" className="w-full min-w-0 basis-full">
+          <summary
+            className={cn(
+              "cursor-pointer rounded-sm font-medium focus-visible:[outline:var(--hui-focus-ring)] pointer-coarse:min-h-[44px] pointer-coarse:py-[12px]",
+              labelText
+            )}
+          >
+            {labels.review ?? "Review changes"}
+          </summary>
+          <ul className="m-0 mt-2 max-h-56 list-none overflow-auto rounded-[var(--hui-radius-2)] border border-[var(--hui-color-border-base-primary)] bg-[var(--hui-color-background-base-primary)] p-0">
+            {changes.map(({resourceId, roleId, from, to}) => (
+              <li key={JSON.stringify([resourceId, roleId])}
+                className={cn("flex flex-wrap items-center justify-between gap-x-4 gap-y-1 border-b border-[var(--hui-color-border-base-primary)] px-3 py-2 last:border-b-0", metaText)}>
+                <span className="min-w-0 [overflow-wrap:anywhere]">
+                  {rows.find(row => row.resource.id === resourceId)?.resource.name ?? resourceId}
+                  <span className="text-[var(--hui-color-foreground-base-secondary)]"> · {roles.find(role => role.id === roleId)?.name ?? roleId}</span>
+                </span>
+                <span className="flex flex-wrap gap-2">
+                  <del className="text-[var(--hui-color-foreground-base-secondary)]">{labels[from]}</del>
+                  <span aria-hidden="true" className="rtl:rotate-180">→</span>
+                  <ins className="font-medium no-underline">{labels[to]}</ins>
+                </span>
+              </li>
+            ))}
+          </ul>
+        </details>
+      )}
     </div>
   )
 }

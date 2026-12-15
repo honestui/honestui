@@ -84,6 +84,7 @@ type QuantityFieldContextValue = {
   units: readonly QuantityUnit[]
   unit: QuantityUnit
   value: number | null
+  formatOption: (unit: QuantityUnit) => string
   shownNumber: number | null
   fractionDigits: number
   min: number | undefined
@@ -214,7 +215,7 @@ function QuantityField<TKey extends string = string>({
   // While someone is typing, "1" on the way to "10" is not yet a value to judge against the limits.
   const [isTyping, setIsTyping] = React.useState(false)
   const [pasteError, setPasteError] = React.useState<string | null>(null)
-  const [conversionNote, setConversionNote] = React.useState<string | null>(null)
+  const [conversionNote, setConversionNote] = React.useState<{ value: number; unit: string; text: string } | null>(null)
   const [revision, setRevision] = React.useState(0)
 
   const shownNumber = value === null ? null : toDisplayNumber(value, unit, valueUnit, rounding)
@@ -231,7 +232,7 @@ function QuantityField<TKey extends string = string>({
 
   const error = pasteError ?? (isTyping ? null : rangeMessage)
   const notes: string[] = []
-  if (conversionNote !== null) notes.push(conversionNote)
+  if (conversionNote?.value === value && conversionNote.unit === unit.key) notes.push(conversionNote.text)
   if (value !== null && !isDisplayExact(value, unit, valueUnit, rounding)) {
     notes.push(labels.rounded(describeExactly(value)))
   }
@@ -290,10 +291,10 @@ function QuantityField<TKey extends string = string>({
     setPasteError(null)
     setConversionNote(
       isExactBothWays
-        ? labels.unitChanged(
+        ? { value, unit: nextUnit.key, text: labels.unitChanged(
             formatQuantity(value, unit, valueUnit, { rounding, locale }),
             formatQuantity(value, nextUnit, valueUnit, { rounding, locale })
-          )
+          ) }
         : null
     )
     setUnitKey(nextUnit.key)
@@ -327,10 +328,10 @@ function QuantityField<TKey extends string = string>({
     setIsTyping(false)
     setConversionNote(
       resolved.wasConverted
-        ? labels.pasteConverted(
+        ? { value: resolved.value, unit: resolved.unit.key, text: labels.pasteConverted(
             shorten(pasted),
             formatQuantity(resolved.value, resolved.unit, valueUnit, { rounding, locale })
-          )
+          ) }
         : null
     )
     if (resolved.unit.key !== unit.key) {
@@ -353,6 +354,11 @@ function QuantityField<TKey extends string = string>({
     unit,
     value,
     shownNumber,
+    formatOption: (option) => {
+      if (value === null) return ""
+      const text = formatQuantity(value, option, valueUnit, { rounding, locale })
+      return isDisplayExact(value, option, valueUnit, rounding) ? text : `≈ ${text}`
+    },
     fractionDigits: getFractionDigits(unit, valueUnit, rounding),
     min,
     max,
@@ -413,18 +419,20 @@ function QuantityFieldLabel({ className, ...props }: React.ComponentProps<typeof
 export type QuantityFieldControlProps = Omit<React.ComponentProps<"div">, "children"> & {
   /** Shows the decrease and increase buttons. Arrow keys step either way. Defaults to `true`. */
   steppers?: boolean | undefined
+  /** Preview the current amount in each offered unit. */
+  showConversions?: boolean
 }
 
 /** Steppers sit inside the shared edge, so they lose their own border and corners. */
 const stepperClassName =
-  "size-auto w-9 rounded-none border-0 bg-transparent text-[var(--hui-color-foreground-base-secondary)] not-disabled:hover:bg-[var(--hui-color-background-base-primary-hover)] focus-visible:outline-offset-[-2px]"
+  "size-auto w-[min(2.5rem,25%)] pointer-coarse:after:hidden rounded-[var(--hui-radius-1)] border-0 bg-[var(--hui-color-background-base-secondary)] shadow-none text-[var(--hui-color-foreground-base-secondary)] not-disabled:hover:bg-[var(--hui-color-background-base-primary-hover)] focus-visible:outline-offset-[-2px]"
 
 /** The unit is an attached segment at the end of the control, on the subtle tint. */
 const unitSegmentClassName =
-  "shrink-0 border-0 border-s-[0.5px] border-s-[var(--hui-color-border-base-primary)] bg-[var(--hui-color-background-base-secondary)]"
+  "shrink-0 @max-[14rem]/quantity:w-full @max-[14rem]/quantity:justify-center rounded-[var(--hui-radius-1)] border-0 bg-[var(--hui-color-background-neutral-primary)]"
 
 /** The number, its steppers, and the unit. With one unit offered, the unit is text instead of a menu. */
-function QuantityFieldControl({ steppers = true, className, ...props }: QuantityFieldControlProps) {
+function QuantityFieldControl({ steppers = true, showConversions = false, className, ...props }: QuantityFieldControlProps) {
   const context = useQuantityFieldContext("QuantityFieldControl")
   const { unit, units, value, min, max, labels } = context
 
@@ -436,8 +444,8 @@ function QuantityFieldControl({ steppers = true, className, ...props }: Quantity
       data-invalid={context.error !== null ? "" : undefined}
       data-disabled={context.disabled ? "" : undefined}
       className={cn(
-        // One 36px control: steppers, number, and unit share a single hairline edge.
-        "flex h-9 w-full min-w-0 items-stretch overflow-hidden shadow-[var(--hui-shadow-field)] rounded-[var(--hui-radius-2)] border-[0.5px] border-[var(--hui-color-border-field,var(--hui-color-border-base-tertiary))] bg-[var(--hui-color-background-field,var(--hui-color-background-base-primary))] motion-safe:[transition:border-color_var(--hui-duration-fast)_var(--hui-ease-out),box-shadow_var(--hui-duration-fast)_var(--hui-ease-out)]",
+        // Separately hit-testable segments share a single focus boundary.
+        "@container/quantity flex w-full min-w-0 flex-wrap items-stretch gap-1.5 overflow-hidden p-1 shadow-[var(--hui-shadow-field)] rounded-[var(--hui-radius-2)] border-[0.5px] border-[var(--hui-color-border-field,var(--hui-color-border-base-tertiary))] bg-[var(--hui-color-background-field,var(--hui-color-background-base-primary))] motion-safe:[transition:border-color_var(--hui-duration-fast)_var(--hui-ease-out),box-shadow_var(--hui-duration-fast)_var(--hui-ease-out)]",
         "not-data-disabled:hover:border-[var(--hui-color-border-field-hover,var(--hui-color-border-base-secondary))]",
         "has-[input:focus]:border-[var(--hui-color-border-accent-emphasis)]! has-[input:focus]:shadow-[var(--hui-focus-ring-field)]",
         "data-invalid:border-[var(--hui-color-border-danger-emphasis)]! has-[input:focus]:data-invalid:shadow-[var(--hui-focus-ring-field-danger)]",
@@ -459,7 +467,7 @@ function QuantityFieldControl({ steppers = true, className, ...props }: Quantity
         disabled={context.disabled}
         readOnly={context.readOnly}
         required={context.required}
-        className="h-full min-w-0 flex-1 gap-0"
+        className="h-9 min-w-0 flex-1 gap-0 pointer-coarse:min-h-[44px] @max-[14rem]/quantity:basis-full"
       >
         <NumberFieldGroup className="h-full w-full rounded-none has-[input:focus]:shadow-none [&>*]:h-full">
           {steppers && (
@@ -477,7 +485,7 @@ function QuantityFieldControl({ steppers = true, className, ...props }: Quantity
             className={cn(
               "border-0 bg-transparent tabular-nums px-[var(--hui-space-3)] [font-size:var(--hui-font-size-regular)] [font-weight:var(--hui-font-weight-medium)] focus:not-read-only:bg-transparent data-disabled:bg-transparent",
               steppers
-                ? "border-x-[0.5px] border-x-[var(--hui-color-border-base-primary)] focus:border-x-[var(--hui-color-border-base-primary)] aria-invalid:border-x-[var(--hui-color-border-base-primary)] data-invalid:border-x-[var(--hui-color-border-base-primary)]"
+                ? "text-center"
                 : "text-start"
             )}
           />
@@ -501,7 +509,7 @@ function QuantityFieldControl({ steppers = true, className, ...props }: Quantity
           data-slot="quantity-field-unit"
           className={cn(
             unitSegmentClassName,
-            "flex min-w-16 items-center px-[var(--hui-space-4)] text-[var(--hui-color-foreground-base-secondary)]",
+            "flex h-9 min-w-16 items-center px-[var(--hui-space-4)] text-[var(--hui-color-foreground-base-secondary)]",
             smallText,
             "[font-size:var(--hui-font-size-control,13px)]"
           )}
@@ -526,15 +534,22 @@ function QuantityFieldControl({ steppers = true, className, ...props }: Quantity
               data-slot="quantity-field-unit"
               className={cn(
                 unitSegmentClassName,
-                "h-full min-h-0 min-w-16 rounded-none py-0 ps-[var(--hui-space-4)] pe-[var(--hui-space-3)] focus-visible:border-s-[var(--hui-color-border-base-primary)] focus-visible:shadow-none focus-visible:[outline:var(--hui-focus-ring)] focus-visible:outline-offset-[-2px] data-popup-open:bg-[var(--hui-color-background-base-primary-hover)] [&_[data-slot=select-trigger-content]]:[font-weight:var(--hui-font-weight-medium)]"
+                "h-9 min-h-0 min-w-16 pointer-coarse:min-h-[44px] rounded-[var(--hui-radius-1)] py-0 ps-[var(--hui-space-4)] pe-[var(--hui-space-3)] focus-visible:border-s-[var(--hui-color-border-base-primary)] focus-visible:shadow-none focus-visible:[outline:var(--hui-focus-ring)] focus-visible:outline-offset-[-2px] data-popup-open:bg-[var(--hui-color-background-base-primary-hover)] [&_[data-slot=select-trigger-content]]:[font-weight:var(--hui-font-weight-medium)]"
               )}
             >
               <SelectValue>{unit.symbol}</SelectValue>
             </SelectTrigger>
-            <SelectPopup>
+            <SelectPopup sticky>
               {units.map((option) => (
                 <SelectItem key={option.key} value={option.key}>
-                  {`${option.name} (${option.symbol})`}
+                  <span className="flex w-full items-baseline justify-between gap-5">
+                    <span>{`${option.name} (${option.symbol})`}</span>
+                    {showConversions && value !== null && (
+                      <span data-slot="quantity-field-conversion" className="text-xs tabular-nums text-[var(--hui-color-foreground-base-secondary)]">
+                        {context.formatOption(option)}
+                      </span>
+                    )}
+                  </span>
                 </SelectItem>
               ))}
             </SelectPopup>

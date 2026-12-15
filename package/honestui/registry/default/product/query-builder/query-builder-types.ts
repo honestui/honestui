@@ -58,6 +58,7 @@ export type QueryBuilderLabels = {
   no: string
   addCondition: string
   addGroup: string
+  duplicateCondition?: ((path: string) => string) | undefined
   removeCondition: (path: string) => string
   removeGroup: (path: string) => string
   empty: string

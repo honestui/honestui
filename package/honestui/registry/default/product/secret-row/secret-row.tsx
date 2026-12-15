@@ -58,10 +58,10 @@ const monoText =
 
 /** Square icon buttons in the row: quiet until hovered, with a tooltip naming them. */
 const iconButton =
-  "size-7 min-h-7 rounded-[var(--hui-radius-1)] text-[var(--hui-color-foreground-base-secondary)] shadow-none not-disabled:hover:text-[var(--hui-color-foreground-base-primary)] [&_svg]:size-3.5"
+  "pointer-coarse:size-[44px] pointer-coarse:after:hidden size-7 min-h-7 rounded-[var(--hui-radius-1)] text-[var(--hui-color-foreground-base-secondary)] shadow-none not-disabled:hover:text-[var(--hui-color-foreground-base-primary)] [&_svg]:size-3.5"
 
 const panelButton =
-  "min-h-7 gap-[6px] px-[var(--hui-space-3)] shadow-none [font-size:var(--hui-font-size-small)] [line-height:var(--hui-line-height-small)] [font-weight:var(--hui-font-weight-medium)] [&_svg]:size-3.5"
+  "pointer-coarse:min-h-[44px] pointer-coarse:after:hidden min-h-7 gap-[6px] px-[var(--hui-space-3)] shadow-none [font-size:var(--hui-font-size-small)] [line-height:var(--hui-line-height-small)] [font-weight:var(--hui-font-weight-medium)] [&_svg]:size-3.5"
 
 /** Filled buttons lose their fill in forced colors, so they get an edge instead. */
 const forcedColorsBorder = "forced-colors:border forced-colors:border-[ButtonText]"
@@ -119,7 +119,11 @@ export type SecretRowProps = Omit<React.ComponentProps<"div">, "children"> & {
  * visible, when it was made and last used, and its scopes. Show, Copy, Rotate,
  * and Revoke appear only when the page can do them.
  */
-function SecretRow({
+function SecretRow(props: SecretRowProps) {
+  return <SecretRowContent key={props.secret.id} {...props} />
+}
+
+function SecretRowContent({
   secret,
   onReveal,
   onCopy,
@@ -160,6 +164,7 @@ function SecretRow({
   const [seenKey, setSeenKey] = React.useState(valueKey)
   if (seenKey !== valueKey) {
     setSeenKey(valueKey)
+    setIsLoading(false)
     setLoadedValue(null)
     setRotation(null)
     setIsRevealed(false)
@@ -176,19 +181,41 @@ function SecretRow({
   const isActive = status === "active"
   const isBusy = phase.kind === "rotating" || phase.kind === "revoking"
 
+  // A late response must never reveal a previous key or reopen a hidden row.
+  const request = React.useRef(0)
+  const invalidateRequest = React.useCallback(() => {
+    request.current += 1
+  }, [])
+  React.useLayoutEffect(() => {
+    const hide = () => {
+      if (document.visibilityState !== "hidden") return
+      invalidateRequest()
+      setIsRevealed(false)
+      setIsLoading(false)
+    }
+    document.addEventListener("visibilitychange", hide)
+    return () => {
+      invalidateRequest()
+      document.removeEventListener("visibilitychange", hide)
+    }
+  }, [valueKey, isActive, invalidateRequest])
+
   const fetchValue = React.useCallback(async (): Promise<string | null> => {
     if (fullValue != null) return fullValue
     if (!onReveal) return null
+    const current = ++request.current
     setIsLoading(true)
     try {
       const value = await onReveal(secret)
+      if (request.current !== current) return null
       setLoadedValue(value)
       return value
     } catch {
+      if (request.current !== current) return null
       setMessage({ text: labels.revealFailed, tone: "danger" })
       return null
     } finally {
-      setIsLoading(false)
+      if (request.current === current) setIsLoading(false)
     }
   }, [fullValue, onReveal, secret, labels.revealFailed])
 
@@ -222,6 +249,9 @@ function SecretRow({
   }
 
   const openPanel = (next: SecretRowPhase) => {
+    invalidateRequest()
+    setIsLoading(false)
+    setIsRevealed(false)
     setMessage(null)
     setPhase(next)
   }
@@ -272,7 +302,8 @@ function SecretRow({
     }
   }, [phase.kind])
 
-  const shownValue = isRevealed && fullValue != null ? fullValue : maskSecret(visible)
+  const showValue = isActive && isRevealed && fullValue != null
+  const shownValue = showValue ? fullValue : maskSecret(visible)
   const created = formatSecretDate(secret.createdAt, locale)
   const lastUsed =
     secret.lastUsedAt == null
@@ -296,16 +327,16 @@ function SecretRow({
       )}
       {...props}
     >
-      <div className="grid min-w-0 grid-cols-[auto_minmax(0,1fr)] items-start gap-[var(--hui-space-4)] px-[var(--hui-space-5)] py-[var(--hui-space-4)] @md/secret:grid-cols-[auto_minmax(0,1fr)_auto]">
+      <div className="relative grid min-w-0 grid-cols-[minmax(0,1fr)_auto] items-start gap-[var(--hui-space-4)] px-[var(--hui-space-5)] py-[var(--hui-space-4)] @md/secret:grid-cols-[auto_minmax(0,1fr)_auto]">
         <span
           aria-hidden="true"
-          className="mt-[2px] flex size-9 shrink-0 items-center justify-center rounded-[var(--hui-radius-2)] border-[0.5px] border-[var(--hui-color-border-base-primary)] bg-[var(--hui-color-background-base-secondary)] text-[var(--hui-color-foreground-base-secondary)] [&_svg]:size-3.5"
+          className="mt-[2px] hidden @md/secret:flex size-9 shrink-0 items-center justify-center rounded-[var(--hui-radius-2)] border-[0.5px] border-[var(--hui-color-border-base-primary)] bg-[var(--hui-color-background-base-secondary)] text-[var(--hui-color-foreground-base-secondary)] [&_svg]:size-3.5"
         >
           <KeyIcon />
         </span>
 
-        <div className="flex min-w-0 flex-1 flex-col gap-[var(--hui-space-1)]">
-          <div className="flex min-w-0 flex-wrap items-center gap-x-[var(--hui-space-3)] gap-y-[var(--hui-space-1)]">
+        <div className="flex min-w-0 flex-1 flex-col gap-1 @max-md/secret:col-span-2">
+          <div className="flex min-w-0 flex-wrap items-center gap-x-[var(--hui-space-3)] gap-y-[var(--hui-space-1)] @max-md/secret:pe-16 @max-md/secret:pointer-coarse:min-h-[40px] @max-md/secret:pointer-coarse:pe-[92px]">
             <span id={`${baseId}-name`} className={cn("min-w-0 [overflow-wrap:anywhere]", titleText)}>
               {secret.name}
             </span>
@@ -320,12 +351,21 @@ function SecretRow({
             )}
           </div>
 
-          <div className="flex min-w-0 items-center gap-[var(--hui-space-2)]">
+          <div data-slot="secret-row-credential"
+            onKeyDown={event => {
+              if (event.key === "Escape" && (isRevealed || isLoading)) {
+                event.stopPropagation()
+                invalidateRequest()
+                setIsRevealed(false)
+                setIsLoading(false)
+              }
+            }}
+            className="my-1 flex min-w-0 items-center justify-between gap-2 rounded-[var(--hui-radius-2)] border border-[var(--hui-color-border-base-primary)] bg-[var(--hui-color-background-base-secondary)] py-1 pe-1 ps-3 @max-xs/secret:flex-wrap">
             <code
               id={valueId}
               data-slot="secret-row-value"
               dir="ltr"
-              data-revealed={isRevealed ? "" : undefined}
+              data-revealed={showValue ? "" : undefined}
               className={cn(
                 "min-w-0 select-all break-all rounded-[var(--hui-radius-1)] bg-transparent p-0",
                 monoText,
@@ -335,7 +375,7 @@ function SecretRow({
                 !isActive && "line-through decoration-[var(--hui-color-border-base-primary)]"
               )}
             >
-              {isRevealed ? (
+              {showValue ? (
                 shownValue
               ) : (
                 <>
@@ -345,6 +385,45 @@ function SecretRow({
                 </>
               )}
             </code>
+            {isActive && !panelOpen && canReadValue && (
+              <div className="flex shrink-0 items-center">
+                <RowIconButton
+                  label={isRevealed ? labels.hide(secret.name) : labels.reveal(secret.name)}
+                  tooltip={isRevealed ? labels.tooltips.hide : labels.tooltips.show}
+                  aria-pressed={isRevealed}
+                  aria-controls={valueId}
+                  aria-busy={isLoading || undefined}
+                  onClick={(event) => {
+                    // Keep Escape available after a pointer reveal in WebKit.
+                    event.currentTarget.focus({ preventScroll: true })
+                    void toggleReveal()
+                  }}
+                >
+                  {isLoading ? (
+                    <LoaderCircleIcon aria-hidden="true" className="motion-safe:animate-spin" />
+                  ) : isRevealed ? (
+                    <EyeOffIcon aria-hidden="true" />
+                  ) : (
+                    <EyeIcon aria-hidden="true" />
+                  )}
+                </RowIconButton>
+                <RowIconButton
+                  label={labels.copy(secret.name)}
+                  tooltip={labels.tooltips.copy}
+                  data-copied={copied === "value" ? "" : undefined}
+                  onClick={(event) => {
+                    event.currentTarget.focus({ preventScroll: true })
+                    void copy("value")
+                  }}
+                >
+                  {copied === "value" ? (
+                    <CheckIcon aria-hidden="true" className="text-[var(--hui-color-foreground-base-primary)]" />
+                  ) : (
+                    <CopyIcon aria-hidden="true" />
+                  )}
+                </RowIconButton>
+              </div>
+            )}
           </div>
 
           <p
@@ -392,43 +471,11 @@ function SecretRow({
           )}
         </div>
 
-        {isActive && !panelOpen && (
+        {isActive && !panelOpen && (onRotate || onRevoke) && (
           <div
             data-slot="secret-row-actions"
-            className="-me-[var(--hui-space-2)] flex shrink-0 items-center gap-[var(--hui-space-1)] @max-md/secret:col-span-2 @max-md/secret:me-0 @max-md/secret:flex-wrap @max-md/secret:justify-end @max-md/secret:gap-3 @max-md/secret:border-t @max-md/secret:pt-2"
+            className="-me-[var(--hui-space-2)] flex shrink-0 items-center gap-[var(--hui-space-1)] @max-md/secret:absolute @max-md/secret:end-5 @max-md/secret:top-3"
           >
-            {canReadValue && (
-              <>
-                <RowIconButton
-                  label={isRevealed ? labels.hide(secret.name) : labels.reveal(secret.name)}
-                  tooltip={isRevealed ? labels.tooltips.hide : labels.tooltips.show}
-                  aria-pressed={isRevealed}
-                  aria-controls={valueId}
-                  aria-busy={isLoading || undefined}
-                  onClick={() => void toggleReveal()}
-                >
-                  {isLoading ? (
-                    <LoaderCircleIcon aria-hidden="true" className="motion-safe:animate-spin" />
-                  ) : isRevealed ? (
-                    <EyeOffIcon aria-hidden="true" />
-                  ) : (
-                    <EyeIcon aria-hidden="true" />
-                  )}
-                </RowIconButton>
-                <RowIconButton
-                  label={labels.copy(secret.name)}
-                  tooltip={labels.tooltips.copy}
-                  data-copied={copied === "value" ? "" : undefined}
-                  onClick={() => void copy("value")}
-                >
-                  {copied === "value" ? (
-                    <CheckIcon aria-hidden="true" className="text-[var(--hui-color-foreground-base-primary)]" />
-                  ) : (
-                    <CopyIcon aria-hidden="true" />
-                  )}
-                </RowIconButton>
-              </>
-            )}
             {onRotate && (
               <RowIconButton
                 ref={rotateTrigger}

@@ -24,12 +24,12 @@ export const HONEST_UI_EXAMPLES: HonestUiExample[] = [
   },
   {
     name: "Analytics Dashboard",
-    description: "Store performance with linked charts, filters, and comparisons",
+    description: "Subscription revenue, MRR movements, and transactions",
     previewHref: "/examples/analytics-dashboard",
-    previewImage: "/examples/analytics-dashboard.png",
-    previewImageDark: "/examples/analytics-dashboard-dark.png",
+    previewImage: "/examples/relay-analytics.png",
+    previewImageDark: "/examples/relay-analytics-dark.png",
     previewImageAlt:
-      "Analytics dashboard with four headline metrics and a revenue chart peaking at an autumn launch",
+      "Subscription dashboard with recurring revenue, churn, transactions, and subscriptions by plan",
   },
   {
     name: "Coding Agent Session",

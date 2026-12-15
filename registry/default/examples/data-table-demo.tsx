@@ -7,9 +7,9 @@ import {
 } from "@/registry/default/product/data-table/data-table"
 
 const statusVariants = {
-  Active: "success",
-  Pending: "warning",
-  Inactive: "secondary",
+  Active: "secondary",
+  Pending: "outline",
+  Inactive: "outline",
 } as const
 
 const currency = new Intl.NumberFormat("en-US", {
@@ -53,7 +53,12 @@ const columns: DataTableProps<Customer>["columns"] = [
     accessorKey: "status",
     header: "Status",
     cell: ({ row }) => (
-      <Badge variant={statusVariants[row.original.status]} dot>
+      <Badge variant={statusVariants[row.original.status]} className="gap-1.5">
+        <span aria-hidden="true" className={row.original.status === "Active"
+          ? "size-1.5 rounded-full bg-current"
+          : row.original.status === "Pending"
+            ? "size-1.5 rounded-full border border-current"
+            : "h-px w-1.5 bg-current"} />
         {row.original.status}
       </Badge>
     ),
@@ -75,7 +80,13 @@ export default function DataTableDemo() {
         data={customers}
         caption="Customers"
         getRowId={(row) => row.id}
-        pagination
+        search={{ placeholder: "Search customers..." }}
+        filters={[{
+          columnId: "status",
+          title: "Status",
+          options: Object.keys(statusVariants).map(value => ({label: value, value})),
+        }]}
+        pagination={{defaultPageSize: 5, pageSizeOptions: [5, 10, 25]}}
       />
     </div>
   )

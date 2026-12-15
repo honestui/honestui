@@ -1,4 +1,4 @@
-import type { FilterDateRangePreset, FilterOption } from "@/registry/default/product/filter-bar/filter-bar-types"
+import type { FilterDateRangePreset, FilterOption, FilterValue } from "@/registry/default/product/filter-bar/filter-bar-types"
 
 export interface OrderRow {
   id: string
@@ -69,14 +69,14 @@ export const CREATED_PRESETS: FilterDateRangePreset[] = [
   {
     label: "Last 7 days",
     value: () => ({
-      from: new Date(startOfToday().getTime() - 6 * 24 * 60 * 60 * 1000),
+      from: daysAgo(6),
       to: startOfToday(),
     }),
   },
   {
     label: "Last 30 days",
     value: () => ({
-      from: new Date(startOfToday().getTime() - 29 * 24 * 60 * 60 * 1000),
+      from: daysAgo(29),
       to: startOfToday(),
     }),
   },
@@ -94,7 +94,9 @@ export const CREATED_PRESETS: FilterDateRangePreset[] = [
 ]
 
 function daysAgo(days: number) {
-  return new Date(startOfToday().getTime() - days * 24 * 60 * 60 * 1000)
+  const day = startOfToday()
+  day.setDate(day.getDate() - days)
+  return day
 }
 
 export const SAMPLE_ORDERS: OrderRow[] = [
@@ -109,3 +111,47 @@ export const SAMPLE_ORDERS: OrderRow[] = [
   { id: "o-1009", customer: "Initech Solutions", status: "Archived", category: "Legal", amount: 900, createdAt: daysAgo(52) },
   { id: "o-1010", customer: "Juno Analytics", status: "Active", category: "Research", amount: 210, createdAt: daysAgo(58) },
 ]
+
+// Both previews apply the exact operator chosen in the filter panel.
+export function matchesOrder(order: OrderRow, filters: FilterValue[]) {
+  return filters.every(({ key, operator, value }) => {
+    if ((key === "status" || key === "category") && Array.isArray(value)) {
+      return !value.length || value.includes(order[key].toLowerCase())
+    }
+    if (key === "created" && value && typeof value === "object") {
+      const { from, to } = value as { from?: Date; to?: Date }
+      return (!from || order.createdAt >= from) && (!to || order.createdAt <= to)
+    }
+    if (key === "amount") {
+      if (operator === "is-empty") return false
+      if (operator === "between" && value && typeof value === "object") {
+        const { min, max } = value as { min?: number; max?: number }
+        return (min == null || order.amount >= min) && (max == null || order.amount <= max)
+      }
+      if (typeof value !== "number") return true
+      switch (operator) {
+        case "not-equals": return order.amount !== value
+        case "greater-than": return order.amount > value
+        case "greater-than-or-equal": return order.amount >= value
+        case "less-than": return order.amount < value
+        case "less-than-or-equal": return order.amount <= value
+        default: return order.amount === value
+      }
+    }
+    if (key === "customer") {
+      if (operator === "is-empty") return !order.customer
+      if (operator === "is-not-empty") return Boolean(order.customer)
+      const name = order.customer.toLowerCase()
+      const query = String(value ?? "").toLowerCase()
+      switch (operator) {
+        case "does-not-contain": return !name.includes(query)
+        case "is": return name === query
+        case "is-not": return name !== query
+        case "starts-with": return name.startsWith(query)
+        case "ends-with": return name.endsWith(query)
+        default: return name.includes(query)
+      }
+    }
+    return true
+  })
+}

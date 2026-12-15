@@ -22,7 +22,7 @@ export const defaultOnboardingChecklistLabels: OnboardingChecklistLabels = {
   showSkipped: "Show",
   hideSkipped: "Hide",
   completeTitle: "You're all set",
-  completeDescription: "Every step is done. You can dismiss this guide.",
+  completeDescription: "All required steps are complete.",
   completeDismiss: "Dismiss guide",
 }
 
@@ -34,7 +34,7 @@ export function getOnboardingProgress(
 ): OnboardingProgress {
   const done = new Set(completed)
   const skip = new Set(skipped)
-  const counted = steps.filter((step) => !skip.has(step.id))
+  const counted = steps.filter((step) => !step.optional || !skip.has(step.id))
   const next = counted.find((step) => !done.has(step.id))
 
   return {

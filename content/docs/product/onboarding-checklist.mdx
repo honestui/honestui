@@ -3,7 +3,7 @@ title: Onboarding Checklist
 description: Guide a new account through setup with progress, optional steps, and a guide people can dismiss and bring back.
 ---
 
-<ComponentPreview name="onboarding-checklist-demo" previewClassName="h-auto min-h-[420px]" />
+<ComponentPreview name="onboarding-checklist-demo" previewClassName="h-auto max-h-none min-h-[420px]" />
 
 ## Overview
 
@@ -165,7 +165,7 @@ Accepts native section props beyond those listed.
 | `steps` | `OnboardingStep[]` | Required | The steps, in order. |
 | `completed` | `string[]` | Required | Ids of the steps that are done. |
 | `onCompletedChange` | `(completed, step, done) => void` | None | Called when a manual step is ticked, with the new list in step order. Without it, no step can be ticked. |
-| `skipped` | `string[]` | `[]` | Ids of skipped steps. |
+| `skipped` | `string[]` | `[]` | Ids of skipped optional steps. Required steps always count. |
 | `onSkippedChange` | `(skipped, step, isSkipped) => void` | None | Passing it offers Skip on optional steps, and Restore. |
 | `title` | `ReactNode` | Required | The guide's title. |
 | `description` | `ReactNode` | None | A line under the title. |

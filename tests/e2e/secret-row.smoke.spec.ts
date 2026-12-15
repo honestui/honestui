@@ -1,3 +1,4 @@
+import { prepareClipboard } from "./fixtures/product-browser"
 import { expect, test } from "@playwright/test"
 import AxeBuilder from "@axe-core/playwright"
 
@@ -25,8 +26,8 @@ function row(list: Locator, name: string) {
 }
 
 test.describe("Secret Row docs previews", () => {
-  test("masks the value, reveals it on request, and copies it", async ({ page, context }) => {
-    await context.grantPermissions(["clipboard-read", "clipboard-write"])
+  test("masks the value, reveals it on request, and copies it", async ({ page, browserName }) => {
+    await prepareClipboard(page, browserName)
     await page.goto(docsPage)
     const list = page.getByRole("list", { name: "API keys" })
     await mountPreview(page, list)
@@ -45,6 +46,8 @@ test.describe("Secret Row docs previews", () => {
       "true"
     )
 
+    await page.keyboard.press("Escape")
+    await expect(show).toHaveAttribute("aria-pressed", "false")
     await production.getByRole("button", { name: "Copy Production server" }).click()
     await expect(production.getByRole("status")).toHaveText("Copied to clipboard.")
     expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(

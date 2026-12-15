@@ -42,34 +42,28 @@ const steps: OnboardingStep[] = [
   },
 ]
 
-/**
- * Progress lives in this component's state here; in an app it lives with the
- * account. "Connect a repository" completes on its own: press its button to
- * simulate the app noticing a connected repository.
- */
+// Simulate completion locally. In an app, read progress from the account.
 export default function OnboardingChecklistDemo() {
   const [completed, setCompleted] = React.useState<string[]>(["profile"])
   const [skipped, setSkipped] = React.useState<string[]>([])
   const [dismissed, setDismissed] = React.useState(false)
 
-  const withAutoStep = steps.map((step) =>
-    step.id === "repo"
+  const demoSteps = steps.map((step) => ({
+    ...step,
+    action: step.action && !completed.includes(step.id)
       ? {
-          ...step,
-          action: {
-            label: "Connect GitHub",
-            onClick: () => setCompleted((current) => [...new Set([...current, "repo"])]),
-          },
+          ...step.action,
+          onClick: () => setCompleted((current) => [...current, step.id]),
         }
-      : step
-  )
+      : undefined,
+  }))
 
   return (
     <div className="flex w-full max-w-lg min-w-0 flex-col">
       <OnboardingChecklist
         title="Get started with Northwind"
         description="A few steps to your first production deploy."
-        steps={withAutoStep}
+        steps={demoSteps}
         completed={completed}
         onCompletedChange={setCompleted}
         skipped={skipped}

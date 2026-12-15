@@ -54,7 +54,7 @@ const columns: DataGridColumn<Project, unknown>[] = [
         <SelectTrigger size="sm" aria-label="Edit status" className="min-w-40">
           <SelectValue />
         </SelectTrigger>
-        <SelectContent>
+        <SelectContent sticky>
           {statusItems.map((item) => (
             <SelectItem key={item.value} value={item.value}>
               {item.label}

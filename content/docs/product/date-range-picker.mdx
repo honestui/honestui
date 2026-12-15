@@ -5,6 +5,8 @@ description: Pick start and end dates for forms, filters, bookings, and reportin
 
 <ComponentPreview name="date-range-picker-demo" previewClassName="h-auto" />
 
+The calendar marks each endpoint with a circle and connects the dates in between. In confirmation mode, the footer shows both dates and the inclusive day count before you apply. Use `labels.startDate` and `labels.endDate` to customize the empty endpoints.
+
 ## Overview
 
 Use Date Range Picker when people set two dates together, such as a report period, a booking, or a filter. They open it, pick a start, and pick an end, or choose a quick range in one click.
@@ -79,7 +81,7 @@ export function ReportPeriod() {
 
 ### Dates only
 
-Without `presets` or `confirmMode`, the second date commits and closes the calendar.
+On narrow or short screens, the calendar opens in a one-month dialog. On larger screens, it opens next to the field. Without `presets` or `confirmMode`, the second date commits and closes the calendar.
 
 <ComponentPreview name="date-range-picker-default" previewClassName="h-auto" />
 
@@ -200,8 +202,8 @@ Other button props, such as `id` and `aria-describedby`, go to the trigger, exce
 | `numberOfMonths` | `number` | `2` | Months shown side by side. |
 | `locale` | date-fns `Locale` | English (US) | Names, formatting, and first day of the week. |
 | `weekStartsOn` | `0` to `6` | From `locale` | First day of the week, with Sunday as 0. |
-| `showOutsideDays` | `boolean` | `true` | Shows days from the months next to each grid. |
-| `presets` | `DateRangePreset[]` | None | Quick ranges beside the calendar. |
+| `showOutsideDays` | `boolean` | One month only | Shows adjacent dates. With multiple months, each date appears once by default. Set to `true` to fill the outer weeks of every grid. |
+| `presets` | `DateRangePreset[]` | None | Quick ranges beside the calendar on desktop and above it on small screens. |
 | `confirmMode` | `boolean` | `false` | Waits for Apply. |
 | `clearable` | `boolean` | `true` | Shows the clear button. |
 | `disabled` | `boolean` | `false` | Prevents opening. |
@@ -226,6 +228,8 @@ Other button props, such as `id` and `aria-describedby`, go to the trigger, exce
 | `clearAction` | Clear date range |
 | `selectEndDate` | Select end date |
 | `previousMonth` / `nextMonth` | Previous month / Next month |
+| `calendarTitle` | Choose dates |
+| `startDate` / `endDate` | Start date / End date |
 | `presetsGroup` | Quick ranges |
 | `todayLabel` | A function. "Today, " before the day's name |
 | `startSelected` / `rangeSelected` | Functions that write the announcements |

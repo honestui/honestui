@@ -46,26 +46,35 @@ const filters: FilterDefinition[] = [
 ]
 
 const initialViews: SavedView[] = [
-  { id: "all", name: "All people", locked: true, state: {} },
+  {
+    id: "all",
+    name: "All people",
+    description: "Everyone in this workspace",
+    locked: true,
+    state: { columnVisibility: { email: false, revenue: false, createdAt: false } },
+  },
   {
     id: "admins",
     name: "Active admins",
+    description: "Active admins by highest revenue",
     state: {
       filters: [
         { key: "status", value: ["Active"] },
         { key: "role", value: ["Admin"] },
       ],
       sorting: [{ id: "revenue", desc: true }],
+      columnVisibility: { email: false, status: false, createdAt: false },
     },
   },
   {
     id: "invites",
     name: "Pending invites",
+    description: "Outstanding invitations, newest first",
     shared: true,
     state: {
       filters: [{ key: "status", value: ["Pending"] }],
       sorting: [{ id: "createdAt", desc: true }],
-      columnVisibility: { revenue: false },
+      columnVisibility: { email: false, status: false, revenue: false },
     },
   },
 ]

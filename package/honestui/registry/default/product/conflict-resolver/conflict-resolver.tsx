@@ -64,7 +64,7 @@ const hairline = "border-[var(--hui-color-border-base-primary)]"
 const divided = "[&>*+*]:border-t-[0.5px] [&>*+*]:border-t-[var(--hui-color-border-base-primary)]"
 const forcedColorsBorder = "forced-colors:border forced-colors:border-[ButtonText]"
 const stripButton =
-  "shadow-none px-[var(--hui-space-4)] [font-size:var(--hui-font-size-small)] [line-height:var(--hui-line-height-small)] [font-weight:var(--hui-font-weight-medium)]"
+  "pointer-coarse:min-h-[44px] pointer-coarse:after:hidden shadow-none px-[var(--hui-space-4)] [font-size:var(--hui-font-size-small)] [line-height:var(--hui-line-height-small)] [font-weight:var(--hui-font-weight-medium)]"
 
 type ConflictResolverContextValue = {
   labels: ConflictResolverLabels
@@ -142,6 +142,7 @@ function ConflictResolver({
     [base, ours, theirs, fields]
   )
 
+  const keepAllRef = React.useRef<HTMLButtonElement>(null)
   const [internalResolutions, setInternalResolutions] = React.useState<ConflictResolutions>(
     defaultResolutions ?? {}
   )
@@ -204,9 +205,9 @@ function ConflictResolver({
       >
         <div
           data-slot="conflict-resolver-header"
-          className="flex min-h-12 flex-wrap items-center justify-between gap-x-[var(--hui-space-5)] gap-y-[var(--hui-space-3)] bg-[var(--hui-color-background-base-secondary)] px-[var(--hui-space-5)] py-[var(--hui-space-3)]"
+          className="flex flex-col gap-3 bg-[var(--hui-color-background-base-secondary)] p-4"
         >
-          <div className="flex min-w-0 flex-wrap items-center gap-x-[var(--hui-space-4)] gap-y-[var(--hui-space-2)]">
+          <div className="flex min-w-0 flex-col gap-2">
             <p
               role="status"
               data-slot="conflict-resolver-summary"
@@ -231,7 +232,7 @@ function ConflictResolver({
               <span
                 aria-hidden="true"
                 data-slot="conflict-resolver-progress"
-                className="relative h-1.5 w-16 overflow-hidden rounded-full bg-[var(--hui-color-background-neutral-secondary)] forced-colors:border forced-colors:border-[CanvasText]"
+                className="relative h-1 w-full overflow-hidden rounded-full bg-[var(--hui-color-background-neutral-secondary)] forced-colors:border forced-colors:border-[CanvasText]"
               >
                 <span
                   className="absolute inset-y-0 start-0 rounded-full bg-[var(--hui-color-foreground-base-primary)] motion-safe:[transition:width_var(--hui-duration-normal)_var(--hui-ease-out)] forced-colors:bg-[CanvasText]"
@@ -240,7 +241,7 @@ function ConflictResolver({
               </span>
             )}
           </div>
-          <div className="flex flex-wrap items-center gap-x-[var(--hui-space-5)] gap-y-[var(--hui-space-3)]">
+          <div className="flex flex-wrap items-center justify-between gap-2">
             {counts.merged > 0 && (
               <ShowAllSwitch
                 checked={showAll}
@@ -249,12 +250,27 @@ function ConflictResolver({
               />
             )}
             {counts.conflicts > 0 && (
-              <div className="flex items-center gap-[var(--hui-space-2)]">
+              <div className="flex min-w-0 flex-wrap items-center gap-1.5">
+                {Object.keys(resolutions).length > 0 && (
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    disabled={disabled}
+                    className={cn(stripButton, forcedColorsBorder)}
+                    onClick={() => {
+                      commit({})
+                      keepAllRef.current?.focus()
+                    }}
+                  >
+                    {labels.reset}
+                  </Button>
+                )}
                 <Button
                   variant="outline"
                   size="sm"
                   disabled={disabled}
                   className={cn(stripButton, forcedColorsBorder)}
+                  ref={keepAllRef}
                   onClick={() => commit(chooseSideForAll(entries, resolutions, "ours"))}
                 >
                   {labels.keepAllOurs}
@@ -300,10 +316,10 @@ function ConflictResolver({
         {onApply && (
           <div
             data-slot="conflict-resolver-footer"
-            className="flex flex-wrap items-center justify-end gap-x-[var(--hui-space-5)] gap-y-[var(--hui-space-3)] px-[var(--hui-space-5)] py-[var(--hui-space-4)]"
+            className="flex flex-wrap items-center justify-end gap-3 bg-[var(--hui-color-background-base-secondary)] p-4"
           >
             {!complete && (
-              <p className={cn("m-0 min-w-0 flex-1", secondaryText)}>{labels.applyHint}</p>
+              <p className={cn("m-0 min-w-0 flex-[1_1_12rem]", secondaryText)}>{labels.applyHint}</p>
             )}
             <Button
               size="sm"
@@ -365,7 +381,7 @@ function ShowAllSwitch({
         checked={checked}
         onCheckedChange={onCheckedChange}
         className={cn(
-          "shrink-0",
+          "shrink-0 data-checked:bg-[var(--hui-color-foreground-base-primary)]! data-checked:[&>span]:bg-[var(--hui-color-background-base-primary)]!",
           forcedColorsBorder,
           "forced-colors:box-content forced-colors:[&>span]:bg-[ButtonText]"
         )}
@@ -421,9 +437,9 @@ function ConflictRow({ entry }: { entry: ConflictEntry }) {
       data-slot="conflict-resolver-row"
       data-status={entry.status}
       data-resolved={effective ? "" : undefined}
-      className="grid grid-cols-1 gap-x-[var(--hui-space-5)] gap-y-[var(--hui-space-3)] px-[var(--hui-space-5)] py-[var(--hui-space-4)] @2xl:grid-cols-[minmax(0,10rem)_minmax(0,1fr)]"
+      className="grid grid-cols-1 gap-x-[var(--hui-space-5)] gap-y-[var(--hui-space-3)] px-[var(--hui-space-5)] py-[var(--hui-space-4)]"
     >
-      <div className="flex min-w-0 flex-col gap-[var(--hui-space-1)] @2xl:pt-[var(--hui-space-3)]">
+      <div className="flex min-w-0 flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
         <span className="flex min-w-0 items-center gap-[var(--hui-space-3)]">
           <span
             id={labelId}
@@ -465,7 +481,19 @@ function ConflictRow({ entry }: { entry: ConflictEntry }) {
           role="radiogroup"
           aria-label={labels.choiceFor(entry.label)}
           data-slot="conflict-resolver-choices"
-          className="grid min-w-0 grid-cols-1 gap-[var(--hui-space-3)] @md:grid-cols-2"
+          className="group/choices grid min-w-0 grid-cols-1 gap-[var(--hui-space-3)] @md:grid-cols-2"
+          onKeyDown={(event) => {
+            // WebKit can drop :focus-visible when native radios move with the arrow keys.
+            if (event.key.startsWith("Arrow") && (event.target as HTMLElement).matches('input[type="radio"]')) {
+              event.currentTarget.dataset.keyboard = ""
+            }
+          }}
+          onPointerDown={(event) => {
+            delete event.currentTarget.dataset.keyboard
+          }}
+          onBlur={(event) => {
+            if (!event.currentTarget.contains(event.relatedTarget)) delete event.currentTarget.dataset.keyboard
+          }}
         >
           {(["ours", "theirs"] as const).map((side) => (
             <SideOption
@@ -505,7 +533,7 @@ function ResolutionMark({ resolved }: { resolved: boolean }) {
     <span
       aria-hidden="true"
       data-slot="conflict-resolver-unresolved"
-      className="size-1.5 shrink-0 rounded-full bg-[var(--hui-color-background-attention-emphasis,var(--hui-color-foreground-attention-primary))] forced-colors:bg-[Highlight]"
+      className="size-3 shrink-0 rounded-full border-[1.5px] border-dashed border-[var(--hui-color-foreground-base-secondary)] forced-colors:bg-[Highlight]"
     />
   )
 }
@@ -529,15 +557,19 @@ function DisplayValue({ entry, value }: { entry: ConflictEntry; value: unknown }
   return <>{String(value)}</>
 }
 
+const optionFocus =
+  "outline-offset-2 outline-[var(--hui-color-border-accent-emphasis)] has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-solid group-data-[keyboard]/choices:focus-within:outline-2 group-data-[keyboard]/choices:focus-within:outline-solid"
+
 /** The card's radio is the real input; the dot beside the side's name only draws its state. */
 const optionCard = cn(
-  "group/option relative flex min-w-0 cursor-pointer flex-col gap-[var(--hui-space-2)] rounded-[var(--hui-radius-2)] border-[0.5px] border-[var(--hui-color-border-base-primary)] bg-[var(--hui-color-background-base-primary)] px-[var(--hui-space-4)] py-[var(--hui-space-3)]",
-  "motion-safe:[transition:background-color_var(--hui-duration-fast)_var(--hui-ease-out),box-shadow_var(--hui-duration-fast)_var(--hui-ease-out)]",
-  "hover:bg-[var(--hui-color-background-base-primary-hover)]",
-  "has-[:checked]:shadow-[inset_0_0_0_1px_var(--hui-accent-8)] has-[:checked]:bg-[var(--hui-accent-2)] has-[:checked]:hover:bg-[var(--hui-accent-3)]",
-  "has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-[var(--hui-color-border-accent-emphasis)] has-[:focus-visible]:outline-solid",
+  "group/option relative flex min-w-0 cursor-pointer flex-col gap-2 rounded-[var(--hui-radius-3)] border border-[var(--hui-color-border-base-primary)] bg-[var(--hui-color-background-base-primary)] px-[var(--hui-space-4)] py-[var(--hui-space-3)]",
+  "motion-safe:transition-colors motion-safe:duration-150",
+  "not-has-[:disabled]:hover:bg-[var(--hui-color-background-base-secondary)]",
+  "has-[:checked]:border-transparent has-[:checked]:bg-[var(--hui-color-background-neutral-primary)]",
+  "has-[:checked]:not-has-[:disabled]:hover:bg-[var(--hui-color-background-neutral-secondary)]",
+  optionFocus,
   "has-[:disabled]:cursor-not-allowed has-[:disabled]:opacity-60",
-  "forced-colors:border-[CanvasText] forced-colors:has-[:checked]:border-2 forced-colors:has-[:checked]:border-[Highlight]"
+  "forced-colors:border-[CanvasText] forced-colors:has-[:checked]:border-[Highlight]!"
 )
 
 function RadioDot() {
@@ -583,7 +615,8 @@ function SideOption({
       <span
         className={cn(
           "flex items-center gap-[var(--hui-space-3)] [font-weight:var(--hui-font-weight-semibold)]",
-          secondaryText
+          secondaryText,
+          "group-has-[:checked]/option:text-[var(--hui-color-foreground-base-primary)]"
         )}
       >
         <RadioDot />
@@ -632,7 +665,8 @@ function CustomOption({
     >
       <label
         className={cn(
-          "group/option inline-flex w-fit cursor-pointer items-center gap-[var(--hui-space-3)] rounded-[var(--hui-radius-1)] py-[var(--hui-space-1)] hover:text-[var(--hui-color-foreground-base-primary)] has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-[var(--hui-color-border-accent-emphasis)] has-[:focus-visible]:outline-solid",
+          "group/option inline-flex w-fit cursor-pointer items-center gap-[var(--hui-space-3)] rounded-[var(--hui-radius-1)] py-[var(--hui-space-1)] hover:text-[var(--hui-color-foreground-base-primary)]",
+          optionFocus,
           secondaryText
         )}
       >

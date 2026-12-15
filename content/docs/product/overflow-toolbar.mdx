@@ -9,7 +9,7 @@ description: A toolbar that moves lower-priority actions into a More menu as its
 
 Overflow Toolbar is a row of actions that adapts to its space. When it gets too narrow, the least important actions move into a More menu. When it widens, they come back.
 
-It follows its own container, not the window, so it responds when a sidebar opens or a pane is dragged. In the preview above, opening the comments takes space from the toolbar.
+It follows its own container, not the window, so it responds when a sidebar opens or a pane is dragged. Open comments to narrow the toolbar. Undo and Redo move through three drafts, Download saves the current draft as text, and Copy link copies the page address.
 
 Use it when the same actions appear at many widths. If every action always fits, use [Toolbar](/docs/components/toolbar). Toggles, selects, links, and inputs can sit beside the actions, but they never collapse. It is horizontal only.
 
@@ -201,6 +201,7 @@ Accepts every `ToolbarGroup` prop beyond the one listed, except `aria-label` and
 | `label` | string | Required | The action's name in the toolbar and in the menu. |
 | `icon` | ReactNode | None | Shown before the label in both places. |
 | `priority` | `"always"` or number | `0` | `"always"` pins the action. Among numbers, the lowest collapses first. |
+| `shortcut` | string | none | A shortcut hint in the overflow menu and icon-only tooltip. The application handles the shortcut. |
 | `iconOnly` | boolean | `false` | Shows only the icon in the toolbar, with the label as accessible name and tooltip. Ignored without an icon. |
 | `disabled` | boolean | `false` | Disables the action in both places. |
 | `onSelect` | `() => void` | None | Runs when the button or the menu item is activated. |

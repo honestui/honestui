@@ -17,7 +17,7 @@ export default function RadioGroupDemo() {
       {frameworks.map(({ value, name, detail }) => (
         <Label
           key={value}
-          className="flex w-full cursor-pointer gap-3 rounded-xl border border-[var(--hui-color-border-base-secondary)] px-3.5 py-3 leading-5 hover:bg-[var(--hui-neutral-2)] has-[[data-checked]]:border-[var(--hui-accent-8)] has-[[data-checked]]:bg-[var(--hui-accent-2)] motion-safe:transition-colors"
+          className="flex w-full cursor-pointer gap-3 rounded-xl border border-[var(--hui-color-border-base-secondary)] px-3.5 py-3 leading-5 motion-safe:transition-colors hover:bg-[var(--hui-color-background-base-secondary)] has-data-checked:border-transparent has-data-checked:bg-[var(--hui-color-background-neutral-primary)] has-data-checked:hover:bg-[var(--hui-color-background-neutral-secondary)]"
         >
           <Radio aria-label={name} value={value} />
           <span className="grid gap-0.5">

@@ -89,7 +89,7 @@ export default function DataTableSelection() {
             >
               <EllipsisIcon />
             </MenuTrigger>
-            <MenuPopup align="end">
+            <MenuPopup sticky align="end">
               <MenuItem onClick={() => setRole([row.original.id], "Admin")}>Make admin</MenuItem>
               <MenuItem onClick={() => setRole([row.original.id], "Viewer")}>Make viewer</MenuItem>
               <MenuSeparator />
@@ -127,7 +127,7 @@ export default function DataTableSelection() {
                 <MenuTrigger render={<Button variant="outline" size="sm" />}>
                   Bulk actions
                 </MenuTrigger>
-                <MenuPopup align="start">
+                <MenuPopup sticky align="start">
                   <MenuItem onClick={() => setRole(selectedIds, "Admin")}>Make admin</MenuItem>
                   <MenuItem onClick={() => setRole(selectedIds, "Viewer")}>Make viewer</MenuItem>
                   <MenuSeparator />

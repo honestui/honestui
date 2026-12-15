@@ -1,10 +1,11 @@
 "use client";
 
 import * as React from "react";
-import { Check, ChevronDown, Copy, Plus, Search, X } from "honestui/icons";
+import { Check, Copy, Plus, Search, X } from "honestui/icons";
 import { useConfig } from "@/hooks/use-config";
 import { getDocsFramework, getFrameworkExample } from "@/lib/docs-frameworks";
 import { Button } from "@/components/ui/button";
+import { Select, SelectItem, SelectPopup, SelectTrigger, SelectValue } from "@/components/ui/select";
 import Image from "next/image";
 import Link from "next/link";
 
@@ -51,6 +52,10 @@ export function BlockGallery({ collection = "marketing" }: { collection?: keyof 
     });
     return items.length ? [{ category, items }] : [];
   });
+  const scopeItems = [
+    { label: "All categories", value: "all" },
+    ...categories.map(({ name, slug }) => ({ label: name, value: slug })),
+  ];
   const total = groups.reduce((sum, group) => sum + group.items.length, 0);
 
   function reset() {
@@ -74,18 +79,25 @@ export function BlockGallery({ collection = "marketing" }: { collection?: keyof 
             onChange={(event) => setQuery(event.target.value)}
           />
         </label>
-        <div className="relative">
-          <select
+        <Select
+          items={scopeItems}
+          value={scope || "all"}
+          onValueChange={(value) => setScope(!value || value === "all" ? "" : value)}
+        >
+          <SelectTrigger
             aria-label="Block category"
-            value={scope}
-            onChange={(event) => setScope(event.target.value)}
-            className="h-11 cursor-pointer appearance-none rounded-[var(--hui-radius-3)] bg-[var(--hui-color-background-neutral-primary)] ps-3 pe-9 text-sm font-medium focus-visible:[outline:var(--hui-focus-ring)]"
+            size="lg"
+            variant="text"
+            className="min-w-44 gap-2 rounded-[var(--hui-radius-3)] bg-[var(--hui-color-background-neutral-primary)] font-medium"
           >
-            <option value="">All categories</option>
-            {categories.map(({ name, slug }) => <option key={slug} value={slug}>{name}</option>)}
-          </select>
-          <ChevronDown aria-hidden className="pointer-events-none absolute end-3 top-3.5 size-4" />
-        </div>
+            <SelectValue />
+          </SelectTrigger>
+          <SelectPopup align="end">
+            {scopeItems.map(({ label, value }) => (
+              <SelectItem key={value} value={value}>{label}</SelectItem>
+            ))}
+          </SelectPopup>
+        </Select>
         <span role="status" className="ms-auto px-2 text-sm tabular-nums text-[var(--hui-color-foreground-base-secondary)]">
           {total} {total === 1 ? "block" : "blocks"}
         </span>
@@ -202,7 +214,7 @@ function InstallSelection({ names, clear }: { names: string[]; clear: () => void
   }
 
   return (
-    <div className="sticky top-3 z-10 -my-5 flex flex-wrap items-center gap-2 rounded-[var(--hui-radius-3)] bg-[var(--hui-color-background-overlay)] p-2 shadow-[var(--hui-shadow-key)]">
+    <div className="sticky top-3 z-10 -my-5 flex flex-wrap items-center gap-2 rounded-[var(--hui-radius-3)] bg-[var(--hui-color-background-overlay)] p-2 border border-[var(--hui-color-border-base-primary)]">
       <span role="status" className="ps-1 text-sm font-medium tabular-nums">{names.length} selected</span>
       <input
         ref={field}

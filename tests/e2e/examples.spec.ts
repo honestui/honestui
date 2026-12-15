@@ -47,54 +47,135 @@ test("analytics dashboard gallery card opens the dashboard", async ({ page }) =>
   await page.getByRole("link", { name: "Preview Analytics Dashboard" }).click();
 
   await expect(page).toHaveURL(/\/examples\/analytics-dashboard$/);
-  await expect(page.getByRole("heading", { name: "Overview", exact: true })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Analytics", exact: true })).toBeVisible();
 });
 
-test("analytics dashboard filters every total from one channel", async ({ page }) => {
+test("analytics dashboard updates currency and comparison across the report", async ({ page }) => {
   await page.goto("/examples/analytics-dashboard", { waitUntil: "networkidle" });
-
-  const revenue = page.getByRole("group", { name: "Chart metric" }).getByRole("button").first();
-  await expect(revenue).toContainText("$702,869");
-
-  await page.getByRole("button", { name: /^Email/ }).click();
-  await expect(revenue).toContainText("$156,769");
-  await page.getByRole("button", { name: "Remove Email filter" }).click();
-  await expect(revenue).toContainText("$702,869");
-
+  const metrics = page.getByRole("region", { name: "Key metrics" });
+  await expect(metrics).toContainText("$128,420");
+  await page.getByRole("combobox", { name: "Currency" }).click();
+  await page.getByRole("option", { name: "EUR" }).click();
+  await expect(metrics).toContainText("€120,715");
+  await expect(page.getByRole("table")).toContainText("€902.40");
   await page.getByRole("combobox", { name: "Comparison" }).click();
   await page.getByRole("option", { name: "No comparison" }).click();
-  await expect(revenue).not.toContainText("%");
+  await expect(metrics).not.toContainText("vs prior");
+  await expect(page.locator("[data-chart]")).not.toContainText("Oct 19");
 });
 
-test("analytics dashboard headline numbers follow the pointer", async ({ page }) => {
+test("analytics dashboard shows revenue by pointer and keyboard", async ({ page }) => {
   await page.goto("/examples/analytics-dashboard", { waitUntil: "networkidle" });
-
-  const revenue = page.getByRole("group", { name: "Chart metric" }).getByRole("button").first();
-  await page.locator("canvas, [data-chart] svg").first().hover();
-  await expect(revenue).not.toContainText("$702,869");
-  await page.getByRole("heading", { name: "Overview", exact: true }).hover();
-  await expect(revenue).toContainText("$702,869");
+  const chart = page.locator("[data-chart]");
+  await expect(chart).toContainText("$124,800");
+  await chart.hover({ position: { x: 1, y: 120 } });
+  await expect(chart).toContainText("$114,240");
+  await page.getByRole("slider", { name: "Revenue date" }).press("ArrowRight");
+  await expect(chart).toContainText("$115,760");
 });
 
-test("analytics dashboard reports missing and unfinished days", async ({ page }) => {
+test("analytics dashboard filters transactions by date and customizes panels", async ({ page }) => {
   await page.goto("/examples/analytics-dashboard", { waitUntil: "networkidle" });
-
   await page.getByRole("button", { name: "Date range" }).click();
-  await page.getByRole("button", { name: "This month" }).click();
-  await page.getByRole("button", { name: /^Conversion rate/ }).click();
-  await page.getByRole("button", { name: "Table view" }).click();
+  await page.getByRole("button", { name: "Last 7 days" }).click();
+  await expect(page.getByRole("button", { name: "Date range" })).toContainText("Nov 24");
+  await page.getByRole("button", { name: "View all transactions" }).click();
+  await expect(page).toHaveURL(/#transactions$/);
+  await expect(page.getByRole("row")).toHaveCount(9);
+  await page.goBack();
+  await page.getByRole("button", { name: "Customize" }).click();
+  await page.getByRole("switch", { name: "MRR movements" }).click();
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("heading", { name: "MRR movements" })).toHaveCount(0);
+});
 
-  const table = page.getByRole("region", { name: "Conversion rate table" });
-  await expect(table.getByRole("row", { name: /Oct 29, 2026/ })).toContainText("today so far");
-  await expect(table.getByRole("row", { name: /Oct 18, 2026/ })).toContainText("No data");
-  await expect(table.getByRole("row", { name: /Oct 17, 2026/ })).not.toContainText("No data");
+test("analytics dashboard restores saved filters and switches themes", async ({ page }) => {
+  await page.goto("/examples/analytics-dashboard", { waitUntil: "networkidle" });
+  await page.getByRole("combobox", { name: "Currency" }).click();
+  await page.getByRole("option", { name: "GBP" }).click();
+  await page.getByRole("button", { name: "Save report" }).click();
+  await expect(page.getByText("Report saved on this device")).toBeVisible();
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  await page.reload({ waitUntil: "networkidle" });
+  await page.getByRole("button", { name: "Manage reports" }).click();
+  await page.getByRole("button", { name: /GBP/ }).click();
+  await expect(page.getByRole("combobox", { name: "Currency" })).toContainText("GBP");
+  await page.getByRole("switch", { name: "Dark mode" }).click();
+  await expect(page.locator("html")).toHaveClass(/dark/);
+});
+
+test("analytics dashboard fits laptop screens without clipping cards", async ({ page }) => {
+  await page.goto("/examples/analytics-dashboard", { waitUntil: "networkidle" });
+  for (const [width, height] of [[1024, 640], [1280, 720], [1440, 820], [1512, 900]]) {
+    await page.setViewportSize({ width, height });
+    const cards = page.locator("main [data-slot=card]");
+    await expect(cards).toHaveCount(8);
+    expect(await page.evaluate(() => document.documentElement.scrollHeight)).toBe(height);
+    expect(await cards.evaluateAll(items => items.every(card =>
+      card.scrollHeight <= card.clientHeight + 1 && card.getBoundingClientRect().bottom <= innerHeight
+    ))).toBe(true);
+  }
+});
+
+test("analytics dashboard centers command search in the viewport", async ({ page }) => {
+  await page.goto("/examples/analytics-dashboard", { waitUntil: "networkidle" });
+  const dialog = page.getByRole("dialog", { name: "Search" });
+  for (const width of [1440, 390]) {
+    await page.setViewportSize({ width, height: 820 });
+    if (width === 1440) await page.keyboard.press("Meta+k");
+    else await page.getByRole("button", { name: "Search" }).click();
+    const input = dialog.getByRole("textbox");
+    await expect(input).toBeFocused();
+    for (const query of ["", "revenue by plan"]) {
+      await input.fill(query);
+      const box = await dialog.boundingBox();
+      expect(box!.x + box!.width / 2).toBeCloseTo(width / 2, 0);
+      expect(box!.y + box!.height / 2).toBeCloseTo(410, 0);
+    }
+    await page.keyboard.press("Escape");
+    await expect(dialog).toBeHidden();
+  }
+});
+
+test("analytics dashboard opens linked reports from search and notifications", async ({ page }) => {
+  await page.goto("/examples/analytics-dashboard", { waitUntil: "networkidle" });
+  await page.getByRole("button", { name: "Search" }).click();
+  const dialog = page.getByRole("dialog");
+  await dialog.getByRole("textbox").fill("revenue by plan");
+  await dialog.getByRole("textbox").press("Enter");
+  await expect(page).toHaveURL(/#revenue-by-plan$/);
+  await expect(page.getByRole("table")).toContainText("$52,992");
+  await page.getByRole("main").getByRole("button", { name: "Subscriptions", exact: true }).click();
+  await expect(page.getByRole("table")).toContainText("1,248");
+  await page.getByRole("button", { name: "Notifications" }).click();
+  await dialog.getByRole("button", { name: "Mark all as read" }).click();
+  await expect(dialog).toContainText("All caught up");
+  await dialog.getByRole("button", { name: /Revenue summary/ }).click();
+  await expect(page).toHaveURL(/#mrr-movements$/);
+  await expect(page.getByRole("main")).toContainText("$14,180");
+});
+
+test("analytics dashboard keeps account actions anchored and help in the workspace", async ({page}) => {
+  await page.goto("/examples/analytics-dashboard", { waitUntil: "networkidle" });
+  for (const name of [/Forma Studio/, /Alex Morgan/]) {
+    await page.getByRole("button", {name}).click();
+    await expect(page.locator('[data-slot="popover-content"]')).toBeVisible();
+    await expect(page.locator('[data-slot="dialog-backdrop"]')).toHaveCount(0);
+    await page.keyboard.press("Escape");
+    await expect(page.locator('[data-slot="popover-content"]')).toHaveCount(0);
+  }
+  await page.getByRole("button", {name:"Help & support"}).click();
+  await expect(page.getByRole("main")).toContainText("How do I compare dates?");
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  await page.reload();
+  await expect(page.getByRole("heading", {name:"Help & support"})).toBeVisible();
 });
 
 test("analytics dashboard fits a phone and downloads its data", async ({ page }) => {
   await page.goto("/examples/analytics-dashboard", { waitUntil: "networkidle" });
   const download = page.waitForEvent("download");
   await page.getByRole("button", { name: "Download CSV" }).click();
-  expect((await download).suggestedFilename()).toBe("oakline-2026-09-29-to-2026-10-28.csv");
+  expect((await download).suggestedFilename()).toBe("relay-2026-11-01-to-2026-11-30.csv");
 
   await page.setViewportSize({ width: 390, height: 844 });
   await expect

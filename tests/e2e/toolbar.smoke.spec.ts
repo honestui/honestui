@@ -10,6 +10,7 @@ test("toolbar demo renders composed controls and opens a tooltip on focus", asyn
   await preview.scrollIntoViewIfNeeded()
   const toolbar = preview.getByRole("toolbar")
   await expect(toolbar).toBeVisible()
+  await expect(toolbar).toHaveCSS("box-shadow", "none")
   await expect(toolbar.getByRole("searchbox", { name: "Find in document" })).toBeVisible()
   await expect(toolbar.getByRole("button", { name: "Save", exact: true })).toBeVisible()
 

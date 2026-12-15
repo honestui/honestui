@@ -26,25 +26,15 @@ import {
 import { useDataTableContext } from "./data-table-context"
 
 function getPageItems(currentPage: number, pageCount: number) {
-  const pages = new Set<number>([
-    0,
-    pageCount - 1,
-    currentPage - 1,
-    currentPage,
-    currentPage + 1,
-  ])
-
+  // Server-side pagination can span millions of pages. Only visit visible links.
+  const pages = new Set([0, currentPage - 1, currentPage, currentPage + 1, pageCount - 1])
   const items: Array<{ type: "page"; page: number } | { type: "ellipsis" }> = []
-
-  for (let page = 0; page < pageCount; page++) {
-    if (pages.has(page)) {
-      items.push({ type: "page", page })
-    } else if (
-      items[items.length - 1] &&
-      items[items.length - 1].type !== "ellipsis"
-    ) {
-      items.push({ type: "ellipsis" })
-    }
+  let previous = -1
+  for (const page of [...pages].sort((a, b) => a - b)) {
+    if (page < 0 || page >= pageCount) continue
+    if (page > previous + 1) items.push({ type: "ellipsis" })
+    items.push({ type: "page", page })
+    previous = page
   }
 
   return items
@@ -59,9 +49,7 @@ export function DataTablePagination({
 }) {
   const { table, rowCount, caption } = useDataTableContext<unknown>()
 
-  const state = table.getState().pagination
-  const pageSize = state?.pageSize ?? pageSizeOptions[0]
-  const pageIndex = state?.pageIndex ?? 0
+  const { pageIndex, pageSize } = table.getState().pagination
 
   const filteredCount = table.getFilteredRowModel().rows.length
   const totalRows = rowCount !== undefined ? rowCount : filteredCount
@@ -70,22 +58,24 @@ export function DataTablePagination({
   const rangeStart = totalRows === 0 ? 0 : pageIndex * pageSize + 1
   const rangeEnd = Math.min((pageIndex + 1) * pageSize, totalRows)
 
-  const selectItems = pageSizeOptions.map((size) => ({
-    label: String(size),
-    value: String(size),
-  }))
+  const selectItems = [...new Set([...pageSizeOptions, pageSize])]
+    .filter((size) => Number.isSafeInteger(size) && size > 0)
+    .map((size) => ({
+      label: String(size),
+      value: String(size),
+    }))
 
   const iconButtonClass = buttonVariants({
     variant: "link",
     size: "icon",
-    className: "size-7",
+    className: "h-7 min-w-7 w-auto px-1 pointer-coarse:h-[44px] pointer-coarse:min-w-[44px] pointer-coarse:after:hidden",
   })
 
   return (
     <div
       data-slot="data-table-pagination"
       className={cn(
-        "ms-auto flex flex-wrap items-center justify-end gap-x-[var(--hui-space-4)] gap-y-[var(--hui-space-2)]",
+        "ms-auto flex min-w-0 flex-wrap items-center justify-end gap-x-[var(--hui-space-4)] gap-y-[var(--hui-space-2)]",
         className,
       )}
     >
@@ -101,10 +91,10 @@ export function DataTablePagination({
             })
           }
         >
-          <SelectTrigger size="sm" className="w-16" aria-label="Rows per page">
+          <SelectTrigger size="sm" className="w-16 scroll-my-3" aria-label="Rows per page">
             <SelectValue />
           </SelectTrigger>
-          <SelectContent>
+          <SelectContent sticky>
             {selectItems.map((item) => (
               <SelectItem key={item.value} value={item.value}>
                 {item.label}
@@ -138,7 +128,7 @@ export function DataTablePagination({
               }
               className={cn(iconButtonClass)}
             >
-              <ChevronLeftIcon />
+              <ChevronLeftIcon aria-hidden="true" className="rtl:rotate-180" />
             </PaginationLink>
           </PaginationItem>
 
@@ -147,6 +137,7 @@ export function DataTablePagination({
               <PaginationItem key={item.page}>
                 <PaginationLink
                   isActive={item.page === pageIndex}
+                  aria-label={`Go to page ${item.page + 1}`}
                   render={
                     <button
                       type="button"
@@ -183,7 +174,7 @@ export function DataTablePagination({
               }
               className={cn(iconButtonClass)}
             >
-              <ChevronRightIcon />
+              <ChevronRightIcon aria-hidden="true" className="rtl:rotate-180" />
             </PaginationLink>
           </PaginationItem>
         </PaginationContent>

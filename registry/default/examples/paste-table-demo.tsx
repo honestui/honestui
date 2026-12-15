@@ -41,9 +41,10 @@ export default function PasteTableDemo() {
       <PasteTableSampleButton
         rows={sampleRows}
         title="Import contacts"
-        description="Sample rows with three mistakes, to show cell validation."
+        description="Review the highlighted cells before importing."
       />
-      <PasteTable aria-label="Import contacts" columns={columns} onImport={setImported} />
+      <PasteTable aria-label="Import contacts" columns={columns} onImport={setImported}
+        labels={{ pasteDescription: () => "Paste from Excel or Google Sheets. Fields marked * are required." }} />
       {imported && (
         <p className="m-0 text-[var(--hui-color-foreground-base-secondary)] [font-size:var(--hui-font-size-small)] [letter-spacing:var(--hui-letter-spacing-small)] [line-height:var(--hui-line-height-small)]">
           Last import: {imported.map((row) => `${row.name} (${row.startDate ?? "no start date"})`).join(", ")}.

@@ -50,6 +50,28 @@ test.describe("Conflict Resolver docs previews", () => {
     ).toBeVisible()
   })
 
+  test("a selected version uses a soft fill and reserves the outline for keyboard focus", async ({ page }) => {
+    await page.goto(docsPage)
+    const resolver = await mountResolver(page, "Resolve edits to Northwind Labs")
+    const seats = resolver.getByRole("radiogroup", { name: "Version of Seats to keep" })
+    const yours = seats.locator('[data-side="ours"]')
+    const theirs = seats.locator('[data-side="theirs"]')
+    await yours.click()
+    await page.mouse.move(0, 0)
+    await expect(yours).toHaveCSS("border-top-color", "rgba(0, 0, 0, 0)")
+    await expect(yours).toHaveCSS("outline-style", "none")
+    await expect.poll(() => seats.locator("[data-side]").evaluateAll((options) =>
+      new Set(options.map((option) => getComputedStyle(option).backgroundColor)).size
+    )).toBe(2)
+    // WebKit leaves the radio unfocused after a pointer click on its label.
+    await yours.getByRole("radio").focus()
+    await page.keyboard.press("ArrowDown")
+    await expect(theirs.getByRole("radio")).toBeChecked()
+    await expect(theirs).toHaveCSS("outline-style", "solid")
+    await yours.click()
+    await expect(yours).toHaveCSS("outline-style", "none")
+  })
+
   test("bulk choice and the merged-field switch", async ({ page }) => {
     await page.goto(docsPage)
     const resolver = await mountResolver(page, "Resolve edits to Northwind Labs")
@@ -66,6 +88,17 @@ test.describe("Conflict Resolver docs previews", () => {
         .getByRole("radiogroup", { name: "Version of Phone to keep" })
         .getByRole("radio", { name: /Dee Park/ })
     ).toBeChecked()
+  })
+
+  test("reset clears explicit choices while keeping automatic merges", async ({ page }) => {
+    await page.goto(docsPage)
+    const resolver = await mountResolver(page, "Resolve edits to Northwind Labs")
+    await resolver.getByRole("button", { name: "Keep all yours" }).click()
+    await resolver.getByRole("button", { name: "Reset choices" }).click()
+    await expect(resolver.getByRole("button", { name: "Keep all yours" })).toBeFocused()
+    await expect(resolver.getByRole("button", { name: "Apply merge" })).toBeDisabled()
+    await expect(resolver.getByRole("status")).toContainText("0 of 2 conflicts resolved")
+    await expect(resolver.getByRole("radio", { checked: true })).toHaveCount(0)
   })
 
   test("has no detectable accessibility violations", async ({ page }) => {

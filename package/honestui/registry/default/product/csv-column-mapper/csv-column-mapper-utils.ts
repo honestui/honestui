@@ -318,6 +318,7 @@ export const defaultCsvColumnMapperLabels: CsvColumnMapperLabels = {
   },
   columnMeta: ({ type, empty }) => (empty > 0 ? `${type} · ${empty} blank` : type),
   noSamples: "No values",
+  reviewNext: "Review next",
   skipColumn: "Don't import",
   requiredSuffix: "required",
   usedBy: (columnName) => `used by ${columnName}`,

@@ -118,11 +118,21 @@ export function formatAbsoluteTime(
 }
 
 export function filterEntries(entries: AuditLogEntry[], filter: AuditLogFilter): AuditLogEntry[] {
-  return entries.filter(
-    (entry) =>
-      (filter.actor == null || getActorId(entry.actor) === filter.actor) &&
-      (filter.category == null || entry.category === filter.category)
-  )
+  const terms = filter.query?.trim().toLowerCase().split(/\s+/).filter(Boolean) ?? []
+  return entries.filter((entry) => {
+    if (filter.actor != null && getActorId(entry.actor) !== filter.actor) return false
+    if (filter.category != null && entry.category !== filter.category) return false
+    if (!terms.length) return true
+    // Never search the raw values or metadata a renderer may have redacted.
+    const text = [
+      entry.actor.name,
+      entry.action,
+      entry.target?.label,
+      entry.category,
+      ...(entry.changes?.map((change) => change.label) ?? []),
+    ].join(" ").toLowerCase()
+    return terms.every(term => text.includes(term))
+  })
 }
 
 /** Each actor once, in order of first appearance. */
@@ -144,6 +154,7 @@ export function getCategories(entries: AuditLogEntry[]): string[] {
 
 export const defaultAuditLogLabels: AuditLogLabels = {
   title: "Activity",
+  search: "Search activity",
   count: (count) => `${count} ${count === 1 ? "event" : "events"}`,
   today: "Today",
   yesterday: "Yesterday",

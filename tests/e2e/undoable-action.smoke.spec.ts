@@ -27,7 +27,8 @@ test.describe("Undoable Action docs previews", () => {
     await mountPreview(page, inbox)
     const bar = page.getByRole("region", { name: "Recent actions" })
 
-    await inbox.getByRole("button", { name: "Archive “Invoice #1042 is paid”" }).click()
+    await inbox.getByRole("button", { name: "Archive “Invoice #1042 is paid”" }).press("Enter")
+    await expect(inbox.getByRole("button", { name: "Archive “Re: Staging deploy freeze”" })).toBeFocused()
     await expect(inbox.getByRole("listitem")).toHaveCount(4)
 
     const entry = bar.locator('[data-slot="undo-bar-entry"]')

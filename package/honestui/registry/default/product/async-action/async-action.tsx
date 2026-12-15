@@ -38,9 +38,9 @@ export { useAsyncAction } from "./use-async-action"
 const bodyText =
   "[font-size:var(--hui-font-size-control,13px)] [letter-spacing:var(--hui-letter-spacing-control,-0.003em)] [line-height:20px]"
 
-/** 28px recovery buttons: a hairline edge on the bar, 12px medium label. */
+/** Compact recovery buttons: a hairline edge on the bar, 12px medium label. */
 const statusButton =
-  "min-h-7 gap-[6px] px-[var(--hui-space-3)] shadow-none [font-size:var(--hui-font-size-small)] [line-height:var(--hui-line-height-small)] [font-weight:var(--hui-font-weight-medium)] [&_svg]:size-3.5 [&_svg]:text-[var(--hui-color-foreground-base-secondary)]"
+  "min-h-8 gap-[6px] px-[var(--hui-space-3)] shadow-none [font-size:var(--hui-font-size-small)] [line-height:var(--hui-line-height-small)] [font-weight:var(--hui-font-weight-medium)] [&_svg]:size-3.5 [&_svg]:text-[var(--hui-color-foreground-base-secondary)]"
 
 /** Filled buttons lose their fill in forced colors, so they get an edge instead. */
 const forcedColorsBorder = "forced-colors:border forced-colors:border-[ButtonText]"
@@ -56,6 +56,8 @@ type ActionButtonInput<TInput> = undefined extends TInput
 export type ActionButtonProps<TInput = void> = React.ComponentProps<typeof Button> &
   ActionButtonInput<TInput> & {
     action: Pick<AsyncAction<TInput, unknown>, "state" | "isBusy" | "run">
+    /** Match inputs by a stable identifier when the parent rebuilds objects on each render. */
+    isInputEqual?: (running: TInput, current: TInput) => boolean
     /** Replaces the children while this button's own run is pending. */
     pendingLabel?: React.ReactNode
   }
@@ -65,32 +67,41 @@ export type ActionButtonProps<TInput = void> = React.ComponentProps<typeof Butto
  * inactive, so keyboard focus is not thrown back to the page.
  */
 function ActionButton<TInput = void>(props: ActionButtonProps<TInput>) {
-  const { action, input, pendingLabel, className, children, onClick, ...buttonProps } =
+  const { action, input, isInputEqual = Object.is, pendingLabel, className, children, onClick, ...buttonProps } =
     props as React.ComponentProps<typeof Button> & {
       action: ActionButtonProps<TInput>["action"]
       input?: TInput
+      isInputEqual?: ActionButtonProps<TInput>["isInputEqual"]
       pendingLabel?: React.ReactNode
     }
   const { state } = action
+  const [restWidth, setRestWidth] = React.useState<number>()
   // One hook can serve several buttons; only the one that started the run shows progress.
-  const isPending = state.phase === "pending" && Object.is(state.input, input)
+  const isPending = state.phase === "pending" && isInputEqual(state.input, input as TInput)
 
   return (
     <Button
       data-slot="action-button"
       data-pending={isPending ? "" : undefined}
       aria-disabled={action.isBusy || undefined}
+      aria-busy={isPending || undefined}
       className={cn(
         forcedColorsBorder,
-        "aria-disabled:cursor-not-allowed aria-disabled:opacity-50 aria-disabled:active:scale-100!",
+        "aria-disabled:cursor-not-allowed aria-disabled:not-aria-busy:opacity-50 aria-busy:cursor-progress aria-disabled:active:scale-100!",
         className
       )}
       onClick={(event) => {
+        if (action.isBusy) {
+          event.preventDefault()
+          return
+        }
         onClick?.(event)
-        if (event.defaultPrevented || action.isBusy) return
+        if (event.defaultPrevented) return
+        setRestWidth(event.currentTarget.getBoundingClientRect().width)
         void action.run(input as TInput)
       }}
       {...buttonProps}
+      style={isPending && restWidth ? { minWidth: restWidth, ...buttonProps.style } : buttonProps.style}
     >
       {isPending && (
         <LoaderCircleIcon aria-hidden="true" className="size-3.5 motion-safe:animate-spin" />
@@ -175,9 +186,9 @@ function ActionStatus({ action, labels: labelsProp, className, ...props }: Actio
       data-phase={state.phase}
       tabIndex={-1}
       className={cn(
-        // A hairline status bar while there is something to say; nothing at all while idle.
-        "flex min-h-11 w-full min-w-0 flex-wrap items-center gap-x-[var(--hui-space-4)] gap-y-[var(--hui-space-2)] rounded-[var(--hui-radius-3)] shadow-[var(--hui-shadow-soft)] border-[0.5px] border-[var(--hui-color-border-base-secondary)] bg-[var(--hui-color-background-base-primary)] py-[6px] ps-[var(--hui-space-4)] pe-[6px] text-[var(--hui-color-foreground-base-primary)] outline-none focus-visible:[outline:var(--hui-focus-ring)]",
-        "data-[phase=idle]:min-h-0 data-[phase=idle]:border-0 data-[phase=idle]:p-0",
+        "flex min-h-12 w-full min-w-0 flex-wrap items-center gap-x-3 gap-y-2 rounded-[var(--hui-radius-3)] border border-[var(--hui-color-border-base-primary)] bg-[var(--hui-color-background-panel)] p-2 ps-3 text-[var(--hui-color-foreground-base-primary)] shadow-[var(--hui-shadow-feather)] outline-none focus-visible:[outline:var(--hui-focus-ring)]",
+        "data-[phase=idle]:min-h-0 data-[phase=idle]:border-0 data-[phase=idle]:p-0 data-[phase=idle]:shadow-none",
+        "data-[phase=error]:border-[var(--hui-color-border-danger-primary)] data-[phase=undoError]:border-[var(--hui-color-border-danger-primary)]",
         bodyText,
         className
       )}
@@ -186,22 +197,24 @@ function ActionStatus({ action, labels: labelsProp, className, ...props }: Actio
       <p
         role="status"
         data-slot="action-status-message"
-        className="m-0 flex min-w-0 flex-1 items-start gap-[var(--hui-space-3)]"
+        className="m-0 flex min-w-0 flex-[1_1_11rem] items-center gap-2.5"
       >
         {Icon && (
-          <Icon aria-hidden="true" className={cn("mt-[3px] size-3.5 shrink-0", phaseTone[state.phase])} />
+          <span className="grid size-7 shrink-0 place-items-center rounded-full bg-[var(--hui-color-background-neutral-primary)]">
+            <Icon aria-hidden="true" className={cn("size-4", phaseTone[state.phase])} />
+          </span>
         )}
-        {message !== null && <span className="min-w-0 break-words">{message}</span>}
+        {message !== null && <span className="min-w-0 [overflow-wrap:anywhere]">{message}</span>}
       </p>
       {/* Outside the status region, so the buttons are not read out as part of the message. */}
       {(action.canCancel || action.canRetry || action.canUndo || action.canDismiss) && (
         <div
           data-slot="action-status-actions"
-          className="ms-auto flex items-center gap-[var(--hui-space-2)]"
+          className="ms-auto flex flex-wrap items-center justify-end gap-1"
         >
           {action.canCancel && (
             <Button
-              variant="ghost"
+              variant="secondary"
               size="sm"
               className={cn(statusButton, forcedColorsBorder)}
               onClick={action.cancel}
@@ -211,7 +224,7 @@ function ActionStatus({ action, labels: labelsProp, className, ...props }: Actio
           )}
           {action.canRetry && (
             <Button
-              variant="ghost"
+              variant="secondary"
               size="sm"
               className={cn(statusButton, forcedColorsBorder)}
               onClick={action.retry}
@@ -222,7 +235,7 @@ function ActionStatus({ action, labels: labelsProp, className, ...props }: Actio
           )}
           {action.canUndo && (
             <Button
-              variant="ghost"
+              variant="secondary"
               size="sm"
               className={cn(statusButton, forcedColorsBorder)}
               onClick={action.undo}

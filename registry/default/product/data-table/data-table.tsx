@@ -63,6 +63,7 @@ type SearchConfig = {
 }
 
 type PageSizeConfig = {
+  defaultPageSize?: number
   pageSizeOptions?: number[]
 }
 
@@ -146,6 +147,17 @@ export function dataTableFacetFilterFn<TData>(
   }
 
   return filterValue.includes(String(row.getValue(columnId)))
+}
+
+// A server page can change height twice, as loading starts and as rows
+// arrive. Keep keyboard focus visible without moving it after a fetch.
+function revealTableControl(root: HTMLElement | null) {
+  const target = root?.ownerDocument.activeElement
+  if (!target || !root?.contains(target) || !target.matches(":focus-visible")) return
+  const bounds = target.getBoundingClientRect()
+  if (bounds.height < window.innerHeight && (bounds.top < 0 || bounds.bottom > window.innerHeight)) {
+    target.scrollIntoView({ block: "nearest", inline: "nearest" })
+  }
 }
 
 export function DataTable<TData>({
@@ -269,6 +281,9 @@ export function DataTable<TData>({
   const internalTable: TanStackTable<TData> = useReactTable({
     data,
     columns: resolvedColumns,
+    ...(pageSizeConfig?.defaultPageSize && Number.isSafeInteger(pageSizeConfig.defaultPageSize) && pageSizeConfig.defaultPageSize > 0
+      ? { initialState: { pagination: { pageIndex: 0, pageSize: pageSizeConfig.defaultPageSize } } }
+      : {}),
     getCoreRowModel: getCoreRowModel(),
     ...(manualSorting
       ? { manualSorting: true as const }
@@ -319,6 +334,11 @@ export function DataTable<TData>({
   })
 
   const table = externalTable ?? internalTable
+  const rootRef = React.useRef<HTMLDivElement>(null)
+  const { pageIndex, pageSize } = table.getState().pagination
+  React.useLayoutEffect(() => {
+    revealTableControl(rootRef.current)
+  }, [loading, pageIndex, pageSize, rowCount])
 
   const contextValue: DataTableContextValue<TData> = {
     table,
@@ -337,12 +357,14 @@ export function DataTable<TData>({
   return (
     <DataTableProvider value={contextValue}>
       <div
+        ref={rootRef}
         data-slot="data-table"
+        onFocus={(event) => revealTableControl(event.currentTarget)}
         data-density={density}
         className={cn(
           "w-full min-w-0",
           framed &&
-            "overflow-clip rounded-[var(--hui-radius-3)] shadow-[var(--hui-shadow-soft)] border-[0.5px] border-[var(--hui-color-border-base-secondary)]",
+            "overflow-clip rounded-[var(--hui-radius-3)] shadow-[var(--hui-shadow-feather)] border-[0.5px] border-[var(--hui-color-border-base-secondary)]",
         )}
       >
         {children ?? (
@@ -350,7 +372,7 @@ export function DataTable<TData>({
             {(searchEnabled ||
               (filters && filters.length > 0) ||
               toolbarActions) && (
-              <DataTableToolbar className="flex-wrap gap-[var(--hui-space-2)] border-b-[0.5px] p-[var(--hui-space-3)]">
+              <DataTableToolbar className="flex-wrap gap-2 border-b border-[var(--hui-color-border-base-primary)] p-3">
                 {searchEnabled && (
                   <DataTableSearch
                     placeholder={searchConfig?.placeholder}
@@ -361,12 +383,30 @@ export function DataTable<TData>({
                 {filters && filters.length > 0 && (
                   <DataTableFilter facets={filters} />
                 )}
-                <DataTableViewOptions />
                 <div aria-hidden className="flex-1" />
+                <DataTableViewOptions />
                 {toolbarActions}
               </DataTableToolbar>
             )}
 
+            {!table.options.manualFiltering && !table.options.manualPagination &&
+              !loading && !error && (table.getState().globalFilter || table.getState().columnFilters.length > 0) && (
+              <div data-slot="data-table-results" className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--hui-color-border-base-primary)] px-3 py-1.5 text-xs tabular-nums text-[var(--hui-color-foreground-base-secondary)]">
+                <span role="status">
+                  {table.getFilteredRowModel().rows.length} of {table.getCoreRowModel().rows.length} rows
+                </span>
+                {table.getFilteredRowModel().rows.length > 0 && (
+                  <Button variant="ghost" size="xs" onClick={event => {
+                    const root = event.currentTarget.closest('[data-slot="data-table"]')
+                    table.setGlobalFilter("")
+                    table.setColumnFilters([])
+                    root?.querySelector<HTMLElement>('input[type="search"], [data-slot="data-table-toolbar"] button')?.focus()
+                  }}>
+                    Clear filters
+                  </Button>
+                )}
+              </div>
+            )}
             <DataTableContent />
 
             {(paginationEnabled || selectable) && (
@@ -599,7 +639,7 @@ export function DataTableContent({ className }: { className?: string }) {
           rows.map((row) => (
             <TableRow
               key={row.id}
-              className="hover:bg-[var(--hui-color-background-base-primary-hover)]"
+              className="motion-safe:transition-colors hover:bg-[var(--hui-color-background-base-primary-hover)] data-[state=selected]:bg-[var(--hui-color-background-neutral-secondary)]!"
               data-state={row.getIsSelected() ? "selected" : undefined}
             >
               {row.getVisibleCells().map((cell) => {
@@ -615,6 +655,7 @@ export function DataTableContent({ className }: { className?: string }) {
                       density === "compact" && "py-[var(--hui-space-2)]",
                       density === "comfortable" && "py-[var(--hui-space-4)]",
                       alignClass(meta.align),
+                      meta.align === "right" && "tabular-nums",
                     )}
                   >
                     {flexRender(cell.column.columnDef.cell, cell.getContext())}
@@ -637,7 +678,7 @@ export function DataTableFooter({
   return (
     <div
       data-slot="data-table-footer"
-      className={cn("flex items-center border-t-[0.5px] border-[var(--hui-color-border-base-primary)]", className)}
+      className={cn("flex items-center bg-[var(--hui-color-background-base-secondary)] border-t-[0.5px] border-[var(--hui-color-border-base-primary)]", className)}
       {...props}
     >
       {children}
@@ -669,7 +710,7 @@ export function DataTableSelectionSummary({
         className,
       )}
     >
-      <span>
+      <span role="status">
         {selectedCount} {selectedCount === 1 ? "row" : "rows"} selected
       </span>
       <Button

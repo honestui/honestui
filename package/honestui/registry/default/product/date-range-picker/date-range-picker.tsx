@@ -1,14 +1,16 @@
 "use client"
 
 import * as React from "react"
+import { Dialog } from "@base-ui/react/dialog"
 import {
-  eachDayOfInterval,
+  addDays,
   isBefore,
   isAfter,
   startOfDay,
 } from "date-fns"
 import type { Locale } from "date-fns"
 import {
+  ArrowRight as ArrowRightIcon,
   Calendar as CalendarIcon,
   X as CloseIcon,
 } from "honestui/icons"
@@ -37,6 +39,9 @@ export type { DateRange, DateRangePreset }
 export { getDateRangePresets }
 
 export interface DateRangePickerLabels extends DateRangeCalendarLabels {
+  calendarTitle?: string | undefined
+  startDate?: string | undefined
+  endDate?: string | undefined
   /** Accessible name for the trigger clear action. */
   clearAction: string
   /** Shown in the trigger while only the start date is picked. */
@@ -60,6 +65,9 @@ export interface DateRangePickerLabels extends DateRangeCalendarLabels {
 }
 
 const DEFAULT_LABELS: DateRangePickerLabels = {
+  calendarTitle: "Choose dates",
+  startDate: "Start date",
+  endDate: "End date",
   previousMonth: "Previous month",
   nextMonth: "Next month",
   todayLabel: (formatted) => `Today, ${formatted}`,
@@ -114,7 +122,7 @@ export interface DateRangePickerProps
   locale?: Locale | undefined
   /** Overrides the locale's first day of the week. */
   weekStartsOn?: 0 | 1 | 2 | 3 | 4 | 5 | 6 | undefined
-  /** Shows dates from adjacent months. */
+  /** Shows dates from adjacent months. Defaults to true for a single month only. */
   showOutsideDays?: boolean
   /** Optional quick ranges shown beside the calendar. */
   presets?: DateRangePreset[] | undefined
@@ -156,7 +164,7 @@ function DateRangePicker({
   numberOfMonths = 2,
   locale,
   weekStartsOn,
-  showOutsideDays = true,
+  showOutsideDays,
   presets,
   confirmMode = false,
   clearable = true,
@@ -189,6 +197,12 @@ function DateRangePicker({
   const [draftActive, setDraftActive] = React.useState(false)
   const [draftValue, setDraftValue] = React.useState<DateRange | undefined>(undefined)
 
+  // A parent can close a controlled picker without an onOpenChange event.
+  if (!isOpen && draftActive) {
+    setDraftActive(false)
+    setDraftValue(undefined)
+  }
+
   const [monthSync, setMonthSync] = React.useState<{ date: Date; nonce: number } | undefined>(
     undefined
   )
@@ -198,7 +212,12 @@ function DateRangePicker({
 
   const displayed: DateRange | undefined = draftActive ? draftValue : committed
 
-  const effectiveMonths = useEffectiveMonths(numberOfMonths)
+  const compact = useCompactCalendar()
+  const PickerRoot = compact ? Dialog.Root : Popover
+  const PickerTrigger = compact ? Dialog.Trigger : PopoverTrigger
+  const effectiveMonths = compact ? 1 : Number.isFinite(numberOfMonths) && numberOfMonths >= 1
+    ? Math.floor(numberOfMonths)
+    : 2
 
   const setOpen = React.useCallback(
     (next: boolean) => {
@@ -270,10 +289,18 @@ function DateRangePicker({
       if (!range.from || !range.to) {
         return false
       }
-      const days = eachDayOfInterval({ start: startOfDay(range.from), end: startOfDay(range.to) })
-      return days.some((day) => !isAvailable(day))
+      const first = startOfDay(range.from)
+      const last = startOfDay(range.to)
+      if (!isAvailable(first) || !isAvailable(last)) return true
+      if (!isDateDisabled) return false
+
+      // Advance by calendar day, including across daylight-saving transitions.
+      for (let date = addDays(first, 1); date < last; date = addDays(date, 1)) {
+        if (isDateDisabled(date)) return true
+      }
+      return false
     },
-    [isAvailable]
+    [isAvailable, isDateDisabled]
   )
 
   const handleDaySelect = React.useCallback(
@@ -298,7 +325,6 @@ function DateRangePicker({
 
       setDraftActive(true)
       setDraftValue(next)
-      setMonthSync((current) => ({ date: next.from ?? day, nonce: (current?.nonce ?? 0) + 1 }))
 
       if (isRangeComplete(next)) {
         announceSelection(next)
@@ -375,19 +401,19 @@ function DateRangePicker({
 
   return (
     <div data-slot="date-range-picker-root" className="relative inline-flex w-full">
-      <Popover open={isOpen} onOpenChange={setOpen}>
-        <PopoverTrigger
+      <PickerRoot open={isOpen} onOpenChange={setOpen}>
+        <PickerTrigger
           ref={triggerRef}
           render={
             <Button
               data-slot="date-range-trigger"
               data-size="default"
               data-open={isOpen || undefined}
-              variant="link"
+              variant="ghost"
               className={cn(
                 triggerClassNames({ invalid }),
                 "justify-start px-[var(--hui-field-padding-inline,var(--hui-space-3))]",
-                canClear && committed && "pe-[var(--hui-space-9)]",
+                canClear && committed && "pe-[var(--hui-space-9)] pointer-coarse:pe-[46px]",
                 className
               )}
               disabled={disabled}
@@ -404,18 +430,18 @@ function DateRangePicker({
             className={cn(
               "truncate",
               !displayed &&
-                "text-[var(--hui-color-foreground-base-tertiary)]"
+                "text-[var(--hui-color-foreground-base-secondary)]"
             )}
           >
             {triggerText}
           </span>
-        </PopoverTrigger>
+        </PickerTrigger>
 
         {canClear && committed !== undefined && (
           <Button
             type="button"
             size="icon-sm"
-            variant="link"
+            variant="ghost"
             aria-label={labels.clearAction}
             disabled={disabled}
             onClick={(event) => {
@@ -427,18 +453,17 @@ function DateRangePicker({
               // The button goes away with the value, so focus moves to the trigger.
               triggerRef.current?.focus()
             }}
-            className="absolute end-[var(--hui-space-2)] top-1/2 z-10 -translate-y-1/2 rounded-full opacity-72 transition-opacity hover:opacity-100"
+            className="absolute end-[var(--hui-space-2)] pointer-coarse:end-0 pointer-coarse:after:hidden pointer-coarse:size-[44px] top-1/2 z-10 -translate-y-1/2 rounded-full opacity-72 transition-opacity hover:opacity-100"
           >
             <CloseIcon />
           </Button>
         )}
 
-        <PopoverContent
-          align="start"
-          sideOffset={6}
-          className="max-w-[calc(100vw_-_var(--hui-space-8))] p-0! [font-size:var(--hui-font-size-small)]"
-        >
-          <div className="flex flex-col min-[52rem]:flex-row">
+        <CalendarSurface compact={compact} labels={labels} showFooter={showFooter}>
+          <div
+            data-slot="date-range-body"
+            className={cn("flex min-h-0 overflow-auto overscroll-contain", compact && "flex-col")}
+          >
             {presets && presets.length > 0 && (
               <DateRangePresets
                 presets={presets}
@@ -447,12 +472,18 @@ function DateRangePicker({
                 isRangeDisabled={spansUnavailableDay}
                 ariaLabel={labels.presetsGroup}
                 disabled={disabled}
-                className="flex-row gap-x-(--hui-space-1) overflow-x-auto border-b-[0.5px] border-[var(--hui-color-border-base-primary)] p-(--hui-space-3) min-[52rem]:w-40 min-[52rem]:shrink-0 min-[52rem]:flex-col min-[52rem]:overflow-visible min-[52rem]:border-e-[0.5px] min-[52rem]:border-b-0"
+                className={cn(
+                  "shrink-0 border-[var(--hui-color-border-base-primary)]",
+                  compact
+                    ? "grid! grid-cols-[repeat(auto-fit,minmax(min(6.25rem,100%),1fr))] gap-1 border-b p-2 max-h-36 overflow-y-auto [&>button]:justify-center [&>button]:px-1 [&>button]:gap-1 [&>button]:text-xs [&>button]:bg-[var(--hui-color-background-base-secondary)]"
+                    : "w-[152px] gap-1 border-e p-[12px]"
+                )}
               />
             )}
 
-            <div className="flex-1 p-(--hui-space-4)">
+            <div className={cn("min-w-0 shrink-0", compact ? "p-3" : "px-[20px] pt-3 pb-4")}>
               <DateRangeCalendar
+                autoFocus={false}
                 selected={draftActive ? draftValue : committed}
                 onDaySelect={handleDaySelect}
                 minDate={minDate}
@@ -461,7 +492,7 @@ function DateRangePicker({
                 numberOfMonths={effectiveMonths}
                 locale={locale}
                 weekStartsOn={weekStartsOn}
-                showOutsideDays={showOutsideDays}
+                showOutsideDays={showOutsideDays ?? effectiveMonths === 1}
                 monthSync={monthSync}
                 labels={labels}
               />
@@ -471,25 +502,54 @@ function DateRangePicker({
           {showFooter && (
             <div
               data-slot="date-range-footer"
-              className="flex items-center justify-between gap-(--hui-space-3) border-t-[0.5px] border-[var(--hui-color-border-base-primary)] bg-[var(--hui-color-background-base-secondary)] px-(--hui-space-4) py-(--hui-space-3)"
+              className="flex shrink-0 flex-wrap items-center gap-x-3 gap-y-2 border-t border-[var(--hui-color-border-base-primary)] px-4 py-3 pointer-coarse:[&_button]:after:hidden pointer-coarse:[&_button]:min-h-[40px]"
             >
-              <div className="flex min-w-0 items-center gap-(--hui-space-3)">
-                {canClear ? (
-                  <Button type="button" variant="link" size="sm" className="text-[var(--hui-color-foreground-base-secondary)] hover:text-[var(--hui-color-foreground-base-primary)]" onClick={handleClear}>
+              <div className={cn("flex flex-wrap items-center gap-x-3 gap-y-1 text-xs tabular-nums", compact && "w-full justify-between")}>
+                <dl data-slot="date-range-endpoints" className="m-0 flex flex-wrap items-center gap-2">
+                  {(["from", "to"] as const).map((endpoint) => {
+                    const date = pending?.[endpoint]
+                    const active = !date && (endpoint === "from" || !!pending?.from)
+                    return (
+                      <div key={endpoint} data-active={active ? "" : undefined} className="flex items-center gap-2">
+                        <dt className={date ? "sr-only" : "text-[var(--hui-color-foreground-base-secondary)]"}>
+                          {endpoint === "from" ? labels.startDate : labels.endDate}
+                        </dt>
+                        <dd className={date ? "m-0 font-medium" : "sr-only"}>
+                          {date ? formatDateLabel(date, locale) : "—"}
+                        </dd>
+                        {endpoint === "from" && (
+                          <ArrowRightIcon aria-hidden className="size-3.5 text-[var(--hui-color-foreground-base-secondary)] rtl:rotate-180" />
+                        )}
+                      </div>
+                    )
+                  })}
+                </dl>
+                {isRangeComplete(pending) && (
+                  <span className="text-[var(--hui-color-foreground-base-secondary)] md:border-s md:border-[var(--hui-color-border-base-primary)] md:ps-3">
+                    {describeRangeLength(pending, labels)}
+                  </span>
+                )}
+              </div>
+              <div className={cn("ms-auto flex items-center gap-2 [&_button]:min-h-[32px]", compact && "w-full")}>
+                {canClear && (
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="sm"
+                    className="me-auto text-[var(--hui-color-foreground-base-secondary)]"
+                    disabled={!pending?.from}
+                    onClick={handleClear}
+                  >
                     {labels.clear}
                   </Button>
-                ) : null}
-                <span className="truncate text-[var(--hui-color-foreground-base-secondary)] tabular-nums [font-size:var(--hui-font-size-small)]">
-                  {describeRangeLength(pending, labels)}
-                </span>
-              </div>
-              <div className="flex shrink-0 items-center gap-(--hui-space-2)">
-                <Button type="button" variant="outline" size="sm" className="shadow-none" onClick={() => setOpen(false)}>
+                )}
+                <Button type="button" variant="outline" size="sm" className="ms-auto min-w-16 shadow-none" onClick={() => setOpen(false)}>
                   {labels.cancel}
                 </Button>
                 <Button
                   type="button"
                   size="sm"
+                  className="min-w-16"
                   disabled={!canApply}
                   onClick={() => {
                     if (!canApply) {
@@ -504,12 +564,11 @@ function DateRangePicker({
               </div>
             </div>
           )}
-        </PopoverContent>
-      </Popover>
-
-      <p role="status" aria-live="polite" className="sr-only">
-        {announcement}
-      </p>
+          <p role="status" aria-live="polite" className="sr-only">
+            {announcement}
+          </p>
+        </CalendarSurface>
+      </PickerRoot>
     </div>
   )
 }
@@ -533,19 +592,74 @@ function triggerClassNames({ invalid }: TriggerStyleInput): string {
   return cn(
     // Sized and typeset like Input and Select, so the trigger lines up with them
     // in a form row.
-    "inline-flex h-[var(--hui-density-control-height,36px)] w-full min-w-0 items-center gap-[var(--hui-space-3)] rounded-[var(--hui-radius-2)] border-[0.5px] bg-[var(--hui-color-background-field,var(--hui-color-background-base-primary))] text-left text-[var(--hui-color-foreground-base-primary)] shadow-[var(--hui-shadow-feather)] [font-size:var(--hui-font-size-control,13px)] [font-weight:var(--hui-font-weight-regular)] [letter-spacing:var(--hui-letter-spacing-control,-0.003em)] [transition:var(--hui-transition-interactive)]",
+    "inline-flex h-[var(--hui-density-control-height,36px)] pointer-coarse:min-h-[44px] pointer-coarse:after:hidden w-full min-w-0 items-center gap-[var(--hui-space-3)] rounded-[var(--hui-radius-2)] border-[0.5px] bg-[var(--hui-color-background-base-primary)]! text-start text-[var(--hui-color-foreground-base-primary)] shadow-none [font-size:var(--hui-font-size-control,13px)] [font-weight:var(--hui-font-weight-regular)] [letter-spacing:var(--hui-letter-spacing-control,-0.003em)] [transition:var(--hui-transition-interactive)]",
     invalid
       ? "border-[var(--hui-color-border-danger-emphasis)]"
-      : "border-[var(--hui-color-border-field,var(--hui-color-border-base-tertiary))]"
+      : "border-[var(--hui-color-border-base-secondary)]! data-open:border-[var(--hui-color-foreground-base-secondary)]!"
   )
 }
 
-/**
- * Keeps one calendar on phones and the requested count elsewhere. Media
- * queries alone cannot change how many months DayPicker renders.
- */
-function useEffectiveMonths(requested: number): number {
-  const query = "(max-width: 47.99rem)"
+function CalendarSurface({
+  compact,
+  labels,
+  showFooter,
+  children,
+}: {
+  compact: boolean
+  labels: DateRangePickerLabels
+  showFooter: boolean
+  children: React.ReactNode
+}) {
+  const popupRef = React.useRef<HTMLDivElement>(null)
+  // Focus after positioning. Focusing a day during mount can scroll the page to its top.
+  const initialFocus = () =>
+    popupRef.current?.querySelector<HTMLButtonElement>('td > button[tabindex="0"]') ?? true
+
+  if (!compact) {
+    return (
+      <PopoverContent
+        sticky
+        ref={popupRef}
+        initialFocus={initialFocus}
+        aria-label={labels.calendarTitle}
+        align="start"
+        sideOffset={8}
+        className="flex max-h-[min(90dvh,var(--available-height,90dvh))] max-w-[calc(100vw_-_var(--hui-space-6))] flex-col overflow-hidden rounded-[var(--hui-radius-4)] p-0! [font-size:var(--hui-font-size-small)]"
+      >
+        {children}
+      </PopoverContent>
+    )
+  }
+
+  return (
+    <Dialog.Portal>
+      <Dialog.Backdrop className="fixed inset-0 z-[var(--hui-z-index-portal)] bg-[var(--hui-color-overlay-black-a5)]" />
+      <Dialog.Popup
+        ref={popupRef}
+        initialFocus={initialFocus}
+        data-slot="date-range-dialog"
+        className="fixed start-1/2 top-1/2 z-[var(--hui-z-index-portal)] flex max-h-[calc(100dvh-1.5rem)] w-[min(24rem,calc(100vw-1.5rem))] -translate-x-1/2 -translate-y-1/2 flex-col overflow-hidden rounded-[var(--hui-radius-4)] border border-[var(--hui-color-border-base-primary)] bg-[var(--hui-color-background-panel)] text-[var(--hui-color-foreground-base-primary)] shadow-[var(--hui-shadow-soft)] outline-none rtl:translate-x-1/2 [font-size:var(--hui-font-size-small)]"
+      >
+        <Dialog.Title className={showFooter ? "sr-only" : "m-0 flex min-h-11 items-center px-4 text-sm font-semibold"}>
+          {labels.calendarTitle}
+        </Dialog.Title>
+        {!showFooter && (
+          <Dialog.Close
+            aria-label={labels.cancel}
+            className="absolute end-0 top-0 grid size-11 cursor-pointer place-items-center rounded-[var(--hui-radius-2)] hover:bg-[var(--hui-color-background-base-secondary)]"
+          >
+            <CloseIcon className="size-4" aria-hidden />
+          </Dialog.Close>
+        )}
+        {children}
+      </Dialog.Popup>
+    </Dialog.Portal>
+  )
+}
+
+// Short and narrow viewports need the whole available height for the calendar.
+function useCompactCalendar(): boolean {
+  const query = "(max-width: 47.99rem), (max-height: 30rem)"
   const subscribeNarrow = React.useCallback(
     (onStoreChange: () => void) => {
       const mediaQueryList = window.matchMedia(query)
@@ -559,11 +673,7 @@ function useEffectiveMonths(requested: number): number {
   const getServerSnapshot = React.useCallback(() => false, [])
   const getSnapshot = React.useCallback(() => window.matchMedia(query).matches, [])
 
-  const narrow = React.useSyncExternalStore(subscribeNarrow, getSnapshot, getServerSnapshot)
-  if (!Number.isFinite(requested) || requested < 1) {
-    return 2
-  }
-  return narrow ? Math.min(requested, 1) : requested
+  return React.useSyncExternalStore(subscribeNarrow, getSnapshot, getServerSnapshot)
 }
 
 // Re-exported for consumers composing their own surface around the calendar.

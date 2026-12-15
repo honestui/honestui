@@ -2,6 +2,7 @@
 
 import * as React from "react"
 
+import { Check } from "honestui/icons"
 import { Button } from "@/registry/default/ui/button"
 import { ColorPicker } from "@/registry/default/ui/color-picker"
 import {
@@ -62,9 +63,11 @@ export default function ColorPickerPopover() {
                 aria-label={preset.name}
                 aria-pressed={preset.value === color}
                 onClick={() => setColor(preset.value)}
-                className="size-7 cursor-pointer rounded-full border outline-none focus-visible:[outline:var(--hui-focus-ring)] focus-visible:outline-offset-2 aria-pressed:ring-2 aria-pressed:ring-foreground aria-pressed:ring-offset-2 aria-pressed:ring-offset-background"
+                className="grid size-7 cursor-pointer place-items-center rounded-full border outline-none focus-visible:[outline:var(--hui-focus-ring)] focus-visible:outline-offset-2"
                 style={{ backgroundColor: preset.value }}
-              />
+              >
+                {preset.value === color && <Check aria-hidden className="size-4 text-white" />}
+              </button>
             ))}
           </div>
         </PopoverPopup>

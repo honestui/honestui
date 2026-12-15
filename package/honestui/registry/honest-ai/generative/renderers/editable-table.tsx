@@ -7,12 +7,25 @@ import {
 import { Button } from "@/registry/default/ui/button";
 import { Input } from "@/registry/default/ui/input";
 import {
+  Select,
+  SelectItem,
+  SelectPopup,
+  SelectTrigger,
+  SelectValue,
+} from "@/registry/default/ui/select";
+import {
   useStateField,
   useIsStreaming,
   useTriggerAction,
   useFormName,
 } from "../runtime/react";
 import { ChatBusyContext, array, record, text, type Props } from "./shared";
+function optionItems(column: Props) {
+  return array(column.options)
+    .map(record)
+    .map((option) => ({ label: text(option.label), value: text(option.value) }));
+}
+
 export function GeneratedEditableTable({ props }: { props: Props }) {
   const busy = React.useContext(ChatBusyContext);
   const field = useStateField<unknown>(text(props.name));
@@ -38,28 +51,22 @@ export function GeneratedEditableTable({ props }: { props: Props }) {
     editable: !streaming,
     edit: ({ value, onChange, onCommit }) =>
       column.type === "select" ? (
-        <select
-          autoFocus
-          onKeyDown={(event) => {
-            if (event.key === "Enter") {
-              event.preventDefault();
-              onCommit();
-            }
-          }}
-          aria-label={text(column.header)}
+        <Select
+          items={optionItems(column)}
           value={text(value)}
-          onChange={(event) => onChange(event.target.value)}
-          // Drawn like the text field beside it, not the browser's default.
-          className="h-[var(--hui-control-height-sm,var(--hui-space-8))] w-full min-w-0 rounded-[var(--hui-radius-2)] border-[0.5px] border-[var(--hui-color-border-field,var(--hui-color-border-base-tertiary))] bg-[var(--hui-color-background-field,var(--hui-color-background-base-primary))] px-2 text-[13px] text-[var(--hui-color-foreground-base-primary)] outline-none focus-visible:border-[var(--hui-color-border-accent-emphasis)] focus-visible:shadow-[var(--hui-focus-ring-field)]"
+          onValueChange={(next) => next && onCommit(next)}
         >
-          {array(column.options)
-            .map(record)
-            .map((option) => (
-              <option key={text(option.value)} value={text(option.value)}>
-                {text(option.label)}
-              </option>
+          <SelectTrigger size="sm" aria-label={text(column.header)} className="w-full min-w-0" autoFocus>
+            <SelectValue />
+          </SelectTrigger>
+          <SelectPopup>
+            {optionItems(column).map((option) => (
+              <SelectItem key={option.value} value={option.value}>
+                {option.label}
+              </SelectItem>
             ))}
-        </select>
+          </SelectPopup>
+        </Select>
       ) : (
         <Input
           size="sm"

@@ -135,6 +135,34 @@ test("a vertical navigation menu stacks its items", async ({ page, bundle }) => 
   await expect(page.locator('[data-slot="navigation-menu-list"]')).toHaveCSS("flex-direction", "column")
 })
 
+test("custom kanban keeps the pickup offset, moves to empty columns and preserves controlled fields", async ({ page, bundle }) => {
+  await open(page, bundle, "customKanban")
+  const press = page.getByRole("group", { name: "Print" })
+  const ship = page.getByRole("group", { name: "Shipping" })
+  await press.getByText("Add copy").first().click()
+  await expect(page.getByRole("dialog")).toHaveCount(0)
+  await expect(press.getByText("Poster · 41")).toBeVisible()
+  const poster = page.locator(".kanban-list__card").filter({ hasText: "Poster" })
+  const box = (await poster.boundingBox())!
+  const empty = (await ship.getByText("Ready for Shipping").boundingBox())!
+  const x = empty.x + 15, y = empty.y + 10
+  await page.mouse.move(box.x + 20, box.y + 14)
+  await page.mouse.down()
+  await page.mouse.move(x, y, { steps: 8 })
+  const lifted = (await poster.boundingBox())!
+  expect(Math.abs(lifted.x - x + 20)).toBeLessThan(1)
+  expect(Math.abs(lifted.y - y + 14)).toBeLessThan(1)
+  expect(lifted.width).toBe(box.width)
+  await page.mouse.up()
+  await expect(ship.getByText("Poster · 41")).toBeVisible()
+  await expect(press.getByText("Print (1)")).toBeVisible()
+  await expect(page.getByText("56 copies")).toBeVisible()
+  await ship.getByRole("button", { name: "Add to Shipping" }).click()
+  await expect(ship.getByText("Flyer · 1")).toBeVisible()
+  await expect(page.getByRole("dialog")).toHaveCount(0)
+  expect(pageErrors).toEqual([])
+})
+
 test("kanban lists have their own ids, follow RTL, and put a cancelled card back", async ({ page, bundle }) => {
   await open(page, bundle, "kanban")
   const ids = await page.locator("[id]").evaluateAll((nodes) => nodes.map((node) => node.id))
@@ -148,6 +176,7 @@ test("kanban lists have their own ids, follow RTL, and put a cancelled card back
   await page.keyboard.press("ArrowLeft")
   expect(await moves()).toEqual(["called"])
 
+  await card("Second").scrollIntoViewIfNeeded()
   const box = (await card("Second").boundingBox())!
   await page.mouse.move(box.x + 20, box.y + 20)
   await page.mouse.down()
@@ -156,6 +185,30 @@ test("kanban lists have their own ids, follow RTL, and put a cancelled card back
   await expect(page.getByRole("region", { name: "Second" }).getByText("Ava Rodriguez returned to To call.")).toBeAttached()
   await page.mouse.up()
   expect(await moves()).toEqual(["called"])
+})
+
+test("kanban navigation, lead details and layouts share the same order", async ({ page, bundle }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" })
+  await open(page, bundle, "kanban")
+  const board = page.getByRole("region", { name: "Second" })
+  const button = (name: string | RegExp) => board.getByRole("button", { name })
+  const stage = (name: string) => board.getByRole("group", { name, exact: true })
+  await board.scrollIntoViewIfNeeded()
+  await expect(stage("Trial booked")).toBeInViewport({ ratio: 0.99 })
+  await button("Scroll right").click()
+  await expect(stage("Signed")).toBeInViewport({ ratio: 0.99 })
+  await button("Scroll left").click()
+  await button(/^Ava/).click()
+  const details = board.getByRole("dialog", { name: "Ava Rodriguez" })
+  await expect(details).toContainText("Northstar")
+  await details.getByRole("button", { name: "Called", exact: true }).click()
+  await expect(details).toBeHidden()
+  await expect(button(/^Ava Rodriguez, Called/)).toBeFocused()
+  await button("List view").click()
+  await expect(stage("Called").getByRole("button").last()).toHaveAccessibleName(/^Ava/)
+  await button("Board view").click()
+  await expect(stage("To call").getByRole("button")).toHaveCount(2)
+  await expect(stage("Called").getByRole("button")).toHaveCount(4)
 })
 
 test("disabled toolbar buttons, pressed toggles, and accordion triggers look disabled", async ({ page, bundle }) => {

@@ -48,6 +48,7 @@ export default function DataTableDensityExample() {
       >
         {densities.map((value) => (
           <Button
+            className="pointer-coarse:min-h-[44px] pointer-coarse:after:hidden"
             key={value}
             variant={density === value ? "secondary" : "ghost"}
             size="sm"

@@ -1,5 +1,7 @@
 "use client"
 
+import * as React from "react"
+
 import {
   Copy as CopyIcon,
   Download as DownloadIcon,
@@ -20,8 +22,8 @@ const widths = [
   { name: "Narrow", width: 180 },
 ]
 
-/** The same actions in three containers. They do nothing in this preview. */
 export default function OverflowToolbarWidths() {
+  const [selection, setSelection] = React.useState("")
   return (
     <div className="flex w-full max-w-xl min-w-0 flex-col gap-[var(--hui-space-5)]">
       {widths.map(({ name, width }) => (
@@ -34,22 +36,26 @@ export default function OverflowToolbarWidths() {
               <OverflowToolbarItem
                 priority="always"
                 label="Share"
+                onSelect={() => setSelection(`${name} · Share`)}
                 icon={<ShareIcon aria-hidden="true" />}
               />
               <OverflowToolbarGroup label="Export">
                 <OverflowToolbarItem
                   priority={3}
                   label="Download"
+                  onSelect={() => setSelection(`${name} · Download`)}
                   icon={<DownloadIcon aria-hidden="true" />}
                 />
                 <OverflowToolbarItem
                   priority={2}
                   label="Copy link"
+                  onSelect={() => setSelection(`${name} · Copy link`)}
                   icon={<CopyIcon aria-hidden="true" />}
                 />
                 <OverflowToolbarItem
                   priority={1}
                   label="Print"
+                  onSelect={() => setSelection(`${name} · Print`)}
                   icon={<PrinterIcon aria-hidden="true" />}
                 />
               </OverflowToolbarGroup>
@@ -58,6 +64,9 @@ export default function OverflowToolbarWidths() {
           </div>
         </div>
       ))}
+      <p role="status" className="m-0 min-h-5 text-xs text-[var(--hui-color-foreground-base-secondary)]">
+        {selection ? `Selected ${selection}` : "Choose an action in any width."}
+      </p>
     </div>
   )
 }

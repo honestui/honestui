@@ -62,6 +62,17 @@ test.describe("Filter Bar docs previews", () => {
     await expect(chipsRow(page, 0)).toBeVisible()
   })
 
+  test("results follow filters and clearing restores the complete list", async ({ page }) => {
+    await openDocs(page)
+    const demo = page.locator('[data-component-preview="filter-bar-demo"]')
+    const results = demo.getByRole("list", { name: "Matching orders" })
+    await expect(results.getByRole("listitem")).toHaveCount(3)
+    await expect(demo.getByRole("status")).toHaveText("3 of 12 orders")
+    await demo.getByRole("button", { name: "Clear all" }).click()
+    await expect(results.getByRole("listitem")).toHaveCount(12)
+    await expect(demo.getByRole("status")).toHaveText("12 of 12 orders")
+  })
+
   test("trigger opens the panel and Escape closes it", async ({ page }) => {
     await openDocs(page)
 
@@ -88,12 +99,41 @@ test.describe("Filter Bar docs previews", () => {
     const panel = page.locator('[data-slot="filter-bar-panel"]')
     await expect(panel).toBeVisible()
 
+    // A visible popover may still be fading in, even with reduced motion.
+    // Measure the settled foreground and background, at full opacity.
+    await expect(page.locator('[data-slot="popover-content"]:has([data-slot="filter-bar-panel"])'))
+      .toHaveCSS("opacity", "1")
+
     const results = await new AxeBuilder({ page })
       .include('[data-slot="filter-bar-panel"]')
       .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"])
       .analyze()
 
     expect(results.violations).toEqual([])
+  })
+
+  test("the shorter list shares a column with the date filter while the amount spans both", async ({ page }) => {
+    await page.goto(docsPage)
+    await trigger(page, 0).click()
+    const panel = page.locator('[data-slot="filter-bar-panel"]')
+    const group = (key: string) => panel.locator(`[data-filter-key="${key}"]`)
+    await expect(group("amount")).toBeVisible()
+    const layout = () => panel.evaluate((el) =>
+      Array.from(el.querySelectorAll<HTMLElement>("section[data-filter-key]"), (group) => [
+        group.offsetLeft, group.offsetTop, group.offsetWidth, group.offsetHeight,
+      ])
+    )
+    const before = await layout()
+    const [status, category, created, amount] = before
+    expect(created[0]).toBe(status[0])
+    expect(created[1] - (status[1] + status[3])).toBeLessThanOrEqual(20)
+    expect(created[1]).toBeLessThan(category[1] + category[3])
+    expect(amount[2]).toBeGreaterThan(status[2] + category[2])
+    await panel.getByRole("searchbox").fill("support")
+    await expect(group("category").locator('[data-slot="filter-bar-option-row"]')).toHaveCount(2)
+    const after = await layout()
+    expect(after[2]).toEqual(created)
+    expect(after[3]).toEqual(amount)
   })
 
   test("operator dropdown and value control share one aligned row", async ({ page }) => {
@@ -120,6 +160,24 @@ test.describe("Filter Bar docs previews", () => {
     await expect(rule).toContainText("Equals")
     expect(ruleBounds?.y).toBe(valueBounds?.y)
     expect(ruleBounds?.height).toBe(valueBounds?.height)
+  })
+
+  test("chip hover stays on the surface and the remove action has its own feedback", async ({ page }) => {
+    await openDocs(page)
+    const row = chipsRow(page, 0)
+    const chip = row.locator('[data-slot="filter-bar-chip"]:visible').first()
+    const open = chip.locator('[data-slot="filter-bar-chip-open"]')
+    const remove = chip.locator('[data-slot="filter-bar-chip-remove"]')
+    await expect(row.locator("[title]")).toHaveCount(0)
+    await page.mouse.move(0, 0)
+    const background = (element: typeof chip) => element.evaluate((node) => getComputedStyle(node).backgroundColor)
+    const rest = await background(chip)
+    await open.hover()
+    await expect.poll(() => background(chip)).not.toBe(rest)
+    await expect(open).toHaveCSS("background-color", "rgba(0, 0, 0, 0)")
+    const idleRemove = await background(remove)
+    await remove.hover()
+    await expect.poll(() => background(remove)).not.toBe(idleRemove)
   })
 
   test("chip remove button clears its filter from the bar", async ({ page }) => {
@@ -156,6 +214,17 @@ test.describe("Filter Bar docs previews", () => {
     await expect(
       firstRow.locator('[data-slot="filter-bar-chip-open"]').first()
     ).toBeFocused()
+  })
+
+  test("Delete removes a focused chip and keeps the next one reachable", async ({ page }) => {
+    await openDocs(page)
+    const bar = chipsRow(page, 0)
+    const chip = bar.locator('[data-slot="filter-bar-chip-open"]:visible').first()
+    await chip.scrollIntoViewIfNeeded()
+    const label = await chip.innerText()
+    await chip.press("Delete")
+    await expect(chip).not.toHaveText(label)
+    await expect(chip).toBeFocused()
   })
 
   test("chip actions meet the 24 pixel minimum target size", async ({ page }) => {

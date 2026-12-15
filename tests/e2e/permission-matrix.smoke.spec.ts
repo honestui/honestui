@@ -72,8 +72,13 @@ test.describe("Permission Matrix", () => {
     await page.keyboard.press("Space")
     await expect(cell("Create projects", "Viewer")).toHaveText("Allowed, changed")
     await expect(status).toHaveText("3 unsaved changes")
+    const review = page.locator('[data-slot="permission-matrix-review"]').first()
+    await review.locator("summary").click()
+    await expect(review.locator("li")).toHaveCount(3)
+    await expect(review.locator("li").filter({hasText: "Editor"})).toContainText("Delete projects")
 
-    await page.getByRole("button", { name: "Discard" }).click()
+    await page.getByRole("button", { name: "Discard" }).press("Enter")
+    await expect(status).toBeFocused()
     await expect(status).toHaveText("No unsaved changes")
     await expect(cell("Delete projects", "Editor")).toHaveText("Denied, inherited from Viewer on Delete projects")
   })
@@ -137,4 +142,20 @@ test("keyboard navigation keeps the focused permission clear of sticky headings"
       return box.left >= corner.right - 1 && box.top >= corner.bottom - 1
     })).toBe(true)
   }
+})
+
+test.describe("Permission Matrix on touch screens", () => {
+  test.use({ hasTouch: true, viewport: { width: 430, height: 932 } })
+
+  test("enlarged text keeps Review changes separate from Save", async ({ page }) => {
+    await page.goto(docsPage)
+    await page.addStyleTag({ content: "html { font-size: 150% !important }" })
+    const { grid, cell, status } = matrix(page)
+    await mountPreview(page, grid)
+    await cell("Delete projects", "Editor").tap()
+    const review = page.locator('[data-slot="permission-matrix-review"]').first()
+    await review.locator("summary").tap()
+    await expect(review.getByRole("listitem")).toHaveCount(1)
+    await expect(status).toHaveText("1 unsaved change")
+  })
 })

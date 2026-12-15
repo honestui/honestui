@@ -1,5 +1,7 @@
 "use client"
 
+import * as React from "react"
+
 import { PasteTableSampleButton } from "@/registry/default/examples/paste-table-sample-button"
 import {
   PasteTable,
@@ -19,6 +21,7 @@ const sampleRows = [
 ]
 
 export default function PasteTableLimit() {
+  const [count, setCount] = React.useState(0)
   return (
     <div className="flex w-full max-w-xl min-w-0 flex-col gap-[var(--hui-space-4)]">
       <PasteTableSampleButton
@@ -30,8 +33,11 @@ export default function PasteTableLimit() {
         aria-label="Invite teammates"
         columns={columns}
         maxRows={2}
-        onImport={() => {}}
+        onImport={(rows) => setCount(rows.length)}
       />
+      <p role="status" className="m-0 text-xs text-[var(--hui-color-foreground-base-secondary)]">
+        {count > 0 && `Imported ${count} ${count === 1 ? "row" : "rows"} in this preview.`}
+      </p>
     </div>
   )
 }

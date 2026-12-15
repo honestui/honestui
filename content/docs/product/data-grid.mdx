@@ -3,7 +3,9 @@ title: Data Grid
 description: Work with large datasets using filters, selection, column controls, editing, and server-managed state.
 ---
 
-<ComponentPreview name="data-grid-demo" previewClassName="h-auto" />
+<ComponentPreview name="data-grid-demo" previewClassName="h-auto max-h-none" />
+
+With keyboard navigation enabled, Page Up and Page Down move by the visible rows in the same column. F2 starts editing an editable cell. Control or Command with Home or End moves to the first or last cell of the current page.
 
 ## Overview
 
@@ -101,7 +103,7 @@ Columns are TanStack Table definitions plus the [column options](#column-options
 
 `filters` adds the filter builder. `inlineFilters` adds a row under the headers, which suits columns people filter often. Each column's `filter.type` chooses its input and conditions.
 
-<ComponentPreview name="data-grid-filters" previewClassName="h-auto" />
+<ComponentPreview name="data-grid-filters" previewClassName="h-auto max-h-none" />
 
 ### Selection and bulk actions
 
@@ -111,7 +113,7 @@ Put bulk actions inside `DataGrid.SelectionStatus`. The header checkbox selects 
 
 ### Column controls
 
-Drag a right edge to resize and a header to reorder. The column menu has Move, Pin, and Hide for people who do not drag.
+Drag a column edge to resize it. Drag a header to the marked position or use Move in its menu. Move skips hidden and fixed columns. Pinned columns move within their own group. Unpin a column to move it back into the scrolling area.
 
 <ComponentPreview name="data-grid-columns" previewClassName="h-auto" />
 

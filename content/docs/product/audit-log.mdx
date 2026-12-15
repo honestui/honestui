@@ -172,8 +172,9 @@ Accepts native section props beyond those listed.
 | `now` | `Date \| number` | Current minute | The time relative times count from. |
 | `locale` | `string` | The browser's | Formats dates and times. |
 | `timeZone` | `string` | The viewer's | Groups days and formats times in this zone. |
+| `searchable` | `boolean` | `false` | Search the loaded actors, actions, targets, categories and field names. Raw values and details stay out of search. |
 | `filterable` | `boolean` | `false` | Shows the people and activity filters. |
-| `filter` | `AuditLogFilter` | None | Controlled filter, `{ actor?, category? }`. `actor` is an actor id, or the name when there is no id. |
+| `filter` | `AuditLogFilter` | None | Controlled filter, `{ actor?, category?, query? }`. `actor` is an actor id, or the name when there is no id. |
 | `defaultFilter` | `AuditLogFilter` | `{}` | Initial filter when uncontrolled. |
 | `onFilterChange` | `(filter) => void` | None | Runs when a filter changes. |
 | `hasMore` | `boolean` | `false` | Shows Load older activity. Needs `onLoadMore`. |

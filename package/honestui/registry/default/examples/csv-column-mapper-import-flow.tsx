@@ -105,7 +105,7 @@ export default function CsvColumnMapperImportFlow() {
               Any column names work. You will match them to fields next.
             </p>
           </div>
-          <div className="flex flex-wrap justify-center gap-[var(--hui-space-2)]">
+          <div className="flex flex-wrap justify-center gap-[var(--hui-space-2)] pointer-coarse:[&>button]:min-h-[44px] pointer-coarse:[&>button]:after:hidden">
             <Button size="sm" variant="outline" onClick={() => fileInputRef.current?.click()}>
               Choose CSV file
             </Button>

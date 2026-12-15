@@ -1,7 +1,7 @@
 "use client"
 
 import * as React from "react"
-import { Plus as PlusIcon, Trash2 as TrashIcon, X as CloseIcon } from "honestui/icons"
+import { Copy as CopyIcon, Plus as PlusIcon, Trash2 as TrashIcon, X as CloseIcon } from "honestui/icons"
 
 import { cn } from "@/lib/utils"
 import { Button } from "@/registry/default/ui/button"
@@ -21,6 +21,7 @@ import {
   countQuery,
   createQueryCondition,
   createQueryGroup,
+  createQueryId,
   defaultQueryBuilderLabels,
   getEmptyConditionValue,
   getQueryOperators,
@@ -171,10 +172,18 @@ function QueryBuilder({
         aria-label={props["aria-labelledby"] ? undefined : labels.rootGroup(value.combinator)}
         data-slot="query-builder"
         className={cn(
-          "@container flex w-full min-w-0 flex-col gap-[var(--hui-space-3)] rounded-[var(--hui-radius-3)] shadow-[var(--hui-shadow-soft)] border-[0.5px] border-[var(--hui-color-border-base-secondary)] bg-[var(--hui-neutral-2)] p-[var(--hui-space-4)]",
+          "@container flex w-full min-w-0 flex-col gap-[var(--hui-space-3)] rounded-[var(--hui-radius-3)] shadow-[var(--hui-shadow-soft)] border-[0.5px] border-[var(--hui-color-border-base-secondary)] bg-[var(--hui-color-background-panel)] p-[var(--hui-space-4)]",
           className,
         )}
         {...props}
+        onFocusCapture={(event) => {
+          props.onFocusCapture?.(event)
+          const target = event.target
+          if (event.defaultPrevented || !event.currentTarget.contains(target)) return
+          if (target.matches('[data-slot="select-trigger"]:focus-visible')) {
+            target.scrollIntoView({ block: "nearest", inline: "nearest" })
+          }
+        }}
       >
         <GroupBody group={value} path="" depth={0} />
         <p role="status" className="sr-only">
@@ -219,6 +228,11 @@ function GroupBody({
     change((root) => insertQueryNode(root, group.id, nested), condition.id)
   }
 
+  function duplicate(condition: QueryCondition, index: number) {
+    const copy = { ...condition, id: createQueryId() }
+    change((root) => insertQueryNode(root, group.id, copy, index + 1), copy.id)
+  }
+
   function remove(index: number) {
     const child = group.children[index]
     const neighbour = group.children[index - 1] ?? group.children[index + 1]
@@ -240,7 +254,12 @@ function GroupBody({
               <Joiner group={group} index={index} path={path} />
               <div className="@container/rule min-w-0 @md:flex-1">
                 {child.kind === "condition" ? (
-                  <ConditionRow condition={child} path={childPath(path, index)} onRemove={() => remove(index)} />
+                  <ConditionRow
+                    condition={child}
+                    path={childPath(path, index)}
+                    onDuplicate={() => duplicate(child, index)}
+                    onRemove={() => remove(index)}
+                  />
                 ) : (
                   <NestedGroup
                     group={child}
@@ -254,7 +273,7 @@ function GroupBody({
           ))}
         </ul>
       )}
-      <div className="flex flex-wrap items-center gap-[var(--hui-space-1)] @md:ps-[calc(3rem+var(--hui-space-2))]">
+      <div className="flex flex-wrap items-center gap-[var(--hui-space-1)] pointer-coarse:[&>button]:min-h-[44px] pointer-coarse:[&>button]:after:hidden @md:ps-[calc(3rem+var(--hui-space-2))]">
         <Button
           variant="ghost"
           size="sm"
@@ -282,7 +301,7 @@ function GroupBody({
           <Button
             variant="ghost"
             size="icon-sm"
-            className="ms-auto text-[var(--hui-color-foreground-base-secondary)] hover:text-[var(--hui-color-foreground-danger-primary)]"
+            className="ms-auto pointer-coarse:min-w-[44px] text-[var(--hui-color-foreground-base-secondary)] hover:text-[var(--hui-color-foreground-danger-primary)]"
             aria-label={labels.removeGroup(path)}
             disabled={disabled}
             onClick={onRemove}
@@ -343,7 +362,7 @@ function Joiner({ group, index, path }: { group: QueryGroup; index: number; path
           >
             <SelectValue />
           </SelectTrigger>
-          <SelectPopup>
+          <SelectPopup sticky>
             {items.map((item) => (
               <SelectItem key={item.value} value={item.value}>
                 {item.label}
@@ -381,7 +400,7 @@ function NestedGroup({
       aria-label={labels.group({ path, combinator: group.combinator })}
       data-slot="query-builder-group"
       data-depth={depth}
-      className="flex min-w-0 flex-col border-s border-[var(--hui-color-border-base-primary)] ps-[var(--hui-space-4)]"
+      className="flex min-w-0 flex-col rounded-[var(--hui-radius-2)] border border-[var(--hui-color-border-base-primary)] border-s-2 border-s-[var(--hui-color-foreground-base-secondary)] bg-[var(--hui-color-background-base-secondary)] p-2 @md:p-3"
     >
       <GroupBody group={group} path={path} depth={depth} onRemove={onRemove} />
     </div>
@@ -393,12 +412,14 @@ function NestedGroup({
 /* -------------------------------------------------------------------------- */
 
 function ConditionRow({
+  onDuplicate,
   condition,
   path,
   onRemove,
 }: {
   condition: QueryCondition
   path: string
+  onDuplicate: () => void
   onRemove: () => void
 }) {
   const { fields, labels, disabled, change } = useBuilder()
@@ -430,7 +451,7 @@ function ConditionRow({
       data-slot="query-builder-condition"
       className={cn(
         "grid grid-cols-[minmax(0,1fr)_auto] @min-[26rem]/rule:flex min-w-0 items-center gap-[var(--hui-space-1)] rounded-[var(--hui-radius-2)] border-[0.5px] border-[var(--hui-color-border-field,var(--hui-color-border-base-tertiary))] bg-[var(--hui-color-background-field,var(--hui-color-background-base-primary))] p-[2px]",
-        "@min-[26rem]/rule:h-[calc(var(--hui-control-height-sm,var(--hui-space-8))+5px)]",
+        "@min-[26rem]/rule:min-h-[calc(var(--hui-control-height-sm,var(--hui-space-8))+5px)]",
       )}
     >
       <Select
@@ -457,7 +478,7 @@ function ConditionRow({
         >
           <SelectValue />
         </SelectTrigger>
-        <SelectPopup>
+        <SelectPopup sticky>
           {fieldItems.map((item) => (
             <SelectItem key={item.value} value={item.value}>
               {item.label}
@@ -499,7 +520,7 @@ function ConditionRow({
           >
             <SelectValue />
           </SelectTrigger>
-          <SelectPopup>
+          <SelectPopup sticky>
             {operatorItems.map((item) => (
               <SelectItem key={item.value} value={item.value}>
                 {item.label}
@@ -518,16 +539,28 @@ function ConditionRow({
       ) : (
         <span className="hidden flex-1 @min-[26rem]/rule:block" />
       )}
-      <Button
-        variant="ghost"
-        size="icon-sm"
-        className={cn(segment, "col-start-2 row-start-1 aspect-square shrink-0 p-0 text-[var(--hui-color-foreground-base-secondary)] hover:text-[var(--hui-color-foreground-base-primary)]")}
-        aria-label={labels.removeCondition(path)}
-        disabled={disabled}
-        onClick={onRemove}
-      >
-        <CloseIcon aria-hidden="true" />
-      </Button>
+      <div className="col-span-full flex items-center justify-end @min-[220px]/rule:col-span-1 @min-[220px]/rule:col-start-2 @min-[220px]/rule:row-start-1">
+        <Button
+          variant="ghost"
+          size="icon-sm"
+          className={cn(segment, "aspect-square shrink-0 p-0 pointer-coarse:size-[44px] pointer-coarse:after:hidden text-[var(--hui-color-foreground-base-secondary)] hover:text-[var(--hui-color-foreground-base-primary)]")}
+          aria-label={labels.duplicateCondition?.(path) ?? `Duplicate condition ${path}`}
+          disabled={disabled}
+          onClick={onDuplicate}
+        >
+          <CopyIcon aria-hidden="true" />
+        </Button>
+        <Button
+          variant="ghost"
+          size="icon-sm"
+          className={cn(segment, "aspect-square shrink-0 p-0 pointer-coarse:size-[44px] pointer-coarse:after:hidden text-[var(--hui-color-foreground-base-secondary)] hover:text-[var(--hui-color-foreground-base-primary)]")}
+          aria-label={labels.removeCondition(path)}
+          disabled={disabled}
+          onClick={onRemove}
+        >
+          <CloseIcon aria-hidden="true" />
+        </Button>
+      </div>
     </div>
   )
 }
@@ -580,7 +613,7 @@ function ValueEditor({
           <SelectTrigger size="sm" variant="text" aria-label={labels.value(path)} className={cn(segment, "w-full")}>
             <SelectValue placeholder={labels.choosePlaceholder} />
           </SelectTrigger>
-          <SelectPopup>
+          <SelectPopup sticky>
             {items.map((item) => (
               <SelectItem key={item.value} value={item.value}>
                 {item.label}
@@ -605,7 +638,7 @@ function ValueEditor({
           <SelectTrigger size="sm" variant="text" aria-label={labels.value(path)} className={cn(segment, "w-full")}>
             <SelectValue />
           </SelectTrigger>
-          <SelectPopup>
+          <SelectPopup sticky>
             {items.map((item) => (
               <SelectItem key={item.value} value={item.value}>
                 {item.label}

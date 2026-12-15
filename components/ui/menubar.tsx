@@ -32,7 +32,7 @@ function Menubar({
     <MenubarPrimitive
       data-slot="menubar"
       className={cn(
-        "flex w-fit max-w-full items-center gap-[var(--hui-density-group-gap,var(--hui-space-1))] rounded-[calc(var(--hui-radius-2)+var(--hui-density-group-gap,var(--hui-space-1)))] border-[0.5px] border-[var(--hui-color-border-base-secondary)] bg-[var(--hui-color-background-panel,var(--hui-color-background-base-primary))] p-[var(--hui-density-group-gap,var(--hui-space-1))] shadow-[var(--hui-shadow-feather)] data-[orientation=vertical]:flex-col data-[orientation=vertical]:items-stretch data-disabled:opacity-60 forced-colors:border-[CanvasText]",
+        "flex w-fit max-w-full items-center gap-[var(--hui-density-group-gap,var(--hui-space-1))] rounded-[calc(var(--hui-radius-2)+var(--hui-density-group-gap,var(--hui-space-1)))] border-[0.5px] border-[var(--hui-color-border-base-secondary)] bg-[var(--hui-color-background-panel,var(--hui-color-background-base-primary))] p-[var(--hui-density-group-gap,var(--hui-space-1))] data-[orientation=vertical]:flex-col data-[orientation=vertical]:items-stretch data-disabled:opacity-60 forced-colors:border-[CanvasText]",
         className
       )}
       {...props}

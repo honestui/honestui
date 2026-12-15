@@ -391,11 +391,11 @@ test("Kanban matches the React board and publishes keyboard moves in the selecte
     const { width, height } = element.getBoundingClientRect();
     return { width, height, scrollWidth: element.scrollWidth };
   });
-  await expect(board.getByRole("button", { name: /Ava Rodriguez/ })).toBeVisible();
+  await expect(board.getByRole("button", { name: /Workspace permissions/ })).toBeVisible();
   const react = await geometry();
   for (const framework of ["HTML", "Vue", "Svelte", "Angular", "Rails", "Django", "WordPress", "Webflow"]) {
     await chooseFramework(page, framework);
-    await expect(board.locator("hui-kanban-list").getByRole("button", { name: /Ava Rodriguez/ })).toBeVisible();
+    await expect(board.locator("hui-kanban-list").getByRole("button", { name: /Workspace permissions/ })).toBeVisible();
     await expect.poll(geometry, { message: framework }).toEqual(react);
   }
   const saved = page.locator('[data-component-preview="kanban-list-save-moves"]');

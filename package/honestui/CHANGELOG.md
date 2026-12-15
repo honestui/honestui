@@ -2,9 +2,39 @@
 
 Changes to the `honestui` npm package and the Honest UI registry. Entries marked unreleased describe work prepared for the next release.
 
-## Unreleased
+## 0.11.0 - 2026-12-15
 
-- Added `honestui/elements/catalog`, `honestui/catalog.css`, and `honestui/catalog.json`. Product, animated, and AI components, marketing and SaaS blocks, and complete screens can now run in any supported framework with a bundled React runtime.
+### Framework support
+
+- Added `honestui/elements/catalog`, `honestui/catalog.css`, and `honestui/catalog.json`. Product, animated, and AI components, marketing and SaaS blocks, and complete screens can now run in any supported framework through `<hui-catalog>`. Each type loads on demand and shares a bundled React runtime.
+
+### Kanban and shared controls
+
+- Build Kanban boards for any workflow with named columns, custom headers, cards, details, empty states, and toolbar content. Supply controlled items or initial data and keep board and list views in sync.
+- Drag cards from the point where you picked them up, including into empty columns. Moving a card preserves its custom fields.
+- **TypeScript migration.** `KanbanListStage` now accepts any string. The `action`, `note`, and `age` fields are optional. Use your own item type to require them or narrow the allowed stages.
+- Replaced heavy selection borders with soft fills and visible selection indicators across controls, blocks, and AI interfaces. Keyboard focus remains distinct. Simplified raised-control shadows and removed the extra shadow from toolbars and menu bars.
+
+### Product components
+
+- **Data Grid and Data Table.** Improved column resizing, reordering, and keyboard navigation around hidden, fixed, and pinned columns. Client-side table filters show a matching count and a clear action.
+- **Filter Bar and Saved Views.** Compact filter groups share available space. Remove chips with Delete or Backspace, and add descriptions to saved views.
+- **Date Range Picker.** Added connected range highlights, an inclusive day count in confirmation mode, and a single-month dialog on small screens. Closing discards an unconfirmed selection. Presets respect date limits.
+- **Query Builder and Schedule Builder.** Duplicate a nested condition in place or preview each scheduled run in a second time zone.
+- **CSV Column Mapper and Paste Table.** Jump to skipped columns and type mismatches. Partial pastes preserve existing edits. Undo consecutive row or batch removals in their original order.
+- **File Upload.** Show remaining capacity during drag and report files that exceed the limit.
+- **Change Review and Conflict Resolver.** Compare changes inline or side by side. Reset manual decisions without losing automatic merges.
+- **Permission Matrix and Audit Log.** Review previous and proposed permissions before saving. Search loaded activity without matching raw values or private details.
+- **Async Action and Undoable Action.** Match recreated inputs with `isInputEqual` so pending indicators stay on the right row. Refined the undo countdown and reduced unnecessary updates.
+- **Overflow Toolbar and Hotkey Recorder.** Keep keyboard focus when actions collapse or return. More clears its highlight on pointer leave and dismissal. Recording and clearing shortcuts now keep focus on the recorder.
+- **Quantity Field and Onboarding Checklist.** Preview unit conversions and track skipped optional steps without excluding required steps from progress.
+- **Secret Row.** Mask revealed values on Escape, when switching tabs, and when opening rotation or revocation controls. Late responses cannot reveal a hidden value.
+
+### Compatibility and examples
+
+- Updated selection feedback in Honest AI approval cards and quizzes. The registry’s generated editable tables now use the shared Select control for option cells.
+- Replaced the hosted store dashboard example with Relay subscription analytics, including recurring revenue, churn, plan reports, transactions, and light and dark previews.
+- Improved narrow layouts, enlarged text, right-to-left interactions, forced colors, and keyboard focus. Expanded browser coverage for these states and refreshed registry demos and component documentation.
 
 ## 0.10.0 - 2026-12-13
 

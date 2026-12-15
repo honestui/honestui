@@ -59,6 +59,8 @@ export type AuditLogEntry = {
 }
 
 export type AuditLogFilter = {
+  /** Search loaded event summaries and field names. */
+  query?: string | undefined
   /** An actor id, or null for everyone. */
   actor?: string | null | undefined
   /** A category, or null for every category. */
@@ -73,6 +75,7 @@ export type AuditLogDay = {
 }
 
 export type AuditLogLabels = {
+  search?: string
   title: string
   count: (count: number) => string
   today: string

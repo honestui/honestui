@@ -282,7 +282,7 @@ function QuestionView({
               className={cn(
                 "flex items-center gap-3 rounded-[var(--hui-radius-2)] border border-[var(--hui-color-border-base-primary)] px-3 py-2.5 text-sm break-words text-foreground",
                 !reviewing &&
-                  "cursor-pointer hover:bg-[var(--hui-color-background-base-secondary)] has-[[data-checked]]:border-[var(--hui-color-border-base-secondary)] has-[[data-checked]]:bg-[var(--hui-color-background-neutral-primary)]",
+                  "cursor-pointer hover:bg-[var(--hui-color-background-base-secondary)] has-[[data-checked]]:border-transparent has-[[data-checked]]:bg-[var(--hui-color-background-neutral-primary)]",
                 reviewing && !isAnswer && !isWrongChoice && "text-muted-foreground",
                 isAnswer &&
                   "border-[var(--hui-color-foreground-success-primary)] bg-[var(--hui-color-background-success-primary)]",

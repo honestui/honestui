@@ -63,6 +63,7 @@ test.describe("Async Action docs previews", () => {
 
   test("keyboard focus moves to the status when archive removes the focused row", async ({
     page,
+    browserName,
   }) => {
     await page.goto(docsPage)
     const list = page.getByRole("list", { name: "Active projects" })
@@ -75,7 +76,9 @@ test.describe("Async Action docs previews", () => {
     await expect(status).toBeFocused()
     await expect(status.getByRole("status")).toHaveText("Billing migration archived.")
 
-    await page.keyboard.press("Tab")
+    // Default macOS WebKit uses Option-Tab to include buttons in the tab order.
+    const tab = browserName === "webkit" && process.platform === "darwin" ? "Alt+Tab" : "Tab"
+    await page.keyboard.press(tab)
     await expect(status.getByRole("button", { name: "Undo" })).toBeFocused()
 
     // Undo leaves the DOM once pressed, and focus stays on the status.

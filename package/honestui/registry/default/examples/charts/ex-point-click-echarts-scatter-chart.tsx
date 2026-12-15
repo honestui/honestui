@@ -1,6 +1,13 @@
 "use client";
 
 import { useState } from "react";
+import {
+  Select,
+  SelectItem,
+  SelectPopup,
+  SelectTrigger,
+  SelectValue,
+} from "@/registry/default/ui/select";
 import { ScatterChart, type ChartConfig } from "@/registry/default/charts/scatter-chart";
 
 // Scenario: Trail length and monthly visitors by park (sample data)
@@ -15,6 +22,8 @@ const data = [
   { park: "Eagle Point", plan: "state", trails: 63, visitors: 96 },
 ];
 
+const parkItems = data.map((row) => ({ label: row.park, value: row.park }));
+
 const chartConfig = {
   city: { label: "City parks", colors: { light: ["#2563eb"], dark: ["#60a5fa"] } },
   state: { label: "State parks", colors: { light: ["#ea580c"], dark: ["#fb923c"] } },
@@ -27,18 +36,18 @@ export function ExamplePointClickScatterChart() {
   return (
     <div className="flex h-full w-full flex-col gap-2 p-4">
       <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
-        <label className="text-muted-foreground flex items-center gap-2">
-          Park
-          <select
-            value={park}
-            onChange={(event) => setPark(event.target.value)}
-            className="border-border bg-background text-foreground rounded-md border px-2 py-1"
-          >
-            {data.map((row) => (
-              <option key={row.park}>{row.park}</option>
+        <Select items={parkItems} value={park} onValueChange={(next) => next && setPark(next)}>
+          <SelectTrigger size="sm" aria-label="Park" className="min-w-44">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectPopup>
+            {parkItems.map((item) => (
+              <SelectItem key={item.value} value={item.value}>
+                {item.label}
+              </SelectItem>
             ))}
-          </select>
-        </label>
+          </SelectPopup>
+        </Select>
         <p aria-live="polite" className="text-foreground m-0">
           {current.trails} km of trails, {current.visitors}k visitors a month
         </p>

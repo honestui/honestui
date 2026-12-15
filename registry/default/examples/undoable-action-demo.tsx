@@ -1,7 +1,7 @@
 "use client"
 
 import * as React from "react"
-import { Archive as ArchiveIcon } from "honestui/icons"
+import { Archive as ArchiveIcon, Inbox } from "honestui/icons"
 
 import { Button } from "@/registry/default/ui/button"
 import {
@@ -43,8 +43,19 @@ export default function UndoableActionDemo() {
       sampleInbox.filter((item) => ids.includes(item.id) || current.some((kept) => kept.id === item.id))
     )
 
-  const archive = (items: Conversation[]) => {
+  const inboxRef = React.useRef<HTMLUListElement>(null)
+  const headingRef = React.useRef<HTMLDivElement>(null)
+  const archive = (items: Conversation[], button: HTMLButtonElement) => {
     const ids = items.map((item) => item.id)
+    // Keep a keyboard user at the same position in the inbox as rows disappear.
+    if (button.matches(":focus-visible")) {
+      const index = inbox.indexOf(items[0])
+      const remaining = inbox.filter((item) => !ids.includes(item.id))
+      const next = remaining.find((item) => inbox.indexOf(item) > index) ?? remaining.at(-1)
+      const row = next && inboxRef.current?.children[inbox.indexOf(next)]
+      const target = row?.querySelector("button") ?? headingRef.current
+      target?.focus()
+    }
     undoable.run({
       message:
         items.length === 1 ? `Archived “${items[0].subject}”` : `Archived ${items.length} conversations`,
@@ -61,15 +72,19 @@ export default function UndoableActionDemo() {
   return (
     <div className="relative flex w-full max-w-lg min-w-0 flex-col gap-[var(--hui-space-4)] pb-[var(--hui-space-2)]">
       <div className="flex min-w-0 items-center justify-between gap-[var(--hui-space-4)]">
-        <p className={`m-0 text-[var(--hui-color-foreground-base-secondary)] tabular-nums ${metaText}`}>
-          {inbox.length} in inbox
-        </p>
+        <div ref={headingRef} tabIndex={-1} className="flex items-center gap-2 rounded-sm text-sm font-semibold focus-visible:[outline:var(--hui-focus-ring)]">
+          <Inbox aria-hidden="true" className="size-4" />
+          Inbox
+          <span className="rounded-full bg-[var(--hui-color-background-neutral-primary)] px-2 py-0.5 text-xs font-medium tabular-nums">
+            {inbox.length}
+          </span>
+        </div>
         <Button
           variant="outline"
           size="sm"
           disabled={read.length === 0}
           className="shadow-none px-[var(--hui-space-4)] [font-size:var(--hui-font-size-small)] [font-weight:var(--hui-font-weight-medium)]"
-          onClick={() => archive(read)}
+          onClick={(event) => archive(read, event.currentTarget)}
         >
           {read.length === 0 ? "Archive read" : `Archive ${read.length} read`}
         </Button>
@@ -81,20 +96,21 @@ export default function UndoableActionDemo() {
         </p>
       ) : (
         <ul
+          ref={inboxRef}
           aria-label="Inbox"
           className="m-0 list-none overflow-hidden rounded-[var(--hui-radius-3)] border-[0.5px] border-[var(--hui-color-border-base-primary)] bg-[var(--hui-color-background-base-primary)] p-0 shadow-[var(--hui-shadow-feather)] [&>*+*]:border-t-[0.5px] [&>*+*]:border-t-[var(--hui-color-border-base-primary)]"
         >
           {inbox.map((item) => (
             <li
               key={item.id}
-              className="flex min-h-14 min-w-0 items-center gap-[var(--hui-space-4)] px-[var(--hui-space-5)] py-[var(--hui-space-3)]"
+              className="flex min-h-16 min-w-0 items-center gap-3 px-3 py-2.5 hover:bg-[var(--hui-color-background-base-primary-hover)]"
             >
-              <span
-                aria-hidden="true"
-                className={`size-1.5 shrink-0 rounded-full ${item.read ? "bg-transparent" : "bg-[var(--hui-color-foreground-base-primary)]"}`}
-              />
+              <span aria-hidden="true" className="relative grid size-9 shrink-0 place-items-center rounded-full bg-[var(--hui-color-background-neutral-primary)] text-xs font-medium">
+                {item.from.split(" ").map(part => part[0]).join("")}
+                {!item.read && <span className="absolute end-0 top-0 size-2 rounded-full bg-[var(--hui-color-foreground-base-primary)] ring-2 ring-[var(--hui-color-background-base-primary)]" />}
+              </span>
               <span className="flex min-w-0 flex-1 flex-col">
-                <span className={`min-w-0 truncate text-[var(--hui-color-foreground-base-primary)] ${rowText} ${item.read ? "" : "[font-weight:var(--hui-font-weight-medium)]"}`}>
+                <span className={`min-w-0 truncate text-[var(--hui-color-foreground-base-primary)] ${rowText} ${item.read ? "" : "[font-weight:var(--hui-font-weight-semibold)]"}`}>
                   {item.subject}
                 </span>
                 <span className={`min-w-0 truncate text-[var(--hui-color-foreground-base-secondary)] ${metaText}`}>
@@ -106,8 +122,8 @@ export default function UndoableActionDemo() {
                 variant="ghost"
                 size="icon-sm"
                 aria-label={`Archive “${item.subject}”`}
-                className="size-7 min-h-7 shrink-0 text-[var(--hui-color-foreground-base-secondary)] shadow-none [&_svg]:size-3.5"
-                onClick={() => archive([item])}
+                className="size-8 min-h-8 shrink-0 text-[var(--hui-color-foreground-base-secondary)] shadow-none [&_svg]:size-4"
+                onClick={(event) => archive([item], event.currentTarget)}
               >
                 <ArchiveIcon aria-hidden="true" />
               </Button>

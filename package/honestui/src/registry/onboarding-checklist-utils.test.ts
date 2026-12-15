@@ -23,6 +23,15 @@ describe("getOnboardingProgress", () => {
     expect(getOnboardingProgress(steps, ["a", "b"])).toMatchObject({ done: 2, total: 4, complete: true, nextId: "c" })
   })
 
+  it("keeps a previously optional step in progress when it becomes required", () => {
+    expect(getOnboardingProgress(steps, ["a"], ["b", "d"])).toEqual({
+      done: 1,
+      total: 3,
+      complete: false,
+      nextId: "b",
+    })
+  })
+
   it("has no next step when everything is done or skipped", () => {
     expect(getOnboardingProgress(steps, ["a", "b", "c"], ["d"])).toEqual({
       done: 3,

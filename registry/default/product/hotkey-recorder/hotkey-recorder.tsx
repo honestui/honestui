@@ -93,7 +93,7 @@ function HotkeyKeys({ hotkey, platform: platformProp, className, ...props }: Hot
   return (
     <kbd
       data-slot="kbd-group"
-      className={cn("inline-flex items-center gap-[var(--hui-space-1)] font-sans", className)}
+      className={cn("inline-flex min-w-0 flex-wrap items-center gap-1 font-sans", className)}
       {...props}
     >
       {hotkeyKeycaps(parsed, platform).map((cap) => (
@@ -356,10 +356,10 @@ function HotkeyRecorderControl({ className, ...props }: Omit<React.ComponentProp
       data-invalid={message?.tone === "error" ? "" : undefined}
       data-disabled={disabled ? "" : undefined}
       className={cn(
-        "relative flex h-9 w-full min-w-0 items-stretch overflow-hidden shadow-[var(--hui-shadow-field)] rounded-[var(--hui-radius-2)] border-[0.5px] border-[var(--hui-color-border-field,var(--hui-color-border-base-tertiary))] bg-[var(--hui-color-background-field,var(--hui-color-background-base-primary))] motion-safe:[transition:border-color_var(--hui-duration-fast)_var(--hui-ease-out),box-shadow_var(--hui-duration-fast)_var(--hui-ease-out)]",
+        "relative flex min-h-10 w-full min-w-0 items-stretch overflow-hidden rounded-[var(--hui-radius-2)] border border-transparent bg-[var(--hui-color-background-base-secondary)] motion-safe:[transition:border-color_var(--hui-duration-fast)_var(--hui-ease-out),box-shadow_var(--hui-duration-fast)_var(--hui-ease-out)]",
         "not-data-disabled:hover:border-[var(--hui-color-border-field-hover,var(--hui-color-border-base-secondary))]",
         "has-[button:focus-visible]:border-[var(--hui-color-border-accent-emphasis)]! has-[button:focus-visible]:shadow-[var(--hui-focus-ring-field)]",
-        "data-recording:border-[var(--hui-color-border-accent-emphasis)]! data-recording:shadow-[var(--hui-focus-ring-field)]",
+        "data-recording:border-[var(--hui-color-foreground-base-primary)]! data-recording:bg-[var(--hui-color-background-panel)]",
         "data-invalid:border-[var(--hui-color-border-danger-emphasis)]! data-invalid:shadow-[var(--hui-focus-ring-field-danger)]",
         "data-disabled:border-[var(--hui-color-border-base-primary)] data-disabled:bg-[var(--hui-color-background-base-secondary)]",
         className
@@ -373,22 +373,28 @@ function HotkeyRecorderControl({ className, ...props }: Omit<React.ComponentProp
         aria-labelledby={`${context.labelId} ${context.controlId}`}
         aria-describedby={context.statusId}
         aria-pressed={recording}
-        onClick={() => (recording ? context.cancel() : context.start())}
+        onClick={(event) => {
+          // A pointer click on a button in WebKit can leave focus on the page.
+          // Capture the next key on this button before showing the listening state.
+          event.currentTarget.focus({ preventScroll: true })
+          if (recording) context.cancel()
+          else context.start()
+        }}
         onKeyDown={context.onKeyDown}
         onKeyUp={context.onKeyUp}
         onBlur={context.cancel}
-        className="flex min-w-0 flex-1 cursor-pointer items-center gap-[var(--hui-space-3)] px-[var(--hui-space-3)] text-start outline-none disabled:cursor-not-allowed"
+        className="flex min-w-0 flex-1 cursor-pointer items-center gap-2 px-2 py-1.5 text-start outline-none disabled:cursor-not-allowed"
       >
         {recording ? (
           <>
             <span
               aria-hidden="true"
-              className="size-1.5 shrink-0 rounded-full bg-[var(--hui-color-background-accent-emphasis)] motion-safe:animate-pulse"
+              className="size-2 shrink-0 rounded-full bg-[var(--hui-color-foreground-base-primary)] motion-safe:animate-pulse"
             />
             {held && hasCommandModifierOrShift(held) ? (
               <HotkeyKeys hotkey={held} platform={platform} aria-hidden="true" />
             ) : (
-              <span className="truncate text-[var(--hui-color-foreground-base-secondary)] [font-size:var(--hui-font-size-control,13px)]">
+              <span aria-hidden="true" className="truncate text-[var(--hui-color-foreground-base-secondary)] [font-size:var(--hui-font-size-control,13px)]">
                 {labels.recording}
               </span>
             )}
@@ -412,8 +418,12 @@ function HotkeyRecorderControl({ className, ...props }: Omit<React.ComponentProp
         <button
           type="button"
           aria-label={labels.clear}
-          onClick={context.clear}
-          className="flex w-9 shrink-0 cursor-pointer items-center justify-center text-[var(--hui-color-foreground-base-secondary)] outline-none hover:bg-[var(--hui-color-background-base-primary-hover)] hover:text-[var(--hui-color-foreground-base-primary)] focus-visible:[outline:var(--hui-focus-ring)] focus-visible:outline-offset-[-2px]"
+          onClick={() => {
+            // Clear removes this button. Keep Tab anchored to the field.
+            document.getElementById(context.controlId)?.focus()
+            context.clear()
+          }}
+          className="flex w-8 shrink-0 cursor-pointer items-center justify-center text-[var(--hui-color-foreground-base-secondary)] outline-none hover:bg-[var(--hui-color-background-base-primary-hover)] hover:text-[var(--hui-color-foreground-base-primary)] focus-visible:[outline:var(--hui-focus-ring)] focus-visible:outline-offset-[-2px]"
         >
           <CloseIcon aria-hidden="true" className="size-3.5" />
         </button>
@@ -442,7 +452,7 @@ function HotkeyRecorderStatus({ className, ...props }: Omit<React.ComponentProps
       data-slot="hotkey-recorder-status"
       data-state={message?.tone ?? "empty"}
       className={cn(
-        "m-0 flex min-w-0 items-start gap-[var(--hui-space-2)] text-[var(--hui-color-foreground-base-secondary)] not-empty:mt-[var(--hui-space-2)] data-[state=error]:text-[var(--hui-color-foreground-base-primary)] data-[state=warning]:text-[var(--hui-color-foreground-base-primary)]",
+        "m-0 flex min-w-0 items-start gap-[var(--hui-space-2)] text-[var(--hui-color-foreground-base-secondary)] not-empty:mt-2 not-empty:rounded-[var(--hui-radius-1)] not-empty:bg-[var(--hui-color-background-base-secondary)] not-empty:p-2 data-[state=error]:text-[var(--hui-color-foreground-base-primary)] data-[state=warning]:text-[var(--hui-color-foreground-base-primary)]",
         metaText,
         className
       )}

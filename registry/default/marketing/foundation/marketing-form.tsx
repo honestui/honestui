@@ -273,7 +273,7 @@ function FormField({
           {field.options?.map((option) => (
             <label
               key={option}
-              className="relative inline-flex min-h-11 max-w-full cursor-pointer items-center rounded-(--mkt-radius-control) px-4 text-[0.9375rem] leading-6 tracking-[-0.008em] text-(--mkt-ink) shadow-[inset_0_0_0_0.5px_var(--hui-color-border-field,var(--hui-color-border-base-tertiary))] transition-[box-shadow,background-color] duration-200 hover:bg-(--mkt-wash) has-checked:bg-(--mkt-accent-wash) has-checked:shadow-[inset_0_0_0_1.5px_var(--mkt-accent)] has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-(--mkt-accent) motion-reduce:transition-none"
+              className="relative inline-flex min-h-11 max-w-full cursor-pointer items-center rounded-(--mkt-radius-control) px-4 text-[0.9375rem] leading-6 tracking-[-0.008em] text-(--mkt-ink) shadow-[inset_0_0_0_0.5px_var(--hui-color-border-field,var(--hui-color-border-base-tertiary))] transition-[box-shadow,background-color] duration-200 hover:bg-(--mkt-wash) has-checked:bg-(--mkt-accent-wash) has-checked:shadow-none has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-(--mkt-accent) motion-reduce:transition-none"
             >
               <input
                 type="radio"

@@ -75,6 +75,7 @@ export type PermissionMatrixLabels = {
   denyAll: string
   inheritAll: string
   changes: (count: number) => string
+  review?: string | undefined
   noChanges: string
   discard: string
   save: string

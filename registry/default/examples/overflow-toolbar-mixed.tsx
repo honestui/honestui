@@ -24,11 +24,17 @@ const smallText =
 /**
  * A filter field next to icon-only actions. The field is an ordinary toolbar
  * part: it never collapses, and its fixed width is taken from the actions'
- * space. The actions do nothing here and the field filters nothing.
+ * space. Actions report the matching file names without modifying any files.
  */
 export default function OverflowToolbarMixed() {
   const [isNarrow, setIsNarrow] = React.useState(false)
   const labelId = React.useId()
+  const [query, setQuery] = React.useState("")
+  const [lastAction, setLastAction] = React.useState("")
+  const files = ["Brief.pdf", "Notes.txt", "Report.csv"].filter((name) =>
+    name.toLowerCase().includes(query.trim().toLowerCase())
+  )
+  const select = (action: string) => setLastAction(`${action} · ${files.join(", ")}`)
 
   return (
     <div className="flex w-full max-w-md min-w-0 flex-col gap-[var(--hui-space-4)]">
@@ -50,31 +56,44 @@ export default function OverflowToolbarMixed() {
             aria-label="Filter files"
             placeholder="Filter"
             type="search"
-            className={`h-8 w-32 shrink-0 rounded-[var(--hui-radius-1)] border-[0.5px]! border-[var(--hui-color-border-base-primary)]! bg-transparent px-[var(--hui-space-3)] text-[var(--hui-color-foreground-base-primary)] outline-none focus-visible:[outline:var(--hui-focus-ring)] ${smallText}`}
+            value={query}
+            onChange={(event) => {
+              setQuery(event.target.value)
+              setLastAction("")
+            }}
+            className={`h-8 w-32 shrink-0 pointer-coarse:w-24 rounded-[var(--hui-radius-1)] border-[0.5px]! border-[var(--hui-color-border-base-primary)]! bg-transparent px-[var(--hui-space-3)] text-[var(--hui-color-foreground-base-primary)] outline-none focus-visible:[outline:var(--hui-focus-ring)] ${smallText}`}
           />
           <OverflowToolbarGroup label="Selected files">
             <OverflowToolbarItem
               priority={3}
               iconOnly
               label="Download"
+              disabled={files.length === 0}
+              onSelect={() => select("Download")}
               icon={<DownloadIcon aria-hidden="true" />}
             />
             <OverflowToolbarItem
               priority={2}
               iconOnly
               label="Add to favorites"
+              disabled={files.length === 0}
+              onSelect={() => select("Add to favorites")}
               icon={<StarIcon aria-hidden="true" />}
             />
             <OverflowToolbarItem
               priority={1}
               iconOnly
               label="Archive"
+              disabled={files.length === 0}
+              onSelect={() => select("Archive")}
               icon={<ArchiveIcon aria-hidden="true" />}
             />
             <OverflowToolbarItem
               priority={0}
               iconOnly
               label="Move to trash"
+              disabled={files.length === 0}
+              onSelect={() => select("Move to trash")}
               icon={<TrashIcon aria-hidden="true" />}
             />
           </OverflowToolbarGroup>
@@ -83,6 +102,9 @@ export default function OverflowToolbarMixed() {
           </OverflowToolbarMore>
         </OverflowToolbar>
       </div>
+      <p role="status" className={`m-0 text-[var(--hui-color-foreground-base-secondary)] ${smallText}`}>
+        {lastAction || (files.length ? files.join(" · ") : "No matching files")}
+      </p>
     </div>
   )
 }

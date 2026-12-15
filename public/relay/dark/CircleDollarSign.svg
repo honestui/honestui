@@ -1,0 +1,12 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="15" height="15" viewBox="0 0 15 15" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="CircleDollarSign" clip-path="url(#clip0_0_102)">
+<path id="Vector" d="M13.75 7.5C13.75 10.9518 10.9518 13.75 7.5 13.75C4.04822 13.75 1.25 10.9518 1.25 7.5C1.25 4.04822 4.04822 1.25 7.5 1.25C10.9518 1.25 13.75 4.04822 13.75 7.5Z" stroke-width="1.125" stroke-linecap="round" stroke-linejoin="round" stroke="#A7A7AE"/>
+<path id="Vector_2" d="M10 5H6.25C5.91848 5 5.60054 5.1317 5.36612 5.36612C5.1317 5.60054 5 5.91848 5 6.25C5 6.58152 5.1317 6.89946 5.36612 7.13388C5.60054 7.3683 5.91848 7.5 6.25 7.5H8.75C9.08152 7.5 9.39946 7.6317 9.63388 7.86612C9.8683 8.10054 10 8.41848 10 8.75C10 9.08152 9.8683 9.39946 9.63388 9.63388C9.39946 9.8683 9.08152 10 8.75 10H5" stroke-width="1.125" stroke-linecap="round" stroke-linejoin="round" stroke="#A7A7AE"/>
+<path id="Vector_3" d="M7.5 11.25V3.75" stroke-width="1.125" stroke-linecap="round" stroke-linejoin="round" stroke="#A7A7AE"/>
+</g>
+<defs>
+<clipPath id="clip0_0_102">
+<rect width="15" height="15" fill="white"/>
+</clipPath>
+</defs>
+</svg>

@@ -22,6 +22,23 @@ async function choose(page: Page, select: Locator, option: string) {
   await page.getByRole("option", { name: option, exact: true }).click()
 }
 
+test.describe("Query Builder touch targets", () => {
+  test.use({ hasTouch: true, viewport: { width: 320, height: 600 } })
+
+  test("enlarged text keeps duplicate and remove independent", async ({ page }) => {
+    await page.goto(docsPage)
+    await page.addStyleTag({ content: "html { font-size: 20px !important }" })
+    const preview = await mountPreview(page, "query-builder-demo")
+    const rows = preview.locator('[data-slot="query-builder-condition"]')
+    await expect(rows).toHaveCount(3)
+    await preview.getByRole("button", { name: "Duplicate condition 2.1" }).tap()
+    await expect(rows).toHaveCount(4)
+    await expect(preview.getByRole("spinbutton", { name: "Value for condition 2.2" })).toHaveValue("1000")
+    await rows.nth(2).getByRole("button", { name: /remove/i }).tap()
+    await expect(rows).toHaveCount(3)
+  })
+})
+
 test.describe("Query Builder docs previews", () => {
   test("a nested query filters orders, and switching a group to or widens it", async ({ page }) => {
     await page.goto(docsPage)
@@ -38,6 +55,29 @@ test.describe("Query Builder docs previews", () => {
 
     const results = await new AxeBuilder({ page }).include('[data-component-preview="query-builder-demo"]').analyze()
     expect(results.violations).toEqual([])
+  })
+
+  test("multi-select values expose one accessible option per item", async ({ page }) => {
+    await page.goto(docsPage)
+    const preview = await mountPreview(page, "query-builder-demo")
+    await preview.getByRole("combobox", { name: "Value for condition 1" }).click()
+    const list = page.getByRole("listbox")
+    await expect(list.getByRole("option", { selected: true })).toHaveCount(2)
+    const results = await new AxeBuilder({ page }).include('[role="listbox"]').analyze()
+    expect(results.violations).toEqual([])
+    await list.getByRole("option", { name: "Active", exact: true }).click()
+    await expect(list.getByRole("option", { selected: true })).toHaveCount(1)
+  })
+
+  test("duplicating a nested rule inserts a focused, independent copy", async ({page}) => {
+    await page.goto(docsPage)
+    const preview = await mountPreview(page, "query-builder-demo")
+    await preview.getByRole("button", {name: "Duplicate condition 2.1"}).click()
+    await expect(preview.getByRole("combobox", {name: "Field for condition 2.2"})).toBeFocused()
+    const copy = preview.getByRole("spinbutton", {name: "Value for condition 2.2"})
+    await expect(copy).toHaveValue("1000")
+    await copy.fill("400")
+    await expect(preview.getByRole("spinbutton", {name: "Value for condition 2.1"})).toHaveValue("1000")
   })
 
   test("adding and removing by keyboard keeps focus in the builder", async ({ page }) => {

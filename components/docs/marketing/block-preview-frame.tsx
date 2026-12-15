@@ -135,7 +135,7 @@ export function BlockPreviewFrame({ title, views, fixedHeight, actions }: BlockP
                   title={`${label} · ${width}px`}
                   aria-pressed={device === option}
                   onClick={() => setDevice(option)}
-                  className="relative inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-[calc(var(--hui-radius-2)-2px)] border-0 bg-transparent px-2 sm:px-3 text-[0.8125rem] font-medium text-[var(--hui-color-foreground-base-secondary)] outline-none hover:text-[var(--hui-color-foreground-base-primary)] focus-visible:[outline:var(--hui-focus-ring)] aria-pressed:bg-[var(--hui-color-background-raised,var(--hui-color-background-overlay))] aria-pressed:text-[var(--hui-color-foreground-base-primary)] aria-pressed:shadow-[var(--hui-shadow-key,var(--hui-shadow-feather))] pointer-coarse:h-11"
+                  className="relative inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-[calc(var(--hui-radius-2)-2px)] border-0 bg-transparent px-2 sm:px-3 text-[0.8125rem] font-medium text-[var(--hui-color-foreground-base-secondary)] outline-none hover:text-[var(--hui-color-foreground-base-primary)] focus-visible:[outline:var(--hui-focus-ring)] aria-pressed:bg-[var(--hui-color-background-raised,var(--hui-color-background-overlay))] aria-pressed:text-[var(--hui-color-foreground-base-primary)] pointer-coarse:h-11"
                 >
                   <Icon aria-hidden="true" className="hidden size-3.5 sm:block" />
                   {label}
@@ -155,7 +155,7 @@ export function BlockPreviewFrame({ title, views, fixedHeight, actions }: BlockP
                   type="button"
                   aria-pressed={view === index}
                   onClick={() => setView(index)}
-                  className="inline-flex h-8 cursor-pointer items-center rounded-[calc(var(--hui-radius-2)-2px)] border-0 bg-transparent px-2 sm:px-3 text-[0.8125rem] font-medium text-[var(--hui-color-foreground-base-secondary)] outline-none hover:text-[var(--hui-color-foreground-base-primary)] focus-visible:[outline:var(--hui-focus-ring)] aria-pressed:bg-[var(--hui-color-background-raised,var(--hui-color-background-overlay))] aria-pressed:text-[var(--hui-color-foreground-base-primary)] aria-pressed:shadow-[var(--hui-shadow-key,var(--hui-shadow-feather))] pointer-coarse:h-11"
+                  className="inline-flex h-8 cursor-pointer items-center rounded-[calc(var(--hui-radius-2)-2px)] border-0 bg-transparent px-2 sm:px-3 text-[0.8125rem] font-medium text-[var(--hui-color-foreground-base-secondary)] outline-none hover:text-[var(--hui-color-foreground-base-primary)] focus-visible:[outline:var(--hui-focus-ring)] aria-pressed:bg-[var(--hui-color-background-raised,var(--hui-color-background-overlay))] aria-pressed:text-[var(--hui-color-foreground-base-primary)] pointer-coarse:h-11"
                 >
                   {option.label}
                 </button>

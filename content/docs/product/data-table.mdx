@@ -3,7 +3,9 @@ title: Data Table
 description: Search, filter, sort, select, and act on rows of application data.
 ---
 
-<ComponentPreview name="data-table-demo" previewClassName="h-auto" />
+<ComponentPreview name="data-table-demo" previewClassName="h-auto max-h-[58rem]" />
+
+For client-side filtering, the default toolbar shows the matching count and a clear action while filters are active. Server-side tables keep their own counts.
 
 ## Overview
 
@@ -96,7 +98,7 @@ Columns use TanStack Table's `ColumnDef` format. Define them outside the compone
 
 Filter options in one column combine, so you can show Open and Overdue together. Exclude every row to see the no-results state.
 
-<ComponentPreview name="data-table-search-filters" previewClassName="h-auto" />
+<ComponentPreview name="data-table-search-filters" previewClassName="h-auto max-h-[58rem]" />
 
 ### Selection and bulk actions
 
@@ -138,7 +140,7 @@ Use `emptyState` when there are no records at all, and say how to add the first 
 
 Search, sorting, filters, and pages each start a new request. A timer stands in for the server here.
 
-<ComponentPreview name="data-table-server" previewClassName="h-[40rem] sm:h-[40rem]" />
+<ComponentPreview name="data-table-server" previewClassName="h-auto max-h-[58rem] min-h-[40rem]" />
 
 ## Anatomy
 
@@ -230,7 +232,7 @@ You need to:
 | `search` | `boolean \| { placeholder?, debounceMs?, ariaLabel? }` | `false` | Adds search to the toolbar. |
 | `filters` | `{ columnId, title, options: { label, value }[] }[]` | None | Adds the Filters menu. |
 | `selectable` | `boolean` | `false` | Adds row checkboxes and the selection summary. |
-| `pagination` | `boolean \| { pageSizeOptions? } \| PaginationState` | `false` | Adds pages of 10 rows. Pass `{ pageIndex, pageSize }` to control them. |
+| `pagination` | `boolean \| { defaultPageSize?, pageSizeOptions? } \| PaginationState` | `false` | Starts with 10 rows per page unless you set `defaultPageSize`. Pass `{ pageIndex, pageSize }` to control them. |
 | `pageSizeOptions` | `number[]` | `[10, 20, 50, 100]` | Choices for rows per page. |
 | `toolbarActions` | `ReactNode` | None | Right-aligned actions such as Export. |
 | `density` | `"compact" \| "default" \| "comfortable"` | Inherited, or `"default"` | Row padding. Inherits from the nearest [`DensityScope`](/docs/components/density). |

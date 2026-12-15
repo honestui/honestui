@@ -15,6 +15,7 @@ import { cn } from "@/lib/utils"
 import { Avatar, AvatarFallback } from "@/registry/default/ui/avatar"
 import { Input } from "@/registry/default/ui/input"
 import { Button } from "@/registry/default/ui/button"
+import { Select, SelectItem, SelectPopup, SelectTrigger, SelectValue } from "@/registry/default/ui/select"
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -633,6 +634,7 @@ export function DataApprovalBoard({
   const tilt = useMotionValue(0)
   const reduced = useReducedMotion() ?? false
 
+  const approverItems = React.useMemo(() => people.map((person) => ({ label: person.name, value: person.name })), [people])
   const colors = React.useMemo(() => new Map(people.map((person) => [person.name, person.color])), [people])
 
   const matches = (card: BoardCard, value: string) => {
@@ -1323,13 +1325,19 @@ export function DataApprovalBoard({
             Document name
             <Input autoFocus required disabled={saving} value={draftName} onChange={(event) => setDraftName(event.target.value)} />
           </label>
-          <label className="grid min-w-0 flex-1 basis-40 gap-1.5 text-sm font-medium">
-            Approver
-            <select value={approver} disabled={saving} onChange={(event) => setApprover(event.target.value)}
-              className="h-9 min-w-0 rounded-lg bg-[var(--face)] px-2 text-sm shadow-[var(--card)] focus-visible:[outline:var(--hui-focus-ring)]">
-              {people.map((person) => <option key={person.name}>{person.name}</option>)}
-            </select>
-          </label>
+          <div className="grid min-w-0 flex-1 basis-40 gap-1.5 text-sm font-medium">
+            <span id="approval-board-approver">Approver</span>
+            <Select items={approverItems} value={approver} disabled={saving} onValueChange={(next) => next && setApprover(next)}>
+              <SelectTrigger aria-labelledby="approval-board-approver" className="min-w-0">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectPopup>
+                {approverItems.map((item) => (
+                  <SelectItem key={item.value} value={item.value}>{item.label}</SelectItem>
+                ))}
+              </SelectPopup>
+            </Select>
+          </div>
           <Button type="submit" disabled={saving || !draftName.trim()}>Create draft</Button>
           <Button type="button" disabled={saving} variant="ghost" onClick={cancelCreate}>Cancel</Button>
         </form>

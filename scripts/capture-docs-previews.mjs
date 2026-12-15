@@ -24,6 +24,50 @@ const files = (await readdir("content/docs", { recursive: true }))
 await mkdir(out, { recursive: true });
 const browser = await chromium.launch();
 
+// Exercise only local demo controls. These states show the feature in use,
+// including the result of an action and the corrections a paste needs.
+async function showProductState(page, stage, slug) {
+  const button = (name) => stage.getByRole("button", { name, exact: true });
+  switch (slug) {
+    case "product/async-action":
+      await button("Archive Docs refresh").click();
+      await button("Undo").waitFor();
+      break;
+    case "product/file-upload":
+      await button("Try a sample file").click();
+      await button("Remove meadow-shot.png").waitFor();
+      break;
+    case "product/paste-table":
+      await stage.getByRole("textbox").fill([
+        "Name\tEmail\tSeats\tStart date",
+        "Ana Ruiz\tana@northwind.example\t12\t3/4/2026",
+        "Li Wei\tli.wei@northwind\t20\t3/8/2026",
+      ].join("\n"));
+      await button("Preview rows").click();
+      await button("Next problem").waitFor();
+      break;
+    case "product/undoable-action":
+      await button("Archive 3 read").click();
+      await stage.locator('[data-slot="undo-bar-entry"]').waitFor();
+      break;
+    case "product/date-range-picker": {
+      // The calendar opens in a portal outside the demo stage. Capture it on
+      // the same plain surface without including the docs navigation.
+      await stage.locator('[data-slot="date-range-trigger"]').click();
+      const calendar = page.locator('[data-slot="popover-content"]');
+      await calendar.waitFor();
+      await calendar.evaluate((popup) => {
+        popup.style.boxShadow = "0 0 0 100vmax var(--hui-color-background-base-primary)";
+      });
+      return calendar;
+    }
+    default:
+      return null;
+  }
+  await page.mouse.move(0, 0);
+  return null;
+}
+
 async function capture(page, slug, theme) {
   await page.goto(`${origin}/docs/${slug}`, { waitUntil: "load", timeout: 120_000 });
   await page.addStyleTag({
@@ -37,8 +81,26 @@ async function capture(page, slug, theme) {
   if (!(await stage.count())) return false;
   await stage.scrollIntoViewIfNeeded();
   await page.waitForTimeout(3500);
-  const clip = await stage.evaluate((element) => {
+  const popup = slug.startsWith("product/") ? await showProductState(page, stage, slug) : null;
+  if (slug.startsWith("product/")) {
+    await (popup ?? stage).evaluate(async (surface) => {
+      await document.fonts.ready;
+      const transitions = surface.getAnimations({ subtree: true }).filter((a) => a.effect?.getComputedTiming().endTime < 1000);
+      await Promise.allSettled(transitions.map((a) => a.finished));
+    });
+  }
+  const clip = await (popup ?? stage).evaluate((element) => {
     const box = element.getBoundingClientRect();
+    if (element.dataset.slot === "popover-content") {
+      const width = Math.max(box.width + 56, (box.height + 48) * 1.6);
+      const height = width / 1.6;
+      return {
+        x: scrollX + box.left - (width - box.width) / 2,
+        y: scrollY + box.top - (height - box.height) / 2,
+        width,
+        height,
+      };
+    }
     let [left, top, right, bottom] = [Infinity, Infinity, -Infinity, -Infinity];
     for (const node of element.querySelectorAll('[data-slot="preview"] *')) {
       const rect = node.getBoundingClientRect();

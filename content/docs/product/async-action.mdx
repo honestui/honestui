@@ -265,6 +265,7 @@ Accepts every [Button](/docs/components/button) prop beyond those listed. A pres
 | --- | --- | --- | --- |
 | `action` | The value from `useAsyncAction` | Required | The action to run on press. |
 | `input` | `TInput` | None | Passed to `run`. Required when the action takes an input. The spinner shows on the button whose `input` is the same value or object as the running one. |
+| `isInputEqual` | `(running, current) => boolean` | `Object.is` | Match an input object rebuilt on each render, for example `(a, b) => a.id === b.id`. |
 | `pendingLabel` | `ReactNode` | None | Replaces the children while this button's run is pending. |
 
 ### ActionStatus

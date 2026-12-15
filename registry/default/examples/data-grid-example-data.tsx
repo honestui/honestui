@@ -98,13 +98,14 @@ function UserActions({
             <Button
               variant="link"
               size="icon"
+              className="pointer-coarse:size-[44px] pointer-coarse:after:hidden"
               aria-label={`Actions for ${user.name}`}
             />
           }
         >
           <EllipsisIcon aria-hidden />
         </MenuTrigger>
-        <MenuPopup align="end">
+        <MenuPopup sticky align="end">
           {onDuplicate && (
             <MenuItem onClick={() => onDuplicate(user)}>
               <CopyIcon aria-hidden />

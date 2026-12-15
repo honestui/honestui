@@ -1,3 +1,4 @@
+import { readFile } from "node:fs/promises"
 import { expect, test } from "@playwright/test"
 import AxeBuilder from "@axe-core/playwright"
 
@@ -60,6 +61,7 @@ test.describe("Overflow Toolbar docs previews", () => {
     await page.goto(docsPage)
     const toolbar = page.getByRole("toolbar", { name: "Document" })
     await mountPreview(page, toolbar)
+    await expect(toolbar).toHaveCSS("box-shadow", "none")
 
     await expect(toolbar.getByRole("button", { name: "More" })).toHaveCount(0)
     const viewport = page.viewportSize()
@@ -90,6 +92,47 @@ test.describe("Overflow Toolbar docs previews", () => {
     await expect(more).toHaveCount(0)
     // More is gone, so focus goes to the action that came back last.
     await expect(toolbar.getByRole("button", { name: "Show comments" })).toBeFocused()
+  })
+
+  test("More loses its highlight on pointer leave and menu dismissal", async ({ page }) => {
+    await page.goto(docsPage)
+    const toolbar = page.getByRole("toolbar", { name: "Document" })
+    await mountPreview(page, toolbar)
+    await toolbar.getByRole("button", { name: "Show comments" }).click()
+    const more = toolbar.getByRole("button", { name: "More" })
+    const copy = toolbar.getByRole("button", { name: "Copy link" })
+    await more.hover()
+    const idle = await copy.evaluate((button) => getComputedStyle(button).backgroundColor)
+    await expect(more).not.toHaveCSS("background-color", idle)
+    await copy.hover()
+    await expect(more).toHaveCSS("background-color", idle)
+
+    await more.click()
+    await expect(page.getByRole("menu")).toBeVisible()
+    await page.mouse.move(1, 1)
+    await expect(more).not.toHaveCSS("background-color", idle)
+    await page.keyboard.press("Escape")
+    await expect(more).toBeFocused()
+    await expect(more).toHaveCSS("background-color", idle)
+  })
+
+  test("Undo and Redo move between revisions and export the selected text", async ({ page }) => {
+    await page.goto(docsPage)
+    const toolbar = page.getByRole("toolbar", { name: "Document" })
+    await mountPreview(page, toolbar)
+    const draft = page.getByRole("article", { name: "Current draft" })
+    await expect(draft).toContainText("Invite ten teams")
+    await toolbar.getByRole("button", { name: "Undo" }).press("Enter")
+    await expect(draft).toContainText("Collect feedback")
+    const pending = page.waitForEvent("download")
+    await toolbar.getByRole("button", { name: "Download" }).click()
+    const download = await pending
+    expect(download.suggestedFilename()).toBe("launch-brief-v2.txt")
+    const exported = await readFile(await download.path(), "utf8")
+    expect(exported).toContain("Collect feedback on the first draft.")
+    expect(exported).not.toContain("Invite ten teams")
+    await toolbar.getByRole("button", { name: "Redo" }).press("Enter")
+    await expect(draft).toContainText("Invite ten teams")
   })
 
   test("actions collapse lowest priority first and the pinned action stays", async ({ page }) => {
@@ -213,6 +256,19 @@ test.describe("Overflow Toolbar docs previews", () => {
 
     await more.click()
     await expect(page.getByRole("menuitem", { name: "Move to trash" })).toBeVisible()
+  })
+
+  test("file actions in More reflect the current search", async ({ page }) => {
+    await page.goto(docsPage)
+    const toolbar = page.getByRole("toolbar", { name: "Files" })
+    await mountPreview(page, toolbar)
+    await toolbar.getByRole("searchbox").fill("notes")
+    await page.getByRole("switch", { name: "Narrow container" }).click()
+    await toolbar.getByRole("button", { name: "More file actions" }).click()
+    await page.getByRole("menuitem", { name: "Move to trash" }).click()
+    await expect(page.getByText("Move to trash · Notes.txt")).toBeVisible()
+    await toolbar.getByRole("searchbox").fill("missing")
+    await expect(toolbar.getByRole("button", { name: "Download" })).toBeDisabled()
   })
 
   test("toolbars and the open menu have no detectable accessibility violations", async ({

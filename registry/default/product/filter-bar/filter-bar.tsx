@@ -43,7 +43,7 @@ import {
   type FilterBarLabels,
   type FilterBarMode,
 } from "./filter-bar-context"
-import { renderFilterControl } from "./filter-bar-fields"
+import { renderFilterControl, showsOptionSearch } from "./filter-bar-fields"
 import {
   createFilterDefinitionMap,
   formatFilterValueText,
@@ -394,12 +394,11 @@ function FilterBarDefaultSurface({
 }) {
   const isNarrow = useNarrowViewport(mobileBreakpoint)
   const controller = useController("FilterBar")
-  const panelColumnCount = Math.min(
-    Math.max(controller.orderedDefinitions.length, 1),
-    2
-  )
-  // Each column fits one 15rem group with a little room; the panel padding and gap make up the rest.
-  const defaultPanelMaxWidth = `${2.5 + panelColumnCount * 16}rem`
+  const definitions = controller.orderedDefinitions
+  const compact = compactLists(definitions, controller.searchThreshold)
+  const defaultPanelMaxWidth = definitions.length < 2
+    ? (compact ? "15rem" : "18.5rem")
+    : (compact ? "22rem" : "31.5rem")
   // Clear all trails the last chip instead of floating at the far edge.
   const chipsRow = <FilterBarChipsRow trailing={<FilterBarClearAction />} />
 
@@ -459,6 +458,7 @@ function FilterBarDefaultSurface({
           >
             <PopoverTrigger render={triggerElement} />
             <PopoverPopup
+              sticky
               side="bottom"
               align={popoverAlign}
               style={
@@ -492,11 +492,11 @@ const FILTER_ROW_CONTROL_CLASS =
 
 const FILTER_TRIGGER_CLASS = cn(
   FILTER_ROW_CONTROL_CLASS,
-  "shrink-0 gap-1 px-2 shadow-none"
+  "shrink-0 gap-1 px-2 shadow-[var(--hui-shadow-feather)] data-open:bg-[var(--hui-color-background-base-secondary)]"
 )
 
 const CHIP_SURFACE_CLASS =
-  "border-[0.5px] border-[var(--hui-color-border-field,var(--hui-color-border-base-tertiary))] bg-[var(--hui-color-background-base-primary)] text-[var(--hui-color-foreground-base-primary)]"
+  "border-[0.5px] border-[var(--hui-color-border-base-primary)] bg-[var(--hui-color-background-base-secondary)] text-[var(--hui-color-foreground-base-primary)]"
 
 const OVERFLOW_INDICATOR_CLASS = cn(
   FILTER_ROW_CONTROL_CLASS,
@@ -693,7 +693,7 @@ function FilterBarChipsRow({
           </span>
         ) : null}
         {hiddenCount > 0 ? (
-          <OverflowIndicator hiddenCount={hiddenCount} />
+          <OverflowIndicator hiddenCount={hiddenCount} hiddenLabels={orderedChips.slice(-hiddenCount).map(({definition}) => definition.label)} />
         ) : null}
       </div>
       {trailing ? (
@@ -705,14 +705,16 @@ function FilterBarChipsRow({
   )
 }
 
-function OverflowIndicator({ hiddenCount }: { hiddenCount: number }) {
+function OverflowIndicator({ hiddenCount, hiddenLabels }: { hiddenCount: number; hiddenLabels: string[] }) {
   const { labels, openPanel, disabled } = useController("OverflowIndicator")
+  const descriptionId = React.useId()
 
   return (
     <div role="listitem" className="shrink-0">
       <button
         type="button"
         data-slot="filter-bar-more-values"
+        aria-describedby={descriptionId}
         className={cn(
           OVERFLOW_INDICATOR_CLASS,
           "min-w-(--hui-space-9) cursor-pointer outline-none motion-safe:[transition:background-color_var(--hui-duration-fast)_var(--hui-ease-out),color_var(--hui-duration-fast)_var(--hui-ease-out)] hover:bg-[var(--hui-color-background-base-primary-hover)] hover:text-[var(--hui-color-foreground-base-primary)] focus-visible:[outline:var(--hui-focus-ring)] disabled:cursor-not-allowed"
@@ -722,6 +724,7 @@ function OverflowIndicator({ hiddenCount }: { hiddenCount: number }) {
       >
         {labels.moreCount(hiddenCount)}
       </button>
+      <span id={descriptionId} hidden>{hiddenLabels.join(", ")}</span>
     </div>
   )
 }
@@ -745,24 +748,29 @@ export function FilterBarChip({
   return (
     <div
       data-slot="filter-bar-chip"
-      title={`${definition.label}${valueText ? `: ${valueText}` : ""}`}
       className={cn(
         FILTER_ROW_CONTROL_CLASS,
         CHIP_SURFACE_CLASS,
         "inline-flex min-w-0 max-w-[18rem] items-stretch overflow-hidden",
-        isDisabled && "opacity-64"
+        "motion-safe:transition-colors motion-safe:duration-150",
+        isDisabled ? "opacity-64" : "hover:bg-[var(--hui-color-background-neutral-primary)]"
       )}
     >
       <button
         type="button"
         data-slot="filter-bar-chip-open"
-        className="flex min-w-6 cursor-pointer items-center gap-(--hui-space-2) truncate bg-transparent ps-2 pe-1 text-start outline-none motion-safe:[transition:background-color_var(--hui-duration-fast)_var(--hui-ease-out)] hover:bg-[var(--hui-color-background-base-primary-hover)] focus-visible:[outline:var(--hui-focus-ring)] focus-visible:[outline-offset:-2px] disabled:cursor-not-allowed"
+        onKeyDown={(event) => {
+          if (event.key !== "Delete" && event.key !== "Backspace") return
+          event.preventDefault()
+          event.currentTarget.parentElement?.querySelector<HTMLButtonElement>('[data-slot="filter-bar-chip-remove"]')?.click()
+        }}
+        className="flex min-w-6 cursor-pointer items-center gap-1 truncate bg-transparent ps-2 pe-1 text-start outline-none focus-visible:[outline:var(--hui-focus-ring)] focus-visible:[outline-offset:-2px] disabled:cursor-not-allowed"
         onClick={() => openPanel({ focusKey: definition.key })}
         disabled={isDisabled}
       >
         <span
           data-slot="filter-bar-chip-label"
-          className="shrink-0 text-[var(--hui-color-foreground-base-secondary)]"
+          className="min-w-0 truncate text-[var(--hui-color-foreground-base-secondary)]"
         >
           {definition.label}
         </span>
@@ -776,16 +784,11 @@ export function FilterBarChip({
           </span>
         ) : null}
       </button>
-      <span
-        aria-hidden
-        className="my-(--hui-space-3) w-[0.5px] shrink-0 bg-[var(--hui-color-border-base-secondary)]"
-      />
-      <span className="flex shrink-0 items-center px-px">
       <button
         type="button"
         data-slot="filter-bar-chip-remove"
         aria-label={labels.removeFilter(definition.label)}
-        className="inline-flex size-6 shrink-0 cursor-pointer items-center justify-center rounded-[var(--hui-radius-1)] text-[var(--hui-color-foreground-base-tertiary)] outline-none motion-safe:[transition:background-color_var(--hui-duration-fast)_var(--hui-ease-out),color_var(--hui-duration-fast)_var(--hui-ease-out)] hover:bg-[var(--hui-color-background-base-primary-hover)] hover:text-[var(--hui-color-foreground-base-primary)] focus-visible:[outline:var(--hui-focus-ring)] disabled:pointer-events-none"
+        className="me-0.5 inline-flex size-6 shrink-0 cursor-pointer items-center justify-center self-center rounded-[var(--hui-radius-1)] text-[var(--hui-color-foreground-base-secondary)] outline-none motion-safe:transition-colors motion-safe:duration-150 hover:bg-[var(--hui-color-background-neutral-secondary-hover)] hover:text-[var(--hui-color-foreground-base-primary)] active:bg-[var(--hui-color-background-base-primary)] focus-visible:[outline:var(--hui-focus-ring)] focus-visible:[outline-offset:-2px] disabled:pointer-events-none"
         onClick={(event) => {
           event.stopPropagation()
 
@@ -827,7 +830,6 @@ export function FilterBarChip({
       >
         <CloseIcon aria-hidden className="size-3.5" />
       </button>
-      </span>
     </div>
   )
 }
@@ -895,11 +897,11 @@ function FilterBarClearAction({ className }: { className?: string }) {
 
   return (
     <Button
-      variant="link"
+      variant="ghost"
       size="sm"
       className={cn(
         FILTER_ROW_CONTROL_CLASS,
-        "shrink-0 px-1.5 text-[var(--hui-color-foreground-base-secondary)] [font-weight:var(--hui-font-weight-regular)] hover:text-[var(--hui-color-foreground-base-primary)]",
+        "pointer-coarse:min-h-[44px] pointer-coarse:after:hidden shrink-0 px-1.5 text-[var(--hui-color-foreground-base-secondary)] [font-weight:var(--hui-font-weight-regular)] hover:text-[var(--hui-color-foreground-base-primary)]",
         className
       )}
       onClick={(event) => {
@@ -1115,19 +1117,69 @@ export function FilterBarTitle(props: React.ComponentProps<"h2">) {
   )
 }
 
+// Short, static option lists need less space than inputs and date ranges.
+function compactLists(definitions: readonly FilterDefinition[], threshold: number) {
+  return definitions.every((field) =>
+    field.type === "multi-select" && !showsOptionSearch(field, threshold) &&
+    field.label.length <= 16 && field.options?.every((option) => option.label.length <= 14)
+  )
+}
+
+function optionRows(field: FilterDefinition, threshold: number) {
+  if (field.type !== "multi-select") return 1
+  const count = field.options?.length ?? 0
+  const visible = field.loadOptions || count > 6 ? 5 : count
+  return visible + Number(showsOptionSearch(field, threshold))
+}
+
 export function FilterBarGroups({ className }: { className?: string }) {
   const { orderedDefinitions } = useController("FilterBarGroups")
-
   return (
     <div
-      className={cn(
-        "grid items-start grid-cols-[repeat(auto-fill,minmax(min(15rem,100%),1fr))] gap-x-(--hui-space-7) gap-y-(--hui-space-6)",
-        className
-      )}
+      className={cn("grid grid-cols-[repeat(auto-fill,minmax(min(15rem,100%),1fr))] items-start gap-x-5 gap-y-4", className)}
       data-slot="filter-bar-groups"
     >
       {orderedDefinitions.map((definition) => (
         <FilterBarGroupSection key={definition.key} definition={definition} />
+      ))}
+    </div>
+  )
+}
+
+function PopoverGroups() {
+  const { orderedDefinitions, searchThreshold } = useController("PopoverGroups")
+  const [first, second, third] = orderedDefinitions
+  // A taller list can share its height with two shorter controls opposite it.
+  // Size from definitions so typing in a search box never moves other groups.
+  let tallGroup: FilterDefinition | undefined
+  if (first && second && third && optionRows(third, searchThreshold) === 1) {
+    const difference = optionRows(first, searchThreshold) - optionRows(second, searchThreshold)
+    if (Math.abs(difference) >= 2) tallGroup = difference > 0 ? first : second
+  }
+  const compact = compactLists(orderedDefinitions, searchThreshold)
+  const hasOrphan = (orderedDefinitions.length + (tallGroup ? 1 : 0)) % 2 === 1
+
+  return (
+    <div
+      className={cn(
+        "grid grid-cols-1 items-start gap-x-5 gap-y-4",
+        compact
+          ? "@min-[18rem]/filter-panel:grid-cols-2"
+          : "@min-[28rem]/filter-panel:grid-cols-2"
+      )}
+      data-slot="filter-bar-groups"
+    >
+      {orderedDefinitions.map((definition, index) => (
+        <FilterBarGroupSection
+          key={definition.key}
+          definition={definition}
+          className={cn(
+            definition === tallGroup && (compact
+              ? "@min-[18rem]/filter-panel:row-span-2"
+              : "@min-[28rem]/filter-panel:row-span-2"),
+            hasOrphan && index === orderedDefinitions.length - 1 && "col-span-full"
+          )}
+        />
       ))}
     </div>
   )
@@ -1156,7 +1208,9 @@ function countSelectedOptions(
 
 function FilterBarGroupSection({
   definition,
+  className,
 }: {
+  className?: string
   definition: FilterDefinition
 }) {
   const { editing, registerFocusGroup, disabled } =
@@ -1178,13 +1232,13 @@ function FilterBarGroupSection({
       data-filter-key={definition.key}
       data-filter-type={definition.type}
       data-disabled={definition.disabled || disabled || undefined}
-      className="flex min-w-0 flex-col gap-y-(--hui-space-2) outline-none"
+      className={cn("flex min-w-0 flex-col gap-y-(--hui-space-2) outline-none", className)}
     >
       <div
-        className="flex min-h-5 items-center justify-between gap-(--hui-space-2)"
+        className="flex min-h-5 items-center gap-1.5"
         data-slot="filter-bar-group-heading"
       >
-        <span className="text-[var(--hui-color-foreground-base-secondary)] [font-size:var(--hui-font-size-small)] [font-weight:var(--hui-font-weight-medium)] [line-height:var(--hui-line-height-small)]">
+        <span className="text-[var(--hui-color-foreground-base-primary)] [font-size:var(--hui-font-size-small)] [font-weight:var(--hui-font-weight-medium)] [line-height:var(--hui-line-height-small)]">
           {definition.label}
         </span>
         <span
@@ -1207,7 +1261,7 @@ export function FilterBarGroupLabel({ children }: { children: React.ReactNode })
   return (
     <span
       data-slot="filter-bar-group-label"
-      className="text-[var(--hui-color-foreground-base-secondary)] [font-size:var(--hui-font-size-small)] [font-weight:var(--hui-font-weight-medium)] [line-height:var(--hui-line-height-small)]"
+      className="text-[var(--hui-color-foreground-base-primary)] [font-size:var(--hui-font-size-small)] [font-weight:var(--hui-font-weight-medium)] [line-height:var(--hui-line-height-small)]"
     >
       {children}
     </span>
@@ -1266,8 +1320,8 @@ function FilterBarPanelBody({ variant }: { variant: "popover" | "sheet" }) {
       {isSheet ? <SheetTitle className="sr-only">{labels.title}</SheetTitle> : null}
       <Separator />
       <ScrollArea className="min-h-0 flex-1">
-        <div className="px-(--hui-space-5) pt-(--hui-space-4) pb-(--hui-space-5)">
-          <FilterBarGroups />
+        <div className={cn("px-(--hui-space-5) pt-(--hui-space-4) pb-(--hui-space-5)", !isSheet && "@container/filter-panel")}>
+          {isSheet ? <FilterBarGroups className="grid-cols-1" /> : <PopoverGroups />}
         </div>
       </ScrollArea>
       {mode === "apply" ? (

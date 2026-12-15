@@ -1,3 +1,4 @@
+import { prepareClipboard, pasteText } from "./fixtures/product-browser"
 import { expect, test, type Locator, type Page } from "@playwright/test"
 import AxeBuilder from "@axe-core/playwright"
 
@@ -55,6 +56,36 @@ function summary(importer: Locator) {
 }
 
 test.describe("Paste Table docs previews", () => {
+  test("a batch removal can be undone in the original row order", async ({ page }) => {
+    await page.goto(docsPage)
+    const importer = await mountImporter(page, "Import contacts")
+    await paste(importer, contacts)
+    await importer.getByRole("button", { name: "Remove 3 rows with problems" }).click()
+    await expect(importer.locator('[data-slot="paste-table-row"]')).toHaveCount(1)
+    await importer.getByRole("button", { name: "Undo removal" }).click()
+    await expect(summary(importer)).toBeFocused()
+    await expect(summary(importer)).toHaveText("4 rows. 3 cells in 3 rows need fixing.")
+    await expect(importer.locator('[data-slot="paste-table-row"]').nth(1)).toContainText("Li Wei")
+  })
+
+  test("successive removals can be undone independently", async ({ page }) => {
+    await page.goto(docsPage)
+    const importer = await mountImporter(page, "Import contacts")
+    await paste(importer, contacts)
+    const rows = importer.locator('[data-slot="paste-table-row"]')
+    const undo = importer.getByRole("button", { name: "Undo removal" })
+    await rows.nth(1).getByRole("button", { name: /Remove row/ }).click()
+    await rows.nth(0).getByRole("button", { name: /Remove row/ }).click()
+    await expect(rows).toHaveCount(2)
+    await undo.click()
+    await expect(rows).toHaveCount(3)
+    await expect(rows.first()).toContainText("Ana Ruiz")
+    await undo.click()
+    await expect(rows).toHaveCount(4)
+    await expect(rows.nth(1)).toContainText("Li Wei")
+    await expect(undo).toHaveCount(0)
+  })
+
   test("one paste becomes a mapped, parsed preview with each problem explained", async ({ page }) => {
     await page.goto(docsPage)
     const importer = await mountImporter(page, "Import contacts")
@@ -160,6 +191,10 @@ test.describe("Paste Table docs previews", () => {
       "No column is mapped to SKU. Choose SKU for one of the columns."
     )
 
+    await expect(summary(importer)).toContainText("Map 1 required field.")
+    await importer.getByRole("button", { name: "Next problem" }).click()
+    await expect(importer.getByRole("alert")).toBeFocused()
+
     // Choosing a field that another column holds moves it.
     await importer.getByRole("combobox", { name: "Field for Notiz" }).click()
     await page.getByRole("option", { name: "Status" }).click()
@@ -249,17 +284,34 @@ test.describe("Paste Table docs previews", () => {
   })
 })
 
-test("partial pastes preserve an existing draft and keyboard preview uses all rows", async ({ page, context }) => {
-  await context.grantPermissions(["clipboard-read", "clipboard-write"])
+test("partial pastes preserve an existing draft and keyboard preview uses all rows", async ({ page, browserName }) => {
+  await prepareClipboard(page, browserName)
   await page.goto(docsPage)
   const importer = await mountImporter(page, "Import contacts")
   const field = importer.getByRole("textbox", { name: "Paste rows from a spreadsheet" })
   await field.fill("Name\tEmail\nAlex\talex@example.com\n")
   await field.press("Control+End")
-  await page.evaluate(() => navigator.clipboard.writeText("Anna\tanna@example.com"))
-  await field.press("ControlOrMeta+v")
+  await pasteText(field, browserName, "Anna\tanna@example.com")
   await expect(field).toHaveValue("Name\tEmail\nAlex\talex@example.com\nAnna\tanna@example.com")
   await field.press("Control+Enter")
   await expect(summary(importer)).toHaveText("2 rows ready to import.")
   await expect(summary(importer)).toBeFocused()
+})
+
+test("moving backward keeps the first editable field clear of pinned row numbers", async ({ page, browserName }) => {
+  await page.setViewportSize({ width: 320, height: 600 })
+  await page.goto(docsPage)
+  await page.addStyleTag({ content: "html { font-size: 125% !important }" })
+  const preview = page.locator('[data-component-preview="paste-table-review"]')
+  await preview.scrollIntoViewIfNeeded()
+  const importer = preview.getByRole("region", { name: "Import stock" })
+  const second = importer.getByRole("button", { name: /^Edit Due in row 1/ })
+  const first = importer.getByRole("button", { name: /^Edit Item in row 1/ })
+  await second.focus()
+  await page.keyboard.press(browserName === "webkit" ? "Shift+Alt+Tab" : "Shift+Tab")
+  await expect(first).toBeFocused()
+  await expect.poll(() => first.evaluate((field) => {
+    const label = field.closest("tr")!.querySelector("th")!
+    return field.getBoundingClientRect().left >= label.getBoundingClientRect().right - 1
+  })).toBe(true)
 })

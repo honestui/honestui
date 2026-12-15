@@ -60,6 +60,7 @@ export function DataTableSearch({
   }
 
   React.useEffect(() => {
+    if (value === externalValue) return
     if (debounceMs === undefined) {
       table.setGlobalFilter(value)
       return
@@ -70,12 +71,12 @@ export function DataTableSearch({
     }, debounceMs)
 
     return () => clearTimeout(timeout)
-  }, [value, debounceMs, table])
+  }, [value, externalValue, debounceMs, table])
 
   return (
     <span
       data-slot="data-table-search"
-      className={cn("relative block w-full sm:max-w-64", className)}
+      className={cn("relative block w-full scroll-my-3 sm:max-w-64", className)}
     >
       <SearchIcon
         aria-hidden

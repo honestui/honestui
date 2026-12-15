@@ -117,6 +117,11 @@ test("Tab saves an edited value and moves to the next cell", async ({ page }) =>
   const grid = page.getByRole("table", { name: "Editable projects" });
   const projectCell = grid.getByRole("cell", { name: "Account migration" });
 
+  await projectCell.press("F2");
+  const keyboardEditor = grid.getByRole("textbox", { name: "Edit Project" });
+  await expect(keyboardEditor).toBeFocused();
+  await keyboardEditor.press("Escape");
+  await expect(projectCell).toBeFocused();
   await projectCell.dblclick();
   const editor = grid.getByRole("textbox", { name: "Edit Project" });
   await editor.fill("Account transfer");
@@ -330,4 +335,109 @@ test("pinning keeps each header over its values and yields space on small panels
     .evaluateAll(buttons => buttons.map(button => Math.round(button.getBoundingClientRect().top)));
   expect(visibleButtonRows).toHaveLength(3);
   expect(new Set(visibleButtonRows).size).toBe(1);
+});
+
+test("page keys keep the focused column and move by a viewport", async ({page}) => {
+  await page.goto("/docs/product/data-grid");
+  const grid = page.locator('[data-slot="data-grid"]').first();
+  const first = grid.locator('[data-grid-row-index="0"][data-grid-column-index="1"]');
+  await first.press("PageDown");
+  await expect(grid.locator('[data-grid-column-index="1"]:focus')).not.toHaveAttribute("data-grid-row-index", "0");
+  await page.keyboard.press("PageUp");
+  await expect(first).toBeFocused();
+});
+
+test("focus reveals controls behind pinned columns", async ({page}) => {
+  await page.goto("/docs/product/data-grid");
+  const grid = page.locator('[data-slot="data-grid"]').first();
+  const viewport = grid.locator('[data-slot="data-grid-viewport"]');
+  await grid.getByRole("button", {name: "Column options for Email"}).click();
+  await page.getByRole("menuitem", {name: "Pin left"}).click();
+  const pinned = grid.getByRole("columnheader").nth(1);
+  await expect(pinned).toHaveCSS("position", "sticky");
+  const sort = grid.getByRole("button", {name: "Sort by Name"});
+  await viewport.evaluate(el => { el.scrollLeft = 140 });
+  await sort.focus();
+  await expect.poll(async () => {
+    const left = (await sort.boundingBox())!.x;
+    const fixed = (await pinned.boundingBox())!;
+    return left - fixed.x - fixed.width;
+  }).toBeGreaterThanOrEqual(-1);
+});
+
+test("right-to-left column resizing follows the visible edge", async ({ page }) => {
+  await page.goto("/docs/product/data-grid");
+  const grid = page.locator('[data-slot="data-grid"]').first();
+  await grid.evaluate((element) => element.setAttribute("dir", "rtl"));
+  const handle = grid.getByRole("separator", { name: "Resize Name column" });
+  const start = Number(await handle.getAttribute("aria-valuenow"));
+  await handle.press("ArrowLeft");
+  await expect(handle).toHaveAttribute("aria-valuenow", String(start + 8));
+  const bounds = (await handle.boundingBox())!;
+  await page.mouse.move(bounds.x + bounds.width / 2, bounds.y + bounds.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(bounds.x - 24, bounds.y + bounds.height / 2, {steps: 6});
+  await page.mouse.up();
+  expect(Number(await handle.getAttribute("aria-valuenow"))).toBeGreaterThan(start + 8);
+});
+
+test("dragging forward moves one slot and skips fixed columns", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/docs/product/data-grid");
+  const grid = page.locator('[data-slot="data-grid"]').first();
+  const header = (name: string) => grid.getByRole("columnheader", { name: new RegExp(`Sort by ${name}`) })
+    .locator('[data-slot="data-grid-column-drag-region"]');
+  await header("Name").dragTo(header("Email"));
+  await expect(grid.getByRole("columnheader").nth(1)).toContainText("Email");
+  await expect(grid.getByRole("columnheader").nth(2)).toContainText("Name");
+  await grid.getByRole("button", { name: "Column options for Email" }).click();
+  await expect(page.getByRole("menuitem", { name: "Move left" })).toBeDisabled();
+});
+
+test("reorder commands respect hidden columns and pinned groups", async ({ page }) => {
+  await page.setViewportSize({ width: 430, height: 932 });
+  await page.goto("/docs/product/data-grid");
+  const grid = page.locator('[data-slot="data-grid"]').first();
+  const menu = (name: string) => grid.getByRole("button", { name: `Column options for ${name}` });
+  await menu("Role").press("Enter");
+  await expect(page.getByRole("menuitem", { name: "Move right" })).toBeDisabled();
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("menu")).toHaveCount(0);
+  await page.setViewportSize({ width: 1440, height: 900 });
+  for (const name of ["Status", "Email"]) {
+    await menu(name).click();
+    await page.getByRole("menuitem", { name: "Pin left" }).click();
+    await expect(page.getByRole("menu")).toHaveCount(0);
+  }
+  await expect(grid.getByRole("columnheader").nth(1)).toContainText("Status");
+  await menu("Email").click();
+  await page.getByRole("menuitem", { name: "Move left" }).click();
+  await expect(grid.getByRole("columnheader").nth(1)).toContainText("Email");
+  await expect(grid.getByRole("columnheader").nth(2)).toContainText("Status");
+});
+
+test("a breakpoint that hides an open column menu keeps keyboard focus in the grid", async ({ page }) => {
+  await page.setViewportSize({ width: 1024, height: 768 });
+  await page.goto("/docs/product/data-grid");
+  const grid = page.locator('[data-slot="data-grid"]').first();
+  await grid.getByRole("button", { name: "Column options for Created" }).press("Enter");
+  await expect(page.getByRole("menu")).toBeVisible();
+  await page.setViewportSize({ width: 480, height: 760 });
+  await expect(page.getByRole("menu")).toHaveCount(0);
+  await expect(grid.locator('[data-slot="data-grid-viewport"]')).toBeFocused();
+});
+
+test("closing a menu after narrowing the grid brings its trigger back into view", async ({ page }) => {
+  await page.setViewportSize({ width: 1024, height: 768 });
+  await page.goto("/docs/product/data-grid");
+  const example = page.locator('[data-component-preview="data-grid-states"]');
+  await example.scrollIntoViewIfNeeded();
+  const trigger = example.getByRole("button", { name: "Column options for Role" }).first();
+  await trigger.press("Enter");
+  await expect(page.getByRole("menu")).toBeVisible();
+  await page.setViewportSize({ width: 584, height: 692 });
+  await expect(page.getByRole("menu")).toBeInViewport({ ratio: 0.98 });
+  await page.keyboard.press("Escape");
+  await expect(trigger).toBeFocused();
+  await expect(trigger).toBeInViewport({ ratio: 0.95 });
 });

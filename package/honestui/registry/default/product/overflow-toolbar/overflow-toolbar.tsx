@@ -43,8 +43,10 @@ const toolbarNavigationKeys = new Set(["ArrowLeft", "ArrowRight", "ArrowUp", "Ar
 /** Toolbar strips borders from its direct children only; these can sit one level down. */
 const controlClassName = cn(
   "border-0 data-disabled:cursor-not-allowed data-disabled:opacity-50 data-disabled:active:scale-100!",
-  // One 32px control height, a 13px label, and 16px icons in the secondary colour.
-  "shrink-0 rounded-[var(--hui-radius-1)] text-[var(--hui-color-foreground-base-primary)] [font-size:var(--hui-font-size-control,13px)] [letter-spacing:var(--hui-letter-spacing-control,-0.003em)] [line-height:16px] [font-weight:var(--hui-font-weight-medium)]",
+  // Include the whole touch target in the measured button. An oversized pseudo-element
+  // on the trailing action otherwise makes the toolbar appear to overflow at every width.
+  "pointer-coarse:min-h-[44px] pointer-coarse:min-w-[44px] pointer-coarse:after:hidden",
+  "shrink-0 rounded-[var(--hui-radius-2)] not-data-disabled:hover:bg-[var(--hui-color-background-neutral-primary)] text-[var(--hui-color-foreground-base-primary)] [font-size:var(--hui-font-size-control,13px)] [letter-spacing:var(--hui-letter-spacing-control,-0.003em)] [line-height:16px] [font-weight:var(--hui-font-weight-medium)]",
   "[&_svg]:size-4 [&_svg]:text-[var(--hui-color-foreground-base-secondary)] not-data-disabled:hover:[&_svg]:text-[var(--hui-color-foreground-base-primary)] data-popup-open:[&_svg]:text-[var(--hui-color-foreground-base-primary)]"
 )
 const labelledControl = "min-h-8 gap-[6px] px-[10px]"
@@ -179,6 +181,7 @@ function OverflowToolbar({ className, children, ...props }: OverflowToolbarProps
     if (typeof ResizeObserver === "undefined") return
 
     const widths = new WeakMap<Element, number>()
+    let frame: number | undefined
     const observer = new ResizeObserver((entries) => {
       for (const entry of entries) {
         const width = entry.target.getBoundingClientRect().width
@@ -189,13 +192,18 @@ function OverflowToolbar({ className, children, ...props }: OverflowToolbarProps
           forgetFailedCount()
         }
       }
-      // Render before the browser paints, so no frame shows the toolbar clipped.
-      flushSync(fit)
+      // Collapsing an action replaces an observed button with a hidden span.
+      // Finish this delivery before changing those targets to avoid a resize loop.
+      frame ??= requestAnimationFrame(() => {
+        frame = undefined
+        flushSync(fit)
+      })
     })
     observation.current = { observer, targets: new Set() }
 
     return () => {
       observer.disconnect()
+      if (frame !== undefined) cancelAnimationFrame(frame)
       observation.current = null
     }
   }, [fit, forgetFailedCount])
@@ -260,7 +268,7 @@ function OverflowToolbar({ className, children, ...props }: OverflowToolbarProps
         // If the pinned actions alone are too wide, they scroll instead of being cut off.
         className={cn(
           // A hairline surface around 32px controls: 4px inset, 2px between controls.
-          "w-full min-w-0 gap-[var(--hui-space-1)] shadow-[var(--hui-shadow-soft)] overflow-x-auto overflow-y-clip rounded-[var(--hui-radius-2)] border-[var(--hui-color-border-base-primary)] bg-[var(--hui-color-background-base-primary)] p-[var(--hui-space-2)]",
+          "w-full min-w-0 gap-[var(--hui-space-1)] overflow-x-auto overflow-y-clip rounded-[var(--hui-radius-3)] border-[var(--hui-color-border-base-primary)] bg-[var(--hui-color-background-panel)] p-[var(--hui-space-2)]",
           className
         )}
         {...props}
@@ -318,6 +326,8 @@ export type OverflowToolbarItemProps = {
   label: string
   /** Decorative; the label carries the name. */
   icon?: React.ReactNode
+  /** Shortcut hint in the menu and icon-only tooltip. Does not bind a key. */
+  shortcut?: string
   /**
    * `"always"` keeps the action in the toolbar. A number ranks it against the
    * other actions: the lowest number moves into the menu first.
@@ -337,6 +347,7 @@ export type OverflowToolbarItemProps = {
 function OverflowToolbarItem({
   label,
   icon,
+  shortcut,
   priority = defaultOverflowPriority,
   iconOnly = false,
   disabled = false,
@@ -360,6 +371,7 @@ function OverflowToolbarItem({
       priority,
       label,
       icon,
+      shortcut,
       disabled,
       groupId: group?.id ?? null,
       groupLabel: group?.label ?? null,
@@ -377,7 +389,7 @@ function OverflowToolbarItem({
   const showsLabel = !iconOnly || icon == null
   const control = (
     <ToolbarButton
-      render={<Button variant="link" size={showsLabel ? "sm" : "icon-sm"} />}
+      render={<Button variant="ghost" size={showsLabel ? "sm" : "icon-sm"} />}
       aria-label={showsLabel ? undefined : label}
       disabled={disabled}
       // A disabled action stays reachable, so it can still be found and read out.
@@ -396,7 +408,10 @@ function OverflowToolbarItem({
   return (
     <Tooltip>
       <TooltipTrigger render={control} />
-      <TooltipPopup sideOffset={8}>{label}</TooltipPopup>
+      <TooltipPopup sideOffset={8}>
+        {label}
+        {shortcut && <kbd className="ms-2 font-sans text-xs opacity-80">{shortcut}</kbd>}
+      </TooltipPopup>
     </Tooltip>
   )
 }
@@ -448,13 +463,13 @@ function OverflowToolbarMenu({
       }}
     >
       <ToolbarButton
-        render={<MenuTrigger render={<Button variant="link" size="sm" />} />}
+        render={<MenuTrigger render={<Button variant="ghost" size="sm" />} />}
         aria-label={children == null ? undefined : label}
         className={cn(
           controlClassName,
           children == null ? cn(labelledControl, "gap-[var(--hui-space-2)]") : iconControl,
           // Pushed to the end of the bar, wherever it sits in the markup.
-          "ms-auto",
+          "ms-auto data-popup-open:bg-[var(--hui-color-background-neutral-secondary)]",
           className
         )}
         data-overflow-toolbar-more=""
@@ -467,6 +482,7 @@ function OverflowToolbarMenu({
         )}
       </ToolbarButton>
       <MenuPopup
+        sticky
         align="end"
         // The menu belongs to the toolbar's React tree, so its key presses reach
         // the toolbar too, which would move focus along the toolbar and out of the menu.
@@ -483,6 +499,9 @@ function OverflowToolbarMenu({
                 <MenuItem key={item.id} disabled={item.disabled} onClick={item.select}>
                   {item.icon}
                   {item.label}
+                  {item.shortcut && (
+                    <kbd aria-hidden="true" className="ms-auto ps-5 font-sans text-xs text-[var(--hui-color-foreground-base-secondary)]">{item.shortcut}</kbd>
+                  )}
                 </MenuItem>
               ))}
             </MenuGroup>

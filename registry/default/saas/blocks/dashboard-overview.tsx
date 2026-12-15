@@ -1043,7 +1043,7 @@ function DashboardOverview({
                 type="button"
                 aria-pressed={selected}
                 onClick={() => setMetric(key)}
-                className="group relative flex min-w-0 cursor-pointer flex-col gap-1 rounded-[var(--hui-radius-4)] border border-[var(--hui-color-border-base-primary)] px-3 py-3.5 hover:bg-[var(--hui-color-background-base-primary-hover)] aria-pressed:border-[var(--hui-color-border-accent-primary)] text-left outline-none focus-visible:[outline:var(--hui-focus-ring)] sm:px-4 sm:py-4"
+                className="group relative flex min-w-0 cursor-pointer flex-col gap-1 rounded-[var(--hui-radius-4)] border border-[var(--hui-color-border-base-primary)] px-3 py-3.5 hover:bg-[var(--hui-color-background-base-primary-hover)] aria-pressed:border-transparent text-left outline-none focus-visible:[outline:var(--hui-focus-ring)] sm:px-4 sm:py-4"
               >
                 {selected ? (
                   <motion.span

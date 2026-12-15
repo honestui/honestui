@@ -746,19 +746,19 @@ function FileUploadDropzone({
         disabled={disabled}
         aria-describedby={describedBy}
         className={cn(
-          "group/dropzone relative flex w-full cursor-pointer flex-col items-center justify-center gap-[var(--hui-space-1)] rounded-[var(--hui-radius-3)] border border-dashed bg-[radial-gradient(ellipse_at_top,var(--hui-accent-2),transparent_75%)] px-[var(--hui-space-6)] py-[var(--hui-space-6)] text-center outline-none",
+          "group/dropzone relative flex w-full cursor-pointer flex-col items-center justify-center gap-[var(--hui-space-1)] rounded-[var(--hui-radius-3)] border border-dashed bg-[radial-gradient(circle,var(--hui-color-border-base-primary)_0.65px,transparent_0.8px)] bg-size-[14px_14px] px-[var(--hui-space-6)] py-[var(--hui-space-6)] text-center outline-none",
           "[font-size:var(--hui-font-size-regular)] [letter-spacing:var(--hui-letter-spacing-regular)] [line-height:var(--hui-line-height-regular)]",
-          "min-h-[152px] [overflow-wrap:anywhere] text-balance",
+          "min-h-44 [overflow-wrap:anywhere] text-balance",
           "motion-safe:[transition:border-color_var(--hui-duration-fast)_var(--hui-ease-out),background-color_var(--hui-duration-fast)_var(--hui-ease-out)]",
           !disabled &&
             controller.dragState === "idle" && [
               "border-[var(--hui-color-border-base-secondary)] bg-[var(--hui-color-background-base-secondary)] text-[var(--hui-color-foreground-base-primary)]",
-              "hover:border-[var(--hui-accent-8)] hover:bg-[var(--hui-accent-3)]",
+              "hover:border-[var(--hui-color-foreground-base-secondary)] hover:bg-[var(--hui-color-background-base-primary-hover)]",
               "focus-visible:[outline:var(--hui-focus-ring)] focus-visible:[outline-offset:var(--hui-focus-ring-offset-accent)]",
             ],
           !disabled &&
             controller.dragState === "valid" && [
-              "border-[var(--hui-color-border-accent-emphasis)] bg-[var(--hui-color-background-accent-primary)] text-[var(--hui-color-foreground-accent-primary-hover)]",
+              "border-solid border-[var(--hui-color-foreground-base-primary)] bg-[var(--hui-color-background-neutral-secondary)] text-[var(--hui-color-foreground-base-primary)]",
               "focus-visible:[outline:var(--hui-focus-ring)] focus-visible:[outline-offset:var(--hui-focus-ring-offset-accent)]",
             ],
           !disabled &&
@@ -852,10 +852,10 @@ function FileUploadIcon({ className, ...props }: FileUploadIconProps) {
       aria-hidden="true"
       data-slot="file-upload-icon"
       className={cn(
-        "mb-[var(--hui-space-3)] box-content size-6 shrink-0 rounded-[var(--hui-radius-2)] shadow-[var(--hui-shadow-feather)] border-[0.5px] border-[var(--hui-color-border-base-secondary)] bg-[var(--hui-color-background-base-primary)] p-[var(--hui-space-3)] text-[var(--hui-accent-11)] motion-safe:group-hover/dropzone:-translate-y-0.5 motion-safe:[transition:translate_var(--hui-duration-fast)_var(--hui-ease-out),color_var(--hui-duration-fast)_var(--hui-ease-out),border-color_var(--hui-duration-fast)_var(--hui-ease-out)]",
+        "mb-[var(--hui-space-3)] box-content size-6 shrink-0 rounded-[var(--hui-radius-2)] shadow-[var(--hui-shadow-feather)] border-[0.5px] border-[var(--hui-color-border-base-secondary)] bg-[var(--hui-color-background-base-primary)] p-[var(--hui-space-3)] text-[var(--hui-color-foreground-base-primary)] motion-safe:group-hover/dropzone:-translate-y-0.5 motion-safe:[transition:translate_var(--hui-duration-fast)_var(--hui-ease-out),color_var(--hui-duration-fast)_var(--hui-ease-out),border-color_var(--hui-duration-fast)_var(--hui-ease-out)]",
         !controller.disabled &&
           controller.dragState === "valid" &&
-          "border-[var(--hui-color-border-accent-emphasis)] text-[var(--hui-color-foreground-accent-primary-hover)]",
+          "border-[var(--hui-color-foreground-base-primary)] text-[var(--hui-color-foreground-base-primary)] motion-safe:-translate-y-1",
         !controller.disabled &&
           controller.dragState === "invalid" &&
           "border-[var(--hui-color-border-danger-emphasis)] text-[var(--hui-color-foreground-danger-primary)]",
@@ -871,7 +871,16 @@ function FileUploadIcon({ className, ...props }: FileUploadIconProps) {
  * Primary instruction line such as "Drop files here or click to browse".
  * Swap its wording during drags; color never carries that state alone.
  */
-function FileUploadTitle({ className, ...props }: React.ComponentProps<"span">) {
+function FileUploadTitle({
+  className,
+  children,
+  dragLabel = "Release to add files",
+  invalidDragLabel = "Too many files",
+  ...props
+}: React.ComponentProps<"span"> & {
+  dragLabel?: React.ReactNode
+  invalidDragLabel?: React.ReactNode
+}) {
   const controller = useFileUploadController("FileUploadTitle")
 
   return (
@@ -884,7 +893,7 @@ function FileUploadTitle({ className, ...props }: React.ComponentProps<"span">) 
         "block text-[var(--hui-color-foreground-base-primary)] [font-weight:var(--hui-font-weight-semibold)]",
         !controller.disabled &&
           controller.dragState === "valid" &&
-          "text-[var(--hui-color-foreground-accent-primary-hover)]",
+          "text-[var(--hui-color-foreground-base-primary)]",
         !controller.disabled &&
           controller.dragState === "invalid" &&
           "text-[var(--hui-color-foreground-danger-primary)]",
@@ -892,7 +901,13 @@ function FileUploadTitle({ className, ...props }: React.ComponentProps<"span">) 
         className
       )}
       {...props}
-    />
+    >
+      {controller.dragState === "invalid"
+        ? invalidDragLabel
+        : controller.dragState === "valid"
+          ? dragLabel
+          : children}
+    </span>
   )
 }
 
@@ -1063,7 +1078,7 @@ function FileUploadList({
     <ul
       data-slot="file-upload-list"
       className={cn(
-        "m-0 mt-[var(--hui-space-3)] w-full list-none overflow-hidden rounded-[var(--hui-radius-3)] shadow-[var(--hui-shadow-soft)] border-[0.5px] border-[var(--hui-color-border-base-secondary)] bg-[var(--hui-color-background-base-primary)] p-0 first:mt-0",
+        "m-0 mt-[var(--hui-space-3)] w-full list-none overflow-hidden rounded-[var(--hui-radius-3)] shadow-[var(--hui-shadow-feather)] border-[0.5px] border-[var(--hui-color-border-base-secondary)] bg-[var(--hui-color-background-base-primary)] p-0 first:mt-0",
         "[&>li+li]:border-t-[0.5px] [&>li+li]:border-t-[var(--hui-color-border-base-primary)]",
         className
       )}

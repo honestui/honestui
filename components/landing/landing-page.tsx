@@ -41,7 +41,7 @@ const SHOWN_EXAMPLES: Record<string, { label: string; description: string }> = {
   },
   "analytics-dashboard": {
     label: "Analytics",
-    description: "A store dashboard with filters, comparisons, and linked charts.",
+    description: "Track recurring revenue, churn, and subscriptions by plan.",
   },
 }
 

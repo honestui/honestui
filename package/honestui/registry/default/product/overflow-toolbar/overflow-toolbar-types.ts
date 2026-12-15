@@ -12,6 +12,7 @@ export type OverflowToolbarItemRecord = {
   priority: OverflowPriority
   label: string
   icon: React.ReactNode
+  shortcut?: string | undefined
   disabled: boolean
   /** The group the action sits in, or `null` when it is a direct child of the toolbar. */
   groupId: string | null

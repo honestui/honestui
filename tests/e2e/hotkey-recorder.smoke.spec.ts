@@ -45,18 +45,20 @@ test.describe("Hotkey Recorder", () => {
 
     const mod = await modKey(page)
     await sidebar.button.click()
+    await expect(sidebar.button).toBeFocused()
     await expect(sidebar.root).toHaveAttribute("data-recording", "")
     await expect(sidebar.status).toContainText("Press the new shortcut")
 
+    const spokenShortcut = mod === "Meta" ? /Shift Command L/ : /Control Shift L/
     await page.keyboard.press(`${mod}+Shift+L`)
     await expect(sidebar.root).not.toHaveAttribute("data-recording", "")
-    await expect(sidebar.button).toHaveAccessibleName(/Shift L/)
+    await expect(sidebar.button).toHaveAccessibleName(spokenShortcut)
     await expect(sidebar.status).toBeEmpty()
 
     // Escape keeps the shortcut it had.
     await sidebar.button.press("Enter")
     await page.keyboard.press("Escape")
-    await expect(sidebar.button).toHaveAccessibleName(/Shift L/)
+    await expect(sidebar.button).toHaveAccessibleName(spokenShortcut)
 
     // A key without Ctrl, ⌘, or Alt would fire while typing.
     await sidebar.button.press("Enter")
@@ -82,7 +84,8 @@ test.describe("Hotkey Recorder", () => {
     const search = recorder(page, "Open search")
     await expect(search.status).toContainText("Also used by “Toggle sidebar”")
 
-    await page.getByRole("button", { name: "Restore defaults" }).click()
+    await page.getByRole("button", { name: "Restore defaults" }).press("Enter")
+    await expect(sidebar.button).toBeFocused()
     await expect(sidebar.status).toBeEmpty()
   })
 

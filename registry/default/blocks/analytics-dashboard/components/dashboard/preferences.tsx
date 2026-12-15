@@ -45,7 +45,7 @@ export function Preferences() {
               key={key}
               aria-pressed={key === (temporary ?? preferred)}
               onClick={() => choose(key)}
-              className="flex min-w-0 cursor-pointer items-center justify-between gap-3 rounded-xl border p-4 text-start transition-colors hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring aria-pressed:border-foreground aria-pressed:bg-muted"
+              className="flex min-w-0 cursor-pointer items-center justify-between gap-3 rounded-xl border p-4 text-start transition-colors hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring aria-pressed:border-transparent aria-pressed:bg-muted aria-pressed:hover:bg-foreground/10"
             >
               <span className="text-sm font-medium">
                 {label}

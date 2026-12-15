@@ -23,6 +23,7 @@ export default function DataGridDensityExample() {
       <div className="flex flex-wrap gap-[var(--hui-space-2)]" aria-label="Choose row density">
         {densities.map((value) => (
           <Button
+            className="pointer-coarse:min-h-[44px] pointer-coarse:after:hidden"
             key={value}
             variant={density === value ? "secondary" : "ghost"}
             size="sm"

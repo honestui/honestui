@@ -77,6 +77,7 @@ export type CsvColumnMapperLabels = {
   /** Text under a column name, such as "Number · 2 blank". */
   columnMeta: (details: { type: string; empty: number }) => string
   noSamples: string
+  reviewNext?: string
   skipColumn: string
   requiredSuffix: string
   /** Select option suffix for a field another column already uses. */

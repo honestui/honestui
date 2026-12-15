@@ -56,6 +56,23 @@ test.describe("Schedule Builder", () => {
     await expect(digest.expression).toHaveText("0 9 1 * *")
   })
 
+  test("comparison times share the run instant and hide for identical zones", async ({page}) => {
+    await page.goto(docsPage)
+    const digest = builder(page, "Digest email schedule")
+    await mountPreview(page, digest.root)
+    const zone = digest.root.getByRole("combobox", { name: "Time zone" })
+    await zone.click()
+    await page.getByRole("option", {name: /Tokyo/}).click()
+    const first = digest.runs.first()
+    const comparison = first.locator('[data-slot="schedule-builder-comparison"]')
+    await expect(comparison).toContainText("12:00 AM")
+    const instant = await first.locator("time").first().getAttribute("datetime")
+    await expect(comparison).toHaveAttribute("datetime", instant!)
+    await zone.click()
+    await page.getByRole("option", {name: "UTC", exact: true}).click()
+    await expect(comparison).toHaveCount(0)
+  })
+
   test("reports an invalid cron expression and gates saving", async ({ page }) => {
     await page.goto(docsPage)
     const backup = builder(page, "Backup schedule")
@@ -87,7 +104,11 @@ test.describe("Schedule Builder", () => {
     await expect(nightly.runs.nth(1)).toContainText("Sun, Mar 8")
     await expect(nightly.runs.nth(1)).toContainText("3:30 AM")
     await expect(nightly.runs.nth(1)).toContainText("Clocks change")
-    await expect(nightly.root.locator('[data-slot="schedule-builder-shifted"]')).toHaveCount(1)
+    const shifted = nightly.root.locator('[data-slot="schedule-builder-shifted"]')
+    await expect(shifted).toHaveCount(1)
+    await nightly.root.evaluate(element => { element.style.width = "280px" })
+    await expect(shifted).toBeVisible()
+    await expect(nightly.runs.nth(1)).toContainText("3:30 AM")
 
     await nightly.root.getByRole("combobox", { name: "Time zone" }).click()
     await page.getByRole("option", { name: "UTC", exact: true }).click()

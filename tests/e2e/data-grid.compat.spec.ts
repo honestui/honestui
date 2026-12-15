@@ -69,3 +69,23 @@ test("narrow layouts and forced colors preserve usable controls", async ({
   await expect(resizeHandle).toHaveAttribute("aria-valuemin", "170");
   await expect(resizeHandle).toHaveAttribute("aria-valuetext", /\d+ pixels/);
 });
+
+test.describe("Column options on touch screens", () => {
+  test.use({ hasTouch: true, viewport: { width: 320, height: 600 } });
+
+  test("the whole menu remains reachable by keyboard after a tap", async ({ page }) => {
+    await page.goto("/docs/product/data-grid");
+    const example = page.locator('[data-component-preview="data-grid-columns"]');
+    await example.scrollIntoViewIfNeeded();
+    const trigger = example.getByRole("button", { name: "Column options for Name" });
+    await trigger.tap();
+    const menu = page.getByRole("menu");
+    await expect(menu).toBeFocused();
+    await page.keyboard.press("End");
+    const last = menu.getByRole("menuitem").last();
+    await expect(last).toBeFocused();
+    await expect(last).toBeInViewport();
+    await page.keyboard.press("Escape");
+    await expect(trigger).toBeFocused();
+  });
+});

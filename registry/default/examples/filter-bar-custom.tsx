@@ -21,6 +21,9 @@ function DistanceControl({
   return (
     <div className="flex flex-col gap-3 pb-1">
       <Slider
+        dir="ltr"
+        getAriaLabel={(index) => index === 0 ? "Minimum distance" : "Maximum distance"}
+        getAriaValueText={(distance) => `${distance} km`}
         aria-labelledby={labelId}
         aria-describedby={descriptionId}
         value={range}

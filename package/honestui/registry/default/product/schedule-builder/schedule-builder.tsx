@@ -390,7 +390,7 @@ function NumberSelect({
       <SelectTrigger aria-labelledby={labelledBy} className={cn(width, "tabular-nums")}>
         <SelectValue />
       </SelectTrigger>
-      <SelectPopup>
+      <SelectPopup sticky>
         {items.map((item) => (
           <SelectItem key={item.value} value={item.value}>
             {item.label}
@@ -429,7 +429,7 @@ function ScheduleBuilderControls({ className, ...props }: React.ComponentProps<"
           <SelectTrigger aria-labelledby={`${id}-kind`} className="w-40">
             <SelectValue />
           </SelectTrigger>
-          <SelectPopup>
+          <SelectPopup sticky>
             {kindItems.map((item) => (
               <SelectItem key={item.value} value={item.value}>
                 {item.label}
@@ -499,7 +499,7 @@ function ScheduleBuilderControls({ className, ...props }: React.ComponentProps<"
                 key={day}
                 value={String(day)}
                 aria-label={formatWeekday(day, locale)}
-                className="min-h-8 min-w-0 px-0 @sm:min-w-10 @sm:px-[var(--hui-space-2)]"
+                className="min-h-8 min-w-0 px-0 forced-colors:not-disabled:data-pressed:[-webkit-text-fill-color:ButtonText] forced-colors:data-pressed:outline-2 forced-colors:data-pressed:-outline-offset-2 forced-colors:data-pressed:outline-[Highlight] data-pressed:bg-[var(--hui-color-foreground-base-primary)]! data-pressed:text-[var(--hui-color-background-base-primary)]! @sm:min-w-10 @sm:px-[var(--hui-space-2)]"
               >
                 <span aria-hidden="true" className="@max-sm:hidden">{formatWeekday(day, locale, "short")}</span>
                 <span aria-hidden="true" className="@sm:hidden">{formatWeekday(day, locale, "narrow")}</span>
@@ -612,7 +612,7 @@ function ScheduleBuilderSummary({ className, ...props }: React.ComponentProps<"d
         <code
           data-slot="schedule-builder-expression"
           className={cn(
-            "min-w-0 break-all font-mono text-[var(--hui-color-foreground-base-secondary)] tabular-nums",
+            "min-w-0 break-all rounded-md border border-[var(--hui-color-border-base-primary)] bg-[var(--hui-color-background-base-primary)] px-2 py-1 font-mono text-[var(--hui-color-foreground-base-secondary)] tabular-nums",
             metaText
           )}
         >
@@ -651,7 +651,11 @@ function relativeTime(target: Date, now: Date, locale: Intl.LocalesArgument | un
 }
 
 /** The time zone menu and the next runs, read in that zone. */
-function ScheduleBuilderPreview({ className, ...props }: React.ComponentProps<"div">) {
+function ScheduleBuilderPreview({
+  comparisonTimeZone,
+  className,
+  ...props
+}: React.ComponentProps<"div"> & { comparisonTimeZone?: string | undefined }) {
   const { id, expression, error, timeZone, timeZones, setTimeZone, locale, now, runCount, disabled, labels } =
     useScheduleBuilder("ScheduleBuilderPreview")
 
@@ -671,6 +675,12 @@ function ScheduleBuilderPreview({ className, ...props }: React.ComponentProps<"d
   })
   const yearFormat = new Intl.DateTimeFormat(locale, { year: "numeric", timeZone })
   const timeFormat = new Intl.DateTimeFormat(locale, { hour: "numeric", minute: "2-digit", timeZone })
+  const comparisonFormat = comparisonTimeZone && comparisonTimeZone !== timeZone && isValidTimeZone(comparisonTimeZone)
+    ? new Intl.DateTimeFormat(locale, {
+        weekday: "short", hour: "numeric", minute: "2-digit",
+        timeZone: comparisonTimeZone, timeZoneName: "short",
+      })
+    : null
   const thisYear = now ? yearFormat.format(now) : null
 
   return (
@@ -699,7 +709,7 @@ function ScheduleBuilderPreview({ className, ...props }: React.ComponentProps<"d
             <SelectTrigger size="sm" aria-labelledby={`${id}-zone`} className="min-w-40">
               <SelectValue />
             </SelectTrigger>
-            <SelectPopup>
+            <SelectPopup sticky>
               {zoneItems.map((item) => (
                 <SelectItem key={item.value} value={item.value}>
                   {item.label}
@@ -718,24 +728,26 @@ function ScheduleBuilderPreview({ className, ...props }: React.ComponentProps<"d
         <ol
           aria-labelledby={`${id}-runs`}
           aria-busy={now === null || undefined}
-          className="m-0 flex list-none flex-col p-0 pb-[var(--hui-space-2)]"
+          className="m-0 flex list-none flex-col px-2 pb-2"
         >
           {(now === null || error ? Array.from({ length: runCount }, () => null) : runs).map((run, index) => (
             <li
               key={run ? run.date.getTime() : index}
               data-slot="schedule-builder-run"
               className={cn(
-                "grid min-h-10 grid-cols-[minmax(0,1fr)_auto] items-center gap-x-[var(--hui-space-4)] px-[var(--hui-space-5)] tabular-nums @sm:grid-cols-[minmax(0,10rem)_minmax(0,1fr)_auto]",
+                "grid min-h-10 grid-cols-[minmax(0,1fr)_auto] items-center gap-x-2 rounded-[var(--hui-radius-2)] px-3 py-2 tabular-nums @sm:grid-cols-[minmax(0,10rem)_minmax(0,1fr)_auto]",
+                index === 0 && run && "bg-[var(--hui-color-background-base-secondary)] font-medium",
                 labelText
               )}
             >
               {run && now ? (
                 <>
-                  <span className="min-w-0 truncate text-[var(--hui-color-foreground-base-primary)]">
+                  <time dateTime={run.date.toISOString()} className="flex min-w-0 items-center gap-2">
+                    <span aria-hidden="true" className={cn("size-2 shrink-0 rounded-full border border-[var(--hui-color-foreground-base-secondary)]", index === 0 && "bg-current")} />
                     {dateFormat.format(run.date)}
                     {yearFormat.format(run.date) !== thisYear && `, ${yearFormat.format(run.date)}`}
-                  </span>
-                  <span className="flex min-w-0 items-center gap-[var(--hui-space-2)] text-[var(--hui-color-foreground-base-primary)] [font-weight:var(--hui-font-weight-semibold)] @max-sm:hidden">
+                  </time>
+                  <span className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 text-[var(--hui-color-foreground-base-primary)] [font-weight:var(--hui-font-weight-semibold)] @max-sm:col-span-full @max-sm:row-start-2 @max-sm:ps-4">
                     {timeFormat.format(run.date)}
                     {run.shifted && (
                       <span
@@ -755,10 +767,15 @@ function ScheduleBuilderPreview({ className, ...props }: React.ComponentProps<"d
                       </span>
                     )}
                   </span>
-                  <span className={cn("text-end text-[var(--hui-color-foreground-base-secondary)]", metaText)}>
-                    <span className="@sm:hidden">{timeFormat.format(run.date)} · </span>
+                  <span className={cn("text-end text-[var(--hui-color-foreground-base-secondary)] @max-sm:col-start-2 @max-sm:row-start-1", metaText)}>
                     {relativeTime(run.date, now, locale)}
                   </span>
+                  {comparisonFormat && (
+                    <time data-slot="schedule-builder-comparison" dateTime={run.date.toISOString()}
+                      className={cn("col-span-full ps-4 text-[var(--hui-color-foreground-base-secondary)]", metaText)}>
+                      {comparisonFormat.format(run.date)}
+                    </time>
+                  )}
                 </>
               ) : (
                 <>

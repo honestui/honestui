@@ -26,6 +26,7 @@ export default function DataGridStates() {
       <div className="flex flex-wrap gap-[var(--hui-space-2)]" aria-label="Choose a data grid state">
         {(["loading", "empty", "error", "ready"] as const).map((value) => (
           <Button
+            className="pointer-coarse:min-h-[44px] pointer-coarse:after:hidden"
             key={value}
             variant={state === value ? "secondary" : "ghost"}
             size="sm"

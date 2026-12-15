@@ -19,6 +19,21 @@ async function mountSwitcher(page: Page, index = 0): Promise<Locator> {
 }
 
 test.describe("Saved Views docs previews", () => {
+  test("short filter lists open side by side in a compact panel", async ({ page }) => {
+    await page.goto(docsPage)
+    const demo = page.locator('[data-component-preview="saved-views-demo"]')
+    await demo.locator('[data-slot="filter-bar-trigger"]').click()
+    const panel = page.locator('[data-slot="filter-bar-panel"]')
+    await expect(panel).toBeVisible()
+    const width = await panel.evaluate((el) => el.clientWidth)
+    expect(width).toBeLessThanOrEqual(360)
+    const tops = await panel.evaluate((el) =>
+      Array.from(el.querySelectorAll<HTMLElement>("section[data-filter-key]"), (group) => group.offsetTop)
+    )
+    expect(tops).toHaveLength(2)
+    expect(tops[0]).toBe(tops[1])
+  })
+
   test("a filter change marks the view unsaved, and Discard restores it", async ({ page }) => {
     await page.goto(docsPage)
     const switcher = await mountSwitcher(page)
@@ -44,11 +59,16 @@ test.describe("Saved Views docs previews", () => {
   test("switching views from the keyboard applies the view", async ({ page }) => {
     await page.goto(docsPage)
     const switcher = await mountSwitcher(page)
+    const grid = page.locator('[data-component-preview="saved-views-demo"]')
+    await expect(grid.getByRole("columnheader", { name: /Revenue/ })).toBeVisible()
+    await expect(grid.getByRole("columnheader", { name: /Created/ })).toHaveCount(0)
     await switcher.getByRole("button", { name: /^View:/ }).focus()
     await page.keyboard.press("Enter")
     const pending = page.getByRole("menuitemradio", { name: /Pending invites/ })
     await expect(pending).toBeVisible()
     await pending.click()
+    await expect(grid.getByRole("columnheader", { name: /Created/ })).toBeVisible()
+    await expect(grid.getByRole("columnheader", { name: /Revenue/ })).toHaveCount(0)
     await expect(switcher.getByRole("button", { name: "View: Pending invites" })).toBeVisible()
     await expect(switcher.getByRole("button", { name: "View: Pending invites" })).toBeFocused()
   })

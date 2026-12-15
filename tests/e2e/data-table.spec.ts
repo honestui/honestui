@@ -187,3 +187,29 @@ test("docs page passes axe scan", async ({ page }) => {
     critical.map((v) => `${v.id}: ${v.nodes.length} nodes`),
   ).toEqual([]);
 });
+
+test("filtered customer count clears back to the search field", async ({page}) => {
+  await page.goto("/docs/product/data-table");
+  const demo = await getDataTableDemo(page, "data-table-demo");
+  const search = demo.getByRole("searchbox", { name: "Search customers" });
+  await expect(demo.getByRole("row")).toHaveCount(6);
+  await search.fill("Zara Ahmed");
+  await expect(demo.getByRole("status").filter({hasText: "1 of 12 rows"})).toBeVisible();
+  await demo.getByRole("button", {name: "Clear filters"}).click();
+  await expect(search).toBeFocused();
+  await expect(search).toHaveValue("");
+});
+
+test("changing page size by keyboard keeps the control visible when the server responds", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 640 });
+  await page.goto("/docs/product/data-table");
+  const demo = await getDataTableDemo(page, "data-table-server");
+  await expect(demo.getByText("1-10 of 37")).toBeVisible();
+
+  const size = demo.getByRole("combobox", { name: "Rows per page" });
+  await size.press("Enter");
+  await page.getByRole("option", { name: "20", exact: true }).press("Enter");
+  await expect(demo.getByRole("row").nth(20)).toContainText("SO-4119");
+  await expect(size).toBeFocused();
+  await expect(size).toBeInViewport({ ratio: 0.95 });
+});

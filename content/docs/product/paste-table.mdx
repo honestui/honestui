@@ -132,6 +132,8 @@ A field holds one column. Choosing a field for a second column releases the firs
 
 ### What you receive
 
+**Undo removal** restores the last row or batch you removed, keeping edits to the remaining rows. Repeat to restore earlier removals in reverse order. Changing the header setting, discarding, or completing the import clears that option.
+
 `onImport` gets one object per row, keyed by field, and only when every row is valid. An empty cell is `null`, and a field with no column is absent. Return a promise to lock the controls until it settles.
 
 Discard paste clears everything without asking. `defaultRows` is not checked against `maxRows`.

@@ -52,7 +52,7 @@ import {
   TableRow,
 } from "@/registry/default/ui/table"
 
-import { DataGridColumnHeader } from "./data-grid-column-header"
+import { DataGridColumnHeader, reorderGridColumn } from "./data-grid-column-header"
 import {
   DataGridProvider,
   getDataGridColumnMeta,
@@ -77,7 +77,7 @@ import {
   DataGridToolbarSpacer,
   type DataGridSearchProps,
 } from "./data-grid-toolbar"
-import { dataGridFilterFn, moveDataGridColumn } from "./data-grid-utils"
+import { dataGridFilterFn } from "./data-grid-utils"
 
 type DataGridSearchConfig = {
   placeholder?: string
@@ -320,8 +320,26 @@ export function DataGridRoot<TData>({
     typeof pagination === "object" && !isPaginationState(pagination)
       ? pagination
       : undefined
-  const initialPageSize = pageConfig?.defaultPageSize ?? 25
+  const preferredPageSize = pageConfig?.defaultPageSize
+  const initialPageSize =
+    preferredPageSize && Number.isSafeInteger(preferredPageSize) && preferredPageSize > 0
+      ? preferredPageSize
+      : 25
   const viewportRef = React.useRef<HTMLDivElement>(null)
+  const [direction, setDirection] = React.useState<"ltr" | "rtl">("ltr")
+
+  React.useLayoutEffect(() => {
+    const viewport = viewportRef.current
+    if (!viewport) return
+    const update = () => setDirection(getComputedStyle(viewport).direction === "rtl" ? "rtl" : "ltr")
+    update()
+    // A language switch can change the inherited direction without resizing the grid.
+    const observer = new MutationObserver(update)
+    for (let node: HTMLElement | null = viewport; node; node = node.parentElement) {
+      observer.observe(node, { attributes: true, attributeFilter: ["dir"] })
+    }
+    return () => observer.disconnect()
+  }, [])
 
   const resolvedColumns = React.useMemo(
     () =>
@@ -376,6 +394,7 @@ export function DataGridRoot<TData>({
     enableRowSelection: typeof selection === "function" ? selection : selectable,
     enableColumnResizing: columnResize,
     columnResizeMode: "onChange",
+    columnResizeDirection: direction,
     getRowId,
     ...(rowCount !== undefined && { rowCount }),
     initialState: {
@@ -466,12 +485,25 @@ export function DataGridRoot<TData>({
       <div
         data-slot="data-grid"
         data-density={density}
-        className={cn("@container/grid w-full min-w-0 space-y-[var(--hui-density-gap,var(--hui-space-4))]", className)}
+        onFocus={(event) => {
+          const target = event.target
+          if (!event.currentTarget.contains(target) || !target.matches(":focus-visible")) return
+          const box = target.getBoundingClientRect()
+          if (box.height < window.innerHeight && (box.top < 0 || box.bottom > window.innerHeight)) {
+            target.scrollIntoView({ block: "nearest", inline: "nearest" })
+          }
+        }}
+        className={cn(
+          "@container/grid w-full min-w-0",
+          children ? "space-y-[var(--hui-density-gap,var(--hui-space-4))]" :
+            "overflow-clip rounded-[var(--hui-radius-3)] border border-[var(--hui-color-border-base-primary)] bg-[var(--hui-color-background-base-primary)] shadow-[var(--hui-shadow-feather)]",
+          className
+        )}
       >
         {children ?? (
           <>
             {(search || filtersEnabled || columnVisibilityEnabled || toolbar) && (
-              <DataGridToolbar>
+              <DataGridToolbar className="border-b border-[var(--hui-color-border-base-primary)] p-3">
                 {search && (
                   <DataGridSearch
                     placeholder={searchConfig?.placeholder}
@@ -495,7 +527,7 @@ export function DataGridRoot<TData>({
                 {toolbar?.actions}
               </DataGridToolbar>
             )}
-            <DataGridFrame>
+            <DataGridFrame className="rounded-none border-0 shadow-none">
               <DataGridViewport maxHeight={maxHeight}>
                 <DataGridTable />
               </DataGridViewport>
@@ -525,7 +557,7 @@ export function DataGridFrame({
     <div
       data-slot="data-grid-frame"
       className={cn(
-        "min-w-0 overflow-hidden rounded-[var(--hui-radius-3)] shadow-[var(--hui-shadow-soft)] border-[0.5px] border-[var(--hui-color-border-base-secondary)] bg-[var(--hui-color-background-base-primary)]",
+        "min-w-0 overflow-hidden rounded-[var(--hui-radius-3)] shadow-[var(--hui-shadow-feather)] border-[0.5px] border-[var(--hui-color-border-base-secondary)] bg-[var(--hui-color-background-base-primary)]",
         className,
       )}
       {...props}
@@ -572,6 +604,16 @@ const breakpoints = { sm: 40, md: 48, lg: 64 }
 // sticky offsets. Hiding a cell with CSS alone leaves an invisible stop.
 function useGridLayout(viewportRef: React.RefObject<HTMLDivElement | null>) {
   const [layout, setLayout] = React.useState({ width: 0, screen: Infinity })
+  const focusBeforeResize = React.useRef<Element | null>(null)
+  React.useLayoutEffect(() => {
+    const previous = focusBeforeResize.current
+    focusBeforeResize.current = null
+    const viewport = viewportRef.current
+    if (!previous || previous.isConnected || !viewport) return
+    const doc = viewport.ownerDocument
+    if (doc.activeElement === doc.body) viewport.focus()
+  }, [layout, viewportRef])
+
   React.useEffect(() => {
     const viewport = viewportRef.current
     if (!viewport) return
@@ -581,6 +623,13 @@ function useGridLayout(viewportRef: React.RefObject<HTMLDivElement | null>) {
     const update = () => {
       const screen = Math.max(0, ...queries.filter(({ media }) => media.matches).map(({ rem }) => rem))
       const width = viewport.clientWidth
+      // A breakpoint can remove a focused column or its portaled menu.
+      const doc = viewport.ownerDocument
+      const active = doc.activeElement
+      const popup = viewport.querySelector('[aria-expanded="true"][aria-controls]')?.getAttribute("aria-controls")
+      if (viewport.contains(active) || (popup && doc.getElementById(popup)?.contains(active))) {
+        focusBeforeResize.current = active
+      }
       setLayout((previous) => previous.width === width && previous.screen === screen
         ? previous : { width, screen })
     }
@@ -629,7 +678,13 @@ function computePinning<TData>(columns: Column<TData, unknown>[], width: number)
     if (column === left.at(-1)) return "border-e border-e-[var(--hui-color-border-base-secondary)]"
     if (column === right[0]) return "border-s border-s-[var(--hui-color-border-base-secondary)]"
   }
-  return { styles, boundary, totalWidth: total(columns) }
+  return {
+    styles,
+    boundary,
+    totalWidth: total(columns),
+    start: enabled ? start : 0,
+    end: enabled ? end : 0,
+  }
 }
 
 function DataGridSelectAllCheckbox() {
@@ -695,7 +750,7 @@ function DataGridInlineFilter<TData>({
         <SelectTrigger size="sm" aria-label={`Filter ${getDataGridColumnTitle(column)}`} className="w-full">
           <SelectValue />
         </SelectTrigger>
-        <SelectContent>
+        <SelectContent sticky>
           {items.map((item) => (
             <SelectItem key={item.value} value={item.value}>
               {item.label}
@@ -929,6 +984,12 @@ export function DataGridTable({ className }: { className?: string }) {
   const [activeCell, setActiveCell] = React.useState({ row: 0, column: 0 })
   const [editing, setEditing] = React.useState<EditingCell | null>(null)
   const draggedColumn = React.useRef<string | null>(null)
+  const [dropTarget, setDropTarget] = React.useState<{ id: string; edge: "start" | "end" } | null>(null)
+
+  const finishDrag = () => {
+    draggedColumn.current = null
+    setDropTarget(null)
+  }
 
   const focusCell = (rowIndex: number, columnIndex: number) => {
     const nextRow = Math.max(0, Math.min(rowIndex, rows.length - 1))
@@ -941,6 +1002,35 @@ export function DataGridTable({ className }: { className?: string }) {
       )
       target?.focus()
     })
+  }
+
+  // Tab can land on a button inside a scrolling column. The browser treats
+  // the area under sticky cells as visible, even with a margin on the cell.
+  function revealControl(event: React.FocusEvent<HTMLTableElement>) {
+    const target = event.target
+    const viewport = viewportRef.current
+    const cell = target.closest("td, th")
+    if (!viewport || !cell || !viewport.contains(target)) return
+    const bounds = viewport.getBoundingClientRect()
+    const rect = target.getBoundingClientRect()
+    const header = event.currentTarget.tHead
+    const top = bounds.top + (stickyHeader && header && !header.contains(cell) ? header.offsetHeight : 0)
+    let dy = 0
+    if (rect.top < top) dy = rect.top - top
+    else if (rect.bottom > bounds.top + viewport.clientHeight) dy = rect.bottom - bounds.top - viewport.clientHeight
+
+    let dx = 0
+    // Menus restore focus without native scrolling. Their trigger may have
+    // moved past the viewport edge while the menu was open.
+    if (getComputedStyle(cell).position !== "sticky") {
+      const rtl = getComputedStyle(viewport).direction === "rtl"
+      const left = bounds.left + viewport.clientLeft + (rtl ? pinning.end : pinning.start)
+      const right = bounds.left + viewport.clientLeft + viewport.clientWidth - (rtl ? pinning.start : pinning.end)
+      if (rect.width > right - left) dx = rtl ? rect.right - right : rect.left - left
+      else if (rect.left < left) dx = rect.left - left
+      else if (rect.right > right) dx = rect.right - right
+    }
+    if (dx || dy) viewport.scrollBy({ left: dx, top: dy, behavior: "instant" })
   }
 
   const beginEditing = (cell: Cell<unknown, unknown>) => {
@@ -973,8 +1063,19 @@ export function DataGridTable({ className }: { className?: string }) {
     else if (event.key === "ArrowUp") nextRow -= 1
     else if (event.key === "ArrowRight") nextColumn += rtl ? -1 : 1
     else if (event.key === "ArrowLeft") nextColumn += rtl ? 1 : -1
+    else if (event.key === "PageDown" || event.key === "PageUp") {
+      const viewport = viewportRef.current
+      const header = viewport?.querySelector("thead")?.getBoundingClientRect().height ?? 0
+      const height = Math.min(viewport?.clientHeight ?? window.innerHeight, window.innerHeight)
+      const step = Math.max(1, Math.floor((height - header) / (event.currentTarget.offsetHeight || rowHeight)) - 1)
+      nextRow += event.key === "PageDown" ? step : -step
+    }
     else if (event.key === "Home") nextColumn = 0
     else if (event.key === "End") nextColumn = columns.length - 1
+    else if (event.key === "F2" && beginEditing(cell)) {
+      event.preventDefault()
+      return
+    }
     else if (event.key === "Enter") {
       if (!beginEditing(cell)) {
         event.currentTarget.querySelector<HTMLElement>(
@@ -989,8 +1090,8 @@ export function DataGridTable({ className }: { className?: string }) {
       return
     } else return
 
-    if (event.ctrlKey && event.key === "Home") nextRow = 0
-    if (event.ctrlKey && event.key === "End") nextRow = rows.length - 1
+    if ((event.ctrlKey || event.metaKey) && event.key === "Home") nextRow = 0
+    if ((event.ctrlKey || event.metaKey) && event.key === "End") nextRow = rows.length - 1
     event.preventDefault()
     focusCell(nextRow, nextColumn)
   }
@@ -1012,6 +1113,7 @@ export function DataGridTable({ className }: { className?: string }) {
   return (
     <Table
       aria-label={caption}
+      onFocusCapture={revealControl}
       containerTabIndex={-1}
       aria-rowcount={
         virtualization ? headerRowCount + availableDataRowCount : undefined
@@ -1019,12 +1121,12 @@ export function DataGridTable({ className }: { className?: string }) {
       className={cn("table-fixed", className)}
       style={{ width: `${Math.max(pinning.totalWidth, 1)}px`, minWidth: "100%" }}
     >
-      <TableHeader className={cn(!stickyHeader && "static")}>
+      <TableHeader className={cn(stickyHeader ? "z-[3]" : "static")}>
         <TableRow
           aria-rowindex={virtualization ? 1 : undefined}
           className="hover:bg-transparent"
         >
-          {columns.map((column) => {
+          {columns.map((column, index) => {
             const meta = getDataGridColumnMeta(column)
             const sorted = column.getIsSorted()
             const canReorder =
@@ -1033,6 +1135,10 @@ export function DataGridTable({ className }: { className?: string }) {
               <TableHead
                 key={column.id}
                 scope="col"
+                onDragLeave={(event) => {
+                  if (event.relatedTarget instanceof Node && event.currentTarget.contains(event.relatedTarget)) return
+                  if (dropTarget?.id === column.id) setDropTarget(null)
+                }}
                 aria-sort={
                   sorted === "asc"
                     ? "ascending"
@@ -1046,6 +1152,8 @@ export function DataGridTable({ className }: { className?: string }) {
                   density === "comfortable" && "h-10",
                   getAlignmentClass(meta.align),
                   pinning.boundary(column),
+                  dropTarget?.id === column.id && "before:pointer-events-none before:absolute before:inset-y-0 before:z-10 before:w-0.5 before:bg-[var(--hui-color-foreground-base-primary)]",
+                  dropTarget?.id === column.id && (dropTarget.edge === "end" ? "before:end-0" : "before:start-0"),
                   column.getIsResizing() && "border-e border-e-[var(--hui-color-border-accent-emphasis)]",
                 )}
                 style={pinning.styles.get(column.id)}
@@ -1055,6 +1163,7 @@ export function DataGridTable({ className }: { className?: string }) {
                 ) : (
                   <DataGridColumnHeader
                     column={column}
+                    renderedColumns={columns}
                     draggable={canReorder}
                     onDragStart={(event) => {
                       draggedColumn.current = column.id
@@ -1062,26 +1171,27 @@ export function DataGridTable({ className }: { className?: string }) {
                       event.dataTransfer.setData("text/plain", column.id)
                     }}
                     onDragOver={(event) => {
-                      if (!draggedColumn.current) return
+                      const source = columns.find((item) => item.id === draggedColumn.current)
+                      if (!source || !canReorder || column === source || source.getIsPinned() !== column.getIsPinned()) {
+                        setDropTarget(null)
+                        return
+                      }
                       event.preventDefault()
                       event.dataTransfer.dropEffect = "move"
+                      if (dropTarget?.id !== column.id) {
+                        setDropTarget({ id: column.id, edge: columns.indexOf(source) < index ? "end" : "start" })
+                      }
                     }}
                     onDrop={(event) => {
+                      const source = draggedColumn.current
+                      if (!source) return
                       event.preventDefault()
-                      const source =
-                        draggedColumn.current ??
-                        event.dataTransfer.getData("text/plain")
-                      const order = table.getState().columnOrder.length
-                        ? table.getState().columnOrder
-                        : table.getAllLeafColumns().map((item) => item.id)
-                      table.setColumnOrder(
-                        moveDataGridColumn(order, source, column.id),
-                      )
-                      draggedColumn.current = null
+                      if (canReorder && column.id !== source) {
+                        reorderGridColumn(table, columns, source, column)
+                      }
+                      finishDrag()
                     }}
-                    onDragEnd={() => {
-                      draggedColumn.current = null
-                    }}
+                    onDragEnd={finishDrag}
                   />
                 )}
               </TableHead>
@@ -1203,7 +1313,7 @@ export function DataGridTable({ className }: { className?: string }) {
                   }
                   data-state={row.getIsSelected() ? "selected" : undefined}
                   data-index={virtualItem?.index}
-                  className="transition-colors duration-100 hover:bg-[var(--hui-color-background-overlay-hover)]"
+                  className="motion-safe:transition-colors duration-100 hover:bg-[var(--hui-color-background-overlay-hover)] data-[state=selected]:bg-[var(--hui-color-background-neutral-secondary)]!"
                   style={{ height: rowHeight }}
                 >
                   {row.getVisibleCells().filter((cell) => visibleIds.has(cell.column.id)).map((cell, columnIndex) => {
@@ -1215,6 +1325,8 @@ export function DataGridTable({ className }: { className?: string }) {
                       <TableCell
                         key={cell.id}
                         data-grid-row-index={rowPosition}
+                        data-editing={isEditing ? "" : undefined}
+                        aria-keyshortcuts={keyboardNavigation && meta.editable && onCellEdit ? "Enter F2" : undefined}
                         data-grid-column-index={columnIndex}
                         tabIndex={
                           keyboardNavigation &&
@@ -1226,7 +1338,7 @@ export function DataGridTable({ className }: { className?: string }) {
                               : undefined
                         }
                         className={cn(
-                          "px-[var(--hui-space-4)] py-0 [font-size:var(--hui-font-size-regular)] outline-none focus-visible:shadow-[inset_0_0_0_2px_var(--hui-color-border-accent-emphasis)]",
+                          "px-[var(--hui-space-4)] py-0 [font-size:var(--hui-font-size-regular)] outline-none focus-visible:shadow-[inset_0_0_0_2px_var(--hui-color-foreground-base-primary)] data-editing:shadow-[inset_0_0_0_2px_var(--hui-color-foreground-base-primary)] focus-visible:forced-colors:outline-2",
                           getAlignmentClass(meta.align),
                           pinning.boundary(cell.column),
                           cell.column.getIsResizing() &&
@@ -1361,7 +1473,7 @@ export function DataGridSelectionStatus({
         {selectedCount} {selectedCount === 1 ? "row" : "rows"} selected
       </span>
       {children}
-      <Button variant="link" size="xs" onClick={() => table.resetRowSelection()}>
+      <Button variant="ghost" size="xs" onClick={() => table.resetRowSelection()}>
         Clear
       </Button>
     </div>

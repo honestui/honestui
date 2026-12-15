@@ -12,6 +12,48 @@
   }
 }
 
+/* Dropdowns, menus and listboxes still scroll when long, but never draw a
+   scrollbar. Unlayered, so it beats the thin scrollbar set on * above. Covers every
+   popup list in the kit, whichever part of it carries the overflow. */
+:where(
+  [role="listbox"],
+  [role="menu"],
+  [data-slot="select-content"],
+  [data-slot="select-list"],
+  [data-slot="combobox-popup"],
+  [data-slot="combobox-list"],
+  [data-slot="autocomplete-popup"],
+  [data-slot="autocomplete-list"],
+  [data-slot="menu-popup"],
+  [data-slot="menu-sub-content"],
+  [data-slot="dropdown-menu-content"],
+  [data-slot="dropdown-menu-sub-content"],
+  [data-slot="menubar-content"],
+  [data-slot="context-menu-content"],
+  [data-slot="context-menu-sub-content"]
+) {
+  scrollbar-width: none;
+}
+:where(
+  [role="listbox"],
+  [role="menu"],
+  [data-slot="select-content"],
+  [data-slot="select-list"],
+  [data-slot="combobox-popup"],
+  [data-slot="combobox-list"],
+  [data-slot="autocomplete-popup"],
+  [data-slot="autocomplete-list"],
+  [data-slot="menu-popup"],
+  [data-slot="menu-sub-content"],
+  [data-slot="dropdown-menu-content"],
+  [data-slot="dropdown-menu-sub-content"],
+  [data-slot="menubar-content"],
+  [data-slot="context-menu-content"],
+  [data-slot="context-menu-sub-content"]
+)::-webkit-scrollbar {
+  display: none;
+}
+
 /* Stroked icons draw round caps and joins. The honestui icon set leaves
    them unset, so the zero-length dot in an alert or info icon (M12 17h.01)
    draws nothing with the default butt cap, and line ends look clipped. A

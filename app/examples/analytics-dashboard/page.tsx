@@ -5,7 +5,7 @@ import { absoluteUrl } from "@/lib/utils";
 
 export const metadata: Metadata = {
   title: "Analytics Dashboard",
-  description: "A store analytics dashboard built with Honest UI charts and product components.",
+  description: "Explore subscription revenue, churn, and transactions with Honest UI components.",
   alternates: {
     canonical: absoluteUrl("/examples/analytics-dashboard"),
   },
