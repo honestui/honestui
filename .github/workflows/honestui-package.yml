@@ -37,6 +37,8 @@ jobs:
           cache: npm
           cache-dependency-path: package/honestui/package-lock.json
           package-manager-cache: false
+      - name: Install site dependencies for the framework catalog
+        run: npm ci --ignore-scripts
       - run: npm ci
         working-directory: package/honestui
       - run: npm run verify:release

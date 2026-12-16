@@ -26,6 +26,8 @@ jobs:
           test "${GITHUB_REF_NAME}" = "v${PACKAGE_VERSION}"
       - name: Install a trusted-publishing compatible npm version
         run: npm install --global "npm@^11.5.1"
+      - name: Install site dependencies for the framework catalog
+        run: npm ci --ignore-scripts
       - run: npm ci
         working-directory: package/honestui
       - run: npm run verify:release

@@ -2,6 +2,20 @@
 
 Changes to the `honestui` npm package and the Honest UI registry. Entries marked unreleased describe work prepared for the next release.
 
+## 0.12.0 - 2026-12-16
+
+### Marketing and SaaS blocks
+
+- Redesigned all 55 marketing blocks and 25 SaaS blocks with updated typography, spacing, artwork, and phone layouts. Rebuilt the Recto software landing page from ten marketing blocks.
+- Updated the document upload illustration and fixed overlapping reviewer details in the approval timeline.
+
+### Framework catalog
+
+- Added four interactive `<hui-catalog>` screens. Use `screen/ai-chat` to try sample conversations, `screen/calendar` to schedule events, `screen/mail` to draft replies, and `screen/file-manager` to organize local files and sample image colors.
+- **Breaking change.** Removed nine screen types. If you embed one of these screens, choose a replacement from `honestui/catalog.json` before upgrading. The existing `screen/recto` and `screen/analytics-dashboard` identifiers still work.
+
+Removed types under `screen/` are `agent-observability`, `coding-agent-session`, `creative-studio`, `data-import`, `inventory-orders`, `project-board`, `signup-onboarding`, `voice-assistant`, and `workspace-settings`.
+
 ## 0.11.0 - 2026-12-15
 
 ### Framework support
