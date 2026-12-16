@@ -1,7 +1,7 @@
 "use client"
 
 import * as React from "react"
-import { Check as CheckIcon, Copy as CopyIcon } from "honestui/icons"
+import { Orbit, FileCode, Check as CheckIcon, Copy as CopyIcon } from "honestui/icons"
 
 import { Button } from "@/registry/default/ui/button"
 import { ArtifactCard, ArtifactPanel } from "@/registry/honest-ai/ai/artifact-panel"
@@ -67,12 +67,13 @@ export default function ArtifactPanelDemo() {
 
   return (
     <div className="flex w-full max-w-xl min-w-0 flex-col gap-[var(--hui-space-4)]">
-      <ChatMessage role="assistant" author="Billing agent">
+      <ChatMessage role="assistant" author="Billing agent" avatar={<Orbit className="text-[var(--hui-accent-11)]" />}>
         <p className="m-0 mb-[var(--hui-space-3)]">
-          Done. The rows are summed first, and the total is rounded to cents at the end.
+          I updated the export to round once after adding all the rows.
         </p>
         <ArtifactCard
           ref={cardRef}
+          icon={<FileCode />}
           title="export.ts"
           description="TypeScript, 11 lines"
           isOpen={isOpen}
@@ -83,7 +84,7 @@ export default function ArtifactPanelDemo() {
         />
       </ChatMessage>
       {isOpen && (
-        <div className="h-[19rem] min-w-0">
+        <div className="h-[21.5rem] min-w-0">
           <ArtifactPanel
             title="export.ts"
             description="TypeScript, 11 lines"

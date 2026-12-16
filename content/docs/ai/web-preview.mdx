@@ -2,7 +2,7 @@
 title: Web Preview
 metaTitle: React Web Preview with a Sandboxed Frame and Console
 description: Show a page an agent built in a sandboxed frame, with a browser bar, device widths, and a console.
-lastModified: "2026-11-26"
+lastModified: "2026-12-16"
 ---
 
 <ComponentPreview name="web-preview-demo" previewClassName="h-auto min-h-[420px]" />
@@ -77,9 +77,25 @@ Some limits to know:
 
 ## Examples
 
+### Match the host font
+
+The demos use `useWebPreviewDocument` for short HTML fragments. It reads the page’s body font and embeds any available regular and bold faces in the local preview. A system font fills in when those files are unavailable. Use it with trusted markup you control and fonts you can embed.
+
+<CliBlock commands={["@honestai/web-preview-document"]} />
+
+```tsx
+import { WebPreview } from "@/components/ai/web-preview"
+import { useWebPreviewDocument } from "@/lib/web-preview-document"
+
+function InvoicePreview() {
+  const srcDoc = useWebPreviewDocument("<main>24 invoices</main>")
+  return <WebPreview url="https://example.com/invoices" title="Invoices" srcDoc={srcDoc} showOpenInNewTab={false} />
+}
+```
+
 ### Device widths
 
-Tablet narrows the page to 768px and Mobile to 390px. `defaultDevice` chooses the starting width. The buttons hide on narrow screens.
+Tablet narrows the page to 768px and Mobile to 390px. `defaultDevice` chooses the starting width. On narrow screens, the address moves below the buttons.
 
 <ComponentPreview name="web-preview-device" previewClassName="h-auto min-h-[440px]" />
 
@@ -126,6 +142,7 @@ Accepts native div props beyond those listed.
 | `sandbox` | `string` | `"allow-scripts allow-forms"` | The frame's sandbox tokens. |
 | `status` | `"loading" \| "ready" \| "error"` | The frame's load | Overrides the load state. |
 | `error` | `ReactNode` | None | The reason, shown with an error status. |
+| `showOpenInNewTab` | boolean | `true` | Show the external link for web addresses. Turn this off for sample URLs. |
 | `onNavigate` | `(url: string) => void` | None | Runs when the address is submitted. Without it, the address is read-only. |
 | `onBack`, `onForward` | `() => void` | None | Run on Back and Forward. |
 | `canGoBack`, `canGoForward` | `boolean` | `false` | Enable Back and Forward. |

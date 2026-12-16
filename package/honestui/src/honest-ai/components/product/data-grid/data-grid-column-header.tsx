@@ -1,7 +1,7 @@
 "use client"
 
 import * as React from "react"
-import type { Column } from "@tanstack/react-table"
+import type { Column, Table } from "@tanstack/react-table"
 import {
   ArrowDown as ArrowDownIcon,
   ArrowUp as ArrowUpIcon,
@@ -16,14 +16,15 @@ import {
   MenuItem,
   MenuPopup,
   MenuSeparator,
-  MenuTrigger,
 } from "../../ui/menu.js"
 
 import {
+  DataGridMenuTrigger,
   getDataGridColumnMeta,
   getDataGridColumnTitle,
   useDataGridContext,
 } from "./data-grid-context"
+import { moveDataGridColumn } from "./data-grid-utils"
 
 function toggleColumnSorting<TData>(
   column: Column<TData, unknown>,
@@ -35,8 +36,38 @@ function toggleColumnSorting<TData>(
   else column.clearSorting()
 }
 
+// TanStack stores pinned order separately. Moving within one strip must
+// leave the other strips and non-reorderable columns unchanged.
+function moveTargets<TData>(columns: Column<TData, unknown>[], column: Column<TData, unknown>) {
+  const side = column.getIsPinned()
+  return columns.filter((item) =>
+    item.getIsPinned() === side && getDataGridColumnMeta(item).reorderable !== false
+  )
+}
+
+export function reorderGridColumn<TData>(
+  table: Table<TData>,
+  columns: Column<TData, unknown>[],
+  source: string,
+  target: Column<TData, unknown>,
+) {
+  const movableIds = moveTargets(columns, target).map((item) => item.id)
+  if (!movableIds.includes(source) || !movableIds.includes(target.id)) return
+  const side = target.getIsPinned()
+  if (side) {
+    table.setColumnPinning((current) => ({
+      ...current,
+      [side]: moveDataGridColumn(current[side] ?? [], source, target.id, movableIds),
+    }))
+  } else {
+    const order = table.getAllLeafColumns().map((item) => item.id)
+    table.setColumnOrder(moveDataGridColumn(order, source, target.id, movableIds))
+  }
+}
+
 export function DataGridColumnHeader<TData>({
   column,
+  renderedColumns,
   className,
   draggable,
   onDragStart,
@@ -45,6 +76,7 @@ export function DataGridColumnHeader<TData>({
   onDragEnd,
 }: {
   column: Column<TData, unknown>
+  renderedColumns?: Column<TData, unknown>[]
   className?: string
   draggable?: boolean
   onDragStart?: React.DragEventHandler<HTMLDivElement>
@@ -61,13 +93,14 @@ export function DataGridColumnHeader<TData>({
   const title = getDataGridColumnTitle(column)
   const sorted = column.getIsSorted()
   const sortIndex = column.getSortIndex()
-  const columns = table.getVisibleLeafColumns()
+  const columns = moveTargets(renderedColumns ?? table.getVisibleLeafColumns(), column)
   const alignment = getDataGridColumnMeta(column).align ?? "left"
   const header = table.getFlatHeaders().find((item) => item.column.id === column.id)
   const resizeHandler = header?.getResizeHandler()
   const minSize = column.columnDef.minSize ?? 40
   const maxSize = column.columnDef.maxSize ?? Number.MAX_SAFE_INTEGER
   const currentSize = Math.round(column.getSize())
+  const rtl = table.options.columnResizeDirection === "rtl"
   const visibleIndex = columns.findIndex((item) => item.id === column.id)
   const canMove =
     columnReorderEnabled && getDataGridColumnMeta(column).reorderable !== false
@@ -75,15 +108,7 @@ export function DataGridColumnHeader<TData>({
   const move = (offset: -1 | 1) => {
     const target = columns[visibleIndex + offset]
     if (!target) return
-    const order = table.getState().columnOrder.length
-      ? table.getState().columnOrder
-      : table.getAllLeafColumns().map((item) => item.id)
-    const sourceIndex = order.indexOf(column.id)
-    const targetIndex = order.indexOf(target.id)
-    const next = [...order]
-    next.splice(sourceIndex, 1)
-    next.splice(targetIndex, 0, column.id)
-    table.setColumnOrder(next)
+    reorderGridColumn(table, columns, column.id, target)
   }
 
   return (
@@ -148,7 +173,7 @@ export function DataGridColumnHeader<TData>({
         )}
 
         <Menu>
-          <MenuTrigger
+          <DataGridMenuTrigger
             render={
               <Button
                 variant="link"
@@ -164,8 +189,9 @@ export function DataGridColumnHeader<TData>({
             }
           >
             <EllipsisIcon aria-hidden />
-          </MenuTrigger>
-          <MenuPopup align="start">
+          </DataGridMenuTrigger>
+          {/* On short screens the option list scrolls before a menu item is highlighted. */}
+          <MenuPopup sticky align="start" tabIndex={0}>
             {column.getCanSort() && (
               <>
                 <MenuItem onClick={() => column.toggleSorting(false)}>Sort ascending</MenuItem>
@@ -176,15 +202,15 @@ export function DataGridColumnHeader<TData>({
             {canMove && (
               <>
                 <MenuSeparator />
-                <MenuItem disabled={visibleIndex <= 0} onClick={() => move(-1)}>Move left</MenuItem>
-                <MenuItem disabled={visibleIndex >= columns.length - 1} onClick={() => move(1)}>Move right</MenuItem>
+                <MenuItem disabled={visibleIndex <= 0} onClick={() => move(-1)}>{rtl ? "Move right" : "Move left"}</MenuItem>
+                <MenuItem disabled={visibleIndex >= columns.length - 1} onClick={() => move(1)}>{rtl ? "Move left" : "Move right"}</MenuItem>
               </>
             )}
             {columnPinningEnabled && column.getCanPin() && (
               <>
                 <MenuSeparator />
-                <MenuItem onClick={() => column.pin("left")}>Pin left</MenuItem>
-                <MenuItem onClick={() => column.pin("right")}>Pin right</MenuItem>
+                <MenuItem onClick={() => column.pin("left")}>{rtl ? "Pin right" : "Pin left"}</MenuItem>
+                <MenuItem onClick={() => column.pin("right")}>{rtl ? "Pin left" : "Pin right"}</MenuItem>
                 {column.getIsPinned() && <MenuItem onClick={() => column.pin(false)}>Unpin</MenuItem>}
               </>
             )}
@@ -211,7 +237,7 @@ export function DataGridColumnHeader<TData>({
           aria-valuetext={`${currentSize} pixels`}
           tabIndex={0}
           data-slot="data-grid-resize-handle"
-          className="absolute inset-y-0 end-0 z-2 w-2 translate-x-1/2 cursor-col-resize touch-none select-none after:absolute after:inset-y-0 after:start-1/2 after:w-px after:-translate-x-1/2 after:bg-transparent hover:after:bg-[var(--hui-color-border-base-focus)] focus-visible:outline-none focus-visible:after:w-0.5 focus-visible:after:bg-[var(--hui-color-border-accent-emphasis)] data-[resizing=true]:after:bg-[var(--hui-color-border-accent-emphasis)] forced-colors:focus-visible:outline-2 forced-colors:focus-visible:outline-[Highlight]"
+          className="absolute inset-y-0 end-0 z-2 w-2 cursor-col-resize touch-none select-none after:absolute after:inset-y-0 after:end-0 after:w-px after:bg-transparent hover:after:bg-[var(--hui-color-border-base-focus)] focus-visible:outline-none focus-visible:after:w-0.5 focus-visible:after:bg-[var(--hui-color-border-accent-emphasis)] data-[resizing=true]:after:bg-[var(--hui-color-border-accent-emphasis)] forced-colors:focus-visible:outline-2 forced-colors:focus-visible:outline-[Highlight]"
           data-resizing={column.getIsResizing() ? "true" : undefined}
           onDoubleClick={() => column.resetSize()}
           onDragStart={(event) => {
@@ -229,7 +255,7 @@ export function DataGridColumnHeader<TData>({
           onKeyDown={(event) => {
             if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return
             event.preventDefault()
-            const direction = event.key === "ArrowRight" ? 8 : -8
+            const direction = (event.key === "ArrowRight") !== rtl ? 8 : -8
             table.setColumnSizing((current) => ({
               ...current,
               [column.id]: Math.min(

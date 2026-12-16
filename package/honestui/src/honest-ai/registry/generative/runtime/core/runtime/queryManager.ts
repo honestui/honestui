@@ -573,7 +573,8 @@ export function createQueryManager(toolProvider: ToolProvider | null): QueryMana
         q.timer = undefined;
       }
       q.refreshInterval = 0;
-      q.loading = false;
+      // A pending fetch survives Strict Mode cleanup with its cache entry.
+      // Its finally block clears loading when the request actually settles.
       q.needsRefetch = false;
     }
     mutations.clear();

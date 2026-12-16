@@ -2,7 +2,7 @@
 title: Agent Handoff
 metaTitle: React Agent Handoff Card with Passed Context
 description: Show one agent handing a conversation to another, with the reason and the context that went with it.
-lastModified: "2026-11-26"
+lastModified: "2026-12-16"
 ---
 
 <ComponentPreview name="agent-handoff-demo" previewClassName="h-auto max-h-none" />
@@ -122,6 +122,6 @@ Accepts native div props beyond those listed.
 | Export | Shape |
 | --- | --- |
 | `HandoffStatus` | `"pending"`, `"accepted"`, `"declined"`, or `"returned"` |
-| `HandoffAgent` | `name`, and optional `role` and `avatar` (an image URL) |
+| `HandoffAgent` | `name`, and optional `role`, `icon`, and `avatar` (an image URL) |
 | `HandoffFact` | `label` and `value` |
 | `HandoffItem` | `name`, and optional `meta`, such as "PDF · 240 KB" |

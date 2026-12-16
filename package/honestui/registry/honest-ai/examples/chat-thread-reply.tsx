@@ -33,8 +33,8 @@ export default function ChatThreadReplyExample() {
   const [feedback, setFeedback] = React.useState<StreamingTextFeedback>(null)
 
   return (
-    <div className="h-[26rem] w-full max-w-lg min-w-0">
-      <ChatThread label="Conversation about the March export">
+    <div className="w-full max-w-lg min-w-0">
+      <ChatThread className="h-auto max-h-[32rem]" label="Conversation about the March export">
         <ChatMessage role="user" author="You">
           Which invoice is wrong in the March export?
         </ChatMessage>

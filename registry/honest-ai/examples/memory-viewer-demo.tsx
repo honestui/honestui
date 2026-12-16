@@ -76,7 +76,7 @@ export default function MemoryViewerDemo() {
 
   return (
     <MemoryViewer
-      className="max-w-xl"
+      className="max-w-xl [&_[data-slot=memory-viewer-groups]]:max-h-[22rem] [&_[data-slot=memory-viewer-groups]]:overflow-y-auto"
       memories={memories}
       now={now}
       onEdit={(id, content) =>

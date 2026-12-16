@@ -30,8 +30,16 @@ function readParts(value: unknown): Part[] {
 }
 
 // The same raised surface as a diagram's boxes.
+// Match a segment to its label across the wide and narrow layouts.
+const tints = [
+  "var(--hui-accent-9)",
+  "var(--hui-color-viz-jade-9)",
+  "var(--hui-color-viz-orange-9)",
+  "var(--hui-color-viz-iris-9)",
+];
 const surface =
-  "border border-[var(--hui-color-border-base-primary)] bg-[color-mix(in_oklab,var(--hui-color-foreground-base-primary)_3%,var(--hui-color-background-base-primary))]";
+  "border border-[color-mix(in_oklab,var(--part-tint)_32%,transparent)] bg-[color-mix(in_oklab,var(--part-tint)_9%,var(--hui-color-background-base-primary))]";
+const tint = (i: number) => ({ "--part-tint": tints[i % tints.length] }) as React.CSSProperties;
 
 /**
  * Parts side by side, as one bar with each label under its segment, both
@@ -46,11 +54,11 @@ function RowParts({ parts }: { parts: Part[] }) {
       data-layout={asBar ? "bar" : "lines"}
       // As lines, a shared value column lines every label up; as a bar, each
       // part takes its share of the width.
-      className="group/row m-0 grid list-none grid-cols-[auto_minmax(0,1fr)] gap-x-3 gap-y-3 p-0 @2xl:data-[layout=bar]:grid-cols-[var(--parts-columns)] @2xl:data-[layout=bar]:gap-0"
+      className="group/row m-0 grid list-none grid-cols-[fit-content(48%)_minmax(0,1fr)] gap-x-3 gap-y-3 p-0 @2xl:data-[layout=bar]:grid-cols-[var(--parts-columns)] @2xl:data-[layout=bar]:gap-0"
       style={{ "--parts-columns": columns } as React.CSSProperties}
     >
       {parts.map((part, i) => (
-        <li key={i} className="group/part col-span-2 grid min-w-0 grid-cols-subgrid items-start @2xl:group-data-[layout=bar]/row:col-span-1 @2xl:group-data-[layout=bar]/row:flex @2xl:group-data-[layout=bar]/row:flex-col @2xl:group-data-[layout=bar]/row:gap-2">
+        <li key={i} style={tint(i)} className="group/part col-span-2 grid min-w-0 grid-cols-subgrid items-start @2xl:group-data-[layout=bar]/row:col-span-1 @2xl:group-data-[layout=bar]/row:flex @2xl:group-data-[layout=bar]/row:flex-col @2xl:group-data-[layout=bar]/row:gap-2">
           <span
             className={`${surface} flex min-h-9 max-w-full min-w-0 shrink-0 items-center rounded-[var(--hui-radius-2)] px-3 py-1.5 text-sm break-words @2xl:group-data-[layout=bar]/row:min-h-11 @2xl:group-data-[layout=bar]/row:w-full @2xl:group-data-[layout=bar]/row:rounded-none @2xl:group-data-[layout=bar]/row:border-l-0 @2xl:group-data-[layout=bar]/row:py-2.5 @2xl:group-data-[layout=bar]/row:group-first/part:rounded-l-[var(--hui-radius-2)] @2xl:group-data-[layout=bar]/row:group-first/part:border-l @2xl:group-data-[layout=bar]/row:group-last/part:rounded-r-[var(--hui-radius-2)]`}
           >
@@ -87,9 +95,10 @@ function StackParts({ parts }: { parts: Part[] }) {
       {parts.map((part, i) => (
         <li
           key={i}
-          className="grid gap-1 border border-t-0 border-[var(--hui-color-border-base-primary)] bg-[color-mix(in_oklab,var(--hui-color-foreground-base-primary)_3%,var(--hui-color-background-base-primary))] px-4 py-3 text-sm break-words first:rounded-t-[var(--hui-radius-2)] first:border-t last:rounded-b-[var(--hui-radius-2)] @xl:grid-cols-[minmax(0,14rem)_minmax(0,1fr)] @xl:items-baseline @xl:gap-4"
+          style={tint(i)}
+          className="grid min-w-0 gap-1 border border-t-0 border-[var(--hui-color-border-base-secondary)] bg-[var(--hui-color-background-panel,var(--hui-color-background-base-primary))] px-4 py-3 text-sm [overflow-wrap:anywhere] first:rounded-t-[var(--hui-radius-3)] first:border-t last:rounded-b-[var(--hui-radius-3)] @xl:grid-cols-[minmax(0,14rem)_minmax(0,1fr)] @xl:items-baseline @xl:gap-4"
         >
-          <span className="flex min-w-0 flex-wrap items-baseline gap-x-2">
+          <span className="flex min-w-0 flex-wrap items-baseline gap-x-2 before:size-2 before:shrink-0 before:self-center before:rounded-sm before:bg-[var(--part-tint)]">
             <span className="font-medium">
               <InlineText value={part.label} />
             </span>
@@ -117,11 +126,8 @@ function NestedParts({ parts, depth = 0 }: { parts: Part[]; depth?: number }) {
   const inner = depth + 1 < parts.length;
   return (
     <li
-      className={`grid gap-3 rounded-[var(--hui-radius-2)] border px-4 py-3 break-words ${
-        depth % 2 === 0
-          ? "border-[var(--hui-color-border-base-primary)] bg-[color-mix(in_oklab,var(--hui-color-foreground-base-primary)_3%,var(--hui-color-background-base-primary))]"
-          : "border-dashed border-[var(--hui-color-border-base-secondary)] bg-[var(--hui-color-background-base-secondary)]"
-      }`}
+      style={tint(depth)}
+      className={`${surface} grid min-w-0 gap-2.5 rounded-[var(--hui-radius-3)] p-[clamp(0.5rem,2.5cqi,1rem)] [overflow-wrap:anywhere]`}
     >
       <span className="grid gap-0.5 text-sm">
         <span className="flex min-w-0 flex-wrap items-baseline gap-x-2">
@@ -152,7 +158,7 @@ export function GeneratedPartsDiagram({ props }: { props: Props }) {
   if (parts.length === 0) return null;
   const caption = text(props.caption);
   return (
-    <figure className="@container m-0 grid gap-2">
+    <figure data-slot="generated-parts-diagram" className="@container m-0 grid min-w-0 gap-2">
       <div className={diagramCanvas}>
         {arrangement === "row" && <RowParts parts={parts} />}
         {arrangement === "stack" && <StackParts parts={parts} />}

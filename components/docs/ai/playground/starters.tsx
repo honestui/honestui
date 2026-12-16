@@ -1,7 +1,9 @@
 "use client";
 
+import * as React from "react";
 import {
-  ArrowUpRight,
+  ArrowUpLeft,
+  Lightbulb,
   Calculator,
   ChartColumn,
   ClipboardList,
@@ -10,6 +12,16 @@ import {
   MapPin,
 } from "honestui/icons";
 
+import { Button } from "@/registry/default/ui/button";
+import {
+  Dialog,
+  DialogBody,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/registry/default/ui/dialog";
 import { Tabs, TabsList, TabsPanel, TabsTab } from "@/registry/default/ui/tabs";
 
 /**
@@ -81,50 +93,96 @@ const GROUPS = [
     prompts: [
       "Plan a road trip from Denver to Moab via Arches",
       "Map a walking tour of Lisbon's viewpoints",
-      "Recommend three classic science fiction novels",
-      "Show this month's sample sales KPIs as cards",
+      "Compare three neighborhoods to stay in Kyoto",
+      "Make a packing checklist for a week in Iceland",
     ],
   },
 ] as const;
 
 export function PlaygroundStarters({ onPick }: { onPick: (prompt: string) => void }) {
+  const [open, setOpen] = React.useState(false);
+  const trigger = React.useRef<HTMLButtonElement>(null);
+  const picked = React.useRef(false);
+
   return (
-    <Tabs size="medium" defaultValue={GROUPS[0].id} className="min-w-0 gap-3">
-      {/* Scrolls sideways on a phone rather than wrapping into a second row. */}
-      <div className="no-scrollbar -mx-4 overflow-x-auto px-4 [mask-image:linear-gradient(to_right,transparent,black_1rem,black_calc(100%-1rem),transparent)]">
-        <TabsList aria-label="Example prompts by topic" variant="standalone" className="mx-auto w-max">
-          {GROUPS.map(({ id, label, icon: Icon }) => (
-            <TabsTab key={id} value={id} className="flex-none [&_svg]:size-4">
-              <Icon aria-hidden="true" />
-              {label}
-            </TabsTab>
-          ))}
-        </TabsList>
-      </div>
-      {GROUPS.map(({ id, label, prompts }) => (
-        <TabsPanel key={id} value={id}>
-          <ul
-            aria-label={`${label} prompts`}
-            className="m-0 grid list-none divide-y divide-[var(--hui-color-border-base-primary)] p-0"
-          >
-            {prompts.map((prompt) => (
-              <li key={prompt}>
-                <button
-                  type="button"
-                  onClick={() => onPick(prompt)}
-                  className="group flex w-full cursor-pointer items-center gap-3 rounded-[var(--hui-radius-2)] bg-transparent px-3 py-2.5 text-start text-sm text-[var(--hui-color-foreground-base-secondary)] outline-none transition-colors duration-[var(--hui-duration-normal)] hover:bg-[var(--hui-color-background-neutral-secondary)] hover:text-[var(--hui-color-foreground-base-primary)] focus-visible:[outline:var(--hui-focus-ring)]"
+    <Dialog
+      open={open}
+      onOpenChange={(next) => {
+        if (next) picked.current = false;
+        setOpen(next);
+      }}
+    >
+      <DialogTrigger
+        ref={trigger}
+        render={
+          <Button
+            type="button"
+            size="sm"
+            variant="ghost"
+            aria-label="Prompt ideas"
+            title="Prompt ideas"
+            className="h-9 gap-1.5 rounded-full text-[13px] text-[var(--hui-color-foreground-base-secondary)] @max-[23rem]/composer:size-8 @max-[23rem]/composer:p-0 [&_svg]:size-4"
+          />
+        }
+      >
+        <Lightbulb aria-hidden="true" />
+        <span className="@max-[23rem]/composer:sr-only">Prompt ideas</span>
+      </DialogTrigger>
+      <DialogContent
+        data-hui-ai=""
+        className="@container/ideas w-[39rem]"
+        finalFocus={() =>
+          picked.current ? trigger.current?.closest("form")?.querySelector("textarea") : trigger.current
+        }
+      >
+        <DialogHeader className="gap-1">
+          <DialogTitle>Prompt ideas</DialogTitle>
+          <DialogDescription>Choose a starting point, then edit it before sending.</DialogDescription>
+        </DialogHeader>
+        <DialogBody className="p-4">
+          <Tabs size="medium" defaultValue={GROUPS[0].id} className="min-w-0 gap-3">
+            <TabsList
+              aria-label="Example prompts by topic"
+              className="grid grid-cols-3 gap-0.5 @min-[36rem]/ideas:flex"
+            >
+              {GROUPS.map(({ id, label, icon: Icon }) => (
+                <TabsTab key={id} value={id} className="h-9 gap-1.5 px-1 text-[13px] [&_svg]:size-4">
+                  <Icon aria-hidden="true" className="@max-[23rem]/ideas:hidden" />
+                  {label}
+                </TabsTab>
+              ))}
+            </TabsList>
+            {GROUPS.map(({ id, label, prompts }) => (
+              <TabsPanel key={id} value={id}>
+                <ul
+                  aria-label={`${label} prompts`}
+                  className="m-0 grid list-none divide-y divide-[var(--hui-color-border-base-primary)] p-0"
                 >
-                  <span className="min-w-0 flex-1">{prompt}</span>
-                  <ArrowUpRight
-                    aria-hidden="true"
-                    className="size-4 shrink-0 opacity-0 transition-opacity duration-[var(--hui-duration-normal)] group-hover:opacity-100 group-focus-visible:opacity-100"
-                  />
-                </button>
-              </li>
+                  {prompts.map((prompt) => (
+                    <li key={prompt} className="py-0.5">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          picked.current = true;
+                          onPick(prompt);
+                          setOpen(false);
+                        }}
+                        className="flex w-full cursor-pointer items-center gap-3 rounded-[var(--hui-radius-2)] bg-transparent px-3 py-3 text-start text-sm leading-5 outline-none hover:bg-[var(--hui-color-background-neutral-primary)] focus-visible:[outline:var(--hui-focus-ring)]"
+                      >
+                        <span className="min-w-0 flex-1">{prompt}</span>
+                        <ArrowUpLeft
+                          aria-hidden="true"
+                          className="size-4 shrink-0 text-[var(--hui-color-foreground-base-secondary)]"
+                        />
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              </TabsPanel>
             ))}
-          </ul>
-        </TabsPanel>
-      ))}
-    </Tabs>
+          </Tabs>
+        </DialogBody>
+      </DialogContent>
+    </Dialog>
   );
 }

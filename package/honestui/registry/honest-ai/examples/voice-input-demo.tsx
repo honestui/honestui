@@ -42,7 +42,7 @@ export default function VoiceInputDemo() {
   }
 
   return (
-    <div className="flex w-full max-w-sm min-w-0 flex-col gap-[var(--hui-space-4)]">
+    <div className="flex w-full max-w-[22rem] min-w-0 flex-col gap-[var(--hui-space-4)]">
       <VoiceInput
         state={state}
         level={level}
@@ -59,11 +59,11 @@ export default function VoiceInputDemo() {
           setState("idle")
         }}
       />
-      <p
-        className="m-0 min-h-10 px-[var(--hui-space-2)] text-center text-[var(--hui-color-foreground-base-secondary)] [font-size:var(--hui-font-size-regular)] [line-height:20px]"
-      >
-        {state === "done" ? `“${SAMPLE_TRANSCRIPT}”` : null}
-      </p>
+      {state === "done" ? (
+        <p className="m-0 text-center text-pretty text-[var(--hui-color-foreground-base-secondary)] [font-size:var(--hui-font-size-regular)] [letter-spacing:var(--hui-letter-spacing-regular)] [line-height:21px]">
+          “{SAMPLE_TRANSCRIPT}”
+        </p>
+      ) : null}
     </div>
   )
 }

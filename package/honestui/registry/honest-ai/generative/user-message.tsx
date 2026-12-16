@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { ChevronRight } from "honestui/icons";
 import { Markdown } from "@/registry/honest-ai/ai/markdown";
 
 type Entry = [string, unknown];
@@ -84,10 +85,10 @@ function SubmittedValue({ value, depth = 0 }: { value: unknown; depth?: number }
 
 function SubmittedEntries({ entries, depth = 0 }: { entries: Entry[]; depth?: number }) {
   return (
-    <dl className="m-0 min-w-0">
+    <dl className="@container/values m-0 min-w-0">
       {entries.map(([name, value]) => (
-        <div key={name} className="grid grid-cols-[minmax(0,1fr)_minmax(0,2fr)] gap-x-4 border-t border-[var(--hui-color-border-base-secondary)] py-2 first:border-t-0 first:pt-0 last:pb-0">
-          <dt className="min-w-0 text-sm text-muted-foreground [overflow-wrap:anywhere]">{readableName(name)}</dt>
+        <div key={name} className="grid min-w-0 gap-x-4 gap-y-0.5 border-t border-[var(--hui-color-border-base-secondary)] py-2 first:border-t-0 first:pt-0 last:pb-0 @min-[18rem]/values:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
+          <dt className="min-w-0 text-[13px] leading-5 font-medium text-[var(--hui-color-foreground-base-secondary)] [overflow-wrap:anywhere]">{readableName(name)}</dt>
           <dd className="m-0 min-w-0 text-sm"><SubmittedValue value={value} depth={depth} /></dd>
         </div>
       ))}
@@ -157,21 +158,21 @@ export function UserMessageContent({ content }: { content: string }) {
       <div className="grid min-w-0 gap-2" data-slot="message-with-edits">
         {/* A passage asked about comes first, as the reader's words answer it. */}
         {rows.map((chosen, i) => (
-          <figure key={`rows-${i}`} className="m-0 grid min-w-0 gap-1 border-s-2 border-[var(--hui-color-border-base-primary)] ps-2.5 text-sm">
-            <figcaption className="text-xs text-muted-foreground">From {chosen.title || "the table"}</figcaption>
-            <div className="min-w-0 overflow-x-auto text-muted-foreground">
+          <figure key={`rows-${i}`} className="m-0 grid min-w-0 gap-1 border-s-2 border-[var(--hui-accent-7)] ps-3 text-sm">
+            <figcaption className="text-[13px] leading-[18px] font-medium text-[var(--hui-color-foreground-base-secondary)] [overflow-wrap:anywhere]">From {chosen.title || "the table"}</figcaption>
+            <div tabIndex={0} role="region" aria-label="Attached rows" className="min-w-0 overflow-x-auto text-muted-foreground outline-none focus-visible:[outline:var(--hui-focus-ring)]">
               <Markdown>{chosen.table}</Markdown>
             </div>
           </figure>
         ))}
         {quotes.map((quote, i) => (
-<SentQuote key={`quote-${i}`} title={quote.title} passage={quote.passage} />
+          <SentQuote key={`quote-${i}`} title={quote.title} passage={quote.passage} />
         ))}
         {text && <MessageBody content={text} />}
         {edits.map((edit, i) => (
           <details key={i} className="group min-w-0 rounded-[var(--hui-radius-2)] border border-[var(--hui-color-border-base-primary)] text-sm">
             <summary className="flex cursor-pointer list-none items-center gap-1.5 px-2.5 py-1.5 text-muted-foreground outline-none focus-visible:[outline:var(--hui-focus-ring)] [&::-webkit-details-marker]:hidden">
-              <span aria-hidden="true" className="motion-safe:transition-transform group-open:rotate-90">›</span>
+              <ChevronRight aria-hidden="true" className="size-3.5 shrink-0 group-open:rotate-90 motion-safe:transition-transform" />
               {edit.restored ? "Restored" : "Edited"}: {edit.title}
             </summary>
             <pre tabIndex={0} role="region" aria-label={`${edit.restored ? "Restored" : "Edited"}: ${edit.title}`} className="m-0 max-h-64 overflow-auto outline-none focus-visible:[outline:var(--hui-focus-ring)] border-t border-[var(--hui-color-border-base-primary)] px-2.5 py-2 font-mono text-xs whitespace-pre-wrap [overflow-wrap:anywhere]">
@@ -198,8 +199,8 @@ function SentQuote({ title, passage }: { title: string; passage: string }) {
     return () => observer.disconnect();
   }, []);
   return (
-    <figure className="m-0 grid min-w-0 gap-1 border-s-2 border-[var(--hui-color-border-base-primary)] ps-2.5 text-sm">
-      <figcaption className="text-xs text-muted-foreground">From {title}</figcaption>
+    <figure className="m-0 grid min-w-0 gap-1 border-s-2 border-[var(--hui-accent-7)] ps-3 text-sm">
+      <figcaption className="text-[13px] leading-[18px] font-medium text-[var(--hui-color-foreground-base-secondary)] [overflow-wrap:anywhere]">From {title}</figcaption>
       <blockquote
         ref={body}
         tabIndex={scrolls ? 0 : undefined}

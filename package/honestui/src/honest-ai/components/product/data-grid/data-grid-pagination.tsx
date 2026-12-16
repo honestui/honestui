@@ -39,14 +39,16 @@ export function DataGridPagination({
   const pageCount = Math.max(table.getPageCount(), 1)
   const rangeStart = totalRows === 0 ? 0 : pageIndex * pageSize + 1
   const rangeEnd = Math.min((pageIndex + 1) * pageSize, totalRows)
-  const pageSizeItems = pageSizeOptions.map((size) => ({
-    label: String(size),
-    value: String(size),
-  }))
+  const pageSizeItems = [...new Set([...pageSizeOptions, pageSize])]
+    .filter((size) => Number.isSafeInteger(size) && size > 0)
+    .map((size) => ({
+      label: String(size),
+      value: String(size),
+    }))
   const pageButtonClass = buttonVariants({
     variant: "link",
     size: "icon",
-    className: "size-7",
+    className: "h-7 min-w-7 w-auto px-1 pointer-coarse:h-[44px] pointer-coarse:min-w-[44px] pointer-coarse:after:hidden",
   })
 
   return (
@@ -69,7 +71,7 @@ export function DataGridPagination({
           <SelectTrigger size="sm" className="w-16" aria-label="Rows per page">
             <SelectValue />
           </SelectTrigger>
-          <SelectContent>
+          <SelectContent sticky>
             {pageSizeItems.map((item) => (
               <SelectItem key={item.value} value={item.value}>
                 {item.label}
@@ -104,7 +106,7 @@ export function DataGridPagination({
               }
               className={pageButtonClass}
             >
-              <ChevronLeftIcon aria-hidden />
+              <ChevronLeftIcon aria-hidden="true" className="rtl:rotate-180" />
             </PaginationLink>
           </PaginationItem>
           {getDataGridPageItems(pageIndex, pageCount).map((item, index) =>
@@ -137,7 +139,7 @@ export function DataGridPagination({
               }
               className={pageButtonClass}
             >
-              <ChevronRightIcon aria-hidden />
+              <ChevronRightIcon aria-hidden="true" className="rtl:rotate-180" />
             </PaginationLink>
           </PaginationItem>
         </PaginationContent>

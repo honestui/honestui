@@ -2,7 +2,7 @@
 title: Chat Welcome
 metaTitle: React Chat Welcome and Empty State
 description: Open a new conversation with a greeting, what the assistant can do, and a few prompts to start from.
-lastModified: "2026-11-26"
+lastModified: "2026-12-16"
 ---
 
 <ComponentPreview name="chat-welcome-demo" previewClassName="h-auto min-h-[360px]" />
@@ -110,7 +110,7 @@ Accepts native section props beyond those listed.
 | `icon` | `ReactNode` | None | A decorative mark above the title. |
 | `suggestions` | `PromptSuggestion[]` | None | Prompt starters. |
 | `onSelectSuggestion` | `(suggestion) => void` | None | Called with the chosen starter. Needed to show them. |
-| `suggestionsLayout` | `"wrap" \| "scroll" \| "list"` | `"wrap"` | How the starters are laid out. |
+| `suggestionsLayout` | `"wrap" \| "scroll" \| "list" \| "grid"` | `"wrap"` | How the starters are laid out. |
 | `composer` | `ReactNode` | None | A composer under the greeting. |
 | `align` | `"center" \| "start"` | `"center"` | Centered, or aligned to the start. |
 | `disabled` | `boolean` | `false` | Turns the starters off. |

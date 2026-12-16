@@ -20,6 +20,7 @@ import {
 } from "../../../components/ui/accordion.js";
 import {
   Dialog,
+  DialogBody,
   DialogContent,
   DialogHeader,
   DialogTitle,
@@ -64,7 +65,7 @@ import { GeneratedEditableTable } from "./editable-table";
 import { GeneratedTable } from "./table";
 import { GeneratedArtifact } from "./artifact";
 import { GeneratedHtmlVisual } from "./html-visual";
-import { ChatBusyContext, ChatReplyContext, InsideCardContext, array, sendsMessage, nodeProps, record, safeUrl, text, type Props } from "./shared";
+import { ChatBusyContext, ChatReplyContext, InsideCardContext, array, generatedFrame, generatedMeta, generatedTitle, sendsMessage, nodeProps, record, safeUrl, text, type Props } from "./shared";
 export type GeneratedComponentProps = {
   name: string;
   props: Props;
@@ -171,17 +172,15 @@ const solidTags: Record<Tone, string> = {
   danger:
     "bg-[var(--hui-color-background-danger-emphasis)] text-[var(--hui-color-foreground-danger-emphasis)]",
 };
-// The card's own faint edge, without its shadow: a raised card reads as a
-// floating layer inside a reply. A reply is narrower than a page, so a card
-// in it sits one spacing step tighter than the page-level card. Every framed
-// block in a reply (cards, tables, charts, quizzes) shares the 16px radius.
-const flatCard = "rounded-[var(--hui-radius-4)] shadow-none gap-[var(--hui-space-6)] py-[var(--hui-space-6)]";
-const flatCardContent = "px-[var(--hui-space-6)]";
+// Share the same edge and depth as the other generated blocks. Insets
+// follow the width of the reply, including inside narrow chat sidebars.
+const flatCard = cn(generatedFrame, "gap-4 py-[clamp(1rem,4%,1.25rem)]");
+const flatCardContent = "px-[clamp(1rem,4%,1.25rem)]";
 // Cards in a grid of several, such as metrics, are tighter again.
-const itemCard = "rounded-[var(--hui-radius-4)] shadow-none gap-[var(--hui-space-3)] py-[var(--hui-space-5)]";
+const itemCard = cn(generatedFrame, "gap-3 py-4");
 // Content fills the card, so in a row of cards each value sits at the
 // bottom even when one label wraps onto a second line.
-const itemCardContent = "flex-1 px-[var(--hui-space-5)]";
+const itemCardContent = "flex-1 px-4";
 
 // A model can name any icon, so the full set loads the first time one is drawn
 // instead of shipping with every generated view.
@@ -226,7 +225,7 @@ function GeneratedCallout({ props: p }: Pick<GeneratedComponentProps, "props">) 
       data-slot="alert"
       data-tone={tone}
       role="note"
-      className="grid min-w-0 grid-cols-[1rem_minmax(0,1fr)] gap-x-2.5 gap-y-0.5 rounded-[var(--hui-radius-2)] border border-[var(--hui-color-border-base-primary)] bg-[var(--hui-color-background-base-secondary)] px-4 py-3 text-sm"
+      className="grid min-w-0 grid-cols-[1.125rem_minmax(0,1fr)] gap-x-2.5 gap-y-0.5 rounded-[var(--hui-radius-3)] border border-[var(--hui-color-border-base-primary)] bg-[var(--hui-color-background-base-secondary)] p-3.5 text-[var(--hui-color-foreground-base-primary)] [font-size:var(--hui-font-size-regular)] [letter-spacing:var(--hui-letter-spacing-regular)] [line-height:1.5] [overflow-wrap:anywhere]"
     >
       <span
         aria-hidden="true"
@@ -234,10 +233,10 @@ function GeneratedCallout({ props: p }: Pick<GeneratedComponentProps, "props">) 
         className={cn("flex h-5 items-center", title && description && "row-span-2")}
         style={{ color: tone === "neutral" ? "var(--hui-color-foreground-base-secondary)" : toneTextColor(tone) }}
       >
-        <Icon aria-hidden className="size-4" />
+        <Icon aria-hidden className="size-[17px] [stroke-width:1.8]" />
       </span>
-      {!!title && <p className="m-0 font-medium text-[var(--hui-color-foreground-base-primary)]">{title}</p>}
-      {!!description && <p className="m-0 text-pretty text-muted-foreground">{description}</p>}
+      {!!title && <p className="m-0 [font-weight:var(--hui-font-weight-semibold)] text-[var(--hui-color-foreground-base-primary)]">{title}</p>}
+      {!!description && <p className="m-0 text-pretty text-[var(--hui-color-foreground-base-secondary)]">{description}</p>}
     </div>
   );
 }
@@ -291,7 +290,8 @@ function GeneratedForm({ props, renderNode }: GeneratedComponentProps) {
         <form
           aria-label={text(props.name)}
           onSubmit={(event) => event.preventDefault()}
-          className="grid gap-5"
+          data-slot="generated-form"
+          className="flex min-w-0 flex-wrap items-start gap-x-4 gap-y-5 [&>*]:w-full [&>[data-compact]]:flex-[1_1_16rem]"
         >
           {renderNode(props.fields)}
           {renderNode(props.buttons)}
@@ -302,6 +302,9 @@ function GeneratedForm({ props, renderNode }: GeneratedComponentProps) {
 }
 function GeneratedFormControl({ props, renderNode }: GeneratedComponentProps) {
   const id = React.useId();
+  // Short fields share a row when space permits. Any unpaired field grows
+  // to fill the row, and longer choices always get the full width.
+  const compact = ["Input", "Select", "DatePicker"].includes(text(record(props.input).typeName));
   return (
     <FieldLabelContext.Provider
       value={{
@@ -310,13 +313,13 @@ function GeneratedFormControl({ props, renderNode }: GeneratedComponentProps) {
         hintId: props.hint ? `${id}-hint` : undefined,
       }}
     >
-      <div className="grid gap-2">
-        <Label htmlFor={id}>{text(props.label)}</Label>
+      <div data-compact={compact ? "" : undefined} className="grid min-w-0 gap-2">
+        <Label htmlFor={id} className="leading-5 [overflow-wrap:anywhere]">{text(props.label)}</Label>
         {/* The hint sits closer to its field than to the next label. */}
-        <div className="grid gap-1.5">
+        <div className="grid min-w-0 gap-1.5">
           {renderNode(props.input)}
           {!!props.hint && (
-            <p id={`${id}-hint`} className="m-0 text-[13px] text-muted-foreground">
+            <p id={`${id}-hint`} className={generatedMeta}>
               {text(props.hint)}
             </p>
           )}
@@ -400,9 +403,9 @@ function GeneratedAction({ name, props, renderNode }: GeneratedComponentProps) {
 }
 const textSizes: Record<string, string> = {
   xs: "text-xs",
-  sm: "text-sm",
-  md: "text-base",
-  lg: "text-lg",
+  sm: "[font-size:13px] [letter-spacing:-0.006em] [line-height:18px]",
+  md: "[font-size:15px] [letter-spacing:-0.012em] [line-height:1.5]",
+  lg: "[font-size:18px] [letter-spacing:-0.02em] [line-height:1.35]",
 };
 
 function GeneratedText({ name, props: p }: Pick<GeneratedComponentProps, "name" | "props">) {
@@ -411,7 +414,7 @@ function GeneratedText({ name, props: p }: Pick<GeneratedComponentProps, "name" 
   const direction = p.subtextVariant === "metric" ? metricDirection(subtext) : undefined;
   const value = text(p.value);
   return (
-    <span className="grid min-w-0 gap-1">
+    <span className={cn("grid min-w-0 max-w-full gap-1 [overflow-wrap:anywhere]", metric && direction && "flex flex-wrap items-center gap-x-2")}>
       {name === "BoldText" ? (
         <strong
           style={textColorStyle(p.color)}
@@ -421,7 +424,7 @@ function GeneratedText({ name, props: p }: Pick<GeneratedComponentProps, "name" 
             p.variant === "number" && !metric && "tabular-nums",
             // In a metric card the value is the figure the card exists for.
             metric
-              ? "text-2xl font-semibold tracking-tight"
+              ? "[font-size:28px] [letter-spacing:-0.038em] [font-weight:540] [line-height:1.14]"
               : textSizes[text(p.size)],
           )}
         >
@@ -433,7 +436,7 @@ function GeneratedText({ name, props: p }: Pick<GeneratedComponentProps, "name" 
           className={cn(
             p.variant === "number" && "tabular-nums",
             // Beside a metric's figure, plain text is its quiet label.
-            metric && !p.color ? "text-[13px] font-medium text-muted-foreground" : textSizes[text(p.size)],
+            metric && !p.color ? "[font-size:13px] [letter-spacing:-0.006em] [line-height:18px] [font-weight:var(--hui-font-weight-medium)] text-[var(--hui-color-foreground-base-secondary)]" : textSizes[text(p.size)],
           )}
         >
           {value}
@@ -446,7 +449,7 @@ function GeneratedText({ name, props: p }: Pick<GeneratedComponentProps, "name" 
             <Trend direction={direction} tone="judged">{subtext}</Trend>
           </span>
         ) : (
-          <small className="text-sm text-muted-foreground">{subtext}</small>
+          <small className={generatedMeta}>{subtext}</small>
         ))}
     </span>
   );
@@ -466,7 +469,7 @@ function GeneratedListItem({ props: p }: GeneratedComponentProps) {
   const content = (
     <>
       {number !== undefined && (
-        <span aria-hidden="true" className="w-4 shrink-0 self-start pt-px text-right text-sm text-muted-foreground tabular-nums">
+        <span aria-hidden="true" className="grid size-6 shrink-0 self-start place-items-center rounded-full bg-[var(--hui-color-background-neutral-primary)] text-[13px] font-medium text-[var(--hui-color-foreground-base-secondary)] tabular-nums">
           {number}
         </span>
       )}
@@ -483,7 +486,7 @@ function GeneratedListItem({ props: p }: GeneratedComponentProps) {
           {text(p.title)}
         </span>
         {!!p.subtitle && (
-          <span className="text-sm text-muted-foreground">{text(p.subtitle)}</span>
+          <span className={generatedMeta}>{text(p.subtitle)}</span>
         )}
       </span>
     </>
@@ -520,7 +523,7 @@ function GeneratedFollowUp({ props: p }: GeneratedComponentProps) {
       variant="outline"
       size="sm"
       disabled={streaming || busy}
-      className="h-auto max-w-full rounded-full text-left whitespace-normal"
+      className="h-auto min-w-0 max-w-full rounded-full text-left whitespace-normal [overflow-wrap:anywhere]"
       onClick={() => trigger(label, form, p.action as ActionPlan | undefined)}
     >
       <CornerDownRightIcon aria-hidden="true" className="size-3.5 text-muted-foreground" />
@@ -536,11 +539,13 @@ function GeneratedModal({ props, renderNode }: GeneratedComponentProps) {
       open={field.value === true || field.value === "true"}
       onOpenChange={field.setValue}
     >
-      <DialogContent>
+      <DialogContent data-hui-ai="" className={props.size === "lg" ? "w-[48rem]" : props.size === "md" ? "w-[34rem]" : undefined}>
         <DialogHeader>
           <DialogTitle>{text(props.title)}</DialogTitle>
         </DialogHeader>
-        {renderNode(props.children)}
+        <DialogBody className="grid min-w-0 gap-4">
+          {renderNode(props.children)}
+        </DialogBody>
       </DialogContent>
     </Dialog>
   );
@@ -555,7 +560,7 @@ function GeneratedSections({ props, renderNode }: GeneratedComponentProps) {
       <div className="grid gap-4">
         {items.map((item, i) => (
           <section key={i}>
-            <h2 data-slot="section-title" className="m-0 mb-2 text-base font-semibold">{text(item.trigger)}</h2>
+            <h2 data-slot="section-title" className="m-0 mb-2 [font-size:16px] [letter-spacing:-0.02em] [font-weight:var(--hui-font-weight-semibold)] [line-height:1.375]">{text(item.trigger)}</h2>
             {renderNode(item.content)}
           </section>
         ))}
@@ -575,12 +580,23 @@ function GeneratedSections({ props, renderNode }: GeneratedComponentProps) {
 }
 function GeneratedCarousel({ props, renderNode }: GeneratedComponentProps) {
   const [index, setIndex] = React.useState(0);
+  const inCard = React.useContext(InsideCardContext);
   const slides = array(props.children);
   const active = Math.min(index, Math.max(0, slides.length - 1));
   return (
-    <section aria-label="Carousel" className="grid gap-3">
-      <div className="min-w-0">{renderNode(slides[active])}</div>
-      <div className="flex items-center gap-1">
+    <section
+      aria-label="Carousel"
+      aria-roledescription="carousel"
+      className={cn(
+        "grid min-w-0 gap-3",
+        !inCard && cn(generatedFrame, "p-4 pb-2"),
+        props.variant === "sunk" && "bg-[var(--hui-color-background-base-secondary)]",
+      )}
+    >
+      <div className="grid min-w-0 gap-2" role="group" aria-label={`Slide ${active + 1} of ${slides.length}`}>
+        <InsideCardContext.Provider value>{renderNode(slides[active])}</InsideCardContext.Provider>
+      </div>
+      <div className="flex items-center justify-between gap-1 border-t border-[var(--hui-color-border-base-primary)] pt-2">
         <Button
           variant="ghost"
           size="icon-sm"
@@ -614,7 +630,7 @@ function Image({ src, alt }: { src: unknown; alt: unknown }) {
     <img
       src={url}
       alt={text(alt)}
-      className="max-h-96 max-w-full rounded-[var(--hui-radius-2)] object-contain"
+      className="max-h-96 max-w-full rounded-[var(--hui-radius-3)] border border-[var(--hui-color-border-base-primary)] object-contain"
       loading="lazy"
     />
   ) : null;
@@ -726,29 +742,39 @@ export function GeneratedComponent(
       return (
         // It renders inside the Card's content, which already has the inset.
         // The extra space below sets the header apart from the first field.
-        <CardHeader className="px-0 pb-[var(--hui-space-2)]">
+        <CardHeader className="gap-1 px-0 pb-1">
           {/* Semibold, so the title outranks the medium-weight field labels. */}
-          <CardTitle className="text-base [font-weight:var(--hui-font-weight-semibold)]">{text(p.title)}</CardTitle>
+          <CardTitle className={generatedTitle}>{text(p.title)}</CardTitle>
           {!!p.subtitle && (
-            <CardDescription className="text-sm">{text(p.subtitle)}</CardDescription>
+            <CardDescription className={generatedMeta}>{text(p.subtitle)}</CardDescription>
           )}
         </CardHeader>
       );
     case "InlineHeader":
       return (
-        <header className="grid gap-1">
+        <div data-slot="generated-inline-header" className="grid min-w-0 gap-1 [overflow-wrap:anywhere]">
           {/* data-slot opts out of the site's page-heading size for bare h2s. */}
-          <h2 data-slot="inline-header-title" className="m-0 text-base font-semibold">{text(p.heading)}</h2>
+          <h2 data-slot="inline-header-title" className="m-0 text-[var(--hui-color-foreground-base-primary)] [font-size:19px] [font-weight:var(--hui-font-weight-semibold)] [line-height:25px] [letter-spacing:-0.029em]">{text(p.heading)}</h2>
           {!!p.description && (
-            <p className="m-0 text-sm text-muted-foreground">
+            <p className="m-0 text-[var(--hui-color-foreground-base-secondary)] [font-size:var(--hui-font-size-regular)] [letter-spacing:var(--hui-letter-spacing-regular)] [line-height:21px]">
               {text(p.description)}
             </p>
           )}
-        </header>
+        </div>
       );
     case "TextContent":
       return (
-        <Markdown style={textColorStyle(p.color)} components={chatMarkdownComponents}>{text(p.text)}</Markdown>
+        <Markdown
+          className={cn(
+            (p.size === "small" || p.size === "small-heavy") && "[--prose-size:13px] [--prose-leading:1.45]",
+            (p.size === "large" || p.size === "large-heavy") && "[--prose-size:18px] [--prose-leading:1.4] [&>p]:tracking-[-0.02em]",
+            (p.size === "small-heavy" || p.size === "large-heavy") && "[&>p]:font-semibold",
+          )}
+          style={textColorStyle(p.color)}
+          components={chatMarkdownComponents}
+        >
+          {text(p.text)}
+        </Markdown>
       );
     case "MarkDownRenderer":
       return <Markdown components={chatMarkdownComponents}>{text(p.textMarkdown)}</Markdown>;
@@ -767,14 +793,14 @@ export function GeneratedComponent(
       return <Image src={p.src} alt={p.alt} />;
     case "ImageGallery":
       return (
-        <div className="grid grid-cols-[repeat(auto-fill,minmax(min(10rem,100%),1fr))] gap-3">
+        <div className="grid grid-cols-[repeat(auto-fit,minmax(min(10rem,100%),1fr))] gap-3">
           {array(p.images).map((image, i) => {
             const item = record(image);
             return (
-              <figure key={i} className="m-0 grid min-w-0 content-start gap-1.5">
+              <figure key={i} className="m-0 grid min-w-0 content-start gap-2">
                 <Image src={item.src} alt={item.alt} />
                 {!!item.details && (
-                  <figcaption className="text-[13px] text-muted-foreground">{text(item.details)}</figcaption>
+                  <figcaption className={generatedMeta}>{text(item.details)}</figcaption>
                 )}
               </figure>
             );
@@ -797,13 +823,13 @@ export function GeneratedComponent(
               src={url}
               alt={text(p.alt)}
               loading="lazy"
-              className="aspect-[16/9] w-full rounded-[var(--hui-radius-2)] border border-[var(--hui-color-border-base-primary)] object-cover"
+              className="aspect-[16/10] w-full rounded-[var(--hui-radius-2)] border border-[var(--hui-color-border-base-primary)] bg-muted object-cover"
             />
           )}
           <span className="grid min-w-0 gap-0.5">
-            <strong className="font-medium break-words">{text(p.title)}</strong>
+            <strong className={cn("break-words", p.bold ? "font-semibold" : "font-medium")}>{text(p.title)}</strong>
             {!!p.subtitle && (
-              <small className="text-sm text-muted-foreground">{text(p.subtitle)}</small>
+              <small className={generatedMeta}>{text(p.subtitle)}</small>
             )}
           </span>
         </div>
@@ -816,7 +842,10 @@ export function GeneratedComponent(
       const size = Math.min(Math.max(Number(p.imageSize) || 40, 20), 96);
       return (
         // Top-aligned, so the icon sits on the title's line when a subtitle wraps.
-        <div className="flex min-w-0 items-start gap-3 text-sm [&>svg]:mt-0.5 [&>svg]:text-muted-foreground">
+        <div className={cn(
+          "flex min-w-0 items-start gap-2 text-sm [&>svg]:mt-0.5 [&>svg]:text-[var(--hui-color-foreground-base-secondary)]",
+          p.layout === "vertical" && "flex-col",
+        )}>
           {name === "IconText"
             ? render(p.icon)
             : url && (
@@ -829,9 +858,9 @@ export function GeneratedComponent(
                 />
               )}
           <span className="grid min-w-0 gap-0.5">
-            <strong className="font-medium">{text(p.title)}</strong>
+            <strong className={p.bold ? "font-semibold" : "font-medium"}>{text(p.title)}</strong>
             {!!p.subtitle && (
-              <small className="text-sm text-muted-foreground">
+              <small className={generatedMeta}>
                 {text(p.subtitle)}
               </small>
             )}
@@ -894,8 +923,8 @@ export function GeneratedComponent(
     case "Tabs": {
       const items = array(p.items).map(nodeProps);
       return (
-        <Tabs defaultValue={text(items[0]?.value)}>
-          <TabsList className="w-fit max-w-full">
+        <Tabs className="gap-4" defaultValue={text(items[0]?.value)}>
+          <TabsList className="w-fit max-w-full overflow-x-auto">
             {items.map((item, i) => (
               <TabsTrigger key={i} value={text(item.value)}>
                 {text(item.trigger)}
@@ -906,7 +935,7 @@ export function GeneratedComponent(
             <TabsContent
               key={i}
               value={text(item.value)}
-              className="grid gap-4 pt-4"
+              className="grid min-w-0 gap-4"
             >
               {render(item.content)}
             </TabsContent>
@@ -957,8 +986,8 @@ export function GeneratedComponent(
                     kind === "footer" && "font-medium",
                   )}
                 >
-                  <dt className={cn("min-w-0", kind === "row" && "text-muted-foreground")}>{text(item.left)}</dt>
-                  <dd className="m-0 shrink-0 text-right tabular-nums">{text(item.right)}</dd>
+                  <dt className={cn("min-w-0 [overflow-wrap:anywhere]", kind === "row" && "text-muted-foreground")}>{text(item.left)}</dt>
+                  <dd className="m-0 min-w-0 text-end font-medium tabular-nums [overflow-wrap:anywhere]">{text(item.right)}</dd>
                 </div>
               );
             })}
@@ -985,18 +1014,18 @@ export function GeneratedComponent(
             return (
               <li
                 key={i}
-                className="relative grid min-w-0 grid-cols-[1.5rem_minmax(0,1fr)] gap-x-3 pb-5 last:pb-0 before:absolute before:top-7 before:bottom-1 before:left-3 before:w-px before:bg-[var(--hui-color-border-base-primary)] last:before:hidden"
+                className="relative grid min-w-0 grid-cols-[1.5rem_minmax(0,1fr)] gap-x-3 pb-5 [overflow-wrap:anywhere] last:pb-0 before:absolute before:top-7 before:bottom-1 before:start-3 before:w-px before:bg-[var(--hui-color-border-base-secondary)] last:before:hidden"
               >
                 <span
                   aria-hidden="true"
-                  className="flex size-6 items-center justify-center rounded-full border border-[var(--hui-color-border-base-secondary)] text-[12px] font-medium text-muted-foreground tabular-nums"
+                  className="flex size-6 items-center justify-center rounded-full bg-[var(--hui-accent-3)] text-[13px] font-semibold text-[var(--hui-accent-11)] tabular-nums"
                 >
                   {i + 1}
                 </span>
                 <div className="grid min-w-0 gap-0.5 pt-0.5">
-                  <strong className="font-medium">{text(item.title)}</strong>
+                  <strong className="text-[15px] leading-[21px] font-semibold tracking-[-0.012em]">{text(item.title)}</strong>
                   {!!text(item.details) && (
-                    <p className="m-0 text-pretty text-muted-foreground">{text(item.details)}</p>
+                    <p className="m-0 text-[14px] leading-[21px] text-pretty text-[var(--hui-color-foreground-base-secondary)]">{text(item.details)}</p>
                   )}
                 </div>
               </li>
@@ -1037,8 +1066,8 @@ export function GeneratedComponent(
     case "MetricIndicatorInline":
     case "MetricIndicatorWithStrikethrough":
       return (
-        <div className="flex flex-wrap items-center gap-2">
-          <strong className="text-2xl font-semibold tracking-tight">
+        <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 [overflow-wrap:anywhere]">
+          <strong className="[font-size:24px] [letter-spacing:-0.032em] [font-weight:550] [line-height:1.2]">
             {text(p.value)}
           </strong>
           {!!p.previousValue && (
@@ -1053,7 +1082,7 @@ export function GeneratedComponent(
             </Trend>
           )}
           {!!p.subtext && (
-            <small className="basis-full text-sm text-muted-foreground">{text(p.subtext)}</small>
+            <small className="basis-full [font-size:13px] [letter-spacing:-0.006em] [line-height:18px] text-[var(--hui-color-foreground-base-secondary)]">{text(p.subtext)}</small>
           )}
         </div>
       );
@@ -1087,11 +1116,15 @@ export function GeneratedComponent(
         // Each card keeps a readable width and the row scrolls.
         <div className="flex snap-x gap-3 overflow-x-auto pb-1 [&>*]:w-56 [&>*]:shrink-0 [&>*]:snap-start">{items}</div>
       ) : (
-        // The block measures itself: two columns when narrow, with an odd
-        // last card spanning both; as many as fit when wide, so three
-        // metrics share a row. No card sits beside an empty cell.
-        <div className="@container">
-          <div className="grid grid-cols-1 gap-3 @min-[20rem]:grid-cols-2 @min-[20rem]:[&>:last-child:nth-child(odd)]:col-span-2 @min-[40rem]:grid-cols-[repeat(auto-fit,minmax(11rem,1fr))] @min-[40rem]:[&>:last-child:nth-child(odd)]:col-span-1">
+        // Leave space for a price and an action in product cards. Metrics
+        // and thumbnails can still share a row on a small screen.
+        <div className="@container min-w-0">
+          <div className={cn(
+            "grid grid-cols-1 gap-3",
+            name === "CompositeCardBlock"
+              ? "@min-[30rem]:grid-cols-2 @min-[30rem]:[&>:last-child:nth-child(odd)]:col-span-2 @min-[48rem]:grid-cols-[repeat(auto-fit,minmax(15rem,1fr))] @min-[48rem]:[&>:last-child:nth-child(odd)]:col-span-1"
+              : "@min-[20rem]:grid-cols-2 @min-[20rem]:[&>:last-child:nth-child(odd)]:col-span-2 @min-[36rem]:grid-cols-[repeat(auto-fit,minmax(11rem,1fr))] @min-[36rem]:[&>:last-child:nth-child(odd)]:col-span-1",
+          )}>
             {items}
           </div>
         </div>
@@ -1107,21 +1140,27 @@ export function GeneratedComponent(
         <Card
           className={cn(
             itemCard,
-            insideCard && "border-0 bg-[var(--hui-color-background-base-secondary)]",
+            insideCard && "border-0 bg-[var(--hui-color-background-base-secondary)] shadow-none",
           )}
         >
           {/* Content starts at the top; in a row of equal-height cards only the footer drops to the bottom. */}
-          <CardContent className={cn(itemCardContent, "flex flex-col gap-3")}>
+          <CardContent className={cn(
+            itemCardContent,
+            "flex min-w-0 gap-3 [overflow-wrap:anywhere]",
+            name === "VisualCardItem"
+              ? "flex-wrap content-start items-center justify-between gap-x-2 [&>img]:aspect-[16/10] [&>img]:w-full [&>img]:bg-muted"
+              : "flex-col",
+          )}>
             <Image src={p.bgImageSrc} alt={p.bgImageAlt} />
             {render(p.lhs ?? p.top ?? p.header)}
             {render(p.rhs ?? p.bottom ?? p.body)}
             {!!p.title && <strong className="text-sm font-medium">{text(p.title)}</strong>}
             {render(p.tag)}
             {!!p.footer && (
-              <footer className="mt-auto flex items-center justify-between gap-3">
+              <div data-slot="generated-card-footer" className="mt-auto flex flex-wrap items-center justify-between gap-3 border-t border-[var(--hui-color-border-base-primary)] pt-3 [&>*]:max-w-full [&>button]:whitespace-normal [&>button]:[overflow-wrap:anywhere]">
                 {render(record(p.footer).price)}
                 {render(record(p.footer).button)}
-              </footer>
+              </div>
             )}
           </CardContent>
         </Card>

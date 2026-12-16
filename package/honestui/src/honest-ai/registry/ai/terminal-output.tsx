@@ -4,7 +4,11 @@ import * as React from "react"
 import {
   ArrowDown as ArrowDownIcon,
   Check as CheckIcon,
+  ChevronDown,
+  CircleCheck,
+  CircleX,
   Copy as CopyIcon,
+  SquareTerminal,
   LoaderCircle as LoaderCircleIcon,
 } from "honestui/icons"
 
@@ -65,12 +69,12 @@ const COPIED_MILLISECONDS = 1500
 const FOLLOW_SLACK = 24
 
 const metaText =
-  "[font-size:var(--hui-font-size-small)] [letter-spacing:var(--hui-letter-spacing-small)] [line-height:var(--hui-line-height-small)]"
+  "[font-size:13px] [letter-spacing:-0.006em] [line-height:18px]"
 const monoText =
-  "font-mono [font-variant-ligatures:none] [font-size:var(--hui-font-size-mono-small)] [letter-spacing:var(--hui-letter-spacing-mono-small)] [line-height:var(--hui-line-height-mono-regular)]"
+  "font-mono [font-variant-ligatures:none] [font-size:13px] [letter-spacing:-0.015em] [line-height:22px]"
 
 export type TerminalOutputProps = Omit<React.ComponentProps<"figure">, "children" | "onCopy"> & {
-  /** The command that ran, shown after a prompt sign. */
+  /** The command that ran, shown in the header. */
   command: string
   /** The working directory, shown before the command. */
   cwd?: string
@@ -191,64 +195,69 @@ function TerminalOutput({
       data-slot="terminal-output"
       data-state={running ? "running" : failed ? "failed" : "done"}
       className={cn(
-        "not-prose m-0 w-full min-w-0 overflow-hidden rounded-[var(--hui-radius-3)] border-[0.5px] border-[var(--hui-color-border-base-secondary)] bg-[var(--hui-color-background-panel,var(--hui-color-background-base-primary))] text-[var(--hui-color-foreground-base-primary)] shadow-[var(--hui-shadow-soft)]",
+        "not-prose @container/terminal m-0 w-full min-w-0 overflow-hidden rounded-[var(--hui-radius-4)] border border-[var(--hui-color-border-base-secondary)] bg-[var(--hui-color-background-panel,var(--hui-color-background-base-primary))] shadow-[var(--hui-shadow-feather)] text-[var(--hui-color-foreground-base-primary)]",
         className
       )}
       {...props}
     >
-      <figcaption className="flex min-h-[var(--hui-space-11)] min-w-0 items-center bg-[var(--hui-color-background-base-secondary)] gap-[var(--hui-space-3)] border-b-[0.5px] border-[var(--hui-color-border-base-primary)] ps-[var(--hui-space-5)] pe-[var(--hui-space-3)]">
-        <span data-slot="terminal-output-command" className={cn("flex min-w-0 items-baseline gap-[var(--hui-space-3)]", monoText)}>
-          {cwd && <span title={cwd} className="min-w-0 max-w-[40%] truncate text-[var(--hui-color-foreground-base-secondary)]">{cwd}</span>}
-          <span aria-hidden="true" className="shrink-0 select-none text-[var(--hui-accent-11)]">
-            $
-          </span>
-          <span className="min-w-0 truncate" title={command}>
-            {command}
+      <figcaption className="grid min-h-[50px] min-w-0 grid-cols-[minmax(0,1fr)_auto] items-center gap-x-[var(--hui-space-3)] gap-y-1 border-b border-[var(--hui-color-border-base-primary)] bg-[var(--hui-color-background-base-secondary)] py-2 ps-[var(--hui-space-5)] pe-[var(--hui-space-4)] @min-[22rem]/terminal:grid-cols-[minmax(0,1fr)_auto_auto]">
+        <span data-slot="terminal-output-command" className={cn("flex min-w-0 items-center gap-2.5", monoText)}>
+          <SquareTerminal aria-hidden="true" className="size-[17px] shrink-0 text-[var(--hui-color-foreground-base-secondary)]" />
+          <span className="flex min-w-0 flex-wrap items-baseline gap-x-2.5">
+            {cwd && <span title={cwd} className="min-w-0 truncate text-[var(--hui-color-foreground-base-secondary)]">{cwd}</span>}
+            <span className="line-clamp-2 min-w-0 [overflow-wrap:anywhere] [font-weight:var(--hui-font-weight-medium)]" title={command}>
+              {command}
+            </span>
           </span>
         </span>
-        <div className="ms-auto flex shrink-0 items-center gap-[var(--hui-space-3)]">
-          <span
-            data-slot="terminal-output-status"
-            className={cn(
-              "flex items-center gap-[var(--hui-space-2)] rounded-full bg-[var(--hui-color-background-neutral-primary)] px-2 py-0.5 tabular-nums",
-              metaText,
-              failed ? "text-[var(--hui-color-foreground-danger-primary)]" : running ? "text-[var(--hui-accent-11)]" : "text-[var(--hui-color-foreground-base-secondary)]"
+        <span
+          data-slot="terminal-output-status"
+          className={cn(
+            "flex min-w-0 flex-wrap items-center gap-1.5 text-[var(--hui-color-foreground-base-secondary)] tabular-nums empty:hidden @max-[22rem]/terminal:col-span-full @max-[22rem]/terminal:row-start-2 @max-[22rem]/terminal:pb-1",
+          metaText
+          )}
+        >
+          {running ? (
+            <>
+              <LoaderCircleIcon aria-hidden="true" className="size-3.5 text-[var(--hui-color-foreground-accent-primary)] motion-safe:animate-spin" />
+              <span>
+                {labels.running} <span className="tabular-nums">{formatClock(elapsed)}</span>
+              </span>
+            </>
+          ) : (
+            <>
+            {exitCode !== undefined && (
+              <span className={cn(
+                "inline-flex items-center gap-1.5 [font-weight:var(--hui-font-weight-medium)]",
+                failed ? "text-[var(--hui-color-foreground-danger-primary)]" : "text-[var(--hui-color-foreground-success-primary-hover)]"
+              )}>
+                {failed ? <CircleX aria-hidden="true" className="size-4" /> : <CircleCheck aria-hidden="true" className="size-4" />}
+                {labels.exitCode(exitCode)}
+              </span>
             )}
+            {exitCode !== undefined && duration !== undefined && <span aria-hidden="true">·</span>}
+            {duration !== undefined && <span>{labels.formatDuration(duration)}</span>}
+            </>
+          )}
+        </span>
+        <div className="col-start-2 row-start-1 flex items-center gap-[var(--hui-space-2)] @min-[22rem]/terminal:col-start-3">
+          {actions}
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon-sm"
+            aria-label={labels.copy}
+            title={labels.copy}
+            disabled={lines.length === 0}
+            className="text-[var(--hui-color-foreground-base-secondary)] hover:text-[var(--hui-color-foreground-base-primary)] [&_svg]:size-4"
+            onClick={() => void copy()}
           >
-            {running ? (
-              <>
-                <LoaderCircleIcon aria-hidden="true" className="size-3.5 motion-safe:animate-spin" />
-                <span>
-                  {labels.running} <span className="tabular-nums">{formatClock(elapsed)}</span>
-                </span>
-              </>
+            {copyState === "copied" ? (
+              <CheckIcon aria-hidden="true" className="text-[var(--hui-color-foreground-success-primary)]" />
             ) : (
-              <>
-                {exitCode !== undefined && <span>{labels.exitCode(exitCode)}</span>}
-                {exitCode !== undefined && duration !== undefined && <span aria-hidden="true">·</span>}
-                {duration !== undefined && <span>{labels.formatDuration(duration)}</span>}
-              </>
+              <CopyIcon aria-hidden="true" />
             )}
-          </span>
-          <div className="flex items-center gap-[var(--hui-space-2)]">
-            {actions}
-            <Button
-              type="button"
-              variant="ghost"
-              size="icon-sm"
-              aria-label={labels.copy}
-              title={labels.copy}
-              disabled={lines.length === 0}
-              className="text-[var(--hui-color-foreground-base-secondary)] hover:text-[var(--hui-color-foreground-base-primary)] [&_svg]:size-3.5"
-              onClick={() => void copy()}
-            >
-              {copyState === "copied" ? (
-                <CheckIcon aria-hidden="true" className="text-[var(--hui-color-foreground-success-primary)]" />
-              ) : (
-                <CopyIcon aria-hidden="true" />
-              )}
-            </Button>
-          </div>
+          </Button>
         </div>
         <span role="status" className="sr-only">
           {copyState === "copied"
@@ -268,11 +277,12 @@ function TerminalOutput({
               aria-controls={outputId}
               aria-expanded={expanded}
               className={cn(
-                "flex w-full items-center border-b-[0.5px] border-[var(--hui-color-border-base-primary)] px-[var(--hui-space-5)] py-[var(--hui-space-2)] text-start text-[var(--hui-color-foreground-base-secondary)] hover:bg-[var(--hui-color-background-base-primary-hover)] hover:text-[var(--hui-color-foreground-base-primary)] outline-none focus-visible:[outline:var(--hui-focus-ring)] focus-visible:outline-offset-[var(--hui-focus-ring-offset-inset)]",
+                "flex w-full cursor-pointer items-center gap-1.5 border-b-[0.5px] border-[var(--hui-color-border-base-primary)] px-[var(--hui-space-5)] py-[var(--hui-space-2)] text-start text-[var(--hui-color-foreground-base-secondary)] hover:bg-[var(--hui-color-background-base-primary-hover)] hover:text-[var(--hui-color-foreground-base-primary)] outline-none focus-visible:[outline:var(--hui-focus-ring)] focus-visible:outline-offset-[var(--hui-focus-ring-offset-inset)]",
                 metaText
               )}
               onClick={() => setExpanded((value) => !value)}
             >
+              <ChevronDown aria-hidden="true" className={cn("size-3.5", !expanded && "rotate-180")} />
               {expanded ? labels.showLess : labels.showEarlier(hiddenCount)}
             </button>
           )}
@@ -284,9 +294,9 @@ function TerminalOutput({
             aria-label={labels.output}
             tabIndex={scrollable ? 0 : undefined}
             onScroll={onScroll}
-            className="max-h-80 overflow-auto outline-none focus-visible:[outline:var(--hui-focus-ring)] focus-visible:outline-offset-[var(--hui-focus-ring-offset-inset)] [&::-webkit-scrollbar]:size-1.5 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-[var(--hui-color-overlay-base-a5)]"
+            className="max-h-[24rem] overflow-auto outline-none focus-visible:[outline:var(--hui-focus-ring)] focus-visible:outline-offset-[var(--hui-focus-ring-offset-inset)] [&::-webkit-scrollbar]:size-1.5 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-[var(--hui-color-overlay-base-a5)]"
           >
-            <pre data-slot="terminal-output-lines" className={cn("m-0 w-max min-w-full py-[var(--hui-space-4)]", monoText)}>
+            <pre data-slot="terminal-output-lines" className={cn("m-0 w-max min-w-full py-[var(--hui-space-5)]", monoText)}>
               {shown.map((line, index) => (
                 <span
                   key={hiddenCount + index}
@@ -294,11 +304,14 @@ function TerminalOutput({
                   className={cn(
                     "block px-[var(--hui-space-5)] whitespace-pre",
                     line.stream === "stderr"
-                      ? "text-[var(--hui-color-foreground-danger-primary)]"
+                      ? "bg-[var(--hui-danger-2)] text-[var(--hui-color-foreground-danger-primary)]"
                       : "text-[var(--hui-color-foreground-base-primary)]"
                   )}
                 >
-                  {line.text || " "}
+                    {line.text || " "}
+                    {running && index === shown.length - 1 ? (
+                      <span aria-hidden="true" className="ms-1 inline-block h-3.5 w-1.5 translate-y-0.5 bg-[var(--hui-color-foreground-base-primary)] motion-safe:animate-pulse" />
+                    ) : null}
                   {"\n"}
                 </span>
               ))}

@@ -85,11 +85,11 @@ const logTone: Record<WebPreviewLog["level"], string> = {
 }
 
 const metaText =
-  "[font-size:var(--hui-font-size-small)] [letter-spacing:var(--hui-letter-spacing-small)] [line-height:var(--hui-line-height-small)]"
+  "[font-size:13px] [letter-spacing:-0.006em] [line-height:18px]"
 const monoText =
   "font-mono [font-variant-ligatures:none] [font-size:var(--hui-font-size-mono-small)] [letter-spacing:var(--hui-letter-spacing-mono-small)] [line-height:var(--hui-line-height-mono-regular)]"
 const iconButton =
-  "text-[var(--hui-color-foreground-base-secondary)] hover:text-[var(--hui-color-foreground-base-primary)] [&_svg]:size-3.5"
+  "text-[var(--hui-color-foreground-base-secondary)] hover:text-[var(--hui-color-foreground-base-primary)] [&_svg]:size-4"
 
 function isWebUrl(value: string) {
   return /^https?:\/\//i.test(value)
@@ -119,6 +119,8 @@ export type WebPreviewProps = Omit<React.ComponentProps<"div">, "children"> & {
   onForward?: () => void
   /** Runs on Reload and Try again. The frame reloads either way. */
   onReload?: () => void
+  /** Hide the external link for local examples and other non-navigable addresses. */
+  showOpenInNewTab?: boolean
   canGoBack?: boolean
   canGoForward?: boolean
   device?: WebPreviewDevice
@@ -152,6 +154,7 @@ function WebPreview({
   onReload,
   canGoBack = false,
   canGoForward = false,
+  showOpenInNewTab = true,
   device: deviceProp,
   defaultDevice = "desktop",
   onDeviceChange,
@@ -209,7 +212,7 @@ function WebPreview({
     if (consoleOpen && node) node.scrollTop = node.scrollHeight
   }, [consoleOpen, logs?.length])
 
-  const openable = isWebUrl(src ?? url)
+  const openable = showOpenInNewTab && isWebUrl(src ?? url)
 
   return (
     <div
@@ -217,14 +220,14 @@ function WebPreview({
       data-slot="web-preview"
       data-status={status}
       className={cn(
-        "not-prose w-full min-w-0 overflow-hidden rounded-[var(--hui-radius-4)] border-[0.5px] border-[var(--hui-color-border-base-secondary)] bg-[var(--hui-color-background-panel,var(--hui-color-background-base-primary))] text-[var(--hui-color-foreground-base-primary)] shadow-[var(--hui-shadow-soft)]",
+        "not-prose @container/browser w-full min-w-0 overflow-hidden rounded-[var(--hui-radius-4)] border border-[var(--hui-color-border-base-secondary)] bg-[var(--hui-color-background-panel,var(--hui-color-background-base-primary))] shadow-[var(--hui-shadow-feather)] text-[var(--hui-color-foreground-base-primary)]",
         className
       )}
       {...props}
     >
       <div
         data-slot="web-preview-bar"
-        className="flex min-h-[var(--hui-space-10)] min-w-0 items-center gap-[var(--hui-space-2)] border-b-[0.5px] border-[var(--hui-color-border-base-primary)] px-[var(--hui-space-3)]"
+        className="flex min-h-[50px] min-w-0 flex-wrap items-center justify-between gap-1.5 border-b border-[var(--hui-color-border-base-primary)] p-[var(--hui-space-3)]"
       >
         <div className="flex shrink-0 items-center">
           <Button type="button" variant="ghost" size="icon-sm" className={cn(iconButton, "rtl:[&_svg]:-scale-x-100")} aria-label={labels.back} title={labels.back} disabled={!canGoBack} onClick={onBack}>
@@ -238,18 +241,18 @@ function WebPreview({
           </Button>
         </div>
         <form
-          className="min-w-0 flex-1"
+          className="order-last min-w-0 basis-full @min-[28rem]/browser:order-none @min-[28rem]/browser:flex-1"
           onSubmit={(event) => {
             event.preventDefault()
             const next = draft.trim()
             if (next && onNavigate) onNavigate(next)
           }}
         >
-          <label className="flex h-7 min-w-0 items-center gap-[var(--hui-space-2)] rounded-full bg-[var(--hui-color-background-neutral-secondary)] px-[var(--hui-space-4)] focus-within:[outline:var(--hui-focus-ring)] focus-within:outline-offset-[var(--hui-focus-ring-offset-accent)]">
+          <label className="flex h-8 min-w-0 items-center gap-1.5 rounded-[9px] bg-[var(--hui-neutral-3)] px-2.5 focus-within:[outline:var(--hui-focus-ring)] focus-within:outline-offset-[var(--hui-focus-ring-offset-accent)]">
             {status === "loading" ? (
               <LoaderCircleIcon aria-hidden="true" className="size-3.5 shrink-0 text-[var(--hui-color-foreground-base-tertiary)] motion-safe:animate-spin" />
             ) : (
-              <GlobeIcon aria-hidden="true" className="size-3.5 shrink-0 text-[var(--hui-color-foreground-base-tertiary)]" />
+              <GlobeIcon aria-hidden="true" className="size-3.5 shrink-0 text-[var(--hui-color-foreground-base-secondary)]" />
             )}
             <span className="sr-only">{labels.address}</span>
             <input
@@ -266,25 +269,25 @@ function WebPreview({
               }}
               className={cn(
                 "min-w-0 flex-1 truncate border-0 bg-transparent p-0 text-[var(--hui-color-foreground-base-secondary)] outline-none focus:text-[var(--hui-color-foreground-base-primary)]",
-                monoText,
-                "pointer-coarse:[font-size:max(16px,var(--hui-font-size-mono-small))]"
+                metaText,
+                "pointer-coarse:[font-size:max(16px,13px)]"
               )}
             />
           </label>
         </form>
-        <div role="group" aria-label={labels.device} className="hidden shrink-0 items-center sm:flex">
+        <div role="group" aria-label={labels.device} className="flex shrink-0 items-center gap-0.5 rounded-[var(--hui-radius-2)] bg-[var(--hui-neutral-3)] p-[3px]">
           {(Object.keys(deviceWidth) as WebPreviewDevice[]).map((option) => {
             const Icon = deviceIcon[option]
             return (
               <Button
                 key={option}
                 type="button"
-                variant="ghost"
+                variant={device === option ? "outline" : "ghost"}
                 size="icon-sm"
                 aria-label={labels[option]}
                 title={labels[option]}
                 aria-pressed={device === option}
-                className={cn(iconButton, device === option && "bg-[var(--hui-color-background-neutral-secondary)] text-[var(--hui-color-foreground-base-primary)]")}
+                className={cn(iconButton, "size-[26px] rounded-[7px]", device === option && "text-[var(--hui-color-foreground-base-primary)]")}
                 onClick={() => chooseDevice(option)}
               >
                 <Icon aria-hidden="true" />
@@ -301,14 +304,14 @@ function WebPreview({
             title={labels.openInNewTab}
             className="inline-flex size-[var(--hui-control-height-sm,var(--hui-space-8))] shrink-0 items-center justify-center rounded-[calc(var(--hui-radius-2)-2px)] text-[var(--hui-color-foreground-base-secondary)] outline-none hover:bg-[var(--hui-color-background-base-primary-hover)] hover:text-[var(--hui-color-foreground-base-primary)] focus-visible:[outline:var(--hui-focus-ring)] focus-visible:outline-offset-[var(--hui-focus-ring-offset-accent)]"
           >
-            <ExternalLinkIcon aria-hidden="true" className="size-3.5" />
+            <ExternalLinkIcon aria-hidden="true" className="size-4" />
           </a>
         )}
       </div>
 
       <div
         data-slot="web-preview-viewport"
-        className="relative flex justify-center bg-[var(--hui-color-background-base-secondary)]"
+        className="relative flex justify-center bg-[var(--hui-neutral-3)]"
         style={{ height }}
       >
         <iframe
@@ -343,14 +346,16 @@ function WebPreview({
           <div
             role="alert"
             data-slot="web-preview-error"
-            className="absolute inset-0 flex flex-col items-center justify-center gap-[var(--hui-space-3)] bg-[var(--hui-color-background-base-secondary)] px-[var(--hui-space-7)] text-center"
+            className="absolute inset-0 flex flex-col items-center justify-center gap-[var(--hui-space-4)] bg-[var(--hui-color-background-base-secondary)] px-[var(--hui-space-5)] text-center"
           >
-            <CircleAlertIcon aria-hidden="true" className="size-5 text-[var(--hui-color-foreground-danger-primary)]" />
+            <div className="grid size-10 shrink-0 place-items-center rounded-full bg-[var(--hui-danger-3)] text-[var(--hui-color-foreground-danger-primary)]">
+              <CircleAlertIcon aria-hidden="true" className="size-5" />
+            </div>
             <div>
-              <p className="m-0 font-medium [font-size:var(--hui-font-size-regular)] [letter-spacing:var(--hui-letter-spacing-regular)] [line-height:var(--hui-line-height-regular)]">
+              <p className="m-0 [font-size:16px] [letter-spacing:-0.02em] [font-weight:var(--hui-font-weight-semibold)] [line-height:1.375]">
                 {labels.errorTitle}
               </p>
-              {error && <p className={cn("m-0 mt-[var(--hui-space-1)] text-[var(--hui-color-foreground-base-secondary)]", metaText)}>{error}</p>}
+              {error && <p className={cn("m-0 mt-1 text-[var(--hui-color-foreground-base-secondary)]", metaText)}>{error}</p>}
             </div>
             <Button type="button" variant="outline" size="sm" onClick={reload}>
               <RotateCwIcon aria-hidden="true" />
@@ -368,16 +373,16 @@ function WebPreview({
             aria-controls={consoleOpen ? consoleId : undefined}
             onClick={toggleConsole}
             className={cn(
-              "flex min-h-[var(--hui-space-9)] w-full items-center gap-[var(--hui-space-2)] px-[var(--hui-space-5)] text-start text-[var(--hui-color-foreground-base-secondary)] outline-none hover:bg-[var(--hui-color-background-base-primary-hover)] hover:text-[var(--hui-color-foreground-base-primary)] focus-visible:[outline:var(--hui-focus-ring)] focus-visible:outline-offset-[var(--hui-focus-ring-offset-inset)]",
+              "flex min-h-10 cursor-pointer w-full items-center gap-1.5 px-[var(--hui-space-5)] text-start text-[var(--hui-color-foreground-base-secondary)] outline-none hover:bg-[var(--hui-color-background-base-primary-hover)] hover:text-[var(--hui-color-foreground-base-primary)] focus-visible:[outline:var(--hui-focus-ring)] focus-visible:outline-offset-[var(--hui-focus-ring-offset-inset)]",
               metaText
             )}
           >
             <ChevronRightIcon
               aria-hidden="true"
-              className={cn("size-3.5 shrink-0 text-[var(--hui-color-foreground-base-tertiary)] motion-safe:transition-transform rtl:-scale-x-100", consoleOpen && "rotate-90 rtl:scale-x-100")}
+              className={cn("size-4 shrink-0 text-[var(--hui-color-foreground-base-secondary)] motion-safe:transition-transform rtl:-scale-x-100", consoleOpen && "rotate-90 rtl:scale-x-100")}
             />
-            <span className="font-medium text-[var(--hui-color-foreground-base-primary)]">{labels.console}</span>
-            <span className="tabular-nums">{labels.logCount(logs.length)}</span>
+            <span className="[font-weight:var(--hui-font-weight-semibold)] text-[var(--hui-color-foreground-base-primary)]">{labels.console}</span>
+            <span className="ms-1 text-[var(--hui-color-foreground-base-secondary)] [font-size:var(--hui-font-size-small)] [line-height:18px] tabular-nums">{labels.logCount(logs.length)}</span>
             {errorCount > 0 && (
               <span className="ms-auto tabular-nums text-[var(--hui-color-foreground-danger-primary)]">{labels.errorCount(errorCount)}</span>
             )}
@@ -397,10 +402,10 @@ function WebPreview({
                 <li
                   key={index}
                   data-level={log.level}
-                  className={cn("flex min-w-0 gap-[var(--hui-space-4)] px-[var(--hui-space-5)] py-[var(--hui-space-1)]", monoText)}
+                  className={cn("flex min-w-0 gap-[var(--hui-space-4)] px-[var(--hui-space-5)] py-1", monoText)}
                 >
                   {log.time && <span className="shrink-0 tabular-nums text-[var(--hui-color-foreground-base-secondary)]">{log.time}</span>}
-                  <span className={cn("min-w-0 break-words whitespace-pre-wrap", logTone[log.level])}>{log.message}</span>
+                  <span className={cn("min-w-0 [overflow-wrap:anywhere] whitespace-pre-wrap", logTone[log.level])}>{log.message}</span>
                 </li>
               ))}
             </ol>

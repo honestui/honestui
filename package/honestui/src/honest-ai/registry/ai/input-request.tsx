@@ -348,14 +348,14 @@ function InputRequest({
 
   const isOpen = status === "editing" || status === "submitting" || status === "error"
   const header = (
-    <div className="flex flex-col gap-[var(--hui-space-2)]">
-      <p className={cn("m-0 flex items-center gap-[var(--hui-space-2)] text-[var(--hui-color-foreground-base-secondary)]", approvalMetaText)}>
+    <div className="flex flex-col gap-1.5">
+      <p className={cn("m-0 flex items-center gap-2 text-[var(--hui-color-foreground-base-secondary)] [font-weight:var(--hui-font-weight-medium)]", approvalMetaText)}>
         <span
           aria-hidden="true"
           className={cn(
-            "size-1.5 shrink-0 rounded-full",
+            "size-2 shrink-0 rounded-full",
             isOpen
-              ? "bg-[var(--hui-color-foreground-attention-primary)] motion-safe:animate-pulse"
+              ? "bg-[var(--hui-color-foreground-attention-primary)] ring-3 ring-[var(--hui-attention-3)]"
               : "bg-[color-mix(in_oklch,var(--hui-color-foreground-base-primary)_35%,transparent)]"
           )}
         />
@@ -363,12 +363,12 @@ function InputRequest({
       </p>
       <p
         id={titleId}
-        className="m-0 break-words text-[var(--hui-color-foreground-base-primary)] [font-size:var(--hui-font-size-large,16px)] [font-weight:var(--hui-font-weight-semibold)] [letter-spacing:-0.022em] [line-height:22px]"
+        className="m-0 mt-1 text-pretty break-words text-[var(--hui-color-foreground-base-primary)] [font-size:19px] [font-weight:580] [letter-spacing:-0.025em] [line-height:25px]"
       >
         {title}
       </p>
       {reason && (
-        <div id={reasonId} className="m-0 break-words text-[var(--hui-color-foreground-base-secondary)]">
+        <div id={reasonId} className="m-0 text-pretty break-words text-[var(--hui-color-foreground-base-secondary)] [line-height:21px]">
           {reason}
         </div>
       )}
@@ -399,12 +399,12 @@ function InputRequest({
         className={cn(approvalCardFrame, approvalBodyText, className)}
         {...props}
       >
-        <div className="flex flex-col gap-[var(--hui-space-4)] p-[var(--hui-space-5)]">
+        <div className="flex flex-col gap-4 p-5">
           {header}
           {shown && (
             <dl
               data-slot="input-request-summary"
-              className="m-0 grid grid-cols-[minmax(0,2fr)_minmax(0,3fr)] gap-x-[var(--hui-space-4)] gap-y-[var(--hui-space-2)] rounded-[var(--hui-radius-3)] bg-[var(--hui-color-background-base-secondary)] p-[var(--hui-space-4)]"
+              className="m-0 grid grid-cols-[minmax(0,2fr)_minmax(0,3fr)] gap-x-3 gap-y-2.5 rounded-[var(--hui-radius-3)] bg-[var(--hui-color-background-base-secondary)] p-4 tabular-nums"
             >
               {fields.map((field) => {
                 const text = displayValue(field, shown[field.id], labels)
@@ -456,7 +456,7 @@ function InputRequest({
       data-hui-ai=""
       data-slot="input-request"
       data-status={status}
-      className={cn(approvalCardFrame, approvalBodyText, className)}
+      className={cn(approvalCardFrame, approvalBodyText, "@container/request", className)}
       {...props}
     >
       <form
@@ -466,7 +466,7 @@ function InputRequest({
           if (!isSubmitting) void submit()
         }}
       >
-        <div className="flex flex-col gap-[var(--hui-space-5)] p-[var(--hui-space-5)]">
+        <div className="flex flex-col gap-5 p-5">
           {header}
 
           {errorCount > 0 && (
@@ -476,7 +476,7 @@ function InputRequest({
             </p>
           )}
 
-          <div data-slot="input-request-fields" className="flex flex-col gap-[var(--hui-space-5)]">
+          <div data-slot="input-request-fields" className="flex flex-wrap items-start gap-x-4 gap-y-5">
             {fields.map((field) => (
               <FieldRow
                 key={field.id}
@@ -495,17 +495,17 @@ function InputRequest({
             <div
               data-slot="input-request-next"
               className={cn(
-                "flex items-start gap-[var(--hui-space-3)] rounded-[var(--hui-radius-3)] bg-[var(--hui-color-background-base-secondary)] px-[var(--hui-space-4)] py-[var(--hui-space-3)]",
+                "flex items-start gap-2.5 rounded-[var(--hui-radius-3)] bg-[var(--hui-color-background-base-secondary)] px-3.5 py-3",
                 approvalMetaText
               )}
             >
               <ArrowRightIcon
                 strokeWidth={1.5}
                 aria-hidden="true"
-                className="mt-[2px] size-3.5 shrink-0 text-[var(--hui-color-foreground-base-secondary)]"
+                className="mt-px size-4 shrink-0 text-[var(--hui-color-foreground-base-secondary)] rtl:-scale-x-100"
               />
-              <p className="m-0 min-w-0 break-words">
-                <span className="[font-weight:var(--hui-font-weight-medium)]">{labels.next}: </span>
+              <p className="m-0 min-w-0 text-pretty break-words">
+                <span className="block [font-weight:var(--hui-font-weight-semibold)]">{labels.next}</span>
                 <span className="text-[var(--hui-color-foreground-base-secondary)]">{nextStep}</span>
               </p>
             </div>
@@ -524,11 +524,11 @@ function InputRequest({
           )}
         </div>
 
-        <div className="flex flex-wrap items-center justify-end gap-[var(--hui-space-3)] border-t-[0.5px] border-[var(--hui-color-border-base-primary)] px-[var(--hui-space-5)] py-[var(--hui-space-4)]">
+        <div className="flex flex-wrap items-center justify-end gap-2 border-t border-[var(--hui-color-border-base-primary)] px-4 py-3.5">
           {deadline && (
             <p
               className={cn(
-                "m-0 me-auto flex min-w-0 items-center gap-[var(--hui-space-2)] text-[var(--hui-color-foreground-base-secondary)]",
+                "m-0 me-auto flex-wrap @max-[31rem]/request:basis-full @max-[31rem]/request:pb-1 flex min-w-0 items-center gap-[var(--hui-space-2)] text-[var(--hui-color-foreground-base-secondary)]",
                 approvalMetaText
               )}
             >
@@ -540,7 +540,6 @@ function InputRequest({
             <Button
               type="button"
               variant="ghost"
-              size="sm"
               disabled={isSubmitting}
               onClick={() => {
                 setPhase("cancelled")
@@ -553,8 +552,7 @@ function InputRequest({
           {onSkip && (
             <Button
               type="button"
-              variant="secondary"
-              size="sm"
+              variant="outline"
               disabled={isSubmitting}
               onClick={() => {
                 setPhase("skipped")
@@ -567,7 +565,6 @@ function InputRequest({
           {/* aria-disabled while sending, so the pressed button keeps focus. */}
           <Button
             type="submit"
-            size="sm"
             aria-disabled={isSubmitting || undefined}
             className="aria-disabled:cursor-progress"
           >
@@ -610,15 +607,15 @@ function FieldRow({
   } as const
 
   const label = (
-    <div className="flex items-baseline justify-between gap-[var(--hui-space-3)]">
+    <div className="flex flex-wrap items-baseline justify-between gap-x-2 gap-y-0.5">
       <label
         id={labelId}
         htmlFor={field.type === "multiselect" || field.type === "select" ? undefined : id}
-        className="min-w-0 break-words [font-weight:var(--hui-font-weight-semibold)]"
+        className="min-w-0 break-words [font-weight:550]"
       >
         {field.label}
       </label>
-      <span className={cn("shrink-0 text-[var(--hui-color-foreground-base-secondary)]", approvalMetaText)}>
+      <span className={cn("shrink-0 text-[var(--hui-color-foreground-base-secondary)]", "[font-size:var(--hui-font-size-small)]")}>
         {field.required ? labels.required : field.type === "boolean" ? null : labels.optional}
       </span>
     </div>
@@ -641,10 +638,10 @@ function FieldRow({
 
   if (field.type === "boolean") {
     return (
-      <div data-slot="input-request-field" data-type={field.type} className="flex flex-col gap-[var(--hui-space-2)]">
+      <div data-slot="input-request-field" data-type={field.type} className="flex w-full min-w-0 flex-col gap-1 border-y border-[var(--hui-color-border-base-primary)] py-3.5">
         <div className="flex items-center justify-between gap-[var(--hui-space-4)]">
           <div className="flex min-w-0 flex-col gap-[var(--hui-space-1)]">
-            <label id={labelId} htmlFor={id} className="min-w-0 break-words [font-weight:var(--hui-font-weight-semibold)]">
+            <label id={labelId} htmlFor={id} className="min-w-0 break-words [font-weight:550]">
               {field.label}
             </label>
             {help}
@@ -669,13 +666,13 @@ function FieldRow({
       <Textarea
         id={id}
         {...common}
-        rows={3}
+        rows={2}
         disabled={disabled}
         placeholder={field.placeholder}
         maxLength={field.maxLength}
         value={typeof value === "string" ? value : ""}
         onChange={(event) => onChange(event.target.value)}
-        className="resize-y"
+        className="min-h-[4.5rem] resize-y"
       />
     )
   } else if (field.type === "text") {
@@ -691,7 +688,7 @@ function FieldRow({
     )
   } else if (field.type === "number") {
     control = (
-      <div className="flex items-center gap-[var(--hui-space-3)]">
+      <div className="flex min-w-0 items-center gap-2.5">
         <Input
           id={id}
           {...common}
@@ -704,9 +701,9 @@ function FieldRow({
           step={field.step}
           value={value === null || value === undefined ? "" : String(value)}
           onChange={(event) => onChange(event.target.value === "" ? null : event.target.value)}
-          className="max-w-40 tabular-nums"
+          className="min-w-0 flex-1 tabular-nums"
         />
-        {field.unit && <span className="text-[var(--hui-color-foreground-base-secondary)]">{field.unit}</span>}
+        {field.unit && <span className="text-[var(--hui-color-foreground-base-secondary)] [font-size:13px] [letter-spacing:-0.006em] [line-height:18px]">{field.unit}</span>}
       </div>
     )
   } else if (field.type === "date") {
@@ -720,7 +717,7 @@ function FieldRow({
         max={field.max}
         value={typeof value === "string" ? value : ""}
         onChange={(event) => onChange(event.target.value === "" ? null : event.target.value)}
-        className="max-w-48 tabular-nums"
+        className="w-full min-w-0 tabular-nums"
       />
     )
   } else if (field.type === "select") {
@@ -753,7 +750,7 @@ function FieldRow({
         role="group"
         aria-labelledby={labelId}
         aria-describedby={describedBy}
-        className="flex flex-col gap-[var(--hui-space-1)] ps-[var(--hui-space-3)] pe-[var(--hui-space-3)]"
+        className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,8.75rem),1fr))] gap-2 [&>label]:min-h-10 [&>label]:gap-2 [&>label]:px-2.5 [&>label]:py-2 [&>label]:[font-size:var(--hui-font-size-regular)]"
       >
         {field.options.map((option, index) => (
           <ApprovalOptionRow key={option.value} label={option.label}>
@@ -779,10 +776,20 @@ function FieldRow({
   }
 
   return (
-    <div data-slot="input-request-field" data-type={field.type} className="flex flex-col gap-[var(--hui-space-2)]">
+    <div
+      data-slot="input-request-field"
+      data-type={field.type}
+      className={cn(
+        "flex min-w-0 flex-col gap-1.5",
+        // Only short controls share a line. In a narrow panel each fills it.
+        field.type === "date" || field.type === "number" || field.type === "select"
+          ? "flex-[1_1_13.5rem]"
+          : "basis-full"
+      )}
+    >
       {label}
-      {help}
       {control}
+      {help}
       {errorLine}
     </div>
   )

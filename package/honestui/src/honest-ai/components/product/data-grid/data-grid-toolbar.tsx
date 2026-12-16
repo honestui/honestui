@@ -21,7 +21,6 @@ import {
   MenuItem,
   MenuPopup,
   MenuSeparator,
-  MenuTrigger,
 } from "../../ui/menu.js"
 import {
   Popover,
@@ -45,6 +44,7 @@ import {
 } from "../../ui/tooltip.js"
 
 import {
+  DataGridMenuTrigger,
   getDataGridColumnMeta,
   getDataGridColumnTitle,
   useDataGridContext,
@@ -126,7 +126,16 @@ export function DataGridSearch({
   return (
     <span
       data-slot="data-grid-search"
-      className={cn("relative block w-full sm:w-64", className)}
+      onFocus={(event) => {
+        // WebKit can move toolbar focus without scrolling the search input into view.
+        if (event.defaultPrevented) return
+        const field = event.currentTarget
+        const bounds = field.getBoundingClientRect()
+        if (bounds.top < 0 || bounds.bottom > window.innerHeight) {
+          field.scrollIntoView({ block: "nearest", inline: "nearest" })
+        }
+      }}
+      className={cn("relative block w-full scroll-my-3 min-w-0 @sm/grid:w-auto @sm/grid:min-w-40 @sm/grid:flex-1 @sm/grid:max-w-64", className)}
     >
       <SearchIcon
         aria-hidden
@@ -187,7 +196,7 @@ function DataGridFilterValueField({
         <SelectTrigger aria-label={label} className="w-full">
           <SelectValue placeholder="Choose a value" />
         </SelectTrigger>
-        <SelectContent>
+        <SelectContent sticky>
           {items.map((item) => (
             <SelectItem key={item.value} value={item.value}>
               {item.label}
@@ -270,7 +279,7 @@ export function DataGridFilterTrigger({ className }: { className?: string }) {
         <FunnelPlusIcon aria-hidden />
         Add filter
       </PopoverTrigger>
-      <PopoverPopup align="start" className="w-72 max-w-[calc(100vw-2rem)] p-[var(--hui-space-4)]">
+      <PopoverPopup sticky align="start" className="w-72 max-w-[calc(100vw-2rem)] p-[var(--hui-space-4)]">
         <PopoverTitle className="mb-[var(--hui-space-4)]">Add filter</PopoverTitle>
         <div className="grid gap-[var(--hui-space-4)]">
           <label className="grid gap-[var(--hui-space-2)] [font-size:var(--hui-font-size-small)]">
@@ -299,7 +308,7 @@ export function DataGridFilterTrigger({ className }: { className?: string }) {
               <SelectTrigger aria-label="Filter column" className="w-full">
                 <SelectValue />
               </SelectTrigger>
-              <SelectContent>
+              <SelectContent sticky>
                 {columnItems.map((item) => (
                   <SelectItem key={item.value} value={item.value}>
                     {item.label}
@@ -320,7 +329,7 @@ export function DataGridFilterTrigger({ className }: { className?: string }) {
               <SelectTrigger aria-label="Filter condition" className="w-full">
                 <SelectValue />
               </SelectTrigger>
-              <SelectContent>
+              <SelectContent sticky>
                 {operatorItems.map((item) => (
                   <SelectItem key={item.value} value={item.value}>
                     {item.label}
@@ -424,11 +433,13 @@ export function DataGridColumnVisibility({
 
   return (
     <Menu>
-      <MenuTrigger render={<Button variant="outline" size="sm" title={label} className={className} />}>
+      <DataGridMenuTrigger
+        render={<Button variant="outline" size="sm" title={label} className={className} />}
+      >
         <Settings2Icon aria-hidden />
         <span className="@max-[22rem]/grid:sr-only">{label}</span>
-      </MenuTrigger>
-      <MenuPopup align="end">
+      </DataGridMenuTrigger>
+      <MenuPopup sticky tabIndex={0} align="end">
         <MenuGroup>
           <MenuGroupLabel>{label}</MenuGroupLabel>
           {columns.map((column) => (

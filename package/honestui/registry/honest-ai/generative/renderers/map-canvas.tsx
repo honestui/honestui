@@ -5,10 +5,13 @@ import * as React from "react";
 import * as maplibregl from "maplibre-gl";
 import "maplibre-gl/dist/maplibre-gl.css";
 import { useTheme } from "next-themes";
+import { MapPin, Scan } from "honestui/icons";
+import { Button } from "@/registry/default/ui/button";
 import { cn } from "@/lib/utils";
 import type { MapServices } from "./map";
 
 type Point = { lat: number; lon: number; mark?: string };
+export type MapControls = { locate: (lat: number, lon: number) => void };
 type View = "satellite" | "map";
 type Visibility = "visible" | "none";
 
@@ -51,30 +54,91 @@ function applyView(instance: maplibregl.Map, satellite: boolean, original: Map<s
     }
     if (layer.type === "symbol" || layer.type === "background") continue;
     if (!original.has(layer.id))
-      original.set(layer.id, instance.getLayoutProperty(layer.id, "visibility") === "none" ? "none" : "visible");
+      original.set(
+        layer.id,
+        instance.getLayoutProperty(layer.id, "visibility") === "none" ? "none" : "visible",
+      );
     instance.setLayoutProperty(layer.id, "visibility", satellite ? "none" : original.get(layer.id));
   }
 }
+
+function fitPlaces(map: maplibregl.Map, points: Point[]) {
+  if (!points.length) return;
+  if (points.length === 1) {
+    map.jumpTo({ center: [points[0].lon, points[0].lat], zoom: SINGLE_PLACE_ZOOM });
+    return;
+  }
+  const bounds = new maplibregl.LngLatBounds();
+  for (const point of points) bounds.extend([point.lon, point.lat]);
+  // Leave room for the navigation and attribution even in a phone preview.
+  const narrow = map.getContainer().clientWidth < 520;
+  map.fitBounds(bounds, {
+    padding: { top: 64, right: 72, bottom: narrow ? 82 : 54, left: 44 },
+    maxZoom: MAX_FIT_ZOOM,
+    duration: 0,
+  });
+}
+
+// HTML markers sit above every basemap style. Group in screen space so
+// pin sizes stay constant and the original stop numbers survive zooms.
+function groupPlaces(map: maplibregl.Map, points: Point[]) {
+  const groups: { x: number; y: number; members: Point[] }[] = [];
+  for (const point of points) {
+    const { x, y } = map.project([point.lon, point.lat]);
+    const near = groups.find((group) => Math.abs(group.x - x) < 50 && Math.abs(group.y - y) < 46);
+    if (near) near.members.push(point);
+    else groups.push({ x, y, members: [point] });
+  }
+  return groups;
+}
+
+// Keep the number above the place label. A short leader ends at the
+// coordinate, including for the first stop in a cluster.
+const pinClass =
+  "flex items-center justify-center rounded-full border-2 border-white bg-[var(--hui-color-background-accent-emphasis)] text-[13px] font-semibold tabular-nums text-[var(--hui-color-foreground-accent-emphasis)] shadow-[var(--hui-shadow-soft)] before:pointer-events-none before:absolute before:top-[calc(100%+2px)] before:h-3 before:w-px before:bg-[var(--hui-color-background-accent-emphasis)] after:pointer-events-none after:absolute after:top-[calc(100%+13px)] after:size-1.5 after:rounded-full after:border after:border-white after:bg-[var(--hui-color-background-accent-emphasis)]";
 
 function markerElement(mark: string | undefined) {
   const element = document.createElement("div");
   // The list under the map names every place, so markers are not read twice.
   element.setAttribute("aria-hidden", "true");
   element.className = mark
-    ? "flex size-7 items-center justify-center rounded-full border-2 border-white bg-[var(--hui-color-background-accent-emphasis)] text-xs font-semibold tabular-nums text-[var(--hui-color-foreground-accent-emphasis)] shadow-[var(--hui-shadow-soft)]"
+    ? cn(pinClass, "size-7")
     : "size-4 rounded-full border-2 border-white bg-[var(--hui-color-background-accent-emphasis)] shadow-[var(--hui-shadow-soft)]";
   element.textContent = mark ?? "";
   return element;
 }
 
+function clusterElement(map: maplibregl.Map, members: Point[]) {
+  const button = document.createElement("button");
+  button.type = "button";
+  button.setAttribute("data-slot", "map-cluster");
+  const stops = members.flatMap((point) => (point.mark ? [point.mark] : []));
+  const label = stops.length ? `Zoom to stops ${stops.join(", ")}` : `Zoom to ${members.length} places`;
+  button.setAttribute("aria-label", label);
+  button.title = label;
+  button.textContent = stops.length === 2 && stops[1].length === 1 ? stops.join(" · ") : `×${members.length}`;
+  button.className = cn(
+    pinClass,
+    "h-8 min-w-10 cursor-pointer px-2 outline-none focus-visible:[outline:var(--hui-focus-ring)]",
+  );
+  button.onclick = (event) => {
+    event.stopPropagation();
+    map.getCanvas().focus({ preventScroll: true });
+    fitPlaces(map, members);
+  };
+  return button;
+}
+
 export default function MapCanvas({
   services,
+  controls,
   points,
   label,
   imageryCovers,
   onFail,
 }: {
   services: MapServices;
+  controls: React.Ref<MapControls>;
   /** Whether the imagery has tiles at every place; without them, satellite would be blank. */
   imageryCovers: boolean;
   points: Point[];
@@ -92,6 +156,7 @@ export default function MapCanvas({
   const style = satellite || resolvedTheme === "dark" ? services.styles.dark : services.styles.light;
   const satelliteRef = React.useRef(satellite);
   const originalVisibility = React.useRef(new Map<string, Visibility>());
+  const currentStyle = React.useRef(style);
   React.useEffect(() => {
     satelliteRef.current = satellite;
   });
@@ -111,7 +176,7 @@ export default function MapCanvas({
         style,
         center: [0, 20],
         zoom: 1,
-        attributionControl: { compact: true },
+        attributionControl: { compact: false },
         // Scrolling the conversation should scroll it, not zoom the map.
         cooperativeGestures: true,
         fadeDuration: 0,
@@ -121,6 +186,7 @@ export default function MapCanvas({
       failRef.current();
       return;
     }
+    currentStyle.current = style;
     instance.addControl(new maplibregl.NavigationControl({ showCompass: false }), "top-right");
     if (imagery)
       instance.on("style.load", () => {
@@ -145,6 +211,8 @@ export default function MapCanvas({
   }, [services.workerUrl]);
 
   React.useEffect(() => {
+    if (currentStyle.current === style) return;
+    currentStyle.current = style;
     map.current?.setStyle(style);
   }, [style]);
 
@@ -153,63 +221,107 @@ export default function MapCanvas({
     if (instance?.getLayer(IMAGERY)) applyView(instance, satellite, originalVisibility.current);
   }, [satellite]);
 
+  React.useImperativeHandle(
+    controls,
+    () => ({
+      locate(lat, lon) {
+        map.current?.jumpTo({ center: [lon, lat], zoom: SINGLE_PLACE_ZOOM });
+        container.current?.scrollIntoView({ block: "nearest", behavior: "instant" });
+      },
+    }),
+    [],
+  );
+
   const key = JSON.stringify(points);
   React.useEffect(() => {
     const instance = map.current;
     if (!instance) return;
     const list = JSON.parse(key) as Point[];
-    const markers = list.map((point) =>
-      new maplibregl.Marker({ element: markerElement(point.mark) })
-        .setLngLat([point.lon, point.lat])
-        .addTo(instance),
-    );
-    // No fly-in: the view jumps straight to the places.
-    if (list.length === 1) {
-      instance.jumpTo({ center: [list[0].lon, list[0].lat], zoom: SINGLE_PLACE_ZOOM });
-    } else if (list.length > 1) {
-      const bounds = new maplibregl.LngLatBounds();
-      list.forEach((point) => bounds.extend([point.lon, point.lat]));
-      // Room on the right for the zoom buttons and below for the attribution.
-      instance.fitBounds(bounds, {
-        padding: { top: 48, right: 72, bottom: 56, left: 48 },
-        maxZoom: MAX_FIT_ZOOM,
-        duration: 0,
+    fitPlaces(instance, list);
+    let markers: maplibregl.Marker[] = [];
+    let previous = "";
+    const update = () => {
+      const groups = groupPlaces(instance, list);
+      // MapLibre repositions existing markers. Only rebuild them when the
+      // membership changes, preserving focus while the map moves.
+      const next = JSON.stringify(groups.map((group) => group.members));
+      if (previous === next) return;
+      previous = next;
+      markers.forEach((marker) => marker.remove());
+      markers = groups.map(({ members }) => {
+        const point = members[0];
+        const element = members.length === 1 ? markerElement(point.mark) : clusterElement(instance, members);
+        const pin = point.mark || members.length > 1;
+        return new maplibregl.Marker({
+          element,
+          anchor: pin ? "bottom" : "center",
+          offset: [0, pin ? -15 : 0],
+        })
+          .setLngLat([point.lon, point.lat])
+          .addTo(instance);
       });
-    }
-    return () => markers.forEach((marker) => marker.remove());
-  }, [key]);
+    };
+    update();
+    instance.on("moveend", update);
+    return () => {
+      instance.off("moveend", update);
+      markers.forEach((marker) => marker.remove());
+    };
+  }, [key, services.workerUrl]);
 
   return (
-    <div className="relative">
-      {imagery && (
-        <div
-          role="group"
-          aria-label="Map view"
-          className="absolute top-2.5 left-2.5 z-10 flex gap-0.5 rounded-[var(--hui-radius-2)] border border-[var(--hui-color-border-base-primary)] bg-[var(--hui-color-background-base-primary)] p-0.5"
-        >
-          {(["satellite", "map"] as const).map((option) => (
-            <button
-              key={option}
-              type="button"
-              aria-pressed={view === option}
-              onClick={() => setView(option)}
-              className={cn(
-                "rounded-[var(--hui-radius-1)] px-2.5 py-1 text-xs font-medium outline-none focus-visible:[outline:var(--hui-focus-ring)]",
-                view === option
-                  ? "bg-[var(--hui-color-background-neutral-secondary)] text-[var(--hui-color-foreground-base-primary)]"
-                  : "text-[var(--hui-color-foreground-base-secondary)] hover:text-[var(--hui-color-foreground-base-primary)]",
-              )}
+    <div className="@container/map">
+      {(imagery || points.length > 1) && (
+        <div className="flex min-w-0 flex-wrap items-center justify-between gap-2 border-b border-[var(--hui-color-border-base-primary)] p-2.5">
+          {imagery ? (
+            <div
+              role="group"
+              aria-label="Map view"
+              className="flex max-w-full flex-wrap gap-0.5 rounded-[var(--hui-radius-3)] bg-[var(--hui-color-background-base-secondary)] p-0.5"
             >
-              {option === "satellite" ? imagery.label : "Map"}
-            </button>
-          ))}
+              {(["satellite", "map"] as const).map((option) => (
+                <Button
+                  key={option}
+                  type="button"
+                  size="sm"
+                  variant="ghost"
+                  aria-pressed={view === option}
+                  onClick={() => setView(option)}
+                  className="h-8 max-w-full px-2 text-[13px] text-[var(--hui-color-foreground-base-secondary)] aria-pressed:bg-[var(--hui-color-background-panel,var(--hui-color-background-base-primary))] aria-pressed:text-[var(--hui-color-foreground-base-primary)] aria-pressed:shadow-[var(--hui-shadow-feather)]"
+                >
+                  <span className="truncate">{option === "satellite" ? imagery.label : "Map"}</span>
+                </Button>
+              ))}
+            </div>
+          ) : (
+            <span className="inline-flex items-center gap-2 ps-1.5 text-sm font-medium">
+              <MapPin className="size-4 text-muted-foreground" aria-hidden="true" />
+              {points.length} {points[0]?.mark ? "stops" : "places"}
+            </span>
+          )}
+          {points.length > 1 && (
+            <Button
+              type="button"
+              size="sm"
+              variant="ghost"
+              className="ms-auto h-8 gap-1.5 px-2 text-[13px] text-muted-foreground hover:text-foreground"
+              aria-label="Show all places"
+              title="Show all places"
+              onClick={() => {
+                if (map.current) fitPlaces(map.current, points);
+              }}
+            >
+              <Scan className="size-4" aria-hidden="true" />
+              <span className="@max-[17rem]/map:sr-only">Show all</span>
+            </Button>
+          )}
         </div>
       )}
       <div
         ref={container}
         role="region"
         aria-label={label}
-        className="aspect-[4/3] max-h-96 w-full bg-[var(--hui-color-background-base-secondary)] sm:aspect-[16/9]"
+        className="aspect-[4/3] min-h-64 max-h-96 w-full bg-[var(--hui-color-background-base-secondary)] [font-family:var(--hui-font-body)]! sm:aspect-[16/9] [&_.maplibregl-ctrl-attrib]:bg-[var(--hui-color-background-panel,var(--hui-color-background-base-primary))]! [&_.maplibregl-ctrl-attrib]:text-[var(--hui-color-foreground-base-secondary)]! [&_.maplibregl-ctrl-attrib]:px-2! [&_.maplibregl-ctrl-attrib]:py-1! [&_.maplibregl-ctrl-attrib]:text-[11px]! [&_.maplibregl-ctrl-attrib]:leading-4! [&_.maplibregl-ctrl-attrib_a]:text-inherit! [&_.maplibregl-ctrl-attrib_a]:underline!"
       />
     </div>
   );

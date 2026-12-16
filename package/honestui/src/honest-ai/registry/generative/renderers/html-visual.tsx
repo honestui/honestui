@@ -4,10 +4,11 @@ import { useTheme } from "next-themes";
 import { cn } from "../../../lib/utils.js";
 import { useIsStreaming } from "../runtime/react";
 import { BlockActions } from "./block-actions";
+import { pageFont } from "../../lib/web-preview-document.js";
 import { canvasFit } from "./canvas-fit";
 import { Button } from "../../../components/ui/button.js";
 import { Dialog, DialogBody, DialogContent, DialogHeader, DialogTitle } from "../../../components/ui/dialog.js";
-import { safeUrl, text, type Props } from "./shared";
+import { InsideCardContext, generatedFrame, generatedMeta, generatedTitle, safeUrl, seriesTokens, text, type Props } from "./shared";
 
 const MIN_HEIGHT = 120;
 const MAX_HEIGHT = 1600;
@@ -77,83 +78,23 @@ const TOKENS = {
   "--border": "--hui-color-border-base-primary",
   "--accent": "--hui-color-background-accent-emphasis",
   "--accent-foreground": "--hui-color-foreground-accent-emphasis",
-  "--chart-1": "--chart-1",
-  "--chart-2": "--chart-2",
-  "--chart-3": "--chart-3",
-  "--chart-4": "--chart-4",
-  "--chart-5": "--chart-5",
+  ...Object.fromEntries(seriesTokens.map((fallback, index) => [`--chart-${index + 1}`, fallback])),
 } as const;
 
 function readTheme(): string {
   const style = getComputedStyle(document.documentElement);
   const body = getComputedStyle(document.body);
   const declarations = Object.entries(TOKENS)
-    .map(([name, token]) => `${name}: ${style.getPropertyValue(token).trim() || "initial"};`)
+    .map(([name, token]) => {
+      const chart = name.startsWith("--chart-") ? style.getPropertyValue(name).trim() : "";
+      return `${name}: ${chart || style.getPropertyValue(token).trim() || "initial"};`;
+    })
     .join(" ");
   // The page's web font is sent in separately (see pageFont); until it
   // arrives, the system UI face stands in, closer to the chat than a serif.
   return `:root { ${declarations} --font: ${body.fontFamily}, system-ui, -apple-system, "Segoe UI", sans-serif; color-scheme: ${
     document.documentElement.dataset.theme === "dark" ? "dark" : "light"
   }; }`;
-}
-
-const unquote = (name: string) => name.trim().replace(/^["']|["']$/g, "");
-
-let pageFontCss: Promise<string> | null = null;
-/**
- * The page's own typeface, as @font-face rules with the files inlined, so a
- * visual's text matches the reply around it. The sandbox can't fetch fonts,
- * but it can use data: ones. One regular and one bold face of the body's
- * font, read once and shared by every visual; "" if none can be read.
- */
-function pageFont(): Promise<string> {
-  pageFontCss ??= (async () => {
-    const family = unquote(getComputedStyle(document.body).fontFamily.split(",")[0] ?? "");
-    const faces: Array<{ weight: string; min: number; max: number; url: string; base: string }> = [];
-    for (const sheet of document.styleSheets) {
-      let rules: CSSRuleList;
-      try {
-        rules = sheet.cssRules;
-      } catch {
-        continue; // Another origin's stylesheet can't be read.
-      }
-      for (const rule of rules) {
-        if (!(rule instanceof CSSFontFaceRule)) continue;
-        if (unquote(rule.style.getPropertyValue("font-family")) !== family) continue;
-        if ((rule.style.getPropertyValue("font-style") || "normal") !== "normal") continue;
-        // A font split by alphabet has one file per range. Take the Latin one.
-        const range = rule.style.getPropertyValue("unicode-range");
-        if (range && !/U\+0+(?:-|\?|,|$)/i.test(range)) continue;
-        const url = rule.style.getPropertyValue("src").match(/url\(["']?([^"')]+)["']?\)/)?.[1];
-        if (!url) continue;
-        // A variable font lists a range of weights, such as "100 900".
-        const weight = rule.style.getPropertyValue("font-weight") || "400";
-        const [min, max = min] = weight.replace("normal", "400").replace("bold", "700").split(" ").map(Number);
-        faces.push({ weight, min, max, url, base: sheet.href ?? location.href });
-      }
-    }
-    const at = (weight: number) => faces.find((face) => face.min <= weight && weight <= face.max);
-    const regular = at(400);
-    const bold = at(600) ?? at(700);
-    const chosen = [
-      ...(regular ? [[regular.min < regular.max ? regular.weight : "400", regular] as const] : []),
-      ...(bold && bold !== regular ? [[bold.min < bold.max ? bold.weight : "600", bold] as const] : []),
-    ];
-    const rules = await Promise.all(
-      chosen.map(async ([weight, face]) => {
-        const blob = await (await fetch(new URL(face.url, face.base))).blob();
-        const data = await new Promise<string>((resolve, reject) => {
-          const reader = new FileReader();
-          reader.onload = () => resolve(String(reader.result));
-          reader.onerror = () => reject(reader.error);
-          reader.readAsDataURL(blob);
-        });
-        return `@font-face { font-family: ${JSON.stringify(family)}; src: url(${JSON.stringify(data)}); font-weight: ${weight}; }`;
-      }),
-    );
-    return rules.join("\n");
-  })().catch(() => "");
-  return pageFontCss;
 }
 
 /**
@@ -454,94 +395,94 @@ function VisualFrame({
   if (!source) return <div style={{ height: fixedHeight ?? initialHeight }} />;
   return (
     <>
-    <Dialog
-      open={link !== null}
-      onOpenChange={(open) => {
-        if (open) return;
-        declined.current += 1;
-        // Said at once, not on the next click that would be refused.
-        if (declined.current >= 2) setPaused("off");
-        setLink(null);
-      }}
-    >
-      {/* Cancel takes focus, so a stray Enter never opens the page. */}
-      <DialogContent className="w-[min(32rem,92vw)]" initialFocus={cancelLink}>
-        <DialogHeader>
-          <DialogTitle>Open this link?</DialogTitle>
-        </DialogHeader>
-        <DialogBody className="grid gap-4">
-          <p className="m-0 text-sm text-muted-foreground">
-            The visual “{title}” links to a page outside this chat. It opens in a new tab.
-          </p>
-          <p className="m-0 rounded-[var(--hui-radius-2)] bg-[var(--hui-color-background-base-secondary)] p-3 font-mono text-xs [overflow-wrap:anywhere]">
-            {link}
-          </p>
-          <div className="flex flex-wrap gap-2">
-            <Button
-              onClick={() => {
-                if (link) window.open(link, "_blank", "noopener,noreferrer");
-                setLink(null);
-              }}
-            >
-              Open in new tab
-            </Button>
-            <Button
-              ref={cancelLink}
-              variant="outline"
-              onClick={() => {
-                declined.current += 1;
-                if (declined.current >= 2) setPaused("off");
-                setLink(null);
-              }}
-            >
-              Cancel
-            </Button>
-          </div>
-        </DialogBody>
-      </DialogContent>
-    </Dialog>
-    {/* One live region, laid over the visual's corner and always present,
-        so its words are announced and nothing shifts when they change. */}
-    <div className="relative">
-      <div
-        role="status"
-        className={cn(
-          "pointer-events-none absolute inset-x-2 bottom-2 z-10 flex justify-start",
-          !paused && "sr-only",
-        )}
+      <Dialog
+        open={link !== null}
+        onOpenChange={(open) => {
+          if (open) return;
+          declined.current += 1;
+          // Said at once, not on the next click that would be refused.
+          if (declined.current >= 2) setPaused("off");
+          setLink(null);
+        }}
       >
-        {paused && (
-          <p className="pointer-events-auto m-0 flex flex-wrap items-center gap-2 rounded-[var(--hui-radius-2)] border border-[var(--hui-color-border-base-primary)] bg-[var(--hui-color-background-base-primary)] px-2.5 py-1.5 text-xs text-muted-foreground">
-            {paused === "wait"
-              ? "Links from this visual are paused for a moment."
-              : "Links from this visual are off because you declined them."}
-            {paused === "off" && (
-              <button
-                type="button"
-                className="cursor-pointer rounded-[var(--hui-radius-1)] underline underline-offset-2 outline-none hover:text-[var(--hui-color-foreground-base-primary)] focus-visible:[outline:var(--hui-focus-ring)]"
+        {/* Cancel takes focus, so a stray Enter never opens the page. */}
+        <DialogContent className="w-[min(32rem,92vw)]" initialFocus={cancelLink}>
+          <DialogHeader>
+            <DialogTitle>Open this link?</DialogTitle>
+          </DialogHeader>
+          <DialogBody className="grid gap-4">
+            <p className="m-0 text-sm text-muted-foreground">
+              The visual “{title}” links to a page outside this chat. It opens in a new tab.
+            </p>
+            <p className="m-0 rounded-[var(--hui-radius-2)] bg-[var(--hui-color-background-base-secondary)] p-3 font-mono text-xs [overflow-wrap:anywhere]">
+              {link}
+            </p>
+            <div className="flex flex-wrap gap-2">
+              <Button
                 onClick={() => {
-                  declined.current = 0;
-                  setPaused(null);
+                  if (link) window.open(link, "_blank", "noopener,noreferrer");
+                  setLink(null);
                 }}
               >
-                Turn links back on
-              </button>
-            )}
-          </p>
-        )}
+                Open in new tab
+              </Button>
+              <Button
+                ref={cancelLink}
+                variant="outline"
+                onClick={() => {
+                  declined.current += 1;
+                  if (declined.current >= 2) setPaused("off");
+                  setLink(null);
+                }}
+              >
+                Cancel
+              </Button>
+            </div>
+          </DialogBody>
+        </DialogContent>
+      </Dialog>
+      {/* One live region, laid over the visual's corner and always present,
+          so its words are announced and nothing shifts when they change. */}
+      <div className="relative">
+        <div
+          role="status"
+          className={cn(
+            "pointer-events-none absolute inset-x-2 bottom-2 z-10 flex justify-start",
+            !paused && "sr-only",
+          )}
+        >
+          {paused && (
+            <p className="pointer-events-auto m-0 flex flex-wrap items-center gap-2 rounded-[var(--hui-radius-2)] border border-[var(--hui-color-border-base-primary)] bg-[var(--hui-color-background-base-primary)] px-2.5 py-1.5 text-xs text-muted-foreground">
+              {paused === "wait"
+                ? "Links from this visual are paused for a moment."
+                : "Links from this visual are off because you declined them."}
+              {paused === "off" && (
+                <button
+                  type="button"
+                  className="cursor-pointer rounded-[var(--hui-radius-1)] underline underline-offset-2 outline-none hover:text-[var(--hui-color-foreground-base-primary)] focus-visible:[outline:var(--hui-focus-ring)]"
+                  onClick={() => {
+                    declined.current = 0;
+                    setPaused(null);
+                  }}
+                >
+                  Turn links back on
+                </button>
+              )}
+            </p>
+          )}
+        </div>
+        <iframe
+          key={attempt}
+          ref={frame}
+          title={title}
+          sandbox={SANDBOX}
+          srcDoc={source}
+          referrerPolicy="no-referrer"
+          loading="lazy"
+          className="block w-full border-0 bg-transparent"
+          style={{ height: fixedHeight ?? height }}
+        />
       </div>
-    <iframe
-      key={attempt}
-      ref={frame}
-      title={title}
-      sandbox={SANDBOX}
-      srcDoc={source}
-      referrerPolicy="no-referrer"
-      loading="lazy"
-      className="block w-full border-0 bg-transparent"
-      style={{ height: fixedHeight ?? height }}
-    />
-    </div>
     </>
   );
 }
@@ -553,6 +494,7 @@ function VisualFrame({
  */
 export function GeneratedHtmlVisual({ props }: { props: Props }) {
   const streaming = useIsStreaming();
+  const inCard = React.useContext(InsideCardContext);
   const title = text(props.title) || "Visual";
   const description = text(props.description);
   const html = text(props.html);
@@ -562,11 +504,26 @@ export function GeneratedHtmlVisual({ props }: { props: Props }) {
     : 320;
 
   return (
-    // Drawn in the reply itself, like a picture, with no card around it
-    // (a Card the model chose still frames it). The caption and the actions
-    // sit under the visual, so they never cover any of it.
-    <figure data-slot="generated-html-visual" className="m-0 grid min-w-0 gap-2">
-      {streaming || !html ? (
+    <figure
+      data-slot="generated-html-visual"
+      className={cn(
+        "m-0 grid min-w-0 grid-cols-[minmax(0,1fr)_auto] items-start gap-x-2 gap-y-4",
+        !inCard && cn(generatedFrame, "p-4"),
+      )}
+    >
+      <figcaption className="m-0 grid min-w-0 gap-1 self-center">
+        <span className={generatedTitle}>{title}</span>
+        {description && <span className={generatedMeta}>{description}</span>}
+      </figcaption>
+      {!streaming && html && (
+        <BlockActions
+          label={title}
+          code={html}
+          expanded={<VisualFrame html={html} title={title} initialHeight={initialHeight} fixedHeight="min(70vh, 48rem)" />}
+        />
+      )}
+      <div className="col-span-full min-w-0">
+        {streaming || !html ? (
         <div
           role="status"
           className="flex items-center justify-center rounded-[var(--hui-radius-2)] bg-[var(--hui-color-background-base-secondary)] text-sm text-muted-foreground motion-safe:animate-pulse"
@@ -577,18 +534,6 @@ export function GeneratedHtmlVisual({ props }: { props: Props }) {
       ) : (
         <VisualFrame html={html} title={title} initialHeight={initialHeight} />
       )}
-      <div className="flex min-h-8 items-center justify-between gap-3">
-        <figcaption className="m-0 min-w-0 text-[13px] text-muted-foreground">
-          <span className="font-medium text-[var(--hui-color-foreground-base-primary)]">{title}</span>
-          {description && <span> · {description}</span>}
-        </figcaption>
-        {!streaming && html && (
-          <BlockActions
-            label={title}
-            code={html}
-            expanded={<VisualFrame html={html} title={title} initialHeight={initialHeight} fixedHeight="min(70vh, 48rem)" />}
-          />
-        )}
       </div>
     </figure>
   );

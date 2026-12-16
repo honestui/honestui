@@ -64,7 +64,7 @@ export const defaultDiffTableLabels: DiffTableLabels = {
 }
 
 // Table's own header color is too light for small text, so these headers use the secondary foreground.
-const headText = "text-[var(--hui-color-foreground-base-secondary)]!"
+const headText = "text-[var(--hui-color-foreground-base-secondary)]! [font-size:13px] [font-weight:var(--hui-font-weight-medium)]"
 
 const regularText =
   "[font-size:var(--hui-font-size-regular)] [letter-spacing:var(--hui-letter-spacing-regular)] [line-height:var(--hui-line-height-regular)]"
@@ -77,8 +77,8 @@ const edgeCells = "[&_tr>*:first-child]:ps-[var(--hui-space-5)] [&_tr>*:last-chi
 // A change is marked by a hairline at the row's start edge and a glyph in its
 // change cell, so the values themselves stay on the plain surface.
 const rowEdge = {
-  added: "[&>td:first-child]:shadow-[inset_2px_0_0_var(--hui-color-border-success-emphasis)]",
-  removed: "[&>td:first-child]:shadow-[inset_2px_0_0_var(--hui-color-border-danger-emphasis)]",
+  added: "[&>td:first-child]:shadow-[inset_3px_0_0_var(--hui-color-border-success-emphasis)]",
+  removed: "[&>td:first-child]:shadow-[inset_3px_0_0_var(--hui-color-border-danger-emphasis)]",
 } as const
 
 const changeGlyph = {
@@ -154,7 +154,7 @@ function DiffTable({
       data-slot="diff-table"
       data-phase={phase}
       className={cn(
-        "@container/diff-table w-full min-w-0 overflow-hidden rounded-[var(--hui-radius-4)] border-[0.5px] border-[var(--hui-color-border-base-secondary)] bg-[var(--hui-color-background-panel,var(--hui-color-background-base-primary))] text-[var(--hui-color-foreground-base-primary)] shadow-[var(--hui-shadow-soft)]",
+        "@container/diff-table w-full min-w-0 overflow-hidden text-[var(--hui-color-foreground-base-primary)] rounded-[var(--hui-radius-4)] border border-[var(--hui-color-border-base-secondary)] bg-[var(--hui-color-background-panel,var(--hui-color-background-base-primary))] shadow-[var(--hui-shadow-feather)]",
         regularText,
         edgeCells,
         className
@@ -164,7 +164,7 @@ function DiffTable({
       <p
         id={titleId}
         className={cn(
-          "m-0 [overflow-wrap:anywhere] text-balance py-[var(--hui-space-4)] [font-weight:var(--hui-font-weight-semibold)]",
+          "m-0 border-b border-[var(--hui-color-border-base-primary)] py-4 text-pretty [overflow-wrap:anywhere] [font-size:16px] [letter-spacing:-0.02em] [font-weight:var(--hui-font-weight-semibold)] [line-height:1.375]",
           edgePadding
         )}
       >
@@ -172,7 +172,7 @@ function DiffTable({
       </p>
       {/* Short values such as "EMEA" wrap between words, never mid-word. */}
       <Table aria-labelledby={titleId} className="[&_td]:[overflow-wrap:break-word] [&_tr>*:first-child]:sticky [&_tr>*:first-child]:start-0 [&_tr>*:first-child]:w-px @max-[22rem]/diff-table:[&_tr>*]:px-2!">
-        <TableHeader>
+        <TableHeader className="bg-[var(--hui-color-background-base-secondary)]">
           <TableRow>
             <TableHead scope="col" className={headText}>{labels.change}</TableHead>
             {columns.map((column) => (
@@ -195,7 +195,7 @@ function DiffTable({
               >
                 <TableCell>
                   {isChange ? (
-                    <label className="flex min-h-6 cursor-pointer items-center gap-[var(--hui-space-3)] @max-[22rem]/diff-table:gap-1">
+                    <label className="flex min-h-6 cursor-pointer items-center gap-2.5 @max-[22rem]/diff-table:gap-1">
                       <Checkbox
                         size="small"
                         disabled={isLocked}
@@ -221,13 +221,13 @@ function DiffTable({
                       <span
                         aria-hidden="true"
                         className={cn(
-                          "inline-flex items-center gap-[var(--hui-space-2)] whitespace-nowrap",
+                          "inline-flex items-center gap-1.5 [font-size:13px] whitespace-nowrap",
                           isIncluded ? "text-[var(--hui-color-foreground-base-primary)]" : "text-[var(--hui-color-foreground-base-secondary)]"
                         )}
                       >
                         <span
                           className={cn(
-                            "inline-flex size-4 items-center justify-center rounded-[var(--hui-radius-1)] font-mono [font-weight:var(--hui-font-weight-medium)]",
+                            "inline-flex size-[18px] items-center justify-center rounded-[var(--hui-radius-1)] font-mono [font-weight:var(--hui-font-weight-semibold)]",
                             isIncluded ? changeGlyph[row.change as "added" | "removed"] : "text-[var(--hui-color-foreground-base-tertiary)]"
                           )}
                         >
@@ -238,10 +238,10 @@ function DiffTable({
                     </label>
                   ) : (
                     // The spacer holds a checkbox's width, so every change word starts on one line.
-                    <span className="flex items-center gap-[var(--hui-space-3)] whitespace-nowrap text-[var(--hui-color-foreground-base-secondary)]">
+                    <span className="flex items-center gap-2.5 [font-size:13px] whitespace-nowrap text-[var(--hui-color-foreground-base-secondary)]">
                       <span aria-hidden="true" className="size-[var(--hui-space-4)] shrink-0" />
                       <span className="inline-flex items-center gap-[var(--hui-space-2)]">
-                        <span aria-hidden="true" className="inline-flex w-[1ch] justify-center font-mono text-[var(--hui-color-foreground-base-tertiary)]">·</span>
+                        <span aria-hidden="true" className="inline-flex w-[18px] justify-center font-mono text-[var(--hui-color-foreground-base-tertiary)]">·</span>
                         <span className="@max-[22rem]/diff-table:sr-only">{labels.unchanged}</span>
                       </span>
                     </span>
@@ -266,12 +266,12 @@ function DiffTable({
       </Table>
 
       {/* On a narrow card the summary sits above the button, so neither clips. */}
-      <div className={cn("flex flex-col items-start gap-[var(--hui-space-3)] border-t-[length:var(--hui-border-width-surface)] border-[var(--hui-color-border-base-primary)] py-[var(--hui-space-4)] @sm/diff-table:flex-row @sm/diff-table:items-center", edgePadding)}>
+      <div className={cn("flex flex-col items-start gap-3 border-t border-[var(--hui-color-border-base-primary)] bg-[var(--hui-color-background-base-secondary)] py-3.5 @sm/diff-table:flex-row @sm/diff-table:items-center", edgePadding)}>
         <p
           ref={statusRef}
           tabIndex={-1}
           role={phase === "error" ? "alert" : "status"}
-          className="m-0 flex min-w-0 items-start @sm/diff-table:me-auto gap-[var(--hui-space-3)] rounded-[var(--hui-radius-1)] text-[var(--hui-color-foreground-base-secondary)] tabular-nums outline-none focus-visible:[outline:var(--hui-focus-ring)]"
+          className="m-0 flex min-w-0 items-start @sm/diff-table:me-auto gap-[var(--hui-space-3)] rounded-[var(--hui-radius-1)] text-[var(--hui-color-foreground-base-secondary)] tabular-nums [font-size:13px] [letter-spacing:-0.006em] [line-height:18px] outline-none focus-visible:[outline:var(--hui-focus-ring)]"
         >
           {phase === "applied" ? (
             <>
@@ -299,7 +299,6 @@ function DiffTable({
           // aria-disabled while applying, so the pressed button keeps focus.
           <Button
             ref={applyRef}
-            size="sm"
             disabled={included.length === 0}
             aria-disabled={phase === "applying" || undefined}
             className="aria-disabled:cursor-progress @max-sm/diff-table:w-full"

@@ -1,6 +1,7 @@
 "use client"
 
 import * as React from "react"
+import { Anchor, Hammer, Leaf, RotateCcw } from "honestui/icons"
 
 import {
   RecordsTable,
@@ -11,9 +12,9 @@ import { Button } from "@/registry/default/ui/button"
 
 // Sample records and the summary each row resolves to.
 const sampleRecords = [
-  { id: "a", name: "Northwind Dairy", region: "EMEA", summary: "Pays on time; two open invoices." },
-  { id: "b", name: "Harbor Paper Co.", region: "APAC", summary: "One invoice 14 days late." },
-  { id: "c", name: "Ridge Tooling", region: "AMER", summary: "No open invoices." },
+  { id: "a", icon: <Leaf className="text-[var(--hui-success-11)]" />, name: "Northwind Dairy", region: "EMEA", summary: "Two open invoices, both on time." },
+  { id: "b", icon: <Anchor className="text-[var(--hui-accent-11)]" />, name: "Harbor Paper Co.", region: "APAC", summary: "One invoice 14 days late." },
+  { id: "c", icon: <Hammer className="text-[var(--hui-attention-11)]" />, name: "Ridge Tooling", region: "AMER", summary: "No open invoices." },
 ]
 
 const CELL_MILLISECONDS = 1100
@@ -48,7 +49,22 @@ export default function RecordsTableDemo() {
     return {
       id: record.id,
       name: record.name,
-      cells: { name: record.name, region: record.region },
+      cells: {
+        name: (
+          <span className="inline-flex items-center gap-2">
+            <span aria-hidden="true" className="hidden size-7 shrink-0 place-items-center rounded-[var(--hui-radius-2)] border border-[var(--hui-color-border-base-primary)] bg-[var(--hui-color-background-panel,var(--hui-color-background-base-primary))] @min-[28rem]/records:grid [&_svg]:size-4">
+              {record.icon}
+            </span>
+            <span className="grid min-w-0 gap-0.5">
+              {record.name}
+              <span className="text-[var(--hui-color-foreground-base-secondary)] [font-size:var(--hui-font-size-small)] [line-height:18px] @min-[23rem]/records:hidden">
+                <span className="sr-only">Region </span>{record.region}
+              </span>
+            </span>
+          </span>
+        ),
+        region: <span className="text-[var(--hui-color-foreground-base-secondary)] [font-size:13px] [letter-spacing:-0.006em] [line-height:18px]">{record.region}</span>,
+      },
       generated: { summary: cell },
     }
   })
@@ -57,6 +73,7 @@ export default function RecordsTableDemo() {
     <div className="flex w-full max-w-xl min-w-0 flex-col items-start gap-[var(--hui-space-4)]">
       <RecordsTable
         label="Suppliers"
+        className="@max-[23rem]/records:[&_[data-column=region]]:hidden"
         columns={[
           { id: "name", header: "Supplier" },
           { id: "region", header: "Region" },
@@ -68,13 +85,14 @@ export default function RecordsTableDemo() {
       <Button
         variant="ghost"
         size="sm"
-        className="text-[var(--hui-color-foreground-base-secondary)]"
+        className="-ms-2 text-[var(--hui-color-foreground-base-secondary)]"
         disabled={isRunning}
         onClick={() => {
           setIsRetried(false)
           setCompleted(0)
         }}
       >
+        <RotateCcw aria-hidden="true" strokeWidth={1.6} />
         Run the sample again
       </Button>
     </div>

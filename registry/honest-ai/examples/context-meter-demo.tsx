@@ -1,6 +1,7 @@
 "use client"
 
 import * as React from "react"
+import { Plus, Files } from "honestui/icons"
 
 import { Button } from "@/registry/default/ui/button"
 import { ContextMeter } from "@/registry/honest-ai/ai/context-meter"
@@ -20,18 +21,20 @@ export default function ContextMeterDemo() {
   const used = sampleBase.system + sampleBase.messages + files
 
   return (
-    <div className="flex w-full max-w-[36rem] min-w-0 flex-col gap-[var(--hui-space-4)]">
-      <div className="overflow-hidden rounded-[var(--hui-radius-4)] border-[0.5px] border-[var(--hui-color-border-base-primary)] bg-[var(--hui-color-background-base-primary)] shadow-[var(--hui-shadow-feather)]">
-        <div className="flex min-w-0 items-center gap-[var(--hui-space-4)] border-b-[0.5px] border-[var(--hui-color-border-base-primary)] px-[var(--hui-space-5)] py-[var(--hui-space-4)]">
+    <div className="flex w-full max-w-lg min-w-0 flex-col gap-4">
+      <div className="@container/meter overflow-hidden rounded-[var(--hui-radius-4)] border border-[var(--hui-color-border-base-secondary)] bg-[var(--hui-color-background-panel,var(--hui-color-background-base-primary))] shadow-[var(--hui-shadow-feather)]">
+        <div className="flex min-w-0 items-center gap-3 px-4 pt-4">
+          <Files aria-hidden="true" strokeWidth={1.6} className="hidden size-5 shrink-0 text-[var(--hui-color-foreground-base-secondary)] @min-[18rem]/meter:block" />
           <div className="min-w-0 flex-1">
-            <p className="m-0 truncate text-[var(--hui-color-foreground-base-primary)] [font-size:var(--hui-font-size-regular)] [font-weight:var(--hui-font-weight-medium)]">
-              Billing export rounding
+            <p className="m-0 [overflow-wrap:anywhere] text-[var(--hui-color-foreground-base-primary)] [font-size:16px] [letter-spacing:-0.02em] [font-weight:var(--hui-font-weight-semibold)] [line-height:1.375]">
+              March export
             </p>
-            <p className="m-0 truncate text-[var(--hui-color-foreground-base-secondary)] [font-size:var(--hui-font-size-small)] tabular-nums">
+            <p className="m-0 mt-0.5 text-[var(--hui-color-foreground-base-secondary)] tabular-nums [font-size:13px] [letter-spacing:-0.006em] [line-height:18px]">
               {`${2 + addedFiles} files attached`}
             </p>
           </div>
           <ContextMeter
+            className="rounded-full bg-[var(--hui-color-background-base-secondary)] px-3"
             used={used}
             limit={SAMPLE_LIMIT}
             parts={[
@@ -43,17 +46,18 @@ export default function ContextMeterDemo() {
             note="Sample figures. Nothing is counting tokens in this preview."
           />
         </div>
-        <p className="m-0 px-[var(--hui-space-5)] py-[var(--hui-space-5)] text-[var(--hui-color-foreground-base-secondary)] [font-size:var(--hui-font-size-regular)] [line-height:20px]">
-          Totals round at the line level, so the invoice sum drifts by a cent on long orders.
+        <p className="m-0 px-4 py-4 text-pretty text-[var(--hui-color-foreground-base-primary)] [font-size:15px] [letter-spacing:-0.012em] [line-height:1.55]">
+          Rounding each line separately can shift the total by a cent. Sum the original line items and round the final amount.
         </p>
-      </div>
-      <div className="flex flex-wrap gap-[var(--hui-space-2)]">
-        <Button variant="secondary" size="sm" onClick={() => setAddedFiles(addedFiles + 1)}>
-          Add a 40,000-token file
-        </Button>
-        <Button variant="ghost" size="sm" disabled={addedFiles === 0} onClick={() => setAddedFiles(0)}>
-          Reset
-        </Button>
+        <div className="flex flex-wrap items-center gap-2 border-t border-[var(--hui-color-border-base-primary)] bg-[var(--hui-color-background-base-secondary)] px-4 py-3">
+          <Button variant="outline" size="sm" onClick={() => setAddedFiles(addedFiles + 1)}>
+            <Plus aria-hidden="true" strokeWidth={1.75} />
+            Add a 40,000-token file
+          </Button>
+          <Button variant="ghost" size="sm" disabled={addedFiles === 0} onClick={() => setAddedFiles(0)}>
+            Reset
+          </Button>
+        </div>
       </div>
     </div>
   )

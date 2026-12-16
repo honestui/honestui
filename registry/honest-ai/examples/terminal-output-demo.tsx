@@ -5,25 +5,25 @@ import * as React from "react"
 import { TerminalOutput, type TerminalLine } from "@/registry/honest-ai/ai/terminal-output"
 
 const script: TerminalLine[] = [
-  { text: "> honest-app@0.4.0 build" },
+  { text: "> honest-app@0.12.0 build" },
   { text: "> next build" },
   { text: "" },
-  { text: "   ▲ Next.js 16.0.0" },
-  { text: "   Creating an optimized production build ..." },
-  { text: " ✓ Compiled successfully in 4.2s" },
-  { text: "   Linting and checking validity of types ..." },
-  { text: " ⚠ Unused variable 'draft' in app/settings/page.tsx:18", stream: "stderr" },
+  { text: "   ▲ Next.js" },
+  { text: "   Building for production ..." },
+  { text: " ✓ Compiled successfully" },
+  { text: "   Checking types ..." },
+  { text: " ⚠ Unused variable 'draft'", stream: "stderr" },
   { text: "   Collecting page data ..." },
   { text: " ✓ Generating static pages (12/12)" },
   { text: "" },
-  { text: "Route (app)                 Size     First Load JS" },
-  { text: "┌ ○ /                       5.1 kB        102 kB" },
-  { text: "├ ○ /invoices               8.4 kB        110 kB" },
-  { text: "└ ƒ /api/export             142 B         96.9 kB" },
+  { text: "Route (app)               Size" },
+  { text: "┌ ○ /                   5.1 kB" },
+  { text: "├ ○ /invoices           8.4 kB" },
+  { text: "└ ƒ /api/export          142 B" },
 ]
 
 export default function TerminalOutputDemo() {
-  const [count, setCount] = React.useState(0)
+  const [count, setCount] = React.useState(4)
   const [startedAt] = React.useState(() => Date.now())
   const [finishedAt, setFinishedAt] = React.useState<number>()
 
@@ -32,7 +32,7 @@ export default function TerminalOutputDemo() {
     const timer = window.setTimeout(() => {
       setCount(count + 1)
       if (count + 1 === script.length) setFinishedAt(Date.now())
-    }, count === 0 ? 400 : 280)
+    }, 280)
     return () => window.clearTimeout(timer)
   }, [count])
 

@@ -19,7 +19,7 @@ function Flowchart({ label, className, ...props }: FlowchartProps) {
       data-hui-ai=""
       data-slot="flowchart"
       className={cn(
-        "m-0 flex w-full min-w-0 list-none flex-col items-center gap-[var(--hui-space-8)] p-0",
+        "m-0 flex w-full min-w-0 list-none flex-col items-center gap-8 p-0",
         className
       )}
       {...props}
@@ -30,13 +30,15 @@ function Flowchart({ label, className, ...props }: FlowchartProps) {
 export type FlowStepProps = Omit<React.ComponentProps<"li">, "title"> & {
   /** The step's role in the flow, such as "Trigger", "Condition", or "Action". */
   kind: string
+  /** Optional decorative mark beside the step, for example a trigger or branch icon. */
+  icon?: React.ReactNode
   title?: React.ReactNode
   /** One line under the title. */
   caption?: React.ReactNode
 }
 
 /** One step. Put controls for the step, such as a condition's fields, in its children. */
-function FlowStep({ kind, title, caption, className, children, ...props }: FlowStepProps) {
+function FlowStep({ kind, icon, title, caption, className, children, ...props }: FlowStepProps) {
   return (
     <li
       data-hui-ai=""
@@ -45,22 +47,26 @@ function FlowStep({ kind, title, caption, className, children, ...props }: FlowS
         // A connector with an arrowhead is drawn above every step but the
         // first, pointing into the step it leads to. It stays 1px wide: at
         // the surface hairline width it would disappear on the canvas.
-        "relative flex w-full max-w-sm min-w-0 flex-col before:absolute before:bottom-full before:left-1/2 before:mb-px before:h-[calc(var(--hui-space-8)-2px)] before:w-px before:-translate-x-1/2 before:bg-[var(--hui-color-border-base-focus)] after:absolute after:bottom-full after:left-1/2 after:mb-[3px] after:size-[7px] after:-translate-x-1/2 after:rotate-45 after:border-r after:border-b after:border-[var(--hui-color-border-base-emphasis)] first:before:hidden first:after:hidden forced-colors:before:bg-[CanvasText] forced-colors:after:border-[CanvasText]",
+        "relative flex w-full max-w-sm min-w-0 flex-col before:absolute before:bottom-full before:left-1/2 before:mb-1 before:h-7 before:w-px before:-translate-x-1/2 before:bg-[var(--hui-neutral-7)] after:absolute after:bottom-full after:left-1/2 after:mb-1 after:size-1.5 after:-translate-x-1/2 after:rotate-45 after:border-r after:border-b after:border-[var(--hui-neutral-9)] first:before:hidden first:after:hidden forced-colors:before:bg-[CanvasText] forced-colors:after:border-[CanvasText]",
         className
       )}
       {...props}
     >
-      <div className="flex min-w-0 flex-col gap-[var(--hui-space-3)] rounded-[var(--hui-radius-4)] border-[0.5px] border-[var(--hui-color-border-base-secondary)] bg-[var(--hui-color-background-panel,var(--hui-color-background-base-primary))] p-[var(--hui-space-5)] text-[var(--hui-color-foreground-base-primary)] shadow-[var(--hui-shadow-feather)] [font-size:var(--hui-font-size-regular)] [letter-spacing:var(--hui-letter-spacing-regular)] [line-height:var(--hui-line-height-regular)]">
-        <div className="flex min-w-0 flex-col items-start gap-[var(--hui-space-2)]">
-          <p className="m-0 max-w-full [overflow-wrap:anywhere] rounded-[var(--hui-radius-1)] bg-[var(--hui-accent-3)] px-2 py-0.5 [font-weight:var(--hui-font-weight-medium)] text-[var(--hui-accent-11)] [font-size:var(--hui-font-size-small)] [letter-spacing:var(--hui-letter-spacing-small)] [line-height:var(--hui-line-height-small)]">
-            {kind}
-          </p>
-          {title && <p className="m-0 [overflow-wrap:anywhere] [font-weight:var(--hui-font-weight-semibold)]">{title}</p>}
-          {caption && (
-            <p className="m-0 [overflow-wrap:anywhere] text-[var(--hui-color-foreground-base-secondary)] [font-size:var(--hui-font-size-small)] [letter-spacing:var(--hui-letter-spacing-small)] [line-height:var(--hui-line-height-small)]">
-              {caption}
-            </p>
+      <div className="flex min-w-0 flex-col gap-3 p-4 text-[var(--hui-color-foreground-base-primary)] rounded-[var(--hui-radius-4)] border border-[var(--hui-color-border-base-secondary)] bg-[var(--hui-color-background-panel,var(--hui-color-background-base-primary))] shadow-[var(--hui-shadow-feather)]">
+        <div className="flex min-w-0 items-start gap-3">
+          {icon && (
+            <span
+              aria-hidden="true"
+              className="grid size-9 shrink-0 place-items-center rounded-[var(--hui-radius-2)] bg-[var(--hui-color-background-base-secondary)] text-[var(--hui-color-foreground-base-secondary)] [&_svg]:size-[19px]"
+            >
+              {icon}
+            </span>
           )}
+          <div className="flex min-w-0 flex-col gap-0.5 text-pretty [overflow-wrap:anywhere]">
+            <p className="m-0 text-[var(--hui-color-foreground-base-secondary)] [font-weight:var(--hui-font-weight-medium)] [font-size:var(--hui-font-size-small)] [line-height:18px]">{kind}</p>
+            {title && <p className="m-0 [font-size:16px] [letter-spacing:-0.02em] [font-weight:var(--hui-font-weight-semibold)] [line-height:1.375]">{title}</p>}
+            {caption && <p className="m-0 mt-0.5 text-[var(--hui-color-foreground-base-secondary)] [font-size:13px] [letter-spacing:-0.006em] [line-height:18px]">{caption}</p>}
+          </div>
         </div>
         {children}
       </div>

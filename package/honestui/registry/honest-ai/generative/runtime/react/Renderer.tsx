@@ -340,6 +340,7 @@ function RendererContent({ style, hidden, ...props }: RendererContentSlotProps) 
   if (!root) return null;
   return (
     <div
+      data-hui-ai=""
       {...props}
       aria-busy={query.isLoading}
       hidden={hidden || query.errors.length > 0}
@@ -396,7 +397,7 @@ function DefaultRendererContent() {
   const { root, query, queryLoader } = useRendererContext();
   if (!root) return null;
   return (
-    <div aria-busy={query.isLoading} style={{ position: "relative" }}>
+    <div data-hui-ai="" aria-busy={query.isLoading} style={{ position: "relative" }}>
       {query.isLoading && (queryLoader ?? <DefaultQueryLoader />)}
       <div style={{ opacity: query.isLoading ? 0.7 : 1, transition: "opacity 0.2s ease" }}>
         <RenderNode node={root} />

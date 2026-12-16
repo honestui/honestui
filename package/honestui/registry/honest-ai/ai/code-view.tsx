@@ -43,8 +43,8 @@ const lineTone: Record<NonNullable<CodeDiffLine["kind"]>, string> = {
 
 const signTone: Record<NonNullable<CodeDiffLine["kind"]>, string> = {
   context: "",
-  added: "bg-[var(--hui-color-background-success-primary)] text-[var(--hui-color-foreground-success-primary-hover)]",
-  removed: "bg-[var(--hui-color-background-danger-primary)] text-[var(--hui-color-foreground-danger-primary)]",
+  added: "text-[var(--hui-color-foreground-success-primary-hover)]",
+  removed: "text-[var(--hui-color-foreground-danger-primary)]",
 }
 
 const lineSign: Record<NonNullable<CodeDiffLine["kind"]>, string> = {
@@ -169,13 +169,13 @@ function CodeView({
         aria-label={filename}
         dir="ltr"
         data-wrap={wrap || undefined}
-        className="m-0 overflow-x-auto py-[var(--hui-space-4)] font-mono outline-none [font-variant-ligatures:none] [font-size:var(--hui-font-size-mono-small,12px)] @min-[28rem]/code:[font-size:13px] [letter-spacing:var(--hui-letter-spacing-mono-small)] [line-height:var(--hui-line-height-mono-regular)] [scroll-timeline:--code-view-scroll_inline] supports-[selector(::-webkit-scrollbar)]:[scrollbar-color:auto]! supports-[selector(::-webkit-scrollbar)]:[scrollbar-width:auto]! [&::-webkit-scrollbar]:h-1.5 [&::-webkit-scrollbar-track]:mx-[var(--hui-space-4)] [&::-webkit-scrollbar-track]:mb-[var(--hui-space-1)] [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-[var(--hui-color-overlay-base-a5)] focus-visible:[outline:var(--hui-focus-ring)] focus-visible:outline-offset-[var(--hui-focus-ring-offset-inset)]"
+        className="m-0 overflow-x-auto py-4 font-mono outline-none [font-variant-ligatures:none] [font-size:13px] [letter-spacing:var(--hui-letter-spacing-mono-small)] [line-height:22px] [scroll-timeline:--code-view-scroll_inline] supports-[selector(::-webkit-scrollbar)]:[scrollbar-color:auto]! supports-[selector(::-webkit-scrollbar)]:[scrollbar-width:auto]! [&::-webkit-scrollbar]:h-1.5 [&::-webkit-scrollbar-track]:mx-[var(--hui-space-4)] [&::-webkit-scrollbar-track]:mb-[var(--hui-space-1)] [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-[var(--hui-color-overlay-base-a5)] focus-visible:[outline:var(--hui-focus-ring)] focus-visible:outline-offset-[var(--hui-focus-ring-offset-inset)]"
       >
         <code
           className={cn(
             wrap ? "block w-full min-w-0" : "block w-max min-w-full",
             // The theme colors the tokens; the surface and line height stay the block's own.
-            !renderLine && "honest-syntax overflow-visible [--prose-syntax-background:transparent] [--prose-syntax-leading:var(--hui-line-height-mono-regular)]"
+            !renderLine && "honest-syntax overflow-visible [--prose-syntax-background:transparent] [--prose-syntax-leading:22px]"
           )}
         >
           {lines.map((line, index) => {
@@ -186,17 +186,17 @@ function CodeView({
                 <span
                   aria-hidden="true"
                   style={{ width: gutterWidth }}
-                  className="shrink-0 select-none pe-[var(--hui-space-3)] text-end tabular-nums text-[var(--hui-color-foreground-base-secondary)]"
+                  className="shrink-0 select-none pe-3 [font-size:12px] text-end tabular-nums text-[var(--hui-color-foreground-base-secondary)]"
                 >
                   {lineNumbers[index] ?? ""}
                 </span>
                 {diff && (
-                  <span className={cn("me-[var(--hui-space-3)] w-[3ch] shrink-0 select-none text-center", signTone[kind])}>
+                  <span className={cn("me-2.5 w-[2ch] shrink-0 select-none text-center", signTone[kind])}>
                     {lineSign[kind]}
                   </span>
                 )}
                 <span className={cn(
-                  "pe-[var(--hui-space-3)] [tab-size:2]",
+                  "pe-4 [tab-size:2]",
                   wrap ? "min-w-0 whitespace-pre-wrap [overflow-wrap:anywhere] [&_*]:whitespace-pre-wrap" : "whitespace-pre"
                 )}>
                   {renderLine ? renderLine(line.text, index) : tokens ? <SyntaxLine tokens={tokens} /> : line.text}
@@ -236,22 +236,22 @@ function CodeView({
       data-slot="code-view"
       className={cn(
         // One plate: a slim header over the code, split by a hairline.
-        "not-prose @container/code m-0 w-full min-w-0 overflow-hidden rounded-[var(--hui-radius-4)] border-[0.5px] border-[var(--hui-color-border-base-secondary)] bg-[var(--hui-color-background-panel,var(--hui-color-background-base-primary))] text-[var(--hui-color-foreground-base-primary)] shadow-[var(--hui-shadow-soft)]",
+        "@container/code not-prose m-0 w-full min-w-0 overflow-hidden p-0 text-[var(--hui-color-foreground-base-primary)] rounded-[var(--hui-radius-4)] border border-[var(--hui-color-border-base-secondary)] bg-[var(--hui-color-background-panel,var(--hui-color-background-base-primary))] shadow-[var(--hui-shadow-feather)]",
         className
       )}
       {...props}
     >
-      <figcaption className="flex min-h-11 min-w-0 flex-wrap items-center gap-x-[var(--hui-space-3)] gap-y-1 border-b-[0.5px] bg-[var(--hui-color-background-base-secondary)] py-1 border-[var(--hui-color-border-base-primary)] ps-[var(--hui-space-5)] pe-[var(--hui-space-3)]">
-        <span aria-hidden="true" className="inline-grid size-6 shrink-0 place-items-center rounded-md bg-[var(--hui-accent-3)] text-[var(--hui-accent-11)]">
+      <figcaption className="flex min-h-12 min-w-0 flex-wrap items-center gap-x-2.5 gap-y-1 border-b border-[var(--hui-color-border-base-primary)] bg-[var(--hui-color-background-base-secondary)] py-1 ps-4 pe-2">
+        <span aria-hidden="true" className="inline-grid size-[18px] shrink-0 place-items-center text-[var(--hui-color-foreground-base-secondary)]">
           <svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round">
             <path d="m5 6-4 4 4 4m10-8 4 4-4 4M12 3 8 17" />
           </svg>
         </span>
-        <span title={filename} className="min-w-0 truncate font-mono font-medium text-[var(--hui-color-foreground-base-primary)] [font-size:var(--hui-font-size-mono-small)] [letter-spacing:var(--hui-letter-spacing-mono-small)] [line-height:var(--hui-line-height-mono-small)]">
+        <span title={filename} className="min-w-0 truncate text-[var(--hui-color-foreground-base-primary)] [font-size:13px] [font-weight:var(--hui-font-weight-semibold)] [letter-spacing:var(--hui-letter-spacing-regular)] [line-height:var(--hui-line-height-regular)]">
           {filename}
         </span>
         {diff && (
-          <span className="shrink-0 [font-size:var(--hui-font-size-small)] [letter-spacing:var(--hui-letter-spacing-small)] [line-height:var(--hui-line-height-small)]">
+          <span className="flex shrink-0 items-center gap-1.5 tabular-nums [font-weight:var(--hui-font-weight-medium)] [font-size:13px] [letter-spacing:-0.006em] [line-height:18px]">
             <span className="text-[var(--hui-color-foreground-success-primary-hover)]">
               <span aria-hidden="true">+<span className="tabular-nums">{addedCount}</span></span>
               <span className="sr-only">{labels.added(addedCount)}</span>
@@ -271,7 +271,7 @@ function CodeView({
             aria-label={labels.wrap}
             aria-pressed={wrap}
             title={labels.wrap}
-            className="text-[var(--hui-color-foreground-base-secondary)] aria-pressed:bg-[var(--hui-color-background-neutral-secondary)] aria-pressed:text-[var(--hui-color-foreground-base-primary)] [&_svg]:size-3.5"
+            className="text-[var(--hui-color-foreground-base-secondary)] aria-pressed:bg-[var(--hui-color-background-neutral-secondary)] aria-pressed:text-[var(--hui-color-foreground-base-primary)] [&_svg]:size-4"
             onClick={() => {
               if (wrapProp === undefined) setWrapState(!wrap)
               onWrapChange?.(!wrap)
@@ -287,7 +287,7 @@ function CodeView({
             size="icon-sm"
             aria-label={labels.copy}
             title={labels.copy}
-            className="text-[var(--hui-color-foreground-base-secondary)] hover:text-[var(--hui-color-foreground-base-primary)] [&_svg]:size-3.5"
+            className="text-[var(--hui-color-foreground-base-secondary)] hover:text-[var(--hui-color-foreground-base-primary)] [&_svg]:size-4"
             onClick={() => void copy()}
           >
             {copyState === "copied" ? (

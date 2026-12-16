@@ -2,6 +2,7 @@
 
 import * as React from "react"
 import {
+  ArrowUpRight,
   Check as CheckIcon,
   ChevronRight as ChevronRightIcon,
   CircleX as CircleXIcon,
@@ -147,7 +148,7 @@ function groupFrames(frames: StackFrame[]) {
 const COPIED_MILLISECONDS = 1500
 
 const metaText =
-  "[font-size:var(--hui-font-size-small)] [letter-spacing:var(--hui-letter-spacing-small)] [line-height:var(--hui-line-height-small)]"
+  "[font-size:var(--hui-font-size-small)] [line-height:18px]"
 const monoText =
   "font-mono [font-variant-ligatures:none] [font-size:var(--hui-font-size-mono-small)] [letter-spacing:var(--hui-letter-spacing-mono-small)] [line-height:var(--hui-line-height-mono-regular)]"
 const rowFocus =
@@ -158,6 +159,8 @@ export type StackTraceProps = Omit<React.ComponentProps<"div">, "children" | "on
   stack?: string
   /** An already parsed trace. Takes the place of `stack`. */
   trace?: ParsedStackTrace
+  /** Project root to omit from displayed paths. Copied and opened frames keep their full paths. */
+  basePath?: string
   /** Runs when a frame is chosen. Without it, frames are plain text. */
   onFrameClick?: (frame: StackFrame, index: number) => void
   /** Starts with every run of library frames open. */
@@ -175,6 +178,7 @@ export type StackTraceProps = Omit<React.ComponentProps<"div">, "children" | "on
 function StackTrace({
   stack,
   trace: traceProp,
+  basePath,
   onFrameClick,
   defaultShowLibraryFrames = false,
   actions,
@@ -220,34 +224,52 @@ function StackTrace({
 
   const firstAppIndex = trace.frames.findIndex((frame) => !frame.library)
 
+  const projectRoot = basePath?.replace(/[\\/]+$/, "") ?? ""
   const renderFrame = (frame: StackFrame, index: number) => {
     // Keep the file and coordinates visible when only the directory must shrink.
     const location = formatLocation(frame)
-    const split = Math.max(frame.file.lastIndexOf("/"), frame.file.lastIndexOf("\\")) + 1
+    const relative = projectRoot && (frame.file.startsWith(`${projectRoot}/`) || frame.file.startsWith(`${projectRoot}\\`))
+      ? location.slice(projectRoot.length + 1)
+      : location
+    const split = Math.max(relative.lastIndexOf("/"), relative.lastIndexOf("\\")) + 1
     const content = (
       <>
         <span
+          aria-hidden="true"
           className={cn(
-            "min-w-0 [overflow-wrap:anywhere]",
+            "row-span-2 self-start text-center text-[var(--hui-color-foreground-base-secondary)] tabular-nums [font-size:11px]",
+            index === firstAppIndex && "text-[var(--hui-color-foreground-danger-primary)]"
+          )}
+        >
+          {String(index + 1).padStart(2, "0")}
+        </span>
+        <span
+          className={cn(
+            "min-w-0 [overflow-wrap:anywhere] [font-size:13px]",
             frame.library ? "text-[var(--hui-color-foreground-base-secondary)]" : "text-[var(--hui-color-foreground-base-primary)]",
-            index === firstAppIndex && "font-medium"
+            index === firstAppIndex && "[font-weight:var(--hui-font-weight-semibold)]"
           )}
         >
           {frame.functionName ?? "<anonymous>"}
         </span>
-        <span dir="ltr" className="flex min-w-0 items-baseline text-start text-[var(--hui-color-foreground-base-secondary)]" title={location}>
+        <span dir="ltr" className="col-start-2 flex min-w-0 items-baseline text-start text-[var(--hui-color-foreground-base-secondary)] @min-[29rem]/stack:col-start-3 @min-[29rem]/stack:justify-end" title={location}>
           {split > 0 && (
-            <span dir="rtl" className="min-w-0 truncate"><bdi dir="ltr">{location.slice(0, split)}</bdi></span>
+            <span dir="rtl" className="min-w-0 truncate"><bdi dir="ltr">{relative.slice(0, split)}</bdi></span>
           )}
-          <span className="max-w-full shrink-0 [overflow-wrap:anywhere]">{location.slice(split)}</span>
+          <span className={cn("max-w-full shrink-0 [overflow-wrap:anywhere] @min-[29rem]/stack:max-w-[calc(100%-20px)]", !frame.library && "text-[var(--hui-color-foreground-base-primary)]")}>
+            {relative.slice(split)}
+          </span>
+          {onFrameClick ? (
+            <ArrowUpRight aria-hidden="true" className="ms-1.5 hidden size-3.5 shrink-0 self-center text-[var(--hui-color-foreground-base-secondary)] group-hover/frame:text-[var(--hui-color-foreground-base-primary)] @min-[29rem]/stack:block" />
+          ) : null}
         </span>
       </>
     )
     const rowClass = cn(
-      "grid w-full min-w-0 grid-cols-1 @min-[27rem]/stack:grid-cols-[minmax(0,35%)_minmax(0,1fr)] items-baseline gap-x-[var(--hui-space-4)] px-[var(--hui-space-5)] py-[var(--hui-space-2)] text-start",
+      "group/frame grid w-full min-w-0 grid-cols-[1.25rem_minmax(0,1fr)] items-baseline gap-x-2.5 gap-y-0.5 rounded-[9px] px-[var(--hui-space-3)] py-[var(--hui-space-3)] text-start @min-[29rem]/stack:grid-cols-[1.25rem_minmax(0,28%)_minmax(0,1fr)]",
       monoText,
-      index === firstAppIndex && "bg-[var(--hui-color-background-base-secondary)]",
-      frame.library && "ps-[var(--hui-space-8)]"
+      index === firstAppIndex && "bg-[var(--hui-neutral-3)]",
+      frame.library && "bg-[var(--hui-color-background-base-secondary)]"
     )
     return (
       <li key={index} data-slot="stack-trace-frame" data-library={frame.library ? "" : undefined} className="min-w-0">
@@ -255,7 +277,7 @@ function StackTrace({
           <button
             type="button"
             aria-label={labels.openFrame(frame)}
-            className={cn(rowClass, rowFocus, "cursor-pointer hover:bg-[var(--hui-color-background-base-primary-hover)]")}
+            className={cn(rowClass, rowFocus, "cursor-pointer hover:bg-[var(--hui-neutral-4)] motion-safe:transition-colors")}
             onClick={() => onFrameClick(frame, index)}
           >
             {content}
@@ -275,31 +297,33 @@ function StackTrace({
       data-slot="stack-trace"
       aria-labelledby={headingId}
       className={cn(
-        "not-prose @container/stack w-full min-w-0 overflow-hidden [overflow-wrap:anywhere] rounded-[var(--hui-radius-3)] border-[0.5px] border-[var(--hui-color-border-base-secondary)] bg-[var(--hui-color-background-panel,var(--hui-color-background-base-primary))] text-[var(--hui-color-foreground-base-primary)] shadow-[var(--hui-shadow-soft)]",
+        "not-prose @container/stack w-full min-w-0 overflow-hidden [overflow-wrap:anywhere] rounded-[var(--hui-radius-4)] border border-[var(--hui-color-border-base-secondary)] bg-[var(--hui-color-background-panel,var(--hui-color-background-base-primary))] shadow-[var(--hui-shadow-feather)] text-[var(--hui-color-foreground-base-primary)]",
         className
       )}
       {...props}
     >
-      <header className="flex min-w-0 items-start gap-[var(--hui-space-3)] border-b-[0.5px] border-[var(--hui-color-border-base-primary)] py-[var(--hui-space-4)] ps-[var(--hui-space-5)] pe-[var(--hui-space-3)]">
-        <CircleXIcon aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-[var(--hui-color-foreground-danger-primary)]" />
+      <header className="flex min-w-0 items-start gap-2.5 border-b border-[var(--hui-color-border-base-primary)] py-[var(--hui-space-5)] ps-[var(--hui-space-5)] pe-[var(--hui-space-4)]">
+        <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-[var(--hui-danger-3)] text-[var(--hui-color-foreground-danger-primary)]">
+          <CircleXIcon aria-hidden="true" className="size-[17px]" strokeWidth={1.9} />
+        </span>
         <div className="min-w-0 flex-1">
           <p
             id={headingId}
             data-slot="stack-trace-name"
-            className="m-0 font-mono font-medium text-[var(--hui-color-foreground-danger-primary)] [font-size:var(--hui-font-size-mono-small)] [letter-spacing:var(--hui-letter-spacing-mono-small)] [line-height:var(--hui-line-height-mono-regular)]"
+            className="m-0 pt-0.5 text-[var(--hui-color-foreground-base-primary)] [font-size:16px] [letter-spacing:-0.02em] [font-weight:var(--hui-font-weight-semibold)] [line-height:1.375]"
           >
             {trace.name}
           </p>
           {trace.message && (
             <p
               data-slot="stack-trace-message"
-              className="m-0 mt-[var(--hui-space-1)] break-words whitespace-pre-wrap text-[var(--hui-color-foreground-base-primary)] [font-size:var(--hui-font-size-regular)] [letter-spacing:var(--hui-letter-spacing-regular)] [line-height:var(--hui-line-height-regular)]"
+              className="m-0 mt-1 break-words whitespace-pre-wrap text-[var(--hui-color-foreground-base-secondary)] [font-size:var(--hui-font-size-regular)] [letter-spacing:var(--hui-letter-spacing-regular)] [line-height:21px]"
             >
               {trace.message}
             </p>
           )}
         </div>
-        <div className="-mt-1 flex shrink-0 items-center gap-[var(--hui-space-2)]">
+        <div className="flex shrink-0 items-center gap-[var(--hui-space-2)]">
           {actions}
           <Button
             type="button"
@@ -307,7 +331,7 @@ function StackTrace({
             size="icon-sm"
             aria-label={labels.copy}
             title={labels.copy}
-            className="text-[var(--hui-color-foreground-base-secondary)] hover:text-[var(--hui-color-foreground-base-primary)] [&_svg]:size-3.5"
+            className="text-[var(--hui-color-foreground-base-secondary)] hover:text-[var(--hui-color-foreground-base-primary)] [&_svg]:size-4"
             onClick={() => void copy()}
           >
             {copyState === "copied" ? (
@@ -322,7 +346,7 @@ function StackTrace({
         </span>
       </header>
       {trace.frames.length > 0 && (
-        <ol aria-label={labels.frames} className="m-0 list-none p-0 py-[var(--hui-space-2)]">
+        <ol aria-label={labels.frames} className="m-0 list-none p-[var(--hui-space-3)]">
           {groups.map((group) => {
             if (group.kind === "app") return renderFrame(group.frame, group.index)
             const open = openGroups.has(group.start)
@@ -335,7 +359,7 @@ function StackTrace({
                   aria-expanded={open}
                   aria-controls={open ? panelId : undefined}
                   className={cn(
-                    "flex w-full items-center gap-[var(--hui-space-2)] px-[var(--hui-space-5)] py-[var(--hui-space-2)] text-start text-[var(--hui-color-foreground-base-secondary)] hover:bg-[var(--hui-color-background-base-primary-hover)] hover:text-[var(--hui-color-foreground-base-primary)]",
+                    "flex w-full cursor-pointer items-center gap-2.5 rounded-[9px] px-[var(--hui-space-3)] py-1.5 text-start text-[var(--hui-color-foreground-base-secondary)] hover:bg-[var(--hui-color-background-base-primary-hover)] hover:text-[var(--hui-color-foreground-base-primary)] motion-safe:transition-colors",
                     metaText,
                     rowFocus
                   )}
@@ -344,7 +368,7 @@ function StackTrace({
                   <ChevronRightIcon
                     aria-hidden="true"
                     className={cn(
-                      "size-3.5 shrink-0 text-[var(--hui-color-foreground-base-tertiary)] motion-safe:transition-transform",
+                      "h-3.5 w-5 shrink-0 text-[var(--hui-color-foreground-base-secondary)] motion-safe:transition-transform",
                       open && "rotate-90 rtl:rotate-90",
                       !open && "rtl:rotate-180"
                     )}
@@ -352,7 +376,7 @@ function StackTrace({
                   {open ? labels.hideLibraryFrames(count) : labels.libraryFrames(count)}
                 </button>
                 {open && (
-                  <ol id={panelId} className="m-0 list-none p-0">
+                  <ol id={panelId} className="m-0 flex list-none flex-col gap-0.5 p-0">
                     {group.frames.map(({ frame, index }) => renderFrame(frame, index))}
                   </ol>
                 )}

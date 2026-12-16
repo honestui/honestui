@@ -183,12 +183,23 @@ const kindIcon: Record<TraceSpanKind, typeof BotIcon> = {
   chain: WorkflowIcon,
 }
 
+// The icon identifies the span without color. Repeat its hue on the bar
+// so a reader can follow one kind of work across a busy timeline.
+const kindColor: Record<TraceSpanKind, string> = {
+  run: "text-[var(--hui-neutral-10)]",
+  llm: "text-[var(--hui-accent-10)]",
+  tool: "text-[var(--hui-attention-10)]",
+  retrieval: "text-[var(--hui-success-10)]",
+  agent: "text-[var(--hui-accent-11)]",
+  chain: "text-[var(--hui-neutral-9)]",
+}
+
 const rowText =
   "[font-size:var(--hui-font-size-regular)] [letter-spacing:var(--hui-letter-spacing-regular)] [line-height:var(--hui-line-height-regular)]"
 const metaText =
   "[font-size:var(--hui-font-size-small)] [letter-spacing:var(--hui-letter-spacing-small)] [line-height:var(--hui-line-height-small)]"
 const monoText =
-  "font-mono [font-size:var(--hui-font-size-mono-small)] [line-height:var(--hui-line-height-mono-small)]"
+  "font-mono [font-size:13px] [line-height:20px]"
 
 // Name, timeline, duration, tokens. Narrow traces move the timeline below its label.
 const columns =
@@ -491,14 +502,14 @@ function TraceWaterfall({
           <div
             className={cn(
               columns,
-              "relative min-h-9 @max-[28rem]/trace:gap-y-1 @max-[28rem]/trace:py-2 cursor-pointer items-center gap-x-[var(--hui-space-4)] px-[var(--hui-space-5)] select-none",
+              "relative min-h-10 cursor-pointer items-center gap-x-3 px-4 select-none @max-[28rem]/trace:gap-y-1.5 @max-[28rem]/trace:py-2.5",
               "hover:bg-[var(--hui-color-background-base-primary-hover)]",
-              isSelected && "bg-[var(--hui-color-background-row-selected,var(--hui-accent-3))] hover:bg-[var(--hui-color-background-row-selected,var(--hui-accent-3))]",
+              isSelected && "bg-[var(--hui-neutral-3)] hover:bg-[var(--hui-neutral-3)]",
               "group-focus-visible/span:[outline:var(--hui-focus-ring)] group-focus-visible/span:outline-offset-[var(--hui-focus-ring-offset-inset)]"
             )}
           >
             <div
-              className="flex min-w-0 items-center gap-[var(--hui-space-2)]"
+              className="flex min-w-0 items-center gap-1.5"
               style={{ paddingInlineStart: `min(${(item.level - 1) * 14}px, 32%)` }}
             >
               <span
@@ -531,7 +542,7 @@ function TraceWaterfall({
                   className="size-4 shrink-0 text-[var(--hui-color-foreground-base-secondary)] motion-safe:animate-spin"
                 />
               ) : (
-                <Icon aria-hidden="true" className="size-4 shrink-0 text-[var(--hui-color-foreground-base-tertiary)]" />
+              <Icon aria-hidden="true" className={cn("size-4 shrink-0", kindColor[kind])} />
               )}
               <span title={span.name} className={cn("min-w-0 [overflow-wrap:anywhere] @min-[28rem]/trace:truncate", rowText, item.level === 1 && "[font-weight:var(--hui-font-weight-semibold)]")}>
                 {span.name}
@@ -542,25 +553,20 @@ function TraceWaterfall({
               </span>
             </div>
 
-            <div aria-hidden="true" className="relative col-span-full row-start-2 h-1 min-w-0 rounded-full bg-[var(--hui-color-background-neutral-secondary)] @min-[28rem]/trace:col-auto @min-[28rem]/trace:row-auto @min-[28rem]/trace:h-5 @min-[28rem]/trace:bg-transparent">
+            <div aria-hidden="true" className="relative col-span-full row-start-2 h-1.5 min-w-0 rounded-sm bg-[var(--hui-neutral-3)] @min-[28rem]/trace:col-auto @min-[28rem]/trace:row-auto @min-[28rem]/trace:h-5 @min-[28rem]/trace:bg-transparent">
               {ticks.slice(1).map((tick) => (
                 <span
                   key={tick}
-                  className="absolute inset-y-[-8px] hidden w-0 @min-[28rem]/trace:block border-s-[0.5px] border-dashed border-[var(--hui-color-border-base-primary)]"
+                  className="absolute -inset-y-2.5 hidden w-0 @min-[28rem]/trace:block border-s border-dashed border-[var(--hui-color-border-base-primary)]"
                   style={{ insetInlineStart: `${percent(tick)}%` }}
                 />
               ))}
               <span
                 data-slot="trace-waterfall-bar"
                 className={cn(
-                  "absolute top-1/2 h-1 min-w-[3px] @min-[28rem]/trace:h-2 -translate-y-1/2 rounded-full",
-                  status === "error"
-                    ? "bg-[var(--hui-color-foreground-danger-primary)]"
-                    : isSelected
-                      ? "bg-[var(--hui-color-foreground-base-primary)]"
-                      : item.level === 1
-                        ? "bg-[var(--hui-color-foreground-base-tertiary)] opacity-60"
-                        : "bg-[var(--hui-color-foreground-base-secondary)] opacity-80",
+                  "absolute top-1/2 h-1.5 min-w-[3px] -translate-y-1/2 rounded-[3px] bg-current @min-[28rem]/trace:h-2.5",
+                  status === "error" ? "text-[var(--hui-color-foreground-danger-primary)]" : kindColor[kind],
+                  !isSelected && status !== "error" && "opacity-80",
                   status === "running" && "motion-safe:animate-pulse"
                 )}
                 style={{ insetInlineStart: `min(${left}%, 100% - 3px)`, width: `${Math.min(width, 100 - left)}%` }}
@@ -613,14 +619,14 @@ function TraceWaterfall({
       data-slot="trace-waterfall"
       data-status={totals.status}
       className={cn(
-        "@container/trace not-prose w-full min-w-0 overflow-hidden rounded-[var(--hui-radius-4)] border-[0.5px] border-[var(--hui-color-border-base-secondary)] bg-[var(--hui-color-background-panel,var(--hui-color-background-base-primary))] text-[var(--hui-color-foreground-base-primary)] shadow-[var(--hui-shadow-soft)]",
+        "@container/trace not-prose w-full min-w-0 overflow-hidden text-[var(--hui-color-foreground-base-primary)] rounded-[var(--hui-radius-4)] border border-[var(--hui-color-border-base-secondary)] bg-[var(--hui-color-background-panel,var(--hui-color-background-base-primary))] shadow-[var(--hui-shadow-feather)]",
         className
       )}
       {...props}
     >
-      <div className="flex min-w-0 flex-col gap-[var(--hui-space-4)] border-b-[0.5px] border-[var(--hui-color-border-base-primary)] px-[var(--hui-space-5)] pt-[var(--hui-space-5)] pb-[var(--hui-space-4)]">
+      <div className="flex min-w-0 flex-col gap-4 border-b border-[var(--hui-color-border-base-primary)] p-4">
         <div className="flex min-w-0 items-center gap-[var(--hui-space-3)]">
-          <span id={titleId} className={cn("min-w-0 flex-1 [overflow-wrap:anywhere] [font-weight:var(--hui-font-weight-semibold)]", rowText)}>
+          <span id={titleId} className="min-w-0 flex-1 [overflow-wrap:anywhere] [font-size:16px] [letter-spacing:-0.02em] [font-weight:var(--hui-font-weight-semibold)] [line-height:1.375]">
             {title ?? labels.trace}
           </span>
           <span
@@ -638,11 +644,13 @@ function TraceWaterfall({
             {labels.statuses[totals.status]}
           </span>
         </div>
-        <dl data-slot="trace-waterfall-totals" className="m-0 grid min-w-0 grid-cols-2 gap-x-3 gap-y-[var(--hui-space-3)] @min-[23rem]/trace:flex @min-[23rem]/trace:flex-wrap @min-[23rem]/trace:gap-x-[var(--hui-space-7)]">
+        <dl data-slot="trace-waterfall-totals" className="m-0 grid min-w-0 grid-cols-2 gap-3 @min-[24rem]/trace:grid-cols-[repeat(auto-fit,minmax(4rem,1fr))]">
           {stats.map((stat) => (
             <div key={stat.label} className="flex min-w-0 flex-col gap-[var(--hui-space-1)]">
               <dt className={cn("text-[var(--hui-color-foreground-base-secondary)]", metaText)}>{stat.label}</dt>
-              <dd className={cn("m-0 [overflow-wrap:anywhere] [font-size:var(--hui-font-size-large,16px)] [font-weight:var(--hui-font-weight-semibold)] [letter-spacing:-0.022em] [line-height:22px] tabular-nums", rowText)}>{stat.value}</dd>
+            <dd className="m-0 tabular-nums [font-size:19px] [font-weight:550] [letter-spacing:-0.025em] [line-height:24px] [overflow-wrap:anywhere]">
+              {stat.value}
+            </dd>
             </div>
           ))}
         </dl>
@@ -652,7 +660,7 @@ function TraceWaterfall({
         aria-hidden="true"
         className={cn(
           columns,
-          "min-h-8 items-center gap-x-[var(--hui-space-4)] border-b-[0.5px] border-[var(--hui-color-border-base-primary)] px-[var(--hui-space-5)] text-[var(--hui-color-foreground-base-secondary)]",
+          "min-h-9 items-center gap-x-3 border-b border-[var(--hui-color-border-base-primary)] bg-[var(--hui-color-background-base-secondary)] px-4 text-[var(--hui-color-foreground-base-secondary)]",
           metaText
         )}
       >
@@ -675,12 +683,12 @@ function TraceWaterfall({
         <span className={cn(tokensCell, "text-end")}>{labels.tokens}</span>
       </div>
 
-      <ul role="tree" aria-labelledby={titleId} className="m-0 p-0 py-[var(--hui-space-2)]">
+      <ul role="tree" aria-labelledby={titleId} className="m-0 p-0 py-1">
         {renderRows(spans)}
       </ul>
 
       {detail && (
-        <div data-slot="trace-waterfall-detail" className="border-t-[0.5px] border-[var(--hui-color-border-base-primary)]">
+        <div data-slot="trace-waterfall-detail" className="border-t border-[var(--hui-color-border-base-secondary)]">
           {detail}
         </div>
       )}
@@ -693,7 +701,7 @@ function Preview({ value }: { value: React.ReactNode }) {
     return (
       <pre
         className={cn(
-          "m-0 max-h-40 overflow-auto rounded-[var(--hui-radius-2)] bg-[var(--hui-color-background-base-secondary)] px-[var(--hui-space-4)] py-[var(--hui-space-3)] whitespace-pre-wrap break-words text-[var(--hui-color-foreground-base-primary)]",
+          "m-0 max-h-40 overflow-auto rounded-[var(--hui-radius-2)] border border-[var(--hui-color-border-base-primary)] bg-[var(--hui-color-background-base-secondary)] px-3 py-2.5 whitespace-pre-wrap break-words text-[var(--hui-color-foreground-base-primary)]",
           monoText
         )}
       >
@@ -733,22 +741,22 @@ function TraceSpanDetail({
   const attributes = Object.entries(span.attributes ?? {})
 
   return (
-    <section aria-labelledby={headingId} className="flex min-w-0 flex-col gap-[var(--hui-space-5)] p-[var(--hui-space-5)]">
+    <section aria-labelledby={headingId} className="flex min-w-0 flex-col gap-4 p-4">
       <div className="flex min-w-0 items-center gap-[var(--hui-space-3)]">
-        <Icon aria-hidden="true" className="size-4 shrink-0 text-[var(--hui-color-foreground-base-tertiary)]" />
+        <Icon aria-hidden="true" className={cn("size-[18px] shrink-0", status === "error" ? "text-[var(--hui-color-foreground-danger-primary)]" : kindColor[kind])} />
         <span id={headingId} className={cn("min-w-0 flex-1 [overflow-wrap:anywhere] [font-weight:var(--hui-font-weight-semibold)]", rowText)}>
           {span.name}
         </span>
         <span
           className={cn(
-            "shrink-0",
+            "max-w-[42%] break-words text-end",
             metaText,
             status === "error" ? "text-[var(--hui-color-foreground-danger-primary)]" : "text-[var(--hui-color-foreground-base-secondary)]"
           )}
         >
           {labels.kinds[kind]} · {labels.statuses[status]}
         </span>
-        <Button variant="ghost" size="icon-sm" aria-label={labels.closeDetail} onClick={onClose} className="-me-1 shrink-0">
+        <Button variant="ghost" size="icon-sm" aria-label={labels.closeDetail} onClick={onClose} className="shrink-0">
           <XIcon aria-hidden="true" />
         </Button>
       </div>
@@ -769,7 +777,7 @@ function TraceSpanDetail({
           <span className={cn("text-[var(--hui-color-foreground-danger-primary)]", metaText)}>{labels.error}</span>
           <pre
             className={cn(
-              "m-0 overflow-auto rounded-[var(--hui-radius-2)] bg-[var(--hui-color-background-danger-primary)] px-[var(--hui-space-4)] py-[var(--hui-space-3)] whitespace-pre-wrap break-words text-[var(--hui-color-foreground-base-primary)]",
+              "m-0 overflow-auto rounded-[var(--hui-radius-2)] border border-[var(--hui-danger-5)] bg-[var(--hui-danger-2)] px-3 py-2.5 whitespace-pre-wrap break-words text-[var(--hui-color-foreground-danger-primary)]",
               monoText
             )}
           >

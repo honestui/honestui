@@ -17,7 +17,7 @@ export default function QueueDemo() {
   const [sent, setSent] = React.useState<string | null>(null)
 
   return (
-    <div className="flex w-full max-w-lg min-w-0 flex-col gap-[var(--hui-space-4)]">
+    <div className="flex w-full max-w-xl min-w-0 flex-col gap-[var(--hui-space-4)]">
       <Queue
         items={items}
         onSendNow={(id) => {
@@ -38,7 +38,7 @@ export default function QueueDemo() {
       />
       <p
         aria-live="polite"
-        className="m-0 min-h-5 px-[var(--hui-space-2)] text-[var(--hui-color-foreground-base-secondary)] [font-size:var(--hui-font-size-small)] [line-height:var(--hui-line-height-small)]"
+        className="m-0 px-1 empty:hidden text-[var(--hui-color-foreground-base-secondary)] [font-size:var(--hui-font-size-small)] [line-height:var(--hui-line-height-small)]"
       >
         {sent ? <>Sent: {sent}</> : items.length === 0 ? "The queue is empty." : null}
       </p>

@@ -148,35 +148,35 @@ export function dataGridFilterFn<TData>(
   return true
 }
 
+/** Move into the target slot, leaving fixed and responsive-hidden columns in place. */
 export function moveDataGridColumn(
   order: string[],
   sourceId: string,
   targetId: string,
+  movableIds: readonly string[] = order,
 ) {
   if (sourceId === targetId) return order
-  const next = order.filter((id) => id !== sourceId)
-  const targetIndex = next.indexOf(targetId)
-  if (targetIndex === -1) return order
-  next.splice(targetIndex, 0, sourceId)
-  return next
+  const allowed = new Set(movableIds)
+  const movable = order.filter((id) => allowed.has(id))
+  const from = movable.indexOf(sourceId)
+  const to = movable.indexOf(targetId)
+  if (from === -1 || to === -1) return order
+  movable.splice(from, 1)
+  movable.splice(to, 0, sourceId)
+  let index = 0
+  return order.map((id) => allowed.has(id) ? movable[index++] : id)
 }
 
 export function getDataGridPageItems(currentPage: number, pageCount: number) {
-  const visiblePages = new Set([
-    0,
-    pageCount - 1,
-    currentPage - 1,
-    currentPage,
-    currentPage + 1,
-  ])
+  // Server-side pagination can span millions of pages. Only visit visible links.
+  const pages = new Set([0, currentPage - 1, currentPage, currentPage + 1, pageCount - 1])
   const items: Array<{ type: "page"; page: number } | { type: "ellipsis" }> = []
-
-  for (let page = 0; page < pageCount; page++) {
-    if (visiblePages.has(page)) {
-      items.push({ type: "page", page })
-    } else if (items.at(-1)?.type !== "ellipsis") {
-      items.push({ type: "ellipsis" })
-    }
+  let previous = -1
+  for (const page of [...pages].sort((a, b) => a - b)) {
+    if (page < 0 || page >= pageCount) continue
+    if (page > previous + 1) items.push({ type: "ellipsis" })
+    items.push({ type: "page", page })
+    previous = page
   }
 
   return items

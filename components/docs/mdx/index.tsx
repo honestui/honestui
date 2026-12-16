@@ -17,6 +17,7 @@ import { H1, H2, H3, H4, H5, H6 } from "./components/headings";
 import { ComponentSource } from "../component/component-source";
 import { Description, P, Strong } from "./components/text";
 import { ShowcaseGrid } from "./components/showcase-grid";
+import { GalleryFinder } from "../ai/generative-gallery/gallery-finder";
 import { GenerativeSample } from "../ai/generative-gallery/generative-sample";
 import { BlockGallery } from "../marketing/block-gallery";
 import { BlockPreview } from "../marketing/block-preview";
@@ -150,6 +151,7 @@ export const mdxComponents: MDXComponents = {
   AnatomyItem,
   ShowcaseGrid,
   GenerativeSample,
+  GalleryFinder,
   ExamplesGrid,
   BlockGallery,
   BlockPreview,

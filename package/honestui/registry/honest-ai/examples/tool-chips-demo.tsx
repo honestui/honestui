@@ -69,7 +69,7 @@ const sampleChanges: FileChange[] = [
 
 export default function ToolChipsDemo() {
   return (
-    <div className="w-full max-w-sm min-w-0">
+    <div className="w-full max-w-lg min-w-0">
       <ToolChips summary="3 tool calls" calls={sampleCalls} changes={sampleChanges} />
     </div>
   )

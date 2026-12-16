@@ -37,8 +37,8 @@ const patterns: Record<
     animationName?: string
   }
 > = {
-  drive: { delays: waveDelays, durationMs: 650, isRound: false },
-  dots: { delays: waveDelays, durationMs: 650, isRound: true },
+  drive: { delays: waveDelays, durationMs: 1000, isRound: false },
+  dots: { delays: waveDelays, durationMs: 1000, isRound: true },
   orbit: { delays: orbitDelays, durationMs: 950, isRound: false },
   diagonal: {
     delays: Array.from({ length: 9 }, (_, index) =>
@@ -68,7 +68,7 @@ const patterns: Record<
 }
 
 const gridStyles = `
-@keyframes hui-loading-cell{0%,100%{opacity:.15}40%{opacity:1}}
+@keyframes hui-loading-cell{0%,100%{opacity:.2;transform:scale(.74)}42%{opacity:1;transform:scale(1)}}
 @keyframes hui-loading-pulse{0%,70%,100%{opacity:.25;transform:scale(.85)}35%{opacity:1;transform:scale(1)}}
 @media(prefers-reduced-motion:reduce){.hui-loading-cell{animation:none!important;transform:none!important}.hui-loading-cell[data-lit]{opacity:.7!important}}
 @media(forced-colors:active){.hui-loading-cell{background:CanvasText}}
@@ -125,7 +125,7 @@ function LoadingState({
       data-hui-ai=""
       data-slot="loading-state"
       className={cn(
-        "flex w-fit max-w-full items-center gap-[var(--hui-space-3)] [font-size:var(--hui-font-size-regular)] [letter-spacing:var(--hui-letter-spacing-regular)] [line-height:var(--hui-line-height-regular)]",
+        "flex w-fit max-w-full items-center gap-2.5 text-[var(--hui-color-foreground-base-primary)] [font-size:15px] [letter-spacing:-0.016em] [line-height:22px]",
         className
       )}
       {...props}
@@ -147,7 +147,7 @@ function LoadingState({
             data-lit={delay === null ? undefined : ""}
             className={cn(
               "hui-loading-cell size-[var(--hui-space-2)] bg-[var(--hui-accent-11)]",
-              isRound ? "rounded-full" : "rounded-[1px]"
+              isRound ? "rounded-full" : "rounded-[1.5px]"
             )}
             style={{
               opacity: delay === null ? 0.12 : 0.4,
@@ -175,7 +175,7 @@ function LoadingState({
           // The server and the browser read the clock at different moments.
           suppressHydrationWarning
           data-slot="loading-state-elapsed"
-          className="shrink-0 rounded-full bg-[var(--hui-color-background-neutral-primary)] px-2 py-0.5 text-[var(--hui-color-foreground-base-secondary)] [font-size:var(--hui-font-size-small)] [letter-spacing:var(--hui-letter-spacing-small)] [line-height:var(--hui-line-height-small)]"
+          className="shrink-0 border-s border-[var(--hui-color-border-base-secondary)] ps-2.5 text-[var(--hui-color-foreground-base-secondary)] tabular-nums [font-size:13px] [letter-spacing:-0.006em] [line-height:18px]"
         >
           {/* Tabular figures on the digits only; the tabular feature would space the units too. */}
           {elapsed.split(/(\d+)/).map((part, i) =>

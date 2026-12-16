@@ -51,18 +51,15 @@ export const defaultSidebarNavLabels: SidebarNavLabels = {
 const rowText =
   "[font-size:var(--hui-font-size-regular)] [letter-spacing:var(--hui-letter-spacing-regular)] [line-height:var(--hui-line-height-regular)]"
 
-// Every row carries a transparent hairline, so the open chat's edge adds no shift.
 const row =
-  "flex min-h-[var(--hui-space-9)] w-full min-w-0 cursor-pointer items-center gap-[var(--hui-space-3)] rounded-[var(--hui-radius-2)] border-[length:var(--hui-border-width-surface)] border-transparent bg-transparent px-[var(--hui-space-3)] text-start text-[var(--hui-color-foreground-base-primary)] outline-none motion-safe:[transition:var(--hui-transition-interactive)] hover:bg-[var(--hui-color-background-base-primary-hover)] focus-visible:[outline:var(--hui-focus-ring)] [&_svg]:size-4 [&_svg]:shrink-0"
+  "flex min-h-9 w-full min-w-0 cursor-pointer items-center gap-2.5 rounded-[var(--hui-radius-2)] border-0 bg-transparent px-2.5 text-start text-[var(--hui-color-foreground-base-primary)] outline-none motion-safe:[transition:var(--hui-transition-interactive)] hover:bg-[var(--hui-color-background-base-primary-hover)] focus-visible:[outline:var(--hui-focus-ring)] [&_svg]:size-[17px] [&_svg]:shrink-0"
 
-// The current page is a filled destination; the open chat is a panel row
-// with its own edge. Both can be current at once, so they must not look
-// alike. The edge keeps the panel row visible in light, where the panel is
-// only a step lighter than the sidebar; in dark it stays quieter than the page.
+// An active destination and a selected thread can coexist. Reserve the
+// accent for navigation and use a neutral inset for the current chat.
 const currentPage =
-  "aria-[current=page]:bg-[var(--hui-accent-3)] aria-[current=page]:text-[var(--hui-accent-11)] aria-[current=page]:[font-weight:var(--hui-font-weight-semibold)]"
+  "aria-[current=page]:text-[var(--hui-accent-11)] aria-[current=page]:[font-weight:var(--hui-font-weight-semibold)]"
 const currentThread =
-  "aria-[current=true]:border-[var(--hui-color-border-base-secondary)] aria-[current=true]:bg-[var(--hui-color-background-panel,var(--hui-color-background-base-primary))] aria-[current=true]:shadow-[var(--hui-shadow-feather)] aria-[current=true]:hover:bg-[var(--hui-color-background-panel,var(--hui-color-background-base-primary))]"
+  "aria-[current=true]:bg-[var(--hui-neutral-4)] aria-[current=true]:[font-weight:var(--hui-font-weight-medium)] aria-[current=true]:hover:bg-[var(--hui-neutral-4)]"
 
 /** Names an icon-only rail row for sighted pointer users, as aria-label does for screen readers. */
 function RailTooltip({
@@ -150,14 +147,14 @@ function SidebarNav({
       data-slot="sidebar-nav"
       data-collapsed={isCollapsed ? "" : undefined}
       className={cn(
-        "flex h-full min-h-0 shrink-0 flex-col gap-[var(--hui-space-3)] border-e-[length:var(--hui-border-width-surface)] border-[var(--hui-color-border-base-primary)] bg-[var(--hui-color-background-base-secondary)] p-[var(--hui-space-3)] text-[var(--hui-color-foreground-base-primary)] motion-safe:transition-[width] motion-safe:duration-200",
+        "flex h-full min-h-0 shrink-0 flex-col gap-3 border-e border-[var(--hui-color-border-base-primary)] bg-[var(--hui-color-background-base-secondary)] p-2.5 text-[var(--hui-color-foreground-base-primary)] motion-safe:transition-[width] motion-safe:duration-200",
         rowText,
-        isCollapsed ? "w-[calc(var(--hui-space-9)+var(--hui-space-3)*2)]" : "w-60",
+        isCollapsed ? "w-[58px]" : "w-60",
         className
       )}
       {...props}
     >
-      <div className="flex min-w-0 items-center gap-[var(--hui-space-2)]">
+      <div className="flex min-w-0 items-center gap-1 ps-0.5">
         {!isCollapsed && header && <div className="min-w-0 flex-1 truncate">{header}</div>}
         <Button
           variant="ghost"
@@ -177,7 +174,7 @@ function SidebarNav({
             <RailTooltip label={labels.newChat} collapsed={isCollapsed}>
               <button
                 type="button"
-                className={row}
+                className={cn(row, !isCollapsed && "border border-[var(--hui-color-border-base-secondary)] bg-[var(--hui-color-background-panel,var(--hui-color-background-base-primary))] [font-weight:var(--hui-font-weight-medium)] shadow-[var(--hui-shadow-feather)]")}
                 aria-label={isCollapsed ? labels.newChat : undefined}
                 onClick={onNewChat}
               >
@@ -204,7 +201,7 @@ function SidebarNav({
                   <>
                     <span className="min-w-0 flex-1 truncate">{item.label}</span>
                     {item.badge && (
-                      <span className="shrink-0 tabular-nums text-[var(--hui-color-foreground-base-secondary)] [font-size:var(--hui-font-size-small)] [font-weight:var(--hui-font-weight-regular)]">
+                      <span className="shrink-0 rounded-[var(--hui-radius-1)] bg-[var(--hui-neutral-3)] px-1.5 text-[var(--hui-color-foreground-base-secondary)] tabular-nums [font-size:var(--hui-font-size-small)] [line-height:18px]">
                         {item.badge}
                       </span>
                     )}
@@ -218,17 +215,17 @@ function SidebarNav({
 
       {/* The rail has no room for titles, so the thread list is left out when collapsed. */}
       {!isCollapsed && (
-        <div className="flex min-h-0 flex-1 flex-col gap-[var(--hui-space-2)]">
+        <div className="flex min-h-0 flex-1 flex-col gap-1.5">
           <p
             id={threadsId}
-            className="m-0 px-[var(--hui-space-3)] text-[var(--hui-color-foreground-base-secondary)] [font-size:var(--hui-font-size-small)] [font-weight:var(--hui-font-weight-medium)] [letter-spacing:var(--hui-letter-spacing-small)] [line-height:var(--hui-line-height-small)]"
+            className="m-0 px-2.5 text-[var(--hui-color-foreground-base-secondary)] [font-weight:var(--hui-font-weight-medium)] [font-size:13px] [letter-spacing:-0.006em] [line-height:18px]"
           >
             {labels.threads}
           </p>
           {threads.length > 0 && (
             // A filled field, quieter than a bordered one at rest. On focus it
             // takes the Honest UI field surface, accent edge, and halo.
-            <label className="flex min-h-[var(--hui-space-9)] cursor-text items-center gap-[var(--hui-space-3)] rounded-[var(--hui-radius-2)] border-[length:var(--hui-border-width-surface)] border-transparent bg-[var(--hui-color-background-neutral-primary)] px-[var(--hui-field-padding-inline,var(--hui-space-3))] motion-safe:[transition:var(--hui-transition-interactive)] not-focus-within:hover:bg-[var(--hui-color-background-neutral-secondary)] focus-within:border-[var(--hui-color-border-accent-emphasis)] focus-within:bg-[var(--hui-color-background-field,var(--hui-color-background-base-primary))] focus-within:shadow-[var(--hui-focus-ring-field)]">
+            <label className="flex min-h-9 cursor-text items-center gap-[var(--hui-space-3)] rounded-[var(--hui-radius-2)] border border-[var(--hui-color-border-base-secondary)] bg-[var(--hui-color-background-panel,var(--hui-color-background-base-primary))] px-2.5 motion-safe:[transition:var(--hui-transition-interactive)] not-focus-within:hover:border-[var(--hui-color-border-base-tertiary)] focus-within:border-[var(--hui-color-border-accent-emphasis)] focus-within:bg-[var(--hui-color-background-field,var(--hui-color-background-base-primary))] focus-within:shadow-[var(--hui-focus-ring-field)]">
               <SearchIcon
                 aria-hidden="true"
                 className="size-4 shrink-0 text-[var(--hui-color-foreground-base-secondary)]"
@@ -241,7 +238,8 @@ function SidebarNav({
                 placeholder={labels.searchPlaceholder}
                 className={cn(
                   "min-w-0 flex-1 border-0 bg-transparent text-[var(--hui-color-foreground-base-primary)] outline-none placeholder:text-[var(--hui-color-foreground-base-secondary)] [&::-webkit-search-cancel-button]:appearance-none [&::-webkit-search-decoration]:appearance-none",
-                  rowText
+                  rowText,
+                "[font-size:max(var(--hui-entry-min-size,0px),var(--hui-font-size-regular))]"
                 )}
               />
             </label>

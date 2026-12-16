@@ -8,6 +8,7 @@ import {
   CircleX as CircleXIcon,
   Diff as DiffIcon,
   Equal as EqualIcon,
+  Pin as PinIcon,
   ThumbsUp as ThumbsUpIcon,
 } from "honestui/icons"
 
@@ -219,7 +220,7 @@ export type EvalCompareProps = Omit<React.ComponentProps<"div">, "children"> & {
 const regularText =
   "[font-size:var(--hui-font-size-regular)] [letter-spacing:var(--hui-letter-spacing-regular)] [line-height:var(--hui-line-height-regular)]"
 const metaText =
-  "[font-size:var(--hui-font-size-small)] [letter-spacing:var(--hui-letter-spacing-small)] [line-height:var(--hui-line-height-small)]"
+  "[font-size:13px] [letter-spacing:-0.006em] [line-height:18px]"
 const secondary = "text-[var(--hui-color-foreground-base-secondary)]"
 const hairline = "border-[var(--hui-color-border-base-primary)]"
 
@@ -308,7 +309,6 @@ function EvalCompare({
   }, [diff, baseline, candidates])
 
   const showCases = caseCount !== undefined && caseCount > 1 && onCaseChange && caseIndex !== undefined
-  const hasAssertions = candidates.some((candidate) => candidate.assertions?.length)
   const columns = Math.min(Math.max(candidates.length, 1), 4)
 
   return (
@@ -319,8 +319,7 @@ function EvalCompare({
       data-hui-ai=""
       data-slot="eval-compare"
       className={cn(
-        "@container w-full min-w-0 overflow-hidden rounded-[var(--hui-radius-4)] border-[0.5px] bg-[var(--hui-color-background-panel,var(--hui-color-background-base-primary))] text-[var(--hui-color-foreground-base-primary)] shadow-[var(--hui-shadow-soft)]",
-        hairline,
+        "@container w-full min-w-0 overflow-hidden text-[var(--hui-color-foreground-base-primary)] rounded-[var(--hui-radius-4)] border border-[var(--hui-color-border-base-secondary)] bg-[var(--hui-color-background-panel,var(--hui-color-background-base-primary))] shadow-[var(--hui-shadow-feather)]",
         regularText,
         className
       )}
@@ -329,17 +328,17 @@ function EvalCompare({
       {/* Prompt, case switcher, and diff toggle. */}
       <div
         data-slot="eval-compare-header"
-        className={cn("flex flex-col gap-[var(--hui-space-3)] border-b-[0.5px] px-[var(--hui-space-5)] py-[var(--hui-space-4)]", hairline)}
+        className={cn("flex flex-col gap-3 border-b p-4", hairline)}
       >
         <div className="flex min-w-0 flex-wrap items-center gap-x-[var(--hui-space-4)] gap-y-[var(--hui-space-2)]">
           <span
             id={regionId}
-            className={cn("me-auto [font-weight:var(--hui-font-weight-medium)]", secondary, metaText)}
+            className="me-auto [font-size:16px] [letter-spacing:-0.02em] [font-weight:var(--hui-font-weight-semibold)] [line-height:1.375]"
           >
             {labels.prompt}
           </span>
           {showCases && (
-            <div data-slot="eval-compare-cases" className="flex items-center gap-[var(--hui-space-1)]">
+            <div data-slot="eval-compare-cases" className="flex items-center gap-1">
               <Button
                 variant="ghost"
                 size="icon-sm"
@@ -369,7 +368,7 @@ function EvalCompare({
               data-slot="eval-compare-diff-toggle"
               pressed={diff}
               onPressedChange={setDiff}
-              className={metaText}
+              className={cn("gap-1.5 rounded-[var(--hui-radius-2)] border border-[var(--hui-color-border-base-secondary)] px-2.5 shadow-none", metaText)}
             >
               <DiffIcon aria-hidden="true" className="size-3.5" />
               {labels.showDiff}
@@ -377,7 +376,7 @@ function EvalCompare({
           )}
         </div>
         {prompt !== undefined && (
-          <div aria-labelledby={regionId} role="group" className="m-0 min-w-0 whitespace-pre-wrap break-words">
+          <div aria-labelledby={regionId} role="group" className="m-0 min-w-0 whitespace-pre-wrap text-pretty break-words [font-size:15px] [letter-spacing:-0.012em] [line-height:1.55]">
             {prompt}
           </div>
         )}
@@ -385,21 +384,30 @@ function EvalCompare({
           <div
             data-slot="eval-compare-expected"
             className={cn(
-              "flex min-w-0 gap-[var(--hui-space-3)] rounded-[var(--hui-radius-2)] bg-[var(--hui-color-background-base-secondary)] px-[var(--hui-space-4)] py-[var(--hui-space-3)]",
+              "flex min-w-0 flex-col gap-x-3 gap-y-1 rounded-[var(--hui-radius-3)] bg-[var(--hui-color-background-base-secondary)] px-3 py-2.5 @min-[25rem]:flex-row",
               metaText
             )}
           >
-            <span className={cn("shrink-0 [font-weight:var(--hui-font-weight-medium)]", secondary)}>{labels.expected}</span>
-            <span className="min-w-0 whitespace-pre-wrap break-words">{expected}</span>
+            <span className={"shrink-0 [font-weight:var(--hui-font-weight-semibold)]"}>{labels.expected}</span>
+            <span className="min-w-0 whitespace-pre-wrap break-words text-[var(--hui-color-foreground-base-secondary)]">{expected}</span>
           </div>
         )}
       </div>
 
       {/* One column per candidate. Rows line up across columns through subgrid. */}
+      {metrics && metrics.length > 0 && (
+        <EvalScorecard candidates={candidates} metrics={metrics} labels={labels} />
+      )}
+
+      {/* Align the headings, outputs, checks and voting controls across columns. */}
       <div
         data-slot="eval-compare-columns"
-        style={{ "--eval-columns": columns } as React.CSSProperties}
-        className="grid grid-cols-1 @lg:grid-cols-[repeat(var(--eval-columns),minmax(11rem,1fr))] @lg:overflow-x-auto"
+        className={cn(
+          "grid grid-cols-1",
+          columns === 2 && "@min-[30rem]:grid-cols-2",
+          columns === 3 && "@min-[35rem]:grid-cols-3",
+          columns === 4 && "@min-[47rem]:grid-cols-4"
+        )}
       >
         {candidates.map((candidate, index) => {
           const isBaseline = diff && candidate.id === baseline?.id
@@ -414,26 +422,29 @@ function EvalCompare({
               data-baseline={isBaseline || undefined}
               data-preferred={isPreferred || undefined}
               className={cn(
-                "row-span-4 grid min-w-0 grid-rows-subgrid gap-0 border-b-[0.5px] last:border-b-0 @lg:border-b-0 @lg:border-e-[0.5px] @lg:last:border-e-0",
+                "row-span-4 grid grid-cols-[minmax(0,1fr)] min-w-0 grid-rows-subgrid gap-0 border-b last:border-b-0",
+              columns === 2 && "@min-[30rem]:not-last:border-e @min-[30rem]:border-b-0",
+                columns === 3 && "@min-[35rem]:not-last:border-e @min-[35rem]:border-b-0",
+                columns === 4 && "@min-[47rem]:not-last:border-e @min-[47rem]:border-b-0",
                 hairline,
-                isPreferred && "bg-[var(--hui-color-background-base-secondary)]"
+                isPreferred && "bg-[var(--hui-accent-2)]"
               )}
             >
-              <header className="flex min-w-0 items-start gap-[var(--hui-space-3)] px-[var(--hui-space-5)] pt-[var(--hui-space-4)]">
-                <div className="min-w-0 flex-1">
+              <header className="@container/candidate col-span-full flex min-w-0 flex-wrap items-start gap-2 px-4 pt-4">
+                <div className="min-w-0 flex-1 basis-16">
                   <p
                     id={`${regionId}-${index}`}
-                    className="m-0 truncate [font-weight:var(--hui-font-weight-semibold)]"
+                    className="m-0 text-pretty break-words [font-size:15px] [font-weight:var(--hui-font-weight-semibold)] [letter-spacing:-0.018em]"
                   >
                     {candidate.label}
                   </p>
-                  {candidate.meta && <p className={cn("m-0 truncate", secondary, metaText)}>{candidate.meta}</p>}
+                  {candidate.meta && <p className={cn("m-0 mt-0.5 text-pretty break-words", secondary, metaText)}>{candidate.meta}</p>}
                 </div>
                 {isBaseline ? (
                   <span
                     data-slot="eval-compare-baseline"
                     className={cn(
-                      "shrink-0 rounded-[var(--hui-radius-1)] border-[0.5px] px-[var(--hui-space-2)] [font-weight:var(--hui-font-weight-medium)]",
+                      "max-w-full break-words rounded-[var(--hui-radius-1)] border bg-[var(--hui-color-background-base-secondary)] px-2 py-0.5 [font-weight:var(--hui-font-weight-medium)]",
                       hairline,
                       secondary,
                       metaText
@@ -443,17 +454,22 @@ function EvalCompare({
                   </span>
                 ) : diff ? (
                   <Button
-                    variant="link"
+                    variant="ghost"
                     size="xs"
-                    className={cn("h-auto shrink-0 px-0", secondary, metaText)}
+                    className={cn("min-h-7 max-w-full gap-1.5 px-2 whitespace-normal", secondary, metaText)}
+                    title={labels.useAsBaseline(candidate.label)}
                     onClick={() => setBaseline(candidate.id)}
                   >
-                    {labels.useAsBaseline(candidate.label)}
+                    <PinIcon aria-hidden="true" className="size-3.5" />
+                    <span className="sr-only @min-[25rem]/candidate:not-sr-only">{labels.useAsBaseline(candidate.label)}</span>
                   </Button>
                 ) : null}
               </header>
 
-              <div data-slot="eval-compare-output" className="min-w-0 px-[var(--hui-space-5)] py-[var(--hui-space-4)]">
+              <div
+                data-slot="eval-compare-output"
+                className="min-w-0 px-4 py-3 text-pretty [overflow-wrap:anywhere] [line-height:1.55]"
+              >
                 {parts ? (
                   <>
                     <p className="m-0 whitespace-pre-wrap break-words">
@@ -464,7 +480,7 @@ function EvalCompare({
                           <ins
                             key={partIndex}
                             title={labels.added}
-                            className="rounded-[3px] bg-[var(--hui-color-background-success-primary)] text-[var(--hui-color-foreground-success-primary-hover)] no-underline [box-decoration-break:clone]"
+                            className="rounded-[3px] px-0.5 [del+&]:ms-1 bg-[var(--hui-color-background-success-primary)] text-[var(--hui-color-foreground-success-primary-hover)] no-underline [box-decoration-break:clone]"
                           >
                             {part.text}
                           </ins>
@@ -472,7 +488,7 @@ function EvalCompare({
                           <del
                             key={partIndex}
                             title={labels.removed}
-                            className="text-[var(--hui-color-foreground-danger-primary)] decoration-[var(--hui-color-foreground-danger-primary)]"
+                            className="rounded-[3px] bg-[var(--hui-danger-2)] text-[var(--hui-color-foreground-danger-primary)] decoration-[var(--hui-color-foreground-danger-primary)]"
                           >
                             {part.text}
                           </del>
@@ -490,17 +506,17 @@ function EvalCompare({
                 )}
               </div>
 
-              <div className="min-w-0 px-[var(--hui-space-5)]">
-                {hasAssertions && candidate.assertions?.length ? (
-                  <div data-slot="eval-compare-checks" className={cn("border-t-[0.5px] py-[var(--hui-space-3)]", hairline)}>
-                    <p className={cn("m-0 mb-[var(--hui-space-2)] tabular-nums", secondary, metaText)}>
+              <div className="min-w-0 px-4">
+                {candidate.assertions?.length ? (
+                  <div data-slot="eval-compare-checks" className={cn("border-t py-3", hairline)}>
+                    <p className={cn("m-0 mb-2 text-pretty tabular-nums [font-weight:var(--hui-font-weight-medium)]", secondary, metaText)}>
                       {labels.checks(passedCount, candidate.assertions.length)}
                     </p>
-                    <ul className="m-0 flex list-none flex-col gap-[var(--hui-space-2)] p-0">
+                    <ul className="m-0 flex list-none flex-col gap-1.5 p-0">
                       {candidate.assertions.map((assertion, assertionIndex) => (
-                        <li key={assertionIndex} className={cn("flex min-w-0 items-start gap-[var(--hui-space-2)]", metaText)}>
+                        <li key={assertionIndex} className={cn("flex min-w-0 items-start gap-1.5", metaText)}>
                           {assertion.passed ? (
-                            <CheckIcon aria-hidden="true" className="mt-[2px] size-3.5 shrink-0 text-[var(--hui-color-foreground-base-tertiary)]" />
+                            <CheckIcon aria-hidden="true" className="mt-0.5 size-3.5 shrink-0 text-[var(--hui-color-foreground-success-primary)]" />
                           ) : (
                             <CircleXIcon aria-hidden="true" className="mt-[2px] size-3.5 shrink-0 text-[var(--hui-color-foreground-danger-primary)]" />
                           )}
@@ -518,11 +534,11 @@ function EvalCompare({
                 ) : null}
               </div>
 
-              <div className="flex min-w-0 items-end px-[var(--hui-space-5)] pb-[var(--hui-space-4)]">
+              <div className={cn("col-span-full flex min-w-0 items-end px-4", onVote && "pb-4")}>
                 {onVote && (
                   <Button
-                    variant={isPreferred ? "secondary" : "outline"}
-                    size="xs"
+                    variant={isPreferred ? "default" : "outline"}
+                    size="sm"
                     data-slot="eval-compare-prefer"
                     aria-pressed={isPreferred}
                     onClick={() => castVote(isPreferred ? null : candidate.id)}
@@ -538,21 +554,17 @@ function EvalCompare({
         })}
       </div>
 
-      {metrics && metrics.length > 0 && (
-        <EvalScorecard candidates={candidates} metrics={metrics} labels={labels} />
-      )}
-
       {onVote && (
         <div
           data-slot="eval-compare-footer"
-          className={cn("flex items-center justify-end gap-[var(--hui-space-3)] border-t-[0.5px] px-[var(--hui-space-5)] py-[var(--hui-space-3)]", hairline)}
+          className={cn("flex flex-wrap items-center justify-end gap-2 border-t bg-[var(--hui-color-background-base-secondary)] px-4 py-3", hairline)}
         >
           <span aria-live="polite" className={cn("me-auto", secondary, metaText)}>
             {announcement}
           </span>
           <Button
             variant={vote === "tie" ? "secondary" : "ghost"}
-            size="xs"
+            size="sm"
             data-slot="eval-compare-tie"
             aria-pressed={vote === "tie"}
             onClick={() => castVote(vote === "tie" ? null : "tie")}
@@ -595,17 +607,17 @@ function EvalScorecard({
       tabIndex={scrollable ? 0 : undefined}
       data-slot="eval-compare-scorecard"
       className={cn(
-        "relative overflow-x-auto border-t-[0.5px] focus-visible:[outline:var(--hui-focus-ring)] focus-visible:outline-offset-[var(--hui-focus-ring-offset-inset)]",
+        "relative overflow-x-auto border-b focus-visible:[outline:var(--hui-focus-ring)] focus-visible:outline-offset-[var(--hui-focus-ring-offset-inset)]",
         hairline
       )}
     >
       <table className={cn("w-full border-collapse tabular-nums", metaText)}>
         <caption className="sr-only">{labels.scorecard}</caption>
-        <thead>
+        <thead className="bg-[var(--hui-color-background-base-secondary)]">
           <tr className={cn("border-b-[0.5px]", hairline)}>
             <th
               scope="col"
-              className={cn("sticky start-0 z-10 bg-[var(--hui-color-background-base-primary)] py-[var(--hui-space-3)] ps-[var(--hui-space-5)] pe-[var(--hui-space-4)] text-start [font-weight:var(--hui-font-weight-medium)]", secondary)}
+              className={cn("sticky start-0 z-10 bg-[var(--hui-color-background-base-secondary)] py-2.5 ps-[var(--hui-space-5)] pe-[var(--hui-space-4)] text-start [font-weight:var(--hui-font-weight-semibold)]", secondary)}
             >
               {labels.scorecard}
             </th>
@@ -613,7 +625,7 @@ function EvalScorecard({
               <th
                 key={candidate.id}
                 scope="col"
-                className={cn("px-[var(--hui-space-4)] py-[var(--hui-space-3)] text-end [font-weight:var(--hui-font-weight-medium)] last:pe-[var(--hui-space-5)]", secondary)}
+                className={cn("px-3 py-2.5 text-end whitespace-nowrap [font-weight:var(--hui-font-weight-semibold)] last:pe-[var(--hui-space-5)]", secondary)}
               >
                 {candidate.label}
               </th>
@@ -639,8 +651,8 @@ function EvalScorecard({
                       key={candidate.id}
                       data-best={isBest || undefined}
                       className={cn(
-                        "px-[var(--hui-space-4)] py-[var(--hui-space-3)] text-end whitespace-nowrap last:pe-[var(--hui-space-5)]",
-                        isBest && "[font-weight:var(--hui-font-weight-medium)]"
+                        "px-3 py-2.5 text-end whitespace-nowrap last:pe-4",
+                        isBest && "[font-weight:var(--hui-font-weight-semibold)] text-[var(--hui-color-foreground-success-primary)]"
                       )}
                     >
                       {typeof value === "number" && Number.isFinite(value) ? (

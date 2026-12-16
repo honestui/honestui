@@ -42,6 +42,23 @@ describe("QueryManager refresh interval lifecycle", () => {
     expect(callTool.mock.calls.length).toBeGreaterThan(afterFirstTick);
   });
 
+  it("keeps loading visible through a StrictMode re-attach while a request is pending", async () => {
+    const callTool = vi.fn().mockResolvedValue({ ok: true });
+    const qm = createQueryManager({ callTool });
+
+    qm.evaluateQueries([node("orders")]);
+    qm.dispose();
+    qm.activate();
+    qm.evaluateQueries([node("orders")]);
+
+    expect(qm.getSnapshot().__honestai_loading).toEqual(["orders"]);
+    expect(callTool).toHaveBeenCalledTimes(1);
+    await flushMicrotasks();
+    expect(qm.getSnapshot().__honestai_loading).toEqual([]);
+    expect(qm.getResult("orders")).toEqual({ ok: true });
+    qm.dispose();
+  });
+
   it("re-creates the refresh timer after dispose() + re-evaluate (StrictMode re-attach)", async () => {
     const callTool = vi.fn().mockResolvedValue({ ok: true });
     const qm = createQueryManager({ callTool } as ToolProvider);

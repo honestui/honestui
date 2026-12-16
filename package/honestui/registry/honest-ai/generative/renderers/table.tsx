@@ -7,12 +7,13 @@ import { Input } from "@/registry/default/ui/input";
 import { RecordsTable, type RecordsTableSort } from "@/registry/honest-ai/ai/records-table";
 import { useIsStreaming, useTriggerAction, type ActionPlan } from "../runtime/react";
 import { BlockActions } from "./block-actions";
-import { ChatBusyContext } from "./shared";
 import { composerNear, readyComposerNear, replyBegan, setPending } from "./artifact";
 import { ChatContext } from "../runtime/headless/store/ChatContext";
 import { DetailedViewContext } from "../runtime/headless/store/DetailedViewContext";
 import {
+  ChatBusyContext,
   array,
+  generatedTitle,
   groupDigits,
   isIdentifierLabel,
   looksLikeYears,
@@ -312,10 +313,13 @@ export function GeneratedTable({
   const table = (rows: number[], choosing = false, toolbar?: React.ReactNode) => (
     <RecordsTable
       label={label}
+      // Give words their natural minimum width. A long ID can still scroll
+      // inside the table without widening the conversation.
+      className="[&_td]:[overflow-wrap:break-word]! @max-[24rem]/records:[&_td]:text-[13px] @max-[24rem]/records:[&_td]:px-2! @max-[24rem]/records:[&_th]:px-2! @max-[24rem]/records:[&_th_button]:gap-0.5 @max-[20rem]/records:[&_td]:px-1.5! @max-[20rem]/records:[&_th]:px-1.5!"
       // While rows arrive the toolbar has nothing to offer, so no empty band shows.
       toolbar={
         streaming
-          ? title && <p className="m-0 text-sm font-medium text-[var(--hui-color-foreground-base-primary)]">{title}</p>
+          ? title && <p className={generatedTitle}>{title}</p>
           : toolbar
       }
       columns={[
@@ -406,12 +410,12 @@ export function GeneratedTable({
     // right. Where a filter would crowd the title, the controls take a row of
     // their own beneath it: the filter stretching from the start, the buttons
     // at the end.
-    <div className="@container flex min-h-8 flex-wrap items-center gap-x-3 gap-y-2">
+    <div className="@container/toolbar flex min-h-8 flex-wrap items-center gap-x-3 gap-y-2.5">
       {title ? (
         <p className="m-0 min-w-0 text-sm font-medium text-[var(--hui-color-foreground-base-primary)]">
           {title}
           {!streaming && (
-            <span className="ms-2 text-[13px] font-normal tabular-nums text-muted-foreground">
+            <span className="ms-2 inline-block rounded-[var(--hui-radius-1)] bg-[var(--hui-color-background-neutral-primary)] px-1.5 align-middle text-xs leading-5 font-medium tracking-normal whitespace-nowrap text-[var(--hui-color-foreground-base-secondary)] tabular-nums">
               {rowCount}
             </span>
           )}
@@ -427,12 +431,12 @@ export function GeneratedTable({
         <div
           className={
             filterable
-              ? "flex w-full min-w-0 flex-wrap items-center gap-1 @2xl:ms-auto @2xl:w-auto"
+              ? "flex w-full min-w-0 flex-wrap items-center justify-between gap-1.5 @min-[44rem]/toolbar:ms-auto @min-[44rem]/toolbar:w-auto"
               : "ms-auto flex min-w-0 flex-wrap items-center justify-end gap-1"
           }
         >
           {filterable && (
-            <div className="relative min-w-36 flex-1 basis-full @md:me-1 @md:basis-auto @2xl:w-48 @2xl:flex-none">
+            <div className="relative min-w-0 flex-1 basis-full @min-[28rem]/toolbar:me-1 @min-[28rem]/toolbar:min-w-36 @min-[28rem]/toolbar:basis-auto @min-[44rem]/toolbar:w-48 @min-[44rem]/toolbar:flex-none">
               <label htmlFor={filterId} className="sr-only">
                 Filter {label}
               </label>
@@ -455,7 +459,7 @@ export function GeneratedTable({
           {actionable &&
             (selecting ? (
               <>
-                <Button size="sm" disabled={selected.size === 0 || (busy && !views)} onClick={ask}>
+                <Button size="sm" className="h-auto min-h-8 max-w-full py-1 text-start whitespace-normal" disabled={selected.size === 0 || (busy && !views)} onClick={ask}>
                   {selected.size === 0
                     ? "Choose rows to ask about"
                     : `Ask about ${selected.size} ${selected.size === 1 ? "row" : "rows"}${
@@ -481,7 +485,7 @@ export function GeneratedTable({
                 size="sm"
                 ref={askButton}
                 aria-label={`Ask about rows of ${label}`}
-                className="text-muted-foreground"
+                className="h-8 gap-1.5 px-2 text-[13px] text-[var(--hui-color-foreground-base-secondary)] hover:text-foreground [&_svg]:size-[15px]"
                 onClick={() => setSelecting(true)}
               >
                 <AskIcon aria-hidden="true" />
@@ -517,7 +521,7 @@ export function GeneratedTable({
       <p ref={note} role="status" className={attached ? "m-0 text-[13px] text-muted-foreground" : "sr-only"} />
       {/* Mounted with the filter, so a screen reader hears its first message. */}
       {filterable && (
-        <div className="flex flex-wrap items-baseline gap-x-2 text-[13px] tabular-nums text-muted-foreground">
+        <div className="flex flex-wrap items-baseline gap-x-2 text-[13px] tabular-nums text-muted-foreground [overflow-wrap:anywhere] has-[p:empty]:sr-only">
           <p role="status" className="m-0">
             {needle ? (order.length === 0 ? `No rows match “${query.trim()}”.` : `${order.length} of ${length} rows`) : ""}
           </p>

@@ -940,7 +940,7 @@ function ArtifactWithPanel({
       <InsideCardContext.Provider value>
         {draft !== null ? (
           <form
-            className="grid h-full min-h-0 grid-rows-[1fr_auto] gap-3"
+            className="mx-auto grid h-full min-h-0 w-full grid-rows-[minmax(9rem,1fr)_auto] gap-3"
             onSubmit={(event) => {
               event.preventDefault();
               // An empty artifact has nothing to keep, copy or send.
@@ -985,7 +985,7 @@ function ArtifactWithPanel({
                 tabIndex={0}
                 role="region"
                 aria-label={`Preview of ${title}`}
-                className="min-h-80 overflow-auto rounded-[var(--hui-radius-2)] border border-[var(--hui-color-border-base-primary)] p-4 outline-none focus-visible:[outline:var(--hui-focus-ring)]"
+                className="min-h-0 overflow-auto rounded-[var(--hui-radius-3)] border border-[var(--hui-color-border-base-primary)] px-4 py-3 outline-none focus-visible:[outline:var(--hui-focus-ring)]"
               >
                 <Markdown>
                   {source?.language !== undefined
@@ -996,27 +996,32 @@ function ArtifactWithPanel({
             )}
             {/* Hidden, not removed, while previewing, so its undo history stays. */}
             <div hidden={previewing} className="min-h-0">
-            <Textarea
-              ref={editor}
-              aria-label={`Edit ${title}`}
-              value={draft}
-              autoFocus
-              onChange={(event) => {
-                setDraft(event.target.value);
-                setDiscardArmed(false);
-              }}
-              onKeyDown={(event) => {
-                // Cmd or Ctrl+Enter saves, as in a chat composer.
-                if (event.key === "Enter" && (event.metaKey || event.ctrlKey)) {
-                  event.preventDefault();
-                  event.currentTarget.form?.requestSubmit();
-                  return;
-                }
-              }}
-              className="min-h-80 font-mono text-sm [&_textarea]:min-h-80"
-            />
+              <Textarea
+                ref={editor}
+                aria-label={`Edit ${title}`}
+                value={draft}
+                autoFocus
+                onChange={(event) => {
+                  setDraft(event.target.value);
+                  setDiscardArmed(false);
+                }}
+                onKeyDown={(event) => {
+                  // Cmd or Ctrl+Enter saves, as in a chat composer.
+                  if (event.key === "Enter" && (event.metaKey || event.ctrlKey)) {
+                    event.preventDefault();
+                    event.currentTarget.form?.requestSubmit();
+                    return;
+                  }
+                }}
+                className={cn(
+                  "block h-full min-h-0 resize-none rounded-[var(--hui-radius-3)] bg-[var(--hui-color-background-base-secondary)] p-4 [line-height:1.6]",
+                  source?.language
+                    ? "font-mono [font-size:max(13px,var(--hui-entry-min-size,0px))] tracking-normal"
+                    : "font-sans text-base tracking-[-0.01em]",
+                )}
+              />
             </div>
-            <div className="flex flex-wrap items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2 [&>button]:px-3">
               <Button
                 type="submit"
                 disabled={!draft.trim()}
@@ -1071,7 +1076,7 @@ function ArtifactWithPanel({
                   Restore original
                 </Button>
               )}
-              <span role="status" className="text-xs text-muted-foreground">
+              <span role="status" className="text-[13px] leading-[18px] text-muted-foreground empty:sr-only">
                 {discardArmed
                   ? "You have unsaved changes. Press Escape or Cancel again to discard them."
                   : !draft.trim()

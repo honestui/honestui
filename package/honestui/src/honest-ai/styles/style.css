@@ -351,3 +351,18 @@
     outline-color: CanvasText;
   }
 }
+
+/* AI surfaces share the theme's typeface and a slightly closer text setting.
+   Only adjust the default one-unit line icons. Explicit weights and the
+   geometry in charts, waveforms and illustrations should keep their own ink. */
+@layer base {
+  :where([data-hui-ai]) {
+    font-family: var(--hui-font-body);
+    --hui-letter-spacing-regular: -0.012em;
+    --hui-letter-spacing-large: -0.018em;
+  }
+
+  :where([data-hui-ai] svg[viewBox="0 0 24 24"][stroke="currentColor"][stroke-width="1"][fill="none"]) {
+    stroke-width: 1.65;
+  }
+}

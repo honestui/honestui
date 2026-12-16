@@ -40,7 +40,7 @@ export const defaultCheckpointLabels: CheckpointLabels = {
 }
 
 const metaText =
-  "[font-size:var(--hui-font-size-small)] [letter-spacing:var(--hui-letter-spacing-small)] [line-height:var(--hui-line-height-small)]"
+  "[font-size:13px] [letter-spacing:-0.006em] [line-height:18px]"
 const rowText =
   "[font-size:var(--hui-font-size-regular)] [letter-spacing:var(--hui-letter-spacing-regular)] [line-height:var(--hui-line-height-regular)]"
 
@@ -147,7 +147,7 @@ function RestoreControls({
       <span
         data-slot="checkpoint-restored"
         className={cn(
-          "inline-flex shrink-0 items-center gap-[var(--hui-space-2)] text-[var(--hui-color-foreground-base-secondary)]",
+          "inline-flex shrink-0 items-center gap-[var(--hui-space-2)] text-[var(--hui-color-foreground-success-primary)]",
           metaText
         )}
       >
@@ -177,7 +177,7 @@ function RestoreControls({
         role="group"
         aria-label={`${labels.restore}: ${name}`}
         data-slot="checkpoint-confirm"
-        className="ms-auto flex min-w-0 shrink-0 flex-wrap items-center justify-end gap-[var(--hui-space-2)]"
+        className="ms-auto flex min-w-0 max-w-full flex-wrap items-center justify-end gap-[var(--hui-space-2)]"
         onKeyDown={(event) => {
           if (event.key === "Escape") {
             event.stopPropagation()
@@ -188,10 +188,10 @@ function RestoreControls({
         <span className={cn("me-[var(--hui-space-2)] text-[var(--hui-color-foreground-base-secondary)]", metaText)}>
           {labels.confirm}
         </span>
-        <Button variant="ghost" size="xs" onClick={() => setConfirming(false)}>
+        <Button variant="ghost" size="sm" onClick={() => setConfirming(false)}>
           {labels.cancel}
         </Button>
-        <Button variant="secondary" size="xs" onClick={restore} data-slot="checkpoint-confirm-restore">
+        <Button size="sm" onClick={restore} data-slot="checkpoint-confirm-restore">
           {labels.confirmRestore}
         </Button>
       </div>
@@ -200,11 +200,11 @@ function RestoreControls({
 
   const restoreButton = (
     <Button
-      variant="ghost"
-      size="xs"
+      variant="outline"
+      size="sm"
       aria-label={`${labels.restore}: ${name}`}
       data-slot="checkpoint-restore"
-      className="shrink-0 text-[var(--hui-color-foreground-base-secondary)]"
+      className="ms-auto shrink-0 rounded-full"
       onClick={() => setConfirming(true)}
     >
       <RestoreIcon aria-hidden="true" />
@@ -215,7 +215,7 @@ function RestoreControls({
   if (status !== "failed") return restoreButton
 
   return (
-    <div className="ms-auto flex min-w-0 shrink-0 flex-wrap items-center justify-end gap-[var(--hui-space-2)]">
+    <div className="ms-auto flex min-w-0 max-w-full flex-wrap items-center justify-end gap-[var(--hui-space-2)]">
       <span
         role="alert"
         data-slot="checkpoint-failed"
@@ -269,24 +269,24 @@ function Checkpoint({
       data-slot="checkpoint"
       data-status={status}
       className={cn(
-        "flex min-h-[var(--hui-space-8)] w-full min-w-0 flex-wrap items-center gap-x-[var(--hui-space-4)] gap-y-[var(--hui-space-2)] text-[var(--hui-color-foreground-base-secondary)]",
+        "@container/checkpoint flex min-h-10 w-full min-w-0 flex-wrap items-center gap-x-2.5 gap-y-[var(--hui-space-2)] text-[var(--hui-color-foreground-base-secondary)]",
         metaText,
         className
       )}
       {...props}
     >
-      <span className="flex min-w-0 shrink items-center gap-[var(--hui-space-3)]">
-        <CheckpointIcon aria-hidden="true" className="size-3.5 shrink-0 text-[var(--hui-color-foreground-base-tertiary)]" />
-        <span className="min-w-0 truncate [font-weight:var(--hui-font-weight-semibold)] text-[var(--hui-color-foreground-base-primary)]">
+      <span className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-0.5 @max-[23rem]/checkpoint:grid @max-[23rem]/checkpoint:flex-1 @max-[23rem]/checkpoint:grid-cols-[auto_minmax(0,1fr)]">
+        <CheckpointIcon aria-hidden="true" className="size-4 shrink-0 text-[var(--hui-color-foreground-base-secondary)]" />
+        <span className="min-w-0 [overflow-wrap:anywhere] [font-weight:var(--hui-font-weight-medium)] text-[var(--hui-color-foreground-base-primary)]">
           {label}
         </span>
         {time && (
-          <time dateTime={dateTime} className="shrink-0 tabular-nums">
+          <time dateTime={dateTime} className="col-start-2 shrink-0 tabular-nums">
             {time}
           </time>
         )}
       </span>
-      <span aria-hidden="true" className="h-0 min-w-[var(--hui-space-6)] flex-1 border-t-[0.5px] border-[var(--hui-color-border-base-primary)]" />
+      <span aria-hidden="true" className="@max-[23rem]/checkpoint:hidden h-0 min-w-4 flex-1 border-t border-dashed border-[var(--hui-color-border-base-tertiary)]" />
       {showControls && (
         <RestoreControls
           name={label}
@@ -339,7 +339,7 @@ function CheckpointList({
       data-hui-ai=""
       data-slot="checkpoint-list"
       className={cn(
-        "flex w-full min-w-0 flex-col overflow-hidden rounded-[var(--hui-radius-4)] border-[0.5px] border-[var(--hui-color-border-base-secondary)] bg-[var(--hui-color-background-panel,var(--hui-color-background-base-primary))] text-[var(--hui-color-foreground-base-primary)] shadow-[var(--hui-shadow-soft)]",
+        "@container/history flex w-full min-w-0 flex-col overflow-hidden text-[var(--hui-color-foreground-base-primary)] rounded-[var(--hui-radius-4)] border border-[var(--hui-color-border-base-secondary)] bg-[var(--hui-color-background-panel,var(--hui-color-background-base-primary))] shadow-[var(--hui-shadow-feather)]",
         rowText,
         className
       )}
@@ -347,7 +347,7 @@ function CheckpointList({
     >
       <p
         id={titleId}
-        className="m-0 border-b-[0.5px] border-[var(--hui-color-border-base-primary)] px-[var(--hui-space-5)] py-[var(--hui-space-4)] [font-weight:var(--hui-font-weight-medium)]"
+        className="m-0 border-b border-[var(--hui-color-border-base-primary)] bg-[var(--hui-color-background-base-secondary)] px-4 py-3.5 [font-size:16px] [letter-spacing:-0.02em] [font-weight:var(--hui-font-weight-semibold)] [line-height:1.375]"
       >
         {title ?? labels.listTitle}
       </p>
@@ -394,15 +394,15 @@ function CheckpointListRow({
       data-slot="checkpoint-item"
       data-status={status}
       data-current={current || undefined}
-      className="relative flex min-w-0 items-start gap-[var(--hui-space-4)] px-[var(--hui-space-5)] py-[var(--hui-space-3)]"
+      className="relative grid min-w-0 grid-cols-[0.75rem_minmax(0,1fr)] items-start gap-x-3 gap-y-2 px-4 py-3 @min-[23rem]/history:grid-cols-[0.75rem_minmax(0,1fr)_auto]"
     >
       {/* The rail joins the dots, so the list reads as one history. */}
-      <span aria-hidden="true" className="relative flex w-3 shrink-0 justify-center self-stretch">
+      <span aria-hidden="true" className="relative row-span-2 flex @min-[23rem]/history:row-span-1 w-3 shrink-0 justify-center self-stretch">
         <span
           className={cn(
-            "absolute w-0 border-s-[0.5px] border-[var(--hui-color-border-base-primary)]",
-            first ? "top-[11px]" : "-top-[var(--hui-space-3)]",
-            last ? "h-[11px]" : "-bottom-[var(--hui-space-3)]",
+            "absolute w-0 border-s border-[var(--hui-color-border-base-secondary)]",
+            first ? "top-[11px]" : "-top-3",
+            last ? "h-[11px]" : "-bottom-3",
             first && last && "hidden"
           )}
         />
@@ -415,12 +415,12 @@ function CheckpointListRow({
           )}
         />
       </span>
-      <div className="flex min-w-0 flex-1 flex-col">
-        <span className="min-w-0 truncate [font-weight:var(--hui-font-weight-semibold)]" title={checkpoint.label}>
+      <div className="flex min-w-0 flex-1 flex-col gap-1">
+        <span className="min-w-0 text-pretty [overflow-wrap:anywhere] [font-weight:var(--hui-font-weight-semibold)]" title={checkpoint.label}>
           {checkpoint.label}
         </span>
         {(checkpoint.description || checkpoint.time) && (
-          <span className={cn("min-w-0 truncate text-[var(--hui-color-foreground-base-secondary)] tabular-nums", metaText)}>
+          <span className={cn("min-w-0 text-pretty [overflow-wrap:anywhere] text-[var(--hui-color-foreground-base-secondary)] tabular-nums", metaText)}>
             {checkpoint.time && <time dateTime={checkpoint.dateTime}>{checkpoint.time}</time>}
             {checkpoint.time && checkpoint.description && " · "}
             {checkpoint.description}
@@ -428,7 +428,7 @@ function CheckpointListRow({
         )}
       </div>
       {(onRestore || current || checkpoint.status) && (
-        <div className="flex min-h-[var(--hui-space-8)] max-w-[60%] shrink-0 items-center">
+        <div className="col-start-2 flex min-h-[var(--hui-space-8)] max-w-full items-center justify-self-start @min-[23rem]/history:col-start-3 @min-[23rem]/history:max-w-52">
           <RestoreControls
             name={checkpoint.label}
             status={status}

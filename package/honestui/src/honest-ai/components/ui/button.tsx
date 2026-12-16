@@ -9,6 +9,9 @@ import { cn } from "../../lib/utils.js"
 // the shared classes paint the fill, add the short contact shadow every
 // raised control has, and flatten the button when it is disabled.
 const FILLED = [
+  // Honor the system button palette when forced colors replace the fill.
+  // Chromium can otherwise retain the theme's inverse ink as its text fill.
+  "forced-colors:not-disabled:not-data-disabled:[-webkit-text-fill-color:ButtonText]",
   "bg-[var(--button-fill)] not-disabled:not-data-disabled:bg-[image:var(--hui-control-sheen)] not-data-disabled:not-disabled:active:shadow-[var(--hui-shadow-inset)] shadow-[var(--hui-shadow-key,var(--hui-shadow-feather))]",
   "not-disabled:hover:bg-[var(--button-hover)] not-disabled:active:bg-[var(--button-hover)] data-popup-open:bg-[var(--button-hover)]",
   // Lighter than the secondary fill, so a disabled filled button does not

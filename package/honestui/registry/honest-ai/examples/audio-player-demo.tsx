@@ -86,7 +86,7 @@ export default function AudioPlayerDemo() {
       <AudioPlayer
         src={sample?.url}
         peaks={sample?.peaks}
-        title="Voice memo · Pricing review"
+        title="Piano sketch · Take 03"
       />
     </div>
   )

@@ -4,6 +4,7 @@ import * as React from "react";
 import {
   Check as CheckIcon,
   Copy as CopyIcon,
+  ChevronDown,
   History as HistoryIcon,
   Plus as PlusIcon,
   RotateCcw as RotateCcwIcon,
@@ -11,7 +12,6 @@ import {
 
 import {
   Alert,
-  AlertAction,
   AlertDescription,
   AlertTitle,
 } from "@/registry/default/ui/alert";
@@ -37,6 +37,7 @@ import {
   UserMessageContent,
   ChatProvider,
   replyText,
+  replyPrograms,
   ArtifactPortalTarget,
   PendingArtifactEdits,
   useArtifactEditCleanup,
@@ -52,6 +53,8 @@ import { noteStopped, takeStopped } from "@/registry/honest-ai/generative/render
 import { createHostedLLM } from "./hosted";
 import { playgroundMapServices } from "./maps";
 import { ModelIcon } from "./model-icon";
+import { PlaygroundHome } from "./playground-home";
+import { ReplySource } from "./reply-source";
 import { PlaygroundStarters } from "./starters";
 import {
   CONTEXT_TOKENS,
@@ -139,85 +142,75 @@ function ConnectionNotice({
 }) {
   if (connection.status === "checking") return null;
 
-  if (connection.status === "ready") {
-    return (
-      <Alert role="alert" className="text-left">
-        <AlertTitle>Ollama has no chat model installed</AlertTitle>
-        <AlertDescription>
-          <p>
-            Run <code className={code}>ollama pull</code> with a model from the{" "}
-            <a
-              className="text-foreground underline underline-offset-4"
-              href="https://ollama.com/library"
-            >
-              Ollama library
-            </a>
-            , then check again.
-          </p>
-        </AlertDescription>
-        <AlertAction>
-          <Button variant="secondary" size="sm" onClick={onRecheck}>
-            Check again
-          </Button>
-        </AlertAction>
-      </Alert>
-    );
-  }
-
+  const noModel = connection.status === "ready";
   return (
-    <Alert role="alert" variant="error" className="text-left">
-      <AlertTitle>Can’t reach Ollama at {OLLAMA_HOST}</AlertTitle>
-      <AlertDescription>
-        {isLocalOrigin() ? (
-          <p>
-            Start the Ollama app, or run{" "}
-            <code className={code}>ollama serve</code> in a terminal, then check
-            again.
-          </p>
-        ) : (
-          <>
+    <div
+      role="alert"
+      className="@container/connection flex min-w-0 flex-wrap items-start justify-between gap-x-2 gap-y-1 px-1 text-start text-[13px] leading-5 text-[var(--hui-color-foreground-base-secondary)]"
+    >
+      <details className="group/setup min-w-0 flex-1 basis-[13rem]">
+        <summary className="flex min-h-8 cursor-pointer list-none items-center gap-2 rounded-sm outline-none hover:text-foreground focus-visible:[outline:var(--hui-focus-ring)] [&::-webkit-details-marker]:hidden">
+          <span aria-hidden="true" className="size-1.5 shrink-0 rounded-full bg-[var(--hui-attention-9)]" />
+          <span className="[overflow-wrap:anywhere]">
+            {noModel ? "Ollama has no chat model installed" : `Can’t reach Ollama at ${OLLAMA_HOST}`}
+          </span>
+          <ChevronDown aria-hidden="true" className="size-3.5 shrink-0 group-open/setup:rotate-180" />
+        </summary>
+        <div className="grid min-w-0 gap-2 pt-1 ps-3.5 [&_p]:m-0 [&_a]:text-foreground [&_a]:underline [&_a]:underline-offset-4">
+          {noModel ? (
             <p>
-              This page talks to Ollama on your own computer. Ollama has to be
-              running, and it has to allow requests from this site. Quit Ollama,
-              then start it with:
+              Run <code className={code}>ollama pull</code> with a model from the{" "}
+              <a href="https://ollama.com/library">Ollama library</a>, then check again.
             </p>
-            <pre className="overflow-x-auto rounded-md bg-muted p-2 font-mono text-xs text-foreground">
-              OLLAMA_ORIGINS={window.location.origin} ollama serve
-            </pre>
+          ) : isLocalOrigin() ? (
             <p>
-              If your browser asks to let this site reach apps on your device,
-              allow it.{" "}
-              <a
-                className="text-foreground underline underline-offset-4"
-                href={ORIGINS_HELP_URL}
-              >
-                Setting origins for the Ollama app
-              </a>
+              Start the Ollama app or run <code className={code}>ollama serve</code> in a terminal, then check again.
             </p>
-          </>
-        )}
-      </AlertDescription>
-      <AlertAction>
-        <Button variant="secondary" size="sm" onClick={onRecheck}>
-          Check again
-        </Button>
-      </AlertAction>
-    </Alert>
+          ) : (
+            <>
+              <p>
+                This page talks to Ollama on your computer. To let it accept requests from this site, quit Ollama and restart it with this command.
+              </p>
+              <pre className="m-0 rounded-md bg-muted p-2 font-mono text-xs whitespace-pre-wrap text-foreground [overflow-wrap:anywhere]">
+                OLLAMA_ORIGINS={window.location.origin} ollama serve
+              </pre>
+              <p>
+                Your browser may ask for permission to connect to apps on your device.{" "}
+                <a href={ORIGINS_HELP_URL}>Setting origins for the Ollama app</a>
+              </p>
+            </>
+          )}
+        </div>
+      </details>
+      <Button
+        variant="ghost"
+        size="sm"
+        aria-label="Check again"
+        title="Check again"
+        className="-me-1 h-8 shrink-0 gap-1.5 px-2 text-[13px]"
+        onClick={onRecheck}
+      >
+        <RotateCcwIcon aria-hidden="true" className="size-3.5" />
+        <span className="@max-[24rem]/connection:sr-only">Check again</span>
+        <span aria-hidden="true" className="@max-[21rem]/connection:hidden @min-[24rem]/connection:hidden">Retry</span>
+      </Button>
+    </div>
   );
 }
 
 const COPIED_MILLISECONDS = 2000;
 
-/** Copy for any finished reply, and Regenerate for the newest one. */
+/** Keep copying prose and inspecting generated code independent. */
 function ReplyActions({
-  text,
+  content,
   onRegenerate,
 }: {
-  /** The reply's prose. Empty for a reply that is only generated components. */
-  text: string;
+  content: string;
   /** Omitted when the reply cannot be regenerated. */
   onRegenerate?: () => void;
 }) {
+  const text = React.useMemo(() => replyText(content), [content]);
+  const programs = React.useMemo(() => replyPrograms(content), [content]);
   const [copyState, setCopyState] = React.useState<
     "idle" | "copied" | "failed"
   >("idle");
@@ -241,11 +234,11 @@ function ReplyActions({
   return (
     <div
       data-slot="reply-actions"
-      className="flex items-center gap-1 text-muted-foreground"
+      className="flex min-w-0 flex-wrap items-center gap-0.5 text-[var(--hui-color-foreground-base-secondary)] [&>button]:text-inherit [&>button]:hover:text-foreground [&_svg]:size-4"
     >
       {text && (
         <Button
-          variant="link"
+          variant="ghost"
           size="icon-sm"
           aria-label="Copy text"
           title="Copy text"
@@ -260,7 +253,7 @@ function ReplyActions({
       )}
       {onRegenerate && (
         <Button
-          variant="link"
+          variant="ghost"
           size="icon-sm"
           aria-label="Regenerate reply"
           title="Regenerate reply"
@@ -269,7 +262,8 @@ function ReplyActions({
           <RotateCcwIcon aria-hidden="true" />
         </Button>
       )}
-      <span role="status" className="text-xs">
+      {programs.length > 0 && <ReplySource programs={programs} />}
+      <span role="status" className="ms-1 text-xs">
         {copyState === "copied"
           ? "Copied"
           : copyState === "failed"
@@ -400,11 +394,12 @@ function Conversation({
     return () => observer.disconnect();
   }, [isEmpty]);
 
+  const usePrompt = (suggestion: string) => {
+    setPrompt((draft) => draft.trim() ? `${draft.trimEnd()}\n${suggestion}` : suggestion);
+  };
+
   const composer = (
-    <div className="grid gap-2">
-      {needsNotice && (
-        <ConnectionNotice connection={connection} onRecheck={onRecheck} />
-      )}
+    <div className="grid min-w-0 gap-2">
       {thread.threadError && connection.status !== "unreachable" && (
         <Alert role="alert" variant="error" className="text-left">
           <AlertTitle>The reply didn’t finish</AlertTitle>
@@ -432,7 +427,9 @@ function Conversation({
         className="[&_[data-slot=prompt-bar-actions]>button:last-child]:rounded-full [&>[data-slot=prompt-bar-field]:not(:focus-within)]:border-foreground/14"
         value={prompt}
         onValueChange={setPrompt}
-        placeholder="Ask a question or describe what you want to see"
+        placeholder={canChat
+          ? (isEmpty ? "Ask for a chart, form or calculator…" : "Ask a follow-up…")
+          : connection.status === "checking" ? "Checking for models…" : "Connect a model to chat"}
         disabled={!canChat || thread.isRunning || thread.isLoadingMessages}
         models={models.map((item) => ({
           id: item.name,
@@ -452,7 +449,9 @@ function Conversation({
         }
         onSubmit={({ text }) => send(text)}
         actions={
-          context && (
+          isEmpty && canChat ? (
+            <PlaygroundStarters onPick={usePrompt} />
+          ) : context && (
             <ContextMeter
               used={context.used}
               limit={context.limit}
@@ -463,12 +462,14 @@ function Conversation({
           )
         }
       />
+      {needsNotice && <ConnectionNotice connection={connection} onRecheck={onRecheck} />}
     </div>
   );
 
   return (
     <div
       data-slot="playground"
+      data-hui-ai=""
       // Fills what the docs header leaves of the window.
       className="@container relative flex h-[calc(100dvh-var(--docs-header))] min-h-0 flex-col"
     >
@@ -482,7 +483,7 @@ function Conversation({
           in, so they take a row of their own above the conversation and panel. */}
       <div
         data-slot="thread-controls"
-        className="flex min-h-8 items-center justify-end gap-2 px-4 pt-3 sm:px-6 @5xl:absolute @5xl:top-5 @5xl:right-6 @5xl:z-10 @5xl:p-0 @5xl:[[data-slot=playground]:has([data-slot=artifact-target]>:not([hidden]))_&]:static @5xl:[[data-slot=playground]:has([data-slot=artifact-target]>:not([hidden]))_&]:px-6 @5xl:[[data-slot=playground]:has([data-slot=artifact-target]>:not([hidden]))_&]:pt-3"
+        className="flex min-h-8 items-center justify-end gap-2 px-4 pt-3 empty:hidden sm:px-6 @5xl:absolute @5xl:top-5 @5xl:right-6 @5xl:z-10 @5xl:p-0 @5xl:[[data-slot=playground]:has([data-slot=artifact-target]>:not([hidden]))_&]:static @5xl:[[data-slot=playground]:has([data-slot=artifact-target]>:not([hidden]))_&]:px-6 @5xl:[[data-slot=playground]:has([data-slot=artifact-target]>:not([hidden]))_&]:pt-3"
       >
         {threads.threads.length > 0 && (
           <Menu>
@@ -509,7 +510,7 @@ function Conversation({
                 }}
               >
                 {threads.threads.map((item) => (
-                  <MenuRadioItem key={item.id} value={item.id}>
+                  <MenuRadioItem key={item.id} value={item.id} closeOnClick>
                     <span className="block min-w-0 truncate">{item.title}</span>
                   </MenuRadioItem>
                 ))}
@@ -536,19 +537,12 @@ function Conversation({
       </div>
 
       {isEmpty ? (
-        // Before the first message the composer is the page: it sits in the
-        // middle with the starters under it, then moves down for the chat.
-        <div className="no-scrollbar flex min-h-0 flex-1 flex-col overflow-y-auto px-4 pb-3">
-          <div className="m-auto grid w-full max-w-2xl gap-6 py-6">
-            {/* The site's h2 rule is not in a layer, so only important utilities can size this. */}
-            <h2 className="m-0 text-center text-2xl! leading-8! font-medium text-foreground">
-              What do you want to see?
-            </h2>
-            {composer}
-            {canChat && <PlaygroundStarters onPick={send} />}
-          </div>
-          {footnote}
-        </div>
+        <PlaygroundHome
+          composer={composer}
+          canChat={canChat}
+          onUsePrompt={usePrompt}
+          footnote={footnote}
+        />
       ) : (
         <div className="flex min-h-0 flex-1">
         <div
@@ -594,9 +588,7 @@ function Conversation({
                       {typeof message.content === "string" &&
                         !(thread.isRunning && message === lastMessage) && (
                           <ReplyActions
-                            // Generated components are copied as their
-                            // surrounding text, never as program source.
-                            text={replyText(message.content)}
+                            content={message.content}
                             onRegenerate={
                               message === lastMessage &&
                               canChat &&
@@ -644,7 +636,7 @@ function Conversation({
           the message column narrows; narrow, it covers the conversation until
           closed.
         */}
-        <ArtifactPortalTarget className="fixed inset-0 z-50 flex bg-[var(--hui-color-background-base-primary)] p-3 @5xl:static @5xl:z-auto @5xl:w-[min(44rem,46%)] @5xl:shrink-0 @5xl:bg-transparent @5xl:ps-0 @5xl:pt-2" />
+        <ArtifactPortalTarget className="fixed inset-0 z-[var(--hui-z-index-portal)] flex bg-[var(--hui-color-background-base-primary)] p-2 sm:p-3 @5xl:static @5xl:z-auto @5xl:w-[min(44rem,46%)] @5xl:shrink-0 @5xl:bg-transparent @5xl:ps-0 @5xl:pt-2 @5xl:pb-[calc(var(--docs-notch)+var(--hui-space-3))]" />
         </div>
       )}
     </div>

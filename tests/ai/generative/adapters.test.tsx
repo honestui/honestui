@@ -15,6 +15,7 @@ import {
 } from "@/registry/honest-ai/generative/runtime/core";
 import spec from "@/registry/honest-ai/generative/spec.json";
 import chatSpec from "@/registry/honest-ai/generative/chat-spec.json";
+import { examples } from "@/components/docs/ai/playground/examples";
 import { generativeSamples } from "@/registry/honest-ai/examples/generative-ui-demo";
 import { createDefaultInMemoryStorage } from "@/registry/honest-ai/generative/runtime/headless/adapters/_defaultStorage";
 import { safeUrl } from "@/registry/honest-ai/generative/renderers/shared";
@@ -84,7 +85,7 @@ describe("Honest component adapters", () => {
   });
   it("parses every local playground sample against the real library", () => {
     const parser = createParser(honestLibrary.toJSONSchema(), "Stack");
-    for (const sample of Object.values(generativeSamples)) {
+    for (const sample of [...Object.values(generativeSamples), ...examples.map((item) => item.program)]) {
       const result = parser.parse(sample);
       expect(result.meta.errors).toEqual([]);
       expect(result.root).not.toBeNull();

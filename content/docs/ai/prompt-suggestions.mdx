@@ -1,8 +1,8 @@
 ---
 title: Prompt Suggestions
 metaTitle: React Prompt Suggestion Chips for Chat
-description: Offer a few prompts people can send with one click, as chips, a scrolling row, or a list.
-lastModified: "2026-11-26"
+description: Offer a few prompts people can send with one click, as tiles, chips, a scrolling row, or a list.
+lastModified: "2026-12-16"
 ---
 
 <ComponentPreview name="prompt-suggestions-demo" previewClassName="h-auto min-h-[200px]" />
@@ -49,6 +49,7 @@ For prompts that continue one reply, use the follow-ups in [Streaming Text](/doc
 import { PromptSuggestions } from "@/components/ai/prompt-suggestions"
 
 <PromptSuggestions
+  layout="grid"
   suggestions={[
     { id: "late", label: "Find late invoices", prompt: "Which invoices are more than 30 days late?" },
     { id: "trend", label: "Chart this month's revenue" },
@@ -57,7 +58,9 @@ import { PromptSuggestions } from "@/components/ai/prompt-suggestions"
 />
 ```
 
-`chat` is your own chat state. The chip shows `label`. When the prompt to send is longer, pass it as `prompt`. If you leave it out, `onSelect` receives the label as the prompt.
+`chat` is your own chat state. Each button shows `label`. When the prompt to send is longer, pass it as `prompt`. If you leave it out, `onSelect` receives the label as the prompt.
+
+Choose `layout="grid"` for tiles with an icon and a prompt. The grid measures the available space inside its parent, so three starters fit across a wide chat and stack in a sidebar. The default `wrap` layout uses compact chips.
 
 ## Examples
 
@@ -87,6 +90,7 @@ The suggestions are a list of buttons named by their labels, and the list is nam
 | --- | --- |
 | <kbd>Tab</kbd> | Move into or out of the suggestions |
 | <kbd>→</kbd> <kbd>←</kbd> | Move to the next or previous suggestion (<kbd>↓</kbd> <kbd>↑</kbd> in the list layout) |
+| <kbd>↓</kbd> <kbd>↑</kbd> | Move between rows in the same grid column, wrapping at the ends |
 | <kbd>Home</kbd> <kbd>End</kbd> | Move to the first or last suggestion |
 | <kbd>Enter</kbd> or <kbd>Space</kbd> | Choose the focused suggestion |
 
@@ -100,7 +104,7 @@ Accepts native ul props beyond those listed.
 | --- | --- | --- | --- |
 | `suggestions` | `PromptSuggestion[]` | Required | The suggestions, in order. |
 | `onSelect` | `(suggestion: PromptSuggestion & { prompt: string }) => void` | Required | Called with the chosen suggestion. |
-| `layout` | `"wrap" \| "scroll" \| "list"` | `"wrap"` | Wrapping chips, one scrolling row, or stacked rows. |
+| `layout` | `"wrap" \| "scroll" \| "list" \| "grid"` | `"wrap"` | Wrapping chips, one scrolling row, stacked rows, or responsive tiles. |
 | `disabled` | `boolean` | `false` | Turns every suggestion off. |
 | `labels` | `Partial<PromptSuggestionsLabels>` | English | `group` is the list's accessible name. |
 

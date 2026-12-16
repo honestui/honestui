@@ -1,7 +1,7 @@
 "use client"
 
 import * as React from "react"
-import { Pause as PauseIcon, Play as PlayIcon } from "honestui/icons"
+import { PauseFilled as PauseIcon, Play as PlayIcon } from "honestui/icons"
 
 import { cn } from "../../lib/utils.js"
 import { Button } from "../../components/ui/button.js"
@@ -231,19 +231,35 @@ function AudioPlayer({
   const bars = React.useMemo(() => (peaks && peaks.length > 0 ? resample(peaks, barLimit) : null), [peaks, barLimit])
   const current = formatAudioTime(time)
   const total = formatAudioTime(duration)
-
+  const timestamp = (
+    <span
+      data-slot="audio-player-time"
+      dir="ltr"
+      className={cn(
+        "shrink-0 whitespace-nowrap text-[var(--hui-color-foreground-base-secondary)] [font-size:13px] [letter-spacing:-0.006em] [line-height:18px] tabular-nums",
+        !title && "@max-[20rem]/player:col-start-2 @max-[20rem]/player:row-start-2"
+      )}
+    >
+      <span aria-hidden="true">
+        <span className="text-[var(--hui-color-foreground-base-primary)]">{current}</span>
+        <span className="mx-1 text-[var(--hui-color-foreground-base-tertiary)]">/</span>
+        {total}
+      </span>
+      <span className="sr-only">{labels.position(current, total)}</span>
+    </span>
+  )
   return (
     <div
       data-hui-ai=""
       data-slot="audio-player"
       data-playing={playing ? "" : undefined}
       className={cn(
-        "@container/player w-full min-w-0 rounded-[var(--hui-radius-4)] border-[0.5px] border-[var(--hui-color-border-base-secondary)] bg-[var(--hui-color-background-panel,var(--hui-color-background-base-primary))] py-[var(--hui-space-3)] ps-[var(--hui-space-3)] pe-[var(--hui-space-4)] shadow-[var(--hui-shadow-soft)]",
+        "@container/player w-full min-w-0 rounded-[var(--hui-radius-4)] border border-[var(--hui-color-border-base-secondary)] bg-[var(--hui-color-background-panel,var(--hui-color-background-base-primary))] shadow-[var(--hui-shadow-feather)] p-[var(--hui-space-4)]",
         className
       )}
       {...props}
     >
-      <div className="grid grid-cols-[auto_minmax(0,1fr)_auto_auto] items-center gap-x-[var(--hui-space-4)] gap-y-0.5 @max-[21rem]/player:grid-cols-[auto_minmax(0,1fr)_auto] @max-[21rem]/player:gap-x-2">
+      <div className="grid grid-cols-[auto_minmax(0,1fr)_auto_auto] items-center gap-x-[var(--hui-space-4)] gap-y-[var(--hui-space-3)] @max-[20rem]/player:grid-cols-[auto_minmax(0,1fr)_auto] @max-[20rem]/player:gap-x-2">
         {owned ? (
           <audio
             ref={audioRef}
@@ -265,27 +281,30 @@ function AudioPlayer({
           />
         ) : null}
 
+        {title ? (
+          <div className="col-span-full flex flex-wrap items-center justify-between gap-x-[var(--hui-space-3)] gap-y-[var(--hui-space-1)] px-1">
+            <div
+              data-slot="audio-player-title"
+              className="line-clamp-2 min-w-0 [overflow-wrap:anywhere] text-[var(--hui-color-foreground-base-primary)] [font-size:15px] [font-weight:var(--hui-font-weight-semibold)] [letter-spacing:-0.016em] [line-height:22px]"
+            >
+              {title}
+            </div>
+            {timestamp}
+          </div>
+        ) : null}
         <Button
           data-slot="audio-player-toggle"
-          variant="accent"
+          variant="default"
           size="icon"
-          className="shrink-0 rounded-full @max-[21rem]/player:row-span-2"
+          className="size-10 shrink-0 rounded-full"
           aria-label={playing ? labels.pause : labels.play}
           disabled={failed || (!owned && duration <= 0)}
           onClick={() => setPlaying(!playing)}
         >
-          {playing ? <PauseIcon aria-hidden="true" /> : <PlayIcon aria-hidden="true" />}
+          {playing ? <PauseIcon aria-hidden="true" /> : <PlayIcon aria-hidden="true" className="translate-x-px fill-current" />}
         </Button>
 
-        <div className="flex min-w-0 flex-col gap-[var(--hui-space-1)]">
-          {title ? (
-            <p
-              data-slot="audio-player-title"
-              className="m-0 line-clamp-2 [overflow-wrap:anywhere] text-[var(--hui-color-foreground-base-primary)] [font-size:var(--hui-font-size-regular)] [font-weight:var(--hui-font-weight-semibold)] [line-height:20px]"
-            >
-              {title}
-            </p>
-          ) : null}
+        <div className={cn("min-w-0", title && "@min-[20rem]/player:col-span-2")}>
           {failed ? (
             <p
               role="alert"
@@ -314,7 +333,7 @@ function AudioPlayer({
               onPointerCancel={() => setScrubTime(null)}
               className={cn(
                 "group/scrub relative flex w-full cursor-pointer touch-none items-center rounded-[var(--hui-radius-1)] outline-none select-none focus-visible:ring-2 focus-visible:ring-[var(--hui-color-border-accent-primary)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--hui-color-background-base-primary)] aria-disabled:cursor-default",
-                bars ? "h-8" : "h-6"
+                bars ? "h-9" : "h-6"
               )}
             >
               {bars ? (
@@ -322,7 +341,7 @@ function AudioPlayer({
               ) : (
                 <span className="relative h-1 w-full overflow-hidden rounded-full bg-[var(--hui-color-background-neutral-secondary)]">
                   <span
-                    className="absolute inset-y-0 start-0 rounded-full bg-[var(--hui-color-background-accent-emphasis)]"
+                    className="absolute inset-y-0 start-0 rounded-full bg-[var(--hui-color-foreground-base-primary)]"
                     style={{ width: `${ratio * 100}%` }}
                   />
                 </span>
@@ -330,7 +349,7 @@ function AudioPlayer({
               <span
                 aria-hidden="true"
                 className={cn(
-                  "pointer-events-none absolute top-1/2 -translate-x-1/2 -translate-y-1/2 rounded-full bg-[var(--hui-color-background-accent-emphasis)] motion-safe:transition-opacity",
+                  "pointer-events-none absolute top-1/2 -translate-x-1/2 -translate-y-1/2 rounded-full bg-[var(--hui-color-foreground-base-primary)] motion-safe:transition-opacity",
                   bars ? "h-full w-[2px] opacity-0 group-hover/scrub:opacity-100 group-focus-visible/scrub:opacity-100" : "size-3"
                 )}
                 style={{ left: `${ratio * 100}%` }}
@@ -339,24 +358,13 @@ function AudioPlayer({
           )}
         </div>
 
-        <span
-          data-slot="audio-player-time"
-          dir="ltr"
-          className="shrink-0 text-[var(--hui-color-foreground-base-secondary)] [font-size:var(--hui-font-size-small)] tabular-nums @max-[21rem]/player:col-start-2 @max-[21rem]/player:row-start-2"
-        >
-          <span aria-hidden="true">
-            <span className="text-[var(--hui-color-foreground-base-primary)]">{current}</span>
-            {" / "}
-            {total}
-          </span>
-          <span className="sr-only">{labels.position(current, total)}</span>
-        </span>
+        {!title ? timestamp : null}
 
         <Button
           data-slot="audio-player-speed"
-          variant="ghost"
+          variant="secondary"
           size="sm"
-          className="min-w-11 shrink-0 tabular-nums @max-[21rem]/player:col-start-3 @max-[21rem]/player:row-span-2 @max-[21rem]/player:row-start-1"
+          className="min-w-11 shrink-0 rounded-full px-2 [font-size:12px] tabular-nums"
           aria-label={labels.speed(labels.rate(rate))}
           onClick={cycleRate}
         >
@@ -378,8 +386,8 @@ function Peaks({ bars, ratio }: { bars: number[]; ratio: number }) {
           className={cn(
             "min-w-[1px] flex-1 rounded-full motion-safe:transition-colors motion-safe:duration-150",
             index < played
-              ? "bg-[var(--hui-color-background-accent-emphasis)]"
-              : "bg-[var(--hui-color-foreground-base-tertiary)] opacity-70"
+              ? "bg-[var(--hui-color-foreground-base-primary)]"
+              : "bg-[var(--hui-neutral-8)]"
           )}
           style={{ height: `${Math.max(12, peak * 100)}%` }}
         />

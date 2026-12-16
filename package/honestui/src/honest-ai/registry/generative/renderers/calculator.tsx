@@ -8,7 +8,7 @@ import {
 import { LiveValidationContext } from "./fields";
 import { InlineText } from "./inline-text";
 import { cn } from "../../../lib/utils.js";
-import { InsideCardContext, formatNumber, text, type NumberFormat, type Props } from "./shared";
+import { InsideCardContext, formatNumber, generatedFrame, generatedMeta, text, type NumberFormat, type Props } from "./shared";
 
 type GeneratedProps = {
   props: Props;
@@ -37,16 +37,13 @@ export function GeneratedCalculator({ props, renderNode }: GeneratedProps) {
   return (
     <div
       data-frame={inCard ? undefined : ""}
-      className={cn(
-        "@container",
-        !inCard &&
-          "overflow-hidden rounded-[var(--hui-radius-4)] border border-[var(--hui-color-border-base-primary)]",
-      )}
+      data-slot="generated-calculator"
+      className={cn("@container/calculator", !inCard && cn(generatedFrame, "overflow-hidden"))}
     >
-      <div className={cn("grid @2xl:grid-cols-[minmax(0,1fr)_minmax(15rem,20rem)]", inCard && "gap-5")}>
+      <div className={cn("grid min-w-0 @min-[32rem]/calculator:grid-cols-[minmax(0,1.12fr)_minmax(0,1fr)]", inCard && "gap-5")}>
         <FormValidationContext.Provider value={validation}>
           <LiveValidationContext.Provider value>
-            <div className={cn("grid content-start gap-5", !inCard && "p-5")}>
+            <div className={cn("grid min-w-0 content-start gap-4", !inCard && "p-4 @min-[32rem]/calculator:p-5")}>
               {renderNode(props.inputs)}
               {renderNode(props.actions)}
             </div>
@@ -55,10 +52,10 @@ export function GeneratedCalculator({ props, renderNode }: GeneratedProps) {
         <InputsValidContext.Provider value={inputsValid}>
           <dl
             className={cn(
-              "m-0 grid content-start gap-5 bg-[var(--hui-color-background-base-secondary)] p-5 [&>*:first-child]:[--result-size:1.875rem] [&>*:not(:first-child)_[data-slot=result-incomplete]]:hidden",
+              "m-0 grid min-w-0 content-center gap-4 bg-[var(--hui-color-background-base-secondary)] p-4 @min-[32rem]/calculator:p-5 [&>*:first-child]:[--result-size:clamp(1.875rem,5.25cqi,2.375rem)] [&>*:first-child]:[--result-tracking:-0.04em] [&>*+*]:border-t [&>*+*]:border-[var(--hui-color-border-base-primary)] [&>*+*]:pt-4 [&>*:not(:first-child)_[data-slot=result-incomplete]]:hidden",
               inCard
                 ? "rounded-[var(--hui-radius-2)]"
-                : "border-t border-[var(--hui-color-border-base-primary)] @2xl:border-t-0 @2xl:border-l",
+                : "border-t border-[var(--hui-color-border-base-primary)] @min-[32rem]/calculator:border-t-0 @min-[32rem]/calculator:border-s",
             )}
           >
             {renderNode(props.results)}
@@ -68,8 +65,9 @@ export function GeneratedCalculator({ props, renderNode }: GeneratedProps) {
       {!!text(props.formula) && (
         <p
           className={cn(
-            "m-0 border-t border-[var(--hui-color-border-base-primary)] text-sm text-muted-foreground",
-            inCard ? "mt-5 pt-3" : "px-5 py-3",
+            generatedMeta,
+            "border-t border-[var(--hui-color-border-base-primary)]",
+            inCard ? "mt-4 pt-3" : "px-4 py-3 @min-[32rem]/calculator:px-5",
           )}
         >
           <span className="font-medium text-[var(--hui-color-foreground-base-primary)]">
@@ -123,14 +121,14 @@ export function GeneratedResult({ props }: { props: Props }) {
       : text(props.detail);
 
   return (
-    <div className="grid gap-1">
-      <dt className="text-[13px] font-medium text-muted-foreground">
+    <div className="grid min-w-0 gap-1">
+      <dt className={cn(generatedMeta, "font-medium")}>
         {label}
         {/* Mounted once the reply is complete, so the finished stream is not read out. */}
         {!streaming && <Announcer text={`${label}: ${value ?? explanation}`} />}
       </dt>
       <dd
-        className="m-0 text-[length:var(--result-size,1.25rem)] leading-tight font-semibold tracking-tight tabular-nums break-words"
+        className="m-0 text-[length:var(--result-size,1.25rem)] leading-[1.16] font-medium [letter-spacing:var(--result-tracking,-0.025em)] tabular-nums [overflow-wrap:anywhere]"
         aria-hidden={value === undefined || undefined}
       >
         {value ?? "—"}
@@ -138,7 +136,7 @@ export function GeneratedResult({ props }: { props: Props }) {
       {!!explanation && (
         <dd
           data-slot={inputsValid ? undefined : "result-incomplete"}
-          className="m-0 text-sm text-pretty text-muted-foreground"
+          className={generatedMeta}
         >
           {explanation}
         </dd>

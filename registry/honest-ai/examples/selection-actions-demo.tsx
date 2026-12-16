@@ -37,10 +37,10 @@ export default function SelectionActionsDemo() {
   }
 
   return (
-    <div className="flex w-full max-w-lg min-w-0 flex-col items-start gap-[var(--hui-space-4)]">
-      <p className="m-0 [font-size:var(--hui-font-size-regular)] [letter-spacing:var(--hui-letter-spacing-regular)] [line-height:var(--hui-line-height-regular)]">
+    <div className="flex w-full max-w-lg min-w-0 flex-col items-start gap-4">
+      <p className="m-0 text-pretty [font-size:15px] [letter-spacing:-0.012em] [line-height:1.55]">
         The export drifts by a cent.{" "}
-        <mark className="rounded-[var(--hui-radius-1)] bg-[var(--hui-color-background-accent-primary)] px-0.5 text-[var(--hui-color-foreground-base-primary)]">
+        <mark className="rounded-[3px] bg-[var(--hui-accent-4)] px-0.5 py-px text-[var(--hui-color-foreground-base-primary)] [box-decoration-break:clone]">
           {proposal ?? text}
         </mark>
       </p>

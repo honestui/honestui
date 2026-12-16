@@ -14,12 +14,12 @@ import {
 import { Toggle, ToggleGroup } from "@/registry/default/ui/toggle"
 
 // The frame is drawn here rather than by a Table variant, so the component
-// keeps it when Table is installed from Honest UI. Cells wrap between words
-// first, so short values such as "EMEA" do not split at narrow widths.
+// keeps it when Table is installed from Honest UI. Let long identifiers wrap
+// before they force neighboring columns out of view.
 // The filters sit in the plate's top bar, so they read as the table's own
 // tabs; the header row sits on the plate, set apart by type and a hairline.
 const tableFrame =
-  "overflow-hidden rounded-[var(--hui-radius-4)] border-[0.5px] border-[var(--hui-color-border-base-secondary)] bg-[var(--hui-color-background-panel,var(--hui-color-background-base-primary))] shadow-[var(--hui-shadow-feather)] [&_th]:h-10 [&_th]:text-[var(--hui-color-foreground-base-secondary)]! [&_td]:h-11 [&_td]:text-[var(--hui-color-foreground-base-primary)] [&_td]:[overflow-wrap:break-word] [&_tbody>tr:last-child>td]:border-b-0"
+  "overflow-hidden rounded-[var(--hui-radius-4)] border border-[var(--hui-color-border-base-secondary)] bg-[var(--hui-color-background-panel,var(--hui-color-background-base-primary))] shadow-[var(--hui-shadow-feather)] [&_th]:h-10 [&_th]:text-[var(--hui-color-foreground-base-secondary)]! [&_th]:[font-size:13px] [&_th]:[font-weight:var(--hui-font-weight-medium)] [&_td]:h-[52px] [&_td]:text-[var(--hui-color-foreground-base-primary)] [&_td]:[overflow-wrap:anywhere] [&_tbody>tr:last-child>td]:border-b-0"
 
 export type FilterTableColumn<Row> = {
   id: string
@@ -118,14 +118,14 @@ function FilterTable<Row>({
   }, [activeValue])
 
   return (
-    <div data-hui-ai="" data-slot="filter-table" className={cn("flex w-full min-w-0 flex-col", tableFrame, className)}>
+    <div data-hui-ai="" data-slot="filter-table" className={cn("@container/filters flex w-full min-w-0 flex-col", tableFrame, className)}>
       {/* Scrolls sideways on narrow screens instead of wrapping above the table.
           A fade at the end edge shows more filters are out of view; set
           --filter-table-surface when the table sits on another surface. It follows
           the scroll position and clears at the end; where scroll-driven
           animation is unsupported, or nothing overflows, it stays hidden. */}
-      <div className="relative min-w-0 border-b-[0.5px] border-[var(--hui-color-border-base-primary)] [timeline-scope:--filter-table-scroll]">
-        <div ref={stripRef} className="flex min-w-0 overflow-x-auto px-[var(--hui-space-3)] py-[var(--hui-space-3)] [scroll-timeline:--filter-table-scroll_inline] [scrollbar-width:none]">
+      <div className="relative min-w-0 border-b border-[var(--hui-color-border-base-primary)] [timeline-scope:--filter-table-scroll]">
+        <div ref={stripRef} className="flex min-w-0 overflow-x-auto p-2.5 [scroll-timeline:--filter-table-scroll_inline] [scrollbar-width:none]">
           <ToggleGroup
             size="sm"
             aria-label={filtersLabel}
@@ -135,17 +135,16 @@ function FilterTable<Row>({
               const chosen = chips.find((chip) => chip.value === next[0])
               if (chosen) select(chosen.id)
             }}
-            // Flat tabs on the plate: the chosen one is a quiet fill, not a raised key.
-            className="shrink-0 bg-transparent p-0 shadow-none"
+            className="shrink-0 gap-0.5 bg-transparent p-0 shadow-none"
           >
             {chips.map((chip) => (
               <Toggle
                 key={chip.value}
                 value={chip.value}
-                className="h-[var(--hui-space-8)] rounded-[var(--hui-radius-2)] px-[var(--hui-space-3)] whitespace-nowrap hover:bg-[var(--hui-color-background-base-primary-hover)] data-pressed:bg-[var(--hui-color-background-neutral-secondary)] data-pressed:shadow-none data-pressed:hover:bg-[var(--hui-color-background-neutral-secondary)]"
+                className="h-8 gap-1.5 rounded-[var(--hui-radius-2)] px-2.5 whitespace-nowrap [font-size:13px] hover:bg-[var(--hui-color-background-base-primary-hover)] data-pressed:bg-[var(--hui-neutral-3)] data-pressed:text-[var(--hui-color-foreground-base-primary)] data-pressed:shadow-none data-pressed:hover:bg-[var(--hui-neutral-4)]"
               >
                 {chip.label}
-                <span className="tabular-nums text-[var(--hui-color-foreground-base-secondary)] [font-weight:var(--hui-font-weight-regular)]">
+                <span className="tabular-nums text-[var(--hui-color-foreground-base-secondary)] [font-size:var(--hui-font-size-small)] [font-weight:var(--hui-font-weight-regular)]">
                   {chip.count}
                 </span>
               </Toggle>
@@ -163,12 +162,12 @@ function FilterTable<Row>({
       <div>
         <Table
           aria-label={label}
-          className="[&_tr>*:first-child]:ps-[var(--hui-space-5)] [&_tr>*:last-child]:pe-[var(--hui-space-5)]"
+          className="[&_tr>*:first-child]:ps-4 [&_tr>*:last-child]:pe-4 @max-[24rem]/filters:[&_tr>*]:px-2.5 @max-[18rem]/filters:[&_tr>*]:px-2"
         >
-          <TableHeader>
+          <TableHeader className="bg-[var(--hui-color-background-base-secondary)]">
             <TableRow>
               {columns.map((column) => (
-                <TableHead key={column.id} scope="col">
+                <TableHead key={column.id} data-column={column.id} scope="col">
                   {column.header}
                 </TableHead>
               ))}
@@ -179,7 +178,7 @@ function FilterTable<Row>({
               <TableRow>
                 <TableCell
                   colSpan={columns.length}
-                  className="h-24! text-center text-[var(--hui-color-foreground-base-secondary)]!"
+                  className="h-28! text-center text-[var(--hui-color-foreground-base-secondary)]!"
                 >
                   {emptyMessage}
                 </TableCell>
@@ -188,7 +187,7 @@ function FilterTable<Row>({
               visibleRows.map((row) => (
                 <TableRow key={getRowId(row)}>
                   {columns.map((column) => (
-                    <TableCell key={column.id}>{column.cell(row)}</TableCell>
+                    <TableCell key={column.id} data-column={column.id}>{column.cell(row)}</TableCell>
                   ))}
                 </TableRow>
               ))

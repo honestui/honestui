@@ -37,6 +37,8 @@ export type LiveWaveformProps = Omit<React.ComponentProps<"div">, "children"> & 
   analyser?: AnalyserNode | null
   /** A level to draw when there is no stream or analyser. */
   level?: LiveWaveformLevel
+  /** Recent levels from oldest to newest, used to start the row of bars. */
+  initialLevels?: readonly number[]
   /** Scrolling bars of recent loudness, or a line of the current samples. */
   variant?: LiveWaveformVariant
   /** Width of one bar in CSS pixels. */
@@ -96,6 +98,7 @@ function LiveWaveform({
   stream,
   analyser: analyserProp,
   level,
+  initialLevels,
   variant = "bars",
   barWidth = 3,
   barGap = 2,
@@ -113,9 +116,9 @@ function LiveWaveform({
 
   const canvasRef = React.useRef<HTMLCanvasElement>(null)
   // The latest props, read inside the frame loop without restarting it.
-  const live = React.useRef({ level, analyser: analyserProp, sensitivity })
+  const live = React.useRef({ level, initialLevels, analyser: analyserProp, sensitivity })
   React.useLayoutEffect(() => {
-    live.current = { level, analyser: analyserProp, sensitivity }
+    live.current = { level, initialLevels, analyser: analyserProp, sensitivity }
   })
 
   React.useEffect(() => {
@@ -151,10 +154,11 @@ function LiveWaveform({
       return clamp01(readLevel(levelNow) * gain)
     }
 
-    const history: number[] = []
     const thickness = Number.isFinite(barWidth) ? Math.max(1, barWidth) : 3
     const gap = Number.isFinite(barGap) ? Math.max(0, barGap) : 2
     const step = thickness + gap
+    const countBars = () => Math.max(1, Math.floor((width + gap) / step))
+    const history = live.current.initialLevels?.slice(-countBars()).map(clamp01) ?? []
     let lastSample = -Infinity
     let visible = true
     let timer = 0
@@ -165,9 +169,9 @@ function LiveWaveform({
       // Colors come from CSS on every frame, so the drawing follows the theme.
       const computed = getComputedStyle(canvas)
       const ink = computed.color
-      const count = Math.max(1, Math.floor((width + gap) / step))
+      const count = countBars()
       const mid = height / 2
-      const minBar = Math.min(2, height)
+      const minBar = Math.min(Math.max(2, thickness), height)
 
       context.setTransform(dpr, 0, 0, dpr, 0, 0)
       context.clearRect(0, 0, width, height)
@@ -181,8 +185,8 @@ function LiveWaveform({
       }
 
       const bar = (index: number, value: number, alpha: number) => {
-        const h = Math.max(minBar, value * height)
-        const x = width - (count - index) * step + gap
+        const h = Math.max(minBar, value * (height - 2))
+        const x = (width - count * step + gap) / 2 + index * step
         context.globalAlpha = alpha
         context.beginPath()
         context.roundRect(x, mid - h / 2, thickness, h, thickness / 2)
@@ -194,18 +198,17 @@ function LiveWaveform({
         for (let i = 0; i < count; i += 1) {
           const phase = i / count
           // A soft crest that travels left to right; static with reduced motion.
-          const crest = shouldReduceMotion ? 0.5 : 0.5 + 0.5 * Math.cos((phase - ((t * 0.6) % 1.4) + 0.2) * Math.PI * 4)
-          const wave = shouldReduceMotion ? 0 : Math.max(0, crest)
-          bar(i, 0.12 + 0.18 * wave * Math.sin(phase * Math.PI), 0.28 + 0.5 * wave)
+          const progress = shouldReduceMotion ? 0.25 : (t * 0.44) % 1
+          const wave = (0.5 + 0.5 * Math.cos((phase - progress) * Math.PI * 4)) * Math.sin(phase * Math.PI)
+          bar(i, 0.09 + 0.34 * wave, 0.34 + 0.62 * wave)
         }
       } else if (state === "idle") {
         context.globalAlpha = 0.35
         context.fillRect(0, mid - 0.5, width, 1)
       } else if (variant === "line") {
         context.globalAlpha = 1
-        context.lineWidth = 1.5
+        context.lineWidth = 2
         context.lineCap = "round"
-        context.lineJoin = "round"
         context.lineJoin = "round"
         context.beginPath()
         const node = live.current.analyser ?? streamAnalyser.current
@@ -234,7 +237,8 @@ function LiveWaveform({
         const offset = count - history.length
         for (let i = 0; i < count; i += 1) {
           const value = i < offset ? 0 : history[i - offset]
-          bar(i, value, i < offset ? 0.35 : 0.55 + 0.45 * ((i + 1) / count))
+          const age = (i + 1) / count
+          bar(i, value, i < offset ? 0.24 : 0.24 + 0.76 * Math.sqrt(age))
         }
       }
 
@@ -287,7 +291,7 @@ function LiveWaveform({
       data-variant={variant}
       role="img"
       aria-label={labels[state]}
-      className={cn("relative h-10 w-full min-w-0 text-[var(--hui-accent-11)]", className)}
+      className={cn("relative h-10 w-full min-w-0 text-[var(--hui-color-foreground-base-primary)]", className)}
       style={style}
       {...props}
     >

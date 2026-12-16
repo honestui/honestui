@@ -2,10 +2,16 @@
 
 import * as React from "react"
 import {
+  Atom,
   ChevronRight as ChevronRightIcon,
+  FileBraces,
+  FileCode,
+  FileImage,
+  FileText,
+  FolderGit2,
   File as FileIcon,
-  Folder as FolderIcon,
-  FolderOpen as FolderOpenIcon,
+  FolderFilled as FolderIcon,
+  FolderOpenFilled as FolderOpenIcon,
 } from "honestui/icons"
 
 import { cn } from "../../lib/utils.js"
@@ -39,10 +45,39 @@ export const defaultFileTreeLabels: FileTreeLabels = {
   hasChanges: "Contains changes",
 }
 
+function fileIcon(name: string) {
+  const ext = name.split(".").pop()?.toLowerCase()
+  switch (ext) {
+    case "jsx":
+    case "tsx":
+      return Atom
+    case "css":
+    case "js":
+    case "py":
+    case "ts":
+      return FileCode
+    case "json":
+    case "yml":
+    case "yaml":
+      return FileBraces
+    case "jpg":
+    case "png":
+    case "svg":
+    case "webp":
+      return FileImage
+    case "md":
+    case "mdx":
+    case "txt":
+      return FileText
+    default:
+      return FileIcon
+  }
+}
+
 const changeMark: Record<FileTreeChange, { letter: string; className: string }> = {
-  added: { letter: "A", className: "text-[var(--hui-color-foreground-success-primary-hover)]" },
-  modified: { letter: "M", className: "text-[var(--hui-color-foreground-attention-primary-hover)]" },
-  deleted: { letter: "D", className: "text-[var(--hui-color-foreground-danger-primary)]" },
+  added: { letter: "A", className: "bg-[var(--hui-success-3)] text-[var(--hui-color-foreground-success-primary-hover)]" },
+  modified: { letter: "M", className: "bg-[var(--hui-attention-3)] text-[var(--hui-color-foreground-attention-primary-hover)]" },
+  deleted: { letter: "D", className: "bg-[var(--hui-danger-3)] text-[var(--hui-color-foreground-danger-primary)]" },
 }
 
 type FlatItem = {
@@ -84,10 +119,12 @@ function useControllable<T>(value: T | undefined, defaultValue: T, onChange?: (v
   return [current, set] as const
 }
 
-export type FileTreeProps = Omit<React.ComponentProps<"div">, "children" | "onSelect"> & {
+export type FileTreeProps = Omit<React.ComponentProps<"div">, "children" | "onSelect" | "title"> & {
   nodes: FileTreeNode[]
   /** A heading above the tree, such as the project name. Without it, the tree has no header. */
   title?: React.ReactNode
+  /** Actions beside the heading, outside the tree's accessible name. */
+  headerActions?: React.ReactNode
   /** The ids of open folders. */
   expanded?: string[]
   defaultExpanded?: string[]
@@ -107,6 +144,7 @@ export type FileTreeProps = Omit<React.ComponentProps<"div">, "children" | "onSe
 function FileTree({
   nodes,
   title,
+  headerActions,
   expanded: expandedProp,
   defaultExpanded = [],
   onExpandedChange,
@@ -237,7 +275,7 @@ function FileTree({
       if (!item) return null
       const open = item.folder && expanded.has(id)
       const isSelected = selected === id
-      const Icon = item.folder ? (open ? FolderOpenIcon : FolderIcon) : FileIcon
+      const Icon = item.folder ? (open ? FolderOpenIcon : FolderIcon) : fileIcon(node.name)
       const mark = node.change ? changeMark[node.change] : undefined
       return (
         <li
@@ -267,31 +305,38 @@ function FileTree({
             choose(item)
             if (item.folder) setOpen(id, !open)
           }}
-          className="group/item list-none outline-none"
+          className="list-none outline-none focus-visible:[&>div]:[outline:var(--hui-focus-ring)] focus-visible:[&>div]:outline-offset-[var(--hui-focus-ring-offset-inset)]"
         >
           <div
-            style={{ paddingInlineStart: `calc(var(--hui-space-3) + ${(item.level - 1) * 16}px)` }}
+            style={{ paddingInlineStart: `calc(var(--hui-space-3) + ${(item.level - 1) * 18}px)` }}
             className={cn(
-              "mx-[var(--hui-space-2)] flex min-h-7 min-w-0 cursor-pointer items-center gap-[var(--hui-space-2)] rounded-[var(--hui-radius-1)] pe-[var(--hui-space-3)] select-none",
+              "mx-[var(--hui-space-3)] flex min-h-8 min-w-0 cursor-pointer items-center gap-1.5 rounded-[8px] pe-[var(--hui-space-3)] select-none motion-safe:transition-colors",
               "hover:bg-[var(--hui-color-background-base-primary-hover)]",
-              isSelected && "bg-[var(--hui-color-background-neutral-secondary)] hover:bg-[var(--hui-color-background-neutral-secondary-hover)]",
-              "group-focus-visible/item:[outline:var(--hui-focus-ring)] group-focus-visible/item:outline-offset-[var(--hui-focus-ring-offset-inset)]"
+              isSelected && "bg-[var(--hui-neutral-4)] hover:bg-[var(--hui-neutral-5)]"
             )}
           >
             <span aria-hidden="true" className="flex size-4 shrink-0 items-center justify-center">
               {item.folder && (
                 <ChevronRightIcon
                   className={cn(
-                    "size-3.5 text-[var(--hui-color-foreground-base-tertiary)] motion-safe:transition-transform rtl:-scale-x-100",
+                    "size-3.5 text-[var(--hui-color-foreground-base-secondary)] motion-safe:transition-transform rtl:-scale-x-100",
                     open && "rotate-90 rtl:scale-x-100"
                   )}
                 />
               )}
             </span>
-            <Icon aria-hidden="true" className="size-4 shrink-0 text-[var(--hui-color-foreground-base-tertiary)]" />
+            <Icon
+              aria-hidden="true"
+              className={cn(
+                "size-4 shrink-0 text-[var(--hui-color-foreground-base-secondary)]",
+                item.folder && "size-[17px] text-[var(--hui-neutral-9)]",
+                Icon === Atom && "text-[var(--hui-color-foreground-accent-primary)]"
+              )}
+            />
             <span
               className={cn(
                 "min-w-0 flex-1 truncate [font-size:var(--hui-font-size-regular)] [letter-spacing:var(--hui-letter-spacing-regular)] [line-height:var(--hui-line-height-regular)]",
+                (item.folder || isSelected) && "[font-weight:var(--hui-font-weight-medium)]",
                 node.change === "deleted"
                   ? "text-[var(--hui-color-foreground-base-secondary)] line-through decoration-[var(--hui-color-foreground-base-tertiary)]"
                   : "text-[var(--hui-color-foreground-base-primary)]"
@@ -303,7 +348,7 @@ function FileTree({
               <span
                 data-slot="file-tree-change"
                 className={cn(
-                  "w-3 shrink-0 text-center font-mono font-medium [font-size:var(--hui-font-size-mono-small)] [line-height:var(--hui-line-height-mono-small)]",
+                  "flex size-[18px] shrink-0 items-center justify-center rounded-[5px] font-mono [font-size:11px] [font-weight:var(--hui-font-weight-semibold)] [line-height:16px]",
                   mark.className
                 )}
               >
@@ -312,14 +357,18 @@ function FileTree({
               </span>
             )}
             {!mark && item.folder && !open && item.changed && (
-              <span className="flex w-3 shrink-0 justify-center">
+              <span className="flex w-[18px] shrink-0 justify-center">
                 <span aria-hidden="true" className="size-1.5 rounded-full bg-[var(--hui-color-foreground-base-tertiary)]" />
                 <span className="sr-only">{labels.hasChanges}</span>
               </span>
             )}
           </div>
           {open && node.children && node.children.length > 0 && (
-            <ul role="group" className="m-0 p-0">
+            <ul
+              role="group"
+              className="relative m-0 p-0 before:pointer-events-none before:absolute before:inset-y-0.5 before:start-[var(--tree-guide)] before:w-px before:bg-[var(--hui-color-border-base-secondary)]"
+              style={{ "--tree-guide": `calc(var(--hui-space-3) * 3 + ${(item.level - 1) * 18}px)` } as React.CSSProperties}
+            >
               {renderNodes(node.children, id)}
             </ul>
           )}
@@ -334,24 +383,27 @@ function FileTree({
       data-hui-ai=""
       data-slot="file-tree"
       className={cn(
-        "not-prose w-full min-w-0 overflow-hidden rounded-[var(--hui-radius-3)] border-[0.5px] border-[var(--hui-color-border-base-secondary)] bg-[var(--hui-color-background-panel,var(--hui-color-background-base-primary))] text-[var(--hui-color-foreground-base-primary)] shadow-[var(--hui-shadow-soft)]",
+        "not-prose w-full min-w-0 overflow-hidden rounded-[var(--hui-radius-4)] border border-[var(--hui-color-border-base-secondary)] bg-[var(--hui-color-background-panel,var(--hui-color-background-base-primary))] shadow-[var(--hui-shadow-feather)] text-[var(--hui-color-foreground-base-primary)]",
         className
       )}
       {...props}
     >
-      {title && (
-        <div
-          id={titleId}
-          className="flex min-h-[var(--hui-space-10)] min-w-0 items-center gap-[var(--hui-space-3)] border-b-[0.5px] border-[var(--hui-color-border-base-primary)] px-[var(--hui-space-5)] font-medium [font-size:var(--hui-font-size-regular)] [letter-spacing:var(--hui-letter-spacing-regular)] [line-height:var(--hui-line-height-regular)]"
-        >
-          {title}
+      {title || headerActions ? (
+        <div className="flex min-h-12 min-w-0 items-center justify-between gap-[var(--hui-space-3)] border-b border-[var(--hui-color-border-base-primary)] py-[var(--hui-space-3)] ps-[var(--hui-space-5)] pe-[var(--hui-space-4)]">
+          {title ? (
+            <div id={titleId} className="flex min-w-0 items-center gap-[var(--hui-space-3)] [font-size:15px] [letter-spacing:-0.018em] [font-weight:var(--hui-font-weight-semibold)] [line-height:22px]">
+              <FolderGit2 aria-hidden="true" className="size-[17px] shrink-0 text-[var(--hui-color-foreground-base-secondary)]" />
+              <span className="min-w-0 truncate">{title}</span>
+            </div>
+          ) : null}
+          {headerActions}
         </div>
-      )}
+      ) : null}
       <ul
         role="tree"
         aria-label={title ? undefined : labels.tree}
         aria-labelledby={title ? titleId : undefined}
-        className="m-0 p-0 py-[var(--hui-space-2)]"
+        className="m-0 p-0 py-[var(--hui-space-3)]"
       >
         {renderNodes(nodes, null)}
       </ul>

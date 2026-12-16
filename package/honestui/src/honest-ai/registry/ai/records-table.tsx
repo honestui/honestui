@@ -3,6 +3,8 @@
 import * as React from "react"
 import {
   ArrowDown as ArrowDownIcon,
+  CircleDashed as QueuedIcon,
+  Sparkles as GeneratedIcon,
   ArrowUp as ArrowUpIcon,
   ChevronsUpDown as ChevronsUpDownIcon,
   CircleAlert as CircleAlertIcon,
@@ -21,12 +23,10 @@ import {
 } from "../../components/ui/table.js"
 
 // The frame is drawn here rather than by a Table variant, so the component
-// keeps it when Table is installed from Honest UI. Cells wrap between words
-// first, so short values such as "EMEA" do not split at narrow widths.
-// The header sits on the plate itself, set apart by type and a hairline
-// rather than a tinted band.
+// keeps it when Table is installed from Honest UI. Let long identifiers wrap
+// before they force neighboring columns out of view.
 const tableFrame =
-  "overflow-hidden rounded-[var(--hui-radius-4)] border-[0.5px] border-[var(--hui-color-border-base-secondary)] bg-[var(--hui-color-background-panel,var(--hui-color-background-base-primary))] shadow-[var(--hui-shadow-feather)] [&_th]:h-10 [&_th]:text-[var(--hui-color-foreground-base-secondary)]! [&_td]:h-11 [&_td]:text-[var(--hui-color-foreground-base-primary)] [&_td]:[overflow-wrap:break-word] [&_tbody>tr:last-child>td]:border-b-0"
+  "overflow-hidden rounded-[var(--hui-radius-4)] border border-[var(--hui-color-border-base-secondary)] bg-[var(--hui-color-background-panel,var(--hui-color-background-base-primary))] shadow-[var(--hui-shadow-feather)] [&_th]:h-10 [&_th]:text-[var(--hui-color-foreground-base-secondary)]! [&_th]:[font-size:13px] [&_th]:[font-weight:var(--hui-font-weight-medium)] [&_td]:h-[52px] [&_td]:text-[var(--hui-color-foreground-base-primary)] [&_td]:[overflow-wrap:anywhere] [&_tbody>tr:last-child>td]:border-b-0"
 
 export type RecordsTableColumn = {
   id: string
@@ -170,12 +170,10 @@ function RecordsTable({
   const labels = { ...defaultRecordsTableLabels, ...labelsProp }
   const generatedColumns = columns.filter((column) => column.isGenerated)
   const total = generatedColumns.length * rows.length
-  // A separator and a lighter weight keep the marker from reading as part of
-  // the column name.
   const generatedMark = (
-    <span className="inline-flex items-baseline gap-x-[var(--hui-space-2)] text-[var(--hui-color-foreground-base-secondary)] [font-weight:var(--hui-font-weight-regular)]">
-      <span aria-hidden="true">·</span>
-      {labels.generated}
+    <span className="inline-flex items-center gap-1 text-[var(--hui-color-foreground-base-secondary)] [font-size:var(--hui-font-size-small)] [font-weight:var(--hui-font-weight-regular)]">
+      <GeneratedIcon aria-hidden="true" className="size-3.5 shrink-0 text-[var(--hui-accent-11)]" />
+      <span className="@max-[30rem]/records:sr-only">{labels.generated}</span>
     </span>
   )
   const done = rows.reduce(
@@ -186,25 +184,25 @@ function RecordsTable({
   )
 
   return (
-    <div data-hui-ai="" data-slot="records-table" className={cn("flex w-full min-w-0 flex-col gap-[var(--hui-space-3)]", className)}>
+    <div data-hui-ai="" data-slot="records-table" className={cn("@container/records flex w-full min-w-0 flex-col gap-3", className)}>
       {total > 0 && (
         // Above the table, next to the columns it counts, and announced as the
         // count changes so progress is heard without reading every cell. The
         // bar repeats the count for sighted readers, so it is hidden from
         // assistive technology.
-        <div className="flex min-w-0 items-center gap-[var(--hui-space-4)]">
+        <div className="flex min-w-0 items-center gap-3">
           <p
             role="status"
-            className="m-0 min-w-0 tabular-nums text-[var(--hui-color-foreground-base-secondary)] [font-size:var(--hui-font-size-small)] [letter-spacing:var(--hui-letter-spacing-small)] [line-height:var(--hui-line-height-small)]"
+            className="m-0 min-w-0 tabular-nums text-[var(--hui-color-foreground-base-secondary)] [font-size:13px] [letter-spacing:-0.006em] [line-height:18px]"
           >
             {labels.progress(done, total)}
           </p>
           <span
             aria-hidden="true"
-            className="relative h-1 w-16 shrink-0 overflow-hidden rounded-[var(--hui-radius-full)] bg-[var(--hui-color-background-neutral-primary)]"
+            className="relative h-1.5 w-24 @max-[18rem]/records:w-12 shrink-0 overflow-hidden rounded-full bg-[var(--hui-neutral-4)]"
           >
             <span
-              className="absolute inset-y-0 start-0 rounded-[var(--hui-radius-full)] bg-[var(--hui-color-foreground-base-primary)] motion-safe:transition-[width] motion-safe:duration-300 motion-safe:ease-out"
+              className="absolute inset-y-0 start-0 rounded-full bg-[var(--hui-accent-11)] motion-safe:transition-[width] motion-safe:duration-300 motion-safe:ease-out"
               style={{ width: `${(done / total) * 100}%` }}
             />
           </span>
@@ -223,13 +221,14 @@ function RecordsTable({
         )}
         <Table
           aria-label={label}
-          className="[&_tr>*:first-child]:ps-[var(--hui-space-5)] [&_tr>*:last-child]:pe-[var(--hui-space-5)]"
+          className="[&_tr>*:first-child]:ps-4 [&_tr>*:last-child]:pe-4 @max-[24rem]/records:[&_tr>*]:px-2.5 @max-[18rem]/records:[&_tr>*]:px-2"
         >
-          <TableHeader>
+          <TableHeader className="bg-[var(--hui-color-background-base-secondary)]">
             <TableRow>
               {columns.map((column, index) => (
                 <TableHead
                   key={column.id}
+                  data-column={column.id}
                   scope="col"
                   aria-sort={
                     onSortChange && column.sortable !== false
@@ -241,7 +240,7 @@ function RecordsTable({
                   className={cellAlign(columns, index)}
                 >
                   {onSortChange && column.sortable !== false ? (
-                    <span className={column.isGenerated ? "inline-flex max-w-full flex-wrap items-center gap-x-[var(--hui-space-2)]" : "contents"}>
+                    <span className={column.isGenerated ? "inline-flex max-w-full flex-wrap items-center gap-x-1.5 gap-y-1" : "contents"}>
                       <SortButton
                         label={column.header}
                         direction={sort?.columnId === column.id ? sort.direction : undefined}
@@ -251,7 +250,7 @@ function RecordsTable({
                       {column.isGenerated && generatedMark}
                     </span>
                   ) : column.isGenerated ? (
-                    <span className="inline-flex flex-wrap items-baseline gap-x-[var(--hui-space-2)]">
+                    <span className="inline-flex items-center gap-x-1.5 gap-y-1">
                       <span>{column.header}</span>
                       {generatedMark}
                     </span>
@@ -268,6 +267,7 @@ function RecordsTable({
                 {columns.map((column, index) => (
                   <TableCell
                     key={column.id}
+                    data-column={column.id}
                     data-generated={column.isGenerated ? "" : undefined}
                     className={cellAlign(columns, index)}
                   >
@@ -307,12 +307,12 @@ function GeneratedCellContent({
 
   if (cell.status === "error") {
     return (
-      <span className="flex min-w-0 flex-wrap items-center gap-[var(--hui-space-2)]">
+      <span className="flex min-w-0 flex-wrap items-center gap-1.5">
         <CircleAlertIcon strokeWidth={1.5} strokeLinecap="round"
           aria-hidden="true"
-          className="size-3.5 shrink-0 text-[var(--hui-color-foreground-danger-primary)]"
+          className="size-4 shrink-0 text-[var(--hui-color-foreground-danger-primary)]"
         />
-        <span className="min-w-0 break-words">{cell.message ?? labels.failed}</span>
+        <span className="min-w-0 break-words text-[var(--hui-color-foreground-danger-primary)]">{cell.message ?? labels.failed}</span>
         {onRetry && (
           // The negative block margin keeps the 24px button inside the 20px
           // line, so a failed cell does not make its row taller.
@@ -332,15 +332,18 @@ function GeneratedCellContent({
 
   // Working is louder than Queued, so the cell that is running stands out.
   return cell.status === "running" ? (
-    <span className="flex items-center gap-[var(--hui-space-2)] text-[var(--hui-color-foreground-base-primary)]">
+    <span className="flex items-center gap-1.5 text-[var(--hui-color-foreground-base-primary)]">
       <LoaderCircleIcon
         aria-hidden="true"
-        className="size-3.5 shrink-0 text-[var(--hui-color-foreground-base-secondary)] motion-safe:animate-spin"
+        className="size-4 shrink-0 text-[var(--hui-accent-11)] motion-safe:animate-spin"
       />
       {labels.running}
     </span>
   ) : (
-    <span className="text-[var(--hui-color-foreground-base-secondary)]">{labels.queued}</span>
+    <span className="inline-flex items-center gap-1.5 text-[var(--hui-color-foreground-base-secondary)]">
+      <QueuedIcon aria-hidden="true" className="size-4 shrink-0" />
+      {labels.queued}
+    </span>
   )
 }
 

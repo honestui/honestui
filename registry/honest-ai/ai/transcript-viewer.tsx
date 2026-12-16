@@ -1,7 +1,7 @@
 "use client"
 
 import * as React from "react"
-import { ArrowDown as ArrowDownIcon, Search as SearchIcon } from "honestui/icons"
+import { ArrowDown as ArrowDownIcon, AudioLines, Search as SearchIcon } from "honestui/icons"
 import { useReducedMotion } from "motion/react"
 
 import { cn } from "@/lib/utils"
@@ -67,6 +67,8 @@ export type TranscriptViewerProps = Omit<React.ComponentProps<"div">, "children"
   follow?: boolean
   /** Show a search field that highlights matches. */
   searchable?: boolean
+  /** Optional portrait or mark next to each speaker's name. */
+  renderAvatar?: (speaker: string) => React.ReactNode
   labels?: Partial<TranscriptViewerLabels>
 }
 
@@ -95,6 +97,7 @@ function TranscriptViewer({
   onSeek,
   follow = true,
   searchable = false,
+  renderAvatar,
   labels: labelsProp,
   className,
   ...props
@@ -116,8 +119,11 @@ function TranscriptViewer({
       const container = scrollRef.current
       const target = container?.querySelector<HTMLElement>(`[${attribute}="${CSS.escape(id)}"]`)
       if (!container || !target) return
-      const top =
-        target.getBoundingClientRect().top - container.getBoundingClientRect().top + container.scrollTop - container.clientHeight / 3
+      const bounds = container.getBoundingClientRect()
+      const line = target.getBoundingClientRect()
+      // Avoid cutting off the first speaker when the opening lines already fit.
+      if (line.top >= bounds.top + 8 && line.bottom <= bounds.bottom - 12) return
+      const top = line.top - bounds.top + container.scrollTop - container.clientHeight / 3
       container.scrollTo({ top, behavior: shouldReduceMotion ? "auto" : "smooth" })
     },
     [shouldReduceMotion]
@@ -192,7 +198,7 @@ function TranscriptViewer({
                   currentTime >= word.start
                     ? "text-[var(--hui-color-foreground-base-primary)]"
                     : "text-[var(--hui-color-foreground-base-secondary)]",
-                  "data-[active]:bg-[var(--hui-color-background-neutral-secondary)]"
+                  "data-[active]:bg-[var(--hui-accent-4)] data-[active]:text-[var(--hui-accent-12)] data-[active]:shadow-[0_0_0_2px_var(--hui-accent-4)]"
                 )}
               >
                 {word.text}
@@ -212,7 +218,7 @@ function TranscriptViewer({
         aria-label={`${labels.seek(labels.time(segment.start))}: ${segment.text}`}
         onClick={() => onSeek?.(segment.start)}
         className={cn(
-          "inline rounded-[4px] p-0 text-start [box-decoration-break:clone] [-webkit-box-decoration-break:clone] motion-safe:transition-colors outline-none hover:bg-[var(--hui-color-background-base-secondary)] focus-visible:ring-2 focus-visible:ring-[var(--hui-color-border-accent-primary)]",
+          "inline rounded-[4px] p-0 text-start [box-decoration-break:clone] [-webkit-box-decoration-break:clone] motion-safe:transition-colors outline-none hover:bg-[var(--hui-neutral-4)] focus-visible:ring-2 focus-visible:ring-[var(--hui-color-border-accent-primary)]",
           isActive || isPast || pattern
             ? "text-[var(--hui-color-foreground-base-primary)]"
             : "text-[var(--hui-color-foreground-base-secondary)]",
@@ -229,21 +235,21 @@ function TranscriptViewer({
       data-hui-ai=""
       data-slot="transcript-viewer"
       className={cn(
-        "relative flex min-h-0 w-full min-w-0 flex-col overflow-hidden rounded-[var(--hui-radius-4)] border-[0.5px] border-[var(--hui-color-border-base-secondary)] bg-[var(--hui-color-background-panel,var(--hui-color-background-base-primary))] shadow-[var(--hui-shadow-soft)]",
+        "@container/transcript relative flex min-h-0 w-full min-w-0 flex-col overflow-hidden rounded-[var(--hui-radius-4)] border border-[var(--hui-color-border-base-secondary)] bg-[var(--hui-color-background-panel,var(--hui-color-background-base-primary))] shadow-[var(--hui-shadow-feather)]",
         className
       )}
       {...props}
     >
-      <div className="flex min-h-11 shrink-0 items-center gap-[var(--hui-space-3)] border-b-[0.5px] border-[var(--hui-color-border-base-primary)] px-[var(--hui-space-5)] py-[var(--hui-space-3)]">
+      <div className="flex shrink-0 flex-wrap items-center gap-[var(--hui-space-3)] border-b border-[var(--hui-color-border-base-primary)] px-[var(--hui-space-5)] py-[var(--hui-space-4)]">
         <p
           id={titleId}
-          className="m-0 shrink-0 text-[var(--hui-color-foreground-base-primary)] [font-size:var(--hui-font-size-regular)] [font-weight:var(--hui-font-weight-medium)]"
+          className="m-0 min-w-0 [overflow-wrap:anywhere] text-[var(--hui-color-foreground-base-primary)] [font-size:16px] [letter-spacing:-0.02em] [font-weight:var(--hui-font-weight-semibold)] [line-height:1.375]"
         >
           {labels.title}
         </p>
         {searchable ? (
-          <div className="ms-auto flex min-w-0 items-center gap-[var(--hui-space-3)]">
-            <label className="flex min-w-0 items-center gap-[var(--hui-space-2)] rounded-[calc(var(--hui-radius-2)-2px)] border-[0.5px] border-[var(--hui-color-border-base-primary)] px-[var(--hui-space-3)] focus-within:ring-2 focus-within:ring-[var(--hui-color-border-accent-primary)]">
+          <div className="flex min-w-0 grow items-center justify-end gap-[var(--hui-space-3)] @max-xs/transcript:basis-full">
+            <label className="flex min-w-0 items-center gap-1.5 rounded-[var(--hui-radius-2)] border border-[var(--hui-color-border-base-primary)] bg-[var(--hui-color-background-base-secondary)] px-[var(--hui-space-3)] focus-within:ring-2 focus-within:ring-[var(--hui-color-border-accent-primary)] @max-xs/transcript:flex-1">
               <SearchIcon aria-hidden="true" className="size-3.5 shrink-0 text-[var(--hui-color-foreground-base-tertiary)]" />
               <input
                 data-slot="transcript-search"
@@ -263,7 +269,7 @@ function TranscriptViewer({
                   detach()
                   setMatchIndex((index) => (index + (event.shiftKey ? matchCount - 1 : 1)) % matchCount)
                 }}
-                className="h-7 w-40 min-w-0 bg-transparent text-[var(--hui-color-foreground-base-primary)] outline-none [font-size:max(var(--hui-entry-min-size,0px),var(--hui-font-size-small))] placeholder:text-[var(--hui-color-foreground-base-secondary)]"
+                className="h-8 w-40 min-w-0 bg-transparent text-[var(--hui-color-foreground-base-primary)] outline-none [font-size:max(var(--hui-entry-min-size,0px),13px)] placeholder:text-[var(--hui-color-foreground-base-secondary)]"
               />
             </label>
             {query.trim() ? (
@@ -287,30 +293,43 @@ function TranscriptViewer({
         onWheel={detach}
         onTouchMove={detach}
         onKeyDown={onKeyDown}
-        className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-[var(--hui-space-5)] py-[var(--hui-space-4)] outline-none focus-visible:ring-2 focus-visible:ring-[var(--hui-color-border-accent-primary)] focus-visible:ring-inset"
+        className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-[var(--hui-space-2)] outline-none focus-visible:ring-2 focus-visible:ring-[var(--hui-color-border-accent-primary)] focus-visible:ring-inset"
       >
-        <ol className="m-0 flex list-none flex-col gap-[var(--hui-space-5)] p-0">
+        <ol className="m-0 flex list-none flex-col gap-0.5 p-0">
           {turns.map((turn, index) => (
-            <li key={`${turn.speaker}-${index}`} data-slot="transcript-turn" className="flex flex-col gap-[var(--hui-space-2)]">
-              <p className="m-0 flex min-w-0 flex-wrap items-baseline gap-[var(--hui-space-3)] [font-size:var(--hui-font-size-small)]">
-                <span className="text-[var(--hui-color-foreground-base-primary)] [font-weight:var(--hui-font-weight-medium)]">
-                  {turn.speaker}
+            <li
+              key={`${turn.speaker}-${index}`}
+              data-slot="transcript-turn"
+              data-active={turn.segments.some((segment) => segment.id === activeId) ? "" : undefined}
+              className="group/turn flex min-w-0 gap-2.5 rounded-[var(--hui-radius-3)] px-[var(--hui-space-4)] py-2.5 data-[active]:bg-[var(--hui-color-background-base-secondary)] motion-safe:transition-colors"
+            >
+              {renderAvatar ? (
+                <span aria-hidden="true" className="flex size-6 shrink-0 items-center justify-center overflow-hidden rounded-full">
+                  {renderAvatar(turn.speaker)}
                 </span>
-                <time
-                  dateTime={`PT${Math.floor(turn.start)}S`}
-                  className="text-[var(--hui-color-foreground-base-secondary)] tabular-nums"
-                >
-                  {labels.time(turn.start)}
-                </time>
-              </p>
-              <p className="m-0 text-pretty [overflow-wrap:anywhere] [font-size:var(--hui-font-size-regular)] [line-height:22px]">
-                {turn.segments.map((segment, i) => (
-                  <React.Fragment key={segment.id}>
-                    {i > 0 ? " " : null}
-                    {renderSegment(segment)}
-                  </React.Fragment>
-                ))}
-              </p>
+              ) : null}
+              <div className="min-w-0 flex-1">
+                <div className="flex min-w-0 flex-wrap items-center gap-x-[var(--hui-space-3)] gap-y-0.5">
+                  <span className="min-w-0 [overflow-wrap:anywhere] text-[var(--hui-color-foreground-base-primary)] [font-size:var(--hui-font-size-regular)] [font-weight:var(--hui-font-weight-semibold)] [letter-spacing:var(--hui-letter-spacing-regular)] [line-height:22px]">
+                    {turn.speaker}
+                  </span>
+                  <time
+                    dateTime={`PT${Math.floor(turn.start)}S`}
+                    className="text-[var(--hui-color-foreground-base-secondary)] [font-size:var(--hui-font-size-small)] [line-height:18px] tabular-nums"
+                  >
+                    {labels.time(turn.start)}
+                  </time>
+                  <AudioLines aria-hidden="true" className="ms-auto hidden size-4 shrink-0 text-[var(--hui-color-foreground-accent-primary)] group-data-[active]/turn:block" />
+                </div>
+                <p className="m-0 mt-1 text-pretty [overflow-wrap:anywhere] text-[var(--hui-color-foreground-base-primary)] [font-size:var(--hui-font-size-regular)] [letter-spacing:var(--hui-letter-spacing-regular)] [line-height:22px]">
+                  {turn.segments.map((segment, i) => (
+                    <React.Fragment key={segment.id}>
+                      {i > 0 ? " " : null}
+                      {renderSegment(segment)}
+                    </React.Fragment>
+                  ))}
+                </p>
+              </div>
             </li>
           ))}
         </ol>
@@ -320,9 +339,9 @@ function TranscriptViewer({
         <div className="pointer-events-none absolute inset-x-0 bottom-[var(--hui-space-4)] flex justify-center">
           <Button
             data-slot="transcript-jump"
-            variant="secondary"
+            variant="outline"
             size="sm"
-            className="pointer-events-auto shadow-[var(--hui-shadow-feather)]"
+            className="pointer-events-auto rounded-full shadow-[var(--hui-shadow-soft)]"
             onClick={() => {
               setDetached(false)
               scrollToSegment(activeId)

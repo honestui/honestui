@@ -21,12 +21,15 @@ function MenuTrigger(props: MenuPrimitive.Trigger.Props) {
 function MenuPopup({
   className,
   sideOffset = 4,
+  sticky,
   align = "center",
   alignOffset = 0,
   ...props
 }: MenuPrimitive.Popup.Props & {
   align?: MenuPrimitive.Positioner.Props["align"]
   sideOffset?: MenuPrimitive.Positioner.Props["sideOffset"]
+  /** Keep the popup visible if its trigger scrolls out of the viewport. */
+  sticky?: MenuPrimitive.Positioner.Props["sticky"]
   alignOffset?: MenuPrimitive.Positioner.Props["alignOffset"]
 }) {
   const density = useDensity()
@@ -34,6 +37,7 @@ function MenuPopup({
   return (
     <MenuPrimitive.Portal>
       <MenuPrimitive.Positioner
+        sticky={sticky}
         data-slot="menu-positioner"
         className="z-[var(--hui-z-index-portal)]"
         sideOffset={sideOffset}

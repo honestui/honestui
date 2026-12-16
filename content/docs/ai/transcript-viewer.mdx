@@ -2,7 +2,7 @@
 title: Transcript Viewer
 metaTitle: React Synced Transcript Viewer
 description: Follow a recording's transcript as it plays, search it, and jump to any line by choosing it.
-lastModified: "2026-11-26"
+lastModified: "2026-12-16"
 ---
 
 <ComponentPreview name="transcript-viewer-demo" previewClassName="h-auto min-h-[460px]" />
@@ -133,6 +133,7 @@ Accepts native div props beyond those listed.
 | `currentTime` | `number` | `0` | The playback position in seconds. |
 | `onSeek` | `(seconds: number) => void` | None | Called with a segment's start when it is chosen. |
 | `follow` | `boolean` | `true` | Keeps the current segment in view. |
+| `renderAvatar` | `(speaker: string) => ReactNode` | None | Adds a 24 px portrait or icon beside each speaker. |
 | `searchable` | `boolean` | `false` | Shows the search field. |
 | `labels` | `Partial<TranscriptViewerLabels>` | English | The title, buttons, search, counts, and the time format. |
 

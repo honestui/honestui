@@ -50,31 +50,31 @@ function InsightCards({ title, children, labels: labelsProp, className, ...props
       data-hui-ai=""
       data-slot="insight-cards"
       className={cn(
-        "flex w-full min-w-0 flex-col gap-[var(--hui-space-3)] text-[var(--hui-color-foreground-base-primary)] [font-size:var(--hui-font-size-regular)] [letter-spacing:var(--hui-letter-spacing-regular)] [line-height:var(--hui-line-height-regular)]",
+        "flex w-full min-w-0 flex-col gap-3 text-[var(--hui-color-foreground-base-primary)] [font-size:var(--hui-font-size-regular)] [letter-spacing:var(--hui-letter-spacing-regular)] [line-height:var(--hui-line-height-regular)]",
         className
       )}
       {...props}
     >
-      <div className="flex min-h-[var(--hui-control-height-sm,var(--hui-space-8))] items-center gap-[var(--hui-space-3)]">
-        <p id={headingId} title={title} className="m-0 min-w-0 flex-1 truncate [font-weight:var(--hui-font-weight-semibold)]">
+      <div className="flex min-h-9 items-center gap-3 px-0.5">
+        <p id={headingId} title={title} className="m-0 min-w-0 flex-1 truncate [font-size:16px] [letter-spacing:-0.02em] [font-weight:var(--hui-font-weight-semibold)] [line-height:1.375]">
           {title}
         </p>
         {cards.length > 1 && (
-          <div className="flex shrink-0 items-center gap-[var(--hui-space-1)]">
+          <div className="flex shrink-0 items-center gap-1.5">
             <Button
-              variant="ghost"
+              variant="outline"
               size="icon-sm"
               aria-label={labels.previous}
               // aria-disabled keeps focus on the button at either end.
               aria-disabled={current === 0}
-              className={pagerDisabled}
+              className={cn("rounded-full", pagerDisabled)}
               onClick={() => setIndex(Math.max(current - 1, 0))}
             >
               <ChevronLeftIcon aria-hidden="true" />
             </Button>
             <span
               aria-live="polite"
-              className="px-[var(--hui-space-2)] text-center whitespace-nowrap text-[var(--hui-color-foreground-base-secondary)] [font-size:var(--hui-font-size-small)] [letter-spacing:var(--hui-letter-spacing-small)] [line-height:var(--hui-line-height-small)]"
+              className="min-w-12 px-1 text-center whitespace-nowrap text-[var(--hui-color-foreground-base-secondary)] [font-size:13px] [letter-spacing:-0.006em] [line-height:18px]"
             >
               {/* Tabular figures on the digits only, since the tabular feature can also widen letters. */}
               {labels.position(current + 1, cards.length)
@@ -90,11 +90,11 @@ function InsightCards({ title, children, labels: labelsProp, className, ...props
                 )}
             </span>
             <Button
-              variant="ghost"
+              variant="outline"
               size="icon-sm"
               aria-label={labels.next}
               aria-disabled={current === cards.length - 1}
-              className={pagerDisabled}
+              className={cn("rounded-full", pagerDisabled)}
               onClick={() => setIndex(Math.min(current + 1, cards.length - 1))}
             >
               <ChevronRightIcon aria-hidden="true" />
@@ -126,12 +126,12 @@ function InsightCard({ title, className, children, ...props }: InsightCardProps)
     <article
       data-slot="insight-card"
       className={cn(
-        "flex min-w-0 flex-1 flex-col gap-[var(--hui-space-4)] rounded-[var(--hui-radius-4)] border-[0.5px] border-[var(--hui-color-border-base-secondary)] bg-[var(--hui-color-background-panel,var(--hui-color-background-base-primary))] p-[var(--hui-space-5)] shadow-[var(--hui-shadow-feather)]",
+        "flex min-w-0 flex-1 flex-col gap-4 p-5 rounded-[var(--hui-radius-4)] border border-[var(--hui-color-border-base-secondary)] bg-[var(--hui-color-background-panel,var(--hui-color-background-base-primary))] shadow-[var(--hui-shadow-feather)]",
         className
       )}
       {...props}
     >
-      <p className="m-0 break-words [font-weight:var(--hui-font-weight-semibold)]">
+      <p className="m-0 text-pretty break-words [font-size:18px] [font-weight:570] [letter-spacing:-0.025em] [line-height:24px]">
         {title}
       </p>
       {children}

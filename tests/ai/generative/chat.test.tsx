@@ -4,6 +4,8 @@ import { createRoot } from "react-dom/client";
 import { afterEach, expect, it, vi } from "vitest";
 import {
   EventType,
+  replyPrograms,
+  replyText,
   GenerativeChat,
   agUIAdapter,
   type ChatLLM,
@@ -281,4 +283,33 @@ it("says when a finished program left a bracket open, instead of dropping what f
     reply.querySelector('[data-slot="generated-block-error"]')?.textContent,
   ).toContain("ends with a bracket or quote left open");
   await unmount();
+});
+
+it("keeps each program separate from prose and from nested Markdown examples", () => {
+  const first = 'root = Stack([Text("text", "One")])';
+  const second = 'root = Stack([Text("text", "Two")])';
+  const sample = ["````md", "```honestai", first, "```", "````"].join("\n");
+  const reply = [
+    sample, "```honestai", first, "```", "Between",
+    "```honestai-lang", second, "```", "```honestai", "  ", "```",
+  ].join("\n");
+  expect(replyPrograms(reply)).toEqual([first, second]);
+  expect(replyText(reply)).toBe(`${sample}\n\nBetween`);
+  expect(replyPrograms(first)).toEqual([first]);
+  expect(replyPrograms(sample)).toEqual([]);
+});
+
+it("exposes the original UI program without the stored metadata, context or script bundle", () => {
+  const program = 'root = Stack([Text("text", "Literal ]]>honestai:scripts marker")])';
+  const message = [
+    "]]>honestai:content?name=Example",
+    program,
+    ']]>honestai:scripts {"count":1}',
+    '[{"name":"sum","code":"function sum() {}"}]',
+    "]]>honestai:context",
+    '{"private":"only for the host"}',
+    "]]>honestai:end",
+  ].join("\n");
+  expect(replyPrograms(message)).toEqual([program]);
+  expect(replyText(message)).toBe("");
 });

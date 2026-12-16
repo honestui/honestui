@@ -6,7 +6,7 @@ import { Radio, RadioGroup } from "../../../components/ui/radio-group.js";
 import { cn } from "../../../lib/utils.js";
 import { useIsStreaming, useTriggerAction } from "../runtime/react";
 import { InlineText } from "./inline-text";
-import { ChatBusyContext, InsideCardContext, array, nodeProps, text, type Props } from "./shared";
+import { ChatBusyContext, InsideCardContext, array, generatedFrame, generatedMeta, generatedTitle, nodeProps, text, type Props } from "./shared";
 
 type Question = {
   question: string;
@@ -38,13 +38,11 @@ function readQuestions(value: unknown): Question[] {
 /** The quiz's own frame, or none inside a Card, whose edge and padding take over. */
 function frameClasses(inCard: boolean) {
   return {
-    frame: inCard
-      ? ""
-      : "overflow-hidden rounded-[var(--hui-radius-4)] shadow-[var(--hui-shadow-soft)] border border-[var(--hui-color-border-base-primary)]",
-    pad: inCard ? "" : "px-5",
+    frame: inCard ? "" : cn(generatedFrame, "overflow-hidden"),
+    pad: inCard ? "" : "px-[clamp(1rem,4%,1.25rem)]",
     footer: cn(
-      "flex flex-wrap items-center justify-between gap-3 border-t border-[var(--hui-color-border-base-primary)]",
-      inCard ? "pt-3" : "bg-[var(--hui-color-background-base-secondary)] px-5 py-3",
+      "flex flex-wrap items-center justify-between gap-2 border-t border-[var(--hui-color-border-base-primary)]",
+      inCard ? "pt-3" : "px-[clamp(1rem,4%,1.25rem)] py-3",
     ),
   };
 }
@@ -128,10 +126,10 @@ export function GeneratedQuiz({ props }: { props: Props }) {
       <div data-frame={frame ? "" : undefined} className={frame}>
         <div className={cn("grid gap-1 border-b border-[var(--hui-color-border-base-primary)] pb-4", pad, !!pad && "pt-4")}>
           {/* data-slot opts out of the site's page-heading size for bare h2s. */}
-          <h2 ref={heading} tabIndex={-1} data-slot="quiz-score" className="m-0 text-base font-semibold tabular-nums outline-none">
+          <h2 ref={heading} tabIndex={-1} data-slot="quiz-score" className="m-0 text-[22px] leading-7 font-semibold tracking-[-0.035em] text-foreground tabular-nums outline-none">
             {scored.length > 0 ? `${correct} of ${scored.length} correct` : "Answers submitted"}
           </h2>
-          <p className="m-0 text-sm text-muted-foreground">
+          <p className={generatedMeta}>
             {scored.length > 0 && missed.length === 0
               ? "You got every question right."
               : "Review each answer below."}
@@ -167,8 +165,8 @@ export function GeneratedQuiz({ props }: { props: Props }) {
   const answered = questions.filter((_, i) => chosen[i] !== undefined).length;
   return (
     <div data-frame={frame ? "" : undefined} className={frame}>
-      <div className={cn("grid gap-2", pad, !!pad && "pt-4")}>
-        <p className="m-0 text-[13px] font-medium text-muted-foreground tabular-nums" aria-hidden="true">
+      <div className={cn("flex flex-wrap items-center justify-between gap-3", pad, !!pad && "pt-4")}>
+        <p className={cn(generatedMeta, "font-medium tabular-nums")} aria-hidden="true">
           Question {current + 1} of {questions.length}
         </p>
         <div
@@ -177,15 +175,33 @@ export function GeneratedQuiz({ props }: { props: Props }) {
           aria-valuemin={0}
           aria-valuemax={questions.length}
           aria-valuenow={answered}
-          className="h-1.5 overflow-hidden rounded-full bg-[var(--hui-color-background-neutral-secondary)]"
+          className="flex h-1 w-[32%] min-w-12 max-w-28 gap-1"
         >
-          <div
-            className="h-full rounded-full bg-[var(--hui-color-background-accent-emphasis)] motion-safe:transition-[width] motion-safe:duration-200"
-            style={{ width: `${(answered / questions.length) * 100}%` }}
-          />
+          {questions.length <= 10 ? (
+            questions.map((_, index) => (
+              <span
+                key={index}
+                className={cn(
+                  "h-full flex-1 rounded-full motion-safe:transition-colors",
+                  chosen[index] !== undefined
+                    ? "bg-[var(--hui-color-background-accent-emphasis)]"
+                    : index === current
+                      ? "bg-[var(--hui-accent-7)]"
+                      : "bg-[var(--hui-color-background-neutral-secondary)]",
+                )}
+              />
+            ))
+          ) : (
+            <span className="w-full overflow-hidden rounded-full bg-[var(--hui-color-background-neutral-secondary)]">
+              <span
+                className="block h-full rounded-full bg-[var(--hui-color-background-accent-emphasis)] motion-safe:transition-[width]"
+                style={{ width: `${(answered / questions.length) * 100}%` }}
+              />
+            </span>
+          )}
         </div>
       </div>
-      <div className={cn("py-5", pad)}>
+      <div className={cn("pt-3 pb-5", pad)}>
         <QuestionView
           key={current}
           number={current + 1}
@@ -202,10 +218,10 @@ export function GeneratedQuiz({ props }: { props: Props }) {
         />
       </div>
       <div className={footer}>
-        <p id={hintId} className="m-0 text-sm" aria-live="polite">
+        <p id={hintId} className="m-0 text-[13px] text-[var(--hui-color-foreground-danger-primary)] empty:sr-only" aria-live="polite">
           {needsAnswer ? (isLast ? "Choose an answer to submit." : "Choose an answer to continue.") : ""}
         </p>
-        <div className="flex flex-wrap gap-2">
+        <div className="ms-auto flex flex-wrap justify-end gap-2">
           {current > 0 && (
             <Button variant="ghost" onClick={() => goTo(current - 1)}>
               Back
@@ -247,13 +263,13 @@ function QuestionView({
   const isRight = question.gradable && choice === question.answer;
 
   return (
-    <div className="grid gap-3">
+    <div className="@container/question grid gap-4">
       <h2
         ref={headingRef}
         id={`${id}-question`}
         data-slot="quiz-question"
         tabIndex={headingRef ? -1 : undefined}
-        className="m-0 text-base font-semibold tracking-tight text-pretty outline-none"
+        className={cn(generatedTitle, "outline-none", !reviewing && "@min-[23rem]/question:[font-size:18px] @min-[23rem]/question:[line-height:25px]")}
       >
         <span className="sr-only">{`Question ${number} of ${total}: `}</span>
         {reviewing && <span aria-hidden="true">{number}. </span>}
@@ -280,9 +296,9 @@ function QuestionView({
             <label
               key={j}
               className={cn(
-                "flex items-center gap-3 rounded-[var(--hui-radius-2)] border border-[var(--hui-color-border-base-primary)] px-3 py-2.5 text-sm break-words text-foreground",
+                "flex min-w-0 items-center gap-2.5 rounded-[var(--hui-radius-3)] border border-[var(--hui-color-border-base-secondary)] px-3 py-3 text-sm text-foreground [overflow-wrap:anywhere]",
                 !reviewing &&
-                  "cursor-pointer hover:bg-[var(--hui-color-background-base-secondary)] has-[[data-checked]]:border-transparent has-[[data-checked]]:bg-[var(--hui-color-background-neutral-primary)]",
+                  "cursor-pointer hover:bg-[var(--hui-color-background-base-secondary)] has-[[data-checked]]:border-[var(--hui-color-border-accent-primary)] has-[[data-checked]]:bg-[var(--hui-color-background-accent-primary)] motion-safe:transition-colors",
                 reviewing && !isAnswer && !isWrongChoice && "text-muted-foreground",
                 isAnswer &&
                   "border-[var(--hui-color-foreground-success-primary)] bg-[var(--hui-color-background-success-primary)]",
@@ -301,15 +317,15 @@ function QuestionView({
                 <InlineText value={option} />
               </span>
               {isAnswer && (
-                <span id={`${id}-mark-${j}`} className="flex shrink-0 items-center gap-1 text-sm font-medium">
+                <span id={`${id}-mark-${j}`} className="flex shrink-0 items-center gap-1 text-[13px] font-medium text-[var(--hui-color-foreground-success-primary)]">
                   <CheckIcon aria-hidden="true" className="size-4" />
-                  {choice === option ? "Your answer" : "Answer"}
+                  <span className="@max-[22rem]/question:sr-only">{choice === option ? "Your answer" : "Answer"}</span>
                 </span>
               )}
               {isWrongChoice && (
-                <span id={`${id}-mark-${j}`} className="flex shrink-0 items-center gap-1 text-sm font-medium">
+                <span id={`${id}-mark-${j}`} className="flex shrink-0 items-center gap-1 text-[13px] font-medium text-[var(--hui-color-foreground-danger-primary)]">
                   <XIcon aria-hidden="true" className="size-4" />
-                  Your answer
+                  <span className="@max-[22rem]/question:sr-only">Your answer</span>
                 </span>
               )}
             </label>
@@ -317,7 +333,7 @@ function QuestionView({
         })}
       </RadioGroup>
       {reviewing && (
-        <p id={`${id}-feedback`} className="m-0 text-sm text-pretty">
+        <p id={`${id}-feedback`} className="m-0 text-sm leading-[1.55] text-pretty [overflow-wrap:anywhere]">
           {!question.gradable ? (
             "This question has no answer key, so it isn't scored."
           ) : (

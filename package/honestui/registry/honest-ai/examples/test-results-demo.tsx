@@ -61,7 +61,7 @@ export default function TestResultsDemo() {
   React.useEffect(() => () => window.clearTimeout(timer.current), [])
 
   return (
-    <div className="w-full max-w-lg min-w-0">
+    <div className="w-full max-w-xl min-w-0">
       <TestResults
         title="vitest run src/billing"
         suites={suites}

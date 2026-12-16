@@ -3,6 +3,7 @@
 import * as React from "react"
 import {
   ChevronDown as ChevronDownIcon,
+  FileCode as FileCodeIcon,
   CircleAlert as CircleAlertIcon,
   LoaderCircle as LoaderCircleIcon,
   CircleCheck as CircleCheckIcon,
@@ -72,7 +73,7 @@ const rowText =
   "[font-size:var(--hui-font-size-regular)] [letter-spacing:var(--hui-letter-spacing-regular)] [line-height:var(--hui-line-height-regular)]"
 
 const codeText =
-  "font-mono [font-variant-ligatures:none] [font-size:var(--hui-font-size-mono-small)] [letter-spacing:var(--hui-letter-spacing-mono-small)]"
+  "font-mono [font-variant-ligatures:none] [font-size:13px] [letter-spacing:var(--hui-letter-spacing-mono-small)]"
 
 const interactiveRow =
   "border-0 bg-transparent outline-none motion-safe:[transition:var(--hui-transition-interactive)] hover:bg-[var(--hui-color-background-base-primary-hover)] focus-visible:[outline:var(--hui-focus-ring)]"
@@ -163,21 +164,21 @@ function ToolChips({
         <CollapsibleTrigger
           data-slot="tool-chips-trigger"
           className={cn(
-            "group/summary -mx-[var(--hui-space-2)] flex w-fit max-w-full items-center gap-[var(--hui-space-2)] rounded-[var(--hui-radius-2)] px-[var(--hui-space-2)] py-[var(--hui-space-2)] text-start text-[var(--hui-color-foreground-base-secondary)]",
+            "group/summary -mx-[var(--hui-space-2)] flex w-fit max-w-full items-center gap-2 rounded-[var(--hui-radius-2)] px-[var(--hui-space-2)] py-[var(--hui-space-2)] text-start [font-weight:var(--hui-font-weight-semibold)] text-[var(--hui-color-foreground-base-primary)]",
             interactiveRow
           )}
         >
-          <span className="min-w-0 truncate" title={summary}>{summary}</span>
+          <span className="min-w-0 text-pretty [overflow-wrap:anywhere]" title={summary}>{summary}</span>
           <ChevronDownIcon
             aria-hidden="true"
-            className="size-3.5 shrink-0 text-[var(--hui-color-foreground-base-tertiary)] motion-safe:transition-transform motion-safe:duration-200 group-data-panel-open/summary:rotate-180"
+            className="size-4 shrink-0 text-[var(--hui-color-foreground-base-tertiary)] motion-safe:transition-transform motion-safe:duration-200 group-data-panel-open/summary:rotate-180"
           />
         </CollapsibleTrigger>
         <CollapsiblePanel className="text-[var(--hui-color-foreground-base-primary)]">
           <ul
             role="list"
             data-slot="tool-chips-calls"
-            className="m-0 flex list-none flex-col gap-[var(--hui-space-1)] p-0 pt-[var(--hui-space-2)]"
+            className="m-0 flex list-none flex-col gap-1.5 p-0 pt-2"
           >
             {calls.map((call) => (
               <ToolCallRow key={call.id} call={call} labels={labels} />
@@ -188,7 +189,7 @@ function ToolChips({
               role="group"
               aria-label={labels.changes}
               data-slot="tool-chips-changes"
-              className="mt-[var(--hui-space-4)] flex min-w-0 flex-wrap items-center gap-[var(--hui-space-3)] border-t-[0.5px] border-[var(--hui-color-border-base-primary)] pt-[var(--hui-space-5)]"
+              className="mt-4 flex min-w-0 flex-wrap items-center gap-2 border-t border-[var(--hui-color-border-base-primary)] pt-4"
             >
               {visibleChanges.map((change) => (
                 <FileChangeChip key={change.path} change={change} labels={labels} />
@@ -221,10 +222,10 @@ function ToolCallRow({ call, labels }: { call: ToolCall; labels: ToolChipsLabels
       <span
         aria-hidden="true"
         className={cn(
-          "flex size-6 shrink-0 items-center justify-center rounded-[var(--hui-radius-1)] bg-[var(--hui-color-background-neutral-primary)] [&_svg]:size-3.5",
+          "flex size-7 shrink-0 items-center justify-center rounded-[var(--hui-radius-2)] border border-[var(--hui-color-border-base-secondary)] bg-[var(--hui-color-background-panel,var(--hui-color-background-base-primary))] [&_svg]:size-4",
           status === "error"
             ? "text-[var(--hui-color-foreground-danger-primary)]"
-            : "text-[var(--hui-color-foreground-base-secondary)]"
+            : "text-[var(--hui-color-foreground-base-primary)]"
         )}
       >
         {status === "running" ? (
@@ -236,29 +237,31 @@ function ToolCallRow({ call, labels }: { call: ToolCall; labels: ToolChipsLabels
           (call.icon ?? <CircleCheckIcon strokeWidth={1.5} strokeLinecap="round" />)
         )}
       </span>
-      <span className="min-w-0 [overflow-wrap:anywhere] [font-weight:var(--hui-font-weight-semibold)]">
-        {call.label}
-        {status !== "done" && (
-          <span className="sr-only"> ({status === "running" ? labels.running : labels.failed})</span>
+      <span className="flex min-w-0 flex-wrap items-baseline gap-x-2.5">
+        <span className="min-w-0 [overflow-wrap:anywhere] [font-weight:550]">
+          {call.label}
+          {status !== "done" && (
+            <span className="sr-only"> ({status === "running" ? labels.running : labels.failed})</span>
+          )}
+        </span>
+        {call.detail && (
+          // Plain secondary text, so the call's name leads and the detail follows it.
+          <span
+            className={cn(
+              "min-w-0 [overflow-wrap:anywhere] text-[var(--hui-color-foreground-base-secondary)]",
+              call.detailIsCode && codeText
+            )}
+            title={call.detail}
+          >
+            {call.detail}
+          </span>
         )}
       </span>
-      {call.detail && (
-        // Plain secondary text, so the call's name leads and the detail follows it.
-        <span
-          className={cn(
-            "min-w-0 truncate text-[var(--hui-color-foreground-base-secondary)]",
-            call.detailIsCode && codeText
-          )}
-          title={call.detail}
-        >
-          {call.detail}
-        </span>
-      )}
     </>
   )
 
   const rowLayout =
-    "flex w-full min-w-0 items-center gap-[var(--hui-space-3)] rounded-[var(--hui-radius-2)] px-[var(--hui-space-2)] py-[var(--hui-space-2)] text-start"
+    "flex w-full min-w-0 items-center gap-2.5 rounded-[var(--hui-radius-2)] p-1.5 text-start"
 
   if (!hasOutput) {
     return (
@@ -275,14 +278,14 @@ function ToolCallRow({ call, labels }: { call: ToolCall; labels: ToolChipsLabels
           {summary}
           <ChevronDownIcon
             aria-hidden="true"
-            className="size-3.5 shrink-0 text-[var(--hui-color-foreground-base-tertiary)] motion-safe:transition-transform motion-safe:duration-200 group-data-panel-open/call:rotate-180"
+            className="ms-auto size-4 shrink-0 text-[var(--hui-color-foreground-base-tertiary)] motion-safe:transition-transform motion-safe:duration-200 group-data-panel-open/call:rotate-180"
           />
         </CollapsibleTrigger>
         <CollapsiblePanel className="text-[var(--hui-color-foreground-base-primary)]">
           <ToolLines
             lines={call.output ?? []}
             isCode={call.outputIsCode}
-            className="ms-[var(--hui-space-4)] mt-[var(--hui-space-1)] mb-[var(--hui-space-3)] border-s-[0.5px] border-[var(--hui-color-border-base-secondary)] ps-[var(--hui-space-3)]"
+            className="ms-5 mt-1 mb-2 overflow-hidden rounded-[var(--hui-radius-2)] border border-[var(--hui-color-border-base-primary)] bg-[var(--hui-color-background-base-secondary)] py-2"
           />
         </CollapsiblePanel>
       </Collapsible>
@@ -326,11 +329,12 @@ function ToolLines({
 
 function FileChangeChip({ change, labels }: { change: FileChange; labels: ToolChipsLabels }) {
   const chipLayout = cn(
-    "inline-flex h-[var(--hui-space-9)] max-w-full items-center gap-[var(--hui-space-3)] rounded-[var(--hui-radius-2)] shadow-[var(--hui-shadow-feather)] border-[0.5px] border-[var(--hui-color-border-base-secondary)] bg-[var(--hui-color-background-panel,var(--hui-color-background-base-primary))] px-[var(--hui-space-4)] text-[var(--hui-color-foreground-base-primary)] shadow-[var(--hui-shadow-soft)] [line-height:var(--hui-line-height-mono-small)]",
+    "inline-flex min-h-9 max-w-full items-center gap-2 rounded-[var(--hui-radius-2)] border border-[var(--hui-color-border-base-secondary)] bg-[var(--hui-color-background-panel,var(--hui-color-background-base-primary))] px-2.5 py-1.5 text-[var(--hui-color-foreground-base-primary)] [line-height:18px]",
     codeText
   )
   const counts = (
     <>
+      <FileCodeIcon aria-hidden="true" className="size-4 shrink-0 text-[var(--hui-color-foreground-base-secondary)]" />
       <span className="min-w-0 truncate">{change.path}</span>
       {/* Each count shows only when it is not zero. */}
       {change.added > 0 && (

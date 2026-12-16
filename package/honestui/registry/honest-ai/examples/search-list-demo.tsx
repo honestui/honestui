@@ -1,17 +1,18 @@
 "use client"
 
 import * as React from "react"
+import { Bug, ClipboardList, FileCheck, GitPullRequest, MessageSquare } from "honestui/icons"
 
 import { SearchList, type SearchListItem } from "@/registry/honest-ai/ai/search-list"
 
 // Sample saved prompts. A description is shown only where it tells one row
 // from the others, here the prompts shared with a team.
 const samplePrompts: SearchListItem[] = [
-  { id: "summarize", label: "Summarize this thread" },
-  { id: "review", label: "Review the last change", description: "Shared" },
-  { id: "plan", label: "Plan before editing" },
-  { id: "tests", label: "Write tests for this file", description: "Shared" },
-  { id: "explain", label: "Explain this error" },
+  { id: "summarize", icon: <MessageSquare />, label: "Summarize this thread" },
+  { id: "review", icon: <GitPullRequest />, label: "Review the last change", description: "Shared" },
+  { id: "plan", icon: <ClipboardList />, label: "Plan before editing" },
+  { id: "tests", icon: <FileCheck />, label: "Write tests for this file", description: "Shared" },
+  { id: "explain", icon: <Bug />, label: "Explain this error" },
 ]
 
 export default function SearchListDemo() {
@@ -27,9 +28,9 @@ export default function SearchListDemo() {
       />
       <p
         role="status"
-        className="m-0 min-h-[18px] px-[var(--hui-space-2)] text-[var(--hui-color-foreground-base-tertiary)] [font-size:var(--hui-font-size-small)]"
+        className="m-0 px-1 text-[var(--hui-color-foreground-base-secondary)] empty:hidden [font-size:13px] [letter-spacing:-0.006em] [line-height:18px]"
       >
-        {selected ? `onSelect received “${selected.label}”` : "Nothing selected yet."}
+        {selected ? `onSelect received “${selected.label}”` : null}
       </p>
     </div>
   )

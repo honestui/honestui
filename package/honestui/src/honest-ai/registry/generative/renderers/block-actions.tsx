@@ -171,10 +171,10 @@ export function BlockActions({
   const target = scope || name;
 
   return (
-    <div data-slot="block-actions" className="flex shrink-0 items-center gap-0.5 text-muted-foreground">
+    <div data-slot="block-actions" className="flex shrink-0 items-center gap-0.5 text-[var(--hui-color-foreground-base-secondary)] [&>button]:size-7 [&>button]:text-inherit [&>button]:hover:text-foreground [&>button_svg]:size-[15px] pointer-coarse:[&>button]:size-8">
       {expanded && (
         <Button
-          variant="link"
+          variant="ghost"
           size="icon-sm"
           aria-label={`Expand ${target}`}
           title="Expand"
@@ -188,7 +188,7 @@ export function BlockActions({
       {rows && (
         <>
           <Button
-            variant="link"
+            variant="ghost"
             size="icon-sm"
             aria-label={`Copy ${target} as CSV`}
             title="Copy as CSV"
@@ -204,7 +204,7 @@ export function BlockActions({
             {status === "Copied" ? <CheckIcon aria-hidden="true" /> : <CopyIcon aria-hidden="true" />}
           </Button>
           <Button
-            variant="link"
+            variant="ghost"
             size="icon-sm"
             aria-label={`Download ${target} as CSV`}
             title="Download CSV"
@@ -218,7 +218,7 @@ export function BlockActions({
       )}
       {png && (
         <Button
-          variant="link"
+          variant="ghost"
           size="icon-sm"
           aria-label={`Download ${target} as an image`}
           title="Download image"
@@ -237,7 +237,7 @@ export function BlockActions({
       )}
       {code && (
         <Button
-          variant="link"
+          variant="ghost"
           size="icon-sm"
           aria-label={`View code for ${name}`}
           title="View code"

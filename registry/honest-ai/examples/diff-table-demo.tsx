@@ -32,7 +32,7 @@ export default function DiffTableDemo() {
       />
       <p
         role="status"
-        className="m-0 min-h-[1lh] text-[var(--hui-color-foreground-base-secondary)] [font-size:var(--hui-font-size-small)]"
+        className="m-0 empty:hidden text-[var(--hui-color-foreground-base-secondary)] [font-size:var(--hui-font-size-small)]"
       >
         {applied ? `onApply received: ${applied.join(", ")}` : ""}
       </p>

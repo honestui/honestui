@@ -1,7 +1,7 @@
 "use client"
 
 import * as React from "react"
-import { ChevronDown as ChevronDownIcon } from "honestui/icons"
+import { ChartNoAxesColumn as UsageIcon, ChevronDown as ChevronDownIcon } from "honestui/icons"
 
 import { cn } from "@/lib/utils"
 import { formatTokenCount, TabularDigits } from "@/registry/honest-ai/ai/context-meter"
@@ -208,12 +208,12 @@ function MessageUsage({
     if (item === "model" && model) items.push(model)
   }
 
-  const rows: { label: string; value: string; indent?: boolean; strong?: boolean }[] = [
-    { label: labels.input, value: labels.number(usage.input) },
+  const rows: { label: string; value: string; indent?: boolean; strong?: boolean; dot?: string }[] = [
+    { label: labels.input, dot: "bg-[var(--hui-accent-9)]", value: labels.number(usage.input) },
     ...(usage.cachedInput
       ? [{ label: labels.cached, value: labels.number(usage.cachedInput), indent: true }]
       : []),
-    { label: labels.output, value: labels.number(usage.output) },
+    { label: labels.output, dot: "bg-[var(--hui-neutral-8)]", value: labels.number(usage.output) },
     ...(usage.reasoning
       ? [{ label: labels.reasoning, value: labels.number(usage.reasoning), indent: true }]
       : []),
@@ -230,7 +230,7 @@ function MessageUsage({
         data-slot="message-usage"
         data-variant={variant}
         className={cn(
-          "group/usage inline-flex min-h-[var(--hui-control-height-sm,28px)] max-w-full cursor-pointer items-center gap-[var(--hui-space-2)] rounded-full border-0 bg-[var(--hui-neutral-3)] px-[var(--hui-space-3)] py-[var(--hui-space-1)] text-[var(--hui-color-foreground-base-secondary)] outline-none motion-safe:[transition:var(--hui-transition-interactive)] hover:bg-[var(--hui-color-background-base-primary-hover)] hover:text-[var(--hui-color-foreground-base-primary)] focus-visible:[outline:var(--hui-focus-ring)] data-popup-open:bg-[var(--hui-color-background-base-primary-hover)] data-popup-open:text-[var(--hui-color-foreground-base-primary)]",
+          "group/usage inline-flex min-h-8 max-w-full cursor-pointer items-center gap-x-1.5 gap-y-1 rounded-[var(--hui-radius-2)] border-0 bg-transparent px-1.5 py-1.5 text-start text-[var(--hui-color-foreground-base-secondary)] outline-none motion-safe:[transition:var(--hui-transition-interactive)] hover:bg-[var(--hui-color-background-base-primary-hover)] hover:text-[var(--hui-color-foreground-base-primary)] focus-visible:[outline:var(--hui-focus-ring)] data-popup-open:bg-[var(--hui-color-background-base-primary-hover)] data-popup-open:text-[var(--hui-color-foreground-base-primary)]",
           metaText,
           className
         )}
@@ -238,34 +238,31 @@ function MessageUsage({
         aria-label={`${labels.details}: ${isThread ? `${labels.threadTitle}, ` : ""}${items.join(", ")}`}
         {...props}
       >
+        <UsageIcon aria-hidden="true" strokeWidth={2} className="size-4 shrink-0" />
         {isThread && (
           <span className="shrink-0 [font-weight:var(--hui-font-weight-semibold)] text-[var(--hui-color-foreground-base-primary)]">
             {labels.threadTitle}
           </span>
         )}
-        <span data-slot="message-usage-summary" className="flex min-w-0 flex-wrap items-center gap-x-[var(--hui-space-2)]">
+        <span data-slot="message-usage-summary" className="flex min-w-0 flex-wrap items-center gap-x-2.5 gap-y-1 overflow-hidden">
           {items.map((item, index) => (
-            <React.Fragment key={`${item}-${index}`}>
-              {index > 0 && (
-                <span aria-hidden="true" className="select-none">
-                  ·
-                </span>
-              )}
-              <span className="whitespace-nowrap">
-                <TabularDigits text={item} />
-              </span>
-            </React.Fragment>
+            <span
+              key={`${item}-${index}`}
+              className="relative min-w-0 max-w-full [overflow-wrap:anywhere] before:absolute before:top-1/2 before:-start-1.5 before:size-0.5 before:-translate-y-1/2 before:rounded-full before:bg-[var(--hui-color-foreground-base-tertiary)]"
+            >
+              <TabularDigits text={item} />
+            </span>
           ))}
         </span>
         <ChevronDownIcon
           aria-hidden="true"
-          className="size-3 shrink-0 opacity-70 motion-safe:transition-transform group-data-popup-open/usage:rotate-180"
+          className="size-3.5 shrink-0 motion-safe:transition-transform group-data-popup-open/usage:rotate-180"
         />
       </PopoverTrigger>
-      <PopoverPopup data-hui-ai="" align="start" aria-labelledby={titleId} className="w-72 max-w-[calc(100vw-2rem)]">
-        <div data-slot="message-usage-details" className="flex flex-col gap-[var(--hui-space-3)]">
+      <PopoverPopup data-hui-ai="" align="start" aria-labelledby={titleId} className="w-80 max-w-[calc(100vw-2rem)]">
+        <div data-slot="message-usage-details" className="flex flex-col gap-3.5 p-1 [font-size:13px] [letter-spacing:-0.006em] [line-height:18px]">
           <div className="flex items-baseline justify-between gap-[var(--hui-space-3)]">
-            <p id={titleId} className="m-0 min-w-0 [overflow-wrap:anywhere] [font-weight:var(--hui-font-weight-semibold)]">
+            <p id={titleId} className="m-0 min-w-0 [overflow-wrap:anywhere] [font-size:16px] [letter-spacing:-0.02em] [font-weight:var(--hui-font-weight-semibold)] [line-height:1.375]">
               {isThread ? labels.threadTitle : labels.title}
             </p>
             {isThread && messageCount !== undefined ? (
@@ -280,25 +277,32 @@ function MessageUsage({
             ) : null}
           </div>
 
-          <dl className="m-0 grid grid-cols-[minmax(0,1fr)_auto] gap-y-[var(--hui-space-1)]">
+          {total > 0 && (
+            <div aria-hidden="true" className="flex h-2 gap-0.5 overflow-hidden rounded-full">
+              {usage.input > 0 && <span className="bg-[var(--hui-accent-9)]" style={{ flex: usage.input }} />}
+              {usage.output > 0 && <span className="bg-[var(--hui-neutral-8)]" style={{ flex: usage.output }} />}
+            </div>
+          )}
+          <dl className="m-0 grid grid-cols-[minmax(0,1fr)_auto] gap-y-2">
             {rows.map((row) => (
               <React.Fragment key={row.label}>
                 <dt
                   className={cn(
-                    "min-w-0 break-words pe-[var(--hui-space-4)]",
+                    "flex min-w-0 items-center gap-2 break-words pe-3",
                     row.strong
-                      ? "mt-[var(--hui-space-1)] border-t-[0.5px] border-[var(--hui-color-border-base-primary)] pt-[var(--hui-space-2)] [font-weight:var(--hui-font-weight-medium)]"
-                      : "text-[var(--hui-color-foreground-base-secondary)]",
-                    row.indent && "ps-[var(--hui-space-4)]"
+                      ? "mt-1 border-t border-[var(--hui-color-border-base-primary)] pt-2.5 [font-weight:var(--hui-font-weight-semibold)]"
+                      : "text-[var(--hui-color-foreground-base-primary)]",
+                    row.indent && "ps-4 text-[var(--hui-color-foreground-base-secondary)]"
                   )}
                 >
-                  {row.label}
+                {row.dot && <span aria-hidden="true" className={cn("size-2 shrink-0 rounded-sm", row.dot)} />}
+                {row.label}
                 </dt>
                 <dd
                   className={cn(
                     "m-0 text-end",
                     row.strong &&
-                      "mt-[var(--hui-space-1)] border-t-[0.5px] border-[var(--hui-color-border-base-primary)] pt-[var(--hui-space-2)] [font-weight:var(--hui-font-weight-medium)]",
+                      "mt-1 border-t border-[var(--hui-color-border-base-primary)] pt-2.5 [font-weight:var(--hui-font-weight-semibold)]",
                     row.indent && "text-[var(--hui-color-foreground-base-secondary)]"
                   )}
                 >
@@ -325,7 +329,7 @@ function MessageUsage({
           </dl>
 
           {estimated && pricing && (
-            <p className={cn("m-0 break-words text-[var(--hui-color-foreground-base-secondary)]", metaText)}>
+            <p className={cn("m-0 break-words rounded-[var(--hui-radius-2)] bg-[var(--hui-color-background-base-secondary)] px-3 py-2 text-[var(--hui-color-foreground-base-secondary)]", metaText)}>
               <TabularDigits
                 text={labels.rates(
                   labels.currency(pricing.input, currency),

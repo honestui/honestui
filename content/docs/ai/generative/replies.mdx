@@ -2,16 +2,16 @@
 title: Reply features
 metaTitle: What a Generative Chat Reply Can Do
 description: What people can do with a reply, from opening and editing a document to asking about a few rows.
-lastModified: "2026-11-05"
+lastModified: "2026-12-16"
 ---
 
 A chat reply is more than text and pictures. People can open a long result beside the conversation, edit it, sort and filter a table, download a chart's data, and pick out a passage or a few rows to ask about. All of it works in [`GenerativeChat`](/docs/ai/generative/chat) with no extra setup.
 
 ## Try the features
 
-Send **artifact**, **table**, **chart**, or **visual**. Each reply is a fixed sample. To see a model write them, use the [playground](/docs/ai/generative/playground).
+Choose a starter or send **artifact**, **table**, **chart**, or **visual**. Each reply is a fixed sample. Planet measurements are rounded. In the [playground](/docs/ai/generative/playground), you can also ask a model to generate a reply. Choose **View source** to copy the original program, or **Edit locally** to experiment without sending another message.
 
-<ComponentPreview name="generative-reply-demo" playground />
+<ComponentPreview name="generative-reply-demo" title="Interactive replies" playground />
 
 ## Features at a glance
 
@@ -103,6 +103,7 @@ pops = [37.1, 33.8, 29.9]
 
 The controls appear once the chart has finished arriving.
 
+- Choose **Bars**, **Line**, or **Area** to change how an unstacked series is drawn. The figures and CSV stay the same.
 - **View data** shows the figures as a table.
 - **Copy as CSV** and **Download CSV**, when the figures can be read as rows.
 - **Download image** saves a PNG with the chart's title.
@@ -116,7 +117,7 @@ The controls appear once the chart has finished arriving.
 
 ```text
 root = Stack([steps])
-steps = HtmlVisual("TCP three-way handshake", "<svg …>…</svg><script>…</script>", "Press Next to send each message", 200)
+steps = HtmlVisual("TCP three-way handshake", "<svg …>…</svg><script>…</script>", "Use Next to step through the exchange.", 320)
 ```
 
 - **Theme.** The visual follows the page's font and its light or dark theme. It can use `--foreground`, `--muted`, `--surface`, `--border`, and `--chart-1` onward.

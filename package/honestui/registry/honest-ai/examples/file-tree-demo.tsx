@@ -1,7 +1,9 @@
 "use client"
 
 import * as React from "react"
+import { ChevronsDownUp, ChevronsUpDown } from "honestui/icons"
 
+import { Button } from "@/registry/default/ui/button"
 import { FileTree, type FileTreeNode } from "@/registry/honest-ai/ai/file-tree"
 
 const nodes: FileTreeNode[] = [
@@ -33,13 +35,25 @@ const nodes: FileTreeNode[] = [
 ]
 
 export default function FileTreeDemo() {
+  const [expanded, setExpanded] = React.useState(["app", "app/invoices", "lib"])
   const [selected, setSelected] = React.useState<string | null>("app/invoices/page.tsx")
   return (
-    <div className="w-full max-w-xs min-w-0">
+    <div className="w-full max-w-[22rem] min-w-0">
       <FileTree
         title="honest-app"
         nodes={nodes}
-        defaultExpanded={["app", "app/invoices", "lib"]}
+        expanded={expanded}
+        onExpandedChange={setExpanded}
+        headerActions={
+          <Button
+            size="icon-sm"
+            variant="ghost"
+            aria-label={expanded.length ? "Collapse all folders" : "Expand all folders"}
+            onClick={() => setExpanded(expanded.length ? [] : ["app", "app/invoices", "lib", "public"])}
+          >
+            {expanded.length ? <ChevronsDownUp aria-hidden="true" /> : <ChevronsUpDown aria-hidden="true" />}
+          </Button>
+        }
         selected={selected}
         onSelect={(id) => setSelected(id)}
       />

@@ -2,7 +2,7 @@
 title: Live Waveform
 metaTitle: React Live Audio Waveform
 description: Draw sound as it happens, so people can see that a microphone or call is being heard.
-lastModified: "2026-11-26"
+lastModified: "2026-12-16"
 ---
 
 <ComponentPreview name="live-waveform-demo" previewClassName="h-auto min-h-[220px]" />
@@ -67,6 +67,8 @@ Give it one source of sound:
 
 `analyser` wins over `stream`, and both win over `level`.
 
+If the source was already playing when the waveform appeared, pass the most recent levels in `initialLevels`. Each value fills one bar. Live readings enter on the right and push older readings off the left edge.
+
 Without `state`, the waveform is `active` when it has a source and `idle` otherwise. `idle` is a flat line. Set `state="processing"` while speech is being turned into text, to show low bars with a soft wave.
 
 ## Examples
@@ -101,6 +103,7 @@ Accepts native div props beyond those listed.
 | `stream` | `MediaStream \| null` | None | A stream to analyse. |
 | `analyser` | `AnalyserNode \| null` | None | An analyser you own. |
 | `level` | `LiveWaveformLevel` | None | A level from 0 to 1, or a function that returns one. |
+| `initialLevels` | `readonly number[]` | None | Initial bar levels from 0 to 1, oldest first. |
 | `variant` | `"bars" \| "line"` | `"bars"` | Scrolling bars or a line of samples. |
 | `barWidth` | number | `3` | Width of one bar in CSS pixels. |
 | `barGap` | number | `2` | Space between bars in CSS pixels. |

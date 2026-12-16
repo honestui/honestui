@@ -2,6 +2,18 @@
 
 Changes to the `honestui` npm package and the Honest UI registry. Entries marked unreleased describe work prepared for the next release.
 
+## Unreleased
+
+### Generative UI
+
+- Redesigned the chat, generated forms, calculators, quizzes, diagrams, maps, tables, and charts for compact and wide layouts. Charts follow the application’s color tokens.
+- Added a chart type menu for compatible bar, line, and area charts. Switching views preserves the figures and CSV.
+- Added keyboard editing, a changed-cell count, and reset to generated editable tables. Select cells show their display labels.
+- Nearby map markers now group at wider zoom levels. Select a group to zoom in, center the map on a stop, or show all places.
+- Fixed form fields extending past the edge of a standalone reply and restored chart colors in apps using only `honestui/theme.css` and `honestui/ai.css`.
+- Fixed full-screen document editors appearing behind navigation in embedded chats.
+- Added `replyPrograms` to the chat module to read generated programs separately from prose and stored metadata.
+
 ## 0.12.0 - 2026-12-16
 
 ### Marketing and SaaS blocks

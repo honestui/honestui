@@ -82,7 +82,7 @@ const bodyText =
   "[font-size:var(--hui-font-size-regular)] [letter-spacing:var(--hui-letter-spacing-regular)] [line-height:var(--hui-line-height-regular)]"
 
 const smallText =
-  "[font-size:var(--hui-font-size-small)] [letter-spacing:var(--hui-letter-spacing-small)] [line-height:var(--hui-line-height-small)]"
+  "[font-size:13px] [letter-spacing:-0.006em] [line-height:18px]"
 
 type Suggestion = {
   kind: "mention" | "command"
@@ -401,13 +401,13 @@ function PromptBar({
 
   const optionId = (item: PromptBarItem) => `${listId}-${item.id}`
   const selectedModel = models?.find((item) => item.id === model)
-
+  const simple = !allowAttachments && !attachments.length && !models?.length && !actions
   return (
     <form
       data-hui-ai=""
       data-slot="prompt-bar"
       data-disabled={disabled ? "" : undefined}
-      className={cn("relative w-full min-w-0", className)}
+      className={cn("@container/composer relative w-full min-w-0", className)}
       onSubmit={(event) => {
         event.preventDefault()
         send()
@@ -524,7 +524,10 @@ function PromptBar({
 
       <div
         data-slot="prompt-bar-field"
-        className="flex min-w-0 flex-col gap-[var(--hui-space-3)] rounded-[var(--hui-radius-frame)] border-[0.5px] border-[var(--hui-color-border-overlay)] bg-[var(--hui-color-background-panel,var(--hui-color-background-base-primary))] p-[var(--hui-frame-padding)] shadow-[var(--hui-shadow-soft)] motion-safe:[transition:var(--hui-transition-interactive)] not-focus-within:not-in-data-disabled:hover:border-[var(--hui-color-border-base-tertiary)] focus-within:border-[var(--hui-color-border-accent-emphasis)] focus-within:shadow-[var(--hui-focus-ring-field),var(--hui-shadow-soft)] in-data-disabled:border-[var(--hui-color-border-base-primary)] in-data-disabled:bg-[var(--hui-color-background-base-secondary)] in-data-disabled:shadow-none"
+        className={cn(
+          "flex min-w-0 rounded-[var(--hui-radius-5)] border border-[var(--hui-color-border-base-secondary)] bg-[var(--hui-color-background-panel,var(--hui-color-background-base-primary))] shadow-[0_1px_3px_#00000009,0_5px_18px_#00000007] motion-safe:[transition:var(--hui-transition-interactive)] not-focus-within:not-in-data-disabled:hover:border-[var(--hui-color-border-base-tertiary)] focus-within:border-[var(--hui-accent-8)] focus-within:ring-2 focus-within:ring-[var(--hui-accent-3)] in-data-disabled:border-[var(--hui-color-border-base-primary)] in-data-disabled:bg-[var(--hui-color-background-base-secondary)] in-data-disabled:shadow-none",
+          simple ? "items-end gap-2 p-2" : "flex-col gap-3 p-2.5"
+        )}
       >
         {attachments.length > 0 && (
           <ul
@@ -537,11 +540,11 @@ function PromptBar({
               <li
                 key={`${file.name}-${file.size}-${file.lastModified}-${index}`}
                 className={cn(
-                  "flex min-w-0 max-w-full items-center gap-[var(--hui-space-2)] rounded-[var(--hui-radius-2)] border-[0.5px] border-[var(--hui-color-border-base-primary)] bg-[var(--hui-color-background-base-secondary)] py-[var(--hui-space-1)] ps-[var(--hui-space-3)] pe-[var(--hui-space-1)] text-[var(--hui-color-foreground-base-primary)] tabular-nums",
+                  "flex min-w-0 max-w-full items-center gap-2 rounded-[var(--hui-radius-2)] border border-[var(--hui-color-border-base-primary)] bg-[var(--hui-color-background-base-secondary)] py-1 ps-2.5 pe-1 text-[var(--hui-color-foreground-base-primary)] tabular-nums",
                   smallText
                 )}
               >
-                <FileIcon aria-hidden="true" className="size-3.5 shrink-0 text-[var(--hui-accent-11)]" />
+                <FileIcon aria-hidden="true" className="size-4 shrink-0 text-[var(--hui-accent-11)]" />
                 <span className="min-w-0 truncate" title={file.name}>
                   {file.name}
                 </span>
@@ -590,15 +593,15 @@ function PromptBar({
           onSelect={(event) => setCaret(event.currentTarget.selectionStart)}
           onKeyDown={handleKeyDown}
           className={cn(
-            "m-0 box-border block min-h-[calc(2lh+var(--hui-space-3))] [font-family:var(--hui-font-body)] caret-[var(--hui-accent-11)] w-full min-w-0 resize-none border-0 bg-transparent px-[var(--hui-space-3)] pt-[var(--hui-space-3)] pb-[var(--hui-space-1)] text-[var(--hui-color-foreground-base-primary)] outline-none [overflow-wrap:anywhere] placeholder:text-[var(--hui-color-foreground-base-secondary)] disabled:cursor-not-allowed disabled:text-[var(--hui-color-foreground-base-tertiary)]",
-            bodyText,
-            "[font-size:max(var(--hui-entry-min-size,0px),var(--hui-font-size-regular))] [line-height:1.5]"
+            "m-0 box-border block min-h-[calc(2lh+var(--hui-space-2))] [font-family:var(--hui-font-body)] caret-[var(--hui-accent-11)] w-full min-w-0 resize-none border-0 bg-transparent px-[var(--hui-space-3)] pt-1.5 pb-[var(--hui-space-1)] text-[var(--hui-color-foreground-base-primary)] outline-none [overflow-wrap:anywhere] placeholder:text-[var(--hui-color-foreground-base-secondary)] disabled:cursor-not-allowed disabled:text-[var(--hui-color-foreground-base-tertiary)]",
+            "[font-size:max(var(--hui-entry-min-size,0px),var(--hui-font-size-large))] [letter-spacing:var(--hui-letter-spacing-large)] [line-height:1.5]",
+            simple && "min-h-9 flex-1 py-1.5"
           )}
         />
 
         <div
           data-slot="prompt-bar-controls"
-          className="flex min-w-0 flex-wrap items-center gap-[var(--hui-space-1)]"
+          className={cn("flex min-w-0 flex-wrap items-center gap-2 @max-[16rem]/composer:gap-1", simple && "shrink-0")}
         >
           {allowAttachments && (
             <>
@@ -618,14 +621,14 @@ function PromptBar({
                 }}
               />
               <Button
-                variant="ghost"
+                variant="outline"
                 size="icon"
-                className="rounded-full text-[var(--hui-color-foreground-base-secondary)] not-disabled:hover:text-[var(--hui-color-foreground-base-primary)]"
+                className="rounded-full @max-[16rem]/composer:size-8 border-[var(--hui-color-border-base-secondary)] bg-transparent text-[var(--hui-color-foreground-base-primary)] shadow-none [&_svg]:size-[18px]"
                 disabled={disabled}
                 aria-label={labels.attach}
                 onClick={() => fileInputRef.current?.click()}
               >
-                <PaperclipIcon aria-hidden="true" />
+                <PaperclipIcon strokeWidth={1.7} aria-hidden="true" />
               </Button>
             </>
           )}
@@ -637,8 +640,8 @@ function PromptBar({
                 render={
                   // Default size, so its hit area matches Attach and Send in the same row.
                   <Button
-                    variant="ghost"
-                    className="min-w-0 max-w-full rounded-full bg-[var(--hui-color-background-neutral-primary)] px-[var(--hui-space-4)] text-[var(--hui-color-foreground-base-secondary)] not-disabled:hover:text-[var(--hui-color-foreground-base-primary)] data-popup-open:text-[var(--hui-color-foreground-base-primary)]"
+                    variant="outline"
+                    className="min-w-0 max-w-full shrink gap-1.5 rounded-full border-[var(--hui-color-border-base-secondary)] bg-transparent px-3 @max-[16rem]/composer:min-h-8 @max-[16rem]/composer:gap-1 @max-[16rem]/composer:px-2 [font-size:13px] [font-weight:var(--hui-font-weight-medium)] shadow-none"
                   />
                 }
               >
@@ -649,10 +652,10 @@ function PromptBar({
                 </span>
                 <ChevronDownIcon
                   aria-hidden="true"
-                  className="size-3 shrink-0 text-[var(--hui-color-foreground-base-tertiary)]"
+                  className="size-3.5 shrink-0 text-[var(--hui-color-foreground-base-secondary)]"
                 />
               </MenuTrigger>
-              <MenuPopup data-hui-ai="" align="start" className="min-w-48">
+              <MenuPopup data-hui-ai="" align="start" className="min-w-52 [&_svg]:size-4">
                 <MenuRadioGroup value={model} onValueChange={(next) => setModel(String(next))}>
                   {models.map((item) => (
                     <MenuRadioItem key={item.id} value={item.id}>
@@ -676,7 +679,7 @@ function PromptBar({
 
           <div
             data-slot="prompt-bar-actions"
-            className="ms-auto flex min-w-0 max-w-full flex-wrap items-center justify-end gap-[var(--hui-space-2)]"
+            className="ms-auto flex min-w-0 max-w-full flex-wrap items-center justify-end gap-[var(--hui-space-2)] @max-[16rem]/composer:gap-0.5"
           >
             {actions}
             {/* One button for both, so focus stays put when a reply starts. */}
@@ -684,8 +687,7 @@ function PromptBar({
               ref={sendButtonRef}
               type={isStoppable ? "button" : "submit"}
               size="icon"
-              variant={isStoppable ? "default" : "accent"}
-              className="rounded-full"
+              className="rounded-full @max-[16rem]/composer:size-8 [&_svg]:size-[18px] disabled:bg-[var(--hui-neutral-4)] disabled:text-[var(--hui-color-foreground-base-secondary)]"
               disabled={!isStoppable && !canSend}
               aria-label={isStoppable ? labels.stop : labels.send}
               onClick={
@@ -702,7 +704,7 @@ function PromptBar({
               {isStoppable ? (
                 <SquareIcon aria-hidden="true" fill="currentColor" className="size-3" />
               ) : (
-                <ArrowUpIcon aria-hidden="true" strokeWidth={2} />
+                <ArrowUpIcon aria-hidden="true" strokeWidth={2.2} />
               )}
             </Button>
           </div>

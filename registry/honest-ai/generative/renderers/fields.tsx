@@ -23,7 +23,7 @@ import {
   parseStructuredRules,
 } from "../runtime/react";
 import { cn } from "@/lib/utils";
-import { array, nodeProps, record, selectedChoice, text, type Props } from "./shared";
+import { array, generatedMeta, nodeProps, record, selectedChoice, text, type Props } from "./shared";
 /**
  * True inside a Calculator, where results update as inputs change, so each
  * input checks its rules whenever its value changes rather than on submit.
@@ -48,8 +48,8 @@ function sliderValues(value: unknown, min: unknown): number[] {
 
 // A checkbox, switch or radio beside its label: the control sits on the
 // label's first line when a description wraps under it.
-const choiceRow = "flex items-start gap-2.5 text-sm [&>:first-child]:mt-0.5 [&>:first-child]:shrink-0";
-const choiceDescription = "block text-muted-foreground";
+const choiceRow = "flex min-w-0 cursor-pointer items-start gap-3 py-2.5 text-sm font-medium leading-5 [overflow-wrap:anywhere] has-data-disabled:cursor-not-allowed [&>:first-child]:mt-0.5 [&>:first-child]:shrink-0";
+const choiceDescription = cn(generatedMeta, "mt-0.5 block font-normal");
 
 export function GeneratedField({
   name,
@@ -201,7 +201,7 @@ export function GeneratedField({
       control = (
         // The value reads at the end of the track, so nothing floats over the
         // label and the number never moves while the thumb does.
-        <div className="flex items-center gap-3">
+        <div className="flex min-w-0 items-center gap-3">
           <Slider
             {...common}
             min={Number(props.min)}
@@ -215,7 +215,7 @@ export function GeneratedField({
           />
           <output
             aria-hidden
-            className="min-w-[4ch] shrink-0 text-right text-sm font-medium tabular-nums"
+            className="min-w-[4ch] max-w-[48%] shrink-0 rounded-[var(--hui-radius-1)] bg-[var(--hui-color-background-neutral-secondary)] px-2 py-1 text-center text-[13px] leading-5 font-medium tabular-nums [overflow-wrap:anywhere]"
           >
             {values.map((n) => Number(n).toLocaleString()).join(" – ")}
           </output>
@@ -243,7 +243,12 @@ export function GeneratedField({
       break;
     case "RadioGroup":
       control = (
-        <RadioGroup {...common} value={text(value)} onValueChange={change}>
+        <RadioGroup
+          {...common}
+          value={text(value)}
+          onValueChange={change}
+          className="min-w-0 gap-0 divide-y divide-[var(--hui-color-border-base-primary)]"
+        >
           {items.map((item, index) => (
             <label key={text(item.value)} className={choiceRow}>
               <RadioGroupItem
@@ -274,12 +279,15 @@ export function GeneratedField({
           aria-label={common["aria-label"]}
           aria-describedby={common["aria-describedby"]}
           aria-invalid={common["aria-invalid"]}
-          className="grid gap-3"
+          className="m-0 grid min-w-0 divide-y divide-[var(--hui-color-border-base-primary)] border-0 p-0"
         >
           {items.map((item, index) => {
             const Control = name === "SwitchGroup" ? Switch : Checkbox;
             return (
-              <label key={text(item.name)} className={choiceRow}>
+              <label
+                key={text(item.name)}
+                className={cn(choiceRow, name === "SwitchGroup" && "flex-row-reverse items-center justify-between [&>:first-child]:mt-0")}
+              >
                 <Control
                   id={`${id}-${index}`}
                   disabled={streaming}
@@ -310,8 +318,8 @@ export function GeneratedField({
       // Option cards share a grid, so a row of them is one height; chips wrap.
       const choiceLayout =
         name === "OptionCards"
-          ? "grid grid-cols-[repeat(auto-fill,minmax(min(12rem,100%),1fr))] gap-2"
-          : "flex flex-wrap gap-2";
+          ? "grid min-w-0 grid-cols-[repeat(auto-fit,minmax(min(11rem,100%),1fr))] gap-2.5"
+          : "flex min-w-0 flex-wrap gap-2";
       const choices = items.map((item, index) => {
         const selected = multiple
           ? array(value).includes(item.value)
@@ -321,8 +329,8 @@ export function GeneratedField({
             key={text(item.value)}
             data-selected={selected || undefined}
             className={cn(
-              "flex min-w-0 cursor-pointer gap-2.5 rounded-[var(--hui-radius-2)] border border-[var(--hui-color-border-base-primary)] text-sm motion-safe:[transition:var(--hui-transition-interactive)] hover:bg-[var(--hui-color-background-base-primary-hover)] has-data-disabled:cursor-not-allowed has-data-disabled:opacity-60 has-data-disabled:hover:bg-transparent",
-              name === "OptionCards" ? "items-start px-3.5 py-3 [&>:first-child]:mt-0.5 [&>:first-child]:shrink-0" : "items-center px-3 py-1.5",
+              "flex min-w-0 cursor-pointer gap-2.5 rounded-[var(--hui-radius-2)] border border-[var(--hui-color-border-base-secondary)] bg-[var(--hui-color-background-panel,var(--hui-color-background-base-primary))] text-sm font-medium [overflow-wrap:anywhere] motion-safe:[transition:var(--hui-transition-interactive)] hover:bg-[var(--hui-color-background-base-primary-hover)] has-data-disabled:cursor-not-allowed has-data-disabled:opacity-60 has-data-disabled:hover:bg-transparent",
+              name === "OptionCards" ? "items-start rounded-[var(--hui-radius-3)] p-3.5 [&>:first-child]:mt-0.5 [&>:first-child]:shrink-0" : "min-h-9 items-center gap-2 px-3 py-1.5",
               selected && cn(selectedChoice, "hover:bg-[var(--hui-accent-3)]"),
             )}
           >
@@ -388,7 +396,7 @@ export function GeneratedField({
       throw new Error(`Unsupported generated field: ${name}`);
   }
   return (
-    <div className="grid gap-2">
+    <div className="grid min-w-0 gap-2">
       {control}
       {error && (
         <p id={`${id}-error`} role="alert" className="m-0 text-[13px] text-destructive">

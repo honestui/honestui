@@ -12,7 +12,7 @@ import {
 } from "echarts/components";
 import { SVGRenderer } from "echarts/renderers";
 import { useTheme } from "next-themes";
-import { array, nodeProps, text, type Props } from "./shared";
+import { array, nodeProps, seriesColors, seriesTokens, text, type Props } from "./shared";
 // Honest UI provides Cartesian and pie charts; radar, polar bars and the
 // single stacked bar are drawn here.
 echarts.use([
@@ -154,11 +154,11 @@ function ShareLegend({ props, center = false }: { props: Props; center?: boolean
   return (
     <ul className={`m-0 flex list-none flex-wrap ${center ? "justify-center" : ""} gap-x-4 gap-y-1.5 p-0 text-xs text-[var(--hui-color-foreground-base-secondary)]`}>
       {labels.map((label, i) => (
-        <li key={i} className="flex items-center gap-1.5">
+        <li key={i} className="flex min-w-0 flex-wrap items-center gap-x-1.5 gap-y-0.5 [overflow-wrap:anywhere]">
           <span
             aria-hidden="true"
             className="size-2 shrink-0 rounded-[2px]"
-            style={{ background: `var(--chart-${(i % 5) + 1})` }}
+            style={{ background: seriesColors[i % seriesColors.length] }}
           />
           <span className="text-[var(--hui-color-foreground-base-primary)]">{label}</span>
           <span className="tabular-nums">
@@ -207,7 +207,7 @@ export function SpecializedChart({
     const style = getComputedStyle(element);
     const token = (name: string, fallback: string) => style.getPropertyValue(name).trim() || fallback;
     const ink: Ink = {
-      palette: [1, 2, 3, 4, 5].map((i) => token(`--chart-${i}`, "#888")),
+      palette: seriesTokens.map((name, i) => token(`--chart-${i + 1}`, token(name, "#888"))),
       muted: token("--hui-color-foreground-base-secondary", style.color),
       line: token("--hui-color-border-base-primary", "rgba(128,128,128,0.25)"),
       surface: surfaceOf(element),
@@ -220,7 +220,7 @@ export function SpecializedChart({
     chart.setOption({
       animation: false,
       color: ink.palette,
-      textStyle: { color: ink.muted, fontSize: 12 },
+      textStyle: { fontFamily: style.fontFamily, color: ink.muted, fontSize: 12 },
       aria: { enabled: true },
       ...(name === "RadarChart"
         ? {
@@ -244,7 +244,7 @@ export function SpecializedChart({
               itemWidth: 8,
               itemHeight: 8,
               itemGap: 16,
-              textStyle: { color: ink.muted, fontSize: 12 },
+              textStyle: { fontFamily: style.fontFamily, color: ink.muted, fontSize: 12 },
               data: series.map((item, i) => ({ name: text(item.category), icon: SYMBOLS[i % SYMBOLS.length] })),
             },
             radar: {

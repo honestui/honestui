@@ -68,27 +68,85 @@ async function showProductState(page, stage, slug) {
   return null;
 }
 
+async function settle(surface) {
+  await surface.evaluate(async (element) => {
+    await document.fonts.ready;
+    const transitions = element.getAnimations({ subtree: true }).filter((a) => a.effect?.getComputedTiming().endTime < 1000);
+    await Promise.allSettled(transitions.map((a) => a.finished));
+  });
+}
+
+// Keep the composer, footer and controls on a card in the picture. The
+// shorter demos need space above and below, the taller ones at the sides.
+async function captureAI(page, stage, slug, file) {
+  if (slug === "ai/trace-waterfall") {
+    await stage.getByRole("button", { name: "Close span details" }).click();
+  }
+  if (slug === "ai/records-table") {
+    await stage.getByRole("button", { name: /^Try again:/ }).click();
+  }
+  if (slug === "ai/thinking-state") {
+    const toggle = stage.locator('[data-slot="thinking-state-trigger"]');
+    await toggle.waitFor();
+    if (await toggle.getAttribute("aria-expanded") === "false") await toggle.click();
+  }
+  if (slug === "ai/generative/state") {
+    await stage.getByRole("button", { name: "Add one" }).click();
+    await stage.getByRole("button", { name: "Save snapshot" }).click();
+  }
+  await page.mouse.move(0, 0);
+  await settle(stage);
+  const clip = await stage.evaluate((element) => {
+    const frame = element.querySelector("[data-align]");
+    frame.style.minHeight = "0";
+    frame.style.maxHeight = "none";
+    // Long documents and forms continue below the thumbnail.
+    if (frame.offsetHeight > 640) {
+      frame.style.maxHeight = "480px";
+      frame.style.overflow = "hidden";
+      frame.style.maskImage = "linear-gradient(black 88%, transparent)";
+    }
+    // Fractional bounds can include a strip of the page behind the demo.
+    const { left, right, top, bottom } = element.getBoundingClientRect();
+    const x = Math.ceil(scrollX + left) + 1;
+    const y = Math.ceil(scrollY + top) + 1;
+    return {
+      x,
+      y,
+      width: Math.floor(scrollX + right) - x - 1,
+      height: Math.floor(scrollY + bottom) - y - 1,
+    };
+  });
+  const shot = await page.screenshot({ clip, fullPage: true });
+  const [r, g, b] = await sharp(shot).extract({ left: 0, top: 0, width: 1, height: 1 }).raw().toBuffer();
+  await sharp(shot)
+    .resize(WIDTH * 1.5, HEIGHT * 1.5, { fit: "contain", background: { r, g, b } })
+    .webp({ quality: 84 })
+    .toFile(file);
+}
+
 async function capture(page, slug, theme) {
+  const name = slug.replace(/\/static$/, "").replaceAll("/", "-");
+  const file = path.join(out, `${name}${theme === "dark" ? "-dark" : ""}.webp`);
   await page.goto(`${origin}/docs/${slug}`, { waitUntil: "load", timeout: 120_000 });
   await page.addStyleTag({
     content: `
       nextjs-portal, [class*="notchLayer"], [class*="bottomBlur"], [class*="demoBar"] { display: none !important }
       [class*="demoStage"] { border-radius: 0 !important; box-shadow: none !important }
-      ${slug.startsWith("shaders/") ? "" : '[class*="demoStage"] [data-align] { min-height: 480px !important }'}
+      ${/^(shaders|ai)\//.test(slug) ? "" : '[class*="demoStage"] [data-align] { min-height: 480px !important }'}
+      ${slug.startsWith("ai/generative/") ? '[class*="demoStage"] { padding: 24px }' : ""}
     `,
   });
   const stage = page.locator('[class*="demoStage"]').first();
   if (!(await stage.count())) return false;
   await stage.scrollIntoViewIfNeeded();
   await page.waitForTimeout(3500);
-  const popup = slug.startsWith("product/") ? await showProductState(page, stage, slug) : null;
-  if (slug.startsWith("product/")) {
-    await (popup ?? stage).evaluate(async (surface) => {
-      await document.fonts.ready;
-      const transitions = surface.getAnimations({ subtree: true }).filter((a) => a.effect?.getComputedTiming().endTime < 1000);
-      await Promise.allSettled(transitions.map((a) => a.finished));
-    });
+  if (slug.startsWith("ai/")) {
+    await captureAI(page, stage, slug, file);
+    return true;
   }
+  const popup = slug.startsWith("product/") ? await showProductState(page, stage, slug) : null;
+  if (slug.startsWith("product/")) await settle(popup ?? stage);
   const clip = await (popup ?? stage).evaluate((element) => {
     const box = element.getBoundingClientRect();
     if (element.dataset.slot === "popover-content") {
@@ -126,11 +184,10 @@ async function capture(page, slug, theme) {
     };
   });
   const shot = await page.screenshot({ clip, fullPage: true });
-  const name = slug.replace(/\/static$/, "").replaceAll("/", "-");
   await sharp(shot)
     .resize(WIDTH * 1.5, HEIGHT * 1.5, { fit: "cover", position: "top" })
     .webp({ quality: 74 })
-    .toFile(path.join(out, `${name}${theme === "dark" ? "-dark" : ""}.webp`));
+    .toFile(file);
   return true;
 }
 

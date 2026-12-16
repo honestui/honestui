@@ -134,7 +134,7 @@ function ContextMeter({
         data-slot="context-meter"
         data-status={status}
         className={cn(
-          "inline-flex min-h-[var(--hui-control-height-sm,28px)] min-w-[var(--hui-control-height-sm,28px)] shrink-0 cursor-pointer items-center justify-center gap-[var(--hui-space-2)] rounded-[var(--hui-radius-2)] border-0 bg-transparent px-[var(--hui-space-2)] py-[var(--hui-space-1)] outline-none [font-size:var(--hui-font-size-small)] [font-weight:var(--hui-font-weight-medium)] [letter-spacing:var(--hui-letter-spacing-small)] [line-height:var(--hui-line-height-small)] motion-safe:[transition:var(--hui-transition-interactive)] hover:bg-[var(--hui-color-background-base-primary-hover)] focus-visible:[outline:var(--hui-focus-ring)] data-popup-open:bg-[var(--hui-color-background-base-primary-hover)]",
+          "inline-flex min-h-8 min-w-8 shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-[var(--hui-radius-2)] border-0 bg-transparent px-2 py-1 outline-none [font-weight:var(--hui-font-weight-medium)] [font-size:13px] [letter-spacing:-0.006em] [line-height:18px] motion-safe:[transition:var(--hui-transition-interactive)] hover:bg-[var(--hui-color-background-base-primary-hover)] focus-visible:[outline:var(--hui-focus-ring)] data-popup-open:bg-[var(--hui-color-background-base-primary-hover)]",
           statusTone[status],
           className
         )}
@@ -143,7 +143,7 @@ function ContextMeter({
         {...props}
       >
         {/* A full track and a square-ended fill from 12 o'clock, so it reads as a gauge, not a spinner. */}
-        <svg aria-hidden="true" viewBox="0 0 16 16" className="size-4 shrink-0 -rotate-90">
+        <svg aria-hidden="true" viewBox="0 0 16 16" className="size-[18px] shrink-0 -rotate-90">
           <circle
             cx="8"
             cy="8"
@@ -151,7 +151,7 @@ function ContextMeter({
             fill="none"
             // Mixed from the text color, so the empty track stays near 3:1 on dark surfaces.
             className="[stroke:color-mix(in_oklch,var(--hui-color-foreground-base-primary)_22%,var(--hui-color-background-base-primary))] forced-colors:[stroke:GrayText]"
-            strokeWidth="2.5"
+            strokeWidth="2.25"
           />
           <motion.circle
             cx="8"
@@ -159,7 +159,7 @@ function ContextMeter({
             r={RING_RADIUS}
             fill="none"
             stroke="currentColor"
-            strokeWidth="2.5"
+            strokeWidth="2.25"
             strokeLinecap="butt"
             style={{ strokeDasharray: ringDash }}
           />
@@ -177,13 +177,13 @@ function ContextMeter({
           {statusLabel && `. ${statusLabel}`}
         </span>
       </PopoverTrigger>
-      <PopoverPopup data-hui-ai="" align="end" aria-labelledby={titleId} className="w-64 max-w-[calc(100vw-2rem)]">
-        <div data-slot="context-meter-details" className="flex flex-col gap-[var(--hui-space-3)]">
-          <p id={titleId} className="m-0 min-w-0 [overflow-wrap:anywhere] [font-weight:var(--hui-font-weight-semibold)]">
+      <PopoverPopup data-hui-ai="" align="end" aria-labelledby={titleId} className="w-80 max-w-[calc(100vw-2rem)]">
+        <div data-slot="context-meter-details" className="flex flex-col gap-3.5 p-1 [font-size:13px] [letter-spacing:-0.006em] [line-height:18px]">
+          <p id={titleId} className="m-0 min-w-0 [overflow-wrap:anywhere] [font-size:16px] [letter-spacing:-0.02em] [font-weight:var(--hui-font-weight-semibold)] [line-height:1.375]">
             {labels.title}
           </p>
 
-          <div className="flex flex-col gap-[var(--hui-space-2)]">
+          <div className="flex flex-col gap-2">
             <div
               role="meter"
               aria-labelledby={titleId}
@@ -191,16 +191,16 @@ function ContextMeter({
               aria-valuemax={limit}
               aria-valuenow={Math.min(usedTokens, limit)}
               aria-valuetext={tokensText}
-              className="h-1.5 w-full overflow-hidden rounded-full bg-[color-mix(in_oklch,var(--hui-color-foreground-base-primary)_12%,transparent)]"
+              className="h-3 w-full overflow-hidden rounded-sm bg-[var(--hui-neutral-4)] [mask-image:repeating-linear-gradient(90deg,#000_0_calc(2.5%_-_2px),transparent_calc(2.5%_-_2px)_2.5%)] forced-colors:[mask-image:none]"
             >
               {/* A border, not a fill, so the bar survives forced colors. */}
               <motion.div
-                className={cn("h-full rounded-full border-t-[4px] border-current", statusTone[status])}
+                className={cn("h-full border-t-[12px] border-current", statusTone[status])}
                 style={{ width: barWidth }}
               />
             </div>
-            <p className="m-0 flex flex-wrap items-baseline justify-between gap-x-[var(--hui-space-3)]">
-              <span><TabularDigits text={tokensText} /></span>
+            <p className="m-0 flex flex-wrap items-baseline justify-between gap-x-2 gap-y-0.5">
+              <span className="[font-weight:var(--hui-font-weight-medium)]"><TabularDigits text={tokensText} /></span>
               <span className="text-[var(--hui-color-foreground-base-secondary)]">
                 {labels.remaining(labels.number(Math.max(limit - usedTokens, 0)))}
               </span>
@@ -214,13 +214,13 @@ function ContextMeter({
           </div>
 
           {(parts.length > 0 || cost !== undefined) && (
-            <dl className="m-0 grid grid-cols-[minmax(0,1fr)_auto] gap-x-[var(--hui-space-4)] gap-y-[var(--hui-space-1)] border-t-[length:var(--hui-border-width-surface)] border-[var(--hui-color-border-base-primary)] pt-[var(--hui-space-3)]">
+            <dl className="m-0 grid grid-cols-[minmax(0,1fr)_auto] gap-x-4 gap-y-2 border-t border-[var(--hui-color-border-base-primary)] pt-3">
               {parts.map((part) => (
                 <React.Fragment key={part.label}>
                   <dt className="min-w-0 break-words text-[var(--hui-color-foreground-base-secondary)]">
                     {part.label}
                   </dt>
-                  <dd className="m-0 text-end">
+                  <dd className="m-0 text-end [font-weight:var(--hui-font-weight-medium)]">
                     <TabularDigits text={labels.number(part.tokens)} />
                   </dd>
                 </React.Fragment>
@@ -228,7 +228,7 @@ function ContextMeter({
               {cost !== undefined && (
                 <>
                   <dt className="text-[var(--hui-color-foreground-base-secondary)]">{labels.cost}</dt>
-                  <dd className="m-0 text-end">
+                  <dd className="m-0 text-end [font-weight:var(--hui-font-weight-medium)]">
                     <TabularDigits text={cost} />
                   </dd>
                 </>
@@ -237,7 +237,7 @@ function ContextMeter({
           )}
 
           {note && (
-            <p className="m-0 break-words text-[var(--hui-color-foreground-base-secondary)]">{note}</p>
+            <p className="m-0 break-words rounded-[var(--hui-radius-2)] bg-[var(--hui-color-background-base-secondary)] p-2.5 text-[var(--hui-color-foreground-base-secondary)] [font-size:var(--hui-font-size-small)] [line-height:18px]">{note}</p>
           )}
         </div>
       </PopoverPopup>

@@ -8,10 +8,10 @@ const defaultValues: FineTuneValues = { temperature: 40, length: 300, tone: "neu
 
 /** Nothing is regenerated here. The values under the card are what `onValuesChange` receives. */
 export default function FineTuneCardDemo() {
-  const [values, setValues] = React.useState(defaultValues)
+  const [values, setValues] = React.useState<FineTuneValues | null>(null)
 
   return (
-    <div className="flex w-full max-w-sm min-w-0 flex-col gap-[var(--hui-space-4)]">
+    <div className="flex w-full max-w-md min-w-0 flex-col gap-[var(--hui-space-4)]">
       <FineTuneCard
         title="Reply style"
         defaultValues={defaultValues}
@@ -40,16 +40,17 @@ export default function FineTuneCardDemo() {
           },
         ]}
       />
-      {/* What `onValuesChange` received, as a quiet line under the card. */}
+      {/* Show the payload only after a change. */}
       <p
         aria-live="polite"
-        className="m-0 flex min-w-0 gap-[var(--hui-space-2)] px-[var(--hui-space-1)] font-mono break-words text-[var(--hui-color-foreground-base-secondary)] [font-size:var(--hui-font-size-mono-small)] [line-height:var(--hui-line-height-mono-small)]"
+        className="m-0 min-w-0 px-1 break-words text-[var(--hui-color-foreground-base-secondary)] empty:hidden [font-size:13px] [letter-spacing:-0.006em] [line-height:18px]"
       >
-        <span aria-hidden="true" className="shrink-0">→</span>
-        <span>
-          <span className="sr-only">Sent to onValuesChange: </span>
-          {JSON.stringify(values).replaceAll(",", ", ")}
-        </span>
+        {values && (
+          <>
+            <span className="sr-only">Sent to onValuesChange: </span>
+            <code className="font-mono [font-size:12px]">{JSON.stringify(values).replaceAll(",", ", ")}</code>
+          </>
+        )}
       </p>
     </div>
   )

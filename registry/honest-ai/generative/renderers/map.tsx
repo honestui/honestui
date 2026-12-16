@@ -1,9 +1,19 @@
 "use client";
 import * as React from "react";
+import { LocateFixed } from "honestui/icons";
+import type { MapControls } from "./map-canvas";
 import { Button } from "@/registry/default/ui/button";
 import { cn } from "@/lib/utils";
 import { useIsStreaming } from "../runtime/react";
-import { InsideCardContext, array, nodeProps, text, type Props } from "./shared";
+import {
+  InsideCardContext,
+  generatedFrame,
+  generatedMeta,
+  array,
+  nodeProps,
+  text,
+  type Props,
+} from "./shared";
 
 export type GeocodedPlace = { lat: number; lon: number; label: string };
 
@@ -50,10 +60,7 @@ function tileUrl(template: string, lat: number, lon: number) {
   const x = Math.floor(((lon + 180) / 360) * n);
   const radians = (lat * Math.PI) / 180;
   const y = Math.floor(((1 - Math.log(Math.tan(radians) + 1 / Math.cos(radians)) / Math.PI) / 2) * n);
-  return template
-    .replace("{z}", String(COVERAGE_ZOOM))
-    .replace("{x}", String(x))
-    .replace("{y}", String(y));
+  return template.replace("{z}", String(COVERAGE_ZOOM)).replace("{x}", String(x)).replace("{y}", String(y));
 }
 
 /**
@@ -158,6 +165,7 @@ export function GeneratedMap({ props }: { props: Props }) {
   const caption = text(props.caption);
   const { results, retry } = useLookups(places, services, !streaming);
   const [canvasFailed, setCanvasFailed] = React.useState(false);
+  const controls = React.useRef<MapControls>(null);
 
   const found = results.flatMap((result, index) =>
     result.status === "found" ? [{ ...result.place, index }] : [],
@@ -185,11 +193,7 @@ export function GeneratedMap({ props }: { props: Props }) {
     <figure className="m-0 grid gap-3">
       <div
         data-frame={inCard ? undefined : ""}
-        className={cn(
-          inCard
-            ? "grid gap-3"
-            : "overflow-hidden rounded-[var(--hui-radius-4)] border border-[var(--hui-color-border-base-primary)]",
-        )}
+        className={cn(inCard ? "grid gap-3" : cn(generatedFrame, "overflow-hidden"))}
       >
         <div
           className={cn(
@@ -205,6 +209,7 @@ export function GeneratedMap({ props }: { props: Props }) {
           {services && !streaming && !canvasFailed && found.length > 0 && imageryCovers !== undefined && (
             <React.Suspense fallback={<MapPlaceholder text="Loading the map…" />}>
               <MapCanvas
+                controls={controls}
                 services={services}
                 imageryCovers={imageryCovers}
                 points={found.map(({ lat, lon, index }) => ({
@@ -247,25 +252,41 @@ export function GeneratedMap({ props }: { props: Props }) {
             </Button>
           </div>
         )}
-        <List className={cn("m-0 grid list-none gap-3", inCard ? "p-0" : "px-5 py-4")}>
+        <List className={cn("m-0 grid list-none gap-4", inCard ? "p-0" : "p-[clamp(1rem,4%,1.25rem)]")}>
           {places.map((place, index) => {
             const result = results[index];
             return (
-              <li key={index} className="flex gap-3 text-sm">
+              <li
+                key={index}
+                className={cn(
+                  "relative flex min-w-0 gap-3 text-sm",
+                  numbered &&
+                    "before:absolute before:start-[11.5px] before:top-7 before:-bottom-3 before:w-px before:bg-[var(--hui-color-border-base-secondary)] last:before:hidden",
+                )}
+              >
                 <span
                   aria-hidden="true"
                   className={
                     numbered
-                      ? "flex size-5 shrink-0 items-center justify-center rounded-full bg-[var(--hui-color-background-accent-emphasis)] text-[11px] font-semibold tabular-nums text-[var(--hui-color-foreground-accent-emphasis)]"
+                      ? "flex size-6 shrink-0 items-center justify-center rounded-full bg-[var(--hui-color-background-accent-emphasis)] text-xs font-semibold tabular-nums text-[var(--hui-color-foreground-accent-emphasis)]"
                       : "mx-1.5 mt-1.5 size-2 shrink-0 rounded-full bg-[var(--hui-color-background-accent-emphasis)]"
                   }
                 >
                   {numbered ? index + 1 : ""}
                 </span>
                 <span className="grid min-w-0 gap-0.5">
-                  <span className="font-medium break-words">{place.name}</span>
-                  {!!place.note && <span className="text-pretty">{place.note}</span>}
-                  <span className="text-xs text-muted-foreground break-words empty:hidden">
+                  <span className="flex flex-wrap items-baseline gap-x-3.5 gap-y-0.5 overflow-clip [overflow-wrap:anywhere]">
+                    <span className="text-[15px] leading-6 font-semibold tracking-[-0.012em]">
+                      {place.name}
+                    </span>
+                    {!!place.note && (
+                      // Position the separator in the gap so it disappears when the note wraps onto its own line.
+                      <span className="relative min-w-0 text-[13px] leading-[18px] text-pretty text-[var(--hui-color-foreground-base-secondary)] before:absolute before:top-2 before:-start-2 before:size-0.5 before:rounded-full before:bg-current">
+                        {place.note}
+                      </span>
+                    )}
+                  </span>
+                  <span className={cn(generatedMeta, "empty:hidden")}>
                     {!services || streaming
                       ? null
                       : result.status === "found"
@@ -277,6 +298,19 @@ export function GeneratedMap({ props }: { props: Props }) {
                             : "Finding…"}
                   </span>
                 </span>
+                {result.status === "found" && !canvasFailed && !streaming && imageryCovers !== undefined && (
+                  <Button
+                    type="button"
+                    size="icon-sm"
+                    variant="ghost"
+                    aria-label={`Show ${place.name} on map`}
+                    title={`Show ${place.name} on map`}
+                    className="ms-auto shrink-0 self-center text-muted-foreground hover:text-foreground"
+                    onClick={() => controls.current?.locate(result.place.lat, result.place.lon)}
+                  >
+                    <LocateFixed aria-hidden="true" className="size-4" />
+                  </Button>
+                )}
               </li>
             );
           })}
@@ -292,14 +326,14 @@ export function GeneratedMap({ props }: { props: Props }) {
           </p>
         )}
       </div>
-      {!!caption && <figcaption className="text-sm text-pretty text-muted-foreground">{caption}</figcaption>}
+      {!!caption && <figcaption className={generatedMeta}>{caption}</figcaption>}
     </figure>
   );
 }
 
 function MapPlaceholder({ text: message }: { text: string }) {
   return (
-    <div className="flex aspect-[4/3] max-h-96 w-full items-center justify-center bg-[var(--hui-color-background-base-secondary)] text-sm text-muted-foreground sm:aspect-[16/9]">
+    <div className="flex aspect-[4/3] min-h-64 max-h-96 w-full items-center justify-center bg-[var(--hui-color-background-base-secondary)] text-sm text-muted-foreground sm:aspect-[16/9]">
       {message}
     </div>
   );

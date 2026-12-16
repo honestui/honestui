@@ -21,8 +21,8 @@ export default function ChatThreadEditingExample() {
   const [version, setVersion] = React.useState(sampleVersions.length)
 
   return (
-    <div className="h-72 w-full max-w-lg min-w-0">
-      <ChatThread label="Conversation with the billing agent">
+    <div className="w-full max-w-lg min-w-0">
+      <ChatThread className="h-auto max-h-[32rem]" label="Conversation with the billing agent">
         <ChatMessage
           role="user"
           author="You"

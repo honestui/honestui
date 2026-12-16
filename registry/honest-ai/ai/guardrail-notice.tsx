@@ -143,7 +143,7 @@ export const defaultGuardrailNoticeLabels: GuardrailNoticeLabels = {
 }
 
 const metaText =
-  "[font-size:var(--hui-font-size-small)] [letter-spacing:var(--hui-letter-spacing-small)] [line-height:var(--hui-line-height-small)]"
+  "[font-size:13px] [letter-spacing:-0.006em] [line-height:18px]"
 const bodyText =
   "[font-size:var(--hui-font-size-regular)] [letter-spacing:var(--hui-letter-spacing-regular)] [line-height:var(--hui-line-height-regular)]"
 
@@ -178,12 +178,12 @@ function EventFacts({ event, labels }: { event: GuardrailEvent; labels: Guardrai
   return (
     <dl
       className={cn(
-        "m-0 grid grid-cols-[auto_minmax(0,1fr)] gap-x-[var(--hui-space-4)] gap-y-[var(--hui-space-1)]",
+        "m-0 grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-1.5",
         metaText
       )}
     >
       <dt className="text-[var(--hui-color-foreground-base-secondary)]">{labels.rule}</dt>
-      <dd className="m-0 min-w-0 break-words font-mono">{event.rule}</dd>
+      <dd className="m-0 min-w-0 break-words font-mono [font-size:var(--hui-font-size-small)] [line-height:18px]">{event.rule}</dd>
       {event.reason && (
         <>
           <dt className="text-[var(--hui-color-foreground-base-secondary)]">{labels.reason}</dt>
@@ -212,7 +212,7 @@ function ActionLabel({
   const Icon = actionIcon[event.action]
   return (
     <span className={cn("inline-flex items-center gap-[var(--hui-space-2)]", actionTone[event.action], className)}>
-      <Icon {...iconStroke} aria-hidden="true" className="size-3.5 shrink-0" />
+      <Icon {...iconStroke} aria-hidden="true" className="size-4 shrink-0" />
       <span className="[font-weight:var(--hui-font-weight-medium)]">{labels.action[event.action]}</span>
     </span>
   )
@@ -304,7 +304,7 @@ function RedactedSpan({
           "mx-[1px] inline cursor-pointer rounded-[var(--hui-radius-1)] border-[0.5px] px-[var(--hui-space-2)] align-baseline outline-none [box-decoration-break:clone] motion-safe:[transition:var(--hui-transition-interactive)] focus-visible:[outline:var(--hui-focus-ring)]",
           revealed === null
             ? // A hatched chip, so a mask reads as removed text in any color mode.
-              "border-[var(--hui-color-border-base-secondary)] bg-[repeating-linear-gradient(135deg,var(--hui-color-background-neutral-primary)_0_4px,var(--hui-color-background-base-secondary)_4px_8px)] text-[var(--hui-color-foreground-base-secondary)] hover:text-[var(--hui-color-foreground-base-primary)] [font-size:0.92em]"
+              "border-[var(--hui-color-border-base-secondary)] bg-[var(--hui-neutral-3)] text-[var(--hui-color-foreground-base-primary)] hover:border-[var(--hui-neutral-7)] [font-size:0.88em] [font-weight:var(--hui-font-weight-medium)]"
             : "border-dashed border-[var(--hui-color-border-attention-emphasis,var(--hui-color-border-base-secondary))] bg-[var(--hui-color-background-attention-primary,var(--hui-color-background-neutral-primary))] text-[var(--hui-color-foreground-base-primary)]"
         )}
       >
@@ -316,9 +316,9 @@ function RedactedSpan({
         )}
       </PopoverTrigger>
       <PopoverPopup data-hui-ai="" align="start" aria-labelledby={titleId} className="w-72 max-w-[calc(100vw-2rem)]">
-        <div data-slot="redacted-span-details" className="flex flex-col gap-[var(--hui-space-3)]">
+        <div data-slot="redacted-span-details" className="flex flex-col gap-3.5 p-1">
           <div className="flex items-baseline justify-between gap-[var(--hui-space-3)]">
-            <p id={titleId} className="m-0 min-w-0 break-words [font-weight:var(--hui-font-weight-semibold)]">
+            <p id={titleId} className="m-0 min-w-0 break-words [font-size:16px] [letter-spacing:-0.02em] [font-weight:var(--hui-font-weight-semibold)] [line-height:1.375]">
               {categoryName(event)}
             </p>
             <ActionLabel event={event} labels={labels} className={cn("shrink-0", metaText)} />
@@ -418,7 +418,7 @@ function GuardrailNotice({
       data-slot="guardrail-notice"
       data-blocked={counts.blocked > 0 || undefined}
       className={cn(
-        "@container/notice w-full min-w-0 overflow-hidden [overflow-wrap:anywhere] rounded-[var(--hui-radius-4)] border-[0.5px] border-[var(--hui-color-border-base-secondary)] bg-[var(--hui-color-background-panel,var(--hui-color-background-base-primary))] text-[var(--hui-color-foreground-base-primary)] shadow-[var(--hui-shadow-soft)]",
+        "@container/notice w-full min-w-0 overflow-hidden [overflow-wrap:anywhere] text-[var(--hui-color-foreground-base-primary)] rounded-[var(--hui-radius-4)] border border-[var(--hui-color-border-base-secondary)] bg-[var(--hui-color-background-panel,var(--hui-color-background-base-primary))] shadow-[var(--hui-shadow-feather)]",
         bodyText,
         className
       )}
@@ -430,28 +430,22 @@ function GuardrailNotice({
         aria-controls={listId}
         aria-label={`${labels.title}: ${parts.map((action) => labels.summary[action](counts[action])).join(", ")}`}
         onClick={() => setOpen(!open)}
-        className="flex min-h-11 w-full cursor-pointer items-center gap-[var(--hui-space-3)] border-0 bg-transparent px-[var(--hui-space-5)] py-[var(--hui-space-3)] text-start outline-none motion-safe:[transition:var(--hui-transition-interactive)] hover:bg-[var(--hui-color-background-base-primary-hover)] focus-visible:[outline:var(--hui-focus-ring)] focus-visible:-outline-offset-2"
+        className="flex min-h-14 w-full cursor-pointer items-center gap-[var(--hui-space-3)] border-0 bg-[var(--hui-color-background-base-secondary)] px-4 py-3 text-start outline-none motion-safe:[transition:var(--hui-transition-interactive)] hover:bg-[var(--hui-color-background-base-primary-hover)] focus-visible:[outline:var(--hui-focus-ring)] focus-visible:-outline-offset-2"
       >
-        <LeadIcon {...iconStroke} aria-hidden="true" className={cn("size-4 shrink-0", actionTone[lead])} />
-        <span className="flex min-w-0 flex-1 flex-col items-start gap-x-[var(--hui-space-2)] gap-y-0.5 @min-[31rem]/notice:flex-row @min-[31rem]/notice:flex-wrap @min-[31rem]/notice:items-center">
+        <LeadIcon {...iconStroke} aria-hidden="true" className={cn("size-[18px] shrink-0", actionTone[lead])} />
+        <span className="flex min-w-0 flex-1 flex-wrap items-center gap-x-3 gap-y-0.5 overflow-hidden">
           {parts.map((action, index) => (
-            <React.Fragment key={action}>
-              {index > 0 && (
-                <span aria-hidden="true" className="hidden text-[var(--hui-color-foreground-base-secondary)] @min-[31rem]/notice:inline">
-                  ·
-                </span>
+            <span
+              key={action}
+              className={cn(
+                "relative min-w-0 text-pretty tabular-nums",
+                index === 0
+                  ? "basis-full [font-weight:var(--hui-font-weight-semibold)] @min-[29rem]/notice:basis-auto"
+                  : "text-[var(--hui-color-foreground-base-secondary)] [font-size:13px] [letter-spacing:-0.006em] [line-height:18px] before:absolute before:top-1/2 before:-start-[7px] before:size-0.5 before:-translate-y-1/2 before:rounded-full before:bg-[var(--hui-color-foreground-base-tertiary)]"
               )}
-              <span
-                className={cn(
-                  "min-w-0 text-pretty tabular-nums",
-                  index === 0
-                    ? "[font-weight:var(--hui-font-weight-medium)]"
-                    : "text-[var(--hui-color-foreground-base-secondary)]"
-                )}
-              >
-                {labels.summary[action](counts[action])}
-              </span>
-            </React.Fragment>
+            >
+              {labels.summary[action](counts[action])}
+            </span>
           ))}
         </span>
         <ChevronDownIcon
@@ -466,30 +460,38 @@ function GuardrailNotice({
         id={listId}
         hidden={!open}
         data-slot="guardrail-notice-events"
-        className="m-0 list-none border-t-[0.5px] border-[var(--hui-color-border-base-primary)] p-0"
+        className="m-0 list-none divide-y divide-[var(--hui-color-border-base-primary)] border-t border-[var(--hui-color-border-base-primary)] p-0"
       >
         {sorted.map((event) => (
           <li
             key={event.id}
             data-slot="guardrail-event"
             data-action={event.action}
-            className="flex flex-col gap-[var(--hui-space-2)] border-b-[0.5px] border-[var(--hui-color-border-base-primary)] px-[var(--hui-space-5)] py-[var(--hui-space-4)] last:border-b-0 data-[action=blocked]:bg-[color-mix(in_srgb,var(--hui-color-background-danger-primary)_38%,transparent)]"
+            className="px-4"
           >
-            <div className="flex flex-wrap items-baseline justify-between gap-x-[var(--hui-space-3)] gap-y-[var(--hui-space-1)]">
-              <span className="min-w-0 break-words [font-weight:var(--hui-font-weight-semibold)]">
-                {categoryName(event)}
-              </span>
-              <span className={cn("flex max-w-full flex-wrap items-center gap-x-[var(--hui-space-3)] gap-y-1", metaText)}>
-                {event.severity && (
-                  <span className="inline-flex items-center gap-[var(--hui-space-2)] text-[var(--hui-color-foreground-base-secondary)]">
-                    <SeverityBars severity={event.severity} />
-                    {labels.severity[event.severity]}
+            <details className="group/event" open={event.action === "blocked"}>
+              <summary className="flex min-h-12 cursor-pointer list-none items-center gap-3 rounded-[var(--hui-radius-1)] py-3 text-[var(--hui-color-foreground-base-primary)] outline-none focus-visible:[outline:var(--hui-focus-ring)] [&::-webkit-details-marker]:hidden">
+                <span className="grid min-w-0 flex-1 grid-cols-[minmax(0,1fr)_auto] items-center gap-x-2 gap-y-0.5 @min-[21rem]/notice:flex @min-[21rem]/notice:flex-wrap @min-[21rem]/notice:justify-between">
+                  <span className="min-w-0 break-words [font-weight:var(--hui-font-weight-medium)]">{categoryName(event)}</span>
+                  <span className={cn("contents max-w-full @min-[21rem]/notice:flex flex-wrap items-center gap-x-3 gap-y-1", metaText)}>
+                    {event.severity && (
+                      <span className="col-start-1 row-start-2 inline-flex min-w-0 items-center gap-1.5 text-[var(--hui-color-foreground-base-secondary)] [font-size:var(--hui-font-size-small)] [line-height:18px]">
+                        <SeverityBars severity={event.severity} />
+                        {labels.severity[event.severity]}
+                      </span>
+                    )}
+                    <ActionLabel event={event} labels={labels} className="col-start-2 row-span-2 row-start-1 [font-size:var(--hui-font-size-small)] [line-height:18px]" />
                   </span>
-                )}
-                <ActionLabel event={event} labels={labels} />
-              </span>
-            </div>
-            <EventFacts event={event} labels={labels} />
+                </span>
+                <ChevronDownIcon
+                  aria-hidden="true"
+                  className="size-4 shrink-0 text-[var(--hui-color-foreground-base-secondary)] motion-safe:transition-transform group-open/event:rotate-180"
+                />
+              </summary>
+              <div className="pb-4">
+                <EventFacts event={event} labels={labels} />
+              </div>
+            </details>
           </li>
         ))}
       </ul>

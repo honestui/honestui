@@ -2,7 +2,7 @@
 title: Chat
 metaTitle: Connect Generative Chat to Your Model Endpoint
 description: A complete chat with a composer and history, whose replies can hold charts, forms, and tables.
-lastModified: "2026-10-12"
+lastModified: "2026-12-16"
 ---
 
 `GenerativeChat` is a whole chat: a place to type, the conversation, its history, and Stop. Replies are formatted text, and where the model writes a program, the reply shows it as components. You supply the endpoint that calls your model.
@@ -11,9 +11,9 @@ To draw one generated interface outside a conversation, use [Renderer](/docs/ai/
 
 ## Try the chat shell
 
-Send a message, start a new conversation, then return to the first one through history. The replies are local echoes, with no model, and nothing is kept.
+Send a message, start a new conversation, then return to the first one through history. Select a starter to try an interactive reply. You can edit the prompt before sending. Other messages echo back. This demo runs locally, uses no model, and keeps history while the preview is mounted.
 
-<ComponentPreview name="generative-chat-demo" hideCode playground />
+<ComponentPreview name="generative-chat-demo" title="Local chat" hideCode playground />
 
 ## Connect your endpoint
 
@@ -130,6 +130,7 @@ An action can carry details, as in `@ToAssistant("Explain my quiz", { missed: 2 
 | `label` | `"Conversation"` | Accessible name of the conversation. |
 | `rendererProps` | None | Props for [Renderer](/docs/ai/generative/renderer#renderer), such as a custom `library`, `toolProvider`, or `onAction`. |
 | `renderMessage` | None | Draws a message with your own component. |
+| `welcome` | A greeting | Pass a `title` and optional `icon`, `description`, `suggestions` and `suggestionsLayout` from [Chat Welcome](/docs/ai/chat-welcome). Choosing a suggestion fills and focuses the composer. |
 | `sidebar` | None | Your content beside the conversation. |
 | `detailPanel` | The artifact panel | Where long results open. |
 | `artifactRenderers` | None | How each artifact type is drawn. Read once, when the chat mounts. |

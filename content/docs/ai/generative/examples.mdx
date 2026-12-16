@@ -2,7 +2,7 @@
 title: Examples
 metaTitle: Honest AI Generative UI Interactive Examples
 description: Try saved state, data that fails and recovers, a custom component, and program errors.
-lastModified: "2026-10-12"
+lastModified: "2026-12-16"
 ---
 
 Each example runs a fixed program on sample data, with no model. Open **Code** to see the React. For layouts, forms, charts, and tabs, use the [main playground](/docs/ai/generative#try-it-locally). To see every component, use the [gallery](/docs/ai/generative/gallery).
@@ -11,22 +11,22 @@ Each example runs a fixed program on sample data, with no model. Open **Code** t
 
 Add to the count, save a snapshot, change it again, then restore. [State and forms](/docs/ai/generative/state) explains how to keep it with a reply.
 
-<ComponentPreview name="generative-state-demo" playground />
+<ComponentPreview name="generative-state-demo" title="Save and restore state" playground />
 
 ## Recover a data query
 
-Make the data request fail, then retry it. [Data and tools](/docs/ai/generative/tools) explains the functions behind it.
+Choose an order period, simulate a failed data request, then retry it. [Data and tools](/docs/ai/generative/tools) explains the functions behind it.
 
-<ComponentPreview name="generative-query-demo" playground />
+<ComponentPreview name="generative-query-demo" title="Query results" playground />
 
 ## Register a product component
 
-`DeliveryStatus` is a custom component added to the library. [Component library](/docs/ai/generative/library#extend-the-library) explains how.
+Use **Next update** to change the status of an example shipment. The custom `DeliveryStatus` component redraws the tracking progress. [Component library](/docs/ai/generative/library#extend-the-library) explains how.
 
-<ComponentPreview name="generative-custom-demo" playground />
+<ComponentPreview name="generative-custom-demo" title="Custom delivery status" playground />
 
 ## Inspect and correct a program
 
 Break the component name to see the errors, then fix or restore it. Only a valid program is drawn. [Language](/docs/ai/generative/language#read-diagnostics-before-changing-the-model) lists common causes, and [Server](/docs/ai/generative/server#supply-your-own-repair) shows how to have a model make the correction.
 
-<ComponentPreview name="generative-diagnostics-demo" playground />
+<ComponentPreview name="generative-diagnostics-demo" title="Program validation" playground />

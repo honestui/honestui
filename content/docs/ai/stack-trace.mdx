@@ -2,7 +2,7 @@
 title: Stack Trace
 metaTitle: React Stack Trace Viewer with a JavaScript Stack Parser
 description: Show an error, its message, and the lines of code that led to it, with library code folded away.
-lastModified: "2026-11-26"
+lastModified: "2026-12-16"
 ---
 
 <ComponentPreview name="stack-trace-demo" previewClassName="h-auto min-h-[360px]" />
@@ -98,6 +98,7 @@ Accepts native div props beyond those listed.
 | --- | --- | --- | --- |
 | `stack` | `string` | None | A raw stack string, read with `parseStackTrace`. |
 | `trace` | `ParsedStackTrace` | None | A parsed trace. Takes the place of `stack`. |
+| `basePath` | string | None | Project folder to hide in the displayed paths. Opening or copying keeps the full path. |
 | `onFrameClick` | `(frame: StackFrame, index: number) => void` | None | Makes frames buttons that call it. |
 | `defaultShowLibraryFrames` | `boolean` | `false` | Starts with library frames open. |
 | `actions` | `ReactNode` | None | Controls for the header, placed before Copy. |

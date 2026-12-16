@@ -1,12 +1,13 @@
 "use client"
 
 import * as React from "react"
-import { FileText } from "honestui/icons"
+import { Orbit } from "honestui/icons"
 
-import { ChatMessage, ChatThread } from "@/registry/honest-ai/ai/chat-thread"
+import { ChatMessage, ChatThread, type ChatAttachment } from "@/registry/honest-ai/ai/chat-thread"
 import { PromptBar } from "@/registry/honest-ai/ai/prompt-bar"
+import { StreamingText, type StreamingTextFeedback } from "@/registry/honest-ai/ai/streaming-text"
 
-type Message = { id: number; role: "user" | "assistant"; text: string }
+type Message = { id: number; role: "user" | "assistant"; text: string; attachments?: ChatAttachment[] }
 
 // Sample conversation.
 const sampleMessages: Message[] = [
@@ -14,23 +15,30 @@ const sampleMessages: Message[] = [
   {
     id: 2,
     role: "assistant",
-    text: "Each row is rounded to cents before the rows are summed, so small remainders add up. On the March export, 412 rows each lost or gained a fraction of a cent, and together they moved the total by $0.01. Round once, after the sum, and the export matches the invoice ledger exactly.",
+    text: "Rounding each of the 412 rows in March added one cent to the export.\n\nTo match the ledger, add the original amounts and round once at the end.",
   },
 ]
 
 /** No model replies here. A sent prompt is added to the thread as a user message. */
 export default function ChatThreadDemo() {
   const [messages, setMessages] = React.useState(sampleMessages)
+  const [feedback, setFeedback] = React.useState<StreamingTextFeedback>(null)
 
   return (
-    <div className="h-[26rem] w-full max-w-lg min-w-0">
+    <div className="h-[32rem] max-[375px]:h-[34rem] w-full max-w-xl min-w-0">
       <ChatThread
         label="Conversation with the billing agent"
         footer={
           <PromptBar
             placeholder="Write a message…"
-            onSubmit={({ text }) =>
-              setMessages((current) => [...current, { id: current.length + 1, role: "user", text }])
+            allowAttachments
+            onSubmit={({ text, attachments }) =>
+              setMessages((current) => [...current, {
+                id: current.length + 1,
+                role: "user",
+                text,
+                attachments: attachments.map(({ name }) => ({ name })),
+              }])
             }
           />
         }
@@ -40,13 +48,24 @@ export default function ChatThreadDemo() {
             key={message.id}
             role={message.role}
             author={message.role === "user" ? "You" : "Billing agent"}
+            attachments={message.attachments}
             avatar={
-              <span className="flex size-full items-center justify-center bg-[var(--hui-color-background-accent-primary)] text-[var(--hui-color-foreground-accent-primary)]">
-                <FileText />
+              <span className="flex size-full items-center justify-center bg-[var(--hui-color-foreground-base-primary)] text-[var(--hui-color-background-base-primary)]">
+                <Orbit />
               </span>
             }
           >
-            {message.text}
+            {message.role === "assistant" ? (
+              <StreamingText
+                status="complete"
+                copyText={message.text}
+                feedback={feedback}
+                onFeedbackChange={setFeedback}
+                announce={false}
+              >
+                {message.text.split("\n\n").map((part) => <p key={part}>{part}</p>)}
+              </StreamingText>
+            ) : message.text ? <div className="whitespace-pre-line">{message.text}</div> : null}
           </ChatMessage>
         ))}
       </ChatThread>

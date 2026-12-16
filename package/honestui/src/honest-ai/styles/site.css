@@ -469,3 +469,13 @@ text,
 tspan {
   user-select: none;
 }
+
+/* The docs use Honest UI's data palette. Installed components follow the
+   application's chart tokens, including inside the expanded view. */
+[data-slot="generated-chart"] {
+  --chart-1: var(--hui-accent-9);
+  --chart-2: var(--hui-color-viz-jade-9);
+  --chart-3: var(--hui-color-viz-orange-9);
+  --chart-4: var(--hui-color-viz-purple-9);
+  --chart-5: var(--hui-color-viz-pink-9);
+}

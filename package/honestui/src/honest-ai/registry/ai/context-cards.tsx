@@ -1,5 +1,5 @@
 import * as React from "react"
-import { ArrowUpRight as ArrowUpRightIcon, FileText as FileTextIcon } from "honestui/icons"
+import { ArrowUpRight as ArrowUpRightIcon, FileText as FileTextIcon, Layers as LayersIcon } from "honestui/icons"
 
 import { cn } from "../../lib/utils.js"
 
@@ -18,7 +18,7 @@ const regularText =
   "[font-size:var(--hui-font-size-regular)] [letter-spacing:var(--hui-letter-spacing-regular)] [line-height:var(--hui-line-height-regular)]"
 
 const smallText =
-  "[font-size:var(--hui-font-size-small)] [letter-spacing:var(--hui-letter-spacing-small)] [line-height:var(--hui-line-height-small)]"
+  "[font-size:13px] [letter-spacing:-0.006em] [line-height:18px]"
 
 /** Tabular figures on the digits only, since the tabular feature can also widen letters. */
 function TabularDigits({ text }: { text: string }) {
@@ -66,19 +66,20 @@ function ContextCards({
       data-slot="context-cards"
       aria-labelledby={headingId}
       className={cn(
-        "flex w-full min-w-0 flex-col overflow-hidden rounded-[var(--hui-radius-4)] border-[0.5px] border-[var(--hui-color-border-base-secondary)] bg-[var(--hui-color-background-panel,var(--hui-color-background-base-primary))] text-[var(--hui-color-foreground-base-primary)] shadow-[var(--hui-shadow-soft)]",
+        "flex w-full min-w-0 flex-col overflow-hidden text-[var(--hui-color-foreground-base-primary)] rounded-[var(--hui-radius-4)] border border-[var(--hui-color-border-base-secondary)] bg-[var(--hui-color-background-panel,var(--hui-color-background-base-primary))] shadow-[var(--hui-shadow-feather)]",
         regularText,
         className
       )}
       {...props}
     >
-      <p className="m-0 flex items-center justify-between gap-[var(--hui-space-3)] border-b-[0.5px] border-[var(--hui-color-border-base-primary)] px-[var(--hui-space-5)] py-[var(--hui-space-4)]">
-        <span id={headingId} className="min-w-0 [overflow-wrap:anywhere] [font-size:var(--hui-font-size-large,16px)] [font-weight:var(--hui-font-weight-semibold)] [letter-spacing:-0.022em] [line-height:22px]">
+      <p className="m-0 flex items-center gap-2.5 border-b border-[var(--hui-color-border-base-primary)] bg-[var(--hui-color-background-base-secondary)] px-4 py-3.5">
+        <LayersIcon aria-hidden="true" className="size-[18px] shrink-0 text-[var(--hui-color-foreground-base-secondary)]" />
+        <span id={headingId} className="min-w-0 [overflow-wrap:anywhere] [font-size:16px] [letter-spacing:-0.02em] [font-weight:var(--hui-font-weight-semibold)] [line-height:1.375]">
           {title}
         </span>
         <span
           className={cn(
-            "inline-flex min-h-5 min-w-5 shrink-0 items-center justify-center rounded-[var(--hui-radius-full)] bg-[var(--hui-color-background-neutral-secondary)] px-[var(--hui-space-2)] tabular-nums text-[var(--hui-color-foreground-base-secondary)]",
+            "ms-auto inline-flex min-h-5 min-w-5 shrink-0 items-center justify-center rounded-[var(--hui-radius-1)] bg-[var(--hui-neutral-4)] px-1.5 text-[var(--hui-color-foreground-base-primary)] [font-weight:var(--hui-font-weight-medium)]",
             smallText
           )}
         >
@@ -96,12 +97,12 @@ function ContextCards({
             <li
               key={chunk.id}
               data-slot="context-card"
-              className="flex min-w-0 flex-col gap-[var(--hui-space-2)] border-b-[0.5px] border-[var(--hui-color-border-base-primary)] px-[var(--hui-space-5)] py-[var(--hui-space-5)] last:border-b-0"
+              className="flex min-w-0 flex-col gap-1.5 border-b border-[var(--hui-color-border-base-primary)] p-4 last:border-b-0"
             >
               {/* Long metadata wraps under the title rather than truncating. */}
               <div className="flex min-w-0 flex-wrap items-baseline gap-x-[var(--hui-space-3)] gap-y-[var(--hui-space-1)]">
                 {/* Wraps to a second line before truncating, so close titles stay distinguishable. */}
-                <span className="line-clamp-2 min-w-0 flex-1 basis-40 break-words [font-weight:var(--hui-font-weight-semibold)]">
+                <span className="line-clamp-2 min-w-0 flex-1 basis-40 break-words [font-size:15px] [font-weight:var(--hui-font-weight-semibold)] [letter-spacing:-0.016em]">
                   {chunk.title}
                 </span>
                 {chunk.meta && (
@@ -110,9 +111,9 @@ function ContextCards({
                   </span>
                 )}
               </div>
-              <p className="m-0 [overflow-wrap:anywhere] [line-height:1.5] text-[var(--hui-color-foreground-base-secondary)]">{chunk.body}</p>
+              <p className="m-0 text-pretty text-[var(--hui-color-foreground-base-secondary)] [line-height:1.55] [overflow-wrap:anywhere]">{chunk.body}</p>
               {chunk.source && (
-                <div className="pt-[var(--hui-space-1)]">
+                <div className="flex min-w-0 items-center pt-1.5">
                   <ContextSource source={chunk.source} />
                 </div>
               )}
@@ -134,11 +135,11 @@ function ContextSource({ source }: { source: NonNullable<ContextChunk["source"]>
     return (
       <span
         className={cn(
-          "inline-flex max-w-full items-center gap-x-[var(--hui-space-2)] text-[var(--hui-color-foreground-base-secondary)]",
+          "inline-flex min-h-7 max-w-full items-center gap-x-1.5 rounded-[var(--hui-radius-2)] bg-[var(--hui-neutral-3)] px-2 py-1 text-[var(--hui-color-foreground-base-secondary)]",
           smallText
         )}
       >
-        <FileTextIcon aria-hidden="true" className="size-3.5 shrink-0 text-[var(--hui-color-foreground-base-tertiary)]" />
+        <FileTextIcon aria-hidden="true" className="size-3.5 shrink-0 text-[var(--hui-color-foreground-base-secondary)]" />
         {label}
       </span>
     )
@@ -148,14 +149,14 @@ function ContextSource({ source }: { source: NonNullable<ContextChunk["source"]>
     <a
       href={source.href}
       className={cn(
-        "group/source -mx-[var(--hui-space-2)] inline-flex min-h-6 max-w-full items-center gap-x-[var(--hui-space-2)] rounded-[var(--hui-radius-1)] px-[var(--hui-space-2)] text-[var(--hui-color-foreground-base-primary)] no-underline outline-none motion-safe:[transition:var(--hui-transition-interactive)] hover:bg-[var(--hui-color-background-neutral-secondary)] focus-visible:[outline:var(--hui-focus-ring)]",
+        "group/source inline-flex min-h-7 max-w-full items-center gap-x-1.5 rounded-[var(--hui-radius-2)] border border-[var(--hui-color-border-base-secondary)] bg-[var(--hui-color-background-panel,var(--hui-color-background-base-primary))] px-2 py-1 text-[var(--hui-color-foreground-base-primary)] no-underline outline-none motion-safe:[transition:var(--hui-transition-interactive)] hover:border-[var(--hui-color-border-base-tertiary)] hover:bg-[var(--hui-color-background-base-primary-hover)] focus-visible:[outline:var(--hui-focus-ring)]",
         smallText
       )}
     >
-      <ArrowUpRightIcon aria-hidden="true" className="size-3.5 shrink-0 text-[var(--hui-color-foreground-base-tertiary)] group-hover/source:text-[var(--hui-color-foreground-base-primary)]" />
+      <ArrowUpRightIcon aria-hidden="true" className="size-3.5 shrink-0 text-[var(--hui-color-foreground-base-secondary)] group-hover/source:text-[var(--hui-color-foreground-base-primary)]" />
       {label}
       {domain && domain !== source.label && (
-        <span className="shrink-0 text-[var(--hui-color-foreground-base-secondary)]">{domain}</span>
+        <span className="max-w-[45%] truncate text-[var(--hui-color-foreground-base-secondary)]">{domain}</span>
       )}
     </a>
   )

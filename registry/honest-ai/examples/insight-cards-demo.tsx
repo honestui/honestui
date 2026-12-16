@@ -1,5 +1,7 @@
 "use client"
 
+import { ArrowDownRight } from "honestui/icons"
+
 import { InsightCard, InsightCards } from "@/registry/honest-ai/ai/insight-cards"
 import { BarChart, type ChartConfig } from "honestui/charts"
 import { LineChart } from "honestui/charts"
@@ -16,9 +18,7 @@ const failedRuns = [
 ]
 
 const failedRunsConfig = {
-  // Ink on paper: one quiet series needs no hue. The gray scale flips with the
-  // theme, so the same steps read in light and dark.
-  failed: { label: "Failed runs", colors: { light: ["var(--hui-gray-10)"], dark: ["var(--hui-gray-10)"] } },
+  failed: { label: "Failed runs", colors: { light: ["var(--hui-accent-9)"], dark: ["var(--hui-accent-9)"] } },
 } satisfies ChartConfig
 
 const lateInvoices = [
@@ -28,9 +28,9 @@ const lateInvoices = [
 ]
 
 const lateInvoicesConfig = {
-  harbor: { label: "Harbor Paper Co.", colors: { light: ["var(--hui-gray-12)"], dark: ["var(--hui-gray-12)"] } },
-  northwind: { label: "Northwind Dairy", colors: { light: ["var(--hui-gray-10)"], dark: ["var(--hui-gray-10)"] } },
-  others: { label: "All others", colors: { light: ["var(--hui-gray-7)"], dark: ["var(--hui-gray-7)"] } },
+  harbor: { label: "Harbor Paper Co.", colors: { light: ["var(--hui-accent-9)"], dark: ["var(--hui-accent-9)"] } },
+  northwind: { label: "Northwind Dairy", colors: { light: ["var(--hui-accent-6)"], dark: ["var(--hui-accent-6)"] } },
+  others: { label: "All others", colors: { light: ["var(--hui-neutral-5)"], dark: ["var(--hui-neutral-5)"] } },
 } satisfies ChartConfig
 
 const replyTimes = [
@@ -42,12 +42,16 @@ const replyTimes = [
 ]
 
 const replyTimesConfig = {
-  agent: { label: "Agent", colors: { light: ["var(--hui-gray-12)"], dark: ["var(--hui-gray-12)"] } },
-  team: { label: "Team", colors: { light: ["var(--hui-gray-8)"], dark: ["var(--hui-gray-8)"] } },
+  agent: { label: "Agent", colors: { light: ["var(--hui-accent-9)"], dark: ["var(--hui-accent-9)"] } },
+  team: { label: "Team", colors: { light: ["var(--hui-neutral-9)"], dark: ["var(--hui-neutral-9)"] } },
 } satisfies ChartConfig
 
 const chartFrame = "h-44 w-full min-w-0"
-const summary = "m-0 text-[var(--hui-color-foreground-base-secondary)]"
+const summary = "m-0 border-t border-[var(--hui-color-border-base-primary)] pt-3 text-pretty text-[var(--hui-color-foreground-base-secondary)] [font-size:13px] [letter-spacing:-0.006em] [line-height:18px]"
+
+const firstWeek = failedRuns[0]
+const lastWeek = failedRuns[failedRuns.length - 1]
+const decrease = Math.round((1 - lastWeek.failed / firstWeek.failed) * 100)
 
 /**
  * The charts start drawn, so the evidence is there when a card appears.
@@ -56,20 +60,31 @@ const summary = "m-0 text-[var(--hui-color-foreground-base-secondary)]"
  */
 export default function InsightCardsDemo() {
   return (
-    <div className="w-full max-w-md min-w-0">
+    <div className="w-full max-w-lg min-w-0">
       <InsightCards title="Insights">
-        <InsightCard title="Failed runs fell from 9 to 2 a week after the rounding fix.">
+        <InsightCard title="Weekly failures after the rounding fix">
+          <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
+            <span className="text-[34px] leading-none font-semibold tracking-[-0.04em] tabular-nums">
+              {lastWeek.failed}
+            </span>
+            <span className="text-[var(--hui-color-foreground-base-secondary)]">failed runs</span>
+            <span className="ms-auto inline-flex items-center gap-1 text-[var(--hui-color-foreground-success-primary)] [font-weight:var(--hui-font-weight-medium)]">
+              <ArrowDownRight aria-hidden="true" className="size-4" />
+              {decrease}% <span className="text-[var(--hui-color-foreground-base-secondary)] [font-weight:var(--hui-font-weight-regular)]">since {firstWeek.week}</span>
+            </span>
+          </div>
           <div className={chartFrame}>
             <BarChart data={failedRuns} config={failedRunsConfig} animation={false} className="h-full w-full">
               <BarChart.Grid />
               <BarChart.XAxis dataKey="week" />
               <BarChart.YAxis />
               <BarChart.Tooltip />
-              <BarChart.Bar dataKey="failed" variant="default" />
+              <BarChart.Bar dataKey="failed" variant="default" radius={5} />
             </BarChart>
           </div>
           <p className={summary}>
-            Failed runs per week, oldest first: {failedRuns.map((row) => row.failed).join(", ")}.
+            Failures dropped from {firstWeek.failed} to {lastWeek.failed} per week. The last three weeks were all below five.
+            <span className="sr-only">Weekly counts in order are {failedRuns.map((row) => row.failed).join(", ")}.</span>
           </p>
         </InsightCard>
 
@@ -112,7 +127,7 @@ export default function InsightCardsDemo() {
             </LineChart>
           </div>
           <p className={summary}>
-            Median minutes to first reply this week: agent 29 to 42, team 88 to 110.
+            The agent’s median first reply took 29–42 minutes each day. The team’s took 88–110 minutes.
           </p>
         </InsightCard>
       </InsightCards>

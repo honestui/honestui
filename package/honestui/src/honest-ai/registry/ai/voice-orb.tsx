@@ -39,9 +39,12 @@ const clamp01 = (value: number) => (Number.isFinite(value) ? Math.min(Math.max(v
 const readLevel = (level: VoiceOrbLevel | undefined) =>
   clamp01(typeof level === "function" ? level() : (level ?? 0))
 
-const TAU = Math.PI * 2
-const LOBES = 96
-const HALO_RINGS = 6
+// One set of contour lines forms each folded band of light. The animation
+// moves whole bands, so the curves are drawn only once, even during speech.
+const folds = Array.from({ length: 24 }, (_, index) => {
+  const t = index / 24
+  return `M-80 ${-9 + 16 * t} C-11 ${-84 + t * 96} -27 ${79 - t * 95} 80 ${-33 + 58 * t}`
+})
 
 /**
  * A round mark for a voice conversation that shows whose turn it is: it
@@ -62,31 +65,32 @@ function VoiceOrb({
 }: VoiceOrbProps) {
   const labels = { ...defaultVoiceOrbLabels, ...labelsProp }
   const shouldReduceMotion = useReducedMotion() ?? false
-  const canvasRef = React.useRef<HTMLCanvasElement>(null)
+  const id = React.useId()
+  const globe = React.useRef<SVGGElement>(null)
+  const front = React.useRef<SVGUseElement>(null)
+  const rear = React.useRef<SVGUseElement>(null)
+  const middle = React.useRef<SVGUseElement>(null)
   const live = React.useRef({ state, inputLevel, outputLevel })
   React.useLayoutEffect(() => {
     live.current = { state, inputLevel, outputLevel }
   })
 
   React.useEffect(() => {
-    if (shouldReduceMotion) return
-    const canvas = canvasRef.current
-    const context = canvas?.getContext("2d")
-    if (!canvas || !context) return
-
-    const dpr = Math.min(window.devicePixelRatio || 1, 3)
-    canvas.width = Math.round(size * dpr)
-    canvas.height = Math.round(size * dpr)
+    const body = globe.current
+    const first = front.current
+    const second = middle.current
+    const third = rear.current
+    if (shouldReduceMotion || !body || !first || !second || !third) return
 
     let frame = 0
     let visible = true
     let last = performance.now()
     let time = 0
-    // Eased values, so a jump in level or a change of state never snaps.
     let energy = 0
     let spin = 0
+    let drift = 0
     let thinking = 0
-
+    let speaking = 0
     const draw = (now: number) => {
       if (!visible) return
       const dt = Math.min((now - last) / 1000, 0.1)
@@ -96,96 +100,17 @@ function VoiceOrb({
       const target = current === "listening" ? readLevel(input) : current === "speaking" ? readLevel(output) : 0
       energy += (target - energy) * Math.min(1, dt * (target > energy ? 14 : 6))
       thinking += ((current === "thinking" ? 1 : 0) - thinking) * Math.min(1, dt * 4)
-      spin += dt * (0.25 + thinking * 1.6)
+      speaking += ((current === "speaking" ? 1 : 0) - speaking) * Math.min(1, dt * 5)
+      spin = (spin + dt * thinking * 95) % 360
 
-      const ink = getComputedStyle(canvas).color
-      const center = size / 2
-      // Room is left around the body for the halo and the swell.
-      const base = size * 0.34
-      const breath = current === "idle" ? Math.sin(time * 1.6) * 0.015 : 0
-      const swell = energy * 0.1
-
-      context.setTransform(dpr, 0, 0, dpr, 0, 0)
-      context.clearRect(0, 0, size, size)
-
-      // The body: a circle whose edge ripples with the level.
-      const ripple = current === "speaking" ? 0.09 : 0.06
-      context.beginPath()
-      for (let i = 0; i <= LOBES; i += 1) {
-        const a = (i / LOBES) * TAU
-        const wobble =
-          Math.sin(a * 3 + time * 2.1 + spin) * 0.6 + Math.sin(a * 5 - time * 2.9) * 0.3 + Math.sin(a * 7 + time * 4.3) * 0.1
-        const r = base * (1 + breath + swell + wobble * energy * ripple + wobble * 0.008)
-        const x = center + Math.cos(a) * r
-        const y = center + Math.sin(a) * r
-        if (i === 0) context.moveTo(x, y)
-        else context.lineTo(x, y)
-      }
-      context.closePath()
-      context.globalAlpha = 1
-      context.fillStyle = ink
-      context.fill()
-
-      // A soft highlight near the top that drifts a little as the orb turns.
-      const hx = center - base * 0.3 + Math.cos(spin) * base * 0.12
-      const hy = center - base * 0.38 + Math.sin(spin) * base * 0.12
-      const shine = context.createRadialGradient(hx, hy, 0, hx, hy, base * 1.1)
-      shine.addColorStop(0, "rgba(255,255,255,0.56)")
-      shine.addColorStop(0.18, "rgba(255,255,255,0.32)")
-      shine.addColorStop(0.43, "rgba(255,255,255,0.12)")
-      shine.addColorStop(0.74, "rgba(255,255,255,0)")
-      shine.addColorStop(0.94, "rgba(0,0,0,0.18)")
-      shine.addColorStop(1, "rgba(0,0,0,0.25)")
-      context.globalAlpha = 1
-      context.globalCompositeOperation = "source-atop"
-      context.fillStyle = shine
-      context.fillRect(0, 0, size, size)
-
-      // Thin contours follow the changing level, clipped to the body.
-      context.lineWidth = Math.max(0.6, size / 155)
-      context.strokeStyle = "white"
-      context.save()
-      context.translate(center, center)
-      context.rotate(0.3 * Math.sin(spin) - 0.32)
-      for (let band = 0; band < 7; band++) {
-        const phase = time * 1.6 + band * 0.31
-        const offset = base * (0.04 + band * 0.072)
-        const crest = base * (0.25 + energy * 0.9) * Math.sin(phase)
-        context.globalAlpha = 0.07 + (6 - band) * 0.035 + energy * 0.12
-        context.beginPath()
-        context.moveTo(-base * 1.3, offset)
-        context.bezierCurveTo(-base * 0.35, offset - crest, base * 0.35, offset + crest, base * 1.3, offset)
-        context.stroke()
-      }
-      context.restore()
-
-      // The halo widens with the voice and fades out, drawn behind the body.
-      context.globalCompositeOperation = "destination-over"
-      const haloRadius = base * (1.26 + energy * 0.19 + breath)
-      // Stacked rings rather than a gradient, so any CSS color fades without parsing it.
-      context.fillStyle = ink
-      context.globalAlpha = (0.16 + energy * 0.14) / HALO_RINGS
-      for (let ring = 1; ring <= HALO_RINGS; ring += 1) {
-        context.beginPath()
-        context.arc(center, center, base + (haloRadius - base) * (ring / HALO_RINGS), 0, TAU)
-        context.fill()
-      }
-      context.globalCompositeOperation = "source-over"
-
-      // While thinking, an arc travels around the outside.
-      if (thinking > 0.01) {
-        context.globalAlpha = thinking * 0.9
-        context.strokeStyle = ink
-        context.lineWidth = Math.max(1.5, size * 0.022)
-        context.lineCap = "round"
-        context.beginPath()
-        const r = base * 1.32
-        const startAngle = spin * 2.2
-        context.arc(center, center, r, startAngle, startAngle + Math.PI * (0.35 + 0.25 * Math.sin(time * 2)))
-        context.stroke()
-      }
-
-      context.globalAlpha = 1
+      const breath = Math.sin(time * 1.55)
+      drift += dt * (0.8 + 0.6 * thinking)
+      const amplitude = 1 + energy * 0.65
+      const scale = 1 + 0.016 * breath + 0.07 * energy
+      body.setAttribute("transform", `scale(${scale})`)
+      first.setAttribute("transform", `rotate(${spin - 32 + 14 * Math.sin(time)}) translate(0 ${8 - 14 * energy}) scale(1 ${amplitude})`)
+      second.setAttribute("transform", `rotate(${spin + 9 + 30 * Math.cos(drift)}) translate(0 ${7 * breath + 10 * speaking}) scale(-1 ${amplitude})`)
+      third.setAttribute("transform", `rotate(${spin + 127 + 25 * Math.sin(time * 0.7)}) translate(0 ${6 * Math.sin(time * 2) - 20 * energy})`)
       frame = requestAnimationFrame(draw)
     }
 
@@ -198,13 +123,13 @@ function VoiceOrb({
         frame = requestAnimationFrame(draw)
       }
     })
-    observer?.observe(canvas)
+    observer?.observe(body)
     frame = requestAnimationFrame(draw)
     return () => {
       cancelAnimationFrame(frame)
       observer?.disconnect()
     }
-  }, [size, shouldReduceMotion])
+  }, [shouldReduceMotion])
 
   return (
     <div
@@ -215,11 +140,64 @@ function VoiceOrb({
       style={{ width: size, height: size, ...(accent ? { color: accent } : null), ...style }}
       {...props}
     >
-      {shouldReduceMotion ? (
-        <StateGlyph state={state} size={size} />
-      ) : (
-        <canvas ref={canvasRef} aria-hidden="true" className="block size-full" />
-      )}
+      <svg
+        data-slot="voice-orb-glyph"
+        aria-hidden="true"
+        viewBox="-50 -50 100 100"
+        className="block size-full overflow-visible"
+      >
+        <defs>
+          <clipPath id={`${id}-clip`}>
+            <circle r="44" />
+          </clipPath>
+          <radialGradient id={`${id}-core`} cx="32%" cy="22%" r="85%">
+            <stop stopColor="white" />
+            <stop offset=".34" stopColor="color-mix(in oklch, currentColor 28%, white)" />
+            <stop offset=".74" stopColor="color-mix(in oklch, currentColor 74%, black)" />
+            <stop offset="1" stopColor="color-mix(in oklch, currentColor 46%, black)" />
+          </radialGradient>
+          <linearGradient id={`${id}-veil`} x1=".23" x2=".43" y2=".82">
+            <stop stopColor="currentColor" stopOpacity=".2" />
+            <stop offset=".34" stopColor="color-mix(in oklch, currentColor 73%, black)" />
+            <stop offset=".62" stopColor="currentColor" stopOpacity=".82" />
+            <stop offset="1" stopColor="currentColor" stopOpacity="0" />
+          </linearGradient>
+          <radialGradient id={`${id}-shade`}>
+            <stop offset=".2" stopColor="color-mix(in oklch, currentColor 53%, black)" />
+            <stop offset="1" stopColor="currentColor" stopOpacity="0" />
+          </radialGradient>
+          <radialGradient id={`${id}-light`}>
+            <stop offset=".62" stopColor="white" stopOpacity="0" />
+            <stop offset=".87" stopColor="white" stopOpacity=".13" />
+            <stop offset=".95" stopColor="white" stopOpacity=".58" />
+            <stop offset=".98" stopColor="white" stopOpacity=".74" />
+            <stop offset="1" stopColor="currentColor" stopOpacity=".5" />
+          </radialGradient>
+          <g id={`${id}-fold`}>
+            <path d={`${folds[0]} V90 H-80 Z`} fill={`url(#${id}-veil)`} />
+            <g fill="none" stroke="white" strokeWidth=".3">
+              {folds.map((d, index) => (
+                <path key={index} d={d} opacity={0.55 * (1 - index / folds.length)} />
+              ))}
+            </g>
+          </g>
+        </defs>
+        <g ref={globe}>
+          <circle r="44" fill={`url(#${id}-core)`} />
+          <g clipPath={`url(#${id}-clip)`}>
+            <use ref={rear} href={`#${id}-fold`} transform="rotate(133) translate(0 18)" />
+            <use ref={middle} href={`#${id}-fold`} transform="rotate(19) translate(0 22) scale(-1 1)" />
+            <use ref={front} href={`#${id}-fold`} transform="rotate(-32) translate(0 26)" />
+          </g>
+          <circle r="44" fill={`url(#${id}-light)`} />
+          {shouldReduceMotion ? (
+            <>
+              <circle r="38" fill={`url(#${id}-shade)`} />
+              <StateGlyph state={state} />
+            </>
+          ) : null}
+        </g>
+      </svg>
       {announce ? (
         <span role="status" className="sr-only">
           {labels[state]}
@@ -229,43 +207,20 @@ function VoiceOrb({
   )
 }
 
-/** The still picture shown with reduced motion: a disc with a mark for each state. */
-function StateGlyph({ state, size }: { state: VoiceOrbState; size: number }) {
+/** Each still state has a different silhouette, including at small sizes. */
+function StateGlyph({ state }: { state: VoiceOrbState }) {
   return (
-    <svg
-      data-slot="voice-orb-glyph"
-      aria-hidden="true"
-      viewBox="0 0 100 100"
-      width={size}
-      height={size}
-      className="block"
-    >
-      <circle cx="50" cy="50" r="44" fill="none" stroke="currentColor" opacity="0.32" strokeWidth="1.5" />
-      <circle cx="50" cy="50" r="40" fill="currentColor" opacity="0.18" />
-      <circle cx="50" cy="50" r="34" fill="currentColor" />
-      <g
-        stroke="var(--hui-color-background-base-primary)"
-        fill="var(--hui-color-background-base-primary)"
-        strokeWidth="4"
-        strokeLinecap="round"
-      >
-        {state === "idle" ? <circle cx="50" cy="50" r="5" stroke="none" /> : null}
-        {state === "listening" ? (
-          <>
-            <rect x="44" y="34" width="12" height="20" rx="6" stroke="none" />
-            <path d="M38 50a12 12 0 0 0 24 0M50 62v5" fill="none" />
-          </>
-        ) : null}
-        {state === "thinking" ? (
-          <>
-            <circle cx="38" cy="50" r="3.5" stroke="none" />
-            <circle cx="50" cy="50" r="3.5" stroke="none" />
-            <circle cx="62" cy="50" r="3.5" stroke="none" />
-          </>
-        ) : null}
-        {state === "speaking" ? <path d="M36 46v8M43 40v20M50 35v30M57 40v20M64 46v8" fill="none" /> : null}
-      </g>
-    </svg>
+    <g fill="white" stroke="white" strokeWidth="2.8" strokeLinecap="round">
+      {state === "idle" ? <circle r="3.5" /> : null}
+      {state === "listening" ? (
+        <>
+          <rect x="-4" y="-11" width="8" height="14" rx="4" stroke="none" />
+          <path d="M-8 0a8 8 0 0 0 16 0M0 8v4" fill="none" />
+        </>
+      ) : null}
+      {state === "thinking" ? <path d="M-9 0h.1M0 0h.1M9 0h.1" strokeWidth="5" /> : null}
+      {state === "speaking" ? <path d="M-10 -3v6M-5 -7v14M0 -10v20M5 -6v12M10 -3v6" /> : null}
+    </g>
   )
 }
 

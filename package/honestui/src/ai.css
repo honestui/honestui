@@ -11,17 +11,18 @@
 @source "../registry/default/charts";
 @source "../registry/default/ui/charts";
 
+/* Standalone installs get Honest theme tokens without the docs site aliases. */
 @theme inline {
-  --color-background: var(--background);
-  --color-border: var(--border);
-  --color-foreground: var(--foreground);
-  --color-primary: var(--primary);
-  --color-primary-foreground: var(--primary-foreground);
-  --color-muted: var(--muted);
-  --color-muted-foreground: var(--muted-foreground);
-  --color-accent: var(--accent);
-  --color-accent-foreground: var(--accent-foreground);
-  --color-ring: var(--ring);
+  --color-background: var(--background, var(--hui-color-background-base-primary));
+  --color-border: var(--border, var(--hui-color-border-base-secondary));
+  --color-foreground: var(--foreground, var(--hui-color-foreground-base-primary));
+  --color-primary: var(--primary, var(--hui-color-background-neutral-emphasis));
+  --color-primary-foreground: var(--primary-foreground, var(--hui-color-foreground-base-emphasis));
+  --color-muted: var(--muted, var(--hui-color-background-base-secondary));
+  --color-muted-foreground: var(--muted-foreground, var(--hui-color-foreground-base-secondary));
+  --color-accent: var(--accent, var(--hui-color-background-base-primary-hover));
+  --color-accent-foreground: var(--accent-foreground, var(--hui-color-foreground-base-primary));
+  --color-ring: var(--ring, var(--hui-color-border-accent-emphasis));
 }
 @custom-variant dark (&:is(.dark *));
 @custom-variant data-open (&:where([data-state="open"], [data-open]:not([data-open="false"])));

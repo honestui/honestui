@@ -46,7 +46,7 @@ export const defaultVoiceInputLabels: VoiceInputLabels = {
 const metaText =
   "[font-size:var(--hui-font-size-small)] [letter-spacing:var(--hui-letter-spacing-small)] [line-height:var(--hui-line-height-small)]"
 const rowText =
-  "[font-size:var(--hui-font-size-regular)] [letter-spacing:var(--hui-letter-spacing-regular)] [line-height:var(--hui-line-height-regular)]"
+  "[font-size:15px] [letter-spacing:-0.014em] [line-height:22px]"
 
 /** m:ss, with hours when a recording runs that long. */
 function formatElapsed(ms: number) {
@@ -282,16 +282,27 @@ function LevelBars({ levels, className }: { levels: number[]; className?: string
     <span
       aria-hidden="true"
       data-slot="voice-input-meter"
-      className={cn("flex h-6 min-w-0 items-center gap-[2px]", className)}
+      className={cn("flex h-6 min-w-0 items-center gap-[clamp(1px,0.6%,2px)] overflow-hidden", className)}
     >
       {levels.map((value, index) => (
         <span
           key={index}
-          className="w-[2px] shrink-0 rounded-full bg-[var(--hui-accent-11)]"
-          style={{ height: `${Math.round(12 + Math.min(1, Math.max(0, value)) * 88)}%` }}
+          className="min-w-0 flex-1 rounded-full bg-[var(--hui-color-foreground-base-primary)]"
+          style={{ height: `${Math.round(10 + Math.min(1, Math.max(0, value)) * 90)}%`, opacity: 0.3 + 0.7 * ((index + 1) / levels.length) }}
         />
       ))}
     </span>
+  )
+}
+
+/** Static marks framing the microphone while it is off. */
+function MicDetail() {
+  return (
+    <svg aria-hidden="true" viewBox="0 0 90 44" className="h-11 min-w-0 max-w-[5.625rem] flex-1 text-[var(--hui-neutral-8)]">
+      {[3, 4, 8, 14, 6, 3, 5, 13, 24, 14, 8, 5, 10, 21, 36, 29, 14, 6].map((height, index) => (
+        <rect key={index} x={index * 5 + 1} y={(44 - height) / 2} width="3" height={height} rx="1.5" opacity={(index + 1) / 20} fill="currentColor" />
+      ))}
+    </svg>
   )
 }
 
@@ -392,7 +403,7 @@ function VoiceInput({
 
   const startButton = (
     <Button
-      variant={compact ? "ghost" : "accent"}
+      variant={compact ? "ghost" : "default"}
       size={compact ? "sm" : "default"}
       data-slot="voice-input-start"
       aria-label={state === "error" ? labels.retry : labels.start}
@@ -400,7 +411,11 @@ function VoiceInput({
       onClick={press(onStart)}
       className={cn(
         "shrink-0 rounded-full",
-        compact ? "size-8 min-h-8 p-0" : "size-14 min-h-14 p-0 [&_svg]:size-5!"
+        compact
+          ? "size-8 min-h-8 p-0"
+          : state === "error"
+            ? "min-h-10 px-4"
+            : "size-14 min-h-14 p-0 ring-4 ring-[var(--hui-neutral-3)] [&_svg]:size-[22px]!"
       )}
     >
       {state === "requesting" || state === "transcribing" ? (
@@ -408,17 +423,18 @@ function VoiceInput({
       ) : (
         <MicIcon aria-hidden="true" />
       )}
+      {!compact && state === "error" ? labels.retry : null}
     </Button>
   )
 
   const cancelButton = (
     <Button
-      variant="ghost"
+      variant={compact ? "ghost" : "secondary"}
       size="sm"
       data-slot="voice-input-cancel"
       aria-label={labels.cancel}
       onClick={press(onCancel)}
-      className="size-8 min-h-8 shrink-0 rounded-full p-0 text-[var(--hui-color-foreground-base-secondary)]"
+      className={cn("shrink-0 rounded-full p-0 text-[var(--hui-color-foreground-base-secondary)]", compact ? "size-8" : "size-10 [&_svg]:size-4!")}
     >
       <XIcon aria-hidden="true" />
     </Button>
@@ -431,7 +447,7 @@ function VoiceInput({
       data-slot="voice-input-stop"
       aria-label={labels.stop}
       onClick={press(onStop)}
-      className="size-8 min-h-8 shrink-0 rounded-full p-0"
+      className={cn("shrink-0 rounded-full p-0", compact ? "size-8" : "size-10")}
     >
       <StopIcon aria-hidden="true" className="size-3! fill-current" />
     </Button>
@@ -442,7 +458,7 @@ function VoiceInput({
       role="timer"
       aria-label={formatElapsed(elapsed)}
       data-slot="voice-input-elapsed"
-      className={cn("shrink-0 tabular-nums text-[var(--hui-color-foreground-base-primary)]", metaText)}
+      className={cn("shrink-0 tabular-nums text-[var(--hui-color-foreground-base-secondary)]", metaText)}
     >
       {formatElapsed(elapsed)}
     </span>
@@ -450,7 +466,7 @@ function VoiceInput({
 
   const statusIcon =
     state === "done" ? (
-      <CheckIcon aria-hidden="true" className="size-3.5 shrink-0" />
+      <CheckIcon aria-hidden="true" className="size-4 shrink-0 text-[var(--hui-color-foreground-success-primary)]" />
     ) : state === "error" ? (
       <CircleAlertIcon aria-hidden="true" className="size-3.5 shrink-0 text-[var(--hui-color-foreground-danger-primary)]" />
     ) : null
@@ -468,7 +484,7 @@ function VoiceInput({
         className={cn(
           "inline-flex min-w-0 items-center gap-[var(--hui-space-2)] text-[var(--hui-color-foreground-base-secondary)]",
           recording &&
-            "rounded-full border-[0.5px] border-[var(--hui-color-border-base-secondary)] bg-[var(--hui-color-background-panel,var(--hui-color-background-base-primary))] py-[2px] ps-[2px] pe-[var(--hui-space-2)] shadow-[var(--hui-shadow-feather)]",
+            "rounded-full border border-[var(--hui-color-border-base-secondary)] bg-[var(--hui-color-background-panel,var(--hui-color-background-base-primary))] py-0.5 ps-0.5 pe-1 shadow-[var(--hui-shadow-feather)]",
           className
         )}
         {...props}
@@ -476,7 +492,7 @@ function VoiceInput({
         {recording ? (
           <>
             {cancelButton}
-            <LevelBars levels={history} className="h-4 px-[var(--hui-space-2)]" />
+            <LevelBars levels={history} className="h-5 w-16 px-[var(--hui-space-2)]" />
             {timer}
             {stopButton}
           </>
@@ -508,47 +524,39 @@ function VoiceInput({
       data-state={state}
       data-size="default"
       className={cn(
-        "flex w-full min-w-0 flex-col items-center gap-[var(--hui-space-5)] rounded-[var(--hui-radius-4)] border-[0.5px] border-[var(--hui-color-border-base-secondary)] bg-[var(--hui-color-background-panel,var(--hui-color-background-base-primary))] px-[var(--hui-space-6)] py-[var(--hui-space-7)] text-[var(--hui-color-foreground-base-primary)] shadow-[var(--hui-shadow-soft)]",
+        "flex w-full min-w-0 flex-col items-center justify-center gap-[var(--hui-space-5)] rounded-[var(--hui-radius-4)] border border-[var(--hui-color-border-base-secondary)] bg-[var(--hui-color-background-panel,var(--hui-color-background-base-primary))] shadow-[var(--hui-shadow-feather)] px-[var(--hui-space-5)] py-[var(--hui-space-8)] text-[var(--hui-color-foreground-base-primary)]",
         rowText,
         className
       )}
       {...props}
     >
-      <div className="flex h-14 w-full min-w-0 items-center justify-center">
+      <div className="flex h-14 w-full min-w-0 items-center justify-center gap-[var(--hui-space-5)]">
         {recording ? (
-          <div className="flex w-full min-w-0 items-center justify-center gap-[var(--hui-space-4)]">
+          <div className="flex w-full max-w-[18rem] min-w-0 items-center justify-center gap-[var(--hui-space-4)]">
             {cancelButton}
-            <LevelBars levels={history} className="h-8 justify-center" />
+            <LevelBars levels={history} className="h-10 flex-1 justify-center" />
             {stopButton}
           </div>
         ) : (
-          <span className="relative inline-flex">
-            {/* A soft halo while the browser asks, so the wait reads as the app's, not a hang. */}
-            {state === "requesting" && (
-              <span
-                aria-hidden="true"
-                className="absolute inset-0 rounded-full bg-[var(--hui-color-background-neutral-secondary)] motion-safe:animate-ping"
-              />
-            )}
+          <>
+            <MicDetail />
             {startButton}
-          </span>
+            <span className="flex min-w-0 max-w-[5.625rem] flex-1 -scale-x-100">
+              <MicDetail />
+            </span>
+          </>
         )}
       </div>
-      <div className="flex min-w-0 flex-col items-center gap-[var(--hui-space-1)] text-center">
+      <div className="flex min-w-0 flex-wrap items-center justify-center gap-[var(--hui-space-3)] text-center">
         <p
           aria-live="polite"
           data-slot="voice-input-status"
-          className={cn(
-            "m-0 inline-flex min-w-0 items-center gap-[var(--hui-space-2)] [font-weight:var(--hui-font-weight-medium)]",
-            state === "error" && "text-[var(--hui-color-foreground-base-primary)]"
-          )}
+          className="m-0 inline-flex min-w-0 items-center gap-1.5 text-pretty [font-weight:var(--hui-font-weight-semibold)]"
         >
           {statusIcon}
-          <span className="min-w-0">{status}</span>
+          <span className="min-w-0 [overflow-wrap:anywhere]">{status}</span>
         </p>
-        <p className={cn("m-0 h-4 text-[var(--hui-color-foreground-base-secondary)] tabular-nums", metaText)}>
-          {recording ? timer : state === "error" && onStart ? labels.retry : null}
-        </p>
+        {recording ? timer : null}
       </div>
     </div>
   )

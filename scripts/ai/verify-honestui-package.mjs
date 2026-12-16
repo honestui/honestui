@@ -29,7 +29,7 @@ try {
     import { Markdown } from "honestui/ai/markdown"
     import { SyntaxCode } from "honestui/syntax/react"
     import { Renderer, honestChatLibrary } from "honestui/genui"
-    import { GenerativeChat, agUIAdapter, EventType } from "honestui/genui/chat"
+    import { GenerativeChat, agUIAdapter, EventType, replyPrograms } from "honestui/genui/chat"
     import "honestui/theme.css"
     import "honestui/ai.css"
     import "honestui/prose.css"
@@ -47,7 +47,18 @@ try {
         ].map(event => 'data: ' + JSON.stringify(event) + '\\n\\n').join(''), { headers: { "Content-Type": "text/event-stream" } })
       },
     }
+    const [program] = replyPrograms([
+      "Your order report",
+      "\x60\x60\x60honestai",
+      "root = Stack([trend, form])",
+      'trend = AreaChart(["Jan", "Feb", "Mar"], [Series("Orders", [98, 107, 124])], "natural")',
+      'form = Form("digest", actions, [email])',
+      'email = FormControl("Email", Input("email", "you@example.com", "email"))',
+      'actions = Buttons([Button("Subscribe", @ToAssistant("Send the digest"), "primary")])',
+      "\x60\x60\x60",
+    ].join("\\n"))
     function App() {
+      const [payload, setPayload] = React.useState("")
       const [sent, setSent] = React.useState("")
       return <main style={{maxWidth: 720, margin: "24px auto", padding: 16}}>
         <section id="prompt" style={{ overflow: "hidden" }}>
@@ -68,6 +79,10 @@ try {
         <section id="syntax"><SyntaxCode code={'const answer = 42'} language="javascript" /></section>
         <section id="markdown"><Markdown>{'# Package Markdown\\n\\nA **rendered** reply.'}</Markdown></section>
         <section id="genui"><Renderer response={'root = Stack([Callout("info", "Package renderer", "Generated UI works")])'} library={honestChatLibrary} /></section>
+        <section id="report">
+          <Renderer response={program} library={honestChatLibrary} onAction={event => setPayload(JSON.stringify(event.formState))} />
+          <output hidden>{payload}</output>
+        </section>
         <section id="chat" style={{height: 500}}><GenerativeChat llm={llm} label="Package chat" /></section>
       </main>
     }
@@ -124,10 +139,17 @@ try {
   await page.locator('#screen [data-status="offline"]').waitFor()
   await page.locator("#tasks button").click()
   await page.locator("#tasks").getByText("Found").waitFor()
+  // The default renderer must scope the same field reset as Renderer.Content.
+  const generatedField = page.locator('#report [data-slot="input-control"]')
+  assert.equal(await generatedField.evaluate(el => getComputedStyle(el).boxSizing), "border-box")
   await page.setViewportSize({ width: 320, height: 800 })
-  for (const id of ["prompt", "tasks", "screen"]) {
+  for (const id of ["prompt", "tasks", "screen", "report"]) {
     assert.ok(await page.locator("#" + id).evaluate(el => el.scrollWidth <= el.clientWidth), id + " overflows")
   }
+  await page.waitForFunction(() => {
+    const plot = document.querySelector("#report canvas")
+    return plot && plot.clientWidth > 0 && plot.clientWidth <= document.querySelector("#report").clientWidth
+  })
   // Offscreen best-score labels must scroll with the table, not the page.
   const scorecard = page.locator('[data-slot="eval-compare-scorecard"]')
   assert.ok(await scorecard.evaluate(el => el.scrollWidth > el.clientWidth))
@@ -135,6 +157,18 @@ try {
   await page.setViewportSize({ width: 1280, height: 720 })
   assert.equal(await page.locator("#markdown h1").textContent(), "Package Markdown")
   assert.ok(await page.locator("#genui").getByText("Generated UI works", { exact: true }).count())
+  const report = page.locator("#report")
+  const chartLabel = report.locator("summary")
+  assert.notEqual(await chartLabel.evaluate(el => getComputedStyle(el).color), await report.evaluate(el => getComputedStyle(el).color), "secondary chart labels need a theme fallback")
+  await report.getByRole("button", { name: /Chart type/ }).click()
+  await page.getByRole("menuitemradio", { name: "Line" }).click()
+  await report.locator('[data-slot="generated-chart"][data-view="LineChart"] canvas').first().waitFor()
+  await chartLabel.click()
+  assert.equal(await report.locator("tbody tr").count(), 3)
+  assert.equal(await report.locator("tbody tr:last-child td").last().textContent(), "124")
+  await report.getByRole("textbox", { name: "Email" }).fill("reader@example.test")
+  await report.getByRole("button", { name: "Subscribe" }).click()
+  await page.waitForFunction(() => document.querySelector("#report output").textContent.includes("reader@example.test"))
   await page.locator("#chat textarea").fill("Hello GenUI")
   await page.locator("#chat").getByRole("button", { name: "Send", exact: true }).click()
   await page.locator("#chat").getByText("Package generated reply", { exact: true }).waitFor()
@@ -156,7 +190,7 @@ try {
   assert.notEqual(await page.locator("#prompt textarea").evaluate(element => getComputedStyle(element).color), "rgb(0, 0, 0)")
   assert.deepEqual(errors, [])
   await page.screenshot({ path: path.join(root, ".next/honestui-package-consumer.png"), fullPage: true })
-  console.log("Packed Vite consumer passed: prompt submission, Markdown, syntax worker, generated UI, chat streaming, and theme styles.")
+  console.log("Packed Vite consumer passed: prompt submission, Markdown, syntax worker, chart switching, form data, chat streaming, and theme styles.")
 } finally {
   await browser?.close()
   if (server) await new Promise(resolve => server.close(resolve))

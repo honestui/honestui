@@ -2,7 +2,7 @@
 import * as React from "react";
 import { cn } from "../../../lib/utils.js";
 import { InlineText } from "./inline-text";
-import { array, nodeProps, text, type Props } from "./shared";
+import { array, generatedMeta, nodeProps, text, type Props } from "./shared";
 
 /**
  * A literal value (an address, a file, a host) in modest monospace. Lines may
@@ -27,23 +27,15 @@ export function LiteralValue({ value, className }: { value: string; className?: 
 /** Diagrams draw straight onto the reply: the host gives the background. */
 export const diagramCanvas = "py-1";
 
-/**
- * A box: a hairline mixed from the text color, a barely-there fill and no
- * shadow, so it reads on any surface in light and dark alike.
- */
 export const diagramBox =
-  "rounded-[10px] border border-[color-mix(in_oklab,var(--hui-color-foreground-base-primary)_12%,transparent)] bg-[color-mix(in_oklab,var(--hui-color-foreground-base-primary)_2.5%,transparent)] [[data-theme=dark]_&]:border-[color-mix(in_oklab,var(--hui-color-foreground-base-primary)_14%,transparent)]";
+  "rounded-[var(--hui-radius-3)] border border-[var(--hui-color-border-base-secondary)] bg-[var(--hui-color-background-panel,var(--hui-color-background-base-primary))] shadow-[var(--hui-shadow-feather)]";
 
-/** A figure caption under a diagram. */
-export const diagramCaption =
-  "mt-1 text-xs leading-[1.45] text-pretty text-[var(--hui-color-foreground-base-secondary)]";
+export const diagramCaption = cn(generatedMeta, "mt-1 text-center");
 
 /** Code inside a diagram's text reads as plain monospace, not as a chip. */
 const flatCode = "[&_code]:mx-0 [&_code]:border-0 [&_code]:bg-transparent [&_code]:p-0 [&_code]:text-[0.93em]";
 
-// Text tiers: the value is secondary, notes and arrow labels tertiary.
 const secondary = "text-[var(--hui-color-foreground-base-secondary)]";
-const tertiary = "text-[var(--hui-color-foreground-base-secondary)]";
 
 /**
  * Container-query classes for the side-by-side layout. Each set turns on at a
@@ -101,8 +93,8 @@ export function GeneratedDiagram({ props }: { props: Props }) {
   const caption = text(props.caption);
 
   return (
-    <figure className={cn("@container m-0 grid gap-2", diagramCanvas)}>
-      <ol className={cn("m-0 flex w-full max-w-sm list-none flex-col p-0", layout?.list)}>
+    <figure data-slot="generated-diagram" className={cn("@container m-0 grid min-w-0 gap-2", diagramCanvas)}>
+      <ol className={cn("mx-auto my-0 flex w-full max-w-md list-none flex-col p-0", layout?.list)}>
         {nodes.map((node, i) => {
           const next = nodes[i + 1];
           const label = arrows[i] ?? "";
@@ -111,15 +103,15 @@ export function GeneratedDiagram({ props }: { props: Props }) {
           return (
             <React.Fragment key={i}>
               <li className={cn("flex min-w-0", layout?.node)}>
-                <div className={cn(diagramBox, "flex min-w-0 flex-1 flex-col px-3.5 py-3 text-left break-words")}>
-                  <strong className={cn("max-w-full text-sm leading-5 font-medium text-pretty text-foreground", flatCode)}>
+                <div className={cn(diagramBox, "flex min-w-0 flex-1 flex-col items-start px-4 py-3.5 text-start [overflow-wrap:anywhere]")}>
+                  <strong className={cn("max-w-full text-[15px] leading-5 font-semibold tracking-[-0.015em] text-pretty text-foreground", flatCode)}>
                     <InlineText value={text(node.title)} />
                   </strong>
                   {!!value && (
-                    <LiteralValue value={value} className={cn("mt-0.5 text-[12.5px] leading-[18px]", secondary)} />
+                    <LiteralValue value={value} className="mt-2 rounded-[var(--hui-radius-1)] bg-[var(--hui-accent-3)] px-1.5 py-0.5 text-xs leading-[18px] text-[var(--hui-accent-11)]" />
                   )}
                   {!!detail && (
-                    <span className={cn("mt-1 text-xs leading-[1.4] text-pretty", tertiary, flatCode)}>
+                    <span className={cn(generatedMeta, "mt-2", flatCode)}>
                       <InlineText value={detail} />
                     </span>
                   )}
@@ -142,7 +134,7 @@ export function GeneratedDiagram({ props }: { props: Props }) {
                   {/* The line is quieter than the boxes; its tip stops 4px short of the next box. */}
                   <span
                     className={cn(
-                      "col-start-2 flex h-10 flex-col items-center pt-1 pb-1 text-[color-mix(in_oklab,var(--hui-color-foreground-base-primary)_25%,transparent)] [[data-theme=dark]_&]:text-[color-mix(in_oklab,var(--hui-color-foreground-base-primary)_30%,transparent)]",
+                      "col-start-2 flex h-10 flex-col items-center pt-1 pb-1 text-[var(--hui-color-foreground-base-tertiary)]",
                       layout?.arrow,
                     )}
                   >
@@ -162,8 +154,8 @@ export function GeneratedDiagram({ props }: { props: Props }) {
                   {!!label && (
                     <span
                       className={cn(
-                        "col-start-3 pl-2.5 text-xs leading-4 text-balance",
-                        tertiary,
+                        "col-start-3 ps-2.5 text-xs leading-4 font-medium text-balance [overflow-wrap:anywhere]",
+                        secondary,
                         flatCode,
                         layout?.label,
                       )}

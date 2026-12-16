@@ -39,9 +39,9 @@ const regularText =
   "[font-size:var(--hui-font-size-regular)] [letter-spacing:var(--hui-letter-spacing-regular)] [line-height:var(--hui-line-height-regular)]"
 
 const smallText =
-  "[font-size:var(--hui-font-size-small)] [letter-spacing:var(--hui-letter-spacing-small)] [line-height:var(--hui-line-height-small)]"
+  "[font-size:13px] [letter-spacing:-0.006em] [line-height:18px]"
 
-const hairline = "border-[0.5px] border-[var(--hui-color-border-base-primary)]"
+const hairline = "border border-[var(--hui-color-border-base-secondary)]"
 
 export type ArtifactPanelProps = Omit<React.ComponentProps<"section">, "title"> & {
   /** Names the artifact, such as a file name or a document title. */
@@ -113,14 +113,14 @@ function ArtifactPanel({
     >
       <div
         data-slot="artifact-panel-header"
-        className="flex min-h-[var(--hui-space-11)] min-w-0 shrink-0 items-center gap-[var(--hui-space-3)] border-b-[0.5px] border-[var(--hui-color-border-base-primary)] py-[var(--hui-space-3)] ps-[var(--hui-space-5)] pe-[var(--hui-space-3)]"
+        className="flex min-h-14 min-w-0 shrink-0 items-center gap-2 border-b border-[var(--hui-color-border-base-primary)] bg-[var(--hui-color-background-base-secondary)] py-2.5 ps-4 pe-2.5"
       >
-        <div className="min-w-0 flex-1">
-          <p id={titleId} title={title} className="m-0 truncate [font-size:var(--hui-font-size-large,16px)] [font-weight:var(--hui-font-weight-semibold)] [letter-spacing:-0.022em] [line-height:22px]">
+        <div className="flex min-w-0 flex-1 flex-col gap-0.5">
+          <p id={titleId} title={title} className="m-0 truncate [font-size:15px] [font-weight:var(--hui-font-weight-semibold)] [letter-spacing:-0.016em] [line-height:20px]">
             {title}
           </p>
           {description && (
-            <p className={cn("m-0 truncate text-[var(--hui-color-foreground-base-secondary)]", smallText)}>
+            <p className={cn("m-0 line-clamp-2 [overflow-wrap:anywhere] text-[var(--hui-color-foreground-base-secondary)]", smallText)}>
               {description}
             </p>
           )}
@@ -129,7 +129,7 @@ function ArtifactPanel({
         <span
           role="status"
           className={cn(
-            "flex shrink-0 items-center gap-[var(--hui-space-2)] text-[var(--hui-color-foreground-base-secondary)]",
+            "flex min-w-0 items-center gap-[var(--hui-space-2)] text-[var(--hui-color-foreground-base-secondary)]",
             smallText
           )}
         >
@@ -141,7 +141,7 @@ function ArtifactPanel({
           )}
         </span>
         {(actions || onClose) && (
-          <div className="flex shrink-0 items-center gap-[var(--hui-space-1)]">
+          <div className="flex shrink-0 items-center gap-1 [&_svg]:size-4">
             {actions}
             {onClose && (
               <Button variant="ghost" size="icon-sm" aria-label={labels.close} title={labels.close} onClick={onClose}>
@@ -296,10 +296,11 @@ function ArtifactCard({
     <button
       type="button"
       aria-expanded={isOpen}
+      data-hui-ai=""
       data-slot="artifact-card"
       data-status={status}
       className={cn(
-        "flex w-full max-w-sm min-w-0 cursor-pointer items-center gap-[var(--hui-space-4)] rounded-[var(--hui-radius-4)] bg-[var(--hui-color-background-base-primary)] py-[var(--hui-space-3)] ps-[var(--hui-space-3)] pe-[var(--hui-space-5)] text-start text-[var(--hui-color-foreground-base-primary)] shadow-[var(--hui-shadow-feather)] outline-none motion-safe:[transition:var(--hui-transition-interactive)] hover:bg-[var(--hui-color-background-base-primary-hover)] focus-visible:[outline:var(--hui-focus-ring)] aria-expanded:border-[var(--hui-color-border-base-secondary)] aria-expanded:shadow-none",
+        "@container/artifact flex w-full max-w-sm min-w-0 cursor-pointer items-center gap-3 rounded-[var(--hui-radius-4)] bg-[var(--hui-color-background-panel,var(--hui-color-background-base-primary))] p-3 text-start text-[var(--hui-color-foreground-base-primary)] shadow-[var(--hui-shadow-feather)] outline-none motion-safe:[transition:var(--hui-transition-interactive)] hover:bg-[var(--hui-color-background-base-primary-hover)] focus-visible:[outline:var(--hui-focus-ring)] aria-expanded:bg-[var(--hui-color-background-base-secondary)] aria-expanded:shadow-none",
         hairline,
         regularText,
         className
@@ -308,7 +309,7 @@ function ArtifactCard({
     >
       <span
         aria-hidden="true"
-        className="flex size-9 shrink-0 items-center justify-center rounded-[var(--hui-radius-2)] bg-[var(--hui-color-background-neutral-secondary)] text-[var(--hui-color-foreground-base-secondary)] [&_svg]:size-4"
+        className="flex size-9 shrink-0 items-center justify-center rounded-[var(--hui-radius-2)] border border-[var(--hui-color-border-base-secondary)] bg-[var(--hui-color-background-panel,var(--hui-color-background-base-primary))] text-[var(--hui-accent-11)] [&_svg]:size-[18px]"
       >
         {status === "streaming" ? (
           <LoaderCircleIcon className="motion-safe:animate-spin" />
@@ -318,22 +319,22 @@ function ArtifactCard({
           (icon ?? <FileTextIcon />)
         )}
       </span>
-      <span className="flex min-w-0 flex-1 flex-col">
-        <span title={title} className="truncate [font-weight:var(--hui-font-weight-semibold)]">{title}</span>
+      <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+        <span title={title} className="line-clamp-2 [overflow-wrap:anywhere] [font-size:15px] [font-weight:var(--hui-font-weight-semibold)]">{title}</span>
         {note && (
-          <span className={cn("truncate text-[var(--hui-color-foreground-base-secondary)]", smallText)}>
+          <span className={cn("line-clamp-2 [overflow-wrap:anywhere] text-[var(--hui-color-foreground-base-secondary)]", smallText)}>
             {note}
           </span>
         )}
       </span>
       <span
         className={cn(
-          "flex shrink-0 items-center gap-[var(--hui-space-2)] text-[var(--hui-color-foreground-base-secondary)]",
+          "flex shrink-0 items-center gap-1.5 text-[var(--hui-color-foreground-base-secondary)]",
           smallText
         )}
       >
-        {isOpen ? labels.showing : labels.open}
-        <PanelRightIcon aria-hidden="true" className="size-3.5 shrink-0" />
+        <span className="@max-[18rem]/artifact:sr-only">{isOpen ? labels.showing : labels.open}</span>
+        <PanelRightIcon aria-hidden="true" className="size-4 shrink-0" />
       </span>
     </button>
   )

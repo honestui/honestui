@@ -353,18 +353,18 @@ function DefaultPreview({ item }: { item: PreviewRailItem }) {
     <div
       data-hui-ai=""
       data-slot="preview-rail-card"
-      className="rounded-[var(--hui-radius-4)] border-[length:var(--hui-border-width-surface)] border-[var(--hui-color-border-overlay)] bg-[var(--hui-color-background-overlay)] p-[var(--hui-space-5)] text-[var(--hui-color-foreground-base-primary)] shadow-[var(--hui-shadow-overlay)]"
+      className="rounded-[var(--hui-radius-4)] border border-[var(--hui-color-border-base-secondary)] bg-[var(--hui-color-background-overlay)] p-4 text-[var(--hui-color-foreground-base-primary)] shadow-[var(--hui-shadow-soft)]"
     >
       <p
         data-slot="preview-rail-title"
-        className="m-0 [overflow-wrap:anywhere] text-pretty [font-size:var(--hui-font-size-regular)] [font-weight:var(--hui-font-weight-medium)] [letter-spacing:var(--hui-letter-spacing-regular)] [line-height:var(--hui-line-height-regular)]"
+        className="m-0 [overflow-wrap:anywhere] text-pretty [font-size:var(--hui-font-size-regular)] [font-weight:var(--hui-font-weight-semibold)] [letter-spacing:var(--hui-letter-spacing-regular)] [line-height:var(--hui-line-height-regular)]"
       >
         {item.label}
       </p>
       {item.description ? (
         <div
           data-slot="preview-rail-description"
-          className="mt-[var(--hui-space-1)] [overflow-wrap:anywhere] text-[var(--hui-color-foreground-base-secondary)] [font-size:var(--hui-font-size-small)] [letter-spacing:var(--hui-letter-spacing-small)] [line-height:var(--hui-line-height-small)]"
+          className="mt-1 text-pretty [overflow-wrap:anywhere] text-[var(--hui-color-foreground-base-secondary)] [font-size:13px] [letter-spacing:-0.006em] [line-height:18px]"
         >
           {item.description}
         </div>
@@ -500,7 +500,7 @@ export function PreviewRail({
                     ? "h-12 w-0.5 origin-bottom"
                     : "h-0.5 w-12 origin-left",
                   highlighted
-                    ? "text-[var(--hui-accent-11)]"
+                    ? "text-[var(--hui-color-foreground-base-primary)]"
                     : undefined,
                 )}
               />
@@ -508,7 +508,7 @@ export function PreviewRail({
           );
 
           const sharedClassName = cn(
-            "relative flex rounded-[var(--hui-radius-1)] text-[var(--hui-color-foreground-base-tertiary)] outline-none motion-safe:[transition:color_var(--hui-duration-fast)_var(--hui-ease-out)] hover:text-[var(--hui-color-foreground-base-secondary)] focus-visible:[outline:var(--hui-focus-ring)] focus-visible:outline-offset-[var(--hui-focus-ring-offset-accent)]",
+            "relative flex rounded-[var(--hui-radius-1)] text-[var(--hui-neutral-8)] outline-none motion-safe:[transition:color_var(--hui-duration-fast)_var(--hui-ease-out)] hover:text-[var(--hui-color-foreground-base-secondary)] focus-visible:[outline:var(--hui-focus-ring)] focus-visible:outline-offset-[var(--hui-focus-ring-offset-accent)]",
             isHorizontal
               ? "h-12 w-6 items-end justify-center"
               : "h-6 w-12 items-center",
@@ -1184,7 +1184,7 @@ export function MessageScroller({
           previewContainerClassName="right-8 left-3"
           previewClassName="mr-1 w-64 max-w-full [&_[data-slot=preview-rail-card]]:overflow-hidden [&_[data-slot=preview-rail-card]]:p-[var(--hui-space-4)] [&_[data-slot=preview-rail-title]]:line-clamp-1 [&_[data-slot=preview-rail-description]]:line-clamp-2"
           railClassName={cn(
-            "absolute inset-y-3 right-1 w-7 content-center py-1 [&_[data-slot=preview-rail-item]]:w-7 [&_[data-slot=preview-rail-item]]:justify-end [&_[data-slot=preview-rail-tick]]:h-0.5 [&_[data-slot=preview-rail-tick]]:w-4 [&_[data-slot=preview-rail-tick]]:rounded-full [&_[data-slot=preview-rail-tick]]:origin-right",
+            "absolute inset-y-3 right-2.5 w-7 content-center py-1 [&_[data-slot=preview-rail-item]]:w-7 [&_[data-slot=preview-rail-item]]:justify-end [&_[data-slot=preview-rail-tick]]:h-0.5 [&_[data-slot=preview-rail-tick]]:w-[18px] [&_[data-slot=preview-rail-tick]]:rounded-full [&_[data-slot=preview-rail-tick]]:origin-right",
             railOverflowing
               ? "pointer-events-auto opacity-100"
               : "pointer-events-none opacity-0",

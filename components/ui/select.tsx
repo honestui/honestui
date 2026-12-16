@@ -8,7 +8,7 @@ import {
 import { cva, type VariantProps } from "class-variance-authority"
 import { Check as CheckIcon, ChevronDown as ChevronDownIcon } from "honestui/icons"
 
-import { Checkbox } from "@/components/ui/checkbox"
+import { checkboxVariants } from "@/components/ui/checkbox"
 import { cn } from "@/lib/utils"
 import { useDensity } from "@/registry/default/ui/density"
 
@@ -587,6 +587,8 @@ function SelectMultipleValue({ data = [] }: { data: ItemType[] }) {
 type SelectContentProps = SelectPrimitive.Popup.Props & {
   searchPlaceholder?: string
   sideOffset?: SelectPrimitive.Positioner.Props["sideOffset"]
+  /** Keep the popup visible if its trigger scrolls out of the viewport. */
+  sticky?: SelectPrimitive.Positioner.Props["sticky"]
   side?: SelectPrimitive.Positioner.Props["side"]
   align?: SelectPrimitive.Positioner.Props["align"]
   alignItemWithTrigger?: SelectPrimitive.Positioner.Props["alignItemWithTrigger"]
@@ -597,6 +599,7 @@ function SelectContent({
   children,
   searchPlaceholder = "Search...",
   sideOffset = 4,
+  sticky,
   side = "bottom",
   align = "start",
   alignItemWithTrigger = false,
@@ -613,6 +616,7 @@ function SelectContent({
     return (
       <ComboboxPrimitive.Portal keepMounted>
         <ComboboxPrimitive.Positioner
+          sticky={sticky}
           sideOffset={sideOffset}
           side={side}
           align={align}
@@ -648,6 +652,7 @@ function SelectContent({
   return (
     <SelectPrimitive.Portal>
       <SelectPrimitive.Positioner
+        sticky={sticky}
         sideOffset={sideOffset}
         side={side}
         align={align}
@@ -759,13 +764,16 @@ function SelectItem({
   ) => (
     <div {...renderProps}>
       {multiple && (
-        <Checkbox
-          checked={state.selected}
-          readOnly
-          tabIndex={-1}
+        // Selection belongs to the option. A nested checkbox creates a second focus target.
+        <span
           aria-hidden="true"
-          className="pointer-events-none"
-        />
+          data-slot="select-item-indicator"
+          data-checked={state.selected ? "" : undefined}
+          data-readonly=""
+          className={cn(checkboxVariants(), "pointer-events-none text-[var(--hui-color-foreground-base-primary)]")}
+        >
+          {state.selected && <CheckIcon className="size-3.5" strokeWidth={2.5} />}
+        </span>
       )}
       {element}
       {!multiple && state.selected && (

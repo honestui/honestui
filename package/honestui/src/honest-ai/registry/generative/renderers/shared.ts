@@ -1,5 +1,25 @@
 import * as React from "react";
 
+// Host chart themes take precedence over the built-in visualization palette.
+export const seriesTokens = [
+  "--hui-accent-9",
+  "--hui-color-viz-jade-9",
+  "--hui-color-viz-orange-9",
+  "--hui-color-viz-iris-9",
+  "--hui-color-viz-pink-9",
+];
+export const seriesColors = seriesTokens.map(
+  (token, index) => `var(--chart-${index + 1}, var(${token}))`,
+);
+
+// Only the outer surface draws an edge when a generated tool sits in a Card.
+export const generatedFrame =
+  "min-w-0 rounded-[var(--hui-radius-4)] border border-[var(--hui-color-border-base-secondary)] bg-[var(--hui-color-background-panel,var(--hui-color-background-base-primary))] text-[var(--hui-color-foreground-base-primary)] shadow-[var(--hui-shadow-feather)]";
+export const generatedTitle =
+  "m-0 min-w-0 text-pretty text-[var(--hui-color-foreground-base-primary)] [font-size:16px] [font-weight:var(--hui-font-weight-semibold)] [line-height:22px] [letter-spacing:-0.022em] [overflow-wrap:anywhere]";
+export const generatedMeta =
+  "m-0 min-w-0 text-pretty text-[var(--hui-color-foreground-base-secondary)] [font-size:13px] [line-height:18px] [letter-spacing:-0.006em] [overflow-wrap:anywhere]";
+
 export type Props = Record<string, unknown>;
 export function record(value: unknown): Props {
   return value && typeof value === "object" && !Array.isArray(value)
@@ -107,7 +127,7 @@ export function sendsMessage(action: unknown): boolean {
 
 /** A quiet "View data" or "Details" disclosure summary; pair it with DisclosureChevron. */
 export const disclosureSummary =
-  "-mx-1 flex min-h-6 w-fit cursor-pointer list-none items-center gap-1 rounded-[var(--hui-radius-1)] px-1 text-xs pointer-coarse:min-h-11 text-[var(--hui-color-foreground-base-secondary)] outline-none hover:text-[var(--hui-color-foreground-base-primary)] focus-visible:[outline:var(--hui-focus-ring)] [&::-webkit-details-marker]:hidden";
+  "-mx-1 flex min-h-8 w-fit cursor-pointer list-none items-center gap-1.5 rounded-[var(--hui-radius-1)] px-1 text-[13px] font-medium tracking-[-0.006em] pointer-coarse:min-h-10 text-[var(--hui-color-foreground-base-secondary)] outline-none hover:text-[var(--hui-color-foreground-base-primary)] focus-visible:[outline:var(--hui-focus-ring)] [&::-webkit-details-marker]:hidden";
 /** Rotates when its `group` details element opens. */
 export const disclosureChevron =
   "size-3.5 shrink-0 motion-safe:transition-transform group-open:rotate-90";
@@ -214,10 +234,6 @@ export function groupDigits(value: unknown, years = false): string {
   return fraction === undefined ? sign + grouped : `${sign}${grouped}${point}${fraction}`;
 }
 
-/**
- * A chosen option row or card: a soft neutral fill and a slightly firmer
- * hairline. The accent radio or checkbox inside already marks the choice, so
- * the frame stays quiet instead of drawing a bright outline.
- */
+/** A quiet tint and accent edge pair the selected option with its control. */
 export const selectedChoice =
   "border-[var(--hui-accent-8)] bg-[var(--hui-accent-2)]";

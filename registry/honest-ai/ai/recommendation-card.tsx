@@ -2,6 +2,7 @@
 
 import * as React from "react"
 import {
+  Lightbulb as LightbulbIcon,
   ChevronDown as ChevronDownIcon,
   CircleAlert as CircleAlertIcon,
   CircleCheck as CircleCheckIcon,
@@ -53,9 +54,9 @@ const regularText =
   "[font-size:var(--hui-font-size-regular)] [letter-spacing:var(--hui-letter-spacing-regular)] [line-height:var(--hui-line-height-regular)]"
 
 const smallText =
-  "[font-size:var(--hui-font-size-small)] [letter-spacing:var(--hui-letter-spacing-small)] [line-height:var(--hui-line-height-small)]"
+  "[font-size:13px] [letter-spacing:-0.006em] [line-height:18px]"
 
-const divider = "border-t-[0.5px] border-[var(--hui-color-border-base-primary)]"
+const divider = "border-t border-[var(--hui-color-border-base-primary)]"
 
 // Rising bars, so the scale reads even when every bar is filled.
 const meterBars = [
@@ -71,10 +72,10 @@ function ConfidenceMeter({ level }: { level: number }) {
         <span
           key={bar.level}
           className={cn(
-            "w-1 rounded-[var(--hui-radius-full)]",
+            "w-[3px] rounded-[1px]",
             bar.height,
             bar.level <= level
-              ? "bg-[var(--hui-color-foreground-base-secondary)]"
+              ? level === 3 ? "bg-[var(--hui-success-10)]" : "bg-[var(--hui-color-foreground-base-primary)]"
               : "bg-[var(--hui-color-border-base-secondary)]"
           )}
         />
@@ -140,19 +141,25 @@ function RecommendationCard({
       data-slot="recommendation-card"
       data-phase={phase}
       className={cn(
-        "w-full min-w-0 overflow-hidden rounded-[var(--hui-radius-4)] border-[0.5px] border-[var(--hui-color-border-base-secondary)] bg-[var(--hui-color-background-panel,var(--hui-color-background-base-primary))] text-[var(--hui-color-foreground-base-primary)] shadow-[var(--hui-shadow-soft)]",
+        "w-full min-w-0 overflow-hidden text-[var(--hui-color-foreground-base-primary)] rounded-[var(--hui-radius-4)] border border-[var(--hui-color-border-base-secondary)] bg-[var(--hui-color-background-panel,var(--hui-color-background-base-primary))] shadow-[var(--hui-shadow-feather)]",
         regularText,
         className
       )}
       {...props}
     >
       <Collapsible>
-        <div className="flex flex-col gap-[var(--hui-space-2)] p-[var(--hui-space-5)]">
-          <p className="m-0 text-pretty [overflow-wrap:anywhere] [font-size:var(--hui-font-size-large,16px)] [font-weight:var(--hui-font-weight-semibold)] [letter-spacing:-0.022em] [line-height:22px]">{title}</p>
-          <div aria-live="polite" className="break-words text-[var(--hui-color-foreground-base-secondary)]">
-            {selected.body}
+        <div className="flex flex-col gap-2 p-5">
+          <p className="m-0 flex items-start gap-2 text-pretty [overflow-wrap:anywhere] text-[var(--hui-color-foreground-base-secondary)] [font-weight:var(--hui-font-weight-medium)]">
+            <LightbulbIcon aria-hidden="true" className="mt-px size-[18px] shrink-0 text-[var(--hui-attention-11)]" />
+            {title}
+          </p>
+          <div aria-live="polite" className="flex flex-col gap-1.5 break-words text-pretty">
+            <p className="m-0 mt-1 [font-size:19px] [font-weight:580] [letter-spacing:-0.025em] [line-height:25px]">
+              {selected.summary}
+            </p>
+            <div className="text-[var(--hui-color-foreground-base-secondary)] [font-size:15px] [letter-spacing:-0.012em] [line-height:1.55]">{selected.body}</div>
           </div>
-          <p className={cn("m-0 mt-[var(--hui-space-2)] flex items-center gap-[var(--hui-space-2)] tabular-nums text-[var(--hui-color-foreground-base-secondary)]", smallText)}>
+          <p className={cn("m-0 mt-1 flex flex-wrap items-center gap-1.5 tabular-nums text-[var(--hui-color-foreground-base-secondary)]", smallText)}>
             <ConfidenceMeter level={selected.confidence} />
             {selected.confidenceLabel}
             {hasSwitched && selected === recommended && (
@@ -166,11 +173,11 @@ function RecommendationCard({
 
         {others.length > 0 && (
           <CollapsiblePanel>
-            <div className={cn(divider, "p-[var(--hui-space-3)]")}>
+            <div className={cn(divider, "p-3")}>
               <p className={cn("m-0 px-[var(--hui-space-3)] pt-[var(--hui-space-1)] pb-[var(--hui-space-2)] text-[var(--hui-color-foreground-base-secondary)]", smallText)}>
                 {labels.otherOptions}
               </p>
-              <ul role="list" className="m-0 flex list-none flex-col p-0">
+              <ul role="list" className="m-0 flex list-none flex-col gap-1 p-0">
                 {others.map((option) => (
                   <li key={option.id}>
                     <button
@@ -183,7 +190,7 @@ function RecommendationCard({
                         // This row leaves the list. Focus the action for the option now shown.
                         acceptRef.current?.focus()
                       }}
-                      className="flex w-full cursor-pointer items-center gap-[var(--hui-space-3)] rounded-[var(--hui-radius-2)] border-0 bg-transparent px-[var(--hui-space-3)] py-[var(--hui-space-3)] text-start text-[var(--hui-color-foreground-base-primary)] outline-none motion-safe:[transition:var(--hui-transition-interactive)] not-disabled:hover:bg-[var(--hui-color-background-base-primary-hover)] focus-visible:[outline:var(--hui-focus-ring)] disabled:cursor-not-allowed disabled:text-[var(--hui-color-foreground-base-secondary)]"
+                      className="flex w-full cursor-pointer items-center gap-2.5 rounded-[var(--hui-radius-2)] border-0 bg-transparent px-[var(--hui-space-3)] py-2.5 text-start text-[var(--hui-color-foreground-base-primary)] outline-none motion-safe:[transition:var(--hui-transition-interactive)] not-disabled:hover:bg-[var(--hui-color-background-base-primary-hover)] focus-visible:[outline:var(--hui-focus-ring)] disabled:cursor-not-allowed disabled:text-[var(--hui-color-foreground-base-secondary)]"
                     >
                       <ConfidenceMeter level={option.confidence} />
                       <span className="min-w-0 flex-1 break-words">
@@ -194,7 +201,7 @@ function RecommendationCard({
                           </span>
                         )}
                       </span>
-                      <span className={cn("shrink-0 text-[var(--hui-color-foreground-base-secondary)]", smallText)}>
+                      <span className={cn("max-w-[36%] text-end text-[var(--hui-color-foreground-base-secondary)]", smallText)}>
                         {option.confidenceLabel}
                       </span>
                     </button>
@@ -205,10 +212,10 @@ function RecommendationCard({
           </CollapsiblePanel>
         )}
 
-        <div className={cn(divider, "flex flex-wrap items-center justify-end gap-[var(--hui-space-2)] py-[var(--hui-space-4)] ps-[var(--hui-space-5)] pe-[var(--hui-space-4)]")}>
+        <div className={cn(divider, "flex flex-wrap items-center justify-end gap-2 bg-[var(--hui-color-background-base-secondary)] px-4 py-3.5")}>
           <p
             role={phase === "error" ? "alert" : "status"}
-            className={cn("m-0 me-auto flex min-w-0 items-center gap-[var(--hui-space-2)]", smallText)}
+            className={cn("m-0 me-auto empty:hidden flex min-w-0 items-center gap-[var(--hui-space-2)]", smallText)}
           >
             {phase === "accepted" && (
               <>
@@ -230,7 +237,7 @@ function RecommendationCard({
             )}
           </p>
           {others.length > 0 && (
-            <CollapsibleTrigger render={<Button variant="ghost" size="sm" />}>
+            <CollapsibleTrigger render={<Button variant="ghost" />}>
               {labels.alternatives}
               <ChevronDownIcon
                 aria-hidden="true"
@@ -241,7 +248,6 @@ function RecommendationCard({
           {/* aria-disabled while working or done, so the pressed button keeps focus. */}
           <Button
             ref={acceptRef}
-            size="sm"
             aria-disabled={isLocked || undefined}
             className={cn(phase === "accepting" && "aria-disabled:cursor-progress", phase === "accepted" && "pointer-events-none bg-[var(--hui-color-background-neutral-secondary)] text-[var(--hui-color-foreground-base-tertiary)] shadow-none")}
             onClick={() => {

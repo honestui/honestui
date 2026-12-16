@@ -1,98 +1,94 @@
 ---
 title: Gallery
 metaTitle: Honest AI Generative UI Gallery
-description: See every kind of reply a model can build, from tables and charts to forms, quizzes, and maps.
-lastModified: "2026-11-05"
+description: Explore working replies. Choose Edit to change a program or Code to see the full response.
+lastModified: "2026-12-16"
 ---
 
-Each sample is a fixed chat reply, drawn the way a model's reply would be. Open **Code** to see what the model writes. Buttons and forms show what they would send. Figures are sample data unless a sample says otherwise; the planet table uses rounded real values.
+<GalleryFinder />
 
-To see a model choose these itself, open the [playground](/docs/ai/generative/playground). [Reply features](/docs/ai/generative/replies) explains the controls on tables, charts, artifacts, and visuals.
-
-## Text and content
-
-<GenerativeSample id="text" title="Headings, text and Markdown" />
-
-<GenerativeSample id="callouts" title="Callouts" />
-
-<GenerativeSample id="code" title="Code" />
-
-<GenerativeSample id="images" title="Images" />
-
-## Tables
-
-`Table` is for reading: sort, filter, select rows to ask about, and export. `EditableTable` is for changing values.
-
-<GenerativeSample id="table" title="Table with follow-ups" />
-
-<GenerativeSample id="editable-table" title="Editable table" />
-
-## Charts
-
-<GenerativeSample id="bar-line" title="Bar and line" />
-
-<GenerativeSample id="area-horizontal" title="Area and horizontal bar" />
-
-<GenerativeSample id="radar" title="Radar" />
-
-<GenerativeSample id="parts-of-whole" title="Pie, radial and stacked bar" />
-
-<GenerativeSample id="scatter" title="Scatter" />
-
-## Forms
-
-Fields are checked before a submit sends anything.
-
-<GenerativeSample id="form" title="Inputs, dates, select, option cards, slider and chips" />
-
-<GenerativeSample id="choices" title="Radio, checkbox and switch groups" />
-
-## Actions and lists
-
-<GenerativeSample id="buttons" title="Buttons" />
-
-<GenerativeSample id="lists" title="Lists and follow-ups" />
-
-## Layout
-
-<GenerativeSample id="tabs-accordion" title="Tabs and accordion" />
-
-<GenerativeSample id="sections" title="Sections" />
-
-<GenerativeSample id="steps-carousel-modal" title="Steps, carousel and modal" />
-
-## Data and cards
-
-Card blocks hold two or more items of the same shape.
-
-<GenerativeSample id="data-display" title="Tags and entity list" />
-
-<GenerativeSample id="metric-cards" title="Metric cards" />
-
-<GenerativeSample id="content-cards" title="Context, product and visual cards" />
+Forms run locally. Choose **View form data** after submitting to inspect the values. Figures are examples except for the rounded planet measurements.
 
 ## Interactive explanations
 
-The arithmetic and the marking happen in the browser. Nothing is sent to a model.
+<GenerativeSample id="calculator" />
 
-<GenerativeSample id="calculator" title="Calculator" />
+<GenerativeSample id="simulation" />
 
-<GenerativeSample id="simulation" title="Simulation" />
+<GenerativeSample id="quiz" />
 
-<GenerativeSample id="quiz" title="Quiz" />
+<GenerativeSample id="diagrams" />
 
-<GenerativeSample id="diagrams" title="Diagrams and parts diagrams (row, stack, nested)" />
+## Charts
+
+<GenerativeSample id="bar-line" />
+
+<GenerativeSample id="area-horizontal" />
+
+<GenerativeSample id="radar" />
+
+<GenerativeSample id="parts-of-whole" />
+
+<GenerativeSample id="scatter" />
+
+## Tables
+
+Sort, filter, and export records with `Table`. Use `EditableTable` to change individual cells.
+
+<GenerativeSample id="table" />
+
+<GenerativeSample id="editable-table" />
+
+## Forms
+
+<GenerativeSample id="form" />
+
+<GenerativeSample id="choices" />
+
+## Data and cards
+
+<GenerativeSample id="data-display" />
+
+<GenerativeSample id="metric-cards" />
+
+<GenerativeSample id="content-cards" />
+
+## Actions and lists
+
+<GenerativeSample id="buttons" />
+
+<GenerativeSample id="lists" />
+
+## Layout
+
+<GenerativeSample id="tabs-accordion" />
+
+<GenerativeSample id="sections" />
+
+<GenerativeSample id="steps-carousel-modal" />
+
+## Text and content
+
+<GenerativeSample id="text" />
+
+<GenerativeSample id="callouts" />
+
+<GenerativeSample id="code" />
+
+<GenerativeSample id="images" />
 
 ## Maps
 
 Your app supplies the place lookup and map tiles. See [Maps](/docs/ai/generative/library#maps) for the services a map needs. This site uses OpenStreetMap's Nominatim and OpenFreeMap.
 
-<GenerativeSample id="map" title="Route map" />
+<GenerativeSample id="map" />
 
 ## Artifacts and visuals
 
-<GenerativeSample id="artifact" title="Artifact" />
+<GenerativeSample id="artifact" />
 
-<GenerativeSample id="html-visual" title="Sandboxed HTML visual" />
+<GenerativeSample id="html-visual" />
 
-<GenerativeSample id="canvas-visual" title="Canvas simulation" />
+<GenerativeSample id="canvas-visual" />
+
+Try a prompt in the [playground](/docs/ai/generative/playground) or learn about the [reply controls](/docs/ai/generative/replies).

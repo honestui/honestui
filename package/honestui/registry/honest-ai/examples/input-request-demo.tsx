@@ -59,12 +59,12 @@ export default function InputRequestDemo() {
   const [resetKey, setResetKey] = React.useState(0)
 
   return (
-    <div className="flex w-full max-w-lg min-w-0 flex-col items-start gap-[var(--hui-space-4)]">
+    <div className="flex w-full max-w-xl min-w-0 flex-col items-start gap-[var(--hui-space-4)]">
       <InputRequest
         key={resetKey}
         agent="Migration agent"
         title="Where and when should I run the orders migration?"
-        reason="The plan is ready, but I can't pick the environment or a maintenance date on my own."
+        reason="Choose a target and a maintenance window for the orders table."
         nextStep="Back up the orders table, then migrate in batches and report the row counts."
         deadline="The run waits until 5:00 PM"
         fields={fields}

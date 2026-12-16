@@ -2,6 +2,7 @@
 
 import * as React from "react"
 import {
+  ArrowRight as ArrowRightIcon,
   CircleAlert as CircleAlertIcon,
   CircleCheck as CircleCheckIcon,
   LoaderCircle as LoaderCircleIcon,
@@ -84,10 +85,10 @@ export const approvalBodyText =
   "[font-size:var(--hui-font-size-regular)] [letter-spacing:var(--hui-letter-spacing-regular)] [line-height:var(--hui-line-height-regular)]"
 
 export const approvalMetaText =
-  "[font-size:var(--hui-font-size-small)] [letter-spacing:var(--hui-letter-spacing-small)] [line-height:var(--hui-line-height-small)]"
+  "[font-size:13px] [letter-spacing:-0.006em] [line-height:18px]"
 
 export const approvalCardFrame =
-  "w-full min-w-0 overflow-hidden rounded-[var(--hui-radius-4)] border-[0.5px] border-[var(--hui-color-border-base-secondary)] bg-[var(--hui-color-background-panel,var(--hui-color-background-base-primary))] text-[var(--hui-color-foreground-base-primary)] shadow-[var(--hui-shadow-soft)] outline-none focus-visible:[outline:var(--hui-focus-ring)]"
+  "w-full min-w-0 overflow-hidden text-[var(--hui-color-foreground-base-primary)] rounded-[var(--hui-radius-4)] border border-[var(--hui-color-border-base-secondary)] bg-[var(--hui-color-background-panel,var(--hui-color-background-base-primary))] shadow-[var(--hui-shadow-feather)]"
 
 const bodyText = approvalBodyText
 const metaText = approvalMetaText
@@ -229,28 +230,36 @@ function ApprovalCard({
       className={cn(cardFrame, bodyText, className)}
       {...props}
     >
-      <div className="flex flex-col gap-[var(--hui-space-4)] p-[var(--hui-space-5)]">
+      <div className="flex flex-col gap-4 p-5">
         <div className="flex items-start gap-[var(--hui-space-3)]">
-          <div className="flex min-w-0 flex-1 flex-col gap-[var(--hui-space-2)]">
+          <div className="flex min-w-0 flex-1 flex-col gap-2.5">
             {questions.length > 1 && (
-              <div className="flex flex-wrap items-center gap-x-[var(--hui-space-3)] gap-y-[var(--hui-space-1)]">
+              <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
                 <p
                   aria-live="polite"
-                  className={cn("m-0 text-[var(--hui-color-foreground-base-secondary)] tabular-nums", metaText)}
+                  className={cn("m-0 text-[var(--hui-color-foreground-base-secondary)] tabular-nums [font-weight:var(--hui-font-weight-medium)]", metaText)}
                 >
                   {labels.step(Math.min(index + 1, questions.length), questions.length)}
                 </p>
-                <span aria-hidden="true" className="h-1 w-16 overflow-hidden rounded-full bg-[var(--hui-color-background-neutral-secondary)]">
                   <span
-                    className="block h-full rounded-full bg-[var(--hui-color-background-accent-emphasis)] motion-safe:transition-[width]"
-                    style={{ width: `${Math.min(1, (index + 1) / questions.length) * 100}%` }}
-                  />
-                </span>
+                    aria-hidden="true"
+                    className="block h-1 w-20 overflow-hidden rounded-full bg-[var(--hui-neutral-4)]"
+                    style={{
+                      maskImage: questions.length <= 10
+                        ? `repeating-linear-gradient(90deg, black 0 calc(${100 / questions.length}% - 2px), transparent calc(${100 / questions.length}% - 2px) ${100 / questions.length}%)`
+                        : undefined,
+                    }}
+                  >
+                    <span
+                      className="block h-full bg-[var(--hui-color-foreground-base-primary)] motion-safe:transition-[width]"
+                      style={{ width: `${Math.min(1, (index + 1) / questions.length) * 100}%` }}
+                    />
+                  </span>
               </div>
             )}
             <p
               id={promptId}
-              className="m-0 break-words text-[var(--hui-color-foreground-base-primary)] [font-size:var(--hui-font-size-large,16px)] [font-weight:var(--hui-font-weight-semibold)] [letter-spacing:-0.022em] [line-height:22px]"
+              className="m-0 break-words text-pretty text-[var(--hui-color-foreground-base-primary)] [font-size:19px] [font-weight:580] [letter-spacing:-0.024em] [line-height:25px]"
             >
               {question.prompt}
             </p>
@@ -261,7 +270,7 @@ function ApprovalCard({
               size="icon-sm"
               aria-label={labels.dismiss}
               onClick={onDismiss}
-              className="-me-[var(--hui-space-2)] -mt-[var(--hui-space-2)]"
+              className="-mt-1.5 text-[var(--hui-color-foreground-base-secondary)]"
             >
               <CloseIcon aria-hidden="true" />
             </Button>
@@ -313,10 +322,10 @@ function ApprovalCard({
         )}
 
         {question.allowCustom && (
-          <div key={`${question.id}-custom`} className="flex flex-col gap-[var(--hui-space-2)]">
+          <div key={`${question.id}-custom`} className="flex flex-col gap-1.5">
             <label
               htmlFor={customId}
-              className={cn("text-[var(--hui-color-foreground-base-secondary)]", metaText)}
+              className={cn("text-[var(--hui-color-foreground-base-primary)] [font-weight:var(--hui-font-weight-medium)]", metaText)}
             >
               {labels.customAnswer}
             </label>
@@ -349,11 +358,11 @@ function ApprovalCard({
         )}
       </div>
 
-      <div className="flex flex-wrap items-center justify-end gap-[var(--hui-space-3)] bg-[var(--hui-color-background-base-secondary)] border-t-[0.5px] border-[var(--hui-color-border-base-primary)] px-[var(--hui-space-5)] py-[var(--hui-space-4)]">
+      <div className="flex flex-wrap items-center justify-end gap-2 border-t border-[var(--hui-color-border-base-primary)] bg-[var(--hui-color-background-base-secondary)] px-5 py-3.5">
         {disabledReason && (
           <p
             className={cn(
-              "m-0 me-auto min-w-0 text-[var(--hui-color-foreground-base-secondary)]",
+              "m-0 me-auto min-w-[9rem] flex-1 text-pretty text-[var(--hui-color-foreground-base-secondary)]",
               metaText
             )}
           >
@@ -363,7 +372,6 @@ function ApprovalCard({
         {index > 0 && (
           <Button
             variant="ghost"
-            size="sm"
             disabled={isSubmitting}
             onClick={() => {
               // Back disappears on the first question; keep focus in the footer.
@@ -378,7 +386,6 @@ function ApprovalCard({
           // aria-disabled while sending, so the pressed button keeps focus.
           <Button
             ref={primaryRef}
-            size="sm"
             disabled={!canSend}
             aria-disabled={isSubmitting || undefined}
             className="aria-disabled:cursor-progress"
@@ -392,11 +399,12 @@ function ApprovalCard({
             {isSubmitting ? labels.sending : labels.send}
           </Button>
         ) : answered || question.required ? (
-          <Button ref={primaryRef} size="sm" disabled={!answered} onClick={() => setIndex(index + 1)}>
+          <Button ref={primaryRef} disabled={!answered} onClick={() => setIndex(index + 1)}>
             {labels.continue}
+            <ArrowRightIcon aria-hidden="true" className="rtl:-scale-x-100" />
           </Button>
         ) : (
-          <Button ref={primaryRef} variant="secondary" size="sm" onClick={() => setIndex(index + 1)}>
+          <Button ref={primaryRef} variant="secondary" onClick={() => setIndex(index + 1)}>
             {labels.skip}
           </Button>
         )}
@@ -416,7 +424,7 @@ function OptionRow({
   const labelId = React.useId()
 
   return (
-    <label className="flex min-h-[var(--hui-space-10)] min-w-0 cursor-pointer items-center gap-[var(--hui-space-3)] rounded-[var(--hui-radius-2)] border-[0.5px] border-[var(--hui-color-border-base-primary)] px-[var(--hui-space-4)] py-[var(--hui-space-2)] motion-safe:[transition:var(--hui-transition-interactive)] not-has-data-checked:hover:bg-[color-mix(in_oklch,var(--hui-color-background-neutral-primary)_50%,transparent)] has-data-checked:border-transparent has-data-checked:bg-[var(--hui-color-background-neutral-primary)] has-data-checked:text-[var(--hui-color-foreground-base-primary)] has-data-checked:[font-weight:var(--hui-font-weight-medium)] has-disabled:cursor-not-allowed has-data-disabled:cursor-not-allowed">
+    <label className="flex min-h-12 min-w-0 cursor-pointer items-center gap-3 rounded-[var(--hui-radius-3)] border border-[var(--hui-color-border-base-secondary)] bg-[var(--hui-color-background-panel,var(--hui-color-background-base-primary))] px-3.5 py-2.5 [font-size:15px] motion-safe:[transition:var(--hui-transition-interactive)] not-has-data-checked:hover:bg-[var(--hui-color-background-base-primary-hover)] has-data-checked:border-[var(--hui-accent-7)] has-data-checked:bg-[var(--hui-accent-2)] has-data-checked:[font-weight:var(--hui-font-weight-medium)] has-disabled:cursor-not-allowed has-data-disabled:cursor-not-allowed">
       {children(labelId)}
       <span id={labelId} className="min-w-0 break-words">
         {label}

@@ -94,8 +94,8 @@ const originals: Record<string, string> = { email: "ana.ruiz@northwind.co", phon
 /** Reveal waits briefly, as your server would while it records who looked. */
 export default function GuardrailNoticeDemo() {
   return (
-    <div className="flex w-full max-w-lg min-w-0 flex-col gap-[var(--hui-space-4)] text-[var(--hui-color-foreground-base-primary)]">
-      <p className="m-0 [font-size:var(--hui-font-size-regular)] [line-height:22px]">
+    <div className="flex w-full max-w-xl min-w-0 flex-col gap-[var(--hui-space-4)] text-[var(--hui-color-foreground-base-primary)]">
+      <p className="m-0 [font-size:15px] [letter-spacing:-0.012em] [line-height:1.55]">
         <RedactedText
           text={text}
           ranges={ranges}

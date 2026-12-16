@@ -1336,6 +1336,37 @@
   font-size: 12px;
 }
 
+/* These preview labels are human-readable titles. Leave source file names
+   elsewhere in the docs in the code face. */
+.demo:is([data-component-preview^="gallery-"], [data-component-preview^="generative-"]) .demoName {
+  font-family: var(--hui-font-body);
+  font-size: 14px;
+  font-weight: var(--hui-font-weight-semibold);
+  letter-spacing: -0.014em;
+  color: var(--hui-color-foreground-base-primary);
+}
+
+.demo[data-component-preview^="gallery-"] .demoBar {
+  gap: 4px;
+}
+
+.demo[data-component-preview^="gallery-"] .demoName {
+  gap: 2px;
+}
+
+@media (max-width: 30rem) {
+  .demo[data-component-preview^="gallery-"] .demoBar {
+    flex-wrap: wrap;
+    row-gap: 0;
+    padding-bottom: 8px;
+  }
+
+  .demo[data-component-preview^="gallery-"] .demoName {
+    flex: 1 1 100%;
+    justify-content: space-between;
+  }
+}
+
 .demoTools {
   display: flex;
   flex: none;

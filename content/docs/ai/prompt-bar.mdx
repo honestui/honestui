@@ -2,7 +2,7 @@
 title: Prompt Bar
 metaTitle: React Prompt Input with Attachments and Model Selection
 description: The box people type a prompt into, with optional sources, commands, files, and a model menu.
-lastModified: "2026-10-13"
+lastModified: "2026-12-16"
 ---
 
 <ComponentPreview name="prompt-bar-demo" previewClassName="h-auto min-h-[380px]" />
@@ -11,7 +11,7 @@ lastModified: "2026-10-13"
 
 Prompt Bar is the box people type into. On its own it is a field that grows with its text, and a Send button. You can add an `@` list of sources, a `/` list of commands, a model menu, and files. While a reply is in progress, Stop takes the place of Send.
 
-It hands you the prompt and clears. It does not call a model, upload a file, or cancel a request. For a whole conversation, put it in the footer of a [Chat Thread](/docs/ai/chat-thread).
+When you send, the preview shows the text, model, and file names locally. The globe toggles a sample web search option through `actions`. Your app handles requests, file uploads, and cancellation. For a whole conversation, put it in the footer of a [Chat Thread](/docs/ai/chat-thread).
 
 ## Installation
 

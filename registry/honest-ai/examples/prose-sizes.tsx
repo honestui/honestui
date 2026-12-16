@@ -1,7 +1,7 @@
 import type { CSSProperties } from "react"
 
 const styles: { name: string; style: CSSProperties }[] = [
-  { name: "Chat reply", style: { "--prose-size": "14px", "--prose-flow": "8px" } as CSSProperties },
+  { name: "Chat reply", style: { "--prose-size": "14px", "--prose-flow": "10px", "--prose-heading": "1.25em" } as CSSProperties },
   {
     name: "Document",
     style: {
@@ -16,14 +16,14 @@ const styles: { name: string; style: CSSProperties }[] = [
 /** The same HTML under two sets of variables. */
 export default function ProseSizesExample() {
   return (
-    <div className="grid w-full max-w-2xl min-w-0 gap-[var(--hui-space-8)] sm:grid-cols-2">
+    <div data-hui-ai="" className="grid w-full max-w-2xl min-w-0 gap-3 sm:grid-cols-2">
       {styles.map(({ name, style }) => (
-        <section key={name} aria-label={name} className="min-w-0">
-          <p className="mt-0 mb-[var(--hui-space-4)] text-[var(--hui-color-foreground-base-secondary)] [font-size:var(--hui-font-size-small)]">
+        <section key={name} aria-label={name} className="min-w-0 p-4 rounded-[var(--hui-radius-4)] border border-[var(--hui-color-border-base-secondary)] bg-[var(--hui-color-background-panel,var(--hui-color-background-base-primary))] shadow-[var(--hui-shadow-feather)]">
+          <p className="m-0 mb-4 border-b border-[var(--hui-color-border-base-primary)] pb-3 text-[var(--hui-color-foreground-base-secondary)] [font-size:13px] [letter-spacing:-0.006em] [line-height:18px] [font-weight:var(--hui-font-weight-medium)]">
             {name}
           </p>
           <div className="honest-prose" style={style}>
-            <h3>Before the release</h3>
+            <h2>Before the release</h2>
             <p>The export fix is ready. Two checks are left.</p>
             <ul>
               <li>Compare the March totals with the ledger.</li>

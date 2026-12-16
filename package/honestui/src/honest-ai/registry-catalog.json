@@ -266,5 +266,9 @@
   {
     "name": "web-preview",
     "type": "registry:component"
+  },
+  {
+    "name": "web-preview-document",
+    "type": "registry:lib"
   }
 ]

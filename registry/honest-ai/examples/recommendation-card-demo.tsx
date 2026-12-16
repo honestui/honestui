@@ -11,7 +11,7 @@ import {
 const sampleOptions: RecommendationOption[] = [
   {
     id: "round-once",
-    body: "Round the total once, after the rows are summed. All 14 existing tests pass with this change.",
+    body: "This keeps the export in sync with the ledger. All 14 existing tests pass with the change.",
     summary: "Round once, after the sum",
     confidence: 3,
     confidenceLabel: "High confidence",
@@ -19,7 +19,7 @@ const sampleOptions: RecommendationOption[] = [
   },
   {
     id: "decimal",
-    body: "Store amounts as integer cents. This removes rounding entirely, but it changes the invoice schema.",
+    body: "This keeps arithmetic exact for whole cents. It also requires a change to the invoice schema.",
     summary: "Store amounts as integer cents",
     confidence: 2,
     confidenceLabel: "Needs review",
@@ -27,7 +27,7 @@ const sampleOptions: RecommendationOption[] = [
   },
   {
     id: "leave",
-    body: "Leave the export as it is and note the one-cent drift in the changelog.",
+    body: "The changelog will explain the one-cent difference, but exported totals can still disagree with the ledger.",
     summary: "Leave it and document the drift",
     confidence: 0,
     confidenceLabel: "No evidence",
@@ -40,7 +40,7 @@ export default function RecommendationCardDemo() {
   const [accepted, setAccepted] = React.useState("")
 
   return (
-    <div className="flex w-full max-w-md min-w-0 flex-col gap-[var(--hui-space-3)]">
+    <div className="flex w-full max-w-lg min-w-0 flex-col gap-[var(--hui-space-3)]">
       <RecommendationCard
         title="How should I fix the rounding drift?"
         options={sampleOptions}
@@ -48,7 +48,7 @@ export default function RecommendationCardDemo() {
       />
       <p
         role="status"
-        className="m-0 text-[var(--hui-color-foreground-base-secondary)] [font-size:var(--hui-font-size-small)]"
+        className="m-0 empty:hidden text-[var(--hui-color-foreground-base-secondary)] [font-size:var(--hui-font-size-small)]"
       >
         {accepted ? `onAccept received “${accepted}”` : ""}
       </p>

@@ -254,7 +254,7 @@ function MarkdownTable({ children }: React.ComponentProps<"table">) {
       aria-label={labels.table}
       tabIndex={overflows ? 0 : undefined}
       data-slot="markdown-table"
-      className="prose-scroll max-w-full rounded-[var(--hui-radius-code-block)] outline-none focus-visible:[outline:var(--hui-focus-ring)]"
+      className="prose-scroll max-w-full rounded-[var(--hui-radius-code-block)] outline-none tabular-nums focus-visible:[outline:var(--hui-focus-ring)] [&_th]:text-[var(--hui-color-foreground-base-secondary)] [&_th]:[font-size:13px] [&_td]:[font-size:var(--hui-font-size-regular)]"
     >
       <table>{children}</table>
     </div>
@@ -270,7 +270,7 @@ function MarkdownTaskCheckbox({ type, checked }: React.ComponentProps<"input">) 
     <span
       data-slot="markdown-task-mark"
       data-checked={checked ? "" : undefined}
-      className="relative inline-flex size-[1em] items-center justify-center rounded-[calc(var(--hui-radius-1)/2)] border-[length:var(--hui-border-width-surface)] border-solid border-[var(--hui-color-border-base-secondary)] text-[var(--hui-color-foreground-base-secondary)] data-checked:border-transparent data-checked:bg-[var(--hui-color-background-neutral-secondary)]"
+      className="relative inline-flex size-[1em] items-center justify-center rounded-[4px] border border-solid border-[var(--hui-neutral-7)] text-[var(--hui-color-foreground-base-secondary)] data-checked:border-transparent data-checked:bg-[var(--hui-color-foreground-base-primary)] data-checked:text-[var(--hui-color-background-base-primary)]"
     >
       <input
         type={type}
@@ -282,7 +282,7 @@ function MarkdownTaskCheckbox({ type, checked }: React.ComponentProps<"input">) 
       />
       {checked && (
         <svg aria-hidden="true" viewBox="0 0 12 12" fill="none" className="size-[0.75em]">
-          <path d="M2.5 6.25 5 8.5l4.5-5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+          <path d="M2.5 6.25 5 8.5l4.5-5" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
         </svg>
       )}
     </span>
@@ -401,7 +401,7 @@ function Markdown({
       data-hui-ai=""
       data-slot="markdown"
       data-streaming={isStreaming ? "" : undefined}
-      className={cn("honest-prose min-w-0 max-w-full [overflow-wrap:anywhere]", className)}
+      className={cn("honest-prose min-w-0 [--prose-size:15px] [--prose-flow:14px] [--prose-heading:1.22em] max-w-full [overflow-wrap:anywhere]", className)}
       {...props}
     >
       <MarkdownSettingsContext.Provider value={settings}>

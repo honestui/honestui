@@ -2,11 +2,15 @@
 
 import * as React from "react"
 import {
+  Orbit,
+  Layers as LayersIcon,
+  Zap as ZapIcon,
   FileText as FileTextIcon,
   Globe as GlobeIcon,
   Terminal as TerminalIcon,
 } from "honestui/icons"
 
+import { Button } from "@/registry/default/ui/button"
 import {
   PromptBar,
   type PromptBarItem,
@@ -29,26 +33,42 @@ const sampleCommands: PromptBarItem[] = [
 ]
 
 const sampleModels: PromptBarModel[] = [
-  { id: "sample-large", label: "Sample Large", description: "Most capable" },
-  { id: "sample-small", label: "Sample Small", description: "Fastest" },
+  { id: "auto", label: "Auto", description: "Choose per prompt", icon: <Orbit aria-hidden="true" /> },
+  { id: "sample-large", label: "Sample Large", description: "Most capable", icon: <LayersIcon aria-hidden="true" /> },
+  { id: "sample-small", label: "Sample Small", description: "Fastest", icon: <ZapIcon aria-hidden="true" /> },
 ]
 
 /** This preview sends nothing. It shows the object your `onSubmit` receives. */
 export default function PromptBarDemo() {
-  const [received, setReceived] = React.useState<PromptBarSubmission | null>(null)
+  const [web, setWeb] = React.useState(false)
+  const [received, setReceived] = React.useState<(PromptBarSubmission & { web: boolean }) | null>(null)
 
   return (
-    <div className="flex w-full max-w-lg min-w-0 flex-col gap-[var(--hui-space-5)]">
+    <div className="flex w-full max-w-xl min-w-0 flex-col gap-[var(--hui-space-5)]">
       <PromptBar
-        placeholder="Ask about the billing export…"
+        placeholder="Ask anything, @ to add context…"
         mentions={sampleMentions}
         commands={sampleCommands}
         models={sampleModels}
         allowAttachments
-        onSubmit={setReceived}
+        actions={
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon"
+            aria-pressed={web}
+            aria-label="Search the web"
+            title="Search the web"
+            className="rounded-full @max-[16rem]/composer:size-8 text-[var(--hui-color-foreground-base-secondary)] aria-pressed:bg-[var(--hui-accent-3)] aria-pressed:text-[var(--hui-accent-11)] [&_svg]:size-[18px]"
+            onClick={() => setWeb(!web)}
+          >
+            <GlobeIcon aria-hidden="true" />
+          </Button>
+        }
+        onSubmit={(submission) => setReceived({ ...submission, web })}
       />
       {/* What `onSubmit` received, shown once something is sent. */}
-      <div aria-live="polite" className="min-h-[var(--hui-space-15)] px-[var(--hui-space-3)]">
+      <div aria-live="polite" className="px-[var(--hui-space-3)] empty:hidden">
         {received && (
           <dl className="m-0 grid grid-cols-[auto_minmax(0,1fr)] gap-x-[var(--hui-space-5)] gap-y-[var(--hui-space-2)] [font-size:var(--hui-font-size-small)] [line-height:var(--hui-line-height-small)]">
             <dt className="text-[var(--hui-color-foreground-base-secondary)]">Text</dt>
@@ -63,6 +83,12 @@ export default function PromptBarDemo() {
                 ? received.attachments.map((file) => file.name).join(", ")
                 : "None"}
             </dd>
+            {received.web && (
+              <>
+                <dt className="text-[var(--hui-color-foreground-base-secondary)]">Web search</dt>
+                <dd className="m-0 text-[var(--hui-color-foreground-base-primary)]">Included</dd>
+              </>
+            )}
           </dl>
         )}
       </div>

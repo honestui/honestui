@@ -19,48 +19,48 @@ const metrics: EvalMetric[] = [
 
 type EvalCase = { prompt: string; expected: string; candidates: EvalCandidate[] }
 
-// Three support questions answered by two models and a revised prompt.
+// Two support questions answered by two models and a revised prompt.
 const cases: EvalCase[] = [
   {
-    prompt: "A customer on the Team plan asks whether they can get a refund for the unused months after downgrading.",
-    expected: "Prorated credit to the account, not a refund to the card; refunds only within 14 days of renewal.",
+    prompt: "If I downgrade my Team plan, can I get a refund for the unused months?",
+    expected: "Prorated credit. Card refunds only within 14 days of renewal.",
     candidates: [
       {
         id: "sonnet",
         label: "Large · v3",
-        meta: "Large model, prompt v3",
+        meta: "Original prompt",
         output:
-          "Downgrading keeps your workspace on Team until the end of the billing period. The unused months are added to your account as a prorated credit, which pays for future invoices. Refunds to your card are only available within 14 days of a renewal.",
-        metrics: { correctness: 0.96, faithfulness: 0.98, latency: 2140, tokens: 58, cost: 0.0021 },
+          "Unused months become a prorated credit for future invoices. Card refunds are available within 14 days of renewal.",
+        metrics: { correctness: 0.96, faithfulness: 0.98, latency: 2140, tokens: 27, cost: 0.0021 },
         assertions: [
-          { label: "Mentions prorated credit", passed: true },
-          { label: "States the 14-day window", passed: true },
+          { label: "Prorated credit", passed: true },
+          { label: "14-day window", passed: true },
           { label: "Under 80 words", passed: true },
         ],
       },
       {
         id: "haiku",
         label: "Small · v3",
-        meta: "Small model, prompt v3",
+        meta: "Smaller model",
         output:
-          "Downgrading keeps your workspace on Team until the end of the billing period. The unused months are refunded to your card within 5 business days.",
-        metrics: { correctness: 0.41, faithfulness: 0.52, latency: 860, tokens: 31, cost: 0.0004 },
+          "Unused months are refunded to your card within 5 business days.",
+        metrics: { correctness: 0.41, faithfulness: 0.52, latency: 860, tokens: 15, cost: 0.0004 },
         assertions: [
-          { label: "Mentions prorated credit", passed: false, detail: "Promises a card refund instead." },
-          { label: "States the 14-day window", passed: false },
+          { label: "Prorated credit", passed: false, detail: "Promises a card refund instead." },
+          { label: "14-day window", passed: false },
           { label: "Under 80 words", passed: true },
         ],
       },
       {
         id: "sonnet-v4",
         label: "Large · v4",
-        meta: "Prompt v4 cites the policy",
+        meta: "Cites the policy",
         output:
-          "Downgrading keeps your workspace on Team until the end of the billing period. The unused months become a prorated credit on your account, which pays for future invoices. Card refunds are only available within 14 days of a renewal (Billing policy, section 3).",
-        metrics: { correctness: 0.97, faithfulness: 0.99, latency: 2410, tokens: 64, cost: 0.0023 },
+          "You’ll receive prorated credit for unused months. You can request a card refund within 14 days of renewal (Billing policy, section 3).",
+        metrics: { correctness: 0.97, faithfulness: 0.99, latency: 2410, tokens: 34, cost: 0.0023 },
         assertions: [
-          { label: "Mentions prorated credit", passed: true },
-          { label: "States the 14-day window", passed: true },
+          { label: "Prorated credit", passed: true },
+          { label: "14-day window", passed: true },
           { label: "Under 80 words", passed: true },
         ],
       },
@@ -68,12 +68,12 @@ const cases: EvalCase[] = [
   },
   {
     prompt: "How do I move a project to another workspace?",
-    expected: "Project settings → Transfer; needs admin in both workspaces; integrations must be reconnected.",
+    expected: "Transfer in project settings. Admin access to both workspaces and reconnection of integrations are required.",
     candidates: [
       {
         id: "sonnet",
         label: "Large · v3",
-        meta: "Large model, prompt v3",
+        meta: "Original prompt",
         output:
           "Open the project, go to Settings, and choose Transfer. You need to be an admin in both workspaces. Integrations such as Slack and GitHub disconnect during the move, so reconnect them afterwards.",
         metrics: { correctness: 0.94, faithfulness: 0.97, latency: 1980, tokens: 44, cost: 0.0017 },
@@ -86,7 +86,7 @@ const cases: EvalCase[] = [
       {
         id: "haiku",
         label: "Small · v3",
-        meta: "Small model, prompt v3",
+        meta: "Smaller model",
         output:
           "Open the project, go to Settings, and choose Transfer. You need to be an admin in both workspaces.",
         metrics: { correctness: 0.78, faithfulness: 0.96, latency: 790, tokens: 22, cost: 0.0003 },
@@ -99,7 +99,7 @@ const cases: EvalCase[] = [
       {
         id: "sonnet-v4",
         label: "Large · v4",
-        meta: "Prompt v4 cites the policy",
+        meta: "Cites the policy",
         output:
           "Open the project, go to Settings, and choose Transfer. You need to be an admin in both workspaces. Integrations such as Slack and GitHub disconnect during the move, so reconnect them afterwards (Help center: Moving projects).",
         metrics: { correctness: 0.95, faithfulness: 0.97, latency: 2260, tokens: 51, cost: 0.0019 },

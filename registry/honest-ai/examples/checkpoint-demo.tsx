@@ -4,8 +4,6 @@ import * as React from "react"
 
 import { Checkpoint, type CheckpointStatus } from "@/registry/honest-ai/ai/checkpoint"
 
-const bubble =
-  "m-0 max-w-[85%] rounded-[var(--hui-radius-4)] px-[var(--hui-space-5)] py-[var(--hui-space-4)] [font-size:var(--hui-font-size-regular)] [line-height:20px]"
 
 /**
  * A checkpoint between two turns. Nothing is undone here; Restore waits a
@@ -16,7 +14,7 @@ export default function CheckpointDemo() {
 
   return (
     <div className="flex w-full max-w-lg min-w-0 flex-col gap-[var(--hui-space-5)] text-[var(--hui-color-foreground-base-primary)]">
-      <p className={`${bubble} self-end bg-[var(--hui-color-background-neutral-secondary)]`}>
+      <p className="m-0 max-w-[85%] self-end rounded-[var(--hui-radius-5)] bg-[var(--hui-neutral-3)] px-4 py-2.5 [font-size:15px] [letter-spacing:-0.012em] [line-height:1.55]">
         Move the invoice rounding into a single helper and update the tests.
       </p>
       <Checkpoint
@@ -34,7 +32,7 @@ export default function CheckpointDemo() {
           )
         }}
       />
-      <p className={`${bubble} self-start px-0 text-[var(--hui-color-foreground-base-primary)]`}>
+      <p className="m-0 text-pretty [font-size:15px] [letter-spacing:-0.012em] [line-height:1.55]">
         {status === "restored"
           ? "The workspace is back to how it was at 2:14 PM. The rounding helper and its tests were removed."
           : "Added roundTotal in src/billing/round.ts and switched four call sites to it. The invoice tests pass."}

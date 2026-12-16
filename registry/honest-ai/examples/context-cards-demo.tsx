@@ -2,7 +2,7 @@ import { ContextCards } from "@/registry/honest-ai/ai/context-cards"
 
 export default function ContextCardsDemo() {
   return (
-    <div className="w-full max-w-md min-w-0">
+    <div className="w-full max-w-lg min-w-0">
       <ContextCards
         title="Retrieved context"
         chunks={[

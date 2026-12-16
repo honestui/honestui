@@ -2,6 +2,7 @@
 
 import * as React from "react"
 import {
+  BrainCircuit as MemoryIcon,
   Pencil as PencilIcon,
   Pin as PinIcon,
   PinOff as PinOffIcon,
@@ -147,10 +148,10 @@ export type MemoryViewerProps = Omit<React.ComponentProps<"section">, "children"
 const regularText =
   "[font-size:var(--hui-font-size-regular)] [letter-spacing:var(--hui-letter-spacing-regular)] [line-height:var(--hui-line-height-regular)]"
 const metaText =
-  "[font-size:var(--hui-font-size-small)] [letter-spacing:var(--hui-letter-spacing-small)] [line-height:var(--hui-line-height-small)]"
+  "[font-size:13px] [letter-spacing:-0.006em] [line-height:18px]"
 const secondary = "text-[var(--hui-color-foreground-base-secondary)]"
 const hairline = "border-[var(--hui-color-border-base-primary)]"
-const iconButton = "text-[var(--hui-color-foreground-base-secondary)] hover:text-[var(--hui-color-foreground-base-primary)]"
+const iconButton = "text-[var(--hui-color-foreground-base-secondary)] [&_svg]:size-[15px] hover:text-[var(--hui-color-foreground-base-primary)]"
 
 const UNDO_MS = 8000
 
@@ -341,36 +342,35 @@ function MemoryViewer({
       data-hui-ai=""
       data-slot="memory-viewer"
       className={cn(
-        "w-full min-w-0 overflow-hidden rounded-[var(--hui-radius-4)] border-[0.5px] bg-[var(--hui-color-background-panel,var(--hui-color-background-base-primary))] text-[var(--hui-color-foreground-base-primary)] shadow-[var(--hui-shadow-soft)]",
-        hairline,
+        "@container/memory w-full min-w-0 overflow-hidden text-[var(--hui-color-foreground-base-primary)] rounded-[var(--hui-radius-4)] border border-[var(--hui-color-border-base-secondary)] bg-[var(--hui-color-background-panel,var(--hui-color-background-base-primary))] shadow-[var(--hui-shadow-feather)]",
         regularText,
         className
       )}
       {...props}
     >
-      <div className={cn("flex flex-col gap-[var(--hui-space-4)] border-b-[0.5px] px-[var(--hui-space-5)] py-[var(--hui-space-4)]", hairline)}>
-        <div className="flex min-w-0 items-baseline gap-[var(--hui-space-3)]">
-          <span id={titleId} className="min-w-0 [overflow-wrap:anywhere] [font-size:var(--hui-font-size-large,16px)] [font-weight:var(--hui-font-weight-semibold)] [letter-spacing:-0.022em] [line-height:22px]">
+      <div className={cn("flex flex-col gap-3 border-b px-4 py-4", hairline)}>
+        <div className="flex min-w-0 items-center gap-2">
+          <MemoryIcon aria-hidden="true" className="size-[19px] shrink-0 text-[var(--hui-color-foreground-base-secondary)]" />
+          <span id={titleId} className="min-w-0 [overflow-wrap:anywhere] [font-size:18px] [font-weight:var(--hui-font-weight-semibold)] [letter-spacing:-0.025em] [line-height:24px]">
             {labels.title}
           </span>
-          <span className={cn("tabular-nums", secondary, metaText)}>{labels.count(memories.length)}</span>
+          <span className={cn("ms-auto tabular-nums", secondary, metaText)}>{labels.count(memories.length)}</span>
         </div>
         {memories.length > 0 && (
           <>
             <div className="relative">
               <SearchIcon
                 aria-hidden="true"
-                className="pointer-events-none absolute start-[var(--hui-space-4)] top-1/2 z-10 size-3.5 -translate-y-1/2 text-[var(--hui-color-foreground-base-tertiary)]"
+                className="pointer-events-none absolute start-[var(--hui-space-4)] top-1/2 z-10 size-4 -translate-y-1/2 text-[var(--hui-color-foreground-base-secondary)]"
               />
               <Input
                 ref={searchRef}
                 type="search"
-                size="sm"
                 aria-label={labels.search}
                 placeholder={labels.search}
                 value={query}
                 onChange={(event) => setQuery(event.target.value)}
-                className="[&_input]:ps-[calc(var(--hui-space-4)+var(--hui-space-5))]"
+                className="[&_input]:ps-9 [&_input]:[font-size:max(var(--hui-entry-min-size,0px),var(--hui-font-size-regular))]"
               />
             </div>
             {groupsWithItems.length > 1 && (
@@ -378,7 +378,7 @@ function MemoryViewer({
                 role="group"
                 aria-label={labels.filter}
                 data-slot="memory-viewer-filter"
-                className="flex min-w-0 flex-wrap gap-[var(--hui-space-2)]"
+                className="flex min-w-0 flex-wrap gap-1"
               >
                 {[{ kind: null as string | null, label: labels.all }, ...groupsWithItems].map((group) => {
                   const count =
@@ -391,15 +391,15 @@ function MemoryViewer({
                       aria-pressed={active}
                       onClick={() => setFilter(group.kind)}
                       className={cn(
-                        "inline-flex h-7 items-center gap-[var(--hui-space-2)] rounded-full border-[0.5px] px-[var(--hui-space-4)] outline-none motion-safe:[transition:var(--hui-transition-interactive)] focus-visible:[outline:var(--hui-focus-ring)] focus-visible:outline-offset-[var(--hui-focus-ring-offset-accent)]",
+                        "inline-flex min-h-8 items-center gap-1.5 rounded-[var(--hui-radius-2)] border-0 px-2.5 py-1 outline-none motion-safe:[transition:var(--hui-transition-interactive)] focus-visible:[outline:var(--hui-focus-ring)] focus-visible:outline-offset-[var(--hui-focus-ring-offset-accent)]",
                         metaText,
                         active
-                          ? "border-transparent bg-[var(--hui-color-background-neutral-secondary)] text-[var(--hui-color-foreground-base-primary)]"
-                          : cn(hairline, secondary, "hover:bg-[var(--hui-color-background-base-primary-hover)] hover:text-[var(--hui-color-foreground-base-primary)]")
+                          ? "bg-[var(--hui-color-foreground-base-primary)] text-[var(--hui-color-background-base-primary)] [font-weight:var(--hui-font-weight-medium)]"
+                      : cn(secondary, "bg-transparent hover:bg-[var(--hui-color-background-base-primary-hover)] hover:text-[var(--hui-color-foreground-base-primary)]")
                       )}
                     >
                       {group.label}
-                      <span className="tabular-nums opacity-80">{count}</span>
+                      <span className="tabular-nums [font-size:var(--hui-font-size-small)]">{count}</span>
                     </button>
                   )
                 })}
@@ -412,7 +412,7 @@ function MemoryViewer({
       {onForget && visible.length > 0 && (
         <div
           data-slot="memory-viewer-selection"
-          className={cn("flex min-h-10 items-center gap-[var(--hui-space-3)] border-b-[0.5px] px-[var(--hui-space-5)] py-[var(--hui-space-2)]", hairline)}
+          className={cn("flex min-h-11 flex-wrap items-center gap-2 border-b px-4 py-2", hairline)}
         >
           <Checkbox
             size="small"
@@ -480,18 +480,17 @@ function MemoryViewer({
             if (items.length === 0) return null
             const groupId = `${titleId}-${group.kind}`
             return (
-              <div key={group.kind} data-slot="memory-viewer-group" className={cn("border-b-[0.5px] last:border-b-0", hairline)}>
+              <div key={group.kind} data-slot="memory-viewer-group" className={cn("border-b last:border-b-0", hairline)}>
                 <p
                   id={groupId}
                   className={cn(
-                    "m-0 px-[var(--hui-space-5)] pt-[var(--hui-space-4)] pb-[var(--hui-space-1)] [font-weight:var(--hui-font-weight-medium)]",
-                    secondary,
+                    "m-0 border-b border-[var(--hui-color-border-base-primary)] bg-[var(--hui-color-background-base-secondary)] px-4 py-2 [font-weight:var(--hui-font-weight-semibold)]",
                     metaText
                   )}
                 >
                   {group.label}
                 </p>
-                <ul aria-labelledby={groupId} className="m-0 list-none p-0">
+                <ul aria-labelledby={groupId} className="m-0 list-none divide-y divide-[var(--hui-color-border-base-primary)] p-0">
                   {items.map((memory) => (
                     <MemoryRow
                       key={memory.id}
@@ -538,7 +537,7 @@ function MemoryViewer({
         {undoable && (
           <div
             className={cn(
-              "flex items-center gap-[var(--hui-space-3)] border-t-[0.5px] px-[var(--hui-space-5)] py-[var(--hui-space-2)]",
+              "flex items-center gap-[var(--hui-space-3)] border-t px-[var(--hui-space-5)] py-[var(--hui-space-2)]",
               hairline,
               metaText
             )}
@@ -655,14 +654,14 @@ function MemoryRow({
       data-pinned={memory.pinned || undefined}
       data-selected={selected || undefined}
       className={cn(
-        "group/memory relative flex min-w-0 items-start gap-[var(--hui-space-4)] bg-[var(--memory-row-bg)] px-[var(--hui-space-5)] py-[var(--hui-space-3)] [--memory-row-bg:var(--hui-color-background-base-primary)]",
-        selected && "[--memory-row-bg:var(--hui-color-background-base-secondary)]"
+        "group/memory relative flex min-w-0 flex-wrap items-start gap-x-2.5 gap-y-1 px-4 py-3",
+        selected && "bg-[var(--hui-color-background-base-secondary)]"
       )}
     >
       {onSelect && (
         <Checkbox
           size="small"
-          className="mt-[3px]"
+          className="mt-1"
           aria-label={labels.select(memory.content)}
           checked={selected}
           onCheckedChange={(checked) => onSelect(Boolean(checked))}
@@ -672,16 +671,16 @@ function MemoryRow({
         <MemoryEditForm content={memory.content} labels={labels} onEndEdit={onEndEdit} />
       ) : (
         <div className="min-w-0 flex-1">
-          <p className="m-0 break-words text-pretty">
+          <p className="m-0 break-words text-pretty [font-size:14px] [line-height:21px]">
             {memory.pinned && (
               <>
-                <PinIcon aria-hidden="true" className="me-[var(--hui-space-2)] inline size-3 -translate-y-px text-[var(--hui-color-foreground-base-tertiary)]" />
+                <PinIcon aria-hidden="true" className="me-[var(--hui-space-2)] inline size-3.5 -translate-y-px text-[var(--hui-accent-11)]" />
                 <span className="sr-only">{labels.pinned}: </span>
               </>
             )}
             <Highlight text={memory.content} query={query} />
           </p>
-          <p className={cn("m-0 mt-[var(--hui-space-1)] flex flex-wrap items-center gap-x-[var(--hui-space-2)]", secondary, metaText)}>
+          <p className={cn("m-0 mt-1 flex flex-wrap items-center [font-size:12px] gap-x-[var(--hui-space-2)]", secondary, metaText)}>
             {memory.source && (
               <>
                 <span>
@@ -738,13 +737,12 @@ function MemoryRow({
       {!isEditing && !isConfirming && (
         <div
           data-slot="memory-viewer-item-actions"
-          // With a mouse, the actions float over the end of the text and stay hidden
-          // until the row is hovered or one has focus, so they never squeeze the text.
-          className="-my-[2px] flex shrink-0 items-center gap-[var(--hui-space-1)] motion-safe:[transition:opacity_150ms] pointer-fine:absolute pointer-fine:end-[var(--hui-space-4)] pointer-fine:top-[var(--hui-space-3)] pointer-fine:my-0 pointer-fine:bg-[linear-gradient(to_right,transparent,var(--memory-row-bg)_var(--hui-space-6))] pointer-fine:ps-[var(--hui-space-7)] pointer-fine:opacity-0 pointer-fine:group-hover/memory:opacity-100 pointer-fine:group-focus-within/memory:opacity-100"
+            // Keep the controls in the layout so they never cover a matching word.
+            className="flex basis-full items-center justify-end gap-1 motion-safe:transition-opacity @min-[28rem]/memory:basis-auto @min-[28rem]/memory:pointer-fine:opacity-0 @min-[28rem]/memory:pointer-fine:group-hover/memory:opacity-100 @min-[28rem]/memory:pointer-fine:group-focus-within/memory:opacity-100"
         >
           {onPin && (
             <Button
-              variant="link"
+              variant="ghost"
               size="icon-sm"
               data-action="pin"
               aria-pressed={Boolean(memory.pinned)}
@@ -758,7 +756,7 @@ function MemoryRow({
           )}
           {onStartEdit && (
             <Button
-              variant="link"
+              variant="ghost"
               size="icon-sm"
               data-action="edit"
               aria-label={`${labels.edit}: ${memory.content}`}
@@ -771,7 +769,7 @@ function MemoryRow({
           )}
           {onForget && (
             <Button
-              variant="link"
+              variant="ghost"
               size="icon-sm"
               data-action="forget"
               aria-label={`${labels.forget}: ${memory.content}`}
@@ -835,7 +833,7 @@ function MemoryEditForm({
             save()
           }
         }}
-        className="resize-none [font-size:var(--hui-font-size-regular)]"
+        className="resize-none [font-size:max(var(--hui-entry-min-size,0px),var(--hui-font-size-regular))]"
       />
       <div className="flex justify-end gap-[var(--hui-space-2)]">
         <Button type="button" variant="ghost" size="xs" onClick={() => onEndEdit()}>

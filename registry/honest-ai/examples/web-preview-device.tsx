@@ -1,37 +1,47 @@
-import { WebPreview } from "@/registry/honest-ai/ai/web-preview"
+"use client"
 
-const page = `<!doctype html>
-<html>
-  <head>
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <style>
-      body { margin: 0; padding: 20px; font: 14px/1.5 system-ui, sans-serif; color: #18181b; background: #fafafa; }
-      h1 { margin: 0 0 16px; font-size: 20px; }
-      .grid { display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); }
-      .card { padding: 14px; border: 1px solid #e4e4e7; border-radius: 10px; background: #fff; }
-      .card b { display: block; font-size: 18px; }
-      .card span { color: #52525b; }
-    </style>
-  </head>
-  <body>
-    <main aria-label="Invoice totals"><h1>Invoices</h1>
-    <div class="grid">
-      <div class="card"><b>24</b><span>Open</span></div>
-      <div class="card"><b>7</b><span>Overdue</span></div>
-      <div class="card"><b>1,204</b><span>Paid this year</span></div>
-    </div>
-  </main></body>
-</html>`
+import { WebPreview } from "@/registry/honest-ai/ai/web-preview"
+import { useWebPreviewDocument } from "@/registry/honest-ai/lib/web-preview-document"
+
+const page = `
+<style>
+  main { padding: 20px; }
+  header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 18px; }
+  h1 { font-size: 23px; font-weight: 600; letter-spacing: -.035em; }
+  span { font-size: 13px; color: #666974; }
+  .grid { display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); }
+  article { padding: 14px; border: 1px solid #e7e8eb; border-radius: 12px; box-shadow: 0 1px 3px #1b27400a; }
+  strong { display: block; margin-top: 8px; font-size: 26px; font-weight: 540; letter-spacing: -.03em; line-height: 1; }
+  .overdue { color: #ad3912; }
+  @media (prefers-color-scheme: dark) {
+    body { background: #18191b; color: #fbfbfb; }
+    article { border-color: #34353b; }
+    span { color: #b6b6bd; }
+    .overdue { color: #ffac87; }
+  }
+</style>
+<main aria-label="Invoice totals">
+  <header><h1>Invoices</h1><span>March</span></header>
+  <div class="grid">
+    <article><span>Open</span><strong>24</strong></article>
+    <article><span>Overdue</span><strong class="overdue">7</strong></article>
+    <article><span>Paid this year</span><strong>1,204</strong></article>
+    <article><span>Drafts</span><strong>12</strong></article>
+  </div>
+</main>`
 
 export default function WebPreviewDeviceExample() {
+  const srcDoc = useWebPreviewDocument(page)
+
   return (
     <div className="w-full max-w-2xl min-w-0">
       <WebPreview
         url="http://localhost:5173/invoices"
         title="Invoices page preview"
-        srcDoc={page}
+        showOpenInNewTab={false}
+        srcDoc={srcDoc}
         defaultDevice="mobile"
-        height={320}
+        height={300}
       />
     </div>
   )

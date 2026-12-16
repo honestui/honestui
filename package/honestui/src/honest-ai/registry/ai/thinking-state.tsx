@@ -21,10 +21,10 @@ import {
 export type ThinkingStatus = "running" | "done" | "error"
 
 const labelText =
-  "[font-size:var(--hui-font-size-regular)] [font-weight:var(--hui-font-weight-semibold)] [letter-spacing:var(--hui-letter-spacing-regular)] [line-height:var(--hui-line-height-regular)]"
+  "[font-size:15px] [font-weight:560] [letter-spacing:-0.016em] [line-height:22px]"
 
 const rowText =
-  "[font-size:var(--hui-font-size-small)] [letter-spacing:var(--hui-letter-spacing-small)] [line-height:var(--hui-line-height-small)]"
+  "[font-size:13px] [letter-spacing:-0.006em] [line-height:18px]"
 
 /** A step uses the same row role as Tool Chips and Task Rows: a 14px label with a 12px detail. */
 const stepText =
@@ -48,7 +48,7 @@ const stepTone: Record<ThinkingStatus, string> = {
 
 /** The running step leads; finished steps step back so the trace reads at a glance. */
 const stepLabelTone: Record<ThinkingStatus, string> = {
-  running: "text-[var(--hui-accent-11)]",
+  running: "text-[var(--hui-color-foreground-base-primary)] [font-weight:var(--hui-font-weight-medium)]",
   done: "text-[var(--hui-color-foreground-base-secondary)]",
   error: "text-[var(--hui-color-foreground-base-primary)]",
 }
@@ -103,7 +103,7 @@ function ThinkingState({
   const header = (
     <>
       {headerIcon && (
-        <span aria-hidden="true" className={cn("flex shrink-0 [&_svg]:size-4", statusTone[status])}>
+        <span aria-hidden="true" className={cn("flex shrink-0 [&_svg]:size-[18px]", statusTone[status])}>
           {headerIcon}
         </span>
       )}
@@ -148,19 +148,19 @@ function ThinkingState({
         >
           <CollapsibleTrigger
             data-slot="thinking-state-trigger"
-            className="group/thinking -mx-[var(--hui-space-2)] flex min-h-[var(--hui-control-height-sm,28px)] w-fit max-w-full cursor-pointer items-center gap-[var(--hui-space-3)] rounded-[var(--hui-radius-2)] border-0 bg-transparent px-[var(--hui-space-2)] py-[var(--hui-space-1)] text-start outline-none motion-safe:[transition:var(--hui-transition-interactive)] hover:bg-[var(--hui-color-background-base-primary-hover)] focus-visible:[outline:var(--hui-focus-ring)]"
+            className="group/thinking -mx-[var(--hui-space-2)] flex min-h-9 w-fit max-w-full cursor-pointer items-center gap-[var(--hui-space-3)] rounded-[var(--hui-radius-2)] border-0 bg-transparent px-[var(--hui-space-2)] py-[var(--hui-space-1)] text-start outline-none motion-safe:[transition:var(--hui-transition-interactive)] hover:bg-[var(--hui-color-background-base-primary-hover)] focus-visible:[outline:var(--hui-focus-ring)]"
           >
             {header}
             <ChevronDownIcon
               aria-hidden="true"
-              className="size-3.5 shrink-0 text-[var(--hui-color-foreground-base-tertiary)] motion-safe:transition-transform motion-safe:duration-200 group-data-panel-open/thinking:rotate-180"
+              className="size-4 shrink-0 text-[var(--hui-color-foreground-base-tertiary)] motion-safe:transition-transform motion-safe:duration-200 group-data-panel-open/thinking:rotate-180"
             />
           </CollapsibleTrigger>
           <CollapsiblePanel>
             <ul
               role="list"
               data-slot="thinking-state-trace"
-              className="m-0 ms-[7px] mt-[var(--hui-space-2)] flex list-none flex-col gap-[var(--hui-space-4)] border-s-[0.5px] border-[var(--hui-color-border-base-secondary)] py-[var(--hui-space-1)] ps-[var(--hui-space-5)]"
+              className="m-0 mt-2 flex list-none flex-col gap-4 py-1"
             >
               {children}
             </ul>
@@ -209,7 +209,7 @@ function ThinkingStep({
       data-slot="thinking-step"
       data-status={status}
       className={cn(
-        "flex min-w-0 items-start gap-[var(--hui-space-3)]",
+        "relative flex min-w-0 items-start gap-2.5 not-last:before:absolute not-last:before:start-[8.5px] not-last:before:top-[23px] not-last:before:-bottom-3 not-last:before:w-px not-last:before:bg-[var(--hui-color-border-base-secondary)]",
         stepText,
         rowEnter,
         className
@@ -217,13 +217,13 @@ function ThinkingStep({
       {...props}
     >
       <Icon
-        strokeWidth={1.5}
+        strokeWidth={1.75}
         strokeLinecap="round"
         aria-hidden="true"
         className={cn(
-          "mt-0.5 size-4 shrink-0",
+          "mt-px size-[18px] shrink-0",
           stepTone[status],
-          status === "running" && "motion-safe:animate-spin"
+          status === "running" && "text-[var(--hui-accent-11)] motion-safe:animate-spin"
         )}
       />
       {/* Regular weight, so the trace stays under its medium header. */}
@@ -234,8 +234,7 @@ function ThinkingStep({
       {detail !== undefined && (
         <span
           className={cn(
-            // 2px down so the 16px detail sits on the first 20px label line.
-            "mt-[2px] min-w-0 truncate text-[var(--hui-color-foreground-base-secondary)] tabular-nums",
+            "mt-px max-w-[42%] shrink-0 truncate text-[var(--hui-color-foreground-base-secondary)] tabular-nums",
             !detailIsCode && rowText,
             detailIsCode &&
               "font-mono [font-size:var(--hui-font-size-mono-small)] [letter-spacing:var(--hui-letter-spacing-mono-small)] [line-height:var(--hui-line-height-mono-small)]"
@@ -255,7 +254,7 @@ function ThinkingText({ className, ...props }: React.ComponentProps<"li">) {
       data-hui-ai=""
       data-slot="thinking-text"
       className={cn(
-        "min-w-0 break-words text-[var(--hui-color-foreground-base-secondary)] [font-size:var(--hui-font-size-small)] [letter-spacing:var(--hui-letter-spacing-small)] [line-height:var(--hui-line-height-regular)]",
+        "min-w-0 break-words border-s border-[var(--hui-color-border-base-secondary)] ms-[8.5px] ps-[18px] text-[var(--hui-color-foreground-base-secondary)] [font-size:var(--hui-font-size-regular)] [letter-spacing:var(--hui-letter-spacing-regular)] [line-height:1.55]",
         rowEnter,
         className
       )}
@@ -276,7 +275,7 @@ function ThinkingQuery({ prefix = "Searched for", className, children, ...props 
       data-hui-ai=""
       data-slot="thinking-query"
       className={cn(
-        "flex min-w-0 items-start gap-[var(--hui-space-3)] text-[var(--hui-color-foreground-base-secondary)]",
+        "flex min-w-0 items-start gap-2.5 text-[var(--hui-color-foreground-base-secondary)]",
         rowText,
         rowEnter,
         className
@@ -285,7 +284,7 @@ function ThinkingQuery({ prefix = "Searched for", className, children, ...props 
     >
       <SearchIcon
         aria-hidden="true"
-        className="mt-px size-3.5 shrink-0 text-[var(--hui-color-foreground-base-tertiary)]"
+        className="mt-px size-[17px] shrink-0 text-[var(--hui-color-foreground-base-secondary)]"
       />
       <span className="min-w-0 break-words">
         <span className="sr-only">{prefix} </span>
@@ -309,7 +308,7 @@ function ThinkingSource({ title, domain, className, ...props }: ThinkingSourcePr
     <li data-slot="thinking-source" className={cn("min-w-0", rowEnter)}>
       <a
         className={cn(
-          "group/source -mx-[var(--hui-space-2)] flex min-w-0 items-center gap-[var(--hui-space-3)] rounded-[var(--hui-radius-2)] px-[var(--hui-space-2)] py-[var(--hui-space-1)] no-underline outline-none motion-safe:[transition:var(--hui-transition-interactive)] hover:bg-[var(--hui-color-background-base-primary-hover)] focus-visible:[outline:var(--hui-focus-ring)]",
+          "group/source -ms-[var(--hui-space-2)] flex min-w-0 items-center gap-2.5 rounded-[var(--hui-radius-2)] px-[var(--hui-space-2)] py-1.5 no-underline outline-none motion-safe:[transition:var(--hui-transition-interactive)] hover:bg-[var(--hui-color-background-base-primary-hover)] focus-visible:[outline:var(--hui-focus-ring)]",
           rowText,
           className
         )}
@@ -318,18 +317,18 @@ function ThinkingSource({ title, domain, className, ...props }: ThinkingSourcePr
         {/* The shared source anatomy: title, then host, then an external-link mark. */}
         <span
           title={typeof title === "string" ? title : undefined}
-          className="min-w-0 truncate text-[var(--hui-color-foreground-base-primary)]"
+          className="min-w-0 text-pretty [overflow-wrap:anywhere] text-[var(--hui-color-foreground-base-primary)]"
         >
           {title}
         </span>
         {domain && (
-          <span className="shrink-0 text-[var(--hui-color-foreground-base-secondary)] [font-size:var(--hui-font-size-small)] [letter-spacing:var(--hui-letter-spacing-small)] [line-height:var(--hui-line-height-small)]">
+          <span className="ms-auto max-w-[40%] shrink-0 truncate text-[var(--hui-color-foreground-base-secondary)] [font-size:13px] [letter-spacing:-0.006em] [line-height:18px]">
             {domain}
           </span>
         )}
         <ArrowUpRightIcon
           aria-hidden="true"
-          className="size-3 shrink-0 text-[var(--hui-color-foreground-base-secondary)]"
+          className="size-4 shrink-0 text-[var(--hui-color-foreground-base-secondary)]"
         />
       </a>
     </li>

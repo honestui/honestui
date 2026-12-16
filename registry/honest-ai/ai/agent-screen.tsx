@@ -5,6 +5,7 @@ import {
   CircleAlert as CircleAlertIcon,
   LoaderCircle as LoaderCircleIcon,
   Maximize2 as MaximizeIcon,
+  Monitor as MonitorIcon,
 } from "honestui/icons"
 
 import { cn } from "@/lib/utils"
@@ -103,7 +104,28 @@ function ScreenView({
   const isLive = status === "live" && Boolean(src) && !failed
 
   const frame =
-    "relative block aspect-video w-full min-w-0 overflow-hidden rounded-[var(--hui-radius-4)] border-[0.5px] border-[var(--hui-color-border-base-primary)] bg-[var(--hui-color-background-base-secondary)] p-0 shadow-[var(--hui-shadow-feather)]"
+    "relative block aspect-video w-full min-w-0 overflow-hidden rounded-[var(--hui-radius-3)] border border-[var(--hui-color-border-base-primary)] bg-[var(--hui-color-background-base-secondary)] p-0"
+
+  const toolbar = (
+    <span className="flex min-h-11 w-full items-center gap-x-2.5 gap-y-0.5 px-2.5 py-2 @max-[22rem]/screen:grid @max-[22rem]/screen:grid-cols-[minmax(0,1fr)_auto]">
+      <MonitorIcon aria-hidden="true" className="size-[18px] shrink-0 text-[var(--hui-color-foreground-base-secondary)] @max-[22rem]/screen:hidden" />
+      <span className="line-clamp-2 min-w-0 flex-1 text-start [overflow-wrap:anywhere] [font-size:var(--hui-font-size-regular)] [font-weight:var(--hui-font-weight-semibold)] [letter-spacing:var(--hui-letter-spacing-regular)] [line-height:var(--hui-line-height-regular)]">
+        {title}
+      </span>
+      {isLive && (
+        <>
+          <span data-slot="agent-screen-live" className="col-start-1 row-start-2 flex min-w-0 items-center gap-1.5 [overflow-wrap:anywhere] text-[var(--hui-color-foreground-base-secondary)] [font-size:var(--hui-font-size-small)] [line-height:18px]">
+            <span aria-hidden="true" className="size-1.5 shrink-0 rounded-full bg-[var(--hui-success-9)] forced-colors:bg-[CanvasText]" />
+            {labels.live}
+          </span>
+          <span className="col-start-2 row-span-2 row-start-1 flex shrink-0 items-center gap-1.5 ps-2.5 @min-[22rem]/screen:border-s border-[var(--hui-color-border-base-secondary)] text-[var(--hui-color-foreground-base-secondary)] group-hover/screen:text-[var(--hui-color-foreground-base-primary)]">
+            <MaximizeIcon aria-hidden="true" className="size-4" />
+            <span className="hidden @min-[22rem]/screen:inline">{labels.open}</span>
+          </span>
+        </>
+      )}
+    </span>
+  )
 
   return (
     <div
@@ -111,7 +133,7 @@ function ScreenView({
       data-slot="agent-screen"
       data-status={isLive ? "live" : status === "connecting" ? "connecting" : "offline"}
       className={cn(
-        "flex w-full min-w-0 flex-col gap-[var(--hui-space-3)] text-[var(--hui-color-foreground-base-primary)] [font-size:var(--hui-font-size-small)] [letter-spacing:var(--hui-letter-spacing-small)] [line-height:var(--hui-line-height-small)]",
+        "@container/screen w-full min-w-0 p-1.5 pt-0.5 text-[var(--hui-color-foreground-base-primary)] rounded-[var(--hui-radius-4)] border border-[var(--hui-color-border-base-secondary)] bg-[var(--hui-color-background-panel,var(--hui-color-background-base-primary))] shadow-[var(--hui-shadow-feather)] [font-size:13px] [letter-spacing:-0.006em] [line-height:18px]",
         className
       )}
       {...props}
@@ -120,29 +142,24 @@ function ScreenView({
         <Dialog>
           <DialogTrigger
             aria-label={`${labels.open}: ${title}`}
-            className={cn(
-              frame,
-              "group/screen cursor-pointer outline-none motion-safe:[transition:var(--hui-transition-interactive)] hover:shadow-[var(--hui-shadow-lifted)] focus-visible:[outline:var(--hui-focus-ring)] focus-visible:outline-offset-[var(--hui-focus-ring-offset-accent)]"
-            )}
+            className="group/screen block w-full min-w-0 cursor-pointer rounded-[var(--hui-radius-3)] border-0 bg-transparent p-0 outline-none focus-visible:[outline:var(--hui-focus-ring)] focus-visible:outline-offset-[var(--hui-focus-ring-offset-accent)]"
           >
-            <ScreenMedia
-              src={src}
-              mediaType={mediaType}
-              onError={() => setFailed(true)}
-              alt={alt}
-              isPreview
-              className="absolute inset-0 size-full object-cover motion-safe:[transition:filter_var(--hui-duration-normal)_var(--hui-ease-out)] group-hover/screen:brightness-95"
-            />
-            {/* Always visible, so opening does not depend on hover. */}
-            <span className="absolute end-[var(--hui-space-4)] bottom-[var(--hui-space-4)] inline-flex h-[var(--hui-space-8)] items-center gap-[var(--hui-space-2)] rounded-[var(--hui-radius-full)] border-[0.5px] border-[var(--hui-color-border-overlay)] bg-[var(--hui-color-background-overlay)] px-[var(--hui-space-4)] text-[var(--hui-color-foreground-base-primary)] shadow-[var(--hui-shadow-overlay)] [font-weight:var(--hui-font-weight-medium)] motion-safe:[transition:var(--hui-transition-interactive)] group-hover/screen:shadow-[var(--hui-shadow-lifted)]">
-              <MaximizeIcon aria-hidden="true" className="size-3.5" />
-              {labels.open}
+            {toolbar}
+            <span className={frame}>
+              <ScreenMedia
+                src={src}
+                mediaType={mediaType}
+                onError={() => setFailed(true)}
+                alt={alt}
+                isPreview
+                className="absolute inset-0 size-full object-cover motion-safe:transition-transform motion-safe:duration-300 motion-safe:group-hover/screen:scale-[1.015]"
+              />
             </span>
           </DialogTrigger>
           <DialogPopup data-hui-ai="" className="w-[min(960px,90vw)] max-w-[90vw]">
-            <DialogHeader className="flex flex-row items-center justify-between gap-[var(--hui-space-4)] pe-[var(--hui-space-10)]">
+            <DialogHeader className="flex flex-row flex-wrap items-center justify-between gap-[var(--hui-space-4)] pe-[var(--hui-space-10)]">
               <DialogTitle>{title}</DialogTitle>
-              {actions && <div className="flex shrink-0 items-center gap-[var(--hui-space-2)]">{actions}</div>}
+              {actions && <div className="flex max-w-full flex-wrap items-center gap-[var(--hui-space-2)]">{actions}</div>}
             </DialogHeader>
             <DialogBody>
               <ScreenMedia
@@ -156,39 +173,23 @@ function ScreenView({
           </DialogPopup>
         </Dialog>
       ) : (
-        <div className={cn(frame, "flex items-center justify-center p-[var(--hui-space-5)]")}>
-          <p
-            role="status"
-            className="m-0 flex max-w-full items-center [overflow-wrap:anywhere] gap-[var(--hui-space-3)] text-center text-[var(--hui-color-foreground-base-secondary)]"
-          >
-            {status === "connecting" ? (
-              <LoaderCircleIcon aria-hidden="true" className="size-4 shrink-0 motion-safe:animate-spin" />
-            ) : (
-              <CircleAlertIcon strokeWidth={1.5} strokeLinecap="round" aria-hidden="true" className="size-4 shrink-0" />
-            )}
-            {status === "connecting" ? labels.connecting : labels.offline}
-          </p>
-        </div>
+        <>
+          {toolbar}
+          <div className={cn(frame, "flex items-center justify-center p-5")}>
+            <p
+              role="status"
+              className="m-0 flex max-w-full flex-col items-center gap-3 text-center text-[var(--hui-color-foreground-base-secondary)] [overflow-wrap:anywhere]"
+            >
+              {status === "connecting" ? (
+                <LoaderCircleIcon aria-hidden="true" className="size-5 shrink-0 motion-safe:animate-spin" />
+              ) : (
+                <CircleAlertIcon aria-hidden="true" className="size-5 shrink-0" />
+              )}
+              {status === "connecting" ? labels.connecting : labels.offline}
+            </p>
+          </div>
+        </>
       )}
-      <div className="flex min-w-0 items-center gap-[var(--hui-space-3)] px-[var(--hui-space-1)]">
-        {/* Two lines before truncating, so similar screens stay distinguishable. */}
-        <p className="m-0 line-clamp-2 min-w-0 flex-1 break-words [font-size:var(--hui-font-size-regular)] [font-weight:var(--hui-font-weight-semibold)] [letter-spacing:var(--hui-letter-spacing-regular)] [line-height:var(--hui-line-height-regular)]">
-          {title}
-        </p>
-        {isLive && (
-          <span
-            data-slot="agent-screen-live"
-            className="inline-flex shrink-0 items-center gap-[var(--hui-space-2)] text-[var(--hui-color-foreground-base-secondary)] [font-size:var(--hui-font-size-small)] [letter-spacing:var(--hui-letter-spacing-small)] [line-height:var(--hui-line-height-small)]"
-          >
-            {/* A static mark; the word carries the meaning. */}
-            <span
-              aria-hidden="true"
-              className="size-1.5 shrink-0 rounded-[var(--hui-radius-full)] bg-[var(--hui-color-foreground-success-primary)] forced-colors:bg-[CanvasText]"
-            />
-            {labels.live}
-          </span>
-        )}
-      </div>
     </div>
   )
 }

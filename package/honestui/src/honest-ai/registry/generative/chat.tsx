@@ -1,6 +1,7 @@
 "use client";
 import * as React from "react";
 import { ChatThread, ChatMessage } from "../ai/chat-thread.js";
+import { ChatWelcome, type ChatWelcomeProps } from "../ai/chat-welcome.js";
 import { PromptBar } from "../ai/prompt-bar.js";
 import { Markdown } from "../ai/markdown.js";
 import { ToolChips } from "../ai/tool-chips.js";
@@ -16,7 +17,7 @@ import {
   type Message,
 } from "./runtime/headless";
 import { Select, SelectTrigger, SelectValue, SelectContent, SelectItem } from "../../components/ui/select.js";
-import { ChevronRight as ChevronRightIcon } from "honestui/icons";
+import { ChevronRight as ChevronRightIcon, History, PanelsTopLeft, SquarePen } from "honestui/icons";
 import {
   ChatBusyContext,
   ChatReplyContext,
@@ -46,6 +47,7 @@ import {
 } from "honestui/icons";
 import { cn } from "../../lib/utils.js";
 import { Renderer, type RendererProps } from "./runtime/react";
+import { parseResponseBundle } from "./runtime/react/responseBundle";
 import { honestChatLibrary } from "./index";
 import { CONTEXT_KEY, UserMessageContent } from "./user-message";
 import { chatMarkdownComponents } from "./task-list";
@@ -54,6 +56,8 @@ export { clearArtifactEdits } from "./renderers/artifact";
 export * from "./runtime/headless";
 export type GenerativeChatProps = Omit<ChatProviderProps, "children"> & {
   label?: string;
+  /** Optional welcome screen. Choosing a starter puts it into the composer for editing. */
+  welcome?: Pick<ChatWelcomeProps, "title" | "description" | "icon" | "suggestions" | "suggestionsLayout">;
   rendererProps?: Omit<RendererProps, "response" | "isStreaming">;
   renderMessage?: (message: Message) => React.ReactNode;
   sidebar?: React.ReactNode;
@@ -136,6 +140,14 @@ export function replyText(content: string): string {
     .filter((part) => part.kind === "markdown")
     .map((part) => part.text.trim())
     .join("\n\n");
+}
+
+/** Each program on its own, without storage metadata, context or scripts. */
+export function replyPrograms(content: string): string[] {
+  return splitReply(content, false)
+    .filter((part) => part.kind === "block")
+    .map((part) => parseResponseBundle(part.text, false).program)
+    .filter((program) => program.trim());
 }
 
 /** One generated block of a reply, with the errors from rendering it. */
@@ -285,14 +297,51 @@ function GeneratedBlock({
  */
 export function ArtifactPortalTarget({ className }: { className?: string }) {
   const { setNode } = useDetailedViewPortalTarget();
+  const probe = React.useRef<HTMLDivElement>(null);
+  const local = React.useRef<HTMLDivElement>(null);
+
+  React.useLayoutEffect(() => {
+    const slot = local.current;
+    const sizing = probe.current;
+    if (!slot || !sizing) return;
+    // Keep one portal node for the life of the panel, including on rotation.
+    // A fixed panel inside an isolated or transformed chat can end up below
+    // page navigation. Mount only that layout at the document level.
+    const target = slot.ownerDocument.createElement("div");
+    target.dataset.slot = "artifact-target";
+    target.dataset.huiAi = "";
+    target.className = cn(
+      "[&:not(:has(>:not([hidden])))]:hidden [&>*]:min-h-0 [&>*]:flex-1",
+      className,
+    );
+    const place = () => {
+      const covering = getComputedStyle(sizing).position === "fixed";
+      const parent = covering ? slot.ownerDocument.body : slot;
+      if (target.parentElement === parent) return;
+      const focused = target.ownerDocument.activeElement;
+      parent.appendChild(target);
+      if (focused instanceof HTMLElement && target.contains(focused)) focused.focus({ preventScroll: true });
+    };
+    place();
+    setNode(target);
+    const observer = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(place);
+    if (slot.parentElement) observer?.observe(slot.parentElement);
+    window.addEventListener("resize", place);
+    return () => {
+      observer?.disconnect();
+      window.removeEventListener("resize", place);
+      setNode(null);
+      target.remove();
+    };
+  }, [className, setNode]);
+
   return (
-    <div
-      ref={setNode}
-      data-slot="artifact-target"
-      // Closed panels stay mounted (hidden) to keep their state, so the
-      // target hides itself until one of them is showing.
-      className={cn("[&:not(:has(>:not([hidden])))]:hidden [&>*]:min-h-0 [&>*]:flex-1", className)}
-    />
+    <>
+      {/* Measure against the original chat container even while the target
+          is in the body and no longer inherits its container queries. */}
+      <div ref={probe} style={{ display: "none" }} className={className} />
+      <div ref={local} className="contents" />
+    </>
   );
 }
 
@@ -440,7 +489,7 @@ export function AssistantResponse({
   const parts = splitReply(content, streaming);
   return (
     // The single minmax(0, 1fr) track lets wide content, such as a table, scroll instead of widening the message.
-    <div className="grid grid-cols-[minmax(0,1fr)] gap-3">
+    <div data-slot="generated-reply" className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-4">
       {parts.map((part, index) => {
         const arriving = streaming && index === parts.length - 1;
         // Parts only ever grow at the end, so the index keeps a block's state.
@@ -478,13 +527,14 @@ export function AssistantResponse({
 }
 function Conversation({
   label = "Conversation",
+  welcome,
   rendererProps,
   renderMessage,
   sidebar,
   detailPanel,
 }: Pick<
   GenerativeChatProps,
-  "label" | "rendererProps" | "renderMessage" | "sidebar" | "detailPanel"
+  "label" | "welcome" | "rendererProps" | "renderMessage" | "sidebar" | "detailPanel"
 >) {
   const thread = useThread();
   const threads = useThreadList();
@@ -496,20 +546,26 @@ function Conversation({
   const [noReplyAt, setNoReplyAt] = React.useState<number | null>(null);
   const noReply = noReplyAt !== null && noReplyAt === thread.messages.length;
   const [prompt, setPrompt] = React.useState("");
+  const composer = React.useRef<HTMLFormElement>(null);
   const lastAssistant = thread.messages.findLast(
     (message) => message.role === "assistant",
   )?.id;
   return (
-    <div className="@container flex h-full min-h-0 min-w-0 gap-4">
+    <div data-hui-ai="" data-slot="generative-chat" className="@container flex h-full min-h-0 min-w-0 gap-4">
       {sidebar}
-      <div className="flex min-w-0 flex-1 flex-col gap-3">
-        <div className="flex flex-wrap items-center gap-2">
+      <div className="flex min-h-0 min-w-0 flex-1 flex-col rounded-[var(--hui-radius-5)] border border-[var(--hui-color-border-base-secondary)] bg-[var(--hui-color-background-panel,var(--hui-color-background-base-primary))] shadow-[var(--hui-shadow-feather)]">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--hui-color-border-base-primary)] px-3 py-2.5">
           <Button
-            variant="secondary"
+            variant="ghost"
+            size="sm"
+            aria-label="New conversation"
+            title="New conversation"
+            className="shrink-0 px-2 text-[var(--hui-color-foreground-base-primary)] [font-size:13px] @max-xs:px-1.5"
             disabled={thread.isRunning}
             onClick={threads.switchToNewThread}
           >
-            New conversation
+            <SquarePen aria-hidden="true" className="size-4" />
+            <span className="@max-xs:sr-only">New conversation</span>
           </Button>
           <Select
             items={Object.fromEntries([
@@ -523,8 +579,12 @@ function Conversation({
               else threads.switchToNewThread();
             }}
           >
-            <SelectTrigger aria-label="Conversation history" className="w-56 min-w-0 max-w-full">
-              <SelectValue placeholder="New conversation" />
+            <SelectTrigger
+              aria-label="Conversation history"
+              className="h-8 w-auto min-w-0 max-w-[58%] gap-1.5 border-0 bg-transparent px-2 text-[var(--hui-color-foreground-base-secondary)] shadow-none hover:bg-[var(--hui-color-background-base-primary-hover)] @max-xs:max-w-[77%]"
+            >
+              <History aria-hidden="true" className="size-4 shrink-0" />
+              <SelectValue className="min-w-0 truncate text-[var(--hui-color-foreground-base-primary)] [font-size:13px]" placeholder="History" />
             </SelectTrigger>
             <SelectContent>
               <SelectItem value="">New conversation</SelectItem>
@@ -536,13 +596,13 @@ function Conversation({
             </SelectContent>
           </Select>
           {threads.hasMoreThreads && (
-            <Button variant="ghost" onClick={threads.loadMoreThreads}>
+            <Button size="sm" variant="ghost" onClick={threads.loadMoreThreads}>
               Load more conversations
             </Button>
           )}
         </div>
         {threads.threadListError && (
-          <div role="alert">
+          <div role="alert" className="flex flex-wrap items-center justify-between gap-2 px-4 py-2 [font-size:13px] [letter-spacing:-0.006em] [line-height:18px]">
             <p>Conversation history could not be loaded.</p>
             <Button variant="secondary" onClick={threads.loadThreads}>
               Retry history
@@ -551,55 +611,69 @@ function Conversation({
         )}
         <ChatThread
           label={label}
-          className="min-h-96"
+          className="min-h-0 flex-1 rounded-none rounded-b-[var(--hui-radius-5)] border-0 bg-transparent shadow-none"
           emptyMessage={
-            thread.isLoadingMessages
-              ? "Loading messages…"
-              : "Send a message to start."
+            thread.isLoadingMessages ? (
+              <LoadingState label="Loading messages…" />
+            ) : (
+              <ChatWelcome
+                className="mx-auto max-w-[29rem] text-[var(--hui-color-foreground-base-primary)] [&_[data-slot=chat-welcome-icon]]:mb-1 [&_[data-slot=chat-welcome-icon]]:size-11 [&_[data-slot=chat-welcome-icon]]:rounded-[var(--hui-radius-3)] [&_[data-slot=chat-welcome-icon]]:bg-[var(--hui-accent-3)] [&_[data-slot=chat-welcome-icon]]:p-2.5 @max-sm:[&_h2]:[font-size:24px]"
+                title="Send a message to start."
+                icon={<PanelsTopLeft />}
+                {...welcome}
+                disabled={thread.isRunning}
+                onSelectSuggestion={({ prompt }) => {
+                  setPrompt(prompt);
+                  composer.current?.querySelector("textarea")?.focus();
+                }}
+              />
+            )
           }
           footer={
             <div className="grid gap-2">
-            <PendingArtifactEdits />
-            <PromptBar
-              value={prompt}
-              onValueChange={setPrompt}
-              disabled={thread.isRunning || thread.isLoadingMessages}
-              onStop={
-                thread.isRunning
-                  ? () => {
-                      noteStopped(store);
-                      thread.cancelMessage();
-                    }
-                  : undefined
-              }
-              onSubmit={({ text }) => {
-                // Edits the reader saved in an artifact go with this message,
-                // and stay pending until it is delivered.
-                const edits = peekArtifactEdits(detailedViews, store.getState().selectedThreadId);
-                const before = store.getState().messages;
-                const threadAtSend = store.getState().selectedThreadId;
-                void thread
-                  .processMessage({ role: "user", content: text + edits.text })
-                  .then(() => {
-                    const state = store.getState();
-                    // Text, a tool call or a tool's result: the model got it.
-                    const reached = replyBegan(state.messages.slice(before.length));
-                    // If another conversation is showing now, leave it alone.
-                    if (threadAtSend !== null && state.selectedThreadId !== threadAtSend) return;
-                    if (reached) settleArtifactEdits(detailedViews, edits);
-                    // Stop is the reader's choice, recorded per chat, so it isn't reported.
-                    const wasStopped = takeStopped(store);
-                    // A turn with no reply (failed, stopped, or an empty
-                    // answer) leaves the thread; the composer holds it for the
-                    // retry. A partial reply stays.
-                    if (!reached) thread.setMessages(before);
-                    setNoReplyAt(
-                      !reached && !state.threadError && !wasStopped ? before.length : null,
-                    );
-                    setPrompt(!reached ? text : "");
-                  });
-              }}
-            />
+              <PendingArtifactEdits />
+              <PromptBar
+                ref={composer}
+                placeholder="Write a message…"
+                value={prompt}
+                onValueChange={setPrompt}
+                disabled={thread.isRunning || thread.isLoadingMessages}
+                onStop={
+                  thread.isRunning
+                    ? () => {
+                        noteStopped(store);
+                        thread.cancelMessage();
+                      }
+                    : undefined
+                }
+                onSubmit={({ text }) => {
+                  // Edits the reader saved in an artifact go with this message,
+                  // and stay pending until it is delivered.
+                  const edits = peekArtifactEdits(detailedViews, store.getState().selectedThreadId);
+                  const before = store.getState().messages;
+                  const threadAtSend = store.getState().selectedThreadId;
+                  void thread
+                    .processMessage({ role: "user", content: text + edits.text })
+                    .then(() => {
+                      const state = store.getState();
+                      // Text, a tool call or a tool's result: the model got it.
+                      const reached = replyBegan(state.messages.slice(before.length));
+                      // If another conversation is showing now, leave it alone.
+                      if (threadAtSend !== null && state.selectedThreadId !== threadAtSend) return;
+                      if (reached) settleArtifactEdits(detailedViews, edits);
+                      // Stop is the reader's choice, recorded per chat, so it isn't reported.
+                      const wasStopped = takeStopped(store);
+                      // A turn with no reply (failed, stopped, or an empty
+                      // answer) leaves the thread; the composer holds it for the
+                      // retry. A partial reply stays.
+                      if (!reached) thread.setMessages(before);
+                      setNoReplyAt(
+                        !reached && !state.threadError && !wasStopped ? before.length : null,
+                      );
+                      setPrompt(!reached ? text : "");
+                    });
+                }}
+              />
             </div>
           }
         >
@@ -613,7 +687,12 @@ function Conversation({
                 key={message.id}
                 role={message.role === "user" ? "user" : "assistant"}
                 author={message.role === "user" ? "You" : "Assistant"}
-                hideAuthor
+                hideAuthor={Boolean(renderMessage)}
+                avatar={
+                  <span className="grid size-full place-items-center bg-[var(--hui-accent-3)] text-[var(--hui-accent-11)]">
+                    <PanelsTopLeft />
+                  </span>
+                }
               >
                 {renderMessage ? (
                   renderMessage(message)
@@ -630,21 +709,21 @@ function Conversation({
               </ChatMessage>
             ))}
         </ChatThread>
-        {thread.isRunning && <LoadingState label="Generating response" />}
+        {thread.isRunning && <div className="px-4 pb-3"><LoadingState label="Generating response" /></div>}
         {noReply && (
-          <p role="status" className="text-sm text-muted-foreground">
-            No reply came back. Your message is in the box below; try sending it again.
+          <p role="status" className="m-0 px-4 pb-3 [font-size:13px] [letter-spacing:-0.006em] [line-height:18px] text-[var(--hui-color-foreground-base-secondary)]">
+            No reply came back. Your draft is ready to send again.
           </p>
         )}
         {thread.threadError && (
-          <p role="alert" className="text-sm text-destructive">
-            The response failed.{prompt.trim() ? " Your message is in the box below; try sending it again." : ""}
+          <p role="alert" className="m-0 px-4 pb-3 [font-size:13px] [letter-spacing:-0.006em] [line-height:18px] text-[var(--hui-color-foreground-danger-primary)]">
+            The response failed.{prompt.trim() ? " Your draft is ready to send again." : ""}
           </p>
         )}
       </div>
       {/* Narrow, the panel covers the chat (a modal); wide, it sits beside it. */}
       {detailPanel ?? (
-        <ArtifactPortalTarget className="fixed inset-0 z-50 flex bg-[var(--hui-color-background-base-primary)] p-3 @3xl:static @3xl:z-auto @3xl:w-[min(40rem,45%)] @3xl:shrink-0 @3xl:bg-transparent @3xl:p-0" />
+        <ArtifactPortalTarget className="fixed inset-0 z-[var(--hui-z-index-portal)] flex bg-[var(--hui-color-background-base-primary)] p-2 sm:p-3 @3xl:static @3xl:z-auto @3xl:w-[min(40rem,45%)] @3xl:shrink-0 @3xl:bg-transparent @3xl:p-0" />
       )}
     </div>
   );

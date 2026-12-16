@@ -9,7 +9,7 @@ import { StreamingText, useSmoothStream } from "@/registry/honest-ai/ai/streamin
 const sampleReply = `Rounding each row **before** the sum is what causes the drift. Three rows of 0.336 show it:
 
 | Approach | Total |
-| --- | --- |
+| --- | ---: |
 | Round each row, then sum | 1.02 |
 | Sum, then round once | 1.01 |
 
@@ -53,7 +53,7 @@ export default function MarkdownDemo() {
   }, [chunkCount, hasAllChunks])
 
   return (
-    <div className="w-full max-w-lg min-w-0">
+    <div className="w-full max-w-xl min-w-0">
       <StreamingText
         status={isComplete ? "complete" : "streaming"}
         // Paced text changes many times a second, which is too much to announce.

@@ -4,7 +4,7 @@ import * as React from "react"
 
 import { ThinkingState, ThinkingStep } from "@/registry/honest-ai/ai/thinking-state"
 import { Button } from "@/registry/default/ui/button"
-import { RefreshRounded as RefreshIcon } from "honestui/icons"
+import { Orbit, RefreshRounded as RefreshIcon } from "honestui/icons"
 
 // Sample trace.
 const sampleSteps = [
@@ -35,6 +35,7 @@ export default function ThinkingStateDemo() {
   return (
     <div className="flex w-full max-w-[32rem] min-w-0 flex-col items-start gap-[var(--hui-space-6)]">
       <ThinkingState
+        icon={<Orbit className="text-[var(--hui-accent-11)]" />}
         status={isRunning ? "running" : "done"}
         label={isRunning ? "Thinking" : `Finished ${sampleSteps.length} steps`}
       >

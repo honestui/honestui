@@ -1110,3 +1110,43 @@ test("chosen rows stay with their conversation across a chat switch, and only th
   await expect.poll(() => bodies.length).toBe(3);
   expect(bodies[2]).toContain("| Lima | 10,883,000 |");
 });
+
+test("prompt ideas stay editable and a local copy of a reply cannot send to the conversation", async ({ page }) => {
+  const program = [
+    "root = Stack([actions])",
+    'actions = Buttons([Button("Review bill", @ToAssistant("Check the calculation"), "primary")])',
+  ].join("\n");
+  await mockOllama(page, ["Here’s the bill.", "```honestai", program, "```"].join("\n"));
+  let requests = 0;
+  page.on("request", (request) => {
+    if (request.url() === `${OLLAMA}/api/chat` && request.method() === "POST") requests++;
+  });
+  await page.goto("/docs/ai/generative/playground");
+  const prompt = page.getByRole("textbox", { name: "Prompt", exact: true });
+  await page.getByRole("button", { name: "Prompt ideas" }).click();
+  const dialog = page.getByRole("dialog");
+  await dialog.getByRole("tab", { name: "Calculate" }).click();
+  await dialog.getByText(/Split a \$184/).click();
+  await expect(prompt).toBeFocused();
+  await expect(prompt).toHaveValue(/between 4 people/);
+  expect(requests).toBe(0);
+  await prompt.press("Enter");
+
+  const review = page.getByRole("button", { name: "Review bill", exact: true });
+  await expect(review).toBeVisible();
+  await page.getByRole("button", { name: "View source" }).click();
+  await expect(dialog.locator("code")).toHaveText(program);
+  await dialog.getByRole("button", { name: "Edit Honest AI Lang locally" }).click();
+  const source = dialog.getByRole("textbox", { name: "Honest AI Lang source" });
+  await expect(source).toBeFocused();
+  await source.fill(program.replace("Review bill", "Check tip"));
+  await dialog.getByRole("button", { name: "Check tip" }).click();
+  await expect(dialog.getByRole("region", { name: "Local action data" })).toContainText("Check the calculation");
+  await dialog.getByRole("button", { name: "Original source" }).click();
+  await expect(dialog.locator("code")).toHaveText(program);
+  await expect(dialog.getByRole("button", { name: "Edit Honest AI Lang locally" })).toBeFocused();
+  await page.keyboard.press("Escape");
+  await expect(review).toBeVisible();
+  await expect(prompt).toHaveValue("");
+  expect(requests).toBe(1);
+});

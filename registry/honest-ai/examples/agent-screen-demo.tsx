@@ -7,26 +7,26 @@ import { Button } from "@/registry/default/ui/button"
 
 /** No agent is connected. The capture is a saved sample screenshot. */
 export default function AgentScreenDemo() {
-  const [note, setNote] = React.useState("")
+  const [inControl, setInControl] = React.useState(false)
 
   return (
-    <div className="flex w-full max-w-[40rem] min-w-0 flex-col gap-[var(--hui-space-3)]">
+    <div className="w-full max-w-[40rem] min-w-0">
       <AgentScreen
         title="Research agent's screen"
         src="/examples/crm-client-workspace.png"
-        alt="A CRM workspace with a client list on the left and one client's details on the right."
+        alt="A CRM workspace with Brightwell Studio selected. Its client profile shows a $96,500 annual value and an April 13 renewal."
+        labels={{ live: inControl ? "You have control" : "Live" }}
         actions={
-          <Button variant="secondary" size="sm" onClick={() => setNote("Take over was pressed.")}>
-            Take over
-          </Button>
+          <>
+            <span role="status" className="text-[var(--hui-color-foreground-base-secondary)] [font-size:13px] [letter-spacing:-0.006em] [line-height:18px]">
+              {inControl && "You have control"}
+            </span>
+            <Button variant="secondary" size="sm" onClick={() => setInControl((current) => !current)}>
+              {inControl ? "Hand back" : "Take over"}
+            </Button>
+          </>
         }
       />
-      <p
-        role="status"
-        className="m-0 min-h-[18px] px-[var(--hui-space-1)] text-[var(--hui-color-foreground-base-secondary)] [font-size:var(--hui-font-size-small)]"
-      >
-        {note}
-      </p>
     </div>
   )
 }

@@ -8,19 +8,21 @@ import {
   ScatterChart,
   type ChartConfig,
 } from "honestui/charts";
+import { ChartArea, ChartColumn, ChartLine, ChevronDown } from "honestui/icons";
+import { Button } from "@/registry/default/ui/button";
+import {
+  Menu,
+  MenuPopup,
+  MenuRadioGroup,
+  MenuRadioItem,
+  MenuTrigger,
+} from "@/registry/default/ui/menu";
 import { useIsQueryLoading, useIsStreaming } from "../runtime/react";
 import { cn } from "@/lib/utils";
 import { BlockActions, chartPng } from "./block-actions";
 import { ChartDataTable } from "./chart-data";
-import { InsideCardContext, array, groupDigits, looksLikeYears, nodeProps, text, type Props } from "./shared";
+import { InsideCardContext, array, generatedFrame, generatedTitle, groupDigits, looksLikeYears, nodeProps, seriesColors as colors, text, type Props } from "./shared";
 import { SpecializedChart } from "./specialized-chart";
-const colors = [
-  "var(--chart-1)",
-  "var(--chart-2)",
-  "var(--chart-3)",
-  "var(--chart-4)",
-  "var(--chart-5)",
-];
 /** The names of a chart's series ("DAU, MAU"), or empty. */
 function seriesNames(props: Props) {
   return [...array(props.series), ...array(props.datasets)]
@@ -63,6 +65,12 @@ function chartCaption(props: Props) {
   return seriesNames(props).length === 1 ? chartName(props) : "";
 }
 
+const views = [
+  { name: "BarChart", label: "Bars", icon: ChartColumn },
+  { name: "LineChart", label: "Line", icon: ChartLine },
+  { name: "AreaChart", label: "Area", icon: ChartArea },
+];
+
 /**
  * A chart in a reply, framed like the other generated blocks and captioned
  * with what it measures. Inside a Card the Card is the frame.
@@ -75,11 +83,23 @@ export function GeneratedChart({ name, props }: { name: string; props: Props }) 
   const accessibleName = chartName(props);
   const { ref: measure, value: chartWidth } = useWidth();
   const plot = React.useRef<HTMLDivElement>(null);
+  const [choice, setChoice] = React.useState<{ from: string; to: string } | null>(null);
   // No categories yet (a reply mid-stream, or a calculator range that is empty
   // while its inputs are incomplete): an empty plot frame says nothing.
   if (name !== "ScatterChart" && array(props.labels).length === 0 && !loading)
     return null;
   const categories = array(props.labels).length;
+  // Only like-for-like views. Reinterpreting a stack as independent series
+  // changes the meaning of its totals. Leave the program and the CSV alone.
+  const canSwitch =
+    views.some((view) => view.name === name) &&
+    props.variant !== "stacked" &&
+    categories > 1 &&
+    array(props.series).length > 0;
+  const view = canSwitch
+    ? views.find((item) => item.name === (choice?.from === name ? choice.to : name))
+    : undefined;
+  const display = view?.name ?? name;
   // Upright bars drop category labels once they no longer fit beneath them.
   // On a narrow reply the bars lie down, so every category keeps its label.
   // Long labels (about 6.5px a character at 11px) drop out the same way when
@@ -87,12 +107,12 @@ export function GeneratedChart({ name, props }: { name: string; props: Props }) 
   const longest = Math.max(0, ...array(props.labels).map((label) => text(label).length));
   const slot = (chartWidth - 56) / Math.max(categories, 1);
   const sideways =
-    name === "BarChart" &&
+    display === "BarChart" &&
     chartWidth > 0 &&
     ((chartWidth < 32 * 16 && categories > 4) || longest * 6.5 + 12 > slot);
   const table = chartTable(name, props);
   const missingAxis = name === "ScatterChart" ? unlabeledAxes(props) : "";
-  const plotName = sideways ? "HorizontalBarChart" : name;
+  const plotName = sideways ? "HorizontalBarChart" : display;
   // Bars lying down take their height from their rows (36px each, plus the
   // value axis and any legend), so a few categories never make thick slabs.
   const byRows = plotName === "HorizontalBarChart";
@@ -101,44 +121,56 @@ export function GeneratedChart({ name, props }: { name: string; props: Props }) 
     <figure
       ref={measure}
       data-slot="generated-chart"
+      data-view={plotName}
       className={cn(
-        "m-0 grid min-w-0 gap-3",
-        !inCard &&
-          "rounded-[var(--hui-radius-4)] border border-[var(--hui-color-border-base-primary)] p-4",
+        "@container/figure m-0 grid min-w-0 gap-3",
+        view && "grid-cols-[minmax(0,1fr)_auto]",
+        !inCard && cn(generatedFrame, "px-4 pt-4 pb-2"),
       )}
     >
-      <div className="flex min-h-8 items-center justify-between gap-3">
-        {caption ? (
-          <figcaption className="m-0 min-w-0 text-sm font-medium text-[var(--hui-color-foreground-base-primary)]">
-            {caption}
-          </figcaption>
-        ) : (
-          <span />
-        )}
-        {/* A chart still arriving has no final data or image to copy yet. */}
-        {!streaming && (
-          <BlockActions
-            label={accessibleName}
-            rows={
-              table
-                ? () => {
-                    const raw = chartTable(name, props, false)!;
-                    return [raw.columns, ...raw.rows];
-                  }
-                : undefined
-            }
-            png={() => (plot.current ? chartPng(plot.current, accessibleName) : Promise.resolve(null))}
-            expanded={
-              <div className="h-[min(60vh,32rem)]">
-                <ChartBody name={plotName} props={props} label={accessibleName} fill />
-              </div>
-            }
-          />
-        )}
-      </div>
+      {caption && <figcaption className={cn(generatedTitle, "self-center")}>{caption}</figcaption>}
+      {view && (
+        <div className="col-start-2 row-start-1 -me-1 -my-1 self-center justify-self-end">
+          <Menu>
+            <MenuTrigger
+              disabled={streaming || loading}
+              aria-label={`Chart type${accessibleName ? ` for ${accessibleName}` : ""}, ${view.label}`}
+              render={
+                <Button
+                  size="sm"
+                  variant="ghost"
+                  className="h-8 gap-1.5 px-2 text-[13px] text-[var(--hui-color-foreground-base-secondary)] [&_svg]:size-4"
+                />
+              }
+            >
+              <view.icon aria-hidden="true" />
+              <span className="@max-[18rem]/figure:hidden">{view.label}</span>
+              <ChevronDown className="size-3.5!" aria-hidden="true" />
+            </MenuTrigger>
+            <MenuPopup align="end" data-hui-ai="" className="min-w-36">
+              <MenuRadioGroup value={view.name} onValueChange={(value) => setChoice({ from: name, to: String(value) })}>
+                {views.map((item) => (
+                  <MenuRadioItem key={item.name} value={item.name} closeOnClick>
+                    <span className="flex items-center gap-2">
+                      <item.icon aria-hidden="true" className="size-4 text-muted-foreground" />
+                      {item.label}
+                    </span>
+                  </MenuRadioItem>
+                ))}
+              </MenuRadioGroup>
+            </MenuPopup>
+          </Menu>
+        </div>
+      )}
       {/* A scatter's points mean nothing without its axes; say what is missing. */}
       {missingAxis && <p className="m-0 text-[13px] text-muted-foreground">{missingAxis}</p>}
-      <div ref={plot} style={byRows ? { height: rowsHeight } : undefined}>
+      {/* The canvas keeps its previous width for a frame when this column shrinks.
+          Contain that paint but leave room for the keyboard focus outline. */}
+      <div
+        ref={plot}
+        className="col-span-full min-w-0 overflow-clip [overflow-clip-margin:6px]"
+        style={byRows ? { height: rowsHeight } : undefined}
+      >
         <ChartBody
           name={plotName}
           props={props}
@@ -147,7 +179,33 @@ export function GeneratedChart({ name, props }: { name: string; props: Props }) 
           width={chartWidth}
         />
       </div>
-      {table && <ChartDataTable label={accessibleName} columns={table.columns} rows={table.rows} />}
+      {/* Keep export actions with the underlying figures, away from the plot. */}
+      {(table || !streaming) && (
+        <div className="@container/export relative col-span-full min-w-0 min-h-10 border-t border-[var(--hui-color-border-base-primary)] pt-2 pointer-coarse:min-h-12">
+          {table && <ChartDataTable label={accessibleName} columns={table.columns} rows={table.rows} />}
+          {!streaming && (
+            <div className="flex min-h-8 items-center pointer-coarse:min-h-10 @min-[14rem]/export:absolute @min-[14rem]/export:end-0 @min-[14rem]/export:top-2">
+              <BlockActions
+                label={accessibleName}
+                rows={
+                  table
+                    ? () => {
+                        const raw = chartTable(name, props, false)!;
+                        return [raw.columns, ...raw.rows];
+                      }
+                    : undefined
+                }
+                png={() => (plot.current ? chartPng(plot.current, accessibleName) : Promise.resolve(null))}
+                expanded={
+                  <div data-slot="generated-chart" className="h-[min(60vh,32rem)]">
+                    <ChartBody name={plotName} props={props} label={accessibleName} fill />
+                  </div>
+                }
+              />
+            </div>
+          )}
+        </div>
+      )}
     </figure>
   );
 }
@@ -327,7 +385,7 @@ function ChartBody({
     data,
     config,
     xDataKey: "label",
-    className: fill ? "h-full w-full" : "h-64 w-full",
+    className: fill ? "h-full w-full" : width > 0 && width < 390 ? "h-52 w-full" : "h-60 w-full",
     isLoading: loading,
     animation: false,
     // Screen readers hear what is measured, not the component's name: the

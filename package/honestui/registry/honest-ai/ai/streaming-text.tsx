@@ -7,7 +7,6 @@ import {
   ChevronDown as ChevronDownIcon,
   CircleAlert as CircleAlertIcon,
   Copy as CopyIcon,
-  CornerDownRight as CornerDownRightIcon,
   Globe as GlobeIcon,
   RotateCcw as RotateCcwIcon,
   ThumbsDown as ThumbsDownIcon,
@@ -55,7 +54,7 @@ export const defaultStreamingTextLabels: StreamingTextLabels = {
 const COPIED_MILLISECONDS = 1600
 
 const smallText =
-  "[font-size:var(--hui-font-size-small)] [letter-spacing:var(--hui-letter-spacing-small)] [line-height:var(--hui-line-height-small)]"
+  "[font-size:13px] [letter-spacing:-0.006em] [line-height:18px]"
 
 const interactive =
   "outline-none motion-safe:[transition:var(--hui-transition-interactive)] hover:bg-[var(--hui-color-background-base-primary-hover)] focus-visible:[outline:var(--hui-focus-ring)]"
@@ -63,7 +62,7 @@ const interactive =
 // `prose`, from prose.css, styles the output of a Markdown renderer, so a
 // reply needs no wrapper of its own. A Markdown component draws the caret
 // itself, at the end of its last line.
-const contentStyles = "honest-prose [&:has([data-slot=markdown])>[data-slot=streaming-text-caret]]:hidden"
+const contentStyles = "honest-prose [--prose-size:15px] [--prose-flow:14px] [--prose-heading:1.22em] [&:has([data-slot=markdown])>[data-slot=streaming-text-caret]]:hidden"
 
 const DEFAULT_CHARACTERS_PER_SECOND = 110
 
@@ -144,7 +143,7 @@ function ActionButton({
             className={cn(
               buttonVariants({ variant: "ghost", size: "icon-sm" }),
               // The spring handles the press, so the CSS press scale is turned off.
-              "active:scale-100! aria-pressed:bg-[var(--hui-color-background-neutral-secondary)]",
+              "size-8 rounded-[var(--hui-radius-2)] text-[var(--hui-color-foreground-base-secondary)] active:scale-100! aria-pressed:text-[var(--hui-color-foreground-base-primary)] [&_svg]:size-4 aria-pressed:bg-[var(--hui-color-background-neutral-secondary)]",
               className
             )}
           />
@@ -264,7 +263,7 @@ function StreamingText({
       data-slot="streaming-text"
       data-status={status}
       aria-busy={isStreaming}
-      className={cn("flex w-full min-w-0 flex-col gap-[var(--hui-space-3)]", className)}
+      className={cn("flex w-full min-w-0 flex-col gap-2.5", className)}
       {...props}
     >
       <div
@@ -277,7 +276,7 @@ function StreamingText({
           <span
             aria-hidden="true"
             data-slot="streaming-text-caret"
-            className="ms-0.5 inline-block h-[1em] w-[3px] translate-y-[0.15em] rounded-full bg-[var(--hui-accent-10)] "
+            className="ms-0.5 inline-block h-[1em] w-0.5 translate-y-[0.15em] rounded-full bg-[var(--hui-accent-10)] "
           />
         )}
       </div>
@@ -311,7 +310,7 @@ function StreamingText({
             transition={{ duration: shouldReduceMotion ? 0.12 : 0.22, ease: EASE_OUT }}
             className={smallText}
           >
-            <div className="flex min-w-0 flex-wrap items-center gap-[var(--hui-space-1)]">
+            <div className="-ms-2 flex min-w-0 flex-wrap items-center gap-1">
               {canCopy && (
                 <ActionButton label={labels.copy} onClick={() => void copy()}>
                   {/* The two icons trade places, so the change reads as a result of the press. */}
@@ -361,11 +360,11 @@ function StreamingText({
                   aria-controls={sourcesId}
                   onClick={toggleSources}
                   className={cn(
-                    "ms-[var(--hui-space-1)] inline-flex cursor-pointer items-center gap-[var(--hui-space-2)] rounded-[var(--hui-radius-2)] border-0 bg-transparent px-[var(--hui-space-2)] py-[var(--hui-space-2)] text-[var(--hui-color-foreground-base-secondary)]",
+                    "ms-1 inline-flex min-h-8 cursor-pointer items-center gap-1.5 rounded-full border border-[var(--hui-color-border-base-secondary)] bg-[var(--hui-color-background-panel,var(--hui-color-background-base-primary))] px-2.5 py-1 text-[var(--hui-color-foreground-base-primary)] [font-weight:var(--hui-font-weight-medium)] aria-expanded:bg-[var(--hui-color-background-base-secondary)]",
                     interactive
                   )}
                 >
-                  <GlobeIcon aria-hidden="true" className="size-3.5 shrink-0" />
+                  <GlobeIcon aria-hidden="true" className="size-4 shrink-0 text-[var(--hui-color-foreground-base-secondary)]" />
                   {labels.sources(sources.length)}
                   <motion.span
                     aria-hidden="true"
@@ -374,7 +373,7 @@ function StreamingText({
                     transition={shouldReduceMotion ? { duration: 0 } : SPRING_SWAP}
                     className="flex"
                   >
-                    <ChevronDownIcon className="size-3.5 shrink-0" />
+                    <ChevronDownIcon className="size-3.5 shrink-0 text-[var(--hui-color-foreground-base-secondary)]" />
                   </motion.span>
                 </button>
               )}
@@ -400,7 +399,7 @@ function StreamingText({
                       <ul
                         role="list"
                         data-slot="streaming-text-sources"
-                        className="m-0 mt-[var(--hui-space-3)] flex list-none flex-col divide-y-[0.5px] divide-[var(--hui-color-border-base-primary)] overflow-hidden rounded-[var(--hui-radius-3)] border-[0.5px] border-[var(--hui-color-border-base-secondary)] bg-[var(--hui-color-background-panel,var(--hui-color-background-base-primary))] p-0 shadow-[var(--hui-shadow-feather)]"
+                        className="m-0 mt-3 flex list-none flex-col divide-y divide-[var(--hui-color-border-base-primary)] overflow-hidden p-0 rounded-[var(--hui-radius-4)] border border-[var(--hui-color-border-base-secondary)] bg-[var(--hui-color-background-panel,var(--hui-color-background-base-primary))] shadow-[var(--hui-shadow-feather)]"
                       >
                         {sources.map((source, index) => (
                           <motion.li
@@ -413,22 +412,25 @@ function StreamingText({
                             <a
                               href={source.href}
                               className={cn(
-                                "flex min-h-10 min-w-0 items-center gap-[var(--hui-space-3)] px-[var(--hui-space-4)] py-[var(--hui-space-2)] text-[var(--hui-color-foreground-base-primary)] no-underline!",
+                                "flex min-h-12 min-w-0 items-center gap-2.5 px-3.5 py-2 text-[var(--hui-color-foreground-base-primary)] no-underline! [font-size:var(--hui-font-size-regular)] [line-height:var(--hui-line-height-regular)]",
                                 interactive,
                                 "rounded-none hover:bg-[var(--hui-color-background-neutral-primary)]"
                               )}
                             >
-                              <span className="min-w-0 truncate" title={source.title}>
+                              <span aria-hidden="true" className="shrink-0 text-[var(--hui-color-foreground-base-secondary)] tabular-nums [font-size:var(--hui-font-size-small)] [line-height:18px]">
+                                {index + 1}
+                              </span>
+                              <span className="line-clamp-2 min-w-0 text-pretty [overflow-wrap:anywhere]" title={source.title}>
                                 {source.title}
                               </span>
                               {source.domain && (
-                                <span className={cn("ms-auto shrink-0 text-[var(--hui-color-foreground-base-secondary)]", smallText)}>
+                                <span className={cn("ms-auto max-w-[35%] shrink-0 truncate text-[var(--hui-color-foreground-base-secondary)]", smallText)}>
                                   {source.domain}
                                 </span>
                               )}
                               <ArrowUpRightIcon
                                 aria-hidden="true"
-                                className="size-3.5 shrink-0 text-[var(--hui-color-foreground-base-tertiary)]"
+                                className="size-4 shrink-0 text-[var(--hui-color-foreground-base-tertiary)]"
                               />
                             </a>
                           </motion.li>
@@ -459,7 +461,7 @@ function StreamingCitation({ className, children, ...props }: StreamingCitationP
       className={cn(
         // The source chip shared with Context Cards and Thinking State, kept to
         // the line height so a citation does not push the lines of text apart.
-        "mx-0.5 inline-flex max-w-full items-center [overflow-wrap:anywhere] gap-[var(--hui-space-1)] rounded-[var(--hui-radius-2)] bg-[var(--hui-accent-3)] px-[var(--hui-space-2)] align-baseline text-[var(--hui-color-foreground-base-primary)] no-underline! outline-none motion-safe:[transition:var(--hui-transition-interactive)] [font-size:var(--hui-font-size-small)] [letter-spacing:var(--hui-letter-spacing-small)] [line-height:var(--hui-line-height-small)] hover:bg-[var(--hui-color-background-neutral-secondary-hover)] focus-visible:[outline:var(--hui-focus-ring)]",
+        "mx-0.5 inline-flex max-w-full items-center [overflow-wrap:anywhere] gap-[var(--hui-space-1)] rounded-[var(--hui-radius-2)] bg-[var(--hui-neutral-3)] px-1.5 align-baseline text-[var(--hui-color-foreground-base-secondary)] no-underline! outline-none motion-safe:[transition:var(--hui-transition-interactive)] [font-size:var(--hui-font-size-small)] [letter-spacing:var(--hui-letter-spacing-small)] [line-height:var(--hui-line-height-small)] hover:bg-[var(--hui-neutral-4)] hover:text-[var(--hui-color-foreground-base-primary)] focus-visible:[outline:var(--hui-focus-ring)]",
         className
       )}
       {...props}
@@ -496,14 +498,14 @@ function StreamingFollowUps({
     <div data-slot="streaming-follow-ups" className={cn("min-w-0", smallText, className)} {...props}>
       <p
         id={headingId}
-        className="m-0 text-[var(--hui-color-foreground-base-secondary)] [font-weight:var(--hui-font-weight-medium)]"
+        className="m-0 text-[var(--hui-color-foreground-base-primary)] [font-weight:var(--hui-font-weight-semibold)] [font-size:var(--hui-font-size-regular)] [letter-spacing:var(--hui-letter-spacing-regular)]"
       >
         {label}
       </p>
       <ul
         role="list"
         aria-labelledby={headingId}
-        className="m-0 mt-[var(--hui-space-2)] flex list-none flex-col divide-y-[0.5px] divide-[var(--hui-color-border-base-primary)] border-t-[0.5px] border-[var(--hui-color-border-base-primary)] p-0"
+        className="m-0 mt-2 flex list-none flex-col divide-y divide-[var(--hui-color-border-base-primary)] border-t border-[var(--hui-color-border-base-primary)] p-0"
       >
         {prompts.map((prompt) => (
           <li key={prompt}>
@@ -511,16 +513,16 @@ function StreamingFollowUps({
               type="button"
               onClick={() => onSelect(prompt)}
               className={cn(
-                "group/follow-up flex min-h-11 w-full cursor-pointer items-center gap-[var(--hui-space-3)] rounded-none border-0 bg-transparent px-0 py-[var(--hui-space-2)] text-start text-[var(--hui-color-foreground-base-secondary)] [font-size:var(--hui-font-size-regular)] [line-height:var(--hui-line-height-regular)] hover:text-[var(--hui-color-foreground-base-primary)]",
+                "group/follow-up flex min-h-12 w-full cursor-pointer items-center gap-3 rounded-none border-0 bg-transparent px-0 py-2.5 text-start text-[var(--hui-color-foreground-base-primary)] [font-size:var(--hui-font-size-regular)] [letter-spacing:var(--hui-letter-spacing-regular)] [line-height:var(--hui-line-height-regular)] hover:text-[var(--hui-accent-11)]",
                 interactive,
                 "hover:bg-transparent"
               )}
             >
-              <CornerDownRightIcon
+              <span className="min-w-0 text-pretty [overflow-wrap:anywhere]">{prompt}</span>
+              <ArrowUpRightIcon
                 aria-hidden="true"
-                className="size-3.5 shrink-0 text-[var(--hui-color-foreground-base-tertiary)]"
+                className="ms-auto size-[17px] shrink-0 text-[var(--hui-color-foreground-base-secondary)] group-hover/follow-up:text-current"
               />
-              <span className="min-w-0 [overflow-wrap:anywhere]">{prompt}</span>
             </button>
           </li>
         ))}

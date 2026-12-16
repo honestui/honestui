@@ -26,7 +26,7 @@ export default function MessageUsageVariants() {
         <li key={row.label} className="flex min-w-0 flex-wrap items-center justify-between gap-x-[var(--hui-space-4)]">
           <span>{row.label}</span>
           <MessageUsage
-            className="-me-[var(--hui-space-2)]"
+            className="ms-auto"
             usage={usage}
             cost={row.cost}
             pricing={row.pricing}

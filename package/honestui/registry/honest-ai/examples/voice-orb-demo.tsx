@@ -29,14 +29,15 @@ export default function VoiceOrbDemo() {
   const outputLevel = React.useCallback(() => sampleVoice(performance.now() / 1000 + 3, 1.25), [])
 
   return (
-    <div className="flex w-full max-w-[22rem] flex-col items-center gap-[var(--hui-space-6)]">
-      <VoiceOrb state={state} inputLevel={inputLevel} outputLevel={outputLevel} size={148} accent="var(--hui-color-foreground-accent-primary)" />
-      <div role="group" aria-label="Orb state" className="flex flex-wrap justify-center gap-0.5 rounded-[var(--hui-radius-3)] border-[0.5px] border-[var(--hui-color-border-base-primary)] bg-[var(--hui-color-background-base-secondary)] p-1">
+    <div className="flex w-full max-w-[23rem] flex-col items-center gap-[var(--hui-space-7)] py-[var(--hui-space-3)]">
+      <VoiceOrb state={state} inputLevel={inputLevel} outputLevel={outputLevel} size={192} accent="var(--hui-color-foreground-accent-primary)" />
+      <div role="group" aria-label="Orb state" className="flex flex-wrap justify-center gap-0.5 rounded-full bg-[var(--hui-neutral-3)] p-1 max-[375px]:grid max-[375px]:grid-cols-2 max-[375px]:rounded-[var(--hui-radius-4)]">
         {states.map((option) => (
           <Button
             key={option.value}
             size="sm"
-            variant={state === option.value ? "secondary" : "ghost"}
+            className="min-h-8 rounded-full px-2.5 [font-size:13px]"
+            variant={state === option.value ? "outline" : "ghost"}
             aria-pressed={state === option.value}
             onClick={() => setState(option.value)}
           >

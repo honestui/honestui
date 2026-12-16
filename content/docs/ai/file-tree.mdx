@@ -2,7 +2,7 @@
 title: File Tree
 metaTitle: React File Tree with Change Markers and Keyboard Navigation
 description: Show a project's folders and files, with the files an agent added, changed, or deleted marked.
-lastModified: "2026-11-26"
+lastModified: "2026-12-16"
 ---
 
 <ComponentPreview name="file-tree-demo" previewClassName="h-auto min-h-[380px]" />
@@ -112,6 +112,7 @@ Accepts native div props beyond those listed.
 | --- | --- | --- | --- |
 | `nodes` | `FileTreeNode[]` | Required | The top-level folders and files. |
 | `title` | ReactNode | None | A heading that also names the tree. |
+| `headerActions` | ReactNode | None | Controls beside the heading, such as a button to collapse every folder. |
 | `expanded` | `string[]` | None | The ids of open folders, controlled. |
 | `defaultExpanded` | `string[]` | `[]` | The folders open at first. |
 | `onExpandedChange` | `(expanded: string[]) => void` | None | Runs when a folder opens or closes. |

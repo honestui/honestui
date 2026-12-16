@@ -6,6 +6,7 @@ export default function WebPreviewLoading() {
       <WebPreview
         url="http://localhost:5173/checkout"
         title="Checkout page preview"
+        showOpenInNewTab={false}
         srcDoc=""
         status="loading"
         labels={{ loading: "Building the checkout page" }}

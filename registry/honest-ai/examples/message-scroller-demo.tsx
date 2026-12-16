@@ -22,8 +22,8 @@ export default function MessageScrollerDemo() {
         label="Sample conversation"
         navigation="rail"
         viewportClassName="no-scrollbar"
-        className="h-96 rounded-[var(--hui-radius-4)] border-[0.5px] border-[var(--hui-color-border-base-primary)] bg-[var(--hui-color-background-base-primary)] shadow-[var(--hui-shadow-feather)]"
-        contentClassName="flex flex-col gap-[var(--hui-space-6)] p-[var(--hui-space-6)] pe-[var(--hui-space-10)]"
+        className="h-[26rem] rounded-[var(--hui-radius-5)] border border-[var(--hui-color-border-base-secondary)] bg-[var(--hui-color-background-base-primary)] shadow-[var(--hui-shadow-feather)]"
+        contentClassName="flex flex-col gap-[var(--hui-space-6)] ps-5 py-6 pe-3"
       >
         {messages.map((message, index) => (
           <ChatMessage

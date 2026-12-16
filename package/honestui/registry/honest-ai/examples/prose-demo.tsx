@@ -27,8 +27,8 @@ type NumericName = (typeof controls)[number]["name"] | typeof radiusControl.name
 type Values = Record<NumericName, number>
 
 const presets: Record<string, Values> = {
-  Chat: { "--prose-size": 14, "--prose-leading": 1.6, "--prose-flow": 12, "--prose-width": 60, "--prose-heading": 1.15, "--prose-tracking": 0, "--prose-radius": 6 },
-  Document: { "--prose-size": 16, "--prose-leading": 1.7, "--prose-flow": 18, "--prose-width": 68, "--prose-heading": 1.5, "--prose-tracking": 0, "--prose-radius": 6 },
+  Chat: { "--prose-size": 14, "--prose-leading": 1.6, "--prose-flow": 12, "--prose-width": 60, "--prose-heading": 1.35, "--prose-tracking": -0.01, "--prose-radius": 6 },
+  Document: { "--prose-size": 16, "--prose-leading": 1.7, "--prose-flow": 18, "--prose-width": 68, "--prose-heading": 1.5, "--prose-tracking": -0.01, "--prose-radius": 6 },
   Compact: { "--prose-size": 13, "--prose-leading": 1.45, "--prose-flow": 8, "--prose-width": 52, "--prose-heading": 1.15, "--prose-tracking": 0, "--prose-radius": 2 },
 }
 
@@ -116,8 +116,8 @@ export default function ProseDemo() {
   return (
     <>
       {playgroundPortal && createPortal(
-        <fieldset className="m-0 min-w-0 rounded-[var(--hui-radius-3)] border border-[var(--hui-color-border-base-primary)] p-[var(--hui-space-5)] text-[var(--hui-color-foreground-base-primary)] [font-size:var(--hui-font-size-small)] [line-height:var(--hui-line-height-small)]">
-          <legend className="px-[var(--hui-space-2)] font-medium">Customize Prose</legend>
+        <fieldset data-hui-ai="" className="m-0 min-w-0 rounded-[var(--hui-radius-4)] border border-[var(--hui-color-border-base-secondary)] p-[var(--hui-space-5)] text-[var(--hui-color-foreground-base-primary)] [font-size:13px] [letter-spacing:-0.006em] [line-height:18px]">
+          <legend className="px-2 [font-size:13px] [letter-spacing:-0.006em] [line-height:18px] [font-weight:var(--hui-font-weight-semibold)]">Customize Prose</legend>
           <div className="mb-5 flex flex-wrap items-center gap-3">
             <label htmlFor={`${id}-preset`}>Preset</label>
             <Select value={currentPreset} onValueChange={(value) => { if (value && presets[value]) setValues(presets[value]); setCopyStatus("") }}>
@@ -185,30 +185,28 @@ export default function ProseDemo() {
         playgroundPortal
       )}
 
-      <div className="grid min-h-[440px] w-full min-w-0 place-items-center p-4 sm:p-6">
+      <div data-hui-ai="" className="grid min-h-[440px] w-full min-w-0 place-items-center p-4 sm:p-6">
         <article className={`${format === "css" ? "honest-prose" : proseTailwind} w-full min-w-0`} style={style} data-slot="prose-demo">
-          <h2>How Prose spaces text</h2>
+          <h2>Spacing in a streamed reply</h2>
           <p>
-            Every block takes its space from <code>--prose-flow</code>, as a margin above it.{" "}
-            <strong>Nothing</strong> is spaced from below
-            <sup><a href="#prose-demo-fn-1" id="prose-demo-fnref-1" data-footnote-ref aria-describedby="prose-demo-footnotes">1</a></sup>,
-            so a block that arrives later does not move the ones before it. The{" "}
-            <a href="#streaming">streaming notes</a> explain why.
+            Use <code className="inline-block">--prose-flow</code> to set the gap <strong>above each block</strong>
+            <sup><a href="#prose-demo-fn-1" id="prose-demo-fnref-1" data-footnote-ref aria-describedby="prose-demo-footnotes">1</a></sup>.
+            The <a href="#streaming">streaming notes</a> explain how this keeps earlier lines in place.
           </p>
           <ul>
-            <li>A heading sits closer to the block under it than to the one above.</li>
+            <li>Headings sit close to the text they introduce.</li>
             <li>
-              A list item is tighter than a paragraph.
+              Lists use less space between items.
               <ul>
-                <li>A nested list changes its marker.</li>
+                <li>Nested items get an extra indent.</li>
               </ul>
             </li>
           </ul>
-          <h3>Try it</h3>
+          <h3>Adjust the spacing</h3>
           <ol>
             <li>Choose a preset in the panel below.</li>
             <li>
-              Drag <strong>Block spacing</strong> and watch every gap follow it.
+              Drag <strong>Block spacing</strong> to change the gaps.
             </li>
             <li>
               Copy the settings, or select them and press <kbd>⌘</kbd> <kbd>C</kbd>.
@@ -216,16 +214,14 @@ export default function ProseDemo() {
           </ol>
           <ul className="contains-task-list">
             <li className="task-list-item">
-              <input type="checkbox" checked readOnly disabled aria-label="Done" /> Links stay underlined, so they
-              never depend on color.
+              <input type="checkbox" checked readOnly disabled aria-label="Done" /> Underline links so they are easy to spot.
             </li>
             <li className="task-list-item">
-              <input type="checkbox" readOnly disabled aria-label="Not done" /> Check contrast after changing
-              colors.
+              <input type="checkbox" readOnly disabled aria-label="Not done" /> Check contrast in both themes.
             </li>
           </ul>
           <blockquote>
-            <p>A quote is set in the muted color, behind a rule.</p>
+            <p>Try the Compact preset for a narrow chat sidebar.</p>
           </blockquote>
           <table>
             <thead>
@@ -250,19 +246,19 @@ export default function ProseDemo() {
             </tbody>
           </table>
           <hr />
-          <h2>Code that belongs in the document</h2>
-          <p>A renderer without its own code component gets one quiet panel:</p>
+          <h2>Code in a reply</h2>
+          <p>Prose gives plain code a single frame.</p>
           <pre>
             <code>{`.honest-prose {\n  --prose-flow: 12px;\n}`}</code>
           </pre>
-          <p>Honest Prose Syntax adds color and a toolbar:</p>
+          <p>Honest Prose Syntax adds highlighting and a copy button.</p>
           <ProseSyntaxDemo tailwind={format === "tailwind"} />
           <section data-footnotes>
             <h2 id="prose-demo-footnotes" className="sr-only">Footnotes</h2>
             <ol>
               <li id="prose-demo-fn-1">
                 <p>
-                  A heading’s closer spacing is set on the block under it, not on the heading.{" "}
+                  The block that follows a heading controls the gap between them.{" "}
                   <a href="#prose-demo-fnref-1" data-footnote-backref aria-label="Back to reference 1">↩</a>
                 </p>
               </li>

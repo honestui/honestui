@@ -282,6 +282,8 @@ test("generative query demo recovers without replacing its program", async ({ pa
   await page.locator('[data-component-preview="generative-query-demo"]').scrollIntoViewIfNeeded();
   const demo = page.locator('[data-slot="generative-query-demo"]');
   await expect(demo.getByText("Example orders", { exact: true })).toBeVisible();
+  await demo.getByRole("button", { name: "Jul–Dec" }).click();
+  await expect(demo.getByText("1,969 orders · Jul–Dec")).toBeVisible();
   // The card keeps an empty live region for its own buttons.
   await expect(demo.getByRole("status").filter({ hasText: /\S/ })).toHaveCount(0);
   await page.clock.install({ time: new Date(0) });
@@ -295,6 +297,7 @@ test("generative query demo recovers without replacing its program", async ({ pa
   await page.clock.runFor(500);
   await expect(demo.getByRole("alert")).toHaveCount(0);
   await expect(demo.getByText("Example orders", { exact: true })).toBeVisible();
+  await expect(demo.getByText("1,969 orders · Jul–Dec")).toBeVisible();
 });
 
 test("generative examples render custom Honest UI components and explain invalid source", async ({ page }) => {
@@ -303,6 +306,10 @@ test("generative examples render custom Honest UI components and explain invalid
   const custom = page.locator('[data-slot="generative-custom-demo"]');
   await expect(custom.getByText("Example shipment 1042")).toBeVisible();
   await expect(custom.locator('[data-slot="badge"]')).toHaveText("In transit");
+  await custom.getByRole("button", { name: "Next update" }).click();
+  await expect(custom.locator('[data-slot="badge"]')).toHaveText("Delivered");
+  await custom.getByRole("button", { name: "Start over" }).click();
+  await expect(custom.locator('[aria-current="step"]')).toHaveText("Preparing");
   await page.locator('[data-component-preview="generative-diagnostics-demo"]').scrollIntoViewIfNeeded();
   const diagnostics = page.locator('[data-slot="generative-diagnostics-demo"]');
   await diagnostics.getByRole("button", { name: "Break component name" }).click();

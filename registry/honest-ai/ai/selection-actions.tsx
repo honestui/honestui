@@ -44,11 +44,11 @@ const controlText =
   "[font-size:var(--hui-font-size-control)] [letter-spacing:var(--hui-letter-spacing-control)] [line-height:var(--hui-line-height-control)]"
 
 // Controls sit inside the frame padding, so their corners follow the frame's.
-const insetControl = "rounded-[var(--hui-radius-4)]"
+const insetControl = "rounded-[var(--hui-radius-2)]"
 
 // Both layers occupy the bar's single grid cell.
 const layer =
-  "col-start-1 row-start-1 flex min-w-0 flex-wrap items-center gap-[var(--hui-space-1)]"
+  "col-start-1 row-start-1 flex min-w-0 flex-wrap items-center gap-1"
 
 export type SelectionActionsProps = Omit<React.ComponentProps<"div">, "children"> & {
   /** One button each, such as Improve and Shorten. */
@@ -145,7 +145,7 @@ function SelectionActions({
       data-slot="selection-actions"
       data-status={status}
       className={cn(
-        "inline-grid w-fit max-w-full min-w-0 grid-cols-[minmax(0,1fr)] outline-none focus-visible:[outline:var(--hui-focus-ring)] rounded-[var(--hui-radius-5)] border-[0.5px] border-[var(--hui-color-border-overlay)] bg-[var(--hui-color-background-overlay)] p-[var(--hui-space-1)] text-[var(--hui-color-foreground-base-primary)] shadow-[var(--hui-shadow-overlay)]",
+        "inline-grid w-fit max-w-full min-w-0 grid-cols-[minmax(0,1fr)] rounded-[var(--hui-radius-4)] border border-[var(--hui-color-border-base-secondary)] bg-[var(--hui-color-background-overlay)] p-1.5 text-[var(--hui-color-foreground-base-primary)] shadow-[0_2px_3px_#00000006,0_6px_20px_#0000000a] outline-none focus-visible:[outline:var(--hui-focus-ring)]",
         controlText,
         className
       )}
@@ -157,24 +157,17 @@ function SelectionActions({
         className={cn(layer, !isIdle && "invisible")}
       >
         {actions.map((action) => (
-          <Button key={action.id} variant="ghost" size="sm" className={insetControl} onClick={() => onAction(action.id)}>
+          <Button key={action.id} variant="ghost" className={insetControl} onClick={() => onAction(action.id)}>
             {action.icon}
             {action.label}
           </Button>
         ))}
         {onPrompt && (
           <>
-            {actions.length > 0 && (
-              <span
-                aria-hidden="true"
-                className="mx-[var(--hui-space-1)] h-[var(--hui-space-6)] w-[length:var(--hui-border-width-surface)] shrink-0 self-center bg-[var(--hui-color-border-base-primary)] max-sm:hidden"
-              />
-            )}
-            {/* The field and Send never wrap apart; on small screens they take
-                their own row instead of trailing a divider. Inside the bar the
-                field is borderless, so the bar's own edge is the only outline. */}
+            {/* Keep the custom instruction and submit action on one line
+                even in a small panel on a large screen. */}
             <form
-              className="flex min-w-0 items-center gap-[var(--hui-space-2)] max-sm:basis-full"
+              className="flex min-w-0 flex-[1_1_13rem] items-center gap-1 rounded-[var(--hui-radius-2)] bg-[var(--hui-color-background-base-secondary)] pe-0.5"
               onSubmit={(event) => {
                 event.preventDefault()
                 if (trimmed === "") return
@@ -190,11 +183,11 @@ function SelectionActions({
                 aria-label={labels.prompt}
                 placeholder={labels.promptPlaceholder}
                 className={cn(
-                  "w-48 min-w-0 bg-transparent focus-within:bg-transparent max-sm:flex-1 [&_input]:placeholder:text-[var(--hui-color-foreground-base-secondary)]",
+                  "min-w-0 flex-1 bg-transparent focus-within:bg-transparent [&_input]:[font-size:max(var(--hui-entry-min-size,0px),var(--hui-font-size-regular))] [&_input]:placeholder:text-[var(--hui-color-foreground-base-secondary)]",
                   insetControl
                 )}
               />
-              <Button type="submit" size="icon-sm" className="rounded-full" disabled={trimmed === ""} aria-label={labels.send}>
+              <Button type="submit" size="icon-sm" className="rounded-[var(--hui-radius-2)]" disabled={trimmed === ""} aria-label={labels.send}>
                 <ArrowUpIcon aria-hidden="true" strokeWidth={2} />
               </Button>
             </form>
@@ -223,14 +216,14 @@ function SelectionActions({
 
         {status === "result" && (
           <>
-            <Button ref={keepRef} size="sm" className={insetControl} onClick={onKeep}>
+            <Button ref={keepRef} className={insetControl} onClick={onKeep}>
               {labels.keep}
             </Button>
-            <Button variant="secondary" size="sm" className={insetControl} onClick={onDiscard}>
+            <Button variant="secondary" className={insetControl} onClick={onDiscard}>
               {labels.discard}
             </Button>
             {onRetry && (
-              <Button variant="ghost" size="sm" className={insetControl} onClick={onRetry}>
+              <Button variant="ghost" className={insetControl} onClick={onRetry}>
                 {labels.retry}
               </Button>
             )}
@@ -241,7 +234,7 @@ function SelectionActions({
         {status === "error" && (
           <>
             {onRetry && (
-              <Button ref={retryRef} variant="secondary" size="sm" className={insetControl} onClick={onRetry}>
+              <Button ref={retryRef} variant="secondary" className={insetControl} onClick={onRetry}>
                 {labels.retry}
               </Button>
             )}

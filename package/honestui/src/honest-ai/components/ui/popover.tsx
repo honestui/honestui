@@ -16,15 +16,19 @@ function PopoverPopup({
   side = "bottom",
   align = "center",
   sideOffset = 4,
+  sticky,
   ...props
 }: PopoverPrimitive.Popup.Props & {
   side?: PopoverPrimitive.Positioner.Props["side"]
   align?: PopoverPrimitive.Positioner.Props["align"]
   sideOffset?: PopoverPrimitive.Positioner.Props["sideOffset"]
+  /** Keep the popup visible if its trigger scrolls out of the viewport. */
+  sticky?: PopoverPrimitive.Positioner.Props["sticky"]
 }) {
   return (
     <PopoverPrimitive.Portal>
       <PopoverPrimitive.Positioner
+        sticky={sticky}
         data-slot="popover-positioner"
         className="z-[var(--hui-z-index-portal)]"
         side={side}

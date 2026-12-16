@@ -315,7 +315,7 @@
     "type-fest": "^4.41.0",
     "typescript": "^5.9.2",
     "typescript-eslint": "^8.72.1",
-    "vite": "^6.4.5",
+    "vite": "^6.4.6",
     "vitest": "^4.1.12",
     "jsdom": "^28.1.0",
     "culori": "^4.0.2",

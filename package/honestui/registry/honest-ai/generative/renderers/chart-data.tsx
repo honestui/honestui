@@ -25,8 +25,8 @@ export function ChartDataTable({
         View data
         {label && <span className="sr-only">{` for ${label}`}</span>}
       </summary>
-      <div className="mt-2 overflow-x-auto">
-        <table className="w-full border-collapse text-sm">
+      <div className="mt-2 min-w-0 overflow-x-auto rounded-[var(--hui-radius-2)] bg-[var(--hui-color-background-base-secondary)] px-3 py-1">
+        <table className="w-full border-collapse text-[13px] leading-5 tracking-[-0.006em]">
           <thead>
             <tr className="border-b border-[var(--hui-color-border-base-primary)] text-start text-[13px] text-muted-foreground">
               {columns.map((column, i) => (

@@ -1,7 +1,7 @@
 "use client"
 
 import * as React from "react"
-import { Search as SearchIcon } from "honestui/icons"
+import { CornerDownLeft as ReturnIcon, Search as SearchIcon } from "honestui/icons"
 
 import { cn } from "../../lib/utils.js"
 import {
@@ -48,9 +48,9 @@ function SearchList({
       data-hui-ai=""
       data-slot="search-list"
       className={cn(
-        "w-full min-w-0 overflow-hidden rounded-[var(--hui-radius-4)] border-[0.5px] border-[var(--hui-color-border-base-secondary)] bg-[var(--hui-color-background-panel,var(--hui-color-background-base-primary))] shadow-[var(--hui-shadow-soft)]",
+        "@container/results w-full min-w-0 overflow-hidden rounded-[var(--hui-radius-4)] border border-[var(--hui-color-border-base-secondary)] bg-[var(--hui-color-background-panel,var(--hui-color-background-base-primary))] shadow-[0_2px_5px_#00000006,0_6px_20px_#00000006]",
         // A hairline under the field separates what is typed from what matches.
-        "[&_[data-slot=command-input-container]]:border-b-[0.5px] [&_[data-slot=command-input-container]]:border-[var(--hui-color-border-base-primary)]",
+        "[&_[data-slot=command-input-container]]:border-b [&_[data-slot=command-input-container]]:border-[var(--hui-color-border-base-primary)] [&_[data-slot=command-content]]:p-1.5",
         className
       )}
     >
@@ -60,8 +60,8 @@ function SearchList({
           // The list is always shown, and a combobox must say whether its list is open.
           aria-expanded
           placeholder={placeholder}
-          leadingIcon={<SearchIcon />}
-          className="placeholder:text-[var(--hui-color-foreground-base-secondary)]"
+          leadingIcon={<SearchIcon className="size-[18px]" />}
+          className="[font-size:max(var(--hui-entry-min-size,0px),15px)] [letter-spacing:var(--hui-letter-spacing-regular)] placeholder:text-[var(--hui-color-foreground-base-secondary)]"
         />
         <CommandContent>
           <CommandEmpty>{emptyMessage}</CommandEmpty>
@@ -69,19 +69,23 @@ function SearchList({
             <CommandItem
               key={item.id}
               value={item.label}
-              leadingIcon={item.icon}
+            leadingIcon={item.icon}
+            trailingIcon={
+              <ReturnIcon
+                aria-hidden="true"
+                className="size-3.5 opacity-0 group-data-highlighted/search:opacity-100"
+              />
+            }
               onClick={() => onSelect(item)}
-              // The highlight is stronger than a hover tint, so the row Enter
-              // would choose is clear whether it was reached by key or pointer.
-              className="items-start data-highlighted:bg-[var(--hui-accent-3)] data-highlighted:text-[var(--hui-accent-12)] [&>[data-slot=command-item-label]]:whitespace-normal"
+            className="group/search min-h-11 items-center gap-2.5 rounded-[var(--hui-radius-2)] px-3 py-2.5 [line-height:var(--hui-line-height-regular)] data-highlighted:bg-[var(--hui-neutral-3)] data-highlighted:text-[var(--hui-color-foreground-base-primary)] [&>[data-slot=command-item-label]]:whitespace-normal"
             >
-              <span className="flex min-w-0 flex-1 items-baseline justify-between gap-[var(--hui-space-4)]">
+              <span className="flex min-w-0 flex-1 items-baseline justify-between gap-x-[var(--hui-space-4)] @max-[20rem]/results:flex-col">
                 {/* Long labels wrap to two lines before truncating, so close matches stay comparable. */}
                 <span title={item.label} className="line-clamp-2 min-w-0 [overflow-wrap:anywhere]">
                   {item.label}
                 </span>
                 {item.description && (
-                  <span title={item.description} className="max-w-[45%] truncate text-[var(--hui-color-foreground-base-secondary)] [font-size:var(--hui-font-size-small)] [letter-spacing:var(--hui-letter-spacing-small)] [line-height:var(--hui-line-height-small)]">
+                  <span title={item.description} className="max-w-[40%] shrink-0 truncate text-[var(--hui-color-foreground-base-secondary)] @max-[20rem]/results:max-w-full [font-size:var(--hui-font-size-small)] [line-height:18px]">
                     {item.description}
                   </span>
                 )}

@@ -1,12 +1,15 @@
 "use client"
 
 import * as React from "react"
+import { RotateCcw as ResetIcon, SlidersHorizontal as AdjustIcon } from "honestui/icons"
 
 import { cn } from "../../lib/utils.js"
 import { Button } from "../../components/ui/button.js"
 import {
   NumberField,
+  NumberFieldDecrement,
   NumberFieldGroup,
+  NumberFieldIncrement,
   NumberFieldInput,
   NumberFieldScrubArea,
 } from "../../components/ui/number-field.js"
@@ -42,14 +45,14 @@ const regularText =
   "[font-size:var(--hui-font-size-regular)] [letter-spacing:var(--hui-letter-spacing-regular)] [line-height:var(--hui-line-height-regular)]"
 
 const smallText =
-  "[font-size:var(--hui-font-size-small)] [letter-spacing:var(--hui-letter-spacing-small)] [line-height:var(--hui-line-height-small)]"
+  "[font-size:13px] [letter-spacing:-0.006em] [line-height:18px]"
 
 /** Every control shares one width, so the column keeps a clean left and right edge. */
-const controlWidth = "w-36 shrink-0"
+const controlWidth = "w-40 max-w-[62%] shrink-0"
 
 /** One label role for every row: the scrub label of a number field matches the others. */
 const labelText =
-  "text-[var(--hui-color-foreground-base-primary)] [font-size:var(--hui-font-size-regular)] [font-weight:var(--hui-font-weight-regular)] [letter-spacing:var(--hui-letter-spacing-regular)] [line-height:var(--hui-line-height-regular)]"
+  "text-[var(--hui-color-foreground-base-primary)] [font-size:var(--hui-font-size-regular)] [font-weight:var(--hui-font-weight-medium)] [letter-spacing:var(--hui-letter-spacing-regular)] [line-height:var(--hui-line-height-regular)]"
 
 export type FineTuneCardProps = Omit<React.ComponentProps<"div">, "children" | "title"> & {
   /** What is being adjusted, such as "Chart" or "Reply style". */
@@ -94,14 +97,15 @@ function FineTuneCard({
       data-hui-ai=""
       data-slot="fine-tune-card"
       className={cn(
-        "w-full min-w-0 overflow-hidden rounded-[var(--hui-radius-4)] border-[0.5px] border-[var(--hui-color-border-base-secondary)] bg-[var(--hui-color-background-panel,var(--hui-color-background-base-primary))] text-[var(--hui-color-foreground-base-primary)] shadow-[var(--hui-shadow-soft)]",
+        "w-full min-w-0 overflow-hidden text-[var(--hui-color-foreground-base-primary)] rounded-[var(--hui-radius-4)] border border-[var(--hui-color-border-base-secondary)] bg-[var(--hui-color-background-panel,var(--hui-color-background-base-primary))] shadow-[var(--hui-shadow-feather)]",
         regularText,
         className
       )}
       {...props}
     >
-      <div className="flex min-h-[var(--hui-space-11)] min-w-0 items-center gap-[var(--hui-space-3)] border-b-[0.5px] border-[var(--hui-color-border-base-primary)] py-[var(--hui-space-2)] ps-[var(--hui-space-5)] pe-[var(--hui-space-3)]">
-        <p id={titleId} className="m-0 min-w-0 flex-1 text-pretty [overflow-wrap:anywhere] [font-size:var(--hui-font-size-large,16px)] [font-weight:var(--hui-font-weight-semibold)] [letter-spacing:-0.022em] [line-height:22px]">
+      <div className="flex min-h-14 min-w-0 flex-wrap items-center gap-2.5 border-b border-[var(--hui-color-border-base-primary)] bg-[var(--hui-color-background-base-secondary)] py-2 ps-4 pe-2">
+        <AdjustIcon aria-hidden="true" className="size-[18px] shrink-0 text-[var(--hui-color-foreground-base-secondary)]" />
+        <p id={titleId} className="m-0 min-w-0 flex-1 text-pretty [overflow-wrap:anywhere] [font-size:16px] [letter-spacing:-0.02em] [font-weight:var(--hui-font-weight-semibold)] [line-height:1.375]">
           {title}
         </p>
         <span role="status" className={cn("shrink-0 text-[var(--hui-color-foreground-base-secondary)]", smallText)}>
@@ -118,6 +122,7 @@ function FineTuneCard({
             if (isEdited) update(defaultValues)
           }}
         >
+          <ResetIcon aria-hidden="true" />
           {labels.reset}
         </Button>
       </div>
@@ -127,7 +132,7 @@ function FineTuneCard({
         {controls.map((control) => (
           <div
             key={control.id}
-            className="flex min-h-[var(--hui-space-12)] min-w-0 items-center border-b-[0.5px] border-[var(--hui-color-border-base-primary)] px-[var(--hui-space-5)] py-[var(--hui-space-3)] last:border-b-0"
+            className="flex min-h-16 min-w-0 items-center border-b border-[var(--hui-color-border-base-primary)] px-4 py-3.5 last:border-b-0"
           >
             <FineTuneField
               control={control}
@@ -172,7 +177,6 @@ function FineTuneField({
 
     return (
       <NumberField
-        size="sm"
         className="w-full flex-row items-center justify-between gap-[var(--hui-space-4)]"
         min={control.min}
         max={control.max}
@@ -182,10 +186,10 @@ function FineTuneField({
           if (next !== null) onChange(next)
         }}
       >
-        <span className="flex min-w-0 flex-col">
+        <span className="flex min-w-0 flex-col gap-0.5">
           <NumberFieldScrubArea
             label={control.label}
-            className={cn("[&_[data-slot=label]]:[font-weight:var(--hui-font-weight-regular)]", labelText)}
+            className={cn("[&_[data-slot=label]]:[font-weight:var(--hui-font-weight-medium)]", labelText)}
           />
           {range && (
             <span aria-hidden="true" className={cn("text-[var(--hui-color-foreground-base-secondary)]", smallText)}>
@@ -194,7 +198,9 @@ function FineTuneField({
           )}
         </span>
         <NumberFieldGroup className={controlWidth}>
-          <NumberFieldInput className="rounded-[var(--hui-radius-2)] px-[var(--hui-field-padding-inline,var(--hui-space-4))] text-end tabular-nums" />
+          <NumberFieldDecrement />
+          <NumberFieldInput />
+          <NumberFieldIncrement />
         </NumberFieldGroup>
       </NumberField>
     )
@@ -211,7 +217,6 @@ function FineTuneField({
       <div className="flex w-full min-w-0 items-center justify-between gap-[var(--hui-space-4)]">
         {label}
         <ToggleGroup
-          size="sm"
           className={controlWidth}
           aria-labelledby={labelId}
           value={typeof value === "string" ? [value] : []}
@@ -222,7 +227,7 @@ function FineTuneField({
           }}
         >
           {control.options.map((option) => (
-            <Toggle key={option.value} value={option.value} className="min-w-0 flex-1">
+            <Toggle key={option.value} value={option.value} className="min-w-0 flex-1 px-2 data-pressed:text-[var(--hui-color-foreground-base-primary)]">
               {option.label}
             </Toggle>
           ))}
@@ -241,7 +246,7 @@ function FineTuneField({
           if (typeof next === "string") onChange(next)
         }}
       >
-        <SelectTrigger size="sm" aria-labelledby={labelId} className={controlWidth}>
+        <SelectTrigger aria-labelledby={labelId} className={controlWidth}>
           <SelectValue />
         </SelectTrigger>
         <SelectPopup data-hui-ai="">

@@ -2,16 +2,16 @@
 title: Data and tools
 metaTitle: Generative UI Queries, Mutations, and Retry
 description: Let a generated interface load your data and save changes, through functions you choose.
-lastModified: "2026-10-12"
+lastModified: "2026-12-16"
 ---
 
 A generated interface can show your data and save changes, but only through functions you name. The model writes which function to call. Your app decides whether and how to run it. Reading is a `Query`, and writing is a `Mutation`.
 
 ## Load data and retry a failure
 
-Choose **Simulate query failure** to make the data request fail, then **Retry data query** to recover. The program does not change. The data is a local sample.
+Pick a period to load sample orders. Choose **Simulate query failure**, then **Retry data query** to reload that period with the same program.
 
-<ComponentPreview name="generative-query-demo" playground />
+<ComponentPreview name="generative-query-demo" title="Query results" playground />
 
 ## Declare a read
 
@@ -19,7 +19,7 @@ Choose **Simulate query failure** to make the data request fail, then **Retry da
 
 ```text
 sales = Query("example_sales", {}, {labels: [], values: []})
-root = Stack([InlineHeader("Example orders", "Local fixture data"), chart])
+root = Stack([InlineHeader("Example orders", "January to June · Sample data"), chart])
 chart = BarChart(sales.labels, [Series("Orders", sales.values)], "grouped")
 ```
 
@@ -34,8 +34,8 @@ import { Renderer, honestLibrary } from "@/lib/generative"
 
 const toolProvider = {
   example_sales: async () => ({
-    labels: ["Jan", "Feb", "Mar"],
-    values: [12, 18, 15],
+    labels: ["Jan", "Feb", "Mar", "Apr", "May", "Jun"],
+    values: [126, 184, 153, 238, 219, 282],
   }),
 }
 

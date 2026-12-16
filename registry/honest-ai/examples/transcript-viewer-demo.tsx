@@ -1,7 +1,7 @@
 "use client"
 
 import * as React from "react"
-
+import { Orbit } from "honestui/icons"
 import { AudioPlayer } from "@/registry/honest-ai/ai/audio-player"
 import { TranscriptViewer, type TranscriptSegment } from "@/registry/honest-ai/ai/transcript-viewer"
 
@@ -62,7 +62,7 @@ export default function TranscriptViewerDemo() {
   }, [playing, rate])
 
   return (
-    <div className="flex w-full max-w-[34rem] flex-col gap-[var(--hui-space-3)]">
+    <div className="flex w-full max-w-[34rem] flex-col gap-[var(--hui-space-4)]">
       <AudioPlayer
         title="Billing sync · March 14"
         currentTime={time}
@@ -78,12 +78,21 @@ export default function TranscriptViewerDemo() {
       />
       <TranscriptViewer
         segments={segments}
+        renderAvatar={(name) => name === "Assistant" ? (
+          <span className="grid size-full place-items-center bg-[var(--hui-color-foreground-base-primary)] text-[var(--hui-color-background-base-primary)]">
+            <Orbit className="size-4" />
+          </span>
+        ) : (
+          <span className="grid size-full place-items-center bg-[var(--hui-attention-4)] text-[var(--hui-color-foreground-base-primary)] [font-size:12px] [font-weight:var(--hui-font-weight-semibold)]">
+            {name[0]}
+          </span>
+        )}
         currentTime={time}
         onSeek={(seconds) => {
           setTime(seconds)
           setPlaying(true)
         }}
-        className="h-[18rem]"
+        className="h-[22rem]"
       />
     </div>
   )

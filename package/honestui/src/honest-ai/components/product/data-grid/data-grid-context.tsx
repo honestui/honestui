@@ -9,6 +9,7 @@ import type {
 } from "@tanstack/react-table"
 
 import { DensityProvider } from "../../ui/density.js"
+import { MenuTrigger } from "../../ui/menu.js"
 
 export type DataGridDensity = "compact" | "default" | "comfortable"
 export type DataGridAlignment = "left" | "center" | "right"
@@ -165,4 +166,23 @@ export function getDataGridColumnTitle(column: {
   if (meta.label) return meta.label
   if (typeof column.columnDef.header === "string") return column.columnDef.header
   return column.id
+}
+
+// After native column dragging, WebKit can send mousedown without pointerdown.
+// In that case let click open the menu, so one press cannot toggle it twice.
+export function DataGridMenuTrigger({ render, children }: Pick<React.ComponentProps<typeof MenuTrigger>, "render" | "children">) {
+  const pointerStarted = React.useRef(false)
+  return (
+    <MenuTrigger
+      render={render}
+      onPointerDown={() => { pointerStarted.current = true }}
+      onPointerCancel={() => { pointerStarted.current = false }}
+      onMouseDown={(event) => {
+        if (!pointerStarted.current) event.preventBaseUIHandler()
+        pointerStarted.current = false
+      }}
+    >
+      {children}
+    </MenuTrigger>
+  )
 }

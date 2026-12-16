@@ -23,6 +23,8 @@ const items = [
 ]
 
 export default function SidebarNavFooterExample() {
+  const pane = React.useRef<HTMLDivElement>(null)
+  const [collapsed, setCollapsed] = React.useState(false)
   const [activeItem, setActiveItem] = React.useState<string | undefined>("home")
   const [activeThread, setActiveThread] = React.useState<string | undefined>()
   const title =
@@ -30,20 +32,25 @@ export default function SidebarNavFooterExample() {
     items.find((item) => item.id === activeItem)?.label
 
   return (
-    <div className="flex h-96 w-full max-w-lg min-w-0 overflow-hidden rounded-[var(--hui-radius-4)] border-[0.5px] border-[var(--hui-color-border-base-primary)] bg-[var(--hui-color-background-base-primary)]">
+    <div ref={pane} className="@container flex h-96 w-full max-w-lg min-w-0 overflow-hidden rounded-[var(--hui-radius-4)] border border-[var(--hui-color-border-base-secondary)] bg-[var(--hui-color-background-panel,var(--hui-color-background-base-primary))] shadow-[var(--hui-shadow-feather)]">
       <SidebarNav
+        className="peer not-data-collapsed:w-full not-data-collapsed:@[420px]:w-60"
+        collapsed={collapsed}
+        onCollapsedChange={setCollapsed}
         labels={{ navigation: "Workspace, footer example" }}
         items={items}
         activeItemId={activeItem}
         onNavigate={(itemId) => {
           setActiveItem(itemId)
           setActiveThread(undefined)
+          if (pane.current && pane.current.clientWidth < 420) setCollapsed(true)
         }}
         threads={sampleThreads}
         activeThreadId={activeThread}
         onThreadSelect={(threadId) => {
           setActiveThread(threadId)
           setActiveItem(undefined)
+          if (pane.current && pane.current.clientWidth < 420) setCollapsed(true)
         }}
         footer={
           <div className="flex min-w-0 flex-col px-[var(--hui-space-3)]">
@@ -54,7 +61,7 @@ export default function SidebarNavFooterExample() {
           </div>
         }
       />
-      <div className="flex min-w-0 flex-1 items-center justify-center p-[var(--hui-space-5)]">
+      <div className="hidden min-w-0 flex-1 items-center justify-center p-4 peer-data-collapsed:flex @[420px]:flex">
         <p role="status" className="m-0 text-center text-[var(--hui-color-foreground-base-secondary)]">
           {title}
         </p>

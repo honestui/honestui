@@ -51,7 +51,7 @@ const rowText =
   "[font-size:var(--hui-font-size-regular)] [letter-spacing:var(--hui-letter-spacing-regular)] [line-height:var(--hui-line-height-regular)]"
 
 const metaText =
-  "[font-size:var(--hui-font-size-small)] [letter-spacing:var(--hui-letter-spacing-small)] [line-height:var(--hui-line-height-small)]"
+  "[font-size:13px] [letter-spacing:-0.006em] [line-height:18px]"
 
 const statusIcon: Record<TaskStatus, { Icon: typeof CircleCheckIcon; className: string }> = {
   queued: { Icon: CircleDashedIcon, className: "text-[var(--hui-color-foreground-base-tertiary)]" },
@@ -100,7 +100,7 @@ function TaskRows({
         "m-0 flex w-full min-w-0 list-none flex-col p-0 text-[var(--hui-color-foreground-base-primary)]",
         rowText,
         isList
-          ? "overflow-hidden rounded-[var(--hui-radius-4)] border-[0.5px] border-[var(--hui-color-border-base-secondary)] bg-[var(--hui-color-background-panel,var(--hui-color-background-base-primary))] shadow-[var(--hui-shadow-feather)]"
+          ? "overflow-hidden rounded-[var(--hui-radius-4)] border border-[var(--hui-color-border-base-secondary)] bg-[var(--hui-color-background-panel,var(--hui-color-background-base-primary))] shadow-[var(--hui-shadow-feather)]"
           : "gap-[var(--hui-space-3)]",
         className
       )}
@@ -130,26 +130,25 @@ function TaskRow({
 
   const summary = (
     <>
-      <Icon strokeWidth={1.5} strokeLinecap="round" aria-hidden="true" className={cn("size-4 shrink-0", iconClassName)} />
-      <span className="flex min-w-0 flex-1 flex-col gap-0.5 @min-[24rem]/task:flex-row @min-[24rem]/task:items-center @min-[24rem]/task:gap-[var(--hui-space-4)]">
-        <span className="min-w-0 flex-1 [overflow-wrap:anywhere] [font-weight:var(--hui-font-weight-semibold)]">
+      <Icon strokeWidth={1.75} strokeLinecap="round" aria-hidden="true" className={cn("size-[18px] shrink-0", iconClassName)} />
+      <span className="flex min-w-0 flex-1 flex-col gap-1">
+        <span className="min-w-0 [overflow-wrap:anywhere] [font-size:15px] [font-weight:550] [letter-spacing:-0.016em]">
           {task.label}
         </span>
         <span className={cn("flex min-w-0 flex-wrap items-baseline gap-x-2 gap-y-0.5 text-[var(--hui-color-foreground-base-secondary)]", metaText)}>
           <span
             data-slot="task-status"
             className={cn(
-              "inline-flex min-h-5 items-center rounded-full px-2 py-0.5 [overflow-wrap:anywhere] [font-weight:var(--hui-font-weight-medium)]",
-              task.status === "done" && "bg-[var(--hui-color-background-success-primary)] text-[var(--hui-color-foreground-success-primary-hover)]",
-              task.status === "queued" && "bg-[var(--hui-color-background-neutral-primary)]",
-              task.status === "error" && "bg-[var(--hui-color-background-danger-primary)] text-[var(--hui-color-foreground-danger-primary)]",
-              task.status === "running" && "bg-[var(--hui-accent-3)] text-[var(--hui-accent-11)]"
+              "inline-flex items-center [overflow-wrap:anywhere] [font-weight:var(--hui-font-weight-medium)]",
+              task.status === "done" && "text-[var(--hui-color-foreground-success-primary-hover)]",
+              task.status === "error" && "text-[var(--hui-color-foreground-danger-primary)]",
+              task.status === "running" && "text-[var(--hui-accent-11)]"
             )}
           >
             {labels[task.status]}
           </span>
           {task.summary && (
-            <span className="min-w-0 [overflow-wrap:anywhere] @min-[24rem]/task:order-first">
+            <span className="min-w-0 border-s border-[var(--hui-color-border-base-secondary)] ps-2 [overflow-wrap:anywhere] tabular-nums">
               {task.summary}
             </span>
           )}
@@ -159,8 +158,8 @@ function TaskRow({
   )
 
   const rowLayout =
-    "flex min-h-[var(--hui-space-11)] min-w-0 flex-1 items-center gap-[var(--hui-space-4)] px-[var(--hui-space-5)] py-[var(--hui-space-3)] text-start"
-  const disclosureSlot = "size-3.5 shrink-0"
+    "flex min-h-14 min-w-0 flex-1 items-center gap-3 px-4 py-3 text-start"
+  const disclosureSlot = "size-4 shrink-0"
 
   // Retry is a separate action. Its natural width stays reserved at every text size.
   const retry = canRetry && (
@@ -176,8 +175,8 @@ function TaskRow({
       className={cn(
         "@container/task min-w-0",
         isList
-          ? "border-b-[0.5px] border-[var(--hui-color-border-base-primary)] last:border-b-0"
-          : "overflow-hidden rounded-[var(--hui-radius-4)] border-[0.5px] border-[var(--hui-color-border-base-secondary)] bg-[var(--hui-color-background-panel,var(--hui-color-background-base-primary))] shadow-[var(--hui-shadow-feather)]"
+          ? "border-b border-[var(--hui-color-border-base-primary)] last:border-b-0"
+          : "overflow-hidden rounded-[var(--hui-radius-4)] border border-[var(--hui-color-border-base-secondary)] bg-[var(--hui-color-background-panel,var(--hui-color-background-base-primary))] shadow-[var(--hui-shadow-feather)]"
       )}
     >
       {hasDetails ? (
@@ -194,7 +193,7 @@ function TaskRow({
                 aria-hidden="true"
                 className={cn(
                   disclosureSlot,
-                  "text-[var(--hui-color-foreground-base-tertiary)] motion-safe:transition-transform motion-safe:duration-200 group-data-panel-open/task:rotate-180"
+                  "text-[var(--hui-color-foreground-base-secondary)] motion-safe:transition-transform motion-safe:duration-200 group-data-panel-open/task:rotate-180"
                 )}
               />
             </CollapsibleTrigger>
@@ -205,7 +204,7 @@ function TaskRow({
               role="list"
               // The rail starts under the status icon's center.
               className={cn(
-                "m-0 ms-[calc(var(--hui-space-5)+var(--hui-space-3))] mb-[var(--hui-space-4)] flex list-none flex-col gap-[var(--hui-space-3)] border-s-[0.5px] border-[var(--hui-color-border-base-secondary)] py-[var(--hui-space-1)] ps-[var(--hui-space-6)] pe-[var(--hui-space-5)]",
+                "m-0 ms-[25px] me-4 mb-4 flex list-none flex-col gap-2 border-s border-[var(--hui-color-border-base-secondary)] ps-5",
                 metaText
               )}
             >
@@ -215,7 +214,7 @@ function TaskRow({
                     {detail.label}
                   </span>
                   {detail.value && (
-                    <span className="min-w-0 text-end [overflow-wrap:anywhere] text-[var(--hui-color-foreground-base-secondary)]">
+                    <span className="min-w-0 text-end [overflow-wrap:anywhere] text-[var(--hui-color-foreground-base-primary)]">
                       <TabularDigits text={detail.value} />
                     </span>
                   )}
@@ -228,7 +227,7 @@ function TaskRow({
         <div className="flex min-w-0 items-stretch">
           <div className={rowLayout}>
             {summary}
-            <span aria-hidden="true" className={disclosureSlot} />
+              {!canRetry && <span aria-hidden="true" className={disclosureSlot} />}
           </div>
           {retry}
         </div>
@@ -261,8 +260,8 @@ function RetryButton({
 }) {
   return (
     <Button
-      variant="secondary"
-      size="xs"
+      variant="outline"
+      size="sm"
       className="shrink-0"
       aria-label={`${labels.retry}: ${task.label}`}
       onClick={() => onRetry?.(task.id)}

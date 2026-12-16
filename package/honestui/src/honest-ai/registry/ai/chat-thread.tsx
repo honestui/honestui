@@ -15,7 +15,7 @@ import { Button } from "../../components/ui/button.js"
 import { Textarea } from "../../components/ui/textarea.js"
 
 /** Whether the element's content is taller than its box, kept current as messages arrive and grow. */
-function useThreadScroll(ref: React.RefObject<HTMLElement | null>) {
+function useThreadScroll(ref: React.RefObject<HTMLElement | null>, empty: boolean) {
   const pinned = React.useRef(true)
   const [readingEarlier, setReadingEarlier] = React.useState(false)
   const [overflows, setOverflows] = React.useState(false)
@@ -23,13 +23,14 @@ function useThreadScroll(ref: React.RefObject<HTMLElement | null>) {
   React.useEffect(() => {
     const element = ref.current
     if (!element) return
+    if (empty) element.scrollTop = 0
     if (typeof ResizeObserver === "undefined") return
     const measure = () => {
       const scrollable = element.scrollHeight > element.clientHeight + 1
       setOverflows(scrollable)
       // An image, code block or streamed reply may grow without a render of the thread.
-      if (pinned.current) element.scrollTop = element.scrollHeight
-      if (!scrollable) {
+      if (!empty && pinned.current) element.scrollTop = element.scrollHeight
+      if (!scrollable || empty) {
         pinned.current = true
         setReadingEarlier(false)
       }
@@ -57,11 +58,11 @@ function useThreadScroll(ref: React.RefObject<HTMLElement | null>) {
       resizes.disconnect()
       mutations.disconnect()
     }
-  }, [ref])
+  }, [ref, empty])
 
   const track = () => {
     const log = ref.current
-    if (!log) return
+    if (!log || empty) return
     pinned.current = log.scrollHeight - log.scrollTop - log.clientHeight < 24
     setReadingEarlier(!pinned.current)
   }
@@ -125,14 +126,14 @@ function ChatThread({
 }: ChatThreadProps) {
   const scrollRef = React.useRef<HTMLDivElement>(null)
   const messages = React.Children.toArray(children)
-  const { overflows, readingEarlier, track, jump } = useThreadScroll(scrollRef)
+  const { overflows, readingEarlier, track, jump } = useThreadScroll(scrollRef, messages.length === 0)
 
   return (
     <div
       data-hui-ai=""
       data-slot="chat-thread"
       className={cn(
-        "flex h-full min-h-0 w-full min-w-0 flex-col overflow-hidden rounded-[calc(var(--hui-radius-frame)+var(--hui-frame-padding))] border-[0.5px] border-[var(--hui-color-border-base-secondary)] bg-[var(--hui-color-background-base-primary)] text-[var(--hui-color-foreground-base-primary)] shadow-[var(--hui-shadow-soft)]",
+        "flex h-full min-h-0 w-full min-w-0 flex-col overflow-hidden rounded-[calc(var(--hui-radius-5)+var(--hui-space-4))] border border-[var(--hui-color-border-base-secondary)] bg-[var(--hui-color-background-base-primary)] text-[var(--hui-color-foreground-base-primary)] shadow-[var(--hui-shadow-feather)]",
         className
       )}
       {...props}
@@ -147,10 +148,10 @@ function ChatThread({
         onScroll={track}
         // `relative` keeps absolutely positioned content, such as visually hidden
         // labels, inside this scroller. Without it they extend the page instead.
-        className="relative flex min-h-0 flex-1 flex-col gap-[var(--hui-space-6)] overflow-y-auto rounded-[inherit] p-[var(--hui-space-5)] outline-none sm:p-[var(--hui-space-6)] focus-visible:[outline:var(--hui-focus-ring)] focus-visible:outline-offset-[var(--hui-focus-ring-offset-inset)]"
+        className="relative flex min-h-0 flex-1 flex-col gap-6 overflow-y-auto px-5 py-6 outline-none sm:px-6 focus-visible:[outline:var(--hui-focus-ring)] focus-visible:outline-offset-[var(--hui-focus-ring-offset-inset)]"
       >
         {messages.length === 0 && emptyMessage ? (
-          <div className={cn("m-auto text-center", typeof emptyMessage === "string" ? "max-w-[32ch]" : "w-full max-w-full", "text-pretty text-[var(--hui-color-foreground-base-secondary)] [font-size:var(--hui-font-size-regular)] [letter-spacing:var(--hui-letter-spacing-regular)] [line-height:var(--hui-line-height-regular)]")}>
+          <div className={cn("m-auto shrink-0 text-center", typeof emptyMessage === "string" ? "max-w-[32ch]" : "w-full max-w-full", "text-pretty text-[var(--hui-color-foreground-base-secondary)] [font-size:var(--hui-font-size-regular)] [letter-spacing:var(--hui-letter-spacing-regular)] [line-height:var(--hui-line-height-regular)]")}>
             {emptyMessage}
           </div>
         ) : (
@@ -175,7 +176,7 @@ function ChatThread({
       )}
       {/* The thread's corner is the composer's plus this inset, so they stay concentric. */}
       {footer && (
-        <div data-slot="chat-thread-footer" className="shrink-0 p-[var(--hui-frame-padding)] pt-0">
+        <div data-slot="chat-thread-footer" className="shrink-0 px-3 pb-3">
           {footer}
         </div>
       )}
@@ -218,7 +219,7 @@ export const defaultChatMessageLabels: ChatMessageLabels = {
 const MAX_EDITOR_HEIGHT = 240
 
 const smallText =
-  "[font-size:var(--hui-font-size-small)] [letter-spacing:var(--hui-letter-spacing-small)] [line-height:var(--hui-line-height-small)]"
+  "[font-size:13px] [letter-spacing:-0.006em] [line-height:18px]"
 
 export type ChatMessageProps = React.ComponentProps<"div"> & {
   /** "user" sets the message in a bubble on the trailing side. */
@@ -331,17 +332,17 @@ function ChatMessage({
       data-hui-ai=""
       data-slot="chat-message"
       data-role={role}
-      className={cn("group/message flex min-w-0 shrink-0 flex-col gap-[var(--hui-space-3)] text-[var(--hui-color-foreground-base-primary)]", isUser && "items-end ps-[var(--hui-space-7)] sm:ps-[var(--hui-space-10)]", className)}
+      className={cn("group/message @container/message flex min-w-0 shrink-0 flex-col gap-[var(--hui-space-3)] text-[var(--hui-color-foreground-base-primary)]", isUser && "items-end ps-[var(--hui-space-7)] sm:ps-[var(--hui-space-10)]", className)}
       {...props}
     >
       <p
         className={cn(
-          "m-0 flex min-w-0 flex-wrap items-center gap-[var(--hui-space-3)] [font-size:13px] [line-height:var(--hui-line-height-small)]",
+          "m-0 flex min-w-0 flex-wrap items-center gap-2 [font-size:var(--hui-font-size-regular)] [letter-spacing:var(--hui-letter-spacing-regular)] [line-height:var(--hui-line-height-regular)]",
           (isUser || hideAuthor) && "sr-only"
         )}
       >
         {avatar && !isUser && !hideAuthor && (
-          <span aria-hidden="true" className="inline-flex size-7 shrink-0 items-center justify-center overflow-hidden rounded-[var(--hui-radius-2)] border border-[var(--hui-accent-5)] bg-[var(--hui-accent-3)] text-[var(--hui-accent-11)] [&_svg]:size-3.5">
+          <span aria-hidden="true" className="inline-flex size-7 shrink-0 items-center justify-center overflow-hidden rounded-full bg-[var(--hui-neutral-3)] text-[var(--hui-color-foreground-base-primary)] [&_svg]:size-[17px]">
             {avatar}
           </span>
         )}
@@ -363,22 +364,22 @@ function ChatMessage({
             <li
               key={`${file.name}-${index}`}
               className={cn(
-                "flex min-w-0 max-w-full items-center gap-[var(--hui-space-2)] rounded-[var(--hui-radius-2)] border-[0.5px] border-[var(--hui-color-border-base-primary)] bg-[var(--hui-color-background-base-secondary)] px-[var(--hui-space-3)] py-[var(--hui-space-1)] text-[var(--hui-color-foreground-base-secondary)] tabular-nums",
+                "flex min-w-0 max-w-full items-center gap-2 rounded-[var(--hui-radius-3)] @max-[14rem]/message:grid @max-[14rem]/message:grid-cols-[auto_minmax(0,1fr)] @max-[14rem]/message:gap-y-0 border border-[var(--hui-color-border-base-secondary)] bg-[var(--hui-color-background-panel,var(--hui-color-background-base-primary))] px-2.5 py-2 text-[var(--hui-color-foreground-base-secondary)] tabular-nums",
                 smallText
               )}
             >
-              <FileIcon aria-hidden="true" className="size-3.5 shrink-0" />
+              <FileIcon aria-hidden="true" className="size-4 shrink-0" />
               {file.href ? (
                 <a
                   href={file.href}
-                  className="min-w-0 truncate rounded-[var(--hui-radius-1)] text-[var(--hui-color-foreground-base-primary)] underline underline-offset-2 outline-none focus-visible:[outline:var(--hui-focus-ring)]"
+                  className="min-w-0 [overflow-wrap:anywhere] rounded-[var(--hui-radius-1)] text-[var(--hui-color-foreground-base-primary)] underline underline-offset-2 outline-none focus-visible:[outline:var(--hui-focus-ring)]"
                 >
                   {file.name}
                 </a>
               ) : (
-                <span className="min-w-0 truncate text-[var(--hui-color-foreground-base-primary)]">{file.name}</span>
+                <span className="min-w-0 [overflow-wrap:anywhere] text-[var(--hui-color-foreground-base-primary)]">{file.name}</span>
               )}
-              {file.meta && <span className="shrink-0">{file.meta}</span>}
+              {file.meta && <span className="col-start-2 min-w-0 [overflow-wrap:anywhere]">{file.meta}</span>}
             </li>
           ))}
         </ul>
@@ -436,12 +437,12 @@ function ChatMessage({
             </Button>
           </div>
         </form>
-      ) : (
+      ) : children != null && (
         <div
           className={cn(
-            "min-w-0 max-w-full [overflow-wrap:anywhere] [font-size:var(--hui-font-size-regular)] [letter-spacing:var(--hui-letter-spacing-regular)] [line-height:1.6]",
+            "min-w-0 max-w-full [overflow-wrap:anywhere] [font-size:15px] [letter-spacing:-0.012em] [line-height:1.55]",
             isUser &&
-              "rounded-[var(--hui-radius-4)] rounded-ee-[var(--hui-radius-1)] border-[0.5px] border-[var(--hui-accent-5)] bg-[var(--hui-accent-3)] text-[var(--hui-accent-12)] px-[var(--hui-space-5)] py-[var(--hui-space-3)]"
+              "rounded-[var(--hui-radius-5)] bg-[var(--hui-neutral-3)] px-4 py-2.5 text-[var(--hui-color-foreground-base-primary)]"
           )}
         >
           {children}
@@ -451,10 +452,11 @@ function ChatMessage({
       {!isEditing && (canEdit || hasVersions) && (
         <div
           data-slot="chat-message-footer"
-          // With a fine pointer the controls appear on hover or focus, as in most chat apps.
-          // Touch screens have no hover, so the controls stay visible there.
+          // Keep the current version visible. A lone edit action can wait
+          // for hover or focus on devices with a fine pointer.
           className={cn(
-            "flex min-w-0 items-center gap-[var(--hui-space-2)] pointer-fine:opacity-0 pointer-fine:group-hover/message:opacity-100 pointer-fine:focus-within:opacity-100 motion-safe:[transition:opacity_var(--hui-duration-fast)_var(--hui-ease-out)]",
+            "flex min-w-0 items-center gap-[var(--hui-space-2)]",
+            !hasVersions && "pointer-fine:opacity-0 pointer-fine:group-hover/message:opacity-100 pointer-fine:focus-within:opacity-100 motion-safe:[transition:opacity_var(--hui-duration-fast)_var(--hui-ease-out)]",
             smallText
           )}
         >

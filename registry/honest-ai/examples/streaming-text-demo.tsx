@@ -57,7 +57,7 @@ export default function StreamingTextDemo() {
   }, [chunkCount, hasAllChunks])
 
   return (
-    <div className="flex w-full max-w-lg min-w-0 flex-col gap-[var(--hui-space-4)]">
+    <div className="flex w-full max-w-lg min-w-0 flex-col gap-6">
       <StreamingText
         status={isComplete ? "complete" : "streaming"}
         copyText={sampleText}
@@ -87,7 +87,7 @@ export default function StreamingTextDemo() {
       )}
       <p
         role="status"
-        className="m-0 min-h-[var(--hui-space-5)] text-[var(--hui-color-foreground-base-secondary)] [font-size:var(--hui-font-size-small)]"
+        className="m-0 empty:hidden text-[var(--hui-color-foreground-base-secondary)] [font-size:var(--hui-font-size-small)]"
       >
         {received}
       </p>

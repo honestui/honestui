@@ -116,7 +116,7 @@ export function getRegistryDependencyUrls(item: RegistryItem, origin: string) {
 
 /** In this repo, items import each other from `registry`. Installed, they sit in `components/ai` and `lib`. */
 function toInstalledImports(source: string) {
-  return source.replaceAll("@/registry/default/product/", "@/components/ui/").replaceAll("@/registry/default/ui/", "@/components/ui/").replaceAll("@/registry/default/animated/", "@/components/animated/").replaceAll("@/registry/honest-ai/generative/", "@/lib/generative/").replaceAll("@/registry/honest-ai/ai/", "@/components/ai/").replaceAll("@/registry/honest-ai/lib/", "@/lib/");
+  return source.replaceAll("@/registry/default/product/", "@/components/ui/").replaceAll("@/registry/default/ui/", "@/components/ui/").replaceAll("@/registry/default/animated/", "@/components/animated/").replaceAll("@/registry/honest-ai/generative", "@/lib/generative").replaceAll("@/registry/honest-ai/ai/", "@/components/ai/").replaceAll("@/registry/honest-ai/lib/", "@/lib/");
 }
 
 const noDependencies = { dependencies: [], honestUiDependencies: [], localDependencies: [] };
@@ -131,7 +131,11 @@ function getDependencies(source: string) {
   for (const match of source.matchAll(importPattern)) {
     const specifier = match[1] ?? match[2];
 
-    if (specifier.startsWith("@/registry/honest-ai/ai/") || specifier.startsWith("@/registry/honest-ai/lib/")) {
+    if (specifier === "@/registry/honest-ai/generative") {
+      localDependencies.add("generative-ui");
+    } else if (specifier === "@/registry/honest-ai/generative/chat") {
+      localDependencies.add("generative-chat");
+    } else if (specifier.startsWith("@/registry/honest-ai/ai/") || specifier.startsWith("@/registry/honest-ai/lib/")) {
       localDependencies.add(path.basename(specifier));
     } else if (
       specifier.startsWith("@/registry/default/product/") ||

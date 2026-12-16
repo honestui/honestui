@@ -83,18 +83,17 @@ export const defaultTestResultsLabels: TestResultsLabels = {
 const rowText =
   "[font-size:var(--hui-font-size-regular)] [letter-spacing:var(--hui-letter-spacing-regular)] [line-height:var(--hui-line-height-regular)]"
 const metaText =
-  "[font-size:var(--hui-font-size-small)] [letter-spacing:var(--hui-letter-spacing-small)] [line-height:var(--hui-line-height-small)]"
+  "[font-size:var(--hui-font-size-small)] [line-height:18px]"
 const monoText =
   "font-mono [font-variant-ligatures:none] [font-size:var(--hui-font-size-mono-small)] [letter-spacing:var(--hui-letter-spacing-mono-small)] [line-height:var(--hui-line-height-mono-regular)]"
 
 const statusIcon: Record<TestStatus, { Icon: typeof CircleCheckIcon; className: string }> = {
-  // Passing is quiet; color is kept for the tests that need attention.
-  passed: { Icon: CircleCheckIcon, className: "text-[var(--hui-color-foreground-base-secondary)]" },
+  passed: { Icon: CircleCheckIcon, className: "text-[var(--hui-color-foreground-success-primary)]" },
   failed: { Icon: CircleAlertIcon, className: "text-[var(--hui-color-foreground-danger-primary)]" },
   skipped: { Icon: CircleMinusIcon, className: "text-[var(--hui-color-foreground-base-tertiary)]" },
   running: {
     Icon: LoaderCircleIcon,
-    className: "text-[var(--hui-color-foreground-base-secondary)] motion-safe:animate-spin",
+    className: "text-[var(--hui-color-foreground-accent-primary)] motion-safe:animate-spin",
   },
   queued: { Icon: CircleDashedIcon, className: "text-[var(--hui-color-foreground-base-tertiary)]" },
 }
@@ -162,11 +161,11 @@ function TestResults({
   const showRerun = onRerunFailed !== undefined && (failedIds.length > 0 || running)
 
   const segments: { status: TestStatus; className: string }[] = [
-    { status: "passed", className: "bg-[var(--hui-color-foreground-base-secondary)]" },
-    { status: "failed", className: "bg-[var(--hui-color-foreground-danger-primary)]" },
-    { status: "skipped", className: "bg-[var(--hui-color-border-base-primary)]" },
-    { status: "running", className: "bg-[var(--hui-color-border-base-secondary)]" },
-    { status: "queued", className: "bg-[var(--hui-color-border-base-secondary)]" },
+    { status: "passed", className: "bg-[var(--hui-success-9)]" },
+    { status: "failed", className: "bg-[var(--hui-danger-9)]" },
+    { status: "skipped", className: "bg-[var(--hui-neutral-5)]" },
+    { status: "running", className: "bg-[var(--hui-accent-9)]" },
+    { status: "queued", className: "bg-[var(--hui-neutral-6)]" },
   ]
 
   return (
@@ -176,7 +175,7 @@ function TestResults({
       data-slot="test-results"
       data-running={running || undefined}
       className={cn(
-        "flex w-full min-w-0 flex-col overflow-hidden rounded-[var(--hui-radius-4)] border-[0.5px] border-[var(--hui-color-border-base-secondary)] bg-[var(--hui-color-background-panel,var(--hui-color-background-base-primary))] text-[var(--hui-color-foreground-base-primary)] shadow-[var(--hui-shadow-soft)]",
+        "@container/results flex w-full min-w-0 flex-col overflow-hidden rounded-[var(--hui-radius-4)] border border-[var(--hui-color-border-base-secondary)] bg-[var(--hui-color-background-panel,var(--hui-color-background-base-primary))] shadow-[var(--hui-shadow-feather)] text-[var(--hui-color-foreground-base-primary)]",
         rowText,
         className
       )}
@@ -184,13 +183,13 @@ function TestResults({
     >
       <header
         data-slot="test-results-summary"
-        className="flex min-w-0 flex-col gap-[var(--hui-space-4)] border-b-[0.5px] border-[var(--hui-color-border-base-primary)] px-[var(--hui-space-5)] py-[var(--hui-space-5)]"
+        className="flex min-w-0 flex-col gap-[var(--hui-space-4)] border-b border-[var(--hui-color-border-base-primary)] p-[var(--hui-space-5)]"
       >
-        <div className="flex min-w-0 items-center gap-[var(--hui-space-4)]">
-          <div className="min-w-0 flex-1">
+        <div className="flex min-w-0 flex-wrap items-center gap-x-[var(--hui-space-4)] gap-y-[var(--hui-space-3)]">
+          <div className="min-w-0 flex-[1_1_220px]">
             <p
               id={titleId}
-              className={cn("m-0 truncate [font-weight:var(--hui-font-weight-semibold)]", rowText)}
+              className="m-0 [overflow-wrap:anywhere] [font-size:16px] [letter-spacing:-0.02em] [font-weight:var(--hui-font-weight-semibold)] [line-height:1.375]"
             >
               {title ?? labels.title}
             </p>
@@ -198,7 +197,7 @@ function TestResults({
             <p
               aria-live="polite"
               data-slot="test-results-counts"
-              className={cn("m-0 truncate text-[var(--hui-color-foreground-base-secondary)] tabular-nums", metaText)}
+              className="m-0 mt-1 text-[var(--hui-color-foreground-base-secondary)] [font-size:13px] [letter-spacing:-0.006em] [line-height:18px] tabular-nums"
             >
               {total === 0
                 ? labels.noTests
@@ -207,12 +206,12 @@ function TestResults({
           </div>
           {showRerun && (
             <Button
-              variant="secondary"
-              size="xs"
+              variant="outline"
+              size="sm"
               disabled={running}
               data-slot="test-results-rerun"
               onClick={() => onRerunFailed?.(failedIds)}
-              className="shrink-0"
+              className="shrink-0 [font-size:13px]"
             >
               {running ? (
                 <LoaderCircleIcon aria-hidden="true" className="motion-safe:animate-spin" />
@@ -228,7 +227,7 @@ function TestResults({
           <div
             aria-hidden="true"
             data-slot="test-results-bar"
-            className="flex h-1 w-full gap-px overflow-hidden rounded-full bg-[var(--hui-color-border-base-secondary)]"
+            className="flex h-1.5 w-full gap-0.5 overflow-hidden rounded-full"
           >
             {segments
               .filter((segment) => counts[segment.status] > 0)
@@ -236,7 +235,7 @@ function TestResults({
                 <span
                   key={segment.status}
                   data-status={segment.status}
-                  className={cn("h-full motion-safe:[transition:flex-grow_var(--hui-duration-normal)_var(--hui-ease-out)]", segment.className)}
+                  className={cn("h-full min-w-0.5 motion-safe:[transition:flex-grow_var(--hui-duration-normal)_var(--hui-ease-out)]", segment.className)}
                   style={{ flexGrow: counts[segment.status], flexBasis: 0 }}
                 />
               ))}
@@ -287,25 +286,24 @@ function SuiteRow({
     <li
       data-slot="test-suite"
       data-status={suiteStatus}
-      className="min-w-0 border-b-[0.5px] border-[var(--hui-color-border-base-primary)] last:border-b-0"
+      className="min-w-0 border-b border-[var(--hui-color-border-base-primary)] last:border-b-0"
     >
       <Collapsible open={open} onOpenChange={setOpen}>
         <CollapsibleTrigger
           className={cn(
-            "group/suite flex min-h-[var(--hui-space-11)] w-full min-w-0 items-center gap-[var(--hui-space-4)] rounded-none border-0 bg-transparent px-[var(--hui-space-5)] py-[var(--hui-space-3)] text-start text-[var(--hui-color-foreground-base-primary)] outline-none motion-safe:[transition:var(--hui-transition-interactive)] hover:bg-[var(--hui-color-background-base-primary-hover)] focus-visible:outline-offset-[var(--hui-focus-ring-offset-inset)]",
+            "group/suite grid min-h-12 w-full min-w-0 cursor-pointer grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-2.5 gap-y-0.5 rounded-none border-0 bg-transparent px-[var(--hui-space-5)] py-[var(--hui-space-4)] text-start text-[var(--hui-color-foreground-base-primary)] outline-none motion-safe:[transition:var(--hui-transition-interactive)] hover:bg-[var(--hui-color-background-base-primary-hover)] focus-visible:outline-offset-[var(--hui-focus-ring-offset-inset)] @min-[27rem]/results:grid-cols-[auto_minmax(0,1fr)_auto_auto]",
             rowText
           )}
         >
-          <Icon strokeWidth={1.5} aria-hidden="true" className={cn("size-4 shrink-0", iconClassName)} />
-          <span className="flex min-w-0 flex-1 items-baseline gap-[var(--hui-space-3)]">
-            {/* The name keeps its width; the file path gives way first. */}
-            <span className="max-w-full shrink-0 truncate [font-weight:var(--hui-font-weight-semibold)]" title={suite.name}>
+          <Icon strokeWidth={1.9} aria-hidden="true" className={cn("size-[17px] shrink-0 @max-[27rem]/results:row-span-2", iconClassName)} />
+          <span className="flex min-w-0 flex-col items-start gap-0.5">
+            <span className="max-w-full [overflow-wrap:anywhere] [font-weight:var(--hui-font-weight-semibold)]" title={suite.name}>
               {suite.name}
             </span>
             {suite.file && (
               <span
                 className={cn(
-                  "hidden min-w-0 truncate text-[var(--hui-color-foreground-base-secondary)] sm:inline",
+                  "hidden max-w-full truncate text-[var(--hui-color-foreground-base-secondary)] @min-[27rem]/results:inline",
                   monoText
                 )}
               >
@@ -313,12 +311,12 @@ function SuiteRow({
               </span>
             )}
           </span>
-          <span className={cn("shrink-0 text-[var(--hui-color-foreground-base-secondary)] tabular-nums", metaText)}>
+          <span className={cn("text-[var(--hui-color-foreground-base-secondary)] tabular-nums @max-[27rem]/results:col-start-2 @max-[27rem]/results:row-start-2", metaText)}>
             {countsText(counts, labels).join(" · ")}
           </span>
           <ChevronDownIcon
             aria-hidden="true"
-            className="size-3.5 shrink-0 text-[var(--hui-color-foreground-base-tertiary)] motion-safe:transition-transform motion-safe:duration-200 group-data-panel-open/suite:rotate-180"
+            className="size-4 shrink-0 text-[var(--hui-color-foreground-base-secondary)] @max-[27rem]/results:row-span-2 motion-safe:transition-transform motion-safe:duration-200 group-data-panel-open/suite:rotate-180"
           />
         </CollapsibleTrigger>
         <CollapsiblePanel className="text-[var(--hui-color-foreground-base-primary)]">
@@ -341,12 +339,12 @@ function TestRow({ test, labels }: { test: TestCase; labels: TestResultsLabels }
 
   return (
     <li data-slot="test-case" data-status={test.status} className="min-w-0">
-      <div className="flex min-w-0 items-center gap-[var(--hui-space-4)] py-[var(--hui-space-2)] ps-[calc(var(--hui-space-5)+var(--hui-space-6))] pe-[calc(var(--hui-space-5)+14px+var(--hui-space-4))]">
-        <Icon strokeWidth={1.5} aria-hidden="true" className={cn("size-3.5 shrink-0", iconClassName)} />
+      <div className="flex min-w-0 items-center gap-2.5 px-[var(--hui-space-5)] py-1.5 @min-[27rem]/results:ps-[43px] @min-[27rem]/results:pe-[42px]">
+        <Icon strokeWidth={1.8} aria-hidden="true" className={cn("size-3.5 shrink-0", iconClassName)} />
         <span
           title={test.name}
           className={cn(
-            "min-w-0 flex-1 truncate",
+            "min-w-0 flex-1 [overflow-wrap:anywhere] [font-size:13px] [letter-spacing:-0.006em] [line-height:18px]",
             test.status === "skipped"
               ? "text-[var(--hui-color-foreground-base-secondary)]"
               : "text-[var(--hui-color-foreground-base-primary)]"
@@ -374,15 +372,15 @@ function ErrorBlock({ error, labels }: { error: TestError; labels: TestResultsLa
     <div
       data-slot="test-error"
       className={cn(
-        "ms-[calc(var(--hui-space-5)+var(--hui-space-6)+14px+var(--hui-space-4))] me-[var(--hui-space-5)] mt-[var(--hui-space-1)] mb-[var(--hui-space-3)] overflow-hidden rounded-[var(--hui-radius-2)] border-[0.5px] border-[var(--hui-color-border-base-primary)] bg-[var(--hui-color-background-base-secondary)]",
+        "mx-[var(--hui-space-4)] mt-1 mb-[var(--hui-space-3)] overflow-hidden rounded-[var(--hui-radius-2)] border border-[var(--hui-color-border-base-primary)] bg-[var(--hui-color-background-base-secondary)] @min-[27rem]/results:ms-[67px] @min-[27rem]/results:me-[42px]",
         monoText
       )}
     >
-      <p className="m-0 px-[var(--hui-space-4)] py-[var(--hui-space-3)] break-words whitespace-pre-wrap text-[var(--hui-color-foreground-danger-primary)]">
+      <p className="m-0 px-[var(--hui-space-4)] py-[var(--hui-space-3)] [overflow-wrap:anywhere] whitespace-pre-wrap text-[var(--hui-color-foreground-danger-primary)]">
         {error.message}
       </p>
       {hasDiff && (
-        <dl className="m-0 border-t-[0.5px] border-[var(--hui-color-border-base-primary)] py-[var(--hui-space-2)]">
+        <dl className="m-0 border-t border-[var(--hui-color-border-base-primary)]">
           {error.expected !== undefined && (
             <DiffLine sign="-" term={labels.expected} value={error.expected} kind="expected" />
           )}
@@ -414,17 +412,17 @@ function DiffLine({
   return (
     <div
       className={cn(
-        "flex min-w-0 gap-[var(--hui-space-3)] px-[var(--hui-space-4)] text-[var(--hui-color-foreground-base-primary)]",
+        "flex min-w-0 gap-[var(--hui-space-3)] px-[var(--hui-space-4)] py-1 text-[var(--hui-color-foreground-base-primary)]",
         kind === "expected"
-          ? "bg-[color-mix(in_oklch,var(--hui-color-background-success-primary)_50%,transparent)]"
-          : "bg-[color-mix(in_oklch,var(--hui-color-background-danger-primary)_50%,transparent)]"
+          ? "bg-[var(--hui-success-3)]"
+          : "bg-[var(--hui-danger-3)]"
       )}
     >
       <span aria-hidden="true" className="w-2 shrink-0 select-none text-[var(--hui-color-foreground-base-secondary)]">
         {sign}
       </span>
-      <dt className="shrink-0 text-[var(--hui-color-foreground-base-secondary)]">{term}</dt>
-      <dd className="m-0 min-w-0 break-all whitespace-pre-wrap">{value}</dd>
+      <dt className="max-w-[45%] shrink-0 text-[var(--hui-color-foreground-base-primary)] [overflow-wrap:anywhere]">{term}</dt>
+      <dd className="m-0 min-w-0 [font-weight:var(--hui-font-weight-semibold)] [overflow-wrap:anywhere] whitespace-pre-wrap">{value}</dd>
     </div>
   )
 }

@@ -2,7 +2,7 @@
 title: Flowchart
 metaTitle: React Flowchart for Agent Workflows
 description: Show an agent workflow as a sequence of steps joined by arrows.
-lastModified: "2026-10-13"
+lastModified: "2026-12-16"
 ---
 
 <ComponentPreview name="flowchart-demo" previewClassName="h-auto min-h-[420px]" />
@@ -94,6 +94,7 @@ Accepts native li props beyond those listed.
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
 | `kind` | string | Required | The step's role in the flow, such as "Trigger", "Condition", or "Action". |
+| `icon` | ReactNode | — | Optional decorative mark beside the step. |
 | `title` | ReactNode | None | What the step does. |
 | `caption` | ReactNode | None | A line under the title. |
 | `children` | ReactNode | None | Controls or details for the step. |
