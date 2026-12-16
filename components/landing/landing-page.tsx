@@ -11,56 +11,21 @@ import { Showcase } from "@/components/landing/showcase"
 import { SiteFooter } from "@/components/site/site-footer"
 import { SmoothScroll } from "@/components/landing/smooth-scroll"
 import { SourceViewer } from "@/components/landing/source-viewer"
-import { ADDRESSES, countTests, getAppSources, getCollections, getRecord, getSourceItems } from "@/components/landing/sources"
+import { ADDRESSES, countTests, getAppExamples, getCollections, getRecord, getSourceItems } from "@/components/landing/sources"
 import { Start } from "@/components/landing/start"
 import { StructuredData } from "@/components/landing/structured-data"
 import { Tide } from "@/components/landing/tide"
 import { SITE_DESCRIPTION, SITE_IMAGE, SITE_TITLE } from "@/globals/constants/site"
-import { exampleId, HONEST_UI_EXAMPLES } from "@/lib/examples"
-
-const SHOWN_EXAMPLES: Record<string, { label: string; description: string }> = {
-  "creative-studio": {
-    label: "Studio",
-    description: "A design studio’s site with products you can turn and open.",
-  },
-  "inventory-orders": {
-    label: "Orders",
-    description: "Orders, stock, and deliveries for a pottery shop.",
-  },
-  "agent-observability": {
-    label: "Observability",
-    description: "A full day of agent runs. Open any run and replay it.",
-  },
-  "coding-agent-session": {
-    label: "Coding agent",
-    description: "Follow an agent’s changes, terminal, and tests as it fixes a bug.",
-  },
-  "project-board": {
-    label: "Projects",
-    description: "A board and timeline that show what each task is waiting for.",
-  },
-  "analytics-dashboard": {
-    label: "Analytics",
-    description: "Track recurring revenue, churn, and subscriptions by plan.",
-  },
-}
 
 /** A word that rises out of its own line when the page opens. */
 export async function LandingPage() {
-  const [sources, collections, appSources, record, tests] = await Promise.all([
+  const [sources, collections, examples, record, tests] = await Promise.all([
     getSourceItems(),
     getCollections(),
-    getAppSources(),
+    getAppExamples(),
     getRecord(),
     countTests(),
   ])
-
-  const examples = Object.entries(SHOWN_EXAMPLES).flatMap(([id, shown]) => {
-    const example = HONEST_UI_EXAMPLES.find((entry) => exampleId(entry) === id)
-    return example
-      ? [{ id, ...shown, name: example.name, href: example.previewHref, alt: example.previewImageAlt, source: appSources[id] }]
-      : []
-  })
 
   return (
     <div className={`${styles.page} ${styles.wide}`}>
@@ -72,7 +37,7 @@ export async function LandingPage() {
 
         <Showcase
           items={examples}
-          title={`${HONEST_UI_EXAMPLES.length} complete apps built with Honest\u00a0UI.`}
+          title={`${examples.length} complete apps built with Honest\u00a0UI.`}
         />
 
         <section aria-labelledby="own-title" className={styles.section}>

@@ -11,7 +11,7 @@ import {
 
 import styles from "@/components/docs/changelog/changelog.module.css";
 import { docsLinkClassName } from "@/components/docs/mdx/components/link";
-import { exampleId, HONEST_UI_EXAMPLES } from "@/lib/examples";
+import { exampleId, exampleScreenshot, HONEST_UI_EXAMPLES } from "@/lib/examples";
 
 type Parts = {
   breaking?: boolean;
@@ -120,14 +120,14 @@ function Entry({ children }: ComponentProps<"li">) {
             className="dark:hidden"
             fill
             sizes="(min-width: 700px) 300px, calc(100vw - 2rem)"
-            src={example.previewImage}
+            src={exampleScreenshot(exampleId(example), "light", "1x")}
           />
           <Image
             alt=""
             className="hidden dark:block"
             fill
             sizes="(min-width: 700px) 300px, calc(100vw - 2rem)"
-            src={example.previewImageDark}
+            src={exampleScreenshot(exampleId(example), "dark", "1x")}
           />
         </span>
       )}

@@ -1,13 +1,38 @@
 "use client"
 
 import * as React from "react"
-import { ArrowUp as ArrowUpIcon, ChevronDown as ChevronDownIcon, Upload as UploadIcon, X as XIcon } from "honestui/icons"
+import {
+  ArrowUp as ArrowUpIcon,
+  ChevronDown as ChevronDownIcon,
+  CircleCheck,
+  FileUp,
+  GitBranch,
+  ListFilter,
+  MessageSquare,
+  Search,
+  Upload as UploadIcon,
+  X as XIcon,
+} from "honestui/icons"
 import { AnimatePresence, motion, MotionConfig, useReducedMotion } from "motion/react"
 
+import { BlockPortrait } from "@/registry/default/blocks/components/block-portrait"
+import { DocMark } from "@/registry/default/blocks/components/document-mark"
+import {
+  PAGE,
+  PAGE_TITLE,
+  PANEL,
+  WorkspaceBar,
+  type PageNavigation,
+} from "@/registry/default/blocks/components/saas-page"
 import { cn } from "@/lib/utils"
 import { Avatar, AvatarFallback } from "@/registry/default/ui/avatar"
 import { Button } from "@/registry/default/ui/button"
-import { Toggle, ToggleGroup } from "@/registry/default/ui/toggle-group"
+import {
+  InputGroup,
+  InputGroupAddon,
+  InputGroupButton,
+  InputGroupInput,
+} from "@/registry/default/ui/input-group"
 
 /* ---------------------------------------------------------------- Types */
 
@@ -15,7 +40,18 @@ type Stage = "Draft" | "In review" | "Changes requested" | "Approved" | "Signed"
 
 type ActivityKind = "approval" | "comment" | "stage" | "upload"
 
-type AvatarColor = "neutral" | "indigo" | "orange" | "mint" | "sky" | "cyan" | "iris" | "purple" | "pink" | "gold" | "grass"
+type AvatarColor =
+  | "neutral"
+  | "indigo"
+  | "orange"
+  | "mint"
+  | "sky"
+  | "cyan"
+  | "iris"
+  | "purple"
+  | "pink"
+  | "gold"
+  | "grass"
 
 interface ActivityPerson {
   name: string
@@ -63,6 +99,7 @@ interface DashboardActivityStreamProps {
   workspace?: string
   /** Called when someone opens a document from the stream. */
   onOpenDocument?: (document: string) => void
+  navigation?: PageNavigation
   className?: string
 }
 
@@ -105,11 +142,52 @@ const BRACT = "Bract supplier terms"
 const SUNDIAL = "Sundial security review"
 
 let seq = 0
-const up = (at: string, person: string, document: string, version: number, pages: number): ActivityEvent => ({ id: `a${++seq}`, at, person, document, kind: "upload", version, pages })
-const move = (at: string, person: string, document: string, from: Stage, to: Stage): ActivityEvent => ({ id: `a${++seq}`, at, person, document, kind: "stage", from, to })
-const ok = (at: string, person: string, document: string, moved?: [Stage, Stage]): ActivityEvent => ({ id: `a${++seq}`, at, person, document, kind: "approval", decision: "approved", from: moved?.[0], to: moved?.[1] })
-const back = (at: string, person: string, document: string): ActivityEvent => ({ id: `a${++seq}`, at, person, document, kind: "approval", decision: "changes", from: "In review", to: "Changes requested" })
-const say = (at: string, person: string, document: string, text: string): ActivityEvent => ({ id: `a${++seq}`, at, person, document, kind: "comment", text })
+const up = (at: string, person: string, document: string, version: number, pages: number): ActivityEvent => ({
+  id: `a${++seq}`,
+  at,
+  person,
+  document,
+  kind: "upload",
+  version,
+  pages,
+})
+const move = (at: string, person: string, document: string, from: Stage, to: Stage): ActivityEvent => ({
+  id: `a${++seq}`,
+  at,
+  person,
+  document,
+  kind: "stage",
+  from,
+  to,
+})
+const ok = (at: string, person: string, document: string, moved?: [Stage, Stage]): ActivityEvent => ({
+  id: `a${++seq}`,
+  at,
+  person,
+  document,
+  kind: "approval",
+  decision: "approved",
+  from: moved?.[0],
+  to: moved?.[1],
+})
+const back = (at: string, person: string, document: string): ActivityEvent => ({
+  id: `a${++seq}`,
+  at,
+  person,
+  document,
+  kind: "approval",
+  decision: "changes",
+  from: "In review",
+  to: "Changes requested",
+})
+const say = (at: string, person: string, document: string, text: string): ActivityEvent => ({
+  id: `a${++seq}`,
+  at,
+  person,
+  document,
+  kind: "comment",
+  text,
+})
 
 const EVENTS: ActivityEvent[] = [
   // Tuesday 24 November
@@ -117,14 +195,29 @@ const EVENTS: ActivityEvent[] = [
   move("2026-11-24T09:31", "Mara Osei", BRAND, "Draft", "In review"),
   up("2026-11-24T11:02", "Jonas Weck", LEASE, 1, 32),
   ok("2026-11-24T15:10", "Mara Osei", BRAND),
-  say("2026-11-24T16:40", "Ines Duarte", LEASE, "The break clause in 14.2 needs a notice period. Jonas, can you ask their agent?"),
+  say(
+    "2026-11-24T16:40",
+    "Ines Duarte",
+    LEASE,
+    "The break clause in 14.2 needs a notice period. Jonas, can you ask their agent?"
+  ),
   // Wednesday 25 November
   up("2026-11-25T10:05", "Jonas Weck", LEASE, 2, 32),
   move("2026-11-25T10:12", "Jonas Weck", LEASE, "Draft", "In review"),
   up("2026-11-25T11:45", "Lena Fischer", MSA, 4, 18),
-  say("2026-11-25T14:30", "Tomás Aller", LEASE, "Rent review is fine. The service charge cap is what I care about, and it is there."),
+  say(
+    "2026-11-25T14:30",
+    "Tomás Aller",
+    LEASE,
+    "Rent review is fine. The service charge cap is what I care about, and it is there."
+  ),
   // Thursday 26 November
-  say("2026-11-26T09:15", "Ines Duarte", BRAND, "Logo spacing on page 4 is off by a few points. Fine to fix after signing."),
+  say(
+    "2026-11-26T09:15",
+    "Ines Duarte",
+    BRAND,
+    "Logo spacing on page 4 is off by a few points. Fine to fix after signing."
+  ),
   up("2026-11-26T13:20", "Priya Nair", DPA, 1, 6),
   move("2026-11-26T13:26", "Priya Nair", DPA, "Draft", "In review"),
   up("2026-11-26T16:05", "Sam Okafor", NDA, 1, 3),
@@ -135,7 +228,12 @@ const EVENTS: ActivityEvent[] = [
   move("2026-11-27T16:20", "Ines Duarte", BRAND, "Approved", "Signed"),
   // Monday 30 November
   ok("2026-11-30T09:10", "Priya Nair", DPA),
-  say("2026-11-30T09:35", "Ines Duarte", LEASE, "I will take this one this week. Still waiting on the agent for the break clause."),
+  say(
+    "2026-11-30T09:35",
+    "Ines Duarte",
+    LEASE,
+    "I will take this one this week. Still waiting on the agent for the break clause."
+  ),
   up("2026-11-30T14:05", "Tomás Aller", PRICING, 2, 5),
   move("2026-11-30T14:12", "Tomás Aller", PRICING, "Draft", "In review"),
   say("2026-11-30T16:44", "Mara Osei", PRICING, "Do we need Brand to approve this, or only Finance and Sales?"),
@@ -150,32 +248,62 @@ const EVENTS: ActivityEvent[] = [
   // Wednesday 2 December
   ok("2026-12-02T09:30", "Sam Okafor", NDA, ["In review", "Approved"]),
   ok("2026-12-02T10:50", "Lena Fischer", SUNDIAL),
-  say("2026-12-02T14:20", "Ines Duarte", PRICING, "Brand does not need to sign. Mara, I will keep you on as a viewer."),
+  say(
+    "2026-12-02T14:20",
+    "Ines Duarte",
+    PRICING,
+    "Brand does not need to sign. Mara, I will keep you on as a viewer."
+  ),
   say("2026-12-02T16:00", "Mara Osei", PRICING, "Works for me."),
   // Thursday 3 December
   up("2026-12-03T09:12", "Tomás Aller", RNW, 2, 9),
   move("2026-12-03T09:15", "Tomás Aller", RNW, "Draft", "In review"),
   ok("2026-12-03T09:40", "Tomás Aller", RNW),
-  say("2026-12-03T11:30", "Lena Fischer", MSA, "My part is approved. Tomás, it is with you for the pricing schedule."),
+  say(
+    "2026-12-03T11:30",
+    "Lena Fischer",
+    MSA,
+    "My part is approved. Tomás, it is with you for the pricing schedule."
+  ),
   say("2026-12-03T12:10", "Jonas Weck", SUNDIAL, "The pen-test report is attached as appendix B."),
   say("2026-12-03T14:45", "Sam Okafor", RNW, "The pricing table matches what they agreed on the call."),
-  say("2026-12-03T15:20", "Priya Nair", DPA, "Annex 2 lists sub-processors from 2025. Kiln sent the new list, so I swapped it in."),
+  say(
+    "2026-12-03T15:20",
+    "Priya Nair",
+    DPA,
+    "Annex 2 lists sub-processors from 2025. Kiln sent the new list, so I swapped it in."
+  ),
   up("2026-12-03T16:05", "Priya Nair", DPA, 2, 6),
   say("2026-12-03T17:35", "Mara Osei", BRAND, "Spacing is fixed in the annex to the signed copy."),
   // Friday 4 December
   back("2026-12-04T10:02", "Lena Fischer", DPA),
-  say("2026-12-04T10:03", "Lena Fischer", DPA, "Clause 7.2 still says 30 days for breach notice. Kiln agreed to 72 hours on the call."),
+  say(
+    "2026-12-04T10:03",
+    "Lena Fischer",
+    DPA,
+    "Clause 7.2 still says 30 days for breach notice. Kiln agreed to 72 hours on the call."
+  ),
   say("2026-12-04T13:30", "Ines Duarte", RNW, "Reading it over the weekend."),
   say("2026-12-04T15:10", "Sam Okafor", NDA, "Sending it for signature on Monday."),
   // Saturday 5 December
   back("2026-12-05T11:20", "Priya Nair", SUNDIAL),
-  say("2026-12-05T11:22", "Priya Nair", SUNDIAL, "Two findings are still open: SSO enforcement and log retention."),
+  say(
+    "2026-12-05T11:22",
+    "Priya Nair",
+    SUNDIAL,
+    "Two findings are still open: SSO enforcement and log retention."
+  ),
   // Sunday 6 December
   up("2026-12-06T18:05", "Jonas Weck", SOW, 1, 11),
   // Monday 7 December
   say("2026-12-07T08:50", "Jonas Weck", SOW, "Milestone 3 still has no acceptance date. Asking Fathom today."),
   up("2026-12-07T09:05", "Ines Duarte", MSA, 5, 18),
-  say("2026-12-07T09:12", "Ines Duarte", MSA, "The pricing schedule now has the volume tiers. Tomás, over to you."),
+  say(
+    "2026-12-07T09:12",
+    "Ines Duarte",
+    MSA,
+    "The pricing schedule now has the volume tiers. Tomás, over to you."
+  ),
   say("2026-12-07T09:40", "Tomás Aller", MSA, "Looking at it after the 10:00."),
   say("2026-12-07T09:58", "Lena Fischer", DPA, "Can we fix 7.2 before it goes back to Priya?"),
   up("2026-12-07T10:12", "Sam Okafor", ORD, 1, 2),
@@ -187,6 +315,7 @@ const INCOMING: { delay: number; event: ActivityEvent }[] = [
   { delay: 7000, event: say("2026-12-07T10:33", "Priya Nair", DPA, "On it. A new draft by lunch.") },
 ]
 
+const KIND_ICONS = { approval: CircleCheck, stage: GitBranch, comment: MessageSquare, upload: FileUp }
 const KINDS: { value: ActivityKind; label: string; short?: string }[] = [
   { value: "approval", label: "Approvals" },
   { value: "stage", label: "Stage changes", short: "Stages" },
@@ -204,10 +333,24 @@ const SECONDARY = "text-[13px] leading-5 text-[var(--hui-color-foreground-base-s
 
 const DAY = 86_400_000
 const WEEKDAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"]
-const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"]
+const MONTHS = [
+  "January",
+  "February",
+  "March",
+  "April",
+  "May",
+  "June",
+  "July",
+  "August",
+  "September",
+  "October",
+  "November",
+  "December",
+]
 
 const toDate = (iso: string) => new Date(`${iso.slice(0, 10)}T12:00:00Z`)
-const addDays = (iso: string, count: number) => new Date(toDate(iso).getTime() + count * DAY).toISOString().slice(0, 10)
+const addDays = (iso: string, count: number) =>
+  new Date(toDate(iso).getTime() + count * DAY).toISOString().slice(0, 10)
 
 function dayTitle(iso: string, today: string) {
   const date = toDate(iso)
@@ -244,7 +387,9 @@ function list(words: string[]) {
 
 /** Events newest first, in runs per document within each day. */
 function toDays(events: ActivityEvent[]) {
-  const sorted = [...events].sort((a, b) => (a.at === b.at ? b.id.localeCompare(a.id) : b.at.localeCompare(a.at)))
+  const sorted = [...events].sort((a, b) =>
+    a.at === b.at ? b.id.localeCompare(a.id) : b.at.localeCompare(a.at)
+  )
   const days: { day: string; runs: { document: string; events: ActivityEvent[] }[]; count: number }[] = []
   for (const event of sorted) {
     const day = event.at.slice(0, 10)
@@ -263,40 +408,6 @@ function toDays(events: ActivityEvent[]) {
 
 /* --------------------------------------------------------------- Pieces */
 
-/** A small page with a folded corner and the document's type on it. */
-function DocMark({ kind, signed, className }: { kind: string; signed?: boolean; className?: string }) {
-  return (
-    <span aria-hidden="true" className={cn("relative block h-[34px] w-7 shrink-0", className)}>
-      <svg className="absolute inset-0 size-full" fill="none" viewBox="0 0 28 34">
-        <path
-          d="M4.25.75h14.5l6.5 6.5v22.5a3.5 3.5 0 0 1-3.5 3.5H4.25a3.5 3.5 0 0 1-3.5-3.5V4.25a3.5 3.5 0 0 1 3.5-3.5Z"
-          fill="var(--sheet)"
-          stroke="var(--sheet-edge)"
-          strokeWidth="0.75"
-        />
-        <path d="M18.75.75v4a2.5 2.5 0 0 0 2.5 2.5h4" stroke="var(--sheet-edge)" strokeWidth="0.75" />
-        {signed ? (
-          <path
-            d="M5.5 15.5c1.4-2.6 2.6-3.4 3-2.4.5 1.3-1.7 3.8-.9 4 .9.2 2.2-2.6 3.2-2.3.9.3.1 1.9 1 2 1 .1 2-1.5 3-1.3"
-            stroke="var(--hui-color-foreground-base-primary)"
-            strokeLinecap="round"
-            strokeWidth="1"
-          />
-        ) : (
-          <>
-            <rect fill="var(--sheet-line)" height="1.25" rx=".6" width="11" x="5.5" y="10" />
-            <rect fill="var(--sheet-line)" height="1.25" rx=".6" width="15" x="5.5" y="13.25" />
-            <rect fill="var(--sheet-line)" height="1.25" rx=".6" width="9" x="5.5" y="16.5" />
-          </>
-        )}
-      </svg>
-      <span className="absolute inset-x-0 bottom-1 text-center text-[10px] leading-none font-medium tracking-[-0.04em] text-[var(--hui-color-foreground-base-secondary)]">
-        {kind}
-      </span>
-    </span>
-  )
-}
-
 /** The stage as a small status glyph, filled further along the pipeline. */
 function StageIcon({ stage, className }: { stage: Stage; className?: string }) {
   const common = cn("size-3.5 shrink-0", className)
@@ -304,13 +415,26 @@ function StageIcon({ stage, className }: { stage: Stage; className?: string }) {
     case "Draft":
       return (
         <svg aria-hidden="true" className={common} fill="none" viewBox="0 0 14 14">
-          <circle cx="7" cy="7" r="5.75" stroke="var(--hui-color-foreground-base-secondary)" strokeDasharray="2.2 1.8" strokeWidth="1.5" />
+          <circle
+            cx="7"
+            cy="7"
+            r="5.75"
+            stroke="var(--hui-color-foreground-base-secondary)"
+            strokeDasharray="2.2 1.8"
+            strokeWidth="1.5"
+          />
         </svg>
       )
     case "In review":
       return (
         <svg aria-hidden="true" className={common} fill="none" viewBox="0 0 14 14">
-          <circle cx="7" cy="7" r="5.75" stroke="var(--hui-color-background-accent-emphasis)" strokeWidth="1.5" />
+          <circle
+            cx="7"
+            cy="7"
+            r="5.75"
+            stroke="var(--hui-color-background-accent-emphasis)"
+            strokeWidth="1.5"
+          />
           <path d="M7 3.5a3.5 3.5 0 0 1 0 7Z" fill="var(--hui-color-background-accent-emphasis)" />
         </svg>
       )
@@ -325,14 +449,26 @@ function StageIcon({ stage, className }: { stage: Stage; className?: string }) {
       return (
         <svg aria-hidden="true" className={common} fill="none" viewBox="0 0 14 14">
           <circle cx="7" cy="7" r="6.5" fill="var(--hui-color-background-success-emphasis)" />
-          <path d="m4.4 7.2 1.8 1.8 3.5-3.7" stroke="var(--hui-color-foreground-success-emphasis)" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.5" />
+          <path
+            d="m4.4 7.2 1.8 1.8 3.5-3.7"
+            stroke="var(--hui-color-foreground-success-emphasis)"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            strokeWidth="1.5"
+          />
         </svg>
       )
     case "Signed":
       return (
         <svg aria-hidden="true" className={common} fill="none" viewBox="0 0 14 14">
           <circle cx="7" cy="7" r="6.5" fill="var(--hui-color-foreground-base-primary)" />
-          <path d="m4.4 7.2 1.8 1.8 3.5-3.7" stroke="var(--hui-color-background-base-primary)" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.5" />
+          <path
+            d="m4.4 7.2 1.8 1.8 3.5-3.7"
+            stroke="var(--hui-color-background-base-primary)"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            strokeWidth="1.5"
+          />
         </svg>
       )
   }
@@ -341,7 +477,10 @@ function StageIcon({ stage, className }: { stage: Stage; className?: string }) {
 /** The mark on the thread for one event. */
 function EventNode({ event, color }: { event: ActivityEvent; color: AvatarColor }) {
   if (event.kind === "stage" && event.to) return <StageIcon stage={event.to} className="size-4" />
-  if (event.kind === "approval") return <StageIcon stage={event.decision === "changes" ? "Changes requested" : "Approved"} className="size-4" />
+  if (event.kind === "approval")
+    return (
+      <StageIcon stage={event.decision === "changes" ? "Changes requested" : "Approved"} className="size-4" />
+    )
   if (event.kind === "upload") {
     return (
       <span className="flex size-4 items-center justify-center rounded-full bg-[var(--wash)] shadow-[inset_0_0_0_1px_var(--sheet-edge)]">
@@ -350,8 +489,9 @@ function EventNode({ event, color }: { event: ActivityEvent; color: AvatarColor 
     )
   }
   return (
-    <Avatar aria-hidden="true" color={color} size="2" className="ring-2 ring-[var(--hui-color-background-base-primary)]">
+    <Avatar aria-hidden="true" color={color} size="3" className="ring-2 ring-[var(--surface)]">
       <AvatarFallback>{initials(event.person)}</AvatarFallback>
+      <BlockPortrait name={event.person} />
     </Avatar>
   )
 }
@@ -380,15 +520,19 @@ export function DashboardActivityStream({
   today = "2026-12-07",
   workspace = "Harrow Legal",
   onOpenDocument,
+  navigation,
   className,
 }: DashboardActivityStreamProps) {
   const titleId = React.useId()
   const stripId = React.useId()
+  const filterId = React.useId()
+  const [showFilters, setShowFilters] = React.useState(false)
   const reduce = useReducedMotion()
 
   const [events, setEvents] = React.useState(initialEvents)
   const [pending, setPending] = React.useState<ActivityEvent[]>([])
   const [fresh, setFresh] = React.useState<Set<string>>(() => new Set())
+  const [query, setQuery] = React.useState("")
   const [personFilter, setPersonFilter] = React.useState<string[]>([])
   const [kindFilter, setKindFilter] = React.useState<string[]>([])
   const [expanded, setExpanded] = React.useState<Set<string>>(() => new Set())
@@ -406,7 +550,13 @@ export function DashboardActivityStream({
   // New events wait behind the pill, so the page never jumps while someone reads.
   React.useEffect(() => {
     const timers = incoming.map(({ delay, event }) =>
-      window.setTimeout(() => setPending((current) => (current.some((item) => item.id === event.id) ? current : [event, ...current])), delay)
+      window.setTimeout(
+        () =>
+          setPending((current) =>
+            current.some((item) => item.id === event.id) ? current : [event, ...current]
+          ),
+        delay
+      )
     )
     return () => timers.forEach((timer) => window.clearTimeout(timer))
   }, [incoming])
@@ -417,11 +567,21 @@ export function DashboardActivityStream({
     return () => window.clearTimeout(timer)
   }, [fresh])
 
+  const search = query.trim().toLowerCase()
+  const containsText = React.useCallback(
+    (event: ActivityEvent) =>
+      !search ||
+      [event.document, event.person, event.text, event.to, event.from, event.kind].some((field) =>
+        field?.toLowerCase().includes(search)
+      ),
+    [search]
+  )
   const matches = React.useCallback(
     (event: ActivityEvent) =>
+      containsText(event) &&
       (personFilter.length === 0 || personFilter.includes(event.person)) &&
       (kindFilter.length === 0 || kindFilter.includes(event.kind)),
-    [personFilter, kindFilter]
+    [personFilter, kindFilter, containsText]
   )
 
   const filtered = React.useMemo(() => events.filter(matches), [events, matches])
@@ -431,9 +591,9 @@ export function DashboardActivityStream({
   const [jumpTarget, setJumpTarget] = React.useState<string | null>(null)
   const recent = allDays[Math.min(allDays.length, 4) - 1]?.day ?? today
   const floor = earliest && earliest < recent ? earliest : recent
-  const days = allDays.filter((bucket) => bucket.day >= floor)
+  const days = React.useMemo(() => allDays.filter((bucket) => bucket.day >= floor), [allDays, floor])
   const olderDays = allDays.length - days.length
-  const filtering = personFilter.length > 0 || kindFilter.length > 0
+  const filtering = personFilter.length > 0 || kindFilter.length > 0 || Boolean(search)
 
   // The fourteen days on the strip, oldest first.
   const strip = React.useMemo(() => {
@@ -450,18 +610,20 @@ export function DashboardActivityStream({
   const personCounts = React.useMemo(() => {
     const counts = new Map<string, number>()
     for (const event of events) {
-      if (kindFilter.length === 0 || kindFilter.includes(event.kind)) counts.set(event.person, (counts.get(event.person) ?? 0) + 1)
+      if (containsText(event) && (kindFilter.length === 0 || kindFilter.includes(event.kind)))
+        counts.set(event.person, (counts.get(event.person) ?? 0) + 1)
     }
     return counts
-  }, [events, kindFilter])
+  }, [events, kindFilter, containsText])
 
   const kindCounts = React.useMemo(() => {
     const counts = new Map<string, number>()
     for (const event of events) {
-      if (personFilter.length === 0 || personFilter.includes(event.person)) counts.set(event.kind, (counts.get(event.kind) ?? 0) + 1)
+      if (containsText(event) && (personFilter.length === 0 || personFilter.includes(event.person)))
+        counts.set(event.kind, (counts.get(event.kind) ?? 0) + 1)
     }
     return counts
-  }, [events, personFilter])
+  }, [events, personFilter, containsText])
 
   // The strip follows the day at the top of the reading area.
   React.useEffect(() => {
@@ -469,7 +631,9 @@ export function DashboardActivityStream({
     if (nodes.length === 0 || typeof IntersectionObserver === "undefined") return
     const observer = new IntersectionObserver(
       (entries) => {
-        const visible = entries.filter((entry) => entry.isIntersecting).sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top)
+        const visible = entries
+          .filter((entry) => entry.isIntersecting)
+          .sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top)
         const day = visible[0]?.target.getAttribute("data-day")
         if (day) setActiveDay(day)
       },
@@ -500,14 +664,16 @@ export function DashboardActivityStream({
     node.querySelector<HTMLElement>("[data-day-title]")?.focus({ preventScroll: true })
   }
 
+  const available = strip.filter((item) => item.shown > 0)
+  const tabDay = available.some((item) => item.day === focusDay) ? focusDay : available.at(-1)?.day
+
   function onStripKey(event: React.KeyboardEvent, index: number) {
-    const keys: Record<string, number> = { ArrowLeft: -1, ArrowRight: 1, Home: -index, End: strip.length - 1 - index }
-    const step = keys[event.key]
-    if (step === undefined) return
+    const current = available.findIndex((item) => item.day === strip[index].day)
+    const target = { ArrowLeft: current - 1, ArrowRight: current + 1, Home: 0, End: available.length - 1 }
+    if (!Object.hasOwn(target, event.key)) return
     event.preventDefault()
-    const next = strip[Math.min(strip.length - 1, Math.max(0, index + step))]
-    setFocusDay(next.day)
-    barRefs.current.get(next.day)?.focus()
+    const next = available[target[event.key as keyof typeof target]]
+    if (next) barRefs.current.get(next.day)?.focus()
   }
 
   function reveal() {
@@ -516,7 +682,9 @@ export function DashboardActivityStream({
     setFresh(new Set(pending.map((event) => event.id)))
     // Whoever is filtered out of view still arrives, just not on screen.
     const hidden = pending.filter((event) => !matches(event)).length
-    setAnnouncement(`${plural(pending.length, "new event")} added to today.${hidden ? ` ${hidden} hidden by your filters.` : ""}`)
+    setAnnouncement(
+      `${plural(pending.length, "new event")} added to today.${hidden ? ` ${hidden} hidden by your filters.` : ""}`
+    )
     setPending([])
     requestAnimationFrame(() => jumpTo(today))
   }
@@ -524,6 +692,7 @@ export function DashboardActivityStream({
   function clearFilters() {
     setPersonFilter([])
     setKindFilter([])
+    setQuery("")
   }
 
   function renderEvent(event: ActivityEvent, last: boolean) {
@@ -535,10 +704,15 @@ export function DashboardActivityStream({
         initial={fresh.has(event.id) ? { opacity: 0, y: -10 } : false}
         animate={{ opacity: 1, y: 0 }}
         transition={{ type: "spring", stiffness: 420, damping: 36 }}
-        className="relative grid grid-cols-[1rem_minmax(0,1fr)_auto] gap-x-3 pb-3.5 last:pb-0"
+        className="relative grid grid-cols-[1.5rem_minmax(0,1fr)_auto] gap-x-2 pb-5 last:pb-0 sm:gap-x-3"
       >
         {/* The thread between events of one document. */}
-        {!last && <span aria-hidden="true" className="absolute top-5 bottom-[-2px] left-[7.5px] w-px bg-[var(--thread)]" />}
+        {!last && (
+          <span
+            aria-hidden="true"
+            className="absolute top-5 bottom-[-2px] left-[11.5px] w-px bg-[var(--thread)]"
+          />
+        )}
         <span className="relative flex h-5 items-center justify-center">
           <EventNode event={event} color={colors.get(event.person) ?? "neutral"} />
         </span>
@@ -565,7 +739,12 @@ export function DashboardActivityStream({
             )}
             {event.kind !== "comment" && event.kind !== "upload" && event.from && event.to && (
               <>
-                {event.kind === "stage" && (event.to === "Signed" ? "signed it" : event.from === "Draft" ? "sent it for review" : "moved it")}
+                {event.kind === "stage" &&
+                  (event.to === "Signed"
+                    ? "signed it"
+                    : event.from === "Draft"
+                      ? "sent it for review"
+                      : "moved it")}
                 <span className="ms-2 inline-flex flex-wrap items-baseline gap-x-1.5">
                   <span className="whitespace-nowrap">
                     <StageName stage={event.from} />
@@ -580,12 +759,15 @@ export function DashboardActivityStream({
             )}
           </p>
           {event.kind === "comment" && event.text && (
-            <blockquote className="mt-1.5 max-w-[42rem] rounded-[10px] bg-[var(--wash)] px-3 py-2 text-[14px] leading-[21px] text-[var(--hui-color-foreground-base-primary)]">
+            <blockquote className="mt-2 max-w-[36rem] rounded-[12px] rounded-tl-sm bg-[var(--neutral)] px-3.5 py-2.5 text-[14px] leading-[21px] text-[var(--hui-color-foreground-base-primary)]">
               {event.text}
             </blockquote>
           )}
         </div>
-        <time dateTime={event.at} className="text-[13px] leading-5 tabular-nums text-[var(--hui-color-foreground-base-secondary)]">
+        <time
+          dateTime={event.at}
+          className="text-[13px] leading-5 tabular-nums text-[var(--hui-color-foreground-base-secondary)]"
+        >
           {time(event.at)}
         </time>
       </motion.li>
@@ -602,41 +784,53 @@ export function DashboardActivityStream({
     const signed = run.events.some((event) => event.to === "Signed")
     const people = [...new Set(run.events.map((event) => event.person))]
     return (
-      <li key={key} className="grid grid-cols-[1.75rem_minmax(0,1fr)] gap-x-3">
-        <DocMark kind={kindsByDoc.get(run.document) ?? "DOC"} signed={signed} className="mt-0.5" />
+      <li key={key} className="min-w-0">
         <div className="min-w-0">
-          <div className="flex min-h-9 flex-wrap items-baseline gap-x-2">
-            <h4 data-slot="run-title" className="text-[14px] leading-5 font-medium tracking-[-0.006em]">
-              {onOpenDocument ? (
-                <button
-                  type="button"
-                  onClick={() => onOpenDocument(run.document)}
-                  className="cursor-pointer rounded-[6px] text-start outline-none hover:underline hover:underline-offset-2 focus-visible:[outline:var(--hui-focus-ring)]"
-                >
-                  {run.document}
-                </button>
-              ) : (
-                run.document
-              )}
-            </h4>
-            <span className={SECONDARY}>
-              {run.events.length > 1 ? list(people.map(who)) : null}
-              {run.events.length > 1 && lastStage ? " · " : null}
-              {lastStage && run.events.length > 1 ? `now ${lastStage}` : null}
-            </span>
+          <div className="mb-5 flex items-center gap-3">
+            <DocMark kind={kindsByDoc.get(run.document) ?? "DOC"} signed={signed} />
+            <div className="min-w-0 flex-1">
+              <h4 data-slot="run-title" className="text-[16px] leading-[22px] font-semibold tracking-[-0.02em]">
+                {onOpenDocument ? (
+                  <button
+                    type="button"
+                    onClick={() => onOpenDocument(run.document)}
+                    className="cursor-pointer rounded-[6px] text-start outline-none hover:underline hover:underline-offset-2 focus-visible:[outline:var(--hui-focus-ring)]"
+                  >
+                    {run.document}
+                  </button>
+                ) : (
+                  run.document
+                )}
+              </h4>
+              <p className={cn(SECONDARY, "mt-0.5")}>
+                {plural(run.events.length, "event")} · {list(people.map(who))}
+              </p>
+            </div>
+            {lastStage && (
+              <span className="rounded-[8px] border border-[var(--line)] px-2 py-1 text-[12px] max-sm:hidden">
+                <StageName stage={lastStage} />
+              </span>
+            )}
           </div>
-          <ul className="mt-1.5 flex flex-col">
+          <ul className="flex flex-col sm:ms-[42px]">
             {shown.map((event, index) => renderEvent(event, index === shown.length - 1 && more === 0))}
           </ul>
-          {more > 0 && (
+          {run.events.length > limit && (
             <button
               type="button"
-              aria-expanded={false}
-              onClick={() => setExpanded((current) => new Set(current).add(key))}
-              className="relative mt-1 ms-7 inline-flex cursor-pointer items-center gap-1 rounded-[6px] text-[13px] leading-5 text-[var(--hui-color-foreground-base-secondary)] outline-none hover:text-[var(--hui-color-foreground-base-primary)] focus-visible:[outline:var(--hui-focus-ring)]"
+              aria-expanded={open}
+              onClick={() =>
+                setExpanded((current) => {
+                  const next = new Set(current)
+                  if (next.has(key)) next.delete(key)
+                  else next.add(key)
+                  return next
+                })
+              }
+              className="relative mt-1 ms-8 inline-flex sm:ms-[78px] cursor-pointer items-center gap-1 rounded-[6px] text-[13px] leading-5 text-[var(--hui-color-foreground-base-secondary)] outline-none hover:text-[var(--hui-color-foreground-base-primary)] focus-visible:[outline:var(--hui-focus-ring)]"
             >
-              {plural(more, "earlier event")}
-              <ChevronDownIcon aria-hidden="true" className="size-3.5" />
+              {open ? "Show less" : plural(more, "earlier event")}
+              <ChevronDownIcon aria-hidden="true" className={cn("size-3.5", open && "rotate-180")} />
             </button>
           )}
         </div>
@@ -648,290 +842,379 @@ export function DashboardActivityStream({
 
   return (
     <MotionConfig reducedMotion="user">
-      <section
-        aria-labelledby={titleId}
-        className={cn(
-          TOKENS,
-          "relative mx-auto w-full max-w-[72rem] px-4 pt-6 pb-16 text-[var(--hui-color-foreground-base-primary)] sm:px-6 lg:px-10 lg:pt-14",
-          className
-        )}
-      >
+      <section aria-labelledby={titleId} className={cn(TOKENS, PAGE, className)}>
+        <WorkspaceBar navigation={navigation} />
         <header className="flex flex-wrap items-start justify-between gap-x-6 gap-y-3">
           <div className="flex min-w-0 flex-1 basis-56 flex-col gap-1">
-            <h2 id={titleId} data-slot="page-title" className="text-[26px] leading-8 font-medium tracking-[-0.022em]">
+            <h2 id={titleId} data-slot="page-title" className={PAGE_TITLE}>
               Activity
             </h2>
             <p className="text-sm leading-[22px] text-[var(--hui-color-foreground-base-secondary)]">
-              What happened in {workspace}, by day and by document.
+              Document updates and conversations in {workspace}.
             </p>
           </div>
+          <InputGroup className="w-full sm:w-[18rem]">
+            <InputGroupAddon>
+              <Search aria-hidden="true" className="size-4" />
+            </InputGroupAddon>
+            <InputGroupInput
+              aria-label="Search activity"
+              placeholder="Search activity"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+            />
+            {query && (
+              <InputGroupAddon align="inline-end">
+                <InputGroupButton aria-label="Clear search" onClick={() => setQuery("")}>
+                  <XIcon aria-hidden="true" />
+                </InputGroupButton>
+              </InputGroupAddon>
+            )}
+          </InputGroup>
         </header>
 
-        {/* Fourteen days at a glance. Each day jumps the stream to it. */}
-        <div className="mt-8 sm:mt-10">
-          <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-            <p id={stripId} className="text-[13px] leading-5 font-medium">
-              Last 14 days
-            </p>
-            <p className={cn(SECONDARY, "tabular-nums")} aria-live="polite">
-              {hovered ? (
-                <>
-                  <span className="text-[var(--hui-color-foreground-base-primary)]">{shortDay(hovered.day)}</span> ·{" "}
-                  {filtering ? `${hovered.shown} of ${plural(hovered.total, "event")}` : plural(hovered.total, "event")}
-                </>
-              ) : (
-                <>
-                  {plural(shownTotal, "event")}
-                  {busiest.shown > 0 && (
-                    <>
-                      {" "}
-                      · busiest <span className="text-[var(--hui-color-foreground-base-primary)]">{shortDay(busiest.day)}</span>
-                    </>
-                  )}
-                </>
-              )}
-            </p>
-          </div>
-          <div role="group" aria-labelledby={stripId} className="mt-3 flex gap-0 sm:gap-1.5" onMouseLeave={() => setHoverDay(null)}>
-            {strip.map((item, index) => {
-              const date = toDate(item.day)
-              const weekend = date.getUTCDay() === 0 || date.getUTCDay() === 6
-              const isToday = item.day === today
-              const active = item.day === activeDay
-              const waiting = isToday ? pending.length : 0
-              // Heights are shares of the plot, so the plot can grow with the screen.
-              const share = (count: number) => (count / peak) * 100
-              const height = (count: number) => (count === 0 ? "0px" : `max(4px, ${share(count)}%)`)
-              const label = `${shortDay(item.day)}, ${filtering ? `${item.shown} of ${item.total}` : item.total} ${item.total === 1 ? "event" : "events"}`
-              return (
-                <button
-                  key={item.day}
-                  ref={(node) => {
-                    if (node) barRefs.current.set(item.day, node)
-                    else barRefs.current.delete(item.day)
-                  }}
-                  type="button"
-                  tabIndex={item.day === focusDay ? 0 : -1}
-                  aria-label={label}
-                  aria-current={active ? "date" : undefined}
-                  disabled={item.shown === 0}
-                  onClick={() => jumpTo(item.day)}
-                  onFocus={() => {
-                    setFocusDay(item.day)
-                    setHoverDay(item.day)
-                  }}
-                  onBlur={() => setHoverDay(null)}
-                  onMouseEnter={() => setHoverDay(item.day)}
-                  onKeyDown={(event) => onStripKey(event, index)}
-                  className="group/day flex min-w-0 flex-1 cursor-pointer flex-col items-stretch gap-2 rounded-[8px] px-[3px] pt-1 sm:px-0.5 pb-0.5 outline-none hover:bg-[var(--hover)] focus-visible:[outline:var(--hui-focus-ring)] disabled:cursor-default disabled:hover:bg-transparent"
-                >
-                  <span className="relative mx-auto flex h-[76px] w-full max-w-8 flex-col justify-end sm:h-[120px]">
-                    {waiting > 0 && (
-                      <motion.span
-                        initial={{ opacity: 0, height: 0 }}
-                        animate={{ opacity: 1, height: `${share(item.total + waiting) - share(item.total)}%` }}
-                        className="w-full rounded-t-[4px] outline-1 -outline-offset-1 outline-[var(--hui-color-background-accent-emphasis)] outline-dashed"
-                      />
-                    )}
-                    <span
-                      className="relative w-full overflow-hidden rounded-[6px] bg-[var(--col-off)] motion-safe:transition-[height] motion-safe:duration-300 motion-safe:ease-[cubic-bezier(0.22,1,0.36,1)]"
-                      style={{ height: height(item.total) }}
-                    >
-                      <span
-                        className={cn(
-                          "absolute inset-x-0 bottom-0 rounded-[6px] motion-safe:transition-[height,background-color] motion-safe:duration-300 motion-safe:ease-[cubic-bezier(0.22,1,0.36,1)]",
-                          active ? "bg-[var(--hui-color-background-accent-emphasis)]" : "bg-[var(--col)] group-hover/day:bg-[var(--hui-color-foreground-base-secondary)]"
-                        )}
-                        style={{ height: item.total ? `${(item.shown / item.total) * 100}%` : 0 }}
-                      />
-                    </span>
-                    {item.total === 0 && <span className="h-px w-full bg-[var(--rule)]" />}
-                  </span>
-                  <span
-                    className={cn(
-                      "max-sm:-mx-[3px] text-center text-[12px] leading-4 tabular-nums sm:text-[13px]",
-                      active || isToday ? "text-[var(--hui-color-foreground-base-primary)]" : "text-[var(--hui-color-foreground-base-secondary)]",
-                      weekend && !active && "opacity-70",
-                      active && "font-medium"
-                    )}
-                  >
-                    {isToday ? (
+        <div className="mt-6 grid items-start gap-5 lg:grid-cols-[19rem_minmax(0,1fr)] lg:gap-7">
+          <aside
+            aria-label="Filter activity"
+            className={cn(PANEL, "p-4 sm:p-5 lg:[@media(min-height:690px)]:sticky lg:top-5")}
+          >
+            <div>
+              <div className="flex items-center justify-between gap-3">
+                <div className="flex flex-col gap-1">
+                  <p id={stripId} className="text-[17px] leading-6 font-semibold tracking-[-0.02em]">
+                    Last 14 days
+                  </p>
+                  <p className={cn(SECONDARY, "tabular-nums max-sm:text-[12px]")} aria-live="polite">
+                    {hovered ? (
                       <>
-                        <span className="max-sm:hidden">Today</span>
-                        <span className="sm:hidden">{date.getUTCDate()}</span>
+                        <span className="text-[var(--hui-color-foreground-base-primary)]">
+                          {shortDay(hovered.day)}
+                        </span>{" "}
+                        ·{" "}
+                        {filtering
+                          ? `${hovered.shown} of ${plural(hovered.total, "event")}`
+                          : plural(hovered.total, "event")}
                       </>
                     ) : (
-                      date.getUTCDate()
+                      <>
+                        {plural(shownTotal, "event")}
+                        {busiest.shown > 0 && (
+                          <>
+                            {" "}
+                            <span className="max-sm:hidden">
+                              · busiest{" "}
+                              <span className="text-[var(--hui-color-foreground-base-primary)]">
+                                {shortDay(busiest.day)}
+                              </span>
+                            </span>
+                          </>
+                        )}
+                      </>
                     )}
-                  </span>
-                </button>
-              )
-            })}
-          </div>
-        </div>
-
-        {/* Filters */}
-        <div className="mt-6 flex flex-wrap items-center justify-between gap-x-6 gap-y-3 sm:mt-7">
-          <ToggleGroup
-            multiple
-            aria-label="People"
-            value={personFilter}
-            onValueChange={(value) => setPersonFilter(value as string[])}
-            className="h-auto max-w-full flex-wrap gap-0.5 bg-transparent p-0 shadow-none"
-          >
-            {people.map((person) => {
-              const on = personFilter.includes(person.name)
-              const dim = personFilter.length > 0 && !on
-              return (
-                <Toggle
-                  key={person.name}
-                  value={person.name}
-                  aria-label={`${person.name === me ? "You" : person.name}, ${personCounts.get(person.name) ?? 0} events`}
-                  className="size-9 max-[360px]:size-[33px] rounded-full px-0 data-pressed:bg-transparent data-pressed:shadow-none hover:bg-transparent"
-                >
-                  <Avatar
-                    aria-hidden="true"
-                    color={dim ? "neutral" : person.color}
-                    size="4"
-                    className={cn(
-                      "motion-safe:transition-[opacity,box-shadow]",
-                      dim && "text-[var(--hui-color-foreground-base-secondary)]",
-                      on && "shadow-[0_0_0_2px_var(--hui-color-background-base-primary),0_0_0_3.5px_var(--hui-color-border-base-tertiary)]"
-                    )}
-                  >
-                    <AvatarFallback>{initials(person.name)}</AvatarFallback>
-                  </Avatar>
-                </Toggle>
-              )
-            })}
-          </ToggleGroup>
-
-          <div className="flex min-w-0 flex-wrap items-center gap-1">
-            <ToggleGroup
-              multiple
-              aria-label="Kinds"
-              value={kindFilter}
-              onValueChange={(value) => setKindFilter(value as string[])}
-              size="sm"
-              className="flex-wrap max-sm:grid max-sm:w-full max-sm:grid-cols-2"
-            >
-              {KINDS.map((kind) => (
-                <Toggle key={kind.value} value={kind.value} className="gap-1.5 px-2.5 text-[13px] max-sm:min-h-9 max-sm:justify-between">
-                  <span className="max-sm:hidden">{kind.label}</span>
-                  <span className="sm:hidden">{kind.short ?? kind.label}</span>
-                  <span className="font-normal tabular-nums text-[var(--hui-color-foreground-base-secondary)]">{kindCounts.get(kind.value) ?? 0}</span>
-                </Toggle>
-              ))}
-            </ToggleGroup>
-          </div>
-        </div>
-
-        {/* Clear sits with the summary, so the filters never move under the pointer. */}
-        {filtering && (
-          <div className="mt-2 flex flex-wrap items-center gap-x-2">
-            <p className={SECONDARY}>
-              Showing {personFilter.length ? list(personFilter.map(who)) : "everyone"}
-              {kindFilter.length ? `, ${list(kindFilter.map((value) => KINDS.find((kind) => kind.value === value)!.label.toLowerCase()))} only` : ""}.
-            </p>
-            <Button variant="link" size="sm" onClick={clearFilters} className="-ms-1 px-1 text-[var(--hui-color-foreground-base-secondary)]">
-              <XIcon aria-hidden="true" />
-              Clear
-            </Button>
-          </div>
-        )}
-
-        {/* New events wait here until asked for. */}
-        <div className="pointer-events-none sticky top-4 z-20 flex h-0 justify-center">
-          <AnimatePresence>
-            {pending.length > 0 && (
-              <motion.div
-                initial={{ opacity: 0, y: -6 }}
-                animate={{ opacity: 1, y: 6 }}
-                exit={{ opacity: 0, y: -6 }}
-                transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
-                className="pointer-events-auto"
-              >
+                  </p>
+                </div>
                 <Button
-                  onClick={reveal}
+                  variant="outline"
                   size="sm"
-                  className="rounded-full bg-[var(--bar)] px-3.5 text-[var(--bar-ink)] shadow-[var(--float)] hover:bg-[var(--bar)]"
+                  aria-controls={filterId}
+                  aria-expanded={showFilters}
+                  onClick={() => setShowFilters(!showFilters)}
+                  className="lg:hidden"
                 >
-                  <ArrowUpIcon aria-hidden="true" />
-                  {pending.length} new
-                  <span className="sr-only"> {pending.length === 1 ? "event" : "events"}, show them</span>
+                  <ListFilter aria-hidden="true" />
+                  Filters
+                  {kindFilter.length + personFilter.length
+                    ? ` (${kindFilter.length + personFilter.length})`
+                    : ""}
                 </Button>
-              </motion.div>
-            )}
-          </AnimatePresence>
-        </div>
-        <p aria-live="polite" className="sr-only">
-          {pending.length > 0 ? `${plural(pending.length, "new event")} waiting.` : ""} {announcement}
-        </p>
-
-        {/* The stream */}
-        <div className="mt-8 sm:mt-10">
-          {days.length === 0 ? (
-            <div className="flex flex-col items-center gap-1 py-16 text-center">
-              <p className="text-sm leading-5 font-medium">Nothing matches in the last 14 days</p>
-              <p className={SECONDARY}>Try another person or kind.</p>
-              <Button variant="link" size="sm" className="mt-2" onClick={clearFilters}>
-                Clear filters
-              </Button>
-            </div>
-          ) : (
-            <ol className="flex flex-col gap-10">
-              {days.map((bucket) => {
-                const title = dayTitle(bucket.day, today)
-                return (
-                  <li
-                    key={bucket.day}
-                    data-day={bucket.day}
-                    ref={(node) => {
-                      if (node) dayRefs.current.set(bucket.day, node)
-                      else dayRefs.current.delete(bucket.day)
-                    }}
-                    className="scroll-mt-6"
-                  >
-                    <div className="flex items-baseline justify-between gap-4 border-b border-[var(--rule)] pb-2.5">
-                      <h3
-                        data-day-title=""
-                        data-slot="day-title"
-                        tabIndex={-1}
-                        className="rounded-[6px] text-[15px] leading-6 font-medium tracking-[-0.01em] outline-none focus-visible:[outline:var(--hui-focus-ring)]"
-                      >
-                        {title.lead}
-                        {title.rest && <span className="ms-2 font-normal text-[var(--hui-color-foreground-base-secondary)]">{title.rest}</span>}
-                      </h3>
-                      <span className={cn(SECONDARY, "tabular-nums")}>
-                        {plural(bucket.count, "event")}
-                        <span className="max-sm:hidden"> on {plural(bucket.runs.length, "document")}</span>
-                      </span>
-                    </div>
-                    <ul className="mt-5 flex flex-col gap-6">{bucket.runs.map((run) => renderRun(bucket.day, run))}</ul>
-                  </li>
-                )
-              })}
-            </ol>
-          )}
-          {olderDays > 0 && (
-            <div className="mt-10 flex items-center gap-4">
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={() => {
-                  const next = allDays[allDays.length - 1]?.day
-                  if (next) setEarliest(next)
-                }}
+              </div>
+              <div
+                role="group"
+                aria-labelledby={stripId}
+                className="mt-3 flex gap-0"
+                onMouseLeave={() => setHoverDay(null)}
               >
-                Show {plural(olderDays, "earlier day")}
-              </Button>
-              <span className={SECONDARY}>Back to {shortDay(allDays[allDays.length - 1].day)}, or pick a day on the strip.</span>
+                {strip.map((item, index) => {
+                  const date = toDate(item.day)
+                  const weekend = date.getUTCDay() === 0 || date.getUTCDay() === 6
+                  const isToday = item.day === today
+                  const active = item.day === activeDay
+                  const waiting = isToday ? pending.length : 0
+                  // Heights are shares of the plot, so the plot can grow with the screen.
+                  const share = (count: number) => (count / peak) * 100
+                  const height = (count: number) => (count === 0 ? "0px" : `max(4px, ${share(count)}%)`)
+                  const label = `${shortDay(item.day)}, ${filtering ? `${item.shown} of ${item.total}` : item.total} ${item.total === 1 ? "event" : "events"}`
+                  return (
+                    <button
+                      key={item.day}
+                      ref={(node) => {
+                        if (node) barRefs.current.set(item.day, node)
+                        else barRefs.current.delete(item.day)
+                      }}
+                      type="button"
+                      tabIndex={item.day === tabDay ? 0 : -1}
+                      aria-label={label}
+                      aria-current={active ? "date" : undefined}
+                      disabled={item.shown === 0}
+                      onClick={() => jumpTo(item.day)}
+                      onFocus={() => {
+                        setFocusDay(item.day)
+                        setHoverDay(item.day)
+                      }}
+                      onBlur={() => setHoverDay(null)}
+                      onMouseEnter={() => setHoverDay(item.day)}
+                      onKeyDown={(event) => onStripKey(event, index)}
+                      className="group/day flex min-w-0 flex-1 cursor-pointer flex-col items-stretch gap-2 rounded-[8px] px-[3px] pt-1 sm:px-0.5 pb-0.5 outline-none hover:bg-[var(--hover)] focus-visible:[outline:var(--hui-focus-ring)] disabled:cursor-default disabled:hover:bg-transparent"
+                    >
+                      <span className="relative mx-auto flex h-[58px] w-full flex-col justify-end lg:h-[90px]">
+                        {waiting > 0 && (
+                          <motion.span
+                            initial={{ opacity: 0, height: 0 }}
+                            animate={{
+                              opacity: 1,
+                              height: `${share(item.total + waiting) - share(item.total)}%`,
+                            }}
+                            className="w-full rounded-t-[4px] outline-1 -outline-offset-1 outline-[var(--hui-color-background-accent-emphasis)] outline-dashed"
+                          />
+                        )}
+                        <span
+                          className="relative w-full overflow-hidden rounded-[4px] bg-[var(--col-off)] motion-safe:transition-[height] motion-safe:duration-300 motion-safe:ease-[cubic-bezier(0.22,1,0.36,1)]"
+                          style={{ height: height(item.total) }}
+                        >
+                          <span
+                            className={cn(
+                              "absolute inset-x-0 bottom-0 rounded-[4px] motion-safe:transition-[height,background-color] motion-safe:duration-300 motion-safe:ease-[cubic-bezier(0.22,1,0.36,1)]",
+                              active
+                                ? "bg-[var(--hui-color-background-accent-emphasis)]"
+                                : "bg-[#a4c0fc] group-hover/day:bg-blue-500 dark:bg-[#405f9d] dark:group-hover/day:bg-blue-300"
+                            )}
+                            style={{ height: item.total ? `${(item.shown / item.total) * 100}%` : 0 }}
+                          />
+                        </span>
+                        {item.total === 0 && <span className="h-px w-full bg-[var(--rule)]" />}
+                      </span>
+                      <span
+                        className={cn(
+                          "-mx-[3px] h-4 text-center text-[12px] leading-4 tabular-nums",
+                          active || isToday
+                            ? "text-[var(--hui-color-foreground-base-primary)]"
+                            : "text-[var(--hui-color-foreground-base-secondary)]",
+                          weekend && !active && "opacity-70",
+                          active && "font-medium"
+                        )}
+                      >
+                        {index % 2 === 0 && !isToday ? (
+                          <span className="sr-only">{date.getUTCDate()}</span>
+                        ) : (
+                          date.getUTCDate()
+                        )}
+                      </span>
+                    </button>
+                  )
+                })}
+              </div>
             </div>
-          )}
+
+            <div id={filterId} className={showFilters ? "" : "max-lg:hidden"}>
+              <div className="mt-4 border-t border-[var(--line)] pt-4">
+                <div className="flex min-h-8 items-center justify-between">
+                  <p className="text-[14px] font-semibold">Event type</p>
+                  {filtering && (
+                    <Button
+                      variant="link"
+                      size="sm"
+                      className="px-0 text-[var(--ink-blue)]"
+                      onClick={clearFilters}
+                    >
+                      Clear all
+                    </Button>
+                  )}
+                </div>
+                <div
+                  role="group"
+                  aria-label="Kinds"
+                  className="-mx-1 mt-1 grid grid-cols-2 gap-1 lg:grid-cols-1"
+                >
+                  {KINDS.map((kind) => {
+                    const Icon = KIND_ICONS[kind.value]
+                    const selected = kindFilter.includes(kind.value)
+                    return (
+                      <button
+                        type="button"
+                        key={kind.value}
+                        aria-pressed={selected}
+                        onClick={() =>
+                          setKindFilter((items) =>
+                            selected ? items.filter((value) => value !== kind.value) : [...items, kind.value]
+                          )
+                        }
+                        className={cn(
+                          "flex min-h-9 cursor-pointer items-center gap-2 rounded-[9px] px-2 text-start text-[13px] font-medium outline-none transition-colors focus-visible:[outline:var(--hui-focus-ring)]",
+                          selected
+                            ? "bg-[var(--soft-blue)] text-[var(--ink-blue)]"
+                            : "hover:bg-[var(--neutral)]"
+                        )}
+                      >
+                        <Icon aria-hidden="true" className="size-4 shrink-0 max-[400px]:hidden" />
+                        <span className="max-sm:hidden">{kind.label}</span>
+                        <span className="sm:hidden">{kind.short ?? kind.label}</span>
+                        <span className={cn(SECONDARY, "ms-auto tabular-nums")}>
+                          {kindCounts.get(kind.value) ?? 0}
+                        </span>
+                      </button>
+                    )
+                  })}
+                </div>
+              </div>
+              <div className="mt-4 border-t border-[var(--line)] pt-4">
+                <p className="text-[14px] font-semibold">People</p>
+                <div role="group" aria-label="People" className="mt-2.5 flex flex-wrap gap-1.5">
+                  {people.map((person) => {
+                    const on = personFilter.includes(person.name)
+                    const label = `${person.name === me ? "You" : person.name}, ${personCounts.get(person.name) ?? 0} events`
+                    return (
+                      <button
+                        type="button"
+                        key={person.name}
+                        aria-pressed={on}
+                        aria-label={label}
+                        title={label}
+                        onClick={() =>
+                          setPersonFilter((items) =>
+                            on ? items.filter((name) => name !== person.name) : [...items, person.name]
+                          )
+                        }
+                        className={cn(
+                          "flex size-8 cursor-pointer items-center justify-center rounded-full outline-none transition-opacity focus-visible:[outline:var(--hui-focus-ring)] focus-visible:outline-offset-2",
+                          on && "ring-2 ring-[var(--ink-blue)]",
+                          !on &&
+                            personFilter.length > 0 &&
+                            "opacity-50 grayscale hover:opacity-100 hover:grayscale-0"
+                        )}
+                      >
+                        <Avatar aria-hidden="true" color={person.color} size="4">
+                          <AvatarFallback>{initials(person.name)}</AvatarFallback>
+                          <BlockPortrait name={person.name} />
+                        </Avatar>
+                      </button>
+                    )
+                  })}
+                </div>
+                {personFilter.length > 0 && (
+                  <p className={cn(SECONDARY, "mt-2")}>{list(personFilter.map(who))}</p>
+                )}
+              </div>
+            </div>
+          </aside>
+          <div className="min-w-0">
+            {/* New events wait here until asked for. */}
+            <div className="pointer-events-none sticky top-4 z-20 flex h-0 justify-center">
+              <AnimatePresence>
+                {pending.length > 0 && (
+                  <motion.div
+                    initial={{ opacity: 0, y: -6 }}
+                    animate={{ opacity: 1, y: 6 }}
+                    exit={{ opacity: 0, y: -6 }}
+                    transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
+                    className="pointer-events-auto"
+                  >
+                    <Button
+                      onClick={reveal}
+                      size="sm"
+                      className="rounded-full bg-[var(--bar)] px-3.5 text-[var(--bar-ink)] shadow-[var(--float)] hover:bg-[var(--bar)]"
+                    >
+                      <ArrowUpIcon aria-hidden="true" />
+                      {pending.length} new
+                      <span className="sr-only"> {pending.length === 1 ? "event" : "events"}, show them</span>
+                    </Button>
+                  </motion.div>
+                )}
+              </AnimatePresence>
+            </div>
+            <p aria-live="polite" className="sr-only">
+              {pending.length > 0 ? `${plural(pending.length, "new event")} waiting.` : ""} {announcement}
+            </p>
+
+            <div>
+              {days.length === 0 ? (
+                <div className="flex flex-col items-center gap-1 py-16 text-center">
+                  <p className="text-sm leading-5 font-medium">Nothing matches in the last 14 days</p>
+                  <p className={SECONDARY}>Try a different search or clear your filters.</p>
+                  <Button variant="link" size="sm" className="mt-2" onClick={clearFilters}>
+                    Clear filters
+                  </Button>
+                </div>
+              ) : (
+                <ol className="flex flex-col gap-8">
+                  {days.map((bucket) => {
+                    const title = dayTitle(bucket.day, today)
+                    return (
+                      <li
+                        key={bucket.day}
+                        data-day={bucket.day}
+                        ref={(node) => {
+                          if (node) dayRefs.current.set(bucket.day, node)
+                          else dayRefs.current.delete(bucket.day)
+                        }}
+                        className="scroll-mt-6"
+                      >
+                        <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 pb-3">
+                          <h3
+                            data-day-title=""
+                            data-slot="day-title"
+                            tabIndex={-1}
+                            className="rounded-[6px] text-[18px] leading-6 font-semibold tracking-[-0.025em] outline-none focus-visible:[outline:var(--hui-focus-ring)]"
+                          >
+                            {title.lead}
+                            {title.rest && (
+                              <span className="ms-2 text-[14px] font-normal tracking-normal text-[var(--hui-color-foreground-base-secondary)]">
+                                {title.rest}
+                              </span>
+                            )}
+                          </h3>
+                          <span className={cn(SECONDARY, "tabular-nums")}>
+                            {plural(bucket.count, "event")}
+                            <span className="max-sm:hidden"> on {plural(bucket.runs.length, "document")}</span>
+                          </span>
+                        </div>
+                        <ul className={cn(PANEL, "divide-y divide-[var(--line)] px-4 sm:px-6 [&>li]:py-5")}>
+                          {bucket.runs.map((run) => renderRun(bucket.day, run))}
+                        </ul>
+                      </li>
+                    )
+                  })}
+                </ol>
+              )}
+              {olderDays > 0 && (
+                <div className="mt-10 flex items-center gap-4">
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() => {
+                      const next = allDays[allDays.length - 1]?.day
+                      if (next) setEarliest(next)
+                    }}
+                  >
+                    Show {plural(olderDays, "earlier day")}
+                  </Button>
+                  <span className={SECONDARY}>
+                    Back to {shortDay(allDays[allDays.length - 1].day)}, or pick a day on the strip.
+                  </span>
+                </div>
+              )}
+            </div>
+          </div>
         </div>
       </section>
     </MotionConfig>
   )
 }
 
-export type { ActivityDocument, ActivityEvent, ActivityKind, ActivityPerson, DashboardActivityStreamProps, Stage }
+export type {
+  ActivityDocument,
+  ActivityEvent,
+  ActivityKind,
+  ActivityPerson,
+  DashboardActivityStreamProps,
+  Stage,
+}

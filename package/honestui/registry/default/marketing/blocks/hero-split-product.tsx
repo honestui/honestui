@@ -1,27 +1,18 @@
 "use client"
 
 import * as React from "react"
-import {
-  FileText as FileTextIcon,
-  Globe as GlobeIcon,
-  Undo2 as UndoIcon,
-} from "honestui/icons"
+import { FileText as FileTextIcon, Globe as GlobeIcon, Undo2 as UndoIcon } from "honestui/icons"
 
 import { cn } from "@/lib/utils"
 import { ActionGroup } from "@/registry/default/marketing/foundation/action-group"
-import {
-  ProductStage,
-  type StageGround,
-} from "@/registry/default/marketing/foundation/product-frame"
-import {
-  MarketingContainer,
-  MarketingSection,
-} from "@/registry/default/marketing/foundation/section"
+import { ProductStage, type StageGround } from "@/registry/default/marketing/foundation/product-frame"
+import { MarketingContainer, MarketingSection } from "@/registry/default/marketing/foundation/section"
 import { MarketingHeading } from "@/registry/default/marketing/foundation/section-heading"
 import { StageBackdrop } from "@/registry/default/marketing/foundation/stage-backdrop"
 import type { MarketingAction } from "@/registry/default/marketing/foundation/types"
 import {
   CAST,
+  SceneAvatar,
   SceneMeta,
   SceneStatus,
   type CastMember,
@@ -41,38 +32,6 @@ interface HeroSplitProductProps {
   /** An anchor for links within the page. */
   id?: string
   className?: string
-}
-
-
-/**
- * The cast's avatar, for live text. Its initials are read by people, not just
- * drawn, so the tint is lighter and the letters darker than in a picture.
- */
-function LiveAvatar({ who, className }: { who: CastMember; className?: string }) {
-  const tone = CAST_TONE[who]
-  return (
-    <span
-      aria-hidden="true"
-      className={cn(
-        "inline-flex size-6 shrink-0 items-center justify-center rounded-full text-[0.625rem] tracking-[0.01em] [font-weight:600]",
-        className
-      )}
-      style={{
-        background: `color-mix(in oklch, var(--hui-viz-${tone}-6) 55%, var(--mkt-frame))`,
-        color: `color-mix(in oklch, var(--hui-viz-${tone}-11) 62%, var(--mkt-ink))`,
-      }}
-    >
-      {CAST[who].initials}
-    </span>
-  )
-}
-
-const CAST_TONE: Record<CastMember, string> = {
-  ines: "sky",
-  tomas: "gold",
-  priya: "mint",
-  jonas: "pink",
-  mara: "iris",
 }
 
 const DEFAULT_ACTIONS: MarketingAction[] = [
@@ -212,12 +171,17 @@ function LiveApproval({
               You are the last reviewer. When you approve, it publishes.
             </p>
             <div className="flex items-center gap-2">
-            <PanelButton ref={approveRef} tone="solid" className="flex-1" onClick={() => go("approved", "undo")}>
-              Approve
-            </PanelButton>
-            <PanelButton className="flex-1" onClick={() => go("writing", "note")}>
-              Ask for changes
-            </PanelButton>
+              <PanelButton
+                ref={approveRef}
+                tone="solid"
+                className="flex-1"
+                onClick={() => go("approved", "undo")}
+              >
+                Approve
+              </PanelButton>
+              <PanelButton className="flex-1" onClick={() => go("writing", "note")}>
+                Ask for changes
+              </PanelButton>
             </div>
           </div>
         )}
@@ -259,10 +223,10 @@ function LiveApproval({
                 <GlobeIcon aria-hidden="true" className="size-4" strokeWidth={1.75} />
               </span>
               <span className="min-w-0">
-                <span className="block [overflow-wrap:anywhere] [font-weight:500]">Published to help.harrow.com/returns</span>
-                <span className="block text-(--mkt-ink-soft)">
-                  Ines, Tomás and Jonas were told
+                <span className="block [overflow-wrap:anywhere] [font-weight:500]">
+                  Published to help.harrow.com/returns
                 </span>
+                <span className="block text-(--mkt-ink-soft)">Ines, Tomás and Jonas were told</span>
               </span>
             </div>
             <PanelButton ref={undoRef} onClick={() => go("waiting", "approve")}>
@@ -275,7 +239,7 @@ function LiveApproval({
           ["changes"],
           <div className="flex h-full flex-col justify-end gap-3">
             <div className="flex items-start gap-3">
-              <LiveAvatar who={AUTHOR} className="mt-0.5 size-8" />
+              <SceneAvatar who={AUTHOR} className="mt-0.5 size-8" />
               <span className="min-w-0">
                 <span className="block [font-weight:500]">
                   Back with {CAST[AUTHOR].name.split(" ")[0]} for version 5
@@ -283,7 +247,10 @@ function LiveApproval({
                 <span className="line-clamp-1 text-(--mkt-ink-soft)">“{note.trim()}”</span>
               </span>
             </div>
-            <PanelButton ref={decision === "changes" ? undoRef : undefined} onClick={() => go("waiting", "approve")}>
+            <PanelButton
+              ref={decision === "changes" ? undoRef : undefined}
+              onClick={() => go("waiting", "approve")}
+            >
               <UndoIcon aria-hidden="true" className="size-3.5" strokeWidth={1.5} />
               Take it back
             </PanelButton>
@@ -321,7 +288,7 @@ function ApproverRow({
         className
       )}
     >
-      <LiveAvatar who={who} className="size-7" />
+      <SceneAvatar who={who} className="size-7" />
       <span className="min-w-0 truncate">
         <span className="[font-weight:500]">{you ? "You" : CAST[who].name}</span>
         <span className="text-(--mkt-ink-soft)"> · {CAST[who].team}</span>
@@ -394,8 +361,7 @@ function LiveChange({ from, to, settled }: { from: string; to: string; settled: 
  */
 function DocumentExcerpt({ decision, className }: { decision: Decision; className?: string }) {
   const approved = decision === "approved"
-  const status =
-    decision === "approved" ? "Live" : decision === "changes" ? "Back with Jonas" : "In review"
+  const status = decision === "approved" ? "Live" : decision === "changes" ? "Back with Jonas" : "In review"
   return (
     <div
       aria-hidden="true"
@@ -416,23 +382,18 @@ function DocumentExcerpt({ decision, className }: { decision: Decision; classNam
         />
       </div>
       <div className="px-6 pt-6 pb-10 @md:px-9 @md:pt-7">
-        <p className="m-0 text-[1.5rem] leading-8 tracking-[-0.026em] [font-weight:500]">
-          Return window
-        </p>
+        <p className="m-0 text-[1.5rem] leading-8 tracking-[-0.026em] [font-weight:500]">Return window</p>
         <div className="mt-4 flex flex-col gap-3.5 text-[1rem] leading-[1.7]">
           <p className="m-0">
-            Customers can return unworn items within{" "}
-            <LiveChange from="30" to="45" settled={approved} /> days of delivery. The window starts
-            on the day the last parcel arrives.
+            Customers can return unworn items within <LiveChange from="30" to="45" settled={approved} /> days of
+            delivery. The window starts on the day the last parcel arrives.
           </p>
           <p className="m-0">
-            Refunds are paid within{" "}
-            <LiveChange from="14 days" to="5 working days" settled={approved} /> of the item
-            reaching our warehouse in Rotterdam.
+            Refunds are paid within <LiveChange from="14 days" to="5 working days" settled={approved} /> of the
+            item reaching our warehouse in Rotterdam.
           </p>
           <p className="m-0 text-(--mkt-ink-soft)">
-            Sale items follow the same window. Gift cards and made-to-order pieces cannot be
-            returned.
+            Sale items follow the same window. Gift cards and made-to-order pieces cannot be returned.
           </p>
         </div>
         <p className="m-0 mt-9 text-[1.5rem] leading-8 tracking-[-0.026em] [font-weight:500]">
@@ -441,17 +402,15 @@ function DocumentExcerpt({ decision, className }: { decision: Decision; classNam
         {/* The page carries on under the approval, so the stage crops a document, not a blank. */}
         <div className="mt-4 flex flex-col gap-3.5 text-[1rem] leading-[1.7]">
           <p className="m-0">
-            Items should be unworn, with labels attached. We accept opened packaging. Glazed ware
-            can be returned once, unless it arrived chipped.
+            Items should be unworn, with labels attached. We accept opened packaging. Glazed ware can be
+            returned once, unless it arrived chipped.
           </p>
           <p className="m-0">
-            Anything returned used or damaged is sent back at the customer’s cost, with a note
-            from the warehouse.
+            Anything returned used or damaged is sent back at the customer’s cost, with a note from the
+            warehouse.
           </p>
         </div>
-        <p className="m-0 mt-9 text-[1.5rem] leading-8 tracking-[-0.026em] [font-weight:500]">
-          Refund method
-        </p>
+        <p className="m-0 mt-9 text-[1.5rem] leading-8 tracking-[-0.026em] [font-weight:500]">Refund method</p>
         <p className="m-0 mt-4 text-[1rem] leading-[1.7]">
           Refunds go back to the original payment method. Store credit is offered, never assumed.
         </p>

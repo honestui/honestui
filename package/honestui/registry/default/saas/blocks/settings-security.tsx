@@ -6,12 +6,26 @@ import {
   Check,
   Copy,
   Download,
+  DoorOpen,
+  ShieldCheck,
   Laptop,
   LoaderCircle,
   Monitor,
   Smartphone,
 } from "honestui/icons"
 
+import {
+  Group,
+  Row,
+  SETTINGS_LAYOUT,
+  SETTINGS_PREVIEW,
+} from "@/registry/default/blocks/components/settings-fields"
+import {
+  PAGE,
+  PAGE_TITLE,
+  WorkspaceBar,
+  type PageNavigation,
+} from "@/registry/default/blocks/components/saas-page"
 import { cn } from "@/lib/utils"
 import {
   AlertDialog,
@@ -94,7 +108,15 @@ const SESSIONS: Session[] = [
     idleDays: 1,
     seen: [1, 8, 15, 22, 29],
   },
-  { id: "s-ipad", device: "Safari on iPad", kind: "phone", location: "Madrid, Spain", lastActive: "Thursday", idleDays: 4, seen: [4, 5, 18, 19] },
+  {
+    id: "s-ipad",
+    device: "Safari on iPad",
+    kind: "phone",
+    location: "Madrid, Spain",
+    lastActive: "Thursday",
+    idleDays: 4,
+    seen: [4, 5, 18, 19],
+  },
   {
     id: "s-firefox",
     device: "Firefox on Ubuntu",
@@ -107,11 +129,18 @@ const SESSIONS: Session[] = [
 ]
 
 const RECOVERY_CODES = [
-  "4f9k-2m7p", "h3xq-8vtn", "r6dw-1cja", "p0zs-5ken", "m8bv-3qyl",
-  "t2gh-9wur", "c7ne-6pxd", "w5lj-0fio", "k1ya-4rsm", "e9tu-7bhv",
+  "4f9k-2m7p",
+  "h3xq-8vtn",
+  "r6dw-1cja",
+  "p0zs-5ken",
+  "m8bv-3qyl",
+  "t2gh-9wur",
+  "c7ne-6pxd",
+  "w5lj-0fio",
+  "k1ya-4rsm",
+  "e9tu-7bhv",
 ]
 
-const SETUP_KEY = "JBSW Y3DP EHPK 3PXP"
 const STALE_DAYS = 14
 
 /** Surfaces for the posture panel, dialogs and the status bar, in both themes. */
@@ -147,7 +176,10 @@ function SeenStrip({ session, stale }: { session: Session; stale: boolean }) {
                     : "bg-[var(--hui-color-foreground-base-secondary)]"
                 : "bg-[var(--hui-color-border-base-primary)]",
               on ? "h-3" : "h-[3px]",
-              stale && !on && day < (session.idleDays ?? 0) && "bg-[color-mix(in_oklch,var(--caution)_35%,transparent)]",
+              stale &&
+                !on &&
+                day < (session.idleDays ?? 0) &&
+                "bg-[color-mix(in_oklch,var(--caution)_35%,transparent)]"
             )}
             key={day}
           />
@@ -164,6 +196,8 @@ function plural(count: number, word: string) {
   return `${count} ${word}${count === 1 ? "" : "s"}`
 }
 
+const DEMO_CODE = "824395"
+
 type CheckId = "two-step" | "passkeys" | "recovery" | "devices"
 
 interface SettingsSecurityProps {
@@ -177,13 +211,17 @@ interface SettingsSecurityProps {
   /** How many documents you own, and how many are waiting on you, for the leave and delete warnings. */
   documentsOwned?: number
   documentsWaiting?: number
-  /** Checks a code from the authenticator app. The example accepts any code but 000000. */
+  /** Provide your enrollment UI and verification callback together. Both are simulated by default. */
+  setupInstructions?: React.ReactNode
+  /** Supply your app’s codes here after verification. Static examples appear only in demo mode. */
+  recoveryCodes?: string[]
   onVerifyCode?: (code: string) => Promise<boolean> | boolean
   /** Registers a passkey with the browser. Return its name, or null if the person cancelled. */
   onAddPasskey?: () => Promise<string | null> | string | null
   onSignOut?: (sessionIds: string[]) => Promise<void> | void
   onLeaveWorkspace?: () => Promise<void> | void
   onDeleteAccount?: () => Promise<void> | void
+  navigation?: PageNavigation
   className?: string
 }
 
@@ -196,10 +234,13 @@ export function SettingsSecurity({
   documentsOwned = 34,
   documentsWaiting = 3,
   onVerifyCode,
+  setupInstructions,
+  recoveryCodes = onVerifyCode ? [] : RECOVERY_CODES,
   onAddPasskey,
   onSignOut,
   onLeaveWorkspace,
   onDeleteAccount,
+  navigation,
   className,
 }: SettingsSecurityProps) {
   const titleId = React.useId()
@@ -220,10 +261,13 @@ export function SettingsSecurity({
 
   React.useEffect(() => {
     if (!notice && !actionError) return
-    const timer = window.setTimeout(() => {
-      setNotice(null)
-      setActionError(null)
-    }, actionError ? 8000 : 4000)
+    const timer = window.setTimeout(
+      () => {
+        setNotice(null)
+        setActionError(null)
+      },
+      actionError ? 8000 : 4000
+    )
     return () => window.clearTimeout(timer)
   }, [notice, actionError])
 
@@ -245,7 +289,9 @@ export function SettingsSecurity({
     }
     const names = sessions.filter((session) => ids.includes(session.id)).map((session) => session.device)
     setSessions((current) => current.filter((session) => !ids.includes(session.id)))
-    setNotice(ids.length === 1 ? `Signed out of ${names[0]}.` : `Signed out of ${plural(ids.length, "device")}.`)
+    setNotice(
+      ids.length === 1 ? `Signed out of ${names[0]}.` : `Signed out of ${plural(ids.length, "device")}.`
+    )
   }
 
   const addPasskey = async () => {
@@ -268,26 +314,34 @@ export function SettingsSecurity({
     setNotice(`Passkey added: ${name}.`)
   }
 
+  const hasCodes = recoveryCodes.length > 0
   const checks: { id: CheckId; label: string; ok: boolean; detail: string; waits?: boolean }[] = [
     {
       id: "two-step",
       label: "Two-step sign-in",
       ok: twoStep,
-      detail: twoStep ? "On, with an authenticator app" : "Off. A password alone gets in.",
+      detail: twoStep ? "On, with an authenticator app" : "Currently off",
     },
     {
       id: "passkeys",
       label: "Passkeys",
       ok: passkeys.length > 0,
-      detail: passkeys.length > 0 ? `${plural(passkeys.length, "passkey")}, used ${passkeys[0].lastUsed?.toLowerCase() ?? "not yet"}` : "None yet",
+      detail:
+        passkeys.length > 0
+          ? `${plural(passkeys.length, "passkey")}, used ${passkeys[0].lastUsed?.toLowerCase() ?? "not yet"}`
+          : "None yet",
     },
-    {
-      id: "recovery",
-      label: "Recovery codes",
-      ok: twoStep && codesSaved,
-      waits: !twoStep,
-      detail: !twoStep ? "Come with two-step sign-in" : codesSaved ? "Saved, 10 left" : "Not saved yet",
-    },
+    ...(hasCodes
+      ? [
+          {
+            id: "recovery" as const,
+            label: "Recovery codes",
+            ok: twoStep && codesSaved,
+            waits: !twoStep,
+            detail: !twoStep ? "Available after setup" : codesSaved ? "Saved" : "Not saved yet",
+          },
+        ]
+      : []),
     {
       id: "devices",
       label: "Devices",
@@ -303,11 +357,11 @@ export function SettingsSecurity({
   const next: { title: string; body: string; action: string; run: () => void; busy?: boolean } | null = !twoStep
     ? {
         title: "Turn on two-step sign-in",
-        body: "Anyone with your password can sign in as you today. It takes a minute with an authenticator app.",
+        body: "Ask for a six-digit code after your password.",
         action: "Set up two-step sign-in",
         run: () => setSettingUp(true),
       }
-    : !codesSaved
+    : hasCodes && !codesSaved
       ? {
           title: "Save your recovery codes",
           body: "If you lose your phone, they're the only way back in without an admin.",
@@ -334,33 +388,32 @@ export function SettingsSecurity({
 
   const jump = (check: CheckId) => {
     const target = document.getElementById(`${id}-${check}`)
-    target?.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "center" })
+    target?.scrollIntoView({
+      behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth",
+      block: "center",
+    })
     target?.focus({ preventScroll: true })
   }
 
   return (
-    <section
-      aria-labelledby={titleId}
-      className={cn(
-        TOKENS,
-        "mx-auto w-full max-w-[72rem] px-5 pt-8 pb-10 text-[var(--hui-color-foreground-base-primary)] sm:px-6 lg:px-10 lg:pt-14",
-        className,
-      )}
-    >
+    <section aria-labelledby={titleId} className={cn(TOKENS, PAGE, className)}>
+      <WorkspaceBar navigation={navigation} />
       <header className="flex flex-col gap-1">
-        <h2 className="text-[26px] leading-8 font-medium tracking-[-0.022em]" data-slot="page-title" id={titleId}>
+        <h2 className={PAGE_TITLE} data-slot="page-title" id={titleId}>
           Security
         </h2>
         <p className="text-sm leading-[22px] text-[var(--hui-color-foreground-base-secondary)]">
-          How you sign in to Recto, where you&apos;re signed in now, and the steps you can&apos;t take back.
+          {hasCodes
+            ? "Manage sign-in methods, recovery codes, and connected devices."
+            : "Manage sign-in methods and connected devices."}
         </p>
       </header>
 
-      <div className="mt-8 grid items-start gap-12 lg:mt-10 lg:grid-cols-[minmax(0,1fr)_21rem] lg:gap-14">
+      <div className={SETTINGS_LAYOUT}>
         <Posture checks={checks} count={protectedCount} next={next} onJump={jump} />
 
-        <div className="flex min-w-0 flex-col gap-12">
-          <Group title="Signing in">
+        <div className="flex min-w-0 flex-col gap-5">
+          <Group title="Signing in" icon={<ShieldCheck aria-hidden="true" />}>
             <Row
               control={
                 twoStep ? (
@@ -387,28 +440,30 @@ export function SettingsSecurity({
               label="Two-step sign-in"
               labelId={`${id}-two-step-label`}
             />
-            <Row
-              control={
-                <Button
-                  disabled={!twoStep}
-                  id={`${id}-recovery`}
-                  onClick={() => setViewingCodes(true)}
-                  size="sm"
-                  variant="outline"
-                >
-                  {codesSaved ? "Show codes" : "Save codes"}
-                </Button>
-              }
-              description={
-                !twoStep
-                  ? "Ten single-use codes, made when you turn on two-step sign-in."
-                  : codesSaved
-                    ? "10 of 10 left. Each signs you in once if you lose your phone."
-                    : "Not saved yet. Download or copy them somewhere apart from your phone."
-              }
-              inline
-              label="Recovery codes"
-            />
+            {hasCodes && (
+              <Row
+                control={
+                  <Button
+                    disabled={!twoStep}
+                    id={`${id}-recovery`}
+                    onClick={() => setViewingCodes(true)}
+                    size="sm"
+                    variant="outline"
+                  >
+                    {codesSaved ? "Show codes" : "Save codes"}
+                  </Button>
+                }
+                description={
+                  !twoStep
+                    ? "Available after you set up two-step sign-in."
+                    : codesSaved
+                      ? "Saved. Each code works once."
+                      : "Not saved yet. Download or copy them somewhere apart from your phone."
+                }
+                inline
+                label="Recovery codes"
+              />
+            )}
             <Row
               control={
                 <Button
@@ -456,7 +511,7 @@ export function SettingsSecurity({
             </Row>
           </Group>
 
-          <Group title="Where you're signed in">
+          <Group title="Active sessions" icon={<Monitor aria-hidden="true" />}>
             <Row
               control={
                 <Button
@@ -476,7 +531,10 @@ export function SettingsSecurity({
               }
               label={plural(sessions.length, "device")}
             >
-              <p aria-hidden="true" className={cn(SECONDARY, "mt-4 -mb-1 flex justify-end pe-[84px] text-[12px] max-sm:hidden")}>
+              <p
+                aria-hidden="true"
+                className={cn(SECONDARY, "mt-4 -mb-1 flex justify-end pe-[84px] text-[12px] max-sm:hidden")}
+              >
                 <span className="flex w-[152px] justify-between">
                   <span>30 days ago</span>
                   <span>Today</span>
@@ -484,14 +542,15 @@ export function SettingsSecurity({
               </p>
               <ul className="mt-3 flex flex-col">
                 {sessions.map((session) => {
-                  const Icon = session.kind === "phone" ? Smartphone : session.kind === "desktop" ? Monitor : Laptop
+                  const Icon =
+                    session.kind === "phone" ? Smartphone : session.kind === "desktop" ? Monitor : Laptop
                   const old = (session.idleDays ?? 0) >= STALE_DAYS
                   const busy = signingOut.includes(session.id)
                   return (
                     <li
                       className={cn(
                         "group relative flex items-center gap-3 py-2.5 before:pointer-events-none before:absolute before:-inset-x-3 before:inset-y-0.5 before:rounded-[12px] before:bg-[var(--wash)] before:opacity-0 motion-safe:before:transition-opacity hover:before:opacity-100",
-                        busy && "opacity-55",
+                        busy && "opacity-55"
                       )}
                       key={session.id}
                     >
@@ -501,7 +560,7 @@ export function SettingsSecurity({
                           "relative flex size-8 shrink-0 items-center justify-center rounded-[8px]",
                           session.current
                             ? "bg-[var(--hui-color-background-accent-primary)] text-[var(--hui-color-foreground-accent-primary)]"
-                            : "bg-[var(--wash)] text-[var(--hui-color-foreground-base-secondary)] group-hover:bg-[var(--raised)]",
+                            : "bg-[var(--wash)] text-[var(--hui-color-foreground-base-secondary)] group-hover:bg-[var(--raised)]"
                         )}
                       >
                         <Icon className="size-4" />
@@ -517,9 +576,14 @@ export function SettingsSecurity({
                         </p>
                         <p className={cn(SECONDARY, "tabular-nums")}>
                           {session.location.split(",")[0]}
-                          <span className="max-sm:hidden">{session.location.slice(session.location.split(",")[0].length)}</span> ·{" "}
+                          <span className="max-sm:hidden">
+                            {session.location.slice(session.location.split(",")[0].length)}
+                          </span>{" "}
+                          ·{" "}
                           <span className={cn(old && "text-[var(--caution)]")}>
-                            {session.lastActive === "Active now" ? "Active now" : `Last seen ${session.lastActive}`}
+                            {session.lastActive === "Active now"
+                              ? "Active now"
+                              : `Last seen ${session.lastActive}`}
                           </span>
                         </p>
                       </div>
@@ -533,9 +597,13 @@ export function SettingsSecurity({
                             disabled={signingOut.length > 0}
                             onClick={() => void signOut([session.id])}
                             size="sm"
-                            variant="link"
+                            variant="ghost"
                           >
-                            {busy ? <LoaderCircle aria-hidden="true" className="motion-safe:animate-spin" /> : "Sign out"}
+                            {busy ? (
+                              <LoaderCircle aria-hidden="true" className="motion-safe:animate-spin" />
+                            ) : (
+                              "Sign out"
+                            )}
                           </Button>
                         )}
                       </span>
@@ -546,7 +614,7 @@ export function SettingsSecurity({
             </Row>
           </Group>
 
-          <Group title="Leave or delete">
+          <Group title="Leave or delete" icon={<DoorOpen aria-hidden="true" />}>
             <DangerRow
               action="Leave workspace"
               confirmWord="leave"
@@ -595,17 +663,25 @@ export function SettingsSecurity({
 
       <div aria-live="polite" className="pointer-events-none sticky bottom-5 z-10 mt-8 flex justify-center">
         {actionError ? (
-          <p role="alert" className="max-w-[440px] rounded-[14px] bg-[var(--raised)] px-4 py-3 text-sm text-[var(--hui-color-foreground-danger-primary)] shadow-[var(--float)]">
+          <p
+            role="alert"
+            className="max-w-[440px] rounded-[14px] bg-[var(--raised)] px-4 py-3 text-sm text-[var(--hui-color-foreground-danger-primary)] shadow-[var(--float)]"
+          >
             {actionError}
           </p>
-        ) : notice && (
-          <p
-            className="pointer-events-auto flex min-h-11 max-w-[440px] items-center gap-2.5 rounded-[14px] bg-[var(--raised)] px-4 py-2 text-[13px] leading-5 shadow-[var(--float)] motion-safe:animate-in motion-safe:fade-in-0 motion-safe:slide-in-from-bottom-2"
-            role="status"
-          >
-            <Check aria-hidden="true" className="size-4 shrink-0 text-[var(--hui-color-foreground-success-primary)]" />
-            {notice}
-          </p>
+        ) : (
+          notice && (
+            <p
+              className="pointer-events-auto flex min-h-11 max-w-[440px] items-center gap-2.5 rounded-[14px] bg-[var(--raised)] px-4 py-2 text-[13px] leading-5 shadow-[var(--float)] motion-safe:animate-in motion-safe:fade-in-0 motion-safe:slide-in-from-bottom-2"
+              role="status"
+            >
+              <Check
+                aria-hidden="true"
+                className="size-4 shrink-0 text-[var(--hui-color-foreground-success-primary)]"
+              />
+              {notice}
+            </p>
+          )
         )}
       </div>
 
@@ -618,6 +694,8 @@ export function SettingsSecurity({
               setNotice("Two-step sign-in is on.")
             }}
             onVerifyCode={onVerifyCode}
+            setupInstructions={setupInstructions}
+            recoveryCodes={recoveryCodes}
           />
         </DialogPopup>
       </Dialog>
@@ -626,10 +704,12 @@ export function SettingsSecurity({
         <DialogPopup className={cn(TOKENS, "w-[440px]")}>
           <DialogHeader>
             <DialogTitle>Recovery codes</DialogTitle>
-            <DialogDescription>Each signs you in once if you lose your phone. Keep them apart from it.</DialogDescription>
+            <DialogDescription>
+              Each signs you in once if you lose your phone. Keep them apart from it.
+            </DialogDescription>
           </DialogHeader>
           <DialogBody>
-            <RecoveryCodes onSaved={() => setCodesSaved(true)} />
+            <RecoveryCodes codes={recoveryCodes} onSaved={() => setCodesSaved(true)} />
           </DialogBody>
           <DialogFooter className={ACTIONS}>
             <DialogClose render={<Button />}>Done</DialogClose>
@@ -642,7 +722,7 @@ export function SettingsSecurity({
           <AlertDialogHeader>
             <AlertDialogTitle>Turn off two-step sign-in?</AlertDialogTitle>
             <AlertDialogDescription>
-              Your password alone will sign you in again, and your recovery codes stop working.
+              Your password alone will sign you in again.{hasCodes && " Your recovery codes will stop working."}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter className={ACTIONS}>
@@ -665,21 +745,32 @@ export function SettingsSecurity({
         <AlertDialogPopup className={TOKENS}>
           <AlertDialogHeader>
             <AlertDialogTitle>Sign out of {plural(others.length, "other device")}?</AlertDialogTitle>
-            <AlertDialogDescription>They&apos;ll need your password{twoStep ? " and a code" : ""} to get back in. This device stays signed in.</AlertDialogDescription>
+            <AlertDialogDescription>
+              They&apos;ll need your password{twoStep ? " and a code" : ""} to get back in. This device stays
+              signed in.
+            </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogBody>
             <ul className="flex flex-col gap-1 rounded-[12px] bg-[var(--wash)] px-3.5 py-2.5">
               {others.map((session) => (
-                <li className="flex items-baseline justify-between gap-3 text-[13px] leading-6" key={session.id}>
+                <li
+                  className="flex items-baseline justify-between gap-3 text-[13px] leading-6"
+                  key={session.id}
+                >
                   <span className="truncate">{session.device}</span>
-                  <span className="shrink-0 text-[var(--hui-color-foreground-base-secondary)]">{session.location.split(",")[0]}</span>
+                  <span className="shrink-0 text-[var(--hui-color-foreground-base-secondary)]">
+                    {session.location.split(",")[0]}
+                  </span>
                 </li>
               ))}
             </ul>
           </AlertDialogBody>
           <AlertDialogFooter className={ACTIONS}>
             <AlertDialogClose render={<Button variant="ghost" />}>Cancel</AlertDialogClose>
-            <AlertDialogClose onClick={() => void signOut(others.map((session) => session.id))} render={<Button />}>
+            <AlertDialogClose
+              onClick={() => void signOut(others.map((session) => session.id))}
+              render={<Button />}
+            >
               Sign out of {others.length === 1 ? "it" : `all ${others.length}`}
             </AlertDialogClose>
           </AlertDialogFooter>
@@ -702,31 +793,48 @@ function Posture({
   onJump: (check: CheckId) => void
 }) {
   const headingId = React.useId()
-  const verdict = count === checks.length ? "Well protected" : count === checks.length - 1 ? "Mostly protected" : "Needs work"
+  const verdict = count === checks.length ? "All set" : "Review settings"
   return (
-    <figure aria-labelledby={headingId} className="rounded-[18px] bg-[var(--stage)] p-3 lg:sticky lg:top-6 lg:order-2">
+    <figure aria-labelledby={headingId} className={SETTINGS_PREVIEW}>
       <figcaption className="ps-2 pe-0.5 pb-2.5 text-[13px] leading-5 font-medium" id={headingId}>
-        How your account is protected
+        Security checklist
       </figcaption>
       <div className="flex flex-col rounded-[12px] bg-[var(--raised)] p-4 shadow-[var(--card)]">
-        <div aria-live="polite" className="flex items-baseline justify-between gap-3">
-          <p className="text-[20px] leading-7 font-medium tracking-[-0.015em]">
-            {verdict}
-            <span className="sr-only">
-              , {count} of {checks.length}
-            </span>
-          </p>
-        </div>
-        <div aria-hidden="true" className="mt-3 flex gap-1">
-          {checks.map((check, index) => (
-            <span
-              className={cn(
-                "h-1.5 flex-1 rounded-full motion-safe:transition-colors motion-safe:duration-300",
-                index < count ? "bg-[var(--hui-color-foreground-base-primary)]" : "bg-[var(--inset)]",
-              )}
-              key={check.id}
-            />
-          ))}
+        <div
+          aria-live="polite"
+          className="flex flex-wrap items-center gap-4 border-b border-[var(--line)] pb-4"
+        >
+          <div aria-hidden="true" className="relative flex size-16 shrink-0 items-center justify-center">
+            <svg
+              className="absolute inset-0 size-full -rotate-90"
+              viewBox="0 0 64 64"
+              fill="none"
+              strokeWidth="5"
+            >
+              <circle cx="32" cy="32" r="28" stroke="var(--line)" />
+              <circle
+                cx="32"
+                cy="32"
+                r="28"
+                pathLength="100"
+                strokeLinecap="round"
+                className="motion-safe:transition-[stroke-dasharray] motion-safe:duration-500"
+                stroke={
+                  count === checks.length
+                    ? "var(--hui-color-foreground-success-primary)"
+                    : "var(--hui-color-background-accent-emphasis)"
+                }
+                strokeDasharray={`${(count / checks.length) * 100} 100`}
+              />
+            </svg>
+            <ShieldCheck className="size-6 text-[var(--ink-blue)]" />
+          </div>
+          <div>
+            <p className="text-lg font-semibold tracking-[-0.02em]">{verdict}</p>
+            <p className={SECONDARY}>
+              {count} of {checks.length} checks complete
+            </p>
+          </div>
         </div>
         <ul className="mt-4 -mx-2 flex flex-col">
           {checks.map((check) => (
@@ -742,7 +850,9 @@ function Posture({
                     {check.label}
                     <span className="sr-only">{check.ok ? ", protected" : ", needs attention"}</span>
                   </span>
-                  <span className={cn(SECONDARY, !check.ok && !check.waits && "text-[var(--caution)]")}>{check.detail}</span>
+                  <span className={cn(SECONDARY, !check.ok && !check.waits && "text-[var(--caution)]")}>
+                    {check.detail}
+                  </span>
                 </span>
                 <ArrowRight
                   aria-hidden="true"
@@ -756,11 +866,12 @@ function Posture({
       <div aria-live="polite" className="flex flex-col gap-1 px-2 pt-4 pb-1.5">
         {next ? (
           <>
-            <p className="text-[13px] leading-5 font-medium">Next: {next.title.charAt(0).toLowerCase() + next.title.slice(1)}</p>
+            <p className="text-[13px] leading-5 font-medium">{next.title}</p>
             <p className={cn(SECONDARY, "text-pretty")}>{next.body}</p>
             <Button
               aria-busy={next.busy || undefined}
-              className="mt-3 w-full"
+              className="mt-3 h-auto min-h-9 w-full py-2 whitespace-normal"
+              variant="accent"
               disabled={next.busy}
               onClick={next.run}
             >
@@ -771,7 +882,9 @@ function Posture({
         ) : (
           <>
             <p className="text-[13px] leading-5 font-medium">Nothing to do</p>
-            <p className={SECONDARY}>Everything that protects your account is on. We&apos;ll say here if that changes.</p>
+            <p className={SECONDARY}>
+              Everything that protects your account is on. We&apos;ll say here if that changes.
+            </p>
           </>
         )}
       </div>
@@ -782,7 +895,12 @@ function Posture({
 /** Protected is a filled check; not yet is a dashed ring, like a draft. */
 function Mark({ ok, waits = false, className }: { ok: boolean; waits?: boolean; className?: string }) {
   return ok ? (
-    <svg aria-hidden="true" className={cn("mt-[3px] size-3.5 shrink-0", className)} fill="none" viewBox="0 0 14 14">
+    <svg
+      aria-hidden="true"
+      className={cn("mt-[3px] size-3.5 shrink-0", className)}
+      fill="none"
+      viewBox="0 0 14 14"
+    >
       <circle cx="7" cy="7" r="6.5" fill="var(--hui-color-background-success-emphasis)" />
       <path
         d="m4.4 7.2 1.8 1.8 3.5-3.7"
@@ -793,7 +911,12 @@ function Mark({ ok, waits = false, className }: { ok: boolean; waits?: boolean; 
       />
     </svg>
   ) : (
-    <svg aria-hidden="true" className={cn("mt-[3px] size-3.5 shrink-0", className)} fill="none" viewBox="0 0 14 14">
+    <svg
+      aria-hidden="true"
+      className={cn("mt-[3px] size-3.5 shrink-0", className)}
+      fill="none"
+      viewBox="0 0 14 14"
+    >
       <circle
         cx="7"
         cy="7"
@@ -810,7 +933,7 @@ function RemovePasskey({ value, last, onRemove }: { value: Passkey; last: boolea
   const [open, setOpen] = React.useState(false)
   return (
     <AlertDialog onOpenChange={setOpen} open={open}>
-      <Button aria-label={`Remove ${value.name}`} onClick={() => setOpen(true)} size="sm" variant="link">
+      <Button aria-label={`Remove ${value.name}`} onClick={() => setOpen(true)} size="sm" variant="ghost">
         Remove
       </Button>
       <AlertDialogPopup className={TOKENS}>
@@ -837,7 +960,11 @@ function TwoStepContent({
   onDone,
   onCodesSaved,
   onVerifyCode,
+  setupInstructions,
+  recoveryCodes,
 }: {
+  setupInstructions?: React.ReactNode
+  recoveryCodes: string[]
   onDone: () => void
   onCodesSaved: () => void
   onVerifyCode?: (code: string) => Promise<boolean> | boolean
@@ -863,7 +990,7 @@ function TwoStepContent({
     try {
       ok = onVerifyCode
         ? await onVerifyCode(value)
-        : await new Promise<boolean>((resolve) => window.setTimeout(() => resolve(value !== "000000"), 700))
+        : await new Promise<boolean>((resolve) => window.setTimeout(() => resolve(value === DEMO_CODE), 700))
     } catch {
       setError("Couldn’t check that code. Try again.")
       return
@@ -871,7 +998,11 @@ function TwoStepContent({
       setChecking(false)
     }
     if (!ok) {
-      setError("That code doesn't match. Codes change every 30 seconds, so try the one showing now.")
+      setError(
+        onVerifyCode
+          ? "That code doesn’t match. Try the latest code in your app."
+          : "Use the six-digit demo code shown above."
+      )
       setCode("")
       codeRef.current = ""
       window.requestAnimationFrame(() => fieldRef.current?.querySelector("input")?.focus())
@@ -886,11 +1017,19 @@ function TwoStepContent({
       <>
         <DialogHeader>
           <DialogTitle>Two-step sign-in is on</DialogTitle>
-          <DialogDescription>Save these recovery codes somewhere apart from your phone. Each signs you in once.</DialogDescription>
+          <DialogDescription>
+            {recoveryCodes.length === 0
+              ? "Use your authenticator app the next time you sign in."
+              : onVerifyCode
+                ? "Save your recovery codes."
+                : "These sample recovery codes only illustrate the next step."}
+          </DialogDescription>
         </DialogHeader>
-        <DialogBody>
-          <RecoveryCodes onSaved={onCodesSaved} />
-        </DialogBody>
+        {recoveryCodes.length > 0 && (
+          <DialogBody>
+            <RecoveryCodes codes={recoveryCodes} onSaved={onCodesSaved} />
+          </DialogBody>
+        )}
         <DialogFooter className={ACTIONS}>
           <DialogClose render={<Button />}>Done</DialogClose>
         </DialogFooter>
@@ -908,22 +1047,41 @@ function TwoStepContent({
     >
       <DialogHeader>
         <DialogTitle>Set up two-step sign-in</DialogTitle>
-        <DialogDescription>Use an authenticator app such as 1Password, Authy, or Google Authenticator.</DialogDescription>
+        <DialogDescription>
+          {onVerifyCode
+            ? "Use a code from your authenticator app."
+            : "Try the example code below. This preview changes only the current page."}
+        </DialogDescription>
       </DialogHeader>
       <DialogBody className="flex flex-col gap-6">
-        <div className="flex flex-col items-start gap-5 sm:flex-row">
-          <QrPattern className="size-36 shrink-0 max-sm:self-center" seed={SETUP_KEY} />
-          <div className="flex flex-col gap-3">
-            <p className="text-sm leading-[22px]">Scan this code with the app.</p>
-            <div className="flex flex-col gap-1">
-              <p className={SECONDARY}>Can&apos;t scan it? Enter this key instead:</p>
-              <code className="font-mono text-[13px] leading-5 tracking-wide select-all">{SETUP_KEY}</code>
+        {onVerifyCode ? (
+          setupInstructions
+        ) : (
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-[var(--wash)] p-4">
+            <div>
+              <p className="text-[13px] text-[var(--hui-color-foreground-base-secondary)]">Demo code</p>
+              <p className="mt-1 font-mono text-[22px] font-medium tracking-[0.1em]">
+                {DEMO_CODE.slice(0, 3)} {DEMO_CODE.slice(3)}
+              </p>
             </div>
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              disabled={checking}
+              onClick={() => {
+                codeRef.current = DEMO_CODE
+                setCode(codeRef.current)
+                void verify()
+              }}
+            >
+              Use demo code
+            </Button>
           </div>
-        </div>
+        )}
         <div className="flex flex-col gap-2">
           <label className="text-sm leading-[22px]" htmlFor={`${id}-code`}>
-            Then enter the six-digit code it shows.
+            Six-digit code
           </label>
           <div ref={fieldRef}>
             <OTPField
@@ -945,7 +1103,9 @@ function TwoStepContent({
             aria-live="polite"
             className={cn(
               "min-h-5 text-[13px] leading-5",
-              error ? "text-[var(--hui-color-foreground-danger-primary)]" : "text-[var(--hui-color-foreground-base-secondary)]",
+              error
+                ? "text-[var(--hui-color-foreground-danger-primary)]"
+                : "text-[var(--hui-color-foreground-base-secondary)]"
             )}
             id={`${id}-error`}
           >
@@ -964,25 +1124,42 @@ function TwoStepContent({
   )
 }
 
-function RecoveryCodes({ codes = RECOVERY_CODES, onSaved }: { codes?: string[]; onSaved: () => void }) {
-  const [saved, setSaved] = React.useState<"copied" | "downloaded" | null>(null)
+function RecoveryCodes({ codes, onSaved }: { codes: string[]; onSaved: () => void }) {
+  const [saved, setSaved] = React.useState<"copied" | "downloaded" | "manual" | null>(null)
+  const manual = React.useRef<HTMLTextAreaElement>(null)
+  if (!codes.length) return <p className={SECONDARY}>No recovery codes available.</p>
   const text = codes.join("\n")
   return (
     <div className="flex flex-col gap-4">
-      <ol
-        aria-label="Recovery codes"
-        className="grid grid-cols-2 gap-x-6 gap-y-1.5 rounded-[12px] bg-[var(--wash)] px-5 py-4"
-      >
-        {codes.map((code) => (
-          <li className="font-mono text-[13px] leading-6 tabular-nums" key={code}>
-            {code}
-          </li>
-        ))}
-      </ol>
+      {saved === "manual" ? (
+        <label className="grid gap-2 text-sm">
+          Copy the selected codes manually.
+          <textarea
+            readOnly
+            ref={manual}
+            value={text}
+            rows={codes.length}
+            className="rounded-xl bg-[var(--wash)] p-4 font-mono text-[13px]"
+          />
+        </label>
+      ) : (
+        <ol
+          aria-label="Recovery codes"
+          className="grid grid-cols-2 gap-x-6 gap-y-1.5 rounded-[12px] bg-[var(--wash)] px-5 py-4"
+        >
+          {codes.map((code) => (
+            <li className="font-mono text-[13px] leading-6 tabular-nums" key={code}>
+              {code}
+            </li>
+          ))}
+        </ol>
+      )}
       <div className="flex flex-wrap items-center gap-2">
         <Button
           onClick={() => {
-            const url = URL.createObjectURL(new Blob([`Recto recovery codes\n\n${text}\n`], { type: "text/plain" }))
+            const url = URL.createObjectURL(
+              new Blob([`Recto recovery codes\n\n${text}\n`], { type: "text/plain" })
+            )
             const link = document.createElement("a")
             link.href = url
             link.download = "recto-recovery-codes.txt"
@@ -998,14 +1175,15 @@ function RecoveryCodes({ codes = RECOVERY_CODES, onSaved }: { codes?: string[]; 
           Download
         </Button>
         <Button
-          onClick={() => {
-            void navigator.clipboard?.writeText(text).then(
-              () => {
-                setSaved("copied")
-                onSaved()
-              },
-              () => undefined,
-            )
+          onClick={async () => {
+            try {
+              await navigator.clipboard.writeText(text)
+              setSaved("copied")
+              onSaved()
+            } catch {
+              setSaved("manual")
+              requestAnimationFrame(() => manual.current?.select())
+            }
           }}
           size="sm"
           variant="outline"
@@ -1014,57 +1192,14 @@ function RecoveryCodes({ codes = RECOVERY_CODES, onSaved }: { codes?: string[]; 
           {saved === "copied" ? "Copied" : "Copy"}
         </Button>
         <span aria-live="polite" className={SECONDARY}>
-          {saved === "copied" ? "Copied. Paste them into your password manager." : saved === "downloaded" ? "Saved as recto-recovery-codes.txt" : ""}
+          {saved === "copied"
+            ? "Copied. Paste them into your password manager."
+            : saved === "downloaded"
+              ? "Saved as recto-recovery-codes.txt"
+              : ""}
         </span>
       </div>
     </div>
-  )
-}
-
-function qrCells(seed: string, size: number) {
-  const cells: [number, number][] = []
-  let hash = 2166136261
-  for (const char of seed) hash = Math.imul(hash ^ char.charCodeAt(0), 16777619)
-  const inFinder = (x: number, y: number) => (x < 8 && y < 8) || (x >= size - 8 && y < 8) || (x < 8 && y >= size - 8)
-  for (let y = 0; y < size; y++) {
-    for (let x = 0; x < size; x++) {
-      hash ^= hash << 13
-      hash ^= hash >>> 17
-      hash ^= hash << 5
-      if (inFinder(x, y)) continue
-      if ((hash >>> 0) / 4294967296 > 0.52) cells.push([x, y])
-    }
-  }
-  return cells
-}
-
-/** A QR stand-in: a deterministic grid of cells with the three corner markers. */
-function QrPattern({ seed, className }: { seed: string; className?: string }) {
-  const size = 25
-  const cells = React.useMemo(() => qrCells(seed, size), [seed])
-  const finders = [
-    [0, 0],
-    [size - 7, 0],
-    [0, size - 7],
-  ]
-  return (
-    <svg
-      aria-label="Setup code for your authenticator app"
-      className={cn("rounded-[10px] bg-white p-2.5 text-black outline-[0.5px] outline-[var(--rule)]", className)}
-      role="img"
-      shapeRendering="crispEdges"
-      viewBox={`0 0 ${size} ${size}`}
-    >
-      {cells.map(([x, y]) => (
-        <rect fill="currentColor" height="1" key={`${x}-${y}`} width="1" x={x} y={y} />
-      ))}
-      {finders.map(([x, y]) => (
-        <g key={`${x}-${y}`}>
-          <rect fill="none" height="6" stroke="currentColor" width="6" x={x + 0.5} y={y + 0.5} />
-          <rect fill="currentColor" height="3" width="3" x={x + 2} y={y + 2} />
-        </g>
-      ))}
-    </svg>
   )
 }
 
@@ -1116,7 +1251,11 @@ function DangerRow({
           >
             <Button
               className="text-[var(--hui-color-foreground-danger-primary)]"
-              onClick={() => { setTyped(""); setFailed(false); setOpen(true) }}
+              onClick={() => {
+                setTyped("")
+                setFailed(false)
+                setOpen(true)
+              }}
               size="sm"
               variant="outline"
             >
@@ -1147,7 +1286,10 @@ function DangerRow({
                   <ul className="flex flex-col gap-2 rounded-[12px] bg-[var(--wash)] px-3.5 py-3">
                     {consequences.map((line) => (
                       <li className="flex gap-2.5 text-[13px] leading-5" key={line}>
-                        <span aria-hidden="true" className="mt-[7px] size-1.5 shrink-0 rounded-full bg-[var(--hui-color-foreground-danger-primary)]" />
+                        <span
+                          aria-hidden="true"
+                          className="mt-[7px] size-1.5 shrink-0 rounded-full bg-[var(--hui-color-foreground-danger-primary)]"
+                        />
                         {line}
                       </li>
                     ))}
@@ -1167,11 +1309,22 @@ function DangerRow({
                       value={typed}
                     />
                   </div>
-                  {failed && <p role="alert" className="text-sm text-[var(--hui-color-foreground-danger-primary)]">Couldn’t complete this request. Try again.</p>}
+                  {failed && (
+                    <p role="alert" className="text-sm text-[var(--hui-color-foreground-danger-primary)]">
+                      Couldn’t complete this request. Try again.
+                    </p>
+                  )}
                 </AlertDialogBody>
                 <AlertDialogFooter className={ACTIONS}>
-                  <AlertDialogClose render={<Button disabled={busy} variant="ghost" />}>Cancel</AlertDialogClose>
-                  <Button aria-busy={busy || undefined} disabled={!matches || busy} type="submit" variant="destructive">
+                  <AlertDialogClose render={<Button disabled={busy} variant="ghost" />}>
+                    Cancel
+                  </AlertDialogClose>
+                  <Button
+                    aria-busy={busy || undefined}
+                    disabled={!matches || busy}
+                    type="submit"
+                    variant="destructive"
+                  >
                     {busy && <LoaderCircle aria-hidden="true" className="motion-safe:animate-spin" />}
                     {action}
                   </Button>
@@ -1184,54 +1337,6 @@ function DangerRow({
       description={description}
       label={title}
     />
-  )
-}
-
-function Group({ title, children }: { title: string; children: React.ReactNode }) {
-  const headingId = React.useId()
-  return (
-    <section aria-labelledby={headingId} className="flex flex-col">
-      <h3 className="pb-3 text-[15px] leading-6 font-medium tracking-[-0.01em]" data-slot="section-heading" id={headingId}>
-        {title}
-      </h3>
-      <div className="border-t-[0.5px] border-[var(--rule)] [&>*+*]:border-t-[0.5px] [&>*+*]:border-[var(--rule)]">
-        {children}
-      </div>
-    </section>
-  )
-}
-
-/** One setting: what it is on the left, its control on the right. */
-function Row({
-  label,
-  description,
-  control,
-  labelId,
-  inline = false,
-  children,
-}: {
-  label: string
-  description?: React.ReactNode
-  control: React.ReactNode
-  labelId?: string
-  inline?: boolean
-  children?: React.ReactNode
-}) {
-  return (
-    <div className="relative py-5">
-      <div className={cn("flex items-center justify-between gap-x-8 gap-y-3", inline ? "max-sm:items-start" : "flex-wrap")}>
-        <div className={cn("flex flex-1 flex-col gap-0.5", inline ? "min-w-0" : "min-w-[min(100%,15rem)]")}>
-          <span className="flex items-center gap-2 text-sm leading-5 font-medium tracking-[-0.006em]" id={labelId}>
-            {label}
-          </span>
-          {description && <p className={cn("max-w-[46ch] text-pretty", SECONDARY)}>{description}</p>}
-        </div>
-        <div className={cn("flex min-w-0 shrink-0 items-center", !inline && "max-sm:w-full", inline && "max-sm:pt-0.5")}>
-          {control}
-        </div>
-      </div>
-      {children}
-    </div>
   )
 }
 

@@ -1,16 +1,12 @@
 ---
 title: Showcase blocks
 metaTitle: React Showcase Sections
-description: Projects to look through, on a rail or in panels that open.
+description: Two project galleries with keyboard controls and full-size photographs.
 ---
-
-Work for studios, agencies, and anyone whose pictures make the case. Each project has a picture, a name, and a line of context.
 
 ## Draggable project rail
 
-A rail of projects that starts on the content edge and runs off the right of the screen. Scroll it, drag it with a mouse, step with the buttons, or drag along the line beneath it, which also shows how much of the rail is in view.
-
-Use the arrow keys to move one project at a time. Home and End jump to the first and last project.
+Drag the rail or step through the projects. Open a photograph for a closer look.
 
 <BlockPreview name="showcase-drag-gallery" />
 
@@ -19,11 +15,11 @@ Use the arrow keys to move one project at a time. Home and End jump to the first
 | Best for | Studio and portfolio home pages, case-study indexes. |
 | Content | Four to eight projects, each with a name, place, discipline, year, and a picture or a code-built tile. |
 | Optional | The description. |
-| States | Cards snap to the content edge. With a mouse, a small Drag label follows the pointer over the rail, and a drag that ends on a card does not open it. Tabbing to a card scrolls it into view, and the arrow keys step from card to card. With reduced motion the buttons jump instead of gliding. |
+| States | Arrow keys move between projects in either reading direction. Home and End reach the first and last project. |
 
 ## Expanding project panels
 
-A row of narrow panels, each a project cropped to a strip with its name set on end. Pointing at a panel, focusing it, or tapping it opens it wide to show the project. On a phone the panels stack and open downward.
+Pick a narrow strip to open its photograph and project details. The other projects stay in reach.
 
 <BlockPreview name="showcase-expanding-panels" />
 
@@ -32,7 +28,7 @@ A row of narrow panels, each a project cropped to a strip with its name set on e
 | Best for | Studios and portfolios with a few strong projects. |
 | Content | Four to six projects, each with a name, a short description, a meta line, and a picture or a code-built tile. |
 | Optional | The meta line, the link, and the description beside the heading. |
-| States | One panel is always open. Each strip is a button with `aria-expanded`; the arrow keys move between strips and Home and End go to the ends. On a phone, a tapped strip is kept in view as the others close. With reduced motion panels open at once. |
+| States | Hover, focus or tap to expand a panel. Select the active project to open its viewer or follow its link. |
 
 ## Usage
 

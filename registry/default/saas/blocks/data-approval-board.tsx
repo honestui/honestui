@@ -3,7 +3,12 @@
 import * as React from "react"
 import { animate, motion, useMotionValue, useReducedMotion } from "motion/react"
 import {
+  ArrowRight,
   Bell as BellIcon,
+  Calendar,
+  LayoutGrid,
+  Rows3,
+  Search,
   Ellipsis as EllipsisIcon,
   Lock as LockIcon,
   Plus as PlusIcon,
@@ -11,6 +16,13 @@ import {
   X as XIcon,
 } from "honestui/icons"
 
+import { BlockPortrait } from "@/registry/default/blocks/components/block-portrait"
+import {
+  PAGE,
+  PAGE_TITLE,
+  WorkspaceBar,
+  type PageNavigation,
+} from "@/registry/default/blocks/components/saas-page"
 import { cn } from "@/lib/utils"
 import { Avatar, AvatarFallback } from "@/registry/default/ui/avatar"
 import { Input } from "@/registry/default/ui/input"
@@ -55,13 +67,26 @@ interface BoardCard {
   /** ISO date the document is due. */
   due?: string
   pages?: number
+  /** Optional client or project artwork. Compact mode hides it. */
+  cover?: string
   /** Replaces the generated status line, e.g. what the changes were about. */
   note?: string
   /** Set when someone sent a reminder today. */
   reminded?: boolean
 }
 
-type AvatarColor = "neutral" | "indigo" | "orange" | "mint" | "sky" | "cyan" | "iris" | "purple" | "pink" | "gold" | "grass"
+type AvatarColor =
+  | "neutral"
+  | "indigo"
+  | "orange"
+  | "mint"
+  | "sky"
+  | "cyan"
+  | "iris"
+  | "purple"
+  | "pink"
+  | "gold"
+  | "grass"
 
 interface Person {
   name: string
@@ -85,6 +110,7 @@ interface DataApprovalBoardProps {
   /** Called when a reminder is sent from a card that cannot be approved yet. */
   onRemind?: (card: BoardCard, person: string) => void | Promise<void>
   onNewDocument?: () => void
+  navigation?: PageNavigation
   className?: string
 }
 
@@ -105,6 +131,7 @@ const PEOPLE: Person[] = [
 const CARDS: BoardCard[] = [
   {
     id: "fathom",
+    cover: "/marketing/glass.webp",
     name: "Fathom Lab statement of work",
     kind: "SOW",
     stage: "Draft",
@@ -144,6 +171,7 @@ const CARDS: BoardCard[] = [
   },
   {
     id: "tidewater",
+    cover: "/marketing/tidewater.webp",
     name: "Tidewater renewal 2027",
     kind: "RNW",
     stage: "In review",
@@ -198,6 +226,7 @@ const CARDS: BoardCard[] = [
   },
   {
     id: "kiln",
+    cover: "/marketing/vessels.webp",
     name: "Kiln data processing addendum",
     kind: "DPA",
     stage: "Changes requested",
@@ -239,6 +268,7 @@ const CARDS: BoardCard[] = [
   },
   {
     id: "osprey-sow",
+    cover: "/marketing/osprey.webp",
     name: "Osprey Rail statement of work",
     kind: "SOW",
     stage: "Approved",
@@ -269,7 +299,11 @@ function days(from: string, to: string) {
 }
 
 function shortDate(iso: string) {
-  return new Date(`${iso}T12:00:00Z`).toLocaleDateString("en-GB", { day: "numeric", month: "short", timeZone: "UTC" })
+  return new Date(`${iso}T12:00:00Z`).toLocaleDateString("en-GB", {
+    day: "numeric",
+    month: "short",
+    timeZone: "UTC",
+  })
 }
 
 function since(iso: string | undefined, today: string) {
@@ -377,13 +411,26 @@ function StageIcon({ stage, className }: { stage: BoardStage; className?: string
     case "Draft":
       return (
         <svg aria-hidden="true" className={common} fill="none" viewBox="0 0 14 14">
-          <circle cx="7" cy="7" r="5.75" stroke="var(--hui-color-foreground-base-secondary)" strokeDasharray="2.2 1.8" strokeWidth="1.5" />
+          <circle
+            cx="7"
+            cy="7"
+            r="5.75"
+            stroke="var(--hui-color-foreground-base-secondary)"
+            strokeDasharray="2.2 1.8"
+            strokeWidth="1.5"
+          />
         </svg>
       )
     case "In review":
       return (
         <svg aria-hidden="true" className={common} fill="none" viewBox="0 0 14 14">
-          <circle cx="7" cy="7" r="5.75" stroke="var(--hui-color-background-accent-emphasis)" strokeWidth="1.5" />
+          <circle
+            cx="7"
+            cy="7"
+            r="5.75"
+            stroke="var(--hui-color-background-accent-emphasis)"
+            strokeWidth="1.5"
+          />
           <path d="M7 3.5a3.5 3.5 0 0 1 0 7Z" fill="var(--hui-color-background-accent-emphasis)" />
         </svg>
       )
@@ -398,7 +445,13 @@ function StageIcon({ stage, className }: { stage: BoardStage; className?: string
       return (
         <svg aria-hidden="true" className={common} fill="none" viewBox="0 0 14 14">
           <circle cx="7" cy="7" r="6.5" fill="var(--hui-color-background-success-emphasis)" />
-          <path d="m4.4 7.2 1.8 1.8 3.5-3.7" stroke="var(--hui-color-foreground-success-emphasis)" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.5" />
+          <path
+            d="m4.4 7.2 1.8 1.8 3.5-3.7"
+            stroke="var(--hui-color-foreground-success-emphasis)"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            strokeWidth="1.5"
+          />
         </svg>
       )
   }
@@ -420,7 +473,7 @@ function Approvals({ approvals, colors }: { approvals: Approval[]; colors: Map<s
   const done = approvals.filter((approval) => approval.state === "approved").length
   return (
     <span className="flex min-w-0 items-center gap-2">
-      <span aria-hidden="true" className="flex items-center gap-[5px]">
+      <span aria-hidden="true" className="flex items-center -space-x-1.5 [&>*]:ring-2 [&>*]:ring-[var(--face)]">
         {approvals.map((approval) => (
           <Avatar
             key={approval.name}
@@ -435,6 +488,7 @@ function Approvals({ approvals, colors }: { approvals: Approval[]; colors: Map<s
             )}
           >
             <AvatarFallback>{initials(approval.name)}</AvatarFallback>
+            <BlockPortrait name={approval.name} />
           </Avatar>
         ))}
       </span>
@@ -455,7 +509,7 @@ function Due({ card, today }: { card: BoardCard; today: string }) {
   return (
     <span
       className={cn(
-        "shrink-0 text-[13px] leading-5 tabular-nums",
+        "inline-flex shrink-0 items-center gap-1 text-[12px] leading-5 tabular-nums",
         done || left > 1
           ? "text-[var(--hui-color-foreground-base-secondary)]"
           : left < 0
@@ -463,6 +517,7 @@ function Due({ card, today }: { card: BoardCard; today: string }) {
             : "font-medium text-[var(--hui-color-foreground-base-primary)]"
       )}
     >
+      <Calendar aria-hidden="true" className="size-3.5" />
       <span className="sr-only">Due </span>
       {!done && left === 0 ? "Today" : !done && left === 1 ? "Tomorrow" : shortDate(card.due)}
     </span>
@@ -476,6 +531,7 @@ function CardFace({
   today,
   me,
   blocked,
+  compact,
 }: {
   card: BoardCard
   colors: Map<string, AvatarColor>
@@ -483,33 +539,40 @@ function CardFace({
   me: string
   /** Set when a move to Approved was refused; says who is missing. */
   blocked?: string
+  compact: boolean
 }) {
   const late = lateBy(card, today)
   const ready = card.stage === "In review" && allApproved(card)
   return (
-    <div className="flex flex-col gap-3 px-3.5 pt-3.5 pb-3">
+    <div className={cn("flex flex-col gap-3 p-3.5", compact && "gap-2 p-3")}>
+      {card.cover && !compact && (
+        <div
+          aria-hidden="true"
+          className="-mx-2 -mt-2 aspect-[2.7] max-h-36 rounded-[10px] bg-[var(--wash)] bg-cover bg-center"
+          style={{ backgroundImage: `url(${JSON.stringify(card.cover)})` }}
+        />
+      )}
       <div className="min-w-0">
-        <div className="min-w-0">
-          <p className="pe-6 text-sm leading-5 font-medium tracking-[-0.006em]">
-            {card.name}
-            <span className="sr-only">, {card.kind}</span>
-          </p>
-          <p className={cn(SECONDARY, "mt-1 text-pretty")}>
-            <span aria-hidden="true" className="font-medium tracking-[0.01em] text-[var(--hui-color-foreground-base-primary)]/70">
-              {card.kind}
+        <div className="mb-2 flex min-h-5 flex-wrap items-center gap-x-2 gap-y-1 pe-5 text-[12px] leading-4">
+          <span className="rounded-[5px] bg-[var(--neutral)] px-1.5 py-0.5 font-mono font-medium tracking-wide text-[var(--hui-color-foreground-base-secondary)]">
+            {card.kind}
+          </span>
+          {late > 0 ? (
+            <span className="font-medium text-[var(--caution)]">{plural(late, "day")} late</span>
+          ) : ready ? (
+            <span className="font-medium text-emerald-700 dark:text-emerald-300">All approved</span>
+          ) : card.pages ? (
+            <span className="text-[var(--hui-color-foreground-base-secondary)]">
+              {plural(card.pages, "page")}
             </span>
-            {" · "}
-            {late > 0 && <span className="text-[var(--caution)]">{plural(late, "day")} late · </span>}
-            {ready ? (
-              <span className="text-[var(--hui-color-foreground-base-primary)]">
-                <StageIcon stage="Approved" className="me-1.5 inline size-3 align-[-1.5px]" />
-                {statusLine(card, today, me)}
-              </span>
-            ) : (
-              statusLine(card, today, me)
-            )}
-          </p>
+          ) : null}
         </div>
+        <p className="text-[15px] leading-[21px] font-semibold tracking-[-0.016em] text-pretty">{card.name}</p>
+        {!ready && (
+          <p className={cn(SECONDARY, "mt-1 text-pretty", compact && "sr-only")}>
+            {statusLine(card, today, me)}
+          </p>
+        )}
       </div>
       {blocked && (
         <p className="flex gap-2 rounded-[8px] bg-[var(--wash)] px-2.5 py-2 text-[13px] leading-5 text-[var(--hui-color-foreground-base-primary)]">
@@ -517,7 +580,12 @@ function CardFace({
           <span>{blocked}</span>
         </p>
       )}
-      <div className="flex items-center justify-between gap-3">
+      <div
+        className={cn(
+          "flex flex-wrap items-center justify-between gap-2",
+          !compact && "mt-0.5 border-t border-[var(--line)] pt-3"
+        )}
+      >
         <Approvals approvals={card.approvals} colors={colors} />
         <Due card={card} today={today} />
       </div>
@@ -529,7 +597,7 @@ function CardFace({
 function Capacity({ count, limit }: { count: number; limit: number }) {
   const slots = Math.max(count, limit)
   return (
-    <span aria-hidden="true" className="flex h-[3px] gap-[3px]">
+    <span aria-hidden="true" className="flex h-2 w-[5rem] shrink-0 gap-1">
       {Array.from({ length: slots }, (_, index) => (
         <span
           key={index}
@@ -606,6 +674,7 @@ export function DataApprovalBoard({
   onCardsChange,
   onRemind,
   onNewDocument,
+  navigation,
   className,
 }: DataApprovalBoardProps) {
   const titleId = React.useId()
@@ -618,6 +687,7 @@ export function DataApprovalBoard({
   const [approver, setApprover] = React.useState(people[0]?.name ?? "")
   const search = React.useRef<HTMLInputElement>(null)
   const createButton = React.useRef<HTMLButtonElement>(null)
+  const [compact, setCompact] = React.useState(false)
   const [view, setView] = React.useState<View>("all")
   const [phoneStage, setPhoneStage] = React.useState<BoardStage>("In review")
   const [drag, setDrag] = React.useState<Drag | null>(null)
@@ -634,12 +704,21 @@ export function DataApprovalBoard({
   const tilt = useMotionValue(0)
   const reduced = useReducedMotion() ?? false
 
-  const approverItems = React.useMemo(() => people.map((person) => ({ label: person.name, value: person.name })), [people])
+  const approverItems = React.useMemo(
+    () => people.map((person) => ({ label: person.name, value: person.name })),
+    [people]
+  )
   const colors = React.useMemo(() => new Map(people.map((person) => [person.name, person.color])), [people])
 
   const matches = (card: BoardCard, value: string) => {
-    const text = [card.name, card.kind, card.owner, ...card.approvals.map((item) => item.name)].join(" ").toLowerCase()
-    return value.toLowerCase().trim().split(/\s+/).every((part) => text.includes(part))
+    const text = [card.name, card.kind, card.owner, ...card.approvals.map((item) => item.name)]
+      .join(" ")
+      .toLowerCase()
+    return value
+      .toLowerCase()
+      .trim()
+      .split(/\s+/)
+      .every((part) => text.includes(part))
   }
 
   const inView = React.useCallback(
@@ -675,19 +754,21 @@ export function DataApprovalBoard({
   const over = reviewCount - reviewLimit
   const readyCard = cards.find((card) => card.stage === "In review" && allApproved(card))
   const overAdvice =
-    over === 1 && readyCard
-      ? `One over the limit of ${reviewLimit}. ${readyCard.name} is approved and can move on.`
-      : `${plural(over, "document")} over the limit of ${reviewLimit}. Move one on to make room.`
+    over > 0
+      ? `${reviewCount} in review · ${over} over the limit`
+      : `${reviewCount} of ${reviewLimit} review slots filled.`
   const order = STAGES.flatMap((stage) => visible(stage).map((card) => card.id))
   const current = visible(phoneStage)
-  const focusable = active && order.includes(active) ? active : current[0]?.id ?? order[0]
+  const focusable = active && order.includes(active) ? active : (current[0]?.id ?? order[0])
 
   // A card moved from the keyboard lands in a new list; focus follows it.
   React.useEffect(() => {
     if (!focusNext.current) return
     const id = focusNext.current
     focusNext.current = null
-    board.current?.querySelector<HTMLElement>(`[data-card="${CSS.escape(id)}"]`)?.focus({ preventScroll: false })
+    board.current
+      ?.querySelector<HTMLElement>(`[data-card="${CSS.escape(id)}"]`)
+      ?.focus({ preventScroll: false })
   }, [cards, phoneStage])
 
   React.useEffect(() => () => stop.current?.(), [])
@@ -700,31 +781,37 @@ export function DataApprovalBoard({
   }, [notice, saving])
 
   // Arrow keys preview a move. Only a drop or a one-step action writes it.
-  const persist = React.useCallback(async (next: BoardCard[], previous: BoardCard[], id?: string) => {
-    if (!onCardsChange) return true
-    setSaving(true)
-    try {
-      await onCardsChange(next)
-      return true
-    } catch {
-      setCards(previous)
-      const original = previous.find((card) => card.id === id)
-      if (original) {
-        setPhoneStage(original.stage)
-        focusNext.current = original.id
+  const persist = React.useCallback(
+    async (next: BoardCard[], previous: BoardCard[], id?: string) => {
+      if (!onCardsChange) return true
+      setSaving(true)
+      try {
+        await onCardsChange(next)
+        return true
+      } catch {
+        setCards(previous)
+        const original = previous.find((card) => card.id === id)
+        if (original) {
+          setPhoneStage(original.stage)
+          focusNext.current = original.id
+        }
+        const text =
+          next === previous
+            ? "Reminder sent, but the board couldn’t be saved."
+            : "Couldn’t save the board. Restored the previous cards."
+        setNotice({ text })
+        setSaid(text)
+        return false
+      } finally {
+        setSaving(false)
       }
-      const text = next === previous ? "Reminder sent, but the board couldn’t be saved." : "Couldn’t save the board. Restored the previous cards."
-      setNotice({ text })
-      setSaid(text)
-      return false
-    } finally {
-      setSaving(false)
-    }
-  }, [onCardsChange])
+    },
+    [onCardsChange]
+  )
 
   const undo = React.useCallback(async () => {
     if (!notice?.previous || saving || pick || drag) return
-    if (!await persist(notice.previous, cards)) return
+    if (!(await persist(notice.previous, cards))) return
     const original = notice.previous.find((card) => card.id === notice.movedId)
     if (original) {
       setPhoneStage(original.stage)
@@ -805,7 +892,7 @@ export function DataApprovalBoard({
     }
     const next = cards.map((item) => (item.id === card.id ? { ...item, reminded: true } : item))
     setCards(next)
-    if (!await persist(next, next)) return
+    if (!(await persist(next, next))) return
     setNotice({ text: `Reminded ${first(person)} about ${card.name}.` })
     setSaid(`Reminded ${first(person)}.`)
   }
@@ -813,7 +900,15 @@ export function DataApprovalBoard({
   /* Pointer drag: the card follows the pointer, a gap opens where it would land. */
 
   function onPointerDown(event: React.PointerEvent<HTMLElement>, card: BoardCard) {
-    if (pick || saving || event.button !== 0 || !event.isPrimary || event.pointerType === "touch" || stop.current) return
+    if (
+      pick ||
+      saving ||
+      event.button !== 0 ||
+      !event.isPrimary ||
+      event.pointerType === "touch" ||
+      stop.current
+    )
+      return
     if ((event.target as HTMLElement).closest("[data-menu]")) return
     const element = event.currentTarget
     const rect = element.getBoundingClientRect()
@@ -878,7 +973,14 @@ export function DataApprovalBoard({
       tilt.set(0)
       setPick(null)
       setBlocked(null)
-      setDrag({ id: card.id, width: rect.width, height: rect.height, ...startPlace, blocked: false, landing: false })
+      setDrag({
+        id: card.id,
+        width: rect.width,
+        height: rect.height,
+        ...startPlace,
+        blocked: false,
+        landing: false,
+      })
       document.documentElement.style.cursor = "grabbing"
       frame = requestAnimationFrame(tick)
     }
@@ -976,11 +1078,15 @@ export function DataApprovalBoard({
           setNotice({ text: `${card.name} moved to ${card.stage}.`, previous: pick.cards, movedId: card.id })
           void persist(cards, pick.cards, card.id)
         }
-        setSaid(`${card.name} dropped in ${card.stage}, ${column.findIndex((item) => item.id === card.id) + 1} of ${column.length}.`)
+        setSaid(
+          `${card.name} dropped in ${card.stage}, ${column.findIndex((item) => item.id === card.id) + 1} of ${column.length}.`
+        )
       } else {
         setPick({ id: card.id, cards })
         setBlocked(null)
-        setSaid(`${card.name} picked up in ${card.stage}. Arrow keys move it, Space drops it, Escape puts it back.`)
+        setSaid(
+          `${card.name} picked up in ${card.stage}. Arrow keys move it, Space drops it, Escape puts it back.`
+        )
       }
       return
     }
@@ -1051,11 +1157,15 @@ export function DataApprovalBoard({
     const name = draftName.trim()
     if (!name || !approver || saving) return
     const card: BoardCard = {
-      id: crypto.randomUUID(), name, kind: "DOC", stage: "Draft", owner: me,
+      id: crypto.randomUUID(),
+      name,
+      kind: "DOC",
+      stage: "Draft",
+      owner: me,
       approvals: [{ name: approver, state: "queued" }],
     }
     const next = [card, ...cards]
-    if (!await persist(next, cards)) return
+    if (!(await persist(next, cards))) return
     setCards(next)
     setCreating(false)
     setDraftName("")
@@ -1091,7 +1201,14 @@ export function DataApprovalBoard({
         </li>
       )
     }
-    return <li aria-hidden="true" data-gap="" className="shrink-0 rounded-[14px] bg-[var(--gap)]" style={{ height }} />
+    return (
+      <li
+        aria-hidden="true"
+        data-gap=""
+        className="shrink-0 rounded-[14px] bg-[var(--gap)]"
+        style={{ height }}
+      />
+    )
   }
 
   function renderColumn(stage: BoardStage) {
@@ -1111,52 +1228,36 @@ export function DataApprovalBoard({
         aria-labelledby={headingId}
         data-column={stage}
         className={cn(
-          "flex min-w-0 flex-col rounded-[18px] motion-safe:transition-colors motion-safe:duration-200 lg:-mx-1.5 lg:px-1.5",
+          "flex min-w-0 flex-col rounded-[18px] bg-[var(--neutral)] p-2.5 motion-safe:transition-colors motion-safe:duration-200 lg:min-h-[25rem]",
           stage !== phoneStage && "max-lg:hidden",
           gapHere && !gapHere.landing && "lg:bg-[var(--lane)]"
         )}
       >
-        <header className="flex flex-col gap-2.5 px-1 pt-2.5 pb-3 max-lg:hidden">
-          <div className="flex h-6 items-center gap-2">
+        <header className="px-1.5 pt-1 pb-3 max-lg:sr-only">
+          <div className="flex min-h-6 flex-wrap items-center gap-2">
             <StageIcon stage={stage} />
-            <h3 id={headingId} data-slot="column-title" className="text-sm leading-5 font-medium tracking-[-0.006em]">
+            <h3
+              id={headingId}
+              data-slot="column-title"
+              className="text-[14px] leading-5 font-semibold tracking-[-0.01em]"
+            >
               {stage}
             </h3>
             <span
               className={cn(
-                "text-[13px] leading-5 tabular-nums",
+                "ms-auto rounded-md bg-[var(--face)] px-1.5 text-[12px] leading-5 font-medium tabular-nums shadow-[0_1px_3px_#0c1b3214]",
                 isOver ? "text-[var(--caution)]" : "text-[var(--hui-color-foreground-base-secondary)]"
               )}
             >
               {view === "all" && !query.trim() ? total : `${shownAll.length} of ${total}`}
               <span className="sr-only">
-                {isReview ? ` documents, limit ${reviewLimit}${isOver ? ", over the limit" : ""}` : " documents"}
+                {isReview
+                  ? ` documents, limit ${reviewLimit}${isOver ? ", over the limit" : ""}`
+                  : " documents"}
               </span>
             </span>
           </div>
-          {isReview && (
-            <div className="flex flex-col gap-1.5">
-              <Capacity count={total} limit={reviewLimit} />
-              <p className={cn("text-[13px] leading-5", isOver ? "text-[var(--caution)]" : "text-[var(--hui-color-foreground-base-secondary)]")}>
-                {isOver
-                  ? overAdvice
-                  : total === reviewLimit
-                    ? "Full. New reviews wait in Draft."
-                    : `Room for ${plural(reviewLimit - total, "more document")}.`}
-              </p>
-            </div>
-          )}
         </header>
-
-        {/* Phones: the switcher names the stage, so the column says only what the header would. */}
-        {isReview && (
-          <div className="flex flex-col gap-1.5 pb-3 lg:hidden">
-            <Capacity count={total} limit={reviewLimit} />
-            <p className={cn("text-[13px] leading-5", isOver ? "text-[var(--caution)]" : "text-[var(--hui-color-foreground-base-secondary)]")}>
-              {isOver ? overAdvice : `${total} of ${reviewLimit} in review.`}
-            </p>
-          </div>
-        )}
 
         {refusedHere && (
           <p className="mb-2 flex gap-2.5 rounded-[12px] bg-[var(--face)] px-3 py-2.5 text-[13px] leading-5 shadow-[inset_0_0_0_1px_var(--caution)]">
@@ -1167,7 +1268,7 @@ export function DataApprovalBoard({
             </span>
           </p>
         )}
-        <ul className="flex min-h-28 flex-col gap-2 pb-4">
+        <ul className="flex min-h-28 flex-col gap-2.5">
           {shown.map((card) => {
             const carrying = pick?.id === card.id
             const cardBlocked = blocked?.id === card.id ? blocked.text : undefined
@@ -1199,19 +1300,29 @@ export function DataApprovalBoard({
                     }}
                     onKeyDown={(event) => onCardKeyDown(event, card)}
                     className={cn(
-                      "block cursor-grab rounded-[14px] bg-[var(--face)] text-start shadow-[var(--card)] outline-none focus-visible:[outline:var(--hui-focus-ring)] motion-safe:transition-shadow motion-safe:duration-150 lg:active:cursor-grabbing",
+                      "block cursor-grab rounded-[14px] bg-[var(--face)] text-start shadow-[0_0_0_1px_#1429500d,0_2px_4px_#1023470a] dark:shadow-[0_0_0_1px_#ffffff13] outline-none focus-visible:[outline:var(--hui-focus-ring)] motion-safe:transition-shadow motion-safe:duration-150 lg:active:cursor-grabbing",
                       !drag && "hover:shadow-[var(--card-hover)]",
                       carrying &&
                         "shadow-[var(--lift)] ring-[1.5px] ring-[var(--hui-color-background-accent-emphasis)] focus-visible:[outline:none] motion-safe:-translate-y-0.5",
                       cardBlocked && "ring-[1px] ring-[var(--caution)]"
                     )}
                   >
-                    <CardFace card={card} colors={colors} today={today} me={me} blocked={cardBlocked} />
+                    <CardFace
+                      compact={compact}
+                      card={card}
+                      colors={colors}
+                      today={today}
+                      me={me}
+                      blocked={cardBlocked}
+                    />
                   </div>
                   <div
                     data-menu=""
                     className={cn(
-                      "absolute end-2 top-2.5 opacity-0 group-hover/card:opacity-100 focus-within:opacity-100 has-data-popup-open:opacity-100 pointer-coarse:opacity-100 motion-safe:transition-opacity max-lg:opacity-100",
+                      "absolute end-2 top-2 z-10 rounded-lg bg-[var(--face)] opacity-100 motion-safe:transition-opacity max-lg:opacity-100",
+                      card.cover &&
+                        !compact &&
+                        "opacity-0 group-hover/card:opacity-100 focus-within:opacity-100 has-data-popup-open:opacity-100 pointer-coarse:opacity-100",
                       drag && "invisible"
                     )}
                   >
@@ -1236,7 +1347,11 @@ export function DataApprovalBoard({
                             const gated = item === "Approved" && !allApproved(card)
                             return (
                               <DropdownMenuItem key={item} onClick={() => menuMove(card, item)}>
-                                {gated ? <LockIcon aria-hidden="true" /> : <StageIcon stage={item} className="size-4" />}
+                                {gated ? (
+                                  <LockIcon aria-hidden="true" />
+                                ) : (
+                                  <StageIcon stage={item} className="size-4" />
+                                )}
                                 <span className="flex flex-col">
                                   {item}
                                   {gated && (
@@ -1280,7 +1395,9 @@ export function DataApprovalBoard({
                 {stage === "Approved" ? "Nothing approved yet" : "Nothing here"}
               </span>
               <span className={cn(SECONDARY, "text-balance")}>
-                {stage === "Approved" ? "Cards arrive once every approver signs off." : "Drag a card here to move it."}
+                {stage === "Approved"
+                  ? "Cards arrive once every approver signs off."
+                  : "Drag a card here to move it."}
               </span>
             </li>
           )}
@@ -1290,18 +1407,11 @@ export function DataApprovalBoard({
   }
 
   return (
-    <section
-      aria-labelledby={titleId}
-      className={cn(
-        TOKENS,
-        "relative mx-auto w-full max-w-[72rem] px-4 pt-6 pb-10 text-[var(--hui-color-foreground-base-primary)] sm:px-6 lg:px-10 lg:pt-14",
-        drag && "select-none",
-        className
-      )}
-    >
+    <section aria-labelledby={titleId} className={cn(TOKENS, PAGE, drag && "select-none", className)}>
+      <WorkspaceBar navigation={navigation} />
       <header className="flex flex-wrap items-start justify-between gap-x-6 gap-y-4">
         <div className="flex min-w-0 flex-1 basis-56 flex-col gap-1">
-          <h2 id={titleId} data-slot="page-title" className="text-[26px] leading-8 font-medium tracking-[-0.022em]">
+          <h2 id={titleId} data-slot="page-title" className={PAGE_TITLE}>
             Approvals
           </h2>
           <p className="text-sm leading-[22px] text-[var(--hui-color-foreground-base-secondary)]">
@@ -1309,8 +1419,15 @@ export function DataApprovalBoard({
           </p>
         </div>
         {(onNewDocument || people.length > 0) && (
-          <Button ref={createButton} type="button" disabled={saving} aria-expanded={onNewDocument ? undefined : creating}
-            onClick={onNewDocument ?? (() => creating ? cancelCreate() : setCreating(true))} className="max-sm:px-3">
+          <Button
+            variant="accent"
+            ref={createButton}
+            type="button"
+            disabled={saving}
+            aria-expanded={onNewDocument ? undefined : creating}
+            onClick={onNewDocument ?? (() => (creating ? cancelCreate() : setCreating(true)))}
+            className="max-sm:px-3"
+          >
             <PlusIcon aria-hidden="true" />
             New document
           </Button>
@@ -1318,40 +1435,65 @@ export function DataApprovalBoard({
       </header>
 
       {creating && (
-        <form onSubmit={create} onKeyDown={(event) => {
-          if (event.key === "Escape" && !saving) cancelCreate()
-        }} className="mt-6 flex flex-wrap items-end gap-3 rounded-2xl bg-[var(--wash)] p-4">
+        <form
+          onSubmit={create}
+          onKeyDown={(event) => {
+            if (event.key === "Escape" && !saving) cancelCreate()
+          }}
+          className="mt-6 flex flex-wrap items-end gap-3 rounded-2xl bg-[var(--wash)] p-4"
+        >
           <label className="grid min-w-0 flex-1 basis-56 gap-1.5 text-sm font-medium">
             Document name
-            <Input autoFocus required disabled={saving} value={draftName} onChange={(event) => setDraftName(event.target.value)} />
+            <Input
+              autoFocus
+              required
+              disabled={saving}
+              value={draftName}
+              onChange={(event) => setDraftName(event.target.value)}
+            />
           </label>
           <div className="grid min-w-0 flex-1 basis-40 gap-1.5 text-sm font-medium">
             <span id="approval-board-approver">Approver</span>
-            <Select items={approverItems} value={approver} disabled={saving} onValueChange={(next) => next && setApprover(next)}>
+            <Select
+              items={approverItems}
+              value={approver}
+              disabled={saving}
+              onValueChange={(next) => next && setApprover(next)}
+            >
               <SelectTrigger aria-labelledby="approval-board-approver" className="min-w-0">
                 <SelectValue />
               </SelectTrigger>
               <SelectPopup>
                 {approverItems.map((item) => (
-                  <SelectItem key={item.value} value={item.value}>{item.label}</SelectItem>
+                  <SelectItem key={item.value} value={item.value}>
+                    {item.label}
+                  </SelectItem>
                 ))}
               </SelectPopup>
             </Select>
           </div>
-          <Button type="submit" disabled={saving || !draftName.trim()}>Create draft</Button>
-          <Button type="button" disabled={saving} variant="ghost" onClick={cancelCreate}>Cancel</Button>
+          <Button type="submit" disabled={saving || !draftName.trim()}>
+            Create draft
+          </Button>
+          <Button type="button" disabled={saving} variant="ghost" onClick={cancelCreate}>
+            Cancel
+          </Button>
         </form>
       )}
 
-      <div className="mt-7 flex flex-wrap items-center justify-between gap-x-4 gap-y-3 sm:mt-9">
+      <div className="mt-6 flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
         <Tabs value={view} onValueChange={(value) => filter(query, value as View)} className="w-auto">
           <TabsList
             aria-label="Show"
-            className="w-auto gap-0.5 rounded-none bg-transparent p-0 shadow-none"
-            indicatorClassName="rounded-[8px] bg-[var(--tab)] shadow-[var(--card)]"
+            className="w-auto gap-0.5 rounded-[12px] bg-[var(--neutral)] p-1 shadow-none"
+            indicatorClassName="rounded-lg bg-[var(--face)] shadow-[0_1px_4px_#1020441f]"
           >
             {VIEWS.map((item) => (
-              <TabsTab key={item.id} value={item.id} className="h-8 flex-none gap-1.5 rounded-[8px] px-2.5 text-[13px] leading-5 max-sm:px-2">
+              <TabsTab
+                key={item.id}
+                value={item.id}
+                className="h-8 flex-none gap-1.5 rounded-[8px] px-2.5 text-[13px] leading-5 max-sm:px-2"
+              >
                 <span className="max-sm:hidden">{item.label}</span>
                 <span className="sm:hidden">{item.short}</span>
                 <span
@@ -1368,27 +1510,107 @@ export function DataApprovalBoard({
             ))}
           </TabsList>
         </Tabs>
-        <div className="relative w-full sm:w-64">
-          <Input type="search" ref={search} value={query} aria-label="Search board"
-            placeholder="Find a document or person" className="pe-9 [&::-webkit-search-cancel-button]:hidden"
-            onChange={(event) => filter(event.target.value, view)} />
-          {query && <Button size="icon-sm" variant="ghost" className="absolute end-1 top-1/2 -translate-y-1/2"
-            aria-label="Clear search" onClick={() => { filter("", view); search.current?.focus() }}>
-            <XIcon aria-hidden="true" />
-          </Button>}
+        <div className="flex min-w-0 items-center gap-2 max-sm:w-full">
+          <div className="relative min-w-0 flex-1 sm:w-64">
+            <Search
+              aria-hidden="true"
+              className="pointer-events-none absolute start-3 top-1/2 z-10 size-4 -translate-y-1/2 text-[var(--hui-color-foreground-base-secondary)]"
+            />
+            <Input
+              type="search"
+              ref={search}
+              value={query}
+              aria-label="Search board"
+              placeholder="Search board"
+              className="ps-9 pe-9 [&::-webkit-search-cancel-button]:hidden"
+              onChange={(event) => filter(event.target.value, view)}
+            />
+            {query && (
+              <Button
+                size="icon-sm"
+                variant="ghost"
+                className="absolute end-1 top-1/2 -translate-y-1/2"
+                aria-label="Clear search"
+                onClick={() => {
+                  filter("", view)
+                  search.current?.focus()
+                }}
+              >
+                <XIcon aria-hidden="true" />
+              </Button>
+            )}
+          </div>
+          <ToggleGroup
+            aria-label="Card layout"
+            value={[compact ? "compact" : "detailed"]}
+            onValueChange={(values) => {
+              if (values.length) setCompact(values[0] === "compact")
+            }}
+          >
+            <ToggleGroupItem
+              aria-label="Detailed cards"
+              title="Detailed cards"
+              value="detailed"
+              className="px-2.5"
+            >
+              <LayoutGrid aria-hidden="true" />
+            </ToggleGroupItem>
+            <ToggleGroupItem
+              aria-label="Compact cards"
+              title="Compact cards"
+              value="compact"
+              className="px-2.5"
+            >
+              <Rows3 aria-hidden="true" />
+            </ToggleGroupItem>
+          </ToggleGroup>
         </div>
       </div>
-      {query.trim() && <p role="status" className={cn(SECONDARY, "mt-3")}>{plural(order.length, "matching document")}</p>}
-      {saving && <p role="status" className={cn(SECONDARY, "mt-3")}>Saving changes…</p>}
+      {query.trim() && (
+        <p role="status" className={cn(SECONDARY, "mt-3")}>
+          {plural(order.length, "matching document")}
+        </p>
+      )}
+      {saving && (
+        <p role="status" className={cn(SECONDARY, "mt-3")}>
+          Saving changes…
+        </p>
+      )}
 
       <p id={helpId} className="sr-only">
-        Arrow keys go between cards. Press Space to pick a card up, the arrow keys to carry it between stages and
-        within a stage, Space to drop it and Escape to put it back. Shift with an arrow key moves it in one go. A card
-        moves to Approved only when every approver has approved it.
+        Arrow keys go between cards. Press Space to pick a card up, the arrow keys to carry it between stages
+        and within a stage, Space to drop it and Escape to put it back. Shift with an arrow key moves it in one
+        go. A card moves to Approved only when every approver has approved it.
       </p>
       <p aria-live="polite" className="sr-only">
         {said}
       </p>
+
+      {!query.trim() && view === "all" && (
+        <div
+          className={cn(
+            "mt-4 flex flex-wrap items-center gap-x-3 gap-y-2 rounded-[12px] border px-3.5 py-2.5 text-[13px]",
+            over > 0
+              ? "border-amber-500/20 bg-[#fff8eb] text-[#91440c] dark:bg-[#34261b] dark:text-amber-200"
+              : "border-[var(--line)] bg-[var(--surface)]"
+          )}
+        >
+          <Capacity count={reviewCount} limit={reviewLimit} />
+          <p className="min-w-0 flex-1 basis-44 leading-5">{overAdvice}</p>
+          {readyCard && (
+            <Button
+              variant="outline"
+              size="sm"
+              className="h-auto max-w-full py-1.5 text-[var(--hui-color-foreground-base-primary)]"
+              disabled={Boolean(saving || drag || pick)}
+              onClick={() => menuMove(readyCard, "Approved")}
+            >
+              <span className="min-w-0 whitespace-normal text-start">Move {readyCard.name} to Approved</span>
+              <ArrowRight aria-hidden="true" />
+            </Button>
+          )}
+        </div>
+      )}
 
       {/* Phones: one stage at a time; nothing scrolls sideways. */}
       <ToggleGroup
@@ -1396,7 +1618,10 @@ export function DataApprovalBoard({
         value={[phoneStage]}
         onValueChange={(value) => {
           const next = value[0] as BoardStage | undefined
-          if (next) { setPhoneStage(next); setActive(null) }
+          if (next) {
+            setPhoneStage(next)
+            setActive(null)
+          }
         }}
         className="mt-5 grid w-full grid-cols-4 gap-1 rounded-[12px] bg-[var(--wash)] p-1 lg:hidden"
       >
@@ -1412,25 +1637,25 @@ export function DataApprovalBoard({
               className="h-auto min-h-12 w-full min-w-0 flex-col gap-0.5 rounded-[8px] border-0 bg-transparent px-1 py-1.5 text-[13px] leading-4 shadow-none data-pressed:bg-[var(--tab)] data-pressed:shadow-[var(--card)]"
             >
               <span className="flex min-w-0 flex-col items-center gap-0.5">
-              <span className="flex items-center gap-1.5">
-                <StageIcon stage={stage} className="size-3" />
-                <span
-                  className={cn(
-                    "tabular-nums",
-                    isOver ? "text-[var(--caution)]" : "text-[var(--hui-color-foreground-base-secondary)]"
-                  )}
-                >
-                  {shownCount}
+                <span className="flex items-center gap-1.5">
+                  <StageIcon stage={stage} className="size-3" />
+                  <span
+                    className={cn(
+                      "tabular-nums",
+                      isOver ? "text-[var(--caution)]" : "text-[var(--hui-color-foreground-base-secondary)]"
+                    )}
+                  >
+                    {shownCount}
+                  </span>
                 </span>
-              </span>
-              <span className="max-w-full truncate">{SHORT[stage]}</span>
+                <span className="max-w-full truncate">{SHORT[stage]}</span>
               </span>
             </ToggleGroupItem>
           )
         })}
       </ToggleGroup>
 
-      <div ref={board} className="mt-4 grid grid-cols-1 gap-x-4 lg:mt-5 lg:grid-cols-4">
+      <div ref={board} className="mt-3 grid grid-cols-1 items-start gap-3 lg:mt-4 lg:grid-cols-4">
         {STAGES.map(renderColumn)}
       </div>
 
@@ -1451,7 +1676,7 @@ export function DataApprovalBoard({
                 drag.blocked && "ring-[1px] ring-[var(--caution)]"
               )}
             >
-              <CardFace card={dragged} colors={colors} today={today} me={me} />
+              <CardFace compact={compact} card={dragged} colors={colors} today={today} me={me} />
             </motion.div>
           </motion.div>
         </motion.div>
@@ -1480,7 +1705,13 @@ export function DataApprovalBoard({
                 Remind {first(notice.remind.person)}
               </Button>
             )}
-            <Button variant="link" size="icon-sm" aria-label="Dismiss" className={BAR_BUTTON} onClick={() => setNotice(null)}>
+            <Button
+              variant="link"
+              size="icon-sm"
+              aria-label="Dismiss"
+              className={BAR_BUTTON}
+              onClick={() => setNotice(null)}
+            >
               <XIcon aria-hidden="true" />
             </Button>
           </div>

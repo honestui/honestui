@@ -30,6 +30,12 @@ export function getRegistryLocations() {
       includeInCatalog: true,
       directoriesAsItems: true,
     },
+    // A small set of components shared by the marketing and SaaS examples.
+    {
+      path: path.join(process.cwd(), "registry/default/blocks/components"),
+      type: "registry:component" as const,
+      includeInCatalog: true,
+    },
     {
       path: path.join(process.cwd(), "registry/default/marketing/blocks"),
       type: "registry:block" as const,

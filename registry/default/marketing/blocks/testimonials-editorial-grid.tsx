@@ -1,21 +1,15 @@
 "use client"
 
 import * as React from "react"
-import { ArrowDown as ArrowDownIcon, ArrowRight as ArrowRightIcon } from "honestui/icons"
+import { Check, ChevronDown, FileCheck } from "honestui/icons"
 
 import { cn } from "@/lib/utils"
 import { LOGOS, PEOPLE } from "@/registry/default/marketing/foundation/example-brands"
 import { LogoItem } from "@/registry/default/marketing/foundation/logo-group"
 import { PersonAttribution } from "@/registry/default/marketing/foundation/person"
-import {
-  MarketingContainer,
-  MarketingSection,
-} from "@/registry/default/marketing/foundation/section"
+import { MarketingContainer, MarketingSection } from "@/registry/default/marketing/foundation/section"
 import { SectionHeading } from "@/registry/default/marketing/foundation/section-heading"
-import type {
-  MarketingLogo,
-  MarketingPerson,
-} from "@/registry/default/marketing/foundation/types"
+import type { MarketingLogo, MarketingPerson } from "@/registry/default/marketing/foundation/types"
 
 /** What the product recorded, behind what the person said. */
 interface GridRecord {
@@ -48,10 +42,10 @@ interface TestimonialsEditorialGridProps {
 const DEFAULT_TESTIMONIALS: GridTestimonial[] = [
   {
     quote:
-      "The depots used to print whatever was attached to the last email. Now there is one notice, and the footer says who approved it.",
+      "We used to print the last email attachment. Now we have one notice, and the footer names each reviewer.",
     person: PEOPLE.dario,
     logo: LOGOS.osprey,
-    claim: "the footer says who approved it",
+    claim: "the footer names each reviewer",
     record: {
       title: "Safety notice 14, version 3",
       events: [
@@ -101,8 +95,8 @@ function QuoteText({ quote, claim, marked }: { quote: string; claim?: string; ma
       {quote.slice(0, at)}
       <mark
         className={cn(
-          "rounded-(--hui-radius-1) bg-transparent text-inherit [box-decoration-break:clone] motion-safe:transition-colors motion-safe:duration-300 motion-safe:ease-(--mkt-ease)",
-          marked && "bg-(--mkt-accent-wash) text-(--mkt-accent-ink)"
+          "rounded-[3px] bg-transparent text-inherit [box-decoration-break:clone] motion-safe:transition-colors motion-safe:duration-300 motion-safe:ease-(--mkt-ease)",
+          marked && "bg-[#ffeb9d] text-[#33270d] dark:bg-[#614a16] dark:text-[#fff1ba]"
         )}
       >
         {claim}
@@ -112,67 +106,47 @@ function QuoteText({ quote, claim, marked }: { quote: string; claim?: string; ma
   )
 }
 
-function RecordPanel({
-  testimonial,
-  record,
-  id,
-  className,
-}: {
-  testimonial: GridTestimonial
-  record: GridRecord
-  id?: string
-  className?: string
-}) {
+function RecordPanel({ record }: { record: GridRecord }) {
   return (
-    <section
-      id={id}
-      aria-live="polite"
-      aria-label={`Record behind ${testimonial.person.name}'s quote`}
-      className={cn("rounded-(--mkt-radius-panel) bg-(--mkt-wash) p-6 sm:p-8", className)}
-    >
-      <div className="mkt-swap flex flex-col gap-6 sm:gap-7">
-        <div>
-          <p className="m-0 text-[1.0625rem] leading-6.5 tracking-[-0.014em] text-(--mkt-ink) [font-weight:500]">
-            {record.title}
-          </p>
+    <div className="mkt-swap rounded-[20px] bg-(--mkt-wash) p-5 sm:p-7 lg:grid lg:grid-cols-[1fr_3fr] lg:items-center lg:gap-10 lg:px-9 lg:py-8">
+      <div className="flex items-center gap-3">
+        <div className="grid size-10 shrink-0 place-items-center rounded-[12px] border border-(--mkt-line) bg-(--mkt-frame) shadow-xs">
+          <FileCheck aria-hidden="true" className="size-5 text-(--mkt-accent-ink)" />
         </div>
-        {/* A timeline: one rule runs behind the steps, nothing splits them. */}
-        <ol className="relative m-0 grid list-none gap-5 p-0 sm:grid-cols-3 sm:gap-6">
-          <span
-            aria-hidden="true"
-            className="absolute top-[0.4375rem] right-0 left-0 hidden h-px bg-(--mkt-line-strong) sm:block"
-          />
-          {record.events.map((event, index) => (
-            <li key={event.at + event.text} className="relative flex gap-3 sm:flex-col sm:gap-4">
-              <span
-                aria-hidden="true"
-                className={cn(
-                  "relative mt-1 size-3.5 shrink-0 rounded-full sm:mt-0",
-                  index === record.events.length - 1
-                    ? "bg-(--mkt-accent)"
-                    : "bg-(--mkt-wash) shadow-[inset_0_0_0_1.5px_var(--mkt-ink-faint)]"
-                )}
-              />
-              <span className="flex flex-col">
-                <span className="text-[0.8125rem] leading-5 text-(--mkt-ink-soft) tabular-nums">{event.at}</span>
-                <span className="text-[0.9375rem] leading-6 text-(--mkt-ink) [text-wrap:pretty]">{event.text}</span>
-              </span>
-            </li>
-          ))}
-        </ol>
+        <p className="m-0 text-base leading-snug font-medium text-pretty">{record.title}</p>
       </div>
-    </section>
+      <ol className="m-0 mt-6 grid list-none gap-y-4 p-0 sm:grid-flow-col sm:auto-cols-fr lg:mt-0">
+        {record.events.map((event, index) => (
+          <li key={event.at + event.text} className="relative flex flex-col gap-y-0.5 ps-7 pe-3 sm:ps-0">
+            <span
+              aria-hidden="true"
+              className="absolute top-0.5 bottom-0 start-0 flex items-start sm:relative sm:h-4 sm:top-0 sm:mb-2"
+            >
+              {index < record.events.length - 1 && (
+                <span className="absolute top-2 start-2 h-[calc(100%+1rem)] w-px bg-(--mkt-line-strong) sm:inset-x-0 sm:h-px sm:w-[calc(100%+0.75rem)]" />
+              )}
+              <span
+                className={cn(
+                  "z-1 grid size-4 place-items-center rounded-full border border-(--mkt-line-strong) bg-(--mkt-frame)",
+                  index === record.events.length - 1 &&
+                    "border-transparent bg-(--mkt-accent) text-(--hui-color-foreground-accent-emphasis)"
+                )}
+              >
+                <Check className="size-3" />
+              </span>
+            </span>
+            <span className="text-sm text-(--mkt-ink-soft) tabular-nums">{event.at}</span>
+            <span className="text-[0.9375rem] leading-snug text-pretty">{event.text}</span>
+          </li>
+        ))}
+      </ol>
+    </div>
   )
 }
 
-/**
- * Three quotations on one grid. The chosen one leads at display size with
- * the record behind it; the others wait in the margin. Choosing a quote
- * marks the claim in it and shows, underneath, the history Recto kept that
- * backs it up.
- */
+/** Keep a reader's place as the history behind each quote opens. */
 export function TestimonialsEditorialGrid({
-  title = "From people who sign things.",
+  title = "Behind the sign-off.",
   description,
   testimonials = DEFAULT_TESTIMONIALS,
   id,
@@ -180,125 +154,75 @@ export function TestimonialsEditorialGrid({
 }: TestimonialsEditorialGridProps) {
   const titleId = React.useId()
   const recordId = React.useId()
-  const hasRecords = testimonials.some((item) => item.record)
-  const [active, setActive] = React.useState(() =>
-    Math.max(0, testimonials.findIndex((item) => item.record))
-  )
-  const leadIndex = hasRecords ? active : 0
-  const lead = testimonials[leadIndex]
-
-  const logoOf = (testimonial: GridTestimonial, dim: boolean, large = false) =>
-    testimonial.logo && (
-      <LogoItem
-        logo={testimonial.logo}
-        className={cn(
-          "h-7 self-start motion-safe:transition-colors motion-safe:duration-300 motion-safe:ease-(--mkt-ease)",
-          large && "[zoom:1.2]",
-          dim ? "text-(--mkt-ink-soft)" : "text-(--mkt-ink)"
-        )}
-      />
-    )
+  const [selected, setSelected] = React.useState(() => testimonials.findIndex((item) => item.record))
+  const current = testimonials[selected]
+  const activeRecord = current?.record
+  if (!testimonials.length) return null
 
   return (
     <MarketingSection aria-labelledby={titleId} id={id} className={className}>
       <MarketingContainer>
-        <SectionHeading
-          titleId={titleId}
-          title={title}
-          description={hasRecords ? description : undefined}
-        />
-
-        <div className="mt-(--mkt-head-gap) grid gap-x-(--mkt-column-gap) gap-y-14 lg:grid-cols-12">
-          {/*
-            Desktop: the chosen quote leads across seven columns at display
-            size, with its record under it. The others wait in the margin.
-          */}
-          {lead && (
-            <div className="hidden lg:col-span-7 lg:flex lg:flex-col">
-              <figure key={leadIndex} className="mkt-swap m-0 flex flex-col">
-                {logoOf(lead, false, true)}
-                <blockquote className="m-0 mt-10 mb-10">
-                  <p className="m-0 -indent-[0.4em] text-[clamp(1.625rem,1.05rem+1.9vw,2.75rem)] leading-[1.14] tracking-[-0.034em] text-(--mkt-ink) [font-family:var(--mkt-font-display)] [font-weight:var(--mkt-weight-display)] [hanging-punctuation:first] [text-wrap:pretty] supports-[hanging-punctuation:first]:indent-0">
-                    “<QuoteText quote={lead.quote} claim={lead.claim} marked={hasRecords} />”
-                  </p>
-                </blockquote>
-                <figcaption>
-                  <PersonAttribution person={lead.person} />
-                </figcaption>
-              </figure>
-              {lead.record && (
-                <RecordPanel
-                  id={recordId}
-                  key={`record-${leadIndex}`}
-                  testimonial={lead}
-                  record={lead.record}
-                  className="mt-12"
-                />
-              )}
-            </div>
-          )}
-
-          <ul className="m-0 flex list-none flex-col gap-14 p-0 lg:col-span-4 lg:col-start-9 lg:gap-16">
-            {testimonials.map((testimonial, index) => {
-              const on = hasRecords && index === active
-              const dim = hasRecords && !on
-              return (
-                <li
-                  key={testimonial.person.name}
-                  className={cn("flex", index === leadIndex && "lg:hidden")}
+        <SectionHeading titleId={titleId} title={title} description={description} align="split" />
+        <div className="mt-(--mkt-head-gap) grid grid-cols-1 gap-x-(--mkt-column-gap) gap-y-10 lg:grid-cols-3">
+          {testimonials.map(({ person, quote, claim, logo, record }, index) => {
+            const active = index === selected
+            return (
+              <div key={person.name} className="flex min-w-0 flex-col">
+                <figure
+                  className={cn(
+                    "m-0 flex flex-1 flex-col gap-6 border-t border-(--mkt-line-strong) pt-7 lg:gap-9",
+                    active && "border-(--mkt-ink)"
+                  )}
                 >
-                  <figure
-                    className={cn("group/quote m-0 flex flex-1 flex-col", testimonial.record && "cursor-pointer")}
-                    onClick={() => testimonial.record && setActive(index)}
-                  >
-                    {logoOf(testimonial, dim)}
-                    <blockquote className="m-0 mt-6 mb-8">
-                      <p
+                  {logo && <LogoItem logo={logo} className="h-8 self-start [zoom:1.15]" />}
+                  <blockquote className="m-0">
+                    <p className="text-[clamp(1.1875rem,1rem+0.52vw,1.375rem)] leading-[1.42] tracking-[-0.017em] text-pretty">
+                      “<QuoteText quote={quote} claim={claim} marked={active} />”
+                    </p>
+                  </blockquote>
+                  <figcaption className="mt-auto flex flex-col gap-5">
+                    <PersonAttribution person={person} />
+                    {record && (
+                      <button
+                        type="button"
+                        aria-expanded={active}
+                        aria-controls={`${recordId}-grid ${recordId}-${index}`}
+                        onClick={() => setSelected(active ? -1 : index)}
                         className={cn(
-                          "m-0 max-w-[30rem] -indent-[0.4em] text-[clamp(1.1875rem,1.1rem+0.4vw,1.4375rem)] leading-[1.4] tracking-[-0.02em] [hanging-punctuation:first] [text-wrap:pretty] supports-[hanging-punctuation:first]:indent-0",
-                          "motion-safe:transition-colors motion-safe:duration-300 motion-safe:ease-(--mkt-ease)",
-                          dim ? "text-(--mkt-ink-soft) group-hover/quote:text-(--mkt-ink)" : "text-(--mkt-ink)"
+                          "inline-flex min-h-11 cursor-pointer items-center gap-2 self-start rounded-full border border-(--mkt-line-strong) px-4 text-sm font-medium hover:bg-(--mkt-wash) focus-visible:[outline:var(--hui-focus-ring)] motion-safe:transition-colors",
+                          active &&
+                            "border-transparent bg-(--mkt-ink) text-(--mkt-paper) hover:bg-(--mkt-ink-soft)"
                         )}
                       >
-                        “<QuoteText quote={testimonial.quote} claim={testimonial.claim} marked={on} />”
-                      </p>
-                    </blockquote>
-                    <figcaption className="mt-auto flex flex-col gap-5">
-                      <PersonAttribution person={testimonial.person} size="sm" />
-                      {testimonial.record && (
-                        <button
-                          type="button"
-                          aria-pressed={on}
-                          aria-controls={recordId}
-                          onClick={(event) => {
-                            event.stopPropagation()
-                            setActive(index)
-                          }}
-                          className={cn(
-                            "inline-flex h-10 cursor-pointer items-center gap-2 self-start rounded-full border-0 px-4 text-[0.875rem] leading-none outline-none focus-visible:[outline:var(--hui-focus-ring)] motion-safe:transition-colors motion-safe:duration-200 motion-safe:ease-(--mkt-ease)",
-                            on
-                              ? "bg-(--mkt-ink) text-(--mkt-paper)"
-                              : "bg-(--mkt-wash) text-(--mkt-ink) hover:bg-[color-mix(in_oklch,var(--mkt-wash),var(--mkt-ink)_6%)] active:bg-[color-mix(in_oklch,var(--mkt-wash),var(--mkt-ink)_10%)]"
-                          )}
-                        >
-                          {on ? "Showing the record" : "See the record"}
-                          {on ? (
-                            <ArrowDownIcon aria-hidden="true" className="size-3.5" strokeWidth={1.75} />
-                          ) : (
-                            <ArrowRightIcon aria-hidden="true" className="size-3.5" strokeWidth={1.75} />
-                          )}
-                        </button>
-                      )}
-                    </figcaption>
-                    {/* Below the desktop grid, the record opens under its own quote. */}
-                    {on && testimonial.record && (
-                      <RecordPanel testimonial={testimonial} record={testimonial.record} className="mt-6 lg:hidden" />
+                        {active ? "Hide record" : "View record"}
+                        <span className="sr-only"> for {person.name}</span>
+                        <ChevronDown
+                          aria-hidden="true"
+                          className={cn("size-4 motion-safe:transition-transform", active && "rotate-180")}
+                        />
+                      </button>
                     )}
-                  </figure>
-                </li>
-              )
-            })}
-          </ul>
+                  </figcaption>
+                </figure>
+                {record && (
+                  <div id={`${recordId}-${index}`} className="lg:hidden" aria-live="polite">
+                    {active && (
+                      <div className="mt-5">
+                        <RecordPanel record={record} />
+                      </div>
+                    )}
+                  </div>
+                )}
+              </div>
+            )
+          })}
+        </div>
+        <div id={`${recordId}-grid`} aria-live="polite" className="hidden lg:block">
+          {activeRecord && (
+            <div className="mt-9">
+              <RecordPanel key={selected} record={activeRecord} />
+            </div>
+          )}
         </div>
       </MarketingContainer>
     </MarketingSection>

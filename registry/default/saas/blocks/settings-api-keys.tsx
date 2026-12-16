@@ -1,8 +1,15 @@
 "use client"
 
 import * as React from "react"
-import { Check, Copy, LoaderCircle, Plus, RotateCw, TriangleAlert } from "honestui/icons"
+import { Check, Copy, KeyRound, LoaderCircle, Plus, RotateCw, Search, TriangleAlert } from "honestui/icons"
 
+import {
+  PAGE,
+  PAGE_TITLE,
+  PANEL,
+  WorkspaceBar,
+  type PageNavigation,
+} from "@/registry/default/blocks/components/saas-page"
 import { cn } from "@/lib/utils"
 import {
   AlertDialog,
@@ -27,13 +34,7 @@ import {
   DialogTitle,
 } from "@/registry/default/ui/dialog"
 import { Input } from "@/registry/default/ui/input"
-import {
-  Select,
-  SelectItem,
-  SelectPopup,
-  SelectTrigger,
-  SelectValue,
-} from "@/registry/default/ui/select"
+import { Select, SelectItem, SelectPopup, SelectTrigger, SelectValue } from "@/registry/default/ui/select"
 import { Toggle, ToggleGroup } from "@/registry/default/ui/toggle-group"
 
 type Scope = "read" | "write" | "admin"
@@ -268,7 +269,10 @@ function makeSecret(environment: Environment) {
 function concern(key: ApiKey) {
   if (key.revoked) return null
   if (key.retiring) return `Old secret stops ${key.retiring}`
-  if (key.expiresInDays != null && key.expiresInDays <= 30) return `Expires in ${key.expiresInDays} days`
+  if (key.expiresInDays != null && key.expiresInDays <= 30) {
+    if (key.expiresInDays <= 0) return key.expiresInDays === 0 ? "Expires today" : "Expired"
+    return `Expires in ${plural(key.expiresInDays, "day")}`
+  }
   if (key.lastUsed === null) return null
   const idle = key.activity.slice(-10).every((value) => value === 0)
   if (idle) return `Unused for ${key.lastUsed.replace(" ago", "")}`
@@ -291,6 +295,7 @@ interface SettingsApiKeysProps {
   /** Makes a new secret for a key. Return it; the old one keeps working for `overlapHours`. */
   onRotate?: (key: ApiKey, overlapHours: number) => Promise<string> | string
   onRevoke?: (key: ApiKey) => Promise<void> | void
+  navigation?: PageNavigation
   className?: string
 }
 
@@ -300,11 +305,14 @@ export function SettingsApiKeys({
   onCreate,
   onRotate,
   onRevoke,
+  navigation,
   className,
 }: SettingsApiKeysProps) {
   const titleId = React.useId()
   const [keys, setKeys] = React.useState(initialKeys)
-  const [selectedId, setSelectedId] = React.useState<string | null>(initialKeys.find((key) => !key.revoked)?.id ?? null)
+  const [selectedId, setSelectedId] = React.useState<string | null>(
+    initialKeys.find((key) => !key.revoked)?.id ?? null
+  )
   const [creating, setCreating] = React.useState(false)
   const [rotating, setRotating] = React.useState<ApiKey | null>(null)
   const [revoking, setRevoking] = React.useState<ApiKey | null>(null)
@@ -332,27 +340,36 @@ export function SettingsApiKeys({
   }, [freshId])
 
   const working = keys.filter((key) => !key.revoked)
-  const groups: { title: string; keys: ApiKey[]; note?: string }[] = [
-    {
-      title: "Live",
-      keys: working.filter((key) => key.environment === "live"),
-    },
-    {
-      title: "Test",
-      keys: working.filter((key) => key.environment === "test"),
-    },
-    { title: "Revoked", keys: keys.filter((key) => key.revoked) },
+  const [query, setQuery] = React.useState("")
+  const [attention, setAttention] = React.useState(false)
+  const visible = keys.filter((key) => {
+    const fields = [key.name, key.environment, key.createdBy, key.prefix, ...key.scopes].join(" ").toLowerCase()
+    return (
+      (!attention || concern(key)) &&
+      query
+        .trim()
+        .toLowerCase()
+        .split(/\s+/)
+        .every((word) => fields.includes(word))
+    )
+  })
+  const groups = [
+    { title: "Live", keys: visible.filter((key) => !key.revoked && key.environment === "live") },
+    { title: "Test", keys: visible.filter((key) => !key.revoked && key.environment === "test") },
+    { title: "Revoked", keys: visible.filter((key) => key.revoked) },
   ]
-  const selected = keys.find((key) => key.id === selectedId) ?? null
+  const selected = visible.find((key) => key.id === selectedId) ?? visible[0]
   const requests = working.reduce((sum, key) => sum + total(key), 0)
   const flagged = working.filter((key) => concern(key)).length
 
   const create = async (input: CreateInput) => {
     pending.current = true
     try {
-      const secret = onCreate ? await onCreate(input) : await new Promise<string>((resolve) =>
-        window.setTimeout(() => resolve(makeSecret(input.environment)), 500),
-      )
+      const secret = onCreate
+        ? await onCreate(input)
+        : await new Promise<string>((resolve) =>
+            window.setTimeout(() => resolve(makeSecret(input.environment)), 500)
+          )
       if (!secret.trim()) throw new Error("Expected a non-empty secret")
       const key: ApiKey = {
         id: `key-${Date.now()}`,
@@ -363,12 +380,17 @@ export function SettingsApiKeys({
         createdBy: currentUser,
         createdAt: "7 Dec 2026",
         lastUsed: null,
-        expires: input.expiresInDays === null ? null : (EXPIRY.find((option) => option.value === String(input.expiresInDays))?.date ?? null),
+        expires:
+          input.expiresInDays === null
+            ? null
+            : (EXPIRY.find((option) => option.value === String(input.expiresInDays))?.date ?? null),
         expiresInDays: input.expiresInDays,
         activity: Array(14).fill(0),
       }
       setKeys((current) => [key, ...current])
       setSelectedId(key.id)
+      setQuery("")
+      setAttention(false)
       setFreshId(key.id)
       return secret
     } finally {
@@ -379,13 +401,17 @@ export function SettingsApiKeys({
   const rotate = async (key: ApiKey, overlap: number) => {
     pending.current = true
     try {
-      const secret = onRotate ? await onRotate(key, overlap) : await new Promise<string>((resolve) =>
-        window.setTimeout(() => resolve(makeSecret(key.environment)), 500),
-      )
+      const secret = onRotate
+        ? await onRotate(key, overlap)
+        : await new Promise<string>((resolve) =>
+            window.setTimeout(() => resolve(makeSecret(key.environment)), 500)
+          )
       if (!secret.trim()) throw new Error("Expected a non-empty secret")
       const until = OVERLAP.find((option) => option.value === String(overlap))?.until ?? null
       setKeys((current) =>
-        current.map((item) => (item.id === key.id ? { ...item, prefix: secret.slice(0, 12), retiring: until ?? undefined } : item)),
+        current.map((item) =>
+          item.id === key.id ? { ...item, prefix: secret.slice(0, 12), retiring: until ?? undefined } : item
+        )
       )
       return secret
     } finally {
@@ -400,8 +426,10 @@ export function SettingsApiKeys({
       else await new Promise((resolve) => window.setTimeout(resolve, 500))
       setKeys((current) =>
         current.map((item) =>
-          item.id === key.id ? { ...item, retiring: undefined, revoked: { at: "7 Dec 2026", by: currentUser } } : item,
-        ),
+          item.id === key.id
+            ? { ...item, retiring: undefined, revoked: { at: "7 Dec 2026", by: currentUser } }
+            : item
+        )
       )
       setRevoking(null)
       setNotice(`${key.name} is revoked. Calls with it now get 401.`)
@@ -411,39 +439,29 @@ export function SettingsApiKeys({
   }
 
   const detail = (key: ApiKey) => (
-    <KeyDetail
-      key={key.id}
-      onRevoke={() => setRevoking(key)}
-      onRotate={() => setRotating(key)}
-      value={key}
-    />
+    <KeyDetail key={key.id} onRevoke={() => setRevoking(key)} onRotate={() => setRotating(key)} value={key} />
   )
 
   return (
-    <section
-      aria-labelledby={titleId}
-      className={cn(
-        TOKENS,
-        "mx-auto w-full max-w-[72rem] px-5 pt-8 pb-10 text-[var(--hui-color-foreground-base-primary)] sm:px-6 lg:px-10 lg:pt-14",
-        className,
-      )}
-    >
+    <section aria-labelledby={titleId} className={cn(TOKENS, PAGE, className)}>
+      <WorkspaceBar navigation={navigation} />
       <header className="flex flex-wrap items-start justify-between gap-x-6 gap-y-4">
         <div className="flex min-w-0 flex-1 basis-56 flex-col gap-1">
-          <h2 className="text-[26px] leading-8 font-medium tracking-[-0.022em]" data-slot="page-title" id={titleId}>
+          <h2 className={PAGE_TITLE} data-slot="page-title" id={titleId}>
             API keys
           </h2>
           <p className="text-sm leading-[22px] text-[var(--hui-color-foreground-base-secondary)]">
-            Keys let your own tools read and change Harrow Legal&apos;s documents. Each is shown in full once.
+            {plural(working.length, "active key")} · {requests.toLocaleString("en-GB")} requests in the last 14
+            days
           </p>
         </div>
-        <Button onClick={() => setCreating(true)}>
+        <Button variant="accent" onClick={() => setCreating(true)}>
           <Plus aria-hidden="true" />
           Create key
         </Button>
       </header>
 
-      <div className="mt-8 grid items-start gap-12 lg:mt-10 lg:grid-cols-[minmax(0,1fr)_21rem] lg:gap-14">
+      <div className="mt-6 grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,23rem)] lg:gap-6">
         <aside aria-label="Selected key" className="max-lg:hidden lg:sticky lg:top-6 lg:order-2">
           {selected ? (
             detail(selected)
@@ -454,31 +472,64 @@ export function SettingsApiKeys({
           )}
         </aside>
 
-        <div className="flex min-w-0 flex-col gap-12">
-          <p className={cn(SECONDARY, "-mb-6 tabular-nums")}>
-            <span className="text-[var(--hui-color-foreground-base-primary)]">{plural(requests, "request")}</span> in the
-            last 14 days across {plural(working.length, "key")}
-            {flagged > 0 && <span>. {flagged} need a look.</span>}
-          </p>
+        <div className="flex min-w-0 flex-col gap-4">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <label className="relative min-w-0 flex-1 basis-48 sm:max-w-72">
+              <Search
+                aria-hidden="true"
+                className="pointer-events-none absolute start-3 top-1/2 z-10 size-4 -translate-y-1/2 text-[var(--hui-color-foreground-base-secondary)]"
+              />
+              <Input
+                type="search"
+                placeholder="Search keys"
+                aria-label="Search keys"
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+                className="ps-9"
+              />
+            </label>
+            <Button
+              variant={attention ? "accent" : "outline"}
+              aria-pressed={attention}
+              onClick={() => setAttention(!attention)}
+            >
+              <TriangleAlert aria-hidden="true" className={cn(!attention && "text-[var(--caution)]")} />
+              Needs review
+              <span className="tabular-nums">{flagged}</span>
+            </Button>
+          </div>
+          {!visible.length && (
+            <div className={cn(PANEL, "flex flex-col items-center gap-3 py-14")}>
+              <p className="text-sm">{keys.length ? "No keys match this filter." : "No keys yet."}</p>
+              {keys.length > 0 && (
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => {
+                    setAttention(false)
+                    setQuery("")
+                  }}
+                >
+                  Clear filters
+                </Button>
+              )}
+            </div>
+          )}
           {groups.map((group) =>
-            group.keys.length === 0 && group.title === "Revoked" ? null : (
-              <Group count={group.keys.length} key={group.title} note={group.note} title={group.title}>
-                {group.keys.length === 0 ? (
-                  <p className={cn(SECONDARY, "py-5")}>No {group.title.toLowerCase()} keys.</p>
-                ) : (
-                  group.keys.map((key) => (
-                    <KeyRow
-                      detail={detail(key)}
-                      fresh={freshId === key.id}
-                      key={key.id}
-                      onSelect={() => setSelectedId(key.id)}
-                      selected={selectedId === key.id}
-                      value={key}
-                    />
-                  ))
-                )}
+            group.keys.length === 0 ? null : (
+              <Group count={group.keys.length} key={group.title} title={group.title}>
+                {group.keys.map((key) => (
+                  <KeyRow
+                    detail={detail(key)}
+                    fresh={freshId === key.id}
+                    key={key.id}
+                    onSelect={() => setSelectedId(key.id)}
+                    selected={selected?.id === key.id}
+                    value={key}
+                  />
+                ))}
               </Group>
-            ),
+            )
           )}
         </div>
       </div>
@@ -489,7 +540,10 @@ export function SettingsApiKeys({
             className="pointer-events-auto flex min-h-11 max-w-[440px] items-center gap-2.5 rounded-[14px] bg-[var(--raised)] px-4 py-2 text-[13px] leading-5 shadow-[var(--float)] motion-safe:animate-in motion-safe:fade-in-0 motion-safe:slide-in-from-bottom-2"
             role="status"
           >
-            <Check aria-hidden="true" className="size-4 shrink-0 text-[var(--hui-color-foreground-success-primary)]" />
+            <Check
+              aria-hidden="true"
+              className="size-4 shrink-0 text-[var(--hui-color-foreground-success-primary)]"
+            />
             {notice}
           </p>
         )}
@@ -509,7 +563,9 @@ export function SettingsApiKeys({
 
       <Dialog onOpenChange={closeGuarded(() => setRotating(null))} open={rotating !== null}>
         <DialogPopup className={cn(TOKENS, "w-[480px]")}>
-          {rotating && <RotateKey guardRef={guard} onClose={() => setRotating(null)} onRotate={rotate} value={rotating} />}
+          {rotating && (
+            <RotateKey guardRef={guard} onClose={() => setRotating(null)} onRotate={rotate} value={rotating} />
+          )}
         </DialogPopup>
       </Dialog>
 
@@ -540,28 +596,40 @@ function Group({
 }) {
   const headingId = React.useId()
   return (
-    <section aria-labelledby={headingId} className="flex flex-col">
-      <div className="flex items-baseline justify-between gap-4 pb-3">
-        <h3 className="text-[15px] leading-6 font-medium tracking-[-0.01em]" data-slot="section-heading" id={headingId}>
-          {title} <span className="font-normal text-[var(--hui-color-foreground-base-secondary)] tabular-nums">{count}</span>
+    <section aria-labelledby={headingId} className={cn(PANEL, "flex flex-col overflow-hidden")}>
+      <div className="flex items-center justify-between gap-4 border-b border-[var(--line)] px-4 py-3">
+        <h3
+          className="text-[15px] leading-6 font-medium tracking-[-0.01em]"
+          data-slot="section-heading"
+          id={headingId}
+        >
+          <span
+            aria-hidden="true"
+            className={cn(
+              "me-2 inline-block size-2 rounded-full align-middle",
+              title === "Live" ? "bg-emerald-500" : title === "Test" ? "bg-amber-500" : "bg-zinc-400"
+            )}
+          />
+          {title}{" "}
+          <span className="font-normal text-[var(--hui-color-foreground-base-secondary)] tabular-nums">
+            {count}
+          </span>
         </h3>
         {note && <p className={cn(SECONDARY, "text-end max-sm:hidden")}>{note}</p>}
       </div>
-      <ul className="border-t-[0.5px] border-[var(--rule)] [&>*+*]:border-t-[0.5px] [&>*+*]:border-[var(--rule)]">
-        {children}
-      </ul>
+      <ul className="divide-y divide-[var(--line)]">{children}</ul>
     </section>
   )
 }
 
 function ScopeChips({ scopes }: { scopes: Scope[] }) {
   return (
-    <span className="inline-flex gap-1">
+    <span className="inline-flex flex-wrap gap-1">
       {SCOPES.filter((scope) => scopes.includes(scope.id)).map((scope) => (
         <span
           className={cn(
             "inline-flex h-5 items-center rounded-[6px] bg-[color-mix(in_oklch,var(--hui-color-foreground-base-primary)_6%,transparent)] px-1.5 text-[13px] leading-5",
-            scope.id === "admin" ? "text-[var(--caution)]" : "text-[var(--hui-color-foreground-base-secondary)]",
+            scope.id === "admin" ? "text-[var(--caution)]" : "text-[var(--hui-color-foreground-base-secondary)]"
           )}
           key={scope.id}
         >
@@ -620,66 +688,88 @@ function KeyRow({
   const count = total(key)
   return (
     <li className="relative">
-      {/* The wash covers the row and, on phones, the usage line under it. */}
       <div
         className={cn(
-          "group relative before:pointer-events-none before:absolute before:-inset-x-3 before:inset-y-1.5 before:rounded-[12px] before:opacity-0 motion-safe:before:transition-opacity motion-safe:before:duration-300 hover:before:opacity-100",
-          "before:bg-[var(--wash)]",
-          (selected || fresh) && "before:opacity-100",
-          fresh && "before:bg-[color-mix(in_oklch,var(--hui-color-background-accent-emphasis)_10%,var(--hui-color-background-base-primary))]",
+          "group relative cursor-pointer px-3 transition-colors sm:px-4",
+          selected || fresh
+            ? "bg-[var(--soft-blue)] shadow-[inset_3px_0_0_var(--ink-blue)]"
+            : "hover:bg-[var(--neutral)]"
         )}
       >
-        <div className="relative flex items-center gap-3.5 py-4">
-        <div className="relative flex min-w-0 flex-1 flex-col gap-1">
-          <button
-            aria-pressed={selected}
+        <div className="flex items-center gap-3.5 py-4">
+          <span
+            aria-hidden="true"
             className={cn(
-              "w-fit max-w-full truncate rounded-[6px] text-start text-sm leading-5 font-medium tracking-[-0.006em] outline-none after:absolute after:-inset-x-3 after:-inset-y-4 after:content-[''] focus-visible:[outline:var(--hui-focus-ring)] focus-visible:outline-offset-2",
-              key.revoked && "text-[var(--hui-color-foreground-base-secondary)]",
+              "flex size-9 shrink-0 items-center justify-center rounded-[11px] border border-[var(--line)] bg-[var(--surface)] max-sm:hidden",
+              selected && "text-[var(--ink-blue)]"
             )}
-            onClick={onSelect}
-            type="button"
           >
-            {key.name}
-          </button>
-          <p className={cn(SECONDARY, "flex flex-wrap items-center gap-x-2.5 gap-y-1")}>
-            <code className="font-mono text-[13px]">{key.prefix}…</code>
-            {key.revoked ? (
-              <span>
-                Revoked {key.revoked.at} by {key.revoked.by.split(" ")[0]}
+            <KeyRound className="size-[17px]" />
+          </span>
+          <div className="flex min-w-0 flex-1 flex-col gap-1">
+            <button
+              aria-pressed={selected}
+              className={cn(
+                "w-fit max-w-full truncate rounded-[6px] text-start text-sm leading-5 font-medium tracking-[-0.006em] outline-none after:absolute after:inset-0 after:z-10 after:content-[''] focus-visible:[outline:var(--hui-focus-ring)] focus-visible:outline-offset-2",
+                key.revoked && "text-[var(--hui-color-foreground-base-secondary)]"
+              )}
+              onClick={onSelect}
+              type="button"
+            >
+              {key.name}
+            </button>
+            <p className={cn(SECONDARY, "flex flex-wrap items-center gap-x-2.5 gap-y-1")}>
+              <code className="font-mono text-[13px]">{key.prefix}…</code>
+              {key.revoked ? (
+                <span>
+                  Revoked {key.revoked.at} by {key.revoked.by.split(" ")[0]}
+                </span>
+              ) : (
+                <ScopeChips scopes={key.scopes} />
+              )}
+              {flag && <span className="text-[var(--caution)]">{flag}</span>}
+            </p>
+          </div>
+          {!key.revoked && (
+            <div className="relative flex shrink-0 items-center gap-4 max-sm:hidden">
+              <Spark active={selected} values={key.activity} />
+              <span className="flex w-28 flex-col items-end text-[13px] leading-5 tabular-nums">
+                {count > 0 ? (
+                  plural(count, "request")
+                ) : (
+                  <span className="text-[var(--hui-color-foreground-base-secondary)]">No requests</span>
+                )}
+                <span className="truncate text-[var(--hui-color-foreground-base-secondary)]">
+                  {key.lastUsed ?? "Never used"}
+                </span>
               </span>
-            ) : (
-              <ScopeChips scopes={key.scopes} />
-            )}
-            {flag && <span className="text-[var(--caution)]">{flag}</span>}
-          </p>
+            </div>
+          )}
         </div>
         {!key.revoked && (
-          <div className="relative flex shrink-0 items-center gap-4 max-sm:hidden">
+          <div className="relative -mt-1 flex items-center gap-3 pb-4 sm:hidden">
             <Spark active={selected} values={key.activity} />
-            <span className="flex w-28 flex-col items-end text-[13px] leading-5 tabular-nums">
-              {count > 0 ? plural(count, "request") : <span className="text-[var(--hui-color-foreground-base-secondary)]">No requests</span>}
-              <span className="truncate text-[var(--hui-color-foreground-base-secondary)]">{key.lastUsed ?? "Never used"}</span>
+            <span className={cn(SECONDARY, "tabular-nums")}>
+              {count > 0 ? `${plural(count, "request")}, ${key.lastUsed}` : "Never used"}
             </span>
           </div>
         )}
       </div>
-      {!key.revoked && (
-        <div className="relative -mt-1 flex items-center gap-3 pb-4 sm:hidden">
-          <Spark active={selected} values={key.activity} />
-          <span className={cn(SECONDARY, "tabular-nums")}>
-            {count > 0 ? `${plural(count, "request")}, ${key.lastUsed}` : "Never used"}
-          </span>
-        </div>
-      )}
-      </div>
-      {selected && <div className="relative pb-4 lg:hidden">{detail}</div>}
+      {selected && <div className="relative p-2 lg:hidden">{detail}</div>}
     </li>
   )
 }
 
 /** One key up close: its two weeks, what it can do, its last calls, and what you can do to it. */
-function KeyDetail({ value: key, onRotate, onRevoke }: { value: ApiKey; onRotate: () => void; onRevoke: () => void }) {
+function KeyDetail({
+  value: key,
+  onRotate,
+  onRevoke,
+}: {
+  value: ApiKey
+  onRotate: () => void
+  onRevoke: () => void
+}) {
   const headingId = React.useId()
   const [day, setDay] = React.useState<number | null>(null)
   const max = Math.max(...key.activity, 1)
@@ -688,32 +778,42 @@ function KeyDetail({ value: key, onRotate, onRevoke }: { value: ApiKey; onRotate
   const flag = concern(key)
 
   return (
-    <figure aria-labelledby={headingId} className="flex flex-col rounded-[18px] bg-[var(--stage)] p-3">
-      <figcaption className="flex items-start gap-3 ps-2 pe-1 pt-1 pb-3">
+    <figure
+      aria-labelledby={headingId}
+      className="flex min-w-0 flex-col rounded-[16px] border border-[var(--line)] bg-[var(--neutral)] p-2 sm:p-3"
+    >
+      <figcaption className="flex items-center gap-3 ps-2 pe-1 pt-1 pb-3">
+        <KeyRound aria-hidden="true" className="size-5 shrink-0 text-[var(--ink-blue)]" />
         <div className="flex min-w-0 flex-1 flex-col">
           <span className="truncate text-sm leading-5 font-medium" id={headingId}>
             {key.name}
           </span>
           <span className={cn(SECONDARY, "truncate")}>
-            {key.environment === "live" ? "Live" : "Test"} · <code className="font-mono text-[13px]">{key.prefix}…</code>
+            {key.environment === "live" ? "Live" : "Test"} ·{" "}
+            <code className="font-mono text-[13px]">{key.prefix}…</code>
           </span>
         </div>
       </figcaption>
 
-      <div className="flex flex-col gap-4 rounded-[12px] bg-[var(--raised)] p-4 shadow-[var(--card)]">
+      <div className="flex min-w-0 flex-col gap-4 rounded-[12px] bg-[var(--raised)] p-3 shadow-[var(--card)] sm:p-4">
         <div className="flex flex-col gap-3">
-          <p aria-live="polite" className="flex items-baseline justify-between gap-3 text-[13px] leading-5 tabular-nums">
+          <p
+            aria-live="polite"
+            className="flex items-baseline justify-between gap-3 text-[13px] leading-5 tabular-nums"
+          >
             {shown === null ? (
               <>
                 <span>
-                  <span className="text-[20px] leading-7 font-medium tracking-[-0.015em]">{count.toLocaleString("en-GB")}</span>{" "}
+                  <span className="text-[26px] leading-8 font-semibold tracking-tight">
+                    {count.toLocaleString("en-GB")}
+                  </span>{" "}
                   <span className="text-[var(--hui-color-foreground-base-secondary)]">requests, 14 days</span>
                 </span>
               </>
             ) : (
               <>
                 <span>
-                  <span className="text-[20px] leading-7 font-medium tracking-[-0.015em]">
+                  <span className="text-[26px] leading-8 font-semibold tracking-tight">
                     {key.activity[shown].toLocaleString("en-GB")}
                   </span>{" "}
                   <span className="text-[var(--hui-color-foreground-base-secondary)]">
@@ -725,7 +825,7 @@ function KeyDetail({ value: key, onRotate, onRevoke }: { value: ApiKey; onRotate
           </p>
           <div
             aria-label={`Requests per day. Use the arrow keys to read each day.`}
-            className="flex h-16 items-end justify-between gap-1 rounded-[6px] outline-none focus-visible:[outline:var(--hui-focus-ring)] focus-visible:outline-offset-4"
+            className="flex h-20 items-end justify-between gap-1 rounded-[6px] outline-none focus-visible:[outline:var(--hui-focus-ring)] focus-visible:outline-offset-4"
             onBlur={() => setDay(null)}
             onKeyDown={(event) => {
               if (event.key === "ArrowRight" || event.key === "ArrowLeft") {
@@ -747,8 +847,12 @@ function KeyDetail({ value: key, onRotate, onRevoke }: { value: ApiKey; onRotate
               >
                 <span
                   className={cn(
-                    "w-full max-w-2.5 rounded-t-[3px] rounded-b-[1px] motion-safe:transition-colors",
-                    value === 0 ? "bg-[var(--hui-color-border-base-secondary)]" : shown === index ? "bg-[var(--hui-color-background-accent-emphasis)]" : "bg-[var(--bar-fill)]",
+                    "w-full max-w-3.5 rounded-t-[3px] rounded-b-[1px] motion-safe:transition-colors",
+                    value === 0
+                      ? "bg-[var(--hui-color-border-base-secondary)]"
+                      : shown === index
+                        ? "bg-[var(--hui-color-background-accent-emphasis)]"
+                        : "bg-linear-to-t from-[#a5c3ff] to-[#477dff] dark:from-[#294d96] dark:to-[#699bff]"
                   )}
                   style={{ height: value === 0 ? 2 : `${Math.max(6, (value / max) * 100)}%` }}
                 />
@@ -762,24 +866,34 @@ function KeyDetail({ value: key, onRotate, onRevoke }: { value: ApiKey; onRotate
         </div>
 
         <dl className="grid grid-cols-[5rem_minmax(0,1fr)] gap-x-3 gap-y-2.5 border-t-[0.5px] border-[var(--rule)] pt-4 text-[13px] leading-5">
-          <dt className="text-[var(--hui-color-foreground-base-secondary)]">Can</dt>
+          <dt className="text-[var(--hui-color-foreground-base-secondary)]">Scopes</dt>
           <dd className="flex flex-col gap-1.5">
             <ScopeChips scopes={key.scopes} />
           </dd>
-          <dt className="text-[var(--hui-color-foreground-base-secondary)]">Made by</dt>
+          <dt className="text-[var(--hui-color-foreground-base-secondary)]">Creator</dt>
           <dd className="flex min-w-0 items-center gap-2">
             <span className="truncate">
               {key.createdBy.split(" ")[0]}, {key.createdAt}
             </span>
           </dd>
-          <dt className="text-[var(--hui-color-foreground-base-secondary)]">{key.revoked ? "Revoked" : "Expires"}</dt>
-          <dd className={cn(key.expiresInDays != null && key.expiresInDays <= 30 && !key.revoked && "text-[var(--caution)]")}>
+          <dt className="text-[var(--hui-color-foreground-base-secondary)]">
+            {key.revoked ? "Revoked" : "Expires"}
+          </dt>
+          <dd
+            className={cn(
+              key.expiresInDays != null && key.expiresInDays <= 30 && !key.revoked && "text-[var(--caution)]"
+            )}
+          >
             {key.revoked ? `${key.revoked.at} by ${key.revoked.by.split(" ")[0]}` : (key.expires ?? "Never")}
           </dd>
           <dt className="text-[var(--hui-color-foreground-base-secondary)]">Last call</dt>
           <dd className="min-w-0">
             {key.lastUsed ?? "Never used"}
-            {key.lastFrom && <span className="block truncate text-[var(--hui-color-foreground-base-secondary)]">{key.lastFrom}</span>}
+            {key.lastFrom && (
+              <span className="block truncate text-[var(--hui-color-foreground-base-secondary)]">
+                {key.lastFrom}
+              </span>
+            )}
           </dd>
         </dl>
 
@@ -788,18 +902,35 @@ function KeyDetail({ value: key, onRotate, onRevoke }: { value: ApiKey; onRotate
             <p className={SECONDARY}>Recent calls</p>
             <ul className="flex flex-col">
               {key.calls.map((call, index) => (
-                <li className="flex items-center gap-2 py-1 font-mono text-[13px] leading-5" key={index}>
-                  <span className="w-10 shrink-0 text-[var(--hui-color-foreground-base-secondary)]">{call.method === "DELETE" ? "DEL" : call.method}</span>
-                  <span className="min-w-0 flex-1 select-text [overflow-wrap:anywhere]" title={call.path}>
-                    {call.path}
-                  </span>
+                <li
+                  className="grid grid-cols-[auto_auto_minmax(0,1fr)] items-center gap-x-2 gap-y-0.5 py-1.5 font-mono text-[12px] leading-5"
+                  key={index}
+                >
+                  <span className="font-medium">{call.method}</span>
                   <span
                     className={cn(
                       "shrink-0 tabular-nums",
-                      call.status >= 400 ? "text-[var(--caution)]" : "text-[var(--hui-color-foreground-base-secondary)]",
+                      call.status >= 400
+                        ? "rounded-md bg-amber-500/10 px-1.5 text-amber-800 dark:text-amber-200"
+                        : "rounded-md bg-emerald-500/10 px-1.5 text-emerald-800 dark:text-emerald-200"
                     )}
                   >
                     {call.status}
+                  </span>
+                  <span className="text-end font-sans text-[var(--hui-color-foreground-base-secondary)]">
+                    {call.when}
+                  </span>
+                  <span className="col-span-full min-w-0 select-text [overflow-wrap:anywhere]">
+                    {call.path.split("/").map((part, i) => (
+                      <React.Fragment key={i}>
+                        {i > 0 && (
+                          <>
+                            <wbr />/
+                          </>
+                        )}
+                        {part}
+                      </React.Fragment>
+                    ))}
                   </span>
                 </li>
               ))}
@@ -814,7 +945,12 @@ function KeyDetail({ value: key, onRotate, onRevoke }: { value: ApiKey; onRotate
             <RotateCw aria-hidden="true" />
             Rotate
           </Button>
-          <Button className="flex-1 text-[var(--hui-color-foreground-danger-primary)]" onClick={onRevoke} size="sm" variant="outline">
+          <Button
+            className="flex-1 text-[var(--hui-color-foreground-danger-primary)]"
+            onClick={onRevoke}
+            size="sm"
+            variant="outline"
+          >
             Revoke
           </Button>
         </div>
@@ -882,7 +1018,8 @@ function Reveal({
         <div
           className={cn(
             "flex flex-col gap-3 rounded-[12px] bg-[var(--wash)] p-3 ps-3.5 motion-safe:transition-shadow",
-            copied && "shadow-[inset_0_0_0_1px_var(--hui-color-border-success-emphasis,var(--hui-color-foreground-success-primary))]",
+            copied &&
+              "shadow-[inset_0_0_0_1px_var(--hui-color-border-success-emphasis,var(--hui-color-foreground-success-primary))]"
           )}
         >
           <code
@@ -1015,7 +1152,9 @@ function CreateKey({
     >
       <DialogHeader>
         <DialogTitle>Create an API key</DialogTitle>
-        <DialogDescription>It acts for Harrow Legal and is listed as made by {currentUser.split(" ")[0]}.</DialogDescription>
+        <DialogDescription>
+          It acts for Harrow Legal and is listed as made by {currentUser.split(" ")[0]}.
+        </DialogDescription>
       </DialogHeader>
       <DialogBody inert={busy || undefined} className="flex flex-col gap-6">
         <div className="flex flex-col gap-2">
@@ -1081,7 +1220,9 @@ function CreateKey({
                   className="mt-0.5"
                   disabled={implied}
                   onCheckedChange={(checked) =>
-                    setScopes((current) => (checked ? [...current, scope.id] : current.filter((item) => item !== scope.id)))
+                    setScopes((current) =>
+                      checked ? [...current, scope.id] : current.filter((item) => item !== scope.id)
+                    )
                   }
                 />
                 <span className="flex flex-col">

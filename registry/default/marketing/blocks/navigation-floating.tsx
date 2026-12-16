@@ -7,10 +7,7 @@ import { cn } from "@/lib/utils"
 import { RectoLogo } from "@/registry/default/marketing/foundation/example-brands"
 import { MobileMenu } from "@/registry/default/marketing/foundation/mobile-menu"
 import { MarketingContainer } from "@/registry/default/marketing/foundation/section"
-import type {
-  MarketingAction,
-  MarketingLink,
-} from "@/registry/default/marketing/foundation/types"
+import type { MarketingAction, MarketingLink } from "@/registry/default/marketing/foundation/types"
 import { Button } from "@/registry/default/ui/button"
 
 interface NavigationFloatingProps {
@@ -19,7 +16,7 @@ interface NavigationFloatingProps {
   links?: MarketingLink[]
   logIn?: MarketingLink
   action?: MarketingAction
-  /** The href of the page being shown. Its link is marked, and the pointer's highlight rests on it. */
+  /** Pin the highlight to one href. Otherwise it follows links to sections on this page. */
   current?: string
   /** One line of news at the foot of the phone menu. Empty by default. */
   note?: { text: string; link: MarketingLink } | null
@@ -47,6 +44,46 @@ function useScrolled(offset = 12) {
   )
 }
 
+/** Use the content below the bar as the reading position, even for short sections. */
+function useCurrentSection(links: MarketingLink[], current?: string) {
+  const [active, setActive] = React.useState<string>()
+  React.useEffect(() => {
+    if (current !== undefined) return
+    const sections = links.flatMap(({ href }) => {
+      const node = href.startsWith("#") && document.getElementById(href.slice(1))
+      return node ? [{ href, node }] : []
+    })
+    let frame = 0
+    const update = () => {
+      frame = 0
+      const bottom = window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 1
+      const line = Math.min(180, window.innerHeight * 0.28)
+      let next: string | undefined
+      for (const { href, node } of sections) {
+        const rect = node.getBoundingClientRect()
+        if (rect.height && (rect.top <= line || (bottom && rect.top < innerHeight))) next = href
+      }
+      setActive(next)
+    }
+    const schedule = () => {
+      if (!frame) frame = requestAnimationFrame(update)
+    }
+    schedule()
+    if (!sections.length) return () => cancelAnimationFrame(frame)
+    const observer = new ResizeObserver(schedule)
+    for (const { node } of sections) observer.observe(node)
+    window.addEventListener("scroll", schedule, { passive: true })
+    window.addEventListener("resize", schedule)
+    return () => {
+      cancelAnimationFrame(frame)
+      observer.disconnect()
+      window.removeEventListener("scroll", schedule)
+      window.removeEventListener("resize", schedule)
+    }
+  }, [current, links])
+  return current ?? active
+}
+
 type Pill = { left: number; width: number; visible: boolean; slide: boolean }
 
 /**
@@ -71,9 +108,7 @@ function useGlidingPill(listRef: React.RefObject<HTMLUListElement | null>, curre
 
   const rest = React.useCallback(() => {
     const list = listRef.current
-    const home = current
-      ? list?.querySelector<HTMLElement>(`a[href="${CSS.escape(current)}"]`)
-      : null
+    const home = current ? list?.querySelector<HTMLElement>(`a[href="${CSS.escape(current)}"]`) : null
     place(home)
   }, [listRef, current, place])
 
@@ -107,25 +142,23 @@ export function NavigationFloating({
 }: NavigationFloatingProps) {
   const scrolled = useScrolled()
   const listRef = React.useRef<HTMLUListElement>(null)
-  const { pill, place, rest } = useGlidingPill(listRef, current)
+  const section = useCurrentSection(links, current)
+  const { pill, place, rest } = useGlidingPill(listRef, section)
 
   return (
     <header
       data-slot="marketing-navigation"
       id={id}
-      className={cn(
-        "pointer-events-none sticky top-0 z-40 w-full pt-3 text-(--mkt-ink) md:pt-5",
-        className
-      )}
+      className={cn("pointer-events-none sticky top-0 z-40 w-full pt-3 text-(--mkt-ink) md:pt-5", className)}
     >
       <MarketingContainer>
         <div
           className={cn(
-            "pointer-events-auto mx-auto flex h-14 items-center gap-1 min-[380px]:gap-4 rounded-(--mkt-radius-panel) border border-solid bg-(--mkt-frame) ps-2.5 pe-1 min-[380px]:ps-4 transition-[box-shadow,border-color,max-width] duration-500 ease-(--mkt-ease) motion-reduce:transition-none lg:pe-2",
-            // At rest it sits on the page with a rule; once the page moves, it floats.
+            "pointer-events-auto mx-auto flex h-[3.75rem] items-center gap-1 rounded-full border border-solid bg-[color-mix(in_oklch,var(--mkt-frame)_90%,transparent)] ps-4 pe-1 backdrop-blur-xl transition-[box-shadow,border-color,max-width] duration-500 ease-(--mkt-ease) motion-reduce:transition-none min-[380px]:gap-4 min-[380px]:ps-5 lg:h-[4.125rem] lg:pe-3 lg:ps-6",
+            // The rim picks up a shadow as content passes behind the bar.
             scrolled
-              ? "max-w-[50rem] border-transparent shadow-(--mkt-frame-shadow)"
-              : "max-w-[54rem] border-(--mkt-line-strong)"
+              ? "max-w-[52rem] border-(--mkt-line) shadow-[0_6px_24px_#0e1e4221,0_20px_50px_-12px_#0e1e421a]"
+              : "max-w-[59rem] border-(--mkt-line) shadow-[0_2px_4px_#06132f08,0_8px_24px_-8px_#06132f14]"
           )}
         >
           <a href={homeHref} className="mkt-link inline-flex" data-touch="">
@@ -144,7 +177,7 @@ export function NavigationFloating({
                 <li
                   aria-hidden="true"
                   className={cn(
-                    "pointer-events-none absolute inset-y-0 rounded-(--mkt-radius-control) bg-(--mkt-wash) motion-reduce:transition-none",
+                    "pointer-events-none absolute inset-y-0 rounded-full bg-(--mkt-wash) motion-reduce:transition-none",
                     pill.slide
                       ? "transition-[left,width,opacity] duration-300 ease-(--mkt-ease)"
                       : "transition-opacity duration-200 ease-(--mkt-ease)",
@@ -154,16 +187,18 @@ export function NavigationFloating({
                 />
               )}
               {links.map((link) => {
-                const isCurrent = current === link.href
+                const isCurrent = section === link.href
                 return (
                   <li key={link.label}>
                     <a
                       href={link.href}
-                      aria-current={isCurrent ? "page" : undefined}
+                      aria-current={isCurrent ? (current ? "page" : "location") : undefined}
+                      target={link.external ? "_blank" : undefined}
+                      rel={link.external ? "noreferrer" : undefined}
                       onPointerEnter={(event) => place(event.currentTarget)}
                       onFocus={(event) => place(event.currentTarget)}
                       className={cn(
-                        "mkt-link relative inline-flex h-9 items-center rounded-(--mkt-radius-control) px-3 text-[0.875rem] leading-5 tracking-[-0.004em] [font-weight:450] hover:text-(--mkt-ink)",
+                        "mkt-link relative inline-flex h-10 items-center rounded-full px-3.5 text-[0.9rem] leading-5 tracking-[-0.004em] [font-weight:450] hover:text-(--mkt-ink)",
                         isCurrent ? "text-(--mkt-ink)" : "text-(--mkt-ink-soft)"
                       )}
                     >
@@ -177,17 +212,21 @@ export function NavigationFloating({
           <div className="ms-auto flex items-center gap-1 lg:ms-0">
             <Button
               variant="ghost"
-              className="hidden [font-size:0.875rem] lg:inline-flex"
+              className="hidden h-10 rounded-full px-4 [font-size:0.9rem] lg:inline-flex"
               render={<a href={logIn.href} />}
             >
               {logIn.label}
             </Button>
             <Button
               variant={action.variant ?? "default"}
-              className="max-[380px]:px-2 [font-size:0.875rem]"
+              className="group/start h-10 gap-2 rounded-full px-4 text-[14px] max-[380px]:px-3"
               render={<a href={action.href} />}
             >
               {action.label}
+              <ArrowRightIcon
+                aria-hidden="true"
+                className="size-4 max-lg:hidden motion-safe:transition-transform motion-safe:group-hover/start:translate-x-0.5"
+              />
             </Button>
             <div className="lg:hidden">
               <MobileMenu
@@ -202,9 +241,7 @@ export function NavigationFloating({
                       className="group/note mb-5 flex items-center justify-between gap-4 rounded-(--mkt-radius-control) bg-(--mkt-wash) px-4 py-3.5 outline-none hover:bg-[color-mix(in_oklch,var(--mkt-wash),var(--mkt-ink)_4%)] focus-visible:[outline:var(--hui-focus-ring)] motion-safe:transition-colors motion-safe:duration-200 motion-safe:ease-(--mkt-ease)"
                     >
                       <span className="min-w-0">
-                        <span className="block text-[0.9375rem] leading-6 text-(--mkt-ink)">
-                          {note.text}
-                        </span>
+                        <span className="block text-[0.9375rem] leading-6 text-(--mkt-ink)">{note.text}</span>
                         <span className="mt-0.5 block text-[0.875rem] leading-5 text-(--mkt-ink-soft)">
                           {note.link.label}
                         </span>

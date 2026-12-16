@@ -13,6 +13,11 @@ import {
   LockKeyhole as LockIcon,
 } from "honestui/icons"
 
+import { GoogleIcon } from "honestui/logos"
+
+import { BlockPortrait } from "@/registry/default/blocks/components/block-portrait"
+import { DocMark } from "@/registry/default/blocks/components/document-mark"
+import { AccessLayout, ACCESS_TITLE, PaperStack } from "@/registry/default/blocks/components/saas-access"
 import { cn } from "@/lib/utils"
 import { Avatar, AvatarFallback } from "@/registry/default/ui/avatar"
 import { Button } from "@/registry/default/ui/button"
@@ -30,7 +35,18 @@ import { Spinner } from "@/registry/default/ui/spinner"
 
 type SignInMethod = "password" | "link" | "google" | "microsoft" | "sso"
 
-type AvatarColor = "neutral" | "indigo" | "orange" | "mint" | "sky" | "cyan" | "iris" | "purple" | "pink" | "gold" | "grass"
+type AvatarColor =
+  | "neutral"
+  | "indigo"
+  | "orange"
+  | "mint"
+  | "sky"
+  | "cyan"
+  | "iris"
+  | "purple"
+  | "pink"
+  | "gold"
+  | "grass"
 
 interface Person {
   name: string
@@ -223,10 +239,6 @@ const DOCUMENTS: WaitingDocument[] = [
 
 /* ------------------------------------------------------------- Helpers */
 
-/** Page-scoped colors, the same set the house examples use. */
-const TOKENS =
-  "[--caution:#a85400] [--problem:#a0161d] [--good:#1c6b46] [--card:0_0_0_1px_rgb(15_23_42/0.08),0_2px_4px_rgb(15_23_42/0.04),0_16px_32px_-24px_rgb(15_23_42/0.18)] [--rule:rgb(0_0_0/0.08)] [--wash:#f5f5f6] [--panel:#f5f5f6] [--glimpse:#ffffff] [--band:#f5f5f6] [--sheet:#ffffff] [--sheet-edge:rgb(0_0_0/0.2)] [--sheet-line:rgb(0_0_0/0.15)] [--redact:rgb(0_0_0/0.11)] [--bar:#1b1b1d] [--pill:0_0_0_0.5px_rgb(0_0_0/0.09),0_2px_6px_rgb(0_0_0/0.05),0_16px_40px_-12px_rgb(0_0_0/0.28)] [--bar-ink:#ffffff] [--bar-dim:rgb(255_255_255/0.66)] dark:[--caution:#ffb454] dark:[--problem:#ff9a9c] dark:[--good:#7fd6a5] dark:[--card:inset_0_0_0_1px_rgb(255_255_255/0.1),0_4px_12px_-4px_rgb(0_0_0/0.28)] dark:[--rule:rgb(255_255_255/0.09)] dark:[--wash:#1c1c1e] dark:[--panel:#161618] dark:[--glimpse:#1e1e20] dark:[--band:#28282b] dark:[--sheet:#1d1d1f] dark:[--sheet-edge:rgb(255_255_255/0.22)] dark:[--sheet-line:rgb(255_255_255/0.16)] dark:[--redact:rgb(255_255_255/0.12)] dark:[--bar:#2b2b2e] dark:[--pill:inset_0_0_0_0.5px_rgb(255_255_255/0.12),0_16px_40px_-12px_rgb(0_0_0/0.7)]"
-
 const SECONDARY = "text-[var(--hui-color-foreground-base-secondary)]"
 const FOCUS = "outline-none focus-visible:[outline:var(--hui-focus-ring)]"
 const TEXT_LINK = cn(
@@ -248,7 +260,10 @@ function initials(name: string) {
 
 /** The wall-clock time a number of minutes from now, e.g. "09:56". */
 function clockIn(minutes: number) {
-  return new Date(Date.now() + minutes * 60_000).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" })
+  return new Date(Date.now() + minutes * 60_000).toLocaleTimeString("en-GB", {
+    hour: "2-digit",
+    minute: "2-digit",
+  })
 }
 
 /** Finds the person behind an email by first name, e.g. ines@ → Ines Duarte. */
@@ -263,58 +278,14 @@ function personFor(email: string, people: Person[]) {
 
 /* -------------------------------------------------------------- Pieces */
 
-function RectoMark({ className }: { className?: string }) {
-  return (
-    <svg viewBox="0 0 20 20" className={className} aria-hidden="true" fill="none">
-      <path
-        d="M3.6 4.2h5.9v11.6H3.6a1.1 1.1 0 0 1-1.1-1.1V5.3c0-.6.5-1.1 1.1-1.1Z"
-        stroke="currentColor"
-        strokeWidth="1.4"
-      />
-      <path d="M10.5 2.5h5.4c.9 0 1.6.7 1.6 1.6v11.8c0 .9-.7 1.6-1.6 1.6h-5.4v-15Z" fill="currentColor" />
-    </svg>
-  )
-}
-
-function GoogleMark({ className }: { className?: string }) {
-  return (
-    <svg viewBox="0 0 24 24" className={className} aria-hidden="true">
-      <path
-        fill="currentColor"
-        d="M12.48 10.92v3.28h7.84c-.24 1.84-.85 3.19-1.79 4.13-1.15 1.15-2.93 2.4-6.05 2.4-4.83 0-8.6-3.89-8.6-8.72s3.77-8.72 8.6-8.72c2.6 0 4.51 1.03 5.91 2.35l2.31-2.31C18.75 1.44 16.13 0 12.48 0 5.87 0 .31 5.39.31 12s5.56 12 12.17 12c3.57 0 6.27-1.17 8.37-3.36 2.16-2.16 2.84-5.21 2.84-7.67 0-.76-.05-1.47-.17-2.05H12.48Z"
-      />
-    </svg>
-  )
-}
-
 function MicrosoftMark({ className }: { className?: string }) {
   return (
     <svg viewBox="0 0 16 16" className={className} aria-hidden="true">
-      <path d="M1 1h6.5v6.5H1zM8.5 1H15v6.5H8.5zM1 8.5h6.5V15H1zM8.5 8.5H15V15H8.5z" fill="currentColor" />
+      <path d="M1 1h6.5v6.5H1z" fill="#f35325" />
+      <path d="M8.5 1H15v6.5H8.5z" fill="#81bc06" />
+      <path d="M1 8.5h6.5V15H1z" fill="#05a6f0" />
+      <path d="M8.5 8.5H15V15H8.5z" fill="#ffba08" />
     </svg>
-  )
-}
-
-/** A small page with a folded corner and the document's type on it. */
-function DocMark({ kind, className }: { kind: string; className?: string }) {
-  return (
-    <span aria-hidden="true" className={cn("relative block h-[34px] w-7 shrink-0", className)}>
-      <svg className="absolute inset-0 size-full" fill="none" viewBox="0 0 28 34">
-        <path
-          d="M4.25.75h14.5l6.5 6.5v22.5a3.5 3.5 0 0 1-3.5 3.5H4.25a3.5 3.5 0 0 1-3.5-3.5V4.25a3.5 3.5 0 0 1 3.5-3.5Z"
-          fill="var(--sheet)"
-          stroke="var(--sheet-edge)"
-          strokeWidth="0.75"
-        />
-        <path d="M18.75.75v4a2.5 2.5 0 0 0 2.5 2.5h4" stroke="var(--sheet-edge)" strokeWidth="0.75" />
-        <rect fill="var(--sheet-line)" height="1.25" rx=".6" width="11" x="5.5" y="10" />
-        <rect fill="var(--sheet-line)" height="1.25" rx=".6" width="15" x="5.5" y="13.25" />
-        <rect fill="var(--sheet-line)" height="1.25" rx=".6" width="9" x="5.5" y="16.5" />
-      </svg>
-      <span className="absolute inset-x-0 bottom-1 text-center text-[10px] leading-none font-medium tracking-[-0.04em] text-[var(--hui-color-foreground-base-secondary)]">
-        {kind}
-      </span>
-    </span>
   )
 }
 
@@ -332,7 +303,7 @@ function Approvals({
   viewer?: string | null
 }) {
   return (
-    <span className="flex items-center gap-[5px]">
+    <span className="flex items-center -space-x-1.5 [&>*]:ring-[2px] [&>*]:ring-[var(--glimpse)]">
       {approvals.map((approval) => (
         <Avatar
           key={approval.name}
@@ -349,13 +320,22 @@ function Approvals({
           )}
         >
           <AvatarFallback>{initials(approval.name)}</AvatarFallback>
+          <BlockPortrait name={approval.name} />
         </Avatar>
       ))}
     </span>
   )
 }
 
-function FieldMessage({ id, tone, children }: { id: string; tone: "error" | "note"; children: React.ReactNode }) {
+function FieldMessage({
+  id,
+  tone,
+  children,
+}: {
+  id: string
+  tone: "error" | "note"
+  children: React.ReactNode
+}) {
   return (
     <p
       id={id}
@@ -548,7 +528,12 @@ export function AuthSignIn({
 
   async function submitDomain(event: React.FormEvent) {
     event.preventDefault()
-    const value = domain.trim().toLowerCase().replace(/^https?:\/\//, "").replace(/^.*@/, "").replace(/\/.*$/, "")
+    const value = domain
+      .trim()
+      .toLowerCase()
+      .replace(/^https?:\/\//, "")
+      .replace(/^.*@/, "")
+      .replace(/\/.*$/, "")
     if (!value) {
       setDomainError("Enter your work domain, like harrow.co.")
       domainRef.current?.focus()
@@ -564,7 +549,9 @@ export function AuthSignIn({
     const connection = ssoConnections.find((c) => c.domain === value)
     if (!connection) {
       setBusy(null)
-      setDomainError(`Single sign-on isn't set up for ${value}. Sign in with your email, or ask your admin to turn it on.`)
+      setDomainError(
+        `Single sign-on isn't set up for ${value}. Sign in with your email, or ask your admin to turn it on.`
+      )
       domainRef.current?.focus()
       return
     }
@@ -608,14 +595,20 @@ export function AuthSignIn({
   const knownAccounts = accounts.map((a) => a.toLowerCase())
   // Whose desk the preview shows: a hovered recent account, else a known typed email.
   const viewerEmail = peek ?? (knownAccounts.includes(normalizedEmail) ? normalizedEmail : null)
-  const viewerMatch = viewerEmail ? people.find((p) => p.name === personFor(viewerEmail, people).name) : undefined
+  const viewerMatch = viewerEmail
+    ? people.find((p) => p.name === personFor(viewerEmail, people).name)
+    : undefined
   const viewer = viewerMatch?.name ?? null
   const mine = waitingOn(documents ?? [], viewer)
   const lateMine = mine.filter((doc) => doc.late).length
   const recent = recentAccounts
     .map((address) => address.toLowerCase())
     .filter((address) => knownAccounts.includes(address))
-    .map((address) => ({ address, person: personFor(address, people), count: waitingOn(documents ?? [], personFor(address, people).name).length }))
+    .map((address) => ({
+      address,
+      person: personFor(address, people),
+      count: waitingOn(documents ?? [], personFor(address, people).name).length,
+    }))
 
   async function continueAs(address: string) {
     setEmail(address)
@@ -631,18 +624,12 @@ export function AuthSignIn({
   }
 
   const heading = (text: React.ReactNode, extra?: string) => (
-    <h2
-      ref={headingRef}
-      tabIndex={-1}
-      id={titleId}
-      data-slot="page-title"
-      className={cn("m-0 text-[28px] leading-[34px] font-semibold tracking-[-0.025em] text-balance outline-none", extra)}
-    >
+    <h2 ref={headingRef} tabIndex={-1} id={titleId} data-slot="page-title" className={cn(ACCESS_TITLE, extra)}>
       {text}
     </h2>
   )
   const lede = (children: React.ReactNode) => (
-    <p className={cn("mt-2 mb-0 text-[14px] leading-[22px] text-balance", SECONDARY)}>{children}</p>
+    <p className={cn("mt-2 mb-0 text-[15px] leading-[23px] text-pretty", SECONDARY)}>{children}</p>
   )
 
   // Who is signing in, with a way to change it.
@@ -650,6 +637,7 @@ export function AuthSignIn({
     <div className="mt-6 flex items-center gap-3 rounded-[12px] bg-[var(--wash)] py-2 ps-2 pe-1.5">
       <Avatar color={person.color} size="4" aria-hidden="true">
         <AvatarFallback>{initials(person.name)}</AvatarFallback>
+        <BlockPortrait name={person.name} />
       </Avatar>
       <span className="min-w-0 flex-1">
         <span className="block truncate text-[13px] leading-[18px] font-medium">{person.name}</span>
@@ -662,478 +650,498 @@ export function AuthSignIn({
   )
 
   return (
-    <section
-      aria-labelledby={titleId}
-      className={cn(
-        TOKENS,
-        "[--hui-density-control-height:40px] grid min-h-svh w-full grid-cols-[minmax(0,1fr)] bg-[var(--hui-color-background-base-primary)] text-[var(--hui-color-foreground-base-primary)]",
-        documents && "lg:grid-cols-[minmax(0,34rem)_minmax(0,1fr)] xl:grid-cols-[minmax(0,36rem)_minmax(0,1fr)]",
-        className
-      )}
-    >
-      {/* Form column */}
-      <div className="flex min-h-svh flex-col px-5 pt-5 pb-5 sm:px-10 sm:pt-7 sm:pb-7">
-        <header className="flex items-center justify-between gap-4">
-          <span className="flex items-center gap-2">
-            <RectoMark className="size-5" />
-            <span className="text-[15px] leading-none font-semibold tracking-[-0.02em]">{productName}</span>
-          </span>
-          {!signedIn && (onSignUp || signUpHref) ? (
-            <p className={cn("m-0 text-[13px]", SECONDARY)}>
-              <span className="max-sm:hidden">New to {productName}? </span>
-              {onSignUp ? (
-                <button type="button" onClick={() => onSignUp(normalizedEmail)}
-                  className={cn(TEXT_LINK, "font-medium text-[var(--hui-color-foreground-base-primary)]")}>
-                  Create an account
-                </button>
-              ) : (
-                <a className={cn(TEXT_LINK, "font-medium text-[var(--hui-color-foreground-base-primary)]")} href={signUpHref}>
-                  Create an account
-                </a>
-              )}
+    <AccessLayout
+      titleId={titleId}
+      product={productName}
+      className={className}
+      action={
+        !signedIn && (onSignUp || signUpHref) ? (
+          <p className={cn("m-0 text-[13px]", SECONDARY)}>
+            <span className="max-sm:hidden">New to {productName}? </span>
+            {onSignUp ? (
+              <button
+                type="button"
+                onClick={() => onSignUp(normalizedEmail)}
+                className={cn(TEXT_LINK, "font-medium text-[var(--hui-color-foreground-base-primary)]")}
+              >
+                Create an account
+              </button>
+            ) : (
+              <a
+                className={cn(TEXT_LINK, "font-medium text-[var(--hui-color-foreground-base-primary)]")}
+                href={signUpHref}
+              >
+                Create an account
+              </a>
+            )}
+          </p>
+        ) : null
+      }
+      footer={
+        (privacyHref || termsHref || helpHref) && (
+          <footer className={cn("flex flex-wrap gap-x-4 gap-y-1 text-[13px]", SECONDARY)}>
+            {privacyHref && (
+              <a className={TEXT_LINK} href={privacyHref}>
+                Privacy
+              </a>
+            )}
+            {termsHref && (
+              <a className={TEXT_LINK} href={termsHref}>
+                Terms
+              </a>
+            )}
+            {helpHref && (
+              <a className={TEXT_LINK} href={helpHref}>
+                Help
+              </a>
+            )}
+          </footer>
+        )
+      }
+      previewLabel={`${workspace}, behind sign-in`}
+      preview={
+        documents && (
+          <PaperStack>
+            <p className="sr-only" aria-live="polite">
+              {signedIn
+                ? `${mine.length} documents are waiting on you: ${mine.map((doc) => doc.title).join(", ")}.`
+                : `${mine.length} documents are waiting on you${lateMine ? `, ${lateMine} late` : ""}. Titles show after you sign in.`}
             </p>
-          ) : null}
-        </header>
-
-        <div className="flex flex-1 flex-col justify-center py-8 lg:justify-start lg:pt-[max(2rem,12vh)]">
-          <div className="mx-auto w-full max-w-[23rem]">
-            {/* Phones: one line about what's waiting, in place of the preview. */}
-            {documents && step === "email" ? (
-              <div className="mb-7 flex items-center gap-3 rounded-[14px] bg-[var(--wash)] px-3 py-2.5 lg:hidden">
-                <span aria-hidden="true" className="flex shrink-0 gap-1">
-                  {mine.slice(0, 3).map((doc) => (
-                    <DocMark key={doc.title} kind={doc.kind} className="h-[29px] w-6" />
-                  ))}
+            <div aria-hidden="true">
+              <div className="flex items-center gap-2.5 border-b border-[var(--rule)] px-6 py-4">
+                <span className="grid size-8 shrink-0 place-items-center rounded-[9px] bg-[var(--hui-color-background-accent-emphasis)] text-[13px] font-semibold text-white">
+                  {initials(workspace)}
                 </span>
-                <p className="m-0 min-w-0 text-[13px] leading-[18px]">
-                  <span className="font-medium">
-                    {mine.length} waiting on you in {workspace}
-                  </span>
-                  <br />
-                  <span className={SECONDARY}>
-                    {lateMine ? <span className="text-[var(--caution)]">{lateMine} late</span> : null}
-                    {lateMine ? " · " : ""}Sign in to open them
-                  </span>
-                </p>
+                <span className="min-w-0 flex-1">
+                  <span className="block truncate text-[14px] font-medium">{workspace}</span>
+                  <span className={cn("block truncate text-[12px]", SECONDARY)}>{workspaceAddress}</span>
+                </span>
+                {dateLabel && <span className={cn("text-[13px]", SECONDARY)}>{dateLabel}</span>}
+                {!dateLabel && <LockIcon className={cn("size-4", SECONDARY)} />}
               </div>
-            ) : null}
+              <WorkspaceGlimpse documents={documents} colors={colors} signedIn={signedIn} viewer={viewer} />
+              <div className="flex items-center gap-2 bg-[var(--band)] px-6 py-3.5 text-[13px] font-medium text-[var(--accent)]">
+                {signedIn ? <CheckIcon className="size-4" /> : <LockIcon className="size-4" />}
+                {signedIn ? `Signed in as ${firstName}` : "Sign in to see document titles"}
+              </div>
+            </div>
+          </PaperStack>
+        )
+      }
+    >
+      {/* Phones: one line about what's waiting, in place of the preview. */}
+      {documents && step === "email" ? (
+        <div className="mb-7 flex items-center gap-3 rounded-[14px] bg-[var(--wash)] px-3 py-2.5 lg:hidden">
+          <span aria-hidden="true" className="flex shrink-0 gap-1">
+            {mine.slice(0, 3).map((doc) => (
+              <DocMark key={doc.title} kind={doc.kind} className="h-[29px] w-6" />
+            ))}
+          </span>
+          <p className="m-0 min-w-0 text-[13px] leading-[18px]">
+            <span className="font-medium">
+              {mine.length ? `${mine.length} awaiting review` : "All caught up"}
+            </span>
+            <br />
+            <span className={SECONDARY}>
+              {lateMine ? <span className="text-[var(--caution)]">{lateMine} late</span> : null}
+              {lateMine ? " · " : ""}
+              {workspace}
+            </span>
+          </p>
+        </div>
+      ) : null}
 
-            {step === "email" ? (
-              <>
-                {heading(<>Sign in to {workspace}</>)}
-                {lede("Use your work email. We'll ask for your password, or send a link.")}
+      {step === "email" ? (
+        <>
+          {heading(<>Sign in to {workspace}</>)}
+          {lede("Continue with a password or an email link.")}
 
-                <form noValidate onSubmit={submitEmail} className="mt-7 flex flex-col gap-3">
-                  <div className="flex flex-col gap-2">
-                    <Label htmlFor={ids.email}>Work email</Label>
-                    <Input
-                      ref={emailRef}
-                      id={ids.email}
-                      type="email"
-                      autoComplete="username"
-                      placeholder="you@company.com"
-                      value={email}
-                      onChange={(event) => {
-                        setEmail(event.target.value)
-                        if (emailError) setEmailError(null)
-                      }}
-                      aria-invalid={emailError ? true : undefined}
-                      aria-describedby={emailMessage ? ids.emailMsg : undefined}
-                    />
-                    <div aria-live="polite" className="empty:hidden">
-                      {emailMessage ? (
-                        <FieldMessage id={ids.emailMsg} tone="error">
-                          {emailMessage}
-                        </FieldMessage>
-                      ) : null}
-                    </div>
-                    {emailError === "unknown" && (onSignUp || signUpHref) ? (
-                      <div className="flex flex-wrap items-center gap-2">
-                        <Button
-                          size="sm"
-                          variant="secondary"
-                          render={!onSignUp && signUpHref ? <a href={signUpHref} /> : undefined}
-                          onClick={onSignUp ? () => {
+          <form noValidate onSubmit={submitEmail} className="mt-7 flex flex-col gap-3">
+            <div className="flex flex-col gap-2">
+              <Label htmlFor={ids.email}>Work email</Label>
+              <Input
+                ref={emailRef}
+                id={ids.email}
+                type="email"
+                autoComplete="username"
+                placeholder="you@company.com"
+                value={email}
+                onChange={(event) => {
+                  setEmail(event.target.value)
+                  if (emailError) setEmailError(null)
+                }}
+                aria-invalid={emailError ? true : undefined}
+                aria-describedby={emailMessage ? ids.emailMsg : undefined}
+              />
+              <div aria-live="polite" className="empty:hidden">
+                {emailMessage ? (
+                  <FieldMessage id={ids.emailMsg} tone="error">
+                    {emailMessage}
+                  </FieldMessage>
+                ) : null}
+              </div>
+              {emailError === "unknown" && (onSignUp || signUpHref) ? (
+                <div className="flex flex-wrap items-center gap-2">
+                  <Button
+                    size="sm"
+                    variant="secondary"
+                    render={!onSignUp && signUpHref ? <a href={signUpHref} /> : undefined}
+                    onClick={
+                      onSignUp
+                        ? () => {
                             setSignUpOffered(true)
                             onSignUp(normalizedEmail)
-                          } : undefined}
-                        >
-                          {onSignUp ? "Create an account with this email" : "Create an account"}
-                        </Button>
-                        {signUpOffered ? (
-                          <span role="status" className={cn("text-[13px]", SECONDARY)}>
-                            Opening sign-up…
-                          </span>
-                        ) : null}
-                      </div>
-                    ) : null}
-                  </div>
-                  <Button type="submit" className="mt-1 w-full" disabled={anyBusy}>
-                    {busy === "email" ? <Spinner decorative /> : null}
-                    {busy === "email" ? "Checking…" : "Continue"}
+                          }
+                        : undefined
+                    }
+                  >
+                    {onSignUp ? "Create an account with this email" : "Create an account"}
                   </Button>
-                </form>
-
-                <div className={cn("my-6 flex items-center gap-3 text-[13px]", SECONDARY)}>
-                  <span aria-hidden="true" className="h-[0.5px] flex-1 bg-[var(--rule)]" />
-                  or sign in with
-                  <span aria-hidden="true" className="h-[0.5px] flex-1 bg-[var(--rule)]" />
+                  {signUpOffered ? (
+                    <span role="status" className={cn("text-[13px]", SECONDARY)}>
+                      Opening sign-up…
+                    </span>
+                  ) : null}
                 </div>
+              ) : null}
+            </div>
+            <Button variant="accent" type="submit" className="mt-1 w-full" disabled={anyBusy}>
+              {busy === "email" ? <Spinner decorative /> : null}
+              {busy === "email" ? "Checking…" : "Continue"}
+            </Button>
+          </form>
 
-                <div className="grid grid-cols-3 gap-2">
-                  <Button variant="outline" className="w-full" disabled={anyBusy} onClick={() => social("google")} aria-label="Continue with Google">
-                    {busy === "google" ? <Spinner decorative /> : <GoogleMark className="size-3.5" />}
-                    Google
-                  </Button>
-                  <Button variant="outline" className="w-full" disabled={anyBusy} onClick={() => social("microsoft")} aria-label="Continue with Microsoft">
-                    {busy === "microsoft" ? <Spinner decorative /> : <MicrosoftMark className="size-3" />}
-                    Microsoft
-                  </Button>
-                  <Button variant="outline" className="w-full" disabled={anyBusy} onClick={openSso} aria-label="Continue with SSO">
-                    <Building2Icon aria-hidden="true" />
-                    SSO
-                  </Button>
-                </div>
+          <div className={cn("my-6 flex items-center gap-3 text-[13px]", SECONDARY)}>
+            <span aria-hidden="true" className="h-px flex-1 bg-[var(--rule)]" />
+            or sign in with
+            <span aria-hidden="true" className="h-px flex-1 bg-[var(--rule)]" />
+          </div>
 
-                {recent.length ? (
-                  <div className="mt-9">
-                    <p className={cn("m-0 mb-2 text-[13px] leading-[18px]", SECONDARY)}>Signed in on this device before</p>
-                    <ul className="m-0 -mx-2 flex list-none flex-col gap-0.5 p-0" onMouseLeave={() => setPeek(null)}>
-                      {recent.map(({ address, person: who, count }) => (
-                        <li key={address}>
-                          <button
-                            type="button"
-                            disabled={anyBusy}
-                            onClick={() => continueAs(address)}
-                            onMouseEnter={() => setPeek(address)}
-                            onFocus={() => setPeek(address)}
-                            onBlur={() => setPeek(null)}
-                            className={cn(
-                              "group flex w-full cursor-pointer items-center gap-3 rounded-[12px] px-2 py-2 text-start transition-colors duration-150 hover:bg-[var(--wash)] disabled:cursor-default disabled:opacity-60",
-                              peek === address && "bg-[var(--wash)]",
-                              FOCUS
-                            )}
-                          >
-                            <Avatar color={who.color} size="4" aria-hidden="true">
-                              <AvatarFallback>{initials(who.name)}</AvatarFallback>
-                            </Avatar>
-                            <span className="min-w-0 flex-1">
-                              <span className="block truncate text-[14px] leading-5 font-medium">{who.name}</span>
-                              <span className={cn("block truncate text-[13px] leading-[18px]", SECONDARY)}>{address}</span>
-                            </span>
-                            <span className={cn("shrink-0 text-[13px] tabular-nums", SECONDARY)}>
-                              {count ? `${count} waiting` : "Nothing waiting"}
-                            </span>
-                            <ChevronRightIcon
-                              aria-hidden="true"
-                              className="size-4 shrink-0 text-[var(--hui-color-foreground-base-secondary)] transition-transform duration-150 group-hover:translate-x-0.5"
-                            />
-                          </button>
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                ) : null}
-              </>
-            ) : null}
+          <div className="grid grid-cols-[1fr_1.15fr_.8fr] gap-2 max-[380px]:[&_button]:flex-col max-[380px]:[&_button]:gap-1 max-[380px]:[&_button]:px-1 max-[380px]:[&_button]:h-14">
+            <Button
+              variant="outline"
+              className="w-full"
+              disabled={anyBusy}
+              onClick={() => social("google")}
+              aria-label="Continue with Google"
+            >
+              {busy === "google" ? (
+                <Spinner decorative />
+              ) : (
+                <GoogleIcon aria-hidden="true" className="size-3.5" />
+              )}
+              Google
+            </Button>
+            <Button
+              variant="outline"
+              className="w-full"
+              disabled={anyBusy}
+              onClick={() => social("microsoft")}
+              aria-label="Continue with Microsoft"
+            >
+              {busy === "microsoft" ? <Spinner decorative /> : <MicrosoftMark className="size-3" />}
+              Microsoft
+            </Button>
+            <Button
+              variant="outline"
+              className="w-full"
+              disabled={anyBusy}
+              onClick={openSso}
+              aria-label="Continue with SSO"
+            >
+              <Building2Icon aria-hidden="true" />
+              SSO
+            </Button>
+          </div>
 
-            {step === "password" ? (
-              <>
-                {heading(`Welcome back, ${firstName}`)}
-                {lede(<>Enter your password for {workspace}.</>)}
-                {accountChip}
-
-                <form noValidate onSubmit={submitPassword} className="mt-5 flex flex-col gap-3">
-                  <input type="email" hidden readOnly autoComplete="username" value={normalizedEmail} />
-                  {locked ? (
-                    <div
-                      role="alert"
-                      className="flex gap-3 rounded-[12px] bg-[var(--wash)] px-3.5 py-3 text-[13px] leading-[19px]"
+          {recent.length ? (
+            <div className="mt-8">
+              <p className={cn("m-0 mb-2 text-[13px] leading-[18px]", SECONDARY)}>Recent accounts</p>
+              <ul
+                className="m-0 flex list-none flex-col divide-y divide-[var(--rule)] rounded-[14px] border border-[var(--rule)] p-0"
+                onMouseLeave={() => setPeek(null)}
+              >
+                {recent.map(({ address, person: who, count }) => (
+                  <li key={address}>
+                    <button
+                      type="button"
+                      disabled={anyBusy}
+                      onClick={() => continueAs(address)}
+                      onMouseEnter={() => setPeek(address)}
+                      onFocus={() => setPeek(address)}
+                      onBlur={() => setPeek(null)}
+                      className={cn(
+                        "group flex w-full cursor-pointer items-center gap-3 rounded-[12px] px-3 py-2.5 text-start transition-colors duration-150 hover:bg-[var(--wash)] disabled:cursor-default disabled:opacity-60",
+                        peek === address && "bg-[var(--wash)]",
+                        FOCUS
+                      )}
                     >
-                      <ClockIcon aria-hidden="true" className="mt-px size-4 shrink-0 text-[var(--caution)]" />
-                      <span>
-                        <span className="block font-medium">Sign-in is locked until {lockedUntil}</span>
-                        <span className={SECONDARY}>
-                          {maxAttempts} wrong passwords in a row. Email yourself a link to get in now, or try again after{" "}
-                          {lockedUntil}.
+                      <Avatar color={who.color} size="4" aria-hidden="true">
+                        <AvatarFallback>{initials(who.name)}</AvatarFallback>
+                        <BlockPortrait name={who.name} />
+                      </Avatar>
+                      <span className="min-w-0 flex-1">
+                        <span className="block truncate text-[14px] leading-5 font-medium">{who.name}</span>
+                        <span className={cn("block truncate text-[13px] leading-[18px]", SECONDARY)}>
+                          {address}
                         </span>
                       </span>
-                    </div>
-                  ) : (
-                    <div className="flex flex-col gap-2">
-                      <div className="flex items-baseline justify-between gap-3">
-                        <Label htmlFor={ids.password}>Password</Label>
-                        <button type="button" onClick={sendLink} className={cn(TEXT_LINK, "text-[13px]", SECONDARY)}>
-                          Forgot password?
-                        </button>
-                      </div>
-                      <InputGroup>
-                        <InputGroupInput
-                          ref={passwordRef}
-                          id={ids.password}
-                          type={showPassword ? "text" : "password"}
-                          autoComplete="current-password"
-                          value={password}
-                          onChange={(event) => {
-                            setPassword(event.target.value)
-                          }}
-                          onKeyUp={(event) => setCapsLock(event.getModifierState("CapsLock"))}
-                          onBlur={() => setCapsLock(false)}
-                          aria-invalid={passwordError ? true : undefined}
-                          aria-describedby={
-                            [passwordError ? ids.passwordMsg : null, capsLock ? ids.caps : null].filter(Boolean).join(" ") ||
-                            undefined
-                          }
-                        />
-                        <InputGroupAddon align="inline-end">
-                          <InputGroupButton
-                            size="icon-xs"
-                            aria-label={showPassword ? "Hide password" : "Show password"}
-                            aria-pressed={showPassword}
-                            onClick={() => setShowPassword((value) => !value)}
-                          >
-                            {showPassword ? <EyeOffIcon aria-hidden="true" /> : <EyeIcon aria-hidden="true" />}
-                          </InputGroupButton>
-                        </InputGroupAddon>
-                      </InputGroup>
-                      <div aria-live="polite" className="flex flex-col gap-1.5 empty:hidden">
-                        {passwordError ? (
-                          <FieldMessage id={ids.passwordMsg} tone="error">
-                            {passwordError}
-                          </FieldMessage>
-                        ) : null}
-                        {capsLock ? (
-                          <FieldMessage id={ids.caps} tone="note">
-                            Caps Lock is on.
-                          </FieldMessage>
-                        ) : null}
-                      </div>
-                    </div>
-                  )}
-                  {!locked ? (
-                    <Button type="submit" className="mt-1 w-full" disabled={anyBusy}>
-                      {busy === "password" ? <Spinner decorative /> : null}
-                      {busy === "password" ? "Signing in…" : "Sign in"}
-                    </Button>
-                  ) : null}
-                  <Button variant={locked ? "default" : "ghost"} className="w-full" disabled={anyBusy} onClick={sendLink}>
-                    {busy === "link" ? <Spinner decorative /> : null}
-                    {busy === "link" ? "Sending link…" : "Email me a sign-in link"}
-                  </Button>
-                  {domain && ssoConnections.some((c) => c.domain === domain) && !locked ? (
-                    <p className={cn("m-0 text-center text-[13px]", SECONDARY)}>
-                      {domain} uses single sign-on.{" "}
-                      <button type="button" onClick={openSso} className={cn(TEXT_LINK, "text-[var(--hui-color-foreground-base-primary)] underline")}>
-                        Use SSO
-                      </button>
-                    </p>
-                  ) : null}
-                </form>
-              </>
-            ) : null}
-
-            {step === "link-sent" ? (
-              <div>
-                {heading("Check your email")}
-                {lede(
-                  <>
-                    We sent a sign-in link to{" "}
-                    <span className="font-medium text-[var(--hui-color-foreground-base-primary)]">{normalizedEmail}</span>. It
-                    works once, until {linkExpires}. You can close this tab.
-                  </>
-                )}
-                <dl className="mt-6 mb-0 flex flex-col gap-2.5 rounded-[12px] bg-[var(--wash)] px-3.5 py-3 text-[13px] leading-[18px]">
-                  <div className="flex justify-between gap-4">
-                    <dt className={SECONDARY}>From</dt>
-                    <dd className="m-0">{productName} &lt;signin@recto.app&gt;</dd>
-                  </div>
-                  <div className="flex justify-between gap-4">
-                    <dt className={SECONDARY}>Subject</dt>
-                    <dd className="m-0 truncate">Your link to {workspace}</dd>
-                  </div>
-                  <div className="flex justify-between gap-4">
-                    <dt className={SECONDARY}>Opens</dt>
-                    <dd className="m-0">{workspaceAddress}, on any device</dd>
-                  </div>
-                </dl>
-                <p className={cn("mt-4 mb-0 text-[13px] leading-[18px]", SECONDARY)}>
-                  Not there after a minute? Look in spam, or search for &ldquo;{productName}&rdquo;.
-                </p>
-                <div className="mt-6 flex flex-col gap-2">
-                  <Button className="w-full" onClick={() => finish("link")}>
-                    Open the link
-                  </Button>
-                  <Button variant="outline" className="w-full" disabled={anyBusy} onClick={resendLink}>
-                    {busy === "resend" ? <Spinner decorative /> : null}
-                    {busy === "resend" ? "Sending…" : "Send the link again"}
-                  </Button>
-                </div>
-                <p role="status" className="mt-3 mb-0 min-h-[18px] text-[13px] leading-[18px] text-[var(--good)]">
-                  {resent ? `Sent again. Only the newest link works, until ${linkExpires}.` : ""}
-                </p>
-                <button type="button" onClick={reset} className={cn(TEXT_LINK, "mt-1 text-[13px]", SECONDARY)}>
-                  Use a different email
-                </button>
-              </div>
-            ) : null}
-
-            {step === "sso" ? (
-              <>
-                <Button variant="link" size="sm" className="-ms-2.5 mb-5" onClick={() => setStep("email")}>
-                  <ArrowLeftIcon aria-hidden="true" />
-                  Other ways to sign in
-                </Button>
-                {heading("Sign in with SSO")}
-                {lede("We'll send you to your company's sign-in page, then straight back here.")}
-                <form noValidate onSubmit={submitDomain} className="mt-7 flex flex-col gap-3">
-                  <div className="flex flex-col gap-2">
-                    <Label htmlFor={ids.domain}>Work domain</Label>
-                    <InputGroup>
-                      <InputGroupAddon>
-                        <span className={cn("text-[14px]", SECONDARY)}>@</span>
-                      </InputGroupAddon>
-                      <InputGroupInput
-                        ref={domainRef}
-                        id={ids.domain}
-                        placeholder="harrow.co"
-                        autoComplete="off"
-                        spellCheck={false}
-                        value={domain}
-                        onChange={(event) => {
-                          setDomain(event.target.value)
-                          if (domainError) setDomainError(null)
-                        }}
-                        aria-invalid={domainError ? true : undefined}
-                        aria-describedby={ids.domainMsg}
+                      <span className={cn("shrink-0 text-[13px] tabular-nums max-[375px]:hidden", SECONDARY)}>
+                        {count ? `${count} waiting` : "Nothing waiting"}
+                      </span>
+                      <ChevronRightIcon
+                        aria-hidden="true"
+                        className="size-4 shrink-0 text-[var(--hui-color-foreground-base-secondary)] transition-transform duration-150 group-hover:translate-x-0.5"
                       />
-                    </InputGroup>
-                    <div aria-live="polite">
-                      <FieldMessage id={ids.domainMsg} tone={domainError ? "error" : "note"}>
-                        {domainError ?? (provider ? `Found it. Sending you to ${provider}…` : "The part of your email after the @.")}
-                      </FieldMessage>
-                    </div>
-                  </div>
-                  <Button type="submit" className="mt-1 w-full" disabled={anyBusy}>
-                    {busy === "sso" ? <Spinner decorative /> : null}
-                    {busy === "sso" ? (provider ? `Opening ${provider}…` : "Finding your company…") : "Continue"}
-                  </Button>
-                </form>
-              </>
-            ) : null}
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ) : null}
+        </>
+      ) : null}
 
-            {step === "done" ? (
-              <div>
-                <span className="flex size-9 items-center justify-center rounded-full bg-[var(--wash)] text-[var(--good)]">
-                  <CheckIcon aria-hidden="true" className="size-4.5" />
+      {step === "password" ? (
+        <>
+          {heading(`Welcome back, ${firstName}`)}
+          {lede(<>Enter your password for {workspace}.</>)}
+          {accountChip}
+
+          <form noValidate onSubmit={submitPassword} className="mt-5 flex flex-col gap-3">
+            <input type="email" hidden readOnly autoComplete="username" value={normalizedEmail} />
+            {locked ? (
+              <div
+                role="alert"
+                className="flex gap-3 rounded-[12px] bg-[var(--wash)] px-3.5 py-3 text-[13px] leading-[19px]"
+              >
+                <ClockIcon aria-hidden="true" className="mt-px size-4 shrink-0 text-[var(--caution)]" />
+                <span>
+                  <span className="block font-medium">Sign-in is locked until {lockedUntil}</span>
+                  <span className={SECONDARY}>
+                    {maxAttempts} wrong passwords in a row. Email yourself a link to get in now, or try again
+                    after {lockedUntil}.
+                  </span>
                 </span>
-                {heading(`You're in, ${firstName}`, "mt-5")}
-                <p role="status" className={cn("mt-2 mb-0 text-[14px] leading-[22px]", SECONDARY)}>
-                  {doneMethod === "google"
-                    ? "Signed in with Google."
-                    : doneMethod === "microsoft"
-                      ? "Signed in with Microsoft."
-                      : doneMethod === "sso"
-                        ? "Your company confirmed it's you."
-                        : doneMethod === "link"
-                          ? `Signed in from the link sent to ${normalizedEmail}.`
-                          : `Signed in as ${normalizedEmail}.`}{" "}
-                  {mine.length
-                    ? `${workspace} has ${mine.length} ${mine.length === 1 ? "document" : "documents"} waiting for you.`
-                    : `Welcome to ${workspace}.`}
-                </p>
-                <div className="mt-7 flex gap-2">
-                  {workspaceHref && <Button render={<a href={workspaceHref} />}>Open {workspace}</Button>}
-                  <Button variant="ghost" onClick={reset}>
-                    Sign out
-                  </Button>
+              </div>
+            ) : (
+              <div className="flex flex-col gap-2">
+                <div className="flex items-baseline justify-between gap-3">
+                  <Label htmlFor={ids.password}>Password</Label>
+                  <button type="button" onClick={sendLink} className={cn(TEXT_LINK, "text-[13px]", SECONDARY)}>
+                    Forgot password?
+                  </button>
+                </div>
+                <InputGroup>
+                  <InputGroupInput
+                    ref={passwordRef}
+                    id={ids.password}
+                    type={showPassword ? "text" : "password"}
+                    autoComplete="current-password"
+                    value={password}
+                    onChange={(event) => {
+                      setPassword(event.target.value)
+                    }}
+                    onKeyUp={(event) => setCapsLock(event.getModifierState("CapsLock"))}
+                    onBlur={() => setCapsLock(false)}
+                    aria-invalid={passwordError ? true : undefined}
+                    aria-describedby={
+                      [passwordError ? ids.passwordMsg : null, capsLock ? ids.caps : null]
+                        .filter(Boolean)
+                        .join(" ") || undefined
+                    }
+                  />
+                  <InputGroupAddon align="inline-end">
+                    <InputGroupButton
+                      size="icon-xs"
+                      aria-label={showPassword ? "Hide password" : "Show password"}
+                      aria-pressed={showPassword}
+                      onClick={() => setShowPassword((value) => !value)}
+                    >
+                      {showPassword ? <EyeOffIcon aria-hidden="true" /> : <EyeIcon aria-hidden="true" />}
+                    </InputGroupButton>
+                  </InputGroupAddon>
+                </InputGroup>
+                <div aria-live="polite" className="flex flex-col gap-1.5 empty:hidden">
+                  {passwordError ? (
+                    <FieldMessage id={ids.passwordMsg} tone="error">
+                      {passwordError}
+                    </FieldMessage>
+                  ) : null}
+                  {capsLock ? (
+                    <FieldMessage id={ids.caps} tone="note">
+                      Caps Lock is on.
+                    </FieldMessage>
+                  ) : null}
                 </div>
               </div>
+            )}
+            {!locked ? (
+              <Button variant="accent" type="submit" className="mt-1 w-full" disabled={anyBusy}>
+                {busy === "password" ? <Spinner decorative /> : null}
+                {busy === "password" ? "Signing in…" : "Sign in"}
+              </Button>
             ) : null}
+            <Button
+              variant={locked ? "default" : "ghost"}
+              className="w-full"
+              disabled={anyBusy}
+              onClick={sendLink}
+            >
+              {busy === "link" ? <Spinner decorative /> : null}
+              {busy === "link" ? "Sending link…" : "Email me a sign-in link"}
+            </Button>
+            {domain && ssoConnections.some((c) => c.domain === domain) && !locked ? (
+              <p className={cn("m-0 text-center text-[13px]", SECONDARY)}>
+                {domain} uses single sign-on.{" "}
+                <button
+                  type="button"
+                  onClick={openSso}
+                  className={cn(TEXT_LINK, "text-[var(--hui-color-foreground-base-primary)] underline")}
+                >
+                  Use SSO
+                </button>
+              </p>
+            ) : null}
+          </form>
+        </>
+      ) : null}
+
+      {step === "link-sent" ? (
+        <div>
+          {heading("Check your email")}
+          {lede(
+            <>
+              We sent a sign-in link to{" "}
+              <span className="font-medium text-[var(--hui-color-foreground-base-primary)]">
+                {normalizedEmail}
+              </span>
+              . It works once, until {linkExpires}. You can close this tab.
+            </>
+          )}
+          <dl className="mt-6 mb-0 flex flex-col gap-2.5 rounded-[12px] bg-[var(--wash)] px-3.5 py-3 text-[13px] leading-[18px]">
+            <div className="flex justify-between gap-4">
+              <dt className={SECONDARY}>From</dt>
+              <dd className="m-0">{productName} &lt;signin@recto.app&gt;</dd>
+            </div>
+            <div className="flex justify-between gap-4">
+              <dt className={SECONDARY}>Subject</dt>
+              <dd className="m-0 truncate">Your link to {workspace}</dd>
+            </div>
+            <div className="flex justify-between gap-4">
+              <dt className={SECONDARY}>Opens</dt>
+              <dd className="m-0">{workspaceAddress}, on any device</dd>
+            </div>
+          </dl>
+          <p className={cn("mt-4 mb-0 text-[13px] leading-[18px]", SECONDARY)}>
+            Not there after a minute? Look in spam, or search for &ldquo;{productName}&rdquo;.
+          </p>
+          <div className="mt-6 flex flex-col gap-2">
+            <Button className="w-full" onClick={() => finish("link")}>
+              Open the link
+            </Button>
+            <Button variant="outline" className="w-full" disabled={anyBusy} onClick={resendLink}>
+              {busy === "resend" ? <Spinner decorative /> : null}
+              {busy === "resend" ? "Sending…" : "Send the link again"}
+            </Button>
+          </div>
+          <p role="status" className="mt-3 mb-0 min-h-[18px] text-[13px] leading-[18px] text-[var(--good)]">
+            {resent ? `Sent again. Only the newest link works, until ${linkExpires}.` : ""}
+          </p>
+          <button type="button" onClick={reset} className={cn(TEXT_LINK, "mt-1 text-[13px]", SECONDARY)}>
+            Use a different email
+          </button>
+        </div>
+      ) : null}
+
+      {step === "sso" ? (
+        <>
+          <Button variant="link" size="sm" className="-ms-2.5 mb-5" onClick={() => setStep("email")}>
+            <ArrowLeftIcon aria-hidden="true" />
+            Other ways to sign in
+          </Button>
+          {heading("Sign in with SSO")}
+          {lede("We'll send you to your company's sign-in page, then straight back here.")}
+          <form noValidate onSubmit={submitDomain} className="mt-7 flex flex-col gap-3">
+            <div className="flex flex-col gap-2">
+              <Label htmlFor={ids.domain}>Work domain</Label>
+              <InputGroup>
+                <InputGroupAddon>
+                  <span className={cn("text-[14px]", SECONDARY)}>@</span>
+                </InputGroupAddon>
+                <InputGroupInput
+                  ref={domainRef}
+                  id={ids.domain}
+                  placeholder="harrow.co"
+                  autoComplete="off"
+                  spellCheck={false}
+                  value={domain}
+                  onChange={(event) => {
+                    setDomain(event.target.value)
+                    if (domainError) setDomainError(null)
+                  }}
+                  aria-invalid={domainError ? true : undefined}
+                  aria-describedby={ids.domainMsg}
+                />
+              </InputGroup>
+              <div aria-live="polite">
+                <FieldMessage id={ids.domainMsg} tone={domainError ? "error" : "note"}>
+                  {domainError ??
+                    (provider
+                      ? `Found it. Sending you to ${provider}…`
+                      : "The part of your email after the @.")}
+                </FieldMessage>
+              </div>
+            </div>
+            <Button variant="accent" type="submit" className="mt-1 w-full" disabled={anyBusy}>
+              {busy === "sso" ? <Spinner decorative /> : null}
+              {busy === "sso" ? (provider ? `Opening ${provider}…` : "Finding your company…") : "Continue"}
+            </Button>
+          </form>
+        </>
+      ) : null}
+
+      {step === "done" ? (
+        <div>
+          <span className="flex size-9 items-center justify-center rounded-full bg-[var(--wash)] text-[var(--good)]">
+            <CheckIcon aria-hidden="true" className="size-4.5" />
+          </span>
+          {heading(`You're in, ${firstName}`, "mt-5")}
+          <p role="status" className={cn("mt-2 mb-0 text-[14px] leading-[22px]", SECONDARY)}>
+            {doneMethod === "google"
+              ? "Signed in with Google."
+              : doneMethod === "microsoft"
+                ? "Signed in with Microsoft."
+                : doneMethod === "sso"
+                  ? "Your company confirmed it's you."
+                  : doneMethod === "link"
+                    ? `Signed in from the link sent to ${normalizedEmail}.`
+                    : `Signed in as ${normalizedEmail}.`}{" "}
+            {mine.length
+              ? `${workspace} has ${mine.length} ${mine.length === 1 ? "document" : "documents"} waiting for you.`
+              : `Welcome to ${workspace}.`}
+          </p>
+          <div className="mt-7 flex gap-2">
+            {workspaceHref && <Button render={<a href={workspaceHref} />}>Open {workspace}</Button>}
+            <Button variant="ghost" onClick={reset}>
+              Sign out
+            </Button>
           </div>
         </div>
-
-        {(privacyHref || termsHref || helpHref) && (
-          <footer className={cn("flex flex-wrap gap-x-4 gap-y-1 text-[13px]", SECONDARY)}>
-            {privacyHref && <a className={TEXT_LINK} href={privacyHref}>Privacy</a>}
-            {termsHref && <a className={TEXT_LINK} href={termsHref}>Terms</a>}
-            {helpHref && <a className={TEXT_LINK} href={helpHref}>Help</a>}
-          </footer>
-        )}
-      </div>
-
-      {/* The workspace waiting behind sign-in. Titles stay hidden until then. */}
-      {documents ? (
-        <aside
-          aria-label={`${workspace}, behind sign-in`}
-          className="relative m-2 hidden min-h-0 overflow-hidden rounded-[20px] bg-[var(--panel)] lg:block"
-        >
-          <p className="sr-only" aria-live="polite">
-            {signedIn
-              ? `${mine.length} documents are waiting on you: ${mine.map((doc) => doc.title).join(", ")}.`
-              : `${mine.length} documents are waiting on you${lateMine ? `, ${lateMine} late` : ""}. Titles show after you sign in.`}
-          </p>
-          <div aria-hidden="true">
-            <div className={cn("flex items-center justify-between px-8 pt-5 text-[13px] leading-5", SECONDARY)}>
-              <span className="flex items-center gap-1.5">
-                <LockIcon className="size-3.5" />
-                {workspaceAddress}
-              </span>
-              {dateLabel ? <span>{dateLabel}</span> : null}
-            </div>
-
-            <WorkspaceGlimpse
-              documents={documents}
-              colors={colors}
-              workspace={workspace}
-              signedIn={signedIn}
-              viewer={viewer}
-            />
-
-            <div className="absolute inset-x-0 bottom-7 flex justify-center px-6">
-              <span
-                className={cn(
-                  "flex h-10 items-center gap-2 rounded-full bg-[var(--bar)] ps-3.5 pe-4 text-[13px] text-[var(--bar-ink)] shadow-[var(--pill)]",
-                )}
-              >
-                {signedIn ? (
-                  <>
-                    <CheckIcon className="size-4 text-[var(--bar-dim)]" />
-                    Signed in as {firstName}
-                    <span className="text-[var(--bar-dim)]">· opening Waiting on you</span>
-                  </>
-                ) : (
-                  <>
-                    <LockIcon className="size-4 text-[var(--bar-dim)]" />
-                    {viewer ? (
-                      <>
-                        {viewer.split(" ")[0]}&rsquo;s desk
-                        <span className="text-[var(--bar-dim)]">· titles show after sign-in</span>
-                      </>
-                    ) : (
-                      "Titles stay hidden until you sign in"
-                    )}
-                  </>
-                )}
-              </span>
-            </div>
-          </div>
-        </aside>
       ) : null}
-    </section>
+    </AccessLayout>
   )
 }
 
-/** A miniature of the workspace's "Waiting on you" page, cropped by the panel edge. */
+/** Only the active queue is shown in full. Keep private titles out of the DOM. */
 function WorkspaceGlimpse({
   documents,
   colors,
-  workspace,
   signedIn,
   viewer,
 }: {
   documents: WaitingDocument[]
   colors: Map<string, AvatarColor>
-  workspace: string
   signedIn: boolean
   viewer: string | null
 }) {
@@ -1142,18 +1150,10 @@ function WorkspaceGlimpse({
   const ready = documents.filter((doc) => doc.on === "ready" && !mine.includes(doc))
   const others = documents.filter((doc) => !mine.includes(doc) && !ready.includes(doc))
   const viewerFirst = viewer?.split(" ")[0]
-  const nav = [
-    { label: "Waiting on you", count: mine.length, picked: true },
-    { label: "Documents", count: 14 },
-    { label: "Signed", count: 3 },
-    { label: "Templates" },
-    { label: "Team", count: 7 },
-  ]
-
   const row = (doc: WaitingDocument) => (
     <li
       key={doc.title}
-      className="flex items-center gap-3.5 py-2.5 motion-safe:animate-in motion-safe:fade-in-0 motion-safe:slide-in-from-bottom-1 motion-safe:duration-300 motion-safe:ease-[cubic-bezier(0.22,1,0.36,1)]"
+      className="flex items-center gap-3 py-3.5 motion-safe:animate-in motion-safe:fade-in-0 motion-safe:slide-in-from-bottom-1 motion-safe:duration-300 motion-safe:ease-[cubic-bezier(0.22,1,0.36,1)]"
     >
       <DocMark kind={doc.kind} />
       <div className="min-w-0 flex-1">
@@ -1163,23 +1163,21 @@ function WorkspaceGlimpse({
               {doc.title}
             </span>
           ) : (
-            <span
-              className="block h-[9px] rounded-[3px] bg-[var(--redact)]"
-              style={{ width: `${Math.round(doc.title.length * 6.6)}px` }}
-            />
+            <span className="truncate text-[14px] font-medium">
+              {doc.late ? "Review overdue" : "Approval requested"}
+            </span>
           )}
         </div>
         <p className="m-0 truncate text-[13px] leading-5 text-[var(--hui-color-foreground-base-secondary)]">
-          {doc.late ? <span className="text-[var(--caution)]">{doc.late} days late · </span> : null}
-          {doc.note}
+          {doc.late ? <span className="text-[var(--caution)]">{doc.late} days late</span> : doc.note}
         </p>
       </div>
-      <span className="max-xl:hidden">
+      <span className="hidden min-[1140px]:inline">
         <Approvals approvals={doc.approvals} colors={colors} viewer={viewer} />
       </span>
       <span
         className={cn(
-          "w-16 shrink-0 text-end text-[13px] leading-5 tabular-nums",
+          "min-w-11 shrink-0 text-end text-[13px] leading-5 tabular-nums",
           doc.late ? "font-medium text-[var(--caution)]" : "text-[var(--hui-color-foreground-base-primary)]"
         )}
       >
@@ -1189,84 +1187,51 @@ function WorkspaceGlimpse({
   )
 
   return (
-    <div
-      className={cn(
-        "absolute top-[76px] right-[-72px] bottom-[-32px] left-10 grid grid-cols-[minmax(0,1fr)] overflow-hidden xl:grid-cols-[176px_minmax(0,1fr)] rounded-[16px] bg-[var(--glimpse)] shadow-[var(--card)]",
-      )}
-    >
-      {/* Sidebar */}
-      {/* Narrow panels keep the page and drop the sidebar, so the rows keep their text. */}
-      <div className="flex flex-col gap-0.5 border-e border-[var(--rule)] p-3 max-xl:hidden">
-        <div className="mb-3 flex items-center gap-2 px-1.5 pt-1">
-          <Avatar color="iris" shape="rounded" size="3">
-            <AvatarFallback>HL</AvatarFallback>
-          </Avatar>
-          <span className="truncate text-[13px] leading-5 font-medium">{workspace}</span>
-        </div>
-        {nav.map((item) => (
-          <span
-            key={item.label}
-            className={cn(
-              "flex h-8 items-center justify-between rounded-[8px] px-2 text-[13px]",
-              item.picked
-                ? "bg-[var(--band)] font-medium"
-                : "text-[var(--hui-color-foreground-base-secondary)]"
-            )}
-          >
-            {item.label}
-            {item.count ? <span className="tabular-nums text-[var(--hui-color-foreground-base-secondary)]">{item.count}</span> : null}
-          </span>
-        ))}
-      </div>
-
-      {/* Page */}
-      <div className="ps-8 pe-[104px] pt-7">
-        <p className="m-0 text-[22px] leading-7 font-semibold tracking-[-0.02em]">
+    <div className="px-6 pt-6">
+      <div className="flex items-baseline justify-between gap-3">
+        <p className="m-0 min-w-0 truncate text-[23px] leading-7 font-semibold tracking-tight">
           {viewerFirst && !signedIn ? `Waiting on ${viewerFirst}` : "Waiting on you"}
         </p>
-        <p className="mt-1 mb-0 text-[13px] leading-5 text-[var(--hui-color-foreground-base-secondary)]">
-          {mine.length ? `${mine.length} ${mine.length === 1 ? "document" : "documents"}` : "Nothing on your desk"}
-          {lateMine ? (
-            <>
-              {" · "}
-              <span className="text-[var(--caution)]">{lateMine} late</span>
-            </>
-          ) : null}
-          {" · "}
-          {others.length} more with the team
-        </p>
-
-        <div className="mt-5 flex h-8 items-center gap-2 rounded-[10px] bg-[var(--band)] px-2.5 text-[13px] font-medium">
-          {viewerFirst && !signedIn ? `${viewerFirst}'s turn` : "Your turn"}
-          <span className="font-normal tabular-nums text-[var(--hui-color-foreground-base-secondary)]">{mine.length}</span>
-        </div>
-        {mine.length ? (
-          <ul key={viewer ?? "you"} className="m-0 mt-1 list-none p-0">
-            {mine.map(row)}
-          </ul>
-        ) : (
-          <p className="m-0 py-4 ps-2.5 text-[13px] leading-5 text-[var(--hui-color-foreground-base-secondary)]">
-            Nothing waits on {viewerFirst ?? "you"} today.
-          </p>
+        <span className="shrink-0 text-[22px] leading-7 font-medium text-[var(--accent)] tabular-nums">
+          {mine.length}
+        </span>
+      </div>
+      <div className="mt-3 flex h-1.5 gap-1 overflow-hidden rounded-full">
+        {[mine.length - lateMine, lateMine, others.length, ready.length].map((total, i) =>
+          total > 0 ? (
+            <span
+              key={i}
+              style={{ flex: total }}
+              className={cn(
+                "rounded-full motion-safe:transition-[flex]",
+                ["bg-blue-600", "bg-orange-400", "bg-slate-300", "bg-emerald-500"][i]
+              )}
+            />
+          ) : null
         )}
-
-        <div className="mt-4 flex h-8 items-center gap-2 rounded-[10px] bg-[var(--band)] px-2.5 text-[13px] font-medium">
-          With the team
-          <span className="font-normal tabular-nums text-[var(--hui-color-foreground-base-secondary)]">{others.length}</span>
-        </div>
-        <ul key={`${viewer ?? "you"}-others`} className="m-0 mt-1 list-none p-0">
-          {others.map(row)}
+      </div>
+      {mine.length ? (
+        <ul key={viewer ?? "you"} className="m-0 mt-3 list-none divide-y divide-[var(--rule)] p-0">
+          {mine.slice(0, 3).map(row)}
+          {mine.length > 3 && <li className={cn("py-3 text-[13px]", SECONDARY)}>+{mine.length - 3} more</li>}
         </ul>
-
-        {ready.length ? (
-          <>
-            <div className="mt-4 flex h-8 items-center gap-2 rounded-[10px] bg-[var(--band)] px-2.5 text-[13px] font-medium">
-              Ready to send
-              <span className="font-normal tabular-nums text-[var(--hui-color-foreground-base-secondary)]">{ready.length}</span>
-            </div>
-            <ul className="m-0 mt-1 list-none p-0">{ready.map(row)}</ul>
-          </>
-        ) : null}
+      ) : (
+        <p className={cn("m-0 py-8 text-[14px]", SECONDARY)}>All caught up for today.</p>
+      )}
+      <div
+        className={cn(
+          "flex flex-wrap items-center gap-x-5 gap-y-2 border-t border-[var(--rule)] py-4 text-[13px]",
+          SECONDARY
+        )}
+      >
+        <span className="flex items-center gap-2">
+          <span className="size-2 rounded-full bg-slate-300" />
+          {others.length} with the team
+        </span>
+        <span className="flex items-center gap-2">
+          <span className="size-2 rounded-full bg-emerald-500" />
+          {ready.length} ready to send
+        </span>
       </div>
     </div>
   )

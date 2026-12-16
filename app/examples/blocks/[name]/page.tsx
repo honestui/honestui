@@ -38,8 +38,12 @@ export default async function MarketingBlockPreviewPage({ params }: PreviewProps
   const Block = await loadMarketingBlock(name);
   if (!Block) notFound();
 
-  const contextName = getPreviewContext(name);
-  const Context = contextName ? await loadMarketingBlock(contextName) : null;
+  const sections = await Promise.all(
+    getPreviewContext(name).map(async ({ name: section, ...props }) => {
+      const Context = await loadMarketingBlock(section);
+      return Context ? <Context key={section} {...getPreviewProps(section)} {...props} /> : null;
+    }),
+  );
   const isFooter = name.startsWith("footer-");
 
   return (
@@ -48,12 +52,10 @@ export default async function MarketingBlockPreviewPage({ params }: PreviewProps
       data-align={isFooter ? "end" : undefined}
       className={cn("min-h-svh bg-(--mkt-paper)", isFooter && "flex flex-col justify-end")}
     >
-      {Context ? (
+      {sections.length ? (
         <>
           <Block {...getPreviewProps(name, state)} />
-          <main>
-            <Context />
-          </main>
+          <main>{sections}</main>
         </>
       ) : isFooter ? (
         <Block {...getPreviewProps(name, state)} />

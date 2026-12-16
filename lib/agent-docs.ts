@@ -11,6 +11,7 @@ const START_HERE_DOCS = new Set([
   "/docs",
   "/docs/get-started",
   "/docs/component-guide",
+  "/docs/examples",
   "/docs/styling",
   "/docs/accessibility",
   "/docs/contributing",

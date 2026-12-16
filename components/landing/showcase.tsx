@@ -2,16 +2,15 @@
 
 import { Tabs } from "@base-ui/react/tabs"
 import { ArrowLeft, ArrowRight, ArrowUpRight, ChevronLeft, ChevronRight } from "honestui/icons"
-import Image from "next/image"
 import { useCallback, useEffect, useRef, useState } from "react"
 
+import { ExamplePreview } from "@/components/examples/example-preview"
 import { IntentLink } from "@/components/landing/intent-link"
 import { LiveApp } from "@/components/landing/live-app"
 import styles from "@/components/landing/landing.module.css"
 import { unpack } from "@/components/landing/packed-code"
 import type { AppSource } from "@/components/landing/sources"
 import { distance, useCarousel, wrap } from "@/components/landing/use-carousel"
-import { cn } from "@/lib/utils"
 
 export type ShowcaseItem = {
   id: string
@@ -231,34 +230,7 @@ export function Showcase({ items, title }: { items: ShowcaseItem[]; title: strin
                 onPointerLeave={leave}
                 tabIndex={-1}
               >
-                {(["light", "dark"] as const).map((theme) => (
-                  <Image
-                    alt={item.alt}
-                    className={cn(styles.wideShot, theme === "light" ? "dark:hidden" : "hidden dark:block")}
-                    draggable={false}
-                    fetchPriority={index === 0 ? "high" : undefined}
-                    height={850}
-                    key={theme}
-                    loading="lazy"
-                    sizes="(min-width: 2540px) 1720px, (min-width: 1539px) calc(52vw + 400px), (min-width: 1280px) 1200px, 94vw"
-                    src={`/landing/${item.id}${theme === "dark" ? "-dark" : ""}.webp`}
-                    width={1360}
-                  />
-                ))}
-                {(["light", "dark"] as const).map((theme) => (
-                  <Image
-                    alt={item.alt}
-                    className={cn(styles.phoneShot, theme === "light" ? "dark:hidden" : "hidden dark:block")}
-                    draggable={false}
-                    fetchPriority={index === 0 ? "high" : undefined}
-                    height={490}
-                    key={theme}
-                    loading="lazy"
-                    sizes="92vw"
-                    src={`/landing/${item.id}-phone${theme === "dark" ? "-dark" : ""}.webp`}
-                    width={390}
-                  />
-                ))}
+                <ExamplePreview id={item.id} alt={item.alt} placement="showcase" priority={index === 0} />
               </IntentLink>
               {index === active && (running || item.source) ? (
                 <div className={styles.overlay}>
@@ -292,6 +264,10 @@ export function Showcase({ items, title }: { items: ShowcaseItem[]; title: strin
               <Tabs.Tab
                 className={styles.reelWord}
                 key={item.id}
+                // A press can become a drag. Defer mouse focus until the click so
+                // activateOnFocus only switches apps immediately for the keyboard.
+                onMouseDown={(event) => event.preventDefault()}
+                onClick={(event) => event.currentTarget.focus({ preventScroll: true })}
                 style={{ "--away": index === 0 ? 0 : 1 } as React.CSSProperties}
                 value={item.id}
               >

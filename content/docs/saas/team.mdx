@@ -1,14 +1,12 @@
 ---
 title: Team
 metaTitle: React Team Blocks
-description: Members, invitations, and roles.
+description: Invitations, available seats and side-by-side permission checks.
 ---
-
-Who is in the workspace and what each person can do.
 
 ## Team members
 
-The plan's seats drawn as the people in them, with invitations that take a seat as you type them, and each person's role and what is waiting on their approval right now.
+Filter the roster by role and invite a new member. The seat count includes pending invitations.
 
 <BlockPreview name="team-members" />
 
@@ -17,11 +15,11 @@ The plan's seats drawn as the people in them, with invitations that take a seat 
 | Best for | The members page of workspace settings, where seats, roles and approval load meet. |
 | Content | Members with a role, a tint for their initials, when they were last active and the documents waiting on them; open invitations with the date sent; the plan's seats and price per seat. |
 | Optional | `onInvite`, `onAddSeats` and `onRoleChange` to connect sending, buying seats and saving roles. `today` and `inviteDays` set the clock for waiting times and expiry. |
-| States | Addresses become chips on comma, space, Enter, Tab or paste; each valid one fills a free seat in the strip in the accent, and addresses past the plan sit beyond a rule in caution, with Send turning into "Add 1 seat and send" and the monthly cost spelled out. Bad addresses and people already in or invited are marked and explained, tied to the field. "Approving 3 · oldest 7 days" opens the documents with a Remind action. Changing the role of someone who is approving, or removing them, first asks who takes their documents. Role changes, removals, cancelled invitations and added seats show a notice with Undo (⌘Z). The only owner can't be demoted or removed. Invitations show when they expire, in caution the day before. On phones the seats shrink to fit one row, approval load moves under the name and the role sits beside it. Chip and seat animations respect reduced motion. |
+| States | The form checks duplicate addresses and available seats. Members and open invitations follow the same search and role filters. |
 
 ## Roles and permissions
 
-Pick a role and read what it can do in one plain sentence, then compare it line by line with another role: the permissions where they differ light up. Duplicate a built-in role to make your own and watch the sentence and the differences change as you switch permissions.
+Pick two roles to compare permissions. Duplicate one to try a different set of rules without changing the original.
 
 <BlockPreview name="team-roles" />
 
@@ -30,7 +28,7 @@ Pick a role and read what it can do in one plain sentence, then compare it line 
 | Best for | The roles page of workspace settings, and explaining to an admin what each role can do before they hand it out. |
 | Content | Permission areas, each permission as a sentence, a short phrase for the summary and a weight; roles with the people who hold them and what they grant. |
 | Optional | `onRolesChange` to save custom roles; `defaultRoleId` and `defaultCompareId` for what shows first. |
-| States | Role tiles show who holds each role and how much it allows; the selected tile takes the wash. The summary leads with the two strongest things a role can do and the nearest thing it can't; the comparison itself lives in the table, where differences light up. A custom role adds a line naming the role it was based on. Differences tab with a count; "No differences" when two roles match. Built-in roles can't be edited (screen readers hear "built in"); Duplicate to customize makes a copy compared with its source, with the name ready to type and switches in place of marks; press Enter or Save name to commit a unique name, or Escape to cancel. Every saved change offers Undo. Reassign people before deleting their role. On phones the tiles sit two to a row, the summary comes first and each permission sits above a pair of labeled role controls. The tile wash slides with motion only when reduced motion is off. |
+| States | Check who holds each role, search for a permission or show only differences. Changes to a custom role can be undone. |
 
 ## Usage
 
@@ -59,6 +57,7 @@ Props you leave out keep the example data. Every block also takes `className`.
   <ApiRow name="onInvite" type='(emails: string[], role: MemberRole) => void'>Called when invitations go out.</ApiRow>
   <ApiRow name="onAddSeats" type='(count: number) => void'>Called when seats are added, from Add a seat or from sending past the plan.</ApiRow>
   <ApiRow name="onRoleChange" type='(member: TeamMember, role: MemberRole) => void'>Called after a role change, once any approvals have been handed over.</ApiRow>
+  <ApiRow name="navigation" type='PageNavigation'>Optional workspace links. See [Page navigation](/docs/saas#page-navigation). Omit when a shell provides navigation.</ApiRow>
   <ApiRow name="className" type='string'>Classes for the section.</ApiRow>
 </ApiTable>
 
@@ -70,5 +69,6 @@ Props you leave out keep the example data. Every block also takes `className`.
   <ApiRow name="defaultRoleId" type='string'>The role shown first. Defaults to approver.</ApiRow>
   <ApiRow name="defaultCompareId" type='string'>The role it is compared with first. Defaults to member.</ApiRow>
   <ApiRow name="onRolesChange" type='(roles: Role[]) => void | Promise<void>'>Save the full set after a change or undo. Reject to keep the last saved roles and let the user retry.</ApiRow>
+  <ApiRow name="navigation" type='PageNavigation'>Optional workspace links. See [Page navigation](/docs/saas#page-navigation). Omit when a shell provides navigation.</ApiRow>
   <ApiRow name="className" type='string'>Classes for the section.</ApiRow>
 </ApiTable>

@@ -1,14 +1,12 @@
 ---
 title: Logo blocks
 metaTitle: React Logo Cloud Sections
-description: Customer logo sections at equal visual weight, from a quiet row to logos with context.
+description: Customer marks with recent activity, industry filters and signed records.
 ---
-
-The companies that use your product. Use one color for every logo, and set each logo's height so a long name and a small symbol look equally important.
 
 ## Quiet logo row
 
-A label and one row of large logos over a single rule. Under the rule, a note names the last thing a customer signed off and glides along to sit under that customer, while the ink on the rule follows it. Pointing at or focusing a logo holds the note there. Below 1024 pixels the row becomes a grid of three columns, then two, and the chosen logo carries its own underline.
+Pair each logo with one recent outcome. Choose a company to read its update or let the row advance.
 
 <BlockPreview name="logos-quiet-row" />
 
@@ -17,12 +15,12 @@ A label and one row of large logos over a single rule. Under the rule, a note na
 | Best for | Directly under a hero. |
 | Content | Five or six logos. A label that says what the list means. |
 | Optional | The `latest` sign-offs. Pass `null` for a still row. |
-| States | Pause holds the current note until Play is pressed. Rotation also stops while hovered, focused, offscreen or in a hidden tab. It starts under its logo, and ends under it when it would run past the row. It is announced only when the visitor chooses a logo. With reduced motion it stays on the first customer until one is chosen. |
+| States | The active mark and caption change together. Visitors can pause the rotation or browse with the keyboard. |
 | Goes well with | [Centered hero with wide product preview](/docs/marketing/heroes#centered-hero-with-wide-product-preview), [Split feature spotlight](/docs/marketing/features#split-feature-spotlight) |
 
 ## Divided customer grid
 
-Two rows of large logos on flat tiles, for when your customer list helps people decide. Industry buttons above the grid keep that industry's customers in ink, mark them with a tint, and say what they sign off.
+Filter the customer grid by industry. The counts show which sectors the product already serves.
 
 <BlockPreview name="logos-divided-grid" />
 
@@ -31,12 +29,12 @@ Two rows of large logos on flat tiles, for when your customer list helps people 
 | Best for | Pages with eight or more customers to show. |
 | Content | Eight logos fill the grid. Use a multiple of four. |
 | Optional | The description and the `sectors`. Pass `null` for a still grid. |
-| States | The buttons are toggles with their counts. Tiles never move: the rest step back to an outline and a faint logo. |
+| States | Select a sector to find its customers and choose All to return to the complete grid. |
 | Goes well with | [Customer story with results](/docs/marketing/testimonials#customer-story-with-results), [Contained action panel](/docs/marketing/ctas#contained-action-panel) |
 
 ## Logos with customer context
 
-A heading across the top, then a list where a logo says who and a few words say what for. Pointing at or choosing a customer opens the page they approve beside the list, at a size you can read, with its version, a line from it, and who signed it when. The page runs past the bottom of its panel.
+Select a customer to see the document it approved, the people who signed and the work the document supports.
 
 <BlockPreview name="logos-customer-context" />
 
@@ -45,12 +43,12 @@ A heading across the top, then a list where a logo says who and a few words say 
 | Best for | Products used for several jobs. |
 | Content | Six customers. Notes under ten words, starting with the thing and not the verb. |
 | Optional | The description and each customer's `document`. Without documents the logos and notes sit in a still grid. |
-| States | The panel takes the height of the list and every page shares one cell, so nothing moves. On a phone the page opens under the chosen customer. |
+| States | A new selection changes the photograph and record. Longer lists of signers can expand in place. |
 | Goes well with | [Asymmetric feature grid](/docs/marketing/features#asymmetric-feature-grid), [Editorial quote grid](/docs/marketing/testimonials#editorial-quote-grid) |
 
 ## Logo marquee
 
-A sentence about who uses the product, set large, over two rows of large logos that run edge to edge in opposite directions. Both rows stop while the pointer or keyboard focus is inside them, and the logo under the pointer stays in ink while the rest step back.
+Two rows move in opposite directions so a long client list fits in a compact section.
 
 <BlockPreview name="logos-marquee" />
 
@@ -59,7 +57,7 @@ A sentence about who uses the product, set large, over two rows of large logos t
 | Best for | A customer strip under a hero, where the number of customers matters more than any one name. |
 | Content | One sentence with a real count, and eight to twelve logos. They are split into two rows. |
 | Optional | A link on each logo, through its `href`. |
-| States | Pause and Play control both rows. The rows also stop on hover and focus. There is no edge fade: the rows run from screen edge to screen edge. With reduced motion the logos sit still in a grid. |
+| States | A single button pauses or resumes both rows. Reduced motion keeps the marks still. |
 
 ## Usage
 

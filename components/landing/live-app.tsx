@@ -1,15 +1,19 @@
 "use client"
 
-import { useEffect, useRef, useState } from "react"
+import { useEffect, useRef, useState, useSyncExternalStore } from "react"
 
 import styles from "@/components/landing/landing.module.css"
 import { useThemeScope } from "@/components/landing/theme-scope"
+import { EXAMPLE_VIEWPORTS, SHOWCASE_PHONE } from "@/lib/examples"
 
-/** The size the example screenshots were taken at, so the app lands on its picture. */
-const WIDE = { width: 1360, height: 850 }
-const PHONE = { width: 390, height: 490 }
 /** Time for the app to draw its first frame after it loads. */
 const SETTLE_MS = 700
+
+function subscribeToLayout(onChange: () => void) {
+  const query = window.matchMedia(SHOWCASE_PHONE)
+  query.addEventListener("change", onChange)
+  return () => query.removeEventListener("change", onChange)
+}
 
 /**
  * The example itself, running inside the window. The wheel keeps scrolling the
@@ -17,7 +21,12 @@ const SETTLE_MS = 700
  */
 export function LiveApp({ href, name, onReady }: { href: string; name: string; onReady: () => void }) {
   const ref = useRef<HTMLIFrameElement>(null)
-  const [size] = useState(() => (window.matchMedia("(max-width: 767px)").matches ? PHONE : WIDE))
+  const phone = useSyncExternalStore(
+    subscribeToLayout,
+    () => window.matchMedia(SHOWCASE_PHONE).matches,
+    () => false,
+  )
+  const size = phone ? EXAMPLE_VIEWPORTS.phone : EXAMPLE_VIEWPORTS.desktop
   const { accent } = useThemeScope().state
   const [ready, setReady] = useState(false)
   const [loaded, setLoaded] = useState(0)

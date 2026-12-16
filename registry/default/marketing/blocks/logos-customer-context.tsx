@@ -2,16 +2,16 @@
 
 import * as React from "react"
 
+import { ChevronDown } from "honestui/icons"
+
 import { cn } from "@/lib/utils"
 import { LOGOS } from "@/registry/default/marketing/foundation/example-brands"
 import { LogoItem } from "@/registry/default/marketing/foundation/logo-group"
+import { ThemedImage } from "@/registry/default/marketing/foundation/media-frame"
 import { Portrait } from "@/registry/default/marketing/foundation/person"
-import {
-  MarketingContainer,
-  MarketingSection,
-} from "@/registry/default/marketing/foundation/section"
+import { MarketingContainer, MarketingSection } from "@/registry/default/marketing/foundation/section"
 import { SectionHeading } from "@/registry/default/marketing/foundation/section-heading"
-import type { MarketingLogo } from "@/registry/default/marketing/foundation/types"
+import type { MarketingImage, MarketingLogo } from "@/registry/default/marketing/foundation/types"
 import { SceneStatus } from "@/registry/default/marketing/scenes/parts"
 
 /** The document a customer approves, drawn as a page. */
@@ -21,7 +21,7 @@ interface ContextDocument {
   meta: string
   /** One sentence from the page, so it reads as a real document. */
   excerpt: string
-  /** Who signs it, in order, with when. The first three are drawn. */
+  /** Who signs it, in order, with when. The first three are shown by default. */
   approvers: { name: string; role: string; at?: string }[]
   /** The footer line once everyone has signed. */
   signed: string
@@ -30,6 +30,7 @@ interface ContextDocument {
 interface ContextCustomer {
   logo: MarketingLogo
   note: string
+  image?: MarketingImage
   document?: ContextDocument
 }
 
@@ -46,6 +47,7 @@ interface LogosCustomerContextProps {
 const DEFAULT_CUSTOMERS: ContextCustomer[] = [
   {
     logo: LOGOS.osprey,
+    image: { src: "/marketing/osprey.webp", alt: "", position: "35% 42%" },
     note: "Safety notices, approved by five depots",
     document: {
       title: "Safety notice 14: platform edge works",
@@ -64,6 +66,7 @@ const DEFAULT_CUSTOMERS: ContextCustomer[] = [
   },
   {
     logo: LOGOS.kiln,
+    image: { src: "/marketing/kiln.webp", alt: "", position: "50% 31%" },
     note: "Returns and warranty terms in 14 languages",
     document: {
       title: "Returns and warranty terms",
@@ -79,6 +82,7 @@ const DEFAULT_CUSTOMERS: ContextCustomer[] = [
   },
   {
     logo: LOGOS.fathom,
+    image: { src: "/marketing/fathom.webp", alt: "", position: "45% 47%" },
     note: "Test protocols with a named approver",
     document: {
       title: "Test protocol TP-114",
@@ -93,6 +97,7 @@ const DEFAULT_CUSTOMERS: ContextCustomer[] = [
   },
   {
     logo: LOGOS.alder,
+    image: { src: "/marketing/hotel.webp", alt: "", position: "46% 52%" },
     note: "Engagement letters, signed off the same day",
     document: {
       title: "Engagement letter: Marlow Estates",
@@ -107,6 +112,7 @@ const DEFAULT_CUSTOMERS: ContextCustomer[] = [
   },
   {
     logo: LOGOS.harrow,
+    image: { src: "/marketing/vessels.webp", alt: "", position: "42% 40%" },
     note: "One supplier code across 60 shops",
     document: {
       title: "Supplier code of conduct",
@@ -123,6 +129,7 @@ const DEFAULT_CUSTOMERS: ContextCustomer[] = [
   },
   {
     logo: LOGOS.tidewater,
+    image: { src: "/marketing/tidewater.webp", alt: "", position: "56% 60%" },
     note: "Board papers, with every version kept",
     document: {
       title: "Board paper: Q3 capital plan",
@@ -138,56 +145,35 @@ const DEFAULT_CUSTOMERS: ContextCustomer[] = [
   },
 ]
 
-function DocumentPage({
-  customer,
-  doc,
-  hidden,
-  className,
-}: {
-  customer: ContextCustomer
-  doc: ContextDocument
-  hidden: boolean
-  className?: string
-}) {
-  const shown = doc.approvers.slice(0, 3)
-  const more = doc.approvers.length - shown.length
-
+function DocumentPage({ doc }: { doc: ContextDocument }) {
+  const [expanded, setExpanded] = React.useState(false)
+  const rest = doc.approvers.length - 3
+  const listId = React.useId()
   return (
-    <div
-      aria-hidden={hidden || undefined}
-      aria-label={`${customer.logo.name}: ${doc.title}`}
-      role="group"
-      className={cn("mkt-frame flex flex-col [grid-area:1/1]", hidden ? "invisible" : "mkt-swap", className)}
-    >
-      {/* The page's own line: which version, and that it is signed. */}
-      <header className="flex items-center justify-between gap-4 border-b border-(--mkt-line) px-5 py-3.5 sm:px-8">
-        <span className="min-w-0 truncate text-[0.875rem] leading-5 text-(--mkt-ink-soft) tabular-nums">{doc.meta}</span>
-        <SceneStatus status="approved" className="text-[0.875rem]" />
+    <div className="mkt-frame relative w-full self-center rounded-[16px]">
+      <header className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-b border-(--mkt-line) px-4 py-4 sm:px-7">
+        <span className="text-sm text-(--mkt-ink-soft)">{doc.meta}</span>
+        <SceneStatus status="approved" className="text-sm" />
       </header>
 
-      <div className="px-5 pt-6 pb-6 sm:px-8 sm:pt-7 sm:pb-7">
-        <p className="m-0 text-[1.375rem] leading-[1.25] tracking-[-0.024em] text-(--mkt-ink) [font-weight:500] [text-wrap:balance] sm:text-[1.625rem]">
+      <div className="p-4 sm:p-7">
+        <p className="mkt-serif m-0 text-[clamp(1.375rem,1rem+0.91vw,1.875rem)] leading-[1.15] tracking-[-0.027em] text-balance">
           {doc.title}
         </p>
-        <p className="m-0 mt-4 max-w-[36rem] text-[1rem] leading-[1.6] text-(--mkt-ink) [text-wrap:pretty]">
-          {doc.excerpt}
-        </p>
+        <p className="m-0 mt-3 text-base leading-relaxed text-pretty">{doc.excerpt}</p>
       </div>
 
-      <div className="flex-1 bg-(--mkt-frame-inset) px-5 py-5 sm:px-8">
-        <ol className="m-0 flex list-none flex-col gap-3 p-0" aria-label="Approved by">
-          {shown.map((person) => (
-            <li key={person.name} className="flex items-center gap-3 text-[0.9375rem] leading-5">
-              <Portrait person={person} size="sm" className="bg-(--mkt-frame)" />
-              <span className="flex min-w-0 flex-1 flex-col sm:flex-row sm:gap-1.5">
-                <span className="truncate">{person.name}</span>
-                <span className="truncate text-(--mkt-ink-soft)">
-                  <span aria-hidden="true" className="max-sm:hidden">· </span>
-                  {person.role}
-                </span>
+      <div className="border-t border-(--mkt-line) bg-(--mkt-frame-inset) p-4 sm:px-7 sm:py-5">
+        <ol className="m-0 flex list-none flex-col gap-3.5 p-0" aria-label="Approved by" id={listId}>
+          {doc.approvers.slice(0, expanded ? doc.approvers.length : 3).map((person) => (
+            <li key={person.name} className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm leading-5">
+              <Portrait person={person} size="sm" className="bg-(--mkt-accent-wash)" />
+              <span className="flex min-w-[7ch] flex-1 flex-col text-pretty">
+                <span className="font-medium">{person.name}</span>
+                <span className="text-(--mkt-ink-soft)">{person.role}</span>
               </span>
               {person.at && (
-                <span className="shrink-0 text-[0.875rem] text-(--mkt-ink-soft) tabular-nums">
+                <span className="ms-auto hidden shrink-0 text-sm text-(--mkt-ink-soft) tabular-nums min-[440px]:block">
                   <span className="sr-only">Signed </span>
                   {person.at}
                 </span>
@@ -195,134 +181,118 @@ function DocumentPage({
             </li>
           ))}
         </ol>
-        <p className="mkt-meta mt-4">
-          {more > 0 ? `and ${more} more · ` : ""}
-          {doc.signed}
-        </p>
+        {rest > 0 && (
+          <button
+            type="button"
+            aria-expanded={expanded}
+            aria-controls={listId}
+            onClick={() => setExpanded((value) => !value)}
+            className="mkt-link mt-2 inline-flex min-h-10 cursor-pointer items-center gap-1.5 rounded text-sm font-medium text-(--mkt-accent-ink)"
+          >
+            {expanded ? "Show fewer" : `Show ${rest} more${rest === 1 ? " signer" : " signers"}`}
+            <ChevronDown aria-hidden="true" className={cn("size-4", expanded && "rotate-180")} />
+          </button>
+        )}
       </div>
+      <p className="m-0 border-t border-dashed border-(--mkt-line-strong) px-4 py-4 text-sm text-pretty text-(--mkt-ink-soft) sm:px-7">
+        {doc.signed}
+      </p>
     </div>
   )
 }
 
-/**
- * Each logo with a few words on what that customer uses the product for.
- * The page beside the list runs past the panel's bottom edge.
- * Pointing at or choosing a customer opens the page they approve, with the
- * people who signed it.
- */
+/** A customer list with a signed document inset into a photograph of the team's work. */
 export function LogosCustomerContext({
-  title = "What they approve with Recto",
-  description = "Choose a customer to see the page they sign off.",
+  title = "What our customers sign.",
+  description,
   customers = DEFAULT_CUSTOMERS,
   id,
   className,
 }: LogosCustomerContextProps) {
   const titleId = React.useId()
   const panelId = React.useId()
-  const withDocs = customers.filter((item) => item.document)
-  const [active, setActive] = React.useState(() => Math.max(0, customers.findIndex((item) => item.document)))
+  const [selection, setActive] = React.useState("")
+  const active =
+    customers.find(({ logo, document }) => logo.name === selection && document) ??
+    customers.find((item) => item.document)
 
-  // Customers without a document keep the still layout: logo above note.
-  if (withDocs.length === 0) {
-    return (
-      <MarketingSection aria-labelledby={titleId} id={id} className={className}>
-        <MarketingContainer>
-          <SectionHeading titleId={titleId} title={title} description={description} />
-          <ul className="m-0 mt-(--mkt-head-gap) grid list-none gap-x-(--mkt-column-gap) gap-y-10 p-0 sm:grid-cols-2 lg:grid-cols-3">
-            {customers.map(({ logo, note }) => (
-              <li key={logo.name}>
-                <div className="flex h-8 items-center">
-                  <LogoItem logo={logo} />
-                </div>
-                <p className="mkt-body mt-4 max-w-[20rem]">{note}</p>
-              </li>
-            ))}
-          </ul>
-        </MarketingContainer>
-      </MarketingSection>
-    )
-  }
+  if (!customers.length) return null
 
   return (
     <MarketingSection aria-labelledby={titleId} id={id} className={className}>
       <MarketingContainer>
-        <SectionHeading titleId={titleId} title={title} description={description} />
-
-        <div className="mt-(--mkt-head-gap) grid gap-x-(--mkt-column-gap) gap-y-10 lg:grid-cols-12 lg:items-stretch">
-          <ul className="m-0 flex list-none flex-col gap-1 p-0 lg:col-span-5 lg:-ms-4" aria-label="Customers">
-            {customers.map((customer, index) => {
-              const on = index === active
-              const has = Boolean(customer.document)
-              return (
-                <li key={customer.logo.name}>
+        <SectionHeading titleId={titleId} title={title} description={description} align="center" />
+        <ul
+          className={cn(
+            "m-0 mt-8 grid list-none grid-cols-2 gap-1.5 p-0 sm:grid-cols-3",
+            active ? "lg:flex" : "gap-8"
+          )}
+          aria-label="Customers"
+        >
+          {customers.map((customer) => {
+            const { logo, document, note } = customer
+            const selected = customer === active
+            return (
+              <li key={logo.name} className="min-w-0 flex-1">
+                {document ? (
                   <button
                     type="button"
-                    disabled={!has}
-                    aria-pressed={on}
+                    aria-pressed={selected}
+                    aria-label={logo.name}
                     aria-controls={panelId}
-                    onPointerEnter={() => has && setActive(index)}
-                    onFocus={() => has && setActive(index)}
-                    onClick={() => has && setActive(index)}
+                    onClick={() => setActive(logo.name)}
                     className={cn(
-                      "group/row flex w-full cursor-pointer flex-col items-start gap-2 rounded-(--mkt-radius-frame) border-0 px-4 py-4 text-start outline-none focus-visible:[outline:var(--hui-focus-ring)] disabled:cursor-default sm:flex-row sm:items-center sm:gap-6",
-                      "motion-safe:transition-colors motion-safe:duration-300 motion-safe:ease-(--mkt-ease)",
-                      on ? "bg-(--mkt-wash)" : "bg-transparent"
+                      "flex min-h-14 w-full cursor-pointer items-center justify-center rounded-[14px] border border-transparent py-3 focus-visible:[outline:var(--hui-focus-ring)] sm:min-h-17 motion-safe:transition-colors",
+                      selected ? "border-(--mkt-line) bg-(--mkt-wash)" : "hover:bg-(--mkt-wash)"
                     )}
                   >
-                    <span className="flex h-8 w-44 shrink-0 items-center">
-                      <LogoItem
-                        logo={customer.logo}
-                        className={cn(
-                          "sm:[zoom:1.12] motion-safe:transition-colors motion-safe:duration-300 motion-safe:ease-(--mkt-ease)",
-                          on ? "text-(--mkt-ink)" : "text-(--mkt-ink-soft) group-hover/row:text-(--mkt-ink)"
-                        )}
-                      />
-                    </span>
-                    <span
+                    <LogoItem
+                      logo={{ ...logo, href: undefined }}
                       className={cn(
-                        "text-[0.9375rem] leading-6 text-pretty motion-safe:transition-colors motion-safe:duration-300 motion-safe:ease-(--mkt-ease)",
-                        on ? "text-(--mkt-ink)" : "text-(--mkt-ink-soft)"
+                        "max-[400px]:[zoom:0.8] sm:[zoom:1.08] motion-safe:transition-colors",
+                        !selected && "text-(--mkt-ink-soft)"
                       )}
-                    >
-                      {customer.note}
-                    </span>
+                    />
                   </button>
-                  {/* On a phone the page opens under the customer, not far below the list. */}
-                  {on && customer.document && (
-                    <div className="mt-1 mb-3 grid rounded-(--mkt-radius-panel) bg-(--mkt-accent-wash) p-2 lg:hidden">
-                      <DocumentPage customer={customer} doc={customer.document} hidden={false} />
-                    </div>
-                  )}
-                </li>
-              )
-            })}
-          </ul>
-
-          {/*
-            The page sits in a flat panel and runs past its bottom edge, so it
-            reads as a page in the product, not a card.
-          */}
+                ) : (
+                  <div className="flex flex-col items-center px-1 text-center">
+                    <LogoItem logo={logo} className="h-10 max-[400px]:[zoom:0.8] sm:[zoom:1.08]" />
+                    <p className="mkt-body mt-3 max-w-[18rem]">{note}</p>
+                  </div>
+                )}
+              </li>
+            )
+          })}
+        </ul>
+        {active?.document && (
           <div
+            className="relative isolate mt-5 overflow-hidden rounded-[24px] bg-[#1a2333]"
             id={panelId}
             aria-live="polite"
-            className="relative hidden overflow-hidden rounded-(--mkt-radius-panel) bg-(--mkt-accent-wash) lg:col-span-7 lg:block lg:min-h-[31rem]"
           >
-            <div className="absolute inset-x-10 top-10 -bottom-4 grid">
-              {/* Every page shares one cell, so switching never moves the layout. */}
-              {customers.map((customer, index) =>
-                customer.document ? (
-                  <DocumentPage
-                    key={customer.logo.name}
-                    customer={customer}
-                    doc={customer.document}
-                    hidden={index !== active}
-                    className="h-full"
-                  />
-                ) : null
-              )}
+            {active.image && (
+              <ThemedImage
+                key={active.logo.name}
+                image={active.image}
+                className="mkt-swap -z-2 h-[23rem] [mask-image:linear-gradient(#000_75%,transparent)] sm:h-[28rem] lg:h-full lg:[mask-image:none]"
+              />
+            )}
+            <div
+              aria-hidden="true"
+              className="absolute inset-0 -z-1 bg-linear-to-b from-black/85 via-black/15 via-30% to-transparent lg:bg-linear-to-t lg:from-black/85 lg:via-black/20 lg:to-transparent"
+            />
+            <div className="grid min-h-[30rem] grid-cols-1 gap-6 p-3 sm:p-7 lg:grid-cols-[1.1fr_1fr] lg:gap-12 lg:p-12">
+              <p
+                key={active.note}
+                className="mkt-swap mt-3 mb-32 max-w-[19ch] self-end px-2 text-[clamp(1.625rem,1.2rem+1.85vw,2.875rem)] leading-[1.11] font-medium tracking-[-0.032em] text-balance text-white lg:mb-1 lg:px-0"
+              >
+                <span className="sr-only">{active.logo.name}. </span>
+                {active.note}
+              </p>
+              <DocumentPage key={active.logo.name} doc={active.document} />
             </div>
           </div>
-        </div>
+        )}
       </MarketingContainer>
     </MarketingSection>
   )

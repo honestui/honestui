@@ -1,7 +1,7 @@
 "use client"
 
 import * as React from "react"
-import { Check as CheckIcon, Copy as CopyIcon } from "honestui/icons"
+import { ArrowUpRight, Check as CheckIcon, Copy as CopyIcon } from "honestui/icons"
 
 import { cn } from "@/lib/utils"
 
@@ -11,18 +11,12 @@ import {
   type Surface,
 } from "@/registry/default/marketing/foundation/section"
 import { MarketingHeading } from "@/registry/default/marketing/foundation/section-heading"
+import {
+  FERROW_CLOCK,
+  useStudioClock,
+  type StudioClock,
+} from "@/registry/default/marketing/foundation/studio-clock"
 import type { MarketingLinkGroup } from "@/registry/default/marketing/foundation/types"
-
-interface StudioClock {
-  city: string
-  /** An IANA time zone, such as "Europe/Lisbon". */
-  timeZone: string
-  /** Opening hours, as whole hours on a 24-hour clock. */
-  opens: number
-  closes: number
-  /** Days the studio is open, 0 for Sunday to 6 for Saturday. */
-  days?: number[]
-}
 
 interface FooterStudioProps {
   title?: React.ReactNode
@@ -32,7 +26,7 @@ interface FooterStudioProps {
   linkGroups?: MarketingLinkGroup[]
   /** Set large across the bottom. Pass null to leave it out. */
   wordmark?: string | null
-  /** The wordmark's width in ems. Lower it until the word meets both edges. */
+  /** An optional optical width in ems. Without it, the word fits its container. */
   wordmarkWidth?: number
   legal?: React.ReactNode
   /** The studio's own time, and whether someone is there to answer. Pass null to leave it out. */
@@ -69,27 +63,19 @@ const DEFAULT_GROUPS: MarketingLinkGroup[] = [
   },
 ]
 
-const DEFAULT_CLOCK: StudioClock = {
-  city: "Porto",
-  timeZone: "Europe/Lisbon",
-  opens: 9,
-  closes: 18,
-  days: [1, 2, 3, 4, 5],
-}
-
 /**
  * The invitation is the footer. The email copies with one press, and the
  * studio's own clock says whether anyone is in.
  */
 export function FooterStudio({
-  title = "Tell us about the place.",
+  title = "Have a place in mind?",
   email = "hello@ferrow.example",
   details = DEFAULT_DETAILS,
   linkGroups = DEFAULT_GROUPS,
   wordmark = "Ferrow",
-  wordmarkWidth = 2.803,
+  wordmarkWidth,
   legal = "© 2026 Ferrow",
-  clock = DEFAULT_CLOCK,
+  clock = FERROW_CLOCK,
   surface = "inverse",
   id,
   className,
@@ -100,21 +86,27 @@ export function FooterStudio({
       surface={surface}
       id={id}
       className={className}
-      style={{ paddingTop: "clamp(4.5rem, 3rem + 5vw, 8rem)", paddingBottom: 0 }}
+      style={{ paddingTop: "clamp(3rem, 5.8vw, 6rem)", paddingBottom: 0 }}
     >
       <MarketingContainer>
-        <MarketingHeading size="hero" className="-ms-[0.04em] max-w-[12em] [overflow-wrap:anywhere]">
-          {title}
-        </MarketingHeading>
-        {email && <StudioEmail email={email} />}
-
-        <div className="mt-[clamp(4rem,2rem+7vw,9rem)] grid grid-cols-2 gap-x-(--mkt-column-gap) gap-y-10 lg:grid-cols-12">
-          <div className="col-span-2 flex flex-wrap gap-x-14 gap-y-8 lg:col-span-8">
-            {clock && <StudioTime clock={clock} />}
+        <div className="flex flex-wrap items-center justify-between gap-x-10 gap-y-6">
+          <div className="min-w-0">
+            <MarketingHeading
+              size="hero"
+              className="-ms-[0.035em] text-[clamp(3rem,5.6vw,5.25rem)] leading-[1.02] tracking-[-0.033em] [overflow-wrap:anywhere]"
+            >
+              {title}
+            </MarketingHeading>
+            {email && <StudioEmail email={email} />}
+          </div>
+          {clock && <StudioTime clock={clock} />}
+        </div>
+        <div className="mt-[clamp(2rem,4vw,4.25rem)] grid grid-cols-2 gap-x-(--mkt-column-gap) gap-y-8 border-t border-(--mkt-line-strong) pt-7 md:grid-cols-[minmax(0,1.75fr)_1fr_1fr_auto] lg:grid-cols-12">
+          <div className="col-span-2 flex flex-wrap gap-x-10 gap-y-6 md:col-span-1 lg:col-span-6">
             {details.map((detail) => (
               <div key={detail.label}>
                 <p className="mkt-meta">{detail.label}</p>
-                <address className="mt-3 text-[1rem] leading-6 not-italic">
+                <address className="mt-3 text-[0.9375rem] leading-6 not-italic">
                   {detail.lines.map((line) => (
                     <span key={line} className="block">
                       {line}
@@ -132,8 +124,10 @@ export function FooterStudio({
                   <li key={link.label}>
                     <a
                       href={link.href}
+                      target={link.external ? "_blank" : undefined}
+                      rel={link.external ? "noreferrer" : undefined}
                       data-touch=""
-                      className="mkt-link inline-block py-1 text-[1rem] leading-6 pointer-coarse:py-2.5"
+                      className="mkt-link inline-block py-1 text-[0.9375rem] leading-6 pointer-coarse:py-2.5"
                     >
                       {link.label}
                     </a>
@@ -142,26 +136,9 @@ export function FooterStudio({
               </ul>
             </nav>
           ))}
+          <p className="mkt-meta col-span-2 md:col-span-1 md:text-end lg:col-span-2">{legal}</p>
         </div>
-
-        <div className="mt-10 border-t border-(--mkt-line-strong) py-5">
-          <p className="mkt-meta">{legal}</p>
-        </div>
-
-        {wordmark && (
-          <div aria-hidden="true" className="@container mt-4 overflow-clip pb-(--mkt-gutter)">
-            {/* The line ends at the baseline, with room below it only for letters that descend. */}
-            <p
-              className={cn(
-                "m-0 -ms-[0.086em] text-[calc(100cqw/var(--wordmark-width))] leading-[0.75] tracking-[-0.065em] whitespace-nowrap text-(--mkt-ink) [font-weight:500] select-none",
-                /[gjpqyQ]/.test(wordmark) && "pb-[0.22em]"
-              )}
-              style={{ "--wordmark-width": wordmarkWidth } as React.CSSProperties}
-            >
-              {wordmark}
-            </p>
-          </div>
-        )}
+        {wordmark && <Wordmark text={wordmark} width={wordmarkWidth} />}
       </MarketingContainer>
     </MarketingSection>
   )
@@ -180,17 +157,23 @@ function StudioEmail({ email }: { email: string }) {
   }, [copied])
 
   return (
-    <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2">
+    <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2">
       <a
         ref={address}
         href={`mailto:${email}`}
-        className="mkt-link inline-block py-2 text-(length:--mkt-size-quote) leading-[1.2] tracking-[-0.03em] [overflow-wrap:anywhere]"
+        className="mkt-link group/mail inline-flex min-w-0 items-center gap-2 py-2 text-[clamp(1.2rem,2vw,2rem)] leading-[1.2] tracking-[-0.015em] [overflow-wrap:anywhere]"
         data-underline=""
       >
-        {email}
+        <span>{email}</span>
+        <ArrowUpRight
+          aria-hidden="true"
+          className="size-[0.9em] shrink-0 motion-safe:transition-transform group-hover/mail:translate-x-0.5 group-hover/mail:-translate-y-0.5"
+        />
       </a>
       <button
         type="button"
+        aria-label={copied ? "Copied" : "Copy address"}
+        title={copied ? "Copied" : "Copy address"}
         onClick={async () => {
           try {
             await navigator.clipboard.writeText(email)
@@ -209,7 +192,7 @@ function StudioEmail({ email }: { email: string }) {
           }
         }}
         className={cn(
-          "inline-flex h-9 cursor-pointer items-center gap-2 rounded-full border-0 px-3.5 text-[0.875rem] leading-5 outline-offset-2 focus-visible:[outline:var(--hui-focus-ring)] motion-safe:transition-colors motion-safe:duration-200 motion-safe:ease-(--mkt-ease) pointer-coarse:h-11",
+          "inline-flex size-10 cursor-pointer items-center justify-center gap-2 rounded-full border-0 sm:w-auto sm:px-3.5 text-[0.875rem] leading-5 outline-offset-2 focus-visible:[outline:var(--hui-focus-ring)] motion-safe:transition-colors motion-safe:duration-200 motion-safe:ease-(--mkt-ease) pointer-coarse:h-11",
           copied
             ? "bg-(--mkt-accent) text-(--hui-color-foreground-accent-emphasis)"
             : "bg-(--mkt-line) text-(--mkt-ink) hover:bg-(--mkt-line-strong)"
@@ -220,57 +203,100 @@ function StudioEmail({ email }: { email: string }) {
         ) : (
           <CopyIcon aria-hidden="true" className="size-4" strokeWidth={1.5} />
         )}
-        <span aria-live="polite">{copied ? "Copied" : "Copy address"}</span>
+        <span aria-live="polite" className="max-sm:sr-only">
+          {copied ? "Copied" : "Copy address"}
+        </span>
       </button>
-      {manual && <span role="status" className="mkt-meta">Copy the selected address manually.</span>}
+      {manual && (
+        <span role="status" className="mkt-meta">
+          Copy the selected address manually.
+        </span>
+      )}
     </div>
   )
 }
 
-/** The current minute, which the server does not know. */
-const minuteClock = {
-  subscribe(onChange: () => void) {
-    const timer = window.setInterval(onChange, 15_000)
-    return () => window.clearInterval(timer)
-  },
-  get: () => Math.floor(Date.now() / 60_000),
+/** The dial and label both read the same minute in the studio's time zone. */
+function StudioTime({ clock }: { clock: StudioClock }) {
+  const local = useStudioClock(clock)
+  return (
+    <div className="flex items-center gap-4 sm:gap-6">
+      <svg
+        viewBox="0 0 100 100"
+        className="size-20 shrink-0 sm:size-[clamp(6rem,9vw,9.5rem)]"
+        aria-hidden="true"
+        fill="none"
+      >
+        <circle cx="50" cy="50" r="50" fill="#ff613b" />
+        <g stroke="#241307">
+          {Array.from({ length: 60 }, (_, index) => (
+            <path
+              key={index}
+              d={index % 5 === 0 ? "M50 4v9" : "M50 4v3"}
+              strokeWidth={index % 5 === 0 ? 2.25 : 0.7}
+              transform={`rotate(${index * 6} 50 50)`}
+            />
+          ))}
+          {local && (
+            <>
+              <path
+                d="M50 54V25"
+                strokeWidth="5"
+                transform={`rotate(${local.hour * 30 + local.minute / 2} 50 50)`}
+              />
+              <path d="M50 55V13" strokeWidth="3" transform={`rotate(${local.minute * 6} 50 50)`} />
+            </>
+          )}
+        </g>
+        <circle cx="50" cy="50" r="2.3" fill="#fff4e5" />
+      </svg>
+      <div className="min-w-0">
+        <p className="mkt-meta">{clock.city}</p>
+        <p className="my-1 text-[clamp(1.6rem,3vw,3rem)] leading-none tracking-[-0.045em] tabular-nums">
+          {local ? <time dateTime={local.time}>{local.time}</time> : "––:––"}
+        </p>
+        <p className="mkt-meta">{local?.status ?? "\u00a0"}</p>
+      </div>
+    </div>
+  )
 }
 
-/** The time where the studio is, read once a minute. Blank until the page runs in a browser. */
-function StudioTime({ clock }: { clock: StudioClock }) {
-  const minute = React.useSyncExternalStore(minuteClock.subscribe, minuteClock.get, () => null)
-  const now = minute === null ? null : new Date(minute * 60_000)
-
-  let time = "--:--"
-  let state = "\u00a0"
-  if (now) {
-    const parts = new Intl.DateTimeFormat("en-GB", {
-      timeZone: clock.timeZone,
-      hour: "2-digit",
-      minute: "2-digit",
-      weekday: "short",
-      hourCycle: "h23",
-    }).formatToParts(now)
-    const get = (type: string) => parts.find((part) => part.type === type)?.value ?? ""
-    const hour = Number(get("hour"))
-    const day = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].indexOf(get("weekday"))
-    const workday = (clock.days ?? [0, 1, 2, 3, 4, 5, 6]).includes(day)
-    const open = workday && hour >= clock.opens && hour < clock.closes
-    time = `${get("hour")}:${get("minute")}`
-    state = open
-      ? `In the studio until ${String(clock.closes).padStart(2, "0")}:00`
-      : `Closed. We read mail from ${String(clock.opens).padStart(2, "0")}:00`
-  }
+/** Measure the same face at a constant size so a font swap can never trigger a resize loop. */
+function Wordmark({ text, width }: { text: string; width?: number }) {
+  const sample = React.useRef<HTMLSpanElement>(null)
+  const mark = React.useRef<HTMLSpanElement>(null)
+  const manual = width && width > 0 ? width : undefined
+  React.useLayoutEffect(() => {
+    const source = sample.current
+    const target = mark.current
+    if (!source || !target || manual) return
+    const fit = () => {
+      if (source.offsetWidth)
+        target.style.setProperty("--wordmark-width", String(source.offsetWidth / 100 + 0.06))
+    }
+    fit()
+    const observer = new ResizeObserver(fit)
+    observer.observe(source)
+    return () => observer.disconnect()
+  }, [manual, text])
 
   return (
-    <div>
-      <p className="mkt-meta">Now in {clock.city}</p>
-      <p className="m-0 mt-2 text-[0.9375rem] leading-6">
-        <span className="block text-(length:--mkt-size-title) leading-[1.3] tracking-[-0.019em] tabular-nums">
-          {time}
+    <div
+      aria-hidden="true"
+      className="@container relative mt-[clamp(2rem,4.5vw,5rem)] overflow-clip pb-(--mkt-gutter) text-[#ff613b] leading-[0.88] tracking-[-0.045em] whitespace-nowrap [font-weight:570]"
+    >
+      {!manual && (
+        <span ref={sample} className="invisible absolute block w-max text-[100px] tracking-[-0.045em]">
+          {text}
         </span>
-        <span className="block text-(--mkt-ink-soft)">{state}</span>
-      </p>
+      )}
+      <span
+        ref={mark}
+        className="-ms-[0.035em] block text-[calc(100cqw/var(--wordmark-width))] leading-[0.88] tracking-[-0.045em]"
+        style={{ "--wordmark-width": manual ?? 3 } as React.CSSProperties}
+      >
+        {text}
+      </span>
     </div>
   )
 }

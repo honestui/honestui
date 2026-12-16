@@ -1,8 +1,5 @@
 import * as React from "react"
-import {
-  ArrowRight as ArrowRightIcon,
-  ArrowUpRight as ArrowUpRightIcon,
-} from "honestui/icons"
+import { ArrowRight as ArrowRightIcon, ArrowUpRight as ArrowUpRightIcon } from "honestui/icons"
 
 import { cn } from "@/lib/utils"
 import { Button } from "@/registry/default/ui/button"
@@ -22,13 +19,7 @@ const externalProps = (link: MarketingLink) =>
  * One primary action and, at most, one or two others. On a phone the group
  * wraps instead of shrinking, so labels are never cut.
  */
-function ActionGroup({
-  actions,
-  size = "lg",
-  align = "start",
-  className,
-  ...props
-}: ActionGroupProps) {
+function ActionGroup({ actions, size = "lg", align = "start", className, ...props }: ActionGroupProps) {
   return (
     <div
       data-slot="action-group"
@@ -45,11 +36,26 @@ function ActionGroup({
           key={action.label}
           variant={action.variant ?? (index === 0 ? "default" : "outline")}
           size={size}
-          className={cn(size === "lg" && "[font-size:0.9375rem]")}
+          className={cn(
+            "group/action max-w-full gap-2 whitespace-normal [&_svg]:[stroke-width:1.75]",
+            size === "lg" && "min-h-11 px-4 [font-size:0.9375rem] sm:min-h-12 sm:px-5"
+          )}
           render={<a href={action.href} {...externalProps(action)} />}
         >
           {action.label}
-          {action.external && <span className="sr-only"> (opens in a new tab)</span>}
+          {action.external ? (
+            <>
+              <span className="sr-only"> (opens in a new tab)</span>
+              <ArrowUpRightIcon aria-hidden="true" className="size-4" />
+            </>
+          ) : (
+            index === 0 && (
+              <ArrowRightIcon
+                aria-hidden="true"
+                className="size-4 motion-safe:transition-transform motion-safe:duration-200 motion-safe:group-hover/action:translate-x-0.5 rtl:rotate-180 rtl:motion-safe:group-hover/action:-translate-x-0.5"
+              />
+            )
+          )}
         </Button>
       ))}
     </div>

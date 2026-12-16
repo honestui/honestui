@@ -2,16 +2,14 @@
 
 import * as React from "react"
 
+import { ThemedImage } from "@/registry/default/marketing/foundation/media-frame"
 import { cn } from "@/lib/utils"
 import {
   MarketingForm,
   type FormStatus,
   type MarketingField,
 } from "@/registry/default/marketing/foundation/marketing-form"
-import {
-  MarketingContainer,
-  MarketingSection,
-} from "@/registry/default/marketing/foundation/section"
+import { MarketingContainer, MarketingSection } from "@/registry/default/marketing/foundation/section"
 import { MarketingHeading } from "@/registry/default/marketing/foundation/section-heading"
 
 interface ContactStudioInquiryProps {
@@ -53,7 +51,7 @@ const DEFAULT_NOTES = [
   },
 ]
 
-const DEFAULT_FIELDS: MarketingField[] = [
+export const STUDIO_FIELDS: MarketingField[] = [
   {
     name: "service",
     label: "What do you need?",
@@ -63,13 +61,14 @@ const DEFAULT_FIELDS: MarketingField[] = [
   },
   {
     name: "scope",
-    label: "Roughly what budget?",
+    label: "What’s your budget?",
     type: "choice",
     options: ["Under €20k", "€20k to €60k", "Over €60k", "Help us decide"],
   },
   {
     name: "project",
     label: "Tell us about the place",
+    placeholder: "Where is it? Who visits? What would you like to change?",
     type: "textarea",
     rows: 5,
     required: true,
@@ -127,39 +126,49 @@ const read = (form: HTMLFormElement): Answers => {
  * sent the letter is marked as received.
  */
 export function ContactStudioInquiry({
-  title = "Start with the place.",
-  description = "A few lines are enough. We read every inquiry and say so when we are not the right studio.",
+  title = "Write to the studio.",
+  description = "Tell us about the place you have in mind. Inês or Rui will write back within three days.",
   notes = DEFAULT_NOTES,
-  fields = DEFAULT_FIELDS,
+  fields = STUDIO_FIELDS,
   letterTo = "Inês and Rui",
   submitLabel = "Send inquiry",
   note,
-  success = {
-    title: "Thank you. It is on our desk.",
-    description: "Inês or Rui will write back within three days, with questions or a time to talk.",
-  },
   onSubmit,
+  success = onSubmit
+    ? {
+        title: "Thank you. It is on our desk.",
+        description: "Inês or Rui will write back within three days, with questions or a time to talk.",
+      }
+    : {
+        title: "Your letter is ready.",
+        description: "This is a preview. The studio hasn’t received your letter.",
+      },
   initialStatus,
   id,
   className,
 }: ContactStudioInquiryProps) {
   const titleId = React.useId()
   const formRef = React.useRef<HTMLDivElement>(null)
-  const [answers, setAnswers] = React.useState<Answers>({})
-  const [received, setReceived] = React.useState<string | null>(
-    initialStatus === "success" ? "today" : null
+  const initialAnswers = React.useMemo(
+    () =>
+      Object.fromEntries(
+        fields.filter((field) => field.defaultValue).map((field) => [field.name, field.defaultValue!])
+      ),
+    [fields]
   )
+  const [answers, setAnswers] = React.useState<Answers>(initialAnswers)
+  const [received, setReceived] = React.useState<string | null>(initialStatus === "success" ? "today" : null)
 
   React.useEffect(() => {
     const node = formRef.current
     if (!node) return
     const clear = () => {
-      setAnswers({})
+      setAnswers(initialAnswers)
       setReceived(null)
     }
     node.addEventListener("reset", clear, true)
     return () => node.removeEventListener("reset", clear, true)
-  }, [])
+  }, [initialAnswers])
 
   const update = (event: React.FormEvent<HTMLDivElement>) => {
     const form = (event.target as HTMLInputElement).form
@@ -174,25 +183,29 @@ export function ContactStudioInquiry({
   return (
     <MarketingSection aria-labelledby={titleId} id={id} className={className}>
       <MarketingContainer>
-        <MarketingHeading size="hero" id={titleId} className="-ms-[0.04em] max-w-[12em]">
+        <MarketingHeading
+          size="hero"
+          id={titleId}
+          className="-ms-[0.035em] text-[clamp(3rem,5.6vw,5.25rem)] leading-[1.035] tracking-[-0.033em]"
+        >
           {title}
         </MarketingHeading>
-        {description && <p className="mkt-lead mt-6 max-w-[34rem]">{description}</p>}
-        <div className="mt-[clamp(2.75rem,1.75rem+4vw,5.5rem)] grid gap-x-(--mkt-column-gap) gap-y-14 lg:grid-cols-12">
+        {description && <p className="mkt-lead mt-4 max-w-[34rem]">{description}</p>}
+        <div className="mt-(--mkt-head-gap) grid gap-x-(--mkt-column-gap) gap-y-9 lg:grid-cols-12">
           <div
             ref={formRef}
             onChange={update}
             onInput={update}
-            className="[--hui-control-height-lg:3rem] lg:order-2 lg:col-span-6 lg:col-start-7"
+            className="min-w-0 [--hui-control-height-lg:2.75rem] lg:order-2 lg:col-span-6 lg:col-start-7"
           >
             <MarketingForm
               fields={fields}
               submitLabel={submitLabel}
-              note={note}
+              note={note ?? (!onSubmit ? "Preview only. Your details stay on this page." : undefined)}
               success={success}
               onSubmit={send}
               initialStatus={initialStatus}
-              className="[&_form]:gap-y-8 [&_label:has(input[type=radio])]:min-h-12"
+              className="[--mkt-accent-ink:#a82c12] [--mkt-accent-wash:#ffe4d9] dark:[--mkt-accent-ink:#ffa68b] dark:[--mkt-accent-wash:#42241b] [&_form]:gap-y-6 [&_label:has(input[type=radio])]:rounded-full"
             />
           </div>
 
@@ -204,9 +217,7 @@ export function ContactStudioInquiry({
                   <Letter
                     to={letterTo}
                     fields={fields}
-                    answers={
-                      received && Object.keys(answers).length === 0 ? SAMPLE_ANSWERS : answers
-                    }
+                    answers={received && Object.keys(answers).length === 0 ? SAMPLE_ANSWERS : answers}
                     received={received}
                   />
                 </div>
@@ -214,16 +225,14 @@ export function ContactStudioInquiry({
               {notes.length > 0 && (
                 <dl
                   className={cn(
-                    "order-last m-0 grid grid-cols-2 gap-x-8 gap-y-6 sm:grid-cols-3 lg:order-none",
-                    letterTo && "lg:mt-10"
+                    "order-last m-0 grid gap-y-3 border-t border-(--mkt-line) pt-4 lg:order-none",
+                    letterTo && "lg:mt-7"
                   )}
                 >
                   {notes.map((item) => (
-                    <div key={item.label} className="min-w-0">
+                    <div key={item.label} className="flex min-w-0 flex-wrap justify-between gap-x-4 gap-y-1">
                       <dt className="mkt-meta">{item.label}</dt>
-                      <dd className="m-0 mt-1.5 text-[1rem] leading-6 tracking-[-0.011em] text-(--mkt-ink)">
-                        {item.text}
-                      </dd>
+                      <dd className="m-0 text-sm leading-5 text-(--mkt-ink)">{item.text}</dd>
                     </div>
                   ))}
                 </dl>
@@ -241,8 +250,8 @@ function Blank({ children, wide }: { children: React.ReactNode; wide?: boolean }
   return (
     <span
       className={cn(
-        "rounded-(--hui-radius-1) bg-[color-mix(in_oklch,var(--mkt-ink)_7%,transparent)] px-1.5 text-(--mkt-ink-soft) [box-decoration-break:clone]",
-        wide && "inline-block min-w-[8em]"
+        "text-(--mkt-ink-soft) italic underline decoration-(--mkt-line-strong) underline-offset-[0.2em]",
+        wide && "inline-block max-w-full"
       )}
     >
       {children}
@@ -250,25 +259,15 @@ function Blank({ children, wide }: { children: React.ReactNode; wide?: boolean }
   )
 }
 
-/** The inquiry as the studio will read it, written out from the answers. */
 /** The words of the letter, written out from the answers. */
-function LetterBody({
-  to,
-  fields,
-  answers,
-}: {
-  to: string
-  fields: MarketingField[]
-  answers: Answers
-}) {
+function LetterBody({ to, fields, answers }: { to: string; fields: MarketingField[]; answers: Answers }) {
   const service = answers.service
   const scope = answers.scope
   const place = answers.project
   const name = answers.name
   // Any other fields a studio adds are listed plainly under the letter.
   const others = fields.filter(
-    (field) =>
-      !["service", "scope", "project", "name", "email"].includes(field.name) && answers[field.name]
+    (field) => !["service", "scope", "project", "name", "email"].includes(field.name) && answers[field.name]
   )
 
   return (
@@ -278,19 +277,15 @@ function LetterBody({
         We are looking for{" "}
         {service ? (
           <span className="[font-weight:500]">
-            {service === "Not sure yet"
-              ? "help, though we are not sure what kind yet"
-              : service.toLowerCase()}
+            {service === "Not sure yet" ? "help, though we are not sure what kind yet" : service.toLowerCase()}
           </span>
         ) : (
-          <Blank>what you need</Blank>
+          <Blank>your service</Blank>
         )}
         {scope && scope !== "Help us decide" ? (
           <>
             , with a budget of{" "}
-            <span className="[font-weight:500]">
-              {scope.replace("Under", "under").replace("Over", "over")}
-            </span>
+            <span className="[font-weight:500]">{scope.replace("Under", "under").replace("Over", "over")}</span>
             .
           </>
         ) : scope === "Help us decide" ? (
@@ -299,14 +294,14 @@ function LetterBody({
           "."
         )}
       </p>
-      <p className="m-0 mt-5 line-clamp-4 whitespace-pre-line [text-wrap:pretty]">
+      <p className="m-0 mt-5 max-h-[9em] min-w-0 overflow-auto whitespace-pre-line [overflow-wrap:anywhere] [text-wrap:pretty]">
         {place ? place : <Blank wide>Where it is, who comes, and what should change.</Blank>}
       </p>
       <p className="m-0 mt-8 text-(--mkt-ink-soft)">With thanks,</p>
       <p className="m-0">
         {name ? <span className="[font-weight:500]">{name}</span> : <Blank>Your name</Blank>}
         {answers.email && (
-          <span className="block truncate text-[0.9375rem] leading-6 text-(--mkt-ink-soft)">
+          <span className="block text-[0.9375rem] [overflow-wrap:anywhere] leading-6 text-(--mkt-ink-soft)">
             {answers.email}
           </span>
         )}
@@ -333,26 +328,40 @@ function Letter({
 }) {
   return (
     <figure className="m-0">
-      <figcaption className="mkt-meta mb-4">
+      <figcaption className="mkt-meta sr-only">
         {received ? "Your inquiry, as it arrived" : "Your inquiry, as we will read it"}
       </figcaption>
       <div
         className={cn(
-          "relative grid overflow-hidden rounded-(--mkt-radius-panel) bg-(--mkt-wash) p-7 text-[1.125rem] leading-[1.6] tracking-[-0.014em] text-(--mkt-ink) sm:p-10 lg:text-[1.25rem]",
+          "mkt-serif relative grid min-w-0 overflow-hidden rounded-[3px] bg-[#f7f2e8] px-6 pt-8 pb-7 text-[1.125rem] leading-[1.5] tracking-[-0.012em] text-(--mkt-ink) shadow-[0_0_0_1px_#4d270c1a,0_5px_15px_-7px_#4d270c26] [overflow-wrap:anywhere] sm:p-9 sm:text-[1.3125rem] dark:bg-[#28251f]",
           "motion-safe:transition-[transform,background-color] motion-safe:duration-500 motion-safe:ease-(--mkt-ease)",
-          received &&
-            "bg-(--mkt-frame) shadow-(--mkt-frame-shadow) motion-safe:-rotate-1"
+          received && "shadow-(--mkt-frame-shadow) motion-safe:-rotate-1"
         )}
       >
+        <div
+          aria-hidden="true"
+          className="mb-6 flex min-h-16 items-start justify-between gap-4 border-b border-(--mkt-line-strong) pb-4"
+        >
+          <span className="max-w-[60%] font-(family-name:--hui-font-body) text-xs leading-5 tracking-[0.08em] text-(--mkt-ink-soft) uppercase">
+            Project inquiry
+          </span>
+          {!received && (
+            <span className="relative me-1 block h-[4.5rem] w-15 shrink-0 rotate-[6deg] border-[3px] border-dotted border-[#f8f2e8] bg-[#9e745b] p-1 shadow-xs">
+              <span className="relative block size-full border-2 border-[#f8f2e8]">
+                <ThemedImage image={{ src: "/marketing/museum.webp", alt: "" }} />
+              </span>
+            </span>
+          )}
+        </div>
         {/*
          * A filled-in sample sits unseen under the live letter, so the card is
          * as tall as a finished letter from the start and typing never moves
          * the page.
          */}
-        <div aria-hidden="true" className="invisible [grid-area:1/1]">
+        <div aria-hidden="true" className="invisible min-w-0 [grid-area:2/1]">
           <LetterBody to={to} fields={fields} answers={LONGEST_ANSWERS} />
         </div>
-        <div className="[grid-area:1/1]">
+        <div className="min-w-0 [grid-area:2/1]">
           <LetterBody to={to} fields={fields} answers={answers} />
         </div>
 
@@ -360,7 +369,7 @@ function Letter({
         {received && (
           <span
             role="status"
-            className="mkt-swap absolute end-6 top-6 inline-flex -rotate-6 flex-col items-center rounded-(--mkt-radius-control) px-3.5 py-2 text-center text-(--mkt-accent-ink) shadow-[inset_0_0_0_2px_var(--mkt-accent)]"
+            className="mkt-swap absolute end-5 top-6 inline-flex -rotate-6 flex-col items-center rounded-full border-2 border-current px-3.5 py-2 text-center font-(family-name:--hui-font-body) text-[#ac3819] dark:text-[#ff9068]"
           >
             <span className="text-[0.875rem] leading-5 [font-weight:600]">Received</span>
             <span className="text-[0.8125rem] leading-4 tabular-nums">

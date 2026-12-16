@@ -2,8 +2,23 @@
 
 import * as React from "react"
 import { motion, useReducedMotion } from "motion/react"
-import { Bell, Check, Clock, LoaderCircle, Mail, Moon, Slack } from "honestui/icons"
+import { Bell, Clock, LoaderCircle, Mail, Moon, Send, Slack } from "honestui/icons"
 
+import { BlockPortrait } from "@/registry/default/blocks/components/block-portrait"
+import {
+  Group,
+  Row,
+  SETTINGS_LAYOUT,
+  SETTINGS_PREVIEW,
+  Changed,
+  SaveBar,
+} from "@/registry/default/blocks/components/settings-fields"
+import {
+  PAGE,
+  PAGE_TITLE,
+  WorkspaceBar,
+  type PageNavigation,
+} from "@/registry/default/blocks/components/saas-page"
 import { cn } from "@/lib/utils"
 import { Avatar, AvatarFallback } from "@/registry/default/ui/avatar"
 import { Button } from "@/registry/default/ui/button"
@@ -114,7 +129,12 @@ const TOMORROW: UpcomingNotification[] = [
     from: { name: "Tomás Aller", color: "gold" },
     text: "asks you to approve Tidewater renewal 2027",
   },
-  { id: "kiln", at: 9 * 60, event: "due-soon", text: "Kiln data processing addendum is due by 09:00 Wednesday" },
+  {
+    id: "kiln",
+    at: 9 * 60,
+    event: "due-soon",
+    text: "Kiln data processing addendum is due by 09:00 Wednesday",
+  },
   {
     id: "msa",
     at: 11 * 60 + 20,
@@ -199,7 +219,11 @@ function dayList(days: number[]) {
     else runs.push([day])
   }
   return runs
-    .map((run) => (run.length >= 3 ? `${DAY_SHORT[run[0]]}–${DAY_SHORT[run[run.length - 1]]}` : run.map((day) => DAY_SHORT[day]).join(", ")))
+    .map((run) =>
+      run.length >= 3
+        ? `${DAY_SHORT[run[0]]}–${DAY_SHORT[run[run.length - 1]]}`
+        : run.map((day) => DAY_SHORT[day]).join(", ")
+    )
     .join(", ")
 }
 
@@ -229,7 +253,12 @@ interface Arrival {
 }
 
 /** Works out when and where each of tomorrow's notifications lands. */
-function plan(upcoming: UpcomingNotification[], value: NotificationSettingsValue, weekday: number, slack: boolean) {
+function plan(
+  upcoming: UpcomingNotification[],
+  value: NotificationSettingsValue,
+  weekday: number,
+  slack: boolean
+) {
   const arrivals: Arrival[] = []
   const muted: UpcomingNotification[] = []
   for (const item of upcoming) {
@@ -263,6 +292,7 @@ interface SettingsNotificationsProps {
   onSave?: (value: NotificationSettingsValue) => Promise<void> | void
   /** Connects or disconnects Slack. Without it the block flips the state locally. */
   onSlackChange?: (connected: boolean) => Promise<void> | void
+  navigation?: PageNavigation
   className?: string
 }
 
@@ -276,6 +306,7 @@ export function SettingsNotifications({
   slackWorkspace = "Harrow Legal",
   onSave,
   onSlackChange,
+  navigation,
   className,
 }: SettingsNotificationsProps) {
   const titleId = React.useId()
@@ -292,21 +323,27 @@ export function SettingsNotifications({
   const mod = React.useSyncExternalStore(
     noop,
     () => (/Mac|iPhone|iPad/.test(navigator.platform) ? "⌘" : "Ctrl "),
-    () => "⌘",
+    () => "⌘"
   )
 
   React.useEffect(() => {
     if (status !== "saved" && status !== "restored") return
-    const timer = window.setTimeout(() => {
-      setStatus("idle")
-      setPrevious(null)
-      setFailure(null)
-    }, status === "saved" ? 6000 : 2400)
+    const timer = window.setTimeout(
+      () => {
+        setStatus("idle")
+        setPrevious(null)
+        setFailure(null)
+      },
+      status === "saved" ? 6000 : 2400
+    )
     return () => window.clearTimeout(timer)
   }, [status])
 
-  const sameChannels = (a: Channel[] = [], b: Channel[] = []) => a.length === b.length && a.every((item) => b.includes(item))
-  const changedEvents = events.filter((event) => !sameChannels(draft.channels[event.id], saved.channels[event.id])).map((event) => event.id)
+  const sameChannels = (a: Channel[] = [], b: Channel[] = []) =>
+    a.length === b.length && a.every((item) => b.includes(item))
+  const changedEvents = events
+    .filter((event) => !sameChannels(draft.channels[event.id], saved.channels[event.id]))
+    .map((event) => event.id)
   const q = draft.quietHours
   const s = saved.quietHours
   const quietChanged = q.enabled !== s.enabled || q.start !== s.start || q.end !== s.end
@@ -324,9 +361,13 @@ export function SettingsNotifications({
   const setChannels = (event: string, channels: Channel[]) =>
     edit({
       ...draft,
-      channels: { ...draft.channels, [event]: CHANNELS.map((item) => item.id).filter((item) => channels.includes(item)) },
+      channels: {
+        ...draft.channels,
+        [event]: CHANNELS.map((item) => item.id).filter((item) => channels.includes(item)),
+      },
     })
-  const setQuiet = (patch: Partial<QuietHours>) => edit({ ...draft, quietHours: { ...draft.quietHours, ...patch } })
+  const setQuiet = (patch: Partial<QuietHours>) =>
+    edit({ ...draft, quietHours: { ...draft.quietHours, ...patch } })
 
   const store = async (value: NotificationSettingsValue) => {
     if (onSave) await onSave(value)
@@ -360,7 +401,7 @@ export function SettingsNotifications({
       return
     }
     setSaved(previous)
-    setDraft((current) => current === draft ? previous : current)
+    setDraft((current) => (current === draft ? previous : current))
     setPrevious(null)
     setStatus("restored")
   }
@@ -413,26 +454,25 @@ export function SettingsNotifications({
           ? "Quiet days aren't saved"
           : `${plural(changedCount, "unsaved change")}`
   const quietLength = span(q.start, q.end)
+  const presets = [
+    { label: "In app only", channels: ["app"] },
+    { label: "Email & app", channels: ["email", "app"] },
+    { label: "All channels", channels: ["email", "slack", "app"] },
+  ] satisfies { label: string; channels: Channel[] }[]
 
   return (
-    <section
-      aria-labelledby={titleId}
-      className={cn(
-        TOKENS,
-        "mx-auto w-full max-w-[72rem] px-5 pt-8 pb-10 text-[var(--hui-color-foreground-base-primary)] sm:px-6 lg:px-10 lg:pt-14",
-        className,
-      )}
-    >
+    <section aria-labelledby={titleId} className={cn(TOKENS, PAGE, className)}>
+      <WorkspaceBar navigation={navigation} />
       <header className="flex flex-col gap-1">
-        <h2 className="text-[26px] leading-8 font-medium tracking-[-0.022em]" data-slot="page-title" id={titleId}>
+        <h2 className={PAGE_TITLE} data-slot="page-title" id={titleId}>
           Notifications
         </h2>
         <p className="text-sm leading-[22px] text-[var(--hui-color-foreground-base-secondary)]">
-          Which events reach you, and where. Anything in your quiet hours waits until they end.
+          Choose which updates reach you and when to pause them.
         </p>
       </header>
 
-      <div className="mt-8 grid items-start gap-12 lg:mt-10 lg:grid-cols-[minmax(0,1fr)_21rem] lg:gap-14">
+      <div className={SETTINGS_LAYOUT}>
         <Preview
           baseline={saved}
           compare={!showSaved && dirty}
@@ -448,7 +488,7 @@ export function SettingsNotifications({
         />
 
         <form
-          className="flex flex-col gap-12"
+          className="flex min-w-0 flex-col gap-5"
           id={formId}
           aria-busy={status === "saving" || undefined}
           noValidate
@@ -457,8 +497,37 @@ export function SettingsNotifications({
             void save()
           }}
         >
+          <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
+            <span className="text-sm font-medium">Apply to all events</span>
+            <div className="flex flex-wrap gap-1.5" role="group" aria-label="Apply to all events">
+              {presets.map(({ label, channels }) => {
+                const active = events.every((event) => sameChannels(draft.channels[event.id], channels))
+                return (
+                  <Button
+                    key={label}
+                    type="button"
+                    size="sm"
+                    variant={active ? "accent" : "outline"}
+                    aria-pressed={active}
+                    disabled={!slack && channels.includes("slack")}
+                    onClick={() => {
+                      const updated = { ...draft.channels }
+                      for (const event of events) updated[event.id] = [...channels]
+                      edit({ ...draft, channels: updated })
+                    }}
+                  >
+                    {label}
+                  </Button>
+                )
+              })}
+            </div>
+          </div>
           {groups.map((group) => (
-            <Group key={group} title={group}>
+            <Group
+              key={group}
+              title={group}
+              icon={group === groups[0] ? <Bell aria-hidden="true" /> : <Send aria-hidden="true" />}
+            >
               {events
                 .filter((event) => event.group === group)
                 .map((event) => {
@@ -495,15 +564,7 @@ export function SettingsNotifications({
                           })}
                         </ToggleGroup>
                       }
-                      description={
-                        live.length === 0 ? (
-                          <span>
-                            Off. <span className="text-[var(--hui-color-foreground-base-primary)]">You won&apos;t hear about this.</span>
-                          </span>
-                        ) : (
-                          event.description
-                        )
-                      }
+                      description={live.length === 0 ? <span>All channels off.</span> : event.description}
                       label={event.name}
                       labelId={labelId}
                     />
@@ -512,7 +573,7 @@ export function SettingsNotifications({
             </Group>
           ))}
 
-          <Group title="Quiet hours">
+          <Group title="Quiet hours" icon={<Moon aria-hidden="true" />}>
             <Row
               changed={quietChanged}
               control={
@@ -552,7 +613,9 @@ export function SettingsNotifications({
               control={
                 <ToggleGroup
                   aria-labelledby={`${id}-days`}
-                  className={cn("w-[19rem] border-0 bg-[var(--wash)] shadow-none max-sm:w-full [&>*]:flex-1 [&>*]:px-0")}
+                  className={cn(
+                    "w-[19rem] border-0 bg-[var(--wash)] shadow-none max-sm:w-full [&>*]:flex-1 [&>*]:px-0"
+                  )}
                   disabled={!q.enabled}
                   multiple
                   onValueChange={(next: string[]) => setQuiet({ days: next.map(Number).sort((a, b) => a - b) })}
@@ -572,7 +635,7 @@ export function SettingsNotifications({
             />
           </Group>
 
-          <Group title="Where they go">
+          <Group title="Delivery channels" icon={<Mail aria-hidden="true" />}>
             <Row
               control={<span className="text-sm leading-5 break-all">{email}</span>}
               description="From approvals@recto.app, one email per event."
@@ -594,7 +657,11 @@ export function SettingsNotifications({
               }
               description={
                 <span aria-live="polite">
-                  {slackError && <span className="block text-[var(--hui-color-foreground-danger-primary)]">Couldn’t update Slack. Try again.</span>}
+                  {slackError && (
+                    <span className="block text-[var(--hui-color-foreground-danger-primary)]">
+                      Couldn’t update Slack. Try again.
+                    </span>
+                  )}
                   {slack
                     ? `Direct messages from Recto in the ${slackWorkspace ?? "team"} Slack, never a channel.`
                     : "Not connected. Slack is skipped until you connect it."}
@@ -654,10 +721,13 @@ function Preview({
   tomorrowDay: number
   tomorrowLabel: string
 }) {
+  const [expanded, setExpanded] = React.useState(false)
   const headingId = React.useId()
   const reduce = useReducedMotion()
   const { arrivals, muted } = plan(upcoming, value, tomorrowDay, slack)
-  const before = new Map(plan(upcoming, baseline, tomorrowDay, slack).arrivals.map((arrival) => [arrival.item.id, arrival]))
+  const before = new Map(
+    plan(upcoming, baseline, tomorrowDay, slack).arrivals.map((arrival) => [arrival.item.id, arrival])
+  )
   const held = arrivals.filter((arrival) => arrival.held).length
   const count = (channel: Channel) => arrivals.filter((arrival) => arrival.channels.includes(channel)).length
   const nextDay = DAY_LONG[(tomorrowDay + 1) % 7]
@@ -665,11 +735,11 @@ function Preview({
   const eventName = (eventId: string) => events.find((event) => event.id === eventId)?.name ?? eventId
 
   return (
-    <figure aria-labelledby={headingId} className="rounded-[18px] bg-[var(--stage)] p-3 lg:sticky lg:top-6 lg:order-2">
+    <figure aria-labelledby={headingId} className={SETTINGS_PREVIEW}>
       <div className="flex min-h-9 flex-wrap items-center justify-between gap-x-4 gap-y-2 ps-2 pe-0.5 pb-2.5">
         <figcaption className="flex flex-col">
-          <span className="text-[13px] leading-5 font-medium" id={headingId}>
-            Tomorrow, as it would arrive
+          <span className="text-[14px] leading-5 font-medium" id={headingId}>
+            Tomorrow’s notifications
           </span>
           <span className={SECONDARY}>{tomorrowLabel}</span>
         </figcaption>
@@ -689,109 +759,135 @@ function Preview({
         )}
       </div>
 
-      <div className="rounded-[12px] bg-[var(--raised)] p-1.5 shadow-[var(--card)]">
-        {arrivals.length === 0 ? (
-          <p className={cn(SECONDARY, "px-3 py-6 text-center")}>Nothing would reach you tomorrow.</p>
-        ) : (
-          <ol aria-label={`Notifications for ${tomorrowLabel}`} className="flex flex-col">
-            {arrivals.map((arrival, index) => {
-              const { item } = arrival
-              const later = arrival.arrives >= DAY
-              const was = before.get(item.id)
-              const timeChanged = compare && (!was || was.arrives !== arrival.arrives)
-              const eventChanged = compare && (!was || channelWords(was.channels) !== channelWords(arrival.channels))
-              return (
-                <motion.li
-                  className="flex flex-col"
-                  key={item.id}
-                  layout={reduce ? false : "position"}
-                  transition={{ duration: 0.28, ease: [0.2, 0.8, 0.2, 1] }}
-                >
-                  {index === firstLater && (
-                    <p className={cn(SECONDARY, "px-2.5 pt-3 pb-1")}>{nextDay}</p>
-                  )}
-                  <div className="flex gap-3 rounded-[8px] px-2.5 py-2.5">
-                    <span className="w-10 shrink-0 pt-0.5 text-[13px] leading-5 tabular-nums">
-                      <Changed on={timeChanged}>{clock(arrival.arrives)}</Changed>
-                    </span>
-                    {item.from ? (
-                      <Avatar aria-hidden="true" className="[--fallback-font-size:10px]" color={item.from.color} shape="full" size="3" variant="soft">
-                        <AvatarFallback>{initials(item.from.name)}</AvatarFallback>
-                      </Avatar>
-                    ) : (
-                      <span
-                        aria-hidden="true"
-                        className="flex size-6 shrink-0 items-center justify-center rounded-full bg-[var(--inset)] text-[var(--hui-color-foreground-base-secondary)]"
-                      >
-                        <Clock className="size-3.5" />
+      <Button
+        className="w-full lg:hidden"
+        size="sm"
+        variant="outline"
+        aria-expanded={expanded}
+        onClick={() => setExpanded(!expanded)}
+      >
+        {expanded ? "Hide schedule" : "Preview schedule"}
+      </Button>
+      <div className={cn("max-lg:mt-3", !expanded && "max-lg:hidden")}>
+        <div className="rounded-[12px] bg-[var(--raised)] p-1.5 shadow-[var(--card)]">
+          {arrivals.length === 0 ? (
+            <p className={cn(SECONDARY, "px-3 py-6 text-center")}>Nothing would reach you tomorrow.</p>
+          ) : (
+            <ol aria-label={`Notifications for ${tomorrowLabel}`} className="flex flex-col">
+              {arrivals.map((arrival, index) => {
+                const { item } = arrival
+                const later = arrival.arrives >= DAY
+                const was = before.get(item.id)
+                const timeChanged = compare && (!was || was.arrives !== arrival.arrives)
+                const eventChanged =
+                  compare && (!was || channelWords(was.channels) !== channelWords(arrival.channels))
+                return (
+                  <motion.li
+                    className="flex flex-col"
+                    key={item.id}
+                    layout={reduce ? false : "position"}
+                    transition={{ duration: 0.28, ease: [0.2, 0.8, 0.2, 1] }}
+                  >
+                    {index === firstLater && <p className={cn(SECONDARY, "px-2.5 pt-3 pb-1")}>{nextDay}</p>}
+                    <div className="flex gap-3 rounded-[8px] px-2.5 py-2.5">
+                      <span className="w-10 shrink-0 pt-0.5 text-[13px] leading-5 tabular-nums">
+                        <Changed on={timeChanged}>{clock(arrival.arrives)}</Changed>
                       </span>
-                    )}
-                    <div className="flex min-w-0 flex-1 flex-col gap-1">
-                      <p className="text-[13px] leading-5 text-pretty">
-                        {item.from && <span className="font-medium">{item.from.name.split(" ")[0]} </span>}
-                        <span className={item.from ? "text-[var(--hui-color-foreground-base-secondary)]" : undefined}>
-                          {item.text}
-                        </span>
-                      </p>
-                      <p className={cn(SECONDARY, "flex flex-wrap items-center gap-x-2 gap-y-0.5")}>
-                        <span className="sr-only">{eventName(item.event)}, </span>
-                        <Changed
-                          className="inline-flex h-5 items-center gap-1.5 rounded-[6px] bg-[var(--inset)] px-1.5"
-                          on={eventChanged}
+                      {item.from ? (
+                        <Avatar
+                          aria-hidden="true"
+                          className="[--fallback-font-size:10px]"
+                          color={item.from.color}
+                          shape="full"
+                          size="3"
+                          variant="soft"
                         >
-                          {arrival.channels.map((channel) => {
-                            const Icon = CHANNELS.find((entry) => entry.id === channel)?.icon ?? Bell
-                            return <Icon aria-hidden="true" className="size-3.5" key={channel} />
-                          })}
-                          <span className="sr-only">{channelWords(arrival.channels)}</span>
-                        </Changed>
-                        {arrival.held && (
-                          <span className="inline-flex items-center gap-1 tabular-nums">
-                            <Moon aria-hidden="true" className="size-3" />
-                            Held from {clock(item.at)}
-                            {later ? ", overnight" : ""}
+                          <AvatarFallback>{initials(item.from.name)}</AvatarFallback>
+                          <BlockPortrait name={item.from.name} />
+                        </Avatar>
+                      ) : (
+                        <span
+                          aria-hidden="true"
+                          className="flex size-6 shrink-0 items-center justify-center rounded-full bg-[var(--inset)] text-[var(--hui-color-foreground-base-secondary)]"
+                        >
+                          <Clock className="size-3.5" />
+                        </span>
+                      )}
+                      <div className="flex min-w-0 flex-1 flex-col gap-1">
+                        <p className="text-[13px] leading-5 text-pretty">
+                          {item.from && <span className="font-medium">{item.from.name.split(" ")[0]} </span>}
+                          <span
+                            className={
+                              item.from ? "text-[var(--hui-color-foreground-base-secondary)]" : undefined
+                            }
+                          >
+                            {item.text}
                           </span>
-                        )}
-                      </p>
+                        </p>
+                        <p className={cn(SECONDARY, "flex flex-wrap items-center gap-x-2 gap-y-0.5")}>
+                          <span className="sr-only">{eventName(item.event)}, </span>
+                          <Changed
+                            className="inline-flex h-5 items-center gap-1.5 rounded-[6px] bg-[var(--soft-blue)] px-1.5 text-[var(--ink-blue)]"
+                            on={eventChanged}
+                          >
+                            {arrival.channels.map((channel) => {
+                              const Icon = CHANNELS.find((entry) => entry.id === channel)?.icon ?? Bell
+                              return <Icon aria-hidden="true" className="size-3.5" key={channel} />
+                            })}
+                            <span className="sr-only">{channelWords(arrival.channels)}</span>
+                          </Changed>
+                          {arrival.held && (
+                            <span className="inline-flex items-center gap-1 tabular-nums">
+                              <Moon aria-hidden="true" className="size-3" />
+                              Held from {clock(item.at)}
+                              {later ? ", overnight" : ""}
+                            </span>
+                          )}
+                        </p>
+                      </div>
                     </div>
-                  </div>
-                </motion.li>
+                  </motion.li>
+                )
+              })}
+            </ol>
+          )}
+        </div>
+
+        <div aria-live="polite" className="flex flex-col gap-2 px-2 pt-3.5 pb-1">
+          <p className="text-[13px] leading-5 tabular-nums">
+            {plural(arrivals.length, "notification")}
+            {held > 0 && (
+              <span className="text-[var(--hui-color-foreground-base-secondary)]">
+                , {held} held for quiet hours
+              </span>
+            )}
+          </p>
+          <ul className={cn(SECONDARY, "flex flex-wrap gap-x-3.5 gap-y-1 tabular-nums")}>
+            {CHANNELS.filter((channel) => channel.id !== "slack" || slack).map((channel) => {
+              const Icon = channel.icon
+              const n = count(channel.id)
+              return (
+                <li className="inline-flex items-center gap-1.5" key={channel.id}>
+                  <Icon aria-hidden="true" className="size-3.5" />
+                  {channel.id === "email"
+                    ? plural(n, "email")
+                    : channel.id === "slack"
+                      ? plural(n, "Slack message")
+                      : `${n} in Recto`}
+                </li>
               )
             })}
-          </ol>
-        )}
-      </div>
-
-      <div aria-live="polite" className="flex flex-col gap-2 px-2 pt-3.5 pb-1">
-        <p className="text-[13px] leading-5 tabular-nums">
-          {plural(arrivals.length, "notification")}
-          {held > 0 && <span className="text-[var(--hui-color-foreground-base-secondary)]">, {held} held for quiet hours</span>}
-        </p>
-        <ul className={cn(SECONDARY, "flex flex-wrap gap-x-3.5 gap-y-1 tabular-nums")}>
-          {CHANNELS.filter((channel) => channel.id !== "slack" || slack).map((channel) => {
-            const Icon = channel.icon
-            const n = count(channel.id)
-            return (
-              <li className="inline-flex items-center gap-1.5" key={channel.id}>
-                <Icon aria-hidden="true" className="size-3.5" />
-                {channel.id === "email"
-                  ? plural(n, "email")
-                  : channel.id === "slack"
-                    ? plural(n, "Slack message")
-                    : `${n} in Recto`}
-              </li>
-            )
-          })}
-        </ul>
-        {muted.length > 0 && (
-          <p className={SECONDARY}>
-            Not sent:{" "}
-            {muted
-              .map((item) => (item.from ? `${item.from.name.split(" ")[0]} ${item.text}` : item.text))
-              .join("; ")}
-            .
-          </p>
-        )}
+          </ul>
+          {muted.length > 0 && (
+            <p className={SECONDARY}>
+              Not sent:{" "}
+              {muted
+                .map((item) => (item.from ? `${item.from.name.split(" ")[0]} ${item.text}` : item.text))
+                .join("; ")}
+              .
+            </p>
+          )}
+        </div>
       </div>
     </figure>
   )
@@ -820,7 +916,7 @@ function DayStrip({
   const endRef = React.useRef<HTMLDivElement>(null)
 
   const place = (which: "start" | "end", minutes: number) => {
-    const value = ((Math.round(minutes / STEP) * STEP) % DAY + DAY) % DAY
+    const value = (((Math.round(minutes / STEP) * STEP) % DAY) + DAY) % DAY
     const nextStart = which === "start" ? value : start
     const nextEnd = which === "end" ? value : end
     const quiet = span(nextStart, nextEnd)
@@ -835,8 +931,16 @@ function DayStrip({
     return ratio * DAY
   }
 
-  const segments = start < end ? [[start, end]] : [[start, DAY], [0, end]]
-  const widest = segments.reduce((best, segment) => (segment[1] - segment[0] > best[1] - best[0] ? segment : best))
+  const segments =
+    start < end
+      ? [[start, end]]
+      : [
+          [start, DAY],
+          [0, end],
+        ]
+  const widest = segments.reduce((best, segment) =>
+    segment[1] - segment[0] > best[1] - best[0] ? segment : best
+  )
   const pct = (minutes: number) => `${(minutes / DAY) * 100}%`
 
   const onPointerDown = (event: React.PointerEvent<HTMLDivElement>) => {
@@ -865,7 +969,7 @@ function DayStrip({
         className={cn(
           "group/handle absolute top-0 bottom-0 z-10 flex w-11 -translate-x-1/2 cursor-ew-resize touch-none justify-center rounded-[8px] outline-none",
           "focus-visible:[&>span]:[outline:var(--hui-focus-ring)] focus-visible:[&>span]:outline-offset-2",
-          disabled && "pointer-events-none",
+          disabled && "pointer-events-none"
         )}
         key={which}
         onKeyDown={(event) => {
@@ -894,14 +998,16 @@ function DayStrip({
           className={cn(
             "absolute top-1/2 h-9 w-[7px] -translate-y-1/2 rounded-full bg-[var(--raised)] shadow-[var(--float)] motion-safe:transition-[height] motion-safe:duration-150",
             active === which && "h-11",
-            "group-hover/handle:h-11",
+            "group-hover/handle:h-11"
           )}
         />
         <span
           aria-hidden="true"
           className={cn(
             "absolute -top-7 rounded-[6px] px-1.5 text-[13px] leading-5 font-medium whitespace-nowrap tabular-nums motion-safe:transition-colors",
-            active === which ? "bg-[var(--hui-color-foreground-base-primary)] text-[var(--hui-color-background-base-primary)]" : "",
+            active === which
+              ? "bg-[var(--hui-color-foreground-base-primary)] text-[var(--hui-color-background-base-primary)]"
+              : ""
           )}
         >
           {clock(value)}
@@ -926,7 +1032,7 @@ function DayStrip({
           <div aria-hidden="true" className="absolute inset-0 overflow-hidden rounded-[12px]">
             {segments.map(([from, to]) => (
               <div
-                className="absolute inset-y-0 flex items-center justify-center gap-1.5 bg-[var(--night)] text-[13px] leading-5 text-[var(--hui-color-foreground-base-secondary)]"
+                className="absolute inset-y-0 flex items-center justify-center gap-1.5 bg-[#dfebff] text-[13px] leading-5 text-[#164bb8] dark:bg-[#1e3566] dark:text-[#b6cffb]"
                 key={from}
                 style={{ left: pct(from), width: pct(to - from) }}
               >
@@ -946,17 +1052,17 @@ function DayStrip({
               />
             ))}
             {dots.map((dot, index) => (
-                <span
-                  className={cn(
-                    "absolute top-[11px] size-[7px] -translate-x-1/2 rounded-full",
-                    dot.held
-                      ? "shadow-[inset_0_0_0_1.25px_var(--hui-color-foreground-base-secondary)]"
-                      : "bg-[var(--hui-color-foreground-base-primary)]",
-                  )}
-                  key={`${dot.at}-${index}`}
-                  style={{ left: pct(dot.at) }}
-                />
-              ))}
+              <span
+                className={cn(
+                  "absolute top-[11px] size-[7px] -translate-x-1/2 rounded-full",
+                  dot.held
+                    ? "shadow-[inset_0_0_0_1.25px_var(--hui-color-foreground-base-secondary)]"
+                    : "bg-[var(--hui-color-foreground-base-primary)]"
+                )}
+                key={`${dot.at}-${index}`}
+                style={{ left: pct(dot.at) }}
+              />
+            ))}
           </div>
           {handle("start")}
           {handle("end")}
@@ -965,10 +1071,7 @@ function DayStrip({
       <div aria-hidden="true" className={cn(SECONDARY, "relative mt-2 h-5 tabular-nums")}>
         {[0, 6, 12, 18, 24].map((hour) => (
           <span
-            className={cn(
-              "absolute",
-              hour === 0 ? "start-0" : hour === 24 ? "end-0" : "-translate-x-1/2",
-            )}
+            className={cn("absolute", hour === 0 ? "start-0" : hour === 24 ? "end-0" : "-translate-x-1/2")}
             key={hour}
             style={hour === 0 || hour === 24 ? undefined : { left: pct(hour * 60) }}
           >
@@ -978,7 +1081,10 @@ function DayStrip({
       </div>
       <p className={cn(SECONDARY, "mt-2 flex flex-wrap items-center gap-x-4 gap-y-1")}>
         <span className="inline-flex items-center gap-1.5">
-          <span aria-hidden="true" className="size-[7px] rounded-full bg-[var(--hui-color-foreground-base-primary)]" />
+          <span
+            aria-hidden="true"
+            className="size-[7px] rounded-full bg-[var(--hui-color-foreground-base-primary)]"
+          />
           Arrives as it happens
         </span>
         <span className="inline-flex items-center gap-1.5">
@@ -989,171 +1095,6 @@ function DayStrip({
           Held until {clock(end)}
         </span>
       </p>
-    </div>
-  )
-}
-
-/** Marks a piece of the preview that an unsaved edit changed. */
-function Changed({ on, className, children }: { on: boolean; className?: string; children: React.ReactNode }) {
-  return (
-    <span
-      className={cn(
-        "decoration-[1.5px] underline-offset-[3px] motion-safe:transition-[text-decoration-color,box-shadow] motion-safe:duration-200",
-        on ? "underline decoration-[var(--hui-color-border-accent-emphasis)]" : "decoration-transparent",
-        on && className?.includes("inline-flex") && "no-underline shadow-[inset_0_0_0_1px_var(--hui-color-border-accent-emphasis)]",
-        className,
-      )}
-    >
-      {children}
-    </span>
-  )
-}
-
-function SaveBar({
-  failure,
-  message,
-  dirty,
-  status,
-  visible,
-  canUndo,
-  mod,
-  formId,
-  onDiscard,
-  onUndo,
-}: {
-  failure: string | null
-  message: string
-  dirty: boolean
-  status: "idle" | "saving" | "saved" | "restored"
-  visible: boolean
-  canUndo: boolean
-  mod: string
-  formId: string
-  onDiscard: () => void
-  onUndo: () => void
-}) {
-  const saving = status === "saving"
-  return (
-    <div
-      aria-hidden={!visible || undefined}
-      className={cn(
-        "sticky bottom-5 z-10 mt-8 flex justify-center motion-safe:transition-[opacity,translate] motion-safe:duration-200 motion-safe:ease-out",
-        !visible && "pointer-events-none invisible translate-y-2 opacity-0",
-      )}
-      inert={!visible || undefined}
-    >
-      <div className="flex min-h-13 w-full max-w-[440px] flex-wrap items-center gap-2 rounded-[14px] bg-[var(--raised)] py-2 ps-4 pe-2 shadow-[var(--float)]">
-        <p className="flex min-w-0 flex-1 items-center gap-2.5 text-[13px] leading-5 max-sm:basis-full max-sm:pt-1" role="status">
-          {failure ? (
-            <span className="text-[var(--hui-color-foreground-danger-primary)]">{failure}</span>
-          ) : dirty && !saving ? (
-            <>
-              <span aria-hidden="true" className="size-1.5 shrink-0 rounded-full bg-[var(--hui-color-background-accent-emphasis)]" />
-              <span className="tabular-nums">{message}</span>
-            </>
-          ) : saving ? (
-            <span className="text-[var(--hui-color-foreground-base-secondary)]">Saving notifications</span>
-          ) : status === "saved" ? (
-            <>
-              <Check aria-hidden="true" className="size-4 shrink-0 text-[var(--hui-color-foreground-success-primary)]" />
-              Saved
-            </>
-          ) : status === "restored" ? (
-            <>
-              <Check aria-hidden="true" className="size-4 shrink-0 text-[var(--hui-color-foreground-base-secondary)]" />
-              Put back as it was
-            </>
-          ) : null}
-        </p>
-        {dirty || saving ? (
-          <>
-            <Button className="ms-auto" disabled={saving} onClick={onDiscard} size="sm" type="button" variant="link">
-              Discard
-            </Button>
-            <Button
-              aria-busy={saving || undefined}
-              aria-keyshortcuts="Meta+S Control+S"
-              disabled={saving}
-              form={formId}
-              size="sm"
-              type="submit"
-            >
-              {saving && <LoaderCircle aria-hidden="true" className="motion-safe:animate-spin" />}
-              {saving ? "Saving" : "Save"}
-              {!saving && (
-                <kbd aria-hidden="true" className="font-sans text-[13px] opacity-55 max-sm:hidden">
-                  {mod}S
-                </kbd>
-              )}
-            </Button>
-          </>
-        ) : status === "saved" && canUndo ? (
-          <Button onClick={onUndo} size="sm" type="button" variant="ghost">
-            Undo
-          </Button>
-        ) : null}
-      </div>
-    </div>
-  )
-}
-
-function Group({ title, children }: { title: string; children: React.ReactNode }) {
-  const headingId = React.useId()
-  return (
-    <section aria-labelledby={headingId} className="flex flex-col">
-      <h3 className="pb-3 text-[15px] leading-6 font-medium tracking-[-0.01em]" data-slot="section-heading" id={headingId}>
-        {title}
-      </h3>
-      <div className="border-t-[0.5px] border-[var(--rule)] [&>*+*]:border-t-[0.5px] [&>*+*]:border-[var(--rule)]">
-        {children}
-      </div>
-    </section>
-  )
-}
-
-/** One setting: what it is on the left, its control on the right. */
-function Row({
-  label,
-  description,
-  control,
-  changed = false,
-  labelFor,
-  labelId,
-  inline = false,
-  children,
-}: {
-  inline?: boolean
-  label: string
-  description?: React.ReactNode
-  control: React.ReactNode
-  changed?: boolean
-  labelFor?: string
-  labelId?: string
-  children?: React.ReactNode
-}) {
-  const Label = labelFor ? "label" : "span"
-  return (
-    <div className="relative py-5">
-      <div className={cn("flex items-center justify-between gap-x-8 gap-y-3", inline ? "max-sm:items-start" : "flex-wrap")}>
-        <div className={cn("flex flex-1 flex-col gap-0.5", inline ? "min-w-0" : "min-w-[min(100%,15rem)]")}>
-          <Label
-            className="flex items-center gap-2 text-sm leading-5 font-medium tracking-[-0.006em]"
-            htmlFor={labelFor}
-            id={labelId}
-          >
-            {label}
-            {changed && (
-              <span className="inline-flex shrink-0">
-                <span aria-hidden="true" className="size-1.5 rounded-full bg-[var(--hui-color-background-accent-emphasis)]" />
-                <span className="sr-only">(not saved)</span>
-              </span>
-            )}
-          </Label>
-          {description && <p className={cn("max-w-[46ch] text-pretty", SECONDARY)}>{description}</p>}
-        </div>
-        <div className={cn("flex min-w-0 shrink-0 items-center", !inline && "max-sm:w-full", inline && "max-sm:pt-0.5")}>{control}</div>
-      </div>
-      {children}
     </div>
   )
 }

@@ -1,3 +1,4 @@
+import { RectoMark } from "@/registry/default/blocks/components/recto-mark"
 import type { MarketingLogo, MarketingPerson } from "./types"
 
 /*
@@ -7,40 +8,22 @@ import type { MarketingLogo, MarketingPerson } from "./types"
 
 const word = "whitespace-nowrap leading-none"
 
-/** Two pages, the front one signed. */
-function RectoMark({ className }: { className?: string }) {
-  return (
-    <svg viewBox="0 0 20 20" className={className} aria-hidden="true" fill="none">
-      <path
-        d="M3.6 4.2h5.9v11.6H3.6a1.1 1.1 0 0 1-1.1-1.1V5.3c0-.6.5-1.1 1.1-1.1Z"
-        stroke="currentColor"
-        strokeWidth="1.4"
-      />
-      <path
-        d="M10.5 2.5h5.4c.9 0 1.6.7 1.6 1.6v11.8c0 .9-.7 1.6-1.6 1.6h-5.4v-15Z"
-        fill="currentColor"
-      />
-    </svg>
-  )
-}
-
 function RectoLogo({ className }: { className?: string }) {
   return (
     <span className={`inline-flex items-center gap-2 ${className ?? ""}`}>
-      <RectoMark className="size-5" />
-      <span className="text-[1.0625rem] leading-none tracking-[-0.03em] [font-weight:600]">
-        Recto
-      </span>
+      <RectoMark className="size-[1.55rem] text-(--mkt-accent)" />
+      <span className="text-[1.375rem] leading-none tracking-[-0.045em] [font-weight:640]">Recto</span>
     </span>
   )
 }
 
 function FerrowLogo({ className }: { className?: string }) {
   return (
-    <span
-      className={`text-[1.25rem] leading-none tracking-[-0.05em] [font-weight:500] ${className ?? ""}`}
-    >
+    <span className={`text-[1.8rem] leading-none tracking-[-0.055em] [font-weight:610] ${className ?? ""}`}>
       Ferrow
+      <span aria-hidden="true" className="ms-0.5 align-top text-[0.44em] font-medium">
+        ®
+      </span>
     </span>
   )
 }
@@ -56,9 +39,7 @@ function SpoolLogo({ className }: { className?: string }) {
           strokeLinecap="round"
         />
       </svg>
-      <span className="text-[1.0625rem] leading-none tracking-[-0.03em] [font-weight:600]">
-        Spool
-      </span>
+      <span className="text-[1.375rem] leading-none tracking-[-0.045em] [font-weight:640]">Spool</span>
     </span>
   )
 }
@@ -69,15 +50,9 @@ const LOGOS = {
     mark: (
       <span className="inline-flex items-center gap-2">
         <svg viewBox="0 0 20 20" className="size-[1.1875rem]" fill="none">
-          <path
-            d="M3 3v14M10 3v14M17 3v14M3 10h14"
-            stroke="currentColor"
-            strokeWidth="2.1"
-          />
+          <path d="M3 3v14M10 3v14M17 3v14M3 10h14" stroke="currentColor" strokeWidth="2.1" />
         </svg>
-        <span className={`${word} text-[1.1875rem] tracking-[-0.035em] [font-weight:600]`}>
-          Harrow
-        </span>
+        <span className={`${word} text-[1.1875rem] tracking-[-0.035em] [font-weight:600]`}>Harrow</span>
       </span>
     ),
   },
@@ -106,7 +81,7 @@ const LOGOS = {
             strokeWidth="1.9"
           />
         </svg>
-        <span className={`${word} text-[1.125rem] tracking-[-0.02em] [font-weight:400]`}>
+        <span className={`${word} text-[1.125rem] tracking-[-0.025em] italic [font-weight:500]`}>
           Tidewater
         </span>
       </span>
@@ -123,8 +98,7 @@ const LOGOS = {
           />
         </svg>
         <span className={`${word} text-[1.125rem] tracking-[-0.03em]`}>
-          <span className="[font-weight:700]">Osprey</span>{" "}
-          <span className="[font-weight:400]">Rail</span>
+          <span className="[font-weight:700]">Osprey</span> <span className="[font-weight:400]">Rail</span>
         </span>
       </span>
     ),
@@ -137,26 +111,20 @@ const LOGOS = {
           <circle cx="10" cy="10" r="8.6" stroke="currentColor" strokeWidth="1.7" />
           <path d="M1.700 11.500h16.600a8.500 8.500 0 0 1-16.600 0Z" fill="currentColor" />
         </svg>
-        <span className={`${word} text-[1.125rem] tracking-[-0.025em] [font-weight:500]`}>
-          fathom lab
-        </span>
+        <span className={`${word} text-[1.125rem] tracking-[-0.025em] [font-weight:500]`}>fathom lab</span>
       </span>
     ),
   },
   nomen: {
     name: "Nomen",
     mark: (
-      <span
-        className={`${word} text-[1.375rem] tracking-[0.015em] [font-weight:300]`}
-      >
-        Nōmen
-      </span>
+      <span className={`${word} mkt-serif text-[1.375rem] tracking-[-0.015em] [font-weight:400]`}>Nōmen</span>
     ),
   },
   alder: {
     name: "Alder & Co",
     mark: (
-      <span className={`${word} text-[1.25rem] tracking-[-0.045em] [font-weight:500]`}>
+      <span className={`${word} mkt-serif text-[1.375rem] tracking-[-0.055em] [font-weight:600]`}>
         Alder<span className="px-[0.12em] [font-weight:300]">&amp;</span>Co
       </span>
     ),
@@ -171,9 +139,7 @@ const LOGOS = {
             fill="currentColor"
           />
         </svg>
-        <span className={`${word} text-[1.25rem] tracking-[-0.045em] [font-weight:600]`}>
-          Bract
-        </span>
+        <span className={`${word} text-[1.25rem] tracking-[-0.045em] [font-weight:600]`}>Bract</span>
       </span>
     ),
   },
@@ -186,9 +152,7 @@ const LOGOS = {
           <path d="M11 13 15.800 5.200" stroke="currentColor" strokeWidth="1.800" />
           <path d="M0 13h22" stroke="currentColor" strokeWidth="1.800" />
         </svg>
-        <span className={`${word} text-[1.125rem] tracking-[-0.02em] [font-weight:500]`}>
-          Sundial
-        </span>
+        <span className={`${word} text-[1.125rem] tracking-[-0.02em] [font-weight:500]`}>Sundial</span>
       </span>
     ),
   },
@@ -200,7 +164,7 @@ const LOGOS = {
           <path d="M1 19.500V1h16v18.500" stroke="currentColor" strokeWidth="1.900" />
           <path d="M5.500 19.500v-14h7v14h-7Z" fill="currentColor" />
         </svg>
-        <span className={`${word} text-[1.1875rem] tracking-[-0.035em] [font-weight:500]`}>
+        <span className={`${word} text-[0.9375rem] tracking-[0.046em] uppercase [font-weight:650]`}>
           Passage
         </span>
       </span>

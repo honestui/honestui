@@ -4,19 +4,10 @@ import * as React from "react"
 
 import { cn } from "@/lib/utils"
 import { ProductFrame, ProductStage } from "@/registry/default/marketing/foundation/product-frame"
-import {
-  MarketingContainer,
-  MarketingSection,
-} from "@/registry/default/marketing/foundation/section"
+import { MarketingContainer, MarketingSection } from "@/registry/default/marketing/foundation/section"
 import { SectionHeading } from "@/registry/default/marketing/foundation/section-heading"
-import { ApprovalPanelScene } from "@/registry/default/marketing/scenes/approval-panel"
-import {
-  SceneAvatar,
-  SceneBar,
-  SceneButton,
-  SceneMeta,
-  SceneRoot,
-} from "@/registry/default/marketing/scenes/parts"
+import { Check, CircleCheck, Plus } from "honestui/icons"
+import { SceneAvatar, SceneBar, CAST, SceneMeta, SceneRoot } from "@/registry/default/marketing/scenes/parts"
 import { VersionCompareScene } from "@/registry/default/marketing/scenes/version-compare"
 import { WorkflowStepsScene } from "@/registry/default/marketing/scenes/workflow-steps"
 
@@ -37,6 +28,8 @@ interface StickyStep {
 interface FeaturesStickyStepsProps {
   title?: React.ReactNode
   description?: React.ReactNode
+  /** Optional artwork behind each frame. */
+  backdrop?: React.ReactNode
   /** Three to five steps, in order. */
   steps?: StickyStep[]
   /** An anchor for links within the page. */
@@ -44,7 +37,8 @@ interface FeaturesStickyStepsProps {
   className?: string
 }
 
-const MARK = "rounded-(--hui-radius-1) bg-[color-mix(in_oklch,var(--hui-attention-9)_28%,transparent)] px-1 whitespace-nowrap"
+const MARK =
+  "rounded-(--hui-radius-1) bg-[color-mix(in_oklch,var(--hui-attention-9)_28%,transparent)] px-1 whitespace-nowrap"
 
 /** A paragraph with the discussion beside it: one thread resolved, one open. */
 function MarginScene() {
@@ -54,20 +48,18 @@ function MarginScene() {
         <span className="truncate [font-weight:500]">Returns policy, EU</span>
         <SceneMeta className="ms-auto tabular-nums">1 open</SceneMeta>
       </SceneBar>
-      <div className="grid @md:grid-cols-[minmax(0,1fr)_13.5rem]">
+      <div className="grid @sm:grid-cols-[minmax(0,1fr)_13.5rem]">
         <div className="px-5 py-6">
-          <p className="m-0 text-[1.0625rem] leading-6 tracking-[-0.016em] [font-weight:500]">
-            Return window
-          </p>
+          <p className="m-0 mkt-serif text-[1.625rem] leading-8 tracking-[-0.025em]">Return window</p>
           <p className="m-0 mt-3 text-[0.875rem] leading-[1.7]">
             Customers can return unworn items within{" "}
-            <span className="text-(--mkt-ink-faint) line-through decoration-1">30</span> 45 days
-            of delivery. Orders placed between 15 November and 24 December can be returned
-            until <span className={MARK}>31 January</span>.
+            <span className="text-(--mkt-ink-faint) line-through decoration-1">30</span> 45 days of delivery.
+            Orders placed between 15 November and 24 December can be returned until{" "}
+            <span className={MARK}>31 January</span>.
           </p>
         </div>
-        <div className="flex flex-col gap-2.5 border-t border-(--mkt-line) bg-(--mkt-frame-inset) p-3 @md:border-s @md:border-t-0">
-          <div className="rounded-(--mkt-radius-control) px-2.5 py-2 text-(--mkt-ink-soft)">
+        <div className="flex flex-col gap-2.5 border-t border-(--mkt-line) bg-(--mkt-frame-inset) p-3 @sm:border-s @sm:border-t-0">
+          <div className="hidden rounded-(--mkt-radius-control) px-2.5 py-2 text-(--mkt-ink-soft) @sm:block">
             <div className="flex items-center gap-2">
               <SceneAvatar who="tomas" className="opacity-60" />
               <span className="text-[0.8125rem]">Tomás · Resolved</span>
@@ -85,14 +77,43 @@ function MarginScene() {
             <p className="m-0 mt-1.5 text-[0.8125rem] leading-5">
               On <span className={MARK}>31 January</span>, what time does the window close?
             </p>
-            <div className="mt-2.5 flex gap-1.5">
-              <SceneButton tone="solid" className="h-7 px-2.5">
-                Resolve
-              </SceneButton>
-              <SceneButton className="h-7 px-2.5">Reply</SceneButton>
-            </div>
           </div>
         </div>
+      </div>
+    </SceneRoot>
+  )
+}
+
+function PublishedScene() {
+  return (
+    <SceneRoot>
+      <div className="flex items-center gap-3 border-b border-(--mkt-line) px-4 py-5 @xs:px-6">
+        <span className="grid size-10 shrink-0 place-items-center rounded-full bg-emerald-500/12 text-emerald-700 dark:text-emerald-400">
+          <CircleCheck className="size-5" />
+        </span>
+        <div>
+          <p className="text-base font-medium">Returns policy, EU</p>
+          <SceneMeta>Published · Version 4</SceneMeta>
+        </div>
+      </div>
+      <div className="divide-y divide-(--mkt-line) px-4 @xs:px-6">
+        {(["ines", "tomas", "priya"] as const).map((key, index) => (
+          <div key={key} className="flex items-center gap-3 py-3.5">
+            <SceneAvatar who={key} className="size-8" />
+            <div className="min-w-0">
+              <span className="block font-medium">{CAST[key].name}</span>
+              <SceneMeta>{CAST[key].team}</SceneMeta>
+            </div>
+            <SceneMeta className="ms-auto hidden tabular-nums @xs:block">
+              {["Tue 14:10", "Wed 9:44", "Thu 11:08"][index]}
+            </SceneMeta>
+            <Check className="ms-auto size-4 text-emerald-700 @xs:ms-0 dark:text-emerald-400" />
+          </div>
+        ))}
+      </div>
+      <div className="flex flex-wrap items-center gap-x-2 gap-y-1 border-t border-dashed border-(--mkt-line-strong) bg-(--mkt-frame-inset) px-4 py-4 @xs:px-6">
+        <span className="font-medium">3 of 3 approved</span>
+        <SceneMeta className="ms-auto">Record #EU-004</SceneMeta>
       </div>
     </SceneRoot>
   )
@@ -102,8 +123,16 @@ const DEFAULT_STEPS: StickyStep[] = [
   {
     title: "Write the change",
     description:
-      "Edit in Recto or drop in a Word file. Every change is tracked against the version people last approved, with the name of whoever made it.",
-    scene: <VersionCompareScene />,
+      "Start in Recto or import a Word file. Reviewers see who changed each line since the last approved draft.",
+    scene: (
+      <div>
+        <SceneBar className="bg-(--mkt-frame-inset)">
+          <span className="truncate font-medium">Returns policy, EU</span>
+          <SceneMeta className="ms-auto hidden @xs:block">2 edits</SceneMeta>
+        </SceneBar>
+        <VersionCompareScene />
+      </div>
+    ),
     sceneLabel:
       "Version 4 of a returns policy compared with version 3. The return window changes from 30 to 45 days, and refunds from 14 days to 5 working days.",
     fit: "center",
@@ -111,7 +140,7 @@ const DEFAULT_STEPS: StickyStep[] = [
   {
     title: "Ask the right people",
     description:
-      "Pick reviewers once per kind of document. Legal, Finance and Support each get their turn, in the order the policy needs.",
+      "Choose an order for Legal, Finance and Support. Each team gets the document when it’s their turn.",
     scene: <WorkflowStepsScene />,
     sceneLabel:
       "Five steps: draft, then Legal, Finance and Support review, then publish. Three are complete and Support is due on Thursday.",
@@ -120,32 +149,59 @@ const DEFAULT_STEPS: StickyStep[] = [
   {
     title: "Settle it in the margin",
     description:
-      "Questions sit beside the sentence they are about. Resolve one and the thread closes, so the open ones are the ones that matter.",
+      "Highlight the sentence you want to discuss. Close the thread once everyone agrees on the wording.",
     scene: <MarginScene />,
     sceneLabel:
       "A paragraph of a returns policy with two comments in its margin. Tomás's note is resolved. Priya's question about 31 January is open.",
     fit: "center",
   },
   {
-    title: "Sign, and it publishes",
-    description:
-      "When the last person approves, the exact version they read goes live. Change a word afterward and the approvals start again.",
-    scene: <ApprovalPanelScene />,
+    title: "Publish the signed version",
+    description: "The final approval puts that exact draft live. Recto saves a dated record of every decision.",
+    scene: <PublishedScene />,
     sceneLabel:
-      "An approval panel. Ines in Legal and Tomás in Finance have approved. Priya in Support is due on Thursday at 17:00.",
+      "Ines, Tomás and Priya approved version 4. Their decisions are saved with the published policy.",
     fit: "center",
   },
 ]
+
+/** The registration marks stay put while the pages change. */
+function DraftingGrid() {
+  return (
+    <div
+      aria-hidden="true"
+      className="pointer-events-none absolute inset-0 -z-1 bg-[#e6effc] dark:bg-[#172135]"
+    >
+      <div className="absolute inset-0 bg-[linear-gradient(to_right,#5389ce22_1px,transparent_1px),linear-gradient(to_bottom,#5389ce22_1px,transparent_1px)] bg-size-[32px_32px] bg-center [mask-image:linear-gradient(160deg,#000,transparent_85%)]" />
+      <div className="absolute inset-x-4 top-4 hidden justify-between text-[#5685ba] sm:flex dark:text-[#7491b6]">
+        <Plus className="size-4" />
+        <Plus className="size-4" />
+      </div>
+    </div>
+  )
+}
 
 function StepFrame({ step, inline = false }: { step: StickyStep; inline?: boolean }) {
   if (step.fit === "center") {
     return (
       <div
-        className={cn("grid place-items-center", inline ? "p-4 sm:p-8" : "absolute inset-0 p-8 xl:p-10")}
+        className={cn(
+          "grid min-w-0 grid-cols-1 place-items-center",
+          inline ? "px-3 py-6 sm:p-12" : "absolute inset-0 px-9 xl:px-14"
+        )}
       >
-        <ProductFrame label={step.sceneLabel} className="w-full max-w-[38rem]">
-          {step.scene}
-        </ProductFrame>
+        <div className="relative isolate w-full max-w-[34rem]">
+          <div
+            aria-hidden="true"
+            className="absolute inset-0 -z-1 -rotate-[3deg] rounded-(--mkt-radius-frame) border border-(--mkt-line) bg-(--mkt-frame) shadow-md"
+          />
+          <ProductFrame
+            label={step.sceneLabel}
+            className="w-full shadow-[0_18px_60px_-18px_#173c8047,0_1px_4px_#001b4210]"
+          >
+            {step.scene}
+          </ProductFrame>
+        </div>
       </div>
     )
   }
@@ -156,50 +212,75 @@ function StepFrame({ step, inline = false }: { step: StickyStep; inline?: boolea
       </ProductFrame>
     </div>
   ) : (
-    <ProductFrame
-      label={step.sceneLabel}
-      className="absolute start-[7%] top-[9%] h-[44rem] w-[60rem]"
-    >
+    <ProductFrame label={step.sceneLabel} className="absolute start-[7%] top-[9%] h-[44rem] w-[60rem]">
       {step.scene}
     </ProductFrame>
   )
 }
 
-/** Steps that scroll past a pinned frame. The frame shows the step on the reading line. */
+/** Follow the nearest step to the center, including on a keyboard jump or a restored scroll position. */
 export function FeaturesStickySteps({
-  title = "From first draft to signed, in four steps.",
-  description = "The same document moves through every step. Nobody forwards it, renames it or asks which copy is current.",
+  title = "From draft to sign-off.",
+  description,
   steps = DEFAULT_STEPS,
+  backdrop = <DraftingGrid />,
   id,
   className,
 }: FeaturesStickyStepsProps) {
   const titleId = React.useId()
-  const [active, setActive] = React.useState(0)
+  const [selected, setActive] = React.useState(0)
+  const active = Math.min(selected, steps.length - 1)
   const items = React.useRef<(HTMLLIElement | null)[]>([])
 
-  // A step is current while it crosses the middle of the viewport.
   React.useEffect(() => {
-    const observer = new IntersectionObserver(
-      (entries) => {
-        for (const entry of entries) {
-          if (!entry.isIntersecting) continue
-          const index = items.current.indexOf(entry.target as HTMLLIElement)
-          if (index !== -1) setActive(index)
+    let frame = 0
+    const measure = () => {
+      frame = 0
+      let nearest = 0
+      let distance = Infinity
+      items.current.forEach((node, index) => {
+        if (!node) return
+        const rect = node.getBoundingClientRect()
+        const offset = Math.abs(rect.top + rect.height / 2 - window.innerHeight / 2)
+        if (offset < distance) {
+          distance = offset
+          nearest = index
         }
-      },
-      { rootMargin: "-50% 0px -50% 0px" }
-    )
-    for (const node of items.current) if (node) observer.observe(node)
-    return () => observer.disconnect()
+      })
+      setActive(nearest)
+    }
+    const requestMeasure = () => {
+      if (!frame) frame = requestAnimationFrame(measure)
+    }
+    const resize = new ResizeObserver(requestMeasure)
+    for (const node of items.current) if (node) resize.observe(node)
+    requestMeasure()
+    window.addEventListener("scroll", requestMeasure, { passive: true })
+    window.addEventListener("resize", requestMeasure)
+    return () => {
+      resize.disconnect()
+      cancelAnimationFrame(frame)
+      window.removeEventListener("scroll", requestMeasure)
+      window.removeEventListener("resize", requestMeasure)
+    }
   }, [steps.length])
+
+  const jump = (index: number) => {
+    items.current[index]?.scrollIntoView({
+      block: "center",
+      behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth",
+    })
+  }
+
+  if (!steps.length) return null
 
   return (
     <MarketingSection aria-labelledby={titleId} id={id} className={className}>
       <MarketingContainer>
-        <SectionHeading titleId={titleId} title={title} description={description} />
+        <SectionHeading titleId={titleId} title={title} description={description} align="split" />
 
-        <div className="mt-(--mkt-head-gap) grid gap-x-[clamp(2.5rem,1rem+4vw,5rem)] lg:grid-cols-12">
-          <ol className="m-0 list-none space-y-16 p-0 sm:space-y-20 lg:col-span-5 lg:space-y-0">
+        <div className="mt-(--mkt-head-gap) grid gap-x-[clamp(2.5rem,1rem+4vw,5rem)] lg:grid-cols-[0.78fr_1.22fr]">
+          <ol className="m-0 min-w-0 list-none space-y-14 p-0 sm:space-y-20 lg:space-y-0">
             {steps.map((step, index) => {
               const current = index === active
               return (
@@ -209,38 +290,28 @@ export function FeaturesStickySteps({
                     items.current[index] = node
                   }}
                   aria-current={current ? "step" : undefined}
-                  className="relative lg:flex lg:min-h-[max(18rem,46svh)] lg:flex-col lg:justify-center lg:ps-8"
+                  className="relative lg:flex lg:min-h-[max(20rem,49svh)] lg:flex-col lg:justify-center lg:py-10"
                 >
-                  <span
-                    aria-hidden="true"
-                    className="absolute inset-y-0 start-0 hidden w-px bg-(--mkt-line-strong) lg:block"
-                  >
+                  <div className="flex items-center gap-4">
                     <span
+                      aria-hidden="true"
                       className={cn(
-                        "absolute inset-x-[-0.5px] top-1/2 h-[min(14rem,60%)] -translate-y-1/2 bg-(--mkt-accent) motion-safe:transition-opacity motion-safe:duration-300 motion-safe:ease-(--mkt-ease)",
-                        current ? "opacity-100" : "opacity-0"
+                        "grid size-9 shrink-0 place-items-center rounded-full border border-transparent bg-(--mkt-accent) text-sm font-medium text-(--hui-color-foreground-accent-emphasis) tabular-nums motion-safe:transition-colors motion-safe:duration-300",
+                        !current && "lg:border-(--mkt-line-strong) lg:bg-transparent lg:text-(--mkt-ink-soft)"
                       )}
-                    />
-                  </span>
-                  <h3
-                    data-slot="marketing-heading"
-                    className={cn(
-                      "mkt-title m-0 [font-size:clamp(1.5rem,1.2rem+1vw,2rem)] leading-[1.15] tracking-[-0.03em] motion-safe:transition-colors motion-safe:duration-200",
-                      current ? "text-(--mkt-ink)" : "text-(--mkt-ink) lg:text-(--mkt-ink-soft)"
-                    )}
-                  >
-                    {step.title}
-                  </h3>
-                  <p
-                    className={cn(
-                      "mkt-body mt-3 max-w-[28rem] [font-size:1.0625rem] motion-safe:transition-colors motion-safe:duration-200",
-                      current && "lg:text-(--mkt-ink)"
-                    )}
-                  >
-                    {step.description}
-                  </p>
+                    >
+                      {String(index + 1).padStart(2, "0")}
+                    </span>
+                    <h3
+                      data-slot="marketing-heading"
+                      className="mkt-title m-0 text-[clamp(1.375rem,1.12rem+0.96vw,1.875rem)] leading-[1.12] tracking-[-0.03em]"
+                    >
+                      {step.title}
+                    </h3>
+                  </div>
+                  <p className="mkt-body mt-4 max-w-[31rem] text-[1.0625rem] lg:ms-13">{step.description}</p>
 
-                  <ProductStage className="mt-7 lg:hidden">
+                  <ProductStage backdrop={<>{backdrop}</>} className="mt-6 rounded-[22px] lg:hidden">
                     <StepFrame step={step} inline />
                   </ProductStage>
                 </li>
@@ -248,19 +319,22 @@ export function FeaturesStickySteps({
             })}
           </ol>
 
-          <div className="hidden lg:col-span-7 lg:block">
-            <ProductStage className="sticky top-[max(5rem,calc(50svh-18rem))] h-[min(36rem,72svh)]">
+          <div className="hidden min-w-0 lg:block">
+            <ProductStage
+              backdrop={<>{backdrop}</>}
+              className="sticky top-[max(1rem,calc(50svh-18rem))] h-[clamp(28rem,90svh,36rem)] rounded-[24px]"
+            >
               {steps.map((step, index) => (
                 <div
                   key={step.title}
                   aria-hidden={index === active ? undefined : true}
                   className={cn(
-                    "absolute inset-0 bottom-14 motion-safe:transition-[opacity,translate,scale] motion-safe:duration-500 motion-safe:ease-(--mkt-ease)",
+                    "absolute inset-x-0 top-0 bottom-14 motion-safe:transition-[opacity,translate,scale] motion-safe:duration-500 motion-safe:ease-out",
                     index === active
                       ? "opacity-100"
                       : cn(
-                          "pointer-events-none opacity-0 motion-safe:scale-[0.985]",
-                          index < active ? "motion-safe:-translate-y-3" : "motion-safe:translate-y-3"
+                          "pointer-events-none opacity-0 motion-safe:scale-[0.975]",
+                          index < active ? "motion-safe:-translate-y-4" : "motion-safe:translate-y-4"
                         )
                   )}
                 >
@@ -268,28 +342,29 @@ export function FeaturesStickySteps({
                 </div>
               ))}
 
-              {/* Where the document is in its journey, in the stage itself. */}
               <div
-                aria-hidden="true"
-                className="absolute inset-x-10 bottom-7 flex items-center gap-4"
+                role="group"
+                aria-label="Go to a step"
+                className="absolute inset-x-0 bottom-5 mx-auto flex w-fit items-center gap-1 rounded-full border border-(--mkt-line) bg-(--mkt-frame) p-1 shadow-xs"
               >
-                <span className="flex flex-1 gap-1.5">
-                  {steps.map((step, index) => (
-                    <span
-                      key={step.title}
-                      className="relative h-[3px] flex-1 overflow-hidden rounded-full bg-(--mkt-line-strong)"
-                    >
-                      <span
-                        className={cn(
-                          "absolute inset-0 origin-left rounded-full bg-(--mkt-ink) motion-safe:transition-[scale,background-color] motion-safe:duration-500 motion-safe:ease-(--mkt-ease)",
-                          index < active && "scale-x-100",
-                          index === active && "scale-x-100 bg-(--mkt-accent)",
-                          index > active && "scale-x-0"
-                        )}
-                      />
-                    </span>
-                  ))}
-                </span>
+                {steps.map((step, index) => (
+                  <button
+                    key={step.title}
+                    type="button"
+                    aria-current={active === index ? "step" : undefined}
+                    aria-label={`Step ${index + 1}. ${step.title}`}
+                    title={step.title}
+                    onClick={() => jump(index)}
+                    className={cn(
+                      "group flex h-9 min-w-10 cursor-pointer items-center justify-center rounded-full px-3 text-sm font-medium tabular-nums focus-visible:[outline:var(--hui-focus-ring)] motion-safe:transition-colors",
+                      index === active
+                        ? "bg-(--mkt-ink) text-(--mkt-paper)"
+                        : "text-(--mkt-ink-soft) hover:bg-(--mkt-wash) hover:text-(--mkt-ink)"
+                    )}
+                  >
+                    {String(index + 1).padStart(2, "0")}
+                  </button>
+                ))}
               </div>
             </ProductStage>
           </div>

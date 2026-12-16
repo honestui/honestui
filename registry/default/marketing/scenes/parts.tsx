@@ -1,5 +1,6 @@
 import * as React from "react"
 
+import { BlockPortrait } from "@/registry/default/blocks/components/block-portrait"
 import { cn } from "@/lib/utils"
 
 import "@/registry/default/marketing/foundation/marketing.css"
@@ -24,10 +25,7 @@ const CAST = {
   priya: { name: "Priya Nair", team: "Support", initials: "PN", tone: "mint" },
   jonas: { name: "Jonas Weck", team: "Operations", initials: "JW", tone: "pink" },
   mara: { name: "Mara Osei", team: "Brand", initials: "MO", tone: "iris" },
-} as const satisfies Record<
-  string,
-  { name: string; team: string; initials: string; tone: keyof typeof TONES }
->
+} as const satisfies Record<string, { name: string; team: string; initials: string; tone: keyof typeof TONES }>
 
 type CastMember = keyof typeof CAST
 
@@ -47,32 +45,27 @@ function SceneRoot({ className, ...props }: React.ComponentProps<"div">) {
 function SceneBar({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
-      className={cn(
-        "flex h-12 shrink-0 items-center gap-3 border-b border-(--mkt-line) px-4",
-        className
-      )}
+      className={cn("flex h-12 shrink-0 items-center gap-3 border-b border-(--mkt-line) px-4", className)}
       {...props}
     />
   )
 }
 
-function SceneAvatar({
-  who,
-  className,
-  ...props
-}: React.ComponentProps<"span"> & { who: CastMember }) {
+function SceneAvatar({ who, className, ...props }: React.ComponentProps<"span"> & { who: CastMember }) {
   const person = CAST[who]
 
   return (
     <span
+      aria-hidden="true"
       className={cn(
-        "inline-flex size-6 shrink-0 items-center justify-center rounded-full text-[0.625rem] tracking-[0.01em] [font-weight:600]",
+        "relative inline-flex size-6 shrink-0 items-center justify-center rounded-full text-[0.625rem] tracking-[0.01em] [font-weight:600]",
         TONES[person.tone],
         className
       )}
       {...props}
     >
       {person.initials}
+      <BlockPortrait name={person.name} />
     </span>
   )
 }
@@ -81,11 +74,7 @@ function SceneAvatars({ who, className }: { who: CastMember[]; className?: strin
   return (
     <span className={cn("flex -space-x-1.5", className)}>
       {who.map((member) => (
-        <SceneAvatar
-          key={member}
-          who={member}
-          className="outline-2 outline-(--mkt-frame)"
-        />
+        <SceneAvatar key={member} who={member} className="outline-2 outline-(--mkt-frame)" />
       ))}
     </span>
   )
@@ -101,10 +90,8 @@ function SceneButton({
       className={cn(
         "inline-flex h-7.5 shrink-0 items-center justify-center gap-1.5 rounded-(--mkt-radius-control) border border-transparent px-3 text-[0.8125rem] leading-none whitespace-nowrap [font-weight:500]",
         tone === "solid" && "bg-(--mkt-ink) text-(--mkt-paper)",
-        tone === "accent" &&
-          "bg-(--mkt-accent) text-(--hui-color-foreground-accent-emphasis)",
-        tone === "outline" &&
-          "border-(--mkt-line-strong) text-(--mkt-ink)",
+        tone === "accent" && "bg-(--mkt-accent) text-(--hui-color-foreground-accent-emphasis)",
+        tone === "outline" && "border-(--mkt-line-strong) text-(--mkt-ink)",
         className
       )}
       {...props}
@@ -126,8 +113,10 @@ function SceneStatus({
   status,
   label,
   className,
+  labelClassName,
 }: {
   status: Status
+  labelClassName?: string
   label?: string
   className?: string
 }) {
@@ -142,10 +131,10 @@ function SceneStatus({
       <svg viewBox="0 0 14 14" className="size-3.5 shrink-0" fill="none">
         {status === "approved" && (
           <>
-            <circle cx="7" cy="7" r="6.25" fill="var(--mkt-accent)" />
+            <circle cx="7" cy="7" r="6.25" fill="var(--hui-color-background-success-emphasis)" />
             <path
               d="m4.4 7.2 1.8 1.8 3.4-3.7"
-              stroke="var(--hui-color-foreground-accent-emphasis)"
+              stroke="var(--hui-color-foreground-success-emphasis)"
               strokeWidth="1.4"
               strokeLinecap="round"
               strokeLinejoin="round"
@@ -171,16 +160,10 @@ function SceneStatus({
           </>
         )}
         {status === "draft" && (
-          <circle
-            cx="7"
-            cy="7"
-            r="5.75"
-            stroke="var(--mkt-ink-faint)"
-            strokeDasharray="2 2.2"
-          />
+          <circle cx="7" cy="7" r="5.75" stroke="var(--mkt-ink-faint)" strokeDasharray="2 2.2" />
         )}
       </svg>
-      {label ?? STATUS_LABEL[status]}
+      <span className={labelClassName}>{label ?? STATUS_LABEL[status]}</span>
     </span>
   )
 }
@@ -198,12 +181,7 @@ function SceneChange({ from, to }: { from: string; to: string }) {
 }
 
 function SceneMeta({ className, ...props }: React.ComponentProps<"span">) {
-  return (
-    <span
-      className={cn("text-[0.8125rem] leading-5 text-(--mkt-ink-soft)", className)}
-      {...props}
-    />
-  )
+  return <span className={cn("text-[0.8125rem] leading-5 text-(--mkt-ink-soft)", className)} {...props} />
 }
 
 export {

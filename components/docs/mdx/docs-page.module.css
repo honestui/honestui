@@ -1490,6 +1490,17 @@
   margin-bottom: 20px;
 }
 
+@media (max-width: 32rem) {
+  .screens {
+    gap: 48px;
+  }
+
+  .screen > .thumb {
+    aspect-ratio: 390 / 490;
+    margin-bottom: 16px;
+  }
+}
+
 .screenName {
   margin: 0;
   color: var(--ink);
@@ -1511,6 +1522,7 @@
 .screen > p {
   margin: 6px 0 0;
   font-size: 16px;
+  text-wrap: balance;
 }
 
 /* ---------------------------------------------------------------- */

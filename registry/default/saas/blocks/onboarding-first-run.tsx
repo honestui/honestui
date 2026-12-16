@@ -6,15 +6,34 @@ import {
   Check as CheckIcon,
   CircleAlert as CircleAlertIcon,
   Plus as PlusIcon,
+  Expand,
   Send as SendIcon,
   Upload as UploadIcon,
   X as XIcon,
 } from "honestui/icons"
 import { AnimatePresence, LayoutGroup, motion, MotionConfig, useReducedMotion } from "motion/react"
 
+import { BlockPortrait } from "@/registry/default/blocks/components/block-portrait"
+import { DocMark } from "@/registry/default/blocks/components/document-mark"
+import {
+  PAGE,
+  PAGE_TITLE,
+  PANEL,
+  WorkspaceBar,
+  type PageNavigation,
+} from "@/registry/default/blocks/components/saas-page"
 import { cn } from "@/lib/utils"
 import { Avatar, AvatarFallback } from "@/registry/default/ui/avatar"
 import { Button } from "@/registry/default/ui/button"
+import {
+  Dialog,
+  DialogClose,
+  DialogDescription,
+  DialogHeader,
+  DialogPopup,
+  DialogTitle,
+  DialogTrigger,
+} from "@/registry/default/ui/dialog"
 import { Input } from "@/registry/default/ui/input"
 import { Label } from "@/registry/default/ui/label"
 import { Tabs, TabsList, TabsTab } from "@/registry/default/ui/tabs"
@@ -70,7 +89,18 @@ interface FirstRunTemplate {
   excerpt?: { title: string; parties: string; clause: string; text: string }
 }
 
-type AvatarColor = "neutral" | "indigo" | "orange" | "mint" | "sky" | "cyan" | "iris" | "purple" | "pink" | "gold" | "grass"
+type AvatarColor =
+  | "neutral"
+  | "indigo"
+  | "orange"
+  | "mint"
+  | "sky"
+  | "cyan"
+  | "iris"
+  | "purple"
+  | "pink"
+  | "gold"
+  | "grass"
 
 interface FirstRunPerson {
   name: string
@@ -101,6 +131,7 @@ interface OnboardingFirstRunProps {
   onSend?: (document: FirstRunDocument) => void | Promise<void>
   /** Called when someone sends an invite from the checklist. */
   onInvite?: (email: string) => void | Promise<void>
+  navigation?: PageNavigation
   className?: string
 }
 
@@ -216,7 +247,8 @@ const TOKENS =
   "[--caution:#a85400] [--card:0_0_0_1px_rgb(15_23_42/0.08),0_2px_4px_rgb(15_23_42/0.04),0_16px_32px_-24px_rgb(15_23_42/0.18)] [--rule:rgb(0_0_0/0.08)] [--wash:#f5f5f6] [--hover-wash:#efeff1] [--tile-sheet:#ffffff] [--tab:#ffffff] [--sheet:#ffffff] [--sheet-edge:rgb(0_0_0/0.2)] [--sheet-line:rgb(0_0_0/0.15)] [--ghost:rgb(0_0_0/0.06)] [--ghost-edge:rgb(0_0_0/0.12)] [--hover:color-mix(in_oklch,var(--hui-color-foreground-base-primary)_3.5%,var(--hui-color-background-base-primary))] [--picked:color-mix(in_oklch,var(--hui-color-background-accent-emphasis)_8%,var(--hui-color-background-base-primary))] dark:[--caution:#ffb454] dark:[--card:inset_0_0_0_1px_rgb(255_255_255/0.1),0_4px_12px_-4px_rgb(0_0_0/0.28)] dark:[--rule:rgb(255_255_255/0.09)] dark:[--wash:#1e1e20] dark:[--hover-wash:#222225] dark:[--tile-sheet:#2a2a2d] dark:[--tab:#1e1e20] dark:[--sheet:#1d1d1f] dark:[--sheet-edge:rgb(255_255_255/0.22)] dark:[--sheet-line:rgb(255_255_255/0.16)] dark:[--ghost:rgb(255_255_255/0.08)] dark:[--ghost-edge:rgb(255_255_255/0.18)] dark:[--hover:color-mix(in_oklch,var(--hui-color-foreground-base-primary)_4.5%,var(--hui-color-background-base-primary))] dark:[--picked:color-mix(in_oklch,var(--hui-color-background-accent-emphasis)_16%,var(--hui-color-background-base-primary))]"
 
 const SECONDARY = "text-[13px] leading-5 text-pretty text-[var(--hui-color-foreground-base-secondary)]"
-const COLUMNS = "grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 sm:grid-cols-[minmax(0,1fr)_9rem_4.5rem_6rem] xl:grid-cols-[minmax(0,1fr)_9rem_4.5rem_5rem_6rem]"
+const COLUMNS =
+  "grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 sm:grid-cols-[minmax(0,1fr)_9rem_4.5rem_6rem] xl:grid-cols-[minmax(0,1fr)_9rem_4.5rem_5rem_6rem]"
 
 const DAY = 86_400_000
 const WEEKDAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"]
@@ -226,7 +258,11 @@ function days(from: string, to: string) {
 }
 
 function shortDate(iso: string) {
-  return new Date(`${iso}T12:00:00Z`).toLocaleDateString("en-GB", { day: "numeric", month: "short", timeZone: "UTC" })
+  return new Date(`${iso}T12:00:00Z`).toLocaleDateString("en-GB", {
+    day: "numeric",
+    month: "short",
+    timeZone: "UTC",
+  })
 }
 
 function since(iso: string | undefined, today: string) {
@@ -287,29 +323,6 @@ function fromFile(fileName: string) {
 
 /* --------------------------------------------------------------- Pieces */
 
-/** A small page with a folded corner and the document's type on it. */
-function DocMark({ kind, className }: { kind: string; className?: string }) {
-  return (
-    <span aria-hidden="true" className={cn("relative block h-[34px] w-7 shrink-0", className)}>
-      <svg className="absolute inset-0 size-full" fill="none" viewBox="0 0 28 34">
-        <path
-          d="M4.25.75h14.5l6.5 6.5v22.5a3.5 3.5 0 0 1-3.5 3.5H4.25a3.5 3.5 0 0 1-3.5-3.5V4.25a3.5 3.5 0 0 1 3.5-3.5Z"
-          fill="var(--sheet)"
-          stroke="var(--sheet-edge)"
-          strokeWidth="0.75"
-        />
-        <path d="M18.75.75v4a2.5 2.5 0 0 0 2.5 2.5h4" stroke="var(--sheet-edge)" strokeWidth="0.75" />
-        <rect fill="var(--sheet-line)" height="1.25" rx=".6" width="11" x="5.5" y="10" />
-        <rect fill="var(--sheet-line)" height="1.25" rx=".6" width="15" x="5.5" y="13.25" />
-        <rect fill="var(--sheet-line)" height="1.25" rx=".6" width="9" x="5.5" y="16.5" />
-      </svg>
-      <span className="absolute inset-x-0 bottom-1 text-center text-[10px] leading-none font-medium tracking-[-0.04em] text-[var(--hui-color-foreground-base-secondary)]">
-        {kind}
-      </span>
-    </span>
-  )
-}
-
 /** The outline of a page, for rows that are not there yet. */
 function GhostMark({ live }: { live?: boolean }) {
   return (
@@ -330,13 +343,26 @@ function StageIcon({ stage, className }: { stage: Stage; className?: string }) {
     case "Draft":
       return (
         <svg aria-hidden="true" className={common} fill="none" viewBox="0 0 14 14">
-          <circle cx="7" cy="7" r="5.75" stroke="var(--hui-color-foreground-base-secondary)" strokeDasharray="2.2 1.8" strokeWidth="1.5" />
+          <circle
+            cx="7"
+            cy="7"
+            r="5.75"
+            stroke="var(--hui-color-foreground-base-secondary)"
+            strokeDasharray="2.2 1.8"
+            strokeWidth="1.5"
+          />
         </svg>
       )
     case "In review":
       return (
         <svg aria-hidden="true" className={common} fill="none" viewBox="0 0 14 14">
-          <circle cx="7" cy="7" r="5.75" stroke="var(--hui-color-background-accent-emphasis)" strokeWidth="1.5" />
+          <circle
+            cx="7"
+            cy="7"
+            r="5.75"
+            stroke="var(--hui-color-background-accent-emphasis)"
+            strokeWidth="1.5"
+          />
           <path d="M7 3.5a3.5 3.5 0 0 1 0 7Z" fill="var(--hui-color-background-accent-emphasis)" />
         </svg>
       )
@@ -351,14 +377,26 @@ function StageIcon({ stage, className }: { stage: Stage; className?: string }) {
       return (
         <svg aria-hidden="true" className={common} fill="none" viewBox="0 0 14 14">
           <circle cx="7" cy="7" r="6.5" fill="var(--hui-color-background-success-emphasis)" />
-          <path d="m4.4 7.2 1.8 1.8 3.5-3.7" stroke="var(--hui-color-foreground-success-emphasis)" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.5" />
+          <path
+            d="m4.4 7.2 1.8 1.8 3.5-3.7"
+            stroke="var(--hui-color-foreground-success-emphasis)"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            strokeWidth="1.5"
+          />
         </svg>
       )
     case "Signed":
       return (
         <svg aria-hidden="true" className={common} fill="none" viewBox="0 0 14 14">
           <circle cx="7" cy="7" r="6.5" fill="var(--hui-color-foreground-base-primary)" />
-          <path d="m4.4 7.2 1.8 1.8 3.5-3.7" stroke="var(--hui-color-background-base-primary)" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.5" />
+          <path
+            d="m4.4 7.2 1.8 1.8 3.5-3.7"
+            stroke="var(--hui-color-background-base-primary)"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            strokeWidth="1.5"
+          />
         </svg>
       )
   }
@@ -388,6 +426,7 @@ function Approvals({ approvals, colors }: { approvals: Approval[]; colors: Map<s
             )}
           >
             <AvatarFallback>{initials(approval.name)}</AvatarFallback>
+            <BlockPortrait name={approval.name} />
           </Avatar>
         ))}
       </span>
@@ -422,12 +461,41 @@ function statusLine(doc: FirstRunDocument, today: string, me: string) {
 function Fill({ text }: { text: string }) {
   return text.split(/(\[[^\]]+\])/).map((part, index) =>
     part.startsWith("[") ? (
-      <span key={index} className="rounded-[6px] bg-[var(--picked)] px-[3px] text-[var(--hui-color-foreground-accent-primary)]">
+      <span
+        key={index}
+        className="rounded-[6px] bg-blue-50 px-[3px] text-blue-800 dark:bg-blue-950 dark:text-blue-200"
+      >
         {part.slice(1, -1)}
       </span>
     ) : (
       <React.Fragment key={index}>{part}</React.Fragment>
     )
+  )
+}
+
+function UploadFolder() {
+  const face = React.useId()
+  return (
+    <svg viewBox="0 0 72 56" className="size-full drop-shadow-[0_4px_4px_#0a4eca26]">
+      <defs>
+        <linearGradient id={face} x1="0" y1="0" x2="0" y2="1">
+          <stop stopColor="#78b6ff" />
+          <stop offset="1" stopColor="#2864eb" />
+        </linearGradient>
+      </defs>
+      <path
+        fill="#1b50c7"
+        d="M3 9a7 7 0 0 1 7-7h15c5 0 6 6 11 6h26a7 7 0 0 1 7 7v31a8 8 0 0 1-8 8H11a8 8 0 0 1-8-8Z"
+      />
+      <rect x="10" y="11" width="52" height="30" rx="4" fill="#d5e6ff" />
+      <rect x="7" y="15" width="58" height="30" rx="4" fill="white" />
+      <path
+        d="M7 22h58q6 0 5.5 6l-2 19q-.7 7-7.5 7H11q-6.8 0-7.5-7l-2-19Q1 22 7 22Z"
+        fill={`url(#${face})`}
+        stroke="#397ef5"
+      />
+      <path d="M3 26q1-3 5-3h56q4 0 5 3" fill="none" stroke="white" strokeOpacity=".45" />
+    </svg>
   )
 }
 
@@ -444,6 +512,7 @@ export function OnboardingFirstRun({
   onFilesAdded,
   onSend,
   onInvite,
+  navigation,
   className,
 }: OnboardingFirstRunProps) {
   const titleId = React.useId()
@@ -485,7 +554,10 @@ export function OnboardingFirstRun({
   const allDone = STEPS.every((step) => done.includes(step.id))
   const draft = docs.find((doc) => doc.stage === "Draft" && uploading[doc.id] === undefined)
   const waitingDoc = docs.find(
-    (doc) => doc.stage === "In review" && !doc.reminded && doc.approvals.some((approval) => approval.state === "waiting" && approval.name !== me)
+    (doc) =>
+      doc.stage === "In review" &&
+      !doc.reminded &&
+      doc.approvals.some((approval) => approval.state === "waiting" && approval.name !== me)
   )
 
   // Uploads count up to done, then the row settles into Draft.
@@ -522,7 +594,9 @@ export function OnboardingFirstRun({
     setArrived("sample")
     setView("all")
     tick("add")
-    setAnnouncement(`Added the sample, ${sample.name}, to In review. It is waiting on ${first(sample.approvals.find((a) => a.state === "waiting")?.name ?? "")}.`)
+    setAnnouncement(
+      `Added the sample, ${sample.name}, to In review. It is waiting on ${first(sample.approvals.find((a) => a.state === "waiting")?.name ?? "")}.`
+    )
   }
 
   async function addFiles(list: FileList | File[] | null) {
@@ -534,11 +608,15 @@ export function OnboardingFirstRun({
       const key = JSON.stringify([file.name, file.size, file.lastModified])
       if (!ACCEPTED.test(file.name)) skipped.push(`${file.name} is not a PDF or Word file.`)
       else if (!file.size) skipped.push(`${file.name} is empty.`)
-      else if (file.size > MAX_SIZE) skipped.push(`${file.name} is ${formatSize(file.size)}. The limit is 25 MB.`)
-      else if (uploaded.current.has(key) || accepted.has(key)) skipped.push(`${file.name} has already been added.`)
+      else if (file.size > MAX_SIZE)
+        skipped.push(`${file.name} is ${formatSize(file.size)}. The limit is 25 MB.`)
+      else if (uploaded.current.has(key) || accepted.has(key))
+        skipped.push(`${file.name} has already been added.`)
       else accepted.set(key, file)
     }
-    setDropError(skipped.length > 1 ? `${skipped[0]} Skipped ${skipped.length} files in total.` : skipped[0] ?? null)
+    setDropError(
+      skipped.length > 1 ? `${skipped[0]} Skipped ${skipped.length} files in total.` : (skipped[0] ?? null)
+    )
     const good = Array.from(accepted.values())
     if (!good.length) return
     if (onFilesAdded) {
@@ -568,7 +646,8 @@ export function OnboardingFirstRun({
     })
     Array.from(accepted.keys()).forEach((key, index) => uploaded.current.set(key, added[index].id))
     setDocs((current) => [...added, ...current])
-    if (!onFilesAdded && !reduce) setUploading((current) => ({ ...current, ...Object.fromEntries(added.map((doc) => [doc.id, 6])) }))
+    if (!onFilesAdded && !reduce)
+      setUploading((current) => ({ ...current, ...Object.fromEntries(added.map((doc) => [doc.id, 6])) }))
     setArrived(added[0].id)
     setView("all")
     tick("add")
@@ -596,7 +675,9 @@ export function OnboardingFirstRun({
     setArrived(id)
     setView("all")
     tick("add")
-    setAnnouncement(`Added ${template.name} to Draft. ${template.approvers.map(first).join(", then ")} will approve it once you send it.`)
+    setAnnouncement(
+      `Added ${template.name} to Draft. ${template.approvers.map(first).join(", then ")} will approve it once you send it.`
+    )
   }
 
   async function send(id: string) {
@@ -616,19 +697,27 @@ export function OnboardingFirstRun({
     } finally {
       setSending(null)
     }
-    setDocs((list) => list.map((item) => item.id !== id ? item : {
-      ...item,
-      stage: "In review",
-      updated: today,
-      approvals: item.approvals.map((approval, index) => ({
-        ...approval,
-        state: index === 0 ? "waiting" : "queued",
-        since: index === 0 ? today : undefined,
-      })),
-    }))
+    setDocs((list) =>
+      list.map((item) =>
+        item.id !== id
+          ? item
+          : {
+              ...item,
+              stage: "In review",
+              updated: today,
+              approvals: item.approvals.map((approval, index) => ({
+                ...approval,
+                state: index === 0 ? "waiting" : "queued",
+                since: index === 0 ? today : undefined,
+              })),
+            }
+      )
+    )
     setArrived(id)
     tick("send")
-    setAnnouncement(`Sent ${doc.name} for approval. It moved to In review, waiting on ${first(doc.approvals[0].name)}.`)
+    setAnnouncement(
+      `Sent ${doc.name} for approval. It moved to In review, waiting on ${first(doc.approvals[0].name)}.`
+    )
   }
 
   function remind(id: string) {
@@ -679,12 +768,16 @@ export function OnboardingFirstRun({
   /* Views */
 
   const inView = (doc: FirstRunDocument, which: View) => {
-    if (which === "mine") return doc.stage === "In review" && doc.approvals.some((a) => a.state === "waiting" && a.name === me)
-    if (which === "overdue") return Boolean(doc.due) && doc.stage !== "Approved" && doc.stage !== "Signed" && days(doc.due!, today) > 0
+    if (which === "mine")
+      return doc.stage === "In review" && doc.approvals.some((a) => a.state === "waiting" && a.name === me)
+    if (which === "overdue")
+      return Boolean(doc.due) && doc.stage !== "Approved" && doc.stage !== "Signed" && days(doc.due!, today) > 0
     if (which === "signed") return doc.stage === "Signed"
     return true
   }
-  const counts = Object.fromEntries(VIEWS.map((item) => [item.id, docs.filter((doc) => inView(doc, item.id)).length])) as Record<View, number>
+  const counts = Object.fromEntries(
+    VIEWS.map((item) => [item.id, docs.filter((doc) => inView(doc, item.id)).length])
+  ) as Record<View, number>
   const shown = docs.filter((doc) => inView(doc, view))
 
   /* Drag and drop */
@@ -735,7 +828,8 @@ export function OnboardingFirstRun({
         className={cn(
           COLUMNS,
           "group/row relative -mx-3 rounded-[10px] px-3 py-2.5 [--row:var(--hui-color-background-base-primary)] hover:bg-[var(--hover)] hover:[--row:var(--hover)] motion-safe:transition-colors motion-safe:duration-500",
-          arrived === doc.id && "bg-[var(--picked)] [--row:var(--picked)] hover:bg-[var(--picked)] hover:[--row:var(--picked)]"
+          arrived === doc.id &&
+            "bg-[var(--picked)] [--row:var(--picked)] hover:bg-[var(--picked)] hover:[--row:var(--picked)]"
         )}
       >
         <div className="flex min-w-0 items-center gap-3">
@@ -756,18 +850,28 @@ export function OnboardingFirstRun({
               )}
             </p>
             {isUploading ? (
-              <span className="mt-1.5 flex items-center gap-2" role="status" aria-label={`Uploading ${doc.name}`}>
+              <span
+                className="mt-1.5 flex items-center gap-2"
+                role="status"
+                aria-label={`Uploading ${doc.name}`}
+              >
                 <span className="h-1 w-32 overflow-hidden rounded-full bg-[var(--ghost)]">
                   <span
                     className="block h-full rounded-full bg-[var(--hui-color-background-accent-emphasis)] transition-[width] duration-100"
                     style={{ width: `${progress}%` }}
                   />
                 </span>
-                <span className="text-[13px] leading-4 tabular-nums text-[var(--hui-color-foreground-base-secondary)]">Uploading</span>
+                <span className="text-[13px] leading-4 tabular-nums text-[var(--hui-color-foreground-base-secondary)]">
+                  Uploading
+                </span>
               </span>
             ) : (
               <span className={cn("block truncate", SECONDARY)}>
-                {late > 0 && <span className="text-[var(--caution)]">{late} {late === 1 ? "day" : "days"} late · </span>}
+                {late > 0 && (
+                  <span className="text-[var(--caution)]">
+                    {late} {late === 1 ? "day" : "days"} late ·{" "}
+                  </span>
+                )}
                 {statusLine(doc, today, me)}
               </span>
             )}
@@ -776,8 +880,17 @@ export function OnboardingFirstRun({
         <div className="max-sm:hidden">
           <Approvals approvals={doc.approvals} colors={colors} />
         </div>
-        <span className={cn("text-[13px] leading-5 tabular-nums max-sm:hidden", late > 0 && "font-medium text-[var(--caution)]")}>
-          {doc.due ? shortDate(doc.due) : <span className="text-[var(--hui-color-foreground-base-secondary)]">No date</span>}
+        <span
+          className={cn(
+            "text-[13px] leading-5 tabular-nums max-sm:hidden",
+            late > 0 && "font-medium text-[var(--caution)]"
+          )}
+        >
+          {doc.due ? (
+            shortDate(doc.due)
+          ) : (
+            <span className="text-[var(--hui-color-foreground-base-secondary)]">No date</span>
+          )}
         </span>
         <span className="text-[13px] leading-5 text-[var(--hui-color-foreground-base-secondary)] max-xl:hidden">
           {relative(doc.updated, today)}
@@ -785,7 +898,14 @@ export function OnboardingFirstRun({
         <div className="flex items-center justify-end sm:justify-start">
           <span className="flex items-center gap-0.5">
             {doc.stage === "Draft" && !isUploading && (
-              <Button variant="outline" size="sm" disabled={Boolean(sending)} aria-busy={sending === doc.id} onClick={() => send(doc.id)} className="max-sm:px-2">
+              <Button
+                variant="outline"
+                size="sm"
+                disabled={Boolean(sending)}
+                aria-busy={sending === doc.id}
+                onClick={() => send(doc.id)}
+                className="max-sm:px-2"
+              >
                 <SendIcon aria-hidden="true" />
                 <span className="max-sm:sr-only">Send</span>
                 <span className="sr-only"> {doc.name} for approval</span>
@@ -821,21 +941,31 @@ export function OnboardingFirstRun({
   }
 
   function renderGroups() {
-    const groups = STAGES.map((group) => ({ ...group, rows: shown.filter((doc) => doc.stage === group.stage) })).filter(
-      (group) => group.rows.length > 0 || (dragging && group.stage === "Draft")
-    )
+    const groups = STAGES.map((group) => ({
+      ...group,
+      rows: shown.filter((doc) => doc.stage === group.stage),
+    })).filter((group) => group.rows.length > 0 || (dragging && group.stage === "Draft"))
     // A new workspace has no table yet: the templates below are the starting point.
     if (groups.length === 0 && docs.length === 0) return null
     if (groups.length === 0) {
       return (
         <p className={cn("py-14 text-center", SECONDARY)}>
-          {view === "mine" ? "Nothing is waiting on you yet." : view === "overdue" ? "Nothing is overdue." : "Nothing signed yet."}
+          {view === "mine"
+            ? "Nothing is waiting on you yet."
+            : view === "overdue"
+              ? "Nothing is overdue."
+              : "Nothing signed yet."}
         </p>
       )
     }
     return (
       <LayoutGroup>
-        <div className={cn(COLUMNS, "h-9 text-[13px] leading-5 text-[var(--hui-color-foreground-base-secondary)] max-sm:hidden")}>
+        <div
+          className={cn(
+            COLUMNS,
+            "h-9 text-[13px] leading-5 text-[var(--hui-color-foreground-base-secondary)] max-sm:hidden"
+          )}
+        >
           <span className="ps-10">Document</span>
           <span>Approvals</span>
           <span>Due</span>
@@ -845,11 +975,17 @@ export function OnboardingFirstRun({
         {groups.map((group, index) => {
           const empty = group.rows.length === 0
           return (
-            <section key={group.stage} aria-label={`${group.stage}, ${group.rows.length}`} className={index === 0 ? "pt-1" : "pt-5"}>
+            <section
+              key={group.stage}
+              aria-label={`${group.stage}, ${group.rows.length}`}
+              className={index === 0 ? "pt-1" : "pt-5"}
+            >
               <div className="-mx-3 flex h-9 items-center gap-2 rounded-[10px] bg-[var(--wash)] px-3 text-[13px] leading-5 font-medium">
                 <StageIcon stage={group.stage} />
                 {group.stage}
-                <span className="font-normal tabular-nums text-[var(--hui-color-foreground-base-secondary)]">{group.rows.length}</span>
+                <span className="font-normal tabular-nums text-[var(--hui-color-foreground-base-secondary)]">
+                  {group.rows.length}
+                </span>
                 {empty && group.hint && (
                   <span className="ms-auto truncate font-normal text-[var(--hui-color-foreground-base-secondary)] max-sm:hidden">
                     {group.hint}
@@ -887,74 +1023,108 @@ export function OnboardingFirstRun({
   function renderTemplates() {
     if (templates.length === 0) return null
     return (
-      <section aria-labelledby={templatesId} className={docs.length > 0 ? "mt-12" : "mt-9"}>
-        <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
-          <h3 id={templatesId} data-slot="section-title" className="text-[15px] leading-6 font-medium tracking-[-0.01em]">
-            {docs.length > 0 ? "Or start from a template" : "Start from a template"}
-          </h3>
-        </div>
-        <ul className="mt-4 grid grid-cols-1 gap-x-5 gap-y-7 sm:grid-cols-2">
-          {templates.map((template) => {
+      <section aria-labelledby={templatesId} className={docs.length ? "mt-10" : "mt-8"}>
+        <h3
+          id={templatesId}
+          data-slot="section-title"
+          className="text-[18px] leading-6 font-semibold tracking-[-0.025em]"
+        >
+          Start from a template
+        </h3>
+        <ul className="mt-4 grid grid-cols-1 gap-x-5 gap-y-6 sm:grid-cols-2">
+          {templates.map((template, index) => {
             const added = docs.some((doc) => doc.template === template.name)
-            const order =
-              template.approvers.length === 1
-                ? `${first(template.approvers[0])} approves`
-                : template.approvers.map(first).join(", then ")
+            const paper = template.excerpt
+            const backdrop = [
+              "bg-[#e6edfc] dark:bg-[#202e49] [--ink:#335bc9]",
+              "bg-[#e1efec] dark:bg-[#183432] [--ink:#188471]",
+              "bg-[#ede9fa] dark:bg-[#30284e] [--ink:#6e4abe]",
+              "bg-[#f7ebe2] dark:bg-[#432c21] [--ink:#b95e1f]",
+            ][index % 4]
+            const order = template.approvers.map(first).join(" → ")
+            const content = (
+              <>
+                <span className="mb-4 flex items-center justify-between gap-3 text-[11px] font-semibold tracking-[0.07em] uppercase">
+                  <span className="flex min-w-0 items-center gap-1.5">
+                    <span className="size-3 shrink-0 rounded-[3px] bg-[var(--ink)]" />
+                    <span className="truncate">{workspace}</span>
+                  </span>
+                  <span className="shrink-0 font-mono font-normal tabular-nums">{template.kind} / 01</span>
+                </span>
+                <span className="block border-t border-current/15 pt-3 text-[1.3em] leading-tight font-medium tracking-tight">
+                  {paper?.title ?? template.name}
+                </span>
+                {paper && (
+                  <>
+                    <span className={cn("mt-2 block", SECONDARY)}>
+                      <Fill text={paper.parties} />
+                    </span>
+                    <span className="mt-4 block font-semibold">{paper.clause}</span>
+                    <span className="mt-1 block">
+                      <Fill text={paper.text} />
+                    </span>
+                  </>
+                )}
+              </>
+            )
             return (
-              <li key={template.name} className="group/template flex min-w-0 flex-col">
-                {/* The first page, cut off by the tile: enough to know which contract it is. */}
-                <div
-                  aria-hidden="true"
-                  className={cn(
-                    "relative h-[168px] overflow-hidden rounded-[14px] bg-[var(--wash)] px-6 pt-5 motion-safe:transition-colors motion-safe:duration-200 max-sm:h-[148px]",
-                    added ? "bg-[var(--picked)]" : "group-hover/template:bg-[var(--hover-wash)]"
-                  )}
-                >
-                  <div
+              <li key={template.name} className="min-w-0">
+                <Dialog>
+                  <DialogTrigger
+                    aria-label={`Preview ${template.name}`}
                     className={cn(
-                      "h-full rounded-t-[8px] bg-[var(--tile-sheet)] px-5 pt-4 shadow-[var(--card)] motion-safe:transition-transform motion-safe:duration-500 motion-safe:ease-[cubic-bezier(0.22,1,0.36,1)]",
-                      added && "motion-safe:translate-y-2"
+                      "group/template relative block h-[155px] w-full cursor-zoom-in overflow-hidden rounded-[14px] px-7 pt-6 text-start text-[13px] outline-none focus-visible:[outline:var(--hui-focus-ring)]",
+                      backdrop
                     )}
                   >
-                    <div className="flex items-start justify-between gap-3">
-                      <p className="truncate text-[13px] leading-5 font-medium">{template.excerpt?.title ?? template.name}</p>
-                      {added ? (
-                        <span className="shrink-0 rounded-[6px] bg-[var(--hui-color-background-accent-emphasis)] px-1.5 text-[13px] leading-5 font-medium text-[var(--hui-color-foreground-accent-emphasis)]">
-                          Draft
-                        </span>
-                      ) : null}
+                    <span
+                      aria-hidden="true"
+                      className="block h-[23rem] -rotate-2 rounded-t-lg bg-[var(--tile-sheet)] px-5 py-4 shadow-[0_2px_5px_#132b4912,0_8px_40px_#0a235a1a] outline outline-black/5 motion-safe:transition-transform motion-safe:duration-300 motion-safe:group-hover/template:-translate-y-1 motion-safe:group-hover/template:rotate-0 motion-safe:group-focus-visible/template:rotate-0"
+                    >
+                      {content}
+                    </span>
+                    <span className="absolute right-3 bottom-3 grid size-8 place-items-center rounded-full bg-[var(--tile-sheet)] opacity-0 shadow-[var(--card)] transition-opacity group-hover/template:opacity-100 group-focus-visible/template:opacity-100 pointer-coarse:opacity-100">
+                      <Expand className="size-4" aria-hidden="true" />
+                    </span>
+                  </DialogTrigger>
+                  <DialogPopup className={cn(TOKENS, "sm:max-w-[30rem]")}>
+                    <DialogHeader>
+                      <DialogTitle>{template.name}</DialogTitle>
+                      <DialogDescription>{template.note}</DialogDescription>
+                    </DialogHeader>
+                    <div className={cn("p-5 sm:p-7", backdrop)}>
+                      <div className="rounded-lg bg-[var(--tile-sheet)] p-5 text-[15px] leading-relaxed shadow-[var(--card)] sm:p-7">
+                        {content}
+                        <p className={cn("mt-8 border-t border-[var(--rule)] pt-3", SECONDARY)}>
+                          Excerpt · 1 of {template.pages}
+                        </p>
+                      </div>
                     </div>
-                    {template.excerpt && (
-                      <>
-                        <p className="truncate text-[13px] leading-5 text-[var(--hui-color-foreground-base-secondary)]">
-                          <Fill text={template.excerpt.parties} />
-                        </p>
-                        <p className="mt-3 text-[13px] leading-5 font-medium">{template.excerpt.clause}</p>
-                        <p className="mt-0.5 text-[13px] leading-5 text-[var(--hui-color-foreground-base-secondary)]">
-                          <Fill text={template.excerpt.text} />
-                        </p>
-                      </>
-                    )}
-                  </div>
-                </div>
-                <div className="mt-3 flex items-center gap-3">
-                  <div className="min-w-0 flex-1">
-                    <p className="truncate text-sm leading-5 font-medium tracking-[-0.006em]">{template.name}</p>
-                    <p className={cn("flex min-w-0 items-center gap-1.5", SECONDARY)}>
-                      <span className="tabular-nums">{template.pages} pages</span>
-                      <span aria-hidden="true">·</span>
-                      <span className="truncate">{order}</span>
+                    <div className="flex flex-wrap items-center justify-between gap-3 px-5 py-4">
+                      <span className={SECONDARY}>{order && `Approval order · ${order}`}</span>
+                      <DialogClose
+                        render={<Button variant={added ? "outline" : "accent"} />}
+                        onClick={() => startFromTemplate(template)}
+                      >
+                        {added ? "Back to drafts" : "Use template"}
+                      </DialogClose>
+                    </div>
+                  </DialogPopup>
+                </Dialog>
+                <div className="mt-3 flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
+                  <div className="min-w-0 flex-1 basis-32">
+                    <p className="text-[15px] leading-5 font-medium tracking-[-0.01em]">{template.name}</p>
+                    <p className={cn("mt-0.5 truncate tabular-nums", SECONDARY)}>
+                      {template.pages} pages{order && ` · ${order}`}
                     </p>
                   </div>
                   {added ? (
-                    <span className="inline-flex h-8 shrink-0 items-center gap-1.5 ps-2 text-[13px] leading-5 text-[var(--hui-color-foreground-base-secondary)]">
-                      <CheckIcon aria-hidden="true" className="size-3.5" />
-                      In Draft
+                    <span className="inline-flex h-8 items-center gap-1.5 text-[13px] font-medium text-[var(--ink-blue)]">
+                      <CheckIcon aria-hidden="true" className="size-3.5" /> In Draft
                     </span>
                   ) : (
-                    <Button variant="outline" size="sm" className="shrink-0" onClick={() => startFromTemplate(template)}>
-                      Use template
-                      <span className="sr-only">: {template.name}</span>
+                    <Button variant="outline" size="sm" onClick={() => startFromTemplate(template)}>
+                      Use template<span className="sr-only">: {template.name}</span>
                     </Button>
                   )}
                 </div>
@@ -970,7 +1140,7 @@ export function OnboardingFirstRun({
     if (step === "add") {
       return (
         <>
-          <p className={SECONDARY}>Drop a file on the page, or try a sample that is halfway through review.</p>
+          <p className={SECONDARY}>Upload a file, pick a template or try a sample already in review.</p>
           <Button variant="outline" size="sm" className="mt-3" onClick={addSample} disabled={hasSample}>
             Try the sample
           </Button>
@@ -982,10 +1152,17 @@ export function OnboardingFirstRun({
         return (
           <>
             <p className={SECONDARY}>
-              Send <span className="text-[var(--hui-color-foreground-base-primary)]">{draft.name}</span> to {first(draft.approvals[0]?.name ?? "")}
+              Send <span className="text-[var(--hui-color-foreground-base-primary)]">{draft.name}</span> to{" "}
+              {first(draft.approvals[0]?.name ?? "")}
               {draft.approvals.length > 1 ? ` and ${first(draft.approvals[1].name)}` : ""}.
             </p>
-            <Button variant="outline" size="sm" className="mt-3" disabled={Boolean(sending)} onClick={() => send(draft.id)}>
+            <Button
+              variant="outline"
+              size="sm"
+              className="mt-3"
+              disabled={Boolean(sending)}
+              onClick={() => send(draft.id)}
+            >
               <SendIcon aria-hidden="true" />
               Send for approval
             </Button>
@@ -997,7 +1174,8 @@ export function OnboardingFirstRun({
         return (
           <>
             <p className={SECONDARY}>
-              {waitingDoc.sample ? "The sample is" : `${waitingDoc.name} is`} waiting on {first(who.name)}. Give them a nudge.
+              {waitingDoc.sample ? "The sample is" : `${waitingDoc.name} is`} waiting on {first(who.name)}. Give
+              them a nudge.
             </p>
             <Button variant="outline" size="sm" className="mt-3" onClick={() => remind(waitingDoc.id)}>
               <BellIcon aria-hidden="true" />
@@ -1029,7 +1207,11 @@ export function OnboardingFirstRun({
           aria-describedby={inviteError ? inviteErrorId : undefined}
         />
         {inviteError && (
-          <p role="alert" id={inviteErrorId} className="flex gap-1.5 text-[13px] leading-5 text-[var(--hui-color-foreground-danger-primary)]">
+          <p
+            role="alert"
+            id={inviteErrorId}
+            className="flex gap-1.5 text-[13px] leading-5 text-[var(--hui-color-foreground-danger-primary)]"
+          >
             <CircleAlertIcon aria-hidden="true" className="mt-0.5 size-3.5 shrink-0" />
             {inviteError}
           </p>
@@ -1038,7 +1220,13 @@ export function OnboardingFirstRun({
           <Button type="submit" size="sm" variant="outline" disabled={invitingNow}>
             {invitingNow ? "Sending…" : "Send invite"}
           </Button>
-          <Button type="button" size="sm" variant="ghost" disabled={invitingNow} onClick={() => setInviting(false)}>
+          <Button
+            type="button"
+            size="sm"
+            variant="ghost"
+            disabled={invitingNow}
+            onClick={() => setInviting(false)}
+          >
             Cancel
           </Button>
         </span>
@@ -1064,7 +1252,9 @@ export function OnboardingFirstRun({
   function doneLine(step: StepId) {
     if (step === "add") {
       const count = docs.length
-      return count === 0 ? "Added, then removed" : `${count} ${count === 1 ? "document" : "documents"} in ${workspace}`
+      return count === 0
+        ? "Added, then removed"
+        : `${count} ${count === 1 ? "document" : "documents"} in ${workspace}`
     }
     if (step === "send") return "A request is moving"
     return invited ? `Invited ${invited}` : "Invited"
@@ -1075,9 +1265,13 @@ export function OnboardingFirstRun({
   function renderRail() {
     if (hidden) return null
     return (
-      <aside aria-labelledby={railId} className="xl:sticky xl:top-6">
+      <aside aria-labelledby={railId} className={cn(PANEL, "p-4 sm:p-5 lg:sticky lg:top-6")}>
         <div className="flex items-baseline justify-between gap-3">
-          <h3 id={railId} data-slot="rail-title" className="text-[15px] leading-6 font-medium tracking-[-0.01em]">
+          <h3
+            id={railId}
+            data-slot="rail-title"
+            className="text-[17px] leading-6 font-semibold tracking-[-0.02em]"
+          >
             {allDone ? `${workspace} is up and running` : "Getting started"}
           </h3>
           <span className="text-[13px] leading-5 tabular-nums text-[var(--hui-color-foreground-base-secondary)]">
@@ -1104,7 +1298,7 @@ export function OnboardingFirstRun({
           ))}
         </div>
 
-        <ol className="mt-5 flex flex-col gap-1">
+        <ol className="mt-4 flex flex-col gap-1">
           {STEPS.map((step) => {
             const isDone = done.includes(step.id)
             const current = step.id === nextStep
@@ -1113,9 +1307,9 @@ export function OnboardingFirstRun({
                 key={step.id}
                 className={cn(
                   "rounded-[12px] px-3 py-2.5 motion-safe:transition-colors",
-                  current && "bg-[var(--wash)] pb-3.5",
+                  current && "bg-[var(--soft-blue)] py-4",
                   // Phones keep only the step that is next; the bar above tells the rest.
-                  !current && !allDone && "max-xl:hidden"
+                  !current && !allDone && "max-lg:hidden"
                 )}
               >
                 <div className="flex items-start gap-3">
@@ -1133,7 +1327,9 @@ export function OnboardingFirstRun({
                       <span
                         className={cn(
                           "size-4 rounded-full border border-dashed",
-                          current ? "border-[var(--hui-color-foreground-base-secondary)]" : "border-[var(--sheet-edge)]"
+                          current
+                            ? "border-[var(--ink-blue)] bg-[var(--surface)]"
+                            : "border-[var(--sheet-edge)]"
                         )}
                       />
                     )}
@@ -1163,7 +1359,7 @@ export function OnboardingFirstRun({
                     {isDone ? (
                       <p className={cn("truncate", SECONDARY)}>{doneLine(step.id)}</p>
                     ) : current ? (
-                      <div className="mt-0.5">{stepBody(step.id)}</div>
+                      <div className="mt-1.5">{stepBody(step.id)}</div>
                     ) : null}
                   </div>
                 </div>
@@ -1182,28 +1378,30 @@ export function OnboardingFirstRun({
 
   return (
     <MotionConfig reducedMotion="user">
-      <section
-        aria-labelledby={titleId}
-        className={cn(
-          TOKENS,
-          "relative mx-auto w-full max-w-[72rem] px-4 pt-6 pb-10 text-[var(--hui-color-foreground-base-primary)] sm:px-6 lg:px-10 lg:pt-14",
-          className
-        )}
-        {...dropProps}
-      >
+      <section aria-labelledby={titleId} className={cn(TOKENS, PAGE, className)} {...dropProps}>
+        <WorkspaceBar navigation={navigation} />
         <header className="flex flex-wrap items-start justify-between gap-x-6 gap-y-4">
           <div className="flex min-w-0 flex-1 basis-56 flex-col gap-1">
-            <h2 id={titleId} data-slot="page-title" className="text-[26px] leading-8 font-medium tracking-[-0.022em]">
-              Documents
+            <h2 id={titleId} data-slot="page-title" className={PAGE_TITLE}>
+              {docs.length ? "Documents" : "Add your first document"}
             </h2>
             <p className="text-sm leading-[22px] text-[var(--hui-color-foreground-base-secondary)]">
-              Everything moving through {workspace}, from first draft to signature.
+              {docs.length
+                ? `Manage drafts and approvals for ${workspace}.`
+                : "Start a draft, send it for review and track who signs."}
             </p>
           </div>
-          <Button disabled={adding} onClick={() => fileRef.current?.click()} className="max-sm:px-3">
-            <PlusIcon aria-hidden="true" />
-            New document
-          </Button>
+          {docs.length > 0 && (
+            <Button
+              variant="accent"
+              disabled={adding}
+              onClick={() => fileRef.current?.click()}
+              className="max-sm:px-3"
+            >
+              <PlusIcon aria-hidden="true" />
+              New document
+            </Button>
+          )}
         </header>
 
         <input
@@ -1220,80 +1418,111 @@ export function OnboardingFirstRun({
           }}
         />
 
-        <div className={cn("mt-7 grid gap-x-12 gap-y-8 sm:mt-9", !hidden && "xl:grid-cols-[minmax(0,1fr)_17.5rem]")}>
+        <div
+          className={cn(
+            "mt-7 grid gap-x-8 gap-y-6 xl:gap-x-12",
+            !hidden && "lg:grid-cols-[minmax(0,1fr)_19rem]"
+          )}
+        >
           <div className="min-w-0">
-            <Tabs value={view} onValueChange={(value) => setView(value as View)}>
-              <TabsList
-                aria-label="Views"
-                className="w-auto gap-0.5 rounded-none bg-transparent p-0 shadow-none"
-                indicatorClassName="rounded-[10px] bg-[var(--tab)] shadow-[var(--card)]"
-              >
-                {VIEWS.map((item) => (
-                  <TabsTab key={item.id} value={item.id} className="h-8 flex-none gap-1.5 rounded-[10px] px-2.5 text-[13px] leading-5 max-sm:px-2">
-                    <span className="max-sm:hidden">{item.label}</span>
-                    <span className="sm:hidden">{item.short}</span>
-                    <span
-                      className={cn(
-                        "font-normal tabular-nums",
-                        item.id === "overdue" && counts.overdue > 0
-                          ? "text-[var(--caution)]"
-                          : "text-[var(--hui-color-foreground-base-secondary)]"
-                      )}
+            {docs.length > 0 && (
+              <Tabs value={view} onValueChange={(value) => setView(value as View)}>
+                <TabsList
+                  aria-label="Views"
+                  className="w-auto gap-0.5 rounded-none bg-transparent p-0 shadow-none"
+                  indicatorClassName="rounded-[10px] bg-[var(--tab)] shadow-[var(--card)]"
+                >
+                  {VIEWS.map((item) => (
+                    <TabsTab
+                      key={item.id}
+                      value={item.id}
+                      className="h-8 flex-none gap-1.5 rounded-[10px] px-2.5 text-[13px] leading-5 max-sm:px-2"
                     >
-                      {counts[item.id]}
-                    </span>
-                  </TabsTab>
-                ))}
-              </TabsList>
-            </Tabs>
+                      <span className="max-sm:hidden">{item.label}</span>
+                      <span className="sm:hidden">{item.short}</span>
+                      <span
+                        className={cn(
+                          "font-normal tabular-nums",
+                          item.id === "overdue" && counts.overdue > 0
+                            ? "text-[var(--caution)]"
+                            : "text-[var(--hui-color-foreground-base-secondary)]"
+                        )}
+                      >
+                        {counts[item.id]}
+                      </span>
+                    </TabsTab>
+                  ))}
+                </TabsList>
+              </Tabs>
+            )}
 
-            {sending && <p role="status" className={SECONDARY}>Sending for approval…</p>}
-            {sendError && <p role="alert" className="mt-3 text-sm text-[var(--hui-color-foreground-danger-primary)] [overflow-wrap:anywhere]">{sendError}</p>}
+            {sending && (
+              <p role="status" className={SECONDARY}>
+                Sending for approval…
+              </p>
+            )}
+            {sendError && (
+              <p
+                role="alert"
+                className="mt-3 text-sm text-[var(--hui-color-foreground-danger-primary)] [overflow-wrap:anywhere]"
+              >
+                {sendError}
+              </p>
+            )}
 
             {/* The drop zone sits where new rows will appear. */}
             <div
               className={cn(
-                "relative -mx-3 mt-4 flex flex-wrap items-center gap-x-4 gap-y-4 rounded-[14px] bg-[var(--wash)] px-3 py-4 pe-4 outline-1 -outline-offset-1 outline-[var(--ghost-edge)] outline-dashed motion-safe:transition-[background-color,outline-color] sm:mt-5",
-                dragging && "bg-[var(--picked)] outline-[var(--hui-color-background-accent-emphasis)]"
+                "relative isolate flex flex-wrap items-center justify-center gap-4 overflow-hidden rounded-2xl border border-dashed border-[var(--line)] bg-[var(--neutral)] px-5 py-4 transition-colors",
+                !docs.length ? "flex-col border-blue-500/35 bg-[var(--soft-blue)] py-7 text-center" : "mt-4",
+                dragging && "border-[var(--ink-blue)] bg-[var(--picked)]"
               )}
             >
-              <div aria-hidden="true" className="relative h-[38px] w-[52px] shrink-0 max-sm:hidden">
-                <DocMark kind="" className="absolute top-1 left-0 -rotate-[10deg] opacity-60" />
-                <DocMark kind="" className="absolute top-1 right-0 rotate-[10deg] opacity-60" />
-                <motion.span
-                  className="absolute top-0 left-3"
-                  animate={dragging ? { y: -6 } : { y: 0 }}
-                  transition={{ type: "spring", stiffness: 400, damping: 20 }}
+              {docs.length === 0 && (
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(var(--ink-blue)_0.75px,transparent_0.75px)] [background-size:14px_14px] opacity-20 [mask-image:linear-gradient(90deg,black,transparent_40%,transparent_60%,black)]"
+                />
+              )}
+              <motion.span
+                aria-hidden="true"
+                className={cn("relative block h-14 w-[72px]", docs.length && "hidden")}
+                animate={dragging ? { y: -6, rotate: -4 } : { y: 0, rotate: 0 }}
+                transition={{ type: "spring", stiffness: 400, damping: 20 }}
+              >
+                <UploadFolder />
+              </motion.span>
+              <div className={cn("min-w-0", docs.length > 0 && "flex-1 basis-60")}>
+                <p
+                  className={
+                    docs.length
+                      ? "text-sm font-medium"
+                      : "text-[18px] leading-6 font-semibold tracking-[-0.02em]"
+                  }
                 >
-                  <DocMark kind="PDF" />
-                </motion.span>
-              </div>
-              <div className="min-w-0 flex-1 basis-60">
-                <p className="text-sm leading-5 font-medium">{dragging ? (
-                    "Let go to add it to Draft"
+                  {dragging ? (
+                    "Release to add to drafts"
                   ) : (
                     <>
-                      <span className="pointer-coarse:hidden">Drop a contract anywhere on this page</span>
-                      <span className="hidden pointer-coarse:inline">Add a contract from your files</span>
+                      <span className="pointer-coarse:hidden">Drop a document here</span>
+                      <span className="hidden pointer-coarse:inline">Add a document from your files</span>
                     </>
-                  )}</p>
-                <p id={dropHintId} className={SECONDARY}>
-                  PDF or Word, up to 25 MB. It lands in Draft, ready to send.
+                  )}
+                </p>
+                <p id={dropHintId} className={cn(SECONDARY, "mt-1")}>
+                  PDF or Word · Up to 25 MB per file
                 </p>
               </div>
-              <div className="flex shrink-0 items-center max-sm:w-full">
-                <Button
-                  variant="outline"
-                  size="sm"
-                  disabled={adding}
-                  aria-describedby={dropHintId}
-                  onClick={() => fileRef.current?.click()}
-                  className="max-sm:flex-1"
-                >
-                  <UploadIcon aria-hidden="true" />
-                  {adding ? "Uploading…" : "Choose files"}
-                </Button>
-              </div>
+              <Button
+                variant={docs.length ? "outline" : "accent"}
+                size={docs.length ? "sm" : "default"}
+                disabled={adding}
+                aria-describedby={dropHintId}
+                onClick={() => fileRef.current?.click()}
+              >
+                <UploadIcon aria-hidden="true" />
+                {adding ? "Uploading…" : "Choose files"}
+              </Button>
               {dropError && (
                 <p
                   id={dropErrorId}
@@ -1317,7 +1546,7 @@ export function OnboardingFirstRun({
             {renderTemplates()}
           </div>
 
-          <div className="max-xl:-order-1 xl:pt-12">{renderRail()}</div>
+          {!hidden && <div className={docs.length ? "max-lg:-order-1" : ""}>{renderRail()}</div>}
         </div>
 
         <p aria-live="polite" className="sr-only">
@@ -1328,4 +1557,12 @@ export function OnboardingFirstRun({
   )
 }
 
-export type { Approval, ApprovalState, FirstRunDocument, FirstRunPerson, FirstRunTemplate, OnboardingFirstRunProps, Stage }
+export type {
+  Approval,
+  ApprovalState,
+  FirstRunDocument,
+  FirstRunPerson,
+  FirstRunTemplate,
+  OnboardingFirstRunProps,
+  Stage,
+}

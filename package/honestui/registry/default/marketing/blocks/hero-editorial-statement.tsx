@@ -12,10 +12,7 @@ import {
 import { cn } from "@/lib/utils"
 import { TextLink } from "@/registry/default/marketing/foundation/action-group"
 import { ThemedImage } from "@/registry/default/marketing/foundation/media-frame"
-import {
-  MarketingContainer,
-  MarketingSection,
-} from "@/registry/default/marketing/foundation/section"
+import { MarketingContainer, MarketingSection } from "@/registry/default/marketing/foundation/section"
 import { MarketingHeading } from "@/registry/default/marketing/foundation/section-heading"
 import type { MarketingImage, MarketingLink } from "@/registry/default/marketing/foundation/types"
 
@@ -48,9 +45,8 @@ interface HeroEditorialStatementProps {
   /** The natural width and height of `image`, used to place the signs on any crop. */
   imageSize?: { width: number; height: number }
   /**
-   * Sets the headline in the photograph's upper left and the paragraph in its
-   * lower left, in dark ink, from a laptop up. Use it with a picture that is
-   * light in those corners; false sets the type above the picture.
+   * Set the type in white over the photo on large screens. A graduated
+   * shadow protects the text. Set to false to keep type and image separate.
    */
   textOnImage?: boolean
   /** An anchor for links within the page. */
@@ -64,27 +60,15 @@ const DEFAULT_LINKS: MarketingLink[] = [
 ]
 
 const DEFAULT_IMAGE: MarketingImage = {
-  src: "/marketing/courtyard.webp",
-  alt: "A pale stone courtyard with a tower, a stair and a row of arches under a blue sky.",
-  position: "60% 60%",
+  src: "/marketing/museum.webp",
+  alt: "A visitor approaches the red entrance of the seafront museum under a concrete canopy.",
+  position: "49% 54%",
 }
 
 const DEFAULT_SIGNS: EditorialSign[] = [
-  { label: "Torre", note: "Tower · 46 steps", arrow: "up", x: 0.372, y: 0.625 },
-  {
-    label: "Terraço",
-    note: "Roof terrace",
-    arrow: "up-right",
-    x: 0.515,
-    y: 0.76,
-  },
-  {
-    label: "Claustro",
-    note: "Cloister · café",
-    arrow: "right",
-    x: 0.735,
-    y: 0.6,
-  },
+  { label: "Miradouro", note: "Viewpoint", arrow: "left", x: 0.36, y: 0.692 },
+  { label: "Museu", note: "Entrance", arrow: "up", x: 0.555, y: 0.525 },
+  { label: "Pátio", note: "Courtyard", arrow: "right", x: 0.687, y: 0.76 },
 ]
 
 const ARROWS = {
@@ -130,21 +114,22 @@ function usePlacements(
   return placed
 }
 
-/**
- * A full-bleed photograph with the headline set into its sky and the paragraph
- * on its pale ground. The type is fixed dark ink, so it reads on the picture in
- * either theme. The photograph can show the studio's work where it stands: the
- * signs appear on the building. On a phone the type sits above the picture.
- */
+/** Full-bleed architecture with a wayfinding layer registered to the photo. */
 export function HeroEditorialStatement({
-  title = "A design studio for places people come back to.",
-  description = "Ferrow makes identities, signs and websites for museums, hotels and towns. Nine people in Porto, a few clients at a time.",
+  title = (
+    <>
+      A sense
+      <br />
+      of place.
+    </>
+  ),
+  description = "Ferrow is a design studio in Porto. We create identities and wayfinding for museums, hotels and public spaces.",
   links = DEFAULT_LINKS,
   image: imageProp,
-  caption = ["Casa da Vila, Évora. Identity and wayfinding"],
+  caption = ["Museu da Ribeira, Porto", "Identity & wayfinding, 2025"],
   signs: signsProp,
   signsLabel = "wayfinding",
-  imageSize = { width: 2400, height: 1200 },
+  imageSize = { width: 1774, height: 887 },
   textOnImage = true,
   id,
   className,
@@ -157,24 +142,21 @@ export function HeroEditorialStatement({
   const placed = usePlacements(frameRef, signs, imageSize, image.position)
   const [shown, setShown] = React.useState(false)
 
-  // On the photograph the type keeps dark ink in both themes: the sky and the ground are light.
-  const onPhoto =
-    "lg:[--mkt-ink:oklch(0.19_0_0)] lg:[--mkt-ink-soft:oklch(0.33_0_0)] lg:[--mkt-line-strong:oklch(0.19_0_0/0.35)]"
+  const onPhoto = "lg:[--mkt-ink:white] lg:[--mkt-ink-soft:white] lg:[--mkt-line-strong:#fffa]"
 
   return (
     <MarketingSection
       aria-labelledby={titleId}
       id={id}
-      className={cn(textOnImage && "lg:pt-0!", className)}
-      style={{ paddingTop: "clamp(3rem, 2rem + 4vw, 5rem)" }}
+      className={cn("pt-[clamp(2rem,6vw,5rem)]", textOnImage && "lg:pt-0", className)}
     >
       <figure className="m-0">
-        <div className="relative">
+        <div className={cn("relative", textOnImage && "lg:isolate lg:grid")}>
           <MarketingContainer
             size="wide"
             className={cn(
               textOnImage &&
-                "lg:pointer-events-none lg:absolute lg:inset-0 lg:z-1 lg:flex lg:flex-col lg:justify-between lg:pt-[clamp(4rem,1rem+4.5vw,6.5rem)] lg:pb-11",
+                "lg:pointer-events-none lg:z-1 lg:flex lg:flex-col lg:justify-between lg:gap-28 lg:py-[clamp(3rem,5vw,5rem)] lg:[grid-area:1/1]",
               textOnImage && onPhoto
             )}
           >
@@ -183,8 +165,8 @@ export function HeroEditorialStatement({
               size="hero"
               id={titleId}
               className={cn(
-                "mkt-enter -ms-[0.04em] max-w-[11em]",
-                textOnImage && "lg:max-w-[7.6em]"
+                "mkt-enter -ms-[0.04em] max-w-[11em] text-[clamp(3rem,15vw,6rem)] leading-[0.97] tracking-[-0.04em] lg:text-[clamp(6rem,9.6vw,9.5rem)]",
+                textOnImage && "lg:max-w-[6em]"
               )}
             >
               {title}
@@ -192,15 +174,19 @@ export function HeroEditorialStatement({
             <div
               className={cn(
                 "mkt-enter mt-7 max-w-[30rem]",
-                textOnImage && "lg:pointer-events-auto lg:mt-0 lg:max-w-[27.5rem]"
+                textOnImage && "lg:pointer-events-auto lg:mt-0 lg:max-w-[min(31vw,24rem)]"
               )}
               style={{ "--mkt-step": 1 } as React.CSSProperties}
             >
               <p className="mkt-lead">{description}</p>
               {links.length > 0 && (
-                <div className="mt-5 flex flex-wrap gap-x-7 gap-y-3">
+                <div className="mt-6 flex flex-wrap gap-x-7 gap-y-3">
                   {links.map((link) => (
-                    <TextLink key={link.label} link={link} />
+                    <TextLink
+                      key={link.label}
+                      link={link}
+                      className="rounded-none border-b border-current pb-1 hover:no-underline [&_svg]:-rotate-45"
+                    />
                   ))}
                 </div>
               )}
@@ -212,27 +198,26 @@ export function HeroEditorialStatement({
               ref={frameRef}
               style={{ "--mkt-step": 2 } as React.CSSProperties}
               className={cn(
-                "mkt-enter relative mt-[clamp(2.5rem,1.5rem+4vw,4rem)] aspect-4/5 overflow-hidden bg-(--mkt-wash) sm:aspect-3/2 lg:aspect-auto lg:h-[min(calc(100svh-5.5rem),58rem)] lg:min-h-[42rem]",
-                textOnImage && "lg:mt-0"
+                "relative mt-9 aspect-[4/5] overflow-hidden bg-(--mkt-wash) sm:aspect-[3/2] lg:mt-14 lg:aspect-auto lg:min-h-[clamp(40rem,100svh-5rem,58rem)]",
+                textOnImage && "lg:mt-0 lg:[grid-area:1/1]"
               )}
             >
               <ThemedImage image={image} priority />
+              {textOnImage && (
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-0 hidden bg-[linear-gradient(90deg,#0d0a0685,transparent_62%),radial-gradient(ellipse_56%_42%_at_left_bottom,#0d0a06c9,transparent),linear-gradient(0deg,#0d0a0666,transparent_35%)] lg:block"
+                />
+              )}
 
               {signs.length > 0 && placed && (
-                <ul
-                  aria-hidden={!shown}
-                  className="pointer-events-none absolute inset-0 z-2 m-0 list-none p-0"
-                >
+                <ul aria-hidden={!shown} className="pointer-events-none absolute inset-0 z-2 m-0 list-none p-0">
                   {signs.map((sign, index) => {
                     const spot = placed[index]
                     if (!spot || spot.x < 8 || spot.x > spot.width - 8) return null
                     const Arrow = ARROWS[sign.arrow ?? "right"]
                     const align =
-                      spot.x < spot.width * 0.3
-                        ? "start"
-                        : spot.x > spot.width * 0.7
-                          ? "end"
-                          : "center"
+                      spot.x < spot.width * 0.3 ? "start" : spot.x > spot.width * 0.7 ? "end" : "center"
                     return (
                       <li
                         key={sign.label}
@@ -255,7 +240,7 @@ export function HeroEditorialStatement({
                         />
                         <span
                           className={cn(
-                            "absolute bottom-[5px] left-0 h-5 w-px origin-bottom bg-[oklch(0.19_0_0)] sm:h-7 lg:h-9",
+                            "absolute bottom-[5px] left-0 h-5 w-px origin-bottom bg-white sm:h-7 lg:h-9",
                             "motion-safe:transition-transform motion-safe:delay-(--delay) motion-safe:duration-300 motion-safe:ease-(--mkt-ease)",
                             shown ? "scale-y-100" : "scale-y-0"
                           )}
@@ -272,25 +257,21 @@ export function HeroEditorialStatement({
                                 : undefined
                           }
                           className={cn(
-                            "absolute bottom-[calc(5px+1.25rem)] flex items-center gap-2.5 rounded-[6px] bg-[oklch(0.19_0_0)] py-2 ps-2 pe-3.5 whitespace-nowrap text-white sm:bottom-[calc(5px+1.75rem)] sm:gap-3 sm:py-2.5 sm:ps-2.5 sm:pe-4 lg:bottom-[calc(5px+2.25rem)] lg:pe-5",
+                            "absolute bottom-[calc(5px+1.25rem)] flex items-center gap-1.5 rounded-[3px] bg-[#1a1714] py-1.5 ps-1.5 pe-2.5 whitespace-nowrap text-white sm:bottom-[calc(5px+1.75rem)] sm:gap-3 sm:py-2.5 sm:ps-2.5 sm:pe-4 lg:bottom-[calc(5px+2.25rem)] lg:pe-5",
                             align === "center" && "left-0 -translate-x-1/2",
                             "motion-safe:transition-[opacity,translate] motion-safe:delay-[calc(var(--delay)+120ms)] motion-safe:duration-500 motion-safe:ease-(--mkt-ease)",
                             shown ? "translate-y-0 opacity-100" : "translate-y-2 opacity-0"
                           )}
                         >
-                          <span className="flex size-7 shrink-0 items-center justify-center rounded-[4px] bg-white text-[oklch(0.19_0_0)] sm:size-8 lg:size-9">
-                            <Arrow
-                              aria-hidden="true"
-                              className="size-4 sm:size-[1.125rem]"
-                              strokeWidth={2}
-                            />
+                          <span className="flex size-7 shrink-0 items-center justify-center rounded-[2px] bg-[#ff6439] text-[#19120d] sm:size-8 lg:size-9">
+                            <Arrow aria-hidden="true" className="size-4 sm:size-[1.125rem]" strokeWidth={2} />
                           </span>
                           <span className="leading-none">
                             <span className="block text-[0.9375rem] tracking-[-0.01em] [font-weight:600] sm:text-[1.0625rem] lg:text-[1.1875rem]">
                               {sign.label}
                             </span>
                             {sign.note && (
-                              <span className="mt-1 block text-[0.8125rem] text-white/75">
+                              <span className="mt-1 hidden text-[0.8125rem] text-white/80 sm:block">
                                 {sign.note}
                               </span>
                             )}
@@ -303,7 +284,7 @@ export function HeroEditorialStatement({
               )}
 
               {signs.length > 0 && (
-                <div className="pointer-events-none absolute inset-x-0 bottom-0 z-2 lg:bottom-11">
+                <div className="pointer-events-none absolute inset-x-0 bottom-0 z-2 lg:bottom-[clamp(3rem,5vw,5rem)]">
                   <MarketingContainer
                     size="wide"
                     className="flex justify-end px-3 pb-3 sm:px-4 sm:pb-4 lg:px-(--mkt-gutter) lg:pb-0"
@@ -317,7 +298,7 @@ export function HeroEditorialStatement({
                         "motion-safe:transition-[background-color,color,border-color,scale] motion-safe:duration-200 motion-safe:ease-(--mkt-ease)",
                         shown
                           ? "border-[oklch(0.19_0_0)] bg-white text-[oklch(0.19_0_0)] hover:bg-[oklch(0.95_0_0)]"
-                          : "border-[oklch(0.19_0_0)] bg-[oklch(0.19_0_0)] text-white hover:bg-[oklch(0.28_0_0)]"
+                          : "border-white/40 bg-black/55 text-white backdrop-blur-md hover:bg-black/80"
                       )}
                     >
                       <SignpostIcon aria-hidden="true" className="size-4" strokeWidth={1.75} />
@@ -331,7 +312,7 @@ export function HeroEditorialStatement({
         </div>
         {image && caption && (
           <MarketingContainer size="wide">
-            <figcaption className="mkt-meta mt-4 flex justify-between gap-6">
+            <figcaption className="mkt-meta mt-4 flex flex-wrap justify-between gap-x-6 gap-y-1">
               <span>{caption[0]}</span>
               {caption[1] && <span className="tabular-nums">{caption[1]}</span>}
             </figcaption>

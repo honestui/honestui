@@ -2,10 +2,16 @@
 
 import * as React from "react"
 
+import { ArrowUpRight, Menu } from "honestui/icons"
 import { cn } from "@/lib/utils"
 import { FerrowLogo } from "@/registry/default/marketing/foundation/example-brands"
 import { MobileMenu } from "@/registry/default/marketing/foundation/mobile-menu"
 import { MarketingContainer } from "@/registry/default/marketing/foundation/section"
+import {
+  FERROW_CLOCK,
+  useStudioClock,
+  type StudioClock,
+} from "@/registry/default/marketing/foundation/studio-clock"
 import type { MarketingImage, MarketingLink } from "@/registry/default/marketing/foundation/types"
 
 interface NavigationEditorialProps {
@@ -24,6 +30,8 @@ interface NavigationEditorialProps {
   timeZone?: string
   /** Studio hours in that time zone, as [opening hour, closing hour]. */
   hours?: [number, number]
+  /** Days the studio opens, from Sunday (0) through Saturday (6). */
+  days?: number[]
   /** The latest piece of work, shown at the foot of the open menu. Null hides it. */
   latest?: {
     label: string
@@ -50,62 +58,31 @@ const DEFAULT_MENU: MarketingLink[] = [
 ]
 
 const DEFAULT_LATEST = {
-  label: "Casa da Vila, Évora",
+  label: "Casa da Vila, Óbidos",
   href: "#work",
   image: {
-    src: "/marketing/courtyard.webp",
+    src: "/marketing/casa.webp",
     alt: "",
-    position: "40% 55%",
+    position: "50% 50%",
   },
 }
 
-/** The minute, in the studio's time zone. Null on the server, so nothing mismatches. */
-function useStudioTime(timeZone: string) {
-  const subscribe = React.useCallback((notify: () => void) => {
-    const timer = window.setInterval(notify, 15_000)
-    return () => window.clearInterval(timer)
-  }, [])
-  const read = React.useCallback(() => {
-    const parts = new Intl.DateTimeFormat("en-GB", {
-      timeZone,
-      hour: "2-digit",
-      minute: "2-digit",
-      hourCycle: "h23",
-    }).formatToParts(new Date())
-    const hour = parts.find((part) => part.type === "hour")?.value ?? "00"
-    const minute = parts.find((part) => part.type === "minute")?.value ?? "00"
-    return `${hour}:${minute}`
-  }, [timeZone])
-  return React.useSyncExternalStore(subscribe, read, () => null)
-}
-
-function StudioClock({
-  city,
-  timeZone,
-  hours,
-  className,
-}: {
-  city: string
-  timeZone: string
-  hours: [number, number]
-  className?: string
-}) {
-  const time = useStudioTime(timeZone)
-  const hour = time ? Number(time.slice(0, 2)) : null
-  const open = hour !== null && hour >= hours[0] && hour < hours[1]
+function LocalTime({ clock, className }: { clock: StudioClock; className?: string }) {
+  const local = useStudioClock(clock)
   return (
-    <p className={cn("mkt-meta m-0 tabular-nums whitespace-nowrap", className)}>
-      {city}{" "}
+    <p className={cn("mkt-meta m-0 inline-flex flex-wrap items-center gap-x-1.5 tabular-nums", className)}>
+      <span
+        aria-hidden="true"
+        className={cn(
+          "size-2 rounded-full",
+          !local ? "invisible" : local.open ? "bg-(--hui-success-9)" : "bg-[#e14e2d]"
+        )}
+      />
+      {clock.city}{" "}
       <span className="text-(--mkt-ink)">
-        {/* Reserves the width before the time arrives. */}
-        {time ?? <span className="invisible">00:00</span>}
+        {local ? <time dateTime={local.time}>{local.time}</time> : <span className="invisible">00:00</span>}
       </span>
-      {time && (
-        <span>
-          {" "}
-          · {open ? "in the studio" : "back at " + String(hours[0]).padStart(2, "0") + ":00"}
-        </span>
-      )}
+      {local && <span>· {local.status}</span>}
     </p>
   )
 }
@@ -115,20 +92,22 @@ function StudioClock({
  * bar keeps the studio's local time, and the open menu leads with the latest work.
  */
 export function NavigationEditorial({
-  logo = <FerrowLogo className="text-[1.625rem]" />,
+  logo = <FerrowLogo className="text-[1.875rem]" />,
   homeHref = "/",
   links = DEFAULT_LINKS,
   contact = { label: "Start a project", href: "#contact" },
   menuLinks = DEFAULT_MENU,
   email = "hello@ferrow.example",
   address,
-  city = "Porto",
-  timeZone = "Europe/Lisbon",
-  hours = [9, 19],
+  city = FERROW_CLOCK.city,
+  timeZone = FERROW_CLOCK.timeZone,
+  hours = [FERROW_CLOCK.opens, FERROW_CLOCK.closes],
+  days = FERROW_CLOCK.days,
   latest = DEFAULT_LATEST,
   id,
   className,
 }: NavigationEditorialProps) {
+  const clock = { city, timeZone, opens: hours[0], closes: hours[1], days }
   const linkClass =
     "mkt-link inline-flex h-11 items-center text-[0.9375rem] leading-6 tracking-[-0.008em] whitespace-nowrap"
 
@@ -140,32 +119,28 @@ export function NavigationEditorial({
     >
       <MarketingContainer
         size="wide"
-        className="flex h-16 items-center justify-between gap-6 lg:grid lg:h-22 lg:grid-cols-12 lg:gap-x-(--mkt-column-gap)"
+        className="flex h-16 items-center justify-between gap-6 lg:grid lg:h-20 lg:grid-cols-[1fr_auto] lg:gap-x-7"
       >
-        <div className="flex items-center gap-10 lg:col-span-6 xl:col-span-8">
+        <div className="flex items-center gap-10 lg:gap-16">
           <a href={homeHref} className="mkt-link inline-flex justify-self-start" data-touch="">
             {logo}
           </a>
-          <StudioClock
-            city={city}
-            timeZone={timeZone}
-            hours={hours}
-            className="hidden translate-y-px md:block"
-          />
+          <LocalTime clock={clock} className="hidden md:inline-flex" />
         </div>
-        <div className="flex items-center justify-between gap-7 lg:col-span-6 xl:col-span-4 xl:ps-4">
+        <div className="flex items-center justify-between gap-7 lg:gap-11">
           <nav aria-label="Main" className="hidden lg:block">
             <ul className="m-0 flex list-none gap-7 p-0">
               {links.map((link) => (
                 <li key={link.label}>
-                  <a href={link.href} className={linkClass} data-tone="soft">
+                  <a href={link.href} className={linkClass}>
                     {link.label}
                   </a>
                 </li>
               ))}
               <li>
-                <a href={contact.href} className={linkClass} data-underline="">
+                <a href={contact.href} className={cn(linkClass, "gap-1.5")} data-underline="">
                   {contact.label}
+                  <ArrowUpRight className="size-4" strokeWidth={1.65} aria-hidden="true" />
                 </a>
               </li>
             </ul>
@@ -180,9 +155,10 @@ export function NavigationEditorial({
                 type="button"
                 className={cn(
                   linkClass,
-                  "-me-2 cursor-pointer border-0 bg-transparent px-2 text-(--mkt-ink) [font-weight:500]"
+                  "cursor-pointer gap-2 rounded-full border border-(--mkt-line-strong) bg-transparent px-4 text-(--mkt-ink) [font-weight:500] hover:bg-(--mkt-wash)"
                 )}
               >
+                <Menu aria-hidden="true" className="size-4" strokeWidth={1.7} />
                 Menu
               </button>
             }
@@ -194,18 +170,14 @@ export function NavigationEditorial({
                     // On a laptop it takes the empty half beside the links, at the size of a cover.
                     className="group/latest mb-8 flex items-center gap-4 outline-none focus-visible:[outline:var(--hui-focus-ring)] focus-visible:outline-offset-4 sm:mb-10 lg:absolute lg:end-[max(var(--mkt-gutter),calc((100vw-var(--mkt-width-wide))/2))] lg:top-24 lg:mb-0 lg:w-[min(44vw,40rem)] lg:flex-col lg:items-stretch lg:gap-5"
                   >
-                    <span className="relative block aspect-4/3 w-28 shrink-0 overflow-hidden rounded-[10px] bg-(--mkt-wash) sm:w-40 lg:w-full lg:rounded-(--mkt-radius-panel)">
+                    <span className="relative block aspect-4/3 max-h-[55svh] w-28 shrink-0 overflow-hidden rounded-[10px] bg-(--mkt-wash) sm:w-40 lg:w-full lg:rounded-(--mkt-radius-panel)">
                       <img
                         src={latest.image.src}
                         alt={latest.image.alt}
                         loading="lazy"
                         decoding="async"
                         className="absolute inset-0 size-full object-cover motion-safe:transition-transform motion-safe:duration-700 motion-safe:ease-(--mkt-ease) group-hover/latest:scale-[1.04]"
-                        style={
-                          latest.image.position
-                            ? { objectPosition: latest.image.position }
-                            : undefined
-                        }
+                        style={latest.image.position ? { objectPosition: latest.image.position } : undefined}
                       />
                     </span>
                     <span className="min-w-0 lg:flex lg:items-baseline lg:justify-between lg:gap-6">
@@ -215,9 +187,7 @@ export function NavigationEditorial({
                           {latest.label}
                         </span>
                       </span>
-                      {latest.note && (
-                        <span className="mkt-meta block lg:text-end">{latest.note}</span>
-                      )}
+                      {latest.note && <span className="mkt-meta block lg:text-end">{latest.note}</span>}
                     </span>
                   </a>
                 )}
@@ -231,7 +201,7 @@ export function NavigationEditorial({
                   </a>
                   <div className="flex flex-wrap items-baseline gap-x-6 gap-y-1">
                     {address && <p className="mkt-meta">{address}</p>}
-                    <StudioClock city={city} timeZone={timeZone} hours={hours} />
+                    <LocalTime clock={clock} />
                   </div>
                 </div>
               </>

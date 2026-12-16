@@ -15,18 +15,9 @@ interface MarketingHeadingProps extends React.ComponentProps<"h2"> {
 }
 
 /** A heading whose level and size are chosen separately. */
-function MarketingHeading({
-  as: Tag = "h2",
-  size = "section",
-  className,
-  ...props
-}: MarketingHeadingProps) {
+function MarketingHeading({ as: Tag = "h2", size = "section", className, ...props }: MarketingHeadingProps) {
   return (
-    <Tag
-      data-slot="marketing-heading"
-      className={cn(SIZE[size], "text-(--mkt-ink)", className)}
-      {...props}
-    />
+    <Tag data-slot="marketing-heading" className={cn(SIZE[size], "text-(--mkt-ink)", className)} {...props} />
   )
 }
 
@@ -38,7 +29,7 @@ interface SectionHeadingProps extends Omit<React.ComponentProps<"div">, "title">
   action?: React.ReactNode
   /**
    * `start` stacks on the left edge. `center` suits a short title. `split`
-   * sets the description in the last four columns, on the title's last line.
+   * sets the description in the last five columns, on the title's last line.
    */
   align?: "start" | "center" | "split"
   as?: MarketingHeadingProps["as"]
@@ -58,7 +49,7 @@ function SectionHeading({
 }: SectionHeadingProps) {
   const heading = (
     <>
-      {eyebrow && <p className="mkt-meta mb-4 [font-weight:500]">{eyebrow}</p>}
+      {eyebrow && <p className="mkt-label mb-3.5">{eyebrow}</p>}
       <MarketingHeading as={as} id={titleId}>
         {title}
       </MarketingHeading>
@@ -69,17 +60,12 @@ function SectionHeading({
     return (
       <div
         data-slot="section-heading"
-        className={cn(
-          "grid gap-x-(--mkt-column-gap) gap-y-5 lg:grid-cols-12 lg:[align-items:last_baseline]",
-          className
-        )}
+        className={cn("grid gap-x-(--mkt-column-gap) gap-y-5 lg:grid-cols-12 lg:items-end", className)}
         {...props}
       >
-        <div className="max-w-[22ch] text-(length:--mkt-size-section) lg:col-span-8">
-          {heading}
-        </div>
+        <div className="max-w-[22ch] text-(length:--mkt-size-section) lg:col-span-7">{heading}</div>
         {(description || action) && (
-          <div className="max-w-[34rem] lg:col-span-4">
+          <div className="max-w-[29rem] lg:col-span-5 lg:pb-1">
             {description && <p className="mkt-lead text-pretty">{description}</p>}
             {action && <div className={cn(description && "mt-6")}>{action}</div>}
           </div>
@@ -91,15 +77,11 @@ function SectionHeading({
   return (
     <div
       data-slot="section-heading"
-      className={cn(
-        "flex flex-col",
-        align === "center" && "items-center text-center",
-        className
-      )}
+      className={cn("flex flex-col", align === "center" && "items-center text-center", className)}
       {...props}
     >
       <div className="max-w-[24ch] text-(length:--mkt-size-section)">{heading}</div>
-      {description && <p className="mkt-lead mt-5 max-w-[35rem] text-pretty">{description}</p>}
+      {description && <p className="mkt-lead mt-4 max-w-[34rem] text-balance">{description}</p>}
       {action && <div className="mt-7">{action}</div>}
     </div>
   )

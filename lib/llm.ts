@@ -1,6 +1,8 @@
 import fs from "fs"
 import path from "path"
+import { HONEST_UI_EXAMPLES } from "@/lib/examples"
 import { source } from "@/lib/source"
+import { absoluteUrl } from "@/lib/utils"
 import {
   getComponentInstallCommand,
   installMethods,
@@ -113,6 +115,11 @@ function stripMdxComponentTags(content: string) {
     )
     .replace(/<Link\s+href="([^"]+)"[^>]*>([\s\S]*?)<\/Link>/g, "[$2]($1)")
     .replace(/<ShowcaseGrid\s*\/>/g, getShowcaseList())
+    .replace(/<ExamplesGrid\s*\/>/g, () =>
+      HONEST_UI_EXAMPLES
+        .map(({ name, previewHref, description }) => `- [${name}](${absoluteUrl(previewHref)}) - ${description}`)
+        .join("\n")
+    )
 }
 
 /** Keeps the blocks written for React or for the other frameworks. */

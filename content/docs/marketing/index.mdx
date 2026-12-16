@@ -2,14 +2,8 @@
 title: Marketing blocks
 metaTitle: React Marketing Blocks
 metaDescription: Fifty-five React and Tailwind marketing sections. Navigation, heroes, logos, features, stats, integrations, process, showcases, testimonials, pricing, FAQs, calls to action, footers, and contact forms.
-description: Fifty-five page sections for landing pages and creative sites, with designed mobile layouts and both themes.
+description: Responsive sections for landing pages and portfolios. Preview a design or select several to use together.
 ---
-
-A marketing block is a finished section of a website, such as a header, a pricing table, or a contact form. Choose the ones you need, stack them into a page, and replace the words and pictures.
-
-Open a preview to try it at desktop, tablet, and phone widths. Use the plus buttons to <ForReact>build one install command</ForReact><ForHtml>copy the selected blocks together</ForHtml>. [Set up Honest UI](#set-up-once) or [start with a complete page](#start-with-a-page).
-
-## All blocks
 
 <BlockGallery />
 
@@ -35,15 +29,13 @@ Set the theme on the root element. For dark mode, change both values to `dark`.
 <html data-theme="light" class="light">
 ```
 
-Blocks are set in Geist. Load it, then point the theme at it below the imports. Another typeface works the same way.
+The previews use Ternive. To use your own typeface, load it and set the theme’s sans-serif variable below the imports. This example assumes your font loader provides `--font-brand`.
 
 ```css
 :root {
-  --font-geist-sans: var(--font-geist);
+  --font-geist-sans: var(--font-brand);
 }
 ```
-
-With `next/font`, `--font-geist` is the `variable` you pass to `Geist()` and add to the root element.
 
 </ForReact>
 
@@ -54,10 +46,10 @@ With `next/font`, `--font-geist` is the `variable` you pass to `Geist()` and add
 <ForReact>
 
 ```bash
-npx honestui@latest add navigation-product hero-centered-product \
-  logos-quiet-row features-split-spotlight features-asymmetric-grid \
-  testimonials-signature-quote pricing-three-plans faq-split \
-  cta-product-supported footer-directory
+npx honestui@latest add navigation-floating hero-scene-switch \
+  logos-quiet-row features-open-columns features-live-matrix \
+  testimonials-customer-stories pricing-three-plans faq-split \
+  cta-contained-panel footer-directory
 ```
 
 </ForReact>

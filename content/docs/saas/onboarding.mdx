@@ -1,14 +1,12 @@
 ---
 title: Onboarding
 metaTitle: React Onboarding Blocks
-description: The first minutes in a workspace.
+description: Workspace setup, the first document and the first invitation.
 ---
-
-The first minutes in a new workspace, when people decide whether it is worth their time.
 
 ## Workspace setup
 
-A setup form beside a working miniature of the app. The name, monogram and color redraw the sidebar, the primary button and every accent in the miniature; the approval rule redraws each document's approver stack and the route a new request takes; the reminder cadence lands bells on the next two weeks of working days.
+Choose a name, color and review rule. The workspace preview updates before you save anything.
 
 <BlockPreview name="onboarding-workspace-setup" />
 
@@ -17,11 +15,11 @@ A setup form beside a working miniature of the app. The name, monogram and color
 | Best for | The step after sign-up where a workspace gets its name, look and first approval rule. |
 | Content | Six flat colors, reminder cadences, and the documents and people drawn in the miniature. The miniature is the real Documents page at full size, cut by the panel's right and bottom edges rather than scaled, so its text stays readable; swap in your own rows and it stays faithful. In a narrow panel it drops its sidebar and shows the workspace switcher above the title. |
 | Optional | `onBack` adds a Back button. The monogram follows the name's initials until someone types their own. The web address under the name is derived from it. |
-| States | Empty name error tied to the field, saving, ready. Colors and cadence are toggle groups (arrow keys move, Enter picks); the rule is a radio group. Whatever changed gets a brief tint in the drawing. The drawing is hidden from screen readers and summed up in one live sentence instead. Reduced motion turns off the avatar and bell transitions. Phones drop the miniature for a compact card with the workspace and the rule; the whole step fits one screen at 390×780. |
+| States | A successful submission keeps the chosen settings visible and offers a link to invite teammates. |
 
 ## First run
 
-The Documents page before anything is in it. A drop zone sits where rows will appear, and below it a shelf of templates shows the first page of each contract at reading size, with its page count and approval order. Drop a file, use a template or try the sample from the checklist and the first row drops into its stage with its document mark; a checklist rail beside it ticks itself off as you add, send and invite.
+Start with a template or add a file, send the first review and invite a teammate. The checklist follows your progress.
 
 <BlockPreview name="onboarding-first-run" />
 
@@ -30,7 +28,7 @@ The Documents page before anything is in it. A drop zone sits where rows will ap
 | Best for | A new workspace's first visit to its main list, when an empty table would say nothing. |
 | Content | The sample document, the templates on the shelf, the approvers an upload is sent to, and the people with their avatar tints. Rows use the same document marks, stage glyphs and approver stacks as the documents table, so the page turns into the real list as it fills. |
 | Optional | `onFilesAdded` receives the files to upload, `onSend` the draft being sent, `onInvite` the email. Any step in the rail can be opened out of order. |
-| States | Dragging a file over the page marks a landing slot in Draft. Uploads show progress, then settle into Draft with a Send button; sending moves the row to In review. Empty files, duplicates, unsupported extensions and files larger than 25 MB show an error. Valid files in the batch still go through. Return a promise from each handler to advance its step only after success. The sample can be reminded or removed. A used template tints its tile, stamps its page Draft and reads In Draft; the shelf stays under the table, retitled Or start from a template. Only stages holding a document are shown. The invite field validates its email. Every change is announced. Reduced motion skips the arrival and upload animation. Below 1280px the rail moves above the list and shows only the next step; phones keep the name, status and actions per row. |
+| States | Mixed uploads keep the valid files. Failed uploads, requests and invitations can be retried without repeating completed steps. |
 
 ## Usage
 
@@ -75,5 +73,6 @@ Props you leave out keep the example data. Every block also takes `className`.
   <ApiRow name="onFilesAdded" type='(files: File[]) => void | Promise<void>'>Upload the accepted files as one batch. Reject to leave the list unchanged.</ApiRow>
   <ApiRow name="onSend" type='(document: FirstRunDocument) => void | Promise<void>'>Send a draft for approval. Reject to keep it in Draft.</ApiRow>
   <ApiRow name="onInvite" type='(email: string) => void | Promise<void>'>Send a checklist invitation. Reject to keep the email ready for another attempt.</ApiRow>
+  <ApiRow name="navigation" type='PageNavigation'>Optional workspace links. See [Page navigation](/docs/saas#page-navigation). Omit when a shell provides navigation.</ApiRow>
   <ApiRow name="className" type='string'>Classes for the root.</ApiRow>
 </ApiTable>

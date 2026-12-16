@@ -2,114 +2,69 @@ export interface HonestUiExample {
   name: string;
   description: string;
   previewHref: string;
-  previewImage: string;
-  previewImageDark: string;
   previewImageAlt: string;
 }
+
+// The live iframe and its screenshot must always use the same layout and scale.
+export const EXAMPLE_VIEWPORTS = {
+  desktop: { width: 1360, height: 850 },
+  phone: { width: 390, height: 490 },
+} as const;
+
+export const SHOWCASE_PHONE = "(max-width: 767px)";
 
 /** The last part of its address, which also marks its card in the gallery. */
 export function exampleId(example: HonestUiExample) {
   return example.previewHref.slice(example.previewHref.lastIndexOf("/") + 1);
 }
 
+/** The gallery and the homepage use the same pre-encoded captures of each running app. */
+export function exampleScreenshot(id: string, theme: "light" | "dark", size: "1x" | "2x" | "phone") {
+  const suffix = size === "2x" ? "" : `-${size}`;
+  return `/landing/${id}${suffix}${theme === "dark" ? "-dark" : ""}.webp`;
+}
+
 export const HONEST_UI_EXAMPLES: HonestUiExample[] = [
   {
     name: "Software Landing Page",
-    description: "Ten marketing blocks, composed into one complete page",
+    description: "An interactive document review workflow built with ten marketing blocks",
     previewHref: "/examples/recto",
-    previewImage: "/examples/recto.png",
-    previewImageDark: "/examples/recto-dark.png",
     previewImageAlt:
-      "Landing page for a document approval product with a centered headline and a wide product preview",
+      "Recto landing page with controls for drafting, reviewing, and signing off on documents",
   },
   {
     name: "Analytics Dashboard",
     description: "Subscription revenue, MRR movements, and transactions",
     previewHref: "/examples/analytics-dashboard",
-    previewImage: "/examples/relay-analytics.png",
-    previewImageDark: "/examples/relay-analytics-dark.png",
     previewImageAlt:
-      "Subscription dashboard with recurring revenue, churn, transactions, and subscriptions by plan",
+      "Relay analytics with a November date range, recurring revenue, and subscription metrics",
   },
   {
-    name: "Coding Agent Session",
-    description: "An agent fixing a bug, with its diff, terminal, and tests",
-    previewHref: "/examples/coding-agent-session",
-    previewImage: "/examples/coding-agent-session.png",
-    previewImageDark: "/examples/coding-agent-session-dark.png",
+    name: "AI Chat",
+    description: "Explore art directions, compare moodboards, and copy a color palette",
+    previewHref: "/examples/ai-chat",
     previewImageAlt:
-      "Coding agent session with a conversation on the left and a code diff on the right",
+      "Mira chat with three visual references for Casa da Vila, five color swatches, and a prompt bar",
   },
   {
-    name: "Workspace Settings",
-    description: "Members, roles, security, and keys, with changes reviewed first",
-    previewHref: "/examples/workspace-settings",
-    previewImage: "/examples/workspace-settings.png",
-    previewImageDark: "/examples/workspace-settings-dark.png",
+    name: "Calendar",
+    description: "Plan a week, move meetings, and set aside time for focused work",
+    previewHref: "/examples/calendar",
     previewImageAlt:
-      "Workspace settings with a member list, their roles, and a bar of unsaved changes",
+      "Calendar for the week of December 14 with color-coded studio sessions, meetings, and personal events",
   },
   {
-    name: "Data Import",
-    description: "A file matched, checked row by row, imported, and undone",
-    previewHref: "/examples/data-import",
-    previewImage: "/examples/data-import.png",
-    previewImageDark: "/examples/data-import-dark.png",
+    name: "Mail",
+    description: "Read a thread, compare attachments, and draft a reply",
+    previewHref: "/examples/mail",
     previewImageAlt:
-      "Import review with a mark for every row in the file, a table of customers, and one row open for a fix",
+      "Inbox with a conversation about two cover photographs for the winter issue",
   },
   {
-    name: "Inventory and Orders",
-    description: "Orders, stock, and deliveries for a shop, all from one count",
-    previewHref: "/examples/inventory-orders",
-    previewImage: "/examples/inventory-orders.png",
-    previewImageDark: "/examples/inventory-orders-dark.png",
+    name: "File Manager",
+    description: "Organize a studio’s files, preview images, and sample colors",
+    previewHref: "/examples/file-manager",
     previewImageAlt:
-      "An order of stoneware standing on a shelf, with two tumblers outlined because they have not arrived",
-  },
-  {
-    name: "Project Board",
-    description: "A board and a timeline for one project, with tasks that wait",
-    previewHref: "/examples/project-board",
-    previewImage: "/examples/project-board-preview-2x.webp",
-    previewImageDark: "/examples/project-board-preview-2x-dark.webp",
-    previewImageAlt:
-      "A four-column project board with task covers showing gallery lighting, a floor plan, an invitation, a poster, and paint samples",
-  },
-  {
-    name: "Voice Assistant",
-    description: "A spoken assistant that lights up your day as it talks",
-    previewHref: "/examples/voice-assistant",
-    previewImage: "/examples/voice-assistant.png",
-    previewImageDark: "/examples/voice-assistant-dark.png",
-    previewImageAlt:
-      "A glowing orb speaking a sentence about the day, with the event it is naming lit up in a schedule beside it",
-  },
-  {
-    name: "Agent Observability",
-    description: "A day of agent runs, with a replay of any one of them",
-    previewHref: "/examples/agent-observability",
-    previewImage: "/examples/agent-observability.png",
-    previewImageDark: "/examples/agent-observability-dark.png",
-    previewImageAlt:
-      "Every run of a refund agent plotted across a day, with a band of failures starting at the line where a new version went live",
-  },
-  {
-    name: "Creative Studio",
-    description: "A design studio's site, with work you can turn and open",
-    previewHref: "/examples/creative-studio",
-    previewImage: "/examples/creative-studio.png",
-    previewImageDark: "/examples/creative-studio-dark.png",
-    previewImageAlt:
-      "A studio home page with a large headline over a bar of soap, a tea tin, and a novel standing on one floor",
-  },
-  {
-    name: "Signup and Onboarding",
-    description: "A signup that builds your booking page as you answer",
-    previewHref: "/examples/signup-onboarding",
-    previewImage: "/examples/signup-onboarding-preview-fullbleed.webp",
-    previewImageDark: "/examples/signup-onboarding-preview-fullbleed-dark.webp",
-    previewImageAlt:
-      "Six business types with photo covers next to a live preview of a ceramics studio’s booking page",
+      "Shelf file browser with three pinned folders and a grid of photographs and artwork",
   },
 ];

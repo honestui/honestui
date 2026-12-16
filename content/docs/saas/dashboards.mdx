@@ -1,14 +1,12 @@
 ---
 title: Dashboards
 metaTitle: React Dashboards Blocks
-description: Where things stand, at a glance.
+description: Performance, plan limits and activity across the workspace.
 ---
-
-Where things stand. Every figure says what it is measured against.
 
 ## Overview dashboard
 
-Four figures that pick what the chart shows, a chart of this period against the one before, and where documents wait now: each approval stage with its count, how long it holds a document, and who the chosen stage is waiting on. Team, comparison and range apply to everything on the page.
+Pick a metric, team and date range to redraw the chart. Select a stage to see whose review is holding up the queue.
 
 <BlockPreview name="dashboard-overview" />
 
@@ -17,13 +15,11 @@ Four figures that pick what the chart shows, a chart of this period against the 
 | Best for | The home page of an approvals or workflow product, where a team checks volume and speed and then chases what is stuck. |
 | Content | Per-team days (requests, decisions, first-pass approvals, median hours to approve, queue at end of day, signatures, typical hours in each stage) and the documents waiting right now, each with a stage, the person who has to act and the date it entered the stage. The example has 182 days for six Harrow Legal teams from a fixed seed, and 34 waiting documents. |
 | Optional | `defaultRange` (7 days, 30 days or 13 weeks, weekly points for 13 weeks), `defaultMetric`, `onRangeChange`, `onNudge`, `people` for names, roles and avatar colors. |
-| States | The selected figure gets a wash tile and drives the chart. Daily ranges plot working days only, on a monotone curve, so weekends do not saw the line; totals still count every day. The comparison steps back whole weeks so weekdays line up, and can be turned off. Today’s point is dashed because it is still counting. Point at the chart, tap it, or focus it and use the arrow keys, Home, End and Escape: a tooltip shows the day, the matching earlier day and the change. The slowest stage is called out in caution color with a bar sized to its time. The dashed loop shows the share sent back for changes. Choosing a stage lists who it waits on, oldest first, with ages past three days in caution color. Nudge marks the person as nudged and announces it. A stage with nothing waiting says so. Motion respects reduced motion. On phones the figures sit two by two, the stages become a vertical line, the tooltip pins to the side away from your finger, and rows keep the name, oldest document, age and an icon nudge. |
+| States | The trend, comparison and export use the selected team and period. A stage filter narrows the documents below the chart. |
 
 ## Usage against limits
 
-This month's usage against the plan. The meter closest to its limit leads; its chart draws what was used so far, the forecast to the end of the month, the limit and the day you reach it, and an alert line you drag to set when admins get an email.
-
-On phones, key dates sit below the chart. Focus the daily series to inspect individual days or the alert threshold to adjust it with the arrow keys.
+Compare usage with each allowance. Move an alert threshold to see how early a team could respond to the forecast.
 
 <BlockPreview name="dashboard-usage-limits" />
 
@@ -32,11 +28,11 @@ On phones, key dates sit below the chart. Focus the daily series to inspect indi
 | Best for | A usage page in a metered product: signatures, documents, storage, API calls. |
 | Content | Each meter's limit and what was used each day so far. Running totals such as storage also take `startAt`, the amount held when the month began. The forecast uses the average working day so far, with weekends at a small share (`weekendShare`), so weekends draw flat. |
 | Optional | `breakdown` per meter for "Where it went". `overagePrice` and `pauseLabel` for the choice at the limit. `nextPlanLimit` for the plan note. `onThresholdChange`, `onBehaviorChange` and `onComparePlans` save changes. |
-| States | Meters sort by how far past the limit they will end; a meter that reaches its limit shows the day in the caution color on its tile and on the chart, where the forecast turns to caution past the line. The alert is a slider: drag the line or its handle, or focus the handle and use the arrow keys (5% steps, Page Up and Down for 10%). The chart is a slider too: hover, tap or arrow keys read each day, used or forecast. Every change saves at once and the floating bar offers Undo; changes are announced. Motion follows reduced-motion settings. Phones show the meters two by two, a shorter chart with shorter labels, and the sections stacked. |
+| States | Select a resource to update the graph and forecast. Arrow keys, Home and End adjust the alert threshold. |
 
 ## Activity stream
 
-What happened in the workspace over the last 14 days, told as a story. Each day groups its events into runs per document, so "Harrow MSA v4, 4 events" reads top to bottom: stage changes drawn with stage glyphs, approvals with a check, requests for changes in caution, comments quoted. A day-density strip above it jumps to any day, people and kinds filter both the stream and the strip, and new events wait behind an "N new" pill instead of moving the page.
+Use the date strip to jump through two weeks of changes. A search and two filters help you find an event or comment.
 
 <BlockPreview name="dashboard-activity-stream" />
 
@@ -45,7 +41,7 @@ What happened in the workspace over the last 14 days, told as a story. Each day 
 | Best for | A workspace activity page or an audit-style feed where people ask "what happened to this contract this week". |
 | Content | Events with a time, a person, a document and a kind (approval, stage change, comment, upload), plus the people with their avatar tints and the documents with their type codes. Counts on the strip, the kind toggles and each day header all come from the same events. |
 | Optional | `incoming` feeds live events with a delay; `onOpenDocument` turns run titles into buttons. |
-| States | The strip is a row of day buttons: arrow keys, Home and End move between days, Enter jumps the stream to that day, loading older days first if needed. The day being read is marked on the strip in the accent color, and pending events show as a dashed cap on today's bar. Filters dim the strip to show what matches out of the total, and a line under the filters says what is showing with a Clear link, so the toggles never move under the pointer; no match shows an empty state with Clear filters. Runs longer than four events fold the earliest ones behind a button. New events slide in with a short tint and are announced. Reduced motion jumps without smooth scrolling and drops the slide. On phones the kind labels shorten and the strip shows date numbers only. |
+| States | Filter by person and event type. Arrow keys move between dates and Enter opens the chosen day. New activity waits until you request it. |
 
 ## Usage
 
@@ -73,6 +69,7 @@ Props you leave out keep the example data. Every block also takes `className`.
   <ApiRow name="onNudge" type='(person: string, documents: WaitingDocument[]) => void'>Called when someone nudges a person about what is waiting on them.</ApiRow>
   <ApiRow name="title" type='string'>The page title. Defaults to Overview.</ApiRow>
   <ApiRow name="workspace" type='string'>The workspace name shown under the title, before today’s date.</ApiRow>
+  <ApiRow name="navigation" type='PageNavigation'>Optional workspace links. See [Page navigation](/docs/saas#page-navigation). Omit when a shell provides navigation.</ApiRow>
   <ApiRow name="className" type='string'>Classes for the root.</ApiRow>
 </ApiTable>
 
@@ -92,6 +89,8 @@ Props you leave out keep the example data. Every block also takes `className`.
   <ApiRow name="onThresholdChange" type='(threshold: number) => void'>Called when the alert line is let go, and on Undo.</ApiRow>
   <ApiRow name="onBehaviorChange" type='(meterId: string, behavior: "continue" | "pause") => void'>Called when a meter's limit choice changes, and on Undo.</ApiRow>
   <ApiRow name="onComparePlans" type='() => void'>Called from "Compare plans".</ApiRow>
+  <ApiRow name="plansHref" type='string'>Destination for comparing plans.</ApiRow>
+  <ApiRow name="navigation" type='PageNavigation'>Optional workspace links. See [Page navigation](/docs/saas#page-navigation). Omit when a shell provides navigation.</ApiRow>
   <ApiRow name="className" type='string'>Classes for the root.</ApiRow>
 </ApiTable>
 
@@ -106,5 +105,6 @@ Props you leave out keep the example data. Every block also takes `className`.
   <ApiRow name="today" type='string'>ISO date of today. The strip shows the 14 days ending here.</ApiRow>
   <ApiRow name="workspace" type='string'>The workspace name used in the copy.</ApiRow>
   <ApiRow name="onOpenDocument" type='(document: string) => void'>Called when someone opens a document from a run title.</ApiRow>
+  <ApiRow name="navigation" type='PageNavigation'>Optional workspace links. See [Page navigation](/docs/saas#page-navigation). Omit when a shell provides navigation.</ApiRow>
   <ApiRow name="className" type='string'>Classes for the root.</ApiRow>
 </ApiTable>

@@ -1,5 +1,6 @@
 import * as React from "react"
 
+import { BlockPortrait } from "@/registry/default/blocks/components/block-portrait"
 import { cn } from "@/lib/utils"
 
 import { ThemedImage } from "./media-frame"
@@ -20,7 +21,7 @@ function Portrait({ person, size = "md", className, ...props }: PortraitProps) {
   return (
     <span
       data-slot="portrait"
-      aria-hidden={person.portrait ? undefined : true}
+      aria-hidden={person.portrait?.alt ? undefined : true}
       className={cn(
         "relative inline-flex shrink-0 items-center justify-center overflow-hidden rounded-full bg-(--mkt-wash) text-(--mkt-ink-soft) shadow-[inset_0_0_0_0.5px_var(--mkt-line)] [font-weight:500]",
         size === "sm" && "size-8 text-[0.6875rem]",
@@ -30,7 +31,14 @@ function Portrait({ person, size = "md", className, ...props }: PortraitProps) {
       )}
       {...props}
     >
-      {person.portrait ? <ThemedImage image={person.portrait} /> : initials(person.name)}
+      {person.portrait ? (
+        <ThemedImage image={person.portrait} />
+      ) : (
+        <>
+          {initials(person.name)}
+          <BlockPortrait name={person.name} />
+        </>
+      )}
     </span>
   )
 }
@@ -54,7 +62,7 @@ function PersonAttribution({
   return (
     <div
       data-slot="person-attribution"
-      className={cn("flex items-center gap-3.5 text-left", className)}
+      className={cn("flex items-center gap-3.5 text-start", className)}
       {...props}
     >
       {showPortrait && <Portrait person={person} size={size} />}

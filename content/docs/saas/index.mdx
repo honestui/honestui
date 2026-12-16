@@ -2,14 +2,8 @@
 title: SaaS blocks
 metaTitle: React SaaS Blocks
 metaDescription: Twenty-five React and Tailwind blocks for the inside of a SaaS product. App shells, sign-in, onboarding, dashboards, tables, settings, billing, team management, and overlays.
-description: Twenty-five finished sections for the inside of a product, built from Honest UI components, with designed phone layouts and both themes.
+description: Interactive screens for a software product. Preview a workflow or select several screens to use together.
 ---
-
-A SaaS block is a finished part of an app, such as a sidebar shell, a sign-in screen, or a billing page. Each one works as soon as it is installed: the forms validate, the tables sort, and the numbers add up.
-
-Open a preview to try it at desktop, tablet, and phone widths. Use the plus buttons to <ForReact>build one install command</ForReact><ForHtml>copy the selected blocks together</ForHtml>. [Set up Honest UI](#set-up-once) before using the blocks.
-
-## All blocks
 
 <BlockGallery collection="saas" />
 
@@ -29,10 +23,36 @@ npx honestui@latest add shell-sidebar billing-change-plan
 
 </ForReact>
 
-Every example is the same workspace, Recto for Harrow Legal, so blocks fit together on first install. Replace the example data through props.
+The examples share a fictional document workspace called Recto. Use the sample records to try each workflow, then replace them with your data.
+
+## Page navigation
+
+The dashboard, onboarding checklist, record, settings, team and billing pages accept optional workspace links. A compact menu replaces the links on a phone.
+
+<ForReact>
+
+Pass a `PageNavigation` object to the page when you use it on its own. Omit `navigation` if your app shell already supplies the links.
+
+```tsx
+import { DashboardOverview } from "@/components/saas/dashboard-overview"
+
+<DashboardOverview
+  navigation={{
+    workspace: "Harrow Legal",
+    home: "/workspace",
+    area: "Reports",
+    items: [
+      { label: "Overview", href: "/reports", current: true },
+      { label: "Usage", href: "/reports/usage" },
+    ],
+  }}
+/>
+```
+
+</ForReact>
 
 ## Before you ship
 
-1. Replace the example people, documents, and figures with your own data.
+1. Replace the sample accounts, documents, portraits, figures and links with your own.
 2. Connect the callbacks, such as `onSubmit` and `onInvite`, to your API. Without them a block simulates the result so you can see every state.
 3. Check the copy against your product's words.

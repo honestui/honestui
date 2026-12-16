@@ -32,7 +32,7 @@ export function SectionViewer({ sections }: { sections: ViewerSection[] }) {
       label.href = section.docsHref;
       label.textContent = section.title;
       label.className =
-        "absolute start-3 top-3 z-50 rounded-[8px] bg-(--hui-color-background-overlay) px-2.5 py-1.5 text-[0.8125rem] leading-5 font-medium text-(--hui-color-foreground-base-primary) no-underline shadow-[var(--hui-shadow-overlay)] outline-offset-2 hover:underline focus-visible:outline-2";
+        "pointer-events-auto absolute start-3 top-3 z-50 rounded-[8px] bg-(--hui-color-background-overlay) px-2.5 py-1.5 text-[0.8125rem] leading-5 font-medium text-(--hui-color-foreground-base-primary) no-underline shadow-[var(--hui-shadow-overlay)] outline-offset-2 hover:underline focus-visible:outline-2";
       const outline = document.createElement("span");
       outline.className =
         "pointer-events-none absolute inset-1.5 z-40 rounded-[12px] outline-[1.5px] outline-dashed outline-(--mkt-accent)";
@@ -42,19 +42,21 @@ export function SectionViewer({ sections }: { sections: ViewerSection[] }) {
     return () => added.forEach((element) => element.remove());
   }, [labels, sections]);
 
+  // In a short frame a floating shortcut would sit on top of the hero tabs.
+  // Keep it accessible after the footer there, with its full label.
   return (
-    <div className="fixed end-4 bottom-4 z-50 sm:end-6 sm:bottom-6">
+    <div className="end-4 bottom-4 z-50 flex justify-center py-4 sm:end-6 sm:bottom-6 [@media(min-height:36rem)]:fixed [@media(min-height:36rem)]:py-0">
       <Popover open={open} onOpenChange={setOpen}>
         <PopoverTrigger
           render={
             <Button
               variant="outline"
-              className="bg-(--hui-color-background-overlay) shadow-[var(--hui-shadow-overlay)]"
+              className="bg-(--hui-color-background-overlay) shadow-[var(--hui-shadow-overlay)] max-sm:[@media(min-height:36rem)]:size-10 max-sm:[@media(min-height:36rem)]:rounded-full max-sm:[@media(min-height:36rem)]:p-0"
             />
           }
         >
           <Layers aria-hidden="true" />
-          View sections
+          <span className="max-sm:[@media(min-height:36rem)]:sr-only">View sections</span>
         </PopoverTrigger>
         <PopoverContent
           side="top"

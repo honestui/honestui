@@ -1,8 +1,8 @@
 import { CatalogCode } from "../layout/framework-docs";
-import Image from "next/image";
 import Link from "next/link";
 
 import styles from "@/components/docs/mdx/docs-page.module.css";
+import { ExamplePreview } from "@/components/examples/example-preview";
 import { exampleId, HONEST_UI_EXAMPLES } from "@/lib/examples";
 import { cn } from "@/lib/utils";
 
@@ -11,22 +11,18 @@ export function ExamplesGrid() {
   return (
     <ul className={styles.screens}>
       {HONEST_UI_EXAMPLES.map((example, index) => (
-        <li className={cn(styles.tile, styles.screen)} data-slot="card" id={exampleId(example)} key={example.previewHref}>
+        <li
+          className={cn(styles.tile, styles.screen)}
+          data-slot="card"
+          id={exampleId(example)}
+          key={example.previewHref}
+        >
           <span className={styles.thumb}>
-            <Image
+            <ExamplePreview
+              id={exampleId(example)}
               alt={example.previewImageAlt}
-              className="dark:hidden"
-              fill
+              placement="gallery"
               priority={index === 0}
-              sizes="(min-width: 1024px) 768px, calc(100vw - 3rem)"
-              src={example.previewImage}
-            />
-            <Image
-              alt={example.previewImageAlt}
-              className="hidden dark:block"
-              fill
-              sizes="(min-width: 1024px) 768px, calc(100vw - 3rem)"
-              src={example.previewImageDark}
             />
           </span>
           <h2 className={styles.screenName} data-slot="example-title">
@@ -39,7 +35,9 @@ export function ExamplesGrid() {
             </Link>
           </h2>
           <p>{example.description}</p>
-          <div className="relative z-10"><CatalogCode type={`screen/${exampleId(example)}`} /></div>
+          <div className="relative z-10">
+            <CatalogCode type={`screen/${exampleId(example)}`} />
+          </div>
         </li>
       ))}
     </ul>

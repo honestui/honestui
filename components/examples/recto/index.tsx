@@ -1,13 +1,15 @@
-import { CtaProductSupported } from "@/registry/default/marketing/blocks/cta-product-supported";
-import { FaqSplit } from "@/registry/default/marketing/blocks/faq-split";
-import { FeaturesAsymmetricGrid } from "@/registry/default/marketing/blocks/features-asymmetric-grid";
-import { FeaturesSplitSpotlight } from "@/registry/default/marketing/blocks/features-split-spotlight";
+"use client";
+
+import { CtaContainedPanel } from "@/registry/default/marketing/blocks/cta-contained-panel";
+import { FaqSplit, RECTO_CONTACT } from "@/registry/default/marketing/blocks/faq-split";
+import { FeaturesLiveMatrix } from "@/registry/default/marketing/blocks/features-live-matrix";
+import { FeaturesOpenColumns } from "@/registry/default/marketing/blocks/features-open-columns";
 import { FooterDirectory } from "@/registry/default/marketing/blocks/footer-directory";
-import { HeroCenteredProduct } from "@/registry/default/marketing/blocks/hero-centered-product";
+import { HeroSceneSwitch } from "@/registry/default/marketing/blocks/hero-scene-switch";
 import { LogosQuietRow } from "@/registry/default/marketing/blocks/logos-quiet-row";
-import { NavigationProduct } from "@/registry/default/marketing/blocks/navigation-product";
-import { PricingThreePlans } from "@/registry/default/marketing/blocks/pricing-three-plans";
-import { TestimonialsSignatureQuote } from "@/registry/default/marketing/blocks/testimonials-signature-quote";
+import { NavigationFloating } from "@/registry/default/marketing/blocks/navigation-floating";
+import { PricingThreePlans, RECTO_PLANS } from "@/registry/default/marketing/blocks/pricing-three-plans";
+import { TestimonialsCustomerStories } from "@/registry/default/marketing/blocks/testimonials-customer-stories";
 import {
   getMarketingBlock,
   getMarketingDocsHref,
@@ -17,11 +19,43 @@ import {
 
 import { SectionViewer } from "./section-viewer";
 
-const START = { label: "Start free", href: "#pricing" };
+const START = { label: "Start free", href: "/examples/saas/auth-sign-up-steps" };
+const LOGIN = { label: "Log in", href: "/examples/saas/auth-sign-in" };
+const CONTACT = { label: "Contact support", href: "/examples/blocks/contact-split-form" };
+const DEMO = { label: "Book a demo", href: "/examples/blocks/contact-demo-request" };
+
+const plans = RECTO_PLANS.map((plan) => ({
+  ...plan,
+  action: { ...plan.action, href: plan.action.href === "#sales" ? DEMO.href : START.href },
+}));
+
+const directory = [
+  {
+    label: "Product",
+    links: [
+      { label: "Approvals", href: "#approvals" },
+      { label: "Documents", href: "#documents" },
+      { label: "Integrations", href: "/examples/blocks/integrations-directory" },
+    ],
+  },
+  {
+    label: "Customers",
+    links: [
+      { label: "Teams using Recto", href: "#customers" },
+      { label: "Customer stories", href: "#story" },
+      { label: "Customer reviews", href: "/examples/blocks/testimonials-quote-wall" },
+    ],
+  },
+  {
+    label: "Resources",
+    links: [{ label: "Pricing", href: "#pricing" }, { label: "Questions", href: "#questions" }, CONTACT],
+  },
+  { label: "Get started", links: [LOGIN, START, { label: "Try a sample", href: "#start" }, DEMO] },
+];
 
 /**
  * A complete landing page for Recto, a fictional document approval product.
- * Every section is a published block. Only links and anchors are set here.
+ * Every section is a published block. The section viewer links to each original block.
  */
 export function RectoLandingPage() {
   const sections = RECTO_SECTIONS.map(({ name, id }) => {
@@ -43,58 +77,44 @@ export function RectoLandingPage() {
       >
         Skip to content
       </a>
-      <NavigationProduct
+      <NavigationFloating
         id="top"
-        sticky
         homeHref="#top"
-        menu={{
-          label: "Product",
-          groups: [
-            {
-              label: "Write and review",
-              links: [
-                { label: "Documents", href: "#documents", description: "Draft, comment and track changes" },
-                { label: "Schedules", href: "#documents", description: "Plan who reads when" },
-              ],
-            },
-            {
-              label: "Decide and publish",
-              links: [
-                { label: "Approvals", href: "#approvals", description: "Ask, answer and lock a version" },
-                { label: "Audit record", href: "#approvals", description: "Who approved what, and when" },
-              ],
-            },
-          ],
-          note: {
-            text: "Reviewers are free on every plan.",
-            link: { label: "See pricing", href: "#pricing" },
-          },
-        }}
+        className="-mb-18 md:-mb-[5rem] lg:-mb-[5.375rem]"
         links={[
-          { label: "Customers", href: "#customers" },
+          { label: "Product", href: "#documents" },
+          { label: "Customers", href: "#story" },
           { label: "Pricing", href: "#pricing" },
-          { label: "Questions", href: "#questions" },
+          { label: "FAQ", href: "#questions" },
         ]}
-        logIn={{ label: "Log in", href: "#top" }}
+        logIn={LOGIN}
         action={START}
       />
       <main>
-        <HeroCenteredProduct
+        <HeroSceneSwitch
           id="product"
-          actions={[START, { label: "See how it works", href: "#approvals" }]}
+          className="pt-32 [--mkt-font-serif:var(--hui-font-title)] lg:pt-36"
+          title="Ready to"
+          description="Write together, track changes and collect approvals on one document."
+          actions={[START, { label: "Try a review", href: "#approvals" }]}
         />
         <LogosQuietRow id="customers" />
-        <FeaturesSplitSpotlight id="approvals" link={{ label: "How it fits together", href: "#documents" }} />
-        <FeaturesAsymmetricGrid id="documents" />
-        <TestimonialsSignatureQuote id="story" />
-        <PricingThreePlans id="pricing" />
-        <FaqSplit id="questions" />
-        <CtaProductSupported
-          id="start"
-          actions={[START, { label: "Read the questions", href: "#questions" }]}
-        />
+        <FeaturesOpenColumns id="documents" title="Who approved what?" />
+        <FeaturesLiveMatrix id="approvals" title="Set the rules for sign-off." />
+        <TestimonialsCustomerStories id="story" title="Inside the review process." />
+        <PricingThreePlans id="pricing" plans={plans} />
+        <FaqSplit id="questions" contact={{ ...RECTO_CONTACT, link: CONTACT }} />
+        <CtaContainedPanel id="start" title="Send your first draft." actions={[START, DEMO]} />
       </main>
-      <FooterDirectory id="directory" homeHref="#top" />
+      <FooterDirectory
+        id="directory"
+        homeHref="#top"
+        groups={directory}
+        utilityLinks={[
+          { label: "Built with Honest UI", href: "/docs/marketing" },
+          { label: "Back to top", href: "#top" },
+        ]}
+      />
       <SectionViewer sections={sections} />
     </div>
   );

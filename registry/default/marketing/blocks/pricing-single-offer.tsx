@@ -1,16 +1,14 @@
 "use client"
 
 import * as React from "react"
-import { Check as CheckIcon } from "honestui/icons"
+import { CalendarDays, Check as CheckIcon } from "honestui/icons"
 
 import { cn } from "@/lib/utils"
 import { ActionGroup } from "@/registry/default/marketing/foundation/action-group"
-import {
-  MarketingContainer,
-  MarketingSection,
-} from "@/registry/default/marketing/foundation/section"
+import { MarketingContainer, MarketingSection } from "@/registry/default/marketing/foundation/section"
+import { ThemedImage } from "@/registry/default/marketing/foundation/media-frame"
 import { MarketingHeading } from "@/registry/default/marketing/foundation/section-heading"
-import type { MarketingAction } from "@/registry/default/marketing/foundation/types"
+import type { MarketingAction, MarketingImage } from "@/registry/default/marketing/foundation/types"
 
 interface PricingSingleOfferProps {
   title?: React.ReactNode
@@ -22,6 +20,7 @@ interface PricingSingleOfferProps {
   price?: string
   /** What the price covers and how it is paid. */
   basis?: string
+  /** Use {week} in the first URL to include the selected ISO Monday. */
   actions?: MarketingAction[]
   note?: React.ReactNode
   includesLabel?: string
@@ -29,7 +28,7 @@ interface PricingSingleOfferProps {
    * What the price includes. `days` places an item in the week, as the first
    * and last working day it takes, counted from 0 for Monday.
    */
-  includes?: { title: string; description?: string; days?: [number, number?] }[]
+  includes?: { title: string; description?: string; image?: MarketingImage; days?: [number, number?] }[]
   /**
    * The weeks a visitor can pick, each by the ISO date of its Monday. Leave
    * empty to hide the week picker.
@@ -47,22 +46,26 @@ interface PricingSingleOfferProps {
 const DEFAULT_INCLUDES = [
   {
     title: "Two days on site",
-    description: "We walk it with the people who run it, and with a few who visit.",
+    description: "We walk each route with your staff and visitors.",
+    image: { src: "/marketing/museum.webp", alt: "", position: "57% 50%" },
     days: [0, 1] as [number, number],
   },
   {
-    title: "Every sign, page and print item, reviewed",
-    description: "Photographed, sorted and marked keep, change or remove.",
+    title: "A visual inventory",
+    description: "We photograph every sign, guide and printed map.",
+    image: { src: "/marketing/casa.webp", alt: "" },
     days: [2] as [number],
   },
   {
-    title: "A plan in order of effect",
-    description: "What to fix first, what it costs, and what can wait a year.",
+    title: "A list of priorities",
+    description: "You see what to fix first, what it costs and what can wait.",
+    image: { src: "/marketing/arcade.webp", alt: "" },
     days: [3] as [number],
   },
   {
-    title: "One session to hand it over",
-    description: "Ninety minutes with whoever needs to agree.",
+    title: "A working session",
+    description: "We spend 90 minutes agreeing on the next steps with your team.",
+    image: { src: "/marketing/hotel.webp", alt: "", position: "65% 50%" },
     days: [4] as [number],
   },
 ]
@@ -84,18 +87,17 @@ const dayOf = (iso: string, offset = 0) => {
 
 /**
  * One thing to buy, its price beside the title, and the week it buys drawn
- * as days. Pick an open week and the days and every inclusion take their
- * dates, and the main button books that week.
+ * as days. Selecting an open week dates the agenda and updates the main action.
  */
 export function PricingSingleOffer({
-  title = "One week, one clear plan.",
-  description = "A fixed-price review for museums, hotels and towns that know something is off and want to know where to start.",
+  title = "A week to find the way.",
+  description = "We help museums, hotels and public spaces see where visitors get lost and what to change.",
   name = "Place review",
-  summary = "Five working days, from the first walk to the handover.",
+  summary = "Your five-day agenda",
   price = "€6,500",
-  basis = "One payment, travel inside the EU included",
+  basis = "Fixed fee, including travel within the EU.",
   actions = [{ label: "Book a week", href: "#book" }],
-  note = "If you hire us afterwards, the fee comes off the first invoice.",
+  note = "If we do the follow-up work, we deduct the review fee from our first invoice.",
   includesLabel,
   includes = DEFAULT_INCLUDES,
   weeks = DEFAULT_WEEKS,
@@ -106,26 +108,36 @@ export function PricingSingleOffer({
 }: PricingSingleOfferProps) {
   const titleId = React.useId()
   const pickName = React.useId()
-  const [week, setWeek] = React.useState(() => weeks.find((item) => !item.booked)?.start)
+  const [selection, setWeek] = React.useState<string>()
+  const week =
+    weeks.find((item) => item.start === selection && !item.booked)?.start ??
+    weeks.find((item) => !item.booked)?.start
 
   const fmt = React.useMemo(
     () => ({
       day: new Intl.DateTimeFormat(locale, { weekday: "short", day: "numeric" }),
       date: new Intl.DateTimeFormat(locale, { day: "numeric", month: "short" }),
       month: new Intl.DateTimeFormat(locale, { month: "short" }),
-      weekday: new Intl.DateTimeFormat(locale, { weekday: "long" }),
+      year: new Intl.DateTimeFormat(locale, { month: "long", year: "numeric" }),
     }),
     [locale]
   )
 
-  const range = week
-    ? `${dayOf(week).getDate()}–${fmt.date.format(dayOf(week, 4))}`
-    : undefined
-  const shown = range
+  // ICU versions use different spaces around the range separator.
+  const dateRange = (start: string) =>
+    fmt.date.formatRange(dayOf(start), dayOf(start, 4)).replace(/\s*–\s*/g, "–")
+  const range = week ? dateRange(week) : undefined
+  const shown = week
     ? actions.map((action, index) =>
-        index === 0 ? { ...action, label: `${bookLabel} ${range}` } : action
+        index === 0
+          ? {
+              ...action,
+              label: `${bookLabel} ${range}`,
+              href: action.href.replace("{week}", encodeURIComponent(week)),
+            }
+          : action
       )
-    : actions
+    : actions.filter((action) => !action.href.includes("{week}"))
   const when = (days?: [number, number?]) => {
     if (!days) return undefined
     if (!week) return days[1] === undefined ? `Day ${days[0] + 1}` : `Days ${days[0] + 1}–${days[1] + 1}`
@@ -133,14 +145,24 @@ export function PricingSingleOffer({
     return days[1] === undefined ? first : `${first} – ${fmt.day.format(dayOf(week, days[1]))}`
   }
 
-  const placed = includes.filter((item) => item.days)
-  const loose = includes.filter((item) => !item.days)
-  const dayCount = Math.max(5, ...placed.map((item) => (item.days![1] ?? item.days![0]) + 1))
-
+  const bookedOut = weeks.length > 0 && !week
+  const dates = (start: string) => {
+    const from = dayOf(start)
+    const to = dayOf(start, 4)
+    return from.getMonth() === to.getMonth() ? `${from.getDate()}–${to.getDate()}` : dateRange(start)
+  }
   const picker = weeks.length > 0 && (
     <fieldset className="m-0 min-w-0 border-0 p-0">
-      <legend className="mkt-meta mb-3 p-0">Choose a week</legend>
-      <div className="grid grid-cols-3 gap-1.5 sm:flex sm:flex-wrap">
+      <legend className="mb-4 w-full p-0">
+        <span className="flex flex-wrap items-center justify-between gap-2">
+          <span className="flex items-center gap-2 text-base font-medium">
+            <CalendarDays className="size-4" aria-hidden="true" />
+            Choose a week
+          </span>
+          {week && <span className="mkt-meta">{fmt.year.format(dayOf(week))}</span>}
+        </span>
+      </legend>
+      <div className="grid grid-cols-3 gap-2">
         {weeks.map((item) => {
           const start = dayOf(item.start)
           const checked = week === item.start
@@ -148,12 +170,12 @@ export function PricingSingleOffer({
             <label
               key={item.start}
               className={cn(
-                "relative flex min-h-[3.75rem] flex-col justify-center rounded-(--mkt-radius-control) border border-transparent px-3.5 py-2 sm:min-w-[5.5rem] motion-safe:transition-[background-color,border-color,color] motion-safe:duration-200 motion-safe:ease-(--mkt-ease) has-focus-visible:[outline:var(--hui-focus-ring)]",
+                "relative flex min-h-21 flex-col items-center justify-center rounded-xl border border-transparent p-1 text-center has-[:focus-visible]:[outline:var(--hui-focus-ring)] has-[:focus-visible]:outline-offset-2 motion-safe:transition-colors sm:min-h-23",
                 item.booked
-                  ? "cursor-not-allowed border-(--mkt-line-strong) text-(--mkt-ink-faint)"
+                  ? "cursor-not-allowed border-(--mkt-line) text-(--mkt-ink-soft)"
                   : checked
-                    ? "cursor-pointer bg-(--mkt-ink) text-(--mkt-paper)"
-                    : "cursor-pointer bg-[color-mix(in_oklch,var(--mkt-ink)_5%,transparent)] text-(--mkt-ink) hover:bg-[color-mix(in_oklch,var(--mkt-ink)_9%,transparent)] active:bg-[color-mix(in_oklch,var(--mkt-ink)_12%,transparent)]"
+                    ? "cursor-pointer bg-[#b03618] text-white"
+                    : "cursor-pointer border-(--mkt-line) bg-(--mkt-frame) hover:border-(--mkt-ink-soft)"
               )}
             >
               <input
@@ -162,30 +184,21 @@ export function PricingSingleOffer({
                 value={item.start}
                 checked={checked}
                 disabled={item.booked}
+                aria-label={`${dateRange(item.start)} ${start.getFullYear()}, ${item.booked ? "booked" : "open"}`}
                 onChange={() => setWeek(item.start)}
-                className="absolute inset-0 m-0 cursor-[inherit] appearance-none opacity-0"
+                className="absolute inset-0 m-0 size-full cursor-[inherit] appearance-none opacity-0"
               />
-              <span
-                className={cn(
-                  "text-[0.8125rem] leading-4",
-                  item.booked
-                    ? "text-(--mkt-ink-faint)"
-                    : checked
-                      ? "text-[color-mix(in_oklch,var(--mkt-paper)_72%,transparent)]"
-                      : "text-(--mkt-ink-soft)"
-                )}
-              >
+              <span className="text-[0.8125rem] leading-5">
                 {item.booked ? "Booked" : fmt.month.format(start)}
               </span>
               <span
                 className={cn(
-                  "text-[1rem] leading-6 tracking-[-0.012em] tabular-nums [font-weight:500]",
-                  item.booked && "text-(--mkt-ink-faint)"
+                  "mt-1 text-[1.0625rem] leading-6 font-medium tracking-tight tabular-nums sm:text-xl",
+                  item.booked && "line-through decoration-1"
                 )}
               >
-                {start.getDate()}–{dayOf(item.start, 4).getDate()}
+                {dates(item.start)}
               </span>
-              <span className="sr-only">{item.booked ? ", booked" : ", open"}</span>
             </label>
           )
         })}
@@ -195,125 +208,68 @@ export function PricingSingleOffer({
 
   return (
     <MarketingSection aria-labelledby={titleId} id={id} className={className}>
-      <MarketingContainer>
-        {/* The title and the price share the top: what it is, and what it costs. */}
-        <div className="grid gap-x-(--mkt-column-gap) gap-y-12 lg:grid-cols-12 lg:items-start">
-          <div className="lg:col-span-7">
-            <MarketingHeading id={titleId} className="ms-[-0.04em] max-w-[16ch]">
-              {title}
-            </MarketingHeading>
-            {description && <p className="mkt-lead mt-6 max-w-[34rem]">{description}</p>}
-            {picker && <div className="mt-10 lg:mt-12">{picker}</div>}
-          </div>
-
-          {/* The button lands on the same line as the week picker it books. */}
-          <div className="flex flex-col lg:col-span-4 lg:col-start-9 lg:self-stretch">
-            <h3 data-slot="offer-name" className="mkt-title text-(--mkt-ink)">
-              {name}
-            </h3>
-            <p className="m-0 mt-3 ms-[-0.04em] text-[clamp(3.5rem,2.4rem+3.6vw,5.25rem)] leading-none tracking-[-0.055em] text-(--mkt-ink) tabular-nums [font-weight:500]">
-              {price}
-            </p>
-            {basis && <p className="mkt-body mt-3">{basis}</p>}
-            {note && <p className="mkt-body mt-1 max-w-[26rem] text-pretty">{note}</p>}
-            <ActionGroup actions={shown} className="mt-7 *:grow lg:mt-auto lg:pt-7" />
-          </div>
+      <MarketingContainer className="grid grid-cols-1 items-start gap-y-9 lg:grid-cols-[minmax(0,1.14fr)_minmax(0,1fr)] lg:gap-x-16 lg:gap-y-11 xl:gap-x-24">
+        <div>
+          <MarketingHeading
+            id={titleId}
+            className="max-w-[17ch] text-[clamp(2.625rem,1.75rem+3vw,4.5rem)] leading-[1.02] tracking-[-0.033em]"
+          >
+            {title}
+          </MarketingHeading>
+          {description && <p className="mkt-lead mt-5 max-w-[32rem]">{description}</p>}
         </div>
-
-        {/* The week itself: each inclusion sits on the days it takes. */}
-        <div className="mt-16 max-w-[34rem] lg:mt-20">
-          {includesLabel && <p className="mkt-meta mb-1">{includesLabel}</p>}
-          {summary && (
-            <p className="m-0 text-[1.125rem] leading-[1.45] tracking-[-0.014em] text-(--mkt-ink) [font-weight:500] text-pretty">
-              {summary}
-            </p>
+        <div className="relative rounded-[22px] bg-[#f6f1e9] p-4 min-[380px]:p-6 sm:p-9 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:p-10 dark:bg-[#25221e]">
+          <h3 data-slot="offer-name" className="mkt-title">
+            {name}
+          </h3>
+          <p className="m-0 mt-4 text-[clamp(3rem,2.3rem+2.4vw,4.5rem)] leading-none font-medium tracking-[-0.047em]">
+            {price}
+          </p>
+          {basis && <p className="mkt-body mt-3">{basis}</p>}
+          {picker && <div className="mt-7 border-t border-(--mkt-line-strong) pt-7">{picker}</div>}
+          {bookedOut ? (
+            <p className="mt-7 text-base font-medium">All listed weeks are booked.</p>
+          ) : (
+            <ActionGroup actions={shown} className="mt-7 *:w-full" />
           )}
+          {note && <p className="mkt-meta mt-4 text-pretty">{note}</p>}
         </div>
-
-        {placed.length > 0 && (
-          <>
-            <div
-              className="mt-8 hidden gap-x-2 gap-y-2 [grid-auto-flow:row_dense] md:grid"
-              style={{ gridTemplateColumns: `repeat(${dayCount}, minmax(0, 1fr))` }}
-            >
-              {Array.from({ length: dayCount }, (_, day) => (
-                <div
-                  key={`${week}-${day}`}
-                  aria-hidden="true"
-                  className="mkt-swap row-start-1 pb-3"
-                  style={{ animationDelay: `${day * 40}ms` }}
-                >
-                  <span className="block text-[0.875rem] leading-5 text-(--mkt-ink-soft)">
-                    {week ? fmt.weekday.format(dayOf(week, day)) : "Day"}
-                  </span>
-                  <span className="mt-1 block text-[clamp(2rem,1.4rem+1.6vw,2.75rem)] leading-none tracking-[-0.045em] text-(--mkt-ink) tabular-nums [font-weight:500]">
-                    {week ? dayOf(week, day).getDate() : day + 1}
-                  </span>
-                </div>
-              ))}
-              {placed.map((item) => {
-                const [first, last = first] = item.days!
-                return (
-                  <div
-                    key={item.title}
-                    className="flex flex-col rounded-(--mkt-radius-frame) bg-(--mkt-wash) p-5 lg:p-6"
-                    style={{ gridColumn: `${first + 1} / span ${last - first + 1}` }}
-                  >
-                    <span className="sr-only">{when(item.days)}: </span>
-                    <span className="block text-[1.0625rem] leading-6.5 tracking-[-0.014em] text-(--mkt-ink) [font-weight:500] text-balance">
-                      {item.title}
-                    </span>
-                    {item.description && (
-                      <span className="mt-2 block text-[0.9375rem] leading-6 tracking-[-0.008em] text-(--mkt-ink-soft) text-pretty">
-                        {item.description}
+        <div>
+          {includesLabel && <p className="mkt-meta mb-1">{includesLabel}</p>}
+          {summary && <p className="m-0 text-lg font-medium text-pretty">{summary}</p>}
+          <ul className="m-0 mt-4 list-none divide-y divide-(--mkt-line) border-y border-(--mkt-line) p-0">
+            {includes.map((item, index) => (
+              <li key={item.title} className="flex gap-4 py-4 sm:items-center sm:gap-5">
+                {item.image ? (
+                  <div className="relative size-15 shrink-0 overflow-hidden rounded-[8px] bg-(--mkt-wash) sm:size-20">
+                    <ThemedImage image={item.image} />
+                  </div>
+                ) : (
+                  <CheckIcon className="size-5 shrink-0 text-(--mkt-ink-soft)" aria-hidden="true" />
+                )}
+                <div className="flex min-w-0 flex-1 flex-col gap-1">
+                  <div className="flex flex-wrap-reverse items-baseline justify-between gap-x-3 gap-y-0.5">
+                    <span className="text-base font-medium">{item.title}</span>
+                    {item.days && (
+                      <span
+                        key={week}
+                        className="mkt-swap text-sm text-[#9c3316] tabular-nums dark:text-[#ffa994]"
+                        style={{ animationDelay: `${index * 40}ms` }}
+                      >
+                        {when(item.days)}
                       </span>
                     )}
                   </div>
-                )
-              })}
-            </div>
-
-            {/* On a phone the week reads as an agenda. */}
-            <ul key={`list-${week}`} className="m-0 mt-8 list-none p-0 md:hidden">
-              {placed.map((item, index) => (
-                <li
-                  key={item.title}
-                  className="mt-2 rounded-(--mkt-radius-frame) bg-(--mkt-wash) p-5 first:mt-0"
-                >
-                  <span
-                    className="mkt-swap block text-[0.875rem] leading-5 text-(--mkt-accent-ink) tabular-nums [font-weight:500]"
-                    style={{ animationDelay: `${index * 50}ms` }}
-                  >
-                    {when(item.days)}
-                  </span>
-                  <span className="mt-2 block text-[1.0625rem] leading-6.5 tracking-[-0.014em] text-(--mkt-ink) [font-weight:500]">
-                    {item.title}
-                  </span>
                   {item.description && (
-                    <span className="mkt-body mt-1 block">{item.description}</span>
+                    <span className="text-[0.9375rem] leading-snug text-pretty text-(--mkt-ink-soft)">
+                      {item.description}
+                    </span>
                   )}
-                </li>
-              ))}
-            </ul>
-          </>
-        )}
-
-        {loose.length > 0 && (
-          <ul className="m-0 mt-8 grid list-none gap-x-(--mkt-column-gap) gap-y-4 p-0 sm:grid-cols-2 lg:grid-cols-3">
-            {loose.map((item) => (
-              <li key={item.title} className="flex gap-3">
-                <CheckIcon aria-hidden="true" className="mt-1 size-4.5 shrink-0 text-(--mkt-ink-soft)" />
-                <span>
-                  <span className="block text-[1rem] leading-6 tracking-[-0.012em] text-(--mkt-ink) [font-weight:500]">
-                    {item.title}
-                  </span>
-                  {item.description && <span className="mkt-body mt-0.5 block">{item.description}</span>}
-                </span>
+                </div>
               </li>
             ))}
           </ul>
-        )}
-
+        </div>
         <p aria-live="polite" className="sr-only">
           {range ? `${range} chosen.` : ""}
         </p>

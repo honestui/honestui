@@ -2,17 +2,14 @@
 
 import * as React from "react"
 
-import { cn } from "@/lib/utils"
+import { ChevronDown, Globe } from "honestui/icons"
 import { RectoLogo } from "@/registry/default/marketing/foundation/example-brands"
 import {
   MarketingContainer,
   MarketingSection,
   type Surface,
 } from "@/registry/default/marketing/foundation/section"
-import type {
-  MarketingLink,
-  MarketingLinkGroup,
-} from "@/registry/default/marketing/foundation/types"
+import type { MarketingLink, MarketingLinkGroup } from "@/registry/default/marketing/foundation/types"
 
 interface FooterLanguage {
   /** A language tag, such as "sv" or "de". */
@@ -52,11 +49,7 @@ const slug = (label: string) => `#${label.toLowerCase().replace(/[^a-z]+/g, "-")
 const link = (label: string): MarketingLink => ({ label, href: slug(label) })
 
 /** The same pages in another language: labels change, addresses stay. */
-const translate = (
-  groups: MarketingLinkGroup[],
-  labels: string[],
-  words: string[][],
-): MarketingLinkGroup[] =>
+const translate = (groups: MarketingLinkGroup[], labels: string[], words: string[][]): MarketingLinkGroup[] =>
   groups.map((group, index) => ({
     label: labels[index],
     links: group.links.map((item, position) => ({
@@ -65,7 +58,7 @@ const translate = (
     })),
   }))
 
-const DEFAULT_GROUPS: MarketingLinkGroup[] = [
+export const RECTO_GROUPS: MarketingLinkGroup[] = [
   {
     label: "Product",
     links: ["Documents", "Approvals", "Versions", "Search", "Pricing"].map(link),
@@ -87,20 +80,20 @@ const DEFAULT_GROUPS: MarketingLinkGroup[] = [
 const DEFAULT_DESCRIPTION = "Document approval for teams whose words have to be right."
 const DEFAULT_UTILITY = ["Privacy", "Terms", "Cookies"].map(link)
 
-const DEFAULT_LANGUAGES: FooterLanguage[] = [
+export const RECTO_LANGUAGES: FooterLanguage[] = [
   {
     code: "sv",
     label: "Svenska",
     description: "Dokumentgodkännande för team vars ord måste stämma.",
     groups: translate(
-      DEFAULT_GROUPS,
+      RECTO_GROUPS,
       ["Produkt", "Resurser", "Företaget", "Support"],
       [
         ["Dokument", "Godkännanden", "Versioner", "Sök", "Priser"],
         ["Guider", "Mallar", "Ändringslogg", "Driftstatus"],
         ["Om oss", "Kunder", "Jobba hos oss", "Press"],
         ["Hjälpcenter", "Kontakt", "Säkerhet", "Dataregioner"],
-      ],
+      ]
     ),
     utilityLinks: DEFAULT_UTILITY.map((item, index) => ({
       ...item,
@@ -112,14 +105,14 @@ const DEFAULT_LANGUAGES: FooterLanguage[] = [
     label: "Deutsch",
     description: "Dokumentfreigaben für Teams, deren Worte stimmen müssen.",
     groups: translate(
-      DEFAULT_GROUPS,
+      RECTO_GROUPS,
       ["Produkt", "Ressourcen", "Unternehmen", "Hilfe"],
       [
         ["Dokumente", "Freigaben", "Versionen", "Suche", "Preise"],
         ["Anleitungen", "Vorlagen", "Änderungen", "Status"],
         ["Über uns", "Kunden", "Karriere", "Presse"],
         ["Hilfe-Center", "Kontakt", "Sicherheit", "Datenregionen"],
-      ],
+      ]
     ),
     utilityLinks: DEFAULT_UTILITY.map((item, index) => ({
       ...item,
@@ -129,14 +122,14 @@ const DEFAULT_LANGUAGES: FooterLanguage[] = [
 ]
 
 /**
- * A brand column and four link groups on one twelve-column grid. The legal
- * line carries a language switch, and the whole directory changes with it.
+ * A brand column and four link groups on one twelve-column grid. The brand
+ * column carries a language switch, and the whole directory changes with it.
  */
 export function FooterDirectory({
   logo = <RectoLogo />,
   homeHref = "/",
   description = DEFAULT_DESCRIPTION,
-  groups = DEFAULT_GROUPS,
+  groups = RECTO_GROUPS,
   copyright = "© 2026 Recto Software AB",
   utilityLinks = DEFAULT_UTILITY,
   languageLabel = "English",
@@ -146,13 +139,10 @@ export function FooterDirectory({
   id,
   className,
 }: FooterDirectoryProps) {
-  const switchId = React.useId()
   // The example translations only fit the example links.
   const isExample =
-    groups === DEFAULT_GROUPS &&
-    description === DEFAULT_DESCRIPTION &&
-    utilityLinks === DEFAULT_UTILITY
-  const others = languages ?? (isExample ? DEFAULT_LANGUAGES : [])
+    groups === RECTO_GROUPS && description === DEFAULT_DESCRIPTION && utilityLinks === DEFAULT_UTILITY
+  const others = languages ?? (isExample ? RECTO_LANGUAGES : [])
   const [code, setCode] = React.useState("default")
   const current = others.find((language) => language.code === code)
 
@@ -164,103 +154,91 @@ export function FooterDirectory({
   const options = [{ code: "default", label: languageLabel }, ...others]
 
   return (
-    <MarketingSection
-      as="footer"
-      surface={surface}
-      id={id}
-      className={className}
-      style={{
-        paddingTop: "clamp(4rem, 3.2rem + 2.6vw, 6rem)",
-        paddingBottom: 0,
-      }}
-    >
+    <MarketingSection as="footer" surface={surface} id={id} className={className} style={{ paddingBottom: 0 }}>
       <MarketingContainer>
-        {/* The brand and the language it speaks, on one line above the sentence. */}
-        <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-4">
-          <a href={homeHref} className="mkt-link inline-flex" data-touch="">
-            {logo}
-          </a>
-          {others.length > 0 && (
-            <fieldset className="m-0 min-w-0 border-0 p-0">
-              <legend className="sr-only">Language</legend>
-              <div className="flex w-fit max-w-full flex-wrap gap-1 rounded-[1.5rem] bg-[color-mix(in_oklch,var(--mkt-wash),var(--mkt-ink)_6%)] p-1">
-                {options.map((option) => (
-                  <label
-                    key={option.code}
-                    lang={option.code === "default" ? undefined : option.code}
-                    className={cn(
-                      "inline-flex h-10 cursor-pointer items-center rounded-full px-2 text-[0.9375rem] min-[360px]:px-3 sm:px-4 leading-5 tracking-[-0.008em] has-focus-visible:[outline:var(--hui-focus-ring)] has-focus-visible:outline-offset-1 motion-safe:transition-[background-color,color] motion-safe:duration-200 motion-safe:ease-(--mkt-ease)",
-                      code === option.code
-                        ? "bg-(--mkt-frame) text-(--mkt-ink) [font-weight:500]"
-                        : "text-(--mkt-ink-soft) hover:bg-[color-mix(in_oklch,var(--mkt-frame)_50%,transparent)] hover:text-(--mkt-ink)",
-                    )}
-                  >
-                    <input
-                      type="radio"
-                      name={`${switchId}-language`}
+        <div className="grid gap-x-12 gap-y-10 lg:grid-cols-[1fr_2.3fr]">
+          <div className="flex min-w-0 flex-col items-start gap-5">
+            <a href={homeHref} className="mkt-link inline-flex" data-touch="">
+              {logo}
+            </a>
+            {shown.description && (
+              <p key={code} lang={current?.code} className="mkt-swap mkt-body max-w-[28ch]">
+                {shown.description}
+              </p>
+            )}
+            {others.length > 0 && (
+              <div className="relative inline-flex max-w-full items-center">
+                <Globe
+                  aria-hidden="true"
+                  strokeWidth={1.6}
+                  className="pointer-events-none absolute start-3 size-4"
+                />
+                <select
+                  aria-label="Language"
+                  value={code}
+                  onChange={(event) => {
+                    setCode(event.target.value)
+                    onLanguageChange?.(event.target.value)
+                  }}
+                  className="h-10 cursor-pointer appearance-none rounded-lg border border-(--mkt-line-strong) bg-transparent ps-9 pe-8 text-sm text-(--mkt-ink) hover:bg-(--mkt-frame) focus-visible:[outline:var(--hui-focus-ring)]"
+                >
+                  {options.map((option) => (
+                    <option
+                      key={option.code}
                       value={option.code}
-                      checked={code === option.code}
-                      onChange={() => {
-                        setCode(option.code)
-                        onLanguageChange?.(option.code)
-                      }}
-                      className="sr-only"
-                    />
-                    {option.label}
-                  </label>
-                ))}
-              </div>
-            </fieldset>
-          )}
-        </div>
-        <div className="mt-[clamp(2rem,1.5rem+1.5vw,3rem)] grid gap-x-(--mkt-column-gap) gap-y-8 lg:grid-cols-12">
-          {shown.description && (
-            <p
-              key={code}
-              lang={current?.code}
-              className="mkt-swap m-0 max-w-[17em] text-[clamp(2rem,1.45rem+2.2vw,3.25rem)] leading-[1.04] tracking-[-0.04em] text-(--mkt-ink) -ms-[0.03em] [text-wrap:balance] [font-weight:500] lg:col-span-8"
-            >
-              {shown.description}
-            </p>
-          )}
-        </div>
-
-        <div
-          key={code}
-          lang={current?.code}
-          className="mt-[clamp(3.5rem,2.5rem+3vw,5.5rem)] grid grid-cols-2 gap-x-(--mkt-column-gap) gap-y-10 sm:grid-cols-4"
-        >
-          {shown.groups.map((group, index) => (
-            <nav
-              key={index}
-              aria-label={group.label}
-              className="mkt-swap"
-              style={{ animationDelay: `${index * 40}ms` }}
-            >
-              <p className="mkt-meta">{group.label}</p>
-              <ul className="m-0 mt-3 list-none p-0">
-                {group.links.map((item) => (
-                  <li key={item.href}>
-                    <a
-                      href={item.href}
-                      className="mkt-link inline-block py-1.5 text-[1rem] leading-6 tracking-[-0.011em] hover:text-(--mkt-ink-soft) pointer-coarse:py-2.5"
+                      lang={option.code === "default" ? undefined : option.code}
                     >
-                      {item.label}
-                    </a>
-                  </li>
-                ))}
-              </ul>
-            </nav>
-          ))}
+                      {option.label}
+                    </option>
+                  ))}
+                </select>
+                <ChevronDown aria-hidden="true" className="pointer-events-none absolute end-3 size-3.5" />
+              </div>
+            )}
+          </div>
+
+          <div
+            key={code}
+            lang={current?.code}
+            className="grid grid-cols-2 gap-x-5 gap-y-9 [overflow-wrap:anywhere] sm:grid-cols-4"
+          >
+            {shown.groups.map((group, index) => (
+              <nav
+                key={index}
+                aria-label={group.label}
+                className="mkt-swap"
+                style={{ animationDelay: `${index * 40}ms` }}
+              >
+                <p className="mkt-meta text-(--mkt-ink) [font-weight:560]">{group.label}</p>
+                <ul className="m-0 mt-3 list-none p-0">
+                  {group.links.map((item) => (
+                    <li key={item.href}>
+                      <a
+                        href={item.href}
+                        target={item.external ? "_blank" : undefined}
+                        rel={item.external ? "noreferrer" : undefined}
+                        className="mkt-link inline-block py-1.5 text-[0.9375rem] leading-6 pointer-coarse:py-2.5"
+                        data-tone="soft"
+                      >
+                        {item.label}
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </nav>
+            ))}
+          </div>
         </div>
 
-        <div className="mt-[clamp(3.5rem,2.5rem+3vw,5.5rem)] flex flex-wrap items-center justify-between gap-x-8 gap-y-4 border-t border-(--mkt-line-strong) py-5">
+        <div className="mt-[clamp(2.75rem,2rem+2.5vw,4.5rem)] flex flex-wrap items-center justify-between gap-x-8 gap-y-4 border-t border-(--mkt-line) py-6">
           <p className="mkt-meta">{copyright}</p>
           <ul className="m-0 flex list-none flex-wrap gap-x-6 p-0" lang={current?.code}>
             {shown.utilityLinks.map((item) => (
               <li key={item.href}>
                 <a
                   href={item.href}
+                  target={item.external ? "_blank" : undefined}
+                  rel={item.external ? "noreferrer" : undefined}
                   className="mkt-link mkt-meta inline-block py-1"
                   data-tone="soft"
                   data-touch=""

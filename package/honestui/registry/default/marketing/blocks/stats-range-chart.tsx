@@ -3,15 +3,17 @@
 import * as React from "react"
 import {
   ArrowDownRight as ArrowDownRightIcon,
+  ArrowDown,
+  ArrowUp,
+  Table2,
   ArrowUpRight as ArrowUpRightIcon,
 } from "honestui/icons"
 
 import { cn } from "@/lib/utils"
 import { NumberTicker } from "@/registry/default/animated/number-ticker"
-import {
-  MarketingContainer,
-  MarketingSection,
-} from "@/registry/default/marketing/foundation/section"
+import { MarketingContainer, MarketingSection } from "@/registry/default/marketing/foundation/section"
+import { Button } from "@/registry/default/ui/button"
+import { Dialog, DialogPopup, DialogTitle, DialogTrigger } from "@/registry/default/ui/dialog"
 import { Toggle, ToggleGroup } from "@/registry/default/ui/toggle-group"
 
 type RangePoint = {
@@ -78,7 +80,7 @@ const DEFAULT_RANGES: MetricRange[] = [
     previousLabel: "the 30 days before",
     points: DAILY,
     caption:
-      "Weekends pull the line up: a document sent on Friday waits for Monday. Reminders now skip them.",
+      "Friday requests often wait until Monday. The peaks mark weekends, when fewer reviewers are online.",
     marker: { index: 22, label: "Weekend" },
   },
   {
@@ -92,7 +94,7 @@ const DEFAULT_RANGES: MetricRange[] = [
       [3.3, 3.2, 3.4, 3.1, 3.2, 2.6, 2.2, 2.1, 2.3, 2.0, 2.1, 1.9, 2.0]
     ),
     caption:
-      "The drop in October is the month Finance moved its purchase orders out of email and into Recto.",
+      "Finance moved purchase orders from email to Recto in October. The median fell by more than half a day that month.",
     marker: { index: 5, label: "Finance moves in" },
   },
   {
@@ -105,8 +107,7 @@ const DEFAULT_RANGES: MetricRange[] = [
       ["Dec", "Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov"],
       [4.4, 4.1, 3.8, 3.5, 3.2, 3.0, 2.8, 2.9, 3.5, 2.6, 2.3, 2.2]
     ),
-    caption:
-      "August rises every year, when half the reviewers are away. Delegation brought this one down by a day.",
+    caption: "Summer leave slowed August reviews. The median returned to under three days in September.",
     marker: { index: 8, label: "Summer leave" },
   },
 ]
@@ -147,7 +148,9 @@ function ScrubChart({
   label,
   unit,
   decimals,
+  compare,
 }: {
+  compare: boolean
   range: MetricRange
   active: number | null
   onActive: (index: number | null) => void
@@ -156,13 +159,15 @@ function ScrubChart({
   decimals: number
 }) {
   const values = range.points.map((point) => point.value)
-  const high = Math.max(0, ...values)
-  const low = Math.min(0, ...values)
+  const gradient = React.useId().replace(/[^a-z0-9]/gi, "")
+  const reference = compare ? range.previous : 0
+  const high = Math.max(0, reference, ...values)
+  const low = Math.min(0, reference, ...values)
   const top = high || !low ? Math.max(1, Math.ceil(high * 1.15)) : 0
   const bottom = Math.floor(low * 1.15)
-  const ticks = low ? [bottom, top] : [top / 2, top]
+  const ticks = low ? [bottom, top] : [0, top / 4, top / 2, top * 0.75, top]
   const y = (value: number) => ((top - value) / (top - bottom)) * H
-  const xs = range.points.map((_, index) => values.length === 1 ? W / 2 : (index / (values.length - 1)) * W)
+  const xs = range.points.map((_, index) => (values.length === 1 ? W / 2 : (index / (values.length - 1)) * W))
   const ys = values.map(y)
   const line = values.length === 1 ? `M0,${ys[0]} H${W}` : curve(xs, ys)
   const area = `${line} L${W},${y(0)} L0,${y(0)} Z`
@@ -181,15 +186,24 @@ function ScrubChart({
   const last = values.length - 1
   const xLabels = last < 2 ? values.map((_, i) => i) : [0, Math.round(last / 2), last]
   const cursor = active ?? marker?.index
-  const labelText = active === null ? marker?.label
-    : `${range.points[active].label} · ${values[active].toFixed(decimals)} ${unit}`
+  const labelText =
+    active === null
+      ? marker?.label
+      : `${range.points[active].label} · ${values[active].toFixed(decimals)} ${unit}`
 
   return (
     <div className="flex gap-3">
-      <div aria-hidden="true" className="relative w-6 shrink-0 text-[0.8125rem] leading-none text-(--mkt-ink-soft) tabular-nums">
+      <div
+        aria-hidden="true"
+        className="relative mb-8 w-7 shrink-0 text-[0.8125rem] leading-none text-(--mkt-ink-soft) tabular-nums"
+      >
         {ticks.map((tick) => (
-          <span key={tick} className="absolute end-0 -translate-y-1/2" style={{ top: `${y(tick) / H * 100}%` }}>
-            {Number.isInteger(tick) ? tick : tick.toFixed(1)}
+          <span
+            key={tick}
+            className="absolute end-0 -translate-y-1/2"
+            style={{ top: `${(y(tick) / H) * 100}%` }}
+          >
+            {Number.isInteger(tick) ? tick : Number(tick.toFixed(2))}
           </span>
         ))}
       </div>
@@ -205,11 +219,14 @@ function ScrubChart({
             const point = range.points[active ?? range.points.length - 1]
             return `${point.label}: ${point.value.toFixed(decimals)} ${unit}`
           })()}
+          onFocus={(event) => {
+            if (event.currentTarget.matches(":focus-visible") && active === null) onActive(last)
+          }}
           onPointerMove={pick}
           onPointerDown={pick}
           onPointerCancel={() => onActive(null)}
           onPointerLeave={(event) => {
-            if (event.pointerType === "mouse") onActive(null)
+            if (event.pointerType === "mouse" && !event.currentTarget.matches(":focus-visible")) onActive(null)
           }}
           onBlur={() => onActive(null)}
           onKeyDown={(event) => {
@@ -230,7 +247,7 @@ function ScrubChart({
             event.preventDefault()
             onActive(Math.min(last, Math.max(0, next)))
           }}
-          className="group/chart relative h-[220px] cursor-crosshair touch-pan-y rounded-(--mkt-radius-control) outline-none focus-visible:[outline:var(--hui-focus-ring)] focus-visible:outline-offset-4 sm:h-[300px]"
+          className="group/chart relative [container-type:inline-size] h-[220px] cursor-crosshair touch-pan-y rounded-(--mkt-radius-control) outline-none focus-visible:[outline:var(--hui-focus-ring)] focus-visible:outline-offset-4 sm:h-[300px]"
         >
           <svg
             viewBox={`0 0 ${W} ${H}`}
@@ -238,25 +255,53 @@ function ScrubChart({
             aria-hidden="true"
             className="absolute inset-0 size-full overflow-visible"
           >
-            {ticks.map((tick) => (
+            <defs>
+              <linearGradient id={gradient} x1="0" x2="0" y1="0" y2="1">
+                <stop stopColor="var(--mkt-accent)" stopOpacity=".24" />
+                <stop offset="1" stopColor="var(--mkt-accent)" stopOpacity=".015" />
+              </linearGradient>
+            </defs>
+            {ticks
+              .filter((tick) => tick !== 0)
+              .map((tick) => (
+                <line
+                  key={tick}
+                  x1={0}
+                  x2={W}
+                  y1={y(tick)}
+                  y2={y(tick)}
+                  stroke="var(--mkt-line-strong)"
+                  strokeDasharray="3 5"
+                  vectorEffect="non-scaling-stroke"
+                />
+              ))}
+            <line
+              x1={0}
+              x2={W}
+              y1={y(0)}
+              y2={y(0)}
+              stroke="var(--mkt-line-strong)"
+              vectorEffect="non-scaling-stroke"
+            />
+            <path key={`${range.id}-area`} d={area} fill={`url(#${gradient})`} className="mkt-swap" />
+            {compare && (
               <line
-                key={tick}
                 x1={0}
                 x2={W}
-                y1={y(tick)}
-                y2={y(tick)}
-                stroke="var(--mkt-line)"
+                y1={y(range.previous)}
+                y2={y(range.previous)}
+                stroke="var(--mkt-ink-soft)"
+                strokeDasharray="6 4"
+                strokeWidth={1.5}
                 vectorEffect="non-scaling-stroke"
               />
-            ))}
-            <line x1={0} x2={W} y1={y(0)} y2={y(0)} stroke="var(--mkt-line-strong)" vectorEffect="non-scaling-stroke" />
-            <path key={`${range.id}-area`} d={area} fill="var(--mkt-accent-wash)" className="mkt-swap" />
+            )}
             <path
               key={`${range.id}-line`}
               d={line}
               fill="none"
               stroke="var(--mkt-accent)"
-              strokeWidth={2}
+              strokeWidth={2.5}
               strokeLinejoin="round"
               vectorEffect="non-scaling-stroke"
               className="mkt-swap"
@@ -275,16 +320,20 @@ function ScrubChart({
           </svg>
 
           {marker && active === null && (
-            <span aria-hidden="true" className="pointer-events-none absolute size-2.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-(--mkt-paper) shadow-[inset_0_0_0_2px_var(--mkt-ink)]" style={at(marker.index)} />
+            <span
+              aria-hidden="true"
+              className="pointer-events-none absolute size-2.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-(--mkt-paper) shadow-[inset_0_0_0_2px_var(--mkt-ink)]"
+              style={at(marker.index)}
+            />
           )}
           {cursor !== undefined && labelText && (
             <span
               aria-hidden="true"
-              className="pointer-events-none absolute z-10 w-max max-w-[min(100%,12rem)] -translate-x-1/2 rounded-(--hui-radius-1) bg-(--mkt-ink) px-2 py-1 text-center text-[0.8125rem] leading-4 text-(--mkt-paper) tabular-nums [font-weight:500] [overflow-wrap:anywhere]"
+              className="pointer-events-none absolute z-10 left-0 w-max max-w-[min(100%,12rem)] rounded-(--hui-radius-1) bg-(--mkt-ink) px-2 py-1 text-center text-[0.8125rem] leading-4 text-(--mkt-paper) tabular-nums [font-weight:500] [overflow-wrap:anywhere]"
               style={{
-                left: `clamp(min(50%, 6rem), ${xs[cursor] / W * 100}%, max(50%, 100% - 6rem))`,
-                ...(ys[cursor] < H * 0.35
-                  ? { top: `calc(${ys[cursor] / H * 100}% + 12px)` }
+                translate: `clamp(0px, ${(xs[cursor] / W) * 100}cqw - 50%, 100cqw - 100%) 0`,
+                ...(ys[cursor] < H * 0.2
+                  ? { top: `calc(${(ys[cursor] / H) * 100}% + 12px)` }
                   : { bottom: `calc(${(1 - ys[cursor] / H) * 100}% + 12px)` }),
               }}
             >
@@ -299,7 +348,10 @@ function ScrubChart({
             />
           )}
         </div>
-        <div aria-hidden="true" className="relative mt-3 h-5 text-[0.8125rem] leading-5 text-(--mkt-ink-soft) tabular-nums">
+        <div
+          aria-hidden="true"
+          className="relative mt-3 h-5 text-[0.8125rem] leading-5 text-(--mkt-ink-soft) tabular-nums"
+        >
           {xLabels.map((index) => (
             <span
               key={index}
@@ -324,7 +376,7 @@ function ScrubChart({
  * change, the chart and the caption together.
  */
 export function StatsRangeChart({
-  title = "Median days to sign-off",
+  title = "Median time to sign-off",
   unit = "days",
   decimals: precision = 1,
   lowerIsBetter = true,
@@ -334,11 +386,18 @@ export function StatsRangeChart({
   id,
   className,
 }: StatsRangeChartProps) {
-  const ranges = data.filter((item) => item.points.length && item.points.every((point) => Number.isFinite(point.value)))
+  const ranges = data.filter(
+    (item) =>
+      Number.isFinite(item.value) &&
+      Number.isFinite(item.previous) &&
+      item.points.length &&
+      item.points.every((point) => Number.isFinite(point.value))
+  )
   const decimals = Number.isFinite(precision) ? Math.max(0, Math.min(precision, 12)) : 1
   const titleId = React.useId()
   const [rangeId, setRangeId] = React.useState(defaultRange ?? ranges[0]?.id)
   const range = ranges.find((item) => item.id === rangeId) ?? ranges[0]
+  const [compare, setCompare] = React.useState(true)
   const [selection, setActive] = React.useState<number | null>(null)
   const active = selection !== null && range?.points[selection] ? selection : null
   const point = active === null ? undefined : range.points[active]
@@ -346,8 +405,12 @@ export function StatsRangeChart({
     return (
       <MarketingSection aria-labelledby={titleId} id={id} className={className}>
         <MarketingContainer>
-          <h2 id={titleId} className="mkt-title">{title}</h2>
-          <p role="status" className="mkt-body mt-4">No data available for this period.</p>
+          <h2 id={titleId} className="mkt-title">
+            {title}
+          </h2>
+          <p role="status" className="mkt-body mt-4">
+            No data available for this period.
+          </p>
         </MarketingContainer>
       </MarketingSection>
     )
@@ -373,67 +436,14 @@ export function StatsRangeChart({
   return (
     <MarketingSection aria-labelledby={titleId} id={id} className={className}>
       <MarketingContainer>
-        <div className="flex flex-col gap-8 lg:flex-row lg:items-end lg:justify-between">
-          <div>
-            <h2 id={titleId} data-slot="metric-title" className="mkt-title text-(--mkt-ink)">
-              {title}
-            </h2>
-            <p className="m-0 mt-3 flex items-end gap-3 font-(family-name:--mkt-font-display) text-(--mkt-ink) [--fig:clamp(4.5rem,2.5rem+7vw,9rem)] [--unit:clamp(1.25rem,1rem+1vw,1.75rem)]">
-              <NumberTicker
-                value={point ? point.value : range.value}
-                decimals={decimals}
-                duration={0.8}
-                className="ms-[-0.06em] text-(length:--fig) leading-none tracking-[-0.05em] tabular-nums [font-weight:500]"
-                digitClassName="-me-[0.05em]"
-              />
-              <span className="mb-[calc(0.17*var(--fig)-0.2*var(--unit))] text-(length:--unit) leading-none tracking-[-0.03em] text-(--mkt-ink-soft) [font-weight:500]">
-                {unit}
-              </span>
-            </p>
-            {/* Reserve the comparison's height while scrubbing. Otherwise a blur can
-                shift a range button between pointer down and pointer up. */}
-            <div className="mt-4 grid">
-              {point && (
-                <p className="mkt-body col-start-1 row-start-1 flex flex-wrap items-center gap-x-2 gap-y-1 tabular-nums">
-                  <span className="text-(--mkt-ink) [font-weight:500]">{point.label}</span>
-                  <span>
-                    {point.value === range.value
-                      ? "on"
-                      : point.value > range.value
-                        ? "above"
-                        : "below"}{" "}
-                    the {range.label} figure of {range.value.toFixed(decimals)}
-                  </span>
-                </p>
-              )}
-              <p
-                aria-live="polite"
-                className={cn("mkt-body col-start-1 row-start-1 flex flex-wrap items-center gap-x-2 gap-y-1", point && "invisible")}
-              >
-                <span
-                  className={cn(
-                    "inline-flex items-center gap-1 tabular-nums [font-weight:500]",
-                    good
-                      ? "text-(--hui-color-foreground-success-primary)"
-                      : "text-(--hui-color-foreground-danger-primary)"
-                  )}
-                >
-                  {delta !== 0 && <Arrow className="size-4" strokeWidth={2} aria-hidden="true" />}
-                  {delta === 0 ? "No change" : `${amount} ${unit}`}
-                </span>
-                {delta !== 0 && (
-                  <span>
-                    {direction} {range.previousLabel}
-                  </span>
-                )}
-              </p>
-            </div>
-          </div>
-
+        <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
+          <h2 id={titleId} data-slot="metric-title" className="mkt-heading max-w-[24ch]">
+            {title}
+          </h2>
           <ToggleGroup
             aria-label="Time range"
             size="lg"
-            className="max-w-full self-start overflow-x-auto lg:self-end"
+            className="w-full max-w-full flex-wrap rounded-2xl sm:w-fit sm:flex-nowrap sm:rounded-full"
             value={[range.id]}
             onValueChange={(next: string[]) => {
               if (next[0]) {
@@ -443,32 +453,153 @@ export function StatsRangeChart({
             }}
           >
             {ranges.map((item) => (
-              <Toggle key={item.id} value={item.id} className="px-4">
+              <Toggle
+                key={item.id}
+                value={item.id}
+                className="min-h-10 min-w-0 flex-1 rounded-xl px-2 text-[0.875rem] leading-tight! whitespace-normal sm:flex-auto sm:rounded-full sm:px-4"
+              >
                 {item.label}
               </Toggle>
             ))}
           </ToggleGroup>
         </div>
 
-        <div className="mt-10 grid gap-x-(--mkt-column-gap) gap-y-8 border-t border-(--mkt-line) pt-8 lg:grid-cols-12">
-          <div className="min-w-0 lg:col-span-8">
+        <div className="mt-8 rounded-[24px] border border-(--mkt-line) bg-(--mkt-frame) p-4 shadow-[0_3px_9px_#0d183305] sm:p-8 lg:mt-11 lg:p-10">
+          <div className="flex flex-wrap items-end justify-between gap-5">
+            <div>
+              <p className="m-0 flex items-end gap-2.5 font-(family-name:--mkt-font-display)">
+                <NumberTicker
+                  value={point ? point.value : range.value}
+                  decimals={decimals}
+                  duration={point ? 0 : 0.55}
+                  startOnView={false}
+                  blur={false}
+                  stagger={0}
+                  className="ms-[-0.035em] text-[clamp(3.25rem,2rem+4vw,5rem)] font-medium tracking-[-0.045em] tabular-nums [line-height:1.1]!"
+                  digitClassName="-me-[0.035em]"
+                />
+                <span className="mb-2.5 text-2xl leading-none tracking-tight text-(--mkt-ink-soft) sm:mb-3">
+                  {unit}
+                </span>
+              </p>
+              <div className="mt-2 grid text-[0.9375rem] text-(--mkt-ink-soft)">
+                {point && (
+                  <p className="col-start-1 row-start-1 flex flex-wrap items-center gap-x-2 gap-y-1 tabular-nums">
+                    <span className="font-medium text-(--mkt-ink)">{point.label}</span>
+                    <span>
+                      Period value {range.value.toFixed(decimals)} {unit}
+                    </span>
+                  </p>
+                )}
+                <p
+                  aria-live="polite"
+                  className={cn(
+                    "col-start-1 row-start-1 flex flex-wrap items-center gap-x-2 gap-y-1",
+                    point && "invisible"
+                  )}
+                >
+                  <span
+                    className={cn(
+                      "inline-flex items-center gap-1 rounded-lg px-2 py-1 text-sm font-medium tabular-nums",
+                      good
+                        ? "bg-[#e4f6ed] text-[#146042] dark:bg-[#153828] dark:text-[#8ce6bb]"
+                        : "bg-[#ffedeb] text-[#a12216] dark:bg-[#442123] dark:text-[#ffa69a]"
+                    )}
+                  >
+                    {delta !== 0 && <Arrow className="size-4" strokeWidth={2} aria-hidden="true" />}
+                    {delta === 0 ? "No change" : `${amount} ${unit}`}
+                  </span>
+                  {delta !== 0 && (
+                    <span>
+                      {direction} {range.previousLabel}
+                    </span>
+                  )}
+                </p>
+              </div>
+            </div>
+            <div className="flex flex-wrap items-center gap-3">
+              <button
+                type="button"
+                aria-pressed={compare}
+                aria-label="Show previous period"
+                onClick={() => setCompare((value) => !value)}
+                className="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-xl border border-(--mkt-line) px-3 text-sm text-(--mkt-ink-soft) hover:bg-(--mkt-wash) focus-visible:[outline:var(--hui-focus-ring)] aria-pressed:bg-(--mkt-wash) aria-pressed:text-(--mkt-ink)"
+              >
+                <span
+                  aria-hidden="true"
+                  className={cn("w-5 border-t-[1.5px] border-dashed border-current", !compare && "opacity-30")}
+                />
+                Previous {range.previous.toFixed(decimals)} {unit}
+              </button>
+              <Dialog>
+                <DialogTrigger
+                  render={
+                    <Button
+                      size="icon-lg"
+                      title="View values"
+                      variant="outline"
+                      className="rounded-xl"
+                      aria-label="View data table"
+                    />
+                  }
+                >
+                  <Table2 aria-hidden="true" />
+                </DialogTrigger>
+                <DialogPopup className="w-[27rem] max-w-[calc(100vw-24px)] rounded-[20px]">
+                  <div className="p-5 sm:p-7">
+                    <DialogTitle className="pe-6 text-xl">
+                      {title} · {range.label}
+                    </DialogTitle>
+                    <table className="mt-5 w-full border-collapse text-start text-[0.9375rem] tabular-nums">
+                      <thead>
+                        <tr className="text-(--mkt-ink-soft)">
+                          <th scope="col" className="py-2 text-start font-medium">
+                            Date
+                          </th>
+                          <th scope="col" className="text-end font-medium">
+                            Value
+                          </th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {range.points.map((item, index) => (
+                          <tr key={index} className="border-t border-(--mkt-line)">
+                            <th scope="row" className="py-2.5 text-start font-normal">
+                              {item.label}
+                            </th>
+                            <td className="text-end">
+                              {item.value.toFixed(decimals)} {unit}
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                </DialogPopup>
+              </Dialog>
+            </div>
+          </div>
+          <div className="mt-9 min-w-0">
             <ScrubChart
               key={range.id}
               range={range}
               active={active}
               onActive={setActive}
+              compare={compare}
               label={typeof title === "string" ? title : "Value"}
               unit={unit}
               decimals={decimals}
             />
           </div>
-          <div className="flex flex-col lg:col-span-4 lg:pt-2">
-            <p key={range.id} aria-live="polite" className="mkt-lead mkt-swap text-(--mkt-ink)">
+
+          <div className="mt-7 grid items-center gap-5 border-t border-(--mkt-line) pt-6 lg:grid-cols-2 lg:gap-9">
+            <p key={range.id} aria-live="polite" className="mkt-body mkt-swap text-pretty">
               {range.caption}
             </p>
-            <ul key={`${range.id}-extremes`} className="m-0 mt-8 grid list-none gap-1 p-0">
-              {extremes.map((item) => {
+            <ul className="m-0 grid list-none gap-2 p-0 sm:grid-cols-2">
+              {extremes.map((item, index) => {
                 const pressed = active === item.index
+                const Icon = index === 0 ? ArrowDown : ArrowUp
                 return (
                   <li key={item.label}>
                     <button
@@ -476,26 +607,29 @@ export function StatsRangeChart({
                       aria-pressed={pressed}
                       onClick={() => setActive(pressed ? null : item.index)}
                       className={cn(
-                        "flex min-h-12 w-full cursor-pointer items-center gap-3 rounded-(--mkt-radius-control) border-0 px-3.5 text-start text-[0.9375rem] leading-6 tracking-[-0.008em] outline-none focus-visible:[outline:var(--hui-focus-ring)] motion-safe:transition-colors motion-safe:duration-200 motion-safe:ease-(--mkt-ease)",
-                        pressed
-                          ? "bg-(--mkt-accent-wash) text-(--mkt-ink)"
-                          : "bg-[color-mix(in_oklch,var(--mkt-ink)_4%,transparent)] text-(--mkt-ink) hover:bg-[color-mix(in_oklch,var(--mkt-ink)_8%,transparent)] active:bg-[color-mix(in_oklch,var(--mkt-ink)_11%,transparent)]"
+                        "flex min-h-17 w-full cursor-pointer flex-wrap items-center gap-2 rounded-[14px] border border-(--mkt-line) px-3 py-2 text-start text-sm focus-visible:[outline:var(--hui-focus-ring)] motion-safe:transition-colors",
+                        pressed ? "border-(--mkt-accent-ink) bg-(--mkt-accent-wash)" : "hover:bg-(--mkt-wash)"
                       )}
                     >
-                      <span className="[font-weight:500]">{item.label}</span>
-                      <span className="text-(--mkt-ink-soft) tabular-nums">{range.points[item.index].label}</span>
-                      <span className="ms-auto tabular-nums [font-weight:500]">
-                        {range.points[item.index].value.toFixed(decimals)}
-                        <span className="text-(--mkt-ink-soft) [font-weight:400]"> {unit}</span>
+                      <Icon aria-hidden="true" className="size-4 text-(--mkt-ink-soft)" />
+                      <span className="font-medium">
+                        {item.label}
+                        <span className="block font-normal text-(--mkt-ink-soft)">
+                          {range.points[item.index].label}
+                        </span>
+                      </span>
+                      <span className="ms-auto text-base font-medium tabular-nums">
+                        {range.points[item.index].value.toFixed(decimals)}{" "}
+                        <span className="text-sm font-normal text-(--mkt-ink-soft)">{unit}</span>
                       </span>
                     </button>
                   </li>
                 )
               })}
             </ul>
-            {footnote && <p className="mkt-meta mt-6 text-pretty lg:mt-auto lg:pt-6">{footnote}</p>}
           </div>
         </div>
+        {footnote && <p className="mkt-meta mt-4 text-pretty">{footnote}</p>}
       </MarketingContainer>
     </MarketingSection>
   )

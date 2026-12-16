@@ -10,14 +10,8 @@ import {
 
 import { cn } from "@/lib/utils"
 import { TextLink } from "@/registry/default/marketing/foundation/action-group"
-import {
-  ProductStage,
-  type StageGround,
-} from "@/registry/default/marketing/foundation/product-frame"
-import {
-  MarketingContainer,
-  MarketingSection,
-} from "@/registry/default/marketing/foundation/section"
+import { ProductStage, type StageGround } from "@/registry/default/marketing/foundation/product-frame"
+import { MarketingContainer, MarketingSection } from "@/registry/default/marketing/foundation/section"
 import { MarketingHeading } from "@/registry/default/marketing/foundation/section-heading"
 import { StageBackdrop } from "@/registry/default/marketing/foundation/stage-backdrop"
 import type { MarketingLink } from "@/registry/default/marketing/foundation/types"
@@ -25,7 +19,6 @@ import {
   CAST,
   SceneAvatar,
   SceneButton,
-  SceneChange,
   SceneMeta,
   SceneRoot,
   SceneStatus,
@@ -63,16 +56,17 @@ interface FeaturesSplitSpotlightProps {
 
 const DEFAULT_DETAILS: SpotlightDetail[] = [
   {
-    title: "One version, locked",
-    description: "Approvals belong to a version. Change a word and the count starts again.",
+    title: "Lock the version",
+    description:
+      "An edit starts a new version. The last approved copy stays published until everyone signs again.",
   },
   {
-    title: "A due date people can see",
-    description: "Reviewers get one reminder the day before, and none after they answer.",
+    title: "Remind the right people",
+    description: "Only reviewers who haven’t signed get a reminder the day before the deadline.",
   },
   {
-    title: "A record you can export",
-    description: "Who approved what, and when, on one page your auditor can read.",
+    title: "Export the approval record",
+    description: "Download a dated record of every approval, including the version each person read.",
   },
 ]
 
@@ -90,7 +84,7 @@ const RECORD: { who: CastMember; what: string; when: string }[] = [
 ]
 
 const SCENE_LABELS = [
-  "Version 4 of a returns policy, locked for approval with two tracked changes. Legal and Finance have approved it.",
+  "Version 4 of a returns policy, locked for approval. Legal and Finance have approved it.",
   "The approvals on version 4. Priya Nair in Support is due on Thursday at 17:00 and gets one reminder on Wednesday.",
   "The approval record for version 4: who asked, who approved and when, with a button to export it as a PDF.",
 ]
@@ -108,7 +102,7 @@ function Avatar({ className, ...props }: React.ComponentProps<typeof SceneAvatar
 function SpotlightPanel({ active }: { active: number }) {
   if (active === 1) {
     return (
-      <div key="due" className="mkt-swap flex h-full flex-col">
+      <div key="due" className="mkt-swap flex min-h-[22rem] flex-col">
         <div className="px-5 pt-5 pb-4">
           <p className="m-0 text-[1.125rem] leading-7 tracking-[-0.018em] [font-weight:500]">
             Due Thursday at 17:00
@@ -128,9 +122,7 @@ function SpotlightPanel({ active }: { active: number }) {
               >
                 <Avatar who={approver.who} className="size-9" />
                 <span className="min-w-0 leading-5">
-                  <span className="block truncate [font-weight:500]">
-                    {CAST[approver.who].name}
-                  </span>
+                  <span className="block truncate [font-weight:500]">{CAST[approver.who].name}</span>
                   <span className="block text-[0.8125rem] text-(--mkt-ink-soft)">
                     {CAST[approver.who].team}
                   </span>
@@ -164,9 +156,7 @@ function SpotlightPanel({ active }: { active: number }) {
               <span className="flex size-7 items-center justify-center rounded-full border border-(--mkt-line-strong)">
                 <BellIcon className="size-3" strokeWidth={1.75} />
               </span>
-              <span className="flex-1 line-through decoration-(--mkt-line-strong)">
-                After she answers
-              </span>
+              <span className="flex-1 line-through decoration-(--mkt-line-strong)">After she answers</span>
               <Meta>None</Meta>
             </li>
           </ol>
@@ -177,7 +167,7 @@ function SpotlightPanel({ active }: { active: number }) {
 
   if (active === 2) {
     return (
-      <div key="record" className="mkt-swap flex h-full flex-col">
+      <div key="record" className="mkt-swap flex min-h-[22rem] flex-col">
         <div className="flex items-start justify-between gap-3 px-5 pt-5 pb-4">
           <span className="min-w-0">
             <Meta>Approval record</Meta>
@@ -221,7 +211,7 @@ function SpotlightPanel({ active }: { active: number }) {
   }
 
   return (
-    <div key="locked" className="mkt-swap flex h-full flex-col">
+    <div key="locked" className="mkt-swap flex min-h-[22rem] flex-col">
       <div className="px-5 pt-5 pb-4">
         <p className="m-0 flex items-baseline gap-2 text-[1.125rem] leading-7 tracking-[-0.018em] [font-weight:500]">
           <span className="tabular-nums">2 of 3</span>
@@ -233,10 +223,8 @@ function SpotlightPanel({ active }: { active: number }) {
               key={approver.who}
               style={{ "--mkt-step": index } as React.CSSProperties}
               className={cn(
-                "mkt-enter h-1.5 flex-1 rounded-full",
-                approver.status === "approved"
-                  ? "bg-(--mkt-accent)"
-                  : "bg-(--mkt-line-strong)"
+                "mkt-enter h-1 flex-1 rounded-full",
+                approver.status === "approved" ? "bg-(--hui-success-9)" : "bg-(--mkt-line-strong)"
               )}
             />
           ))}
@@ -252,7 +240,7 @@ function SpotlightPanel({ active }: { active: number }) {
         ))}
       </div>
       {/* What an edit would do: the claim on the left, drawn. */}
-      <div className="mx-5 mt-5 rounded-(--mkt-radius-control) border border-(--mkt-line-strong) px-3 py-3 text-(--mkt-ink-soft)">
+      <div className="mx-4 mt-auto mb-4 rounded-(--mkt-radius-control) bg-(--mkt-wash) p-4 text-(--mkt-ink-soft)">
         <span className="flex items-baseline justify-between gap-3">
           <span>
             <span className="text-(--mkt-ink) [font-weight:500]">Version 5</span>, if anyone edits
@@ -261,7 +249,7 @@ function SpotlightPanel({ active }: { active: number }) {
         </span>
         <span aria-hidden="true" className="mt-2.5 flex gap-1">
           {APPROVERS.map((approver) => (
-            <span key={approver.who} className="h-1.5 flex-1 rounded-full bg-(--mkt-line)" />
+            <span key={approver.who} className="h-1 flex-1 rounded-full bg-(--mkt-line)" />
           ))}
         </span>
       </div>
@@ -269,61 +257,33 @@ function SpotlightPanel({ active }: { active: number }) {
   )
 }
 
-/** A policy with its approval panel. The panel follows the chosen detail. */
+const DETAIL_ICONS = [LockIcon, BellIcon, DownloadIcon]
+
+/** Stack the signed version in front of earlier drafts. */
 function SpotlightScene({ active }: { active: number }) {
   return (
-    <SceneRoot className="flex flex-col text-[0.9375rem] leading-6">
-      <div className="flex h-12 shrink-0 items-center gap-3 border-b border-(--mkt-line) px-4">
-        <FileTextIcon className="size-4 shrink-0 text-(--mkt-ink-soft)" strokeWidth={1.5} />
-        <span className="truncate [font-weight:500]">Returns policy, EU</span>
-        <Meta className="hidden whitespace-nowrap @md:inline">Version 4</Meta>
-        <span
-          className={cn(
-            "ms-auto inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[0.8125rem] leading-4 whitespace-nowrap border motion-safe:transition-colors motion-safe:duration-200",
-            active === 0
-              ? "border-transparent bg-(--mkt-ink) text-(--mkt-paper)"
-              : "border-(--mkt-line-strong) text-(--mkt-ink-soft)"
-          )}
-        >
+    <SceneRoot className="flex flex-col bg-(--mkt-frame)">
+      <div className="flex min-h-14 items-center gap-2.5 border-b border-(--mkt-line) px-5">
+        <FileTextIcon className="size-4 shrink-0 text-(--mkt-accent)" strokeWidth={1.7} />
+        <span className="truncate [font-weight:550]">Returns policy, EU</span>
+        <span className="ms-auto inline-flex items-center gap-1.5 rounded-md border border-(--mkt-line) px-2 py-1 text-xs whitespace-nowrap text-(--mkt-ink-soft)">
           <LockIcon className="size-3" strokeWidth={1.75} />
-          Locked
+          v4
         </span>
       </div>
-      <div className="flex min-h-0 flex-1 flex-col @3xl:grid @3xl:grid-cols-[minmax(0,1fr)_19.5rem]">
-        <div className="hidden min-w-0 border-b border-(--mkt-line) px-6 py-6 @md:block @3xl:border-b-0 @3xl:px-8 @3xl:py-8">
-          <p className="m-0 text-[1.125rem] leading-7 tracking-[-0.02em] [font-weight:500] @3xl:text-[1.25rem]">
-            Return window
-          </p>
-          <div className="mt-3 flex flex-col gap-2.5 text-[1rem] leading-[1.65] @3xl:mt-4 @3xl:gap-4">
-            <p className="m-0">
-              Customers can return unworn items within <SceneChange from="30" to="45" /> days of
-              delivery.
-            </p>
-            <p className="m-0">
-              Refunds are paid within <SceneChange from="14 days" to="5 working days" /> of the
-              item reaching our warehouse in Rotterdam.
-            </p>
-            <p className="m-0 hidden text-(--mkt-ink-soft) @3xl:block">
-              Orders placed between 15 November and 24 December can be returned until 31 January.
-            </p>
-          </div>
-        </div>
-        <div className="min-h-0 min-w-0 flex-1 bg-(--mkt-frame-inset) @3xl:border-s @3xl:border-(--mkt-line)">
-          <SpotlightPanel active={active} />
-        </div>
-      </div>
+      <SpotlightPanel active={active} />
     </SceneRoot>
   )
 }
 
 /** One feature, shown at a size where its text can be read. Its details turn the picture. */
 export function FeaturesSplitSpotlight({
-  title = "Everyone signs the same page.",
-  description = "Ask for approval and Recto holds that exact version still. People read it, answer it, and the document publishes itself when the last one says yes.",
+  title = "Everyone signs the same version.",
+  description = "Choose who needs to sign. Recto publishes the document as soon as the last reviewer approves.",
   details = DEFAULT_DETAILS,
   link,
   reverse = false,
-  backdrop = <StageBackdrop />,
+  backdrop = <StageBackdrop variant="grid" />,
   visual,
   id,
   className,
@@ -342,9 +302,13 @@ export function FeaturesSplitSpotlight({
     const last = details.length - 1
     const next =
       event.key === "ArrowDown" || event.key === "ArrowRight"
-        ? index === last ? 0 : index + 1
+        ? index === last
+          ? 0
+          : index + 1
         : event.key === "ArrowUp" || event.key === "ArrowLeft"
-          ? index === 0 ? last : index - 1
+          ? index === 0
+            ? last
+            : index - 1
           : event.key === "Home"
             ? 0
             : event.key === "End"
@@ -364,10 +328,19 @@ export function FeaturesSplitSpotlight({
       <div
         role="img"
         aria-label={SCENE_LABELS[active % SCENE_LABELS.length]}
-        className="mkt-frame @container relative h-[30rem] rounded-b-none text-left sm:absolute sm:inset-x-8 sm:top-8 sm:bottom-0 sm:h-auto lg:inset-x-10 lg:top-10"
+        className="relative mx-auto w-full max-w-[26rem] text-start"
       >
-        <div aria-hidden="true" inert className="h-full select-none">
-          <SpotlightScene active={active % SCENE_LABELS.length} />
+        <div aria-hidden="true" inert className="isolate select-none">
+          {[-7, 4].map((angle) => (
+            <span
+              key={angle}
+              style={{ transform: `rotate(${angle}deg)` }}
+              className="mkt-frame absolute inset-1 -z-1 opacity-85"
+            />
+          ))}
+          <div className="mkt-frame">
+            <SpotlightScene active={active % SCENE_LABELS.length} />
+          </div>
         </div>
       </div>
     )
@@ -375,10 +348,10 @@ export function FeaturesSplitSpotlight({
   return (
     <MarketingSection aria-labelledby={titleId} id={id} className={className}>
       <MarketingContainer>
-        <div className="grid gap-x-[clamp(2.5rem,1rem+4vw,5rem)] gap-y-10 lg:grid-cols-12 lg:grid-rows-[auto_minmax(0,1fr)]">
-          <div className={cn("lg:col-span-5 lg:pt-3", reverse && "lg:col-start-8")}>
+        <div className="grid gap-x-[clamp(2.5rem,1rem+4vw,5rem)] gap-y-8 lg:grid-cols-12 lg:grid-rows-[1fr_1fr]">
+          <div className={cn("lg:col-span-5 lg:self-end", reverse && "lg:col-start-8")}>
             <MarketingHeading id={titleId}>{title}</MarketingHeading>
-            <p className="mkt-lead mt-5">{description}</p>
+            {description && <p className="mkt-lead mt-5">{description}</p>}
             {link && <TextLink link={link} className="mt-6 self-start" />}
           </div>
 
@@ -388,7 +361,7 @@ export function FeaturesSplitSpotlight({
             aria-label={details[active]?.title}
             backdrop={backdrop}
             className={cn(
-              "px-4 pt-4 sm:h-[38rem] sm:p-0 lg:col-span-7 lg:row-span-2 lg:row-start-1 lg:h-auto lg:min-h-[38rem]",
+              "grid items-center px-3 py-10 sm:px-10 sm:py-14 lg:col-span-7 lg:row-span-2 lg:row-start-1 lg:min-h-[36rem]",
               reverse ? "lg:col-start-1" : "lg:col-start-6"
             )}
           >
@@ -399,13 +372,11 @@ export function FeaturesSplitSpotlight({
             role="tablist"
             aria-orientation="vertical"
             aria-label="Details"
-            className={cn(
-              "-mx-3 flex flex-col gap-1 self-end sm:-mx-4 lg:col-span-5 lg:row-start-2",
-              reverse && "lg:col-start-8"
-            )}
+            className={cn("flex flex-col self-start lg:col-span-5 lg:row-start-2", reverse && "lg:col-start-8")}
           >
             {details.map((detail, index) => {
               const selected = index === active
+              const Icon = DETAIL_ICONS[index % DETAIL_ICONS.length]
               return (
                 <button
                   key={detail.title}
@@ -418,24 +389,37 @@ export function FeaturesSplitSpotlight({
                   aria-controls={panelId}
                   tabIndex={selected ? 0 : -1}
                   onClick={() => choose(index)}
-                  onMouseEnter={() => choose(index)}
                   onKeyDown={(event) => onKeyDown(event, index)}
                   className={cn(
-                    "relative cursor-pointer rounded-(--mkt-radius-frame) px-4 py-3.5 text-left outline-none focus-visible:[outline:var(--hui-focus-ring)] focus-visible:outline-offset-0",
+                    "relative cursor-pointer border-s-2 px-5 py-3.5 text-start outline-none focus-visible:[outline:var(--hui-focus-ring)] focus-visible:outline-offset-0",
                     "motion-safe:transition-colors motion-safe:duration-200 motion-safe:ease-(--mkt-ease)",
-                    selected ? "bg-(--mkt-wash)" : "hover:bg-(--mkt-wash)"
+                    selected ? "border-(--mkt-accent)" : "border-(--mkt-line) hover:border-(--mkt-line-strong)"
                   )}
                 >
                   <span
                     className={cn(
-                      "block text-[1.0625rem] leading-6 tracking-[-0.014em] [font-weight:500] motion-safe:transition-colors motion-safe:duration-200",
+                      "flex items-center gap-3 text-[1.0625rem] leading-6 tracking-[-0.008em] [font-weight:540] motion-safe:transition-colors motion-safe:duration-200",
                       selected ? "text-(--mkt-ink)" : "text-(--mkt-ink-soft)"
                     )}
                   >
+                    <Icon
+                      aria-hidden="true"
+                      strokeWidth={1.75}
+                      className={cn("size-4.5 shrink-0", selected && "text-(--mkt-accent-ink)")}
+                    />
                     {detail.title}
                   </span>
-                  <span className="mkt-body mt-1 block text-pretty">
-                    {detail.description}
+                  <span
+                    className={cn(
+                      "grid motion-safe:transition-[grid-template-rows,opacity] motion-safe:duration-300",
+                      selected ? "grid-rows-[1fr]" : "grid-rows-[0fr] opacity-0"
+                    )}
+                  >
+                    <span className="overflow-hidden">
+                      <span className="mkt-body mt-2 block ps-[1.875rem] text-[0.9375rem]">
+                        {detail.description}
+                      </span>
+                    </span>
                   </span>
                 </button>
               )

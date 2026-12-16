@@ -1,14 +1,12 @@
 ---
 title: Overlays
 metaTitle: React Overlays Blocks
-description: Command menu, inbox, and sharing.
+description: A command menu, a notification inbox and document sharing.
 ---
-
-Menus, inboxes, and dialogs that open over the app.
 
 ## Command menu
 
-A ⌘K menu over the "Waiting on me" page. It groups documents and actions, previews the highlighted item on the right, and opens nested pages for Move to stage and Assign to. The page behind it updates as soon as a command runs.
+Choose a document and open the command menu. Search, inspect the matching preview and run an action from the keyboard.
 
 <BlockPreview name="command-palette" />
 
@@ -17,11 +15,11 @@ A ⌘K menu over the "Waiting on me" page. It groups documents and actions, prev
 | Best for | Any app where people know what they want: jump to a record, change its state or hand it on without the mouse. |
 | Content | A chip naming the document the actions apply to (the selected row behind the menu). Groups for Waiting on you, Recent, and actions on that document (Approve, Move to stage…, Assign to…, Copy link), with page marks, stage glyphs, due dates (lateness in caution) and key hints. A preview on the right shows the highlighted document's stage, due date, pages, owner and approvers. For a stage it shows the move and what it will do to the approvers. For a person it shows their role and what is waiting on them. |
 | Optional | Pass `contextId` to pick the document actions apply to, and `defaultOpen={false}` to start closed. Wire `onCommand` to run commands for real. |
-| States | Opens by default; ⌘K or the search button reopens it, and closing returns focus to the button. ↑ ↓ move, ↵ opens or chooses, ⌘↵ approves the chip's document when it is your turn; the Approve row sits under that document's name and shows the keys. Nested pages show a breadcrumb chip; Backspace on an empty field, Esc or the chip's × steps back, and Esc at the top closes. Typing searches every document, action and page; matches are set in semibold and an empty search says so. After a command, the page behind updates and a dark bar names what happened, with Undo. The page is dimmed flat, with no blur. On phones the menu fills the width under a slim app bar, without the preview or the key hints. |
+| States | Arrow keys change the selection. Enter runs a command or opens its next step. Escape moves back or closes the menu. |
 
 ## Notifications inbox
 
-An inbox that opens from the bell over a real app page. Each item is a small card showing the document, who did what, and the one thing you can do about it: Approve, Reply or Review. You can snooze any item to a time you pick, or archive it with undo.
+Read the document behind a notification, reply in context or finish a review from the inbox.
 
 <BlockPreview name="notifications-panel" />
 
@@ -30,11 +28,11 @@ An inbox that opens from the bell over a real app page. Each item is a small car
 | Best for | The inbox behind a bell in an app's sidebar or top bar, when most notifications ask you to act. |
 | Content | Items with a document mark and type code, the person's initials and first name, what they did, the document, and a quoted comment with its clause number. Unread items are raised white cards with an accent dot; read items sit flat. Today is open; Earlier folds behind a count. |
 | Optional | Late, changes-requested and approved items carry a small stage badge on the mark. The day-before-due snooze appears only when an item has a due date at least two days away. |
-| States | Approve and Reply happen in the card. Approve turns into "You approved it just now"; Reply opens a field, and Escape closes it. Hovering or focusing a card swaps its time for read, snooze and archive. Snooze offers Later today, Tomorrow morning, The day before it's due and Next week, or a day strip and time chips. Snoozed items move to Snoozed and show when they come back; archived items move to Archived and can be restored. Archive, snooze, approve and Mark all read show a dark bar with Undo (also ⌘Z) for eight seconds. Keyboard: ↑ ↓ go between cards, E archives, U toggles read, Enter opens. Every tab has its own empty state. Archiving animates the card out; reduced motion only fades it. The panel is open by default and the bell reopens it. It opens beside the bell on wide screens and under it on phones, and fits 1280×820 and 390×780 without scrolling. |
+| States | Filter the queue, choose a snooze time or archive an item. Undo brings the item back to the list. |
 
 ## Share dialog
 
-Share a document over the page it belongs to: invite people by name or email, set each person's access while seeing where they are in the approval, and pick general access with a row of dots and a line that show exactly who can open it. Link settings and Copy link sit right under that line.
+Invite a reviewer, adjust an individual role and set the reach and expiration of the document link.
 
 <BlockPreview name="share-dialog" />
 
@@ -43,7 +41,7 @@ Share a document over the page it belongs to: invite people by name or email, se
 | Best for | The Share button on a document, contract or file page. |
 | Content | The document title and link, the people with access (tinted initials, their role, and for approvers whether they approved, are approving now or come next), teammates to suggest, and the workspace name and size for the consequence line. |
 | Optional | `onInvite` to send invitations and `onAccessChange` to save general access and link settings. `defaultAccess` sets "invited", "org" or "link"; `defaultOpen` and `today` set the opening state and clock. |
-| States | Teammates appear as you type (the hint is kept for screen readers); comma, space, Enter or a pasted list makes chips; an incomplete address is marked and explained, tied to the field, and Invite stays disabled until it's fixed. Addresses outside Harrow are named before you send. Access changes in place or Remove access. General access is a three-way choice. Above its consequence line, a dot for every person in the workspace fills in for those who can open it, invited people outside sit apart, and a last mark for the world outside fills, with everything else, in the caution tone only when the link is public. The consequence line changes with it: the person count for invited, the workspace for Harrow, and a caution wash for anyone with the link, which also switches the link to 7 days. People can view or comment, the link works for good, 7 or 30 days, and download is a switch; each updates the sentence. Copy link turns into Copied with what the link allows. The page behind shows general access next to Share, which reopens the dialog. The backdrop dims without blur. Fits 1280×820 and 390×780 without scrolling; on phones the fields stack, access labels shorten, the row of dots gives way to the sentence, and the list heading is kept for screen readers only. |
+| States | Changes to link access update the audience summary. If the browser cannot copy the link, the field selects its contents. |
 
 ## Usage
 
@@ -69,6 +67,7 @@ Props you leave out keep the example data. Every block also takes `className`.
   <ApiRow name="today" type='string'>The ISO date the menu treats as today. Defaults to "2026-12-07".</ApiRow>
   <ApiRow name="defaultOpen" type='boolean'>Opens with the menu showing. Defaults to true.</ApiRow>
   <ApiRow name="onCommand" type='(command: string, detail: string) => void'>Called for every command run, with what it did in a sentence.</ApiRow>
+  <ApiRow name="navigation" type='Partial<Record<"waiting" | "documents" | "ready" | "settings", string>>'>Destinations for the workspace shortcuts.</ApiRow>
   <ApiRow name="className" type='string'>Classes for the root.</ApiRow>
 </ApiTable>
 
@@ -102,5 +101,6 @@ Props you leave out keep the example data. Every block also takes `className`.
   <ApiRow name="today" type='string'>ISO date treated as today, for link expiry and approval times.</ApiRow>
   <ApiRow name="onInvite" type='(emails: string[], role: Role) => void | Promise<void>'>The list updates after the invitation succeeds. A rejected promise keeps the addresses available for retry.</ApiRow>
   <ApiRow name="onAccessChange" type='(settings: { access: Access; linkRole: Role; expiry: Expiry; download: boolean }) => void | Promise<void>'>Copying is disabled while changes save. Reject the promise to restore the prior settings and show an error.</ApiRow>
+  <ApiRow name="onRoleChange" type='(email: string, role: "view" | "comment" | "approve" | "remove") => void'>Called for an individual role change or a revoked invitation.</ApiRow>
   <ApiRow name="className" type='string'>Classes for the root.</ApiRow>
 </ApiTable>

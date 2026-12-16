@@ -1,22 +1,16 @@
 "use client"
 
 import * as React from "react"
-import { FileText as FileTextIcon, Mail as MailIcon } from "honestui/icons"
+import { Check, Mail, PencilLine, RotateCcw, Server, CloudCheck } from "honestui/icons"
+import { DocMark } from "@/registry/default/blocks/components/document-mark"
+import { Slider } from "@/registry/default/ui/slider"
 
 import { cn } from "@/lib/utils"
 import { EXAMPLE_QUESTIONS } from "@/registry/default/marketing/foundation/example-questions"
-import {
-  MarketingContainer,
-  MarketingSection,
-} from "@/registry/default/marketing/foundation/section"
+import { MarketingContainer, MarketingSection } from "@/registry/default/marketing/foundation/section"
 import { SectionHeading } from "@/registry/default/marketing/foundation/section-heading"
 import type { MarketingQuestion } from "@/registry/default/marketing/foundation/types"
-import {
-  CAST,
-  SceneAvatar,
-  SceneChange,
-  SceneStatus,
-} from "@/registry/default/marketing/scenes/parts"
+import { SceneAvatar, SceneStatus } from "@/registry/default/marketing/scenes/parts"
 import { Button } from "@/registry/default/ui/button"
 
 interface FaqOpenGridQuestion extends MarketingQuestion {
@@ -34,61 +28,94 @@ interface FaqOpenGridProps {
   className?: string
 }
 
-/**
- * A piece of the product at the size it really is, with a caption under it
- * that says what to try, then what just happened.
- */
-function Proof({ children, hint }: { children: React.ReactNode; hint: React.ReactNode }) {
+const grounds = {
+  mail: "bg-[#e2eaff] dark:bg-[#182745]",
+  contract: "bg-[#f3ebdd] dark:bg-[#362f26]",
+  storage: "bg-[#dcf1eb] dark:bg-[#183831]",
+  billing: "bg-[#eee7fc] dark:bg-[#2c2344]",
+}
+
+function Proof({
+  children,
+  hint,
+  ground,
+}: {
+  children: React.ReactNode
+  hint: React.ReactNode
+  ground: keyof typeof grounds
+}) {
   return (
-    <div className="flex h-full flex-col">
-      <div className="flex flex-1 flex-col justify-between rounded-(--mkt-radius-frame) border border-(--mkt-line) bg-(--mkt-frame) p-5 text-[0.9375rem] leading-6 tracking-[-0.008em] text-(--mkt-ink) sm:p-6">
+    <div
+      className={cn(
+        "relative isolate flex h-full flex-col items-center justify-center rounded-[23px] px-3 pt-8 pb-4 sm:px-8 sm:pt-10 sm:pb-5",
+        grounds[ground]
+      )}
+    >
+      <div className="relative my-auto w-full max-w-[24rem] rounded-[18px] border border-(--mkt-line) bg-(--mkt-frame) p-4 text-[0.9375rem] leading-5 shadow-[0_2px_4px_-1px_#1626400a,0_12px_22px_-8px_#17274013] sm:p-5">
+        {ground === "mail" && (
+          <>
+            <span
+              aria-hidden="true"
+              className="absolute inset-0 -z-2 -translate-y-1 -rotate-[4deg] rounded-[18px] border border-(--mkt-line) bg-(--mkt-frame)"
+            />
+            <span
+              aria-hidden="true"
+              className="absolute inset-0 -z-1 -translate-y-1 rotate-[2.5deg] rounded-[18px] border border-(--mkt-line) bg-(--mkt-frame)"
+            />
+          </>
+        )}
         {children}
       </div>
-      <p aria-live="polite" className="m-0 mt-3 min-h-10 text-[0.875rem] leading-5 text-(--mkt-ink-soft) [text-wrap:pretty] lg:min-h-5">
+      <p
+        aria-live="polite"
+        className="m-0 mt-5 max-w-full text-center text-[0.875rem] leading-5 text-balance text-[#36414f] dark:text-[#e1e6ee]"
+      >
         {hint}
       </p>
     </div>
   )
 }
 
-/** Proof text one step down, for addresses and counts. */
 const meta = "text-[0.8125rem] leading-5 text-(--mkt-ink-soft)"
-const avatar = "size-8 text-[0.6875rem]"
-const status = "text-[0.875rem] [&_svg]:size-4"
-const control = "h-9 px-3.5 [font-size:0.875rem] pointer-coarse:h-11"
+const control = "min-h-10 rounded-xl px-3.5 text-sm! pointer-coarse:min-h-11"
 
-/** A reviewer approves from the email itself. */
 function EmailProof() {
   const [approved, setApproved] = React.useState(false)
   return (
-    <Proof hint={approved ? "Approved from the email. No account was made." : "Approve as Ines, from her inbox."}>
-      <div className="flex items-center gap-3">
-        <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-(--mkt-line)">
-          <MailIcon aria-hidden="true" className="size-4 text-(--mkt-ink-soft)" strokeWidth={1.5} />
-        </span>
+    <Proof ground="mail" hint={approved ? "Ines approved without an account." : "Approve from Ines’s inbox."}>
+      <div className="flex flex-wrap items-center gap-2.5">
+        <SceneAvatar who="tomas" className="size-9" />
         <span className="min-w-0 flex-1">
-          <span className="block text-pretty [font-weight:500]">Supplier contract needs your approval</span>
-          <span className={cn(meta, "block [overflow-wrap:anywhere]")}>To ines@northwind.co, from Recto</span>
+          <span className="block font-medium">Tomás Aller</span>
+          <span className={cn(meta, "block [overflow-wrap:anywhere]")}>To Ines · via Recto</span>
         </span>
+        <Mail className="size-5 text-(--mkt-ink-soft)" aria-hidden="true" strokeWidth={1.65} />
       </div>
-      <p className="m-0 mt-3 text-(--mkt-ink-soft)">
-        Tomás sent you version 3. Read the two pages, then approve here.
+      <p className="m-0 my-4 text-pretty leading-snug">
+        Ines, can you sign off on the new supplier terms by Friday?
       </p>
-      <div className="mt-4 flex min-h-11 items-center justify-between gap-3 border-t border-(--mkt-line) pt-4">
-        {approved ? (
-          <span key="done" className="mkt-swap flex items-center gap-2.5">
-            <SceneAvatar who="ines" className={avatar} />
-            <SceneStatus status="approved" label="Approved by Ines" className={status} />
+      <div className="flex flex-wrap items-center justify-between gap-3 border-t border-(--mkt-line) pt-4">
+        <span className="flex items-center gap-2.5">
+          <DocMark kind="PDF" signed={approved} />
+          <span>
+            <span className="block text-sm font-medium">Supplier terms</span>
+            {approved ? (
+              <SceneStatus status="approved" label="Approved" />
+            ) : (
+              <span className={meta}>v3 · 2 pages</span>
+            )}
           </span>
-        ) : (
-          <span />
-        )}
+        </span>
         <Button
-          variant={approved ? "outline" : "default"}
-          aria-pressed={approved}
-          onClick={() => setApproved((value) => !value)}
+          variant={approved ? "outline" : "accent"}
+          onClick={() => setApproved(!approved)}
           className={control}
         >
+          {approved ? (
+            <RotateCcw aria-hidden="true" strokeWidth={1.75} />
+          ) : (
+            <Check aria-hidden="true" strokeWidth={2} />
+          )}
           {approved ? "Undo" : "Approve"}
         </Button>
       </div>
@@ -96,46 +123,52 @@ function EmailProof() {
   )
 }
 
-/** An edit after approval starts a new version and asks again. */
 function VersionProof() {
   const [edited, setEdited] = React.useState(false)
-  const people = ["ines", "tomas"] as const
   return (
-    <Proof hint={edited ? "Version 4 went back to both, showing only the change." : "Change the payment terms."}>
-      <div className="flex items-center gap-3">
-        <FileTextIcon aria-hidden="true" className="size-4.5 shrink-0 text-(--mkt-ink-soft)" strokeWidth={1.5} />
-        <span className="min-w-0 flex-1 truncate [font-weight:500]">Supplier contract</span>
-        <span
-          key={edited ? "v4" : "v3"}
-          className="mkt-swap rounded-(--hui-radius-1) bg-(--mkt-line) px-2 text-[0.8125rem] leading-6 tabular-nums text-(--mkt-ink-soft)"
-        >
+    <Proof ground="contract" hint={edited ? "Both reviewers received the edit." : "Change the payment terms."}>
+      <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
+        <span className="inline-flex items-center gap-2 font-medium">
+          <DocMark kind="MSA" className="h-7 w-6" />
+          Supplier terms
+        </span>
+        <span className="rounded-md bg-(--mkt-wash) px-2 py-1 text-[0.8125rem] tabular-nums">
           Version {edited ? 4 : 3}
         </span>
       </div>
-      {/* Room for the change to wrap on narrow cards, so editing never moves the page. */}
-      <p className="m-0 mt-3 min-h-12 text-(--mkt-ink-soft) lg:min-h-0">
-        4.2 Invoices are paid within{" "}
-        {edited ? <SceneChange from="30 days" to="45 days" /> : <span className="text-(--mkt-ink)">30 days</span>}.
+      <p
+        className="m-0 my-4 min-h-[3.25rem] text-[1.1875rem] leading-snug tracking-[-0.018em] text-pretty"
+      >
+        <span className="me-2 text-base text-(--mkt-ink-soft)">4.2</span>Invoices are payable within{" "}
+        {edited ? <del className="text-[#ac3327] decoration-1 dark:text-[#ffa69b]">30 days</del> : "30 days"}
+        {edited && (
+          <>
+            {" "}
+            <ins className="rounded-md bg-[#dbf6e9] px-1 text-[#136446] no-underline dark:bg-[#144033] dark:text-[#a4f3cd]">
+              45 days
+            </ins>
+          </>
+        )}
+        .
       </p>
-      <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-(--mkt-line) pt-4">
-        <ul className="m-0 flex list-none flex-col gap-2 p-0">
-          {people.map((who) => (
-            <li key={who} className="flex items-center gap-2.5">
-              <SceneAvatar who={who} className="size-7 text-[0.625rem]" />
-              <SceneStatus
-                status={edited ? "waiting" : "approved"}
-                label={edited ? `${CAST[who].name.split(" ")[0]}, asked again` : `${CAST[who].name.split(" ")[0]} approved`}
-                className={status}
-              />
-            </li>
-          ))}
-        </ul>
-        <Button
-          variant="outline"
-          aria-pressed={edited}
-          onClick={() => setEdited((value) => !value)}
-          className={control}
-        >
+      <div className="flex flex-wrap items-center justify-between gap-3 border-t border-(--mkt-line) pt-4">
+        <span className="flex flex-wrap items-center gap-2.5">
+          <span className="flex -space-x-2">
+            <SceneAvatar who="ines" className="size-7 ring-2 ring-(--mkt-frame)" />
+            <SceneAvatar who="tomas" className="size-7 ring-2 ring-(--mkt-frame)" />
+          </span>
+          <SceneStatus
+            status={edited ? "waiting" : "approved"}
+            label={edited ? "2 to review" : "2 approved"}
+            className="text-sm"
+          />
+        </span>
+        <Button variant="outline" className={control} onClick={() => setEdited(!edited)}>
+          {edited ? (
+            <RotateCcw aria-hidden="true" strokeWidth={1.75} />
+          ) : (
+            <PencilLine aria-hidden="true" strokeWidth={1.75} />
+          )}
           {edited ? "Undo edit" : "Edit 4.2"}
         </Button>
       </div>
@@ -148,19 +181,45 @@ const REGIONS = [
   { id: "us", label: "Virginia", code: "us-east", zone: "United States" },
 ] as const
 
-/** The region is a choice, and backups follow it. */
+/** Schematic of the North Atlantic with a marker for the active region. */
+function Atlantic({ europe }: { europe: boolean }) {
+  const dots = React.useId().replace(/[^a-z0-9]/gi, "")
+  return (
+    <svg aria-hidden="true" viewBox="0 0 390 116" className="my-2 w-full text-[#008964] dark:text-[#82e9c6]">
+      <defs>
+        <pattern id={dots} patternUnits="userSpaceOnUse" width="5" height="5">
+          <circle cx="2" cy="2" r="1.6" fill="currentColor" />
+        </pattern>
+      </defs>
+      <path
+        fill={`url(#${dots})`}
+        opacity=".52"
+        d="M0 0h64l-7 17 16 8 4-16 13 1 1 11 8 7 19 6-14 8-18-1-10 9 17-3-6 10-12-2-15 11-10 14-7 4 7 7-20 14 3 11H0Z M115 0h67l-3 11-20 7-13 11-16-7-8-20Z M201 3l24 1-4 10-10 2-7-7ZM279 14l12 1 8 14-4 5 7 9-16 1 1-10-8-10-3 11-13 2 1-11 9-5ZM319 0h71v64l-20-2-7 6 27 8v40H244l13-23 20-7 7-13 32-3 21 13 27 6-6-10-12-5-8-14-12-6-4 13-17-16-8 21-27 3 3-17 14-1-3-9 20-5 14-16 13-8-5 15 11-18 12-3-9-8-8 12-12 3-1 14-17-4 4-13Z"
+      />
+      <g transform={europe ? "translate(312 41)" : "translate(51 77)"}>
+        <circle r="19" fill="currentColor" opacity=".17" />
+        <circle r="11" fill="currentColor" opacity=".3" />
+        <circle r="6" fill="currentColor" stroke="var(--mkt-frame)" strokeWidth="2.5" />
+      </g>
+    </svg>
+  )
+}
+
 function RegionProof() {
   const name = React.useId()
   const [region, setRegion] = React.useState<(typeof REGIONS)[number]["id"]>("eu")
   const chosen = REGIONS.find((item) => item.id === region) ?? REGIONS[0]
   return (
-    <Proof hint={`Pick where the workspace lives. Backups stay in ${chosen.zone}.`}>
-      <fieldset className="m-0 grid min-w-0 grid-cols-2 gap-1 rounded-(--mkt-radius-control) border-0 bg-(--mkt-line) p-1">
+    <Proof
+      ground="storage"
+      hint={`Backups stay in ${chosen.zone === "Europe" ? "Europe" : "the United States"}.`}
+    >
+      <fieldset className="m-0 grid min-w-0 grid-cols-2 gap-1 rounded-[14px] border-0 bg-(--mkt-wash) p-1">
         <legend className="sr-only">Data region</legend>
         {REGIONS.map((item) => (
           <label
             key={item.id}
-            className="relative flex h-9 cursor-pointer items-center justify-center rounded-(--hui-radius-1) text-(--mkt-ink-soft) [font-weight:500] has-checked:bg-(--mkt-frame) has-checked:text-(--mkt-ink) has-focus-visible:[outline:var(--hui-focus-ring)] hover:text-(--mkt-ink) motion-safe:transition-[color,background-color] motion-safe:duration-200 motion-safe:ease-(--mkt-ease) pointer-coarse:h-11"
+            className="relative flex min-h-10 cursor-pointer items-center justify-center rounded-[11px] text-sm font-medium text-(--mkt-ink-soft) has-checked:bg-(--mkt-frame) has-checked:text-(--mkt-ink) has-checked:shadow-sm has-focus-visible:[outline:var(--hui-focus-ring)]"
           >
             <input
               type="radio"
@@ -174,79 +233,83 @@ function RegionProof() {
           </label>
         ))}
       </fieldset>
-      <dl key={region} className="mkt-swap m-0 mt-4 grid grid-cols-[auto_1fr] gap-x-4 gap-y-2">
-        {[
-          ["Documents", `${chosen.code}-1`],
-          ["Backups", `${chosen.code}-2`],
-        ].map(([label, value]) => (
-          <React.Fragment key={label}>
-            <dt className="text-(--mkt-ink-soft)">{label}</dt>
-            <dd className="m-0 text-end tabular-nums">{value}</dd>
-          </React.Fragment>
+      <Atlantic europe={chosen.id === "eu"} />
+      <dl key={region} className="mkt-swap m-0 flex flex-wrap justify-between gap-3 text-sm">
+        {["Documents", "Backups"].map((name, index) => (
+          <div key={name}>
+            <dt className="mb-0.5 flex items-center gap-1.5 text-(--mkt-ink-soft)">
+              {index === 0 ? (
+                <Server aria-hidden="true" className="size-4" strokeWidth={1.7} />
+              ) : (
+                <CloudCheck aria-hidden="true" className="size-4" strokeWidth={1.7} />
+              )}
+              {name}
+            </dt>
+            <dd className="m-0 font-medium tabular-nums">
+              {chosen.code}-{index + 1}
+            </dd>
+          </div>
         ))}
       </dl>
     </Proof>
   )
 }
 
-const JOIN_DAYS = [1, 10, 20, 28]
 const SEAT = 15
 const MONTH_DAYS = 30
 
-/** A person who joins on the 20th pays for the days left. */
 function ProrateProof() {
-  const name = React.useId()
   const [day, setDay] = React.useState(20)
   const days = MONTH_DAYS - day + 1
   const charge = (SEAT * days) / MONTH_DAYS
   return (
-    <Proof hint="Change the day Priya joins.">
-      <div className="flex items-center gap-3">
-        <SceneAvatar who="priya" className={avatar} />
-        <span className="min-w-0 flex-1 truncate">
-          <span className="[font-weight:500]">Priya joins</span>
-          <span className={meta}>, $15 a seat each month</span>
-        </span>
+    <Proof ground="billing" hint="Move the slider to change Priya’s start date.">
+      <div className="flex flex-wrap items-center gap-3">
+        <SceneAvatar who="priya" className="size-10" />
+        <div>
+          <p className="m-0 font-medium tabular-nums">Priya joins Nov {day}</p>
+          <p className={cn("m-0", meta)}>${SEAT} per seat each month</p>
+        </div>
       </div>
-      <fieldset className="m-0 mt-4 grid min-w-0 grid-cols-4 gap-1.5 border-0 p-0">
-        <legend className="sr-only">Day Priya joins</legend>
-        {JOIN_DAYS.map((value) => (
-          <label
-            key={value}
-            className="relative flex h-9 cursor-pointer items-center justify-center rounded-(--mkt-radius-control) text-(--mkt-ink-soft) tabular-nums [font-weight:500] shadow-[inset_0_0_0_1px_var(--mkt-line-strong)] has-checked:bg-(--mkt-ink) has-checked:text-(--mkt-paper) has-checked:shadow-none has-focus-visible:[outline:var(--hui-focus-ring)] hover:text-(--mkt-ink) hover:bg-(--mkt-line) has-checked:hover:bg-(--mkt-ink) has-checked:hover:text-(--mkt-paper) motion-safe:transition-colors motion-safe:duration-150 motion-safe:ease-(--mkt-ease) pointer-coarse:h-11"
-          >
-            <input
-              type="radio"
-              name={name}
-              value={value}
-              checked={day === value}
-              onChange={() => setDay(value)}
-              className="absolute inset-0 m-0 cursor-pointer appearance-none opacity-0"
-            />
-            {`Nov ${value}`}
-          </label>
+      <div aria-hidden="true" className="mt-5 flex h-10 gap-0.5 sm:gap-1">
+        {Array.from({ length: MONTH_DAYS }, (_, index) => (
+          <span
+            key={index}
+            className={cn(
+              "flex-1 rounded-xs motion-safe:transition-colors",
+              index < day - 1 ? "bg-(--mkt-line)" : "bg-[#8254f7] dark:bg-[#af92ff]"
+            )}
+          />
         ))}
-      </fieldset>
-      <div aria-hidden="true" className="mt-4 flex h-1.5 overflow-hidden rounded-full bg-(--mkt-line)">
-        <span
-          className="ms-auto block h-full rounded-full bg-(--mkt-accent) motion-safe:transition-[width] motion-safe:duration-500 motion-safe:ease-(--mkt-ease)"
-          style={{ width: `${(days / MONTH_DAYS) * 100}%` }}
-        />
       </div>
-      <p aria-live="polite" className="m-0 mt-3 flex items-baseline justify-between gap-3">
-        <span className={cn(meta, "tabular-nums")}>
+      <Slider
+        className="mx-auto mt-0.5 w-[calc(100%-1rem)] [--fee:#8254f7] dark:[--fee:#af92ff] [&_[data-slot=slider-control]]:h-10! [&_[data-slot=slider-track]]:bg-(--fee) [&_[data-slot=slider-indicator]]:bg-(--mkt-wash) [&_[data-slot=slider-thumb-visual]]:border-2 [&_[data-slot=slider-thumb-visual]]:border-(--fee)"
+        min={1}
+        max={MONTH_DAYS}
+        value={day}
+        step={1}
+        onValueChange={(next) => setDay(Array.isArray(next) ? next[0] : next)}
+        getAriaLabel={() => "Day Priya joins"}
+        getAriaValueText={() =>
+          `November ${day}, ${days} ${days === 1 ? "day" : "days"} at $${charge.toFixed(2)} total`
+        }
+      />
+      <p className="m-0 flex flex-wrap items-center justify-between gap-2 tabular-nums">
+        <span className="text-sm text-(--mkt-ink-soft)">
           {days} of {MONTH_DAYS} days
         </span>
-        <span className="tabular-nums">
-          <span className="text-[1.25rem] tracking-[-0.02em] [font-weight:500]">${charge.toFixed(2)}</span>
-          <span className={meta}> this month</span>
-        </span>
+        <span className="text-2xl font-medium tracking-[-0.03em]">${charge.toFixed(2)}</span>
       </p>
     </Proof>
   )
 }
 
-const PROOFS = [<EmailProof key="email" />, <VersionProof key="version" />, <RegionProof key="region" />, <ProrateProof key="prorate" />]
+const PROOFS = [
+  <EmailProof key="email" />,
+  <VersionProof key="version" />,
+  <RegionProof key="region" />,
+  <ProrateProof key="prorate" />,
+]
 
 const DEFAULT_QUESTIONS: FaqOpenGridQuestion[] = EXAMPLE_QUESTIONS.filter((_, index) => index !== 2)
   .slice(0, 4)
@@ -257,8 +320,8 @@ const DEFAULT_QUESTIONS: FaqOpenGridQuestion[] = EXAMPLE_QUESTIONS.filter((_, in
  * try what the answer says. For a few questions that all deserve reading.
  */
 export function FaqOpenGrid({
-  title = "What people check first.",
-  description = "Each answer comes with the part of Recto it describes. Try them.",
+  title = "How it works in practice.",
+  description = "Sign off from an inbox, edit a clause, pick a region or price a new seat.",
   questions = DEFAULT_QUESTIONS,
   id,
   className,
@@ -270,20 +333,22 @@ export function FaqOpenGrid({
     <MarketingSection aria-labelledby={titleId} id={id} className={className}>
       <MarketingContainer>
         <SectionHeading align="split" titleId={titleId} title={title} description={description} />
-        <dl className="m-0 mt-(--mkt-head-gap) grid grid-cols-1 gap-x-[clamp(2rem,1rem+5vw,6rem)] gap-y-14 md:grid-cols-2 md:gap-y-16">
+        <dl className="m-0 mt-(--mkt-head-gap) grid grid-cols-1 gap-x-8 gap-y-10 md:grid-cols-2 md:gap-y-14 lg:gap-x-12">
           {questions.map((item) => (
             <div
               key={item.question}
               className={cn(
-                "grid grid-cols-1 content-start border-t border-(--mkt-line-strong) pt-6",
-                withProofs && "md:row-span-3 md:grid-rows-subgrid md:gap-y-0"
+                "grid min-w-0 grid-cols-1 content-start",
+                withProofs
+                  ? "md:row-span-3 md:grid-rows-subgrid md:gap-y-0"
+                  : "border-t border-(--mkt-line) pt-6"
               )}
             >
-              <dt className="mkt-title text-(--mkt-ink)">{item.question}</dt>
-              <dd className="mkt-body m-0 mt-2.5 max-w-[34rem] [&_a]:underline [&_a]:underline-offset-4 [&_p+p]:mt-3 [&_p]:m-0">
+              <dt className="mkt-title text-balance text-(--mkt-ink)">{item.question}</dt>
+              <dd className="mkt-body m-0 mt-2.5 max-w-[34rem] text-pretty [&_a]:underline [&_a]:underline-offset-4 [&_p+p]:mt-3 [&_p]:m-0">
                 {item.answer}
               </dd>
-              {withProofs && <dd className="m-0 mt-7">{item.proof}</dd>}
+              {item.proof && <dd className="m-0 mt-6">{item.proof}</dd>}
             </div>
           ))}
         </dl>

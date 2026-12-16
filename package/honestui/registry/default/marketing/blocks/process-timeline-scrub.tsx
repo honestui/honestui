@@ -5,14 +5,15 @@ import { Button } from "@/registry/default/ui/button"
 import { ChevronLeft, ChevronRight, Check as CheckIcon } from "honestui/icons"
 
 import { cn } from "@/lib/utils"
-import {
-  MarketingContainer,
-  MarketingSection,
-} from "@/registry/default/marketing/foundation/section"
+import { MarketingContainer, MarketingSection } from "@/registry/default/marketing/foundation/section"
+import { ThemedImage } from "@/registry/default/marketing/foundation/media-frame"
+import type { MarketingImage } from "@/registry/default/marketing/foundation/types"
 import { SectionHeading } from "@/registry/default/marketing/foundation/section-heading"
 
 interface TimelineStage {
   name: string
+  /** Photograph or work sample for this stage. */
+  image?: MarketingImage
   /** Whole weeks. Segments are drawn in proportion. */
   weeks: number
   /** One sentence on what happens. */
@@ -40,6 +41,7 @@ interface ProcessTimelineScrubProps {
 const DEFAULT_STAGES: TimelineStage[] = [
   {
     name: "Listen",
+    image: { src: "/marketing/courtyard.webp", alt: "An open courtyard and stair seen on a site walk." },
     weeks: 2,
     summary: "We walk the building with the people who work in it, before we draw anything.",
     deliverables: ["A two-page brief we both sign", "Notes and photos from the site walks"],
@@ -47,20 +49,23 @@ const DEFAULT_STAGES: TimelineStage[] = [
   },
   {
     name: "Name & identity",
+    image: { src: "/marketing/casa.webp", alt: "The new Casa da Vila wordmark on the guest guide." },
     weeks: 4,
-    summary: "A name if you need one, then the mark, the type and the colours that carry it.",
+    summary: "We test the name and visual identity on real objects, from key cards to a visitor’s map.",
     deliverables: ["A name, checked and cleared", "Wordmark, type and colour", "Ten first applications"],
     people: "Our naming lead and two designers, with you every Thursday.",
   },
   {
     name: "Signs & site",
+    image: { src: "/marketing/museum.webp", alt: "The entrance marked in vermilion under the canopy." },
     weeks: 6,
-    summary: "The sign family and where every sign goes, and the website designed alongside it.",
+    summary: "We design the signs, map their locations and build the first version of the website.",
     deliverables: ["Sign family and placement plan", "Website design and copy", "A printed sample wall"],
     people: "Three designers and a writer, with your facilities and front-of-house teams.",
   },
   {
     name: "Build",
+    image: { src: "/marketing/arcade.webp", alt: "The arcade ready for installation." },
     weeks: 8,
     summary: "The site is built and the signs are made, fitted and checked on the walls.",
     deliverables: ["A website your team can edit", "Signs made and fitted", "Print, ready to reorder"],
@@ -68,6 +73,11 @@ const DEFAULT_STAGES: TimelineStage[] = [
   },
   {
     name: "Opening",
+    image: {
+      src: "/marketing/hotel.webp",
+      alt: "The hotel’s first guests arriving at dusk.",
+      position: "65% 50%",
+    },
     weeks: 2,
     summary: "We open the finished place with your staff, then fix what the first week shows.",
     deliverables: ["A walk-through with staff", "Fixes from the first week", "A guide for whoever comes next"],
@@ -81,8 +91,8 @@ const DEFAULT_STAGES: TimelineStage[] = [
  * the deliverables below tick off as the weeks pass.
  */
 export function ProcessTimelineScrub({
-  title = "How a project runs.",
-  description = "About five months from the first site walk to the open day. Drag through it to see what happens when, and who is in the room.",
+  title = "From brief to opening.",
+  description = "Explore a 22-week project. Drag the marker to see who’s involved and what’s ready each week.",
   stages: supplied = DEFAULT_STAGES,
   defaultWeek = 5,
   footnote,
@@ -95,7 +105,13 @@ export function ProcessTimelineScrub({
 }
 
 function Timeline({
-  title, description, stages, defaultWeek, footnote, id, className,
+  title,
+  description,
+  stages,
+  defaultWeek,
+  footnote,
+  id,
+  className,
 }: ProcessTimelineScrubProps & { stages: TimelineStage[]; defaultWeek: number }) {
   const titleId = React.useId()
   const detailId = React.useId()
@@ -161,29 +177,52 @@ function Timeline({
   }
 
   return (
-    <MarketingSection aria-labelledby={titleId} id={id} className={className}>
+    <MarketingSection
+      aria-labelledby={titleId}
+      id={id}
+      className={cn(
+        "[--mkt-accent:#bd3817] [--mkt-accent-ink:#8e2c15] [--mkt-accent-wash:#ffe7db]",
+        "dark:[--mkt-accent:#d04927] dark:[--mkt-accent-ink:#ffc3b1] dark:[--mkt-accent-wash:#482419]",
+        className
+      )}
+    >
       <MarketingContainer>
         <SectionHeading
           titleId={titleId}
           title={title}
           description={description}
-          className="[&_.mkt-lead]:max-w-[40rem] [&_.mkt-lead]:[text-wrap:pretty]"
+          align="split"
+          className="[&_.mkt-heading]:text-[clamp(2.875rem,5vw,4.75rem)] [&_.mkt-heading]:leading-[1.035] [&_.mkt-heading]:tracking-[-0.033em]"
         />
 
         <div className="mt-(--mkt-head-gap)">
-          <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
-            <span className="mkt-meta tabular-nums text-(--mkt-ink-soft)">
+          <div className="mb-2 flex flex-wrap items-center justify-between gap-3">
+            <span className="text-[0.9375rem] text-(--mkt-ink) tabular-nums [font-weight:550]">
               Stage {active + 1} of {stages.length}
             </span>
             <div className="flex gap-2">
-              <Button type="button" variant="outline" size="icon" className="rounded-full"
-                aria-label="Previous stage" aria-controls={detailId} disabled={active === 0}
-                onClick={() => setWeek(starts[active - 1]!)}>
+              <Button
+                type="button"
+                variant="outline"
+                size="icon"
+                className="rounded-full [&_svg]:[stroke-width:1.7]"
+                aria-label="Previous stage"
+                aria-controls={detailId}
+                disabled={active === 0}
+                onClick={() => setWeek(starts[active - 1]!)}
+              >
                 <ChevronLeft className="rtl:rotate-180" aria-hidden="true" />
               </Button>
-              <Button type="button" variant="outline" size="icon" className="rounded-full"
-                aria-label="Next stage" aria-controls={detailId} disabled={active === stages.length - 1}
-                onClick={() => setWeek(starts[active + 1]!)}>
+              <Button
+                type="button"
+                variant="outline"
+                size="icon"
+                className="rounded-full [&_svg]:[stroke-width:1.7]"
+                aria-label="Next stage"
+                aria-controls={detailId}
+                disabled={active === stages.length - 1}
+                onClick={() => setWeek(starts[active + 1]!)}
+              >
                 <ChevronRight className="rtl:rotate-180" aria-hidden="true" />
               </Button>
             </div>
@@ -215,7 +254,8 @@ function Timeline({
                 // Page keys move a whole stage.
                 if (event.key === "PageDown" || event.key === "PageUp") {
                   event.preventDefault()
-                  const next = event.key === "PageDown" ? active + 1 : week > starts[active]! ? active : active - 1
+                  const next =
+                    event.key === "PageDown" ? active + 1 : week > starts[active]! ? active : active - 1
                   if (next >= 0 && next < stages.length) setWeek(starts[next]!)
                   else if (next < 0) setWeek(0)
                 }
@@ -241,7 +281,7 @@ function Timeline({
                     key={item.name}
                     style={{ flexGrow: item.weeks, flexBasis: 0 }}
                     className={cn(
-                      "relative h-14 min-w-0 overflow-hidden rounded-(--mkt-radius-control) lg:h-[5.5rem]",
+                      "relative h-14 min-w-0 overflow-hidden rounded-md lg:h-[5rem]",
                       "motion-safe:transition-colors motion-safe:duration-200 motion-safe:ease-(--mkt-ease)",
                       on
                         ? "bg-(--mkt-accent-wash)"
@@ -259,7 +299,7 @@ function Timeline({
                     {/* A one-week stage is narrow, so its label may wrap. */}
                     <span
                       ref={on ? labelRef : undefined}
-                      className="absolute start-2.5 top-3 hidden max-w-[calc(100%-1.25rem)] flex-col gap-0.5 [overflow-wrap:break-word] lg:flex motion-safe:transition-[translate] motion-safe:duration-200 motion-safe:ease-(--mkt-ease)"
+                      className="absolute start-2.5 top-3 hidden max-w-[calc(100%-1.25rem)] flex-col gap-0.5 [overflow-wrap:anywhere] lg:flex motion-safe:transition-[translate] motion-safe:duration-200 motion-safe:ease-(--mkt-ease)"
                       style={on && nudge ? { translate: `${nudge}px 0` } : undefined}
                     >
                       <span
@@ -309,7 +349,10 @@ function Timeline({
                 .map((i) => (
                   <span
                     key={i}
-                    className={cn("absolute -translate-x-1/2 rtl:translate-x-1/2", i % (8 * stride) !== 0 && "max-sm:hidden")}
+                    className={cn(
+                      "absolute -translate-x-1/2 rtl:translate-x-1/2",
+                      i % (8 * stride) !== 0 && "max-sm:hidden"
+                    )}
                     style={{ insetInlineStart: `${pos(i)}%` }}
                   >
                     {i + 1}
@@ -371,10 +414,15 @@ function Timeline({
           <div
             id={detailId}
             aria-live="polite"
-            className="mt-[clamp(2.5rem,1.75rem+2.5vw,4rem)] grid gap-x-(--mkt-column-gap) gap-y-10 lg:grid-cols-12"
+            className="mt-8 grid items-center gap-x-8 gap-y-6 lg:grid-cols-12"
           >
+            {stage.image && (
+              <div className="relative aspect-[16/9] overflow-hidden rounded-md bg-(--mkt-wash) lg:col-span-3 lg:aspect-[5/6]">
+                <ThemedImage key={stage.name} image={stage.image} className="mkt-swap" />
+              </div>
+            )}
             {/* Every stage sits in one cell, so the column is as tall as the longest. */}
-            <div className="grid lg:col-span-5">
+            <div className={cn("grid", stage.image ? "lg:col-span-4" : "lg:col-span-6")}>
               {stages.map((item, index) => {
                 const shown = index === active
                 const from = starts[index]! + 1
@@ -384,24 +432,43 @@ function Timeline({
                     aria-hidden={!shown || undefined}
                     className={cn("[grid-area:1/1]", !shown && "invisible")}
                   >
-                    <h3 className={cn("mkt-heading m-0 text-(--mkt-ink)", shown && "mkt-swap")}>{item.name}</h3>
-                    <p className="mkt-lead mt-2 tabular-nums">{range(from, from + item.weeks - 1)}</p>
-                    <p className="mkt-body mt-5 max-w-[32rem]">{item.summary}</p>
-                    <p className="mkt-meta mt-7 [font-weight:500] text-(--mkt-ink)">Who&apos;s in the room</p>
+                    <h3
+                      className={cn(
+                        "mkt-heading m-0 text-[clamp(1.75rem,2.5vw,2.125rem)] tracking-[-0.02em] text-(--mkt-ink)",
+                        shown && "mkt-swap"
+                      )}
+                    >
+                      {item.name}
+                    </h3>
+                    <p className="mkt-meta mt-2 text-(--mkt-accent-ink) tabular-nums [font-weight:550]">
+                      {range(from, from + item.weeks - 1)}
+                    </p>
+                    <p className="mkt-body mt-4 max-w-[32rem]">{item.summary}</p>
+                    <p className="mkt-meta mt-5 text-(--mkt-ink) [font-weight:550]">Project team</p>
                     <p className="mkt-body mt-1.5 max-w-[32rem]">{item.people}</p>
                   </div>
                 )
               })}
             </div>
 
-            <div className="lg:col-span-6 lg:col-start-7">
+            <div
+              className={cn(
+                "rounded-(--mkt-radius-frame) bg-(--mkt-wash) p-4 sm:p-6",
+                stage.image ? "lg:col-span-5" : "lg:col-span-6"
+              )}
+            >
               <div className="mkt-meta flex flex-wrap items-center justify-between gap-2">
-                <p className="m-0 [font-weight:500] text-(--mkt-ink)">What you get</p>
+                <p className="m-0 [font-weight:500] text-(--mkt-ink)">Deliverables</p>
                 {stage.deliverables.length > 0 && (
                   <span className="inline-flex items-center gap-2 text-(--mkt-ink-soft) tabular-nums">
-                    <span aria-hidden="true" className="h-1.5 w-16 overflow-hidden rounded-full bg-(--mkt-line)">
-                      <span className="block h-full rounded-full bg-(--mkt-accent) motion-safe:transition-[width]"
-                        style={{ width: `${100 * ready / stage.deliverables.length}%` }} />
+                    <span
+                      aria-hidden="true"
+                      className="h-1.5 w-16 overflow-hidden rounded-full bg-(--mkt-line)"
+                    >
+                      <span
+                        className="block h-full rounded-full bg-(--mkt-accent) motion-safe:transition-[width]"
+                        style={{ width: `${(100 * ready) / stage.deliverables.length}%` }}
+                      />
                     </span>
                     {ready} of {stage.deliverables.length} ready
                   </span>
@@ -418,7 +485,7 @@ function Timeline({
                   return (
                     <li
                       key={item}
-                      className="mkt-swap flex items-center gap-3.5 border-t border-(--mkt-line) py-3.5 first:border-t-0"
+                      className="mkt-swap flex items-center gap-2.5 border-t border-(--mkt-line) py-3.5 first:border-t-0"
                       style={{ animationDelay: `${i * 50}ms` }}
                     >
                       <span
@@ -440,14 +507,14 @@ function Timeline({
                       </span>
                       <span
                         className={cn(
-                          "min-w-0 flex-1 text-[1rem] leading-6 motion-safe:transition-colors motion-safe:duration-200 motion-safe:ease-(--mkt-ease)",
+                          "min-w-0 flex-1 text-[0.9375rem] leading-6 [overflow-wrap:anywhere] motion-safe:transition-colors motion-safe:duration-200 motion-safe:ease-(--mkt-ease)",
                           done ? "text-(--mkt-ink)" : "text-(--mkt-ink-soft)"
                         )}
                       >
                         {item}
                         <span className="sr-only">{done ? ", ready" : `, due week ${when}`}</span>
                       </span>
-                      <span aria-hidden="true" className="mkt-meta shrink-0 tabular-nums">
+                      <span aria-hidden="true" className="mkt-meta shrink-0 text-xs tabular-nums">
                         {done ? "Ready" : `Week ${when}`}
                       </span>
                     </li>

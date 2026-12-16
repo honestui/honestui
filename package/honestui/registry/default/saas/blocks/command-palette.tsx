@@ -5,7 +5,6 @@ import {
   ArrowRight as ArrowRightIcon,
   Bell as BellIcon,
   Check as CheckIcon,
-  CircleCheck as CircleCheckIcon,
   CircleDot as CircleDotIcon,
   FileText as FileTextIcon,
   Inbox as InboxIcon,
@@ -18,6 +17,9 @@ import {
   X as XIcon,
 } from "honestui/icons"
 
+import { BlockPortrait } from "@/registry/default/blocks/components/block-portrait"
+import { RectoMark } from "@/registry/default/blocks/components/recto-mark"
+import { DocMark } from "@/registry/default/blocks/components/document-mark"
 import { cn } from "@/lib/utils"
 import { Avatar, AvatarFallback } from "@/registry/default/ui/avatar"
 import { Button } from "@/registry/default/ui/button"
@@ -62,7 +64,18 @@ interface PaletteDocument {
   note?: string
 }
 
-type AvatarColor = "neutral" | "indigo" | "orange" | "mint" | "sky" | "cyan" | "iris" | "purple" | "pink" | "gold" | "grass"
+type AvatarColor =
+  | "neutral"
+  | "indigo"
+  | "orange"
+  | "mint"
+  | "sky"
+  | "cyan"
+  | "iris"
+  | "purple"
+  | "pink"
+  | "gold"
+  | "grass"
 
 interface PalettePerson {
   name: string
@@ -88,95 +101,156 @@ const PEOPLE: PalettePerson[] = [
 
 const DOCUMENTS: PaletteDocument[] = [
   {
-    id: "tidewater", name: "Tidewater renewal 2027", kind: "RNW", stage: "In review", owner: "Tomás Aller",
+    id: "tidewater",
+    name: "Tidewater renewal 2027",
+    kind: "RNW",
+    stage: "In review",
+    owner: "Tomás Aller",
     approvals: [
       { name: "Tomás Aller", state: "approved", since: "2026-12-03" },
       { name: "Ines Duarte", state: "waiting", since: "2026-12-04" },
     ],
-    updated: "2026-12-04", due: "2026-12-09", pages: 9,
+    updated: "2026-12-04",
+    due: "2026-12-09",
+    pages: 9,
   },
   {
-    id: "alder", name: "Alder & Co lease", kind: "LSE", stage: "In review", owner: "Jonas Weck",
+    id: "alder",
+    name: "Alder & Co lease",
+    kind: "LSE",
+    stage: "In review",
+    owner: "Jonas Weck",
     approvals: [
       { name: "Tomás Aller", state: "approved", since: "2026-11-27" },
       { name: "Ines Duarte", state: "waiting", since: "2026-11-30" },
     ],
-    updated: "2026-11-30", due: "2026-12-02", pages: 32,
+    updated: "2026-11-30",
+    due: "2026-12-02",
+    pages: 32,
   },
   {
-    id: "pricing", name: "Q4 pricing policy", kind: "POL", stage: "In review", owner: "Tomás Aller",
+    id: "pricing",
+    name: "Q4 pricing policy",
+    kind: "POL",
+    stage: "In review",
+    owner: "Tomás Aller",
     approvals: [
       { name: "Sam Okafor", state: "approved", since: "2026-12-01" },
       { name: "Ines Duarte", state: "waiting", since: "2026-12-02" },
       { name: "Mara Osei", state: "queued" },
     ],
-    updated: "2026-12-02", due: "2026-12-15", pages: 5,
+    updated: "2026-12-02",
+    due: "2026-12-15",
+    pages: 5,
   },
   {
-    id: "msa", name: "Harrow MSA v4", kind: "MSA", stage: "In review", owner: "Ines Duarte",
+    id: "msa",
+    name: "Harrow MSA v4",
+    kind: "MSA",
+    stage: "In review",
+    owner: "Ines Duarte",
     approvals: [
       { name: "Lena Fischer", state: "approved", since: "2026-12-01" },
       { name: "Tomás Aller", state: "waiting", since: "2026-12-03" },
       { name: "Sam Okafor", state: "queued" },
     ],
-    updated: "2026-12-07", due: "2026-12-11", pages: 18,
+    updated: "2026-12-07",
+    due: "2026-12-11",
+    pages: 18,
   },
   {
-    id: "kiln", name: "Kiln data processing addendum", kind: "DPA", stage: "Changes requested", owner: "Lena Fischer",
+    id: "kiln",
+    name: "Kiln data processing addendum",
+    kind: "DPA",
+    stage: "Changes requested",
+    owner: "Lena Fischer",
     approvals: [
       { name: "Priya Nair", state: "approved", since: "2026-11-30" },
       { name: "Lena Fischer", state: "changes", since: "2026-12-04" },
     ],
-    updated: "2026-12-04", due: "2026-12-04", pages: 6, note: "Lena asked for changes to clause 7",
+    updated: "2026-12-04",
+    due: "2026-12-04",
+    pages: 6,
+    note: "Lena asked for changes to clause 7",
   },
   {
-    id: "sundial", name: "Sundial security review", kind: "SEC", stage: "Changes requested", owner: "Jonas Weck",
+    id: "sundial",
+    name: "Sundial security review",
+    kind: "SEC",
+    stage: "Changes requested",
+    owner: "Jonas Weck",
     approvals: [
       { name: "Lena Fischer", state: "approved", since: "2026-12-02" },
       { name: "Priya Nair", state: "changes", since: "2026-12-05" },
     ],
-    updated: "2026-12-05", due: "2026-12-08", pages: 8, note: "Priya flagged two open findings",
+    updated: "2026-12-05",
+    due: "2026-12-08",
+    pages: 8,
+    note: "Priya flagged two open findings",
   },
   {
-    id: "osprey", name: "Osprey Rail NDA", kind: "NDA", stage: "Approved", owner: "Sam Okafor",
+    id: "osprey",
+    name: "Osprey Rail NDA",
+    kind: "NDA",
+    stage: "Approved",
+    owner: "Sam Okafor",
     approvals: [
       { name: "Lena Fischer", state: "approved", since: "2026-12-01" },
       { name: "Sam Okafor", state: "approved", since: "2026-12-02" },
     ],
-    updated: "2026-12-02", due: "2026-12-14", pages: 3,
+    updated: "2026-12-02",
+    due: "2026-12-14",
+    pages: 3,
   },
   {
-    id: "fathom", name: "Fathom Lab statement of work", kind: "SOW", stage: "Draft", owner: "Jonas Weck",
+    id: "fathom",
+    name: "Fathom Lab statement of work",
+    kind: "SOW",
+    stage: "Draft",
+    owner: "Jonas Weck",
     approvals: [
       { name: "Tomás Aller", state: "queued" },
       { name: "Ines Duarte", state: "queued" },
     ],
-    updated: "2026-12-06", due: "2026-12-18", pages: 11,
+    updated: "2026-12-06",
+    due: "2026-12-18",
+    pages: 11,
   },
   {
-    id: "bract", name: "Bract supplier terms", kind: "TRM", stage: "Draft", owner: "Priya Nair",
+    id: "bract",
+    name: "Bract supplier terms",
+    kind: "TRM",
+    stage: "Draft",
+    owner: "Priya Nair",
     approvals: [
       { name: "Jonas Weck", state: "queued" },
       { name: "Lena Fischer", state: "queued" },
     ],
-    updated: "2026-12-01", due: "2026-12-21", pages: 14,
+    updated: "2026-12-01",
+    due: "2026-12-21",
+    pages: 14,
   },
   {
-    id: "nomen", name: "Nomen brand guidelines", kind: "POL", stage: "Signed", owner: "Mara Osei",
+    id: "nomen",
+    name: "Nomen brand guidelines",
+    kind: "POL",
+    stage: "Signed",
+    owner: "Mara Osei",
     approvals: [
       { name: "Mara Osei", state: "approved", since: "2026-11-24" },
       { name: "Ines Duarte", state: "approved", since: "2026-11-27" },
     ],
-    updated: "2026-11-27", pages: 24,
+    updated: "2026-11-27",
+    pages: 24,
   },
 ]
 
 const GO_TO = [
   { id: "waiting", label: "Waiting on me", icon: InboxIcon },
   { id: "documents", label: "Documents", icon: FileTextIcon },
-  { id: "ready", label: "Ready to sign", icon: SignatureIcon },
+  { id: "ready", label: "Approval board", icon: SignatureIcon },
   { id: "settings", label: "Workspace settings", icon: SettingsIcon },
-]
+] as const
 
 /* ------------------------------------------------------------- Helpers */
 
@@ -186,14 +260,18 @@ const TOKENS =
 const SECONDARY = "text-[13px] leading-5 text-[var(--hui-color-foreground-base-secondary)]"
 const FOCUS = "outline-none focus-visible:[outline:var(--hui-focus-ring)] focus-visible:outline-offset-[-2px]"
 const ITEM =
-  "min-h-10 gap-3 rounded-[10px] bg-transparent px-3 py-2 text-sm leading-5 data-highlighted:bg-[var(--hover)] [&_[data-slot=command-item-trailing-icon]_svg]:size-3.5"
+  "min-h-10 gap-3 rounded-[10px] bg-transparent px-3 py-2 text-sm leading-5 data-highlighted:bg-[var(--picked)] [&_[data-slot=command-item-trailing-icon]_svg]:size-3.5"
 
 const DAY = 86_400_000
 const WEEKDAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"]
 const days = (from: string, to: string) => Math.round((Date.parse(to) - Date.parse(from)) / DAY)
 
 function shortDate(iso: string) {
-  return new Date(`${iso}T12:00:00Z`).toLocaleDateString("en-GB", { day: "numeric", month: "short", timeZone: "UTC" })
+  return new Date(`${iso}T12:00:00Z`).toLocaleDateString("en-GB", {
+    day: "numeric",
+    month: "short",
+    timeZone: "UTC",
+  })
 }
 
 function when(iso: string, today: string) {
@@ -222,7 +300,8 @@ const plural = (count: number, word: string) => `${count} ${word}${count === 1 ?
 const isDone = (doc: PaletteDocument) => doc.stage === "Approved" || doc.stage === "Signed"
 const waitingOn = (doc: PaletteDocument) =>
   doc.stage === "In review" ? doc.approvals.find((approval) => approval.state === "waiting") : undefined
-const lateBy = (doc: PaletteDocument, today: string) => (doc.due && !isDone(doc) ? Math.max(0, days(doc.due, today)) : 0)
+const lateBy = (doc: PaletteDocument, today: string) =>
+  doc.due && !isDone(doc) ? Math.max(0, days(doc.due, today)) : 0
 const byDue = (a: PaletteDocument, b: PaletteDocument) => (a.due ?? "9999").localeCompare(b.due ?? "9999")
 
 function statusLine(doc: PaletteDocument, today: string, me: string) {
@@ -247,7 +326,9 @@ function statusLine(doc: PaletteDocument, today: string, me: string) {
 function restage(doc: PaletteDocument, stage: Stage, today: string): PaletteDocument {
   let approvals = doc.approvals
   if (stage === "Approved" || stage === "Signed") {
-    approvals = approvals.map((approval) => (approval.state === "approved" ? approval : { ...approval, state: "approved", since: today }))
+    approvals = approvals.map((approval) =>
+      approval.state === "approved" ? approval : { ...approval, state: "approved", since: today }
+    )
   } else if (stage === "Draft") {
     approvals = approvals.map((approval) => ({ name: approval.name, state: "queued" }))
   } else {
@@ -264,18 +345,23 @@ function restage(doc: PaletteDocument, stage: Stage, today: string): PaletteDocu
 
 /** What moving to a stage will do, said before you do it. */
 function stageEffect(doc: PaletteDocument, stage: Stage, me: string) {
-  const names = (list: PaletteApproval[]) => list.map((approval) => (approval.name === me ? "you" : first(approval.name))).join(" and ")
+  const names = (list: PaletteApproval[]) =>
+    list.map((approval) => (approval.name === me ? "you" : first(approval.name))).join(" and ")
   const open = doc.approvals.filter((approval) => approval.state !== "approved")
   if (stage === doc.stage) return "This is where it is now."
   switch (stage) {
     case "Draft":
       return `Clears every approval. ${names(doc.approvals).replace(/^./, (c) => c.toUpperCase())} will be asked again when it goes back to review.`
     case "In review":
-      return open.length ? `Asks ${names(open.slice(0, 1))} to approve next.` : "Sends it back to the approvers."
+      return open.length
+        ? `Asks ${names(open.slice(0, 1))} to approve next.`
+        : "Sends it back to the approvers."
     case "Changes requested":
       return `Sends it back to ${doc.owner === me ? "you" : first(doc.owner)} to revise.`
     case "Approved":
-      return open.length ? `Marks ${names(open)} as approved. It becomes ready to sign.` : "Every approver has said yes. It becomes ready to sign."
+      return open.length
+        ? `Marks ${names(open)} as approved. It becomes ready to sign.`
+        : "Every approver has said yes. It becomes ready to sign."
     case "Signed":
       return "Files it as signed. Nobody is asked again."
   }
@@ -291,54 +377,32 @@ function useIsMac() {
 
 /* -------------------------------------------------------------- Pieces */
 
-/** A small page with a folded corner and the document's type on it. */
-function DocMark({ kind, className }: { kind: string; className?: string }) {
-  return (
-    <span aria-hidden="true" className={cn("relative block h-[34px] w-7 shrink-0", className)}>
-      <svg className="absolute inset-0 size-full" fill="none" viewBox="0 0 28 34">
-        <path
-          d="M4.25.75h14.5l6.5 6.5v22.5a3.5 3.5 0 0 1-3.5 3.5H4.25a3.5 3.5 0 0 1-3.5-3.5V4.25a3.5 3.5 0 0 1 3.5-3.5Z"
-          fill="var(--sheet)"
-          stroke="var(--sheet-edge)"
-          strokeWidth="0.75"
-        />
-        <path d="M18.75.75v4a2.5 2.5 0 0 0 2.5 2.5h4" stroke="var(--sheet-edge)" strokeWidth="0.75" />
-        <rect fill="var(--sheet-line)" height="1.25" rx=".6" width="11" x="5.5" y="10" />
-        <rect fill="var(--sheet-line)" height="1.25" rx=".6" width="15" x="5.5" y="13.25" />
-        <rect fill="var(--sheet-line)" height="1.25" rx=".6" width="9" x="5.5" y="16.5" />
-      </svg>
-      <span className="absolute inset-x-0 bottom-1 text-center text-[10px] leading-none font-medium tracking-[-0.04em] text-[var(--hui-color-foreground-base-secondary)]">
-        {kind}
-      </span>
-    </span>
-  )
-}
-
-/** The list's own small page mark: the same page, scaled to an icon. */
-function MiniMark({ className }: { className?: string }) {
-  return (
-    <svg aria-hidden="true" className={cn("h-[18px] w-[15px] shrink-0", className)} fill="none" viewBox="0 0 14 17">
-      <path d="M2.5.5h6.25L13.5 5.25v9.25a2 2 0 0 1-2 2h-9a2 2 0 0 1-2-2v-12a2 2 0 0 1 2-2Z" fill="var(--sheet)" stroke="var(--sheet-edge)" />
-      <path d="M8.75.5v3a1.75 1.75 0 0 0 1.75 1.75h3" stroke="var(--sheet-edge)" />
-      <rect fill="var(--sheet-line)" height="1" rx=".5" width="6" x="3.25" y="8" />
-      <rect fill="var(--sheet-line)" height="1" rx=".5" width="7.5" x="3.25" y="10.5" />
-    </svg>
-  )
-}
-
 function StageIcon({ stage, className }: { stage: Stage; className?: string }) {
   const common = cn("size-3.5 shrink-0", className)
   switch (stage) {
     case "Draft":
       return (
         <svg aria-hidden="true" className={common} fill="none" viewBox="0 0 14 14">
-          <circle cx="7" cy="7" r="5.75" stroke="var(--hui-color-foreground-base-secondary)" strokeDasharray="2.2 1.8" strokeWidth="1.5" />
+          <circle
+            cx="7"
+            cy="7"
+            r="5.75"
+            stroke="var(--hui-color-foreground-base-secondary)"
+            strokeDasharray="2.2 1.8"
+            strokeWidth="1.5"
+          />
         </svg>
       )
     case "In review":
       return (
         <svg aria-hidden="true" className={common} fill="none" viewBox="0 0 14 14">
-          <circle cx="7" cy="7" r="5.75" stroke="var(--hui-color-background-accent-emphasis)" strokeWidth="1.5" />
+          <circle
+            cx="7"
+            cy="7"
+            r="5.75"
+            stroke="var(--hui-color-background-accent-emphasis)"
+            strokeWidth="1.5"
+          />
           <path d="M7 3.5a3.5 3.5 0 0 1 0 7Z" fill="var(--hui-color-background-accent-emphasis)" />
         </svg>
       )
@@ -353,14 +417,26 @@ function StageIcon({ stage, className }: { stage: Stage; className?: string }) {
       return (
         <svg aria-hidden="true" className={common} fill="none" viewBox="0 0 14 14">
           <circle cx="7" cy="7" r="6.5" fill="var(--hui-color-background-success-emphasis)" />
-          <path d="m4.4 7.2 1.8 1.8 3.5-3.7" stroke="var(--hui-color-foreground-success-emphasis)" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.5" />
+          <path
+            d="m4.4 7.2 1.8 1.8 3.5-3.7"
+            stroke="var(--hui-color-foreground-success-emphasis)"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            strokeWidth="1.5"
+          />
         </svg>
       )
     case "Signed":
       return (
         <svg aria-hidden="true" className={common} fill="none" viewBox="0 0 14 14">
           <circle cx="7" cy="7" r="6.5" fill="var(--hui-color-foreground-base-primary)" />
-          <path d="m4.4 7.2 1.8 1.8 3.5-3.7" stroke="var(--menu)" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.5" />
+          <path
+            d="m4.4 7.2 1.8 1.8 3.5-3.7"
+            stroke="var(--menu)"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            strokeWidth="1.5"
+          />
         </svg>
       )
   }
@@ -369,11 +445,18 @@ function StageIcon({ stage, className }: { stage: Stage; className?: string }) {
 function Due({ doc, today }: { doc: PaletteDocument; today: string }) {
   if (!doc.due) return <span className="text-[var(--hui-color-foreground-base-secondary)]">–</span>
   const left = days(today, doc.due)
-  if (isDone(doc)) return <span className="text-[var(--hui-color-foreground-base-secondary)] tabular-nums">{shortDate(doc.due)}</span>
+  if (isDone(doc))
+    return (
+      <span className="text-[var(--hui-color-foreground-base-secondary)] tabular-nums">
+        {shortDate(doc.due)}
+      </span>
+    )
   if (left < 0) return <span className="text-[var(--caution)] tabular-nums">{plural(-left, "day")} late</span>
   if (left === 0) return <span>Today</span>
   if (left === 1) return <span>Tomorrow</span>
-  return <span className="text-[var(--hui-color-foreground-base-secondary)] tabular-nums">{shortDate(doc.due)}</span>
+  return (
+    <span className="text-[var(--hui-color-foreground-base-secondary)] tabular-nums">{shortDate(doc.due)}</span>
+  )
 }
 
 function Keys({ keys, className }: { keys: string[]; className?: string }) {
@@ -382,7 +465,7 @@ function Keys({ keys, className }: { keys: string[]; className?: string }) {
       {keys.map((key, index) => (
         <kbd
           key={`${key}-${index}`}
-          className="flex h-5 min-w-5 items-center justify-center rounded-[4px] bg-[var(--key)] px-1 font-sans text-[12px] leading-none text-[var(--hui-color-foreground-base-secondary)]"
+          className="flex h-5 min-w-5 items-center justify-center rounded-[4px] border border-[var(--rule)] bg-[var(--wash)] px-1 font-sans text-[12px] leading-none text-[var(--hui-color-foreground-base-secondary)]"
         >
           {key}
         </kbd>
@@ -399,13 +482,27 @@ function Highlight({ text, query }: { text: string; query: string }) {
   return (
     <>
       {text.slice(0, index)}
-      <mark className="bg-transparent font-semibold text-inherit">{text.slice(index, index + needle.length)}</mark>
+      <mark className="bg-transparent font-semibold text-inherit">
+        {text.slice(index, index + needle.length)}
+      </mark>
       {text.slice(index + needle.length)}
     </>
   )
 }
 
-function Person({ name, colors, size = "2", muted, className }: { name: string; colors: Map<string, AvatarColor>; size?: "2" | "3" | "4" | "6"; muted?: boolean; className?: string }) {
+function Person({
+  name,
+  colors,
+  size = "2",
+  muted,
+  className,
+}: {
+  name: string
+  colors: Map<string, AvatarColor>
+  size?: "2" | "3" | "4" | "6"
+  muted?: boolean
+  className?: string
+}) {
   return (
     <Avatar
       aria-hidden="true"
@@ -414,6 +511,7 @@ function Person({ name, colors, size = "2", muted, className }: { name: string; 
       className={cn(muted && "text-[var(--hui-color-foreground-base-secondary)]", className)}
     >
       <AvatarFallback>{initials(name)}</AvatarFallback>
+      <BlockPortrait name={name} />
     </Avatar>
   )
 }
@@ -428,7 +526,8 @@ type Preview =
 
 const STEP_WORDS: Record<ApprovalState, (approval: PaletteApproval, today: string, me: string) => string> = {
   approved: (approval, today) => `Approved ${when(approval.since ?? today, today)}`,
-  waiting: (approval, today, me) => `${approval.name === me ? "Your" : "Their"} turn ${since(approval.since, today)}`,
+  waiting: (approval, today, me) =>
+    `${approval.name === me ? "Your" : "Their"} turn ${since(approval.since, today)}`,
   changes: (approval, today) => `Asked for changes ${when(approval.since ?? today, today)}`,
   queued: () => "Not asked yet",
 }
@@ -449,36 +548,71 @@ function PreviewPane({
   colors: Map<string, AvatarColor>
 }) {
   if (!preview)
-    return (
-      <p className={SECONDARY}>
-        Try a document name, a person, or a command such as Move to stage.
-      </p>
-    )
+    return <p className={SECONDARY}>Try a document name, a person, or a command such as Move to stage.</p>
   if (preview.type === "doc") {
     const doc = preview.doc
     const late = lateBy(doc, today)
     return (
       <div className="flex flex-col">
+        <div
+          aria-hidden="true"
+          className="relative -mx-2 -mt-2 mb-4 flex h-28 justify-center overflow-hidden rounded-[10px] border border-[var(--rule)] bg-[#e0e8f6] pt-5 text-[#18243c] dark:bg-[#303d54]"
+        >
+          <div className="absolute top-5 h-40 w-[70%] rotate-[-7deg] rounded border border-[#aabbd6] bg-[#f9fbff]" />
+          <div className="relative h-40 w-[70%] rotate-[4deg] rounded border border-[#cbd4e3] bg-white px-4 py-2.5 shadow-md">
+            <span className="flex items-center justify-between text-[8px] font-semibold tracking-[.08em] uppercase">
+              <RectoMark className="size-3 text-[#2555c7]" />
+              {doc.kind}
+            </span>
+            <p className="mt-2 truncate border-t border-[#cfd7e5] pt-2 text-[12px] font-semibold tracking-tight">
+              {doc.name}
+            </p>
+            <div className="mt-2 space-y-1.5">
+              {[86, 100, 96, 55].map((pct) => (
+                <div key={pct} className="h-0.5 rounded-full bg-[#cbd4e3]" style={{ width: `${pct}%` }} />
+              ))}
+            </div>
+          </div>
+        </div>
         <div className="flex items-start gap-3">
-          <DocMark kind={doc.kind} />
           <div className="min-w-0">
-            <p className="text-[15px] leading-5 font-medium tracking-[-0.008em]">{doc.name}</p>
+            <p className="text-[17px] leading-5 font-semibold tracking-[-0.02em] [overflow-wrap:anywhere]">
+              {doc.name}
+            </p>
             <p className={cn("mt-0.5 text-balance", SECONDARY)}>
               {late > 0 && <span className="text-[var(--caution)]">{plural(late, "day")} late · </span>}
               {statusLine(doc, today, me)}
             </p>
           </div>
         </div>
-        <dl className="mt-5">
+        <dl className="mt-3">
           {(
             [
-              ["Stage", <span key="s" className="inline-flex items-center gap-1.5"><StageIcon stage={doc.stage} />{doc.stage}</span>],
-              ["Due", doc.due ? <span key="d" className="tabular-nums">{shortDate(doc.due)}{lateBy(doc, today) > 0 ? "" : ` · ${days(today, doc.due) === 0 ? "today" : `in ${plural(days(today, doc.due), "day")}`}`}</span> : "–"],
+              [
+                "Stage",
+                <span key="s" className="inline-flex items-center gap-1.5">
+                  <StageIcon stage={doc.stage} />
+                  {doc.stage}
+                </span>,
+              ],
+              [
+                "Due",
+                doc.due ? (
+                  <span key="d" className="tabular-nums">
+                    {shortDate(doc.due)}
+                  </span>
+                ) : (
+                  "–"
+                ),
+              ],
               ["Pages", doc.pages ?? "–"],
               ["Owner", doc.owner === me ? "You" : doc.owner],
             ] as [string, React.ReactNode][]
           ).map(([label, value]) => (
-            <div key={label} className="flex items-center justify-between gap-3 border-b border-[var(--rule)] py-1.5 text-[13px] leading-5">
+            <div
+              key={label}
+              className="flex items-center justify-between gap-3 border-b border-[var(--rule)] py-1.5 text-[13px] leading-5"
+            >
               <dt className="text-[var(--hui-color-foreground-base-secondary)]">{label}</dt>
               <dd className="truncate">{value}</dd>
             </div>
@@ -495,12 +629,20 @@ function PreviewPane({
                 muted={approval.state !== "approved"}
                 className={cn(
                   approval.state === "waiting" && "text-[var(--hui-color-foreground-base-primary)]",
-                  approval.state === "changes" && "text-[var(--hui-color-foreground-base-primary)] shadow-[0_0_0_1.5px_var(--wash),0_0_0_3px_var(--caution)]"
+                  approval.state === "changes" &&
+                    "text-[var(--hui-color-foreground-base-primary)] shadow-[0_0_0_1.5px_var(--wash),0_0_0_3px_var(--caution)]"
                 )}
               />
               <span className="min-w-0 text-[13px] leading-[18px]">
-                <span className="block truncate font-medium">{approval.name === me ? "You" : approval.name}</span>
-                <span className={cn("block truncate text-[var(--hui-color-foreground-base-secondary)]", approval.state === "changes" && "text-[var(--caution)]")}>
+                <span className="block truncate font-medium">
+                  {approval.name === me ? "You" : approval.name}
+                </span>
+                <span
+                  className={cn(
+                    "block truncate text-[var(--hui-color-foreground-base-secondary)]",
+                    approval.state === "changes" && "text-[var(--caution)]"
+                  )}
+                >
                   {STEP_WORDS[approval.state](approval, today, me)}
                 </span>
               </span>
@@ -522,7 +664,10 @@ function PreviewPane({
           </span>
           {preview.stage !== context.stage && (
             <>
-              <ArrowRightIcon aria-hidden="true" className="size-3.5 text-[var(--hui-color-foreground-base-secondary)]" />
+              <ArrowRightIcon
+                aria-hidden="true"
+                className="size-3.5 text-[var(--hui-color-foreground-base-secondary)]"
+              />
               <span className="inline-flex items-center gap-1.5 font-medium">
                 <StageIcon stage={preview.stage} />
                 {preview.stage}
@@ -564,21 +709,27 @@ function PreviewPane({
           <div className="min-w-0">
             <p className="truncate text-[15px] leading-5 font-medium">
               {person.name}
-              {person.name === me && <span className="font-normal text-[var(--hui-color-foreground-base-secondary)]"> (you)</span>}
+              {person.name === me && (
+                <span className="font-normal text-[var(--hui-color-foreground-base-secondary)]"> (you)</span>
+              )}
             </p>
             <p className={SECONDARY}>{person.role}</p>
           </div>
         </div>
         <p className="mt-5 text-sm leading-[21px]">
-          {person.name === context.owner ? `Already owns ${context.name}.` : `Makes ${first(person.name)} the owner of ${context.name}.`}
+          {person.name === context.owner
+            ? `Already owns ${context.name}.`
+            : `Makes ${first(person.name)} the owner of ${context.name}.`}
         </p>
         <p className={cn("mt-5", SECONDARY)}>
-          {theirs.length ? `Waiting on ${person.name === me ? "you" : first(person.name)}` : "Nothing waiting on them"}
+          {theirs.length
+            ? `Waiting on ${person.name === me ? "you" : first(person.name)}`
+            : "Nothing waiting on them"}
         </p>
         <ul className="mt-2 flex flex-col gap-2">
           {theirs.slice(0, 3).map((doc) => (
             <li key={doc.id} className="flex items-center gap-2 text-[13px] leading-5">
-              <MiniMark />
+              <DocMark small />
               <span className="min-w-0 flex-1 truncate">{doc.name}</span>
               <Due doc={doc} today={today} />
             </li>
@@ -590,7 +741,9 @@ function PreviewPane({
   return (
     <div className="flex flex-col">
       <p className="text-[15px] leading-5 font-medium">{preview.title}</p>
-      <p className="mt-2 text-sm leading-[21px] text-[var(--hui-color-foreground-base-secondary)]">{preview.body}</p>
+      <p className="mt-2 text-sm leading-[21px] text-[var(--hui-color-foreground-base-secondary)]">
+        {preview.body}
+      </p>
     </div>
   )
 }
@@ -598,6 +751,7 @@ function PreviewPane({
 /* ---------------------------------------------------------------- Block */
 
 interface CommandPaletteProps {
+  navigation?: Partial<Record<(typeof GO_TO)[number]["id"], string>>
   documents?: PaletteDocument[]
   /** People who can own a document, with the tint of their initials. */
   people?: PalettePerson[]
@@ -623,6 +777,7 @@ export function CommandPalette({
   defaultOpen = true,
   onCommand,
   className,
+  navigation,
 }: CommandPaletteProps) {
   const titleId = React.useId()
   const mac = useIsMac()
@@ -640,11 +795,13 @@ export function CommandPalette({
 
   const colors = React.useMemo(() => new Map(people.map((person) => [person.name, person.color])), [people])
   const context = documents.find((doc) => doc.id === currentId) ?? documents[0]
-  const mine = documents.filter((doc) => waitingOn(doc)?.name === me).sort(byDue)
+  const mine = documents
+    .filter((doc) => waitingOn(doc)?.name === me)
+    .sort((a, b) => Number(b === context) - Number(a === context) || byDue(a, b))
   const recent = documents
     .filter((doc) => !mine.includes(doc))
-    .sort((a, b) => b.updated.localeCompare(a.updated))
-  const yourTurn = waitingOn(context)?.name === me
+    .sort((a, b) => Number(b === context) - Number(a === context) || b.updated.localeCompare(a.updated))
+  const yourTurn = context && waitingOn(context)?.name === me
 
   const reset = () => {
     setPage("home")
@@ -681,6 +838,18 @@ export function CommandPalette({
     return () => window.clearTimeout(timer)
   }, [notice])
 
+  if (!context) {
+    return (
+      <div
+        className={cn("flex min-h-56 flex-col items-center justify-center gap-3 p-8 text-center", className)}
+      >
+        <InboxIcon aria-hidden="true" className="size-6" />
+        <p className="text-base font-medium">No documents yet</p>
+        <p className={SECONDARY}>Your documents will be searchable here.</p>
+      </div>
+    )
+  }
+
   const run = (command: string, text: string, previous?: PaletteDocument[]) => {
     setNotice({ text, previous })
     setOpen(false)
@@ -710,7 +879,7 @@ export function CommandPalette({
       <CommandItem
         key={doc.id}
         value={value}
-        leadingIcon={<MiniMark />}
+        leadingIcon={<DocMark kind={doc.kind} className="h-6! w-5!" />}
         trailingIcon={
           <span className="flex items-center gap-2.5 text-[13px]">
             {late > 0 || doc.due ? <Due doc={doc} today={today} /> : null}
@@ -723,13 +892,15 @@ export function CommandPalette({
         }}
         className={ITEM}
       >
-        <span className="flex min-w-0 items-baseline gap-2">
-          <span className="truncate">
+        <span className="flex min-w-0 items-center gap-2">
+          <span className="truncate font-medium">
             <Highlight text={doc.name} query={query} />
           </span>
-          <span className="truncate text-[13px] text-[var(--hui-color-foreground-base-secondary)] max-sm:hidden">
-            {doc.id === context.id ? "Open now" : statusLine(doc, today, me)}
-          </span>
+          {doc.id === context.id && (
+            <span className="hidden rounded-md bg-[var(--key)] px-1.5 text-[11px] text-[var(--hui-color-foreground-base-secondary)] sm:inline">
+              Selected
+            </span>
+          )}
         </span>
         <span className="sr-only">, {doc.stage}</span>
       </CommandItem>
@@ -778,7 +949,14 @@ export function CommandPalette({
       }
       return approval
     })
-    const next = { ...context, approvals, updated: today, stage: approvals.every((approval) => approval.state === "approved") ? ("Approved" as Stage) : context.stage }
+    const next = {
+      ...context,
+      approvals,
+      updated: today,
+      stage: approvals.every((approval) => approval.state === "approved")
+        ? ("Approved" as Stage)
+        : context.stage,
+    }
     run("approve", `You approved ${context.name}`, update(next))
   }
 
@@ -791,11 +969,15 @@ export function CommandPalette({
           {mine.map(docItem)}
         </CommandGroup>
         <CommandGroup className="gap-0.5 py-1">
-          <CommandLabel className="px-3 pt-1 pb-1.5 text-[13px] leading-4">{browsing ? "Recent" : "Documents"}</CommandLabel>
+          <CommandLabel className="px-3 pt-1 pb-1.5 text-[13px] leading-4">
+            {browsing ? "Recent" : "Documents"}
+          </CommandLabel>
           {(browsing ? recent.slice(0, 2) : recent).map(docItem)}
         </CommandGroup>
         <CommandGroup className="gap-0.5 py-1">
-          <CommandLabel className="px-3 pt-1 pb-1.5 text-[13px] leading-4">{context.name}</CommandLabel>
+          <CommandLabel className="px-3 pt-1 pb-1.5 truncate text-[13px] leading-4">
+            Actions for {context.name}
+          </CommandLabel>
           {yourTurn &&
             actionItem({
               value: "Approve",
@@ -807,7 +989,9 @@ export function CommandPalette({
                 title: `Approve ${context.name}`,
                 body: (() => {
                   const next = context.approvals.find((approval) => approval.state === "queued")
-                  return next ? `It goes to ${first(next.name)} next.` : "You are the last approver. It becomes ready to sign."
+                  return next
+                    ? `It goes to ${first(next.name)} next.`
+                    : "You are the last approver. It becomes ready to sign."
                 })(),
               },
               onRun: approve,
@@ -825,15 +1009,25 @@ export function CommandPalette({
             label: "Assign to…",
             icon: <UserPlusIcon />,
             nested: true,
-            preview: { type: "person", person: people.find((person) => person.name === context.owner) ?? people[0] },
+            preview: {
+              type: "person",
+              person: people.find((person) => person.name === context.owner) ?? {
+                name: context.owner,
+                role: "Owner",
+                color: "neutral",
+              },
+            },
             onRun: () => goTo("assign"),
           })}
           {actionItem({
             value: "Copy link",
             label: "Copy link",
             icon: <LinkIcon />,
-            keys: [mod, "L"],
-            preview: { type: "action", title: "Copy link", body: `recto.app/harrow/d/${context.id}. Anyone in Harrow Legal can open it.` },
+            preview: {
+              type: "action",
+              title: "Copy link",
+              body: `recto.app/harrow/d/${context.id}. Anyone in Harrow Legal can open it.`,
+            },
             onRun: async () => {
               const url = `https://recto.app/harrow/d/${context.id}`
               try {
@@ -852,20 +1046,32 @@ export function CommandPalette({
               value: "Remind approvers nudge",
               label: "Remind the approvers",
               icon: <BellIcon />,
-              preview: { type: "action", title: "Remind the approvers", body: "Sends one reminder to whoever holds it now." },
+              preview: {
+                type: "action",
+                title: "Remind the approvers",
+                body: "Sends one reminder to whoever holds it now.",
+              },
               onRun: () => run("remind", `Reminded the approvers of ${context.name}`),
             })}
         </CommandGroup>
         {!browsing && (
           <CommandGroup className="gap-0.5 py-1">
             <CommandLabel className="px-3 pt-1 pb-1.5 text-[13px] leading-4">Go to</CommandLabel>
-            {GO_TO.map((item) =>
+            {GO_TO.filter((item) => navigation?.[item.id] || onCommand).map((item) =>
               actionItem({
                 value: `Go to ${item.label}`,
                 label: item.label,
                 icon: <item.icon />,
-                preview: { type: "action", title: item.label, body: `Opens ${item.label.toLowerCase()} in Harrow Legal.` },
-                onRun: () => run(`go-${item.id}`, `Opened ${item.label}`),
+                preview: {
+                  type: "action",
+                  title: item.label,
+                  body: `Opens ${item.label.toLowerCase()} in Harrow Legal.`,
+                },
+                onRun: () => {
+                  const href = navigation?.[item.id]
+                  run(`go-${item.id}`, `Opened ${item.label}`)
+                  if (href) window.location.assign(href)
+                },
               })
             )}
           </CommandGroup>
@@ -883,7 +1089,14 @@ export function CommandPalette({
               key={stage}
               value={stage}
               leadingIcon={<StageIcon stage={stage} />}
-              trailingIcon={stage === context.stage ? <span className="flex items-center gap-1 text-[13px]"><CheckIcon />Current</span> : undefined}
+              trailingIcon={
+                stage === context.stage ? (
+                  <span className="flex items-center gap-1 text-[13px]">
+                    <CheckIcon />
+                    Current
+                  </span>
+                ) : undefined
+              }
               onClick={() => {
                 if (stage === context.stage) return changeOpen(false)
                 run("stage", `Moved ${context.name} to ${stage}`, update(restage(context, stage, today)))
@@ -911,19 +1124,30 @@ export function CommandPalette({
               leadingIcon={<Person name={person.name} colors={colors} />}
               trailingIcon={
                 person.name === context.owner ? (
-                  <span className="flex items-center gap-1 text-[13px]"><CheckIcon />Owner</span>
+                  <span className="flex items-center gap-1 text-[13px]">
+                    <CheckIcon />
+                    Owner
+                  </span>
                 ) : (
-                  <span className="text-[13px] tabular-nums">{waiting ? `${waiting} waiting` : person.role}</span>
+                  <span className="text-[13px] tabular-nums">
+                    {waiting ? `${waiting} waiting` : person.role}
+                  </span>
                 )
               }
               onClick={() => {
                 if (person.name === context.owner) return changeOpen(false)
-                run("assign", `${person.name === me ? "You now own" : `${first(person.name)} now owns`} ${context.name}`, update({ ...context, owner: person.name }))
+                run(
+                  "assign",
+                  `${person.name === me ? "You now own" : `${first(person.name)} now owns`} ${context.name}`,
+                  update({ ...context, owner: person.name })
+                )
               }}
               className={ITEM}
             >
               <Highlight text={person.name} query={query} />
-              {person.name === me && <span className="text-[var(--hui-color-foreground-base-secondary)]"> (you)</span>}
+              {person.name === me && (
+                <span className="text-[var(--hui-color-foreground-base-secondary)]"> (you)</span>
+              )}
             </CommandItem>
           )
         })}
@@ -934,52 +1158,52 @@ export function CommandPalette({
   // The highlight can outlive a query that no longer matches it; only preview what is on screen.
   const needle = query.trim().toLocaleLowerCase()
   const preview =
-    (highlighted && (!needle || highlighted.toLocaleLowerCase().includes(needle)) && previews.get(highlighted)) || null
+    (highlighted &&
+      (!needle || highlighted.toLocaleLowerCase().includes(needle)) &&
+      previews.get(highlighted)) ||
+    null
   const pageLabel = page === "stage" ? "Move to stage" : page === "assign" ? "Assign to" : null
 
   return (
     <div
       className={cn(
         TOKENS,
+        open && "blur-[2px]",
         "flex h-svh w-full flex-col overflow-hidden bg-[var(--canvas)] text-[var(--hui-color-foreground-base-primary)] antialiased lg:flex-row [--hui-color-background-base-primary:var(--page)]",
         className
       )}
     >
-      {/* The app behind the menu: a folded rail and the open document. */}
-      <nav aria-label="Workspace" className="hidden w-[60px] shrink-0 flex-col items-center gap-1 py-3 lg:flex">
-        <span aria-hidden="true" className="mb-4 flex size-7 items-center justify-center rounded-[8px] bg-[var(--hui-color-foreground-base-primary)] text-[var(--page)]">
-          <svg className="size-[15px]" fill="none" viewBox="0 0 16 16">
-            <path d="M4 2.25h5.25L12.5 5.5v7.25a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-9.5a1 1 0 0 1 1-1Z" stroke="currentColor" strokeLinejoin="round" strokeWidth="1.5" />
-            <path d="M5.75 8.5h4M5.75 11h2.5" stroke="currentColor" strokeLinecap="round" strokeWidth="1.5" />
-          </svg>
-        </span>
-        {[InboxIcon, FileTextIcon, SignatureIcon, CircleCheckIcon].map((Icon, index) => (
-          <span
-            key={index}
-            aria-hidden="true"
-            className={cn(
-              "flex size-9 items-center justify-center rounded-[10px] text-[var(--hui-color-foreground-base-secondary)]",
-              index === 0 && "bg-[var(--page)] text-[var(--hui-color-foreground-base-primary)] shadow-[var(--card)]"
-            )}
-          >
-            <Icon className="size-4" strokeWidth={1.75} />
-          </span>
-        ))}
+      <nav aria-label="Workspace" className="hidden w-16 shrink-0 flex-col items-center gap-2 py-5 lg:flex">
+        <RectoMark className="mb-4 size-6 text-[var(--hui-color-background-accent-emphasis)]" />
+        {GO_TO.map(({ id, label, icon: Icon }) => {
+          if (!navigation?.[id]) return null
+          return (
+            <a
+              key={id}
+              href={navigation[id]}
+              aria-label={label}
+              title={label}
+              className={cn(
+                "flex size-10 items-center justify-center rounded-xl text-[var(--hui-color-foreground-base-secondary)] hover:bg-[var(--page)]",
+                id === "waiting" &&
+                  "bg-[var(--page)] text-[var(--hui-color-foreground-base-primary)] shadow-[var(--card)]",
+                FOCUS
+              )}
+            >
+              <Icon className="size-[18px]" aria-hidden="true" />
+            </a>
+          )
+        })}
+        <Person name={me} colors={colors} size="4" className="mt-auto" />
       </nav>
 
-      <div className="flex h-12 shrink-0 items-center gap-2.5 px-4 lg:hidden">
-        <span aria-hidden="true" className="flex size-6 items-center justify-center rounded-[6px] bg-[var(--hui-color-foreground-base-primary)] text-[var(--page)]">
-          <svg className="size-[13px]" fill="none" viewBox="0 0 16 16">
-            <path d="M4 2.25h5.25L12.5 5.5v7.25a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-9.5a1 1 0 0 1 1-1Z" stroke="currentColor" strokeLinejoin="round" strokeWidth="1.5" />
-          </svg>
-        </span>
-        <span className="text-sm leading-5 font-medium">Harrow Legal</span>
-      </div>
-
       <section aria-labelledby={titleId} className="min-h-0 min-w-0 flex-1 px-2 pb-2 lg:py-2 lg:ps-0">
-        <div className="relative h-full overflow-hidden rounded-[18px] bg-[var(--page)] shadow-[var(--card)]">
-          <div className="flex h-14 items-center justify-between gap-3 px-4 sm:px-6">
-            <p className={cn("truncate", SECONDARY)}>Harrow Legal</p>
+        <div className="relative h-full overflow-y-auto rounded-[18px] bg-[var(--page)] shadow-[var(--card)]">
+          <div className="sticky top-0 z-10 flex h-16 items-center justify-between gap-3 border-b border-[var(--rule)] bg-[var(--page)] px-4 sm:px-6">
+            <p className="flex min-w-0 items-center gap-2 text-sm font-medium">
+              <RectoMark className="size-5 shrink-0 text-[var(--hui-color-background-accent-emphasis)] lg:hidden" />
+              <span className="truncate">Harrow Legal</span>
+            </p>
             <button
               ref={trigger}
               type="button"
@@ -1002,12 +1226,17 @@ export function CommandPalette({
             </button>
           </div>
 
-          <div className="mx-auto w-full max-w-[1040px] px-4 pt-2 sm:px-8 lg:px-12 lg:pt-6">
-            <h2 id={titleId} data-slot="page-title" className="text-[26px] leading-8 font-medium tracking-[-0.022em]">
+          <div className="mx-auto w-full max-w-[1040px] pb-16 px-4 pt-6 sm:px-8 lg:px-12 lg:pt-9">
+            <h2
+              id={titleId}
+              data-slot="page-title"
+              className="mb-2 text-[30px] leading-9 font-semibold tracking-tight"
+            >
               Waiting on me
             </h2>
             <p className="text-sm leading-[22px] text-[var(--hui-color-foreground-base-secondary)]">
-              {plural(mine.length, "document")} {mine.length === 1 ? "needs" : "need"} your decision. Press {mod}K to act on the selected one.
+              {plural(mine.length, "document")} {mine.length === 1 ? "needs" : "need"} your decision. Press{" "}
+              {mod}K to act on the selected one.
             </p>
             <ul className="-mx-3 mt-7 flex flex-col">
               {[...mine, ...recent].map((doc) => {
@@ -1018,18 +1247,28 @@ export function CommandPalette({
                     <button
                       type="button"
                       aria-current={selected ? "true" : undefined}
-                      onClick={() => setCurrentId(doc.id)}
+                      onClick={() => {
+                        setCurrentId(doc.id)
+                        setArrived(true)
+                        setOpen(true)
+                      }}
                       className={cn(
                         "grid w-full cursor-pointer grid-cols-[28px_minmax(0,1fr)_auto] items-center gap-x-4 rounded-[10px] px-3 py-2.5 text-start sm:grid-cols-[28px_minmax(0,1fr)_150px_96px]",
-                        selected ? "bg-[var(--picked)] [--row:var(--picked)]" : "hover:bg-[var(--hover)] hover:[--row:var(--hover)]",
+                        selected
+                          ? "bg-[var(--picked)] [--row:var(--picked)]"
+                          : "hover:bg-[var(--hover)] hover:[--row:var(--hover)]",
                         FOCUS
                       )}
                     >
                       <DocMark kind={doc.kind} />
                       <span className="min-w-0">
-                        <span className="block truncate text-sm leading-5 font-medium tracking-[-0.006em]">{doc.name}</span>
+                        <span className="block truncate text-sm leading-5 font-medium tracking-[-0.006em]">
+                          {doc.name}
+                        </span>
                         <span className={cn("block truncate", SECONDARY)}>
-                          {late > 0 && <span className="text-[var(--caution)]">{plural(late, "day")} late · </span>}
+                          {late > 0 && (
+                            <span className="text-[var(--caution)]">{plural(late, "day")} late · </span>
+                          )}
                           {statusLine(doc, today, me)}
                         </span>
                       </span>
@@ -1043,7 +1282,8 @@ export function CommandPalette({
                             muted={approval.state !== "approved"}
                             className={cn(
                               approval.state === "waiting" && "text-[var(--hui-color-foreground-base-primary)]",
-                              approval.state === "changes" && "text-[var(--hui-color-foreground-base-primary)] shadow-[0_0_0_1.5px_var(--row,var(--page)),0_0_0_3px_var(--caution)]"
+                              approval.state === "changes" &&
+                                "text-[var(--hui-color-foreground-base-primary)] shadow-[0_0_0_1.5px_var(--row,var(--page)),0_0_0_3px_var(--caution)]"
                             )}
                           />
                         ))}
@@ -1062,7 +1302,9 @@ export function CommandPalette({
           {notice && !open ? (
             <div className="pointer-events-none absolute inset-x-0 bottom-6 z-10 flex justify-center px-4">
               <div className="pointer-events-auto flex max-w-full items-center gap-1 rounded-[14px] bg-[var(--bar)] p-1 ps-4 text-[var(--bar-ink)] shadow-[var(--float)] motion-safe:animate-in motion-safe:fade-in-0 motion-safe:slide-in-from-bottom-2 motion-safe:duration-200">
-                <span className="min-w-0 select-text [overflow-wrap:anywhere] py-1.5 pe-2 text-[13px] leading-5">{notice.text}</span>
+                <span className="min-w-0 select-text [overflow-wrap:anywhere] py-1.5 pe-2 text-[13px] leading-5">
+                  {notice.text}
+                </span>
                 {notice.previous && (
                   <Button
                     variant="link"
@@ -1102,7 +1344,7 @@ export function CommandPalette({
           className={cn(
             TOKENS,
             !arrived && "motion-safe:data-starting-style:opacity-100",
-            "max-h-none w-[760px] max-w-[calc(100vw-16px)] rounded-[16px] bg-[var(--menu)] text-[var(--hui-color-foreground-base-primary)] shadow-[var(--float),var(--dim)] [transform:translate(-50%,min(112px,10vh))] max-sm:[transform:translate(-50%,56px)] [--hui-color-background-base-primary:var(--menu)]"
+            "max-h-[calc(100dvh-32px)] max-sm:max-h-[90dvh] w-[796px] max-w-[calc(100vw-20px)] rounded-[22px] bg-[var(--menu)] text-[var(--hui-color-foreground-base-primary)] shadow-[var(--float),var(--dim)] [transform:translate(-50%,clamp(12px,calc(50dvh_-_316px),16dvh))] max-sm:[transform:translate(-50%,min(5dvh,44px))] [--hui-color-background-base-primary:var(--menu)]"
           )}
         >
           {/* A fresh list for each page inside the menu, so the highlight starts at the top. */}
@@ -1115,48 +1357,69 @@ export function CommandPalette({
             onItemHighlighted={(value) => setHighlighted(typeof value === "string" ? value : undefined)}
             className="min-h-0 flex-1 bg-transparent"
           >
-            {/* What the actions apply to, and the page you are on inside the menu. */}
-            <div className="flex items-center gap-1.5 px-4 pt-3.5 text-[13px] leading-5">
-              <span className="flex h-6 min-w-0 items-center gap-1.5 rounded-[6px] bg-[var(--wash)] px-2 text-[var(--hui-color-foreground-base-secondary)]">
-                <MiniMark className="h-[14px] w-3" />
-                <span className="truncate">{context.name}</span>
-              </span>
+            <div className="flex shrink-0 items-center gap-3 px-4 py-2 sm:px-5">
               {pageLabel && (
-                <>
-                  <span aria-hidden="true" className="text-[var(--hui-color-foreground-base-secondary)]">›</span>
-                  <span className="flex h-6 shrink-0 items-center gap-0.5 rounded-[6px] bg-[var(--wash)] ps-2 font-medium">
-                    {pageLabel}
-                    <button
-                      type="button"
-                      onClick={reset}
-                      aria-label={`Back from ${pageLabel}`}
-                      className={cn("flex size-6 cursor-pointer items-center justify-center rounded-[6px] text-[var(--hui-color-foreground-base-secondary)] hover:text-[var(--hui-color-foreground-base-primary)]", FOCUS)}
-                    >
-                      <XIcon aria-hidden="true" className="size-3.5" />
-                    </button>
-                  </span>
-                </>
+                <button
+                  type="button"
+                  onClick={reset}
+                  aria-label={`Back from ${pageLabel}`}
+                  className={cn(
+                    "flex h-8 shrink-0 cursor-pointer items-center gap-1.5 rounded-lg bg-[var(--wash)] px-2 text-[13px] font-medium",
+                    FOCUS
+                  )}
+                >
+                  <ArrowRightIcon aria-hidden="true" className="size-4 rotate-180" />
+                  <span className="max-sm:sr-only">{pageLabel}</span>
+                </button>
               )}
+              <div className="min-w-0 flex-1 [&>div]:px-0">
+                <CommandInput
+                  leadingIcon={<SearchIcon />}
+                  aria-expanded="true"
+                  aria-label={pageLabel ? `${pageLabel}: search` : "Search documents and commands"}
+                  placeholder={
+                    page === "stage"
+                      ? "Choose a stage"
+                      : page === "assign"
+                        ? "Find a person"
+                        : "Find files or actions…"
+                  }
+                  className="text-base"
+                  onKeyDown={(event) => {
+                    if (event.key === "Backspace" && !query && page !== "home") {
+                      event.preventDefault()
+                      reset()
+                    } else if (
+                      event.key === "Enter" &&
+                      (event.metaKey || event.ctrlKey) &&
+                      page === "home" &&
+                      yourTurn
+                    ) {
+                      event.preventDefault()
+                      approve()
+                    }
+                  }}
+                />
+              </div>
+              <button
+                type="button"
+                aria-label={query ? "Clear search" : "Close command menu"}
+                className={cn(
+                  "flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-lg text-[var(--hui-color-foreground-base-secondary)] hover:bg-[var(--wash)]",
+                  FOCUS
+                )}
+                onClick={(event) => {
+                  if (!query) return changeOpen(false)
+                  setQuery("")
+                  event.currentTarget.parentElement?.querySelector("input")?.focus()
+                }}
+              >
+                <XIcon aria-hidden="true" className="size-4" />
+              </button>
             </div>
-            <CommandInput
-              leadingIcon={<SearchIcon />}
-              aria-expanded="true"
-              aria-label={pageLabel ? `${pageLabel}: search` : "Search documents and commands"}
-              placeholder={page === "stage" ? "Choose a stage" : page === "assign" ? "Find a person" : "Search documents, people and commands"}
-              className="text-[15px]"
-              onKeyDown={(event) => {
-                if (event.key === "Backspace" && !query && page !== "home") {
-                  event.preventDefault()
-                  reset()
-                } else if (event.key === "Enter" && (event.metaKey || event.ctrlKey) && page === "home" && yourTurn) {
-                  event.preventDefault()
-                  approve()
-                }
-              }}
-            />
-            <div aria-hidden="true" className="h-px bg-[var(--rule)]" />
+            <div aria-hidden="true" className="h-px shrink-0 bg-[var(--rule)]" />
             <div className="flex min-h-0 flex-1">
-              <CommandContent className="max-h-[min(540px,calc(100svh-220px))] min-w-0 flex-1 px-2 py-2">
+              <CommandContent className="max-h-[min(542px,calc(100dvh-155px))] min-w-0 flex-1 px-2 py-2 sm:px-3">
                 <CommandEmpty className="text-sm">
                   Nothing matches “{query.trim()}”.{page !== "home" ? " Backspace goes back." : ""}
                 </CommandEmpty>
@@ -1164,9 +1427,16 @@ export function CommandPalette({
               </CommandContent>
               <aside
                 aria-label="Preview"
-                className="m-2 ms-0 hidden w-[272px] shrink-0 rounded-[12px] bg-[var(--wash)] p-4 md:block"
+                className="m-2.5 ms-0 hidden w-[288px] shrink-0 overflow-y-auto rounded-[14px] bg-[var(--wash)] p-4 md:block"
               >
-                <PreviewPane preview={preview} context={context} documents={documents} me={me} today={today} colors={colors} />
+                <PreviewPane
+                  preview={preview}
+                  context={context}
+                  documents={documents}
+                  me={me}
+                  today={today}
+                  colors={colors}
+                />
               </aside>
             </div>
             <div className="flex shrink-0 items-center gap-4 border-t border-[var(--rule)] px-4 py-2.5 text-[13px] leading-5 text-[var(--hui-color-foreground-base-secondary)] max-sm:hidden">

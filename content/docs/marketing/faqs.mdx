@@ -1,14 +1,12 @@
 ---
 title: FAQ blocks
 metaTitle: React FAQ Sections
-description: Accordion and open question sections with readable answers and generous targets.
+description: Topic tabs, searchable answers and examples visitors can try.
 ---
-
-Questions people ask before they buy, with short answers. Write each question the way a person would ask it, then answer in the first sentence.
 
 ## Centered questions
 
-A centered desk under a short heading. The topics are set large as the switch; above the list, the person who answers that topic, with a face, a reply time, and a button to ask them. Every topic shares one space, so switching never moves the page. The whole row opens the answer.
+Choose a topic, open one question or expand every answer in the group.
 
 <BlockPreview name="faq-centered" />
 
@@ -17,13 +15,13 @@ A centered desk under a short heading. The topics are set large as the switch; a
 | Best for | Short landing pages. |
 | Content | Three to five topics of two to four questions. Answers of one to three sentences. |
 | Optional | The description, `defaultOpen`, and a person, link, and reply time per topic. Pass `questions` without `topics` for one plain list. |
-| States | The topics are tabs: arrow keys, Home, and End move between them, and an accent rule slides under the chosen word. Enter and Space open a row. Several can be open at once. On a phone the topics wrap onto two lines and the rule follows the chosen word. |
+| States | Each topic retains its open questions. The contact details follow the selected topic. |
 | Also installs | [Accordion](/docs/components/accordion) |
 | Goes well with | [Usage-based pricing](/docs/marketing/pricing#usage-based-pricing), [Editorial closing statement](/docs/marketing/ctas#editorial-closing-statement) |
 
 ## Split questions with contact
 
-The line runs across the page. Under it, the people who answer sit beside a list the visitor can search. The search narrows the list as the visitor types and marks the words it matched. When nothing matches, the contact card takes up the visitor's own question and its button becomes Send this question. On a phone the contact moves below the list.
+Search the answers as you type. If the question is still open, a support contact is ready beside the list.
 
 <BlockPreview name="faq-split" />
 
@@ -32,13 +30,13 @@ The line runs across the page. Under it, the people who answer sit beside a list
 | Best for | Long pages and pricing pages. |
 | Content | A headline that fits one or two lines, five to eight questions, and one to three people with what they answer. |
 | Optional | The contact panel, `defaultOpen`, and the search. |
-| States | Enter and Space open a row. While searching, the field counts the matches and opens up to three of them; Escape clears it. The left column is sticky on desktop. |
+| States | Matching answers stay accessible from the keyboard. Clear the search to restore all questions and return focus to the field. |
 | Also installs | [Accordion](/docs/components/accordion) |
 | Goes well with | [Three plans with annual billing](/docs/marketing/pricing#three-plans-with-annual-billing), [Closing message with product crop](/docs/marketing/ctas#closing-message-with-product-crop) |
 
 ## Open question grid
 
-Every answer in view, each with a piece of the product under it at its real size, to try what the answer says: approve from an email, edit an approved clause, pick a data region, change the day someone joins.
+Read the answers alongside small product examples. Try an approval or move the billing date to see a prorated charge.
 
 <BlockPreview name="faq-open-grid" />
 
@@ -47,7 +45,7 @@ Every answer in view, each with a piece of the product under it at its real size
 | Best for | Four to six short answers. |
 | Content | Four to six. Answers under 40 words. |
 | Optional | The description. A `proof` per question; leave them out for text only. |
-| States | Each proof uses real buttons and radios, and says what changed in its caption, which is announced. |
+| States | All answers remain visible while you interact with the examples. Each demonstration keeps its own state. |
 | Goes well with | [Single offer](/docs/marketing/pricing#single-offer), [Studio inquiry](/docs/marketing/contact#studio-inquiry) |
 
 ## Usage

@@ -7,10 +7,7 @@ import { Button } from "@/registry/default/ui/button"
 import { cn } from "@/lib/utils"
 import { EXAMPLE_LOGOS } from "@/registry/default/marketing/foundation/example-brands"
 import { LogoGroup, LogoItem } from "@/registry/default/marketing/foundation/logo-group"
-import {
-  MarketingContainer,
-  MarketingSection,
-} from "@/registry/default/marketing/foundation/section"
+import { MarketingContainer, MarketingSection } from "@/registry/default/marketing/foundation/section"
 import type { MarketingLogo } from "@/registry/default/marketing/foundation/types"
 
 /** The most recent thing a customer signed off. */
@@ -50,10 +47,10 @@ const STEP_MS = 3400
 function ApprovedMark({ className }: { className?: string }) {
   return (
     <svg viewBox="0 0 14 14" className={cn("size-3.5 shrink-0", className)} fill="none" aria-hidden="true">
-      <circle cx="7" cy="7" r="6.25" fill="var(--mkt-accent)" />
+      <circle cx="7" cy="7" r="6.25" fill="var(--hui-success-9)" />
       <path
         d="m4.4 7.2 1.8 1.8 3.4-3.7"
-        stroke="var(--hui-color-foreground-accent-emphasis)"
+        stroke="var(--hui-color-foreground-success-emphasis)"
         strokeWidth="1.4"
         strokeLinecap="round"
         strokeLinejoin="round"
@@ -64,12 +61,11 @@ function ApprovedMark({ className }: { className?: string }) {
 
 /**
  * A short label and one row of logos at equal visual weight. Under the row,
- * one note names the last thing a customer signed off and travels to sit
- * under that customer, walking from logo to logo. Pointing at or focusing a
+ * a caption follows the most recent approval at each company. Pointing at or focusing a
  * logo holds the note on that customer.
  */
 export function LogosQuietRow({
-  label = "Where policies get signed off in Recto",
+  label = "Teams that publish with Recto",
   logos = EXAMPLE_LOGOS,
   latest = DEFAULT_LATEST,
   id,
@@ -86,12 +82,7 @@ export function LogosQuietRow({
   // Announce only what the visitor chose, never the automatic steps.
   const [chosen, setChosen] = React.useState(false)
 
-  // Where the note and the ink on the rule sit, measured from the row.
   const rowRef = React.useRef<HTMLUListElement>(null)
-  const noteRef = React.useRef<HTMLSpanElement>(null)
-  const markRefs = React.useRef<(HTMLElement | null)[]>([])
-  const [place, setPlace] = React.useState<{ note: number; bar: number; width: number } | null>(null)
-
   React.useEffect(() => {
     const row = rowRef.current
     if (!row || count < 2 || paused || hovered || focused) return
@@ -121,39 +112,16 @@ export function LogosQuietRow({
     }
   }, [count, paused, hovered, focused])
 
-  React.useLayoutEffect(() => {
-    const row = rowRef.current
-    if (!row || !count) return
-    const measure = () => {
-      const mark = markRefs.current[active]
-      const note = noteRef.current
-      if (!mark || !note) return
-      const box = row.getBoundingClientRect()
-      const at = mark.getBoundingClientRect()
-      const left = at.left - box.left
-      // The note starts under the logo, and ends under it when it would run off the row.
-      const fits = left + note.offsetWidth <= box.width
-      setPlace({
-        note: fits ? left : Math.max(0, at.right - box.left - note.offsetWidth),
-        bar: left,
-        width: at.width,
-      })
-    }
-    measure()
-    const observer = new ResizeObserver(measure)
-    observer.observe(row)
-    return () => observer.disconnect()
-  }, [active, count])
-
   if (!logos.length) return null
   if (!live || !count) {
     return (
       <MarketingSection aria-label={label} id={id} className={className}>
         <MarketingContainer>
-          <p className="mkt-title m-0 mb-10 text-(--mkt-ink)">
-            {label}
-          </p>
-          <LogoGroup logos={logos} className="max-[360px]:[&_[data-slot=logo-item]]:[zoom:0.75] lg:flex-wrap xl:[&_[data-slot=logo-item]]:[zoom:1.35]" />
+          <p className="mkt-body mb-9 text-center [font-weight:480]">{label}</p>
+          <LogoGroup
+            logos={logos}
+            className="max-[360px]:[&_[data-slot=logo-item]]:[zoom:0.75] lg:flex-wrap xl:[&_[data-slot=logo-item]]:[zoom:1.35]"
+          />
         </MarketingContainer>
       </MarketingSection>
     )
@@ -164,29 +132,10 @@ export function LogosQuietRow({
     setChosen(true)
   }
   const current = live[active]
-  const glide = "motion-safe:transition-transform motion-safe:duration-500 motion-safe:ease-(--mkt-ease)"
-
   return (
     <MarketingSection aria-label={label} id={id} className={className}>
       <MarketingContainer>
-        <div className="flex flex-wrap items-center justify-between gap-4">
-          <p className="mkt-title m-0 text-(--mkt-ink)">{label}</p>
-          {count > 1 && (
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              className="rounded-full motion-reduce:hidden"
-              aria-controls={lineId}
-              aria-label={paused ? "Play customer updates" : "Pause customer updates"}
-              onClick={() => setPaused((value) => !value)}
-            >
-              {paused ? <Play aria-hidden="true" /> : <Pause aria-hidden="true" />}
-              {paused ? "Play" : "Pause"}
-            </Button>
-          )}
-        </div>
-
+        <p className="mkt-body text-center text-balance [font-weight:480]">{label}</p>
         <ul
           ref={rowRef}
           onPointerEnter={(event) => event.pointerType !== "touch" && setHovered(true)}
@@ -195,7 +144,7 @@ export function LogosQuietRow({
           onBlur={(event) => {
             if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setFocused(false)
           }}
-          className="m-0 mt-8 grid list-none grid-cols-2 items-center gap-x-6 gap-y-2 p-0 sm:grid-cols-3 lg:mt-10 lg:flex lg:flex-wrap lg:justify-between lg:gap-4"
+          className="m-0 mt-4 grid list-none grid-cols-2 items-center justify-items-center gap-x-2 gap-y-2 p-0 sm:grid-cols-3 lg:mt-5 lg:flex lg:flex-wrap lg:justify-between lg:gap-3"
         >
           {logos.map((logo, index) => {
             const on = index === active
@@ -204,7 +153,7 @@ export function LogosQuietRow({
               <LogoItem
                 logo={has ? { ...logo, href: undefined } : logo}
                 className={cn(
-                  "max-[360px]:[zoom:0.75] min-[360px]:max-[430px]:[zoom:0.9] lg:[zoom:1.05] xl:[zoom:1.35] motion-safe:transition-colors motion-safe:duration-300 motion-safe:ease-(--mkt-ease)",
+                  "max-[360px]:[zoom:0.75] min-[360px]:max-[430px]:[zoom:0.9] sm:max-lg:[zoom:1.25] lg:[zoom:1.05] xl:[zoom:1.35] motion-safe:transition-colors motion-safe:duration-300 motion-safe:ease-(--mkt-ease)",
                   on || !has ? "text-(--mkt-ink)" : "text-(--mkt-ink-soft)"
                 )}
               />
@@ -213,67 +162,56 @@ export function LogosQuietRow({
               <li key={logo.name} className="flex">
                 {has ? (
                   <button
-                    ref={(node) => {
-                      markRefs.current[index] = node
-                    }}
                     type="button"
                     aria-pressed={on}
                     aria-describedby={on ? lineId : undefined}
-                    onPointerEnter={() => choose(index)}
+                    onPointerEnter={(event) => event.pointerType !== "touch" && choose(index)}
                     onFocus={() => choose(index)}
                     onClick={() => choose(index)}
                     className={cn(
-                      "relative flex h-14 cursor-pointer items-center rounded-(--mkt-radius-control) border-0 bg-transparent outline-none focus-visible:[outline:var(--hui-focus-ring)] focus-visible:outline-offset-4 lg:h-16",
-                      // A phone has no rule under the row, so the chosen logo carries its own.
-                      "after:absolute after:inset-x-0 after:bottom-1.5 after:h-0.5 after:rounded-full after:bg-(--mkt-ink) after:content-[''] lg:after:hidden",
+                      "relative flex h-14 cursor-pointer items-center rounded-(--mkt-radius-control) border-0 bg-transparent outline-none focus-visible:[outline:var(--hui-focus-ring)] focus-visible:outline-offset-4 sm:h-20",
+                      "after:absolute after:inset-x-0 after:bottom-0 after:h-0.5 after:rounded-full after:bg-(--mkt-accent) after:content-[''] motion-safe:after:transition-opacity",
                       on ? "after:opacity-100" : "after:opacity-0"
                     )}
                   >
                     {mark}
                   </button>
                 ) : (
-                  <span className="flex h-14 items-center lg:h-16">{mark}</span>
+                  <span className="flex h-14 items-center sm:h-20">{mark}</span>
                 )}
               </li>
             )
           })}
         </ul>
 
-        {/* One rule under the row. Its ink follows the customer the note is about. */}
-        <div aria-hidden="true" className="relative mt-3 hidden h-px bg-(--mkt-line-strong) lg:block">
-          <span
-            className={cn(
-              "absolute top-[-0.5px] left-0 h-[2px] w-px origin-left bg-(--mkt-ink)",
-              glide,
-              !place && "opacity-0"
-            )}
-            style={place ? { transform: `translateX(${place.bar}px) scaleX(${place.width})` } : undefined}
-          />
-        </div>
-
-        {/* The latest sign-off. Room for two lines is kept so nothing below moves. */}
-        <p
-          id={lineId}
-          aria-live={chosen ? "polite" : "off"}
-          className="m-0 mt-6 min-h-[3.75rem] lg:mt-6"
-        >
-          <span
-            ref={noteRef}
-            className={cn("inline-block max-w-full lg:max-w-[30rem] lg:[transform:translateX(var(--x,0px))]", glide)}
-            style={place ? ({ "--x": `${place.note}px` } as React.CSSProperties) : undefined}
-          >
-            <span key={active} className="mkt-swap flex flex-col gap-0.5">
-              <span className="flex items-center gap-2.5 text-[1.0625rem] leading-6 tracking-[-0.012em] sm:text-[1.25rem] sm:leading-7 sm:tracking-[-0.016em] text-(--mkt-ink) [font-weight:500]">
-                <ApprovedMark className="sm:size-4" />
-                <span className="sr-only">{logos[active]?.name}:</span>
+        <div className="flex min-h-[4rem] items-center justify-center gap-3 border-t border-(--mkt-line) pt-3">
+          <p id={lineId} aria-live={chosen ? "polite" : "off"} className="mkt-meta min-w-0 text-center">
+            <span
+              key={active}
+              className="mkt-swap inline-flex flex-wrap items-center justify-center gap-x-3 gap-y-0.5"
+            >
+              <span className="inline-flex items-center gap-2 text-(--mkt-ink)">
+                <ApprovedMark />
+                <span className="sr-only">{logos[active]?.name}</span>
                 {current.document}
               </span>
-              <span className="ps-6 text-[0.9375rem] leading-6 text-(--mkt-ink-soft) tabular-nums sm:ps-[1.625rem] sm:text-[1rem]">
-                {current.detail}
-              </span>
+              <span className="tabular-nums">{current.detail}</span>
             </span>
-          </span>
-        </p>
+          </p>
+          {count > 1 && (
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon-sm"
+              className="rounded-full text-(--mkt-ink-soft) motion-reduce:hidden"
+              aria-controls={lineId}
+              aria-label={paused ? "Play customer updates" : "Pause customer updates"}
+              onClick={() => setPaused((value) => !value)}
+            >
+              {paused ? <Play aria-hidden="true" /> : <Pause aria-hidden="true" />}
+            </Button>
+          )}
+        </div>
       </MarketingContainer>
     </MarketingSection>
   )

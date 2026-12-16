@@ -8,12 +8,25 @@ import {
   ChevronDown as ChevronDownIcon,
   Copy as CopyIcon,
   Ellipsis as EllipsisIcon,
+  ListFilter,
+  MailPlus,
+  Plus,
   Search as SearchIcon,
   Trash2 as TrashIcon,
   Undo2 as UndoIcon,
   X as XIcon,
 } from "honestui/icons"
 
+import { BlockPortrait } from "@/registry/default/blocks/components/block-portrait"
+import { DocMark } from "@/registry/default/blocks/components/document-mark"
+import { RoleIcon } from "@/registry/default/blocks/components/role-icon"
+import {
+  PAGE,
+  PAGE_TITLE,
+  PANEL,
+  WorkspaceBar,
+  type PageNavigation,
+} from "@/registry/default/blocks/components/saas-page"
 import { cn } from "@/lib/utils"
 import { Avatar, AvatarFallback } from "@/registry/default/ui/avatar"
 import { Button } from "@/registry/default/ui/button"
@@ -24,24 +37,25 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/registry/default/ui/dropdown-menu"
-import {
-  InputGroup,
-  InputGroupAddon,
-  InputGroupInput,
-} from "@/registry/default/ui/input-group"
-import {
-  Select,
-  SelectItem,
-  SelectPopup,
-  SelectTrigger,
-  SelectValue,
-} from "@/registry/default/ui/select"
+import { InputGroup, InputGroupAddon, InputGroupInput } from "@/registry/default/ui/input-group"
+import { Select, SelectItem, SelectPopup, SelectTrigger, SelectValue } from "@/registry/default/ui/select"
 
 /* --------------------------------------------------------------- Types */
 
 type MemberRole = "Owner" | "Admin" | "Approver" | "Member" | "Guest"
 
-type AvatarColor = "neutral" | "indigo" | "orange" | "mint" | "sky" | "cyan" | "iris" | "purple" | "pink" | "gold" | "grass"
+type AvatarColor =
+  | "neutral"
+  | "indigo"
+  | "orange"
+  | "mint"
+  | "sky"
+  | "cyan"
+  | "iris"
+  | "purple"
+  | "pink"
+  | "gold"
+  | "grass"
 
 /** A document that is waiting on this person's approval right now. */
 interface WaitingDocument {
@@ -92,6 +106,7 @@ interface TeamMembersProps {
   onAddSeats?: (count: number) => void
   /** Called after a role change, with who it was and the new role. */
   onRoleChange?: (member: TeamMember, role: MemberRole) => void
+  navigation?: PageNavigation
   className?: string
 }
 
@@ -143,10 +158,38 @@ const MEMBERS: TeamMember[] = [
     lastActive: "This morning",
     waiting: [{ name: "Sundial security review", kind: "SEC", since: "2026-12-05" }],
   },
-  { id: "sam", name: "Sam Okafor", email: "sam@harrow.co", role: "Approver", color: "sky", lastActive: "Yesterday" },
-  { id: "priya", name: "Priya Nair", email: "priya@harrow.co", role: "Member", color: "pink", lastActive: "Thursday" },
-  { id: "jonas", name: "Jonas Weck", email: "jonas@harrow.co", role: "Member", color: "cyan", lastActive: "Yesterday" },
-  { id: "mara", name: "Mara Osei", email: "mara@harrow.co", role: "Member", color: "purple", lastActive: "Last week" },
+  {
+    id: "sam",
+    name: "Sam Okafor",
+    email: "sam@harrow.co",
+    role: "Approver",
+    color: "sky",
+    lastActive: "Yesterday",
+  },
+  {
+    id: "priya",
+    name: "Priya Nair",
+    email: "priya@harrow.co",
+    role: "Member",
+    color: "pink",
+    lastActive: "Thursday",
+  },
+  {
+    id: "jonas",
+    name: "Jonas Weck",
+    email: "jonas@harrow.co",
+    role: "Member",
+    color: "cyan",
+    lastActive: "Yesterday",
+  },
+  {
+    id: "mara",
+    name: "Mara Osei",
+    email: "mara@harrow.co",
+    role: "Member",
+    color: "purple",
+    lastActive: "Last week",
+  },
 ]
 
 const INVITES: TeamInvite[] = [
@@ -175,7 +218,11 @@ function addDays(iso: string, count: number) {
 }
 
 function shortDate(iso: string) {
-  return new Date(`${iso}T12:00:00Z`).toLocaleDateString("en-GB", { day: "numeric", month: "short", timeZone: "UTC" })
+  return new Date(`${iso}T12:00:00Z`).toLocaleDateString("en-GB", {
+    day: "numeric",
+    month: "short",
+    timeZone: "UTC",
+  })
 }
 
 function since(iso: string, today: string) {
@@ -222,28 +269,6 @@ const LATE_AFTER = 5
 
 /* -------------------------------------------------------------- Pieces */
 
-/** A small page with a folded corner and the document's type on it. */
-function DocMark({ kind, className }: { kind: string; className?: string }) {
-  return (
-    <span aria-hidden="true" className={cn("relative block h-[34px] w-7 shrink-0", className)}>
-      <svg className="absolute inset-0 size-full" fill="none" viewBox="0 0 28 34">
-        <path
-          d="M4.25.75h14.5l6.5 6.5v22.5a3.5 3.5 0 0 1-3.5 3.5H4.25a3.5 3.5 0 0 1-3.5-3.5V4.25a3.5 3.5 0 0 1 3.5-3.5Z"
-          fill="var(--sheet)"
-          stroke="var(--sheet-edge)"
-          strokeWidth="0.9"
-        />
-        <path d="M18.75.75v4a2.5 2.5 0 0 0 2.5 2.5h4" stroke="var(--sheet-edge)" strokeWidth="0.9" />
-        <rect fill="var(--sheet-line)" height="1.5" rx=".75" width="11" x="5.5" y="10" />
-        <rect fill="var(--sheet-line)" height="1.5" rx=".75" width="15" x="5.5" y="13.5" />
-      </svg>
-      <span className="absolute inset-x-0 bottom-[5px] text-center text-[10px] leading-none font-medium tracking-[-0.04em] text-[var(--hui-color-foreground-base-secondary)]">
-        {kind}
-      </span>
-    </span>
-  )
-}
-
 function RoleSelect({
   value,
   onChange,
@@ -259,7 +284,10 @@ function RoleSelect({
 }) {
   return (
     <Select
-      items={ROLES.filter((role) => role.value !== "Owner").map((role) => ({ value: role.value, label: role.label }))}
+      items={ROLES.filter((role) => role.value !== "Owner").map((role) => ({
+        value: role.value,
+        label: role.label,
+      }))}
       value={value}
       onValueChange={(next) => next && onChange(next as MemberRole)}
     >
@@ -269,14 +297,21 @@ function RoleSelect({
         variant={quiet ? "text" : "outline"}
         className={className}
       >
-        <SelectValue>{value}</SelectValue>
+        <SelectValue>
+          <span className="inline-flex items-center gap-1.5">
+            <RoleIcon role={value} className="size-3.5 max-sm:hidden" />
+            {value}
+          </span>
+        </SelectValue>
       </SelectTrigger>
       <SelectPopup align="end" className="min-w-60">
         {ROLES.filter((role) => role.value !== "Owner").map((role) => (
           <SelectItem key={role.value} value={role.value}>
             <span className="flex flex-col py-0.5">
               <span>{role.label}</span>
-              <span className="text-[13px] leading-4 text-[var(--hui-color-foreground-base-secondary)]">{role.hint}</span>
+              <span className="text-[13px] leading-4 text-[var(--hui-color-foreground-base-secondary)]">
+                {role.hint}
+              </span>
             </span>
           </SelectItem>
         ))}
@@ -290,18 +325,24 @@ type SeatKind = "member" | "invite" | "new" | "free" | "over"
 interface Seat {
   key: string
   kind: SeatKind
+  name?: string
   label: string
   color?: AvatarColor
 }
 
-const SEAT = "size-10 max-sm:size-[26px] shrink-0 rounded-full"
+const SEAT = "size-10 max-sm:size-[24px] shrink-0 rounded-full"
 
 /** One seat on the plan: a person, an invitation holding it, a new address, or nothing yet. */
 function SeatMark({ seat }: { seat: Seat }) {
   if (seat.kind === "member") {
     return (
-      <Avatar color={seat.color ?? "neutral"} size="6" className={cn(SEAT, "max-sm:[--fallback-font-size:10px]")}>
+      <Avatar
+        color={seat.color ?? "neutral"}
+        size="6"
+        className={cn(SEAT, "max-sm:[--fallback-font-size:10px]")}
+      >
         <AvatarFallback>{seat.label}</AvatarFallback>
+        <BlockPortrait name={seat.name} />
       </Avatar>
     )
   }
@@ -380,6 +421,7 @@ export function TeamMembers({
   onInvite,
   onAddSeats,
   onRoleChange,
+  navigation,
   className,
 }: TeamMembersProps) {
   const titleId = React.useId()
@@ -393,6 +435,7 @@ export function TeamMembers({
   const [chips, setChips] = React.useState<string[]>([])
   const [text, setText] = React.useState("")
   const [role, setRole] = React.useState<MemberRole>("Member")
+  const [filterRole, setFilterRole] = React.useState("all")
   const [query, setQuery] = React.useState("")
   const [open, setOpen] = React.useState<Set<string>>(() => new Set())
   const [reminded, setReminded] = React.useState<Set<string>>(() => new Set())
@@ -406,7 +449,8 @@ export function TeamMembers({
     ...members.map((member) => [member.email.toLowerCase(), "is already a member"] as const),
     ...invites.map((invite) => [invite.email.toLowerCase(), "already has an invitation"] as const),
   ])
-  const problemOf = (chip: string) => (!EMAIL.test(chip) ? "isn't an email address" : known.get(chip.toLowerCase()))
+  const problemOf = (chip: string) =>
+    !EMAIL.test(chip) ? "isn't an email address" : known.get(chip.toLowerCase())
   const bad = chips.filter((chip) => problemOf(chip))
   const ready = chips.filter((chip) => !problemOf(chip))
   const held = members.length + invites.length
@@ -417,11 +461,18 @@ export function TeamMembers({
     ...members.map((member) => ({
       key: member.id,
       kind: "member" as const,
+      name: member.name,
       label: initials(member.name),
       color: member.color,
     })),
-    ...invites.map((invite) => ({ key: invite.id, kind: "invite" as const, label: emailInitials(invite.email) })),
-    ...ready.slice(0, free).map((email) => ({ key: `new-${email}`, kind: "new" as const, label: emailInitials(email) })),
+    ...invites.map((invite) => ({
+      key: invite.id,
+      kind: "invite" as const,
+      label: emailInitials(invite.email),
+    })),
+    ...ready
+      .slice(0, free)
+      .map((email) => ({ key: `new-${email}`, kind: "new" as const, label: emailInitials(email) })),
     ...Array.from({ length: Math.max(0, free - ready.length) }, (_, index) => ({
       key: `free-${index}`,
       kind: "free" as const,
@@ -520,7 +571,9 @@ export function TeamMembers({
   }
 
   function startHandoff(member: TeamMember, next: MemberRole | null) {
-    const taker = approvers.find((item) => item.id !== member.id && item.id !== currentUserId) ?? approvers.find((item) => item.id !== member.id)
+    const taker =
+      approvers.find((item) => item.id !== member.id && item.id !== currentUserId) ??
+      approvers.find((item) => item.id !== member.id)
     setHandoff({ memberId: member.id, role: next, to: taker?.id ?? "" })
   }
 
@@ -564,7 +617,9 @@ export function TeamMembers({
 
   function resend(invite: TeamInvite) {
     setInvites((current) => current.map((item) => (item.id === invite.id ? { ...item, sent: today } : item)))
-    setNotice({ text: `Sent ${invite.email} a fresh invitation. It's open until ${shortDate(addDays(today, inviteDays))}.` })
+    setNotice({
+      text: `Sent ${invite.email} a fresh invitation. It's open until ${shortDate(addDays(today, inviteDays))}.`,
+    })
   }
 
   function cancel(invite: TeamInvite) {
@@ -577,7 +632,10 @@ export function TeamMembers({
     const previous = snapshot()
     setSeats((current) => current + 1)
     onAddSeats?.(1)
-    setNotice({ text: `Added a seat: ${seats + 1} on the ${plan.name} plan, $${plan.seatPrice} more a month.`, previous })
+    setNotice({
+      text: `Added a seat: ${seats + 1} on the ${plan.name} plan, $${plan.seatPrice} more a month.`,
+      previous,
+    })
   }
 
   /* Notices and undo */
@@ -622,15 +680,14 @@ export function TeamMembers({
   /* Rendering */
 
   const q = query.trim().toLowerCase()
+  const match = (fields: string[]) => fields.some((field) => field.toLowerCase().includes(q))
   const shown = members.filter(
     (member) =>
-      !q ||
-      member.name.toLowerCase().includes(q) ||
-      member.email.toLowerCase().includes(q) ||
-      member.role.toLowerCase().includes(q)
+      (filterRole === "all" || member.role === filterRole) && match([member.name, member.email, member.role])
   )
-  const shownInvites = invites.filter((invite) => !q || invite.email.includes(q) || invite.role.toLowerCase().includes(q))
-
+  const shownInvites = invites.filter(
+    (invite) => (filterRole === "all" || invite.role === filterRole) && match([invite.email, invite.role])
+  )
 
   const sendLabel =
     overBy > 0
@@ -644,34 +701,24 @@ export function TeamMembers({
   const seatSummary = `${held} of ${seats} seats in use: ${plural(members.length, "member")}, ${plural(invites.length, "open invitation")}, ${plural(free, "free seat")}.`
 
   return (
-    <section
-      aria-labelledby={titleId}
-      className={cn(
-        TOKENS,
-        "relative mx-auto w-full max-w-[72rem] px-4 pt-6 pb-10 text-[var(--hui-color-foreground-base-primary)] sm:px-6 lg:px-10 lg:pt-14",
-        className
-      )}
-    >
+    <section aria-labelledby={titleId} className={cn(TOKENS, PAGE, className)}>
+      <WorkspaceBar navigation={navigation} />
       <header className="flex flex-col gap-1">
-        <h2 id={titleId} data-slot="page-title" className="text-[26px] leading-8 font-medium tracking-[-0.022em]">
+        <h2 id={titleId} data-slot="page-title" className={PAGE_TITLE}>
           Members
         </h2>
         <p className="text-sm leading-[22px] text-[var(--hui-color-foreground-base-secondary)]">
-          Who is in Harrow Legal, what they can do, and what is waiting on them.
+          {plural(members.length, "member")} · {plural(invites.length, "pending invitation")} ·{" "}
+          {members.reduce((sum, item) => sum + (item.waiting?.length ?? 0), 0)} approvals waiting
         </p>
       </header>
 
       {/* Seats, and the invitations that will take them */}
-      <form
-        noValidate
-        onSubmit={send}
-        aria-label="Invite people"
-        className="mt-7 rounded-[18px] bg-[var(--wash)] p-4 sm:mt-9 sm:p-6"
-      >
-        <div className="flex flex-wrap items-center gap-x-8 gap-y-4">
-          <div className="w-36 shrink-0 max-sm:w-full">
+      <form noValidate onSubmit={send} aria-label="Invite people" className={cn(PANEL, "mt-6 overflow-hidden")}>
+        <div className="flex flex-wrap items-center gap-x-8 gap-y-3 rounded-t-[17px] border-b border-[var(--line)] bg-linear-to-br from-[var(--neutral)] to-[var(--surface)] p-4 sm:px-6 sm:py-5">
+          <div className="flex shrink-0 flex-col max-sm:w-full max-sm:flex-row max-sm:items-center max-sm:justify-between sm:w-36">
             <p className={SECONDARY}>{plan.name} plan seats</p>
-            <p className="mt-0.5 text-[26px] leading-8 font-medium tracking-[-0.02em] tabular-nums">
+            <p className="mt-0.5 text-3xl leading-8 font-semibold tracking-tight tabular-nums max-sm:text-xl">
               {held}
               <span className="text-[var(--hui-color-foreground-base-secondary)]"> of {seats}</span>
             </p>
@@ -687,7 +734,10 @@ export function TeamMembers({
               ))}
               {overSeats.length > 0 && (
                 <>
-                  <span aria-hidden="true" className="mx-1 h-10 w-px bg-[var(--rule-strong)] max-sm:mx-0.5 max-sm:h-[26px]" />
+                  <span
+                    aria-hidden="true"
+                    className="mx-1 h-10 w-px bg-[var(--rule-strong)] max-sm:mx-0.5 max-sm:h-[26px]"
+                  />
                   {overSeats.map((seat) => (
                     <span key={seat.key} aria-hidden="true" className="contents">
                       <SeatMark seat={seat} />
@@ -696,7 +746,9 @@ export function TeamMembers({
                 </>
               )}
             </div>
-            <div className={cn("mt-2.5 flex flex-wrap items-center justify-between gap-x-4 gap-y-1", SECONDARY)}>
+            <div
+              className={cn("mt-2.5 flex flex-wrap items-center justify-between gap-x-4 gap-y-1", SECONDARY)}
+            >
               <p aria-hidden="true" className="flex flex-wrap gap-x-4 gap-y-1 tabular-nums">
                 <Key kind="member">{plural(members.length, "member")}</Key>
                 <Key kind="invite">{invites.length} invited</Key>
@@ -704,9 +756,10 @@ export function TeamMembers({
                 {overBy > 0 && <Key kind="over">{overBy} past the plan</Key>}
                 <Key kind="free">{Math.max(0, free - ready.length)} free</Key>
               </p>
-              <p className="flex items-center gap-1 tabular-nums">
-                ${plan.seatPrice} a seat each month
-                <Button type="button" variant="link" size="sm" onClick={addSeat} className="-me-2.5">
+              <p className="flex flex-wrap items-center gap-x-3 tabular-nums">
+                ${plan.seatPrice} / seat per month
+                <Button type="button" variant="outline" size="sm" onClick={addSeat}>
+                  <Plus aria-hidden="true" />
                   Add a seat
                 </Button>
               </p>
@@ -714,7 +767,13 @@ export function TeamMembers({
           </div>
         </div>
 
-        <div className="mt-5 flex flex-col gap-2 sm:flex-row sm:items-start">
+        <h3
+          data-slot="section-title"
+          className="px-4 pt-4 text-[15px] font-medium tracking-[-0.01em] sm:px-6 sm:pt-5"
+        >
+          Invite teammates
+        </h3>
+        <div className="mt-3 flex flex-col gap-2 px-4 sm:px-6 md:flex-row md:items-start">
           <div className="min-w-0 flex-1">
             <label htmlFor={fieldId} className="sr-only">
               Email addresses
@@ -815,32 +874,42 @@ export function TeamMembers({
               />
             </div>
           </div>
-          <div className="flex gap-2">
+          <div className="flex flex-wrap gap-2 max-[440px]:flex-col">
             <RoleSelect
               label="Role for the people you invite"
               value={role}
               onChange={setRole}
-              className="min-h-9 w-[8.5rem] rounded-[10px] bg-[var(--field)] max-sm:flex-1"
+              className="min-h-9 w-[8.5rem] min-w-32 rounded-[10px] bg-[var(--field)] max-md:flex-1 max-[440px]:w-full"
             />
-            <Button type="submit" className="min-h-9 rounded-[10px]">
+            <Button
+              type="submit"
+              variant="accent"
+              className="h-auto min-h-9 rounded-[10px] py-1.5 whitespace-normal max-md:grow"
+            >
+              <MailPlus aria-hidden="true" />
               {sendLabel}
             </Button>
           </div>
         </div>
 
-        <div className="mt-2 min-h-5 text-[13px] leading-5">
+        <div className="mt-2 min-h-5 px-4 pb-4 text-[13px] leading-5 sm:px-6 sm:pb-5">
           {bad.length > 0 ? (
             <p id={problemId} className="text-[var(--hui-color-foreground-danger-primary)]">
-              {bad.map((chip) => `${chip} ${problemOf(chip)}`).join(". ")}. Remove {bad.length === 1 ? "it" : "them"} to send.
+              {bad.map((chip) => `${chip} ${problemOf(chip)}`).join(". ")}. Remove{" "}
+              {bad.length === 1 ? "it" : "them"} to send.
             </p>
           ) : null}
-          <p id={helpId} className={cn("text-[var(--hui-color-foreground-base-secondary)]", bad.length > 0 && "sr-only")}>
+          <p
+            id={helpId}
+            className={cn("text-[var(--hui-color-foreground-base-secondary)]", bad.length > 0 && "sr-only")}
+          >
             {overBy > 0 ? (
               <>
                 <span className="text-[var(--caution)]">
                   {plural(ready.length, "invitation")}, {free === 0 ? "no seats" : plural(free, "seat")} free.
                 </span>{" "}
-                Sending adds {plural(overBy, "seat")} to the {plan.name} plan, ${overBy * plan.seatPrice} more a month.
+                Sending adds {plural(overBy, "seat")} to the {plan.name} plan, ${overBy * plan.seatPrice} more a
+                month.
               </>
             ) : ready.length > 0 ? (
               `${plural(ready.length, "invitation")} as ${role}, open until ${shortDate(addDays(today, inviteDays))}. Each holds a seat until it's accepted.`
@@ -852,260 +921,329 @@ export function TeamMembers({
       </form>
 
       {/* The people */}
-      <div className="mt-10 flex flex-wrap items-end justify-between gap-x-6 gap-y-3 sm:mt-12">
+      <div className="mt-6 mb-3 flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
         <div>
-          <h3 id={listId} data-slot="section-title" className="text-[15px] leading-6 font-medium tracking-[-0.01em]">
-            People <span className="font-normal tabular-nums text-[var(--hui-color-foreground-base-secondary)]">{members.length}</span>
+          <h3
+            id={listId}
+            data-slot="section-title"
+            className="text-[15px] leading-6 font-medium tracking-[-0.01em]"
+          >
+            People{" "}
+            <span className="font-normal tabular-nums text-[var(--hui-color-foreground-base-secondary)]">
+              {shown.length}
+            </span>
           </h3>
         </div>
-        <InputGroup className="h-8 w-60 max-sm:w-full">
-          <InputGroupAddon>
-            <SearchIcon aria-hidden="true" className="size-3.5" />
-          </InputGroupAddon>
-          <InputGroupInput
-            type="search"
-            aria-label="Search people"
-            placeholder="Search name, email or role"
-            value={query}
-            onChange={(event) => setQuery(event.target.value)}
-            className="text-[13px]"
-          />
-        </InputGroup>
+        <div className="flex min-w-0 items-center gap-2 max-sm:w-full">
+          <InputGroup className="h-9 min-w-0 flex-1 sm:w-64">
+            <InputGroupAddon>
+              <SearchIcon aria-hidden="true" className="size-3.5" />
+            </InputGroupAddon>
+            <InputGroupInput
+              type="search"
+              aria-label="Search people"
+              placeholder="Search people"
+              value={query}
+              onChange={(event) => setQuery(event.target.value)}
+              className="text-[13px]"
+            />
+          </InputGroup>
+          <Select
+            value={filterRole}
+            items={[{ value: "all", label: "All roles" }, ...ROLES]}
+            onValueChange={(next) => setFilterRole(next ?? "all")}
+          >
+            <SelectTrigger className="h-9 w-auto gap-2" aria-label="Filter by role">
+              <ListFilter className="size-4 max-sm:hidden" aria-hidden="true" />
+              <SelectValue />
+            </SelectTrigger>
+            <SelectPopup align="end" className="min-w-40">
+              <SelectItem value="all">All roles</SelectItem>
+              {ROLES.map(({ value }) => (
+                <SelectItem key={value} value={value}>
+                  <RoleIcon role={value} /> {value}
+                </SelectItem>
+              ))}
+            </SelectPopup>
+          </Select>
+        </div>
       </div>
 
-      <div
-        aria-hidden="true"
-        className={cn(
-          "-mx-3 mt-4 grid grid-cols-[minmax(0,1fr)_13rem_8rem_9rem_2rem] items-center gap-x-4 px-3 pb-1 max-lg:grid-cols-[minmax(0,1fr)_13rem_9rem_2rem] max-md:hidden",
-          SECONDARY
-        )}
-      >
-        <span>Person</span>
-        <span>Approving now</span>
-        <span className="max-lg:hidden">Last active</span>
-        <span>Role</span>
-        <span />
-      </div>
+      <div className={cn(PANEL, "overflow-hidden", !shown.length && shownInvites.length && "hidden")}>
+        <div
+          aria-hidden="true"
+          className={cn(
+            "grid grid-cols-[minmax(0,1fr)_13rem_8rem_9rem_2rem] items-center gap-x-4 bg-[var(--neutral)] px-4 py-2.5 max-lg:grid-cols-[minmax(0,1fr)_13rem_9rem_2rem] max-md:hidden",
+            SECONDARY
+          )}
+        >
+          <span>Person</span>
+          <span>Approving now</span>
+          <span className="max-lg:hidden">Last active</span>
+          <span>Role</span>
+          <span />
+        </div>
 
-      <ul aria-labelledby={listId} className="-mx-3 flex flex-col max-md:mt-3">
-        {shown.map((member) => {
-          const me = member.id === currentUserId
-          const lastOwner = member.role === "Owner" && owners.length === 1
-          const waiting = member.waiting ?? []
-          const age = oldest(waiting, today)
-          const expanded = open.has(member.id) && waiting.length > 0
-          const pending = handoff?.memberId === member.id ? handoff : null
-          const detailId = `${listId}-${member.id}`
-          return (
-            <li key={member.id} className="flex flex-col">
-              <div
-                className={cn(
-                  "grid grid-cols-[minmax(0,1fr)_13rem_8rem_9rem_2rem] items-center gap-x-4 rounded-[12px] px-3 py-2.5 max-lg:grid-cols-[minmax(0,1fr)_13rem_9rem_2rem] max-md:grid-cols-[minmax(0,1fr)_auto] max-md:gap-y-1",
-                  pending ? "bg-[var(--caution-wash)] rounded-b-none" : expanded ? "bg-[var(--hover)] rounded-b-none" : "hover:bg-[var(--hover)]"
-                )}
-              >
-                <div className="flex min-w-0 items-center gap-3">
-                  <Avatar aria-hidden="true" color={member.color ?? "neutral"} size="5">
-                    <AvatarFallback>{initials(member.name)}</AvatarFallback>
-                  </Avatar>
-                  <div className="min-w-0">
-                    <p className="truncate text-sm leading-5 font-medium tracking-[-0.006em]">
-                      {member.name}
-                      {me && <span className="font-normal text-[var(--hui-color-foreground-base-secondary)]"> (you)</span>}
-                    </p>
-                    <p className={cn("truncate", SECONDARY)}>{member.email}</p>
-                  </div>
-                </div>
-
-                <div className={cn("min-w-0 max-md:order-last max-md:col-span-2 max-md:ps-11", !waiting.length && !canApprove(member.role) && "max-md:hidden")}>
-                  {waiting.length > 0 ? (
-                    <button
-                      type="button"
-                      aria-expanded={expanded}
-                      aria-controls={expanded ? detailId : undefined}
-                      onClick={() => toggleOpen(member.id)}
-                      className="group/wait -ms-1.5 inline-flex h-7 max-w-full cursor-pointer items-center gap-1 rounded-[8px] px-1.5 text-[13px] leading-5 outline-none hover:bg-[var(--hui-color-background-base-primary-hover)] focus-visible:[outline:var(--hui-focus-ring)]"
-                    >
-                      <span className="truncate">
-                        Approving {waiting.length}
-                        <span className="text-[var(--hui-color-foreground-base-secondary)]"> · </span>
-                        <span
-                          className={
-                            age >= LATE_AFTER ? "text-[var(--caution)]" : "text-[var(--hui-color-foreground-base-secondary)]"
-                          }
-                        >
-                          oldest {age === 0 ? "today" : plural(age, "day")}
-                        </span>
-                      </span>
-                      <ChevronDownIcon
-                        aria-hidden="true"
-                        className={cn(
-                          "size-3.5 shrink-0 text-[var(--hui-color-foreground-base-secondary)] motion-safe:transition-transform",
-                          expanded && "rotate-180"
+        <ul aria-labelledby={listId} className="flex flex-col divide-y divide-[var(--line)]">
+          {shown.map((member) => {
+            const me = member.id === currentUserId
+            const lastOwner = member.role === "Owner" && owners.length === 1
+            const waiting = member.waiting ?? []
+            const age = oldest(waiting, today)
+            const expanded = open.has(member.id) && waiting.length > 0
+            const pending = handoff?.memberId === member.id ? handoff : null
+            const detailId = `${listId}-${member.id}`
+            return (
+              <li key={member.id} className="flex flex-col">
+                <div
+                  className={cn(
+                    "grid grid-cols-[minmax(0,1fr)_13rem_8rem_9rem_2rem] items-center gap-x-4 px-3 py-3 sm:px-4 max-lg:grid-cols-[minmax(0,1fr)_13rem_9rem_2rem] max-md:grid-cols-[minmax(0,1fr)_auto] max-md:gap-y-1 max-sm:gap-x-1",
+                    pending
+                      ? "bg-[var(--caution-wash)] rounded-b-none"
+                      : expanded
+                        ? "bg-[var(--hover)] rounded-b-none"
+                        : "hover:bg-[var(--hover)]"
+                  )}
+                >
+                  <div className="flex min-w-0 items-center gap-3 max-sm:col-span-2">
+                    <Avatar aria-hidden="true" color={member.color ?? "neutral"} size="5">
+                      <AvatarFallback>{initials(member.name)}</AvatarFallback>
+                      <BlockPortrait name={member.name} />
+                    </Avatar>
+                    <div className="min-w-0">
+                      <p className="truncate text-sm leading-5 font-medium tracking-[-0.006em]">
+                        {member.name}
+                        {me && (
+                          <span className="font-normal text-[var(--hui-color-foreground-base-secondary)]">
+                            {" "}
+                            (you)
+                          </span>
                         )}
-                      />
-                    </button>
-                  ) : (
-                    canApprove(member.role) ? (
+                      </p>
+                      <p className={cn("truncate", SECONDARY)}>{member.email}</p>
+                    </div>
+                  </div>
+
+                  <div
+                    className={cn(
+                      "min-w-0 max-md:order-last max-md:col-span-2 max-md:ps-11",
+                      !waiting.length && !canApprove(member.role) && "max-md:hidden"
+                    )}
+                  >
+                    {waiting.length > 0 ? (
+                      <button
+                        type="button"
+                        aria-expanded={expanded}
+                        aria-controls={expanded ? detailId : undefined}
+                        onClick={() => toggleOpen(member.id)}
+                        className="group/wait -ms-1.5 inline-flex h-7 max-w-full cursor-pointer items-center gap-1 rounded-[8px] px-1.5 text-[13px] leading-5 outline-none hover:bg-[var(--hui-color-background-base-primary-hover)] focus-visible:[outline:var(--hui-focus-ring)]"
+                      >
+                        <span className="truncate">
+                          Approving {waiting.length}
+                          <span className="text-[var(--hui-color-foreground-base-secondary)]"> · </span>
+                          <span
+                            className={
+                              age >= LATE_AFTER
+                                ? "text-[var(--caution)]"
+                                : "text-[var(--hui-color-foreground-base-secondary)]"
+                            }
+                          >
+                            oldest {age === 0 ? "today" : plural(age, "day")}
+                          </span>
+                        </span>
+                        <ChevronDownIcon
+                          aria-hidden="true"
+                          className={cn(
+                            "size-3.5 shrink-0 text-[var(--hui-color-foreground-base-secondary)] motion-safe:transition-transform",
+                            expanded && "rotate-180"
+                          )}
+                        />
+                      </button>
+                    ) : canApprove(member.role) ? (
                       <span className={SECONDARY}>Nothing waiting</span>
                     ) : (
                       <span className={SECONDARY}>
                         <span aria-hidden="true">—</span>
                         <span className="sr-only">Doesn’t approve</span>
                       </span>
-                    )
-                  )}
-                </div>
+                    )}
+                  </div>
 
-                <span className={cn("max-lg:hidden", SECONDARY)}>{member.lastActive}</span>
+                  <span className={cn("max-lg:hidden", SECONDARY)}>{member.lastActive}</span>
 
-                <div className="flex items-center max-md:justify-end">
-                  {lastOwner ? (
-                    <span className="px-0 text-[13px] leading-5" title="The only owner. Make someone else owner first.">
-                      Owner
+                  <div className="flex items-center max-md:justify-end max-sm:col-span-2 max-sm:justify-between max-sm:ps-11">
+                    {lastOwner ? (
+                      <span
+                        className="inline-flex items-center gap-1.5 px-0 text-[13px] leading-5"
+                        title="The only owner. Make someone else owner first."
+                      >
+                        <RoleIcon role="owner" className="size-3.5 max-sm:hidden" />
+                        Owner
+                      </span>
+                    ) : (
+                      <RoleSelect
+                        quiet
+                        label={`Role of ${member.name}`}
+                        value={pending?.role ?? member.role}
+                        onChange={(next) => changeRole(member, next)}
+                        className="-ms-2 w-auto bg-transparent px-2 [&>[data-slot=select-trigger-icon]]:ms-1 [&>[data-slot=select-trigger-icon]]:size-3.5"
+                      />
+                    )}
+                    <span className="md:hidden">
+                      <RowMenu
+                        onCopy={() => void copyEmail(member)}
+                        member={member}
+                        lastOwner={lastOwner}
+                        onRemove={() => askRemove(member)}
+                      />
                     </span>
-                  ) : (
-                    <RoleSelect
-                      quiet
-                      label={`Role of ${member.name}`}
-                      value={pending?.role ?? member.role}
-                      onChange={(next) => changeRole(member, next)}
-                      className="-ms-2 w-auto bg-transparent px-2 [&>[data-slot=select-trigger-icon]]:ms-1 [&>[data-slot=select-trigger-icon]]:size-3.5"
+                  </div>
+
+                  <div className="flex justify-end max-md:hidden">
+                    <RowMenu
+                      onCopy={() => void copyEmail(member)}
+                      member={member}
+                      lastOwner={lastOwner}
+                      onRemove={() => askRemove(member)}
                     />
-                  )}
-                  <span className="md:hidden">
-                    <RowMenu onCopy={() => void copyEmail(member)} member={member} lastOwner={lastOwner} onRemove={() => askRemove(member)} />
-                  </span>
+                  </div>
                 </div>
 
-                <div className="flex justify-end max-md:hidden">
-                  <RowMenu
-                    onCopy={() => void copyEmail(member)}
-                    member={member}
-                    lastOwner={lastOwner}
-                    onRemove={() => askRemove(member)}
-                  />
-                </div>
-              </div>
-
-              {expanded && !pending && (
-                <ul
-                  id={detailId}
-                  aria-label={`Waiting on ${member.name}`}
-                  className="flex flex-col gap-0.5 rounded-b-[12px] bg-[var(--hover)] px-3 pt-0.5 pb-3 ps-14 max-md:ps-14"
-                >
-                  {[...waiting]
-                    .sort((a, b) => a.since.localeCompare(b.since))
-                    .map((doc) => {
-                      const late = days(doc.since, today) >= LATE_AFTER
-                      const key = `${member.id}:${doc.name}`
-                      return (
-                        <li key={doc.name} className="flex min-h-10 items-center gap-3">
-                          <DocMark kind={doc.kind} />
-                          <span className="min-w-0 flex-1">
-                            <span className="block truncate text-[13px] leading-5 font-medium">{doc.name}</span>
-                            <span className={cn("block truncate", SECONDARY)}>
-                              {late && <span className="text-[var(--caution)]">{plural(days(doc.since, today), "day")} · </span>}
-                              {me ? "Your" : "Their"} turn {since(doc.since, today)}
-                            </span>
-                          </span>
-                          {!me &&
-                            (reminded.has(key) ? (
-                              <span className={cn("inline-flex items-center gap-1 pe-2", SECONDARY)}>
-                                <CheckIcon aria-hidden="true" className="size-3.5" />
-                                Reminded
-                              </span>
-                            ) : (
-                              <Button
-                                variant="link"
-                                size="sm"
-                                aria-label={`Remind ${first(member.name)} about ${doc.name}`}
-                                onClick={() => {
-                                  setReminded((current) => new Set(current).add(key))
-                                  setNotice({ text: `Reminded ${first(member.name)} about ${doc.name}.` })
-                                }}
-                              >
-                                <BellIcon aria-hidden="true" />
-                                Remind
-                              </Button>
-                            ))}
-                        </li>
-                      )
-                    })}
-                </ul>
-              )}
-
-              {pending && (
-                <div
-                  role="group"
-                  aria-label={`Hand over ${first(member.name)}'s approvals`}
-                  className="flex flex-wrap items-center gap-x-3 gap-y-2 rounded-b-[12px] bg-[var(--caution-wash)] px-3 pt-1 pb-3 ps-14 max-md:ps-3"
-                >
-                  <p className="min-w-0 basis-full text-[13px] leading-5">
-                    <span className="font-medium">
-                      {first(member.name)} is approving {plural(waiting.length, "document")}.
-                    </span>{" "}
-                    <span className="text-[var(--hui-color-foreground-base-secondary)]">
-                      {pending.role
-                        ? `${pending.role}s can't approve, so someone takes them over first.`
-                        : "Someone takes them over before they go."}
-                    </span>
-                  </p>
-                  <Select
-                    items={approvers
-                      .filter((item) => item.id !== member.id)
-                      .map((item) => ({ value: item.id, label: item.name }))}
-                    value={pending.to}
-                    onValueChange={(next) => next && setHandoff({ ...pending, to: String(next) })}
+                {expanded && !pending && (
+                  <ul
+                    id={detailId}
+                    aria-label={`Waiting on ${member.name}`}
+                    className="flex flex-col gap-0.5 rounded-b-[12px] bg-[var(--hover)] px-3 pt-0.5 pb-3 ps-14 max-md:ps-14"
                   >
-                    <SelectTrigger aria-label="Hand them to" size="small" className="w-48 rounded-[8px] bg-[var(--field)]">
-                      <span className="text-[var(--hui-color-foreground-base-secondary)]">To</span>
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectPopup>
-                      {approvers
-                        .filter((item) => item.id !== member.id)
-                        .map((item) => (
-                          <SelectItem key={item.id} value={item.id}>
-                            <span className="flex items-center gap-2">
-                              <Avatar aria-hidden="true" color={item.color ?? "neutral"} size="2">
-                                <AvatarFallback>{initials(item.name)}</AvatarFallback>
-                              </Avatar>
-                              {item.name}
-                              <span className="text-[var(--hui-color-foreground-base-secondary)]">
-                                {item.waiting?.length ? `${item.waiting.length} waiting` : "free"}
+                    {[...waiting]
+                      .sort((a, b) => a.since.localeCompare(b.since))
+                      .map((doc) => {
+                        const late = days(doc.since, today) >= LATE_AFTER
+                        const key = `${member.id}:${doc.name}`
+                        return (
+                          <li key={doc.name} className="flex min-h-10 items-center gap-3">
+                            <DocMark kind={doc.kind} />
+                            <span className="min-w-0 flex-1">
+                              <span className="block truncate text-[13px] leading-5 font-medium">
+                                {doc.name}
+                              </span>
+                              <span className={cn("block truncate", SECONDARY)}>
+                                {late && (
+                                  <span className="text-[var(--caution)]">
+                                    {plural(days(doc.since, today), "day")} ·{" "}
+                                  </span>
+                                )}
+                                {me ? "Your" : "Their"} turn {since(doc.since, today)}
                               </span>
                             </span>
-                          </SelectItem>
-                        ))}
-                    </SelectPopup>
-                  </Select>
-                  <Button size="sm" onClick={confirmHandoff} disabled={!pending.to}>
-                    {pending.role ? `Hand over and make ${article(pending.role)} ${pending.role}` : `Hand over and remove`}
-                    <ArrowRightIcon aria-hidden="true" />
-                  </Button>
-                  <Button size="sm" variant="link" onClick={() => setHandoff(null)}>
-                    Keep as {member.role}
-                  </Button>
-                </div>
-              )}
-            </li>
-          )
-        })}
+                            {!me &&
+                              (reminded.has(key) ? (
+                                <span className={cn("inline-flex items-center gap-1 pe-2", SECONDARY)}>
+                                  <CheckIcon aria-hidden="true" className="size-3.5" />
+                                  Reminded
+                                </span>
+                              ) : (
+                                <Button
+                                  variant="link"
+                                  size="sm"
+                                  aria-label={`Remind ${first(member.name)} about ${doc.name}`}
+                                  onClick={() => {
+                                    setReminded((current) => new Set(current).add(key))
+                                    setNotice({ text: `Reminded ${first(member.name)} about ${doc.name}.` })
+                                  }}
+                                >
+                                  <BellIcon aria-hidden="true" />
+                                  Remind
+                                </Button>
+                              ))}
+                          </li>
+                        )
+                      })}
+                  </ul>
+                )}
 
-        {shown.length === 0 && shownInvites.length === 0 && (
-          <li className={cn("py-12 text-center", SECONDARY)}>
-            No one matches “{query.trim()}”.{" "}
-            <button
-              type="button"
-              onClick={() => setQuery("")}
-              className="cursor-pointer rounded-[6px] font-medium text-[var(--hui-color-foreground-base-primary)] underline underline-offset-2 outline-none focus-visible:[outline:var(--hui-focus-ring)]"
-            >
-              Show everyone
-            </button>
-          </li>
-        )}
-      </ul>
+                {pending && (
+                  <div
+                    role="group"
+                    aria-label={`Hand over ${first(member.name)}'s approvals`}
+                    className="flex flex-wrap items-center gap-x-3 gap-y-2 rounded-b-[12px] bg-[var(--caution-wash)] px-3 pt-1 pb-3 ps-14 max-md:ps-3"
+                  >
+                    <p className="min-w-0 basis-full text-[13px] leading-5">
+                      <span className="font-medium">
+                        {first(member.name)} is approving {plural(waiting.length, "document")}.
+                      </span>{" "}
+                      <span className="text-[var(--hui-color-foreground-base-secondary)]">
+                        {pending.role
+                          ? `${pending.role}s can't approve, so someone takes them over first.`
+                          : "Someone takes them over before they go."}
+                      </span>
+                    </p>
+                    <Select
+                      items={approvers
+                        .filter((item) => item.id !== member.id)
+                        .map((item) => ({ value: item.id, label: item.name }))}
+                      value={pending.to}
+                      onValueChange={(next) => next && setHandoff({ ...pending, to: String(next) })}
+                    >
+                      <SelectTrigger
+                        aria-label="Hand them to"
+                        size="small"
+                        className="w-48 rounded-[8px] bg-[var(--field)]"
+                      >
+                        <span className="text-[var(--hui-color-foreground-base-secondary)]">To</span>
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectPopup>
+                        {approvers
+                          .filter((item) => item.id !== member.id)
+                          .map((item) => (
+                            <SelectItem key={item.id} value={item.id}>
+                              <span className="flex items-center gap-2">
+                                <Avatar aria-hidden="true" color={item.color ?? "neutral"} size="2">
+                                  <AvatarFallback>{initials(item.name)}</AvatarFallback>
+                                  <BlockPortrait name={item.name} />
+                                </Avatar>
+                                {item.name}
+                                <span className="text-[var(--hui-color-foreground-base-secondary)]">
+                                  {item.waiting?.length ? `${item.waiting.length} waiting` : "free"}
+                                </span>
+                              </span>
+                            </SelectItem>
+                          ))}
+                      </SelectPopup>
+                    </Select>
+                    <Button size="sm" onClick={confirmHandoff} disabled={!pending.to}>
+                      {pending.role
+                        ? `Hand over and make ${article(pending.role)} ${pending.role}`
+                        : `Hand over and remove`}
+                      <ArrowRightIcon aria-hidden="true" />
+                    </Button>
+                    <Button size="sm" variant="link" onClick={() => setHandoff(null)}>
+                      Keep as {member.role}
+                    </Button>
+                  </div>
+                )}
+              </li>
+            )
+          })}
+
+          {shown.length === 0 && shownInvites.length === 0 && (
+            <li className={cn("py-12 text-center", SECONDARY)}>
+              {q ? `No one matches “${query.trim()}”.` : `No one has the ${filterRole} role.`}{" "}
+              <button
+                type="button"
+                onClick={() => {
+                  setQuery("")
+                  setFilterRole("all")
+                }}
+                className="cursor-pointer rounded-[6px] font-medium text-[var(--hui-color-foreground-base-primary)] underline underline-offset-2 outline-none focus-visible:[outline:var(--hui-focus-ring)]"
+              >
+                Show everyone
+              </button>
+            </li>
+          )}
+        </ul>
+      </div>
 
       {shownInvites.length > 0 && (
         <section aria-labelledby={`${listId}-invites`} className="mt-8">
@@ -1114,18 +1252,21 @@ export function TeamMembers({
             data-slot="section-title"
             className="px-0 text-[15px] leading-6 font-medium tracking-[-0.01em]"
           >
-            Invited <span className="font-normal tabular-nums text-[var(--hui-color-foreground-base-secondary)]">{invites.length}</span>
+            Invited{" "}
+            <span className="font-normal tabular-nums text-[var(--hui-color-foreground-base-secondary)]">
+              {shownInvites.length}
+            </span>
           </h3>
-          <ul className="-mx-3 mt-2 flex flex-col">
+          <ul className={cn(PANEL, "mt-3 flex flex-col divide-y divide-[var(--line)] overflow-hidden")}>
             {shownInvites.map((invite) => {
               const left = days(today, addDays(invite.sent, inviteDays))
               const fresh = invite.sent === today
               return (
                 <li
                   key={invite.id}
-                  className="grid grid-cols-[minmax(0,1fr)_13rem_8rem_9rem_2rem] items-center gap-x-4 rounded-[12px] px-3 py-2.5 hover:bg-[var(--hover)] max-lg:grid-cols-[minmax(0,1fr)_13rem_9rem_2rem] max-md:grid-cols-[minmax(0,1fr)_auto] max-md:gap-y-1"
+                  className="grid grid-cols-[minmax(0,1fr)_13rem_8rem_9rem_2rem] items-center gap-x-4 px-3 py-3 sm:px-4 hover:bg-[var(--hover)] max-lg:grid-cols-[minmax(0,1fr)_13rem_9rem_2rem] max-md:grid-cols-[minmax(0,1fr)_auto] max-md:gap-y-1 max-sm:gap-x-1"
                 >
-                  <div className="flex min-w-0 items-center gap-3">
+                  <div className="flex min-w-0 items-center gap-3 max-sm:col-span-2">
                     <span
                       aria-hidden="true"
                       className="flex size-8 shrink-0 items-center justify-center rounded-full border border-dashed border-[var(--rule-strong)] text-[12px] font-medium tracking-[0.02em] text-[var(--hui-color-foreground-base-secondary)]"
@@ -1133,29 +1274,41 @@ export function TeamMembers({
                       {emailInitials(invite.email)}
                     </span>
                     <div className="min-w-0">
-                      <p className="truncate text-sm leading-5 font-medium tracking-[-0.006em]">{invite.email}</p>
+                      <p className="truncate text-sm leading-5 font-medium tracking-[-0.006em]">
+                        {invite.email}
+                      </p>
                       <p className={cn("truncate", SECONDARY)}>
                         {fresh ? "Sent today" : `Sent ${shortDate(invite.sent)}`} ·{" "}
                         <span className={cn(left <= 1 && "text-[var(--caution)]")}>
-                          {left < 0 ? "expired" : left === 0 ? "expires today" : left === 1 ? "expires tomorrow" : `expires in ${left} days`}
+                          {left < 0
+                            ? "expired"
+                            : left === 0
+                              ? "expires today"
+                              : left === 1
+                                ? "expires tomorrow"
+                                : `expires in ${left} days`}
                         </span>
                       </p>
                     </div>
                   </div>
-                  <span className={cn("max-md:hidden", SECONDARY)}>{canApprove(invite.role) ? "Approves once joined" : ""}</span>
+                  <span className={cn("max-md:hidden", SECONDARY)}>
+                    {canApprove(invite.role) ? "Approves once joined" : ""}
+                  </span>
                   <span aria-hidden="true" className="max-lg:hidden" />
-                  <div className="flex items-center max-md:justify-end">
+                  <div className="flex items-center max-md:justify-end max-sm:col-span-2 max-sm:justify-between max-sm:ps-11">
                     <RoleSelect
                       quiet
                       label={`Role for ${invite.email}`}
                       value={invite.role}
                       onChange={(next) =>
-                        setInvites((current) => current.map((item) => (item.id === invite.id ? { ...item, role: next } : item)))
+                        setInvites((current) =>
+                          current.map((item) => (item.id === invite.id ? { ...item, role: next } : item))
+                        )
                       }
                       className="-ms-2 w-auto bg-transparent px-2 [&>[data-slot=select-trigger-icon]]:ms-1 [&>[data-slot=select-trigger-icon]]:size-3.5"
                     />
                   </div>
-                  <div className="flex justify-end gap-0.5 max-md:col-span-2 max-md:justify-start max-md:ps-9">
+                  <div className="flex justify-end gap-0.5 max-md:col-span-2 max-md:justify-start max-md:ps-11">
                     <DropdownMenu>
                       <DropdownMenuTrigger
                         render={
@@ -1182,7 +1335,13 @@ export function TeamMembers({
                       </DropdownMenuContent>
                     </DropdownMenu>
                     <span className="flex gap-1 md:hidden">
-                      <Button variant="link" size="sm" disabled={fresh} onClick={() => resend(invite)} className="-ms-2.5">
+                      <Button
+                        variant="link"
+                        size="sm"
+                        disabled={fresh}
+                        onClick={() => resend(invite)}
+                        className="-ms-2.5"
+                      >
                         {fresh ? "Sent today" : "Send again"}
                       </Button>
                       <Button variant="link" size="sm" onClick={() => cancel(invite)}>
@@ -1224,7 +1383,13 @@ export function TeamMembers({
                 <span className="text-[var(--bar-dim)] max-sm:hidden">⌘Z</span>
               </Button>
             )}
-            <Button variant="link" size="icon-sm" aria-label="Dismiss" className={BAR_BUTTON} onClick={() => setNotice(null)}>
+            <Button
+              variant="link"
+              size="icon-sm"
+              aria-label="Dismiss"
+              className={BAR_BUTTON}
+              onClick={() => setNotice(null)}
+            >
               <XIcon aria-hidden="true" />
             </Button>
           </div>

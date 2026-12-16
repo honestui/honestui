@@ -26,6 +26,11 @@ const nextConfig: NextConfig = {
   async headers() {
     return [
       {
+        // Installed blocks can sample this public artwork in a canvas on another origin.
+        source: "/marketing/:artwork.webp",
+        headers: [{ key: "Access-Control-Allow-Origin", value: "*" }],
+      },
+      {
         // The home page also has a Markdown version, and says so to agents.
         source: "/",
         headers: [
@@ -53,8 +58,23 @@ const nextConfig: NextConfig = {
         permanent: true,
       },
       { source: "/docs/animated/animated-button", destination: "/docs/animated", permanent: true },
-      { source: "/examples/crm-customer-list", destination: "/docs/examples", permanent: true },
-      { source: "/examples/ai-assistant-workspace", destination: "/docs/examples", permanent: true },
+      ...[
+        "crm-customer-list",
+        "ai-assistant-workspace",
+        "coding-agent-session",
+        "workspace-settings",
+        "data-import",
+        "inventory-orders",
+        "project-board",
+        "voice-assistant",
+        "agent-observability",
+        "creative-studio",
+        "signup-onboarding",
+      ].map((slug) => ({
+        source: `/examples/${slug}`,
+        destination: "/docs/examples",
+        permanent: true,
+      })),
       { source: "/docs/index", destination: "/docs", permanent: true },
       { source: "/docs/charts/box-plot", destination: "/docs/charts", permanent: true },
       {

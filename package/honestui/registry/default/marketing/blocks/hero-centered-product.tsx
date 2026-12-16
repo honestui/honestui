@@ -1,33 +1,22 @@
 "use client"
 
 import * as React from "react"
-import {
-  Check as CheckIcon,
-  FileText as FileTextIcon,
-  Globe as GlobeIcon,
-  Undo2 as UndoIcon,
-} from "honestui/icons"
+import { Check, ChevronDown, Eye, EyeOff, FileText, Globe, MessageSquare, Undo2 } from "honestui/icons"
 
 import { cn } from "@/lib/utils"
+import { RectoMark } from "@/registry/default/blocks/components/recto-mark"
+import { Button } from "@/registry/default/ui/button"
 import { ActionGroup } from "@/registry/default/marketing/foundation/action-group"
 import {
   ProductFrame,
   ProductStage,
   type StageGround,
 } from "@/registry/default/marketing/foundation/product-frame"
-import {
-  MarketingContainer,
-  MarketingSection,
-} from "@/registry/default/marketing/foundation/section"
+import { MarketingContainer, MarketingSection } from "@/registry/default/marketing/foundation/section"
 import { MarketingHeading } from "@/registry/default/marketing/foundation/section-heading"
 import { StageBackdrop } from "@/registry/default/marketing/foundation/stage-backdrop"
 import type { MarketingAction } from "@/registry/default/marketing/foundation/types"
-import {
-  CAST,
-  SceneMeta,
-  SceneStatus,
-  type CastMember,
-} from "@/registry/default/marketing/scenes/parts"
+import { CAST, SceneAvatar, SceneAvatars, SceneStatus } from "@/registry/default/marketing/scenes/parts"
 
 interface HeroCenteredProductProps {
   eyebrow?: React.ReactNode
@@ -45,371 +34,317 @@ interface HeroCenteredProductProps {
   className?: string
 }
 
-
-/**
- * The cast's avatar, for live text. Its initials are read by people, not just
- * drawn, so the tint is lighter and the letters darker than in a picture.
- */
-function LiveAvatar({ who, className }: { who: CastMember; className?: string }) {
-  const tone = CAST_TONE[who]
-  return (
-    <span
-      aria-hidden="true"
-      className={cn(
-        "inline-flex size-7 shrink-0 items-center justify-center rounded-full text-[0.625rem] tracking-[0.01em] [font-weight:600]",
-        className
-      )}
-      style={{
-        background: `color-mix(in oklch, var(--hui-viz-${tone}-6) 55%, var(--mkt-frame))`,
-        color: `color-mix(in oklch, var(--hui-viz-${tone}-11) 62%, var(--mkt-ink))`,
-      }}
-    >
-      {CAST[who].initials}
-    </span>
-  )
-}
-
-const CAST_TONE: Record<CastMember, string> = {
-  ines: "sky",
-  tomas: "gold",
-  priya: "mint",
-  jonas: "pink",
-  mara: "iris",
-}
-
 const DEFAULT_ACTIONS: MarketingAction[] = [
   { label: "Start free", href: "#start" },
   { label: "See how it works", href: "#product" },
 ]
 
 const SECTIONS = [
-  { label: "Purpose", open: 0 },
-  { label: "Return window", open: 2, current: true },
-  { label: "Condition of goods", open: 0 },
-  { label: "Refund method", open: 1 },
-  { label: "Exceptions", open: 0 },
-  { label: "Contact", open: 0 },
+  {
+    label: "Eligibility",
+    copy: "You can return an order placed on our EU store, including items bought on sale. Have your order number and the email you used at checkout ready.",
+    note: "For purchases from a stockist, contact the shop directly.",
+  },
+  {
+    label: "Return window",
+    copy: "You can return unworn items within ",
+    edit: ["30 days", "45 days"],
+    after:
+      " of delivery. For orders sent in separate parcels, the window starts when your last parcel arrives.",
+    note: "Holiday orders placed from 15 November through 24 December can be returned until ",
+    highlight: "31 January at 17:00 CET",
+    comment: "The cutoff now includes the time zone. Ready to publish.",
+  },
+  {
+    label: "Condition of goods",
+    copy: "Please keep the original labels attached. Opened packaging is fine. Pack fragile pieces in their original inserts or use a box with protective padding.",
+    note: "If an item arrived damaged, include a photo with your return request.",
+  },
+  {
+    label: "Refund method",
+    copy: "We issue your refund within ",
+    edit: ["14 days", "5 working days"],
+    after: " of receiving your return in Rotterdam. The funds go back to the card or account you used to pay.",
+    note: "Gift card purchases are refunded as store credit.",
+    comment: "Finance confirmed the new five-day turnaround.",
+  },
+  {
+    label: "Exchanges",
+    copy: "To exchange an item, return the original and place a new order. Our team can hold a replacement for two working days while your parcel is in transit.",
+    note: "Contact us before posting your return so we can check availability.",
+  },
+  {
+    label: "Contact",
+    copy: "Email the support team at help@harrow.example with your order number, the items you want to return and the reason for your return.",
+    note: "We reply Monday through Friday, usually within one working day.",
+  },
 ]
 
-const OTHERS: CastMember[] = ["ines", "tomas"]
-const YOU: CastMember = "priya"
+const REVIEWERS = ["ines", "tomas", "priya"] as const
 
-const ease = "motion-safe:duration-500 motion-safe:ease-(--mkt-ease)"
+function ReviewPanel({ approved, section }: { approved: boolean; section: number }) {
+  const comment = SECTIONS[section].comment
+  const author = section === 3 ? "tomas" : "ines"
 
-function Comment({
-  who,
-  when,
-  children,
-}: {
-  who: CastMember
-  when: string
-  children: React.ReactNode
-}) {
   return (
-    <div className="flex gap-3">
-      <LiveAvatar who={who} className="mt-px" />
-      <div className="min-w-0">
-        <div className="flex items-baseline gap-2">
-          <span className="[font-weight:500]">{CAST[who].name.split(" ")[0]}</span>
-          <SceneMeta className="text-[0.8125rem] tabular-nums">{when}</SceneMeta>
-        </div>
-        <p className="m-0 text-(--mkt-ink-soft)">{children}</p>
+    <div className="border-t border-(--mkt-line) bg-(--mkt-frame-inset) p-5 @2xl:border-s @2xl:border-t-0 @4xl:p-6">
+      <div className="flex items-center justify-between">
+        <span className="text-sm [font-weight:570]">Approvals</span>
+        <span className="text-(--mkt-ink-soft) tabular-nums">{approved ? 3 : 2} of 3</span>
+      </div>
+      <div className="mt-3 mb-5 flex gap-1" aria-hidden="true">
+        {REVIEWERS.map((who) => (
+          <span
+            key={who}
+            className={cn(
+              "h-1 flex-1 rounded-full motion-safe:transition-colors motion-safe:duration-300",
+              who !== "priya" || approved ? "bg-(--hui-success-9)" : "bg-(--mkt-line)"
+            )}
+          />
+        ))}
+      </div>
+      <ul className="m-0 grid list-none gap-4 p-0">
+        {REVIEWERS.map((who) => {
+          const done = who !== "priya" || approved
+          return (
+            <li key={who} className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
+              <SceneAvatar who={who} className="size-8" />
+              <span className="min-w-0 leading-[1.15rem]">
+                <span className="block [font-weight:520]">{CAST[who].name}</span>
+                <span className="text-xs text-(--mkt-ink-soft)">{CAST[who].team}</span>
+              </span>
+              <SceneStatus
+                className="ms-auto text-xs"
+                status={done ? "approved" : "waiting"}
+                label={done ? "Approved" : "Your turn"}
+              />
+            </li>
+          )
+        })}
+      </ul>
+      <div className="mt-6 hidden border-t border-(--mkt-line) pt-5 @2xl:block">
+        {approved ? (
+          <div className="mkt-swap">
+            <span className="flex items-center gap-2 [font-weight:550]">
+              <Globe aria-hidden="true" className="size-4 text-(--hui-success-11)" />
+              Version 4 is live
+            </span>
+            <p className="m-0 mt-2 text-(--mkt-ink-soft)">
+              All edits accepted. The updated policy is now in the help center.
+            </p>
+          </div>
+        ) : (
+          <div key={section} className="mkt-swap">
+            <span className="flex items-center gap-2 text-sm [font-weight:550]">
+              <MessageSquare aria-hidden="true" className="size-4" />
+              Comments
+            </span>
+            {comment ? (
+              <div className="mt-3 flex gap-2.5">
+                <SceneAvatar who={author} className="mt-0.5 size-6" />
+                <div className="min-w-0">
+                  <span className="[font-weight:520]">{CAST[author].name}</span>
+                  <span className="ms-2 text-xs text-(--mkt-ink-soft)">9:42 am</span>
+                  <p className="m-0 mt-1 text-(--mkt-ink-soft)">{comment}</p>
+                </div>
+              </div>
+            ) : (
+              <p className="m-0 mt-2 text-(--mkt-ink-soft)">No comments on this section.</p>
+            )}
+          </div>
+        )}
       </div>
     </div>
   )
 }
 
-/** A tracked change. Once the version is approved, it settles into the text. */
-function LiveChange({ from, to, settled }: { from: string; to: string; settled: boolean }) {
-  return (
-    <>
-      <del
-        aria-hidden={settled || undefined}
-        className={cn(
-          "inline-block overflow-hidden whitespace-nowrap align-bottom text-(--mkt-ink-soft) line-through decoration-1",
-          "motion-safe:transition-[max-width,opacity,margin]",
-          ease,
-          settled ? "me-0 max-w-0 opacity-0" : "me-[0.28em] max-w-[8em] opacity-100"
-        )}
-      >
-        {from}
-      </del>
-      <ins
-        className={cn(
-          "rounded-(--hui-radius-1) whitespace-nowrap no-underline motion-safe:transition-[background-color,color,text-decoration-color,padding]",
-          ease,
-          settled
-            ? "bg-transparent px-0 text-(--mkt-ink) [text-decoration:none]"
-            : "bg-(--mkt-accent-wash) px-0.5 text-(--mkt-accent-ink) underline decoration-1 underline-offset-[3px]"
-        )}
-      >
-        {to}
-      </ins>
-    </>
-  )
-}
-
-/**
- * The policy under review, live. The visitor reviews as the last approver:
- * approving settles the tracked changes, closes the comments and publishes.
- */
 function LiveDocumentReview() {
+  const [section, setSection] = React.useState(1)
   const [approved, setApproved] = React.useState(false)
-  const count = approved ? 3 : 2
-  const buttonRef = React.useRef<HTMLButtonElement>(null)
-
-  const toggle = () => {
-    setApproved((value) => !value)
-    // The button keeps focus across the label change.
-    buttonRef.current?.focus()
-  }
+  const [showEdits, setShowEdits] = React.useState(true)
+  const current = SECTIONS[section]
+  const tracking = !approved && showEdits
+  const contentId = React.useId()
 
   return (
-    <div className="flex h-full flex-col text-[0.875rem] leading-[1.375rem] tracking-[-0.006em] text-(--mkt-ink)">
-      <div className="flex h-14 shrink-0 items-center gap-2 border-b border-(--mkt-line) ps-3 pe-2.5 @sm:gap-3 @sm:ps-5">
-        <FileTextIcon aria-hidden="true" className="size-4 shrink-0 text-(--mkt-ink-soft)" strokeWidth={1.5} />
-        <span className="truncate text-[0.9375rem] [font-weight:500]">Returns policy, EU</span>
-        <span className="hidden text-[0.875rem] text-(--mkt-ink-soft) tabular-nums @md:inline">
-          Version 4
+    <div className="flex flex-col text-[0.8125rem] leading-5 text-(--mkt-ink)">
+      <div className="flex min-h-14 items-center gap-2 border-b border-(--mkt-line) px-3 py-2 @sm:gap-3 @sm:px-5 @md:min-h-16">
+        <RectoMark className="size-5 shrink-0 text-(--mkt-accent)" />
+        <span className="hidden items-center gap-3 text-(--mkt-ink-soft) @3xl:flex">
+          <span className="me-1 h-5 w-px bg-(--mkt-line)" />
+          Documents <span aria-hidden="true">/</span> Policies <span aria-hidden="true">/</span>
         </span>
-        {approved && (
-          <SceneStatus status="approved" label="Live" className="mkt-swap hidden @md:inline-flex" />
-        )}
-        <span className="ms-auto flex items-center gap-3">
-          <button
-            ref={buttonRef}
-            type="button"
-            onClick={toggle}
-            aria-label={approved ? "Undo approval" : `Approve as ${CAST[YOU].name.split(" ")[0]}`}
-            className={cn(
-              "inline-flex h-9 cursor-pointer @md:min-w-[10.5rem] items-center justify-center gap-1.5 rounded-(--mkt-radius-control) border border-solid px-2.5 @sm:px-3.5 text-[0.875rem] leading-none whitespace-nowrap [font-weight:500] outline-none focus-visible:[outline:var(--hui-focus-ring)] focus-visible:outline-offset-2",
-              "motion-safe:transition-[background-color,color,border-color,transform] motion-safe:duration-200 motion-safe:ease-(--mkt-ease) active:motion-safe:scale-[0.98]",
-              approved
-                ? "border-(--mkt-line-strong) bg-transparent text-(--mkt-ink) hover:bg-(--mkt-wash)"
-                : "border-transparent bg-(--mkt-ink) text-(--mkt-paper) hover:bg-[color-mix(in_oklch,var(--mkt-ink),var(--mkt-paper)_14%)]"
-            )}
+        <span className="truncate text-sm [font-weight:550]">Returns policy, EU</span>
+        <span className="hidden rounded-md border border-(--mkt-line) px-1.5 text-xs leading-5 text-(--mkt-ink-soft) @md:inline">
+          v4
+        </span>
+        <div className="ms-auto flex shrink-0 items-center gap-4">
+          <SceneAvatars who={[...REVIEWERS]} className="hidden @lg:flex [&>span]:size-7" />
+          <Button
+            size="sm"
+            variant={approved ? "outline" : "accent"}
+            onClick={() => setApproved(!approved)}
+            aria-label={approved ? "Undo approval" : "Approve as Priya"}
+            className="min-h-8 [&_svg]:[stroke-width:1.8] @md:min-w-[9.25rem]"
           >
+            {approved ? <Undo2 aria-hidden="true" /> : <Check aria-hidden="true" />}
             {approved ? (
-              <>
-                <UndoIcon aria-hidden="true" className="size-3.5" strokeWidth={1.5} />
-                <span>
-                  Undo<span className="hidden @md:inline"> approval</span>
-                </span>
-              </>
+              <span>
+                Undo<span className="hidden @md:inline"> approval</span>
+              </span>
             ) : (
-              <>
-                <CheckIcon aria-hidden="true" className="size-3.5" strokeWidth={2} />
-                <span>
-                  Approve<span className="hidden @md:inline"> as {CAST[YOU].name.split(" ")[0]}</span>
-                </span>
-              </>
+              <span>
+                Approve<span className="hidden @md:inline"> as Priya</span>
+              </span>
             )}
-          </button>
-        </span>
+          </Button>
+        </div>
       </div>
 
-      <div className="grid min-h-0 flex-1 grid-cols-1 @2xl:grid-cols-[minmax(0,1fr)_19rem] @5xl:grid-cols-[13.5rem_minmax(0,1fr)_21rem]">
-        <div className="hidden border-e border-(--mkt-line) bg-(--mkt-frame-inset) px-3 py-4 @5xl:block">
-          {SECTIONS.map((section) => (
-            <div
-              key={section.label}
-              className={cn(
-                "flex items-center justify-between px-2.5 py-2",
-                section.current
-                  ? "rounded-(--mkt-radius-control) bg-(--mkt-line) [font-weight:500]"
-                  : "text-(--mkt-ink-soft)"
-              )}
+      <div className="grid grid-cols-1 @2xl:grid-cols-[minmax(0,1fr)_17.25rem] @4xl:grid-cols-[11.5rem_minmax(0,1fr)_18rem] @5xl:grid-cols-[12rem_minmax(0,1fr)_18.75rem]">
+        <div className="hidden border-e border-(--mkt-line) bg-(--mkt-frame-inset) px-3 py-6 @4xl:block">
+          <span className="mb-3 flex items-center gap-2 px-2.5 [font-weight:550]">
+            <FileText className="size-4 text-(--mkt-ink-soft)" aria-hidden="true" /> Outline
+          </span>
+          {SECTIONS.map(({ label, comment }, index) => (
+            <button
+              key={label}
+              type="button"
+              aria-controls={contentId}
+              aria-pressed={section === index}
+              onClick={() => setSection(index)}
+              className="mb-0.5 flex min-h-9 w-full cursor-pointer items-center gap-2 rounded-lg border-0 bg-transparent px-2.5 text-start text-(--mkt-ink-soft) hover:bg-(--mkt-wash) focus-visible:[outline:var(--hui-focus-ring)] aria-pressed:bg-(--mkt-accent-wash) aria-pressed:text-(--mkt-accent-ink) aria-pressed:[font-weight:520] motion-safe:transition-colors"
             >
-              {section.label}
-              {section.open > 0 &&
-                (approved ? (
-                  <CheckIcon
-                    aria-label="Resolved"
-                    className="mkt-swap size-3.5 text-(--mkt-ink-soft)"
-                    strokeWidth={1.75}
-                  />
-                ) : (
-                  <span className="text-[0.8125rem] text-(--mkt-ink-soft) tabular-nums [font-weight:400]">
-                    {section.open}
-                  </span>
-                ))}
-            </div>
+              {label}
+              {comment && !approved && <span className="ms-auto size-1.5 rounded-full bg-(--mkt-accent)" />}
+            </button>
           ))}
         </div>
 
-        <div className="min-w-0 px-4 py-5 @sm:px-6 @sm:py-7 @2xl:px-12 @2xl:py-11 @5xl:px-16">
-          <div className="mx-auto max-w-[37rem]">
-            <p className="m-0 text-[1.375rem] leading-7 @sm:text-[1.75rem] @sm:leading-9 tracking-[-0.028em] [font-weight:500]">
-              Return window
-            </p>
-            <div className="mt-5 flex flex-col gap-4 text-[0.9375rem] leading-[1.6] @sm:text-[1.0625rem] @sm:leading-[1.7] text-(--mkt-ink)">
-              <p className="m-0">
-                Customers can return unworn items within{" "}
-                <LiveChange from="30" to="45" settled={approved} /> days of delivery. Orders placed
-                between 15 November and 24 December can be returned until{" "}
-                <mark
-                  className={cn(
-                    "rounded-(--hui-radius-1) whitespace-nowrap text-(--mkt-ink) motion-safe:transition-[background-color,padding]",
-                    ease,
-                    approved
-                      ? "bg-transparent px-0"
-                      : "px-0.5 bg-[color-mix(in_oklch,var(--hui-attention-9)_28%,transparent)]"
-                  )}
+        <div className="min-w-0 px-4 py-5 @sm:px-6 @2xl:min-h-[27rem] @2xl:py-7 @5xl:px-12 @5xl:pt-10">
+          <div className="mx-auto max-w-[33rem]">
+            <div className="flex flex-wrap items-center justify-between gap-2 text-(--mkt-ink-soft)">
+              <span className="hidden text-xs tabular-nums @4xl:inline">
+                Section {section + 1} of {SECTIONS.length}
+              </span>
+              <div className="relative flex max-w-full items-center @4xl:hidden">
+                <select
+                  aria-label="Document section"
+                  value={section}
+                  onChange={(event) => setSection(Number(event.target.value))}
+                  className="h-8 max-w-full cursor-pointer appearance-none rounded-md bg-transparent pe-5 text-inherit focus-visible:[outline:var(--hui-focus-ring)]"
                 >
-                  31 January
-                </mark>
-                .
-              </p>
-              <p className="m-0">
-                The window starts on the day the last parcel in an order arrives. If a parcel is
-                left with a neighbor, it starts the next working day.
-              </p>
-              <p className="m-0 hidden @2xl:block">
-                Refunds are paid to the original payment method within{" "}
-                <LiveChange from="14 days" to="5 working days" settled={approved} /> of the item
-                reaching our warehouse in Rotterdam.
-              </p>
-            </div>
-            <p className="m-0 mt-12 hidden text-[1.375rem] leading-7 @sm:text-[1.75rem] @sm:leading-9 tracking-[-0.028em] [font-weight:500] @2xl:block">
-              Condition of goods
-            </p>
-            <p className="m-0 mt-5 hidden text-[0.9375rem] leading-[1.6] @sm:text-[1.0625rem] @sm:leading-[1.7] @2xl:block">
-              Items should be unworn, with labels attached. We accept opened packaging. Glazed ware
-              can be returned once, unless it arrived chipped.
-            </p>
-            <p className="m-0 mt-12 hidden text-[1.375rem] leading-7 @sm:text-[1.75rem] @sm:leading-9 tracking-[-0.028em] [font-weight:500] @2xl:block">
-              Refund method
-            </p>
-            <p className="m-0 mt-5 hidden text-[0.9375rem] leading-[1.6] @sm:text-[1.0625rem] @sm:leading-[1.7] @2xl:block">
-              We refund the way you paid. Gift cards come back as store credit, valid for two years
-              from the day of the return.
-            </p>
-          </div>
-        </div>
-
-        <div className="flex flex-col border-t border-(--mkt-line) bg-(--mkt-frame-inset) @2xl:border-s @2xl:border-t-0">
-          <div className="border-b border-(--mkt-line) px-5 py-5">
-            <div className="flex items-center justify-between">
-              <span className="[font-weight:500]">Approvals</span>
-              <SceneMeta key={count} className="mkt-swap text-[0.8125rem] tabular-nums">
-                {count} of 3
-              </SceneMeta>
-            </div>
-            <div className="mt-3 -mx-2.5 flex flex-col gap-0.5">
-              {[...OTHERS, YOU].map((who) => {
-                const you = who === YOU
-                const done = !you || approved
-                return (
-                  <div
-                    key={who}
-                    className={cn(
-                      "flex items-center gap-3 rounded-(--mkt-radius-control) px-2.5 py-2 motion-safe:transition-colors",
-                      ease,
-                      you && (approved ? "bg-(--mkt-accent-wash)" : "bg-(--mkt-line)")
-                    )}
-                  >
-                    <LiveAvatar who={who} />
-                    <span className="min-w-0 truncate">
-                      {you ? "You" : CAST[who].name}
-                      <span className="text-(--mkt-ink-soft)"> · {CAST[who].team}</span>
-                    </span>
-                    <SceneStatus
-                      key={String(done)}
-                      status={done ? "approved" : "waiting"}
-                      label={done ? (you ? "Just now" : "Approved") : "Your turn"}
-                      className={cn("ms-auto text-[0.8125rem]", you && "mkt-swap")}
-                    />
-                  </div>
-                )
-              })}
-            </div>
-          </div>
-
-          <div className="hidden px-5 py-5 @2xl:block">
-            <div className="flex items-center justify-between">
-              <span className="[font-weight:500]">Comments</span>
-              <SceneMeta key={String(approved)} className="mkt-swap text-[0.8125rem] tabular-nums">
-                {approved ? "All resolved" : "3 open"}
-              </SceneMeta>
-            </div>
-            <div className="mt-4 flex flex-col gap-5">
-              {approved && (
-                <div className="mkt-swap flex gap-3">
-                  <span className="mt-px flex size-7 shrink-0 items-center justify-center rounded-full bg-(--mkt-accent) text-(--hui-color-foreground-accent-emphasis)">
-                    <GlobeIcon aria-hidden="true" className="size-3.5" strokeWidth={1.75} />
-                  </span>
-                  <div className="min-w-0">
-                    <span className="[font-weight:500]">Version 4 is live</span>
-                    <p className="m-0 text-(--mkt-ink-soft)">
-                      Published to help.harrow.com/returns. Jonas, Ines and Tomás were told.
-                    </p>
-                  </div>
-                </div>
+                  {SECTIONS.map(({ label }, i) => (
+                    <option key={label} value={i}>
+                      {label}
+                    </option>
+                  ))}
+                </select>
+                <ChevronDown aria-hidden="true" className="pointer-events-none absolute end-0 size-3.5" />
+              </div>
+              {approved ? (
+                <SceneStatus status="approved" label="Published" className="mkt-swap h-8" />
+              ) : (
+                <Button
+                  size="sm"
+                  variant="ghost"
+                  className="-me-2 text-(--mkt-ink-soft) [&_svg]:[stroke-width:1.7]"
+                  onClick={() => setShowEdits(!showEdits)}
+                >
+                  {showEdits ? <Eye aria-hidden="true" /> : <EyeOff aria-hidden="true" />}
+                  {showEdits ? "Hide edits" : "Show edits"}
+                </Button>
               )}
-              <Comment who="ines" when="8:15">
-                Legal is fine with 45 days. Approved from email.
-              </Comment>
-              <Comment who="tomas" when="9:42">
-                45 days matches the winter policy. Costs us about £18k a quarter. Fine by me.
-              </Comment>
-              {!approved && (
-                <Comment who="priya" when="10:05">
-                  Can we name the cutoff time on 31 January? We get asked every year.
-                </Comment>
-              )}
+            </div>
+            <div id={contentId} key={section} className="mkt-swap">
+              <p className="mkt-serif m-0 mt-3 text-[1.8rem] leading-tight tracking-[-0.032em] @md:text-[2.125rem]">
+                {current.label}
+              </p>
+              <div className="mt-4 space-y-4 [&_p]:m-0 [&_p+p]:mt-4 text-[0.9375rem] leading-[1.65] text-pretty @md:text-base">
+                <p>
+                  {current.copy}
+                  {current.edit && (
+                    <>
+                      {tracking && (
+                        <>
+                          <del className="rounded bg-(--hui-danger-3) px-0.5 text-[color-mix(in_oklch,var(--hui-danger-11)_80%,var(--mkt-ink))]">
+                            {current.edit[0]}
+                          </del>{" "}
+                        </>
+                      )}
+                      <ins
+                        className={cn(
+                          "no-underline motion-safe:transition-colors",
+                          tracking &&
+                            "rounded bg-(--hui-success-3) px-0.5 text-[color-mix(in_oklch,var(--hui-success-11)_88%,var(--mkt-ink))]"
+                        )}
+                      >
+                        {current.edit[1]}
+                      </ins>
+                    </>
+                  )}
+                  {current.after}
+                </p>
+                <p>
+                  {current.note}
+                  {current.highlight && (
+                    <>
+                      <mark
+                        className={cn(
+                          "rounded bg-transparent text-inherit motion-safe:transition-colors",
+                          tracking && "bg-(--hui-attention-4) px-0.5"
+                        )}
+                      >
+                        {current.highlight}
+                      </mark>
+                      .
+                    </>
+                  )}
+                </p>
+              </div>
             </div>
           </div>
         </div>
+        <ReviewPanel approved={approved} section={section} />
       </div>
-
-      <p aria-live="polite" className="sr-only">
-        {approved ? "You approved version 4. The changes are accepted and it is published." : ""}
-      </p>
+      <span role="status" className="sr-only">
+        {approved
+          ? "You approved version 4. The changes are accepted and it is published."
+          : "Two of three approvals. Waiting for Priya."}
+      </span>
     </div>
   )
 }
 
-/**
- * One promise on the center line, and the working document under it at
- * reading scale, taller than the stage that crops it. The product works:
- * approve as the last reviewer and the document settles.
- */
+/** A working review. Switch sections, compare edits and give the last approval. */
 export function HeroCenteredProduct({
   eyebrow,
-  title = "Get to the version everyone signed off.",
-  description = "Recto puts comments, changes and approvals in one place, so a document moves from draft to done without the email thread.",
+  title = "From first draft to final approval.",
+  description = "Review edits, resolve comments and collect every sign-off in one shared document.",
   actions = DEFAULT_ACTIONS,
-  backdrop = <StageBackdrop />,
+  backdrop,
   preview,
-  previewLabel = "A returns policy in Recto. Two edits are tracked in the text. Legal and Finance have approved, and you review as Support.",
+  previewLabel = "Review a returns policy in Recto. Legal and Finance have approved. You review as Priya from Support.",
   id,
   className,
 }: HeroCenteredProductProps) {
   const titleId = React.useId()
-  // Taller than the stage shows: the stage crops it, so the document reads as one that goes on.
-  const frameClass = "mx-auto h-[36rem] rounded-b-none sm:h-[40rem] lg:h-[48rem]"
 
   return (
     <MarketingSection
       aria-labelledby={titleId}
       id={id}
-      className={className}
-      style={{ paddingTop: "clamp(3rem, 1.8rem + 4vw, 5.75rem)" }}
+      className={cn("isolate overflow-clip pt-[clamp(3rem,5.3vw,5rem)]", className)}
     >
       <MarketingContainer>
         <div className="mx-auto flex max-w-[60rem] flex-col items-center text-center">
-          {eyebrow && <p className="mkt-enter mkt-meta mb-6 [font-weight:500]">{eyebrow}</p>}
-          <MarketingHeading
-            as="h1"
-            size="hero"
-            id={titleId}
-            className="mkt-enter max-w-[11em]"
-          >
+          {eyebrow && <p className="mkt-enter mkt-label mb-5">{eyebrow}</p>}
+          <MarketingHeading as="h1" size="hero" id={titleId} className="mkt-enter max-w-[9em]">
             {title}
           </MarketingHeading>
           {description && (
             <p
-              className="mkt-enter mkt-lead mt-7 max-w-[40rem]"
+              className="mkt-enter mkt-lead mt-5 max-w-[30rem] text-balance text-[color-mix(in_oklch,var(--mkt-ink-soft),var(--mkt-ink)_20%)]"
               style={{ "--mkt-step": 1 } as React.CSSProperties}
             >
               {description}
@@ -419,38 +354,36 @@ export function HeroCenteredProduct({
             <ActionGroup
               actions={actions}
               align="center"
-              className="mkt-enter mt-9"
+              className="mkt-enter mt-7"
               style={{ "--mkt-step": 2 } as React.CSSProperties}
             />
           )}
         </div>
       </MarketingContainer>
 
-      <MarketingContainer
-        size="wide"
-        className="mkt-enter mt-[clamp(2.75rem,2rem+2.4vw,4.25rem)]"
-        style={{ "--mkt-step": 3 } as React.CSSProperties}
-      >
+      <div className="relative mx-auto mt-[clamp(2.5rem,4.4vw,4rem)] max-w-[120rem]">
         <ProductStage
-          backdrop={backdrop}
+          aria-hidden="true"
           priority
-          className="h-[30rem] px-3.5 pt-3.5 sm:h-[36rem] sm:px-8 sm:pt-8 lg:h-[44rem] lg:px-14 lg:pt-14"
+          backdrop={backdrop === undefined ? <StageBackdrop priority /> : backdrop}
+          className="pointer-events-none absolute -top-[clamp(10rem,22vw,21rem)] -bottom-[calc(var(--mkt-section)/2)] -z-1 w-full rounded-none [mask-image:linear-gradient(transparent,black_36%,black_72%,transparent)] [&_img]:object-fill"
         >
-          {preview ? (
-            <ProductFrame label={previewLabel} className={frameClass}>
-              {preview}
-            </ProductFrame>
-          ) : (
-            <div
-              role="group"
-              aria-label={previewLabel}
-              className={cn("mkt-frame @container text-left", frameClass)}
-            >
-              <LiveDocumentReview />
-            </div>
-          )}
+          <div className="absolute inset-0 bg-[radial-gradient(ellipse_50%_30%_at_50%_0%,var(--mkt-paper)_28%,transparent)]" />
         </ProductStage>
-      </MarketingContainer>
+        <MarketingContainer className="mkt-enter" style={{ "--mkt-step": 3 } as React.CSSProperties}>
+          <div className="mkt-glass mx-auto max-w-[67rem]">
+            {preview != null ? (
+              <ProductFrame label={previewLabel} className="aspect-[4/3] sm:aspect-[2/1]">
+                {preview}
+              </ProductFrame>
+            ) : (
+              <div role="group" aria-label={previewLabel} className="mkt-frame @container text-start">
+                <LiveDocumentReview />
+              </div>
+            )}
+          </div>
+        </MarketingContainer>
+      </div>
     </MarketingSection>
   )
 }

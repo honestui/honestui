@@ -26,7 +26,7 @@ Tokens and classes are prefixed with `mkt`, so product screens keep the proporti
 | `SectionHeading` | Eyebrow, title, description, and action, aligned `start`, `center`, or `split` |
 | `ActionGroup`, `TextLink` | One primary action with others that wrap, and a quiet text action |
 | `ProductFrame`, `ProductStage` | The raised frame around an interface preview, and the background behind it |
-| `StageBackdrop` | The flat neutral wash a product stage stands on |
+| `StageBackdrop` | A background layer with folds, a dotted grid or paper |
 | `MediaFrame` | Image proportions, a separate mobile crop, a dark version, and a caption |
 | `Portrait`, `PersonAttribution` | Name, role, and organization in one fixed order |
 | `LogoItem`, `LogoGroup` | Logos balanced by eye, in a row that becomes a grid |
@@ -57,18 +57,18 @@ import { SectionHeading } from "@/components/marketing/foundation/section-headin
 
 ## Type and spacing
 
-Sizes are fluid between a 375 pixel and a 1440 pixel viewport. Change the tokens in `marketing.css` to change every block at once.
+These are approximate sizes at viewport widths of 375px and 1440px with a 16px root font. Adjust the shared tokens in `marketing.css` to change the scale.
 
 | Token | Phone | Desktop | Used for |
 | --- | --- | --- | --- |
-| `--mkt-size-hero` | 42px | 80px | Editorial heroes and closing lines |
-| `--mkt-size-product` | 40px | 68px | Product heroes |
-| `--mkt-size-section` | 31px | 48px | Section headings |
+| `--mkt-size-hero` | 42px | 84px | Editorial heroes and closing lines |
+| `--mkt-size-product` | 39px | 66px | Product heroes |
+| `--mkt-size-section` | 33px | 58px | Section headings |
 | `--mkt-size-quote` | 24px | 38px | Large quotes |
 | `--mkt-size-title` | 20px | 22px | Feature titles |
 | `--mkt-size-lead` | 17px | 19px | Supporting paragraphs |
-| `--mkt-section` | 72px | 128px | The whole gap between two sections |
-| `--mkt-gutter` | 20px | 40px | The page edge |
+| `--mkt-section` | 80px | 130px | The whole gap between two sections |
+| `--mkt-gutter` | 18px | 47px | The page edge |
 
 ## Product scenes
 
@@ -107,9 +107,9 @@ import { ApprovalPanelScene } from "@/components/marketing/scenes/approval-panel
 
 ## Stage backdrop
 
-`StageBackdrop` is the flat `--mkt-wash` surface behind a product frame, so the frame reads as a white page on a quiet ground in both themes.
+`StageBackdrop` sits behind the product preview. It uses blue paper folds by default. Choose `variant="grid"` for a dotted field or `variant="paper"` for subtle diagonal layers.
 
-Every block with a stage takes a `backdrop`: an image, an element of your own, or `null` for no backdrop.
+Blocks that use `ProductStage` accept a `backdrop` image or a React element. Pass `null` for a plain surface.
 
 ```tsx
 import { HeroCenteredProduct } from "@/components/marketing/hero-centered-product"

@@ -1,7 +1,10 @@
 "use client"
 
 import * as React from "react"
-import { CalendarPlus as CalendarPlusIcon, Check as CheckIcon } from "honestui/icons"
+import { CalendarPlus, Check, Clock3, Globe, Video } from "honestui/icons"
+
+import { cn } from "@/lib/utils"
+import { Button } from "@/registry/default/ui/button"
 
 import {
   MarketingForm,
@@ -9,10 +12,7 @@ import {
   type MarketingField,
 } from "@/registry/default/marketing/foundation/marketing-form"
 import { Portrait } from "@/registry/default/marketing/foundation/person"
-import {
-  MarketingContainer,
-  MarketingSection,
-} from "@/registry/default/marketing/foundation/section"
+import { MarketingContainer, MarketingSection } from "@/registry/default/marketing/foundation/section"
 import { SectionHeading } from "@/registry/default/marketing/foundation/section-heading"
 import type { MarketingPerson } from "@/registry/default/marketing/foundation/types"
 
@@ -26,9 +26,8 @@ interface ContactDemoRequestProps {
   fields?: MarketingField[]
   /**
    * Offers times for the call in the form, in the visitor's own time zone:
-   * hours and minutes on the next working days. Choosing one names it beside
-   * the host, and the confirmation adds it to a calendar. Pass null to leave
-   * the times out.
+   * hours and minutes on the next working days. Day zero is the first weekday
+   * after today. Pass null to leave the times out.
    */
   slots?: { hour: number; minute: number; day: number }[] | null
   /** The call's length in minutes. */
@@ -36,6 +35,7 @@ interface ContactDemoRequestProps {
   submitLabel?: string
   note?: React.ReactNode
   success?: { title: string; description: React.ReactNode }
+  /** Includes time, startISO, timeZone and duration when a slot is selected. */
   onSubmit?: (data: FormData) => Promise<void> | void
   initialStatus?: FormStatus
   /** An anchor for links within the page. */
@@ -45,16 +45,13 @@ interface ContactDemoRequestProps {
 
 const DEFAULT_STEPS = [
   {
-    title: "You pick a time now",
-    description: "Three open times with Lena, in your own time zone.",
+    title: "Bring a document",
+    description: "Use a draft you’re working on or start with our sample contract.",
   },
+  { title: "Run a review together", description: "Choose reviewers, edit a clause and collect a decision." },
   {
-    title: "We use your document",
-    description: "Send one over and we run a real approval with it.",
-  },
-  {
-    title: "You keep the workspace",
-    description: "It stays open for 14 days with everything we set up.",
+    title: "Take the setup with you",
+    description: "Keep the workspace and try it with your team for 14 days.",
   },
 ]
 
@@ -70,9 +67,9 @@ const DEFAULT_FIELDS: MarketingField[] = [
   },
   {
     name: "size",
-    label: "How many people approve documents?",
+    label: "Team size",
     type: "choice",
-    options: ["1 to 10", "11 to 50", "51 to 200", "More"],
+    options: ["1–10", "11–50", "51–200", "201+"],
     required: true,
   },
   {
@@ -83,48 +80,62 @@ const DEFAULT_FIELDS: MarketingField[] = [
   },
 ]
 
-/** The next working day is day 0. */
-const DEFAULT_SLOTS = [
-  { day: 0, hour: 10, minute: 0 },
-  { day: 0, hour: 15, minute: 30 },
-  { day: 1, hour: 9, minute: 30 },
-]
+const DEFAULT_SLOTS = Array.from({ length: 5 }, (_, day) => [
+  { day, hour: 9, minute: 30 },
+  { day, hour: 13, minute: 0 },
+  { day, hour: 15, minute: 30 },
+]).flat()
 
-const DEFAULT_SUCCESS = {
-  title: "Request received.",
-  description: "Lena will email you three times to choose from, usually within two hours.",
-}
-
-/** Stands in for a real request, so every state can be seen in a preview. */
-const pretendToSend = () => new Promise<void>((resolve) => setTimeout(resolve, 900))
-
-/** Today does not change while the form is open, or not in a way worth following. */
 const noChange = () => () => {}
+const browserDay = () => new Date().toDateString()
+const localZone = () => Intl.DateTimeFormat().resolvedOptions().timeZone
 
-/** Real dates for the slots, counted from tomorrow and skipping weekends. */
+// Offsets count workdays in local time. Moving by calendar day keeps the
+// hour stable across changes to daylight saving time.
 function datesFor(slots: NonNullable<ContactDemoRequestProps["slots"]>, from: Date) {
-  const workdays: Date[] = []
-  const day = new Date(from)
-  day.setHours(0, 0, 0, 0)
-  const needed = Math.max(...slots.map((slot) => slot.day)) + 1
-  while (workdays.length < needed) {
-    day.setDate(day.getDate() + 1)
-    if (day.getDay() !== 0 && day.getDay() !== 6) workdays.push(new Date(day))
+  const first = new Date(from)
+  do first.setDate(first.getDate() + 1)
+  while (first.getDay() === 6 || first.getDay() === 0)
+  const stamps = new Set<number>()
+  for (const { day, hour, minute } of slots) {
+    if (
+      ![day, hour, minute].every(Number.isSafeInteger) ||
+      day < 0 ||
+      hour < 0 ||
+      hour > 23 ||
+      minute < 0 ||
+      minute > 59
+    )
+      continue
+    const date = new Date(first)
+    const weekends = Math.floor((first.getDay() - 1 + day) / 5)
+    date.setDate(first.getDate() + day + weekends * 2)
+    date.setHours(hour, minute, 0, 0)
+    if (Number.isFinite(date.getTime())) stamps.add(date.getTime())
   }
-  return slots.map((slot) => {
-    const date = new Date(workdays[slot.day])
-    date.setHours(slot.hour, slot.minute)
-    return date
-  })
+  return Array.from(stamps)
+    .sort((a, b) => a - b)
+    .map((stamp) => new Date(stamp))
 }
 
-const label = (date: Date) =>
-  `${date.toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short" })}, ${date.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" })}`
+const time = (date: Date, ampm = false) =>
+  date.toLocaleTimeString(ampm ? "en-US" : "en-GB", {
+    hour: ampm ? "numeric" : "2-digit",
+    minute: "2-digit",
+    hour12: ampm,
+  })
+const dayLabel = (date: Date) =>
+  date.toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short" })
+const label = (date: Date) => `${dayLabel(date)}, ${time(date)}`
 
-/** A calendar file for the call, as a link the browser can download. */
-function calendarFile(start: Date, minutes: number, host: string) {
-  const stamp = (date: Date) => date.toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, "")
+function calendarFile(start: Date, minutes: number, host: string, preview: boolean) {
+  const stamp = (date: Date) =>
+    date
+      .toISOString()
+      .replace(/[-:]/g, "")
+      .replace(/\.\d{3}/, "")
   const end = new Date(start.getTime() + minutes * 60_000)
+  const name = host.replace(/([\\,;])/g, "\\$1").replace(/[\r\n]+/g, "\\n")
   const lines = [
     "BEGIN:VCALENDAR",
     "VERSION:2.0",
@@ -134,29 +145,28 @@ function calendarFile(start: Date, minutes: number, host: string) {
     `DTSTAMP:${stamp(new Date())}`,
     `DTSTART:${stamp(start)}`,
     `DTEND:${stamp(end)}`,
-    `SUMMARY:Recto demo with ${host}`,
-    "DESCRIPTION:Bring one document you are waiting on.",
+    `SUMMARY:${preview ? "[Sample] " : ""}Recto demo with ${name}`,
+    preview
+      ? "DESCRIPTION:Example calendar entry. No call has been booked."
+      : "DESCRIPTION:Bring a document for review.",
     "END:VEVENT",
     "END:VCALENDAR",
+    "",
   ]
   return `data:text/calendar;charset=utf-8,${encodeURIComponent(lines.join("\r\n"))}`
 }
 
-/**
- * A short form, and an honest account of what happens after it. The visitor
- * picks the call's time in the form, and the confirmation is the booking.
- */
 export function ContactDemoRequest({
-  title = "See it with your own document.",
-  description = "A half-hour call with someone who knows the product, and no slides.",
+  title = "See Recto at work.",
+  description = "Bring a document to a one-on-one video call. We’ll walk through a full approval together.",
   steps = DEFAULT_STEPS,
-  stepsLabel = "What happens next",
-  host = { name: "Lena Hoff", role: "Onboarding, in Stockholm" },
+  stepsLabel = "What we’ll cover",
+  host = { name: "Lena Hoff", role: "Onboarding · Stockholm" },
   fields = DEFAULT_FIELDS,
   slots = DEFAULT_SLOTS,
   duration = 30,
   submitLabel = "Request a demo",
-  note = "We only use this to arrange the call.",
+  note,
   success,
   onSubmit,
   initialStatus,
@@ -164,230 +174,278 @@ export function ContactDemoRequest({
   className,
 }: ContactDemoRequestProps) {
   const titleId = React.useId()
-  const formRef = React.useRef<HTMLDivElement>(null)
-  // Dates depend on today and the visitor's clock, so they are set in the browser.
-  const today = React.useSyncExternalStore(noChange, () => new Date().toDateString(), () => null)
+  const today = React.useSyncExternalStore(noChange, browserDay, () => null)
+  const zone = React.useSyncExternalStore(noChange, localZone, () => null)
   const dates = React.useMemo(
-    () => (today && slots?.length ? datesFor(slots, new Date(today)) : null),
-    [today, slots]
+    () => (today && slots?.length ? datesFor(slots, new Date(today)) : []),
+    [slots, today]
   )
-  const [picked, setPicked] = React.useState<string | null>(null)
+  const days = dates.filter((date, index) => !index || date.toDateString() !== dates[index - 1].toDateString())
+  const [active, setActive] = React.useState(0)
+  const [ampm, setAmPm] = React.useState(false)
+  const [picked, setPicked] = React.useState("")
   const [booked, setBooked] = React.useState<Date | null>(null)
-
-  React.useEffect(() => {
-    const node = formRef.current
-    if (!node) return
-    const clear = () => {
-      setPicked(null)
-      setBooked(null)
-    }
-    node.addEventListener("reset", clear, true)
-    return () => node.removeEventListener("reset", clear, true)
-  }, [])
-
-  const labels = dates?.map(label) ?? []
-  const pickedDate = picked && dates ? dates[labels.indexOf(picked)] : undefined
-  const hostName = host?.name.split(" ")[0] ?? "We"
-
+  const [sample, setSample] = React.useState(initialStatus === "success")
+  const day = days[active] ?? days[0]
+  const available = day ? dates.filter((date) => date.toDateString() === day.toDateString()) : []
+  const chosen = available.find((date) => label(date) === picked)
+  const confirmed = booked ?? (sample ? dates[0] : undefined)
+  const start = confirmed ?? chosen
+  const minutes = Number.isFinite(duration) && duration >= 1 ? Math.round(duration) : 30
   const timeField: MarketingField = {
     name: "time",
-    label: "When suits you?",
+    label: "Start time",
     type: "choice",
-    options: labels,
     required: true,
+    options: available.map(label),
+    optionLabels: Object.fromEntries(available.map((date) => [label(date), time(date, ampm)])),
   }
-  // In the example the time comes first, right under the call it fills in; last otherwise.
-  const at = fields === DEFAULT_FIELDS ? 0 : fields.length
-  const shownFields: MarketingField[] =
-    slots && dates ? [...fields.slice(0, at), timeField, ...fields.slice(at)] : fields
-
+  const shownFields = available.length ? [timeField, ...fields] : fields
   const send = async (data: FormData) => {
-    await (onSubmit ?? pretendToSend)(data)
-    const chosen = String(data.get("time") ?? "")
-    const index = labels.indexOf(chosen)
-    setBooked(index >= 0 && dates ? dates[index] : null)
+    const booking = available.find((date) => label(date) === data.get("time"))
+    if (booking) {
+      data.set("startISO", booking.toISOString())
+      data.set("duration", String(minutes))
+      data.set("timeZone", zone ?? localZone())
+    }
+    if (onSubmit) await onSubmit(data)
+    else await new Promise((resolve) => setTimeout(resolve, 900))
+    setBooked(booking ?? null)
   }
+  const defaultMessage = onSubmit
+    ? {
+        title: confirmed ? "You’re booked." : "Request received.",
+        description: confirmed
+          ? "Your host will send the video link by email."
+          : "We’ll be in touch to arrange a time.",
+      }
+    : {
+        title: confirmed ? "Your sample invite is ready." : "Request preview",
+        description: "This is a local preview. No meeting was booked or email sent.",
+      }
 
-  const done =
-    success ??
-    (booked
-      ? {
-          title: `See you ${booked.toLocaleDateString("en-GB", { weekday: "long" })}.`,
-          description: (
-            <>
-              {hostName} has the time held and will send the link for the call within the hour.
-              {!host && (
-                <a
-                  href={calendarFile(booked, duration, "Recto")}
-                  download="recto-demo.ics"
-                  className="mkt-link mt-4 flex w-fit items-center gap-1.5 text-[0.9375rem] text-(--mkt-ink) [font-weight:500]"
-                  data-underline=""
-                  data-touch=""
-                >
-                  <CalendarPlusIcon aria-hidden="true" className="size-4" strokeWidth={1.5} />
-                  Add to calendar
-                </a>
-              )}
-            </>
-          ),
-        }
-      : DEFAULT_SUCCESS)
+  const done = {
+    title: success?.title ?? defaultMessage.title,
+    description: (
+      <>
+        {success?.description ?? defaultMessage.description}
+        {confirmed && (
+          <div className="mt-5 border-t border-(--mkt-line) pt-5">
+            <p className="m-0 font-medium text-(--mkt-ink)">
+              {dayLabel(confirmed)} · {time(confirmed, ampm)}
+            </p>
+            <p className="mkt-meta mt-1">
+              {zone?.replaceAll("_", " ")} · {minutes} min
+            </p>
+            <Button
+              className="mt-5"
+              size="lg"
+              render={
+                <a href={calendarFile(confirmed, minutes, host.name, !onSubmit)} download="recto-demo.ics" />
+              }
+            >
+              <CalendarPlus aria-hidden="true" strokeWidth={1.75} />
+              Add to calendar
+            </Button>
+          </div>
+        )}
+      </>
+    ),
+  }
 
   return (
     <MarketingSection aria-labelledby={titleId} id={id} className={className}>
       <MarketingContainer>
-        <div className="grid grid-cols-[minmax(0,1fr)] gap-2 rounded-(--mkt-radius-panel) bg-(--mkt-wash) p-2 lg:grid-cols-12">
-          <div className="flex flex-col gap-y-10 p-5 sm:p-9 lg:col-span-6 lg:p-12">
-            <SectionHeading titleId={titleId} title={title} description={description} />
-            <div>
-              <p className="mkt-meta">{stepsLabel}</p>
-              <ol className="m-0 mt-2 list-none p-0">
-                {steps.map((step, index) => (
-                  <li
-                    key={step.title}
-                    className="grid grid-cols-[2rem_1fr] border-b border-(--mkt-line) py-4 last:border-b-0"
-                  >
-                    <span className="flex h-6 items-center text-[0.9375rem] leading-6 text-(--mkt-ink-soft) tabular-nums">
-                      {/* With times in the form, choosing one completes the first step. */}
-                      {index === 0 && slots && (pickedDate || booked) ? (
-                        <CheckIcon
-                          aria-label="Done"
-                          className="mkt-swap size-4 text-(--mkt-accent)"
-                          strokeWidth={2.25}
-                        />
-                      ) : (
-                        index + 1
-                      )}
-                    </span>
-                    <span>
-                      <span className="block text-[1.0625rem] leading-6 tracking-[-0.014em] text-(--mkt-ink) [font-weight:500]">
-                        {step.title}
-                      </span>
-                      <span className="mkt-body mt-0.5 block">
-                        {step.description}
-                      </span>
-                    </span>
-                  </li>
-                ))}
-              </ol>
+        <div className="mx-auto grid max-w-[40rem] min-w-0 gap-y-8 lg:max-w-none lg:grid-cols-[minmax(0,0.87fr)_minmax(0,1.13fr)] lg:grid-rows-[auto_1fr] lg:gap-x-[clamp(3rem,7vw,6.5rem)] lg:gap-y-10">
+          <div className="lg:pt-5">
+            <SectionHeading
+              titleId={titleId}
+              title={title}
+              description={description}
+              className="[&_.mkt-lead]:text-pretty"
+            />
+            <div className="mt-7 flex items-center gap-3.5">
+              <Portrait person={host} className="size-14" />
+              <div>
+                <p className="m-0 text-[1.0625rem] leading-6 font-medium tracking-tight">{host.name}</p>
+                {host.role && <p className="mkt-meta mt-0.5">{host.role}</p>}
+              </div>
             </div>
-            {host && <HostCard host={host} />}
+            <div className="relative isolate mt-6 flex flex-wrap items-center gap-5 overflow-hidden rounded-[22px] bg-[#2044df] px-5 py-6 text-white sm:gap-7 sm:p-8">
+              <svg
+                className="pointer-events-none absolute inset-0 -z-10 size-full"
+                viewBox="0 0 450 178"
+                preserveAspectRatio="xMidYMid slice"
+                fill="none"
+                aria-hidden="true"
+              >
+                <path fill="#2e5dff" d="M0 0h450Q210 190 0 132Z" />
+                <path fill="#1a35c3" d="M450 38Q338 160 35 178H450Z" />
+                {Array.from({ length: 35 }, (_, i) => (
+                  <path
+                    key={i}
+                    stroke="white"
+                    strokeWidth=".8"
+                    opacity=".19"
+                    d={`M-12 ${110 + i * 3} Q310 ${220 + i} 476 ${-50 + i * 5}`}
+                  />
+                ))}
+              </svg>
+              <div
+                aria-hidden="true"
+                className="relative grid w-19 shrink-0 -rotate-[5deg] justify-items-center rounded-[14px] bg-white shadow-[0_2px_0_#bcc4dd,0_4px_0_#fff,0_6px_0_#c5ccdc,0_10px_20px_#10207866] sm:w-23"
+              >
+                <span className="w-full rounded-t-[14px] bg-[#cb311e] py-1.5 text-center text-sm font-semibold">
+                  {(start ?? day)?.toLocaleDateString("en-GB", { month: "short" }) ?? "Recto"}
+                </span>
+                <span className="grid min-h-14 items-center text-[2.375rem] leading-none font-medium tracking-[-0.045em] text-[#10121a] tabular-nums sm:min-h-16 sm:text-[2.75rem]">
+                  {(start ?? day)?.getDate() ?? <Video aria-hidden="true" className="size-8" />}
+                </span>
+              </div>
+              <div aria-live="polite" className="min-w-0 flex-[1_1_9rem]">
+                <p className="m-0 flex flex-wrap gap-x-4 gap-y-1 text-sm font-medium">
+                  <span className="inline-flex items-center gap-1.5">
+                    <Video aria-hidden="true" strokeWidth={1.75} className="size-4" />
+                    Video call
+                  </span>
+                  <span className="inline-flex items-center gap-1.5">
+                    <Clock3 aria-hidden="true" strokeWidth={1.75} className="size-4" />
+                    {minutes} min
+                  </span>
+                </p>
+                <p className="m-0 mt-2 text-[clamp(1.375rem,1rem+0.65vw,1.75rem)] leading-tight font-medium tracking-[-0.03em] tabular-nums">
+                  {start
+                    ? `${time(start, ampm)} – ${time(new Date(start.getTime() + minutes * 60000), ampm)}`
+                    : "Personal demo"}
+                </p>
+                <p className="m-0 mt-1 text-sm">
+                  {day
+                    ? (start ?? day).toLocaleDateString("en-GB", {
+                        weekday: "long",
+                        day: "numeric",
+                        month: "long",
+                      })
+                    : `With ${host.name}`}
+                </p>
+              </div>
+            </div>
           </div>
+
           <div
-            ref={formRef}
             onChange={(event) => {
               const target = event.target as HTMLInputElement
               if (target.name === "time") setPicked(target.value)
             }}
-            className="flex flex-col rounded-(--mkt-radius-frame) bg-(--mkt-frame) p-5 [--hui-control-height-lg:3rem] sm:p-9 lg:col-span-6 lg:p-12"
+            className="min-w-0 self-start rounded-[24px] border border-(--mkt-line) bg-(--mkt-frame) p-4 shadow-[0_3px_5px_#1d274505,0_20px_44px_-22px_#17203516] [--hui-control-height-lg:2.875rem] sm:p-8 lg:col-start-2 lg:row-span-full xl:p-9"
           >
-            {host && slots && dates && (
-              <HeldCall
-                host={host}
-                start={booked ?? pickedDate ?? null}
-                booked={Boolean(booked)}
-                minutes={duration}
-              />
-            )}
             <MarketingForm
+              beforeFields={
+                day ? (
+                  <>
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <p className="mkt-title">Choose a time</p>
+                      <button
+                        type="button"
+                        aria-label={ampm ? "Switch to 24-hour time" : "Switch to 12-hour time"}
+                        onClick={() => setAmPm(!ampm)}
+                        className="min-h-10 cursor-pointer rounded-xl border border-(--mkt-line) px-3 text-sm font-medium tabular-nums hover:bg-(--mkt-wash) focus-visible:[outline:var(--hui-focus-ring)]"
+                      >
+                        {ampm ? "12h" : "24h"}
+                      </button>
+                    </div>
+                    <p className="mkt-meta mt-1 flex items-center gap-1.5">
+                      <Globe aria-hidden="true" className="size-4 shrink-0" strokeWidth={1.65} />
+                      {zone?.replaceAll("_", " ")}
+                    </p>
+                    <div role="group" aria-label="Call date" className="mt-5 flex flex-wrap gap-1 sm:gap-2">
+                      {days.map((date, index) => {
+                        const current = date === day
+                        return (
+                          <button
+                            type="button"
+                            key={date.toDateString()}
+                            aria-pressed={current}
+                            aria-label={date.toLocaleDateString("en-GB", {
+                              weekday: "long",
+                              day: "numeric",
+                              month: "long",
+                            })}
+                            className={cn(
+                              "flex min-h-20 min-w-10 flex-1 cursor-pointer flex-col items-center justify-center gap-0.5 rounded-[13px] border px-0.5 py-2 text-xs tabular-nums focus-visible:[outline:var(--hui-focus-ring)] focus-visible:outline-offset-2 sm:min-h-24 sm:text-[0.8125rem]",
+                              current
+                                ? "border-(--mkt-accent) bg-(--mkt-accent-wash) text-(--mkt-accent-ink)"
+                                : "border-(--mkt-line) text-(--mkt-ink-soft) hover:bg-(--mkt-wash)"
+                            )}
+                            onClick={() => {
+                              if (!current) {
+                                setActive(index)
+                                setPicked("")
+                              }
+                            }}
+                          >
+                            <span>{date.toLocaleDateString("en-GB", { weekday: "short" })}</span>
+                            <span
+                              className={cn(
+                                "my-0.5 text-[1.25rem] leading-6 font-medium tracking-tight sm:text-2xl",
+                                !current && "text-(--mkt-ink)"
+                              )}
+                            >
+                              {date.getDate()}
+                            </span>
+                            <span>{date.toLocaleDateString("en-GB", { month: "short" })}</span>
+                          </button>
+                        )
+                      })}
+                    </div>
+                  </>
+                ) : slots?.length && !today ? (
+                  <div aria-hidden="true" className="h-[15.5rem] rounded-2xl bg-(--mkt-wash)" />
+                ) : undefined
+              }
               fields={shownFields}
-              submitLabel={pickedDate ? `Book ${label(pickedDate).split(",")[0]}` : submitLabel}
-              note={note}
+              submitLabel={chosen ? `${onSubmit ? "Book" : "Preview"} ${dayLabel(chosen)}` : submitLabel}
+              note={
+                note ??
+                (onSubmit
+                  ? "We only use these details to arrange the call."
+                  : "Preview only. No details are sent.")
+              }
               success={done}
               onSubmit={send}
+              onReset={() => {
+                setActive(0)
+                setPicked("")
+                setBooked(null)
+                setSample(false)
+              }}
               initialStatus={initialStatus}
-              className="[&>div]:justify-start [&_form]:gap-y-6 [&_label:has(input[type=radio])]:min-h-12 [&_label:has(input[type=radio])]:tabular-nums max-sm:[&_fieldset_.flex-wrap]:grid max-sm:[&_fieldset_.flex-wrap]:grid-cols-2 max-sm:[&_fieldset:has(input[name=time])_.flex-wrap]:grid-cols-1"
+              className="[&_[data-choice=size]>div]:grid [&_[data-choice=size]>div]:grid-cols-2 @min-[21rem]/contact:[&_[data-choice=size]>div]:grid-cols-4 [&_[data-choice]_label]:flex-1 [&_[data-choice]_label]:justify-center [&_[data-choice]_label]:rounded-xl [&_[data-choice]_label]:px-2 [&_[data-choice]_label]:tabular-nums [&_[data-choice]_label:has(:checked)]:bg-(--mkt-accent-wash) [&_[data-choice]_label:has(:checked)]:text-(--mkt-accent-ink) [&_[data-choice]_label>svg]:hidden [&_[data-choice=time]]:border-b [&_[data-choice=time]]:border-(--mkt-line) [&_[data-choice=time]]:pb-6 [&_[data-choice=time]_label]:min-w-15 [&_[data-choice=time]_label]:text-center [&_[data-choice=time]_label]:leading-tight [&_[data-choice=time]_legend]:sr-only"
             />
           </div>
+          {steps.length > 0 && (
+            <div>
+              <p className="m-0 text-lg font-medium tracking-tight">{stepsLabel}</p>
+              <ol className="m-0 mt-5 grid list-none gap-5 p-0">
+                {steps.map((step, index) => (
+                  <li key={step.title} className="flex gap-3.5">
+                    <span
+                      aria-hidden="true"
+                      className="mt-0.5 grid size-6 shrink-0 place-items-center rounded-full bg-(--mkt-accent-wash) text-[0.8125rem] font-medium text-(--mkt-accent-ink)"
+                    >
+                      {confirmed ? <Check className="size-3.5" strokeWidth={2.5} /> : index + 1}
+                    </span>
+                    <div>
+                      <p className="m-0 font-medium tracking-[-0.01em]">{step.title}</p>
+                      <p className="mkt-body mt-1 text-pretty">{step.description}</p>
+                    </div>
+                  </li>
+                ))}
+              </ol>
+            </div>
+          )}
         </div>
       </MarketingContainer>
     </MarketingSection>
-  )
-}
-
-/** Who the call is with, at the foot of the panel. */
-function HostCard({ host }: { host: MarketingPerson }) {
-  return (
-    <div className="flex items-center gap-4 rounded-(--mkt-radius-frame) bg-(--mkt-frame) p-4 sm:p-5 lg:mt-auto">
-      <Portrait person={host} size="lg" className="bg-(--mkt-wash)" />
-      <div className="min-w-0 flex-1">
-        <p className="m-0 text-[1.0625rem] leading-6 tracking-[-0.014em] text-(--mkt-ink) [font-weight:500]">
-          {host.name}
-        </p>
-        {host.role && <p className="mkt-body m-0 [font-size:0.9375rem]">{host.role}</p>}
-      </div>
-      <span className="hidden shrink-0 text-[0.9375rem] leading-6 text-(--mkt-ink-soft) tabular-nums sm:block">
-        Video call
-      </span>
-    </div>
-  )
-}
-
-/**
- * The time being held, set large. It fills in the moment a time is chosen in
- * the form.
- */
-function HeldCall({
-  host,
-  start,
-  minutes,
-  booked,
-}: {
-  host: MarketingPerson
-  start: Date | null
-  minutes: number
-  booked: boolean
-}) {
-  const time = (date: Date) =>
-    date.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" })
-  const end = start ? new Date(start.getTime() + minutes * 60_000) : null
-  const first = host.name.split(" ")[0]
-
-  return (
-    <div
-      aria-live="polite"
-      className="mb-9 flex min-h-[9.25rem] flex-col justify-end sm:min-h-[7.5rem] rounded-(--mkt-radius-frame) bg-[color-mix(in_oklch,var(--mkt-ink)_4.5%,transparent)] p-5 sm:p-6"
-    >
-      {start && end ? (
-        <p key={start.getTime()} className="mkt-swap m-0">
-          <span className="flex items-center gap-1.5 text-[0.875rem] leading-5 text-(--mkt-ink-soft)">
-            {booked && (
-              <CheckIcon aria-hidden="true" className="size-4 text-(--mkt-accent)" strokeWidth={2.25} />
-            )}
-            {booked ? "Booked" : "Holding"} with {first} ·{" "}
-            {start.toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" })}
-          </span>
-          <span className="mt-1 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-2">
-            <span className="text-[clamp(1.75rem,1.4rem+1.2vw,2.375rem)] leading-[1.1] tracking-[-0.035em] text-(--mkt-ink) tabular-nums [font-weight:500]">
-              {time(start)}
-              <span className="text-(--mkt-ink-faint)"> to </span>
-              {time(end)}
-            </span>
-            {booked && (
-              <a
-                href={calendarFile(start, minutes, host.name)}
-                download="recto-demo.ics"
-                className="mkt-link inline-flex w-fit items-center gap-1.5 text-[0.9375rem] leading-6 text-(--mkt-ink) [font-weight:500]"
-                data-underline=""
-                data-touch=""
-              >
-                <CalendarPlusIcon aria-hidden="true" className="size-4" strokeWidth={1.5} />
-                Add to calendar
-              </a>
-            )}
-          </span>
-        </p>
-      ) : (
-        <p className="m-0">
-          <span className="block text-[0.875rem] leading-5 text-(--mkt-ink-soft)">
-            {minutes} minutes with {first}
-          </span>
-          <span className="mt-1 block text-[clamp(1.75rem,1.4rem+1.2vw,2.375rem)] leading-[1.1] tracking-[-0.035em] text-(--mkt-ink-faint) [font-weight:500]">
-            Pick a time
-          </span>
-        </p>
-      )}
-    </div>
   )
 }
 

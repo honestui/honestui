@@ -1,14 +1,12 @@
 ---
 title: Stats blocks
 metaTitle: React Stats Sections
-description: Large figures with their sources, counted up or charted.
+description: Before-and-after figures and a chart with an accessible data table.
 ---
-
-Numbers that support a claim. Show where each one comes from, and label example figures as examples until you replace them.
 
 ## Counting figures
 
-Four figures at poster scale on a two-by-two grid. As they scroll into view, each starts at what it was before and counts to what it is now, while a bar beneath it shrinks or grows against the old value, then says how far it moved. A switch beside the title flips them back and forth.
+Switch between the original workflow and the new one to compare the same four measures.
 
 <BlockPreview name="stats-counting-figures" />
 
@@ -17,13 +15,11 @@ Four figures at poster scale on a two-by-two grid. As they scroll into view, eac
 | Best for | Proof after a features section, when each number has a real source and a clear before. |
 | Content | A short title, a description, and for each figure a value, a unit, one sentence and a source line. |
 | Optional | `before` and `decimals` per figure. `phases` names the two states. `footnote` names the figures as examples or cites the study. |
-| States | Moves once, on first view; the switch is a pair of native radios. Without motion, the final values show at once. Before values are set in a fainter ink, and the bars keep the old value in view. Screen readers hear the values when the switch changes. Three figures sit in one row on wide screens; on a phone they stack. |
+| States | The values and bars update together. Reduced motion shows the final values immediately. |
 
 ## Metric with range chart
 
-One metric at display size, its change against the period before, and an area chart. Move across the chart and the figure follows the point under it; a marker shows the moment the caption talks about, and two shortcuts jump to the lowest and highest points. A range switch updates the figure, the change, the chart and the caption together.
-
-Use the arrow keys to inspect points, Home or End to jump to an edge, and Escape to return to the headline. The chart supports negative values and single readings. Ranges without usable points are skipped.
+Select a period and move across the chart to inspect individual days. Open the data table for precise values.
 
 <BlockPreview name="stats-range-chart" />
 
@@ -32,7 +28,7 @@ Use the arrow keys to inspect points, Home or End to jump to an edge, and Escape
 | Best for | A single number you want to show moving, such as a speed or a cost, with the story behind it. |
 | Content | The metric's name, a unit, and for each range a value, the previous value, the points and a short caption. |
 | Optional | `lowerIsBetter` decides whether a fall reads as good news. `defaultRange` picks the first range shown. A `marker` per range. |
-| States | The chart is a slider: arrow keys, Home and End read each point, and Escape returns to the range figure. The figure rolls to its new value and the caption is announced when the range changes. The change is colored with the success or danger token and always has an arrow and words. |
+| States | Arrow keys step through points. Home and End jump to the edges, and the high and low controls locate the extremes. |
 
 ## Usage
 

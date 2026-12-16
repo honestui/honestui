@@ -1,9 +1,19 @@
 "use client"
 
 import * as React from "react"
-import { Check, LoaderCircle, Mail, Plus, TriangleAlert, X } from "honestui/icons"
+import { ArrowRight, CalendarDays, Check, LoaderCircle, Mail, Plus, TriangleAlert, X } from "honestui/icons"
 import { AnimatePresence, motion, MotionConfig } from "motion/react"
 
+import { BillingPaper, BillingPaperHeader } from "@/registry/default/blocks/components/billing-paper"
+import { BlockPortrait } from "@/registry/default/blocks/components/block-portrait"
+import { PlanMark } from "@/registry/default/blocks/components/plan-mark"
+import {
+  PAGE,
+  PAGE_TITLE,
+  PANEL,
+  WorkspaceBar,
+  type PageNavigation,
+} from "@/registry/default/blocks/components/saas-page"
 import { cn } from "@/lib/utils"
 import { Avatar, AvatarFallback } from "@/registry/default/ui/avatar"
 import { Button } from "@/registry/default/ui/button"
@@ -32,7 +42,17 @@ import { Textarea } from "@/registry/default/ui/textarea"
  * Data shapes
  * -----------------------------------------------------------------------------------------------*/
 
-type AvatarColor = "iris" | "gold" | "pink" | "cyan" | "purple" | "grass" | "sky" | "orange" | "crimson" | "neutral"
+type AvatarColor =
+  | "iris"
+  | "gold"
+  | "pink"
+  | "cyan"
+  | "purple"
+  | "grass"
+  | "sky"
+  | "orange"
+  | "crimson"
+  | "neutral"
 
 interface BillingCard {
   brand: string
@@ -104,7 +124,9 @@ const EXAMPLE_HOLDERS: SeatHolder[] = [
   { name: "noor@harrow.co", role: "Invited 4 Dec", invited: true },
 ]
 
-const EXAMPLE_USAGE: UsageCharge[] = [{ label: "Extra signatures in December", quantity: 383, unitPrice: 0.25, estimate: true }]
+const EXAMPLE_USAGE: UsageCharge[] = [
+  { label: "Extra signatures in December", quantity: 383, unitPrice: 0.25, estimate: true },
+]
 
 /* -------------------------------------------------------------------------------------------------
  * Tokens and formatting
@@ -119,7 +141,20 @@ const BAR_BUTTON =
   "text-[var(--bar-ink)] no-underline hover:bg-[var(--bar-hover)] hover:no-underline hover:text-[var(--bar-ink)] focus-visible:[outline-color:var(--bar-ink)]"
 
 const moneyFormat = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" })
-const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"]
+const MONTHS = [
+  "January",
+  "February",
+  "March",
+  "April",
+  "May",
+  "June",
+  "July",
+  "August",
+  "September",
+  "October",
+  "November",
+  "December",
+]
 const WEEKDAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"]
 
 function money(value: number) {
@@ -156,7 +191,9 @@ function Money({ value, className }: { value: number; className?: string }) {
   return (
     <span className={cn("tabular-nums", className)}>
       {whole}
-      <span className="text-[0.62em] tracking-[-0.01em] text-[var(--hui-color-foreground-base-secondary)]">.{fraction}</span>
+      <span className="text-[0.62em] tracking-[-0.01em] text-[var(--hui-color-foreground-base-secondary)]">
+        .{fraction}
+      </span>
     </span>
   )
 }
@@ -203,29 +240,6 @@ interface SheetLine {
   seats?: number[]
   /** A line that is new since the page opened. */
   fresh?: boolean
-}
-
-function RectoMark() {
-  return (
-    <span className="flex items-center gap-1.5 text-[14px] leading-5 font-semibold tracking-[-0.01em]">
-      <svg aria-hidden="true" viewBox="0 0 14 16" className="h-4 w-3.5" fill="none">
-        <path d="M2 .75h7l4.25 4.25v8.25c0 1.1-.9 2-2 2H2c-1.1 0-2-.9-2-2V2.75c0-1.1.9-2 2-2Z" fill="currentColor" />
-        <path d="M9 .75V3c0 1.1.9 2 2 2h2.25" stroke="var(--sheet)" strokeWidth="1" />
-      </svg>
-      Recto
-    </span>
-  )
-}
-
-/** A sheet of paper with a folded corner. */
-function Sheet({ children, className }: { children: React.ReactNode; className?: string }) {
-  return (
-    <div className={cn("relative rounded-[var(--hui-radius-3)] bg-[var(--sheet)] shadow-[var(--card)]", className)}>
-      <span aria-hidden="true" className="absolute -top-px -right-px size-[22px] bg-[var(--stage)] [clip-path:polygon(0_0,100%_0,100%_100%)]" />
-      <span aria-hidden="true" className="absolute top-0 right-0 size-[21px] rounded-bl-[4px] bg-[var(--fold)] [clip-path:polygon(0_0,0_100%,100%_100%)]" />
-      {children}
-    </div>
-  )
 }
 
 function SheetLines({
@@ -282,10 +296,14 @@ function SheetLines({
                   <span className="text-[13px] leading-[18px] text-[var(--caution)]">Estimate</span>
                 ) : null}
                 {line.fresh ? (
-                  <span className="text-[13px] leading-4 text-[var(--hui-color-foreground-accent-primary)]">Not saved yet</span>
+                  <span className="text-[13px] leading-4 text-[var(--hui-color-foreground-accent-primary)]">
+                    Not saved yet
+                  </span>
                 ) : null}
               </span>
-              {line.detail ? <span className="block text-[var(--hui-color-foreground-base-secondary)]">{line.detail}</span> : null}
+              {line.detail ? (
+                <span className="block text-[var(--hui-color-foreground-base-secondary)]">{line.detail}</span>
+              ) : null}
               {line.quantity !== undefined && line.unitPrice !== undefined ? (
                 <span className="block tabular-nums text-[var(--hui-color-foreground-base-secondary)] sm:hidden">
                   {line.quantity} × {money(line.unitPrice)}
@@ -298,25 +316,41 @@ function SheetLines({
             <td className="py-2.5 ps-4 text-right tabular-nums text-[var(--hui-color-foreground-base-secondary)] max-sm:hidden">
               {line.unitPrice !== undefined ? money(line.unitPrice) : ""}
             </td>
-            <td className="py-2.5 ps-4 text-right tabular-nums text-[var(--hui-color-foreground-base-primary)]">{money(line.amount)}</td>
+            <td className="py-2.5 ps-4 text-right tabular-nums text-[var(--hui-color-foreground-base-primary)]">
+              {money(line.amount)}
+            </td>
           </tr>
         ))}
       </tbody>
       <tfoot>
         <tr className="border-t-[0.5px] border-[var(--rule)]">
-          <th scope="row" colSpan={3} className="pt-3 text-right font-normal text-[var(--hui-color-foreground-base-secondary)] max-sm:hidden">
+          <th
+            scope="row"
+            colSpan={3}
+            className="pt-3 text-right font-normal text-[var(--hui-color-foreground-base-secondary)] max-sm:hidden"
+          >
             Subtotal
           </th>
-          <th scope="row" className="pt-3 text-left font-normal text-[var(--hui-color-foreground-base-secondary)] sm:hidden">
+          <th
+            scope="row"
+            className="pt-3 text-left font-normal text-[var(--hui-color-foreground-base-secondary)] sm:hidden"
+          >
             Subtotal
           </th>
           <td className="pt-3 ps-4 text-right tabular-nums">{money(subtotal)}</td>
         </tr>
         <tr>
-          <th scope="row" colSpan={3} className="pt-1 text-right font-normal text-[var(--hui-color-foreground-base-secondary)] max-sm:hidden">
+          <th
+            scope="row"
+            colSpan={3}
+            className="pt-1 text-right font-normal text-[var(--hui-color-foreground-base-secondary)] max-sm:hidden"
+          >
             {taxLabel} {Math.round(taxRate * 100)}%
           </th>
-          <th scope="row" className="pt-1 text-left font-normal text-[var(--hui-color-foreground-base-secondary)] sm:hidden">
+          <th
+            scope="row"
+            className="pt-1 text-left font-normal text-[var(--hui-color-foreground-base-secondary)] sm:hidden"
+          >
             {taxLabel} {Math.round(taxRate * 100)}%
           </th>
           <td className="pt-1 ps-4 text-right tabular-nums">{money(tax)}</td>
@@ -344,17 +378,40 @@ function CardFace({ card }: { card: BillingCard }) {
   return (
     <div
       aria-hidden="true"
-      className="relative flex aspect-[1.586] w-[176px] shrink-0 flex-col justify-between rounded-[12px] bg-[var(--plastic)] p-3.5 text-[var(--plastic-ink)] shadow-[0_0_0_0.5px_rgb(0_0_0/0.2),0_10px_24px_-14px_rgb(0_0_0/0.5)] dark:shadow-[inset_0_0_0_0.5px_rgb(255_255_255/0.14)]"
+      className="relative flex aspect-[1.586] isolate w-[160px] max-w-full shrink-0 flex-col justify-between overflow-hidden rounded-[12px] bg-linear-to-br from-[#182f96] via-[#1c55e9] to-[#82aeff] p-3.5 text-white shadow-[0_0_0_0.5px_rgb(0_0_0/0.2),0_10px_24px_-14px_rgb(0_0_0/0.5)] dark:shadow-[inset_0_0_0_0.5px_rgb(255_255_255/0.14)]"
     >
+      <svg
+        className="absolute inset-0 -z-10 size-full"
+        viewBox="0 0 160 101"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth=".4"
+        strokeOpacity=".35"
+      >
+        {Array.from({ length: 31 }, (_, index) => (
+          <path
+            key={index}
+            d={`M${-120 + index * 6} 110 Q${index * 7} ${42 - index} 170 ${24 + 2.8 * index}`}
+          />
+        ))}
+      </svg>
       <div className="flex items-start justify-between">
         <svg viewBox="0 0 26 20" className="h-[18px] w-6" fill="none">
-          <rect x=".5" y=".5" width="25" height="19" rx="4" fill="rgb(255 255 255 / 0.14)" stroke="rgb(255 255 255 / 0.28)" />
+          <rect
+            x=".5"
+            y=".5"
+            width="25"
+            height="19"
+            rx="4"
+            fill="rgb(255 255 255 / 0.14)"
+            stroke="rgb(255 255 255 / 0.28)"
+          />
           <path d="M.5 7h7m11 0h7M.5 13h7m11 0h7M7.5 .5v19m11-19v19" stroke="rgb(255 255 255 / 0.28)" />
         </svg>
-        <span className="text-[14px] leading-4 font-semibold tracking-[-0.01em]">{card.brand}</span>
+        <span className="text-[15px] leading-4 font-semibold tracking-[-0.015em]">{card.brand}</span>
       </div>
       <div>
-        <p className="m-0 text-[14px] leading-5 tracking-[0.06em] tabular-nums">•••• {card.last4}</p>
+        <p className="m-0 font-mono text-[14px] leading-5 tracking-[0.06em] tabular-nums">•••• {card.last4}</p>
       </div>
     </div>
   )
@@ -413,7 +470,11 @@ function InlineDetail({
   return (
     <div className="border-t-[0.5px] border-[var(--rule)] py-4">
       <div className="flex items-baseline justify-between gap-3">
-        <h4 id={`${id}-title`} data-slot="detail-title" className="m-0 text-[13px] leading-5 font-normal text-[var(--hui-color-foreground-base-secondary)]">
+        <h4
+          id={`${id}-title`}
+          data-slot="detail-title"
+          className="m-0 text-[13px] leading-5 font-normal text-[var(--hui-color-foreground-base-secondary)]"
+        >
           {label}
         </h4>
         {!editing ? (
@@ -480,7 +541,9 @@ function InlineDetail({
         </form>
       ) : (
         <>
-          <p className="m-0 mt-1 text-[14px] leading-[22px] whitespace-pre-line [overflow-wrap:anywhere]">{value}</p>
+          <p className="m-0 mt-1 text-[14px] leading-[22px] whitespace-pre-line [overflow-wrap:anywhere]">
+            {value}
+          </p>
           <p aria-live="polite" className={cn("m-0", SECONDARY)}>
             {saved ? "Saved. The next invoice uses this." : description}
           </p>
@@ -569,7 +632,9 @@ function UpdateCardDialog({
         <form onSubmit={submit} noValidate>
           <DialogHeader>
             <DialogTitle>Replace card</DialogTitle>
-            <DialogDescription>The new card pays from the next charge. Nothing is charged now.</DialogDescription>
+            <DialogDescription>
+              The new card pays from the next charge. Nothing is charged now.
+            </DialogDescription>
           </DialogHeader>
           <DialogBody className="flex flex-col gap-4">
             <Field invalid={!!errors.name}>
@@ -638,9 +703,15 @@ function UpdateCardDialog({
                 <FieldError>{errors.cvc}</FieldError>
               </Field>
             </div>
-            {saveError && <p role="alert" className="text-sm text-[var(--hui-color-foreground-danger-primary)]">We couldn’t save this card. Check your details and try again.</p>}
+            {saveError && (
+              <p role="alert" className="text-sm text-[var(--hui-color-foreground-danger-primary)]">
+                We couldn’t save this card. Check your details and try again.
+              </p>
+            )}
             <p className={cn("m-0", SECONDARY)}>
-              {digits.length >= 2 && brand !== "Card" ? `${brand} card.` : "Visa, Mastercard and Amex are accepted."}
+              {digits.length >= 2 && brand !== "Card"
+                ? `${brand} card.`
+                : "Visa, Mastercard and Amex are accepted."}
             </p>
           </DialogBody>
           <DialogFooter>
@@ -690,6 +761,7 @@ interface BillingOverviewProps {
   onChangeBillingDetails?: (details: { email: string; address: string }) => void
   /** Where "Change plan" goes. */
   changePlanHref?: string
+  navigation?: PageNavigation
   className?: string
 }
 
@@ -718,7 +790,8 @@ function BillingOverview({
   onUpdateCard,
   onRetry,
   onChangeBillingDetails,
-  changePlanHref = "#change-plan",
+  changePlanHref,
+  navigation,
   className,
 }: BillingOverviewProps) {
   const titleId = React.useId()
@@ -757,7 +830,10 @@ function BillingOverview({
   {
     let end = seats - addedToday
     for (const change of [...seatChanges].reverse()) {
-      changeSeats.unshift({ change, indexes: Array.from({ length: change.count }, (_, index) => end - change.count + index) })
+      changeSeats.unshift({
+        change,
+        indexes: Array.from({ length: change.count }, (_, index) => end - change.count + index),
+      })
       end -= change.count
     }
   }
@@ -816,7 +892,8 @@ function BillingOverview({
   const subtotal = cents(lines.reduce((sum, line) => sum + line.amount, 0))
   const total = cents(subtotal + cents(subtotal * taxRate))
   const pendingLine = lines.find((line) => line.key === "today")
-  const pendingCost = pending > 0 && pendingLine?.unitPrice ? cents(pendingLine.unitPrice * pending * (1 + taxRate)) : 0
+  const pendingCost =
+    pending > 0 && pendingLine?.unitPrice ? cents(pendingLine.unitPrice * pending * (1 + taxRate)) : 0
 
   const saveSeats = async () => {
     setSeatError(false)
@@ -866,23 +943,29 @@ function BillingOverview({
   const freeCount = Math.max(0, seats - holders.length)
 
   return (
-    <section
-      aria-labelledby={titleId}
-      className={cn(TOKENS, "relative mx-auto w-full max-w-[72rem] px-4 pt-6 pb-10 text-[var(--hui-color-foreground-base-primary)] sm:px-6 lg:px-10 lg:pt-14", className)}
-    >
+    <section aria-labelledby={titleId} className={cn(TOKENS, PAGE, className)}>
+      <WorkspaceBar navigation={navigation} />
       <MotionConfig reducedMotion="user">
         <header className="flex flex-wrap items-start justify-between gap-x-6 gap-y-4">
           <div className="flex min-w-0 flex-1 basis-64 flex-col gap-1">
-            <h2 id={titleId} data-slot="page-title" className="m-0 text-[26px] leading-8 font-medium tracking-[-0.022em]">
+            <h2 id={titleId} data-slot="page-title" className={PAGE_TITLE}>
               Billing
             </h2>
-            <p className="m-0 text-sm leading-[22px] text-[var(--hui-color-foreground-base-secondary)]">
-              {workspace} is on {plan.name}, billed {plan.cycle}, at {money(plan.seatPrice)} a seat a month.
-            </p>
+            <div className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-[var(--hui-color-foreground-base-secondary)]">
+              <span className="inline-flex items-center gap-1.5 font-medium text-[var(--ink-blue)]">
+                <PlanMark tier={plan.name === "Team" ? 2 : plan.seatPrice > 0 ? 3 : 1} className="size-5" />
+                {plan.name}
+              </span>
+              <span>
+                · {workspace} · {money(plan.seatPrice)} per seat, billed {plan.cycle}
+              </span>
+            </div>
           </div>
-          <Button render={<a href={changePlanHref} />} className="max-sm:px-3">
-            Change plan
-          </Button>
+          {changePlanHref && (
+            <Button variant="outline" render={<a href={changePlanHref} />} className="max-sm:px-3">
+              Change plan <ArrowRight aria-hidden="true" />
+            </Button>
+          )}
         </header>
 
         {/* A failed charge comes first: it is the one thing to do here. */}
@@ -895,26 +978,28 @@ function BillingOverview({
               exit={{ opacity: 0, height: 0 }}
               className="overflow-hidden"
             >
-              <div className="mt-8 flex flex-wrap items-center gap-x-4 gap-y-3 rounded-[14px] bg-[var(--wash)] px-4 py-3.5">
+              <div className="mt-5 flex flex-wrap items-center gap-x-3 gap-y-2 rounded-[14px] border border-amber-500/25 bg-[#fff8eb] px-4 py-3.5 dark:bg-[#332618]">
                 <TriangleAlert aria-hidden="true" className="size-4 shrink-0 text-[var(--caution)]" />
                 <p className="m-0 min-w-0 flex-1 basis-72 text-[14px] leading-5">
                   <span className="font-medium">
-                    The {longDate(outstanding.date)} charge of {money(outstanding.amount)} didn’t go through.
+                    {money(outstanding.amount)} payment failed on {longDate(outstanding.date)}.
                   </span>{" "}
                   <span className="text-[var(--hui-color-foreground-base-secondary)]">
                     {retry === "failed"
                       ? "Declined again. Try another card."
-                      : `${outstanding.reason}. Recto tries again on ${longDate(outstanding.retryOn, true)}.`}
+                      : `${outstanding.reason}. Next attempt on ${longDate(outstanding.retryOn, true)}.`}
                   </span>
                 </p>
-                <div className="flex gap-1.5">
+                <div className="flex max-w-full flex-wrap gap-1.5">
                   {retry === "failed" && (
                     <Button variant="ghost" size="sm" onClick={() => setCardOpen(true)}>
                       Use another card
                     </Button>
                   )}
                   <Button variant="outline" size="sm" disabled={retry === "working"} onClick={retryCharge}>
-                    {retry === "working" ? <LoaderCircle aria-hidden="true" className="motion-safe:animate-spin" /> : null}
+                    {retry === "working" ? (
+                      <LoaderCircle aria-hidden="true" className="motion-safe:animate-spin" />
+                    ) : null}
                     {retry === "working" ? "Charging" : `Pay ${money(outstanding.amount)} now`}
                   </Button>
                 </div>
@@ -923,35 +1008,49 @@ function BillingOverview({
           ) : null}
         </AnimatePresence>
 
-        <div className="mt-10 grid gap-12 lg:mt-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,22rem)] lg:gap-16">
+        <div className="mt-5 grid gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,24rem)] lg:items-start">
           {/* The next charge, drawn as the statement it will become. */}
-          <section aria-labelledby={invoiceId} className="min-w-0">
-            <h3 id={invoiceId} data-slot="section-title" className={LABEL}>
-              Next charge
-            </h3>
-            <p className="m-0 mt-1 text-[36px] leading-[44px] font-medium tracking-[-0.03em]">
-              <Money value={total} />
-            </p>
-            <p className={cn("m-0", SECONDARY)}>
-              On {longDate(nextIso, true)}.
-            </p>
-
-            <div className="mt-6 rounded-[18px] bg-[var(--stage)] p-3 sm:p-6">
-              <Sheet className="px-4 py-5 sm:px-7 sm:py-7">
-                <div className="flex items-start justify-between gap-4 pe-4">
-                  <RectoMark />
-                  <p className="m-0 text-right text-[13px] leading-4 text-[var(--hui-color-foreground-base-secondary)]">Draft until {shortDate(nextIso)}</p>
-                </div>
+          <section aria-labelledby={invoiceId} className={cn(PANEL, "overflow-hidden")}>
+            <div className="flex flex-wrap items-center justify-between gap-x-5 gap-y-2 px-4 py-4 sm:px-6 sm:py-5">
+              <div>
+                <h3 id={invoiceId} data-slot="section-title" className={LABEL}>
+                  Next charge
+                </h3>
+                <p
+                  aria-live="polite"
+                  className="m-0 mt-0.5 text-[36px] leading-[42px] font-semibold tracking-tight"
+                >
+                  <Money value={total} />
+                </p>
+              </div>
+              <p
+                className={cn(SECONDARY, "flex items-center gap-2 rounded-[9px] bg-[var(--neutral)] px-3 py-2")}
+              >
+                <CalendarDays aria-hidden="true" className="size-4" />
+                {longDate(nextIso, true)}
+              </p>
+            </div>
+            <div className="border-t border-[var(--line)] bg-[var(--stage)] p-2 sm:p-6 lg:p-7">
+              <BillingPaper className="px-4 py-5 sm:px-7 sm:py-7">
+                <BillingPaperHeader>
+                  <p className="m-0 text-right text-[13px] leading-4 text-[var(--hui-color-foreground-base-secondary)]">
+                    Draft until {shortDate(nextIso)}
+                  </p>
+                </BillingPaperHeader>
                 <div className="mt-6 grid gap-x-8 gap-y-4 text-[13px] leading-[18px] sm:grid-cols-2">
                   <div className="min-w-0">
                     <p className="m-0 text-[var(--hui-color-foreground-base-secondary)]">Billed to</p>
-                    <p className="m-0 mt-0.5 whitespace-pre-line">{billingAddress.split("\n").slice(0, 3).join("\n")}</p>
+                    <p className="m-0 mt-0.5 whitespace-pre-line">
+                      {billingAddress.split("\n").slice(0, 3).join("\n")}
+                    </p>
                   </div>
                   <dl className="m-0 grid grid-cols-[auto_1fr] gap-x-4 gap-y-0.5 sm:justify-self-end">
                     <dt className="text-[var(--hui-color-foreground-base-secondary)]">Invoice</dt>
                     <dd className="m-0 tabular-nums">INV-{next.getFullYear()}-0001</dd>
                     <dt className="text-[var(--hui-color-foreground-base-secondary)]">Date</dt>
-                    <dd className="m-0 tabular-nums">{longDate(nextIso)} {next.getFullYear()}</dd>
+                    <dd className="m-0 tabular-nums">
+                      {longDate(nextIso)} {next.getFullYear()}
+                    </dd>
                     <dt className="text-[var(--hui-color-foreground-base-secondary)]">Pays with</dt>
                     <dd className="m-0 tabular-nums">
                       {card.brand} •••• {card.last4}
@@ -959,30 +1058,40 @@ function BillingOverview({
                   </dl>
                 </div>
                 <div className="mt-6">
-                  <SheetLines lines={lines} taxLabel={taxLabel} taxRate={taxRate} totalLabel={`Due ${shortDate(nextIso)}`} onHighlight={setHighlight} />
+                  <SheetLines
+                    lines={lines}
+                    taxLabel={taxLabel}
+                    taxRate={taxRate}
+                    totalLabel={`Due ${shortDate(nextIso)}`}
+                    onHighlight={setHighlight}
+                  />
                 </div>
-              </Sheet>
+              </BillingPaper>
             </div>
           </section>
 
-          <div className="flex min-w-0 flex-col">
+          <div className="flex min-w-0 flex-col gap-5">
             {/* Seats: who holds each one, and what adding more costs. */}
-            <section aria-labelledby={seatsId}>
+            <section aria-labelledby={seatsId} className={cn(PANEL, "p-4 sm:p-5")}>
               <h3 id={seatsId} data-slot="section-title" className={LABEL}>
                 Seats
               </h3>
               <p className="m-0 mt-1 text-[17px] leading-6 font-medium tracking-[-0.014em]">
                 {inUse} of {seats} in use
-                {pending > 0 ? <span className="text-[var(--hui-color-foreground-accent-primary)]"> · {pending} to add</span> : null}
+                {pending > 0 ? (
+                  <span className="text-[var(--hui-color-foreground-accent-primary)]"> · {pending} to add</span>
+                ) : null}
                 {pending < 0 ? <span className="text-[var(--caution)]"> · {-pending} to remove</span> : null}
               </p>
 
-              <ul aria-label="Seats" className="m-0 mt-4 grid list-none grid-cols-7 gap-2 p-0">
+              <ul
+                aria-label="Seats"
+                className="m-0 mt-4 grid list-none grid-cols-[repeat(auto-fill,minmax(32px,1fr))] gap-2 p-0"
+              >
                 {seatItems.map((item) => {
                   const dim = highlight !== null && !highlight.includes(item.index)
                   const leaving = removing > 0 && item.index >= draftSeats && item.kind === "free"
-                  const base =
-                    "relative flex size-8 shrink-0 items-center justify-center rounded-full"
+                  const base = "relative flex size-8 shrink-0 items-center justify-center rounded-full"
                   return (
                     <motion.li
                       key={item.index}
@@ -1004,15 +1113,33 @@ function BillingOverview({
                       }
                     >
                       {item.kind === "member" ? (
-                        <Avatar shape="full" variant="soft" color={item.holder.color ?? "neutral"} className={base} title={item.holder.name}>
+                        <Avatar
+                          shape="full"
+                          variant="soft"
+                          color={item.holder.color ?? "neutral"}
+                          className={base}
+                          title={item.holder.name}
+                        >
                           <AvatarFallback className="text-[11px]">{initials(item.holder.name)}</AvatarFallback>
+                          <BlockPortrait name={item.holder.name} />
                         </Avatar>
                       ) : item.kind === "held" ? (
-                        <span title={`Held for ${item.holder.name}`} className={cn(base, "border border-dashed border-[var(--hui-color-foreground-base-secondary)] text-[var(--hui-color-foreground-base-secondary)]")}>
+                        <span
+                          title={`Held for ${item.holder.name}`}
+                          className={cn(
+                            base,
+                            "border border-dashed border-[var(--hui-color-foreground-base-secondary)] text-[var(--hui-color-foreground-base-secondary)]"
+                          )}
+                        >
                           <Mail aria-hidden="true" className="size-3.5" />
                         </span>
                       ) : item.kind === "adding" ? (
-                        <span className={cn(base, "bg-[var(--hui-color-background-accent-primary)] text-[var(--hui-color-foreground-accent-primary)]")}>
+                        <span
+                          className={cn(
+                            base,
+                            "bg-[var(--hui-color-background-accent-primary)] text-[var(--hui-color-foreground-accent-primary)]"
+                          )}
+                        >
                           <Plus aria-hidden="true" className="size-3.5" />
                         </span>
                       ) : (
@@ -1020,7 +1147,9 @@ function BillingOverview({
                           className={cn(
                             base,
                             "border border-dashed",
-                            leaving ? "border-[var(--caution)] text-[var(--caution)]" : "border-[var(--hui-color-border-base-tertiary)]"
+                            leaving
+                              ? "border-[var(--caution)] text-[var(--caution)]"
+                              : "border-[var(--hui-color-border-base-tertiary)]"
                           )}
                         >
                           {leaving ? <X aria-hidden="true" className="size-3.5" /> : null}
@@ -1044,7 +1173,10 @@ function BillingOverview({
                     value={draftSeats}
                     min={inUse}
                     max={500}
-                    onValueChange={(value) => { setSeatError(false); setDraftSeats(value ?? seats) }}
+                    onValueChange={(value) => {
+                      setSeatError(false)
+                      setDraftSeats(value ?? seats)
+                    }}
                     className="w-full"
                   >
                     <NumberFieldGroup className="w-full">
@@ -1067,7 +1199,7 @@ function BillingOverview({
             </section>
 
             {/* The card on file. */}
-            <section aria-labelledby={cardId} className="mt-10 border-t-[0.5px] border-[var(--rule)] pt-5">
+            <section aria-labelledby={cardId} className={cn(PANEL, "p-4 sm:p-5")}>
               <h3 id={cardId} data-slot="section-title" className={LABEL}>
                 Card on file
               </h3>
@@ -1081,7 +1213,9 @@ function BillingOverview({
                     Expires {MONTHS[Number(card.expiry.slice(0, 2)) - 1] ?? ""} 20{card.expiry.slice(3)}
                   </p>
                   {outstanding ? (
-                    <p className="m-0 text-[13px] leading-5 text-[var(--caution)]">Declined {shortDate(outstanding.date)}</p>
+                    <p className="m-0 text-[13px] leading-5 text-[var(--caution)]">
+                      Declined {shortDate(outstanding.date)}
+                    </p>
                   ) : null}
                   <Button variant="outline" size="sm" className="mt-3" onClick={() => setCardOpen(true)}>
                     Replace card
@@ -1090,14 +1224,16 @@ function BillingOverview({
               </div>
             </section>
 
-            <section aria-labelledby={detailsId} className="mt-10">
+            <section aria-labelledby={detailsId} className={cn(PANEL, "px-4 sm:px-5")}>
               <h3 id={detailsId} className="sr-only">
                 Billing details
               </h3>
               <InlineDetail
                 label="Billing email"
                 value={billingEmail}
-                validate={(value) => (EMAIL.test(value.trim()) ? null : "Enter an email address, such as billing@harrow.co.")}
+                validate={(value) =>
+                  EMAIL.test(value.trim()) ? null : "Enter an email address, such as billing@harrow.co."
+                }
                 onSave={(value) => {
                   details.current.email = value
                   onChangeBillingDetails?.({ ...details.current })
@@ -1107,7 +1243,9 @@ function BillingOverview({
                 label="Billing address"
                 value={billingAddress}
                 multiline
-                validate={(value) => (value.trim().split("\n").length >= 2 ? null : "Enter the full address, one line per row.")}
+                validate={(value) =>
+                  value.trim().split("\n").length >= 2 ? null : "Enter the full address, one line per row."
+                }
                 onSave={(value) => {
                   details.current.address = value
                   onChangeBillingDetails?.({ ...details.current })
@@ -1130,13 +1268,27 @@ function BillingOverview({
               className="pointer-events-auto flex max-w-full flex-wrap items-center gap-1 rounded-[14px] bg-[var(--bar)] p-1 ps-4 text-[var(--bar-ink)] shadow-[var(--float)] motion-safe:animate-in motion-safe:fade-in-0 motion-safe:slide-in-from-bottom-2"
             >
               <span className="min-w-0 py-1.5 pe-2 text-[13px] leading-5 tabular-nums">
-                {pending > 0 ? `Add ${pending} ${pending === 1 ? "seat" : "seats"}` : `Remove ${-pending} ${pending === -1 ? "seat" : "seats"}`}
+                {pending > 0
+                  ? `Add ${pending} ${pending === 1 ? "seat" : "seats"}`
+                  : `Remove ${-pending} ${pending === -1 ? "seat" : "seats"}`}
                 <span className="text-[var(--bar-dim)]">
-                  {pending > 0 ? ` · ${money(pendingCost)} with ${taxLabel}` : ` · from 1 ${nextMonth.slice(0, 3)}`}
+                  {pending > 0
+                    ? ` · ${money(pendingCost)} with ${taxLabel}`
+                    : ` · from 1 ${nextMonth.slice(0, 3)}`}
                 </span>
               </span>
-              {seatError && <span role="alert" className="basis-full py-1 text-[13px]">Seat change failed. Your draft is ready to retry.</span>}
-              <Button variant="link" size="sm" disabled={savingSeats} className={BAR_BUTTON} onClick={() => setDraftSeats(seats)}>
+              {seatError && (
+                <span role="alert" className="basis-full py-1 text-[13px]">
+                  Seat change failed. Your draft is ready to retry.
+                </span>
+              )}
+              <Button
+                variant="link"
+                size="sm"
+                disabled={savingSeats}
+                className={BAR_BUTTON}
+                onClick={() => setDraftSeats(seats)}
+              >
                 Discard
               </Button>
               <Button
@@ -1145,14 +1297,26 @@ function BillingOverview({
                 onClick={saveSeats}
                 className="bg-[var(--bar-ink)] text-[var(--bar)] [--button-fill:var(--bar-ink)] [--button-hover:rgb(255_255_255/0.86)]"
               >
-                {savingSeats ? <LoaderCircle aria-hidden="true" className="motion-safe:animate-spin" /> : <Check aria-hidden="true" />}
+                {savingSeats ? (
+                  <LoaderCircle aria-hidden="true" className="motion-safe:animate-spin" />
+                ) : (
+                  <Check aria-hidden="true" />
+                )}
                 {pending > 0 ? "Add seats" : "Remove seats"}
               </Button>
             </div>
           ) : notice ? (
             <div className="pointer-events-auto flex max-w-full items-center gap-1 rounded-[14px] bg-[var(--bar)] p-1 ps-4 text-[var(--bar-ink)] shadow-[var(--float)] motion-safe:animate-in motion-safe:fade-in-0">
-              <span className="min-w-0 [overflow-wrap:anywhere] py-1.5 pe-2 text-[13px] leading-5">{notice}</span>
-              <Button variant="link" size="icon-sm" aria-label="Dismiss" className={BAR_BUTTON} onClick={() => setNotice("")}>
+              <span className="min-w-0 [overflow-wrap:anywhere] py-1.5 pe-2 text-[13px] leading-5">
+                {notice}
+              </span>
+              <Button
+                variant="link"
+                size="icon-sm"
+                aria-label="Dismiss"
+                className={BAR_BUTTON}
+                onClick={() => setNotice("")}
+              >
                 <X aria-hidden="true" />
               </Button>
             </div>
@@ -1179,4 +1343,12 @@ function BillingOverview({
 }
 
 export { BillingOverview }
-export type { BillingCard, BillingOverviewProps, BillingPlan, OutstandingCharge, SeatChange, SeatHolder, UsageCharge }
+export type {
+  BillingCard,
+  BillingOverviewProps,
+  BillingPlan,
+  OutstandingCharge,
+  SeatChange,
+  SeatHolder,
+  UsageCharge,
+}

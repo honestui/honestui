@@ -368,17 +368,17 @@ test("landing example tabs follow native keyboard behavior", async ({
   await page.goto("/");
 
   const tabs = page.getByRole("tablist", { name: "Example app" });
-  const studio = tabs.getByRole("tab", { name: "Studio" });
-  const orders = tabs.getByRole("tab", { name: "Orders" });
-  await expect(studio).toHaveAttribute("aria-selected", "true");
-  await studio.focus();
-  await studio.press("ArrowRight");
-  await expect(orders).toBeFocused();
-  await orders.press("Enter");
-  await expect(orders).toHaveAttribute("aria-selected", "true");
+  const calendar = tabs.getByRole("tab", { name: "Calendar" });
+  const chat = tabs.getByRole("tab", { name: "AI Chat" });
+  await expect(calendar).toHaveAttribute("aria-selected", "true");
+  await calendar.focus();
+  await calendar.press("ArrowRight");
+  await expect(chat).toBeFocused();
+  await chat.press("Enter");
+  await expect(chat).toHaveAttribute("aria-selected", "true");
   await expect(
-    page.getByRole("link", { name: "Open live app: Inventory and Orders" }),
-  ).toHaveAttribute("href", "/examples/inventory-orders");
+    page.getByRole("link", { name: "Open live app: AI Chat" }),
+  ).toHaveAttribute("href", "/examples/ai-chat");
 });
 
 test("landing header lifts on scroll and offers the hero action", async ({
@@ -512,19 +512,19 @@ test("landing carousel drags, loops, and never opens an app by accident", async 
   await page.mouse.down();
   await page.mouse.move(300, 450, { steps: 10 });
   await page.mouse.up();
-  await expect(selected).toHaveText("Orders");
+  await expect(selected).toHaveText("AI Chat");
   expect(new URL(page.url()).pathname).toBe("/");
 
   await page.getByRole("button", { name: "Previous app" }).click();
   await page.getByRole("button", { name: "Previous app" }).click();
   await expect(selected).toHaveText("Analytics");
   await page.getByRole("button", { name: "Next app" }).click();
-  await expect(selected).toHaveText("Studio");
+  await expect(selected).toHaveText("Calendar");
   await page.waitForTimeout(1200);
   await page.evaluate(() => window.scrollTo({ top: 760, behavior: "instant" }));
   const stage = (await page.locator("[data-slide]").first().locator("..").boundingBox())!;
   await page.mouse.click(stage.x + stage.width - 20, stage.y + stage.height / 2);
-  await expect(selected).toHaveText("Orders");
+  await expect(selected).toHaveText("AI Chat");
   expect(new URL(page.url()).pathname).toBe("/");
 });
 
@@ -538,8 +538,8 @@ test("landing app names drag, loop, and bring their app to the front", async ({ 
   await page.getByRole("link", { name: /^Open live app/ }).scrollIntoViewIfNeeded();
   await page.waitForTimeout(3200);
 
-  await tabs.getByRole("tab", { name: "Orders" }).click();
-  await expect(selected).toHaveText("Orders");
+  await tabs.getByRole("tab", { name: "AI Chat" }).click();
+  await expect(selected).toHaveText("AI Chat");
   // A busy machine draws fewer frames, so wait for the name itself rather than the clock.
   const settled = async () => {
     await expect.poll(async () => Math.abs(((await selected.boundingBox())?.x ?? Infinity) - 115), { timeout: 15_000 }).toBeLessThan(3);
@@ -547,12 +547,13 @@ test("landing app names drag, loop, and bring their app to the front", async ({ 
   await settled();
 
   // A drag that starts on another name moves one step; it is not a press on that name.
-  const box = (await tabs.getByRole("tab", { name: "Observability" }).boundingBox())!;
+  const box = (await tabs.getByRole("tab", { name: "File Manager" }).boundingBox())!;
   await page.mouse.move(box.x + 100, box.y + box.height / 2);
   await page.mouse.down();
+  await expect(selected).toHaveText("AI Chat");
   await page.mouse.move(box.x + 420, box.y + box.height / 2, { steps: 10 });
   await page.mouse.up();
-  await expect(selected).toHaveText("Studio");
+  await expect(selected).toHaveText("Calendar");
 
   // Every selected name ends up on the page's left edge, however it was reached.
   for (const key of ["ArrowLeft", "ArrowLeft", "ArrowRight", "ArrowRight", "ArrowRight"]) {
@@ -692,7 +693,7 @@ test("landing questions open one at a time and show their evidence", async ({ pa
 
 test("landing divider trades the interface for its source", async ({ page }) => {
   await page.goto("/");
-  const divider = page.getByRole("slider", { name: "Interface or source of Creative Studio" });
+  const divider = page.getByRole("slider", { name: "Interface or source of Calendar" });
   const before = Number(await divider.getAttribute("aria-valuenow"));
   await divider.focus();
   await divider.press("ArrowLeft");
@@ -713,6 +714,30 @@ test("landing runs the example under the pointer and still scrolls", async ({ pa
   await page.waitForTimeout(1200);
   await page.mouse.wheel(0, 300);
   await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(200);
+});
+
+test("landing live apps fit after rotation and keep the current draft", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/");
+  const showcase = page.locator('section[aria-labelledby="showcase-title"]');
+  await showcase.getByRole("button", { name: "Next app" }).click();
+  await expect(showcase.getByRole("tab", { name: "AI Chat" })).toHaveAttribute("aria-selected", "true");
+  await showcase.getByRole("button", { name: "Run here" }).click();
+  const frame = showcase.locator('iframe[name="honest-ui-live"]');
+  await expect(frame).toHaveAttribute("data-ready", "true");
+  const prompt = frame.contentFrame().getByRole("textbox", { name: "Prompt" });
+  await prompt.fill("Try a cooler palette");
+  for (const [width, height, appWidth] of [[844, 390, 1360], [390, 844, 390]]) {
+    await page.setViewportSize({ width, height });
+    await expect(frame).toHaveAttribute("width", String(appWidth));
+    await expect.poll(() => frame.evaluate((element) => {
+      const slot = element.parentElement!.getBoundingClientRect();
+      return Math.abs(element.getBoundingClientRect().height - slot.height);
+    })).toBeLessThan(2);
+    await expect(prompt).toHaveValue("Try a cooler palette");
+  }
+  await showcase.getByRole("button", { name: "Stop" }).click();
+  await expect(frame).toHaveCount(0);
 });
 
 test("landing accent control recolors the wave", async ({ page }) => {

@@ -1,9 +1,28 @@
 "use client"
 
 import * as React from "react"
-import { Building2, Check, ChevronDown, CreditCard, Download, LoaderCircle, Search, TriangleAlert, X } from "honestui/icons"
+import {
+  Receipt,
+  Building2,
+  Check,
+  ChevronDown,
+  CreditCard,
+  Download,
+  LoaderCircle,
+  Search,
+  TriangleAlert,
+  X,
+} from "honestui/icons"
 import { AnimatePresence, motion, MotionConfig } from "motion/react"
 
+import { BillingPaper, BillingPaperHeader } from "@/registry/default/blocks/components/billing-paper"
+import {
+  PAGE,
+  PAGE_TITLE,
+  PANEL,
+  WorkspaceBar,
+  type PageNavigation,
+} from "@/registry/default/blocks/components/saas-page"
 import { cn } from "@/lib/utils"
 import { Button } from "@/registry/default/ui/button"
 import { Radio, RadioGroup } from "@/registry/default/ui/radio-group"
@@ -48,7 +67,20 @@ interface Invoice {
  * Example data: Harrow Legal on Team since March 2025, billed on the 1st
  * -----------------------------------------------------------------------------------------------*/
 
-const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"]
+const MONTHS = [
+  "January",
+  "February",
+  "March",
+  "April",
+  "May",
+  "June",
+  "July",
+  "August",
+  "September",
+  "October",
+  "November",
+  "December",
+]
 const SEAT_PRICE = 15
 const SIGNATURE_PRICE = 0.25
 
@@ -64,7 +96,13 @@ const SEAT_ADDS: [string, number][] = [
 ]
 
 /** Signatures over the plan's 1,000, by the month they were used. */
-const OVERAGES: Record<string, number> = { "2025-11": 40, "2026-06": 64, "2026-09": 120, "2026-10": 212, "2026-11": 88 }
+const OVERAGES: Record<string, number> = {
+  "2025-11": 40,
+  "2026-06": 64,
+  "2026-09": 120,
+  "2026-10": 212,
+  "2026-11": 88,
+}
 
 function cents(value: number) {
   return Math.round(value * 100) / 100
@@ -85,7 +123,13 @@ function buildExampleInvoices(): Invoice[] {
     const previous = month === 0 ? monthKey(year - 1, 11) : monthKey(year, month - 1)
     const previousDays = new Date(year, month, 0).getDate()
     const lines: InvoiceLine[] = [
-      { label: "Team plan, monthly", detail: `1–${new Date(year, month + 1, 0).getDate()} ${MONTHS[month].slice(0, 3)}`, quantity: seats, unitPrice: SEAT_PRICE, amount: seats * SEAT_PRICE },
+      {
+        label: "Team plan, monthly",
+        detail: `1–${new Date(year, month + 1, 0).getDate()} ${MONTHS[month].slice(0, 3)}`,
+        quantity: seats,
+        unitPrice: SEAT_PRICE,
+        amount: seats * SEAT_PRICE,
+      },
     ]
     for (const [day, count] of SEAT_ADDS) {
       if (!day.startsWith(previous)) continue
@@ -190,7 +234,9 @@ function Money({ value, className }: { value: number; className?: string }) {
   return (
     <span className={cn("tabular-nums", className)}>
       {whole}
-      <span className="text-[0.62em] tracking-[-0.01em] text-[var(--hui-color-foreground-base-secondary)]">.{fraction}</span>
+      <span className="text-[0.62em] tracking-[-0.01em] text-[var(--hui-color-foreground-base-secondary)]">
+        .{fraction}
+      </span>
     </span>
   )
 }
@@ -199,38 +245,26 @@ function Money({ value, className }: { value: number; className?: string }) {
  * The statement sheet and document mark, shared by the billing blocks
  * -----------------------------------------------------------------------------------------------*/
 
-function RectoMark() {
-  return (
-    <span className="flex items-center gap-1.5 text-[14px] leading-5 font-semibold tracking-[-0.01em]">
-      <svg aria-hidden="true" viewBox="0 0 14 16" className="h-4 w-3.5" fill="none">
-        <path d="M2 .75h7l4.25 4.25v8.25c0 1.1-.9 2-2 2H2c-1.1 0-2-.9-2-2V2.75c0-1.1.9-2 2-2Z" fill="currentColor" />
-        <path d="M9 .75V3c0 1.1.9 2 2 2h2.25" stroke="var(--sheet)" strokeWidth="1" />
-      </svg>
-      Recto
-    </span>
-  )
-}
-
-/** A sheet of paper with a folded corner. */
-function Sheet({ children, className }: { children: React.ReactNode; className?: string }) {
-  return (
-    <div className={cn("relative rounded-[var(--hui-radius-3)] bg-[var(--sheet)] shadow-[var(--card)]", className)}>
-      <span aria-hidden="true" className="absolute -top-px -right-px size-[22px] bg-[var(--stage)] [clip-path:polygon(0_0,100%_0,100%_100%)]" />
-      <span aria-hidden="true" className="absolute top-0 right-0 size-[21px] rounded-bl-[4px] bg-[var(--fold)] [clip-path:polygon(0_0,0_100%,100%_100%)]" />
-      {children}
-    </div>
-  )
-}
-
-function InvoiceSheet({ invoice, taxRate, taxLabel, billedTo }: { invoice: Invoice; taxRate: number; taxLabel: string; billedTo: string }) {
+function InvoiceSheet({
+  invoice,
+  taxRate,
+  taxLabel,
+  billedTo,
+}: {
+  invoice: Invoice
+  taxRate: number
+  taxLabel: string
+  billedTo: string
+}) {
   const { subtotal, tax, total } = totals(invoice, taxRate)
   const paidAttempt = invoice.attempts?.find((attempt) => attempt.outcome === "paid")
   return (
-    <Sheet className="px-4 py-5 sm:px-7 sm:py-6">
-      <div className="flex items-start justify-between gap-4 pe-4">
-        <RectoMark />
-        <p className="m-0 text-right text-[13px] leading-4 text-[var(--hui-color-foreground-base-secondary)]">{invoice.number}</p>
-      </div>
+    <BillingPaper className="px-4 py-5 sm:px-7 sm:py-6">
+      <BillingPaperHeader>
+        <p className="m-0 text-right text-[13px] leading-4 text-[var(--hui-color-foreground-base-secondary)]">
+          {invoice.number}
+        </p>
+      </BillingPaperHeader>
       <div className="mt-5 grid gap-x-8 gap-y-4 text-[13px] leading-[18px] sm:grid-cols-2">
         <div className="min-w-0">
           <p className="m-0 text-[var(--hui-color-foreground-base-secondary)]">Billed to</p>
@@ -241,7 +275,9 @@ function InvoiceSheet({ invoice, taxRate, taxLabel, billedTo }: { invoice: Invoi
           <dd className="m-0 tabular-nums">{shortDate(invoice.date, true)}</dd>
           <dt className="text-[var(--hui-color-foreground-base-secondary)]">For</dt>
           <dd className="m-0">{invoice.period}</dd>
-          <dt className="text-[var(--hui-color-foreground-base-secondary)]">{invoice.status === "paid" ? "Paid with" : "Charged to"}</dt>
+          <dt className="text-[var(--hui-color-foreground-base-secondary)]">
+            {invoice.status === "paid" ? "Paid with" : "Charged to"}
+          </dt>
           <dd className="m-0">{invoice.paidWith}</dd>
         </dl>
       </div>
@@ -268,14 +304,18 @@ function InvoiceSheet({ invoice, taxRate, taxLabel, billedTo }: { invoice: Invoi
             <tr key={line.label} className="border-t-[0.5px] border-[var(--rule)] align-top">
               <td className="py-2.5 pe-2">
                 <span className="block">{line.label}</span>
-                {line.detail ? <span className="block text-[var(--hui-color-foreground-base-secondary)]">{line.detail}</span> : null}
+                {line.detail ? (
+                  <span className="block text-[var(--hui-color-foreground-base-secondary)]">{line.detail}</span>
+                ) : null}
                 {line.quantity !== undefined && line.unitPrice !== undefined ? (
                   <span className="block tabular-nums text-[var(--hui-color-foreground-base-secondary)] sm:hidden">
                     {line.quantity} × {money(line.unitPrice)}
                   </span>
                 ) : null}
               </td>
-              <td className="py-2.5 ps-4 text-right tabular-nums text-[var(--hui-color-foreground-base-secondary)] max-sm:hidden">{line.quantity ?? ""}</td>
+              <td className="py-2.5 ps-4 text-right tabular-nums text-[var(--hui-color-foreground-base-secondary)] max-sm:hidden">
+                {line.quantity ?? ""}
+              </td>
               <td className="py-2.5 ps-4 text-right tabular-nums text-[var(--hui-color-foreground-base-secondary)] max-sm:hidden">
                 {line.unitPrice !== undefined ? money(line.unitPrice) : ""}
               </td>
@@ -286,7 +326,11 @@ function InvoiceSheet({ invoice, taxRate, taxLabel, billedTo }: { invoice: Invoi
         <tfoot>
           {[
             ["Subtotal", money(subtotal), "pt-3 text-[var(--hui-color-foreground-base-secondary)]"],
-            [`${taxLabel} ${Number((taxRate * 100).toFixed(4))}%`, money(tax), "pt-1 text-[var(--hui-color-foreground-base-secondary)]"],
+            [
+              `${taxLabel} ${Number((taxRate * 100).toFixed(4))}%`,
+              money(tax),
+              "pt-1 text-[var(--hui-color-foreground-base-secondary)]",
+            ],
             [invoice.status === "paid" ? "Paid" : "Due", money(total), "pt-3 text-[14px] font-medium"],
           ].map(([label, value, style], index) => (
             <tr key={label} className={index === 0 ? "border-t-[0.5px] border-[var(--rule)]" : undefined}>
@@ -296,7 +340,15 @@ function InvoiceSheet({ invoice, taxRate, taxLabel, billedTo }: { invoice: Invoi
               <th scope="row" className={cn("text-left font-normal sm:hidden", style)}>
                 {label}
               </th>
-              <td className={cn("ps-4 text-right tabular-nums", style, "text-[var(--hui-color-foreground-base-primary)]")}>{value}</td>
+              <td
+                className={cn(
+                  "ps-4 text-right tabular-nums",
+                  style,
+                  "text-[var(--hui-color-foreground-base-primary)]"
+                )}
+              >
+                {value}
+              </td>
             </tr>
           ))}
         </tfoot>
@@ -307,7 +359,7 @@ function InvoiceSheet({ invoice, taxRate, taxLabel, billedTo }: { invoice: Invoi
           Paid with {invoice.paidWith} on {shortDate(paidAttempt?.date ?? invoice.date, true)}
         </p>
       ) : null}
-    </Sheet>
+    </BillingPaper>
   )
 }
 
@@ -358,7 +410,10 @@ function Recovery({
         {(invoice.attempts ?? []).map((attempt, index, all) => (
           <li key={attempt.date} className="relative flex gap-3 pb-3 text-[13px] leading-5 last:pb-0">
             {index < all.length - 1 ? (
-              <span aria-hidden="true" className="absolute top-[14px] bottom-0 left-[4px] w-px bg-[var(--rule)]" />
+              <span
+                aria-hidden="true"
+                className="absolute top-[14px] bottom-0 left-[4px] w-px bg-[var(--rule)]"
+              />
             ) : null}
             <span
               aria-hidden="true"
@@ -373,16 +428,37 @@ function Recovery({
             />
             <span className="min-w-0">
               <span className="tabular-nums">{shortDate(attempt.date)}</span>
-              <span className={attempt.outcome === "declined" ? "text-[var(--caution)]" : "text-[var(--hui-color-foreground-base-secondary)]"}>
+              <span
+                className={
+                  attempt.outcome === "declined"
+                    ? "text-[var(--caution)]"
+                    : "text-[var(--hui-color-foreground-base-secondary)]"
+                }
+              >
                 {" "}
-                · {attempt.note ?? (attempt.outcome === "paid" ? "Paid" : attempt.outcome === "declined" ? "Declined" : "Next try")}
+                ·{" "}
+                {attempt.note ??
+                  (attempt.outcome === "paid"
+                    ? "Paid"
+                    : attempt.outcome === "declined"
+                      ? "Declined"
+                      : "Next try")}
               </span>
             </span>
           </li>
         ))}
       </ol>
 
-      <RadioGroup disabled={busy || state === "working"} aria-labelledby={headingId} value={method} onValueChange={(value) => { setMethod(String(value)); setError(false) }} className="-mx-3 mt-4 gap-1">
+      <RadioGroup
+        disabled={busy || state === "working"}
+        aria-labelledby={headingId}
+        value={method}
+        onValueChange={(value) => {
+          setMethod(String(value))
+          setError(false)
+        }}
+        className="-mx-3 mt-4 gap-1"
+      >
         {(transferDetails ? [...cards, "transfer"] : cards).map((option) => {
           const checked = method === option
           return (
@@ -396,12 +472,20 @@ function Recovery({
               <Radio value={option} className="mt-0.5" />
               <span className="flex min-w-0 flex-1 items-start gap-2">
                 {option === "transfer" ? (
-                  <Building2 aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-[var(--hui-color-foreground-base-secondary)]" />
+                  <Building2
+                    aria-hidden="true"
+                    className="mt-0.5 size-4 shrink-0 text-[var(--hui-color-foreground-base-secondary)]"
+                  />
                 ) : (
-                  <CreditCard aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-[var(--hui-color-foreground-base-secondary)]" />
+                  <CreditCard
+                    aria-hidden="true"
+                    className="mt-0.5 size-4 shrink-0 text-[var(--hui-color-foreground-base-secondary)]"
+                  />
                 )}
                 <span className="min-w-0">
-                  <span className="block text-[13px] leading-5 font-medium">{option === "transfer" ? "Bank transfer" : option}</span>
+                  <span className="block text-[13px] leading-5 font-medium">
+                    {option === "transfer" ? "Bank transfer" : option}
+                  </span>
                   <span className={cn("block", SECONDARY)}>
                     {option === "transfer"
                       ? "Get our bank details and pay within 14 days"
@@ -416,7 +500,11 @@ function Recovery({
         })}
       </RadioGroup>
 
-      {error && <p role="alert" className="mt-3 text-sm text-[var(--hui-color-foreground-danger-primary)]">Payment could not be confirmed. Check the invoice status before trying again.</p>}
+      {error && (
+        <p role="alert" className="mt-3 text-sm text-[var(--hui-color-foreground-danger-primary)]">
+          Payment could not be confirmed. Check the invoice status before trying again.
+        </p>
+      )}
       {!cards.length && !transferDetails && <p className={SECONDARY}>No payment method available.</p>}
       <Button
         className="mt-4 w-full"
@@ -465,6 +553,7 @@ interface BillingInvoicesProps {
   onDownload?: (invoice: Invoice) => void | Promise<void>
   /** ISO date for the payment history. Defaults to the local day for supplied invoices. */
   today?: string
+  navigation?: PageNavigation
   className?: string
 }
 
@@ -477,10 +566,13 @@ function BillingInvoices({
   taxRate = 0.2,
   taxLabel = "VAT",
   cards = initialInvoices === EXAMPLE_INVOICES ? ["Visa ending 4242"] : [],
-  transferDetails = initialInvoices === EXAMPLE_INVOICES ? "Example only. No transfer will be made." : undefined,
+  transferDetails = initialInvoices === EXAMPLE_INVOICES
+    ? "Example only. No transfer will be made."
+    : undefined,
   onPay,
   onDownload,
   today,
+  navigation,
   className,
 }: BillingInvoicesProps) {
   const titleId = React.useId()
@@ -488,7 +580,9 @@ function BillingInvoices({
   const listId = React.useId()
   const [invoices, setInvoices] = React.useState(initialInvoices)
   const years = [...new Set(invoices.map((invoice) => invoice.date.slice(0, 4)))].sort().reverse()
-  const [year, setYear] = React.useState(defaultYear && years.includes(defaultYear) ? defaultYear : years[0] ?? "")
+  const [year, setYear] = React.useState(
+    defaultYear && years.includes(defaultYear) ? defaultYear : (years[0] ?? "")
+  )
   const failed = invoices.filter((invoice) => invoice.date.startsWith(year) && invoice.status !== "paid")
   const [open, setOpen] = React.useState<string | null>(failed[0]?.number ?? null)
   const [notice, setNotice] = React.useState("")
@@ -515,9 +609,16 @@ function BillingInvoices({
   const results = yearInvoices.filter((invoice) => {
     if (unpaidOnly && invoice.status === "paid") return false
     const text = [
-      invoice.number, invoice.date, invoice.period, invoice.paidWith, invoice.status,
-      money(totals(invoice, taxRate).total), ...invoice.lines.map((line) => line.label),
-    ].join(" ").toLowerCase()
+      invoice.number,
+      invoice.date,
+      invoice.period,
+      invoice.paidWith,
+      invoice.status,
+      money(totals(invoice, taxRate).total),
+      ...invoice.lines.map((line) => line.label),
+    ]
+      .join(" ")
+      .toLowerCase()
     return terms.every((term) => text.includes(term))
   })
   const resetFilters = () => {
@@ -529,22 +630,34 @@ function BillingInvoices({
   const owed = cents(failed.reduce((sum, invoice) => sum + totals(invoice, taxRate).total, 0))
   const highest = Math.max(1, ...byMonth.map((month) => month?.total ?? 0))
   const paidMonths = new Set(paid.map((invoice) => invoice.date.slice(0, 7))).size
+  const [pointedMonth, setPointedMonth] = React.useState<number | null>(null)
+  const preview = pointedMonth === null ? null : byMonth[pointedMonth]
+  const average = paidMonths ? paidTotal / paidMonths : 0
   const firstInvoice = invoices[invoices.length - 1]
   const activeMonth = (() => {
     const invoice = yearInvoices.find((item) => item.number === open)
     return invoice ? parseDate(invoice.date).getMonth() : null
   })()
-  const [focusMonth, setFocusMonth] = React.useState<number>(() => byMonth.findLastIndex((invoice) => invoice !== null))
+  const [focusMonth, setFocusMonth] = React.useState<number>(() =>
+    byMonth.findLastIndex((invoice) => invoice !== null)
+  )
 
   const openInvoice = (invoice: Invoice, scroll = false) => {
     resetFilters()
     setOpen(invoice.number)
-    if (scroll) requestAnimationFrame(() => rowRefs.current[invoice.number]?.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth", block: "nearest" }))
+    if (scroll)
+      requestAnimationFrame(() =>
+        rowRefs.current[invoice.number]?.scrollIntoView({
+          behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth",
+          block: "nearest",
+        })
+      )
   }
 
   const changeYear = (next: string) => {
     resetFilters()
     setYear(next)
+    setPointedMonth(null)
     const list = invoices.filter((invoice) => invoice.date.startsWith(next))
     setOpen(list.find((invoice) => invoice.status !== "paid")?.number ?? null)
     setFocusMonth(Math.max(0, ...list.map((invoice) => parseDate(invoice.date).getMonth())))
@@ -554,7 +667,8 @@ function BillingInvoices({
     const rows = results.map((invoice) => {
       const { subtotal, tax, total } = totals(invoice, taxRate)
       return [invoice.number, invoice.date, invoice.period, invoice.status, subtotal, tax, total]
-        .map(csvCell).join(",")
+        .map(csvCell)
+        .join(",")
     })
     const header = "Invoice,Issued,Period,Status,Subtotal,Tax,Total"
     saveFile(`invoices-${year}.csv`, [header, ...rows].join("\r\n"), "text/csv")
@@ -581,7 +695,10 @@ function BillingInvoices({
       "",
       billedTo,
       "",
-      ...invoice.lines.map((line) => `${line.label}${line.quantity !== undefined ? ` (${line.quantity} × ${money(line.unitPrice ?? 0)})` : ""}: ${money(line.amount)}`),
+      ...invoice.lines.map(
+        (line) =>
+          `${line.label}${line.quantity !== undefined ? ` (${line.quantity} × ${money(line.unitPrice ?? 0)})` : ""}: ${money(line.amount)}`
+      ),
       "",
       `Subtotal: ${money(subtotal)}`,
       `${taxLabel} ${Number((taxRate * 100).toFixed(4))}%: ${money(tax)}`,
@@ -595,7 +712,9 @@ function BillingInvoices({
     if (paying) return
     const total = totals(invoice, taxRate).total
     if (method === "transfer") {
-      setInvoices((list) => list.map((item) => (item.number === invoice.number ? { ...item, status: "transfer" } : item)))
+      setInvoices((list) =>
+        list.map((item) => (item.number === invoice.number ? { ...item, status: "transfer" } : item))
+      )
       setNotice(`${invoice.number} is waiting for a bank transfer.`)
       return
     }
@@ -616,12 +735,19 @@ function BillingInvoices({
               ...item,
               status: "paid",
               paidWith: method,
-              attempts: [...(item.attempts ?? []).filter((attempt) => attempt.outcome !== "scheduled"), { date: paidOn, outcome: "paid", note: `Paid with ${method}` }],
+              attempts: [
+                ...(item.attempts ?? []).filter((attempt) => attempt.outcome !== "scheduled"),
+                { date: paidOn, outcome: "paid", note: `Paid with ${method}` },
+              ],
             }
           : item
       )
     )
-    setNotice(onPay ? `Paid ${money(total)} with ${method}.` : `Demo payment of ${money(total)} recorded. No charge was made.`)
+    setNotice(
+      onPay
+        ? `Paid ${money(total)} with ${method}.`
+        : `Demo payment of ${money(total)} recorded. No charge was made.`
+    )
   }
 
   const activeInvoice = yearInvoices.find((item) => item.number === open)
@@ -650,36 +776,51 @@ function BillingInvoices({
 
   if (!invoices.length) {
     return (
-      <section aria-labelledby={titleId} className={cn("mx-auto w-full max-w-xl px-6 py-12 text-center", className)}>
-        <h2 id={titleId} className="text-lg font-medium">No invoices yet</h2>
+      <section
+        aria-labelledby={titleId}
+        className={cn("mx-auto w-full max-w-xl px-6 py-12 text-center", className)}
+      >
+        <h2 id={titleId} className="text-lg font-medium">
+          No invoices yet
+        </h2>
         <p className={SECONDARY}>Invoices for {workspace} will appear here after the first billing cycle.</p>
       </section>
     )
   }
 
   return (
-    <section
-      aria-labelledby={titleId}
-      className={cn(TOKENS, "relative mx-auto w-full max-w-[72rem] px-4 pt-6 pb-10 text-[var(--hui-color-foreground-base-primary)] sm:px-6 lg:px-10 lg:pt-14", className)}
-    >
+    <section aria-labelledby={titleId} className={cn(TOKENS, PAGE, className)}>
+      <WorkspaceBar navigation={navigation} />
       <MotionConfig reducedMotion="user">
         <header className="flex flex-wrap items-start justify-between gap-x-6 gap-y-4">
           <div className="flex min-w-0 flex-1 basis-64 flex-col gap-1">
-            <h2 id={titleId} data-slot="page-title" className="m-0 text-[26px] leading-8 font-medium tracking-[-0.022em]">
+            <h2 id={titleId} data-slot="page-title" className={PAGE_TITLE}>
               Invoices
             </h2>
             <p className="m-0 text-sm leading-[22px] text-[var(--hui-color-foreground-base-secondary)]">
-              Every invoice for {workspace} since {firstInvoice ? `${MONTHS[parseDate(firstInvoice.date).getMonth()]} ${firstInvoice.date.slice(0, 4)}` : "the start"}. Copies go to {billingEmail}.
+              Every invoice for {workspace} since{" "}
+              {firstInvoice
+                ? `${MONTHS[parseDate(firstInvoice.date).getMonth()]} ${firstInvoice.date.slice(0, 4)}`
+                : "the start"}
+              . Copies go to {billingEmail}.
             </p>
           </div>
-          <Tabs value={year} onValueChange={(value) => changeYear(String(value))} className="w-auto max-w-full overflow-x-auto">
+          <Tabs
+            value={year}
+            onValueChange={(value) => changeYear(String(value))}
+            className="w-auto max-w-full overflow-x-auto"
+          >
             <TabsList
               aria-label="Year"
-              className="w-auto gap-0.5 rounded-none bg-transparent p-0 shadow-none"
+              className="w-auto gap-0.5 bg-[var(--neutral)] p-1"
               indicatorClassName="rounded-[8px] bg-[var(--tab)] shadow-[var(--card)]"
             >
               {years.map((item) => (
-                <TabsTab key={item} value={item} className="h-8 flex-none gap-1.5 rounded-[8px] px-2.5 text-[13px] leading-5">
+                <TabsTab
+                  key={item}
+                  value={item}
+                  className="h-8 flex-none gap-1.5 rounded-[8px] px-2.5 text-[13px] leading-5"
+                >
                   {item}
                   <span className="font-normal tabular-nums text-[var(--hui-color-foreground-base-secondary)]">
                     {invoices.filter((invoice) => invoice.date.startsWith(item)).length}
@@ -691,31 +832,62 @@ function BillingInvoices({
         </header>
 
         {/* The year at a glance: each month's invoice is a bar you can open. */}
-        <section aria-labelledby={stripId} className="mt-6 rounded-[var(--hui-radius-4)] border border-[var(--hui-color-border-base-primary)] bg-[var(--hui-color-background-base-primary)] p-4 shadow-[var(--hui-shadow-feather)] sm:p-5">
+        <section aria-labelledby={stripId} className={cn(PANEL, "mt-6 px-4 pt-5 pb-4 sm:px-6 sm:pt-6")}>
           <div className="flex flex-wrap items-end justify-between gap-x-10 gap-y-4">
             <div>
               <h3 id={stripId} data-slot="section-title" className={LABEL}>
                 Paid in {year}
               </h3>
-              <p className="m-0 mt-0.5 text-[36px] leading-[44px] font-medium tracking-[-0.03em]">
+              <p className="m-0 mt-0.5 text-[36px] leading-[44px] font-semibold tracking-tight">
                 <Money value={paidTotal} />
               </p>
             </div>
-            <dl className="m-0 flex gap-x-8 pb-1.5 text-[13px] leading-5">
+            <dl className="m-0 flex flex-wrap gap-x-6 gap-y-2 pb-1.5 text-[13px] leading-5">
               <div>
-                <dt className="text-[var(--hui-color-foreground-base-secondary)]">Average month</dt>
-                <dd className="m-0 text-[15px] leading-6 font-medium tabular-nums">{money(paidMonths ? paidTotal / paidMonths : 0)}</dd>
+                <dt className="text-[var(--hui-color-foreground-base-secondary)]">
+                  <span
+                    aria-hidden="true"
+                    className="me-2 inline-block w-5 align-middle border-t border-dashed border-[var(--ink-blue)]"
+                  />
+                  Average month
+                </dt>
+                <dd className="m-0 text-[19px] leading-6 font-medium tracking-[-0.02em] tabular-nums">
+                  {money(average)}
+                </dd>
               </div>
               {owed > 0 ? (
                 <div>
                   <dt className="text-[var(--hui-color-foreground-base-secondary)]">To pay</dt>
-                  <dd className="m-0 text-[15px] leading-6 font-medium tabular-nums text-[var(--caution)]">{money(owed)}</dd>
+                  <dd className="m-0 text-[19px] leading-6 font-medium tracking-[-0.02em] tabular-nums text-[var(--caution)]">
+                    {money(owed)}
+                  </dd>
                 </div>
               ) : null}
             </dl>
           </div>
 
-          <div role="toolbar" aria-label={`Invoices by month, ${year}`} aria-orientation="horizontal" onKeyDown={onStripKey} className="mt-6 grid grid-cols-12 gap-1 sm:gap-2">
+          <div
+            role="toolbar"
+            aria-label={`Invoices by month, ${year}`}
+            aria-orientation="horizontal"
+            onKeyDown={onStripKey}
+            className="relative isolate mt-3 grid grid-cols-12 gap-1 sm:gap-2"
+          >
+            <span
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-x-0 bottom-6 -z-10 grid h-[108px] grid-rows-3 border-b border-[var(--line)]"
+            >
+              {[0, 1, 2].map((i) => (
+                <span key={i} className="border-t border-[var(--line)]" />
+              ))}
+            </span>
+            {average > 0 && (
+              <span
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-x-0 z-10 border-t border-dashed border-[var(--ink-blue)] opacity-70"
+                style={{ bottom: `calc(1.5rem + ${(average / highest) * 108}px)` }}
+              />
+            )}
             {byMonth.map((group, month) => {
               const active = activeMonth === month
               if (!group) {
@@ -739,6 +911,10 @@ function BillingInvoices({
                   id={`${stripId}-${month}`}
                   type="button"
                   tabIndex={month === focusMonth ? 0 : -1}
+                  onPointerEnter={() => setPointedMonth(month)}
+                  onPointerLeave={() => setPointedMonth(null)}
+                  onFocus={() => setPointedMonth(month)}
+                  onBlur={() => setPointedMonth(null)}
                   aria-pressed={active}
                   aria-label={`${label}, ${money(total)}, ${late ? "payment due" : "paid"}`}
                   onClick={() => {
@@ -750,8 +926,8 @@ function BillingInvoices({
                   <span className="relative flex h-[132px] w-full items-end justify-center">
                     <span
                       className={cn(
-                        "absolute left-1/2 -translate-x-1/2 text-[12px] leading-4 whitespace-nowrap tabular-nums motion-safe:transition-opacity max-sm:hidden",
-                        active ? "opacity-100" : "opacity-0 group-hover:opacity-100",
+                        "absolute left-1/2 z-20 -translate-x-1/2 rounded-md bg-[var(--surface)] px-1 text-[12px] leading-4 whitespace-nowrap tabular-nums motion-safe:transition-opacity max-sm:hidden",
+                        (pointedMonth ?? activeMonth) === month ? "opacity-100" : "opacity-0",
                         late ? "text-[var(--caution)]" : "text-[var(--hui-color-foreground-base-primary)]"
                       )}
                       style={{ bottom: `calc(${(total / highest) * 108}px + 6px)` }}
@@ -763,19 +939,21 @@ function BillingInvoices({
                       animate={{ height: Math.max(6, (total / highest) * 108) }}
                       transition={{ type: "spring", bounce: 0, duration: 0.45 }}
                       className={cn(
-                        "block w-full max-w-8 rounded-t-[4px] rounded-b-[2px] motion-safe:transition-colors",
+                        "block w-full max-w-11 rounded-t-[5px] rounded-b-[1px] motion-safe:transition-colors",
                         late
-                          ? "bg-[var(--caution)]"
-                          : active
-                            ? "bg-[var(--hui-color-foreground-base-primary)]"
-                            : "bg-[var(--bar-fill)] group-hover:bg-[var(--hui-color-foreground-base-secondary)]"
+                          ? "bg-amber-500 bg-[repeating-linear-gradient(135deg,transparent_0_3px,#fff4_3px_5px)] dark:bg-amber-600"
+                          : active || pointedMonth === month
+                            ? "bg-[var(--hui-color-background-accent-emphasis)]"
+                            : "bg-linear-to-t from-[#d6e4ff] to-[#86aaff] dark:from-[#233e6f] dark:to-[#548bfc]"
                       )}
                     />
                   </span>
                   <span
                     className={cn(
                       "mt-2 text-[12px] leading-4",
-                      active ? "font-medium text-[var(--hui-color-foreground-base-primary)]" : "text-[var(--hui-color-foreground-base-secondary)]"
+                      active
+                        ? "font-medium text-[var(--hui-color-foreground-base-primary)]"
+                        : "text-[var(--hui-color-foreground-base-secondary)]"
                     )}
                   >
                     <span className="max-sm:hidden">{MONTHS[month].slice(0, 3)}</span>
@@ -786,56 +964,105 @@ function BillingInvoices({
             })}
           </div>
           <div className="mt-3 flex min-h-7 flex-wrap items-center justify-between gap-1 border-t border-[var(--hui-color-border-base-primary)] pt-3 text-[13px] tabular-nums">
-            {activeGroup && activeGroup.count > 1 && activeMonth !== null ? (
+            {preview && pointedMonth !== null ? (
               <>
-                <span>{MONTHS[activeMonth]} {year} · {activeGroup.count} invoices</span>
-                <span className="font-medium">{money(activeGroup.total)} · {activeGroup.unpaid ? "Payment due" : "Paid"}</span>
+                <span>
+                  {MONTHS[pointedMonth]} {year}
+                </span>
+                <span className="font-medium">
+                  {money(preview.total)} · {preview.unpaid ? "Payment due" : "Paid"}
+                </span>
+              </>
+            ) : activeGroup && activeGroup.count > 1 && activeMonth !== null ? (
+              <>
+                <span>
+                  {MONTHS[activeMonth]} {year} · {activeGroup.count} invoices
+                </span>
+                <span className="font-medium">
+                  {money(activeGroup.total)} · {activeGroup.unpaid ? "Payment due" : "Paid"}
+                </span>
               </>
             ) : activeInvoice ? (
               <>
                 <span>{activeInvoice.period}</span>
-                <span className="font-medium">{money(totals(activeInvoice, taxRate).total)} · {activeInvoice.status === "paid" ? "Paid" : activeInvoice.status === "transfer" ? "Awaiting transfer" : "Due"}</span>
+                <span className="font-medium">
+                  {money(totals(activeInvoice, taxRate).total)} ·{" "}
+                  {activeInvoice.status === "paid"
+                    ? "Paid"
+                    : activeInvoice.status === "transfer"
+                      ? "Awaiting transfer"
+                      : "Due"}
+                </span>
               </>
-            ) : <span className={SECONDARY}>Choose a month to review its invoice.</span>}
+            ) : (
+              <span className={SECONDARY}>Choose a month to review its invoice.</span>
+            )}
           </div>
           {byMonth.some((invoice) => !invoice) ? (
-            <p className={cn("m-0 mt-3", SECONDARY)}>
-              Dashed months have no invoices on record.
-            </p>
+            <p className={cn("m-0 mt-3", SECONDARY)}>Dashed months have no invoices on record.</p>
           ) : null}
         </section>
 
         {/* Every invoice in the year; one opens into the invoice itself. */}
-        <section aria-labelledby={listId} className="mt-12">
+        <section aria-labelledby={listId} className="mt-6">
           <h3 id={listId} className="sr-only">
             Invoices in {year}
           </h3>
           <div className="mb-3 flex flex-wrap items-center gap-2">
-            <label className="flex h-9 min-w-0 flex-[1_1_17rem] items-center gap-2 rounded-[10px] bg-[var(--wash)] px-3 focus-within:[outline:var(--hui-focus-ring)]">
-              <Search aria-hidden className="size-4 shrink-0 text-[var(--hui-color-foreground-base-secondary)]" />
-              <input ref={search} type="search" aria-label="Find invoices" placeholder="Find an invoice"
-                value={query} onChange={(event) => setQuery(event.target.value)}
-                className="min-w-0 flex-1 bg-transparent text-[16px] outline-none sm:text-[14px]" />
+            <label className="flex h-9 min-w-0 flex-[1_1_17rem] items-center gap-2 rounded-[10px] border border-[var(--line)] bg-[var(--surface)] shadow-xs sm:max-w-80 px-3 focus-within:[outline:var(--hui-focus-ring)]">
+              <Search
+                aria-hidden
+                className="size-4 shrink-0 text-[var(--hui-color-foreground-base-secondary)]"
+              />
+              <input
+                ref={search}
+                type="search"
+                aria-label="Find invoices"
+                placeholder="Find an invoice"
+                value={query}
+                onChange={(event) => setQuery(event.target.value)}
+                className="min-w-0 flex-1 bg-transparent text-[16px] outline-none sm:text-[14px]"
+              />
             </label>
-            <Button size="sm" variant={unpaidOnly ? "default" : "outline"}
-              aria-pressed={unpaidOnly} onClick={() => setUnpaidOnly((value) => !value)}>
+            <Button
+              variant={unpaidOnly ? "accent" : "outline"}
+              aria-pressed={unpaidOnly}
+              onClick={() => setUnpaidOnly((value) => !value)}
+            >
               Unpaid <span className="tabular-nums">{failed.length}</span>
             </Button>
-            <Button className="ms-auto" variant="outline" size="sm" onClick={exportResults} disabled={!results.length}>
+            <Button className="ms-auto" variant="outline" onClick={exportResults} disabled={!results.length}>
               <Download aria-hidden className="size-4" /> Export CSV
             </Button>
           </div>
           <p role="status" className={cn("mb-2 tabular-nums", SECONDARY)}>
             {results.length} of {yearInvoices.length} invoices
-            {results.length > 0 && (query.trim() || unpaidOnly) ? ` · ${money(cents(results.reduce((sum, item) => sum + totals(item, taxRate).total, 0)))} total` : ""}
+            {results.length > 0 && (query.trim() || unpaidOnly)
+              ? ` · ${money(cents(results.reduce((sum, item) => sum + totals(item, taxRate).total, 0)))} total`
+              : ""}
           </p>
           {!results.length && (
             <div className="flex flex-col items-center gap-3 py-10 text-center text-sm">
-              <p>{unpaidOnly && !failed.length ? "All invoices for this year are paid." : "No invoices match these filters."}</p>
-              <Button variant="outline" size="sm" onClick={() => { resetFilters(); search.current?.focus() }}>Clear filters</Button>
+              <p>
+                {unpaidOnly && !failed.length
+                  ? "All invoices for this year are paid."
+                  : "No invoices match these filters."}
+              </p>
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => {
+                  resetFilters()
+                  search.current?.focus()
+                }}
+              >
+                Clear filters
+              </Button>
             </div>
           )}
-          <ul className="-mx-3 m-0 flex list-none flex-col p-0">
+          <ul
+            className={cn(PANEL, "m-0 flex list-none flex-col divide-y divide-[var(--line)] p-0 empty:hidden")}
+          >
             {results.map((invoice) => {
               const { total } = totals(invoice, taxRate)
               const isOpen = open === invoice.number
@@ -843,8 +1070,20 @@ function BillingInvoices({
               const extra = invoice.lines.length - 1
               const panelId = `${listId}-${invoice.number}`
               return (
-                <li key={invoice.number} className={cn("rounded-[14px] motion-safe:transition-colors", isOpen ? "bg-[var(--wash)]" : "hover:bg-[var(--hover)]")}>
-                  <div className="flex items-center gap-1 pe-2">
+                <li
+                  key={invoice.number}
+                  className={cn(
+                    "rounded-none first:rounded-t-[17px] last:rounded-b-[17px] motion-safe:transition-colors",
+                    isOpen ? "bg-[var(--stage)]" : "hover:bg-[var(--hover)]"
+                  )}
+                >
+                  <div className="relative flex items-center gap-1 pe-2">
+                    <span
+                      aria-hidden="true"
+                      className="pointer-events-none absolute start-4 flex size-9 items-center justify-center rounded-[10px] border border-[var(--line)] bg-[var(--surface)] text-[var(--ink-blue)] max-sm:hidden"
+                    >
+                      <Receipt className="size-4" />
+                    </span>
                     <button
                       ref={(node) => {
                         rowRefs.current[invoice.number] = node
@@ -857,28 +1096,41 @@ function BillingInvoices({
                         setOpen(isOpen ? null : invoice.number)
                       }}
                       className={cn(
-                        "grid min-w-0 flex-1 cursor-pointer grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 rounded-[14px] px-3 py-3 text-left outline-none focus-visible:[outline:var(--hui-focus-ring)] sm:grid-cols-[minmax(0,1fr)_6.5rem_7rem] sm:gap-x-5"
+                        "grid min-w-0 flex-1 cursor-pointer grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 rounded-[14px] px-3 py-3 text-left outline-none sm:py-4 sm:ps-16 focus-visible:[outline:var(--hui-focus-ring)] sm:grid-cols-[minmax(0,1fr)_6.5rem_7rem] sm:gap-x-5"
                       )}
                     >
                       <span className="min-w-0">
-                        <span className="block truncate text-[14px] leading-5 font-medium">{invoice.period}</span>
+                        <span className="block truncate text-[14px] leading-5 font-medium">
+                          {invoice.period}
+                        </span>
                         <span className="block truncate text-[13px] leading-5 text-[var(--hui-color-foreground-base-secondary)]">
-                          {invoice.number} · {seatsLine?.quantity != null ? `${seatsLine.quantity} seats` : seatsLine?.label ?? "No items"}
-                          {extra > 0 ? <span className="max-sm:hidden">{` and ${extra} more ${extra === 1 ? "line" : "lines"}`}</span> : ""}
+                          {invoice.number} ·{" "}
+                          {seatsLine?.quantity != null
+                            ? `${seatsLine.quantity} seats`
+                            : (seatsLine?.label ?? "No items")}
+                          {extra > 0 ? (
+                            <span className="max-sm:hidden">{` and ${extra} more ${extra === 1 ? "line" : "lines"}`}</span>
+                          ) : (
+                            ""
+                          )}
                         </span>
                       </span>
-                      <span className="text-right text-[14px] leading-5 tabular-nums max-sm:hidden">{money(total)}</span>
+                      <span className="text-right text-[14px] leading-5 tabular-nums max-sm:hidden">
+                        {money(total)}
+                      </span>
                       <span className="flex flex-col items-end text-[13px] leading-5 sm:flex-row sm:items-center sm:justify-start sm:gap-1.5">
                         <span className="text-[14px] tabular-nums sm:hidden">{money(total)}</span>
                         {invoice.status === "paid" ? (
-                          <span className="flex items-center gap-1.5 text-[var(--hui-color-foreground-base-secondary)]">
+                          <span className="inline-flex items-center gap-1 rounded-md bg-emerald-500/10 px-1.5 py-0.5 text-emerald-800 dark:text-emerald-300">
                             <Check aria-hidden="true" className="size-3.5" />
                             Paid
                           </span>
                         ) : invoice.status === "transfer" ? (
-                          <span className="text-[var(--hui-color-foreground-base-secondary)]">Awaiting transfer</span>
+                          <span className="text-[var(--hui-color-foreground-base-secondary)]">
+                            Awaiting transfer
+                          </span>
                         ) : (
-                          <span className="flex items-center gap-1.5 text-[var(--caution)]">
+                          <span className="inline-flex items-center gap-1 rounded-md bg-amber-500/10 px-1.5 py-0.5 text-amber-900 dark:text-amber-200">
                             <TriangleAlert aria-hidden="true" className="size-3.5" />
                             Not paid
                           </span>
@@ -890,13 +1142,18 @@ function BillingInvoices({
                       size="icon-sm"
                       aria-label={`Download ${invoice.number}`}
                       className="text-[var(--hui-color-foreground-base-secondary)] hover:text-[var(--hui-color-foreground-base-primary)]"
-                      disabled={Boolean(downloading)} aria-busy={downloading === invoice.number || undefined} onClick={() => download(invoice)}
+                      disabled={Boolean(downloading)}
+                      aria-busy={downloading === invoice.number || undefined}
+                      onClick={() => download(invoice)}
                     >
                       <Download aria-hidden="true" />
                     </Button>
                     <ChevronDown
                       aria-hidden="true"
-                      className={cn("size-4 shrink-0 text-[var(--hui-color-foreground-base-secondary)] motion-safe:transition-transform max-sm:hidden", isOpen && "rotate-180")}
+                      className={cn(
+                        "size-4 shrink-0 text-[var(--hui-color-foreground-base-secondary)] motion-safe:transition-transform max-sm:hidden",
+                        isOpen && "rotate-180"
+                      )}
                     />
                   </div>
 
@@ -912,25 +1169,46 @@ function BillingInvoices({
                         className="overflow-hidden"
                       >
                         <div className="grid gap-6 px-3 pt-1 pb-4 sm:px-4 lg:grid-cols-[minmax(0,1fr)_17rem] lg:gap-8 lg:pb-5">
-                          <InvoiceSheet invoice={invoice} taxRate={taxRate} taxLabel={taxLabel} billedTo={billedTo} />
+                          <InvoiceSheet
+                            invoice={invoice}
+                            taxRate={taxRate}
+                            taxLabel={taxLabel}
+                            billedTo={billedTo}
+                          />
                           <div className="min-w-0 lg:pt-2">
                             {invoice.status === "paid" ? (
                               <div className="flex flex-col gap-4 text-[13px] leading-5">
                                 <dl className="m-0 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1">
                                   <dt className="text-[var(--hui-color-foreground-base-secondary)]">Paid</dt>
-                                  <dd className="m-0 tabular-nums">{shortDate(invoice.attempts?.at(-1)?.date ?? invoice.date, true)}</dd>
+                                  <dd className="m-0 tabular-nums">
+                                    {shortDate(invoice.attempts?.at(-1)?.date ?? invoice.date, true)}
+                                  </dd>
                                   <dt className="text-[var(--hui-color-foreground-base-secondary)]">With</dt>
                                   <dd className="m-0">{invoice.paidWith}</dd>
                                   <dt className="text-[var(--hui-color-foreground-base-secondary)]">Receipt</dt>
                                   <dd className="m-0 [overflow-wrap:anywhere]">Sent to {billingEmail}</dd>
                                 </dl>
-                                <Button variant="outline" size="sm" className="self-start" disabled={Boolean(downloading)} aria-busy={downloading === invoice.number || undefined} onClick={() => download(invoice)}>
+                                <Button
+                                  variant="outline"
+                                  size="sm"
+                                  className="self-start"
+                                  disabled={Boolean(downloading)}
+                                  aria-busy={downloading === invoice.number || undefined}
+                                  onClick={() => download(invoice)}
+                                >
                                   <Download aria-hidden="true" />
                                   Download
                                 </Button>
                               </div>
                             ) : (
-                              <Recovery busy={Boolean(paying)} invoice={invoice} total={total} cards={cards} transferDetails={transferDetails} onPay={(method) => pay(invoice, method)} />
+                              <Recovery
+                                busy={Boolean(paying)}
+                                invoice={invoice}
+                                total={total}
+                                cards={cards}
+                                transferDetails={transferDetails}
+                                onPay={(method) => pay(invoice, method)}
+                              />
                             )}
                           </div>
                         </div>
@@ -953,8 +1231,16 @@ function BillingInvoices({
         <div className="pointer-events-none sticky bottom-4 z-20 mt-8 flex justify-center sm:bottom-6">
           {notice ? (
             <div className="pointer-events-auto flex max-w-full items-center gap-1 rounded-[14px] bg-[var(--bar)] p-1 ps-4 text-[var(--bar-ink)] shadow-[var(--float)] motion-safe:animate-in motion-safe:fade-in-0 motion-safe:slide-in-from-bottom-2">
-              <span className="min-w-0 [overflow-wrap:anywhere] py-1.5 pe-2 text-[13px] leading-5">{notice}</span>
-              <Button variant="link" size="icon-sm" aria-label="Dismiss" className={BAR_BUTTON} onClick={() => setNotice("")}>
+              <span className="min-w-0 [overflow-wrap:anywhere] py-1.5 pe-2 text-[13px] leading-5">
+                {notice}
+              </span>
+              <Button
+                variant="link"
+                size="icon-sm"
+                aria-label="Dismiss"
+                className={BAR_BUTTON}
+                onClick={() => setNotice("")}
+              >
                 <X aria-hidden="true" />
               </Button>
             </div>

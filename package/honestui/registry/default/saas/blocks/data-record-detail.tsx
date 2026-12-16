@@ -9,6 +9,7 @@ import {
   Check as CheckIcon,
   ChevronDown as ChevronDownIcon,
   ChevronLeft as ChevronLeftIcon,
+  FileSearch,
   Pencil as PencilIcon,
   Plus as PlusIcon,
   Send as SendIcon,
@@ -16,6 +17,23 @@ import {
   X as XIcon,
 } from "honestui/icons"
 
+import { BlockPortrait } from "@/registry/default/blocks/components/block-portrait"
+import { DocMark } from "@/registry/default/blocks/components/document-mark"
+import {
+  Dialog,
+  DialogDescription,
+  DialogHeader,
+  DialogPopup,
+  DialogTitle,
+  DialogTrigger,
+} from "@/registry/default/ui/dialog"
+import {
+  PAGE,
+  PAGE_TITLE,
+  PANEL,
+  WorkspaceBar,
+  type PageNavigation,
+} from "@/registry/default/blocks/components/saas-page"
 import { cn } from "@/lib/utils"
 import { Avatar, AvatarFallback } from "@/registry/default/ui/avatar"
 import { Button } from "@/registry/default/ui/button"
@@ -85,7 +103,16 @@ interface ClauseQuote {
   change?: { from: string; to: string }
 }
 
-type EventType = "created" | "version" | "sent" | "changes" | "approved" | "comment" | "asked" | "reminded" | "edited"
+type EventType =
+  | "created"
+  | "version"
+  | "sent"
+  | "changes"
+  | "approved"
+  | "comment"
+  | "asked"
+  | "reminded"
+  | "edited"
 
 interface RecordEvent {
   id: string
@@ -100,7 +127,18 @@ interface RecordEvent {
   pending?: boolean
 }
 
-type AvatarColor = "neutral" | "indigo" | "orange" | "mint" | "sky" | "cyan" | "iris" | "purple" | "pink" | "gold" | "grass"
+type AvatarColor =
+  | "neutral"
+  | "indigo"
+  | "orange"
+  | "mint"
+  | "sky"
+  | "cyan"
+  | "iris"
+  | "purple"
+  | "pink"
+  | "gold"
+  | "grass"
 
 interface Person {
   name: string
@@ -129,6 +167,8 @@ interface DataRecordDetailProps {
   onRemind?: (person: string) => void
   /** Called by the Documents link above the title. */
   onBack?: () => void
+  documentsHref?: string
+  navigation?: PageNavigation
   className?: string
 }
 
@@ -164,9 +204,27 @@ const DOCUMENT: RecordDocument = {
 }
 
 const EVENTS: RecordEvent[] = [
-  { id: "e1", type: "created", who: "Ines Duarte", at: "2026-11-12T10:04", text: "drafted it from the MSA template" },
-  { id: "e2", type: "version", who: "Ines Duarte", at: "2026-11-27T15:22", text: "uploaded version 3 · payment terms moved to net 30" },
-  { id: "e3", type: "sent", who: "Ines Duarte", at: "2026-11-30T09:40", text: "sent it for review to Lena, Tomás and Sam" },
+  {
+    id: "e1",
+    type: "created",
+    who: "Ines Duarte",
+    at: "2026-11-12T10:04",
+    text: "drafted it from the MSA template",
+  },
+  {
+    id: "e2",
+    type: "version",
+    who: "Ines Duarte",
+    at: "2026-11-27T15:22",
+    text: "uploaded version 3 · payment terms moved to net 30",
+  },
+  {
+    id: "e3",
+    type: "sent",
+    who: "Ines Duarte",
+    at: "2026-11-30T09:40",
+    text: "sent it for review to Lena, Tomás and Sam",
+  },
   {
     id: "e4",
     type: "changes",
@@ -192,7 +250,13 @@ const EVENTS: RecordEvent[] = [
       change: { from: "six months", to: "twelve months" },
     },
   },
-  { id: "e6", type: "approved", who: "Lena Fischer", at: "2026-12-01T16:40", text: "Reads right now. Approving for Legal." },
+  {
+    id: "e6",
+    type: "approved",
+    who: "Lena Fischer",
+    at: "2026-12-01T16:40",
+    text: "Reads right now. Approving for Legal.",
+  },
   { id: "e7", type: "asked", who: "Tomás Aller", at: "2026-12-03T09:12", text: "was asked to approve" },
   {
     id: "e8",
@@ -286,13 +350,26 @@ function StageIcon({ stage, className }: { stage: RecordStage; className?: strin
     case "Draft":
       return (
         <svg aria-hidden="true" className={common} fill="none" viewBox="0 0 14 14">
-          <circle cx="7" cy="7" r="5.75" stroke="var(--hui-color-foreground-base-secondary)" strokeDasharray="2.2 1.8" strokeWidth="1.5" />
+          <circle
+            cx="7"
+            cy="7"
+            r="5.75"
+            stroke="var(--hui-color-foreground-base-secondary)"
+            strokeDasharray="2.2 1.8"
+            strokeWidth="1.5"
+          />
         </svg>
       )
     case "In review":
       return (
         <svg aria-hidden="true" className={common} fill="none" viewBox="0 0 14 14">
-          <circle cx="7" cy="7" r="5.75" stroke="var(--hui-color-background-accent-emphasis)" strokeWidth="1.5" />
+          <circle
+            cx="7"
+            cy="7"
+            r="5.75"
+            stroke="var(--hui-color-background-accent-emphasis)"
+            strokeWidth="1.5"
+          />
           <path d="M7 3.5a3.5 3.5 0 0 1 0 7Z" fill="var(--hui-color-background-accent-emphasis)" />
         </svg>
       )
@@ -307,14 +384,26 @@ function StageIcon({ stage, className }: { stage: RecordStage; className?: strin
       return (
         <svg aria-hidden="true" className={common} fill="none" viewBox="0 0 14 14">
           <circle cx="7" cy="7" r="6.5" fill="var(--hui-color-background-success-emphasis)" />
-          <path d="m4.4 7.2 1.8 1.8 3.5-3.7" stroke="var(--hui-color-foreground-success-emphasis)" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.5" />
+          <path
+            d="m4.4 7.2 1.8 1.8 3.5-3.7"
+            stroke="var(--hui-color-foreground-success-emphasis)"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            strokeWidth="1.5"
+          />
         </svg>
       )
     case "Signed":
       return (
         <svg aria-hidden="true" className={common} fill="none" viewBox="0 0 14 14">
           <circle cx="7" cy="7" r="6.5" fill="var(--hui-color-foreground-base-primary)" />
-          <path d="m4.4 7.2 1.8 1.8 3.5-3.7" stroke="var(--hui-color-background-base-primary)" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.5" />
+          <path
+            d="m4.4 7.2 1.8 1.8 3.5-3.7"
+            stroke="var(--hui-color-background-base-primary)"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            strokeWidth="1.5"
+          />
         </svg>
       )
   }
@@ -347,6 +436,7 @@ function Face({
       )}
     >
       <AvatarFallback>{initials(name)}</AvatarFallback>
+      <BlockPortrait name={name} />
     </Avatar>
   )
 }
@@ -371,7 +461,13 @@ interface Station {
 function stationsFor(doc: RecordDocument, today: string, me: string): Station[] {
   const who = (name: string) => (name === me ? "You" : first(name))
   const list: Station[] = [
-    { key: "drafted", title: "Drafted", meta: `${who(doc.owner)} · ${dayDate(doc.created)}`, state: "done", stage: "Draft" },
+    {
+      key: "drafted",
+      title: "Drafted",
+      meta: `${who(doc.owner)} · ${dayDate(doc.created)}`,
+      state: "done",
+      stage: "Draft",
+    },
   ]
   const sent = doc.stage !== "Draft" && doc.sent
   list.push({
@@ -403,7 +499,10 @@ function stationsFor(doc: RecordDocument, today: string, me: string): Station[] 
           approval.state === "changes"
             ? `Asked for changes ${since(approval.since, today).replace("since ", "on ")}`
             : `Approving now`,
-        extra: approval.state === "waiting" ? `Asked ${dayDate(approval.asked ?? approval.since ?? today)}` : undefined,
+        extra:
+          approval.state === "waiting"
+            ? `Asked ${dayDate(approval.asked ?? approval.since ?? today)}`
+            : undefined,
         state: "current",
         caution: approval.state === "changes",
         approval,
@@ -426,7 +525,14 @@ function stationsFor(doc: RecordDocument, today: string, me: string): Station[] 
     key: "signed",
     title: doc.stage === "Signed" ? "Signed" : "Signature",
     meta: `Due ${dayDate(doc.due)}`,
-    extra: doc.stage === "Signed" ? undefined : left < 0 ? `${span(-left)} late` : left === 0 ? "Today" : `In ${span(left).toLowerCase()}`,
+    extra:
+      doc.stage === "Signed"
+        ? undefined
+        : left < 0
+          ? `${span(-left)} late`
+          : left === 0
+            ? "Today"
+            : `In ${span(left).toLowerCase()}`,
     caution: doc.stage !== "Signed" && left < 0,
     state: doc.stage === "Signed" ? "done" : everyone && sent ? "current" : seenCurrent ? "later" : "next",
     stage: "Signed",
@@ -500,9 +606,16 @@ function Journey({
   }
 
   return (
-    <div>
-      {/* Wide screens: one row of stations, left to right. */}
-      <ol className="grid max-md:hidden" style={{ gridTemplateColumns: `repeat(${stations.length}, minmax(0, 1fr))` }}>
+    <div className="@container">
+      {/* Allow at least 10rem per station for the avatar and elapsed time. */}
+      <ol
+        className={cn(
+          "relative isolate hidden",
+          stations.length <= 6 && "@min-[60rem]:grid",
+          stations.length === 7 && "@min-[70rem]:grid"
+        )}
+        style={{ gridTemplateColumns: `repeat(${stations.length}, minmax(0, 1fr))` }}
+      >
         {stations.map((station, index) => {
           const nextSeg = index < stations.length - 1 ? segment(index + 1) : null
           return (
@@ -510,18 +623,24 @@ function Journey({
               key={station.key}
               layout={reduced ? false : "position"}
               transition={{ layout: { duration: 0.28, ease: [0.25, 0.7, 0.2, 1] } }}
-              className={cn("relative min-w-0 pe-4", station.state === "current" && "[--ring-gap:var(--wash)]")}
+              className={cn(
+                "relative min-w-0 pe-6",
+                station.state === "current" && "[--ring-gap:var(--soft-blue)]"
+              )}
             >
               {station.state === "current" && (
-                <span aria-hidden="true" className="absolute -inset-x-3 -inset-y-3 rounded-[14px] bg-[var(--wash)]" />
+                <span
+                  aria-hidden="true"
+                  className="absolute -inset-y-3 -start-3 end-3 -z-10 rounded-[14px] bg-[var(--soft-blue)]"
+                />
               )}
               <div className="relative flex h-7 items-center">
                 {nextSeg && (
                   <span
                     aria-hidden="true"
                     className={cn(
-                      "absolute start-9 -end-1 top-1/2 -translate-y-1/2",
-                      nextSeg === "done" && "h-[1.5px] bg-[var(--hui-color-foreground-base-primary)]",
+                      "absolute start-9 -end-4 top-1/2 -translate-y-1/2",
+                      nextSeg === "done" && "h-[1.5px] bg-[var(--line)]",
                       nextSeg === "current" && "h-[1.5px] bg-[var(--hui-color-background-accent-emphasis)]",
                       nextSeg === "future" && "h-0 border-t-[1.5px] border-dashed border-[var(--future)]"
                     )}
@@ -530,7 +649,7 @@ function Journey({
                 {nextSeg && stations[index + 1].took && (
                   <span
                     className={cn(
-                      "absolute start-[calc(50%+18px)] top-1/2 -translate-x-1/2 -translate-y-1/2 rounded-full bg-[var(--hui-color-background-base-primary)] px-2 text-[13px] leading-[18px] whitespace-nowrap tabular-nums",
+                      "absolute start-[calc(50%+26px)] top-1/2 -translate-x-1/2 -translate-y-1/2 rounded-full bg-[var(--hui-color-background-base-primary)] px-2 text-[13px] leading-[18px] whitespace-nowrap tabular-nums",
                       nextSeg === "current"
                         ? "font-medium text-[var(--hui-color-foreground-accent-primary)]"
                         : "text-[var(--hui-color-foreground-base-secondary)]"
@@ -550,11 +669,18 @@ function Journey({
                 >
                   {station.title}
                 </span>
-                <span className={cn(SECONDARY, station.state === "current" && "text-[var(--hui-color-foreground-base-primary)]")}>
+                <span
+                  className={cn(
+                    SECONDARY,
+                    station.state === "current" && "text-[var(--hui-color-foreground-base-primary)]"
+                  )}
+                >
                   {station.meta}
                 </span>
                 {station.extra && (
-                  <span className={cn(SECONDARY, station.caution && "text-[var(--caution)]")}>{station.extra}</span>
+                  <span className={cn(SECONDARY, station.caution && "text-[var(--caution)]")}>
+                    {station.extra}
+                  </span>
                 )}
               </div>
             </motion.li>
@@ -562,12 +688,17 @@ function Journey({
         })}
       </ol>
 
-      {/* Phones: the same path, top to bottom. */}
-      <ol className="md:hidden">
+      {/* Narrow panels and longer paths stack vertically. */}
+      <ol
+        className={cn(
+          stations.length <= 6 && "@min-[60rem]:hidden",
+          stations.length === 7 && "@min-[70rem]:hidden"
+        )}
+      >
         {stations.map((station, index) => {
           const nextSeg = index < stations.length - 1 ? segment(index + 1) : null
           return (
-            <li key={station.key} className="relative flex gap-3 pb-4 last:pb-0">
+            <li key={station.key} className="relative flex gap-3 pb-3 last:pb-0">
               {nextSeg && (
                 <span
                   aria-hidden="true"
@@ -617,7 +748,9 @@ function Journey({
 
       {/* Kept for screen readers: the path as one sentence. */}
       <p className="sr-only">
-        {stations.map((station) => `${station.title}: ${station.meta}${station.extra ? `, ${station.extra}` : ""}`).join(". ")}
+        {stations
+          .map((station) => `${station.title}: ${station.meta}${station.extra ? `, ${station.extra}` : ""}`)
+          .join(". ")}
       </p>
     </div>
   )
@@ -642,9 +775,11 @@ function Quote({ quote }: { quote: ClauseQuote }) {
     }
   }
   return (
-    <figure className="mt-2.5 rounded-[12px] bg-[var(--quote)] px-3.5 py-3">
+    <figure className="mt-2.5 rounded-[10px] border-s-2 border-[var(--hui-color-background-accent-emphasis)] bg-[var(--quote)] px-3.5 py-3">
       <figcaption className="flex items-center gap-1.5 text-[13px] leading-[18px] text-[var(--hui-color-foreground-base-secondary)]">
-        <span className="font-medium text-[var(--hui-color-foreground-base-primary)] tabular-nums">§ {quote.clause}</span>
+        <span className="font-medium text-[var(--hui-color-foreground-base-primary)] tabular-nums">
+          § {quote.clause}
+        </span>
         {quote.heading}
       </figcaption>
       <blockquote className="mt-1.5 text-[13px] leading-[21px] text-pretty">“{body}”</blockquote>
@@ -666,6 +801,8 @@ export function DataRecordDetail({
   onComment,
   onRemind,
   onBack,
+  documentsHref,
+  navigation,
   className,
 }: DataRecordDetailProps) {
   const titleId = React.useId()
@@ -674,6 +811,8 @@ export function DataRecordDetail({
   const [events, setEvents] = React.useState(initialEvents)
   const [saving, setSaving] = React.useState<Saving>(null)
   const [tab, setTab] = React.useState("activity")
+  const [properties, setProperties] = React.useState(false)
+  const [newestFirst, setNewestFirst] = React.useState(true)
   const [draft, setDraft] = React.useState("")
   const [editingTitle, setEditingTitle] = React.useState(false)
   const [titleDraft, setTitleDraft] = React.useState(doc.title)
@@ -710,16 +849,16 @@ export function DataRecordDetail({
   }, [saving])
 
   /** Shows a change at once, then saves it; a failed save puts the old value back. */
-  function save(field: keyof RecordDocument, next: RecordDocument, line: string) {
+  function save(field: keyof RecordDocument, next: RecordDocument, line: string, type: EventType = "edited") {
     const previous = doc
     const id = `local-${++seq.current}`
     setDoc(next)
     setSaving({ field, state: "saving" })
-    setEvents((current) => [...current, { id, type: "edited", who: me, at: stamp(), text: line, pending: true }])
+    setEvents((current) => [...current, { id, type, who: me, at: stamp(), text: line, pending: true }])
     setSaid(`Saving ${WORDS[field] ?? field}.`)
-    const done = Promise.resolve(onDocumentChange?.(next)).then(
-      () => new Promise<void>((resolve) => window.setTimeout(resolve, onDocumentChange ? 0 : 650))
-    )
+    const done = Promise.resolve()
+      .then(() => onDocumentChange?.(next))
+      .then(() => new Promise<void>((resolve) => window.setTimeout(resolve, onDocumentChange ? 0 : 650)))
     done.then(
       () => {
         setSaving({ field, state: "saved" })
@@ -760,7 +899,9 @@ export function DataRecordDetail({
     )
     const prev = doc.approvals.find((approval) => approval.state === "waiting")
     const ordered = sequence(reset, today, doc.stage).map((approval) =>
-      approval.state === "waiting" && prev?.name === approval.name ? { ...approval, asked: prev.asked, since: prev.since } : approval
+      approval.state === "waiting" && prev?.name === approval.name
+        ? { ...approval, asked: prev.asked, since: prev.since }
+        : approval
     )
     save(
       "approvals",
@@ -772,12 +913,20 @@ export function DataRecordDetail({
 
   function removeApprover(name: string) {
     const rest = doc.approvals.filter((approval) => approval.name !== name)
-    save("approvals", { ...doc, approvals: sequence(rest, today, doc.stage) }, `removed ${first(name)} as an approver`)
+    save(
+      "approvals",
+      { ...doc, approvals: sequence(rest, today, doc.stage) },
+      `removed ${first(name)} as an approver`
+    )
   }
 
   function addApprover(name: string) {
     const next = sequence([...doc.approvals, { name, state: "queued" }], today, doc.stage)
-    save("approvals", { ...doc, approvals: next }, `added ${name === me ? "themselves" : first(name)} as an approver`)
+    save(
+      "approvals",
+      { ...doc, approvals: next },
+      `added ${name === me ? "themselves" : first(name)} as an approver`
+    )
   }
 
   function setDue(date: Date | undefined) {
@@ -805,13 +954,24 @@ export function DataRecordDetail({
 
   const waiting = doc.approvals.find((approval) => approval.state === "waiting")
   const myTurn = waiting?.name === me
-  const reminded = events.some((event) => event.type === "reminded" && event.at.startsWith(today) && event.text?.includes(first(waiting?.name ?? "")))
+  const reminded = events.some(
+    (event) =>
+      event.type === "reminded" &&
+      event.at.startsWith(today) &&
+      event.text?.includes(first(waiting?.name ?? ""))
+  )
 
   function remind() {
     if (!waiting) return
     setEvents((current) => [
       ...current,
-      { id: `local-${++seq.current}`, type: "reminded", who: me, at: stamp(), text: `reminded ${first(waiting.name)}` },
+      {
+        id: `local-${++seq.current}`,
+        type: "reminded",
+        who: me,
+        at: stamp(),
+        text: `reminded ${first(waiting.name)}`,
+      },
     ])
     onRemind?.(waiting.name)
     setSaid(`Reminded ${waiting.name}.`)
@@ -827,8 +987,7 @@ export function DataRecordDetail({
       doc.stage
     )
     const everyone = approvals.every((approval) => approval.state === "approved")
-    setDoc({ ...doc, approvals, stage: everyone ? "Approved" : doc.stage })
-    setEvents((current) => [...current, { id: `local-${++seq.current}`, type: "approved", who: me, at: stamp() }])
+    save("approvals", { ...doc, approvals, stage: everyone ? "Approved" : doc.stage }, "", "approved")
     setSaid(everyone ? "Approved. Everyone has approved." : "Approved.")
   }
 
@@ -838,13 +997,17 @@ export function DataRecordDetail({
     const id = `local-${++seq.current}`
     setDraft("")
     setEvents((current) => [...current, { id, type: "comment", who: me, at: stamp(), text, pending: true }])
-    Promise.resolve(onComment?.(text))
+    Promise.resolve()
+      .then(() => onComment?.(text))
       .then(() => new Promise<void>((resolve) => window.setTimeout(resolve, 500)))
       .then(
-        () => setEvents((current) => current.map((event) => (event.id === id ? { ...event, pending: false } : event))),
+        () =>
+          setEvents((current) =>
+            current.map((event) => (event.id === id ? { ...event, pending: false } : event))
+          ),
         () => {
           setEvents((current) => current.filter((event) => event.id !== id))
-          setDraft(text)
+          setDraft((current) => (current ? `${text}\n${current}` : text))
           setSaid("The comment did not send. It is back in the box.")
         }
       )
@@ -864,18 +1027,20 @@ export function DataRecordDetail({
 
   /* Thread */
 
-  const comments = events.filter((event) => event.text && (event.type === "comment" || event.type === "changes" || event.type === "approved"))
+  const comments = events.filter(
+    (event) => event.text && (event.type === "comment" || event.type === "changes" || event.type === "approved")
+  )
   const shown = tab === "comments" ? comments : events
   const byDay = React.useMemo(() => {
     const groups: { day: string; events: RecordEvent[] }[] = []
-    for (const event of shown) {
+    for (const event of newestFirst ? [...shown].reverse() : shown) {
       const day = event.at.slice(0, 10)
       const last = groups[groups.length - 1]
       if (last?.day === day) last.events.push(event)
       else groups.push({ day, events: [event] })
     }
     return groups
-  }, [shown])
+  }, [shown, newestFirst])
 
   const dayName = (day: string) => {
     const ago = days(day, today)
@@ -888,15 +1053,22 @@ export function DataRecordDetail({
     created: <StageIcon stage="Draft" />,
     sent: <StageIcon stage="In review" />,
     asked: <StageIcon stage="In review" />,
-    version: <UploadIcon aria-hidden="true" className="size-3.5 text-[var(--hui-color-foreground-base-secondary)]" />,
-    reminded: <BellIcon aria-hidden="true" className="size-3.5 text-[var(--hui-color-foreground-base-secondary)]" />,
-    edited: <PencilIcon aria-hidden="true" className="size-3.5 text-[var(--hui-color-foreground-base-secondary)]" />,
+    version: (
+      <UploadIcon aria-hidden="true" className="size-3.5 text-[var(--hui-color-foreground-base-secondary)]" />
+    ),
+    reminded: (
+      <BellIcon aria-hidden="true" className="size-3.5 text-[var(--hui-color-foreground-base-secondary)]" />
+    ),
+    edited: (
+      <PencilIcon aria-hidden="true" className="size-3.5 text-[var(--hui-color-foreground-base-secondary)]" />
+    ),
     approved: <StageIcon stage="Approved" />,
   }
 
   function renderEvent(event: RecordEvent) {
     const time = event.at.slice(11, 16)
-    const isNote = event.type === "comment" || event.type === "changes" || (event.type === "approved" && event.text)
+    const isNote =
+      event.type === "comment" || event.type === "changes" || (event.type === "approved" && event.text)
     if (!isNote) {
       return (
         <li key={event.id} className="relative flex gap-3 py-1.5">
@@ -919,14 +1091,21 @@ export function DataRecordDetail({
       )
     }
     const verb =
-      event.type === "changes" ? "asked for changes" : event.type === "approved" ? `approved version ${doc.version}` : null
+      event.type === "changes"
+        ? "asked for changes"
+        : event.type === "approved"
+          ? `approved version ${doc.version}`
+          : null
     return (
       <li key={event.id} className={cn("relative flex gap-3 py-2.5", event.pending && "opacity-70")}>
         <span className="relative h-fit shrink-0">
           <Face name={event.who} colors={colors} size="4" />
           {event.type !== "comment" && (
             <span className="absolute -end-1 -bottom-1 rounded-full bg-[var(--hui-color-background-base-primary)] p-[1.5px]">
-              <StageIcon stage={event.type === "changes" ? "Changes requested" : "Approved"} className="size-3" />
+              <StageIcon
+                stage={event.type === "changes" ? "Changes requested" : "Approved"}
+                className="size-3"
+              />
             </span>
           )}
         </span>
@@ -934,17 +1113,30 @@ export function DataRecordDetail({
           <p className="flex flex-wrap items-baseline gap-x-1.5 text-[13px] leading-5">
             <span className="font-medium">{event.who === me ? "You" : event.who}</span>
             {verb ? (
-              <span className={event.type === "changes" ? "text-[var(--caution)]" : "text-[var(--hui-color-foreground-base-secondary)]"}>
+              <span
+                className={
+                  event.type === "changes"
+                    ? "text-[var(--caution)]"
+                    : "text-[var(--hui-color-foreground-base-secondary)]"
+                }
+              >
                 {verb}
               </span>
             ) : (
-              event.who !== me && teams.get(event.who) && <span className="text-[var(--hui-color-foreground-base-secondary)]">{teams.get(event.who)}</span>
+              event.who !== me &&
+              teams.get(event.who) && (
+                <span className="text-[var(--hui-color-foreground-base-secondary)]">
+                  {teams.get(event.who)}
+                </span>
+              )
             )}
             <span className="text-[var(--hui-color-foreground-base-secondary)] tabular-nums">
               · {event.pending ? "Sending…" : time}
             </span>
           </p>
-          <p className="mt-1 max-w-[62ch] text-sm leading-[22px] text-pretty whitespace-pre-line">{event.text}</p>
+          <p className="mt-1 max-w-[62ch] text-sm leading-[22px] text-pretty whitespace-pre-line">
+            {event.text}
+          </p>
           {event.quote && <Quote quote={event.quote} />}
         </div>
       </li>
@@ -956,7 +1148,9 @@ export function DataRecordDetail({
       <span
         className={cn(
           "inline-flex items-center gap-1 text-[13px] leading-[18px]",
-          saving.state === "failed" ? "text-[var(--caution)]" : "text-[var(--hui-color-foreground-base-secondary)]"
+          saving.state === "failed"
+            ? "text-[var(--caution)]"
+            : "text-[var(--hui-color-foreground-base-secondary)]"
         )}
       >
         {saving.state === "saved" && <CheckIcon aria-hidden="true" className="size-3" />}
@@ -977,29 +1171,32 @@ export function DataRecordDetail({
     </div>
   )
 
+  const excerpts = new Map<string, ClauseQuote>()
+  for (const event of events) {
+    if (event.quote) excerpts.set(event.quote.clause, event.quote)
+  }
+  const approved = doc.approvals.filter((item) => item.state === "approved").length
   const candidates = people.filter((person) => !doc.approvals.some((approval) => approval.name === person.name))
 
   return (
-    <section
-      aria-labelledby={titleId}
-      className={cn(
-        TOKENS,
-        "mx-auto w-full max-w-[72rem] px-4 pt-6 pb-12 text-[var(--hui-color-foreground-base-primary)] sm:px-6 lg:px-10 lg:pt-10",
-        className
+    <section aria-labelledby={titleId} className={cn(TOKENS, PAGE, className)}>
+      <WorkspaceBar navigation={navigation} />
+      {(onBack || documentsHref) && !navigation && (
+        <Button
+          variant="ghost"
+          size="sm"
+          render={!onBack && documentsHref ? <a href={documentsHref} /> : undefined}
+          onClick={onBack}
+          className="-ms-2 gap-1 px-2 text-[13px] font-normal text-[var(--hui-color-foreground-base-secondary)] [&_svg]:size-3.5"
+        >
+          <ChevronLeftIcon aria-hidden="true" />
+          Documents
+        </Button>
       )}
-    >
-      <Button
-        variant="link"
-        size="sm"
-        onClick={onBack}
-        className="-ms-2 gap-1 px-2 text-[13px] font-normal text-[var(--hui-color-foreground-base-secondary)] [&_svg]:size-3.5"
-      >
-        <ChevronLeftIcon aria-hidden="true" />
-        Documents
-      </Button>
 
       <header className="mt-3 flex flex-wrap items-start justify-between gap-x-6 gap-y-4">
-        <div className="flex min-w-0 flex-1 basis-72 items-start gap-4">
+        <div className="flex min-w-0 flex-1 basis-72 items-start gap-3 sm:gap-4">
+          <DocMark kind={doc.kind} className="mt-0.5 h-11 w-9 sm:h-14 sm:w-12" />
           <div className="flex min-w-0 flex-1 flex-col gap-1">
             {editingTitle ? (
               <Input
@@ -1023,7 +1220,7 @@ export function DataRecordDetail({
                 className="-ms-2 h-9 max-w-lg [&_input]:px-2 [&_input]:text-[26px] [&_input]:font-medium [&_input]:tracking-[-0.02em]"
               />
             ) : (
-              <h2 id={titleId} data-slot="page-title" className="text-[26px] leading-9 font-medium tracking-[-0.022em]">
+              <h2 id={titleId} data-slot="page-title" className={PAGE_TITLE}>
                 <button
                   ref={titleButton}
                   type="button"
@@ -1031,12 +1228,12 @@ export function DataRecordDetail({
                     setTitleDraft(doc.title)
                     setEditingTitle(true)
                   }}
-                  className="group -mx-2 inline-flex max-w-full cursor-text items-center gap-2 rounded-[10px] px-2 text-start outline-none hover:bg-[var(--wash)] focus-visible:[outline:var(--hui-focus-ring)]"
+                  className="group -mx-1 inline-flex max-w-full cursor-text items-center gap-2 rounded-[10px] px-1 text-start outline-none hover:bg-[var(--wash)] focus-visible:[outline:var(--hui-focus-ring)]"
                 >
                   <span className="[overflow-wrap:anywhere]">{doc.title}</span>
                   <PencilIcon
                     aria-hidden="true"
-                    className="size-4 shrink-0 text-[var(--hui-color-foreground-base-secondary)] opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100"
+                    className="size-4 shrink-0 text-[var(--hui-color-foreground-base-secondary)] opacity-60 group-hover:opacity-100 group-focus-visible:opacity-100"
                   />
                   <span className="sr-only">, rename</span>
                 </button>
@@ -1047,24 +1244,63 @@ export function DataRecordDetail({
                 <StageIcon stage={doc.stage} />
                 {doc.stage}
               </span>
-              <span aria-hidden="true">·</span>
-              <span>{doc.kindName ?? doc.kind}</span>
+              <span aria-hidden="true" className="max-sm:hidden">
+                ·
+              </span>
+              <span className="max-sm:hidden">{doc.kindName ?? doc.kind}</span>
               <span aria-hidden="true">·</span>
               <span className="tabular-nums">
-                {doc.pages} pages, version {doc.version}
+                {doc.pages} pages · v{doc.version}
               </span>
               {savingFor("title")}
             </p>
           </div>
         </div>
-        <div className="flex items-center gap-1.5">
+        <div className="flex max-w-full flex-wrap items-center gap-2">
+          {excerpts.size > 0 && (
+            <Dialog>
+              <DialogTrigger render={<Button variant="outline" className="max-sm:px-3" />}>
+                <FileSearch aria-hidden="true" />
+                Excerpts
+              </DialogTrigger>
+              <DialogPopup className={cn(TOKENS, "sm:max-w-[34rem]")}>
+                <DialogHeader>
+                  <DialogTitle>Review excerpts</DialogTitle>
+                  <DialogDescription>Latest wording of the clauses in this thread.</DialogDescription>
+                </DialogHeader>
+                <div className="bg-[var(--wash)] p-4 sm:p-7">
+                  <div className="rounded-[6px] bg-[var(--face)] p-5 shadow-[var(--card)] sm:p-8">
+                    <div className="mb-6 flex items-center gap-3 border-b border-[var(--rule)] pb-5">
+                      <DocMark kind={doc.kind} />
+                      <div className="min-w-0">
+                        <p className="truncate text-base font-semibold">{doc.title}</p>
+                        <p className={SECONDARY}>
+                          {doc.kindName ?? doc.kind} · v{doc.version}
+                        </p>
+                      </div>
+                    </div>
+                    {[...excerpts.values()]
+                      .sort((a, b) => a.clause.localeCompare(b.clause, "en", { numeric: true }))
+                      .map((quote) => (
+                        <div
+                          key={quote.clause}
+                          className="mt-5 [&_blockquote]:text-base [&_blockquote]:leading-relaxed [&_figure]:bg-transparent [&_figure]:p-0"
+                        >
+                          <Quote quote={quote} />
+                        </div>
+                      ))}
+                  </div>
+                </div>
+              </DialogPopup>
+            </Dialog>
+          )}
           {myTurn ? (
-            <Button onClick={approve}>
+            <Button variant="accent" onClick={approve}>
               <CheckIcon aria-hidden="true" />
               Approve
             </Button>
           ) : waiting ? (
-            <Button onClick={remind} disabled={reminded} className="max-sm:px-3">
+            <Button variant="accent" onClick={remind} disabled={reminded} className="max-sm:px-3">
               {reminded ? <CheckIcon aria-hidden="true" /> : <BellIcon aria-hidden="true" />}
               {reminded ? `Reminded ${first(waiting.name)}` : `Remind ${first(waiting.name)}`}
             </Button>
@@ -1072,49 +1308,80 @@ export function DataRecordDetail({
         </div>
       </header>
 
-      {/* The hero: the approval journey, with what it means in one sentence above it. */}
-      <section aria-label="Approval path" className="mt-9 sm:mt-11">
-        <p className="text-[15px] leading-6 font-medium tracking-[-0.01em]">{lede}</p>
-        <div className="mt-6">
+      <section aria-label="Approval path" className={cn(PANEL, "mt-6 px-4 py-4 sm:px-7 sm:pt-5 sm:pb-8")}>
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--line)] pb-3 sm:pb-4">
+          <h3 data-slot="section-title" className="text-[15px] leading-6 font-medium tracking-[-0.01em]">
+            {lede}
+          </h3>
+          {doc.approvals.length > 0 && (
+            <div className={cn(SECONDARY, "flex items-center gap-2")}>
+              <div aria-hidden="true" className="flex gap-1">
+                {doc.approvals.map((person) => (
+                  <span
+                    key={person.name}
+                    className={cn(
+                      "h-1.5 w-5 rounded-full",
+                      person.state === "approved"
+                        ? "bg-emerald-500"
+                        : person.state === "waiting"
+                          ? "bg-[var(--hui-color-background-accent-emphasis)]"
+                          : "bg-[var(--line)]"
+                    )}
+                  />
+                ))}
+              </div>
+              {approved} of {doc.approvals.length} approved
+            </div>
+          )}
+        </div>
+        <div className="mt-4 sm:mt-7">
           <Journey doc={doc} today={today} me={me} colors={colors} />
         </div>
       </section>
 
-      <div className="mt-12 grid grid-cols-1 gap-x-14 gap-y-10 lg:grid-cols-[minmax(0,1fr)_300px]">
+      <div className="mt-6 grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,1fr)_310px] lg:gap-7">
         <Tabs value={tab} onValueChange={(value) => setTab(String(value))} className="min-w-0">
-          <TabsList
-            aria-label="Thread"
-            className="w-auto gap-0.5 rounded-none bg-transparent p-0 shadow-none"
-            indicatorClassName="rounded-[8px] bg-[var(--tab)] shadow-[var(--card)]"
-          >
-            <TabsTab value="activity" className="h-8 flex-none gap-1.5 rounded-[8px] px-2.5 text-[13px] leading-5">
-              Activity
-              <span className="font-normal tabular-nums text-[var(--hui-color-foreground-base-secondary)]">{events.length}</span>
-            </TabsTab>
-            <TabsTab value="comments" className="h-8 flex-none gap-1.5 rounded-[8px] px-2.5 text-[13px] leading-5">
-              Comments
-              <span className="font-normal tabular-nums text-[var(--hui-color-foreground-base-secondary)]">{comments.length}</span>
-            </TabsTab>
-          </TabsList>
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <TabsList
+              aria-label="Thread"
+              className="w-auto gap-0.5 bg-[var(--neutral)] p-1"
+              indicatorClassName="rounded-[8px] bg-[var(--tab)] shadow-[var(--card)]"
+            >
+              <TabsTab
+                value="activity"
+                className="h-8 flex-none gap-1.5 rounded-[8px] px-2.5 text-[13px] leading-5"
+              >
+                Activity
+                <span className="font-normal tabular-nums text-[var(--hui-color-foreground-base-secondary)]">
+                  {events.length}
+                </span>
+              </TabsTab>
+              <TabsTab
+                value="comments"
+                className="h-8 flex-none gap-1.5 rounded-[8px] px-2.5 text-[13px] leading-5"
+              >
+                Comments
+                <span className="font-normal tabular-nums text-[var(--hui-color-foreground-base-secondary)]">
+                  {comments.length}
+                </span>
+              </TabsTab>
+            </TabsList>
+            <Button
+              size="sm"
+              variant="ghost"
+              onClick={() => setNewestFirst(!newestFirst)}
+              aria-label={newestFirst ? "Newest first, show oldest first" : "Oldest first, show newest first"}
+            >
+              {newestFirst ? <ArrowDownIcon aria-hidden="true" /> : <ArrowUpIcon aria-hidden="true" />}
+              {newestFirst ? "Newest" : "Oldest"}
+            </Button>
+          </div>
           {["activity", "comments"].map((value) => (
-            <TabsPanel key={value} value={value} tabIndex={-1} className="mt-5 focus-visible:[outline:none]">
+            <TabsPanel key={value} value={value} tabIndex={-1} className="mt-1 focus-visible:[outline:none]">
               {value === tab && (
                 <div className="relative">
-                  {/* The rail that ties the thread together. */}
-                  <span aria-hidden="true" className="absolute start-[13.5px] top-3 bottom-16 w-px bg-[var(--rule)]" />
-                  {byDay.map((group) => (
-                    <div key={group.day} className="relative pb-4">
-                      <h3
-                        data-slot="thread-day"
-                        className="relative ms-10 py-1.5 text-[13px] leading-[18px] font-medium text-[var(--hui-color-foreground-base-secondary)]"
-                      >
-                        {dayName(group.day)}
-                      </h3>
-                      <ol>{group.events.map(renderEvent)}</ol>
-                    </div>
-                  ))}
                   <form
-                    className="relative mt-1 flex gap-3"
+                    className="relative mb-4 flex gap-3"
                     onSubmit={(event) => {
                       event.preventDefault()
                       post()
@@ -1124,7 +1391,11 @@ export function DataRecordDetail({
                     <div className="min-w-0 flex-1 rounded-[14px] bg-[var(--face)] shadow-[var(--card)] has-[textarea:focus-visible]:[outline:var(--hui-focus-ring)]">
                       <Textarea
                         aria-label="Comment"
-                        placeholder={waiting && !myTurn ? `Reply, or ask ${first(waiting.name)} something` : "Write a comment"}
+                        placeholder={
+                          waiting && !myTurn
+                            ? `Reply, or ask ${first(waiting.name)} something`
+                            : "Write a comment"
+                        }
                         value={draft}
                         onChange={(event) => setDraft(event.target.value)}
                         onKeyDown={(event) => {
@@ -1136,13 +1407,35 @@ export function DataRecordDetail({
                         className="min-h-12 resize-none border-0 bg-transparent px-3.5 pt-3 text-sm shadow-none outline-none focus-visible:[outline:none] [&_textarea]:outline-none"
                       />
                       <div className="flex items-center justify-between gap-3 px-3 pb-2.5">
-                        <span className={cn(SECONDARY, "max-sm:hidden")}>⌘ Enter to send</span>
-                        <Button type="submit" variant="secondary" size="sm" disabled={!draft.trim()} className="ms-auto">
+                        <span className={cn(SECONDARY, "max-sm:hidden")}>Ctrl / ⌘ + Enter to send</span>
+                        <Button
+                          type="submit"
+                          variant="accent"
+                          size="sm"
+                          disabled={!draft.trim()}
+                          className="ms-auto"
+                        >
                           Comment
                         </Button>
                       </div>
                     </div>
                   </form>
+                  {/* The rail that ties the thread together. */}
+                  <span
+                    aria-hidden="true"
+                    className="absolute start-[13.5px] top-32 bottom-10 w-px bg-[var(--line)]"
+                  />
+                  {byDay.map((group) => (
+                    <div key={group.day} className="relative pb-4">
+                      <h3
+                        data-slot="thread-day"
+                        className="relative ms-10 py-1.5 text-[13px] leading-[18px] font-medium text-[var(--hui-color-foreground-base-secondary)]"
+                      >
+                        {dayName(group.day)}
+                      </h3>
+                      <ol>{group.events.map(renderEvent)}</ol>
+                    </div>
+                  ))}
                 </div>
               )}
             </TabsPanel>
@@ -1150,12 +1443,30 @@ export function DataRecordDetail({
         </Tabs>
 
         {/* Properties, edited where they stand. */}
-        <aside ref={panel} aria-label="Properties" className="max-lg:order-first lg:sticky lg:top-6 lg:self-start">
-          <div className="rounded-[18px] bg-[var(--wash)] p-5">
-            <h3 data-slot="panel-title" className="text-[13px] leading-5 font-medium">
-              Properties
+        <aside
+          ref={panel}
+          aria-label="Properties"
+          className="max-lg:order-first lg:sticky lg:top-6 lg:self-start"
+        >
+          <div className={cn(PANEL, "p-4 lg:p-5")}>
+            <h3 data-slot="panel-title" className="text-[15px] leading-5 font-medium">
+              <span className="max-lg:hidden">Properties</span>
+              <button
+                type="button"
+                aria-expanded={properties}
+                onClick={() => setProperties(!properties)}
+                className="flex w-full cursor-pointer items-center justify-between rounded-sm focus-visible:[outline:var(--hui-focus-ring)] lg:hidden"
+              >
+                Properties
+                <ChevronDownIcon className={cn("size-4", properties && "rotate-180")} aria-hidden="true" />
+              </button>
             </h3>
-            <dl className="mt-4 flex flex-col divide-y divide-[var(--rule)] [&>div]:border-[var(--rule)]">
+            <dl
+              className={cn(
+                "mt-4 flex flex-col divide-y divide-[var(--rule)] [&>div]:border-[var(--rule)]",
+                !properties && "max-lg:hidden"
+              )}
+            >
               {row(
                 "Owner",
                 "owner",
@@ -1163,12 +1474,18 @@ export function DataRecordDetail({
                   <DropdownMenuTrigger className={VALUE} aria-label={`Owner, ${doc.owner}. Change`}>
                     <Face name={doc.owner} colors={colors} size="2" />
                     <span className="truncate">{doc.owner}</span>
-                    <ChevronDownIcon aria-hidden="true" className="ms-auto size-3.5 text-[var(--hui-color-foreground-base-secondary)]" />
+                    <ChevronDownIcon
+                      aria-hidden="true"
+                      className="ms-auto size-3.5 text-[var(--hui-color-foreground-base-secondary)]"
+                    />
                   </DropdownMenuTrigger>
                   <DropdownMenuContent align="start" className={cn(TOKENS, "min-w-56")}>
                     <DropdownMenuGroup>
                       <DropdownMenuLabel>Owner</DropdownMenuLabel>
-                      <DropdownMenuRadioGroup value={doc.owner} onValueChange={(value) => setOwner(String(value))}>
+                      <DropdownMenuRadioGroup
+                        value={doc.owner}
+                        onValueChange={(value) => setOwner(String(value))}
+                      >
                         {people.map((person) => (
                           <DropdownMenuRadioItem key={person.name} value={person.name}>
                             <Face name={person.name} colors={colors} size="2" />
@@ -1212,7 +1529,7 @@ export function DataRecordDetail({
                           ) : (
                             <span className="flex items-center opacity-0 group-hover/approver:opacity-100 focus-within:opacity-100 pointer-coarse:opacity-100 motion-safe:transition-opacity">
                               <Button
-                                variant="link"
+                                variant="ghost"
                                 size="icon-sm"
                                 data-move="up"
                                 aria-label={`Move ${approval.name} earlier`}
@@ -1223,7 +1540,7 @@ export function DataRecordDetail({
                                 <ArrowUpIcon aria-hidden="true" />
                               </Button>
                               <Button
-                                variant="link"
+                                variant="ghost"
                                 size="icon-sm"
                                 data-move="down"
                                 aria-label={`Move ${approval.name} later`}
@@ -1234,7 +1551,7 @@ export function DataRecordDetail({
                                 <ArrowDownIcon aria-hidden="true" />
                               </Button>
                               <Button
-                                variant="link"
+                                variant="ghost"
                                 size="icon-sm"
                                 aria-label={`Remove ${approval.name}`}
                                 onClick={() => removeApprover(approval.name)}
@@ -1253,7 +1570,7 @@ export function DataRecordDetail({
                       <DropdownMenuTrigger
                         render={
                           <Button
-                            variant="link"
+                            variant="ghost"
                             size="sm"
                             className="-ms-2 mt-1 gap-1.5 px-2 text-[13px] font-normal text-[var(--hui-color-foreground-base-secondary)] [&_svg]:size-3.5"
                           />
@@ -1269,7 +1586,9 @@ export function DataRecordDetail({
                             <DropdownMenuItem key={person.name} onClick={() => addApprover(person.name)}>
                               <Face name={person.name} colors={colors} size="2" />
                               {person.name}
-                              {person.name === me && <span className="text-[var(--hui-color-foreground-base-secondary)]">(you)</span>}
+                              {person.name === me && (
+                                <span className="text-[var(--hui-color-foreground-base-secondary)]">(you)</span>
+                              )}
                             </DropdownMenuItem>
                           ))}
                         </DropdownMenuGroup>
@@ -1290,9 +1609,16 @@ export function DataRecordDetail({
                         left < 0 ? "text-[var(--caution)]" : "text-[var(--hui-color-foreground-base-secondary)]"
                       )}
                     >
-                      {left < 0 ? `${span(-left)} late` : left === 0 ? "today" : `in ${span(left).toLowerCase()}`}
+                      {left < 0
+                        ? `${span(-left)} late`
+                        : left === 0
+                          ? "today"
+                          : `in ${span(left).toLowerCase()}`}
                     </span>
-                    <ChevronDownIcon aria-hidden="true" className="ms-auto size-3.5 text-[var(--hui-color-foreground-base-secondary)]" />
+                    <ChevronDownIcon
+                      aria-hidden="true"
+                      className="ms-auto size-3.5 text-[var(--hui-color-foreground-base-secondary)]"
+                    />
                   </PopoverTrigger>
                   <PopoverPopup align="start" aria-label="Due date" className="w-auto p-1">
                     <Calendar
@@ -1367,10 +1693,15 @@ export function DataRecordDetail({
                 </ul>
               )}
               <div className="flex flex-col gap-1 py-3.5 last:pb-0">
-                <dt className="text-[13px] leading-4 text-[var(--hui-color-foreground-base-secondary)]">Drafted</dt>
+                <dt className="text-[13px] leading-4 text-[var(--hui-color-foreground-base-secondary)]">
+                  Drafted
+                </dt>
                 <dd className="m-0 text-sm leading-5">
                   {dayDate(doc.created)}
-                  <span className="text-[var(--hui-color-foreground-base-secondary)]"> · {doc.pages} pages</span>
+                  <span className="text-[var(--hui-color-foreground-base-secondary)]">
+                    {" "}
+                    · {doc.pages} pages
+                  </span>
                 </dd>
               </div>
             </dl>
@@ -1385,4 +1716,13 @@ export function DataRecordDetail({
   )
 }
 
-export type { DataRecordDetailProps, RecordDocument, RecordEvent, Approval, ApprovalState, ClauseQuote, Person, RecordStage }
+export type {
+  DataRecordDetailProps,
+  RecordDocument,
+  RecordEvent,
+  Approval,
+  ApprovalState,
+  ClauseQuote,
+  Person,
+  RecordStage,
+}

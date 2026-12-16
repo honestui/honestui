@@ -1,6 +1,7 @@
 "use client"
 
 import * as React from "react"
+import { ArrowRight, Check, Mail, MapPin, Phone, Send } from "honestui/icons"
 
 import { cn } from "@/lib/utils"
 import {
@@ -8,18 +9,11 @@ import {
   type FormStatus,
   type MarketingField,
 } from "@/registry/default/marketing/foundation/marketing-form"
-import {
-  MarketingContainer,
-  MarketingSection,
-} from "@/registry/default/marketing/foundation/section"
+import { MarketingContainer, MarketingSection } from "@/registry/default/marketing/foundation/section"
 import { SectionHeading } from "@/registry/default/marketing/foundation/section-heading"
-import type { MarketingLink } from "@/registry/default/marketing/foundation/types"
-import {
-  CAST,
-  SceneAvatar,
-  SceneStatus,
-  type CastMember,
-} from "@/registry/default/marketing/scenes/parts"
+import type { MarketingLink, MarketingPerson } from "@/registry/default/marketing/foundation/types"
+import { Portrait } from "@/registry/default/marketing/foundation/person"
+import { CAST, type CastMember } from "@/registry/default/marketing/scenes/parts"
 
 interface ContactDetail {
   label: string
@@ -27,13 +21,13 @@ interface ContactDetail {
   value: MarketingLink | string[]
 }
 
-interface ContactPerson {
-  who: CastMember
+type ContactPerson = ({ who: CastMember; person?: never } | { person: MarketingPerson; who?: never }) & {
   /** What they answer, in a few words. */
   answers: string
   /** The `topic` option that goes to them. */
   topic?: string
 }
+const profile = (contact: ContactPerson): MarketingPerson => contact.person ?? CAST[contact.who]
 
 interface ContactSplitFormProps {
   title?: React.ReactNode
@@ -61,15 +55,15 @@ const DEFAULT_DETAILS: ContactDetail[] = [
   { label: "Office", value: ["Hornsgatan 48", "118 21 Stockholm"] },
 ]
 
-const DEFAULT_PEOPLE: ContactPerson[] = [
-  { who: "priya", answers: "How to use Recto", topic: "Using Recto" },
+export const CONTACTS: ContactPerson[] = [
+  { person: { name: "Lena Hoff" }, answers: "Getting started", topic: "Using Recto" },
   { who: "tomas", answers: "Plans and invoices", topic: "Billing" },
-  { who: "ines", answers: "Security, data, contracts", topic: "Security and data" },
-  { who: "mara", answers: "Ideas for the product", topic: "An idea for Recto" },
-  { who: "jonas", answers: "Everything else", topic: "Something else" },
+  { person: { name: "Yuki Arai" }, answers: "Security and data", topic: "Security and data" },
+  { person: { name: "Marcus Bell" }, answers: "Documents and imports", topic: "Documents" },
+  { who: "mara", answers: "Ideas and other questions", topic: "Something else" },
 ]
 
-const DEFAULT_FIELDS: MarketingField[] = [
+export const CONTACT_FIELDS: MarketingField[] = [
   { name: "name", label: "Name", autoComplete: "name", required: true, half: true },
   {
     name: "email",
@@ -83,7 +77,8 @@ const DEFAULT_FIELDS: MarketingField[] = [
     name: "topic",
     label: "What is it about?",
     type: "select",
-    options: ["Using Recto", "Billing", "Security and data", "An idea for Recto", "Something else"],
+    options: CONTACTS.flatMap((contact) => (contact.topic ? [contact.topic] : [])),
+    placeholder: "Choose a topic",
     required: true,
   },
   {
@@ -91,35 +86,19 @@ const DEFAULT_FIELDS: MarketingField[] = [
     label: "Message",
     type: "textarea",
     required: true,
-    rows: 5,
+    rows: 6,
+    placeholder: "How can we help?",
   },
 ]
 
-const DEFAULT_NOTE = "We reply within one working day."
-
-const DEFAULT_SUCCESS = {
-  title: "Thanks, we have it.",
-  description: "One of us will reply by email within one working day.",
-}
-
-/** Stands in for a real request, so every state can be seen in a preview. */
-const pretendToSend = () => new Promise<void>((resolve) => setTimeout(resolve, 900))
-
-const firstName = (who: CastMember) => CAST[who].name.split(" ")[0]
-
-/**
- * An introduction and the people who answer, beside a form that finishes
- * well. Choosing a topic shows who will read the message, and the line
- * beside the button names them.
- */
 export function ContactSplitForm({
-  title = "Write to a person.",
-  description = "Your message goes to the five of us who build Recto. We answer in English, Swedish and German.",
+  title = "Talk to the team.",
+  description = "Choose a topic or write to someone directly. We answer in English, Swedish and German.",
   details = DEFAULT_DETAILS,
-  people = DEFAULT_PEOPLE,
-  fields = DEFAULT_FIELDS,
+  people = CONTACTS,
+  fields = CONTACT_FIELDS,
   submitLabel = "Send message",
-  note = DEFAULT_NOTE,
+  note,
   success,
   onSubmit,
   initialStatus,
@@ -128,105 +107,125 @@ export function ContactSplitForm({
 }: ContactSplitFormProps) {
   const titleId = React.useId()
   const formRef = React.useRef<HTMLDivElement>(null)
-  const [topic, setTopic] = React.useState("")
+  const subject = fields.find((field) => field.name === "topic")
+  const first = subject?.defaultValue ?? ""
+  const [topic, setTopic] = React.useState(first)
   const [sent, setSent] = React.useState<{ message: string; time: string } | null>(null)
-
+  const [locked, setLocked] = React.useState(initialStatus === "success" || initialStatus === "submitting")
   const reader = people.find((person) => person.topic && person.topic === topic)
-
-  // "Send another" resets the form, and the topic with it.
-  React.useEffect(() => {
-    const host = formRef.current
-    if (!host) return
-    const clear = () => {
-      setTopic("")
-      setSent(null)
-    }
-    host.addEventListener("reset", clear, true)
-    return () => host.removeEventListener("reset", clear, true)
-  }, [])
-
-  // Choosing a person picks their topic in the form, as if chosen there.
+  const recipient = reader && profile(reader)
+  const recipientName = recipient?.name.split(" ")[0] ?? "the team"
+  const preview = !onSubmit
   const choose = (value: string) => {
-    const select = formRef.current?.querySelector<HTMLSelectElement>('select[name="topic"]')
-    if (!select || !Array.from(select.options).some((option) => option.value === value)) return
+    const root = formRef.current
+    if (!root || locked) return
+    if (subject?.type === "choice") {
+      const radio = Array.from(root.querySelectorAll<HTMLInputElement>('input[type=radio][name="topic"]')).find(
+        (item) => item.value === value
+      )
+      radio?.click()
+      return
+    }
+    const select = root.querySelector<HTMLSelectElement>('select[name="topic"]')
+    if (!select || select.disabled) return
     select.value = value
     select.dispatchEvent(new Event("change", { bubbles: true }))
   }
 
   const send = async (data: FormData) => {
-    await (onSubmit ?? pretendToSend)(data)
-    setSent({
-      message: String(data.get("message") ?? "").trim(),
-      time: new Date().toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }),
-    })
+    setLocked(true)
+    try {
+      if (onSubmit) await onSubmit(data)
+      else await new Promise((resolve) => setTimeout(resolve, 900))
+      setSent({
+        message: String(data.get("message") ?? "").trim(),
+        time: new Date().toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }),
+      })
+    } catch (error) {
+      setLocked(false)
+      throw error
+    }
   }
-
-  const done: { title: string; description: React.ReactNode } =
-    success ??
-    (reader && sent
-      ? {
-          title: `${firstName(reader.who)} has it.`,
-          description: (
-            <>
-              {firstName(reader.who)} reads every message about {reader.answers.toLowerCase()},
-              and will reply by email within one working day.
-              <SentNote who={reader.who} message={sent.message} time={sent.time} />
-            </>
-          ),
-        }
-      : DEFAULT_SUCCESS)
+  const done = success ?? {
+    title: preview ? "Message preview" : recipient ? `Sent to ${recipient.name}.` : "Thanks, we have it.",
+    description: (
+      <>
+        {preview
+          ? "Your message stayed on this page. Nothing was sent."
+          : "We’ll reply by email within one working day."}
+        {sent?.message && (
+          <span className="mt-6 block rounded-2xl border border-(--mkt-line) bg-(--mkt-frame) p-4 text-base">
+            <span className="flex flex-wrap items-center gap-2.5 text-sm">
+              {recipient && <Portrait person={recipient} size="sm" />}
+              <span className="font-medium text-(--mkt-ink)">To {recipient?.name ?? "the team"}</span>
+              <span className="ms-auto tabular-nums">{sent.time}</span>
+            </span>
+            <span className="mt-3 line-clamp-4 whitespace-pre-wrap text-(--mkt-ink)">{sent.message}</span>
+          </span>
+        )}
+      </>
+    ),
+  }
 
   return (
     <MarketingSection aria-labelledby={titleId} id={id} className={className}>
       <MarketingContainer>
-        <div className="grid gap-x-(--mkt-column-gap) gap-y-11 lg:grid-cols-12">
-          <div className="lg:col-span-5 lg:pe-8">
+        <div className="mx-auto grid max-w-[40rem] min-w-0 gap-y-7 lg:max-w-none lg:grid-cols-[minmax(0,0.84fr)_minmax(0,1.16fr)] lg:gap-x-[clamp(3rem,7vw,6.5rem)] lg:gap-y-12">
+          <div className="lg:pt-4">
             <SectionHeading titleId={titleId} title={title} description={description} />
-
             {people.length > 0 && (
               <ul
                 aria-label="Who reads the messages"
-                className="m-0 mt-10 flex list-none flex-wrap gap-2 p-0 lg:mt-12 lg:-ms-3 lg:grid lg:gap-0.5"
+                className="m-0 mt-6 flex list-none flex-wrap gap-2.5 p-0 sm:mt-9 lg:grid lg:gap-1"
               >
-                {people.map((person) => {
-                  const chosen = reader?.who === person.who
+                {people.map((contact) => {
+                  const person = profile(contact)
+                  const chosen = contact === reader
+                  const canSelect =
+                    (subject?.type === "choice" || subject?.type === "select") &&
+                    contact.topic &&
+                    subject.options?.includes(contact.topic)
                   return (
-                    <li key={person.who}>
+                    <li key={person.name}>
                       <button
                         type="button"
-                        aria-pressed={chosen}
-                        aria-label={`${CAST[person.who].name}, ${person.answers}`}
-                        disabled={!person.topic || Boolean(sent)}
-                        onClick={() => person.topic && choose(person.topic)}
+                        aria-label={`${person.name}, ${contact.answers}`}
+                        aria-pressed={canSelect ? chosen : undefined}
+                        disabled={!canSelect || locked}
+                        title={`${person.name} · ${contact.answers}`}
+                        onClick={() => contact.topic && choose(contact.topic)}
                         className={cn(
-                          "flex min-h-12 cursor-pointer items-center gap-3.5 rounded-(--mkt-radius-control) border-0 bg-transparent p-1 text-start outline-offset-2 focus-visible:[outline:var(--hui-focus-ring)] disabled:cursor-default lg:w-full lg:px-3 lg:py-2 motion-safe:transition-[background-color,opacity] motion-safe:duration-200 motion-safe:ease-(--mkt-ease)",
-                          chosen ? "bg-(--mkt-wash)" : "enabled:hover:bg-(--mkt-wash)",
-                          reader && !chosen && "opacity-40 enabled:hover:opacity-100"
+                          "group/person flex min-h-12 w-full items-center gap-3.5 rounded-full text-start outline-offset-2 focus-visible:[outline:var(--hui-focus-ring)] enabled:cursor-pointer motion-safe:transition-colors lg:rounded-[18px] lg:px-3 lg:py-2.5",
+                          chosen ? "bg-(--mkt-accent-wash)" : "enabled:hover:bg-(--mkt-wash)"
                         )}
                       >
-                        <SceneAvatar
-                          aria-hidden="true"
-                          who={person.who}
+                        <Portrait
+                          person={person}
                           className={cn(
-                            "size-11 text-[0.8125rem] lg:size-10",
-                            chosen && "shadow-[0_0_0_2px_var(--mkt-paper),0_0_0_3.5px_var(--mkt-accent)]"
+                            "size-11",
+                            chosen && "ring-2 ring-(--mkt-accent) ring-offset-2 ring-offset-(--mkt-paper)"
                           )}
                         />
                         <span aria-hidden="true" className="hidden min-w-0 flex-1 lg:block">
-                          <span className="block truncate text-[1rem] leading-6 tracking-[-0.011em] text-(--mkt-ink) [font-weight:500]">
-                            {CAST[person.who].name}
-                          </span>
-                          <span className="block truncate text-[0.9375rem] leading-6 text-(--mkt-ink-soft)">
-                            {person.answers}
+                          <span className="block font-medium tracking-[-0.012em]">{person.name}</span>
+                          <span className="block text-[0.9375rem] leading-6 text-(--mkt-ink-soft)">
+                            {contact.answers}
                           </span>
                         </span>
-                        {chosen && (
-                          <SceneStatus
-                            status={sent ? "approved" : "waiting"}
-                            label={sent ? "Has it" : "Reads it"}
-                            className="mkt-swap hidden text-[0.875rem] lg:inline-flex"
-                          />
-                        )}
+                        {canSelect &&
+                          (chosen ? (
+                            <Check
+                              aria-hidden="true"
+                              className="me-2 hidden size-5 text-(--mkt-accent-ink) lg:block"
+                              strokeWidth={2}
+                            />
+                          ) : (
+                            <ArrowRight
+                              aria-hidden="true"
+                              className="me-2 hidden size-4 text-(--mkt-ink-soft) opacity-0 motion-safe:transition-opacity group-hover/person:opacity-100 group-focus-visible/person:opacity-100 lg:block"
+                              strokeWidth={1.75}
+                            />
+                          ))}
                       </button>
                     </li>
                   )
@@ -237,130 +236,109 @@ export function ContactSplitForm({
 
           <div
             ref={formRef}
-            className="lg:col-span-7"
             onChange={(event) => {
-              const target = event.target as EventTarget as HTMLSelectElement
-              if (target.name === "topic") setTopic(target.value)
+              const input = event.target as HTMLInputElement
+              if (input.name === "topic") setTopic(input.value)
             }}
+            className="relative self-start overflow-hidden rounded-[24px] border border-(--mkt-line) bg-(--mkt-frame) shadow-[0_2px_3px_#0a245505,0_15px_40px_-20px_#0a245519] [--hui-control-height-lg:2.875rem]"
           >
-            <div className="rounded-(--mkt-radius-panel) border border-(--mkt-line) bg-(--mkt-frame) p-5 [--hui-control-height-lg:3rem] sm:p-9 lg:p-12">
+            <div
+              aria-hidden="true"
+              className="h-1.5 bg-[repeating-linear-gradient(-50deg,#2c5bed_0px_15px,transparent_15px_32px,#ed5334_32px_47px,transparent_47px_64px)]"
+            />
+            <div className="p-4 pt-5 sm:p-8 xl:p-10">
               {people.length > 0 && (
-                <AddressLine people={people} reader={reader} sent={Boolean(sent)} />
+                <div className="mb-6 flex min-h-11 items-center gap-3 border-b border-(--mkt-line) pb-5 sm:mb-8 sm:gap-4 sm:pb-7">
+                  <span
+                    aria-hidden="true"
+                    className="grid size-11 shrink-0 place-items-center rounded-full bg-(--mkt-accent-wash) text-(--mkt-accent-ink)"
+                  >
+                    <Send className="size-5" strokeWidth={1.75} />
+                  </span>
+                  <div className="min-w-0 flex-1" aria-live="polite">
+                    <p
+                      key={recipientName}
+                      className="mkt-swap m-0 text-[1.125rem] leading-6 font-medium tracking-[-0.02em] text-pretty sm:text-xl"
+                    >
+                      {recipient ? `To ${recipient.name}` : "New message"}
+                    </p>
+                    <p className="mkt-meta mt-0.5 text-pretty">
+                      {reader?.answers ?? "Choose who reads your message."}
+                    </p>
+                  </div>
+                  {recipient && (
+                    <Portrait key={recipient.name} person={recipient} className="mkt-swap size-9 sm:size-11" />
+                  )}
+                </div>
               )}
               <MarketingForm
                 fields={fields}
                 submitLabel={submitLabel}
                 note={
-                  reader && note === DEFAULT_NOTE ? (
-                    <>
-                      <span className="text-(--mkt-ink)">{firstName(reader.who)}</span> replies
-                      within one working day.
-                    </>
-                  ) : (
-                    note
-                  )
+                  note ??
+                  (preview
+                    ? "Preview only. Your message stays here."
+                    : `${recipient ? recipientName + " replies" : "We reply"} within one working day.`)
                 }
                 success={done}
                 onSubmit={send}
+                onReset={() => {
+                  setTopic(first)
+                  setSent(null)
+                  setLocked(false)
+                }}
                 initialStatus={initialStatus}
                 className="[&_form]:gap-y-6"
               />
             </div>
           </div>
 
-          <dl className="m-0 grid grid-cols-2 gap-x-8 gap-y-6 sm:grid-cols-[repeat(3,auto)] sm:justify-start sm:gap-x-14 lg:col-span-12 lg:-mt-2 lg:border-t lg:border-(--mkt-line) lg:pt-8">
-            {details.map((detail) => (
-              <div key={detail.label} className="min-w-0 max-w-full">
-                <dt className="mkt-meta">{detail.label}</dt>
-                <dd className="m-0 mt-1.5 text-[1rem] leading-6 tracking-[-0.008em] text-(--mkt-ink) [overflow-wrap:anywhere]">
-                  {Array.isArray(detail.value) ? (
-                    detail.value.map((line) => (
-                      <span key={line} className="block">
-                        {line}
-                      </span>
-                    ))
-                  ) : (
-                    <a
-                      href={detail.value.href}
-                      className="mkt-link inline-block"
-                      data-underline=""
-                      data-touch=""
-                    >
-                      {detail.value.label}
-                    </a>
-                  )}
-                </dd>
-              </div>
-            ))}
-          </dl>
+          {details.length > 0 && (
+            <dl className="m-0 flex flex-wrap gap-x-14 gap-y-5 border-t border-(--mkt-line) pt-6 sm:justify-between sm:gap-6 lg:col-span-2 lg:justify-start lg:gap-x-24 lg:pt-9">
+              {details.map((detail) => {
+                const link = !Array.isArray(detail.value) ? detail.value : undefined
+                const Icon = link?.href.startsWith("mailto:")
+                  ? Mail
+                  : link?.href.startsWith("tel:")
+                    ? Phone
+                    : !link
+                      ? MapPin
+                      : ArrowRight
+                return (
+                  <div key={detail.label} className="min-w-0">
+                    <dt className="mkt-meta relative flex items-center gap-2">
+                      <Icon className="size-4 shrink-0" aria-hidden="true" strokeWidth={1.65} />
+                      {detail.label}
+                    </dt>
+                    <dd className="m-0 mt-1.5 text-base leading-snug [overflow-wrap:anywhere]">
+                      {Array.isArray(detail.value) ? (
+                        detail.value.map((line) => (
+                          <span key={line} className="block">
+                            {line}
+                          </span>
+                        ))
+                      ) : (
+                        <a
+                          className="mkt-link"
+                          data-underline=""
+                          data-touch=""
+                          href={detail.value.href}
+                          target={detail.value.external ? "_blank" : undefined}
+                          rel={detail.value.external ? "noopener noreferrer" : undefined}
+                        >
+                          {detail.value.label}
+                          {detail.value.external && <span className="sr-only"> (opens in a new tab)</span>}
+                        </a>
+                      )}
+                    </dd>
+                  </div>
+                )
+              })}
+            </dl>
+          )}
         </div>
       </MarketingContainer>
     </MarketingSection>
-  )
-}
-
-/**
- * The form's first line, like the To field of a letter: everyone who reads
- * the messages until a topic is chosen, then the one person it goes to.
- */
-function AddressLine({
-  people,
-  reader,
-  sent,
-}: {
-  people: ContactPerson[]
-  reader?: ContactPerson
-  sent: boolean
-}) {
-  return (
-    <div className="mb-8 flex items-center gap-4 border-b border-(--mkt-line) pb-6 sm:mb-9">
-      <span className="w-8 shrink-0 text-[0.9375rem] leading-6 text-(--mkt-ink-soft)">To</span>
-      <p
-        aria-live="polite"
-        key={reader?.who ?? "everyone"}
-        className="mkt-swap m-0 flex h-9 min-w-0 flex-1 items-center gap-3 text-[1.0625rem] leading-6 tracking-[-0.012em] text-(--mkt-ink)"
-      >
-        {reader ? (
-          <>
-            <SceneAvatar aria-hidden="true" who={reader.who} className="size-9 text-[0.75rem]" />
-            <span className="min-w-0 truncate">
-              <span className="[font-weight:500]">{CAST[reader.who].name}</span>
-              <span className="text-(--mkt-ink-soft)">
-                {" "}
-                · {sent ? "has your message" : reader.answers}
-              </span>
-            </span>
-          </>
-        ) : (
-          <>
-            <span className="min-w-0 text-(--mkt-ink-soft)">
-              <span className="text-(--mkt-ink)">All {people.length} of us</span>
-              <span className="hidden sm:inline"> until you choose a topic</span>
-            </span>
-          </>
-        )}
-      </p>
-    </div>
-  )
-}
-
-/** The message as it arrived: who it went to, when, and its first lines. */
-function SentNote({ who, message, time }: { who: CastMember; message: string; time: string }) {
-  return (
-    <span className="mt-7 block rounded-(--mkt-radius-control) bg-[color-mix(in_oklch,var(--mkt-ink)_4.5%,transparent)] p-4 text-[0.9375rem] leading-6 tracking-[-0.008em] sm:p-5">
-      <span className="flex items-center gap-2.5 text-[0.875rem] leading-5">
-        <SceneAvatar aria-hidden="true" who={who} />
-        <span className="min-w-0 flex-1 truncate text-(--mkt-ink)">
-          To {CAST[who].name}
-          <span className="text-(--mkt-ink-soft)"> · {CAST[who].team}</span>
-        </span>
-        <span className="shrink-0 text-(--mkt-ink-soft) tabular-nums">{time}</span>
-      </span>
-      <span className="mt-3 line-clamp-3 block text-(--mkt-ink)">{message}</span>
-      <span className="mt-3 flex items-center gap-1.5 text-[0.8125rem] leading-5 text-(--mkt-ink-soft)">
-        <SceneStatus status="approved" label="Delivered" />
-      </span>
-    </span>
   )
 }
 

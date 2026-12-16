@@ -3,6 +3,9 @@
 import * as React from "react"
 import {
   Archive as ArchiveIcon,
+  ArrowUpDown,
+  CalendarDays,
+  ListFilter,
   ArrowDown as ArrowDownIcon,
   ArrowUp as ArrowUpIcon,
   Bell as BellIcon,
@@ -16,9 +19,27 @@ import {
   X as XIcon,
 } from "honestui/icons"
 
+import { BlockPortrait } from "@/registry/default/blocks/components/block-portrait"
+import { DocMark } from "@/registry/default/blocks/components/document-mark"
+import {
+  PAGE,
+  PAGE_TITLE,
+  WorkspaceBar,
+  type PageNavigation,
+} from "@/registry/default/blocks/components/saas-page"
 import { cn } from "@/lib/utils"
 import { Avatar, AvatarFallback } from "@/registry/default/ui/avatar"
 import { Button } from "@/registry/default/ui/button"
+import {
+  Dialog,
+  DialogClose,
+  DialogDescription,
+  DialogHeader,
+  DialogPopup,
+  DialogTitle,
+  DialogTrigger,
+} from "@/registry/default/ui/dialog"
+import { Input } from "@/registry/default/ui/input"
 import { Checkbox } from "@/registry/default/ui/checkbox"
 import {
   DropdownMenu,
@@ -34,19 +55,8 @@ import {
   DropdownMenuSubTrigger,
   DropdownMenuTrigger,
 } from "@/registry/default/ui/dropdown-menu"
-import {
-  InputGroup,
-  InputGroupAddon,
-  InputGroupInput,
-} from "@/registry/default/ui/input-group"
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/registry/default/ui/table"
+import { InputGroup, InputGroupAddon, InputGroupInput } from "@/registry/default/ui/input-group"
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/registry/default/ui/table"
 import { Tabs, TabsList, TabsPanel, TabsTab } from "@/registry/default/ui/tabs"
 
 /* --------------------------------------------------------------- Types */
@@ -84,7 +94,18 @@ interface DocumentRow {
   reminded?: boolean
 }
 
-type AvatarColor = "neutral" | "indigo" | "orange" | "mint" | "sky" | "cyan" | "iris" | "purple" | "pink" | "gold" | "grass"
+type AvatarColor =
+  | "neutral"
+  | "indigo"
+  | "orange"
+  | "mint"
+  | "sky"
+  | "cyan"
+  | "iris"
+  | "purple"
+  | "pink"
+  | "gold"
+  | "grass"
 
 interface Person {
   name: string
@@ -104,9 +125,12 @@ interface DataDocumentsTableProps {
   today?: string
   /** Stages folded shut on first load. */
   defaultCollapsed?: Stage[]
+  /** Optional detail URLs, keyed by document id. */
+  documentLinks?: Record<string, string>
   onNewDocument?: () => void
   /** Called after any change to the rows (bulk action, row action or undo), with the new rows. */
   onDocumentsChange?: (documents: DocumentRow[]) => void
+  navigation?: PageNavigation
   className?: string
 }
 
@@ -445,7 +469,9 @@ function statusLine(doc: DocumentRow, today: string, me: string) {
     case "Changes requested": {
       if (doc.note) return doc.note
       const asker = doc.approvals.find((approval) => approval.state === "changes")
-      return asker ? `${who(asker.name).replace(/^you$/, "You")} asked for changes ${since(asker.since, today).replace("since ", "on ")}` : "Changes requested"
+      return asker
+        ? `${who(asker.name).replace(/^you$/, "You")} asked for changes ${since(asker.since, today).replace("since ", "on ")}`
+        : "Changes requested"
     }
     case "In review": {
       const waiting = waitingOn(doc)
@@ -462,40 +488,6 @@ function statusLine(doc: DocumentRow, today: string, me: string) {
 
 /* -------------------------------------------------------------- Pieces */
 
-/** A small page with a folded corner and the document's type on it. */
-function DocMark({ kind, signed, className }: { kind: string; signed?: boolean; className?: string }) {
-  return (
-    <span aria-hidden="true" className={cn("relative block h-[34px] w-7 shrink-0", className)}>
-      <svg className="absolute inset-0 size-full" fill="none" viewBox="0 0 28 34">
-        <path
-          d="M4.25.75h14.5l6.5 6.5v22.5a3.5 3.5 0 0 1-3.5 3.5H4.25a3.5 3.5 0 0 1-3.5-3.5V4.25a3.5 3.5 0 0 1 3.5-3.5Z"
-          fill="var(--sheet)"
-          stroke="var(--sheet-edge)"
-          strokeWidth="0.75"
-        />
-        <path d="M18.75.75v4a2.5 2.5 0 0 0 2.5 2.5h4" stroke="var(--sheet-edge)" strokeWidth="0.75" />
-        {signed ? (
-          <path
-            d="M5.5 15.5c1.4-2.6 2.6-3.4 3-2.4.5 1.3-1.7 3.8-.9 4 .9.2 2.2-2.6 3.2-2.3.9.3.1 1.9 1 2 1 .1 2-1.5 3-1.3"
-            stroke="var(--hui-color-foreground-base-primary)"
-            strokeLinecap="round"
-            strokeWidth="1"
-          />
-        ) : (
-          <>
-            <rect fill="var(--sheet-line)" height="1.25" rx=".6" width="11" x="5.5" y="10" />
-            <rect fill="var(--sheet-line)" height="1.25" rx=".6" width="15" x="5.5" y="13.25" />
-            <rect fill="var(--sheet-line)" height="1.25" rx=".6" width="9" x="5.5" y="16.5" />
-          </>
-        )}
-      </svg>
-      <span className="absolute inset-x-0 bottom-[5px] text-center text-[10px] leading-none font-medium tracking-[-0.04em] text-[var(--hui-color-foreground-base-secondary)]">
-        {kind}
-      </span>
-    </span>
-  )
-}
-
 /** The stage as a small status glyph, filled further along the pipeline. */
 function StageIcon({ stage, className }: { stage: Stage; className?: string }) {
   const common = cn("size-3.5 shrink-0", className)
@@ -503,13 +495,26 @@ function StageIcon({ stage, className }: { stage: Stage; className?: string }) {
     case "Draft":
       return (
         <svg aria-hidden="true" className={common} fill="none" viewBox="0 0 14 14">
-          <circle cx="7" cy="7" r="5.75" stroke="var(--hui-color-foreground-base-secondary)" strokeDasharray="2.2 1.8" strokeWidth="1.5" />
+          <circle
+            cx="7"
+            cy="7"
+            r="5.75"
+            stroke="var(--hui-color-foreground-base-secondary)"
+            strokeDasharray="2.2 1.8"
+            strokeWidth="1.5"
+          />
         </svg>
       )
     case "In review":
       return (
         <svg aria-hidden="true" className={common} fill="none" viewBox="0 0 14 14">
-          <circle cx="7" cy="7" r="5.75" stroke="var(--hui-color-background-accent-emphasis)" strokeWidth="1.5" />
+          <circle
+            cx="7"
+            cy="7"
+            r="5.75"
+            stroke="var(--hui-color-background-accent-emphasis)"
+            strokeWidth="1.5"
+          />
           <path d="M7 3.5a3.5 3.5 0 0 1 0 7Z" fill="var(--hui-color-background-accent-emphasis)" />
         </svg>
       )
@@ -524,14 +529,26 @@ function StageIcon({ stage, className }: { stage: Stage; className?: string }) {
       return (
         <svg aria-hidden="true" className={common} fill="none" viewBox="0 0 14 14">
           <circle cx="7" cy="7" r="6.5" fill="var(--hui-color-background-success-emphasis)" />
-          <path d="m4.4 7.2 1.8 1.8 3.5-3.7" stroke="var(--hui-color-foreground-success-emphasis)" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.5" />
+          <path
+            d="m4.4 7.2 1.8 1.8 3.5-3.7"
+            stroke="var(--hui-color-foreground-success-emphasis)"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            strokeWidth="1.5"
+          />
         </svg>
       )
     case "Signed":
       return (
         <svg aria-hidden="true" className={common} fill="none" viewBox="0 0 14 14">
           <circle cx="7" cy="7" r="6.5" fill="var(--hui-color-foreground-base-primary)" />
-          <path d="m4.4 7.2 1.8 1.8 3.5-3.7" stroke="var(--hui-color-background-base-primary)" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.5" />
+          <path
+            d="m4.4 7.2 1.8 1.8 3.5-3.7"
+            stroke="var(--hui-color-background-base-primary)"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            strokeWidth="1.5"
+          />
         </svg>
       )
   }
@@ -549,13 +566,7 @@ const APPROVAL_WORDS: Record<ApprovalState, string> = {
  * waiting on has brighter initials, the one who sent it back a caution ring, and
  * people not asked yet stay grey.
  */
-function Approvals({
-  approvals,
-  colors,
-}: {
-  approvals: Approval[]
-  colors: Map<string, AvatarColor>
-}) {
+function Approvals({ approvals, colors }: { approvals: Approval[]; colors: Map<string, AvatarColor> }) {
   const done = approvals.filter((approval) => approval.state === "approved").length
   return (
     <span className="flex items-center gap-2.5">
@@ -574,6 +585,7 @@ function Approvals({
             )}
           >
             <AvatarFallback>{initials(approval.name)}</AvatarFallback>
+            <BlockPortrait name={approval.name} />
           </Avatar>
         ))}
       </span>
@@ -617,9 +629,14 @@ function Due({ doc, today }: { doc: DocumentRow; today: string }) {
   if (!doc.due) return <span className="text-[var(--hui-color-foreground-base-secondary)]">No date</span>
   const left = days(today, doc.due)
   if (isDone(doc)) {
-    return <span className="text-[var(--hui-color-foreground-base-secondary)] tabular-nums">{shortDate(doc.due)}</span>
+    return (
+      <span className="text-[var(--hui-color-foreground-base-secondary)] tabular-nums">
+        {shortDate(doc.due)}
+      </span>
+    )
   }
-  if (left < 0) return <span className="font-medium text-[var(--caution)] tabular-nums">{shortDate(doc.due)}</span>
+  if (left < 0)
+    return <span className="font-medium text-[var(--caution)] tabular-nums">{shortDate(doc.due)}</span>
   if (left === 0) return <span className="font-medium">Today</span>
   if (left === 1) return <span className="font-medium">Tomorrow</span>
   return <span className="tabular-nums">{shortDate(doc.due)}</span>
@@ -670,29 +687,35 @@ function Runway({
   const scroller = React.useRef<HTMLDivElement>(null)
   const axis = React.useRef<HTMLDivElement>(null)
 
+  const [expanded, setExpanded] = React.useState(true)
   const [edges, setEdges] = React.useState({ first: true, last: true })
   const measure = React.useCallback(() => {
     const box = scroller.current
     if (!box) return
     const first = box.scrollLeft < 2
     const last = box.scrollLeft + box.clientWidth >= box.scrollWidth - 2
-    setEdges((old) => old.first === first && old.last === last ? old : { first, last })
+    setEdges((old) => (old.first === first && old.last === last ? old : { first, last }))
   }, [])
 
-  const move = React.useCallback((target: "today" | "earlier" | "later", instant = false) => {
-    const box = scroller.current
-    const track = axis.current
-    if (!box || !track) return
-    const bounds = track.getBoundingClientRect()
-    const origin = bounds.left - box.getBoundingClientRect().left + box.scrollLeft
-    const todayX = origin + (RUNWAY_BEFORE / (RUNWAY_BEFORE + RUNWAY_AFTER)) * bounds.width
-    const delta = Math.max(1, box.clientWidth - 80)
-    const left = target === "today" ? todayX - box.clientWidth / 2
-      : box.scrollLeft + (target === "earlier" ? -delta : delta)
-    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches
-    box.scrollTo({ left, behavior: instant || reduce ? "instant" : "smooth" })
-    if (instant || reduce) measure()
-  }, [measure])
+  const move = React.useCallback(
+    (target: "today" | "earlier" | "later", instant = false) => {
+      const box = scroller.current
+      const track = axis.current
+      if (!box || !track) return
+      const bounds = track.getBoundingClientRect()
+      const origin = bounds.left - box.getBoundingClientRect().left + box.scrollLeft
+      const todayX = origin + (RUNWAY_BEFORE / (RUNWAY_BEFORE + RUNWAY_AFTER)) * bounds.width
+      const delta = Math.max(1, box.clientWidth - 80)
+      const left =
+        target === "today"
+          ? todayX - box.clientWidth / 2
+          : box.scrollLeft + (target === "earlier" ? -delta : delta)
+      const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches
+      box.scrollTo({ left, behavior: instant || reduce ? "instant" : "smooth" })
+      if (instant || reduce) measure()
+    },
+    [measure]
+  )
 
   React.useEffect(() => {
     const box = scroller.current
@@ -730,7 +753,8 @@ function Runway({
     lanes[lane] = at
     return { doc, at, lane }
   })
-  const laneCount = Math.max(1, lanes.length)
+  const laneCount = Math.max(1, lanes.length, earlier.length, later.length)
+  const highlighted = open.find((doc) => doc.id === spot)
 
   const late = open.filter((doc) => lateBy(doc, today) > 0)
   const firstLate = late.reduce((min, doc) => Math.min(min, days(start, doc.due!)), RUNWAY_BEFORE)
@@ -794,11 +818,16 @@ function Runway({
   // Documents due outside the three weeks wait at either end, level with the first lane.
   const aside = (docs: DocumentRow[], label: string) => (
     <div className="flex shrink-0 flex-col items-start">
-      <div className="flex flex-col items-start justify-end gap-1.5 pb-3.5" style={{ height: laneCount * LANE + 14 }}>
+      <div
+        className="flex flex-col items-start justify-end gap-1.5 pb-3.5"
+        style={{ height: laneCount * LANE + 14 }}
+      >
         {docs.map((doc) => pin(doc, undefined, undefined, true))}
       </div>
       <div className="h-1.5" />
-      <span className="mt-2 text-[12px] leading-5 text-[var(--hui-color-foreground-base-secondary)]">{label}</span>
+      <span className="mt-2 text-[12px] leading-5 text-[var(--hui-color-foreground-base-secondary)]">
+        {label}
+      </span>
     </div>
   )
 
@@ -809,22 +838,56 @@ function Runway({
   })
 
   return (
-    <div className="mt-8 sm:mt-10">
-      <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2">
-        <p className="text-sm leading-5 font-medium">
+    <div className="mt-5 rounded-[16px] border border-[var(--line)] bg-gradient-to-b from-[var(--neutral)] to-[var(--surface)] px-3 py-3 sm:mt-6 sm:px-5 sm:py-4">
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+        <button
+          type="button"
+          className="inline-flex cursor-pointer items-center gap-2 rounded-md text-sm font-medium focus-visible:[outline:var(--hui-focus-ring)]"
+          aria-expanded={expanded}
+          onClick={() => setExpanded(!expanded)}
+        >
+          <CalendarDays aria-hidden="true" className="size-4 text-[var(--ink-blue)]" />
           Due dates
-          <span className="ms-2 font-normal text-[var(--hui-color-foreground-base-secondary)]">
-            {late.length > 0 && <span className="text-[var(--caution)]">{late.length} late · </span>}
-            {thisWeek} due this week
-          </span>
+          <ChevronDownIcon
+            aria-hidden="true"
+            className={cn("size-3.5 motion-safe:transition-transform", !expanded && "-rotate-90")}
+          />
+        </button>
+        <p className={cn(SECONDARY, "min-w-0 flex-1 basis-40 truncate max-md:order-last")}>
+          {highlighted && expanded ? (
+            <span className="font-medium text-[var(--ink-blue)]">
+              {highlighted.name} · {shortDate(highlighted.due!)}
+            </span>
+          ) : (
+            <>
+              {late.length > 0 && (
+                <span className="font-medium text-[var(--caution)]">{late.length} late · </span>
+              )}
+              {thisWeek} due in the next 7 days
+            </>
+          )}
         </p>
-        {(!edges.first || !edges.last) && (
+        {expanded && (!edges.first || !edges.last) && (
           <div className="flex items-center gap-1" role="group" aria-label="Browse due dates">
-            <Button size="icon-sm" variant="ghost" aria-label="Earlier dates" disabled={edges.first} onClick={() => move("earlier")}>
+            <Button
+              size="icon-sm"
+              variant="ghost"
+              aria-label="Earlier dates"
+              disabled={edges.first}
+              onClick={() => move("earlier")}
+            >
               <ChevronLeftIcon aria-hidden="true" />
             </Button>
-            <Button size="sm" variant="outline" onClick={() => move("today")}>Today</Button>
-            <Button size="icon-sm" variant="ghost" aria-label="Later dates" disabled={edges.last} onClick={() => move("later")}>
+            <Button size="sm" variant="outline" onClick={() => move("today")}>
+              Today
+            </Button>
+            <Button
+              size="icon-sm"
+              variant="ghost"
+              aria-label="Later dates"
+              disabled={edges.last}
+              onClick={() => move("later")}
+            >
               <ChevronRightIcon aria-hidden="true" />
             </Button>
           </div>
@@ -833,12 +896,15 @@ function Runway({
 
       <div
         dir="ltr"
+        hidden={!expanded}
         ref={scroller}
         onScroll={measure}
         data-slot="due-dates"
         className={cn(
-          "-mx-4 mt-3 overflow-x-auto px-4 [scrollbar-width:none] sm:mx-0 sm:px-0",
-          !edges.first && !edges.last && "[mask-image:linear-gradient(to_right,transparent,black_1rem,black_calc(100%-1rem),transparent)]"
+          "-mx-3 mt-3 overflow-x-auto px-3 pt-1 [scrollbar-width:none] sm:-mx-2 sm:px-2",
+          !edges.first &&
+            !edges.last &&
+            "[mask-image:linear-gradient(to_right,transparent,black_1rem,black_calc(100%-1rem),transparent)]"
         )}
       >
         <div className="flex min-w-[960px] items-end gap-4 md:min-w-[880px]">
@@ -864,7 +930,7 @@ function Runway({
               })}
             </div>
             {/* The axis, with the late stretch in caution and a dot per due date */}
-            <div ref={axis} data-first-late={firstLate} className="relative h-1.5 rounded-full bg-[var(--wash)]">
+            <div ref={axis} data-first-late={firstLate} className="relative h-1 rounded-full bg-[var(--line)]">
               {late.length > 0 && (
                 <span
                   aria-hidden="true"
@@ -889,7 +955,7 @@ function Runway({
               ))}
               <span
                 aria-hidden="true"
-                className="absolute -top-2 -bottom-2 w-0.5 -translate-x-1/2 rounded-full bg-[var(--hui-color-foreground-base-primary)]"
+                className="absolute -top-2 -bottom-2 w-0.5 -translate-x-1/2 rounded-full bg-[var(--ink-blue)]"
                 style={{ left: x(RUNWAY_BEFORE) }}
               />
             </div>
@@ -904,7 +970,7 @@ function Runway({
                     className={cn(
                       "absolute -translate-x-1/2 whitespace-nowrap",
                       isToday
-                        ? "font-medium text-[var(--hui-color-foreground-base-primary)]"
+                        ? "rounded-md bg-[var(--soft-blue)] px-1.5 font-medium text-[var(--ink-blue)]"
                         : monday
                           ? "text-[var(--hui-color-foreground-base-primary)]"
                           : "text-[var(--hui-color-foreground-base-secondary)]",
@@ -930,9 +996,9 @@ function Runway({
 const BAR_BUTTON =
   "text-[var(--bar-ink)] not-disabled:hover:bg-[var(--bar-hover)] not-disabled:active:bg-[var(--bar-hover)] data-popup-open:bg-[var(--bar-hover)] [&_svg]:text-[var(--bar-dim)]"
 
-/* Quiet text controls in the toolbar, like "Sort Due date ⌄". */
+/* Filters become icon buttons on narrow screens. */
 const GHOST =
-  "gap-1 px-2 text-[13px] font-normal text-[var(--hui-color-foreground-base-primary)] [&_svg]:text-[var(--hui-color-foreground-base-secondary)]"
+  "gap-1.5 px-3 text-[13px] font-medium max-sm:size-9 max-sm:px-0 [&_svg]:text-[var(--hui-color-foreground-base-secondary)]"
 
 const VIEWS: { id: View; label: string; short: string }[] = [
   { id: "all", label: "All", short: "All" },
@@ -950,7 +1016,10 @@ const SORTS: { key: SortKey; label: string; dir: "asc" | "desc" }[] = [
 
 const EMPTY: Record<View, { title: string; body: string }> = {
   all: { title: "No documents yet", body: "New drafts and anything sent to Harrow Legal land here." },
-  mine: { title: "Nothing is waiting on you", body: "When it is your turn to approve, the document shows up here." },
+  mine: {
+    title: "Nothing is waiting on you",
+    body: "When it is your turn to approve, the document shows up here.",
+  },
   overdue: { title: "Nothing is overdue", body: "Every open document is still inside its due date." },
   signed: { title: "Nothing signed yet", body: "Signed documents collect here once everyone has approved." },
 }
@@ -959,6 +1028,112 @@ interface Notice {
   text: string
   /** The rows and selection before the change, when it can be undone. */
   previous?: { documents: DocumentRow[]; selected: Set<string> }
+}
+
+function CreateDraft({
+  people,
+  kinds,
+  me,
+  today,
+  onCreate,
+}: {
+  people: Person[]
+  kinds: string[]
+  me: string
+  today: string
+  onCreate: (row: DocumentRow) => void
+}) {
+  const [open, setOpen] = React.useState(false)
+  const [name, setName] = React.useState("")
+  const [kind, setKind] = React.useState(kinds.includes("MSA") ? "MSA" : (kinds[0] ?? "PDF"))
+  const select =
+    "h-10 min-w-0 w-full cursor-pointer rounded-[10px] border border-[var(--hui-color-border-base-primary)] bg-[var(--hui-color-background-base-primary)] px-3 text-sm font-normal focus-visible:[outline:var(--hui-focus-ring)]"
+
+  function create(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    if (!name.trim()) return
+    const data = new FormData(event.currentTarget)
+    const reviewer = String(data.get("reviewer") ?? "")
+    onCreate({
+      id: crypto.randomUUID(),
+      name: name.trim(),
+      owner: me,
+      kind,
+      stage: "Draft",
+      updated: today,
+      due: String(data.get("due") ?? "") || undefined,
+      approvals: reviewer ? [{ name: reviewer, state: "queued" }] : [],
+    })
+    setName("")
+    setOpen(false)
+  }
+
+  return (
+    <Dialog open={open} onOpenChange={setOpen}>
+      <DialogTrigger render={<Button variant="accent" className="max-sm:px-3" />}>
+        <PlusIcon aria-hidden="true" />
+        New document
+      </DialogTrigger>
+      <DialogPopup className="sm:max-w-[28rem]">
+        <DialogHeader>
+          <DialogTitle>New document</DialogTitle>
+          <DialogDescription>Save a draft before asking for approval.</DialogDescription>
+        </DialogHeader>
+        <form className="grid min-w-0 gap-4 px-5 pt-4 pb-5 text-sm font-medium" onSubmit={create}>
+          <div className="flex min-w-0 items-center gap-3 rounded-xl bg-[var(--hui-color-background-base-secondary)] p-4">
+            <DocMark kind={kind} />
+            <div className="min-w-0">
+              <p className="truncate">{name.trim() || "Untitled document"}</p>
+              <p className={SECONDARY}>Draft · {me}</p>
+            </div>
+          </div>
+          <label className="grid gap-1.5">
+            Document name
+            <Input
+              required
+              maxLength={160}
+              placeholder="e.g. Partner agreement"
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+            />
+          </label>
+          <div className="grid grid-cols-[2fr_3fr] gap-3">
+            <label className="grid min-w-0 gap-1.5">
+              Type
+              <select className={select} value={kind} onChange={(e) => setKind(e.target.value)}>
+                {(kinds.length ? kinds : ["PDF", "MSA", "NDA", "SOW"]).map((item) => (
+                  <option key={item}>{item}</option>
+                ))}
+              </select>
+            </label>
+            <label className="grid min-w-0 gap-1.5">
+              Due date
+              <Input className="h-10 min-w-0" type="date" name="due" min={today} />
+            </label>
+          </div>
+          <label className="grid gap-1.5">
+            First approver
+            <select
+              className={select}
+              name="reviewer"
+              defaultValue={people.find((person) => person.name !== me)?.name ?? ""}
+            >
+              <option value="">Choose later</option>
+              {people.map(({ name }) => (
+                <option key={name}>{name}</option>
+              ))}
+            </select>
+          </label>
+          <div className="mt-2 flex flex-wrap justify-end gap-2">
+            <DialogClose render={<Button type="button" variant="outline" />}>Cancel</DialogClose>
+            <Button type="submit" variant="accent" disabled={!name.trim()}>
+              Save draft
+            </Button>
+          </div>
+        </form>
+      </DialogPopup>
+    </Dialog>
+  )
 }
 
 /* ---------------------------------------------------------------- Block */
@@ -970,7 +1145,9 @@ export function DataDocumentsTable({
   today = "2026-12-07",
   defaultCollapsed = ["Signed"],
   onNewDocument,
+  documentLinks,
   onDocumentsChange,
+  navigation,
   className,
 }: DataDocumentsTableProps) {
   const titleId = React.useId()
@@ -1032,7 +1209,10 @@ export function DataDocumentsTable({
     [groups, collapsed]
   )
   const shownCount = groups.reduce((sum, group) => sum + group.rows.length, 0)
-  const shown = React.useMemo(() => new Set(groups.flatMap((group) => group.rows.map((doc) => doc.id))), [groups])
+  const shown = React.useMemo(
+    () => new Set(groups.flatMap((group) => group.rows.map((doc) => doc.id))),
+    [groups]
+  )
 
   const count = selected.size
   const selecting = count > 0
@@ -1148,10 +1328,23 @@ export function DataDocumentsTable({
     }
   }
 
-  function onRowClick(event: React.MouseEvent, id: string, always: boolean) {
+  function documentName(doc: DocumentRow) {
+    const href = documentLinks?.[doc.id]
+    return href ? (
+      <a
+        href={href}
+        className="rounded-sm text-[var(--ink-blue)] underline-offset-4 hover:underline focus-visible:[outline:var(--hui-focus-ring)]"
+      >
+        {doc.name}
+      </a>
+    ) : (
+      doc.name
+    )
+  }
+
+  function onRowClick(event: React.MouseEvent, id: string) {
     const target = event.target as HTMLElement
     if (target.closest("button, a, input, [role=checkbox], [role=menuitem], [data-actions]")) return
-    if (!always && !selecting) return
     toggle(id, event.shiftKey)
   }
 
@@ -1263,6 +1456,7 @@ export function DataDocumentsTable({
       <DropdownMenuItem key={person.name} onClick={() => assign(ids, person.name)}>
         <Avatar aria-hidden="true" color={person.color} size="3" className="[--fallback-font-size:10px]">
           <AvatarFallback>{initials(person.name)}</AvatarFallback>
+          <BlockPortrait name={person.name} />
         </Avatar>
         {person.name}
         {person.name === me && <span className="text-[var(--hui-color-foreground-base-secondary)]">(you)</span>}
@@ -1315,10 +1509,10 @@ export function DataDocumentsTable({
   const allVisibleChecked = visibleIds.length > 0 && visibleIds.every((id) => selected.has(id))
   const someVisibleChecked = !allVisibleChecked && visibleIds.some((id) => selected.has(id))
 
-  // Checkboxes stay out of the way until a row is hovered or anything is selected.
+  // Keep selection available without a hover gesture.
   const reveal = cn(
     "motion-safe:transition-opacity focus-visible:opacity-100 data-checked:opacity-100 data-indeterminate:opacity-100 pointer-coarse:opacity-100",
-    !selecting && "opacity-0"
+    !selecting && "opacity-70"
   )
 
   function renderEmpty() {
@@ -1335,7 +1529,9 @@ export function DataDocumentsTable({
           {searching ? `Nothing matches “${query.trim() || kind}”` : empty.title}
         </p>
         <p className={SECONDARY}>
-          {searching ? `in ${VIEWS.find((item) => item.id === view)?.label.toLowerCase()} documents.` : empty.body}
+          {searching
+            ? `in ${VIEWS.find((item) => item.id === view)?.label.toLowerCase()} documents.`
+            : empty.body}
         </p>
         {searching && (
           <Button
@@ -1358,13 +1554,10 @@ export function DataDocumentsTable({
     const waiting = waitingOn(doc)
     const ids = new Set([doc.id])
     return (
-      <div
-        data-actions=""
-        className="flex items-center justify-end gap-0.5 opacity-0 group-hover/row:opacity-100 focus-within:opacity-100 has-data-popup-open:opacity-100 pointer-coarse:opacity-100 motion-safe:transition-opacity"
-      >
+      <div data-actions="" className="flex items-center justify-end gap-0.5">
         {waiting && waiting.name !== me && !doc.reminded && (
           <Button
-            variant="link"
+            variant="ghost"
             size="icon-sm"
             aria-label={`Remind ${waiting.name} about ${doc.name}`}
             className="text-[var(--hui-color-foreground-base-secondary)]"
@@ -1377,7 +1570,7 @@ export function DataDocumentsTable({
           <DropdownMenuTrigger
             render={
               <Button
-                variant="link"
+                variant="ghost"
                 size="icon-sm"
                 aria-label={`More for ${doc.name}`}
                 className="text-[var(--hui-color-foreground-base-secondary)]"
@@ -1409,11 +1602,15 @@ export function DataDocumentsTable({
   // Keyboard focus rings the row's wash: each cell draws its share of the ring.
   const RING_MID = "shadow-[inset_0_1.5px_0_var(--ring),inset_0_-1.5px_0_var(--ring)]"
   // Cells paint the row so the wash can round its ends.
-  const CELL = "border-0 bg-[var(--row)] px-0 py-0 text-[13px] leading-5 text-[var(--hui-color-foreground-base-primary)]"
+  const CELL =
+    "border-0 bg-[var(--row)] px-0 py-0 text-[13px] leading-5 text-[var(--hui-color-foreground-base-primary)]"
 
   function renderTable() {
     return (
-      <div className="-mx-3 max-sm:hidden lg:-ms-[52px]" onKeyDown={onListKeyDown}>
+      <div
+        className="overflow-hidden rounded-[16px] border border-[var(--line)] max-sm:hidden"
+        onKeyDown={onListKeyDown}
+      >
         <Table
           aria-labelledby={titleId}
           containerClassName="overflow-visible"
@@ -1421,7 +1618,7 @@ export function DataDocumentsTable({
         >
           <TableHeader className="static bg-transparent">
             <TableRow className="bg-transparent">
-              <TableHead className="h-9 w-10 border-0 bg-transparent py-0 ps-3 pe-0">
+              <TableHead className="h-11 w-10 border-0 bg-transparent py-0 ps-4 pe-0">
                 <Checkbox
                   size="small"
                   aria-label="Select every shown document"
@@ -1440,7 +1637,7 @@ export function DataDocumentsTable({
               </TableHead>
             </TableRow>
           </TableHeader>
-          {groups.map((group, index) => {
+          {groups.map((group) => {
             const open = !collapsed.has(group.key)
             const ids = group.rows.map((doc) => doc.id)
             const all = ids.every((id) => selected.has(id))
@@ -1448,7 +1645,7 @@ export function DataDocumentsTable({
             return (
               <TableBody key={group.key} className="group/body">
                 <TableRow className="group/head bg-transparent in-data-[slot=table-body]:hover:bg-transparent">
-                  <TableCell className={cn("border-0 bg-transparent pb-1 ps-3 pe-0 align-middle", index === 0 ? "pt-2" : "pt-6")}>
+                  <TableCell className="border-0 bg-[var(--neutral)] py-0 ps-4 pe-0 align-middle">
                     <Checkbox
                       size="small"
                       aria-label={`Select every document in ${group.stage}`}
@@ -1458,27 +1655,27 @@ export function DataDocumentsTable({
                       onCheckedChange={(checked) => setMany(ids, checked)}
                     />
                   </TableCell>
-                  <TableHead scope="rowgroup" colSpan={5} className={cn("border-0 bg-transparent px-0 pb-1", index === 0 ? "pt-2" : "pt-6")}>
-                    <div className="flex h-9 items-center rounded-[10px] bg-[var(--wash)] ps-1.5">
-                    <button
-                      type="button"
-                      aria-expanded={open}
-                      onClick={() => toggleGroup(group.key)}
-                      className="inline-flex h-7 cursor-pointer items-center gap-2 rounded-[8px] ps-1.5 pe-2 text-[13px] leading-5 font-medium text-[var(--hui-color-foreground-base-primary)] outline-none focus-visible:[outline:var(--hui-focus-ring)]"
-                    >
-                      <ChevronDownIcon
-                        aria-hidden="true"
-                        className={cn(
-                          "size-3.5 text-[var(--hui-color-foreground-base-secondary)] motion-safe:transition-transform",
-                          !open && "-rotate-90"
-                        )}
-                      />
-                      <StageIcon stage={group.stage} />
-                      {group.stage}
-                      <span className="font-normal tabular-nums text-[var(--hui-color-foreground-base-secondary)]">
-                        {group.rows.length}
-                      </span>
-                    </button>
+                  <TableHead scope="rowgroup" colSpan={5} className="border-0 bg-[var(--neutral)] p-0">
+                    <div className="flex h-9 items-center ps-1.5">
+                      <button
+                        type="button"
+                        aria-expanded={open}
+                        onClick={() => toggleGroup(group.key)}
+                        className="inline-flex h-7 cursor-pointer items-center gap-2 rounded-[8px] ps-1.5 pe-2 text-[13px] leading-5 font-medium text-[var(--hui-color-foreground-base-primary)] outline-none focus-visible:[outline:var(--hui-focus-ring)]"
+                      >
+                        <ChevronDownIcon
+                          aria-hidden="true"
+                          className={cn(
+                            "size-3.5 text-[var(--hui-color-foreground-base-secondary)] motion-safe:transition-transform",
+                            !open && "-rotate-90"
+                          )}
+                        />
+                        <StageIcon stage={group.stage} />
+                        {group.stage}
+                        <span className="font-normal tabular-nums text-[var(--hui-color-foreground-base-secondary)]">
+                          {group.rows.length}
+                        </span>
+                      </button>
                     </div>
                   </TableHead>
                 </TableRow>
@@ -1490,7 +1687,7 @@ export function DataDocumentsTable({
                         key={doc.id}
                         data-row={doc.id}
                         data-state={isSelected ? "selected" : undefined}
-                        onClick={(event) => onRowClick(event, doc.id, true)}
+                        onClick={(event) => onRowClick(event, doc.id)}
                         onMouseEnter={() => setSpot(doc.id)}
                         onMouseLeave={() => setSpot(null)}
                         onMouseDown={(event) => {
@@ -1498,19 +1695,31 @@ export function DataDocumentsTable({
                         }}
                         className={cn(
                           // Keyboard focus rings the whole row's wash, not the checkbox or the list.
-                          "group/row cursor-default bg-transparent [--ring:transparent] [--row:var(--hui-color-background-base-primary)] has-[[data-slot=checkbox]:focus-visible]:[--ring:var(--hui-color-background-accent-emphasis)] has-[[data-slot=checkbox]:focus-visible]:[--row:var(--hover)] in-data-[slot=table-body]:hover:bg-transparent data-[state=selected]:bg-transparent data-[state=selected]:hover:bg-transparent",
-                          isSelected ? "[--row:var(--picked)]" : spot === doc.id ? "[--row:var(--hover)]" : "hover:[--row:var(--hover)]"
+                          "group/row cursor-pointer bg-transparent [--ring:transparent] [--row:var(--hui-color-background-base-primary)] has-[[data-slot=checkbox]:focus-visible]:[--ring:var(--hui-color-background-accent-emphasis)] has-[[data-slot=checkbox]:focus-visible]:[--row:var(--hover)] in-data-[slot=table-body]:hover:bg-transparent data-[state=selected]:bg-transparent data-[state=selected]:hover:bg-transparent",
+                          isSelected
+                            ? "[--row:var(--picked)]"
+                            : spot === doc.id
+                              ? "[--row:var(--hover)]"
+                              : "hover:[--row:var(--hover)]"
                         )}
                       >
-                        <TableCell className={cn(CELL, "bg-transparent ps-3")}>
-                          {rowCheck(doc, cn(reveal, "group-hover/row:opacity-100 focus-visible:[outline:none]"))}
+                        <TableCell className={cn(CELL, "ps-4")}>
+                          {rowCheck(
+                            doc,
+                            cn(reveal, "group-hover/row:opacity-100 focus-visible:[outline:none]")
+                          )}
                         </TableCell>
-                        <TableCell className={cn(CELL, "rounded-s-[10px] py-2.5 ps-3 shadow-[inset_1.5px_0_0_var(--ring),inset_0_1.5px_0_var(--ring),inset_0_-1.5px_0_var(--ring)]")}>
+                        <TableCell
+                          className={cn(
+                            CELL,
+                            "py-3 ps-3 pe-3 shadow-[inset_1.5px_0_0_var(--ring),inset_0_1.5px_0_var(--ring),inset_0_-1.5px_0_var(--ring)]"
+                          )}
+                        >
                           <div className="flex min-w-0 items-center gap-3">
                             <DocMark kind={doc.kind} signed={doc.stage === "Signed"} />
                             <div className="min-w-0">
                               <span className="block truncate text-sm leading-5 font-medium tracking-[-0.006em]">
-                                {doc.name}
+                                {documentName(doc)}
                                 <span className="sr-only">, {doc.kind}</span>
                               </span>
                               <Status doc={doc} today={today} me={me} />
@@ -1523,10 +1732,23 @@ export function DataDocumentsTable({
                         <TableCell className={cn(CELL, RING_MID)}>
                           <Due doc={doc} today={today} />
                         </TableCell>
-                        <TableCell className={cn(CELL, RING_MID, "text-[var(--hui-color-foreground-base-secondary)] max-lg:hidden")}>
+                        <TableCell
+                          className={cn(
+                            CELL,
+                            RING_MID,
+                            "text-[var(--hui-color-foreground-base-secondary)] max-lg:hidden"
+                          )}
+                        >
                           {relative(doc.updated, today)}
                         </TableCell>
-                        <TableCell className={cn(CELL, "rounded-e-[10px] pe-2 shadow-[inset_-1.5px_0_0_var(--ring),inset_0_1.5px_0_var(--ring),inset_0_-1.5px_0_var(--ring)]")}>{rowActions(doc)}</TableCell>
+                        <TableCell
+                          className={cn(
+                            CELL,
+                            "pe-3 shadow-[inset_-1.5px_0_0_var(--ring),inset_0_1.5px_0_var(--ring),inset_0_-1.5px_0_var(--ring)]"
+                          )}
+                        >
+                          {rowActions(doc)}
+                        </TableCell>
                       </TableRow>
                     )
                   })}
@@ -1572,12 +1794,12 @@ export function DataDocumentsTable({
                       <li
                         key={doc.id}
                         data-row={doc.id}
-                        onClick={(event) => onRowClick(event, doc.id, false)}
+                        onClick={(event) => onRowClick(event, doc.id)}
                         onMouseDown={(event) => {
                           if (event.shiftKey) event.preventDefault()
                         }}
                         className={cn(
-                          "flex items-center gap-3 rounded-[12px] px-2 py-2.5 has-[[data-slot=checkbox]:focus-visible]:shadow-[inset_0_0_0_1.5px_var(--hui-color-background-accent-emphasis)]",
+                          "flex cursor-pointer items-center gap-3 rounded-[12px] px-2 py-3 has-[[data-slot=checkbox]:focus-visible]:shadow-[inset_0_0_0_1.5px_var(--hui-color-background-accent-emphasis)]",
                           isSelected
                             ? "[--row:var(--picked)] bg-[var(--picked)]"
                             : spot === doc.id
@@ -1604,7 +1826,7 @@ export function DataDocumentsTable({
                         </span>
                         <div className="min-w-0 flex-1">
                           <p className="relative truncate text-sm leading-5 font-medium tracking-[-0.006em]">
-                            {doc.name}
+                            {documentName(doc)}
                             <span className="sr-only">, {doc.kind}</span>
                           </p>
                           <Status doc={doc} today={today} me={me} />
@@ -1628,31 +1850,42 @@ export function DataDocumentsTable({
   const announce = selecting ? `${count} selected` : (notice?.text ?? "")
 
   return (
-    <section
-      aria-labelledby={titleId}
-      className={cn(
-        TOKENS,
-        "relative mx-auto w-full max-w-[72rem] px-4 pt-6 pb-10 text-[var(--hui-color-foreground-base-primary)] sm:px-6 lg:px-10 lg:pt-14",
-        className
-      )}
-    >
+    <section aria-labelledby={titleId} className={cn(TOKENS, PAGE, className)}>
+      <WorkspaceBar navigation={navigation} />
       <header className="flex flex-wrap items-start justify-between gap-x-6 gap-y-4">
         <div className="flex min-w-0 flex-1 basis-56 flex-col gap-1">
-          <h2
-            id={titleId}
-            data-slot="page-title"
-            className="text-[26px] leading-8 font-medium tracking-[-0.022em]"
-          >
+          <h2 id={titleId} data-slot="page-title" className={PAGE_TITLE}>
             Documents
           </h2>
           <p className="text-sm leading-[22px] text-[var(--hui-color-foreground-base-secondary)]">
-            Everything moving through Harrow Legal, from first draft to signature.
+            {plural(documents.filter((doc) => !isDone(doc)).length, "open document")} · {counts.mine} waiting on
+            you
           </p>
         </div>
-        <Button onClick={onNewDocument} className="max-sm:px-3">
-          <PlusIcon aria-hidden="true" />
-          New document
-        </Button>
+        {onNewDocument ? (
+          <Button onClick={onNewDocument} variant="accent">
+            <PlusIcon aria-hidden="true" />
+            New document
+          </Button>
+        ) : (
+          <CreateDraft
+            people={people}
+            kinds={kinds}
+            me={me}
+            today={today}
+            onCreate={(draft) => {
+              changeView("all")
+              setQuery("")
+              setKind("any")
+              setCollapsed((current) => {
+                const next = new Set(current)
+                next.delete("all:Draft")
+                return next
+              })
+              commit([draft, ...documents], `Saved ${draft.name} as a draft.`)
+            }}
+          />
+        )}
       </header>
 
       <Runway
@@ -1665,11 +1898,11 @@ export function DataDocumentsTable({
         onPick={pick}
       />
 
-      <Tabs value={view} onValueChange={(value) => changeView(value as View)} className="mt-8 sm:mt-10">
+      <Tabs value={view} onValueChange={(value) => changeView(value as View)} className="mt-6">
         <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
           <TabsList
             aria-label="Views"
-            className="w-auto max-w-full gap-0.5 overflow-x-auto [scrollbar-width:none] rounded-none bg-transparent p-0 shadow-none"
+            className="w-auto max-w-full gap-0.5 overflow-x-auto bg-[var(--neutral)] p-1 [scrollbar-width:none]"
             indicatorClassName="rounded-[8px] bg-[var(--tab)] shadow-[var(--card)]"
           >
             {VIEWS.map((item) => (
@@ -1694,8 +1927,8 @@ export function DataDocumentsTable({
             ))}
           </TabsList>
 
-          <div className="flex min-w-0 items-center gap-1 max-sm:w-full">
-            <InputGroup className="h-8 w-52 max-sm:flex-1 sm:me-1">
+          <div className="flex min-w-0 items-center gap-2 max-sm:w-full">
+            <InputGroup className="h-9 w-52 max-sm:min-w-0 max-sm:flex-1">
               <InputGroupAddon>
                 <SearchIcon aria-hidden="true" className="size-3.5" />
               </InputGroupAddon>
@@ -1709,9 +1942,14 @@ export function DataDocumentsTable({
               />
             </InputGroup>
             <DropdownMenu>
-              <DropdownMenuTrigger render={<Button variant="link" size="sm" className={cn(GHOST, "max-sm:hidden")} />}>
-                {kind === "any" ? "Any type" : kind}
-                <ChevronDownIcon aria-hidden="true" />
+              <DropdownMenuTrigger
+                aria-label={`Document type, ${kind === "any" ? "any" : kind}`}
+                render={
+                  <Button variant="outline" className={cn(GHOST, kind !== "any" && "text-[var(--ink-blue)]")} />
+                }
+              >
+                <ListFilter aria-hidden="true" />
+                <span className="max-sm:hidden">{kind === "any" ? "Type" : kind}</span>
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end" className="min-w-40">
                 <DropdownMenuGroup>
@@ -1728,10 +1966,12 @@ export function DataDocumentsTable({
               </DropdownMenuContent>
             </DropdownMenu>
             <DropdownMenu>
-              <DropdownMenuTrigger render={<Button variant="link" size="sm" className={GHOST} />}>
-                <span className="text-[var(--hui-color-foreground-base-secondary)] max-sm:hidden">Sort</span>
-                {sortLabel}
-                <ChevronDownIcon aria-hidden="true" />
+              <DropdownMenuTrigger
+                aria-label={`Sort by ${sortLabel}`}
+                render={<Button variant="outline" className={GHOST} />}
+              >
+                <ArrowUpDown aria-hidden="true" />
+                <span className="max-sm:hidden">{sortLabel}</span>
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end" className="min-w-44">
                 <DropdownMenuGroup>
@@ -1756,7 +1996,7 @@ export function DataDocumentsTable({
         </div>
 
         {VIEWS.map((item) => (
-          <TabsPanel key={item.id} value={item.id} tabIndex={-1} className="mt-4 focus-visible:[outline:none] sm:mt-5">
+          <TabsPanel key={item.id} value={item.id} tabIndex={-1} className="mt-1 focus-visible:[outline:none]">
             {item.id === view &&
               (shownCount === 0 ? (
                 renderEmpty()
@@ -1794,7 +2034,13 @@ export function DataDocumentsTable({
               </span>
               <span className="max-sm:sr-only">selected</span>
             </span>
-            <Button variant="link" size="icon-sm" aria-label="Clear selection" className={BAR_BUTTON} onClick={clear}>
+            <Button
+              variant="link"
+              size="icon-sm"
+              aria-label="Clear selection"
+              className={BAR_BUTTON}
+              onClick={clear}
+            >
               <XIcon aria-hidden="true" />
             </Button>
             <span aria-hidden="true" className="mx-1 h-4 w-px bg-[var(--bar-rule)] max-sm:hidden" />
@@ -1811,7 +2057,12 @@ export function DataDocumentsTable({
                 </DropdownMenuGroup>
               </DropdownMenuContent>
             </DropdownMenu>
-            <Button variant="link" size="sm" className={cn(BAR_BUTTON, "max-sm:px-2")} onClick={() => remind(selected)}>
+            <Button
+              variant="link"
+              size="sm"
+              className={cn(BAR_BUTTON, "max-sm:px-2")}
+              onClick={() => remind(selected)}
+            >
               <BellIcon aria-hidden="true" className="max-sm:hidden" />
               Remind
             </Button>
@@ -1840,7 +2091,9 @@ export function DataDocumentsTable({
           </div>
         ) : notice ? (
           <div className="pointer-events-auto flex max-w-full items-center gap-1 rounded-[14px] bg-[var(--bar)] p-1 ps-4 text-[var(--bar-ink)] shadow-[var(--float)] motion-safe:animate-in motion-safe:fade-in-0">
-            <span className="min-w-0 [overflow-wrap:anywhere] py-1.5 pe-2 text-[13px] leading-5">{notice.text}</span>
+            <span className="min-w-0 [overflow-wrap:anywhere] py-1.5 pe-2 text-[13px] leading-5">
+              {notice.text}
+            </span>
             {notice.previous && (
               <Button variant="link" size="sm" className={BAR_BUTTON} onClick={undo}>
                 <UndoIcon aria-hidden="true" />
@@ -1848,7 +2101,13 @@ export function DataDocumentsTable({
                 <span className="text-[var(--bar-dim)] max-sm:hidden">⌘Z</span>
               </Button>
             )}
-            <Button variant="link" size="icon-sm" aria-label="Dismiss" className={BAR_BUTTON} onClick={() => setNotice(null)}>
+            <Button
+              variant="link"
+              size="icon-sm"
+              aria-label="Dismiss"
+              className={BAR_BUTTON}
+              onClick={() => setNotice(null)}
+            >
               <XIcon aria-hidden="true" />
             </Button>
           </div>

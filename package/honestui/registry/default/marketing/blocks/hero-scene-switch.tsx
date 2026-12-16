@@ -2,6 +2,8 @@
 
 import * as React from "react"
 import {
+  ArrowRight as ArrowRightIcon,
+  Check as CheckIcon,
   FileText as FileTextIcon,
   Pause as PauseIcon,
   Play as PlayIcon,
@@ -9,27 +11,12 @@ import {
 
 import { cn } from "@/lib/utils"
 import { ActionGroup } from "@/registry/default/marketing/foundation/action-group"
-import { ProductFrame, ProductStage } from "@/registry/default/marketing/foundation/product-frame"
-import {
-  MarketingContainer,
-  MarketingSection,
-} from "@/registry/default/marketing/foundation/section"
+import { ThemedImage } from "@/registry/default/marketing/foundation/media-frame"
+import { Button } from "@/registry/default/ui/button"
+import { MarketingContainer, MarketingSection } from "@/registry/default/marketing/foundation/section"
 import { MarketingHeading } from "@/registry/default/marketing/foundation/section-heading"
 import type { MarketingAction } from "@/registry/default/marketing/foundation/types"
-import { ApprovalPanelScene } from "@/registry/default/marketing/scenes/approval-panel"
-import { DocumentReviewScene } from "@/registry/default/marketing/scenes/document-review"
-import { SignoffAnalyticsScene } from "@/registry/default/marketing/scenes/signoff-analytics"
-import { WorkflowStepsScene } from "@/registry/default/marketing/scenes/workflow-steps"
-import {
-  SceneAvatar,
-  SceneBar,
-  SceneButton,
-  SceneChange,
-  SceneMeta,
-  SceneRoot,
-  SceneStatus,
-  type CastMember,
-} from "@/registry/default/marketing/scenes/parts"
+import { SceneAvatar, SceneAvatars, SceneChange } from "@/registry/default/marketing/scenes/parts"
 import { Tabs, TabsList, TabsTab } from "@/registry/default/ui/tabs"
 
 const REDUCE_QUERY = "(prefers-reduced-motion: reduce)"
@@ -79,125 +66,148 @@ const DEFAULT_ACTIONS: MarketingAction[] = [
   { label: "Book a demo", href: "#demo" },
 ]
 
-function SignoffScene() {
-  return (
-    <div className="grid h-full grid-cols-1 grid-rows-1 @3xl:grid-cols-[24rem_minmax(0,1fr)]">
-      <div className="h-full min-w-0 border-(--mkt-line) @3xl:border-e">
-        <ApprovalPanelScene />
-      </div>
-      <div className="hidden min-h-0 flex-col bg-(--mkt-frame-inset) @3xl:flex">
-        {/* The steps take their own height, so the chart gets the rest. */}
-        <div className="shrink-0 [&_[data-slot=scene]>div]:py-1.5">
-          <WorkflowStepsScene />
-        </div>
-        <div className="min-h-0 flex-1 border-t border-(--mkt-line)">
-          <SignoffAnalyticsScene />
-        </div>
-      </div>
-    </div>
-  )
-}
-
-const VERSIONS: { label: string; note: string; who: CastMember }[] = [
-  { label: "Version 4", note: "Draft · Today, 9:12", who: "jonas" },
-  { label: "Version 3", note: "Approved · 18 Sep", who: "ines" },
-  { label: "Version 2", note: "Approved · 2 Jun", who: "tomas" },
-  { label: "Version 1", note: "First draft · 11 May", who: "jonas" },
-]
-
-/** A draft in the editor: the text, its tracked changes, and the versions before it. */
-function DraftScene() {
-  return (
-    <SceneRoot className="flex flex-col">
-      <SceneBar>
-        <FileTextIcon className="size-4 text-(--mkt-ink-soft)" strokeWidth={1.5} />
-        <span className="truncate [font-weight:500]">Returns policy, EU</span>
-        <SceneStatus status="draft" label="Draft" className="hidden @md:inline-flex" />
-        <span className="ms-auto flex items-center gap-3">
-          <SceneButton tone="solid">
-            <span className="hidden @sm:inline">Request approval</span>
-            <span className="@sm:hidden">Request</span>
-          </SceneButton>
-        </span>
-      </SceneBar>
-      <div className="grid min-h-0 min-w-0 flex-1 grid-cols-1 @2xl:grid-cols-[14rem_minmax(0,1fr)]">
-        <div className="hidden border-e border-(--mkt-line) bg-(--mkt-frame-inset) p-3 @2xl:block">
-          {VERSIONS.map((version, index) => (
-            <div
-              key={version.label}
-              className={cn(
-                "flex items-center gap-2.5 rounded-(--mkt-radius-control) border border-solid px-2.5 py-2.5 leading-4",
-                index === 0 ? "border-(--mkt-line-strong) bg-(--mkt-frame)" : "border-transparent"
-              )}
-            >
-              <SceneAvatar who={version.who} />
-              <span className="min-w-0">
-                <span className="block [font-weight:500]">{version.label}</span>
-                <span className="block truncate text-[0.8125rem] text-(--mkt-ink-soft)">
-                  {version.note}
-                </span>
-              </span>
-            </div>
-          ))}
-        </div>
-        <div className="mx-auto w-full min-w-0 max-w-[40rem] px-4 py-5 @sm:px-6 @sm:py-7 @2xl:px-10 @2xl:py-9">
-          <p className="m-0 text-[1.5rem] leading-8 tracking-[-0.024em] [font-weight:500]">
-            Return window
-          </p>
-          <SceneMeta className="mt-1.5 block">2 changes since version 3, by Jonas and Tomás</SceneMeta>
-          <div className="mt-4 flex flex-col gap-3.5 text-[0.9375rem] leading-[1.55] @sm:text-[1rem] @sm:leading-[1.7]">
-            <p className="m-0">
-              Customers can return unworn items within <SceneChange from="30" to="45" /> days of
-              delivery. The window starts on the day the parcel is signed for.
-            </p>
-            <p className="m-0">
-              Refunds are paid within <SceneChange from="14 days" to="5 working days" /> of the item
-              reaching our warehouse, to the original method of payment.
-            </p>
-            <p className="m-0 text-(--mkt-ink-soft)">
-              Sale items follow the same window. Gift cards, made-to-order pieces and opened hygiene
-              products cannot be returned.
-            </p>
-          </div>
-          <p className="m-0 mt-9 text-[1.5rem] leading-8 tracking-[-0.024em] [font-weight:500]">
-            Condition of goods
-          </p>
-          <p className="m-0 mt-4 text-[1rem] leading-[1.7]">
-            Items should be unworn, with labels attached. We accept opened packaging. Glazed ware
-            can be returned once, unless it arrived chipped.
-          </p>
-        </div>
-      </div>
-    </SceneRoot>
-  )
-}
-
-const DEFAULT_VIEWS: SceneSwitchView[] = [
+const DEFAULT_VIEWS: Omit<SceneSwitchView, "scene">[] = [
   {
     label: "Draft",
     word: "draft",
-    description: "Every edit is tracked against the version people last approved.",
-    scene: <DraftScene />,
-    sceneLabel:
-      "Version 4 of a returns policy compared with version 3. The return window changes from 30 to 45 days.",
+    description: "Compare the latest draft with the published policy.",
+    sceneLabel: "Returns policy with two edits in version four",
   },
   {
     label: "Review",
     word: "review",
-    description: "Comments sit beside the sentence they are about.",
-    scene: <DocumentReviewScene />,
-    sceneLabel:
-      "A returns policy in review. Two edits are tracked in the text, with comments beside them.",
+    description: "Resolve the conversation on a specific passage.",
+    sceneLabel: "A review thread about holiday returns",
   },
   {
     label: "Sign-off",
     word: "sign",
-    description: "One panel shows who has approved and who is still due.",
-    scene: <SignoffScene />,
-    sceneLabel:
-      "An approval panel. Legal and Finance have approved, and Support is due on Thursday. Median sign-off time fell from 9.2 to 3.4 days.",
+    description: "Give the final approval to publish the policy.",
+    sceneLabel: "Approval status for three reviewers",
   },
 ]
+
+/** The three views share the same revision and decision. */
+function Policy({ active, select }: { active: number; select: (index: number) => void }) {
+  const [clean, setClean] = React.useState(false)
+  const [resolved, setResolved] = React.useState(false)
+  const [approved, setApproved] = React.useState(false)
+  const edits = active === 0 && !clean
+  return (
+    <div className="flex flex-col text-[14px] leading-5 text-(--mkt-ink)">
+      <div className="flex h-14 items-center gap-2 border-b border-(--mkt-line) px-4 sm:px-6">
+        <FileTextIcon className="size-4 shrink-0 text-(--mkt-ink-soft)" aria-hidden="true" />
+        <span className="truncate font-medium">Returns policy, EU</span>
+        <span className="text-xs text-(--mkt-ink-soft)">v4</span>
+        <SceneAvatars who={["ines", "tomas", "priya"]} className="ms-auto" />
+      </div>
+      <div className="flex min-h-[21rem] flex-col px-5 py-6 sm:min-h-[23rem] sm:px-9 sm:py-8">
+        <p className="mb-2 text-[13px] text-(--mkt-ink-soft)">Section 2 of 6</p>
+        <h2
+          data-slot="section-title"
+          className="text-[1.875rem] leading-tight tracking-[-0.035em]"
+          style={{ fontFamily: "var(--mkt-font-serif)", fontWeight: 400 }}
+        >
+          Return window
+        </h2>
+        <div className="mt-4 space-y-3 text-[15px] leading-relaxed">
+          <p>
+            Customers can return unworn items within {edits ? <SceneChange from="30" to="45" /> : "45"} days of
+            delivery.
+          </p>
+          {active !== 2 && (
+            <p>
+              <span className={cn(active === 1 && !resolved && "rounded-xs bg-[#ffe9ac] text-[#372609]")}>
+                Holiday orders can be returned until 31 January.
+              </span>
+            </p>
+          )}
+          {active === 0 && (
+            <p>
+              Refunds go to the original payment method within{" "}
+              {edits ? <SceneChange from="14 days" to="5 working days" /> : "5 working days"} of receipt.
+            </p>
+          )}
+        </div>
+        {active === 0 && (
+          <div className="mt-auto flex flex-wrap items-center justify-between gap-2 pt-5 text-[13px] text-(--mkt-ink-soft)">
+            <span>2 edits by Jonas</span>
+            <button
+              type="button"
+              className="mkt-link cursor-pointer py-1.5 font-medium text-(--mkt-ink) underline decoration-(--mkt-line-strong) underline-offset-4"
+              onClick={() => setClean(!clean)}
+            >
+              {clean ? "Show edits" : "Hide edits"}
+            </button>
+          </div>
+        )}
+        {active === 1 && (
+          <div className="mt-5 flex gap-3 rounded-xl bg-(--mkt-wash) p-3">
+            <SceneAvatar who="ines" />
+            <div>
+              <p className="font-medium">
+                Ines Duarte{" "}
+                <span className="ms-1 text-xs font-normal text-(--mkt-ink-soft)">
+                  {resolved ? "Resolved" : "9:42 am"}
+                </span>
+              </p>
+              <p className="mt-1 leading-snug">The January deadline matches our holiday policy.</p>
+              <Button variant="outline" size="sm" className="mt-2" onClick={() => setResolved(!resolved)}>
+                {resolved ? "Reopen" : "Resolve"}
+              </Button>
+            </div>
+          </div>
+        )}
+        {active === 2 && (
+          <ul className="mt-5 divide-y divide-(--mkt-line) border-t border-(--mkt-line)">
+            {(["ines", "tomas", "priya"] as const).map((who, i) => (
+              <li key={who} className="flex flex-wrap items-center gap-2 py-2.5">
+                <SceneAvatar who={who} />
+                <span>{["Ines", "Tomás", "Priya"][i]}</span>
+                <span className="ms-auto flex items-center gap-1 text-[13px]">
+                  {i === 2 && !approved ? (
+                    "Your turn"
+                  ) : (
+                    <>
+                      <CheckIcon
+                        aria-hidden="true"
+                        className="size-4 text-[var(--hui-color-foreground-success-primary)]"
+                      />{" "}
+                      Approved
+                    </>
+                  )}
+                </span>
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
+      <div className="flex flex-wrap items-center justify-between gap-2 border-t border-(--mkt-line) px-4 py-3 sm:px-6">
+        <span role="status" className="text-[13px] text-(--mkt-ink-soft)">
+          {approved
+            ? "Published"
+            : active === 0
+              ? "Draft"
+              : active === 1
+                ? resolved
+                  ? "Resolved"
+                  : "1 comment"
+                : "2 of 3 approved"}
+        </span>
+        {active === 2 ? (
+          <Button size="sm" onClick={() => setApproved(!approved)}>
+            {approved ? "Undo" : "Approve as Priya"}
+          </Button>
+        ) : (
+          <Button size="sm" onClick={() => select(active + 1)}>
+            {active === 0 ? "Review" : "Sign-off"}
+            <ArrowRightIcon aria-hidden="true" />
+          </Button>
+        )}
+      </div>
+    </div>
+  )
+}
 
 /** Ticks while `running`, and reports progress through a ref so nothing re-renders per frame. */
 function useAutoAdvance(
@@ -234,14 +244,15 @@ function useAutoAdvance(
 
 /** A headline that ends on the view below it, and a switch between three views. */
 export function HeroSceneSwitch({
-  title = "Documents everyone can",
-  description = "Recto keeps the draft, the review and the sign-off on one page, so nobody has to ask which file is the latest.",
+  title = "Room to",
+  description = "Write, review and approve documents together in one place.",
   actions = DEFAULT_ACTIONS,
-  views = DEFAULT_VIEWS,
-  interval = 5000,
+  views: suppliedViews,
+  interval = 6500,
   id,
   className,
 }: HeroSceneSwitchProps) {
+  const views = suppliedViews ?? DEFAULT_VIEWS
   const titleId = React.useId()
   const reduce = usePrefersReducedMotion()
   const [selected, setActive] = React.useState(0)
@@ -280,27 +291,34 @@ export function HeroSceneSwitch({
     <MarketingSection
       aria-labelledby={titleId}
       id={id}
-      className={className}
-      style={{ paddingTop: "clamp(3rem, 1.8rem + 4.6vw, 6.5rem)" }}
+      className={cn(
+        "isolate flex min-h-[min(62rem,100svh)] items-center overflow-hidden bg-[#f8eddc] pb-40 lg:pb-[max(10rem,12vw)] dark:bg-[#211d19]",
+        className
+      )}
     >
-      <MarketingContainer>
-        <div className="grid gap-x-(--mkt-column-gap) gap-y-6 lg:grid-cols-12 lg:items-end">
+      <div className="pointer-events-none absolute inset-0 -z-1 select-none">
+        <ThemedImage
+          image={{ src: "/marketing/sumi.webp", alt: "" }}
+          priority
+          className="object-[24%_bottom] opacity-85 saturate-[.85] max-lg:top-auto max-lg:h-[35rem] max-lg:[mask-image:linear-gradient(to_bottom,transparent,black_48%)] dark:brightness-[.44] dark:saturate-125"
+        />
+        <div className="absolute inset-0 bg-linear-to-b from-[#fffdf7]/80 via-[#fffdf7]/45 to-transparent to-85% dark:from-[#181716]/90 dark:via-[#1e1b18]/65" />
+      </div>
+      <MarketingContainer className="grid items-center gap-y-10 lg:grid-cols-[.94fr_1.06fr] lg:gap-x-12">
+        <div className="mkt-enter flex min-w-0 flex-col items-center text-center lg:items-start lg:text-start">
           <MarketingHeading
             as="h1"
             size="hero"
             id={titleId}
-            className="mkt-enter [text-wrap:wrap] lg:col-span-8"
+            className="max-w-full [--mkt-size-hero:clamp(3.25rem,8vw,6.25rem)] tracking-[-0.023em]"
           >
             {title} <span className="sr-only">{view.word}.</span>
             <span
               aria-hidden="true"
-              className="relative inline-grid overflow-hidden pb-[0.08em] align-bottom -mb-[0.08em] text-(--mkt-accent-ink)"
+              className="relative grid max-w-full overflow-hidden pb-[.13em] -mb-[.13em]"
             >
               {views.map((item) => (
-                <span
-                  key={`ghost-${item.word}`}
-                  className="invisible [grid-area:1/1] whitespace-nowrap"
-                >
+                <span key={`ghost-${item.word}`} className="invisible [grid-area:1/1] whitespace-nowrap">
                   {item.word}.
                 </span>
               ))}
@@ -325,113 +343,114 @@ export function HeroSceneSwitch({
               })}
             </span>
           </MarketingHeading>
-          <div
-            className="mkt-enter lg:col-span-4 lg:pb-2"
-            style={{ "--mkt-step": 1 } as React.CSSProperties}
-          >
-            {description && <p className="mkt-lead max-w-[30rem]">{description}</p>}
-            {actions.length > 0 && <ActionGroup actions={actions} className="mt-7" />}
-          </div>
+          {description && (
+            <p className="mkt-lead mt-5 max-w-[22rem] text-pretty text-[#51483e] dark:text-[#e0dbd4]">{description}</p>
+          )}
+          {actions.length > 0 && (
+            <ActionGroup actions={actions} className="mt-7 justify-center lg:justify-start" />
+          )}
         </div>
-      </MarketingContainer>
-
-      <MarketingContainer
-        size="wide"
-        className="mkt-enter mt-[clamp(2.75rem,2rem+2.6vw,4.5rem)]"
-        style={{ "--mkt-step": 2 } as React.CSSProperties}
-      >
-        <ProductStage className="px-3.5 pt-4 sm:px-8 sm:pt-7 lg:px-[max(3rem,calc((100%-min(100vw-2*var(--mkt-gutter),var(--mkt-width)))/2))] lg:pt-9">
-          <div ref={stage} className="mx-auto flex flex-col gap-x-6 gap-y-3 lg:flex-row lg:items-end">
-            <div className="flex min-w-0 items-end gap-2">
-              <div
-                className="relative z-1 min-w-0 flex-1 sm:flex-none"
-                onPointerDown={stop}
-                onFocusCapture={stop}
-                onKeyDown={stop}
-              >
-                <Tabs
-                  value={active}
-                  onValueChange={(value) => {
-                    stop()
-                    select(value as number)
-                  }}
-                  className="w-full [--tabs-trigger-font-size:0.9375rem] [--tabs-trigger-height:2.875rem] [--tabs-trigger-padding-inline:0.25rem] sm:[--tabs-trigger-padding-inline:1rem] sm:w-auto"
-                >
-                  {/* Folder tabs: the selected one is the frame's own surface, and slides. */}
-                  <TabsList
-                    variant="plain"
-                    aria-label="Product view"
-                    className="w-full! justify-start gap-0.5 sm:w-auto!"
-                    indicatorClassName="z-0 rounded-t-(--mkt-radius-frame) bg-(--mkt-frame) data-[orientation=horizontal]:h-[calc(var(--active-tab-height,0px)+1px)] data-[orientation=horizontal]:[translate:var(--active-tab-left,0px)_var(--active-tab-top,0px)] motion-safe:duration-500 motion-safe:ease-(--mkt-ease)"
-                  >
-                    {views.map((item, index) => (
-                      <TabsTab
-                        key={item.label}
-                        value={index}
-                        className="relative min-w-0 flex-1! px-1! max-sm:text-[0.8125rem]! sm:px-3! rounded-t-(--mkt-radius-frame)! rounded-b-none! border-b-0! text-(--mkt-ink-soft) hover:bg-[color-mix(in_oklch,var(--mkt-frame)_45%,transparent)] data-active:bg-transparent data-active:text-(--mkt-ink) sm:min-w-[7rem] sm:flex-none"
-                      >
-                        {item.label}
-                        {index === active && running && (
-                          // How long this view has left, on the selected tab's lower edge.
-                          <span
-                            aria-hidden="true"
-                            className="absolute inset-x-5 bottom-2 h-[2px] overflow-hidden rounded-full bg-(--mkt-line-strong)"
-                          >
-                            <span
-                              ref={bar}
-                              className="block h-full origin-left rounded-full bg-(--mkt-accent)"
-                              style={{ transform: "scaleX(0)" }}
-                            />
-                          </span>
-                        )}
-                      </TabsTab>
-                    ))}
-                  </TabsList>
-                </Tabs>
-              </div>
-              {!reduce && interval > 0 && views.length > 1 && (
-                <button
-                  type="button"
-                  onClick={() => setStopped((value) => !value)}
-                  aria-label={running ? "Pause the views" : "Play the views"}
-                  className="mb-1 inline-flex size-8 sm:size-10 shrink-0 cursor-pointer items-center justify-center rounded-full border-0 bg-transparent text-(--mkt-ink-soft) outline-none hover:bg-(--mkt-line) hover:text-(--mkt-ink) focus-visible:[outline:var(--hui-focus-ring)] active:motion-safe:scale-95 motion-safe:transition-[background-color,color,scale] motion-safe:duration-150 motion-safe:ease-(--mkt-ease)"
-                >
-                  {running ? (
-                    <PauseIcon aria-hidden="true" className="size-4" strokeWidth={1.75} />
-                  ) : (
-                    <PlayIcon aria-hidden="true" className="size-4" strokeWidth={1.75} />
-                  )}
-                </button>
-              )}
-            </div>
-            <p
-              key={active}
-              aria-live={running ? "off" : "polite"}
-              className="mkt-swap mkt-meta order-first min-h-[1.3125rem] lg:order-none lg:ms-auto lg:mb-3 lg:max-w-[32rem] lg:text-end"
+        <div
+          ref={stage}
+          className="mkt-enter mx-auto w-full max-w-[34rem] min-w-0"
+          style={{ "--mkt-step": 1 } as React.CSSProperties}
+        >
+          <div className="mb-4 flex items-center justify-center gap-2.5">
+            <div
+              className="min-w-0 flex-1 sm:flex-none"
+              onPointerDown={stop}
+              onFocusCapture={stop}
+              onKeyDown={stop}
             >
-              {view.description}
-            </p>
-          </div>
-
-          <ProductFrame
-            label={view.sceneLabel}
-            className="relative mx-auto h-[28rem] rounded-tl-none rounded-b-none sm:h-[32rem] lg:h-[35rem]"
-          >
-            <div className="grid h-full grid-cols-1 grid-rows-1">
-              {views.map((item, index) => (
-                <div
-                  key={item.label}
-                  className={cn(
-                    "h-full min-h-0 min-w-0 [grid-area:1/1] motion-safe:transition-opacity motion-safe:duration-500 motion-safe:ease-(--mkt-ease)",
-                    index === active ? "opacity-100" : "pointer-events-none opacity-0"
-                  )}
+              <Tabs
+                value={active}
+                onValueChange={(value) => {
+                  stop()
+                  select(value as number)
+                }}
+                className="w-full"
+              >
+                <TabsList
+                  aria-label="Product view"
+                  className="w-full! gap-1 rounded-full border border-black/10 bg-white/65 p-1 shadow-sm backdrop-blur-lg sm:w-auto! dark:border-white/15 dark:bg-black/25"
+                  indicatorClassName="rounded-full bg-(--mkt-ink)"
                 >
-                  {item.scene}
-                </div>
-              ))}
+                  {views.map((item, index) => (
+                    <TabsTab
+                      key={item.label}
+                      value={index}
+                      className="relative h-10 min-w-0 flex-1! rounded-full px-1! text-[13px]! text-(--mkt-ink) data-active:text-(--mkt-paper)! sm:min-w-24 sm:px-4!"
+                    >
+                      {item.label}
+                      {index === active && running && (
+                        // How long this view has left, on the selected tab's lower edge.
+                        <span
+                          aria-hidden="true"
+                          className="absolute inset-x-5 bottom-1 h-[2px] overflow-hidden rounded-full bg-(--mkt-paper)/20"
+                        >
+                          <span
+                            ref={bar}
+                            className="block h-full origin-left rounded-full bg-(--mkt-paper)"
+                            style={{ transform: "scaleX(0)" }}
+                          />
+                        </span>
+                      )}
+                    </TabsTab>
+                  ))}
+                </TabsList>
+              </Tabs>
             </div>
-          </ProductFrame>
-        </ProductStage>
+            {!reduce && interval > 0 && views.length > 1 && (
+              <button
+                type="button"
+                onClick={() => setStopped((value) => !value)}
+                aria-label={running ? "Pause the views" : "Play the views"}
+                className="inline-flex size-10 shrink-0 cursor-pointer items-center justify-center rounded-full border border-black/10 bg-white/65 text-(--mkt-ink) dark:border-white/15 dark:bg-black/25 outline-none hover:bg-(--mkt-line) hover:text-(--mkt-ink) focus-visible:[outline:var(--hui-focus-ring)] active:motion-safe:scale-95 motion-safe:transition-[background-color,color,scale] motion-safe:duration-150 motion-safe:ease-(--mkt-ease)"
+              >
+                {running ? (
+                  <PauseIcon aria-hidden="true" className="size-4" strokeWidth={1.75} />
+                ) : (
+                  <PlayIcon aria-hidden="true" className="size-4" strokeWidth={1.75} />
+                )}
+              </button>
+            )}
+          </div>
+          <div
+            className="mkt-frame @container rounded-[20px] text-start shadow-[0_0_0_1px_#1d130c1a,0_20px_44px_-12px_#42231233,0_0_0_6px_#ffffff47] dark:shadow-[0_0_0_1px_#ffffff1f,0_18px_35px_#0003,0_0_0_6px_#ffffff17]"
+            role="group"
+            aria-label={view.sceneLabel}
+            onFocusCapture={stop}
+            onPointerDown={stop}
+          >
+            {suppliedViews ? (
+              <div className="relative h-[28rem] sm:h-[32rem]">
+                {suppliedViews.map((item, index) => (
+                  <div
+                    key={item.label}
+                    inert={index !== active}
+                    className={cn(
+                      "absolute inset-0 motion-safe:transition-opacity motion-safe:duration-500",
+                      index !== active && "opacity-0"
+                    )}
+                  >
+                    {item.scene}
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <Policy
+                active={active}
+                select={(index) => {
+                  stop()
+                  select(index)
+                }}
+              />
+            )}
+          </div>
+          <p key={active} aria-live={running ? "off" : "polite"} className="sr-only">
+            {view.description}
+          </p>
+        </div>
       </MarketingContainer>
 
       <style>{`

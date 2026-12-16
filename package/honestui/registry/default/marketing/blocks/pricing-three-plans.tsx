@@ -1,21 +1,12 @@
 "use client"
 
 import * as React from "react"
-import {
-  Check as CheckIcon,
-  Minus as MinusIcon,
-  Plus as PlusIcon,
-} from "honestui/icons"
+import { Check as CheckIcon, Minus as MinusIcon, Plus as PlusIcon } from "honestui/icons"
 
+import { PlanMark } from "@/registry/default/blocks/components/plan-mark"
 import { cn } from "@/lib/utils"
-import {
-  BillingToggle,
-  type Billing,
-} from "@/registry/default/marketing/foundation/billing-toggle"
-import {
-  MarketingContainer,
-  MarketingSection,
-} from "@/registry/default/marketing/foundation/section"
+import { BillingToggle, type Billing } from "@/registry/default/marketing/foundation/billing-toggle"
+import { MarketingContainer, MarketingSection } from "@/registry/default/marketing/foundation/section"
 import { SectionHeading } from "@/registry/default/marketing/foundation/section-heading"
 import type { MarketingAction } from "@/registry/default/marketing/foundation/types"
 import { Button } from "@/registry/default/ui/button"
@@ -30,7 +21,7 @@ interface PricingPlan {
   /** What one price covers, such as "person". Leave out for a flat price. */
   unit?: string
   action: MarketingAction
-  /** A line above the list, such as "Everything in Solo, and". */
+  /** A line above the list, such as "Everything in Solo, plus". */
   includes?: string
   features: string[]
   /** A short reason. Marks the plan you recommend. */
@@ -60,24 +51,25 @@ interface PricingThreePlansProps {
   className?: string
 }
 
-const DEFAULT_PLANS: PricingPlan[] = [
+export const RECTO_PLANS: PricingPlan[] = [
   {
     name: "Solo",
-    description: "For one person with documents other people sign.",
+    description: "For independent writers and consultants.",
     monthly: 0,
     yearly: 0,
     action: { label: "Start free", href: "#start" },
+    includes: "Solo includes",
     features: ["10 active documents", "3 reviewers per document", "Version history for 30 days"],
-    fits: { max: 1, reason: "Right for one person" },
+    fits: { max: 1, reason: "For one writer" },
   },
   {
     name: "Team",
-    description: "For a team that approves things every week.",
+    description: "For teams with a regular review cycle.",
     monthly: 15,
     yearly: 12,
     unit: "person",
     action: { label: "Try Team for 14 days", href: "#trial" },
-    includes: "Everything in Solo, and",
+    includes: "Everything in Solo, plus",
     features: [
       "Unlimited documents and reviewers",
       "Approval steps and due dates",
@@ -89,19 +81,19 @@ const DEFAULT_PLANS: PricingPlan[] = [
   },
   {
     name: "Company",
-    description: "For work that has to stand up to an audit.",
+    description: "For organizations with audit requirements.",
     monthly: 25,
     yearly: 20,
     unit: "person",
     action: { label: "Talk to sales", href: "#sales" },
-    includes: "Everything in Team, and",
+    includes: "Everything in Team, plus",
     features: [
       "Audit export and retention rules",
       "Single sign-on and SCIM",
-      "Data kept in the EU or the US",
-      "A named person for support",
+      "Choice of EU or US storage",
+      "Dedicated support",
     ],
-    fits: { min: 50, reason: "Sign-on and audit, from 50 people" },
+    fits: { min: 50, reason: "For 50+ writers" },
   },
 ]
 
@@ -116,8 +108,8 @@ const clampSeats = (value: number) => Math.min(MAX_SEATS, Math.max(1, Math.round
  */
 export function PricingThreePlans({
   title = "Pay for the people who write.",
-  description = "Reviewers are free on every plan, inside and outside your company.",
-  plans = DEFAULT_PLANS,
+  description = "Reviewers are free, even outside your company.",
+  plans = RECTO_PLANS,
   currency = "USD",
   locale = "en-US",
   defaultBilling = "yearly",
@@ -151,7 +143,7 @@ export function PricingThreePlans({
   const fitting = sized ? plans.findIndex((plan) => plan.fits && fitsAt(plan)) : -1
   const picked = sized ? fitting : plans.findIndex((plan) => plan.recommended)
   const reason = (plan: PricingPlan) =>
-    sized ? (plan.fits?.reason ?? `Right for ${people(seats)}`) : plan.recommended
+    sized ? (plan.fits?.reason ?? `Best for ${people(seats)}`) : plan.recommended
 
   const setCount = (next: number) => {
     setDraft(null)
@@ -175,32 +167,28 @@ export function PricingThreePlans({
   }
 
   const chosen = plans[picked]
-  const leadIns = plans.some((plan) => plan.includes)
-  const saving = chosen
-    ? (chosen.monthly - chosen.yearly) * (chosen.unit ? seats : 1) * 12
-    : 0
+  const saving = chosen ? (chosen.monthly - chosen.yearly) * (chosen.unit ? seats : 1) * 12 : 0
   const columnCount = Math.max(1, Math.min(plans.length, 3))
 
   return (
     <MarketingSection aria-labelledby={titleId} id={id} className={className}>
       <MarketingContainer>
-        {/* The controls sit on the container's right edge, level with the description. */}
-        <div className="grid gap-x-(--mkt-column-gap) gap-y-8 lg:grid-cols-12 lg:items-end">
-          <SectionHeading titleId={titleId} title={title} description={description} className="lg:col-span-7" />
-          <div className="grid w-full gap-2 sm:w-[23rem] lg:col-span-5 lg:justify-self-end">
-            {seatPicker && (
-              <div className="flex h-[2.875rem] items-center justify-between gap-1 rounded-(--mkt-radius-frame) bg-(--mkt-wash) p-[3px] pointer-coarse:h-[3.125rem]">
-                <label
-                  htmlFor={seatsId}
-                  className="me-auto ps-3.5 pe-1.5 text-[0.875rem] leading-5 whitespace-nowrap text-(--mkt-ink-soft) [font-weight:500]"
-                >
-                  Team size
-                </label>
-                <StepButton
-                  label="One fewer person"
-                  disabled={seats <= 1}
-                  onClick={() => setCount(seats - 1)}
-                >
+        <SectionHeading
+          titleId={titleId}
+          title={title}
+          description={description}
+          align="center"
+          className="[&>div]:max-w-[30ch]"
+        />
+        <div className="mt-8 flex flex-wrap items-center justify-center gap-x-6 gap-y-3">
+          <BillingToggle value={billing} onValueChange={setBilling} yearlyNote={yearlyNote} />
+          {seatPicker && (
+            <div className="flex max-w-full flex-wrap items-center justify-center gap-0.5">
+              <label htmlFor={seatsId} className="me-3 text-sm text-(--mkt-ink-soft) [font-weight:500]">
+                Team size
+              </label>
+              <div className="flex items-center rounded-xl border border-(--mkt-line-strong) bg-(--mkt-frame) p-[3px] shadow-xs">
+                <StepButton label="One fewer person" disabled={seats <= 1} onClick={() => setCount(seats - 1)}>
                   <MinusIcon aria-hidden="true" className="size-4" strokeWidth={1.75} />
                 </StepButton>
                 <input
@@ -228,7 +216,7 @@ export function PricingThreePlans({
                     }
                   }}
                   aria-describedby={`${seatsId}-unit`}
-                  className="h-full w-[3.25rem] rounded-(--mkt-radius-control) border-0 bg-(--mkt-frame) text-center text-[0.9375rem] text-(--mkt-ink) tabular-nums shadow-[0_0_0_0.5px_var(--mkt-line-strong),0_1px_2px_rgb(0_0_0/0.06)] outline-none [font-weight:500] focus-visible:[outline:var(--hui-focus-ring)]"
+                  className="h-9 w-11 rounded-md border-0 bg-transparent text-center text-base text-(--mkt-ink) tabular-nums outline-none [font-weight:500] focus-visible:[outline:var(--hui-focus-ring)]"
                 />
                 <span id={`${seatsId}-unit`} className="sr-only">
                   people who write, from 1 to {MAX_SEATS}
@@ -241,23 +229,24 @@ export function PricingThreePlans({
                   <PlusIcon aria-hidden="true" className="size-4" strokeWidth={1.75} />
                 </StepButton>
               </div>
-            )}
-            <BillingToggle value={billing} onValueChange={setBilling} yearlyNote={yearlyNote} className="grid w-full" />
-          </div>
+            </div>
+          )}
         </div>
 
         {sized && chosen && (
           <div
-            className="mt-6 flex flex-wrap items-center justify-between gap-x-6 gap-y-2 rounded-(--mkt-radius-frame) border border-(--mkt-line) px-5 py-4 text-[0.9375rem] leading-6 tabular-nums"
+            className="mt-4 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-center text-sm leading-5 tabular-nums"
             data-slot="plan-estimate"
           >
-            <p className="m-0 flex flex-wrap items-baseline gap-x-2">
+            <p className="m-0 flex flex-wrap items-baseline justify-center gap-x-1.5">
               <strong className="text-(--mkt-ink) [font-weight:500]">{chosen.name}</strong>
               <span className="text-(--mkt-ink-soft)">{basis(chosen)}</span>
             </p>
             {saving > 0 && (
               <span className="text-(--mkt-accent-ink) [font-weight:500]">
-                {billing === "yearly" ? `You save ${money.format(saving)} a year` : `Save ${money.format(saving)} with yearly billing`}
+                {billing === "yearly"
+                  ? `You save ${money.format(saving)} a year`
+                  : `Save ${money.format(saving)} with yearly billing`}
               </span>
             )}
           </div>
@@ -266,104 +255,81 @@ export function PricingThreePlans({
         <ul
           style={{ "--plan-columns": columnCount } as React.CSSProperties}
           className={cn(
-            "relative m-0 grid list-none gap-3 p-0 lg:grid-cols-[repeat(var(--plan-columns),minmax(0,1fr))] lg:grid-rows-[repeat(5,auto)] lg:gap-x-0 lg:gap-y-0 lg:rounded-(--mkt-radius-panel) lg:bg-(--mkt-wash) lg:p-2",
-            sized && chosen ? "mt-3" : "mt-(--mkt-head-gap)"
+            "mx-auto mt-9 mb-0 grid list-none gap-4 p-0 lg:mt-11 lg:grid-cols-[repeat(var(--plan-columns),minmax(0,1fr))] lg:gap-y-0",
+            plans.length === 1 && "max-w-[26rem]",
+            plans.length === 2 && "max-w-[50rem]"
           )}
         >
-          {/* The raised plate slides to whichever plan is recommended. */}
-          {picked >= 0 && plans.length <= 3 && (
-            <li
-              role="presentation"
-              aria-hidden="true"
-              className="pointer-events-none absolute inset-y-2 hidden rounded-(--mkt-radius-frame) bg-(--mkt-frame) shadow-(--mkt-frame-shadow) motion-safe:transition-[inset-inline-start] motion-safe:duration-500 motion-safe:ease-(--mkt-ease) lg:block"
-              style={{
-                width: `calc((100% - 1rem) / ${plans.length})`,
-                insetInlineStart: `calc(0.5rem + ${picked} * (100% - 1rem) / ${plans.length})`,
-              }}
-            />
-          )}
           {plans.map((plan, index) => {
             const isPicked = index === picked
-            const outgrown = sized && plan.monthly === 0 && !fitsAt(plan)
             return (
               <li
                 key={plan.name}
                 className={cn(
-                  "relative grid content-start rounded-(--mkt-radius-panel) p-6 motion-safe:transition-[background-color,box-shadow] motion-safe:duration-300 motion-safe:ease-(--mkt-ease) sm:p-8 lg:row-span-5 lg:grid-rows-subgrid lg:rounded-(--mkt-radius-frame) lg:bg-transparent lg:shadow-none",
+                  "grid min-w-0 content-start rounded-(--mkt-radius-panel) border bg-(--mkt-frame) p-[clamp(1.25rem,2.25vw,2rem)] motion-safe:transition-[background-color,border-color,box-shadow] motion-safe:duration-300 lg:row-span-5 lg:grid-rows-subgrid",
                   isPicked
-                    ? "bg-(--mkt-frame) shadow-(--mkt-frame-shadow) ring-1 ring-(--mkt-line-strong)"
-                    : "bg-(--mkt-wash)",
-                  isPicked && plans.length > 3 && "lg:bg-(--mkt-frame) lg:shadow-(--mkt-frame-shadow)"
+                    ? "border-(--mkt-accent) bg-[linear-gradient(var(--mkt-accent-wash),transparent_45%)] shadow-[0_0_0_3px_var(--mkt-accent-wash),0_12px_32px_-16px_var(--mkt-line-strong)]"
+                    : "border-(--mkt-line) shadow-xs"
                 )}
               >
-                <div className={cn("flex flex-col", sized && "min-h-[3.25rem]")}>
-                  <h3 data-slot="plan-name" className="mkt-title text-(--mkt-ink)">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <h3 data-slot="plan-name" className="mkt-title flex items-center gap-2.5">
+                    <PlanMark
+                      tier={index + 1}
+                      className={cn("size-8 shrink-0", isPicked && "text-(--mkt-accent)")}
+                    />
                     {plan.name}
                   </h3>
                   {isPicked && reason(plan) && (
-                    <p
-                      key={`${plan.name}-${picked}`}
-                      className="mkt-swap m-0 mt-0.5 text-[0.875rem] leading-5 text-(--mkt-accent-ink) [font-weight:500]"
-                    >
+                    <span className="mkt-swap text-[0.8125rem] leading-5 text-(--mkt-accent-ink) [font-weight:550]">
                       {reason(plan)}
-                    </p>
+                    </span>
                   )}
                 </div>
-
-                <p className="mkt-body mt-1.5 max-w-[22rem]">
-                  {plan.description}
-                </p>
-
+                <p className="mkt-body mt-3 text-[0.9375rem]">{plan.description}</p>
                 <div className="mt-6 min-w-0">
                   <p className="m-0 flex flex-wrap items-baseline gap-2">
                     <span
-                      className={cn(
-                        "ms-[-0.04em] [overflow-wrap:anywhere] text-[clamp(3rem,2.5rem+1.6vw,3.75rem)] leading-none tracking-[-0.05em] tabular-nums [font-weight:500] motion-safe:transition-colors motion-safe:duration-300 motion-safe:ease-(--mkt-ease)",
-                        outgrown ? "text-(--mkt-ink-soft)" : "text-(--mkt-ink)"
-                      )}
+                      key={billing}
+                      className="mkt-swap -ms-[0.04em] text-[clamp(2.75rem,2.1rem+1.5vw,3.375rem)] leading-none tracking-[-0.028em] [overflow-wrap:anywhere] [font-weight:550]"
                     >
                       {money.format(billing === "yearly" ? plan.yearly : plan.monthly)}
                     </span>
-                    {plan.unit && <span className="mkt-meta">per {plan.unit}, a month</span>}
+                    {plan.unit && <span className="mkt-meta">per {plan.unit} / mo</span>}
                   </p>
-                  <p
-                    className={cn(
-                      "m-0 mt-2 text-[0.875rem] leading-5 tabular-nums",
-                      seatPicker && plan.unit && !outgrown ? "text-(--mkt-ink) [font-weight:500]" : "text-(--mkt-ink-soft)"
-                    )}
-                  >
-                    {basis(plan)}
-                  </p>
+                  <p className="mkt-meta mt-2 tabular-nums">{basis(plan)}</p>
                 </div>
-
                 <div className="mt-6">
                   <Button
                     size="lg"
-                    variant={plan.action.variant ?? (isPicked ? "default" : "outline")}
-                    className="w-full [font-size:0.9375rem]"
-                    render={<a href={plan.action.href} />}
+                    variant={plan.action.variant ?? (isPicked ? "accent" : "outline")}
+                    className="w-full whitespace-normal [font-size:0.9375rem]"
+                    render={
+                      <a
+                        href={plan.action.href}
+                        target={plan.action.external ? "_blank" : undefined}
+                        rel={plan.action.external ? "noreferrer" : undefined}
+                      />
+                    }
                   >
                     {plan.action.label}
                     <span className="sr-only">, {plan.name} plan</span>
                   </Button>
                 </div>
-
-                <div className="mt-8">
-                  {/* Lists start on one line across the plans, even where a plan has no lead-in. */}
-                  {plan.includes ? (
-                    <p className="mkt-meta mb-3">{plan.includes}</p>
-                  ) : (
-                    leadIns && <p aria-hidden="true" className="mkt-meta mb-3 max-lg:hidden">&nbsp;</p>
+                <div className="mt-6 border-t border-(--mkt-line) pt-5">
+                  {plan.includes && (
+                    <p className="mkt-meta mb-3 text-(--mkt-ink) [font-weight:550]">{plan.includes}</p>
                   )}
                   <ul className="m-0 grid list-none gap-2.5 p-0">
                     {plan.features.map((feature) => (
-                      <li
-                        key={feature}
-                        className="flex gap-2.5 text-[1rem] leading-6 tracking-[-0.01em] text-(--mkt-ink)"
-                      >
+                      <li key={feature} className="flex gap-2.5 text-[0.9375rem] leading-6">
                         <CheckIcon
                           aria-hidden="true"
-                          className="mt-1 size-4 shrink-0 text-(--mkt-ink-soft)"
+                          strokeWidth={2}
+                          className={cn(
+                            "mt-1 size-4 shrink-0",
+                            isPicked ? "text-(--mkt-accent-ink)" : "text-(--mkt-ink-soft)"
+                          )}
                         />
                         {feature}
                       </li>
@@ -376,11 +342,9 @@ export function PricingThreePlans({
         </ul>
 
         <p aria-live="polite" className="sr-only">
-          {sized && chosen
-            ? `For ${people(seats)}, ${chosen.name} is recommended. ${basis(chosen)}.`
-            : ""}
+          {sized && chosen ? `For ${people(seats)}, ${chosen.name} is recommended. ${basis(chosen)}.` : ""}
         </p>
-        {note && <p className="mkt-meta mt-5">{note}</p>}
+        {note && <p className="mkt-meta mt-6 text-center">{note}</p>}
       </MarketingContainer>
     </MarketingSection>
   )
@@ -403,7 +367,7 @@ function StepButton({
       aria-label={label}
       disabled={disabled}
       onClick={onClick}
-      className="flex size-10 shrink-0 cursor-pointer items-center justify-center rounded-(--mkt-radius-control) border-0 bg-transparent text-(--mkt-ink-soft) motion-safe:transition-colors motion-safe:duration-200 motion-safe:ease-(--mkt-ease) hover:bg-(--mkt-frame) hover:text-(--mkt-ink) focus-visible:[outline:var(--hui-focus-ring)] disabled:cursor-default disabled:opacity-40 disabled:hover:bg-transparent pointer-coarse:size-11"
+      className="flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-(--mkt-radius-control) border-0 bg-transparent text-(--mkt-ink-soft) motion-safe:transition-colors motion-safe:duration-200 motion-safe:ease-(--mkt-ease) hover:bg-(--mkt-wash) hover:text-(--mkt-ink) focus-visible:[outline:var(--hui-focus-ring)] disabled:cursor-default disabled:opacity-40 disabled:hover:bg-transparent pointer-coarse:size-11"
     >
       {children}
     </button>

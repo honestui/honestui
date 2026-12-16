@@ -1,16 +1,12 @@
 ---
 title: Pricing blocks
 metaTitle: React Pricing Sections
-description: Subscription plans, a single offer, and a usage estimator that shows its arithmetic.
+description: Team plans, usage estimates, a comparison table and fixed-price offers.
 ---
-
-What your product costs, what the price covers, and when people are charged. Prices are formatted for the currency and locale you set.
 
 ## Three plans with annual billing
 
-Names, prices, actions, and lists share rows across all three plans. Enter a team size and every plan works out what that team would pay, and the raised plate slides to the plan that fits. The yearly price states the total you are charged, not only the monthly equivalent.
-
-The estimate shows the recommended plan’s total and annual savings for the team size you enter. Switch billing periods to see what you would pay.
+Enter a team size, switch the billing period and check how the recommendation and total change.
 
 <BlockPreview name="pricing-three-plans" />
 
@@ -19,12 +15,12 @@ The estimate shows the recommended plan’s total and annual savings for the tea
 | Best for | Subscriptions with a few clear tiers. |
 | Content | Three plans. Three to five features each, with the difference first. |
 | Optional | The yearly note, the closing note, and the recommended line. `fits` on each plan, so the team size moves the recommendation. `seatPicker={false}` hides the field. |
-| States | Monthly and yearly are native radios, so arrow keys work. The team size takes typing, the minus and plus buttons, and the arrow keys. The recommended plan and its total are announced. The plate slides without animation under reduced motion. |
+| States | The seat field accepts typing and step buttons. Arrow keys switch between monthly and yearly prices. |
 | Goes well with | [Signature quote](/docs/marketing/testimonials#signature-quote), [Split questions with contact](/docs/marketing/faqs#split-questions-with-contact) |
 
 ## Single offer
 
-The price set large beside the title, and the week it buys drawn as five days, with each inclusion sitting on the days it takes. Pick an open week and the days take their dates, and the main button books that week.
+Choose an open week for a fixed-price review. The agenda shows exactly when each deliverable is due.
 
 <BlockPreview name="pricing-single-offer" />
 
@@ -33,14 +29,12 @@ The price set large beside the title, and the week it buys drawn as five days, w
 | Best for | Courses, downloads, memberships, and fixed-price services. |
 | Content | One offer and four to six inclusions. |
 | Optional | The note and the description of each inclusion. `days` on an inclusion places it in the week; inclusions without `days` are listed under it. Leave `weeks` empty to hide the picker. |
-| States | The weeks are native radios; booked weeks are outlined, disabled and labeled Booked. The dates roll in when the week changes, and the chosen dates are announced. On a phone the week reads as an agenda. |
+| States | Unavailable weeks are disabled. A selected week updates the dates in the agenda and the request link. |
 | Goes well with | [Editorial quote grid](/docs/marketing/testimonials#editorial-quote-grid), [Open question grid](/docs/marketing/faqs#open-question-grid) |
 
 ## Usage-based pricing
 
-A slider for a feel and a field for the exact number. Above the slider, each tier's rate is drawn on the same scale, filling up to the amount chosen, with the average rate above it. The breakdown shows each tier, its rate, and what it adds. Past the last tier, the total gives way to a contact action.
-
-Choose a usage preset or adjust the slider with the arrow keys. Home returns to zero usage.
+Enter an exact volume or move the slider. The estimate shows the included usage and the cost of each additional tier.
 
 <BlockPreview name="pricing-usage" />
 
@@ -49,13 +43,13 @@ Choose a usage preset or adjust the slider with the arrow keys. Home returns to 
 | Best for | Products billed by volume. |
 | Content | Three to five tiers and one sentence that defines the unit. |
 | Optional | The assumptions list. |
-| States | Typing and dragging update one estimate. The slider moves through orders of magnitude and speaks whole numbers. The total is announced politely. |
+| States | Presets, keyboard steps and direct entry share one value. Past the last tier the estimator offers a sales contact. |
 | Also installs | [Field](/docs/components/field), [Input](/docs/components/input), [Slider](/docs/components/slider) |
 | Goes well with | [Open benefit columns](/docs/marketing/features#open-benefit-columns), [Centered questions](/docs/marketing/faqs#centered-questions) |
 
 ## Plan comparison table
 
-A full feature comparison under a plan row that stays at the top of the screen while the table scrolls. A switch hides every row the plans share, so only the differences are left. Feature groups fold, the column under the pointer is banded, and on a phone one plan at a time sits against the feature names.
+Search for a feature or hide rows that are identical across plans. The plan names stay in view while you compare.
 
 <BlockPreview name="pricing-comparison-table" />
 
@@ -64,11 +58,11 @@ A full feature comparison under a plan row that stays at the top of the screen w
 | Best for | The page after the plan cards, for buyers checking one specific feature. |
 | Content | Two to four plans, and feature rows in a few named groups. Values are a check, a dash, or a few words. |
 | Optional | A recommended plan, marked with a short accent label and a filled button. A `stickyOffset` for a fixed site header. `differencesToggle={false}` removes the switch. |
-| States | Billing switches between monthly and yearly prices. The differences switch says how many shared rows it hid. Each group button reports `aria-expanded`. Below the tablet width a plan switcher picks the column. Highlights and the chevron turn without animation under reduced motion. |
+| States | Collapse feature groups, change billing and switch plans on smaller screens. Clear the search to show the remaining rows. |
 
 ## Membership pass
 
-A single membership shown as the pass it buys: under the title, a card engraved edge to edge with a guilloche pattern and the issues it brings, beside the price and what it includes. Type a name and it is printed on the pass, and the first issue is addressed to you. The pattern twists under the pointer and the card leans a few degrees toward it.
+Type a name to personalize an engraved membership pass, save its preview or open a sample issue.
 
 <BlockPreview name="pricing-guilloche-pass" />
 
@@ -77,7 +71,7 @@ A single membership shown as the pass it buys: under the title, a card engraved 
 | Best for | One offer with one price, such as a journal, a club or a yearly pass. |
 | Content | A price and period, three to five things included, and a sentence on billing and cancelling. |
 | Optional | A second action. The name, number and date printed on the pass. `issues` under the pass, or an empty list to hide them. `personalize={false}` removes the name field. |
-| States | The tilt follows a mouse only; touch and keyboard see the card flat, with the pattern drifting slowly. With reduced motion the card does not tilt. |
+| States | The pass updates as you type. Motion follows the pointer when available and the design stays flat with reduced motion. |
 
 ## Usage
 

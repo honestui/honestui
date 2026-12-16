@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { createContext, useContext, useEffect, useRef, type ComponentProps, type ReactNode } from "react";
+import { Fragment, createContext, useContext, useEffect, useRef, type ComponentProps, type ReactNode } from "react";
 import { useConfig } from "@/hooks/use-config";
 import type { FrameworkDemoData, FrameworkDoc } from "@/lib/docs-framework-content";
 import {
@@ -556,11 +556,12 @@ export function FrameworkDocs({ path, title: reactTitle, htmlTitle, doc, prepare
   if (!doc) return children;
 
   if (doc.guide) {
-    // Keep the article mounted when changing framework so the page keeps its
-    // heading anchors and scroll position while a demo swaps its renderer.
+    // The HTML guide can insert setup details before the content. Key the
+    // content so a switch keeps the gallery, selection and previews mounted.
+    const content = <Fragment key="guide-content">{children}</Fragment>;
     if (framework.id === "react") return (
       <GuideContext.Provider value={null}>
-        <article data-docs-framework="react" data-docs-framework-path={path}>{children}</article>
+        <article data-docs-framework="react" data-docs-framework-path={path}>{content}</article>
       </GuideContext.Provider>
     );
     const options = setupOptions(doc, demos);
@@ -617,7 +618,7 @@ export function FrameworkDocs({ path, title: reactTitle, htmlTitle, doc, prepare
               <FrameworkReference doc={doc} />
             </details>
           )}
-          {children}
+          {content}
         </article>
       </GuideContext.Provider>
     );

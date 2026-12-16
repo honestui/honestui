@@ -1,78 +1,71 @@
-"use client";
+"use client"
 
-import * as React from "react";
-import {
-  ArrowRight,
-  Check,
-  ChevronDown,
-  LoaderCircle,
-  Minus,
-  Plus,
-  X,
-} from "honestui/icons";
-import { AnimatePresence, motion, MotionConfig } from "motion/react";
+import * as React from "react"
+import { ArrowRight, Check, ChevronDown, LoaderCircle, Minus, Plus, X } from "honestui/icons"
+import { AnimatePresence, motion, MotionConfig } from "motion/react"
 
-import { cn } from "@/lib/utils";
-import { Button } from "@/registry/default/ui/button";
+import { BillingPaper, BillingPaperHeader } from "@/registry/default/blocks/components/billing-paper"
+import { PlanMark } from "@/registry/default/blocks/components/plan-mark"
 import {
-  Collapsible,
-  CollapsiblePanel,
-  CollapsibleTrigger,
-} from "@/registry/default/ui/collapsible";
-import { Field, FieldLabel } from "@/registry/default/ui/field";
+  PAGE,
+  PAGE_TITLE,
+  WorkspaceBar,
+  type PageNavigation,
+} from "@/registry/default/blocks/components/saas-page"
+import { cn } from "@/lib/utils"
+import { Button } from "@/registry/default/ui/button"
+import { Collapsible, CollapsiblePanel, CollapsibleTrigger } from "@/registry/default/ui/collapsible"
+import { Field, FieldLabel } from "@/registry/default/ui/field"
 import {
   NumberField,
   NumberFieldDecrement,
   NumberFieldGroup,
   NumberFieldIncrement,
   NumberFieldInput,
-} from "@/registry/default/ui/number-field";
-import {
-  ToggleGroup,
-  ToggleGroupItem,
-} from "@/registry/default/ui/toggle-group";
+} from "@/registry/default/ui/number-field"
+import { ToggleGroup, ToggleGroupItem } from "@/registry/default/ui/toggle-group"
 
 /* -------------------------------------------------------------------------------------------------
  * Data shapes
  * -----------------------------------------------------------------------------------------------*/
 
-type PlanId = "free" | "team" | "business" | "enterprise";
-type Period = "monthly" | "yearly";
+type PlanId = "free" | "team" | "business" | "enterprise"
+type Period = "monthly" | "yearly"
 
 interface Plan {
-  id: PlanId;
-  name: string;
-  summary: string;
+  id: PlanId
+  name: string
+  summary: string
   /** Price of one seat for one month, by how it is billed. Null for plans priced by contract. */
-  price: { monthly: number; yearly: number } | null;
+  price: { monthly: number; yearly: number } | null
   /** The most people the plan allows. */
-  seatLimit?: number;
+  seatLimit?: number
 }
 
 interface PlanFeature {
-  id: string;
-  label: string;
+  id: string
+  label: string
   /** What each plan offers. False or missing reads as not included. */
-  values: Partial<Record<PlanId, string | boolean>>;
+  values: Partial<Record<PlanId, string | boolean>>
   /** What this means for the workspace today, such as "6 rules run today". */
-  note?: string;
+  note?: string
   /** What the workspace gets on a plan that offers more. */
-  gainNote?: string;
+  gainNote?: string
   /** What the workspace loses on a plan that offers less. */
-  lossNote?: string;
+  lossNote?: string
 }
 
 interface Subscription {
-  plan: PlanId;
-  period: Period;
-  seats: number;
+  plan: PlanId
+  period: Period
+  seats: number
 }
 
 /** The current billing period. Dates are ISO. */
 interface BillingCycle {
-  start: string;
-  end: string;
-  today: string;
+  start: string
+  end: string
+  today: string
 }
 
 /* -------------------------------------------------------------------------------------------------
@@ -83,29 +76,29 @@ const PLANS: Plan[] = [
   {
     id: "free",
     name: "Free",
-    summary: "For trying Recto with a few people.",
+    summary: "Try approvals on a small team.",
     price: { monthly: 0, yearly: 0 },
     seatLimit: 3,
   },
   {
     id: "team",
     name: "Team",
-    summary: "Approval rules and Slack for a growing team.",
+    summary: "Set approval rules and sync with Slack.",
     price: { monthly: 15, yearly: 12 },
   },
   {
     id: "business",
     name: "Business",
-    summary: "Single sign-on, custom roles, a full audit log.",
+    summary: "Add SSO, custom roles and a full audit log.",
     price: { monthly: 29, yearly: 24 },
   },
   {
     id: "enterprise",
     name: "Enterprise",
-    summary: "Your own region, SCIM, and a contract that fits.",
+    summary: "Choose a data region and provision via SCIM.",
     price: null,
   },
-];
+]
 
 const FEATURES: PlanFeature[] = [
   {
@@ -212,36 +205,35 @@ const FEATURES: PlanFeature[] = [
     },
     note: "EU today",
   },
-];
+]
 
-const CURRENT: Subscription = { plan: "team", period: "monthly", seats: 14 };
+const CURRENT: Subscription = { plan: "team", period: "monthly", seats: 14 }
 const CYCLE: BillingCycle = {
   start: "2026-12-01",
   end: "2026-12-31",
   today: "2026-12-07",
-};
+}
 
 /* -------------------------------------------------------------------------------------------------
  * Tokens and formatting
  * -----------------------------------------------------------------------------------------------*/
 
 const TOKENS =
-  "[--caution:#a85400] [--card:0_0_0_1px_rgb(15_23_42/0.08),0_2px_4px_rgb(15_23_42/0.04),0_16px_32px_-24px_rgb(15_23_42/0.18)] [--float:0_0_0_0.5px_rgb(0_0_0/0.09),0_2px_6px_rgb(0_0_0/0.05),0_16px_40px_-12px_rgb(0_0_0/0.2)] [--rule:rgb(0_0_0/0.08)] [--wash:#f5f5f6] [--stage:#f5f5f6] [--sheet:#ffffff] [--fold:#e9e9eb] [--gain:color-mix(in_oklch,var(--hui-color-background-accent-emphasis)_7%,var(--hui-color-background-base-primary))] [--loss:color-mix(in_oklch,#a85400_7%,var(--hui-color-background-base-primary))] [--bar:#1b1b1d] [--bar-ink:#ffffff] [--bar-hover:rgb(255_255_255/0.1)] dark:[--caution:#ffb454] dark:[--card:inset_0_0_0_1px_rgb(255_255_255/0.1),0_4px_12px_-4px_rgb(0_0_0/0.28)] dark:[--float:inset_0_0_0_0.5px_rgb(255_255_255/0.14),0_16px_40px_-12px_rgb(0_0_0/0.7)] dark:[--rule:rgb(255_255_255/0.09)] dark:[--wash:#1e1e20] dark:[--stage:#1b1b1d] dark:[--sheet:#232325] dark:[--fold:#2e2e31] dark:[--gain:color-mix(in_oklch,var(--hui-color-background-accent-emphasis)_14%,var(--hui-color-background-base-primary))] dark:[--loss:color-mix(in_oklch,#ffb454_10%,var(--hui-color-background-base-primary))] dark:[--bar:#2b2b2e]";
+  "[--caution:#a85400] [--card:0_0_0_1px_rgb(15_23_42/0.08),0_2px_4px_rgb(15_23_42/0.04),0_16px_32px_-24px_rgb(15_23_42/0.18)] [--float:0_0_0_0.5px_rgb(0_0_0/0.09),0_2px_6px_rgb(0_0_0/0.05),0_16px_40px_-12px_rgb(0_0_0/0.2)] [--rule:rgb(0_0_0/0.08)] [--wash:#f5f5f6] [--stage:#f5f5f6] [--sheet:#ffffff] [--fold:#e9e9eb] [--gain:color-mix(in_oklch,var(--hui-color-background-accent-emphasis)_7%,var(--hui-color-background-base-primary))] [--loss:color-mix(in_oklch,#a85400_7%,var(--hui-color-background-base-primary))] [--bar:#1b1b1d] [--bar-ink:#ffffff] [--bar-hover:rgb(255_255_255/0.1)] dark:[--caution:#ffb454] dark:[--card:inset_0_0_0_1px_rgb(255_255_255/0.1),0_4px_12px_-4px_rgb(0_0_0/0.28)] dark:[--float:inset_0_0_0_0.5px_rgb(255_255_255/0.14),0_16px_40px_-12px_rgb(0_0_0/0.7)] dark:[--rule:rgb(255_255_255/0.09)] dark:[--wash:#1e1e20] dark:[--stage:#1b1b1d] dark:[--sheet:#232325] dark:[--fold:#2e2e31] dark:[--gain:color-mix(in_oklch,var(--hui-color-background-accent-emphasis)_14%,var(--hui-color-background-base-primary))] dark:[--loss:color-mix(in_oklch,#ffb454_10%,var(--hui-color-background-base-primary))] dark:[--bar:#2b2b2e]"
 
-const SECONDARY =
-  "text-[13px] leading-5 text-[var(--hui-color-foreground-base-secondary)]";
+const SECONDARY = "text-[13px] leading-5 text-[var(--hui-color-foreground-base-secondary)]"
 const BAR_BUTTON =
-  "text-[var(--bar-ink)] no-underline hover:bg-[var(--bar-hover)] hover:no-underline hover:text-[var(--bar-ink)] focus-visible:[outline-color:var(--bar-ink)]";
+  "text-[var(--bar-ink)] no-underline hover:bg-[var(--bar-hover)] hover:no-underline hover:text-[var(--bar-ink)] focus-visible:[outline-color:var(--bar-ink)]"
 
 const moneyFormat = new Intl.NumberFormat("en-US", {
   style: "currency",
   currency: "USD",
-});
+})
 const wholeMoney = new Intl.NumberFormat("en-US", {
   style: "currency",
   currency: "USD",
   maximumFractionDigits: 0,
-});
+})
 const MONTHS = [
   "January",
   "February",
@@ -255,50 +247,48 @@ const MONTHS = [
   "October",
   "November",
   "December",
-];
+]
 
 function money(value: number) {
-  return moneyFormat.format(value).replace("-", "−");
+  return moneyFormat.format(value).replace("-", "−")
 }
 
 function cents(value: number) {
-  return Math.round(value * 100) / 100;
+  return Math.round(value * 100) / 100
 }
 
 function parseDate(iso: string) {
-  const [year, month, day] = iso.split("-").map(Number);
-  return new Date(year, month - 1, day);
+  const [year, month, day] = iso.split("-").map(Number)
+  return new Date(year, month - 1, day)
 }
 
 function toIso(date: Date) {
-  return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
+  return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`
 }
 
 function addDays(iso: string, days: number) {
-  const date = parseDate(iso);
-  date.setDate(date.getDate() + days);
-  return toIso(date);
+  const date = parseDate(iso)
+  date.setDate(date.getDate() + days)
+  return toIso(date)
 }
 
 function shortDate(iso: string, year = false) {
-  const date = parseDate(iso);
-  return `${date.getDate()} ${MONTHS[date.getMonth()].slice(0, 3)}${year ? ` ${date.getFullYear()}` : ""}`;
+  const date = parseDate(iso)
+  return `${date.getDate()} ${MONTHS[date.getMonth()].slice(0, 3)}${year ? ` ${date.getFullYear()}` : ""}`
 }
 
 function longDate(iso: string, year = false) {
-  const date = parseDate(iso);
-  return `${date.getDate()} ${MONTHS[date.getMonth()]}${year ? ` ${date.getFullYear()}` : ""}`;
+  const date = parseDate(iso)
+  return `${date.getDate()} ${MONTHS[date.getMonth()]}${year ? ` ${date.getFullYear()}` : ""}`
 }
 
 function planLabel(plan: Plan, period: Period) {
-  return plan.price && plan.price.monthly > 0
-    ? `${plan.name}, ${period}`
-    : plan.name;
+  return plan.price && plan.price.monthly > 0 ? `${plan.name}, ${period}` : plan.name
 }
 
 /** Dollars in the ink, cents a step back: the house way of setting money large. */
 function Money({ value, className }: { value: number; className?: string }) {
-  const [whole, fraction] = money(value).split(".");
+  const [whole, fraction] = money(value).split(".")
   return (
     <span className={cn("tabular-nums", className)}>
       {whole}
@@ -306,7 +296,7 @@ function Money({ value, className }: { value: number; className?: string }) {
         .{fraction}
       </span>
     </span>
-  );
+  )
 }
 
 /* -------------------------------------------------------------------------------------------------
@@ -314,78 +304,18 @@ function Money({ value, className }: { value: number; className?: string }) {
  * -----------------------------------------------------------------------------------------------*/
 
 interface SheetLine {
-  key: string;
-  label: string;
-  detail?: string;
-  quantity?: number;
-  unitPrice?: number;
-  amount: number;
-}
-
-function RectoMark() {
-  return (
-    <span className="flex items-center gap-1.5 text-[14px] leading-5 font-semibold tracking-[-0.01em]">
-      <svg
-        aria-hidden="true"
-        viewBox="0 0 14 16"
-        className="h-4 w-3.5"
-        fill="none"
-      >
-        <path
-          d="M2 .75h7l4.25 4.25v8.25c0 1.1-.9 2-2 2H2c-1.1 0-2-.9-2-2V2.75c0-1.1.9-2 2-2Z"
-          fill="currentColor"
-        />
-        <path
-          d="M9 .75V3c0 1.1.9 2 2 2h2.25"
-          stroke="var(--sheet)"
-          strokeWidth="1"
-        />
-      </svg>
-      Recto
-    </span>
-  );
-}
-
-/** A sheet of paper with a folded corner. */
-function Sheet({
-  children,
-  className,
-}: {
-  children: React.ReactNode;
-  className?: string;
-}) {
-  return (
-    <div
-      className={cn(
-        "relative rounded-[var(--hui-radius-3)] bg-[var(--sheet)] shadow-[var(--card)]",
-        className,
-      )}
-    >
-      <span
-        aria-hidden="true"
-        className="absolute -top-px -right-px size-[22px] bg-[var(--stage)] [clip-path:polygon(0_0,100%_0,100%_100%)]"
-      />
-      <span
-        aria-hidden="true"
-        className="absolute top-0 right-0 size-[21px] rounded-bl-[4px] bg-[var(--fold)] [clip-path:polygon(0_0,0_100%,100%_100%)]"
-      />
-      {children}
-    </div>
-  );
+  key: string
+  label: string
+  detail?: string
+  quantity?: number
+  unitPrice?: number
+  amount: number
 }
 
 /** Lines stacked for a narrow column: label and amount, then quantity times unit. */
-function SheetLines({
-  lines,
-  taxLabel,
-  taxRate,
-}: {
-  lines: SheetLine[];
-  taxLabel: string;
-  taxRate: number;
-}) {
-  const subtotal = cents(lines.reduce((sum, line) => sum + line.amount, 0));
-  const tax = cents(subtotal * taxRate);
+function SheetLines({ lines, taxLabel, taxRate }: { lines: SheetLine[]; taxLabel: string; taxRate: number }) {
+  const subtotal = cents(lines.reduce((sum, line) => sum + line.amount, 0))
+  const tax = cents(subtotal * taxRate)
   return (
     <dl className="m-0 text-[13px] leading-5">
       {lines.map((line) => (
@@ -397,8 +327,7 @@ function SheetLines({
           <dd
             className={cn(
               "m-0 text-right tabular-nums",
-              line.amount < 0 &&
-                "text-[var(--hui-color-foreground-base-secondary)]",
+              line.amount < 0 && "text-[var(--hui-color-foreground-base-secondary)]"
             )}
           >
             {money(line.amount)}
@@ -430,7 +359,7 @@ function SheetLines({
         <dd className="m-0 text-right tabular-nums">{money(tax)}</dd>
       </div>
     </dl>
-  );
+  )
 }
 
 /* -------------------------------------------------------------------------------------------------
@@ -438,13 +367,13 @@ function SheetLines({
  * -----------------------------------------------------------------------------------------------*/
 
 interface Quote {
-  kind: "same" | "now" | "later" | "contact" | "blocked";
-  lines: SheetLine[];
-  total: number;
+  kind: "same" | "now" | "later" | "contact" | "blocked"
+  lines: SheetLine[]
+  total: number
   /** When the new price starts, and what it is. */
-  next?: { date: string; amount: number; period: Period };
+  next?: { date: string; amount: number; period: Period }
   /** Why the switch can't happen yet. */
-  reason?: string;
+  reason?: string
 }
 
 function quote(
@@ -453,50 +382,37 @@ function quote(
   next: Subscription,
   cycle: BillingCycle,
   taxRate: number,
-  inUse: number,
+  inUse: number
 ): Quote {
-  const from = plans.find((plan) => plan.id === current.plan);
-  const to = plans.find((plan) => plan.id === next.plan);
-  if (!from?.price || !to) return { kind: "same", lines: [], total: 0 };
-  if (!to.price) return { kind: "contact", lines: [], total: 0 };
+  const from = plans.find((plan) => plan.id === current.plan)
+  const to = plans.find((plan) => plan.id === next.plan)
+  if (!from?.price || !to) return { kind: "same", lines: [], total: 0 }
+  if (!to.price) return { kind: "contact", lines: [], total: 0 }
   if (to.seatLimit && inUse > to.seatLimit) {
     return {
       kind: "blocked",
       lines: [],
       total: 0,
       reason: `${to.name} allows ${to.seatLimit} people. Remove ${inUse - to.seatLimit} from Members first.`,
-    };
+    }
   }
 
-  const rank = (id: PlanId) => plans.findIndex((plan) => plan.id === id);
+  const rank = (id: PlanId) => plans.findIndex((plan) => plan.id === id)
   const periodDays =
-    Math.round(
-      (parseDate(cycle.end).getTime() - parseDate(cycle.start).getTime()) /
-        86400000,
-    ) + 1;
+    Math.round((parseDate(cycle.end).getTime() - parseDate(cycle.start).getTime()) / 86400000) + 1
   const daysLeft =
-    Math.round(
-      (parseDate(cycle.end).getTime() - parseDate(cycle.today).getTime()) /
-        86400000,
-    ) + 1;
-  const renew = addDays(cycle.end, 1);
-  const seatYear = (plan: Plan) => (plan.price ? plan.price.yearly * 12 : 0);
+    Math.round((parseDate(cycle.end).getTime() - parseDate(cycle.today).getTime()) / 86400000) + 1
+  const renew = addDays(cycle.end, 1)
+  const seatYear = (plan: Plan) => (plan.price ? plan.price.yearly * 12 : 0)
   const unused = cents(
-    ((current.period === "yearly" ? seatYear(from) : from.price.monthly) *
-      daysLeft) /
-      periodDays,
-  );
-  const samePlan = to.id === from.id;
+    ((current.period === "yearly" ? seatYear(from) : from.price.monthly) * daysLeft) / periodDays
+  )
+  const samePlan = to.id === from.id
 
   if (samePlan && next.period === current.period) {
-    if (next.seats === current.seats)
-      return { kind: "same", lines: [], total: 0 };
-    const unit = cents(
-      ((next.period === "yearly" ? seatYear(to) : to.price.monthly) *
-        daysLeft) /
-        periodDays,
-    );
-    const added = next.seats - current.seats;
+    if (next.seats === current.seats) return { kind: "same", lines: [], total: 0 }
+    const unit = cents(((next.period === "yearly" ? seatYear(to) : to.price.monthly) * daysLeft) / periodDays)
+    const added = next.seats - current.seats
     const lines: SheetLine[] =
       added > 0
         ? [
@@ -509,26 +425,21 @@ function quote(
               detail: `${daysLeft} of ${periodDays} days`,
             },
           ]
-        : [];
-    const subtotal = cents(lines.reduce((sum, line) => sum + line.amount, 0));
+        : []
+    const subtotal = cents(lines.reduce((sum, line) => sum + line.amount, 0))
     return {
       kind: added > 0 ? "now" : "later",
       lines,
       total: cents(subtotal * (1 + taxRate)),
       next: {
         date: renew,
-        amount: cents(
-          next.seats *
-            (next.period === "yearly" ? seatYear(to) : to.price.monthly),
-        ),
+        amount: cents(next.seats * (next.period === "yearly" ? seatYear(to) : to.price.monthly)),
         period: next.period,
       },
-    };
+    }
   }
 
-  const upgrade =
-    rank(to.id) > rank(from.id) ||
-    (rank(to.id) === rank(from.id) && next.period === "yearly");
+  const upgrade = rank(to.id) > rank(from.id) || (rank(to.id) === rank(from.id) && next.period === "yearly")
   if (!upgrade) {
     return {
       kind: "later",
@@ -536,13 +447,10 @@ function quote(
       total: 0,
       next: {
         date: renew,
-        amount: cents(
-          next.seats *
-            (next.period === "yearly" ? seatYear(to) : to.price.monthly),
-        ),
+        amount: cents(next.seats * (next.period === "yearly" ? seatYear(to) : to.price.monthly)),
         period: next.period,
       },
-    };
+    }
   }
 
   const credit: SheetLine = {
@@ -552,7 +460,7 @@ function quote(
     quantity: current.seats,
     unitPrice: -unused,
     amount: -cents(unused * current.seats),
-  };
+  }
 
   if (next.period === "yearly") {
     const end = addDays(
@@ -560,11 +468,11 @@ function quote(
         new Date(
           parseDate(cycle.today).getFullYear() + 1,
           parseDate(cycle.today).getMonth(),
-          parseDate(cycle.today).getDate(),
-        ),
+          parseDate(cycle.today).getDate()
+        )
       ),
-      -1,
-    );
+      -1
+    )
     const lines: SheetLine[] = [
       {
         key: "plan",
@@ -575,8 +483,8 @@ function quote(
         amount: cents(seatYear(to) * next.seats),
       },
       credit,
-    ];
-    const subtotal = cents(lines.reduce((sum, line) => sum + line.amount, 0));
+    ]
+    const subtotal = cents(lines.reduce((sum, line) => sum + line.amount, 0))
     return {
       kind: "now",
       lines,
@@ -586,10 +494,10 @@ function quote(
         amount: cents(seatYear(to) * next.seats),
         period: "yearly",
       },
-    };
+    }
   }
 
-  const unit = cents((to.price.monthly * daysLeft) / periodDays);
+  const unit = cents((to.price.monthly * daysLeft) / periodDays)
   const lines: SheetLine[] = [
     {
       key: "plan",
@@ -600,8 +508,8 @@ function quote(
       amount: cents(unit * next.seats),
     },
     credit,
-  ];
-  const subtotal = cents(lines.reduce((sum, line) => sum + line.amount, 0));
+  ]
+  const subtotal = cents(lines.reduce((sum, line) => sum + line.amount, 0))
   return {
     kind: "now",
     lines,
@@ -611,62 +519,33 @@ function quote(
       amount: cents(to.price.monthly * next.seats),
       period: "monthly",
     },
-  };
+  }
 }
 
-type Change = "gain" | "loss" | "same";
+type Change = "gain" | "loss" | "same"
 
 function featureValue(feature: PlanFeature, plan: PlanId) {
-  return feature.values[plan] ?? false;
+  return feature.values[plan] ?? false
 }
 
-function compareFeature(
-  plans: Plan[],
-  feature: PlanFeature,
-  from: PlanId,
-  to: PlanId,
-): Change {
-  const a = featureValue(feature, from);
-  const b = featureValue(feature, to);
-  if (a === b) return "same";
-  const rank = (id: PlanId) => plans.findIndex((plan) => plan.id === id);
-  return rank(to) > rank(from) ? "gain" : "loss";
+function compareFeature(plans: Plan[], feature: PlanFeature, from: PlanId, to: PlanId): Change {
+  const a = featureValue(feature, from)
+  const b = featureValue(feature, to)
+  if (a === b) return "same"
+  const rank = (id: PlanId) => plans.findIndex((plan) => plan.id === id)
+  return rank(to) > rank(from) ? "gain" : "loss"
 }
 
-function ValueText({
-  value,
-  muted,
-}: {
-  value: string | boolean;
-  muted?: boolean;
-}) {
+function ValueText({ value, muted }: { value: string | boolean; muted?: boolean }) {
   if (value === true)
     return (
-      <span
-        className={
-          muted
-            ? "text-[var(--hui-color-foreground-base-secondary)]"
-            : undefined
-        }
-      >
-        Included
-      </span>
-    );
+      <span className={muted ? "text-[var(--hui-color-foreground-base-secondary)]" : undefined}>Included</span>
+    )
   if (value === false)
-    return (
-      <span className="text-[var(--hui-color-foreground-base-secondary)]">
-        Not included
-      </span>
-    );
+    return <span className="text-[var(--hui-color-foreground-base-secondary)]">Not included</span>
   return (
-    <span
-      className={
-        muted ? "text-[var(--hui-color-foreground-base-secondary)]" : undefined
-      }
-    >
-      {value}
-    </span>
-  );
+    <span className={muted ? "text-[var(--hui-color-foreground-base-secondary)]" : undefined}>{value}</span>
+  )
 }
 
 /* -------------------------------------------------------------------------------------------------
@@ -674,27 +553,28 @@ function ValueText({
  * -----------------------------------------------------------------------------------------------*/
 
 interface BillingChangePlanProps {
-  plans?: Plan[];
+  plans?: Plan[]
   /** What each plan offers, with what it means for this workspace. */
-  features?: PlanFeature[];
+  features?: PlanFeature[]
   /** The plan, billing cycle and seats today. */
-  current?: Subscription;
+  current?: Subscription
   /** The current billing period. */
-  cycle?: BillingCycle;
+  cycle?: BillingCycle
   /** What is picked first. Defaults to the next plan up, billed yearly. */
-  defaultSelection?: Subscription;
+  defaultSelection?: Subscription
   /** People and invites holding seats. Seats can't go lower. */
-  inUse?: number;
-  workspace?: string;
-  taxRate?: number;
-  taxLabel?: string;
+  inUse?: number
+  workspace?: string
+  taxRate?: number
+  taxLabel?: string
   /** The card that pays, as shown to people. */
-  paymentMethod?: string;
+  paymentMethod?: string
   /** Called to make the switch. Resolve when it is done. */
-  onConfirm?: (next: Subscription, dueToday: number) => Promise<void> | void;
+  onConfirm?: (next: Subscription, dueToday: number) => Promise<void> | void
   /** Where "Talk to us" goes for plans without a price. */
-  contactHref?: string;
-  className?: string;
+  contactHref?: string
+  navigation?: PageNavigation
+  className?: string
 }
 
 function BillingChangePlan({
@@ -710,83 +590,70 @@ function BillingChangePlan({
   paymentMethod = "Visa ending 4242",
   onConfirm,
   contactHref = "mailto:sales@recto.app",
+  navigation,
   className,
 }: BillingChangePlanProps) {
-  const titleId = React.useId();
-  const plansId = React.useId();
-  const diffId = React.useId();
-  const receiptId = React.useId();
-  const [current, setCurrent] = React.useState(initialCurrent);
+  const titleId = React.useId()
+  const plansId = React.useId()
+  const diffId = React.useId()
+  const receiptId = React.useId()
+  const [current, setCurrent] = React.useState(initialCurrent)
   const nextUp =
-    plans[plans.findIndex((plan) => plan.id === initialCurrent.plan) + 1]?.id ??
-    initialCurrent.plan;
+    plans[plans.findIndex((plan) => plan.id === initialCurrent.plan) + 1]?.id ?? initialCurrent.plan
   const [selection, setSelection] = React.useState<Subscription>(
     defaultSelection ?? {
       plan: nextUp,
       period: "yearly",
       seats: initialCurrent.seats,
-    },
-  );
-  const [status, setStatus] = React.useState<"idle" | "working" | "done">(
-    "idle",
-  );
-  const [confirmError, setConfirmError] = React.useState(false);
-  const [notice, setNotice] = React.useState("");
+    }
+  )
+  const [status, setStatus] = React.useState<"idle" | "working" | "done">("idle")
+  const [confirmError, setConfirmError] = React.useState(false)
+  const [notice, setNotice] = React.useState("")
 
-  const from = plans.find((plan) => plan.id === current.plan) ?? plans[0];
-  const to = plans.find((plan) => plan.id === selection.plan) ?? plans[0];
-  const result = quote(plans, current, selection, cycle, taxRate, inUse);
+  const from = plans.find((plan) => plan.id === current.plan) ?? plans[0]
+  const to = plans.find((plan) => plan.id === selection.plan) ?? plans[0]
+  const result = quote(plans, current, selection, cycle, taxRate, inUse)
   const changes = features.map((feature) => ({
     feature,
     change: compareFeature(plans, feature, current.plan, selection.plan),
-  }));
-  const gains = changes.filter((item) => item.change === "gain");
-  const losses = changes.filter((item) => item.change === "loss");
-  const same = changes.filter((item) => item.change === "same");
-  const yearlySaving = to.price
-    ? (to.price.monthly - to.price.yearly) * 12 * selection.seats
-    : 0;
-  const bestSaving = Math.max(
-    ...plans.map((plan) =>
-      plan.price && plan.price.monthly
-        ? Math.round(
-            ((plan.price.monthly - plan.price.yearly) / plan.price.monthly) *
-              100,
-          )
-        : 0,
-    ),
-  );
-  const renewMonth = MONTHS[parseDate(addDays(cycle.end, 1)).getMonth()];
+  }))
+  const gains = changes.filter((item) => item.change === "gain")
+  const losses = changes.filter((item) => item.change === "loss")
+  const same = changes.filter((item) => item.change === "same")
+  const yearlySaving = to.price ? (to.price.monthly - to.price.yearly) * 12 * selection.seats : 0
+  const savingPercent = to.price?.monthly ? Math.round((1 - to.price.yearly / to.price.monthly) * 100) : 0
+  const renewMonth = MONTHS[parseDate(addDays(cycle.end, 1)).getMonth()]
 
   const pick = (patch: Partial<Subscription>) => {
-    if (status === "working") return;
-    setNotice("");
-    setConfirmError(false);
-    setStatus("idle");
-    setSelection((value) => ({ ...value, ...patch }));
-  };
+    if (status === "working") return
+    setNotice("")
+    setConfirmError(false)
+    setStatus("idle")
+    setSelection((value) => ({ ...value, ...patch }))
+  }
 
   const confirm = async () => {
-    if (status !== "idle") return;
-    setStatus("working");
-    setConfirmError(false);
+    if (status !== "idle") return
+    setStatus("working")
+    setConfirmError(false)
     try {
       await (onConfirm
         ? onConfirm(selection, result.total)
-        : new Promise((resolve) => setTimeout(resolve, 900)));
+        : new Promise((resolve) => setTimeout(resolve, 900)))
     } catch {
-      setStatus("idle");
-      setConfirmError(true);
-      return;
+      setStatus("idle")
+      setConfirmError(true)
+      return
     }
-    setStatus("done");
+    setStatus("done")
     setNotice(
       result.kind === "later"
         ? `${planLabel(to, selection.period)} starts on 1 ${renewMonth}.`
-        : `${workspace} is on ${planLabel(to, selection.period)}. ${money(result.total)} charged to ${paymentMethod}.`,
-    );
-    if (result.kind === "now") setCurrent(selection);
-  };
+        : `${workspace} is on ${planLabel(to, selection.period)}. ${money(result.total)} charged to ${paymentMethod}.`
+    )
+    if (result.kind === "now") setCurrent(selection)
+  }
 
   const headline =
     selection.plan === current.plan
@@ -795,13 +662,7 @@ function BillingChangePlan({
           ? `This is ${workspace}’s plan today.`
           : `Same plan, ${selection.seats} seats.`
         : `Same features, billed ${selection.period}.`
-      : `Moving to ${to.name}, ${workspace} gains ${gains.length === 0 ? "nothing" : gains.length === 1 ? "1 thing" : `${gains.length} things`} and loses ${
-          losses.length === 0
-            ? "nothing"
-            : losses.length === 1
-              ? "1"
-              : `${losses.length}`
-        }.`;
+      : `${from.name} to ${to.name} · ${gains.length + losses.length} feature ${gains.length + losses.length === 1 ? "change" : "changes"}`
 
   const cta =
     result.kind === "now"
@@ -810,60 +671,42 @@ function BillingChangePlan({
         ? `Switch on 1 ${renewMonth}`
         : result.kind === "contact"
           ? "Talk to us"
-          : `Switch to ${to.name}`;
+          : `Switch to ${to.name}`
 
   return (
-    <section
-      aria-labelledby={titleId}
-      className={cn(
-        TOKENS,
-        "relative mx-auto w-full max-w-[72rem] px-4 pt-6 pb-10 text-[var(--hui-color-foreground-base-primary)] sm:px-6 lg:px-10 lg:pt-14",
-        className,
-      )}
-    >
+    <section aria-labelledby={titleId} className={cn(TOKENS, PAGE, className)}>
+      <WorkspaceBar navigation={navigation} />
       <MotionConfig reducedMotion="user">
         <header className="flex flex-wrap items-start justify-between gap-x-6 gap-y-4">
           <div className="flex min-w-0 flex-1 basis-64 flex-col gap-1">
-            <h2
-              id={titleId}
-              data-slot="page-title"
-              className="m-0 text-[26px] leading-8 font-medium tracking-[-0.022em]"
-            >
+            <h2 id={titleId} data-slot="page-title" className={PAGE_TITLE}>
               Change plan
             </h2>
             <p className="m-0 text-sm leading-[22px] text-[var(--hui-color-foreground-base-secondary)]">
-              {workspace} is on {planLabel(from, current.period)}, with{" "}
-              {current.seats} seats. Unused time comes back as credit.
+              {workspace} is on {planLabel(from, current.period)}, with {current.seats} seats. Unused time comes
+              back as credit.
             </p>
           </div>
           <div className="flex items-center gap-3">
             <ToggleGroup
               aria-label="Billing cycle"
               value={[selection.period]}
-              onValueChange={(value) =>
-                value[0] && pick({ period: value[0] as Period })
-              }
+              onValueChange={(value) => value[0] && pick({ period: value[0] as Period })}
             >
               <ToggleGroupItem value="monthly" size="sm" className="px-3">
                 Monthly
               </ToggleGroupItem>
-              <ToggleGroupItem
-                value="yearly"
-                size="sm"
-                className="gap-1.5 px-3"
-              >
+              <ToggleGroupItem value="yearly" size="sm" className="gap-1.5 px-3">
                 Yearly
-                <span className="font-normal text-[var(--hui-color-foreground-accent-primary)]">
-                  −{bestSaving}%
-                </span>
+                {savingPercent > 0 && <span className="text-[var(--ink-blue)]">−{savingPercent}%</span>}
               </ToggleGroupItem>
             </ToggleGroup>
           </div>
         </header>
 
-        <div className="mt-8 grid gap-12 lg:mt-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,21rem)] lg:gap-14">
+        <div className="mt-6 grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,21rem)] xl:gap-8">
           <div className="min-w-0">
-            {/* The plans, side by side. The picked one gets the wash. */}
+            {/* Billing cycle changes all comparable prices together. */}
             <section aria-labelledby={plansId}>
               <h3 id={plansId} className="sr-only">
                 Plans
@@ -871,14 +714,12 @@ function BillingChangePlan({
               <div
                 role="radiogroup"
                 aria-labelledby={plansId}
-                className="-mx-2 grid grid-cols-2 gap-1 sm:-mx-3 xl:grid-cols-4"
+                className="grid grid-cols-2 gap-2.5 sm:gap-3 xl:grid-cols-4"
               >
                 {plans.map((plan, index) => {
-                  const selected = plan.id === selection.plan;
-                  const isCurrent = plan.id === current.plan;
-                  const price = plan.price
-                    ? plan.price[selection.period]
-                    : null;
+                  const selected = plan.id === selection.plan
+                  const isCurrent = plan.id === current.plan
+                  const price = plan.price ? plan.price[selection.period] : null
                   return (
                     <button
                       key={plan.id}
@@ -889,34 +730,27 @@ function BillingChangePlan({
                       onClick={() => pick({ plan: plan.id })}
                       onKeyDown={(event) => {
                         const step =
-                          event.key === "ArrowRight" ||
-                          event.key === "ArrowDown"
+                          event.key === "ArrowRight" || event.key === "ArrowDown"
                             ? 1
-                            : event.key === "ArrowLeft" ||
-                                event.key === "ArrowUp"
+                            : event.key === "ArrowLeft" || event.key === "ArrowUp"
                               ? -1
-                              : 0;
-                        if (!step) return;
-                        event.preventDefault();
-                        const nextPlan =
-                          plans[(index + step + plans.length) % plans.length];
-                        pick({ plan: nextPlan.id });
-                        const group = event.currentTarget.parentElement;
+                              : 0
+                        if (!step) return
+                        event.preventDefault()
+                        const nextPlan = plans[(index + step + plans.length) % plans.length]
+                        pick({ plan: nextPlan.id })
+                        const group = event.currentTarget.parentElement
                         requestAnimationFrame(() =>
-                          (
-                            group?.querySelector(
-                              '[aria-checked="true"]',
-                            ) as HTMLElement | null
-                          )?.focus(),
-                        );
+                          (group?.querySelector('[aria-checked="true"]') as HTMLElement | null)?.focus()
+                        )
                       }}
-                      className="group relative flex min-w-0 cursor-pointer flex-col rounded-[14px] px-3 py-3.5 text-left outline-none focus-visible:[outline:var(--hui-focus-ring)] sm:px-4 sm:py-4"
+                      className="group relative flex min-w-0 cursor-pointer flex-col rounded-[16px] border border-[var(--line)] bg-[var(--surface)] p-3 text-left shadow-[0_1px_2px_#10204008] outline-none hover:border-[var(--ink-blue)] focus-visible:[outline:var(--hui-focus-ring)] aria-checked:border-[var(--hui-color-background-accent-emphasis)] sm:p-4"
                     >
                       {selected ? (
                         <motion.span
                           aria-hidden="true"
                           layoutId={`${titleId}-plan`}
-                          className="absolute inset-0 rounded-[inherit] bg-[var(--wash)]"
+                          className="absolute inset-0 rounded-[inherit] bg-[var(--soft-blue)] ring-1 ring-[var(--hui-color-background-accent-emphasis)]"
                           transition={{
                             type: "spring",
                             bounce: 0.12,
@@ -924,71 +758,70 @@ function BillingChangePlan({
                           }}
                         />
                       ) : null}
-                      <span className="relative flex items-baseline justify-between gap-2">
-                        <span className="text-[14px] leading-5 font-medium">
-                          {plan.name}
-                        </span>
-                        {isCurrent ? (
-                          <span className="text-[13px] leading-[18px] text-[var(--hui-color-foreground-base-secondary)]">
+                      <span className="relative flex flex-wrap items-center justify-between gap-1">
+                        <PlanMark
+                          tier={index + 1}
+                          className={cn(
+                            "size-8",
+                            selected
+                              ? "text-[var(--ink-blue)]"
+                              : "text-[var(--hui-color-foreground-base-secondary)]"
+                          )}
+                        />
+                        {isCurrent && (
+                          <span className="rounded-md bg-[var(--neutral)] px-1.5 py-0.5 text-xs font-medium">
                             Current
                           </span>
-                        ) : null}
-                      </span>
-                      <span className="relative mt-2 flex items-baseline gap-1.5">
-                        <span
-                          className={cn(
-                            "text-[26px] leading-8 font-medium tracking-[-0.03em] tabular-nums motion-safe:transition-colors",
-                            selected
-                              ? ""
-                              : "text-[var(--hui-color-foreground-base-secondary)] group-hover:text-[var(--hui-color-foreground-base-primary)]",
-                          )}
-                        >
-                          {price === null ? "Custom" : wholeMoney.format(price)}
-                        </span>
-                        {price !== null && price > 0 ? (
-                          <span className="text-[13px] leading-[18px] text-[var(--hui-color-foreground-base-secondary)]">
-                            a seat a month
+                        )}
+                        {!isCurrent && (
+                          <span
+                            aria-hidden="true"
+                            className={cn(
+                              "flex size-4 items-center justify-center rounded-full border border-[var(--hui-color-border-base-primary)]",
+                              selected && "border-0 bg-[var(--hui-color-background-accent-emphasis)] text-white"
+                            )}
+                          >
+                            {selected && <Check className="size-3" />}
                           </span>
-                        ) : null}
-                      </span>
-                      <span className="relative mt-1 text-[13px] leading-5 text-[var(--hui-color-foreground-base-secondary)]">
-                        {plan.price &&
-                        plan.price.monthly > 0 &&
-                        selection.period === "yearly" ? (
-                          <>
-                            <span className="line-through decoration-[var(--hui-color-foreground-base-secondary)]">
-                              {wholeMoney.format(plan.price.monthly)}
-                            </span>{" "}
-                            billed monthly
-                          </>
-                        ) : plan.seatLimit ? (
-                          `Up to ${plan.seatLimit} people`
-                        ) : plan.price ? (
-                          `${wholeMoney.format(plan.price.yearly)} billed yearly`
-                        ) : (
-                          "Priced by contract"
                         )}
                       </span>
-                      <span className="relative mt-3 text-[13px] leading-5 text-[var(--hui-color-foreground-base-secondary)] max-sm:hidden">
+                      <span className="relative mt-3 text-[15px] leading-5 font-medium">{plan.name}</span>
+                      <span className="relative mt-1.5 flex flex-wrap items-baseline gap-x-1.5">
+                        <span className="text-[clamp(1.375rem,2vw,1.75rem)] leading-8 font-semibold tracking-tight tabular-nums">
+                          {price === null ? "Custom" : wholeMoney.format(price)}
+                        </span>
+                        {price !== null && price > 0 && (
+                          <span className="text-[13px] text-[var(--hui-color-foreground-base-secondary)]">
+                            / mo
+                          </span>
+                        )}
+                      </span>
+                      <span className="relative mt-1 text-[13px] leading-5 text-[var(--hui-color-foreground-base-secondary)]">
+                        {plan.seatLimit
+                          ? `Up to ${plan.seatLimit} people`
+                          : !plan.price
+                            ? "By contract"
+                            : selection.period === "yearly"
+                              ? `${wholeMoney.format(plan.price.yearly * 12)} / seat yearly`
+                              : "Per seat, monthly"}
+                      </span>
+                      <span className="relative mt-3 border-t border-[var(--line)] pt-3 text-[13px] leading-5 text-pretty text-[var(--hui-color-foreground-base-secondary)] max-sm:hidden">
                         {plan.summary}
                       </span>
                     </button>
-                  );
+                  )
                 })}
               </div>
             </section>
 
             {/* Exactly what changes for this workspace. */}
-            <section aria-labelledby={diffId} className="mt-12">
+            <section aria-labelledby={diffId} className="mt-7">
               <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-2">
                 <div className="flex min-w-0 flex-col gap-1">
                   <h3 id={diffId} data-slot="section-title" className="sr-only">
                     What changes for {workspace}
                   </h3>
-                  <p
-                    aria-live="polite"
-                    className="m-0 text-[17px] leading-6 font-medium tracking-[-0.014em]"
-                  >
+                  <p aria-live="polite" className="m-0 text-[17px] leading-6 font-medium tracking-[-0.014em]">
                     {headline}
                   </p>
                 </div>
@@ -998,12 +831,12 @@ function BillingChangePlan({
                 <ul className="m-0 mt-4 flex list-none flex-col p-0">
                   <AnimatePresence initial={false} mode="popLayout">
                     {[...losses, ...gains].map(({ feature, change }) => {
-                      const before = featureValue(feature, current.plan);
-                      const after = featureValue(feature, selection.plan);
+                      const before = featureValue(feature, current.plan)
+                      const after = featureValue(feature, selection.plan)
                       const note =
                         change === "gain"
                           ? (feature.gainNote ?? feature.note)
-                          : (feature.lossNote ?? feature.note);
+                          : (feature.lossNote ?? feature.note)
                       return (
                         <motion.li
                           key={`${feature.id}-${selection.plan}`}
@@ -1012,7 +845,7 @@ function BillingChangePlan({
                           exit={{ opacity: 0 }}
                           transition={{ duration: 0.2 }}
                           className={cn(
-                            "grid grid-cols-[auto_minmax(0,1fr)] items-start gap-x-3 border-t-[0.5px] border-[var(--rule)] py-3 sm:grid-cols-[auto_minmax(0,1fr)_minmax(0,15rem)]",
+                            "grid grid-cols-[auto_minmax(0,1fr)] items-start gap-x-3 border-t-[0.5px] border-[var(--rule)] py-3 sm:grid-cols-[auto_minmax(0,1fr)_minmax(0,15rem)]"
                           )}
                         >
                           <span
@@ -1021,7 +854,7 @@ function BillingChangePlan({
                               "mt-0.5 flex size-4 items-center justify-center rounded-full",
                               change === "gain"
                                 ? "bg-[var(--hui-color-background-accent-primary)] text-[var(--hui-color-foreground-accent-primary)]"
-                                : "bg-[var(--loss)] text-[var(--caution)]",
+                                : "bg-[var(--loss)] text-[var(--caution)]"
                             )}
                           >
                             {change === "gain" ? (
@@ -1032,9 +865,7 @@ function BillingChangePlan({
                           </span>
                           <span className="min-w-0">
                             <span className="block text-[14px] leading-5 font-medium">
-                              <span className="sr-only">
-                                {change === "gain" ? "Gained: " : "Lost: "}
-                              </span>
+                              <span className="sr-only">{change === "gain" ? "Gained: " : "Lost: "}</span>
                               {feature.label}
                             </span>
                             {note ? (
@@ -1043,7 +874,7 @@ function BillingChangePlan({
                                   "block text-[13px] leading-5",
                                   change === "loss"
                                     ? "text-[var(--caution)]"
-                                    : "text-[var(--hui-color-foreground-base-secondary)]",
+                                    : "text-[var(--hui-color-foreground-base-secondary)]"
                                 )}
                               >
                                 {note}
@@ -1059,28 +890,18 @@ function BillingChangePlan({
                               aria-hidden="true"
                               className="size-3 shrink-0 self-center text-[var(--hui-color-foreground-base-secondary)]"
                             />
-                            <span
-                              className={cn(
-                                "font-medium",
-                                change === "loss" && "text-[var(--caution)]",
-                              )}
-                            >
+                            <span className={cn("font-medium", change === "loss" && "text-[var(--caution)]")}>
                               <span className="sr-only">to </span>
                               <ValueText value={after} />
                             </span>
                           </span>
                         </motion.li>
-                      );
+                      )
                     })}
                   </AnimatePresence>
                 </ul>
               ) : (
-                <p
-                  className={cn(
-                    "mt-4 rounded-[var(--hui-radius-3)] bg-[var(--wash)] px-4 py-4",
-                    SECONDARY,
-                  )}
-                >
+                <p className={cn("mt-4 rounded-[var(--hui-radius-3)] bg-[var(--wash)] px-4 py-4", SECONDARY)}>
                   {selection.plan !== current.plan
                     ? "These plans offer the same things."
                     : selection.period !== current.period
@@ -1096,8 +917,7 @@ function BillingChangePlan({
                       aria-hidden="true"
                       className="size-3.5 motion-safe:transition-transform group-data-[panel-open]:rotate-180"
                     />
-                    {same.length}{" "}
-                    {same.length === 1 ? "thing stays" : "things stay"} the same
+                    {same.length} {same.length === 1 ? "thing stays" : "things stay"} the same
                   </CollapsibleTrigger>
                   <CollapsiblePanel>
                     <ul className="m-0 mt-2 flex list-none flex-col p-0">
@@ -1116,10 +936,7 @@ function BillingChangePlan({
                             ) : null}
                           </span>
                           <span className="text-[var(--hui-color-foreground-base-secondary)]">
-                            <ValueText
-                              value={featureValue(feature, selection.plan)}
-                              muted
-                            />
+                            <ValueText value={featureValue(feature, selection.plan)} muted />
                           </span>
                         </li>
                       ))}
@@ -1131,40 +948,27 @@ function BillingChangePlan({
           </div>
 
           {/* The receipt for today, worked out as you choose. */}
-          <section
-            aria-labelledby={receiptId}
-            className="min-w-0 lg:sticky lg:top-6 lg:self-start"
-          >
-            <div className="rounded-[18px] bg-[var(--stage)] p-3 sm:p-4">
-              <Sheet className="px-5 py-5">
-                <div className="flex items-start justify-between gap-4 pe-4">
-                  <RectoMark />
+          <section aria-labelledby={receiptId} className="min-w-0 lg:sticky lg:top-6 lg:self-start">
+            <div className="rounded-[18px] border border-[var(--line)] bg-[var(--stage)] p-2 sm:p-4">
+              <BillingPaper className="p-4 sm:p-5">
+                <BillingPaperHeader>
                   <h3
                     id={receiptId}
                     data-slot="receipt-title"
                     className="m-0 text-[13px] leading-[18px] font-normal text-[var(--hui-color-foreground-base-secondary)]"
                   >
-                    {result.kind === "later"
-                      ? `Due ${shortDate(addDays(cycle.end, 1))}`
-                      : "Due today"}
+                    {result.kind === "later" ? `Due ${shortDate(addDays(cycle.end, 1))}` : "Due today"}
                   </h3>
-                </div>
+                </BillingPaperHeader>
 
                 <p className="m-0 mt-5 text-[13px] leading-5 text-[var(--hui-color-foreground-base-secondary)]">
                   {planLabel(to, selection.period)}
                 </p>
-                <p
-                  aria-live="polite"
-                  className="m-0 text-[32px] leading-10 font-medium tracking-[-0.03em]"
-                >
-                  {result.kind === "contact" ? (
-                    "Custom"
-                  ) : (
-                    <Money value={result.total} />
-                  )}
+                <p aria-live="polite" className="m-0 text-[34px] leading-10 font-semibold tracking-tight">
+                  {result.kind === "contact" ? "Custom" : <Money value={result.total} />}
                 </p>
 
-                <Field className="mt-4 flex-row items-center justify-between gap-3">
+                <Field className="mt-4 flex-row flex-wrap items-center justify-between gap-3">
                   <FieldLabel className="text-[13px] font-normal text-[var(--hui-color-foreground-base-secondary)]">
                     Seats
                   </FieldLabel>
@@ -1172,12 +976,8 @@ function BillingChangePlan({
                     value={selection.seats}
                     min={inUse}
                     max={500}
-                    disabled={
-                      result.kind === "blocked" || result.kind === "contact"
-                    }
-                    onValueChange={(value) =>
-                      pick({ seats: value ?? selection.seats })
-                    }
+                    disabled={result.kind === "blocked" || result.kind === "contact"}
+                    onValueChange={(value) => pick({ seats: value ?? selection.seats })}
                     size="sm"
                     className="w-[7.5rem]"
                   >
@@ -1191,18 +991,9 @@ function BillingChangePlan({
 
                 <div className="mt-4">
                   {result.lines.length ? (
-                    <SheetLines
-                      lines={result.lines}
-                      taxLabel={taxLabel}
-                      taxRate={taxRate}
-                    />
+                    <SheetLines lines={result.lines} taxLabel={taxLabel} taxRate={taxRate} />
                   ) : (
-                    <p
-                      className={cn(
-                        "m-0 border-t-[0.5px] border-[var(--rule)] pt-3",
-                        SECONDARY,
-                      )}
-                    >
+                    <p className={cn("m-0 border-t-[0.5px] border-[var(--rule)] pt-3", SECONDARY)}>
                       {result.kind === "same"
                         ? "Nothing changes, so nothing is charged."
                         : result.kind === "contact"
@@ -1216,70 +1007,42 @@ function BillingChangePlan({
 
                 {result.next ? (
                   <p className={cn("m-0 mt-4", SECONDARY)}>
-                    Then {money(result.next.amount)} + {taxLabel} on{" "}
-                    {longDate(result.next.date, true)},{" "}
-                    {result.next.period === "yearly"
-                      ? "once a year"
-                      : "each month"}
-                    .
+                    Then {money(result.next.amount)} + {taxLabel} on {longDate(result.next.date, true)},{" "}
+                    {result.next.period === "yearly" ? "once a year" : "each month"}.
                   </p>
                 ) : null}
-                {selection.period === "yearly" &&
-                yearlySaving > 0 &&
-                result.kind !== "same" ? (
+                {selection.period === "yearly" && yearlySaving > 0 && result.kind !== "same" ? (
                   <p className="m-0 mt-1 text-[13px] leading-5 text-[var(--hui-color-foreground-accent-primary)]">
-                    Yearly saves {wholeMoney.format(yearlySaving)} a year
-                    against monthly.
+                    Save {wholeMoney.format(yearlySaving)} per year with annual billing.
                   </p>
                 ) : null}
-                {selection.period === "monthly" &&
-                to.price &&
-                to.price.monthly > to.price.yearly ? (
+                {selection.period === "monthly" && to.price && to.price.monthly > to.price.yearly ? (
                   <button
                     type="button"
                     onClick={() => pick({ period: "yearly" })}
                     className="mt-1 cursor-pointer rounded-[6px] p-0 text-left text-[13px] leading-5 text-[var(--hui-color-foreground-accent-primary)] underline decoration-transparent underline-offset-[3px] outline-none hover:decoration-current focus-visible:[outline:var(--hui-focus-ring)]"
                   >
-                    Yearly would save{" "}
-                    {wholeMoney.format(
-                      (to.price.monthly - to.price.yearly) *
-                        12 *
-                        selection.seats,
-                    )}{" "}
-                    a year
+                    Save {wholeMoney.format((to.price.monthly - to.price.yearly) * 12 * selection.seats)} a year
                   </button>
                 ) : null}
 
                 <div className="mt-5">
                   {result.kind === "contact" ? (
-                    <Button
-                      render={<a href={contactHref} />}
-                      className="w-full"
-                    >
+                    <Button render={<a href={contactHref} />} className="w-full">
                       Talk to us
                     </Button>
                   ) : (
                     <Button
-                      className="w-full"
-                      disabled={
-                        result.kind === "same" ||
-                        result.kind === "blocked" ||
-                        status !== "idle"
-                      }
+                      variant="accent"
+                      className="h-auto min-h-10 w-full py-2 whitespace-normal"
+                      disabled={result.kind === "same" || result.kind === "blocked" || status !== "idle"}
                       onClick={confirm}
                     >
                       {status === "working" ? (
-                        <LoaderCircle
-                          aria-hidden="true"
-                          className="motion-safe:animate-spin"
-                        />
+                        <LoaderCircle aria-hidden="true" className="motion-safe:animate-spin" />
                       ) : null}
                       {status === "done" ? <Check aria-hidden="true" /> : null}
-                      {status === "working"
-                        ? "Switching"
-                        : status === "done"
-                          ? "Done"
-                          : cta}
+                      {status === "working" ? "Switching" : status === "done" ? "Done" : cta}
                     </Button>
                   )}
                   {confirmError && (
@@ -1297,7 +1060,7 @@ function BillingChangePlan({
                           : "Nothing to pay."}
                   </p>
                 </div>
-              </Sheet>
+              </BillingPaper>
             </div>
           </section>
         </div>
@@ -1311,18 +1074,14 @@ function BillingChangePlan({
             // Phones get the total at hand, since the receipt sits below the comparison.
             <div className="pointer-events-auto flex max-w-full items-center gap-1 rounded-[14px] bg-[var(--bar)] p-1 ps-4 text-[var(--bar-ink)] shadow-[var(--float)] sm:hidden">
               <span className="min-w-0 [overflow-wrap:anywhere] py-1.5 pe-2 text-[13px] leading-5 tabular-nums">
-                {result.kind === "later"
-                  ? `Nothing due today`
-                  : `Due today ${money(result.total)}`}
+                {result.kind === "later" ? `Nothing due today` : `Due today ${money(result.total)}`}
               </span>
               <Button
                 variant="link"
                 size="sm"
                 className={BAR_BUTTON}
                 onClick={() =>
-                  document
-                    .getElementById(receiptId)
-                    ?.scrollIntoView({ behavior: "smooth", block: "center" })
+                  document.getElementById(receiptId)?.scrollIntoView({ behavior: "smooth", block: "center" })
                 }
               >
                 Review
@@ -1350,16 +1109,8 @@ function BillingChangePlan({
         </div>
       </MotionConfig>
     </section>
-  );
+  )
 }
 
-export { BillingChangePlan };
-export type {
-  BillingChangePlanProps,
-  BillingCycle,
-  Period,
-  Plan,
-  PlanFeature,
-  PlanId,
-  Subscription,
-};
+export { BillingChangePlan }
+export type { BillingChangePlanProps, BillingCycle, Period, Plan, PlanFeature, PlanId, Subscription }

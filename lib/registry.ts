@@ -1,7 +1,6 @@
 import type { RegistryItem } from "shadcn/schema";
-import { Project, ScriptKind } from "ts-morph";
+import { ts } from "ts-morph";
 import { promises as fs } from "node:fs";
-import { tmpdir } from "node:os";
 import path from "node:path";
 
 import { getMarketingBlock, MARKETING_SHARED_ITEMS } from "@/lib/marketing/catalog";
@@ -128,8 +127,9 @@ export async function getRegistryItem(name: string) {
 
   // Fix file paths.
   const finalFiles = fixFilePaths(processedFiles);
-  const source = processedFiles.map((file) => file.content ?? "").join("\n");
-  const { dependencies, registryDependencies } = getDependencies(source);
+  const { dependencies, registryDependencies } = getDependencies(
+    processedFiles.map((file) => file.content),
+  );
   const bundledNames = new Set(
     processedFiles.flatMap((file) => [
       path.basename(file.path),
@@ -220,8 +220,7 @@ async function getBlockItem(name: string) {
     }),
   );
 
-  const source = files.map((file) => file.content ?? "").join("\n");
-  const detected = getDependencies(source);
+  const detected = getDependencies(files.map((file) => file.content));
   const bundledNames = new Set(
     files.flatMap((file) => [
       path.basename(file.path),
@@ -266,7 +265,7 @@ async function getSaasItem(name: string) {
   const content = (await getFileContent({ path: filePath }))
     .replaceAll("@/registry/default/saas/blocks/", "@/components/saas/")
     .replaceAll("@/registry/default/product/", "@/components/ui/");
-  const detected = getDependencies(content);
+  const detected = getDependencies([content]);
 
   return {
     name,
@@ -334,8 +333,7 @@ async function getMarketingItem(name: string) {
       const filePath = path.join(MARKETING_ROOT, relativePath);
       const content = (await getFileContent({ path: filePath }))
         .replaceAll("@/registry/default/marketing/blocks/", "@/components/marketing/")
-        .replaceAll("@/registry/default/marketing/", "@/components/marketing/")
-        .replaceAll('"/marketing/', `"${MARKETING_IMAGE_ORIGIN}/marketing/`);
+        .replaceAll("@/registry/default/marketing/", "@/components/marketing/");
 
       return {
         path: path.relative(process.cwd(), filePath),
@@ -347,26 +345,24 @@ async function getMarketingItem(name: string) {
   );
 
   const registryDependencies = new Set<string>();
-  const source = files
-    .map((file) => {
-      const directory = path.dirname(file.path);
-      // Shared pieces resolve to the item that owns them, not to a file name.
-      return (file.content ?? "").replace(
-        /(["'])(?:@\/components\/marketing\/(foundation|scenes)\/|\.\/)([\w.-]+)\1/g,
-        (_match, _quote, folder: string | undefined, fileName: string) => {
-          const sharedDirectory = folder ?? path.basename(directory);
-          const owner = getMarketingOwner(
-            sharedDirectory,
-            path.extname(fileName) ? fileName : `${fileName}.tsx`,
-          );
-          if (owner && owner !== name) registryDependencies.add(owner);
-          return '"react"';
-        },
-      );
-    })
-    .join("\n");
+  const sources = files.map((file) => {
+    const directory = path.dirname(file.path);
+    // Shared pieces resolve to the item that owns them, not to a file name.
+    return (file.content ?? "").replace(
+      /(["'])(?:@\/components\/marketing\/(foundation|scenes)\/|\.\/)([\w.-]+)\1/g,
+      (_match, _quote, folder: string | undefined, fileName: string) => {
+        const sharedDirectory = folder ?? path.basename(directory);
+        const owner = getMarketingOwner(
+          sharedDirectory,
+          path.extname(fileName) ? fileName : `${fileName}.tsx`,
+        );
+        if (owner && owner !== name) registryDependencies.add(owner);
+        return '"react"';
+      },
+    );
+  });
 
-  const detected = getDependencies(source);
+  const detected = getDependencies(sources);
   for (const dependency of detected.registryDependencies) {
     registryDependencies.add(dependency);
   }
@@ -441,14 +437,16 @@ async function getShaderFiles(registryFilePath: string) {
   ];
 }
 
-function getDependencies(source: string) {
+function getDependencies(sources: string[]) {
   const dependencies = new Set<string>();
   const registryDependencies = new Set<string>();
-  const imports = source.matchAll(/(?:\bfrom\s+|^\s*import\s*)["']([^"']+)["']/gm);
+  // Scan each module independently. Examples and comments can contain prose
+  // such as `from "Compare plans"` that is not an import.
+  const imports = sources.flatMap(
+    (source) => ts.preProcessFile(source, true, true).importedFiles,
+  );
 
-  for (const match of imports) {
-    const specifier = match[1];
-
+  for (const { fileName: specifier } of imports) {
     if (
       specifier.startsWith("@/registry/default/ui/") ||
       specifier.startsWith("@/registry/default/animated/") ||
@@ -510,31 +508,11 @@ async function getFileContent(file: { path: string; type?: string }) {
     return raw;
   }
 
-  const project = new Project({
-    compilerOptions: {},
-  });
-
-  const tempFile = await createTempSourceFile(file.path);
-  const sourceFile = project.createSourceFile(tempFile, raw, {
-    scriptKind: ScriptKind.TSX,
-  });
-
-  // Remove meta variables.
-  // removeVariable(sourceFile, "iframeHeight")
-  // removeVariable(sourceFile, "containerClassName")
-  // removeVariable(sourceFile, "description")
-
-  let code = sourceFile.getFullText();
-
-  // Some registry items uses default export.
-  // We want to use named export instead.
-  // TODO: do we really need this? - @shadcn.
-  // if (file.type !== "registry:page") {
-  //   code = code.replaceAll("export default", "export")
-  // }
-
-  // Fix imports.
-  code = fixImport(code);
+  let code = fixImport(raw);
+  // The two block collections also share portraits and art in the public directory.
+  if (/[/\\]registry[/\\]default[/\\](marketing|saas|blocks)[/\\]/.test(file.path)) {
+    code = code.replaceAll('"/marketing/', `"${MARKETING_IMAGE_ORIGIN}/marketing/`);
+  }
 
   return code;
 }
@@ -566,11 +544,6 @@ function getFileTarget(file: { path: string; type?: string; target?: string }) {
   }
 
   return target ?? "";
-}
-
-async function createTempSourceFile(filename: string) {
-  const dir = await fs.mkdtemp(path.join(tmpdir(), "shadcn-"));
-  return path.join(dir, filename);
 }
 
 function fixFilePaths(

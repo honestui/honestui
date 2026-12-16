@@ -1,9 +1,17 @@
 "use client"
 
 import * as React from "react"
-import { ArrowUpRight, Bell, Undo2, X } from "honestui/icons"
+import { ArrowUpRight, Bell, CodeXml, Files, HardDrive, Signature, Undo2, X } from "honestui/icons"
 import { motion, MotionConfig } from "motion/react"
 
+import { BlockPortrait } from "@/registry/default/blocks/components/block-portrait"
+import {
+  PAGE,
+  PAGE_TITLE,
+  PANEL,
+  WorkspaceBar,
+  type PageNavigation,
+} from "@/registry/default/blocks/components/saas-page"
 import { cn } from "@/lib/utils"
 import { Avatar, AvatarFallback } from "@/registry/default/ui/avatar"
 import { Button } from "@/registry/default/ui/button"
@@ -157,20 +165,47 @@ const TOKENS =
   "[--caution:#a85400] [--series:#3e63dd] [--series-fill:rgb(62_99_221/0.07)] [--float:0_0_0_0.5px_rgb(0_0_0/0.09),0_2px_6px_rgb(0_0_0/0.05),0_16px_40px_-12px_rgb(0_0_0/0.28)] [--rule:rgb(0_0_0/0.08)] [--wash:#f5f5f6] [--weekend:rgb(0_0_0/0.025)] [--tip:#ffffff] [--bar:#1b1b1d] [--bar-ink:#ffffff] [--bar-dim:rgb(255_255_255/0.66)] [--bar-hover:rgb(255_255_255/0.1)] [--bar-rule:rgb(255_255_255/0.16)] dark:[--caution:#ffb454] dark:[--series:#7590f2] dark:[--series-fill:rgb(117_144_242/0.1)] dark:[--float:inset_0_0_0_0.5px_rgb(255_255_255/0.12),0_16px_40px_-12px_rgb(0_0_0/0.7)] dark:[--rule:rgb(255_255_255/0.09)] dark:[--wash:#1e1e20] dark:[--weekend:rgb(255_255_255/0.025)] dark:[--tip:#222224] dark:[--bar:#2b2b2e]"
 
 const SECONDARY = "text-[13px] leading-5 text-[var(--hui-color-foreground-base-secondary)]"
+const METER_ICONS = new Map([
+  ["signatures", Signature],
+  ["storage", HardDrive],
+  ["api", CodeXml],
+  ["documents", Files],
+])
+
 const CAUTION = "text-[var(--caution)]"
 const BAR_BUTTON =
   "text-[var(--bar-ink)] no-underline hover:bg-[var(--bar-hover)] hover:no-underline hover:text-[var(--bar-ink)] focus-visible:[outline-color:var(--bar-ink)]"
 
-const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"]
+const MONTHS = [
+  "January",
+  "February",
+  "March",
+  "April",
+  "May",
+  "June",
+  "July",
+  "August",
+  "September",
+  "October",
+  "November",
+  "December",
+]
 const MONTHS_SHORT = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
 const WEEKDAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"]
 
 function format(value: number, digits = 0) {
-  return new Intl.NumberFormat("en-US", { minimumFractionDigits: digits, maximumFractionDigits: digits }).format(value)
+  return new Intl.NumberFormat("en-US", {
+    minimumFractionDigits: digits,
+    maximumFractionDigits: digits,
+  }).format(value)
 }
 
 function money(value: number) {
-  return new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", maximumFractionDigits: value >= 100 ? 0 : 2 }).format(value)
+  return new Intl.NumberFormat("en-US", {
+    style: "currency",
+    currency: "USD",
+    maximumFractionDigits: value >= 100 ? 0 : 2,
+  }).format(value)
 }
 
 function initials(name: string) {
@@ -364,6 +399,7 @@ function ForecastChart({
   onThresholdChange: (value: number) => void
   onThresholdCommit: () => void
 }) {
+  const fillId = React.useId()
   const [frameRef, width] = useWidth<HTMLDivElement>()
   const [active, setActive] = React.useState<number | null>(null)
   const [dragging, setDragging] = React.useState(false)
@@ -371,10 +407,11 @@ function ForecastChart({
   const digits = meter.digits ?? 0
   const dragStart = React.useRef<{ id: number; threshold: number } | null>(null)
 
-  const height = compact ? 240 : 320
+  const height = compact ? 232 : 260
   const plotWidth = Math.max(0, width - INSET.left - INSET.right)
   const plotHeight = height - INSET.top - INSET.bottom
-  const floor = meter.startAt ? Math.floor((meter.startAt * 0.8) / 10) * 10 : 0
+  // The full 10–100% alert range must remain visible, including storage carried over from last month.
+  const floor = 0
   const { step, top } = niceScale(Math.max(meter.limit * 1.12, result.end * 1.04) - floor)
   const ceiling = floor + top
   const sx = (x: number) => INSET.left + (x / month.days) * plotWidth
@@ -411,7 +448,14 @@ function ForecastChart({
   }
 
   const onHandleKey = (event: React.KeyboardEvent) => {
-    const steps: Record<string, number> = { ArrowUp: 0.05, ArrowRight: 0.05, ArrowDown: -0.05, ArrowLeft: -0.05, PageUp: 0.1, PageDown: -0.1 }
+    const steps: Record<string, number> = {
+      ArrowUp: 0.05,
+      ArrowRight: 0.05,
+      ArrowDown: -0.05,
+      ArrowLeft: -0.05,
+      PageUp: 0.1,
+      PageDown: -0.1,
+    }
     let next = threshold
     if (event.key in steps) next = threshold + steps[event.key]
     else if (event.key === "Home") next = 0.1
@@ -444,7 +488,8 @@ function ForecastChart({
   const describeDay = (day: number) => {
     const value = result.byDay[day - 1] ?? 0
     const added = result.addedByDay[day - 1] ?? 0
-    const kind = day < month.today ? "used" : day === month.today ? "used by end of today, forecast" : "forecast"
+    const kind =
+      day < month.today ? "used" : day === month.today ? "used by end of today, forecast" : "forecast"
     return `${dayName(month, day, "long")}: ${format(value, digits)} ${meter.unit} ${kind}, ${format(added, digits)} that day`
   }
 
@@ -452,8 +497,10 @@ function ForecastChart({
   const activeX = active === null ? 0 : sx(active)
   const activeValue = active === null ? 0 : (result.byDay[active - 1] ?? 0)
   const tipWidth = Math.min(188, width)
-  const tipLeft = Math.max(0, Math.min(width - tipWidth, activeX + tipWidth + 12 <= width
-    ? activeX + 12 : activeX - tipWidth - 12))
+  const tipLeft = Math.max(
+    0,
+    Math.min(width - tipWidth, activeX + tipWidth + 12 <= width ? activeX + 12 : activeX - tipWidth - 12)
+  )
   const todayX = Math.max(18, Math.min(plotWidth - 18, sx(now.x) - INSET.left))
   const labels: { day: number; x: number }[] = []
   for (let day = 1; day <= month.days; day += 7) {
@@ -495,29 +542,78 @@ function ForecastChart({
         {width > 0 ? (
           <>
             <svg aria-hidden="true" width={width} height={height} className="absolute inset-0 overflow-visible">
+              <defs>
+                <linearGradient id={fillId} x1="0" x2="0" y1="0" y2="1">
+                  <stop offset="0%" stopColor="var(--series)" stopOpacity=".24" />
+                  <stop offset="100%" stopColor="var(--series)" stopOpacity=".025" />
+                </linearGradient>
+              </defs>
               {/* Weekends, where the line goes flat. */}
               {Array.from({ length: month.days }, (_, index) => index + 1)
                 .filter((day) => isWeekend(month, day))
                 .map((day) => (
-                  <rect key={day} x={sx(day - 1)} y={INSET.top} width={sx(day) - sx(day - 1)} height={plotHeight} fill="var(--weekend)" />
+                  <rect
+                    key={day}
+                    x={sx(day - 1)}
+                    y={INSET.top}
+                    width={sx(day) - sx(day - 1)}
+                    height={plotHeight}
+                    fill="var(--weekend)"
+                  />
                 ))}
               {ticks.map((tick) => (
-                <line key={tick} x1={INSET.left} x2={width - INSET.right} y1={sy(tick)} y2={sy(tick)} stroke="var(--rule)" strokeWidth={0.5} />
+                <line
+                  key={tick}
+                  x1={INSET.left}
+                  x2={width - INSET.right}
+                  y1={sy(tick)}
+                  y2={sy(tick)}
+                  stroke="var(--rule)"
+                  strokeWidth={0.5}
+                />
               ))}
-              <line x1={INSET.left} x2={width - INSET.right} y1={sy(floor)} y2={sy(floor)} stroke="var(--hui-color-border-base-secondary)" strokeWidth={0.5} />
+              <line
+                x1={INSET.left}
+                x2={width - INSET.right}
+                y1={sy(floor)}
+                y2={sy(floor)}
+                stroke="var(--hui-color-border-base-secondary)"
+                strokeWidth={0.5}
+              />
 
               {/* Used so far. */}
-              <path d={areaPath} fill="var(--series-fill)" />
+              <path d={areaPath} fill={`url(#${fillId})`} />
               <path d={actualPath} fill="none" stroke="var(--series)" strokeWidth={2} strokeLinecap="round" />
 
               {/* The forecast, dashed, and in the caution color past the limit. */}
-              <path d={monotonePath(toScreen(aheadBefore))} fill="none" stroke="var(--series)" strokeWidth={2} strokeDasharray="2 5" strokeLinecap="round" />
+              <path
+                d={monotonePath(toScreen(aheadBefore))}
+                fill="none"
+                stroke="var(--series)"
+                strokeWidth={2}
+                strokeDasharray="2 5"
+                strokeLinecap="round"
+              />
               {aheadAfter.length > 1 ? (
-                <path d={monotonePath(toScreen(aheadAfter))} fill="none" stroke="var(--caution)" strokeWidth={2} strokeDasharray="2 5" strokeLinecap="round" />
+                <path
+                  d={monotonePath(toScreen(aheadAfter))}
+                  fill="none"
+                  stroke="var(--caution)"
+                  strokeWidth={2}
+                  strokeDasharray="2 5"
+                  strokeLinecap="round"
+                />
               ) : null}
 
               {/* The limit. */}
-              <line x1={INSET.left} x2={width - INSET.right} y1={sy(meter.limit)} y2={sy(meter.limit)} stroke="var(--hui-color-foreground-base-primary)" strokeWidth={1} />
+              <line
+                x1={INSET.left}
+                x2={width - INSET.right}
+                y1={sy(meter.limit)}
+                y2={sy(meter.limit)}
+                stroke="var(--hui-color-foreground-base-primary)"
+                strokeWidth={1}
+              />
 
               {/* The alert line. */}
               <line
@@ -532,23 +628,66 @@ function ForecastChart({
               />
 
               {/* Today. */}
-              <line x1={sx(now.x)} x2={sx(now.x)} y1={sy(now.y) + 6} y2={sy(floor)} stroke="var(--hui-color-border-base-tertiary)" strokeWidth={1} />
-              <circle cx={sx(now.x)} cy={sy(now.y)} r={4.5} fill="var(--series)" stroke="var(--hui-color-background-base-primary)" strokeWidth={2} />
+              <line
+                x1={sx(now.x)}
+                x2={sx(now.x)}
+                y1={sy(now.y) + 6}
+                y2={sy(floor)}
+                stroke="var(--hui-color-border-base-tertiary)"
+                strokeWidth={1}
+              />
+              <circle
+                cx={sx(now.x)}
+                cy={sy(now.y)}
+                r={4.5}
+                fill="var(--series)"
+                stroke="var(--hui-color-background-base-primary)"
+                strokeWidth={2}
+              />
 
               {/* Where the forecast meets the alert and the limit. */}
               {alertX !== null && alertX > 0 ? (
-                <circle cx={sx(alertX)} cy={alertY} r={3.5} fill="var(--hui-color-background-base-primary)" stroke="var(--hui-color-foreground-base-primary)" strokeWidth={1.5} />
+                <circle
+                  cx={sx(alertX)}
+                  cy={alertY}
+                  r={3.5}
+                  fill="var(--hui-color-background-base-primary)"
+                  stroke="var(--hui-color-foreground-base-primary)"
+                  strokeWidth={1.5}
+                />
               ) : null}
               {limitAt !== null ? (
                 <>
-                  <line x1={sx(limitAt)} x2={sx(limitAt)} y1={sy(meter.limit)} y2={sy(floor)} stroke="var(--caution)" strokeWidth={1} strokeDasharray="2 3" />
-                  <circle cx={sx(limitAt)} cy={sy(meter.limit)} r={5} fill="var(--caution)" stroke="var(--hui-color-background-base-primary)" strokeWidth={2} />
+                  <line
+                    x1={sx(limitAt)}
+                    x2={sx(limitAt)}
+                    y1={sy(meter.limit)}
+                    y2={sy(floor)}
+                    stroke="var(--caution)"
+                    strokeWidth={1}
+                    strokeDasharray="2 3"
+                  />
+                  <circle
+                    cx={sx(limitAt)}
+                    cy={sy(meter.limit)}
+                    r={5}
+                    fill="var(--caution)"
+                    stroke="var(--hui-color-background-base-primary)"
+                    strokeWidth={2}
+                  />
                 </>
               ) : null}
 
               {active !== null ? (
                 <>
-                  <line x1={activeX} x2={activeX} y1={INSET.top} y2={sy(floor)} stroke="var(--hui-color-border-base-secondary)" strokeWidth={1} />
+                  <line
+                    x1={activeX}
+                    x2={activeX}
+                    y1={INSET.top}
+                    y2={sy(floor)}
+                    stroke="var(--hui-color-border-base-secondary)"
+                    strokeWidth={1}
+                  />
                   <circle
                     cx={activeX}
                     cy={sy(activeValue)}
@@ -562,7 +701,10 @@ function ForecastChart({
             </svg>
 
             {/* Scale. */}
-            <div aria-hidden="true" className="pointer-events-none absolute inset-0 text-[12px] leading-4 tabular-nums text-[var(--hui-color-foreground-base-secondary)]">
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-0 text-[12px] leading-4 tabular-nums text-[var(--hui-color-foreground-base-secondary)]"
+            >
               {ticks.map((tick) => (
                 <span key={tick} className="absolute left-0 -translate-y-1/2" style={{ top: sy(tick) }}>
                   {format(tick, tick % 1 ? 1 : 0)}
@@ -575,7 +717,11 @@ function ForecastChart({
               {/* The limit's name sits on its line, at the left of the plot. */}
               <span
                 className="absolute -translate-y-full pb-1 text-[13px] leading-4 [font-weight:var(--hui-font-weight-medium)] text-[var(--hui-color-foreground-base-primary)]"
-                style={{ top: sy(meter.limit), left: INSET.left + 4, visibility: plotWidth < 220 && Math.abs(alertY - sy(meter.limit)) < 17 ? "hidden" : undefined }}
+                style={{
+                  top: sy(meter.limit),
+                  left: INSET.left + 4,
+                  visibility: plotWidth < 220 && Math.abs(alertY - sy(meter.limit)) < 17 ? "hidden" : undefined,
+                }}
               >
                 Limit {withUnit(meter.limit, meter)}
               </span>
@@ -595,9 +741,17 @@ function ForecastChart({
                 </span>
               ) : null}
 
-              {!compact && alertX !== null && alertX > now.x && sx(alertX) - INSET.left > 160 && width - sx(alertX) > 130 && Math.abs(alertY - sy(meter.limit)) > 34 ? (
+              {!compact &&
+              alertX !== null &&
+              alertX > now.x &&
+              sx(alertX) - INSET.left > 160 &&
+              width - sx(alertX) > 130 &&
+              Math.abs(alertY - sy(meter.limit)) > 34 ? (
                 <span
-                  className={cn("absolute -translate-x-full -translate-y-full pb-1 pe-2 text-[13px] whitespace-nowrap motion-safe:transition-opacity", active !== null && "opacity-0")}
+                  className={cn(
+                    "absolute -translate-x-full -translate-y-full pb-1 pe-2 text-[13px] whitespace-nowrap motion-safe:transition-opacity",
+                    active !== null && "opacity-0"
+                  )}
                   style={{ top: alertY, left: sx(alertX) }}
                 >
                   Alert email {dayName(month, Math.ceil(alertX))}
@@ -617,9 +771,12 @@ function ForecastChart({
               className="absolute cursor-crosshair rounded-[var(--hui-radius-2)] outline-none focus-visible:[outline:var(--hui-focus-ring)]"
               style={{ left: INSET.left - 4, right: INSET.right - 4, top: INSET.top, bottom: INSET.bottom }}
               onPointerMove={(event) => {
-                if (event.pointerType === "mouse") setActive(dayFromPointer(event.clientX, frameRef.current!.getBoundingClientRect()))
+                if (event.pointerType === "mouse")
+                  setActive(dayFromPointer(event.clientX, frameRef.current!.getBoundingClientRect()))
               }}
-              onPointerDown={(event) => setActive(dayFromPointer(event.clientX, frameRef.current!.getBoundingClientRect()))}
+              onPointerDown={(event) =>
+                setActive(dayFromPointer(event.clientX, frameRef.current!.getBoundingClientRect()))
+              }
               onPointerLeave={(event) => {
                 if (event.currentTarget !== document.activeElement) setActive(null)
               }}
@@ -632,7 +789,12 @@ function ForecastChart({
             <div
               aria-hidden="true"
               className="absolute cursor-ns-resize touch-none"
-              style={{ left: INSET.left, right: INSET.right + (compact ? 76 : 112), top: alertY - 7, height: 14 }}
+              style={{
+                left: INSET.left,
+                right: INSET.right + (compact ? 76 : 112),
+                top: alertY - 7,
+                height: 14,
+              }}
               {...alertDrag}
             />
             <div
@@ -644,7 +806,9 @@ function ForecastChart({
               aria-valuemax={100}
               aria-valuenow={Math.round(threshold * 100)}
               aria-valuetext={`${Math.round(threshold * 100)}% of the limit, ${format(alertValue, digits)} ${meter.unit}${
-                alertAt ? `, ${alertAt.past ? "passed" : "reached"} ${dayName(month, alertAt.day, "long")}` : ", not reached this month"
+                alertAt
+                  ? `, ${alertAt.past ? "passed" : "reached"} ${dayName(month, alertAt.day, "long")}`
+                  : ", not reached this month"
               }`}
               className={cn(
                 "absolute flex h-7 -translate-y-1/2 cursor-ns-resize touch-none items-center gap-1.5 rounded-full bg-[var(--bar)] ps-2 pe-2.5 text-[13px] leading-4 tabular-nums text-[var(--bar-ink)] shadow-[var(--float)] outline-none focus-visible:[outline:var(--hui-focus-ring)] focus-visible:outline-offset-2 motion-safe:transition-[scale] motion-safe:duration-150",
@@ -654,7 +818,19 @@ function ForecastChart({
               {...alertDrag}
               onKeyDown={onHandleKey}
               onKeyUp={(event) => {
-                if (["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", "PageUp", "PageDown", "Home", "End"].includes(event.key)) onThresholdCommit()
+                if (
+                  [
+                    "ArrowUp",
+                    "ArrowDown",
+                    "ArrowLeft",
+                    "ArrowRight",
+                    "PageUp",
+                    "PageDown",
+                    "Home",
+                    "End",
+                  ].includes(event.key)
+                )
+                  onThresholdCommit()
               }}
             >
               <span aria-hidden="true" className="flex flex-col gap-[2px] opacity-70">
@@ -663,7 +839,9 @@ function ForecastChart({
                 <span className="h-px w-2 bg-current" />
               </span>
               <Bell aria-hidden="true" className="size-3" />
-              <span className="[font-weight:var(--hui-font-weight-medium)]">{Math.round(threshold * 100)}%</span>
+              <span className="[font-weight:var(--hui-font-weight-medium)]">
+                {Math.round(threshold * 100)}%
+              </span>
               <span className="text-[var(--bar-dim)] max-sm:hidden">· {format(alertValue, digits)}</span>
             </div>
 
@@ -679,7 +857,9 @@ function ForecastChart({
                   {active === month.today ? " · today" : active > month.today ? " · forecast" : ""}
                 </p>
                 <p className="m-0 mt-1.5 flex items-baseline justify-between gap-6">
-                  <span className="text-[var(--hui-color-foreground-base-secondary)]">{active < month.today ? "Used" : "By then"}</span>
+                  <span className="text-[var(--hui-color-foreground-base-secondary)]">
+                    {active < month.today ? "Used" : "By then"}
+                  </span>
                   <span className="tabular-nums [font-weight:var(--hui-font-weight-medium)] text-[var(--hui-color-foreground-base-primary)]">
                     {format(activeValue, digits)} {meter.unit === "GB" ? "GB" : ""}
                   </span>
@@ -767,6 +947,8 @@ interface DashboardUsageLimitsProps {
   onBehaviorChange?: (meterId: string, behavior: LimitBehavior) => void
   /** Called from "Compare plans". */
   onComparePlans?: () => void
+  plansHref?: string
+  navigation?: PageNavigation
   className?: string
 }
 
@@ -784,6 +966,8 @@ function DashboardUsageLimits({
   onThresholdChange,
   onBehaviorChange,
   onComparePlans,
+  plansHref,
+  navigation,
   className,
 }: DashboardUsageLimitsProps) {
   const titleId = React.useId()
@@ -847,7 +1031,10 @@ function DashboardUsageLimits({
     setBehavior((current) => ({ ...current, [meter.id]: value }))
     onBehaviorChange?.(meter.id, value)
     setNotice({
-      text: value === "pause" ? `${meter.label} will pause at the limit` : `${meter.label} will keep going past the limit`,
+      text:
+        value === "pause"
+          ? `${meter.label} will pause at the limit`
+          : `${meter.label} will keep going past the limit`,
       undo: () => {
         setBehavior((current) => ({ ...current, [meter.id]: before }))
         onBehaviorChange?.(meter.id, before)
@@ -860,8 +1047,21 @@ function DashboardUsageLimits({
       ? "Nobody"
       : recipients.length === 1
         ? first(recipients[0].name)
-        : `${recipients.slice(0, -1).map((person) => first(person.name)).join(", ")} and ${first(recipients[recipients.length - 1].name)}`
+        : `${recipients
+            .slice(0, -1)
+            .map((person) => first(person.name))
+            .join(", ")} and ${first(recipients[recipients.length - 1].name)}`
 
+  const compareAction =
+    onComparePlans || plansHref ? (
+      <Button
+        variant="outline"
+        onClick={onComparePlans}
+        render={!onComparePlans && plansHref ? <a href={plansHref} /> : undefined}
+      >
+        Compare plans <ArrowUpRight aria-hidden="true" />
+      </Button>
+    ) : null
   const headline = limitDay
     ? limitDay.past
       ? `${workspace} passed its ${format(meter.limit)} ${meter.unit} on ${dayName(month, limitDay.day, "long")}.`
@@ -869,77 +1069,85 @@ function DashboardUsageLimits({
     : `${meter.label} should end ${monthName} near ${format(result.end, digits)} ${meter.unit}, ${Math.round((result.end / meter.limit) * 100)}% of the limit.`
 
   const total = meter.breakdown?.reduce((sum, item) => sum + item.value, 0) ?? 0
-  const largest = Math.max(...(meter.breakdown?.map((item) => item.value) ?? [1]))
+  const largest = Math.max(1, ...(meter.breakdown?.map((item) => item.value) ?? [1]))
 
   return (
-    <section
-      aria-labelledby={titleId}
-      className={cn(TOKENS, "relative mx-auto w-full max-w-[72rem] px-4 pt-6 pb-10 text-[var(--hui-color-foreground-base-primary)] sm:px-6 lg:px-10 lg:pt-14", className)}
-    >
+    <section aria-labelledby={titleId} className={cn(TOKENS, PAGE, className)}>
+      <WorkspaceBar navigation={navigation} />
       <MotionConfig reducedMotion="user">
         <header className="flex flex-wrap items-start justify-between gap-x-6 gap-y-4">
           <div className="flex min-w-0 flex-1 basis-64 flex-col gap-1">
-            <h2 id={titleId} data-slot="page-title" className="m-0 text-[26px] leading-8 font-medium tracking-[-0.022em]">
+            <h2 id={titleId} data-slot="page-title" className={PAGE_TITLE}>
               Usage
             </h2>
             <p className="m-0 text-sm leading-[22px] text-[var(--hui-color-foreground-base-secondary)]">
-              {workspace} on {planName} · 1–{month.days} {monthName}, {daysLeft} days left. Counts reset on 1 {nextMonth}.
+              {workspace} on {planName} · 1–{month.days} {monthName}, {daysLeft} days left. Counts reset on 1{" "}
+              {nextMonth}.
             </p>
           </div>
-          <Button variant="ghost" onClick={onComparePlans} className="text-[var(--hui-color-foreground-base-secondary)] hover:text-[var(--hui-color-foreground-base-primary)] max-sm:-ms-2.5 sm:-me-2.5">
-            Compare plans
-            <ArrowUpRight aria-hidden="true" />
-          </Button>
+          {compareAction}
         </header>
 
         {/* The meters choose what the chart shows; the one closest to its limit leads. */}
-        <div role="group" aria-label="Meter" className="-mx-3 mt-8 grid grid-cols-2 gap-1 sm:-mx-4 lg:mt-10 lg:grid-cols-4">
+        <div role="group" aria-label="Meter" className="mt-6 grid grid-cols-2 gap-2 sm:gap-4 lg:grid-cols-4">
           {results.map(({ meter: item, result: itemResult }) => {
             const isSelected = item.id === meter.id
             const reach = whenReached(itemResult, item.limit)
             const share = itemResult.used / item.limit
             const endShare = itemResult.end / item.limit
             const itemDigits = item.digits ?? 0
+            const Icon = METER_ICONS.get(item.id) ?? Files
             return (
               <button
                 key={item.id}
                 type="button"
                 aria-pressed={isSelected}
                 onClick={() => setSelectedId(item.id)}
-                className="group relative flex min-w-0 cursor-pointer flex-col rounded-[var(--hui-radius-4)] px-3 py-3.5 text-left outline-none focus-visible:[outline:var(--hui-focus-ring)] sm:px-4 sm:py-4"
+                className={cn(
+                  PANEL,
+                  "group relative isolate flex cursor-pointer flex-col p-3 text-start outline-none transition-colors hover:border-[var(--ink-blue)] focus-visible:[outline:var(--hui-focus-ring)] focus-visible:outline-offset-2 sm:p-5",
+                  isSelected && "border-[var(--ink-blue)]"
+                )}
               >
-                {isSelected ? (
+                {isSelected && (
                   <motion.span
                     aria-hidden="true"
                     layoutId={`${titleId}-meter`}
-                    className="absolute inset-0 rounded-[inherit] bg-[var(--wash)]"
-                    transition={{ type: "spring", bounce: 0.12, duration: 0.45 }}
+                    className="absolute inset-0 -z-10 rounded-[inherit] bg-[var(--soft-blue)]"
+                    transition={{ type: "spring", bounce: 0.12, duration: 0.4 }}
                   />
-                ) : null}
-                <span className="relative text-[13px] leading-5 text-[var(--hui-color-foreground-base-secondary)]">{item.label}</span>
-                <span className="relative mt-1 flex items-baseline gap-1.5">
-                  <span
-                    className={cn(
-                      "text-[24px] leading-8 font-medium tracking-[-0.03em] tabular-nums sm:text-[28px] sm:leading-9 motion-safe:transition-colors",
-                      isSelected
-                        ? "text-[var(--hui-color-foreground-base-primary)]"
-                        : "text-[var(--hui-color-foreground-base-secondary)] group-hover:text-[var(--hui-color-foreground-base-primary)]"
-                    )}
-                  >
+                )}
+                <span className={cn(SECONDARY, "flex w-full flex-wrap items-center gap-1.5 font-medium")}>
+                  <Icon aria-hidden="true" className="size-4 text-[var(--ink-blue)] max-sm:hidden" />
+                  {item.label}
+                  <span className="ms-auto text-[12px] font-normal tabular-nums max-sm:sr-only">
+                    {Math.round(share * 100)}% used
+                  </span>
+                </span>
+                <span className="mt-2 flex flex-wrap items-baseline gap-x-1.5">
+                  <span className="text-[clamp(1.35rem,2.4vw,1.95rem)] leading-tight font-semibold tracking-tight tabular-nums">
                     {format(itemResult.used, itemDigits)}
                   </span>
-                  <span className="text-[13px] leading-5 tabular-nums text-[var(--hui-color-foreground-base-secondary)] max-sm:hidden">
+                  <span className={cn(SECONDARY, "tabular-nums")}>
                     of {format(item.limit)}
                     {item.unit === "GB" ? " GB" : ""}
                   </span>
                 </span>
-                {/* Used, and the forecast to the end of the month, against the limit. */}
-                <span aria-hidden="true" className="relative mt-3 block h-1 w-full overflow-hidden rounded-full bg-[var(--hui-color-background-neutral-secondary)]">
+                <span
+                  aria-hidden="true"
+                  className="relative mt-3 block h-3 w-full overflow-hidden rounded-sm bg-[var(--line)] [mask-image:repeating-linear-gradient(to_right,black_0_4px,transparent_4px_6px)]"
+                >
                   <span
-                    className={cn("absolute inset-y-0 left-0 rounded-full opacity-35", endShare > 1 ? "bg-[var(--caution)]" : "bg-[var(--series)]")}
+                    className={cn(
+                      "absolute inset-y-0 left-0 opacity-40",
+                      endShare > 1 ? "bg-amber-600 dark:bg-orange-400" : "bg-[var(--series)]"
+                    )}
                     style={{ width: `${Math.min(1, endShare) * 100}%` }}
                   />
-                  <span className="absolute inset-y-0 left-0 rounded-full bg-[var(--series)]" style={{ width: `${Math.min(1, share) * 100}%` }} />
+                  <span
+                    className="absolute inset-y-0 left-0 bg-[var(--series)]"
+                    style={{ width: `${Math.min(1, share) * 100}%` }}
+                  />
                 </span>
                 <span className="relative mt-2 text-[13px] leading-5 tabular-nums">
                   {reach ? (
@@ -948,8 +1156,8 @@ function DashboardUsageLimits({
                     </span>
                   ) : (
                     <span className="text-[var(--hui-color-foreground-base-secondary)]">
-                      <span className="max-sm:hidden">Ends near </span>
-                      {Math.round(endShare * 100)}%<span className="sm:hidden"> by month end</span>
+                      <span className="max-sm:hidden">Projected </span>
+                      {Math.round(endShare * 100)}%<span className="sm:hidden"> projected</span>
                     </span>
                   )}
                 </span>
@@ -959,67 +1167,89 @@ function DashboardUsageLimits({
         </div>
 
         {/* The forecast for the chosen meter. */}
-        <div className="mt-10 flex flex-col gap-1 lg:mt-12">
-          <p aria-live="polite" className="m-0 max-w-[46rem] text-[17px] leading-6 font-medium tracking-[-0.014em] text-balance">
-            {headline}
-          </p>
-          <p className={cn("m-0 max-w-[46rem]", SECONDARY)}>
-            {limitDay && !limitDay.past
-              ? `About ${format(result.end, digits)} by ${month.days} ${MONTHS_SHORT[month.month]}, ${format(over, digits)} over. `
-              : ""}
-            Forecast from {format(result.pace, digits)} {meter.unit} a working day
-            {meter.startAt ? `, added to ${format(meter.startAt, digits)} ${meter.unit} held on 1 ${MONTHS_SHORT[month.month]}` : ""}.
-          </p>
-        </div>
+        <section aria-label="Usage forecast" className={cn(PANEL, "mt-4 p-4 sm:p-6")}>
+          <div className="flex flex-col gap-1">
+            <p
+              aria-live="polite"
+              className="m-0 max-w-[46rem] text-[19px] leading-6 font-semibold tracking-[-0.025em] text-pretty"
+            >
+              {headline}
+            </p>
+            <p className={cn("m-0 max-w-[46rem]", SECONDARY)}>
+              {limitDay && !limitDay.past
+                ? `About ${format(result.end, digits)} by ${month.days} ${MONTHS_SHORT[month.month]}, ${format(over, digits)} over. `
+                : ""}
+              Forecast from {format(result.pace, digits)} {meter.unit} a working day
+              {meter.startAt
+                ? `, added to ${format(meter.startAt, digits)} ${meter.unit} held on 1 ${MONTHS_SHORT[month.month]}`
+                : ""}
+              .
+            </p>
+          </div>
 
-        <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-1 text-[13px] leading-5 tabular-nums text-[var(--hui-color-foreground-base-secondary)]">
-          <span className="flex items-center gap-2">
-            <span aria-hidden="true" className="h-0.5 w-3.5 rounded-full bg-[var(--series)]" />
-            Used so far
-          </span>
-          <span className="flex items-center gap-2">
-            <svg aria-hidden="true" className="h-0.5 w-3.5" viewBox="0 0 14 2">
-              <path d="M1 1h12" stroke="var(--series)" strokeDasharray="2 4" strokeLinecap="round" strokeWidth="2" />
-            </svg>
-            Forecast
-          </span>
-          {/* Limit and alert are labelled on the plot itself. */}
-          <span className="ms-auto max-md:hidden">Drag the alert, or focus it and use the arrow keys</span>
-        </div>
+          <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-1 text-[13px] leading-5 tabular-nums text-[var(--hui-color-foreground-base-secondary)]">
+            <span className="flex items-center gap-2">
+              <span aria-hidden="true" className="h-0.5 w-3.5 rounded-full bg-[var(--series)]" />
+              Used so far
+            </span>
+            <span className="flex items-center gap-2">
+              <svg aria-hidden="true" className="h-0.5 w-3.5" viewBox="0 0 14 2">
+                <path
+                  d="M1 1h12"
+                  stroke="var(--series)"
+                  strokeDasharray="2 4"
+                  strokeLinecap="round"
+                  strokeWidth="2"
+                />
+              </svg>
+              Forecast
+            </span>
+            {/* Limit and alert are labelled on the plot itself. */}
+            <span className="ms-auto max-md:hidden">Adjust the alert by dragging or using the arrow keys</span>
+          </div>
 
-        <div className="mt-4">
-          <ForecastChart
-            key={meter.id}
-            meter={meter}
-            result={result}
-            month={month}
-            threshold={threshold}
-            onThresholdChange={setThreshold}
-            onThresholdCommit={commitThreshold}
-          />
-        </div>
+          <div className="mt-4">
+            <ForecastChart
+              key={meter.id}
+              meter={meter}
+              result={result}
+              month={month}
+              threshold={threshold}
+              onThresholdChange={setThreshold}
+              onThresholdCommit={commitThreshold}
+            />
+          </div>
+        </section>
 
-        <div className="mt-14 grid gap-12 lg:mt-16 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:gap-16">
+        <div className={cn("mt-4 grid gap-4", meter.breakdown?.length && "lg:grid-cols-2")}>
           {/* Where the usage came from. */}
           {meter.breakdown?.length ? (
-            <section aria-labelledby={sourceId} className="min-w-0">
-              <h3 id={sourceId} data-slot="section-title" className="m-0 text-[13px] leading-5 font-normal text-[var(--hui-color-foreground-base-secondary)]">
-                Where {meter.label.toLowerCase()} went · {meter.breakdownLabel?.toLowerCase() ?? "by source"}
+            <section aria-labelledby={sourceId} className={cn(PANEL, "p-4 sm:p-6")}>
+              <h3
+                id={sourceId}
+                data-slot="section-title"
+                className="m-0 text-[18px] leading-6 font-semibold tracking-[-0.025em]"
+              >
+                {meter.label} {meter.breakdownLabel?.toLowerCase() ?? "by source"}
               </h3>
-              <p className="m-0 mt-1 text-[17px] leading-6 font-medium tracking-[-0.014em]">
-                {meter.breakdown[0].label} used {Math.round((meter.breakdown[0].value / Math.max(total, 1)) * 100)}% so far
+              <p className={cn(SECONDARY, "mt-1")}>
+                {meter.breakdown[0].label} used{" "}
+                {Math.round((meter.breakdown[0].value / Math.max(total, 1)) * 100)}% so far
               </p>
-              <ul className="m-0 mt-4 flex list-none flex-col gap-3 p-0">
+              <ul className="m-0 mt-6 flex list-none flex-col gap-5 p-0">
                 {meter.breakdown.map((item) => (
-                  <li key={item.label} className="grid grid-cols-[minmax(0,8.5rem)_minmax(0,1fr)_auto] items-center gap-x-4 text-[14px] leading-5">
+                  <li
+                    key={item.label}
+                    className="grid grid-cols-[minmax(0,36%)_minmax(0,1fr)_auto] items-center gap-x-2 sm:grid-cols-[minmax(0,29%)_minmax(0,1fr)_auto] sm:gap-x-3 text-[14px] leading-5"
+                  >
                     <span className="truncate">{item.label}</span>
-                    <span aria-hidden="true" className="block h-1.5 rounded-full bg-[var(--hui-color-background-neutral-secondary)]">
+                    <span aria-hidden="true" className="block h-2.5 rounded-full bg-[var(--line)]">
                       <span
-                        className="block h-full rounded-full bg-[var(--hui-color-foreground-base-secondary)] motion-safe:transition-[width] motion-safe:duration-300 motion-safe:ease-[cubic-bezier(0.22,1,0.36,1)]"
+                        className="block h-full rounded-full bg-[var(--series)] motion-safe:transition-[width] motion-safe:duration-300 motion-safe:ease-[cubic-bezier(0.22,1,0.36,1)]"
                         style={{ width: `${(item.value / largest) * 100}%` }}
                       />
                     </span>
-                    <span className="min-w-[4.5rem] text-right tabular-nums text-[var(--hui-color-foreground-base-secondary)]">
+                    <span className="min-w-12 text-right tabular-nums text-[var(--hui-color-foreground-base-secondary)]">
                       {withUnit(item.value, meter, digits)}
                     </span>
                   </li>
@@ -1029,12 +1259,16 @@ function DashboardUsageLimits({
           ) : null}
 
           {/* What happens at the limit, and who hears about it first. */}
-          <section aria-labelledby={limitId} className="min-w-0">
-            <h3 id={limitId} data-slot="section-title" className="m-0 text-[13px] leading-5 font-normal text-[var(--hui-color-foreground-base-secondary)]">
+          <section aria-labelledby={limitId} className={cn(PANEL, "p-4 sm:p-6")}>
+            <h3
+              id={limitId}
+              data-slot="section-title"
+              className="m-0 text-[18px] leading-6 font-semibold tracking-[-0.025em]"
+            >
               When {meter.label.toLowerCase()} reach{meter.unit === "GB" ? "es" : ""} {format(meter.limit)}
               {meter.unit === "GB" ? " GB" : ""}
             </h3>
-            <p className="m-0 mt-1 text-[17px] leading-6 font-medium tracking-[-0.014em]">
+            <p className={cn(SECONDARY, "mt-1")}>
               {meterBehavior === "pause"
                 ? `Recto pauses until 1 ${nextMonth}`
                 : `Recto keeps going and bills each extra ${meter.unitOne ?? meter.unit}`}
@@ -1044,7 +1278,7 @@ function DashboardUsageLimits({
               aria-label={`When ${meter.label.toLowerCase()} reach the limit`}
               value={meterBehavior}
               onValueChange={(value) => changeBehavior(value as LimitBehavior)}
-              className="-mx-3 mt-3 gap-1"
+              className="mt-4 gap-2"
             >
               {(["continue", "pause"] as const).map((option) => {
                 const checked = meterBehavior === option
@@ -1053,7 +1287,9 @@ function DashboardUsageLimits({
                     key={option}
                     className={cn(
                       "flex cursor-pointer items-start gap-3 rounded-[var(--hui-radius-3)] px-3 py-3 motion-safe:transition-colors",
-                      checked ? "bg-[var(--wash)]" : "hover:bg-[var(--hui-color-background-base-primary-hover)]"
+                      checked
+                        ? "bg-[var(--soft-blue)] ring-1 ring-[var(--series)]"
+                        : "ring-1 ring-[var(--line)] hover:bg-[var(--neutral)]"
                     )}
                   >
                     <Radio value={option} className="mt-0.5" />
@@ -1091,12 +1327,14 @@ function DashboardUsageLimits({
                     className="ring-2 ring-[var(--hui-color-background-base-primary)]"
                   >
                     <AvatarFallback>{initials(person.name)}</AvatarFallback>
+                    <BlockPortrait name={person.name} />
                   </Avatar>
                 ))}
               </span>
               <p className={cn("m-0", SECONDARY)}>
                 <span className="text-[var(--hui-color-foreground-base-primary)]">
-                  {alertNames} {recipients.length === 1 ? "gets" : "get"} an email at {Math.round(threshold * 100)}%
+                  {alertNames} {recipients.length === 1 ? "gets" : "get"} an email at{" "}
+                  {Math.round(threshold * 100)}%
                 </span>
                 {(() => {
                   const at = whenReached(result, meter.limit * threshold)
@@ -1111,13 +1349,17 @@ function DashboardUsageLimits({
             {meter.nextPlanLimit ? (
               <p className={cn("m-0 mt-5", SECONDARY)}>
                 {nextPlanName} includes {format(meter.nextPlanLimit)} {meter.unit} a month.{" "}
-                <button
-                  type="button"
-                  onClick={onComparePlans}
-                  className="cursor-pointer rounded-[6px] text-[var(--hui-color-foreground-base-primary)] underline decoration-[var(--hui-color-border-base-tertiary)] underline-offset-[3px] outline-none hover:decoration-current focus-visible:[outline:var(--hui-focus-ring)]"
-                >
-                  Compare plans
-                </button>
+                {onComparePlans || plansHref ? (
+                  <Button
+                    variant="link"
+                    size="sm"
+                    onClick={onComparePlans}
+                    render={!onComparePlans && plansHref ? <a href={plansHref} /> : undefined}
+                    className="px-0 text-[var(--ink-blue)]"
+                  >
+                    Compare plans
+                  </Button>
+                ) : null}
               </p>
             ) : null}
           </section>
@@ -1144,7 +1386,13 @@ function DashboardUsageLimits({
                 <Undo2 aria-hidden="true" />
                 Undo
               </Button>
-              <Button variant="link" size="icon-sm" aria-label="Dismiss" className={BAR_BUTTON} onClick={() => setNotice(null)}>
+              <Button
+                variant="link"
+                size="icon-sm"
+                aria-label="Dismiss"
+                className={BAR_BUTTON}
+                onClick={() => setNotice(null)}
+              >
                 <X aria-hidden="true" />
               </Button>
             </div>

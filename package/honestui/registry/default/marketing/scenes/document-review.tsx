@@ -1,14 +1,10 @@
-import {
-  ChevronDown as ChevronDownIcon,
-  FileText as FileTextIcon,
-  MessageSquare as MessageIcon,
-} from "honestui/icons"
+import { FileText as FileTextIcon, MessageSquare as MessageIcon } from "honestui/icons"
 
 import {
   CAST,
   SceneAvatar,
   SceneBar,
-  SceneButton,
+  SceneAvatars,
   SceneChange,
   SceneMeta,
   SceneRoot,
@@ -38,17 +34,18 @@ function DocumentReviewScene() {
     <SceneRoot className="flex flex-col">
       <SceneBar>
         <FileTextIcon className="size-4 text-(--mkt-ink-soft)" strokeWidth={1.5} />
-        <span className="truncate [font-weight:500]">Returns policy, EU</span>
+        <span className="truncate [font-weight:500]">
+          Returns<span className="hidden @xs:inline"> policy, EU</span>
+        </span>
         <span className="hidden items-center gap-1 rounded-(--hui-radius-1) border border-(--mkt-line-strong) px-2 py-0.5 text-[0.8125rem] text-(--mkt-ink-soft) @md:inline-flex">
           Version 4
-          <ChevronDownIcon className="size-3" />
         </span>
         <span className="ms-auto flex items-center gap-3">
-          <SceneButton tone="solid">Request<span className="hidden @sm:inline">approval</span></SceneButton>
+          <SceneAvatars who={["ines", "tomas", "priya"]} />
         </span>
       </SceneBar>
 
-      <div className="grid min-h-0 flex-1 grid-cols-1 @2xl:grid-cols-[minmax(0,1fr)_17.5rem] @5xl:grid-cols-[12.5rem_minmax(0,1fr)_19rem]">
+      <div className="grid min-h-0 flex-1 grid-cols-1 grid-rows-[auto_1fr] @2xl:grid-rows-1 @2xl:grid-cols-[minmax(0,1fr)_19.5rem] @5xl:grid-cols-[12.5rem_minmax(0,1fr)_19rem]">
         <div className="hidden border-e border-(--mkt-line) bg-(--mkt-frame-inset) px-3 py-4 @5xl:block">
           {SECTIONS.map((section) => (
             <div
@@ -69,39 +66,46 @@ function DocumentReviewScene() {
           ))}
         </div>
 
-        <div className="min-w-0 px-4 py-5 @sm:px-6 @sm:py-7 @2xl:px-10 @2xl:py-9 @5xl:px-14">
+        <div className="min-w-0 px-4 py-3 @sm:px-6 @sm:py-5 @2xl:px-10 @2xl:py-9 @5xl:px-14">
           <div className="mx-auto max-w-[33rem]">
-            <p className="m-0 text-[1.375rem] leading-8 tracking-[-0.022em] [font-weight:500]">
+            <p className="m-0 hidden mkt-serif text-[1.75rem] leading-8 tracking-[-0.032em] @sm:block">
               Return window
             </p>
-            <div className="mt-4 flex flex-col gap-4 text-[0.9375rem] leading-[1.7] text-(--mkt-ink)">
-              <p className="m-0">
-                Customers can return unworn items within <SceneChange from="30" to="45" /> days
-                of delivery. Orders placed between 15 November and 24 December can be returned
-                until <span className="rounded-(--hui-radius-1) bg-[color-mix(in_oklch,var(--hui-attention-9)_28%,transparent)] px-1 whitespace-nowrap">31 January</span>.
+            <div className="flex flex-col gap-4 text-[0.9375rem] leading-[1.5] @sm:mt-4 @sm:leading-[1.7] text-(--mkt-ink)">
+              <p className="m-0 hidden @2xl:block">
+                Customers can return unworn items within <SceneChange from="30" to="45" /> days of delivery.
+                Orders placed between 15 November and 24 December can be returned until{" "}
+                <span className="rounded-(--hui-radius-1) bg-[color-mix(in_oklch,var(--hui-attention-9)_28%,transparent)] px-1 whitespace-nowrap">
+                  31 January
+                </span>
+                .
               </p>
-              <p className="m-0">
-                The window starts on the day the last parcel in an order arrives. If a parcel is
-                left with a neighbor, it starts the next working day.
+              <p className="m-0 @2xl:hidden">
+                Holiday returns are open until{" "}
+                <span className="rounded bg-[#fff3bd] px-1 text-[#554210]">31 January.</span>
+              </p>
+              <p className="m-0 hidden @2xl:block">
+                The window starts on the day the last parcel in an order arrives. If a parcel is left with a
+                neighbor, it starts the next working day.
               </p>
               <p className="m-0 hidden @2xl:block">
                 Refunds are paid to the original payment method within{" "}
-                <SceneChange from="14 days" to="5 working days" /> of the item reaching our
-                warehouse in Rotterdam.
+                <SceneChange from="14 days" to="5 working days" /> of the item reaching our warehouse in
+                Rotterdam.
               </p>
             </div>
-            <p className="m-0 mt-10 hidden text-[1.375rem] leading-8 tracking-[-0.022em] [font-weight:500] @2xl:block">
+            <p className="m-0 mt-7 hidden mkt-serif text-[1.75rem] leading-8 tracking-[-0.032em] @2xl:block">
               Condition of goods
             </p>
             <p className="m-0 mt-4 hidden text-[0.9375rem] leading-[1.7] @2xl:block">
-              Items should be unworn, with labels attached. We accept opened packaging. Glazed ware
-              can be returned once, unless it arrived chipped.
+              Items should be unworn, with labels attached. We accept opened packaging. Glazed ware can be
+              returned once, unless it arrived chipped.
             </p>
           </div>
         </div>
 
         <div className="flex flex-col border-t border-(--mkt-line) bg-(--mkt-frame-inset) @2xl:border-s @2xl:border-t-0">
-          <div className="border-b border-(--mkt-line) px-4 py-4">
+          <div className="hidden border-b border-(--mkt-line) px-4 py-4 @2xl:block">
             <div className="flex items-center justify-between">
               <span className="[font-weight:500]">Approvals</span>
               <SceneMeta className="tabular-nums">2 of 3</SceneMeta>
@@ -120,19 +124,21 @@ function DocumentReviewScene() {
             </div>
           </div>
 
-          <div className="hidden px-4 py-4 @2xl:block">
+          <div className="px-4 py-3 @sm:py-4">
             <div className="flex items-center justify-between">
               <span className="[font-weight:500]">Comments</span>
               <SceneMeta className="inline-flex items-center gap-1 tabular-nums">
-                <MessageIcon className="size-3.5" strokeWidth={1.5} /> 3 open
+                <MessageIcon className="size-3.5" strokeWidth={1.5} /> 2 open
               </SceneMeta>
             </div>
-            <div className="mt-3.5 flex flex-col gap-4">
-              <SceneComment who="tomas" when="9:42">
-                45 days matches the winter policy. Costs us about £18k a quarter. Fine by me.
-              </SceneComment>
+            <div className="mt-2.5 flex flex-col gap-4 @sm:mt-3.5">
+              <div className="hidden @sm:block">
+                <SceneComment who="tomas" when="9:42">
+                  The new 45-day window matches the winter policy.
+                </SceneComment>
+              </div>
               <SceneComment who="priya" when="10:05">
-                Can we name the cutoff time on 31 January? We get asked every year.
+                Can we include the cut-off time on 31 January?
               </SceneComment>
             </div>
           </div>
@@ -142,15 +148,7 @@ function DocumentReviewScene() {
   )
 }
 
-function SceneComment({
-  who,
-  when,
-  children,
-}: {
-  who: CastMember
-  when: string
-  children: React.ReactNode
-}) {
+function SceneComment({ who, when, children }: { who: CastMember; when: string; children: React.ReactNode }) {
   return (
     <div className="flex gap-2.5">
       <SceneAvatar who={who} className="mt-px" />

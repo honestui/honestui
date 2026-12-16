@@ -7,6 +7,7 @@ import type { Collection } from "@/components/landing/collection-wall"
 import { EDITS } from "@/components/landing/edits"
 import { FOLD_END, FOLD_START, pack } from "@/components/landing/packed-code"
 import type { SourceItem } from "@/components/landing/source-viewer"
+import { exampleId, HONEST_UI_EXAMPLES } from "@/lib/examples"
 import { highlightCode } from "@/lib/highlight-code"
 import { MARKETING_BLOCKS } from "@/lib/marketing/catalog"
 
@@ -124,31 +125,42 @@ export async function getSourceItems(): Promise<SourceItem[]> {
   )
 }
 
-// The real file behind each app on the page, from the line that draws it.
-const APP_SOURCES: Record<string, { file: string; from: string }> = {
-  "creative-studio": { file: "home.tsx", from: "export function Hero" },
-  "inventory-orders": { file: "orders.tsx", from: "export function OrderList" },
-  "agent-observability": { file: "index.tsx", from: "export function AgentObservability" },
-  "coding-agent-session": { file: "index.tsx", from: "export function CodingAgentSession" },
-  "project-board": { file: "card.tsx", from: "export function CardFace" },
-  "analytics-dashboard": { file: "index.tsx", from: "export function AnalyticsDashboard" },
-}
+// The homepage order, tab labels and source excerpts. Names, links and
+// descriptions come from the same examples as the documentation gallery.
+const APP_SOURCES = [
+  { id: "calendar", label: "Calendar", file: "views.tsx", from: "export function TimeGrid" },
+  { id: "ai-chat", label: "AI Chat", file: "message.tsx", from: "export function Moodboard" },
+  { id: "file-manager", label: "File Manager", file: "items.tsx", from: "export function DriveItem" },
+  { id: "mail", label: "Mail", file: "reader.tsx", from: "export function Reader" },
+  { id: "recto", label: "Landing page", file: "index.tsx", from: "export function RectoLandingPage" },
+  { id: "analytics-dashboard", label: "Analytics", file: "index.tsx", from: "export function AnalyticsDashboard" },
+]
 const APP_LINES = 36
 
 export type AppSource = { path: string; first: number; html: string }
 
-export async function getAppSources(): Promise<Record<string, AppSource>> {
-  const entries = await Promise.all(
-    Object.entries(APP_SOURCES).map(async ([id, { file, from }]) => {
+export async function getAppExamples() {
+  return Promise.all(
+    APP_SOURCES.map(async ({ id, label, file, from }) => {
+      const example = HONEST_UI_EXAMPLES.find((entry) => exampleId(entry) === id)
+      if (!example) throw new Error(`Unknown example: ${id}`)
       const source = await readFile(path.join(EXAMPLES_DIR, id, file), "utf8")
       const lines = source.split("\n")
-      const first = Math.max(lines.findIndex((line) => line.startsWith(from)), 0)
+      const first = lines.findIndex((line) => line.startsWith(from))
+      if (first < 0) throw new Error(`Missing source excerpt for ${id}: ${from}`)
       const shown = lines.slice(first, first + APP_LINES).join("\n")
       const html = compact(await highlightCode(fold(shown, []), "tsx", { showLineNumbers: false }))
-      return [id, { path: `${id}/${file}`, first: first + 1, html }] as const
+      return {
+        id,
+        label,
+        name: example.name,
+        description: `${example.description}.`,
+        href: example.previewHref,
+        alt: example.previewImageAlt,
+        source: { path: `${id}/${file}`, first: first + 1, html },
+      }
     }),
   )
-  return Object.fromEntries(entries)
 }
 
 export const ADDRESSES: Address[] = [

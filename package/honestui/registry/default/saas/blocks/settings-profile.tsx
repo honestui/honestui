@@ -1,8 +1,24 @@
 "use client"
 
 import * as React from "react"
-import { Check, FileText, ImageUp, LoaderCircle, Mail } from "honestui/icons"
+import { Check, Clock, ImageUp, Mail, UserRound } from "honestui/icons"
 
+import { DocMark } from "@/registry/default/blocks/components/document-mark"
+import { BlockPortrait } from "@/registry/default/blocks/components/block-portrait"
+import {
+  Group,
+  Row,
+  SETTINGS_LAYOUT,
+  SETTINGS_PREVIEW,
+  Changed,
+  SaveBar,
+} from "@/registry/default/blocks/components/settings-fields"
+import {
+  PAGE,
+  PAGE_TITLE,
+  WorkspaceBar,
+  type PageNavigation,
+} from "@/registry/default/blocks/components/saas-page"
 import { cn } from "@/lib/utils"
 import { Avatar, AvatarFallback, AvatarImage } from "@/registry/default/ui/avatar"
 import { Button } from "@/registry/default/ui/button"
@@ -16,13 +32,7 @@ import {
 } from "@/registry/default/ui/combobox"
 import { Input } from "@/registry/default/ui/input"
 import { Radio, RadioGroup } from "@/registry/default/ui/radio-group"
-import {
-  Select,
-  SelectItem,
-  SelectPopup,
-  SelectTrigger,
-  SelectValue,
-} from "@/registry/default/ui/select"
+import { Select, SelectItem, SelectPopup, SelectTrigger, SelectValue } from "@/registry/default/ui/select"
 import { Toggle, ToggleGroup } from "@/registry/default/ui/toggle-group"
 
 type DateFormat = "long" | "day-month" | "month-day" | "iso"
@@ -147,7 +157,12 @@ function initials(name: string) {
 
 function formatDay(date: Date, format: DateFormat, timeZone: string) {
   if (format === "long") {
-    return new Intl.DateTimeFormat("en-GB", { timeZone, day: "numeric", month: "long", year: "numeric" }).format(date)
+    return new Intl.DateTimeFormat("en-GB", {
+      timeZone,
+      day: "numeric",
+      month: "long",
+      year: "numeric",
+    }).format(date)
   }
   const parts = new Intl.DateTimeFormat("en-GB", {
     timeZone,
@@ -200,6 +215,7 @@ interface SettingsProfileProps {
   onSave?: (values: ProfileValues) => Promise<void> | void
   /** Sends a confirmation link to a new email address. */
   onVerifyEmail?: (email: string) => Promise<void> | void
+  navigation?: PageNavigation
   className?: string
 }
 
@@ -212,6 +228,7 @@ export function SettingsProfile({
   now = TODAY,
   onSave,
   onVerifyEmail,
+  navigation,
   className,
 }: SettingsProfileProps) {
   const titleId = React.useId()
@@ -235,7 +252,7 @@ export function SettingsProfile({
   const mod = React.useSyncExternalStore(
     noop,
     () => (/Mac|iPhone|iPad/.test(navigator.platform) ? "⌘" : "Ctrl "),
-    () => "⌘",
+    () => "⌘"
   )
 
   React.useEffect(() => {
@@ -245,18 +262,23 @@ export function SettingsProfile({
 
   React.useEffect(() => {
     if (status !== "saved" && status !== "restored") return
-    const timer = window.setTimeout(() => {
-      setStatus("idle")
-      setPrevious(null)
-      setFailure(null)
-    }, status === "saved" ? 6000 : 2400)
+    const timer = window.setTimeout(
+      () => {
+        setStatus("idle")
+        setPrevious(null)
+        setFailure(null)
+      },
+      status === "saved" ? 6000 : 2400
+    )
     return () => window.clearTimeout(timer)
   }, [status])
 
   const changed = (Object.keys(draft) as (keyof ProfileValues)[]).filter((key) => draft[key] !== saved[key])
   const isChanged = (key: keyof ProfileValues) => changed.includes(key)
   const nameProblem = draft.name.trim() === "" ? "Add the name people know you by." : null
-  const emailProblem = !EMAIL_PATTERN.test(draft.email.trim()) ? "Enter an email address like ines@harrow.co." : null
+  const emailProblem = !EMAIL_PATTERN.test(draft.email.trim())
+    ? "Enter an email address like ines@harrow.co."
+    : null
   const problem = nameProblem ?? emailProblem
   const dirty = changed.length > 0
   const barVisible = dirty || status !== "idle"
@@ -331,7 +353,7 @@ export function SettingsProfile({
     }
     setPendingEmail(null)
     setSaved(previous)
-    setDraft((current) => current === draft ? previous : current)
+    setDraft((current) => (current === draft ? previous : current))
     setPrevious(null)
     setStatus("restored")
   }
@@ -379,25 +401,26 @@ export function SettingsProfile({
   const city = chosenZone?.label ?? draft.timeZone.split("/").pop()?.replace(/_/g, " ") ?? ""
   const shown = showSaved ? saved : draft
 
+  const message =
+    changed.length === 1
+      ? `Your ${FIELD_LABELS[changed[0]]} isn't saved`
+      : changed.length === 2 && changed.includes("photo") && changed.includes("color")
+        ? "Your photo isn't saved"
+        : `${plural(changed.length, "unsaved change")}`
+
   return (
-    <section
-      aria-labelledby={titleId}
-      className={cn(
-        TOKENS,
-        "mx-auto w-full max-w-[72rem] px-5 pt-8 pb-10 text-[var(--hui-color-foreground-base-primary)] sm:px-6 lg:px-10 lg:pt-14",
-        className,
-      )}
-    >
+    <section aria-labelledby={titleId} className={cn(TOKENS, PAGE, className)}>
+      <WorkspaceBar navigation={navigation} />
       <header className="flex flex-col gap-1">
-        <h2 className="text-[26px] leading-8 font-medium tracking-[-0.022em]" data-slot="page-title" id={titleId}>
+        <h2 className={PAGE_TITLE} data-slot="page-title" id={titleId}>
           Profile
         </h2>
         <p className="text-sm leading-[22px] text-[var(--hui-color-foreground-base-secondary)]">
-          How you appear to Harrow Legal, and how Recto writes times for you.
+          Manage your identity, contact details, and local time.
         </p>
       </header>
 
-      <div className="mt-8 grid items-start gap-12 lg:mt-10 lg:grid-cols-[minmax(0,1fr)_21rem] lg:gap-14">
+      <div className={SETTINGS_LAYOUT}>
         <Preview
           asked={ASKED}
           changed={showSaved ? [] : changed}
@@ -413,7 +436,7 @@ export function SettingsProfile({
         />
 
         <form
-          className="flex flex-col gap-12"
+          className="flex min-w-0 flex-col gap-5"
           id={formId}
           aria-busy={status === "saving" || undefined}
           noValidate
@@ -422,11 +445,11 @@ export function SettingsProfile({
             void save()
           }}
         >
-          <Group title="You">
+          <Group title="Personal details" icon={<UserRound aria-hidden="true" />}>
             <div
               className={cn(
                 "relative before:pointer-events-none before:absolute before:-inset-x-3 before:inset-y-1.5 before:rounded-[14px] before:bg-[var(--wash)] before:opacity-0 motion-safe:before:transition-opacity motion-safe:before:duration-150",
-                dragging && "before:opacity-100",
+                dragging && "before:opacity-100"
               )}
               onDragLeave={(event) => {
                 if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setDragging(false)
@@ -446,7 +469,7 @@ export function SettingsProfile({
               <Row
                 changed={isChanged("photo") || isChanged("color")}
                 control={
-                  <div className="flex flex-wrap items-center gap-5">
+                  <div className="flex w-64 max-w-full flex-wrap items-center justify-between gap-x-3 gap-y-2">
                     <input
                       accept={PHOTO_TYPES.join(",")}
                       aria-hidden="true"
@@ -466,7 +489,7 @@ export function SettingsProfile({
                         "group relative shrink-0 cursor-pointer rounded-full",
                         FOCUS,
                         dragging &&
-                          "outline-[1.5px] outline-offset-4 outline-dashed outline-[var(--hui-color-border-accent-emphasis)]",
+                          "outline-[1.5px] outline-offset-4 outline-dashed outline-[var(--hui-color-border-accent-emphasis)]"
                       )}
                       onClick={() => fileRef.current?.click()}
                       type="button"
@@ -484,7 +507,12 @@ export function SettingsProfile({
                     </button>
                     {draft.photo ? (
                       <div className="flex items-center gap-1">
-                        <Button onClick={() => fileRef.current?.click()} size="sm" type="button" variant="outline">
+                        <Button
+                          onClick={() => fileRef.current?.click()}
+                          size="sm"
+                          type="button"
+                          variant="outline"
+                        >
                           Replace
                         </Button>
                         <Button onClick={() => set("photo", null)} size="sm" type="button" variant="ghost">
@@ -494,7 +522,7 @@ export function SettingsProfile({
                     ) : (
                       <RadioGroup
                         aria-label="Initials color"
-                        className="flex flex-row flex-wrap gap-2"
+                        className="flex flex-row flex-wrap gap-1.5"
                         onValueChange={(next) => set("color", next as InitialsColor)}
                         value={draft.color}
                       >
@@ -506,7 +534,10 @@ export function SettingsProfile({
                             <Avatar aria-hidden="true" color={color.value} shape="full" size="3" variant="soft">
                               <AvatarFallback />
                             </Avatar>
-                            <Check aria-hidden="true" className="pointer-events-none absolute inset-0 m-auto hidden size-4 text-[var(--hui-color-foreground-base-primary)] group-has-data-checked/swatch:block" />
+                            <Check
+                              aria-hidden="true"
+                              className="pointer-events-none absolute inset-0 m-auto hidden size-4 text-[var(--hui-color-foreground-base-primary)] group-has-data-checked/swatch:block"
+                            />
                             <Radio
                               aria-label={color.label}
                               className="absolute inset-0 size-full opacity-0"
@@ -520,16 +551,20 @@ export function SettingsProfile({
                 }
                 description={
                   <span id={`${id}-photo-hint`}>
-                    {dragging
-                      ? "Drop the image to use it as your photo."
-                      : draft.photo
-                        ? "Square images look best. PNG, JPG, WebP, or GIF up to 4 MB."
-                        : (
-                          <>
-                            <span className="pointer-coarse:hidden">Drop an image here, or pick a color for your initials.</span>
-                            <span className="hidden pointer-coarse:inline">Tap the circle to add a photo, or pick a color for your initials.</span>
-                          </>
-                        )}
+                    {dragging ? (
+                      "Drop the image to use it as your photo."
+                    ) : draft.photo ? (
+                      "Square images look best. PNG, JPG, WebP, or GIF up to 4 MB."
+                    ) : (
+                      <>
+                        <span className="pointer-coarse:hidden">
+                          Drop an image here, or pick a color for your initials.
+                        </span>
+                        <span className="hidden pointer-coarse:inline">
+                          Tap the circle to add a photo, or pick a color for your initials.
+                        </span>
+                      </>
+                    )}
                   </span>
                 }
                 label="Photo"
@@ -617,15 +652,27 @@ export function SettingsProfile({
               <div aria-live="polite">
                 {pendingEmail && (
                   <div className="mt-4 flex items-start gap-3 rounded-[12px] bg-[var(--wash)] px-4 py-3">
-                    <Mail aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-[var(--hui-color-foreground-base-secondary)]" />
+                    <Mail
+                      aria-hidden="true"
+                      className="mt-0.5 size-4 shrink-0 text-[var(--hui-color-foreground-base-secondary)]"
+                    />
                     <div className="flex min-w-0 flex-1 flex-wrap items-center gap-x-4 gap-y-1">
                       <div className="flex min-w-[min(100%,16rem)] flex-1 flex-col">
                         <p className="text-sm leading-5">
                           Check <span className="font-medium break-all">{pendingEmail}</span> to confirm.
                         </p>
                         <p className={SECONDARY}>
-                          {resendError && <span role="alert" className="block text-[var(--hui-color-foreground-danger-primary)]">Couldn’t send the link. Try again.</span>}
-                          {resent ? "Sent again. The link works for 24 hours." : `Until then, links go to ${saved.email}.`}
+                          {resendError && (
+                            <span
+                              role="alert"
+                              className="block text-[var(--hui-color-foreground-danger-primary)]"
+                            >
+                              Couldn’t send the link. Try again.
+                            </span>
+                          )}
+                          {resent
+                            ? "Sent again. The link works for 24 hours."
+                            : `Until then, links go to ${saved.email}.`}
                         </p>
                       </div>
                       <div className="-me-2 flex gap-1 max-sm:-ms-2.5">
@@ -649,7 +696,13 @@ export function SettingsProfile({
                         >
                           {resending ? "Sending…" : resent ? "Link sent" : "Send again"}
                         </Button>
-                        <Button disabled={resending} onClick={() => setPendingEmail(null)} size="sm" type="button" variant="ghost">
+                        <Button
+                          disabled={resending}
+                          onClick={() => setPendingEmail(null)}
+                          size="sm"
+                          type="button"
+                          variant="ghost"
+                        >
                           Cancel change
                         </Button>
                       </div>
@@ -660,7 +713,7 @@ export function SettingsProfile({
             </Row>
           </Group>
 
-          <Group title="Time and dates">
+          <Group title="Time and dates" icon={<Clock aria-hidden="true" />}>
             <Row
               changed={isChanged("timeZone")}
               control={
@@ -693,8 +746,8 @@ export function SettingsProfile({
               }
               description={
                 <span className="tabular-nums">
-                  It&apos;s {formatTime(now, draft.timeZone, draft.clock)} in {city} now, {offsetLabel(now, draft.timeZone)}.
-                  Due dates follow this.
+                  It&apos;s {formatTime(now, draft.timeZone, draft.clock)} in {city} now,{" "}
+                  {offsetLabel(now, draft.timeZone)}. Due dates follow this.
                 </span>
               }
               label="Time zone"
@@ -760,13 +813,12 @@ export function SettingsProfile({
               labelId={`${id}-clock`}
             />
           </Group>
-
         </form>
       </div>
 
       <SaveBar
         failure={failure}
-        changed={changed}
+        message={message}
         formId={formId}
         dirty={dirty}
         mod={mod}
@@ -807,6 +859,7 @@ function Preview({
   now: Date
   asked: Date
 }) {
+  const [expanded, setExpanded] = React.useState(false)
   const headingId = React.useId()
   const has = (...keys: (keyof ProfileValues)[]) => keys.some((key) => changed.includes(key))
   const name = values.name.trim() || "Your name"
@@ -815,11 +868,11 @@ function Preview({
     `${formatDay(date, values.dateFormat, values.timeZone)}, ${formatTime(date, values.timeZone, values.clock)}`
 
   return (
-    <figure aria-labelledby={headingId} className="rounded-[18px] bg-[var(--stage)] p-3 lg:sticky lg:top-6 lg:order-2">
+    <figure aria-labelledby={headingId} className={SETTINGS_PREVIEW}>
       <div className="flex min-h-9 flex-wrap items-center justify-between gap-x-4 gap-y-2 ps-2 pe-0.5 pb-2.5">
         <figcaption className="flex flex-col">
-          <span className="text-[13px] leading-5 font-medium" id={headingId}>
-            How you show up
+          <span className="text-[14px] leading-5 font-medium" id={headingId}>
+            Profile preview
           </span>
         </figcaption>
         {dirty && (
@@ -838,118 +891,159 @@ function Preview({
         )}
       </div>
 
-      <div className="grid gap-3 md:max-lg:grid-cols-[minmax(0,1fr)_17rem]">
-        <article
-          aria-label={`${documentName}, approval`}
-          className="flex flex-col rounded-[12px] bg-[var(--raised)] p-4 shadow-[var(--card)] sm:p-5"
+      <div className="relative isolate mb-3 flex min-w-0 items-center gap-3 overflow-hidden rounded-[12px] bg-[#18295a] p-4 text-white">
+        <svg
+          aria-hidden="true"
+          className="absolute inset-y-0 end-0 -z-10 h-full w-auto opacity-50 [mask-image:linear-gradient(to_right,transparent_35%,black)]"
+          viewBox="0 0 320 124"
+          fill="none"
         >
-          <div className="flex items-center gap-2.5">
-            <FileText aria-hidden="true" className="size-4 shrink-0 text-[var(--hui-color-foreground-base-secondary)]" />
-            <p className="min-w-0 flex-1 truncate text-sm leading-5 font-medium">{documentName}</p>
-          </div>
+          <path d="M34 172 278-50h130L160 172Z" fill="#245dfe" opacity=".68" />
+          <path d="m106 158 186-181 116 6-8 175Z" fill="#3150b8" />
+          <path d="M86 166 343-6l5 143Z" fill="#789ffe" />
+          <path d="m92 164 224-86 33 53Z" fill="#aac4ff" />
+        </svg>
+        <You size="8" values={values} changed={has("photo", "color", "name")} />
+        <div className="min-w-0 flex-1">
+          <p className="truncate text-[17px] font-medium tracking-[-0.02em]">{name}</p>
+          <p className="truncate text-[13px] text-white/90">{[title, city].filter(Boolean).join(" · ")}</p>
+        </div>
+      </div>
+      <Button
+        className="w-full lg:hidden"
+        size="sm"
+        variant="outline"
+        aria-expanded={expanded}
+        onClick={() => setExpanded(!expanded)}
+      >
+        {expanded ? "Hide examples" : "Preview approvals"}
+      </Button>
+      <div className={cn("max-lg:mt-3", !expanded && "max-lg:hidden")}>
+        <div className="grid gap-3 md:max-lg:grid-cols-[minmax(0,1fr)_17rem]">
+          <article
+            aria-label={`${documentName}, approval`}
+            className="flex flex-col rounded-[12px] bg-[var(--raised)] p-4 shadow-[var(--card)] sm:p-5"
+          >
+            <div className="flex items-center gap-2.5">
+              <DocMark small />
+              <p className="min-w-0 flex-1 truncate text-sm leading-5 font-medium">{documentName}</p>
+            </div>
 
-          <ol className="mt-5 flex flex-col gap-5">
-            <li className="relative flex gap-3 after:absolute after:start-[13.5px] after:top-8 after:-bottom-4 after:w-px after:bg-[var(--rule)]">
-              <Avatar aria-hidden="true" className="[--fallback-font-size:10px]" color="gold" shape="full" size="4" variant="soft">
-                <AvatarFallback>{initials(requester)}</AvatarFallback>
-              </Avatar>
-              <div className="flex min-w-0 flex-col pt-0.5">
-                <p className="text-[13px] leading-5">
-                  <span className="font-medium">{requester}</span>{" "}
-                  <span className="text-[var(--hui-color-foreground-base-secondary)]">asked you to approve</span>
-                </p>
-                <p className={cn(SECONDARY, "tabular-nums")}>
-                  <Changed on={has("dateFormat", "clock", "timeZone")}>{stamp(asked)}</Changed>
-                </p>
-              </div>
-            </li>
-            <li className="flex gap-3">
-              <You size="4" values={values} changed={has("photo", "color", "name")} />
-              <div className="flex min-w-0 flex-1 flex-col pt-0.5">
-                <p className="text-[13px] leading-5">
-                  <Changed className="font-medium" on={has("name")}>
-                    {name}
-                  </Changed>
-                  {title && (
-                    <span className="text-[var(--hui-color-foreground-base-secondary)]">
-                      {" · "}
-                      <Changed on={has("title")}>{title}</Changed>
-                    </span>
-                  )}
-                </p>
-                <p className={cn(SECONDARY, "tabular-nums")}>
-                  Approved <Changed on={has("dateFormat", "clock", "timeZone")}>{stamp(now)}</Changed>
-                </p>
-                <p className="mt-2.5 rounded-[10px] bg-[var(--inset)] px-3 py-2 text-[13px] leading-5 text-pretty">
-                  Clause 7.2 reads fine now. Approving for Legal.
-                </p>
-              </div>
-            </li>
-          </ol>
-        </article>
-
-        <div
-          aria-label="Approver list"
-          className="flex flex-col rounded-[12px] bg-[var(--raised)] p-1.5 shadow-[var(--card)]"
-          role="group"
-        >
-          <p className={cn(SECONDARY, "px-2.5 pt-1.5 pb-1.5")}>Choose an approver</p>
-          <ul className="flex flex-col gap-0.5">
-            <li className="flex items-center gap-2.5 rounded-[8px] bg-[var(--inset)] px-2.5 py-2">
-              <You size="4" values={values} changed={has("photo", "color", "name")} />
-              <div className="flex min-w-0 flex-1 flex-col">
-                <span className="truncate text-[13px] leading-5 font-medium">
-                  <Changed on={has("name")}>{name}</Changed>
-                </span>
-                <span className={cn(SECONDARY, "truncate")}>
-                  {title ? <Changed on={has("title")}>{title}</Changed> : "No title"}
-                </span>
-              </div>
-              <span className="flex shrink-0 flex-col items-end text-[13px] leading-5 tabular-nums">
-                <Changed on={has("clock", "timeZone")}>{formatTime(now, values.timeZone, values.clock)}</Changed>
-                <span className="text-[var(--hui-color-foreground-base-secondary)]">
-                  <Changed on={has("timeZone")}>{city}</Changed>
-                </span>
-              </span>
-            </li>
-            {colleagues.map((person) => (
-              <li className="flex items-center gap-2.5 px-2.5 py-2" key={person.name}>
-                <Avatar aria-hidden="true" className="[--fallback-font-size:10px]" color={person.color} shape="full" size="4" variant="soft">
-                  <AvatarFallback>{initials(person.name)}</AvatarFallback>
+            <ol className="mt-5 flex flex-col gap-5">
+              <li className="relative flex gap-3 after:absolute after:start-[13.5px] after:top-8 after:-bottom-4 after:w-px after:bg-[var(--rule)]">
+                <Avatar
+                  aria-hidden="true"
+                  className="[--fallback-font-size:10px]"
+                  color="gold"
+                  shape="full"
+                  size="4"
+                  variant="soft"
+                >
+                  <AvatarFallback>{initials(requester)}</AvatarFallback>
+                  <BlockPortrait name={requester} />
                 </Avatar>
+                <div className="flex min-w-0 flex-col pt-0.5">
+                  <p className="text-[13px] leading-5">
+                    <span className="font-medium">{requester}</span>{" "}
+                    <span className="text-[var(--hui-color-foreground-base-secondary)]">
+                      asked you to approve
+                    </span>
+                  </p>
+                  <p className={cn(SECONDARY, "tabular-nums")}>
+                    <Changed on={has("dateFormat", "clock", "timeZone")}>{stamp(asked)}</Changed>
+                  </p>
+                </div>
+              </li>
+              <li className="flex gap-3">
+                <You size="4" values={values} changed={has("photo", "color", "name")} />
+                <div className="flex min-w-0 flex-1 flex-col pt-0.5">
+                  <p className="text-[13px] leading-5">
+                    <Changed className="font-medium" on={has("name")}>
+                      {name}
+                    </Changed>
+                    {title && (
+                      <span className="text-[var(--hui-color-foreground-base-secondary)]">
+                        {" · "}
+                        <Changed on={has("title")}>{title}</Changed>
+                      </span>
+                    )}
+                  </p>
+                  <p className={cn(SECONDARY, "tabular-nums")}>
+                    Approved <Changed on={has("dateFormat", "clock", "timeZone")}>{stamp(now)}</Changed>
+                  </p>
+                  <p className="mt-2.5 rounded-[10px] bg-[var(--inset)] px-3 py-2 text-[13px] leading-5 text-pretty">
+                    Clause 7.2 reads fine now. Approving for Legal.
+                  </p>
+                </div>
+              </li>
+            </ol>
+          </article>
+
+          <div
+            aria-label="Approver list"
+            className="flex flex-col rounded-[12px] bg-[var(--raised)] p-1.5 shadow-[var(--card)]"
+            role="group"
+          >
+            <p className={cn(SECONDARY, "px-2.5 pt-1.5 pb-1.5")}>Choose an approver</p>
+            <ul className="flex flex-col gap-0.5">
+              <li className="flex items-center gap-2.5 rounded-[8px] bg-[var(--inset)] px-2.5 py-2">
+                <You size="4" values={values} changed={has("photo", "color", "name")} />
                 <div className="flex min-w-0 flex-1 flex-col">
-                  <span className="truncate text-[13px] leading-5 font-medium">{person.name}</span>
-                  <span className={cn(SECONDARY, "truncate")}>{person.title}</span>
+                  <span className="truncate text-[13px] leading-5 font-medium">
+                    <Changed on={has("name")}>{name}</Changed>
+                  </span>
+                  <span className={cn(SECONDARY, "truncate")}>
+                    {title ? <Changed on={has("title")}>{title}</Changed> : "No title"}
+                  </span>
                 </div>
                 <span className="flex shrink-0 flex-col items-end text-[13px] leading-5 tabular-nums">
-                  {formatTime(now, person.timeZone, values.clock)}
-                  <span className="text-[var(--hui-color-foreground-base-secondary)]">{person.city}</span>
+                  <Changed on={has("clock", "timeZone")}>
+                    {formatTime(now, values.timeZone, values.clock)}
+                  </Changed>
+                  <span className="text-[var(--hui-color-foreground-base-secondary)]">
+                    <Changed on={has("timeZone")}>{city}</Changed>
+                  </span>
                 </span>
               </li>
-            ))}
-          </ul>
+              {colleagues.map((person) => (
+                <li className="flex items-center gap-2.5 px-2.5 py-2" key={person.name}>
+                  <Avatar
+                    aria-hidden="true"
+                    className="[--fallback-font-size:10px]"
+                    color={person.color}
+                    shape="full"
+                    size="4"
+                    variant="soft"
+                  >
+                    <AvatarFallback>{initials(person.name)}</AvatarFallback>
+                    <BlockPortrait name={person.name} />
+                  </Avatar>
+                  <div className="flex min-w-0 flex-1 flex-col">
+                    <span className="truncate text-[13px] leading-5 font-medium">{person.name}</span>
+                    <span className={cn(SECONDARY, "truncate")}>{person.title}</span>
+                  </div>
+                  <span className="flex shrink-0 flex-col items-end text-[13px] leading-5 tabular-nums">
+                    {formatTime(now, person.timeZone, values.clock)}
+                    <span className="text-[var(--hui-color-foreground-base-secondary)]">{person.city}</span>
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </div>
         </div>
       </div>
     </figure>
   )
 }
 
-function You({
-  values,
-  size,
-  changed,
-}: {
-  values: ProfileValues
-  size: "4" | "8"
-  changed: boolean
-}) {
+function You({ values, size, changed }: { values: ProfileValues; size: "4" | "8"; changed: boolean }) {
   return (
     <Avatar
       aria-hidden="true"
       className={cn(
         "motion-safe:transition-shadow motion-safe:duration-200",
         size === "4" && "[--fallback-font-size:10px]",
-        changed && "shadow-[0_0_0_2px_var(--raised),0_0_0_3.5px_var(--hui-color-border-base-tertiary)]",
+        changed && "shadow-[0_0_0_2px_var(--raised),0_0_0_3.5px_var(--hui-color-border-base-tertiary)]"
       )}
       color={values.color}
       shape="full"
@@ -962,129 +1056,14 @@ function You({
   )
 }
 
-/** Marks a piece of the preview that an unsaved edit changed. */
-function Changed({ on, className, children }: { on: boolean; className?: string; children: React.ReactNode }) {
-  return (
-    <span
-      className={cn(
-        "decoration-[1.5px] underline-offset-[3px] motion-safe:transition-[text-decoration-color] motion-safe:duration-200",
-        on ? "underline decoration-[var(--hui-color-border-accent-emphasis)]" : "decoration-transparent",
-        className,
-      )}
-    >
-      {children}
-    </span>
-  )
-}
-
-function SaveBar({
-  failure,
-  changed,
-  dirty,
-  problem,
-  status,
-  visible,
-  canUndo,
-  mod,
-  formId,
-  onDiscard,
-  onUndo,
-}: {
-  failure: string | null
-  changed: (keyof ProfileValues)[]
-  dirty: boolean
-  problem: string | null
-  status: "idle" | "saving" | "saved" | "restored"
-  visible: boolean
-  canUndo: boolean
-  mod: string
-  formId: string
-  onDiscard: () => void
-  onUndo: () => void
-}) {
-  const saving = status === "saving"
-  const message =
-    changed.length === 1
-      ? `Your ${FIELD_LABELS[changed[0]]} isn't saved`
-      : changed.length === 2 && changed.includes("photo") && changed.includes("color")
-        ? "Your photo isn't saved"
-        : `${plural(changed.length, "unsaved change")}`
-
-  return (
-    <div
-      aria-hidden={!visible || undefined}
-      className={cn(
-        "sticky bottom-5 z-10 mt-8 flex justify-center motion-safe:transition-[opacity,translate] motion-safe:duration-200 motion-safe:ease-out",
-        !visible && "pointer-events-none invisible translate-y-2 opacity-0",
-      )}
-      inert={!visible || undefined}
-    >
-      <div className="flex min-h-13 w-full max-w-[440px] flex-wrap items-center gap-2 rounded-[14px] bg-[var(--raised)] py-2 ps-4 pe-2 shadow-[var(--float)]">
-        <p className="flex min-w-0 flex-1 items-center gap-2.5 text-[13px] leading-5 max-sm:basis-full max-sm:pt-1" role="status">
-          {failure ? (
-            <span className="text-[var(--hui-color-foreground-danger-primary)]">{failure}</span>
-          ) : dirty && !saving ? (
-            <>
-              <span
-                aria-hidden="true"
-                className={cn(
-                  "size-1.5 shrink-0 rounded-full",
-                  problem
-                    ? "bg-[var(--hui-color-foreground-danger-primary)]"
-                    : "bg-[var(--hui-color-background-accent-emphasis)]",
-                )}
-              />
-              <span className="tabular-nums">{problem ? "Fix the field above to save" : message}</span>
-            </>
-          ) : saving ? (
-            <span className="text-[var(--hui-color-foreground-base-secondary)]">Saving your profile</span>
-          ) : status === "saved" ? (
-            <>
-              <Check aria-hidden="true" className="size-4 shrink-0 text-[var(--hui-color-foreground-success-primary)]" />
-              Saved
-            </>
-          ) : status === "restored" ? (
-            <>
-              <Check aria-hidden="true" className="size-4 shrink-0 text-[var(--hui-color-foreground-base-secondary)]" />
-              Put back as it was
-            </>
-          ) : null}
-        </p>
-        {dirty || saving ? (
-          <>
-            <Button className="ms-auto" disabled={saving} onClick={onDiscard} size="sm" type="button" variant="link">
-              Discard
-            </Button>
-            <Button
-              aria-busy={saving || undefined}
-              aria-keyshortcuts="Meta+S Control+S"
-              disabled={!!problem || saving}
-              form={formId}
-              size="sm"
-              type="submit"
-            >
-              {saving && <LoaderCircle aria-hidden="true" className="motion-safe:animate-spin" />}
-              {saving ? "Saving" : "Save"}
-              {!saving && (
-                <kbd aria-hidden="true" className="font-sans text-[13px] opacity-55 max-sm:hidden">
-                  {mod}S
-                </kbd>
-              )}
-            </Button>
-          </>
-        ) : status === "saved" && canUndo ? (
-          <Button onClick={onUndo} size="sm" type="button" variant="ghost">
-            Undo
-          </Button>
-        ) : null}
-      </div>
-    </div>
-  )
-}
-
 /** The hour of the day, with minutes as a fraction, at `date` in `timeZone`. */
 function hourIn(date: Date, timeZone: string) {
-  const parts = new Intl.DateTimeFormat("en-GB", { timeZone, hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).formatToParts(date)
+  const parts = new Intl.DateTimeFormat("en-GB", {
+    timeZone,
+    hour: "2-digit",
+    minute: "2-digit",
+    hourCycle: "h23",
+  }).formatToParts(date)
   const get = (type: string) => Number(parts.find((part) => part.type === type)?.value ?? 0)
   return get("hour") + get("minute") / 60
 }
@@ -1096,16 +1075,22 @@ const WORK_END = 18
 function spans(start: number, end: number): [number, number][] {
   const a = ((start % 24) + 24) % 24
   const b = a + (end - start)
-  return b <= 24 ? [[a, b]] : [[a, 24], [0, b - 24]]
+  return b <= 24
+    ? [[a, b]]
+    : [
+        [a, 24],
+        [0, b - 24],
+      ]
 }
 
 function overlap(a: [number, number][], b: [number, number][]) {
   const result: [number, number][] = []
-  for (const [a0, a1] of a) for (const [b0, b1] of b) {
-    const lo = Math.max(a0, b0)
-    const hi = Math.min(a1, b1)
-    if (hi > lo) result.push([lo, hi])
-  }
+  for (const [a0, a1] of a)
+    for (const [b0, b1] of b) {
+      const lo = Math.max(a0, b0)
+      const hi = Math.min(a1, b1)
+      if (hi > lo) result.push([lo, hi])
+    }
   return result
 }
 
@@ -1144,23 +1129,22 @@ function WorkingHours({
     return values.clock === "12" ? text.replace(":00", "") : text
   }
 
-  const track = (
-    pieces: [number, number][],
-    tone: string,
-    highlight?: [number, number][],
-  ) => (
-    <div className="relative h-4 rounded-[4px] bg-[var(--raised)]">
+  const track = (pieces: [number, number][], tone: string, highlight?: [number, number][]) => (
+    <div className="relative h-4 rounded-[5px] bg-[var(--raised)]">
       {pieces.map(([lo, hi]) => (
         <span
           key={`${lo}-${hi}`}
-          className={cn("absolute inset-y-0 rounded-[4px] motion-safe:transition-[left,width] motion-safe:duration-300", tone)}
+          className={cn(
+            "absolute inset-y-0 rounded-[4px] motion-safe:transition-[left,width] motion-safe:duration-300",
+            tone
+          )}
           style={{ left: pct(lo), width: pct(hi - lo) }}
         />
       ))}
       {highlight?.map(([lo, hi]) => (
         <span
           key={`h-${lo}-${hi}`}
-          className="absolute inset-y-0 rounded-[4px] bg-[var(--hui-color-foreground-base-primary)] motion-safe:transition-[left,width] motion-safe:duration-300"
+          className="absolute inset-y-0 rounded-[4px] bg-[#477dff] motion-safe:transition-[left,width] motion-safe:duration-300"
           style={{ left: pct(lo), width: pct(hi - lo) }}
         />
       ))}
@@ -1170,21 +1154,43 @@ function WorkingHours({
   return (
     <figure className="mt-5 rounded-[14px] bg-[var(--stage)] p-4 sm:p-5">
       <figcaption className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-        <span className="text-[13px] leading-5 font-medium">Your working day against your approvers&apos;</span>
+        <span className="text-[13px] leading-5 font-medium">Shared working hours</span>
       </figcaption>
       <div className="relative mt-4 flex flex-col gap-2.5">
-        {[{ key: "you", who: <><You changed={false} size="4" values={values} /><span className="truncate">You</span></>, bar: track(myHours, "bg-[var(--hui-color-foreground-base-primary)]") },
+        {[
+          {
+            key: "you",
+            who: (
+              <>
+                <You changed={false} size="4" values={values} />
+                <span className="truncate">You</span>
+              </>
+            ),
+            bar: track(myHours, "bg-[var(--hui-color-background-accent-emphasis)]"),
+          },
           ...rows.map(({ person, theirs, shared }) => ({
             key: person.name,
             who: (
               <>
-                <Avatar aria-hidden="true" className="[--fallback-font-size:10px]" color={person.color} shape="full" size="4" variant="soft">
+                <Avatar
+                  aria-hidden="true"
+                  className="[--fallback-font-size:10px]"
+                  color={person.color}
+                  shape="full"
+                  size="4"
+                  variant="soft"
+                >
                   <AvatarFallback>{initials(person.name)}</AvatarFallback>
+                  <BlockPortrait name={person.name} />
                 </Avatar>
                 <span className="truncate">{person.name.split(" ")[0]}</span>
               </>
             ),
-            bar: track(theirs, "bg-[var(--hui-color-border-base-tertiary)] dark:bg-[rgb(255_255_255/0.2)]", shared),
+            bar: track(
+              theirs,
+              "bg-[var(--hui-color-border-base-tertiary)] dark:bg-[rgb(255_255_255/0.2)]",
+              shared
+            ),
           })),
         ].map((row) => (
           <div key={row.key} className="flex items-center gap-3">
@@ -1194,7 +1200,10 @@ function WorkingHours({
         ))}
         <div className="flex gap-3">
           <span className="w-[5.5rem] shrink-0" />
-          <span aria-hidden="true" className="relative h-4 min-w-0 flex-1 text-[12px] leading-4 text-[var(--hui-color-foreground-base-secondary)] tabular-nums">
+          <span
+            aria-hidden="true"
+            className="relative h-4 min-w-0 flex-1 text-[12px] leading-4 text-[var(--hui-color-foreground-base-secondary)] tabular-nums"
+          >
             {[0, 6, 12, 18].map((hour) => (
               <span
                 key={hour}
@@ -1208,7 +1217,10 @@ function WorkingHours({
           </span>
         </div>
         {/* Now, as a rule through every track */}
-        <div aria-hidden="true" className="pointer-events-none absolute inset-y-0 start-[6.25rem] end-0 -top-1.5 bottom-5">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-y-0 start-[6.25rem] end-0 -top-1.5 bottom-5"
+        >
           <span
             className="absolute inset-y-0 w-0.5 -translate-x-1/2 rounded-full bg-[var(--hui-color-background-accent-emphasis)] motion-safe:transition-[left] motion-safe:duration-300"
             style={{ left: pct(mine) }}
@@ -1220,73 +1232,22 @@ function WorkingHours({
           .map(({ person, together }) =>
             together > 0
               ? `${hours(together)} with ${person.name.split(" ")[0]}`
-              : `no shared hours with ${person.name.split(" ")[0]}`,
+              : `no shared hours with ${person.name.split(" ")[0]}`
           )
           .join(", ")
           .replace(/^./, (letter) => letter.toUpperCase())}
-        , {WORK_START}:00 to {WORK_END}:00 where each of you is.
+        . Each workday runs from {WORK_START}:00 to {WORK_END}:00 local time.
       </p>
     </figure>
   )
 }
 
-function Group({ title, children }: { title: string; children: React.ReactNode }) {
-  const headingId = React.useId()
-  return (
-    <section aria-labelledby={headingId} className="flex flex-col">
-      <h3 className="pb-3 text-[15px] leading-6 font-medium tracking-[-0.01em]" data-slot="section-heading" id={headingId}>
-        {title}
-      </h3>
-      <div className="border-t-[0.5px] border-[var(--rule)] [&>*+*]:border-t-[0.5px] [&>*+*]:border-[var(--rule)]">
-        {children}
-      </div>
-    </section>
-  )
+export type {
+  SettingsProfileProps,
+  ProfileValues,
+  TimeZoneOption,
+  Colleague,
+  DateFormat,
+  ClockFormat,
+  InitialsColor,
 }
-
-/** One setting: what it is on the left, its control on the right. */
-function Row({
-  label,
-  description,
-  control,
-  changed = false,
-  labelFor,
-  labelId,
-  children,
-}: {
-  label: string
-  description?: React.ReactNode
-  control: React.ReactNode
-  changed?: boolean
-  labelFor?: string
-  labelId?: string
-  children?: React.ReactNode
-}) {
-  const Label = labelFor ? "label" : "span"
-  return (
-    <div className="relative py-5">
-      <div className="flex flex-wrap items-center justify-between gap-x-8 gap-y-3">
-        <div className="flex min-w-[min(100%,15rem)] flex-1 flex-col gap-0.5">
-          <Label
-            className="flex items-center gap-2 text-sm leading-5 font-medium tracking-[-0.006em]"
-            htmlFor={labelFor}
-            id={labelId}
-          >
-            {label}
-            {changed && (
-              <span className="inline-flex shrink-0">
-                <span aria-hidden="true" className="size-1.5 rounded-full bg-[var(--hui-color-background-accent-emphasis)]" />
-                <span className="sr-only">(not saved)</span>
-              </span>
-            )}
-          </Label>
-          {description && <p className={cn("max-w-[46ch] text-pretty", SECONDARY)}>{description}</p>}
-        </div>
-        <div className="flex min-w-0 shrink-0 items-center max-sm:w-full">{control}</div>
-      </div>
-      {children}
-    </div>
-  )
-}
-
-export type { SettingsProfileProps, ProfileValues, TimeZoneOption, Colleague, DateFormat, ClockFormat, InitialsColor }

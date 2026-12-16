@@ -1,14 +1,12 @@
 ---
 title: Testimonial blocks
 metaTitle: React Testimonial Sections
-description: Quotes with attribution, from one signature quote to customer stories with outcomes.
+description: Customer stories with portraits, outcomes and the records behind each quote.
 ---
-
-Customer quotes, with the person's name, role, and company. If you have no photo of the person, the block shows their initials.
 
 ## Signature quote
 
-One quote set large beside the customer's photo, which runs off the page edge. The photo is left whole; the sign-off the quote talks about sits under the quote, beside the person who said it, so pointing at, focusing, or tapping the claim in the quote lights up the people it names. The opening quotation mark sits outside the text, so every line starts at the same edge.
+Highlight a phrase in the quote to see whose decisions support the customer’s story.
 
 <BlockPreview name="testimonials-signature-quote" />
 
@@ -17,12 +15,12 @@ One quote set large beside the customer's photo, which runs off the page edge. T
 | Best for | The point where a page needs a pause. |
 | Content | A quote of 20 to 35 words. |
 | Optional | The image, the logo, the `claim` and the `record`. Without an image the quote takes the full width and the record is left out. |
-| States | The claim is a toggle: tapping it keeps the people lit. The change is a short fade, and instant with reduced motion. |
+| States | The highlighted claim and its signers stay connected on keyboard focus and pointer interaction. |
 | Goes well with | [Asymmetric feature grid](/docs/marketing/features#asymmetric-feature-grid), [Three plans with annual billing](/docs/marketing/pricing#three-plans-with-annual-billing) |
 
 ## Editorial quote grid
 
-Three quotes on one grid. The chosen quote leads across seven columns at display size, with the claim in it marked and the record behind it underneath: three dated entries from the history Recto kept. The other two wait in the margin column, and choosing one moves it into the lead.
+Three customers describe a different moment in their review. Open any record to see the document behind the quote.
 
 <BlockPreview name="testimonials-editorial-grid" />
 
@@ -31,12 +29,12 @@ Three quotes on one grid. The chosen quote leads across seven columns at display
 | Best for | Three customers with different things to say. |
 | Content | Three quotes of 15 to 35 words. Let one be short. |
 | Optional | The description, the logos, and a `claim` and `record` on each quote. Without records the grid is still. |
-| States | The first quote with a record starts chosen. The others step back to a softer ink and come forward on hover. On a phone the quotes stay in order and the record opens under its own quote. The record is announced when it changes. |
+| States | The selected quote reveals its record below the group. The same control closes it. |
 | Goes well with | [Divided customer grid](/docs/marketing/logos#divided-customer-grid), [Centered questions](/docs/marketing/faqs#centered-questions) |
 
 ## Customer story with results
 
-Logos work as tabs. Each story has a quote, a person, a picture, and one measured outcome with its period, its numbers set at display size. Every story keeps its place, so nothing below the section moves.
+Choose a customer to compare its results, then open the story behind the photograph.
 
 <BlockPreview name="testimonials-customer-stories" />
 
@@ -45,13 +43,13 @@ Logos work as tabs. Each story has a quote, a person, a picture, and one measure
 | Best for | Three to five customers with results you can state. |
 | Content | A quote under 30 words and one outcome each. |
 | Optional | The outcome and the story link. |
-| States | Arrow keys move between stories, Home and End jump. The change is a short fade, and instant with reduced motion. |
+| States | The tab controls update the outcome, image and quotation together. Escape closes the story and returns to its trigger. |
 | Also installs | [Tabs](/docs/components/tabs) |
 | Goes well with | [Quiet logo row](/docs/marketing/logos#quiet-logo-row), [Contained action panel](/docs/marketing/ctas#contained-action-panel) |
 
 ## Scrolling quote wall
 
-Columns of quote cards drift up and down at a reading pace inside a flat panel, under a bar that holds one Pause button. They stop under the pointer or keyboard focus, and a Pause button stops them until it is pressed again.
+Let the quotes move or switch to a static view where you can read every story in full.
 
 <BlockPreview name="testimonials-quote-wall" />
 
@@ -60,11 +58,11 @@ Columns of quote cards drift up and down at a reading pace inside a flat panel, 
 | Best for | Showing breadth: many short endorsements from different roles and companies. |
 | Content | Nine or more quotes of mixed length, each with a name, role and company. |
 | Optional | Portraits on each person. Without one, their initials are shown. |
-| States | Cards pass under the inset, rounded edge of the window, with no rule and no fade. Three columns on a wide screen, two on a tablet, one on a phone. Motion stops on hover, focus, or the Pause button. With reduced motion the columns are still and the window scrolls like any other box. |
+| States | Pause the motion or open the complete collection. Reduced motion leaves the quotes still. |
 
 ## Quote card stack
 
-Quotes set large on a wide stack of cards, under the heading. Beside the stack, an index of everyone quoted: choose a name to bring their card to the top. Swipe or drag the top card away, use the arrow keys on the focused stack, or step with the buttons. On a phone the index is left out and the buttons sit under the stack with a counter.
+Use the portrait index to pick a voice, or move through the stack one card at a time.
 
 <BlockPreview name="testimonials-card-stack" />
 
@@ -73,11 +71,11 @@ Quotes set large on a wide stack of cards, under the heading. Beside the stack, 
 | Best for | A handful of strong quotes, each given the full card and a large type size. |
 | Content | Four to eight quotes of one to three sentences, each with a person and their company's logo. |
 | Optional | A description, set above the index. |
-| States | The chosen name in the index is marked. The counter is announced when it changes. Two cards show behind the top one. With reduced motion the cards swap with a short fade and cannot be dragged. |
+| States | The active name, portrait and front card follow the same selection. Previous and next controls work without a gesture. |
 
 ## Quote that reads on scroll
 
-One long client quote, set large across nine columns, with the speaker in the margin beside its last line. As it scrolls up the screen its words darken one by one, and it is fully dark by the time it reaches the middle.
+Read a museum team’s account of opening day. The quote gains contrast as you scroll and the project photo opens separately.
 
 <BlockPreview name="testimonials-scroll-highlight" />
 
@@ -85,8 +83,8 @@ One long client quote, set large across nine columns, with the speaker in the ma
 | --- | --- |
 | Best for | One quote worth slowing down for, between two busier sections. |
 | Content | A quote of forty to sixty words, a name, a role, and an organization. |
-| Optional | The link and the portrait. |
-| States | Uses scroll-driven CSS where the browser has it and a small script where it does not. Screen readers hear the quote once, as plain text. With reduced motion the quote is dark from the start. |
+| Optional | The link, portrait and project photograph. Set `image` to `null` for text only. |
+| States | The full quote stays available as text. With reduced motion the words appear together. |
 
 ## Usage
 
@@ -158,5 +156,6 @@ Props you leave out keep the example content. The grid and the stories also take
   <ApiRow name="person" type='MarketingPerson'>Who said it.</ApiRow>
   <ApiRow name="link" type='MarketingLink | null'>A link to the project. Pass `null` to leave it out.</ApiRow>
   <ApiRow name="id" type='string'>An anchor for links within the page.</ApiRow>
+  <ApiRow name="image" type='MarketingImage | null'>The project photograph and its alternative text. Pass `null` to leave out the photograph.</ApiRow>
   <ApiRow name="className" type='string'>Classes for the section.</ApiRow>
 </ApiTable>

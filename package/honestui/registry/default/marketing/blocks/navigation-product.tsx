@@ -1,19 +1,25 @@
 "use client"
 
 import * as React from "react"
-import { Search as SearchIcon } from "honestui/icons"
+import {
+  ArrowRight,
+  Calendar,
+  CircleCheck,
+  FileText,
+  History,
+  ListChecks,
+  Search as SearchIcon,
+} from "honestui/icons"
 
 import { cn } from "@/lib/utils"
 import { TextLink } from "@/registry/default/marketing/foundation/action-group"
 import { RectoLogo } from "@/registry/default/marketing/foundation/example-brands"
 import { MobileMenu } from "@/registry/default/marketing/foundation/mobile-menu"
 import { MarketingContainer } from "@/registry/default/marketing/foundation/section"
-import type {
-  MarketingAction,
-  MarketingLink,
-} from "@/registry/default/marketing/foundation/types"
+import type { MarketingAction, MarketingLink } from "@/registry/default/marketing/foundation/types"
 import {
   CAST,
+  SceneAvatar,
   SceneChange,
   SceneMeta,
   SceneStatus,
@@ -32,6 +38,7 @@ import {
 } from "@/registry/default/ui/navigation-menu"
 
 interface NavigationProductMenuLink extends MarketingLink {
+  icon?: React.ReactNode
   description: string
   /** A small picture of the feature, shown beside the columns while the link is pointed at or focused. */
   preview?: React.ReactNode
@@ -64,35 +71,11 @@ function PreviewCard({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
       className={cn(
-        "rounded-(--mkt-radius-control) border border-solid border-(--mkt-line-strong) bg-(--mkt-frame) p-4 text-[0.8125rem] leading-5 text-(--mkt-ink)",
+        "rounded-[0.625rem] bg-(--mkt-frame) p-4 shadow-(--mkt-frame-shadow) text-[0.8125rem] leading-5 text-(--mkt-ink)",
         className
       )}
       {...props}
     />
-  )
-}
-
-const CAST_TONE: Record<CastMember, string> = {
-  ines: "sky",
-  tomas: "gold",
-  priya: "mint",
-  jonas: "pink",
-  mara: "iris",
-}
-
-/** A small avatar whose initials stay legible on their tint. */
-function PreviewAvatar({ who }: { who: CastMember }) {
-  const tone = CAST_TONE[who]
-  return (
-    <span
-      className="inline-flex size-6 shrink-0 items-center justify-center rounded-full text-[0.625rem] tracking-[0.01em] [font-weight:600]"
-      style={{
-        background: `color-mix(in oklch, var(--hui-viz-${tone}-6) 55%, var(--mkt-frame))`,
-        color: `color-mix(in oklch, var(--hui-viz-${tone}-11) 62%, var(--mkt-ink))`,
-      }}
-    >
-      {CAST[who].initials}
-    </span>
   )
 }
 
@@ -104,7 +87,7 @@ function DocumentsPreview() {
         Customers can return unworn items within <SceneChange from="30" to="45" /> days of delivery.
       </p>
       <div className="mt-3 flex items-start gap-2 rounded-(--mkt-radius-control) bg-(--mkt-frame-inset) p-2">
-        <PreviewAvatar who="tomas" />
+        <SceneAvatar who="tomas" />
         <span className="text-(--mkt-ink-soft)">45 days matches the winter policy.</span>
       </div>
     </PreviewCard>
@@ -166,7 +149,7 @@ function ApprovalsPreview() {
       <div className="mt-2.5 flex flex-col gap-2">
         {rows.map((row) => (
           <div key={row.who} className="flex items-center gap-2">
-            <PreviewAvatar who={row.who} />
+            <SceneAvatar who={row.who} />
             <span className="min-w-0 truncate">{CAST[row.who].team}</span>
             <SceneStatus status={row.status} label={row.label} className="ms-auto text-[0.8125rem]" />
           </div>
@@ -191,10 +174,15 @@ function SchedulesPreview() {
               day === "Thu" ? "bg-(--mkt-accent-wash)" : "bg-(--mkt-frame-inset)"
             )}
           >
-            <span className={cn("text-[0.8125rem]", day === "Thu" ? "text-(--mkt-accent-ink)" : "text-(--mkt-ink-soft)")}>
+            <span
+              className={cn(
+                "text-[0.8125rem]",
+                day === "Thu" ? "text-(--mkt-accent-ink)" : "text-(--mkt-ink-soft)"
+              )}
+            >
               {day}
             </span>
-            {due[day] && <PreviewAvatar who={due[day]} />}
+            {due[day] && <SceneAvatar who={due[day]} />}
           </div>
         ))}
       </div>
@@ -213,10 +201,9 @@ function AuditPreview() {
       <div className="flex flex-col gap-2.5">
         {events.map((event) => (
           <div key={event.when} className="flex items-center gap-2">
-            <PreviewAvatar who={event.who} />
+            <SceneAvatar who={event.who} />
             <span className="min-w-0 truncate">
-              {CAST[event.who].name.split(" ")[0]}{" "}
-              <span className="text-(--mkt-ink-soft)">{event.what}</span>
+              {CAST[event.who].name.split(" ")[0]} <span className="text-(--mkt-ink-soft)">{event.what}</span>
             </span>
             <SceneMeta className="ms-auto shrink-0 text-[0.8125rem] tabular-nums">{event.when}</SceneMeta>
           </div>
@@ -226,7 +213,7 @@ function AuditPreview() {
   )
 }
 
-const DEFAULT_MENU: NavigationProductMenu = {
+export const RECTO_MENU: NavigationProductMenu = {
   label: "Product",
   groups: [
     {
@@ -234,20 +221,23 @@ const DEFAULT_MENU: NavigationProductMenu = {
       links: [
         {
           label: "Documents",
+          icon: <FileText />,
           href: "#documents",
           description: "Draft, comment and track changes",
           preview: <DocumentsPreview />,
         },
         {
           label: "Versions",
+          icon: <History />,
           href: "#versions",
           description: "Compare any two, word by word",
           preview: <VersionsPreview />,
         },
         {
           label: "Search",
+          icon: <SearchIcon />,
           href: "#search",
-          description: "Find the sentence, not the file",
+          description: "Jump straight to a sentence",
           preview: <SearchPreview />,
         },
       ],
@@ -257,18 +247,21 @@ const DEFAULT_MENU: NavigationProductMenu = {
       links: [
         {
           label: "Approvals",
+          icon: <CircleCheck />,
           href: "#approvals",
-          description: "Ask, answer and lock a version",
+          description: "Collect sign-offs on one version",
           preview: <ApprovalsPreview />,
         },
         {
           label: "Schedules",
+          icon: <Calendar />,
           href: "#schedules",
-          description: "Plan who reads when",
+          description: "Set a review order and deadline",
           preview: <SchedulesPreview />,
         },
         {
           label: "Audit record",
+          icon: <ListChecks />,
           href: "#audit",
           description: "Who approved what, and when",
           preview: <AuditPreview />,
@@ -284,7 +277,7 @@ const DEFAULT_LINKS: MarketingLink[] = [
   { label: "Guides", href: "#guides" },
 ]
 
-const triggerClass = "min-h-9 px-3 [font-size:0.875rem] [font-weight:450]"
+const triggerClass = "min-h-9 px-3.5 [font-size:0.90625rem] [font-weight:490]"
 
 /**
  * Wordmark, a few links, one menu worth opening, and one thing to do. The menu
@@ -293,7 +286,7 @@ const triggerClass = "min-h-9 px-3 [font-size:0.875rem] [font-weight:450]"
 export function NavigationProduct({
   logo = <RectoLogo />,
   homeHref = "/",
-  menu = DEFAULT_MENU,
+  menu = RECTO_MENU,
   links = DEFAULT_LINKS,
   logIn = { label: "Log in", href: "#login" },
   action = { label: "Start free", href: "#start" },
@@ -315,12 +308,12 @@ export function NavigationProduct({
       data-slot="marketing-navigation"
       id={id}
       className={cn(
-        "z-40 w-full bg-(--mkt-paper) text-(--mkt-ink)",
+        "z-40 w-full border-b border-(--mkt-line) bg-[color-mix(in_oklch,var(--mkt-paper)_90%,transparent)] text-(--mkt-ink) backdrop-blur-xl",
         sticky && "sticky top-0",
         className
       )}
     >
-      <MarketingContainer className="flex h-16 items-center gap-6 lg:grid lg:h-18 lg:grid-cols-[1fr_auto_1fr]">
+      <MarketingContainer className="flex min-h-16 items-center gap-2 lg:grid lg:min-h-18 lg:gap-6 lg:grid-cols-[1fr_auto_1fr]">
         <a href={homeHref} className="mkt-link inline-flex justify-self-start" data-touch="">
           {logo}
         </a>
@@ -329,11 +322,18 @@ export function NavigationProduct({
           <NavigationMenuList>
             <NavigationMenuItem>
               <NavigationMenuTrigger className={triggerClass}>{menu.label}</NavigationMenuTrigger>
-              <NavigationMenuContent className={cn("p-0", hasPreviews ? "sm:w-[56rem]" : "sm:w-[41rem]")}>
-                <div className={cn("grid gap-x-4 p-4", hasPreviews ? "grid-cols-[1fr_1fr_18.5rem]" : "grid-cols-2")}>
+              <NavigationMenuContent
+                className={cn("p-0", hasPreviews ? "sm:w-[min(59rem,94vw)]" : "sm:w-[min(41rem,94vw)]")}
+              >
+                <div
+                  className={cn(
+                    "grid gap-x-3 p-4",
+                    hasPreviews ? "grid-cols-[1fr_1fr_18.5rem]" : "grid-cols-2"
+                  )}
+                >
                   {menu.groups.map((group) => (
                     <div key={group.label}>
-                      <p className="m-0 px-3 pt-1.5 pb-2 text-[0.8125rem] leading-5 text-(--mkt-ink-soft)">
+                      <p className="m-0 px-3 pt-1.5 pb-2 text-[0.8125rem] leading-5 text-(--mkt-ink-soft) [font-weight:500]">
                         {group.label}
                       </p>
                       <ul className="m-0 grid list-none gap-0.5 p-0">
@@ -346,15 +346,25 @@ export function NavigationProduct({
                                 onPointerEnter={() => link.preview && setPreview(link.label)}
                                 onFocus={() => link.preview && setPreview(link.label)}
                                 className={cn(
-                                  "gap-0 px-3 py-2.5",
+                                  "group/link flex-row items-start gap-3 px-3 py-3",
                                   current && "bg-[var(--hui-color-background-overlay-hover)]"
                                 )}
                               >
-                                <span className="text-[0.9375rem] leading-6 tracking-[-0.008em] [font-weight:500]">
-                                  {link.label}
-                                </span>
-                                <span className="text-[0.8125rem] leading-5 text-(--mkt-ink-soft)">
-                                  {link.description}
+                                {link.icon && (
+                                  <span
+                                    aria-hidden="true"
+                                    className="mt-0.5 [&_svg]:size-[1.125rem] [&_svg]:[stroke-width:1.65] group-hover/link:[&_svg]:text-(--mkt-accent-ink)"
+                                  >
+                                    {link.icon}
+                                  </span>
+                                )}
+                                <span className="flex min-w-0 flex-col gap-0.5">
+                                  <span className="text-[0.9375rem] leading-5 [font-weight:550]">
+                                    {link.label}
+                                  </span>
+                                  <span className="text-[0.8125rem] leading-5 text-(--mkt-ink-soft)">
+                                    {link.description}
+                                  </span>
                                 </span>
                               </NavigationMenuLink>
                             </li>
@@ -368,7 +378,7 @@ export function NavigationProduct({
                     // focus, so it is decoration: the link already says what it is.
                     <div
                       aria-hidden="true"
-                      className="grid rounded-(--mkt-radius-frame) bg-(--mkt-wash) p-4"
+                      className="grid rounded-(--mkt-radius-frame) bg-[linear-gradient(135deg,var(--mkt-accent-wash),var(--mkt-wash))] p-5"
                     >
                       <div className="grid items-center">
                         {previewLinks.map((link) => (
@@ -390,9 +400,7 @@ export function NavigationProduct({
                 </div>
                 {menu.note && (
                   <div className="flex items-center justify-between gap-6 border-t border-(--mkt-line) px-7 py-3.5">
-                    <p className="m-0 text-[0.8125rem] leading-5 text-(--mkt-ink-soft)">
-                      {menu.note.text}
-                    </p>
+                    <p className="m-0 text-[0.8125rem] leading-5 text-(--mkt-ink-soft)">{menu.note.text}</p>
                     <TextLink link={menu.note.link} className="text-[0.8125rem]" />
                   </div>
                 )}
@@ -420,10 +428,15 @@ export function NavigationProduct({
           </Button>
           <Button
             variant={action.variant ?? "default"}
-            className="[font-size:0.875rem]"
+            className="group/start gap-2 [font-size:0.875rem]"
             render={<a href={action.href} />}
           >
             {action.label}
+            <ArrowRight
+              aria-hidden="true"
+              strokeWidth={1.75}
+              className="hidden size-4 sm:block motion-safe:transition-transform motion-safe:group-hover/start:translate-x-0.5 rtl:rotate-180"
+            />
           </Button>
           <div className="-me-3 lg:hidden">
             <MobileMenu

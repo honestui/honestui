@@ -5,29 +5,44 @@ import {
   Check as CheckIcon,
   CopyPlus as CopyPlusIcon,
   Minus as MinusIcon,
+  Search,
   Trash2 as TrashIcon,
   Undo2 as UndoIcon,
   X as XIcon,
 } from "honestui/icons"
 import { motion, useReducedMotion } from "motion/react"
 
+import { BlockPortrait } from "@/registry/default/blocks/components/block-portrait"
+import { RoleIcon } from "@/registry/default/blocks/components/role-icon"
+import {
+  PAGE,
+  PAGE_TITLE,
+  PANEL,
+  WorkspaceBar,
+  type PageNavigation,
+} from "@/registry/default/blocks/components/saas-page"
 import { cn } from "@/lib/utils"
 import { Avatar, AvatarFallback } from "@/registry/default/ui/avatar"
 import { Button } from "@/registry/default/ui/button"
 import { Input } from "@/registry/default/ui/input"
-import {
-  Select,
-  SelectItem,
-  SelectPopup,
-  SelectTrigger,
-  SelectValue,
-} from "@/registry/default/ui/select"
+import { Select, SelectItem, SelectPopup, SelectTrigger, SelectValue } from "@/registry/default/ui/select"
 import { Switch } from "@/registry/default/ui/switch"
 import { Tabs, TabsList, TabsPanel, TabsTab } from "@/registry/default/ui/tabs"
 
 /* --------------------------------------------------------------- Types */
 
-type AvatarColor = "neutral" | "indigo" | "orange" | "mint" | "sky" | "cyan" | "iris" | "purple" | "pink" | "gold" | "grass"
+type AvatarColor =
+  | "neutral"
+  | "indigo"
+  | "orange"
+  | "mint"
+  | "sky"
+  | "cyan"
+  | "iris"
+  | "purple"
+  | "pink"
+  | "gold"
+  | "grass"
 
 interface Permission {
   id: string
@@ -71,6 +86,7 @@ interface TeamRolesProps {
   defaultCompareId?: string
   /** Called whenever a custom role is created, renamed, changed or deleted. */
   onRolesChange?: (roles: Role[]) => void | Promise<void>
+  navigation?: PageNavigation
   className?: string
 }
 
@@ -80,18 +96,53 @@ const AREAS: PermissionArea[] = [
   {
     area: "Documents",
     permissions: [
-      { id: "doc.read", sentence: "Open and read every document in the workspace", phrase: "read every document", weight: 1 },
-      { id: "doc.create", sentence: "Create documents and upload new versions", phrase: "create documents", weight: 3 },
-      { id: "doc.edit", sentence: "Edit documents that someone else owns", phrase: "edit other people's documents", weight: 5 },
-      { id: "doc.delete", sentence: "Delete documents and their history", phrase: "delete documents", weight: 8 },
+      {
+        id: "doc.read",
+        sentence: "Open and read every document in the workspace",
+        phrase: "read every document",
+        weight: 1,
+      },
+      {
+        id: "doc.create",
+        sentence: "Create documents and upload new versions",
+        phrase: "create documents",
+        weight: 3,
+      },
+      {
+        id: "doc.edit",
+        sentence: "Edit documents that someone else owns",
+        phrase: "edit other people's documents",
+        weight: 5,
+      },
+      {
+        id: "doc.delete",
+        sentence: "Delete documents and their history",
+        phrase: "delete documents",
+        weight: 8,
+      },
     ],
   },
   {
     area: "Approvals",
     permissions: [
-      { id: "ap.respond", sentence: "Approve or ask for changes when they're asked to", phrase: "approve when asked", weight: 2 },
-      { id: "ap.any", sentence: "Sign off any document, even when they aren't asked", phrase: "sign off anything", weight: 6 },
-      { id: "ap.sign", sentence: "Send approved documents out for signature", phrase: "send documents for signature", weight: 7 },
+      {
+        id: "ap.respond",
+        sentence: "Approve or ask for changes when they're asked to",
+        phrase: "approve when asked",
+        weight: 2,
+      },
+      {
+        id: "ap.any",
+        sentence: "Sign off any document, even when they aren't asked",
+        phrase: "sign off anything",
+        weight: 6,
+      },
+      {
+        id: "ap.sign",
+        sentence: "Send approved documents out for signature",
+        phrase: "send documents for signature",
+        weight: 7,
+      },
       { id: "ap.rules", sentence: "Change who has to approve what", phrase: "change who approves", weight: 9 },
     ],
   },
@@ -107,7 +158,12 @@ const AREAS: PermissionArea[] = [
     area: "Billing",
     permissions: [
       { id: "b.see", sentence: "See the plan and download invoices", phrase: "see invoices", weight: 3 },
-      { id: "b.change", sentence: "Change the plan, the seats and the card", phrase: "change the plan or the card", weight: 10 },
+      {
+        id: "b.change",
+        sentence: "Change the plan, the seats and the card",
+        phrase: "change the plan or the card",
+        weight: 10,
+      },
     ],
   },
 ]
@@ -181,9 +237,15 @@ function plural(count: number, one: string, many = `${one}s`) {
 
 /** What a role can and can't do, in one sentence that leads with what matters. */
 function describe(role: Role, areas: PermissionArea[]) {
-  const all = areas.flatMap((area) => area.permissions.map((permission) => ({ ...permission, area: area.area })))
-  const granted = all.filter((permission) => role.grants.includes(permission.id)).sort((a, b) => b.weight - a.weight)
-  const denied = all.filter((permission) => !role.grants.includes(permission.id)).sort((a, b) => a.weight - b.weight)
+  const all = areas.flatMap((area) =>
+    area.permissions.map((permission) => ({ ...permission, area: area.area }))
+  )
+  const granted = all
+    .filter((permission) => role.grants.includes(permission.id))
+    .sort((a, b) => b.weight - a.weight)
+  const denied = all
+    .filter((permission) => !role.grants.includes(permission.id))
+    .sort((a, b) => a.weight - b.weight)
   const who = pluralRole(role.name)
   if (granted.length === 0) return `${who} can't do anything yet. Turn on what they need below.`
   if (denied.length === 0) return `${who} can do everything, including ${granted[0].phrase}.`
@@ -212,6 +274,7 @@ function People({ people, size = "3", ring }: { people: RolePerson[]; size?: "2"
           style={{ "--ring-bg": ring } as React.CSSProperties}
         >
           <AvatarFallback>{initials(person.name)}</AvatarFallback>
+          <BlockPortrait name={person.name} />
         </Avatar>
       ))}
     </span>
@@ -255,6 +318,7 @@ export function TeamRoles({
   defaultRoleId = "approver",
   defaultCompareId = "member",
   onRolesChange,
+  navigation,
   className,
 }: TeamRolesProps) {
   const titleId = React.useId()
@@ -263,6 +327,7 @@ export function TeamRoles({
   const [roles, setRoles] = React.useState(initialRoles)
   const [selectedId, setSelectedId] = React.useState(defaultRoleId)
   const [compareId, setCompareId] = React.useState(defaultCompareId)
+  const [query, setQuery] = React.useState("")
   const [view, setView] = React.useState<"all" | "different">("all")
   const [notice, setNotice] = React.useState<Notice | null>(null)
   const [editingName, setEditingName] = React.useState(false)
@@ -286,22 +351,36 @@ export function TeamRoles({
   }, [notice, saving, saveError])
 
   if (!role) {
-    return <p className={cn("p-6 text-sm text-[var(--hui-color-foreground-base-secondary)]", className)}>No roles to compare.</p>
+    return (
+      <p className={cn("p-6 text-sm text-[var(--hui-color-foreground-base-secondary)]", className)}>
+        No roles to compare.
+      </p>
+    )
   }
 
   const fallbackOther = roles.find((item) => item.id !== role.id) ?? role
   const other = roles.find((item) => item.id === compareId && item.id !== role.id) ?? fallbackOther
   const total = areas.reduce((sum, area) => sum + area.permissions.length, 0)
   const differs = (id: string) => role.grants.includes(id) !== other.grants.includes(id)
-  const differenceCount = areas.reduce(
+  const filter = query.trim().toLowerCase()
+  const matches = (area: string, sentence: string) =>
+    !filter || `${area} ${sentence}`.toLowerCase().includes(filter)
+  const filtered = areas.map((area) => ({
+    ...area,
+    permissions: area.permissions.filter((item) => matches(area.area, item.sentence)),
+  }))
+  const matchCount = filtered.reduce((sum, area) => sum + area.permissions.length, 0)
+  const differenceCount = filtered.reduce(
     (sum, area) => sum + area.permissions.filter((permission) => differs(permission.id)).length,
     0
   )
 
   const trimmed = draft.trim()
-  const nameError = !trimmed ? "Enter a role name." :
-    roles.some((item) => item.id !== role.id && item.name.toLowerCase() === trimmed.toLowerCase())
-      ? "A role already has this name." : null
+  const nameError = !trimmed
+    ? "Enter a role name."
+    : roles.some((item) => item.id !== role.id && item.name.toLowerCase() === trimmed.toLowerCase())
+      ? "A role already has this name."
+      : null
 
   async function commit(next: Role[], text: string, undoable = true) {
     if (saving) return false
@@ -344,7 +423,7 @@ export function TeamRoles({
       grants: [...role.grants],
       basedOn: role.id,
     }
-    if (!await commit([...roles, copy], `Copied ${role.name}.`)) return
+    if (!(await commit([...roles, copy], `Copied ${role.name}.`))) return
     setDraft(name)
     setSelectedId(copy.id)
     setCompareId(role.id)
@@ -365,18 +444,22 @@ export function TeamRoles({
   async function rename(event: React.FormEvent) {
     event.preventDefault()
     if (nameError || saving) return
-    if (trimmed === role.name || await commit(
-      roles.map((item) => item.id === role.id ? { ...item, name: trimmed } : item),
-      `Renamed ${role.name} to ${trimmed}.`
-    )) setEditingName(false)
+    if (
+      trimmed === role.name ||
+      (await commit(
+        roles.map((item) => (item.id === role.id ? { ...item, name: trimmed } : item)),
+        `Renamed ${role.name} to ${trimmed}.`
+      ))
+    )
+      setEditingName(false)
   }
 
   async function remove() {
     if (role.people.length || roles.length < 2) return
-    const next = roles.filter((item) => item.id !== role.id).map((item) =>
-      item.basedOn === role.id ? { ...item, basedOn: role.basedOn } : item
-    )
-    if (!await commit(next, `Deleted “${role.name}”.`)) return
+    const next = roles
+      .filter((item) => item.id !== role.id)
+      .map((item) => (item.basedOn === role.id ? { ...item, basedOn: role.basedOn } : item))
+    if (!(await commit(next, `Deleted “${role.name}”.`))) return
     const selected = next.find((item) => item.id === role.basedOn) ?? next[0]
     setSelectedId(selected.id)
     setCompareId(next.find((item) => item.id !== selected.id)?.id ?? selected.id)
@@ -386,7 +469,7 @@ export function TeamRoles({
   async function undo() {
     if (!notice?.previous) return
     const previous = notice.previous
-    if (!await commit(previous.roles, "Undone.", false)) return
+    if (!(await commit(previous.roles, "Undone.", false))) return
     setSelectedId(previous.selectedId)
     setCompareId(previous.compareId)
     setEditingName(false)
@@ -395,7 +478,7 @@ export function TeamRoles({
   const based = role.basedOn ? roles.find((item) => item.id === role.basedOn) : undefined
 
   function table(onlyDifferences: boolean) {
-    const groups = areas
+    const groups = filtered
       .map((area) => ({
         ...area,
         rows: area.permissions.filter((permission) => !onlyDifferences || differs(permission.id)),
@@ -403,6 +486,18 @@ export function TeamRoles({
       }))
       .filter((area) => area.rows.length > 0)
 
+    if (groups.length === 0 && filter) {
+      return (
+        <div className={cn(PANEL, "flex flex-col items-center gap-3 px-5 py-14 text-center text-sm")}>
+          <p>
+            {onlyDifferences ? "No differences" : "No permissions"} match “{query.trim()}”.
+          </p>
+          <Button variant="outline" size="sm" onClick={() => setQuery("")}>
+            Clear search
+          </Button>
+        </div>
+      )
+    }
     if (groups.length === 0) {
       return (
         <div className="flex flex-col items-center gap-1 py-16 text-center">
@@ -415,7 +510,13 @@ export function TeamRoles({
     }
 
     return (
-      <table aria-label={`${role.name} compared with ${other.name}`} className="w-full table-fixed border-separate border-spacing-0 max-sm:block">
+      <table
+        aria-label={`${role.name} compared with ${other.name}`}
+        className={cn(
+          PANEL,
+          "w-full table-fixed border-separate border-spacing-0 overflow-hidden max-sm:block"
+        )}
+      >
         <colgroup className="max-sm:hidden">
           <col />
           <col className="w-[4.25rem] sm:w-40" />
@@ -423,16 +524,18 @@ export function TeamRoles({
         </colgroup>
         <thead className="max-sm:sr-only">
           <tr>
-            <th scope="col" className={cn("pb-2 text-start font-normal", SECONDARY)}>
+            <th scope="col" className={cn("px-3 py-3 text-start font-normal", SECONDARY)}>
               <span className="max-sm:sr-only">Permission</span>
             </th>
             {[role, other].map((item, index) => (
-              <th key={index} scope="col" className="pe-2 pb-2 text-start font-normal">
+              <th key={index} scope="col" className="py-3 pe-2 text-start font-normal">
                 <span className="flex flex-col gap-1.5 sm:flex-row sm:items-center sm:gap-2">
                   <span
                     className={cn(
                       "truncate text-[13px] leading-5",
-                      index === 0 ? "font-medium text-[var(--hui-color-foreground-base-primary)]" : "text-[var(--hui-color-foreground-base-secondary)]"
+                      index === 0
+                        ? "font-medium text-[var(--hui-color-foreground-base-primary)]"
+                        : "text-[var(--hui-color-foreground-base-secondary)]"
                     )}
                   >
                     {item.name}
@@ -442,14 +545,16 @@ export function TeamRoles({
             ))}
           </tr>
         </thead>
-        {groups.map((area, index) => (
+        {groups.map((area) => (
           <tbody key={area.area} className="max-sm:block">
             <tr className="max-sm:block">
-              <th scope="rowgroup" colSpan={3} className={cn("px-0 pb-1 text-start font-normal max-sm:block", index === 0 ? "pt-1" : "pt-5")}>
-                <span className="flex min-h-9 flex-wrap items-center gap-x-2 rounded-[10px] bg-[var(--wash)] px-3 py-1.5 text-[13px] leading-5">
+              <th scope="rowgroup" colSpan={3} className="p-0 text-start font-normal max-sm:block">
+                <span className="flex min-h-9 flex-wrap items-center gap-x-2 bg-[var(--neutral)] px-3 py-1.5 text-[13px] leading-5">
                   <span className="font-medium">{area.area}</span>
                   <span className="tabular-nums text-[var(--hui-color-foreground-base-secondary)]">
-                    {area.differ === 0 ? "the same" : `${area.differ} ${area.differ === 1 ? "difference" : "differences"}`}
+                    {area.differ === 0
+                      ? "the same"
+                      : `${area.differ} ${area.differ === 1 ? "difference" : "differences"}`}
                   </span>
                 </span>
               </th>
@@ -463,7 +568,10 @@ export function TeamRoles({
               )
               return (
                 <tr key={permission.id} className="max-sm:mb-1 max-sm:grid max-sm:grid-cols-2">
-                  <th scope="row" className={cn(cell, "ps-3 pe-4 text-start font-normal max-sm:col-span-2 max-sm:rounded-t-[10px] max-sm:pb-0 sm:rounded-s-[10px]")}>
+                  <th
+                    scope="row"
+                    className={cn(cell, "ps-3 pe-4 text-start font-normal max-sm:col-span-2 max-sm:pb-0")}
+                  >
                     <span
                       className={cn(
                         "block text-sm leading-5 text-pretty [overflow-wrap:anywhere]",
@@ -475,7 +583,7 @@ export function TeamRoles({
                       {permission.sentence}
                     </span>
                   </th>
-                  <td className={cn(cell, "max-sm:rounded-es-[10px] max-sm:ps-3 max-sm:pe-1 max-sm:flex max-sm:items-center")}>
+                  <td className={cn(cell, "max-sm:ps-3 max-sm:pe-1 max-sm:flex max-sm:items-center")}>
                     <label className="flex min-w-0 items-center gap-2">
                       {role.builtIn ? (
                         <Mark on={on} differs={different} label={role.name} />
@@ -487,13 +595,23 @@ export function TeamRoles({
                           onCheckedChange={(checked) => toggle(permission.id, checked)}
                         />
                       )}
-                      <span aria-hidden="true" className={cn(SECONDARY, "min-w-0 [overflow-wrap:anywhere] sm:hidden")}>{role.name}</span>
+                      <span
+                        aria-hidden="true"
+                        className={cn(SECONDARY, "min-w-0 [overflow-wrap:anywhere] sm:hidden")}
+                      >
+                        {role.name}
+                      </span>
                     </label>
                   </td>
-                  <td className={cn(cell, "max-sm:rounded-ee-[10px] max-sm:ps-1 max-sm:pe-3 max-sm:flex max-sm:items-center sm:rounded-e-[10px]")}>
+                  <td className={cn(cell, "max-sm:ps-1 max-sm:pe-3 max-sm:flex max-sm:items-center")}>
                     <div className="flex items-center gap-2">
                       <Mark on={other.grants.includes(permission.id)} differs={different} label={other.name} />
-                      <span aria-hidden="true" className={cn(SECONDARY, "min-w-0 [overflow-wrap:anywhere] sm:hidden")}>{other.name}</span>
+                      <span
+                        aria-hidden="true"
+                        className={cn(SECONDARY, "min-w-0 [overflow-wrap:anywhere] sm:hidden")}
+                      >
+                        {other.name}
+                      </span>
                     </div>
                   </td>
                 </tr>
@@ -506,20 +624,14 @@ export function TeamRoles({
   }
 
   return (
-    <section
-      aria-labelledby={titleId}
-      className={cn(
-        TOKENS,
-        "relative mx-auto w-full max-w-[72rem] px-4 pt-6 pb-10 text-[var(--hui-color-foreground-base-primary)] sm:px-6 lg:px-10 lg:pt-14",
-        className
-      )}
-    >
+    <section aria-labelledby={titleId} className={cn(TOKENS, PAGE, "@container/roles", className)}>
+      <WorkspaceBar navigation={navigation} />
       <header className="flex flex-col gap-1">
-        <h2 id={titleId} data-slot="page-title" className="text-[26px] leading-8 font-medium tracking-[-0.022em]">
+        <h2 id={titleId} data-slot="page-title" className={PAGE_TITLE}>
           Roles
         </h2>
         <p className="text-sm leading-[22px] text-[var(--hui-color-foreground-base-secondary)]">
-          What each role in Harrow Legal can do, in plain words. Built-in roles are fixed; duplicate one to make your own.
+          Compare permissions or duplicate a role to customize access.
         </p>
       </header>
 
@@ -527,7 +639,7 @@ export function TeamRoles({
       <div
         role="group"
         aria-label="Role"
-        className="-mx-2 mt-8 grid grid-cols-2 gap-1 sm:-mx-3 sm:grid-cols-3 lg:mt-10 lg:auto-cols-fr lg:grid-flow-col lg:grid-cols-none"
+        className="mt-6 grid gap-2 @min-[42rem]/roles:grid-cols-5 @min-[51rem]/roles:gap-3"
       >
         {roles.map((item) => {
           const selected = item.id === role.id
@@ -539,36 +651,47 @@ export function TeamRoles({
               aria-pressed={selected}
               disabled={saving}
               onClick={() => choose(item.id)}
-              className="group relative flex min-w-0 cursor-pointer flex-col gap-2.5 rounded-[var(--hui-radius-4)] px-3 py-3.5 text-left outline-none focus-visible:[outline:var(--hui-focus-ring)] sm:px-4 sm:py-4"
+              className="group relative grid min-w-0 cursor-pointer grid-cols-[minmax(0,1fr)_minmax(0,0.75fr)_auto] items-center gap-2 rounded-[15px] border border-[var(--line)] bg-[var(--surface)] p-3 text-left shadow-xs outline-none hover:border-[var(--ink-blue)] focus-visible:[outline:var(--hui-focus-ring)] aria-pressed:border-[var(--hui-color-background-accent-emphasis)] @min-[42rem]/roles:flex @min-[42rem]/roles:flex-col @min-[42rem]/roles:items-stretch @min-[42rem]/roles:gap-3 @min-[51rem]/roles:p-4"
             >
               {selected ? (
                 <motion.span
                   aria-hidden="true"
                   layoutId={reduceMotion ? undefined : `${titleId}-role`}
-                  className="absolute inset-0 rounded-[inherit] bg-[var(--wash)]"
+                  className="absolute inset-0 rounded-[inherit] bg-[var(--soft-blue)] ring-1 ring-[var(--hui-color-background-accent-emphasis)]"
                   transition={{ type: "spring", bounce: 0.12, duration: 0.45 }}
                 />
               ) : null}
-              <span className="relative flex items-center gap-1.5 text-sm leading-5 font-medium tracking-[-0.006em]">
-                <span className="truncate">{item.name}</span>
+              <span className="relative flex min-w-0 items-center gap-1.5 text-sm leading-5 font-medium tracking-[-0.006em]">
+                <RoleIcon role={item.id} />
+                <span className="truncate" title={item.name}>
+                  {item.name}
+                </span>
                 <span className="sr-only">{item.builtIn ? ", built in" : ", custom"}</span>
               </span>
-              <span className="relative flex h-6 items-center">
+              <span className="relative flex h-6 min-w-0 items-center @max-[24rem]/roles:[&>span]:-space-x-2">
                 {item.people.length ? (
-                  <People people={item.people} ring={selected ? "var(--wash)" : "var(--hui-color-background-base-primary)"} />
+                  <People
+                    people={item.people}
+                    ring={selected ? "var(--soft-blue)" : "var(--hui-color-background-base-primary)"}
+                  />
                 ) : (
-                  <span className={SECONDARY}>No one yet</span>
+                  <span className={cn(SECONDARY, "truncate")}>No one yet</span>
                 )}
                 <span className="sr-only">
                   {item.people.length ? `, held by ${list(item.people.map((person) => person.name))}` : ""}
                 </span>
               </span>
-              <span className="relative flex items-center gap-2">
-                <span aria-hidden="true" className="flex h-1 flex-1 gap-px overflow-hidden rounded-full">
+              <span className="relative flex items-center gap-2 @min-[23rem]/roles:w-24 @min-[30rem]/roles:w-36 @min-[42rem]/roles:w-auto">
+                <span
+                  aria-hidden="true"
+                  className="hidden h-1 flex-1 gap-px @min-[23rem]/roles:flex overflow-hidden rounded-full"
+                >
                   <span
                     className={cn(
                       "rounded-full motion-safe:transition-[flex-grow] motion-safe:duration-300",
-                      selected ? "bg-[var(--hui-color-foreground-base-primary)]" : "bg-[var(--hui-color-foreground-base-secondary)]"
+                      selected
+                        ? "bg-[var(--hui-color-background-accent-emphasis)]"
+                        : "bg-[var(--hui-color-foreground-base-secondary)]"
                     )}
                     style={{ flexGrow: count }}
                   />
@@ -584,16 +707,21 @@ export function TeamRoles({
       </div>
 
       {/* The chosen role, said plainly, then compared line by line. */}
-      <div className="mt-8 grid gap-x-12 gap-y-8 lg:mt-10 lg:grid-cols-[minmax(0,19rem)_minmax(0,1fr)]">
-        <div className="flex flex-col gap-4 lg:sticky lg:top-6 lg:self-start">
+      <div className="mt-6 grid gap-6 lg:grid-cols-[minmax(0,18rem)_minmax(0,1fr)]">
+        <div className={cn(PANEL, "flex flex-col gap-3 p-4 sm:p-5 lg:sticky lg:top-6 lg:self-start")}>
           <div className="flex min-h-9 items-center gap-2">
             {role.builtIn || !editingName ? (
-              <h3 data-slot="section-title" className="min-w-0 truncate text-xl leading-7 font-medium tracking-[-0.015em]">
+              <h3
+                data-slot="section-title"
+                className="min-w-0 truncate text-xl leading-7 font-medium tracking-[-0.015em]"
+              >
                 {role.name}
               </h3>
             ) : (
               <form onSubmit={rename} className="flex w-full min-w-0 flex-col gap-2">
-                <label htmlFor={nameId} className="text-sm font-medium">Role name</label>
+                <label htmlFor={nameId} className="text-sm font-medium">
+                  Role name
+                </label>
                 <Input
                   ref={nameInput}
                   id={nameId}
@@ -607,32 +735,76 @@ export function TeamRoles({
                   }}
                   className="h-9 text-base font-medium"
                 />
-                {nameError && <p id={`${nameId}-error`} className="m-0 text-sm text-[var(--hui-color-foreground-danger-primary)]">{nameError}</p>}
+                {nameError && (
+                  <p
+                    id={`${nameId}-error`}
+                    className="m-0 text-sm text-[var(--hui-color-foreground-danger-primary)]"
+                  >
+                    {nameError}
+                  </p>
+                )}
                 <div className="flex flex-wrap gap-2">
-                  <Button type="submit" size="sm" disabled={saving || Boolean(nameError)}>Save name</Button>
-                  <Button type="button" variant="ghost" size="sm" disabled={saving} onClick={() => setEditingName(false)}>Cancel</Button>
+                  <Button type="submit" size="sm" disabled={saving || Boolean(nameError)}>
+                    Save name
+                  </Button>
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="sm"
+                    disabled={saving}
+                    onClick={() => setEditingName(false)}
+                  >
+                    Cancel
+                  </Button>
                 </div>
               </form>
             )}
             {!role.builtIn && !editingName && (
-              <Button variant="link" size="sm" disabled={saving} onClick={() => { setDraft(role.name); setEditingName(true) }} className="shrink-0">
+              <Button
+                variant="link"
+                size="sm"
+                disabled={saving}
+                onClick={() => {
+                  setDraft(role.name)
+                  setEditingName(true)
+                }}
+                className="shrink-0"
+              >
                 Rename
               </Button>
             )}
           </div>
 
-          <p aria-live="polite" className="text-[17px] leading-[26px] font-medium tracking-[-0.012em] text-pretty">
+          <p
+            aria-live="polite"
+            className="text-sm leading-[22px] text-pretty text-[var(--hui-color-foreground-base-secondary)]"
+          >
             {describe(role, areas)}
           </p>
           {!role.builtIn && (
             <p className={cn("text-pretty", SECONDARY)}>
-              Based on {based?.name ?? "a built-in role"}.{role.people.length ? "" : " No one has it yet; give it to people in Members."}
+              Based on {based?.name ?? "a built-in role"}.{role.people.length ? "" : " Assign it from Members."}
             </p>
           )}
 
+          {role.people.length > 0 && (
+            <div className="flex flex-col gap-2.5 border-y border-[var(--line)] py-4">
+              {role.people.map((person) => (
+                <div key={person.name} className="flex items-center gap-2 text-[13px] font-medium">
+                  <People people={[person]} ring="var(--surface)" />
+                  {person.name}
+                </div>
+              ))}
+            </div>
+          )}
           <div className="flex flex-wrap items-center gap-2 pt-1">
             {role.builtIn ? (
-              <Button variant="outline" disabled={saving || editingName} onClick={duplicate}>
+              <Button
+                variant="accent"
+                className="max-w-full max-sm:px-3"
+                disabled={saving || editingName}
+                onClick={duplicate}
+              >
                 <CopyPlusIcon aria-hidden="true" />
                 Duplicate to customize
               </Button>
@@ -642,7 +814,12 @@ export function TeamRoles({
                   <CopyPlusIcon aria-hidden="true" />
                   Duplicate
                 </Button>
-                <Button variant="link" disabled={saving || editingName || role.people.length > 0 || roles.length === 1} onClick={remove} className="text-[var(--hui-color-foreground-danger-primary)]">
+                <Button
+                  variant="link"
+                  disabled={saving || editingName || role.people.length > 0 || roles.length === 1}
+                  onClick={remove}
+                  className="text-[var(--hui-color-foreground-danger-primary)]"
+                >
                   <TrashIcon aria-hidden="true" />
                   Delete role
                 </Button>
@@ -650,24 +827,39 @@ export function TeamRoles({
             )}
           </div>
           {!role.builtIn && role.people.length > 0 && (
-            <p className="m-0 text-sm text-[var(--hui-color-foreground-base-secondary)]">Reassign everyone in Members before deleting this role.</p>
+            <p className="m-0 text-sm text-[var(--hui-color-foreground-base-secondary)]">
+              Reassign everyone in Members before deleting this role.
+            </p>
           )}
-          {saving && <p role="status" className="m-0 text-sm">Saving changes…</p>}
-          {saveError && <p role="alert" className="m-0 text-sm text-[var(--hui-color-foreground-danger-primary)]">Couldn’t save changes. Try again.</p>}
+          {saving && (
+            <p role="status" className="m-0 text-sm">
+              Saving changes…
+            </p>
+          )}
+          {saveError && (
+            <p role="alert" className="m-0 text-sm text-[var(--hui-color-foreground-danger-primary)]">
+              Couldn’t save changes. Try again.
+            </p>
+          )}
         </div>
 
         <Tabs value={view} onValueChange={(value) => setView(value as "all" | "different")} className="min-w-0">
           <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
             <TabsList
               aria-label="Show"
-              className="w-auto gap-0.5 rounded-none bg-transparent p-0 shadow-none"
+              className="w-auto max-w-full gap-0.5 bg-[var(--neutral)] p-1"
               indicatorClassName="rounded-[8px] bg-[var(--tab)] shadow-[var(--card)]"
             >
               <TabsTab value="all" className="h-8 flex-none gap-1.5 rounded-[8px] px-2.5 text-[13px] leading-5">
-                Everything
-                <span className="font-normal tabular-nums text-[var(--hui-color-foreground-base-secondary)]">{total}</span>
+                All
+                <span className="font-normal tabular-nums text-[var(--hui-color-foreground-base-secondary)]">
+                  {matchCount}
+                </span>
               </TabsTab>
-              <TabsTab value="different" className="h-8 flex-none gap-1.5 rounded-[8px] px-2.5 text-[13px] leading-5">
+              <TabsTab
+                value="different"
+                className="h-8 flex-none gap-1.5 rounded-[8px] px-2.5 text-[13px] leading-5"
+              >
                 Differences
                 <span
                   className={cn(
@@ -682,38 +874,55 @@ export function TeamRoles({
               </TabsTab>
             </TabsList>
 
-            <Select
-              items={roles.filter((item) => item.id !== role.id).map((item) => ({ value: item.id, label: item.name }))}
-              value={other.id}
-              onValueChange={(next) => next && setCompareId(String(next))}
-            >
-              <SelectTrigger
-                aria-label="Compare with"
-                variant="text"
-                size="small"
-                className="-me-2 w-auto gap-1 bg-transparent px-2 text-[13px] max-sm:-ms-2 [&>[data-slot=select-trigger-icon]]:ms-1 [&>[data-slot=select-trigger-icon]]:size-3.5"
-              >
-                <span className="text-[var(--hui-color-foreground-base-secondary)]">Compared with</span>
-                <SelectValue>{other.name}</SelectValue>
-              </SelectTrigger>
-              <SelectPopup align="end" className="min-w-44">
-                {roles
+            <div className="flex min-w-0 flex-wrap items-center gap-2 max-sm:w-full">
+              <label className="relative flex min-w-0 flex-1 items-center">
+                <Search
+                  aria-hidden="true"
+                  className="pointer-events-none absolute start-3 z-10 size-4 text-[var(--hui-color-foreground-base-secondary)]"
+                />
+                <Input
+                  type="search"
+                  aria-label="Search permissions"
+                  placeholder="Find permission"
+                  value={query}
+                  onChange={(event) => setQuery(event.target.value)}
+                  className="min-w-0 ps-9 text-[13px] sm:w-48"
+                />
+              </label>
+              <Select
+                items={roles
                   .filter((item) => item.id !== role.id)
-                  .map((item) => (
-                    <SelectItem key={item.id} value={item.id}>
-                      {item.name}
-                    </SelectItem>
-                  ))}
-              </SelectPopup>
-            </Select>
+                  .map((item) => ({ value: item.id, label: item.name }))}
+                value={other.id}
+                onValueChange={(next) => next && setCompareId(String(next))}
+              >
+                <SelectTrigger
+                  aria-label="Compare with"
+                  variant="outline"
+                  className="h-9 w-auto max-w-full gap-1.5 px-2.5 text-[13px]"
+                >
+                  <span className="text-[var(--hui-color-foreground-base-secondary)]">vs.</span>
+                  <SelectValue>{other.name}</SelectValue>
+                </SelectTrigger>
+                <SelectPopup align="end" className="min-w-44">
+                  {roles
+                    .filter((item) => item.id !== role.id)
+                    .map((item) => (
+                      <SelectItem key={item.id} value={item.id}>
+                        {item.name}
+                      </SelectItem>
+                    ))}
+                </SelectPopup>
+              </Select>
+            </div>
           </div>
           <p className="sr-only" aria-live="polite">
             {plural(differenceCount, "difference")} between {role.name} and {other.name}.
           </p>
-          <TabsPanel value="all" tabIndex={-1} className="mt-4 focus-visible:[outline:none]">
+          <TabsPanel value="all" tabIndex={-1} className="mt-1 focus-visible:[outline:none]">
             {view === "all" && table(false)}
           </TabsPanel>
-          <TabsPanel value="different" tabIndex={-1} className="mt-4 focus-visible:[outline:none]">
+          <TabsPanel value="different" tabIndex={-1} className="mt-1 focus-visible:[outline:none]">
             {view === "different" && table(true)}
           </TabsPanel>
         </Tabs>
@@ -732,7 +941,13 @@ export function TeamRoles({
                 Undo
               </Button>
             )}
-            <Button variant="link" size="icon-sm" aria-label="Dismiss" className={BAR_BUTTON} onClick={() => setNotice(null)}>
+            <Button
+              variant="link"
+              size="icon-sm"
+              aria-label="Dismiss"
+              className={BAR_BUTTON}
+              onClick={() => setNotice(null)}
+            >
               <XIcon aria-hidden="true" />
             </Button>
           </div>

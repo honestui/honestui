@@ -2,13 +2,12 @@
 
 import * as React from "react"
 
+import { Check } from "honestui/icons"
+
 import { cn } from "@/lib/utils"
 import { LOGOS } from "@/registry/default/marketing/foundation/example-brands"
 import { LogoItem } from "@/registry/default/marketing/foundation/logo-group"
-import {
-  MarketingContainer,
-  MarketingSection,
-} from "@/registry/default/marketing/foundation/section"
+import { MarketingContainer, MarketingSection } from "@/registry/default/marketing/foundation/section"
 import { SectionHeading } from "@/registry/default/marketing/foundation/section-heading"
 import type { MarketingLogo } from "@/registry/default/marketing/foundation/types"
 
@@ -48,27 +47,24 @@ const DEFAULT_SECTORS: LogoSector[] = [
   {
     label: "Retail",
     logos: ["Harrow", "Kiln", "Bract", "Nomen"],
-    summary: "Supplier codes, returns terms and price lists, approved before a shop sees them.",
+    summary: "Supplier codes, return policies and price lists.",
   },
   {
     label: "Rail",
     logos: ["Osprey Rail", "Passage", "Sundial"],
-    summary: "Safety notices and site procedures, signed by every depot that has to follow them.",
+    summary: "Platform notices and procedures for each depot.",
   },
   {
     label: "Research",
     logos: ["Fathom Lab"],
-    summary: "Test protocols with a named approver and a history an auditor can read.",
+    summary: "Test protocols with a complete revision history.",
   },
 ]
 
-/**
- * Two rows of logos on flat tiles, for a page with a longer customer list.
- * Choosing an industry keeps its customers in ink and steps the rest back.
- */
+/** Keep positions stable when highlighting all the customers in one industry. */
 export function LogosDividedGrid({
-  title = "Retailers, railways and one research lab.",
-  description = "They publish different things. They all need the right people to agree first.",
+  title = "Teams using Recto.",
+  description,
   logos = DEFAULT_LOGOS,
   sectors = DEFAULT_SECTORS,
   id,
@@ -76,83 +72,97 @@ export function LogosDividedGrid({
 }: LogosDividedGridProps) {
   const titleId = React.useId()
   const [picked, setPicked] = React.useState<string | null>(null)
-  const sector = sectors?.find((item) => item.label === picked) ?? null
-  const sectorOf = (name: string) => sectors?.find((item) => item.logos.includes(name))?.label
+  const groups = sectors?.filter((item) => logos.some((logo) => item.logos.includes(logo.name))) ?? []
+  const sector = groups.find((item) => item.label === picked) ?? null
+  const choices = [null, ...groups]
+
+  if (!logos.length) return null
 
   return (
     <MarketingSection aria-labelledby={titleId} id={id} className={className}>
       <MarketingContainer>
-        <SectionHeading align="split" titleId={titleId} title={title} description={description} />
-
-        {sectors && sectors.length > 0 && (
-          <div className="mt-(--mkt-head-gap) flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-            <div role="group" aria-label="Show customers by industry" className="flex flex-wrap gap-1 sm:gap-1.5">
-              {[{ label: "All", count: logos.length }, ...sectors.map((item) => ({
-                label: item.label,
-                count: logos.filter((logo) => item.logos.includes(logo.name)).length,
-              }))].map((chip) => {
-                const on = chip.label === "All" ? picked === null : picked === chip.label
+        <div className="flex flex-wrap items-end justify-between gap-7">
+          <SectionHeading titleId={titleId} title={title} description={description} />
+          {groups.length > 0 && (
+            <div
+              role="group"
+              aria-label="Highlight customers by industry"
+              className="grid w-full grid-cols-2 gap-1 rounded-[18px] bg-(--mkt-wash) p-1 sm:flex sm:w-fit sm:flex-wrap sm:rounded-full"
+            >
+              {choices.map((item) => {
+                const on = sector === item
+                const count = item
+                  ? logos.filter((logo) => item.logos.includes(logo.name)).length
+                  : logos.length
                 return (
                   <button
-                    key={chip.label}
+                    key={item?.label ?? "All"}
                     type="button"
                     aria-pressed={on}
-                    onClick={() => setPicked(chip.label === "All" ? null : chip.label)}
+                    onClick={() => setPicked(item?.label ?? null)}
                     className={cn(
-                      "inline-flex h-10 cursor-pointer items-center gap-2 rounded-full border-0 px-3.5 text-[0.875rem] sm:px-4.5 leading-none outline-none focus-visible:[outline:var(--hui-focus-ring)] motion-safe:transition-colors motion-safe:duration-200 motion-safe:ease-(--mkt-ease)",
+                      "inline-flex min-h-11 min-w-0 cursor-pointer items-center justify-center gap-2 rounded-[14px] px-2 text-sm font-medium focus-visible:[outline:var(--hui-focus-ring)] sm:rounded-full sm:px-4 motion-safe:transition-colors",
                       on
-                        ? "bg-(--mkt-ink) text-(--mkt-paper)"
-                        : "bg-(--mkt-wash) text-(--mkt-ink) hover:bg-[color-mix(in_oklch,var(--mkt-wash),var(--mkt-ink)_6%)] active:bg-[color-mix(in_oklch,var(--mkt-wash),var(--mkt-ink)_10%)]"
+                        ? "bg-(--mkt-frame) text-(--mkt-ink) shadow-sm"
+                        : "text-(--mkt-ink-soft) hover:text-(--mkt-ink)"
                     )}
                   >
-                    {chip.label}
-                    <span className={cn("tabular-nums", on ? "opacity-60" : "text-(--mkt-ink-soft)")}>
-                      {chip.count}
-                    </span>
+                    {item?.label ?? "All"}
+                    <span className="text-[0.8125rem] text-(--mkt-ink-soft) tabular-nums">{count}</span>
                   </button>
                 )
               })}
             </div>
-            <p aria-live="polite" className="m-0 min-h-12 max-w-[42rem] text-[0.9375rem] leading-6 text-(--mkt-ink-soft) [text-wrap:pretty] sm:min-h-6 sm:text-end">
-              {sector?.summary}
-            </p>
-          </div>
-        )}
-
-        {/* Flat tiles with whitespace between them, so no rule splits the logos. */}
-        <ul
-          className={cn(
-            "m-0 grid list-none grid-cols-2 gap-2 p-0 lg:grid-cols-4 lg:gap-3",
-            sectors && sectors.length > 0 ? "mt-6" : "mt-(--mkt-head-gap)"
           )}
-        >
+        </div>
+
+        <ul className="mt-9 grid list-none grid-cols-2 gap-px overflow-hidden rounded-[20px] border border-(--mkt-line) bg-(--mkt-line) p-0 lg:grid-cols-4">
           {logos.map((logo) => {
-            const group = sectorOf(logo.name)
-            const out = sector !== null && group !== sector.label
+            const matched = sector?.logos.includes(logo.name) ?? false
             return (
               <li
                 key={logo.name}
                 className={cn(
-                  "flex h-28 items-center justify-center rounded-(--mkt-radius-panel) border border-transparent px-4 sm:h-36 lg:h-44",
-                  "motion-safe:transition-[background-color,border-color] motion-safe:duration-300 motion-safe:ease-(--mkt-ease)",
-                  out
-                    ? "border-(--mkt-line) bg-transparent"
-                    : sector
-                      ? "bg-(--mkt-accent-wash)"
-                      : "bg-(--mkt-wash) hover:bg-[color-mix(in_oklch,var(--mkt-wash),var(--mkt-ink)_5%)]"
+                  "relative flex min-h-27 min-w-0 items-center justify-center bg-(--mkt-paper) py-6 sm:min-h-40 lg:min-h-44 motion-safe:transition-colors motion-safe:duration-300",
+                  matched && "bg-[#eaf2ff] dark:bg-[#132c50]"
                 )}
               >
                 <LogoItem
                   logo={logo}
                   className={cn(
-                    "sm:[zoom:1.15] lg:[zoom:1.3] motion-safe:transition-colors motion-safe:duration-300 motion-safe:ease-(--mkt-ease)",
-                    out ? "text-(--mkt-ink-faint)" : "text-(--mkt-ink)"
+                    "max-[420px]:[zoom:0.8] sm:[zoom:1.4] xl:[zoom:1.55] motion-safe:transition-colors motion-safe:duration-300",
+                    sector && (matched ? "text-(--mkt-accent-ink)" : "text-(--mkt-ink-soft)")
                   )}
                 />
+                {matched && (
+                  <span
+                    aria-hidden="true"
+                    className="mkt-swap absolute top-2 end-2 grid size-5 place-items-center rounded-full bg-(--mkt-accent) text-(--hui-color-foreground-accent-emphasis) sm:top-4 sm:end-4"
+                  >
+                    <Check className="size-3.5" />
+                  </span>
+                )}
               </li>
             )
           })}
         </ul>
+        {groups.length > 0 && (
+          <p role="status" className="mkt-meta mt-5 min-h-6 text-center">
+            {sector && (
+              <>
+                <span className="sr-only">
+                  {sector.label}.{" "}
+                  {logos
+                    .filter((logo) => sector.logos.includes(logo.name))
+                    .map((logo) => logo.name)
+                    .join(", ")}
+                  .{" "}
+                </span>
+                {sector.summary}
+              </>
+            )}
+          </p>
+        )}
       </MarketingContainer>
     </MarketingSection>
   )

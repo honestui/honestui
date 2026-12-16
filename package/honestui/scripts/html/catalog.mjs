@@ -78,8 +78,7 @@ export async function catalog() {
         builder.onLoad({ filter: /\/(registry|components)\/.*\.tsx$/ }, async ({ path: file }) => {
           if (file.startsWith(packageRoot) || !file.startsWith(root)) return
           let source = await readFile(file, "utf8")
-          const images = /"\/(marketing\/[\w-]+\.webp|examples\/[\w-]+\.png|ohio-stadium\.jpg)"/g
-          const covers = /`\/(examples\/[\w-]+)\/\$\{([^}]+)\}\.webp`/g
+          const images = /"\/((?:marketing|landing)\/[\w-]+\.webp|examples\/[\w-]+\.png|ohio-stadium\.jpg)"/g
           const imports = new Map()
           function asset(name) {
             if (!imports.has(name)) imports.set(name, `catalogImage${imports.size}`)
@@ -89,14 +88,6 @@ export async function catalog() {
             const variable = asset(name)
             return source.slice(offset - 4, offset) === "src=" ? `{${variable}}` : variable
           })
-          for (const [match, dir, key] of source.matchAll(covers)) {
-            const paths = []
-            for (const name of await glob(`public/${dir}/*.webp`, { cwd: root })) {
-              paths.push(`${JSON.stringify(path.basename(name, ".webp"))}: ${asset(name.slice(7))}`)
-            }
-            if (!paths.length) throw Error(`Missing images for ${match}`)
-            source = source.replace(match, `({${paths.join(",")}})[${key}]`)
-          }
           if (!imports.size) return
           const header = [...imports].map(([name, id]) => `import ${id} from "${path.join(root, "public", name)}"`)
           return { contents: header.join("\n") + "\n" + source, loader: "tsx" }

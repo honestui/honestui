@@ -1,3 +1,5 @@
+import { Check } from "honestui/icons"
+
 import { cn } from "@/lib/utils"
 
 import { SceneAvatar, SceneMeta, SceneRoot, type CastMember } from "./parts"
@@ -26,21 +28,20 @@ function ReviewScheduleScene() {
           <SceneMeta
             key={day}
             className={cn(
-              "border-e border-(--mkt-line) px-2 py-2 whitespace-nowrap tabular-nums @xs:px-2.5 last:border-e-0",
+              "flex flex-col items-center border-e border-(--mkt-line) py-2 text-center tabular-nums last:border-e-0 @sm:flex-row @sm:justify-center @sm:gap-1",
               index === 2 && "text-(--mkt-ink) [font-weight:500]"
             )}
           >
-            {day}
+            <span className="hidden @xs:inline">{day.split(" ")[0]}</span>
+            <span className="@xs:hidden">{day[0]}</span>
+            <span>{day.split(" ")[1]}</span>
           </SceneMeta>
         ))}
       </div>
       <div className="relative flex-1 py-3">
         <div className="absolute inset-0 grid grid-cols-5">
           {DAYS.map((day) => (
-            <span
-              key={day}
-              className="border-e border-(--mkt-line) last:border-e-0"
-            />
+            <span key={day} className="border-e border-(--mkt-line) last:border-e-0" />
           ))}
         </div>
         <div className="relative grid grid-cols-5 gap-y-2">
@@ -49,16 +50,18 @@ function ReviewScheduleScene() {
               key={review.label}
               style={{ gridColumn: `${review.start} / span ${review.span}` }}
               className={cn(
-                "mx-1 flex h-9 items-center gap-2 rounded-(--mkt-radius-control) border border-transparent px-2 text-[0.8125rem] [font-weight:500]",
-                review.tone === "done" && "bg-[color-mix(in_oklch,var(--mkt-ink)_7%,var(--mkt-frame))] text-(--mkt-ink-soft)",
-                review.tone === "now" &&
-                  "bg-(--mkt-accent) text-(--hui-color-foreground-accent-emphasis)",
-                review.tone === "next" &&
-                  "border-(--mkt-line-strong) bg-(--mkt-frame) text-(--mkt-ink)"
+                "mx-0.5 flex h-9 items-center justify-center gap-1.5 rounded-(--mkt-radius-control) border border-transparent text-[0.8125rem] @sm:mx-1 @sm:px-2 [font-weight:500]",
+                review.tone === "done" &&
+                  "bg-[color-mix(in_oklch,var(--mkt-ink)_7%,var(--mkt-frame))] text-(--mkt-ink-soft)",
+                review.tone === "now" && "bg-(--mkt-accent) text-(--hui-color-foreground-accent-emphasis)",
+                review.tone === "next" && "border-(--mkt-line-strong) bg-(--mkt-frame) text-(--mkt-ink)"
               )}
             >
-              <SceneAvatar who={review.who} className={cn("hidden", review.span > 1 && "@xs:inline-flex")} />
-              <span className="truncate">{review.label}</span>
+              <SceneAvatar who={review.who} className={cn("hidden", review.span > 1 && "@sm:inline-flex")} />
+              {review.tone === "next" && <Check aria-hidden="true" className="size-4 @xs:hidden" />}
+              <span className={cn("truncate", review.tone === "next" && "hidden @xs:inline")}>
+                {review.label}
+              </span>
             </div>
           ))}
         </div>

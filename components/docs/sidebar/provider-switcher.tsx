@@ -108,7 +108,7 @@ const LIBRARY_GROUPS: { label: string; libraries: Library[] }[] = [
     libraries: [
       {
         name: "Examples",
-        tagline: "Landing page, dashboard",
+        tagline: "Interactive apps",
         icon: ExamplesAreaIcon,
         areas: [{ id: "examples", name: "Examples", href: "/docs/examples" }],
       },

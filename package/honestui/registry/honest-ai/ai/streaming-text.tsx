@@ -135,6 +135,7 @@ function ActionButton({
         render={
           <motion.button
             type="button"
+            tabIndex={0}
             aria-label={label}
             aria-pressed={isPressed}
             onClick={onClick}

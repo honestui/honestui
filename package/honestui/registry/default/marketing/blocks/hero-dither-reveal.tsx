@@ -1,15 +1,14 @@
 "use client"
 
 import * as React from "react"
+import { Eye, Scan } from "honestui/icons"
 import { DitherShader } from "honestui/shaders"
 
+import { cn } from "@/lib/utils"
 import { ActionGroup } from "@/registry/default/marketing/foundation/action-group"
 import { MarketingSection } from "@/registry/default/marketing/foundation/section"
 import { MarketingHeading } from "@/registry/default/marketing/foundation/section-heading"
-import type {
-  MarketingAction,
-  MarketingImage,
-} from "@/registry/default/marketing/foundation/types"
+import type { MarketingAction, MarketingImage } from "@/registry/default/marketing/foundation/types"
 
 interface HeroDitherRevealProps {
   title?: React.ReactNode
@@ -29,8 +28,8 @@ interface HeroDitherRevealProps {
 }
 
 const DEFAULT_IMAGE: MarketingImage = {
-  src: "/marketing/courtyard.webp",
-  alt: "A white courtyard with a tall tower, a stair rising beside it, and a row of arches under a blue sky.",
+  src: "/marketing/hotel.webp",
+  alt: "Warm light from Hotel Pátio reflects in a dark pool below the pines.",
 }
 
 const DEFAULT_ACTIONS: MarketingAction[] = [
@@ -38,76 +37,29 @@ const DEFAULT_ACTIONS: MarketingAction[] = [
   { label: "Write to us", href: "#contact" },
 ]
 
-/** Resolves a CSS color in context to the `rgb()` string the dither reads. */
-function readColor(host: HTMLElement, value: string) {
-  const probe = document.createElement("span")
-  probe.style.color = value
-  probe.style.display = "none"
-  host.appendChild(probe)
-  const computed = getComputedStyle(probe).color
-  probe.remove()
-  const canvas = document.createElement("canvas")
-  canvas.width = canvas.height = 1
-  const context = canvas.getContext("2d", { willReadFrequently: true })
-  if (!context) return { css: "rgb(0, 0, 0)", light: 0 }
-  context.fillStyle = computed
-  context.fillRect(0, 0, 1, 1)
-  const [r, g, b] = context.getImageData(0, 0, 1, 1).data
-  return { css: `rgb(${r}, ${g}, ${b})`, light: 0.299 * r + 0.587 * g + 0.114 * b }
-}
-
-/** Ink and paper for the current theme. Dark parts of the image take the darker one. */
-function useInkAndPaper(ref: React.RefObject<HTMLElement | null>) {
-  const [tones, setTones] = React.useState<{ dark: string; light: string } | null>(null)
-
-  React.useLayoutEffect(() => {
-    const host = ref.current
-    if (!host) return
-    const update = () => {
-      const ink = readColor(host, "var(--mkt-ink)")
-      const paper = readColor(host, "var(--mkt-paper)")
-      const [dark, light] = ink.light < paper.light ? [ink, paper] : [paper, ink]
-      setTones((current) =>
-        current?.dark === dark.css && current.light === light.css
-          ? current
-          : { dark: dark.css, light: light.css }
-      )
-    }
-    update()
-    const observer = new MutationObserver(update)
-    observer.observe(document.documentElement, {
-      attributes: true,
-      attributeFilter: ["class", "style", "data-theme"],
-    })
-    return () => observer.disconnect()
-  }, [ref])
-
-  return tones
-}
-
 /**
  * A full-bleed image in two tones. A lens follows the pointer and shows the
  * photograph inside it. With touch or a keyboard the lens rests on one spot.
  */
 export function HeroDitherReveal({
-  title = "We design how a place introduces itself.",
-  description = "Ferrow makes identities, signs and websites for museums, hotels and towns, from a studio of nine in Porto.",
+  title = "A place, in print and pixels.",
+  description = "We’re Ferrow, an independent studio in Porto designing identities, signs and digital spaces.",
   actions = DEFAULT_ACTIONS,
   image = DEFAULT_IMAGE,
-  lensSize = 220,
-  focus = { x: 66, y: 46 },
-  cellSize = 3,
+  lensSize = 340,
+  focus = { x: 70, y: 59 },
+  cellSize = 2,
   id,
   className,
 }: HeroDitherRevealProps) {
   const titleId = React.useId()
   const stageRef = React.useRef<HTMLDivElement>(null)
   const panelRef = React.useRef<HTMLDivElement>(null)
-  const tones = useInkAndPaper(stageRef)
+  const [original, setOriginal] = React.useState(false)
 
   React.useEffect(() => {
     const stage = stageRef.current
-    if (!stage) return
+    if (!stage || original) return
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)")
     const position = { x: 0, y: 0 }
     let target = { x: 0, y: 0 }
@@ -120,7 +72,7 @@ export function HeroDitherReveal({
       const height = stage.clientHeight
       const panel = panelRef.current
       const radius = Math.min(lensSize / 2, width * 0.3)
-      let x = (width * focus.x) / 100
+      let x = Math.min(width - radius - 10, Math.max(radius + 10, (width * focus.x) / 100))
       let y = (height * focus.y) / 100
       if (panel && panel.offsetWidth > width * 0.9) {
         const band = height - panel.offsetHeight
@@ -194,6 +146,7 @@ export function HeroDitherReveal({
     stage.addEventListener("pointerdown", onDown)
     stage.addEventListener("pointerleave", onLeave)
     observer.observe(stage)
+    if (panelRef.current) observer.observe(panelRef.current)
     return () => {
       stage.removeEventListener("pointermove", onMove)
       stage.removeEventListener("pointerdown", onDown)
@@ -201,7 +154,7 @@ export function HeroDitherReveal({
       observer.disconnect()
       if (frame !== null) cancelAnimationFrame(frame)
     }
-  }, [focus.x, focus.y, lensSize])
+  }, [focus.x, focus.y, lensSize, original])
 
   const lens = {
     // A smaller lens on a narrow stage, so it never covers most of the picture.
@@ -211,67 +164,79 @@ export function HeroDitherReveal({
   } as React.CSSProperties
 
   return (
-    <MarketingSection
-      aria-labelledby={titleId}
-      id={id}
-      className={className}
-      style={{ paddingTop: 0 }}
-    >
+    <MarketingSection aria-labelledby={titleId} id={id} className={className} style={{ paddingTop: 0 }}>
       <div
         ref={stageRef}
-        className="@container relative isolate h-[min(88svh,52rem)] min-h-[36rem] overflow-hidden bg-(--mkt-wash)"
+        className="@container relative isolate flex min-h-[clamp(38rem,90svh,56rem)] items-end overflow-hidden bg-[#0c1725] pt-72 sm:pt-56"
         style={lens}
       >
-        {/* The photograph, which is also what shows before the dither draws. */}
-        <img
+        <DitherShader
           src={image.src}
           alt={image.alt}
-          fetchPriority="high"
-          className="absolute inset-0 size-full object-cover"
+          className="absolute! inset-0 size-full"
+          colorMode="duotone"
+          primaryColor="#101e2c"
+          secondaryColor="#ede3d3"
+          gridSize={cellSize}
+          contrast={1.16}
+          brightness={image === DEFAULT_IMAGE ? 0.21 : 0}
+          threshold={0.18}
         />
-        {tones && (
-          <div aria-hidden="true" className="absolute inset-0">
-            <DitherShader
-              src={image.src}
-              alt=""
-              className="absolute! inset-0 size-full"
-              colorMode="duotone"
-              primaryColor={tones.dark}
-              secondaryColor={tones.light}
-              gridSize={cellSize}
-              contrast={1.15}
-              brightness={-0.24}
-              threshold={0.5}
-            />
-          </div>
-        )}
+
         {/* The lens: the photograph again, cut to a hard circle. */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 [clip-path:circle(var(--lens-r)_at_var(--lens-x)_var(--lens-y))]"
+          className={cn(
+            "pointer-events-none absolute inset-0",
+            original
+              ? "[clip-path:circle(155%_at_50%_50%)]"
+              : "[clip-path:circle(var(--lens-r)_at_var(--lens-x)_var(--lens-y))]"
+          )}
         >
           <img
             src={image.src}
             alt=""
+            fetchPriority="high"
             className="absolute inset-0 size-full object-cover"
-            />
+          />
         </div>
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute top-(--lens-y) left-(--lens-x) size-[calc(var(--lens-r)*2)] -translate-1/2 rounded-full border border-solid border-(--mkt-ink)"
+          className={cn(
+            "pointer-events-none absolute top-(--lens-y) left-(--lens-x) size-[calc(var(--lens-r)*2)] -translate-1/2 rounded-full border border-[#f6ede0] motion-safe:transition-opacity",
+            original && "opacity-0"
+          )}
         />
+
+        <button
+          type="button"
+          onClick={() => setOriginal((shown) => !shown)}
+          className="absolute end-(--mkt-gutter) top-6 inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-full border border-white/40 bg-black/65 px-4 text-sm text-white backdrop-blur-sm hover:bg-black/85 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+        >
+          {original ? (
+            <Scan className="size-4" aria-hidden="true" />
+          ) : (
+            <Eye className="size-4" aria-hidden="true" />
+          )}
+          {original ? "Show print" : "Show photograph"}
+        </button>
 
         <div
           ref={panelRef}
           // The text starts on the shared content edge, wherever the band ends.
-          className="absolute inset-x-0 bottom-0 bg-(--mkt-paper) pt-[clamp(1.75rem,1.2rem+2vw,3rem)] pr-(--mkt-gutter) pl-(--bar-start) [--bar-start:max(var(--mkt-gutter),calc((100cqw-var(--mkt-width))/2))] sm:right-auto sm:w-[min(100%,calc(var(--bar-start)+40rem))] sm:pr-[clamp(2rem,1rem+3vw,4rem)]"
+          className="relative w-full bg-(--mkt-paper) pt-[clamp(1.75rem,1.2rem+2vw,3rem)] pe-(--mkt-gutter) ps-(--bar-start) [--bar-start:max(var(--mkt-gutter),calc((100cqw-var(--mkt-width-wide))/2))] sm:w-[min(81%,calc(var(--bar-start)+34rem))] sm:pe-10"
         >
-          <MarketingHeading as="h1" size="product" id={titleId} className="mkt-enter -ms-[0.04em] max-w-[12em]">
+          <MarketingHeading
+            as="h1"
+            size="product"
+            id={titleId}
+            className="mkt-enter -ms-[0.04em] max-w-[10em] text-pretty"
+          >
             {title}
           </MarketingHeading>
           {description && (
             <p
-              className="mkt-enter mkt-lead mt-7 max-w-[32rem]"
+              className="mkt-enter mkt-lead mt-5 max-w-[29rem]"
               style={{ "--mkt-step": 1 } as React.CSSProperties}
             >
               {description}
@@ -280,7 +245,7 @@ export function HeroDitherReveal({
           {actions.length > 0 && (
             <ActionGroup
               actions={actions}
-              className="mkt-enter mt-9"
+              className="mkt-enter mt-6"
               style={{ "--mkt-step": 2 } as React.CSSProperties}
             />
           )}
