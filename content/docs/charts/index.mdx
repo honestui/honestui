@@ -2,9 +2,9 @@
 title: React Charts
 htmlTitle: Charts
 metaTitle: React Chart Components with Apache ECharts
-metaDescription: Browse composable React chart components built on Apache ECharts, including line, bar, area, pie, scatter, heatmap, combo, funnel, sankey, and treemap charts.
-description: Accessible React charts built on Apache ECharts, including line, bar, area, pie, scatter, combo, heatmap, and more.
-htmlDescription: Accessible charts built on Apache ECharts, including line, bar, area, pie, scatter, combo, heatmap, and more.
+metaDescription: Explore 33 React charts built on Apache ECharts, from line and bar charts to histograms, Gantt charts, box plots, network graphs, and choropleth maps.
+description: Accessible React charts for trends, comparisons, distributions, schedules, networks, and maps, built on Apache ECharts.
+htmlDescription: Accessible charts for trends, comparisons, distributions, schedules, networks, and maps, built on Apache ECharts.
 image: /og/og-image.png
 ---
 
@@ -18,10 +18,20 @@ Honest UI charts <ForReact>are React components for showing data</ForReact><ForH
 | --- | --- | --- |
 | [Area chart](/docs/charts/area-chart/static) | Show change over time when magnitude or contribution to a total matters | A filled area would make close comparisons harder |
 | [Bar chart](/docs/charts/bar-chart/static) | Compare values across categories | The question is change over many dates |
+| [Range bar chart](/docs/charts/range-bar-chart/static) | Compare intervals and see how they overlap | The order of the two endpoints has meaning |
+| [Gantt chart](/docs/charts/gantt-chart/static) | See how tasks overlap on a calendar and which tasks depend on others | Both endpoints are measurements in a numeric unit |
+| [Dumbbell chart](/docs/charts/dumbbell-chart/static) | Compare two named observations for each category on a common scale | The endpoints describe lower and upper limits |
+| [Histogram](/docs/charts/histogram/static) | See the distribution of a single measure, such as request latency | The values represent named categories |
+| [Box plot](/docs/charts/box-plot/static) | Compare the median and spread of multiple samples | Readers need to see peaks within each group |
+| [Violin plot](/docs/charts/violin-plot/static) | Compare peaks and concentrations across several samples | The samples are too small to support smoothing |
 | [Line chart](/docs/charts/line-chart/static) | Show trends over time or another ordered scale | The categories have no order |
+| [Bump chart](/docs/charts/bump-chart/static) | Track the rank of each series across several periods | The size of the difference between values matters |
+| [Slope chart](/docs/charts/slope-chart/static) | Follow a few categories between two measurements | Intermediate dates matter or too many lines cross |
 | [Pie or donut chart](/docs/charts/pie-chart/static) | Show how a few categories make up one whole | Values are close, there are many categories, or precision matters |
+| [Waffle chart](/docs/charts/waffle-chart/static) | Show shares as a countable grid of equal cells | A small but important share rounds to zero cells |
 | [Scatter chart](/docs/charts/scatter-chart/static) | Find relationships, clusters, and outliers between two numbers | One of the two is a category |
 | [Heatmap](/docs/charts/heatmap/static) | Find patterns across two sets of categories, such as day and hour | Readers need to compare exact values |
+| [Choropleth map](/docs/charts/choropleth-map/static) | Compare rates or percentages across geographic regions | A region's size could distract from a comparison of raw totals |
 | [Combo chart](/docs/charts/combo-chart/static) | Plot an amount as bars and a related rate or trend as a line on one category axis | Both measures share a unit, so a grouped bar or multi-line chart is simpler |
 | [Waterfall chart](/docs/charts/waterfall-chart/static) | Explain how increases and decreases move a starting value to an ending value | The steps have no order or do not add up to a total |
 | [Candlestick chart](/docs/charts/candlestick-chart/static) | Show open, high, low, and close values for each period | Only the closing value matters, so a line is clearer |
@@ -31,7 +41,9 @@ Honest UI charts <ForReact>are React components for showing data</ForReact><ForH
 | [Bullet chart](/docs/charts/bullet-chart/static) | Compare a measure to a target and performance ranges in little space | There is no target or range to compare against |
 | [Funnel chart](/docs/charts/funnel-chart/static) | Find where people or items drop out of an ordered sequence of stages | Stages are not subsets of the previous stage |
 | [Sankey chart](/docs/charts/sankey-chart/static) | Show how quantities flow and split between stages or categories | There are many small flows or cycles |
+| [Network graph](/docs/charts/network-graph/static) | Explore connections between entities, including cycles | The purpose is to balance quantities flowing through stages |
 | [Treemap](/docs/charts/treemap/static) | Show how groups and their parts make up one whole | Values are close in size or exact comparison matters |
+| [Sunburst chart](/docs/charts/sunburst-chart/static) | Follow a hierarchy from a whole to its parts across rings | There are many levels or long labels |
 | [Contribution graph](/docs/charts/contribution-graph/static) | Show daily activity over months as a calendar heatmap | The data is not daily or the exact trend matters more than the pattern |
 | [Sparkline](/docs/charts/sparkline/static) | Show a trend inline beside a number, in a table or a stat card | Readers need axes, labels, or exact values |
 | [Bar list](/docs/charts/bar-list/static) | Rank labeled items by value, such as top pages or referrers | Values change over time and the trend matters |
@@ -88,7 +100,7 @@ Plots are drawn on a canvas, so a dense chart does not add one page element per 
 
 ## Accessibility
 
-Each plot is one labeled image to a screen reader. Add a short text summary or a data table when people need exact values. Tooltips, brushes, zoom, and clicks on marks need a pointer, so never make them the only way to reach information or an action. Clickable legends work with the keyboard.
+Each plot is one labeled image to a screen reader. Add a short text summary or a data table when people need exact values. On supported charts, focus the plot with Tab and use the arrow keys to inspect values. Provide keyboard controls for actions such as zooming, brushing a range, and selecting marks. Clickable legends work with the keyboard.
 
 ## Get started
 

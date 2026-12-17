@@ -1,6 +1,6 @@
 ---
 title: Tracker Examples
-description: Complete tracker layouts for status pages, build pipelines, and daily doses.
+description: Complete tracker layouts for status pages, build pipelines, daily doses, and service uptime.
 image: /og/og-image.png
 ---
 
@@ -23,3 +23,9 @@ The last 24 builds of each pipeline. Select a block, with a pointer or the arrow
 Four weeks of doses as beads, one row for each week.
 
 <ComponentPreview title="Medication log" name="b-medication-echarts-tracker" />
+
+## Uptime monitor
+
+One block represents a full day. The headline uses downtime minutes across the whole period, so a partial outage does not count as a lost day.
+
+<ComponentPreview title="Uptime monitor" name="b-uptime-echarts-tracker" />

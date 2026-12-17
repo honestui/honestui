@@ -122,6 +122,13 @@ try {
       const vectors = await import("honestui/vectors")
       const shaders = await import("honestui/shaders")
       assert.equal(typeof root.getRegistry, "function")
+      for (const name of [
+        "Histogram", "GanttChart", "RangeBarChart", "BoxPlot", "DumbbellChart", "BumpChart",
+        "SunburstChart", "SlopeChart", "WaffleChart", "ViolinPlot", "NetworkGraph", "ChoroplethMap",
+      ]) {
+        assert.equal(typeof charts[name], "function", name)
+        assert.equal(typeof charts[name].Tooltip, "function", name + ".Tooltip")
+      }
       assert.ok(charts.BarChart && icons.Search && logos.Vercel && vectors.Abstract1Shapes && shaders.LightRays)
       assert.deepEqual([process.listenerCount("SIGINT"), process.listenerCount("SIGTERM")], before)
       const ai = await import("honestui/ai")
@@ -161,6 +168,22 @@ try {
     await readFile(path.join(tempRoot, "node_modules", "honestui", "package.json"), "utf8")
   )
   assert.equal(installedPackageJson.version, packageJson.version)
+  // Exercise the public chart declarations without the repository alias or skipLibCheck.
+  await writeFile(path.join(tempRoot, "charts.tsx"), `
+    import { Histogram, BoxPlot, binHistogram, summarizeDistribution, type ChartConfig } from "honestui/charts"
+    const config = { count: { label: "Requests", colors: { light: ["#2563eb"] } } } satisfies ChartConfig
+    const data = [2, 4, 4, 6]
+    export const bins = binHistogram(data, { binWidth: 2 })
+    export const median = summarizeDistribution(data)?.median
+    export const hist = <Histogram data={data} config={config} onPointClick={bin => bin.count.toFixed(0)}>
+      <Histogram.Bars /><Histogram.Tooltip valueFormatter={value => value.toFixed(1)} />
+    </Histogram>
+    export const plot = <BoxPlot data={[{ name: "count", values: data }]} config={config}><BoxPlot.Boxes /></BoxPlot>
+  `)
+  await execFileAsync(process.execPath, [
+    path.join(tempRoot, "node_modules/typescript/bin/tsc"), "--strict", "--noEmit", "--target", "ES2023",
+    "--module", "ESNext", "--moduleResolution", "Bundler", "--jsx", "react-jsx", "charts.tsx",
+  ], { cwd: tempRoot, encoding: "utf8", maxBuffer: 10 * 1024 * 1024 })
   await writeFile(path.join(tempRoot, "consumer.tsx"), `
     import { PromptBar } from "honestui/ai/prompt-bar"
     import { Markdown } from "honestui/ai"

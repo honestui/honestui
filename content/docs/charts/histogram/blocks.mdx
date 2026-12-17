@@ -1,0 +1,25 @@
+---
+title: Histogram Examples
+description: Complete histogram layouts for package weights, listening sessions, and API latency.
+image: /og/og-image.png
+---
+
+Histograms shown with the figures and controls around them. The numbers are sample data. Open the Code tab to copy an example, then replace the data, labels, units, and headline figures together so they agree.
+
+## API latency distribution
+
+Change the bucket width without changing the sample. The 95th percentile comes from the individual requests, so it stays fixed.
+
+<ComponentPreview title="API latency distribution" name="b-latency-echarts-histogram" />
+
+## Packing line quality
+
+The target is 500 grams per bag. The total outside the tolerance comes from the original weights, even when a bin straddles a limit.
+
+<ComponentPreview title="Packing line quality" name="b-weights-echarts-histogram" />
+
+## Listening time
+
+See how many sessions reached the last ten minutes of a half-hour episode. Bar height shows the percentage of all sessions.
+
+<ComponentPreview title="Listening time" name="b-listens-echarts-histogram" />

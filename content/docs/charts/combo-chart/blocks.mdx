@@ -1,6 +1,6 @@
 ---
 title: Combo Chart Examples
-description: Complete combo chart layouts for cost, delivery, and cash.
+description: Complete combo chart layouts for costs, releases, cash flow, Pareto analysis, and revenue targets.
 image: /og/og-image.png
 ---
 
@@ -23,3 +23,15 @@ Pale bars count releases and the line shows how many needed a fix. The two use s
 Money in above zero, money out below it, and the net as a line, all on one scale.
 
 <ComponentPreview title="Cash flow" name="b-runway-echarts-combo-chart" />
+
+## Pareto analysis
+
+Sort ticket counts from largest to smallest, then add their cumulative share as a line. The caption identifies the fewest categories that account for at least eighty percent of tickets.
+
+<ComponentPreview title="Pareto analysis" name="b-pareto-echarts-combo-chart" />
+
+## Revenue vs. target
+
+The line and the bars share one dollar axis. The summary compares total revenue against the sum of the monthly targets.
+
+<ComponentPreview title="Revenue vs. target" name="b-target-echarts-combo-chart" />

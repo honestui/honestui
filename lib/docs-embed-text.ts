@@ -7,6 +7,12 @@ export type EmbedPage = "charts" | "shaders";
 const chartTypes: Record<string, string> = {
   BarList: "bar-list", CategoryBar: "category-bar", ContributionGraph: "contribution-graph",
   Heatmap: "heatmap", Sparkline: "sparkline", Tracker: "tracker", Treemap: "treemap",
+  BoxPlot: "box-plot",
+  ChoroplethMap: "choropleth-map",
+  Histogram: "histogram",
+  NetworkGraph: "network-graph",
+  RangeBarChart: "range-bar",
+  ViolinPlot: "violin-plot",
 };
 
 function chartType(name: string) {
@@ -99,7 +105,7 @@ export function embedRow(name: string, type: string | undefined, embed: EmbedPag
   if (!type) return { name: option };
   if (/^(?:MediaStream|AnalyserNode)/.test(type)) return { name, type, note: "Set it with the `options` property." };
   const plain = objectTypes.test(type) ? "object" : type
-    .replace(/\bkeyof TData & string\b/, "string").replace(/^T(?:Data|reemapNode)\[\]$/, "object[]")
+    .replace(/\bkeyof TData & string\b/, "string").replace(/^(?:TData|TreemapNode|DistributionGroup|GanttTask|BumpRow|RangeBarRow|PairedValue|SunburstNode|WaffleItem|NetworkNode|NetworkLink|ChoroplethRegion)\[\]$/, "object[]")
     .replace(/\b(?:React\.)?ReactNode\b/g, "string").replace("React.ComponentType", "string")
     .replace(/^Partial<.*>$/, "object").replace(/^Date \| number$/, "number").replace(" | () => number", "")
     .replace(/^LegendVariant$/, "string").replace(/^BackgroundVariant$/, "string");

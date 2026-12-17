@@ -1,6 +1,6 @@
 ---
 title: Candlestick Chart Examples
-description: Complete candlestick layouts for prices, open positions, and comparing markets.
+description: Complete candlestick layouts for prices, open positions, market comparisons, and trading volume.
 image: /og/og-image.png
 ---
 
@@ -23,3 +23,9 @@ Entry, target, and stop as reference lines. Hollow candles mark rising days, so 
 Wheat and corn over the same days. A shared `syncId` moves both tooltips together, and each chart keeps its own price scale.
 
 <ComponentPreview title="Two markets" name="b-grains-echarts-candlestick-chart" />
+
+## Trading volume
+
+Price candles and volume bars share the same trading dates. The header compares the latest session’s volume with the average for the preceding sessions.
+
+<ComponentPreview title="Trading volume" name="b-volume-echarts-candlestick-chart" />

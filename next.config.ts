@@ -76,12 +76,7 @@ const nextConfig: NextConfig = {
         permanent: true,
       })),
       { source: "/docs/index", destination: "/docs", permanent: true },
-      { source: "/docs/charts/box-plot", destination: "/docs/charts", permanent: true },
-      {
-        source: "/docs/charts/box-plot/:path*",
-        destination: "/docs/charts",
-        permanent: true,
-      },
+      { source: "/docs/charts/box-plot", destination: "/docs/charts/box-plot/static", permanent: true },
     ];
   },
   rewrites() {

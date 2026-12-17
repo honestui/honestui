@@ -1,0 +1,181 @@
+---
+title: Waffle Chart
+description: Divide a grid of equal cells among categories to show their shares of one total.
+image: /og/og-image.png
+links:
+  github: https://github.com/honestui/honestui/blob/main/registry/default/charts/waffle-chart.tsx
+  doc: https://echarts.apache.org/en/index.html
+  api: https://echarts.apache.org/en/option.html#series-custom
+---
+
+<ComponentPreview title="How new customers found us" name="ex-echarts-waffle-chart" />
+
+## Overview
+
+With 100 cells, one square represents about one percentage point. A reader can see at a glance that nearly half of new customers came from search. The grid also works for discrete counts such as seats. Use a [Bar Chart](/docs/charts/bar-chart/static) when small differences matter.
+
+## Installation
+
+<CommandBlock commands={["honestui"]} />
+
+## Usage
+
+Pass a value for each category and give it a label and color in `config`. Values can be counts or shares.
+
+```tsx
+import { WaffleChart, type ChartConfig } from "honestui/charts";
+
+const data = [
+  { name: "search", value: 47 },
+  { name: "referral", value: 28 },
+  { name: "social", value: 16 },
+  { name: "other", value: 9 },
+];
+
+const chartConfig = {
+  search: { label: "Search", colors: { light: ["#2563eb"], dark: ["#3b82f6"] } },
+  referral: { label: "Referral", colors: { light: ["#059669"], dark: ["#10b981"] } },
+  social: { label: "Social", colors: { light: ["#d97706"], dark: ["#f59e0b"] } },
+  other: { label: "Other", colors: { light: ["#71717a"], dark: ["#a1a1aa"] } },
+} satisfies ChartConfig;
+
+export function AcquisitionMix() {
+  return (
+    <WaffleChart data={data} config={chartConfig} className="h-80 w-full">
+      <WaffleChart.Legend />
+      <WaffleChart.Tooltip />
+      <WaffleChart.Cells />
+    </WaffleChart>
+  );
+}
+```
+
+The chart gives each category its whole cells first. The largest fractional remainders get the remaining cells, with ties settled in input order. This fills the grid exactly. A small category may receive no cells, so the tooltip and summary use the original values.
+
+For an exact seat plan, make the number of cells equal the sum of the counts. Skip negative amounts and show an empty state when there is no positive total.
+
+## Examples
+
+### Circular cells
+
+One circle represents one respondent in a survey of one hundred people. The legend uses matching dots.
+
+<ComponentPreview title="Survey responses" name="ex-circles-echarts-waffle-chart" />
+
+### One cell per item
+
+Six rows of twelve seats match the room’s capacity. The grid shows totals by status, without assigning individual seat numbers.
+
+<ComponentPreview title="Theater seats" name="ex-seats-echarts-waffle-chart" />
+
+### Rounded shares
+
+The grid converts megawatt-hours to a hundred cells. Hover or use the arrow keys to inspect the original reading and share.
+
+<ComponentPreview title="Power generation" name="ex-rounding-echarts-waffle-chart" />
+
+### Wide grid
+
+Twenty columns fit a hundred checks into five rows. Failed checks stand out against the muted passing checks.
+
+<ComponentPreview title="Checks passed" name="ex-compact-echarts-waffle-chart" />
+
+### Loading
+
+A neutral preview holds the chart’s space while the data arrives.
+
+<ComponentPreview title="Loading" name="ex-loading-state-echarts-waffle-chart" />
+
+## Accessibility
+
+By default, screen readers announce the total, category values, and percentage shares. Keep a list with exact values beside the grid when rounding could hide a small category.
+
+With a tooltip, Tab focuses the plot. Use the arrow keys to inspect values, Home and End to jump to the first and last, and Escape to close the tooltip. Screen readers announce the formatted value.
+
+## API reference
+
+<ApiHeading>WaffleChart</ApiHeading>
+
+<ApiTable>
+  <ApiRow name="data" type="WaffleItem[]" required>
+    Categories with a `name` and a positive numeric `value`.
+  </ApiRow>
+  <ApiRow name="config" type="ChartConfig" required>
+    Labels and theme colors keyed by category name.
+  </ApiRow>
+  <ApiRow name="rows" type="number" default="10">
+    Number of rows, from 1 to 100.
+  </ApiRow>
+  <ApiRow name="columns" type="number" default="10">
+    Number of columns, from 1 to 100.
+  </ApiRow>
+  <ApiRow name="className" type="string">
+    Additional CSS classes for the chart container. Give the chart an explicit height.
+  </ApiRow>
+  <ApiRow name="style" type="CSSProperties">
+    Inline styles for the chart container.
+  </ApiRow>
+  <ApiRow name="animation" type="boolean" default="true">
+    Enables the entrance animation. Reduced-motion preferences disable it automatically.
+  </ApiRow>
+  <ApiRow name="isLoading" type="boolean" default="false">
+    Shows a neutral placeholder with a loading indicator.
+  </ApiRow>
+  <ApiRow name="ariaLabel" type="string">
+    Accessible name for the plot. The generated summary includes the total, category values, and percentage shares.
+  </ApiRow>
+  <ApiRow name="onPointClick" type="(point: WaffleItem) => void">
+    Receives a category represented by the selected cell when clicked.
+  </ApiRow>
+  <ApiRow name="chartOptions" type="Record<string, unknown>">
+    ECharts options merged over the generated options at the top level.
+  </ApiRow>
+</ApiTable>
+
+<ApiHeading>Cells</ApiHeading>
+
+<ApiTable>
+  <ApiRow name="shape" type='"square" | "circle"' default='"square"'>
+    Shape of each unit.
+  </ApiRow>
+  <ApiRow name="gap" type="number" default="3">
+    Space between units in pixels.
+  </ApiRow>
+  <ApiRow name="radius" type="number" default="3">
+    Corner radius of square units in pixels.
+  </ApiRow>
+  <ApiRow name="fillFrom" type='"bottom" | "top"' default='"bottom"'>
+    Edge where the first row begins filling from the left.
+  </ApiRow>
+</ApiTable>
+
+<ApiHeading>Legend</ApiHeading>
+
+<ApiTable>
+  <ApiRow name="variant" type="LegendVariant" default='"rounded-square"'>
+    Indicator shape beside each label.
+  </ApiRow>
+  <ApiRow name="align" type='"left" | "center" | "right"' default='"center"'>
+    Horizontal alignment of the legend.
+  </ApiRow>
+  <ApiRow name="verticalAlign" type='"top" | "bottom"' default='"bottom"'>
+    Places the legend above or below the chart.
+  </ApiRow>
+</ApiTable>
+
+<ApiHeading>Tooltip</ApiHeading>
+
+<ApiTable>
+  <ApiRow name="variant" type='"default" | "frosted-glass"' default='"default"'>
+    Tooltip surface treatment.
+  </ApiRow>
+  <ApiRow name="roundness" type='"sm" | "md" | "lg" | "xl"' default='"lg"'>
+    Tooltip corner radius.
+  </ApiRow>
+  <ApiRow name="position" type='"fixed" | "variable"' default='"variable"'>
+    Pins the tooltip to the top or lets it follow the pointer.
+  </ApiRow>
+  <ApiRow name="valueFormatter" type="(value: number) => string">
+    Formats numeric values in the tooltip.
+  </ApiRow>
+</ApiTable>

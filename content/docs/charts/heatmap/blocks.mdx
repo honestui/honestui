@@ -1,6 +1,6 @@
 ---
 title: Heatmap Examples
-description: Complete heatmap layouts for scheduling, feature use, and network routes.
+description: Complete heatmap layouts for scheduling, feature use, network routes, and cohort retention.
 image: /og/og-image.png
 ---
 
@@ -23,3 +23,9 @@ The share of accounts on each plan that use each feature. Every cell prints its 
 Round trips between data centers as pills. The two directions differ, so rows send and columns receive.
 
 <ComponentPreview title="Region latency" name="b-regions-echarts-heatmap" />
+
+## Cohort retention
+
+Rows group customers by signup week. Each cell shows the share of the original cohort active that many weeks later. Empty cells are weeks the cohort has yet to reach.
+
+<ComponentPreview title="Cohort retention" name="b-cohort-echarts-heatmap" />

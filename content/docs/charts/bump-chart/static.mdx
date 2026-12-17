@@ -1,0 +1,220 @@
+---
+title: Bump Chart
+description: Track changes in rank over several periods, with first place at the top.
+image: /og/og-image.png
+links:
+  github: https://github.com/honestui/honestui/blob/main/registry/default/charts/bump-chart.tsx
+  doc: https://echarts.apache.org/en/index.html
+  api: https://echarts.apache.org/en/option.html#series-line
+---
+
+<ComponentPreview title="Store rankings by monthly sales" name="ex-echarts-bump-chart" />
+
+## Overview
+
+A store can grow its sales and still lose a place to a faster-growing competitor. A bump chart follows the order of the stores. Crossings show when that order changes. Use a [Line Chart](/docs/charts/line-chart/static) to show the sales figures themselves or a [Slope Chart](/docs/charts/slope-chart/static) for just two periods.
+
+## Installation
+
+<CommandBlock commands={["honestui"]} />
+
+## Usage
+
+Calculate ranks for each period, then pass one row per period in display order. A rank of 1 appears at the top.
+
+```tsx
+import { BumpChart, type ChartConfig } from "honestui/charts";
+
+const data = [
+  { period: "Jan", central: 3, harbor: 1, park: 4, union: 2 },
+  { period: "Feb", central: 2, harbor: 1, park: 3, union: 4 },
+  { period: "Mar", central: 1, harbor: 3, park: 2, union: 4 },
+  { period: "Apr", central: 2, harbor: 4, park: 1, union: 3 },
+];
+
+const chartConfig = {
+  central: { label: "Central", colors: { light: ["#2563eb"], dark: ["#3b82f6"] } },
+  harbor: { label: "Harbor", colors: { light: ["#059669"], dark: ["#10b981"] } },
+  park: { label: "Park", colors: { light: ["#ea580c"], dark: ["#f97316"] } },
+  union: { label: "Union", colors: { light: ["#7c3aed"], dark: ["#8b5cf6"] } },
+} satisfies ChartConfig;
+
+export function StoreRanks() {
+  return (
+    <BumpChart data={data} config={chartConfig} xDataKey="period" className="h-80 w-full">
+      <BumpChart.Grid />
+      <BumpChart.XAxis />
+      <BumpChart.YAxis />
+      <BumpChart.Legend />
+      <BumpChart.Tooltip />
+      <BumpChart.Line dataKey="central" curveType="smooth" />
+      <BumpChart.Line dataKey="harbor" curveType="smooth" />
+      <BumpChart.Line dataKey="park" curveType="smooth" />
+      <BumpChart.Line dataKey="union" curveType="smooth" />
+    </BumpChart>
+  );
+}
+```
+
+Choose how to handle ties before building the rows. Give a series a `null` rank when it was absent. The line breaks at missing, fractional, or non-positive ranks. Set `maxRank` to keep a consistent number of places across charts.
+
+## Examples
+
+### Straight segments
+
+Straight segments join the recorded positions. Rank one is always at the top.
+
+<ComponentPreview title="Sales team standings" name="ex-straight-echarts-bump-chart" />
+
+### Follow one series
+
+The blue line traces one term. Lighter lines keep the other rankings visible for context.
+
+<ComponentPreview title="Top search terms" name="ex-highlight-echarts-bump-chart" />
+
+### Missing ranks
+
+A show outside the published top five has a missing rank. Its line stops and resumes when it reappears.
+
+<ComponentPreview title="Weekly podcast positions" name="ex-gaps-echarts-bump-chart" />
+
+### Different strokes
+
+The dashed stroke distinguishes the second rider even without color. The tooltip lists the standings for each lap.
+
+<ComponentPreview title="Race positions by lap" name="ex-dashed-echarts-bump-chart" />
+
+### Loading
+
+A neutral preview holds the chart’s space while the data arrives.
+
+<ComponentPreview title="Loading" name="ex-loading-state-echarts-bump-chart" />
+
+## Accessibility
+
+By default, screen readers announce the number of periods and the standings in the last period. Give each line its own label and use different line styles. Include the underlying rankings when ties or gaps matter.
+
+With a tooltip, Tab focuses the plot. Use the arrow keys to inspect values, Home and End to jump to the first and last, and Escape to close the tooltip. Screen readers announce the formatted value.
+
+## API reference
+
+<ApiHeading>BumpChart</ApiHeading>
+
+<ApiTable>
+  <ApiRow name="data" type="BumpRow[]" required>
+    A row for each period, with positive whole-number ranks and `null` for missing ranks.
+  </ApiRow>
+  <ApiRow name="xDataKey" type="string" required>
+    Field that gives each period its name.
+  </ApiRow>
+  <ApiRow name="config" type="ChartConfig" required>
+    Series labels and theme colors keyed by the rank fields.
+  </ApiRow>
+  <ApiRow name="maxRank" type="number">
+    Reserves places down to this rank. A larger observed rank extends the scale.
+  </ApiRow>
+  <ApiRow name="className" type="string">
+    Additional CSS classes for the chart container. Give the chart an explicit height.
+  </ApiRow>
+  <ApiRow name="style" type="CSSProperties">
+    Inline styles for the chart container.
+  </ApiRow>
+  <ApiRow name="animation" type="boolean" default="true">
+    Enables the entrance animation. Reduced-motion preferences disable it automatically.
+  </ApiRow>
+  <ApiRow name="isLoading" type="boolean" default="false">
+    Shows a neutral placeholder with a loading indicator.
+  </ApiRow>
+  <ApiRow name="ariaLabel" type="string">
+    Accessible name for the plot. The generated summary includes the number of periods and the standings in the last period.
+  </ApiRow>
+  <ApiRow name="onPointClick" type="(point: { row: BumpRow; dataKey: string }) => void">
+    Receives a rank with its source row and series key when clicked.
+  </ApiRow>
+  <ApiRow name="chartOptions" type="Record<string, unknown>">
+    ECharts options merged over the generated options at the top level.
+  </ApiRow>
+</ApiTable>
+
+<ApiHeading>Grid</ApiHeading>
+
+Adds dashed guides along the numeric scale. Takes no props.
+
+<ApiHeading>XAxis</ApiHeading>
+
+<ApiTable>
+  <ApiRow name="tickFormatter" type="(value: string, index: number) => string">
+    Formats each category label.
+  </ApiRow>
+  <ApiRow name="hideDots" type="boolean" default="false">
+    Hides the small round ticks next to axis labels.
+  </ApiRow>
+</ApiTable>
+
+<ApiHeading>YAxis</ApiHeading>
+
+<ApiTable>
+  <ApiRow name="tickFormatter" type="(value: number) => string">
+    Formats the numeric tick labels.
+  </ApiRow>
+  <ApiRow name="tickCount" type="number">
+    Approximate number of intervals on the axis. The chart chooses a readable spacing when omitted.
+  </ApiRow>
+  <ApiRow name="hideDots" type="boolean" default="false">
+    Hides the small round ticks next to axis labels.
+  </ApiRow>
+</ApiTable>
+
+<ApiHeading>Line</ApiHeading>
+
+<ApiTable>
+  <ApiRow name="dataKey" type="string" required>
+    Rank field and corresponding key in `config`. Add one line per series. If no lines are provided, all configuration keys are used.
+  </ApiRow>
+  <ApiRow name="curveType" type='"linear" | "smooth"' default='"linear"'>
+    Connects ranks with straight or curved segments.
+  </ApiRow>
+  <ApiRow name="strokeWidth" type="number" default="2.25">
+    Line width in pixels.
+  </ApiRow>
+  <ApiRow name="strokeVariant" type='"solid" | "dashed" | "dotted"' default='"solid"'>
+    Line pattern.
+  </ApiRow>
+  <ApiRow name="dotSize" type="number" default="9">
+    Diameter of the dots at each rank in pixels.
+  </ApiRow>
+  <ApiRow name="hollow" type="boolean" default="false">
+    Uses a ring at each rank.
+  </ApiRow>
+</ApiTable>
+
+<ApiHeading>Legend</ApiHeading>
+
+<ApiTable>
+  <ApiRow name="variant" type="LegendVariant" default='"rounded-square"'>
+    Indicator shape beside each label.
+  </ApiRow>
+  <ApiRow name="align" type='"left" | "center" | "right"' default='"center"'>
+    Horizontal alignment of the legend.
+  </ApiRow>
+  <ApiRow name="verticalAlign" type='"top" | "bottom"' default='"bottom"'>
+    Places the legend above or below the chart.
+  </ApiRow>
+</ApiTable>
+
+<ApiHeading>Tooltip</ApiHeading>
+
+<ApiTable>
+  <ApiRow name="variant" type='"default" | "frosted-glass"' default='"default"'>
+    Tooltip surface treatment.
+  </ApiRow>
+  <ApiRow name="roundness" type='"sm" | "md" | "lg" | "xl"' default='"lg"'>
+    Tooltip corner radius.
+  </ApiRow>
+  <ApiRow name="position" type='"fixed" | "variable"' default='"variable"'>
+    Pins the tooltip to the top or lets it follow the pointer.
+  </ApiRow>
+  <ApiRow name="valueFormatter" type="(value: number) => string">
+    Formats numeric values in the tooltip.
+  </ApiRow>
+</ApiTable>

@@ -129,11 +129,17 @@ async function capture(page, slug, theme) {
   const name = slug.replace(/\/static$/, "").replaceAll("/", "-");
   const file = path.join(out, `${name}${theme === "dark" ? "-dark" : ""}.webp`);
   await page.goto(`${origin}/docs/${slug}`, { waitUntil: "load", timeout: 120_000 });
+  if (slug.startsWith("charts/") && new URL(page.url()).pathname.replace(/\/$/, "") !== `/docs/${slug}`) {
+    throw new Error(`Expected /docs/${slug}, got ${page.url()}`);
+  }
   await page.addStyleTag({
     content: `
       nextjs-portal, [class*="notchLayer"], [class*="bottomBlur"], [class*="demoBar"] { display: none !important }
       [class*="demoStage"] { border-radius: 0 !important; box-shadow: none !important }
       ${/^(shaders|ai)\//.test(slug) ? "" : '[class*="demoStage"] [data-align] { min-height: 480px !important }'}
+      ${slug.startsWith("charts/") && slug.endsWith("/static")
+        ? '[class*="demoStage"] [data-align] { aspect-ratio: 8 / 5; min-height: 0 !important }'
+        : ""}
       ${slug.startsWith("ai/generative/") ? '[class*="demoStage"] { padding: 24px }' : ""}
     `,
   });

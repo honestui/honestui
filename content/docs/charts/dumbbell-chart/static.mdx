@@ -1,0 +1,216 @@
+---
+title: Dumbbell Chart
+description: Join two labeled values in each row to compare their distance and direction.
+image: /og/og-image.png
+links:
+  github: https://github.com/honestui/honestui/blob/main/registry/default/charts/dumbbell-chart.tsx
+  doc: https://echarts.apache.org/en/index.html
+  api: https://echarts.apache.org/en/option.html#series-custom
+---
+
+<ComponentPreview title="Renewal rates by market" name="ex-echarts-dumbbell-chart" />
+
+## Overview
+
+A pair of dots makes gains and losses easy to compare across markets. One color always marks the earlier year, even when its value is higher. The connector shows the size of the difference. Use a [Range Bar Chart](/docs/charts/range-bar-chart/static) for upper and lower limits or a [Slope Chart](/docs/charts/slope-chart/static) to emphasize changes in order.
+
+## Installation
+
+<CommandBlock commands={["honestui"]} />
+
+## Usage
+
+Each row needs a `name`, a `start`, and an `end`. The two labels in `config` apply to every row.
+
+```tsx
+import { DumbbellChart, type ChartConfig } from "honestui/charts";
+
+const data = [
+  { name: "Canada", start: 61, end: 79 },
+  { name: "France", start: 55, end: 72 },
+  { name: "Germany", start: 73, end: 84 },
+];
+
+const chartConfig = {
+  start: { label: "Last year", colors: { light: ["#ea580c"], dark: ["#f97316"] } },
+  end: { label: "This year", colors: { light: ["#2563eb"], dark: ["#3b82f6"] } },
+} satisfies ChartConfig;
+
+export function RenewalRates() {
+  return (
+    <DumbbellChart
+      data={data}
+      config={chartConfig}
+      changeFormatter={(value) => `${value} pp`}
+      className="h-80 w-full"
+    >
+      <DumbbellChart.Grid />
+      <DumbbellChart.XAxis tickFormatter={(value) => `${value}%`} />
+      <DumbbellChart.YAxis />
+      <DumbbellChart.Legend />
+      <DumbbellChart.Tooltip valueFormatter={(value) => `${value}%`} />
+      <DumbbellChart.Dots />
+    </DumbbellChart>
+  );
+}
+```
+
+Keep the original order of each pair. The tooltip calculates the change as the end minus the start. For rates, use `changeFormatter` to show the difference in percentage points. When both values are equal the chart puts one dot inside the other.
+
+## Examples
+
+### Hollow starting points
+
+The open circle marks the first reading. The filled circle marks the second, even when the change is negative.
+
+<ComponentPreview title="Energy use after insulation" name="ex-hollow-echarts-dumbbell-chart" />
+
+### Colored connectors
+
+Each connector takes its color from the second observation. A thicker stroke emphasizes the distance between readings.
+
+<ComponentPreview title="Cycle time by line" name="ex-connected-echarts-dumbbell-chart" />
+
+### A fixed scale
+
+A zero to one hundred scale puts the gains in context. Coincident readings appear as a dot inside a ring.
+
+<ComponentPreview title="Completion by lesson" name="ex-fixed-echarts-dumbbell-chart" />
+
+### Opposite sides of zero
+
+The same dollar scale shows which stores moved from a loss to a profit. Inspect a row for the signed difference.
+
+<ComponentPreview title="Store profit or loss" name="ex-negative-echarts-dumbbell-chart" />
+
+### Loading
+
+A neutral preview holds the chart’s space while the data arrives.
+
+<ComponentPreview title="Loading" name="ex-loading-state-echarts-dumbbell-chart" />
+
+## Accessibility
+
+By default, screen readers announce the two series labels and the first six pairs of values. Use a hollow start dot to distinguish the two observations by shape. Spell out the direction of any important change.
+
+With a tooltip, Tab focuses the plot. Use the arrow keys to inspect values, Home and End to jump to the first and last, and Escape to close the tooltip. Screen readers announce the formatted value.
+
+## API reference
+
+<ApiHeading>DumbbellChart</ApiHeading>
+
+<ApiTable>
+  <ApiRow name="data" type="PairedValue[]" required>
+    Rows with a `name` and numeric `start` and `end` values.
+  </ApiRow>
+  <ApiRow name="config" type="ChartConfig" required>
+    Labels and colors keyed by `start` and `end`.
+  </ApiRow>
+  <ApiRow name="min" type="number">
+    Lower limit of the shared numeric scale.
+  </ApiRow>
+  <ApiRow name="max" type="number">
+    Upper limit of the shared numeric scale.
+  </ApiRow>
+  <ApiRow name="changeFormatter" type="(value: number) => string">
+    Formats the magnitude of the change. The chart adds the sign.
+  </ApiRow>
+  <ApiRow name="className" type="string">
+    Additional CSS classes for the chart container. Give the chart an explicit height.
+  </ApiRow>
+  <ApiRow name="style" type="CSSProperties">
+    Inline styles for the chart container.
+  </ApiRow>
+  <ApiRow name="animation" type="boolean" default="true">
+    Enables the entrance animation. Reduced-motion preferences disable it automatically.
+  </ApiRow>
+  <ApiRow name="isLoading" type="boolean" default="false">
+    Shows a neutral placeholder with a loading indicator.
+  </ApiRow>
+  <ApiRow name="ariaLabel" type="string">
+    Accessible name for the plot. The generated summary includes the two series labels and the first six pairs of values.
+  </ApiRow>
+  <ApiRow name="onPointClick" type="(point: PairedValue) => void">
+    Receives an observation group or row when clicked.
+  </ApiRow>
+  <ApiRow name="chartOptions" type="Record<string, unknown>">
+    ECharts options merged over the generated options at the top level.
+  </ApiRow>
+</ApiTable>
+
+<ApiHeading>Grid</ApiHeading>
+
+Adds dashed guides along the numeric scale. Takes no props.
+
+<ApiHeading>XAxis</ApiHeading>
+
+<ApiTable>
+  <ApiRow name="tickFormatter" type="(value: number) => string">
+    Formats the numeric tick labels.
+  </ApiRow>
+  <ApiRow name="tickCount" type="number">
+    Approximate number of intervals on the axis. The chart chooses a readable spacing when omitted.
+  </ApiRow>
+  <ApiRow name="hideDots" type="boolean" default="false">
+    Hides the small round ticks next to axis labels.
+  </ApiRow>
+</ApiTable>
+
+<ApiHeading>YAxis</ApiHeading>
+
+<ApiTable>
+  <ApiRow name="tickFormatter" type="(value: string, index: number) => string">
+    Formats each category label.
+  </ApiRow>
+  <ApiRow name="hideDots" type="boolean" default="false">
+    Hides the small round ticks next to axis labels.
+  </ApiRow>
+</ApiTable>
+
+<ApiHeading>Dots</ApiHeading>
+
+<ApiTable>
+  <ApiRow name="radius" type="number" default="5">
+    Endpoint radius in pixels.
+  </ApiRow>
+  <ApiRow name="hollowStart" type="boolean" default="false">
+    Draws the first observation as a ring.
+  </ApiRow>
+  <ApiRow name="strokeWidth" type="number" default="2">
+    Connector width in pixels.
+  </ApiRow>
+  <ApiRow name="connector" type='"neutral" | "end"' default='"neutral"'>
+    Uses a neutral connector or the color of the second observation.
+  </ApiRow>
+</ApiTable>
+
+<ApiHeading>Legend</ApiHeading>
+
+<ApiTable>
+  <ApiRow name="variant" type="LegendVariant" default='"rounded-square"'>
+    Indicator shape beside each label.
+  </ApiRow>
+  <ApiRow name="align" type='"left" | "center" | "right"' default='"center"'>
+    Horizontal alignment of the legend.
+  </ApiRow>
+  <ApiRow name="verticalAlign" type='"top" | "bottom"' default='"bottom"'>
+    Places the legend above or below the chart.
+  </ApiRow>
+</ApiTable>
+
+<ApiHeading>Tooltip</ApiHeading>
+
+<ApiTable>
+  <ApiRow name="variant" type='"default" | "frosted-glass"' default='"default"'>
+    Tooltip surface treatment.
+  </ApiRow>
+  <ApiRow name="roundness" type='"sm" | "md" | "lg" | "xl"' default='"lg"'>
+    Tooltip corner radius.
+  </ApiRow>
+  <ApiRow name="position" type='"fixed" | "variable"' default='"variable"'>
+    Pins the tooltip to the top or lets it follow the pointer.
+  </ApiRow>
+  <ApiRow name="valueFormatter" type="(value: number) => string">
+    Formats numeric values in the tooltip.
+  </ApiRow>
+</ApiTable>

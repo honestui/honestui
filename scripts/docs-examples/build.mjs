@@ -27,7 +27,7 @@ const shaderSymbols = Object.fromEntries([...(await source("package/honestui/src
   .flatMap(([, symbol, file]) => shaders[file] ? [[symbol, shaders[file]]] : []));
 const chartParts = {};
 for (const [name, slug] of Object.entries(charts)) {
-  const file = ["area", "bar", "bullet", "candlestick", "combo", "funnel", "gauge", "line", "pie", "radar", "radial", "sankey", "scatter", "waterfall"].includes(slug) ? `${slug}-chart` : slug;
+  const file = name.endsWith("Chart") ? `${slug}-chart` : slug;
   const contents = await source(`registry/default/charts/${file}.tsx`);
   chartParts[name] = [...contents.matchAll(new RegExp(`^${name}\\.([A-Z]\\w+) = `, "gm"))].map(([, part]) => part);
 }
@@ -237,6 +237,19 @@ for (const [name, entry] of registry) {
       : code.replace("key={category}", "key={category} data-chart-choice={category}");
     rewritten.set(path.join(root, entry.file), code);
   }
+  if (name === "ex-point-click-echarts-scatter-chart") {
+    // The portable point picker uses the native change event from selectScatterPoint.
+    code = code.replace(/<Select items=\{parkItems\}[\s\S]*?<\/Select>/,
+      `<select aria-label="Park" defaultValue={park} className="bg-background text-foreground rounded-md border px-3 py-1 text-sm">
+        {parkItems.map((item) => <option key={item.value} value={item.value}>{item.label}</option>)}
+      </select>`);
+    rewritten.set(path.join(root, entry.file), code);
+  }
+  if (name === "b-multiples-echarts-line-chart") {
+    // Keep only the endpoints on each small plot's shared 0–100 scale.
+    code = code.replace(/tickFormatter=\{[^\n]+\}/, 'tickFormatter={{ values: { 20: "", 40: "", 60: "", 80: "" } }}');
+    rewritten.set(path.join(root, entry.file), code);
+  }
   if (name === "ex-needle-echarts-gauge-chart") {
     code = code.replace("<Button size=", '<Button data-chart-readings={readings.join(",")} size=');
     rewritten.set(path.join(root, entry.file), code);
@@ -287,6 +300,10 @@ for (const [name, entry] of registry) {
   }
   if (name === "b-air-echarts-gauge-chart") {
     code = code.replace('key={row.name}', 'key={row.name} data-chart-reading={row.index}');
+    rewritten.set(path.join(root, entry.file), code);
+  }
+  if (behavior?.chartOption) {
+    code = code.replace('role="group"', `role="group" data-chart-option="${behavior.chartOption}"`);
     rewritten.set(path.join(root, entry.file), code);
   }
   if (name === "b-inventory-echarts-treemap") {

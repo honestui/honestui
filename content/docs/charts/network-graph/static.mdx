@@ -1,0 +1,216 @@
+---
+title: Network Graph
+description: Show connections between people, services, or places with labeled nodes and links.
+image: /og/og-image.png
+links:
+  github: https://github.com/honestui/honestui/blob/main/registry/default/charts/network-graph.tsx
+  doc: https://echarts.apache.org/en/index.html
+  api: https://echarts.apache.org/en/option.html#series-graph
+---
+
+<ComponentPreview title="How a request travels through a service" name="ex-echarts-network-graph" />
+
+## Overview
+
+A network graph shows what connects to what. Follow an arrow from a client through a gateway to the services behind it. A larger node can carry a larger value, and thicker links can show stronger connections. Use a [Sankey Chart](/docs/charts/sankey-chart/static) to trace the quantities that flow through stages.
+
+## Installation
+
+<CommandBlock commands={["honestui"]} />
+
+## Usage
+
+Give each node a unique `id`. A link references two node IDs as its `source` and `target`.
+
+```tsx
+import { NetworkGraph, type ChartConfig } from "honestui/charts";
+
+const nodes = [
+  { id: "Web", x: 0, y: 1, group: "clients" },
+  { id: "Gateway", x: 1, y: 1, group: "services" },
+  { id: "Auth", x: 2, y: 0, group: "services" },
+  { id: "Cache", x: 2, y: 2, group: "data" },
+];
+
+const links = [
+  { source: "Web", target: "Gateway" },
+  { source: "Gateway", target: "Auth" },
+  { source: "Gateway", target: "Cache" },
+];
+
+const chartConfig = {
+  clients: { label: "Clients", colors: { light: ["#2563eb"], dark: ["#3b82f6"] } },
+  services: { label: "Services", colors: { light: ["#059669"], dark: ["#10b981"] } },
+  data: { label: "Data", colors: { light: ["#7c3aed"], dark: ["#8b5cf6"] } },
+} satisfies ChartConfig;
+
+export function ServiceNetwork() {
+  return (
+    <NetworkGraph nodes={nodes} links={links} config={chartConfig} className="h-80 w-full">
+      <NetworkGraph.Legend />
+      <NetworkGraph.Tooltip />
+      <NetworkGraph.Labels />
+      <NetworkGraph.Links directed />
+      <NetworkGraph.Nodes />
+    </NetworkGraph>
+  );
+}
+```
+
+Set `x` and `y` on every node for a predictable layout that scales to the container. Without complete coordinates the default is a circle. A force layout lets linked nodes settle together. Links to unknown nodes are skipped.
+
+Use the node's `group` as its color key. Give a node a separate `name` when its ID would be difficult to read.
+
+## Examples
+
+### Circular layout
+
+Each link connects two people who worked on the same feature. Hover a node to bring its neighbors forward.
+
+<ComponentPreview title="Magazine collaborators" name="ex-circle-echarts-network-graph" />
+
+### Weighted connections
+
+Bigger stations handle more riders. Thicker lines carry more trips between two stations. The tooltip shows the underlying counts.
+
+<ComponentPreview title="Rail traffic" name="ex-weighted-echarts-network-graph" />
+
+### Move a node
+
+A force layout pulls collaborators together. Drag a node to rearrange the view. Positions carry no numeric meaning.
+
+<ComponentPreview title="Teams sharing projects" name="ex-force-echarts-network-graph" />
+
+### Directed links
+
+Arrows show the direction of each transfer. Color identifies the stage that produced the data.
+
+<ComponentPreview title="Data pipeline" name="ex-directed-echarts-network-graph" />
+
+### Loading
+
+A neutral preview holds the chart’s space while the data arrives.
+
+<ComponentPreview title="Loading" name="ex-loading-state-echarts-network-graph" />
+
+## Accessibility
+
+By default, screen readers announce the node and link counts and the most connected nodes. List important connections in text, including their direction. Provide buttons for any action that uses a node or a drag gesture.
+
+With a tooltip, Tab focuses the plot. Use the arrow keys to inspect values, Home and End to jump to the first and last, and Escape to close the tooltip. Screen readers announce the formatted value.
+
+## API reference
+
+<ApiHeading>NetworkGraph</ApiHeading>
+
+<ApiTable>
+  <ApiRow name="nodes" type="NetworkNode[]" required>
+    Each node has an `id` and optional `name`, `group`, numeric `value`, and coordinates `x` and `y`.
+  </ApiRow>
+  <ApiRow name="links" type="NetworkLink[]" required>
+    Connections with `source` and `target` node IDs and an optional numeric `value`.
+  </ApiRow>
+  <ApiRow name="config" type="ChartConfig" required>
+    Labels and theme colors keyed by group. Ungrouped nodes use `node`.
+  </ApiRow>
+  <ApiRow name="layout" type='"fixed" | "circular" | "force"'>
+    Uses supplied coordinates, arranges nodes on a circle, or simulates attraction and repulsion. Defaults to fixed when every node has coordinates.
+  </ApiRow>
+  <ApiRow name="className" type="string">
+    Additional CSS classes for the chart container. Give the chart an explicit height.
+  </ApiRow>
+  <ApiRow name="style" type="CSSProperties">
+    Inline styles for the chart container.
+  </ApiRow>
+  <ApiRow name="animation" type="boolean" default="true">
+    Enables the entrance animation. Reduced-motion preferences disable it automatically.
+  </ApiRow>
+  <ApiRow name="isLoading" type="boolean" default="false">
+    Shows a neutral placeholder with a loading indicator.
+  </ApiRow>
+  <ApiRow name="ariaLabel" type="string">
+    Accessible name for the plot. The generated summary includes the node and link counts and the most connected nodes.
+  </ApiRow>
+  <ApiRow name="onPointClick" type="(point: NetworkNode) => void">
+    Receives a node when clicked.
+  </ApiRow>
+  <ApiRow name="chartOptions" type="Record<string, unknown>">
+    ECharts options merged over the generated options at the top level.
+  </ApiRow>
+</ApiTable>
+
+<ApiHeading>Nodes</ApiHeading>
+
+<ApiTable>
+  <ApiRow name="shape" type='"circle" | "roundRect" | "diamond"' default='"circle"'>
+    Shape of each node.
+  </ApiRow>
+  <ApiRow name="size" type="number" default="22">
+    Base node size in pixels.
+  </ApiRow>
+  <ApiRow name="maxSize" type="number" default="46">
+    Maximum size in pixels for nodes with a numeric value.
+  </ApiRow>
+  <ApiRow name="draggable" type="boolean" default="false">
+    Lets a pointer drag nodes to new positions.
+  </ApiRow>
+</ApiTable>
+
+<ApiHeading>Links</ApiHeading>
+
+<ApiTable>
+  <ApiRow name="directed" type="boolean" default="false">
+    Adds an arrow pointing toward the target.
+  </ApiRow>
+  <ApiRow name="color" type='"neutral" | "source" | "target"' default='"neutral"'>
+    Uses a neutral link color or borrows a node color.
+  </ApiRow>
+  <ApiRow name="strokeWidth" type="number" default="1.5">
+    Base line width in pixels.
+  </ApiRow>
+  <ApiRow name="curvature" type="number">
+    Bend of the connections. Defaults to 0.15 in a circle and zero for other layouts.
+  </ApiRow>
+  <ApiRow name="scaleWidth" type="boolean" default="false">
+    Varies link width with the link value.
+  </ApiRow>
+</ApiTable>
+
+<ApiHeading>Labels</ApiHeading>
+
+<ApiTable>
+  <ApiRow name="position" type='"top" | "bottom" | "inside" | "left" | "right"' default='"bottom"'>
+    Position of each node label.
+  </ApiRow>
+</ApiTable>
+
+<ApiHeading>Legend</ApiHeading>
+
+<ApiTable>
+  <ApiRow name="variant" type="LegendVariant" default='"rounded-square"'>
+    Indicator shape beside each label.
+  </ApiRow>
+  <ApiRow name="align" type='"left" | "center" | "right"' default='"center"'>
+    Horizontal alignment of the legend.
+  </ApiRow>
+  <ApiRow name="verticalAlign" type='"top" | "bottom"' default='"bottom"'>
+    Places the legend above or below the chart.
+  </ApiRow>
+</ApiTable>
+
+<ApiHeading>Tooltip</ApiHeading>
+
+<ApiTable>
+  <ApiRow name="variant" type='"default" | "frosted-glass"' default='"default"'>
+    Tooltip surface treatment.
+  </ApiRow>
+  <ApiRow name="roundness" type='"sm" | "md" | "lg" | "xl"' default='"lg"'>
+    Tooltip corner radius.
+  </ApiRow>
+  <ApiRow name="position" type='"fixed" | "variable"' default='"variable"'>
+    Pins the tooltip to the top or lets it follow the pointer.
+  </ApiRow>
+  <ApiRow name="valueFormatter" type="(value: number) => string">
+    Formats numeric values in the tooltip.
+  </ApiRow>
+</ApiTable>

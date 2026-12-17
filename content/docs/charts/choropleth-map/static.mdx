@@ -1,0 +1,188 @@
+---
+title: Choropleth Map
+description: Shade regions on a common color scale to reveal geographic patterns in rates or percentages.
+image: /og/og-image.png
+links:
+  github: https://github.com/honestui/honestui/blob/main/registry/default/charts/choropleth-map.tsx
+  doc: https://echarts.apache.org/en/index.html
+  api: https://echarts.apache.org/en/option.html#series-map
+---
+
+<ComponentPreview title="On-time deliveries by state" name="ex-echarts-choropleth-map" />
+
+## Overview
+
+A choropleth shows where a rate is high or low. On-time delivery percentages make states with different shipment volumes comparable. Use a consistent denominator across regions and show where observations are missing. A [Bar Chart](/docs/charts/bar-chart/static) works better for ranking raw totals or comparing small differences.
+
+## Installation
+
+<CommandBlock commands={["honestui"]} />
+
+## Usage
+
+Use state names or two-letter postal codes with the built-in U.S. map. The `value` entry in `config` supplies the color scale from low to high.
+
+```tsx
+import { ChoroplethMap, type ChartConfig } from "honestui/charts";
+
+const data = [
+  { name: "CA", value: 96 },
+  { name: "OR", value: 90 },
+  { name: "WA", value: 93 },
+  { name: "NV", value: 88 },
+  { name: "AZ", value: 92 },
+];
+
+const chartConfig = {
+  value: {
+    label: "On time",
+    colors: {
+      light: ["#dbeafe", "#93c5fd", "#3b82f6", "#1d4ed8", "#1e3a8a"],
+      dark: ["#172554", "#1e40af", "#2563eb", "#60a5fa", "#bfdbfe"],
+    },
+  },
+} satisfies ChartConfig;
+
+export function DeliveryRates() {
+  return (
+    <ChoroplethMap data={data} config={chartConfig} min={80} max={100} className="h-80 w-full">
+      <ChoroplethMap.Legend />
+      <ChoroplethMap.Tooltip valueFormatter={(value) => `${value}%`} />
+      <ChoroplethMap.Regions />
+    </ChoroplethMap>
+  );
+}
+```
+
+An omitted region or a `null` value gets a neutral fill. Zero is a measured value. Set `min` and `max` to keep colors comparable across dates. For a diverging scale, choose symmetric limits around the value that should take the middle color.
+
+The built-in boundaries come from [U.S. Atlas](https://github.com/topojson/us-atlas) and include the 50 states and the District of Columbia. For other regions, pass a named GeoJSON feature collection with polygon or multipolygon geometries and a unique `properties.name` on each feature. An optional `properties.code` gives a shorter label and an alternative data key.
+
+## Examples
+
+### Regions without data
+
+Only reporting states have a rate. The neutral fill and separate key keep unreported values distinct from zero.
+
+<ComponentPreview title="Recycling rates in reporting states" name="ex-missing-echarts-choropleth-map" />
+
+### A diverging scale
+
+The two ends of the scale are equally far from zero. Amber shows shorter journeys and teal shows longer ones.
+
+<ComponentPreview title="Change in average travel time" name="ex-change-echarts-choropleth-map" />
+
+### Zoom and pan
+
+Zoom in to inspect smaller states. The legend stays fixed as the map moves.
+
+<ComponentPreview title="Broadband coverage" name="ex-zoom-echarts-choropleth-map" />
+
+### Custom boundaries
+
+A small GeoJSON collection defines five sample districts. The codes on the map match the names in the data.
+
+<ComponentPreview title="Bike access by district" name="ex-districts-echarts-choropleth-map" />
+
+### Loading
+
+A neutral preview holds the chart’s space while the data arrives.
+
+<ComponentPreview title="Loading" name="ex-loading-state-echarts-choropleth-map" />
+
+## Accessibility
+
+By default, screen readers announce the coverage and range of the measured values. Provide a table that includes small regions and marks missing observations. Name the denominator and reporting period clearly.
+
+With a tooltip, Tab focuses the plot. Use the arrow keys to inspect values, Home and End to jump to the first and last, and Escape to close the tooltip. Screen readers announce the formatted value.
+
+## API reference
+
+<ApiHeading>ChoroplethMap</ApiHeading>
+
+<ApiTable>
+  <ApiRow name="data" type="ChoroplethRegion[]" required>
+    A region `name` or code and a numeric `value` or `null`.
+  </ApiRow>
+  <ApiRow name="config" type="ChartConfig" required>
+    A label and an ordered ramp of colors in each theme for the key chosen by `Regions`.
+  </ApiRow>
+  <ApiRow name="map" type="{ name: string; geoJSON: ChoroplethGeometry }">
+    A unique map name and feature collection. Defaults to U.S. states and the District of Columbia.
+  </ApiRow>
+  <ApiRow name="min" type="number">
+    Value at the low end of the color scale. Defaults to the lowest measured value.
+  </ApiRow>
+  <ApiRow name="max" type="number">
+    Value at the high end of the color scale. Defaults to the highest measured value.
+  </ApiRow>
+  <ApiRow name="noDataLabel" type="string" default='"No data"'>
+    Text in the tooltip and legend for regions without a measurement.
+  </ApiRow>
+  <ApiRow name="className" type="string">
+    Additional CSS classes for the chart container. Give the chart an explicit height.
+  </ApiRow>
+  <ApiRow name="style" type="CSSProperties">
+    Inline styles for the chart container.
+  </ApiRow>
+  <ApiRow name="animation" type="boolean" default="true">
+    Enables the entrance animation. Reduced-motion preferences disable it automatically.
+  </ApiRow>
+  <ApiRow name="isLoading" type="boolean" default="false">
+    Shows a neutral placeholder with a loading indicator.
+  </ApiRow>
+  <ApiRow name="ariaLabel" type="string">
+    Accessible name for the plot. The generated summary includes the coverage and range of the measured values.
+  </ApiRow>
+  <ApiRow name="onPointClick" type="(point: ChoroplethRegion) => void">
+    Receives a region with a measurement when clicked.
+  </ApiRow>
+  <ApiRow name="chartOptions" type="Record<string, unknown>">
+    ECharts options merged over the generated options at the top level.
+  </ApiRow>
+</ApiTable>
+
+<ApiHeading>Regions</ApiHeading>
+
+<ApiTable>
+  <ApiRow name="dataKey" type="string" default='"value"'>
+    Key in `config` holding the label and color ramp.
+  </ApiRow>
+  <ApiRow name="borderWidth" type="number" default="1.2">
+    Boundary width in pixels.
+  </ApiRow>
+  <ApiRow name="showLabels" type="boolean" default="false">
+    Shows region codes or names where they fit.
+  </ApiRow>
+  <ApiRow name="roam" type="boolean" default="false">
+    Enables panning and zooming up to eight times the initial size.
+  </ApiRow>
+</ApiTable>
+
+<ApiHeading>Legend</ApiHeading>
+
+<ApiTable>
+  <ApiRow name="valueFormatter" type="(value: number) => string">
+    Formats both ends of the color scale. Defaults to the tooltip formatter.
+  </ApiRow>
+  <ApiRow name="showMissing" type="boolean" default="true">
+    Shows a neutral swatch when a region has no measurement.
+  </ApiRow>
+</ApiTable>
+
+<ApiHeading>Tooltip</ApiHeading>
+
+<ApiTable>
+  <ApiRow name="variant" type='"default" | "frosted-glass"' default='"default"'>
+    Tooltip surface treatment.
+  </ApiRow>
+  <ApiRow name="roundness" type='"sm" | "md" | "lg" | "xl"' default='"lg"'>
+    Tooltip corner radius.
+  </ApiRow>
+  <ApiRow name="position" type='"fixed" | "variable"' default='"variable"'>
+    Pins the tooltip to the top or lets it follow the pointer.
+  </ApiRow>
+  <ApiRow name="valueFormatter" type="(value: number) => string">
+    Formats numeric values in the tooltip.
+  </ApiRow>
+</ApiTable>

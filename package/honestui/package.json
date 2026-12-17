@@ -207,7 +207,7 @@
   },
   "scripts": {
     "build": "tsup && node scripts/build-assets.mjs && npm run build:types && node scripts/mark-client-entries.mjs && node scripts/build-chart-styles.mjs && node scripts/copy-density-styles.mjs && node scripts/build-ai.mjs && npm run html:build",
-    "build:types": "node --max-old-space-size=8192 ./node_modules/typescript/bin/tsc --project tsconfig.build.json",
+    "build:types": "node --max-old-space-size=8192 ./node_modules/typescript/bin/tsc --project tsconfig.build.json && node scripts/resolve-chart-types.mjs",
     "sync:registry": "node scripts/copy-registry.mjs",
     "verify:registry": "node scripts/verify-registry.mjs",
     "lint": "eslint src registry/default/charts registry/default/ui/charts registry/default/shaders",

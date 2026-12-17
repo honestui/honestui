@@ -2,529 +2,761 @@
 import type { ComponentType } from "react";
 
 import { AcquisitionComboChart as chartExample0 } from "./default/examples/charts/b-acquisition-echarts-combo-chart";
-import { AdoptionHeatmap as chartExample1 } from "./default/examples/charts/b-adoption-echarts-heatmap";
-import { AirGaugeChart as chartExample2 } from "./default/examples/charts/b-air-echarts-gauge-chart";
-import { AudienceAreaChart as chartExample3 } from "./default/examples/charts/b-audience-echarts-area-chart";
-import { BenchmarkAreaChart as chartExample4 } from "./default/examples/charts/b-benchmark-echarts-area-chart";
-import { BirdsContributionGraph as chartExample5 } from "./default/examples/charts/b-birds-echarts-contribution-graph";
-import { BranchesSparkline as chartExample6 } from "./default/examples/charts/b-branches-echarts-sparkline";
-import { BudgetsBulletChart as chartExample7 } from "./default/examples/charts/b-budgets-echarts-bullet-chart";
-import { ChargingGaugeChart as chartExample8 } from "./default/examples/charts/b-charging-echarts-gauge-chart";
-import { CheckoutFunnelChart as chartExample9 } from "./default/examples/charts/b-checkout-echarts-funnel-chart";
-import { DeliveryComboChart as chartExample10 } from "./default/examples/charts/b-delivery-echarts-combo-chart";
-import { DiskTreemap as chartExample11 } from "./default/examples/charts/b-disk-echarts-treemap";
-import { EnergySankeyChart as chartExample12 } from "./default/examples/charts/b-energy-echarts-sankey-chart";
-import { EquipmentBulletChart as chartExample13 } from "./default/examples/charts/b-equipment-echarts-bullet-chart";
-import { ErrorsBarList as chartExample14 } from "./default/examples/charts/b-errors-echarts-bar-list";
-import { ExperimentFunnelChart as chartExample15 } from "./default/examples/charts/b-experiment-echarts-funnel-chart";
-import { GrainsCandlestickChart as chartExample16 } from "./default/examples/charts/b-grains-echarts-candlestick-chart";
-import { GrantsFunnelChart as chartExample17 } from "./default/examples/charts/b-grants-echarts-funnel-chart";
-import { GridBarChart as chartExample18 } from "./default/examples/charts/b-grid-echarts-bar-chart";
-import { HeadcountWaterfallChart as chartExample19 } from "./default/examples/charts/b-headcount-echarts-waterfall-chart";
-import { HiringSankeyChart as chartExample20 } from "./default/examples/charts/b-hiring-echarts-sankey-chart";
-import { IncomeSankeyChart as chartExample21 } from "./default/examples/charts/b-income-echarts-sankey-chart";
-import { InventoryTreemap as chartExample22 } from "./default/examples/charts/b-inventory-echarts-treemap";
-import { InvoicesBarList as chartExample23 } from "./default/examples/charts/b-invoices-echarts-bar-list";
-import { LatencyAreaChart as chartExample24 } from "./default/examples/charts/b-latency-echarts-area-chart";
-import { LatencyWaterfallChart as chartExample25 } from "./default/examples/charts/b-latency-echarts-waterfall-chart";
-import { ListenersBarList as chartExample26 } from "./default/examples/charts/b-listeners-echarts-bar-list";
-import { MarketMapScatterChart as chartExample27 } from "./default/examples/charts/b-market-map-echarts-scatter-chart";
-import { MarketSharePieChart as chartExample28 } from "./default/examples/charts/b-market-share-echarts-pie-chart";
-import { MaturityRadarChart as chartExample29 } from "./default/examples/charts/b-maturity-echarts-radar-chart";
-import { MedicationTracker as chartExample30 } from "./default/examples/charts/b-medication-echarts-tracker";
-import { MeetingHeatmap as chartExample31 } from "./default/examples/charts/b-meeting-echarts-heatmap";
-import { MetalsCandlestickChart as chartExample32 } from "./default/examples/charts/b-metals-echarts-candlestick-chart";
-import { MetricsSparkline as chartExample33 } from "./default/examples/charts/b-metrics-echarts-sparkline";
-import { MonospaceBarChart as chartExample34 } from "./default/examples/charts/b-monospace-echarts-bar-chart";
-import { NutritionRadialChart as chartExample35 } from "./default/examples/charts/b-nutrition-echarts-radial-chart";
-import { ObjectivesRadialChart as chartExample36 } from "./default/examples/charts/b-objectives-echarts-radial-chart";
-import { OncallContributionGraph as chartExample37 } from "./default/examples/charts/b-oncall-echarts-contribution-graph";
-import { PaycheckCategoryBar as chartExample38 } from "./default/examples/charts/b-paycheck-echarts-category-bar";
-import { PayoutsLineChart as chartExample39 } from "./default/examples/charts/b-payouts-echarts-line-chart";
-import { PayslipWaterfallChart as chartExample40 } from "./default/examples/charts/b-payslip-echarts-waterfall-chart";
-import { PeakBarChart as chartExample41 } from "./default/examples/charts/b-peak-echarts-bar-chart";
-import { PipelinesTracker as chartExample42 } from "./default/examples/charts/b-pipelines-echarts-tracker";
-import { PlanCategoryBar as chartExample43 } from "./default/examples/charts/b-plan-echarts-category-bar";
-import { PortfolioAreaChart as chartExample44 } from "./default/examples/charts/b-portfolio-echarts-area-chart";
-import { PortfolioTreemap as chartExample45 } from "./default/examples/charts/b-portfolio-echarts-treemap";
-import { PositionCandlestickChart as chartExample46 } from "./default/examples/charts/b-position-echarts-candlestick-chart";
-import { PriorityScatterChart as chartExample47 } from "./default/examples/charts/b-priority-echarts-scatter-chart";
-import { ProgressRingsPieChart as chartExample48 } from "./default/examples/charts/b-progress-rings-echarts-pie-chart";
-import { ReadingContributionGraph as chartExample49 } from "./default/examples/charts/b-reading-echarts-contribution-graph";
-import { RegionsHeatmap as chartExample50 } from "./default/examples/charts/b-regions-echarts-heatmap";
-import { ReleaseRadialChart as chartExample51 } from "./default/examples/charts/b-release-echarts-radial-chart";
-import { ReliabilityScorePieChart as chartExample52 } from "./default/examples/charts/b-reliability-score-echarts-pie-chart";
-import { RetentionScatterChart as chartExample53 } from "./default/examples/charts/b-retention-echarts-scatter-chart";
-import { RevenueMixPieChart as chartExample54 } from "./default/examples/charts/b-revenue-mix-echarts-pie-chart";
-import { RunwayComboChart as chartExample55 } from "./default/examples/charts/b-runway-echarts-combo-chart";
-import { ScoutingRadarChart as chartExample56 } from "./default/examples/charts/b-scouting-echarts-radar-chart";
-import { ServerGaugeChart as chartExample57 } from "./default/examples/charts/b-server-echarts-gauge-chart";
-import { ServicesSparkline as chartExample58 } from "./default/examples/charts/b-services-echarts-sparkline";
-import { ShipmentsLineChart as chartExample59 } from "./default/examples/charts/b-shipments-echarts-line-chart";
-import { StatusTracker as chartExample60 } from "./default/examples/charts/b-status-echarts-tracker";
-import { VendorsRadarChart as chartExample61 } from "./default/examples/charts/b-vendors-echarts-radar-chart";
-import { VersionsCategoryBar as chartExample62 } from "./default/examples/charts/b-versions-echarts-category-bar";
-import { WaitsBulletChart as chartExample63 } from "./default/examples/charts/b-waits-echarts-bullet-chart";
-import { ExampleAxisTitlesLineChart as chartExample64 } from "./default/examples/charts/ex-axis-titles-echarts-line-chart";
-import { ExampleBackgroundsPieChart as chartExample65 } from "./default/examples/charts/ex-backgrounds-echarts-pie-chart";
-import { ExampleGaugeChart as chartExample66 } from "./default/examples/charts/ex-bands-echarts-gauge-chart";
-import { BlocksHeatmap as chartExample67 } from "./default/examples/charts/ex-blocks-variant-echarts-heatmap";
-import { ExampleBrushAreaChart as chartExample68 } from "./default/examples/charts/ex-brush-echarts-area-chart";
-import { ExampleBrushComboChart as chartExample69 } from "./default/examples/charts/ex-brush-echarts-combo-chart";
-import { ExampleBrushRangeAreaChart as chartExample70 } from "./default/examples/charts/ex-brush-range-echarts-area-chart";
-import { BubbleScatterChart as chartExample71 } from "./default/examples/charts/ex-bubble-echarts-scatter-chart";
-import { ExampleAreaChart as chartExample72 } from "./default/examples/charts/ex-buffer-echarts-area-chart";
-import { ExampleBarChart as chartExample73 } from "./default/examples/charts/ex-buffer-echarts-bar-chart";
-import { ExampleLineChart as chartExample74 } from "./default/examples/charts/ex-buffer-echarts-line-chart";
-import { ExampleCardBulletChart as chartExample75 } from "./default/examples/charts/ex-card-echarts-bullet-chart";
-import { ExampleCardCandlestickChart as chartExample76 } from "./default/examples/charts/ex-card-echarts-candlestick-chart";
-import { ExampleCardGaugeChart as chartExample77 } from "./default/examples/charts/ex-card-echarts-gauge-chart";
-import { ExampleCardRadarChart as chartExample78 } from "./default/examples/charts/ex-card-echarts-radar-chart";
-import { ExampleCardRadialChart as chartExample79 } from "./default/examples/charts/ex-card-echarts-radial-chart";
-import { ExamplePieChart as chartExample80 } from "./default/examples/charts/ex-center-label-echarts-pie-chart";
-import { ExampleBarChart as chartExample81 } from "./default/examples/charts/ex-chart-config-default-echarts-bar-chart";
-import { ExampleBarChart as chartExample82 } from "./default/examples/charts/ex-chart-config-icons-echarts-bar-chart";
-import { ExampleChartGallery as chartExample83 } from "./default/examples/charts/ex-chart-gallery";
-import { ExampleCompactBulletChart as chartExample84 } from "./default/examples/charts/ex-compact-echarts-bullet-chart";
-import { ExampleAreaChart as chartExample85 } from "./default/examples/charts/ex-confidence-band-echarts-area-chart";
-import { ExampleComboChart as chartExample86 } from "./default/examples/charts/ex-confidence-band-echarts-combo-chart";
-import { ExampleLineChart as chartExample87 } from "./default/examples/charts/ex-confidence-band-echarts-line-chart";
-import { ExampleCurvesAreaChart as chartExample88 } from "./default/examples/charts/ex-curves-echarts-area-chart";
-import { ExampleCurvesLineChart as chartExample89 } from "./default/examples/charts/ex-curves-echarts-line-chart";
-import { ExampleSparklineCurves as chartExample90 } from "./default/examples/charts/ex-curves-echarts-sparkline";
-import { ExampleAreaChart as chartExample91 } from "./default/examples/charts/ex-data-gaps-echarts-area-chart";
-import { ExampleBarChart as chartExample92 } from "./default/examples/charts/ex-data-gaps-echarts-bar-chart";
-import { ExampleLineChart as chartExample93 } from "./default/examples/charts/ex-data-gaps-echarts-line-chart";
-import { ExampleAreaChart as chartExample94 } from "./default/examples/charts/ex-data-status-echarts-area-chart";
-import { ExampleBarChart as chartExample95 } from "./default/examples/charts/ex-data-status-echarts-bar-chart";
-import { ExampleHeatmap as chartExample96 } from "./default/examples/charts/ex-data-status-echarts-heatmap";
-import { ExampleLineChart as chartExample97 } from "./default/examples/charts/ex-data-status-echarts-line-chart";
-import { ExamplePieChart as chartExample98 } from "./default/examples/charts/ex-data-status-echarts-pie-chart";
-import { ExampleScatterChart as chartExample99 } from "./default/examples/charts/ex-data-status-echarts-scatter-chart";
-import { ExampleLineChart as chartExample100 } from "./default/examples/charts/ex-data-status-gaps-echarts-line-chart";
-import { DenseFieldHeatmap as chartExample101 } from "./default/examples/charts/ex-dense-field-echarts-heatmap";
-import { DotBorderLineChart as chartExample102 } from "./default/examples/charts/ex-dot-border-echarts-line-chart";
-import { DotColoredBorderLineChart as chartExample103 } from "./default/examples/charts/ex-dot-colored-border-echarts-line-chart";
-import { DotDefaultLineChart as chartExample104 } from "./default/examples/charts/ex-dot-default-echarts-line-chart";
-import { DotPingLineChart as chartExample105 } from "./default/examples/charts/ex-dot-ping-echarts-line-chart";
-import { ExampleDotVariantsLineChart as chartExample106 } from "./default/examples/charts/ex-dot-variants-echarts-line-chart";
-import { ExampleTreemap as chartExample107 } from "./default/examples/charts/ex-drill-down-echarts-treemap";
-import { ExampleAreaChart as chartExample108 } from "./default/examples/charts/ex-echarts-area-chart";
-import { ExampleBarChart as chartExample109 } from "./default/examples/charts/ex-echarts-bar-chart";
-import { ExampleBarList as chartExample110 } from "./default/examples/charts/ex-echarts-bar-list";
-import { ExampleBulletChart as chartExample111 } from "./default/examples/charts/ex-echarts-bullet-chart";
-import { ExampleCandlestickChart as chartExample112 } from "./default/examples/charts/ex-echarts-candlestick-chart";
-import { ExampleCategoryBar as chartExample113 } from "./default/examples/charts/ex-echarts-category-bar";
-import { ExampleComboChart as chartExample114 } from "./default/examples/charts/ex-echarts-combo-chart";
-import { ExampleContributionGraph as chartExample115 } from "./default/examples/charts/ex-echarts-contribution-graph";
-import { ExampleFunnelChart as chartExample116 } from "./default/examples/charts/ex-echarts-funnel-chart";
-import { ExampleGaugeChart as chartExample117 } from "./default/examples/charts/ex-echarts-gauge-chart";
-import { ExampleHeatmap as chartExample118 } from "./default/examples/charts/ex-echarts-heatmap";
-import { ExampleLineChart as chartExample119 } from "./default/examples/charts/ex-echarts-line-chart";
-import { ExamplePieChart as chartExample120 } from "./default/examples/charts/ex-echarts-pie-chart";
-import { ExampleRadarChart as chartExample121 } from "./default/examples/charts/ex-echarts-radar-chart";
-import { ExampleRadialChart as chartExample122 } from "./default/examples/charts/ex-echarts-radial-chart";
-import { ExampleSankeyChart as chartExample123 } from "./default/examples/charts/ex-echarts-sankey-chart";
-import { ExampleScatterChart as chartExample124 } from "./default/examples/charts/ex-echarts-scatter-chart";
-import { ExampleSparkline as chartExample125 } from "./default/examples/charts/ex-echarts-sparkline";
-import { ExampleTracker as chartExample126 } from "./default/examples/charts/ex-echarts-tracker";
-import { ExampleTreemap as chartExample127 } from "./default/examples/charts/ex-echarts-treemap";
-import { ExampleWaterfallChart as chartExample128 } from "./default/examples/charts/ex-echarts-waterfall-chart";
-import { ExampleEmptyGaugeChart as chartExample129 } from "./default/examples/charts/ex-empty-echarts-gauge-chart";
-import { ExampleFillsAreaChart as chartExample130 } from "./default/examples/charts/ex-fills-echarts-area-chart";
-import { ExampleFillsBarChart as chartExample131 } from "./default/examples/charts/ex-fills-echarts-bar-chart";
-import { CompletedTasksChart as chartExample132 } from "./default/examples/charts/ex-first-chart-echarts-bar-chart";
-import { ExampleTreemap as chartExample133 } from "./default/examples/charts/ex-flat-echarts-treemap";
-import { ExampleSparklineGaps as chartExample134 } from "./default/examples/charts/ex-gaps-echarts-sparkline";
-import { ExampleBarChart as chartExample135 } from "./default/examples/charts/ex-glowing-desktop-echarts-bar-chart";
-import { ExampleLineChart as chartExample136 } from "./default/examples/charts/ex-glowing-mobile-echarts-line-chart";
-import { ExampleAreaChart as chartExample137 } from "./default/examples/charts/ex-gradient-colors-echarts-area-chart";
-import { ExampleBarChart as chartExample138 } from "./default/examples/charts/ex-gradient-colors-echarts-bar-chart";
-import { ExampleLineChart as chartExample139 } from "./default/examples/charts/ex-gradient-colors-echarts-line-chart";
-import { ExamplePieChart as chartExample140 } from "./default/examples/charts/ex-gradient-colors-echarts-pie-chart";
-import { ExampleSankeyChart as chartExample141 } from "./default/examples/charts/ex-gradient-links-echarts-sankey-chart";
-import { ExampleAreaChart as chartExample142 } from "./default/examples/charts/ex-grainient-echarts-area-chart";
-import { ExampleAreaChart as chartExample143 } from "./default/examples/charts/ex-grainient-stacked-echarts-area-chart";
-import { ExampleRadarChart as chartExample144 } from "./default/examples/charts/ex-grid-circle-echarts-radar-chart";
-import { ExampleHighlightFunnelChart as chartExample145 } from "./default/examples/charts/ex-highlight-echarts-funnel-chart";
-import { ExampleHollowCandlestickChart as chartExample146 } from "./default/examples/charts/ex-hollow-echarts-candlestick-chart";
-import { ExampleBarChart as chartExample147 } from "./default/examples/charts/ex-horizontal-layout-echarts-bar-chart";
-import { ExampleFunnelChart as chartExample148 } from "./default/examples/charts/ex-horizontal-layout-echarts-funnel-chart";
-import { ExampleAreaChart as chartExample149 } from "./default/examples/charts/ex-hover-highlight-echarts-area-chart";
-import { ExampleBarChart as chartExample150 } from "./default/examples/charts/ex-hover-highlight-echarts-bar-chart";
-import { ExampleAreaChart as chartExample151 } from "./default/examples/charts/ex-hover-reveal-echarts-area-chart";
-import { ExampleLineChart as chartExample152 } from "./default/examples/charts/ex-hover-reveal-echarts-line-chart";
-import { ExamplePieChart as chartExample153 } from "./default/examples/charts/ex-labels-echarts-pie-chart";
-import { ExampleRadialChart as chartExample154 } from "./default/examples/charts/ex-labels-echarts-radial-chart";
-import { ExampleLabelsTreemap as chartExample155 } from "./default/examples/charts/ex-labels-echarts-treemap";
-import { ExampleLegendHeatmap as chartExample156 } from "./default/examples/charts/ex-legend-echarts-heatmap";
-import { ExampleLegendPositionLineChart as chartExample157 } from "./default/examples/charts/ex-legend-position-echarts-line-chart";
-import { ExampleLegendVariantsLineChart as chartExample158 } from "./default/examples/charts/ex-legend-variants-echarts-line-chart";
-import { ExampleRadarChart as chartExample159 } from "./default/examples/charts/ex-lines-echarts-radar-chart";
-import { ExampleBarListLinks as chartExample160 } from "./default/examples/charts/ex-links-echarts-bar-list";
-import { ExampleAreaChart as chartExample161 } from "./default/examples/charts/ex-loading-state-echarts-area-chart";
-import { ExampleBarChart as chartExample162 } from "./default/examples/charts/ex-loading-state-echarts-bar-chart";
-import { ExampleBarListLoading as chartExample163 } from "./default/examples/charts/ex-loading-state-echarts-bar-list";
-import { ExampleLoadingBulletChart as chartExample164 } from "./default/examples/charts/ex-loading-state-echarts-bullet-chart";
-import { ExampleLoadingCandlestickChart as chartExample165 } from "./default/examples/charts/ex-loading-state-echarts-candlestick-chart";
-import { ExampleCategoryBarLoading as chartExample166 } from "./default/examples/charts/ex-loading-state-echarts-category-bar";
-import { ExampleLoadingComboChart as chartExample167 } from "./default/examples/charts/ex-loading-state-echarts-combo-chart";
-import { LoadingContributionGraph as chartExample168 } from "./default/examples/charts/ex-loading-state-echarts-contribution-graph";
-import { ExampleFunnelChart as chartExample169 } from "./default/examples/charts/ex-loading-state-echarts-funnel-chart";
-import { ExampleGaugeChart as chartExample170 } from "./default/examples/charts/ex-loading-state-echarts-gauge-chart";
-import { LoadingHeatmap as chartExample171 } from "./default/examples/charts/ex-loading-state-echarts-heatmap";
-import { ExampleLineChart as chartExample172 } from "./default/examples/charts/ex-loading-state-echarts-line-chart";
-import { ExamplePieChart as chartExample173 } from "./default/examples/charts/ex-loading-state-echarts-pie-chart";
-import { ExampleRadarChart as chartExample174 } from "./default/examples/charts/ex-loading-state-echarts-radar-chart";
-import { ExampleRadialChart as chartExample175 } from "./default/examples/charts/ex-loading-state-echarts-radial-chart";
-import { LoadingSankeyChart as chartExample176 } from "./default/examples/charts/ex-loading-state-echarts-sankey-chart";
-import { LoadingScatterChart as chartExample177 } from "./default/examples/charts/ex-loading-state-echarts-scatter-chart";
-import { ExampleSparklineLoading as chartExample178 } from "./default/examples/charts/ex-loading-state-echarts-sparkline";
-import { ExampleTrackerLoading as chartExample179 } from "./default/examples/charts/ex-loading-state-echarts-tracker";
-import { LoadingTreemap as chartExample180 } from "./default/examples/charts/ex-loading-state-echarts-treemap";
-import { ExampleLoadingWaterfallChart as chartExample181 } from "./default/examples/charts/ex-loading-state-echarts-waterfall-chart";
-import { ExampleLocalizedContributionGraph as chartExample182 } from "./default/examples/charts/ex-localized-echarts-contribution-graph";
-import { ExampleCategoryBarMarker as chartExample183 } from "./default/examples/charts/ex-marker-echarts-category-bar";
-import { ExampleBarChart as chartExample184 } from "./default/examples/charts/ex-max-highlight-echarts-bar-chart";
-import { ExampleGaugeChart as chartExample185 } from "./default/examples/charts/ex-needle-echarts-gauge-chart";
-import { ExampleNegativeWaterfallChart as chartExample186 } from "./default/examples/charts/ex-negative-echarts-waterfall-chart";
-import { ExampleBarListOrder as chartExample187 } from "./default/examples/charts/ex-order-echarts-bar-list";
-import { ExamplePieChart as chartExample188 } from "./default/examples/charts/ex-outside-labels-echarts-pie-chart";
-import { ExampleAreaChart as chartExample189 } from "./default/examples/charts/ex-partial-period-echarts-area-chart";
-import { ExampleBarChart as chartExample190 } from "./default/examples/charts/ex-partial-period-echarts-bar-chart";
-import { ExampleComboChart as chartExample191 } from "./default/examples/charts/ex-partial-period-echarts-combo-chart";
-import { ExampleLineChart as chartExample192 } from "./default/examples/charts/ex-partial-period-echarts-line-chart";
-import { ExampleCategoryBarPercent as chartExample193 } from "./default/examples/charts/ex-percent-echarts-category-bar";
-import { ExamplePeriodComparisonAreaChart as chartExample194 } from "./default/examples/charts/ex-period-comparison-echarts-area-chart";
-import { ExamplePeriodComparisonBarChart as chartExample195 } from "./default/examples/charts/ex-period-comparison-echarts-bar-chart";
-import { ExamplePeriodComparisonLineChart as chartExample196 } from "./default/examples/charts/ex-period-comparison-echarts-line-chart";
-import { ExamplePointClickScatterChart as chartExample197 } from "./default/examples/charts/ex-point-click-echarts-scatter-chart";
-import { ExampleRadialChart as chartExample198 } from "./default/examples/charts/ex-progress-echarts-radial-chart";
-import { QuadrantScatterChart as chartExample199 } from "./default/examples/charts/ex-quadrant-echarts-scatter-chart";
-import { ExampleRangePresetsAreaChart as chartExample200 } from "./default/examples/charts/ex-range-presets-echarts-area-chart";
-import { ExampleSparklineReference as chartExample201 } from "./default/examples/charts/ex-reference-echarts-sparkline";
-import { ExampleReferenceLinesAreaChart as chartExample202 } from "./default/examples/charts/ex-reference-lines-echarts-area-chart";
-import { ExampleReferenceLinesBarChart as chartExample203 } from "./default/examples/charts/ex-reference-lines-echarts-bar-chart";
-import { ExampleReferenceLinesComboChart as chartExample204 } from "./default/examples/charts/ex-reference-lines-echarts-combo-chart";
-import { ExampleReferenceLinesLineChart as chartExample205 } from "./default/examples/charts/ex-reference-lines-echarts-line-chart";
-import { ExampleReferenceLinesScatterChart as chartExample206 } from "./default/examples/charts/ex-reference-lines-echarts-scatter-chart";
-import { ExampleReferenceLinesWaterfallChart as chartExample207 } from "./default/examples/charts/ex-reference-lines-echarts-waterfall-chart";
-import { ExampleAreaChart as chartExample208 } from "./default/examples/charts/ex-sample-size-echarts-area-chart";
-import { ExampleBarChart as chartExample209 } from "./default/examples/charts/ex-sample-size-echarts-bar-chart";
-import { ExampleComboChart as chartExample210 } from "./default/examples/charts/ex-sample-size-echarts-combo-chart";
-import { ExampleLineChart as chartExample211 } from "./default/examples/charts/ex-sample-size-echarts-line-chart";
-import { ExampleScatterChart as chartExample212 } from "./default/examples/charts/ex-sample-size-echarts-scatter-chart";
-import { ExampleSelectContributionGraph as chartExample213 } from "./default/examples/charts/ex-select-echarts-contribution-graph";
-import { ExampleSelectFunnelChart as chartExample214 } from "./default/examples/charts/ex-select-echarts-funnel-chart";
-import { ExampleTrackerSelect as chartExample215 } from "./default/examples/charts/ex-select-echarts-tracker";
-import { ExampleBarListSelectable as chartExample216 } from "./default/examples/charts/ex-selectable-echarts-bar-list";
-import { ExampleSelectedRadarChart as chartExample217 } from "./default/examples/charts/ex-selected-echarts-radar-chart";
-import { ExampleSelectionAreaChart as chartExample218 } from "./default/examples/charts/ex-selection-echarts-area-chart";
-import { ExampleSelectionBarChart as chartExample219 } from "./default/examples/charts/ex-selection-echarts-bar-chart";
-import { ExampleSelectionLineChart as chartExample220 } from "./default/examples/charts/ex-selection-echarts-line-chart";
-import { ExampleSelectionPieChart as chartExample221 } from "./default/examples/charts/ex-selection-echarts-pie-chart";
-import { ExampleTrackerServices as chartExample222 } from "./default/examples/charts/ex-services-echarts-tracker";
-import { ExampleShapesPieChart as chartExample223 } from "./default/examples/charts/ex-shapes-echarts-pie-chart";
-import { ExampleSingleRadialChart as chartExample224 } from "./default/examples/charts/ex-single-echarts-radial-chart";
-import { ExampleCategoryBarSize as chartExample225 } from "./default/examples/charts/ex-size-echarts-category-bar";
-import { ExampleTrackerSize as chartExample226 } from "./default/examples/charts/ex-size-echarts-tracker";
-import { ExampleRadialChart as chartExample227 } from "./default/examples/charts/ex-stacked-echarts-radial-chart";
-import { ExampleStackedComboChart as chartExample228 } from "./default/examples/charts/ex-stacked-type-echarts-combo-chart";
-import { ExampleStackingAreaChart as chartExample229 } from "./default/examples/charts/ex-stacking-echarts-area-chart";
-import { ExampleStackingBarChart as chartExample230 } from "./default/examples/charts/ex-stacking-echarts-bar-chart";
-import { ExampleStrokesAreaChart as chartExample231 } from "./default/examples/charts/ex-strokes-echarts-area-chart";
-import { ExampleStrokesLineChart as chartExample232 } from "./default/examples/charts/ex-strokes-echarts-line-chart";
-import { ExampleCategoryBarSurvey as chartExample233 } from "./default/examples/charts/ex-survey-echarts-category-bar";
-import { ExampleSymbolsScatterChart as chartExample234 } from "./default/examples/charts/ex-symbols-echarts-scatter-chart";
-import { ExampleSyncedCrosshairBarChart as chartExample235 } from "./default/examples/charts/ex-synced-crosshair-echarts-bar-chart";
-import { ExampleSyncedCrosshairComboChart as chartExample236 } from "./default/examples/charts/ex-synced-crosshair-echarts-combo-chart";
-import { ExampleSyncedCrosshairLineChart as chartExample237 } from "./default/examples/charts/ex-synced-crosshair-echarts-line-chart";
-import { ExampleTableSankeyChart as chartExample238 } from "./default/examples/charts/ex-table-echarts-sankey-chart";
-import { ExampleSparklineTable as chartExample239 } from "./default/examples/charts/ex-table-echarts-sparkline";
-import { ExampleTableTreemap as chartExample240 } from "./default/examples/charts/ex-table-echarts-treemap";
-import { ExampleTableWaterfallChart as chartExample241 } from "./default/examples/charts/ex-table-echarts-waterfall-chart";
-import { ExampleFunnelChart as chartExample242 } from "./default/examples/charts/ex-tapered-variant-echarts-funnel-chart";
-import { ExampleContributionGraph as chartExample243 } from "./default/examples/charts/ex-thresholds-echarts-contribution-graph";
-import { ExampleTooltipCornersBarChart as chartExample244 } from "./default/examples/charts/ex-tooltip-corners-echarts-bar-chart";
-import { ExampleTooltipPositionBarChart as chartExample245 } from "./default/examples/charts/ex-tooltip-position-echarts-bar-chart";
-import { ExampleTooltipSurfacesBarChart as chartExample246 } from "./default/examples/charts/ex-tooltip-surfaces-echarts-bar-chart";
-import { ExampleBarListTrack as chartExample247 } from "./default/examples/charts/ex-track-variant-echarts-bar-list";
-import { ExampleAreaChart as chartExample248 } from "./default/examples/charts/ex-truncated-axis-echarts-area-chart";
-import { ExampleBarChart as chartExample249 } from "./default/examples/charts/ex-truncated-axis-echarts-bar-chart";
-import { ExampleLineChart as chartExample250 } from "./default/examples/charts/ex-truncated-axis-echarts-line-chart";
-import { ExampleScatterChart as chartExample251 } from "./default/examples/charts/ex-truncated-axis-echarts-scatter-chart";
-import { ExampleTypesGaugeChart as chartExample252 } from "./default/examples/charts/ex-types-echarts-gauge-chart";
-import { ExampleUnitsBulletChart as chartExample253 } from "./default/examples/charts/ex-units-echarts-bullet-chart";
-import { ExampleValuesHeatmap as chartExample254 } from "./default/examples/charts/ex-values-echarts-heatmap";
-import { ExampleValuesWaterfallChart as chartExample255 } from "./default/examples/charts/ex-values-echarts-waterfall-chart";
-import { ExampleSparklineVariants as chartExample256 } from "./default/examples/charts/ex-variants-echarts-sparkline";
-import { ExampleVerticalSankeyChart as chartExample257 } from "./default/examples/charts/ex-vertical-echarts-sankey-chart";
-import { ExampleVolumeCandlestickChart as chartExample258 } from "./default/examples/charts/ex-volume-echarts-candlestick-chart";
-import { ExampleZoomCandlestickChart as chartExample259 } from "./default/examples/charts/ex-zoom-echarts-candlestick-chart";
-import { ExampleZoomLineChart as chartExample260 } from "./default/examples/charts/ex-zoom-echarts-line-chart";
-import { ExampleZoomScatterChart as chartExample261 } from "./default/examples/charts/ex-zoom-echarts-scatter-chart";
+import { AdoptionDumbbellChart as chartExample1 } from "./default/examples/charts/b-adoption-echarts-dumbbell-chart";
+import { AdoptionHeatmap as chartExample2 } from "./default/examples/charts/b-adoption-echarts-heatmap";
+import { AirGaugeChart as chartExample3 } from "./default/examples/charts/b-air-echarts-gauge-chart";
+import { AssetsSlopeChart as chartExample4 } from "./default/examples/charts/b-assets-echarts-slope-chart";
+import { AudienceAreaChart as chartExample5 } from "./default/examples/charts/b-audience-echarts-area-chart";
+import { BenchmarkAreaChart as chartExample6 } from "./default/examples/charts/b-benchmark-echarts-area-chart";
+import { BirdsContributionGraph as chartExample7 } from "./default/examples/charts/b-birds-echarts-contribution-graph";
+import { BranchesSparkline as chartExample8 } from "./default/examples/charts/b-branches-echarts-sparkline";
+import { BudgetsBulletChart as chartExample9 } from "./default/examples/charts/b-budgets-echarts-bullet-chart";
+import { ChargingGaugeChart as chartExample10 } from "./default/examples/charts/b-charging-echarts-gauge-chart";
+import { CheckoutFunnelChart as chartExample11 } from "./default/examples/charts/b-checkout-echarts-funnel-chart";
+import { ClimateRangeBarChart as chartExample12 } from "./default/examples/charts/b-climate-echarts-range-bar-chart";
+import { CohortHeatmap as chartExample13 } from "./default/examples/charts/b-cohort-echarts-heatmap";
+import { CommuteViolinPlot as chartExample14 } from "./default/examples/charts/b-commute-echarts-violin-plot";
+import { CoursesSlopeChart as chartExample15 } from "./default/examples/charts/b-courses-echarts-slope-chart";
+import { CoverageChoroplethMap as chartExample16 } from "./default/examples/charts/b-coverage-echarts-choropleth-map";
+import { DeliveryComboChart as chartExample17 } from "./default/examples/charts/b-delivery-echarts-combo-chart";
+import { DiskTreemap as chartExample18 } from "./default/examples/charts/b-disk-echarts-treemap";
+import { DropOffFunnelChart as chartExample19 } from "./default/examples/charts/b-drop-off-echarts-funnel-chart";
+import { EditorialGanttChart as chartExample20 } from "./default/examples/charts/b-editorial-echarts-gantt-chart";
+import { EnergySankeyChart as chartExample21 } from "./default/examples/charts/b-energy-echarts-sankey-chart";
+import { EnrollmentChoroplethMap as chartExample22 } from "./default/examples/charts/b-enrollment-echarts-choropleth-map";
+import { EquipmentBulletChart as chartExample23 } from "./default/examples/charts/b-equipment-echarts-bullet-chart";
+import { ErrorsBarList as chartExample24 } from "./default/examples/charts/b-errors-echarts-bar-list";
+import { ExpensesSunburstChart as chartExample25 } from "./default/examples/charts/b-expenses-echarts-sunburst-chart";
+import { ExperimentFunnelChart as chartExample26 } from "./default/examples/charts/b-experiment-echarts-funnel-chart";
+import { FramesViolinPlot as chartExample27 } from "./default/examples/charts/b-frames-echarts-violin-plot";
+import { GrainsCandlestickChart as chartExample28 } from "./default/examples/charts/b-grains-echarts-candlestick-chart";
+import { GrantsFunnelChart as chartExample29 } from "./default/examples/charts/b-grants-echarts-funnel-chart";
+import { GridBarChart as chartExample30 } from "./default/examples/charts/b-grid-echarts-bar-chart";
+import { HandoffsNetworkGraph as chartExample31 } from "./default/examples/charts/b-handoffs-echarts-network-graph";
+import { HeadcountWaterfallChart as chartExample32 } from "./default/examples/charts/b-headcount-echarts-waterfall-chart";
+import { HiringSankeyChart as chartExample33 } from "./default/examples/charts/b-hiring-echarts-sankey-chart";
+import { IncomeSankeyChart as chartExample34 } from "./default/examples/charts/b-income-echarts-sankey-chart";
+import { InventoryTreemap as chartExample35 } from "./default/examples/charts/b-inventory-echarts-treemap";
+import { InvoicesBarList as chartExample36 } from "./default/examples/charts/b-invoices-echarts-bar-list";
+import { IssuesWaffleChart as chartExample37 } from "./default/examples/charts/b-issues-echarts-waffle-chart";
+import { LatencyAreaChart as chartExample38 } from "./default/examples/charts/b-latency-echarts-area-chart";
+import { LatencyHistogram as chartExample39 } from "./default/examples/charts/b-latency-echarts-histogram";
+import { LatencyWaterfallChart as chartExample40 } from "./default/examples/charts/b-latency-echarts-waterfall-chart";
+import { LibrarySunburstChart as chartExample41 } from "./default/examples/charts/b-library-echarts-sunburst-chart";
+import { ListenersBarList as chartExample42 } from "./default/examples/charts/b-listeners-echarts-bar-list";
+import { ListensHistogram as chartExample43 } from "./default/examples/charts/b-listens-echarts-histogram";
+import { MarketMapScatterChart as chartExample44 } from "./default/examples/charts/b-market-map-echarts-scatter-chart";
+import { MarketSharePieChart as chartExample45 } from "./default/examples/charts/b-market-share-echarts-pie-chart";
+import { MaturityRadarChart as chartExample46 } from "./default/examples/charts/b-maturity-echarts-radar-chart";
+import { MedicationTracker as chartExample47 } from "./default/examples/charts/b-medication-echarts-tracker";
+import { MeetingHeatmap as chartExample48 } from "./default/examples/charts/b-meeting-echarts-heatmap";
+import { MetalsCandlestickChart as chartExample49 } from "./default/examples/charts/b-metals-echarts-candlestick-chart";
+import { MetricsSparkline as chartExample50 } from "./default/examples/charts/b-metrics-echarts-sparkline";
+import { MonospaceBarChart as chartExample51 } from "./default/examples/charts/b-monospace-echarts-bar-chart";
+import { MultiplesLineChart as chartExample52 } from "./default/examples/charts/b-multiples-echarts-line-chart";
+import { NutritionRadialChart as chartExample53 } from "./default/examples/charts/b-nutrition-echarts-radial-chart";
+import { ObjectivesRadialChart as chartExample54 } from "./default/examples/charts/b-objectives-echarts-radial-chart";
+import { OncallContributionGraph as chartExample55 } from "./default/examples/charts/b-oncall-echarts-contribution-graph";
+import { ParetoComboChart as chartExample56 } from "./default/examples/charts/b-pareto-echarts-combo-chart";
+import { PaycheckCategoryBar as chartExample57 } from "./default/examples/charts/b-paycheck-echarts-category-bar";
+import { PayoutsLineChart as chartExample58 } from "./default/examples/charts/b-payouts-echarts-line-chart";
+import { PayslipWaterfallChart as chartExample59 } from "./default/examples/charts/b-payslip-echarts-waterfall-chart";
+import { PeakBarChart as chartExample60 } from "./default/examples/charts/b-peak-echarts-bar-chart";
+import { PipelineNetworkGraph as chartExample61 } from "./default/examples/charts/b-pipeline-echarts-network-graph";
+import { PipelinesTracker as chartExample62 } from "./default/examples/charts/b-pipelines-echarts-tracker";
+import { PlanCategoryBar as chartExample63 } from "./default/examples/charts/b-plan-echarts-category-bar";
+import { PodcastBumpChart as chartExample64 } from "./default/examples/charts/b-podcast-echarts-bump-chart";
+import { PopulationBarChart as chartExample65 } from "./default/examples/charts/b-population-echarts-bar-chart";
+import { PortfolioAreaChart as chartExample66 } from "./default/examples/charts/b-portfolio-echarts-area-chart";
+import { PortfolioTreemap as chartExample67 } from "./default/examples/charts/b-portfolio-echarts-treemap";
+import { PositionCandlestickChart as chartExample68 } from "./default/examples/charts/b-position-echarts-candlestick-chart";
+import { PriorityScatterChart as chartExample69 } from "./default/examples/charts/b-priority-echarts-scatter-chart";
+import { ProgressRingsPieChart as chartExample70 } from "./default/examples/charts/b-progress-rings-echarts-pie-chart";
+import { PunctualityDumbbellChart as chartExample71 } from "./default/examples/charts/b-punctuality-echarts-dumbbell-chart";
+import { ReadingContributionGraph as chartExample72 } from "./default/examples/charts/b-reading-echarts-contribution-graph";
+import { ReadingViolinPlot as chartExample73 } from "./default/examples/charts/b-reading-echarts-violin-plot";
+import { RegionsHeatmap as chartExample74 } from "./default/examples/charts/b-regions-echarts-heatmap";
+import { ReleaseRadialChart as chartExample75 } from "./default/examples/charts/b-release-echarts-radial-chart";
+import { ReleaseWaffleChart as chartExample76 } from "./default/examples/charts/b-release-echarts-waffle-chart";
+import { ReliabilityScorePieChart as chartExample77 } from "./default/examples/charts/b-reliability-score-echarts-pie-chart";
+import { RentDumbbellChart as chartExample78 } from "./default/examples/charts/b-rent-echarts-dumbbell-chart";
+import { ReservationsWaffleChart as chartExample79 } from "./default/examples/charts/b-reservations-echarts-waffle-chart";
+import { ResidencyGanttChart as chartExample80 } from "./default/examples/charts/b-residency-echarts-gantt-chart";
+import { RetailSlopeChart as chartExample81 } from "./default/examples/charts/b-retail-echarts-slope-chart";
+import { RetentionScatterChart as chartExample82 } from "./default/examples/charts/b-retention-echarts-scatter-chart";
+import { ReturnsBoxPlot as chartExample83 } from "./default/examples/charts/b-returns-echarts-box-plot";
+import { ReturnsChoroplethMap as chartExample84 } from "./default/examples/charts/b-returns-echarts-choropleth-map";
+import { RevenueMixPieChart as chartExample85 } from "./default/examples/charts/b-revenue-mix-echarts-pie-chart";
+import { RoadmapGanttChart as chartExample86 } from "./default/examples/charts/b-roadmap-echarts-gantt-chart";
+import { RoomsRangeBarChart as chartExample87 } from "./default/examples/charts/b-rooms-echarts-range-bar-chart";
+import { RunnersBoxPlot as chartExample88 } from "./default/examples/charts/b-runners-echarts-box-plot";
+import { RunwayComboChart as chartExample89 } from "./default/examples/charts/b-runway-echarts-combo-chart";
+import { ScoutingRadarChart as chartExample90 } from "./default/examples/charts/b-scouting-echarts-radar-chart";
+import { SeasonBumpChart as chartExample91 } from "./default/examples/charts/b-season-echarts-bump-chart";
+import { ServerGaugeChart as chartExample92 } from "./default/examples/charts/b-server-echarts-gauge-chart";
+import { ServicesSparkline as chartExample93 } from "./default/examples/charts/b-services-echarts-sparkline";
+import { ShiftsRangeBarChart as chartExample94 } from "./default/examples/charts/b-shifts-echarts-range-bar-chart";
+import { ShipmentsLineChart as chartExample95 } from "./default/examples/charts/b-shipments-echarts-line-chart";
+import { StatusTracker as chartExample96 } from "./default/examples/charts/b-status-echarts-tracker";
+import { StorageSunburstChart as chartExample97 } from "./default/examples/charts/b-storage-echarts-sunburst-chart";
+import { SupportBoxPlot as chartExample98 } from "./default/examples/charts/b-support-echarts-box-plot";
+import { TargetComboChart as chartExample99 } from "./default/examples/charts/b-target-echarts-combo-chart";
+import { TrafficBumpChart as chartExample100 } from "./default/examples/charts/b-traffic-echarts-bump-chart";
+import { TransitNetworkGraph as chartExample101 } from "./default/examples/charts/b-transit-echarts-network-graph";
+import { UptimeTracker as chartExample102 } from "./default/examples/charts/b-uptime-echarts-tracker";
+import { VendorsRadarChart as chartExample103 } from "./default/examples/charts/b-vendors-echarts-radar-chart";
+import { VersionsCategoryBar as chartExample104 } from "./default/examples/charts/b-versions-echarts-category-bar";
+import { VolumeCandlestickChart as chartExample105 } from "./default/examples/charts/b-volume-echarts-candlestick-chart";
+import { WaitsBulletChart as chartExample106 } from "./default/examples/charts/b-waits-echarts-bullet-chart";
+import { WeightsHistogram as chartExample107 } from "./default/examples/charts/b-weights-echarts-histogram";
+import { ExampleAxisTitlesLineChart as chartExample108 } from "./default/examples/charts/ex-axis-titles-echarts-line-chart";
+import { ExampleBackgroundsPieChart as chartExample109 } from "./default/examples/charts/ex-backgrounds-echarts-pie-chart";
+import { ExampleGaugeChart as chartExample110 } from "./default/examples/charts/ex-bands-echarts-gauge-chart";
+import { BandwidthViolinPlot as chartExample111 } from "./default/examples/charts/ex-bandwidth-echarts-violin-plot";
+import { BinsHistogram as chartExample112 } from "./default/examples/charts/ex-bins-echarts-histogram";
+import { BlocksHeatmap as chartExample113 } from "./default/examples/charts/ex-blocks-variant-echarts-heatmap";
+import { ExampleBrushAreaChart as chartExample114 } from "./default/examples/charts/ex-brush-echarts-area-chart";
+import { ExampleBrushComboChart as chartExample115 } from "./default/examples/charts/ex-brush-echarts-combo-chart";
+import { ExampleBrushRangeAreaChart as chartExample116 } from "./default/examples/charts/ex-brush-range-echarts-area-chart";
+import { BubbleScatterChart as chartExample117 } from "./default/examples/charts/ex-bubble-echarts-scatter-chart";
+import { ExampleAreaChart as chartExample118 } from "./default/examples/charts/ex-buffer-echarts-area-chart";
+import { ExampleBarChart as chartExample119 } from "./default/examples/charts/ex-buffer-echarts-bar-chart";
+import { ExampleLineChart as chartExample120 } from "./default/examples/charts/ex-buffer-echarts-line-chart";
+import { ExampleCardBulletChart as chartExample121 } from "./default/examples/charts/ex-card-echarts-bullet-chart";
+import { ExampleCardCandlestickChart as chartExample122 } from "./default/examples/charts/ex-card-echarts-candlestick-chart";
+import { ExampleCardGaugeChart as chartExample123 } from "./default/examples/charts/ex-card-echarts-gauge-chart";
+import { ExampleCardRadarChart as chartExample124 } from "./default/examples/charts/ex-card-echarts-radar-chart";
+import { ExampleCardRadialChart as chartExample125 } from "./default/examples/charts/ex-card-echarts-radial-chart";
+import { ExamplePieChart as chartExample126 } from "./default/examples/charts/ex-center-label-echarts-pie-chart";
+import { ChangeChoroplethMap as chartExample127 } from "./default/examples/charts/ex-change-echarts-choropleth-map";
+import { ExampleBarChart as chartExample128 } from "./default/examples/charts/ex-chart-config-default-echarts-bar-chart";
+import { ExampleBarChart as chartExample129 } from "./default/examples/charts/ex-chart-config-icons-echarts-bar-chart";
+import { ExampleChartGallery as chartExample130 } from "./default/examples/charts/ex-chart-gallery";
+import { CircleNetworkGraph as chartExample131 } from "./default/examples/charts/ex-circle-echarts-network-graph";
+import { CirclesWaffleChart as chartExample132 } from "./default/examples/charts/ex-circles-echarts-waffle-chart";
+import { ExampleCompactBulletChart as chartExample133 } from "./default/examples/charts/ex-compact-echarts-bullet-chart";
+import { CompactGanttChart as chartExample134 } from "./default/examples/charts/ex-compact-echarts-gantt-chart";
+import { CompactViolinPlot as chartExample135 } from "./default/examples/charts/ex-compact-echarts-violin-plot";
+import { CompactWaffleChart as chartExample136 } from "./default/examples/charts/ex-compact-echarts-waffle-chart";
+import { ExampleAreaChart as chartExample137 } from "./default/examples/charts/ex-confidence-band-echarts-area-chart";
+import { ExampleComboChart as chartExample138 } from "./default/examples/charts/ex-confidence-band-echarts-combo-chart";
+import { ExampleLineChart as chartExample139 } from "./default/examples/charts/ex-confidence-band-echarts-line-chart";
+import { ConnectedDumbbellChart as chartExample140 } from "./default/examples/charts/ex-connected-echarts-dumbbell-chart";
+import { ExampleCurvesAreaChart as chartExample141 } from "./default/examples/charts/ex-curves-echarts-area-chart";
+import { ExampleCurvesLineChart as chartExample142 } from "./default/examples/charts/ex-curves-echarts-line-chart";
+import { ExampleSparklineCurves as chartExample143 } from "./default/examples/charts/ex-curves-echarts-sparkline";
+import { DashedBumpChart as chartExample144 } from "./default/examples/charts/ex-dashed-echarts-bump-chart";
+import { ExampleAreaChart as chartExample145 } from "./default/examples/charts/ex-data-gaps-echarts-area-chart";
+import { ExampleBarChart as chartExample146 } from "./default/examples/charts/ex-data-gaps-echarts-bar-chart";
+import { ExampleLineChart as chartExample147 } from "./default/examples/charts/ex-data-gaps-echarts-line-chart";
+import { ExampleAreaChart as chartExample148 } from "./default/examples/charts/ex-data-status-echarts-area-chart";
+import { ExampleBarChart as chartExample149 } from "./default/examples/charts/ex-data-status-echarts-bar-chart";
+import { ExampleHeatmap as chartExample150 } from "./default/examples/charts/ex-data-status-echarts-heatmap";
+import { ExampleLineChart as chartExample151 } from "./default/examples/charts/ex-data-status-echarts-line-chart";
+import { ExamplePieChart as chartExample152 } from "./default/examples/charts/ex-data-status-echarts-pie-chart";
+import { ExampleScatterChart as chartExample153 } from "./default/examples/charts/ex-data-status-echarts-scatter-chart";
+import { ExampleLineChart as chartExample154 } from "./default/examples/charts/ex-data-status-gaps-echarts-line-chart";
+import { DenseFieldHeatmap as chartExample155 } from "./default/examples/charts/ex-dense-field-echarts-heatmap";
+import { DependenciesGanttChart as chartExample156 } from "./default/examples/charts/ex-dependencies-echarts-gantt-chart";
+import { DirectedNetworkGraph as chartExample157 } from "./default/examples/charts/ex-directed-echarts-network-graph";
+import { DirectionSlopeChart as chartExample158 } from "./default/examples/charts/ex-direction-echarts-slope-chart";
+import { DistrictsChoroplethMap as chartExample159 } from "./default/examples/charts/ex-districts-echarts-choropleth-map";
+import { DotBorderLineChart as chartExample160 } from "./default/examples/charts/ex-dot-border-echarts-line-chart";
+import { DotColoredBorderLineChart as chartExample161 } from "./default/examples/charts/ex-dot-colored-border-echarts-line-chart";
+import { DotDefaultLineChart as chartExample162 } from "./default/examples/charts/ex-dot-default-echarts-line-chart";
+import { DotPingLineChart as chartExample163 } from "./default/examples/charts/ex-dot-ping-echarts-line-chart";
+import { ExampleDotVariantsLineChart as chartExample164 } from "./default/examples/charts/ex-dot-variants-echarts-line-chart";
+import { ExampleTreemap as chartExample165 } from "./default/examples/charts/ex-drill-down-echarts-treemap";
+import { ExampleAreaChart as chartExample166 } from "./default/examples/charts/ex-echarts-area-chart";
+import { ExampleBarChart as chartExample167 } from "./default/examples/charts/ex-echarts-bar-chart";
+import { ExampleBarList as chartExample168 } from "./default/examples/charts/ex-echarts-bar-list";
+import { ExampleBoxPlot as chartExample169 } from "./default/examples/charts/ex-echarts-box-plot";
+import { ExampleBulletChart as chartExample170 } from "./default/examples/charts/ex-echarts-bullet-chart";
+import { ExampleBumpChart as chartExample171 } from "./default/examples/charts/ex-echarts-bump-chart";
+import { ExampleCandlestickChart as chartExample172 } from "./default/examples/charts/ex-echarts-candlestick-chart";
+import { ExampleCategoryBar as chartExample173 } from "./default/examples/charts/ex-echarts-category-bar";
+import { ExampleChoroplethMap as chartExample174 } from "./default/examples/charts/ex-echarts-choropleth-map";
+import { ExampleComboChart as chartExample175 } from "./default/examples/charts/ex-echarts-combo-chart";
+import { ExampleContributionGraph as chartExample176 } from "./default/examples/charts/ex-echarts-contribution-graph";
+import { ExampleDumbbellChart as chartExample177 } from "./default/examples/charts/ex-echarts-dumbbell-chart";
+import { ExampleFunnelChart as chartExample178 } from "./default/examples/charts/ex-echarts-funnel-chart";
+import { ExampleGanttChart as chartExample179 } from "./default/examples/charts/ex-echarts-gantt-chart";
+import { ExampleGaugeChart as chartExample180 } from "./default/examples/charts/ex-echarts-gauge-chart";
+import { ExampleHeatmap as chartExample181 } from "./default/examples/charts/ex-echarts-heatmap";
+import { ExampleHistogram as chartExample182 } from "./default/examples/charts/ex-echarts-histogram";
+import { ExampleLineChart as chartExample183 } from "./default/examples/charts/ex-echarts-line-chart";
+import { ExampleNetworkGraph as chartExample184 } from "./default/examples/charts/ex-echarts-network-graph";
+import { ExamplePieChart as chartExample185 } from "./default/examples/charts/ex-echarts-pie-chart";
+import { ExampleRadarChart as chartExample186 } from "./default/examples/charts/ex-echarts-radar-chart";
+import { ExampleRadialChart as chartExample187 } from "./default/examples/charts/ex-echarts-radial-chart";
+import { ExampleRangeBarChart as chartExample188 } from "./default/examples/charts/ex-echarts-range-bar-chart";
+import { ExampleSankeyChart as chartExample189 } from "./default/examples/charts/ex-echarts-sankey-chart";
+import { ExampleScatterChart as chartExample190 } from "./default/examples/charts/ex-echarts-scatter-chart";
+import { ExampleSlopeChart as chartExample191 } from "./default/examples/charts/ex-echarts-slope-chart";
+import { ExampleSparkline as chartExample192 } from "./default/examples/charts/ex-echarts-sparkline";
+import { ExampleSunburstChart as chartExample193 } from "./default/examples/charts/ex-echarts-sunburst-chart";
+import { ExampleTracker as chartExample194 } from "./default/examples/charts/ex-echarts-tracker";
+import { ExampleTreemap as chartExample195 } from "./default/examples/charts/ex-echarts-treemap";
+import { ExampleViolinPlot as chartExample196 } from "./default/examples/charts/ex-echarts-violin-plot";
+import { ExampleWaffleChart as chartExample197 } from "./default/examples/charts/ex-echarts-waffle-chart";
+import { ExampleWaterfallChart as chartExample198 } from "./default/examples/charts/ex-echarts-waterfall-chart";
+import { ExampleEmptyGaugeChart as chartExample199 } from "./default/examples/charts/ex-empty-echarts-gauge-chart";
+import { ExampleFillsAreaChart as chartExample200 } from "./default/examples/charts/ex-fills-echarts-area-chart";
+import { ExampleFillsBarChart as chartExample201 } from "./default/examples/charts/ex-fills-echarts-bar-chart";
+import { CompletedTasksChart as chartExample202 } from "./default/examples/charts/ex-first-chart-echarts-bar-chart";
+import { FixedBoxPlot as chartExample203 } from "./default/examples/charts/ex-fixed-echarts-box-plot";
+import { FixedDumbbellChart as chartExample204 } from "./default/examples/charts/ex-fixed-echarts-dumbbell-chart";
+import { ExampleTreemap as chartExample205 } from "./default/examples/charts/ex-flat-echarts-treemap";
+import { ForceNetworkGraph as chartExample206 } from "./default/examples/charts/ex-force-echarts-network-graph";
+import { GapsBumpChart as chartExample207 } from "./default/examples/charts/ex-gaps-echarts-bump-chart";
+import { ExampleSparklineGaps as chartExample208 } from "./default/examples/charts/ex-gaps-echarts-sparkline";
+import { ExampleBarChart as chartExample209 } from "./default/examples/charts/ex-glowing-desktop-echarts-bar-chart";
+import { ExampleLineChart as chartExample210 } from "./default/examples/charts/ex-glowing-mobile-echarts-line-chart";
+import { ExampleAreaChart as chartExample211 } from "./default/examples/charts/ex-gradient-colors-echarts-area-chart";
+import { ExampleBarChart as chartExample212 } from "./default/examples/charts/ex-gradient-colors-echarts-bar-chart";
+import { ExampleLineChart as chartExample213 } from "./default/examples/charts/ex-gradient-colors-echarts-line-chart";
+import { ExamplePieChart as chartExample214 } from "./default/examples/charts/ex-gradient-colors-echarts-pie-chart";
+import { ExampleSankeyChart as chartExample215 } from "./default/examples/charts/ex-gradient-links-echarts-sankey-chart";
+import { ExampleAreaChart as chartExample216 } from "./default/examples/charts/ex-grainient-echarts-area-chart";
+import { ExampleAreaChart as chartExample217 } from "./default/examples/charts/ex-grainient-stacked-echarts-area-chart";
+import { ExampleRadarChart as chartExample218 } from "./default/examples/charts/ex-grid-circle-echarts-radar-chart";
+import { GroupsRangeBarChart as chartExample219 } from "./default/examples/charts/ex-groups-echarts-range-bar-chart";
+import { HighlightBumpChart as chartExample220 } from "./default/examples/charts/ex-highlight-echarts-bump-chart";
+import { ExampleHighlightFunnelChart as chartExample221 } from "./default/examples/charts/ex-highlight-echarts-funnel-chart";
+import { ExampleHollowCandlestickChart as chartExample222 } from "./default/examples/charts/ex-hollow-echarts-candlestick-chart";
+import { HollowDumbbellChart as chartExample223 } from "./default/examples/charts/ex-hollow-echarts-dumbbell-chart";
+import { ExampleBarChart as chartExample224 } from "./default/examples/charts/ex-horizontal-layout-echarts-bar-chart";
+import { ExampleFunnelChart as chartExample225 } from "./default/examples/charts/ex-horizontal-layout-echarts-funnel-chart";
+import { ExampleAreaChart as chartExample226 } from "./default/examples/charts/ex-hover-highlight-echarts-area-chart";
+import { ExampleBarChart as chartExample227 } from "./default/examples/charts/ex-hover-highlight-echarts-bar-chart";
+import { ExampleAreaChart as chartExample228 } from "./default/examples/charts/ex-hover-reveal-echarts-area-chart";
+import { ExampleLineChart as chartExample229 } from "./default/examples/charts/ex-hover-reveal-echarts-line-chart";
+import { ExamplePieChart as chartExample230 } from "./default/examples/charts/ex-labels-echarts-pie-chart";
+import { ExampleRadialChart as chartExample231 } from "./default/examples/charts/ex-labels-echarts-radial-chart";
+import { LabelsSlopeChart as chartExample232 } from "./default/examples/charts/ex-labels-echarts-slope-chart";
+import { LabelsSunburstChart as chartExample233 } from "./default/examples/charts/ex-labels-echarts-sunburst-chart";
+import { ExampleLabelsTreemap as chartExample234 } from "./default/examples/charts/ex-labels-echarts-treemap";
+import { ExampleLegendHeatmap as chartExample235 } from "./default/examples/charts/ex-legend-echarts-heatmap";
+import { ExampleLegendPositionLineChart as chartExample236 } from "./default/examples/charts/ex-legend-position-echarts-line-chart";
+import { ExampleLegendVariantsLineChart as chartExample237 } from "./default/examples/charts/ex-legend-variants-echarts-line-chart";
+import { ExampleRadarChart as chartExample238 } from "./default/examples/charts/ex-lines-echarts-radar-chart";
+import { ExampleBarListLinks as chartExample239 } from "./default/examples/charts/ex-links-echarts-bar-list";
+import { ExampleAreaChart as chartExample240 } from "./default/examples/charts/ex-loading-state-echarts-area-chart";
+import { ExampleBarChart as chartExample241 } from "./default/examples/charts/ex-loading-state-echarts-bar-chart";
+import { ExampleBarListLoading as chartExample242 } from "./default/examples/charts/ex-loading-state-echarts-bar-list";
+import { LoadingStateBoxPlot as chartExample243 } from "./default/examples/charts/ex-loading-state-echarts-box-plot";
+import { ExampleLoadingBulletChart as chartExample244 } from "./default/examples/charts/ex-loading-state-echarts-bullet-chart";
+import { LoadingStateBumpChart as chartExample245 } from "./default/examples/charts/ex-loading-state-echarts-bump-chart";
+import { ExampleLoadingCandlestickChart as chartExample246 } from "./default/examples/charts/ex-loading-state-echarts-candlestick-chart";
+import { ExampleCategoryBarLoading as chartExample247 } from "./default/examples/charts/ex-loading-state-echarts-category-bar";
+import { LoadingStateChoroplethMap as chartExample248 } from "./default/examples/charts/ex-loading-state-echarts-choropleth-map";
+import { ExampleLoadingComboChart as chartExample249 } from "./default/examples/charts/ex-loading-state-echarts-combo-chart";
+import { LoadingContributionGraph as chartExample250 } from "./default/examples/charts/ex-loading-state-echarts-contribution-graph";
+import { LoadingStateDumbbellChart as chartExample251 } from "./default/examples/charts/ex-loading-state-echarts-dumbbell-chart";
+import { ExampleFunnelChart as chartExample252 } from "./default/examples/charts/ex-loading-state-echarts-funnel-chart";
+import { LoadingStateGanttChart as chartExample253 } from "./default/examples/charts/ex-loading-state-echarts-gantt-chart";
+import { ExampleGaugeChart as chartExample254 } from "./default/examples/charts/ex-loading-state-echarts-gauge-chart";
+import { LoadingHeatmap as chartExample255 } from "./default/examples/charts/ex-loading-state-echarts-heatmap";
+import { LoadingStateHistogram as chartExample256 } from "./default/examples/charts/ex-loading-state-echarts-histogram";
+import { ExampleLineChart as chartExample257 } from "./default/examples/charts/ex-loading-state-echarts-line-chart";
+import { LoadingStateNetworkGraph as chartExample258 } from "./default/examples/charts/ex-loading-state-echarts-network-graph";
+import { ExamplePieChart as chartExample259 } from "./default/examples/charts/ex-loading-state-echarts-pie-chart";
+import { ExampleRadarChart as chartExample260 } from "./default/examples/charts/ex-loading-state-echarts-radar-chart";
+import { ExampleRadialChart as chartExample261 } from "./default/examples/charts/ex-loading-state-echarts-radial-chart";
+import { LoadingStateRangeBarChart as chartExample262 } from "./default/examples/charts/ex-loading-state-echarts-range-bar-chart";
+import { LoadingSankeyChart as chartExample263 } from "./default/examples/charts/ex-loading-state-echarts-sankey-chart";
+import { LoadingScatterChart as chartExample264 } from "./default/examples/charts/ex-loading-state-echarts-scatter-chart";
+import { LoadingStateSlopeChart as chartExample265 } from "./default/examples/charts/ex-loading-state-echarts-slope-chart";
+import { ExampleSparklineLoading as chartExample266 } from "./default/examples/charts/ex-loading-state-echarts-sparkline";
+import { LoadingStateSunburstChart as chartExample267 } from "./default/examples/charts/ex-loading-state-echarts-sunburst-chart";
+import { ExampleTrackerLoading as chartExample268 } from "./default/examples/charts/ex-loading-state-echarts-tracker";
+import { LoadingTreemap as chartExample269 } from "./default/examples/charts/ex-loading-state-echarts-treemap";
+import { LoadingStateViolinPlot as chartExample270 } from "./default/examples/charts/ex-loading-state-echarts-violin-plot";
+import { LoadingStateWaffleChart as chartExample271 } from "./default/examples/charts/ex-loading-state-echarts-waffle-chart";
+import { ExampleLoadingWaterfallChart as chartExample272 } from "./default/examples/charts/ex-loading-state-echarts-waterfall-chart";
+import { ExampleLocalizedContributionGraph as chartExample273 } from "./default/examples/charts/ex-localized-echarts-contribution-graph";
+import { ExampleCategoryBarMarker as chartExample274 } from "./default/examples/charts/ex-marker-echarts-category-bar";
+import { MarkerRangeBarChart as chartExample275 } from "./default/examples/charts/ex-marker-echarts-range-bar-chart";
+import { ExampleBarChart as chartExample276 } from "./default/examples/charts/ex-max-highlight-echarts-bar-chart";
+import { MilestonesGanttChart as chartExample277 } from "./default/examples/charts/ex-milestones-echarts-gantt-chart";
+import { MissingChoroplethMap as chartExample278 } from "./default/examples/charts/ex-missing-echarts-choropleth-map";
+import { ExampleGaugeChart as chartExample279 } from "./default/examples/charts/ex-needle-echarts-gauge-chart";
+import { NegativeDumbbellChart as chartExample280 } from "./default/examples/charts/ex-negative-echarts-dumbbell-chart";
+import { NegativeHistogram as chartExample281 } from "./default/examples/charts/ex-negative-echarts-histogram";
+import { NegativeRangeBarChart as chartExample282 } from "./default/examples/charts/ex-negative-echarts-range-bar-chart";
+import { ExampleNegativeWaterfallChart as chartExample283 } from "./default/examples/charts/ex-negative-echarts-waterfall-chart";
+import { NestedSunburstChart as chartExample284 } from "./default/examples/charts/ex-nested-echarts-sunburst-chart";
+import { ExampleBarListOrder as chartExample285 } from "./default/examples/charts/ex-order-echarts-bar-list";
+import { OrderSunburstChart as chartExample286 } from "./default/examples/charts/ex-order-echarts-sunburst-chart";
+import { OutliersBoxPlot as chartExample287 } from "./default/examples/charts/ex-outliers-echarts-box-plot";
+import { OutlineBoxPlot as chartExample288 } from "./default/examples/charts/ex-outline-echarts-box-plot";
+import { OutlineRangeBarChart as chartExample289 } from "./default/examples/charts/ex-outline-echarts-range-bar-chart";
+import { ExamplePieChart as chartExample290 } from "./default/examples/charts/ex-outside-labels-echarts-pie-chart";
+import { ExampleAreaChart as chartExample291 } from "./default/examples/charts/ex-partial-period-echarts-area-chart";
+import { ExampleBarChart as chartExample292 } from "./default/examples/charts/ex-partial-period-echarts-bar-chart";
+import { ExampleComboChart as chartExample293 } from "./default/examples/charts/ex-partial-period-echarts-combo-chart";
+import { ExampleLineChart as chartExample294 } from "./default/examples/charts/ex-partial-period-echarts-line-chart";
+import { ExampleCategoryBarPercent as chartExample295 } from "./default/examples/charts/ex-percent-echarts-category-bar";
+import { PercentHistogram as chartExample296 } from "./default/examples/charts/ex-percent-echarts-histogram";
+import { ExamplePeriodComparisonAreaChart as chartExample297 } from "./default/examples/charts/ex-period-comparison-echarts-area-chart";
+import { ExamplePeriodComparisonBarChart as chartExample298 } from "./default/examples/charts/ex-period-comparison-echarts-bar-chart";
+import { ExamplePeriodComparisonLineChart as chartExample299 } from "./default/examples/charts/ex-period-comparison-echarts-line-chart";
+import { ExamplePointClickScatterChart as chartExample300 } from "./default/examples/charts/ex-point-click-echarts-scatter-chart";
+import { ProgressGanttChart as chartExample301 } from "./default/examples/charts/ex-progress-echarts-gantt-chart";
+import { ExampleRadialChart as chartExample302 } from "./default/examples/charts/ex-progress-echarts-radial-chart";
+import { QuadrantScatterChart as chartExample303 } from "./default/examples/charts/ex-quadrant-echarts-scatter-chart";
+import { ExampleRangePresetsAreaChart as chartExample304 } from "./default/examples/charts/ex-range-presets-echarts-area-chart";
+import { ExampleSparklineReference as chartExample305 } from "./default/examples/charts/ex-reference-echarts-sparkline";
+import { ExampleReferenceLinesAreaChart as chartExample306 } from "./default/examples/charts/ex-reference-lines-echarts-area-chart";
+import { ExampleReferenceLinesBarChart as chartExample307 } from "./default/examples/charts/ex-reference-lines-echarts-bar-chart";
+import { ExampleReferenceLinesComboChart as chartExample308 } from "./default/examples/charts/ex-reference-lines-echarts-combo-chart";
+import { ExampleReferenceLinesLineChart as chartExample309 } from "./default/examples/charts/ex-reference-lines-echarts-line-chart";
+import { ExampleReferenceLinesScatterChart as chartExample310 } from "./default/examples/charts/ex-reference-lines-echarts-scatter-chart";
+import { ExampleReferenceLinesWaterfallChart as chartExample311 } from "./default/examples/charts/ex-reference-lines-echarts-waterfall-chart";
+import { RoundingWaffleChart as chartExample312 } from "./default/examples/charts/ex-rounding-echarts-waffle-chart";
+import { ExampleAreaChart as chartExample313 } from "./default/examples/charts/ex-sample-size-echarts-area-chart";
+import { ExampleBarChart as chartExample314 } from "./default/examples/charts/ex-sample-size-echarts-bar-chart";
+import { ExampleComboChart as chartExample315 } from "./default/examples/charts/ex-sample-size-echarts-combo-chart";
+import { ExampleLineChart as chartExample316 } from "./default/examples/charts/ex-sample-size-echarts-line-chart";
+import { ExampleScatterChart as chartExample317 } from "./default/examples/charts/ex-sample-size-echarts-scatter-chart";
+import { SamplesViolinPlot as chartExample318 } from "./default/examples/charts/ex-samples-echarts-violin-plot";
+import { ScaleSlopeChart as chartExample319 } from "./default/examples/charts/ex-scale-echarts-slope-chart";
+import { SeatsWaffleChart as chartExample320 } from "./default/examples/charts/ex-seats-echarts-waffle-chart";
+import { ExampleSelectContributionGraph as chartExample321 } from "./default/examples/charts/ex-select-echarts-contribution-graph";
+import { ExampleSelectFunnelChart as chartExample322 } from "./default/examples/charts/ex-select-echarts-funnel-chart";
+import { ExampleTrackerSelect as chartExample323 } from "./default/examples/charts/ex-select-echarts-tracker";
+import { ExampleBarListSelectable as chartExample324 } from "./default/examples/charts/ex-selectable-echarts-bar-list";
+import { ExampleSelectedRadarChart as chartExample325 } from "./default/examples/charts/ex-selected-echarts-radar-chart";
+import { ExampleSelectionAreaChart as chartExample326 } from "./default/examples/charts/ex-selection-echarts-area-chart";
+import { ExampleSelectionBarChart as chartExample327 } from "./default/examples/charts/ex-selection-echarts-bar-chart";
+import { ExampleSelectionLineChart as chartExample328 } from "./default/examples/charts/ex-selection-echarts-line-chart";
+import { ExampleSelectionPieChart as chartExample329 } from "./default/examples/charts/ex-selection-echarts-pie-chart";
+import { ExampleTrackerServices as chartExample330 } from "./default/examples/charts/ex-services-echarts-tracker";
+import { ShapeViolinPlot as chartExample331 } from "./default/examples/charts/ex-shape-echarts-violin-plot";
+import { ExampleShapesPieChart as chartExample332 } from "./default/examples/charts/ex-shapes-echarts-pie-chart";
+import { ExampleSingleRadialChart as chartExample333 } from "./default/examples/charts/ex-single-echarts-radial-chart";
+import { SingleSlopeChart as chartExample334 } from "./default/examples/charts/ex-single-echarts-slope-chart";
+import { SingleSunburstChart as chartExample335 } from "./default/examples/charts/ex-single-echarts-sunburst-chart";
+import { ExampleCategoryBarSize as chartExample336 } from "./default/examples/charts/ex-size-echarts-category-bar";
+import { ExampleTrackerSize as chartExample337 } from "./default/examples/charts/ex-size-echarts-tracker";
+import { SolidBoxPlot as chartExample338 } from "./default/examples/charts/ex-solid-echarts-box-plot";
+import { ExampleRadialChart as chartExample339 } from "./default/examples/charts/ex-stacked-echarts-radial-chart";
+import { ExampleStackedComboChart as chartExample340 } from "./default/examples/charts/ex-stacked-type-echarts-combo-chart";
+import { ExampleStackingAreaChart as chartExample341 } from "./default/examples/charts/ex-stacking-echarts-area-chart";
+import { ExampleStackingBarChart as chartExample342 } from "./default/examples/charts/ex-stacking-echarts-bar-chart";
+import { StraightBumpChart as chartExample343 } from "./default/examples/charts/ex-straight-echarts-bump-chart";
+import { ExampleStrokesAreaChart as chartExample344 } from "./default/examples/charts/ex-strokes-echarts-area-chart";
+import { ExampleStrokesLineChart as chartExample345 } from "./default/examples/charts/ex-strokes-echarts-line-chart";
+import { ExampleCategoryBarSurvey as chartExample346 } from "./default/examples/charts/ex-survey-echarts-category-bar";
+import { ExampleSymbolsScatterChart as chartExample347 } from "./default/examples/charts/ex-symbols-echarts-scatter-chart";
+import { ExampleSyncedCrosshairBarChart as chartExample348 } from "./default/examples/charts/ex-synced-crosshair-echarts-bar-chart";
+import { ExampleSyncedCrosshairComboChart as chartExample349 } from "./default/examples/charts/ex-synced-crosshair-echarts-combo-chart";
+import { ExampleSyncedCrosshairLineChart as chartExample350 } from "./default/examples/charts/ex-synced-crosshair-echarts-line-chart";
+import { ExampleTableSankeyChart as chartExample351 } from "./default/examples/charts/ex-table-echarts-sankey-chart";
+import { ExampleSparklineTable as chartExample352 } from "./default/examples/charts/ex-table-echarts-sparkline";
+import { ExampleTableTreemap as chartExample353 } from "./default/examples/charts/ex-table-echarts-treemap";
+import { ExampleTableWaterfallChart as chartExample354 } from "./default/examples/charts/ex-table-echarts-waterfall-chart";
+import { ExampleFunnelChart as chartExample355 } from "./default/examples/charts/ex-tapered-variant-echarts-funnel-chart";
+import { ExampleContributionGraph as chartExample356 } from "./default/examples/charts/ex-thresholds-echarts-contribution-graph";
+import { ExampleTooltipCornersBarChart as chartExample357 } from "./default/examples/charts/ex-tooltip-corners-echarts-bar-chart";
+import { ExampleTooltipPositionBarChart as chartExample358 } from "./default/examples/charts/ex-tooltip-position-echarts-bar-chart";
+import { ExampleTooltipSurfacesBarChart as chartExample359 } from "./default/examples/charts/ex-tooltip-surfaces-echarts-bar-chart";
+import { ExampleBarListTrack as chartExample360 } from "./default/examples/charts/ex-track-variant-echarts-bar-list";
+import { ExampleAreaChart as chartExample361 } from "./default/examples/charts/ex-truncated-axis-echarts-area-chart";
+import { ExampleBarChart as chartExample362 } from "./default/examples/charts/ex-truncated-axis-echarts-bar-chart";
+import { ExampleLineChart as chartExample363 } from "./default/examples/charts/ex-truncated-axis-echarts-line-chart";
+import { ExampleScatterChart as chartExample364 } from "./default/examples/charts/ex-truncated-axis-echarts-scatter-chart";
+import { ExampleTypesGaugeChart as chartExample365 } from "./default/examples/charts/ex-types-echarts-gauge-chart";
+import { ExampleUnitsBulletChart as chartExample366 } from "./default/examples/charts/ex-units-echarts-bullet-chart";
+import { ExampleValuesHeatmap as chartExample367 } from "./default/examples/charts/ex-values-echarts-heatmap";
+import { ValuesHistogram as chartExample368 } from "./default/examples/charts/ex-values-echarts-histogram";
+import { ExampleValuesWaterfallChart as chartExample369 } from "./default/examples/charts/ex-values-echarts-waterfall-chart";
+import { ExampleSparklineVariants as chartExample370 } from "./default/examples/charts/ex-variants-echarts-sparkline";
+import { ExampleVerticalSankeyChart as chartExample371 } from "./default/examples/charts/ex-vertical-echarts-sankey-chart";
+import { ExampleVolumeCandlestickChart as chartExample372 } from "./default/examples/charts/ex-volume-echarts-candlestick-chart";
+import { WeightedNetworkGraph as chartExample373 } from "./default/examples/charts/ex-weighted-echarts-network-graph";
+import { ExampleZoomCandlestickChart as chartExample374 } from "./default/examples/charts/ex-zoom-echarts-candlestick-chart";
+import { ZoomChoroplethMap as chartExample375 } from "./default/examples/charts/ex-zoom-echarts-choropleth-map";
+import { ExampleZoomLineChart as chartExample376 } from "./default/examples/charts/ex-zoom-echarts-line-chart";
+import { ExampleZoomScatterChart as chartExample377 } from "./default/examples/charts/ex-zoom-echarts-scatter-chart";
 
 export const ChartIndex: Record<string, { component: ComponentType }> = {
   "b-acquisition-echarts-combo-chart": { component: chartExample0 },
-  "b-adoption-echarts-heatmap": { component: chartExample1 },
-  "b-air-echarts-gauge-chart": { component: chartExample2 },
-  "b-audience-echarts-area-chart": { component: chartExample3 },
-  "b-benchmark-echarts-area-chart": { component: chartExample4 },
-  "b-birds-echarts-contribution-graph": { component: chartExample5 },
-  "b-branches-echarts-sparkline": { component: chartExample6 },
-  "b-budgets-echarts-bullet-chart": { component: chartExample7 },
-  "b-charging-echarts-gauge-chart": { component: chartExample8 },
-  "b-checkout-echarts-funnel-chart": { component: chartExample9 },
-  "b-delivery-echarts-combo-chart": { component: chartExample10 },
-  "b-disk-echarts-treemap": { component: chartExample11 },
-  "b-energy-echarts-sankey-chart": { component: chartExample12 },
-  "b-equipment-echarts-bullet-chart": { component: chartExample13 },
-  "b-errors-echarts-bar-list": { component: chartExample14 },
-  "b-experiment-echarts-funnel-chart": { component: chartExample15 },
-  "b-grains-echarts-candlestick-chart": { component: chartExample16 },
-  "b-grants-echarts-funnel-chart": { component: chartExample17 },
-  "b-grid-echarts-bar-chart": { component: chartExample18 },
-  "b-headcount-echarts-waterfall-chart": { component: chartExample19 },
-  "b-hiring-echarts-sankey-chart": { component: chartExample20 },
-  "b-income-echarts-sankey-chart": { component: chartExample21 },
-  "b-inventory-echarts-treemap": { component: chartExample22 },
-  "b-invoices-echarts-bar-list": { component: chartExample23 },
-  "b-latency-echarts-area-chart": { component: chartExample24 },
-  "b-latency-echarts-waterfall-chart": { component: chartExample25 },
-  "b-listeners-echarts-bar-list": { component: chartExample26 },
-  "b-market-map-echarts-scatter-chart": { component: chartExample27 },
-  "b-market-share-echarts-pie-chart": { component: chartExample28 },
-  "b-maturity-echarts-radar-chart": { component: chartExample29 },
-  "b-medication-echarts-tracker": { component: chartExample30 },
-  "b-meeting-echarts-heatmap": { component: chartExample31 },
-  "b-metals-echarts-candlestick-chart": { component: chartExample32 },
-  "b-metrics-echarts-sparkline": { component: chartExample33 },
-  "b-monospace-echarts-bar-chart": { component: chartExample34 },
-  "b-nutrition-echarts-radial-chart": { component: chartExample35 },
-  "b-objectives-echarts-radial-chart": { component: chartExample36 },
-  "b-oncall-echarts-contribution-graph": { component: chartExample37 },
-  "b-paycheck-echarts-category-bar": { component: chartExample38 },
-  "b-payouts-echarts-line-chart": { component: chartExample39 },
-  "b-payslip-echarts-waterfall-chart": { component: chartExample40 },
-  "b-peak-echarts-bar-chart": { component: chartExample41 },
-  "b-pipelines-echarts-tracker": { component: chartExample42 },
-  "b-plan-echarts-category-bar": { component: chartExample43 },
-  "b-portfolio-echarts-area-chart": { component: chartExample44 },
-  "b-portfolio-echarts-treemap": { component: chartExample45 },
-  "b-position-echarts-candlestick-chart": { component: chartExample46 },
-  "b-priority-echarts-scatter-chart": { component: chartExample47 },
-  "b-progress-rings-echarts-pie-chart": { component: chartExample48 },
-  "b-reading-echarts-contribution-graph": { component: chartExample49 },
-  "b-regions-echarts-heatmap": { component: chartExample50 },
-  "b-release-echarts-radial-chart": { component: chartExample51 },
-  "b-reliability-score-echarts-pie-chart": { component: chartExample52 },
-  "b-retention-echarts-scatter-chart": { component: chartExample53 },
-  "b-revenue-mix-echarts-pie-chart": { component: chartExample54 },
-  "b-runway-echarts-combo-chart": { component: chartExample55 },
-  "b-scouting-echarts-radar-chart": { component: chartExample56 },
-  "b-server-echarts-gauge-chart": { component: chartExample57 },
-  "b-services-echarts-sparkline": { component: chartExample58 },
-  "b-shipments-echarts-line-chart": { component: chartExample59 },
-  "b-status-echarts-tracker": { component: chartExample60 },
-  "b-vendors-echarts-radar-chart": { component: chartExample61 },
-  "b-versions-echarts-category-bar": { component: chartExample62 },
-  "b-waits-echarts-bullet-chart": { component: chartExample63 },
-  "ex-axis-titles-echarts-line-chart": { component: chartExample64 },
-  "ex-backgrounds-echarts-pie-chart": { component: chartExample65 },
-  "ex-bands-echarts-gauge-chart": { component: chartExample66 },
-  "ex-blocks-variant-echarts-heatmap": { component: chartExample67 },
-  "ex-brush-echarts-area-chart": { component: chartExample68 },
-  "ex-brush-echarts-combo-chart": { component: chartExample69 },
-  "ex-brush-range-echarts-area-chart": { component: chartExample70 },
-  "ex-bubble-echarts-scatter-chart": { component: chartExample71 },
-  "ex-buffer-echarts-area-chart": { component: chartExample72 },
-  "ex-buffer-echarts-bar-chart": { component: chartExample73 },
-  "ex-buffer-echarts-line-chart": { component: chartExample74 },
-  "ex-card-echarts-bullet-chart": { component: chartExample75 },
-  "ex-card-echarts-candlestick-chart": { component: chartExample76 },
-  "ex-card-echarts-gauge-chart": { component: chartExample77 },
-  "ex-card-echarts-radar-chart": { component: chartExample78 },
-  "ex-card-echarts-radial-chart": { component: chartExample79 },
-  "ex-center-label-echarts-pie-chart": { component: chartExample80 },
-  "ex-chart-config-default-echarts-bar-chart": { component: chartExample81 },
-  "ex-chart-config-icons-echarts-bar-chart": { component: chartExample82 },
-  "ex-chart-gallery": { component: chartExample83 },
-  "ex-compact-echarts-bullet-chart": { component: chartExample84 },
-  "ex-confidence-band-echarts-area-chart": { component: chartExample85 },
-  "ex-confidence-band-echarts-combo-chart": { component: chartExample86 },
-  "ex-confidence-band-echarts-line-chart": { component: chartExample87 },
-  "ex-curves-echarts-area-chart": { component: chartExample88 },
-  "ex-curves-echarts-line-chart": { component: chartExample89 },
-  "ex-curves-echarts-sparkline": { component: chartExample90 },
-  "ex-data-gaps-echarts-area-chart": { component: chartExample91 },
-  "ex-data-gaps-echarts-bar-chart": { component: chartExample92 },
-  "ex-data-gaps-echarts-line-chart": { component: chartExample93 },
-  "ex-data-status-echarts-area-chart": { component: chartExample94 },
-  "ex-data-status-echarts-bar-chart": { component: chartExample95 },
-  "ex-data-status-echarts-heatmap": { component: chartExample96 },
-  "ex-data-status-echarts-line-chart": { component: chartExample97 },
-  "ex-data-status-echarts-pie-chart": { component: chartExample98 },
-  "ex-data-status-echarts-scatter-chart": { component: chartExample99 },
-  "ex-data-status-gaps-echarts-line-chart": { component: chartExample100 },
-  "ex-dense-field-echarts-heatmap": { component: chartExample101 },
-  "ex-dot-border-echarts-line-chart": { component: chartExample102 },
-  "ex-dot-colored-border-echarts-line-chart": { component: chartExample103 },
-  "ex-dot-default-echarts-line-chart": { component: chartExample104 },
-  "ex-dot-ping-echarts-line-chart": { component: chartExample105 },
-  "ex-dot-variants-echarts-line-chart": { component: chartExample106 },
-  "ex-drill-down-echarts-treemap": { component: chartExample107 },
-  "ex-echarts-area-chart": { component: chartExample108 },
-  "ex-echarts-bar-chart": { component: chartExample109 },
-  "ex-echarts-bar-list": { component: chartExample110 },
-  "ex-echarts-bullet-chart": { component: chartExample111 },
-  "ex-echarts-candlestick-chart": { component: chartExample112 },
-  "ex-echarts-category-bar": { component: chartExample113 },
-  "ex-echarts-combo-chart": { component: chartExample114 },
-  "ex-echarts-contribution-graph": { component: chartExample115 },
-  "ex-echarts-funnel-chart": { component: chartExample116 },
-  "ex-echarts-gauge-chart": { component: chartExample117 },
-  "ex-echarts-heatmap": { component: chartExample118 },
-  "ex-echarts-line-chart": { component: chartExample119 },
-  "ex-echarts-pie-chart": { component: chartExample120 },
-  "ex-echarts-radar-chart": { component: chartExample121 },
-  "ex-echarts-radial-chart": { component: chartExample122 },
-  "ex-echarts-sankey-chart": { component: chartExample123 },
-  "ex-echarts-scatter-chart": { component: chartExample124 },
-  "ex-echarts-sparkline": { component: chartExample125 },
-  "ex-echarts-tracker": { component: chartExample126 },
-  "ex-echarts-treemap": { component: chartExample127 },
-  "ex-echarts-waterfall-chart": { component: chartExample128 },
-  "ex-empty-echarts-gauge-chart": { component: chartExample129 },
-  "ex-fills-echarts-area-chart": { component: chartExample130 },
-  "ex-fills-echarts-bar-chart": { component: chartExample131 },
-  "ex-first-chart-echarts-bar-chart": { component: chartExample132 },
-  "ex-flat-echarts-treemap": { component: chartExample133 },
-  "ex-gaps-echarts-sparkline": { component: chartExample134 },
-  "ex-glowing-desktop-echarts-bar-chart": { component: chartExample135 },
-  "ex-glowing-mobile-echarts-line-chart": { component: chartExample136 },
-  "ex-gradient-colors-echarts-area-chart": { component: chartExample137 },
-  "ex-gradient-colors-echarts-bar-chart": { component: chartExample138 },
-  "ex-gradient-colors-echarts-line-chart": { component: chartExample139 },
-  "ex-gradient-colors-echarts-pie-chart": { component: chartExample140 },
-  "ex-gradient-links-echarts-sankey-chart": { component: chartExample141 },
-  "ex-grainient-echarts-area-chart": { component: chartExample142 },
-  "ex-grainient-stacked-echarts-area-chart": { component: chartExample143 },
-  "ex-grid-circle-echarts-radar-chart": { component: chartExample144 },
-  "ex-highlight-echarts-funnel-chart": { component: chartExample145 },
-  "ex-hollow-echarts-candlestick-chart": { component: chartExample146 },
-  "ex-horizontal-layout-echarts-bar-chart": { component: chartExample147 },
-  "ex-horizontal-layout-echarts-funnel-chart": { component: chartExample148 },
-  "ex-hover-highlight-echarts-area-chart": { component: chartExample149 },
-  "ex-hover-highlight-echarts-bar-chart": { component: chartExample150 },
-  "ex-hover-reveal-echarts-area-chart": { component: chartExample151 },
-  "ex-hover-reveal-echarts-line-chart": { component: chartExample152 },
-  "ex-labels-echarts-pie-chart": { component: chartExample153 },
-  "ex-labels-echarts-radial-chart": { component: chartExample154 },
-  "ex-labels-echarts-treemap": { component: chartExample155 },
-  "ex-legend-echarts-heatmap": { component: chartExample156 },
-  "ex-legend-position-echarts-line-chart": { component: chartExample157 },
-  "ex-legend-variants-echarts-line-chart": { component: chartExample158 },
-  "ex-lines-echarts-radar-chart": { component: chartExample159 },
-  "ex-links-echarts-bar-list": { component: chartExample160 },
-  "ex-loading-state-echarts-area-chart": { component: chartExample161 },
-  "ex-loading-state-echarts-bar-chart": { component: chartExample162 },
-  "ex-loading-state-echarts-bar-list": { component: chartExample163 },
-  "ex-loading-state-echarts-bullet-chart": { component: chartExample164 },
-  "ex-loading-state-echarts-candlestick-chart": { component: chartExample165 },
-  "ex-loading-state-echarts-category-bar": { component: chartExample166 },
-  "ex-loading-state-echarts-combo-chart": { component: chartExample167 },
-  "ex-loading-state-echarts-contribution-graph": { component: chartExample168 },
-  "ex-loading-state-echarts-funnel-chart": { component: chartExample169 },
-  "ex-loading-state-echarts-gauge-chart": { component: chartExample170 },
-  "ex-loading-state-echarts-heatmap": { component: chartExample171 },
-  "ex-loading-state-echarts-line-chart": { component: chartExample172 },
-  "ex-loading-state-echarts-pie-chart": { component: chartExample173 },
-  "ex-loading-state-echarts-radar-chart": { component: chartExample174 },
-  "ex-loading-state-echarts-radial-chart": { component: chartExample175 },
-  "ex-loading-state-echarts-sankey-chart": { component: chartExample176 },
-  "ex-loading-state-echarts-scatter-chart": { component: chartExample177 },
-  "ex-loading-state-echarts-sparkline": { component: chartExample178 },
-  "ex-loading-state-echarts-tracker": { component: chartExample179 },
-  "ex-loading-state-echarts-treemap": { component: chartExample180 },
-  "ex-loading-state-echarts-waterfall-chart": { component: chartExample181 },
-  "ex-localized-echarts-contribution-graph": { component: chartExample182 },
-  "ex-marker-echarts-category-bar": { component: chartExample183 },
-  "ex-max-highlight-echarts-bar-chart": { component: chartExample184 },
-  "ex-needle-echarts-gauge-chart": { component: chartExample185 },
-  "ex-negative-echarts-waterfall-chart": { component: chartExample186 },
-  "ex-order-echarts-bar-list": { component: chartExample187 },
-  "ex-outside-labels-echarts-pie-chart": { component: chartExample188 },
-  "ex-partial-period-echarts-area-chart": { component: chartExample189 },
-  "ex-partial-period-echarts-bar-chart": { component: chartExample190 },
-  "ex-partial-period-echarts-combo-chart": { component: chartExample191 },
-  "ex-partial-period-echarts-line-chart": { component: chartExample192 },
-  "ex-percent-echarts-category-bar": { component: chartExample193 },
-  "ex-period-comparison-echarts-area-chart": { component: chartExample194 },
-  "ex-period-comparison-echarts-bar-chart": { component: chartExample195 },
-  "ex-period-comparison-echarts-line-chart": { component: chartExample196 },
-  "ex-point-click-echarts-scatter-chart": { component: chartExample197 },
-  "ex-progress-echarts-radial-chart": { component: chartExample198 },
-  "ex-quadrant-echarts-scatter-chart": { component: chartExample199 },
-  "ex-range-presets-echarts-area-chart": { component: chartExample200 },
-  "ex-reference-echarts-sparkline": { component: chartExample201 },
-  "ex-reference-lines-echarts-area-chart": { component: chartExample202 },
-  "ex-reference-lines-echarts-bar-chart": { component: chartExample203 },
-  "ex-reference-lines-echarts-combo-chart": { component: chartExample204 },
-  "ex-reference-lines-echarts-line-chart": { component: chartExample205 },
-  "ex-reference-lines-echarts-scatter-chart": { component: chartExample206 },
-  "ex-reference-lines-echarts-waterfall-chart": { component: chartExample207 },
-  "ex-sample-size-echarts-area-chart": { component: chartExample208 },
-  "ex-sample-size-echarts-bar-chart": { component: chartExample209 },
-  "ex-sample-size-echarts-combo-chart": { component: chartExample210 },
-  "ex-sample-size-echarts-line-chart": { component: chartExample211 },
-  "ex-sample-size-echarts-scatter-chart": { component: chartExample212 },
-  "ex-select-echarts-contribution-graph": { component: chartExample213 },
-  "ex-select-echarts-funnel-chart": { component: chartExample214 },
-  "ex-select-echarts-tracker": { component: chartExample215 },
-  "ex-selectable-echarts-bar-list": { component: chartExample216 },
-  "ex-selected-echarts-radar-chart": { component: chartExample217 },
-  "ex-selection-echarts-area-chart": { component: chartExample218 },
-  "ex-selection-echarts-bar-chart": { component: chartExample219 },
-  "ex-selection-echarts-line-chart": { component: chartExample220 },
-  "ex-selection-echarts-pie-chart": { component: chartExample221 },
-  "ex-services-echarts-tracker": { component: chartExample222 },
-  "ex-shapes-echarts-pie-chart": { component: chartExample223 },
-  "ex-single-echarts-radial-chart": { component: chartExample224 },
-  "ex-size-echarts-category-bar": { component: chartExample225 },
-  "ex-size-echarts-tracker": { component: chartExample226 },
-  "ex-stacked-echarts-radial-chart": { component: chartExample227 },
-  "ex-stacked-type-echarts-combo-chart": { component: chartExample228 },
-  "ex-stacking-echarts-area-chart": { component: chartExample229 },
-  "ex-stacking-echarts-bar-chart": { component: chartExample230 },
-  "ex-strokes-echarts-area-chart": { component: chartExample231 },
-  "ex-strokes-echarts-line-chart": { component: chartExample232 },
-  "ex-survey-echarts-category-bar": { component: chartExample233 },
-  "ex-symbols-echarts-scatter-chart": { component: chartExample234 },
-  "ex-synced-crosshair-echarts-bar-chart": { component: chartExample235 },
-  "ex-synced-crosshair-echarts-combo-chart": { component: chartExample236 },
-  "ex-synced-crosshair-echarts-line-chart": { component: chartExample237 },
-  "ex-table-echarts-sankey-chart": { component: chartExample238 },
-  "ex-table-echarts-sparkline": { component: chartExample239 },
-  "ex-table-echarts-treemap": { component: chartExample240 },
-  "ex-table-echarts-waterfall-chart": { component: chartExample241 },
-  "ex-tapered-variant-echarts-funnel-chart": { component: chartExample242 },
-  "ex-thresholds-echarts-contribution-graph": { component: chartExample243 },
-  "ex-tooltip-corners-echarts-bar-chart": { component: chartExample244 },
-  "ex-tooltip-position-echarts-bar-chart": { component: chartExample245 },
-  "ex-tooltip-surfaces-echarts-bar-chart": { component: chartExample246 },
-  "ex-track-variant-echarts-bar-list": { component: chartExample247 },
-  "ex-truncated-axis-echarts-area-chart": { component: chartExample248 },
-  "ex-truncated-axis-echarts-bar-chart": { component: chartExample249 },
-  "ex-truncated-axis-echarts-line-chart": { component: chartExample250 },
-  "ex-truncated-axis-echarts-scatter-chart": { component: chartExample251 },
-  "ex-types-echarts-gauge-chart": { component: chartExample252 },
-  "ex-units-echarts-bullet-chart": { component: chartExample253 },
-  "ex-values-echarts-heatmap": { component: chartExample254 },
-  "ex-values-echarts-waterfall-chart": { component: chartExample255 },
-  "ex-variants-echarts-sparkline": { component: chartExample256 },
-  "ex-vertical-echarts-sankey-chart": { component: chartExample257 },
-  "ex-volume-echarts-candlestick-chart": { component: chartExample258 },
-  "ex-zoom-echarts-candlestick-chart": { component: chartExample259 },
-  "ex-zoom-echarts-line-chart": { component: chartExample260 },
-  "ex-zoom-echarts-scatter-chart": { component: chartExample261 },
+  "b-adoption-echarts-dumbbell-chart": { component: chartExample1 },
+  "b-adoption-echarts-heatmap": { component: chartExample2 },
+  "b-air-echarts-gauge-chart": { component: chartExample3 },
+  "b-assets-echarts-slope-chart": { component: chartExample4 },
+  "b-audience-echarts-area-chart": { component: chartExample5 },
+  "b-benchmark-echarts-area-chart": { component: chartExample6 },
+  "b-birds-echarts-contribution-graph": { component: chartExample7 },
+  "b-branches-echarts-sparkline": { component: chartExample8 },
+  "b-budgets-echarts-bullet-chart": { component: chartExample9 },
+  "b-charging-echarts-gauge-chart": { component: chartExample10 },
+  "b-checkout-echarts-funnel-chart": { component: chartExample11 },
+  "b-climate-echarts-range-bar-chart": { component: chartExample12 },
+  "b-cohort-echarts-heatmap": { component: chartExample13 },
+  "b-commute-echarts-violin-plot": { component: chartExample14 },
+  "b-courses-echarts-slope-chart": { component: chartExample15 },
+  "b-coverage-echarts-choropleth-map": { component: chartExample16 },
+  "b-delivery-echarts-combo-chart": { component: chartExample17 },
+  "b-disk-echarts-treemap": { component: chartExample18 },
+  "b-drop-off-echarts-funnel-chart": { component: chartExample19 },
+  "b-editorial-echarts-gantt-chart": { component: chartExample20 },
+  "b-energy-echarts-sankey-chart": { component: chartExample21 },
+  "b-enrollment-echarts-choropleth-map": { component: chartExample22 },
+  "b-equipment-echarts-bullet-chart": { component: chartExample23 },
+  "b-errors-echarts-bar-list": { component: chartExample24 },
+  "b-expenses-echarts-sunburst-chart": { component: chartExample25 },
+  "b-experiment-echarts-funnel-chart": { component: chartExample26 },
+  "b-frames-echarts-violin-plot": { component: chartExample27 },
+  "b-grains-echarts-candlestick-chart": { component: chartExample28 },
+  "b-grants-echarts-funnel-chart": { component: chartExample29 },
+  "b-grid-echarts-bar-chart": { component: chartExample30 },
+  "b-handoffs-echarts-network-graph": { component: chartExample31 },
+  "b-headcount-echarts-waterfall-chart": { component: chartExample32 },
+  "b-hiring-echarts-sankey-chart": { component: chartExample33 },
+  "b-income-echarts-sankey-chart": { component: chartExample34 },
+  "b-inventory-echarts-treemap": { component: chartExample35 },
+  "b-invoices-echarts-bar-list": { component: chartExample36 },
+  "b-issues-echarts-waffle-chart": { component: chartExample37 },
+  "b-latency-echarts-area-chart": { component: chartExample38 },
+  "b-latency-echarts-histogram": { component: chartExample39 },
+  "b-latency-echarts-waterfall-chart": { component: chartExample40 },
+  "b-library-echarts-sunburst-chart": { component: chartExample41 },
+  "b-listeners-echarts-bar-list": { component: chartExample42 },
+  "b-listens-echarts-histogram": { component: chartExample43 },
+  "b-market-map-echarts-scatter-chart": { component: chartExample44 },
+  "b-market-share-echarts-pie-chart": { component: chartExample45 },
+  "b-maturity-echarts-radar-chart": { component: chartExample46 },
+  "b-medication-echarts-tracker": { component: chartExample47 },
+  "b-meeting-echarts-heatmap": { component: chartExample48 },
+  "b-metals-echarts-candlestick-chart": { component: chartExample49 },
+  "b-metrics-echarts-sparkline": { component: chartExample50 },
+  "b-monospace-echarts-bar-chart": { component: chartExample51 },
+  "b-multiples-echarts-line-chart": { component: chartExample52 },
+  "b-nutrition-echarts-radial-chart": { component: chartExample53 },
+  "b-objectives-echarts-radial-chart": { component: chartExample54 },
+  "b-oncall-echarts-contribution-graph": { component: chartExample55 },
+  "b-pareto-echarts-combo-chart": { component: chartExample56 },
+  "b-paycheck-echarts-category-bar": { component: chartExample57 },
+  "b-payouts-echarts-line-chart": { component: chartExample58 },
+  "b-payslip-echarts-waterfall-chart": { component: chartExample59 },
+  "b-peak-echarts-bar-chart": { component: chartExample60 },
+  "b-pipeline-echarts-network-graph": { component: chartExample61 },
+  "b-pipelines-echarts-tracker": { component: chartExample62 },
+  "b-plan-echarts-category-bar": { component: chartExample63 },
+  "b-podcast-echarts-bump-chart": { component: chartExample64 },
+  "b-population-echarts-bar-chart": { component: chartExample65 },
+  "b-portfolio-echarts-area-chart": { component: chartExample66 },
+  "b-portfolio-echarts-treemap": { component: chartExample67 },
+  "b-position-echarts-candlestick-chart": { component: chartExample68 },
+  "b-priority-echarts-scatter-chart": { component: chartExample69 },
+  "b-progress-rings-echarts-pie-chart": { component: chartExample70 },
+  "b-punctuality-echarts-dumbbell-chart": { component: chartExample71 },
+  "b-reading-echarts-contribution-graph": { component: chartExample72 },
+  "b-reading-echarts-violin-plot": { component: chartExample73 },
+  "b-regions-echarts-heatmap": { component: chartExample74 },
+  "b-release-echarts-radial-chart": { component: chartExample75 },
+  "b-release-echarts-waffle-chart": { component: chartExample76 },
+  "b-reliability-score-echarts-pie-chart": { component: chartExample77 },
+  "b-rent-echarts-dumbbell-chart": { component: chartExample78 },
+  "b-reservations-echarts-waffle-chart": { component: chartExample79 },
+  "b-residency-echarts-gantt-chart": { component: chartExample80 },
+  "b-retail-echarts-slope-chart": { component: chartExample81 },
+  "b-retention-echarts-scatter-chart": { component: chartExample82 },
+  "b-returns-echarts-box-plot": { component: chartExample83 },
+  "b-returns-echarts-choropleth-map": { component: chartExample84 },
+  "b-revenue-mix-echarts-pie-chart": { component: chartExample85 },
+  "b-roadmap-echarts-gantt-chart": { component: chartExample86 },
+  "b-rooms-echarts-range-bar-chart": { component: chartExample87 },
+  "b-runners-echarts-box-plot": { component: chartExample88 },
+  "b-runway-echarts-combo-chart": { component: chartExample89 },
+  "b-scouting-echarts-radar-chart": { component: chartExample90 },
+  "b-season-echarts-bump-chart": { component: chartExample91 },
+  "b-server-echarts-gauge-chart": { component: chartExample92 },
+  "b-services-echarts-sparkline": { component: chartExample93 },
+  "b-shifts-echarts-range-bar-chart": { component: chartExample94 },
+  "b-shipments-echarts-line-chart": { component: chartExample95 },
+  "b-status-echarts-tracker": { component: chartExample96 },
+  "b-storage-echarts-sunburst-chart": { component: chartExample97 },
+  "b-support-echarts-box-plot": { component: chartExample98 },
+  "b-target-echarts-combo-chart": { component: chartExample99 },
+  "b-traffic-echarts-bump-chart": { component: chartExample100 },
+  "b-transit-echarts-network-graph": { component: chartExample101 },
+  "b-uptime-echarts-tracker": { component: chartExample102 },
+  "b-vendors-echarts-radar-chart": { component: chartExample103 },
+  "b-versions-echarts-category-bar": { component: chartExample104 },
+  "b-volume-echarts-candlestick-chart": { component: chartExample105 },
+  "b-waits-echarts-bullet-chart": { component: chartExample106 },
+  "b-weights-echarts-histogram": { component: chartExample107 },
+  "ex-axis-titles-echarts-line-chart": { component: chartExample108 },
+  "ex-backgrounds-echarts-pie-chart": { component: chartExample109 },
+  "ex-bands-echarts-gauge-chart": { component: chartExample110 },
+  "ex-bandwidth-echarts-violin-plot": { component: chartExample111 },
+  "ex-bins-echarts-histogram": { component: chartExample112 },
+  "ex-blocks-variant-echarts-heatmap": { component: chartExample113 },
+  "ex-brush-echarts-area-chart": { component: chartExample114 },
+  "ex-brush-echarts-combo-chart": { component: chartExample115 },
+  "ex-brush-range-echarts-area-chart": { component: chartExample116 },
+  "ex-bubble-echarts-scatter-chart": { component: chartExample117 },
+  "ex-buffer-echarts-area-chart": { component: chartExample118 },
+  "ex-buffer-echarts-bar-chart": { component: chartExample119 },
+  "ex-buffer-echarts-line-chart": { component: chartExample120 },
+  "ex-card-echarts-bullet-chart": { component: chartExample121 },
+  "ex-card-echarts-candlestick-chart": { component: chartExample122 },
+  "ex-card-echarts-gauge-chart": { component: chartExample123 },
+  "ex-card-echarts-radar-chart": { component: chartExample124 },
+  "ex-card-echarts-radial-chart": { component: chartExample125 },
+  "ex-center-label-echarts-pie-chart": { component: chartExample126 },
+  "ex-change-echarts-choropleth-map": { component: chartExample127 },
+  "ex-chart-config-default-echarts-bar-chart": { component: chartExample128 },
+  "ex-chart-config-icons-echarts-bar-chart": { component: chartExample129 },
+  "ex-chart-gallery": { component: chartExample130 },
+  "ex-circle-echarts-network-graph": { component: chartExample131 },
+  "ex-circles-echarts-waffle-chart": { component: chartExample132 },
+  "ex-compact-echarts-bullet-chart": { component: chartExample133 },
+  "ex-compact-echarts-gantt-chart": { component: chartExample134 },
+  "ex-compact-echarts-violin-plot": { component: chartExample135 },
+  "ex-compact-echarts-waffle-chart": { component: chartExample136 },
+  "ex-confidence-band-echarts-area-chart": { component: chartExample137 },
+  "ex-confidence-band-echarts-combo-chart": { component: chartExample138 },
+  "ex-confidence-band-echarts-line-chart": { component: chartExample139 },
+  "ex-connected-echarts-dumbbell-chart": { component: chartExample140 },
+  "ex-curves-echarts-area-chart": { component: chartExample141 },
+  "ex-curves-echarts-line-chart": { component: chartExample142 },
+  "ex-curves-echarts-sparkline": { component: chartExample143 },
+  "ex-dashed-echarts-bump-chart": { component: chartExample144 },
+  "ex-data-gaps-echarts-area-chart": { component: chartExample145 },
+  "ex-data-gaps-echarts-bar-chart": { component: chartExample146 },
+  "ex-data-gaps-echarts-line-chart": { component: chartExample147 },
+  "ex-data-status-echarts-area-chart": { component: chartExample148 },
+  "ex-data-status-echarts-bar-chart": { component: chartExample149 },
+  "ex-data-status-echarts-heatmap": { component: chartExample150 },
+  "ex-data-status-echarts-line-chart": { component: chartExample151 },
+  "ex-data-status-echarts-pie-chart": { component: chartExample152 },
+  "ex-data-status-echarts-scatter-chart": { component: chartExample153 },
+  "ex-data-status-gaps-echarts-line-chart": { component: chartExample154 },
+  "ex-dense-field-echarts-heatmap": { component: chartExample155 },
+  "ex-dependencies-echarts-gantt-chart": { component: chartExample156 },
+  "ex-directed-echarts-network-graph": { component: chartExample157 },
+  "ex-direction-echarts-slope-chart": { component: chartExample158 },
+  "ex-districts-echarts-choropleth-map": { component: chartExample159 },
+  "ex-dot-border-echarts-line-chart": { component: chartExample160 },
+  "ex-dot-colored-border-echarts-line-chart": { component: chartExample161 },
+  "ex-dot-default-echarts-line-chart": { component: chartExample162 },
+  "ex-dot-ping-echarts-line-chart": { component: chartExample163 },
+  "ex-dot-variants-echarts-line-chart": { component: chartExample164 },
+  "ex-drill-down-echarts-treemap": { component: chartExample165 },
+  "ex-echarts-area-chart": { component: chartExample166 },
+  "ex-echarts-bar-chart": { component: chartExample167 },
+  "ex-echarts-bar-list": { component: chartExample168 },
+  "ex-echarts-box-plot": { component: chartExample169 },
+  "ex-echarts-bullet-chart": { component: chartExample170 },
+  "ex-echarts-bump-chart": { component: chartExample171 },
+  "ex-echarts-candlestick-chart": { component: chartExample172 },
+  "ex-echarts-category-bar": { component: chartExample173 },
+  "ex-echarts-choropleth-map": { component: chartExample174 },
+  "ex-echarts-combo-chart": { component: chartExample175 },
+  "ex-echarts-contribution-graph": { component: chartExample176 },
+  "ex-echarts-dumbbell-chart": { component: chartExample177 },
+  "ex-echarts-funnel-chart": { component: chartExample178 },
+  "ex-echarts-gantt-chart": { component: chartExample179 },
+  "ex-echarts-gauge-chart": { component: chartExample180 },
+  "ex-echarts-heatmap": { component: chartExample181 },
+  "ex-echarts-histogram": { component: chartExample182 },
+  "ex-echarts-line-chart": { component: chartExample183 },
+  "ex-echarts-network-graph": { component: chartExample184 },
+  "ex-echarts-pie-chart": { component: chartExample185 },
+  "ex-echarts-radar-chart": { component: chartExample186 },
+  "ex-echarts-radial-chart": { component: chartExample187 },
+  "ex-echarts-range-bar-chart": { component: chartExample188 },
+  "ex-echarts-sankey-chart": { component: chartExample189 },
+  "ex-echarts-scatter-chart": { component: chartExample190 },
+  "ex-echarts-slope-chart": { component: chartExample191 },
+  "ex-echarts-sparkline": { component: chartExample192 },
+  "ex-echarts-sunburst-chart": { component: chartExample193 },
+  "ex-echarts-tracker": { component: chartExample194 },
+  "ex-echarts-treemap": { component: chartExample195 },
+  "ex-echarts-violin-plot": { component: chartExample196 },
+  "ex-echarts-waffle-chart": { component: chartExample197 },
+  "ex-echarts-waterfall-chart": { component: chartExample198 },
+  "ex-empty-echarts-gauge-chart": { component: chartExample199 },
+  "ex-fills-echarts-area-chart": { component: chartExample200 },
+  "ex-fills-echarts-bar-chart": { component: chartExample201 },
+  "ex-first-chart-echarts-bar-chart": { component: chartExample202 },
+  "ex-fixed-echarts-box-plot": { component: chartExample203 },
+  "ex-fixed-echarts-dumbbell-chart": { component: chartExample204 },
+  "ex-flat-echarts-treemap": { component: chartExample205 },
+  "ex-force-echarts-network-graph": { component: chartExample206 },
+  "ex-gaps-echarts-bump-chart": { component: chartExample207 },
+  "ex-gaps-echarts-sparkline": { component: chartExample208 },
+  "ex-glowing-desktop-echarts-bar-chart": { component: chartExample209 },
+  "ex-glowing-mobile-echarts-line-chart": { component: chartExample210 },
+  "ex-gradient-colors-echarts-area-chart": { component: chartExample211 },
+  "ex-gradient-colors-echarts-bar-chart": { component: chartExample212 },
+  "ex-gradient-colors-echarts-line-chart": { component: chartExample213 },
+  "ex-gradient-colors-echarts-pie-chart": { component: chartExample214 },
+  "ex-gradient-links-echarts-sankey-chart": { component: chartExample215 },
+  "ex-grainient-echarts-area-chart": { component: chartExample216 },
+  "ex-grainient-stacked-echarts-area-chart": { component: chartExample217 },
+  "ex-grid-circle-echarts-radar-chart": { component: chartExample218 },
+  "ex-groups-echarts-range-bar-chart": { component: chartExample219 },
+  "ex-highlight-echarts-bump-chart": { component: chartExample220 },
+  "ex-highlight-echarts-funnel-chart": { component: chartExample221 },
+  "ex-hollow-echarts-candlestick-chart": { component: chartExample222 },
+  "ex-hollow-echarts-dumbbell-chart": { component: chartExample223 },
+  "ex-horizontal-layout-echarts-bar-chart": { component: chartExample224 },
+  "ex-horizontal-layout-echarts-funnel-chart": { component: chartExample225 },
+  "ex-hover-highlight-echarts-area-chart": { component: chartExample226 },
+  "ex-hover-highlight-echarts-bar-chart": { component: chartExample227 },
+  "ex-hover-reveal-echarts-area-chart": { component: chartExample228 },
+  "ex-hover-reveal-echarts-line-chart": { component: chartExample229 },
+  "ex-labels-echarts-pie-chart": { component: chartExample230 },
+  "ex-labels-echarts-radial-chart": { component: chartExample231 },
+  "ex-labels-echarts-slope-chart": { component: chartExample232 },
+  "ex-labels-echarts-sunburst-chart": { component: chartExample233 },
+  "ex-labels-echarts-treemap": { component: chartExample234 },
+  "ex-legend-echarts-heatmap": { component: chartExample235 },
+  "ex-legend-position-echarts-line-chart": { component: chartExample236 },
+  "ex-legend-variants-echarts-line-chart": { component: chartExample237 },
+  "ex-lines-echarts-radar-chart": { component: chartExample238 },
+  "ex-links-echarts-bar-list": { component: chartExample239 },
+  "ex-loading-state-echarts-area-chart": { component: chartExample240 },
+  "ex-loading-state-echarts-bar-chart": { component: chartExample241 },
+  "ex-loading-state-echarts-bar-list": { component: chartExample242 },
+  "ex-loading-state-echarts-box-plot": { component: chartExample243 },
+  "ex-loading-state-echarts-bullet-chart": { component: chartExample244 },
+  "ex-loading-state-echarts-bump-chart": { component: chartExample245 },
+  "ex-loading-state-echarts-candlestick-chart": { component: chartExample246 },
+  "ex-loading-state-echarts-category-bar": { component: chartExample247 },
+  "ex-loading-state-echarts-choropleth-map": { component: chartExample248 },
+  "ex-loading-state-echarts-combo-chart": { component: chartExample249 },
+  "ex-loading-state-echarts-contribution-graph": { component: chartExample250 },
+  "ex-loading-state-echarts-dumbbell-chart": { component: chartExample251 },
+  "ex-loading-state-echarts-funnel-chart": { component: chartExample252 },
+  "ex-loading-state-echarts-gantt-chart": { component: chartExample253 },
+  "ex-loading-state-echarts-gauge-chart": { component: chartExample254 },
+  "ex-loading-state-echarts-heatmap": { component: chartExample255 },
+  "ex-loading-state-echarts-histogram": { component: chartExample256 },
+  "ex-loading-state-echarts-line-chart": { component: chartExample257 },
+  "ex-loading-state-echarts-network-graph": { component: chartExample258 },
+  "ex-loading-state-echarts-pie-chart": { component: chartExample259 },
+  "ex-loading-state-echarts-radar-chart": { component: chartExample260 },
+  "ex-loading-state-echarts-radial-chart": { component: chartExample261 },
+  "ex-loading-state-echarts-range-bar-chart": { component: chartExample262 },
+  "ex-loading-state-echarts-sankey-chart": { component: chartExample263 },
+  "ex-loading-state-echarts-scatter-chart": { component: chartExample264 },
+  "ex-loading-state-echarts-slope-chart": { component: chartExample265 },
+  "ex-loading-state-echarts-sparkline": { component: chartExample266 },
+  "ex-loading-state-echarts-sunburst-chart": { component: chartExample267 },
+  "ex-loading-state-echarts-tracker": { component: chartExample268 },
+  "ex-loading-state-echarts-treemap": { component: chartExample269 },
+  "ex-loading-state-echarts-violin-plot": { component: chartExample270 },
+  "ex-loading-state-echarts-waffle-chart": { component: chartExample271 },
+  "ex-loading-state-echarts-waterfall-chart": { component: chartExample272 },
+  "ex-localized-echarts-contribution-graph": { component: chartExample273 },
+  "ex-marker-echarts-category-bar": { component: chartExample274 },
+  "ex-marker-echarts-range-bar-chart": { component: chartExample275 },
+  "ex-max-highlight-echarts-bar-chart": { component: chartExample276 },
+  "ex-milestones-echarts-gantt-chart": { component: chartExample277 },
+  "ex-missing-echarts-choropleth-map": { component: chartExample278 },
+  "ex-needle-echarts-gauge-chart": { component: chartExample279 },
+  "ex-negative-echarts-dumbbell-chart": { component: chartExample280 },
+  "ex-negative-echarts-histogram": { component: chartExample281 },
+  "ex-negative-echarts-range-bar-chart": { component: chartExample282 },
+  "ex-negative-echarts-waterfall-chart": { component: chartExample283 },
+  "ex-nested-echarts-sunburst-chart": { component: chartExample284 },
+  "ex-order-echarts-bar-list": { component: chartExample285 },
+  "ex-order-echarts-sunburst-chart": { component: chartExample286 },
+  "ex-outliers-echarts-box-plot": { component: chartExample287 },
+  "ex-outline-echarts-box-plot": { component: chartExample288 },
+  "ex-outline-echarts-range-bar-chart": { component: chartExample289 },
+  "ex-outside-labels-echarts-pie-chart": { component: chartExample290 },
+  "ex-partial-period-echarts-area-chart": { component: chartExample291 },
+  "ex-partial-period-echarts-bar-chart": { component: chartExample292 },
+  "ex-partial-period-echarts-combo-chart": { component: chartExample293 },
+  "ex-partial-period-echarts-line-chart": { component: chartExample294 },
+  "ex-percent-echarts-category-bar": { component: chartExample295 },
+  "ex-percent-echarts-histogram": { component: chartExample296 },
+  "ex-period-comparison-echarts-area-chart": { component: chartExample297 },
+  "ex-period-comparison-echarts-bar-chart": { component: chartExample298 },
+  "ex-period-comparison-echarts-line-chart": { component: chartExample299 },
+  "ex-point-click-echarts-scatter-chart": { component: chartExample300 },
+  "ex-progress-echarts-gantt-chart": { component: chartExample301 },
+  "ex-progress-echarts-radial-chart": { component: chartExample302 },
+  "ex-quadrant-echarts-scatter-chart": { component: chartExample303 },
+  "ex-range-presets-echarts-area-chart": { component: chartExample304 },
+  "ex-reference-echarts-sparkline": { component: chartExample305 },
+  "ex-reference-lines-echarts-area-chart": { component: chartExample306 },
+  "ex-reference-lines-echarts-bar-chart": { component: chartExample307 },
+  "ex-reference-lines-echarts-combo-chart": { component: chartExample308 },
+  "ex-reference-lines-echarts-line-chart": { component: chartExample309 },
+  "ex-reference-lines-echarts-scatter-chart": { component: chartExample310 },
+  "ex-reference-lines-echarts-waterfall-chart": { component: chartExample311 },
+  "ex-rounding-echarts-waffle-chart": { component: chartExample312 },
+  "ex-sample-size-echarts-area-chart": { component: chartExample313 },
+  "ex-sample-size-echarts-bar-chart": { component: chartExample314 },
+  "ex-sample-size-echarts-combo-chart": { component: chartExample315 },
+  "ex-sample-size-echarts-line-chart": { component: chartExample316 },
+  "ex-sample-size-echarts-scatter-chart": { component: chartExample317 },
+  "ex-samples-echarts-violin-plot": { component: chartExample318 },
+  "ex-scale-echarts-slope-chart": { component: chartExample319 },
+  "ex-seats-echarts-waffle-chart": { component: chartExample320 },
+  "ex-select-echarts-contribution-graph": { component: chartExample321 },
+  "ex-select-echarts-funnel-chart": { component: chartExample322 },
+  "ex-select-echarts-tracker": { component: chartExample323 },
+  "ex-selectable-echarts-bar-list": { component: chartExample324 },
+  "ex-selected-echarts-radar-chart": { component: chartExample325 },
+  "ex-selection-echarts-area-chart": { component: chartExample326 },
+  "ex-selection-echarts-bar-chart": { component: chartExample327 },
+  "ex-selection-echarts-line-chart": { component: chartExample328 },
+  "ex-selection-echarts-pie-chart": { component: chartExample329 },
+  "ex-services-echarts-tracker": { component: chartExample330 },
+  "ex-shape-echarts-violin-plot": { component: chartExample331 },
+  "ex-shapes-echarts-pie-chart": { component: chartExample332 },
+  "ex-single-echarts-radial-chart": { component: chartExample333 },
+  "ex-single-echarts-slope-chart": { component: chartExample334 },
+  "ex-single-echarts-sunburst-chart": { component: chartExample335 },
+  "ex-size-echarts-category-bar": { component: chartExample336 },
+  "ex-size-echarts-tracker": { component: chartExample337 },
+  "ex-solid-echarts-box-plot": { component: chartExample338 },
+  "ex-stacked-echarts-radial-chart": { component: chartExample339 },
+  "ex-stacked-type-echarts-combo-chart": { component: chartExample340 },
+  "ex-stacking-echarts-area-chart": { component: chartExample341 },
+  "ex-stacking-echarts-bar-chart": { component: chartExample342 },
+  "ex-straight-echarts-bump-chart": { component: chartExample343 },
+  "ex-strokes-echarts-area-chart": { component: chartExample344 },
+  "ex-strokes-echarts-line-chart": { component: chartExample345 },
+  "ex-survey-echarts-category-bar": { component: chartExample346 },
+  "ex-symbols-echarts-scatter-chart": { component: chartExample347 },
+  "ex-synced-crosshair-echarts-bar-chart": { component: chartExample348 },
+  "ex-synced-crosshair-echarts-combo-chart": { component: chartExample349 },
+  "ex-synced-crosshair-echarts-line-chart": { component: chartExample350 },
+  "ex-table-echarts-sankey-chart": { component: chartExample351 },
+  "ex-table-echarts-sparkline": { component: chartExample352 },
+  "ex-table-echarts-treemap": { component: chartExample353 },
+  "ex-table-echarts-waterfall-chart": { component: chartExample354 },
+  "ex-tapered-variant-echarts-funnel-chart": { component: chartExample355 },
+  "ex-thresholds-echarts-contribution-graph": { component: chartExample356 },
+  "ex-tooltip-corners-echarts-bar-chart": { component: chartExample357 },
+  "ex-tooltip-position-echarts-bar-chart": { component: chartExample358 },
+  "ex-tooltip-surfaces-echarts-bar-chart": { component: chartExample359 },
+  "ex-track-variant-echarts-bar-list": { component: chartExample360 },
+  "ex-truncated-axis-echarts-area-chart": { component: chartExample361 },
+  "ex-truncated-axis-echarts-bar-chart": { component: chartExample362 },
+  "ex-truncated-axis-echarts-line-chart": { component: chartExample363 },
+  "ex-truncated-axis-echarts-scatter-chart": { component: chartExample364 },
+  "ex-types-echarts-gauge-chart": { component: chartExample365 },
+  "ex-units-echarts-bullet-chart": { component: chartExample366 },
+  "ex-values-echarts-heatmap": { component: chartExample367 },
+  "ex-values-echarts-histogram": { component: chartExample368 },
+  "ex-values-echarts-waterfall-chart": { component: chartExample369 },
+  "ex-variants-echarts-sparkline": { component: chartExample370 },
+  "ex-vertical-echarts-sankey-chart": { component: chartExample371 },
+  "ex-volume-echarts-candlestick-chart": { component: chartExample372 },
+  "ex-weighted-echarts-network-graph": { component: chartExample373 },
+  "ex-zoom-echarts-candlestick-chart": { component: chartExample374 },
+  "ex-zoom-echarts-choropleth-map": { component: chartExample375 },
+  "ex-zoom-echarts-line-chart": { component: chartExample376 },
+  "ex-zoom-echarts-scatter-chart": { component: chartExample377 },
 };

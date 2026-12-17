@@ -1,0 +1,214 @@
+---
+title: Histogram
+description: Group individual measurements into equal intervals to see where values cluster and how far they spread.
+image: /og/og-image.png
+links:
+  github: https://github.com/honestui/honestui/blob/main/registry/default/charts/histogram.tsx
+  doc: https://echarts.apache.org/en/index.html
+  api: https://echarts.apache.org/en/option.html#series-custom
+---
+
+<ComponentPreview title="Order packing times" name="ex-echarts-histogram" />
+
+## Overview
+
+A histogram of packing times shows how often an order takes five minutes, ten minutes, or nearly an hour. Each bar counts observations in a numeric interval. Keep the empty intervals so a gap in the data stays visible. Use a [Bar Chart](/docs/charts/bar-chart/static) for named categories or a [Box Plot](/docs/charts/box-plot/static) to compare several groups.
+
+## Installation
+
+<CommandBlock commands={["honestui"]} />
+
+## Usage
+
+Pass one number per observation. Here each bar covers five minutes.
+
+```tsx
+import { Histogram, type ChartConfig } from "honestui/charts";
+
+const data = [2, 5, 8, 8, 10, 11, 12, 12, 13, 14, 15, 16, 17, 20, 23, 27];
+
+const chartConfig = {
+  count: { label: "Orders", colors: { light: ["#2563eb"], dark: ["#3b82f6"] } },
+} satisfies ChartConfig;
+
+export function PackingTimes() {
+  return (
+    <Histogram data={data} config={chartConfig} binWidth={5} className="h-80 w-full">
+      <Histogram.Grid />
+      <Histogram.XAxis tickFormatter={(value) => `${value} min`} />
+      <Histogram.YAxis />
+      <Histogram.Legend />
+      <Histogram.Tooltip />
+      <Histogram.Bars />
+    </Histogram>
+  );
+}
+```
+
+An observation on a boundary goes into the interval on its right. The last interval includes its upper boundary. For example, with intervals from 0 to 5 and 5 to 10, both 5 and 10 go in the second bar. Non-finite values are skipped.
+
+Use the same `binWidth` across samples to compare their shapes. <ForReact>The exported `binHistogram(data, { binWidth: 5 })` helper returns the same start, end, and count for a table or a download.</ForReact>
+
+## Examples
+
+### Share of observations
+
+Ten-dollar intervals show the share of all baskets. Inspect any bar to see the count behind the percentage.
+
+<ComponentPreview title="Basket value by price band" name="ex-percent-echarts-histogram" />
+
+### Counts above bars
+
+Print the count on each bar when a reader needs to compare neighboring intervals. Narrow bars drop the text first.
+
+<ComponentPreview title="Class scores" name="ex-values-echarts-histogram" />
+
+### Across zero
+
+A negative error means the forecast was cooler than the measured temperature. The bins align to whole degrees on both sides of zero.
+
+<ComponentPreview title="Forecast error in degrees" name="ex-negative-echarts-histogram" />
+
+### Fixed bin count
+
+Split the observed range into eight equal parts. The gap is zero so neighboring bars meet at their shared boundary.
+
+<ComponentPreview title="Bicycle trip distance" name="ex-bins-echarts-histogram" />
+
+### Loading
+
+A neutral preview holds the chart’s space while the data arrives.
+
+<ComponentPreview title="Loading" name="ex-loading-state-echarts-histogram" />
+
+## Accessibility
+
+By default, screen readers announce the sample size and the interval with the most observations. Include the interval boundaries and counts in a table when readers need to check individual bins.
+
+With a tooltip, Tab focuses the plot. Use the arrow keys to inspect bins, Home and End to jump to the first and last, and Escape to close the tooltip. Screen readers announce the formatted value.
+
+## API reference
+
+<ApiHeading>Histogram</ApiHeading>
+
+<ApiTable>
+  <ApiRow name="data" type="number[]" required>
+    One observation per entry. Non-finite numbers are ignored.
+  </ApiRow>
+  <ApiRow name="config" type="ChartConfig" required>
+    Label and colors for the key used by `Bars`, usually `count`.
+  </ApiRow>
+  <ApiRow name="binWidth" type="number">
+    Positive interval width. Takes precedence over `binCount` and aligns edges to multiples of the width.
+  </ApiRow>
+  <ApiRow name="binCount" type="number">
+    Number of equal intervals, capped at 1,000. Defaults to one plus the ceiling of the base-two logarithm of the sample size.
+  </ApiRow>
+  <ApiRow name="mode" type='"count" | "percent"' default='"count"'>
+    Draws the count or the percentage of all observations in each interval.
+  </ApiRow>
+  <ApiRow name="className" type="string">
+    Additional CSS classes for the chart container. Give the chart an explicit height.
+  </ApiRow>
+  <ApiRow name="style" type="CSSProperties">
+    Inline styles for the chart container.
+  </ApiRow>
+  <ApiRow name="animation" type="boolean" default="true">
+    Enables the entrance animation. Reduced-motion preferences disable it automatically.
+  </ApiRow>
+  <ApiRow name="isLoading" type="boolean" default="false">
+    Shows a neutral placeholder with a loading indicator.
+  </ApiRow>
+  <ApiRow name="ariaLabel" type="string">
+    Accessible name for the plot. The generated summary includes the sample size and the interval with the most observations.
+  </ApiRow>
+  <ApiRow name="onPointClick" type="(point: HistogramBin) => void">
+    Receives a bin with its start, end, and count when clicked.
+  </ApiRow>
+  <ApiRow name="chartOptions" type="Record<string, unknown>">
+    ECharts options merged over the generated options at the top level.
+  </ApiRow>
+</ApiTable>
+
+<ApiHeading>Grid</ApiHeading>
+
+Adds dashed guides along the numeric scale. Takes no props.
+
+<ApiHeading>XAxis</ApiHeading>
+
+<ApiTable>
+  <ApiRow name="tickFormatter" type="(value: number) => string">
+    Formats the numeric tick labels.
+  </ApiRow>
+  <ApiRow name="tickCount" type="number">
+    Approximate number of intervals on the axis. The chart chooses a readable spacing when omitted.
+  </ApiRow>
+  <ApiRow name="hideDots" type="boolean" default="false">
+    Hides the small round ticks next to axis labels.
+  </ApiRow>
+</ApiTable>
+
+<ApiHeading>YAxis</ApiHeading>
+
+<ApiTable>
+  <ApiRow name="tickFormatter" type="(value: number) => string">
+    Formats the numeric tick labels.
+  </ApiRow>
+  <ApiRow name="tickCount" type="number">
+    Approximate number of intervals on the axis. The chart chooses a readable spacing when omitted.
+  </ApiRow>
+  <ApiRow name="hideDots" type="boolean" default="false">
+    Hides the small round ticks next to axis labels.
+  </ApiRow>
+</ApiTable>
+
+<ApiHeading>Bars</ApiHeading>
+
+<ApiTable>
+  <ApiRow name="dataKey" type="string" default='"count"'>
+    Key in `config` for the bar color and label.
+  </ApiRow>
+  <ApiRow name="variant" type='"solid" | "soft"' default='"solid"'>
+    Solid fill or a tinted fill with a border.
+  </ApiRow>
+  <ApiRow name="gap" type="number" default="1">
+    Space between neighboring bars in pixels.
+  </ApiRow>
+  <ApiRow name="radius" type="number" default="2">
+    Top corner radius in pixels.
+  </ApiRow>
+  <ApiRow name="showValues" type="boolean" default="false">
+    Shows the count or percentage above each bar.
+  </ApiRow>
+</ApiTable>
+
+<ApiHeading>Legend</ApiHeading>
+
+<ApiTable>
+  <ApiRow name="variant" type="LegendVariant" default='"rounded-square"'>
+    Indicator shape beside each label.
+  </ApiRow>
+  <ApiRow name="align" type='"left" | "center" | "right"' default='"center"'>
+    Horizontal alignment of the legend.
+  </ApiRow>
+  <ApiRow name="verticalAlign" type='"top" | "bottom"' default='"bottom"'>
+    Places the legend above or below the chart.
+  </ApiRow>
+</ApiTable>
+
+<ApiHeading>Tooltip</ApiHeading>
+
+<ApiTable>
+  <ApiRow name="variant" type='"default" | "frosted-glass"' default='"default"'>
+    Tooltip surface treatment.
+  </ApiRow>
+  <ApiRow name="roundness" type='"sm" | "md" | "lg" | "xl"' default='"lg"'>
+    Tooltip corner radius.
+  </ApiRow>
+  <ApiRow name="position" type='"fixed" | "variable"' default='"variable"'>
+    Pins the tooltip to the top or lets it follow the pointer.
+  </ApiRow>
+  <ApiRow name="valueFormatter" type="(value: number) => string">
+    Formats numeric values in the tooltip.
+  </ApiRow>
+</ApiTable>

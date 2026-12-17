@@ -1,0 +1,188 @@
+---
+title: Slope Chart
+description: Compare two moments on the same scale and follow the change for each category.
+image: /og/og-image.png
+links:
+  github: https://github.com/honestui/honestui/blob/main/registry/default/charts/slope-chart.tsx
+  doc: https://echarts.apache.org/en/index.html
+  api: https://echarts.apache.org/en/option.html#series-custom
+---
+
+<ComponentPreview title="Commuting choices in two surveys" name="ex-echarts-slope-chart" />
+
+## Overview
+
+A slope chart shows which categories rose, which fell, and which traded places between two surveys. Read the exact values at the ends. The line joins the two measurements and makes no claim about what happened in between. Use a [Line Chart](/docs/charts/line-chart/static) for more dates or a [Dumbbell Chart](/docs/charts/dumbbell-chart/static) for a long list of close pairs.
+
+## Installation
+
+<CommandBlock commands={["honestui"]} />
+
+## Usage
+
+Give the two periods the keys `start` and `end` in `config`. Add a color for each category.
+
+```tsx
+import { SlopeChart, type ChartConfig } from "honestui/charts";
+
+const data = [
+  { name: "Car", start: 42, end: 33 },
+  { name: "Train", start: 27, end: 30 },
+  { name: "Bicycle", start: 8, end: 17 },
+  { name: "Bus", start: 17, end: 12 },
+  { name: "Walk", start: 6, end: 8 },
+];
+
+const chartConfig = {
+  start: { label: "2019", colors: { light: ["#71717a"], dark: ["#a1a1aa"] } },
+  end: { label: "2026", colors: { light: ["#2563eb"], dark: ["#3b82f6"] } },
+  Car: { label: "Car", colors: { light: ["#2563eb"], dark: ["#3b82f6"] } },
+  Train: { label: "Train", colors: { light: ["#059669"], dark: ["#10b981"] } },
+  Bicycle: { label: "Bicycle", colors: { light: ["#ea580c"], dark: ["#f97316"] } },
+  Bus: { label: "Bus", colors: { light: ["#7c3aed"], dark: ["#8b5cf6"] } },
+  Walk: { label: "Walk", colors: { light: ["#71717a"], dark: ["#a1a1aa"] } },
+} satisfies ChartConfig;
+
+export function CommutingChoices() {
+  return (
+    <SlopeChart
+      data={data}
+      config={chartConfig}
+      changeFormatter={(value) => `${value} pp`}
+      className="h-80 w-full"
+    >
+      <SlopeChart.Labels />
+      <SlopeChart.Tooltip valueFormatter={(value) => `${value}%`} />
+      <SlopeChart.Lines />
+    </SlopeChart>
+  );
+}
+```
+
+Both sides use one scale. When neighboring labels are close, short guides connect them to the correct points. Keep the list short, especially if several values tie. For a percentage, a move from 30% to 40% is a gain of 10 percentage points.
+
+## Examples
+
+### Color by direction
+
+The direction of each line shows the change. Teal marks increases, amber marks decreases, and gray marks ties.
+
+<ComponentPreview title="Annual orders by branch" name="ex-direction-echarts-slope-chart" />
+
+### Single color
+
+The labels identify each task directly, leaving the slopes to show which tasks took less time after the update.
+
+<ComponentPreview title="Time spent on routine tasks" name="ex-single-echarts-slope-chart" />
+
+### One set of names
+
+Name each station on the left and reserve the right side for the later readings. Values use the same unit throughout.
+
+<ComponentPreview title="Rainfall by station" name="ex-labels-echarts-slope-chart" />
+
+### Full percentage scale
+
+Both columns run from zero to one hundred percent. The tooltip gives the difference in percentage points.
+
+<ComponentPreview title="Plan adoption" name="ex-scale-echarts-slope-chart" />
+
+### Loading
+
+A neutral preview holds the chart’s space while the data arrives.
+
+<ComponentPreview title="Loading" name="ex-loading-state-echarts-slope-chart" />
+
+## Accessibility
+
+By default, screen readers announce the period names and up to six pairs of values. Label at least one end of every line by name. Include the direction of change in the text summary.
+
+With a tooltip, Tab focuses the plot. Use the arrow keys to inspect values, Home and End to jump to the first and last, and Escape to close the tooltip. Screen readers announce the formatted value.
+
+## API reference
+
+<ApiHeading>SlopeChart</ApiHeading>
+
+<ApiTable>
+  <ApiRow name="data" type="PairedValue[]" required>
+    Rows with a `name` and numeric `start` and `end` values.
+  </ApiRow>
+  <ApiRow name="config" type="ChartConfig" required>
+    Period labels keyed by `start` and `end`, with a color per name or direction.
+  </ApiRow>
+  <ApiRow name="min" type="number">
+    Lower limit of the shared numeric scale.
+  </ApiRow>
+  <ApiRow name="max" type="number">
+    Upper limit of the shared numeric scale.
+  </ApiRow>
+  <ApiRow name="changeFormatter" type="(value: number) => string">
+    Formats the magnitude of the change. The chart adds the sign.
+  </ApiRow>
+  <ApiRow name="className" type="string">
+    Additional CSS classes for the chart container. Give the chart an explicit height.
+  </ApiRow>
+  <ApiRow name="style" type="CSSProperties">
+    Inline styles for the chart container.
+  </ApiRow>
+  <ApiRow name="animation" type="boolean" default="true">
+    Enables the entrance animation. Reduced-motion preferences disable it automatically.
+  </ApiRow>
+  <ApiRow name="isLoading" type="boolean" default="false">
+    Shows a neutral placeholder with a loading indicator.
+  </ApiRow>
+  <ApiRow name="ariaLabel" type="string">
+    Accessible name for the plot. The generated summary includes the period names and up to six pairs of values.
+  </ApiRow>
+  <ApiRow name="onPointClick" type="(point: PairedValue) => void">
+    Receives an observation group or row when clicked.
+  </ApiRow>
+  <ApiRow name="chartOptions" type="Record<string, unknown>">
+    ECharts options merged over the generated options at the top level.
+  </ApiRow>
+</ApiTable>
+
+<ApiHeading>Lines</ApiHeading>
+
+<ApiTable>
+  <ApiRow name="strokeWidth" type="number" default="2">
+    Line width in pixels.
+  </ApiRow>
+  <ApiRow name="radius" type="number" default="4">
+    Endpoint radius in pixels. Set to zero to hide the dots.
+  </ApiRow>
+  <ApiRow name="colorBy" type='"name" | "direction"' default='"name"'>
+    Looks up colors by row name or the keys `increase`, `decrease`, and `steady`.
+  </ApiRow>
+</ApiTable>
+
+<ApiHeading>Labels</ApiHeading>
+
+<ApiTable>
+  <ApiRow name="showNames" type='"both" | "start" | "end" | "none"' default='"both"'>
+    Chooses where to print each row name.
+  </ApiRow>
+  <ApiRow name="showValues" type="boolean" default="true">
+    Includes the numeric value beside each endpoint.
+  </ApiRow>
+  <ApiRow name="valueFormatter" type="(value: number) => string">
+    Formats both endpoint values. Defaults to the tooltip formatter.
+  </ApiRow>
+</ApiTable>
+
+<ApiHeading>Tooltip</ApiHeading>
+
+<ApiTable>
+  <ApiRow name="variant" type='"default" | "frosted-glass"' default='"default"'>
+    Tooltip surface treatment.
+  </ApiRow>
+  <ApiRow name="roundness" type='"sm" | "md" | "lg" | "xl"' default='"lg"'>
+    Tooltip corner radius.
+  </ApiRow>
+  <ApiRow name="position" type='"fixed" | "variable"' default='"variable"'>
+    Pins the tooltip to the top or lets it follow the pointer.
+  </ApiRow>
+  <ApiRow name="valueFormatter" type="(value: number) => string">
+    Formats numeric values in the tooltip.
+  </ApiRow>
+</ApiTable>

@@ -1,0 +1,25 @@
+---
+title: Network Graph Examples
+description: Complete network graph layouts for software dependencies, team handoffs, and transit routes.
+image: /og/og-image.png
+---
+
+Network graphs shown with the figures and controls around them. The numbers are sample data. Open the Code tab to copy an example, then replace the data, labels, units, and headline figures together so they agree.
+
+## Build dependencies
+
+The arrows run from each package to the next build step. Follow the path to see which jobs wait for the shared package.
+
+<ComponentPreview title="Build dependencies" name="b-pipeline-echarts-network-graph" />
+
+## Team handoffs
+
+The same transfers can be read as a circle or as a hand-placed diagram. Link width encodes the number of transfers.
+
+<ComponentPreview title="Team handoffs" name="b-handoffs-echarts-network-graph" />
+
+## Transit links
+
+Circle size follows daily entries at each stop. Two lines meet at Union. The headline gives the total number of entries.
+
+<ComponentPreview title="Transit links" name="b-transit-echarts-network-graph" />

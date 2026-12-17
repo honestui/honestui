@@ -1,0 +1,203 @@
+---
+title: Violin Plot
+description: Compare the shapes of distributions with a smoothed outline for each sample.
+image: /og/og-image.png
+links:
+  github: https://github.com/honestui/honestui/blob/main/registry/default/charts/violin-plot.tsx
+  doc: https://echarts.apache.org/en/index.html
+  api: https://echarts.apache.org/en/option.html#series-custom
+---
+
+<ComponentPreview title="Session length by device" name="ex-echarts-violin-plot" />
+
+## Overview
+
+The widest parts of a violin mark the values where observations concentrate. Two peaks can reveal two kinds of session that a single median hides. Every group gets the same maximum width, so the width of one group tells you nothing about its sample size. Use a [Box Plot](/docs/charts/box-plot/static) for small samples or a [Histogram](/docs/charts/histogram/static) for exact counts in intervals.
+
+## Installation
+
+<CommandBlock commands={["honestui"]} />
+
+## Usage
+
+Give each device a list of session lengths in minutes. Add a matching entry in `config` for each device.
+
+```tsx
+import { ViolinPlot, type ChartConfig } from "honestui/charts";
+
+const data = [
+  {
+    name: "Phone",
+    values: [
+      1, 2, 2, 3, 3, 3, 4, 4, 4, 4, 5, 5, 5, 6, 6, 6, 7, 7, 8, 9, 10, 11, 12, 14, 15, 16, 18, 22,
+    ],
+  },
+  {
+    name: "Tablet",
+    values: [
+      2, 3, 4, 6, 7, 8, 8, 9, 10, 10, 11, 11, 12, 12, 12, 13, 14, 16, 17, 18, 18, 19, 21, 23, 26,
+      30,
+    ],
+  },
+];
+
+const chartConfig = {
+  Phone: { label: "Phone", colors: { light: ["#2563eb"], dark: ["#3b82f6"] } },
+  Tablet: { label: "Tablet", colors: { light: ["#2563eb"], dark: ["#3b82f6"] } },
+} satisfies ChartConfig;
+
+export function SessionLengths() {
+  return (
+    <ViolinPlot data={data} config={chartConfig} min={0} className="h-80 w-full">
+      <ViolinPlot.Grid />
+      <ViolinPlot.XAxis />
+      <ViolinPlot.YAxis tickFormatter={(value) => `${value} min`} />
+      <ViolinPlot.Tooltip valueFormatter={(value) => `${value} min`} />
+      <ViolinPlot.Violins />
+    </ViolinPlot>
+  );
+}
+```
+
+The outline uses a Gaussian kernel and stops at the sample minimum and maximum. A smaller `bandwidth` reveals more detail and can make random variation look like a peak. Check the result against the samples with `showPoints`. Groups with identical observations appear as a line.
+
+## Examples
+
+### Individual samples
+
+Each dot is one wait. A small horizontal offset separates repeated times without changing their vertical position.
+
+<ComponentPreview title="Waits by shift" name="ex-samples-echarts-violin-plot" />
+
+### Narrower bandwidth
+
+A one-minute bandwidth separates the two peaks on Route A. Compare several bandwidths before attributing the peaks to different groups.
+
+<ComponentPreview title="Trip times by route" name="ex-bandwidth-echarts-violin-plot" />
+
+### Density alone
+
+Hide the center marks to focus on the outline. The widest slice in each take is its highest estimated density.
+
+<ComponentPreview title="Recording levels" name="ex-shape-echarts-violin-plot" />
+
+### More groups
+
+Slimmer shapes leave room for seven weekdays. A shared vertical axis keeps the order sizes comparable.
+
+<ComponentPreview title="Coffee orders by weekday" name="ex-compact-echarts-violin-plot" />
+
+### Loading
+
+A neutral preview holds the chart’s space while the data arrives.
+
+<ComponentPreview title="Loading" name="ex-loading-state-echarts-violin-plot" />
+
+## Accessibility
+
+By default, screen readers announce sample sizes and medians for up to six groups. Describe the peaks in words and give the size of each sample. A median alone can hide two distinct clusters.
+
+With a tooltip, Tab focuses the plot. Use the arrow keys to inspect values, Home and End to jump to the first and last, and Escape to close the tooltip. Screen readers announce the formatted value.
+
+## API reference
+
+<ApiHeading>ViolinPlot</ApiHeading>
+
+<ApiTable>
+  <ApiRow name="data" type="DistributionGroup[]" required>
+    Groups with a `name` and a `values` array of raw numeric measurements.
+  </ApiRow>
+  <ApiRow name="config" type="ChartConfig" required>
+    Labels and theme colors keyed by group name.
+  </ApiRow>
+  <ApiRow name="min" type="number">
+    Lower limit of the shared numeric scale.
+  </ApiRow>
+  <ApiRow name="max" type="number">
+    Upper limit of the shared numeric scale.
+  </ApiRow>
+  <ApiRow name="className" type="string">
+    Additional CSS classes for the chart container. Give the chart an explicit height.
+  </ApiRow>
+  <ApiRow name="style" type="CSSProperties">
+    Inline styles for the chart container.
+  </ApiRow>
+  <ApiRow name="animation" type="boolean" default="true">
+    Enables the entrance animation. Reduced-motion preferences disable it automatically.
+  </ApiRow>
+  <ApiRow name="isLoading" type="boolean" default="false">
+    Shows a neutral placeholder with a loading indicator.
+  </ApiRow>
+  <ApiRow name="ariaLabel" type="string">
+    Accessible name for the plot. The generated summary includes sample sizes and medians for up to six groups.
+  </ApiRow>
+  <ApiRow name="onPointClick" type="(point: DistributionGroup) => void">
+    Receives an observation group or row when clicked.
+  </ApiRow>
+  <ApiRow name="chartOptions" type="Record<string, unknown>">
+    ECharts options merged over the generated options at the top level.
+  </ApiRow>
+</ApiTable>
+
+<ApiHeading>Grid</ApiHeading>
+
+Adds dashed guides along the numeric scale. Takes no props.
+
+<ApiHeading>XAxis</ApiHeading>
+
+<ApiTable>
+  <ApiRow name="tickFormatter" type="(value: string, index: number) => string">
+    Formats each category label.
+  </ApiRow>
+  <ApiRow name="hideDots" type="boolean" default="false">
+    Hides the small round ticks next to axis labels.
+  </ApiRow>
+</ApiTable>
+
+<ApiHeading>YAxis</ApiHeading>
+
+<ApiTable>
+  <ApiRow name="tickFormatter" type="(value: number) => string">
+    Formats the numeric tick labels.
+  </ApiRow>
+  <ApiRow name="tickCount" type="number">
+    Approximate number of intervals on the axis. The chart chooses a readable spacing when omitted.
+  </ApiRow>
+  <ApiRow name="hideDots" type="boolean" default="false">
+    Hides the small round ticks next to axis labels.
+  </ApiRow>
+</ApiTable>
+
+<ApiHeading>Violins</ApiHeading>
+
+<ApiTable>
+  <ApiRow name="width" type="number" default="0.76">
+    Fraction of a category slot used at peak density.
+  </ApiRow>
+  <ApiRow name="bandwidth" type="number">
+    Smoothing width in the same units as the data. Defaults to the sample standard deviation multiplied by the sample size to the power of −0.2.
+  </ApiRow>
+  <ApiRow name="showBox" type="boolean" default="true">
+    Shows the median and inner quartiles inside the shape.
+  </ApiRow>
+  <ApiRow name="showPoints" type="boolean" default="false">
+    Overlays individual observations with a slight horizontal offset.
+  </ApiRow>
+</ApiTable>
+
+<ApiHeading>Tooltip</ApiHeading>
+
+<ApiTable>
+  <ApiRow name="variant" type='"default" | "frosted-glass"' default='"default"'>
+    Tooltip surface treatment.
+  </ApiRow>
+  <ApiRow name="roundness" type='"sm" | "md" | "lg" | "xl"' default='"lg"'>
+    Tooltip corner radius.
+  </ApiRow>
+  <ApiRow name="position" type='"fixed" | "variable"' default='"variable"'>
+    Pins the tooltip to the top or lets it follow the pointer.
+  </ApiRow>
+  <ApiRow name="valueFormatter" type="(value: number) => string">
+    Formats numeric values in the tooltip.
+  </ApiRow>
+</ApiTable>

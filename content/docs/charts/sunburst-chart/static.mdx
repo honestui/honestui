@@ -1,0 +1,207 @@
+---
+title: Sunburst Chart
+description: Trace how a total divides into groups and subgroups across concentric rings.
+image: /og/og-image.png
+links:
+  github: https://github.com/honestui/honestui/blob/main/registry/default/charts/sunburst-chart.tsx
+  doc: https://echarts.apache.org/en/index.html
+  api: https://echarts.apache.org/en/option.html#series-sunburst
+---
+
+<ComponentPreview title="Storage by folder and file type" name="ex-echarts-sunburst-chart" />
+
+## Overview
+
+Read from the center out. Each sector on the first ring is a top-level group. The sectors outside it divide that group into its children. This makes the path from a file type to its parent folder easy to follow. A [Treemap](/docs/charts/treemap/static) leaves more room for long names and a [Pie Chart](/docs/charts/pie-chart/static) works for a single level.
+
+## Installation
+
+<CommandBlock commands={["honestui"]} />
+
+## Usage
+
+Give each leaf a positive `value`. Group leaves under a parent with `children`.
+
+```tsx
+import { SunburstChart, type ChartConfig } from "honestui/charts";
+
+const data = [
+  {
+    name: "projects",
+    children: [
+      { name: "Video", value: 124 },
+      { name: "Design", value: 76 },
+    ],
+  },
+  {
+    name: "library",
+    children: [
+      { name: "Photos", value: 57 },
+      { name: "Music", value: 43 },
+    ],
+  },
+];
+
+const chartConfig = {
+  projects: { label: "Projects", colors: { light: ["#2563eb"], dark: ["#3b82f6"] } },
+  library: { label: "Library", colors: { light: ["#059669"], dark: ["#10b981"] } },
+} satisfies ChartConfig;
+
+export function StorageUsage() {
+  return (
+    <SunburstChart data={data} config={chartConfig} className="h-80 w-full">
+      <SunburstChart.Legend />
+      <SunburstChart.Tooltip valueFormatter={(value) => `${value} GB`} />
+      <SunburstChart.Center label="Storage" />
+      <SunburstChart.Rings />
+    </SunburstChart>
+  );
+}
+```
+
+The chart adds up the children to size each branch. Put only the top-level names in `config` and use descriptive names for the descendants. The tooltip gives the path to a segment. Limit the depth and combine small leaves when the outer ring becomes hard to read.
+
+## Examples
+
+### Names on rings
+
+Print short names on wide segments. The tooltip keeps the full path for smaller segments and narrow screens.
+
+<ComponentPreview title="Training hours" name="ex-labels-echarts-sunburst-chart" />
+
+### Three levels
+
+Each ring adds one level of detail. Inspect an outer segment to see its share of the group immediately inside it.
+
+<ComponentPreview title="Operations budget" name="ex-nested-echarts-sunburst-chart" />
+
+### Preserve the input order
+
+Follow the day clockwise from midnight. Supplying the order keeps a long afternoon from shifting ahead of the morning.
+
+<ComponentPreview title="Hours in a day" name="ex-order-echarts-sunburst-chart" />
+
+### One color family
+
+The center gives the number of pallets. Each shade is a floor and the outer ring divides floors into zones.
+
+<ComponentPreview title="Warehouse capacity" name="ex-single-echarts-sunburst-chart" />
+
+### Loading
+
+A neutral preview holds the chart’s space while the data arrives.
+
+<ComponentPreview title="Loading" name="ex-loading-state-echarts-sunburst-chart" />
+
+## Accessibility
+
+By default, screen readers announce the total and values of up to six top-level groups. Offer a nested list with group totals and paths. Make actions on individual segments available from the list.
+
+With a tooltip, Tab focuses the plot. Use the arrow keys to inspect values, Home and End to jump to the first and last, and Escape to close the tooltip. Screen readers announce the formatted value.
+
+## API reference
+
+<ApiHeading>SunburstChart</ApiHeading>
+
+<ApiTable>
+  <ApiRow name="data" type="SunburstNode[]" required>
+    Named nodes. Leaves supply a `value` and branches supply an array of `children`.
+  </ApiRow>
+  <ApiRow name="config" type="ChartConfig" required>
+    Labels and theme colors keyed by top-level name. Descendants use shades of their parent color.
+  </ApiRow>
+  <ApiRow name="className" type="string">
+    Additional CSS classes for the chart container. Give the chart an explicit height.
+  </ApiRow>
+  <ApiRow name="style" type="CSSProperties">
+    Inline styles for the chart container.
+  </ApiRow>
+  <ApiRow name="animation" type="boolean" default="true">
+    Enables the entrance animation. Reduced-motion preferences disable it automatically.
+  </ApiRow>
+  <ApiRow name="isLoading" type="boolean" default="false">
+    Shows a neutral placeholder with a loading indicator.
+  </ApiRow>
+  <ApiRow name="ariaLabel" type="string">
+    Accessible name for the plot. The generated summary includes the total and values of up to six top-level groups.
+  </ApiRow>
+  <ApiRow name="onPointClick" type="(point: SunburstSegment) => void">
+    Receives a segment, including its path, value, and parent total when clicked.
+  </ApiRow>
+  <ApiRow name="chartOptions" type="Record<string, unknown>">
+    ECharts options merged over the generated options at the top level.
+  </ApiRow>
+</ApiTable>
+
+<ApiHeading>Rings</ApiHeading>
+
+<ApiTable>
+  <ApiRow name="innerRadius" type="number">
+    Size of the center opening as a percentage of the available radius. Defaults to 35 with a center label and 14 otherwise.
+  </ApiRow>
+  <ApiRow name="gap" type="number" default="2">
+    Width of the dividers in pixels.
+  </ApiRow>
+  <ApiRow name="radius" type="number" default="3">
+    Sector corner radius in pixels.
+  </ApiRow>
+  <ApiRow name="startAngle" type="number" default="90">
+    Starting angle in degrees. At 90 the first sector starts at the top.
+  </ApiRow>
+  <ApiRow name="sort" type='"ascending" | "descending" | "none"' default='"descending"'>
+    Orders siblings by value or keeps their input order.
+  </ApiRow>
+</ApiTable>
+
+<ApiHeading>Center</ApiHeading>
+
+<ApiTable>
+  <ApiRow name="label" type="string" default='"Total"'>
+    Caption below the total.
+  </ApiRow>
+  <ApiRow name="valueFormatter" type="(value: number) => string">
+    Formats the total. Defaults to the tooltip formatter.
+  </ApiRow>
+</ApiTable>
+
+<ApiHeading>Labels</ApiHeading>
+
+<ApiTable>
+  <ApiRow name="minAngle" type="number" default="18">
+    Smallest sector angle in degrees that can show a label.
+  </ApiRow>
+  <ApiRow name="rotate" type='"radial" | "tangential" | number' default='"radial"'>
+    Text direction or an angle in degrees.
+  </ApiRow>
+</ApiTable>
+
+<ApiHeading>Legend</ApiHeading>
+
+<ApiTable>
+  <ApiRow name="variant" type="LegendVariant" default='"rounded-square"'>
+    Indicator shape beside each label.
+  </ApiRow>
+  <ApiRow name="align" type='"left" | "center" | "right"' default='"center"'>
+    Horizontal alignment of the legend.
+  </ApiRow>
+  <ApiRow name="verticalAlign" type='"top" | "bottom"' default='"bottom"'>
+    Places the legend above or below the chart.
+  </ApiRow>
+</ApiTable>
+
+<ApiHeading>Tooltip</ApiHeading>
+
+<ApiTable>
+  <ApiRow name="variant" type='"default" | "frosted-glass"' default='"default"'>
+    Tooltip surface treatment.
+  </ApiRow>
+  <ApiRow name="roundness" type='"sm" | "md" | "lg" | "xl"' default='"lg"'>
+    Tooltip corner radius.
+  </ApiRow>
+  <ApiRow name="position" type='"fixed" | "variable"' default='"variable"'>
+    Pins the tooltip to the top or lets it follow the pointer.
+  </ApiRow>
+  <ApiRow name="valueFormatter" type="(value: number) => string">
+    Formats numeric values in the tooltip.
+  </ApiRow>
+</ApiTable>

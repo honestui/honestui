@@ -4,6 +4,11 @@ Changes to the `honestui` npm package and the Honest UI registry. Entries marked
 
 ## Unreleased
 
+### Charts
+
+- Added Histogram, BoxPlot, ViolinPlot, RangeBarChart, GanttChart, DumbbellChart, SlopeChart, BumpChart, SunburstChart, WaffleChart, NetworkGraph, and ChoroplethMap to `honestui/charts` and `<hui-chart>`.
+- Added `binHistogram` and `summarizeDistribution` so tables and chart labels can share the same statistics.
+
 ### Generative UI
 
 - Redesigned the chat, generated forms, calculators, quizzes, diagrams, maps, tables, and charts for compact and wide layouts. Charts follow the application’s color tokens.

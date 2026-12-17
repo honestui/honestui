@@ -2047,6 +2047,45 @@ async function showChartRange(root, signal) {
   }, { signal });
 }
 
+// The portable examples use the same option and part names as their React sources.
+async function chooseChartOption(root, signal) {
+  await customElements.whenDefined("hui-chart");
+  const chart = root.querySelector("hui-chart");
+  const control = root.querySelector("[data-chart-option]");
+  const option = control?.getAttribute("data-chart-option");
+  if (signal?.aborted || !chart || !control || !option || !("options" in chart)) return;
+  const choices = control.querySelectorAll("button");
+  const original = chart.options ?? JSON.parse(chart.querySelector("script")?.textContent ?? "{}");
+  for (const choice of choices) {
+    choice.addEventListener("click", () => {
+      for (const button of choices) button.setAttribute("aria-pressed", String(button === choice));
+      const value = choice.value === "true" ? true : choice.value === "false" ? false : Number(choice.value);
+      if (option === "summaryShare") {
+        const cells = Array.from(root.querySelectorAll("[data-count]"));
+        const total = cells.reduce((sum, cell) => sum + Number(cell.getAttribute("data-count")), 0);
+        for (const cell of cells) {
+          const count = Number(cell.getAttribute("data-count"));
+          cell.textContent = value ? (100 * count / total).toFixed(1) + "%" : String(count);
+        }
+      } else if (option === "sortGain") {
+        const data = [...original.data].sort((a, b) => value ? (b.end - b.start) - (a.end - a.start) : b.end - a.end);
+        chart.options = { ...original, data };
+      } else {
+        const [target, prop] = option.split(".");
+        const setting = option === "Line.curveType" ? (value ? "smooth" : "linear")
+          : option === "Rings.sort" ? (value ? "descending" : "none")
+          : option === "layout" ? (value ? "circular" : "fixed") : value;
+        const next = { ...original, parts: [...original.parts] };
+        if (!prop) next[target] = setting;
+        else for (const [index, part] of next.parts.entries()) {
+          if (part.part === target) next.parts[index] = { ...part, [prop]: setting };
+        }
+        chart.options = next;
+      }
+    }, { signal });
+  }
+}
+
 async function chooseChartRange(root, signal) {
   await customElements.whenDefined("hui-chart");
   const chart = root.querySelector("hui-chart");
@@ -2355,6 +2394,18 @@ export const behaviors = {
   "b-market-share-echarts-pie-chart": { handlers: ["onSelectionChange", "onClick"], chartEvent: "onSelectionChange", setup: selectChartSeries },
   "b-latency-echarts-area-chart": { handlers: ["onSelectionChange", "onClick"], chartEvent: "onSelectionChange", setup: selectChartSeries },
   "b-air-echarts-gauge-chart": { handlers: ["onClick"], setup: chooseGaugeStation },
+  "b-latency-echarts-histogram": { handlers: ["onClick"], chartOption: "binWidth", setup: chooseChartOption },
+  "b-support-echarts-box-plot": { handlers: ["onClick"], chartOption: "Boxes.showOutliers", setup: chooseChartOption },
+  "b-commute-echarts-violin-plot": { handlers: ["onClick"], chartOption: "Violins.bandwidth", setup: chooseChartOption },
+  "b-rooms-echarts-range-bar-chart": { handlers: ["onClick"], chartOption: "Bars.showMarker", setup: chooseChartOption },
+  "b-roadmap-echarts-gantt-chart": { handlers: ["onClick"], chartOption: "Tasks.showProgress", setup: chooseChartOption },
+  "b-adoption-echarts-dumbbell-chart": { handlers: ["onClick"], chartOption: "sortGain", setup: chooseChartOption },
+  "b-traffic-echarts-bump-chart": { handlers: ["onClick"], chartOption: "Line.curveType", setup: chooseChartOption },
+  "b-retail-echarts-slope-chart": { handlers: ["onClick"], chartOption: "Labels.showValues", setup: chooseChartOption },
+  "b-release-echarts-waffle-chart": { handlers: ["onClick"], chartOption: "summaryShare", setup: chooseChartOption },
+  "b-library-echarts-sunburst-chart": { handlers: ["onClick"], chartOption: "Rings.sort", setup: chooseChartOption },
+  "b-handoffs-echarts-network-graph": { handlers: ["onClick"], chartOption: "layout", setup: chooseChartOption },
+  "b-coverage-echarts-choropleth-map": { handlers: ["onClick"], chartOption: "Regions.showLabels", setup: chooseChartOption },
   "b-inventory-echarts-treemap": { handlers: ["onClick"], setup: sizeInventory },
   "b-pipelines-echarts-tracker": { handlers: ["onBlockClick"], chartEvent: "onBlockClick", setup: showPipelineBuild },
   "b-meeting-echarts-heatmap": { handlers: ["onCellClick"], chartEvent: "onCellClick", setup: showMeetingTime },

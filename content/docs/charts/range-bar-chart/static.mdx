@@ -1,0 +1,209 @@
+---
+title: Range Bar Chart
+description: Show the interval between a lower and upper value for each category, with an optional marker inside the range.
+image: /og/og-image.png
+links:
+  github: https://github.com/honestui/honestui/blob/main/registry/default/charts/range-bar-chart.tsx
+  doc: https://echarts.apache.org/en/index.html
+  api: https://echarts.apache.org/en/option.html#series-custom
+---
+
+<ComponentPreview title="Salary bands by role" name="ex-echarts-range-bar-chart" />
+
+## Overview
+
+A salary band has two meaningful ends. A floating bar makes both limits visible and shows where bands overlap. Add a marker to locate the median within each band. Use a [Dumbbell Chart](/docs/charts/dumbbell-chart/static) when each end represents a different period and a [Gantt Chart](/docs/charts/gantt-chart/static) for dates.
+
+## Installation
+
+<CommandBlock commands={["honestui"]} />
+
+## Usage
+
+Set `low` and `high` in the same unit. These salary bands and their medians are in thousands of dollars.
+
+```tsx
+import { RangeBarChart, type ChartConfig } from "honestui/charts";
+
+const data = [
+  { name: "Support", low: 48, high: 84, marker: 67 },
+  { name: "Operations", low: 62, high: 102, marker: 84 },
+  { name: "Marketing", low: 74, high: 115, marker: 94 },
+];
+
+const chartConfig = {
+  range: { label: "Salary band", colors: { light: ["#2563eb"], dark: ["#3b82f6"] } },
+} satisfies ChartConfig;
+
+export function SalaryBands() {
+  return (
+    <RangeBarChart data={data} config={chartConfig} className="h-80 w-full">
+      <RangeBarChart.Grid />
+      <RangeBarChart.XAxis tickFormatter={(value) => `$${value}k`} />
+      <RangeBarChart.YAxis />
+      <RangeBarChart.Tooltip valueFormatter={(value) => `$${value}k`} />
+      <RangeBarChart.Bars markerLabel="Median" />
+    </RangeBarChart>
+  );
+}
+```
+
+Rows keep their input order. Each row can have a `category` that selects a separate label and color. Use the `range` key for rows without a category. Rows with reversed limits or non-finite endpoints are skipped. Use only markers that fall inside their interval.
+
+## Examples
+
+### Ranges across zero
+
+The endpoints are the low and high for each city. Negative readings keep their position on the same scale as positive ones.
+
+<ComponentPreview title="Winter temperatures" name="ex-negative-echarts-range-bar-chart" />
+
+### Grouped by color
+
+The legend distinguishes two rooms. Matching hours make it possible to spot overlapping sessions.
+
+<ComponentPreview title="Time in the studio" name="ex-groups-echarts-range-bar-chart" />
+
+### Reference markers
+
+The tick marks each supplier’s usual lead time within the quoted range. The spread is shown in the tooltip.
+
+<ComponentPreview title="Supplier lead times" name="ex-marker-echarts-range-bar-chart" />
+
+### Outline only
+
+Thin outlines show each section’s least and most expensive seats. The axis and the tooltip both use dollars.
+
+<ComponentPreview title="Ticket prices" name="ex-outline-echarts-range-bar-chart" />
+
+### Loading
+
+A neutral preview holds the chart’s space while the data arrives.
+
+<ComponentPreview title="Loading" name="ex-loading-state-echarts-range-bar-chart" />
+
+## Accessibility
+
+By default, screen readers announce the endpoints of up to six ranges. Give the unit and explain what the marker measures. Include both limits and any marker in the text version.
+
+With a tooltip, Tab focuses the plot. Use the arrow keys to inspect values, Home and End to jump to the first and last, and Escape to close the tooltip. Screen readers announce the formatted value.
+
+## API reference
+
+<ApiHeading>RangeBarChart</ApiHeading>
+
+<ApiTable>
+  <ApiRow name="data" type="RangeBarRow[]" required>
+    Each row has a `name`, a `low`, a `high`, and optionally a numeric `marker` and a `category`.
+  </ApiRow>
+  <ApiRow name="config" type="ChartConfig" required>
+    Labels and theme colors keyed by `category`, falling back to `range`.
+  </ApiRow>
+  <ApiRow name="min" type="number">
+    Lower limit of the shared numeric scale.
+  </ApiRow>
+  <ApiRow name="max" type="number">
+    Upper limit of the shared numeric scale.
+  </ApiRow>
+  <ApiRow name="className" type="string">
+    Additional CSS classes for the chart container. Give the chart an explicit height.
+  </ApiRow>
+  <ApiRow name="style" type="CSSProperties">
+    Inline styles for the chart container.
+  </ApiRow>
+  <ApiRow name="animation" type="boolean" default="true">
+    Enables the entrance animation. Reduced-motion preferences disable it automatically.
+  </ApiRow>
+  <ApiRow name="isLoading" type="boolean" default="false">
+    Shows a neutral placeholder with a loading indicator.
+  </ApiRow>
+  <ApiRow name="ariaLabel" type="string">
+    Accessible name for the plot. The generated summary includes the endpoints of up to six ranges.
+  </ApiRow>
+  <ApiRow name="onPointClick" type="(point: RangeBarRow) => void">
+    Receives an observation group or row when clicked.
+  </ApiRow>
+  <ApiRow name="chartOptions" type="Record<string, unknown>">
+    ECharts options merged over the generated options at the top level.
+  </ApiRow>
+</ApiTable>
+
+<ApiHeading>Grid</ApiHeading>
+
+Adds dashed guides along the numeric scale. Takes no props.
+
+<ApiHeading>XAxis</ApiHeading>
+
+<ApiTable>
+  <ApiRow name="tickFormatter" type="(value: number) => string">
+    Formats the numeric tick labels.
+  </ApiRow>
+  <ApiRow name="tickCount" type="number">
+    Approximate number of intervals on the axis. The chart chooses a readable spacing when omitted.
+  </ApiRow>
+  <ApiRow name="hideDots" type="boolean" default="false">
+    Hides the small round ticks next to axis labels.
+  </ApiRow>
+</ApiTable>
+
+<ApiHeading>YAxis</ApiHeading>
+
+<ApiTable>
+  <ApiRow name="tickFormatter" type="(value: string, index: number) => string">
+    Formats each category label.
+  </ApiRow>
+  <ApiRow name="hideDots" type="boolean" default="false">
+    Hides the small round ticks next to axis labels.
+  </ApiRow>
+</ApiTable>
+
+<ApiHeading>Bars</ApiHeading>
+
+<ApiTable>
+  <ApiRow name="thickness" type="number" default="0.52">
+    Fraction of the row height used by the interval.
+  </ApiRow>
+  <ApiRow name="radius" type="number" default="3">
+    Bar corner radius in pixels.
+  </ApiRow>
+  <ApiRow name="variant" type='"solid" | "soft" | "outline"' default='"solid"'>
+    Appearance of the range.
+  </ApiRow>
+  <ApiRow name="showMarker" type="boolean" default="true">
+    Draws a short line for an in-range marker.
+  </ApiRow>
+  <ApiRow name="markerLabel" type="string" default='"Marker"'>
+    Name for the marker value in the tooltip.
+  </ApiRow>
+</ApiTable>
+
+<ApiHeading>Legend</ApiHeading>
+
+<ApiTable>
+  <ApiRow name="variant" type="LegendVariant" default='"rounded-square"'>
+    Indicator shape beside each label.
+  </ApiRow>
+  <ApiRow name="align" type='"left" | "center" | "right"' default='"center"'>
+    Horizontal alignment of the legend.
+  </ApiRow>
+  <ApiRow name="verticalAlign" type='"top" | "bottom"' default='"bottom"'>
+    Places the legend above or below the chart.
+  </ApiRow>
+</ApiTable>
+
+<ApiHeading>Tooltip</ApiHeading>
+
+<ApiTable>
+  <ApiRow name="variant" type='"default" | "frosted-glass"' default='"default"'>
+    Tooltip surface treatment.
+  </ApiRow>
+  <ApiRow name="roundness" type='"sm" | "md" | "lg" | "xl"' default='"lg"'>
+    Tooltip corner radius.
+  </ApiRow>
+  <ApiRow name="position" type='"fixed" | "variable"' default='"variable"'>
+    Pins the tooltip to the top or lets it follow the pointer.
+  </ApiRow>
+  <ApiRow name="valueFormatter" type="(value: number) => string">
+    Formats numeric values in the tooltip.
+  </ApiRow>
+</ApiTable>

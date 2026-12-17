@@ -1,0 +1,192 @@
+---
+title: Box Plot
+description: Compare medians, the middle half of each sample, and unusual values across groups.
+image: /og/og-image.png
+links:
+  github: https://github.com/honestui/honestui/blob/main/registry/default/charts/box-plot.tsx
+  doc: https://echarts.apache.org/en/index.html
+  api: https://echarts.apache.org/en/option.html#series-custom
+---
+
+<ComponentPreview title="Delivery times by depot" name="ex-echarts-box-plot" />
+
+## Overview
+
+Two depots can have the same typical delivery time while one is much less predictable. The line inside each box marks the median. The box spans the middle half of the sample. Whiskers reach the outermost observations within 1.5 box lengths of its edges, with individual points beyond them. Use a [Violin Plot](/docs/charts/violin-plot/static) when the shape inside that spread matters.
+
+## Installation
+
+<CommandBlock commands={["honestui"]} />
+
+## Usage
+
+Pass raw observations for each named group and give the group a matching color in `config`.
+
+```tsx
+import { BoxPlot, type ChartConfig } from "honestui/charts";
+
+const data = [
+  { name: "North", values: [18, 24, 26, 29, 30, 31, 32, 35, 37, 39, 40, 44, 47, 55, 73] },
+  { name: "South", values: [16, 18, 19, 21, 22, 23, 24, 24, 26, 28, 29, 31, 37, 47] },
+];
+
+const chartConfig = {
+  North: { label: "North", colors: { light: ["#2563eb"], dark: ["#3b82f6"] } },
+  South: { label: "South", colors: { light: ["#2563eb"], dark: ["#3b82f6"] } },
+} satisfies ChartConfig;
+
+export function DepotTimes() {
+  return (
+    <BoxPlot data={data} config={chartConfig} className="h-80 w-full">
+      <BoxPlot.Grid />
+      <BoxPlot.XAxis />
+      <BoxPlot.YAxis tickFormatter={(value) => `${value} min`} />
+      <BoxPlot.Tooltip valueFormatter={(value) => `${value} min`} />
+      <BoxPlot.Boxes />
+    </BoxPlot>
+  );
+}
+```
+
+Quartiles use linear interpolation between sorted observations. The chart skips non-finite values and groups that have no usable measurements. Equal observations collapse to a line. <ForReact>Use `summarizeDistribution(values)` to get the same quartiles, whiskers, and outliers for a table.</ForReact>
+
+## Examples
+
+### Solid boxes
+
+Queue colors make support teams easy to follow. A contrasting stroke marks each median.
+
+<ComponentPreview title="Time to resolve a ticket" name="ex-solid-echarts-box-plot" />
+
+### Outline only
+
+An unfilled box keeps the grid visible. The same millimeter scale applies to all four batches.
+
+<ComponentPreview title="Part lengths by batch" name="ex-outline-echarts-box-plot" />
+
+### Unusual observations
+
+The isolated points fall beyond the whiskers. Inspect a runner to see how many observations are outside its fences.
+
+<ComponentPreview title="Build times by runner" name="ex-outliers-echarts-box-plot" />
+
+### Shared limits
+
+A fixed scale from zero to ten preserves the size of the changes between quarters.
+
+<ComponentPreview title="Satisfaction scores by quarter" name="ex-fixed-echarts-box-plot" />
+
+### Loading
+
+A neutral preview holds the chart’s space while the data arrives.
+
+<ComponentPreview title="Loading" name="ex-loading-state-echarts-box-plot" />
+
+## Accessibility
+
+By default, screen readers announce sample sizes and medians for up to six groups. Report the group sizes and explain the whiskers in the text that accompanies the chart.
+
+With a tooltip, Tab focuses the plot. Use the arrow keys to inspect values, Home and End to jump to the first and last, and Escape to close the tooltip. Screen readers announce the formatted value.
+
+## API reference
+
+<ApiHeading>BoxPlot</ApiHeading>
+
+<ApiTable>
+  <ApiRow name="data" type="DistributionGroup[]" required>
+    Groups with a `name` and a `values` array of raw numeric measurements.
+  </ApiRow>
+  <ApiRow name="config" type="ChartConfig" required>
+    Labels and theme colors keyed by group name.
+  </ApiRow>
+  <ApiRow name="min" type="number">
+    Lower limit of the shared numeric scale.
+  </ApiRow>
+  <ApiRow name="max" type="number">
+    Upper limit of the shared numeric scale.
+  </ApiRow>
+  <ApiRow name="className" type="string">
+    Additional CSS classes for the chart container. Give the chart an explicit height.
+  </ApiRow>
+  <ApiRow name="style" type="CSSProperties">
+    Inline styles for the chart container.
+  </ApiRow>
+  <ApiRow name="animation" type="boolean" default="true">
+    Enables the entrance animation. Reduced-motion preferences disable it automatically.
+  </ApiRow>
+  <ApiRow name="isLoading" type="boolean" default="false">
+    Shows a neutral placeholder with a loading indicator.
+  </ApiRow>
+  <ApiRow name="ariaLabel" type="string">
+    Accessible name for the plot. The generated summary includes sample sizes and medians for up to six groups.
+  </ApiRow>
+  <ApiRow name="onPointClick" type="(point: DistributionGroup) => void">
+    Receives an observation group or row when clicked.
+  </ApiRow>
+  <ApiRow name="chartOptions" type="Record<string, unknown>">
+    ECharts options merged over the generated options at the top level.
+  </ApiRow>
+</ApiTable>
+
+<ApiHeading>Grid</ApiHeading>
+
+Adds dashed guides along the numeric scale. Takes no props.
+
+<ApiHeading>XAxis</ApiHeading>
+
+<ApiTable>
+  <ApiRow name="tickFormatter" type="(value: string, index: number) => string">
+    Formats each category label.
+  </ApiRow>
+  <ApiRow name="hideDots" type="boolean" default="false">
+    Hides the small round ticks next to axis labels.
+  </ApiRow>
+</ApiTable>
+
+<ApiHeading>YAxis</ApiHeading>
+
+<ApiTable>
+  <ApiRow name="tickFormatter" type="(value: number) => string">
+    Formats the numeric tick labels.
+  </ApiRow>
+  <ApiRow name="tickCount" type="number">
+    Approximate number of intervals on the axis. The chart chooses a readable spacing when omitted.
+  </ApiRow>
+  <ApiRow name="hideDots" type="boolean" default="false">
+    Hides the small round ticks next to axis labels.
+  </ApiRow>
+</ApiTable>
+
+<ApiHeading>Boxes</ApiHeading>
+
+<ApiTable>
+  <ApiRow name="width" type="number" default="0.52">
+    Fraction of a category slot used by the box.
+  </ApiRow>
+  <ApiRow name="variant" type='"soft" | "solid" | "outline"' default='"soft"'>
+    Treatment of the middle half of the sample.
+  </ApiRow>
+  <ApiRow name="radius" type="number" default="3">
+    Box corner radius in pixels.
+  </ApiRow>
+  <ApiRow name="showOutliers" type="boolean" default="true">
+    Draws observations beyond the whiskers as individual points.
+  </ApiRow>
+</ApiTable>
+
+<ApiHeading>Tooltip</ApiHeading>
+
+<ApiTable>
+  <ApiRow name="variant" type='"default" | "frosted-glass"' default='"default"'>
+    Tooltip surface treatment.
+  </ApiRow>
+  <ApiRow name="roundness" type='"sm" | "md" | "lg" | "xl"' default='"lg"'>
+    Tooltip corner radius.
+  </ApiRow>
+  <ApiRow name="position" type='"fixed" | "variable"' default='"variable"'>
+    Pins the tooltip to the top or lets it follow the pointer.
+  </ApiRow>
+  <ApiRow name="valueFormatter" type="(value: number) => string">
+    Formats numeric values in the tooltip.
+  </ApiRow>
+</ApiTable>

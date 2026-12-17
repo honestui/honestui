@@ -311,3 +311,104 @@ export type {
 } from "@/registry/default/ui/charts/reference"
 export { Zoom } from "@/registry/default/ui/charts/zoom"
 export type { ZoomProps } from "@/registry/default/ui/charts/zoom"
+
+export { BoxPlot } from "@/registry/default/charts/box-plot"
+export type {
+  BoxPlotProps,
+  DistributionGroup,
+  BoxesProps,
+} from "@/registry/default/charts/box-plot"
+
+export { BumpChart } from "@/registry/default/charts/bump-chart"
+export type {
+  BumpChartProps,
+  BumpLineProps,
+  BumpRow,
+} from "@/registry/default/charts/bump-chart"
+
+export { ChoroplethMap } from "@/registry/default/charts/choropleth-map"
+export type {
+  ChoroplethMapProps,
+  ChoroplethGeometry,
+  ChoroplethRegion,
+  ChoroplethLegendProps,
+  ChoroplethRegionsProps,
+} from "@/registry/default/charts/choropleth-map"
+
+export { DumbbellChart } from "@/registry/default/charts/dumbbell-chart"
+export type {
+  DumbbellChartProps,
+  DumbbellDotsProps,
+  PairedValue,
+} from "@/registry/default/charts/dumbbell-chart"
+
+export { GanttChart } from "@/registry/default/charts/gantt-chart"
+export type {
+  GanttChartProps,
+  GanttTask,
+  GanttTasksProps,
+  GanttAxisProps,
+} from "@/registry/default/charts/gantt-chart"
+
+export { Histogram, binHistogram } from "@/registry/default/charts/histogram"
+export type {
+  HistogramProps,
+  HistogramBin,
+  HistogramBarsProps,
+} from "@/registry/default/charts/histogram"
+
+export { NetworkGraph } from "@/registry/default/charts/network-graph"
+export type {
+  NetworkGraphProps,
+  NetworkNode,
+  NetworkLink,
+  NetworkNodesProps,
+  NetworkLinksProps,
+  NetworkLabelsProps,
+} from "@/registry/default/charts/network-graph"
+
+export { RangeBarChart } from "@/registry/default/charts/range-bar-chart"
+export type {
+  RangeBarChartProps,
+  RangeBarRow,
+  RangeBarsProps,
+} from "@/registry/default/charts/range-bar-chart"
+
+export { SlopeChart } from "@/registry/default/charts/slope-chart"
+export type {
+  SlopeChartProps,
+  SlopeLinesProps,
+  SlopeLabelsProps,
+} from "@/registry/default/charts/slope-chart"
+
+export { SunburstChart } from "@/registry/default/charts/sunburst-chart"
+export type {
+  SunburstChartProps,
+  SunburstNode,
+  SunburstSegment,
+  SunburstRingsProps,
+  SunburstCenterProps,
+  SunburstLabelsProps,
+} from "@/registry/default/charts/sunburst-chart"
+
+export { ViolinPlot } from "@/registry/default/charts/violin-plot"
+export type {
+  ViolinPlotProps,
+  ViolinsProps,
+} from "@/registry/default/charts/violin-plot"
+
+export { WaffleChart } from "@/registry/default/charts/waffle-chart"
+export type {
+  WaffleChartProps,
+  WaffleItem,
+  WaffleCellsProps,
+} from "@/registry/default/charts/waffle-chart"
+
+export { summarizeDistribution } from "@/registry/default/ui/charts/statistics"
+export type { DistributionSummary } from "@/registry/default/ui/charts/statistics"
+export type {
+  PlotLegendProps,
+  PlotTooltipProps,
+  ValueAxisProps as ChartValueAxisProps,
+  CategoryAxisProps as ChartCategoryAxisProps,
+} from "@/registry/default/ui/charts/plot"

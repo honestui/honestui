@@ -1,0 +1,206 @@
+---
+title: Gantt Chart
+description: Lay out work on a shared calendar with task durations, progress, milestones, and dependencies.
+image: /og/og-image.png
+links:
+  github: https://github.com/honestui/honestui/blob/main/registry/default/charts/gantt-chart.tsx
+  doc: https://echarts.apache.org/en/index.html
+  api: https://echarts.apache.org/en/option.html#series-custom
+---
+
+<ComponentPreview title="Product launch schedule" name="ex-echarts-gantt-chart" />
+
+## Overview
+
+A launch schedule shows which tasks overlap and which can only begin after another finishes. Each row is one task. A bar spans the days spent on the task and a diamond marks an event on one date. For ranges measured in hours, prices, or other numbers, use a [Range Bar Chart](/docs/charts/range-bar-chart/static).
+
+## Installation
+
+<CommandBlock commands={["honestui"]} />
+
+## Usage
+
+Use dates in `YYYY-MM-DD` format. The start date is included and the end date is the first day after the task.
+
+```tsx
+import { GanttChart, type ChartConfig } from "honestui/charts";
+
+const data = [
+  { name: "Research", start: "2026-06-01", end: "2026-06-06", category: "design" },
+  { name: "API", start: "2026-06-04", end: "2026-06-11", category: "build" },
+  { name: "Launch", start: "2026-06-12", category: "release" },
+];
+
+const chartConfig = {
+  design: { label: "Design", colors: { light: ["#2563eb"], dark: ["#3b82f6"] } },
+  build: { label: "Engineering", colors: { light: ["#059669"], dark: ["#10b981"] } },
+  release: { label: "Release", colors: { light: ["#7c3aed"], dark: ["#8b5cf6"] } },
+} satisfies ChartConfig;
+
+export function LaunchSchedule() {
+  return (
+    <GanttChart data={data} config={chartConfig} className="h-80 w-full">
+      <GanttChart.Grid />
+      <GanttChart.XAxis />
+      <GanttChart.YAxis />
+      <GanttChart.Legend />
+      <GanttChart.Tooltip />
+      <GanttChart.Tasks />
+    </GanttChart>
+  );
+}
+```
+
+A task from June 1 to June 6 covers five days. Omit `end` or set it equal to `start` for a milestone. The chart uses UTC calendar days and skips invalid dates and reversed ranges.
+
+Use unique task names. Set `dependsOn` to an array of earlier task names and add `Dependencies` to draw the connections. A connection describes the plan. Changing a date does not reschedule other tasks.
+
+## Examples
+
+### Work completed
+
+The darker section of each task is the share completed. The full bar still spans its scheduled dates.
+
+<ComponentPreview title="Apartment renovation" name="ex-progress-echarts-gantt-chart" />
+
+### Dependencies
+
+Arrows connect the end of a prerequisite to the next task. Names identify tasks, so use a distinct name for each row.
+
+<ComponentPreview title="A print run" name="ex-dependencies-echarts-gantt-chart" />
+
+### Milestones
+
+Dates with no duration appear as diamonds. The installation and the exhibition occupy full intervals.
+
+<ComponentPreview title="Exhibition calendar" name="ex-milestones-echarts-gantt-chart" />
+
+### Compact schedule
+
+A thinner bar leaves space between neighboring rows. Each booking ends at the start of its return date.
+
+<ComponentPreview title="Equipment bookings" name="ex-compact-echarts-gantt-chart" />
+
+### Loading
+
+A neutral preview holds the chart’s space while the data arrives.
+
+<ComponentPreview title="Loading" name="ex-loading-state-echarts-gantt-chart" />
+
+## Accessibility
+
+By default, screen readers announce the number of tasks and the schedule dates. Provide the schedule in date order with dependencies, progress, and milestones in text. Describe blockers directly.
+
+With a tooltip, Tab focuses the plot. Use the arrow keys to inspect tasks, Home and End to jump to the first and last, and Escape to close the tooltip. Screen readers announce the formatted value.
+
+## API reference
+
+<ApiHeading>GanttChart</ApiHeading>
+
+<ApiTable>
+  <ApiRow name="data" type="GanttTask[]" required>
+    Tasks with a unique `name`, a `start` date, and optional `end`, `category`, `progress` from 0 to 100, and `dependsOn` task names.
+  </ApiRow>
+  <ApiRow name="config" type="ChartConfig" required>
+    Labels and theme colors keyed by task category. The fallback key is `task`.
+  </ApiRow>
+  <ApiRow name="className" type="string">
+    Additional CSS classes for the chart container. Give the chart an explicit height.
+  </ApiRow>
+  <ApiRow name="style" type="CSSProperties">
+    Inline styles for the chart container.
+  </ApiRow>
+  <ApiRow name="animation" type="boolean" default="true">
+    Enables the entrance animation. Reduced-motion preferences disable it automatically.
+  </ApiRow>
+  <ApiRow name="isLoading" type="boolean" default="false">
+    Shows a neutral placeholder with a loading indicator.
+  </ApiRow>
+  <ApiRow name="ariaLabel" type="string">
+    Accessible name for the plot. The generated summary includes the number of tasks and the schedule dates.
+  </ApiRow>
+  <ApiRow name="onPointClick" type="(point: GanttTask) => void">
+    Receives a task or milestone when clicked.
+  </ApiRow>
+  <ApiRow name="chartOptions" type="Record<string, unknown>">
+    ECharts options merged over the generated options at the top level.
+  </ApiRow>
+</ApiTable>
+
+<ApiHeading>Grid</ApiHeading>
+
+Adds dashed guides along the numeric scale. Takes no props.
+
+<ApiHeading>XAxis</ApiHeading>
+
+<ApiTable>
+  <ApiRow name="tickFormatter" type="(day: string) => string">
+    Formats an ISO calendar date on the horizontal axis.
+  </ApiRow>
+  <ApiRow name="tickCount" type="number">
+    Approximate number of intervals on the axis. The chart chooses a readable spacing when omitted.
+  </ApiRow>
+  <ApiRow name="hideDots" type="boolean" default="false">
+    Hides the small round ticks next to axis labels.
+  </ApiRow>
+</ApiTable>
+
+<ApiHeading>YAxis</ApiHeading>
+
+<ApiTable>
+  <ApiRow name="tickFormatter" type="(value: string, index: number) => string">
+    Formats each category label.
+  </ApiRow>
+  <ApiRow name="hideDots" type="boolean" default="false">
+    Hides the small round ticks next to axis labels.
+  </ApiRow>
+</ApiTable>
+
+<ApiHeading>Tasks</ApiHeading>
+
+<ApiTable>
+  <ApiRow name="radius" type="number" default="3">
+    Task corner radius in pixels.
+  </ApiRow>
+  <ApiRow name="thickness" type="number" default="0.46">
+    Fraction of the row height used by the bar.
+  </ApiRow>
+  <ApiRow name="showProgress" type="boolean" default="true">
+    Fills the completed portion of tasks with a progress value.
+  </ApiRow>
+</ApiTable>
+
+<ApiHeading>Dependencies</ApiHeading>
+
+Draws connectors from the end of each named prerequisite to the start of its dependent task. Takes no props.
+
+<ApiHeading>Legend</ApiHeading>
+
+<ApiTable>
+  <ApiRow name="variant" type="LegendVariant" default='"rounded-square"'>
+    Indicator shape beside each label.
+  </ApiRow>
+  <ApiRow name="align" type='"left" | "center" | "right"' default='"center"'>
+    Horizontal alignment of the legend.
+  </ApiRow>
+  <ApiRow name="verticalAlign" type='"top" | "bottom"' default='"bottom"'>
+    Places the legend above or below the chart.
+  </ApiRow>
+</ApiTable>
+
+<ApiHeading>Tooltip</ApiHeading>
+
+<ApiTable>
+  <ApiRow name="variant" type='"default" | "frosted-glass"' default='"default"'>
+    Tooltip surface treatment.
+  </ApiRow>
+  <ApiRow name="roundness" type='"sm" | "md" | "lg" | "xl"' default='"lg"'>
+    Tooltip corner radius.
+  </ApiRow>
+  <ApiRow name="position" type='"fixed" | "variable"' default='"variable"'>
+    Pins the tooltip to the top or lets it follow the pointer.
+  </ApiRow>
+  <ApiRow name="valueFormatter" type="(value: number) => string">
+    Formats numeric values in the tooltip.
+  </ApiRow>
+</ApiTable>
