@@ -2,15 +2,24 @@
 
 Changes to the `honestui` npm package and the Honest UI registry. Entries marked unreleased describe work prepared for the next release.
 
-## Unreleased
+## 0.13.0 - 2026-12-17
+
+### AI components
+
+- Redesigned all 48 AI components with consistent typography, spacing, dark mode, and layouts for narrow screens.
+- Improved keyboard navigation in prompt suggestions, focus after agent handoffs, and selection when collapsing file trees.
+- Updated the chat examples to support file-only messages and retain feedback. Failed web previews can now be retried in place.
+- Fixed registry installs so web previews and Generative UI demos include their local dependencies.
 
 ### Charts
 
 - Added Histogram, BoxPlot, ViolinPlot, RangeBarChart, GanttChart, DumbbellChart, SlopeChart, BumpChart, SunburstChart, WaffleChart, NetworkGraph, and ChoroplethMap to `honestui/charts` and `<hui-chart>`.
 - Added `binHistogram` and `summarizeDistribution` so tables and chart labels can share the same statistics.
+- Fixed chart type declarations so TypeScript consumers can import `honestui/charts` without configuring the repository’s path aliases.
 
 ### Generative UI
 
+- Rebuilt the playground with four interactive examples that run without a model and 24 editable prompts. Search all 29 gallery examples, edit a local copy, and replay the response stream.
 - Redesigned the chat, generated forms, calculators, quizzes, diagrams, maps, tables, and charts for compact and wide layouts. Charts follow the application’s color tokens.
 - Added a chart type menu for compatible bar, line, and area charts. Switching views preserves the figures and CSV.
 - Added keyboard editing, a changed-cell count, and reset to generated editable tables. Select cells show their display labels.
