@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { renderGenUISource } from "./genui-editor";
 import { ArrowLeft, CodeXml, Pencil } from "honestui/icons";
 import { Button } from "@/registry/default/ui/button";
 import {
@@ -15,14 +16,14 @@ import {
 import { ProseCodeBlock } from "@/registry/honest-ai/ai/prose-code-block";
 import { ProgramPreview } from "@/registry/honest-ai/examples/generative-ui-demo";
 import { honestChatLibrary, MapServicesContext } from "@/registry/honest-ai/generative";
+import type { ReplyBlock } from "@/registry/honest-ai/generative/chat";
 import { ChatContext } from "@/registry/honest-ai/generative/runtime/headless/store/ChatContext";
 import { DetailedViewContext } from "@/registry/honest-ai/generative/runtime/headless/store/DetailedViewContext";
 import { SyntaxLine, useSyntax } from "@/registry/honest-ai/lib/prose-syntax-react";
 
-function SourceBlock({ label, source, onEdit }: { label: string; source: string; onEdit: () => void }) {
-  // Assignments, function calls, literals and object keys share JS syntax.
-  // Highlight only the original text. The renderer parses Honest AI Lang.
-  const syntax = useSyntax(source, "javascript");
+function SourceBlock({ label, block, onEdit }: { label: string; block: ReplyBlock; onEdit: () => void }) {
+  const { source, format } = block;
+  const syntax = useSyntax(source, format === "genui" ? "jsx" : "javascript");
   return (
     <ProseCodeBlock
       label={label}
@@ -50,7 +51,7 @@ function SourceBlock({ label, source, onEdit }: { label: string; source: string;
 }
 
 /** Inspect the original, then opt in to running an isolated, editable copy. */
-export function ReplySource({ programs }: { programs: string[] }) {
+export function ReplySource({ programs }: { programs: ReplyBlock[] }) {
   const [index, setIndex] = React.useState<number | null>(null);
   const [drafts, setDrafts] = React.useState<Record<number, string>>({});
   const body = React.useRef<HTMLDivElement>(null);
@@ -82,7 +83,7 @@ export function ReplySource({ programs }: { programs: string[] }) {
           <DialogTitle>{index === null ? "Reply source" : "Edit a local copy"}</DialogTitle>
           <DialogDescription>
             {index === null
-              ? "The original Honest AI Lang from this reply."
+              ? "The original programs from this reply."
               : "Your edits stay in this preview. The conversation keeps the original reply."}
           </DialogDescription>
         </DialogHeader>
@@ -91,8 +92,8 @@ export function ReplySource({ programs }: { programs: string[] }) {
             programs.map((program, i) => (
               <SourceBlock
                 key={i}
-                label={programs.length === 1 ? "Honest AI Lang" : `Block ${i + 1}`}
-                source={program}
+                label={programs.length > 1 ? `Block ${i + 1}` : program.format === "genui" ? "GenUI" : "Honest AI Lang"}
+                block={program}
                 onEdit={() => setIndex(i)}
               />
             ))
@@ -107,8 +108,10 @@ export function ReplySource({ programs }: { programs: string[] }) {
                   <MapServicesContext.Provider value={null}>
                     <ProgramPreview
                       library={honestChatLibrary}
-                      original={programs[index]}
-                      source={drafts[index] ?? programs[index]}
+                      renderSource={programs[index].format === "genui" ? renderGenUISource : undefined}
+                      format={programs[index].format}
+                      original={programs[index].source}
+                      source={drafts[index] ?? programs[index].source}
                       onChange={(value) => setDrafts({ ...drafts, [index]: value })}
                       sourceFirst
                     />

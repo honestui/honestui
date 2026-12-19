@@ -429,7 +429,10 @@ export function materializeValue(node: ASTNode, ctx: MaterializeCtx): unknown {
       }
 
       const hasDynamicProps = Object.values(props).some((v) => containsDynamicValue(v));
-      return { type: "element", typeName: name, props, partial: ctx.partial, hasDynamicProps };
+      // Validation may still be waiting on forward references. Only mark
+      // the actual unfinished statement as partial for interaction gating.
+      const partial = ctx.partial && (ctx.partialStatements?.has(ctx.currentStatementId ?? "") ?? true);
+      return { type: "element", typeName: name, props, partial, hasDynamicProps };
     }
 
     // ── Runtime expression nodes → preserve as ASTNode, normalize children ─

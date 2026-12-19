@@ -236,11 +236,40 @@ describe("playground chat route", () => {
     expect(sent.reasoning_effort).toBe("low");
     expect(sent.messages[0].role).toBe("system");
     expect(sent.messages[0].content).toContain("Reply in Markdown");
+    expect(sent.messages[0].content).toContain("```genui");
+    expect(sent.messages[0].content).toContain("useState");
+    expect(sent.messages[0].content).toContain('"colored glass"');
     // The empty reply is dropped; the rest is passed on in order.
     expect(sent.messages.slice(1)).toEqual([
       { role: "user", content: "Hello" },
       { role: "user", content: "Again" },
     ]);
+  });
+
+  it("streams the compiled program and only resolves images in the public playground catalog", async () => {
+    const body = [
+      "Look at both finishes.", "```genui",
+      '<card><image query="ceramics" alt="Clay"/>',
+      '<image query="other" alt="Other finish"/></card>', "```",
+    ].join("\n");
+    upstream.mockResolvedValue(new Response(
+      "data: " + JSON.stringify({ choices: [{ delta: { content: body } }] }) + "\n\ndata: [DONE]\n\n",
+    ));
+    const response = await post(hello);
+    expect(response.headers.get("X-Accel-Buffering")).toBe("no");
+    expect(response.headers.get("Cache-Control")).toBe("no-store");
+    expect(response.headers.get("Content-Type")).toContain("text/event-stream");
+    const frames = (await response.text()).trimEnd().split("\n\n");
+    expect(frames.pop()).toBe("data: [DONE]");
+    const [original, ...patches] = frames.map(frame => JSON.parse(frame.slice(6)));
+    expect(original.choices[0].delta.content).toBe(body);
+    expect(patches.map(p => p.genui)).toEqual([
+      expect.objectContaining({ type: "program", part: 1, complete: false, queries: ["ceramics", "other"] }),
+      expect.objectContaining({ type: "program", part: 1, complete: true, append: "" }),
+      { type: "image", query: "ceramics", image: expect.objectContaining({ src: "/marketing/vessels.webp" }) },
+      { type: "image", query: "other", image: null },
+    ]);
+    expect(upstream).toHaveBeenCalledTimes(1);
   });
 
   it("uses the model named in PLAYGROUND_GEMINI_MODEL", async () => {

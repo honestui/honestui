@@ -1,11 +1,12 @@
 "use client";
 
 import * as React from "react";
-import { Check, CodeXml, Copy, Monitor, Play, RotateCcw, Smartphone, Square } from "honestui/icons";
+import { Check, CodeXml, Copy, Monitor, Play, RotateCcw, Smartphone, Square, TextWrap } from "honestui/icons";
 import { cn } from "@/lib/utils";
 import { Button } from "@/registry/default/ui/button";
 import { Textarea } from "@/registry/default/ui/textarea";
 import {
+  IntelligentUI,
   Renderer,
   honestLibrary,
   type HonestAIError,
@@ -78,36 +79,22 @@ export function CopyProgram({ value, label = "Copy source" }: { value: string; l
   );
 }
 
-/**
- * A local, editable program. The parent owns the draft so changing examples
- * needn't discard edits. Only a replay or a reset replaces the renderer.
- */
-export function ProgramPreview({
-  original,
-  source,
-  onChange,
-  startEditing = true,
-  sourceFirst = false,
-  library = honestLibrary,
-}: {
-  original: string;
+export type SourceEditorProps = {
+  id: string;
   source: string;
-  onChange: (value: string) => void;
-  startEditing?: boolean;
-  /** Use a split pane when the host offers enough room. */
-  sourceFirst?: boolean;
-  library?: RendererProps["library"];
-}) {
-  const id = React.useId();
-  const [editing, setEditing] = React.useState(startEditing);
-  const [narrow, setNarrow] = React.useState(false);
+  cursor: number | null;
+  wrap: boolean;
+  errorId?: string;
+  onChange: (source: string) => void;
+  onReplay: () => void;
+  fallback: React.ReactNode;
+};
+
+/** Replay local examples at the same pace in the playground and editor. */
+export function useProgramReplay(source: string) {
   const [cursor, setCursor] = React.useState<number | null>(null);
-  const [revision, setRevision] = React.useState(0);
-  const [errors, setErrors] = React.useState<HonestAIError[]>([]);
-  const [action, setAction] = React.useState("");
   const streaming = cursor !== null;
   const response = streaming ? source.slice(0, cursor) : source;
-  const invalid = !streaming && Boolean(source.trim()) && errors.length > 0;
 
   React.useEffect(() => {
     if (!streaming) return;
@@ -119,13 +106,85 @@ export function ProgramPreview({
     return () => window.clearInterval(timer);
   }, [streaming, source]);
 
+  return { cursor, setCursor, streaming, response };
+}
+
+/**
+ * A local, editable program. The parent owns the draft so changing examples
+ * needn't discard edits. Only a replay or a reset replaces the renderer.
+ */
+export function ProgramPreview({
+  original,
+  source,
+  onChange,
+  startEditing = true,
+  sourceFirst = false,
+  library = honestLibrary,
+  format = "honestai",
+  renderSource,
+}: {
+  original: string;
+  source: string;
+  onChange: (value: string) => void;
+  startEditing?: boolean;
+  /** Use a split pane when the host offers enough room. */
+  sourceFirst?: boolean;
+  library?: RendererProps["library"];
+  format?: "genui" | "honestai";
+  renderSource?: (props: SourceEditorProps) => React.ReactNode;
+}) {
+  const id = React.useId();
+  const [editing, setEditing] = React.useState(startEditing);
+  const [wrap, setWrap] = React.useState(false);
+  const [narrow, setNarrow] = React.useState(false);
+  const { cursor, setCursor, streaming, response } = useProgramReplay(source);
+  const [revision, setRevision] = React.useState(0);
+  const [errors, setErrors] = React.useState<HonestAIError[]>([]);
+  const [diagnostic, setDiagnostic] = React.useState<string | null>(null);
+  const language = format === "genui" ? "GenUI" : "Honest AI Lang";
+  const [action, setAction] = React.useState("");
+  const invalid = !streaming && Boolean(source.trim()) && (format === "genui" ? Boolean(diagnostic) : errors.length > 0);
+
   function restart(replay: boolean) {
     setAction("");
     setErrors([]);
+    setDiagnostic(null);
     setRevision((key) => key + 1);
     if (replay) setCursor(0);
     else onChange(original);
   }
+
+  function change(value: string) {
+    onChange(value);
+    setAction("");
+  }
+
+  const input = (
+    <Textarea
+      id={`${id}-input`}
+      aria-label={`${language} source`}
+      value={source}
+      readOnly={streaming}
+      wrap={renderSource && !wrap ? "off" : "soft"}
+      rows={sourceFirst ? 8 : 6}
+      spellCheck={false}
+      autoCapitalize="none"
+      autoCorrect="off"
+      aria-invalid={invalid || undefined}
+      aria-describedby={invalid ? `${id}-errors` : undefined}
+      className={cn(
+        sourceFirst && "@min-[56rem]/studio:h-[clamp(20rem,44dvh,34rem)]",
+        "block rounded-[var(--hui-radius-3)] border border-[var(--hui-color-border-base-primary)] bg-[var(--hui-color-background-base-secondary)] p-3 font-mono [font-size:max(13px,var(--hui-entry-min-size,0px))] [line-height:1.6] tracking-normal [tab-size:2]",
+      )}
+      onChange={event => change(event.target.value)}
+      onKeyDown={(event) => {
+        if ((event.metaKey || event.ctrlKey) && event.key === "Enter" && !streaming && source.trim()) {
+          event.preventDefault();
+          restart(true);
+        }
+      }}
+    />
+  );
 
   const editor = (
     <div id={id} hidden={!editing} className="min-w-0">
@@ -140,36 +199,24 @@ export function ProgramPreview({
         >
           <div className="flex min-w-0 flex-wrap items-center justify-between gap-1 ps-1">
             <label htmlFor={`${id}-input`} className="text-[13px] font-medium">
-              Honest AI Lang
+              {language}{format === "genui" && <span className="font-normal text-muted-foreground"> · JavaScript + JSX</span>}
             </label>
-            <CopyProgram value={source} />
+            <div className="flex items-center gap-0.5">
+              {renderSource && (
+                <Button type="button" variant="ghost" size="icon-sm"
+                  aria-label="Wrap lines" title="Wrap lines" aria-pressed={wrap}
+                  className={cn(tools, "aria-pressed:bg-[var(--hui-color-background-neutral-primary)] aria-pressed:text-foreground")}
+                  onClick={() => setWrap(value => !value)}>
+                  <TextWrap aria-hidden="true" />
+                </Button>
+              )}
+              <CopyProgram value={source} />
+            </div>
           </div>
-          <Textarea
-            id={`${id}-input`}
-            aria-label="Honest AI Lang source"
-            value={source}
-            readOnly={streaming}
-            rows={sourceFirst ? 8 : 6}
-            spellCheck={false}
-            autoCapitalize="none"
-            autoCorrect="off"
-            aria-invalid={invalid || undefined}
-            aria-describedby={invalid ? `${id}-errors` : undefined}
-            className={cn(
-              sourceFirst && "@min-[56rem]/studio:h-[clamp(20rem,44dvh,34rem)]",
-              "block rounded-[var(--hui-radius-3)] border border-[var(--hui-color-border-base-primary)] bg-[var(--hui-color-background-base-secondary)] p-3 font-mono [font-size:max(13px,var(--hui-entry-min-size,0px))] [line-height:1.6] tracking-normal [tab-size:2]",
-            )}
-            onChange={(event) => {
-              onChange(event.target.value);
-              setAction("");
-            }}
-            onKeyDown={(event) => {
-              if ((event.metaKey || event.ctrlKey) && event.key === "Enter" && !streaming && source.trim()) {
-                event.preventDefault();
-                restart(true);
-              }
-            }}
-          />
+          {renderSource?.({
+            id: `${id}-input`, source, cursor, wrap, errorId: invalid ? `${id}-errors` : undefined,
+            onChange: change, onReplay: () => restart(true), fallback: input,
+          }) ?? input}
         </div>
       )}
     </div>
@@ -182,7 +229,17 @@ export function ProgramPreview({
       data-hui-ai=""
       className="@container/studio grid w-full min-w-0 content-start gap-3"
     >
-      <div className="flex min-w-0 flex-wrap items-center justify-between gap-x-2 gap-y-1">
+      <div className="relative flex min-w-0 flex-wrap items-center justify-between gap-x-2 gap-y-1">
+        {streaming && (
+          <div
+            role="progressbar"
+            aria-label="Replay progress"
+            aria-valuenow={Math.round(100 * response.length / source.length)}
+            className="absolute inset-x-0 -bottom-[7px] h-0.5 overflow-hidden rounded-full bg-[var(--hui-color-background-neutral-secondary)]"
+          >
+            <div className="h-full origin-left bg-[var(--hui-accent-9)]" style={{ transform: `scaleX(${response.length / source.length})` }} />
+          </div>
+        )}
         <span
           role="status"
           className="inline-flex items-center gap-1.5 text-[13px] leading-5 font-medium @max-[16rem]/studio:sr-only text-[var(--hui-color-foreground-base-secondary)]"
@@ -255,7 +312,7 @@ export function ProgramPreview({
             aria-label="Replay stream"
             className={cn(
               "h-8 gap-1.5 rounded-[var(--hui-radius-2)] px-2.5 text-[13px] [&_svg]:size-3.5",
-              streaming && "sr-only",
+              streaming && "sr-only absolute!",
             )}
             onClick={() => restart(true)}
             disabled={streaming || !source.trim()}
@@ -302,14 +359,25 @@ export function ProgramPreview({
             streaming && "min-h-32 content-start",
           )}
         >
-          <Renderer
-            key={revision}
-            response={response}
-            library={library}
-            isStreaming={streaming}
-            onError={setErrors}
-            onAction={(event) => setAction(JSON.stringify(event, null, 2))}
-          />
+          {format === "genui" ? (
+            <IntelligentUI
+              key={revision}
+              source={response}
+              isStreaming={streaming}
+              onError={setDiagnostic}
+              hideErrors
+              refreshDefaults
+            />
+          ) : (
+            <Renderer
+              key={revision}
+              response={response}
+              library={library}
+              isStreaming={streaming}
+              onError={setErrors}
+              onAction={(event) => setAction(JSON.stringify(event, null, 2))}
+            />
+          )}
           {!source.trim() && (
             <p className="m-0 rounded-[var(--hui-radius-3)] border border-dashed p-5 text-center text-sm text-muted-foreground">
               {editing
@@ -342,6 +410,7 @@ export function ProgramPreview({
           role="alert"
           className="grid gap-2 rounded-[var(--hui-radius-3)] border border-[var(--hui-color-border-danger-primary)] bg-[var(--hui-danger-2)] p-3 text-[13px] leading-[18px] [overflow-wrap:anywhere]"
         >
+          {diagnostic && <p className="m-0">{diagnostic}</p>}
           {errors.map((error, index) => (
             <div key={index} className="grid gap-1">
               <p className="m-0 font-medium text-[var(--hui-color-foreground-danger-primary)]">

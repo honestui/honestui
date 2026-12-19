@@ -1,6 +1,26 @@
 import { promises as fs } from "node:fs";
 import path from "node:path";
+import site from "../../package.json";
 import type { RegistryItem } from "./registry";
+
+// Keep the isolated VM and its matching WASM build together. The lazy
+// imports are intentionally absent from the static import scan.
+const runtimePackages = [
+  "acorn", "acorn-jsx", "quickjs-emscripten-core", "@jitl/quickjs-wasmfile-release-sync",
+] as const;
+// Tables and artifacts also work without a chat provider. Install the two
+// nullable contexts and their types with the UI, without pulling in transports.
+const shared = [
+  "runtime/headless/store/ChatContext.ts",
+  "runtime/headless/store/DetailedViewContext.ts",
+  "runtime/headless/store/detailedViewTypes.ts",
+  "runtime/headless/store/artifactRendererTypes.ts",
+  "runtime/headless/store/types.ts",
+  "runtime/headless/adapters/types.ts",
+  "runtime/headless/types/message.ts",
+  "runtime/headless/types/stream.ts",
+];
+
 const bundles: Record<
   string,
   { directories: string[]; files: string[]; dependencies: string[] }
@@ -13,7 +33,7 @@ const bundles: Record<
       "runtime/react",
       "runtime/observability",
     ],
-    files: ["index.ts", "LICENSE", "spec.json", "chat-spec.json"],
+    files: [...shared, "index.ts", "response.tsx", "task-list.tsx", "LICENSE", "spec.json", "chat-spec.json"],
     dependencies: [],
   },
   "generative-chat": {
@@ -61,7 +81,7 @@ export async function getGenerativeRegistryItem(
   const paths = [
     ...bundle.files,
     ...(await Promise.all(bundle.directories.map(collect))).flat(),
-  ].sort();
+  ].filter(file => name !== "generative-chat" || !shared.includes(file)).sort();
   const dependencies = new Set<string>();
   const honestUiDependencies = new Set<string>();
   const localDependencies = new Set(bundle.dependencies);
@@ -84,6 +104,12 @@ export async function getGenerativeRegistryItem(
       };
     }),
   );
+  if (name === "generative-ui") {
+    for (const dependency of runtimePackages) {
+      dependencies.delete(dependency);
+      dependencies.add(`${dependency}@${site.dependencies[dependency]}`);
+    }
+  }
   return {
     name,
     type: "registry:lib",

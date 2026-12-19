@@ -53,6 +53,7 @@ export async function catalog() {
     }
   }
   add("generative/chat", "scripts/docs-examples/catalog-chat.tsx", "CatalogChat")
+  add("generative/reply", "registry/honest-ai/generative/response.tsx", "IntelligentResponse")
   add("generative/renderer", "scripts/docs-examples/catalog-renderer.tsx", "CatalogRenderer")
   entries.set("demo/prose-demo", { file: "scripts/docs-examples/catalog-prose.tsx", symbol: "CatalogProse" })
   const loaders = [...entries].sort(([a], [b]) => a.localeCompare(b)).map(([id, { file, symbol }]) =>

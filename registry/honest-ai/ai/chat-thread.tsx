@@ -29,7 +29,17 @@ function useThreadScroll(ref: React.RefObject<HTMLElement | null>, empty: boolea
       const scrollable = element.scrollHeight > element.clientHeight + 1
       setOverflows(scrollable)
       // An image, code block or streamed reply may grow without a render of the thread.
-      if (!empty && pinned.current) element.scrollTop = element.scrollHeight
+      if (!empty && pinned.current) {
+        const active = element.ownerDocument.activeElement
+        if (active && element.contains(active) &&
+            active.closest('input, textarea, select, [contenteditable="true"], [data-hui-keep-position]')) {
+          // Focus can arrive before the stream has grown enough to overflow.
+          if (element.scrollHeight - element.scrollTop - element.clientHeight >= 24) {
+            pinned.current = false
+            setReadingEarlier(true)
+          }
+        } else element.scrollTop = element.scrollHeight
+      }
       if (!scrollable || empty) {
         pinned.current = true
         setReadingEarlier(false)

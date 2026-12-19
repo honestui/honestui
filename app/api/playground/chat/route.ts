@@ -1,6 +1,8 @@
+import { playgroundImageOptions, playgroundImages } from "@/lib/ai/playground-images";
 import { getPlaygroundProvider } from "@/lib/ai/playground-provider";
+import { compileIntelligentStream } from "@/registry/honest-ai/generative/runtime/server";
 import chatSpec from "@/registry/honest-ai/generative/chat-spec.json";
-import { generateSystemPrompt } from "@/registry/honest-ai/generative/runtime/core";
+import { generateIntelligentPrompt } from "@/registry/honest-ai/generative/runtime/core";
 
 const GEMINI_URL = "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions";
 const OPENAI_URL = "https://api.openai.com/v1/chat/completions";
@@ -15,7 +17,7 @@ const TIMEOUT_MESSAGE = "The reply timed out. Any text already received is prese
 const REQUESTS_PER_WINDOW = 10;
 const WINDOW_MILLISECONDS = 60_000;
 
-const systemPrompt = generateSystemPrompt({ library: chatSpec });
+const systemPrompt = generateIntelligentPrompt(chatSpec, playgroundImageOptions);
 
 type ChatMessage = { role: "user" | "assistant"; content: string };
 
@@ -274,9 +276,13 @@ export async function POST(request: Request) {
       return reader.cancel().finally(() => reader.releaseLock());
     },
   });
-  return new Response(stream, {
+  return new Response(compileIntelligentStream(stream, {
+    signal,
+    resolveImage: async query => playgroundImages.get(query.trim().toLowerCase()) ?? null,
+  }), {
     headers: {
       "Content-Type": "text/event-stream; charset=utf-8",
+      "X-Accel-Buffering": "no",
       "Cache-Control": "no-store",
     },
   });

@@ -19,7 +19,7 @@ import React, {
   useMemo,
   useRef,
 } from "react";
-import { HonestAIContext, useHonestAI, useRenderNode } from "./context";
+import { HonestAIContext, PartialElementContext, useHonestAI, useRenderNode } from "./context";
 import { useHonestAIState } from "./hooks/useHonestAIState";
 import type { ComponentRenderer, Library } from "./library";
 
@@ -36,7 +36,7 @@ export interface RendererProps<L extends Library = Library> {
   response: string | null;
   /** Component library from createLibrary(). */
   library: L;
-  /** Whether the LLM is still streaming (form interactions disabled during streaming). */
+  /** Whether the LLM is still streaming. Completed inputs work before submission is available. */
   isStreaming?: boolean;
   /** Callback when a component triggers an action. Typed by the library's custom actions. */
   onAction?: (event: LibraryActionEvent<L>) => void;
@@ -152,7 +152,16 @@ function renderDeep(value: unknown): React.ReactNode {
   if (typeof value === "boolean") return String(value);
 
   if (Array.isArray(value)) {
-    return value.map((v, i) => <Fragment key={i}>{renderDeep(v)}</Fragment>);
+    // A forward reference can appear *before* an already-mounted input.
+    // Stable keys prevent that input from losing focus or its text selection.
+    const counts = new Map<string, number>();
+    return value.map((v, i) => {
+      const id = v?.type === "element" && v.statementId;
+      if (!id) return <Fragment key={i}>{renderDeep(v)}</Fragment>;
+      const index = counts.get(id) ?? 0;
+      counts.set(id, index + 1);
+      return <Fragment key={`${id}:${index}`}>{renderDeep(v)}</Fragment>;
+    });
   }
 
   if (typeof value === "object" && value !== null) {
@@ -187,7 +196,11 @@ function RenderNode({ node }: { node: ElementNode }) {
  */
 function RenderNodeInner({ el, Comp }: { el: ElementNode; Comp: ComponentRenderer<any> }) {
   const renderNode = useRenderNode();
-  return <Comp props={el.props} renderNode={renderNode} statementId={el.statementId} />;
+  return (
+    <PartialElementContext.Provider value={el.partial}>
+      <Comp props={el.props} renderNode={renderNode} statementId={el.statementId} />
+    </PartialElementContext.Provider>
+  );
 }
 
 // ─── Loading style injection (once per document) ───

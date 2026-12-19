@@ -1,7 +1,7 @@
 // Copyright (c) 2011-2024 Thesys Inc. MIT; see the generative source LICENSE.
 import type { ChatCompletionChunk } from "openai/resources/chat/completions";
 import { AGUIEvent, EventType, StreamProtocolAdapter } from "../../types";
-import { sseLineIterator } from "./_shared/sseLines";
+import { sseDataIterator } from "./_shared/sseLines";
 
 export const openAIAdapter = (): StreamProtocolAdapter => ({
   async *parse(response: Response): AsyncIterable<AGUIEvent> {
@@ -9,13 +9,13 @@ export const openAIAdapter = (): StreamProtocolAdapter => ({
     const toolCallIds: Record<number, string> = {};
     let messageStarted = false;
 
-    for await (const line of sseLineIterator(response)) {
-      if (!line.startsWith("data: ")) continue;
-      const data = line.slice(6).trim();
-      if (!data || data === "[DONE]") continue;
-
+    for await (const data of sseDataIterator(response)) {
       try {
-        const json = JSON.parse(data) as ChatCompletionChunk;
+        const json = JSON.parse(data) as ChatCompletionChunk & { genui?: unknown };
+        if (json.genui && messageStarted) {
+          yield { type: EventType.CUSTOM, name: "honestai.genui", value: json.genui };
+          continue;
+        }
         const streamError = (json as unknown as { error?: { message?: string; code?: string } }).error;
         if (streamError) {
           yield { type: EventType.RUN_ERROR, message: streamError.message || "The reply stream failed.", code: streamError.code };

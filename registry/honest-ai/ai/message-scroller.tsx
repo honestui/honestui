@@ -1025,12 +1025,24 @@ export function MessageScroller({
     const observer = new ResizeObserver(() => {
       scheduleRailSync();
       if (!followOutput || !followingRef.current) return;
+      // A growing answer must not scroll an active field out from under the
+      // reader. A composite widget can opt its other controls in as well.
+      const active = content.ownerDocument.activeElement;
+      if (active && content.contains(active) &&
+          active.closest('input, textarea, select, [contenteditable="true"], [data-hui-keep-position]')) {
+        const viewport = viewportRef.current;
+        if (viewport && viewport.scrollHeight - viewport.scrollTop - viewport.clientHeight > followThreshold) {
+          programmaticScrollRef.current = false;
+          setFollowing(false);
+        }
+        return;
+      }
       scrollToEnd(reduce || !smooth ? "auto" : "smooth");
     });
     observer.observe(content);
 
     return () => observer.disconnect();
-  }, [followOutput, reduce, scheduleRailSync, scrollToEnd, smooth]);
+  }, [followOutput, followThreshold, reduce, scheduleRailSync, scrollToEnd, setFollowing, smooth]);
 
   useEffect(() => {
     if (navigation !== "rail") {

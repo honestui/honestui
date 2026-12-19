@@ -108,6 +108,18 @@ test("framework selection fits a narrow screen and loads the Angular and chart e
   await expect(chartPreview.locator('[data-framework-preview="angular"] canvas').first()).toBeVisible();
 });
 
+test("the GenUI guide supplies an interactive reply in each framework", async ({ page }) => {
+  await page.goto("/docs/ai/generative/intelligent");
+  for (const name of ["HTML", "Vue", "Angular", "Svelte", "Rails", "Django", "WordPress", "Webflow"]) {
+    await chooseFramework(page, name);
+    const guide = page.locator(`article[data-docs-framework="${name.toLowerCase()}"]`);
+    const sample = guide.locator("pre").filter({ hasText: "generative/reply" }).first();
+    await expect(sample).toContainText("useState(7)");
+    await expect(sample).toContainText("Bread flour");
+    await expect(sample).toContainText("onChange={setN}");
+  }
+});
+
 test("every framework offers interactive catalog demos and copyable blocks and screens", async ({ page }) => {
   await page.goto("/docs/ai/approval-card");
   for (const name of ["HTML", "Vue", "Angular", "Svelte", "Rails", "Django", "WordPress", "Webflow"]) {

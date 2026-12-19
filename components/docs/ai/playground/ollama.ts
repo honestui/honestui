@@ -10,7 +10,7 @@ import { sseLineIterator } from "@/registry/honest-ai/generative/runtime/headles
 export const OLLAMA_URL = "http://localhost:11434";
 
 /**
- * The chat library prompt is about 14,000 tokens. Ollama's default context can
+ * Ollama's default context can
  * be as small as 4,096 and drops the oldest tokens to fit, which would remove
  * the instructions. This leaves room for the prompt and a long conversation.
  */

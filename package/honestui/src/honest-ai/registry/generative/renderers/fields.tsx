@@ -19,6 +19,7 @@ import { RadioGroup, RadioGroupItem } from "../../../components/ui/radio-group.j
 import {
   useStateField,
   useIsStreaming,
+  useIsInteractionPending,
   useFormValidation,
   parseStructuredRules,
 } from "../runtime/react";
@@ -62,6 +63,7 @@ export function GeneratedField({
 }) {
   const field = useStateField(text(props.name), props.value);
   const streaming = useIsStreaming();
+  const pending = useIsInteractionPending();
   const validation = useFormValidation();
   const live = React.useContext(LiveValidationContext);
   const label = React.useContext(FieldLabelContext);
@@ -113,7 +115,7 @@ export function GeneratedField({
   const common = {
     id,
     name: field.name,
-    disabled: streaming,
+    disabled: pending,
     "aria-label": label?.label ?? text(props.label ?? props.name),
     "aria-describedby":
       [label?.hintId, error && `${id}-error`].filter(Boolean).join(" ") ||
@@ -225,7 +227,7 @@ export function GeneratedField({
     }
     case "Select":
       control = (
-        <Select value={text(value)} onValueChange={change} disabled={streaming}>
+        <Select value={text(value)} onValueChange={change} disabled={pending}>
           <SelectTrigger {...common}>
             <SelectValue
               placeholder={text(props.placeholder) || "Select an option"}
@@ -275,7 +277,7 @@ export function GeneratedField({
       control = (
         <fieldset
           id={id}
-          disabled={streaming}
+          disabled={pending}
           aria-label={common["aria-label"]}
           aria-describedby={common["aria-describedby"]}
           aria-invalid={common["aria-invalid"]}
@@ -290,7 +292,7 @@ export function GeneratedField({
               >
                 <Control
                   id={`${id}-${index}`}
-                  disabled={streaming}
+                  disabled={pending}
                   aria-labelledby={`${id}-${index}-label`}
                   aria-describedby={item.description ? `${id}-${index}-description` : undefined}
                   checked={record(value)[text(item.name)] === true}
@@ -339,7 +341,7 @@ export function GeneratedField({
                 id={`${id}-${index}`}
                 aria-labelledby={`${id}-${index}-label`}
                 aria-describedby={item.subtitle ? `${id}-${index}-description` : undefined}
-                disabled={streaming || item.disabled === true}
+                disabled={pending || item.disabled === true}
                 checked={selected}
                 onCheckedChange={(checked) =>
                   change(
@@ -355,7 +357,7 @@ export function GeneratedField({
                 value={text(item.value)}
                 aria-labelledby={`${id}-${index}-label`}
                 aria-describedby={item.subtitle ? `${id}-${index}-description` : undefined}
-                disabled={streaming || item.disabled === true}
+                disabled={pending || item.disabled === true}
               />
             )}
             {renderNode(item.icon ?? item.topContent)}
@@ -373,7 +375,7 @@ export function GeneratedField({
       control = multiple ? (
         <fieldset
           id={id}
-          disabled={streaming}
+          disabled={pending}
           aria-label={common["aria-label"]}
           aria-describedby={common["aria-describedby"]}
           className={choiceLayout}

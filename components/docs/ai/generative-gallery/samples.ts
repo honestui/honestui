@@ -1,18 +1,25 @@
+import { intelligentExamples } from "../playground/intelligent-examples";
 import { ballFlight, handshake } from "./visuals";
 
 /**
  * Fixed chat replies for the generative UI gallery. Each is Markdown with
- * one `honestai` block, exactly as a model would write it. `{origin}` is
+ * one `honestai` or `genui` block, exactly as a model would write it. `{origin}` is
  * replaced with the page's origin, since generated image URLs must be
  * absolute. Figures are sample data unless a reply says otherwise.
  */
-export type GallerySample = { id: string; title: string; reply: string };
+export type GallerySample = { id: string; title: string; reply: string; format?: "genui" };
 
 const block = (program: string) => "```honestai\n" + program.trim() + "\n```";
 
 const IMAGE = "{origin}/landing/mail-1x.webp";
 
 const samples: GallerySample[] = [
+  ...intelligentExamples.map(({ id, label, program, format }) => ({
+    id,
+    title: label,
+    format,
+    reply: "```genui\n" + program + "\n```",
+  })),
   {
     title: "Release notes",
     id: "text",
@@ -412,5 +419,5 @@ export const gallerySamples: Record<string, GallerySample> = Object.fromEntries(
 
 /** The program inside a sample's fence, for the Source view. */
 export function sampleProgram(reply: string) {
-  return reply.match(/```honestai\n([\s\S]*?)\n```/)?.[1] ?? "";
+  return reply.match(/```(?:honestai|genui)\n([\s\S]*?)\n```/)?.[1] ?? "";
 }

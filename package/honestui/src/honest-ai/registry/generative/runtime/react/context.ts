@@ -27,6 +27,8 @@ export interface HonestAIContextValue {
 
   /** Whether the LLM is currently streaming content. */
   isStreaming: boolean;
+  /** Stored bundles must finish validation before any interaction. */
+  bundleBlocked?: boolean;
 
   /** Whether any Query is currently fetching data (e.g., MCP tool calls in-flight). */
   isQueryLoading: boolean;
@@ -101,6 +103,15 @@ export function useTriggerAction() {
  */
 export function useIsStreaming() {
   return useHonestAI().isStreaming;
+}
+
+export const PartialElementContext = createContext(false);
+
+/** Local fields can work as soon as their own statement is complete. */
+export function useIsInteractionPending() {
+  const { isStreaming, bundleBlocked } = useHonestAI();
+  const partial = useContext(PartialElementContext);
+  return Boolean(bundleBlocked || (isStreaming && partial));
 }
 
 /**

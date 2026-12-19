@@ -211,6 +211,7 @@ function buildResult(
   cat: ParamMap | undefined,
   rootName?: string,
   partialRef?: PartialRef,
+  partialStatements?: ReadonlySet<string>,
 ): ParseResult {
   const entry = pickEntry(stmtMap, rootName);
 
@@ -235,6 +236,7 @@ function buildResult(
     unres,
     visited: new Set(),
     partial: wasIncomplete,
+    partialStatements,
     currentStatementId: entry?.id,
     unreached,
   };
@@ -468,7 +470,10 @@ export function parse(input: string, cat: ParamMap, rootName?: string): ParseRes
   // Derive from map to deduplicate — Map.set overwrites duplicates
   const typedStmts = [...stmtMap.values()];
 
-  return buildResult(stmtMap, typedStmts, wasIncomplete, stmtMap.size, cat, rootName);
+  return buildResult(
+    stmtMap, typedStmts, wasIncomplete, stmtMap.size, cat, rootName,
+    undefined, wasIncomplete ? new Set([stmts[stmts.length - 1].id]) : undefined,
+  );
 }
 
 export interface StreamParser {
@@ -614,6 +619,8 @@ export function createStreamParser(cat: ParamMap, rootName?: string): StreamPars
         completedCount,
         cat,
         rootName,
+        undefined,
+        new Set(),
       );
     }
 
@@ -648,6 +655,7 @@ export function createStreamParser(cat: ParamMap, rootName?: string): StreamPars
       cat,
       rootName,
       tailName ? { name: tailName, stmts: pendingStmts } : undefined,
+      wasIncomplete ? new Set([...pendingStmts].map(statement => statement.id)) : undefined,
     );
   }
 

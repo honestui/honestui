@@ -99,3 +99,5 @@ export type { ParsedRule, ValidatorFn } from "./utils/validation";
 
 export { artifactTool } from "./artifacts";
 export type { ArtifactKind, ArtifactOption, ArtifactToolOptions, ArtifactWireEntry, ResponsesArtifactToolEntry } from "./artifacts";
+
+export { generateIntelligentPrompt } from "./intelligent/prompt";

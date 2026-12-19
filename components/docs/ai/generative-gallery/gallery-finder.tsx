@@ -32,16 +32,17 @@ const shortcuts = [
 // Include the real component names in the index so "datepicker" and
 // "date picker" find the same trip form, even when its title changes.
 const normalize = (text: string) => text.toLowerCase().replace(/[^a-z0-9]+/g, "");
-const entries = Object.values(gallerySamples).map(({ id, title, reply }) => {
+const entries = Object.values(gallerySamples).map(({ id, title, reply, format }) => {
   const program = sampleProgram(reply);
+  const pattern = format === "genui" ? /<([a-z]\w*)\b/g : /\b([A-Z][a-zA-Z0-9]+)\(/g;
   const components = [
-    ...new Set(Array.from(program.matchAll(/\b([A-Z][a-zA-Z0-9]+)\(/g), (match) => match[1])),
+    ...new Set(Array.from(program.matchAll(pattern), (match) => match[1])),
   ].filter((name) => !["Stack", "Set", "ToAssistant", "Each", "Range", "Pow"].includes(name));
   return {
     value: id,
     label: title,
     components,
-    keywords: normalize([title, id, ...components].join(" ")),
+    keywords: normalize([title, id, format, ...components].join(" ")),
   };
 });
 

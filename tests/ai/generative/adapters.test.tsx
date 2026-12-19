@@ -119,7 +119,7 @@ sections = SectionBlock([SectionItem("intro", "Introduction", [TextContent("Deta
     expect(result.meta.errors).toEqual([]);
     expect(result.root?.typeName).toBe("Stack");
   });
-  it("uses Honest components and disables form controls while streaming", () => {
+  it("enables complete Honest inputs while streaming and keeps submit disabled", () => {
     const html = renderToStaticMarkup(
       <Renderer
         library={honestLibrary}
@@ -129,7 +129,8 @@ sections = SectionBlock([SectionItem("intro", "Introduction", [TextContent("Deta
     );
     expect(html).toContain('data-slot="input"');
     expect(html).toContain('data-slot="button"');
-    expect(html).toContain('disabled=""');
+    expect(html).toMatch(/<button[^>]*disabled=""/);
+    expect(html).not.toMatch(/<input[^>]*disabled=""/);
     expect(html).toContain('aria-label="Email"');
     expect(html).not.toContain("honestai-input");
   });

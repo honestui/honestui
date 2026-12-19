@@ -53,6 +53,40 @@ test("catalog accepts JSON, live callbacks, nested parts and generated replies",
   await page.close()
 })
 
+test("a plain HTML GenUI reply loads its own WebAssembly and keeps a live control through streaming", async () => {
+  const { page, errors } = await catalogPage()
+  const modules = []
+  page.on("response", response => {
+    if (response.url().endsWith("emscripten-module.wasm"))
+      modules.push([response.status(), response.headers()["content-type"]])
+  })
+  const prefix = [
+    "Change the **batch size**.",
+    "~~~genui",
+    "const [n, setN] = useState(7)",
+    '<card><stepper label="Bagels" min={1} max={24} value={n} onChange={setN}/>',
+  ].join("\n")
+  await page.evaluate(content => {
+    const el = document.createElement("hui-catalog")
+    el.type = "generative/reply"
+    el.options = { content, isStreaming: true }
+    document.querySelector("main").append(el)
+  }, prefix)
+  const answer = page.locator("hui-catalog")
+  const more = answer.getByRole("button", { name: "Increase Bagels" })
+  await more.click()
+  assert.equal(await answer.locator("strong").textContent(), "batch size")
+  await answer.evaluate((el, text) => {
+    el.options = { content: text, isStreaming: false }
+  }, prefix + '\n<metric label="Bread flour" value={n * 75} unit="g"/></card>\n~~~')
+  await answer.getByText(/^600\s*g$/).waitFor()
+  await more.click()
+  await answer.getByText(/^675\s*g$/).waitFor()
+  assert.deepEqual(modules, [[200, "application/wasm"]])
+  assert.deepEqual(errors, [])
+  await page.close()
+})
+
 test("all catalog demos, screens and blocks mount from the published assets", async () => {
   const { page } = await catalogPage()
   const types = await page.evaluate(async () => (await (await fetch("/dist/embeds/catalog.json")).json())

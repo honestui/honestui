@@ -2,7 +2,7 @@
 title: Installation
 metaTitle: Install Honest AI Generative UI
 description: Add the renderer to your project, import its styles, and check that it works.
-lastModified: "2026-10-12"
+lastModified: "2026-12-18"
 ---
 
 The Honest UI CLI copies Generative UI into your project under `lib/generative`, where you can edit it.
@@ -19,12 +19,14 @@ npx honestui@latest init
 
 <CliBlock commands={["@honestai/generative-ui"]} />
 
-This includes the parser, the renderer, the component libraries, and the JSON specs for your server. Add the other two only if you need them. Each brings the renderer with it.
+This includes `IntelligentUI`, `IntelligentResponse`, `Renderer`, the component libraries, and the JSON specs for your server. The CLI installs Acorn for JSX parsing and QuickJS WebAssembly for isolated evaluation. The browser loads the VM when a GenUI block mounts. Review the [runtime limits and CSP requirements](/docs/ai/generative/intelligent#runtime-limits).
+
+The two optional packages below each include the renderer.
 
 | For | Install |
 | --- | --- |
 | A conversation with a composer and history | `@honestai/generative-chat` |
-| Checking and repairing model output, and server tools | `@honestai/generative-server` |
+| Streaming compilation, image resolution, catalog validation and server tools | `@honestai/generative-server` |
 
 <CliBlock commands={["@honestai/generative-chat", "@honestai/generative-server"]} />
 
@@ -54,6 +56,21 @@ Copy the [fixed-program example](/docs/ai/generative/renderer#render-a-fixed-pro
 | Components appear without their spacing | The global CSS imports and the theme |
 | Formatted text appears plain | The Prose import |
 | A component name is rejected | That the program and the library match |
+| The answer loads but controls show a WebAssembly error | The `.wasm` request should return `application/wasm`. Check the asset path and your site's CSP. |
+
+### Vite 6 development
+
+Vite 6 can move the loader into its dependency cache without the WebAssembly file. In a CLI installation, merge this setting into `vite.config.ts`, then restart Vite with `--force`. Vite 8 resolves the file by default.
+
+```ts
+import { defineConfig } from "vite"
+
+export default defineConfig({
+  optimizeDeps: {
+    exclude: ["@jitl/quickjs-wasmfile-release-sync"],
+  },
+})
+```
 
 ## Files you will use
 

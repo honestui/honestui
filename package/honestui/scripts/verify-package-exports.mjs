@@ -131,6 +131,19 @@ assert.equal(typeof prose.proseTailwind, "string")
 assert.equal(typeof syntaxReact.SyntaxCode, "function")
 assert.equal(typeof genui.Renderer, "function")
 assert.ok(genui.honestLibrary)
+assert.equal(typeof genui.IntelligentUI, "function")
+assert.equal(typeof genui.IntelligentResponse, "function")
+assert.equal(typeof genuiServer.compileIntelligentStream, "function")
+assert.equal(typeof genuiServer.generateIntelligentPrompt, "function")
+const runtime = await import("honestui/genui/runtime")
+assert.equal(runtime.createIntelligentRuntime, genui.createIntelligentRuntime)
+assert.equal(runtime.splitReply("Hello", false)[0].kind, "markdown")
+const vm = await runtime.createIntelligentRuntime()
+try {
+  const program = genuiServer.compileIntelligentUI('const [n, setN] = useState(1)\n<button onClick={() => setN(n + 1)}>Add</button>')
+  const view = vm.update(program)
+  assert.equal(vm.dispatch(view.root.children[0].click).state.n, 2)
+} finally { vm.dispose() }
 assert.equal(typeof genuiChat.GenerativeChat, "function")
 assert.equal(typeof genuiServer.createParser, "function")
 assert.ok(genuiServer.honestChatSpec.schema)
@@ -142,7 +155,7 @@ try {
 for (const entry of ["ai.js", "genui.js", "genui-chat.js", "syntax-react.js", "ai/prompt-bar.js"]) {
   assert.match(await readFile(path.join(packageRoot, "dist", entry), "utf8"), /^"use client";/)
 }
-for (const entry of ["syntax.js", "genui-server.js", "genui-server-openai.js", "genui-server-vercel.js"]) {
+for (const entry of ["syntax.js", "genui-runtime.js", "genui-server.js", "genui-server-openai.js", "genui-server-vercel.js"]) {
   assert.doesNotMatch(await readFile(path.join(packageRoot, "dist", entry), "utf8"), /^"use client";/)
 }
 for (const stylesheet of ["ai", "prose", "syntax", "theme"]) {

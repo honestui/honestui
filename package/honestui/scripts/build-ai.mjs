@@ -20,6 +20,7 @@ const entries = {
   "syntax-themes": "src/syntax-themes.ts",
   genui: "src/genui.ts",
   "genui-react": "src/genui-react.ts",
+  "genui-runtime": "src/genui-runtime.ts",
   "genui-chat": "src/genui-chat.ts",
   "genui-server": "src/genui-server.ts",
   "genui-server-openai": "src/genui-server-openai.ts",
@@ -56,7 +57,7 @@ for (const entry of clientEntries) {
 }
 // Check the eager graph, including shared chunks, so plain syntax and server
 // helpers never acquire React or browser code through code splitting.
-for (const entry of ["prose", "syntax", "syntax-browser", "syntax-themes", "syntax-tailwind", "genui-server", "genui-server-openai", "genui-server-vercel"]) {
+for (const entry of ["prose", "syntax", "syntax-browser", "syntax-themes", "syntax-tailwind", "genui-runtime", "genui-server", "genui-server-openai", "genui-server-vercel"]) {
   const seen = new Set()
   function inspect(file) {
     if (seen.has(file)) return
@@ -65,6 +66,7 @@ for (const entry of ["prose", "syntax", "syntax-browser", "syntax-themes", "synt
     if (!output) return
     for (const dependency of output.imports) {
       if (dependency.kind === "dynamic-import") continue
+      if (entry === "genui-runtime" && dependency.external) throw new Error(`${entry} eagerly imports ${dependency.path}`)
       if (dependency.external && /^(?:react(?:\/|$)|react-dom(?:\/|$)|@base-ui|maplibre-gl)/.test(dependency.path)) throw new Error(`${entry} eagerly imports ${dependency.path}`)
       if (!dependency.external) inspect(dependency.path)
     }
@@ -99,7 +101,9 @@ const workerPackages = new Set(Object.keys(worker.metafile.inputs).flatMap(file 
   const match = /node_modules\/(@[^/]+\/[^/]+|[^/]+)/.exec(file)
   return match ? [match[1]] : []
 }))
-for (const name of [...workerPackages].sort()) {
+// The portable HTML catalog also bundles GenUI's parser and VM bindings.
+const bundledPackages = new Set([...workerPackages, "acorn", "acorn-jsx", "quickjs-emscripten-core"])
+for (const name of [...bundledPackages].sort()) {
   for (const license of ["LICENSE", "LICENSE.md", "LICENSE.txt", "LICENSE-MIT", "license"]) {
     const text = await readFile(path.join(packageRoot, "node_modules", name, license), "utf8").catch(() => null)
     if (text) { notices.push(`${name}\n${text}`); break }

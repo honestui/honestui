@@ -9,7 +9,7 @@ import { chromium } from "@playwright/test"
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..")
 const packageRoot = path.resolve(root, "package/honestui")
-const { build } = await import(pathToFileURL(path.join(packageRoot, "node_modules/vite/dist/node/index.js")))
+const { build, createServer: createViteServer } = await import(pathToFileURL(path.join(packageRoot, "node_modules/vite/dist/node/index.js")))
 await mkdir(path.join(root, ".next"), { recursive: true })
 const fixture = await realpath(await mkdtemp(path.join(os.tmpdir(), "honestui-browser-consumer-")))
 let browser, server
@@ -28,7 +28,7 @@ try {
     import { AgentScreen } from "honestui/ai/agent-screen"
     import { Markdown } from "honestui/ai/markdown"
     import { SyntaxCode } from "honestui/syntax/react"
-    import { Renderer, honestChatLibrary } from "honestui/genui"
+    import { IntelligentResponse, Renderer, honestChatLibrary } from "honestui/genui"
     import { GenerativeChat, agUIAdapter, EventType, replyPrograms } from "honestui/genui/chat"
     import "honestui/theme.css"
     import "honestui/ai.css"
@@ -57,6 +57,14 @@ try {
       'actions = Buttons([Button("Subscribe", @ToAssistant("Send the digest"), "primary")])',
       "\x60\x60\x60",
     ].join("\\n"))
+    const interactive = [
+      "Change the **quantity**",
+      "\x60\x60\x60genui",
+      "const [n, setN] = useState(3)",
+      '<card><stepper label="Quantity" min={1} max={12} value={n} onChange={setN}/>',
+      '<metric label="Total" value={"$" + n * 8}/></card>',
+      "\x60\x60\x60",
+    ].join("\\n")
     function App() {
       const [payload, setPayload] = React.useState("")
       const [sent, setSent] = React.useState("")
@@ -78,6 +86,7 @@ try {
         </section>
         <section id="syntax"><SyntaxCode code={'const answer = 42'} language="javascript" /></section>
         <section id="markdown"><Markdown>{'# Package Markdown\\n\\nA **rendered** reply.'}</Markdown></section>
+        <section id="interactive"><IntelligentResponse content={interactive} /></section>
         <section id="genui"><Renderer response={'root = Stack([Callout("info", "Package renderer", "Generated UI works")])'} library={honestChatLibrary} /></section>
         <section id="report">
           <Renderer response={program} library={honestChatLibrary} onAction={event => setPayload(JSON.stringify(event.formState))} />
@@ -139,11 +148,17 @@ try {
   await page.locator('#screen [data-status="offline"]').waitFor()
   await page.locator("#tasks button").click()
   await page.locator("#tasks").getByText("Found").waitFor()
+  const interactive = page.locator("#interactive")
+  await interactive.getByText("$24", { exact: true }).waitFor()
+  await interactive.getByRole("button", { name: "Increase Quantity" }).click()
+  await interactive.getByText("$32", { exact: true }).waitFor()
+  assert.equal(await interactive.locator("strong").first().textContent(), "quantity")
+  assert.equal(await interactive.locator('[data-slot="intelligent-card"]').evaluate(el => getComputedStyle(el).display), "grid")
   // The default renderer must scope the same field reset as Renderer.Content.
   const generatedField = page.locator('#report [data-slot="input-control"]')
   assert.equal(await generatedField.evaluate(el => getComputedStyle(el).boxSizing), "border-box")
   await page.setViewportSize({ width: 320, height: 800 })
-  for (const id of ["prompt", "tasks", "screen", "report"]) {
+  for (const id of ["prompt", "tasks", "screen", "interactive", "report"]) {
     assert.ok(await page.locator("#" + id).evaluate(el => el.scrollWidth <= el.clientWidth), id + " overflows")
   }
   await page.waitForFunction(() => {
@@ -190,7 +205,38 @@ try {
   assert.notEqual(await page.locator("#prompt textarea").evaluate(element => getComputedStyle(element).color), "rgb(0, 0, 0)")
   assert.deepEqual(errors, [])
   await page.screenshot({ path: path.join(root, ".next/honestui-package-consumer.png"), fullPage: true })
-  console.log("Packed Vite consumer passed: prompt submission, Markdown, syntax worker, chart switching, form data, chat streaming, and theme styles.")
+  console.log("Packed Vite production consumer passed, including interactive GenUI, chat streaming and theme styles.")
+
+  // Vite's development optimizer handles binary asset URLs separately from
+  // its production bundler. Exercise the installed package through both.
+  const dev = await createViteServer({
+    root: fixture, configFile: false, logLevel: "error",
+    server: { host: "127.0.0.1", port: 0, hmr: false },
+    worker: { format: "es" },
+    optimizeDeps: {
+      entries: ["index.html"],
+      esbuildOptions: { target: "es2023" },
+      // Keep import.meta.url beside its asset in Vite 6. This fixture
+      // lists the JSX runtimes explicitly because it has no React plugin.
+      exclude: ["@jitl/quickjs-wasmfile-release-sync", "honestui/syntax/react"],
+      include: ["react/jsx-runtime", "react/jsx-dev-runtime"],
+    },
+  })
+  try {
+    await dev.listen()
+    const preview = await browser.newPage()
+    preview.on("pageerror", error => errors.push(error.message))
+    await preview.goto(dev.resolvedUrls.local[0])
+    const quantity = preview.locator("#interactive")
+    await quantity.getByText("$24", { exact: true }).waitFor({ timeout: 15000 })
+    await quantity.getByRole("button", { name: "Increase Quantity" }).click()
+    await quantity.getByText("$32", { exact: true }).waitFor()
+    await preview.locator("#syntax .prose-syntax-keyword").first().waitFor()
+    assert.deepEqual(errors, [])
+    console.log("Packed Vite development consumer updated a GenUI calculation and highlighted code.")
+  } finally {
+    await dev.close()
+  }
 } finally {
   await browser?.close()
   if (server) await new Promise(resolve => server.close(resolve))

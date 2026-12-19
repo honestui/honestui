@@ -2,16 +2,25 @@
 title: Server
 metaTitle: Generate Prompts and Validate Honest AI UI Output
 description: Tell the model which components it may use, and check what it wrote before you trust it.
-lastModified: "2026-10-12"
+lastModified: "2026-12-18"
 ---
 
-Your server does two jobs: it gives the model instructions, and it can check or repair the program the model wrote. Both read a JSON spec of your component library, so no React runs on the server.
-
-Only the first job is required. Use validation when an invalid program must not reach the page as a finished reply.
+Keep model credentials, protected data, and authorization on your server. For a chat or an [interactive answer](/docs/ai/generative/intelligent), send the model a short description of the format. For a library-only interface, generate instructions from your component spec and optionally validate the program.
 
 ## Generate the model prompt
 
-For generated interfaces in your app, use `spec.json`:
+For Markdown, JavaScript, JSX and the built-in chat components, use the compact prompt with `chat-spec.json`.
+
+```ts
+import chat from "@/lib/generative/chat-spec.json"
+import { generateIntelligentPrompt } from "@/lib/generative/runtime/core"
+
+const system = generateIntelligentPrompt(chat)
+```
+
+The instructions cover when to use plain text, how to connect local controls, and how to use the available catalog. With the npm package, import `generateIntelligentPrompt` and `honestChatSpec` from `honestui/genui/server`. Call `generateIntelligentPrompt()` without arguments to describe GenUI alone.
+
+For a standalone Honest AI Lang interface, use the app spec, `spec.json`.
 
 ```ts
 import spec from "@/lib/generative/spec.json"
@@ -28,7 +37,7 @@ export async function POST(request: Request) {
 
 `streamFromYourModel` is your own model call. It returns the reply as a stream of encoded text, which [Renderer](/docs/ai/generative/renderer#stream-a-response) draws as it arrives.
 
-For `GenerativeChat`, use `chat-spec.json` instead. Its prompt asks for the [chat reply format](/docs/ai/generative/chat#reply-format). Do not mix a spec with the other library.
+For the full catalog prompt with detailed rules and examples, use `generateSystemPrompt({ library: chat })`. Match each spec to the library you render.
 
 Change what the prompt covers with `promptOptions`:
 
@@ -43,9 +52,64 @@ Change what the prompt covers with `promptOptions`:
 | `editMode` | Asks for only the lines that changed. |
 | `inlineMode` | Lets the model answer in text, with a program only when needed. |
 
+## Compile while streaming
+
+Install `@honestai/generative-server` for server compilation. When your model returns Chat Completions server-sent events, wrap its byte stream before sending it to [openAIAdapter](/docs/ai/generative/chat#match-your-endpoint-to-the-adapter).
+
+```ts
+import { compileIntelligentStream } from "@/lib/generative/runtime/server"
+
+export function streamAnswer(upstream: Response, signal: AbortSignal) {
+  if (!upstream.ok || !upstream.body) {
+    return new Response("The model is unavailable.", { status: 502 })
+  }
+  return new Response(compileIntelligentStream(upstream.body, { signal }), {
+    headers: {
+      "Content-Type": "text/event-stream; charset=utf-8",
+      "Cache-Control": "no-store",
+      "X-Accel-Buffering": "no",
+    },
+  })
+}
+```
+
+Pass the same abort signal to the provider request. The compiler leaves text, tool, usage, and completion events in the stream. It adds `genui` events with the changed portion of each program. The client keeps these patches in memory. A stored message only needs the original source and whatever user state your app chooses to persist.
+
+For other transports, send the ordinary Markdown and let the client compile it. For a custom patch protocol, call `createIntelligentCompiler()` once per reply. Feed its returned function text deltas, finish with `push("", true)`, and send the patches in order. On the client, fold them with `applyIntelligentPatch` and pass the accumulated result to `IntelligentResponse` as `compiled`. To compile a single body without fences use `compileIntelligentUI(source)`. It returns a serializable program, or `null` before a view exists, and throws on invalid source.
+
+## Resolve images
+
+If the application provides pictures, tell the model which subjects are available. Use a local catalog to keep queries on your server.
+
+```ts
+import chat from "@/lib/generative/chat-spec.json"
+import { generateIntelligentPrompt } from "@/lib/generative/runtime/core"
+import { compileIntelligentStream } from "@/lib/generative/runtime/server"
+
+const photos = new Map([
+  ["courtyard", { src: "/images/courtyard.webp", width: 1200, height: 600 }],
+  ["terrace", { src: "/images/terrace.webp", width: 1200, height: 600 }],
+])
+
+export const system = generateIntelligentPrompt(chat, { images: [...photos.keys()] })
+
+export function compile(stream: ReadableStream<Uint8Array>, signal: AbortSignal) {
+  return compileIntelligentStream(stream, {
+    signal,
+    resolveImage: async query => photos.get(query) ?? null,
+  })
+}
+```
+
+An opening tag like `<image query="courtyard" alt="Stone arches in the courtyard"/>` starts resolution as soon as it is complete. A result can arrive before the next model token. Up to six unique queries run per reply. The stream waits at most 1.5 seconds after generation for outstanding images. No match shows the alternative text.
+
+An application search service can use `images: true` and `resolveImage(query, signal)`. Treat queries as untrusted. Filter for private data, honor cancellation, and return only approved same-site paths or HTTPS assets. Never fetch an arbitrary model-provided address. For local previews or stored replies, provide a `Map` via `IntelligentImageContext.Provider` or the `images` prop on `IntelligentUI`.
+
+<GenerativeSample id="color-study" />
+
 ## Validate a complete program
 
-Install `generative-server`. This checks a program on your server and makes no network request:
+The following validator checks a single Honest AI Lang program locally. Use it for the catalog language. Use the compiler above for mixed Markdown replies.
 
 ```ts
 import spec from "@/lib/generative/spec.json"
@@ -90,7 +154,7 @@ export const validator = createAutofix({
 
 ## Validate a provider stream
 
-This wraps a stream of OpenAI Chat Completions chunks and holds back the successful ending until the program is checked:
+For a reply consisting of a single catalog program, this wraps Chat Completions chunks and holds back the successful ending until the program is checked.
 
 ```ts
 import type { ChatCompletionChunk } from "openai/resources/chat/completions"

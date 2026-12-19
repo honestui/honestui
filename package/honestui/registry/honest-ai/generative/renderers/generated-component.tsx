@@ -50,6 +50,7 @@ import {
   useFormValidation,
   useFormName,
   useIsStreaming,
+  useIsInteractionPending,
   useStateField,
   useTriggerAction,
   type ActionPlan,
@@ -340,6 +341,9 @@ function GeneratedAction({ name, props, renderNode }: GeneratedComponentProps) {
   const busy = React.useContext(ChatBusyContext);
   const neutral = inReply && !form;
   const plan = props.action as ActionPlan | undefined;
+  const pending = useIsInteractionPending();
+  const local = !form && !!plan?.steps?.length &&
+    plan.steps.every(step => step.type === "set" || step.type === "reset");
   // A reply button that only sends the next message is a follow-up, so it
   // looks like one, whether the model wrote Button or FollowUpItem.
   if (
@@ -367,7 +371,7 @@ function GeneratedAction({ name, props, renderNode }: GeneratedComponentProps) {
                 : "default"
       }
       // A message can't start while another reply runs, so the control says it's busy.
-      disabled={streaming || (busy && sendsMessage(props.action))}
+      disabled={(local ? pending : streaming) || (busy && sendsMessage(props.action))}
       aria-label={name === "IconButton" ? label : undefined}
       onClick={(event) => {
         if (

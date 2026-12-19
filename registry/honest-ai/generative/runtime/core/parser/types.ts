@@ -149,6 +149,8 @@ export interface MaterializeCtx {
   partial: boolean;
   /** Tracks which statement is currently being materialized (for error attribution). */
   currentStatementId?: string;
+  /** Statements still being completed by the streaming parser. */
+  partialStatements?: ReadonlySet<string>;
   /** Statement IDs not yet reached — delete as they're touched. Remaining = orphaned. */
   unreached?: Set<string>;
 }

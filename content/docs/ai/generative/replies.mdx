@@ -2,7 +2,7 @@
 title: Reply features
 metaTitle: What a Generative Chat Reply Can Do
 description: What people can do with a reply, from opening and editing a document to asking about a few rows.
-lastModified: "2026-12-16"
+lastModified: "2026-12-18"
 ---
 
 A chat reply is more than text and pictures. People can open a long result beside the conversation, edit it, sort and filter a table, download a chart's data, and pick out a passage or a few rows to ask about. All of it works in [`GenerativeChat`](/docs/ai/generative/chat) with no extra setup.
@@ -17,6 +17,7 @@ Choose a starter or send **artifact**, **table**, **chart**, or **visual**. Each
 
 | Feature | Component | What people can do |
 | --- | --- | --- |
+| [Intelligent answers](/docs/ai/generative/intelligent) | `genui` block | Change a value, compare points, or explore a drawing while the answer streams |
 | [Artifacts](#artifacts) | `Artifact` | Open a document, code file or report in a panel beside the chat, and move between versions |
 | [Editing](#edit-an-artifact) | `Artifact` | Edit the text or code, preview it, and send the edit with their next message |
 | [Ask about a passage](#ask-about-a-passage) | `Artifact` | Select text in the panel and attach it as a quote |
@@ -125,7 +126,14 @@ steps = HtmlVisual("TCP three-way handshake", "<svg …>…</svg><script>…</sc
 - **Controls.** **View code** shows the source, and **Expand** opens a larger copy. Links are offered in a new tab.
 - **Recovery.** A visual that tries to open another page is stopped, with **Show the visual again**.
 
-It runs in sandboxed frames with no access to your page, its cookies, or its storage. Read the [limits that remain](/docs/ai/generative#what-runs-here) before you ship it.
+The sandboxed frames isolate the page, cookies, and storage. This is separate from the [GenUI runtime](/docs/ai/generative/intelligent#runtime-limits). Consider the browser limits before enabling HTML.
+
+- Page policy cannot reliably block WebRTC or all DNS prefetching.
+- A long-running script may freeze the tab if the browser shares its process with the frame.
+- Verify the sender of any `message` events you handle. A frame can post messages to its parent.
+- A strict nonce-based `script-src` inherited from the page can prevent visuals from running.
+
+Remove `HtmlVisual` from your [component library](/docs/ai/generative/library#extend-the-library) if your app cannot accept those tradeoffs.
 
 ## Accessibility
 

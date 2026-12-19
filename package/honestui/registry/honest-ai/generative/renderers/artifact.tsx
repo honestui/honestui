@@ -20,7 +20,7 @@ import { DetailedViewContext } from "../runtime/headless/store/DetailedViewConte
 import type { DetailedViewStore } from "../runtime/headless/store/detailedViewTypes";
 import { ChatContext } from "../runtime/headless/store/ChatContext";
 import type { ChatStore } from "../runtime/headless/store/types";
-import type { Message } from "../runtime/headless";
+import type { Message } from "../runtime/headless/types/message";
 import { fileName } from "./block-actions";
 import { InsideCardContext, array, record, takeStopped, text, type Props } from "./shared";
 

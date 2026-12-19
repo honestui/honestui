@@ -66,6 +66,8 @@ try {
     "dist/shaders.js",
     "dist/src/shaders.d.ts",
     "dist/AI_THIRD_PARTY_NOTICES.txt",
+    "dist/embeds/chunks/emscripten-module.wasm",
+    "dist/embeds/chunks/emscripten-module.LICENSE.txt",
     "dist/syntax-worker.js",
     "dist/svg/icons/search.svg",
     "dist/svg/logos.json",
@@ -145,6 +147,12 @@ try {
       assert.equal(typeof vercel.createAutofix, "function")
       const parser = server.createParser(server.honestChatSpec.schema, server.honestChatSpec.root)
       assert.ok(parser)
+      const program = server.compileIntelligentUI("<text>{21 * 2}</text>")
+      const runtime = await import("honestui/genui/runtime")
+      const vm = await runtime.createIntelligentRuntime()
+      try {
+        assert.deepEqual(vm.update(program).root.children[0].children, ["42"])
+      } finally { vm.dispose() }
       const highlighter = syntax.createHighlighter()
       const result = await highlighter.highlight("const answer = 42", { language: "javascript" })
       assert.ok(result.lines.flat().some(token => token.role !== "plain"))
@@ -189,12 +197,19 @@ try {
     import { Markdown } from "honestui/ai"
     import { SyntaxCode } from "honestui/syntax/react"
     import { createHighlighter } from "honestui/syntax"
-    import { Renderer, honestChatLibrary } from "honestui/genui"
+    import { IntelligentUI, IntelligentResponse, Renderer, honestChatLibrary } from "honestui/genui"
     import { GenerativeChat, type GenerativeChatProps } from "honestui/genui/chat"
-    import { createParser, honestChatSpec } from "honestui/genui/server"
+    import { compileIntelligentUI, createParser, honestChatSpec } from "honestui/genui/server"
+    import { createIntelligentRuntime, type IntelligentView } from "honestui/genui/runtime"
     import { createAutofix } from "honestui/genui/server/openai"
     import { proseTailwind, repairMarkdown } from "honestui/prose"
     createParser(honestChatSpec.schema, honestChatSpec.root)
+    const program = compileIntelligentUI("<text>Ready</text>")
+    export async function run(): Promise<IntelligentView | null> {
+      const vm = await createIntelligentRuntime()
+      try { return program && vm.update(program) } finally { vm.dispose() }
+    }
+    export const answer = <><IntelligentResponse content="Ready" /><IntelligentUI program={program ?? undefined} /></>
     createAutofix({ library: honestChatSpec })
     createHighlighter().highlight("const value = 1", { language: "javascript" })
     export const example = <><PromptBar onSubmit={({ text }) => console.log(text)} /><Markdown>{repairMarkdown("Hello")}</Markdown><SyntaxCode code="const value = 1" language="javascript" /><Renderer response='root = Stack([Text("Hello")])' library={honestChatLibrary} /><div className={proseTailwind}>Prose</div></>

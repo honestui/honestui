@@ -47,16 +47,18 @@ function sampleReply(input: string) {
       ].join("\n");
     case starters[3].label:
       return [
-        "At $1.20 per box, packing 50 orders costs **$60**. Adjust either input to compare quantities.",
+        "Adjust the order count or unit price. This assumes one box per order.",
         "",
-        "```honestai",
-        "root = Stack([estimate])",
-        "$boxes = [50]",
-        '$price = "1.20"',
-        'estimate = Calculator([quantity, price], [amount], "One box per order.")',
-        'quantity = FormControl("Orders", Slider("boxes", "continuous", 1, 200, 1, [50], "Orders", null, $boxes))',
-        'price = FormControl("Cost per box ($)", Input("price", "1.20", "number", { min: 0, required: true }, $price))',
-        'amount = Result("Packing cost", $boxes * $price, "currency")',
+        "```genui",
+        "const [orders, setOrders] = useState(50)",
+        "const [price, setPrice] = useState(1.2)",
+        '<card>',
+        '  <slider label="Orders" min={1} max={200} value={orders} onChange={setOrders}/>',
+        '  <input label="Cost per box ($)" type="number" min={0} step={0.01} value={price} onChange={setPrice}/>',
+        '  <divider/>',
+        '  {price === "" || price < 0 ? <text tone="danger">Enter a price of zero or more.</text> :',
+        '    <metric label="Packing cost" value={"$" + (orders * price).toFixed(2)}/>}',
+        '</card>',
         "```",
       ].join("\n");
     default:

@@ -66,6 +66,28 @@ callbacks. For a nested component, pass `{ $hui: "ui/button#Button", children: "
 as the value of a renderable prop. Listen for `embed-error` for loading and
 rendering errors. Types under `demo/` include their own example data.
 
+Use `generative/reply` to present an interactive answer on a page without
+an app-level React dependency. Assign the full Markdown received so far
+to `content`. Keep the same element while streaming.
+
+```html
+<hui-catalog type="generative/reply" id="recipe"></hui-catalog>
+<script type="module">
+  const reply = document.getElementById("recipe")
+  reply.options = {
+    content: [
+      "Adjust the batch size.",
+      "~~~genui",
+      "const [n, setN] = useState(7)",
+      '<stepper label="Bagels" min={1} max={24} value={n} onChange={setN}/>',
+      '<metric label="Bread flour" value={n * 75} unit="g"/>',
+      "~~~",
+    ].join("\n"),
+    isStreaming: false,
+  }
+</script>
+```
+
 The package includes starter files in `dist/html-starters` for HTML, Vue,
 Svelte, Angular, Rails, Django, WordPress, and Webflow, plus reference markup for
 the stylesheet. See the [HTML and framework setup guide](https://honestui.com/docs/html).
@@ -201,41 +223,110 @@ For server rendering, use `createHighlighter` from `honestui/syntax` and call `d
 
 ## Generative UI
 
-`honestui/genui` exports the renderer and standard component libraries. Render a fixed program before connecting a model:
+Start with a fixed reply. The controls in a `genui` fence update locally.
+Pass the full Markdown to `IntelligentResponse` or just the JavaScript and
+JSX body to `IntelligentUI`.
 
 ```tsx
 "use client"
 
-import { Renderer, honestChatLibrary } from "honestui/genui"
+import { IntelligentResponse } from "honestui/genui"
+import "honestui/theme.css"
 import "honestui/ai.css"
 import "honestui/prose.css"
 import "honestui/syntax.css"
 
+const content = [
+  "Split the **$96** total evenly.",
+  "```genui",
+  "const [n, setN] = useState(4)",
+  '<card><stepper label="Guests" min={1} max={12} value={n} onChange={setN}/>',
+  '<metric label="Per person" value={"$" + (96 / n).toFixed(2)}/></card>',
+  "```",
+].join("\n")
+
 export function GeneratedReply() {
-  return (
-    <Renderer
-      library={honestChatLibrary}
-      response={'root = Stack([Callout("info", "Status", "Ready")])'}
-    />
-  )
+  return <IntelligentResponse content={content} />
 }
 ```
 
-Use `honestui/genui/react` to build a custom library without importing the standard catalog. `honestui/genui/chat` adds `GenerativeChat` and the headless conversation runtime; your app supplies its `llm` adapter. Generated maps need your app's geocoding, tiles, attribution, and map worker configuration.
+For a growing answer, keep the same React key and pass `isStreaming`.
+Use `blockProps` to restore or save local state for each message and part.
+To offer a reader-initiated app action, provide an `actions` map of names
+to `{ label, run }` for the specific block. Validate the value passed to
+`run`. Generated code cannot invoke a host callback directly.
+For a standalone catalog program use `Renderer` with `honestLibrary` or
+`honestChatLibrary`. Use `honestui/genui/react` for a single `IntelligentUI`
+or to build a custom library without importing the standard catalog.
 
-Server code has a separate entry point with no React dependency:
+For another view layer, `honestui/genui/runtime` exposes `splitReply`,
+`applyIntelligentPatch` and `createIntelligentRuntime` without React.
+Create one runtime per block, call `update(program)` on each revision,
+then use the current tree’s `click` and `change` IDs with `dispatch`.
+Dispose the runtime when the block is removed. Only map supported
+properties into your own controls.
+
+`honestui/genui/chat` adds `GenerativeChat` and the headless conversation
+runtime. Provide an `llm` adapter and keep credentials on your server.
+Generated maps use your geocoding, tiles, attribution and map worker settings.
+
+### Compile a stream
+
+Use `honestui/genui/server` for prompt generation and compilation.
+Pass `system` to the model, then wrap its Chat Completions SSE stream.
+The `openAIAdapter()` client reads text and program updates together.
 
 ```ts
-import { createParser, honestChatSpec } from "honestui/genui/server"
-import { createAutofix } from "honestui/genui/server/openai"
+import {
+  compileIntelligentStream,
+  generateIntelligentPrompt,
+  honestChatSpec,
+} from "honestui/genui/server"
 
-const parser = createParser(honestChatSpec.schema, honestChatSpec.root)
-const validation = createAutofix({ library: honestChatSpec })
+export const system = generateIntelligentPrompt(honestChatSpec)
+
+export function sendReply(body: ReadableStream<Uint8Array>, signal: AbortSignal) {
+  return new Response(compileIntelligentStream(body, { signal }), {
+    headers: { "Content-Type": "text/event-stream", "Cache-Control": "no-store" },
+  })
+}
 ```
 
-Server helpers include prompt generation, parsing, and validation. Repair uses a callback you supply; it does not select a model or make a default model request. Keep model credentials on your server.
+Call `generateIntelligentPrompt()` without arguments for Markdown and GenUI
+alone. Other transports can send the original text for client compilation.
+For catalog validation use `createParser(honestChatSpec.schema, honestChatSpec.root)`.
+Optional repair uses a callback you supply.
 
-The CLI retains Zod v3 schemas through `zod/v3`; generative UI uses `zod/v4`. Custom generative component schemas must use Zod v4.
+GenUI runs in an isolated, resource-limited QuickJS WebAssembly context
+loaded on demand. Serve the emitted `.wasm` asset as `application/wasm`.
+A strict CSP may need `'wasm-unsafe-eval'` in `script-src`.
+For a catalog under a strict CSP, call `config({ jitless: true })` from
+`zod/v4/core` in your client startup module before loading the catalog.
+This avoids Zod’s dynamic-code check and affects all Zod v4 validators
+on the page. The package leaves that setting to your application.
+
+Keep authorization in your application. Set `intelligentUI={false}` to show
+source instead. Custom libraries opt in explicitly. To disable all generated
+scripts, also remove `HtmlVisual` from the chat catalog. See the
+[interactive examples and runtime limits](https://www.honestui.com/docs/ai/generative/intelligent).
+
+In Vite 6 development, keep the runtime and syntax worker beside their
+assets. Merge these settings into `vite.config.ts` and restart Vite with
+`--force` to refresh its dependency cache. Vite 8 handles these URLs by default.
+
+```ts
+import { defineConfig } from "vite"
+
+export default defineConfig({
+  optimizeDeps: {
+    exclude: ["@jitl/quickjs-wasmfile-release-sync", "honestui/syntax/react"],
+    include: ["react/jsx-runtime", "react/jsx-dev-runtime"],
+  },
+})
+```
+
+The CLI uses Zod v3 schemas through `zod/v3`. Custom generative components
+use `zod/v4`.
 
 ## Optional integrations
 

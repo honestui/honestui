@@ -1,4 +1,5 @@
 export * from "./honest-ai/registry/generative/runtime/core/index.js"
+export * from "./honest-ai/registry/generative/runtime/server/index.js"
 export { createAutofix } from "./honest-ai/registry/generative/runtime/server/shared/create-autofix.js"
 export * from "./honest-ai/registry/generative/runtime/server/shared/types.js"
 import spec from "./honest-ai/registry/generative/spec.json"

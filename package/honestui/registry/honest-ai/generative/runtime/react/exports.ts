@@ -46,7 +46,7 @@ export { buildMessage, parseMessage } from "../core/index";
 export type { BuildMessageInput, ParseMessageOptions, ParsedMessage } from "../core/index";
 
 // Standalone prompt generation (no Zod deps — usable on backend)
-export { generatePrompt, generateSystemPrompt } from "../core/index";
+export { generatePrompt, generateSystemPrompt, generateIntelligentPrompt } from "../core/index";
 export type {
   ComponentPromptSpec,
   PromptSpec,
@@ -65,6 +65,7 @@ export {
   useGetFieldValue,
   useIsQueryLoading,
   useIsStreaming,
+  useIsInteractionPending,
   useRenderNode,
   useSetDefaultValue,
   useSetFieldValue,
@@ -109,3 +110,8 @@ export type {
   RendererPreviewState,
   WithPreviewRendererProps,
 } from "./WithPreviewRenderer";
+
+export { IntelligentUI, IntelligentImageContext, type IntelligentUIProps, type IntelligentAction } from "./IntelligentUI";
+export { createIntelligentRuntime, type IntelligentRuntime, type IntelligentEventValue } from "../core/intelligent/runtime";
+export type { IntelligentProgram, IntelligentState, IntelligentImage, IntelligentView, IntelligentNode } from "../core/intelligent/types";
+export { applyIntelligentPatch, type IntelligentPatch, type CompiledReply } from "../core/intelligent/patches";

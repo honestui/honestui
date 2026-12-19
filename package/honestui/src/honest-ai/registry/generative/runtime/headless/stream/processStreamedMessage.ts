@@ -1,6 +1,7 @@
 // Copyright (c) 2011-2024 Thesys Inc. MIT; see the generative source LICENSE.
 import { AssistantMessage, EventType, Message, StreamProtocolAdapter, ToolMessage } from "../types";
 import { agUIAdapter } from "./adapters";
+import { applyIntelligentPatch, compiledReply, type WithCompiledReply } from "../../core/intelligent/patches";
 import { contentToText } from "@ag-ui/core";
 
 /**
@@ -35,7 +36,7 @@ export const processStreamedMessage = async ({
   clearToolExecuting = () => {},
   adapter = agUIAdapter(),
 }: Parameters): Promise<AssistantMessage | void> => {
-  let currentMessage: AssistantMessage = {
+  let currentMessage: AssistantMessage & WithCompiledReply = {
     id: crypto.randomUUID(),
     role: "assistant",
     content: "",
@@ -117,6 +118,15 @@ export const processStreamedMessage = async ({
           ...currentMessage,
           content: (currentMessage.content || "") + event.delta,
         };
+        break;
+      }
+
+      case EventType.CUSTOM: {
+        if (event.name !== "honestai.genui" || isFirst) continue;
+        const previous = currentMessage[compiledReply];
+        const updated = applyIntelligentPatch(previous, event.value);
+        if (previous === updated) continue;
+        currentMessage = { ...currentMessage, [compiledReply]: updated };
         break;
       }
 
@@ -277,6 +287,12 @@ export const processStreamedMessage = async ({
         }
         inFlightToolCallIds.clear();
 
+        // Preserve every received token, including a pending program patch.
+        if (rafId !== null) {
+          cancelAnimationFrame(rafId);
+          rafId = null;
+          updateMessage(currentMessage);
+        }
         throw new Error(errorText);
       }
     }

@@ -160,15 +160,20 @@ export function useHonestAIState(
   // default read from a half-streamed statement would come back as initialState and stick.
   const initializingRef = useRef(false);
   const storeInitKeyRef = useRef<unknown>(Symbol());
+  const restoredStateRef = useRef<string | undefined>(undefined);
   useEffect(() => {
     if (!result?.stateDeclarations && !initialState) return;
-    const key = `${JSON.stringify(result?.stateDeclarations)}::${JSON.stringify(initialState)}`;
+    const saved = JSON.stringify(initialState);
+    const key = `${JSON.stringify(result?.stateDeclarations)}::${saved}`;
     if (storeInitKeyRef.current === key) return;
     storeInitKeyRef.current = key;
 
     // Split initialState: $-prefixed keys are bindings, everything else is form state
     const bindingDefaults: Record<string, unknown> = {};
-    if (initialState) {
+    // A new declaration must never replay an older persisted value over
+    // an edit the reader already made in this stream.
+    initializingRef.current = true;
+    if (initialState && restoredStateRef.current !== saved) {
       for (const [key, value] of Object.entries(initialState)) {
         if (key.startsWith("$")) {
           bindingDefaults[key] = value;
@@ -178,7 +183,7 @@ export function useHonestAIState(
         }
       }
     }
-    initializingRef.current = true;
+    restoredStateRef.current = saved;
     store.initialize(result?.stateDeclarations ?? {}, bindingDefaults);
     initializingRef.current = false;
   }, [result?.stateDeclarations, store, initialState]);
@@ -496,6 +501,7 @@ export function useHonestAIState(
       renderNode: renderDeep,
       triggerAction,
       isStreaming: blocked,
+      bundleBlocked,
       getFieldValue,
       setFieldValue,
       store,
@@ -507,6 +513,7 @@ export function useHonestAIState(
       library,
       renderDeep,
       blocked,
+      bundleBlocked,
       isQueryLoading,
       triggerAction,
       getFieldValue,

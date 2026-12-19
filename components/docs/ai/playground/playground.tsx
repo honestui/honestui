@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { playgroundImages, playgroundImageOptions } from "@/lib/ai/playground-images";
 import {
   Check as CheckIcon,
   Copy as CopyIcon,
@@ -30,14 +31,13 @@ import { ContextMeter } from "@/registry/honest-ai/ai/context-meter";
 import { MessageScroller } from "@/registry/honest-ai/ai/message-scroller";
 import { PromptBar } from "@/registry/honest-ai/ai/prompt-bar";
 import { LoadingState } from "@/registry/honest-ai/ai/loading-state";
-import { MapServicesContext, honestChatLibrary } from "@/registry/honest-ai/generative";
-import { honestChatPromptOptions } from "@/registry/honest-ai/generative/catalog";
+import { IntelligentImageContext, MapServicesContext, honestChatLibrary, generateIntelligentPrompt } from "@/registry/honest-ai/generative";
 import {
   AssistantResponse,
   UserMessageContent,
   ChatProvider,
   replyText,
-  replyPrograms,
+  replyBlocks,
   ArtifactPortalTarget,
   PendingArtifactEdits,
   useArtifactEditCleanup,
@@ -71,6 +71,22 @@ const ORIGINS_HELP_URL =
 
 /** Messages and the composer share one reading column. */
 const column = "mx-auto w-full max-w-3xl";
+
+// Keep the control and its result together when they fit in the reading
+// area. Never move a track under a pointing finger or scroll the whole page.
+function revealFocusedAnswer(event: React.SyntheticEvent<HTMLElement>) {
+  if (!(event.target instanceof Element)) return;
+  const target = event.type === "click" ? event.target.closest("button") : event.target;
+  if (!target || (event.type !== "click" && !target.matches(":focus-visible"))) return;
+  const answer = target.closest<HTMLElement>('[data-slot="intelligent-ui"]');
+  if (!answer) return;
+  const viewport = event.currentTarget;
+  const bounds = viewport.getBoundingClientRect();
+  const rect = answer.getBoundingClientRect();
+  const focus = rect.height <= bounds.height - 32 ? rect : target.getBoundingClientRect();
+  const delta = Math.min(0, focus.top - bounds.top - 16) || Math.max(0, focus.bottom - bounds.bottom + 16);
+  if (delta) viewport.scrollBy({ top: delta, behavior: "instant" });
+}
 
 type Connection =
   | { status: "checking" }
@@ -210,7 +226,7 @@ function ReplyActions({
   onRegenerate?: () => void;
 }) {
   const text = React.useMemo(() => replyText(content), [content]);
-  const programs = React.useMemo(() => replyPrograms(content), [content]);
+  const programs = React.useMemo(() => replyBlocks(content), [content]);
   const [copyState, setCopyState] = React.useState<
     "idle" | "copied" | "failed"
   >("idle");
@@ -380,20 +396,6 @@ function Conversation({
 
   const isEmpty = visibleMessages.length === 0 && !thread.isLoadingMessages;
 
-  // The composer floats over the conversation, so the messages need room
-  // under them equal to its height, which changes as the prompt grows.
-  const composerRef = React.useRef<HTMLDivElement>(null);
-  const [composerHeight, setComposerHeight] = React.useState(0);
-  React.useEffect(() => {
-    const element = composerRef.current;
-    if (!element || typeof ResizeObserver === "undefined") return;
-    const observer = new ResizeObserver(([entry]) =>
-      setComposerHeight(entry.borderBoxSize[0].blockSize),
-    );
-    observer.observe(element);
-    return () => observer.disconnect();
-  }, [isEmpty]);
-
   const usePrompt = (suggestion: string) => {
     setPrompt((draft) => draft.trim() ? `${draft.trimEnd()}\n${suggestion}` : suggestion);
   };
@@ -545,23 +547,21 @@ function Conversation({
         />
       ) : (
         <div className="flex min-h-0 flex-1">
-        <div
-          className="relative flex min-h-0 min-w-0 flex-1 flex-col"
-          style={
-            {
-              "--composer-height": `${composerHeight}px`,
-            } as React.CSSProperties
-          }
-        >
+        <div className="relative flex min-h-0 min-w-0 flex-1 flex-col">
           <MessageScroller
             key={threads.selectedThreadId ?? "new"}
             label="Playground conversation"
             navigation="rail"
             busy={thread.isRunning || thread.isLoadingMessages}
             className="flex-1"
-            viewportClassName="no-scrollbar relative"
+            viewportClassName="no-scrollbar relative scroll-py-4"
+            viewportProps={{
+              onFocusCapture: revealFocusedAnswer,
+              onKeyDownCapture: revealFocusedAnswer,
+              onClick: revealFocusedAnswer,
+            }}
             // With floating controls, the first message starts below the docs header.
-            contentClassName="flex min-h-full flex-col gap-[var(--hui-space-5)] p-[var(--hui-space-5)] pb-[calc(var(--composer-height)+var(--hui-space-5))] @5xl:pt-14 @5xl:[[data-slot=playground]:has([data-slot=artifact-target]>:not([hidden]))_&]:pt-[var(--hui-space-5)]"
+            contentClassName="flex min-h-full flex-col gap-[var(--hui-space-5)] p-[var(--hui-space-5)] @5xl:pt-14 @5xl:[[data-slot=playground]:has([data-slot=artifact-target]>:not([hidden]))_&]:pt-[var(--hui-space-5)]"
           >
             {[
               ...visibleMessages.map((message) => (
@@ -617,15 +617,8 @@ function Conversation({
                 : []),
             ]}
           </MessageScroller>
-          {/*
-            Messages scroll behind the composer instead of stopping at a line
-            above it. Nothing is drawn behind it, so they show around it.
-          */}
-          <div
-            ref={composerRef}
-            className="pointer-events-none absolute inset-x-0 bottom-0 z-10 p-[var(--hui-space-3)] pt-0 pb-[calc(var(--docs-notch)+var(--hui-space-3))]"
-          >
-            <div className={cn(column, "pointer-events-auto grid gap-2")}>
+          <div className="relative z-10 shrink-0 px-[var(--hui-space-3)] pb-[calc(var(--docs-notch)+var(--hui-space-3))] before:pointer-events-none before:absolute before:inset-x-0 before:bottom-full before:h-4 before:bg-gradient-to-t before:from-background before:to-transparent">
+            <div className={cn(column, "grid gap-2")}>
               {composer}
               {footnote}
             </div>
@@ -661,7 +654,7 @@ function OllamaPlayground() {
       createOllamaLLM({
         // Sending is disabled until a model is known.
         model: model ?? "",
-        systemPrompt: honestChatLibrary.prompt(honestChatPromptOptions),
+        systemPrompt: generateIntelligentPrompt(honestChatLibrary.toSpec(), playgroundImageOptions),
         onContextUsed: setContextUsed,
       }),
     [model],
@@ -744,16 +737,18 @@ function HostedPlayground({
 /** A chat whose replies are Markdown with generated UI inside. */
 export function Playground({ provider }: { provider: PlaygroundProvider }) {
   return (
-    <MapServicesContext.Provider value={playgroundMapServices}>
-      {provider.kind === "hosted" ? (
-        <HostedPlayground
-          model={provider.model}
-          contextTokens={provider.contextTokens}
-          models={provider.models}
-        />
-      ) : (
-        <OllamaPlayground />
-      )}
-    </MapServicesContext.Provider>
+    <IntelligentImageContext.Provider value={playgroundImages}>
+      <MapServicesContext.Provider value={playgroundMapServices}>
+        {provider.kind === "hosted" ? (
+          <HostedPlayground
+            model={provider.model}
+            contextTokens={provider.contextTokens}
+            models={provider.models}
+          />
+        ) : (
+          <OllamaPlayground />
+        )}
+      </MapServicesContext.Provider>
+    </IntelligentImageContext.Provider>
   );
 }

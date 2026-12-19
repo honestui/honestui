@@ -2,10 +2,12 @@
 title: Renderer
 metaTitle: Render and Stream Honest AI Lang in React
 description: Draw a model's program in your app, even while it is still arriving.
-lastModified: "2026-12-16"
+lastModified: "2026-12-18"
 ---
 
-`Renderer` takes the text a model wrote and the [library](/docs/ai/generative/library) it may use, and draws the interface. Use it to put one generated form, chart, or layout in your app. For a whole conversation, use [Chat](/docs/ai/generative/chat).
+For a reply with Markdown and interactive JSX, use [IntelligentResponse](/docs/ai/generative/intelligent).
+
+`Renderer` takes an Honest AI Lang program and the [library](/docs/ai/generative/library) it may use, and draws the interface. Use it to put one generated form, chart, or layout in your app. For a whole conversation, use [Chat](/docs/ai/generative/chat).
 
 ## Render a fixed program
 
@@ -33,7 +35,7 @@ You should see a heading followed by a card. [Language](/docs/ai/generative/lang
 
 ## Stream a response
 
-Pass **all the text received so far** as `response`, not only the latest piece. Set `isStreaming` until the request ends, so fields and buttons stay off while they are still arriving.
+Pass **all the text received so far** as `response`. Set `isStreaming` until the request ends. Finished input definitions and local set or reset buttons outside forms can work early. Submissions and other actions wait for completion. A stored script bundle must finish validation first.
 
 This component reads a plain-text stream from `/api/ui`, an endpoint you write that calls your model with [the generated prompt](/docs/ai/generative/server#generate-the-model-prompt).
 
@@ -151,7 +153,7 @@ Break the component name, then restore it. This example checks the program and r
 | --- | --- | --- | --- |
 | `response` | `string \| null` | Required | The program so far, or a stored message. |
 | `library` | `Library` | Required | The components it may use. |
-| `isStreaming` | boolean | `false` | Turns fields and actions off while text is arriving. |
+| `isStreaming` | boolean | `false` | Keeps partial fields and submit actions disabled as the program arrives. |
 | `onAction` | `(event) => void` | None | Receives actions. Typed by the library's own actions. |
 | `onError` | `(errors: HonestAIError[]) => void` | None | Receives program and data errors, or `[]` when they clear. |
 | `onStateUpdate` | `(state) => void` | None | Receives every value when one changes. |

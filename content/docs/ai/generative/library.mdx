@@ -2,7 +2,7 @@
 title: Component library
 metaTitle: Honest AI Generative UI Component Library
 description: See which components a model may use, what each is for, and how to add your own.
-lastModified: "2026-12-16"
+lastModified: "2026-12-18"
 ---
 
 A library is the list of components a model may use. Nothing outside it is drawn. Two come ready to use, built from Honest UI and Honest AI components so they follow your theme, and you can [add your own](#extend-the-library).
@@ -317,6 +317,8 @@ export const library = honestChatLibrary.extend({
 ```
 
 Pass the new library to `Renderer`, or to the chat as `rendererProps={{ library }}`, and update the server spec.
+
+A custom library controls `honestai` blocks. The separate `genui` format uses a fixed [set of JSX elements](/docs/ai/generative/intelligent#choose-elements) and is off by default for a custom library. To enable it alongside that library, pass `intelligentUI={true}` to `GenerativeChat` or `IntelligentResponse`.
 
 Treat addresses and actions from the model as untrusted input in your own components.
 

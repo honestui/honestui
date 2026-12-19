@@ -5,6 +5,7 @@ import ts from "typescript";
 const root = path.resolve("registry/honest-ai/generative");
 const pkg = JSON.parse(await readFile("package.json", "utf8"));
 const packages = new Set([
+  "acorn", "acorn-jsx", "quickjs-emscripten-core", "@jitl/quickjs-wasmfile-release-sync",
   "react", "react-dom", "zod", "zustand", "openai", "ai", "eve",
   "@ag-ui/core", "@langchain/core", "echarts", "honestui", "date-fns", "next-themes", "react-day-picker", "maplibre-gl", "react-markdown",
 ]);
@@ -43,5 +44,29 @@ async function inspect(directory) {
   }
 }
 await inspect(root);
+
+// Check the files the installer actually gives each consumer. A successful
+// site build can mask a relative import into a different optional bundle.
+const registry = JSON.parse(await readFile("package/honestui/src/honest-ai/registry-items.json", "utf8"));
+for (const name of ["generative-ui", "generative-chat", "generative-server"]) {
+  const item = registry[name];
+  const installed = [item, ...(name === "generative-ui" ? [] : [registry["generative-ui"]])];
+  const paths = new Set(installed.flatMap(entry => entry.files.map(file => file.target)));
+  const dependencies = new Set(installed.flatMap(entry => entry.dependencies ?? [])
+    .map(dependency => dependency.replace(/@[^@/]+$/, "")));
+  for (const file of item.files) {
+    if (!/\.tsx?$/.test(file.target)) continue;
+    for (const { fileName } of ts.preProcessFile(file.content, true, true).importedFiles) {
+      if (fileName.startsWith(".")) {
+        const base = path.posix.join(path.posix.dirname(file.target), fileName.replace(/\.js$/, ""));
+        if (!["", ".ts", ".tsx", "/index.ts", "/index.tsx"].some(ext => paths.has(base + ext)))
+          failures.push(`${name}: missing ${fileName} from ${file.target}`);
+      } else if (!fileName.startsWith("@/") && packageName(fileName) !== "react" &&
+                 !dependencies.has(packageName(fileName))) {
+        failures.push(`${name}: missing dependency ${fileName} from ${file.target}`);
+      }
+    }
+  }
+}
 if (failures.length) throw new Error(`Generative source boundary violations:\n${failures.join("\n")}`);
 console.log("Generative UI imports stay within local source, Honest components, and declared runtime dependencies.");

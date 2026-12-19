@@ -1,0 +1,242 @@
+---
+title: Intelligent answers
+metaTitle: Stream Interactive Answers with Honest UI
+description: Combine Markdown, JavaScript, and JSX in one answer. Let people use the first control while the rest arrives.
+lastModified: "2026-12-18"
+---
+
+A short answer can stay in Markdown. When a reader needs to try a different value, compare options, or explore a relationship, the model can add a `genui` block. Try changing the number of bagels, then switch units.
+
+<GenerativeSample id="bagels" />
+
+## Render a reply
+
+After [installation](/docs/ai/generative/installation), pass the entire answer to `IntelligentResponse`. This works without a chat provider. Each `genui` block has its own state.
+
+```tsx
+"use client"
+
+import { IntelligentResponse } from "@/lib/generative"
+
+const content = [
+  "Each batch uses **75 g of flour per bagel**.",
+  "",
+  "```genui",
+  "const [n, setN] = useState(7)",
+  '<stepper label="Bagels" min={1} max={24} value={n} onChange={setN}/>',
+  '<metric label="Bread flour" value={n * 75} unit="g"/>',
+  "```",
+].join("\n")
+
+export function Recipe() {
+  return <IntelligentResponse content={content} />
+}
+```
+
+<FrameworkExample />
+
+| What you have | What to render |
+| --- | --- |
+| A complete or growing Markdown message | `<IntelligentResponse content={text} isStreaming={pending} />` |
+| Just the body of one `genui` block | `<IntelligentUI source={body} />` |
+| One program from `compileIntelligentUI` | `<IntelligentUI program={program} />` when the program is ready |
+| An Honest AI Lang program starting with `root = Stack(…)` | [Renderer](/docs/ai/generative/renderer) with the matching library |
+| A whole conversation | [GenerativeChat](/docs/ai/generative/chat) |
+
+For package imports use `honestui/genui` for the first four and `honestui/genui/chat` for chat. Both message renderers support Markdown interleaved with `genui` and `honestai` fences. Ordinary `js`, `jsx`, and `html` code samples stay code.
+
+## Write a block
+
+Put declarations before the first element. Start JSX on its own line. Adjacent elements share the same state. A `useState` declaration needs a named value and setter. The setter accepts a value or a function of the previous value.
+
+Use lowercase names for all tags. The compiler also recognizes a supported name in React component casing and can unwrap a top-level `return (…)`. A name like `Card` resolves to the same built-in `card` primitive. Generated code cannot import your app’s components.
+
+```jsx
+const [n, setN] = useState(4)
+<card>
+  <row justify="between">
+    <heading>Workshop seats</heading>
+    <button onClick={() => setN(4)}>Reset</button>
+  </row>
+  <slider label="Seats" min={1} max={12} value={n} onChange={setN}/>
+  <metric label="Total at $25 per seat" value={"$" + n * 25}/>
+</card>
+```
+
+Use `onChange` for the new number, string, or boolean. Use `onClick` for a button. Neither handler receives a DOM event. Use `.map` with a stable `key` for repeated elements and conditionals to show related details.
+
+A numeric input sends a number or `""` when cleared. Handle that empty value before doing arithmetic. The compiler also recognizes `<input type="range"/>` and `<input type="checkbox"/>`. For inline handlers that read `e.target` or `e.currentTarget`, the sandbox supplies plain data with `value`, `checked`, and `valueAsNumber`. A direct setter is usually enough.
+
+A pair of `---` lines can introduce more JavaScript after the first control. The compiler waits for the closing line before adding those declarations to the block. Earlier controls keep working.
+
+```text
+const [distance, setDistance] = useState(5)
+<slider label="Distance" min={1} max={20} value={distance} unit=" km" onChange={setDistance}/>
+---
+const minutes = distance * 6
+---
+<metric label="At 6 minutes per km" value={minutes} unit="min"/>
+```
+
+## Choose elements
+
+The renderer supplies spacing, type, colors, focus indicators, and responsive layout. Give every control a visible label and every drawing a useful description. Keep the important information in text as well as color.
+
+| Purpose | Elements and properties |
+| --- | --- |
+| Group | `box` stacks children, `row` wraps, `grid` takes `columns` and an optional `minWidth` in pixels. Use `gap`, `padding`, `align`, `justify` and `surface`. |
+| Frame | `card`, `divider`, `spacer`. Most replies can start directly with the answer. |
+| Explain | `heading`, `text`, `strong`, `em`, `caption`, `code`, `badge`, `ins` and `del`. Text, headings and captions recognize bold, italic and inline code. Use `tone="muted"`, `"accent"`, `"success"` or `"danger"`. |
+| Summarize | `metric` takes `label`, `value`, `unit` and `detail`. `progress` takes `value`, `max` and an optional `display`. |
+| Adjust | `slider` and `stepper` take `min`, `max`, `step`, `value` and `onChange`. Format the readout with `unit` or `display`. |
+| Play a sequence | `playback` takes the same range as a slider plus `interval` in milliseconds (350–10,000) and optional `loop`. The reader starts it. Leaving the page or scrolling it out of view stops playback. |
+| Choose | `select` or `segments` with `options` and `value`. `checkbox` and `switch` use `checked`. |
+| Edit | `input` supports `type="text"` and `"number"`. `button` supports `onClick`, `variant`, `disabled` and `pressed`. |
+| Tabulate | `table` with `label`, `thead`, `tbody`, `tfoot`, `tr`, `th` and `td`. A cell can display a calculation or contain a control. |
+| Compare | `plot` takes `values`, `labels` and optional formatted `displays`. Bind `value` and `onChange` to the selected point’s index. |
+| Illustrate | `svg` with a `viewBox` and `label`, or `image` with a literal `query` and `alt`. |
+
+<GenerativeSample id="running-times" title="A chart linked to a pace calculation" />
+
+Use a plot for 2–365 finite values. A reader can drag, tap, or use the arrow keys. The data is available as a table to screen readers. For multiple series, export, and chart-type switching, use the [chart components](/docs/ai/generative/replies#charts).
+
+Use a table inside the same GenUI block for figures that respond to local controls. Each row below calculates a new total when you change the seat count. For sorting, filtering or CSV export, choose the catalog [Table](/docs/ai/generative/replies#tables).
+
+<GenerativeSample id="plans" />
+
+## Draw a custom graphic
+
+SVG supports groups, paths, rectangles, lines, circles, ellipses, polygons, polylines, text, and local gradients. Use camelCase attributes such as `strokeWidth`. Colors can be hex values or theme names such as `ink`, `paper`, `border`, `accent` and `muted`. The renderer scopes gradient IDs to one drawing.
+
+<GenerativeSample id="star-trails" />
+
+For pictures, the host resolves each literal search phrase. A model cannot set `src` on a GenUI element. See [image resolution](/docs/ai/generative/server#resolve-images).
+
+## Preserve state
+
+Pass all the text received so far and keep the same React key until you switch messages. The compiler can show an open tag as soon as its attributes arrive. Incomplete expressions wait. The runtime keeps the reader’s values by name as it installs each revision.
+
+```tsx
+"use client"
+
+import { IntelligentResponse, type IntelligentState } from "@/lib/generative"
+
+type Props = {
+  id: string
+  content: string
+  pending: boolean
+  saved: Record<number, IntelligentState>
+  onSave: (part: number, state: IntelligentState) => void
+}
+
+export function Answer({ id, content, pending, saved, onSave }: Props) {
+  return (
+    <IntelligentResponse
+      key={id}
+      content={content}
+      isStreaming={pending}
+      blockProps={part => ({
+        initialState: saved[part],
+        onStateUpdate: state => onSave(part, state),
+      })}
+    />
+  )
+}
+```
+
+<FrameworkExample />
+
+`part` counts the Markdown and program sections in that message, starting at zero. Save state under the message ID and part together. In `GenerativeChat`, the callback receives both values as `blockProps={(part, message) => ({ initialState: saved[message.id]?.[part] })}`. Only restore values you intend to expose to that program. For a single `IntelligentUI` pass `initialState`, `onStateUpdate` and `onError` directly. A source editor can set `refreshDefaults` to pick up changes to untouched initializers.
+
+## Offer an app action
+
+Local controls need no connection to your app. To let a reader reuse a result, pass an `actions` map. The app supplies the button label and callback. The program can request a named button with one number, short string, boolean or null. It never receives the callback.
+
+```tsx
+"use client"
+
+import { useState } from "react"
+import { IntelligentUI, type IntelligentAction } from "@/lib/generative"
+
+const source = `
+const [n, setN] = useState(4)
+<stepper label="Seats" min={1} max={12} value={n} onChange={setN}/>
+<button action="useSeats" value={n}/>
+`
+
+export function SeatPicker() {
+  const [seats, setSeats] = useState<number | null>(null)
+  const actions = new Map<string, IntelligentAction>([
+    ["useSeats", {
+      label: "Use this seat count",
+      run(value) {
+        if (typeof value !== "number" || !Number.isInteger(value) || value < 1 || value > 12)
+          throw new Error("Invalid seat count")
+        setSeats(value)
+      },
+    }],
+  ])
+  return (
+    <>
+      <IntelligentUI source={source} actions={actions} />
+      <output>{seats === null ? "No selection" : seats + " seats selected"}</output>
+    </>
+  )
+}
+```
+
+For a full reply use `blockProps={() => ({ actions })}`. Tell the model which names are available with `generateIntelligentPrompt(chat, { actions: ["useSeats"] })`. A name in the prompt grants no permission. Only register actions suited to that reply. Validate each value in your app, confirm consequential operations in a trusted screen and enforce authorization on your server.
+
+App buttons appear once their block completes successfully. They stay hidden on a stale preview and disable while an asynchronous handler runs. A rejected callback displays a generic error. Local controls can keep working as the block streams.
+
+## Render in another view layer
+
+The npm entry point `honestui/genui/runtime` works in a JavaScript host with WebAssembly, including a web worker. It exposes the view tree, state, and event IDs without pulling in React or any styles. The included renderer targets the web. A host that draws its own controls chooses how to present each tag, label and interaction.
+
+```ts
+import { createIntelligentRuntime } from "honestui/genui/runtime"
+import { compileIntelligentUI } from "honestui/genui/server"
+
+const program = compileIntelligentUI(`
+const [n, setN] = useState(2)
+<button onClick={() => setN(n + 1)}>Count {n}</button>
+`)
+
+if (program) {
+  const vm = await createIntelligentRuntime()
+  try {
+    const view = vm.update(program)
+    const button = view.root.children[0]
+    if (typeof button !== "string" && button?.click !== undefined) {
+      const next = vm.dispatch(button.click)
+      console.log(next.state.n) // 3
+    }
+  } finally {
+    vm.dispose()
+  }
+}
+```
+
+In an app, keep one runtime per live block. Apply revisions with `update` and use the latest tree’s `click` or `change` ID with `dispatch`. Pass only the new scalar value for changes. Dispose the runtime when the block leaves the screen. Treat all returned text and properties as untrusted data. Select supported properties explicitly and apply the host’s own image and action policies.
+
+## Runtime limits
+
+The compiler parses source without executing it. The browser loads QuickJS WebAssembly when a GenUI block mounts. Each live block gets an isolated context. Generated JavaScript has no host DOM, network, module loader, timer, or browser storage APIs. The renderer accepts a bounded data tree and a fixed set of properties. It never inserts generated HTML.
+
+- Each block accepts up to 32,768 source characters, 600 elements and 32 levels including its fragment root.
+- The runtime sets an 8 MiB heap limit, a 384 KiB stack limit, and a 35 ms interrupt deadline per evaluation. State must fit in 32,768 serialized characters. The complete snapshot is limited to 256,000 characters.
+- On a bad revision the last working view stays available. A failed event discards its partial changes. Use `onError` to show a diagnostic in an editor.
+- Deploy the emitted `.wasm` asset alongside the JavaScript chunks. Serve it as `application/wasm`. The browser shares the module across blocks and keeps their state separate.
+- A restrictive Content Security Policy may need [`'wasm-unsafe-eval'` in `script-src`](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Content-Security-Policy/script-src#unsafe_webassembly_execution) to allow WebAssembly compilation. GenUI does not require host JavaScript eval.
+
+The component catalog uses Zod. To avoid [Zod’s check for dynamic JavaScript](https://github.com/colinhacks/zod/blob/main/packages/zod/src/v4/core/util.ts) in CSP reports, run the following in a client startup module before importing the catalog. This setting applies to all Zod v4 validators on the page. Honest UI leaves it to the host application.
+
+```ts
+import { config } from "zod/v4/core"
+
+config({ jitless: true })
+```
+
+Set `intelligentUI={false}` on `GenerativeChat` or `IntelligentResponse` to display GenUI source as code. Passing a custom catalog disables GenUI by default. Set `intelligentUI` explicitly to enable both. The separate [HtmlVisual component](/docs/ai/generative/replies#sandboxed-visuals) has its own permissions and limits.
+
+The design follows the principles described in [OpenAI’s Intelligent UI article](https://openai.com/index/how-we-built-intelligent-ui/). The fence syntax, compiler, sandbox, and React renderer here are Honest UI’s implementation.

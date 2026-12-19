@@ -2,16 +2,16 @@
 title: Chat
 metaTitle: Connect Generative Chat to Your Model Endpoint
 description: A complete chat with a composer and history, whose replies can hold charts, forms, and tables.
-lastModified: "2026-12-16"
+lastModified: "2026-12-18"
 ---
 
-`GenerativeChat` is a whole chat: a place to type, the conversation, its history, and Stop. Replies are formatted text, and where the model writes a program, the reply shows it as components. You supply the endpoint that calls your model.
+`GenerativeChat` includes a composer, history, and a stop button. It renders Markdown, interactive JavaScript and JSX, and catalog components in the same conversation. You supply the endpoint that calls your model.
 
-To draw one generated interface outside a conversation, use [Renderer](/docs/ai/generative/renderer). To build your own chat layout from parts, use [Chat Thread](/docs/ai/chat-thread) and [Prompt Bar](/docs/ai/prompt-bar).
+To draw a reply outside a conversation, use [IntelligentResponse](/docs/ai/generative/intelligent). To build your own chat layout from parts, use [Chat Thread](/docs/ai/chat-thread) and [Prompt Bar](/docs/ai/prompt-bar).
 
 ## Try the chat shell
 
-Send a message, start a new conversation, then return to the first one through history. Select a starter to try an interactive reply. You can edit the prompt before sending. Other messages echo back. This demo runs locally, uses no model, and keeps history while the preview is mounted.
+Choose **Estimate packing costs** and send the prompt. Move the slider or change the unit price. The total updates locally. Then start a new conversation and try **Compare delivery options** for a sortable table. The sample replies are fixed, and other messages echo back. History lasts while the preview is mounted.
 
 <ComponentPreview name="generative-chat-demo" title="Local chat" hideCode playground />
 
@@ -50,7 +50,19 @@ You write `/api/chat`. Keep the model credentials there, and instruct the model 
 
 ## Reply format
 
-The model writes its reply in Markdown. When a component shows something better than prose, it adds a fenced `honestai` block holding one complete program:
+The model writes in Markdown. For local computations and custom drawings it can add a [GenUI block](/docs/ai/generative/intelligent).
+
+````text
+Change the number of guests to split the bill.
+
+```genui
+const [guests, setGuests] = useState(4)
+<stepper label="Guests" min={1} max={12} value={guests} onChange={setGuests}/>
+<metric label="Per guest" value={"$" + (96 / guests).toFixed(2)}/>
+```
+````
+
+For a catalog component such as a pie chart it can add an `honestai` block.
 
 ``````text
 Rent is the largest cost in this sample budget.
@@ -65,11 +77,15 @@ Food is the easiest of the three to reduce.
 
 Each block appears in place and streams as it arrives. A reply can hold several blocks or none, and a reply that is only a program works too. [Reply features](/docs/ai/generative/replies) covers the side panel, tables, charts, and visuals.
 
+To show GenUI as source only, pass `intelligentUI={false}`. A custom `rendererProps.library` opts out by default. Pass `intelligentUI={true}` to pair a custom component library with the standard JSX elements.
+
+Use `replyText(content)` for copyable prose or `replyBlocks(content)` for the original program bodies and their `format`. Both are exported from the chat entry point.
+
 ## Match your endpoint to the adapter
 
 The example posts JSON with `threadId`, `runId`, `messages`, `tools`, and `context`. Add your own fields, such as a model choice, with `fetchLLM`'s `body` option.
 
-The endpoint must stream its response in the format the adapter reads. The example expects OpenAI Chat Completions events, not one JSON object or plain text. [The server helper](/docs/ai/generative/server#validate-a-provider-stream) produces them.
+The endpoint must stream its response in the format the adapter reads. The example expects OpenAI Chat Completions events. The [stream compiler](/docs/ai/generative/server#compile-while-streaming) adds incremental programs and image results. With plain provider events the browser compiles the source.
 
 | Your provider streams | Stream adapter | Message format |
 | --- | --- | --- |
@@ -83,7 +99,7 @@ The endpoint must stream its response in the format the adapter reads. The examp
 | If | Check |
 | --- | --- |
 | Data arrives but no reply appears | That the adapter matches the endpoint's format |
-| A block shows as code | That its fence is labeled `honestai` and its root is `Stack` |
+| A block shows as code | Use `genui` for JSX or `honestai` for a `Stack` program. Check the `intelligentUI` setting. |
 
 ## Sending, stopping, and failure
 
@@ -115,7 +131,9 @@ Your backend must save the model's replies as well as the first message, and che
 
 ## Handle generated actions
 
-By default, the chat continues the conversation for `@ToAssistant` and opens HTTP or HTTPS links. `rendererProps.onAction` replaces that, so handle every action you want to support.
+For Honest AI Lang, the chat continues the conversation for `@ToAssistant` and opens HTTP or HTTPS links by default. `rendererProps.onAction` replaces that, so handle every action you want to support.
+
+For a `genui` block, provide [named app actions](/docs/ai/generative/intelligent#offer-an-app-action) through `blockProps`. The default is local interaction only.
 
 An action can carry details, as in `@ToAssistant("Explain my quiz", { missed: 2 })`. They go to the model with the message, and appear under it as a readable list.
 
@@ -129,6 +147,8 @@ An action can carry details, as in `@ToAssistant("Explain my quiz", { missed: 2 
 | `storage` | In memory | Where conversations are kept. Read once, when the chat mounts. |
 | `label` | `"Conversation"` | Accessible name of the conversation. |
 | `rendererProps` | None | Props for [Renderer](/docs/ai/generative/renderer#renderer), such as a custom `library`, `toolProvider`, or `onAction`. |
+| `intelligentUI` | On for the built-in chat library | Enable GenUI for a custom library or set to `false` to display GenUI source. |
+| `blockProps` | None | Receives the part index and assistant message. Returns initial state, callbacks, images or actions for that block. |
 | `renderMessage` | None | Draws a message with your own component. |
 | `welcome` | A greeting | Pass a `title` and optional `icon`, `description`, `suggestions` and `suggestionsLayout` from [Chat Welcome](/docs/ai/chat-welcome). Choosing a suggestion fills and focuses the composer. |
 | `sidebar` | None | Your content beside the conversation. |

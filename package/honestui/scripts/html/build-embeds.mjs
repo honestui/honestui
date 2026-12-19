@@ -44,6 +44,13 @@ const { outputFiles } = await build({
   logLevel: "warning",
 })
 
+// The catalog is served as static ESM. esbuild preserves the URL relative to
+// the Emscripten chunk, so ship its WASM asset at that same relative path.
+const quickJS = new URL(import.meta.resolve("@jitl/quickjs-wasmfile-release-sync/wasm"))
+outputFiles.push(
+  { path: path.join(outdir, "chunks", "emscripten-module.wasm"), contents: await readFile(quickJS) },
+  { path: path.join(outdir, "chunks", "emscripten-module.LICENSE.txt"), contents: await readFile(new URL("../LICENSE", quickJS)) },
+)
 let raw = 0
 let compressed = 0
 for (const { path: file, contents } of outputFiles) {

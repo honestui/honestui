@@ -1,4 +1,6 @@
 // Copyright (c) 2011-2024 Thesys Inc. MIT; see the generative source LICENSE.
+import { createCompletionDecoder } from "../../../../core/intelligent/frames";
+
 /**
  * Shared line iterator for streamed HTTP responses.
  *
@@ -19,23 +21,43 @@ export async function* sseLineIterator(response: Response): AsyncGenerator<strin
 
   const decoder = new TextDecoder();
   let buffer = "";
-
-  while (true) {
-    const { done, value } = await reader.read();
-    if (done) break;
-
-    buffer += decoder.decode(value, { stream: true });
-    const lines = buffer.split("\n");
-    // Keep the straddling partial line (everything after the last "\n") for the
-    // next chunk; it may be completed by the bytes that follow.
-    buffer = lines.pop() ?? "";
-
-    for (const line of lines) {
-      if (line.trim()) yield line;
+  let ended = false;
+  try {
+    while (!ended) {
+      const { done, value } = await reader.read();
+      ended = done;
+      buffer += decoder.decode(value, { stream: !done });
+      const lines = buffer.split("\n");
+      buffer = lines.pop() ?? "";
+      for (const line of lines) {
+        if (line.trim()) yield line;
+      }
     }
+    if (buffer.trim()) yield buffer;
+  } finally {
+    // An adapter can finish early on a provider error or output limit.
+    if (!ended) void reader.cancel().catch(() => {});
+    reader.releaseLock();
   }
+}
 
-  // Flush the tail — a stream that ends without a trailing newline still has a
-  // complete final line sitting in the buffer.
-  if (buffer.trim()) yield buffer;
+/** Preserve event boundaries when a provider wraps one JSON event over multiple data lines. */
+export async function* sseDataIterator(response: Response): AsyncGenerator<string> {
+  const reader = response.body?.getReader();
+  if (!reader) throw new Error("No response body");
+  const decode = createCompletionDecoder();
+  let ended = false;
+  try {
+    while (!ended) {
+      const { value, done } = await reader.read();
+      ended = done;
+      for (const { data } of decode(value)) {
+        if (data === "[DONE]") return;
+        if (data) yield data;
+      }
+    }
+  } finally {
+    if (!ended) void reader.cancel().catch(() => {});
+    reader.releaseLock();
+  }
 }

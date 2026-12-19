@@ -1,6 +1,8 @@
 "use client";
 
 import * as React from "react";
+import { renderGenUISource } from "../playground/genui-editor";
+import { playgroundImages } from "@/lib/ai/playground-images";
 import { Pencil } from "honestui/icons";
 import {
   Dialog,
@@ -13,7 +15,7 @@ import {
 } from "@/registry/default/ui/dialog";
 import { itinerary } from "./itinerary";
 import { useGalleryReply } from "./use-gallery-reply";
-import { honestChatLibrary, MapServicesContext } from "@/registry/honest-ai/generative";
+import { IntelligentImageContext, honestChatLibrary, MapServicesContext } from "@/registry/honest-ai/generative";
 import { ProgramPreview } from "@/registry/honest-ai/examples/generative-ui-demo";
 import { gallerySamples, sampleProgram } from "./samples";
 
@@ -54,15 +56,19 @@ export function EditExample({ id, title }: { id: string; title: string }) {
         </DialogHeader>
         <DialogBody className="p-3 sm:p-5">
           {original && (
-            <MapServicesContext.Provider value={id === "map" ? itinerary : null}>
-              <ProgramPreview
-                library={honestChatLibrary}
-                original={original}
-                source={draft ?? original}
-                onChange={setDraft}
-                sourceFirst
-              />
-            </MapServicesContext.Provider>
+            <IntelligentImageContext.Provider value={playgroundImages}>
+              <MapServicesContext.Provider value={id === "map" ? itinerary : null}>
+                <ProgramPreview
+                  library={honestChatLibrary}
+                  renderSource={gallerySamples[id].format === "genui" ? renderGenUISource : undefined}
+                  format={gallerySamples[id].format}
+                  original={original}
+                  source={draft ?? original}
+                  onChange={setDraft}
+                  sourceFirst
+                />
+              </MapServicesContext.Provider>
+            </IntelligentImageContext.Provider>
           )}
         </DialogBody>
       </DialogContent>

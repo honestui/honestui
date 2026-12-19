@@ -293,6 +293,16 @@ const actionSwap = catalogMarkup("animated/action-swap#ActionSwapButton", {
 const markdown = catalogMarkup("ai/markdown#Markdown", { children: "**Hello** from Honest UI" });
 const catalogSamples: Record<string, string> = {
   animated: actionSwap, "action-swap": actionSwap, ai: markdown, markdown,
+  intelligent: catalogMarkup("generative/reply", {
+    content: [
+      "Each bagel uses **75 g** of bread flour.",
+      "```genui",
+      "const [n, setN] = useState(7)",
+      '<stepper label="Bagels" min={1} max={24} value={n} onChange={setN}/>',
+      '<metric label="Bread flour" value={n * 75} unit="g"/>',
+      "```",
+    ].join("\n"),
+  }),
   renderer: catalogMarkup("generative/renderer", { response: 'root = TextContent("Hello from Honest UI")' }),
   chat: catalogMarkup("generative/chat", { endpoint: "/api/chat" }),
   "data-table": catalogMarkup("product/data-table#DataTable", {
@@ -327,7 +337,8 @@ async function resolveFrameworkDoc(slugs: string[], content: string): Promise<Fr
     const prefix = generative ? "generative/" : area === "marketing" && slug === "foundation" ? "marketing/" : `${area}/${slug}#`;
     const catalogTypes = types.filter(type => type.startsWith(prefix));
     const demo = content.match(/<ComponentPreview\b[\s\S]*?name="([^"]+)"/)?.[1];
-    const sample = generative && subpage === "chat" ? "chat"
+    const sample = generative && (!subpage || ["installation", "intelligent", "gallery"].includes(subpage)) ? "intelligent"
+      : generative && subpage === "chat" ? "chat"
       : generative ? "renderer" : installation ? area : slug;
     const markup = area === "marketing" && !slug ? '<hui-catalog type="screen/recto"></hui-catalog>'
       : catalogSamples[sample] ?? (demo && `<hui-catalog type="demo/${demo}"></hui-catalog>`);

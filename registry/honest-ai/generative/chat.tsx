@@ -3,7 +3,7 @@ import * as React from "react";
 import { ChatThread, ChatMessage } from "@/registry/honest-ai/ai/chat-thread";
 import { ChatWelcome, type ChatWelcomeProps } from "@/registry/honest-ai/ai/chat-welcome";
 import { PromptBar } from "@/registry/honest-ai/ai/prompt-bar";
-import { Markdown } from "@/registry/honest-ai/ai/markdown";
+import { ResponseContent, type IntelligentBlockProps } from "./response";
 import { ToolChips } from "@/registry/honest-ai/ai/tool-chips";
 import { LoadingState } from "@/registry/honest-ai/ai/loading-state";
 import { Button } from "@/registry/default/ui/button";
@@ -47,10 +47,11 @@ import {
 } from "honestui/icons";
 import { cn } from "@/lib/utils";
 import { Renderer, type RendererProps } from "./runtime/react";
+import { compiledReply, type WithCompiledReply } from "./runtime/core/intelligent/patches";
+import { splitReply } from "./runtime/core/intelligent/reply";
 import { parseResponseBundle } from "./runtime/react/responseBundle";
 import { honestChatLibrary } from "./index";
 import { CONTEXT_KEY, UserMessageContent } from "./user-message";
-import { chatMarkdownComponents } from "./task-list";
 export { UserMessageContent } from "./user-message";
 export { clearArtifactEdits } from "./renderers/artifact";
 export * from "./runtime/headless";
@@ -59,80 +60,18 @@ export type GenerativeChatProps = Omit<ChatProviderProps, "children"> & {
   /** Optional welcome screen. Choosing a starter puts it into the composer for editing. */
   welcome?: Pick<ChatWelcomeProps, "title" | "description" | "icon" | "suggestions" | "suggestionsLayout">;
   rendererProps?: Omit<RendererProps, "response" | "isStreaming">;
+  /** Enabled for the built-in chat library. Custom libraries opt in explicitly. */
+  intelligentUI?: boolean;
+  /** Scope saved local values to both the assistant message and its part. */
+  blockProps?: (part: number, message: AssistantMessage) => IntelligentBlockProps;
   renderMessage?: (message: Message) => React.ReactNode;
   sidebar?: React.ReactNode;
   detailPanel?: React.ReactNode;
 };
-type ReplyPart = {
-  kind: "markdown" | "block";
-  text: string;
-  /** False for a block whose closing fence has not arrived. */
-  closed: boolean;
-};
 
-const BLOCK_OPENING = /^\s*(`{3,})\s*honestai(?:-lang)?\s*$/;
-const FENCE_OPENING = /^\s*(`{3,}|~{3,})/;
-// The start of a line that may still become a fence, such as "``" or "```hon".
-const UNFINISHED_FENCE = /^\s*`+[\w-]*$/;
-
-function closesFence(line: string, fence: string) {
-  const marker = line.trim();
-  return (
-    marker.length >= fence.length && marker === fence[0].repeat(marker.length)
-  );
-}
-
-/** Splits a reply into its Markdown and the `honestai` blocks fenced inside it. */
-function splitReply(content: string, streaming: boolean): ReplyPart[] {
-  // A stored message, or a reply that is only a program, has no Markdown around it.
-  if (content.includes("]]>honestai:") || /^\s*[A-Za-z_]\w*\s*=/.test(content))
-    return [{ kind: "block", text: content, closed: false }];
-
-  const lines = content.split("\n");
-  // Half a fence would flash as an empty code block, or reach the parser as a statement.
-  if (streaming && UNFINISHED_FENCE.test(lines.at(-1) ?? "")) lines.pop();
-
-  const parts: ReplyPart[] = [];
-  let markdown: string[] = [];
-  let program: string[] | null = null;
-  let programFence = "";
-  // Set inside an ordinary code block, where an `honestai` fence is sample text.
-  let codeFence: string | null = null;
-  const endMarkdown = () => {
-    const text = markdown.join("\n");
-    if (text.trim()) parts.push({ kind: "markdown", text, closed: true });
-    markdown = [];
-  };
-
-  for (const line of lines) {
-    if (program) {
-      if (closesFence(line, programFence)) {
-        parts.push({ kind: "block", text: program.join("\n"), closed: true });
-        program = null;
-      } else program.push(line);
-    } else if (codeFence) {
-      markdown.push(line);
-      if (closesFence(line, codeFence)) codeFence = null;
-    } else {
-      const opening = BLOCK_OPENING.exec(line);
-      if (opening) {
-        endMarkdown();
-        program = [];
-        programFence = opening[1];
-      } else {
-        codeFence = FENCE_OPENING.exec(line)?.[1] ?? null;
-        markdown.push(line);
-      }
-    }
-  }
-  if (program)
-    parts.push({ kind: "block", text: program.join("\n"), closed: false });
-  else endMarkdown();
-  return parts;
-}
 
 /**
- * The reply's Markdown without its `honestai` programs: what a reader copies.
+ * The reply's Markdown without its generated interfaces. This is what a reader copies.
  * A reply that is only a program has no text to copy.
  */
 export function replyText(content: string): string {
@@ -142,12 +81,23 @@ export function replyText(content: string): string {
     .join("\n\n");
 }
 
-/** Each program on its own, without storage metadata, context or scripts. */
+export type ReplyBlock = { source: string; format: "honestai" | "genui" };
+
+/** Retain the explicit fence language when opening the original source in an editor. */
+export function replyBlocks(content: string): ReplyBlock[] {
+  const blocks: ReplyBlock[] = [];
+  for (const part of splitReply(content, false)) {
+    if (part.kind === "markdown") continue;
+    const format = part.kind === "genui" ? "genui" : "honestai";
+    const source = format === "genui" ? part.text : parseResponseBundle(part.text, false).program;
+    if (source.trim()) blocks.push({ source, format });
+  }
+  return blocks;
+}
+
+/** Each program on its own. Stored Honest AI metadata and scripts are excluded. */
 export function replyPrograms(content: string): string[] {
-  return splitReply(content, false)
-    .filter((part) => part.kind === "block")
-    .map((part) => parseResponseBundle(part.text, false).program)
-    .filter((program) => program.trim());
+  return replyBlocks(content).map(block => block.source);
 }
 
 /** One generated block of a reply, with the errors from rendering it. */
@@ -471,41 +421,41 @@ function attachmentName(edit: { kind: string; title: string; passage?: string; n
 
 /**
  * One assistant message: Markdown, with generated UI wherever the reply fences
- * an `honestai` block, and its tool activity.
+ * a `genui` or `honestai` block, and its tool activity.
  */
 export function AssistantResponse({
   message,
   messages,
   streaming,
   rendererProps,
+  intelligentUI,
+  blockProps,
 }: {
   message: AssistantMessage;
+  intelligentUI?: boolean;
+  blockProps?: GenerativeChatProps["blockProps"];
   messages: Message[];
   streaming: boolean;
   rendererProps?: GenerativeChatProps["rendererProps"];
 }) {
   const activities = useToolActivities(message, messages);
   const content = typeof message.content === "string" ? message.content : "";
-  const parts = splitReply(content, streaming);
+  const compiled = (message as WithCompiledReply)[compiledReply];
   return (
     // The single minmax(0, 1fr) track lets wide content, such as a table, scroll instead of widening the message.
     <div data-slot="generated-reply" className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-4">
-      {parts.map((part, index) => {
-        const arriving = streaming && index === parts.length - 1;
-        // Parts only ever grow at the end, so the index keeps a block's state.
-        return part.kind === "block" ? (
-          <GeneratedBlock
-            key={index}
-            program={part.text}
-            streaming={arriving && !part.closed}
-            rendererProps={rendererProps}
-          />
-        ) : (
-          <Markdown key={index} isStreaming={arriving} components={chatMarkdownComponents}>
-            {part.text}
-          </Markdown>
-        );
-      })}
+      <ResponseContent
+        key={message.id}
+        content={content}
+        isStreaming={streaming}
+        compiled={compiled}
+        intelligentUI={intelligentUI}
+        rendererProps={rendererProps}
+        blockProps={blockProps && (part => blockProps(part, message))}
+        renderCatalog={(program, pending) => (
+          <GeneratedBlock program={program} streaming={pending} rendererProps={rendererProps} />
+        )}
+      />
       {activities.length > 0 && (
         <ToolChips
           summary="Tool activity"
@@ -528,13 +478,15 @@ export function AssistantResponse({
 function Conversation({
   label = "Conversation",
   welcome,
+  intelligentUI,
+  blockProps,
   rendererProps,
   renderMessage,
   sidebar,
   detailPanel,
 }: Pick<
   GenerativeChatProps,
-  "label" | "welcome" | "rendererProps" | "renderMessage" | "sidebar" | "detailPanel"
+  "label" | "welcome" | "intelligentUI" | "blockProps" | "rendererProps" | "renderMessage" | "sidebar" | "detailPanel"
 >) {
   const thread = useThread();
   const threads = useThreadList();
@@ -702,6 +654,8 @@ function Conversation({
                     messages={thread.messages}
                     streaming={thread.isRunning && message.id === lastAssistant}
                     rendererProps={rendererProps}
+                    intelligentUI={intelligentUI}
+                    blockProps={blockProps}
                   />
                 ) : (
                   <UserMessageContent content={typeof message.content === "string" ? message.content : ""} />

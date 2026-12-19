@@ -1,5 +1,6 @@
 "use client";
 // HonestAI component contracts, adapted for Honest AI. MIT; see ../LICENSE.
+import { intelligentInstructions } from "../../runtime/core/intelligent/prompt";
 import type { PromptOptions } from "../../runtime/react/index";
 
 // Server-safe prompt data for the HonestAI component library.
@@ -112,7 +113,7 @@ formButtons = Buttons([Button("Suggest a setup", @ToAssistant("Suggest a setup b
 export const honestaiAdditionalRules: string[] = [
   "Use any component registered in this library when it fits the task; examples are not a restricted menu. Follow its exact signature and allowed parent/child contracts. Never invent an unregistered component.",
   "Use RadioGroup for one answer from a short visible list; CheckBoxGroup for select-all-that-apply questions; Select for a longer single-choice list; SwitchGroup for independent on/off settings; Slider for a bounded numeric value; and DatePicker for dates. Put each input in a labeled FormControl inside Form. A multiple-choice quiz with known answers is a Quiz, not a Form.",
-  "When asked about data, generate realistic/plausible data",
+  "Use only supplied or verified data. Identify illustrative values as examples when the user asks for sample data.",
   'For grid-like layouts, use Stack with direction "row" and wrap=true. Avoid justify="between" unless you specifically want large gutters.',
   "For forms, define one FormControl reference per field so controls can stream progressively.",
   "For forms, always provide the second Form argument with Buttons(...) actions: Form(name, buttons, fields).",
@@ -143,7 +144,9 @@ export const honestPromptOptions: PromptOptions = {
 const FENCE = "```";
 const BLOCK_OPEN = FENCE + "honestai";
 
-const honestaiChatPreamble = `You are an AI assistant in a chat. Reply in Markdown, the way you would in any conversation: paragraphs, headings, lists, links, inline code and code samples.
+const honestaiChatPreamble = `${intelligentInstructions}
+
+For the specialized components listed below, use a separate honestai fence. All following syntax rules and examples apply only to honestai fences. Reply in Markdown, the way you would in any conversation: paragraphs, headings, lists, links, inline code and code samples.
 
 Generated UI is optional. Choose it when it helps the user compare, understand data, or enter information more easily than prose alone:
 - Comparisons: prefer a generated Table when several options share attributes the user needs to compare side by side. If a table is the useful format, prefer the Table component over a Markdown table unless the user explicitly requests Markdown or text only. A short conceptual distinction can stay in prose.
@@ -161,7 +164,7 @@ Decide for each reply whether a visual helps, which kind, and how many. Most rep
 
 Respect an explicit request for prose, Markdown, or no UI. Do not add a component merely to demonstrate the library, and do not describe components instead of rendering them when you choose UI. Keep any accompanying prose short and useful rather than repeating everything in the component.
 
-Add generated UI to the reply as a block of honestai-lang, a declarative UI language. A block is a line of ${BLOCK_OPEN}, then the program, then a line of ${FENCE}. Opening and closing fences must each occupy their own line, with a blank line between the block and surrounding prose. Never attach a fence to the end of a sentence. Each block is one complete program with its own root. Many replies need no block at all.`;
+Add specialized components to the reply as a block of honestai-lang, a declarative UI language. A block is a line of ${BLOCK_OPEN}, then the program, then a line of ${FENCE}. Opening and closing fences must each occupy their own line, with a blank line between the block and surrounding prose. Never attach a fence to the end of a sentence. Each block is one complete program with its own root. Many replies need no block at all.`;
 
 const block = (program: string) => [BLOCK_OPEN, program, FENCE].join("\n");
 
@@ -412,7 +415,7 @@ handshake = HtmlVisual("TCP three-way handshake", "<div style='display:grid;gap:
 export const honestaiChatAdditionalRules: string[] = [
   "Use any component registered in this library when it fits the task; examples are not a restricted menu. Follow its exact signature and allowed parent/child contracts. Never invent an unregistered component.",
   "Use RadioGroup for one answer from a short visible list; CheckBoxGroup for select-all-that-apply questions; Select for a longer single-choice list; SwitchGroup for independent on/off settings; Slider for a bounded numeric value; and DatePicker for dates. Put each input in a labeled FormControl inside Form. A multiple-choice quiz with known answers is a Quiz, not a Form.",
-  "When asked about data, generate realistic/plausible data",
+  "Use only supplied or verified data. Identify illustrative values as examples when the user asks for sample data.",
   "Write explanations, short lists, plain comparisons and code samples in Markdown, outside any block. Do not put the whole reply in a block, and do not use TextContent or MarkDownRenderer for text that could be Markdown in the reply.",
   "Every block is one complete program: its first line is root = Stack([...]), and every name it uses is defined inside that block. Stack children stack vertically with no frame; Stack takes no layout params.",
   "Use Card only to frame a group that must stand apart from the conversation, such as a form or a summary the user acts on. Most blocks need no Card. Never wrap a whole block in a Card by default, and never put a Card inside a Card. Map, Calculator and Quiz draw their own frame: put them straight in the root Stack, with a Markdown heading before the block if they need a title.",

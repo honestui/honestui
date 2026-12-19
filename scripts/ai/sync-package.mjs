@@ -39,12 +39,12 @@ for (const { name } of catalog) {
 output.set("registry-items.json", JSON.stringify(items, null, 2) + "\n")
 output.set("registry-catalog.json", JSON.stringify(catalog, null, 2) + "\n")
 
-async function collect(directory) {
+async function collect(directory, raw = false) {
   const entries = await readdir(path.join(sourceRoot, directory), { withFileTypes: true })
   return (await Promise.all(entries.map(entry => {
-    if (entry.name === "__tests__" || /\.test\./.test(entry.name)) return []
+    if (!raw && (entry.name === "__tests__" || /\.test\./.test(entry.name))) return []
     const file = `${directory}/${entry.name}`
-    return entry.isDirectory() ? collect(file) : /\.(?:ts|tsx|css|json)$/.test(entry.name) || entry.name === "LICENSE" ? [file] : []
+    return entry.isDirectory() ? collect(file, raw) : /\.(?:ts|tsx|css|json)$/.test(entry.name) || entry.name === "LICENSE" || (raw && entry.name.endsWith(".md")) ? [file] : []
   }))).flat()
 }
 const pending = [...await collect("registry/honest-ai/ai"), ...await collect("registry/honest-ai/lib"), ...await collect("registry/honest-ai/styles"), ...await collect("registry/honest-ai/generative"), ...await collect("styles")]
@@ -74,7 +74,10 @@ while (pending.length) {
   const file = pending.shift()
   if (seen.has(file)) continue
   seen.add(file)
-  let source = await readFile(path.join(sourceRoot, file), "utf8")
+  // The AI components only use cn. The site's other utilities read Next.js
+  // environment variables during import, even in a standalone browser app.
+  const sourceFile = file === "lib/utils.ts" ? "package/honestui/html/lib/utils.ts" : file
+  let source = await readFile(path.join(sourceRoot, sourceFile), "utf8")
   if (/\.tsx?$/.test(file)) {
     const specifiers = new Set(ts.preProcessFile(source, true, true).importedFiles.map(imported => imported.fileName))
     for (const specifier of specifiers) {
@@ -115,7 +118,13 @@ for (const [file, source] of output) {
 // The in-repo package also ships the raw registry. Keep its component
 // sources together with the transformed imports in src/honest-ai.
 if (targetRoot === path.join(sourceRoot, "package/honestui")) {
-  for (const file of await collect("registry/honest-ai/ai")) {
+  const rawFiles = [
+    ...await collect("registry/honest-ai/ai"),
+    ...await collect("registry/honest-ai/generative", true),
+    "registry/honest-ai/examples/generative-ui-demo.tsx",
+    "registry/honest-ai/examples/generative-chat-demo.tsx",
+  ]
+  for (const file of rawFiles) {
     await syncFile(path.join(targetRoot, file), file, await readFile(path.join(sourceRoot, file), "utf8"))
   }
 }
